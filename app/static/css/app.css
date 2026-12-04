@@ -4057,8 +4057,8 @@ input[type="file"]::-webkit-file-upload-button {
 .online-avatar { width: 36px; height: 36px; border-radius: var(--r-pill);
   background: var(--brand); color: #fff; font-weight: 700; font-size: var(--fs-base);
   display: grid; place-items: center; flex: 0 0 auto; }
-.online-name { font-weight: 700; font-size: var(--fs-base);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.online-name, .online-email { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.online-name { font-weight: 700; font-size: var(--fs-base); }
 .online-where { display: flex; flex-direction: column; gap: var(--gap-3xs); min-width: 0; }
 .online-where-link { color: var(--brand); text-decoration: none; font-weight: 500;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

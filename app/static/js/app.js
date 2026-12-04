@@ -3155,7 +3155,7 @@
       if (countEl) countEl.textContent = count;
       if (labelEl) labelEl.textContent = (count === 1 ? "user" : "users") + " · last 5 min";
       tile.title = users.length
-        ? users.map(u => u.username + " (" + u.role + ")").join(", ")
+        ? users.map(u => (u.name ? u.name + " <" + u.email + ">" : u.username) + " (" + u.role + ")").join(", ")
         : "No one online right now.";
     }
 

@@ -68,7 +68,7 @@
         <a class="dash-stat dash-stat--link" id="online-users-tile"
            href="{{ url_for('main.watchtower_access') }}"
            data-endpoint="{{ url_for('main.api_online_users') }}"
-           title="{% for u in online_users %}{{ u.username }} ({{ u.role }}){% if not loop.last %}, {% endif %}{% endfor %}">
+           title="{% for u in online_users %}{{ (u.name ~ " <" ~ u.email ~ ">") if u.name else u.username }} ({{ u.role }}){% if not loop.last %}, {% endif %}{% endfor %}">
           <div class="dash-stat-label">Online</div>
           <div class="dash-stat-value" data-field="online_count">{{ online_count }}</div>
           <div class="dash-stat-sub" data-field="online_label">{% if online_count == 1 %}user · last 5 min{% else %}users · last 5 min{% endif %}</div>

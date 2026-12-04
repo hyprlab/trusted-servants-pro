@@ -1,6 +1,6 @@
 {# Live "Currently online" widget — included by both the User Log
    page and the admin dashboard. Polls /api/online-users every 5
-   seconds, renders one row per active session with username, role,
+   seconds, renders one row per active session with name, email, role,
    current page (clickable), and a ticking time-since-seen stamp.
    The destination cell green-flashes when it changes between polls
    so admins can see live navigation without refreshing.
@@ -104,10 +104,16 @@
       // "no activity in Xm" — same data-iso so the second-tick
       // updater keeps the value fresh between polls.
       const seenLabel = u.is_idle ? fmtIdle(u.last_seen_at) : fmtAgo(u.last_seen_at);
+      // Name first, email under it. Accounts without a name fall back
+      // to the username; the email line is skipped when it would
+      // repeat the line above.
+      const who = u.name || u.username || '?';
+      const email = (u.email && u.email.toLowerCase() !== who.toLowerCase()) ? u.email : '';
       return '<div class="' + classes.join(' ') + '" data-uid="' + u.id + '" data-idle="' + (u.is_idle ? '1' : '0') + '">'
-        + '<div class="online-avatar">' + escapeHtml((u.username || '?').slice(0,1).toUpperCase()) + '</div>'
+        + '<div class="online-avatar">' + escapeHtml(who.slice(0,1).toUpperCase()) + '</div>'
         + '<div class="online-meta">'
-        + '<div class="online-name">' + escapeHtml(u.username) + (u.is_self ? ' <span class="muted smaller">(you)</span>' : '') + '</div>'
+        + '<div class="online-name">' + escapeHtml(who) + (u.is_self ? ' <span class="muted smaller">(you)</span>' : '') + '</div>'
+        + (email ? '<div class="online-email muted smaller">' + escapeHtml(email) + '</div>' : '')
         + '<div class="online-role muted smaller">' + escapeHtml((u.role || '').replace('_',' ')) + '</div>'
         + '</div>'
         + '<div class="online-where">'

@@ -1058,6 +1058,8 @@ def api_online_users():
     return jsonify(count=count, users=[
         {"id": u.id,
          "username": u.username,
+         "name": (u.name or "").strip(),
+         "email": u.email or "",
          "role": u.role,
          "last_seen_at": u.last_seen_at.isoformat() + "Z" if u.last_seen_at else None,
          "last_endpoint": u.last_endpoint or "",
