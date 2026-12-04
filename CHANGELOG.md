@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [3.11.1] — 2026-12-04
+
 ### Changed
 
 - `install.sh` targets Ubuntu 26.04 LTS: its OS check expects `VERSION_ID` 26.04 (other releases still install, with a warning) and the Docker apt codename falls back to `resolute` instead of `noble`. Docker publishes `docker-ce`, `containerd.io` and the buildx and Compose plugins for `resolute`. `docs/INSTALL.md` names 26.04 throughout.

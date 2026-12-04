@@ -9,12 +9,14 @@ release notes expanded by default and the changelog collapsed.
 
 ## Unreleased
 
+## 3.11.1 — 2026-12-04 (latest)
+
 Changes:
 
 - installer targets Ubuntu 26.04 LTS
 - Currently online shows each person's name above their email
 
-## 3.11.0 — 2026-11-26 (latest)
+## 3.11.0 — 2026-11-26
 
 New features:
 
