@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [3.11.2] — 2026-12-07
+
 ### Fixed
 
 - The new Recovery Contacts entry notification links to `/tspro/recovery-contacts?show=pending` (New submissions) instead of the default Published section, in both the HTML button and the plain-text body.
