@@ -9,6 +9,10 @@ release notes expanded by default and the changelog collapsed.
 
 ## Unreleased
 
+Fixes:
+- Recovery Contacts email link opening the published list instead of new submissions
+- access request email link opening the whole inbox instead of the request
+
 ## 3.11.1 — 2026-12-04 (latest)
 
 Changes:

@@ -4912,7 +4912,7 @@ def recovery_contacts_submit():
             if available_to_sponsor:
                 lines.append("Available to sponsor: yes")
             try:
-                lines += ["", f"Review: {url_for('main.recovery_contacts', _external=True)}"]
+                lines += ["", f"Review: {url_for('main.recovery_contacts', show='pending', _external=True)}"]
             except Exception:  # noqa: BLE001
                 pass
             body_html = _render_branded_email(
@@ -4924,7 +4924,7 @@ def recovery_contacts_submit():
                     _branded_field("Email", (email + ("" if show_email else "  (submitter asked to hide)")) if email else None),
                     _branded_field("Available to sponsor", "Yes" if available_to_sponsor else None),
                 ],
-                cta_url=url_for("main.recovery_contacts", _external=True),
+                cta_url=url_for("main.recovery_contacts", show="pending", _external=True),
                 cta_label="Review in the admin",
             )
             send_mail(site, recipients, subject_line, "\n".join(lines),

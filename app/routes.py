@@ -17931,13 +17931,14 @@ def request_access_submit():
         if existing:
             lines += ["", f"This email already belongs to the account {existing_desc}. "
                           "They've been emailed their username and a sign-in link."]
-        lines += ["", "Review pending requests in the portal under Access Requests."]
         # Branded HTML twin — same style as every other form email.
         from .frontend import _render_branded_email, _branded_field
         try:
-            review_url = url_for("main.watchtower_requests", _external=True)
+            review_url = url_for("main.watchtower_request", rid=req.id, _external=True)
         except Exception:  # noqa: BLE001
             review_url = None
+        lines += ["", f"Review: {review_url}" if review_url
+                  else "Review pending requests in the portal under Access Requests."]
         body_html = _render_branded_email(
             s, title=f"Access request from {name}",
             intro=(f"This email already belongs to the account {existing_desc}. They've "
@@ -17953,7 +17954,7 @@ def request_access_submit():
                 _branded_field("Meeting", meeting_name),
                 _branded_field("Message", message),
             ],
-            cta_url=review_url, cta_label="Review access requests",
+            cta_url=review_url, cta_label="Review this request",
         )
         ok, err = send_mail(s, s.access_request_to,
                             f"Access request: {name}",

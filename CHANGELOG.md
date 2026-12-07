@@ -6,6 +6,11 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Fixed
+
+- The new Recovery Contacts entry notification links to `/tspro/recovery-contacts?show=pending` (New submissions) instead of the default Published section, in both the HTML button and the plain-text body.
+- The access request notification links to that request's page (`main.watchtower_request`) instead of the inbox, and the plain-text body now carries the link too.
+
 ## [3.11.1] — 2026-12-04
 
 ### Changed
