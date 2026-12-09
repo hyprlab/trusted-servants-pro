@@ -8,6 +8,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Fixed
 
+- An event that ends on a later day than it starts shows its date range everywhere its time is shown (all four event detail layouts, the events list layouts, the homepage events block and the admin posts list), instead of the start date with an end time that read as the same day. Formatting lives in `app/event_dates.py` (`event_when` Jinja global); an event that only runs past midnight for under 12 hours keeps the single-date form.
 - The public events list (`/events`) orders events by start date, soonest first, instead of by publish date, in every layout: Overview (whose "Next up" hero was the newest-published event), Cards, Calendar (which opened on the newest-published event's month) and Timeline.
 
 ## [3.11.2] — 2026-12-07

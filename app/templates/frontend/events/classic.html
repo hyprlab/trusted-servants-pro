@@ -102,11 +102,9 @@
       <section class="fe-event-detail-card">
         <h3>{{ icon('calendar') }} When</h3>
         <p class="fe-event-detail-when">
-          <span class="fe-event-detail-day">{{ event.event_starts_at.strftime('%A, %B %-d, %Y') }}</span>
-          <span class="fe-event-detail-time">
-            {{ event.event_starts_at.strftime('%-I:%M %p') }}
-            {%- if event.event_ends_at %} – {{ event.event_ends_at.strftime('%-I:%M %p') }}{% endif %}
-          </span>
+          {%- set _w = event_when(event.event_starts_at, event.event_ends_at) %}
+          <span class="fe-event-detail-day">{{ _w.date_long }}</span>
+          <span class="fe-event-detail-time">{{ _w.time }}</span>
         </p>
         <a class="fe-btn fe-btn-ghost fe-meeting-detail-ics"
            href="{{ url_for('frontend.event_calendar_ics', slug=event.public_slug) }}"

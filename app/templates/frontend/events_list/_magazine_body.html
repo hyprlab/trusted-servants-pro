@@ -19,11 +19,9 @@
     <span class="fe-events-mag-hero-eyebrow">Next up</span>
     {% if _hero.event_starts_at %}
     <div class="fe-events-mag-hero-date">
-      <span class="fe-events-mag-hero-day">{{ _hero.event_starts_at.strftime('%A, %b %-d') }}</span>
-      <span class="fe-events-mag-hero-time">
-        {{ _hero.event_starts_at.strftime('%-I:%M %p') }}
-        {%- if _hero.event_ends_at %} – {{ _hero.event_ends_at.strftime('%-I:%M %p') }}{% endif %}
-      </span>
+      {%- set _w = event_when(_hero.event_starts_at, _hero.event_ends_at) %}
+      <span class="fe-events-mag-hero-day">{{ _w.date_medium }}</span>
+      <span class="fe-events-mag-hero-time">{{ _w.time }}</span>
     </div>
     {% endif %}
     <h2 class="fe-events-mag-hero-title">

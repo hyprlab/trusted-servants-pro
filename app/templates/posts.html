@@ -45,7 +45,7 @@
   {% if p.is_event %}<span class="post-chip post-chip-event">Event</span>{% endif %}
 {% endmacro %}
 {% macro _when(p) -%}
-  {%- if p.event_starts_at -%}{{ p.event_starts_at.strftime('%b %-d, %Y · %-I:%M %p') }}{% if p.event_ends_at %} – {{ p.event_ends_at.strftime('%-I:%M %p') }}{% endif %}{%- endif -%}
+  {%- if p.event_starts_at -%}{{ event_when(p.event_starts_at, p.event_ends_at).admin }}{%- endif -%}
 {%- endmacro %}
 {# Row actions. Their forms are rendered after the list and matched by
    id, so the buttons can sit anywhere. #}
@@ -180,7 +180,7 @@
           {% else %}{{ p.display_posted.strftime('%b %-d, %Y') if p.display_posted else '—' }}{% endif %}
         </td>
         <td class="fb-col muted">
-          {% if p.event_starts_at %}<div>{{ p.event_starts_at.strftime('%b %-d, %Y') }}</div><div class="lst-tbl-small">{{ p.event_starts_at.strftime('%-I:%M %p') }}{% if p.event_ends_at %} – {{ p.event_ends_at.strftime('%-I:%M %p') }}{% endif %}</div>
+          {% if p.event_starts_at %}{%- set _w = event_when(p.event_starts_at, p.event_ends_at) %}<div>{% if _w.multi_day %}{{ p.event_starts_at.strftime('%b %-d') }} – {{ p.event_ends_at.strftime('%b %-d, %Y') }}{% else %}{{ p.event_starts_at.strftime('%b %-d, %Y') }}{% endif %}</div><div class="lst-tbl-small">{{ _w.time }}</div>
           {% else %}—{% endif %}
         </td>
         <td class="fb-col fb-col-wide muted lst-tbl-where">{% if p.location_name %}{{ p.location_name }}{% elif p.is_online and p.is_event %}Online{% else %}—{% endif %}</td>

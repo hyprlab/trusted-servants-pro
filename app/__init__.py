@@ -905,6 +905,8 @@ def create_app():
 
     from .icons import icon as _icon
     app.jinja_env.globals["icon"] = _icon
+    from .event_dates import event_when as _event_when
+    app.jinja_env.globals["event_when"] = _event_when
 
     def _is_offsite(url):
         """True when a link leaves this site: an http(s) address on

@@ -10,6 +10,7 @@ release notes expanded by default and the changelog collapsed.
 ## Unreleased
 
 Fixes:
+- multi-day events showing only their first day
 - events list showing the furthest event first
 
 ## 3.11.2 — 2026-12-07 (latest)

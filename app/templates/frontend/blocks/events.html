@@ -59,7 +59,7 @@
             {% if _start %}
             <span class="fe-event-attr fe-event-attr-when">
               <span class="fe-event-attr-icon" aria-hidden="true">{{ icon('clock') }}</span>
-              <span>{{ _start.strftime('%A, %b %-d') }} · {{ _start.strftime('%-I:%M %p') }}{% if _end %} – {{ _end.strftime('%-I:%M %p') }}{% endif %}</span>
+              <span>{{ event_when(_start, _end).short }}</span>
             </span>
             {% endif %}
             {% if _show_location %}

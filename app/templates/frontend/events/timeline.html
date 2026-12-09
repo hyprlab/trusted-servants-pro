@@ -27,10 +27,11 @@
 
     <div class="fe-event-time-row">
       {% if event.event_starts_at %}
+      {%- set _w = event_when(event.event_starts_at, event.event_ends_at) %}
       <aside class="fe-event-time-date" aria-hidden="false">
         <span class="fe-event-time-mon">{{ event.event_starts_at.strftime('%b') }}</span>
         <span class="fe-event-time-day">{{ event.event_starts_at.strftime('%-d') }}</span>
-        <span class="fe-event-time-dow">{{ event.event_starts_at.strftime('%A') }}</span>
+        <span class="fe-event-time-dow">{{ event.event_starts_at.strftime('%A') }}{% if _w.multi_day %}–{{ event.event_ends_at.strftime('%A') }}{% endif %}</span>
         <span class="fe-event-time-yr">{{ event.event_starts_at.strftime('%Y') }}</span>
       </aside>
       {% endif %}
@@ -62,8 +63,8 @@
           <li>
             <span class="fe-event-time-meta-icon">{{ icon('calendar') }}</span>
             <span>
-              {{ event.event_starts_at.strftime('%-I:%M %p') }}
-              {%- if event.event_ends_at %} – {{ event.event_ends_at.strftime('%-I:%M %p') }}{% endif %}
+              {%- set _w = event_when(event.event_starts_at, event.event_ends_at) %}
+              {{ _w.short if _w.multi_day else _w.time }}
               <a class="fe-event-time-link fe-event-time-link-ics"
                  href="{{ url_for('frontend.event_calendar_ics', slug=event.public_slug) }}"
                  download="{{ event.public_slug }}.ics">
