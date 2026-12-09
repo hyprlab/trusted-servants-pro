@@ -60,7 +60,7 @@
        in-progress edits aren't lost on the way back to drafts. The
        confirm() prompt prevents accidental "save and unpublish" — the
        button is only meant for intentional state changes. #}
-    {% if _p %}
+    {% if _p and not _p.is_pending_review %}
     <button type="submit" form="post-edit-form" name="action" value="draft" class="btn"
             title="Save and move to Drafts"
             onclick="return confirm('Move this published post back to drafts? It will disappear from the public site until republished.');">Move to Drafts</button>
@@ -118,11 +118,10 @@
     {% endif %}
   </dl>
   <div class="form-actions">
-    <form method="post" action="{{ url_for('main.post_approve_pending', pid=_p.id) }}" style="display:inline">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit" name="target" value="draft" class="btn">Approve to Drafts</button>
-      <button type="submit" name="target" value="publish" class="btn btn-primary">Approve &amp; Publish</button>
-    </form>
+    {# Both submit the editor form below, so the admin's edits are saved
+       with the approval instead of being dropped. #}
+    <button type="submit" form="post-edit-form" name="action" value="approve-draft" class="btn">Approve to Drafts</button>
+    <button type="submit" form="post-edit-form" name="action" value="approve-publish" class="btn btn-primary">Approve &amp; Publish</button>
     <form method="post" action="{{ url_for('main.post_delete', pid=_p.id) }}" style="display:inline"
           data-confirm="The submission is deleted. The submitter is not told." data-confirm-title="Reject this submission?" data-confirm-label="Reject">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

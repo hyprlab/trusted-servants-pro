@@ -20050,6 +20050,14 @@ def post_save():
     # edits; default to active for new posts).
     _was_draft = (not creating) and post.is_draft
     action = (request.form.get("action") or "").strip()
+    # Approve buttons on a pending submission save the edited fields
+    # above and take the post out of review in the same request.
+    approved = (action in ("approve-draft", "approve-publish")
+                and not creating and post.is_pending_review)
+    if approved:
+        post.is_pending_review = False
+        _was_draft = True
+        action = "publish" if action == "approve-publish" else "draft"
     if action == "draft":
         post.is_draft = True
     elif action == "publish":
@@ -20125,7 +20133,11 @@ def post_save():
             payload["redirect"] = target
             return jsonify(payload)
         return redirect(target)
-    flash("Post saved", "success")
+    if approved:
+        flash("Submission approved and published" if not post.is_draft
+              else "Submission moved to drafts for further editing", "success")
+    else:
+        flash("Post saved", "success")
     if _post_save_wants_json():
         return jsonify(_post_save_payload(post))
     return redirect(url_for("main.post_edit", pid=post.id))

@@ -10,6 +10,7 @@ release notes expanded by default and the changelog collapsed.
 ## Unreleased
 
 Fixes:
+- edits to a submitted announcement or event lost when approving it
 - multi-day events showing only their first day
 - events list showing the furthest event first
 
