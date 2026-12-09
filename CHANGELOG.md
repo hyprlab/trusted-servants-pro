@@ -8,7 +8,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Fixed
 
-- Approve & Publish and Approve to Drafts in the editor of a pending submission posted only the approval to `post_approve_pending`, so edits made in the editor were dropped and the post went out as submitted. They now submit the editor form (`action=approve-publish` / `approve-draft` in `post_save`), saving the edits and approving in one request. The editor no longer offers Move to Drafts on a pending submission.
+- Approve & Publish and Approve to Drafts in the editor of a pending submission posted only the approval to a separate route (now removed), so edits made in the editor were dropped and the post went out as submitted. They now submit the editor form (`action=approve-publish` / `approve-draft` in `post_save`), saving the edits and approving in one request. The editor no longer offers Move to Drafts on a pending submission.
 - An event that ends on a later day than it starts shows its date range everywhere its time is shown (all four event detail layouts, the events list layouts, the homepage events block and the admin posts list), instead of the start date with an end time that read as the same day. Formatting lives in `app/event_dates.py` (`event_when` Jinja global); an event that only runs past midnight for under 12 hours keeps the single-date form.
 - The public events list (`/events`) orders events by start date, soonest first, instead of by publish date, in every layout: Overview (whose "Next up" hero was the newest-published event), Cards, Calendar (which opened on the newest-published event's month) and Timeline.
 

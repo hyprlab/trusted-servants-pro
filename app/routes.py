@@ -20143,38 +20143,6 @@ def post_save():
     return redirect(url_for("main.post_edit", pid=post.id))
 
 
-@bp.route("/announcementsevents/<int:pid>/approve-pending", methods=["POST"])
-@login_required
-def post_approve_pending(pid):
-    """Move a visitor-submitted post out of the holding tank. ``target``
-    determines the destination: ``draft`` parks it for further editing
-    before publishing; ``publish`` makes it live immediately. Either
-    way, the pending-review flag clears."""
-    _require_posts_enabled()
-    post = db.session.get(Post, pid) or abort(404)
-    post.is_pending_review = False
-    target = (request.form.get("target") or "draft").strip().lower()
-    if target == "publish":
-        post.is_draft = False
-        # "Published" here means live NOW: stamp published_at with the
-        # current site-local time when it's unset (submissions never
-        # carry one) or sitting in the future (e.g. a stale UTC-derived
-        # value saved from the editor before the pending-prefill fix).
-        # Without the stamp, "Posted on" falls back to the UTC
-        # created_at and a future value keeps the post hidden from the
-        # public site despite the "approved and published" flash.
-        from .timezone import now_local_naive as _now_local
-        _nowl = _now_local(_get_site_setting())
-        if post.published_at is None or post.published_at > _nowl:
-            post.published_at = _nowl
-        flash("Submission approved and published", "success")
-    else:
-        post.is_draft = True
-        flash("Submission moved to drafts for further editing", "success")
-    db.session.commit()
-    return redirect(_safe_referrer() or url_for("main.post_edit", pid=post.id))
-
-
 @bp.route("/announcementsevents/<int:pid>/publish", methods=["POST"])
 @login_required
 def post_publish(pid):
