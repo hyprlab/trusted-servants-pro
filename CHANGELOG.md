@@ -6,6 +6,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Fixed
+
+- The public events list (`/events`) orders events by start date, soonest first, instead of by publish date, in every layout: Overview (whose "Next up" hero was the newest-published event), Cards, Calendar (which opened on the newest-published event's month) and Timeline.
+
 ## [3.11.2] — 2026-12-07
 
 ### Fixed

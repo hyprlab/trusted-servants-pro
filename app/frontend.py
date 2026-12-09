@@ -3289,13 +3289,10 @@ def events_list():
     if not site or not getattr(site, "posts_enabled", True):
         abort(404)
     ctx = _frontend_context(site)
-    # Direct query (not the shared `filtered_events` helper, which
-    # orders by `event_starts_at` ascending for the homepage block).
-    # The /events list sorts by post order — newest published at the
-    # top — to match the announcements list behaviour and surface
-    # recent additions first regardless of when each event runs.
-    # Past events still drop off so the public list stays "upcoming
-    # only"; /archive is the home for ended events.
+    # Every layout reads soonest first: the Overview hero is "Next up",
+    # the Calendar opens on the first event's month and the Timeline
+    # runs top to bottom in time. Past events drop off so the public
+    # list stays "upcoming only"; /archive is the home for ended events.
     from .timezone import now_local_naive
     from sqlalchemy import func as _sql_func
     # event_ends_at is naive site-local — compare in the same frame
@@ -3305,8 +3302,9 @@ def events_list():
              .filter(_post_live_clause())
              .filter(Post.is_event.is_(True),
                      Post.is_archived.is_(False))
-             .order_by(_sql_func.coalesce(Post.published_at,
-                                          Post.created_at).desc())
+             .order_by(_sql_func.coalesce(Post.event_starts_at,
+                                          Post.event_ends_at).asc(),
+                       Post.id.asc())
              .all())
     all_events = []
     for p in _rows:
