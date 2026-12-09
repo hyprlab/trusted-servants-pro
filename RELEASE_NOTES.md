@@ -9,12 +9,14 @@ release notes expanded by default and the changelog collapsed.
 
 ## Unreleased
 
+## 3.11.3 — 2026-12-09 (latest)
+
 Fixes:
 - edits to a submitted announcement or event lost when approving it
 - multi-day events showing only their first day
 - events list showing the furthest event first
 
-## 3.11.2 — 2026-12-07 (latest)
+## 3.11.2 — 2026-12-07
 
 Fixes:
 - Recovery Contacts email link opening the published list instead of new submissions

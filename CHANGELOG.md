@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [3.11.3] — 2026-12-09
+
 ### Fixed
 
 - Approve & Publish and Approve to Drafts in the editor of a pending submission posted only the approval to a separate route (now removed), so edits made in the editor were dropped and the post went out as submitted. They now submit the editor form (`action=approve-publish` / `approve-draft` in `post_save`), saving the edits and approving in one request. The editor no longer offers Move to Drafts on a pending submission.
