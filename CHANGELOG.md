@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [3.12.0] — 2026-12-10
+
 ### Added
 
 - Settings > About has Check for updates, for admins. `GET /tspro/api/updates` (`app/updates.py`) compares `__version__` with the release tags on GitHub; GitHub is asked only when the button is pressed.

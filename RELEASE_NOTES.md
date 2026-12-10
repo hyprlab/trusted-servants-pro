@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 3.12.0 — 2026-12-10 (latest)
+
 New features:
 
 - Check for updates in Settings, About
@@ -21,7 +23,7 @@ Fixes:
 
 - current page's bar in the sidebars sitting off center
 
-## 3.11.3 — 2026-12-09 (latest)
+## 3.11.3 — 2026-12-09
 
 Fixes:
 - edits to a submitted announcement or event lost when approving it
