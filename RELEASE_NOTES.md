@@ -17,6 +17,10 @@ Changes:
 
 - simpler About page, with links to the release notes and source code on GitHub
 
+Fixes:
+
+- current page's bar in the sidebars sitting off center
+
 ## 3.11.3 — 2026-12-09 (latest)
 
 Fixes:

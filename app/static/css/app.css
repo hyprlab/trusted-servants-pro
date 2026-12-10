@@ -264,7 +264,8 @@ input[type="color"]::-moz-color-swatch { border: 0; border-radius: inherit; }
   background: var(--panel);
   border-right: 1px solid var(--border);
   display: flex; flex-direction: column;
-  padding: 18px 14px;
+  --side-gutter: 14px;
+  padding: 18px var(--side-gutter);
   /* Pinned to the viewport (not sticky) so an overscroll/rubber-band
      bounce at the end of the page can't drag the sidebar with it — it
      stays welded to the left edge. The grid still reserves its column
@@ -292,8 +293,8 @@ input[type="color"]::-moz-color-swatch { border: 0; border-radius: inherit; }
      pan even if some descendant manages to overflow. */
   overflow-x: hidden; touch-action: pan-y;
   scrollbar-width: none; -ms-overflow-style: none;
-  /* The scroll area clips sideways, so it reaches 6px past the sidebar's padding on each side to hold the current page's bar (and the rows' edges) while the rows stay where they were. */
-  margin: 0 -6px; padding: 0 6px;
+  /* The scroll area clips sideways, so it reaches across the sidebar's side padding to hold the current page's bar (and the rows' edges) while the rows stay where they were. */
+  margin: 0 calc(-1 * var(--side-gutter)); padding: 0 var(--side-gutter);
 }
 .sidebar > .sidebar-scroll::-webkit-scrollbar { width: 0; height: 0; display: none; }
 .brand { display: flex; align-items: center; padding: 4px 6px 18px; }
@@ -320,8 +321,13 @@ input[type="color"]::-moz-color-swatch { border: 0; border-radius: inherit; }
 .sidebar nav a.active .nav-icon { color: var(--access, var(--brand)); }
 .sidebar nav a .nav-label { flex: 1 1 auto; min-width: 0; }
 .sidebar nav a .nav-badge { flex: 0 0 auto; margin-left: 0; }
-.sidebar nav a.active::before { content: ""; position: absolute; left: -4px; top: 8px; bottom: 8px;
-  width: 3px; border-radius: 2px; background: var(--brand); }
+/* The bar beside the current row, in every sidebar: halfway between the
+   row and the edge of the window, dialog or card it sits in. Each sidebar
+   says how far that is (--side-gutter), and pads its rows by the same. */
+.sidebar nav a.active::before, .side-item.is-active::before, .settings-tab.active::before,
+.fb-side-link[aria-current="true"]::before, .fe-subnav-link.active::before {
+  content: ""; position: absolute; left: calc((var(--side-gutter) + 4px) / -2); top: 8px; bottom: 8px;
+  width: 4px; border-radius: 2px; background: var(--brand); }
 /* Action rows (e.g. "+ Add Library" under the Intergroup subsection)
    sit at the bottom of their section as creation entry points. They're
    visually de-emphasised so they don't compete with content rows above. */
@@ -2551,7 +2557,8 @@ html[data-theme="dark"] .post-featured-clear input:checked + span {
    at that same offset means the sidebar is "stuck" from scroll 0 with
    zero travel. (A smaller offset, e.g. the old 16px, let it slide up ~12px
    before locking.) ``--topbar-h`` is measured live in base.html. */
-.fe-subnav { position: sticky; top: calc(var(--topbar-h, 56px) + var(--content-px, 20px)); }
+/* No box of its own: its edge is the content area's. */
+.fe-subnav { --side-gutter: var(--content-px, 20px); position: sticky; top: calc(var(--topbar-h, 56px) + var(--content-px, 20px)); }
 /* Save bar fixed to the viewport bottom-left, aligned with the frontend
    admin sidebar column (main app sidebar width + .content padding-left).
    Stays anchored to the viewport bottom regardless of scroll position. */
@@ -2726,10 +2733,6 @@ body.has-fe-save-bar .fe-admin-main .form-actions { display: none; }
 .fe-subnav-link.active { background: var(--brand-soft, color-mix(in srgb, var(--brand) 14%, transparent));
   color: var(--access, var(--brand)); font-weight: 650; }
 .fe-subnav-link.active:hover { background: var(--brand-soft, color-mix(in srgb, var(--brand) 18%, transparent)); }
-.fe-subnav-link.active::before {
-  content: ""; position: absolute; left: -4px; top: 7px; bottom: 7px;
-  width: 3px; border-radius: 2px; background: var(--brand);
-}
 .fe-subnav-link.active > .icon { color: var(--access, var(--brand)); }
 .fe-subnav-ext { margin-left: auto; display: inline-flex; color: var(--muted); }
 .fe-subnav-link > .fe-subnav-ext > .icon { width: 12px; height: 12px; }
@@ -4320,8 +4323,6 @@ input[type="file"]::-webkit-file-upload-button {
 .side-item-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .side-item.is-active { background: var(--brand-soft); color: var(--access, var(--brand)); font-weight: 650; }
 .side-item.is-active .side-item-icon { color: var(--access, var(--brand)); }
-.side-item.is-active::before { content: ""; position: absolute; left: -4px; top: 8px; bottom: 8px;
-  width: 3px; border-radius: 2px; background: var(--brand); }
 .side-item.is-static { cursor: default; }
 .side-item.is-static:hover { background: none; }
 .side-item.is-static .side-item-label, .side-item.is-static .side-item-icon { opacity: .7; }
@@ -4997,14 +4998,14 @@ form.hide-zoom .zoom-only, form.hide-zoom .zoom-only-field { display: none; }
 #settings-modal .settings-body { flex: 1 1 auto; height: auto; min-height: 0; }
 .user-chip-name { flex: 1; min-width: 0; }
 .icon-btn-inline { width: 40px; height: 40px; flex: 0 0 auto; font-size: var(--fs-xl); }
-.settings-nav { flex: 0 0 236px; display: flex; flex-direction: column; min-height: 0;
+.settings-nav { --side-gutter: 10px; flex: 0 0 236px; display: flex; flex-direction: column; min-height: 0;
   background: var(--panel-2); border-right: 1px solid var(--border); }
 .settings-nav-head { display: flex; align-items: center; justify-content: space-between;
   gap: var(--gap-sm); flex-shrink: 0; min-height: 61px; padding: 14px 18px; box-sizing: border-box; }
 .settings-nav-head h2 { font-size: var(--fs-lg); font-weight: 700; }
 .settings-nav-close { display: none; }
 .settings-tabs { display: flex; flex-direction: column; gap: var(--gap-3xs); flex: 1 1 auto;
-  min-height: 0; padding: 0 10px 16px; overflow-y: auto; overflow-x: hidden; }
+  min-height: 0; padding: 0 var(--side-gutter) 16px; overflow-y: auto; overflow-x: hidden; }
 .settings-nav-group { padding: 14px 10px 6px; font-size: var(--fs-2xs); font-weight: 700;
   letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .settings-nav-group:first-child { padding-top: 4px; }
@@ -5013,7 +5014,7 @@ form.hide-zoom .zoom-only, form.hide-zoom .zoom-only-field { display: none; }
   padding: 8px 10px; border: 0; border-radius: var(--r-md); background: none;
   font: inherit; font-size: var(--fs-base); font-weight: 600; line-height: 1.3;
   color: var(--muted); text-align: left; cursor: pointer;
-  /* Same as the main sidebar's current page: bold, with a bar on the left (inside the list's 10px side padding, so its clip doesn't cut it). */
+  /* Same as the main sidebar's current page: bold, with a bar on the left (inside the list's side padding, so its clip doesn't cut it). */
   position: relative;
 }
 .settings-tab-icon { display: inline-flex; flex: 0 0 auto; }
@@ -5025,8 +5026,6 @@ form.hide-zoom .zoom-only, form.hide-zoom .zoom-only-field { display: none; }
 }
 .settings-tab:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
 .settings-tab.active { color: var(--access, var(--brand)); background: var(--brand-soft); font-weight: 700; }
-.settings-tab.active::before { content: ""; position: absolute; left: -4px; top: 8px; bottom: 8px;
-  width: 3px; border-radius: 2px; background: var(--brand); }
 .settings-main { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex;
   flex-direction: column; position: relative; }
 .settings-main-head { gap: var(--gap-sm); min-height: 61px; box-sizing: border-box; }
@@ -16303,7 +16302,7 @@ body.embed .fb-file-view { --fb-h: calc(100vh - 2 * var(--content-px)); }
    files sit on the page grey, and the modal's close button floats over
    the top right corner. ── */
 .fb-pick { display: grid; grid-template-columns: 252px minmax(0, 1fr); align-items: start; }
-.fb-side { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--gap-2xl); min-width: 0; }
+.fb-side { --side-gutter: 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--gap-2xl); min-width: 0; }
 .fb-pick-main { min-width: 0; }
 .fb-pick-main > .card.fb { margin: 0; overflow-y: auto; overscroll-behavior: contain; padding-top: 0; }
 .fb-side-top { display: flex; flex-direction: column; gap: var(--gap-3xs); padding: 0 4px; }
@@ -16318,13 +16317,13 @@ body.embed .fb-file-view { --fb-h: calc(100vh - 2 * var(--content-px)); }
    top bar and end at the window's foot; only the card's files scroll. */
 .fb-pick--page { gap: var(--layout-gap); --fb-h: calc(100vh - var(--topbar-h, 56px) - 2 * var(--content-px, 20px)); }
 .fb-pick--page .fb-side { position: sticky; top: calc(var(--topbar-h, 56px) + var(--content-px, 20px));
-  max-height: var(--fb-h); overflow-y: auto; padding: 14px;
+  max-height: var(--fb-h); overflow-y: auto; padding: 14px var(--side-gutter);
   background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-2xl); box-shadow: var(--shadow); }
 .fb-pick--page .fb-pick-main > .card.fb { height: var(--fb-h); box-sizing: border-box; }
 body.embed:has(.fb-pick) { background: var(--bg); }
 body.embed .embed-content:has(.fb-pick) { padding: 0; }
 body.embed .fb-pick { min-height: 100vh; }
-body.embed .fb-side { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 16px 14px 20px;
+body.embed .fb-side { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 16px var(--side-gutter) 20px;
   background: var(--panel-2); border-right: 1px solid var(--border); }
 .fb-side-head { margin: 2px 4px 0; font-size: var(--fs-lg); font-weight: 700; line-height: 1.3; }
 /* The files card fills the pane with the same margin on every side; the
@@ -16360,8 +16359,6 @@ body.embed .fb-side .fb-search input { background: var(--panel); }
 .fb-side-link:hover > .icon { color: var(--text); }
 .fb-side-link[aria-current="true"] { background: var(--brand-soft); color: var(--access, var(--brand)); font-weight: 650; }
 .fb-side-link[aria-current="true"] > .icon { color: var(--access, var(--brand)); }
-.fb-side-link[aria-current="true"]::before { content: ""; position: absolute; left: -4px; top: 8px; bottom: 8px;
-  width: 3px; border-radius: 2px; background: var(--brand); }
 .fb-side-link.is-empty:not([aria-current]) { opacity: .5; }
 /* Back to the level above (a library to the Libraries list): a small
    arrow button to the left of the count, on its row. */

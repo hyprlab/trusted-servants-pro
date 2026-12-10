@@ -15,6 +15,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - Settings > About is one plain column, matching Hyprapp's: logo, name, version, license and credit, the update check, and buttons to the releases and the source code on GitHub. The animated hero, the Built With tiles (`static/img/tech`), the tagline, the gettspro.com link and the release notes list are gone, with their CSS and JavaScript.
 - The What's new widget's All notes link opens `RELEASE_NOTES.md` on GitHub instead of Settings > About. Its parser is now `app/release_notes.py` (was `about_docs.py`), without `load_release_notes_for_line()`.
 
+### Fixed
+
+- The bar beside the current row sits halfway between the row and the edge of its window, dialog or card in every sidebar (main, Settings, Web Frontend, and the list pages' filters) instead of 1px from the row. One rule in `app.css` replaces five copies; each sidebar sets its side padding as `--side-gutter`. The bar is 4px wide (was 3px) so it centers on whole pixels.
+
 ## [3.11.3] — 2026-12-09
 
 ### Fixed
