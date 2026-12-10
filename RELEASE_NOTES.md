@@ -9,11 +9,13 @@ widget.
 
 ## Unreleased
 
+## 3.13.0 — 2026-12-10 (latest)
+
 New features:
 
 - Report an issue button in Settings, About
 
-## 3.12.0 — 2026-12-10 (latest)
+## 3.12.0 — 2026-12-10
 
 New features:
 

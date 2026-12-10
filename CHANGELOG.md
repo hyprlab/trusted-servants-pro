@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [3.13.0] — 2026-12-10
+
 ### Added
 
 - Settings > About has a Report an issue button, for every role, opening the GitHub issues page (`ISSUES_URL` in `app/updates.py`).
