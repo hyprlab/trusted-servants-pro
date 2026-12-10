@@ -941,13 +941,12 @@ def create_app():
     from .ipfmt import ip_display as _ip_display
     app.jinja_env.globals["ip_display"] = _ip_display
 
-    # Release-notes single source of truth. The About modal in
-    # templates/base.html and the dashboard iterate these at render time,
-    # so editing RELEASE_NOTES.md at the repo root is the only step
-    # needed to update the in-app view. See app/about_docs.py.
-    from . import about_docs as _about_docs
-    app.jinja_env.globals["app_release_notes"] = _about_docs.load_release_notes
-    app.jinja_env.globals["app_release_notes_for_line"] = _about_docs.load_release_notes_for_line
+    # The dashboard's What's new widget reads RELEASE_NOTES.md at render
+    # time, so editing that file is the only step needed to update it.
+    from . import release_notes as _release_notes, updates as _updates
+    app.jinja_env.globals["app_release_notes"] = _release_notes.load_release_notes
+    # SOURCE_URL, RELEASES_URL and RELEASE_NOTES_URL on GitHub.
+    app.jinja_env.globals["app_links"] = _updates
 
     # Dynamic-background catalog. The admin's dynbg picker macro and
     # any future template that wants to enumerate available presets

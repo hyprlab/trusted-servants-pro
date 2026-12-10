@@ -6,6 +6,15 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- Settings > About has Check for updates, for admins. `GET /tspro/api/updates` (`app/updates.py`) compares `__version__` with the release tags on GitHub; GitHub is asked only when the button is pressed.
+
+### Changed
+
+- Settings > About is one plain column, matching Hyprapp's: logo, name, version, license and credit, the update check, and buttons to the releases and the source code on GitHub. The animated hero, the Built With tiles (`static/img/tech`), the tagline, the gettspro.com link and the release notes list are gone, with their CSS and JavaScript.
+- The What's new widget's All notes link opens `RELEASE_NOTES.md` on GitHub instead of Settings > About. Its parser is now `app/release_notes.py` (was `about_docs.py`), without `load_release_notes_for_line()`.
+
 ## [3.11.3] — 2026-12-09
 
 ### Fixed

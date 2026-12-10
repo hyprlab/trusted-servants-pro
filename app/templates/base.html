@@ -2496,80 +2496,23 @@
 {% endif %}
       <div class="settings-pane" data-pane="about">
         <div class="about-pane">
-          {% set _tech_icons = [
-            ('Python', 'python', 'https://www.python.org/'),
-            ('Flask', 'flask', 'https://flask.palletsprojects.com/'),
-            ('Jinja', 'jinja', 'https://jinja.palletsprojects.com/'),
-            ('Gunicorn', 'gunicorn', 'https://gunicorn.org/'),
-            ('SQLite', 'sqlite', 'https://www.sqlite.org/'),
-            ('SQLAlchemy', 'sqlalchemy', 'https://www.sqlalchemy.org/'),
-            ('Markdown', 'markdown', 'https://python-markdown.github.io/'),
-            ('JavaScript', 'javascript', 'https://developer.mozilla.org/docs/Web/JavaScript'),
-            ('Docker', 'docker', 'https://www.docker.com/'),
-            ('Caddy', 'caddy', 'https://caddyserver.com/'),
-            ('Cloudflare', 'cloudflare', 'https://www.cloudflare.com/'),
-            ("Let's Encrypt", 'letsencrypt', 'https://letsencrypt.org/'),
-          ] %}
-          <div class="about-hero">
-            <canvas class="about-hero-bg" aria-hidden="true"></canvas>
-            <div class="about-hero-brand">
-              <img class="about-logo" src="{{ url_for('static', filename='img/logo_tspro_about.svg') }}" alt="Trusted Servants Pro">
-              <div class="about-hero-name">Trusted Servants Pro</div>
-              <div class="about-hero-version">Version {{ app_version }}</div>
-              <div class="about-tagline">An open-source web app designed to help addiction recovery fellowships maintain shared documents and accounts</div>
-              <div class="about-built-by">
-                Built by
-                <a href="https://hyprlab.co" target="_blank" rel="noopener" class="hyprlab-credit hyprlab-credit-sm">
-                  <img src="{{ url_for('static', filename='img/icon_hyprlab.png') }}" alt="">
-                  <span class="hyprlab-name">Hyprlab</span>
-                </a>
-              </div>
-              <div class="about-site">
-                <a href="https://gettspro.com" target="_blank" rel="noopener">gettspro.com</a>
-              </div>
-              <div class="about-license">
-                Released under the
-                <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero General Public License v3.0</a>.
-              </div>
-            </div>
-            <div class="about-hero-stack">
-              <div class="about-stack-label">Built With</div>
-              <div class="tech-stack">
-                {% for name, slug, url in _tech_icons %}
-                <a class="tech-tile" href="{{ url|safe_url }}" target="_blank" rel="noopener" title="{{ name }}">
-                  <span class="tech-icon" style="-webkit-mask-image: url('{{ url_for('static', filename='img/tech/' ~ slug ~ '.svg') }}'); mask-image: url('{{ url_for('static', filename='img/tech/' ~ slug ~ '.svg') }}');"></span>
-                  <span class="tech-tile-name">{{ name }}</span>
-                </a>
-                {% endfor %}
-              </div>
-            </div>
+          <img class="about-logo" src="{{ url_for('static', filename='img/logo_tspro_about.svg') }}" alt="">
+          <p class="about-name">Trusted Servants Pro</p>
+          <p>Version {{ app_version }}</p>
+          <p>Free software under the
+            <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a>.
+            Built by <a href="https://hyprlab.co" target="_blank" rel="noopener">Hyprlab</a>.</p>
+          {% if current_user.is_admin() %}
+          <div class="about-row">
+            <button type="button" class="btn" id="update-check" data-url="{{ url_for('main.api_updates') }}">Check for updates</button>
+            <p id="update-status" role="status"></p>
           </div>
-
-          {# Release notes render from RELEASE_NOTES.md at the repo root,
-             parsed by app/about_docs.py; editing that file is the only
-             step needed to update this view. They list only the running
-             X.Y line (X.Y.0 to now); the button links to the whole file
-             on GitHub. #}
-          <details class="about-rel-notes" open>
-            <summary class="about-sub-summary">
-              <h3 class="about-sub">Release notes {% call chip('Release notes') %}What's new in this version and the earlier releases of the same line, in plain English.{% endcall %}</h3>
-              <a class="btn btn-sm about-sub-link" href="https://github.com/hyprlab/trusted-servants-pro/blob/main/RELEASE_NOTES.md" target="_blank" rel="noopener">{{ icon('external-link') }} <span>All release notes on GitHub</span></a>
-            </summary>
-            <ul class="release-notes">
-              {% for e in app_release_notes_for_line(app_version) %}
-              <li>
-                <div class="u-name">{{ e.version }}{% if e.is_latest %} (latest){% endif %}</div>
-                <div class="muted smaller">
-                  {%- if e.date_label %}{{ e.date_label }}{% endif -%}
-                  {%- if e.date_label and e.title %} — {% endif -%}
-                  {%- if e.title %}{{ e.title }}{% endif -%}
-                </div>
-                {{ e.body_html|safe }}
-              </li>
-              {% endfor %}
-            </ul>
-          </details>
-
+          <p id="update-how" hidden>Installs made with install.sh update themselves within a day. To update now, run <code>docker compose pull &amp;&amp; docker compose up -d</code> on the server.</p>
+          {% endif %}
+          <div class="about-row">
+            <a class="btn" href="{{ app_links.RELEASES_URL }}" target="_blank" rel="noopener">What's new in {{ app_version }}</a>
+            <a class="btn" href="{{ app_links.SOURCE_URL }}" target="_blank" rel="noopener">Source code</a>
+          </div>
         </div>
       </div>
     </div>

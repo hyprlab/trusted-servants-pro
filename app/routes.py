@@ -1035,6 +1035,19 @@ def api_version():
     return jsonify(version=__version__, build_id=__build_id__)
 
 
+@bp.route("/api/updates")
+@admin_required
+def api_updates():
+    """Settings > About, Check for updates: the newer release, or null."""
+    import requests
+    from . import updates
+    from .version import __version__
+    try:
+        return jsonify(newer=updates.check(__version__))
+    except (requests.RequestException, ValueError):
+        return jsonify(error="GitHub could not be reached"), 502
+
+
 @bp.route("/api/online-users")
 @login_required
 def api_online_users():

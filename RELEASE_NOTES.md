@@ -4,10 +4,18 @@ User-friendly, scannable summary of every Trusted Servants Pro version
 bump. The deeper, version-by-version implementation log lives in
 [CHANGELOG.md](CHANGELOG.md).
 
-The same content appears in-app under Settings → About, with the
-release notes expanded by default and the changelog collapsed.
+The newest entry also appears in the app, in the dashboard's What's new
+widget.
 
 ## Unreleased
+
+New features:
+
+- Check for updates in Settings, About
+
+Changes:
+
+- simpler About page, with links to the release notes and source code on GitHub
 
 ## 3.11.3 — 2026-12-09 (latest)
 

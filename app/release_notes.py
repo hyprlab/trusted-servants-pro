@@ -1,9 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Single source of truth for the in-app Release Notes.
+"""RELEASE_NOTES.md, parsed for the dashboard's What's new widget.
 
-The About modal (``templates/base.html``) renders ``RELEASE_NOTES.md``
-at the repo root from the structure parsed here. Editing the Markdown
-is the only step needed to keep the in-app view in sync.
+Editing the Markdown at the repo root is the only step needed to keep
+the widget (``templates/index.html``) in sync.
 
 The Markdown file is baked into the Docker image (see Dockerfile).
 The parser caches by mtime so dev edits show up without a restart.
@@ -145,21 +144,3 @@ def load_release_notes() -> List[_Entry]:
     entries = _parse_release_notes(_RELEASE_NOTES_PATH.read_text(encoding="utf-8"))
     _release_cache = (mtime, entries)
     return entries
-
-
-def _minor_line(version: str) -> str:
-    """``"2.19.10"`` -> ``"2.19"``. A range header uses its first version."""
-    first = re.split(r"\s*[–\-]\s*", version.strip(), maxsplit=1)[0]
-    return ".".join(first.split(".")[:2])
-
-
-def load_release_notes_for_line(version: str) -> List[_Entry]:
-    """Release notes for the X.Y line of ``version`` (X.Y.0 up to now).
-
-    Falls back to every entry when the line has none yet, so a
-    development build ahead of its notes still shows something.
-    """
-    entries = load_release_notes()
-    line = _minor_line(version)
-    same = [e for e in entries if _minor_line(e.version) == line]
-    return same or entries
