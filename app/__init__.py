@@ -945,7 +945,7 @@ def create_app():
     # time, so editing that file is the only step needed to update it.
     from . import release_notes as _release_notes, updates as _updates
     app.jinja_env.globals["app_release_notes"] = _release_notes.load_release_notes
-    # SOURCE_URL, RELEASES_URL and RELEASE_NOTES_URL on GitHub.
+    # SOURCE_URL, RELEASES_URL, ISSUES_URL and RELEASE_NOTES_URL on GitHub.
     app.jinja_env.globals["app_links"] = _updates
 
     # Dynamic-background catalog. The admin's dynbg picker macro and

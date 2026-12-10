@@ -13,6 +13,7 @@ SOURCE_URL = f"https://github.com/{_REPO}"
 # The list rather than one version's page: a superseded patch's page is
 # deleted when the next one ships, and an unreleased version has none.
 RELEASES_URL = f"{SOURCE_URL}/releases"
+ISSUES_URL = f"{SOURCE_URL}/issues"
 RELEASE_NOTES_URL = f"{SOURCE_URL}/blob/main/RELEASE_NOTES.md"
 
 _VERSION = re.compile(r"v?(\d+)\.(\d+)\.(\d+)")
