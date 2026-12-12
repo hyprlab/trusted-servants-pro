@@ -4331,13 +4331,11 @@ input[type="file"]::-webkit-file-upload-button {
   box-shadow: 0 0 0 1px var(--border); }
 .icon-btn.side-dock-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
 .icon-btn.side-dock-btn.is-active { background: var(--brand-soft); color: var(--access, var(--brand)); box-shadow: none; }
-.icon-btn.side-dock-btn.is-static { cursor: default; }
-.icon-btn.side-dock-btn.is-static:hover { background: transparent; box-shadow: none; color: var(--muted); }
 /* A count on a button's corner, ringed in the card's color. */
 .nav-badge.side-dock-pip { position: absolute; top: 1px; left: calc(50% + 2px); margin: 0; min-width: 16px; padding: 0 4px;
   font-size: var(--fs-3xs); line-height: 15px; text-align: center; box-shadow: 0 0 0 2px var(--bg); }
 .nav-badge.side-dock-pip.nav-badge-muted { background: var(--muted); color: #fff; }
-.side-live-dot.side-dock-dot { position: absolute; top: 6px; left: calc(50% + 4px); width: 7px; height: 7px;
+.side-live-dot.side-dock-dot { position: absolute; top: 3px; left: calc(50% + 7px); width: 7px; height: 7px;
   box-shadow: 0 0 0 2px var(--bg); }
 .side-dock-sep { flex: 0 0 1px; align-self: stretch; margin: 6px 2px; background: var(--border); }
 /* Web Frontend: its admin and the public site, joined. */
@@ -4346,7 +4344,6 @@ input[type="file"]::-webkit-file-upload-button {
 .side-dock-pair > .icon-btn.side-dock-btn { border-radius: 0; }
 .side-dock-pair > .icon-btn.side-dock-btn:first-child { border-radius: var(--r-lg) 0 0 var(--r-lg); }
 .side-dock-pair > .icon-btn.side-dock-btn:last-child { border-radius: 0 var(--r-lg) var(--r-lg) 0; }
-.side-dock-pair > .icon-btn.side-dock-btn:only-child { border-radius: var(--r-lg); }
 .side-dock-pair > .icon-btn.side-dock-btn + .icon-btn.side-dock-btn { border-left: 1px solid var(--border); }
 .side-dock-pair > .icon-btn.side-dock-btn:hover { box-shadow: none; background: var(--hover); }
 .side-dock-pair > .icon-btn.side-dock-btn.is-active { background: var(--brand-soft); }
@@ -4354,7 +4351,7 @@ input[type="file"]::-webkit-file-upload-button {
 /* The tooltip (the help tooltip's look), shown at once on hover or focus. */
 .side-dock-tip { display: inline-flex; align-items: center; gap: var(--gap-xs); left: 50%; transform: translateX(-50%);
   padding: 4px 8px; font-weight: 500; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 100ms ease; }
-.side-dock-pair > .side-dock-btn:last-child:not(:only-child) .side-dock-tip { left: auto; right: 0; transform: none; }
+.side-dock-pair > .side-dock-btn:last-child .side-dock-tip, .side-dock > .side-dock-btn:last-child .side-dock-tip { left: auto; right: 0; transform: none; }
 .side-dock-btn:hover .side-dock-tip, .side-dock-btn:focus-visible .side-dock-tip { opacity: 1; }
 /* Watchtower's tooltip lists each kind on its own line under the name. */
 .side-dock-tip:has(.side-item-chips:not([hidden])) { flex-direction: column; align-items: flex-start; gap: var(--gap-2xs); padding: 6px 10px; }

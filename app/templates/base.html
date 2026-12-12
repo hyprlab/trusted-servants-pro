@@ -228,17 +228,14 @@
        legacy link's visibility in app/sidebar.py, so there is exactly
        one way in to each.
 
-       Web Frontend: admins (can_edit_frontend) get a link into its
-       admin panel; everyone else a non-clickable icon. The arrow button
-       opens the public site, with the live dot on it: admins always (it
-       serves a preview while the site is off), others only when the
-       site is live. Without that button the dot sits on the icon so the
-       live state is never missing. Swapped whole by tspSwapPage in
-       app.js. #}
-    {% set _can_fe = current_user.can_edit_frontend() %}
+       Web Frontend: only admins (can_edit_frontend) reach its admin, so
+       only they get the pair: the module's admin, and the public site
+       with the live dot (it serves them a preview while the site is
+       off). Everyone else gets just a link to the public site, and only
+       while it is live. Swapped whole by tspSwapPage in app.js. #}
     {% set _fe_on = site and site.frontend_module_enabled %}
-    {% set _fe_live = site and site.frontend_enabled %}
-    {% set _show_view = _fe_on and (_can_fe or _fe_live) %}
+    {% set _can_fe = _fe_on and current_user.can_edit_frontend() %}
+    {% set _fe_live = _fe_on and site.frontend_enabled %}
     <div class="side-dock" role="toolbar" aria-label="Tools">
       {# Opens the floating search; on narrow viewports its script first
          hides the sidebar overlay so the search isn't covered by it. #}
@@ -283,33 +280,29 @@
         </span>
       </a>
       {% endif %}
-      {% if _fe_on %}
+      {% if _can_fe %}
       <span class="side-dock-sep" aria-hidden="true"></span>
       <span class="side-dock-pair">
-        {% if _can_fe %}
         {% set _fe_active = _ep.startswith('main.frontend_') and not _ep.startswith('main.frontend_form_submission') %}
         <a class="icon-btn side-dock-btn{% if _fe_active %} is-active{% endif %}" href="{{ url_for('main.frontend_dashboard') }}"
            {% if _fe_active %}aria-current="page"{% endif %} aria-label="Web Frontend">
           {{ icon('layout-grid') }}
           <span class="side-dock-tip" aria-hidden="true">Web Frontend</span>
         </a>
-        {% else %}
-        <span class="icon-btn side-dock-btn is-static" tabindex="0"
-              aria-label="{{ 'Web Frontend: the public website is live; admins manage it' if _fe_live else 'Web Frontend: the public website is off; admins manage it' }}">
-          {{ icon('layout-grid') }}
-          {% if not _show_view %}<span class="side-live-dot side-dock-dot{% if _fe_live %} is-live{% endif %}"></span>{% endif %}
-          <span class="side-dock-tip" aria-hidden="true">Web Frontend, managed by admins</span>
-        </span>
-        {% endif %}
-        {% if _show_view %}
         <a class="icon-btn side-dock-btn" href="{{ url_for('frontend.index') }}" target="_blank" rel="noopener"
-           aria-label="Open the public site in a new tab ({{ 'live' if _fe_live else 'off, visible only to admins and frontend editors' }})">
+           aria-label="Open the public site in a new tab ({{ 'live' if _fe_live else 'off, visible only to admins' }})">
           {{ icon('external-link') }}
           <span class="side-live-dot side-dock-dot{% if _fe_live %} is-live{% endif %}"></span>
-          <span class="side-dock-tip" aria-hidden="true">{{ 'Public site, live' if _fe_live else 'Public site, off (only admins and editors can see it)' }}</span>
+          <span class="side-dock-tip" aria-hidden="true">{{ 'Public site, live' if _fe_live else 'Public site, off (only admins can see it)' }}</span>
         </a>
-        {% endif %}
       </span>
+      {% elif _fe_live %}
+      <span class="side-dock-sep" aria-hidden="true"></span>
+      <a class="icon-btn side-dock-btn" href="{{ url_for('frontend.index') }}" target="_blank" rel="noopener"
+         aria-label="Open the public site in a new tab">
+        {{ icon('globe') }}
+        <span class="side-dock-tip" aria-hidden="true">Public site</span>
+      </a>
       {% endif %}
     </div>
     {# Between the dock and the footer, everything scrolls together: the

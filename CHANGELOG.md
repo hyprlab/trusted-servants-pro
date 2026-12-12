@@ -8,7 +8,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Changed
 
-- The sidebar's Search, Notifications, Watchtower and Web Frontend rows become a tool dock under the logo (`.side-dock` in base.html), pinned outside the scroll area, in the account card's look (shared rule with `.user-card`). The buttons are `.icon-btn.side-dock-btn` with an immediate tooltip (`.side-dock-tip`, the `.help-tooltip` look). Web Frontend is a joined pair: its admin and the public site with the live dot. Counts are corner pips; Watchtower's pip is the total (`data-live-chip-sum`, colored by the most urgent kind) and its tooltip lists each kind (`data-live-chip-label`). Dashboard stays a row.
+- The sidebar's Search, Notifications, Watchtower and Web Frontend rows become a tool dock under the logo (`.side-dock` in base.html), pinned outside the scroll area, in the account card's look (shared rule with `.user-card`). The buttons are `.icon-btn.side-dock-btn` with an immediate tooltip (`.side-dock-tip`, the `.help-tooltip` look). Web Frontend is a joined pair for admins only: its admin and the public site with the live dot. Other roles get only a link to the public site, while it is live (they previously saw a non-clickable Web Frontend row). Counts are corner pips; Watchtower's pip is the total (`data-live-chip-sum`, colored by the most urgent kind) and its tooltip lists each kind (`data-live-chip-label`). Dashboard stays a row.
 
 ### Fixed
 
