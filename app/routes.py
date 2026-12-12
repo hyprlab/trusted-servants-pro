@@ -17430,54 +17430,38 @@ def media_images_json():
 
 # --- Login appearance ---
 
-LOGIN_EFFECTS = ("off", "network", "stars", "fireflies", "bubbles", "snow", "waves", "orbits", "rain")
-
-
 @bp.route("/settings/login-appearance-save", methods=["POST"])
 @admin_required
 def login_appearance_save():
-    import re
-    s = _get_site_setting()
-    eff = (request.form.get("login_particle_effect") or "network").strip()
-    s.login_particle_effect = eff if eff in LOGIN_EFFECTS else "network"
+    """Settings > Appearance > Login Screen. Every background type keeps
+    its own settings, so all of them are saved whichever is chosen."""
     import json as _json
-    mode = (request.form.get("login_bg_mode") or "default").strip()
-    hex_re = re.compile(r"#[0-9a-fA-F]{6}")
-    if mode == "default":
-        s.login_bg_color = None
-        s.login_bg_colors = None
-    elif mode == "solid":
-        color = (request.form.get("login_bg_color") or "").strip()
-        if hex_re.fullmatch(color):
-            s.login_bg_color = color
-            s.login_bg_colors = None
-    elif mode.startswith("gradient"):
-        try:
-            n = int(mode.split("-", 1)[1])
-        except (IndexError, ValueError):
-            n = 2
-        n = max(2, min(4, n))
-        colors = []
-        for i in range(1, n + 1):
-            c = (request.form.get("login_bg_c" + str(i)) or "").strip()
-            if hex_re.fullmatch(c):
-                colors.append(c)
-        if len(colors) >= 2:
-            s.login_bg_colors = _json.dumps(colors)
-            s.login_bg_color = None
-    raw_speed = (request.form.get("login_particle_speed") or "").strip()
-    try:
-        sp = int(raw_speed) if raw_speed else 100
-    except ValueError:
-        sp = 100
-    s.login_particle_speed = max(10, min(300, sp))
-    raw_size = (request.form.get("login_particle_size") or "").strip()
-    try:
-        sz = int(raw_size) if raw_size else 100
-    except ValueError:
-        sz = 100
-    s.login_particle_size = max(25, min(400, sz))
-    s.login_transition_enabled = request.form.get("login_transition_enabled") == "1"
+    from . import dynbg as _dynbg
+    from . import login_bg as lb
+    s = _get_site_setting()
+    f = request.form
+    mode = f.get("login_bg_mode")
+    s.login_bg_mode = mode if mode in lb.MODES else "wave"
+    s.login_bg_colors = _json.dumps(lb.clean_colors(f.getlist("login_wave_color"), lb.DEFAULT_WAVE))
+    s.login_bg_color = lb.hex_or_none(f.get("login_bg_color")) or s.login_bg_color
+    s.login_bg_gradient_json = _json.dumps(lb.normalize_gradient({
+        "type": f.get("login_grad_type"),
+        "angle": f.get("login_grad_angle"),
+        "pos": f.get("login_grad_pos"),
+        "shape": f.get("login_grad_shape"),
+        "repeat": f.get("login_grad_repeat") == "1",
+        "band": f.get("login_grad_band"),
+        "colors": f.getlist("login_grad_color"),
+    }))
+    s.login_bg_dynamic_key = _dynbg.normalize(f.get("login_bg_dynamic_key")) or None
+    s.login_bg_dynbg_config_json = _dynbg_config_from_form(f, "login_bg_dynbg_config_json")
+    eff = f.get("login_particle_effect")
+    s.login_particle_effect = eff if eff in lb.EFFECTS else "stars"
+    s.login_particle_color = lb.hex_or_none(f.get("login_particle_color"))
+    s.login_particle_opacity = lb.clamp_int(f.get("login_particle_opacity"), 0, 100, 100)
+    s.login_particle_speed = lb.clamp_int(f.get("login_particle_speed"), 10, 300, 85)
+    s.login_particle_size = lb.clamp_int(f.get("login_particle_size"), 25, 400, 185)
+    s.login_transition_enabled = f.get("login_transition_enabled") == "1"
     db.session.commit()
     flash("Login appearance updated", "success")
     return redirect(_safe_referrer() or url_for("main.index"))

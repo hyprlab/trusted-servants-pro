@@ -9,9 +9,24 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- login screen backgrounds: linear, radial and conic gradients in any direction, and the dynamic backgrounds
+- login screen particle color and opacity
+
 Changes:
 
 - new app icon
+- rebuilt Login Screen settings, background first
+- account card at the foot of the sidebar; light or dark moves to Settings, Need help? to the Settings list
+- wider Settings list, spaced like the sidebar
+- Hyprlab icon removed from the sign-in screen
+
+Fixes:
+
+- solid login background color not saving
+- login background ignored when particles are off
+- two-step verification screens ignoring the login background
 
 ## 3.13.0 — 2026-12-10 (latest)
 

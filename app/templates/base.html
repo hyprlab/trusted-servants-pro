@@ -517,97 +517,183 @@
         </section>
 
         {# ── Login Screen ────────────────────────────────────────── #}
-        <section class="card data-card">
+        {# The left half of the sign-in screen. app/login_bg.py resolves
+           the settings (shared with templates/_login_hero.html, which
+           paints the real thing) and js/login_appearance.js drives this
+           panel and its live preview. The controls reuse the dynamic-
+           background picker's pieces: its cards, fieldsets, sliders and
+           colour rows. #}
+        {% set lb = login_bg(site) %}
+        {% macro _la_color_row(name, value, label, removable=True) -%}
+        <div class="dynbg-modal-color-row" data-la-color-row>
+          <span class="dynbg-modal-color-label" data-la-color-label>{{ label }}</span>
+          <span class="dynbg-modal-color-controls">
+            <input type="color" name="{{ name }}" value="{{ value }}" data-dt-no-caption data-la-color>
+            <input type="text" value="{{ value }}" maxlength="7" spellcheck="false" autocomplete="off"
+                   pattern="^#[0-9a-fA-F]{6}$" aria-label="{{ label }} hex" data-la-hex>
+            {% if removable %}<button type="button" class="btn btn-sm dynbg-modal-color-clear" data-la-remove>Remove</button>{% endif %}
+          </span>
+        </div>
+        {%- endmacro %}
+        {% macro _la_colors(kind, name, colors) -%}
+        <div class="dynbg-modal-colors" data-la-colors="{{ kind }}" data-la-name="{{ name }}">
+          <div class="la-color-actions">
+            <button type="button" class="btn btn-sm dynbg-modal-roll" data-la-roll>{{ icon('refresh') }} Roll colors</button>
+            <button type="button" class="btn btn-sm dynbg-modal-roll" data-la-add>{{ icon('plus') }} Add a color</button>
+          </div>
+          {% for c in colors %}{{ _la_color_row(name, c, 'Color ' ~ loop.index) }}{% endfor %}
+        </div>
+        {%- endmacro %}
+        {% macro _la_slider(name, label, value, lo, hi, step=1, unit='%', help=None, attrs='') -%}
+        <label class="dynbg-modal-tone-field" {{ attrs|safe }}>
+          <span class="dynbg-modal-tone-label"><b>{{ label }}</b>{% if help %}{% call chip(label) %}{{ help }}{% endcall %}{% endif %}</span>
+          <span class="dynbg-modal-tone-slider">
+            <input type="range" name="{{ name }}" min="{{ lo }}" max="{{ hi }}" step="{{ step }}" value="{{ value }}" data-la-range>
+            <output data-unit="{{ unit }}">{{ value }}{{ unit }}</output>
+          </span>
+        </label>
+        {%- endmacro %}
+        <section class="card data-card login-appearance">
           <div class="data-card-head">
             {{ icon('sparkles') }}
-            <span>Login Screen {% call chip('Login Screen') %}Choose the animated background effect, speed, and accent color shown on the login page.{% endcall %}</span>
+            <span>Login Screen {% call chip('Login Screen') %}The left half of the sign-in screen: its background, the particles drawn over it, and the transition after signing in. The two-step verification screens show the same panel.{% endcall %}</span>
           </div>
-          <form class="form login-appearance-form" method="post" action="{{ url_for('main.login_appearance_save') }}">
+          <form class="form login-appearance-form" id="login-appearance-form" method="post" action="{{ url_for('main.login_appearance_save') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-            <div class="login-fx-preview-wrap">
-              <div class="login-fx-preview" id="login-fx-preview">
-                <canvas id="login-fx-preview-canvas"></canvas>
-                <div class="login-fx-preview-label">Preview</div>
+            <div class="la-preview" id="la-preview" aria-hidden="true">
+              <div class="la-preview-bg" data-la-bg></div>
+              <div class="la-preview-dyn fe-dynbg-host" data-la-dyn></div>
+              <canvas class="la-preview-canvas" data-la-canvas></canvas>
+              <div class="la-preview-inner">
+                <img src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
+                <span>Trusted Servants Pro</span>
               </div>
+              <span class="la-preview-label">Preview</span>
             </div>
 
-            <div class="login-fx-controls">
-            <div class="row">
-              <label>Particle effect
-                <select name="login_particle_effect" id="login-fx-effect">
-                  {% set _eff = site.login_particle_effect or 'network' %}
-                  {% for v, label in [
-                    ('off', 'Off (solid background)'),
-                    ('network', 'Network — dots & lines'),
-                    ('stars', 'Starfield — drifting stars'),
-                    ('fireflies', 'Fireflies — soft glow pulses'),
-                    ('bubbles', 'Bubbles — rising spheres'),
-                    ('snow', 'Snow — gentle fall'),
-                    ('waves', 'Waves — flowing sinusoids'),
-                    ('orbits', 'Orbits — spiraling paths'),
-                    ('rain', 'Rain — streaking drops'),
-                  ] %}
-                  <option value="{{ v }}" {% if _eff == v %}selected{% endif %}>{{ label }}</option>
-                  {% endfor %}
-                </select>
-              </label>
-              <label>Background
-                {% set _parsed = [] %}
-                {% if site.login_bg_colors %}
-                  {% set _parsed = site.login_bg_colors|from_json %}
-                {% endif %}
-                {% set _mode = 'default' %}
-                {% if _parsed and _parsed|length >= 2 %}{% set _mode = 'gradient-' ~ (_parsed|length) %}
-                {% elif site.login_bg_color %}{% set _mode = 'solid' %}
-                {% endif %}
-                <select name="login_bg_mode" id="login-fx-bgmode">
-                  {% for v, label in [('default','Default gradient'),('solid','Solid color'),('gradient-2','Gradient (2 colors)'),('gradient-3','Gradient (3 colors)'),('gradient-4','Gradient (4 colors)')] %}
-                  <option value="{{ v }}" {% if _mode == v %}selected{% endif %}>{{ label }}</option>
-                  {% endfor %}
-                </select>
-              </label>
-            </div>
-
-            <div class="login-fx-colors" id="login-fx-colors">
-              {% set _defaults = ['#0a3eb5', '#1153e7', '#2e6bff', '#7bb8ff'] %}
-              {% for i in range(1, 5) %}
-                {% set _v = _parsed[i-1] if _parsed and _parsed|length >= i else (site.login_bg_color if i == 1 and site.login_bg_color else _defaults[i-1]) %}
-                <label class="login-fx-color-slot" data-slot="{{ i }}">
-                  <span>Color {{ i }}</span>
-                  <input type="color" name="login_bg_c{{ i }}" value="{{ _v }}">
+            <fieldset class="dynbg-modal-fieldset">
+              <legend>Background</legend>
+              <div class="fe-dynbg-picker la-type-grid" role="radiogroup" aria-label="Background type">
+                {% for v, name, desc in [
+                  ('wave', 'Wave', 'Soft bands of color'),
+                  ('gradient', 'Gradient', 'Linear, radial or conic'),
+                  ('solid', 'Solid', 'One color'),
+                  ('dynbg', 'Dynamic', 'The dynamic backgrounds'),
+                ] %}
+                <label class="fe-dynbg-picker-card{% if lb.mode == v %} active{% endif %}" data-la-type-card>
+                  <input type="radio" name="login_bg_mode" value="{{ v }}"{% if lb.mode == v %} checked{% endif %}>
+                  <span class="fe-dynbg-picker-thumb la-type-thumb la-type-thumb--{{ v }}"{% if v == 'dynbg' %} style="{{ dynbg_thumb_style('aurora-blobs') }}"{% endif %}>
+                    {%- if v == 'dynbg' %}{% with dynbg_key='aurora-blobs' %}{% include "frontend/_dynbg.html" %}{% endwith %}{% endif -%}
+                  </span>
+                  <span class="fe-dynbg-picker-info">
+                    <span class="fe-dynbg-picker-name-row"><span class="fe-dynbg-picker-name">{{ name }}</span></span>
+                    <span class="fe-dynbg-picker-desc muted small">{{ desc }}</span>
+                  </span>
                 </label>
-              {% endfor %}
-              <button type="button" class="btn btn-sm" id="login-fx-random">🎲 Random</button>
-            </div>
+                {% endfor %}
+              </div>
 
-            <label>Speed
-              <div class="login-fx-speed-row">
-                <input type="range" name="login_particle_speed" id="login-fx-speed"
-                       min="10" max="300" step="5" value="{{ site.login_particle_speed or 100 }}">
-                <output id="login-fx-speed-val" for="login-fx-speed">{{ site.login_particle_speed or 100 }}%</output>
+              <div class="la-panel" data-la-panel="wave"{% if lb.mode != 'wave' %} hidden{% endif %}>
+                {{ _la_colors('wave', 'login_wave_color', lb.wave_colors) }}
               </div>
-            </label>
-            <label>Particle size
-              <div class="login-fx-speed-row">
-                <input type="range" name="login_particle_size" id="login-fx-size"
-                       min="25" max="400" step="5" value="{{ site.login_particle_size or 100 }}">
-                <output id="login-fx-size-val" for="login-fx-size">{{ site.login_particle_size or 100 }}%</output>
-              </div>
-            </label>
 
-            <li class="special-page-row login-fx-toggle-row">
-              <div class="special-page-info">
-                <div class="u-name">Login transition {% call chip() %}Play a 3D door-opening animation with rainbow warp after a successful login.{% endcall %}</div>
+              <div class="la-panel" data-la-panel="gradient"{% if lb.mode != 'gradient' %} hidden{% endif %}>
+                {% set g = lb.gradient %}
+                <div class="la-field">
+                  <span class="dynbg-modal-tone-label"><b>Form</b></span>
+                  <div class="ds-seg-btns la-seg" role="radiogroup" aria-label="Gradient form">
+                    {% for v, label in [('linear', 'Linear'), ('radial', 'Radial'), ('conic', 'Conic')] %}
+                    <label><input type="radio" name="login_grad_type" value="{{ v }}"{% if g.type == v %} checked{% endif %}>{{ label }}</label>
+                    {% endfor %}
+                  </div>
+                </div>
+                <div class="la-field" data-la-show="radial">
+                  <span class="dynbg-modal-tone-label"><b>Shape</b></span>
+                  <div class="ds-seg-btns la-seg" role="radiogroup" aria-label="Radial shape">
+                    {% for v, label in [('ellipse', 'Ellipse'), ('circle', 'Circle')] %}
+                    <label><input type="radio" name="login_grad_shape" value="{{ v }}"{% if g.shape == v %} checked{% endif %}>{{ label }}</label>
+                    {% endfor %}
+                  </div>
+                </div>
+                <div class="la-direction">
+                  <div class="la-field">
+                    <span class="dynbg-modal-tone-label"><b data-la-pad-label>Direction</b></span>
+                    <input type="hidden" name="login_grad_pos" value="{{ g.pos }}" data-la-pos>
+                    <div class="la-pad" role="group" aria-label="Direction or center">
+                      {% for pos, ang in [('top left', 315), ('top', 0), ('top right', 45), ('left', 270), ('center', None), ('right', 90), ('bottom left', 225), ('bottom', 180), ('bottom right', 135)] %}
+                      <button type="button" class="la-pad-btn" data-pos="{{ pos }}"{% if ang is not none %} data-angle="{{ ang }}" style="--la-rot: {{ ang }}deg"{% endif %} aria-label="{{ pos|capitalize }}" title="{{ pos|capitalize }}">
+                        <span class="la-pad-arrow">{{ icon('arrow-up') }}</span><span class="la-pad-dot"></span>
+                      </button>
+                      {% endfor %}
+                    </div>
+                  </div>
+                  <div class="la-direction-sliders">
+                    {{ _la_slider('login_grad_angle', 'Angle', g.angle, 0, 359, 1, '°', attrs='data-la-show="linear conic" data-la-angle-field') }}
+                    <label class="check la-check">
+                      <input type="checkbox" name="login_grad_repeat" value="1"{% if g.repeat %} checked{% endif %} data-la-repeat>
+                      <span><b>Repeat</b>{% call chip('Repeat') %}Repeats the colors as stripes, rings or rays.{% endcall %}</span>
+                    </label>
+                    {{ _la_slider('login_grad_band', 'Stripe width', g.band, 5, 100, 1, '%', attrs='data-la-band-field') }}
+                  </div>
+                </div>
+                {{ _la_colors('gradient', 'login_grad_color', g.colors) }}
               </div>
-              <label class="mode-toggle" title="Enable login transition animation">
-                <input type="checkbox" name="login_transition_enabled" value="1" {% if site.login_transition_enabled %}checked{% endif %}>
-                <span class="mode-track"><span class="mode-thumb"></span></span>
+
+              <div class="la-panel" data-la-panel="solid"{% if lb.mode != 'solid' %} hidden{% endif %}>
+                <div class="dynbg-modal-colors">{{ _la_color_row('login_bg_color', lb.solid, 'Color', removable=False) }}</div>
+              </div>
+
+              <div class="la-panel" data-la-panel="dynbg"{% if lb.mode != 'dynbg' %} hidden{% endif %}>
+                {% from "_dynbg_picker.html" import dynbg_trigger with context %}
+                {{ dynbg_trigger(field_name='login_bg_dynamic_key', current=lb.dynbg_key,
+                                 config_field='login_bg_dynbg_config_json', config=lb.dynbg_config,
+                                 button_id='login-dynbg-trigger', label='Choose a dynamic background…') }}
+              </div>
+            </fieldset>
+
+            <fieldset class="dynbg-modal-fieldset">
+              <legend>Particles</legend>
+              <div class="fe-dynbg-picker la-effect-grid" role="radiogroup" aria-label="Particle effect">
+                {% for v, name, desc in [
+                  ('off', 'Off', 'Background only'),
+                  ('network', 'Network', 'Dots joined by lines'),
+                  ('stars', 'Starfield', 'Drifting stars'),
+                  ('fireflies', 'Fireflies', 'Soft glowing pulses'),
+                  ('bubbles', 'Bubbles', 'Rising spheres'),
+                  ('snow', 'Snow', 'A gentle fall'),
+                  ('waves', 'Waves', 'Flowing lines'),
+                  ('orbits', 'Orbits', 'Spiraling paths'),
+                  ('rain', 'Rain', 'Streaking drops'),
+                ] %}
+                <label class="fe-dynbg-picker-card{% if lb.effect == v %} active{% endif %}" data-la-effect-card>
+                  <input type="radio" name="login_particle_effect" value="{{ v }}"{% if lb.effect == v %} checked{% endif %}>
+                  <span class="fe-dynbg-picker-info">
+                    <span class="fe-dynbg-picker-name-row"><span class="fe-dynbg-picker-name">{{ name }}</span></span>
+                    <span class="fe-dynbg-picker-desc muted small">{{ desc }}</span>
+                  </span>
+                </label>
+                {% endfor %}
+              </div>
+              <div class="la-particle-opts" data-la-particle-opts{% if lb.effect == 'off' %} hidden{% endif %}>
+                <div class="dynbg-modal-colors">{{ _la_color_row('login_particle_color', lb.particle_color, 'Color', removable=False) }}</div>
+                <div class="la-slider-grid">
+                  {{ _la_slider('login_particle_opacity', 'Opacity', lb.particle_opacity, 0, 100) }}
+                  {{ _la_slider('login_particle_speed', 'Speed', lb.speed, 10, 300, 5) }}
+                  {{ _la_slider('login_particle_size', 'Size', lb.size, 25, 400, 5) }}
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="dynbg-modal-fieldset">
+              <legend>After signing in</legend>
+              <label class="check la-check">
+                <input type="checkbox" name="login_transition_enabled" value="1"{% if lb.transition %} checked{% endif %}>
+                <span><b>Login transition</b>{% call chip('Login transition') %}Plays a door-opening animation with a rainbow warp after a successful sign-in.{% endcall %}</span>
               </label>
-            </li>
+            </fieldset>
 
             <div class="data-card-actions"><button class="btn btn-primary">Save Login Appearance</button></div>
-            </div>
           </form>
         </section>
 
@@ -723,96 +809,7 @@
         })();
         </script>
         <script src="{{ url_for('static', filename='js/login_fx.js', v=app_build_id) }}"></script>
-        <script>
-        (function(){
-          const effectSel = document.getElementById('login-fx-effect');
-          const speedInp = document.getElementById('login-fx-speed');
-          const speedOut = document.getElementById('login-fx-speed-val');
-          const sizeInp = document.getElementById('login-fx-size');
-          const sizeOut = document.getElementById('login-fx-size-val');
-          const preview = document.getElementById('login-fx-preview');
-          const canvas = document.getElementById('login-fx-preview-canvas');
-          const bgMode = document.getElementById('login-fx-bgmode');
-          const colorsWrap = document.getElementById('login-fx-colors');
-          const colorInps = Array.from(colorsWrap.querySelectorAll('input[type=color]'));
-          const slots = Array.from(colorsWrap.querySelectorAll('.login-fx-color-slot'));
-          const randBtn = document.getElementById('login-fx-random');
-          if (!effectSel || !canvas || !window.initLoginFX) return;
-          let fx = null;
-
-          function activeColors(){
-            const m = bgMode.value;
-            if (m === 'default') return null;
-            if (m === 'solid') return [colorInps[0].value];
-            const n = parseInt(m.split('-')[1], 10) || 2;
-            return colorInps.slice(0, n).map(i => i.value);
-          }
-          function syncSlots(){
-            const m = bgMode.value;
-            let shown = 0;
-            if (m === 'solid') shown = 1;
-            else if (m.startsWith('gradient-')) shown = parseInt(m.split('-')[1], 10) || 0;
-            slots.forEach((s, i) => { s.style.display = i < shown ? '' : 'none'; });
-            randBtn.style.display = shown >= 2 ? '' : 'none';
-          }
-          const DEFAULT_COLORS = ["#16c2ba", "#1883d5", "#5a1ce5"];
-          function applyPreview(){
-            const colors = activeColors();
-            window.loginFxUtils.applyBackground(preview, colors || DEFAULT_COLORS);
-          }
-
-          function rebuild(){
-            if (fx) fx.destroy();
-            canvas.width = canvas.height = 0;
-            if (effectSel.value === 'off') { fx = null; return; }
-            fx = window.initLoginFX(canvas, {
-              effect: effectSel.value,
-              speed: parseInt(speedInp.value, 10),
-              size: parseInt(sizeInp.value, 10)
-            });
-          }
-          effectSel.addEventListener('change', rebuild);
-          speedInp.addEventListener('input', () => {
-            speedOut.textContent = speedInp.value + '%';
-            if (fx) fx.setSpeed(parseInt(speedInp.value, 10));
-          });
-          sizeInp.addEventListener('input', () => {
-            sizeOut.textContent = sizeInp.value + '%';
-            if (fx) fx.setSize(parseInt(sizeInp.value, 10));
-          });
-          bgMode.addEventListener('change', () => { syncSlots(); applyPreview(); });
-          colorInps.forEach(inp => inp.addEventListener('input', applyPreview));
-          randBtn.addEventListener('click', () => {
-            const m = bgMode.value;
-            const n = m.startsWith('gradient-') ? (parseInt(m.split('-')[1], 10) || 2) : 2;
-            const pal = window.loginFxUtils.randomPalette(n);
-            for (let i = 0; i < n; i++) colorInps[i].value = pal[i];
-            applyPreview();
-          });
-          syncSlots(); applyPreview();
-          // Animate only while the preview can be seen: Settings open on
-          // this pane. A closed modal is only visibility-hidden, so
-          // offsetParent alone kept the loop drawing on every admin page.
-          const modal = document.getElementById('settings-modal');
-          const inModal = !!(modal && modal.contains(preview));
-          function seen(){
-            if (preview.offsetParent === null) return false;
-            if (!inModal) return true;
-            const pane = preview.closest('.settings-pane');
-            return modal.classList.contains('open') && (!pane || pane.classList.contains('active'));
-          }
-          function sync(){
-            const want = seen() && effectSel.value !== 'off';
-            if (want && !fx) rebuild();
-            else if (!want && fx) { fx.destroy(); fx = null; }
-          }
-          if (inModal){
-            new MutationObserver(sync).observe(modal,
-              { attributes: true, attributeFilter: ['class'], subtree: true });
-          }
-          sync();
-        })();
-        </script>
+        <script src="{{ url_for('static', filename='js/login_appearance.js', v=app_build_id) }}"></script>
         {% endif %}
       </div>
       {# Your Access — visible to every signed-in user. Single source

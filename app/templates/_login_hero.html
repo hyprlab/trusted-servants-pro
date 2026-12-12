@@ -1,0 +1,38 @@
+{# The left panel of the sign-in, MFA challenge and MFA setup screens:
+   the background chosen in Settings > Appearance > Login Screen, its
+   particle layer, the panel's content (the caller) and the footer logo.
+   app/login_bg.py resolves the settings; js/login_hero.js paints the
+   wave and starts the particles. #}
+{% macro login_hero() -%}
+{%- set lb = login_bg(site) -%}
+{%- set _dyn = lb.mode == 'dynbg' and lb.dynbg_key -%}
+{%- if _dyn -%}
+  {%- set _dcfg = dynbg_decode(lb.dynbg_config) -%}
+  {%- set _dyn_style = (dynbg_colors_css(dynbg_resolve_colors(_dcfg), _dcfg) ~ ' ' ~ dynbg_resolve_positions(_dcfg, lb.dynbg_key)) | trim -%}
+{%- endif -%}
+{%- if lb.mode == 'solid' -%}{%- set _style = 'background: ' ~ lb.solid ~ ';' -%}
+{%- elif lb.mode == 'gradient' -%}{%- set _style = 'background: ' ~ lb.gradient.colors[0] ~ '; background-image: ' ~ lb.gradient_css ~ ';' -%}
+{%- elif _dyn -%}{%- set _style = 'background: none; ' ~ _dyn_style -%}
+{%- else -%}{%- set _style = 'background: ' ~ lb.wave_colors[0] ~ ';' -%}
+{%- endif -%}
+<aside class="login-hero{% if _dyn %} fe-dynbg-host{% endif %}" style="{{ _style }}"
+       data-effect="{{ lb.effect }}" data-speed="{{ lb.speed }}" data-size="{{ lb.size }}"
+       data-ink="{{ lb.particle_color }}" data-opacity="{{ lb.particle_opacity }}"
+       {%- if lb.mode == 'wave' %} data-bg-colors="{{ lb.wave_colors | tojson | forceescape }}"{% endif %}>
+  {%- if _dyn %}{% with dynbg_key=lb.dynbg_key, dynbg_config=lb.dynbg_config %}{% include "frontend/_dynbg_apply.html" %}{% endwith %}{% endif %}
+  <canvas class="login-hero-bg" aria-hidden="true"></canvas>
+  <div class="login-hero-inner">
+    <img class="login-hero-logo" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="Trusted Servants Pro">
+    <div class="login-hero-title">Trusted Servants Pro</div>
+    {{ caller() if caller }}
+  </div>
+  {%- set _flogo = (site.footer_logo_filename if site else None) %}
+  {%- if _flogo %}
+  <div class="login-hero-footer">
+    <img src="{{ url_for('public.site_footer_logo') }}" alt="" class="login-hero-brand{% if _flogo.lower().endswith('.svg') %} login-hero-brand-white{% endif %}">
+  </div>
+  {%- endif %}
+</aside>
+<script src="{{ url_for('static', filename='js/login_fx.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/login_hero.js', v=app_build_id) }}"></script>
+{%- endmacro %}

@@ -971,6 +971,8 @@ def create_app():
     app.jinja_env.globals["dynbg_colors_css"] = _dynbg.colors_to_css_vars
     app.jinja_env.globals["dynbg_resolve_colors"] = _dynbg.resolve_colors
     app.jinja_env.globals["dynbg_resolve_positions"] = _dynbg.resolve_positions_css
+    from . import login_bg as _login_bg
+    app.jinja_env.globals["login_bg"] = _login_bg.resolve
     # Storage-shape (non-default only) re-encode of a decoded `modes`
     # block — the picker trigger stamps this as its JSON blob so a
     # legacy single-mode config round-trips in the per-mode shape.
@@ -1858,6 +1860,12 @@ def _migrate_sqlite(app):
                          ("login_particle_speed", "INTEGER NOT NULL DEFAULT 85"),
                          ("login_particle_size", "INTEGER NOT NULL DEFAULT 185"),
                          ("login_transition_enabled", "BOOLEAN NOT NULL DEFAULT 1"),
+                         ("login_bg_mode", "VARCHAR(16)"),
+                         ("login_bg_gradient_json", "TEXT"),
+                         ("login_bg_dynamic_key", "VARCHAR(64)"),
+                         ("login_bg_dynbg_config_json", "TEXT"),
+                         ("login_particle_color", "VARCHAR(16)"),
+                         ("login_particle_opacity", "INTEGER NOT NULL DEFAULT 100"),
                          ("turnstile_enabled", "BOOLEAN NOT NULL DEFAULT 0"),
                          ("turnstile_site_key", "VARCHAR(128)"),
                          ("turnstile_secret_key_enc", "BLOB"),

@@ -6,9 +6,24 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- Login screen background types (`SiteSetting.login_bg_mode`): `wave` (the existing login_fx.js wave, now 2-5 colors), `gradient` (linear, radial or conic CSS gradient with angle, center, shape and repeat, `login_bg_gradient_json`), `solid` and `dynbg` (the shared dynamic-background picker, `login_bg_dynamic_key` + `login_bg_dynbg_config_json`). Each type keeps its own settings. A NULL mode reads the old `login_bg_colors` / `login_bg_color` as before.
+- Login particle color and opacity (`login_particle_color`, `login_particle_opacity`), through login_fx.js's existing `color` / `opacity` options.
+
 ### Changed
 
 - New app icon. `static/img/logo_tspro.svg` replaces `logo_tspro_about.svg`, `logo_tspro_white.svg` and `logo.svg` in the sidebar, About, setup, sign-in, MFA and password-reset pages; `favicon.png`, `apple-touch-icon_tspro.png` and the email footer's `logo_tspro_email.png` are redrawn. The sidebar shows the icon at 36px with "TS Pro" beside it (`.brand-name`).
+- Settings > Appearance > Login Screen rebuilt from the dynamic-background picker's pieces (cards, fieldsets, tone sliders, color rows), with a sticky live preview; its script moved from base.html to `static/js/login_appearance.js`. `app/login_bg.py` resolves the settings for the panel and for `templates/_login_hero.html`, the one left panel now shared by the sign-in, MFA challenge and MFA setup screens (`static/js/login_hero.js` paints it).
+- The sidebar footer is an account card (`.user-card`): avatar, name and email (opens Settings), Settings and Sign out. The sun and moon toggle is gone (Settings > Appearance has light, dark and follow system); Need help? is the last item in the Settings list.
+- The Settings list (`.settings-nav`) takes the sidebar's width (`--sidebar-w`), side gutter and row padding.
+- The Hyprlab icon is removed from the sign-in screen's footer, leaving the version; `static/img/icon_hyprlab.png` is deleted.
+
+### Fixed
+
+- A solid login background was never saved: its color field posted as `login_bg_c1`, the handler read `login_bg_color`.
+- With particles off, the sign-in page returned before applying the saved background, so the stylesheet's blue gradient showed.
+- The MFA screens loaded login_fx.js but never ran it, so they always showed the default blue.
 
 ## [3.13.0] — 2026-12-10
 

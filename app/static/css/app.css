@@ -4514,6 +4514,8 @@ html.login-fade-in body { animation: login-page-fade-in 650ms ease-out both; }
 .login-hero { position: relative; background: linear-gradient(135deg, #0a3eb5 0%, #1153e7 55%, #2e6bff 100%);
   color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 32px; overflow: hidden; }
 .login-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+/* dynbg.css makes a host's children position: relative; these two stay absolute. */
+.login-hero > .login-hero-bg, .login-hero > .login-hero-footer { position: absolute; }
 .login-hero-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: var(--gap-xl); text-align: center; }
 .login-hero-logo { width: 79px; max-width: 60vw; height: auto; display: block; }
 .login-hero-title { color: #fff; font-weight: 700; font-size: var(--fs-lg); margin-bottom: 8px; }
@@ -4554,7 +4556,6 @@ html.login-fade-in body { animation: login-page-fade-in 650ms ease-out both; }
 .login-form input:-webkit-autofill:focus { -webkit-text-fill-color: var(--text); box-shadow: 0 0 0 1000px var(--panel) inset; caret-color: var(--text); }
 .login-form-footer { position: absolute; bottom: 24px; left: 0; right: 0; display: flex; flex-direction: column;
   align-items: center; gap: var(--gap-xs); }
-.login-form-brand { display: block; width: 32px; height: 32px; object-fit: contain; }
 .login-version { font-size: var(--fs-xs); color: var(--muted); }
 @media (max-width: 800px) {
   .login-split { grid-template-columns: 1fr; }
@@ -5112,8 +5113,7 @@ form.hide-zoom .zoom-only, form.hide-zoom .zoom-only-field { display: none; }
 /* Forms inside Appearance cards: reset the global .form's 2rem gap to a
    compact 10px since the card head + lead paragraph already establish
    the visual spacing, and let the form fill the card body. */
-.settings-pane[data-pane="appearance"] .data-card > .form,
-.settings-pane[data-pane="appearance"] .data-card .login-fx-controls {
+.settings-pane[data-pane="appearance"] .data-card > .form {
   margin: 0; padding: 0; width: 100%; gap: var(--gap-md);
 }
 @media (max-width: 1024px) { .settings-pane[data-pane="appearance"] .theme-picker { grid-template-columns: repeat(3, 1fr); } }
@@ -5680,40 +5680,56 @@ body.embed .card.data-card.teams-card { border-left: 4px solid #8157f6; }
 
 
 
-.login-appearance-form { padding: 0 24px 24px; display: flex; flex-direction: column; gap: var(--gap-xl); max-width: none; width: 100%; }
-.login-appearance-form .login-fx-controls { width: 100%; max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--gap-xl); }
-.login-appearance-form .login-fx-preview-wrap { width: 100%; margin-bottom: 4px; }
-.login-appearance-form .u-name { font-size: var(--fs-base); }
-.login-appearance-form p { margin: 0 0 4px; }
-.login-appearance-form label { display: flex; flex-direction: column; gap: var(--gap-xs); font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
-.login-appearance-form label.check { flex-direction: row; align-items: center; gap: var(--gap-sm); font-weight: 400; }
-.login-appearance-form label.check input { width: auto; margin: 0; }
-.login-appearance-form .row { display: grid; grid-template-columns: 2fr 1fr; gap: var(--gap-xl); }
-.login-appearance-form select,
-.login-appearance-form input[type="color"] { padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--panel); color: var(--text); font-size: var(--fs-sm); font-weight: 400; min-height: 36px; }
-.login-appearance-form input[type="color"] { padding: 2px; height: 36px; cursor: pointer; }
-.login-appearance-form .form-actions { margin-top: 6px; justify-content: flex-start; }
-.login-appearance-form .login-fx-toggle-row { list-style: none; margin: 4px 0 0;
-  display: flex; align-items: center; justify-content: space-between; gap: var(--gap-2xl);
-  padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--r-lg);
-  background: var(--panel); }
-.login-appearance-form .login-fx-toggle-row .special-page-info { flex: 1; min-width: 0; }
-.login-appearance-form .login-fx-toggle-row .u-name { font-size: var(--fs-base); margin-bottom: 2px; }
-.login-appearance-form .login-fx-toggle-row p { margin: 0; }
-.login-appearance-form .login-fx-preview { position: relative; width: 100%; height: 160px; border-radius: var(--r-lg);
-  overflow: hidden; border: 1px solid var(--border); }
-.login-appearance-form .login-fx-preview canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.login-appearance-form .login-fx-preview-label { position: absolute; top: 8px; left: 10px; color: rgba(255,255,255,0.8);
-  font-size: var(--fs-2xs); letter-spacing: 0.04em; text-transform: uppercase; z-index: 1; }
-.login-appearance-form .login-fx-speed-row { display: flex; align-items: center; gap: var(--gap-lg); }
-.login-appearance-form .login-fx-speed-row input[type="range"] { flex: 1; min-height: 0; padding: 0; }
-.login-appearance-form .login-fx-speed-row output { font-weight: 600; font-size: var(--fs-sm); min-width: 48px; text-align: right; color: var(--text); }
-.login-appearance-form .login-fx-colors { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--gap-md); }
-.login-appearance-form .login-fx-color-slot { flex: 0 0 auto; display: flex; flex-direction: column; gap: var(--gap-2xs);
-  font-size: var(--fs-2xs); font-weight: 500; color: var(--muted); }
-.login-appearance-form .login-fx-color-slot input[type="color"] { width: 54px; height: 36px; padding: 2px;
-  border: 1px solid var(--border); border-radius: var(--r-md); background: var(--panel); cursor: pointer; }
-.login-appearance-form #login-fx-random { margin-left: auto; }
+/* Settings > Appearance > Login Screen. Built from the dynamic-
+   background picker's pieces (.fe-dynbg-picker cards, .dynbg-modal-
+   fieldset, tone sliders, colour rows); these rules only lay them out. */
+.settings-pane[data-pane="appearance"] .data-card > .login-appearance-form { gap: var(--stack-gap); }
+.login-appearance-form .dynbg-modal-fieldset { margin: 0; gap: var(--gap-lg); }
+.la-preview { position: sticky; top: 0; z-index: 3; height: 200px; border-radius: var(--r-lg); overflow: hidden;
+  border: 1px solid var(--border); background: var(--panel-2); display: grid; place-items: center; }
+.la-preview-bg, .la-preview-dyn, .la-preview-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.la-preview-dyn { z-index: 0; }
+.la-preview-dyn[hidden] { display: none; }
+.la-preview-canvas { z-index: 1; }
+.la-preview-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center;
+  gap: var(--gap-sm); color: #fff; font-weight: 700; font-size: var(--fs-sm); pointer-events: none; }
+.la-preview-inner img { width: 44px; height: auto; display: block; }
+.la-preview-label { position: absolute; top: 8px; left: 10px; z-index: 2; color: rgba(255, 255, 255, 0.85);
+  font-size: var(--fs-2xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.fe-dynbg-picker.la-type-grid, .fe-dynbg-picker.la-effect-grid { margin: 0; }
+.fe-dynbg-picker.la-type-grid { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.fe-dynbg-picker.la-effect-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.fe-dynbg-picker-thumb.la-type-thumb--wave { background: linear-gradient(170deg, #16c2ba 0%, #1883d5 50%, #5a1ce5 100%); }
+.fe-dynbg-picker-thumb.la-type-thumb--gradient { background: conic-gradient(from 200deg at 30% 70%, #0a3eb5, #2e6bff, #7bb8ff, #0a3eb5); }
+.fe-dynbg-picker-thumb.la-type-thumb--solid { background: var(--access); }
+.la-panel, .la-particle-opts { display: flex; flex-direction: column; gap: var(--gap-lg); }
+.la-panel[hidden], .la-particle-opts[hidden], .login-appearance-form [data-la-show][hidden] { display: none !important; }
+.la-field { display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap-xs); }
+.la-direction { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--gap-xl); align-items: start; }
+.la-direction-sliders { display: flex; flex-direction: column; gap: var(--gap-lg); min-width: 0; }
+.la-pad { display: grid; grid-template-columns: repeat(3, 40px); grid-auto-rows: 40px; gap: var(--gap-2xs); padding: 3px;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px; }
+.la-pad-btn { display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--r-sm); background: transparent;
+  color: var(--muted); cursor: pointer; }
+.la-pad-btn:hover { color: var(--text); }
+.la-pad-btn.is-active { background: var(--panel); color: var(--access);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12), 0 0 0 1px var(--border); }
+.la-pad-arrow { display: none; transform: rotate(var(--la-rot, 0deg)); }
+.la-pad-arrow .icon { width: 18px; height: 18px; display: block; }
+.la-pad-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.la-pad[data-mode="linear"] .la-pad-arrow { display: block; }
+.la-pad[data-mode="linear"] .la-pad-dot { display: none; }
+.la-pad[data-mode="linear"] .la-pad-btn[data-pos="center"] { visibility: hidden; }
+.la-color-actions { display: flex; flex-wrap: wrap; gap: var(--gap-sm); }
+.la-color-actions .dynbg-modal-roll { margin-top: 0; }
+.la-slider-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--gap-lg) var(--gap-xl); }
+.login-appearance .dynbg-modal-color-controls { grid-template-columns: 44px 32px 9.5ch auto auto minmax(0, 1fr); }
+.login-appearance .dynbg-modal-color-controls .dynbg-modal-color-clear { grid-column: 5; justify-self: start; }
+@media (max-width: 600px) {
+  .la-direction { grid-template-columns: 1fr; }
+  .fe-dynbg-picker.la-type-grid, .fe-dynbg-picker.la-effect-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .login-appearance .dynbg-modal-color-row { grid-template-columns: minmax(0, 1fr); gap: var(--gap-xs); }
+}
 
 /* Save bar variant pinned to the bottom-left of the settings modal panel.
    Reuses the .fe-save-bar yellow styling/animation but anchors to the
