@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 4.0.0 — 2026-12-12 (latest)
+
 New features:
 
 - post-quantum encryption for off-site backups to TS Pro Backup (X25519 with ML-KEM-1024; needs TS Pro Backup 2.0 and a rotated keypair)
@@ -21,7 +23,7 @@ Changes:
 - passphrase-encrypted backup archives use AES-256-GCM and scrypt; older archives still restore
 - sessions and forms signed with SHA-512; everyone signs in once more after upgrading
 
-## 3.14.1 — 2026-12-12 (latest)
+## 3.14.1 — 2026-12-12
 
 Changes:
 

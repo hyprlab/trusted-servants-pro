@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [4.0.0] — 2026-12-12
+
 ### Added
 
 - `TSPEPK02`, a hybrid post-quantum envelope for TS Pro Backup targets (`app/pubkey.py`, now byte-identical to tspro-backup's copy and covering both generations). Keys are `tsppk2_` / `tspsk2_`: X25519 with ML-KEM-1024, the private key a 32-byte seed. The AES-256-GCM key is SHA3-256 over both shared secrets, the whole header and the recipient key; the body is sealed in 1 MiB chunks, each verified before it is written, with a last-chunk flag against truncation, and the header carries an 8-byte key id. `encrypt_to_pubkey` picks the envelope from the key, so a target on an older `tsppk_` key keeps writing `TSPEPK01`; `decrypt_with_privkey`, `public_from_private`, `fingerprint` (40 hex digits for a new key) and `head_is_e2ee` take either generation, so imports, target restores and remote restore need no other change.
