@@ -39,6 +39,16 @@ docker compose pull && docker compose up -d
 Startup migrations run automatically on boot, so the schema is brought up to
 date the moment the new container starts.
 
+## Upgrading to 4.0
+
+Version 4.0 strengthens the encryption of stored passwords and of off-site
+backups. At its first start the portal re-encrypts its stored passwords, after
+saving a copy of the database as `data/backups/tsp-before-4.0.db`, and signs
+everyone out once. If you back up to TS Pro Backup, there is one step to do by
+hand afterward:
+[Moving Your Backups to Post-Quantum Encryption](post-quantum-migration.md)
+walks through it, and covers how to go back to 3.x.
+
 ## Day-to-day commands
 
 ```bash

@@ -19,7 +19,7 @@ app: **2FAS**, Google Authenticator, Aegis, 1Password, and the rest. There's
 nothing to install on the server beyond what ships in the box.
 
 !!! note "Where the secret lives"
-    The shared secret is **Fernet-encrypted at rest** (the same key system as
+    The shared secret is **encrypted at rest** (the same key system as
     Zoom and SMTP credentials, seeded from `TSP_SECRET_KEY`). It's generated
     server-side and only ever leaves the server as the QR image you scan —
     there's no client-side JavaScript the secret flows through. Code

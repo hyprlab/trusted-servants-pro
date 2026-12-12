@@ -30,6 +30,12 @@ which you hold, and the backup server never sees — can decrypt it. The backup
 server stores nothing but ciphertext. Even if it is fully compromised, your
 backups stay private.
 
+!!! tip "Set up before TS Pro 4.0 and TS Pro Backup 2.0?"
+    Sites created on earlier versions have an older kind of encryption key.
+    They keep working, and
+    [Moving Your Backups to Post-Quantum Encryption](post-quantum-migration.md)
+    walks through giving each one a new key.
+
 !!! note "This is the off-site layer, not a replacement for local snapshots"
     Keep using **Settings → Data → Export** and the local snapshots described in
     [Backup &amp; Restore](backup-restore.md) for quick, same-machine
@@ -305,12 +311,12 @@ shows you two secrets **once**:
 | Secret | Looks like | What it's for |
 | --- | --- | --- |
 | **API key** | `tspb_…` | The portal sends this as a Bearer token to authenticate every upload. You'll paste it into the portal in Part 4. |
-| **Private key** | `tspsk_…` | The *only* thing that can decrypt this site's backups. The server never stores it. You'll need it to restore. |
+| **Private key** | `tspsk2_…` | The *only* thing that can decrypt this site's backups. The server never stores it. You'll need it to restore. |
 
 Copy **both** now and store them somewhere safe — a password manager is ideal.
 
 !!! danger "The private key is shown once and can never be recovered"
-    The site's **private key** (`tspsk_…`) is the only thing that can decrypt the
+    The site's **private key** (`tspsk2_…`) is the only thing that can decrypt the
     archives this site uploads, and the backup server *never keeps a copy* —
     that's exactly what makes the storage zero-knowledge. If you lose it, every
     backup stored for this site is **permanently unrecoverable**. Save it in your
@@ -406,8 +412,9 @@ decrypt it with the site's private key, and import it into a portal.
    target's **Restore** view (also reachable from **Manage backups**). The portal
    lists the archives available on the server for this site.
 2. Select the archive you want. Because the destination is end-to-end encrypted,
-   you'll be asked for the **Private key** (`tspsk_…`) — the one you saved in
-   step 3.3. It's used locally to decrypt and is **never uploaded**.
+   you'll be asked for the **Private key** (`tspsk2_…`) — the one you saved in
+   step 3.3. (A backup made before the site's key was rotated needs the older
+   `tspsk_…` key from that time.) It's used locally to decrypt and is **never uploaded**.
 3. **Download selected archive.** You get a standard portal export `.zip`,
    decrypted.
 4. To restore it *into a portal*, use **Settings → Data → Import** and select the
@@ -425,10 +432,11 @@ decrypt it with the site's private key, and import it into a portal.
 
 ## How it works under the hood
 
-- **End-to-end encryption (E2EE).** Each site has an X25519 keypair. The portal
-  encrypts every archive to the site's *public* key using an ECIES-style hybrid
-  scheme (a fresh ephemeral key per archive + AES-256-GCM), streaming in blocks
-  so even multi-gigabyte bundles encrypt with constant memory. The server only
+- **End-to-end encryption (E2EE).** Each site has a keypair that combines
+  X25519 with ML-KEM-1024, so a backup stays private unless both are broken,
+  by a quantum computer or otherwise. The portal encrypts every archive to the
+  site's *public* key (a fresh secret per archive, then AES-256-GCM), streaming
+  in blocks so even multi-gigabyte bundles encrypt with constant memory. The server only
   ever receives ciphertext, and its API **rejects any upload that isn't already
   encrypted**. Only the site's *private* key — which you hold — can decrypt.
 - **Two backup scopes.** The server distinguishes **whole-site** backups
@@ -479,8 +487,10 @@ decrypt it with the site's private key, and import it into a portal.
     retention keeps.
 
 !!! warning "Restore says the private key is wrong"
-    The `tspsk_…` private key must be the one for *this* site, exactly as shown
-    when the site was created. Keys aren't interchangeable between sites, and the
+    The `tspsk2_…` private key must be the one for *this* site, exactly as shown
+    when the site was created or its keypair last rotated. A backup made before
+    a rotation needs the key from before it; the error names the start of the
+    fingerprint of the key that backup needs. Keys aren't interchangeable between sites, and the
     server can't help — it never had a copy. Use the value from your password
     manager.
 

@@ -74,10 +74,11 @@ environment:
 
 Trusted Servants Pro stores some secrets on your behalf — Zoom account
 passwords, the OTP email password, and your SMTP password. These are **encrypted
-at rest** with [Fernet](https://cryptography.io/en/latest/fernet/) symmetric
-encryption.
+at rest** with AES-256-GCM. (Before 4.0 they were Fernet tokens; the first start
+of 4.0 re-encrypts them under the same key. See
+[Moving Your Backups to Post-Quantum Encryption](post-quantum-migration.md#going-back).)
 
-- The Fernet key is auto-generated on first boot and written to
+- The key is auto-generated on first boot and written to
   `data/zoom.key`, **unless** you provide `TSP_FERNET_KEY` explicitly, in which
   case that value is used.
 - The key is independent of `TSP_SECRET_KEY`. Rotating your session secret signs

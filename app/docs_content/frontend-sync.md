@@ -56,7 +56,7 @@ and authenticates traffic in both directions (sent in an
 `X-Frontend-Sync-Token` header). The token is high-value — it gates writes to
 your public site — so:
 
-- It's **Fernet-encrypted at rest** (the same key system as Zoom and SMTP
+- It's **encrypted at rest** (the same key system as Zoom and SMTP
   credentials).
 - Failed auth attempts are **rate-limited** per IP (10 failures in 15 minutes
   trips the limiter).
@@ -143,7 +143,7 @@ If a sync didn't land the way you wanted, restore the snapshot through the norma
 
 - [Backup &amp; Restore](backup-restore.md) — the full-portal export/import,
   including the Frontend bundle import used for rollback.
-- [Configuration &amp; Security](configuration.md) — how the Fernet key
+- [Configuration &amp; Security](configuration.md) — how the encryption key
   protects stored secrets like the sync token.
 - [Upgrading &amp; Uninstalling](upgrading.md) — keep both installs on a
   version that speaks the sync API.
