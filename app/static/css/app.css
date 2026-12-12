@@ -4515,11 +4515,15 @@ html.login-fade-in body { animation: login-page-fade-in 650ms ease-out both; }
    background, near-black on a light one. app/login_bg.py (and the
    preview script) add on-light, or on-light-lt / on-light-dk when a
    dynamic background is light in only one theme mode. */
-.login-hero, .la-preview { --hero-ink: #fff; --hero-ink-inv: #0b1220; }
+.login-hero, .la-preview { --hero-ink: #fff; --hero-ink-inv: #0b1220; --hero-logo-filter: brightness(0) invert(1); }
 .login-hero.on-light, .la-preview.on-light,
 html:not([data-theme="dark"]) .login-hero.on-light-lt, html:not([data-theme="dark"]) .la-preview.on-light-lt,
 html[data-theme="dark"] .login-hero.on-light-dk, html[data-theme="dark"] .la-preview.on-light-dk {
-  --hero-ink: #0b1220; --hero-ink-inv: #fff; }
+  --hero-ink: #0b1220; --hero-ink-inv: #fff; --hero-logo-filter: brightness(0); }
+/* Login Screen > Fellowship logo: recolor it with the text in the
+   chosen theme modes; otherwise it keeps its own colors. */
+html:not([data-theme="dark"]) :is(.login-hero, .la-preview).logo-adapt-light .login-hero-brand,
+html[data-theme="dark"] :is(.login-hero, .la-preview).logo-adapt-dark .login-hero-brand { filter: var(--hero-logo-filter); }
 .login-hero { position: relative; background: linear-gradient(135deg, #0a3eb5 0%, #1153e7 55%, #2e6bff 100%);
   color: var(--hero-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 32px; overflow: hidden; }
 .login-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }

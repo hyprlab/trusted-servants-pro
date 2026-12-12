@@ -561,7 +561,7 @@
           <form class="form login-appearance-form" id="login-appearance-form" method="post" action="{{ url_for('main.login_appearance_save') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-            <div class="la-preview" id="la-preview" aria-hidden="true">
+            <div class="la-preview{% if lb.logo_adapt in ('light', 'both') %} logo-adapt-light{% endif %}{% if lb.logo_adapt in ('dark', 'both') %} logo-adapt-dark{% endif %}" id="la-preview" aria-hidden="true">
               <div class="la-preview-bg" data-la-bg></div>
               <div class="la-preview-dyn fe-dynbg-host" data-la-dyn></div>
               <canvas class="la-preview-canvas" data-la-canvas></canvas>
@@ -688,6 +688,19 @@
                   {{ _la_slider('login_particle_speed', 'Speed', lb.speed, 10, 300, 5) }}
                   {{ _la_slider('login_particle_size', 'Size', lb.size, 25, 400, 5) }}
                 </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="dynbg-modal-fieldset">
+              <legend>Fellowship logo</legend>
+              <div class="la-field">
+                <span class="dynbg-modal-tone-label"><b>Match the text color</b>{% call chip('Match the text color') %}Turns the logo white on a dark background and black on a light one, like the text, so it stays readable. Choose the theme modes it applies in; Never keeps the logo's own colors. The logo is the Sidebar Footer Logo above.{% endcall %}</span>
+                <div class="ds-seg-btns la-seg" role="radiogroup" aria-label="Match the text color">
+                  {% for v, label in [('off', 'Never'), ('light', 'Light mode'), ('dark', 'Dark mode'), ('both', 'Both')] %}
+                  <label><input type="radio" name="login_logo_adapt" value="{{ v }}"{% if lb.logo_adapt == v %} checked{% endif %}>{{ label }}</label>
+                  {% endfor %}
+                </div>
+                {% if not (site and site.footer_logo_filename) %}<span class="muted small">No logo uploaded yet: add one under Sidebar Footer Logo.</span>{% endif %}
               </div>
             </fieldset>
 

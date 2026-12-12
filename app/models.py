@@ -946,6 +946,9 @@ class SiteSetting(db.Model):
     login_bg_dynbg_config_json = db.Column(db.Text)
     login_particle_color = db.Column(db.String(16))  # hex; NULL = white
     login_particle_opacity = db.Column(db.Integer, nullable=False, default=100)  # 0..100
+    # Recolor the fellowship logo white or black with the panel's text:
+    # off | light | dark | both (the theme modes it applies in).
+    login_logo_adapt = db.Column(db.String(8), nullable=False, default="off")
     turnstile_enabled = db.Column(db.Boolean, nullable=False, default=False)
     turnstile_site_key = db.Column(db.String(128))
     turnstile_secret_key_enc = db.Column(db.LargeBinary)

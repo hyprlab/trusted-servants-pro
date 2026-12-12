@@ -16,7 +16,7 @@
 {%- elif _dyn -%}{%- set _style = 'background: none; ' ~ _dyn_style -%}
 {%- else -%}{%- set _style = 'background: ' ~ lb.wave_colors[0] ~ ';' -%}
 {%- endif -%}
-<aside class="login-hero{% if _dyn %} fe-dynbg-host{% endif %}{% if lb.ink_class %} {{ lb.ink_class }}{% endif %}" style="{{ _style }}"
+<aside class="login-hero{% if _dyn %} fe-dynbg-host{% endif %}{% if lb.ink_class %} {{ lb.ink_class }}{% endif %}{% if lb.logo_adapt in ('light', 'both') %} logo-adapt-light{% endif %}{% if lb.logo_adapt in ('dark', 'both') %} logo-adapt-dark{% endif %}" style="{{ _style }}"
        data-effect="{{ lb.effect }}" data-speed="{{ lb.speed }}" data-size="{{ lb.size }}"
        data-ink="{{ lb.particle_color }}" data-opacity="{{ lb.particle_opacity }}"
        {%- if lb.mode == 'wave' %} data-bg-colors="{{ lb.wave_colors | tojson | forceescape }}"{% endif %}>

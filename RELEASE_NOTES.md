@@ -14,6 +14,7 @@ New features:
 - login screen backgrounds: linear, radial and conic gradients in any direction, and the dynamic backgrounds
 - login screen particle color and opacity
 - login screen text turns dark on a light background
+- option to recolor the fellowship logo with the login screen text, in light mode, dark mode or both
 
 Changes:
 

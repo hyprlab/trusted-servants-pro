@@ -1866,6 +1866,7 @@ def _migrate_sqlite(app):
                          ("login_bg_dynbg_config_json", "TEXT"),
                          ("login_particle_color", "VARCHAR(16)"),
                          ("login_particle_opacity", "INTEGER NOT NULL DEFAULT 100"),
+                         ("login_logo_adapt", "VARCHAR(8) NOT NULL DEFAULT 'off'"),
                          ("turnstile_enabled", "BOOLEAN NOT NULL DEFAULT 0"),
                          ("turnstile_site_key", "VARCHAR(128)"),
                          ("turnstile_secret_key_enc", "BLOB"),

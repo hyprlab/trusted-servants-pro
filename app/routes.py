@@ -17461,6 +17461,8 @@ def login_appearance_save():
     s.login_particle_opacity = lb.clamp_int(f.get("login_particle_opacity"), 0, 100, 100)
     s.login_particle_speed = lb.clamp_int(f.get("login_particle_speed"), 10, 300, 85)
     s.login_particle_size = lb.clamp_int(f.get("login_particle_size"), 25, 400, 185)
+    adapt = f.get("login_logo_adapt")
+    s.login_logo_adapt = adapt if adapt in lb.LOGO_ADAPT else "off"
     s.login_transition_enabled = f.get("login_transition_enabled") == "1"
     db.session.commit()
     flash("Login appearance updated", "success")

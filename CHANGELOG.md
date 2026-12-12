@@ -11,6 +11,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - Login screen background types (`SiteSetting.login_bg_mode`): `wave` (the existing login_fx.js wave, now 2-5 colors), `gradient` (linear, radial or conic CSS gradient with angle, center, shape and repeat, `login_bg_gradient_json`), `solid` and `dynbg` (the shared dynamic-background picker, `login_bg_dynamic_key` + `login_bg_dynbg_config_json`). Each type keeps its own settings. A NULL mode reads the old `login_bg_colors` / `login_bg_color` as before.
 - Login particle color and opacity (`login_particle_color`, `login_particle_opacity`), through login_fx.js's existing `color` / `opacity` options.
 - The login panel's title and Request Access button turn near-black when the background is light (`login_bg.ink_class`, mirrored in the Settings preview): white is kept until its contrast falls below 3:1, a luminance of 0.30. Wave, gradient and solid use the mean luminance of their colors; a dynamic background is estimated per theme mode from the page color, its palette, the recipe's coverage and color fill, so it can flip with light and dark mode (`on-light-lt` / `on-light-dk`).
+- Login Screen > Fellowship logo > Match the text color (`SiteSetting.login_logo_adapt`: `off`, `light`, `dark`, `both`): recolors the fellowship logo white or black with the panel's text in the chosen theme modes (`logo-adapt-light` / `logo-adapt-dark` on the panel, a CSS filter). Off by default, keeping the logo's own colors.
 
 ### Changed
 

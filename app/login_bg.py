@@ -35,6 +35,9 @@ DEFAULT_GRADIENT = {
     "colors": ["#0a3eb5", "#1153e7", "#7bb8ff"],
 }
 
+# Theme modes in which the fellowship logo is recolored with the text.
+LOGO_ADAPT = ("off", "light", "dark", "both")
+
 EFFECTS = ("off", "network", "stars", "fireflies", "bubbles", "snow",
            "waves", "orbits", "rain")
 
@@ -180,6 +183,7 @@ def resolve(site):
         mode = "wave" if (legacy_colors and len(legacy_colors) >= 2) or not solid else "solid"
     gradient = normalize_gradient(getattr(site, "login_bg_gradient_json", None))
     effect = getattr(site, "login_particle_effect", None)
+    logo_adapt = getattr(site, "login_logo_adapt", None)
     wave_colors = clean_colors(legacy_colors, DEFAULT_WAVE)
     dynbg_key = getattr(site, "login_bg_dynamic_key", None) or ""
     dynbg_config = getattr(site, "login_bg_dynbg_config_json", None)
@@ -214,5 +218,6 @@ def resolve(site):
         "size": clamp_int(getattr(site, "login_particle_size", None), 25, 400, 185),
         "particle_color": hex_or_none(getattr(site, "login_particle_color", None)) or "#ffffff",
         "particle_opacity": clamp_int(getattr(site, "login_particle_opacity", None), 0, 100, 100),
+        "logo_adapt": logo_adapt if logo_adapt in LOGO_ADAPT else "off",
         "transition": bool(getattr(site, "login_transition_enabled", True)) if site else True,
     }

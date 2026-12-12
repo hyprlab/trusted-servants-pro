@@ -295,6 +295,10 @@
       syncCards('[data-la-effect-card]');
       form.querySelector('[data-la-particle-opts]').hidden = effect() === 'off';
       startFx(); syncFx();
+    } else if (n === 'login_logo_adapt') {
+      const a = val('login_logo_adapt');
+      preview.classList.toggle('logo-adapt-light', a === 'light' || a === 'both');
+      preview.classList.toggle('logo-adapt-dark', a === 'dark' || a === 'both');
     } else if (n === 'login_grad_type' || n === 'login_grad_shape' || n === 'login_grad_repeat') {
       syncGradientControls(); paint();
     }
