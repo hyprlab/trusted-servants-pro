@@ -1100,28 +1100,24 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="data-card-head">
               {{ icon('panel-left') }}
-              <span>Sidebar layout</span>
+              <span>Sidebar layout {% call chip('Sidebar layout') %}The order of the sections and rows in the sidebar, and its external links. Dashboard, Watchtower and Web Frontend stay at the top and aren't part of this list. A to Z and Z to A sort the rows inside each section by name; Manual keeps the order you drag them into. External links save as soon as they are dropped; the rest saves with the Save button.{% endcall %}</span>
               <div class="data-card-head-actions">
                 <button type="submit" class="btn btn-primary">Save sidebar order</button>
               </div>
             </div>
-            <p class="muted small data-card-lead">
-              Reorder the items in the main sidebar and manage external links inline. Dashboard, Watchtower, and Web Frontend sit in the fixed button cluster at the top and aren't part of this list. Auto modes put the items inside each section in alphabetical order; pick Manual to drag any item or section to a new position.
-            </p>
+            <div class="sidebar-order-bar">
+              <div class="ds-seg-btns" role="radiogroup" aria-label="Order">
+                {% for v, lbl in [('auto-asc', 'A to Z'), ('auto-desc', 'Z to A'), ('manual', 'Manual')] %}
+                <label><input type="radio" name="sidebar_sort_mode" value="{{ v }}"{% if _side_mode == v %} checked{% endif %}>{{ lbl }}</label>
+                {% endfor %}
+              </div>
+              <span class="muted small sidebar-order-note" data-so-note>
+                <span data-so-note-for="auto">Each section's rows are sorted by name. Choose Manual to drag them.</span>
+                <span data-so-note-for="manual">Drag a row or section by its grip, or focus the grip and use the arrow keys.</span>
+              </span>
+            </div>
 
-            <fieldset class="sidebar-mode-fieldset">
-              <legend class="sr-only">Sort mode</legend>
-              {% for v, lbl in [('auto-asc', 'Auto · A → Z'), ('auto-desc', 'Auto · Z → A'), ('manual', 'Manual (drag &amp; drop)')] %}
-              <label class="sidebar-mode-pill">
-                <input type="radio" name="sidebar_sort_mode" value="{{ v }}"
-                       {% if _side_mode == v %}checked{% endif %}>
-                <span class="sidebar-mode-pill-label">{{ lbl|safe }}</span>
-              </label>
-              {% endfor %}
-            </fieldset>
-
-            <div class="sidebar-order-manual" data-sidebar-manual
-                 {% if _side_mode != 'manual' %}hidden{% endif %}>
+            <div class="sidebar-order-manual{% if _side_mode != 'manual' %} is-auto{% endif %}" data-sidebar-manual>
               {% include "_sidebar_order_manual.html" %}
             </div>
           </form>

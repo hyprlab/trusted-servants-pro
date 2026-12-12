@@ -3714,7 +3714,8 @@ def sidebar_save():
         except (ValueError, TypeError):
             payload = {}
         from .sidebar import PINNED_KEYS as _PINNED  # noqa: WPS437
-        valid_section_keys = {"main", "intergroup", "external"}
+        from .sidebar import SECTION_KEYS as _SECTION_KEYS  # noqa: WPS437
+        valid_section_keys = set(_SECTION_KEYS)
         # Pinned keys (Dashboard) are excluded from validation so they
         # can't be saved into the manual order — they're always rendered
         # first by the helper regardless of stored JSON.

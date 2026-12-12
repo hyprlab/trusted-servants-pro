@@ -864,99 +864,73 @@ html[data-theme="dark"] .perm-badge-ig     { background: rgba(168, 85, 247, 0.20
 html[data-theme="dark"] .perm-badge-viewer { background: rgba(100, 116, 139, 0.22); color: #cbd5e1; border-color: rgba(100, 116, 139, 0.45); }
 
 
-/* ===== Sidebar order admin (Settings → Sidebar) ===== */
-/* Title row sits at the top of the form with the Save button on the
-   right so the primary action is visible without scrolling past the
-   manual reorder list. */
+/* ===== Sidebar order admin (Settings → Sidebar) =====
+   The order switch, then the sections as cards with their rows. Rows
+   and sections lift and slide while dragged (app.js feSidebarOrder);
+   the lifted copy rides on <body>, so these rules stay class-only. */
+.sidebar-order-bar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--gap-sm) var(--gap-lg); margin: 0 0 var(--gap-lg); }
+.sidebar-order-note { min-width: 0; }
+.sidebar-order-note [data-so-note-for="manual"],
+.sidebar-order-form:has(input[name="sidebar_sort_mode"][value="manual"]:checked) .sidebar-order-note [data-so-note-for="auto"] { display: none; }
+.sidebar-order-form:has(input[name="sidebar_sort_mode"][value="manual"]:checked) .sidebar-order-note [data-so-note-for="manual"] { display: inline; }
 
-
-.sidebar-mode-fieldset {
-  display: flex; flex-wrap: wrap; gap: var(--gap-sm);
-  border: 0; padding: 0; margin: 0 0 12px;
-}
-.sidebar-mode-pill {
-  flex: 1 1 auto;
-  align-items: center;
-  padding: 10px 12px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--r-lg);
-  background: var(--panel);
-  cursor: pointer;
-  min-width: 0;
-  transition: border-color 140ms ease, background 140ms ease;
-}
-.sidebar-mode-pill:has(input:checked) {
-  border-color: var(--brand); background: var(--brand-soft, var(--panel-2));
-}
-.sidebar-mode-pill input[type="radio"] { flex: 0 0 auto; }
-.sidebar-mode-pill-label { font-weight: 600; color: var(--text); }
-
-.sidebar-order-manual {
-  display: flex; flex-direction: column; gap: var(--gap-md);
-  padding: 12px; border: 1px solid var(--border); border-radius: var(--r-lg);
-  background: var(--panel-2);
-}
-.sidebar-order-sections {
-  display: flex; flex-direction: column; gap: var(--gap-sm);
-}
-.sidebar-order-section {
-  background: var(--panel); border: 1px solid var(--border);
-  border-radius: var(--r-md); padding: 8px 10px;
-  transition: opacity 140ms ease, transform 140ms ease;
-}
-.sidebar-order-section.dragging { opacity: 0.5; }
-.sidebar-order-section-head {
-  display: flex; align-items: center; gap: var(--gap-sm);
-  font-weight: 700; color: var(--text);
-}
-.sidebar-order-handle {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 18px; height: 22px; flex: 0 0 auto;
-  color: var(--muted); cursor: grab; user-select: none;
-  font-size: var(--fs-base); letter-spacing: -2px;
-}
-.sidebar-order-handle:active { cursor: grabbing; }
+.sidebar-order-sections { display: flex; flex-direction: column; gap: var(--gap-md); }
+.sidebar-order-section { padding: 6px; background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--r-lg); }
+.sidebar-order-section-head { display: flex; align-items: center; gap: var(--gap-sm); min-height: 36px; padding: 2px 6px 8px 2px;
+  font-weight: 700; color: var(--text); }
+.sidebar-order-section-icon, .sidebar-order-item-icon { display: inline-flex; flex: none; color: var(--muted); }
+.sidebar-order-section-icon .icon, .sidebar-order-item-icon .icon { width: 16px; height: 16px; }
 .sidebar-order-section-name { font-size: var(--fs-base); }
+.sidebar-order-count { margin-left: auto; padding: 1px 8px; border: 1px solid var(--border); border-radius: var(--r-pill);
+  background: var(--panel); color: var(--muted); font-size: var(--fs-xs); font-weight: 600; }
+.sidebar-order-empty { margin: 0; padding: 0 8px 6px; font-size: var(--fs-xs); color: var(--muted); }
 
-.sidebar-order-items {
-  list-style: none; padding: 6px 0 0 26px; margin: 0;
-  display: flex; flex-direction: column; gap: var(--gap-2xs);
-}
-.sidebar-order-item {
-  display: flex; align-items: center; gap: var(--gap-sm);
-  padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--r-sm);
-  background: var(--panel-2); cursor: grab;
-  transition: opacity 140ms ease, background 140ms ease;
-}
-.sidebar-order-item:hover { background: var(--panel); }
-.sidebar-order-item.dragging { opacity: 0.5; cursor: grabbing; }
-.sidebar-order-item-name { font-size: var(--fs-sm); color: var(--text); }
+.sidebar-order-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--gap-2xs); }
+.sidebar-order-item { display: flex; align-items: center; gap: var(--gap-sm); min-height: 42px; padding: 4px 8px 4px 4px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-md);
+  transition: border-color 140ms ease, box-shadow 140ms ease; }
+.sidebar-order-manual:not(.is-auto) .sidebar-order-item:hover { border-color: color-mix(in srgb, var(--brand) 35%, var(--border)); }
+.sidebar-order-item-name { flex: 1 1 auto; min-width: 0; font-size: var(--fs-sm); font-weight: 500; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* External-link rows embedded inside the Sidebar tab's manual reorder
-   UI. Same drag-handle + row layout as item rows above, but with title
-   + URL stacked and inline edit/delete buttons on the right. */
-.sidebar-extlink-list {
-  list-style: none; padding: 6px 0 0 26px; margin: 0;
-  display: flex; flex-direction: column; gap: var(--gap-xs);
+.sidebar-order-grip { flex: none; display: inline-grid; place-items: center; width: 26px; height: 30px; padding: 0; margin: 0;
+  border: 0; border-radius: var(--r-sm); background: none; color: var(--muted); cursor: grab; touch-action: none;
+  transition: color 120ms ease, background 120ms ease, width 200ms ease, opacity 200ms ease, margin 200ms ease; }
+.sidebar-order-grip .icon { width: 16px; height: 16px; }
+.sidebar-order-grip:hover { color: var(--text); background: var(--hover); }
+.sidebar-order-grip:focus-visible { outline: 2px solid var(--access); outline-offset: 1px; }
+/* A to Z and Z to A: no grips; the rows show the sorted order. */
+.sidebar-order-manual.is-auto .sidebar-order-grip { width: 0; opacity: 0; margin-right: calc(-1 * var(--gap-sm)); pointer-events: none; }
+.sidebar-order-manual.is-auto .sidebar-order-item { padding-left: 12px; transition: padding 200ms ease; }
+
+/* External links: title over URL, then Edit and Delete. */
+.sidebar-order-link-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.sidebar-order-link-url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-xs); color: var(--muted); }
+.sidebar-order-link-url:hover { color: var(--access); }
+.sidebar-order-act-form { display: contents; }
+.icon-btn.sidebar-order-act { flex: none; width: 30px; height: 30px; border-color: transparent; background: transparent; color: var(--muted); }
+.icon-btn.sidebar-order-act:hover { background: var(--hover); color: var(--text); }
+.icon-btn.sidebar-order-act--danger:hover { color: var(--danger, #e11d48); background: color-mix(in srgb, var(--danger, #e11d48) 10%, transparent); }
+.sidebar-order-add { display: flex; align-items: center; justify-content: center; gap: var(--gap-xs); width: 100%; min-height: 40px; margin-top: var(--gap-2xs);
+  border: 1.5px dashed var(--border); border-radius: var(--r-md); background: transparent; color: var(--muted);
+  font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; transition: color 120ms ease, border-color 120ms ease, background 120ms ease; }
+.sidebar-order-add:hover { color: var(--access); border-color: color-mix(in srgb, var(--access) 50%, var(--border));
+  background: color-mix(in srgb, var(--access) 5%, transparent); }
+
+/* Dragging: the slot left behind, and the lifted copy under the pointer. */
+.sidebar-order-slot { box-sizing: border-box; list-style: none; border: 2px dashed color-mix(in srgb, var(--brand) 45%, var(--border));
+  border-radius: var(--r-md); background: color-mix(in srgb, var(--brand) 6%, transparent); }
+.sidebar-order-slot.is-section { border-radius: var(--r-lg); }
+.so-lifted { position: fixed; z-index: 10000; margin: 0; box-sizing: border-box; pointer-events: none; list-style: none;
+  transform: scale(1.02) rotate(-0.5deg); box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22), 0 3px 8px rgba(15, 23, 42, 0.10);
+  transition: transform 160ms ease, box-shadow 160ms ease; }
+.so-lifted.is-landing { transform: none; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
+body.so-dragging, body.so-dragging * { cursor: grabbing !important; user-select: none; }
+@media (prefers-reduced-motion: reduce) {
+  .so-lifted { transform: none; transition: none; }
+  .sidebar-order-grip, .sidebar-order-manual.is-auto .sidebar-order-item { transition: none; }
 }
-.sidebar-extlink-row {
-  display: flex; align-items: center; gap: var(--gap-md);
-  padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r-sm);
-  background: var(--panel-2);
-}
-.sidebar-extlink-row:hover { background: var(--panel); }
-.sidebar-extlink-row.dragging { opacity: 0.5; }
-.sidebar-extlink-meta { flex: 1 1 auto; min-width: 0; }
-.sidebar-extlink-title {
-  font-size: var(--fs-sm); color: var(--text); font-weight: 500;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.sidebar-extlink-url {
-  display: block; overflow: hidden; text-overflow: ellipsis;
-  white-space: nowrap; max-width: 100%;
-}
-.sidebar-extlink-empty { padding: 6px 0 0 26px; margin: 0; }
-.sidebar-extlink-add { margin: 8px 0 0 26px; }
+@media (max-width: 600px) { .sidebar-order-note { flex-basis: 100%; } }
 
 
 /* ===== 404 page (admin) =====
