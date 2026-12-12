@@ -66,7 +66,7 @@
         <a class="pp-btn pp-btn-ghost pp-btn-lg" href="{{ DEMO_SITE }}">See the public site</a>
       </div>
       <p class="pp-hero-note">You can <b>edit anything</b> in the demo. Only you see your changes, and they are cleared when you leave.</p>
-      {{ source_links('pp-srclinks-hero') }}
+      {{ source_links('pp-srclinks-hero', requests=true) }}
     </div>
     <div class="pp-wrap pp-peek pp-reveal in">
       {{ shot('be-dashboard.png', 'gettspro.com/tspro · dashboard', 'The Trusted Servants Pro admin dashboard', eager=true) }}
@@ -342,8 +342,6 @@ services:
   </section>
 
   {% include "product/_site_foot.html" %}
-
-  {% include "product/_feature_request.html" %}
 
   <script src="{{ url_for('static', filename='js/product.js', v=app_build_id) }}" defer></script>
 </body>

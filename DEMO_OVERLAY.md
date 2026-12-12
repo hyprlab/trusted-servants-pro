@@ -24,8 +24,6 @@ app/docs.py                              the docs site at /docs (renders app/doc
 app/docs_content/*.md                    the docs site's guides
 app/templates/product/docs_*.html        docs site pages
 app/static/js/docs.js                    docs site search and navigation
-app/feature_request.py                   the feature request form
-app/templates/product/_feature_request.html, app/static/js/feature_request.js
 app/static/img/icon_hyprlab.png          the marketing footer's Hyprlab icon 
 app/static/img/tech/*.svg                the marketing page's built-with logos 
 app/templates/product/landing.html       the marketing homepage
