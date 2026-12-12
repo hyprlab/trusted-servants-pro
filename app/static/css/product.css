@@ -269,6 +269,7 @@ html.pp { scroll-behavior: smooth; scroll-padding-top: 80px; }
 .pp-code .g { color: #7fb0ff; }
 .pp-code .p { color: var(--yellow); }
 .pp-section-head .pp-after-head { margin-top: 26px; }
+.pp-section-head.pp-ai-notice { margin: 72px auto 0; }
 
 /* ── closing call to action ─────────────────────────────────────────────── */
 .pp-final { position: relative; overflow: hidden; padding: 96px 0 104px; text-align: center; }
