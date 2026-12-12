@@ -142,14 +142,14 @@
         <span class="muted smaller">Current logo</span>
       </div>
       {% endif %}
-      <label>Sidebar footer logo
+      <label>Sidebar logo
         <input type="file" name="footer_logo" accept="image/*">
       </label>
       <div class="row">
         <label>Display width
           <input type="number" name="footer_logo_width" value="{{ site.footer_logo_width or 80 }}"
-                 min="16" max="150">
-          <span class="muted smaller">pixels (16–150)</span>
+                 min="16" max="200">
+          <span class="muted smaller">pixels (16–200)</span>
         </label>
         <label>Link URL
           <input type="url" name="footer_logo_url" value="{{ site.footer_logo_url or '' }}"

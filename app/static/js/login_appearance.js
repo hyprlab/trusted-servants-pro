@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Settings > Appearance > Login Screen (templates/base.html). Drives the
+// Settings > Login Screen (templates/base.html). Drives the
 // background type cards, the per-type controls and the live preview.
 // The preview paints what templates/_login_hero.html paints on the real
 // sign-in screen; gradientCss() mirrors app/login_bg.py gradient_css().

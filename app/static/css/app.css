@@ -298,10 +298,12 @@ input[type="color"]::-moz-color-swatch { border: 0; border-radius: inherit; }
 }
 .sidebar > .sidebar-scroll::-webkit-scrollbar { width: 0; height: 0; display: none; }
 .brand { display: flex; align-items: center; gap: var(--gap-3xs); padding: 4px 6px 18px; }
+.brand-app { display: flex; align-items: center; gap: var(--gap-3xs); }
+.brand-fellowship { display: block; min-width: 0; max-width: 100%; }
+.brand-fellowship img { max-width: 100%; height: auto; display: block; }
+.brand-app[hidden], .brand-fellowship[hidden] { display: none; }
 .brand-logo { width: 36px; height: auto; display: block; }
 .brand-name { font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.03em; color: var(--text); white-space: nowrap; position: relative; top: -1px; }
-.sidebar-footer-img-link { display: flex; justify-content: center; padding: 6px 0 10px; }
-.sidebar-footer-img-link img { max-width: 80px; width: 100%; height: auto; display: block; }
 .sidebar nav { display: flex; flex-direction: column; gap: var(--gap-3xs); margin-top: 8px; }
 .sidebar nav a {
   color: var(--text);
@@ -2852,20 +2854,24 @@ button.sidebar-section-toggle[aria-expanded="false"] .sidebar-section-chevron {
 /* The account at the sidebar's foot, a card as in Room and Flaq: who is
    signed in (the name and email ellipsize, the full value is in Settings),
    then the Settings and Sign out buttons. */
-.user-card { display: flex; align-items: center; gap: var(--gap-2xs); min-width: 0; padding: 8px;
+.user-card { display: flex; align-items: center; gap: 0; min-width: 0; padding: 6px;
   background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-2xl); }
-.user-card-who { display: flex; align-items: center; gap: var(--gap-md); flex: 1 1 auto; min-width: 0; padding: 2px;
+.user-card-who { display: flex; align-items: center; gap: var(--gap-sm); flex: 1 1 auto; min-width: 0; padding: 2px; margin-right: var(--gap-3xs);
   border: 0; border-radius: var(--r-md); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
   transition: background 120ms ease; }
 .user-card-who:hover { background: var(--hover); }
-.user-card .avatar { width: 36px; height: 36px; border-radius: 26%; font-size: var(--fs-sm); }
+.user-card .avatar { flex: none; width: 32px; height: 32px; border-radius: 26%; font-size: var(--fs-sm); }
 .user-card-meta { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
 .user-card-name, .user-card-email { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .user-card-name { font-size: var(--fs-sm); font-weight: 600; }
 .user-card-email { font-size: var(--fs-xs); color: var(--muted); }
-.icon-btn.user-card-btn { flex: 0 0 auto; width: 34px; border-color: transparent; background: transparent;
+.icon-btn.user-card-btn { flex: 0 0 auto; width: 28px; height: 30px; border-color: transparent; background: transparent;
   color: var(--muted); font-size: var(--fs-lg); }
 .icon-btn.user-card-btn:hover { background: var(--hover); color: var(--text); }
+/* The light or dark button shows the mode it switches to. */
+.theme-icon-light, .theme-icon-dark { display: none; }
+[data-theme="light"] .theme-icon-dark { display: inline-flex; }
+[data-theme="dark"] .theme-icon-light { display: inline-flex; }
 
 .icon { width: 1em; height: 1em; display: inline-block; vertical-align: -0.15em;
   flex: 0 0 auto; }
@@ -5094,10 +5100,10 @@ form.hide-zoom .zoom-only, form.hide-zoom .zoom-only-field { display: none; }
   padding: 0; gap: 0;
 }
 .settings-frame { width: 100%; height: 100%; border: 0; background: var(--panel); }
-/* Appearance pane — single-column stack of .data-card sections. Matches
-   the Data pane's chrome (left-accent cards on a 20×24 padded canvas)
-   so the two settings tabs read as part of the same visual language. */
-.settings-pane[data-pane="appearance"] {
+/* Appearance, Branding and Login Screen panes — single-column stack of
+   .data-card sections. Matches the Data pane's chrome (left-accent cards
+   on a 20×24 padded canvas) so the settings tabs read as one language. */
+.settings-pane:is([data-pane="appearance"], [data-pane="branding"], [data-pane="login-screen"]) {
   flex-direction: column; padding: 20px 24px; gap: var(--gap-sm);
   overflow-y: auto; overflow-x: hidden; min-width: 0;
 }
@@ -5126,7 +5132,7 @@ form.hide-zoom .zoom-only, form.hide-zoom .zoom-only-field { display: none; }
 /* Forms inside Appearance cards: reset the global .form's 2rem gap to a
    compact 10px since the card head + lead paragraph already establish
    the visual spacing, and let the form fill the card body. */
-.settings-pane[data-pane="appearance"] .data-card > .form {
+.settings-pane:is([data-pane="appearance"], [data-pane="branding"], [data-pane="login-screen"]) .data-card > .form {
   margin: 0; padding: 0; width: 100%; gap: var(--gap-md);
 }
 @media (max-width: 1024px) { .settings-pane[data-pane="appearance"] .theme-picker { grid-template-columns: repeat(3, 1fr); } }
@@ -5155,13 +5161,15 @@ form.hide-zoom .zoom-only, form.hide-zoom .zoom-only-field { display: none; }
 .branding-preview-wrap { flex-shrink: 0; display: flex; flex-direction: column; gap: var(--gap-xs); width: 248px; max-width: 100%; }
 .width-slider-label { margin-top: 4px; }
 .branding-save-row { margin-top: auto; margin-bottom: 1rem; display: flex; justify-content: flex-start; }
-.sidebar-footer-mock {
-  width: 248px; height: 170px; box-sizing: border-box; padding: 18px 14px;
+/* Branding > Sidebar Logo preview: the top of a sidebar, the logo where
+   .brand puts it. */
+.sidebar-logo-mock {
+  width: var(--sidebar-w); height: 120px; box-sizing: border-box; padding: 18px calc(var(--side-gutter, 14px) + 6px);
   background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-md);
-  display: flex; align-items: center; justify-content: center;
+  display: flex; align-items: flex-start; justify-content: flex-start;
 }
-.sidebar-footer-mock .sidebar-footer-img-link { pointer-events: none; }
-.sidebar-footer-mock .sidebar-footer-img-link img { max-width: 100%; height: auto; display: block; }
+.sidebar-logo-mock-link { pointer-events: none; max-width: 100%; }
+.sidebar-logo-mock-link img { max-width: 100%; height: auto; display: block; }
 .branding-fields { flex: 1; display: flex; flex-direction: column; gap: var(--gap-md); min-width: 0; }
 .width-slider-head { display: flex; justify-content: space-between; align-items: baseline; }
 .width-slider-head output { font-variant-numeric: tabular-nums; color: var(--muted); font-size: var(--fs-sm); }
@@ -5696,7 +5704,7 @@ body.embed .card.data-card.teams-card { border-left: 4px solid #8157f6; }
 /* Settings > Appearance > Login Screen. Built from the dynamic-
    background picker's pieces (.fe-dynbg-picker cards, .dynbg-modal-
    fieldset, tone sliders, colour rows); these rules only lay them out. */
-.settings-pane[data-pane="appearance"] .data-card > .login-appearance-form { gap: var(--stack-gap); }
+.settings-pane[data-pane="login-screen"] .data-card > .login-appearance-form { gap: var(--stack-gap); }
 .login-appearance-form .dynbg-modal-fieldset { margin: 0; gap: var(--gap-lg); }
 .la-preview { position: sticky; top: 0; z-index: 3; height: 200px; border-radius: var(--r-lg); overflow: hidden;
   border: 1px solid var(--border); background: var(--panel-2); display: grid; place-items: center; }

@@ -200,9 +200,20 @@
 <div class="layout">
   <aside class="sidebar">
     {# The logo stays put at the top. #}
+    {# The fellowship's logo (Settings > Branding > Sidebar Logo), linked
+       to its Link URL; without one, the app's own icon and name. Both are
+       rendered so a save in Branding can swap them in place (app.js). #}
+    {% set _flogo = (site.footer_logo_filename if site else None) %}
+    {% set _furl = (site.footer_logo_url if site else None) or '' %}
+    {% set _fw = (site.footer_logo_width if site else None) or 120 %}
     <div class="brand">
-      <img class="brand-logo" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
-      <span class="brand-name">TS Pro</span>
+      <a class="brand-fellowship" id="sidebar-brand-link"{% if _furl %} href="{{ _furl }}" target="_blank" rel="noopener"{% endif %}{% if not _flogo %} hidden{% endif %}>
+        <img id="sidebar-brand-logo" src="{{ url_for('public.site_footer_logo') if _flogo else '' }}" alt="Logo" style="width: {{ _fw }}px">
+      </a>
+      <span class="brand-app" id="sidebar-brand-app"{% if _flogo %} hidden{% endif %}>
+        <img class="brand-logo" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
+        <span class="brand-name">TS Pro</span>
+      </span>
     </div>
     {# Between the brand and the footer, everything scrolls together: the
        rows at the top and the nav (app.js remembers the offset per tab). #}
@@ -296,16 +307,10 @@
     </nav>
     </div>
     <div class="sidebar-footer">
-      {% set _flogo = (site.footer_logo_filename if site else None) %}
-      {% set _furl = (site.footer_logo_url if site else None) or '' %}
-      {% set _fw = (site.footer_logo_width if site else None) or 32 %}
       {{ site_alert_bar('sidebar') }}
-      <a class="sidebar-footer-img-link" id="sidebar-footer-link" href="{{ _furl or '#' }}" target="_blank" rel="noopener"{% if not _flogo %} hidden{% endif %}>
-        <img id="sidebar-footer-logo" src="{{ url_for('public.site_footer_logo') if _flogo else '' }}" alt=""{% if _fw %} style="width: {{ _fw }}px"{% endif %}>
-      </a>
       {# The account, as a card: who is signed in (opens Settings), then
-         Settings and Sign out. Light or dark lives in Settings >
-         Appearance, and Need help? in the Settings list. #}
+         light or dark, Settings and Sign out. Settings > Appearance also
+         offers Follow system; Need help? is in the Settings list. #}
       {% set _who = current_user.name or current_user.username %}
       <div class="user-card">
         <button type="button" class="user-card-who" data-open-modal="settings-modal" title="Settings">
@@ -314,6 +319,9 @@
             <span class="user-card-name">{{ _who }}</span>
             <span class="user-card-email">{{ current_user.email or current_user.role.replace('_', ' ')|capitalize }}</span>
           </span>
+        </button>
+        <button type="button" class="icon-btn user-card-btn" id="theme-toggle" title="Light or dark" aria-label="Switch between light and dark">
+          <span class="theme-icon-light">{{ icon('sun') }}</span><span class="theme-icon-dark">{{ icon('moon') }}</span>
         </button>
         <button type="button" class="icon-btn user-card-btn" data-open-modal="settings-modal" title="Settings" aria-label="Settings">{{ icon('settings') }}</button>
         <a class="icon-btn user-card-btn" href="{{ url_for('auth.logout') }}" title="Sign out" aria-label="Sign out">{{ icon('log-out') }}</a>
@@ -405,6 +413,8 @@
       ('Administration', [
         ('users', 'Users', 'users', False),
         ('locations', 'Global', 'globe', False),
+        ('branding', 'Branding', 'image', False),
+        ('login-screen', 'Login Screen', 'sparkles', False),
         ('sidebar', 'Sidebar', 'panel-left', False),
         ('modules', 'Modules', 'puzzle', False),
         ('email', 'Domain / Email', 'mail', False),
@@ -465,7 +475,7 @@
         <section class="card data-card">
           <div class="data-card-head">
             {{ icon('sun') }}
-            <span>Appearance {% call chip('Appearance') %}How the portal looks for your account, on any device you sign in from. Follow system matches your device's light or dark setting and switches with it.{% endcall %}</span>
+            <span>Appearance {% call chip('Appearance') %}How the portal looks for your account, on any device you sign in from. Follow system matches your device's light or dark setting and switches with it. The sun and moon button in the sidebar's account card switches between light and dark.{% endcall %}</span>
           </div>
           <div class="ds-seg-btns theme-mode" role="radiogroup" aria-label="Light or dark">
             <button type="button" role="radio" aria-checked="false" data-theme-pref-value="system">{{ icon('monitor') }}Follow system</button>
@@ -473,25 +483,28 @@
             <button type="button" role="radio" aria-checked="false" data-theme-pref-value="dark">{{ icon('moon') }}Dark</button>
           </div>
         </section>
+      </div>
+      {% if current_user.is_admin() %}
+      {# Site-wide, not per account: the fellowship logo and how the portal
+         shows up in link previews and on a home screen. #}
+      <div class="settings-pane" data-pane="branding">
 
-        {% if current_user.is_admin() %}
-
-        {# ── Sidebar Footer Logo ─────────────────────────────────── #}
+        {# ── Sidebar Logo (the fellowship's) ─────────────────────── #}
         <section class="card data-card">
           <div class="data-card-head">
             {{ icon('image') }}
-            <span>Sidebar Footer Logo {% call chip('Sidebar Footer Logo') %}Replaces the logo shown at the bottom of the sidebar and the link it opens.{% endcall %}</span>
+            <span>Sidebar Logo {% call chip('Sidebar Logo') %}Your fellowship's logo. It takes the place of the Trusted Servants Pro name at the top of the sidebar, opens the Link URL when clicked, and also appears on the sign-in screen.{% endcall %}</span>
           </div>
           <form class="form appearance-branding-form" method="post" action="{{ url_for('main.site_branding_save') }}" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             {% set _has_logo = site and site.footer_logo_filename %}
             {% set _current_logo_src = url_for('public.site_footer_logo') if _has_logo else '' %}
-            {% set _current_width = site.footer_logo_width if (site and site.footer_logo_width) else 32 %}
+            {% set _current_width = site.footer_logo_width if (site and site.footer_logo_width) else 120 %}
             <div class="branding-row">
               <div class="branding-preview-wrap">
                 <div class="muted smaller">Preview</div>
-                <div class="sidebar-footer-mock">
-                  <a class="sidebar-footer-img-link" tabindex="-1">
+                <div class="sidebar-logo-mock">
+                  <a class="sidebar-logo-mock-link" tabindex="-1">
                     <img id="branding-preview-img" src="{{ _current_logo_src }}" alt="" style="width: {{ _current_width }}px"{% if not _has_logo %} hidden{% endif %}>
                   </a>
                   <div class="branding-preview-empty muted smaller"{% if _has_logo %} hidden{% endif %}>No logo set</div>
@@ -501,7 +514,7 @@
                     <span>Logo width</span>
                     <output id="branding-width-value" for="branding-width-slider">{{ _current_width }}px</output>
                   </div>
-                  <input type="range" name="footer_logo_width" id="branding-width-slider" min="16" max="150" value="{{ _current_width }}">
+                  <input type="range" name="footer_logo_width" id="branding-width-slider" min="16" max="200" value="{{ _current_width }}">
                 </label>
               </div>
               <div class="branding-fields">
@@ -515,6 +528,120 @@
             </div>
           </form>
         </section>
+
+        {# ── Open Graph / Link Previews ──────────────────────────── #}
+        {% set _og_has_image = site and site.og_image_filename %}
+        <section class="card data-card">
+          <div class="data-card-head">
+            {{ icon('external-link') }}
+            <span>Open Graph / Link Previews {% call chip('Open Graph / Link Previews') %}Controls the title, description, and image other sites show when someone pastes a link to this portal into Slack, iMessage, Facebook, Twitter/X, or similar. Image is served publicly so crawlers can fetch it.{% endcall %}</span>
+          </div>
+          <form class="form appearance-og-form" method="post" action="{{ url_for('main.og_save') }}" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="special-page-row og-toggle-row">
+              <div class="special-page-info">
+                <div class="u-name">Enable link previews {% call chip() %}When off, no Open Graph or Twitter Card tags are emitted.{% endcall %}</div>
+              </div>
+              <label class="mode-toggle" title="Enable Open Graph link previews">
+                <input type="checkbox" name="og_enabled" value="1" {% if site and site.og_enabled %}checked{% endif %}>
+                <span class="mode-track"><span class="mode-thumb"></span></span>
+              </label>
+            </div>
+            <label>Title
+              <input type="text" name="og_title" maxlength="200" value="{{ (site.og_title if site else '') or '' }}" placeholder="Trusted Servants Pro">
+            </label>
+            <label>Description
+              <textarea name="og_description" rows="3" placeholder="One or two sentences describing the portal.">{{ (site.og_description if site else '') or '' }}</textarea>
+            </label>
+            <div class="branding-row">
+              <div class="branding-preview-wrap">
+                <div class="muted smaller">Preview image</div>
+                <div class="og-preview-mock">
+                  <img id="og-preview-img" src="{{ url_for('public.site_og_image') if _og_has_image else '' }}" alt="" style="max-width:100%; max-height:160px; border-radius:6px;"{% if not _og_has_image %} hidden{% endif %}>
+                  <div class="og-preview-empty muted smaller"{% if _og_has_image %} hidden{% endif %}>No image set</div>
+                </div>
+                <p class="muted smaller" style="margin-top:6px;">Recommended: 1200×630 px, JPG or PNG, under 5 MB.</p>
+              </div>
+              <div class="branding-fields">
+                <label>Replace image<input type="file" name="og_image" accept="image/*" id="og-image-input"></label>
+                <label class="check og-clear-label"{% if not _og_has_image %} hidden{% endif %}><input type="checkbox" name="clear_og_image" value="1"><span>Remove image</span></label>
+              </div>
+            </div>
+            <div class="data-card-actions"><button class="btn btn-primary">Save Open Graph</button></div>
+          </form>
+        </section>
+
+        {# ── Home Screen Icon (iOS / iPadOS) ─────────────────────── #}
+        {% set _ati_has_icon = site and site.apple_touch_icon_filename %}
+        {% set _ati_src = (url_for('public.site_apple_touch_icon') ~ '?v=' ~ app_build_id) if _ati_has_icon else url_for('static', filename='img/apple-touch-icon_tspro.png', v=app_build_id) %}
+        <section class="card data-card">
+          <div class="data-card-head">
+            {{ icon('smartphone') }}
+            <span>Home Screen Icon (iOS / iPadOS) {% call chip('Home Screen Icon (iOS / iPadOS)') %}Icon and label used when this admin portal (<code>/tspro</code>) is pinned to an iPhone or iPad home screen via Safari's "Add to Home Screen." Independent from the public site's home-screen icon.{% endcall %}</span>
+          </div>
+          <form class="form appearance-apple-touch-form" method="post" action="{{ url_for('main.apple_touch_icon_save') }}" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="branding-row">
+              <div class="branding-preview-wrap">
+                <div class="muted smaller">Preview</div>
+                <div class="apple-touch-preview-mock">
+                  <img id="apple-touch-preview-img" src="{{ _ati_src }}" alt="" style="width:60px;height:60px;border-radius:13px;display:block;">
+                  <div class="apple-touch-preview-name muted smaller" id="apple-touch-preview-name" style="margin-top:6px;text-align:center;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ (site.apple_touch_icon_name if site else '') or 'Trusted Servants' }}</div>
+                </div>
+                <p class="muted smaller" style="margin-top:6px;">Recommended: 180×180 px, PNG, opaque background (iOS rounds the corners).</p>
+              </div>
+              <div class="branding-fields">
+                <label>Display name
+                  <input type="text" name="apple_touch_icon_name" maxlength="100" value="{{ (site.apple_touch_icon_name if site else '') or '' }}" placeholder="Trusted Servants" id="apple-touch-name-input">
+                </label>
+                <label>Replace icon<input type="file" name="apple_touch_icon" accept="image/png,image/jpeg,image/webp" id="apple-touch-icon-input"></label>
+                <label class="check apple-touch-clear-label"{% if not _ati_has_icon %} hidden{% endif %}><input type="checkbox" name="clear_apple_touch_icon" value="1"><span>Remove custom icon (restore default)</span></label>
+              </div>
+            </div>
+            <div class="data-card-actions"><button class="btn btn-primary">Save Home Screen Icon</button></div>
+          </form>
+        </section>
+
+        <script>
+        (function(){
+          const input = document.getElementById('og-image-input');
+          const preview = document.getElementById('og-preview-img');
+          const empty = document.querySelector('.og-preview-empty');
+          const clearLabel = document.querySelector('.og-clear-label');
+          if (!input || !preview) return;
+          input.addEventListener('change', () => {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            preview.src = url;
+            preview.hidden = false;
+            if (empty) empty.hidden = true;
+            if (clearLabel) clearLabel.hidden = false;
+          });
+        })();
+        (function(){
+          const fileInput = document.getElementById('apple-touch-icon-input');
+          const nameInput = document.getElementById('apple-touch-name-input');
+          const previewImg = document.getElementById('apple-touch-preview-img');
+          const previewName = document.getElementById('apple-touch-preview-name');
+          const clearLabel = document.querySelector('.apple-touch-clear-label');
+          if (fileInput && previewImg) {
+            fileInput.addEventListener('change', () => {
+              const file = fileInput.files && fileInput.files[0];
+              if (!file) return;
+              previewImg.src = URL.createObjectURL(file);
+              if (clearLabel) clearLabel.hidden = false;
+            });
+          }
+          if (nameInput && previewName) {
+            nameInput.addEventListener('input', () => {
+              previewName.textContent = nameInput.value || 'Trusted Servants';
+            });
+          }
+        })();
+        </script>
+      </div>
+      <div class="settings-pane" data-pane="login-screen">
 
         {# ── Login Screen ────────────────────────────────────────── #}
         {# The left half of the sign-in screen. app/login_bg.py resolves
@@ -694,13 +821,13 @@
             <fieldset class="dynbg-modal-fieldset">
               <legend>Fellowship logo</legend>
               <div class="la-field">
-                <span class="dynbg-modal-tone-label"><b>Match the text color</b>{% call chip('Match the text color') %}Turns the logo white on a dark background and black on a light one, like the text, so it stays readable. Choose the theme modes it applies in; Never keeps the logo's own colors. The logo is the Sidebar Footer Logo above.{% endcall %}</span>
+                <span class="dynbg-modal-tone-label"><b>Match the text color</b>{% call chip('Match the text color') %}Turns the logo white on a dark background and black on a light one, like the text, so it stays readable. Choose the theme modes it applies in; Never keeps the logo's own colors. The logo is the Sidebar Logo under Branding.{% endcall %}</span>
                 <div class="ds-seg-btns la-seg" role="radiogroup" aria-label="Match the text color">
                   {% for v, label in [('off', 'Never'), ('light', 'Light mode'), ('dark', 'Dark mode'), ('both', 'Both')] %}
                   <label><input type="radio" name="login_logo_adapt" value="{{ v }}"{% if lb.logo_adapt == v %} checked{% endif %}>{{ label }}</label>
                   {% endfor %}
                 </div>
-                {% if not (site and site.footer_logo_filename) %}<span class="muted small">No logo uploaded yet: add one under Sidebar Footer Logo.</span>{% endif %}
+                {% if not (site and site.footer_logo_filename) %}<span class="muted small">No logo uploaded yet: add one under Branding, Sidebar Logo.</span>{% endif %}
               </div>
             </fieldset>
 
@@ -716,121 +843,10 @@
           </form>
         </section>
 
-        {# ── Open Graph / Link Previews ──────────────────────────── #}
-        {% set _og_has_image = site and site.og_image_filename %}
-        <section class="card data-card">
-          <div class="data-card-head">
-            {{ icon('external-link') }}
-            <span>Open Graph / Link Previews {% call chip('Open Graph / Link Previews') %}Controls the title, description, and image other sites show when someone pastes a link to this portal into Slack, iMessage, Facebook, Twitter/X, or similar. Image is served publicly so crawlers can fetch it.{% endcall %}</span>
-          </div>
-          <form class="form appearance-og-form" method="post" action="{{ url_for('main.og_save') }}" enctype="multipart/form-data">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <div class="special-page-row og-toggle-row">
-              <div class="special-page-info">
-                <div class="u-name">Enable link previews {% call chip() %}When off, no Open Graph or Twitter Card tags are emitted.{% endcall %}</div>
-              </div>
-              <label class="mode-toggle" title="Enable Open Graph link previews">
-                <input type="checkbox" name="og_enabled" value="1" {% if site and site.og_enabled %}checked{% endif %}>
-                <span class="mode-track"><span class="mode-thumb"></span></span>
-              </label>
-            </div>
-            <label>Title
-              <input type="text" name="og_title" maxlength="200" value="{{ (site.og_title if site else '') or '' }}" placeholder="Trusted Servants Pro">
-            </label>
-            <label>Description
-              <textarea name="og_description" rows="3" placeholder="One or two sentences describing the portal.">{{ (site.og_description if site else '') or '' }}</textarea>
-            </label>
-            <div class="branding-row">
-              <div class="branding-preview-wrap">
-                <div class="muted smaller">Preview image</div>
-                <div class="og-preview-mock">
-                  <img id="og-preview-img" src="{{ url_for('public.site_og_image') if _og_has_image else '' }}" alt="" style="max-width:100%; max-height:160px; border-radius:6px;"{% if not _og_has_image %} hidden{% endif %}>
-                  <div class="og-preview-empty muted smaller"{% if _og_has_image %} hidden{% endif %}>No image set</div>
-                </div>
-                <p class="muted smaller" style="margin-top:6px;">Recommended: 1200×630 px, JPG or PNG, under 5 MB.</p>
-              </div>
-              <div class="branding-fields">
-                <label>Replace image<input type="file" name="og_image" accept="image/*" id="og-image-input"></label>
-                <label class="check og-clear-label"{% if not _og_has_image %} hidden{% endif %}><input type="checkbox" name="clear_og_image" value="1"><span>Remove image</span></label>
-              </div>
-            </div>
-            <div class="data-card-actions"><button class="btn btn-primary">Save Open Graph</button></div>
-          </form>
-        </section>
-
-        {# ── Home Screen Icon (iOS / iPadOS) ─────────────────────── #}
-        {% set _ati_has_icon = site and site.apple_touch_icon_filename %}
-        {% set _ati_src = (url_for('public.site_apple_touch_icon') ~ '?v=' ~ app_build_id) if _ati_has_icon else url_for('static', filename='img/apple-touch-icon_tspro.png', v=app_build_id) %}
-        <section class="card data-card">
-          <div class="data-card-head">
-            {{ icon('smartphone') }}
-            <span>Home Screen Icon (iOS / iPadOS) {% call chip('Home Screen Icon (iOS / iPadOS)') %}Icon and label used when this admin portal (<code>/tspro</code>) is pinned to an iPhone or iPad home screen via Safari's "Add to Home Screen." Independent from the public site's home-screen icon.{% endcall %}</span>
-          </div>
-          <form class="form appearance-apple-touch-form" method="post" action="{{ url_for('main.apple_touch_icon_save') }}" enctype="multipart/form-data">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <div class="branding-row">
-              <div class="branding-preview-wrap">
-                <div class="muted smaller">Preview</div>
-                <div class="apple-touch-preview-mock">
-                  <img id="apple-touch-preview-img" src="{{ _ati_src }}" alt="" style="width:60px;height:60px;border-radius:13px;display:block;">
-                  <div class="apple-touch-preview-name muted smaller" id="apple-touch-preview-name" style="margin-top:6px;text-align:center;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ (site.apple_touch_icon_name if site else '') or 'Trusted Servants' }}</div>
-                </div>
-                <p class="muted smaller" style="margin-top:6px;">Recommended: 180×180 px, PNG, opaque background (iOS rounds the corners).</p>
-              </div>
-              <div class="branding-fields">
-                <label>Display name
-                  <input type="text" name="apple_touch_icon_name" maxlength="100" value="{{ (site.apple_touch_icon_name if site else '') or '' }}" placeholder="Trusted Servants" id="apple-touch-name-input">
-                </label>
-                <label>Replace icon<input type="file" name="apple_touch_icon" accept="image/png,image/jpeg,image/webp" id="apple-touch-icon-input"></label>
-                <label class="check apple-touch-clear-label"{% if not _ati_has_icon %} hidden{% endif %}><input type="checkbox" name="clear_apple_touch_icon" value="1"><span>Remove custom icon (restore default)</span></label>
-              </div>
-            </div>
-            <div class="data-card-actions"><button class="btn btn-primary">Save Home Screen Icon</button></div>
-          </form>
-        </section>
-
-        <script>
-        (function(){
-          const input = document.getElementById('og-image-input');
-          const preview = document.getElementById('og-preview-img');
-          const empty = document.querySelector('.og-preview-empty');
-          const clearLabel = document.querySelector('.og-clear-label');
-          if (!input || !preview) return;
-          input.addEventListener('change', () => {
-            const file = input.files && input.files[0];
-            if (!file) return;
-            const url = URL.createObjectURL(file);
-            preview.src = url;
-            preview.hidden = false;
-            if (empty) empty.hidden = true;
-            if (clearLabel) clearLabel.hidden = false;
-          });
-        })();
-        (function(){
-          const fileInput = document.getElementById('apple-touch-icon-input');
-          const nameInput = document.getElementById('apple-touch-name-input');
-          const previewImg = document.getElementById('apple-touch-preview-img');
-          const previewName = document.getElementById('apple-touch-preview-name');
-          const clearLabel = document.querySelector('.apple-touch-clear-label');
-          if (fileInput && previewImg) {
-            fileInput.addEventListener('change', () => {
-              const file = fileInput.files && fileInput.files[0];
-              if (!file) return;
-              previewImg.src = URL.createObjectURL(file);
-              if (clearLabel) clearLabel.hidden = false;
-            });
-          }
-          if (nameInput && previewName) {
-            nameInput.addEventListener('input', () => {
-              previewName.textContent = nameInput.value || 'Trusted Servants';
-            });
-          }
-        })();
-        </script>
         <script src="{{ url_for('static', filename='js/login_fx.js', v=app_build_id) }}"></script>
         <script src="{{ url_for('static', filename='js/login_appearance.js', v=app_build_id) }}"></script>
-        {% endif %}
       </div>
+      {% endif %}
       {# Your Access — visible to every signed-in user. Single source
          of truth for "what can I do here?" The matrix below is keyed
          on current_user.role and mirrors the gates in app/models.py

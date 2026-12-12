@@ -64,6 +64,10 @@
     const b = e.target.closest("[data-theme-pref-value]");
     if (b) saveTheme(b.dataset.themePrefValue);
   });
+  const sidebarToggle = document.getElementById("theme-toggle");
+  if (sidebarToggle) sidebarToggle.addEventListener("click", () => {
+    saveTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
   // Signed in but never chosen on the account: keep what this browser
   // had (an old theme becomes light or dark) by saving it once.
   if (!root.dataset.themePref && window.tspUser && window.tspUser.role) {
@@ -264,7 +268,7 @@
     e.stopPropagation();
   }, true);
 
-  // Branding: live-preview footer logo width + selected file
+  // Branding: live-preview the sidebar logo's width + selected file
   const bWidth = document.getElementById("branding-width-slider");
   const bValue = document.getElementById("branding-width-value");
   const bImg = document.getElementById("branding-preview-img");
@@ -294,16 +298,25 @@
     bForm.addEventListener("settings:saved", (e) => {
       const d = e.detail;
       if (!d) return;
-      const sidebarImg = document.getElementById("sidebar-footer-logo");
-      const sidebarLink = document.getElementById("sidebar-footer-link");
+      // The top of the sidebar: the fellowship's logo, or the app's
+      // own icon and name when there is none.
+      const sidebarImg = document.getElementById("sidebar-brand-logo");
+      const sidebarLink = document.getElementById("sidebar-brand-link");
+      const sidebarApp = document.getElementById("sidebar-brand-app");
       if (sidebarImg) {
         sidebarImg.src = d.footer_logo_src || "";
         if (d.footer_logo_width) sidebarImg.style.width = d.footer_logo_width + "px";
       }
       if (sidebarLink) {
-        sidebarLink.href = d.footer_logo_link || "#";
+        if (d.footer_logo_link) {
+          sidebarLink.href = d.footer_logo_link;
+          sidebarLink.target = "_blank"; sidebarLink.rel = "noopener";
+        } else {
+          sidebarLink.removeAttribute("href");
+        }
         sidebarLink.hidden = !d.has_custom_logo;
       }
+      if (sidebarApp) sidebarApp.hidden = !!d.has_custom_logo;
       if (bImg) {
         bImg.src = d.footer_logo_src || "";
         bImg.hidden = !d.has_custom_logo;

@@ -1503,11 +1503,13 @@ def _search_sections(tokens, per_section):
     # Settings modal tabs — appearance / your-access / about are visible to
     # everyone; the rest are admin-only, mirroring the tab gating in base.html.
     _settings_tabs = [
-        ("appearance",  "Appearance",     "theme branding colors login screen logo", True),
+        ("appearance",  "Appearance",     "theme light dark mode", True),
         ("your-access", "Your Access",    "role permissions access what can i do", True),
         ("signature",   "Reply Signature", "signature contact form reply email sign off", False),
         ("users",       "Users",          "manage user accounts roles passwords disable", False),
         ("locations",   "Global",         "global meeting locations defaults", False),
+        ("branding",    "Branding",       "branding logo footer logo open graph link preview home screen icon", False),
+        ("login-screen", "Login Screen",  "login screen sign in background gradient particles fellowship logo", False),
         ("sidebar",     "Sidebar",        "sidebar layout order navigation modules", False),
         ("modules",     "Modules",        "enable disable modules features toggles", False),
         ("email",       "Domain / Email", "smtp email domain notifications relay sending", False),
@@ -3434,7 +3436,7 @@ def site_branding_save():
     url = (request.form.get("footer_logo_url") or "").strip()
     s.footer_logo_url = url or None
     w = (request.form.get("footer_logo_width") or "").strip()
-    s.footer_logo_width = int(w) if w.isdigit() and 16 <= int(w) <= 150 else None
+    s.footer_logo_width = int(w) if w.isdigit() and 16 <= int(w) <= 200 else None
     if request.form.get("clear_logo") == "1":
         old = s.footer_logo_filename
         s.footer_logo_filename = None
@@ -3454,7 +3456,7 @@ def site_branding_save():
             has_custom_logo=bool(s.footer_logo_filename),
             footer_logo_src=logo_src,
             footer_logo_link=s.footer_logo_url or "",
-            footer_logo_width=s.footer_logo_width or 32,
+            footer_logo_width=s.footer_logo_width or 120,
         )
     flash("Branding updated", "success")
     return redirect(_safe_referrer() or url_for("main.index"))
@@ -11939,7 +11941,7 @@ def frontend_fonts_icons_save():
 def frontend_branding_save():
     """Save site name + Open Graph metadata (title/description/image) in
     one round trip. The fields written here are the *frontend* OG fields
-    (frontend_og_*) — the backend Settings → Appearance modal writes the
+    (frontend_og_*) — the backend Settings → Branding pane writes the
     parallel og_* fields used on /tspro pages. Image upload + clear are
     handled like the other branding assets via _save_upload /
     _cleanup_retired_asset."""
@@ -11986,7 +11988,7 @@ def frontend_branding_save():
         if old and old != stored:
             _cleanup_retired_asset(old)
     # iOS / iPadOS home-screen icon + display name. Independent of the
-    # admin /tspro home-screen icon set under Settings → Appearance.
+    # admin /tspro home-screen icon set under Settings → Branding.
     s.frontend_apple_touch_icon_name = (request.form.get("frontend_apple_touch_icon_name") or "").strip()[:100] or None
     if request.form.get("clear_frontend_apple_touch_icon") == "1":
         old = s.frontend_apple_touch_icon_filename
@@ -17433,7 +17435,7 @@ def media_images_json():
 @bp.route("/settings/login-appearance-save", methods=["POST"])
 @admin_required
 def login_appearance_save():
-    """Settings > Appearance > Login Screen. Every background type keeps
+    """Settings > Login Screen. Every background type keeps
     its own settings, so all of them are saved whichever is chosen."""
     import json as _json
     from . import dynbg as _dynbg

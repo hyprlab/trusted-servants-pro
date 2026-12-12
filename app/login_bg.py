@@ -2,7 +2,7 @@
 """The sign-in screen's left panel: its background and particle layer.
 
 One resolver feeds the three screens that show the panel (sign in, MFA
-challenge, MFA setup) and the Settings > Appearance > Login Screen
+challenge, MFA setup) and the Settings > Login Screen
 preview, so they all paint the same thing. The background is one of four
 types:
 
