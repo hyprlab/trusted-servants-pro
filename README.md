@@ -6,6 +6,8 @@ A self-hosted portal for recovery-fellowship trusted servants and members: run y
 
 Flask + SQLAlchemy + SQLite, packaged to run in a single Docker container with a persistent volume.
 
+![The Trusted Servants Pro admin dashboard](app/static/img/screenshot_dashboard.png)
+
 ## Highlights
 
 - **Public website.** A themeable public site with a page builder, header and footer studios, mega menus, forms and popups, each edited beside a live preview. Build it on a Staging copy and push it to Live over the network, or let an AI agent edit it over MCP, with every change logged and editable by hand.
