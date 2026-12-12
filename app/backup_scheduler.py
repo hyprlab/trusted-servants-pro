@@ -188,7 +188,7 @@ def run_target(app, target_id, triggered_by="schedule"):
             # TS Pro Backup encrypts to the site's public key inside the
             # backend's put(), so never apply the passphrase layer on top of
             # it — that would double-wrap and the server expects the
-            # public-key (TSPEPK01) envelope as the outermost layer.
+            # public-key (TSPEPK02) envelope as the outermost layer.
             if (target.encrypt_archive and target.archive_passphrase_enc
                     and target.kind != "tspro_backup"):
                 passphrase = decrypt(target.archive_passphrase_enc)

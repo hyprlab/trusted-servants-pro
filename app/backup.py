@@ -209,7 +209,7 @@ def build_export_archive(app):
 
     Mirrors the Data tab's manual export: a zip containing tsp.db (via
     SQLite ``VACUUM INTO`` for a consistent snapshot), the uploads/
-    directory, the zoom.key Fernet seed (required to decrypt stored
+    directory, the zoom.key encryption key (required to decrypt stored
     credentials post-restore), and a manifest.json describing format.
 
     Returns ``(zip_path: str, archive_name: str, size_bytes: int)``. The
@@ -309,72 +309,93 @@ def build_export_archive(app):
     return tmp_zip.name, archive_name, size
 
 
-# Plaintext chunk size for streamed archive encryption. Each chunk becomes
-# one independently-authenticated Fernet token, so peak memory is ~chunk +
-# its base64 token (a few MB) regardless of total archive size — a 4 GB
-# backup encrypts in the same footprint as a 4 MB one.
+# Plaintext chunk size for streamed archive encryption. Each chunk is
+# sealed and authenticated on its own, so peak memory is a few MB
+# regardless of total archive size — a 4 GB backup encrypts in the same
+# footprint as a 4 MB one.
 _ENC_CHUNK = 4 * 1024 * 1024
+_ENC_MAGIC = b"TSPB"
+_ENC_TAG = 16
+# scrypt cost for the passphrase: N = 2**17, r = 8, p = 1 (about 128 MB for
+# a moment, once per archive). The exponent is stored in the header, so it
+# can be raised later without orphaning older archives.
+_ENC_SCRYPT_LOG_N = 17
+
+
+def _archive_key(passphrase: str, salt: bytes, log_n: int) -> bytes:
+    import hashlib
+    n = 1 << log_n
+    return hashlib.scrypt(passphrase.encode(), salt=salt, n=n, r=8, p=1,
+                          maxmem=128 * n * 8 + (1 << 20), dklen=32)
+
+
+def _archive_nonce(counter: int, last: bool) -> bytes:
+    return counter.to_bytes(11, "big") + (b"\x01" if last else b"\x00")
 
 
 def encrypt_archive_file(src_path: str, passphrase: str) -> str:
-    """Wrap a zip with passphrase-based Fernet encryption, streamed in
+    """Wrap a zip with passphrase-based AES-256-GCM encryption, streamed in
     chunks so memory stays flat on multi-hundred-MB / multi-GB archives.
 
-    Derives a Fernet key from the passphrase via PBKDF2-HMAC-SHA256 with a
-    fresh 16-byte salt, then writes ``<src>.enc``: a tiny header followed
-    by a sequence of length-prefixed Fernet tokens, one per plaintext
-    chunk. Returns the new path. Caller unlinks both src and result.
+    Derives a 256-bit key from the passphrase with scrypt and a fresh
+    16-byte salt, then writes ``<src>.enc``: a header followed by the
+    archive in sealed chunks. Returns the new path. Caller unlinks both src
+    and result.
 
-    Format (big-endian length frames):
+    Format:
         offset 0  : 4 bytes  magic   b"TSPB"
-        offset 4  : 1 byte   version 0x02  (0x01 = legacy single-token)
+        offset 4  : 1 byte   version 0x03
         offset 5  : 16 bytes salt
-        offset 21 : repeated until EOF:
-                      4 bytes  uint32  token length L
-                      L bytes  fernet token for one plaintext chunk
+        offset 21 : 1 byte   scrypt cost exponent (N = 2**value)
+        offset 22 : chunks until EOF, each up to 4 MiB of plaintext sealed
+                    with AES-256-GCM (ciphertext || 16-byte tag), the 22
+                    header bytes as associated data
+                      nonce = chunk counter (11 bytes, big endian)
+                              || last flag (1 byte)
 
-    v0x01 archives (whole-file single token) are still readable by
-    ``decrypt_archive_file`` so backups taken before this change restore.
+    There is always at least one chunk and only the final one carries last
+    flag 1, so an archive cut off at a chunk boundary fails to verify.
+
+    Versions 0x02 (length-prefixed Fernet tokens, PBKDF2) and 0x01 (one
+    Fernet token), written before 4.0, are still read by
+    ``decrypt_archive_file`` so older backups restore.
     """
-    import base64
-    import struct
-    from cryptography.fernet import Fernet
-    from cryptography.hazmat.primitives import hashes
-    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     if not passphrase:
         raise ValueError("passphrase required for archive encryption")
 
     salt = os.urandom(16)
-    kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=480_000)
-    key = base64.urlsafe_b64encode(kdf.derive(passphrase.encode()))
-    f = Fernet(key)
+    header = _ENC_MAGIC + bytes([3]) + salt + bytes([_ENC_SCRYPT_LOG_N])
+    aead = AESGCM(_archive_key(passphrase, salt, _ENC_SCRYPT_LOG_N))
 
     dst_path = src_path + ".enc"
     with open(src_path, "rb") as src, open(dst_path, "wb") as dst:
-        dst.write(b"TSPB")
-        dst.write(bytes([2]))
-        dst.write(salt)
+        dst.write(header)
+        counter = 0
+        chunk = src.read(_ENC_CHUNK)
         while True:
-            chunk = src.read(_ENC_CHUNK)
-            if not chunk:
+            following = src.read(_ENC_CHUNK)
+            dst.write(aead.encrypt(_archive_nonce(counter, not following), chunk, header))
+            if not following:
                 break
-            token = f.encrypt(chunk)
-            dst.write(struct.pack(">I", len(token)))
-            dst.write(token)
+            chunk, counter = following, counter + 1
     return dst_path
 
 
 def decrypt_archive_file(src_path: str, passphrase: str) -> str:
     """Inverse of ``encrypt_archive_file``. Returns the decrypted temp path.
 
-    Handles both the streamed v0x02 frame format and the legacy v0x01
-    single-token format (so archives written before chunked encryption
-    still restore)."""
+    Handles the current v0x03 format (AES-256-GCM chunks) and the two
+    written before 4.0: the streamed v0x02 Fernet frames and the v0x01
+    single token, so older archives still restore. A v0x03 chunk is
+    written out only after its tag has verified."""
     import base64
     import struct
+    from cryptography.exceptions import InvalidTag
     from cryptography.fernet import Fernet, InvalidToken
     from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
     # Stage the decrypted zip next to the source (on the data volume),
@@ -384,18 +405,39 @@ def decrypt_archive_file(src_path: str, passphrase: str) -> str:
 
     with open(src_path, "rb") as src:
         magic = src.read(4)
-        if magic != b"TSPB":
+        if magic != _ENC_MAGIC:
             raise ValueError("not a TSP encrypted archive (bad magic)")
         version = src.read(1)
         salt = src.read(16)
-        kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=480_000)
-        key = base64.urlsafe_b64encode(kdf.derive(passphrase.encode()))
-        f = Fernet(key)
+        if version == bytes([3]):
+            cost = src.read(1)
+            # The stored cost is bounded: a tampered header must not be able
+            # to ask for an absurd amount of memory.
+            if len(salt) != 16 or len(cost) != 1 or not 14 <= cost[0] <= 20:
+                raise ValueError("truncated or damaged encrypted archive (header)")
+            header = magic + version + salt + cost
+            aead = AESGCM(_archive_key(passphrase, salt, cost[0]))
+        elif version in (bytes([1]), bytes([2])):
+            kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=480_000)
+            key = base64.urlsafe_b64encode(kdf.derive(passphrase.encode()))
+            f = Fernet(key)
+        else:
+            raise ValueError(f"unsupported archive version {version!r}")
 
         tmp = tempfile.NamedTemporaryFile(prefix="tsp-restore-", suffix=".zip",
                                           dir=scratch_dir, delete=False)
         try:
-            if version == bytes([2]):
+            if version == bytes([3]):
+                sealed = _ENC_CHUNK + _ENC_TAG
+                counter = 0
+                chunk = src.read(sealed)
+                while True:
+                    following = src.read(sealed)
+                    tmp.write(aead.decrypt(_archive_nonce(counter, not following), chunk, header))
+                    if not following:
+                        break
+                    chunk, counter = following, counter + 1
+            elif version == bytes([2]):
                 # Streamed frames: [uint32 len][token] until EOF.
                 while True:
                     hdr = src.read(4)
@@ -413,7 +455,7 @@ def decrypt_archive_file(src_path: str, passphrase: str) -> str:
                 tmp.write(f.decrypt(src.read()))
             else:
                 raise ValueError(f"unsupported archive version {version!r}")
-        except InvalidToken as e:
+        except (InvalidToken, InvalidTag) as e:
             tmp.close()
             os.unlink(tmp.name)
             raise ValueError("wrong passphrase or corrupt archive") from e

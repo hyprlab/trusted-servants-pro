@@ -5220,8 +5220,9 @@ def _decrypt_if_encrypted(zip_path, passphrase, private_key=""):
     ``zip_path``).
 
     Handles two envelopes:
-      * ``TSPEPK01`` — an end-to-end-encrypted TS Pro Backup archive,
-        decrypted with the site's ``tspsk_…`` private key. This is the
+      * ``TSPEPK02`` / ``TSPEPK01`` — an end-to-end-encrypted TS Pro Backup
+        archive, decrypted with the site's ``tspsk2_…`` (or, for an archive
+        made before the keypair was rotated, ``tspsk_…``) private key. This is the
         manual-recovery path: download the ``.enc`` from the backup server
         and paste the private key, when the target's Restore page isn't
         available.
@@ -5249,7 +5250,7 @@ def _decrypt_if_encrypted(zip_path, passphrase, private_key=""):
         if not private_key:
             return None, False, (
                 "This is an end-to-end-encrypted TS Pro Backup archive. Paste the site's "
-                "private key (tspsk_…) in the Import form to decrypt it here — or decrypt it "
+                "private key (tspsk2_… or tspsk_…) in the Import form to decrypt it here — or decrypt it "
                 "first on Settings → Off-site backups → your target → Restore, then import "
                 "the resulting .zip.")
         decrypted = tempfile.NamedTemporaryFile(
@@ -6642,9 +6643,10 @@ def _tspro_backup_pin_pubkey(t):
     api_key = decrypt(t.api_key_enc) if t.api_key_enc else ""
     if not base or not api_key:
         return False, "Enter the API endpoint and API key first."
+    from .backup_backends import TSPRO_BACKUP_E2EE_HEADERS
+    headers = {"Authorization": f"Bearer {api_key}", **TSPRO_BACKUP_E2EE_HEADERS}
     try:
-        r = requests.get(f"{base}/ping",
-                         headers={"Authorization": f"Bearer {api_key}"}, timeout=30)
+        r = requests.get(f"{base}/ping", headers=headers, timeout=30)
     except requests.RequestException as e:
         return False, f"Could not reach the backup server: {e}"
     if r.status_code in (401, 403):
@@ -6659,6 +6661,18 @@ def _tspro_backup_pin_pubkey(t):
     if not server_pub:
         return False, ("This site has no encryption key yet — rotate its keypair in the "
                        "backup server's console, then test again.")
+    try:
+        pubkey.key_version(server_pub)
+        if not server_pub.startswith((pubkey.PUB_PREFIX, pubkey.PUB_PREFIX_V1)):
+            raise pubkey.E2EEKeyError("not a public key")
+    except pubkey.E2EEKeyError:
+        return False, "The backup server sent an encryption key this version of TS Pro cannot read."
+    if pubkey.is_post_quantum(t.e2ee_public_key or "") and not pubkey.is_post_quantum(server_pub):
+        # Never step down: a server restored from an old copy, or an
+        # impostor, must not move this target back to an X25519-only key.
+        return False, ("The backup server offered an older key that is not post-quantum, but "
+                       "this target already has a post-quantum one. The key was not changed. "
+                       "Rotate the site's keypair in the backup server's console, then test again.")
     t.e2ee_public_key = server_pub
 
     # Publish (or clear) our remote-restore pairing while we have a live,
@@ -6672,8 +6686,7 @@ def _tspro_backup_pin_pubkey(t):
                            "restore_token": t.ensure_restore_token()}
             else:
                 payload = {"restore_enabled": False}
-            requests.post(f"{base}/register",
-                          headers={"Authorization": f"Bearer {api_key}"},
+            requests.post(f"{base}/register", headers=headers,
                           json=payload, timeout=30)
         except requests.RequestException:
             pass
@@ -6686,7 +6699,7 @@ def _tspro_backup_pin_pubkey(t):
 @admin_required
 def backups_wizard_step2_post(target_id):
     """Connection details. Kind-specific fields, all credential columns
-    are Fernet-encrypted via app.crypto.encrypt before save."""
+    are encrypted via app.crypto.encrypt before save."""
     t = db.session.get(BackupTarget, target_id) or abort(404)
     t.name = (request.form.get("name") or t.name).strip()
     prev_host, prev_port = t.host, t.port
@@ -6714,6 +6727,7 @@ def backups_wizard_step2_post(target_id):
                 key_text = ""
         if key_text:
             t.private_key_enc = encrypt(key_text)
+        t.sftp_require_pq = (request.form.get("sftp_require_pq") == "1")
         _sftp_review_host_key(t, prev_host, prev_port)
     elif t.kind == "dropbox":
         # Dropbox refresh-token flow. The wizard collects three things:
@@ -6938,6 +6952,7 @@ def backups_edit_post(target_id):
                 key_text = ""
         if key_text:
             t.private_key_enc = encrypt(key_text)
+        t.sftp_require_pq = (request.form.get("sftp_require_pq") == "1")
         _sftp_review_host_key(t, prev_host, prev_port)
     elif t.kind == "dropbox":
         # Mirror of the wizard step 2 Dropbox flow — see comments there.
@@ -7074,9 +7089,14 @@ def backups_test(target_id):
     if t.kind == "tspro_backup":
         ok, msg = _tspro_backup_pin_pubkey(t)
         if ok:
+            from . import pubkey as _pubkey
+            kind_note = ("" if _pubkey.is_post_quantum(t.e2ee_public_key) else
+                         " This key is not post-quantum: rotate the site's keypair in the "
+                         "backup server's console (TS Pro Backup 2.0 or newer), then test again.")
             return jsonify({"ok": True,
                             "message": f"Connection ok — encryption key fingerprint {msg}. "
-                                       "Confirm this matches the backup server's console."})
+                                       "Confirm this matches the backup server's console."
+                                       + kind_note})
         return jsonify({"ok": False, "message": msg})
     backend = None
     try:
@@ -7097,6 +7117,12 @@ def backups_test(target_id):
         if t.kind == "sftp":
             message += (f" Server key fingerprint {ssh_host_key_fingerprint(backend.host_key)}."
                         " Confirm this matches the server.")
+            offers_pq = True if backend.require_pq else backend.offers_post_quantum()
+            if offers_pq:
+                message += " Post-quantum key exchange is in use."
+            elif offers_pq is False:
+                message += (" This server does not offer post-quantum key exchange (OpenSSH 9.9"
+                            " and newer do), so the connection uses classical key exchange.")
         return jsonify({"ok": True, "message": message})
     except BackendError as e:
         return jsonify({"ok": False, "message": str(e)}), 200
@@ -7230,7 +7256,7 @@ def backups_restore_post(target_id):
     out_name = remote_name
 
     # Detect the envelope by content, not extension. A TS Pro Backup archive
-    # is a public-key (TSPEPK01) blob and is decrypted with the site's
+    # is a public-key (TSPEPK02 or TSPEPK01) blob and is decrypted with the site's
     # private key; legacy ``.enc`` archives use the passphrase path.
     with open(tmp.name, "rb") as _fh:
         _head = _fh.read(8)

@@ -15,7 +15,7 @@ requests==2.34.2
 psutil==7.2.2
 Pillow==13.0.0
 cairosvg==2.9.1
-paramiko==5.0.0
+asyncssh==2.24.2
 dropbox==12.2.1
 croniter==6.2.4
 phonenumbers==9.0.35

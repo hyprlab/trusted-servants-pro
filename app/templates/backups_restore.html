@@ -40,8 +40,8 @@
     </ul>
 
     {% if t.kind == 'tspro_backup' %}
-    <label>{% call hrow('Private key (required — decrypts the archive)') %}The site's private key, shown once when the site was created in the backup server's console. It is used here to decrypt and is never uploaded.{% endcall %}
-      <input type="password" name="private_key" autocomplete="off" placeholder="tspsk_…">
+    <label>{% call hrow('Private key (required — decrypts the archive)') %}The site's private key, shown once when the site was created in the backup server's console. It is used here to decrypt and is never uploaded. An archive made before the keypair was rotated needs the private key from that time.{% endcall %}
+      <input type="password" name="private_key" autocomplete="off" placeholder="{{ 'tspsk2_…' if t.e2ee_public_key|tspro_pq else 'tspsk_…' }}">
     </label>
     {% elif files | selectattr('name', 'match', '.+\\.enc$') | list %}
     <label>Passphrase (only required if you select an encrypted archive)
@@ -56,7 +56,7 @@
       To restore <em>into this app</em>: download the file, then on
       <a href="{{ url_for('main.index', settings='data') }}" {% if embed %}target="_top"{% endif %}>Settings → Data</a>
       choose "Import data" and select the downloaded .zip. The import flow
-      replaces the database, uploads/, and the Fernet key in place.
+      replaces the database, uploads/, and the encryption key in place.
     </p>
   </form>
   {% endif %}

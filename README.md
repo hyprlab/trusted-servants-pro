@@ -19,7 +19,7 @@ Flask + SQLAlchemy + SQLite, packaged to run in a single Docker container with a
 - **Access requests.** Visitors ask for an account from the sign-in page or a popup on the public site. New accounts start as Viewer and join the trusted servants email list. An email that already has an account is sent its username and sign-in and reset links instead.
 - **Roles and security.** Admin, editor and viewer roles with per-module access and two-factor sign-in. Zoom, email and backup credentials are encrypted.
 - **Zoom accounts.** Host credentials assigned to meetings, with a weekly calendar showing each account's free time and overlaps. Online meeting pages give members what they need to fetch one-time passcodes.
-- **Backups.** Daily snapshots, scheduled off-site backups (end-to-end encrypted to TS Pro Backup, or SFTP, FTP or Dropbox) and a one-screen restore. A full export and import moves a portal between servers.
+- **Backups.** Daily snapshots, scheduled off-site backups (end-to-end and post-quantum encrypted to TS Pro Backup, or SFTP, FTP or Dropbox) and a one-screen restore. A full export and import moves a portal between servers.
 - **Email List.** Send Markdown updates to trusted servants by group, with a delivery record for every copy.
 - **Alert bar.** Admins post a message to everyone signed in, on the dashboard, above the top bar or in the sidebar.
 - **Lists.** Every list has live search, filters with counts, sort, list or grid views and bulk actions. On a phone the filters fold away.
@@ -71,13 +71,9 @@ services:
 
 ## AI notice
 
-Trusted Servants Pro is built by a human maintainer working with generative AI as a development tool:
+Trusted Servants Pro is built by a human maintainer who uses generative AI as a development tool. The maintainer decides what gets built, reviews the results, tests every release and signs off on everything that ships. The app itself contains no AI and makes no requests to AI services. An admin can let an outside AI agent edit the public website over MCP; that is off unless turned on, and reaches only the Web Frontend admin.
 
-- **Code:** the large majority of the Python, JavaScript, and CSS in this repository was written with Anthropic's Claude (via Claude Code), working from the maintainer's direction. The maintainer decides what gets built, reviews the results, tests every release, and signs off on everything that ships.
-- **Text:** documentation, release notes, and in-app copy are largely AI-drafted and human-edited.
-- **The app itself contains no AI.** Trusted Servants Pro has no AI features and makes no requests to AI services, so your fellowship's documents and member data never leave your server for one. AI was used to *build* the app, not to run it. An admin can let an outside AI agent edit the public website over MCP; that is off unless turned on, and reaches only the Web Frontend admin.
-
-Bug reports and pull requests are welcome from humans and their AI tools alike; everything merged gets the same human review.
+Bug reports and pull requests are welcome whether or not AI tools were involved, and everything merged is reviewed by a person.
 
 ## License
 

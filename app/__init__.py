@@ -7,12 +7,19 @@ import nh3
 import markdown as md_lib
 from markupsafe import Markup
 from flask import Flask, request, redirect
+from flask.sessions import SecureCookieSessionInterface
 from flask_login import LoginManager
+from itsdangerous import Signer as _ItsdangerousSigner
 from flask_wtf.csrf import CSRFProtect
 from werkzeug.middleware.proxy_fix import ProxyFix
 from .models import db, User, MediaItem, MeetingFile, LibraryItem, UrlRedirect
 
 login_manager = LoginManager()
+
+
+class _Sha512Sessions(SecureCookieSessionInterface):
+    """Flask's cookie sessions, signed with HMAC-SHA512."""
+    digest_method = staticmethod(hashlib.sha512)
 login_manager.login_view = "auth.login"
 login_manager.login_message_category = "warning"
 csrf = CSRFProtect()
@@ -234,6 +241,14 @@ def create_app():
         _demo.configure(app, data_dir=data_dir, upload_dir=upload_dir, db_path=db_path)
     # <<< TSP demo overlay <<<
 
+    # Sign the session cookie, and everything else itsdangerous signs here
+    # (Flask-WTF's CSRF tokens), with HMAC-SHA512 in place of the libraries'
+    # default HMAC-SHA1. Sessions signed before 4.0 stop verifying, so each
+    # browser signs in once more; a "remember me" cookie, which Flask-Login
+    # already signs with SHA-512, does that without asking.
+    app.session_interface = _Sha512Sessions()
+    _ItsdangerousSigner.default_digest_method = staticmethod(hashlib.sha512)
+
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)
@@ -452,6 +467,12 @@ def create_app():
         """Short fingerprint of a TS Pro Backup site public key."""
         from .pubkey import fingerprint
         return fingerprint(public_key or "")
+
+    @app.template_filter("tspro_pq")
+    def tspro_pq_filter(public_key):
+        """True when a TS Pro Backup site public key is post-quantum."""
+        from .pubkey import is_post_quantum
+        return is_post_quantum(public_key or "")
 
     @app.template_filter("ssh_fp")
     def ssh_fp_filter(host_key):
@@ -884,6 +905,11 @@ def create_app():
         _backfill_media(app)
         _migrate_unique_post_slugs(app)
         _migrate_trusted_servant_user_id_nullable(app)
+        # Secrets stored before 4.0 are Fernet tokens: rewrite them as
+        # AES-256-GCM, after copying the database once. It also catches a
+        # database restored or imported from an older version.
+        from .crypto import reencrypt_legacy_secrets
+        reencrypt_legacy_secrets(app)
         # Boot-time recycle-bin sweep. The Delete Log page also runs
         # this lazily on every visit; the boot sweep covers installs
         # whose admin doesn't routinely open the page.
@@ -2216,7 +2242,7 @@ def _migrate_sqlite(app):
                          ("app_secret_enc", "BLOB"),
                          ("refresh_token_enc", "BLOB"),
                          # TS Pro Backup target (end-to-end encrypted HTTP
-                         # destination): API endpoint, Fernet-encrypted API
+                         # destination): API endpoint, encrypted API
                          # key, and the site's tsppk_ recipient public key.
                          ("api_base_url", "VARCHAR(500)"),
                          ("api_key_enc", "BLOB"),
@@ -2228,7 +2254,9 @@ def _migrate_sqlite(app):
                          ("public_url", "VARCHAR(500)"),
                          ("last_remote_restore_at", "DATETIME"),
                          # SFTP server host key, saved on first connection.
-                         ("sftp_host_key", "TEXT")):
+                         ("sftp_host_key", "TEXT"),
+                         # SFTP: refuse a server without post-quantum key exchange.
+                         ("sftp_require_pq", "BOOLEAN NOT NULL DEFAULT 0")):
             add("backup_target", col, ddl)
         for col, ddl in (("asset_files_json", "TEXT"),):
             add("custom_font", col, ddl)

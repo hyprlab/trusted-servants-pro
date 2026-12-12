@@ -2,7 +2,7 @@
 """Streaming AES-256-GCM encryption for full-portal export bundles.
 
 The bundle is the most sensitive asset the portal produces (full SQLite
-DB + every upload + the Fernet seed that decrypts stored Zoom / OTP /
+DB + every upload + the key that decrypts stored Zoom / OTP /
 Turnstile credentials), so transmitting it through a TLS-terminating
 proxy like Cloudflare means the edge sees plaintext during the upload.
 This module lets the operator opt into client-side-style encryption: the

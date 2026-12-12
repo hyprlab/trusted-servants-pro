@@ -166,7 +166,7 @@ class User(UserMixin, db.Model):
     #   ``mfa_enabled``  — the account has actually completed enrolment
     #     (a secret is stored). Required-but-not-enrolled means the user is
     #     shown a one-time setup wizard at next login (which they may skip).
-    # The base32 secret is stored Fernet-encrypted (never in clear);
+    # The base32 secret is stored encrypted (never in clear);
     # recovery codes are a JSON list of single-use SHA-256 hashes — the
     # plaintext is shown once at enrolment and never persisted.
     mfa_required = db.Column(db.Boolean, nullable=False, default=False)
@@ -827,7 +827,7 @@ class SiteSetting(db.Model):
     # modes, so switching transports doesn't change the sender.
     mail_transport = db.Column(db.String(16), nullable=False, default="smtp")  # smtp|relay
     relay_url = db.Column(db.String(500))            # e.g. https://relay.example.com
-    relay_api_key_enc = db.Column(db.LargeBinary)    # Fernet-encrypted shared secret
+    relay_api_key_enc = db.Column(db.LargeBinary)    # encrypted shared secret
     # Last relay connection-test outcome, shown as a status pill on the
     # Settings → Domain / Email tab. Written by /settings/relay-test
     # (a Bearer-auth GET to the relay's /api/health). relay_status is
@@ -3470,6 +3470,9 @@ class BackupTarget(db.Model):
     # the first successful connection and required to match after that. Empty
     # until then, and cleared when the host or port changes.
     sftp_host_key = db.Column(db.Text)
+    # SFTP only: refuse to connect unless the server offers post-quantum key
+    # exchange. Off by default: post-quantum is used when offered either way.
+    sftp_require_pq = db.Column(db.Boolean, nullable=False, default=False)
     oauth_token_enc = db.Column(db.LargeBinary)
     app_key = db.Column(db.String(64))
     app_secret_enc = db.Column(db.LargeBinary)
@@ -3477,14 +3480,17 @@ class BackupTarget(db.Model):
 
     # TS Pro Backup: an off-site, end-to-end-encrypted destination running
     # the tspro-backup server. ``api_base_url`` is its ``/api/v1`` endpoint,
-    # ``api_key_enc`` the per-site bearer key (Fernet-encrypted), and
-    # ``e2ee_public_key`` the site's ``tsppk_…`` recipient public key that
-    # ``TSProBackupBackend`` encrypts every archive to before upload. The
-    # matching private key is held by the operator out-of-band and is only
-    # needed at restore — it is never stored here.
+    # ``api_key_enc`` the per-site bearer key (encrypted), and
+    # ``e2ee_public_key`` the site's recipient public key that
+    # ``TSProBackupBackend`` encrypts every archive to before upload: a
+    # ``tsppk2_…`` string of about 2,100 characters (X25519 with ML-KEM-1024),
+    # or a short ``tsppk_…`` one from a server older than 2.0. The matching
+    # private key is held by the operator out-of-band and is only needed at
+    # restore — it is never stored here. (SQLite does not enforce a VARCHAR's
+    # length, so the column older installs created as VARCHAR(80) holds it.)
     api_base_url = db.Column(db.String(500))
     api_key_enc = db.Column(db.LargeBinary)
-    e2ee_public_key = db.Column(db.String(80))
+    e2ee_public_key = db.Column(db.Text)
 
     # Remote restore (TS Pro Backup only). When the admin opts in, the
     # backup server may push a stored backup back to *this* portal — an
@@ -3492,7 +3498,7 @@ class BackupTarget(db.Model):
     # is locked out. We mint a shared ``restore_token`` and publish it (plus
     # ``public_url`` — where our inbound /api/v1/restore lives) to the backup
     # server on every backend ``open()``. The token authenticates the push;
-    # it is Fernet-encrypted at rest and is a high-value secret. Off by
+    # it is encrypted at rest and is a high-value secret. Off by
     # default — a destructive inbound endpoint must be deliberately enabled.
     allow_remote_restore = db.Column(db.Boolean, nullable=False, default=False)
     restore_token_enc = db.Column(db.LargeBinary)
@@ -3513,8 +3519,8 @@ class BackupTarget(db.Model):
     retain_count = db.Column(db.Integer, nullable=False, default=14)
 
     # Optional client-side archive encryption with a passphrase. When on,
-    # we derive a Fernet key from the passphrase via PBKDF2 and wrap the
-    # zip before upload. Passphrase itself is stored Fernet-encrypted so
+    # we derive a key from the passphrase (scrypt) and wrap the
+    # zip before upload. Passphrase itself is stored encrypted so
     # the scheduler can use it unattended; losing the zoom.key means the
     # remote archives are unrecoverable, which is exactly what we want.
     encrypt_archive = db.Column(db.Boolean, nullable=False, default=False)
@@ -3539,7 +3545,7 @@ class BackupTarget(db.Model):
     # ── Remote-restore token helpers ───────────────────────────────
     def ensure_restore_token(self) -> str:
         """Return the plaintext restore token, minting + storing one
-        (Fernet-encrypted) on first use. Stable across calls so the value
+        (encrypted) on first use. Stable across calls so the value
         published to the backup server keeps matching what we verify."""
         from .crypto import encrypt, decrypt
         if self.restore_token_enc:
@@ -3598,7 +3604,7 @@ class FrontendSyncPeer(db.Model):
 
     Pairing is a single shared secret: the *same* ``token`` lives on both
     installs and authenticates traffic in both directions (each side also
-    stores the peer's ``base_url``). It is Fernet-encrypted at rest and is
+    stores the peer's ``base_url``). It is encrypted at rest and is
     a high-value secret — it gates writes to the public site. The config
     lives in its own table rather than on ``SiteSetting`` on purpose: a
     ``frontend_*`` column would be swept into the synced bundle itself by
@@ -3632,7 +3638,7 @@ class FrontendSyncPeer(db.Model):
 
     # ── Shared-secret token helpers (mirror BackupTarget) ───────────
     def ensure_token(self) -> str:
-        """Return the plaintext token, minting + storing one (Fernet-
+        """Return the plaintext token, minting + storing one (
         encrypted) on first use. Stable across calls so the value the
         admin copies to the peer keeps matching what we verify."""
         from .crypto import encrypt, decrypt
