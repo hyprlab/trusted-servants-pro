@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [3.14.0] — 2026-12-12
+
 ### Added
 
 - Login screen background types (`SiteSetting.login_bg_mode`): `wave` (the existing login_fx.js wave, now 2-5 colors), `gradient` (linear, radial or conic CSS gradient with angle, center, shape and repeat, `login_bg_gradient_json`), `solid` and `dynbg` (the shared dynamic-background picker, `login_bg_dynamic_key` + `login_bg_dynbg_config_json`). Each type keeps its own settings. A NULL mode reads the old `login_bg_colors` / `login_bg_color` as before.

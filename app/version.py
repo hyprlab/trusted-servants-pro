@@ -2,7 +2,7 @@
 import hashlib
 from pathlib import Path
 
-__version__ = "3.13.0"
+__version__ = "3.14.0"
 
 
 def _compute_build_id() -> str:

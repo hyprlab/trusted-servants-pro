@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 3.14.0 — 2026-12-12 (latest)
+
 New features:
 
 - login screen backgrounds: linear, radial and conic gradients in any direction, and the dynamic backgrounds
@@ -46,7 +48,7 @@ Fixes:
 - copyright year start field showing in every year mode
 - "Type REPLACE to confirm" breaking across three lines in Data settings
 
-## 3.13.0 — 2026-12-10 (latest)
+## 3.13.0 — 2026-12-10
 
 New features:
 
