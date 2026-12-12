@@ -8,14 +8,14 @@
 {%- set _dyn = lb.mode == 'dynbg' and lb.dynbg_key -%}
 {%- if _dyn -%}
   {%- set _dcfg = dynbg_decode(lb.dynbg_config) -%}
-  {%- set _dyn_style = (dynbg_colors_css(dynbg_resolve_colors(_dcfg), _dcfg) ~ ' ' ~ dynbg_resolve_positions(_dcfg, lb.dynbg_key)) | trim -%}
+  {%- set _dyn_style = (dynbg_colors_css(lb.dynbg_colors, _dcfg) ~ ' ' ~ dynbg_resolve_positions(_dcfg, lb.dynbg_key)) | trim -%}
 {%- endif -%}
 {%- if lb.mode == 'solid' -%}{%- set _style = 'background: ' ~ lb.solid ~ ';' -%}
 {%- elif lb.mode == 'gradient' -%}{%- set _style = 'background: ' ~ lb.gradient.colors[0] ~ '; background-image: ' ~ lb.gradient_css ~ ';' -%}
 {%- elif _dyn -%}{%- set _style = 'background: none; ' ~ _dyn_style -%}
 {%- else -%}{%- set _style = 'background: ' ~ lb.wave_colors[0] ~ ';' -%}
 {%- endif -%}
-<aside class="login-hero{% if _dyn %} fe-dynbg-host{% endif %}" style="{{ _style }}"
+<aside class="login-hero{% if _dyn %} fe-dynbg-host{% endif %}{% if lb.ink_class %} {{ lb.ink_class }}{% endif %}" style="{{ _style }}"
        data-effect="{{ lb.effect }}" data-speed="{{ lb.speed }}" data-size="{{ lb.size }}"
        data-ink="{{ lb.particle_color }}" data-opacity="{{ lb.particle_opacity }}"
        {%- if lb.mode == 'wave' %} data-bg-colors="{{ lb.wave_colors | tojson | forceescape }}"{% endif %}>

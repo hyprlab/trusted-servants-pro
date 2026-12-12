@@ -13,6 +13,7 @@ New features:
 
 - login screen backgrounds: linear, radial and conic gradients in any direction, and the dynamic backgrounds
 - login screen particle color and opacity
+- login screen text turns dark on a light background
 
 Changes:
 

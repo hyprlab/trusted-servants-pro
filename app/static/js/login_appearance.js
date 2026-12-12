@@ -166,6 +166,64 @@
   if (dynThumb) new MutationObserver(() => { if (mode() === 'dynbg') paint(); })
     .observe(dynThumb, { childList: true, subtree: true, attributes: true });
 
+  // ── Text contrast: mirrors the block in app/login_bg.py ─────────────
+  const INK_SPLIT = 0.30;
+  const DYN_BASE = { light: '#f8fafc', dark: '#0b1220' };
+  const DYN_BRAND = '#0b5cff';
+  const DYN_COVER = { 'aurora-blobs': 0.6, 'mesh-gradient': 0.7, 'aurora-bands': 0.5 };
+  const DYN_RND_LIGHT = { light: 55, dark: 26 };
+  function luminance(hex) {
+    const c = [1, 3, 5].map(i => {
+      const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function meanLuminance(colors) {
+    const v = (colors || []).filter(c => HEX.test(c || '')).map(luminance);
+    return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+  }
+  const clamp01 = (v, d) => { const n = parseFloat(v); return isNaN(n) ? d : Math.max(0, Math.min(100, n)) / 100; };
+  function dynLuminance(key, block, m) {
+    block = block || {};
+    let pal;
+    if (block.randomize_colors) {
+      // The real roll happens per page load; its lightness band is known.
+      const l = clamp01(block.rnd_light, DYN_RND_LIGHT[m] / 100);
+      pal = Math.pow(l, 2.2);
+    } else {
+      pal = meanLuminance(block.colors);
+      if (pal == null) pal = luminance(DYN_BRAND);
+    }
+    pal += (1 - pal) * clamp01(block.pastel, 0);
+    const cover = DYN_COVER[(key || '').replace(/-classic$/, '')] || 0.15;
+    const w = cover + (1 - cover) * clamp01(block.fill, 0);
+    return luminance(DYN_BASE[m]) * (1 - w) + pal * w;
+  }
+  function inkClass(m) {
+    let on;
+    if (m === 'dynbg') {
+      const key = val('login_bg_dynamic_key');
+      if (!key) return 'on-light-lt';  // the empty preview is var(--panel-2)
+      let modes = {};
+      try { modes = JSON.parse(val('login_bg_dynbg_config_json__modes') || '{}') || {}; } catch (e) {}
+      on = { light: dynLuminance(key, modes.light, 'light') > INK_SPLIT,
+             dark: dynLuminance(key, modes.dark, 'dark') > INK_SPLIT };
+    } else {
+      const lum = m === 'wave' ? meanLuminance(colorsOf('wave'))
+        : m === 'gradient' ? meanLuminance(colorsOf('gradient'))
+        : luminance(HEX.test(val('login_bg_color')) ? val('login_bg_color') : '#1153e7');
+      const l = lum != null && lum > INK_SPLIT;
+      on = { light: l, dark: l };
+    }
+    return on.light && on.dark ? 'on-light' : on.light ? 'on-light-lt' : on.dark ? 'on-light-dk' : '';
+  }
+  function syncInk(m) {
+    preview.classList.remove('on-light', 'on-light-lt', 'on-light-dk');
+    const c = inkClass(m);
+    if (c) preview.classList.add(c);
+  }
+
   // ── Preview ────────────────────────────────────────────────────────
   function paint() {
     const m = mode();
@@ -182,6 +240,7 @@
     } else if (!paintDyn()) {
       bgLayer.style.background = 'var(--panel-2)';
     }
+    syncInk(m);
   }
 
   let fx = null;

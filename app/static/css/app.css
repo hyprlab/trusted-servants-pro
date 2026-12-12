@@ -4511,21 +4511,30 @@ html.login-fade-in body { animation: login-page-fade-in 650ms ease-out both; }
   filter: brightness(0) invert(1); opacity: 0; transform: scale(0.92);
   transition: opacity 600ms ease-out 200ms, transform 900ms ease-out 200ms; }
 .login-split.logging-in .login-warp-logo { opacity: 1; transform: scale(1); }
+/* Text on the sign-in panel and its Settings preview: white on a dark
+   background, near-black on a light one. app/login_bg.py (and the
+   preview script) add on-light, or on-light-lt / on-light-dk when a
+   dynamic background is light in only one theme mode. */
+.login-hero, .la-preview { --hero-ink: #fff; --hero-ink-inv: #0b1220; --hero-brand-filter: brightness(0) invert(1); }
+.login-hero.on-light, .la-preview.on-light,
+html:not([data-theme="dark"]) .login-hero.on-light-lt, html:not([data-theme="dark"]) .la-preview.on-light-lt,
+html[data-theme="dark"] .login-hero.on-light-dk, html[data-theme="dark"] .la-preview.on-light-dk {
+  --hero-ink: #0b1220; --hero-ink-inv: #fff; --hero-brand-filter: brightness(0); }
 .login-hero { position: relative; background: linear-gradient(135deg, #0a3eb5 0%, #1153e7 55%, #2e6bff 100%);
-  color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 32px; overflow: hidden; }
+  color: var(--hero-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 32px; overflow: hidden; }
 .login-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
 /* dynbg.css makes a host's children position: relative; these two stay absolute. */
 .login-hero > .login-hero-bg, .login-hero > .login-hero-footer { position: absolute; }
 .login-hero-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: var(--gap-xl); text-align: center; }
 .login-hero-logo { width: 79px; max-width: 60vw; height: auto; display: block; }
-.login-hero-title { color: #fff; font-weight: 700; font-size: var(--fs-lg); margin-bottom: 8px; }
-.login-request-btn { background: #fff; color: #0b1220; border: 0; border-radius: var(--r-pill);
+.login-hero-title { color: var(--hero-ink); font-weight: 700; font-size: var(--fs-lg); margin-bottom: 8px; }
+.login-request-btn { background: var(--hero-ink); color: var(--hero-ink-inv); border: 0; border-radius: var(--r-pill);
   padding: 10px 22px; font-size: var(--fs-base); font-weight: 600; cursor: pointer;
   box-shadow: 0 4px 14px rgba(0,0,0,0.18); transition: transform 120ms ease, background 120ms ease; }
-.login-request-btn:hover { background: #f1f5ff; transform: translateY(-1px); }
+.login-request-btn:hover { background: color-mix(in srgb, var(--hero-ink) 90%, var(--hero-ink-inv)); transform: translateY(-1px); }
 .login-hero-footer { position: absolute; bottom: 32px; left: 0; right: 0; display: flex; justify-content: center; z-index: 1; }
 .login-hero-brand { width: 100px; height: auto; display: block; }
-.login-hero-brand-white { filter: brightness(0) invert(1); }
+.login-hero-brand-white { filter: var(--hero-brand-filter); }
 
 .login-form-pane { position: relative; display: flex; align-items: center; justify-content: center; padding: 48px 32px; background: var(--panel); }
 .login-form { width: 100%; max-width: 300px; display: flex; flex-direction: column; gap: var(--gap-2xl); }
@@ -5692,9 +5701,9 @@ body.embed .card.data-card.teams-card { border-left: 4px solid #8157f6; }
 .la-preview-dyn[hidden] { display: none; }
 .la-preview-canvas { z-index: 1; }
 .la-preview-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center;
-  gap: var(--gap-sm); color: #fff; font-weight: 700; font-size: var(--fs-sm); pointer-events: none; }
+  gap: var(--gap-sm); color: var(--hero-ink); font-weight: 700; font-size: var(--fs-sm); pointer-events: none; }
 .la-preview-inner img { width: 44px; height: auto; display: block; }
-.la-preview-label { position: absolute; top: 8px; left: 10px; z-index: 2; color: rgba(255, 255, 255, 0.85);
+.la-preview-label { position: absolute; top: 8px; left: 10px; z-index: 2; color: var(--hero-ink); opacity: 0.85;
   font-size: var(--fs-2xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
 .fe-dynbg-picker.la-type-grid, .fe-dynbg-picker.la-effect-grid { margin: 0; }
 .fe-dynbg-picker.la-type-grid { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }

@@ -101,6 +101,65 @@ def gradient_css(g):
     return f"{fn}({head}, {stops})"
 
 
+# ── Text contrast ──────────────────────────────────────────────────
+# The panel's title, button and footer logo are white, and turn
+# near-black once white would fall below 3:1 contrast (WCAG AA for large
+# text), which is a background of relative luminance 0.30. The stricter
+# midpoint (0.179) would turn the default teal-to-violet wave's text
+# black. Kept in step with the copy in static/js/login_appearance.js.
+INK_SPLIT = 0.30
+# A dynamic background is the page colour with the palette painted
+# over part of it; how much depends on the recipe (blobs and meshes
+# cover most of the panel, grids and lines very little) plus the
+# picker's Colour fill. The base colours are dynbg.css's fallbacks.
+_DYN_BASE = {"light": "#f8fafc", "dark": "#0b1220"}
+_DYN_BRAND = "#0b5cff"
+_DYN_COVER = {"aurora-blobs": 0.6, "mesh-gradient": 0.7, "aurora-bands": 0.5}
+_DYN_COVER_DEFAULT = 0.15
+
+
+def luminance(hex_color):
+    """WCAG relative luminance of ``#rrggbb``."""
+    out = []
+    for i in (1, 3, 5):
+        c = int(hex_color[i:i + 2], 16) / 255
+        out.append(c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * out[0] + 0.7152 * out[1] + 0.0722 * out[2]
+
+
+def mean_luminance(colors):
+    vals = [luminance(c) for c in (hex_or_none(x) for x in colors or []) if c]
+    return sum(vals) / len(vals) if vals else None
+
+
+def dynbg_luminance(key, block, colors, mode):
+    """Estimated luminance of a dynamic background in one theme mode.
+    ``block`` is that mode's picker settings, ``colors`` its palette."""
+    block = block if isinstance(block, dict) else {}
+    pal = mean_luminance(colors)
+    if pal is None:
+        pal = luminance(_DYN_BRAND)
+    pastel = clamp_int(block.get("pastel"), 0, 100, 0) / 100
+    pal += (1 - pal) * pastel
+    base = luminance(_DYN_BASE[mode])
+    cover = _DYN_COVER.get((key or "").removesuffix("-classic"), _DYN_COVER_DEFAULT)
+    fill = clamp_int(block.get("fill"), 0, 100, 0) / 100
+    w = cover + (1 - cover) * fill
+    return base * (1 - w) + pal * w
+
+
+def ink_class(on_light):
+    """The panel class for ``{"light": bool, "dark": bool}``: whether the
+    background is light in each theme mode, so the text goes dark."""
+    if on_light["light"] and on_light["dark"]:
+        return "on-light"
+    if on_light["light"]:
+        return "on-light-lt"
+    if on_light["dark"]:
+        return "on-light-dk"
+    return ""
+
+
 def _json_list(v):
     try:
         out = json.loads(v) if v else None
@@ -121,14 +180,35 @@ def resolve(site):
         mode = "wave" if (legacy_colors and len(legacy_colors) >= 2) or not solid else "solid"
     gradient = normalize_gradient(getattr(site, "login_bg_gradient_json", None))
     effect = getattr(site, "login_particle_effect", None)
+    wave_colors = clean_colors(legacy_colors, DEFAULT_WAVE)
+    dynbg_key = getattr(site, "login_bg_dynamic_key", None) or ""
+    dynbg_config = getattr(site, "login_bg_dynbg_config_json", None)
+    dynbg_colors = None
+    if mode == "dynbg" and dynbg_key:
+        from . import dynbg as _dynbg
+        cfg = _dynbg.decode_config(dynbg_config)
+        # Resolved once here, so a random palette and the text colour
+        # chosen for it come from the same roll.
+        dynbg_colors = _dynbg.resolve_colors(cfg)
+        blocks = cfg.get("modes") or {}
+        on_light = {m: dynbg_luminance(dynbg_key, blocks.get(m), dynbg_colors.get(m), m) > INK_SPLIT
+                    for m in ("light", "dark")}
+    else:
+        lum = {"wave": lambda: mean_luminance(wave_colors),
+               "gradient": lambda: mean_luminance(gradient["colors"]),
+               "solid": lambda: luminance(solid or DEFAULT_SOLID)}.get(mode, lambda: None)()
+        light = lum is not None and lum > INK_SPLIT
+        on_light = {"light": light, "dark": light}
     return {
         "mode": mode,
-        "wave_colors": clean_colors(legacy_colors, DEFAULT_WAVE),
+        "wave_colors": wave_colors,
         "solid": solid or DEFAULT_SOLID,
         "gradient": gradient,
         "gradient_css": gradient_css(gradient),
-        "dynbg_key": getattr(site, "login_bg_dynamic_key", None) or "",
-        "dynbg_config": getattr(site, "login_bg_dynbg_config_json", None),
+        "dynbg_key": dynbg_key,
+        "dynbg_config": dynbg_config,
+        "dynbg_colors": dynbg_colors,
+        "ink_class": ink_class(on_light),
         "effect": effect if effect in EFFECTS else "stars",
         "speed": clamp_int(getattr(site, "login_particle_speed", None), 10, 300, 85),
         "size": clamp_int(getattr(site, "login_particle_size", None), 25, 400, 185),
