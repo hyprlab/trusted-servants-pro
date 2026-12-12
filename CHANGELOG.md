@@ -23,6 +23,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - The sidebar's scroll area (`.sidebar-scroll`) fades its bottom 40px with an eased mask so rows fade out above the account card; 28px of bottom padding lets the last row scroll clear of it. Its top fades the same way once it has scrolled: the sidebar scroll-memory script sets `--sidebar-fade-top` to the scroll offset, capped at 40px, on every scroll, so the fade tracks the list and is gone at the top.
 - Settings > Branding > Open Graph / Link Previews says it covers only the admin portal (`/tspro`); with the Web Frontend module on, it links to Web Frontend > Branding, which holds the public site's own link previews.
 - Settings > Sidebar rebuilt (`_sidebar_order_manual.html`, `feSidebarOrder` in app.js). The mode is a segmented control; the list always shows, with each row's sidebar icon (`_sidebar_icons.html`, shared with `_sidebar_nav.html`). Dragging is pointer-based: the row or section lifts onto `<body>`, a dashed slot opens and the others slide (FLIP), with edge auto-scroll; Escape cancels. Arrow keys, Home and End on a grip move it, announced to screen readers. A to Z and Z to A hide the grips and show the sorted order through CSS `order`, keeping the manual order. The Forms section is listed and can be moved (`sidebar.SECTION_KEYS`, `section_order()` shared with the live sidebar). External links save on drop and refresh the live sidebar.
+- Settings > Modules and Settings > Data: each module's description, each Data card's lead paragraph and the Import / Export column descriptions move into the info popover (`chip`) beside their titles. The staging sync wizard's step instructions stay inline.
 - The Settings list (`.settings-nav`) takes the sidebar's width (`--sidebar-w`), side gutter and row padding.
 - The Hyprlab icon is removed from the sign-in screen's footer, leaving the version; `static/img/icon_hyprlab.png` is deleted.
 - The sign-in panel (`_login_hero.html`) swaps its logos: the fellowship logo from Settings > Branding sits in the middle above Request Access, up to 195 by 90px and no longer recolored white, and the app icon with "Trusted Servants Pro" runs in one line along the bottom. The Login Screen preview follows.
@@ -32,6 +33,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - A solid login background was never saved: its color field posted as `login_bg_c1`, the handler read `login_bg_color`.
 - With particles off, the sign-in page returned before applying the saved background, so the stylesheet's blue gradient showed.
 - The MFA screens loaded login_fx.js but never ran it, so they always showed the default blue.
+- The "Type REPLACE to confirm" labels in Settings > Data broke into three lines: the label is a flex column, so the `<code>` became its own row. The text is now one span.
 
 ## [3.13.0] — 2026-12-10
 

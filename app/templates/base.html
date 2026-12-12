@@ -1197,8 +1197,7 @@
           {% set _ig_perm_tooltip = "Visibility and editing for Email Accounts are hard-gated to admins and the Intergroup Member role — the per-module role setting can't loosen this. Editing the account list itself stays admin-only. Intergroup-flagged libraries are editable by admins + Intergroup Members; regular Editors can't edit them." %}
           <li class="special-page-row special-page-row-with-children">
             <div class="special-page-info">
-              <div class="u-name">Intergroup module</div>
-              <p class="muted small">Show or hide the <b>Intergroup</b> sidebar subsection. When on, the section surfaces the Email Accounts page (toggled separately below) plus shortcuts to the <i>Intergroup Minutes</i> and <i>Intergroup Documents</i> libraries (when those libraries exist). Editing Documents &amp; Minutes is gated to admins and the new <b>Intergroup Member</b> role; Email Accounts stays admin-only.</p>
+              <div class="u-name">Intergroup module {% call chip('Intergroup module') %}Show or hide the <b>Intergroup</b> sidebar subsection. When on, the section surfaces the Email Accounts page (toggled separately below) plus shortcuts to the <i>Intergroup Minutes</i> and <i>Intergroup Documents</i> libraries (when those libraries exist). Editing Documents &amp; Minutes is gated to admins and the new <b>Intergroup Member</b> role; Email Accounts stays admin-only.{% endcall %}</div>
             </div>
             {{ module_role_picker('intergroup_module', site.intergroup_module_required_role if site else 'viewer') }}
             <form method="post" action="{{ url_for('main.intergroup_module_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">
@@ -1215,12 +1214,11 @@
               <li class="special-page-subrow" title="{{ _ig_perm_tooltip }}">
                 <div class="special-page-info">
                   <div class="u-name">
-                    Email Accounts
+                    Email Accounts {% call chip('Email Accounts') %}Show or hide the Email Accounts entry inside the Intergroup subsection. Turn this off to keep Minutes &amp; Documents visible while hiding the Email page. <b>The Email Accounts page itself is hard-gated to admins and Intergroup Members</b> regardless of the role setting below; editing the account list stays admin-only.{% endcall %}
                     <span class="perm-info-badge" tabindex="0"
                           title="{{ _ig_perm_tooltip }}"
                           aria-label="{{ _ig_perm_tooltip }}">Admin &amp; Intergroup Member only</span>
                   </div>
-                  <p class="muted small">Show or hide the Email Accounts entry inside the Intergroup subsection. Turn this off to keep Minutes &amp; Documents visible while hiding the Email page. <b>The Email Accounts page itself is hard-gated to admins and Intergroup Members</b> regardless of the role setting below; editing the account list stays admin-only.</p>
                 </div>
                 {{ module_role_picker('intergroup', site.intergroup_required_role if site else 'viewer') }}
                 <form method="post" action="{{ url_for('main.intergroup_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">
@@ -1238,8 +1236,7 @@
           </li>
           <li class="special-page-row">
             <div class="special-page-info">
-              <div class="u-name">{{ site.zoom_tech_title or 'Zoom Tech Training' }}</div>
-              <p class="muted small">Show or hide the Zoom Tech Training page from the sidebar.</p>
+              <div class="u-name">{{ site.zoom_tech_title or 'Zoom Tech Training' }} {% call chip() %}Show or hide the Zoom Tech Training page from the sidebar.{% endcall %}</div>
             </div>
             {{ module_role_picker('zoom_tech', site.zoom_tech_required_role if site else 'viewer') }}
             <form method="post" action="{{ url_for('main.zoom_tech_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">
@@ -1255,8 +1252,7 @@
           </li>
           <li class="special-page-row">
             <div class="special-page-info">
-              <div class="u-name">Announcements &amp; Events</div>
-              <p class="muted small">Show or hide the Announcements &amp; Events module. When off, the sidebar entry disappears and the routes return 404; existing posts are kept and reappear when re-enabled.</p>
+              <div class="u-name">Announcements &amp; Events {% call chip('Announcements & Events') %}Show or hide the Announcements &amp; Events module. When off, the sidebar entry disappears and the routes return 404; existing posts are kept and reappear when re-enabled.{% endcall %}</div>
             </div>
             {{ module_role_picker('posts', site.posts_required_role if site else 'admin') }}
             <form method="post" action="{{ url_for('main.posts_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">
@@ -1272,8 +1268,7 @@
           </li>
           <li class="special-page-row">
             <div class="special-page-info">
-              <div class="u-name">Stories</div>
-              <p class="muted small">Recovery stories — long-form first-person posts at <code>/stories</code> and <code>/stories/&lt;slug&gt;</code>. Each story has an author byline, an optional sobriety / story date, a featured image, and a Markdown body. When off, the sidebar entry disappears and the public + admin routes return 404; existing stories are kept and reappear when re-enabled.</p>
+              <div class="u-name">Stories {% call chip('Stories') %}Recovery stories — long-form first-person posts at <code>/stories</code> and <code>/stories/&lt;slug&gt;</code>. Each story has an author byline, an optional sobriety / story date, a featured image, and a Markdown body. When off, the sidebar entry disappears and the public + admin routes return 404; existing stories are kept and reappear when re-enabled.{% endcall %}</div>
             </div>
             {{ module_role_picker('stories', site.stories_required_role if site else 'admin') }}
             <form method="post" action="{{ url_for('main.stories_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">
@@ -1289,8 +1284,7 @@
           </li>
           <li class="special-page-row">
             <div class="special-page-info">
-              <div class="u-name">Trusted Servants Email List</div>
-              <p class="muted small">A contact list of trusted servants and the updates sent to it. New portal users join it when they're created; others are added on the Email List page, where updates are written and sent. The access setting decides who can see the list and send updates.</p>
+              <div class="u-name">Trusted Servants Email List {% call chip('Trusted Servants Email List') %}A contact list of trusted servants and the updates sent to it. New portal users join it when they're created; others are added on the Email List page, where updates are written and sent. The access setting decides who can see the list and send updates.{% endcall %}</div>
             </div>
             {{ module_role_picker('trusted_servants', site.trusted_servants_required_role if site else 'admin') }}
             <form method="post" action="{{ url_for('main.trusted_servants_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">
@@ -1306,8 +1300,7 @@
           </li>
           <li class="special-page-row">
             <div class="special-page-info">
-              <div class="u-name">Recovery Contacts</div>
-              <p class="muted small">Public directory at <code>/contactlist</code> where visitors submit their name, phone, and email. Submissions stay hidden until an admin approves them from the <b>Recovery Contacts</b> sidebar section, where each entry has per-field toggles to show the phone, the email, or both. Bot submissions are blocked by a hidden honeypot plus Cloudflare Turnstile (when configured). The role gate below decides who can review and approve entries.</p>
+              <div class="u-name">Recovery Contacts {% call chip('Recovery Contacts') %}Public directory at <code>/contactlist</code> where visitors submit their name, phone, and email. Submissions stay hidden until an admin approves them from the <b>Recovery Contacts</b> sidebar section, where each entry has per-field toggles to show the phone, the email, or both. Bot submissions are blocked by a hidden honeypot plus Cloudflare Turnstile (when configured). The role gate below decides who can review and approve entries.{% endcall %}</div>
             </div>
             {{ module_role_picker('recovery_contacts', site.recovery_contacts_required_role if site else 'admin') }}
             <form method="post" action="{{ url_for('main.recovery_contacts_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">
@@ -1323,8 +1316,7 @@
           </li>
           <li class="special-page-row">
             <div class="special-page-info">
-              <div class="u-name">Blog</div>
-              <p class="muted small">Long-form editorial blog at <code>/blog</code> and <code>/blog/&lt;slug&gt;</code>, with categories, tags, featured images, author bylines, and Markdown body. Page block can scope a list to a single category or tag — host multiple committee / group blogs from a single Posts table. When off, the sidebar entry disappears and the public + admin routes return 404; existing posts are kept and reappear when re-enabled.</p>
+              <div class="u-name">Blog {% call chip('Blog') %}Long-form editorial blog at <code>/blog</code> and <code>/blog/&lt;slug&gt;</code>, with categories, tags, featured images, author bylines, and Markdown body. Page block can scope a list to a single category or tag — host multiple committee / group blogs from a single Posts table. When off, the sidebar entry disappears and the public + admin routes return 404; existing posts are kept and reappear when re-enabled.{% endcall %}</div>
             </div>
             {{ module_role_picker('blog', site.blog_required_role if site else 'admin') }}
             <form method="post" action="{{ url_for('main.blog_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">
@@ -1340,8 +1332,7 @@
           </li>
           <li class="special-page-row">
             <div class="special-page-info">
-              <div class="u-name">Web Frontend module</div>
-              <p class="muted small">Turn the entire Web Frontend module on or off. When off, the <b>Web Frontend</b> entry disappears from the sidebar, the editor routes are blocked, and the public homepage won't serve. The role gate here only hides/shows the sidebar entry — the underlying editor routes always require <b>admin</b> authority.</p>
+              <div class="u-name">Web Frontend module {% call chip('Web Frontend module') %}Turn the entire Web Frontend module on or off. When off, the <b>Web Frontend</b> entry disappears from the sidebar, the editor routes are blocked, and the public homepage won't serve. The role gate here only hides/shows the sidebar entry — the underlying editor routes always require <b>admin</b> authority.{% endcall %}</div>
             </div>
             {{ module_role_picker('frontend_module', site.frontend_module_required_role if site else 'admin') }}
             <form method="post" action="{{ url_for('main.frontend_module_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1" data-reload-on-save="1">
@@ -1848,22 +1839,11 @@
         <section class="card data-card">
           <div class="data-card-head">
             {{ icon('database') }}
-            <span>All data</span>
+            <span>All data {% call chip('All data') %}The complete portal — SQLite database, every uploaded file, and the Fernet key (<code>zoom.key</code>) used to decrypt stored Zoom credentials. Use this to migrate the whole install or roll back to a known-good archive.{% endcall %}</span>
           </div>
-          <p class="muted small data-card-lead">The complete portal — SQLite database, every uploaded file, and the
-            Fernet key (<code>zoom.key</code>) used to decrypt stored Zoom
-            credentials. Use this to migrate the whole install or roll back to
-            a known-good archive.</p>
           <div class="data-card-grid">
             <div class="data-card-col">
-              <div class="u-name">Import</div>
-              <p class="muted small">Replaces this portal's database and uploads with the contents of an
-                export archive. The current database and uploads are moved to a
-                timestamped <code>backup-YYYYMMDD-HHMMSS/</code> folder inside the
-                data directory before the import is applied. You will be signed out
-                when the import completes. Type <code>REPLACE</code> to confirm. Large bundles are sliced into ~90 MB chunks in the browser, so
-                this works behind proxies that cap request bodies at 100 MB
-                (e.g. Cloudflare Free).</p>
+              <div class="u-name">Import {% call chip('Import') %}Replaces this portal's database and uploads with the contents of an export archive. The current database and uploads are moved to a timestamped <code>backup-YYYYMMDD-HHMMSS/</code> folder inside the data directory before the import is applied. You will be signed out when the import completes. Type <code>REPLACE</code> to confirm. Large bundles are sliced into ~90 MB chunks in the browser, so this works behind proxies that cap request bodies at 100 MB (e.g. Cloudflare Free).{% endcall %}</div>
               <form class="form" method="post"
                     action="{{ url_for('main.data_import') }}"
                     enctype="multipart/form-data"
@@ -1886,7 +1866,7 @@
                   page first, then import the resulting <code>.zip</code> here with both fields blank — or, if Restore isn't available,
                   download the <code>.enc</code> from the backup server and paste the site's <strong>private key</strong> above to import it directly.
                 </p>
-                <label>Type <code>REPLACE</code> to confirm<input type="text" name="confirm" placeholder="REPLACE" autocomplete="off" required></label>
+                <label><span>Type <code>REPLACE</code> to confirm</span><input type="text" name="confirm" placeholder="REPLACE" autocomplete="off" required></label>
                 <div class="form-actions"><button class="btn btn-danger" data-import-bundle-submit>Import &amp; Replace All Data</button></div>
               </form>
               {# Progress overlay. While the browser is slicing + POSTing
@@ -2055,13 +2035,7 @@
               </script>
             </div>
             <div class="data-card-col">
-              <div class="u-name">Export</div>
-              <p class="muted small">Download a complete archive of this portal — database, uploads, and
-                the Fernet key. Use the Import side on a fresh instance to restore. Optional: encrypt the bundle with a passphrase (AES-256-GCM,
-                PBKDF2-derived key). The downloaded file becomes
-                <code>.zip.enc</code>. The destination needs the same passphrase
-                to import it. Recommended when transmitting through Cloudflare or
-                any other TLS-terminating proxy — the edge only sees ciphertext.</p>
+              <div class="u-name">Export {% call chip('Export') %}Download a complete archive of this portal — database, uploads, and the Fernet key. Use the Import side on a fresh instance to restore. Optional: encrypt the bundle with a passphrase (AES-256-GCM, PBKDF2-derived key). The downloaded file becomes <code>.zip.enc</code>. The destination needs the same passphrase to import it. Recommended when transmitting through Cloudflare or any other TLS-terminating proxy — the edge only sees ciphertext.{% endcall %}</div>
               <form method="post" action="{{ url_for('main.data_export') }}" class="form" data-no-ajax="1" data-export-bundle-form>
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <label><span class="field-label-row">Encryption passphrase <span class="muted small">Leave blank for plain .zip</span></span>
@@ -2187,30 +2161,20 @@
         <section class="card data-card">
           <div class="data-card-head">
             {{ icon('layout-grid') }}
-            <span>Frontend bundle</span>
+            <span>Frontend bundle {% call chip('Frontend bundle') %}Just the public frontend — content, navigation (nav items, mega-menu columns and blocks), template choices, colors, alerts, and referenced logos / assets. Use this to drop your frontend into a fresh install without touching users, meetings, libraries, or meeting uploads.{% endcall %}</span>
           </div>
-          <p class="muted small data-card-lead">Just the public frontend — content, navigation (nav items, mega-menu
-            columns and blocks), template choices, colors, alerts, and referenced
-            logos / assets. Use this to drop your frontend into a fresh install
-            without touching users, meetings, libraries, or meeting uploads.</p>
           <div class="data-card-grid">
             <div class="data-card-col">
-              <div class="u-name">Import frontend</div>
-              <p class="muted small">Overwrites all frontend settings, nav items, and referenced assets
-                with the bundle's contents. Other data (users, meetings, libraries)
-                is left alone. Type <code>REPLACE</code> to confirm.</p>
+              <div class="u-name">Import frontend {% call chip('Import frontend') %}Overwrites all frontend settings, nav items, and referenced assets with the bundle's contents. Other data (users, meetings, libraries) is left alone. Type <code>REPLACE</code> to confirm.{% endcall %}</div>
               <form class="form" method="post" action="{{ url_for('main.data_frontend_import') }}" enctype="multipart/form-data" data-no-ajax="1">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <label>Frontend bundle (.zip)<input type="file" name="archive" accept=".zip,application/zip" required></label>
-                <label>Type <code>REPLACE</code> to confirm<input type="text" name="confirm" placeholder="REPLACE" autocomplete="off" required></label>
+                <label><span>Type <code>REPLACE</code> to confirm</span><input type="text" name="confirm" placeholder="REPLACE" autocomplete="off" required></label>
                 <div class="form-actions"><button class="btn btn-danger">Import frontend bundle</button></div>
               </form>
             </div>
             <div class="data-card-col">
-              <div class="u-name">Export frontend</div>
-              <p class="muted small">Download a scoped <code>.zip</code> containing
-                <code>frontend.json</code> (settings + nav tree) and an
-                <code>assets/</code> folder with every file the frontend references.</p>
+              <div class="u-name">Export frontend {% call chip('Export frontend') %}Download a scoped <code>.zip</code> containing <code>frontend.json</code> (settings + nav tree) and an <code>assets/</code> folder with every file the frontend references.{% endcall %}</div>
               <div class="form-actions">
                 <a class="btn btn-primary" href="{{ url_for('main.data_frontend_export') }}">Export frontend bundle (.zip)</a>
               </div>
@@ -2228,14 +2192,8 @@
                  data-has-url="{{ '1' if _fs_has_url else '0' }}">
           <div class="data-card-head">
             {{ icon('layout-grid') }}
-            <span>Frontend staging sync</span>
+            <span>Frontend staging sync {% call chip('Frontend staging sync') %}Build your public website on a separate <strong>Staging</strong> copy, then move it to your <strong>Live</strong> site over the network — no bundle to download and re-upload. This wizard pairs the two installs. Only the frontend travels (presentation, navigation, page-builder Pages, and the assets they use); recovery <em>Stories</em>, users, meetings, and libraries are never touched, and the receiving side auto-saves a rollback snapshot first.{% endcall %}</span>
           </div>
-          <p class="muted small data-card-lead">Build your public website on a separate <strong>Staging</strong> copy, then
-            move it to your <strong>Live</strong> site over the network — no bundle to
-            download and re-upload. This wizard pairs the two installs. Only the frontend
-            travels (presentation, navigation, page-builder Pages, and the assets they
-            use); recovery <em>Stories</em>, users, meetings, and libraries are never
-            touched, and the receiving side auto-saves a rollback snapshot first.</p>
           {% if _fs_has_token %}
           <div class="fe-sync-snap-row">
             <button type="button" class="btn btn-sm"
@@ -2402,7 +2360,7 @@
                 <form class="form" method="post" action="{{ url_for('main.frontend_sync_pull') }}"
                       data-no-ajax="1" data-fe-sync-action="pull">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                  <label>Type <code>REPLACE</code> to confirm<input type="text" name="confirm" placeholder="REPLACE" autocomplete="off" required></label>
+                  <label><span>Type <code>REPLACE</code> to confirm</span><input type="text" name="confirm" placeholder="REPLACE" autocomplete="off" required></label>
                   <div class="form-actions"><button class="btn btn-danger">Pull from Live</button></div>
                 </form>
               </div>
@@ -2412,7 +2370,7 @@
                 <form class="form" method="post" action="{{ url_for('main.frontend_sync_push') }}"
                       data-no-ajax="1" data-fe-sync-action="push">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                  <label>Type <code>REPLACE</code> to confirm<input type="text" name="confirm" placeholder="REPLACE" autocomplete="off" required></label>
+                  <label><span>Type <code>REPLACE</code> to confirm</span><input type="text" name="confirm" placeholder="REPLACE" autocomplete="off" required></label>
                   <div class="form-actions"><button class="btn btn-danger">Push to Live</button></div>
                 </form>
               </div>
@@ -2431,12 +2389,8 @@
         <section class="card data-card">
           <div class="data-card-head">
             {{ icon('cloud-upload') }}
-            <span>Off-site backups</span>
+            <span>Off-site backups {% call chip('Off-site backups') %}Push the full app (database + uploads + Fernet key) to a remote destination on a schedule you control. Local snapshots below protect against accidents — off-site backups protect against disasters that take the whole machine with them.{% endcall %}</span>
           </div>
-          <p class="muted small data-card-lead">Push the full app (database + uploads + Fernet key) to a remote
-            destination on a schedule you control. Local snapshots below
-            protect against accidents — off-site backups protect against
-            disasters that take the whole machine with them.</p>
           {% set _backup_targets = backup_targets() %}
           {% if _backup_targets %}
           <ul class="data-snapshot-list">
@@ -2480,11 +2434,8 @@
         <section class="card data-card">
           <div class="data-card-head">
             {{ icon('save') }}
-            <span>Database snapshots</span>
+            <span>Database snapshots {% call chip('Database snapshots') %}One snapshot of <code>tsp.db</code> is taken automatically each day at app start. The most recent 14 are kept; older ones are pruned. Use these to roll back from an accidental delete or a broken migration.{% endcall %}</span>
           </div>
-          <p class="muted small data-card-lead">One snapshot of <code>tsp.db</code> is taken automatically each day at
-            app start. The most recent 14 are kept; older ones are pruned. Use
-            these to roll back from an accidental delete or a broken migration.</p>
           {% set _snaps = db_snapshots() %}
           {% if _snaps %}
           <ul class="data-snapshot-list">
@@ -2511,17 +2462,8 @@
         <section class="card data-card">
           <div class="data-card-head">
             {{ icon('globe') }}
-            <span>WordPress importer</span>
+            <span>WordPress importer {% call chip('WordPress importer') %}Pull recovery stories, announcements, or events out of an existing WordPress site. Connect over the WP REST API or upload a posts CSV. The wizard previews exactly what will be created — including slug clashes and image downloads — before anything is saved. Maps each post (or every post in a category) onto <b>Stories</b>, <b>Announcements</b>, <b>Events</b>, or skip. Featured images are deduplicated by content hash on import.{% endcall %}</span>
           </div>
-          <p class="muted small data-card-lead">Pull recovery stories, announcements, or events out of an existing
-            WordPress site. Connect over the WP REST API or upload a posts CSV.
-            The wizard previews exactly what will be created — including slug
-            clashes and image downloads — before anything is saved.</p>
-          <p class="muted smaller data-card-sub">
-            Maps each post (or every post in a category) onto <b>Stories</b>,
-            <b>Announcements</b>, <b>Events</b>, or skip. Featured images are
-            deduplicated by content hash on import.
-          </p>
           <div class="data-card-actions">
             <button type="button" class="btn btn-primary"
                     data-open-modal="wp-import-modal">
