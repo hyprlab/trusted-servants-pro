@@ -27,6 +27,7 @@ Changes:
 - admin link preview settings say they cover the portal only, with a link to the Web Frontend's own
 - rebuilt Sidebar layout settings: rows and sections lift and slide as they are dragged, arrow keys move them, and A to Z or Z to A shows the sorted order
 - Modules and Data settings descriptions moved behind info icons
+- thicker field outlines on the sign-in screens
 - wider Settings list, spaced like the sidebar
 - Hyprlab icon removed from the sign-in screen
 - fellowship logo in the middle of the sign-in panel, in its own colors; app name along the bottom

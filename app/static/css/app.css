@@ -4549,7 +4549,7 @@ html[data-theme="dark"] :is(.login-hero, .la-preview).logo-adapt-dark .login-her
 .login-form label > span { font-weight: 500; }
 .login-form .req { color: var(--danger, #e11d48); }
 .login-form input[type="text"],
-.login-form input[type="password"] { padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: var(--fs-lg); }
+.login-form input[type="password"] { padding: 9px 11px; border-radius: var(--r-sm); border: 2px solid var(--border); background: var(--panel); color: var(--text); font-size: var(--fs-lg); }
 .login-form input:focus { outline: none; border-color: var(--access); box-shadow: 0 0 0 3px var(--brand-soft); }
 .login-form label.check.login-remember { display: flex; flex-direction: row; align-items: center;
   justify-content: flex-start; gap: var(--gap-sm); font-size: var(--fs-base); font-weight: 400; color: var(--muted);
