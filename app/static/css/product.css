@@ -271,6 +271,7 @@ html.pp { scroll-behavior: smooth; scroll-padding-top: 80px; }
 .pp-section-head .pp-after-head { margin-top: 26px; }
 .pp-section-head.pp-ai-notice { margin-bottom: 0; }
 .pp-section-head.pp-ai-notice p { font-size: 1rem; margin-top: 10px; }
+.pp-section.pp-oss { padding-top: 0; }
 .pp-oss-mark { width: 72px; height: 72px; margin: 0 auto 22px; display: grid; place-items: center; border-radius: 18px; background: var(--blue); color: #fff; box-shadow: var(--shadow-md); }
 .pp-oss-mark svg { width: 40px; height: 40px; }
 
