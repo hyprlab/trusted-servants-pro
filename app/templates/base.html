@@ -1859,7 +1859,7 @@
         <section class="card data-card">
           <div class="data-card-head">
             {{ icon('database') }}
-            <span>All data {% call chip('All data') %}The complete portal — SQLite database, every uploaded file, and the Fernet key (<code>zoom.key</code>) used to decrypt stored Zoom credentials. Use this to migrate the whole install or roll back to a known-good archive.{% endcall %}</span>
+            <span>All data {% call chip('All data') %}The complete portal — SQLite database, every uploaded file, and the encryption key (<code>zoom.key</code>) used to decrypt stored Zoom credentials. Use this to migrate the whole install or roll back to a known-good archive.{% endcall %}</span>
           </div>
           <div class="data-card-grid">
             <div class="data-card-col">
@@ -2055,7 +2055,7 @@
               </script>
             </div>
             <div class="data-card-col">
-              <div class="u-name">Export {% call chip('Export') %}Download a complete archive of this portal — database, uploads, and the Fernet key. Use the Import side on a fresh instance to restore. Optional: encrypt the bundle with a passphrase (AES-256-GCM, PBKDF2-derived key). The downloaded file becomes <code>.zip.enc</code>. The destination needs the same passphrase to import it. Recommended when transmitting through Cloudflare or any other TLS-terminating proxy — the edge only sees ciphertext.{% endcall %}</div>
+              <div class="u-name">Export {% call chip('Export') %}Download a complete archive of this portal — database, uploads, and the encryption key. Use the Import side on a fresh instance to restore. Optional: encrypt the bundle with a passphrase (AES-256-GCM, PBKDF2-derived key). The downloaded file becomes <code>.zip.enc</code>. The destination needs the same passphrase to import it. Recommended when transmitting through Cloudflare or any other TLS-terminating proxy — the edge only sees ciphertext.{% endcall %}</div>
               <form method="post" action="{{ url_for('main.data_export') }}" class="form" data-no-ajax="1" data-export-bundle-form>
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <label><span class="field-label-row">Encryption passphrase <span class="muted small">Leave blank for plain .zip</span></span>
@@ -2409,7 +2409,7 @@
         <section class="card data-card">
           <div class="data-card-head">
             {{ icon('cloud-upload') }}
-            <span>Off-site backups {% call chip('Off-site backups') %}Push the full app (database + uploads + Fernet key) to a remote destination on a schedule you control. Local snapshots below protect against accidents — off-site backups protect against disasters that take the whole machine with them.{% endcall %}</span>
+            <span>Off-site backups {% call chip('Off-site backups') %}Push the full app (database + uploads + encryption key) to a remote destination on a schedule you control. Local snapshots below protect against accidents — off-site backups protect against disasters that take the whole machine with them.{% endcall %}</span>
           </div>
           {% set _backup_targets = backup_targets() %}
           {% if _backup_targets %}

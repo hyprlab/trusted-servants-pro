@@ -11,9 +11,15 @@ widget.
 
 New features:
 
-- post-quantum encryption for off-site backups to TS Pro Backup (X25519 with ML-KEM-1024; needs TS Pro Backup 1.4 and a rotated keypair)
+- post-quantum encryption for off-site backups to TS Pro Backup (X25519 with ML-KEM-1024; needs TS Pro Backup 2.0 and a rotated keypair)
 - post-quantum key exchange for SFTP backups when the server offers it, with an option to require it
 - Test connection says whether a backup target is post-quantum
+
+Changes:
+
+- stored credentials re-encrypted with AES-256-GCM at first start (was 128-bit AES); 3.x cannot read them, and the database is copied to data/backups/tsp-before-4.0.db first
+- passphrase-encrypted backup archives use AES-256-GCM and scrypt; older archives still restore
+- sessions and forms signed with SHA-512; everyone signs in once more after upgrading
 
 ## 3.14.1 — 2026-12-12 (latest)
 

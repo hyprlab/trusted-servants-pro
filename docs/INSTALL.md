@@ -83,7 +83,9 @@ docker compose pull && docker compose up -d   # upgrade now
 docker compose down                           # stop everything
 ```
 
-Back up `/opt/tspro/data/` (or use **Settings → Data → Export** from the UI) to preserve the SQLite database, uploads, and Fernet key.
+Back up `/opt/tspro/data/` (or use **Settings → Data → Export** from the UI) to preserve the SQLite database, uploads, and encryption key (`zoom.key`).
+
+Version 4.0 re-encrypts stored credentials at its first start and cannot be rolled back by pulling an older image alone. What it does, and how to go back, is under [Upgrading from 3.x to 4.0](DOCUMENTATION.md#upgrading-from-3x-to-40).
 
 ### Keeping disk usage in check
 

@@ -44,8 +44,8 @@ Uploads are limited to **4096 MB** per file by default (`TSP_MAX_UPLOAD_MB`).
 
 ## Security
 
-- **Session cookies** are signed with `TSP_SECRET_KEY`. Rotating it will sign users out but does not affect encrypted credentials.
-- **Zoom account passwords, OTP email password, and SMTP password** are encrypted with Fernet. The key lives at `data/zoom.key` (auto-generated on first boot) or is loaded from the `TSP_FERNET_KEY` env var. **Keep this file alongside your database if you restore to another host**, or set `TSP_FERNET_KEY` explicitly. The Data export bundles it for you.
+- **Session cookies** and CSRF tokens are signed with `TSP_SECRET_KEY`, using HMAC-SHA512. Rotating the key will sign users out but does not affect encrypted credentials.
+- **Zoom account passwords, OTP email password, and SMTP password** are encrypted with AES-256-GCM, as is every other credential and token the portal stores. The key lives at `data/zoom.key` (auto-generated on first boot) or is loaded from the `TSP_FERNET_KEY` env var. **Keep this file alongside your database if you restore to another host**, or set `TSP_FERNET_KEY` explicitly. The Data export bundles it for you.
 - Public file URLs (`/pub/<filename>`) are intentionally human-readable and unauthenticated. Anyone with the link can read the file. Do not upload content you do not want shared.
 - Access-request submissions are public (no login required) but rate-limited by the browser.
 
@@ -53,10 +53,24 @@ Uploads are limited to **4096 MB** per file by default (`TSP_MAX_UPLOAD_MB`).
 
 A quantum computer able to break today's public-key cryptography would let someone who recorded encrypted traffic, or kept a copy of an encrypted backup, read it later. The parts of the portal that send data elsewhere are protected against that as follows.
 
-- **Off-site backups to TS Pro Backup** are encrypted to a key that combines X25519 with ML-KEM-1024 (FIPS 203), in a `TSPEPK02` envelope (`app/pubkey.py`, identical in the TS Pro Backup repository). An archive stays unreadable unless both are broken. This needs TS Pro Backup 1.4 or newer and a keypair created or rotated on it; a target still on an older key says so on its edit page and after **Test connection**, and keeps working with the older `TSPEPK01` envelope until the keypair is rotated in the backup server's console. Once a target has a post-quantum key it refuses to go back to an older one. Archives made before the rotation still restore with the private key from that time.
+- **Off-site backups to TS Pro Backup** are encrypted to a key that combines X25519 with ML-KEM-1024 (FIPS 203), in a `TSPEPK02` envelope (`app/pubkey.py`, identical in the TS Pro Backup repository). An archive stays unreadable unless both are broken. This needs TS Pro Backup 2.0 or newer and a keypair created or rotated on it; a target still on an older key says so on its edit page and after **Test connection**, and keeps working with the older `TSPEPK01` envelope until the keypair is rotated in the backup server's console. Once a target has a post-quantum key it refuses to go back to an older one. Archives made before the rotation still restore with the private key from that time.
 - **SFTP backups** use post-quantum key exchange (`mlkem768x25519-sha256`) whenever the server offers it; OpenSSH does from 9.9. **Require post-quantum key exchange** on an SFTP target stops backups to a server that does not, and **Test connection** says which the server uses.
 - **HTTPS**, in both directions. The container's outgoing connections (the email relay, TS Pro Backup, SMTP, IMAP, Dropbox, GitHub) negotiate the hybrid `X25519MLKEM768` key exchange when the other end offers it. For visitors, the Caddy that `install.sh` sets up does the same with every current browser (checked on Caddy 2.11); behind another proxy, it depends on that proxy.
-- **Not yet:** credentials stored in the database are encrypted with Fernet, which uses a 128-bit AES key, and session cookies are signed with HMAC-SHA1. Neither is broken by a quantum computer, but both are below the 256-bit level used elsewhere. One-time codes from an authenticator app use HMAC-SHA1 by that standard's design. FTP and Dropbox targets rely on the passphrase option under **Encryption at rest** for the archive itself.
+- **Symmetric encryption is 256-bit throughout**, which a quantum computer does not bring below a safe level. Credentials and tokens in the database are AES-256-GCM (`app/crypto.py`), under a key derived with HKDF-SHA512 from `zoom.key`. The passphrase option under **Encryption at rest**, which is what protects the archive itself on an FTP or Dropbox target, is AES-256-GCM in 4 MiB chunks with the key derived from the passphrase by scrypt (`app/backup.py`). Encrypted exports are AES-256-GCM (`app/bundle_crypto.py`). Session cookies and CSRF tokens are signed with HMAC-SHA512. Passwords are hashed with scrypt.
+- **Kept that way.** `tools/check-crypto.py` runs before every release and fails if code below this baseline appears: Fernet, SHA-1 or MD5, a classical key exchange on its own, a non-GCM cipher mode. The few deliberate uses, such as reading what 3.x wrote, are listed in it with the reason.
+- **Exceptions.** One-time codes from an authenticator app use HMAC-SHA1, as that standard requires. TLS certificates and SSH host keys are classical signatures: no public certificate authority issues post-quantum ones yet, and a signature cannot be attacked after the fact the way recorded encryption can. Plain FTP is unencrypted, as it always was.
+
+### Upgrading from 3.x to 4.0
+
+Three things happen once, at the first start of 4.0, with nothing to do by hand:
+
+- Stored credentials, which 3.x kept as Fernet tokens (128-bit AES), are re-encrypted as AES-256-GCM under the same `zoom.key`. The database is copied first to `data/backups/tsp-before-4.0.db`.
+- Session cookies are signed a new way, so each browser signs in once more. A browser with "remember me" does it without asking.
+- New passphrase-encrypted archives are written in the new format. Archives, exports and database snapshots made by 3.x all still restore.
+
+A 3.x version cannot read the re-encrypted credentials. To go back to 3.x, stop the container, replace `data/tsp.db` with `data/backups/tsp-before-4.0.db`, and start the older image; anything changed since the upgrade is lost. Delete that copy once you are settled on 4.0.
+
+To move off-site backups to post-quantum keys, see **Post-quantum encryption** above: update TS Pro Backup to 2.0, rotate each site's keypair there, then press **Test connection** on the target here.
 
 ## Agent access (MCP)
 

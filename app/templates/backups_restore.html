@@ -56,7 +56,7 @@
       To restore <em>into this app</em>: download the file, then on
       <a href="{{ url_for('main.index', settings='data') }}" {% if embed %}target="_top"{% endif %}>Settings → Data</a>
       choose "Import data" and select the downloaded .zip. The import flow
-      replaces the database, uploads/, and the Fernet key in place.
+      replaces the database, uploads/, and the encryption key in place.
     </p>
   </form>
   {% endif %}

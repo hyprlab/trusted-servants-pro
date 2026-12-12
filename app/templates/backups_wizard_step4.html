@@ -31,7 +31,7 @@
       <input type="checkbox" name="encrypt_archive" value="1" data-encrypt-toggle {% if t.encrypt_archive %}checked{% endif %}>
       <span>
         <strong>Encrypt every archive before upload</strong>
-        <span class="muted small">Uses your passphrase + PBKDF2 + Fernet. Files on the remote are <code>.zip.enc</code>; only your passphrase can decrypt them.</span>
+        <span class="muted small">Uses your passphrase with scrypt and AES-256-GCM. Files on the remote are <code>.zip.enc</code>; only your passphrase can decrypt them.</span>
       </span>
     </label>
 

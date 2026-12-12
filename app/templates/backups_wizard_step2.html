@@ -83,7 +83,7 @@
     </label>
     <p class="muted smaller">
       {% if t.e2ee_public_key %}
-        🔑 Encryption key fingerprint: <code>{{ t.e2ee_public_key|tspro_fp }}</code> — confirm this matches the backup server's console.{% if t.e2ee_public_key|tspro_pq %} This key is post-quantum (X25519 with ML-KEM-1024).{% else %} <strong>This key is not post-quantum.</strong> Rotate the site's keypair in the backup server's console (TS&nbsp;Pro Backup 1.4 or newer), save the new private key, then press Test connection here.{% endif %}
+        🔑 Encryption key fingerprint: <code>{{ t.e2ee_public_key|tspro_fp }}</code> — confirm this matches the backup server's console.{% if t.e2ee_public_key|tspro_pq %} This key is post-quantum (X25519 with ML-KEM-1024).{% else %} <strong>This key is not post-quantum.</strong> Rotate the site's keypair in the backup server's console (TS&nbsp;Pro Backup 2.0 or newer), save the new private key, then press Test connection here.{% endif %}
       {% else %}
         Run “Test connection” to fetch and confirm this site's encryption key.
       {% endif %}

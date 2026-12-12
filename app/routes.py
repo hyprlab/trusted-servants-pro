@@ -6699,7 +6699,7 @@ def _tspro_backup_pin_pubkey(t):
 @admin_required
 def backups_wizard_step2_post(target_id):
     """Connection details. Kind-specific fields, all credential columns
-    are Fernet-encrypted via app.crypto.encrypt before save."""
+    are encrypted via app.crypto.encrypt before save."""
     t = db.session.get(BackupTarget, target_id) or abort(404)
     t.name = (request.form.get("name") or t.name).strip()
     prev_host, prev_port = t.host, t.port
@@ -7092,7 +7092,7 @@ def backups_test(target_id):
             from . import pubkey as _pubkey
             kind_note = ("" if _pubkey.is_post_quantum(t.e2ee_public_key) else
                          " This key is not post-quantum: rotate the site's keypair in the "
-                         "backup server's console (TS Pro Backup 1.4 or newer), then test again.")
+                         "backup server's console (TS Pro Backup 2.0 or newer), then test again.")
             return jsonify({"ok": True,
                             "message": f"Connection ok — encryption key fingerprint {msg}. "
                                        "Confirm this matches the backup server's console."

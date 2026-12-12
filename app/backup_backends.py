@@ -645,7 +645,7 @@ class DropboxBackend:
 # Sent on every request to a TS Pro Backup server: the public-key envelopes
 # this portal can produce. A server whose site has a post-quantum key hands
 # it out only to a client that names TSPEPK02; one that sends nothing is
-# taken for a TS Pro older than 3.15.
+# taken for a TS Pro older than 4.0.
 TSPRO_BACKUP_E2EE_HEADERS = {"X-TSPro-E2EE": "TSPEPK01, TSPEPK02"}
 
 
@@ -657,7 +657,7 @@ class TSProBackupBackend:
     the server's *public* key (``app.pubkey``) before upload, so the server
     only ever stores ciphertext it cannot read. A current key is a hybrid of
     X25519 and ML-KEM-1024 and gives a ``TSPEPK02`` envelope; a key the
-    server issued before its 1.4 is X25519 only and gives ``TSPEPK01``. Only the operator's private key — entered at restore time, never
+    server issued before its 2.0 is X25519 only and gives ``TSPEPK01``. Only the operator's private key — entered at restore time, never
     sent here — can decrypt. ``fetch`` therefore returns ciphertext; the
     restore flow decrypts it with the private key.
 
@@ -908,7 +908,7 @@ class TSProBackupBackend:
 def make_backend(target):
     """Build a backend instance from a BackupTarget row.
 
-    Decrypts credentials with the app's Fernet key at call time — we
+    Decrypts credentials with the app's key at call time — we
     deliberately don't cache the plaintext on the model so a credential
     rotation takes effect the next time the scheduler picks the target up.
     """
