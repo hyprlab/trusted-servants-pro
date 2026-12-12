@@ -26,6 +26,7 @@ Changes:
 - sidebar rows fade out above the account card, and under the logo once scrolled
 - admin link preview settings say they cover the portal only, with a link to the Web Frontend's own
 - new default link preview image for the admin portal, used until one is uploaded
+- Sidebar Logo preview shows a mock sidebar
 - rebuilt Sidebar layout settings: rows and sections lift and slide as they are dragged, arrow keys move them, and A to Z or Z to A shows the sorted order
 - Modules and Data settings descriptions moved behind info icons
 - thicker field outlines on the sign-in screens

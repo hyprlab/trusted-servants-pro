@@ -328,8 +328,8 @@ input[type="color"]::-moz-color-swatch { border: 0; border-radius: inherit; }
 .brand-app[hidden], .brand-fellowship[hidden] { display: none; }
 .brand-logo { width: 36px; height: auto; display: block; }
 .brand-name { font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.03em; color: var(--text); white-space: nowrap; position: relative; top: -1px; }
-.sidebar nav { display: flex; flex-direction: column; gap: var(--gap-3xs); margin-top: 8px; }
-.sidebar nav a {
+:is(.sidebar, .sidebar-logo-mock) nav { display: flex; flex-direction: column; gap: var(--gap-3xs); margin-top: 8px; }
+:is(.sidebar, .sidebar-logo-mock) nav a {
   color: var(--text);
   padding: 9px 12px;
   border-radius: var(--r-md);
@@ -341,17 +341,17 @@ input[type="color"]::-moz-color-swatch { border: 0; border-radius: inherit; }
   position: relative; display: flex; align-items: center; gap: var(--gap-md);
 }
 .sidebar nav a:hover { background: var(--hover); text-decoration: none; }
-.sidebar nav a.active { background: var(--brand-soft); color: var(--access); font-weight: 650; }
-.sidebar nav a .nav-icon { display: inline-flex; flex: 0 0 auto; color: var(--muted); transition: color 120ms ease; }
-.sidebar nav a .nav-icon .icon { width: 18px; height: 18px; display: block; }
+:is(.sidebar, .sidebar-logo-mock) nav a.active { background: var(--brand-soft); color: var(--access); font-weight: 650; }
+:is(.sidebar, .sidebar-logo-mock) nav a .nav-icon { display: inline-flex; flex: 0 0 auto; color: var(--muted); transition: color 120ms ease; }
+:is(.sidebar, .sidebar-logo-mock) nav a .nav-icon .icon { width: 18px; height: 18px; display: block; }
 .sidebar nav a:hover .nav-icon { color: var(--text); }
-.sidebar nav a.active .nav-icon { color: var(--access, var(--brand)); }
-.sidebar nav a .nav-label { flex: 1 1 auto; min-width: 0; }
+:is(.sidebar, .sidebar-logo-mock) nav a.active .nav-icon { color: var(--access, var(--brand)); }
+:is(.sidebar, .sidebar-logo-mock) nav a .nav-label { flex: 1 1 auto; min-width: 0; }
 .sidebar nav a .nav-badge { flex: 0 0 auto; margin-left: 0; }
 /* The bar beside the current row, in every sidebar: halfway between the
    row and the edge of the window, dialog or card it sits in. Each sidebar
    says how far that is (--side-gutter), and pads its rows by the same. */
-.sidebar nav a.active::before, .side-item.is-active::before, .settings-tab.active::before,
+:is(.sidebar, .sidebar-logo-mock) nav a.active::before, .side-item.is-active::before, .settings-tab.active::before,
 .fb-side-link[aria-current="true"]::before, .fe-subnav-link.active::before {
   content: ""; position: absolute; left: calc((var(--side-gutter) + 4px) / -2); top: 8px; bottom: 8px;
   width: 4px; border-radius: 2px; background: var(--brand); }
@@ -5165,13 +5165,19 @@ form.hide-zoom .zoom-only, form.hide-zoom .zoom-only-field { display: none; }
 .branding-save-row { margin-top: auto; margin-bottom: 1rem; display: flex; justify-content: flex-start; }
 /* Branding > Sidebar Logo preview: the top of a sidebar, the logo where
    .brand puts it. */
+/* Settings > Branding: the top of a sidebar, as the real one draws it
+   (.brand and the nav rows share its rules), fading out below. */
 .sidebar-logo-mock {
-  width: var(--sidebar-w); height: 120px; box-sizing: border-box; padding: 18px calc(var(--side-gutter, 14px) + 6px);
+  --side-gutter: 14px;
+  width: var(--sidebar-w); max-width: 100%; height: 260px; box-sizing: border-box; overflow: hidden;
+  padding: 18px var(--side-gutter) 0;
   background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-md);
-  display: flex; align-items: flex-start; justify-content: flex-start;
+  pointer-events: none; user-select: none;
 }
-.sidebar-logo-mock-link { pointer-events: none; max-width: 100%; }
-.sidebar-logo-mock-link img { max-width: 100%; height: auto; display: block; }
+.sidebar-logo-mock nav {
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+          mask-image: linear-gradient(to bottom, #000 45%, transparent);
+}
 .branding-fields { flex: 1; display: flex; flex-direction: column; gap: var(--gap-md); min-width: 0; }
 .width-slider-head { display: flex; justify-content: space-between; align-items: baseline; }
 .width-slider-head output { font-variant-numeric: tabular-nums; color: var(--muted); font-size: var(--fs-sm); }

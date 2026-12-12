@@ -1,6 +1,7 @@
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_site_alert.html" import site_alert_bar, site_alert_modal with context %}
 {% from "_md_toolbar.html" import md_toolbar %}
+{% from "_sidebar_icons.html" import nav_icon %}
 <!doctype html>
 <html lang="en" data-theme="light"{% if current_user.is_authenticated and current_user.theme_pref %} data-theme-pref="{{ current_user.theme_pref }}"{% endif %}>
 <head>
@@ -507,11 +508,24 @@
             <div class="branding-row">
               <div class="branding-preview-wrap">
                 <div class="muted smaller">Preview</div>
-                <div class="sidebar-logo-mock">
-                  <a class="sidebar-logo-mock-link" tabindex="-1">
-                    <img id="branding-preview-img" src="{{ _current_logo_src }}" alt="" style="width: {{ _current_width }}px"{% if not _has_logo %} hidden{% endif %}>
-                  </a>
-                  <div class="branding-preview-empty muted smaller"{% if _has_logo %} hidden{% endif %}>No logo set</div>
+                {# A faux sidebar top, at the sidebar's width and in its own
+                   styles: the logo (or TS Pro without one) above a few rows. #}
+                <div class="sidebar-logo-mock" aria-hidden="true">
+                  <div class="brand">
+                    <span class="brand-fellowship" id="branding-preview-fellowship"{% if not _has_logo %} hidden{% endif %}>
+                      <img id="branding-preview-img" src="{{ _current_logo_src }}" alt="" style="width: {{ _current_width }}px">
+                    </span>
+                    <span class="brand-app" id="branding-preview-app"{% if _has_logo %} hidden{% endif %}>
+                      <img class="brand-logo" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
+                      <span class="brand-name">TS Pro</span>
+                    </span>
+                  </div>
+                  <nav>
+                    <a class="active"><span class="nav-icon">{{ nav_icon('dashboard') }}</span><span class="nav-label">Dashboard</span></a>
+                    <a><span class="nav-icon">{{ nav_icon('meetings') }}</span><span class="nav-label">Meetings</span></a>
+                    <a><span class="nav-icon">{{ nav_icon('libraries') }}</span><span class="nav-label">Libraries</span></a>
+                    <a><span class="nav-icon">{{ nav_icon('media') }}</span><span class="nav-label">File Browser</span></a>
+                  </nav>
                 </div>
                 <label class="width-slider-label">
                   <div class="width-slider-head">

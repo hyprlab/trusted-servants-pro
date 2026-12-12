@@ -281,15 +281,20 @@
     bWidth.addEventListener("input", sync);
     sync();
   }
+  // The preview's faux sidebar shows the logo, or TS Pro without one.
+  function showPreviewLogo(has) {
+    const fellowship = document.getElementById("branding-preview-fellowship");
+    const app = document.getElementById("branding-preview-app");
+    if (fellowship) fellowship.hidden = !has;
+    if (app) app.hidden = !!has;
+  }
   if (bFile && bImg) {
     bFile.addEventListener("change", () => {
       const f = bFile.files && bFile.files[0];
       if (!f) return;
       const url = URL.createObjectURL(f);
       bImg.src = url;
-      bImg.hidden = false;
-      const emptyLabel = document.querySelector(".appearance-branding-form .branding-preview-empty");
-      if (emptyLabel) emptyLabel.hidden = true;
+      showPreviewLogo(true);
     });
   }
 
@@ -317,12 +322,8 @@
         sidebarLink.hidden = !d.has_custom_logo;
       }
       if (sidebarApp) sidebarApp.hidden = !!d.has_custom_logo;
-      if (bImg) {
-        bImg.src = d.footer_logo_src || "";
-        bImg.hidden = !d.has_custom_logo;
-      }
-      const emptyLabel = bForm.querySelector(".branding-preview-empty");
-      if (emptyLabel) emptyLabel.hidden = !!d.has_custom_logo;
+      if (bImg) bImg.src = d.footer_logo_src || "";
+      showPreviewLogo(d.has_custom_logo);
       if (bFile) bFile.value = "";
       const clearLabel = bForm.querySelector(".branding-clear-label");
       if (clearLabel) {
