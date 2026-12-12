@@ -4323,9 +4323,9 @@ input[type="file"]::-webkit-file-upload-button {
    public site). Each button names itself in a tooltip. Below it, in the
    scroll area, the Dashboard row, styled like the nav links (same size,
    hover and current-page bar), set off from the nav by a rule. ── */
-.side-dock { flex: 0 0 auto; position: relative; z-index: 2; display: flex; align-items: center; gap: var(--gap-3xs);
+.side-dock { flex: 0 0 auto; position: relative; z-index: 2; display: flex; align-items: center; gap: var(--gap-xs);
   margin: 0 0 var(--gap-sm); }
-.icon-btn.side-dock-btn { position: relative; min-width: 0; font-family: inherit; border-radius: var(--r-lg); transition: background 120ms ease, color 120ms ease; }
+.icon-btn.side-dock-btn { position: relative; min-width: 0; padding: 0; border: 0; font-family: inherit; border-radius: var(--r-lg); transition: background 120ms ease, color 120ms ease; }
 .icon-btn.side-dock-btn .icon { width: 18px; height: 18px; display: block; }
 .icon-btn.side-dock-btn:hover, .icon-btn.side-dock-btn:focus-visible { background: var(--panel); color: var(--text); text-decoration: none;
   box-shadow: 0 0 0 1px var(--border); }
@@ -4337,14 +4337,18 @@ input[type="file"]::-webkit-file-upload-button {
 .nav-badge.side-dock-pip.nav-badge-muted { background: var(--muted); color: #fff; }
 .side-live-dot.side-dock-dot { position: absolute; top: 3px; left: calc(50% + 7px); width: 7px; height: 7px;
   box-shadow: 0 0 0 2px var(--bg); }
-.side-dock-sep { flex: 0 0 1px; align-self: stretch; margin: 6px 2px; background: var(--border); }
+/* Every button is the same width: each takes one share of the row, the
+   pair two. A light divider stands between each two, in the gap. */
+.side-dock > * + *::before, .side-dock-pair > * + *::before { content: ""; position: absolute; top: 9px; bottom: 9px; width: 1px;
+  background: var(--border); pointer-events: none; }
+.side-dock > * + *::before { left: calc(var(--gap-xs) / -2 - 0.5px); }
+.side-dock-pair > * + *::before { left: -0.5px; }
 /* Web Frontend: its admin and the public site, joined. */
-.side-dock-pair { flex: 2 1 0; min-width: 0; display: flex; border-radius: var(--r-lg); background: var(--panel);
+.side-dock-pair { position: relative; flex: 2 1 0; min-width: 0; display: flex; border-radius: var(--r-lg); background: var(--panel);
   box-shadow: 0 0 0 1px var(--border); }
 .side-dock-pair > .icon-btn.side-dock-btn { border-radius: 0; }
 .side-dock-pair > .icon-btn.side-dock-btn:first-child { border-radius: var(--r-lg) 0 0 var(--r-lg); }
 .side-dock-pair > .icon-btn.side-dock-btn:last-child { border-radius: 0 var(--r-lg) var(--r-lg) 0; }
-.side-dock-pair > .icon-btn.side-dock-btn + .icon-btn.side-dock-btn { border-left: 1px solid var(--border); }
 .side-dock-pair > .icon-btn.side-dock-btn:hover { box-shadow: none; background: var(--hover); }
 .side-dock-pair > .icon-btn.side-dock-btn.is-active { background: var(--brand-soft); }
 .side-dock-pair .side-dock-pip, .side-dock-pair .side-dock-dot { box-shadow: 0 0 0 2px var(--panel); }

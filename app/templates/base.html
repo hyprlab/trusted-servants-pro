@@ -281,7 +281,6 @@
       </a>
       {% endif %}
       {% if _can_fe %}
-      <span class="side-dock-sep" aria-hidden="true"></span>
       <span class="side-dock-pair">
         {% set _fe_active = _ep.startswith('main.frontend_') and not _ep.startswith('main.frontend_form_submission') %}
         <a class="icon-btn side-dock-btn{% if _fe_active %} is-active{% endif %}" href="{{ url_for('main.frontend_dashboard') }}"
@@ -297,7 +296,6 @@
         </a>
       </span>
       {% elif _fe_live %}
-      <span class="side-dock-sep" aria-hidden="true"></span>
       <a class="icon-btn side-dock-btn" href="{{ url_for('frontend.index') }}" target="_blank" rel="noopener"
          aria-label="Open the public site in a new tab">
         {{ icon('globe') }}
