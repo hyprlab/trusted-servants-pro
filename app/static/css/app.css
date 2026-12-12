@@ -7581,15 +7581,13 @@ body.setup-body { margin: 0; min-height: 100vh; background: var(--bg);
   position: fixed;
   right: 20px; bottom: 20px;
   max-width: calc(100vw - 40px);
-  width: 360px;
   background: var(--panel);
   color: var(--text);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--brand);
-  border-radius: var(--radius);
+  border-radius: var(--r-lg);
   box-shadow: 0 12px 32px -8px rgba(17,24,39,.28), 0 4px 10px -2px rgba(17,24,39,.12);
-  padding: 14px 16px;
-  display: flex; flex-direction: column; gap: var(--gap-md);
+  padding: 8px 8px 8px 14px;
+  display: flex; align-items: center; gap: var(--gap-lg);
   /* Pinned to the top of the stacking order — must beat the floating
      block palette (1000), modals (100), wp-fetch overlay (9999), and
      any future floating UI. The "Update available" toast is the
@@ -7603,17 +7601,11 @@ body.setup-body { margin: 0; min-height: 100vh; background: var(--bg);
   from { opacity: 0; transform: translateY(12px) scale(.98); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
-.version-update-banner-title {
-  font-size: var(--fs-sm); font-weight: 600; margin-bottom: 2px;
-}
-.version-update-banner-sub {
-  font-size: var(--fs-xs); color: var(--muted); line-height: 1.4;
-}
-.version-update-banner-actions {
-  display: flex; gap: var(--gap-xs); justify-content: flex-end;
-}
+.version-update-banner-title { font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; }
+.version-update-banner-ver { color: var(--muted); font-weight: 500; margin-left: 4px; font-variant-numeric: tabular-nums; }
+.version-update-banner-actions { display: flex; gap: var(--gap-xs); flex: 0 0 auto; }
 @media (max-width: 640px) {
-  .version-update-banner { right: 12px; bottom: 12px; width: calc(100vw - 24px); }
+  .version-update-banner { right: 12px; bottom: 12px; left: 12px; justify-content: space-between; }
 }
 
 /* ── ICON PICKER (mega-menu link fields) ─────────────────────────────── */

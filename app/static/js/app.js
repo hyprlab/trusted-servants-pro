@@ -3512,10 +3512,7 @@
     el.setAttribute("role", "status");
     el.setAttribute("aria-live", "polite");
     el.innerHTML =
-      '<div class="version-update-banner-main">' +
-        '<div class="version-update-banner-title">Update available — v' + esc(newVersion) + '</div>' +
-        '<div class="version-update-banner-sub">Reload when you’re at a stopping point to pick up the latest changes.</div>' +
-      '</div>' +
+      '<div class="version-update-banner-title">Update available <span class="version-update-banner-ver">v' + esc(newVersion) + '</span></div>' +
       '<div class="version-update-banner-actions">' +
         '<button type="button" class="btn btn-sm" data-version-dismiss>Later</button>' +
         '<button type="button" class="btn btn-sm btn-primary" data-version-reload>Reload now</button>' +
