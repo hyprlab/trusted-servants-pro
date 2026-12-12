@@ -272,6 +272,13 @@ html.pp { scroll-behavior: smooth; scroll-padding-top: 80px; }
 
 /* ── closing call to action ─────────────────────────────────────────────── */
 .pp-final { position: relative; overflow: hidden; padding: 96px 0 104px; text-align: center; }
+/* The grid fades in below the install section and out again above the
+   footer, over the same pale ground, so neither edge shows a seam. */
+.pp-final { background: var(--tint); }
+.pp-final .pp-isogrid {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 38%, #000 72%, transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 38%, #000 72%, transparent 100%);
+}
 .pp-final .pp-isogrid::after { background: radial-gradient(70% 70% at 50% 50%, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 75%); }
 .pp-final > .pp-wrap { position: relative; z-index: 1; }
 .pp-final h2 { max-width: 20ch; margin: 0 auto; }
