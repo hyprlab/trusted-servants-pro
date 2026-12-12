@@ -40,6 +40,8 @@ Fixes:
 - solid login background color not saving
 - login background ignored when particles are off
 - two-step verification screens ignoring the login background
+- Branding's remove boxes showing with nothing to remove
+- copyright year start field showing in every year mode
 - "Type REPLACE to confirm" breaking across three lines in Data settings
 
 ## 3.13.0 — 2026-12-10 (latest)

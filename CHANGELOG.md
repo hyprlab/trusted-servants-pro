@@ -34,6 +34,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Fixed
 
+- `.form label { display: flex }` outranked the `hidden` attribute, so hidden labels in forms still showed: the Sidebar Logo, Open Graph and Home Screen Icon remove boxes with nothing to remove, and the footer copyright editor's start year outside "From a year to now". `.form label[hidden]` now hides them.
 - A solid login background was never saved: its color field posted as `login_bg_c1`, the handler read `login_bg_color`.
 - With particles off, the sign-in page returned before applying the saved background, so the stylesheet's blue gradient showed.
 - The MFA screens loaded login_fx.js but never ran it, so they always showed the default blue.

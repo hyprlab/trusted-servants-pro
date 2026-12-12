@@ -3497,6 +3497,7 @@ input[type="file"]::-webkit-file-upload-button {
 
 .form { display: flex; flex-direction: column; gap: var(--gap-5xl); }
 .form label { display: flex; flex-direction: column; gap: var(--gap-xs); font-size: var(--fs-base); font-weight: 600; color: var(--text); }
+.form label[hidden] { display: none; }
 /* Label-shaped wrapper for fields that hold their own buttons (the
    Write / Preview editor) — a real <label> would forward stray clicks
    to the first button inside it. Only the heading row is bold. */
