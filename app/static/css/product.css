@@ -98,7 +98,10 @@ html.pp { scroll-behavior: smooth; scroll-padding-top: 80px; }
 .pp-center { text-align: center; }
 .pp-kicker { display: inline-block; font: 700 .8rem/1.2 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--blue-ink); }
 .pp-kicker-light { color: #fff; opacity: .9; }
-.pp .pp-grad { color: var(--blue); }
+/* The highlighted words take the heading's own color everywhere but the
+   hero, whose headline alone is split in two colors. */
+.pp .pp-grad { color: inherit; }
+.pp .pp-hero h1 .pp-grad { color: var(--blue); }
 
 /* GitHub / Docker Hub source links */
 .pp-srclinks { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
