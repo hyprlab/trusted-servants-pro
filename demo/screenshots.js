@@ -5,6 +5,9 @@ const puppeteer = require('puppeteer');
 const BASE = process.env.DEMO_BASE || 'http://localhost:8090';
 const OUT = '/out';
 const HIDE_BANNER = `.tsp-demobar{display:none!important}`;
+// The admin shots show the app's own brand in the sidebar, not the demo
+// fellowship's Sidebar Logo (which the seed sets for the public footer).
+const APP_BRAND = `.sidebar .brand-fellowship{display:none!important}.sidebar .brand-app{display:flex!important}`;
 
 const shots = [
   // Public frontend (logged out)
@@ -39,6 +42,7 @@ const shots = [
     if (s.login) await ensureLogin();
     await page.goto(BASE + s.url, { waitUntil: 'networkidle2', timeout: 60000 });
     await page.addStyleTag({ content: HIDE_BANNER });
+    if (s.login) await page.addStyleTag({ content: APP_BRAND });
     await new Promise(r => setTimeout(r, 1000)); // let async widgets settle
     await page.screenshot({ path: `${OUT}/${s.file}`, type: 'png' });
     console.log('captured', s.file);
