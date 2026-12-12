@@ -1,8 +1,8 @@
 {#- SPDX-License-Identifier: AGPL-3.0-or-later
-   Documentation layout for TSP Pro. Shares the marketing site's .pp design
-   system (product.css) + theme toggle (product.js); adds a docs sidebar,
-   right-rail table of contents, and client-side search (docs.js). Standalone
-   document, like product/landing.html. -#}
+   Documentation layout for gettspro.com. Shares the product page's header,
+   footer and styles (product.css, product.js); adds a docs sidebar, a
+   right-rail table of contents, and client-side search (docs.js). A
+   standalone document, like product/landing.html. -#}
 {%- macro doc_icon(name) -%}
 {%- set p = {
   'book': '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
@@ -27,37 +27,13 @@
   <title>{% block title %}Documentation{% endblock %} · Trusted Servants Pro</title>
   <meta name="description" content="{% block meta_desc %}Guides and how-tos for installing, configuring, and operating Trusted Servants Pro.{% endblock %}">
   <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon_tspro.png') }}">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/cantarell/cantarell-vf-latin.woff2') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/product.css') }}">
 </head>
 <body class="pp">
-  <div class="pp-aurora" aria-hidden="true"></div>
-  <div class="pp-grain" aria-hidden="true"></div>
-
-  {%- set DEMO_SITE = '/demo' -%}
-  {%- set DEMO_ADMIN = '/demo/login-admin' -%}
-
-  <!-- nav -->
-  <header class="pp-nav">
-    <div class="pp-wrap pp-nav-in">
-      <a class="pp-brand" href="{{ url_for('product.welcome') }}" aria-label="Trusted Servants Pro home">
-        <img class="pp-brand-mark" src="{{ url_for('static', filename='img/logo_tspro_blue.svg') }}" alt="" width="67" height="32">
-        <span class="pp-brand-name">Trusted Servants Pro</span>
-      </a>
-      <nav class="pp-nav-cta">
-        <div class="pp-nav-menu" id="navMenu" data-nav-menu>
-          <a class="pp-navlink" href="/#features">Features</a>
-          <a class="pp-navlink" href="/#deploy">Deploy</a>
-          <a class="pp-navlink pp-navlink-on" href="{{ url_for('docs.index') }}">Docs</a>
-        </div>
-        <a class="pp-btn pp-btn-primary" href="{{ DEMO_ADMIN }}">Launch live demo
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-        <button class="pp-navtoggle" type="button" data-nav-toggle aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h16M4 15h16"/></svg>
-        </button>
-      </nav>
-    </div>
-  </header>
+    {% set nav_on = 'docs' %}
+  {% include "product/_site_nav.html" %}
 
   <!-- mobile docs bar: open sidebar + search -->
   <div class="pp-docs-bar">
@@ -122,18 +98,7 @@
     </div>
   </div>
 
-  <footer class="pp-foot">
-    <div class="pp-wrap pp-foot-in">
-      <div>© {{ year }} Trusted&nbsp;Servants&nbsp;Pro. Built by <a class="pp-foot-vw" href="https://hyprlab.co" target="_blank" rel="noopener"><img src="{{ url_for('static', filename='img/icon_hyprlab.png') }}" alt="" width="18" height="18">Hyprlab</a></div>
-      <nav class="pp-foot-links">
-        <a href="{{ url_for('docs.index') }}">Docs</a>
-        <a href="{{ DEMO_SITE }}">Public demo</a>
-        <a href="/#features">Features</a>
-        <a href="/#deploy">Deploy</a>
-        <a href="https://github.com/hyprlab/trusted-servants-pro" target="_blank" rel="noopener">GitHub</a>
-      </nav>
-    </div>
-  </footer>
+  {% include "product/_site_foot.html" %}
 
   {% include "product/_feature_request.html" %}
 

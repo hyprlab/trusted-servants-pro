@@ -26,13 +26,15 @@ app/templates/product/docs_*.html        docs site pages
 app/static/js/docs.js                    docs site search and navigation
 app/feature_request.py                   the feature request form
 app/templates/product/_feature_request.html, app/static/js/feature_request.js
-app/static/img/logo_tspro_blue.svg       the marketing page's logo
 app/static/img/icon_hyprlab.png          the marketing footer's Hyprlab icon 
 app/static/img/tech/*.svg                the marketing page's built-with logos 
 app/templates/product/landing.html       the marketing homepage
+app/templates/product/_site_nav.html     the header shared by the homepage and the docs
+app/templates/product/_site_foot.html    the footer shared by the homepage and the docs
+app/static/fonts/cantarell/              Cantarell, the Hyprlab family sites' font (OFL)
 app/templates/product/_demo_banner.html  the per-page demo banner
-app/static/css/product.css               marketing page styles (light + dark)
-app/static/js/product.js                 marketing page interactions + theme toggle
+app/static/css/product.css               marketing page and docs styles (light only, Hyprlab family layout)
+app/static/js/product.js                 marketing page interactions and the trimming header
 app/static/img/product/*.png             real screenshots of the live demo (see regen below)
 docker-compose.demo.yml                  demo deployment (sets TSP_DEMO_MODE=1)
 demo/run-demo.sh                         one-command launch
@@ -41,9 +43,10 @@ demo/README.md                           demo deployment docs
 DEMO_OVERLAY.md                          this file
 ```
 
-The marketing page uses the existing TS Pro logos (`app/static/img/logo_tspro_white.svg`
-for dark, `logo_tspro_about.svg` for light) — those already ship on `main`, so they're
-not part of the overlay.
+The marketing page and docs use the app's own icon (`app/static/img/logo_tspro.svg`), its link
+preview card (`og_tspro.jpg`) and home screen icon, which all ship on `main`. Their look follows
+the other Hyprlab sites (hyprlab.co, hylki.app): Cantarell, a centered floating icon, pill buttons,
+color icon tiles, a blue band and a tinted footer, on white with the link preview card's grid.
 
 ### Regenerating the marketing screenshots
 

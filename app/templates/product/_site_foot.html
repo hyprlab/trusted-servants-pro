@@ -1,0 +1,32 @@
+{#- SPDX-License-Identifier: AGPL-3.0-or-later
+   The footer shared by the product page and the docs, as on the other
+   Hyprlab sites: the app's name and line, its links, "Built by Hyprlab",
+   and the license line. -#}
+{%- set _home = url_for('product.welcome') if request.endpoint != 'product.welcome' else '' -%}
+<footer class="pp-foot">
+  <div class="pp-wrap">
+    <div class="pp-foot-in">
+      <div class="pp-foot-id">
+        <a class="pp-foot-brand" href="{{ url_for('product.welcome') }}">
+          <img src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="" width="32" height="32">
+          <span>Trusted Servants Pro</span>
+        </a>
+        <p class="pp-foot-tag">Website and admin software for recovery fellowships.</p>
+      </div>
+      <nav class="pp-foot-links" aria-label="Footer">
+        <a href="{{ _home }}#features">Features</a>
+        <a href="{{ url_for('docs.index') }}">Docs</a>
+        <a href="/demo/login-admin">Demo</a>
+        <a href="https://github.com/hyprlab/trusted-servants-pro/releases" target="_blank" rel="noopener">Release notes</a>
+        <a href="https://github.com/hyprlab/trusted-servants-pro" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://hub.docker.com/r/hyprlab/tspro" target="_blank" rel="noopener">Docker Hub</a>
+      </nav>
+    </div>
+    <div class="pp-foot-in pp-foot-row2">
+      <a class="pp-foot-vw" href="https://hyprlab.co" target="_blank" rel="noopener">Built by <img src="{{ url_for('static', filename='img/icon_hyprlab.png') }}" alt="" width="22" height="22"><b>Hyprlab</b></a>
+    </div>
+    <div class="pp-foot-bottom">
+      © {{ year }} Trusted Servants Pro · Released under the GNU AGPLv3 · The demo's fellowship, Meridian Recovery Collective, and every name, meeting and contact detail in it are made up.
+    </div>
+  </div>
+</footer>

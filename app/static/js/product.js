@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
- * Product marketing page: reveal-on-scroll + stat count-up. CSS-first; this is
- * just the orchestration. Degrades gracefully without IntersectionObserver.
+ * gettspro.com: reveal on scroll, the stat count-up, the lightbox, the
+ * phone menu, and the header that trims as the page scrolls. CSS does the
+ * drawing; this is only the orchestration, and the page works without it.
  */
 (function () {
   "use strict";
@@ -33,7 +34,7 @@
     requestAnimationFrame(step);
   }
 
-  var band = document.querySelector(".pp-stats");
+  var band = document.querySelector(".pp-band-stat");
   if (band && "IntersectionObserver" in window) {
     var done = false;
     var so = new IntersectionObserver(function (entries) {
@@ -80,8 +81,25 @@
   });
 })();
 
-// Mobile nav — the two-line hamburger toggles the collapsed menu (everything
-// except the always-visible "Launch live demo" button).
+// The header trims from 84px to 64px over the first 140px of scroll, as on
+// the other Hyprlab sites: --nav-p runs from 0 to 1 (product.css).
+(function () {
+  "use strict";
+  if (!document.querySelector("[data-nav]")) return;
+  var root = document.documentElement, ticking = false;
+  function set() {
+    ticking = false;
+    var p = Math.min(Math.max(window.scrollY / 140, 0), 1);
+    root.style.setProperty("--nav-p", p.toFixed(3));
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(set); }
+  }, { passive: true });
+  set();
+})();
+
+// Phone menu: the menu button toggles the links (the "Try the demo" button
+// stays in the bar).
 (function () {
   "use strict";
   var toggle = document.querySelector("[data-nav-toggle]");

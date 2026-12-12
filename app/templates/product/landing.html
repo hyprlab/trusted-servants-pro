@@ -1,9 +1,12 @@
 {#- SPDX-License-Identifier: AGPL-3.0-or-later
-   Product marketing homepage for TSP Pro (demo mode front door). Standalone
-   document — deliberately does NOT extend the app/frontend base so its bold
-   "mission control" aesthetic stays independent of the themeable fellowship
-   frontend. Light + dark compatible (follows OS, with a manual toggle). -#}
-{%- macro tick() -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{%- endmacro -%}
+   gettspro.com: the product page for Trusted Servants Pro, the front door
+   of demo mode. A standalone document (it does not extend the app's or the
+   fellowship site's base), laid out like the other Hyprlab sites: a hero
+   with the floating app icon over the link preview card's grid, a window
+   peeking up beneath it, feature cards, a blue band, a gallery, the
+   install steps and the shared footer. -#}
+{%- macro tick() -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{%- endmacro -%}
+{%- macro arrow() -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>{%- endmacro -%}
 {%- macro feature_icon(name) -%}
 {%- set p = {
   'calendar': '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
@@ -19,120 +22,171 @@
   'video': '<path d="m23 7-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>',
   'globe': '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/>'
 } -%}
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{{ p.get(name, p['globe']) | safe }}</svg>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ p.get(name, p['globe']) | safe }}</svg>
 {%- endmacro -%}
-{%- macro shot(file, url, alt) -%}
+{%- macro shot(file, url, alt, eager=false) -%}
 <figure class="pp-browser">
   <div class="pp-window-bar"><span class="pp-dot"></span><span class="pp-dot"></span><span class="pp-dot"></span><span class="pp-window-url">{{ url }}</span></div>
-  <img src="{{ url_for('static', filename='img/product/' ~ file) }}" alt="{{ alt }}" width="1440" height="900" loading="lazy">
+  <img src="{{ url_for('static', filename='img/product/' ~ file) }}" alt="{{ alt }}" width="1440" height="900"{% if not eager %} loading="lazy"{% endif %}>
 </figure>
 {%- endmacro -%}
-{#- Brand glyphs (Simple Icons paths) — fill:currentColor so they follow the theme. -#}
-{%- macro brand_icon(name) -%}
-{%- set p = {
-  'github': '<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.91 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.014 2.898-.014 3.293 0 .322.216.694.825.576C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>',
-  'docker': '<path d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 003.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z"/>'
-} -%}
-<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{{ p.get(name) | safe }}</svg>
-{%- endmacro -%}
-{%- macro source_links(cls='') -%}
-<div class="pp-srclinks {{ cls }}">
-  <a href="https://github.com/hyprlab/trusted-servants-pro" target="_blank" rel="noopener" aria-label="Trusted Servants Pro source on GitHub">{{ brand_icon('github') }}<span>GitHub</span></a>
-  <a href="https://hub.docker.com/r/hyprlab/tspro" target="_blank" rel="noopener" aria-label="Trusted Servants Pro image on Docker Hub">{{ brand_icon('docker') }}<span>Docker&nbsp;Hub</span></a>
-</div>
-{%- endmacro -%}
+{%- set DEMO_SITE = '/demo' -%}
+{%- set DEMO_ADMIN = '/demo/login-admin' -%}
+{%- set REPO = 'https://github.com/hyprlab/trusted-servants-pro' -%}
 <!doctype html>
 <html lang="en" class="pp">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trusted Servants Pro: website and admin software for recovery fellowships</title>
-  <meta name="description" content="Trusted Servants Pro is a self-hosted app that runs a fellowship's public website and the admin area behind it. Try the demo.">
+  <meta name="description" content="Trusted Servants Pro is a self-hosted, open source app that runs a recovery fellowship's public website and the admin area behind it. Try the demo.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Trusted Servants Pro">
+  <meta property="og:url" content="https://gettspro.com/">
+  <meta property="og:title" content="Trusted Servants Pro">
+  <meta property="og:description" content="Website and admin software for recovery fellowships. Self-hosted and open source.">
+  <meta property="og:image" content="https://gettspro.com{{ url_for('static', filename='img/og_tspro.jpg') }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon_tspro.png') }}">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/cantarell/cantarell-vf-latin.woff2') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/product.css') }}">
 </head>
 <body class="pp">
-  <div class="pp-aurora" aria-hidden="true"></div>
-  <div class="pp-grain" aria-hidden="true"></div>
+  {% include "product/_site_nav.html" %}
 
-  {%- set DEMO_SITE = '/demo' -%}
-  {%- set DEMO_ADMIN = '/demo/login-admin' -%}
-
-  <!-- nav -->
-  <header class="pp-nav">
-    <div class="pp-wrap pp-nav-in">
-      <a class="pp-brand" href="{{ url_for('product.welcome') }}" aria-label="Trusted Servants Pro home">
-        <img class="pp-brand-mark" src="{{ url_for('static', filename='img/logo_tspro_blue.svg') }}" alt="" width="67" height="32">
-        <span class="pp-brand-name">Trusted Servants Pro</span>
-      </a>
-      <nav class="pp-nav-cta">
-        <div class="pp-nav-menu" id="navMenu" data-nav-menu>
-          <a class="pp-btn pp-btn-ghost pp-nav-docs" href="{{ url_for('docs.index') }}">Docs</a>
-          <a class="pp-btn pp-btn-ghost pp-nav-frontend" href="{{ DEMO_SITE }}">Public site demo</a>
-        </div>
-        <a class="pp-btn pp-btn-primary" href="{{ DEMO_ADMIN }}">Try the demo
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-        <button class="pp-navtoggle" type="button" data-nav-toggle aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h16M4 15h16"/></svg>
-        </button>
-      </nav>
-    </div>
-  </header>
-
-  <!-- hero -->
+  <!-- hero: the link preview card, as a page -->
   <section class="pp-hero">
-    <div class="pp-wrap pp-hero-grid">
-      <div class="pp-reveal in">
-        <h1>Your fellowship's web presence, <span class="pp-grad">supercharged</span>.</h1>
-        <p class="lede">A full content management system for recovery meetings and fellowships. Meeting lists, a literature library, events, stories, a blog, a page builder, visitor counts and backups.</p>
-        <div class="pp-hero-cta">
-          <a class="pp-btn pp-btn-primary pp-btn-lg" href="{{ DEMO_ADMIN }}">Try the admin demo
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-          <a class="pp-btn pp-btn-ghost pp-btn-lg" href="{{ DEMO_SITE }}">See the public site</a>
-        </div>
-        <p class="pp-hero-note">You can <b>edit anything</b> in the demo. Only you see your changes, and they are cleared when you leave.</p>
-        {{ source_links('pp-srclinks-hero') }}
+    <div class="pp-isogrid" aria-hidden="true"></div>
+    <div class="pp-wrap pp-hero-in">
+      <div class="pp-hero-mark"><img src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="" width="128" height="128"></div>
+      <a class="pp-pill" href="{{ REPO }}/releases/latest" target="_blank" rel="noopener">Trusted Servants Pro {{ app_version }} <span>What's new →</span></a>
+      <h1>Your fellowship's website, <em>run by your trusted servants.</em></h1>
+      <p class="lede">Meeting lists, a literature library, events, stories, a blog and a page builder for the public, and the admin area behind it all. One app, on your own server.</p>
+      <div class="pp-hero-cta">
+        <a class="pp-btn pp-btn-primary pp-btn-lg" href="{{ DEMO_ADMIN }}">Try the admin demo {{ arrow() }}</a>
+        <a class="pp-btn pp-btn-ghost pp-btn-lg" href="{{ DEMO_SITE }}">See the public site</a>
       </div>
-
-      <div class="pp-reveal in">
-        {{ shot('be-dashboard.png', 'localhost:8090/tspro · dashboard', 'The Trusted Servants Pro admin dashboard') }}
-      </div>
+      <ul class="pp-badges">
+        <li><span class="pp-badge-dot" style="--d:#2ec27e"></span>Open source · AGPLv3</li>
+        <li><span class="pp-badge-dot" style="--d:#0b5cff"></span>Self-hosted in Docker</li>
+        <li><span class="pp-badge-dot" style="--d:#f6b40a"></span>No fees, no per-user pricing</li>
+      </ul>
     </div>
+    <div class="pp-wrap pp-peek pp-reveal in">
+      {{ shot('be-dashboard.png', 'yourfellowship.org/tspro', 'The Trusted Servants Pro admin dashboard', eager=true) }}
+    </div>
+  </section>
 
+  <!-- the two sides of the app -->
+  <section class="pp-section" id="surfaces">
     <div class="pp-wrap">
-      <div class="pp-stats pp-stagger pp-reveal">
-        <div class="pp-stat"><b data-count="20" data-suffix="+">20+</b><span>modules, each one optional</span></div>
-        <div class="pp-stat"><b>Self-hosted</b><span>Your data stays on your server</span></div>
-        <div class="pp-stat"><b>No fees</b><span>No subscription or per-user pricing</span></div>
-        <div class="pp-stat"><b>Open source</b><span>Licensed under the AGPL</span></div>
+      <div class="pp-section-head pp-center pp-reveal">
+        <span class="pp-kicker">Two sides, one app</span>
+        <h2>A public website, and the admin area that keeps it current.</h2>
+        <p>Members and newcomers use the public site. Trusted servants sign in to update it, with roles, an activity log and backups. You can edit anything in the demo: only you see your changes, and they are cleared when you leave.</p>
+      </div>
+
+      <div class="pp-split pp-reveal">
+        <div class="pp-split-text">
+          <span class="pp-kicker">The public site</span>
+          <h3>What visitors see</h3>
+          <p>A meeting schedule that marks the meetings happening now, a literature library, events, recovery stories, a blog, and pages you build from blocks. Colors, fonts and layout are all set in the admin.</p>
+          <ul class="pp-ticks">
+            <li>{{ tick() }}<span>Meetings by day and time, marked in person, online or hybrid, with a Zoom join link</span></li>
+            <li>{{ tick() }}<span>Pages built from blocks, light and dark mode, your own fonts and colors</span></li>
+            <li>{{ tick() }}<span>Stories, a blog, events, announcements and a list of fellowships</span></li>
+          </ul>
+          <a class="pp-btn pp-btn-ghost" href="{{ DEMO_SITE }}">See the public site {{ arrow() }}</a>
+        </div>
+        <div class="pp-split-media">
+          {{ shot('fe-home.png', 'meridianrecovery.example', 'The public fellowship homepage') }}
+        </div>
+      </div>
+
+      <div class="pp-split rev pp-reveal">
+        <div class="pp-split-text">
+          <span class="pp-kicker">The admin area</span>
+          <h3>Made for volunteers</h3>
+          <p>Three roles, an activity log, a recycle bin, visitor counts, scheduled off-site backups and a restore screen. It is meant to be usable by a trusted servant with no technical background.</p>
+          <ul class="pp-ticks">
+            <li>{{ tick() }}<span>Admin, editor and viewer roles, with access set per module</span></li>
+            <li>{{ tick() }}<span>Watchtower: visitor counts, missing pages, access requests and IP blocking</span></li>
+            <li>{{ tick() }}<span>Daily snapshots, encrypted off-site backups, and export and restore of the whole portal</span></li>
+          </ul>
+          <a class="pp-btn pp-btn-ghost" href="{{ DEMO_ADMIN }}">Open the admin demo {{ arrow() }}</a>
+        </div>
+        <div class="pp-split-media">
+          {{ shot('be-watchtower.png', 'yourfellowship.org/tspro/watchtower', 'Watchtower visitor analytics') }}
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- two surfaces (with real screenshots) -->
-  <section class="pp-section" id="surfaces">
+  <!-- feature cards -->
+  <section class="pp-section pp-section-tint" id="features">
     <div class="pp-wrap">
-      {%- set _tech_icons = [
-        ('Python', 'python', 'https://www.python.org/'),
-        ('Flask', 'flask', 'https://flask.palletsprojects.com/'),
-        ('Jinja', 'jinja', 'https://jinja.palletsprojects.com/'),
-        ('Gunicorn', 'gunicorn', 'https://gunicorn.org/'),
-        ('SQLite', 'sqlite', 'https://www.sqlite.org/'),
-        ('SQLAlchemy', 'sqlalchemy', 'https://www.sqlalchemy.org/'),
-        ('Markdown', 'markdown', 'https://python-markdown.github.io/'),
-        ('JavaScript', 'javascript', 'https://developer.mozilla.org/docs/Web/JavaScript'),
-        ('Docker', 'docker', 'https://www.docker.com/'),
-        ('Caddy', 'caddy', 'https://caddyserver.com/'),
-        ('Cloudflare', 'cloudflare', 'https://www.cloudflare.com/'),
-        ("Let's Encrypt", 'letsencrypt', 'https://letsencrypt.org/'),
-      ] -%}
-      <div class="pp-surfaces-top pp-reveal">
-        <div class="pp-section-head">
-          <h2>A full <span class="pp-grad">content management system</span> for your public website.</h2>
-          <p>Members and newcomers use the public site. Trusted servants sign in to the admin area to keep it up to date, with roles, an activity log and backups.</p>
-        </div>
+      <div class="pp-section-head pp-center pp-reveal">
+        <span class="pp-kicker">What's included</span>
+        <h2>Everything a fellowship's website needs.</h2>
+        <p>Every module can be switched off, so the site shows only what your fellowship uses.</p>
+      </div>
+      {% set cards = [
+        ('calendar', 'Meetings & schedules', 'Weekly schedules in any time zone, in person, online or hybrid, with Zoom details and a badge on meetings that are on now.', '#3d7dff', '#0b5cff'),
+        ('book', 'Literature libraries', 'Readings, scripts and service documents as files, links or Markdown, public or for members only.', '#62a0ea', '#1c71d8'),
+        ('megaphone', 'Events & announcements', 'Events with a location and Zoom link. Announcements move to the archive when they expire.', '#ffa348', '#e66100'),
+        ('heart', 'Recovery stories', 'First-person stories with a byline and milestone dates. Visitors can send in stories for review.', '#f66151', '#c01c28'),
+        ('feather', 'Blog', 'Posts with categories and tags. Each committee can have its own blog.', '#c061cb', '#813d9c'),
+        ('layout', 'Page builder', 'Build pages from blocks such as heroes, cards, galleries and containers, with a live preview beside the editor.', '#33d1c6', '#1a9e95'),
+        ('palette', 'Design system', 'Themes, colors for light and dark mode, fonts, buttons, cards, menus, headers and footers, with a live preview.', '#e56db1', '#c0398a'),
+        ('shield', 'Roles & access requests', 'Admin, editor and viewer roles, two-factor sign-in, and a form on the public site for requesting access.', '#57e389', '#26a269'),
+        ('activity', 'Watchtower analytics', 'Visitor counts without third-party tracking, missing-page reports, access requests and IP blocking.', '#7c83ff', '#5457e6'),
+        ('save', 'Backups & restore', 'Daily snapshots and scheduled off-site backups to TS Pro Backup (encrypted end to end), SFTP, FTP or Dropbox.', '#f8e45c', '#e5a50a'),
+        ('video', 'Zoom & tech hub', 'Zoom host accounts on a weekly calendar, and a training page of hosting checklists with screenshots.', '#4fc3f7', '#0288d1'),
+        ('globe', 'Files, forms & more', 'A file browser that shows where each file is used, custom forms, contact routing, an email list and an alert bar.', '#8ff0a4', '#2ec27e')
+      ] %}
+      <div class="pp-features pp-stagger pp-reveal">
+        {% for icon, title, body, c1, c2 in cards %}
+        <article class="pp-card">
+          <div class="pp-card-ic" style="--c1:{{ c1 }};--c2:{{ c2 }}">{{ feature_icon(icon) }}</div>
+          <h3>{{ title }}</h3>
+          <p>{{ body }}</p>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- the blue band -->
+  <section class="pp-band" id="yours">
+    <div class="pp-isogrid pp-isogrid-band" aria-hidden="true"></div>
+    <div class="pp-wrap pp-band-in">
+      <div class="pp-band-text pp-reveal">
+        <span class="pp-kicker pp-kicker-light">Yours to run</span>
+        <h2>Your server, your data, no bill.</h2>
+        <p>Trusted Servants Pro runs on a server you choose, from a small VPS to a machine in the office. There is no account to open with us and nothing to pay.</p>
+        <ul class="pp-band-ticks">
+          <li><span class="pp-band-check">{{ tick() }}</span><div><b>Self-hosted</b><span>One Docker container and one SQLite file, on hardware you control.</span></div></li>
+          <li><span class="pp-band-check">{{ tick() }}</span><div><b>No third-party tracking</b><span>Visitor counts are kept by the app itself, without cookies from anyone else.</span></div></li>
+          <li><span class="pp-band-check">{{ tick() }}</span><div><b>Open source</b><span>Licensed under the GNU AGPLv3. Read the code, change it, run it.</span></div></li>
+        </ul>
+      </div>
+      <div class="pp-band-stat pp-reveal">
+        <b data-count="20" data-suffix="+">20+</b>
+        <span>modules, each one optional</span>
+        {%- set _tech_icons = [
+          ('Python', 'python', 'https://www.python.org/'),
+          ('Flask', 'flask', 'https://flask.palletsprojects.com/'),
+          ('SQLite', 'sqlite', 'https://www.sqlite.org/'),
+          ('SQLAlchemy', 'sqlalchemy', 'https://www.sqlalchemy.org/'),
+          ('Jinja', 'jinja', 'https://jinja.palletsprojects.com/'),
+          ('Gunicorn', 'gunicorn', 'https://gunicorn.org/'),
+          ('Docker', 'docker', 'https://www.docker.com/'),
+          ('Caddy', 'caddy', 'https://caddyserver.com/'),
+        ] -%}
         <div class="pp-builtwith">
           <span class="pp-builtwith-label">Built with</span>
           <div class="pp-builtwith-icons">
@@ -142,107 +196,39 @@
           </div>
         </div>
       </div>
-
-      <div class="pp-split pp-reveal">
-        <div>
-          <span class="pp-kicker">The public site</span>
-          <h3>What visitors see</h3>
-          <p>A meeting schedule that marks the meetings happening now, a literature library, events, recovery stories, a blog, and pages you build from blocks. Colors, fonts and layout are all set in the admin.</p>
-          <ul class="pp-ticks">
-            <li>{{ tick() }}<span>Meetings by day and time, marked in person, online or hybrid, with a Zoom join link</span></li>
-            <li>{{ tick() }}<span>Pages built from blocks, light and dark mode, your own fonts and colors</span></li>
-            <li>{{ tick() }}<span>Stories, a blog, events, announcements and a list of fellowships</span></li>
-          </ul>
-          <p style="margin-top:1.4rem"><a class="pp-btn pp-btn-ghost" href="{{ DEMO_SITE }}">See the public site →</a></p>
-        </div>
-        <div class="pp-split-media">
-          {{ shot('fe-home.png', 'meridianrecovery.example', 'The public fellowship homepage') }}
-          {{ shot('fe-events.png', 'meridianrecovery.example/events', 'Public events page') }}
-        </div>
-      </div>
-
-      <div class="pp-split rev pp-reveal">
-        <div>
-          <span class="pp-kicker">The admin area</span>
-          <h3>Made for volunteers</h3>
-          <p>Three roles, an activity log, a recycle bin, visitor counts, scheduled off-site backups and a restore screen. It is meant to be usable by a trusted servant with no technical background.</p>
-          <ul class="pp-ticks">
-            <li>{{ tick() }}<span>Admin, editor and viewer roles, with access set per module</span></li>
-            <li>{{ tick() }}<span>Watchtower: visitor counts, missing pages, access requests and IP blocking</span></li>
-            <li>{{ tick() }}<span>Daily snapshots, encrypted off-site backups, and export and restore of the whole portal</span></li>
-            <li>{{ tick() }}<span>Search, filters, sorting, and list or grid views on every list</span></li>
-          </ul>
-          <p style="margin-top:1.4rem"><a class="pp-btn pp-btn-ghost" href="{{ DEMO_ADMIN }}">Open the admin (admin / admin) →</a></p>
-        </div>
-        <div class="pp-split-media">{{ shot('be-watchtower.png', 'localhost:8090/tspro/watchtower', 'Watchtower analytics') }}</div>
-      </div>
     </div>
   </section>
 
-  <!-- screenshot showcase -->
-  <section class="pp-section" id="tour">
+  <!-- gallery -->
+  <section class="pp-section" id="screens">
     <div class="pp-wrap">
-      <div class="pp-section-head pp-reveal">
-        <h2>What it <span class="pp-grad">looks like</span>.</h2>
-        <p>The page and design editors, meeting management, and the public pages they produce.</p>
+      <div class="pp-section-head pp-center pp-reveal">
+        <span class="pp-kicker">Screens</span>
+        <h2>What it looks like.</h2>
+        <p>The page and design editors, meeting management, and the public pages they produce. Click a screen to enlarge it.</p>
       </div>
       <div class="pp-showcase pp-stagger pp-reveal">
-        <figure>{{ shot('be-frontend.png', '/tspro/frontend', 'Web Frontend admin') }}<figcaption><b>Web Frontend</b>Pages, branding, design settings, menus, footer and forms for the public site.</figcaption></figure>
-        <figure>{{ shot('be-meetings.png', '/tspro/meetings', 'Meetings admin') }}<figcaption><b>Meetings</b>Meeting days and times, Zoom details, linked libraries, and whether each meeting is listed publicly.</figcaption></figure>
-        <figure>{{ shot('fe-meetings.png', 'meridianrecovery.example/meetings', 'Public meeting schedule') }}<figcaption><b>Public meeting schedule</b>Meetings by day and time, marked in person, online or hybrid, with a Zoom join link.</figcaption></figure>
-        <figure>{{ shot('fe-library.png', 'meridianrecovery.example/library', 'Public literature library') }}<figcaption><b>Literature library</b>Readings, scripts and service documents, published on the site and managed in the admin.</figcaption></figure>
+        <figure><div class="pp-shot-panel">{{ shot('be-frontend.png', '/tspro/frontend', 'Web Frontend admin') }}</div><figcaption><b>Web Frontend.</b> Pages, branding, design settings, menus, footer and forms for the public site.</figcaption></figure>
+        <figure><div class="pp-shot-panel">{{ shot('be-meetings.png', '/tspro/meetings', 'Meetings admin') }}</div><figcaption><b>Meetings.</b> Days and times, Zoom details, linked libraries, and whether each meeting is listed publicly.</figcaption></figure>
+        <figure><div class="pp-shot-panel">{{ shot('fe-meetings.png', '/meetings', 'Public meeting schedule') }}</div><figcaption><b>Public schedule.</b> Meetings by day and time, marked in person, online or hybrid, with a Zoom join link.</figcaption></figure>
+        <figure><div class="pp-shot-panel">{{ shot('fe-library.png', '/library', 'Public literature library') }}</div><figcaption><b>Literature library.</b> Readings, scripts and service documents, published on the site and managed in the admin.</figcaption></figure>
       </div>
     </div>
   </section>
 
-  <!-- feature grid -->
-  <section class="pp-section" id="features">
+  <!-- install -->
+  <section class="pp-section pp-section-tint" id="install">
     <div class="pp-wrap">
-      <div class="pp-section-head pp-reveal">
-        <h2>What's <span class="pp-grad">included</span>.</h2>
-        <p>Every module can be switched off, so the site shows only what your fellowship uses.</p>
-      </div>
-      <div class="pp-features pp-stagger pp-reveal">
-        {% set cards = [
-          ('calendar', 'Meetings & schedules', 'Weekly schedules in any time zone, in person, online or hybrid, with Zoom details and a badge on meetings that are on now.'),
-          ('book', 'Literature libraries', 'Readings, scripts and service documents as files, links or Markdown, public or for members only.'),
-          ('megaphone', 'Events & announcements', 'Events with a location and Zoom link. Announcements move to the archive when they expire.'),
-          ('heart', 'Recovery stories', 'First-person stories with a byline and milestone dates. Visitors can send in stories for review.'),
-          ('feather', 'Blog', 'Posts with categories and tags. Each committee can have its own blog.'),
-          ('layout', 'Page builder', 'Build pages from blocks such as heroes, cards, galleries and containers, with a live preview beside the editor.'),
-          ('palette', 'Design system', 'Themes, colors for light and dark mode, fonts, buttons, cards, menus, headers and footers, with a live preview.'),
-          ('shield', 'Roles & access requests', 'Admin, editor and viewer roles, two-factor sign-in, and a form on the public site for requesting access.'),
-          ('activity', 'Watchtower analytics', 'Visitor counts without third-party tracking, missing-page reports, access requests and IP blocking.'),
-          ('save', 'Backups & restore', 'Daily snapshots and scheduled off-site backups to TS Pro Backup (encrypted end to end), SFTP, FTP or Dropbox. Restore from one screen.'),
-          ('video', 'Zoom & tech hub', 'Zoom host accounts on a weekly calendar, and a training page of hosting checklists with screenshots.'),
-          ('globe', 'Files, forms & more', "A file browser that shows where each file is used, custom forms, contact routing, an email list for trusted servants, and an alert bar.")
-        ] %}
-        {% for icon, title, body in cards %}
-        <article class="pp-card">
-          <div class="pp-card-ic">{{ feature_icon(icon) }}</div>
-          <h3>{{ title }}</h3>
-          <p>{{ body }}</p>
-        </article>
-        {% endfor %}
-      </div>
-    </div>
-  </section>
-
-  <!-- deploy -->
-  <section class="pp-section" id="deploy">
-    <div class="pp-wrap">
-      <div class="pp-section-head pp-reveal">
-        <h2>Run it on <span class="pp-grad">your own server</span>.</h2>
-        <p>It is one Flask app with a SQLite database. The installer sets up a production server with HTTPS, automatic updates and disk cleanup. Docker Compose runs it on any machine with Docker.</p>
-        <p style="margin-top:1.4rem"><a class="pp-btn pp-btn-ghost" href="{{ url_for('docs.index') }}">Read the full documentation
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a></p>
+      <div class="pp-section-head pp-center pp-reveal">
+        <img class="pp-section-mark" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="" width="72" height="72">
+        <h2>Install Trusted Servants Pro</h2>
+        <p>One Flask app with a SQLite database. The installer sets up a production server with HTTPS, automatic updates and disk cleanup; Docker Compose runs it on any machine with Docker.</p>
       </div>
 
       <div class="pp-deploy-paths pp-reveal">
         <!-- Option A: one-command installer -->
         <div class="pp-deploy-card">
-          <span class="pp-kicker">Option A · production + HTTPS</span>
+          <span class="pp-kicker">Option A · production with HTTPS</span>
           <h3>One-command installer</h3>
           <p>For a public server. It installs Docker, writes a Compose file, generates a secret key, and sets up Caddy to get a Let's Encrypt certificate. After that it updates the app and clears out old files on its own.</p>
           <ol class="pp-deploy-steps">
@@ -341,45 +327,25 @@ services:
           </ol>
         </div>
       </div>
+      <p class="pp-center pp-after-cards pp-reveal"><a class="pp-btn pp-btn-ghost" href="{{ url_for('docs.index') }}">Read the full documentation {{ arrow() }}</a></p>
     </div>
   </section>
 
-  <!-- final cta -->
-  <section class="pp-section">
-    <div class="pp-wrap">
-      <div class="pp-cta-band pp-reveal">
-        <h2>Try the <span class="pp-grad">demo</span>.</h2>
-        <p>The demo is a complete example fellowship site. Change anything you like. It resets when you leave.</p>
-        <div class="pp-hero-cta">
-          <a class="pp-btn pp-btn-primary pp-btn-lg" href="{{ DEMO_ADMIN }}">Try the admin demo
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-          <a class="pp-btn pp-btn-ghost pp-btn-lg" href="{{ DEMO_SITE }}">See the public site</a>
-        </div>
+  <!-- final call to action -->
+  <section class="pp-final">
+    <div class="pp-isogrid" aria-hidden="true"></div>
+    <div class="pp-wrap pp-final-in pp-reveal">
+      <div class="pp-hero-mark pp-hero-mark-sm"><img src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="" width="128" height="128"></div>
+      <h2>Try it with a made-up fellowship.</h2>
+      <p>The demo is a complete example site. Change anything you like; it resets when you leave.</p>
+      <div class="pp-hero-cta">
+        <a class="pp-btn pp-btn-primary pp-btn-lg" href="{{ DEMO_ADMIN }}">Try the admin demo {{ arrow() }}</a>
+        <a class="pp-btn pp-btn-ghost pp-btn-lg" href="{{ DEMO_SITE }}">See the public site</a>
       </div>
     </div>
   </section>
 
-  <!-- footer -->
-  <footer class="pp-foot">
-    <div class="pp-wrap pp-foot-in">
-      <div>© {{ year }} Trusted&nbsp;Servants&nbsp;Pro. Built by <a class="pp-foot-vw" href="https://hyprlab.co" target="_blank" rel="noopener"><img src="{{ url_for('static', filename='img/icon_hyprlab.png') }}" alt="" width="18" height="18">Hyprlab</a></div>
-      <div class="pp-foot-right">
-        {{ source_links('pp-srclinks-foot') }}
-        <nav class="pp-foot-links">
-          <a href="{{ url_for('docs.index') }}">Docs</a>
-          <a href="{{ DEMO_SITE }}">Public demo</a>
-          <a href="{{ DEMO_ADMIN }}">Admin demo</a>
-          <a href="#tour">Screens</a>
-          <a href="#features">Features</a>
-          <a href="#deploy">Deploy</a>
-        </nav>
-      </div>
-    </div>
-    <div class="pp-wrap" style="margin-top:1.2rem;color:var(--muted-2);font-size:0.78rem;">
-      Meridian Recovery Collective and every name, meeting and contact detail in the demo are made up.
-    </div>
-  </footer>
+  {% include "product/_site_foot.html" %}
 
   {% include "product/_feature_request.html" %}
 
