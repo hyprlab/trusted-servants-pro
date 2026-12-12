@@ -9,6 +9,12 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- post-quantum encryption for off-site backups to TS Pro Backup (X25519 with ML-KEM-1024; needs TS Pro Backup 1.4 and a rotated keypair)
+- post-quantum key exchange for SFTP backups when the server offers it, with an option to require it
+- Test connection says whether a backup target is post-quantum
+
 ## 3.14.1 — 2026-12-12 (latest)
 
 Changes:

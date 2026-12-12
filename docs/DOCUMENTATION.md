@@ -49,6 +49,15 @@ Uploads are limited to **4096 MB** per file by default (`TSP_MAX_UPLOAD_MB`).
 - Public file URLs (`/pub/<filename>`) are intentionally human-readable and unauthenticated. Anyone with the link can read the file. Do not upload content you do not want shared.
 - Access-request submissions are public (no login required) but rate-limited by the browser.
 
+### Post-quantum encryption
+
+A quantum computer able to break today's public-key cryptography would let someone who recorded encrypted traffic, or kept a copy of an encrypted backup, read it later. The parts of the portal that send data elsewhere are protected against that as follows.
+
+- **Off-site backups to TS Pro Backup** are encrypted to a key that combines X25519 with ML-KEM-1024 (FIPS 203), in a `TSPEPK02` envelope (`app/pubkey.py`, identical in the TS Pro Backup repository). An archive stays unreadable unless both are broken. This needs TS Pro Backup 1.4 or newer and a keypair created or rotated on it; a target still on an older key says so on its edit page and after **Test connection**, and keeps working with the older `TSPEPK01` envelope until the keypair is rotated in the backup server's console. Once a target has a post-quantum key it refuses to go back to an older one. Archives made before the rotation still restore with the private key from that time.
+- **SFTP backups** use post-quantum key exchange (`mlkem768x25519-sha256`) whenever the server offers it; OpenSSH does from 9.9. **Require post-quantum key exchange** on an SFTP target stops backups to a server that does not, and **Test connection** says which the server uses.
+- **HTTPS**, in both directions. The container's outgoing connections (the email relay, TS Pro Backup, SMTP, IMAP, Dropbox, GitHub) negotiate the hybrid `X25519MLKEM768` key exchange when the other end offers it. For visitors, the Caddy that `install.sh` sets up does the same with every current browser (checked on Caddy 2.11); behind another proxy, it depends on that proxy.
+- **Not yet:** credentials stored in the database are encrypted with Fernet, which uses a 128-bit AES key, and session cookies are signed with HMAC-SHA1. Neither is broken by a quantum computer, but both are below the 256-bit level used elsewhere. One-time codes from an authenticator app use HMAC-SHA1 by that standard's design. FTP and Dropbox targets rely on the passphrase option under **Encryption at rest** for the archive itself.
+
 ## Agent access (MCP)
 
 The portal has a built-in [MCP](https://modelcontextprotocol.io) server, so an AI agent such as Claude Code can change the public website. It is off until an admin turns it on under **Web Frontend → Agent access**, which also makes and revokes tokens and lists every change agents made.

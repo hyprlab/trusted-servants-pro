@@ -434,6 +434,12 @@ def create_app():
         from .pubkey import fingerprint
         return fingerprint(public_key or "")
 
+    @app.template_filter("tspro_pq")
+    def tspro_pq_filter(public_key):
+        """True when a TS Pro Backup site public key is post-quantum."""
+        from .pubkey import is_post_quantum
+        return is_post_quantum(public_key or "")
+
     @app.template_filter("ssh_fp")
     def ssh_fp_filter(host_key):
         """SHA256 fingerprint of a saved SFTP server host key."""
@@ -2187,7 +2193,9 @@ def _migrate_sqlite(app):
                          ("public_url", "VARCHAR(500)"),
                          ("last_remote_restore_at", "DATETIME"),
                          # SFTP server host key, saved on first connection.
-                         ("sftp_host_key", "TEXT")):
+                         ("sftp_host_key", "TEXT"),
+                         # SFTP: refuse a server without post-quantum key exchange.
+                         ("sftp_require_pq", "BOOLEAN NOT NULL DEFAULT 0")):
             add("backup_target", col, ddl)
         for col, ddl in (("asset_files_json", "TEXT"),):
             add("custom_font", col, ddl)

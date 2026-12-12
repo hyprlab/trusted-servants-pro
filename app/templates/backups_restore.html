@@ -40,8 +40,8 @@
     </ul>
 
     {% if t.kind == 'tspro_backup' %}
-    <label>{% call hrow('Private key (required — decrypts the archive)') %}The site's private key, shown once when the site was created in the backup server's console. It is used here to decrypt and is never uploaded.{% endcall %}
-      <input type="password" name="private_key" autocomplete="off" placeholder="tspsk_…">
+    <label>{% call hrow('Private key (required — decrypts the archive)') %}The site's private key, shown once when the site was created in the backup server's console. It is used here to decrypt and is never uploaded. An archive made before the keypair was rotated needs the private key from that time.{% endcall %}
+      <input type="password" name="private_key" autocomplete="off" placeholder="{{ 'tspsk2_…' if t.e2ee_public_key|tspro_pq else 'tspsk_…' }}">
     </label>
     {% elif files | selectattr('name', 'match', '.+\\.enc$') | list %}
     <label>Passphrase (only required if you select an encrypted archive)

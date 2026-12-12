@@ -3470,6 +3470,9 @@ class BackupTarget(db.Model):
     # the first successful connection and required to match after that. Empty
     # until then, and cleared when the host or port changes.
     sftp_host_key = db.Column(db.Text)
+    # SFTP only: refuse to connect unless the server offers post-quantum key
+    # exchange. Off by default: post-quantum is used when offered either way.
+    sftp_require_pq = db.Column(db.Boolean, nullable=False, default=False)
     oauth_token_enc = db.Column(db.LargeBinary)
     app_key = db.Column(db.String(64))
     app_secret_enc = db.Column(db.LargeBinary)
@@ -3478,13 +3481,16 @@ class BackupTarget(db.Model):
     # TS Pro Backup: an off-site, end-to-end-encrypted destination running
     # the tspro-backup server. ``api_base_url`` is its ``/api/v1`` endpoint,
     # ``api_key_enc`` the per-site bearer key (Fernet-encrypted), and
-    # ``e2ee_public_key`` the site's ``tsppk_…`` recipient public key that
-    # ``TSProBackupBackend`` encrypts every archive to before upload. The
-    # matching private key is held by the operator out-of-band and is only
-    # needed at restore — it is never stored here.
+    # ``e2ee_public_key`` the site's recipient public key that
+    # ``TSProBackupBackend`` encrypts every archive to before upload: a
+    # ``tsppk2_…`` string of about 2,100 characters (X25519 with ML-KEM-1024),
+    # or a short ``tsppk_…`` one from a server older than 1.4. The matching
+    # private key is held by the operator out-of-band and is only needed at
+    # restore — it is never stored here. (SQLite does not enforce a VARCHAR's
+    # length, so the column older installs created as VARCHAR(80) holds it.)
     api_base_url = db.Column(db.String(500))
     api_key_enc = db.Column(db.LargeBinary)
-    e2ee_public_key = db.Column(db.String(80))
+    e2ee_public_key = db.Column(db.Text)
 
     # Remote restore (TS Pro Backup only). When the admin opts in, the
     # backup server may push a stored backup back to *this* portal — an

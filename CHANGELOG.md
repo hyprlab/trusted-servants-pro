@@ -6,6 +6,16 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- `TSPEPK02`, a hybrid post-quantum envelope for TS Pro Backup targets (`app/pubkey.py`, now byte-identical to tspro-backup's copy and covering both generations). Keys are `tsppk2_` / `tspsk2_`: X25519 with ML-KEM-1024, the private key a 32-byte seed. The AES-256-GCM key is SHA3-256 over both shared secrets, the whole header and the recipient key; the body is sealed in 1 MiB chunks, each verified before it is written, with a last-chunk flag against truncation, and the header carries an 8-byte key id. `encrypt_to_pubkey` picks the envelope from the key, so a target on an older `tsppk_` key keeps writing `TSPEPK01`; `decrypt_with_privkey`, `public_from_private`, `fingerprint` (40 hex digits for a new key) and `head_is_e2ee` take either generation, so imports, target restores and remote restore need no other change.
+- The TS Pro Backup client sends `X-TSPro-E2EE: TSPEPK01, TSPEPK02` (`TSPRO_BACKUP_E2EE_HEADERS`), which a 1.4 server requires before handing out a post-quantum key. A target that has pinned a post-quantum key refuses an older one from the server, on Test connection (`_tspro_backup_pin_pubkey`) and on a backup run (`TSProBackupBackend.open`). `BackupTarget.e2ee_public_key` is `Text` (SQLite never enforced the old `VARCHAR(80)`). The `tspro_pq` template filter marks a target's key on its edit and wizard pages.
+- `BackupTarget.sftp_require_pq` (migrated in `_migrate_sqlite`): an SFTP target offers only the ML-KEM hybrid key exchanges (`SFTP_PQ_KEX`) and fails, before authenticating, on a server with none. `SFTPBackend.offers_post_quantum()` probes with an unauthenticated key exchange for the Test connection message.
+
+### Changed
+
+- SFTP backups use asyncssh 2.24.2 in place of paramiko 5.0.0, which has no post-quantum key exchange. `SFTPBackend` keeps its blocking interface by running each call on a private event loop, offers `SFTP_PQ_KEX` ahead of the classical exchanges, and ignores the machine's SSH config, agent and default keys. Saved host keys keep their `<type> <base64>` form and are still checked before any credential is sent; a first connection asks for an Ed25519 host key first, as before. A private key and a password can now both be set, the key tried first. Passphrase-protected private keys remain unsupported.
+
 ## [3.14.1] — 2026-12-12
 
 ### Changed
