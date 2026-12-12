@@ -48,10 +48,15 @@ def _section(title, blocks):
 
 
 # ── brand asset ─────────────────────────────────────────────────────────────
-def _write_logo():
-    """Write the Meridian wordmark SVG into the (golden) uploads dir and return
-    its stored filename, or None on failure."""
-    svg = (
+# The wordmark is a lighter Meridian indigo, not INK: the logo is an <img>,
+# so it can't follow the app's light and dark modes, and this one reads on
+# both (about 4.2:1 on the admin's white and dark panels, 4.5:1 on the dark
+# public site). Near-black INK vanished in dark mode.
+WORDMARK = "#6D6AF5"
+
+
+def _logo_svg():
+    return (
         '<svg xmlns="http://www.w3.org/2000/svg" width="280" height="56" '
         'viewBox="0 0 280 56" fill="none">'
         '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
@@ -61,18 +66,42 @@ def _write_logo():
         '<path d="M8 28 H48 M28 8 V48 M14 16 Q28 28 14 40 M42 16 Q28 28 42 40" '
         'fill="none" stroke="url(#g)" stroke-width="2" opacity="0.85"/>'
         '<text x="60" y="36" font-family="Inter,Segoe UI,Arial,sans-serif" '
-        f'font-size="26" font-weight="700" fill="{INK}">Meridian</text>'
+        f'font-size="26" font-weight="700" fill="{WORDMARK}">Meridian</text>'
         '</svg>'
     )
+
+
+def _write_logo():
+    """Write the Meridian wordmark SVG into the (golden) uploads dir and return
+    its stored filename, or None on failure."""
     try:
         upload_dir = current_app.config["UPLOAD_FOLDER"]
         os.makedirs(upload_dir, exist_ok=True)
         stored = f"{uuid.uuid4().hex}_meridian-logo.svg"
         with open(os.path.join(upload_dir, stored), "w", encoding="utf-8") as fh:
-            fh.write(svg)
+            fh.write(_logo_svg())
         return stored
     except OSError:
         return None
+
+
+def _refresh_logo():
+    """Rewrite the seeded logo files in place, so a golden dataset made
+    before a change to the logo shows the current one."""
+    try:
+        upload_dir = current_app.config["UPLOAD_FOLDER"]
+        svg = _logo_svg()
+        for name in os.listdir(upload_dir):
+            if not name.endswith("_meridian-logo.svg"):
+                continue
+            path = os.path.join(upload_dir, name)
+            with open(path, encoding="utf-8") as fh:
+                if fh.read() == svg:
+                    continue
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(svg)
+    except OSError:
+        pass
 
 
 # ── files for the File Browser ──────────────────────────────────────────────
@@ -988,6 +1017,7 @@ def seed_demo_data(app):
     if Meeting.query.count() > 0:
         _seed_files(User.query.filter_by(username="admin").first())
         _refresh_post_dates()
+        _refresh_logo()
         return
     app.logger.info("Seeding demo data: %s", FELLOWSHIP_NAME)
     logo = _write_logo()
