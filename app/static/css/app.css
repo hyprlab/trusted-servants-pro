@@ -297,8 +297,9 @@ input[type="color"]::-moz-color-swatch { border: 0; border-radius: inherit; }
   margin: 0 calc(-1 * var(--side-gutter)); padding: 0 var(--side-gutter);
 }
 .sidebar > .sidebar-scroll::-webkit-scrollbar { width: 0; height: 0; display: none; }
-.brand { display: flex; align-items: center; padding: 4px 6px 18px; }
-.brand-logo { width: 64px; height: auto; display: block; }
+.brand { display: flex; align-items: center; gap: var(--gap-3xs); padding: 4px 6px 18px; }
+.brand-logo { width: 36px; height: auto; display: block; }
+.brand-name { font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.03em; color: var(--text); white-space: nowrap; position: relative; top: -1px; }
 .sidebar-footer-img-link { display: flex; justify-content: center; padding: 6px 0 10px; }
 .sidebar-footer-img-link img { max-width: 80px; width: 100%; height: auto; display: block; }
 .sidebar nav { display: flex; flex-direction: column; gap: var(--gap-3xs); margin-top: 8px; }
@@ -4506,7 +4507,7 @@ html.login-fade-in body { animation: login-page-fade-in 650ms ease-out both; }
   color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 32px; overflow: hidden; }
 .login-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
 .login-hero-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: var(--gap-xl); text-align: center; }
-.login-hero-logo { width: 100px; max-width: 60vw; height: auto; display: block; }
+.login-hero-logo { width: 79px; max-width: 60vw; height: auto; display: block; }
 .login-hero-title { color: #fff; font-weight: 700; font-size: var(--fs-lg); margin-bottom: 8px; }
 .login-request-btn { background: #fff; color: #0b1220; border: 0; border-radius: var(--r-pill);
   padding: 10px 22px; font-size: var(--fs-base); font-weight: 600; cursor: pointer;

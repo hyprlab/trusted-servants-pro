@@ -6,6 +6,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Changed
+
+- New app icon. `static/img/logo_tspro.svg` replaces `logo_tspro_about.svg`, `logo_tspro_white.svg` and `logo.svg` in the sidebar, About, setup, sign-in, MFA and password-reset pages; `favicon.png`, `apple-touch-icon_tspro.png` and the email footer's `logo_tspro_email.png` are redrawn. The sidebar shows the icon at 36px with "TS Pro" beside it (`.brand-name`).
+
 ## [3.13.0] — 2026-12-10
 
 ### Added

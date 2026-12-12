@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+Changes:
+
+- new app icon
+
 ## 3.13.0 — 2026-12-10 (latest)
 
 New features:

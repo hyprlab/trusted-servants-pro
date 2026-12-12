@@ -201,7 +201,8 @@
   <aside class="sidebar">
     {# The logo stays put at the top. #}
     <div class="brand">
-      <img class="brand-logo" src="{{ url_for('static', filename='img/logo_tspro_about.svg') }}" alt="Trusted Servants Pro">
+      <img class="brand-logo" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
+      <span class="brand-name">TS Pro</span>
     </div>
     {# Between the brand and the footer, everything scrolls together: the
        rows at the top and the nav (app.js remembers the offset per tab). #}
@@ -2496,7 +2497,7 @@
 {% endif %}
       <div class="settings-pane" data-pane="about">
         <div class="about-pane">
-          <img class="about-logo" src="{{ url_for('static', filename='img/logo_tspro_about.svg') }}" alt="">
+          <img class="about-logo" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
           <p class="about-name">Trusted Servants Pro</p>
           <p>Version {{ app_version }}</p>
           <p>Free software under the
