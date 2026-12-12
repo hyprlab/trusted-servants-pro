@@ -4538,7 +4538,13 @@ html[data-theme="dark"] :is(.login-hero, .la-preview).logo-adapt-dark .login-her
   padding: 10px 22px; font-size: var(--fs-base); font-weight: 600; cursor: pointer;
   box-shadow: 0 4px 14px rgba(0,0,0,0.18); transition: transform 120ms ease, background 120ms ease; }
 .login-request-btn:hover { background: color-mix(in srgb, var(--hero-ink) 90%, var(--hero-ink-inv)); transform: translateY(-1px); }
-.login-hero-footer { position: absolute; bottom: 32px; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: var(--gap-sm); z-index: 1; }
+.login-hero-footer { position: absolute; bottom: 32px; left: 0; right: 0; display: flex; align-items: center; justify-content: center; z-index: 1; }
+/* The app's icon and name are one link to gettspro.com, with no hover
+   decoration. */
+.login-hero-app { display: inline-flex; align-items: center; gap: var(--gap-sm); border-radius: var(--r-sm);
+  color: inherit; text-decoration: none; }
+.login-hero-app:hover { color: inherit; text-decoration: none; }
+.login-hero-app:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: 2px; }
 /* The fellowship logo, in its own colors: as wide as a wordmark, as tall as a square badge. */
 .login-hero-brand { width: auto; height: auto; max-width: min(195px, 70%); max-height: 90px; display: block; }
 

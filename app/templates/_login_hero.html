@@ -30,8 +30,10 @@
     {{ caller() if caller }}
   </div>
   <div class="login-hero-footer">
-    <img class="login-hero-logo" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
-    <span class="login-hero-title">Trusted Servants Pro</span>
+    <a class="login-hero-app" href="https://gettspro.com" target="_blank" rel="noopener" title="About Trusted Servants Pro (opens gettspro.com)">
+      <img class="login-hero-logo" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
+      <span class="login-hero-title">Trusted Servants Pro</span>
+    </a>
   </div>
 </aside>
 <script src="{{ url_for('static', filename='js/login_fx.js', v=app_build_id) }}"></script>
