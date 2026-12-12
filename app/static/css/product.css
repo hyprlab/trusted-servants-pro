@@ -154,7 +154,7 @@ html.pp { scroll-behavior: smooth; scroll-padding-top: 80px; }
 .pp-navtoggle svg { width: 20px; height: 20px; }
 
 /* ── hero ───────────────────────────────────────────────────────────────── */
-.pp-hero { position: relative; overflow: hidden; padding: calc(96px + clamp(1rem, 4vw, 2.5rem)) 0 0; }
+.pp-hero { position: relative; overflow: hidden; padding: calc(96px + clamp(1rem, 4vw, 2.5rem)) 0 clamp(56px, 7vw, 96px); }
 .pp-hero > .pp-wrap { position: relative; z-index: 1; }
 .pp-hero-in { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 1040px; }
 .pp-hero-mark { position: relative; width: clamp(150px, 20vw, 232px); margin: 0 auto 22px; animation: pp-floaty 6s ease-in-out infinite; }
@@ -207,7 +207,7 @@ html.pp { scroll-behavior: smooth; scroll-padding-top: 80px; }
 .pp-split + .pp-split { margin-top: 88px; }
 .pp-split.rev { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 .pp-split.rev .pp-split-media { order: -1; }
-.pp-split-media { padding: clamp(14px, 2.4vw, 28px); border-radius: var(--radius-lg); background: var(--blue-soft); box-shadow: inset 0 0 0 1px var(--blue-soft-2); }
+.pp-split-media { display: grid; gap: clamp(14px, 2.4vw, 28px); align-content: center; padding: clamp(14px, 2.4vw, 28px); border-radius: var(--radius-lg); background: var(--blue-soft); box-shadow: inset 0 0 0 1px var(--blue-soft-2); }
 .pp-split-media .pp-browser { box-shadow: var(--shadow-md); }
 .pp-split h3 { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 800; letter-spacing: -.02em; margin: 12px 0 0; }
 .pp-split p { color: var(--ink-soft); margin: 14px 0 22px; }
