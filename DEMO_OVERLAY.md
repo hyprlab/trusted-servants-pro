@@ -31,6 +31,7 @@ app/static/img/tech/*.svg                the marketing page's built-with logos
 app/templates/product/landing.html       the marketing homepage
 app/templates/product/_site_nav.html     the header shared by the homepage and the docs
 app/templates/product/_site_foot.html    the footer shared by the homepage and the docs
+app/templates/product/_macros.html       the source-link macros the homepage and footer share
 app/static/fonts/cantarell/              Cantarell, the Hyprlab family sites' font (OFL)
 app/templates/product/_demo_banner.html  the per-page demo banner
 app/static/css/product.css               marketing page and docs styles (light only, Hyprlab family layout)
