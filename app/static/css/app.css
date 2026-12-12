@@ -297,6 +297,19 @@ input[type="color"]::-moz-color-swatch { border: 0; border-radius: inherit; }
   margin: 0 calc(-1 * var(--side-gutter)); padding: 0 var(--side-gutter);
 }
 .sidebar > .sidebar-scroll::-webkit-scrollbar { width: 0; height: 0; display: none; }
+/* Rows scrolling down fade out just above the account card. The fade is
+   a mask on the scroll area (eased: most of the drop is near the card),
+   and the bottom padding lets the last row scroll clear of it. */
+.sidebar > .sidebar-scroll {
+  --sidebar-fade: 40px;
+  padding-bottom: 28px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--sidebar-fade)),
+    rgba(0, 0, 0, 0.82) calc(100% - var(--sidebar-fade) * 0.7), rgba(0, 0, 0, 0.45) calc(100% - var(--sidebar-fade) * 0.4),
+    rgba(0, 0, 0, 0.15) calc(100% - var(--sidebar-fade) * 0.15), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--sidebar-fade)),
+    rgba(0, 0, 0, 0.82) calc(100% - var(--sidebar-fade) * 0.7), rgba(0, 0, 0, 0.45) calc(100% - var(--sidebar-fade) * 0.4),
+    rgba(0, 0, 0, 0.15) calc(100% - var(--sidebar-fade) * 0.15), transparent 100%);
+}
 .brand { display: flex; align-items: center; gap: var(--gap-3xs); padding: 4px 6px 18px; }
 .brand-app { display: flex; align-items: center; gap: var(--gap-3xs); }
 .brand-fellowship { display: block; min-width: 0; max-width: 100%; }
@@ -2832,7 +2845,7 @@ button.sidebar-section-toggle[aria-expanded="false"] .sidebar-section-chevron {
 #sidebar-nav > .sidebar-section-toggle:first-child { border-top: 0; margin-top: 2px; padding-top: 2px; }
 .sidebar-section-items { display: flex; flex-direction: column; gap: var(--gap-3xs); }
 .sidebar-section-items[hidden] { display: none; }
-.sidebar-footer { flex: 0 0 auto; padding-top: 12px;
+.sidebar-footer { flex: 0 0 auto; padding-top: 0;
   /* The footer lives inside the fixed-width sidebar; ensure long content
      (extra-long names in particular) can't push the footer past the
      sidebar edge or escape into the main content column. */
