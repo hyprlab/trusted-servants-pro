@@ -32,6 +32,7 @@ app/templates/product/landing.html       the marketing homepage
 app/templates/product/_site_nav.html     the header shared by the homepage and the docs
 app/templates/product/_site_foot.html    the footer shared by the homepage and the docs
 app/templates/product/_macros.html       the source-link macros the homepage and footer share
+app/templates/product/_og.html           link preview tags (the app's og_tspro.jpg card) for the homepage and docs
 app/static/fonts/cantarell/              Cantarell, the Hyprlab family sites' font (OFL)
 app/static/img/projects/*                the other Hyprlab apps' icons, for the footer's More projects panel
 app/templates/product/_demo_banner.html  the per-page demo banner

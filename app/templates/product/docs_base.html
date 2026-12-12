@@ -26,6 +26,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Documentation{% endblock %} · Trusted Servants Pro</title>
   <meta name="description" content="{% block meta_desc %}Guides and how-tos for installing, configuring, and operating Trusted Servants Pro.{% endblock %}">
+  {% set og_title = self.title() ~ ' · Trusted Servants Pro' %}
+  {% set og_desc = self.meta_desc() %}
+  {% include "product/_og.html" %}
   <link rel="icon" href="{{ url_for('static', filename='img/favicon.png', v=app_build_id) }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon_tspro.png', v=app_build_id) }}">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/cantarell/cantarell-vf-latin.woff2', v=app_build_id) }}">

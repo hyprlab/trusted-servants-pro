@@ -1,0 +1,19 @@
+{#- SPDX-License-Identifier: AGPL-3.0-or-later
+   Link preview tags for the product page and the docs: the app's own link
+   preview card (static/img/og_tspro.jpg, the one the admin portal uses
+   until a fellowship uploads its own). Set og_title and og_desc before
+   including; they repeat the page's <title> and description. -#}
+{%- set _og_img = 'https://gettspro.com' ~ url_for('static', filename='img/og_tspro.jpg', v=app_build_id) -%}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trusted Servants Pro">
+<meta property="og:url" content="https://gettspro.com{{ request.path }}">
+<meta property="og:title" content="{{ og_title }}">
+<meta property="og:description" content="{{ og_desc }}">
+<meta property="og:image" content="{{ _og_img }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trusted Servants Pro">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ og_title }}">
+<meta name="twitter:description" content="{{ og_desc }}">
+<meta name="twitter:image" content="{{ _og_img }}">

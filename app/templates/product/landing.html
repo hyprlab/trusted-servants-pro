@@ -38,15 +38,9 @@
   <title>Trusted Servants Pro: website and admin software for recovery fellowships</title>
   <meta name="description" content="Trusted Servants Pro is a self-hosted app that runs a fellowship's public website and the admin area behind it. Try the demo.">
   <meta name="theme-color" content="#ffffff">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Trusted Servants Pro">
-  <meta property="og:url" content="https://gettspro.com/">
-  <meta property="og:title" content="Trusted Servants Pro: website and admin software for recovery fellowships">
-  <meta property="og:description" content="Trusted Servants Pro is a self-hosted app that runs a fellowship's public website and the admin area behind it. Try the demo.">
-  <meta property="og:image" content="https://gettspro.com{{ url_for('static', filename='img/og_tspro.jpg', v=app_build_id) }}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
+  {% set og_title = "Trusted Servants Pro: website and admin software for recovery fellowships" %}
+  {% set og_desc = "Trusted Servants Pro is a self-hosted app that runs a fellowship's public website and the admin area behind it. Try the demo." %}
+  {% include "product/_og.html" %}
   <link rel="icon" href="{{ url_for('static', filename='img/favicon.png', v=app_build_id) }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon_tspro.png', v=app_build_id) }}">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/cantarell/cantarell-vf-latin.woff2', v=app_build_id) }}">
