@@ -220,92 +220,107 @@
         <span class="brand-name">TS Pro</span>
       </span>
     </div>
-    {# Between the brand and the footer, everything scrolls together: the
-       rows at the top and the nav (app.js remembers the offset per tab). #}
-    <div class="sidebar-scroll" id="sidebar-scroll">
-    {# The top of the sidebar: the portal-wide places and tools, as rows
-       styled like the nav links below them (icon, label, a count or
-       status on the right), set off from the nav by a rule. Each row's
-       gate matches the legacy link's visibility in app/sidebar.py, so
-       there is exactly one way in to each.
+    {# The tool dock, pinned under the logo in a card like the account
+       card at the foot: Search, Notifications and Watchtower as icon
+       buttons, then Web Frontend as a pair, its admin and the public
+       site. Each button names itself in a tooltip (.side-dock-tip) shown
+       at once on hover or keyboard focus. Each button's gate matches the
+       legacy link's visibility in app/sidebar.py, so there is exactly
+       one way in to each.
 
        Web Frontend: admins (can_edit_frontend) get a link into its
-       admin panel; everyone else a non-clickable row. The round button
-       at its end opens the public site, with the live dot on it: admins
-       always (it serves a preview while the site is off), others only
-       when the site is live. Without that button the dot sits in the
-       row so the live state is never missing. Swapped whole by
-       tspSwapPage in app.js. #}
+       admin panel; everyone else a non-clickable icon. The arrow button
+       opens the public site, with the live dot on it: admins always (it
+       serves a preview while the site is off), others only when the
+       site is live. Without that button the dot sits on the icon so the
+       live state is never missing. Swapped whole by tspSwapPage in
+       app.js. #}
     {% set _can_fe = current_user.can_edit_frontend() %}
     {% set _fe_on = site and site.frontend_module_enabled %}
     {% set _fe_live = site and site.frontend_enabled %}
     {% set _show_view = _fe_on and (_can_fe or _fe_live) %}
+    <div class="side-dock" role="toolbar" aria-label="Tools">
+      {# Opens the floating search; on narrow viewports its script first
+         hides the sidebar overlay so the search isn't covered by it. #}
+      <button type="button" class="icon-btn side-dock-btn" data-open-search aria-label="Search the portal">
+        {{ icon('search') }}
+        <span class="side-dock-tip" aria-hidden="true">Search <kbd class="side-item-kbd">⌘K</kbd></span>
+      </button>
+      {# Editors and up: opens the notifications modal, with a live count
+         of uncleared items. #}
+      {% if current_user.can_edit() %}
+      <button type="button" class="icon-btn side-dock-btn" data-open-modal="notifications-modal" data-notifications-trigger aria-label="Notifications">
+        {{ icon('bell') }}
+        <span class="nav-badge sidebar-notif-chip side-dock-pip" data-notif-chip data-live-chip="notifications"
+              {% if not notifications_count %}hidden{% endif %}>{{ notifications_count or 0 }}</span>
+        <span class="side-dock-tip" aria-hidden="true">Notifications</span>
+      </button>
+      {% endif %}
+      {% if current_user.is_admin() %}
+      {#- The pip is the total, colored by the most urgent kind present;
+          the tooltip lists each kind. Every chip always renders (hidden
+          at 0) so the /_live/counts poller can reveal, update and hide
+          it without a reload. data-live-chip-sum lists the keys it sums,
+          most urgent first, each with its color. -#}
+      {%- set _wt_abuse = recovery_contacts_abuse_count or 0 -%}
+      {%- set _wt_pending = pending_access_count or 0 -%}
+      {%- set _wt_locked = locked_accounts_count or 0 -%}
+      {%- set _watchtower_total = _wt_abuse + _wt_pending + _wt_locked -%}
+      {%- set _wt_tone = 'danger' if _wt_abuse else ('warn' if _wt_pending else 'muted') -%}
+      <a class="icon-btn side-dock-btn{% if 'watchtower' in _ep %} is-active{% endif %}" href="{{ url_for('main.watchtower') }}"
+         {% if 'watchtower' in _ep %}aria-current="page"{% endif %} aria-label="Watchtower">
+        {{ icon('shield') }}
+        <span class="nav-badge nav-badge-{{ _wt_tone }} side-dock-pip"
+              data-live-chip-sum="recovery_contacts_abuse:danger pending_access:warn locked_accounts:muted"
+              {% if not _watchtower_total %}hidden{% endif %}>{{ _watchtower_total }}</span>
+        <span class="side-dock-tip" aria-hidden="true">Watchtower
+          <span class="side-item-chips" data-live-chip-group="recovery_contacts_abuse pending_access locked_accounts"
+                {% if not _watchtower_total %}hidden{% endif %}>
+            <span class="nav-badge nav-badge-danger" data-live-chip="recovery_contacts_abuse" {% if not _wt_abuse %}hidden{% endif %}>{{ _wt_abuse }}</span><span class="side-dock-tip-note" data-live-chip-label="recovery_contacts_abuse" {% if not _wt_abuse %}hidden{% endif %}>flagged</span>
+            <span class="nav-badge nav-badge-warn" data-live-chip="pending_access" {% if not _wt_pending %}hidden{% endif %}>{{ _wt_pending }}</span><span class="side-dock-tip-note" data-live-chip-label="pending_access" {% if not _wt_pending %}hidden{% endif %}>pending</span>
+            <span class="nav-badge nav-badge-muted" data-live-chip="locked_accounts" {% if not _wt_locked %}hidden{% endif %}>{{ _wt_locked }}</span><span class="side-dock-tip-note" data-live-chip-label="locked_accounts" {% if not _wt_locked %}hidden{% endif %}>locked</span>
+          </span>
+        </span>
+      </a>
+      {% endif %}
+      {% if _fe_on %}
+      <span class="side-dock-sep" aria-hidden="true"></span>
+      <span class="side-dock-pair">
+        {% if _can_fe %}
+        {% set _fe_active = _ep.startswith('main.frontend_') and not _ep.startswith('main.frontend_form_submission') %}
+        <a class="icon-btn side-dock-btn{% if _fe_active %} is-active{% endif %}" href="{{ url_for('main.frontend_dashboard') }}"
+           {% if _fe_active %}aria-current="page"{% endif %} aria-label="Web Frontend">
+          {{ icon('layout-grid') }}
+          <span class="side-dock-tip" aria-hidden="true">Web Frontend</span>
+        </a>
+        {% else %}
+        <span class="icon-btn side-dock-btn is-static" tabindex="0"
+              aria-label="{{ 'Web Frontend: the public website is live; admins manage it' if _fe_live else 'Web Frontend: the public website is off; admins manage it' }}">
+          {{ icon('layout-grid') }}
+          {% if not _show_view %}<span class="side-live-dot side-dock-dot{% if _fe_live %} is-live{% endif %}"></span>{% endif %}
+          <span class="side-dock-tip" aria-hidden="true">Web Frontend, managed by admins</span>
+        </span>
+        {% endif %}
+        {% if _show_view %}
+        <a class="icon-btn side-dock-btn" href="{{ url_for('frontend.index') }}" target="_blank" rel="noopener"
+           aria-label="Open the public site in a new tab ({{ 'live' if _fe_live else 'off, visible only to admins and frontend editors' }})">
+          {{ icon('external-link') }}
+          <span class="side-live-dot side-dock-dot{% if _fe_live %} is-live{% endif %}"></span>
+          <span class="side-dock-tip" aria-hidden="true">{{ 'Public site, live' if _fe_live else 'Public site, off (only admins and editors can see it)' }}</span>
+        </a>
+        {% endif %}
+      </span>
+      {% endif %}
+    </div>
+    {# Between the dock and the footer, everything scrolls together: the
+       Dashboard row and the nav (app.js remembers the offset per tab). #}
+    <div class="sidebar-scroll" id="sidebar-scroll">
     <div class="side-top" role="group" aria-label="Portal">
       <a class="side-item{% if _ep == 'main.index' %} is-active{% endif %}" href="{{ url_for('main.index') }}"
          {% if _ep == 'main.index' %}aria-current="page"{% endif %}>
         <span class="side-item-icon" aria-hidden="true">{{ icon('home') }}</span>
         <span class="side-item-label">Dashboard</span>
       </a>
-      {# Opens the floating search; on narrow viewports its script first
-         hides the sidebar overlay so the search isn't covered by it. #}
-      <button type="button" class="side-item" data-open-search title="Search the portal (⌘K)">
-        <span class="side-item-icon" aria-hidden="true">{{ icon('search') }}</span>
-        <span class="side-item-label">Search</span>
-        <kbd class="side-item-kbd" aria-hidden="true">⌘K</kbd>
-      </button>
-      {# Editors and up: opens the notifications modal, with a live count
-         of uncleared items. #}
-      {% if current_user.can_edit() %}
-      <button type="button" class="side-item" data-open-modal="notifications-modal" data-notifications-trigger>
-        <span class="side-item-icon" aria-hidden="true">{{ icon('bell') }}</span>
-        <span class="side-item-label">Notifications</span>
-        <span class="nav-badge sidebar-notif-chip" data-notif-chip data-live-chip="notifications"
-              {% if not notifications_count %}hidden{% endif %}>{{ notifications_count or 0 }}</span>
-      </button>
-      {% endif %}
-      {% if current_user.is_admin() %}
-      {#- The chips always render (hidden at 0) so the /_live/counts poller
-          can reveal, update and hide each one, and the group, without a
-          reload. data-live-chip-group lists the keys it sums. -#}
-      {%- set _watchtower_total = (pending_access_count or 0) + (locked_accounts_count or 0) + (recovery_contacts_abuse_count or 0) -%}
-      <a class="side-item{% if 'watchtower' in _ep %} is-active{% endif %}" href="{{ url_for('main.watchtower') }}"
-         title="Security, access requests, deletions and user activity">
-        <span class="side-item-icon" aria-hidden="true">{{ icon('shield') }}</span>
-        <span class="side-item-label">Watchtower</span>
-        <span class="side-item-chips" data-live-chip-group="recovery_contacts_abuse pending_access locked_accounts"
-              aria-label="{{ _watchtower_total }} item{{ 's' if _watchtower_total != 1 else '' }} need attention"
-              {% if not _watchtower_total %}hidden{% endif %}>
-          <span class="nav-badge nav-badge-danger" data-live-chip="recovery_contacts_abuse" title="Flagged Recovery Contacts requests" {% if not recovery_contacts_abuse_count %}hidden{% endif %}>{{ recovery_contacts_abuse_count or 0 }}</span>
-          <span class="nav-badge nav-badge-warn" data-live-chip="pending_access" title="Pending access requests" {% if not pending_access_count %}hidden{% endif %}>{{ pending_access_count or 0 }}</span>
-          <span class="nav-badge" data-live-chip="locked_accounts" title="Locked accounts" {% if not locked_accounts_count %}hidden{% endif %}>{{ locked_accounts_count or 0 }}</span>
-        </span>
-      </a>
-      {% endif %}
-      {% if _fe_on %}
-      <div class="side-item-row">
-        {% if _can_fe %}
-        <a class="side-item{% if _ep.startswith('main.frontend_') and not _ep.startswith('main.frontend_form_submission') %} is-active{% endif %}" href="{{ url_for('main.frontend_dashboard') }}"
-           title="The public website's admin">
-          <span class="side-item-icon" aria-hidden="true">{{ icon('layout-grid') }}</span>
-          <span class="side-item-label">Web Frontend</span>
-        </a>
-        {% else %}
-        <span class="side-item is-static" title="{{ 'The public website is live; admins manage it' if _fe_live else 'The public website; admins manage it' }}">
-          <span class="side-item-icon" aria-hidden="true">{{ icon('layout-grid') }}</span>
-          <span class="side-item-label">Web Frontend</span>
-          {% if not _show_view %}<span class="side-live-dot{% if _fe_live %} is-live{% endif %}" aria-label="{{ 'Live' if _fe_live else 'Off' }}"></span>{% endif %}
-        </span>
-        {% endif %}
-        {% if _show_view %}
-        <a class="side-item-end" href="{{ url_for('frontend.index') }}" target="_blank" rel="noopener"
-           title="{{ 'Open the public site in a new tab. It is live, visible to everyone.' if _fe_live else 'Open the public site in a new tab. It is off, visible only to signed-in admins and frontend editors.' }}"
-           aria-label="Open the public site ({{ 'live' if _fe_live else 'off' }})">
-          <span class="side-live-dot{% if _fe_live %} is-live{% endif %}" aria-hidden="true"></span>
-          {{ icon('external-link') }}
-        </a>
-        {% endif %}
-      </div>
-      {% endif %}
     </div>
     <nav id="sidebar-nav">
       {% include "_sidebar_nav.html" %}
@@ -1114,7 +1129,7 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="data-card-head">
               {{ icon('panel-left') }}
-              <span>Sidebar layout {% call chip('Sidebar layout') %}The order of the sections and rows in the sidebar, and its external links. Dashboard, Watchtower and Web Frontend stay at the top and aren't part of this list. A to Z and Z to A sort the rows inside each section by name; Manual keeps the order you drag them into. External links save as soon as they are dropped; the rest saves with the Save button.{% endcall %}</span>
+              <span>Sidebar layout {% call chip('Sidebar layout') %}The order of the sections and rows in the sidebar, and its external links. Dashboard and the tool buttons under the logo stay at the top and aren't part of this list. A to Z and Z to A sort the rows inside each section by name; Manual keeps the order you drag them into. External links save as soon as they are dropped; the rest saves with the Save button.{% endcall %}</span>
               <div class="data-card-head-actions">
                 <button type="submit" class="btn btn-primary">Save sidebar order</button>
               </div>
@@ -3114,9 +3129,13 @@
     if (tabBtn) tabBtn.click();
   });
 
-  // Sidebar Search button (and any other) toggle the modal open.
-  document.querySelectorAll('[data-open-search]').forEach(el =>
-    el.addEventListener('click', e => { e.preventDefault(); openSearch(); }));
+  // The sidebar dock's Search button (and any other) opens the modal.
+  // Delegated, so a button swapped in by tspSwapPage works too.
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-open-search]')) return;
+    e.preventDefault();
+    openSearch();
+  });
 
   // Global ⌘K / Ctrl-K shortcut. Skip when focus is in another input
   // so the user's typing isn't hijacked.

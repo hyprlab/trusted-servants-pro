@@ -402,10 +402,10 @@
       if (now && next) now.replaceWith(document.importNode(next, true));
     });
   }
-  // The rows at the top of the sidebar (Dashboard, Watchtower, Web
-  // Frontend) follow the modules that are on and which page is open.
+  // The sidebar's tool dock and Dashboard row follow the modules that
+  // are on and which page is open.
   function swapPinned(doc) {
-    swapParts(doc, [".sidebar > .side-top"]);
+    swapParts(doc, [".sidebar > .side-dock", ".sidebar .side-top"]);
   }
   async function fetchPage(url) {
     const r = await fetch(url, { credentials: "same-origin" });
@@ -3139,6 +3139,25 @@
       const n = counts[key] | 0;
       document.querySelectorAll('[data-live-chip="' + key + '"]')
               .forEach(el => setChip(el, n));
+      // A chip's word ("pending" in the Watchtower tooltip) goes with it.
+      document.querySelectorAll('[data-live-chip-label="' + key + '"]')
+              .forEach(el => { el.hidden = !n; });
+    });
+    // Sum chips (the Watchtower pip in the sidebar dock) show the total of
+    // their keys, colored by the first key present: "key:tone" pairs, most
+    // urgent first.
+    document.querySelectorAll("[data-live-chip-sum]").forEach(el => {
+      const pairs = (el.getAttribute("data-live-chip-sum") || "")
+                      .split(/\s+/).filter(Boolean).map(p => p.split(":"));
+      let total = 0, tone = "";
+      pairs.forEach(([k, t]) => {
+        const n = counts[k] | 0;
+        total += n;
+        if (n && !tone) tone = t || "";
+      });
+      ["danger", "warn", "muted"].forEach(t =>
+        el.classList.toggle("nav-badge-" + t, t === (tone || "muted")));
+      setChip(el, total);
     });
     // Group wrappers (the Watchtower quicknav chips) reveal themselves when the
     // sum of their listed keys is non-zero and mirror that total in aria-label.

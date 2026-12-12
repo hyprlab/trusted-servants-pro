@@ -6,6 +6,14 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Changed
+
+- The sidebar's Search, Notifications, Watchtower and Web Frontend rows become a tool dock under the logo (`.side-dock` in base.html), pinned outside the scroll area, in the account card's look (shared rule with `.user-card`). The buttons are `.icon-btn.side-dock-btn` with an immediate tooltip (`.side-dock-tip`, the `.help-tooltip` look). Web Frontend is a joined pair: its admin and the public site with the live dot. Counts are corner pips; Watchtower's pip is the total (`data-live-chip-sum`, colored by the most urgent kind) and its tooltip lists each kind (`data-live-chip-label`). Dashboard stays a row.
+
+### Fixed
+
+- tspSwapPage now refreshes the top of the sidebar: its selector (`.sidebar > .side-top`) never matched, since the rows sit inside `.sidebar-scroll`. The Search button's click is delegated so a swapped-in button opens the search.
+
 ## [3.14.0] — 2026-12-12
 
 ### Added

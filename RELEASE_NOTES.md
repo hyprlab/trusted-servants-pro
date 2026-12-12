@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+Changes:
+
+- sidebar Search, Notifications, Watchtower and Web Frontend as icon buttons in one card under the logo
+
 ## 3.14.0 — 2026-12-12 (latest)
 
 New features:
