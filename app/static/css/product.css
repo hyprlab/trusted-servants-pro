@@ -74,13 +74,14 @@ html.pp { scroll-behavior: smooth; scroll-padding-top: 80px; }
   html.pp { scrollbar-width: thin; scrollbar-color: var(--line-2) var(--bg); }
 }
 
-/* The link preview card's backdrop: an isometric grid (lines at 30°, 150°
-   and 90°) on a pale wash, faded out toward the edges. */
+/* The link preview card's backdrop: its isometric grid, diamonds drawn
+   by lines at a 2:1 slope (about 27°) with no verticals, 108 by 54px as
+   on the card, on a pale wash faded out toward the edges. */
 .pp-isogrid {
   position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background-color: var(--tint);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='55.426' height='32' viewBox='0 0 55.426 32'%3E%3Cg fill='none' stroke='%23dde3f0' stroke-width='1'%3E%3Cpath d='M0 0L55.426 32M0 32L55.426 0M0 0V32M27.713 0V32'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 55.426px 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='108' height='54' viewBox='0 0 108 54'%3E%3Cg fill='none' stroke='%23dde3f0' stroke-width='1'%3E%3Cpath d='M0 0L108 54M0 54L108 0'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 108px 54px;
   background-position: center top;
 }
 .pp-isogrid::after {
