@@ -179,8 +179,36 @@
     const nowCollapsed = !state[key];
     if (nowCollapsed) state[key] = true; else delete state[key];
     writeCollapsed(state);
-    applySidebarSectionState();
+    btn.setAttribute("aria-expanded", nowCollapsed ? "false" : "true");
+    const items = document.getElementById(btn.getAttribute("aria-controls"));
+    if (items) slideSection(items, nowCollapsed);
   });
+  // Slide a section's rows open or shut. A click mid-slide reverses from
+  // where the rows are. Only the height clips (overflow-y: clip), so the
+  // current page's bar beside its row stays visible while it moves.
+  function slideSection(items, collapse) {
+    const from = items.getBoundingClientRect().height;
+    if (items._tspSlide) { items._tspSlide.cancel(); items._tspSlide = null; }
+    if (!items.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      items.hidden = collapse;
+      return;
+    }
+    items.hidden = false;
+    const to = collapse ? 0 : items.scrollHeight;
+    items.style.overflowY = "clip";
+    const anim = items.animate(
+      [{ height: from + "px", opacity: collapse ? 1 : 0 },
+       { height: to + "px", opacity: collapse ? 0 : 1 }],
+      { duration: 220, easing: "cubic-bezier(.2, .7, .3, 1)", fill: "forwards" });
+    items._tspSlide = anim;
+    anim.onfinish = () => {
+      if (items._tspSlide !== anim) return;
+      items._tspSlide = null;
+      items.hidden = collapse;
+      items.style.overflowY = "";
+      anim.cancel();
+    };
+  }
   applySidebarSectionState();
 
   // A tooltip that a scrolling or clipping box would cut off (a list
@@ -402,10 +430,10 @@
       if (now && next) now.replaceWith(document.importNode(next, true));
     });
   }
-  // The rows at the top of the sidebar (Dashboard, Watchtower, Web
-  // Frontend) follow the modules that are on and which page is open.
+  // The sidebar's tool dock and Dashboard row follow the modules that
+  // are on and which page is open.
   function swapPinned(doc) {
-    swapParts(doc, [".sidebar > .side-top"]);
+    swapParts(doc, [".sidebar > .side-dock", ".sidebar .side-top"]);
   }
   async function fetchPage(url) {
     const r = await fetch(url, { credentials: "same-origin" });
@@ -3139,6 +3167,25 @@
       const n = counts[key] | 0;
       document.querySelectorAll('[data-live-chip="' + key + '"]')
               .forEach(el => setChip(el, n));
+      // A chip's word ("pending" in the Watchtower tooltip) goes with it.
+      document.querySelectorAll('[data-live-chip-label="' + key + '"]')
+              .forEach(el => { el.hidden = !n; });
+    });
+    // Sum chips (the Watchtower pip in the sidebar dock) show the total of
+    // their keys, colored by the first key present: "key:tone" pairs, most
+    // urgent first.
+    document.querySelectorAll("[data-live-chip-sum]").forEach(el => {
+      const pairs = (el.getAttribute("data-live-chip-sum") || "")
+                      .split(/\s+/).filter(Boolean).map(p => p.split(":"));
+      let total = 0, tone = "";
+      pairs.forEach(([k, t]) => {
+        const n = counts[k] | 0;
+        total += n;
+        if (n && !tone) tone = t || "";
+      });
+      ["danger", "warn", "muted"].forEach(t =>
+        el.classList.toggle("nav-badge-" + t, t === (tone || "muted")));
+      setChip(el, total);
     });
     // Group wrappers (the Watchtower quicknav chips) reveal themselves when the
     // sum of their listed keys is non-zero and mirror that total in aria-label.

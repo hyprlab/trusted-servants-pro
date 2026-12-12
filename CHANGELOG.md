@@ -6,6 +6,19 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [3.14.1] — 2026-12-12
+
+### Changed
+
+- The sidebar's Search, Notifications, Watchtower and Web Frontend rows become a tool dock under the logo (`.side-dock` in base.html), pinned outside the scroll area, in the account card's look (shared rule with `.user-card`). The buttons are `.icon-btn.side-dock-btn`, equal width (one flex share each, the pair two, no padding or border) with a light divider in each gap, and an immediate tooltip (`.side-dock-tip`, the `.help-tooltip` look). Web Frontend is a joined pair for admins only: its admin and the public site with the live dot. Other roles get only a link to the public site, while it is live (they previously saw a non-clickable Web Frontend row). Counts are corner pips; Watchtower's pip is the total (`data-live-chip-sum`, colored by the most urgent kind) and its tooltip lists each kind (`data-live-chip-label`). Dashboard stays a row.
+
+- Sidebar dividers removed: the section headings' `border-top` and the rule under the Dashboard row; spacing alone sets sections apart. Section labels line up with the rows' icons (the heading buttons lose their default side padding).
+- Sidebar sections slide open and shut (`slideSection` in app.js: a 220ms Web Animations height and opacity slide, `overflow-y: clip` so the current page's bar isn't cut, reversible mid-slide, instant with reduced motion).
+
+### Fixed
+
+- tspSwapPage now refreshes the top of the sidebar: its selector (`.sidebar > .side-top`) never matched, since the rows sit inside `.sidebar-scroll`. The Search button's click is delegated so a swapped-in button opens the search.
+
 ## [3.14.0] — 2026-12-12
 
 ### Added
