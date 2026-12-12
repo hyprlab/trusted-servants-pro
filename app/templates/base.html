@@ -303,20 +303,20 @@
       <a class="sidebar-footer-img-link" id="sidebar-footer-link" href="{{ _furl or '#' }}" target="_blank" rel="noopener"{% if not _flogo %} hidden{% endif %}>
         <img id="sidebar-footer-logo" src="{{ url_for('public.site_footer_logo') if _flogo else '' }}" alt=""{% if _fw %} style="width: {{ _fw }}px"{% endif %}>
       </a>
-      <div class="user-chip">
-        <div class="avatar">{{ current_user.username[:1].upper() }}</div>
-        <div class="user-chip-name" title="{{ current_user.username }}">
-          <div class="u-name">{{ current_user.username }}</div>
-          <div class="u-role">{{ current_user.role.replace('_', ' ') }}</div>
-        </div>
-        <button type="button" class="icon-btn icon-btn-inline" data-open-modal="settings-modal" title="Settings" aria-label="Settings">{{ icon('settings') }}</button>
-      </div>
-      <div class="footer-actions">
-        <button type="button" class="icon-btn" data-open-modal="pic-help-modal" title="Need help?" aria-label="Need help?">{{ icon('help-circle') }}</button>
-        <button type="button" class="icon-btn" id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">
-          <span class="theme-icon-light">{{ icon('sun') }}</span><span class="theme-icon-dark">{{ icon('moon') }}</span>
+      {# The account, as a card: who is signed in (opens Settings), then
+         Settings and Sign out. Light or dark lives in Settings >
+         Appearance, and Need help? in the Settings list. #}
+      {% set _who = current_user.name or current_user.username %}
+      <div class="user-card">
+        <button type="button" class="user-card-who" data-open-modal="settings-modal" title="Settings">
+          <span class="avatar">{{ _who[:1].upper() }}</span>
+          <span class="user-card-meta">
+            <span class="user-card-name">{{ _who }}</span>
+            <span class="user-card-email">{{ current_user.email or current_user.role.replace('_', ' ')|capitalize }}</span>
+          </span>
         </button>
-        <a class="icon-btn" href="{{ url_for('auth.logout') }}" title="Sign out" aria-label="Sign out">{{ icon('log-out') }}</a>
+        <button type="button" class="icon-btn user-card-btn" data-open-modal="settings-modal" title="Settings" aria-label="Settings">{{ icon('settings') }}</button>
+        <a class="icon-btn user-card-btn" href="{{ url_for('auth.logout') }}" title="Sign out" aria-label="Sign out">{{ icon('log-out') }}</a>
       </div>
     </div>
   </aside>
@@ -415,6 +415,7 @@
       ]),
       ('', [
         ('about', 'About', 'info', True),
+        ('help', 'Need help?', 'help-circle', True),
       ]),
     ] %}
     <nav class="settings-nav" aria-label="Settings sections">
@@ -428,7 +429,12 @@
         {% if _visible %}
         {% if group %}<div class="settings-nav-group" role="presentation">{{ group }}</div>{% else %}<div class="settings-nav-sep" role="presentation"></div>{% endif %}
         {% for key, label, ic, _everyone in _visible %}
+        {% if key == 'help' %}
+        {# Not a pane: opens the Need help? dialog over Settings. #}
+        <button type="button" class="settings-tab" data-open-modal="pic-help-modal">
+        {% else %}
         <button type="button" class="settings-tab{% if key == 'appearance' %} active{% endif %}" data-tab="{{ key }}" role="tab" aria-selected="{{ 'true' if key == 'appearance' else 'false' }}">
+        {% endif %}
           <span class="settings-tab-icon" aria-hidden="true">{{ icon(ic) }}</span>
           <span class="settings-tab-label">{{ label }}</span>
           <span class="settings-tab-chev" aria-hidden="true">{{ icon('chevron-right') }}</span>
@@ -459,7 +465,7 @@
         <section class="card data-card">
           <div class="data-card-head">
             {{ icon('sun') }}
-            <span>Appearance {% call chip('Appearance') %}How the portal looks for your account, on any device you sign in from. Follow system matches your device's light or dark setting and switches with it. The sun and moon button at the foot of the sidebar switches too.{% endcall %}</span>
+            <span>Appearance {% call chip('Appearance') %}How the portal looks for your account, on any device you sign in from. Follow system matches your device's light or dark setting and switches with it.{% endcall %}</span>
           </div>
           <div class="ds-seg-btns theme-mode" role="radiogroup" aria-label="Light or dark">
             <button type="button" role="radio" aria-checked="false" data-theme-pref-value="system">{{ icon('monitor') }}Follow system</button>

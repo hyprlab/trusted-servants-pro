@@ -2830,31 +2830,42 @@ button.sidebar-section-toggle[aria-expanded="false"] .sidebar-section-chevron {
 #sidebar-nav > .sidebar-section-toggle:first-child { border-top: 0; margin-top: 2px; padding-top: 2px; }
 .sidebar-section-items { display: flex; flex-direction: column; gap: var(--gap-3xs); }
 .sidebar-section-items[hidden] { display: none; }
-.sidebar-footer { flex: 0 0 auto; padding-top: 14px; border-top: 1px solid var(--border);
+.sidebar-footer { flex: 0 0 auto; padding-top: 12px;
   /* The footer lives inside the fixed-width sidebar; ensure long content
-     (extra-long usernames in particular) can't push the footer past the
+     (extra-long names in particular) can't push the footer past the
      sidebar edge or escape into the main content column. */
   min-width: 0; overflow: hidden; }
-.user-chip { display: flex; gap: var(--gap-md); align-items: center; padding: 6px 4px;
-  min-width: 0; }
 .avatar {
   width: 34px; height: 34px; border-radius: 50%;
   background: linear-gradient(135deg, var(--brand), var(--brand-2));
   color: #fff; display: grid; place-items: center; font-weight: 700;
   flex: 0 0 auto;
 }
-/* Username + role text column. ``min-width: 0`` (declared further
-   down on .user-chip-name) lets the flex child shrink below its
-   intrinsic content width so ellipsis can engage. The button to the
-   right keeps its natural size; long usernames are clipped, not
-   wrapped, with the full value surfaced via title= on hover. */
+/* A name over a smaller muted line (role, detail), clipped with an
+   ellipsis rather than wrapped; the parent needs ``min-width: 0``. */
 .u-name { font-weight: 600; font-size: var(--fs-sm);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   max-width: 100%; }
 .u-role { font-size: var(--fs-2xs); color: var(--muted); text-transform: capitalize;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   max-width: 100%; }
-.footer-actions { display: flex; gap: var(--gap-xs); margin-top: 10px; }
+/* The account at the sidebar's foot, a card as in Room and Flaq: who is
+   signed in (the name and email ellipsize, the full value is in Settings),
+   then the Settings and Sign out buttons. */
+.user-card { display: flex; align-items: center; gap: var(--gap-2xs); min-width: 0; padding: 8px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-2xl); }
+.user-card-who { display: flex; align-items: center; gap: var(--gap-md); flex: 1 1 auto; min-width: 0; padding: 2px;
+  border: 0; border-radius: var(--r-md); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+  transition: background 120ms ease; }
+.user-card-who:hover { background: var(--hover); }
+.user-card .avatar { width: 36px; height: 36px; border-radius: 26%; font-size: var(--fs-sm); }
+.user-card-meta { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.user-card-name, .user-card-email { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-card-name { font-size: var(--fs-sm); font-weight: 600; }
+.user-card-email { font-size: var(--fs-xs); color: var(--muted); }
+.icon-btn.user-card-btn { flex: 0 0 auto; width: 34px; border-color: transparent; background: transparent;
+  color: var(--muted); font-size: var(--fs-lg); }
+.icon-btn.user-card-btn:hover { background: var(--hover); color: var(--text); }
 
 .icon { width: 1em; height: 1em; display: inline-block; vertical-align: -0.15em;
   flex: 0 0 auto; }
@@ -2870,9 +2881,6 @@ button.sidebar-section-toggle[aria-expanded="false"] .sidebar-section-chevron {
   text-decoration: none; font-size: var(--fs-sm);
 }
 .icon-btn:hover { background: var(--brand-soft); }
-.theme-icon-light, .theme-icon-dark { display: none; }
-[data-theme="light"] .theme-icon-dark { display: inline; }
-[data-theme="dark"] .theme-icon-light { display: inline; }
 
 /* Spacing, set once for every screen. --content-px is the space around
    the page's content and between laid-out columns (--layout-gap: a list's
@@ -4997,22 +5005,21 @@ form.hide-zoom .zoom-only, form.hide-zoom .zoom-only-field { display: none; }
 #ts-import-wizard-modal .modal-panel { height: calc(100vh - 10vh); max-width: 1180px; }
 #ts-import-frame { flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; border: 0; background: var(--panel); }
 #settings-modal .settings-body { flex: 1 1 auto; height: auto; min-height: 0; }
-.user-chip-name { flex: 1; min-width: 0; }
-.icon-btn-inline { width: 40px; height: 40px; flex: 0 0 auto; font-size: var(--fs-xl); }
-.settings-nav { --side-gutter: 10px; flex: 0 0 236px; display: flex; flex-direction: column; min-height: 0;
+/* Same width, gutter and row padding as the main sidebar (.sidebar, .side-item). */
+.settings-nav { --side-gutter: 14px; flex: 0 0 var(--sidebar-w); display: flex; flex-direction: column; min-height: 0;
   background: var(--panel-2); border-right: 1px solid var(--border); }
 .settings-nav-head { display: flex; align-items: center; justify-content: space-between;
-  gap: var(--gap-sm); flex-shrink: 0; min-height: 61px; padding: 14px 18px; box-sizing: border-box; }
+  gap: var(--gap-sm); flex-shrink: 0; min-height: 61px; padding: 14px calc(var(--side-gutter) + 12px); box-sizing: border-box; }
 .settings-nav-head h2 { font-size: var(--fs-lg); font-weight: 700; }
 .settings-nav-close { display: none; }
 .settings-tabs { display: flex; flex-direction: column; gap: var(--gap-3xs); flex: 1 1 auto;
   min-height: 0; padding: 0 var(--side-gutter) 16px; overflow-y: auto; overflow-x: hidden; }
-.settings-nav-group { padding: 14px 10px 6px; font-size: var(--fs-2xs); font-weight: 700;
+.settings-nav-group { padding: 14px 12px 6px; font-size: var(--fs-2xs); font-weight: 700;
   letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .settings-nav-group:first-child { padding-top: 4px; }
-.settings-nav-sep { height: 1px; margin: 10px; background: var(--border); }
+.settings-nav-sep { height: 1px; margin: 10px 12px; background: var(--border); }
 .settings-tab { display: flex; align-items: center; gap: var(--gap-md); width: 100%;
-  padding: 8px 10px; border: 0; border-radius: var(--r-md); background: none;
+  padding: 9px 12px; border: 0; border-radius: var(--r-md); background: none;
   font: inherit; font-size: var(--fs-base); font-weight: 600; line-height: 1.3;
   color: var(--muted); text-align: left; cursor: pointer;
   /* Same as the main sidebar's current page: bold, with a bar on the left (inside the list's side padding, so its clip doesn't cut it). */

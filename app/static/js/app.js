@@ -64,10 +64,6 @@
     const b = e.target.closest("[data-theme-pref-value]");
     if (b) saveTheme(b.dataset.themePrefValue);
   });
-  const sidebarToggle = document.getElementById("theme-toggle");
-  if (sidebarToggle) sidebarToggle.addEventListener("click", () => {
-    saveTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
-  });
   // Signed in but never chosen on the account: keep what this browser
   // had (an old theme becomes light or dark) by saving it once.
   if (!root.dataset.themePref && window.tspUser && window.tspUser.role) {
@@ -847,7 +843,7 @@
   // Settings modal tabs (lazy-load iframes)
   const settingsModal = document.getElementById("settings-modal");
   if (settingsModal) {
-    const tabs = settingsModal.querySelectorAll(".settings-tab");
+    const tabs = settingsModal.querySelectorAll(".settings-tab[data-tab]");
     const panes = settingsModal.querySelectorAll(".settings-pane");
     const paneTitle = settingsModal.querySelector(".settings-pane-title");
     const activate = name => {
@@ -9331,7 +9327,7 @@
 
   if (inFrame) return;
   // Picking another section leaves any page that was open.
-  settings.querySelectorAll(".settings-tab").forEach(t => t.addEventListener("click", () => {
+  settings.querySelectorAll(".settings-tab[data-tab]").forEach(t => t.addEventListener("click", () => {
     closeAll(false);
     closeFrames();
     syncFrameSub();
