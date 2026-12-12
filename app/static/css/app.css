@@ -2804,14 +2804,16 @@ body.has-fe-save-bar .fe-admin-main .form-actions { display: none; }
   text-transform: uppercase; letter-spacing: 0.06em;
   color: var(--muted); padding: 0 8px 4px;
 }
-/* The divider doubles as a collapse/expand button for its section.
-   Strip default button chrome so it visually matches the previous
-   plain-div divider, then make the whole row clickable. */
+/* A section's heading doubles as its collapse/expand button. Spacing
+   alone sets sections apart: no rule above them. */
 button.sidebar-section-toggle {
   width: 100%; display: flex; align-items: center; justify-content: space-between;
-  gap: var(--gap-sm); background: transparent; border: 0; border-top: 1px solid var(--border);
+  gap: var(--gap-sm); background: transparent; border: 0;
   font: inherit; color: inherit; text-align: left; cursor: pointer;
   border-radius: 0;
+  /* No side padding, so the label starts at the rows' icon edge and the
+     chevron ends at their right padding. */
+  padding-left: 0; padding-right: 0;
 }
 button.sidebar-section-toggle[hidden] { display: none; }
 button.sidebar-section-toggle:hover .sidebar-nav-label { color: var(--text); }
@@ -2825,9 +2827,8 @@ button.sidebar-section-toggle:focus-visible { outline: 2px solid var(--brand); o
 button.sidebar-section-toggle[aria-expanded="false"] .sidebar-section-chevron {
   transform: rotate(-90deg);
 }
-/* The first section's heading sits right under the Dashboard row, with
-   no rule above it. */
-#sidebar-nav > .sidebar-section-toggle:first-child { border-top: 0; margin-top: 2px; padding-top: 2px; }
+/* The first section's heading sits right under the Dashboard row. */
+#sidebar-nav > .sidebar-section-toggle:first-child { margin-top: 2px; padding-top: 2px; }
 .sidebar-section-items { display: flex; flex-direction: column; gap: var(--gap-3xs); }
 .sidebar-section-items[hidden] { display: none; }
 .sidebar-footer { flex: 0 0 auto; padding-top: 0;

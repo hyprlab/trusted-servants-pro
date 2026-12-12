@@ -12,6 +12,7 @@ widget.
 Changes:
 
 - sidebar Search, Notifications, Watchtower and Web Frontend as icon buttons in one card under the logo
+- sidebar sections slide open and shut, with no divider lines
 
 ## 3.14.0 — 2026-12-12 (latest)
 

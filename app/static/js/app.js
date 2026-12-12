@@ -179,8 +179,36 @@
     const nowCollapsed = !state[key];
     if (nowCollapsed) state[key] = true; else delete state[key];
     writeCollapsed(state);
-    applySidebarSectionState();
+    btn.setAttribute("aria-expanded", nowCollapsed ? "false" : "true");
+    const items = document.getElementById(btn.getAttribute("aria-controls"));
+    if (items) slideSection(items, nowCollapsed);
   });
+  // Slide a section's rows open or shut. A click mid-slide reverses from
+  // where the rows are. Only the height clips (overflow-y: clip), so the
+  // current page's bar beside its row stays visible while it moves.
+  function slideSection(items, collapse) {
+    const from = items.getBoundingClientRect().height;
+    if (items._tspSlide) { items._tspSlide.cancel(); items._tspSlide = null; }
+    if (!items.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      items.hidden = collapse;
+      return;
+    }
+    items.hidden = false;
+    const to = collapse ? 0 : items.scrollHeight;
+    items.style.overflowY = "clip";
+    const anim = items.animate(
+      [{ height: from + "px", opacity: collapse ? 1 : 0 },
+       { height: to + "px", opacity: collapse ? 0 : 1 }],
+      { duration: 220, easing: "cubic-bezier(.2, .7, .3, 1)", fill: "forwards" });
+    items._tspSlide = anim;
+    anim.onfinish = () => {
+      if (items._tspSlide !== anim) return;
+      items._tspSlide = null;
+      items.hidden = collapse;
+      items.style.overflowY = "";
+      anim.cancel();
+    };
+  }
   applySidebarSectionState();
 
   // A tooltip that a scrolling or clipping box would cut off (a list
