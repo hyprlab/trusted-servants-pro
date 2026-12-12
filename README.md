@@ -71,13 +71,9 @@ services:
 
 ## AI notice
 
-Trusted Servants Pro is built by a human maintainer working with generative AI as a development tool:
+Trusted Servants Pro is built by a human maintainer who uses generative AI as a development tool. The maintainer decides what gets built, reviews the results, tests every release and signs off on everything that ships. The app itself contains no AI and makes no requests to AI services. An admin can let an outside AI agent edit the public website over MCP; that is off unless turned on, and reaches only the Web Frontend admin.
 
-- **Code:** the large majority of the Python, JavaScript, and CSS in this repository was written with Anthropic's Claude (via Claude Code), working from the maintainer's direction. The maintainer decides what gets built, reviews the results, tests every release, and signs off on everything that ships.
-- **Text:** documentation, release notes, and in-app copy are largely AI-drafted and human-edited.
-- **The app itself contains no AI.** Trusted Servants Pro has no AI features and makes no requests to AI services, so your fellowship's documents and member data never leave your server for one. AI was used to *build* the app, not to run it. An admin can let an outside AI agent edit the public website over MCP; that is off unless turned on, and reaches only the Web Frontend admin.
-
-Bug reports and pull requests are welcome from humans and their AI tools alike; everything merged gets the same human review.
+Bug reports and pull requests are welcome whether or not AI tools were involved, and everything merged is reviewed by a person.
 
 ## License
 
