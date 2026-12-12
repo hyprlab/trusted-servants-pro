@@ -565,7 +565,13 @@
               <div class="la-preview-bg" data-la-bg></div>
               <div class="la-preview-dyn fe-dynbg-host" data-la-dyn></div>
               <canvas class="la-preview-canvas" data-la-canvas></canvas>
+              {%- set _la_flogo = (site.footer_logo_filename if site else None) %}
+              {%- if _la_flogo %}
               <div class="la-preview-inner">
+                <img src="{{ url_for('public.site_footer_logo') }}" alt="" class="login-hero-brand">
+              </div>
+              {%- endif %}
+              <div class="la-preview-foot">
                 <img src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
                 <span>Trusted Servants Pro</span>
               </div>

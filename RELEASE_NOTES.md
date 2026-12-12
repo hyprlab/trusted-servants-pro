@@ -22,6 +22,7 @@ Changes:
 - account card at the foot of the sidebar; light or dark moves to Settings, Need help? to the Settings list
 - wider Settings list, spaced like the sidebar
 - Hyprlab icon removed from the sign-in screen
+- fellowship logo in the middle of the sign-in panel, in its own colors; app name along the bottom
 
 Fixes:
 

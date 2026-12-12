@@ -10,7 +10,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 - Login screen background types (`SiteSetting.login_bg_mode`): `wave` (the existing login_fx.js wave, now 2-5 colors), `gradient` (linear, radial or conic CSS gradient with angle, center, shape and repeat, `login_bg_gradient_json`), `solid` and `dynbg` (the shared dynamic-background picker, `login_bg_dynamic_key` + `login_bg_dynbg_config_json`). Each type keeps its own settings. A NULL mode reads the old `login_bg_colors` / `login_bg_color` as before.
 - Login particle color and opacity (`login_particle_color`, `login_particle_opacity`), through login_fx.js's existing `color` / `opacity` options.
-- The login panel's title, Request Access button and SVG footer logo turn near-black when the background is light (`login_bg.ink_class`, mirrored in the Settings preview): white is kept until its contrast falls below 3:1, a luminance of 0.30. Wave, gradient and solid use the mean luminance of their colors; a dynamic background is estimated per theme mode from the page color, its palette, the recipe's coverage and color fill, so it can flip with light and dark mode (`on-light-lt` / `on-light-dk`).
+- The login panel's title and Request Access button turn near-black when the background is light (`login_bg.ink_class`, mirrored in the Settings preview): white is kept until its contrast falls below 3:1, a luminance of 0.30. Wave, gradient and solid use the mean luminance of their colors; a dynamic background is estimated per theme mode from the page color, its palette, the recipe's coverage and color fill, so it can flip with light and dark mode (`on-light-lt` / `on-light-dk`).
 
 ### Changed
 
@@ -19,6 +19,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - The sidebar footer is an account card (`.user-card`): avatar, name and email (opens Settings), Settings and Sign out. The sun and moon toggle is gone (Settings > Appearance has light, dark and follow system); Need help? is the last item in the Settings list.
 - The Settings list (`.settings-nav`) takes the sidebar's width (`--sidebar-w`), side gutter and row padding.
 - The Hyprlab icon is removed from the sign-in screen's footer, leaving the version; `static/img/icon_hyprlab.png` is deleted.
+- The sign-in panel (`_login_hero.html`) swaps its logos: the fellowship logo from Settings > Branding sits in the middle above Request Access, up to 195 by 90px and no longer recolored white, and the app icon with "Trusted Servants Pro" runs in one line along the bottom. The Login Screen preview follows.
 
 ### Fixed
 

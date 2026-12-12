@@ -4515,26 +4515,26 @@ html.login-fade-in body { animation: login-page-fade-in 650ms ease-out both; }
    background, near-black on a light one. app/login_bg.py (and the
    preview script) add on-light, or on-light-lt / on-light-dk when a
    dynamic background is light in only one theme mode. */
-.login-hero, .la-preview { --hero-ink: #fff; --hero-ink-inv: #0b1220; --hero-brand-filter: brightness(0) invert(1); }
+.login-hero, .la-preview { --hero-ink: #fff; --hero-ink-inv: #0b1220; }
 .login-hero.on-light, .la-preview.on-light,
 html:not([data-theme="dark"]) .login-hero.on-light-lt, html:not([data-theme="dark"]) .la-preview.on-light-lt,
 html[data-theme="dark"] .login-hero.on-light-dk, html[data-theme="dark"] .la-preview.on-light-dk {
-  --hero-ink: #0b1220; --hero-ink-inv: #fff; --hero-brand-filter: brightness(0); }
+  --hero-ink: #0b1220; --hero-ink-inv: #fff; }
 .login-hero { position: relative; background: linear-gradient(135deg, #0a3eb5 0%, #1153e7 55%, #2e6bff 100%);
   color: var(--hero-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 32px; overflow: hidden; }
 .login-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
 /* dynbg.css makes a host's children position: relative; these two stay absolute. */
 .login-hero > .login-hero-bg, .login-hero > .login-hero-footer { position: absolute; }
-.login-hero-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: var(--gap-xl); text-align: center; }
-.login-hero-logo { width: 79px; max-width: 60vw; height: auto; display: block; }
-.login-hero-title { color: var(--hero-ink); font-weight: 700; font-size: var(--fs-lg); margin-bottom: 8px; }
+.login-hero-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: var(--gap-5xl); text-align: center; }
+.login-hero-logo { width: 32px; height: auto; display: block; flex: none; }
+.login-hero-title { color: var(--hero-ink); font-weight: 700; font-size: var(--fs-lg); white-space: nowrap; }
 .login-request-btn { background: var(--hero-ink); color: var(--hero-ink-inv); border: 0; border-radius: var(--r-pill);
   padding: 10px 22px; font-size: var(--fs-base); font-weight: 600; cursor: pointer;
   box-shadow: 0 4px 14px rgba(0,0,0,0.18); transition: transform 120ms ease, background 120ms ease; }
 .login-request-btn:hover { background: color-mix(in srgb, var(--hero-ink) 90%, var(--hero-ink-inv)); transform: translateY(-1px); }
-.login-hero-footer { position: absolute; bottom: 32px; left: 0; right: 0; display: flex; justify-content: center; z-index: 1; }
-.login-hero-brand { width: 100px; height: auto; display: block; }
-.login-hero-brand-white { filter: var(--hero-brand-filter); }
+.login-hero-footer { position: absolute; bottom: 32px; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: var(--gap-sm); z-index: 1; }
+/* The fellowship logo, in its own colors: as wide as a wordmark, as tall as a square badge. */
+.login-hero-brand { width: auto; height: auto; max-width: min(195px, 70%); max-height: 90px; display: block; }
 
 .login-form-pane { position: relative; display: flex; align-items: center; justify-content: center; padding: 48px 32px; background: var(--panel); }
 .login-form { width: 100%; max-width: 300px; display: flex; flex-direction: column; gap: var(--gap-2xl); }
@@ -5700,9 +5700,12 @@ body.embed .card.data-card.teams-card { border-left: 4px solid #8157f6; }
 .la-preview-dyn { z-index: 0; }
 .la-preview-dyn[hidden] { display: none; }
 .la-preview-canvas { z-index: 1; }
-.la-preview-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center;
+.la-preview-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; width: 100%;
   gap: var(--gap-sm); color: var(--hero-ink); font-weight: 700; font-size: var(--fs-sm); pointer-events: none; }
-.la-preview-inner img { width: 44px; height: auto; display: block; }
+.la-preview-inner .login-hero-brand { max-width: min(112px, 50%); max-height: 45px; }
+.la-preview-foot { position: absolute; bottom: 12px; left: 0; right: 0; z-index: 2; display: flex; align-items: center;
+  justify-content: center; gap: var(--gap-2xs); color: var(--hero-ink); font-weight: 700; font-size: var(--fs-xs); pointer-events: none; }
+.la-preview-foot img { width: 18px; height: auto; display: block; }
 .la-preview-label { position: absolute; top: 8px; left: 10px; z-index: 2; color: var(--hero-ink); opacity: 0.85;
   font-size: var(--fs-2xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
 .fe-dynbg-picker.la-type-grid, .fe-dynbg-picker.la-effect-grid { margin: 0; }

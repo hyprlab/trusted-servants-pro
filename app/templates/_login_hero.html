@@ -1,6 +1,7 @@
 {# The left panel of the sign-in, MFA challenge and MFA setup screens:
    the background chosen in Settings > Appearance > Login Screen, its
-   particle layer, the panel's content (the caller) and the footer logo.
+   particle layer, the fellowship logo (Settings > Branding) above the
+   panel's content (the caller), and the app's name along the foot.
    app/login_bg.py resolves the settings; js/login_hero.js paints the
    wave and starts the particles. #}
 {% macro login_hero() -%}
@@ -21,17 +22,17 @@
        {%- if lb.mode == 'wave' %} data-bg-colors="{{ lb.wave_colors | tojson | forceescape }}"{% endif %}>
   {%- if _dyn %}{% with dynbg_key=lb.dynbg_key, dynbg_config=lb.dynbg_config %}{% include "frontend/_dynbg_apply.html" %}{% endwith %}{% endif %}
   <canvas class="login-hero-bg" aria-hidden="true"></canvas>
+  {%- set _flogo = (site.footer_logo_filename if site else None) %}
   <div class="login-hero-inner">
-    <img class="login-hero-logo" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="Trusted Servants Pro">
-    <div class="login-hero-title">Trusted Servants Pro</div>
+    {%- if _flogo %}
+    <img src="{{ url_for('public.site_footer_logo') }}" alt="" class="login-hero-brand">
+    {%- endif %}
     {{ caller() if caller }}
   </div>
-  {%- set _flogo = (site.footer_logo_filename if site else None) %}
-  {%- if _flogo %}
   <div class="login-hero-footer">
-    <img src="{{ url_for('public.site_footer_logo') }}" alt="" class="login-hero-brand{% if _flogo.lower().endswith('.svg') %} login-hero-brand-white{% endif %}">
+    <img class="login-hero-logo" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
+    <span class="login-hero-title">Trusted Servants Pro</span>
   </div>
-  {%- endif %}
 </aside>
 <script src="{{ url_for('static', filename='js/login_fx.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/login_hero.js', v=app_build_id) }}"></script>
