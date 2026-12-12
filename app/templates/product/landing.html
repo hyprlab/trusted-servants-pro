@@ -4,7 +4,7 @@
    fellowship site's base), laid out like the other Hyprlab sites: a hero
    with the floating app icon over the link preview card's grid, a window
    peeking up beneath it, feature cards with color tiles, a gallery, the install steps and the shared footer. -#}
-{%- from "product/_macros.html" import source_links -%}
+{%- from "product/_macros.html" import source_links, brand_icon -%}
 {%- macro tick() -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{%- endmacro -%}
 {%- macro arrow() -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>{%- endmacro -%}
 {%- macro feature_icon(name) -%}
@@ -304,11 +304,23 @@ services:
           </ol>
         </div>
       </div>
+    </div>
+  </section>
 
-      <div class="pp-section-head pp-center pp-ai-notice pp-reveal">
-        <h2>Built with AI, <span class="pp-grad">shipped by a human</span>.</h2>
-        <p>Trusted Servants Pro is built by a human maintainer who uses generative AI as a development tool. The maintainer decides what gets built, reviews the results, tests every release and signs off on everything that ships. The app itself contains no AI and makes no requests to AI services. An admin can let an outside AI agent edit the public website over MCP; that is off unless turned on, and reaches only the Web Frontend admin.</p>
-        <p>Bug reports and pull requests are welcome whether or not AI tools were involved, and everything merged is reviewed by a person.</p>
+  <!-- open source -->
+  <section class="pp-section pp-oss" id="open-source">
+    <div class="pp-wrap">
+      <div class="pp-section-head pp-center pp-reveal">
+        <div class="pp-oss-mark">{{ brand_icon('github') }}</div>
+        <h2>Free &amp; <span class="pp-grad">open source</span>.</h2>
+        <p>Trusted Servants Pro is released under the <a href="https://github.com/hyprlab/trusted-servants-pro/blob/main/LICENSE" target="_blank" rel="noopener">GNU AGPLv3</a>.</p>
+        <p class="pp-after-head"><a class="pp-btn pp-btn-ghost pp-btn-lg" href="https://github.com/hyprlab/trusted-servants-pro" target="_blank" rel="noopener">{{ brand_icon('github') }}View source code</a></p>
+      </div>
+
+      <div class="pp-section-head pp-center pp-ai-notice pp-reveal" id="ai-notice">
+        <h3>Built with AI, shipped by a human</h3>
+        <p>Trusted Servants Pro is built by a human maintainer who uses generative AI as a development tool. The maintainer decides what gets built, reviews the results, tests every release and signs off on everything that ships. The app itself contains no AI and makes no requests to AI services. An admin can let an outside AI agent edit the public website over MCP; that is off unless turned on, and reaches only the Web Frontend admin. <a href="https://github.com/hyprlab/trusted-servants-pro#ai-notice" target="_blank" rel="noopener">Read the full AI&nbsp;notice&nbsp;→</a></p>
+        <p>Bug reports and pull requests are welcome whether or not AI tools were involved, and everything merged is reviewed by a person. <a href="https://github.com/hyprlab/trusted-servants-pro/pulls" target="_blank" rel="noopener">Open a pull&nbsp;request&nbsp;→</a></p>
       </div>
     </div>
   </section>
