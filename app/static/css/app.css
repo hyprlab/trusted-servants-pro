@@ -2825,8 +2825,8 @@ button.sidebar-section-toggle:focus-visible { outline: 2px solid var(--brand); o
 button.sidebar-section-toggle[aria-expanded="false"] .sidebar-section-chevron {
   transform: rotate(-90deg);
 }
-/* The first section's heading sits right under the rows at the top,
-   which already end in a rule. */
+/* The first section's heading sits right under the Dashboard row, with
+   no rule above it. */
 #sidebar-nav > .sidebar-section-toggle:first-child { border-top: 0; margin-top: 2px; padding-top: 2px; }
 .sidebar-section-items { display: flex; flex-direction: column; gap: var(--gap-3xs); }
 .sidebar-section-items[hidden] { display: none; }
@@ -4322,7 +4322,7 @@ input[type="file"]::-webkit-file-upload-button {
    Watchtower as icon buttons, then Web Frontend as a pair (its admin, the
    public site). Each button names itself in a tooltip. Below it, in the
    scroll area, the Dashboard row, styled like the nav links (same size,
-   hover and current-page bar), set off from the nav by a rule. ── */
+   hover and current-page bar), with no rule between it and the nav. ── */
 .side-dock { flex: 0 0 auto; position: relative; z-index: 2; display: flex; align-items: center; gap: var(--gap-xs);
   margin: 0 0 var(--gap-sm); }
 .icon-btn.side-dock-btn { position: relative; min-width: 0; padding: 0; border: 0; font-family: inherit; border-radius: var(--r-lg); transition: background 120ms ease, color 120ms ease; }
@@ -4365,7 +4365,7 @@ input[type="file"]::-webkit-file-upload-button {
 .side-dock-tip-note[hidden] { display: none; }
 @media (hover: none) { .side-dock-btn:hover .side-dock-tip { opacity: 0; } }
 .side-top { flex: 0 0 auto; display: flex; flex-direction: column; gap: var(--gap-3xs);
-  margin: 2px 0 6px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  margin: 2px 0 6px; padding-bottom: 10px; }
 .side-item { position: relative; display: flex; align-items: center; gap: var(--gap-md); width: 100%; min-width: 0;
   padding: 9px 12px; border: 0; border-radius: var(--r-md); background: none; color: var(--text);
   font: inherit; font-weight: 500; line-height: 1.3; text-align: left; text-decoration: none; cursor: pointer;
