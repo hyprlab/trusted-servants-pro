@@ -520,7 +520,7 @@
               <div class="branding-fields">
                 <label>Replace image<input type="file" name="footer_logo" accept="image/*" id="branding-file-input"></label>
                 <label>Link URL<input type="url" name="footer_logo_url" value="{{ (site.footer_logo_url if site else '') or '' }}" placeholder="https://example.com"></label>
-                <label class="check branding-clear-label"{% if not (site and site.footer_logo_filename) %} hidden{% endif %}><input type="checkbox" name="clear_logo" value="1"><span>Remove custom logo (restore default)</span></label>
+                <label class="check branding-clear-label"{% if not (site and site.footer_logo_filename) %} hidden{% endif %}><input type="checkbox" name="clear_logo" value="1"><span>Remove the logo (the sidebar shows TS Pro instead)</span></label>
               </div>
             </div>
             <div class="data-card-actions">
