@@ -26,10 +26,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Documentation{% endblock %} · Trusted Servants Pro</title>
   <meta name="description" content="{% block meta_desc %}Guides and how-tos for installing, configuring, and operating Trusted Servants Pro.{% endblock %}">
-  <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}">
-  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon_tspro.png') }}">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/cantarell/cantarell-vf-latin.woff2') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/product.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.png', v=app_build_id) }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon_tspro.png', v=app_build_id) }}">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/cantarell/cantarell-vf-latin.woff2', v=app_build_id) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/product.css', v=app_build_id) }}">
 </head>
 <body class="pp">
     {% set nav_on = 'docs' %}
@@ -102,7 +102,7 @@
 
   {% include "product/_feature_request.html" %}
 
-  <script src="{{ url_for('static', filename='js/product.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='js/docs.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/product.js', v=app_build_id) }}" defer></script>
+  <script src="{{ url_for('static', filename='js/docs.js', v=app_build_id) }}" defer></script>
 </body>
 </html>

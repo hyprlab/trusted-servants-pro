@@ -8,7 +8,7 @@
     <div class="pp-foot-in">
       <div class="pp-foot-id">
         <a class="pp-foot-brand" href="{{ url_for('product.welcome') }}">
-          <img src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="" width="32" height="32">
+          <img src="{{ url_for('static', filename='img/logo_tspro.svg', v=app_build_id) }}" alt="" width="32" height="32">
           <span>Trusted Servants Pro</span>
         </a>
         <p class="pp-foot-tag">Website and admin software for recovery fellowships.</p>
@@ -23,7 +23,7 @@
       </nav>
     </div>
     <div class="pp-foot-in pp-foot-row2">
-      <a class="pp-foot-vw" href="https://hyprlab.co" target="_blank" rel="noopener">Built by <img src="{{ url_for('static', filename='img/icon_hyprlab.png') }}" alt="" width="22" height="22"><b>Hyprlab</b></a>
+      <a class="pp-foot-vw" href="https://hyprlab.co" target="_blank" rel="noopener">Built by <img src="{{ url_for('static', filename='img/icon_hyprlab.png', v=app_build_id) }}" alt="" width="22" height="22"><b>Hyprlab</b></a>
     </div>
     <div class="pp-foot-bottom">
       © {{ year }} Trusted Servants Pro · Released under the GNU AGPLv3 · The demo's fellowship, Meridian Recovery Collective, and every name, meeting and contact detail in it are made up.

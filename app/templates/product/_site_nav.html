@@ -7,7 +7,7 @@
 <header class="pp-nav" data-nav>
   <div class="pp-wrap pp-nav-in">
     <a class="pp-brand" href="{{ url_for('product.welcome') }}" aria-label="Trusted Servants Pro home">
-      <img class="pp-brand-mark" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="" width="128" height="128">
+      <img class="pp-brand-mark" src="{{ url_for('static', filename='img/logo_tspro.svg', v=app_build_id) }}" alt="" width="128" height="128">
       <span class="pp-brand-name">Trusted Servants Pro</span>
     </a>
     <nav class="pp-nav-cta" aria-label="Site">

@@ -71,5 +71,5 @@
 {% if feature_request_turnstile_sitekey %}
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=ppFrTurnstileReady" async defer></script>
 {% endif %}
-<script src="{{ url_for('static', filename='js/feature_request.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/feature_request.js', v=app_build_id) }}" defer></script>
 {% endif %}

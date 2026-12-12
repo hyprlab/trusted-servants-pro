@@ -27,7 +27,7 @@
 {%- macro shot(file, url, alt, eager=false) -%}
 <figure class="pp-browser">
   <div class="pp-window-bar"><span class="pp-dot"></span><span class="pp-dot"></span><span class="pp-dot"></span><span class="pp-window-url">{{ url }}</span></div>
-  <img src="{{ url_for('static', filename='img/product/' ~ file) }}" alt="{{ alt }}" width="1440" height="900"{% if not eager %} loading="lazy"{% endif %}>
+  <img src="{{ url_for('static', filename='img/product/' ~ file, v=app_build_id) }}" alt="{{ alt }}" width="1440" height="900"{% if not eager %} loading="lazy"{% endif %}>
 </figure>
 {%- endmacro -%}
 {%- set DEMO_SITE = '/demo' -%}
@@ -46,14 +46,14 @@
   <meta property="og:url" content="https://gettspro.com/">
   <meta property="og:title" content="Trusted Servants Pro">
   <meta property="og:description" content="Website and admin software for recovery fellowships. Self-hosted and open source.">
-  <meta property="og:image" content="https://gettspro.com{{ url_for('static', filename='img/og_tspro.jpg') }}">
+  <meta property="og:image" content="https://gettspro.com{{ url_for('static', filename='img/og_tspro.jpg', v=app_build_id) }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}">
-  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon_tspro.png') }}">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/cantarell/cantarell-vf-latin.woff2') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/product.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.png', v=app_build_id) }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon_tspro.png', v=app_build_id) }}">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/cantarell/cantarell-vf-latin.woff2', v=app_build_id) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/product.css', v=app_build_id) }}">
 </head>
 <body class="pp">
   {% include "product/_site_nav.html" %}
@@ -62,7 +62,7 @@
   <section class="pp-hero">
     <div class="pp-isogrid" aria-hidden="true"></div>
     <div class="pp-wrap pp-hero-in">
-      <div class="pp-hero-mark"><img src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="" width="128" height="128"></div>
+      <div class="pp-hero-mark"><img src="{{ url_for('static', filename='img/logo_tspro.svg', v=app_build_id) }}" alt="" width="128" height="128"></div>
       <a class="pp-pill" href="{{ REPO }}/releases/latest" target="_blank" rel="noopener">Trusted Servants Pro {{ app_version }} <span>What's new →</span></a>
       <h1>Your fellowship's website, <em>run by your trusted servants.</em></h1>
       <p class="lede">Meeting lists, a literature library, events, stories, a blog and a page builder for the public, and the admin area behind it all. One app, on your own server.</p>
@@ -191,7 +191,7 @@
           <span class="pp-builtwith-label">Built with</span>
           <div class="pp-builtwith-icons">
             {% for name, slug, url in _tech_icons %}
-            <a href="{{ url }}" target="_blank" rel="noopener" title="{{ name }}" aria-label="{{ name }}"><span class="pp-techicon" style="-webkit-mask-image:url('{{ url_for('static', filename='img/tech/' ~ slug ~ '.svg') }}');mask-image:url('{{ url_for('static', filename='img/tech/' ~ slug ~ '.svg') }}');"></span></a>
+            <a href="{{ url }}" target="_blank" rel="noopener" title="{{ name }}" aria-label="{{ name }}"><span class="pp-techicon" style="-webkit-mask-image:url('{{ url_for('static', filename='img/tech/' ~ slug ~ '.svg', v=app_build_id) }}');mask-image:url('{{ url_for('static', filename='img/tech/' ~ slug ~ '.svg', v=app_build_id) }}');"></span></a>
             {% endfor %}
           </div>
         </div>
@@ -220,7 +220,7 @@
   <section class="pp-section pp-section-tint" id="install">
     <div class="pp-wrap">
       <div class="pp-section-head pp-center pp-reveal">
-        <img class="pp-section-mark" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="" width="72" height="72">
+        <img class="pp-section-mark" src="{{ url_for('static', filename='img/logo_tspro.svg', v=app_build_id) }}" alt="" width="72" height="72">
         <h2>Install Trusted Servants Pro</h2>
         <p>One Flask app with a SQLite database. The installer sets up a production server with HTTPS, automatic updates and disk cleanup; Docker Compose runs it on any machine with Docker.</p>
       </div>
@@ -335,7 +335,7 @@ services:
   <section class="pp-final">
     <div class="pp-isogrid" aria-hidden="true"></div>
     <div class="pp-wrap pp-final-in pp-reveal">
-      <div class="pp-hero-mark pp-hero-mark-sm"><img src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="" width="128" height="128"></div>
+      <div class="pp-hero-mark pp-hero-mark-sm"><img src="{{ url_for('static', filename='img/logo_tspro.svg', v=app_build_id) }}" alt="" width="128" height="128"></div>
       <h2>Try it with a made-up fellowship.</h2>
       <p>The demo is a complete example site. Change anything you like; it resets when you leave.</p>
       <div class="pp-hero-cta">
@@ -349,6 +349,6 @@ services:
 
   {% include "product/_feature_request.html" %}
 
-  <script src="{{ url_for('static', filename='js/product.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/product.js', v=app_build_id) }}" defer></script>
 </body>
 </html>
