@@ -297,16 +297,27 @@ input[type="color"]::-moz-color-swatch { border: 0; border-radius: inherit; }
   margin: 0 calc(-1 * var(--side-gutter)); padding: 0 var(--side-gutter);
 }
 .sidebar > .sidebar-scroll::-webkit-scrollbar { width: 0; height: 0; display: none; }
-/* Rows scrolling down fade out just above the account card. The fade is
-   a mask on the scroll area (eased: most of the drop is near the card),
-   and the bottom padding lets the last row scroll clear of it. */
+/* Rows fade out at both edges of the scroll area: above the account
+   card always, and under the brand once the list has scrolled off the
+   top. app.js sets --sidebar-fade-top to the scroll offset, capped at
+   40px, on every scroll, so the top fade grows and shrinks with the list
+   and is gone the moment it reaches the top. The fades are a mask, eased
+   so most of the drop is at the edge; the bottom padding lets the last
+   row scroll clear. */
+@property --sidebar-fade-top { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .sidebar > .sidebar-scroll {
   --sidebar-fade: 40px;
   padding-bottom: 28px;
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--sidebar-fade)),
+  -webkit-mask-image: linear-gradient(to bottom,
+    transparent 0, rgba(0, 0, 0, 0.15) calc(var(--sidebar-fade-top) * 0.15),
+    rgba(0, 0, 0, 0.45) calc(var(--sidebar-fade-top) * 0.4), rgba(0, 0, 0, 0.82) calc(var(--sidebar-fade-top) * 0.7),
+    #000 var(--sidebar-fade-top), #000 calc(100% - var(--sidebar-fade)),
     rgba(0, 0, 0, 0.82) calc(100% - var(--sidebar-fade) * 0.7), rgba(0, 0, 0, 0.45) calc(100% - var(--sidebar-fade) * 0.4),
     rgba(0, 0, 0, 0.15) calc(100% - var(--sidebar-fade) * 0.15), transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--sidebar-fade)),
+  mask-image: linear-gradient(to bottom,
+    transparent 0, rgba(0, 0, 0, 0.15) calc(var(--sidebar-fade-top) * 0.15),
+    rgba(0, 0, 0, 0.45) calc(var(--sidebar-fade-top) * 0.4), rgba(0, 0, 0, 0.82) calc(var(--sidebar-fade-top) * 0.7),
+    #000 var(--sidebar-fade-top), #000 calc(100% - var(--sidebar-fade)),
     rgba(0, 0, 0, 0.82) calc(100% - var(--sidebar-fade) * 0.7), rgba(0, 0, 0, 0.45) calc(100% - var(--sidebar-fade) * 0.4),
     rgba(0, 0, 0, 0.15) calc(100% - var(--sidebar-fade) * 0.15), transparent 100%);
 }

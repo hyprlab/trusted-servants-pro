@@ -8348,11 +8348,20 @@
     // appearing), so clamp rather than trusting the stored offset.
     var max = n.scrollHeight - n.clientHeight;
     if (max > 0) n.scrollTop = Math.min(want, max);
+    syncFade();
+  }
+
+  // The top fade (app.css) follows the scroll offset, up to 40px, so it
+  // is gone the instant the list is back at the top.
+  function syncFade() {
+    var n = nav();
+    if (n) n.style.setProperty("--sidebar-fade-top", Math.min(Math.max(n.scrollTop, 0), 40) + "px");
   }
 
   var pending = false;
   document.addEventListener("scroll", function (e) {
     if (!e.target || e.target.id !== "sidebar-scroll") return;
+    syncFade();
     if (pending) return;
     pending = true;
     requestAnimationFrame(function () { pending = false; save(); });
