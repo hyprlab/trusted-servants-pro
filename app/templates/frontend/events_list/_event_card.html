@@ -43,7 +43,7 @@
       {% if _start %}
       <span class="fe-events-card-meta-row">
         <span class="fe-events-card-meta-icon" aria-hidden="true">{{ icon('clock') }}</span>
-        <span>{{ _start.strftime('%A, %b %-d') }} · {{ _start.strftime('%-I:%M %p') }}{% if _end %} – {{ _end.strftime('%-I:%M %p') }}{% endif %}</span>
+        <span>{{ event_when(_start, _end).short }}</span>
       </span>
       {% endif %}
       {% if ev.is_online %}

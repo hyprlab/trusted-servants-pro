@@ -13,9 +13,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 COPY run.py .
-# Source of truth for the in-app About modal's Release Notes (rendered
-# via app/about_docs.py). Must ship with the image so the parser at
-# /srv/app/../RELEASE_NOTES.md can find it.
+# Read by app/release_notes.py for the dashboard's What's new widget.
 COPY RELEASE_NOTES.md ./
 
 ENV FLASK_APP=run.py \

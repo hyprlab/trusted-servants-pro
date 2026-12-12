@@ -68,7 +68,7 @@
         <a class="dash-stat dash-stat--link" id="online-users-tile"
            href="{{ url_for('main.watchtower_access') }}"
            data-endpoint="{{ url_for('main.api_online_users') }}"
-           title="{% for u in online_users %}{{ u.username }} ({{ u.role }}){% if not loop.last %}, {% endif %}{% endfor %}">
+           title="{% for u in online_users %}{{ (u.name ~ " <" ~ u.email ~ ">") if u.name else u.username }} ({{ u.role }}){% if not loop.last %}, {% endif %}{% endfor %}">
           <div class="dash-stat-label">Online</div>
           <div class="dash-stat-value" data-field="online_count">{{ online_count }}</div>
           <div class="dash-stat-sub" data-field="online_label">{% if online_count == 1 %}user · last 5 min{% else %}users · last 5 min{% endif %}</div>
@@ -221,15 +221,15 @@
     {% endcall %}
   {% endif %}
 
-  {# What's New — leads with the latest release note (rendered from the
-     same RELEASE_NOTES.md the About tab uses) plus a compact history of
-     the previous few versions. The CTA deep-links into Settings → About
-     via the data-settings-tab handler in app.js so the user lands on the
-     full release-notes list. Shown to every role. #}
+  {# What's New — leads with the latest release note (rendered from
+     RELEASE_NOTES.md) plus a compact history of the previous few
+     versions. All notes opens the whole file on GitHub. Shown to every
+     role. #}
   {% if widget_key == 'release-notes' and current_user.dash_show_release_notes %}
     {%- set _rn = app_release_notes() -%}
     {% call dash_widget(key='release-notes', title="What's new",
-                         head_icon='sparkles', view_all_label='All notes', view_all_tab='about') %}
+                         head_icon='sparkles', view_all_label='All notes',
+                         view_all_url=app_links.RELEASE_NOTES_URL, view_all_external=True) %}
       {% if _rn %}
       {%- set _latest = _rn[0] -%}
       <div class="dash-relnotes">
@@ -448,7 +448,7 @@
             ('dash_show_server_metrics', ('Server' if _has_server else 'Your role'),
               ('CPU, memory, disk, load, uptime and how many people are signed in.' if _has_server else 'Your account role and what it lets you do.')),
             ('dash_show_release_notes', "What's new",
-              'The latest release note plus a button to open the full release-notes history under Settings → About.'),
+              'The latest release note plus a link to the full release notes on GitHub.'),
           ] %}
           <li class="special-page-row">
             <div class="special-page-info">

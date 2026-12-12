@@ -47,7 +47,7 @@
 {% macro dash_widget(key, title, head_icon=None,
                      view_all_url=None, view_all_label='View all',
                      badge_count=0, badge_title='', badge_key=None, wide=False,
-                     help='', view_all_tab=None) %}
+                     help='', view_all_external=False) %}
 <div class="dash-widget{% if wide %} dash-widget-wide{% endif %}"
      data-widget-key="{{ key }}">
   <section class="card data-card">
@@ -73,11 +73,9 @@
             above plus Watchtower / Notifications in base.html. -#}
         {%- elif badge_count %} <span class="nav-badge"{% if badge_title %} title="{{ badge_title }}"{% endif %}>{{ badge_count }}</span>{% endif -%}
       </span>
-      {#- view_all_tab opens that Settings tab instead of a page. -#}
-      {% if view_all_tab %}
-      <a href="#" class="link dash-widget-viewall" data-open-modal="settings-modal" data-settings-tab="{{ view_all_tab }}">{{ view_all_label }} {{ icon('chevron-right') }}</a>
-      {% elif view_all_url %}
-      <a href="{{ view_all_url }}" class="link dash-widget-viewall">{{ view_all_label }} {{ icon('chevron-right') }}</a>
+      {#- view_all_external: another site, in a new tab. -#}
+      {% if view_all_url %}
+      <a href="{{ view_all_url }}" class="link dash-widget-viewall"{% if view_all_external %} target="_blank" rel="noopener"{% endif %}>{{ view_all_label }} {{ icon('chevron-right') }}</a>
       {% endif %}
     </div>
     {{ caller() }}

@@ -946,6 +946,8 @@ def create_app():
 
     from .icons import icon as _icon
     app.jinja_env.globals["icon"] = _icon
+    from .event_dates import event_when as _event_when
+    app.jinja_env.globals["event_when"] = _event_when
 
     def _is_offsite(url):
         """True when a link leaves this site: an http(s) address on
@@ -980,13 +982,12 @@ def create_app():
     from .ipfmt import ip_display as _ip_display
     app.jinja_env.globals["ip_display"] = _ip_display
 
-    # Release-notes single source of truth. The About modal in
-    # templates/base.html and the dashboard iterate these at render time,
-    # so editing RELEASE_NOTES.md at the repo root is the only step
-    # needed to update the in-app view. See app/about_docs.py.
-    from . import about_docs as _about_docs
-    app.jinja_env.globals["app_release_notes"] = _about_docs.load_release_notes
-    app.jinja_env.globals["app_release_notes_for_line"] = _about_docs.load_release_notes_for_line
+    # The dashboard's What's new widget reads RELEASE_NOTES.md at render
+    # time, so editing that file is the only step needed to update it.
+    from . import release_notes as _release_notes, updates as _updates
+    app.jinja_env.globals["app_release_notes"] = _release_notes.load_release_notes
+    # SOURCE_URL, RELEASES_URL, ISSUES_URL and RELEASE_NOTES_URL on GitHub.
+    app.jinja_env.globals["app_links"] = _updates
 
     # Dynamic-background catalog. The admin's dynbg picker macro and
     # any future template that wants to enumerate available presets
@@ -1011,6 +1012,8 @@ def create_app():
     app.jinja_env.globals["dynbg_colors_css"] = _dynbg.colors_to_css_vars
     app.jinja_env.globals["dynbg_resolve_colors"] = _dynbg.resolve_colors
     app.jinja_env.globals["dynbg_resolve_positions"] = _dynbg.resolve_positions_css
+    from . import login_bg as _login_bg
+    app.jinja_env.globals["login_bg"] = _login_bg.resolve
     # Storage-shape (non-default only) re-encode of a decoded `modes`
     # block — the picker trigger stamps this as its JSON blob so a
     # legacy single-mode config round-trips in the per-mode shape.
@@ -1898,6 +1901,13 @@ def _migrate_sqlite(app):
                          ("login_particle_speed", "INTEGER NOT NULL DEFAULT 85"),
                          ("login_particle_size", "INTEGER NOT NULL DEFAULT 185"),
                          ("login_transition_enabled", "BOOLEAN NOT NULL DEFAULT 1"),
+                         ("login_bg_mode", "VARCHAR(16)"),
+                         ("login_bg_gradient_json", "TEXT"),
+                         ("login_bg_dynamic_key", "VARCHAR(64)"),
+                         ("login_bg_dynbg_config_json", "TEXT"),
+                         ("login_particle_color", "VARCHAR(16)"),
+                         ("login_particle_opacity", "INTEGER NOT NULL DEFAULT 100"),
+                         ("login_logo_adapt", "VARCHAR(8) NOT NULL DEFAULT 'off'"),
                          ("turnstile_enabled", "BOOLEAN NOT NULL DEFAULT 0"),
                          ("turnstile_site_key", "VARCHAR(128)"),
                          ("turnstile_secret_key_enc", "BLOB"),

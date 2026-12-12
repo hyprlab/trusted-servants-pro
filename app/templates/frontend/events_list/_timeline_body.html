@@ -29,7 +29,7 @@
         {% if _start %}
         <span class="fe-events-tl-meta-row">
           <span class="fe-events-tl-meta-icon" aria-hidden="true">{{ icon('clock') }}</span>
-          <span>{{ _start.strftime('%A') }} · {{ _start.strftime('%-I:%M %p') }}{% if ev.event_ends_at %} – {{ ev.event_ends_at.strftime('%-I:%M %p') }}{% endif %}</span>
+          <span>{{ event_when(_start, ev.event_ends_at).short_dow }}</span>
         </span>
         {% endif %}
         {% if ev.is_online %}

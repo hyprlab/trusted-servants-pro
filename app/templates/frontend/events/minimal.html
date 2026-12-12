@@ -15,10 +15,10 @@
 
     {% if event.event_starts_at %}
     <p class="fe-event-min-date">
-      {{ event.event_starts_at.strftime('%A, %B %-d, %Y') }}
+      {%- set _w = event_when(event.event_starts_at, event.event_ends_at) %}
+      {{ _w.date_long }}
       <span class="dot">·</span>
-      {{ event.event_starts_at.strftime('%-I:%M %p') }}
-      {%- if event.event_ends_at %} – {{ event.event_ends_at.strftime('%-I:%M %p') }}{% endif %}
+      {{ _w.time }}
     </p>
     <p class="fe-event-min-ics">
       <a class="fe-meeting-min-link fe-meeting-detail-ics-link"

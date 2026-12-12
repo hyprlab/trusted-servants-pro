@@ -6,9 +6,86 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [3.14.0] — 2026-12-12
+
+### Added
+
+- Login screen background types (`SiteSetting.login_bg_mode`): `wave` (the existing login_fx.js wave, now 2-5 colors), `gradient` (linear, radial or conic CSS gradient with angle, center, shape and repeat, `login_bg_gradient_json`), `solid` and `dynbg` (the shared dynamic-background picker, `login_bg_dynamic_key` + `login_bg_dynbg_config_json`). Each type keeps its own settings. A NULL mode reads the old `login_bg_colors` / `login_bg_color` as before.
+- Login particle color and opacity (`login_particle_color`, `login_particle_opacity`), through login_fx.js's existing `color` / `opacity` options.
+- The login panel's title and Request Access button turn near-black when the background is light (`login_bg.ink_class`, mirrored in the Settings preview): white is kept until its contrast falls below 3:1, a luminance of 0.30. Wave, gradient and solid use the mean luminance of their colors; a dynamic background is estimated per theme mode from the page color, its palette, the recipe's coverage and color fill, so it can flip with light and dark mode (`on-light-lt` / `on-light-dk`).
+- Login Screen > Fellowship logo > Match the text color (`SiteSetting.login_logo_adapt`: `off`, `light`, `dark`, `both`): recolors the fellowship logo white or black with the panel's text in the chosen theme modes (`logo-adapt-light` / `logo-adapt-dark` on the panel, a CSS filter). Off by default, keeping the logo's own colors.
+
+### Changed
+
+- New app icon. `static/img/logo_tspro.svg` replaces `logo_tspro_about.svg`, `logo_tspro_white.svg` and `logo.svg` in the sidebar, About, setup, sign-in, MFA and password-reset pages; `favicon.png`, `apple-touch-icon_tspro.png` and the email footer's `logo_tspro_email.png` are redrawn. The sidebar shows the icon at 36px with "TS Pro" beside it (`.brand-name`).
+- Settings > Login Screen rebuilt from the dynamic-background picker's pieces (cards, fieldsets, tone sliders, color rows), with a sticky live preview; its script moved from base.html to `static/js/login_appearance.js`. `app/login_bg.py` resolves the settings for the panel and for `templates/_login_hero.html`, the one left panel now shared by the sign-in, MFA challenge and MFA setup screens (`static/js/login_hero.js` paints it).
+- The sidebar footer is an account card (`.user-card`): avatar, name and email (the full pair on hover), the light or dark button (`#theme-toggle`), Settings and Sign out. Need help? is the last item in the Settings list.
+- Settings > Appearance holds only the per-account light, dark or follow system choice. The site-wide cards move to two admin panes under Administration: Branding (`data-pane="branding"`: Sidebar Footer Logo, Open Graph, Home Screen Icon) and Login Screen (`data-pane="login-screen"`). Settings search finds both.
+- The fellowship logo (`footer_logo_*`, now labeled Sidebar Logo) moves from the sidebar footer to the top of the sidebar, replacing the app icon and "TS Pro" (`.brand-fellowship`), which still show when no logo is set. Its width runs 16 to 200px (was 150), default 120. Saving Branding swaps the two in place.
+- The sidebar's scroll area (`.sidebar-scroll`) fades its bottom 40px with an eased mask so rows fade out above the account card; 28px of bottom padding lets the last row scroll clear of it. Its top fades the same way once it has scrolled: the sidebar scroll-memory script sets `--sidebar-fade-top` to the scroll offset, capped at 40px, on every scroll, so the fade tracks the list and is gone at the top.
+- Settings > Branding > Open Graph / Link Previews says it covers only the admin portal (`/tspro`); with the Web Frontend module on, it links to Web Frontend > Branding, which holds the public site's own link previews.
+- The admin portal's link preview falls back to a bundled 1200x630 card (`static/img/og_tspro.jpg`) when no Open Graph image is uploaded, so `og:image` and `twitter:image` are always emitted while previews are on and the Twitter card is always `summary_large_image`. The Branding card previews the default and its clear box reads "Remove custom image (use the default)".
+- `static/img/apple-touch-icon_tspro.png`, the admin portal's default home screen icon, is redrawn to match the link preview card and is now 180x180, the size its `<link>` declares (was 1024x1024).
+- Settings > Branding > Sidebar Logo previews a mock sidebar (`.sidebar-logo-mock`, 248px): the real `.brand` markup, showing the logo at its width or TS Pro without one, above four nav rows that share the sidebar's row rules (`:is(.sidebar, .sidebar-logo-mock) nav a`) and fade out. Choosing a file or saving swaps logo and TS Pro in place.
+- The update available toast (`.version-update-banner`) is one row: the title with the new version beside it in muted text, then Later and Reload now. The blue left border and the explanatory line are gone; padding is 8px (14px on the left), radius `--r-lg`, and the width follows its content. At phone width it spans the screen with the buttons at the right.
+- Settings > Sidebar rebuilt (`_sidebar_order_manual.html`, `feSidebarOrder` in app.js). The mode is a segmented control; the list always shows, with each row's sidebar icon (`_sidebar_icons.html`, shared with `_sidebar_nav.html`). Dragging is pointer-based: the row or section lifts onto `<body>`, a dashed slot opens and the others slide (FLIP), with edge auto-scroll; Escape cancels. Arrow keys, Home and End on a grip move it, announced to screen readers. A to Z and Z to A hide the grips and show the sorted order through CSS `order`, keeping the manual order. The Forms section is listed and can be moved (`sidebar.SECTION_KEYS`, `section_order()` shared with the live sidebar). External links save on drop and refresh the live sidebar.
+- Settings > Modules and Settings > Data: each module's description, each Data card's lead paragraph and the Import / Export column descriptions move into the info popover (`chip`) beside their titles. The staging sync wizard's step instructions stay inline.
+- Sign-in and two-step verification fields (`.login-form` text and password inputs) have a 2px border, up from 1px; their padding drops 1px so they keep the same size.
+- The app icon and name at the foot of the sign-in panel (`.login-hero-app`) link to https://gettspro.com in a new tab.
+- The Settings list (`.settings-nav`) takes the sidebar's width (`--sidebar-w`), side gutter and row padding.
+- The Hyprlab icon is removed from the sign-in screen's footer, leaving the version; `static/img/icon_hyprlab.png` is deleted.
+- The sign-in panel (`_login_hero.html`) swaps its logos: the fellowship logo from Settings > Branding sits in the middle above Request Access, up to 195 by 90px and no longer recolored white, and the app icon with "Trusted Servants Pro" runs in one line along the bottom. The Login Screen preview follows.
+
+### Fixed
+
+- `.form label { display: flex }` outranked the `hidden` attribute, so hidden labels in forms still showed: the Sidebar Logo, Open Graph and Home Screen Icon remove boxes with nothing to remove, and the footer copyright editor's start year outside "From a year to now". `.form label[hidden]` now hides them.
+- A solid login background was never saved: its color field posted as `login_bg_c1`, the handler read `login_bg_color`.
+- With particles off, the sign-in page returned before applying the saved background, so the stylesheet's blue gradient showed.
+- The MFA screens loaded login_fx.js but never ran it, so they always showed the default blue.
+- The "Type REPLACE to confirm" labels in Settings > Data broke into three lines: the label is a flex column, so the `<code>` became its own row. The text is now one span.
+
+## [3.13.0] — 2026-12-10
+
+### Added
+
+- Settings > About has a Report an issue button, for every role, opening the GitHub issues page (`ISSUES_URL` in `app/updates.py`).
+
+## [3.12.0] — 2026-12-10
+
+### Added
+
+- Settings > About has Check for updates, for admins. `GET /tspro/api/updates` (`app/updates.py`) compares `__version__` with the release tags on GitHub; GitHub is asked only when the button is pressed.
+
+### Changed
+
+- Settings > About is one plain column, matching Hyprapp's: logo, name, version, license and credit, the update check, and buttons to the releases and the source code on GitHub. The animated hero, the Built With tiles (`static/img/tech`), the tagline, the gettspro.com link and the release notes list are gone, with their CSS and JavaScript.
+- The What's new widget's All notes link opens `RELEASE_NOTES.md` on GitHub instead of Settings > About. Its parser is now `app/release_notes.py` (was `about_docs.py`), without `load_release_notes_for_line()`.
+
+### Fixed
+
+- The bar beside the current row sits halfway between the row and the edge of its window, dialog or card in every sidebar (main, Settings, Web Frontend, and the list pages' filters) instead of 1px from the row. One rule in `app.css` replaces five copies; each sidebar sets its side padding as `--side-gutter`. The bar is 4px wide (was 3px) so it centers on whole pixels.
+
+## [3.11.3] — 2026-12-09
+
+### Fixed
+
+- Approve & Publish and Approve to Drafts in the editor of a pending submission posted only the approval to a separate route (now removed), so edits made in the editor were dropped and the post went out as submitted. They now submit the editor form (`action=approve-publish` / `approve-draft` in `post_save`), saving the edits and approving in one request. The editor no longer offers Move to Drafts on a pending submission.
+- An event that ends on a later day than it starts shows its date range everywhere its time is shown (all four event detail layouts, the events list layouts, the homepage events block and the admin posts list), instead of the start date with an end time that read as the same day. Formatting lives in `app/event_dates.py` (`event_when` Jinja global); an event that only runs past midnight for under 12 hours keeps the single-date form.
+- The public events list (`/events`) orders events by start date, soonest first, instead of by publish date, in every layout: Overview (whose "Next up" hero was the newest-published event), Cards, Calendar (which opened on the newest-published event's month) and Timeline.
+
+## [3.11.2] — 2026-12-07
+
+### Fixed
+
+- The new Recovery Contacts entry notification links to `/tspro/recovery-contacts?show=pending` (New submissions) instead of the default Published section, in both the HTML button and the plain-text body.
+- The access request notification links to that request's page (`main.watchtower_request`) instead of the inbox, and the plain-text body now carries the link too.
+
+## [3.11.1] — 2026-12-04
+
 ### Changed
 
 - `install.sh` targets Ubuntu 26.04 LTS: its OS check expects `VERSION_ID` 26.04 (other releases still install, with a warning) and the Docker apt codename falls back to `resolute` instead of `noble`. Docker publishes `docker-ce`, `containerd.io` and the buildx and Compose plugins for `resolute`. `docs/INSTALL.md` names 26.04 throughout.
+- The Currently online widget shows the account's name in bold with its email beneath (the username when no name is set), and the dashboard Online tile's tooltip does the same. `/api/online-users` returns `name` and `email`.
 
 ## [3.11.0] — 2026-11-26
 

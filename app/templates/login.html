@@ -2,27 +2,10 @@
 {% block title %}Sign in · Trusted Servants Pro{% endblock %}
 {% block auth_content %}
 <div class="login-split" data-transition="{{ '1' if (site.login_transition_enabled if site else True) else '0' }}">
-  {% set _default_colors = '["#16c2ba", "#1883d5", "#5a1ce5"]' %}
-  {% set _bg = site.login_bg_color if site else None %}
-  {% set _bg_colors = (site.login_bg_colors if site else None) or (None if _bg else _default_colors) %}
-  {% set _effect = (site.login_particle_effect if site else None) or 'stars' %}
-  {% set _speed = (site.login_particle_speed if site else None) or 85 %}
-  {% set _size = (site.login_particle_size if site else None) or 185 %}
-  <aside class="login-hero"{% if _bg and not _bg_colors %} style="background: {{ _bg }};"{% endif %} data-effect="{{ _effect }}" data-speed="{{ _speed }}" data-size="{{ _size }}"{% if _bg_colors %} data-bg-colors='{{ _bg_colors }}'{% endif %}>
-    <canvas class="login-hero-bg" aria-hidden="true"></canvas>
-    <div class="login-hero-inner">
-      <img class="login-hero-logo" src="{{ url_for('static', filename='img/logo_tspro_white.svg') }}" alt="Trusted Servants Pro">
-      <div class="login-hero-title">Trusted Servants Pro</div>
-      <button type="button" class="login-request-btn" data-open-modal="request-access-modal">Request Access</button>
-    </div>
-    {% set _flogo = (site.footer_logo_filename if site else None) %}
-    {% if _flogo %}
-    <div class="login-hero-footer">
-      {% set _flogo_is_svg = _flogo.lower().endswith('.svg') %}
-      <img src="{{ url_for('public.site_footer_logo') }}" alt="" class="login-hero-brand{% if _flogo_is_svg %} login-hero-brand-white{% endif %}">
-    </div>
-    {% endif %}
-  </aside>
+  {% from "_login_hero.html" import login_hero with context %}
+  {% call login_hero() %}
+    <button type="button" class="login-request-btn" data-open-modal="request-access-modal">Request Access</button>
+  {% endcall %}
 
   <section class="login-form-pane">
     <form method="post" class="login-form" id="login-form">
@@ -59,9 +42,6 @@
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     {% endif %}
     <div class="login-form-footer">
-      <a href="https://hyprlab.co" target="_blank" rel="noopener" aria-label="Hyprlab">
-        <img class="login-form-brand" src="{{ url_for('static', filename='img/icon_hyprlab.png') }}" alt="Hyprlab">
-      </a>
       <div class="login-version">Ver. {{ app_version }}</div>
     </div>
   </section>
@@ -72,7 +52,7 @@
       {% if site and site.footer_logo_filename %}
       <img class="login-warp-logo" src="{{ url_for('public.site_footer_logo') }}" alt="">
       {% else %}
-      <img class="login-warp-logo" src="{{ url_for('static', filename='img/logo_tspro_white.svg') }}" alt="">
+      <img class="login-warp-logo" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
       {% endif %}
     </div>
     <div class="login-warp-white"></div>
@@ -132,7 +112,6 @@
     </form>
   </div>
 </div>
-<script src="{{ url_for('static', filename='js/login_fx.js', v=app_build_id) }}"></script>
 <script>
 // Arriving from the public site's Request access link without its popup
 // (sign-in page #request-access): open the form straight away.
@@ -178,21 +157,6 @@ if (location.hash === '#request-access') {
   el.className = 'flash flash-danger';
   el.textContent = msg;
   flashes.appendChild(el);
-})();
-
-(function(){
-  const hero = document.querySelector('.login-hero');
-  const canvas = document.querySelector('.login-hero-bg');
-  if (!hero || !canvas) return;
-  const effect = hero.dataset.effect || "network";
-  if (effect === "off") { canvas.remove(); return; }
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const speed = parseInt(hero.dataset.speed, 10) || 100;
-  const size = parseInt(hero.dataset.size, 10) || 100;
-  if (hero.dataset.bgColors && window.loginFxUtils){
-    try { window.loginFxUtils.applyBackground(hero, JSON.parse(hero.dataset.bgColors)); } catch(e){}
-  }
-  window.initLoginFX(canvas, { effect: effect, speed: speed, size: size });
 })();
 
 (function(){

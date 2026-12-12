@@ -1035,6 +1035,19 @@ def api_version():
     return jsonify(version=__version__, build_id=__build_id__)
 
 
+@bp.route("/api/updates")
+@admin_required
+def api_updates():
+    """Settings > About, Check for updates: the newer release, or null."""
+    import requests
+    from . import updates
+    from .version import __version__
+    try:
+        return jsonify(newer=updates.check(__version__))
+    except (requests.RequestException, ValueError):
+        return jsonify(error="GitHub could not be reached"), 502
+
+
 @bp.route("/api/online-users")
 @login_required
 def api_online_users():
@@ -1058,6 +1071,8 @@ def api_online_users():
     return jsonify(count=count, users=[
         {"id": u.id,
          "username": u.username,
+         "name": (u.name or "").strip(),
+         "email": u.email or "",
          "role": u.role,
          "last_seen_at": u.last_seen_at.isoformat() + "Z" if u.last_seen_at else None,
          "last_endpoint": u.last_endpoint or "",
@@ -1488,11 +1503,13 @@ def _search_sections(tokens, per_section):
     # Settings modal tabs — appearance / your-access / about are visible to
     # everyone; the rest are admin-only, mirroring the tab gating in base.html.
     _settings_tabs = [
-        ("appearance",  "Appearance",     "theme branding colors login screen logo", True),
+        ("appearance",  "Appearance",     "theme light dark mode", True),
         ("your-access", "Your Access",    "role permissions access what can i do", True),
         ("signature",   "Reply Signature", "signature contact form reply email sign off", False),
         ("users",       "Users",          "manage user accounts roles passwords disable", False),
         ("locations",   "Global",         "global meeting locations defaults", False),
+        ("branding",    "Branding",       "branding logo footer logo open graph link preview home screen icon", False),
+        ("login-screen", "Login Screen",  "login screen sign in background gradient particles fellowship logo", False),
         ("sidebar",     "Sidebar",        "sidebar layout order navigation modules", False),
         ("modules",     "Modules",        "enable disable modules features toggles", False),
         ("email",       "Domain / Email", "smtp email domain notifications relay sending", False),
@@ -3419,7 +3436,7 @@ def site_branding_save():
     url = (request.form.get("footer_logo_url") or "").strip()
     s.footer_logo_url = url or None
     w = (request.form.get("footer_logo_width") or "").strip()
-    s.footer_logo_width = int(w) if w.isdigit() and 16 <= int(w) <= 150 else None
+    s.footer_logo_width = int(w) if w.isdigit() and 16 <= int(w) <= 200 else None
     if request.form.get("clear_logo") == "1":
         old = s.footer_logo_filename
         s.footer_logo_filename = None
@@ -3439,7 +3456,7 @@ def site_branding_save():
             has_custom_logo=bool(s.footer_logo_filename),
             footer_logo_src=logo_src,
             footer_logo_link=s.footer_logo_url or "",
-            footer_logo_width=s.footer_logo_width or 32,
+            footer_logo_width=s.footer_logo_width or 120,
         )
     flash("Branding updated", "success")
     return redirect(_safe_referrer() or url_for("main.index"))
@@ -3697,7 +3714,8 @@ def sidebar_save():
         except (ValueError, TypeError):
             payload = {}
         from .sidebar import PINNED_KEYS as _PINNED  # noqa: WPS437
-        valid_section_keys = {"main", "intergroup", "external"}
+        from .sidebar import SECTION_KEYS as _SECTION_KEYS  # noqa: WPS437
+        valid_section_keys = set(_SECTION_KEYS)
         # Pinned keys (Dashboard) are excluded from validation so they
         # can't be saved into the manual order — they're always rendered
         # first by the helper regardless of stored JSON.
@@ -11924,7 +11942,7 @@ def frontend_fonts_icons_save():
 def frontend_branding_save():
     """Save site name + Open Graph metadata (title/description/image) in
     one round trip. The fields written here are the *frontend* OG fields
-    (frontend_og_*) — the backend Settings → Appearance modal writes the
+    (frontend_og_*) — the backend Settings → Branding pane writes the
     parallel og_* fields used on /tspro pages. Image upload + clear are
     handled like the other branding assets via _save_upload /
     _cleanup_retired_asset."""
@@ -11971,7 +11989,7 @@ def frontend_branding_save():
         if old and old != stored:
             _cleanup_retired_asset(old)
     # iOS / iPadOS home-screen icon + display name. Independent of the
-    # admin /tspro home-screen icon set under Settings → Appearance.
+    # admin /tspro home-screen icon set under Settings → Branding.
     s.frontend_apple_touch_icon_name = (request.form.get("frontend_apple_touch_icon_name") or "").strip()[:100] or None
     if request.form.get("clear_frontend_apple_touch_icon") == "1":
         old = s.frontend_apple_touch_icon_filename
@@ -17415,54 +17433,40 @@ def media_images_json():
 
 # --- Login appearance ---
 
-LOGIN_EFFECTS = ("off", "network", "stars", "fireflies", "bubbles", "snow", "waves", "orbits", "rain")
-
-
 @bp.route("/settings/login-appearance-save", methods=["POST"])
 @admin_required
 def login_appearance_save():
-    import re
-    s = _get_site_setting()
-    eff = (request.form.get("login_particle_effect") or "network").strip()
-    s.login_particle_effect = eff if eff in LOGIN_EFFECTS else "network"
+    """Settings > Login Screen. Every background type keeps
+    its own settings, so all of them are saved whichever is chosen."""
     import json as _json
-    mode = (request.form.get("login_bg_mode") or "default").strip()
-    hex_re = re.compile(r"#[0-9a-fA-F]{6}")
-    if mode == "default":
-        s.login_bg_color = None
-        s.login_bg_colors = None
-    elif mode == "solid":
-        color = (request.form.get("login_bg_color") or "").strip()
-        if hex_re.fullmatch(color):
-            s.login_bg_color = color
-            s.login_bg_colors = None
-    elif mode.startswith("gradient"):
-        try:
-            n = int(mode.split("-", 1)[1])
-        except (IndexError, ValueError):
-            n = 2
-        n = max(2, min(4, n))
-        colors = []
-        for i in range(1, n + 1):
-            c = (request.form.get("login_bg_c" + str(i)) or "").strip()
-            if hex_re.fullmatch(c):
-                colors.append(c)
-        if len(colors) >= 2:
-            s.login_bg_colors = _json.dumps(colors)
-            s.login_bg_color = None
-    raw_speed = (request.form.get("login_particle_speed") or "").strip()
-    try:
-        sp = int(raw_speed) if raw_speed else 100
-    except ValueError:
-        sp = 100
-    s.login_particle_speed = max(10, min(300, sp))
-    raw_size = (request.form.get("login_particle_size") or "").strip()
-    try:
-        sz = int(raw_size) if raw_size else 100
-    except ValueError:
-        sz = 100
-    s.login_particle_size = max(25, min(400, sz))
-    s.login_transition_enabled = request.form.get("login_transition_enabled") == "1"
+    from . import dynbg as _dynbg
+    from . import login_bg as lb
+    s = _get_site_setting()
+    f = request.form
+    mode = f.get("login_bg_mode")
+    s.login_bg_mode = mode if mode in lb.MODES else "wave"
+    s.login_bg_colors = _json.dumps(lb.clean_colors(f.getlist("login_wave_color"), lb.DEFAULT_WAVE))
+    s.login_bg_color = lb.hex_or_none(f.get("login_bg_color")) or s.login_bg_color
+    s.login_bg_gradient_json = _json.dumps(lb.normalize_gradient({
+        "type": f.get("login_grad_type"),
+        "angle": f.get("login_grad_angle"),
+        "pos": f.get("login_grad_pos"),
+        "shape": f.get("login_grad_shape"),
+        "repeat": f.get("login_grad_repeat") == "1",
+        "band": f.get("login_grad_band"),
+        "colors": f.getlist("login_grad_color"),
+    }))
+    s.login_bg_dynamic_key = _dynbg.normalize(f.get("login_bg_dynamic_key")) or None
+    s.login_bg_dynbg_config_json = _dynbg_config_from_form(f, "login_bg_dynbg_config_json")
+    eff = f.get("login_particle_effect")
+    s.login_particle_effect = eff if eff in lb.EFFECTS else "stars"
+    s.login_particle_color = lb.hex_or_none(f.get("login_particle_color"))
+    s.login_particle_opacity = lb.clamp_int(f.get("login_particle_opacity"), 0, 100, 100)
+    s.login_particle_speed = lb.clamp_int(f.get("login_particle_speed"), 10, 300, 85)
+    s.login_particle_size = lb.clamp_int(f.get("login_particle_size"), 25, 400, 185)
+    adapt = f.get("login_logo_adapt")
+    s.login_logo_adapt = adapt if adapt in lb.LOGO_ADAPT else "off"
+    s.login_transition_enabled = f.get("login_transition_enabled") == "1"
     db.session.commit()
     flash("Login appearance updated", "success")
     return redirect(_safe_referrer() or url_for("main.index"))
@@ -17929,13 +17933,14 @@ def request_access_submit():
         if existing:
             lines += ["", f"This email already belongs to the account {existing_desc}. "
                           "They've been emailed their username and a sign-in link."]
-        lines += ["", "Review pending requests in the portal under Access Requests."]
         # Branded HTML twin — same style as every other form email.
         from .frontend import _render_branded_email, _branded_field
         try:
-            review_url = url_for("main.watchtower_requests", _external=True)
+            review_url = url_for("main.watchtower_request", rid=req.id, _external=True)
         except Exception:  # noqa: BLE001
             review_url = None
+        lines += ["", f"Review: {review_url}" if review_url
+                  else "Review pending requests in the portal under Access Requests."]
         body_html = _render_branded_email(
             s, title=f"Access request from {name}",
             intro=(f"This email already belongs to the account {existing_desc}. They've "
@@ -17951,7 +17956,7 @@ def request_access_submit():
                 _branded_field("Meeting", meeting_name),
                 _branded_field("Message", message),
             ],
-            cta_url=review_url, cta_label="Review access requests",
+            cta_url=review_url, cta_label="Review this request",
         )
         ok, err = send_mail(s, s.access_request_to,
                             f"Access request: {name}",
@@ -20047,6 +20052,14 @@ def post_save():
     # edits; default to active for new posts).
     _was_draft = (not creating) and post.is_draft
     action = (request.form.get("action") or "").strip()
+    # Approve buttons on a pending submission save the edited fields
+    # above and take the post out of review in the same request.
+    approved = (action in ("approve-draft", "approve-publish")
+                and not creating and post.is_pending_review)
+    if approved:
+        post.is_pending_review = False
+        _was_draft = True
+        action = "publish" if action == "approve-publish" else "draft"
     if action == "draft":
         post.is_draft = True
     elif action == "publish":
@@ -20122,42 +20135,14 @@ def post_save():
             payload["redirect"] = target
             return jsonify(payload)
         return redirect(target)
-    flash("Post saved", "success")
+    if approved:
+        flash("Submission approved and published" if not post.is_draft
+              else "Submission moved to drafts for further editing", "success")
+    else:
+        flash("Post saved", "success")
     if _post_save_wants_json():
         return jsonify(_post_save_payload(post))
     return redirect(url_for("main.post_edit", pid=post.id))
-
-
-@bp.route("/announcementsevents/<int:pid>/approve-pending", methods=["POST"])
-@login_required
-def post_approve_pending(pid):
-    """Move a visitor-submitted post out of the holding tank. ``target``
-    determines the destination: ``draft`` parks it for further editing
-    before publishing; ``publish`` makes it live immediately. Either
-    way, the pending-review flag clears."""
-    _require_posts_enabled()
-    post = db.session.get(Post, pid) or abort(404)
-    post.is_pending_review = False
-    target = (request.form.get("target") or "draft").strip().lower()
-    if target == "publish":
-        post.is_draft = False
-        # "Published" here means live NOW: stamp published_at with the
-        # current site-local time when it's unset (submissions never
-        # carry one) or sitting in the future (e.g. a stale UTC-derived
-        # value saved from the editor before the pending-prefill fix).
-        # Without the stamp, "Posted on" falls back to the UTC
-        # created_at and a future value keeps the post hidden from the
-        # public site despite the "approved and published" flash.
-        from .timezone import now_local_naive as _now_local
-        _nowl = _now_local(_get_site_setting())
-        if post.published_at is None or post.published_at > _nowl:
-            post.published_at = _nowl
-        flash("Submission approved and published", "success")
-    else:
-        post.is_draft = True
-        flash("Submission moved to drafts for further editing", "success")
-    db.session.commit()
-    return redirect(_safe_referrer() or url_for("main.post_edit", pid=post.id))
 
 
 @bp.route("/announcementsevents/<int:pid>/publish", methods=["POST"])

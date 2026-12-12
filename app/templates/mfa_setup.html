@@ -2,19 +2,8 @@
 {% block title %}Set up two-factor authentication · Trusted Servants Pro{% endblock %}
 {% block auth_content %}
 <div class="login-split" data-transition="0">
-  {% set _default_colors = '["#16c2ba", "#1883d5", "#5a1ce5"]' %}
-  {% set _bg = site.login_bg_color if site else None %}
-  {% set _bg_colors = (site.login_bg_colors if site else None) or (None if _bg else _default_colors) %}
-  {% set _effect = (site.login_particle_effect if site else None) or 'stars' %}
-  {% set _speed = (site.login_particle_speed if site else None) or 85 %}
-  {% set _size = (site.login_particle_size if site else None) or 185 %}
-  <aside class="login-hero"{% if _bg and not _bg_colors %} style="background: {{ _bg }};"{% endif %} data-effect="{{ _effect }}" data-speed="{{ _speed }}" data-size="{{ _size }}"{% if _bg_colors %} data-bg-colors='{{ _bg_colors }}'{% endif %}>
-    <canvas class="login-hero-bg" aria-hidden="true"></canvas>
-    <div class="login-hero-inner">
-      <img class="login-hero-logo" src="{{ url_for('static', filename='img/logo_tspro_white.svg') }}" alt="Trusted Servants Pro">
-      <div class="login-hero-title">Trusted Servants Pro</div>
-    </div>
-  </aside>
+  {% from "_login_hero.html" import login_hero with context %}
+  {% call login_hero() %}{% endcall %}
 
   <section class="login-form-pane">
     <div class="login-form mfa-wizard">
@@ -77,5 +66,4 @@
     </div>
   </section>
 </div>
-<script src="{{ url_for('static', filename='js/login_fx.js', v=app_build_id) }}"></script>
 {% endblock %}

@@ -1,103 +1,84 @@
-{# Inner contents of the Sidebar tab's manual drag-drop section. Used
-   by both base.html (initial render) and /tspro/_sidebar/order-manual
-   (live refresh after a role/toggle save) so the drag-drop list always
-   reflects which module-gated items are on. #}
+{# The Settings > Sidebar editor's list: the sidebar's sections, each
+   with its rows. Rendered by base.html and by /tspro/_sidebar/order-manual
+   (the live refresh after a module change), so it always shows which
+   module-gated rows are on. js/app.js (feSidebarOrder) drags rows and
+   sections with the pointer or the arrow keys, and in the Auto modes
+   shows the alphabetical order without changing the saved manual one.
+   Section order comes from app/sidebar.py section_order(), the same
+   function the live sidebar uses. #}
+{% from "_sidebar_icons.html" import nav_icon %}
 {% set _side_order = (site.sidebar_order_json or '{}') | from_json %}
 {% set _side_catalog = sidebar_reorder_catalog(site) %}
-<p class="muted smaller">Drag the ⋮⋮ handles to reorder. Sections move as whole groups; items inside Main and Intergroup reorder individually.</p>
-{% set _default_sections = ['main','intergroup','external'] %}
-{% set _section_keys = (_side_order.sections if _side_order.sections else _default_sections) %}
-{# Orders saved while the sidebar had an Admin section still name it. #}
-{% set _seen = ['admin'] %}
-{% set _all_sections = _section_keys + _default_sections %}
-<div class="sidebar-order-sections" data-sidebar-section-list>
-  {% for sk in _all_sections %}
-    {% if sk not in _seen %}{% set _ = _seen.append(sk) %}
-    <div class="sidebar-order-section" data-section-key="{{ sk }}" draggable="true">
-      <div class="sidebar-order-section-head">
-        <span class="sidebar-order-handle" aria-hidden="true">⋮⋮</span>
-        <span class="sidebar-order-section-name">
-          {% if sk == 'main' %}Main
-          {% elif sk == 'intergroup' %}Intergroup
-          {% else %}External links{% endif %}
-        </span>
-      </div>
-      {% if sk == 'intergroup' %}
-        {# Intergroup section items (Email Accounts, Minutes, Documents) —
-           individually draggable in manual mode, same wiring as Main.
-           Saved order in `_side_order.intergroup` wins; any item
-           the catalog returns that isn't yet in the saved order is
-           appended at the end so newly-enabled items don't disappear. #}
-        {% set _ig_items = (_side_catalog.intergroup or []) %}
-        {% if _ig_items %}
-        {% set _ig_saved = _side_order.get('intergroup') or [] %}
-        {% set _ig_by_key = {} %}
-        {% for c in _ig_items %}{% set _ = _ig_by_key.update({c.key: c}) %}{% endfor %}
-        {% set _ig_seen = [] %}
-        {% set _ig_final = _ig_saved + (_ig_items | map(attribute='key') | list) %}
-        <ul class="sidebar-order-items" data-section-items="intergroup">
-          {% for k in _ig_final %}
-            {% if k in _ig_by_key and k not in _ig_seen %}{% set _ = _ig_seen.append(k) %}
-            <li class="sidebar-order-item" data-item-key="{{ k }}" draggable="true">
-              <span class="sidebar-order-handle" aria-hidden="true">⋮⋮</span>
-              <span class="sidebar-order-item-name">{{ _ig_by_key[k].label }}</span>
-            </li>
-            {% endif %}
-          {% endfor %}
-        </ul>
-        {% else %}
-        <p class="muted smaller sidebar-extlink-empty">Module disabled — turn it on under Modules to populate.</p>
-        {% endif %}
-      {% elif sk == 'main' %}
-        {# Items saved under the old Admin section follow Main's own. #}
-        {% set _saved = (_side_order.get('main') or []) + (_side_order.get('admin') or []) %}
-        {% set _cat = _side_catalog.main %}
-        {% set _by_key = {} %}
-        {% for c in _cat %}{% set _ = _by_key.update({c.key: c}) %}{% endfor %}
-        {% set _seen_keys = [] %}
-        {% set _final = _saved + (_cat | map(attribute='key') | list) %}
-        <ul class="sidebar-order-items" data-section-items="{{ sk }}">
-          {% for k in _final %}
-            {% if k in _by_key and k not in _seen_keys %}{% set _ = _seen_keys.append(k) %}
-            <li class="sidebar-order-item" data-item-key="{{ k }}" draggable="true">
-              <span class="sidebar-order-handle" aria-hidden="true">⋮⋮</span>
-              <span class="sidebar-order-item-name">{{ _by_key[k].label }}</span>
-            </li>
-            {% endif %}
-          {% endfor %}
-        </ul>
-      {% else %}
-        {# External links inline CRUD. The drag-drop reorder for
-           individual links is served by /nav-links/reorder; the
-           whole-section move is captured in the parent JSON. #}
-        {% if nav_links %}
-        <ul class="sidebar-extlink-list file-list-sortable"
-            data-reorder-url="{{ url_for('main.nav_link_reorder') }}">
-          {% for n in nav_links %}
-          <li class="sidebar-extlink-row" data-item-id="{{ n.id }}" draggable="true">
-            <span class="sidebar-order-handle" aria-hidden="true">⋮⋮</span>
-            <div class="sidebar-extlink-meta">
-              <div class="sidebar-extlink-title">{{ n.title }}</div>
-              <a class="muted smaller sidebar-extlink-url" href="{{ n.url|safe_url }}" target="_blank" rel="noopener">{{ n.url }}</a>
-            </div>
-            <button type="button" class="btn btn-sm" data-open-modal="navlink-edit-{{ n.id }}">Edit</button>
-            <form method="post" action="{{ url_for('main.nav_link_delete', nid=n.id) }}"
-                  onsubmit="return confirm('Delete this link?');" style="display:inline">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button type="submit" class="btn btn-sm btn-danger" title="Delete link">{{ icon('trash') }}</button>
-            </form>
-          </li>
-          {% endfor %}
-        </ul>
-        {% else %}
-        <p class="muted smaller sidebar-extlink-empty">No external links yet.</p>
-        {% endif %}
-        <button type="button" class="btn btn-sm sidebar-extlink-add"
-                data-open-modal="navlink-new-modal">+ Add link</button>
+{% set _section_names = {'main': 'Main', 'forms': 'Forms', 'intergroup': 'Intergroup', 'external': 'External links'} %}
+{% set _section_icons = {'main': 'layout-grid', 'forms': 'inbox', 'intergroup': 'building', 'external': 'external-link'} %}
+{% macro _grip(label) -%}
+<button type="button" class="sidebar-order-grip" data-so-grip aria-label="Move {{ label }} (arrow keys)" title="Drag to move, or use the arrow keys">{{ icon('grip-vertical') }}</button>
+{%- endmacro %}
+{% macro _rows(scope, catalog, saved) -%}
+  {% set _by_key = {} %}
+  {% for c in catalog %}{% set _ = _by_key.update({c.key: c}) %}{% endfor %}
+  {% set _seen = [] %}
+  <ul class="sidebar-order-items" data-section-items="{{ scope }}" data-so-list="{{ scope }}">
+    {% for k in saved + (catalog | map(attribute='key') | list) %}
+      {% if k in _by_key and k not in _seen %}{% set _ = _seen.append(k) %}
+      <li class="sidebar-order-item" data-item-key="{{ k }}" data-so-item data-so-label="{{ _by_key[k].label }}">
+        {{ _grip(_by_key[k].label) }}
+        <span class="sidebar-order-item-icon" aria-hidden="true">{{ nav_icon(k) }}</span>
+        <span class="sidebar-order-item-name">{{ _by_key[k].label }}</span>
+      </li>
       {% endif %}
-    </div>
+    {% endfor %}
+  </ul>
+{%- endmacro %}
+<div class="sidebar-order-sections" data-sidebar-section-list data-so-list="sections">
+  {% for sk in _side_catalog.sections %}
+  <section class="sidebar-order-section" data-section-key="{{ sk }}" data-so-item data-so-label="{{ _section_names[sk] }}" data-so-canon="{{ ['main', 'forms', 'intergroup', 'external'].index(sk) }}">
+    <header class="sidebar-order-section-head">
+      {{ _grip(_section_names[sk] ~ ' section') }}
+      <span class="sidebar-order-section-icon" aria-hidden="true">{{ icon(_section_icons[sk]) }}</span>
+      <span class="sidebar-order-section-name">{{ _section_names[sk] }}</span>
+      {% if sk == 'main' %}<span class="sidebar-order-count">{{ _side_catalog.main | length }}</span>
+      {% elif sk == 'intergroup' and _side_catalog.intergroup %}<span class="sidebar-order-count">{{ _side_catalog.intergroup | length }}</span>
+      {% elif sk == 'external' and nav_links %}<span class="sidebar-order-count">{{ nav_links | length }}</span>{% endif %}
+    </header>
+    {% if sk == 'main' %}
+      {# Items saved under the old Admin section follow Main's own. #}
+      {{ _rows('main', _side_catalog.main, (_side_order.get('main') or []) + (_side_order.get('admin') or [])) }}
+    {% elif sk == 'intergroup' %}
+      {% if _side_catalog.intergroup %}
+      {{ _rows('intergroup', _side_catalog.intergroup, _side_order.get('intergroup') or []) }}
+      {% else %}
+      <p class="sidebar-order-empty">Turn on the Intergroup module under Modules to fill this section.</p>
+      {% endif %}
+    {% elif sk == 'forms' %}
+      <p class="sidebar-order-empty">One row per form, in alphabetical order. Shown only to people who can review that form's submissions.</p>
+    {% else %}
+      {# External links are saved as soon as they are dropped
+         (/nav-links/reorder); Edit and Delete work on the spot. #}
+      {% if nav_links %}
+      <ul class="sidebar-order-items sidebar-order-links" data-so-list="links" data-reorder-url="{{ url_for('main.nav_link_reorder') }}">
+        {% for n in nav_links %}
+        <li class="sidebar-order-item sidebar-order-link" data-item-id="{{ n.id }}" data-so-item data-so-label="{{ n.title or n.url }}">
+          {{ _grip(n.title or n.url) }}
+          <span class="sidebar-order-item-icon" aria-hidden="true">{{ icon('external-link') }}</span>
+          <span class="sidebar-order-link-meta">
+            <span class="sidebar-order-item-name">{{ n.title }}</span>
+            <a class="sidebar-order-link-url" href="{{ n.url|safe_url }}" target="_blank" rel="noopener">{{ n.url }}</a>
+          </span>
+          <button type="button" class="icon-btn sidebar-order-act" data-open-modal="navlink-edit-{{ n.id }}" title="Edit link" aria-label="Edit {{ n.title }}">{{ icon('pencil') }}</button>
+          <form method="post" action="{{ url_for('main.nav_link_delete', nid=n.id) }}" onsubmit="return confirm('Delete this link?');" class="sidebar-order-act-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="icon-btn sidebar-order-act sidebar-order-act--danger" title="Delete link" aria-label="Delete {{ n.title }}">{{ icon('trash-2') }}</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      <button type="button" class="sidebar-order-add" data-open-modal="navlink-new-modal">{{ icon('plus') }}<span>Add a link</span></button>
     {% endif %}
+  </section>
   {% endfor %}
 </div>
+<div class="sr-only" aria-live="polite" data-so-status></div>
 <input type="hidden" name="sidebar_order_json" data-sidebar-order-json
        value="{{ site.sidebar_order_json or '{}' }}">

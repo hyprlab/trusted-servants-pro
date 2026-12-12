@@ -45,8 +45,8 @@
         <div>
           <span class="fe-event-poster-ticket-label">Time</span>
           <span class="fe-event-poster-ticket-val">
-            {{ event.event_starts_at.strftime('%-I:%M %p') }}
-            {%- if event.event_ends_at %} – {{ event.event_ends_at.strftime('%-I:%M %p') }}{% endif %}
+            {%- set _w = event_when(event.event_starts_at, event.event_ends_at) %}
+            {{ _w.short if _w.multi_day else _w.time }}
           </span>
         </div>
         {% endif %}

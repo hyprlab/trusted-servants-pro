@@ -937,6 +937,18 @@ class SiteSetting(db.Model):
     login_particle_speed = db.Column(db.Integer, nullable=False, default=85)   # 10..300 percent
     login_particle_size = db.Column(db.Integer, nullable=False, default=185)  # 25..400 percent
     login_transition_enabled = db.Column(db.Boolean, nullable=False, default=True)
+    # Login background type: wave | gradient | solid | dynbg. NULL on an
+    # install that never saved the reworked panel; app/login_bg.py then
+    # reads it from login_bg_colors / login_bg_color as before.
+    login_bg_mode = db.Column(db.String(16))
+    login_bg_gradient_json = db.Column(db.Text)  # CSS gradient: type, angle, position, colors
+    login_bg_dynamic_key = db.Column(db.String(64))
+    login_bg_dynbg_config_json = db.Column(db.Text)
+    login_particle_color = db.Column(db.String(16))  # hex; NULL = white
+    login_particle_opacity = db.Column(db.Integer, nullable=False, default=100)  # 0..100
+    # Recolor the fellowship logo white or black with the panel's text:
+    # off | light | dark | both (the theme modes it applies in).
+    login_logo_adapt = db.Column(db.String(8), nullable=False, default="off")
     turnstile_enabled = db.Column(db.Boolean, nullable=False, default=False)
     turnstile_site_key = db.Column(db.String(128))
     turnstile_secret_key_enc = db.Column(db.LargeBinary)

@@ -4,16 +4,91 @@ User-friendly, scannable summary of every Trusted Servants Pro version
 bump. The deeper, version-by-version implementation log lives in
 [CHANGELOG.md](CHANGELOG.md).
 
-The same content appears in-app under Settings → About, with the
-release notes expanded by default and the changelog collapsed.
+The newest entry also appears in the app, in the dashboard's What's new
+widget.
 
 ## Unreleased
+
+## 3.14.0 — 2026-12-12 (latest)
+
+New features:
+
+- login screen backgrounds: linear, radial and conic gradients in any direction, and the dynamic backgrounds
+- login screen particle color and opacity
+- login screen text turns dark on a light background
+- option to recolor the fellowship logo with the login screen text, in light mode, dark mode or both
+
+Changes:
+
+- new app icon
+- rebuilt Login Screen settings, background first
+- account card at the foot of the sidebar, with the light or dark button; Need help? moves to the Settings list
+- Branding and Login Screen settings move from Appearance to their own sections under Administration
+- fellowship logo at the top of the sidebar in place of the app name, no longer in the sidebar footer
+- sidebar rows fade out above the account card, and under the logo once scrolled
+- admin link preview settings say they cover the portal only, with a link to the Web Frontend's own
+- new default link preview image for the admin portal, used until one is uploaded
+- new default home screen icon for the admin portal
+- Sidebar Logo preview shows a mock sidebar
+- smaller update notice on one line, without the blue edge
+- rebuilt Sidebar layout settings: rows and sections lift and slide as they are dragged, arrow keys move them, and A to Z or Z to A shows the sorted order
+- Modules and Data settings descriptions moved behind info icons
+- thicker field outlines on the sign-in screens
+- Trusted Servants Pro at the foot of the sign-in screen links to gettspro.com
+- wider Settings list, spaced like the sidebar
+- Hyprlab icon removed from the sign-in screen
+- fellowship logo in the middle of the sign-in panel, in its own colors; app name along the bottom
+
+Fixes:
+
+- solid login background color not saving
+- login background ignored when particles are off
+- two-step verification screens ignoring the login background
+- Branding's remove boxes showing with nothing to remove
+- copyright year start field showing in every year mode
+- "Type REPLACE to confirm" breaking across three lines in Data settings
+
+## 3.13.0 — 2026-12-10
+
+New features:
+
+- Report an issue button in Settings, About
+
+## 3.12.0 — 2026-12-10
+
+New features:
+
+- Check for updates in Settings, About
+
+Changes:
+
+- simpler About page, with links to the release notes and source code on GitHub
+
+Fixes:
+
+- current page's bar in the sidebars sitting off center
+
+## 3.11.3 — 2026-12-09
+
+Fixes:
+- edits to a submitted announcement or event lost when approving it
+- multi-day events showing only their first day
+- events list showing the furthest event first
+
+## 3.11.2 — 2026-12-07
+
+Fixes:
+- Recovery Contacts email link opening the published list instead of new submissions
+- access request email link opening the whole inbox instead of the request
+
+## 3.11.1 — 2026-12-04
 
 Changes:
 
 - installer targets Ubuntu 26.04 LTS
+- Currently online shows each person's name above their email
 
-## 3.11.0 — 2026-11-26 (latest)
+## 3.11.0 — 2026-11-26
 
 New features:
 

@@ -487,33 +487,35 @@ def build_sidebar(site, user, current_endpoint, nav_links, url_for):
     ]
     sections_by_key = {s[0]: s for s in sections}
     if mode == "manual" and stored.get("sections"):
-        seen = set()
-        explicit = [k for k in stored["sections"]
-                    if k in sections_by_key and not (k in seen or seen.add(k))]
-        # Default placement for sections the user hasn't explicitly
-        # ordered. New sections (e.g. intergroup, added in 1.7.6) won't
-        # be in pre-existing saved orders; we slot each missing section
-        # in at its *canonical position relative to the explicit keys*.
-        # Concretely, walk the canonical order; for each missing key,
-        # insert it just before the first explicit key whose canonical
-        # index is higher. This keeps a saved [main, external] order
-        # rendering [main, intergroup, external].
-        canonical = ("main", "forms", "intergroup", "external")
-        canonical_idx = {k: i for i, k in enumerate(canonical)}
-        missing = [k for k in canonical if k not in seen]
-        order = list(explicit)
-        for k in missing:
-            ki = canonical_idx[k]
-            insert_at = len(order)
-            for j, ek in enumerate(order):
-                if canonical_idx.get(ek, -1) > ki:
-                    insert_at = j
-                    break
-            order.insert(insert_at, k)
-        sections = [sections_by_key[k] for k in order]
+        sections = [sections_by_key[k] for k in section_order(stored)]
     # A section with nothing this user may see is left out.
     sections = [(k, lbl, items) for (k, lbl, items) in sections if items]
     return sections
+
+
+SECTION_KEYS = ("main", "forms", "intergroup", "external")
+
+
+def section_order(stored):
+    """The sections in their saved manual order. Sections the saved
+    order doesn't name (Intergroup, added in 1.7.6; Forms) go in at their
+    canonical place relative to the named ones: just before the first
+    named section that canonically follows them, so a saved
+    [main, external] renders [main, forms, intergroup, external]."""
+    seen = set()
+    order = [k for k in (stored.get("sections") or [])
+             if k in SECTION_KEYS and not (k in seen or seen.add(k))]
+    idx = {k: i for i, k in enumerate(SECTION_KEYS)}
+    for k in SECTION_KEYS:
+        if k in seen:
+            continue
+        at = len(order)
+        for j, ek in enumerate(order):
+            if idx[ek] > idx[k]:
+                at = j
+                break
+        order.insert(at, k)
+    return order
 
 
 def _main_order(stored):
@@ -550,4 +552,9 @@ def admin_reorder_catalog(site):
         for lib in Library.query.filter(Library.is_intergroup == True)\
                 .order_by(Library.name).all():  # noqa: E712
             intergroup_items.append({"key": f"ig_lib_{lib.id}", "label": lib.name})
-    return {"main": main_items, "intergroup": intergroup_items}
+    try:
+        stored = json.loads(site.sidebar_order_json) if site and site.sidebar_order_json else {}
+    except (ValueError, TypeError):
+        stored = {}
+    return {"main": main_items, "intergroup": intergroup_items,
+            "sections": section_order(stored if isinstance(stored, dict) else {})}

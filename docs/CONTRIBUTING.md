@@ -82,7 +82,8 @@ Documentation, release notes, the changelog, UI text and issue replies:
 
 ## Release notes and the changelog
 
-tspro keeps two records, and the About modal in Settings renders both:
+tspro keeps two records. The dashboard's What's new widget shows the newest
+release notes, and Settings > About links to the releases on GitHub:
 
 - **`RELEASE_NOTES.md`** is for the people running a portal. Each version is
   `## X.Y.Z — date`, then its entries in groups, as below. The GitHub release
