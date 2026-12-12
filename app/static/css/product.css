@@ -274,19 +274,114 @@ html.pp { scroll-behavior: smooth; scroll-padding-top: 80px; }
 .pp-final p { color: var(--ink-soft); font-size: 1.12rem; max-width: 46ch; margin: 16px auto 30px; }
 
 /* ── footer ─────────────────────────────────────────────────────────────── */
-.pp-foot { background: var(--tint); border-top: 1px solid var(--line); padding: 48px 0 30px; }
-.pp-foot-in { display: flex; flex-wrap: wrap; gap: 22px 28px; align-items: center; justify-content: space-between; }
-.pp-foot-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.3rem; letter-spacing: -.02em; color: var(--ink); }
+/* As on hylki.app and the other Hyprlab sites: a tinted band with the
+   brand and links, then "Built by Hyprlab" beside More projects and Buy me
+   a coffee, then the copyright line under a rule. */
+.pp-foot { background: #f2f4f6; border-top: 1px solid var(--line); padding: 48px 0 28px; }
+.pp-foot-in { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; justify-content: space-between; }
+.pp .pp-foot-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.3rem; letter-spacing: -.02em; color: var(--ink); }
 .pp-foot-brand img { width: 34px; height: auto; }
-.pp-foot-right { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 26px; }
-.pp-foot-links { display: flex; flex-wrap: wrap; gap: 10px 22px; }
-.pp-foot-links a, .pp-srclinks-foot a { color: var(--ink-soft); font-weight: 600; white-space: nowrap; }
-.pp-foot-links a:hover, .pp-srclinks-foot a:hover { color: var(--blue-ink); }
-.pp-foot-bottom { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-mute); font-size: .9rem; }
-.pp-foot-vw { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; color: var(--ink); font-weight: 700; }
-.pp-foot-vw img { width: 18px; height: 18px; }
-.pp-foot-vw:hover { color: var(--blue-ink); }
-.pp-foot-note { margin-top: 8px; font-size: .84rem; }
+.pp-foot-right { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 22px; }
+.pp-foot-links { display: flex; flex-wrap: wrap; gap: 12px 22px; }
+.pp .pp-foot-links a, .pp .pp-srclinks-foot a { color: var(--ink-soft); font-weight: 600; white-space: nowrap; }
+.pp .pp-foot-links a:hover, .pp .pp-srclinks-foot a:hover { color: var(--blue-ink); }
+.pp-foot-coffee { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-top: 22px; }
+.pp .pp-foot-made { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-soft); font-size: .92rem; font-weight: 600; }
+.pp-foot-made img { width: 24px; height: 24px; opacity: .9; transition: opacity .15s ease; }
+.pp-foot-made b { color: var(--ink); font-size: 1.12rem; font-weight: 800; letter-spacing: -.02em; }
+.pp .pp-foot-made:hover img { opacity: 1; }
+.pp-foot-corner { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Buy Me a Coffee's own yellow. */
+.pp .pp-btn-coffee { background: #ffdd00; color: #23211c; border-color: rgba(0, 0, 0, .08); }
+.pp .pp-btn-coffee:hover { background: #ffe74d; color: #23211c; }
+.pp-btn-coffee svg { width: 20px; height: 20px; }
+.pp-foot-legal { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+.pp-foot-legal p { margin: 0; color: var(--ink-soft); font-size: .86rem; }
+.pp-foot-legal p + p { margin-top: 6px; }
+@media (max-width: 620px) {
+  .pp-foot-in { flex-direction: column; align-items: flex-start; gap: 22px; }
+  .pp-foot-coffee { justify-content: flex-start; margin-top: 20px; }
+}
+
+/* More projects: the button grows into a panel of the other Hyprlab apps
+   (the family sites' own, product.js). Closed, the panel is clipped to the
+   button's shape; opening unclips it to a rounded card, so the button seems
+   to unfold. The script sets --tw and --th to the button's size and
+   .projects--start when the panel must grow rightward instead. */
+.projects { --pr: 24px; position: relative; display: inline-flex; }
+.projects.is-open { z-index: 30; }
+.projects__toggle {
+  position: relative; z-index: 2;
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 10px 18px; border-radius: 999px; border: 1.5px solid var(--line);
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm);
+  font: 700 .94rem/1 var(--font); white-space: nowrap; cursor: pointer;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+.projects__toggle:hover { background: var(--tint); }
+.projects__toggle > span { line-height: 20px; }
+.projects__glyph { width: 16px; height: 16px; fill: var(--blue); flex: none; }
+.projects__glyph rect { transition: transform .35s var(--ease); transform-origin: 8px 8px; }
+.projects__chevron { width: 14px; height: 14px; flex: none; margin-left: -2px; fill: none; stroke: var(--ink-soft); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s var(--ease); }
+.projects.is-open .projects__toggle { background: transparent; border-color: transparent; box-shadow: none; }
+.projects.is-open .projects__chevron { transform: rotate(180deg); }
+.projects.is-open .projects__glyph rect { transform: scale(.82); }
+.projects__panel {
+  position: absolute; z-index: 1; right: 0; bottom: 0;
+  width: max-content; min-width: var(--tw, 0px); max-width: var(--pmax, calc(100vw - 32px));
+  visibility: hidden;
+  filter: drop-shadow(0 18px 36px rgba(0, 0, 0, .16)) drop-shadow(0 2px 6px rgba(0, 0, 0, .08));
+  transition: visibility 0s linear .3s;
+}
+.projects--start .projects__panel { right: auto; left: 0; }
+/* The hyprlab.co link shares the bottom row with the button, so the panel
+   is at least wide enough for both side by side. */
+.projects .projects__panel { min-width: calc(var(--tw, 0px) + var(--hw, 0px) + 28px); }
+.projects--stacked .projects__panel { min-width: var(--tw, 0px); }
+.projects.is-open .projects__panel { visibility: visible; transition-delay: 0s; }
+.projects__sheet {
+  padding: 10px 10px calc(var(--th, 40px) + 8px);
+  position: relative; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--pr);
+  clip-path: inset(calc(100% - var(--th, 40px)) 0 0 calc(100% - var(--tw, 40px)) round calc(var(--th, 40px) / 2));
+  transition: clip-path .28s cubic-bezier(.4, 0, .2, 1);
+}
+.projects--start .projects__sheet { clip-path: inset(calc(100% - var(--th, 40px)) calc(100% - var(--tw, 40px)) 0 0 round calc(var(--th, 40px) / 2)); }
+.projects.is-open .projects__sheet { clip-path: inset(0 round var(--pr)); transition: clip-path .46s var(--ease); }
+.projects__grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: minmax(0, 340px); gap: 4px;
+  max-height: var(--proom, none); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+}
+@media (min-width: 860px) { .projects__grid { grid-template-columns: repeat(var(--cols, 2), minmax(0, 300px)); gap: 6px; } }
+.projects__grid > li { opacity: 0; transform: translateY(10px) scale(.97); transition: opacity .15s ease, transform .2s ease; }
+.projects.is-open .projects__grid > li { opacity: 1; transform: none; transition: opacity .3s ease calc(90ms + var(--i, 0) * 35ms), transform .45s var(--ease) calc(90ms + var(--i, 0) * 35ms); }
+.pp .project { display: flex; align-items: flex-start; gap: 14px; height: 100%; padding: 14px; border-radius: calc(var(--pr) - 6px); color: var(--ink); transition: background-color .15s ease; }
+.pp .project:hover { background: var(--tint); }
+.project__icon { width: 44px; height: 44px; border-radius: 11px; object-fit: contain; flex: none; transition: transform .25s var(--ease); }
+.project:hover .project__icon { transform: scale(1.05); }
+.project__text { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-top: 1px; }
+.project__name { font-size: .94rem; font-weight: 700; line-height: 1.25; }
+.project__desc { font-size: .82rem; line-height: 1.38; color: var(--ink-soft); }
+/* The hyprlab.co link sits in the bottom row's free corner: lower left, or
+   lower right when the panel grows rightward from the button. On a phone
+   with no room for both it takes a row of its own (product.js). */
+.pp .projects__home {
+  position: absolute; left: 10px; bottom: 0; height: var(--th, 40px);
+  display: inline-flex; align-items: center; gap: 9px; padding: 0 12px; border-radius: 999px;
+  color: var(--ink); font-size: .92rem; font-weight: 700; white-space: nowrap;
+  opacity: 0; transition: opacity .15s ease, background-color .2s ease;
+}
+.projects--start .projects__home { left: auto; right: 10px; }
+.projects--stacked .projects__sheet { padding-bottom: calc(var(--th, 40px) * 2 + 8px); }
+.pp .projects--stacked .projects__home { bottom: var(--th, 40px); left: 10px; right: auto; max-width: calc(100% - 20px); }
+.pp .projects.is-open .projects__home { opacity: 1; transition: opacity .3s ease .12s, background-color .2s ease; }
+.pp .projects__home:hover { background: var(--tint); color: var(--ink); }
+.projects__home-icon { width: 22px; height: 22px; object-fit: contain; flex: none; }
+.projects__home-arrow { width: 14px; height: 14px; flex: none; margin-left: -2px; fill: none; stroke: var(--ink-soft); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) {
+  .projects__sheet, .projects.is-open .projects__sheet, .projects__grid > li, .projects.is-open .projects__grid > li,
+  .projects__chevron, .projects__glyph rect { transition: none; }
+}
 
 /* ── reveal on scroll ───────────────────────────────────────────────────── */
 .pp-reveal { opacity: 0; transform: translateY(20px); transition: opacity .7s var(--ease), transform .7s var(--ease); }

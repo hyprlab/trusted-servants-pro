@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
- * gettspro.com: reveal on scroll, the lightbox, the
- * phone menu, and the header that trims as the page scrolls. CSS does the
+ * gettspro.com: reveal on scroll, the lightbox, the phone menu, the header
+ * that trims as the page scrolls, and the footer's More projects panel. CSS does the
  * drawing; this is only the orchestration, and the page works without it.
  */
 (function () {
@@ -87,4 +87,75 @@
     if (menu.classList.contains("open") && !menu.contains(e.target) && !toggle.contains(e.target)) close();
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+})();
+
+// More projects, in the footer: the Hyprlab family sites' own panel of the
+// other Hyprlab apps. A mouse opens it by resting on it and closes it by
+// leaving; a tap, a click or Enter opens it until a second press, Escape,
+// or a press or focus elsewhere. It grows from whichever side of the button
+// has room, and the hyprlab.co link takes a row of its own when the two
+// don't fit side by side.
+(function () {
+  "use strict";
+  document.querySelectorAll("[data-projects]").forEach(function (box) {
+    var toggle = box.querySelector(".projects__toggle");
+    var panel = box.querySelector(".projects__panel");
+    var timer = null, viaHover = false;
+    function isOpen() { return box.classList.contains("is-open"); }
+    function set(open, hover) {
+      clearTimeout(timer);
+      viaHover = open && !!hover;
+      if (open === isOpen()) return;
+      if (open) {
+        box.style.setProperty("--tw", toggle.offsetWidth + "px");
+        box.style.setProperty("--th", toggle.offsetHeight + "px");
+        var home = box.querySelector(".projects__home");
+        if (home) box.style.setProperty("--hw", home.offsetWidth + "px");
+        box.style.removeProperty("--pmax");
+        box.classList.remove("projects--start", "projects--stacked");
+        var r = toggle.getBoundingClientRect();
+        var frame = box.closest(".pp-wrap") || document.documentElement;
+        var fr = frame.getBoundingClientRect(), cs = getComputedStyle(frame);
+        var left = r.right - (fr.left + parseFloat(cs.paddingLeft || 0));
+        var right = fr.right - parseFloat(cs.paddingRight || 0) - r.left;
+        var want = panel.offsetWidth;
+        var start = want > left && (want <= right || right > left);
+        box.classList.toggle("projects--start", start);
+        var most = Math.max(start ? right : left, r.width);
+        box.style.setProperty("--pmax", most + "px");
+        var stacked = !!home && toggle.offsetWidth + home.offsetWidth + 28 > most;
+        box.classList.toggle("projects--stacked", stacked);
+        // As tall as the window has room for below the header; a longer
+        // list scrolls inside.
+        var bar = document.querySelector("[data-nav]");
+        var room = r.bottom - Math.max(0, bar ? bar.getBoundingClientRect().bottom : 0);
+        box.style.setProperty("--proom", Math.max(room - r.height * (stacked ? 2 : 1) - 36, 200) + "px");
+      }
+      box.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    box.addEventListener("pointerenter", function (e) {
+      if (e.pointerType !== "mouse" || isOpen()) return;
+      clearTimeout(timer);
+      timer = setTimeout(function () { set(true, true); }, 70);
+    });
+    box.addEventListener("pointerleave", function (e) {
+      if (e.pointerType !== "mouse") return;
+      clearTimeout(timer);
+      if (isOpen() && viaHover) timer = setTimeout(function () { set(false); }, 240);
+    });
+    toggle.addEventListener("click", function () {
+      if (isOpen() && viaHover) { viaHover = false; return; }
+      set(!isOpen());
+    });
+    document.addEventListener("pointerdown", function (e) {
+      if (isOpen() && !box.contains(e.target)) set(false);
+    });
+    box.addEventListener("focusout", function (e) {
+      if (isOpen() && e.relatedTarget && !box.contains(e.relatedTarget)) set(false);
+    });
+    box.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && isOpen()) { set(false); toggle.focus(); }
+    });
+  });
 })();

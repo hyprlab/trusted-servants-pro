@@ -1,38 +1,82 @@
 {#- SPDX-License-Identifier: AGPL-3.0-or-later
-   The footer shared by the product page and the docs, styled like the
-   other Hyprlab sites' tinted footer. `nav_on == 'docs'` gives the docs
-   pages their own links. -#}
+   The footer shared by the product page and the docs, built like the other
+   Hyprlab sites' footer (hylki.app): the brand and the links, then "Built
+   by Hyprlab" beside the More projects button (a panel of the other
+   Hyprlab apps, product.js) and Buy me a coffee, then the copyright line.
+   `nav_on == 'docs'` gives the docs pages their own links. -#}
 {%- from "product/_macros.html" import source_links -%}
+{%- set _projects = [
+  ('Hylki', 'A full-featured email client for the Linux desktop', 'https://hylki.app', 'hylki.svg'),
+  ('Room', 'Self-hosted video meetings', 'https://roomapp.dev', 'room.png'),
+  ('Mote', 'A GNOME-native RDP and VNC client', 'https://mote.hyprlab.co', 'mote.svg'),
+  ('Cargo', 'A GNOME-native file transfer client', 'https://cargo.hyprlab.co', 'cargo.svg'),
+  ('Flaq', 'A self-hosted messaging platform built for privacy', 'https://flaq.dev', 'flaq.png'),
+  ('Luxel', 'Control LIFX and SmartLife devices from the Linux desktop', 'https://luxel.hyprlab.co', 'luxel.png'),
+  ('Flatout', 'A self-hosted Flatpak, AppImage, DEB, RPM, macOS and Windows repo builder', 'https://hyprlab.co/flatout', 'flatout.png'),
+  ('Tiles', "A drag-and-drop editor for Homepage's services and bookmarks", 'https://hyprlab.co/tiles', 'tiles.png'),
+  ('Garage Logbook', 'A self-hosted car maintenance tracker', 'https://hyprlab.co/garage-logbook', 'garage-logbook.png'),
+  ('Hyprvolt', 'IT documentation app for on-premise infrastructure', 'https://hyprlab.co/hyprvolt', 'hyprvolt.png'),
+  ('Hyprfeed', 'A self-hosted RSS reader for the open web', 'https://hyprlab.co/hyprfeed', 'hyprfeed.png'),
+  ('Cfdyn', 'A graphical console for favonia/cloudflare-ddns', 'https://hyprlab.co/cfdyn', 'cfdyn.png'),
+] -%}
 <footer class="pp-foot">
-  <div class="pp-wrap">
-    <div class="pp-foot-in">
-      <a class="pp-foot-brand" href="{{ url_for('product.welcome') }}" aria-label="Trusted Servants Pro home">
-        <img src="{{ url_for('static', filename='img/logo_tspro.svg', v=app_build_id) }}" alt="" width="32" height="32">
-        <span>Trusted Servants Pro</span>
-      </a>
-      <div class="pp-foot-right">
-        {% if nav_on != 'docs' %}{{ source_links('pp-srclinks-foot') }}{% endif %}
-        <nav class="pp-foot-links">
-          {% if nav_on == 'docs' %}
-          <a href="{{ url_for('docs.index') }}">Docs</a>
-          <a href="/demo">Public demo</a>
-          <a href="/#features">Features</a>
-          <a href="/#deploy">Deploy</a>
-          <a href="https://github.com/hyprlab/trusted-servants-pro" target="_blank" rel="noopener">GitHub</a>
-          {% else %}
-          <a href="{{ url_for('docs.index') }}">Docs</a>
-          <a href="/demo">Public demo</a>
-          <a href="/demo/login-admin">Admin demo</a>
-          <a href="#tour">Screens</a>
-          <a href="#features">Features</a>
-          <a href="#deploy">Deploy</a>
-          {% endif %}
-        </nav>
+  <div class="pp-wrap pp-foot-in">
+    <a class="pp-foot-brand" href="{{ url_for('product.welcome') }}" aria-label="Trusted Servants Pro home">
+      <img src="{{ url_for('static', filename='img/logo_tspro.svg', v=app_build_id) }}" alt="" width="32" height="32">
+      <span>Trusted Servants Pro</span>
+    </a>
+    <div class="pp-foot-right">
+      {% if nav_on != 'docs' %}{{ source_links('pp-srclinks-foot') }}{% endif %}
+      <nav class="pp-foot-links">
+        {% if nav_on == 'docs' %}
+        <a href="{{ url_for('docs.index') }}">Docs</a>
+        <a href="/demo">Public demo</a>
+        <a href="/#features">Features</a>
+        <a href="/#deploy">Deploy</a>
+        <a href="https://github.com/hyprlab/trusted-servants-pro" target="_blank" rel="noopener">GitHub</a>
+        {% else %}
+        <a href="{{ url_for('docs.index') }}">Docs</a>
+        <a href="/demo">Public demo</a>
+        <a href="/demo/login-admin">Admin demo</a>
+        <a href="#tour">Screens</a>
+        <a href="#features">Features</a>
+        <a href="#deploy">Deploy</a>
+        {% endif %}
+      </nav>
+    </div>
+  </div>
+  <div class="pp-wrap pp-foot-coffee">
+    <a class="pp-foot-made" href="https://hyprlab.co" target="_blank" rel="noopener"><span>Built by</span><img src="{{ url_for('static', filename='img/icon_hyprlab.png', v=app_build_id) }}" alt="" width="24" height="24"><b>Hyprlab</b></a>
+    <div class="pp-foot-corner">
+      <div class="projects" data-projects>
+        <button class="projects__toggle" type="button" aria-expanded="false" aria-controls="footer-projects">
+          <svg class="projects__glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5" rx="1.6"/><rect x="9.5" y="1.5" width="5" height="5" rx="1.6"/><rect x="1.5" y="9.5" width="5" height="5" rx="1.6"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.6"/></svg>
+          <span>More projects</span>
+          <svg class="projects__chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg>
+        </button>
+        <div class="projects__panel" id="footer-projects">
+          <div class="projects__sheet">
+            <ul class="projects__grid" style="--cols: 2" aria-label="More projects">
+              {% for name, desc, href, icon in _projects %}
+              <li style="--i: {{ loop.index0 }}">
+                <a class="project" href="{{ href }}" target="_blank" rel="noopener">
+                  <img class="project__icon" src="{{ url_for('static', filename='img/projects/' ~ icon, v=app_build_id) }}" alt="" width="48" height="48" loading="lazy">
+                  <span class="project__text"><span class="project__name">{{ name }}</span><span class="project__desc">{{ desc }}</span></span>
+                </a>
+              </li>
+              {% endfor %}
+            </ul>
+            <a class="projects__home" href="https://hyprlab.co" target="_blank" rel="noopener"><img class="projects__home-icon" src="{{ url_for('static', filename='img/icon_hyprlab.png', v=app_build_id) }}" alt="" width="22" height="22"><span>hyprlab.co</span>
+              <svg class="projects__home-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 10.5l5-5M6.5 5.5h4v4"/></svg>
+            </a>
+          </div>
+        </div>
       </div>
+      <a class="pp-btn pp-btn-sm pp-btn-coffee" href="https://buymeacoffee.com/hyprlab" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8h13v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8Zm15 0h1.4a3.6 3.6 0 0 1 0 7.2h-2.9A7 7 0 0 0 18 12.4V8Zm0 2.1v2.3c0 .6-.1 1.2-.2 1.8h1.6a1.6 1.6 0 0 0 0-3.2H18Z"/><path d="M6.5 2.2c-.5.9-.5 1.7 0 2.6M10 2.2c-.5.9-.5 1.7 0 2.6M13.5 2.2c-.5.9-.5 1.7 0 2.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Buy me a coffee</a>
     </div>
-    <div class="pp-foot-bottom">
-      <div>© {{ year }} Trusted&nbsp;Servants&nbsp;Pro. Built by <a class="pp-foot-vw" href="https://hyprlab.co" target="_blank" rel="noopener"><img src="{{ url_for('static', filename='img/icon_hyprlab.png', v=app_build_id) }}" alt="" width="18" height="18">Hyprlab</a></div>
-      {% if nav_on != 'docs' %}<div class="pp-foot-note">Meridian Recovery Collective and every name, meeting and contact detail in the demo are made up.</div>{% endif %}
-    </div>
+  </div>
+  <div class="pp-wrap pp-foot-legal">
+    <p>© {{ year }} Trusted&nbsp;Servants&nbsp;Pro.</p>
+    {% if nav_on != 'docs' %}<p>Meridian Recovery Collective and every name, meeting and contact detail in the demo are made up.</p>{% endif %}
   </div>
 </footer>
