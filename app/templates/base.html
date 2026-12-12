@@ -308,18 +308,18 @@
     </div>
     <div class="sidebar-footer">
       {{ site_alert_bar('sidebar') }}
-      {# The account, as a card: who is signed in (opens Settings), then
-         light or dark, Settings and Sign out. Settings > Appearance also
+      {# The account, as a card: who is signed in, then light or dark,
+         Settings and Sign out. Settings > Appearance also
          offers Follow system; Need help? is in the Settings list. #}
       {% set _who = current_user.name or current_user.username %}
       <div class="user-card">
-        <button type="button" class="user-card-who" data-open-modal="settings-modal" title="Settings">
+        <div class="user-card-who" title="{{ _who }}{% if current_user.email %} ({{ current_user.email }}){% endif %}">
           <span class="avatar">{{ _who[:1].upper() }}</span>
           <span class="user-card-meta">
             <span class="user-card-name">{{ _who }}</span>
             <span class="user-card-email">{{ current_user.email or current_user.role.replace('_', ' ')|capitalize }}</span>
           </span>
-        </button>
+        </div>
         <button type="button" class="icon-btn user-card-btn" id="theme-toggle" title="Light or dark" aria-label="Switch between light and dark">
           <span class="theme-icon-light">{{ icon('sun') }}</span><span class="theme-icon-dark">{{ icon('moon') }}</span>
         </button>
