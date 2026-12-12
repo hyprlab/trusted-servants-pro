@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
- * gettspro.com: reveal on scroll, the stat count-up, the lightbox, the
+ * gettspro.com: reveal on scroll, the lightbox, the
  * phone menu, and the header that trims as the page scrolls. CSS does the
  * drawing; this is only the orchestration, and the page works without it.
  */
@@ -16,37 +16,6 @@
       });
     }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
     els.forEach(function (el) { io.observe(el); });
-  }
-
-  function countUp(el) {
-    var target = parseFloat(el.getAttribute("data-count"));
-    var suffix = el.getAttribute("data-suffix") || "";
-    if (isNaN(target)) return;
-    var start = null, dur = 1100;
-    function step(ts) {
-      if (start === null) start = ts;
-      var p = Math.min((ts - start) / dur, 1);
-      var eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = Math.round(target * eased) + suffix;
-      if (p < 1) requestAnimationFrame(step);
-      else el.textContent = target + suffix;
-    }
-    requestAnimationFrame(step);
-  }
-
-  var band = document.querySelector(".pp-band-stat");
-  if (band && "IntersectionObserver" in window) {
-    var done = false;
-    var so = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting && !done) {
-          done = true;
-          band.querySelectorAll("[data-count]").forEach(countUp);
-          so.disconnect();
-        }
-      });
-    }, { threshold: 0.4 });
-    so.observe(band);
   }
 })();
 

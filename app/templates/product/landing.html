@@ -3,8 +3,7 @@
    of demo mode. A standalone document (it does not extend the app's or the
    fellowship site's base), laid out like the other Hyprlab sites: a hero
    with the floating app icon over the link preview card's grid, a window
-   peeking up beneath it, a blue band, feature cards with color tiles, a
-   gallery, the install steps and the shared footer. -#}
+   peeking up beneath it, feature cards with color tiles, a gallery, the install steps and the shared footer. -#}
 {%- from "product/_macros.html" import source_links -%}
 {%- macro tick() -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{%- endmacro -%}
 {%- macro arrow() -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>{%- endmacro -%}
@@ -77,22 +76,6 @@
     </div>
     <div class="pp-wrap pp-peek pp-reveal in">
       {{ shot('be-dashboard.png', 'gettspro.com/tspro · dashboard', 'The Trusted Servants Pro admin dashboard', eager=true) }}
-    </div>
-  </section>
-
-  <!-- the blue band: the four facts -->
-  <section class="pp-band">
-    <div class="pp-isogrid pp-isogrid-band" aria-hidden="true"></div>
-    <div class="pp-wrap pp-band-in pp-stats">
-      <div class="pp-band-stat pp-reveal">
-        <b data-count="20" data-suffix="+">20+</b>
-        <span>modules, each one optional</span>
-      </div>
-      <ul class="pp-band-ticks pp-reveal">
-        <li><span class="pp-band-check">{{ tick() }}</span><div><b>Self-hosted</b><span>Your data stays on your server</span></div></li>
-        <li><span class="pp-band-check">{{ tick() }}</span><div><b>No fees</b><span>No subscription or per-user pricing</span></div></li>
-        <li><span class="pp-band-check">{{ tick() }}</span><div><b>Open source</b><span>Licensed under the AGPL</span></div></li>
-      </ul>
     </div>
   </section>
 
