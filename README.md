@@ -1,3 +1,5 @@
+<img src="app/static/img/logo_tspro.svg" alt="Trusted Servants Pro icon" width="96" height="96">
+
 # Trusted Servants Pro
 
 A self-hosted portal for recovery-fellowship trusted servants and members: run your public website, organize meetings, share readings and files, manage Zoom host accounts and collect access requests, all from one admin, with no command line required.
