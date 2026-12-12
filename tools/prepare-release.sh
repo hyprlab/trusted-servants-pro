@@ -36,6 +36,7 @@ fi
 
 echo "==> docs and tests"
 python3 tools/check-docs.py
+python3 tools/check-crypto.py
 if [ -d tests ]; then
     if [ -x .venv/bin/python ]; then .venv/bin/python -m pytest -q; else python3 -m pytest -q; fi
 fi
