@@ -534,8 +534,11 @@
         <section class="card data-card">
           <div class="data-card-head">
             {{ icon('external-link') }}
-            <span>Open Graph / Link Previews {% call chip('Open Graph / Link Previews') %}Controls the title, description, and image other sites show when someone pastes a link to this portal into Slack, iMessage, Facebook, Twitter/X, or similar. Image is served publicly so crawlers can fetch it.{% endcall %}</span>
+            <span>Open Graph / Link Previews {% call chip('Open Graph / Link Previews') %}Controls the title, description, and image other sites show when someone pastes a link to this admin portal (<code>/tspro</code>) into Slack, iMessage, Facebook, Twitter/X, or similar. Image is served publicly so crawlers can fetch it. The public website's link previews are set separately, in the Web Frontend.{% endcall %}</span>
           </div>
+          <p class="muted small data-card-lead">
+            For links to the admin portal only. The public website has its own link previews{% if site and site.frontend_module_enabled %}, under <a href="{{ url_for('main.frontend_branding') }}">Web Frontend &rarr; Branding</a>{% else %}, set in the Web Frontend module when it is turned on{% endif %}.
+          </p>
           <form class="form appearance-og-form" method="post" action="{{ url_for('main.og_save') }}" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="special-page-row og-toggle-row">
