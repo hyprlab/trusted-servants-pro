@@ -75,13 +75,13 @@ html.pp { scroll-behavior: smooth; scroll-padding-top: 80px; }
 }
 
 /* The link preview card's backdrop: its isometric grid, diamonds drawn
-   by lines at a 2:1 slope (about 27°) with no verticals, 108 by 54px as
-   on the card, on a pale wash faded out toward the edges. */
+   by lines at a 2:1 slope (about 27°) with no verticals, 81 by 40.5px
+   (the card's cells at three quarters), on a pale wash faded out toward the edges. */
 .pp-isogrid {
   position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background-color: var(--tint);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='108' height='54' viewBox='0 0 108 54'%3E%3Cg fill='none' stroke='%23dde3f0' stroke-width='1'%3E%3Cpath d='M0 0L108 54M0 54L108 0'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 108px 54px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='81' height='40.5' viewBox='0 0 81 40.5'%3E%3Cg fill='none' stroke='%23dde3f0' stroke-width='1'%3E%3Cpath d='M0 0L81 40.5M0 40.5L81 0'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 81px 40.5px;
   background-position: center top;
 }
 .pp-isogrid::after {
