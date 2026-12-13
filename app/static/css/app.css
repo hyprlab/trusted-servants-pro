@@ -15977,21 +15977,23 @@ a.dash-stat--link .dash-stat-value { color: var(--access, var(--brand)); }
 .dash-grid .dash-relnotes-body { max-height: 7.6em; color: var(--muted); }
 .dash-grid .dash-relnotes-history-label { margin: 0 0 4px; }
 
-/* ── Settings dialog: like the Dashboard. The section list already names
-   the open section, so on a desktop the section's head is a plain top bar
-   holding only the close button, level with the list's Settings title and
-   the color of the list. The sections sit on the light grey page background
-   below it with their cards styled like Dashboard widgets (and so do the
-   sections that are pages of their own, in iframes). Phones keep the
-   full head: it holds the Back button. ── */
+/* ── Settings dialog: like the Dashboard. On a desktop the section's head
+   is Hyprapp's settings header: the section's name on the left, the close
+   button on the right, on the dialog's white over a rule. The sections sit
+   on the light grey page background below it with their cards styled like
+   Dashboard widgets (and so do the sections that are pages of their own,
+   in iframes). Phones keep their own head: it holds the Back button. ── */
 @media (min-width: 721px) {
-  #settings-modal .settings-main-head { justify-content: flex-end; padding: 0 var(--content-px);
-    background: var(--panel-2); }
-  #settings-modal .settings-main-head .settings-pane-title { position: absolute; width: 1px; height: 1px;
-    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  /* The close button shows its face only on hover, as the section list's rows do. */
-  #settings-modal .settings-main-head [data-close] { border-color: transparent; background: transparent; }
-  #settings-modal .settings-main-head [data-close]:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+  #settings-modal .settings-main-head { justify-content: flex-start; gap: var(--gap-sm);
+    padding: 0 14px 0 var(--content-px); background: var(--panel); }
+  #settings-modal .settings-main-head .settings-pane-title { font-size: var(--fs-lg); font-weight: 750;
+    letter-spacing: -0.02em; }
+  /* Hyprapp's icon button: no face until hovered, then the accent's tint. */
+  #settings-modal .settings-main-head [data-close] { width: 34px; height: 34px; border-color: transparent;
+    border-radius: var(--r-lg); background: transparent; color: var(--muted);
+    transition: background 150ms, color 150ms; }
+  #settings-modal .settings-main-head [data-close]:hover { background: color-mix(in srgb, var(--brand) 9%, transparent);
+    color: var(--text); }
 }
 /* Modals opened from Settings sit over it with no dim and no blur, whether
    they open in the Settings window or in a section's page. The backdrop is
