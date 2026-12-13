@@ -13,6 +13,10 @@ New features:
 
 - Custom favicon for TS Pro admin, with a reset to the default
 
+Changes:
+
+- Default sidebar logo spaced as in TS Pro Backup
+
 Fixes:
 
 - sidebar tool dock's Search tooltip cut off at the left edge

@@ -10,6 +10,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 - `SiteSetting.favicon_filename` (migrated in `_migrate_sqlite`): an uploaded favicon for TS Pro admin and the sign-in screen, set from Settings > Branding > Favicon (`main.favicon_save`, admin only) and served publicly from `/site-branding/favicon` (`public.site_favicon`, in `imgcache.IMAGE_ENDPOINTS` for cache-busting). Removing it deletes the file and `base.html` falls back to `static/img/favicon.png`. The file counts as an interface asset in `_cleanup_retired_asset`, `_interface_stored_filenames` and the trash reference count. The public site's favicon is unchanged and separate.
 
+### Changed
+
+- The default sidebar logo (`.brand-app`, shown without a fellowship logo) matches TS Pro Backup's: a 36px icon box (`object-fit: contain`, no longer `height: auto`) and a `--gap-md` (10px) gap before the name, up from 2px.
+
 ### Fixed
 
 - The first `.side-dock` button's `.side-dock-tip` was centered under it (`left: 50%; translateX(-50%)`), so the Search tooltip ran past the left edge of the viewport. It now aligns to the button's left edge, as the last button's already aligns to its right.

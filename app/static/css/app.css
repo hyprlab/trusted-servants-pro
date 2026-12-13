@@ -322,11 +322,12 @@ input[type="color"]::-moz-color-swatch { border: 0; border-radius: inherit; }
     rgba(0, 0, 0, 0.15) calc(100% - var(--sidebar-fade) * 0.15), transparent 100%);
 }
 .brand { display: flex; align-items: center; gap: var(--gap-3xs); padding: 4px 6px 18px; }
-.brand-app { display: flex; align-items: center; gap: var(--gap-3xs); }
+/* The default logo, sized and spaced as in TS Pro Backup's sidebar. */
+.brand-app { display: flex; align-items: center; gap: var(--gap-md); }
 .brand-fellowship { display: block; min-width: 0; max-width: 100%; }
 .brand-fellowship img { max-width: 100%; height: auto; display: block; }
 .brand-app[hidden], .brand-fellowship[hidden] { display: none; }
-.brand-logo { width: 36px; height: auto; display: block; }
+.brand-logo { width: 36px; height: 36px; display: block; flex: none; object-fit: contain; }
 .brand-name { font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.03em; color: var(--text); white-space: nowrap; position: relative; top: -1px; }
 :is(.sidebar, .sidebar-logo-mock) nav { display: flex; flex-direction: column; gap: var(--gap-3xs); margin-top: 8px; }
 :is(.sidebar, .sidebar-logo-mock) nav a {
