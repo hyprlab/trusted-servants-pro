@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 4.0.2 — 2026-12-13 (latest)
+
 New features:
 
 - new installs start with a dynamic background on the sign-in screen; existing installs keep theirs
@@ -17,7 +19,7 @@ Changes:
 
 - backup, import and email-sending progress cards no longer dim or blur the page behind them
 
-## 4.0.1 — 2026-12-13 (latest)
+## 4.0.1 — 2026-12-13
 
 Changes:
 
