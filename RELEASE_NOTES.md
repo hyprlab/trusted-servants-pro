@@ -9,12 +9,14 @@ widget.
 
 ## Unreleased
 
+## 4.0.1 — 2026-12-13 (latest)
+
 Changes:
 
 - screens, emails and the installer say TS Pro or TS Pro admin where they said the portal
 - Recovery Blue header links read Dashboard and Sign in, like the other headers
 
-## 4.0.0 — 2026-12-12 (latest)
+## 4.0.0 — 2026-12-12
 
 New features:
 
