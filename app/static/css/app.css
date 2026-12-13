@@ -13977,17 +13977,17 @@ body.embed .backups-wrap.backup-edit { max-width: none; }
 
 /* Busy-during-backup overlay. Mounted inside the embedded list and
    the wizard's step 5 — when [hidden] is removed it covers the iframe
-   so the user can't double-submit. The spinner is a CSS-only ring. */
+   so the user can't double-submit. The cover itself is clear: the page
+   behind stays as it was, with no dimming or blur, and only the card
+   shows. The spinner is a CSS-only ring. */
 .backup-busy {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 9999;
   padding: 20px;
-  backdrop-filter: blur(2px);
 }
 .backup-busy[hidden] { display: none; }
 .backup-busy-card {

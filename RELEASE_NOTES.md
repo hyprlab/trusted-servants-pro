@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+Changes:
+
+- backup, import and email-sending progress cards no longer dim or blur the page behind them
+
 ## 4.0.1 — 2026-12-13 (latest)
 
 Changes:

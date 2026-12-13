@@ -6,6 +6,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Changed
+
+- `.backup-busy`, the cover shown while a backup run, a bundle import or an email-list send is in progress, has no background tint and no `backdrop-filter`. It still spans the frame, so nothing under it can be clicked twice; only the card is drawn. Used by `backups_list.html`, `backups_wizard_step5.html`, the Import card in `base.html` and `trusted_servants_blast.html`.
+
 ## [4.0.1] — 2026-12-13
 
 ### Changed
