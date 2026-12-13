@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- new installs start with a dynamic background on the sign-in screen; existing installs keep theirs
+
 Changes:
 
 - backup, import and email-sending progress cards no longer dim or blur the page behind them

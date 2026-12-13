@@ -5,6 +5,8 @@ from flask_login import UserMixin
 from sqlalchemy.ext.associationproxy import association_proxy
 from sqlalchemy.ext.hybrid import hybrid_property
 
+from .login_bg import NEW_INSTALL as _LOGIN_NEW
+
 db = SQLAlchemy()
 
 ROLES = ("admin", "editor", "intergroup_member", "viewer")
@@ -931,24 +933,27 @@ class SiteSetting(db.Model):
     frontend_submission_form_padding_pct = db.Column(db.Integer, nullable=False, default=5)
     frontend_submission_form_bg_dynamic_key = db.Column(db.String(64))
     frontend_submission_form_bg_dynbg_config_json = db.Column(db.Text)
-    login_particle_effect = db.Column(db.String(32), nullable=False, default="stars")
+    # Sign-in screen. The defaults are what a new install shows, from
+    # login_bg.NEW_INSTALL; _migrate_sqlite keeps its own for a column added
+    # to an existing install, so those keep their look.
+    login_particle_effect = db.Column(db.String(32), nullable=False, default=_LOGIN_NEW["login_particle_effect"])
     login_bg_color = db.Column(db.String(32))  # legacy single color
     login_bg_colors = db.Column(db.Text)  # JSON array of hex codes, 1..4, overrides login_bg_color
-    login_particle_speed = db.Column(db.Integer, nullable=False, default=85)   # 10..300 percent
+    login_particle_speed = db.Column(db.Integer, nullable=False, default=_LOGIN_NEW["login_particle_speed"])   # 10..300 percent
     login_particle_size = db.Column(db.Integer, nullable=False, default=185)  # 25..400 percent
     login_transition_enabled = db.Column(db.Boolean, nullable=False, default=True)
     # Login background type: wave | gradient | solid | dynbg. NULL on an
     # install that never saved the reworked panel; app/login_bg.py then
     # reads it from login_bg_colors / login_bg_color as before.
-    login_bg_mode = db.Column(db.String(16))
+    login_bg_mode = db.Column(db.String(16), default=_LOGIN_NEW["login_bg_mode"])
     login_bg_gradient_json = db.Column(db.Text)  # CSS gradient: type, angle, position, colors
-    login_bg_dynamic_key = db.Column(db.String(64))
-    login_bg_dynbg_config_json = db.Column(db.Text)
+    login_bg_dynamic_key = db.Column(db.String(64), default=_LOGIN_NEW["login_bg_dynamic_key"])
+    login_bg_dynbg_config_json = db.Column(db.Text, default=_LOGIN_NEW["login_bg_dynbg_config_json"])
     login_particle_color = db.Column(db.String(16))  # hex; NULL = white
     login_particle_opacity = db.Column(db.Integer, nullable=False, default=100)  # 0..100
     # Recolor the fellowship logo white or black with the panel's text:
     # off | light | dark | both (the theme modes it applies in).
-    login_logo_adapt = db.Column(db.String(8), nullable=False, default="off")
+    login_logo_adapt = db.Column(db.String(8), nullable=False, default=_LOGIN_NEW["login_logo_adapt"])
     turnstile_enabled = db.Column(db.Boolean, nullable=False, default=False)
     turnstile_site_key = db.Column(db.String(128))
     turnstile_secret_key_enc = db.Column(db.LargeBinary)

@@ -6,6 +6,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- `login_bg.NEW_INSTALL`: the sign-in screen a new install starts with. It is the mesh-gradient dynamic background (random pastel palette in light mode, muted in dark, random positions), no particle layer, particle speed 30 and the fellowship logo recolored with the text in dark mode. The `SiteSetting` column defaults read it, and `login_bg.resolve(None)` paints it before the settings row exists. An install that already has a settings row is unchanged: `_migrate_sqlite` keeps its own column defaults, and a row with no saved background type still resolves to the wave.
+
 ### Changed
 
 - `.backup-busy`, the cover shown while a backup run, a bundle import or an email-list send is in progress, has no background tint and no `backdrop-filter`. It still spans the frame, so nothing under it can be clicked twice; only the card is drawn. Used by `backups_list.html`, `backups_wizard_step5.html`, the Import card in `base.html` and `trusted_servants_blast.html`.

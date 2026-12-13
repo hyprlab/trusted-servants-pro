@@ -41,6 +41,30 @@ LOGO_ADAPT = ("off", "light", "dark", "both")
 EFFECTS = ("off", "network", "stars", "fireflies", "bubbles", "snow",
            "waves", "orbits", "rain")
 
+# The sign-in screen of a new install, until an admin changes it: the
+# mesh-gradient dynamic background with a random pastel palette in light
+# mode and a muted one in dark, no particle layer, and the fellowship logo
+# recolored with the text in dark mode. The settings row's column defaults
+# read these (app/models.py), so they apply to a row created from now on;
+# an install that already has one keeps what it shows today, including the
+# wave that a row with no saved type falls back to in resolve().
+NEW_INSTALL = {
+    "login_bg_mode": "dynbg",
+    "login_bg_dynamic_key": "mesh-gradient",
+    "login_bg_dynbg_config_json": json.dumps({
+        "modes": {
+            "light": {"colors": ["#fffde4", "#ecffcf", "#b4b6ff", "#ffbdc1", "#ffeef1", "#c2fffc"],
+                      "randomize_colors": True, "randomize_positions": True, "rnd_light": 95},
+            "dark": {"randomize_colors": True, "randomize_positions": True,
+                     "sat": 19, "bright": 120, "rnd_light": 33},
+        },
+        "v": 2,
+    }),
+    "login_particle_effect": "off",
+    "login_particle_speed": 30,
+    "login_logo_adapt": "dark",
+}
+
 _HEX = re.compile(r"#[0-9a-fA-F]{6}")
 
 
@@ -173,6 +197,11 @@ def _json_list(v):
 
 def resolve(site):
     """Everything the panel needs to paint, with defaults filled in."""
+    if site is None:
+        # No settings row yet (the first pages of a new install): paint
+        # what the row will hold once it is created.
+        from types import SimpleNamespace
+        site = SimpleNamespace(**NEW_INSTALL)
     legacy_colors = _json_list(getattr(site, "login_bg_colors", None))
     solid = hex_or_none(getattr(site, "login_bg_color", None))
     mode = getattr(site, "login_bg_mode", None)
