@@ -2,7 +2,7 @@
 {% from "_help_chip.html" import chip, hrow %}
 {% set _new = sub is none %}
 {% block heading %}{{ 'Add to the email list' if _new else sub.name }}{% endblock %}
-{% block heading_help %}{% if _new %}Add someone without a portal account; people with one can join from their dashboard.{% else %}Their contact details on the left, and their account and your notes on the right. Save with the yellow bar.{% endif %}{% endblock %}
+{% block heading_help %}{% if _new %}Add someone without a TS Pro account; people with one can join from their dashboard.{% else %}Their contact details on the left, and their account and your notes on the right. Save with the yellow bar.{% endif %}{% endblock %}
 {% block top_actions %}
   <a class="btn" href="{{ url_for('main.trusted_servants_list') }}">← All</a>
   {% if _new %}
@@ -52,9 +52,9 @@
             {% if _new %}
             {# Nothing exists yet: say what adding someone here means. #}
             <h3 class="ds-group-title">{{ icon('user-plus') }}Adding someone</h3>
-            <p class="muted small">Use this for someone without a portal account; only admins can change or remove what you add here. People with an account can join from their dashboard instead, and keep their own details up to date.</p>
+            <p class="muted small">Use this for someone without a TS Pro account; only admins can change or remove what you add here. People with an account can join from their dashboard instead, and keep their own details up to date.</p>
             {% else %}
-            <h3 class="ds-group-title">{{ icon('user') }}Portal account</h3>
+            <h3 class="ds-group-title">{{ icon('user') }}TS Pro account</h3>
             {% endif %}
             {% if _new %}
             {% elif sub.user %}

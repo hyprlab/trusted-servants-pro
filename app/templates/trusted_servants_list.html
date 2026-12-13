@@ -55,7 +55,7 @@
     <nav class="fb-side-group" aria-label="Account">
       <h3 class="fb-side-title">Account</h3>
       {{ side_link(_url({'account': None, 'tab': None}), 'users', 'Everyone', account_counts[''], not account and tab != 'history') }}
-      {{ side_link(_url({'account': 'portal', 'tab': None}), 'user', 'Portal account', account_counts['portal'], account == 'portal' and tab != 'history') }}
+      {{ side_link(_url({'account': 'portal', 'tab': None}), 'user', 'TS Pro account', account_counts['portal'], account == 'portal' and tab != 'history') }}
       {{ side_link(_url({'account': 'manual', 'tab': None}), 'user-plus', 'Added by hand', account_counts['manual'], account == 'manual' and tab != 'history') }}
     </nav>
     <div class="fb-side-group" role="group" aria-label="Sort the list">
@@ -214,7 +214,7 @@
   {% call bulk_bar() %}
     <button type="button" class="btn btn-sm btn-danger" data-bulk="delete" data-bulk-noun="person" data-bulk-nouns="people"
             data-bulk-title="Remove {n} from the list?" data-bulk-label="Remove"
-            data-bulk-confirm="They stop getting updates. People with a portal account can join again from their dashboard.">Remove from list</button>
+            data-bulk-confirm="They stop getting updates. People with a TS Pro account can join again from their dashboard.">Remove from list</button>
   {% endcall %}
   {% endif %}
 </section>

@@ -2688,7 +2688,7 @@ def _seed_custom_layouts(app):
         {
             "key": "info-dense",
             "name": "Info-dense",
-            "description": "Hero, four quick links, three-up features, FAQ accordion, contact. Great for portals with lots of pre-meeting questions to answer.",
+            "description": "Hero, four quick links, three-up features, FAQ accordion, contact. Great for sites with lots of pre-meeting questions to answer.",
             "blocks": ["hero", "quick_links", "features", "faq", "contact"],
         },
         {

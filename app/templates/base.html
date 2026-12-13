@@ -240,7 +240,7 @@
     <div class="side-dock" role="toolbar" aria-label="Tools">
       {# Opens the floating search; on narrow viewports its script first
          hides the sidebar overlay so the search isn't covered by it. #}
-      <button type="button" class="icon-btn side-dock-btn" data-open-search aria-label="Search the portal">
+      <button type="button" class="icon-btn side-dock-btn" data-open-search aria-label="Search TS Pro">
         {{ icon('search') }}
         <span class="side-dock-tip" aria-hidden="true">Search <kbd class="side-item-kbd">⌘K</kbd></span>
       </button>
@@ -307,7 +307,7 @@
     {# Between the dock and the footer, everything scrolls together: the
        Dashboard row and the nav (app.js remembers the offset per tab). #}
     <div class="sidebar-scroll" id="sidebar-scroll">
-    <div class="side-top" role="group" aria-label="Portal">
+    <div class="side-top" role="group" aria-label="TS Pro admin">
       <a class="side-item{% if _ep == 'main.index' %} is-active{% endif %}" href="{{ url_for('main.index') }}"
          {% if _ep == 'main.index' %}aria-current="page"{% endif %}>
         <span class="side-item-icon" aria-hidden="true">{{ icon('home') }}</span>
@@ -487,7 +487,7 @@
         <section class="card data-card">
           <div class="data-card-head">
             {{ icon('sun') }}
-            <span>Appearance {% call chip('Appearance') %}How the portal looks for your account, on any device you sign in from. Follow system matches your device's light or dark setting and switches with it. The sun and moon button in the sidebar's account card switches between light and dark.{% endcall %}</span>
+            <span>Appearance {% call chip('Appearance') %}How TS Pro admin looks for your account, on any device you sign in from. Follow system matches your device's light or dark setting and switches with it. The sun and moon button in the sidebar's account card switches between light and dark.{% endcall %}</span>
           </div>
           <div class="ds-seg-btns theme-mode" role="radiogroup" aria-label="Light or dark">
             <button type="button" role="radio" aria-checked="false" data-theme-pref-value="system">{{ icon('monitor') }}Follow system</button>
@@ -559,10 +559,10 @@
         <section class="card data-card">
           <div class="data-card-head">
             {{ icon('external-link') }}
-            <span>Open Graph / Link Previews {% call chip('Open Graph / Link Previews') %}Controls the title, description, and image other sites show when someone pastes a link to this admin portal (<code>/tspro</code>) into Slack, iMessage, Facebook, Twitter/X, or similar. Image is served publicly so crawlers can fetch it. The public website's link previews are set separately, in the Web Frontend.{% endcall %}</span>
+            <span>Open Graph / Link Previews {% call chip('Open Graph / Link Previews') %}Controls the title, description, and image other sites show when someone pastes a link to TS Pro admin (<code>/tspro</code>) into Slack, iMessage, Facebook, Twitter/X, or similar. Image is served publicly so crawlers can fetch it. The public website's link previews are set separately, in the Web Frontend.{% endcall %}</span>
           </div>
           <p class="muted small data-card-lead">
-            For links to the admin portal only. The public website has its own link previews{% if site and site.frontend_module_enabled %}, under <a href="{{ url_for('main.frontend_branding') }}">Web Frontend &rarr; Branding</a>{% else %}, set in the Web Frontend module when it is turned on{% endif %}.
+            For links to TS Pro admin only. The public website has its own link previews{% if site and site.frontend_module_enabled %}, under <a href="{{ url_for('main.frontend_branding') }}">Web Frontend &rarr; Branding</a>{% else %}, set in the Web Frontend module when it is turned on{% endif %}.
           </p>
           <form class="form appearance-og-form" method="post" action="{{ url_for('main.og_save') }}" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -579,7 +579,7 @@
               <input type="text" name="og_title" maxlength="200" value="{{ (site.og_title if site else '') or '' }}" placeholder="Trusted Servants Pro">
             </label>
             <label>Description
-              <textarea name="og_description" rows="3" placeholder="One or two sentences describing the portal.">{{ (site.og_description if site else '') or '' }}</textarea>
+              <textarea name="og_description" rows="3" placeholder="One or two sentences describing this TS Pro admin.">{{ (site.og_description if site else '') or '' }}</textarea>
             </label>
             <div class="branding-row">
               <div class="branding-preview-wrap">
@@ -604,7 +604,7 @@
         <section class="card data-card">
           <div class="data-card-head">
             {{ icon('smartphone') }}
-            <span>Home Screen Icon (iOS / iPadOS) {% call chip('Home Screen Icon (iOS / iPadOS)') %}Icon and label used when this admin portal (<code>/tspro</code>) is pinned to an iPhone or iPad home screen via Safari's "Add to Home Screen." Independent from the public site's home-screen icon.{% endcall %}</span>
+            <span>Home Screen Icon (iOS / iPadOS) {% call chip('Home Screen Icon (iOS / iPadOS)') %}Icon and label used when TS Pro admin (<code>/tspro</code>) is pinned to an iPhone or iPad home screen via Safari's "Add to Home Screen." Independent from the public site's home-screen icon.{% endcall %}</span>
           </div>
           <form class="form appearance-apple-touch-form" method="post" action="{{ url_for('main.apple_touch_icon_save') }}" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -1305,7 +1305,7 @@
           </li>
           <li class="special-page-row">
             <div class="special-page-info">
-              <div class="u-name">Trusted Servants Email List {% call chip('Trusted Servants Email List') %}A contact list of trusted servants and the updates sent to it. New portal users join it when they're created; others are added on the Email List page, where updates are written and sent. The access setting decides who can see the list and send updates.{% endcall %}</div>
+              <div class="u-name">Trusted Servants Email List {% call chip('Trusted Servants Email List') %}A contact list of trusted servants and the updates sent to it. New TS Pro users join it when they're created; others are added on the Email List page, where updates are written and sent. The access setting decides who can see the list and send updates.{% endcall %}</div>
             </div>
             {{ module_role_picker('trusted_servants', site.trusted_servants_required_role if site else 'admin') }}
             <form method="post" action="{{ url_for('main.trusted_servants_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">
@@ -1375,7 +1375,7 @@
         <section class="card data-card">
           <div class="data-card-head">
             {{ icon('globe') }}
-            <span>Public Domain {% call chip('Public Domain') %}Canonical URL used in outbound emails and any other absolute link this portal sends out. Without this set, links fall back to whatever <code>Host</code> header the request carried — which is usually a Docker bridge IP for portals behind a reverse proxy. Save this once and every welcome email / access-request notification picks up the right hostname.{% endcall %}</span>
+            <span>Public Domain {% call chip('Public Domain') %}Canonical URL used in outbound emails and any other absolute link TS Pro sends out. Without this set, links fall back to whatever <code>Host</code> header the request carried — which is usually a Docker bridge IP for installs behind a reverse proxy. Save this once and every welcome email / access-request notification picks up the right hostname.{% endcall %}</span>
           </div>
           <form class="form appearance-site-url-form" method="post" action="{{ url_for('main.site_url_save') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -1508,7 +1508,7 @@
         <section class="card data-card">
           <div class="data-card-head">
             {{ icon('clock') }}
-            <span>Server Timezone {% call chip('Server Timezone') %}Determines what the portal calls "today" and "now" — used by the public meetings block and any other time-dependent display. Set this to your fellowship's local timezone, regardless of where the server is hosted.{% endcall %}</span>
+            <span>Server Timezone {% call chip('Server Timezone') %}Determines what TS Pro calls "today" and "now" — used by the public meetings block and any other time-dependent display. Set this to your fellowship's local timezone, regardless of where the server is hosted.{% endcall %}</span>
           </div>
           {% set _tz_current = site.timezone or 'UTC' %}
           {% set _tz_now = now_in_timezone(_tz_current) %}
@@ -1591,7 +1591,7 @@
                 {{ md_toolbar() }}
                 <div class="md-editor-pane md-editor-pane-write active">
                   <textarea name="alert_message" rows="4" maxlength="2000" data-alert-message aria-label="Message"
-                            placeholder="The portal moves to a new server on Saturday at 9 PM. Save your work before then.">{{ site.alert_message or '' }}</textarea>
+                            placeholder="TS Pro moves to a new server on Saturday at 9 PM. Save your work before then.">{{ site.alert_message or '' }}</textarea>
                 </div>
                 <div class="md-editor-pane md-editor-pane-preview active">
                   <div class="md-editor-preview site-alert-msg"><p class="muted smaller">Nothing to preview yet.</p></div>
@@ -1621,11 +1621,11 @@
               <label>{% call hrow('Window title') %}Optional. Left blank, the window is titled with the style's name, such as Warning.{% endcall %}
                 <input type="text" name="alert_title" maxlength="200" value="{{ site.alert_title or '' }}" data-alert-title placeholder="Server move this Saturday">
               </label>
-              <div class="form-field-block">{% call hrow('Posted') %}Set to now when you post a new message or turn the bar on; change it to show another date. In the portal's timezone ({{ site.timezone or 'UTC' }}).{% endcall %}
+              <div class="form-field-block">{% call hrow('Posted') %}Set to now when you post a new message or turn the bar on; change it to show another date. In the server timezone ({{ site.timezone or 'UTC' }}).{% endcall %}
                 <div class="alert-posted-row">
                   <input type="datetime-local" name="alert_posted_at" data-alert-posted aria-label="Posted"
                          value="{{ site.alert_posted_at.strftime('%Y-%m-%dT%H:%M') if site.alert_posted_at else '' }}">
-                  <button type="button" class="btn" data-alert-posted-now data-tz="{{ site.timezone or 'UTC' }}" title="Set to now, in the portal's timezone">{{ icon('clock') }} Today</button>
+                  <button type="button" class="btn" data-alert-posted-now data-tz="{{ site.timezone or 'UTC' }}" title="Set to now, in the server timezone">{{ icon('clock') }} Today</button>
                   <label class="check"><input type="checkbox" name="alert_show_posted" value="1" data-alert-show-posted {% if site.alert_show_posted %}checked{% endif %}>
                     <span>Show the posted date in the window</span></label>
                 </div>
@@ -1660,7 +1660,7 @@
             </div>
             <label class="check"><input type="checkbox" name="alert_dismissible" value="1" data-alert-closable {% if site.alert_dismissible %}checked{% endif %}>
               <span><b>People can close it</b><span class="muted small">Closed, it stays away in that browser until the message changes.</span></span></label>
-            <label>{% call hrow('Stop showing after') %}Optional, in the portal's timezone ({{ site.timezone or 'UTC' }}). Leave it blank to show the bar until you turn it off.{% endcall %}
+            <label>{% call hrow('Stop showing after') %}Optional, in the server timezone ({{ site.timezone or 'UTC' }}). Leave it blank to show the bar until you turn it off.{% endcall %}
               <input type="datetime-local" name="alert_until" value="{{ site.alert_until.strftime('%Y-%m-%dT%H:%M') if site.alert_until else '' }}">
             </label>
             <div class="data-card-actions"><button class="btn btn-primary">Save Alert Bar</button></div>
@@ -1825,7 +1825,7 @@
             {{ icon('shield') }}
             <span>Login Bot Protection {% call chip('Login Bot Protection') %}Require a Cloudflare Turnstile challenge on the login screen.
             Create a site at <a href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener">Cloudflare → Turnstile</a>
-            (widget mode: Managed), add your portal hostname to its domain list, then paste the keys below.{% endcall %}</span>
+            (widget mode: Managed), add your TS Pro hostname to its domain list, then paste the keys below.{% endcall %}</span>
           </div>
           <form class="form turnstile-form" method="post" action="{{ url_for('main.turnstile_save') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -1860,11 +1860,11 @@
         <section class="card data-card">
           <div class="data-card-head">
             {{ icon('database') }}
-            <span>All data {% call chip('All data') %}The complete portal — SQLite database, every uploaded file, and the encryption key (<code>zoom.key</code>) used to decrypt stored Zoom credentials. Use this to migrate the whole install or roll back to a known-good archive.{% endcall %}</span>
+            <span>All data {% call chip('All data') %}The complete install — SQLite database, every uploaded file, and the encryption key (<code>zoom.key</code>) used to decrypt stored Zoom credentials. Use this to migrate the whole install or roll back to a known-good archive.{% endcall %}</span>
           </div>
           <div class="data-card-grid">
             <div class="data-card-col">
-              <div class="u-name">Import {% call chip('Import') %}Replaces this portal's database and uploads with the contents of an export archive. The current database and uploads are moved to a timestamped <code>backup-YYYYMMDD-HHMMSS/</code> folder inside the data directory before the import is applied. You will be signed out when the import completes. Type <code>REPLACE</code> to confirm. Large bundles are sliced into ~90 MB chunks in the browser, so this works behind proxies that cap request bodies at 100 MB (e.g. Cloudflare Free).{% endcall %}</div>
+              <div class="u-name">Import {% call chip('Import') %}Replaces this install's database and uploads with the contents of an export archive. The current database and uploads are moved to a timestamped <code>backup-YYYYMMDD-HHMMSS/</code> folder inside the data directory before the import is applied. You will be signed out when the import completes. Type <code>REPLACE</code> to confirm. Large bundles are sliced into ~90 MB chunks in the browser, so this works behind proxies that cap request bodies at 100 MB (e.g. Cloudflare Free).{% endcall %}</div>
               <form class="form" method="post"
                     action="{{ url_for('main.data_import') }}"
                     enctype="multipart/form-data"
@@ -2056,7 +2056,7 @@
               </script>
             </div>
             <div class="data-card-col">
-              <div class="u-name">Export {% call chip('Export') %}Download a complete archive of this portal — database, uploads, and the encryption key. Use the Import side on a fresh instance to restore. Optional: encrypt the bundle with a passphrase (AES-256-GCM, PBKDF2-derived key). The downloaded file becomes <code>.zip.enc</code>. The destination needs the same passphrase to import it. Recommended when transmitting through Cloudflare or any other TLS-terminating proxy — the edge only sees ciphertext.{% endcall %}</div>
+              <div class="u-name">Export {% call chip('Export') %}Download a complete archive of this install — database, uploads, and the encryption key. Use the Import side on a fresh instance to restore. Optional: encrypt the bundle with a passphrase (AES-256-GCM, PBKDF2-derived key). The downloaded file becomes <code>.zip.enc</code>. The destination needs the same passphrase to import it. Recommended when transmitting through Cloudflare or any other TLS-terminating proxy — the edge only sees ciphertext.{% endcall %}</div>
               <form method="post" action="{{ url_for('main.data_export') }}" class="form" data-no-ajax="1" data-export-bundle-form>
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <label><span class="field-label-row">Encryption passphrase <span class="muted small">Leave blank for plain .zip</span></span>
@@ -2535,7 +2535,7 @@
       <section class="card data-card dlg-section">
         <div class="dlg-section-intro">
           <div class="data-card-head">{{ icon('compass') }}<span>Guided tour</span></div>
-          <p>Replay the portal walkthrough: the sidebar, dashboard, files, and Zoom calendar.</p>
+          <p>Replay the TS Pro walkthrough: the sidebar, dashboard, files, and Zoom calendar.</p>
         </div>
         <div class="dlg-section-fields help-tour-row">
           <button type="button" class="btn btn-primary" id="help-tour-btn" data-close>{{ icon('play') }} Take the tour</button>

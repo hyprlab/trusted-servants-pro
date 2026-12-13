@@ -80,7 +80,7 @@ if [[ -z "${DOMAIN}" && -n "${PROMPT_FD}" ]]; then
   printf '    Leave blank to use a self-signed certificate (browser will warn).\n\n'
   printf '    DNS reminder: the domain'\''s A record must already point at this\n'
   printf '    server'\''s public IP, or certificate issuance will fail.\n\n'
-  printf '  Domain (e.g. portal.example.org) [none]: '
+  printf '  Domain (e.g. tspro.example.org) [none]: '
   read -r DOMAIN <&${PROMPT_FD} || DOMAIN=""
   DOMAIN="$(printf '%s' "${DOMAIN}" | tr -d '[:space:]')"
 
@@ -103,7 +103,7 @@ fi
 # the domain to point at *this* machine on port 80; if DNS is wrong or a
 # Cloudflare proxy is sitting in front, ACME fails and HTTPS is left
 # unreachable. If the check fails we silently downgrade to a self-signed cert
-# so the portal still comes up, and tell the user how to recover.
+# so TS Pro still comes up, and tell the user how to recover.
 ORIGINAL_DOMAIN="${DOMAIN}"
 DOMAIN_FALLBACK_REASON=""
 if [[ -n "${DOMAIN}" ]]; then
@@ -125,7 +125,7 @@ if [[ -n "${DOMAIN}" ]]; then
     warn "${DOMAIN_FALLBACK_REASON}"
     warn "If you use Cloudflare, the proxy (orange cloud) hides the origin IP"
     warn "and breaks Let's Encrypt's HTTP-01 challenge."
-    warn "Falling back to a self-signed certificate so the portal stays reachable."
+    warn "Falling back to a self-signed certificate so TS Pro stays reachable."
     warn ""
     warn "To switch to Let's Encrypt once DNS is correct:"
     warn "  1. In Cloudflare, set the record for ${DOMAIN} to 'DNS only' (grey cloud),"
@@ -370,7 +370,7 @@ log "Starting containers"
 ( cd "${INSTALL_DIR}" && docker compose up -d )
 
 # ---------- wait for healthy response ----------
-log "Waiting for the portal to start responding on localhost..."
+log "Waiting for TS Pro to start responding on localhost..."
 for i in $(seq 1 30); do
   if curl -fsS --max-time 2 -o /dev/null http://127.0.0.1/; then
     break
@@ -393,7 +393,7 @@ cat <<EOF
   Data volume   : ${INSTALL_DIR}/data   (database, uploads, zoom.key)
   Env file      : ${ENV_FILE}           (chmod 600 — keep this safe)
 
-  Open the portal in a browser:
+  Open TS Pro in a browser:
 EOF
 
 if [[ -n "${DOMAIN}" ]]; then
@@ -408,13 +408,13 @@ else
   if [[ -n "${ORIGINAL_DOMAIN}" ]]; then
     printf '\n  Note: requested domain %s was NOT used.\n' "${ORIGINAL_DOMAIN}"
     printf '  Reason: %s\n' "${DOMAIN_FALLBACK_REASON}"
-    printf '  The portal is still reachable at the URLs above with a self-signed cert.\n'
+    printf '  TS Pro is still reachable at the URLs above with a self-signed cert.\n'
     printf '  Fix the DNS (see README — Cloudflare must be DNS-only during issuance)\n'
     printf '  and rerun this installer to switch to Let'\''s Encrypt.\n'
   else
     printf '\n  No TSP_DOMAIN set, so HTTPS uses a self-signed certificate —\n'
     printf '  your browser will show a warning the first time. To use a real cert,\n'
-    printf '  rerun this script with TSP_DOMAIN=portal.example.org (DNS must point here first).\n'
+    printf '  rerun this script with TSP_DOMAIN=tspro.example.org (DNS must point here first).\n'
   fi
 fi
 
@@ -428,7 +428,7 @@ cat <<EOF
 
   Auto-updates:
     Watchtower is installed and checks Docker Hub every 24 hours.
-    New portal releases will be pulled and restarted automatically.
+    New TS Pro releases will be pulled and restarted automatically.
 
   Useful commands:
     cd ${INSTALL_DIR}

@@ -59,9 +59,9 @@
           <a href="#about" class="fe-recovery-nav-link">About</a>
           <a href="#contact" class="fe-recovery-nav-link">Help</a>
           {% if current_user.is_authenticated %}
-          <a href="{{ url_for('main.index') }}" class="fe-recovery-nav-link fe-recovery-nav-portal">Portal</a>
+          <a href="{{ url_for('main.index') }}" class="fe-recovery-nav-link fe-recovery-nav-portal">Dashboard</a>
           {% else %}
-          <a href="{{ url_for('auth.login') }}" class="fe-recovery-nav-link fe-recovery-nav-portal">Portal</a>
+          <a href="{{ url_for('auth.login') }}" class="fe-recovery-nav-link fe-recovery-nav-portal">Sign in</a>
           {% endif %}
         {% endif %}
       </nav>

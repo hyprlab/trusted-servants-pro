@@ -175,7 +175,7 @@ def ping(peer):
     try:
         data = resp.json()
     except ValueError:
-        raise FrontendSyncError("Peer responded but not with JSON — is the URL the portal root?")
+        raise FrontendSyncError("Peer responded but not with JSON — is the URL the site root?")
     if data.get("app") != "trusted-servants-pro":
         raise FrontendSyncError("That URL does not look like a Trusted Servants Pro install.")
     return data

@@ -17,7 +17,7 @@
       {{ icon('shield') }} <strong>This destination is end-to-end encrypted automatically.</strong>
       Every archive is encrypted to the backup server's public key
       {% if t.e2ee_public_key %}(fingerprint <code>{{ t.e2ee_public_key|tspro_fp }}</code>){% endif %}
-      before it leaves this portal — the server only ever stores ciphertext it
+      before it leaves TS Pro — the server only ever stores ciphertext it
       can't read. There's no passphrase to set here; you'll use the site's
       <strong>private key</strong> to decrypt when restoring.
     </p>

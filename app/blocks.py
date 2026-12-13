@@ -84,7 +84,7 @@ DEFAULTS = {
         {"icon": "◈", "title": "Meetings",          "body": "Find an in-person, online, or hybrid meeting that fits your schedule.", "href": "#meetings"},
         {"icon": "◉", "title": "About Us",          "body": "Learn who we are, what we stand for, and how we serve the fellowship.", "href": "#about"},
         {"icon": "◎", "title": "Get Help",          "body": "Connect with someone today. We're here to answer the call, 24/7.",     "href": "#contact"},
-        {"icon": "◊", "title": "Trusted Servants",  "body": "Portal sign-in for meeting hosts, intergroup members, and volunteers.", "href": "/login"},
+        {"icon": "◊", "title": "Trusted Servants",  "body": "Admin sign-in for meeting hosts, intergroup members, and volunteers.", "href": "/login"},
     ],
 }
 
@@ -303,7 +303,7 @@ MEETINGS_DEFAULTS = {
     "animation":       "fade",             # fade | slide | none
     "stagger_ms":      60,
     "heading":         "Upcoming Meetings",
-    "intro":           "A quick look at what's on the schedule. Sign in to the portal for full details, host accounts, and one-tap Zoom links.",
+    "intro":           "A quick look at what's on the schedule. Sign in for full details, host accounts, and one-tap Zoom links.",
 }
 
 
