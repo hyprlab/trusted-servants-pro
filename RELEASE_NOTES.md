@@ -9,11 +9,13 @@ widget.
 
 ## Unreleased
 
+## 4.1.1 — 2026-12-13 (latest)
+
 Changes:
 
 - Settings top bar with the section name and close button
 
-## 4.1.0 — 2026-12-13 (latest)
+## 4.1.0 — 2026-12-13
 
 New features:
 

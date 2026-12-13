@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [4.1.1] — 2026-12-13
+
 ### Changed
 
 - On a desktop the Settings modal's section head is a top bar styled like Hyprapp's settings header (`.settings-main-head`, 61px, level with `.settings-nav-head`): the section's name on the left (`--fs-lg`, weight 750), on the sections' `--bg` over a bottom rule, and a 34px close button with no face until hovered, then the section rows' hover tint (`color-mix(in srgb, var(--text) 6%, transparent)`) with `--text`. Sections no longer pad their tops to clear a floating close button, pages slid in over a section start below the bar, and the embed script's `.in-settings-float-close` class and its rules are gone. Phones are unchanged.
