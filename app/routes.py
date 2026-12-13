@@ -15389,6 +15389,11 @@ def _save_footer_appearance(s, form):
         s.frontend_footer_bg_mode = mode
     bg = parse_footer_bg(form)
     if bg is not None:
+        # The Dynamic style's picker posts the shared dynbg fields, which
+        # only this module knows how to bundle.
+        from . import dynbg as _dynbg
+        bg["dynamic_key"] = _dynbg.normalize(form.get("footer_bg_dynamic_key"))
+        bg["dynbg_config"] = _dynbg_config_from_form(form, "footer_bg_dynbg_config_json")
         content = footer_content(s)
         content["bg"] = bg
         s.frontend_footer_blocks_json = _json.dumps(content)

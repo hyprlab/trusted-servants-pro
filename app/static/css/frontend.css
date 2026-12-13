@@ -1820,6 +1820,14 @@ html[data-theme="dark"] body[data-fe-theme="recovery-blue"] .fe-btn-ghost:hover 
    from the shared hero CSS. */
 .fe-footer-bg-effects { z-index: 0; }
 .fe-footer-particles { z-index: 1; }
+/* Dynamic background (footer_bg_inner): a full-bleed layer under the
+   content. An always-dark footer paints the recipe's dark base in the
+   footer's own dark color, not the page's light one. */
+.fe-footer-dynbg,
+.fe-footer-dynbg > .fe-footer-dynbg-host {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+}
+.fe-footer-dynbg.fe-megamenu-force-dark { --fe-color-bg: var(--fe-color-footer-dark-bg, #0b1026); }
 .fe-footer-brand {
   display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
 }

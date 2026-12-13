@@ -1,16 +1,18 @@
-{# Footer background controls: style (Frosty, Solid, Gradient, Sinewave),
+{# Footer background controls: style (Frosty, Solid, Gradient, Sinewave,
+   Dynamic),
    each style's settings, and the particle overlay. Rendered on Design →
    Footer inside [data-footer-bg-editor]; footer_bg_controls.js drives it,
    and blocks.parse_footer_bg() reads what it posts. Expects `_bg`, the
    normalized footer background dict. #}
 {% from "_help_chip.html" import chip, hrow %}
+{% from "_dynbg_picker.html" import dynbg_trigger with context %}
 <input type="hidden" name="footer_bg_section_present" value="1">
     {# Style picker — segmented radios (same shape as the hero admin's
        background-style segment). #}
     <div class="nav-megalink-field fe-footer-bg-style-row">
       <span class="nav-megalink-field-lbl">Style</span>
       <div class="nav-megalink-seg">
-        {% for _k, _lbl in [('frosty','Frosty'),('solid','Solid'),('gradient','Gradient'),('sinewave','Sinewave')] %}
+        {% for _k, _lbl in [('frosty','Frosty'),('solid','Solid'),('gradient','Gradient'),('sinewave','Sinewave'),('dynamic','Dynamic')] %}
         <label class="nav-megalink-seg-opt">
           <input type="radio" name="footer_bg_style" value="{{ _k }}"
                  data-bg-style-radio {% if _bg.style == _k %}checked{% endif %}>
@@ -162,6 +164,19 @@
           </label>
           <span class="fbg-switch-label">New wave shape on every page load {% call chip() %}Each page view draws a new wave shape. The saved shape is used when this is off.{% endcall %}</span>
         </div>
+      </div>
+
+      {# Dynamic pane: the shared dynamic-background picker, the same
+         one the hero and the mega menu use. Its config rides along in
+         the footer's own JSON (see routes._save_footer_appearance). #}
+      <div class="hero-bg-panel" data-bg-panel="dynamic"{% if _bg.style != 'dynamic' %} hidden{% endif %}>
+        <p class="muted smaller">A backdrop from the dynamic-background library: drifting blobs, mesh gradients and patterns, with their own light and dark colors. An always-dark footer uses the dark colors.</p>
+        {{ dynbg_trigger(field_name='footer_bg_dynamic_key',
+                         current=_bg.dynamic_key,
+                         config_field='footer_bg_dynbg_config_json',
+                         config=_bg.dynbg_config,
+                         button_id='footer-dynbg-trigger',
+                         label='Choose a dynamic background…') }}
       </div>
 
     </div>

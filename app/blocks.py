@@ -620,8 +620,9 @@ FOOTER_DEFAULTS = {
     # overlay. The render macro reads from this dict and emits the
     # matching `.fe-footer-bg-<style>` markup. Reuses the hero's CSS +
     # JS effects (blob animation, particle canvas, sinewave gradient).
+    # `dynamic` uses the shared dynamic-background library (app/dynbg.py).
     "bg": {
-        "style":            "solid",   # solid | gradient | frosty | sinewave
+        "style":            "solid",   # solid | gradient | frosty | sinewave | dynamic
         "color":            "",        # solid color OR gradient stop 1
         "color_2":          "",        # gradient stop 2
         "gradient_angle":   180,
@@ -634,6 +635,8 @@ FOOTER_DEFAULTS = {
         "sinewave_wave":    None,          # None = default wave; dict = stored randomised
         "sinewave_randomize_colors": False,  # re-pick palette on every page load
         "sinewave_randomize_wave":   False,  # re-pick wave shape on every page load
+        "dynamic_key":      None,          # dynbg CATALOG key
+        "dynbg_config":     None,          # dynbg config JSON (dynbg.encode_config)
         "particle_enabled": False,
         "particle_effect":  "stars",
         "particle_speed":   100,
@@ -796,7 +799,7 @@ def _normalize_footer(stored):
     }
 
 
-_FOOTER_BG_STYLES = {"solid", "gradient", "frosty", "sinewave"}
+_FOOTER_BG_STYLES = {"solid", "gradient", "frosty", "sinewave", "dynamic"}
 _FOOTER_BG_HEX_RE = _re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
 
 
@@ -848,6 +851,19 @@ def _normalize_footer_bg(stored):
             }
         except (TypeError, ValueError):
             sw_wave = None
+    # Dynamic background: a catalog key plus the picker's config, kept as
+    # the JSON string every other dynbg surface stores.
+    from . import dynbg as _dynbg
+    dyn_cfg = stored.get("dynbg_config")
+    if isinstance(dyn_cfg, dict):
+        dyn_cfg = json.dumps(dyn_cfg) if dyn_cfg else None
+    elif isinstance(dyn_cfg, str) and dyn_cfg.strip():
+        try:
+            dyn_cfg = dyn_cfg if isinstance(json.loads(dyn_cfg), dict) else None
+        except ValueError:
+            dyn_cfg = None
+    else:
+        dyn_cfg = None
     return {
         "style":            style,
         "color":            _coerce_hex(stored.get("color")),
@@ -870,6 +886,8 @@ def _normalize_footer_bg(stored):
         "sinewave_randomize_wave": bool(
             stored.get("sinewave_randomize_wave",
                        stored.get("sinewave_randomize", False))),
+        "dynamic_key":      _dynbg.normalize(stored.get("dynamic_key")),
+        "dynbg_config":     dyn_cfg,
         "particle_enabled": bool(stored.get("particle_enabled")),
         "particle_effect":  (stored.get("particle_effect") or d["particle_effect"]).strip(),
         "particle_speed":   _coerce_int(stored.get("particle_speed"), 10, 400, d["particle_speed"]),
@@ -1091,7 +1109,9 @@ FOOTER_MAX_CONTACT_PANES = 4
 def parse_footer_bg(form):
     """Read the footer background controls (_footer_bg_controls.html,
     on Design → Footer) into a normalized background dict, or None when
-    the post doesn't carry them (``footer_bg_section_present``)."""
+    the post doesn't carry them (``footer_bg_section_present``). The
+    Dynamic style's ``dynamic_key`` / ``dynbg_config`` come back empty:
+    routes._save_footer_appearance fills them from the dynbg picker."""
     if "footer_bg_section_present" not in form:
         return None
     # Sinewave palette — four discrete colour pickers

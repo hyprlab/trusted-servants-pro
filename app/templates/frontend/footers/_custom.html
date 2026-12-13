@@ -27,7 +27,7 @@
 <footer class="fe-footer fe-footer-custom {{ footer_bg_class(_bg) }}"
         {% set _bgs = footer_bg_style(_bg, _min_h, _font_scale) %}{% if _bgs %}style="{{ _bgs }}"{% endif %}
         {{ footer_bg_data_attrs(_bg) }}>
-  {{ footer_bg_inner(_bg) }}
+  {{ footer_bg_inner(_bg, site) }}
   <div {{ footer_inner_attrs(site) }}>
     <div class="fe-footer-custom-stack">
       {% for row in (footer_blocks or []) %}

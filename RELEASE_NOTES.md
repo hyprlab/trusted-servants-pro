@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- Dynamic background style for the footer
+
 ## 4.1.1 — 2026-12-13 (latest)
 
 Changes:
