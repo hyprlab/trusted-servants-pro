@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+Fixes:
+
+- Web Frontend menu hover invisible in light mode
+
 ## 4.0.2 — 2026-12-13 (latest)
 
 New features:
