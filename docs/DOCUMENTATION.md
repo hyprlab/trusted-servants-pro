@@ -45,13 +45,13 @@ Uploads are limited to **4096 MB** per file by default (`TSP_MAX_UPLOAD_MB`).
 ## Security
 
 - **Session cookies** and CSRF tokens are signed with `TSP_SECRET_KEY`, using HMAC-SHA512. Rotating the key will sign users out but does not affect encrypted credentials.
-- **Zoom account passwords, OTP email password, and SMTP password** are encrypted with AES-256-GCM, as is every other credential and token the portal stores. The key lives at `data/zoom.key` (auto-generated on first boot) or is loaded from the `TSP_FERNET_KEY` env var. **Keep this file alongside your database if you restore to another host**, or set `TSP_FERNET_KEY` explicitly. The Data export bundles it for you.
+- **Zoom account passwords, OTP email password, and SMTP password** are encrypted with AES-256-GCM, as is every other credential and token TS Pro stores. The key lives at `data/zoom.key` (auto-generated on first boot) or is loaded from the `TSP_FERNET_KEY` env var. **Keep this file alongside your database if you restore to another host**, or set `TSP_FERNET_KEY` explicitly. The Data export bundles it for you.
 - Public file URLs (`/pub/<filename>`) are intentionally human-readable and unauthenticated. Anyone with the link can read the file. Do not upload content you do not want shared.
 - Access-request submissions are public (no login required) but rate-limited by the browser.
 
 ### Post-quantum encryption
 
-A quantum computer able to break today's public-key cryptography would let someone who recorded encrypted traffic, or kept a copy of an encrypted backup, read it later. The parts of the portal that send data elsewhere are protected against that as follows.
+A quantum computer able to break today's public-key cryptography would let someone who recorded encrypted traffic, or kept a copy of an encrypted backup, read it later. The parts of TS Pro that send data elsewhere are protected against that as follows.
 
 - **Off-site backups to TS Pro Backup** are encrypted to a key that combines X25519 with ML-KEM-1024 (FIPS 203), in a `TSPEPK02` envelope (`app/pubkey.py`, identical in the TS Pro Backup repository). An archive stays unreadable unless both are broken. This needs TS Pro Backup 2.0 or newer and a keypair created or rotated on it; a target still on an older key says so on its edit page and after **Test connection**, and keeps working with the older `TSPEPK01` envelope until the keypair is rotated in the backup server's console. Once a target has a post-quantum key it refuses to go back to an older one. Archives made before the rotation still restore with the private key from that time.
 - **SFTP backups** use post-quantum key exchange (`mlkem768x25519-sha256`) whenever the server offers it; OpenSSH does from 9.9. **Require post-quantum key exchange** on an SFTP target stops backups to a server that does not, and **Test connection** says which the server uses.
@@ -74,7 +74,7 @@ To move off-site backups to post-quantum keys, see **Post-quantum encryption** a
 
 ## Agent access (MCP)
 
-The portal has a built-in [MCP](https://modelcontextprotocol.io) server, so an AI agent such as Claude Code can change the public website. It is off until an admin turns it on under **Web Frontend → Agent access**, which also makes and revokes tokens and lists every change agents made.
+TS Pro has a built-in [MCP](https://modelcontextprotocol.io) server, so an AI agent such as Claude Code can change the public website. It is off until an admin turns it on under **Web Frontend → Agent access**, which also makes and revokes tokens and lists every change agents made.
 
 - **Address:** `https://<your site>/tspro/mcp`, Streamable HTTP. The agent sends its token as `Authorization: Bearer <token>`. The Agent access screen shows the `claude mcp add` command and a JSON block for other agents when a token is made.
 - **Tokens** belong to the admin who makes them and act as that admin. Access is read only, read and change, or read, change and delete. Only a hash is stored; the token is shown once. A token stops working when it is revoked, when the server is turned off, or when its admin is no longer an admin.

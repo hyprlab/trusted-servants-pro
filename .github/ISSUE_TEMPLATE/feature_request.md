@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Something the portal should do
+about: Something TS Pro should do
 labels: enhancement
 ---
 

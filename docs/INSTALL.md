@@ -2,15 +2,15 @@
 
 The one-command installer for Ubuntu 26.04, upgrades, disk usage and uninstalling. For a local or hand-written Docker setup, the [README](../README.md#quick-start) has the compose file.
 
-`install.sh` in this repo is a turnkey installer that provisions Docker, writes a hardened `docker-compose.yml`, generates a `TSP_SECRET_KEY`, configures Caddy for TLS (Let's Encrypt or self-signed), and installs Watchtower so the portal picks up new releases automatically. Follow these steps on a fresh Ubuntu 26.04 server:
+`install.sh` in this repo is a turnkey installer that provisions Docker, writes a hardened `docker-compose.yml`, generates a `TSP_SECRET_KEY`, configures Caddy for TLS (Let's Encrypt or self-signed), and installs Watchtower so TS Pro picks up new releases automatically. Follow these steps on a fresh Ubuntu 26.04 server:
 
 ## 1. Provision a server
 
-Spin up an Ubuntu 26.04 LTS instance on whatever provider you like (DigitalOcean, Hetzner, AWS Lightsail, bare metal, etc.). You'll need root or sudo access. The portal is happy on 1 vCPU / 1 GB RAM for small groups.
+Spin up an Ubuntu 26.04 LTS instance on whatever provider you like (DigitalOcean, Hetzner, AWS Lightsail, bare metal, etc.). You'll need root or sudo access. TS Pro is happy on 1 vCPU / 1 GB RAM for small groups.
 
 ## 2. Point DNS at the server (required for Let's Encrypt)
 
-If you want a real TLS certificate, the domain's DNS **must resolve to this server's public IP before you run the installer**. Let's Encrypt performs an HTTP-01 challenge on port 80 during issuance. If the hostname resolves anywhere else, the challenge fails and the portal is left unreachable over HTTPS.
+If you want a real TLS certificate, the domain's DNS **must resolve to this server's public IP before you run the installer**. Let's Encrypt performs an HTTP-01 challenge on port 80 during issuance. If the hostname resolves anywhere else, the challenge fails and TS Pro is left unreachable over HTTPS.
 
 Two gotchas:
 
@@ -45,7 +45,7 @@ Typical runtime is 2–5 minutes on a fresh VM.
 
 ## 4. Sign in
 
-The installer prints the portal URL when it's done (either `https://<your-domain>` or `https://<server-ip>`). Sign in with:
+The installer prints the TS Pro URL when it's done (either `https://<your-domain>` or `https://<server-ip>`). Sign in with:
 
 - Username: the admin email address, `admin@example.com` unless you passed `TSP_ADMIN_EMAIL` (or an email address in `TSP_ADMIN_USERNAME`)
 - Password: the one the installer printed. It generated a random one unless you passed `TSP_ADMIN_PASSWORD`, and it is also in `/opt/tspro/.env`.
@@ -78,7 +78,7 @@ Watchtower polls Docker Hub every 24 hours and restarts the `tspro` container wh
 ```bash
 cd /opt/tspro
 docker compose ps                             # running containers
-docker compose logs -f tsp                    # tail portal logs
+docker compose logs -f tsp                    # tail TS Pro logs
 docker compose pull && docker compose up -d   # upgrade now
 docker compose down                           # stop everything
 ```
@@ -95,7 +95,7 @@ The installer's `docker-compose.yml` is configured with three independent safegu
 - **Watchtower removes the old image after each auto-update** (`WATCHTOWER_CLEANUP=true`). This only covers updates Watchtower itself performs. Anything pulled or re-tagged another way is left behind, which is why the janitor above exists. Without *either*, a long-running box can pile up *hundreds* of stale images.
 - **Container logs are capped** (`max-size: 10m`, `max-file: 3` per service), so the default unbounded `json-file` driver can't grow without limit.
 
-On top of these, the portal shows admins a **low-disk-space warning** (a banner on every admin page and an entry in the Notification Center) when the data volume or host disk crosses 85%, so you get runway to act before anything fails.
+On top of these, TS Pro shows admins a **low-disk-space warning** (a banner on every admin page and an entry in the Notification Center) when the data volume or host disk crosses 85%, so you get runway to act before anything fails.
 
 If you installed an **older release** (before these settings shipped) and your disk is filling up, you can reclaim space and adopt the new settings without a reinstall:
 

@@ -2,7 +2,7 @@
 
 # Trusted Servants Pro
 
-A self-hosted portal for recovery-fellowship trusted servants and members: run your public website, organize meetings, share readings and files, manage Zoom host accounts and collect access requests, all from one admin, with no command line required.
+A self-hosted web app for recovery-fellowship trusted servants and members: run your public website, organize meetings, share readings and files, manage Zoom host accounts and collect access requests, all from one admin, with no command line required.
 
 Flask + SQLAlchemy + SQLite, packaged to run in a single Docker container with a persistent volume.
 
@@ -19,7 +19,7 @@ Flask + SQLAlchemy + SQLite, packaged to run in a single Docker container with a
 - **Access requests.** Visitors ask for an account from the sign-in page or a popup on the public site. New accounts start as Viewer and join the trusted servants email list. An email that already has an account is sent its username and sign-in and reset links instead.
 - **Roles and security.** Admin, editor and viewer roles with per-module access and two-factor sign-in. Zoom, email and backup credentials are encrypted.
 - **Zoom accounts.** Host credentials assigned to meetings, with a weekly calendar showing each account's free time and overlaps. Online meeting pages give members what they need to fetch one-time passcodes.
-- **Backups.** Daily snapshots, scheduled off-site backups (end-to-end and post-quantum encrypted to TS Pro Backup, or SFTP, FTP or Dropbox) and a one-screen restore. A full export and import moves a portal between servers.
+- **Backups.** Daily snapshots, scheduled off-site backups (end-to-end and post-quantum encrypted to TS Pro Backup, or SFTP, FTP or Dropbox) and a one-screen restore. A full export and import moves a TS Pro install between servers.
 - **Email List.** Send Markdown updates to trusted servants by group, with a delivery record for every copy.
 - **Alert bar.** Admins post a message to everyone signed in, on the dashboard, above the top bar or in the sidebar.
 - **Lists.** Every list has live search, filters with counts, sort, list or grid views and bulk actions. On a phone the filters fold away.
@@ -79,7 +79,7 @@ Bug reports and pull requests are welcome whether or not AI tools were involved,
 
 Trusted Servants Pro is released under the [GNU Affero General Public License v3.0](LICENSE) (AGPLv3).
 
-You're free to run, copy, modify, and redistribute the portal. If you host a modified version for other users to interact with over a network, you must make the corresponding source code available to those users under the same license. See the `LICENSE` file for the full text.
+You're free to run, copy, modify, and redistribute TS Pro. If you host a modified version for other users to interact with over a network, you must make the corresponding source code available to those users under the same license. See the `LICENSE` file for the full text.
 
 © Hyprlab. Open-source contributions welcome.
 

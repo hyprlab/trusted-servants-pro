@@ -1,6 +1,6 @@
-# Trusted Servants Pro: a tour of the portal
+# Trusted Servants Pro: a tour of the app
 
-Trusted Servants Pro is a self-hosted portal built specifically for recovery fellowships — a single place to manage meetings, share readings and files, coordinate Zoom host accounts, and handle member access requests. It runs as one small Docker container on a modest server and is administered entirely from a web UI. No command line required after install.
+Trusted Servants Pro is a self-hosted web app built specifically for recovery fellowships — a single place to manage meetings, share readings and files, coordinate Zoom host accounts, and handle member access requests. It runs as one small Docker container on a modest server and is administered entirely from a web UI. No command line required after install.
 
 Here's a walk through what's inside.
 
