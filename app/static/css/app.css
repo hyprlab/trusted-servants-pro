@@ -4355,6 +4355,9 @@ input[type="file"]::-webkit-file-upload-button {
 /* The tooltip (the help tooltip's look), shown at once on hover or focus. */
 .side-dock-tip { display: inline-flex; align-items: center; gap: var(--gap-xs); left: 50%; transform: translateX(-50%);
   padding: 4px 8px; font-weight: 500; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 100ms ease; }
+/* The end buttons' tooltips line up with their outer edge, so the first
+   doesn't run off the left of the viewport nor the last off the right. */
+.side-dock > .side-dock-btn:first-child .side-dock-tip { left: 0; transform: none; }
 .side-dock-pair > .side-dock-btn:last-child .side-dock-tip, .side-dock > .side-dock-btn:last-child .side-dock-tip { left: auto; right: 0; transform: none; }
 .side-dock-btn:hover .side-dock-tip, .side-dock-btn:focus-visible .side-dock-tip { opacity: 1; }
 /* Watchtower's tooltip lists each kind on its own line under the name. */

@@ -13,6 +13,10 @@ New features:
 
 - Custom favicon for TS Pro admin, with a reset to the default
 
+Fixes:
+
+- sidebar tool dock's Search tooltip cut off at the left edge
+
 ## 4.0.3 — 2026-12-13 (latest)
 
 Fixes:
