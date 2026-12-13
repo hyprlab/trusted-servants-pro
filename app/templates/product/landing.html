@@ -218,7 +218,7 @@
               <span class="pp-step-h">Point your domain at it</span>
               <p>For a real certificate, add a DNS <b>A record</b> that points your hostname at the server's IP address. On Cloudflare, set it to <b>“DNS only” (gray cloud)</b> while installing so the certificate check can reach the server. Without a domain, the installer uses a self-signed certificate.</p>
               <div class="pp-code"><pre><span class="c"># DNS A record</span>
-portal.yourfellowship.org   <span class="p">→</span>   203.0.113.10</pre></div>
+tspro.yourfellowship.org   <span class="p">→</span>   203.0.113.10</pre></div>
             </li>
             <li>
               <span class="pp-step-h">Run the installer</span>
@@ -230,11 +230,11 @@ hyprlab/trusted-servants-pro/main/install.sh | sudo bash</pre></div>
               <span class="pp-step-h">Answer two prompts</span>
               <p>Enter your <b>domain</b> (or press Enter for a self-signed certificate) and an <b>email address</b> for certificate notices. It then downloads the app and starts it, which takes 2 to 5 minutes. To skip the prompts, give the answers as variables.</p>
               <div class="pp-code"><pre><span class="c"># interactive prompts</span>
-Domain (blank = self-signed): portal.yourfellowship.org
+Domain (blank = self-signed): tspro.yourfellowship.org
 Contact email: you@yourfellowship.org
 
 <span class="c"># …or fully non-interactive</span>
-<span class="g">$</span> sudo TSP_DOMAIN=portal.yourfellowship.org \
+<span class="g">$</span> sudo TSP_DOMAIN=tspro.yourfellowship.org \
        TSP_ACME_EMAIL=you@yourfellowship.org \
        TSP_ADMIN_EMAIL=you@yourfellowship.org \
        TSP_ADMIN_PASSWORD='a-strong-password' bash install.sh</pre></div>
@@ -242,7 +242,7 @@ Contact email: you@yourfellowship.org
             <li>
               <span class="pp-step-h">Sign in &amp; secure it</span>
               <p>Open the address the installer prints. The username is the admin's email address: <code>admin@example.com</code> unless you set <code>TSP_ADMIN_EMAIL</code>. The password is the one the installer generated, which is also saved in <code>/opt/tspro/.env</code>. You set up <b>two-factor authentication</b> at first sign-in.</p>
-              <div class="pp-code"><pre><span class="p">→</span> https://portal.yourfellowship.org
+              <div class="pp-code"><pre><span class="p">→</span> https://tspro.yourfellowship.org
    username : <span class="g">admin@example.com</span>
    password : <span class="g">(printed by the installer)</span></pre></div>
             </li>

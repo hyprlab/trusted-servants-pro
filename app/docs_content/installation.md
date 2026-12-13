@@ -78,7 +78,7 @@ Add a DNS **A record** for your hostname pointing at the server's public IP, and
 let it propagate before running the installer:
 
 ```text
-portal.yourfellowship.org   →   203.0.113.10
+tspro.yourfellowship.org   →   203.0.113.10
 ```
 
 During issuance, Let's Encrypt performs an HTTP-01 challenge on port 80. The
@@ -117,7 +117,7 @@ sudo bash install.sh
 The installer asks at most two questions:
 
 ```text
-Domain (blank = self-signed): portal.yourfellowship.org
+Domain (blank = self-signed): tspro.yourfellowship.org
 Contact email: you@yourfellowship.org
 ```
 
@@ -150,7 +150,7 @@ authentication.
 Skip every prompt by passing answers inline on the same command:
 
 ```bash
-sudo TSP_DOMAIN=portal.yourfellowship.org \
+sudo TSP_DOMAIN=tspro.yourfellowship.org \
      TSP_ACME_EMAIL=you@yourfellowship.org \
      TSP_ADMIN_EMAIL=you@yourfellowship.org \
      TSP_ADMIN_PASSWORD='a-strong-password' \

@@ -807,7 +807,7 @@ def _seed_pages(s, libraries, blog_news_id):
         _section("Who we are", [
             _blk("paragraph", md=(
                 "Meridian Recovery Collective is a fictitious fellowship created to "
-                "demonstrate this portal. In our story, we're a worldwide community of "
+                "demonstrate TS Pro. In our story, we're a worldwide community of "
                 "people recovering together — online-first, inclusive, and open around "
                 "the clock.\n\nThe only requirement for membership is a desire to stop. "
                 "There are no dues or fees; we're self-supporting through our own "
