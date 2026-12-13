@@ -55,9 +55,9 @@ Whichever path you choose, it helps to have these ready:
    mode `600` (readable only by root).
 4. Configures **Caddy** for automatic TLS — a real Let's Encrypt certificate if
    you provide a domain, or a self-signed one if you don't.
-5. Installs **Watchtower** (with image cleanup) so the portal pulls and restarts
+5. Installs **Watchtower** (with image cleanup) so TS Pro pulls and restarts
    on new releases on its own.
-6. Pulls the image, starts everything, and waits for the portal to respond.
+6. Pulls the image, starts everything, and waits for TS Pro to respond.
 
 ### 1. Provision a server
 
@@ -131,7 +131,7 @@ waits for a healthy response. Typical runtime is **2–5 minutes** on a fresh VM
 
 ### 5. Sign in and secure it
 
-When it finishes, the installer prints your portal URL — either
+When it finishes, the installer prints your TS Pro URL — either
 `https://<your-domain>` or `https://<server-ip>`, and the seeded admin:
 
 ```text
@@ -171,7 +171,7 @@ Recognized installer variables:
 
 ## Path B: Docker Compose (any machine)
 
-The quickest way to run the portal anywhere — a laptop, a homelab box, or any
+The quickest way to run TS Pro anywhere — a laptop, a homelab box, or any
 VPS. One container, one SQLite file, no TLS automation.
 
 ### 1. Confirm Docker is installed
@@ -275,7 +275,7 @@ A few things worth doing right away:
 
 **The HTTPS certificate didn't issue.** The hostname likely didn't resolve to
 this server when the installer ran (or Cloudflare was proxying). Fix the DNS A
-record, ensure it's "DNS only", and re-run `install.sh`. Until then the portal
+record, ensure it's "DNS only", and re-run `install.sh`. Until then TS Pro
 is reachable on its self-signed certificate.
 
 **Port 8090 (or 80/443) is already in use.** Another service is bound to that

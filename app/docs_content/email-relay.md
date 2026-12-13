@@ -3,7 +3,7 @@ Category: Configuration
 Order: 2
 Slug: email-relay
 Icon: send
-Summary: Stand up the TS Pro Relay container so your portal can send email even when your host blocks outbound SMTP ports — then connect your TS Pro install and your SMTP server.
+Summary: Stand up the TS Pro Relay container so TS Pro can send email even when your host blocks outbound SMTP ports — then connect your TS Pro install and your SMTP server.
 
 Some hosts — most famously DigitalOcean droplets, but also many other cloud
 providers — **block outbound SMTP ports** (25, 465, and 587) to cut down on
@@ -12,7 +12,7 @@ so password resets, access requests, contact-form notifications, and test emails
 all silently fail to deliver.
 
 **TS Pro Relay** solves this. It's a tiny companion container you run somewhere
-that *does* have SMTP egress. Instead of talking SMTP itself, your portal POSTs
+that *does* have SMTP egress. Instead of talking SMTP itself, TS Pro POSTs
 each message as JSON to the relay over **HTTPS**, and the relay performs the
 actual SMTP delivery on its behalf.
 
@@ -23,13 +23,13 @@ TSP app  ──HTTPS──▶  TS Pro Relay  ──SMTP:587/465──▶  mail s
 
 There are two big wins beyond just getting mail out:
 
-- **Your SMTP password never touches the portal.** Credentials live only on the
-  relay. The portal stores nothing but the relay's URL and an API key.
+- **Your SMTP password never touches TS Pro.** Credentials live only on the
+  relay. TS Pro stores nothing but the relay's URL and an API key.
 - **The relay can run anywhere.** Put it on a $4 VPS, a home server, or any box
-  with port 587 open. The portal only needs to reach it over HTTPS.
+  with port 587 open. TS Pro only needs to reach it over HTTPS.
 
 !!! note "You only need this if your host blocks SMTP"
-    If your portal already sends mail fine over **Direct SMTP** (the default),
+    If TS Pro already sends mail fine over **Direct SMTP** (the default),
     you don't need the relay at all. Reach for it only when outbound SMTP is
     blocked and your test emails never arrive. See
     [Configuration &amp; Security](configuration.md) for the standard,
@@ -49,7 +49,7 @@ This guide has four parts:
 You'll need:
 
 - A **host with outbound SMTP access** to run the relay on. This can be the same
-  machine as your portal *if* that machine can reach your mail server — but the
+  machine as your TS Pro install *if* that machine can reach your mail server — but the
   whole point is usually that it can't, so this is typically a **second box**: a
   small VPS on a provider that doesn't block SMTP, a home server, or similar.
 - **Docker and Docker Compose** installed on that host.
@@ -183,7 +183,7 @@ the relay's login page. Sign in with the `RELAY_ADMIN_USER` /
 !!! warning "Don't stop here for production"
     Right now the interface and API are served over plain **HTTP**. The login
     cookie and the API key would cross the network unencrypted. Before you point
-    your portal at it, continue to Part 2 and put HTTPS in front. (For a quick
+    your TS Pro install at it, continue to Part 2 and put HTTPS in front. (For a quick
     *local* test on a trusted LAN you can skip ahead and come back — but never
     run it plaintext in production.)
 
@@ -191,7 +191,7 @@ the relay's login page. Sign in with the `RELAY_ADMIN_USER` /
 
 ## Part 2: Put HTTPS in front of the relay
 
-Your portal authenticates to the relay with a **Bearer API key**, and you log
+TS Pro authenticates to the relay with a **Bearer API key**, and you log
 into the relay's web interface with a **session cookie**. Neither should ever
 travel over plaintext HTTP. The standard fix is a reverse proxy that terminates
 TLS and forwards to the relay on `127.0.0.1:8026`.
@@ -233,7 +233,7 @@ location / {
     same host can reach it) or block `8026` at your firewall.
 
 Your relay is now reachable at **`https://relay.example.com`**. That HTTPS URL is
-what you'll give the portal in Part 4.
+what you'll give TS Pro in Part 4.
 
 ---
 
@@ -281,14 +281,14 @@ Click **Save SMTP settings**.
 
 ### 3.3 — Copy the API key
 
-In the **API key** card you'll find the shared secret your portal will send as a
-Bearer token. Click **Reveal**, then **Copy** — you'll paste it into the portal
-in Part 4. (You can **Generate new key** at any time, but doing so stops the
-portal from sending until you update its stored key to match.)
+In the **API key** card you'll find the shared secret TS Pro will send as a
+Bearer token. Click **Reveal**, then **Copy** — you'll paste it into TS Pro admin
+in Part 4. (You can **Generate new key** at any time, but doing so stops
+TS Pro from sending until you update its stored key to match.)
 
 ### 3.4 — Send a test from the relay itself
 
-Before involving the portal, prove the relay can talk to your mail server. In the
+Before involving TS Pro, prove the relay can talk to your mail server. In the
 **Send a test email** card, enter a recipient address and click **Send test**.
 The result is recorded in the relay's **Transaction Log** (the **Logs** page),
 along with the SMTP status and any error.
@@ -308,7 +308,7 @@ along with the SMTP status and any error.
 
 ## Part 4: Connect Trusted Servants Pro to the relay
 
-Now switch over to your **portal's** admin interface. Open **Settings** and
+Now switch over to **TS Pro admin**. Open **Settings** and
 select the **Domain / Email** tab.
 
 1. **Sending method** → choose **API relay (HTTPS)**. Extra fields appear for the
@@ -317,28 +317,28 @@ select the **Domain / Email** tab.
 2. **Relay URL** → the HTTPS address of your relay, e.g.
    `https://relay.example.com`. No trailing path is needed — just the base URL.
 3. **Relay API key** → paste the key you copied from the relay's Settings page in
-   step 3.3. (Leave this blank on later edits to keep the existing key; the
-   portal stores it **encrypted**, the same way the relay does.)
+   step 3.3. (Leave this blank on later edits to keep the existing key;
+   TS Pro stores it **encrypted**, the same way the relay does.)
 4. **From email** / **From name** → your sender identity. These apply in *both*
    transports, so the sender doesn't change when you switch to the relay.
 5. Click **Save Email Settings**.
 
 !!! note "From email / From name apply to both modes"
     The relay has its *own* Default From, used only as a fallback. Whatever you
-    set here in the portal is what's sent on each message and takes precedence,
-    so set your real sender identity in the portal.
+    set here in TS Pro admin is what's sent on each message and takes precedence,
+    so set your real sender identity in TS Pro admin.
 
 ### Send the end-to-end test
 
 Still on the **Domain / Email** tab, use **Send Test**: enter a recipient and
-send. This exercises the whole path — portal → HTTPS → relay → SMTP → mailbox.
+send. This exercises the whole path — TS Pro → HTTPS → relay → SMTP → mailbox.
 
 Then confirm it from the relay side: open the relay's **Transaction Log**. A
 successful test appears there with the sender, recipient(s), subject, and a
-**sent** status. Seeing the message in that log is proof the portal reached the
+**sent** status. Seeing the message in that log is proof TS Pro reached the
 relay and the relay delivered it.
 
-Once the test arrives, you're done — every email the portal sends (password
+Once the test arrives, you're done — every email TS Pro sends (password
 resets, access requests, contact-form notifications, recovery-contact messages)
 now flows through the relay.
 
@@ -346,13 +346,13 @@ now flows through the relay.
 
 ## How it works under the hood
 
-When the portal sends a message in relay mode, it POSTs JSON to the relay's
+When TS Pro sends a message in relay mode, it POSTs JSON to the relay's
 `POST /api/send` endpoint with the API key as a `Authorization: Bearer <key>`
 header. The body carries the sender, recipients, subject, plain-text and
 optional HTML bodies, an optional reply-to, and any attachments (base64-encoded).
 The relay validates the key, checks the From against its allowlist, enforces the
 attachment-size limit, performs the SMTP delivery, and logs the result. You don't
-have to call this API yourself — the portal does it for you — but it's handy to
+have to call this API yourself — TS Pro does it for you — but it's handy to
 know when reading the transaction log.
 
 The relay also exposes an unauthenticated `GET /healthz` liveness probe (used by
@@ -363,31 +363,31 @@ without leaking any secrets.
 
 ## Troubleshooting
 
-!!! warning "Portal test fails with a connection or TLS error"
-    The portal can't reach the relay URL. Check that:
+!!! warning "The test in TS Pro admin fails with a connection or TLS error"
+    TS Pro can't reach the relay URL. Check that:
 
-    - The **Relay URL** is the **HTTPS** address and resolves from the portal
-      host (`curl -I https://relay.example.com` from the portal box).
+    - The **Relay URL** is the **HTTPS** address and resolves from TS Pro
+      host (`curl -I https://relay.example.com` from the TS Pro host).
     - Your reverse proxy is up and its certificate is valid.
     - A firewall isn't blocking inbound 443 to the relay host.
 
-!!! warning "Portal test fails with 401 (unauthorized)"
-    The API key the portal sends doesn't match the relay's current key. Re-copy
+!!! warning "The test in TS Pro admin fails with 401 (unauthorized)"
+    The API key TS Pro sends doesn't match the relay's current key. Re-copy
     the key from the relay's **API key** card and paste it into **Relay API key**
-    in the portal, then **Save Email Settings**. Remember: regenerating the key
+    in TS Pro admin, then **Save Email Settings**. Remember: regenerating the key
     on the relay invalidates the old one immediately.
 
-!!! warning "Portal test fails with 403 (From not allowed)"
-    The relay's **Allowed From** list doesn't include the portal's **From
+!!! warning "The test in TS Pro admin fails with 403 (From not allowed)"
+    The relay's **Allowed From** list doesn't include TS Pro's **From
     email**. Add that address (or its domain) to **Allowed From** on the relay,
     or clear the list.
 
-!!! warning "Portal test fails with 413 (attachments too big)"
+!!! warning "The test in TS Pro admin fails with 413 (attachments too big)"
     A message exceeded the relay's **Max attachment size (MB)**. Raise the limit
     on the relay, or send smaller attachments.
 
 !!! warning "Relay's own test fails (502 / SMTP error)"
-    The problem is between the relay and your mail server, not the portal. Open
+    The problem is between the relay and your mail server, not TS Pro. Open
     the relay's **Transaction Log** for the exact SMTP error, and re-check the
     SMTP host, port, security mode, username, and password in Part 3. If the
     relay host *also* blocks outbound SMTP, move the relay to a host that
@@ -403,11 +403,11 @@ without leaking any secrets.
 - **Keep `RELAY_SECRET_KEY` long, random, and stable** — rotating it invalidates
   the stored SMTP password and API key.
 - **Use the Allowed From list** so a leaked key can't spoof arbitrary senders.
-- **Back up the relay's `./data` folder** along with your portal data; it holds
+- **Back up the relay's `./data` folder** along with your TS Pro data; it holds
   the encrypted SMTP credentials and the transaction log.
 
 ## Next steps
 
-- [Configuration &amp; Security](configuration.md) — environment variables and how the portal encrypts its own stored credentials.
-- [Backup &amp; Restore](backup-restore.md) — protect your portal's data.
-- [Installation](installation.md) — the full portal deployment guide.
+- [Configuration &amp; Security](configuration.md) — environment variables and how TS Pro encrypts its own stored credentials.
+- [Backup &amp; Restore](backup-restore.md) — protect your TS Pro data.
+- [Installation](installation.md) — the full TS Pro deployment guide.

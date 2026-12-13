@@ -42,7 +42,7 @@ date the moment the new container starts.
 ## Upgrading to 4.0
 
 Version 4.0 strengthens the encryption of stored passwords and of off-site
-backups. At its first start the portal re-encrypts its stored passwords, after
+backups. At its first start TS Pro re-encrypts its stored passwords, after
 saving a copy of the database as `data/backups/tsp-before-4.0.db`, and signs
 everyone out once. If you back up to TS Pro Backup, there is one step to do by
 hand afterward:
@@ -53,7 +53,7 @@ walks through it, and covers how to go back to 3.x.
 
 ```bash
 docker compose ps                  # what's running
-docker compose logs -f tsp         # tail the portal logs
+docker compose logs -f tsp         # tail TS Pro logs
 docker compose pull && docker compose up -d   # upgrade now
 docker compose down                # stop everything (data is preserved)
 ```

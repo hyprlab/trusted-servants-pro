@@ -30,7 +30,7 @@ protected.
 
 ## What changes, in plain terms
 
-Your portal encrypts every backup before it leaves, to a key that belongs to
+TS Pro encrypts every backup before it leaves, to a key that belongs to
 your site on the backup server. Until now that key rested on one kind of
 mathematics (called X25519). It is safe against today's computers. A large
 quantum computer, if one is built, could break it, and anyone who had kept a
@@ -42,7 +42,7 @@ are broken.
 
 Three other things change on their own when you upgrade:
 
-- Passwords and tokens the portal stores (Zoom, SMTP, backup targets) are
+- Passwords and tokens TS Pro stores (Zoom, SMTP, backup targets) are
   re-encrypted with a stronger cipher.
 - The connection to an SFTP server uses the stronger method whenever the server
   offers it.
@@ -52,7 +52,7 @@ Three other things change on their own when you upgrade:
 
 You'll need:
 
-- **Admin access to both** your portal and your TS Pro Backup console.
+- **Admin access to both** your TS Pro install and your TS Pro Backup console.
 - **A password manager**, or wherever you keep the site's private key now.
 - **The private key you already have** for each site (it starts `tspsk_`). You
   still need it for every backup made before today, so don't delete it.
@@ -83,7 +83,7 @@ docker compose up -d
 Open the console. You'll be asked to sign in again, once. The version is shown
 at the bottom of the sidebar: it should read **Ver. 2.0.0** or later.
 
-### 1.2 Upgrade the portal to 4.0
+### 1.2 Upgrade TS Pro to 4.0
 
 If you used the one-command installer, Watchtower does this for you within a
 day of the release. To do it now:
@@ -99,7 +99,7 @@ or later.
 !!! note "What the first start of each new version does"
     Each server re-encrypts the passwords and tokens it stores, once, and first
     saves a copy of its database as it was: `data/backups/tsp-before-4.0.db` on
-    the portal, `tspro_backup-before-2.0.db` in the backup server's data folder.
+    TS Pro, `tspro_backup-before-2.0.db` in the backup server's data folder.
     An older version can't read the re-encrypted values, so those copies are the
     way back if you ever need one. See [Going back](#going-back).
 
@@ -137,13 +137,13 @@ not post-quantum**, with these same steps in short.
     saved the key, rotate again to get another: no backup has been made with it
     yet, so nothing is lost.
 
-From this moment the backup server expects the new key. Your portal doesn't
+From this moment the backup server expects the new key. TS Pro doesn't
 know about it yet, and its next backup will stop with a message rather than
 upload anything, until you finish Part 2.
 
-### 2.3 Tell the portal
+### 2.3 Tell TS Pro
 
-1. In the portal, go to **Settings → Data → Off-site backups**.
+1. In TS Pro admin, go to **Settings → Data → Off-site backups**.
 2. Press **Edit** on the TS Pro Backup target.
 3. Press **Test connection**.
 
@@ -159,7 +159,7 @@ post-quantum (X25519 with ML-KEM-1024)**.
 4. Press **Save changes**.
 
 !!! warning "If the fingerprints differ"
-    Stop. The portal is talking to a different site, or a different server,
+    Stop. TS Pro is talking to a different site, or a different server,
     than the one you rotated. Check the **Backup server API endpoint** and the
     **Site API key** on this page against the site's **Connection details** in
     the console.
@@ -181,7 +181,7 @@ fingerprint, and **no** amber **Older key** badge.
 
 ### 3.2 Open it with the new key
 
-1. Back in the portal, press **Restore** on the target.
+1. Back in TS Pro admin, press **Restore** on the target.
 2. Select the backup you just made.
 3. Paste the new private key (`tspsk2_…`) into **Private key**.
 4. Press **Download selected archive**.
@@ -189,7 +189,7 @@ fingerprint, and **no** amber **Older key** badge.
 You get an ordinary `.zip`. That is your proof: the key in your password
 manager opens the backups being made now. Nothing has been restored or changed
 by downloading it. Delete the downloaded file when you're done, since it is an
-unencrypted copy of your whole portal.
+unencrypted copy of your whole site.
 
 Repeat Part 2 and Part 3 for each remaining site.
 
@@ -221,14 +221,14 @@ remains**. When the last one is gone, you can delete it.
 
 It works as before, with the old key:
 
-1. In the portal, press **Restore** on the target and select the older backup.
+1. In TS Pro admin, press **Restore** on the target and select the older backup.
 2. Paste the **old** private key (`tspsk_…`) and press **Download selected
    archive**.
 3. Import the `.zip` under **Settings → Data → Import**, as described in
    [Backup &amp; Restore](backup-restore.md).
 
 !!! note "Remote restore only works with the current key"
-    Pushing a backup back to the portal from the backup server's console
+    Pushing a backup back to TS Pro from the backup server's console
     (**remote restore**) is accepted only for backups made under the site's
     current key. For an older backup the console says so on its restore page.
     Use the download-and-import steps above instead.
@@ -237,7 +237,7 @@ It works as before, with the old key:
 
 ## SFTP targets
 
-SFTP protects a backup **while it travels**. From 4.0 the portal uses a
+SFTP protects a backup **while it travels**. From 4.0 TS Pro uses a
 post-quantum method for that connection whenever the server offers one, and
 servers running OpenSSH 9.9 or newer do. You don't have to change anything.
 
@@ -256,14 +256,14 @@ The result ends with one of two sentences:
   then test again.
 
 Once the test reports post-quantum, you can tick **Require post-quantum key
-exchange** and save. From then on, if the server ever stops offering it, the
-portal refuses to connect instead of quietly falling back.
+exchange** and save. From then on, if the server ever stops offering it,
+TS Pro refuses to connect instead of quietly falling back.
 
 !!! tip "SFTP does not encrypt the stored file"
     On the SFTP server the backup is an ordinary `.zip` unless you also turn on
     **Encrypt every archive before upload** under **Encryption at rest** on the
     target. With it on, the file is encrypted with a passphrase you choose
-    before it leaves the portal. That is worth having on any server you don't
+    before it leaves TS Pro. That is worth having on any server you don't
     fully control.
 
 ## FTP and Dropbox targets
@@ -288,7 +288,7 @@ a good measure.
 
 You shouldn't need to, but you can.
 
-**The portal, back to 3.x.** Stop the container, replace `data/tsp.db` with
+**TS Pro, back to 3.x.** Stop the container, replace `data/tsp.db` with
 `data/backups/tsp-before-4.0.db`, and start the older image. Anything changed
 since the upgrade is lost.
 
@@ -297,7 +297,7 @@ since the upgrade is lost.
 start the older image.
 
 A site whose key you have already rotated can't go back to its old key, and a
-portal older than 4.0 can't back up to it. If you return the portal to 3.x
+TS Pro older than 4.0 can't back up to it. If you return TS Pro to 3.x
 after rotating, its backups stop until it is on 4.0 again.
 
 Once you're settled on the new versions, delete the two `before` copies. They
@@ -308,22 +308,22 @@ hold your stored passwords in the older encryption.
 ## Troubleshooting
 
 !!! warning "This site uses a post-quantum encryption key (TSPEPK02), which this version of TS Pro cannot use"
-    The site's key was rotated but the portal is still older than 4.0. Upgrade
-    the portal ([step 1.2](#12-upgrade-the-portal-to-40)), then press **Test
+    The site's key was rotated but TS Pro is still older than 4.0. Upgrade
+    TS Pro ([step 1.2](#12-upgrade-ts-pro-to-40)), then press **Test
     connection** on the target.
 
 !!! warning "The server's encryption key changed since this target was configured"
-    You rotated the key and haven't told the portal. Do
-    [step 2.3](#23-tell-the-portal). Nothing was uploaded in the meantime.
+    You rotated the key and haven't told TS Pro. Do
+    [step 2.3](#23-tell-ts-pro). Nothing was uploaded in the meantime.
 
 !!! warning "The backup server offered an older key that is not post-quantum"
-    The portal already has a new key for this target and won't step back to an
+    TS Pro already has a new key for this target and won't step back to an
     old one. This happens if the backup server was restored from a copy made
     before you rotated, or the target now points at a different site. Rotate
     the site's keypair again in the console, then test the connection.
 
 !!! warning "Upload refused: it is encrypted to a different key than this site's"
-    The portal is using a key the backup server no longer expects. Press **Test
+    TS Pro is using a key the backup server no longer expects. Press **Test
     connection** on the target so it picks up the current one, and compare the
     fingerprints.
 
@@ -349,7 +349,7 @@ hold your stored passwords in the older encryption.
 ## How it works under the hood
 
 - **The key.** A new site key is a hybrid of X25519 and ML-KEM-1024
-  ([FIPS 203](https://csrc.nist.gov/pubs/fips/203/final)). The portal makes one
+  ([FIPS 203](https://csrc.nist.gov/pubs/fips/203/final)). TS Pro makes one
   secret with each, and the key that encrypts the backup is derived from both,
   so breaking either one alone reveals nothing.
 - **The backup.** The archive is encrypted with AES-256-GCM in 1 MiB pieces.
@@ -360,13 +360,13 @@ hold your stored passwords in the older encryption.
   and refuse it, without being able to open anything.
 - **Stored passwords.** Both servers store credentials with AES-256-GCM, and
   sign sessions with SHA-512.
-- **HTTPS.** Connections between the portal, the backup server and the email
+- **HTTPS.** Connections between TS Pro, the backup server and the email
   relay use a post-quantum key exchange whenever the other end offers one. The
   Caddy that the installer sets up does. Behind another proxy, it depends on
   that proxy.
 
 The full details are in the
-[portal's documentation](https://github.com/hyprlab/trusted-servants-pro/blob/main/docs/DOCUMENTATION.md#post-quantum-encryption)
+[TS Pro documentation](https://github.com/hyprlab/trusted-servants-pro/blob/main/docs/DOCUMENTATION.md#post-quantum-encryption)
 and the
 [backup server's](https://github.com/hyprlab/tspro-backup/blob/main/docs/ARCHITECTURE.md#encryption).
 
@@ -376,4 +376,4 @@ and the
   server from the start.
 - [Backup &amp; Restore](backup-restore.md): local exports, imports, and what an
   import replaces.
-- [Upgrading &amp; Uninstalling](upgrading.md): how updates reach your portal.
+- [Upgrading &amp; Uninstalling](upgrading.md): how updates reach your TS Pro install.

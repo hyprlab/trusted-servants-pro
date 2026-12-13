@@ -5,7 +5,7 @@ Slug: disk-space
 Icon: database
 Summary: How Trusted Servants Pro keeps an unattended server from filling its own disk — the daily image-prune janitor, capped container logs, a low-disk warning for admins, and the dashboard Disk tile — plus how to adopt the safeguards on an older install.
 
-A self-hosted portal is meant to run for months without anyone logging into the
+A self-hosted TS Pro install is meant to run for months without anyone logging into the
 host. The risk over that timescale isn't the application — it's the *box*
 slowly filling its own disk until every disk-backed operation fails at once:
 off-site backups stop with `database or disk is full`, uploads fail, and even
@@ -156,7 +156,7 @@ data volume matters for backups, not just for stored content.
 
 If you mount a dedicated scratch disk and would rather stage there, point
 `TSP_TMP_DIR` at it (see [Configuration](configuration.md#environment-variables)).
-If the directory you choose isn't writable, the portal falls back to the system
+If the directory you choose isn't writable, TS Pro falls back to the system
 temp dir automatically.
 
 ## Adopting the safeguards on an existing install
@@ -184,7 +184,7 @@ janitor, `WATCHTOWER_CLEANUP`, and log rotation:
 curl -fsSL https://raw.githubusercontent.com/hyprlab/trusted-servants-pro/main/install.sh | sudo bash
 ```
 
-After it finishes, confirm the janitor is running alongside the portal:
+After it finishes, confirm the janitor is running alongside TS Pro:
 
 ```bash
 docker compose ps             # you should see tspro and tspro-prune

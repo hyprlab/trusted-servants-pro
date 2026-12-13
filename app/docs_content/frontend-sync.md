@@ -85,7 +85,7 @@ its own.
 1. Open **Settings → Data → Frontend staging sync**.
 2. Choose **This is the Staging copy**.
 3. Paste the **token** from the live site.
-4. Enter the live site's **address** (the portal root, e.g.
+4. Enter the live site's **address** (the site root, e.g.
    `https://meetings.example.org`). It must start with `http://` or `https://`.
 5. Click **Test connection**. A success message names the live install and its
    version; an error tells you exactly what to fix (wrong token, unreachable
@@ -141,7 +141,7 @@ If a sync didn't land the way you wanted, restore the snapshot through the norma
 
 ## Next steps
 
-- [Backup &amp; Restore](backup-restore.md) — the full-portal export/import,
+- [Backup &amp; Restore](backup-restore.md) — the full export/import,
   including the Frontend bundle import used for rollback.
 - [Configuration &amp; Security](configuration.md) — how the encryption key
   protects stored secrets like the sync token.

@@ -34,7 +34,7 @@ TSP_ADMIN_PASSWORD=change-me-before-first-boot
 ## Environment variables
 
 All variables have defaults except `TSP_SECRET_KEY` and, on the first boot,
-`TSP_ADMIN_PASSWORD`: without them the portal refuses to start (unless
+`TSP_ADMIN_PASSWORD`: without them TS Pro refuses to start (unless
 `TSP_DEBUG=1`, for local development only).
 
 | Variable | Default | Purpose |
@@ -48,7 +48,7 @@ All variables have defaults except `TSP_SECRET_KEY` and, on the first boot,
 | `TSP_TMP_DIR` | _the data volume_ | Scratch location for building backup archives. Defaults to the data volume (guaranteed headroom); point it at a dedicated scratch disk to override. Falls back to the system temp dir if unwritable. |
 | `TSP_MAX_UPLOAD_MB` | `4096` | Maximum upload size in MiB (default 4 GiB). |
 | `TSP_SESSION_DAYS` | `180` | How long a sign-in lasts, in days. Lower it (for example `7`) to sign people out sooner. |
-| `TSP_TRUSTED_PROXIES` | `1` | Number of reverse proxies in front of the portal whose `X-Forwarded-For` header is trusted. Set to `0` when nothing sits in front, so a forged header is never believed. |
+| `TSP_TRUSTED_PROXIES` | `1` | Number of reverse proxies in front of TS Pro whose `X-Forwarded-For` header is trusted. Set to `0` when nothing sits in front, so a forged header is never believed. |
 | `TSP_TRUST_CF_HEADER` | `1` (on) | Use Cloudflare's `CF-Connecting-IP` header to find the visitor's real IP. It is only read when the request comes from a Cloudflare address, so it is safe to leave on without Cloudflare. Set to `0` to turn it off. |
 | `TSP_FERNET_KEY` | _auto-generated_ | Encryption key for stored credentials. If unset, a key is generated and saved to `data/zoom.key`. |
 | `TSP_IMPORTER_ALLOW_PRIVATE` | _unset_ | Set to `1` to let the WordPress importer fetch from private or LAN addresses, for importing from a local test site. |
@@ -61,7 +61,7 @@ All variables have defaults except `TSP_SECRET_KEY` and, on the first boot,
 
 ## Upload size
 
-Uploads default to a generous **4 GiB** ceiling so a full-portal restore bundle
+Uploads default to a generous **4 GiB** ceiling so a full restore bundle
 (database plus the entire uploads directory in one request) isn't truncated.
 Lower it with `TSP_MAX_UPLOAD_MB` if you want a tighter limit:
 
@@ -86,7 +86,7 @@ of 4.0 re-encrypts them under the same key. See
 
 !!! danger "Keep zoom.key with your database"
     If you move your database to another host without the matching `zoom.key`
-    (or `TSP_FERNET_KEY`), the portal can no longer decrypt stored Zoom/SMTP
+    (or `TSP_FERNET_KEY`), TS Pro can no longer decrypt stored Zoom/SMTP
     passwords. The **Settings → Data → Export** archive bundles the key for you,
     so a UI export/import migration always carries it along.
 
@@ -100,7 +100,7 @@ secrets differ from public files.
 
 ## Agent access (MCP)
 
-The portal has a built-in [MCP](https://modelcontextprotocol.io) server, so an
+TS Pro has a built-in [MCP](https://modelcontextprotocol.io) server, so an
 AI agent such as Claude Code can make changes to the public website. It is off
 until an admin turns it on under **Web Frontend → Agent access**, which is also
 where tokens are made and revoked and where every change an agent made is
@@ -132,4 +132,4 @@ listed.
 - [Email Relay](email-relay.md) — send mail even when your host blocks outbound SMTP ports.
 - [Backup &amp; Restore](backup-restore.md) — export, import, and migrate.
 - [Disk Space &amp; Housekeeping](disk-space.md) — keep an unattended server from filling its disk.
-- [Upgrading &amp; Uninstalling](upgrading.md) — keep the portal current.
+- [Upgrading &amp; Uninstalling](upgrading.md) — keep TS Pro current.

@@ -6,7 +6,7 @@ Icon: lock
 Summary: Add a second factor (a 6-digit code from an authenticator app) to sign-in, with one-time recovery codes so nobody gets locked out.
 
 Two-factor authentication (2FA) adds a second step to signing in: after the
-password, the portal asks for a 6-digit code from an authenticator app on your
+password, TS Pro asks for a 6-digit code from an authenticator app on your
 phone. A stolen or guessed password is no longer enough on its own.
 
 It's **optional and per-account**. Each person can turn it on for themselves,
@@ -39,7 +39,7 @@ Anyone, in any role, can enable 2FA for their own account:
 From the next sign-in onward, you'll enter your password and then a code from
 your app.
 
-The label your authenticator shows for the account is the portal's name — it
+The label your authenticator shows for the account is your site's name — it
 comes from the **email "from" name** under Settings → Domain / Email if one is set, and
 falls back to *Trusted Servants Pro* otherwise.
 
@@ -79,7 +79,7 @@ What a person sees at sign-in depends on their account:
   turns the requirement off.
 
 !!! note "The lockout budget isn't reset by the password alone"
-    The portal's failed-login lockout counter is only cleared once the *second
+    TS Pro's failed-login lockout counter is only cleared once the *second
     factor* verifies — not when the password is accepted. So a stolen password
     can't be used to reset the lockout budget and grind away at the code prompt.
 

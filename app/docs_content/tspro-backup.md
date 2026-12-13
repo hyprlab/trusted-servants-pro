@@ -3,7 +3,7 @@ Category: Operations
 Order: 2
 Slug: tspro-backup
 Icon: shield
-Summary: Stand up the TS Pro Backup companion server with Docker Compose, then connect your portal so every backup is end-to-end encrypted and pushed off-site automatically on a schedule you control.
+Summary: Stand up the TS Pro Backup companion server with Docker Compose, then connect your TS Pro install so every backup is end-to-end encrypted and pushed off-site automatically on a schedule you control.
 
 The [Backup &amp; Restore](backup-restore.md) guide protects you against
 *accidents* — a bad import, a fat-fingered delete — by keeping copies of your
@@ -13,18 +13,18 @@ account), local snapshots die with it. For real disaster recovery you need your
 backups to live **somewhere else entirely**.
 
 **TS Pro Backup** is a small companion server you run **off-site** — on a
-different host, ideally a different provider or even a different continent. Your
-portal connects to it over HTTPS and pushes backup archives to it on a schedule.
+different host, ideally a different provider or even a different continent.
+TS Pro connects to it over HTTPS and pushes backup archives to it on a schedule.
 The backup server stores them, enforces a retention policy, and gives you a
 clean web console (styled to match TS Pro) to browse and download what's there.
 
 ```
-TSP portal  ──HTTPS──▶  TS Pro Backup server  ──▶  ./data/storage/
+TS Pro  ──HTTPS──▶  TS Pro Backup server  ──▶  ./data/storage/
 (your site)             (off-site companion)        (encrypted archives)
 ```
 
 The headline feature is **end-to-end encryption**. Every TS Pro Backup *site*
-gets its own keypair. Your portal encrypts each archive to that site's **public
+gets its own keypair. TS Pro encrypts each archive to that site's **public
 key** *before it leaves your server*, and only the matching **private key** —
 which you hold, and the backup server never sees — can decrypt it. The backup
 server stores nothing but ciphertext. Even if it is fully compromised, your
@@ -56,18 +56,18 @@ This guide has four parts:
 You'll need:
 
 - A **second host** to run the backup server on — separate from the machine
-  running your portal. The whole value of off-site backup is that this box can
-  survive your portal's machine dying, so put it somewhere independent: a small
+  running your TS Pro install. The whole value of off-site backup is that this box can
+  survive your TS Pro server dying, so put it somewhere independent: a small
   VPS on a different provider, a home server, a NAS that runs Docker, etc.
 - **Docker and Docker Compose** installed on that host.
 - A **domain name** you can point at the backup server (e.g.
-  `backup.example.org`) so the portal can reach it over HTTPS.
+  `backup.example.org`) so TS Pro can reach it over HTTPS.
 - A little bit of **disk space** on the backup host — enough to hold as many
-  archives as your retention policy keeps. A full portal bundle is the size of
+  archives as your retention policy keeps. A full bundle is the size of
   your database plus all uploads, so size the volume accordingly.
 
 !!! tip "Where should the backup server live?"
-    A cheap VPS on a *different* provider than your portal is the sweet spot — it
+    A cheap VPS on a *different* provider than your TS Pro install is the sweet spot — it
     keeps the two failure domains independent and costs only a few dollars a
     month. The server is a single lightweight container with a SQLite database;
     it needs almost no CPU or memory, only disk for the stored archives.
@@ -105,7 +105,7 @@ services:
     ports:
       # The container always listens on 8000 inside; this publishes it on
       # 8095 of the host. In production a TLS reverse proxy (Part 2) sits in
-      # front and the portal points at the https:// URL.
+      # front and TS Pro points at the https:// URL.
       - "${TSPB_PORT:-8095}:8000"
     volumes:
       - ./data:/data            # tspro_backup.db + storage/ + auto-generated keys
@@ -207,7 +207,7 @@ Backup login page. Sign in with the `TSPB_ADMIN_USERNAME` /
     Right now the console and API are served over plain **HTTP**. Your login
     cookie and the per-site API key would cross the network unencrypted, and the
     console sets `Secure` cookies that browsers won't send over plain HTTP
-    anyway. Before you point your portal at it, continue to Part 2 and put HTTPS
+    anyway. Before you point your TS Pro install at it, continue to Part 2 and put HTTPS
     in front. (For a quick *local* test on a trusted LAN you can set
     `TSPB_DEBUG=1` and come back — but never run it plaintext in production.)
 
@@ -215,7 +215,7 @@ Backup login page. Sign in with the `TSPB_ADMIN_USERNAME` /
 
 ## Part 2: Put HTTPS in front of the server
 
-Your portal authenticates to the backup server with a **Bearer API key**, and
+TS Pro authenticates to the backup server with a **Bearer API key**, and
 you log into the console with a **session cookie**. Neither should ever travel
 over plaintext HTTP. The standard fix is a reverse proxy that terminates TLS and
 forwards to the server on `127.0.0.1:8095`.
@@ -254,10 +254,10 @@ location / {
 ```
 
 !!! tip "Raise the proxy's upload limit, or rely on chunked uploads"
-    A full-portal archive (database + all uploads) can be several gigabytes. Make
+    A full archive (database + all uploads) can be several gigabytes. Make
     sure your reverse proxy's maximum request body size is at least as large as
     your bundles — `client_max_body_size` in nginx, or the default-generous
-    Caddy. The portal also splits very large bundles into **chunked uploads**
+    Caddy. TS Pro also splits very large bundles into **chunked uploads**
     automatically, but giving the proxy headroom avoids surprises.
 
 !!! tip "Lock the published port to localhost behind a proxy"
@@ -267,7 +267,7 @@ location / {
     can reach it) or block `8095` at your firewall. Then leave `TSPB_DEBUG=0`.
 
 Your backup server is now reachable at **`https://backup.example.org`**. That
-HTTPS URL is the basis of what you'll give the portal in Part 4.
+HTTPS URL is the basis of what you'll give TS Pro in Part 4.
 
 ---
 
@@ -304,13 +304,13 @@ On the **Settings** page you can configure server-wide behavior:
 
 ### 3.3 — Add a site and copy its keys
 
-A **site** represents one portal pushing backups here. Go to **Sites → Add
+A **site** represents one TS Pro install pushing backups here. Go to **Sites → Add
 site** and give it a name (e.g. your group's name). On creation the console
 shows you two secrets **once**:
 
 | Secret | Looks like | What it's for |
 | --- | --- | --- |
-| **API key** | `tspb_…` | The portal sends this as a Bearer token to authenticate every upload. You'll paste it into the portal in Part 4. |
+| **API key** | `tspb_…` | TS Pro sends this as a Bearer token to authenticate every upload. You'll paste it into TS Pro admin in Part 4. |
 | **Private key** | `tspsk2_…` | The *only* thing that can decrypt this site's backups. The server never stores it. You'll need it to restore. |
 
 Copy **both** now and store them somewhere safe — a password manager is ideal.
@@ -322,14 +322,14 @@ Copy **both** now and store them somewhere safe — a password manager is ideal.
     backup stored for this site is **permanently unrecoverable**. Save it in your
     password manager *before* you leave this page.
 
-The site's **public key** stays on the server. Your portal fetches it
+The site's **public key** stays on the server. TS Pro fetches it
 automatically when you wire things up — you don't need to copy it by hand.
 
 ---
 
 ## Part 4: Connect Trusted Servants Pro
 
-Now switch over to your **portal's** admin interface. The off-site backup setup
+Now switch over to **TS Pro admin**. The off-site backup setup
 lives under **Settings → Data**, in the **Off-site backups** card.
 
 Click **Set up off-site backup →** (or **Add another backup** if you already
@@ -349,29 +349,29 @@ Two fields, both verified against the keys you copied in Part 3:
 | Field | What to enter |
 | --- | --- |
 | **Backup server API endpoint** | Your server's HTTPS address with the API base path, e.g. `https://backup.example.org/api/v1`. It must end in `/api/v1`. |
-| **Site API key** | The `tspb_…` key you copied from the site in step 3.3. Stored **encrypted** on the portal. |
+| **Site API key** | The `tspb_…` key you copied from the site in step 3.3. Stored **encrypted** in TS Pro. |
 
-Then click **Test connection**. On success the portal fetches the site's public
+Then click **Test connection**. On success TS Pro fetches the site's public
 key and shows its **encryption key fingerprint**:
 
 > 🔑 Encryption key fingerprint: `…` — confirm this matches the backup server's
 > console.
 
 !!! tip "Verify the fingerprint"
-    Compare the fingerprint shown in the portal against the one shown for the
-    site in the backup server's console. Matching fingerprints confirm the portal
+    Compare the fingerprint shown in TS Pro admin against the one shown for the
+    site in the backup server's console. Matching fingerprints confirm TS Pro
     is encrypting to the *right* key — a quick guard against a misconfigured URL
     or a man-in-the-middle. They should be identical.
 
 ### Step 3 — Schedule
 
-Choose how often the portal pushes a backup. Pick a **preset** — *Top of every
+Choose how often TS Pro pushes a backup. Pick a **preset** — *Top of every
 hour*, *Every day at 03:00 UTC*, *Every day at 12:00 UTC*, *Every Sunday at
 03:00 UTC*, *First of the month* — or select **Custom cron expression** and
 enter a standard 5-field cron (`min · hr · day · mo · dow`), interpreted in the
 site's timezone (set under **Settings → Timezone**).
 
-Under **Retention — keep the last N archives**, set how many archives the portal
+Under **Retention — keep the last N archives**, set how many archives TS Pro
 keeps on the remote; older ones are pruned from the remote after each successful
 upload. (The backup *server* also applies its own GFS retention from step 3.2 —
 the two layers stack, and whichever is stricter wins.)
@@ -381,7 +381,7 @@ the two layers stack, and whichever is stricter wins.)
 For a TS Pro Backup target there's **nothing to configure here**. The wizard
 confirms the destination is end-to-end encrypted automatically: every archive is
 encrypted to the backup server's public key (it shows the fingerprint again)
-before it leaves your portal, and you'll use the site's **private key** to
+before it leaves TS Pro, and you'll use the site's **private key** to
 decrypt when restoring. Continue.
 
 ### Step 5 — Review &amp; enable
@@ -398,7 +398,7 @@ cron you chose.
 !!! tip "Confirm it landed on the server"
     Open the backup server's console and look at the site — you should see the
     archive you just pushed, with its size and timestamp. Seeing it there is
-    proof the full path worked: portal → HTTPS → backup server → encrypted
+    proof the full path worked: TS Pro → HTTPS → backup server → encrypted
     storage.
 
 ---
@@ -406,24 +406,24 @@ cron you chose.
 ## Restoring from an off-site backup
 
 When you need to recover, you download the archive from the backup server,
-decrypt it with the site's private key, and import it into a portal.
+decrypt it with the site's private key, and import it into a TS Pro install.
 
-1. In the portal, go to **Settings → Data → Off-site backups** and open the
-   target's **Restore** view (also reachable from **Manage backups**). The portal
+1. In TS Pro admin, go to **Settings → Data → Off-site backups** and open the
+   target's **Restore** view (also reachable from **Manage backups**). TS Pro
    lists the archives available on the server for this site.
 2. Select the archive you want. Because the destination is end-to-end encrypted,
    you'll be asked for the **Private key** (`tspsk2_…`) — the one you saved in
    step 3.3. (A backup made before the site's key was rotated needs the older
    `tspsk_…` key from that time.) It's used locally to decrypt and is **never uploaded**.
-3. **Download selected archive.** You get a standard portal export `.zip`,
+3. **Download selected archive.** You get a standard TS Pro export `.zip`,
    decrypted.
-4. To restore it *into a portal*, use **Settings → Data → Import** and select the
+4. To restore it *into a TS Pro install*, use **Settings → Data → Import** and select the
    downloaded `.zip`. The import replaces the database, `uploads/`, and the
    encryption key in place — see [Backup &amp; Restore](backup-restore.md)
    for exactly what import does and how it keeps the prior state aside.
 
 !!! note "You can restore onto a brand-new server"
-    This is the disaster-recovery path: stand up a fresh portal (see
+    This is the disaster-recovery path: stand up a fresh TS Pro install (see
     [Installation](installation.md)), then import a decrypted archive pulled
     from the backup server. As long as you have the site's **private key**, your
     backups are usable even if the original machine is gone for good.
@@ -434,7 +434,7 @@ decrypt it with the site's private key, and import it into a portal.
 
 - **End-to-end encryption (E2EE).** Each site has a keypair that combines
   X25519 with ML-KEM-1024, so a backup stays private unless both are broken,
-  by a quantum computer or otherwise. The portal encrypts every archive to the
+  by a quantum computer or otherwise. TS Pro encrypts every archive to the
   site's *public* key (a fresh secret per archive, then AES-256-GCM), streaming
   in blocks so even multi-gigabyte bundles encrypt with constant memory. The server only
   ever receives ciphertext, and its API **rejects any upload that isn't already
@@ -445,7 +445,7 @@ decrypt it with the site's private key, and import it into a portal.
   scope independently, so frequent frontend snapshots never push out your
   full-site archives.
 - **Chunked uploads.** For bundles larger than a single request can carry behind
-  a proxy body cap, the portal automatically splits the upload into chunks and
+  a proxy body cap, TS Pro automatically splits the upload into chunks and
   the server reassembles them, so large whole-site backups don't fail at the
   proxy.
 - **Two encryption layers, on purpose.** E2EE (above) is keyed to *you* and
@@ -457,24 +457,24 @@ decrypt it with the site's private key, and import it into a portal.
 
 ## Troubleshooting
 
-!!! warning "Portal test fails with a connection or TLS error"
-    The portal can't reach the API endpoint. Check that:
+!!! warning "The test in TS Pro admin fails with a connection or TLS error"
+    TS Pro can't reach the API endpoint. Check that:
 
     - The **Backup server API endpoint** is the **HTTPS** URL and ends in
       `/api/v1` (e.g. `https://backup.example.org/api/v1`).
-    - The URL resolves from the *portal* host — try
-      `curl -I https://backup.example.org/api/v1/ping` from the portal box.
+    - The URL resolves from the TS Pro host — try
+      `curl -I https://backup.example.org/api/v1/ping` from the TS Pro host.
     - Your reverse proxy is up and its certificate is valid.
     - A firewall isn't blocking inbound 443 to the backup host.
 
-!!! warning "Portal test fails with 401 (unauthorized)"
+!!! warning "The test in TS Pro admin fails with 401 (unauthorized)"
     The **Site API key** doesn't match. Re-copy the `tspb_…` key from the site in
     the backup server's console and paste it into **Site API key**. Note that
     generating a new key for the site in the console invalidates the old one
     immediately.
 
-!!! warning "Fingerprint shown in the portal doesn't match the console"
-    Stop and investigate — don't enable the target. A mismatch means the portal
+!!! warning "Fingerprint shown in TS Pro admin doesn't match the console"
+    Stop and investigate — don't enable the target. A mismatch means TS Pro
     fetched a different public key than you expect (wrong server URL, a stale DNS
     record, or a proxy pointing somewhere unexpected). Fix the endpoint and test
     again until the fingerprints are identical.
@@ -516,7 +516,7 @@ decrypt it with the site's private key, and import it into a portal.
 
 - [Backup &amp; Restore](backup-restore.md) — local exports, imports, and
   what an import actually replaces.
-- [Configuration &amp; Security](configuration.md) — the portal's own
+- [Configuration &amp; Security](configuration.md) — TS Pro's own
   environment variables and how it encrypts stored credentials.
 - [Email Relay](email-relay.md) — the other companion container, for hosts
   that block outbound SMTP.

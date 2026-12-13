@@ -3,7 +3,7 @@ Category: Getting Started
 Order: 1
 Slug: quick-start
 Icon: rocket
-Summary: Get a working portal running with Docker Compose in under a minute, then sign in and look around.
+Summary: Get a working TS Pro install running with Docker Compose in under a minute, then sign in and look around.
 
 This is the fastest way to see Trusted Servants Pro running on your own machine.
 If you're deploying to a public server with a domain and HTTPS, follow the full
@@ -39,7 +39,7 @@ services:
 
 ## 2. Generate a secret key and the first admin
 
-The portal signs session cookies with `TSP_SECRET_KEY`, and seeds the first
+TS Pro signs session cookies with `TSP_SECRET_KEY`, and seeds the first
 admin with `TSP_ADMIN_PASSWORD`. It won't start on an empty database without
 both. `TSP_ADMIN_EMAIL` is the admin's email address and username. Write them
 into a `.env` file next to the compose file:

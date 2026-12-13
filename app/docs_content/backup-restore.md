@@ -3,9 +3,9 @@ Category: Operations
 Order: 1
 Slug: backup-restore
 Icon: save
-Summary: Export a portable archive of your portal, restore it on a fresh server, and migrate between hosts — from the UI or the command line.
+Summary: Export a portable archive of your TS Pro install, restore it on a fresh server, and migrate between hosts — from the UI or the command line.
 
-Everything that makes your portal *yours* lives in one place: the `./data`
+Everything that makes your TS Pro install *yours* lives in one place: the `./data`
 directory (or the volume you mounted to `/data`). It holds the SQLite database,
 every uploaded file, and the `zoom.key` used to decrypt stored credentials. Back
 that up and you can rebuild anywhere.
@@ -15,7 +15,7 @@ that up and you can rebuild anywhere.
 The simplest, no-command-line option:
 
 1. Go to **Settings → Data → Export**.
-2. The portal builds a single zip containing a **VACUUM-copied** SQLite database,
+2. TS Pro builds a single zip containing a **VACUUM-copied** SQLite database,
    every upload, and the `zoom.key` file.
 3. Download and store it somewhere safe.
 
@@ -28,7 +28,7 @@ To restore onto a fresh server:
 
 1. Start the container once so it creates the data directory.
 2. Go to **Settings → Data → Import** and upload your export archive.
-3. The portal validates the archive, moves the existing database, uploads, and
+3. TS Pro validates the archive, moves the existing database, uploads, and
    key into a timestamped `data/backup-YYYYMMDD-HHMMSS/` folder, restores the
    archive in place, re-runs migrations, and signs you out.
 4. Sign back in — your content is restored.
@@ -38,7 +38,7 @@ To restore onto a fresh server:
     deleted, so a restore is reversible if something looks wrong.
 
 !!! warning "Large restores and upload limits"
-    A full-portal archive can be large. The upload ceiling defaults to 4 GiB —
+    A full archive can be large. The upload ceiling defaults to 4 GiB —
     if your bundle is bigger, raise [`TSP_MAX_UPLOAD_MB`](configuration.md)
     on the server and restart before importing.
 
@@ -80,7 +80,7 @@ end-to-end-encrypted option end to end.
     their next backup.
 
 Two robustness details are worth knowing, because they remove the disk-related
-ways a large portal's off-site backup used to fail:
+ways a large install's off-site backup used to fail:
 
 - **Archives are built on the data volume, not `/tmp`.** Assembling a backup
   needs scratch room for a `VACUUM`-copied database and the in-progress zip.
@@ -91,13 +91,13 @@ ways a large portal's off-site backup used to fail:
 - **Passphrase-encrypted bundles are encrypted in a stream.** When you turn on
   archive encryption for an FTP/SFTP/Dropbox target, the encrypt (and the
   matching decrypt on restore) processes the archive in small chunks, so peak
-  memory stays flat no matter how big the portal is — a multi-gigabyte backup
+  memory stays flat no matter how big the install is — a multi-gigabyte backup
   uses the same memory as a tiny one. Bundles encrypted before this change still
   restore. (TS Pro Backup's end-to-end encryption was already streamed.)
 
 ## Migrating to a new host
 
-1. **Export** from the old portal (UI export, or copy `./data`).
+1. **Export** from the old install (UI export, or copy `./data`).
 2. Install Trusted Servants Pro on the new host — see
    [Installation](installation.md).
 3. **Import** the archive (UI), or drop the data directory into place (CLI).

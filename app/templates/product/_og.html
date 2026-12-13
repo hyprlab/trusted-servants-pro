@@ -1,6 +1,6 @@
 {#- SPDX-License-Identifier: AGPL-3.0-or-later
    Link preview tags for the product page and the docs: the app's own link
-   preview card (static/img/og_tspro.jpg, the one the admin portal uses
+   preview card (static/img/og_tspro.jpg, the one TS Pro admin uses
    until a fellowship uploads its own). Set og_title and og_desc before
    including; they repeat the page's <title> and description. -#}
 {%- set _og_img = 'https://gettspro.com' ~ url_for('static', filename='img/og_tspro.jpg', v=app_build_id) -%}
