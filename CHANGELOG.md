@@ -6,6 +6,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Changed
+
+- On a desktop the Settings modal's close button sits in a top bar (`.settings-main-head` as a 61px bar with a bottom rule, level with `.settings-nav-head`, which gains the same rule) instead of floating over the section. Sections no longer pad their tops to clear it, pages slid in over a section start below the bar, and the embed script's `.in-settings-float-close` class and its rules are gone. Phones are unchanged.
+
 ## [4.1.0] — 2026-12-13
 
 ### Added

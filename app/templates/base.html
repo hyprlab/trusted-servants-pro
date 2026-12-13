@@ -185,21 +185,12 @@
 <body class="{% if embed %}embed{% endif %}{% if _fe_admin %} fe-admin-autohide{% endif %}">
 {% if embed %}
 {# A page shown in a Settings section, or in a page slid in over one,
-   marks itself, for the Settings rules in app.css: .in-settings always,
-   .in-settings-float-close while the Settings window is wide enough that
-   its close button floats over the section (judged by the window's
-   width, not this iframe's). #}
+   marks itself .in-settings, for the Settings rules in app.css. #}
 <script>
 (function () {
   try {
     var f = window.frameElement;
-    if (!f || !f.closest('#settings-modal, .modal.settings-sub')) return;
-    var root = document.documentElement, mq = window.parent.matchMedia('(min-width: 721px)');
-    var float = !!f.closest('#settings-modal') && !f.closest('.modal.settings-sub');
-    var sync = function () { root.classList.toggle('in-settings-float-close', float && mq.matches); };
-    root.classList.add('in-settings');
-    sync();
-    mq.addEventListener('change', sync);
+    if (f && f.closest('#settings-modal, .modal.settings-sub')) document.documentElement.classList.add('in-settings');
   } catch (e) {}
 })();
 </script>

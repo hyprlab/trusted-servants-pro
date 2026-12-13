@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+Changes:
+
+- Settings close button in a top bar
+
 ## 4.1.0 — 2026-12-13 (latest)
 
 New features:

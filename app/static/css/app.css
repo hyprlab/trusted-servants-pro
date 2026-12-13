@@ -5127,8 +5127,7 @@ form.hide-zoom .zoom-only, form.hide-zoom .zoom-only-field { display: none; }
 /* Every section spaced like the page: --content-px around it and
    --stack-gap between its cards (the section's gap alone). By ID, so it
    outranks the per-pane paddings below. A pane holding a page in an
-   iframe has none; that page's own content padding matches. On a wide
-   screen the top also clears the close button (the 721px block). */
+   iframe has none; that page's own content padding matches. */
 #settings-modal .settings-pane.active:not(:has(> iframe.settings-frame)) { padding: var(--content-px); gap: var(--stack-gap); }
 #settings-modal .settings-pane .data-card,
 #settings-modal .settings-pane .data-card:last-child { margin-bottom: 0; }
@@ -15979,29 +15978,20 @@ a.dash-stat--link .dash-stat-value { color: var(--access, var(--brand)); }
 .dash-grid .dash-relnotes-history-label { margin: 0 0 4px; }
 
 /* ── Settings dialog: like the Dashboard. The section list already names
-   the open section, so on a desktop the header bar goes; its close
-   button floats where it was. The sections sit on the light grey page
-   background with their cards styled like Dashboard widgets (and so do
-   the sections that are pages of their own, in iframes). Phones keep
-   the header: it holds the Back button. ── */
+   the open section, so on a desktop the section's head is a plain top bar
+   holding only the close button, level with the list's Settings title and
+   ruled across with it. The sections sit on the light grey page background
+   below it with their cards styled like Dashboard widgets (and so do the
+   sections that are pages of their own, in iframes). Phones keep the
+   full head: it holds the Back button. ── */
 @media (min-width: 721px) {
-  #settings-modal .settings-main-head { position: absolute; top: 14px; right: 18px; z-index: 12;
-    min-height: 0; padding: 0; margin: 0; border: 0; background: none; }
+  .settings-nav-head { border-bottom: 1px solid var(--border); }
+  #settings-modal .settings-main-head { justify-content: flex-end; padding: 0 var(--content-px);
+    background: var(--panel); }
   #settings-modal .settings-main-head .settings-pane-title { position: absolute; width: 1px; height: 1px;
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  /* Always its button face, so it reads as a button over a scrolled card. */
-  #settings-modal .settings-main-head [data-close] { background: var(--panel); border: 1px solid var(--border);
-    box-shadow: var(--shadow); }
-  /* Room for the close button above each section's first card. */
-  #settings-modal .settings-pane.active,
-  #settings-modal .settings-pane.active:not(:has(> iframe.settings-frame)) { padding-top: calc(46px + var(--content-px)); }
-  /* A section that is a page in an iframe runs to the pane's top edge and
-     scrolls there like the others; the page makes the same room itself
-     (the rule after this block). */
-  #settings-modal .settings-pane.active:has(> iframe.settings-frame),
-  #settings-modal .settings-pane.active:has(> .settings-frame) { padding-top: 0; }
+  #settings-modal .settings-tabs { padding-top: var(--gap-md); }
 }
-html.in-settings-float-close body.embed .embed-content { padding-top: calc(46px + var(--content-px)); }
 /* Modals opened from Settings sit over it with no dim and no blur, whether
    they open in the Settings window or in a section's page. The backdrop is
    kept, clear, so a click outside still closes them. */
@@ -16059,7 +16049,6 @@ html.in-settings body.embed { overflow-x: clip; }
   justify-content: flex-start; gap: var(--gap-sm); min-height: 61px; box-sizing: border-box;
   padding: 10px 18px 10px 8px; background: color-mix(in srgb, var(--bg) 82%, transparent);
   -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); }
-html.in-settings-float-close .modal.settings-sub:not(#settings-modal) .modal-head { padding-right: 64px; }
 .modal.settings-sub:not(#settings-modal) .modal-head h2 { position: absolute; left: 50%; top: 50%;
   transform: translate(-50%, -50%); max-width: 48%; margin: 0; overflow: hidden; text-overflow: ellipsis;
   white-space: nowrap; text-align: center; font-size: var(--fs-md); font-weight: 650; }
@@ -16126,10 +16115,9 @@ html.in-settings-float-close .modal.settings-sub:not(#settings-modal) .modal-hea
 .dlg-section.is-danger .data-card-head > .icon { background: color-mix(in srgb, #dc2626 12%, transparent); color: #dc2626; }
 .modal.settings-sub .dlg-section.card.is-danger { border-color: color-mix(in srgb, #dc2626 30%, var(--border)); }
 @media (min-width: 721px) {
-  /* The window's close button stays put above the pages, which leave it
-     room. */
-  #settings-modal .settings-main-head { z-index: 150; }
-  #settings-modal .modal.settings-sub:not(#settings-modal) .modal-head { padding-right: 64px; }
+  /* The window's top bar stays put above the pages, which slide in
+     below it. */
+  .settings-main > .modal.settings-sub { top: 61px; }
 }
 @media (max-width: 720px) {
   /* The section's head (Back to the list, the title, close) is part of
