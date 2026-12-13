@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [4.0.3] — 2026-12-13
+
 ### Fixed
 
 - `.fe-subnav-link:hover` painted `--hover`, which in light mode equals `--bg` (`#f2f3f8`), so the Web Frontend subnav's hover pill was invisible. It now shares the forms sidebar's `color-mix(in srgb, var(--text) 6%, transparent)` tint.
