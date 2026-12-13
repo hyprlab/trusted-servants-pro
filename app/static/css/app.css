@@ -15989,6 +15989,9 @@ a.dash-stat--link .dash-stat-value { color: var(--access, var(--brand)); }
     background: var(--panel-2); }
   #settings-modal .settings-main-head .settings-pane-title { position: absolute; width: 1px; height: 1px;
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* The close button shows its face only on hover, as the section list's rows do. */
+  #settings-modal .settings-main-head [data-close] { border-color: transparent; background: transparent; }
+  #settings-modal .settings-main-head [data-close]:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
 }
 /* Modals opened from Settings sit over it with no dim and no blur, whether
    they open in the Settings window or in a section's page. The backdrop is
