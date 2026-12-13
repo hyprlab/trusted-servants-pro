@@ -15980,17 +15980,15 @@ a.dash-stat--link .dash-stat-value { color: var(--access, var(--brand)); }
 /* ── Settings dialog: like the Dashboard. The section list already names
    the open section, so on a desktop the section's head is a plain top bar
    holding only the close button, level with the list's Settings title and
-   ruled across with it. The sections sit on the light grey page background
+   the color of the list. The sections sit on the light grey page background
    below it with their cards styled like Dashboard widgets (and so do the
    sections that are pages of their own, in iframes). Phones keep the
    full head: it holds the Back button. ── */
 @media (min-width: 721px) {
-  .settings-nav-head { border-bottom: 1px solid var(--border); }
   #settings-modal .settings-main-head { justify-content: flex-end; padding: 0 var(--content-px);
-    background: var(--panel); }
+    background: var(--panel-2); }
   #settings-modal .settings-main-head .settings-pane-title { position: absolute; width: 1px; height: 1px;
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  #settings-modal .settings-tabs { padding-top: var(--gap-md); }
 }
 /* Modals opened from Settings sit over it with no dim and no blur, whether
    they open in the Settings window or in a section's page. The backdrop is
