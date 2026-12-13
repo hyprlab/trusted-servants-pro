@@ -17,7 +17,7 @@
     {% for r in ips %}
     <li class="wt-nf-ips-row">
       <span class="wt-nf-ips-addr">{{ ip_cell(r.ip, extra='small') }}{% if self_ip and r.ip == self_ip %}
-        <span class="wt-self-ip-chip" title="This is the IP you're browsing from right now — blocking it would lock you out of the portal.">{{ icon('user') }} your IP</span>
+        <span class="wt-self-ip-chip" title="This is the IP you're browsing from right now — blocking it would lock you out of TS Pro.">{{ icon('user') }} your IP</span>
         {% endif %}</span>
       <span class="wt-nf-ips-count" title="{{ r.count }} hit{{ '' if r.count == 1 else 's' }}">{{ '{:,}'.format(r.count) }}× </span>
       {% if r.last_seen %}<span class="wt-nf-ips-last muted smaller">last {{ r.last_seen|fmt_site_local('%b %d, %H:%M') }}</span>{% endif %}

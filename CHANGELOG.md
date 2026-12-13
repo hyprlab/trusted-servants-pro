@@ -6,6 +6,12 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Changed
+
+- Wording: the admin templates, flash and JSON messages, the access-request email, the role descriptions (`app/auth.py`), the tour (`tour.js`) and `install.sh` no longer call the app "the portal". They say "TS Pro admin" for the interface and "TS Pro" or "this install" for the software. Code identifiers are unchanged: the `account=portal` filter value, the `fe-recovery-nav-portal` class and the `trusted-servants-portal` manifest name still accepted on import. The sample tagline "A recovery fellowship portal." on the public site is unchanged.
+- The Recovery Blue header's admin link is labeled "Dashboard" when signed in and "Sign in" otherwise (was "Portal" for both), as in the Classic and Themed headers.
+- Example hostnames in `install.sh`, the backup target form and `docs/INSTALL.md` are `tspro.example.org` (was `portal.example.org`).
+
 ## [4.0.0] — 2026-12-12
 
 ### Added

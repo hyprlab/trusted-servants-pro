@@ -12,13 +12,13 @@
   const STEPS = [
     {
       title: "Welcome to Trusted Servants Pro",
-      content: "This is your group's portal for meetings, readings, files, and Zoom hosting. Let's take a 60-second tour.",
+      content: "This is your group's TS Pro admin, for meetings, readings, files, and Zoom hosting. Let's take a 60-second tour.",
       position: "center",
     },
     {
       target: '.sidebar nav a[href="/tspro/"]',
       title: "Dashboard",
-      content: "Your home view. Shows your role, what you can do, and recent activity across the portal.",
+      content: "Your home view. Shows your role, what you can do, and recent activity across TS Pro.",
       position: "right",
     },
     {
@@ -59,7 +59,7 @@
     },
     {
       title: "You're all set",
-      content: "Explore the portal at your own pace. Replay this tour anytime from the Help (?) button in the sidebar.",
+      content: "Explore TS Pro at your own pace. Replay this tour anytime from the Help (?) button in the sidebar.",
       position: "center",
     },
   ];

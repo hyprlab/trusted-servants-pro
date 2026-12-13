@@ -57,7 +57,7 @@ The first sign-in walks the admin through setting up two-factor authentication. 
 You can skip all prompts by passing env vars on the same line:
 
 ```bash
-sudo TSP_DOMAIN=portal.example.org \
+sudo TSP_DOMAIN=tspro.example.org \
      TSP_ACME_EMAIL=you@example.org \
      TSP_ADMIN_PASSWORD='a-strong-password' \
      bash install.sh

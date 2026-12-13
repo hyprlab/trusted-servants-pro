@@ -20,7 +20,7 @@
    Edit user. Module access is also set per module in Settings, Modules. #}
 {% macro role_choices(selected=None) %}
 {% set _blurbs = {
-  'admin': 'Full access. Manages users, modules, settings, the Web Frontend, and every other feature in the portal.',
+  'admin': 'Full access. Manages users, modules, settings, the Web Frontend, and every other feature in TS Pro.',
   'editor': 'Edits existing meetings, locations, schedules, Zoom accounts, and meeting attachments. <b>Cannot create or delete meetings</b>, or create libraries and change their settings. May add files to existing libraries, and edit or delete only those another Editor uploaded. Cannot reach Settings, Users, or the Web Frontend.',
   'intergroup_member': 'Everything an <b>Editor</b> can do, <b>plus</b> editing Intergroup libraries, which Editors cannot touch, and deleting any library file. Cannot reach Settings, Users, the Web Frontend, or the Intergroup Email Accounts page.',
   'viewer': 'Read-only. Sees meetings, libraries, files, and any module opened to <i>All signed-in users</i>; cannot edit anything.',
@@ -381,7 +381,7 @@
         <section class="card data-card dlg-section">
           <div class="dlg-section-intro">
             <div class="data-card-head">{{ icon('award') }}<span>Role</span></div>
-            <p>Decides what they can see and change in the portal.</p>
+            <p>Decides what they can see and change in TS Pro.</p>
           </div>
           <div class="dlg-section-fields">
             {{ role_choices() }}

@@ -44,7 +44,7 @@ _EDITOR_BASE = _VIEWER_BASE + [
 
 ROLE_PERMISSIONS = {
     "admin": [
-        "Full access to every feature in the portal.",
+        "Full access to every feature in TS Pro.",
         "View meetings, libraries, readings, uploaded files, Zoom accounts, and the calendar.",
         "Create, edit, reorder, and delete meetings, locations, schedules, and Zoom accounts.",
         "Create, edit, reorder, and delete libraries and the readings inside them — any uploader, any library.",
@@ -70,7 +70,7 @@ ROLE_PERMISSIONS = {
         "Cannot reach Settings, Users, or the Intergroup Email Accounts page (admin-only).",
     ],
     "viewer": _VIEWER_BASE + [
-        "Read-only access across the portal.",
+        "Read-only access across TS Pro.",
         "Cannot edit, upload, or reach admin areas.",
     ],
 }

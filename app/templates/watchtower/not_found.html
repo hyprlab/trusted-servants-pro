@@ -198,7 +198,7 @@
              before clicking Block; the modal in _self_block_modal.html
              is the backstop if they click anyway. #}
           {% if self_ip and r.ip == self_ip %}
-          <span class="wt-self-ip-chip" title="This is the IP you're browsing from right now — blocking it would lock you out of the portal.">{{ icon('user') }} your IP</span>
+          <span class="wt-self-ip-chip" title="This is the IP you're browsing from right now — blocking it would lock you out of TS Pro.">{{ icon('user') }} your IP</span>
           {% endif %}
           {# A single IP spread across this many dead URLs isn't a broken
              link — it's someone walking a wordlist. Flagged so the
@@ -291,7 +291,7 @@
           <td class="muted small">{{ (e.device or 'other')|title }}{% if e.browser %} · {{ e.browser }}{% endif %}</td>
           <td class="small" style="white-space:nowrap">
             {% if e.ip %}{{ ip_cell(e.ip) }}{% if self_ip and e.ip == self_ip %}
-            <span class="wt-self-ip-chip" title="This is the IP you're browsing from right now — blocking it would lock you out of the portal.">{{ icon('user') }} your IP</span>
+            <span class="wt-self-ip-chip" title="This is the IP you're browsing from right now — blocking it would lock you out of TS Pro.">{{ icon('user') }} your IP</span>
             {% endif %}{% else %}<span class="muted">—</span>{% endif %}
           </td>
           <td class="row-actions" style="white-space:nowrap">

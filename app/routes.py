@@ -5720,7 +5720,7 @@ def _apply_remote_restore(target, archive_path, private_key):
         ok, _redirect = _perform_data_import(import_path)
         if not ok:
             return jsonify(ok=False, error="archive rejected — not a valid TS Pro export"), 400
-        return jsonify(ok=True, message="restore applied; the portal is recycling its workers")
+        return jsonify(ok=True, message="restore applied; TS Pro is recycling its workers")
     finally:
         if decrypted_path:
             try: os.unlink(decrypted_path)
@@ -6989,7 +6989,7 @@ def backups_edit_post(target_id):
         allow_restore = (request.form.get("allow_remote_restore") == "1")
         t.public_url = (request.form.get("public_url") or "").strip().rstrip("/") or None
         if allow_restore and not t.public_url:
-            flash("Set this portal's public URL to enable remote restore.", "danger")
+            flash("Set this TS Pro install's public URL to enable remote restore.", "danger")
             return redirect(url_for("main.backups_edit", target_id=t.id,
                                     **_backup_embed_kwargs()))
         t.allow_remote_restore = allow_restore
@@ -11432,7 +11432,7 @@ def _normalize_redirect_pair(src, tgt):
     for reserved in ("/tspro", "/static", "/pub"):
         if src == reserved or src.startswith(reserved + "/") or src == reserved + "*":
             return src, tgt, (f"Paths under {reserved}/ can't be redirected: "
-                              "they belong to the admin portal or its files.")
+                              "they belong to TS Pro admin or its files.")
     # Wildcard validation. The only place `*` is allowed is the very
     # end of the source as `/*`. No wildcards in the target — every
     # match lands on the literal URL.
@@ -17966,7 +17966,7 @@ def request_access_submit():
         except Exception:  # noqa: BLE001
             review_url = None
         lines += ["", f"Review: {review_url}" if review_url
-                  else "Review pending requests in the portal under Access Requests."]
+                  else "Review pending requests in TS Pro admin under Access Requests."]
         body_html = _render_branded_email(
             s, title=f"Access request from {name}",
             intro=(f"This email already belongs to the account {existing_desc}. They've "
@@ -18678,7 +18678,7 @@ def watchtower_ban_ip():
     # modal sends once the admin has acknowledged the lockout.
     if ip == _requester_ip() and not request.form.get("confirm_self"):
         msg = (f"Didn't block {ip} — that's the IP you're browsing from "
-               "right now. Blocking it would lock you out of the portal "
+               "right now. Blocking it would lock you out of TS Pro "
                "entirely. Confirm from the warning dialog if you really "
                "mean to.")
         if wants_json:
@@ -19255,9 +19255,9 @@ WIZARD_STEPS = [
     {"n": 3, "key": "smtp", "title": "Email (SMTP)",
      "desc": "Used for sending access-request notifications and test emails."},
     {"n": 4, "key": "theme", "title": "Light or dark",
-     "desc": "How the portal looks for your account. Follow system matches your device. You can change it later in Settings → Appearance."},
+     "desc": "How TS Pro admin looks for your account. Follow system matches your device. You can change it later in Settings → Appearance."},
     {"n": 5, "key": "branding", "title": "Branding",
-     "desc": "Optional sidebar footer logo shown throughout the portal."},
+     "desc": "Optional sidebar footer logo shown throughout TS Pro admin."},
     {"n": 6, "key": "turnstile", "title": "Login bot protection",
      "desc": "Optional Cloudflare Turnstile challenge on the login screen."},
 ]

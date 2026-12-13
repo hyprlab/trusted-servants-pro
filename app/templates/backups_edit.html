@@ -133,16 +133,16 @@
         <legend class="smaller"><strong>{{ icon('shield') }} Remote restore</strong></legend>
         <label class="check">
           <input type="checkbox" name="allow_remote_restore" value="1" {% if t.allow_remote_restore %}checked{% endif %}>
-          <span>Allow this backup server to push a stored backup back to this portal</span>
+          <span>Allow this backup server to push a stored backup back to this TS Pro install</span>
         </label>
         <p class="muted smaller">Out-of-band disaster recovery — lets you restore from the backup
-          server's console if this portal's data is corrupted or you're locked out. The push is
+          server's console if this install's data is corrupted or you're locked out. The push is
           authenticated by a shared token <em>and</em> requires the site's private key, which must
           decrypt the archive. Leave off unless you want this recovery path.</p>
-        <label>{% call hrow('This portal\'s public URL') %}Where the backup server reaches this portal (no <code>/api/v1</code> suffix).
+        <label>{% call hrow('Public URL of this TS Pro install') %}Where the backup server reaches this install (no <code>/api/v1</code> suffix).
           Required to enable remote restore. Published to the backup server on the next save / test.{% endcall %}
           <input type="url" name="public_url" value="{{ t.public_url or '' }}"
-                 placeholder="https://portal.example.org">
+                 placeholder="https://tspro.example.org">
         </label>
         {% if t.allow_remote_restore and t.public_url %}
         <p class="muted smaller">{{ icon('check-circle') }} Enabled. After saving / testing, the backup
