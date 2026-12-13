@@ -972,6 +972,9 @@ class SiteSetting(db.Model):
     frontend_og_title = db.Column(db.String(200))
     frontend_og_description = db.Column(db.Text)
     frontend_og_image_filename = db.Column(db.String(500))
+    # Favicon for TS Pro admin (/tspro and the sign-in screen). When None,
+    # the bundled static/img/favicon.png is used.
+    favicon_filename = db.Column(db.String(500))
     # Frontend-specific favicon. Independent of the admin /tspro favicon.
     # When None, the bundled static/img/favicon.png fallback is used.
     frontend_favicon_filename = db.Column(db.String(500))

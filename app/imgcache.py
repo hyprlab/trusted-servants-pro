@@ -53,6 +53,7 @@ IMAGE_ENDPOINTS = frozenset({
     "public.site_frontend_brand_logo",
     "public.site_og_image",
     "public.site_frontend_og_image",
+    "public.site_favicon",
     "public.site_frontend_favicon",
     "public.site_apple_touch_icon",
     "public.site_frontend_apple_touch_icon",

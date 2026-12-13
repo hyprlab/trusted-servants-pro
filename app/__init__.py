@@ -1904,6 +1904,7 @@ def _migrate_sqlite(app):
                          ("frontend_og_title", "VARCHAR(200)"),
                          ("frontend_og_description", "TEXT"),
                          ("frontend_og_image_filename", "VARCHAR(500)"),
+                         ("favicon_filename", "VARCHAR(500)"),
                          ("frontend_favicon_filename", "VARCHAR(500)"),
                          ("apple_touch_icon_filename", "VARCHAR(500)"),
                          ("apple_touch_icon_name", "VARCHAR(100)"),

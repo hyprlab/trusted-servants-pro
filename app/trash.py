@@ -262,7 +262,7 @@ def _live_references(stored):
     s = SiteSetting.query.first()
     if s and stored in (s.footer_logo_filename, s.frontend_logo_filename,
                         s.og_image_filename, s.frontend_og_image_filename,
-                        s.frontend_favicon_filename,
+                        s.favicon_filename, s.frontend_favicon_filename,
                         s.frontend_404_image_filename):
         n += 1
     # Also: another DeletedFile may still want this file (the same

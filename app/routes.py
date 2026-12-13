@@ -15460,6 +15460,19 @@ def site_frontend_og_image():
     return send_from_directory(current_app.config["UPLOAD_FOLDER"], s.frontend_og_image_filename)
 
 
+@public_bp.route("/site-branding/favicon")
+def site_favicon():
+    """Serves the TS Pro admin favicon when one was uploaded. Public so
+    the sign-in screen and the browser's anonymous fetch can reach it;
+    templates fall back to the bundled static favicon.png otherwise."""
+    s = _get_site_setting()
+    if not s.favicon_filename:
+        abort(404)
+    response = send_from_directory(current_app.config["UPLOAD_FOLDER"], s.favicon_filename)
+    response.headers["Cache-Control"] = "public, max-age=86400"
+    return response
+
+
 @public_bp.route("/site-branding/frontend-favicon")
 def site_frontend_favicon():
     """Serves the frontend-specific favicon if one was uploaded. The
@@ -15498,6 +15511,28 @@ def site_frontend_apple_touch_icon():
     response = send_from_directory(current_app.config["UPLOAD_FOLDER"], s.frontend_apple_touch_icon_filename)
     response.headers["Cache-Control"] = "public, max-age=86400"
     return response
+
+
+@bp.route("/settings/favicon-save", methods=["POST"])
+@admin_required
+def favicon_save():
+    """Uploads or removes the TS Pro admin favicon. Removing it restores
+    the bundled default."""
+    s = _get_site_setting()
+    if request.form.get("clear_favicon") == "1":
+        old = s.favicon_filename
+        s.favicon_filename = None
+        _cleanup_retired_asset(old)
+    uploaded = request.files.get("favicon")
+    if uploaded and uploaded.filename:
+        old = s.favicon_filename
+        stored, _original = _save_upload(uploaded)
+        s.favicon_filename = stored
+        if old and old != stored:
+            _cleanup_retired_asset(old)
+    db.session.commit()
+    flash("Favicon updated", "success")
+    return redirect(_safe_referrer() or url_for("main.index"))
 
 
 @bp.route("/settings/apple-touch-icon-save", methods=["POST"])
@@ -16872,6 +16907,8 @@ def _interface_stored_filenames():
         names.add(s.og_image_filename)
     if s.frontend_og_image_filename:
         names.add(s.frontend_og_image_filename)
+    if s.favicon_filename:
+        names.add(s.favicon_filename)
     if s.frontend_favicon_filename:
         names.add(s.frontend_favicon_filename)
     if s.frontend_404_image_filename:
@@ -16950,7 +16987,7 @@ def _cleanup_retired_asset(stored):
     s = SiteSetting.query.first()
     if s and stored in (s.footer_logo_filename, s.frontend_logo_filename,
                         s.og_image_filename, s.frontend_og_image_filename,
-                        s.frontend_favicon_filename,
+                        s.favicon_filename, s.frontend_favicon_filename,
                         s.frontend_404_image_filename):
         return  # still referenced by another interface asset
     refs = (MeetingFile.query.filter_by(stored_filename=stored).count()

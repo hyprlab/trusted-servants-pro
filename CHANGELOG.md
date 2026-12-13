@@ -6,6 +6,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- `SiteSetting.favicon_filename` (migrated in `_migrate_sqlite`): an uploaded favicon for TS Pro admin and the sign-in screen, set from Settings > Branding > Favicon (`main.favicon_save`, admin only) and served publicly from `/site-branding/favicon` (`public.site_favicon`, in `imgcache.IMAGE_ENDPOINTS` for cache-busting). Removing it deletes the file and `base.html` falls back to `static/img/favicon.png`. The file counts as an interface asset in `_cleanup_retired_asset`, `_interface_stored_filenames` and the trash reference count. The public site's favicon is unchanged and separate.
+
 ## [4.0.3] — 2026-12-13
 
 ### Fixed

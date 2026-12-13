@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- Custom favicon for TS Pro admin, with a reset to the default
+
 ## 4.0.3 — 2026-12-13 (latest)
 
 Fixes:
