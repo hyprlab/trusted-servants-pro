@@ -47,9 +47,9 @@ Changes:
 - Branding and Login Screen settings move from Appearance to their own sections under Administration
 - fellowship logo at the top of the sidebar in place of the app name, no longer in the sidebar footer
 - sidebar rows fade out above the account card, and under the logo once scrolled
-- admin link preview settings say they cover the portal only, with a link to the Web Frontend's own
-- new default link preview image for the admin portal, used until one is uploaded
-- new default home screen icon for the admin portal
+- admin link preview settings say they cover TS Pro admin only, with a link to the Web Frontend's own
+- new default link preview image for TS Pro admin, used until one is uploaded
+- new default home screen icon for TS Pro admin
 - Sidebar Logo preview shows a mock sidebar
 - smaller update notice on one line, without the blue edge
 - rebuilt Sidebar layout settings: rows and sections lift and slide as they are dragged, arrow keys move them, and A to Z or Z to A shows the sorted order
@@ -1368,7 +1368,7 @@ Fixes:
 
 Fixes:
 
-- encrypted FTP, SFTP and Dropbox backups failing on large portals
+- encrypted FTP, SFTP and Dropbox backups failing on large installs
 - the Dropbox wizard showing "connection failed" on the first Continue
 
 ## 2.10.7 — 2026-06-02
@@ -2044,7 +2044,7 @@ Fixes:
 
 New features:
 
-- Passphrase encryption for full-portal exports
+- Passphrase encryption for full exports
 - Generate strong passphrase button on export
 - Web Frontend Overview as a customizable widget grid
 - Edit button on off-site backup targets

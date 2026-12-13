@@ -53,7 +53,7 @@ branch and nothing here touches it.
 2. **Releases happen only on request** ("ship it"), and batch whatever `main`
    has gathered. `__version__` changes only in a release.
 3. **Patches between releases are for urgent fixes only:** a crash, data loss,
-   a security hole, a portal that can't start or can't sign anyone in, when
+   a security hole, a TS Pro install that can't start or can't sign anyone in, when
    `main` holds unreleased work that isn't ready. See
    [Urgent patches](#urgent-patches). Otherwise a fix waits for the next
    release, which is a patch release if it carries no features.
@@ -106,7 +106,7 @@ superseded release, if any (below).
 
 ## Urgent patches
 
-Only for a crash, data loss, a security hole, or a portal that can't start or
+Only for a crash, data loss, a security hole, or a TS Pro install that can't start or
 can't sign anyone in, while `main` holds work that can't ship yet.
 
 1. Fix it on `main` first, in its own commit, so it cherry-picks cleanly.
