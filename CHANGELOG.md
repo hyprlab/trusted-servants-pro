@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [4.2.0] — 2026-12-13
+
 ### Added
 
 - Design > Footer offers a Dynamic background style beside Frosty, Solid, Gradient and Sinewave, using the shared dynbg picker (`footer-dynbg-trigger`). The key and config are stored in the footer JSON's `bg` dict (`dynamic_key`, `dynbg_config`, normalized in `blocks._normalize_footer_bg`, filled by `routes._save_footer_appearance`), so no schema change. `footer_bg_inner(bg, site)` renders it as a full-bleed `.fe-footer-dynbg` layer under the content and particles; an always-dark footer adds `fe-megamenu-force-dark` to that wrapper so the dark variant applies on a light page, with `--fe-color-bg` set to the footer's dark background.
