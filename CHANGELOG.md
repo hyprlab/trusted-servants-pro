@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [4.2.1] — 2026-12-14
+
 ### Fixed
 
 - `/printlist.pdf` and `/contactlist.pdf` render with `base_url=request.url_root`, which follows the request's `Host` or `X-Forwarded-Host`, and used WeasyPrint's default fetcher, so a forged host made the server GET `http://<host>/site-branding/frontend-logo` and follow redirects. All three PDF renders now use `pdf_fetch.PdfUrlFetcher`, which never goes over the network: it answers `data:` URIs, `/pub/<name>` uploads and `/site-branding/frontend-logo` from the uploads folder and refuses everything else.
