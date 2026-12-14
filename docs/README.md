@@ -9,6 +9,7 @@ this directory is listed below; `tools/check-docs.py` fails if one is not.
 | [DOCUMENTATION.md](DOCUMENTATION.md) | Configuration, security, local development, backups, project layout |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Commits, prose style, code, credit, issue replies |
 | [RELEASING.md](RELEASING.md) | SemVer, when releases happen, and the ship procedure |
+| [SECURITY.md](SECURITY.md) | How to report a security problem privately |
 | [CREDITS.md](CREDITS.md) | Who contributed what |
 
 ## Where a new piece of documentation goes
