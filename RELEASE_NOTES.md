@@ -9,6 +9,11 @@ widget.
 
 ## Unreleased
 
+Fixes:
+
+- printed meeting list and contact list PDFs fetching their logo from the address a visitor's browser named
+- reading PDFs failing when the text holds an image
+
 ## 4.2.0 — 2026-12-13 (latest)
 
 New features:

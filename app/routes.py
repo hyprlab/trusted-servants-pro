@@ -16373,8 +16373,9 @@ def reading_pdf(rid):
     # then refuses everything that isn't a data: URI or one of our own
     # uploaded files, so a stored <img src> can't make WeasyPrint reach
     # out to internal or external hosts during rendering.
+    from .pdf_fetch import PdfUrlFetcher
     pdf_bytes = HTML(string=page_html, base_url=request.url_root,
-                     url_fetcher=_pdf_url_fetcher).write_pdf()
+                     url_fetcher=PdfUrlFetcher()).write_pdf()
     safe_title = "".join(c if c.isalnum() or c in (" ", "-", "_") else "_"
                          for c in r.title).strip() or f"reading-{r.id}"
     resp = current_app.make_response(pdf_bytes)
@@ -16382,30 +16383,6 @@ def reading_pdf(rid):
     resp.headers["Content-Disposition"] = (
         f'attachment; filename="{safe_title}.pdf"')
     return resp
-
-
-def _pdf_url_fetcher(url):
-    """WeasyPrint resource fetcher locked to safe origins: ``data:`` URIs
-    and this portal's own ``/pub/<name>`` files (read straight from the
-    uploads folder — no HTTP round-trip). Any other resource reference,
-    remote or internal, raises and renders as a missing image."""
-    from weasyprint import default_url_fetcher
-    from urllib.parse import unquote, urlparse
-    if url.startswith("data:"):
-        return default_url_fetcher(url)
-    path = urlparse(url).path or ""
-    if "/pub/" in path:
-        name = unquote(path.split("/pub/", 1)[1])
-        if name and ".." not in name and not name.startswith("/"):
-            m = (MediaItem.query.filter_by(original_filename=name)
-                 .order_by(MediaItem.created_at.desc()).first())
-            if m:
-                full = os.path.join(current_app.config["UPLOAD_FOLDER"],
-                                    m.stored_filename)
-                if os.path.isfile(full):
-                    return {"file_obj": open(full, "rb"),
-                            "mime_type": m.mime_type or None}
-    raise ValueError(f"Blocked external resource in PDF render: {url[:200]}")
 
 
 def _pdf_page_html(title, body_html):

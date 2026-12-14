@@ -6,6 +6,11 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Fixed
+
+- `/printlist.pdf` and `/contactlist.pdf` render with `base_url=request.url_root`, which follows the request's `Host` or `X-Forwarded-Host`, and used WeasyPrint's default fetcher, so a forged host made the server GET `http://<host>/site-branding/frontend-logo` and follow redirects. All three PDF renders now use `pdf_fetch.PdfUrlFetcher`, which never goes over the network: it answers `data:` URIs, `/pub/<name>` uploads and `/site-branding/frontend-logo` from the uploads folder and refuses everything else.
+- The reading PDF (`main.reading_pdf`) returned a 500 whenever the body held an image: its fetcher was a plain function returning a dict, which WeasyPrint 70 no longer accepts. `PdfUrlFetcher` subclasses `weasyprint.urls.URLFetcher` and returns `URLFetcherResponse`.
+
 ## [4.2.0] — 2026-12-13
 
 ### Added

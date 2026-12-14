@@ -2969,13 +2969,17 @@ def printlist():
     if not is_pdf:
         return html
     # PDF render path. base_url lets WeasyPrint resolve site-relative
-    # URLs in the rendered HTML — the logo at /site-branding/frontend-logo
-    # comes through this way, as does the favicon. write_pdf returns
-    # raw bytes; we wrap them in a Flask response with the correct
-    # Content-Disposition so browsers download instead of inline-rendering.
+    # URLs in the rendered HTML; the fetcher then reads the logo at
+    # /site-branding/frontend-logo from disk and refuses everything else,
+    # so a forged Host header can't make the server fetch from it.
+    # write_pdf returns raw bytes; we wrap them in a Flask response with
+    # the correct Content-Disposition so browsers download instead of
+    # inline-rendering.
     from weasyprint import HTML
     from flask import current_app, request as _req
-    pdf_bytes = HTML(string=html, base_url=_req.url_root).write_pdf()
+    from .pdf_fetch import PdfUrlFetcher
+    pdf_bytes = HTML(string=html, base_url=_req.url_root,
+                     url_fetcher=PdfUrlFetcher()).write_pdf()
     safe_title = "".join(c if c.isalnum() or c in (" ", "-", "_") else "_"
                          for c in site_title).strip() or "meetings"
     filename = f"{safe_title} - Meeting Schedule.pdf"
@@ -4660,7 +4664,9 @@ def recovery_contacts():
                                query=q, generated_at=generated_at)
         from weasyprint import HTML
         from flask import current_app
-        pdf_bytes = HTML(string=html, base_url=request.url_root).write_pdf()
+        from .pdf_fetch import PdfUrlFetcher
+        pdf_bytes = HTML(string=html, base_url=request.url_root,
+                         url_fetcher=PdfUrlFetcher()).write_pdf()
         # Filename convention: <site-name-hyphenated>-Recovery-Contacts_<yyyymmdd>.pdf
         name_slug = _re.sub(r"[^A-Za-z0-9]+", "-", site_title).strip("-") or "Site"
         filename = f"{name_slug}-Recovery-Contacts_{generated_at.strftime('%Y%m%d')}.pdf"
