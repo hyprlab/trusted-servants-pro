@@ -1,0 +1,102 @@
+# Features
+
+Everything Trusted Servants Pro does, by area. The [README](../README.md) has
+the short version, and [DOCUMENTATION.md](DOCUMENTATION.md) covers setting
+things up.
+
+## Public website
+
+- A themeable public site with a page builder, header and footer studios, mega
+  menus, forms and popups, each edited beside a live preview.
+- Build the site on a Staging copy and push it to Live over the network.
+- An AI agent can edit the site over MCP when an admin turns it on, with every
+  change logged and editable by hand ([Agent access](DOCUMENTATION.md#agent-access-mcp)).
+
+## Meetings
+
+- In-person, online and hybrid meetings with schedules, Zoom details,
+  libraries and files.
+- The public schedule marks meetings happening now.
+
+## Libraries
+
+- Readings, scripts and service documents as files, links or text, public or
+  members only, with categories and drag-to-order.
+
+## File Browser
+
+- Every upload in one place, with a view of each file beside its details and
+  everywhere it's used.
+- Public links read `/pub/<filename>`, with no hashes or tokens.
+
+## Announcements, events, stories and blog
+
+- Written in Markdown with a formatting toolbar and live preview.
+- Visitors can submit events and stories for review.
+
+## Watchtower
+
+- Visitor metrics, missing pages, failed sign-ins, IP blocking, access
+  requests and the Delete Log in one place.
+
+## Access requests
+
+- Visitors ask for an account from the sign-in page or a popup on the public
+  site.
+- New accounts start as Viewer and join the trusted servants email list.
+- An email that already has an account is sent its username and sign-in and
+  reset links instead.
+
+## Roles and security
+
+- Admin, editor and viewer roles with per-module access and two-factor
+  sign-in.
+- Zoom, email and backup credentials are encrypted
+  ([Security](DOCUMENTATION.md#security)).
+
+## Zoom accounts
+
+- Host credentials assigned to meetings, with a weekly calendar showing each
+  account's free time and overlaps.
+- Online meeting pages give members what they need to fetch one-time
+  passcodes.
+
+## Backups
+
+- Daily snapshots and a one-screen restore.
+- Scheduled off-site backups: end-to-end and post-quantum encrypted to TS Pro
+  Backup, or to SFTP, FTP or Dropbox.
+- A full export and import moves a TS Pro install between servers
+  ([Backing up and migrating](DOCUMENTATION.md#backing-up--migrating)).
+
+## Email List
+
+- Send Markdown updates to trusted servants by group, with a delivery record
+  for every copy.
+
+## Alert bar
+
+- Admins post a message to everyone signed in, on the dashboard, above the top
+  bar or in the sidebar.
+
+## Lists
+
+- Every list has live search, filters with counts, sort, list or grid views
+  and bulk actions.
+- On a phone the filters fold away.
+
+## Dashboard
+
+- Widgets you can switch on and drag into order, with a server overview for
+  admins.
+
+## Appearance
+
+- Light, dark or follow-system for each user.
+- A branded sign-in screen: wave, gradient, solid or dynamic background, with
+  particle effects.
+
+## Settings
+
+- Users, locations and officers, modules, email, timezone, security and data
+  in one window with one save bar.

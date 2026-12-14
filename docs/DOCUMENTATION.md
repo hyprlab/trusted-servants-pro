@@ -1,6 +1,6 @@
 # Documentation
 
-Configuring, securing, backing up and developing Trusted Servants Pro. Installing is in [INSTALL.md](INSTALL.md) and the [README](../README.md#quick-start).
+Configuring, securing, backing up and developing Trusted Servants Pro. Installing is in [INSTALL.md](INSTALL.md) and the [README](../README.md#installing).
 
 ## Configuration
 
@@ -93,6 +93,13 @@ python run.py
 ```
 
 Serves on http://localhost:8000 with `debug=True`.
+
+To run the container from a clone instead, `docker compose up -d --build`
+serves on http://localhost:8090. Set `TSP_DEBUG=1` in `.env` for local
+development: that serves over plain HTTP (no Secure cookie flag) and falls
+back to seeding an admin with the username `admin@example.com` (or your
+`TSP_ADMIN_EMAIL`) and the password `admin`. Never run production with
+`TSP_DEBUG=1`.
 
 ## Backing up & migrating
 

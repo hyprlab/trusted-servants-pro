@@ -5,6 +5,7 @@ this directory is listed below; `tools/check-docs.py` fails if one is not.
 
 | File | What is in it |
 | --- | --- |
+| [FEATURES.md](FEATURES.md) | The full feature list |
 | [INSTALL.md](INSTALL.md) | The one-command Ubuntu installer, upgrades, disk usage, uninstalling |
 | [DOCUMENTATION.md](DOCUMENTATION.md) | Configuration, security, local development, backups, project layout |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Commits, prose style, code, credit, issue replies |
@@ -16,7 +17,7 @@ this directory is listed below; `tools/check-docs.py` fails if one is not.
 
 | What you have | Where it goes |
 | --- | --- |
-| A feature worth pitching | The README's Highlights, only if it earns the space |
+| A feature | [FEATURES.md](FEATURES.md), and the README's Features only if it earns the space |
 | Installing or upgrading a server | [INSTALL.md](INSTALL.md) |
 | How to configure or run something | [DOCUMENTATION.md](DOCUMENTATION.md) |
 | A convention for anyone editing the repository | [CONTRIBUTING.md](CONTRIBUTING.md) |
