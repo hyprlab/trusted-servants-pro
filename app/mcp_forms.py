@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Read the Web Frontend admin's HTML forms the way a browser does.
 
-The MCP server (``app/mcp.py``) changes the web frontend only by posting
+The MCP server (``app/mcp/``) changes the web frontend only by posting
 the admin's own forms, so an agent's change is exactly one a person could
 have made, and shows up in the same screens afterwards. This module turns
 a rendered admin screen into a description of its forms (fields, labels,
