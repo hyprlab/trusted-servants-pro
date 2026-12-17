@@ -233,7 +233,6 @@ def builder(kind, doc_id):
         "library": url_for("builder.library_item", item_id="ITEM").replace("ITEM", ""),
         "customIcons": url_for("main.frontend_custom_icons_list"),
         "icons": url_for("static", filename="vendor/lucide/icons.json"),
-        "dynbg": url_for("builder.dynbg_picker"),
         "static": url_for("static", filename=""),
     }
     boot = {
@@ -610,14 +609,6 @@ def media_upload():
         return jsonify(error=data.get("error") or "The upload failed."), status if status != 200 else 400
     m = db.session.get(MediaItem, data["item"].get("id"))
     return jsonify(media=_media(m) if m else data["item"])
-
-
-# ———— The animated background picker (the admin's own, in a dialog) ————
-
-
-@bp.route("/dynbg")
-def dynbg_picker():
-    return render_template("builder/dynbg_picker.html")
 
 
 # ———— The design library (Hyprweb's sections) ————
