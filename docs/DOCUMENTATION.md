@@ -210,7 +210,7 @@ app/
   __init__.py      # app factory: runs the steps in setup/ in order
   setup/           # configuration, filters, request hooks, startup work, template globals
   migrate_sqlite.py  # startup migrations: columns added to existing databases
-  auth.py          # login / logout / user CRUD
+  auth/            # the auth blueprint: sign-in, two-factor, password reset, user management
   crypto.py        # Fernet helpers
   mail.py          # SMTP send helper
   models/          # SQLAlchemy models, one module per domain (users, meetings, libraries, ...)

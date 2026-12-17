@@ -23,7 +23,10 @@ max-line-length = 120
 [tool.ruff.lint.per-file-ignores]
 # Findings that predate ruff in TS Pro (adopted 2026-12-17). Fix them when the
 # file is next touched and drop its line; never add one.
-"app/auth.py" = ["C901", "E501"]
+"app/auth/mfa.py" = ["C901"]
+"app/auth/policy.py" = ["C901", "E501"]
+"app/auth/user_access.py" = ["C901", "E501"]
+"app/auth/users.py" = ["C901"]
 "app/backup.py" = ["C901", "F841", "SIM105", "SIM115"]
 "app/backup_backends.py" = ["C901", "E501", "SIM105"]
 "app/backup_scheduler.py" = ["C901", "SIM105", "SIM115"]
@@ -122,18 +125,17 @@ sh = 1000
 # Everything below predates the checks, which TS Pro adopted from Hyprapp on
 # 2026-12-17. This list only shrinks: when a change touches one of these,
 # bring it within budget and drop its line.
-"app/auth.py" = "predates the checks; being split by concern"
-"app/auth.py:_send_welcome_email" = "predates the checks; split by concern when next changed"
-"app/auth.py:forgot_password" = "predates the checks; split by concern when next changed"
-"app/auth.py:login" = "predates the checks; split by concern when next changed"
-"app/auth.py:mfa_challenge" = "predates the checks; split by concern when next changed"
-"app/auth.py:mfa_setup" = "predates the checks; split by concern when next changed"
-"app/auth.py:reset_password" = "predates the checks; split by concern when next changed"
-"app/auth.py:send_existing_account_help" = "predates the checks; split by concern when next changed"
-"app/auth.py:users_create" = "predates the checks; split by concern when next changed"
-"app/auth.py:users_reset_password" = "predates the checks; split by concern when next changed"
-"app/auth.py:users_update" = "predates the checks; split by concern when next changed"
-"app/auth.py:validate_password_policy" = "predates the checks; split by concern when next changed"
+"app/auth/login.py:login" = "predates the checks; split by concern when next changed"
+"app/auth/mfa.py:mfa_challenge" = "predates the checks; split by concern when next changed"
+"app/auth/mfa.py:mfa_setup" = "predates the checks; split by concern when next changed"
+"app/auth/password_reset.py:forgot_password" = "predates the checks; split by concern when next changed"
+"app/auth/password_reset.py:reset_password" = "predates the checks; split by concern when next changed"
+"app/auth/password_reset.py:send_existing_account_help" = "predates the checks; split by concern when next changed"
+"app/auth/policy.py:validate_password_policy" = "predates the checks; split by concern when next changed"
+"app/auth/user_access.py:users_reset_password" = "predates the checks; split by concern when next changed"
+"app/auth/users.py:_send_welcome_email" = "predates the checks; split by concern when next changed"
+"app/auth/users.py:users_create" = "predates the checks; split by concern when next changed"
+"app/auth/users.py:users_update" = "predates the checks; split by concern when next changed"
 "app/backup.py:build_export_archive" = "predates the checks; split by concern when next changed"
 "app/backup.py:daily_snapshot" = "predates the checks; split by concern when next changed"
 "app/backup.py:decrypt_archive_file" = "predates the checks; split by concern when next changed"
