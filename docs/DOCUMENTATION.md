@@ -212,7 +212,7 @@ app/
   crypto.py        # Fernet helpers
   mail.py          # SMTP send helper
   models.py        # SQLAlchemy models (Meeting, Library, Reading, User, ZoomAccount, ...)
-  routes.py        # main blueprint: nearly all feature routes
+  routes/          # main and public blueprints, one module per concern (core.py holds the blueprints)
   builder/         # the page builder's elements, renderer and CSS compiler
   builder_routes.py  # the builder screen, its canvas and what it asks the server for
   static/          # CSS, JS, images, login_fx engine
