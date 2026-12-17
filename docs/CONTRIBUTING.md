@@ -154,7 +154,9 @@ version of both release records.
   within budget and drop its line. A file near its budget is split by
   concern, never by line number.
 - **Schema changes:** a new column on a model also needs a matching entry in
-  `_migrate_sqlite()` in `app/__init__.py`, or existing installs break.
+  the startup migration, `_migrate_sqlite()` in `app/migrate_sqlite.py` (the
+  longest column lists are in `app/migrate_sqlite_columns.py`), or existing
+  installs break.
   `db.create_all()` only covers fresh installs. A change an older version
   can't read back is a MAJOR release.
 - Edit routes gate on `current_user.can_edit()`; user management on

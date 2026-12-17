@@ -57,7 +57,7 @@ EFFECTS = ("off", "network", "stars", "fireflies", "bubbles", "snow", "waves", "
 # mesh-gradient dynamic background with a random pastel palette in light
 # mode and a muted one in dark, no particle layer, and the fellowship logo
 # recolored with the text in dark mode. The settings row's column defaults
-# read these (app/models.py), so they apply to a row created from now on;
+# read these (app/models/site_settings.py), so they apply to a row created from now on;
 # an install that already has one keeps what it shows today, including the
 # wave that a row with no saved type falls back to in resolve().
 NEW_INSTALL = {

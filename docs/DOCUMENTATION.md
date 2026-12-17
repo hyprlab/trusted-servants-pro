@@ -207,11 +207,13 @@ docker compose up -d
 
 ```
 app/
-  __init__.py      # app factory, startup migrations, Fernet init
-  auth.py          # login / logout / user CRUD
+  __init__.py      # app factory: runs the steps in setup/ in order
+  setup/           # configuration, filters, request hooks, startup work, template globals
+  migrate_sqlite.py  # startup migrations: columns added to existing databases
+  auth/            # the auth blueprint: sign-in, two-factor, password reset, user management
   crypto.py        # Fernet helpers
   mail.py          # SMTP send helper
-  models.py        # SQLAlchemy models (Meeting, Library, Reading, User, ZoomAccount, ...)
+  models/          # SQLAlchemy models, one module per domain (users, meetings, libraries, ...)
   routes/          # main and public blueprints, one module per concern (core.py holds the blueprints)
   builder/         # the page builder's elements, renderer and CSS compiler
   builder_routes.py  # the builder screen, its canvas and what it asks the server for
