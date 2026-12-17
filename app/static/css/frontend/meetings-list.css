@@ -1,0 +1,371 @@
+/* ===== Meetings list (/meetings) — shared card =====
+   Three layouts (sidebar, directory, weekboard) all wrap the same
+   _meeting_card.html partial and tweak its envelope. The base card
+   defines the grid that places logo + chips + name + schedules + rows
+   + actions in a balanced column. .is-dense compresses for the dense
+   directory rows + week-board tiles. */
+.fe-mlist {
+  padding: 32px 0 64px;
+  /* Page background sits in the soft panel tone; the cards and rail
+     pop forward in pure white so the directory reads as a stack of
+     "papers" on a light desk. Dark theme inverts via the rules at
+     the bottom of this section. */
+  background: var(--fe-panel-soft, #f1f5f9);
+}
+
+/* Floor list-page sections at 50vh so a sparsely-populated list still
+   leaves visitors a page-shaped surface — without this, an empty
+   archive or one-day meeting list collapses to a thin strip beneath
+   the header. Applies to every public list/section template. */
+.fe-mlist,
+.fe-events-list-omni,
+.fe-events-list-cards,
+.fe-events-list-calendar,
+.fe-events-list-timeline,
+.fe-events-list-magazine,
+.fe-announcements-list {
+  min-height: 50vh;
+}
+
+/* "Pro Tips" accordion below the meetings list — reuses the FAQ block
+   chrome (.fe-faq-*) but adds a section-header icon, a centered
+   heading, and an opt-in custom background colour set via inline
+   style. The .has-custom-bg modifier only adjusts the icon-chip
+   contrast — it doesn't touch the FAQ rows themselves so admin-chosen
+   backgrounds stay unaltered behind the items. */
+.fe-protips {
+  margin: 0;
+  padding: 56px 0;
+}
+.fe-protips-head {
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+}
+.fe-protips-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 56px; height: 56px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--fe-accent, #3b82f6) 12%, transparent);
+  color: var(--fe-accent, #3b82f6);
+}
+.fe-protips-icon .icon { width: 28px; height: 28px; }
+.fe-protips-head h2 { margin: 0; }
+.fe-protips-head p { margin: 8px 0 0; max-width: 60ch; }
+/* Pro Tips items sit in two `.fe-faq-col` stacks (_protips_list.html),
+   so opening a tip moves only the tips below it in its own column. A
+   column takes the list's gap, which themes set, between its tips; on
+   phones the columns stack into one list. */
+.fe-protips-list .fe-faq-col {
+  display: flex; flex-direction: column;
+  gap: inherit; min-width: 0;
+}
+/* Desktop — two even columns so 8 tips read as two stacks of 4
+   instead of one tall stack. */
+@media (min-width: 720px) {
+  .fe-protips .fe-faq-list {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px 20px;
+  }
+  .fe-protips .fe-faq-col { flex: 1 1 0; }
+}
+@media (max-width: 719.98px) {
+  .fe-protips .fe-faq-col:empty { display: none; }
+}
+
+/* Sidebar layout's inline Pro Tips section mirrors the filter grid
+   above it (240 px rail | fluid main) so the header column lines up
+   with the day-filter rail, and the accordion column lines up with
+   the meeting cards. The accordion list stays single-column so each
+   item spans the full main-column width — matching the meeting
+   cards in the column above for visual continuity. */
+.fe-mlist-protips-inline {
+  margin-top: 48px;
+  padding: 24px 0;
+}
+.fe-mlist-grid-protips { align-items: start; }
+.fe-mlist-protips-head {
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: 6px;
+  position: sticky; top: 96px;
+}
+.fe-mlist-protips-head .fe-protips-icon {
+  margin-bottom: 8px;
+}
+.fe-mlist-protips-head h2 {
+  margin: 0;
+  font-family: var(--fe-font-heading, sans-serif);
+  font-size: clamp(1.4rem, 1.2rem + 0.4vw, 1.7rem);
+  line-height: 1.2;
+  word-break: break-word;
+}
+.fe-mlist-protips-head p {
+  margin: 0;
+  font-size: 0.875rem; line-height: 1.4;
+}
+/* Sidebar-layout Pro Tips list: two columns that fill the main column.
+   Drop the `max-width: 760px` cap and centring from the base
+   `.fe-faq-list` rule so the grid spans the full main track and
+   aligns flush with the meeting cards above. Below 720 px the
+   columns collapse to one so each tip stays readable on phones. */
+.fe-mlist-protips-inline .fe-faq-list {
+  flex-direction: row;
+  gap: 12px 20px;
+  max-width: none;
+  margin: 0;
+  align-items: flex-start;
+}
+.fe-mlist-protips-inline .fe-faq-col { flex: 1 1 0; }
+@media (max-width: 720px) {
+  .fe-mlist-protips-inline .fe-faq-list {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .fe-mlist-protips-inline .fe-faq-col { flex: none; }
+  .fe-mlist-protips-inline .fe-faq-col:empty { display: none; }
+}
+/* Accordion-item face matches the meeting cards above — white surface
+   + 1 px accent border + same border-radius — so the Pro Tips block
+   reads as a peer surface to the directory cards. The base FAQ item
+   uses panel-soft + border-token, both overridden here. */
+/* Pro Tips cards opt into the Primary-card recipe via the
+   `fe-card-primary` class stamped on each `.fe-faq-item` in the
+   Pro Tips templates, so background / border / border-radius /
+   hover lift / shadow / dark-mode swap all come from the shared
+   Primary-card tokens + hover aggregator at the bottom of this
+   file. The only Pro-Tips-specific tweak left is the "open" state
+   border colour, which the aggregator doesn't address. */
+.fe-mlist-protips-inline .fe-faq-item.is-open { border-color: var(--fe-accent); }
+/* Dark-mode polish for the inline Pro Tips section header — make sure
+   the heading reads bright against the dark page surface, the
+   subheading uses the muted-on-dark token, and the icon chip's
+   surface is visible against #0b1026. */
+html[data-theme="dark"] .fe-mlist-protips-head h2,
+body.fe-frontend-force-dark .fe-mlist-protips-head h2 {
+  color: var(--fe-text-dark-active, #f1f5f9);
+}
+html[data-theme="dark"] .fe-mlist-protips-head p,
+body.fe-frontend-force-dark .fe-mlist-protips-head p {
+  color: #94a3b8;
+}
+html[data-theme="dark"] .fe-mlist-protips-inline .fe-protips-icon,
+body.fe-frontend-force-dark .fe-mlist-protips-inline .fe-protips-icon {
+  background: rgba(122, 163, 255, 0.18);
+  color: #7aa3ff;
+}
+/* Body text inside each accordion's expanded panel — the base dark
+   FAQ rule sits at the same specificity as my Pro Tips overrides
+   above, so re-state explicitly so the muted body colour wins
+   inside the inline section. */
+html[data-theme="dark"] .fe-mlist-protips-inline .fe-faq-body-inner,
+body.fe-frontend-force-dark .fe-mlist-protips-inline .fe-faq-body-inner {
+  color: var(--fe-text-dark-active, #cbd5e1);
+}
+html[data-theme="dark"] .fe-mlist-protips-inline .fe-faq-summary,
+body.fe-frontend-force-dark .fe-mlist-protips-inline .fe-faq-summary {
+  color: var(--fe-text-dark-active, #f1f5f9);
+}
+
+@media (max-width: 900px) {
+  .fe-mlist-protips-inline { margin-top: 32px; padding: 12px 0; }
+  .fe-mlist-protips-head {
+    position: static;
+    text-align: left;
+  }
+}
+
+/* When the heading lives inside the sidebar rail column (Sidebar
+   layout), scale the typography down so it fits the 240px track
+   without clipping or awkward wrapping. The default .fe-mlist-head
+   sizes are tuned for a full-width banner above the grid — in the
+   narrower rail context they need to be smaller and tighter. */
+.fe-mlist-sidebar .fe-mlist-rail > .fe-mlist-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin: 0 0 18px;
+  padding: 0;
+}
+.fe-mlist-sidebar .fe-mlist-rail > .fe-mlist-head h1 {
+  font-size: clamp(1.4rem, 1.2rem + 0.4vw, 1.7rem);
+  line-height: 1.2;
+  margin: 0 0 6px;
+  word-break: break-word;
+}
+.fe-mlist-sidebar .fe-mlist-rail > .fe-mlist-head p {
+  font-size: 0.875rem; line-height: 1.4;
+  margin: 0;
+}
+
+/* Full-width wrapper — used in place of .fe-container when the admin
+   picks the 'full' width mode on the templates page. The N-vw side
+   padding is emitted as an inline style by the template; this class
+   just zeroes out fe-container's max-width / horizontal padding so
+   the wrapper actually spans the viewport. Below 600px the inline
+   padding gets clamped to 4vw min so cards don't crash into the
+   screen edges on narrow phones. */
+.fe-mlist-fullwrap {
+  width: 100%; max-width: none;
+  margin: 0 auto; padding-left: 0; padding-right: 0;
+  box-sizing: border-box;
+}
+@media (max-width: 600px) {
+  .fe-mlist-fullwrap { padding-left: max(4vw, 16px) !important; padding-right: max(4vw, 16px) !important; }
+}
+.fe-mlist-head { margin-bottom: 28px; }
+.fe-mlist-head h1 {
+  font-family: var(--fe-font-heading, sans-serif);
+  font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.4rem);
+  margin: 0 0 8px;
+}
+.fe-mlist-head p { margin: 0; max-width: 65ch; }
+.fe-mlist-empty,
+.fe-mlist-no-match { padding: 40px 0; text-align: center; }
+
+/* JS filter sets [hidden] on cards. .fe-mlist-card's display:flex has
+   the same specificity as the UA's [hidden]{display:none} but comes
+   later in the cascade, so without this rule hidden cards stay
+   visible. Same fix applied to the directory rows + week-board tiles
+   since they all share .fe-mlist-card. */
+.fe-mlist-card[hidden] { display: none !important; }
+.fe-mlist-card {
+  /* Surface + border read from the Primary card design tokens. The
+     shared primary aggregator near the bottom of this file wires
+     shadow at rest + hover shadow + hover transform + hover border
+     through the matching Primary tokens, so every meeting-shaped
+     surface across the public site (homepage, /meetings list,
+     meeting detail grid, Files & Readings panel, extended card)
+     shares one rest + motion language driven by Site → Design →
+     Card styles → Primary card. */
+  position: relative;
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 20px 22px;
+  background: var(--fe-color-card-primary-bg, #ffffff);
+  border: var(--fe-card-primary-border-width, 1px) solid
+          var(--fe-color-card-primary-border, var(--fe-accent));
+  border-radius: 16px;
+}
+/* The body wrapper holds head + schedules + rows + actions; in column
+   layouts (directory, weekboard) it's a transparent passthrough so
+   each child stacks with the card's own 12px gap. The sidebar layout
+   re-assigns it to a separate flex column beside the logo. */
+.fe-mlist-card-body {
+  display: flex; flex-direction: column; gap: 12px;
+  flex: 1 1 auto; min-width: 0;
+}
+.fe-mlist-card:hover {
+  /* hover lift / shadow / border come from the shared primary
+     aggregator below; this rule is intentionally empty so the
+     selector still exists for any future consumers but doesn't
+     override the aggregator's token-driven recipe. */
+  /* border-color intentionally not overridden — the resting accent
+     border stays put on hover so the card feels stable instead of
+     visibly recoloring under the cursor. */
+}
+.fe-mlist-card.has-logo { padding-right: 96px; }
+.fe-mlist-card-logo {
+  position: absolute; top: 16px; right: 16px;
+  width: 64px; height: 64px;
+  display: flex; align-items: center; justify-content: center;
+}
+.fe-mlist-card-logo img {
+  max-width: 100%; max-height: 100%;
+  object-fit: contain; border-radius: 10px;
+}
+.fe-mlist-card-head {
+  display: flex; flex-direction: column; gap: 6px;
+}
+.fe-mlist-card-name {
+  margin: 0;
+  font-family: var(--fe-font-heading, sans-serif);
+  font-size: 1.15rem; line-height: 1.25;
+  font-weight: 600;
+}
+.fe-mlist-card-name a {
+  color: inherit; text-decoration: none;
+  font-weight: inherit;
+}
+.fe-mlist-card-name a:hover { text-decoration: none; }
+
+/* Schedule list — pills, one per occurrence (day + time). */
+.fe-mlist-card-schedules {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.fe-mlist-card-sched {
+  display: inline-flex; align-items: baseline; gap: 6px;
+  padding: 4px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--fe-accent, #3b82f6) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fe-accent, #3b82f6) 22%, transparent);
+  font-size: 0.8125rem; line-height: 1.2;
+}
+.fe-mlist-card-sched-day { font-weight: 600; }
+.fe-mlist-card-sched-time { color: color-mix(in srgb, currentColor 75%, transparent); }
+
+.fe-mlist-card-row {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 0.9rem; color: color-mix(in srgb, currentColor 80%, transparent);
+}
+.fe-mlist-card-row-icon {
+  display: inline-flex; flex: 0 0 auto;
+  width: 16px; height: 16px;
+  margin-top: 2px;
+  color: color-mix(in srgb, var(--fe-accent, #3b82f6) 70%, currentColor);
+}
+.fe-mlist-card-row-icon .icon { width: 16px; height: 16px; }
+.fe-mlist-card-row-text { word-break: break-word; }
+.fe-mlist-card-row-text code {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.8125rem; padding: 0 4px;
+  background: rgba(15, 23, 42, 0.06); border-radius: 4px;
+}
+
+.fe-mlist-card-desc {
+  margin: 0; font-size: 0.92rem; line-height: 1.5;
+}
+.fe-mlist-card-alert {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 14px; margin: 0 0 12px;
+  border-radius: 8px;
+  background: #fef3c7; color: #78350f;
+  border: 1px solid #f59e0b;
+  font-size: 0.9rem; line-height: 1.45;
+}
+.fe-mlist-card-alert .icon {
+  width: 16px; height: 16px; flex: 0 0 auto; margin-top: 2px;
+}
+html[data-theme="dark"] .fe-mlist-card-alert,
+body.fe-frontend-force-dark .fe-mlist-card-alert {
+  background: #78350f; color: #fef3c7; border-color: #f59e0b;
+}
+.fe-mlist-card-actions {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  align-items: center; margin-top: auto;
+}
+.fe-mlist-card-actions .fe-btn {
+  padding: 7px 14px; font-size: 0.85rem; border-radius: 999px;
+}
+.fe-mlist-card-permalink {
+  margin-left: auto;
+  font-size: 0.825rem; font-weight: 500;
+  color: color-mix(in srgb, currentColor 65%, transparent);
+  text-decoration: none;
+}
+.fe-mlist-card-permalink:hover {
+  color: var(--fe-color-link-hover, var(--fe-color-link, var(--fe-accent)));
+}
+
+/* Dense card variant — narrower padding, tighter typography for
+   directory rows + weekboard column tiles. */
+.fe-mlist-card.is-dense { padding: 14px 16px; gap: 8px; }
+.fe-mlist-card.is-dense.has-logo { padding-right: 76px; }
+.fe-mlist-card.is-dense .fe-mlist-card-logo { width: 48px; height: 48px; top: 12px; right: 12px; }
+.fe-mlist-card.is-dense .fe-mlist-card-name { font-size: 1.02rem; }
+.fe-mlist-card.is-dense .fe-mlist-card-schedules { gap: 4px; }
+.fe-mlist-card.is-dense .fe-mlist-card-sched { padding: 2px 8px; font-size: 0.78rem; }
+.fe-mlist-card.is-dense .fe-mlist-card-row { font-size: 0.825rem; }
+.fe-mlist-card.is-dense .fe-mlist-card-actions .fe-btn {
+  padding: 5px 11px; font-size: 0.78rem;
+}
+

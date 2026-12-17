@@ -1,0 +1,321 @@
+/* ===== Header ===== */
+.fe-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid transparent;
+  transition: transform 220ms ease, background 200ms ease,
+              border-color 200ms ease, box-shadow 200ms ease;
+}
+/* Headroom auto-hide: slide off the top when the user has scrolled past
+   one viewport and is moving down, slide back in on any upward motion.
+   The class is added/removed by the scroll handler in
+   templates/frontend/base.html. */
+.fe-header.fe-header-hidden { transform: translateY(-100%); }
+.fe-header.fe-header-scrolled {
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom-color: var(--fe-border);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+}
+.fe-header-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 24px; min-height: var(--fe-header-h, 72px);
+}
+/* Fixed 74px mobile header, regardless of admin-configured desktop height. */
+@media (max-width: 880px) {
+  .fe-header-inner { min-height: 74px !important; }
+}
+.fe-header.fe-header-full .fe-header-inner {
+  width: 100%;
+  margin-left: 0; margin-right: 0;
+}
+.fe-brand {
+  display: inline-flex; align-items: center; gap: 12px;
+  color: var(--fe-ink); text-decoration: none; font-weight: 700;
+  font-size: 1.0625rem; letter-spacing: -0.01em;
+  flex: 0 1 auto; min-width: 0;
+}
+.fe-brand-logo { height: auto; object-fit: contain;
+  max-width: 100%; max-height: 56px; }
+/* On mobile the logo renders at a fixed 160px wide regardless of the inline
+   style that carries the admin-configured desktop width. */
+@media (max-width: 880px) {
+  .fe-brand-logo { width: 160px !important; max-width: 160px !important; max-height: 58px !important; }
+}
+.fe-brand-name { font-family: var(--fe-font-heading); font-weight: 700; font-size: 1.125rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fe-nav {
+  display: flex; align-items: center; gap: 4px;
+  flex: 0 0 auto;
+}
+.fe-nav a {
+  color: var(--fe-color-nav-link, var(--fe-ink-muted)); padding: 8px 14px; border-radius: 8px;
+  font-weight: 500; font-size: 1rem; text-decoration: none;
+  transition: color 150ms ease, background 150ms ease;
+}
+.fe-nav a:hover { color: var(--fe-color-nav-link-hover, var(--fe-ink)); background: var(--fe-panel-soft); text-decoration: none; }
+/* Classic header: a two-line Navigation item and a mega menu caret. */
+.fe-nav a.fe-nav-twoline { display: inline-flex; flex-direction: column; line-height: 1.15; padding-top: 4px; padding-bottom: 4px; }
+.fe-nav-twoline-lead { font-size: 0.75em; opacity: 0.75; }
+.fe-nav a .fe-nav-caret { display: inline-flex; margin-left: 4px; vertical-align: middle; --icon-size: 14px; }
+.fe-nav-cta {
+  margin-left: 8px; padding: 9px 18px !important; border-radius: 999px;
+  background: var(--fe-ink); color: #fff !important; font-weight: 600;
+  /* Same admin-toggleable primary-button recipe used elsewhere — drop
+     shadow at rest, lift + glow on hover. Each effect resolves to
+     `none` when the matching toggle is off in the Design tokens admin. */
+  box-shadow: var(--fe-btn-shadow, 0 8px 20px rgba(15, 23, 42, 0.18));
+  transition: color 150ms ease, background 150ms ease,
+              transform 120ms ease, box-shadow 180ms ease;
+}
+.fe-nav-cta:hover {
+  background: var(--fe-accent) !important; color: #fff !important;
+  transform: var(--fe-btn-hover-transform, translateY(-1px));
+  box-shadow: var(--fe-btn-hover-glow, 0 10px 28px rgba(81, 100, 255, 0.32));
+}
+.fe-menu-btn {
+  display: none; background: transparent; border: 0; padding: 8px;
+  margin-left: auto; cursor: pointer;
+}
+.fe-menu-btn span {
+  display: block; width: 22px; height: 2px; background: var(--fe-ink);
+  border-radius: 2px; margin: 4px 0;
+  transition: transform 200ms ease; transform-origin: center;
+}
+/* Transform the two lines into an X whenever a menu is open — either the
+   mobile hamburger dropdown OR the full-width mega menu. The two bars sit
+   ~10px apart center-to-center (2px height + 4+4px vertical margins, margins
+   don't collapse inside a flex parent), so each moves 5px toward the middle
+   so their centres meet and the X crosses cleanly. */
+.fe-header.fe-nav-open .fe-menu-btn span:first-child,
+body.fe-megamenu-open .fe-menu-btn span:first-child {
+  transform: translateY(5px) rotate(45deg);
+}
+.fe-header.fe-nav-open .fe-menu-btn span:last-child,
+body.fe-megamenu-open .fe-menu-btn span:last-child {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+/* ========================================================================
+   HEADER TEMPLATE — DCCMA
+   Two rows: blue utility strip + white main nav with wide logotype.
+   ======================================================================== */
+:root { --fe-recovery-blue: #0B5CFF; --fe-recovery-blue-2: #3d6dff;
+        --fe-recovery-ink: #0f172a; --fe-recovery-ink-soft: #475569; }
+.fe-header-recovery {
+  position: sticky; top: 0; z-index: 40;
+  /* Frosted glass (brought over from Modern Dark): a translucent surface with
+     a blur+saturate backdrop so page content shows softly through on scroll.
+     The inner .fe-recovery-main is transparent so this frost reads through it;
+     the utility bar keeps its own (opaque) colour on top. */
+  background: rgba(255,255,255,0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  border-bottom: 1px solid rgba(15,23,42,0.06);
+  box-shadow: 0 1px 0 rgba(15,23,42,0.03);
+  transition: transform 220ms ease;
+}
+/* Headroom auto-hide for the Recovery Blue header — same JS class, same
+   slide-up/slide-down behaviour as the classic header above. */
+.fe-header-recovery.fe-header-hidden { transform: translateY(-100%); }
+/* On mobile the Recovery Blue header stays FULLY sticky — it never auto-
+   hides on scroll-down. The headroom JS still toggles .fe-header-hidden,
+   but we neutralise the slide-up transform at/below the 880px breakpoint
+   (where the header collapses to the hamburger nav) so the helpline bar +
+   menu button stay reachable while scrolling. Same specificity as the rule
+   above but later in source order, so it wins inside the media query. */
+@media (max-width: 880px) {
+  .fe-header-recovery.fe-header-hidden { transform: none; }
+}
+
+/* Utility strip */
+.fe-recovery-util { background: var(--fe-recovery-blue); color: #fff;
+  font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.01em; }
+.fe-recovery-util-inner { display: flex; align-items: center; justify-content: space-between;
+  gap: 18px; min-height: 36px; padding-top: 6px; padding-bottom: 6px; }
+.fe-recovery-util-link { color: #fff; text-decoration: none; opacity: 0.92;
+  transition: opacity 120ms ease; padding: 4px 0; }
+.fe-recovery-util-link:hover { opacity: 1; text-decoration: underline; }
+.fe-recovery-util-phone { display: inline-flex; align-items: center; gap: 10px;
+  color: #fff; text-decoration: none; }
+.fe-recovery-util-phone strong { font-weight: 600; letter-spacing: 0.01em; }
+.fe-recovery-util-phone-num { background: rgba(255,255,255,0.14); padding: 3px 10px;
+  border-radius: 999px; font-weight: 700; font-size: 0.8125rem;
+  letter-spacing: 0.03em; transition: background 120ms ease; }
+.fe-recovery-util-phone:hover .fe-recovery-util-phone-num { background: rgba(255,255,255,0.24); }
+.fe-recovery-util-right { display: inline-flex; align-items: center; gap: 14px; }
+
+/* Theme toggle button — sits in the utility bar, icon swaps on state. */
+.fe-theme-toggle { display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.12); color: #fff; border: 0; cursor: pointer;
+  width: 30px; height: 30px; border-radius: 999px; padding: 0;
+  transition: background 120ms ease, transform 120ms ease; }
+.fe-theme-toggle:hover { background: rgba(255,255,255,0.22); transform: scale(1.04); }
+.fe-theme-toggle .icon { width: 16px; height: 16px; }
+.fe-theme-toggle-icon { display: none; }
+html:not([data-theme="dark"]) .fe-theme-toggle-moon { display: inline-flex; }
+html[data-theme="dark"]           .fe-theme-toggle-sun  { display: inline-flex; }
+
+/* Main row */
+.fe-recovery-main { background: transparent; }
+.fe-recovery-main-inner { display: flex; align-items: center; justify-content: space-between;
+  gap: 24px; min-height: var(--fe-header-h, 72px); }
+
+.fe-recovery-brand { display: inline-flex; align-items: center;
+  color: var(--fe-recovery-ink); text-decoration: none; flex: 0 1 auto; min-width: 0; }
+.fe-recovery-logo { height: auto; display: block; object-fit: contain;
+  max-width: 100%; max-height: 52px; }
+.fe-recovery-logo-default { width: auto; height: 44px; }
+/* Mobile: fixed 74px main row + 160px-wide logo, overriding the admin-
+   configured desktop height and any inline width on the logo. */
+@media (max-width: 880px) {
+  .fe-recovery-main-inner { min-height: 74px !important; }
+  .fe-recovery-logo { width: 160px !important; max-width: 160px !important; max-height: 58px !important; }
+  .fe-recovery-logo-default { width: 160px; height: auto; }
+}
+
+.fe-recovery-nav { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.fe-recovery-nav-link { color: var(--fe-color-nav-link, var(--fe-recovery-ink)); font-size: 1rem; font-weight: 500;
+  text-decoration: none; padding: 9px 14px; border-radius: 6px;
+  transition: color 120ms ease, background 120ms ease; }
+.fe-recovery-nav-link:hover { color: var(--fe-color-nav-link-hover, var(--fe-recovery-blue)); background: #eef3ff; text-decoration: none; }
+.fe-nav-caret { display: inline-flex; align-items: center; margin-left: 6px;
+  transition: transform 140ms ease; vertical-align: middle; }
+.fe-nav-caret .icon { width: 14px; height: 14px; }
+.fe-megaparent:hover .fe-nav-caret,
+.fe-megaparent.mega-active .fe-nav-caret { transform: rotate(180deg); }
+
+.fe-recovery-nav-newcomer { display: inline-flex; flex-direction: column; align-items: flex-start;
+  padding: 4px 10px; gap: 0; line-height: 1.1; }
+.fe-recovery-nav-newcomer-lead { font-size: 0.75rem; color: var(--fe-recovery-ink-soft);
+  font-weight: 500; }
+.fe-recovery-nav-newcomer-cta { font-size: 1rem; color: var(--fe-recovery-blue);
+  font-weight: 700; }
+.fe-recovery-nav-newcomer:hover { background: #eef3ff; text-decoration: none; }
+
+.fe-recovery-nav-cta {
+  background: var(--fe-color-btn-primary-bg, var(--fe-recovery-blue));
+  color: var(--fe-color-btn-primary-text, #fff) !important;
+  font-weight: 700; padding: 9px 18px !important; border-radius: 999px;
+  margin-left: 4px; font-size: 1rem;
+  /* Same admin-toggleable primary-button recipe — keeps the header
+     CTA's affordance consistent with primary buttons in the body. */
+  box-shadow: var(--fe-btn-shadow, 0 8px 20px rgba(15, 23, 42, 0.18));
+  transition: background 140ms ease, transform 120ms ease, box-shadow 180ms ease;
+}
+.fe-recovery-nav-cta:hover {
+  background: color-mix(in srgb, var(--fe-color-btn-primary-bg, var(--fe-recovery-blue)) 88%, black);
+  text-decoration: none;
+  transform: var(--fe-btn-hover-transform, translateY(-1px));
+  box-shadow: var(--fe-btn-hover-glow, 0 10px 28px rgba(81, 100, 255, 0.32));
+}
+
+.fe-recovery-nav-btn-rounded {
+  background: var(--fe-color-btn-primary-bg, var(--fe-recovery-blue));
+  color: var(--fe-color-btn-primary-text, #fff) !important;
+  font-weight: 700; padding: 9px 18px !important; border-radius: 1rem;
+  margin-left: 4px; font-size: 1rem;
+  box-shadow: var(--fe-btn-shadow, 0 8px 20px rgba(15, 23, 42, 0.18));
+  transition: background 140ms ease, transform 120ms ease, box-shadow 180ms ease;
+}
+.fe-recovery-nav-btn-rounded:hover {
+  background: color-mix(in srgb, var(--fe-color-btn-primary-bg, var(--fe-recovery-blue)) 88%, black);
+  text-decoration: none;
+  transform: var(--fe-btn-hover-transform, translateY(-1px));
+  box-shadow: var(--fe-btn-hover-glow, 0 10px 28px rgba(81, 100, 255, 0.32));
+}
+/* Header CTA buttons (button + button-rounded styles) dim in dark mode
+   to the same muted navy as the meeting-card "Join Zoom" pill + the
+   utility strip — keeps every blue affordance on the page in the same
+   moody-dark register instead of glowing #0B5CFF over the dark surface. */
+/* Dark-mode primary-button recipe shared with the Hero CTA: a 40%
+   mix of the admin's `--fe-btn-bg` colour against black at rest, 60%
+   on hover. Replaces the previously-hardcoded #1e3a8a/#2747a3 so the
+   Classic + Recovery Blue header CTAs (and the Recovery Blue rounded
+   variant) all track the admin's chosen primary-button colour and
+   match the look of the hero "Find a Meeting" button. `--fe-btn-bg`
+   falls back through the same chain as the hero rule. */
+html[data-theme="dark"] .fe-nav-cta,
+html[data-theme="dark"] .fe-recovery-nav-cta,
+html[data-theme="dark"] .fe-recovery-nav-btn-rounded,
+body.fe-frontend-force-dark .fe-nav-cta,
+body.fe-frontend-force-dark .fe-recovery-nav-cta,
+body.fe-frontend-force-dark .fe-recovery-nav-btn-rounded {
+  background: color-mix(in srgb,
+                        var(--fe-btn-bg, var(--fe-color-btn-primary-bg, #2e6bff)) 40%,
+                        #000) !important;
+  color: #f8fafc !important;
+  border-color: color-mix(in srgb,
+                          var(--fe-btn-bg, var(--fe-color-btn-primary-bg, #2e6bff)) 40%,
+                          #000) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+html[data-theme="dark"] .fe-nav-cta:hover,
+html[data-theme="dark"] .fe-recovery-nav-cta:hover,
+html[data-theme="dark"] .fe-recovery-nav-btn-rounded:hover,
+body.fe-frontend-force-dark .fe-nav-cta:hover,
+body.fe-frontend-force-dark .fe-recovery-nav-cta:hover,
+body.fe-frontend-force-dark .fe-recovery-nav-btn-rounded:hover {
+  background: color-mix(in srgb,
+                        var(--fe-btn-bg, var(--fe-color-btn-primary-bg, #2e6bff)) 60%,
+                        #000) !important;
+  color: #ffffff !important;
+  border-color: color-mix(in srgb,
+                          var(--fe-btn-bg, var(--fe-color-btn-primary-bg, #2e6bff)) 60%,
+                          #000) !important;
+}
+
+.fe-recovery-nav-portal { color: var(--fe-recovery-ink-soft); font-weight: 500; font-size: 0.875rem;
+  margin-left: 4px; }
+
+.fe-recovery-menu-btn { display: none; background: transparent; border: 0; padding: 8px;
+  cursor: pointer; margin-left: auto; }
+.fe-recovery-menu-btn span { display: block; width: 22px; height: 2px;
+  background: var(--fe-recovery-ink); border-radius: 2px; margin: 4px 0;
+  transition: transform 200ms ease; transform-origin: center; }
+/* Same hamburger → X transform as the classic header, triggered whenever the
+   hamburger dropdown or any mega menu is open. */
+.fe-header-recovery.fe-nav-open .fe-recovery-menu-btn span:first-child,
+body.fe-megamenu-open .fe-recovery-menu-btn span:first-child {
+  transform: translateY(5px) rotate(45deg);
+}
+.fe-header-recovery.fe-nav-open .fe-recovery-menu-btn span:last-child,
+body.fe-megamenu-open .fe-recovery-menu-btn span:last-child {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+/* Shared "drop down" entrance for the mobile menus — the hamburger
+   dropdown and the mega-menu panel both slide down + fade in from 12px
+   above their resting position with the same easing, so opening either
+   reads as one consistent motion instead of a hard cut. The -12px start
+   matches the mega-menu panel's own resting transform. Replays on every
+   open because the .fe-nav-open / .open class is re-added each time. */
+@keyframes feMobileMenuDrop {
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive */
+@media (max-width: 980px) {
+  .fe-recovery-nav-newcomer { display: none; }
+}
+@media (max-width: 880px) {
+  .fe-recovery-nav { display: none; position: absolute; left: 0; right: 0;
+    top: 100%; flex-direction: column; gap: 0; background: #fff;
+    border-bottom: 1px solid #e5e9f0; padding: 8px 20px calc(16px + 1rem);
+    box-shadow: 0 10px 24px rgba(15,23,42,0.10); z-index: 5; }
+  .fe-header-recovery.fe-nav-open .fe-recovery-nav { display: flex; align-items: stretch;
+    animation: feMobileMenuDrop 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .fe-recovery-nav-link { padding: 12px 14px; }
+  .fe-recovery-nav-cta { margin: 6px 14px 0; text-align: center; padding: 12px 18px !important; }
+  .fe-recovery-menu-btn { display: inline-flex; flex-direction: column; justify-content: center; }
+  .fe-recovery-util-inner { font-size: 0.75rem; gap: 8px; min-height: 32px; }
+}
+@media (max-width: 480px) {
+  .fe-recovery-util-link { display: none; }
+  .fe-recovery-util-inner { justify-content: center; }
+}
+

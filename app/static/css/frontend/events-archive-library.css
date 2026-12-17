@@ -1,0 +1,192 @@
+/* =====================================================================
+   Events list (/events) — multi-template layouts
+   ===================================================================== */
+.fe-events-list-cards,
+.fe-events-list-calendar,
+.fe-events-list-timeline,
+.fe-events-list-magazine,
+.fe-events-list-omni,
+.fe-events-archive { padding: 32px 0 64px; }
+
+/* ===== /events/archive — sidebar layout for past events =====
+   Reuses the .fe-mlist-* sidebar geometry from the meetings sidebar
+   layout. The card grid in the main column reuses the shared event
+   card. Local rules below cover the bits unique to the archive:
+   the "back to upcoming" link in the rail header and the year
+   headings in the main column. */
+.fe-events-archive .fe-mlist-day-section + .fe-mlist-day-section {
+  margin-top: 28px;
+}
+.fe-events-archive-back { margin: 1rem 0 0; font-size: 0.92rem; }
+.fe-events-archive-back a {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--fe-color-link, var(--fe-accent));
+  text-decoration: none;
+}
+.fe-events-archive-back a:hover { text-decoration: underline; }
+.fe-events-archive-back .icon { width: 14px; height: 14px; }
+.fe-events-archive-card-wrap[hidden] { display: none; }
+html[data-theme="dark"] .fe-events-archive-back a,
+body.fe-frontend-force-dark .fe-events-archive-back a {
+  color: var(--fe-dm-text);
+}
+
+/* ===== Literature Library page (/library) =====
+   Mirrors the archive's sidebar-rail-with-pills shell. The rules below
+   only cover the parts unique to the library page: the per-section
+   description and the literature item cards (which are denser than
+   the event/announcement cards used in the archive). Same accent
+   palette via --fe-accent / fe-color-link so the two pages read
+   as siblings. */
+.fe-library .fe-mlist-day-section + .fe-mlist-day-section { margin-top: 28px; }
+.fe-library-section-desc { margin: 0.25rem 0 0.75rem; line-height: 1.45; }
+.fe-library-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.fe-library-item {
+  /* Primary card tokens — same recipe as the meetings / events /
+     announcements / fellowships cards. Hover wired via the shared
+     primary aggregator below. `position: relative` makes the card a
+     positioning context for the `.fe-library-item-link::after`
+     overlay below (stretched-link pattern) so a click anywhere on
+     the card navigates to the title's target — except the
+     thumbnail + external-marker, which sit above the overlay via
+     their own z-index. */
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 14px;
+  background: var(--fe-color-card-primary-bg, #ffffff);
+  border: var(--fe-card-primary-border-width, 1px) solid
+          var(--fe-color-card-primary-border, var(--fe-accent));
+  border-radius: 16px;
+}
+.fe-library-item[hidden] { display: none; }
+/* Stretched-link overlay — the title's anchor extends its hit
+   area to the entire card. The pseudo-element does the heavy
+   lifting so the visible title text stays inline and the
+   surrounding body / categories chips render normally. */
+.fe-library-item-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 1;
+}
+/* Thumbnail wrapper marked as a lightbox scope. Sits above the
+   stretched-link overlay so clicking it opens the image viewer
+   (handled by `_lightbox.html`) instead of navigating with the
+   title link. `cursor: zoom-in` telegraphs the affordance. */
+.fe-library-thumb--lightbox {
+  position: relative;
+  z-index: 2;
+  cursor: zoom-in;
+}
+.fe-library-thumb--lightbox img { cursor: inherit; }
+/* External-link cards: the `--external` modifier turns the card
+   into a positioning context for the corner marker below. Right
+   padding bumps so the marker doesn't overlap the body content. */
+.fe-library-item--external { position: relative; padding-right: 38px; }
+.fe-library-item-ext-marker {
+  position: absolute;
+  top: 10px; right: 12px;
+  z-index: 2;  /* above the stretched-link overlay so the icon paints on top */
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px;
+  color: var(--fe-color-muted, #64748b);
+  /* `pointer-events: none` so the marker doesn't intercept the
+     card's hover/click — the stretched-link overlay still
+     captures the click and navigates to the URL. */
+  pointer-events: none;
+  opacity: 0.85;
+  transition: opacity 140ms ease, color 140ms ease;
+}
+.fe-library-item-ext-marker svg { width: 16px; height: 16px; }
+.fe-library-item--external:hover .fe-library-item-ext-marker {
+  opacity: 1;
+  color: var(--fe-color-link, var(--fe-accent));
+}
+[data-theme="dark"] .fe-library-item-ext-marker { color: #94a3b8; }
+[data-theme="dark"] .fe-library-item--external:hover .fe-library-item-ext-marker {
+  color: var(--fe-dm-text-strong, #e2e8f0);
+}
+.fe-library-thumb {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--fe-color-surface-alt, #f4f6fa);
+  display: flex; align-items: center; justify-content: center;
+}
+.fe-library-thumb img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.fe-library-ftype {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  border-radius: 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--fe-accent);
+  background: color-mix(in srgb, var(--fe-accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fe-accent) 25%, transparent);
+}
+.fe-library-item-body { flex: 1 1 auto; min-width: 0; }
+.fe-library-item-title { margin: 0; font-size: 1rem; line-height: 1.35; font-weight: 600; }
+.fe-library-item-title a {
+  color: var(--fe-color-text, inherit);
+  text-decoration: none;
+}
+.fe-library-item-title a:hover { color: var(--fe-color-link, var(--fe-accent)); text-decoration: underline; }
+.fe-library-item-sub { margin: 2px 0 0; }
+/* Optional summary line under the filename / URL — admin-set short
+   blurb, plain text, allowed to wrap to multiple lines (no
+   truncation) since the textarea-shaped input invites paragraph-
+   style copy. Inherits the card's text color rather than the muted
+   token so the summary stands a little above the filename in
+   visual weight. */
+.fe-library-item-summary {
+  margin: 6px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  color: inherit;
+}
+.fe-library-item-sub.trunc {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+.fe-library-item-cats { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.fe-library-item-cat {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 999px;
+  color: var(--fe-accent);
+  background: color-mix(in srgb, var(--fe-accent) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fe-accent) 20%, transparent);
+}
+
+html[data-theme="dark"] .fe-library-item,
+body.fe-frontend-force-dark .fe-library-item {
+  background: var(--fe-dm-surface);
+  border-color: var(--fe-dm-border);
+  color: var(--fe-dm-text);
+}
+html[data-theme="dark"] .fe-library-item:hover,
+body.fe-frontend-force-dark .fe-library-item:hover {
+  border-color: var(--fe-dm-border-hover, rgba(122, 163, 255, 0.4));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="dark"] .fe-library-item-title a,
+body.fe-frontend-force-dark .fe-library-item-title a { color: var(--fe-dm-text-strong); }
+html[data-theme="dark"] .fe-library-item-title a:hover,
+body.fe-frontend-force-dark .fe-library-item-title a:hover { color: var(--fe-dm-link-hover); }
+html[data-theme="dark"] .fe-library-thumb,
+body.fe-frontend-force-dark .fe-library-thumb { background: rgba(255, 255, 255, 0.04); }
+html[data-theme="dark"] .fe-library-section-desc,
+body.fe-frontend-force-dark .fe-library-section-desc { color: var(--fe-dm-text-muted); }
+

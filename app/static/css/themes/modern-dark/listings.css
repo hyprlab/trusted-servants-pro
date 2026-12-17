@@ -1,0 +1,408 @@
+/* ===== 11. Home: hero ===================================================== */
+
+/* The aurora gathers behind the hero: one soft ribbon of light (teal into
+   cyan into violet) tilted across the top, fading out before the text, and
+   a horizon line along the bottom. The ribbon is static; only the canvas
+   layers behind it breathe. Hero text colors and font remain the admin's
+   hero settings. */
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-hero {
+  background: radial-gradient(80% 60% at 50% 0%, color-mix(in srgb, var(--au-aurora-c) 60%, transparent), transparent 75%);
+  isolation: isolate;
+}
+body[data-fe-theme="modern-dark"] .fe-hero::before {
+  content: ""; position: absolute; z-index: 0; pointer-events: none;
+  left: -15%; right: -15%; top: -45%; height: 95%;
+  background: linear-gradient(100deg, transparent 14%, var(--au-ribbon-a) 30%,
+    var(--au-ribbon-b) 46%, var(--au-ribbon-c) 62%, transparent 80%);
+  filter: blur(56px);
+  transform: rotate(-7deg);
+  -webkit-mask-image: radial-gradient(75% 95% at 50% 25%, #000 20%, transparent 88%);
+  mask-image: radial-gradient(75% 95% at 50% 25%, #000 20%, transparent 88%);
+}
+body[data-fe-theme="modern-dark"] .fe-hero::after {
+  content: ""; position: absolute; left: 8%; right: 8%; bottom: 0; height: 1px;
+  background: var(--au-horizon); opacity: 0.4; pointer-events: none;
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-hero-heading {
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  padding-bottom: 0.1em;
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-hero-sub { line-height: 1.6; }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-hero-eyebrow {
+  background: var(--au-tint); color: var(--au-brand-ink);
+  text-transform: none; letter-spacing: 0; font-size: 0.85rem;
+  box-shadow: inset 0 0 0 1px var(--au-line-2);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-hero-blob { display: none; }
+
+
+/* ===== 12. Home: meetings, events, features, FAQ, inclusion =============== */
+
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-meeting-card h3 {
+  font-weight: 500; font-size: 1.3rem; letter-spacing: -0.02em; line-height: 1.18;
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-meeting-sched { color: var(--au-ink-2); font-size: 0.92rem; }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-meeting-day { color: var(--au-ink); font-weight: 600; }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-meeting-card-cta { color: var(--au-ink-3); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-meeting-card:hover .fe-meeting-card-cta { color: var(--au-link); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-meeting-card-logo img { border-radius: 12px; }
+
+/* Event rows read like a schedule: a lit date tile, title, meta. */
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-event-date {
+  background: var(--au-raise);
+  border: 1px solid var(--au-line-2);
+  box-shadow: inset 0 1px 0 var(--au-highlight);
+  border-radius: 14px;
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-event-date-month {
+  color: var(--au-action-ink); letter-spacing: 0.06em;
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-event-date-day {
+  font-weight: 500; letter-spacing: -0.03em; color: var(--au-ink);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-event-date-year { color: var(--au-ink-3); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-event-thumb { border-color: var(--au-line); background: var(--au-raise); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-event-title,
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-event-title a {
+  color: var(--au-ink); font-weight: 500; letter-spacing: -0.015em;
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-event-attrs { color: var(--au-ink-3); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-event-attr-online { color: var(--au-online-ink); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-event-summary { color: var(--au-ink-2); }
+
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-feature-card h3 {
+  font-weight: 500; letter-spacing: -0.02em; font-size: 1.4rem;
+}
+
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-faq-summary {
+  color: var(--au-ink); font-weight: 550; padding: 18px 22px;
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-faq-summary-chevron { color: var(--au-ink-3); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-faq-item.is-open {
+  border-color: color-mix(in srgb, var(--fe-color-card-secondary-hover-border, #8b7cf6) 55%, transparent);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-faq-item.is-open .fe-faq-summary-chevron { color: var(--au-action-ink); }
+
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-inclusion-heading { color: var(--au-ink); font-weight: 500; letter-spacing: -0.025em; }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-inclusion-tag {
+  background: var(--au-tint); color: var(--au-brand-ink);
+  border-color: color-mix(in srgb, var(--au-brand) 26%, transparent);
+}
+
+
+/* ===== 13. Shared page furniture ========================================== */
+
+/* Eyebrow labels and small meta labels: sentence case, no tracking. */
+html[data-theme] body[data-fe-theme="modern-dark"] :is(
+  .fe-contact-eyebrow, .fe-site-index-eyebrow, .fe-events-mag-hero-eyebrow, .fe-stories-mag-eyebrow,
+  .fe-stories-mag-hero-eyebrow, .fe-story-mag-eyebrow, .fe-rc-eyebrow, .fe-contact-channel-label,
+  .fe-mlist-card-times-cell dt, .fe-mlist-card-zoom-creds dt, .fe-mlist-rail-section,
+  .fe-meeting-detail-card h3, .fe-event-detail-card h3, .fe-meeting-resources h3,
+  .fe-meeting-resources-group h4, .fe-footer-locations-heading, .fe-footer-contact-heading,
+  .fe-story-mag-meta-label, .fe-rc-count, .fe-copy-url-pill) {
+  text-transform: none; letter-spacing: 0;
+}
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-contact-eyebrow, .fe-site-index-eyebrow, .fe-rc-eyebrow) {
+  font-size: 0.8rem; font-weight: 600;
+  color: var(--au-brand-ink); background: var(--au-tint);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--au-brand) 22%, transparent);
+}
+/* Page titles on list and form pages use the display face. */
+html[data-theme] body[data-fe-theme="modern-dark"] :is(
+  .fe-mlist-head h1, .fe-contact-title, .fe-rc-main-title, .fe-site-index-title,
+  .fe-submission-page-title, .fe-404-heading, .fe-blog-cards-title, .fe-stories-mag-title,
+  .fe-mlist-protips-head h2, .fe-mlist-day-section-heading) {
+  font-family: var(--tpl-heading-font, var(--fe-font-heading));
+  font-weight: 500; letter-spacing: -0.028em; color: var(--au-ink);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-mlist-head p, .fe-contact-blurb, .fe-site-index-blurb, .fe-submission-page-blurb, .fe-404-sub) {
+  color: var(--au-ink-2);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-page, .fe-submission-modal) .muted { color: var(--au-ink-3); }
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-page, .fe-submission-modal) .req { color: #e11d48; }
+html[data-theme="dark"] body[data-fe-theme="modern-dark"] :is(.fe-page, .fe-submission-modal) .req { color: #fb7185; }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-archive-types-legend { color: var(--au-ink-2); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-detail-submit-cta-copy :is(p, span) { color: var(--au-ink-2); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-events-mag-hero-tag { color: var(--au-ink-2); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-events-card-date-year { color: var(--au-ink-2); }
+/* Text tokens some shared rules read but the design system doesn't emit. */
+body[data-fe-theme="modern-dark"] > * {
+  --fe-color-text-muted: var(--au-ink-2);
+  --fe-color-muted: var(--au-ink-2);
+  --fe-color-bg: var(--au-card);
+}
+/* Dark primary-button variables used by older shared rules (event hero,
+   contact form, submission forms): point them at the action tokens. */
+html[data-theme="dark"] body[data-fe-theme="modern-dark"] {
+  --fe-dm-btn-primary-bg:         var(--fe-color-btn-primary-bg, #2dd4bf);
+  --fe-dm-btn-primary-bg-hover:   var(--fe-color-btn-primary-hover-bg, #5eead4);
+  --fe-dm-btn-primary-text:       var(--fe-color-btn-primary-text, #042f2e);
+  --fe-dm-btn-primary-text-hover: var(--fe-color-btn-primary-text, #042f2e);
+  --fe-dm-btn-primary-shadow:     0 8px 28px -8px color-mix(in srgb, var(--fe-color-btn-primary-bg, #2dd4bf) 55%, transparent);
+}
+/* Form submit buttons are styled as primary actions. */
+html[data-theme] body[data-fe-theme="modern-dark"].frontend-body :is(.fe-submission-submit, .fe-rc-cta-btn) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 55%), var(--fe-color-btn-primary-bg, #2dd4bf);
+  color: var(--fe-color-btn-primary-text, #042f2e);
+  border: 1px solid var(--fe-color-btn-primary-border, #2dd4bf);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 26px -10px color-mix(in srgb, var(--fe-color-btn-primary-bg, #2dd4bf) 60%, transparent);
+}
+html[data-theme] body[data-fe-theme="modern-dark"].frontend-body :is(.fe-submission-submit, .fe-rc-cta-btn):hover {
+  background: var(--fe-color-btn-primary-hover-bg, #5eead4);
+  color: var(--fe-color-btn-primary-text, #042f2e);
+}
+
+/* Page-builder containers whose dark background the admin left on "Auto"
+   (stamped as --tsp-bg-dm) are shown as a tint over the canvas, so the
+   aurora light continues behind them instead of a flat slab. */
+html[data-theme="dark"] body[data-fe-theme="modern-dark"] [style*="--tsp-bg-dm"] {
+  /* !important: matches the shared rule, which beats the inline style. */
+  background-color: color-mix(in srgb, var(--tsp-bg-dm) 45%, transparent) !important;
+}
+html[data-theme="dark"] body[data-fe-theme="modern-dark"] [style*="--tsp-border-dm"] {
+  border-color: color-mix(in srgb, var(--tsp-border-dm) 60%, transparent) !important;
+}
+
+/* Segmented controls (events/announcements tabs, archive link, blog cats). */
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-events-omni-tabs, a.fe-events-omni-archive) {
+  background: var(--au-raise);
+  box-shadow: inset 0 0 0 1px var(--au-line-2);
+  color: var(--au-ink-2);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-events-omni-tab { color: var(--au-ink-2); }
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-events-omni-tab:hover, a.fe-events-omni-archive:hover .fe-events-omni-archive-inner) {
+  background: var(--au-tint); color: var(--au-ink);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-events-omni-tab.is-active,
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-events-omni-tab.is-active:hover {
+  background: linear-gradient(180deg, var(--au-sheen), transparent), var(--au-card);
+  color: var(--au-ink);
+  box-shadow: inset 0 1px 0 var(--au-highlight), 0 0 0 1px var(--au-line-2), 0 4px 14px -4px rgba(7, 8, 26, 0.35);
+}
+html[data-theme="dark"] body[data-fe-theme="modern-dark"] .fe-events-omni-tab.is-active,
+html[data-theme="dark"] body[data-fe-theme="modern-dark"] .fe-events-omni-tab.is-active:hover {
+  background: rgba(255, 255, 255, 0.10);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-events-omni-tab.is-active .fe-events-omni-tab-icon { color: var(--au-action-ink); }
+
+
+/* ===== 14. Meetings list ================================================== */
+
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-rail-search input,
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-search input {
+  background: var(--au-field); border: 1px solid var(--au-field-line); color: var(--au-ink);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-search-kbd {
+  background: var(--au-raise); box-shadow: inset 0 0 0 1px var(--au-line-2); color: var(--au-ink-3);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-rail-section {
+  color: var(--au-ink-3); font-weight: 600; font-size: 0.8rem;
+  border-top-color: var(--au-line);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-day-pill { color: var(--au-ink-2); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-day-pill:hover { background: var(--au-tint); color: var(--au-ink); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-day-pill.is-active {
+  background: linear-gradient(180deg, var(--au-sheen), transparent), var(--au-card);
+  border-color: var(--au-card-line);
+  color: var(--au-ink); font-weight: 600;
+  box-shadow: inset 0 1px 0 var(--au-highlight), inset 2px 0 0 var(--fe-color-btn-primary-bg, #2dd4bf);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-day-count {
+  background: var(--au-raise); color: var(--au-ink-3);
+  box-shadow: inset 0 0 0 1px var(--au-line);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-day-pill.is-active .fe-mlist-day-count {
+  background: color-mix(in srgb, var(--fe-color-btn-primary-bg, #2dd4bf) 22%, transparent); color: var(--au-ink);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-link-list { border-top-color: var(--au-line); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-rail-link:hover { background: var(--au-tint); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-day-section-heading {
+  border-bottom-color: var(--au-line); font-size: 1.6rem;
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-day-section-count {
+  background: var(--au-tint); color: var(--au-brand-ink);
+}
+/* Meeting card: the times are the first thing the eye needs. */
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-card-name {
+  font-weight: 500; letter-spacing: -0.022em; color: var(--au-ink);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-card-col-logo {
+  background: var(--au-raise);
+  box-shadow: inset 0 0 0 1px var(--au-line);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-card-times-cell dt,
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-card-zoom-creds dt {
+  font-size: 0.78rem; font-weight: 500; color: var(--au-ink-3);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-card-times-cell dd {
+  font-size: 1.3rem; font-weight: 500; letter-spacing: -0.02em; color: var(--au-ink);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-card-dur-chip {
+  background: var(--au-raise); border-color: var(--au-line-2); color: var(--au-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-mlist-card-also, .fe-mlist-card-loc-line) { color: var(--au-ink-3); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-card-desc { color: var(--au-ink-2); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-card.is-3col .fe-mlist-card-col-actions { border-left-color: var(--au-line); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-card-conf-label { color: var(--au-ink-2); font-weight: 600; }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-card-zoom-creds code {
+  background: var(--au-raise); color: var(--au-ink);
+  box-shadow: inset 0 0 0 1px var(--au-line);
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-copy-btn.fe-mlist-copy:hover code { background: var(--au-tint); }
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-mlist-card-permalink, .fe-mlist-card.is-3col .fe-mlist-card-permalink) { color: var(--au-ink-3); }
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-mlist-card-permalink, .fe-mlist-card.is-3col .fe-mlist-card-permalink):hover { color: var(--au-link); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-card-action-stack .fe-btn-primary,
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-card-action-stack .fe-btn-primary:hover { transform: none; }
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-mlist-toolbar, .fe-mlist-week-col) {
+  background: var(--au-card-2); border-color: var(--au-card-line-2);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-chip { background: var(--au-raise); box-shadow: inset 0 0 0 1px var(--au-line); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-chip.is-active {
+  background: var(--au-tint-2); border-color: color-mix(in srgb, var(--au-brand) 45%, transparent);
+}
+/* Week board: the columns are narrow, so the logo sits in the flow above
+   the name instead of reserving a right-hand gutter. */
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-weekboard .fe-mlist-card.has-logo { padding-right: 14px; }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-weekboard .fe-mlist-card-logo {
+  position: static; width: 40px; height: 40px; justify-content: flex-start;
+}
+/* Pro tips header beside the list. */
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-protips-head p { color: var(--au-ink-2); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-protips-inline .fe-faq-item.is-open {
+  border-color: color-mix(in srgb, var(--fe-color-card-primary-hover-border, #8b7cf6) 55%, transparent);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-protips-inline :is(.fe-faq-summary, .fe-faq-body-inner) { color: var(--au-ink); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-protips-inline .fe-faq-body-inner { color: var(--au-ink-2); }
+
+
+/* ===== 15. Meeting detail ================================================= */
+
+/* A calm hero: the title sits in a pool of aurora light, the cards below
+   form the action panel. */
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-meeting-detail { position: relative; isolation: isolate; }
+body[data-fe-theme="modern-dark"] .fe-meeting-detail::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 520px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40% 70% at 30% 0%, var(--au-aurora-a), transparent 70%),
+    radial-gradient(36% 64% at 72% 6%, var(--au-aurora-b), transparent 70%);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-meeting-detail-back,
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-event-detail-back,
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-blog-cls-back,
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-story-mag-back {
+  color: var(--au-ink-2); font-size: 0.9rem; font-weight: 500; font-style: normal;
+}
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-meeting-detail-back, .fe-event-detail-back, .fe-blog-cls-back, .fe-story-mag-back):hover {
+  color: var(--au-ink); text-decoration: none;
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-meeting-detail-head { margin-bottom: 3rem; align-items: center; }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-meeting-detail-head h1 {
+  font-weight: 500; letter-spacing: -0.035em; line-height: 1.02;
+  font-size: clamp(2.4rem, 1.6rem + 3vw, 4rem);
+  color: var(--au-ink);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-meeting-detail-head-logo .fe-meeting-logo {
+  border-radius: 18px;
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-copy-url-pill {
+  background: var(--au-raise); color: var(--au-ink-2);
+  border-color: var(--au-line-2); font-weight: 500;
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-copy-url-pill:hover { color: var(--au-ink); background: var(--au-tint); }
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-meeting-detail-card, .fe-event-detail-card, .fe-meeting-resources) h3 {
+  font-family: var(--fe-font-body); font-size: 0.86rem; font-weight: 600; color: var(--au-ink-3);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-meeting-detail-card, .fe-event-detail-card, .fe-meeting-resources) h3 .icon { color: var(--au-action-ink); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-meeting-detail-day {
+  font-family: var(--fe-font-heading); font-size: 1.5rem; font-weight: 500; letter-spacing: -0.02em; color: var(--au-ink);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-meeting-detail-time { color: var(--au-ink); font-variant-numeric: tabular-nums; }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-meeting-detail-location {
+  font-family: var(--fe-font-heading); font-size: 1.35rem; font-weight: 500; letter-spacing: -0.015em; color: var(--au-ink);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-meeting-resources-group h4 { color: var(--au-ink-3); font-weight: 500; }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-meeting-resources a { color: var(--au-link); font-weight: 500; }
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-meeting-detail-card, .fe-event-detail-card, .fe-meeting-resources):hover { transform: none; }
+
+
+/* ===== 16. Events, announcements, archive ================================= */
+
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-events-card-title, .fe-announcements-card-title, .fe-events-tl-title, .fe-events-mag-hero-title) {
+  font-family: var(--fe-font-heading); font-weight: 500; letter-spacing: -0.02em; color: var(--au-ink);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-events-card-title, .fe-announcements-card-title, .fe-events-tl-title) a { color: inherit; }
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-events-card-date, .fe-events-tl-date) {
+  background: var(--au-tint); color: var(--au-brand-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--au-brand) 22%, transparent);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-events-card-meta, .fe-announcements-card-meta, .fe-events-tl-meta, .fe-events-mag-hero-meta) { color: var(--au-ink-3); }
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-events-card-summary, .fe-events-card-body-preview, .fe-announcements-card-fulltext, .fe-events-mag-hero-summary, .fe-events-tl-summary) { color: var(--au-ink-2); }
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-card-read-more, .fe-events-tl-read-more) { color: var(--au-link); font-weight: 600; }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-events-mag-hero-eyebrow { color: var(--au-action-ink); font-weight: 600; }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-events-mag-hero-day { color: var(--au-ink); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-events-mag-rest-head { color: var(--au-ink); font-weight: 500; }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-events-cal { background: var(--au-card); border-color: var(--au-card-line); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-events-cal-grid { background: var(--au-line); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-events-cal-cell { background: var(--au-canvas); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-events-cal-chip {
+  background: var(--au-tint); color: var(--au-ink); border-left-color: var(--fe-color-btn-primary-bg, #2dd4bf);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-announcements-card-fulltext { max-width: 75ch; }
+/* GSR summary view keeps its paper look; only its frame follows the theme. */
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-announcements-gsr-paper { border-radius: var(--fe-card-radius, 16px); }
+
+/* Event / announcement detail. */
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-event-detail { position: relative; isolation: isolate; }
+body[data-fe-theme="modern-dark"] .fe-event-detail::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 520px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40% 70% at 70% 0%, var(--au-aurora-b), transparent 70%),
+    radial-gradient(36% 60% at 24% 4%, var(--au-aurora-a), transparent 70%);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-event-detail h1 {
+  font-weight: 500; letter-spacing: -0.032em; line-height: 1.05; color: var(--au-ink);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-event-detail-desc { color: var(--au-ink-2); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-event-detail-cover { border-radius: var(--fe-card-radius, 16px); overflow: hidden; }
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-event-detail-day, .fe-event-detail-when) { color: var(--au-ink); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-detail-submit-cta {
+  background: var(--au-raise); border-color: var(--au-line-2); color: var(--au-ink-2);
+  border-radius: var(--fe-card-radius, 16px);
+}
+
+
+/* ===== 17. Library, fellowships, site index =============================== */
+
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-library-section h2 {
+  font-weight: 500; letter-spacing: -0.02em; color: var(--au-ink);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-library-section-desc { color: var(--au-ink-3); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-library-item-title { color: var(--au-ink); }
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-library-item-sub, .fe-library-item-summary) { color: var(--au-ink-2); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-library-ftype {
+  background: var(--au-tint); color: var(--au-brand-ink);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-fellowships-card-title { font-family: var(--fe-font-heading); font-weight: 500; letter-spacing: -0.015em; color: var(--au-ink); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-fellowships-card-where { color: var(--au-ink-3); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-fellowships-card-chip {
+  background: var(--au-inperson-bg); color: var(--au-inperson-ink); border-color: transparent;
+  text-transform: none; letter-spacing: 0; font-weight: 600;
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-fellowships-country { color: var(--au-ink); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-site-index-group-head { border-bottom-color: var(--au-line); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-site-index-count { background: var(--au-raise); color: var(--au-ink-3); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-site-index-row-link { border-radius: 12px; color: var(--au-ink); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-site-index-row-link:hover {
+  background: linear-gradient(180deg, var(--au-sheen), transparent), var(--au-card);
+  box-shadow: inset 0 1px 0 var(--au-highlight), 0 0 0 1px var(--au-card-line);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-site-index-row-sub { color: var(--au-ink-3); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-site-index-row-arrow { color: var(--au-ink-3); }
+
+

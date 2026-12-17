@@ -1,0 +1,343 @@
+/* ===== Omni layout — tab switcher above the panels =====
+   Segmented-control style centered above the content. Active tab
+   has the accent fill; inactive tabs are translucent. Each tab also
+   carries a small Lucide icon hinting at the layout.
+   `width: fit-content` + `margin: auto` centres the strip as a
+   block-level flex container — sized to its content but shrinking
+   to fit the viewport on narrow screens. */
+.fe-events-omni-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  border-radius: 999px;
+  max-width: 100%;
+}
+/* Bar wrapper: tab strip flush left within the inner column, Archive
+   pill pushed to the right by an auto-margin. Centered as a unit so
+   short rows still feel balanced under the centered page heading. */
+.fe-events-omni-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 8px auto 28px;
+  width: fit-content;
+  max-width: 100%;
+}
+.fe-events-omni-bar .fe-events-omni-archive { margin-left: auto; }
+/* Submit pill sits to the Archive pill's right — cancel the auto
+   margin so only the first (Archive) pill pushes the pair to the
+   bar's right edge; the flex gap spaces the two. */
+.fe-events-omni-bar .fe-events-omni-archive--submit { margin-left: 0; }
+/* Archive pill — outer capsule mirrors the .fe-events-omni-tabs
+   container exactly (same 4px padding ring, same translucent fill)
+   so the bar reads as one continuous control row. The hover paint
+   lands on a slightly smaller inner pill, matching how a tab inside
+   the pillbar lights up — leaving a ring of whitespace between the
+   hover surface and the capsule edge. */
+a.fe-events-omni-archive {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  color: color-mix(in srgb, var(--fe-color-text, #1f2933) 70%, transparent);
+  font: inherit; font-size: 0.92rem; font-weight: 500;
+  text-decoration: none;
+}
+a.fe-events-omni-archive:hover,
+a.fe-events-omni-archive:focus-visible {
+  /* Bring the label up to full text strength on hover so it picks
+     up the same darken-on-hover behaviour `.fe-events-omni-tab:hover`
+     uses (muted → currentColor). Also pins the colour so the global
+     `.fe-page a:hover` link-blue rule can't repaint to blue. */
+  color: var(--fe-color-text, #1f2933);
+  text-decoration: none;
+}
+html[data-theme="dark"] a.fe-events-omni-archive:hover,
+body.fe-frontend-force-dark a.fe-events-omni-archive:hover,
+html[data-theme="dark"] a.fe-events-omni-archive:focus-visible,
+body.fe-frontend-force-dark a.fe-events-omni-archive:focus-visible {
+  /* Dark-mode equivalent: muted text → full text on hover, same as
+     the dark-mode tab hover (`--fe-dm-text-muted` → `--fe-dm-text`). */
+  color: var(--fe-dm-text);
+}
+.fe-events-omni-archive-inner {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: transparent;
+  transition: background 140ms ease, color 140ms ease;
+}
+a.fe-events-omni-archive:hover .fe-events-omni-archive-inner,
+a.fe-events-omni-archive:focus-visible .fe-events-omni-archive-inner {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+html[data-theme="dark"] a.fe-events-omni-archive,
+body.fe-frontend-force-dark a.fe-events-omni-archive {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--fe-dm-text-muted);
+}
+html[data-theme="dark"] a.fe-events-omni-archive:hover .fe-events-omni-archive-inner,
+body.fe-frontend-force-dark a.fe-events-omni-archive:hover .fe-events-omni-archive-inner,
+html[data-theme="dark"] a.fe-events-omni-archive:focus-visible .fe-events-omni-archive-inner,
+body.fe-frontend-force-dark a.fe-events-omni-archive:focus-visible .fe-events-omni-archive-inner {
+  /* Match `.fe-events-omni-tab:hover` exactly so the inner pill paints
+     the same shade as a tab hover in the pillbar next to it. */
+  background: rgba(255, 255, 255, 0.08);
+}
+/* Swipe-hint chevrons — the announcements omni bar wraps in
+   .fe-events-omni-scrollwrap so pulsing chevrons can overlay the
+   scroller's edges on mobile. JS stamps `has-right` / `has-left` on
+   the wrapper from the live scroll position; each hint only paints
+   inside the <=600px media query below. currentColor-based paint
+   inherits the section's text colour so both themes work without
+   dedicated dark-mode rules. */
+.fe-events-omni-scrollwrap { position: relative; }
+.fe-omni-scroll-hint {
+  display: none;
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 20px; height: 20px;
+  align-items: center; justify-content: center;
+  pointer-events: none;   /* pure indicator — swipes pass through */
+}
+.fe-omni-scroll-hint .icon { width: 20px; height: 20px; }
+.fe-omni-scroll-hint--right { right: 0; }
+.fe-omni-scroll-hint--left { left: 0; }
+@keyframes feOmniHintPulseRight {
+  0%, 100% { opacity: 0.45; transform: translate(0, -50%); }
+  50%      { opacity: 0.95; transform: translate(4px, -50%); }
+}
+@keyframes feOmniHintPulseLeft {
+  0%, 100% { opacity: 0.45; transform: translate(0, -50%); }
+  50%      { opacity: 0.95; transform: translate(-4px, -50%); }
+}
+@media (max-width: 600px) {
+  /* Reserve bare gutters either side of the scroller so the chevrons
+     live in their own clear space instead of overlapping the pills'
+     text at either scroll extreme. Constant (not hint-driven) so the
+     bar never shifts as hints come and go. */
+  .fe-events-omni-scrollwrap { padding: 0 24px; }
+  .fe-events-omni-scrollwrap.has-right .fe-omni-scroll-hint--right {
+    display: inline-flex;
+    animation: feOmniHintPulseRight 1.4s ease-in-out infinite;
+  }
+  .fe-events-omni-scrollwrap.has-left .fe-omni-scroll-hint--left {
+    display: inline-flex;
+    animation: feOmniHintPulseLeft 1.4s ease-in-out infinite;
+  }
+  /* Per-edge fade — a pill overflowing toward an active chevron edge
+     dissolves over the scroller's last 28px instead of hard-clipping
+     at the box edge, blending it into the chevron gutter. Applied
+     only on side(s) with more content (same recipe as the utility
+     bar's edge fade) so nothing fades when there's nowhere to swipe. */
+  .fe-events-omni-scrollwrap.has-right:not(.has-left) .fe-events-omni-bar {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+            mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+  }
+  .fe-events-omni-scrollwrap.has-left:not(.has-right) .fe-events-omni-bar {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent 100%);
+            mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent 100%);
+  }
+  .fe-events-omni-scrollwrap.has-left.has-right .fe-events-omni-bar {
+    -webkit-mask-image: linear-gradient(to right,
+                          transparent 0, #000 28px,
+                          #000 calc(100% - 28px), transparent 100%);
+            mask-image: linear-gradient(to right,
+                          transparent 0, #000 28px,
+                          #000 calc(100% - 28px), transparent 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fe-omni-scroll-hint {
+    animation: none !important;
+    transform: translate(0, -50%);
+    opacity: 0.7;
+  }
+}
+
+/* ── Utility-bar swipe hints ─────────────────────────────────────
+   Same chevron treatment as the announcements omni bar, adapted to
+   the slim top strip: smaller glyphs pinned to the bar's outer
+   edges (outside the swipe strip's content), pulsing at HALF the
+   omni speed. `has-left` / `has-right` land on .fe-utility-bar from
+   the strip's scroll listener in _utility_bar.html. When a wide
+   item would reach an active edge, a mask fades the strip's content
+   out under the chevron instead of letting the two collide —
+   applied per-edge so only directions with more content fade.
+   currentColor inherits the bar's admin-chosen (or live-yellow)
+   text colour in both themes. */
+.fe-utility-bar { position: relative; }
+/* The utility bar's chevrons are buttons (see _utility_bar.html): a
+   28px hit area around the 16px glyph, no button chrome. */
+.fe-utility-scroll-hint { width: 28px; height: 28px; padding: 0; margin: 0;
+  border: 0; border-radius: 999px; background: transparent; color: inherit;
+  font: inherit; cursor: pointer; pointer-events: auto; }
+.fe-utility-scroll-hint .icon { width: 16px; height: 16px; }
+@keyframes feUbHintPulseRight {
+  0%, 100% { opacity: 0.45; transform: translateX(0); }
+  50%      { opacity: 0.95; transform: translateX(3px); }
+}
+@keyframes feUbHintPulseLeft {
+  0%, 100% { opacity: 0.45; transform: translateX(0); }
+  50%      { opacity: 0.95; transform: translateX(-3px); }
+}
+/* Pointed at or focused: the pulse stops at full strength. */
+.fe-utility-bar .fe-utility-scroll-hint.fe-omni-scroll-hint--left:hover .icon,
+.fe-utility-bar .fe-utility-scroll-hint.fe-omni-scroll-hint--right:hover .icon,
+.fe-utility-bar .fe-utility-scroll-hint.fe-omni-scroll-hint--left:focus-visible .icon,
+.fe-utility-bar .fe-utility-scroll-hint.fe-omni-scroll-hint--right:focus-visible .icon { animation: none; opacity: 1; }
+.fe-utility-scroll-hint:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.fe-utility-scroll-hint:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) {
+  .fe-utility-scroll-hint .icon { animation: none !important; opacity: 0.8; }
+}
+.fe-utility-scroll-hint.fe-omni-scroll-hint--left { left: 0; }
+.fe-utility-scroll-hint.fe-omni-scroll-hint--right { right: 0; }
+@media (max-width: 720px) {
+  /* The button holds still (a steady click target); the arrow inside
+     it pulses. */
+  .fe-utility-bar.has-right .fe-utility-scroll-hint.fe-omni-scroll-hint--right,
+  .fe-utility-bar.has-left .fe-utility-scroll-hint.fe-omni-scroll-hint--left {
+    display: inline-flex;
+    transform: translate(0, -50%);
+  }
+  .fe-utility-bar.has-right .fe-utility-scroll-hint.fe-omni-scroll-hint--right .icon {
+    animation: feUbHintPulseRight 2.8s ease-in-out infinite;
+  }
+  .fe-utility-bar.has-left .fe-utility-scroll-hint.fe-omni-scroll-hint--left .icon {
+    animation: feUbHintPulseLeft 2.8s ease-in-out infinite;
+  }
+  .fe-utility-bar.has-right:not(.has-left) .fe-utility-bar-inner {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%);
+            mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%);
+  }
+  .fe-utility-bar.has-left:not(.has-right) .fe-utility-bar-inner {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent 100%);
+            mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent 100%);
+  }
+  .fe-utility-bar.has-left.has-right .fe-utility-bar-inner {
+    -webkit-mask-image: linear-gradient(to right,
+                          transparent 0, #000 36px,
+                          #000 calc(100% - 36px), transparent 100%);
+            mask-image: linear-gradient(to right,
+                          transparent 0, #000 36px,
+                          #000 calc(100% - 36px), transparent 100%);
+  }
+}
+@media (max-width: 600px) {
+  /* Mobile: turn the bar into a horizontal scroller so the tab strip
+     fills the viewport and the Archive pill sits off-screen to the
+     right. Swiping left reveals it. Scroll-snap pulls focus back to
+     either the tabs or the archive after a swipe. */
+  .fe-events-omni-bar {
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    /* A horizontal scroll container also clips vertically, slicing
+       off the pills' drop shadows (the active tab's reaches ~16px
+       below). Pad the clip box so shadows paint inside it, and pull
+       the margins in by the same amount (desktop: 8px top / 28px
+       bottom) so the visual spacing is unchanged. */
+    padding: 16px 0;
+    margin-top: -8px;
+    margin-bottom: 12px;
+  }
+  .fe-events-omni-bar::-webkit-scrollbar { display: none; }
+  .fe-events-omni-bar .fe-events-omni-tabs {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+  }
+  .fe-events-omni-bar a.fe-events-omni-archive {
+    flex: 0 0 auto;
+    margin-left: 0;
+    scroll-snap-align: end;
+  }
+}
+.fe-events-list-omni {
+  background: var(--fe-color-surface-alt, var(--fe-panel-soft, #f1f5f9));
+}
+.fe-events-list-omni .fe-mlist-head { margin-bottom: 18px; text-align: center; }
+.fe-events-list-omni .fe-mlist-head p { margin-left: auto; margin-right: auto; }
+/* Pillbar + archive sit on the surface-alt page background — flip both
+   to white in light mode so they read as foreground chips, not as
+   transparent shapes blending into the surrounding panel. Mirrors the
+   announcements page treatment; dark mode is left to the existing
+   .fe-events-omni-* dark-mode rules. */
+html:not([data-theme="dark"]) .fe-events-list-omni .fe-events-omni-tabs {
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+html:not([data-theme="dark"]) .fe-events-list-omni a.fe-events-omni-archive {
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+/* Hover background falls through to the default `color-mix(currentColor 6%)`
+   rule so it matches the tab-hover shade exactly. No surface-alt override
+   needed — `currentColor` is already the muted text colour. */
+.fe-events-omni-tab {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 16px;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: color-mix(in srgb, currentColor 70%, transparent);
+  font: inherit; font-size: 0.92rem; font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+.fe-events-omni-tab:hover {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  color: currentColor;
+}
+.fe-events-omni-tab.is-active {
+  background: var(--fe-btn-bg, var(--fe-color-btn-primary-bg, #2e6bff));
+  color: var(--fe-btn-text, #ffffff);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+}
+.fe-events-omni-tab.is-active:hover {
+  background: var(--fe-btn-bg, var(--fe-color-btn-primary-bg, #2e6bff));
+}
+.fe-events-omni-tab-icon {
+  display: inline-flex; width: 16px; height: 16px;
+}
+.fe-events-omni-tab-icon .icon { width: 16px; height: 16px; }
+.fe-events-omni-panels { position: relative; }
+.fe-events-omni-panel[hidden] { display: none; }
+
+@media (max-width: 600px) {
+  .fe-events-omni-tabs { width: 100%; justify-content: center; }
+  .fe-events-omni-tab { flex: 1 1 auto; justify-content: center; padding: 8px 10px; }
+}
+
+/* Dark-mode tweaks for the omni tab strip — pull from the universal
+   tokens defined at the top of this file. */
+html[data-theme="dark"] .fe-events-omni-tabs,
+body.fe-frontend-force-dark .fe-events-omni-tabs {
+  background: rgba(255, 255, 255, 0.06);
+}
+html[data-theme="dark"] .fe-events-omni-tab,
+body.fe-frontend-force-dark .fe-events-omni-tab {
+  color: var(--fe-dm-text-muted);
+}
+html[data-theme="dark"] .fe-events-omni-tab:hover,
+body.fe-frontend-force-dark .fe-events-omni-tab:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--fe-dm-text);
+}
+html[data-theme="dark"] .fe-events-omni-tab.is-active,
+body.fe-frontend-force-dark .fe-events-omni-tab.is-active {
+  background: var(--fe-dm-btn-primary-bg);
+  color: var(--fe-dm-btn-primary-text);
+  box-shadow: var(--fe-dm-btn-primary-shadow);
+}
+

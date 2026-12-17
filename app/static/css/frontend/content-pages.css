@@ -1,0 +1,530 @@
+/* ===== Content pages (Pages admin → /<slug>) ─ Showcase layout =====
+   Elegant single-column rendering for admin-authored content pages.
+   Lives under .fe-pp ("page page") so the existing block-render CSS
+   for Zoom Tech and other rich-content surfaces stays untouched.
+
+   Top / bottom / horizontal padding all read CSS custom properties
+   the template stamps inline so admins can dial the page to
+   flush-against-header (0px) or extra-airy (200px+) per-page from
+   the page-settings card. Fallback values match the original
+   hard-coded numbers so pages saved before the controls existed
+   render unchanged. */
+.fe-pp {
+  padding-top: var(--fe-pp-pad-top, 80px);
+  padding-bottom: var(--fe-pp-pad-bottom, 96px);
+  padding-left: 0;
+  padding-right: 0;
+}
+/* Shell width is now driven by inline style on the element (boxed
+   uses page.max_width, full uses no max-width with viewport-%
+   padding) so each page can pick its own page-wide width formatting
+   from the admin. The auto margins keep boxed mode centered when
+   the inline max-width applies. Horizontal padding reads from the
+   same per-page custom property as the article above so a single
+   `pad_x = 0` setting drops the gutter for a true edge-to-edge
+   layout (e.g. hero blocks that need to bleed).
+
+   Desktop fallback chains through the design-token container padding
+   so a site-wide adjustment in Site → Design flows to every page that
+   hasn't explicitly set its own pad_x. Mobile is a separate, single
+   global knob — the per-page pad_x is overridden at ≤768px so the
+   admin can dial mobile gutter from one place. Edge-to-edge full-width
+   pages still set their own inline padding which beats this rule. */
+.fe-pp-shell {
+  margin-left: auto; margin-right: auto;
+  padding-left: var(--fe-pp-pad-x, 16px);
+  padding-right: var(--fe-pp-pad-x, 16px);
+}
+/* Full-width pages drive their own gutter through `--fe-pp-pad-x-full`
+   (set inline by the page template from `page.full_padding_pct`). */
+.fe-pp-w-full .fe-pp-shell {
+  padding-left: var(--fe-pp-pad-x-full, 0);
+  padding-right: var(--fe-pp-pad-x-full, 0);
+}
+
+/* Hero: title + lead + image + CTA, all centered, generous whitespace. */
+.fe-pp-hero { text-align: center; }
+.fe-pp-title {
+  font-size: clamp(2.25rem, 4.6vw, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  margin: 0 0 22px;
+}
+.fe-pp-lead {
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.55;
+  color: var(--fe-ink-muted);
+  max-width: 60ch;
+  margin: 0 auto 28px;
+}
+.fe-pp-lead p { margin: 0; }
+.fe-pp-lead p + p { margin-top: 14px; }
+
+/* Image figure — minimal CSS. No baked-in border-radius, shadow,
+   text-align, or margin so a freshly-dropped image renders exactly
+   like its block data says: unstyled. The renderer applies inline
+   styles ONLY when the admin chose alignment, width, or caption
+   colour/size in the block settings. The figcaption keeps its
+   font-size + colour because those are reading defaults, not
+   visual chrome — admins can override via the caption fields. */
+.fe-pp-figure { margin: 0; }
+.fe-pp-figure img {
+  max-width: 100%;
+  height: auto;
+  /* Image-block corner roundness rides through the `--img-radius`
+     custom property the renderer sets (see `frontend/page.html` +
+     `_blocks.html`). Falls back to 0 (sharp corners) when the admin
+     hasn't set a radius. The mobile media query below halves the
+     value so a hero image with 32px corners on desktop softens to
+     16px on phones — the proportional scale keeps the radius
+     visually balanced as the image itself shrinks. */
+  border-radius: var(--img-radius, 0);
+}
+@media (max-width: 560px) {
+  .fe-pp-figure img,
+  .block-image img {
+    border-radius: calc(var(--img-radius, 0) / 2);
+  }
+}
+.fe-pp-figure figcaption {
+  /* Caption gets minimal reading-comfort defaults — small spacing
+     above so it doesn't kiss the image, font-size + colour come
+     from the block's caption_color / caption_size settings via
+     inline style. No baked-in muted colour; the figcaption inherits
+     the surrounding text colour unless the admin explicitly
+     overrides via the Caption colour field in the image settings. */
+  margin-top: 8px;
+}
+
+/* Single-link paragraph → centered CTA row. */
+.fe-pp-cta-row {
+  margin: 32px 0;
+  text-align: center;
+}
+.fe-pp-cta-row .fe-btn { display: inline-flex; }
+
+/* Icon block — wrapper handles alignment via flex; the icon's font-size
+   sits on the wrapper's inline style so the `.icon` em-sized SVG scales
+   from there. Each alignment variant maps to flex justify-content. */
+.block-icon {
+  display: flex;
+  width: 100%;
+}
+.block-icon--left   { justify-content: flex-start; }
+.block-icon--center { justify-content: center; }
+.block-icon--right  { justify-content: flex-end; }
+.block-icon a { color: inherit; line-height: 0; }
+
+/* Slightly larger CTA pill for hero affordances. */
+.fe-page .fe-btn-lg,
+.frontend-body .fe-btn-lg {
+  padding: 16px 36px;
+  font-size: 1.0625rem;
+  letter-spacing: 0.01em;
+}
+
+/* Subsequent sections — minimal margin-only separation. The
+   previous chrome (top-border + padding-top) imposed visual styling
+   the admin couldn't see or override from any edit modal; now
+   sections just stack with consistent vertical breathing room.
+   Container blocks inside a section can opt INTO chrome (border,
+   shadow, padding) via their settings panel. */
+/* Spacing between sections within a page. Reads a per-page custom
+   property so the admin can collapse the gap to 0 when blocks
+   should sit flush, or open it up for breathing room. First
+   section keeps margin-top: 0 so the article's pad-top isn't
+   doubled by a leading section gap. */
+.fe-pp-section { margin-top: var(--fe-pp-section-gap, 32px); }
+.fe-pp-section:first-of-type { margin-top: 0; }
+.fe-pp-section-title {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+  margin: 0 0 20px;
+}
+
+/* Body prose inside sections. Centered for the hero, left-aligned
+   for content sections — picked up via CSS specificity. */
+.fe-pp-prose {
+  font-size: 1.03125rem;
+  line-height: 1.65;
+  color: var(--fe-color-text, var(--fe-ink));
+}
+.fe-pp-prose p { margin: 0 0 16px; }
+.fe-pp-prose p:last-child { margin-bottom: 0; }
+/* Paragraphs in sections used to auto-center + clamp to 640px and
+   text-align: center, which silently styled every body paragraph.
+   Removed — paragraph blocks now render with their natural width
+   and text alignment, so the typography panel's Alignment toggle
+   is the only thing that decides text-align. */
+/* (Was: `.fe-pp-section .fe-pp-prose:has(+ .fe-pp-steps) { margin-bottom: 28px }`
+   — auto-applied 28px gap before a steps list. Removed; container
+   `gap` is the only source of inter-block spacing now.) */
+
+/* Numbered step list — each item is a soft card with a circular
+   numeral on the left. Used for conduct policies, FAQs, anything
+   list-shaped that benefits from visual rhythm. */
+.fe-pp-steps {
+  list-style: none;
+  /* No top/bottom margin so the cards sit flush against neighbour
+     blocks; spacing inside the parent container is owned by the
+     container's `gap` setting (the admin's source of truth). */
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  counter-reset: fe-pp-step;
+}
+.fe-pp-step {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 18px;
+  align-items: start;
+  padding: 18px 22px;
+  background: var(--fe-panel-soft);
+  /* Border style mirrors `.fe-meeting-card` so list cards visually
+     pair with meeting cards across the site — accent-coloured 1 px
+     stroke + 16 px radius + the same hover lift / shadow recipe. */
+  border: 1px solid var(--fe-accent);
+  border-radius: 16px;
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+.fe-pp-step:hover {
+  /* Hover behaviour gates on per-card CSS variables so the admin
+     can disable the lift via the "Hover lift" toggle in the card
+     style panel. Default (no override): lift -2px + soft shadow.
+     `--fe-pp-step-hover-lift: 0` sets the translation to 0;
+     `--fe-pp-step-hover-shadow: none` swaps the shadow to none. */
+  transform: translateY(calc(var(--fe-pp-step-hover-lift, 1) * -2px));
+  box-shadow: var(--fe-pp-step-hover-shadow, 0 8px 28px rgba(15, 23, 42, 0.10));
+}
+.fe-pp-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--fe-color-btn-primary-bg, var(--fe-ink));
+  color: var(--fe-color-btn-primary-text, #fff);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+.fe-pp-step-body {
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--fe-color-text, var(--fe-ink));
+}
+.fe-pp-step-body p { margin: 0; }
+.fe-pp-step-body p + p { margin-top: 8px; }
+
+/* No baked-in spacing between a steps block and the next prose
+   block — the parent container's `gap` setting owns inter-block
+   spacing. Same for tonal/sizing chrome that used to apply by
+   adjacency: kept the visual neutral so the admin's typography +
+   container settings are the only source of layout truth. */
+
+/* ── List block — alternative display styles ────────────────────
+   Each style is opt-in via the block's `display_style` field
+   (the "Display style" dropdown in the list editor). The default
+   plain ul/ol with marker style stays unchanged when no style is
+   selected. */
+
+/* Checklist + arrows: a marker glyph in a brand-tinted circle, plus
+   the item text. Items stack vertically with consistent rhythm. */
+.fe-pp-list-checklist,
+.fe-pp-list-arrows {
+  list-style: none; padding: 0; margin: 16px 0;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.fe-pp-list-checklist > li,
+.fe-pp-list-arrows > li {
+  display: grid; grid-template-columns: 28px 1fr;
+  gap: 12px; align-items: start;
+}
+.fe-pp-list-checklist .fe-pp-list-mark,
+.fe-pp-list-arrows .fe-pp-list-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px;
+  border-radius: 999px;
+  font-size: 0.875rem; font-weight: 700; line-height: 1;
+  margin-top: 2px;
+}
+.fe-pp-list-checklist .fe-pp-list-mark {
+  background: color-mix(in srgb, var(--fe-accent, #5164ff) 18%, transparent);
+  color: var(--fe-accent, #5164ff);
+}
+.fe-pp-list-arrows .fe-pp-list-mark {
+  background: var(--fe-panel-soft, transparent);
+  color: var(--fe-color-text, var(--fe-ink));
+}
+.fe-pp-list-checklist .fe-pp-list-text,
+.fe-pp-list-arrows .fe-pp-list-text {
+  display: inline-block;
+  font-size: 1rem; line-height: 1.55;
+}
+.fe-pp-list-checklist .fe-pp-list-text > p,
+.fe-pp-list-arrows .fe-pp-list-text > p { margin: 0; }
+.fe-pp-list-checklist .fe-pp-list-text > p + p,
+.fe-pp-list-arrows .fe-pp-list-text > p + p { margin-top: 6px; }
+
+/* Inline pills — each item becomes a rounded chip; the list flows
+   horizontally and wraps. Useful for tag clouds, feature highlights,
+   "what we offer" rows. */
+.fe-pp-list-pills {
+  list-style: none; padding: 0; margin: 16px 0;
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.fe-pp-list-pills > li {
+  padding: 6px 14px; border-radius: 999px;
+  background: var(--fe-panel-soft, color-mix(in srgb, currentColor 6%, transparent));
+  border: 1px solid var(--fe-border, color-mix(in srgb, currentColor 12%, transparent));
+  font-size: 0.9375rem; line-height: 1.4;
+  color: var(--fe-color-text, var(--fe-ink));
+}
+.fe-pp-list-pills > li > p { margin: 0; display: inline; }
+
+/* Dark-mode parity for the alternate styles. */
+html[data-theme="dark"] .fe-pp-list-arrows .fe-pp-list-mark {
+  background: color-mix(in srgb, var(--fe-color-surface, #131a2c) 70%, #1a2236);
+  color: var(--fe-dm-text, #cbd5e1);
+}
+/* Dark-mode pills — read from the dark-mode surface / border / text
+   tokens directly. The previous `color-mix(var(--fe-color-surface) …)`
+   mix used a LIGHT-mode token in dark mode (the admin's chosen surface
+   colour is usually near-white), so the resulting fill landed on a
+   light grey, not dark. Paired with `body.fe-frontend-force-dark` so
+   the admin-locked dark-mode toggle (e.g. dark sections on a light
+   page) gets the same treatment as system-driven dark mode. */
+html[data-theme="dark"] .fe-pp-list-pills > li,
+body.fe-frontend-force-dark .fe-pp-list-pills > li {
+  background: var(--fe-dm-surface, #131a33);
+  border-color: var(--fe-dm-border, #1f2a44);
+  color: var(--fe-dm-text, #e2e8f0);
+}
+
+/* Dark mode parity — surface, border, and shadow tokens already shift
+   via the design system; tune the step-card contrast so it reads
+   cleanly against the dark page surface. */
+@media (max-width: 640px) {
+  /* Honor the admin's `--fe-pp-pad-top` / `--fe-pp-pad-bottom` on
+     mobile too — the previous hardcoded `padding: 56px 0 72px`
+     defeated the inline vars (`pad_top: 0` from the page settings
+     stayed pinned at 56px on mobile). Tighter fallback values
+     (56 / 72) preserve the historic mobile-default look for pages
+     that haven't customised the vars. Horizontal padding stays 0 so
+     `.fe-pp-shell`'s own `--fe-pp-pad-x` is the only gutter driver.
+     Section gap is intentionally NOT overridden here — the desktop
+     rule `.fe-pp-section { margin-top: var(--fe-pp-section-gap, 32px) }`
+     carries through, so admins who set `section_gap: 0` see zero
+     margin on mobile too (the previous hardcoded `24px` defeated
+     that). */
+  .fe-pp {
+    padding-top: var(--fe-pp-pad-top, 56px);
+    padding-bottom: var(--fe-pp-pad-bottom, 72px);
+  }
+  .fe-pp-step { grid-template-columns: 36px 1fr; gap: 14px; padding: 14px 16px; }
+  .fe-pp-step-num { width: 30px; height: 30px; font-size: 0.875rem; }
+}
+
+/* ===== Pages: two-column hero (split) ===== */
+.fe-pp-split .fe-pp-shell { max-width: 1100px; }
+.fe-pp-hero-split {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 1rem;
+  align-items: center;
+  text-align: left;
+  margin-bottom: 12px;
+}
+.fe-pp-hero-media { display: flex; flex-direction: column; gap: 24px; }
+.fe-pp-hero-split .fe-pp-title {
+  text-align: left;
+  margin: 0;
+}
+.fe-pp-hero-split .fe-pp-figure { margin: 0; }
+.fe-pp-hero-split .fe-pp-figure img {
+  border-radius: 22px;
+}
+
+/* Copy column — soft card with breathing-room padding. Children stack
+   with a uniform 1rem gap (paragraph → CTA → supporting copy, etc.)
+   so spacing reads consistently regardless of which blocks the admin
+   added. Per-element margins are zeroed because the flex `gap`
+   handles the rhythm — using both would double-count the spacing. */
+.fe-pp-hero-card {
+  background: var(--fe-color-surface, var(--fe-panel));
+  border: 1px solid var(--fe-border);
+  border-radius: 22px;
+  padding: 40px 44px;
+  box-shadow: var(--fe-shadow, 0 12px 40px rgba(15, 23, 42, 0.10));
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.fe-pp-hero-card > * { margin: 0; }
+.fe-pp-hero-card .fe-pp-lead {
+  text-align: left;
+  max-width: none;
+}
+.fe-pp-hero-card .fe-pp-prose { text-align: left; }
+.fe-pp-hero-card .fe-pp-prose p { margin: 0; }
+.fe-pp-hero-card .fe-pp-prose p + p { margin-top: 0.75rem; }
+.fe-pp-hero-card .fe-pp-cta-row {
+  text-align: left;
+  margin: 0;
+}
+
+/* Section after a split hero gets its own breathing room — the hero
+   card already provides closure so we don't need a heavy divider. */
+.fe-pp-split .fe-pp-section:first-of-type {
+  margin-top: 80px;
+}
+
+@media (max-width: 880px) {
+  .fe-pp-hero-split {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .fe-pp-hero-card { padding: 28px 24px; border-radius: 18px; }
+  .fe-pp-hero-split .fe-pp-figure img { border-radius: 16px; }
+}
+
+/* ===== Pages: background image surface =====
+   The article carries an inline background-image when an admin uploads
+   one; these rules tune the legibility scaffolding (slight overlay in
+   tile mode so dense patterns don't fight the prose, none for cover so
+   photographs stay vivid). */
+.fe-pp-has-bg { position: relative; isolation: isolate; }
+.fe-pp-bg-tile {
+  /* Faint white veil over busy patterns so body copy stays readable
+     when no hero card is present. The two-column variant places its
+     prose inside .fe-pp-hero-card which already opaque-fills the
+     reading surface, so the veil there is barely necessary — it just
+     softens the edges. */
+  background-color: color-mix(in srgb, var(--fe-color-surface, #fff) 12%, transparent);
+}
+html[data-theme="dark"] .fe-pp-bg-tile {
+  background-color: color-mix(in srgb, var(--fe-color-surface, #0e111b) 25%, transparent);
+}
+
+/* Pages with a background image used to auto-wrap every section in
+   white-card chrome (background + border + radius + padding) so the
+   content sat on a "readable surface". That imposed visual styling
+   the admin couldn't see or override from any block edit modal —
+   removed entirely. If the admin wants a card around their content
+   on a busy bg, they wrap it in a Container block and set the
+   background / border / radius via the container's settings panel. */
+
+/* (admin page-bg + page-typo styles live in app.css) */
+
+/* ===== Pages: per-page typography overrides + alignment ===== */
+.fe-pp-title {
+  font-family: var(--fe-pp-heading-font, var(--fe-font-display));
+  color: var(--fe-pp-heading-color, var(--fe-color-text, var(--fe-ink)));
+}
+.fe-pp-section-title {
+  font-family: var(--fe-pp-subheading-font, var(--fe-font-display));
+  color: var(--fe-pp-subheading-color, var(--fe-color-text, var(--fe-ink)));
+}
+.fe-pp-hero-card .fe-pp-lead { color: var(--fe-color-text, var(--fe-ink)); }
+
+/* Alignment — `.fe-pp-halign-auto` is the default (centered single-col,
+   left-aligned in split). The explicit modes win regardless of layout. */
+.fe-pp-halign-left  .fe-pp-title,
+.fe-pp-halign-left  .fe-pp-section-title { text-align: left; }
+.fe-pp-halign-center .fe-pp-title,
+.fe-pp-halign-center .fe-pp-section-title { text-align: center; }
+.fe-pp-halign-right .fe-pp-title,
+.fe-pp-halign-right .fe-pp-section-title { text-align: right; }
+/* Explicit alignment overrides the split default of left-aligned. */
+.fe-pp-split.fe-pp-halign-center .fe-pp-title,
+.fe-pp-split.fe-pp-halign-right  .fe-pp-title { text-align: inherit; }
+.fe-pp-split.fe-pp-halign-center .fe-pp-hero-media { text-align: center; }
+.fe-pp-split.fe-pp-halign-right  .fe-pp-hero-media { text-align: right; }
+
+/* ===== Pages: dark-mode bg dim + full dark-mode audit ===== */
+
+/* Dim overlay sits between the bg image and the page content. The
+   variable defaults to transparent; dark mode raises it to a soft
+   black wash so admin-uploaded photos / patterns don't blow out the
+   dark theme's contrast. The `> *` rule promotes the .fe-container
+   into the same stacking context as the overlay so content paints
+   above it (without this, ::after's z-index 0 sits above non-
+   positioned children's auto z-index in painting order). */
+.fe-pp-has-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--fe-pp-bg-dim, transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+.fe-pp-has-bg > * { position: relative; z-index: 1; }
+
+html[data-theme="dark"] .fe-pp-has-bg.fe-pp-bg-cover { --fe-pp-bg-dim: rgba(0, 0, 0, 0.55); }
+html[data-theme="dark"] .fe-pp-has-bg.fe-pp-bg-tile  { --fe-pp-bg-dim: rgba(0, 0, 0, 0.45); }
+
+/* Page chrome dark-mode — surfaces, borders, text. The base tokens
+   already shift via the design system; these rules tighten the
+   specific contrast for the showcase elements. */
+html[data-theme="dark"] .fe-pp-title { color: var(--fe-pp-heading-color, var(--fe-dm-text-strong, #f1f5f9)); }
+html[data-theme="dark"] .fe-pp-section-title { color: var(--fe-pp-subheading-color, var(--fe-dm-text-strong, #f1f5f9)); }
+html[data-theme="dark"] .fe-pp-prose { color: var(--fe-dm-text, #cbd5e1); }
+html[data-theme="dark"] .fe-pp-prose a { color: var(--fe-dm-link, var(--fe-color-link)); }
+/* Text made in a mega menu's builder takes the panel's text color (Design >
+   Mega menu), as the panel's own links do; its Design tab can still set one. */
+.fe-megamenu .fe-pp-prose, html[data-theme="dark"] .fe-megamenu .fe-pp-prose { color: inherit; }
+html[data-theme="dark"] .fe-pp-lead { color: var(--fe-dm-text-soft, #94a3b8); }
+
+html[data-theme="dark"] .fe-pp-hero-card {
+  background: var(--fe-dm-surface, #131a2c);
+  border-color: var(--fe-dm-border, #1f2a40);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+html[data-theme="dark"] .fe-pp-hero-card .fe-pp-lead,
+html[data-theme="dark"] .fe-pp-hero-card .fe-pp-prose {
+  color: var(--fe-dm-text, #cbd5e1);
+}
+
+html[data-theme="dark"] .fe-pp-step {
+  /* Mirrors `.fe-meeting-card` dark-mode for the same family look. */
+  background: #131a33;
+  border-color: #1f2a44;
+}
+html[data-theme="dark"] .fe-pp-step:hover {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+html[data-theme="dark"] .fe-pp-step-body { color: var(--fe-dm-text, #cbd5e1); }
+html[data-theme="dark"] .fe-pp-step-body a { color: var(--fe-dm-link, var(--fe-color-link)); }
+html[data-theme="dark"] .fe-pp-step-num {
+  background: color-mix(in srgb, var(--fe-accent, #5164ff) 70%, #fff 30%);
+  color: var(--fe-dm-bg, #0e111b);
+}
+
+/* Sections no longer carry a top hairline divider, so the previous
+   dark-mode border-color override is unnecessary. */
+
+/* Dark-mode tokens — define defaults so the rules above resolve even
+   when the surrounding theme hasn't set them. Existing themes that
+   already define `--fe-dm-*` continue to win via cascade. */
+html[data-theme="dark"] .fe-pp {
+  --fe-dm-bg:           #0e111b;
+  --fe-dm-surface:      #131a2c;
+  --fe-dm-border:       #1f2a40;
+  /* Body + strong text follow the "Text — Darkmode" token so page-builder
+     content (homepage + all pages) honours the single dark-text control. */
+  --fe-dm-text:         var(--fe-color-text-dark, #cbd5e1);
+  --fe-dm-text-strong:  var(--fe-color-text-dark, #f1f5f9);
+  --fe-dm-text-soft:    #94a3b8;
+  --fe-dm-link:         #93c5fd;
+}
+
+/* ===== Admin: typography editor ===== */
+/* (page-typo admin styles moved to app.css) */
+
