@@ -1,0 +1,3 @@
+-r requirements.txt
+# Lint and format (pyproject.toml, [tool.ruff]).
+ruff==0.17.0

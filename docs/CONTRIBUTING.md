@@ -7,13 +7,14 @@ often as useful as a patch.
 ## Setting up
 
 ```sh
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 git config core.hooksPath tools/git-hooks     # once per clone or worktree
 echo 'TSP_DEBUG=1' >> .env                    # local only: HTTP cookies, an admin seed with password admin
 .venv/bin/python run.py                       # http://localhost:8000
 ```
 
-The hooks enforce the commit rules below and run the documentation check.
+The hooks enforce the commit rules below and run ruff, the code checker and
+the documentation check; `tools/check.sh` runs everything CI runs.
 Without `core.hooksPath` they silently do nothing, so set it in every clone
 and every worktree.
 
@@ -144,6 +145,14 @@ version of both release records.
 
 - Match what is there: the `create_app` factory, the `auth` and `main`
   blueprints, the existing template partials and CSS tokens.
+- **Code shape** (`tools/check-code.py`, budgets in `pyproject.toml` under
+  `[tool.tspro.checks]`): no file over 1000 lines, no function over 50 lines
+  or complexity 10, no block of 6 lines repeated in two places, and every
+  JavaScript import names something its module exports. Python is formatted
+  and linted with ruff. Code that predates the checks is listed as an
+  exception; the list only shrinks: when a change touches one, bring it
+  within budget and drop its line. A file near its budget is split by
+  concern, never by line number.
 - **Schema changes:** a new column on a model also needs a matching entry in
   `_migrate_sqlite()` in `app/__init__.py`, or existing installs break.
   `db.create_all()` only covers fresh installs. A change an older version
