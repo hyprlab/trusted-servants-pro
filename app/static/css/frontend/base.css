@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
-/* Public-facing frontend styles. Kept separate from app.css so the admin
+/* Public-facing frontend styles. Kept separate from the admin stylesheet so the admin
    panel and the marketing site can evolve independently. */
 
 /* ───────────────────────────────────────────────────────────────────
@@ -88,7 +88,7 @@
   --fe-shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.18);
 }
 
-/* Frontend pages also load app.css (for shared modals etc.), and app.css
+/* Frontend pages also load the admin stylesheet (shared modals etc.), and admin/01-base.css
    sets `html, body { height: 100% }` to give admin layouts a fixed-height
    anchor for flex containers. That same rule on the public site clamps
    body to viewport height — every section past the fold overflows body's
@@ -132,7 +132,7 @@ body.frontend-body {
 }
 
 /* Site-wide design-token consumers. Each rule reads a CSS custom
-   property emitted by app/design.py. Theme defaults flow through
+   property emitted by app/design/css_vars.py. Theme defaults flow through
    automatically; admin overrides update the variable on <body> and
    every consumer below picks up the new value. Larger rules in this
    file (.fe-section, buttons, cards) will migrate to these tokens in
@@ -167,7 +167,7 @@ body.frontend-body {
 /* Dark-mode swap: hue-preserving slightly-dimmed variant so pure-white
    admin choices read as soft off-white instead of harsh #fff against
    the mega-menu's dark surface. The dark variant is auto-emitted by
-   design.py via the colors.dark_variant helper. */
+   app/design/css_vars.py via the colors.dark_variant helper. */
 html[data-theme="dark"] .fe-megamenu-link:not(.fe-megamenu-link-colored) {
   color: var(--fe-color-megamenu-link-dark, var(--fe-color-megamenu-link, inherit));
 }

@@ -38,7 +38,7 @@
         {# The external-link dialogs: New, and Edit per link. They post to
            /nav-links/new and /nav-links/<id>; Settings saves them in the
            background and refreshes the sidebar. The preview follows the
-           title as it is typed (app.js [data-mirror]). #}
+           title as it is typed (admin/controls.js [data-mirror]). #}
         {% macro _navlink_dialog(id, action, heading, submit, n=None) %}
         <div class="modal" id="{{ id }}" aria-hidden="true">
           <div class="modal-backdrop" data-close></div>

@@ -2,7 +2,7 @@
 // Small admin behaviors: swipe fades on the top bar, IPv6 reveal, the
 // Markdown toolbar, row action menus, the sidebar's scroll memory and
 // reopening a dialog after a reload.
-// Split from app.js; base.html loads the admin/ files in order (_admin_scripts.html).
+// Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 /* Mobile swipe strips — the top-bar actions and the Watchtower tabs
    overflow into a horizontal swipe strip below 720px (scrollbar
    hidden), so without a cue there's no hint that more exists
@@ -364,7 +364,7 @@
     syncFade();
   }
 
-  // The top fade (app.css) follows the scroll offset, up to 40px, so it
+  // The top fade (admin/01-base.css) follows the scroll offset, up to 40px, so it
   // is gone the instant the list is back at the top.
   function syncFade() {
     var n = nav();

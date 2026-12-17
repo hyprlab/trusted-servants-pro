@@ -297,7 +297,7 @@ input[type="color"]::-moz-color-swatch { border: 0; border-radius: inherit; }
 .sidebar > .sidebar-scroll::-webkit-scrollbar { width: 0; height: 0; display: none; }
 /* Rows fade out at both edges of the scroll area: above the account
    card always, and under the brand once the list has scrolled off the
-   top. app.js sets --sidebar-fade-top to the scroll offset, capped at
+   top. js/admin/ui-helpers.js sets --sidebar-fade-top to the scroll offset, capped at
    40px, on every scroll, so the top fade grows and shrinks with the list
    and is gone the moment it reaches the top. The fades are a mask, eased
    so most of the drop is at the edge; the bottom padding lets the last

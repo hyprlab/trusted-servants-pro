@@ -153,7 +153,7 @@ def design_css_vars(site):
         # from the admin's shadow_color choice. Two parallel pairs of
         # vars are emitted — light (``-shadow`` / ``-hover-shadow``) and
         # dark (``-shadow-dark`` / ``-hover-shadow-dark``). The
-        # ``html[data-theme="dark"]`` rules in frontend.css read the
+        # ``html[data-theme="dark"]`` rules in the frontend stylesheet read the
         # dark pair on every consumer of ``.fe-card-primary`` /
         # ``.fe-card-secondary`` so the operator's dark-mode shadow
         # tint kicks in without affecting the light-mode value.

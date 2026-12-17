@@ -10,7 +10,7 @@ types:
   gradient  a CSS gradient: linear, radial or conic, any direction or
             position, optionally repeating
   solid     one color
-  dynbg     a dynamic background from the shared picker (app/dynbg.py)
+  dynbg     a dynamic background from the shared picker (app/dynbg/)
 
 Each type keeps its own settings, so switching type in the panel and
 back loses nothing.

@@ -3,7 +3,7 @@
    the recovery-blue menu (so every link kind — link / title / section /
    search / button / admin_login — keeps working) but wraps them in
    .fe-megamenu-themed, which the active theme skins via
-   static/css/themes/<key>.css. Expects `ni` (FrontendNavItem) in scope. #}
+   static/css/themes/<key>/. Expects `ni` (FrontendNavItem) in scope. #}
 {% macro _icon_style(color, size) -%}
   {%- set _parts = [] -%}
   {%- if color %}{% set _ = _parts.append('color: ' ~ color) %}{% endif -%}

@@ -2,7 +2,7 @@
 // Dialogs and the page swap: opening and closing .modal dialogs, the page
 // setups that run again on new content (tspOnEachPage) and replacing the
 // page without a reload (tspSwapPage).
-// Split from app.js; base.html loads the admin/ files in order (_admin_scripts.html).
+// Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 (function () {
   // Modal open/close
   function openModal(id, srcOverride, titleOverride) {
@@ -62,9 +62,9 @@
   // [data-swap-nav] (Watchtower's sections) and links marked data-swap
   // (the File Browser's files). It swaps the heading, its actions,
   // messages and content (in an embedded page, all of it), the
-  // sidebar's pinned buttons, the tab title and the address. The page's app.js setups then run again
+  // sidebar's pinned buttons, the tab title and the address. The page's admin-script setups then run again
   // (tspRunPageSetups). Scripts inside the new content are not run, so
-  // this suits pages whose behavior lives in app.js, as the Dashboard's
+  // this suits pages whose behavior lives in the admin script, as the Dashboard's
   // does.
   function swapParts(doc, sels) {
     sels.forEach(sel => {

@@ -151,7 +151,7 @@
   });
 
   // ── Dynamic background: copy the picker trigger's own thumbnail ─────
-  // The trigger chip is painted by app.js (paintTrigger) with the chosen
+  // The trigger chip is painted by admin/dynbg-modal.js (paintTrigger) with the chosen
   // recipe and its colour vars, so the preview mirrors it.
   const dynThumb = form.querySelector('#login-dynbg-trigger [data-dynbg-trigger-thumb]');
   function paintDyn() {

@@ -191,7 +191,7 @@
   // site's media library via `/tspro/files/images.json`. Reuses the
   // `fe-image-picker-modal` / `be-image-picker-*` CSS classes from
   // the page builder's picker so the chrome is visually identical
-  // without dragging in `block_editor.js`.
+  // without dragging in `block_editor/`.
   //
   // The modal also lets the admin upload fresh images on the spot
   // (drop or click); the first newly-uploaded file is auto-selected

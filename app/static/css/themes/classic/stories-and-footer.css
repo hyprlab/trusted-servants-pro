@@ -298,7 +298,7 @@ body[data-fe-theme="classic"] .fe-footer-location-directions { padding: 6px 13px
   text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
 }
 body[data-fe-theme="classic"] .fe-footer-contact-body { line-height: 1.6; }
-/* frontend.css dims the copyright to #64748b on a dark page (about 4:1);
+/* The frontend stylesheet dims the copyright to #64748b on a dark page (about 4:1);
    use the footer's own muted token instead. */
 html[data-theme="dark"] body[data-fe-theme="classic"] .fe-footer-copy { color: var(--fe-color-footer-dark-muted, #9aa1ad); }
 body[data-fe-theme="classic"] .fe-footer-block-powered-by a { border-color: color-mix(in srgb, currentColor 40%, transparent); }

@@ -1,12 +1,12 @@
 /* ===========================================================================
-   dynbg.css — Dynamic-background recipe library (extracted from frontend.css)
+   dynbg.css — Dynamic-background recipe library (extracted from the frontend stylesheet)
 
    Loaded by BOTH the public frontend (frontend/base.html et al.) AND the
    admin shell (base.html) so the dynamic-background picker modal renders its
-   live preview + thumbnail recipes. The admin shell only loads app.css (the
+   live preview + thumbnail recipes. The admin shell only loads the admin stylesheet (the
    picker CHROME), so these recipe rules must live in a shared file.
 
-   Single source of truth — do NOT re-add these rules to frontend.css.
+   Single source of truth — do NOT re-add these rules to the frontend stylesheet.
    Backgrounds: aurora-blobs, mesh-gradient, pattern-tile, dotted-grid,
    diagonal-lines, plus the classic recipes (aurora-blobs-classic,
    mesh-gradient-classic, aurora-bands).  Overlays: noise-grain, scanlines, linen, vignette,
@@ -429,8 +429,8 @@ body.fe-frontend-force-dark .fe-dynbg-diagonal-lines,
    The soft presets as they rendered BEFORE the per-mode rework, kept
    under their own keys (`*-classic`, plus `aurora-bands` under its
    original one) so an install designed against them can go back to the
-   old look surface by surface. See the "Classic recipes" block in
-   dynbg.py for why they exist.
+   old look surface by surface. See the classic entries in
+   app/dynbg/catalog.py for why they exist.
 
    These are the old rules verbatim — the hard-coded pale layer
    opacities are the whole point, so do NOT "fix" them to match the

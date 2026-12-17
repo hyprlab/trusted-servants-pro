@@ -171,7 +171,7 @@ body.fe-frontend-force-dark .fe-card-secondary {
 
 /* ── Blog body blocks (.bb-*) ─────────────────────────────────────
    Rendered output of the visual drag-and-drop blog-body editor (see
-   `app/templates/_blog_blocks.html` and `static/js/post_body_editor.js`).
+   `app/templates/_blog_blocks.html` and `static/js/post_body_editor/`).
    Variables on the host (`.fe-blog-post-body`, `.fe-blog-cls-body`,
    `.fe-blog-longform-body`) supply blog-specific palette colours so
    per-template overrides win without selector gymnastics. */

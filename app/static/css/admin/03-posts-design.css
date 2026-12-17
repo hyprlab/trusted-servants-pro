@@ -35,7 +35,7 @@ html[data-theme="dark"] .perm-badge-viewer { background: rgba(100, 116, 139, 0.2
 
 /* ===== Sidebar order admin (Settings → Sidebar) =====
    The order switch, then the sections as cards with their rows. Rows
-   and sections lift and slide while dragged (app.js feSidebarOrder);
+   and sections lift and slide while dragged (js/admin/sidebar-order.js feSidebarOrder);
    the lifted copy rides on <body>, so these rules stay class-only. */
 .sidebar-order-bar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--gap-sm) var(--gap-lg); margin: 0 0 var(--gap-lg); }
 .sidebar-order-note { min-width: 0; }

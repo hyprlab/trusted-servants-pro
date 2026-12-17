@@ -1,8 +1,8 @@
 {# Frontend dynamic-background renderer.
 
-   Caller passes `dynbg_key` (one of the entries in app/dynbg.py
+   Caller passes `dynbg_key` (one of the entries in app/dynbg/catalog.py
    CATALOG) via render-context or `with` block. The partial emits the
-   right inner shape for that key. CSS in frontend.css owns
+   right inner shape for that key. CSS in dynbg.css owns
    positioning, colour, and animation — the only per-key markup
    difference is which child spans / SVG nodes are needed for the
    recipe.
@@ -19,7 +19,7 @@
 #}
 {%- set _k = dynbg_key or '' -%}
 {# `*-classic` keys are the pre-rework recipes kept as their own
-   catalog entries (see the "Classic recipes" block in app/dynbg.py);
+   catalog entries (see the classic entries in app/dynbg/catalog.py);
    they share their modern twin's inner markup, so the shape lookup
    below strips the suffix. `aurora-bands` is the one retired preset
    restored under its original key. #}

@@ -340,7 +340,7 @@
 
 /* ── Row actions dropdown (templates/_row_menu.html) ──────────────
    One trigger in place of the whole button cluster. The panel is
-   `position: fixed` and positioned by app.js's initRowMenus on open —
+   `position: fixed` and positioned by initRowMenus in js/admin/ui-helpers.js on open —
    an absolutely-positioned panel would be clipped by the card's
    overflow and by `.card .tbl { overflow-x: auto }` below 720px. */
 .row-menu { position: relative; display: inline-flex; }
@@ -527,7 +527,7 @@
    the viewport. Width fits content so the bar doesn't span the full modal. */
 /* On a desktop the bar is the foot of the sidebar (the section list),
    under the sections: the message above a full-width Save. On a phone
-   app.js moves it into the open pane, along its bottom edge. */
+   js/admin/settings-dialog.js moves it into the open pane, along its bottom edge. */
 .settings-nav > .settings-save-bar, .settings-main > .settings-save-bar {
   position: static; flex: 0 0 auto; width: auto; max-width: none; margin: 0 12px 12px; z-index: 11;
 }

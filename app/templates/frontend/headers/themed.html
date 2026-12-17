@@ -3,8 +3,8 @@
    wiring (data-megamenu / .fe-megaparent), a brand logotype, and a mobile
    hamburger. The utility bar is rendered ABOVE this header by base.html (this
    theme key is not 'recovery-blue', so base includes it). Structure lives in
-   frontend.css under .fe-header-themed / .fe-th-*; the active theme's skin
-   (colours, glass, glow) comes from static/css/themes/<key>.css scoped to
+   frontend/themed-regions.css under .fe-header-themed / .fe-th-*; the active theme's skin
+   (colours, glass, glow) comes from static/css/themes/<key>/ scoped to
    body[data-fe-theme]. #}
 {% from "frontend/headers/_parts.html" import header_shell, header_row, header_logo, header_menu, header_menu_button with context %}
 {% set _v = 'themed' %}

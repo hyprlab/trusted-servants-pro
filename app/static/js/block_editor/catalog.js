@@ -2,7 +2,7 @@
 /* Block editor: the block types the palette offers, a new block's
    defaults (blankBlock) and the icon catalog cache. The first of the
    block_editor/ scripts: it starts the BlockEditorParts namespace the
-   others add to (see mount.js). app/mcp.py reads BLOCK_TYPES,
+   others add to (see mount.js). app/mcp/editor.py reads BLOCK_TYPES,
    TYPO_DEFAULTS and blankBlock from this file. */
 (function () {
   const uid = () => Math.random().toString(36).slice(2, 10);
@@ -332,7 +332,7 @@
         // Video
         bg_video_src: '',
         bg_video_speed: 100,
-        // Dynbg — points at a catalog key from app/dynbg.py
+        // Dynbg — points at a catalog key from app/dynbg/catalog.py
         bg_dynamic_key: '',
         bg_dynbg_config_json: '',
         // ── Particle overlay ───────────────────────────────────

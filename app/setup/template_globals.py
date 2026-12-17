@@ -89,7 +89,7 @@ def _render_helpers(app):
 def _dynbg_catalog(app):
     # Dynamic-background catalog. The admin's dynbg picker macro and
     # any future template that wants to enumerate available presets
-    # reads this at render time, so a new entry in app/dynbg.py
+    # reads this at render time, so a new entry in app/dynbg/catalog.py
     # appears in every picker the moment it's added.
     from .. import dynbg as _dynbg
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // The icon picker dialog.
-// Split from app.js; base.html loads the admin/ files in order (_admin_scripts.html).
+// Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 // ── ICON PICKER MODAL ───────────────────────────────────────────────────────
 // Triggered by any button with [data-open-icon-picker]. The trigger stores
 // selector strings pointing at the hidden icon-name, color, and size inputs

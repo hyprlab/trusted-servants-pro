@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Frontend staging sync: the setup wizard, the Dashboard widget and the
 // rollback snapshots dialog.
-// Split from app.js; base.html loads the admin/ files in order (_admin_scripts.html).
+// Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 /* ── Frontend staging sync wizard ──────────────────────────────
    Drives the stepped pairing UI in the settings "Data" tab. The
    underlying forms still do full-page POSTs (data-no-ajax), so the
@@ -406,7 +406,7 @@
 /* ── Frontend rollback snapshots modal ─────────────────────────
    Shared by the Settings → Data staging-sync card and the Web Frontend
    overview Status card. Any [data-fe-snap-open] button opens the shared
-   #fe-sync-snapshots-modal (app.js handles the open via data-open-modal)
+   #fe-sync-snapshots-modal (page-swap.js handles the open via data-open-modal)
    and (re)loads the bundle list on each click so it's current after a
    Pull/Push. The list is rendered as download rows from the JSON route. */
 (function feSyncSnapshots () {

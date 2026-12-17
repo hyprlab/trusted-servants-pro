@@ -235,7 +235,7 @@
       var t = row.querySelector('.day-toggle');
       if (t.checked !== !!e) {
         t.checked = !!e;
-        // Not bubbling: app.js enables the row, but loading isn't an edit.
+        // Not bubbling: admin/forms.js enables the row, but loading isn't an edit.
         t.dispatchEvent(new Event('change'));
       }
     });

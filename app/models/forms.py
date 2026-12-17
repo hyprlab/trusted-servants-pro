@@ -99,7 +99,7 @@ class CustomForm(db.Model):
     submission_roles_csv = db.Column(db.String(200))
     # Optional dynamic background for the public form page. Same dynbg
     # system as Page/SiteSetting surfaces: ``bg_dynamic_key`` is a
-    # catalog key from ``app/dynbg.py`` (None = no dynbg), and
+    # catalog key from ``app/dynbg/catalog.py`` (None = no dynbg), and
     # ``bg_dynbg_config_json`` holds the sibling overlay + custom-colour
     # config (same shape as ``Page.bg_dynbg_config_json``). When unset
     # the form falls through to the site-wide submission-form background.

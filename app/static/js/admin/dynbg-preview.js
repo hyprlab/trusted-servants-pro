@@ -2,7 +2,7 @@
 // Dynamic-background picker, part 2 of 3: the live preview (sample
 // palettes, shades, patterns, positions, noise) and each mode's settings
 // (scope, colors, read and write).
-// Split from app.js; base.html loads the admin/ files in order (_admin_scripts.html).
+// Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 (function dynbgPickerHandler () {
   const dyn = window.tspAdmin.dynbg;
   const {

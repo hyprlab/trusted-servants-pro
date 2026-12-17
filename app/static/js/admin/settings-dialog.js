@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // The Settings dialog: its sections, their lazy frames, saving and the
 // save bar.
-// Split from app.js; base.html loads the admin/ files in order (_admin_scripts.html).
+// Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 (function () {
   const {
     swapPage, closeModal, fetchPage, swapPinned, applySidebarSectionState,

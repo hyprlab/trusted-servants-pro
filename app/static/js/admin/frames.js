@@ -2,7 +2,7 @@
 // Embedded frames talking to the page: the wizards' close messages, the
 // sidebar's custom links, and the File Browser picker with what it fills
 // in (featured image, gallery, page preview image, Markdown image).
-// Split from app.js; base.html loads the admin/ files in order (_admin_scripts.html).
+// Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 (function () {
   const { closeModal, openModal } = window.tspAdmin;
 

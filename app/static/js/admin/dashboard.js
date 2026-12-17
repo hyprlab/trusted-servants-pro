@@ -2,7 +2,7 @@
 // The Dashboard and what polls in the background: widget reorder and
 // masonry, server metrics, who is online, the live attention chips and
 // the version watcher.
-// Split from app.js; base.html loads the admin/ files in order (_admin_scripts.html).
+// Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 (function () {
   const { onEachPage } = window.tspAdmin;
 
@@ -187,7 +187,7 @@
   });
 
   // Dashboard masonry layout. Companion to the CSS-Grid setup in
-  // `.dash-grid` (app.css). The grid uses fine 8px row tracks plus
+  // `.dash-grid` (admin/15-dashboard-setup-icon-picker.css). The grid uses fine 8px row tracks plus
   // `grid-auto-flow: row dense`; here we measure each widget's
   // rendered outer height and assign `grid-row: span N` so the grid
   // engine packs widgets against each other with no awkward gaps

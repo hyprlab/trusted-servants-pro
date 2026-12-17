@@ -152,7 +152,7 @@ def _items(user):
                 }
             )
     # Pending Recovery Contacts submissions — same source + role gate as the
-    # sidebar's pending chip (routes.py builds counts["pending_recovery_contacts"]
+    # sidebar's pending chip (routes/hooks.py builds counts["pending_recovery_contacts"]
     # the same way). Unapproved rows include new listings plus self-service
     # update/removal requests; the verb in the title reflects which.
     if site and getattr(site, "recovery_contacts_enabled", False):

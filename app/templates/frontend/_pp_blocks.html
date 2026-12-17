@@ -35,7 +35,7 @@
   {%- set _ = _styles.append('display: ' ~ _disp) -%}
   {%- if _disp == 'grid' -%}
     {# Grid columns ride on a CSS custom property so the mobile media
-       query in frontend.css can collapse the container to a single
+       query in frontend/page-blocks.css can collapse the container to a single
        column on phones without fighting inline-style specificity.
        Default (two columns) is also encoded as the var() fallback in
        CSS so containers without an explicit grid_columns value still
@@ -102,7 +102,7 @@
   {%- endif -%}
   {# Background / border-color / shadow are emitted as INLINE CSS
      VARIABLES, not direct properties. A global `.block-container`
-     rule in frontend.css reads the variables for the rest state.
+     rule in frontend/page-blocks.css reads the variables for the rest state.
      Direct properties would have inline specificity (1,0,0,0) and
      defeat the `:hover` rules; the variable-driven approach lets
      `.block-container--hover-bg:hover { background-color: ... }`
@@ -135,7 +135,7 @@
       {# border-width emits as a VARIABLE, not a direct property —
          inline `border-width:` has specificity 1,0,0,0 and would
          defeat the `:hover` rule that swaps it (which has 0,0,2,0).
-         The `.block-container` rule in frontend.css reads the var. #}
+         The `.block-container` rule in frontend/page-blocks.css reads the var. #}
       {%- set _ = _styles.append('--block-cont-border-width: ' ~ _bwt ~ 'px ' ~ _bwr ~ 'px ' ~ _bwb ~ 'px ' ~ _bwl ~ 'px') -%}
       {%- if d.border_color -%}
         {%- set _ = _styles.append('--block-cont-border-color: ' ~ (d.border_color|css_color)) -%}
@@ -237,7 +237,7 @@
   {%- elif t == 'toc_sidebar' -%}
     {# Wiki sidebar — sticky list of jump-links built from every
        heading block on the page (collected by `_collect_page_headings`
-       in frontend.py so it walks containers too). Filtered to
+       in frontend/context.py so it walks containers too). Filtered to
        headings <= max_level. #}
     {%- set _max_lvl = (d.max_level if d.max_level else 3) | int -%}
     {%- set _items = (toc_items or []) | selectattr('level', 'le', _max_lvl) | list -%}

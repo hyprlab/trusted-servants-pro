@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Watchtower lists: Show more on ranked lists and the uniques or views
 // toggle.
-// Split from app.js; base.html loads the admin/ files in order (_admin_scripts.html).
+// Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 // ── Expandable rank lists ─────────────────────────────────────────
 // Generic "Show N more" expander for `.wt-rank-list--expandable`.
 // Server pre-renders the full pool; rows past the initial cap carry

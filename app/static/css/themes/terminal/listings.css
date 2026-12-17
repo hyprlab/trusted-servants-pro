@@ -171,7 +171,7 @@ html[data-theme] body[data-fe-theme="terminal"] .fe-faq-body-inner { font-size: 
 
 /* Page-builder containers that carry the admin's dark-mode background or
    border land on the theme panel instead of the old navy defaults.
-   !important: frontend.css applies --tsp-bg-dm / --tsp-border-dm with it. */
+   !important: the frontend stylesheet applies --tsp-bg-dm / --tsp-border-dm with it. */
 html[data-theme="dark"] body[data-fe-theme="terminal"] [style*="--tsp-bg-dm"] { background-color: var(--tm-panel-2) !important; }
 html[data-theme="dark"] body[data-fe-theme="terminal"] [style*="--tsp-border-dm"] { border-color: var(--tm-line) !important; }
 

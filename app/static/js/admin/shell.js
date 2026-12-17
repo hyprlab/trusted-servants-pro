@@ -3,7 +3,7 @@
 // menu and the Hide main sidebar switch, sidebar sections, floating help
 // tooltips and the branding logo preview. It starts window.tspAdmin, the
 // namespace the admin/ files share helpers through.
-// Split from app.js; base.html loads the admin/ files in order (_admin_scripts.html).
+// Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 (function installCsrfFetch() {
   // Auto-attach X-CSRFToken header to all same-origin state-changing fetches.
   const meta = document.querySelector('meta[name="csrf-token"]');

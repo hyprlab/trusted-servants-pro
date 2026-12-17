@@ -6,7 +6,7 @@
   <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
     {# Sidebar navigation. On phones the nav and the panes are two
        screens: the nav is the list, picking a section slides to its
-       pane, and the back button returns (app.js toggles
+       pane, and the back button returns (admin/settings-dialog.js toggles
        .settings-show-pane on the modal). #}
     {% set _settings_nav = [
       ('Account', [
@@ -59,7 +59,7 @@
       </div>
       {# Yellow save bar, at the foot of the section list: shown while any
          pane has unsaved changes (the panes in iframes report theirs);
-         Save commits them all in the background. On a phone app.js moves
+         Save commits them all in the background. On a phone admin/settings-dialog.js moves
          it to the foot of the open pane. #}
       <div class="fe-save-bar settings-save-bar" id="settings-save-bar" hidden>
         <span class="fe-save-bar-msg">Unsaved changes</span>

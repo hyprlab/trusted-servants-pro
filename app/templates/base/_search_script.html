@@ -105,7 +105,7 @@
   if (clearBtn) clearBtn.addEventListener('click', clearSearch);
 
   // Settings-tab results open the Settings modal to a specific tab. Search
-  // results are inserted dynamically, so app.js's static [data-open-modal]
+  // results are inserted dynamically, so admin/page-swap.js's static [data-open-modal]
   // binding doesn't reach them — replicate openModal here (the .settings-tab
   // click handlers themselves are bound to static markup at init, so the
   // tab switch works). Non-admins never receive admin-only tab results, and

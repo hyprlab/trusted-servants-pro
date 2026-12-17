@@ -355,7 +355,7 @@ body[data-fe-theme="sanctuary"] .fe-rc-prefs,
 html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-rc-prefs { border-color: var(--sa-line); border-radius: 14px; }
 body[data-fe-theme="sanctuary"] .fe-rc-prefs legend { font-family: var(--fe-font-heading); font-weight: 500; font-size: 0.98rem; letter-spacing: 0; }
 html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-rc-prefs legend { color: var(--sa-ink); }
-/* Checkbox rows pick up the admin shell's .check panel (app.css); give
+/* Checkbox rows pick up the admin shell's .check panel (the admin stylesheet); give
    them the theme's paper and hairline instead. */
 body[data-fe-theme="sanctuary"] .fe-submission-form label.check {
   background: var(--sa-paper); border-color: var(--sa-line); border-radius: 10px;

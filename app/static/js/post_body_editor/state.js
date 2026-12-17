@@ -108,7 +108,7 @@
 
   // ── Block templates ──────────────────────────────────────────────
   // Each entry shapes the default `data` for a fresh block of that
-  // type. Keep in sync with `_sanitize_blog_block_data` in routes.py
+  // type. Keep in sync with `_sanitize_blog_block_data` in routes/blog_blocks.py
   // so client defaults survive the round-trip.
   const BLOCK_DEFAULTS = {
     paragraph: () => ({ md: '' }),

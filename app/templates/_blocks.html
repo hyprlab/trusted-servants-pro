@@ -352,7 +352,7 @@
     {%- set _has_more = _max_items > 0 and _items|length > _max_items -%}
     {% if _lib and _items %}
     {# `data-lib-block-max` is the *current* visible count managed by
-       app.js; we seed it with max_items so the Load More handler can
+       the inline script below; we seed it with max_items so the Load More handler can
        step through `data-lib-block-step` items at a time. The CSS rule
        on `.block-library-hidden` defaults to display:none — reveal on
        a row happens by clearing that class via JS. #}
@@ -663,7 +663,7 @@
   {% set _ = _styles.append('display: ' ~ _disp) %}
   {% if _disp == 'grid' %}
     {# Grid columns ride on a CSS custom property so the mobile media
-       query in frontend.css can collapse the container to a single
+       query in frontend/page-blocks.css can collapse the container to a single
        column without fighting inline-style specificity. Default
        (two columns) is also encoded as the var() fallback in CSS so
        containers without an explicit grid_columns value still
@@ -748,7 +748,7 @@
      (not direct properties). A global `.block-container` rule reads
      the variables for the rest state. Direct properties would have
      inline specificity 1,0,0,0 and defeat the `:hover` rules below
-     in frontend.css — the variable-driven approach lets hover win. #}
+     in frontend/page-blocks.css — the variable-driven approach lets hover win. #}
   {% if d.bg_color %}{% set _ = _styles.append('--block-cont-bg: ' ~ (d.bg_color|css_color)) %}{% endif %}
   {% if d.get('bg_color_dark') %}{% set _ = _styles.append('--tsp-bg-dm: ' ~ (d.get('bg_color_dark')|css_color)) %}{% endif %}
   {# Border — per-side widths fall back to uniform `border_width` when

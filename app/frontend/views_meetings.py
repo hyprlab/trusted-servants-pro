@@ -24,7 +24,7 @@ from .template_settings import template_css_vars, template_settings
 def index():
     """Public `/` — renders whichever Page the admin designated as the
     homepage (`SiteSetting.homepage_page_id`). The auto-seed in
-    `app/__init__.py::_seed_homepage_page` guarantees this column is
+    `app/setup/seed.py::_seed_homepage_page` guarantees this column is
     populated on every install, so the legacy fallback (placeholder
     page when no homepage is set) should never fire in practice — it
     exists only to keep `/` 200-OK during the brief window before the
@@ -509,7 +509,7 @@ def hyperlist():
     chrome — visitors with screen readers or visual impairments land on
     a page whose entire content is meeting information, organised under
     one ``<h1>`` and a clean ``<h2>`` per day. The template ships its
-    own minimal stylesheet (no frontend.css, no app.css, no JS frameworks)
+    own minimal stylesheet (no frontend or admin stylesheet, no JS frameworks)
     so AT users get a single small payload with no animations, no sticky
     overlays, and no third-party fonts to wait on.
 

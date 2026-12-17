@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Frontend staging sync — outbound client.
 
-The inbound side (the API a peer calls) lives in ``routes.py`` on the
+The inbound side (the API a peer calls) lives in ``app/routes/frontend_sync_api.py`` on the
 ``frontend_sync_bp`` blueprint. This module is the *driving* half: when an
 admin clicks **Pull from peer** or **Push to peer**, these helpers reach
 across to the configured sibling install's API and move the scoped

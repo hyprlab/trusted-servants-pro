@@ -308,9 +308,9 @@ def _render_custom_form(cf, ctx, errors=None, values=None, success_message=None)
 
     # Pull the submission-form template settings off SiteSetting so the
     # CustomForm renders with the operator's chosen variant + dynbg +
-    # width / padding. Mirrors what main.submission_form() builds in
-    # routes.py — kept here so the public form path doesn't depend on
-    # the admin-side helper.
+    # width / padding. Mirrors what frontend.submission_form() builds in
+    # views_submissions.py, kept here so the custom form path doesn't depend on
+    # that view.
     site = ctx.get("site")
     tpl = _template_meta(
         SUBMISSION_FORM_TEMPLATES, (site.frontend_submission_form_template if site else None) or "classic"

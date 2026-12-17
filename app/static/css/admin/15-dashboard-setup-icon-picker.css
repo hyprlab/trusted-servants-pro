@@ -66,7 +66,7 @@
        so the bar reads clean — same treatment as the sidebar nav */
     touch-action: pan-x; -webkit-overflow-scrolling: touch;
     scrollbar-width: none; -ms-overflow-style: none;
-    /* Edge fade = "more to swipe" affordance. The two vars are driven by JS (topActionsSwipeFade in app.js) from the live scroll position, so only the side that actually hides content fades out; at 0px the gradient stop collapses and the mask is fully opaque. */
+    /* Edge fade = "more to swipe" affordance. The two vars are driven by JS (topActionsSwipeFade in js/admin/ui-helpers.js) from the live scroll position, so only the side that actually hides content fades out; at 0px the gradient stop collapses and the mask is fully opaque. */
     --swipe-fade-l: 0px; --swipe-fade-r: 0px; -webkit-mask-image: linear-gradient(to right,
       transparent 0, #000 var(--swipe-fade-l),
       #000 calc(100% - var(--swipe-fade-r)), transparent 100%); mask-image: linear-gradient(to right,
@@ -97,7 +97,7 @@
 
 /* Dashboard widget grid — pseudo-masonry layout. Two columns of 1fr
    each with a fine 8px row track and dense auto-flow; the companion
-   JS (initDashboardMasonry in app.js) measures each widget's rendered
+   JS (initDashboardMasonry in js/admin/dashboard.js) measures each widget's rendered
    height and assigns `grid-row: span N` so widgets pack against each
    other with no awkward gaps when neighbours have very different
    heights. `dense` lets later, shorter widgets back-fill above an

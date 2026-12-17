@@ -225,10 +225,10 @@ THEMES = [
 THEME_DEFAULT_MODE = {t["key"]: t["default_mode"] for t in THEMES if t.get("default_mode")}
 
 # Which light/dark modes draw the utility bar in its admin-chosen colors.
-# The other themes paint it themselves (themes/<key>.css), so Design →
+# The other themes paint it themselves (themes/<key>/), so Design →
 # Header marks the colors as unused there.
 # Themes whose footer shows the Design → Footer background and colors.
-# The others paint the footer themselves (themes/<key>.css, with
+# The others paint the footer themselves (themes/<key>/, with
 # !important), so the admin marks those settings as unused there.
 FOOTER_SURFACE_THEMES = {"classic", "recovery-blue"}
 
@@ -304,7 +304,7 @@ def apply_theme_state(site, state):
 
 def reset_theme_state(site, theme_key):
     """Clear a theme's customisations back to its built-in defaults: drop the
-    override JSON blobs (so the design.py / fonts.py theme defaults take over),
+    override JSON blobs (so the design/ and fonts.py theme defaults take over),
     set the visitor default mode to the theme's preferred one, and restore the
     mega-menu colour columns to their model defaults."""
     site.frontend_design_json = None

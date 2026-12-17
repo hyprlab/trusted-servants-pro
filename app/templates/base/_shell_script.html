@@ -46,7 +46,7 @@
     // it, except on a link or the Close button; its Details button is
     // the way in from the keyboard.
     var modal = document.getElementById('site-alert-modal');
-    // app.js may have closed it already (its [data-close] and Escape
+    // admin/forms.js may have closed it already (its [data-close] and Escape
     // handlers), so this only finishes the job.
     function closeDetails(){
       if (!modal) return;
@@ -101,7 +101,7 @@
   // ── Settings → Security: Two-Factor Authentication enrolment ──────
   // Drives the self-enrolment card. All four endpoints are admin-only and
   // act on the signed-in user; the CSRF header is attached automatically
-  // by the global fetch wrapper in app.js.
+  // by the global fetch wrapper in admin/shell.js.
   (function(){
     const card = document.querySelector('.mfa-card');
     if (!card) return;

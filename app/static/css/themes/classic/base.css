@@ -2,7 +2,7 @@
    THEME · Classic
    Loaded only when SiteSetting.frontend_theme == "classic" (see base.html).
    Scoped to body[data-fe-theme="classic"]; the shared structure lives in
-   frontend.css, which this file refines and never edits.
+   the frontend stylesheet, which this file refines and never edits.
 
    Direction: the original Trusted Servants Pro look, refined. White paper,
    slate ink, the brand blue for action and an amber accent used sparingly
@@ -42,7 +42,7 @@ body[data-fe-theme="classic"] {
   --cl-ui:         var(--fe-font-body, "Inter", system-ui, sans-serif);
   --cl-mono:       ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  /* Legacy variables frontend.css still reads (footer icons, chips,
+  /* Legacy variables the frontend stylesheet still reads (footer icons, chips,
      dynamic backgrounds, list accents). Without these they fall back to
      the old indigo / navy values. */
   --fe-accent:          var(--fe-color-brand, #0b5cff);
@@ -69,7 +69,7 @@ body[data-fe-theme="classic"] {
 }
 
 /* Deep-ink dark companion. Declared on <body> because the per-theme tokens
-   are inline on <body>; frontend.css sets the --fe-dm-* palette on <html>,
+   are inline on <body>; frontend/dark-mode.css sets the --fe-dm-* palette on <html>,
    where those tokens are not visible, so it would fall back to navy. */
 html[data-theme="dark"] body[data-fe-theme="classic"],
 body[data-fe-theme="classic"].fe-frontend-force-dark {
@@ -102,7 +102,7 @@ body[data-fe-theme="classic"].fe-frontend-force-dark {
   --fe-dm-link-hover:     var(--cl-link-dk-hover);
   --fe-dm-code-bg:        rgba(255, 255, 255, 0.07);
   /* Primary buttons stay the brand blue in the dark (white on #0b5cff is
-     about 5:1) instead of frontend.css's darkened navy mix. */
+     about 5:1) instead of the frontend stylesheet's darkened navy mix. */
   --fe-dm-btn-primary-bg:         var(--fe-color-btn-primary-bg, #0b5cff);
   --fe-dm-btn-primary-bg-hover:   var(--fe-color-btn-primary-hover-bg, #0a4fe0);
   --fe-dm-btn-primary-text:       var(--fe-color-btn-primary-text, #ffffff);
@@ -261,18 +261,18 @@ html[data-theme="dark"] body[data-fe-theme="classic"] .fe-nav a.fe-megaparent.me
 
 /* Call-to-action: an ink pill that turns brand blue on hover. */
 body[data-fe-theme="classic"] .fe-nav .fe-nav-cta {
-  margin-left: 10px; padding: 9px 18px !important; /* beats frontend.css's !important padding */
+  margin-left: 10px; padding: 9px 18px !important; /* beats the frontend stylesheet's !important padding */
   border-radius: var(--fe-btn-radius, 999px);
   background: var(--cl-ink); color: var(--cl-paper) !important;
   font-weight: 600; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
 }
 body[data-fe-theme="classic"] .fe-nav .fe-nav-cta:hover {
-  background: var(--fe-color-btn-primary-bg, var(--cl-brand)) !important; /* frontend.css hover is !important */
+  background: var(--fe-color-btn-primary-bg, var(--cl-brand)) !important; /* the frontend stylesheet's hover is !important */
   color: var(--fe-color-btn-primary-text, #fff) !important;
   transform: var(--fe-btn-hover-transform, none);
   box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--cl-brand) 60%, transparent);
 }
-/* frontend.css darkens the CTA to a navy mix with !important. */
+/* The frontend stylesheet darkens the CTA to a navy mix with !important. */
 html[data-theme="dark"] body[data-fe-theme="classic"] .fe-nav .fe-nav-cta {
   background: var(--fe-color-btn-primary-bg, #0b5cff) !important;
   border-color: transparent !important;
@@ -283,7 +283,7 @@ html[data-theme="dark"] body[data-fe-theme="classic"] .fe-nav .fe-nav-cta:hover 
   background: var(--fe-color-btn-primary-hover-bg, #0a4fe0) !important;
   border-color: transparent !important;
 }
-/* The two-bar button stacks its bars (frontend.css shows it as a row
+/* The two-bar button stacks its bars (the frontend stylesheet shows it as a row
    flex, which laid the bars side by side and broke the X). */
 body[data-fe-theme="classic"] .fe-menu-btn {
   flex-direction: column; align-items: center; justify-content: center;
@@ -329,7 +329,7 @@ body[data-fe-theme="classic"] .fe-megamenu-classic-link {
   padding: 8px 10px; border-radius: 8px; font-weight: 500; letter-spacing: -0.005em;
   transition: background-color 140ms var(--cl-ease);
 }
-/* frontend.css turns the hover text #0b5cff, which vanishes on the default
+/* The frontend stylesheet turns the hover text #0b5cff, which vanishes on the default
    blue panel; keep the panel's own text color and tint the row instead. */
 body[data-fe-theme="classic"] .fe-megamenu-classic-link:not(.fe-megamenu-classic-link-colored):hover,
 html[data-theme="dark"] body[data-fe-theme="classic"] .fe-megamenu-classic-link:not(.fe-megamenu-classic-link-colored):hover {
@@ -374,7 +374,7 @@ body[data-fe-theme="classic"] .fe-btn {
               background-color 160ms var(--cl-ease), border-color 160ms var(--cl-ease), color 160ms var(--cl-ease);
 }
 body[data-fe-theme="classic"] .fe-btn:active { transform: translateY(0); }
-/* Dark: primary keeps the brand token instead of frontend.css's navy. */
+/* Dark: primary keeps the brand token instead of the frontend stylesheet's navy. */
 html[data-theme="dark"] body[data-fe-theme="classic"] :is(.fe-btn-primary, .fe-btn-blue, .fe-meeting-card-actions .fe-btn-primary, .fe-mlist-card-action-stack .fe-btn-primary, .fe-hero-cta .fe-btn-primary) {
   background: var(--fe-btn-bg, var(--fe-color-btn-primary-bg, #0b5cff));
   color: var(--fe-btn-text, var(--fe-color-btn-primary-text, #fff));

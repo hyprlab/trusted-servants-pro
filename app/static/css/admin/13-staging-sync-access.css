@@ -497,7 +497,7 @@ h5.block-heading { font-size: var(--fs-sm); font-weight: 600; margin: 12px 0 4px
      the renderer. Default of 6px keeps unedited blocks softly
      rounded (pre-existing behaviour); the admin's slider value
      overrides via the inline custom property when set. The mobile
-     halving lives in frontend.css's media query so admin previews
+     halving lives in frontend/content-pages.css's media query so admin previews
      and public renders behave the same. */
   border-radius: var(--img-radius, 6px);
 }

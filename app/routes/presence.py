@@ -59,7 +59,7 @@ def _track_last_seen(response):
     if not getattr(current_user, "is_authenticated", False):
         return response
     # An agent reading screens through the MCP server isn't the admin
-    # being online (app/mcp.py).
+    # being online (app/mcp/).
     if request.environ.get("tspro.mcp_token_id"):
         return response
     # The definitive "actual page" gate: only a successfully rendered

@@ -23,7 +23,7 @@
    family color, and text on color blocks stays ink.
 
    Tokens: colors, card and button borders, radii and fonts come from the
-   design tokens (app/design.py, app/fonts.py) and are read through var();
+   design tokens (app/design/, app/fonts.py) and are read through var();
    this file adds the hard shadows, the family palette and the layout of the
    chrome. !important is used only to beat inline styles or unscoped
    Recovery Blue rules, and says why.
@@ -69,7 +69,7 @@ body[data-fe-theme="neobrutal"] {
      with it, in section 4, so it resolves against the right family. */
   --nb-fam:      var(--nb-yellow);
 
-  /* Shared frontend.css aliases, pointed at the theme so Recovery Blue's
+  /* Shared frontend stylesheet aliases, pointed at the theme so Recovery Blue's
      defaults (blue accents, slate text, hairline borders) don't leak. */
   --fe-ink:             var(--nb-text);
   --fe-ink-muted:       var(--nb-muted);
@@ -86,7 +86,7 @@ body[data-fe-theme="neobrutal"] {
 }
 
 /* Dark mode. Defined on <body> (not <html>) so the inline design tokens are
-   visible; frontend.css's <html>-level dark vars would otherwise resolve to
+   visible; frontend/dark-mode.css's <html>-level dark vars would otherwise resolve to
    Recovery Blue navy. */
 html[data-theme="dark"] body[data-fe-theme="neobrutal"] {
   --nb-canvas:   var(--fe-color-surface-dark, #131118);
@@ -175,10 +175,10 @@ body[data-fe-theme="neobrutal"] [style*="--block-cont-bg: #f4f7fb"] {
   background-color: var(--nb-canvas-2); /* Recovery Blue's stock light panel */
 }
 html[data-theme="dark"] body[data-fe-theme="neobrutal"] [style*="--tsp-bg-dm: #0b1026"] {
-  background-color: var(--nb-canvas) !important; /* beats frontend.css !important */
+  background-color: var(--nb-canvas) !important; /* beats the frontend stylesheet's !important */
 }
 html[data-theme="dark"] body[data-fe-theme="neobrutal"] [style*="--tsp-bg-dm: #131a33"] {
-  background-color: var(--nb-panel) !important; /* beats frontend.css !important */
+  background-color: var(--nb-panel) !important; /* beats the frontend stylesheet's !important */
 }
 
 
@@ -299,7 +299,7 @@ html[data-theme="dark"] body[data-fe-theme="neobrutal"] .fe-utility-bar:not(.is-
   box-shadow: inset 0 -1px 0 rgba(246, 241, 228, 0.16);
 }
 body[data-fe-theme="neobrutal"] .fe-utility-bar.is-live {
-  background: var(--nb-yellow); color: var(--nb-ink) !important; /* frontend.css sets this with !important */
+  background: var(--nb-yellow); color: var(--nb-ink) !important; /* the frontend stylesheet sets this with !important */
   box-shadow: inset 0 -3px 0 var(--nb-ink);
 }
 html[data-theme="dark"] body[data-fe-theme="neobrutal"] .fe-utility-bar.is-live {
@@ -401,7 +401,7 @@ body[data-fe-theme="neobrutal"] .fe-th-nav-link[href*="donat"]        { --nb-fam
 body[data-fe-theme="neobrutal"] .fe-th-nav-link:not(.fe-th-nav-cta):hover,
 body[data-fe-theme="neobrutal"] .fe-th-nav-link:not(.fe-th-nav-cta).mega-active {
   background: var(--nb-fam);
-  color: var(--fe-color-nav-link-hover, var(--nb-ink)) !important; /* beats the dark-mode nav color in frontend.css */
+  color: var(--fe-color-nav-link-hover, var(--nb-ink)) !important; /* beats the dark-mode nav color in the frontend stylesheet */
   border-color: var(--nb-ink);
   box-shadow: var(--nb-sh-xs) var(--nb-drop-btn);
   transform: translate(-1px, -1px);
@@ -519,7 +519,7 @@ body[data-fe-theme="neobrutal"] .fe-megamenu-backdrop { background: rgba(18, 18,
 
 /* Every button: a thick ink outline, uppercase Space Grotesk, a hard shadow,
    a lift on hover and a press on click. The html[data-theme] + .frontend-body
-   prefix outranks frontend.css's dark-mode button rules. */
+   prefix outranks the frontend stylesheet's dark-mode button rules. */
 html[data-theme] body[data-fe-theme="neobrutal"].frontend-body :is(.fe-btn, .fe-th-nav-cta, .btn,
   .fe-submission-submit, .fe-recovery-btn) {
   font-family: var(--fe-font-body); font-weight: var(--fe-btn-weight, 700);
@@ -727,7 +727,7 @@ body[data-fe-theme="neobrutal"] :is(.fe-meeting-detail-card, .fe-meeting-extende
   transform: none; box-shadow: var(--nb-sh) var(--nb-drop);
   border-color: var(--nb-line);
 }
-/* Card text in dark mode follows the panel (frontend.css pins slate). */
+/* Card text in dark mode follows the panel (the frontend stylesheet pins slate). */
 html[data-theme="dark"] body[data-fe-theme="neobrutal"] :is(.fe-meeting-sched, .fe-event-summary,
   .fe-feature-body, .fe-feature-card p, .fe-faq-body-inner, .fe-inclusion-body, .fe-mlist-card-desc,
   .fe-events-card-summary, .fe-library-item-summary, .fe-announcements-card-fulltext) {

@@ -449,7 +449,7 @@ class PasswordResetToken(db.Model):
 
 
 class McpToken(db.Model):
-    """An access token for the built-in MCP server (``app/mcp.py``).
+    """An access token for the built-in MCP server (``app/mcp/``).
 
     Each token belongs to one admin and acts as that admin: an agent's
     change is posted through the same Web Frontend forms the admin would

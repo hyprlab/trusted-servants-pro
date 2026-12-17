@@ -2,7 +2,7 @@
 // Files in forms and the File Browser: the meeting dialog's library and file
 // rows, upload, rename and select in the File Browser, a file's own view,
 // and the flash messages fading out.
-// Split from app.js; base.html loads the admin/ files in order (_admin_scripts.html).
+// Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 (function () {
   const { onEachPage } = window.tspAdmin;
 

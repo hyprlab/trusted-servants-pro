@@ -63,7 +63,7 @@ def _finalize_login(user, ip, next_url):
     session.permanent = True
     login_user(user, remember=True)
     # Stamp `last_seen_at` here (in addition to the throttled after_request
-    # hook in routes.py::_track_last_seen) so the user shows up in the
+    # hook in app/routes/presence.py::_track_last_seen) so the user shows up in the
     # Currently-Online widget on the very next 5-second poll — even when the
     # post-login redirect's GET lands on a non-page response the request
     # tracker skips, or the visitor closes the tab before it resolves.

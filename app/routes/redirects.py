@@ -52,7 +52,7 @@ def frontend_redirects():
     """Central redirects control panel. Two sections:
 
     1. **Manual redirects** (`UrlRedirect`) — admin-curated path → URL
-       mappings; the public `_url_redirect_handler` (in `__init__.py`)
+       mappings; the public `_url_redirect_handler` (in `app/setup/request_hooks.py`)
        walks this table on every incoming request and 301s on match.
     2. **Auto-logged slug renames** (`EntitySlugHistory`) — appended
        whenever a published post / story / blog / meeting / page slug

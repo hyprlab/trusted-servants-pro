@@ -46,7 +46,7 @@
 
   // Inside Settings the sidebar's save bar shows these changes and saves
   // them (saveAll); this page's own bar is only for the page on its own.
-  // (Looked up when used: app.js, which defines it, loads after this.)
+  // (Looked up when used: admin/controls.js, which defines it, loads after this.)
   const NO_PANE = { attached: false, dirty() {} };
   const pane = { get attached(){ return (window.tspSettingsPane || NO_PANE).attached; },
                  dirty(...a){ (window.tspSettingsPane || NO_PANE).dirty(...a); } };

@@ -523,7 +523,7 @@ html.fe-wide-flip main.content { view-transition-name: tsp-content; }
   .topbar h1 .mtype-chip { margin-left: auto; }
 
   /* Settings modal on phones: the section list and the active pane
-     are two screens that slide past each other. app.js adds
+     are two screens that slide past each other. js/admin/settings-dialog.js adds
      .settings-show-pane when a section is picked; the back button in
      the pane head removes it. */
   #settings-modal .modal-panel { position: relative; }

@@ -16,7 +16,7 @@
     // Light or dark before the first paint: the account's choice
     // (data-theme-pref); signed out, or not chosen yet, what this browser
     // last used (older theme names map to light or dark), else the
-    // device. app.js keeps it in step after that.
+    // device. admin/shell.js keeps it in step after that.
     (function () {
       var root = document.documentElement, pref = root.getAttribute('data-theme-pref'), t = null;
       if (!pref) {
@@ -86,7 +86,7 @@
     } catch(e){}
     // Collapsed sidebar sections — hide them via an injected stylesheet
     // BEFORE the sidebar paints, so a section the user collapsed doesn't
-    // flash open then snap shut on every page load. app.js removes this
+    // flash open then snap shut on every page load. admin/shell.js removes this
     // preload <style> once it takes over (so toggling stays live).
     try {
       var sc = localStorage.getItem('tsp-sidebar-collapsed');

@@ -15,7 +15,7 @@
    emitted inline on <body> (Site → Design). Dark-mode variants are derived
    from those tokens with color-mix() into --au-* properties on <body>, then
    re-pointed onto the token names for the subtree (body > *), so shared
-   frontend.css rules that read a token get the dark value too.
+   frontend stylesheet rules that read a token get the dark value too.
 
    Selector prefixes used below:
      body[data-fe-theme="modern-dark"]                    tokens only
@@ -76,7 +76,7 @@ body[data-fe-theme="modern-dark"] {
   --au-horizon:     linear-gradient(90deg, transparent, #2dd4bf 22%, #38bdf8 50%, #8b5cf6 78%, transparent);
   --au-ease:        cubic-bezier(0.2, 0.7, 0.2, 1);
 
-  /* Shared legacy variables that frontend.css still reads. */
+  /* Shared legacy variables that the frontend stylesheet still reads. */
   --fe-ink:         var(--au-ink);
   --fe-ink-muted:   var(--au-ink-2);
   --fe-ink-soft:    var(--au-ink-3);
@@ -143,7 +143,7 @@ html:not([data-theme="dark"]) body[data-fe-theme="modern-dark"].fe-footer-force-
   --fe-accent:      var(--au-brand);
   --fe-recovery-blue:   var(--au-brand);
   --fe-recovery-blue-2: var(--au-brand);
-  /* Shared dark palette (frontend.css), re-resolved on <body> so it reads
+  /* Shared dark palette (frontend/dark-mode.css), re-resolved on <body> so it reads
      this theme's tokens instead of the navy defaults set on <html>. */
   --fe-dm-page-bg:      var(--fe-color-surface-dark, #07081a);
   --fe-dm-surface:      var(--au-card);

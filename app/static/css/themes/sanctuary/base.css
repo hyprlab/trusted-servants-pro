@@ -12,7 +12,7 @@
    soft sage and clay washes behind heroes. The dark mode is "candlelit":
    deep warm brown with cream text and glowing clay, never navy.
 
-   Colors come from the design tokens (app/design.py THEME_DEFAULTS) through
+   Colors come from the design tokens (app/design/theme_defaults.py THEME_DEFAULTS) through
    the --sa-* aliases below, so the admin's Design page overrides still
    apply. Dark values are derived from the same tokens where a dark token
    exists; the rest are fixed warm values.
@@ -74,7 +74,7 @@ body[data-fe-theme="sanctuary"] {
   /* Paper grain (SVG fractal noise), multiplied over the canvas. */
   --sa-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.24 0 0 0 0 0.15 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
-  /* Legacy and shared variables that frontend.css still reads directly
+  /* Legacy and shared variables that the frontend stylesheet still reads directly
      (footer icons, quick cards, dynbg fallbacks, slate text colors). */
   --fe-accent:          var(--sa-sage);
   --fe-accent-2:        var(--sa-clay);
@@ -114,7 +114,7 @@ html[data-theme="dark"] body[data-fe-theme="sanctuary"] {
   --sa-shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.3), 0 26px 50px -22px rgba(0, 0, 0, 0.7);
   --sa-leaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 16'%3E%3Cpath d='M0 8h46M74 8h46' stroke='%23f3e8d2' stroke-opacity='.2' stroke-width='1'/%3E%3Cpath d='M51 9c4-6 12-7 18-5-3 6-11 9-18 5z' fill='%23d79a72'/%3E%3Cpath d='M51 9c6-1 11-3 15-6' stroke='%231e1a14' stroke-width='.8' fill='none'/%3E%3C/svg%3E");
 
-  /* Shared dark palette (frontend.css) re-pointed at the warm values. */
+  /* Shared dark palette (frontend/dark-mode.css) re-pointed at the warm values. */
   --fe-dm-page-bg:        var(--sa-paper);
   --fe-dm-bg:             var(--sa-paper);
   --fe-dm-surface:        var(--sa-card);
@@ -213,7 +213,7 @@ html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-dynbg-host {
 
 /* Page-builder container panels: the dark colors auto-derived from a cool
    light panel come out navy; keep dark panels on the warm secondary card
-   and hairline. !important matches frontend.css's per-block dark rules. */
+   and hairline. !important matches the frontend stylesheet's per-block dark rules. */
 html[data-theme="dark"] body[data-fe-theme="sanctuary"] [style*="--tsp-bg-dm"] {
   background-color: var(--sa-card-2) !important;
 }
@@ -396,7 +396,7 @@ body[data-fe-theme="sanctuary"] .fe-megamenu-themed .fe-megamenu-search {
 }
 
 /* ===== Buttons ============================================================
-   Light mode is fully token-driven (frontend.css). Dark mode would turn the
+   Light mode is fully token-driven (the frontend stylesheet). Dark mode would turn the
    primary into a navy mix; keep the admin's primary instead. */
 html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-btn-primary,
 html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-meeting-card-actions .fe-btn-primary,

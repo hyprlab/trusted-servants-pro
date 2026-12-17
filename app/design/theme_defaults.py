@@ -218,7 +218,7 @@ THEME_DEFAULTS = {
     # violet hover edge. Defaults to dark mode (see THEMES); the light
     # values are the "daylight" counterpart on a pale lavender canvas.
     # The aurora light, glass and type live in
-    # static/css/themes/modern-dark.css, which reads these tokens.
+    # static/css/themes/modern-dark/, which reads these tokens.
     "modern-dark": {
         "color_brand": "#7c6cf2",
         "color_accent": "#0f766e",
@@ -305,7 +305,7 @@ THEME_DEFAULTS = {
     # Near-black HUD canvas, neon cyan signal + magenta accent, zero
     # radius. Defaults to dark mode; light mode is pale blueprint paper.
     # Chamfered panels, corner brackets, grid and scanlines live in
-    # static/css/themes/cyberpunk.css.
+    # static/css/themes/cyberpunk/.
     "cyberpunk": {
         "color_brand": "#00eaff",
         "color_accent": "#ff2d95",
@@ -386,7 +386,7 @@ THEME_DEFAULTS = {
     # A printed-book feel: cream paper canvas, sage-green brand, clay
     # accent, olive-ink text, Lora headings, soft rounded cards with warm
     # low shadows and hairline borders. Defaults to light mode; the dark
-    # companion ("candlelit" warm brown) is in themes/sanctuary.css.
+    # companion ("candlelit" warm brown) is in themes/sanctuary/base.css.
     "sanctuary": {
         "color_brand": "#56735c",
         "color_accent": "#9e5536",
@@ -637,9 +637,9 @@ THEME_DEFAULTS = {
     },
 }
 # Dark footer colors (Design → Footer). The same defaults in every theme:
-# they are the values frontend.css hard-coded before they were settings,
+# they are the values the frontend stylesheet hard-coded before they were settings,
 # and only the Classic and Recovery Blue footers read them (the other
-# themes paint their footer in themes/<key>.css).
+# themes paint their footer in themes/<key>/).
 FOOTER_DARK_DEFAULTS = {
     "color_footer_dark_bg": "#0b1026",
     "color_footer_dark_line": "#1f2a44",

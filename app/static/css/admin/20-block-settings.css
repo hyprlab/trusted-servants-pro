@@ -324,7 +324,7 @@ input.page-typo-color-text.is-invalid {
 }
 .be-body .be-pad-cell-wrap > .be-pad-cell-unit-sel:focus-visible,
 .be-body .be-pad-cell-wrap > .be-pad-cell-unit-sel:hover { color: var(--text); }
-/* A length (block_editor.js lengthField): the amount-and-unit chip,
+/* A length (block_editor/controls.js lengthField): the amount-and-unit chip,
    then a slider over the unit's range. */
 .be-length { display: flex; align-items: center; gap: var(--gap-sm); }
 .be-length > .be-pad-cell-wrap { flex: none; }
@@ -375,7 +375,7 @@ input.page-typo-color-text.is-invalid {
 .be-grid-track-select { width: 100%; }
 /* Live proportion preview — flex segments scale to each track's
    relative weight (1fr → 1, 200px → 2, auto → 1, etc. — see
-   trackWeight in block_editor.js). Each segment shows its raw value
+   trackWeight in block_editor/container_body.js). Each segment shows its raw value
    in a monospace caption so the admin can verify the mapping. */
 .be-grid-preview {
   display: flex; gap: var(--gap-2xs);

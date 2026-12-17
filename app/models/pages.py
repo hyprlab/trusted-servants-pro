@@ -282,7 +282,7 @@ class Page(db.Model):
     bg_color_dark = db.Column(db.String(16))
     bg_color_dark_mode = db.Column(db.String(16), nullable=False, default="same")
     # Optional dynamic backdrop layered over the page bg. Stores a
-    # catalog key from app/dynbg.py (None = no dynbg). When set, the
+    # catalog key from app/dynbg/catalog.py (None = no dynbg). When set, the
     # public renderer paints it as the bottom-most layer, with the
     # uploaded image (if any) and content stacking on top via
     # standard z-index. Mixes cleanly with `bg_image_filename` —
@@ -317,7 +317,7 @@ class Page(db.Model):
     section_gap = db.Column(db.Integer, nullable=False, default=32)
     # Vertical margin around `.block` elements (containers, blog
     # cards, etc.). The global `.block { margin: 12px 0 }` rule in
-    # app.css is the source of inter-block whitespace; this column
+    # admin/13-staging-sync-access.css is the source of inter-block whitespace; this column
     # overrides via a CSS custom property scoped to the article so
     # blocks can sit fully flush (e.g. a hero pinned to the header
     # with no gap above) when set to 0.
@@ -334,7 +334,7 @@ class Page(db.Model):
     subheading_font = db.Column(db.String(64))
     # Per-page Open Graph overrides. Empty / unset values fall back to
     # the site-wide ``frontend_og_*`` defaults at render time (handled
-    # in ``frontend.py::page_detail`` via the ``_page_og`` helper).
+    # in ``frontend/views_pages.py::page_detail`` via the ``_page_og`` helper).
     # ``og_image_filename`` is the UUID-prefixed name in UPLOAD_FOLDER;
     # the public serve route is ``/page-og-image/<page_id>``.
     og_title = db.Column(db.String(200))

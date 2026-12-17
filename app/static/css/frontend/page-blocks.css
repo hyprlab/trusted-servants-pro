@@ -40,7 +40,7 @@
   box-shadow: 0 12px 28px var(--btn-shadow-color, transparent);
 }
 
-/* (admin button-block editor styles live in app.css alongside .be-*) */
+/* (admin button-block editor styles live in admin/20-block-settings.css alongside .be-*) */
 
 /* ===== Container block (admin-authored nested layout primitive) =====
    Inline styles handle layout / spacing / colours / borders / radius

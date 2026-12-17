@@ -7,7 +7,7 @@ new security signals on top (failed-login analytics, suspicious-IP
 detection, IP banning, system-metrics summary), and exposes admin
 actions that close the loop on whatever the dashboard surfaces.
 
-This module is the data layer. The route layer (``routes.py``) is a
+This module is the data layer. The route layer (``app/routes/watchtower*.py``) is a
 thin shim — it calls in here, packages the dict into a template
 context, and renders. Templates live under ``templates/watchtower/``.
 

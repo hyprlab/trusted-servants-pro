@@ -21,7 +21,7 @@ Adding a new preset is two changes:
 
   1. Append an entry to ``CATALOG`` in catalog.py.
   2. Add the matching ``.fe-dynbg-<key>`` rule (and dark-mode twin)
-     to ``app/static/css/frontend.css``.
+     to ``app/static/css/dynbg.css``.
 
 The picker UI (``_dynbg_picker.html`` macro) reads ``CATALOG`` on
 each render, so a new preset shows up everywhere the picker is

@@ -2,7 +2,7 @@
 // Dynamic-background picker, part 1 of 3: the modal's lookups, the
 // preset grid, per-preset knobs, tone, texture and overlay controls.
 // The parts share their helpers and state through window.tspAdmin.dynbg.
-// Split from app.js; base.html loads the admin/ files in order (_admin_scripts.html).
+// Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 
 // ── Dynamic-background picker (shared admin modal) ─────────────────
 //
@@ -36,7 +36,7 @@
   const setNoiseIntensity = (...args) => dyn.setNoiseIntensity(...args);
 
   // Lazy DOM lookup. The modal markup lives near the bottom of
-  // <body> — AFTER the <script src="app.js"> tag — so caching at
+  // <body> — AFTER the admin <script> tags — so caching at
   // script-load time would resolve to null. Every reference is
   // re-fetched inside the click handlers so the IIFE is order-
   // independent.
@@ -81,8 +81,8 @@
   // 1-3; the pattern preset uses all five (three inks + backdrop pair).
   const SLOTS = [1, 2, 3, 4, 5, 6];
   // The `*-classic` catalog entries are the pre-rework recipes kept
-  // under their own keys (see the "Classic recipes" block in
-  // app/dynbg.py). They render the same inner shape as the preset they
+  // under their own keys (see the classic entries in
+  // app/dynbg/catalog.py). They render the same inner shape as the preset they
   // mirror, so anything keyed off the SHAPE — random positions, the
   // knob-row legend — resolves through the family, while anything keyed
   // off the ENTRY (caps, catalog lookups, saved values) keeps the real

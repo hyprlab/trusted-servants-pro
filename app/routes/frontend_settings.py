@@ -216,7 +216,7 @@ def frontend_caching_thumbnails_clear():
     return redirect(url_for("main.frontend_caching"))
 
 
-# ── Agent access (built-in MCP server, app/mcp.py) ───────────────────
+# ── Agent access (built-in MCP server, app/mcp/) ─────────────────────
 
 
 def _mcp_endpoint_url(s):

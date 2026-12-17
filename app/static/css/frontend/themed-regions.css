@@ -3,7 +3,7 @@
    (modern-dark, cyberpunk, sanctuary, terminal).
    This block carries only LAYOUT + behaviour (sticky, responsive, the
    hamburger → dropdown, the mega-menu grid). Each theme's *skin* (colours,
-   glass, glow, type) lives in static/css/themes/<key>.css scoped to
+   glass, glow, type) lives in static/css/themes/<key>/ scoped to
    body[data-fe-theme="<key>"]. Colours here resolve through the design
    tokens so an unskinned themed header still renders legibly.
    ======================================================================== */

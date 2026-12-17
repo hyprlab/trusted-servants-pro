@@ -388,7 +388,7 @@ html[data-theme="dark"] .fe-meeting-detail-alert {
 }
 
 /* ── "Submit an announcement or event" affordances ──────────────────
-   Two surfaces share the URL resolved by `frontend.py::_submission_link`
+   Two surfaces share the URL resolved by `app/frontend/views_events.py::_submission_link`
    (admin override, else the built-in submission form while it's
    enabled); both render nothing when that resolves empty.
 

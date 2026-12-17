@@ -2,7 +2,7 @@
 
 /* Hero: a flat poster. Yellow (the accent token) in light mode, the night
    canvas in dark, with a graph-paper grid and outlined shapes scattered to
-   the edges. Shape positions come per request from design.py
+   the edges. Shape positions come per request from app/design/css_vars.py
    (neobrutal_hero_css_vars) and are pulled toward the edges here so the
    headline stays clear. */
 body[data-fe-theme="neobrutal"] .fe-hero {

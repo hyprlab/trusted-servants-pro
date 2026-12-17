@@ -36,7 +36,7 @@ def watchtower_ban_ip():
             return jsonify(ok=False, error="Provide an IP to block."), 400
         flash("Provide an IP to block.", "danger")
         return redirect(url_for("main.watchtower_access"))
-    # Guard the admin's own IP. The block gate in create_app() is
+    # Guard the admin's own IP. The block gate in app/setup/request_hooks.py is
     # unconditional — it 403s every inbound request from a blocked IP
     # ahead of routing, with no exemption for signed-in admins — so
     # banning the address you're currently browsing from locks you out

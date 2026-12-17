@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Dynamic-background picker, part 3 of 3: painting trigger chips, wiring
 // the modal, opening it from a trigger, and the window.dynbg* helpers.
-// Split from app.js; base.html loads the admin/ files in order (_admin_scripts.html).
+// Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 (function dynbgPickerHandler () {
   const dyn = window.tspAdmin.dynbg;
   const {
@@ -193,7 +193,7 @@
   // by a normal page load showed a washed-out brand-default chip (and,
   // for a randomised palette, nothing at all) until the admin opened
   // the picker once. The chips the page builder draws in JS
-  // (block_editor.js) have always gone through decorateThumb and
+  // (block_editor/) have always gone through decorateThumb and
   // therefore looked right, which is exactly the mismatch this closes:
   // same painter, same result, wherever the trigger came from.
   //

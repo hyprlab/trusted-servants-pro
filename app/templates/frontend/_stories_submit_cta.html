@@ -3,7 +3,7 @@
    button sits at the top of the page where visitors expect it.
 
    Renders nothing when ``submit_url`` is empty — the resolver in
-   ``frontend.py::_resolve_form_link`` returns None for unset / deleted
+   ``frontend/views_stories_blog.py::_resolve_form_link`` returns None for unset / deleted
    / disabled targets, so the CTA cleanly hides without each variant
    needing its own guard.
 

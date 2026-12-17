@@ -129,14 +129,14 @@
 <script>
   window.tspUser = { role: "{{ current_user.role if current_user.is_authenticated else '' }}" };
 </script>
-{# Notifications modal — included before app.js so its data-close /
+{# Notifications modal — included before the admin scripts so its data-close /
    data-open-modal handlers are bound at init like every other modal.
    This sits outside the authenticated-only chrome (it renders on the
    login page too), so guard on is_authenticated before calling
    can_edit() — current_user is Anonymous there. #}
 {% if current_user.is_authenticated and current_user.can_edit() %}{% include "_notifications_modal.html" %}{% endif %}
 {% include "_confirm_modal.html" %}
-{# The filter sidebar on a phone (app.js initSideFold): the Filters
+{# The filter sidebar on a phone (admin/controls.js initSideFold): the Filters
    button that sits beside the search, and the icon for each in-use
    filter's chip. #}
 <template id="fb-side-fold-tpl">
@@ -144,7 +144,7 @@
   <span class="fb-side-chip-x">{{ icon('x') }}</span>
 </template>
 {# A dialog opened from Settings becomes a page beside the section
-   (app.js settingsSubpages): the back button labeled with the page it
+   (admin/controls.js settingsSubpages): the back button labeled with the page it
    returns to, and on a phone, where the page covers the Settings head,
    a close button. #}
 <template id="settings-sub-tpl">

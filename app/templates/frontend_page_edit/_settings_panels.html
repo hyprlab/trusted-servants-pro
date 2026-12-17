@@ -349,7 +349,7 @@
               if (picked) picked.value = '';
               if (pickedLabel) { pickedLabel.hidden = true; pickedLabel.textContent = ''; }
             });
-            // app.js hands the File Browser pick here.
+            // admin/frames.js hands the File Browser pick here.
             window.tspPageOgPicked = function (item) {
               if (!item || !picked) return;
               picked.value = item.id;

@@ -84,7 +84,7 @@
   btn.addEventListener('click', function () {
     // Open the modal via the project's standard pattern: add `open`
     // and clear `aria-hidden`. The global modal-dismiss handlers in
-    // app.js handle backdrop / × close via the `data-close` attribute.
+    // admin/forms.js handle backdrop / × close via the `data-close` attribute.
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('modal-open');

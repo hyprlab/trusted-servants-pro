@@ -44,7 +44,7 @@ FONTS = [
         "kind": "mono",
     },
     {
-        # Self-hosted geometric sci-fi display (see @font-face in app.css).
+        # Self-hosted geometric sci-fi display (@font-face in admin/01-base.css).
         # The Cyberpunk theme's big-headline face.
         "key": "orbitron",
         "name": "Orbitron",
@@ -52,7 +52,7 @@ FONTS = [
         "kind": "display",
     },
     {
-        # Self-hosted squared techno UI face (see @font-face in app.css).
+        # Self-hosted squared techno UI face (@font-face in admin/01-base.css).
         # The Cyberpunk theme's heading / nav / mega-menu face.
         "key": "chakra-petch",
         "name": "Chakra Petch",
@@ -60,7 +60,7 @@ FONTS = [
         "kind": "display",
     },
     {
-        # Self-hosted warm humanist serif (see @font-face in app.css).
+        # Self-hosted warm humanist serif (@font-face in admin/01-base.css).
         # The Sanctuary theme's heading face.
         "key": "lora",
         "name": "Lora",
@@ -68,7 +68,7 @@ FONTS = [
         "kind": "serif",
     },
     {
-        # Self-hosted heavy grotesque display (see @font-face in app.css).
+        # Self-hosted heavy grotesque display (@font-face in admin/01-base.css).
         # The Neobrutal theme's chunky heading / nav / button face.
         "key": "archivo-black",
         "name": "Archivo Black",
@@ -76,7 +76,7 @@ FONTS = [
         "kind": "display",
     },
     {
-        # Self-hosted variable monospace (see @font-face in app.css).
+        # Self-hosted variable monospace (@font-face in admin/01-base.css).
         # The Terminal theme's face, the same on every OS.
         "key": "jetbrains-mono",
         "name": "JetBrains Mono",
@@ -85,7 +85,7 @@ FONTS = [
     },
     {
         # Self-hosted grotesque with quirky details (see @font-face in
-        # app.css). The Neobrutal theme's body and UI face.
+        # admin/01-base.css). The Neobrutal theme's body and UI face.
         "key": "space-grotesk",
         "name": "Space Grotesk",
         "stack": "'Space Grotesk', 'Inter', system-ui, sans-serif",

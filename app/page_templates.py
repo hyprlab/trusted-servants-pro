@@ -2,7 +2,7 @@
 """The Page templates admin: every kind of generated public page, grouped
 by the part of the site it belongs to, with what its studio needs.
 
-Each kind names its layout catalog (in app/frontend.py), the column that
+Each kind names its layout catalog (in app/frontend/layouts.py), the column that
 stores the chosen layout, the save route that takes the layout and page
 settings in one post, the ``frontend_template_settings_json`` kind its
 Appearance settings are stored under, the SiteSetting prefixes of its
@@ -229,7 +229,7 @@ _VAR_FOR = {
     "heading_size": "--tpl-heading-size",
     "body_size": "--tpl-body-size",
 }
-# Typography every layout takes, through the generic rules in frontend.css
+# Typography every layout takes, through the generic rules in frontend/page-blocks.css
 # (the printable list has its own stylesheet and takes none of them).
 _TYPE_GENERIC = {
     "heading_font",
@@ -266,7 +266,7 @@ def appearance_support(kind, layout):
         out.add("dynbg")
     if kind in _VARS_FED:
         if kind in ("meeting", "event"):
-            # Their layouts are styled from frontend.css, which reads all five.
+            # Their layouts are styled from the frontend stylesheet, which reads all five.
             out |= set(_VAR_FOR)
         else:
             out |= {k for k, var in _VAR_FOR.items() if var in src}

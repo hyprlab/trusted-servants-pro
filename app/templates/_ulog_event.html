@@ -3,7 +3,7 @@
    (/api/user-log-events) so the markup stays in one place.
 
    The macro is imported here rather than inherited from the including
-   template because routes.py renders this partial standalone for the
+   template because routes/watchtower_actions.py renders this partial standalone for the
    pagination API — an import in access.html alone would leave the
    fetched pages with an undefined name. #}
 {% from "watchtower/_ip_cell.html" import ip_cell %}

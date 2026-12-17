@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Ordering and saving lists: drag to reorder, the toast, the Save order
 // buttons and save bar, and inline saves in a file's edit panel.
-// Split from app.js; base.html loads the admin/ files in order (_admin_scripts.html).
+// Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 (function () {
   // Drag-and-drop reorder for .file-list-sortable
   // Works with <ul><li>, <tbody><tr>, or any parent with direct-child

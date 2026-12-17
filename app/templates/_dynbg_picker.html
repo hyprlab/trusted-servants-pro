@@ -136,7 +136,7 @@
              block's REAL keys (see dynbg.normalize_mode) — an earlier
              `_mb.intensity` was a key that no longer exists, so every
              trigger on every page printed a bare "% intensity" with no
-             number. The JS painter in app.js (paintTrigger) builds the
+             number. The JS painter in admin/dynbg-modal.js (paintTrigger) builds the
              same line; keep the two in step. #}
           {%- if _mb.sat != 100 -%}{%- set _ = _mbits.append(_mb.sat ~ '% sat') -%}{%- endif -%}
           {%- if _mb.bright != 100 -%}{%- set _ = _mbits.append(_mb.bright ~ '% bright') -%}{%- endif -%}

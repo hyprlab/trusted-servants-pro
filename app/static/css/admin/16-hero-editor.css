@@ -41,7 +41,7 @@
    layout the public renderer produces. `!important` defeats any
    admin-context cascade that might otherwise reset text-align. */
 /* Deliberately NO width / max-width here. The public hero sizes this box
-   by the same cascade the preview inherits from frontend.css — the
+   by the same cascade the preview inherits from the frontend stylesheet — the
    container token's max-width (1400px by default), shrink-to-fit to its
    content as a flex item. Pinning it to a number got that wrong twice:
    `width: 100%` squeezed it to the frame, and 820px (the `.fe-hero-inner`

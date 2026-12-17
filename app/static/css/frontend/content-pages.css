@@ -421,7 +421,7 @@ html[data-theme="dark"] .fe-pp-bg-tile {
    on a busy bg, they wrap it in a Container block and set the
    background / border / radius via the container's settings panel. */
 
-/* (admin page-bg + page-typo styles live in app.css) */
+/* (admin page-bg + page-typo styles live in admin/20-block-settings.css) */
 
 /* ===== Pages: per-page typography overrides + alignment ===== */
 .fe-pp-title {
@@ -526,5 +526,5 @@ html[data-theme="dark"] .fe-pp {
 }
 
 /* ===== Admin: typography editor ===== */
-/* (page-typo admin styles moved to app.css) */
+/* (page-typo admin styles live in admin/20-block-settings.css) */
 

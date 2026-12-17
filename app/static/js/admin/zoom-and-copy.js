@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Secrets and Zoom: password reveal, copy buttons, the guided Zoom
 // launcher, its image lightbox, Retrieve code (OTP) and show-more text.
-// Split from app.js; base.html loads the admin/ files in order (_admin_scripts.html).
+// Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 (function () {
   const { closeModal, openModal } = window.tspAdmin;
 

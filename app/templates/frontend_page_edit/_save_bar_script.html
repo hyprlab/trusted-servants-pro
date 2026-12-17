@@ -4,7 +4,7 @@
 // Augment the global yellow save bar (rendered by _frontend_subnav.html)
 // with TWO buttons for published-page editing: "Save Draft" + "Publish".
 // Each flips the form's hidden `save_action` field before triggering the
-// shared save-bar handler in app.js (`feSaveBar` IIFE), which iterates
+// shared save-bar handler in admin/fe-admin.js (`feSaveBar` IIFE), which iterates
 // every dirty form on the screen and POSTs each one — so any
 // concurrently-dirty side forms (status pill, layout picker) save in
 // the same round-trip too.
@@ -42,7 +42,7 @@
     bar.__tspViaDraft = true;
     primary.click();
   });
-  // Capture phase so this runs before app.js's feSaveBar handler reads
+  // Capture phase so this runs before admin/fe-admin.js's feSaveBar handler reads
   // the form's blocks_json (and before our reset would override it).
   // For draft-proxied clicks the flag short-circuits; user-driven
   // clicks fall through and reset save_action to 'publish'.

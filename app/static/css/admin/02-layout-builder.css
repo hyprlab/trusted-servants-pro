@@ -43,7 +43,7 @@
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12), 0 0 0 1px var(--border);
 }
 .ds-seg-btns .icon, .ds-kind .icon, .view-toggle .icon, .fe-mlist-link-type-opt .icon { width: 15px; height: 15px; }
-/* With app.js's sliding highlight (the .st-seg-thumb shape, also used by
+/* With the sliding highlight in js/admin/controls.js (the .st-seg-thumb shape, also used by
    .st-seg) the chosen part drops its own chip and the shape behind it,
    in the same chip look, slides from part to part. */
 .ds-seg-btns.has-thumb { position: relative; }

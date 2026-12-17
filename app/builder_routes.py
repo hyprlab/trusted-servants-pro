@@ -52,7 +52,7 @@ MEGAMENU = "megamenu"
 
 
 def popup_hidden() -> list[str]:
-    """TS Pro blocks the popup editor never offered (routes.py,
+    """TS Pro blocks the popup editor never offered (routes/popups.py,
     _POPUP_ALLOWED_BLOCK_TYPES): left out of the Add panel there."""
     from .builder.merged import MERGED
     from .builder.ts_schema import TYPES
@@ -95,7 +95,7 @@ def hidden_types(kind: str) -> list[str]:
 
 @bp.before_request
 def _admins_only():
-    # The page and popup edit screens are for admins (routes.py).
+    # The page and popup edit screens are for admins (routes/pages.py, routes/popups.py).
     if not current_user.is_authenticated or not current_user.is_admin():
         abort(403)
 

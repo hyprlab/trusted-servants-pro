@@ -45,7 +45,7 @@
 /* Links work as parts too (a page's sections), the current one marked
    aria-current="page". */
 .st-seg button .icon, .st-seg > a .icon { width: 15px; height: 15px; flex: 0 0 auto; }
-/* With app.js's sliding highlight (.st-seg-thumb) the chosen part drops
+/* With the sliding highlight in js/admin/controls.js (.st-seg-thumb) the chosen part drops
    its own chip and the shape behind it moves from part to part. */
 .st-seg.has-thumb { position: relative; }
 .st-seg-thumb { position: absolute; top: 0; left: 0; width: 0; height: 0; border-radius: 7px; pointer-events: none;

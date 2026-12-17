@@ -18,7 +18,7 @@
    body-level tokens (the html-level --fe-dm-* palette cannot).
 
    Specificity: component rules are prefixed with both html[data-theme]
-   and the theme body, so they beat frontend.css's html[data-theme="dark"]
+   and the theme body, so they beat the frontend stylesheet's html[data-theme="dark"]
    rules without !important. !important is used only against inline
    styles or other !important rules, each with a note.
 
@@ -122,7 +122,7 @@ html[data-theme="dark"] body[data-fe-theme="terminal"] {
 
   /* The link and accent tokens are tuned for paper; on the dark canvas
      they follow the phosphor brand color instead, the same way
-     frontend.css swaps --fe-color-text for the dark text token.
+     the frontend stylesheet swaps --fe-color-text for the dark text token.
      !important: the light values are inline on this same element. */
   --fe-color-link:       var(--fe-color-brand, #3ad07c) !important;
   --fe-color-link-hover: #8cf0b6 !important;

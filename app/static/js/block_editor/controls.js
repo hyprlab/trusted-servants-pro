@@ -372,7 +372,7 @@
     return wrap.firstChild;
   }
   // A field's helper prose as an info chip with the text in a popover:
-  // the markup of _help_chip.html's chip(), so app.js opens, places and
+  // the markup of _help_chip.html's chip(), so admin/shell.js opens, places and
   // closes it. `content` is a string, a node, or a list of them.
   function helpChip(label, content) {
     const wrap = document.createElement('span');

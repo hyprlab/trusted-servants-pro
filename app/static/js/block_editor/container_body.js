@@ -541,7 +541,7 @@
       }
       function paddingBox(prefix, centerLabel) {
         // A box-model diagram: each side's amount on its edge of the
-        // dashed box, the label in the middle (grid areas in app.css).
+        // dashed box, the label in the middle (grid areas in admin/20-block-settings.css).
         const grid = el('div', { class: 'be-pad-box' });
         const side = (key, name) => el('div', { class: 'be-pad-box-cell be-pad-box-cell--' + key },
           [sideInput(d[prefix + '_' + key], v => { d[prefix + '_' + key] = v; notifyChange(); }, name)]);

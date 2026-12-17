@@ -5,7 +5,7 @@
     {# The logo stays put at the top. #}
     {# The fellowship's logo (Settings > Branding > Sidebar Logo), linked
        to its Link URL; without one, the app's own icon and name. Both are
-       rendered so a save in Branding can swap them in place (app.js). #}
+       rendered so a save in Branding can swap them in place (admin/shell.js). #}
     {% set _flogo = (site.footer_logo_filename if site else None) %}
     {% set _furl = (site.footer_logo_url if site else None) or '' %}
     {% set _fw = (site.footer_logo_width if site else None) or 120 %}
@@ -30,7 +30,7 @@
        only they get the pair: the module's admin, and the public site
        with the live dot (it serves them a preview while the site is
        off). Everyone else gets just a link to the public site, and only
-       while it is live. Swapped whole by tspSwapPage in app.js. #}
+       while it is live. Swapped whole by tspSwapPage in admin/page-swap.js. #}
     {% set _fe_on = site and site.frontend_module_enabled %}
     {% set _can_fe = _fe_on and current_user.can_edit_frontend() %}
     {% set _fe_live = _fe_on and site.frontend_enabled %}
@@ -102,7 +102,7 @@
       {% endif %}
     </div>
     {# Between the dock and the footer, everything scrolls together: the
-       Dashboard row and the nav (app.js remembers the offset per tab). #}
+       Dashboard row and the nav (admin/ui-helpers.js remembers the offset per tab). #}
     <div class="sidebar-scroll" id="sidebar-scroll">
     <div class="side-top" role="group" aria-label="TS Pro admin">
       <a class="side-item{% if _ep == 'main.index' %} is-active{% endif %}" href="{{ url_for('main.index') }}"

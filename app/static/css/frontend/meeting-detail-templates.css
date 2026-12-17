@@ -85,7 +85,7 @@ html[data-theme="dark"] .fe-meeting-detail-grid > .fe-meeting-resources {
    Reusable detail-page templates (Meeting Detail / Event Detail variants).
 
    All colors, surfaces, borders, radii, and shadows source from the design
-   tokens emitted by app/design.py (--fe-color-*, --fe-card-radius,
+   tokens emitted by app/design/css_vars.py (--fe-color-*, --fe-card-radius,
    --fe-card-shadow, etc.) so that whatever an admin chooses on the
    Web Frontend → Design page applies uniformly across every variant.
    Raw :root vars are kept as fallbacks for safety.

@@ -15,7 +15,7 @@ from .frontend_import import _import_frontend_bundle_zip
 # ─── Frontend staging sync — inbound API + shared helpers ────────────
 # Mirrors the remote-restore security shape (shared token, per-IP rate
 # limit) but applies only the scoped frontend bundle. See FrontendSyncPeer
-# in models.py for the pairing model.
+# in app/models/backups.py for the pairing model.
 
 
 def _frontend_sync_peer_for_token(token):

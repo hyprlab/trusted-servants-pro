@@ -18,7 +18,7 @@ def _record_visitor_event():
     from .. import visitor_metrics
 
     if request.environ.get("tspro.mcp_token_id"):
-        return  # an agent checking its work (app/mcp.py), not a visitor
+        return  # an agent checking its work (app/mcp/), not a visitor
     visitor_metrics.record_visit()
 
 

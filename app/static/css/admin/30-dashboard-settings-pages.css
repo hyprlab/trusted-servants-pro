@@ -130,14 +130,14 @@
 
 /* Settings → Domain / Email: the relay and SMTP field groups space their
    fields (and the Remove stored … checkbox) like the rest of the form.
-   app.js shows a group by clearing its inline display. */
+   js/admin/settings-dialog.js shows a group by clearing its inline display. */
 #relayFields, #smtpFields { display: flex; flex-direction: column; gap: inherit; }
 
 /* Head */
 .dash-grid .dash-widget-head,
 .dash-grid .user-log-online > .card-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-md);
   margin: 0 0 14px; padding: 0; border: 0; min-height: 30px;
-  /* Dragging (app.js initDashboardReorder): the widget lifts and follows the pointer, a dashed placeholder keeps its spot, the rest slide. */
+  /* Dragging (js/admin/dashboard.js initDashboardReorder): the widget lifts and follows the pointer, a dashed placeholder keeps its spot, the rest slide. */
   cursor: grab;
 }
 .dash-grid .dash-widget-head .data-card-head-icon { width: 30px; height: 30px; border-radius: var(--r-md); justify-content: center;
@@ -287,7 +287,7 @@ html.in-settings .modal:not(.settings-sub) > .modal-backdrop { background: trans
 
 /* ── Settings pages: a dialog opened from Settings, or from a page shown in
    a section, becomes a page of its own, like a phone's settings app
-   (app.js settingsSubpages). The section and the page sit side by side on
+   (js/admin/controls.js settingsSubpages). The section and the page sit side by side on
    one strip: the section moves a full width left as the page comes in
    from the right, and back together for Back. A page beneath another
    moves the same way. In the Settings window a page fills the section's

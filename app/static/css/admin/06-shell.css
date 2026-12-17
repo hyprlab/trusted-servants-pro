@@ -92,7 +92,7 @@ body.fe-admin-autohide #footer-save-bar { left: var(--content-px, 20px); }
     left: 12px; right: 12px; bottom: 12px; width: auto;
   }
 }
-/* Docked-to-modal state. While a block-editor modal is open, app.js
+/* Docked-to-modal state. While a block-editor modal is open, js/admin/fe-admin.js
    pins the bar to that modal panel's lower-left corner by writing
    `left` / `bottom` inline from the panel's rect — the yellow bar then
    reads as part of the dialog being edited, not something floating
@@ -437,7 +437,7 @@ button.sidebar-section-toggle[aria-expanded="false"] .sidebar-section-chevron {
   text-transform: none; letter-spacing: normal; text-align: left; white-space: normal;
 }
 .heading-help.open .help-tooltip { display: block; }
-/* Floating (app.js): out of a box that would clip it, above modals. */
+/* Floating (js/admin/shell.js): out of a box that would clip it, above modals. */
 .help-tooltip.is-floating { display: block; position: fixed; z-index: 1100; max-width: min(360px, calc(100vw - 16px)); }
 /* Inline field chip — the same control shrunk to sit beside a form
    label, a card <h2>, or a toggle title instead of the page heading.

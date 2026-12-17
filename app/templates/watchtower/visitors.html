@@ -379,7 +379,7 @@
 <script>
 // Hour-of-day bar heights renormalise to the active mode's max so the
 // tallest hour always reaches 100%. Hooks into the same metric-toggle
-// the shared app.js IIFE listens to.
+// the shared IIFE in admin/watchtower.js listens to.
 (function () {
   const strip = document.querySelector('.wt-hourly[data-hr-views-max]');
   if (!strip) return;

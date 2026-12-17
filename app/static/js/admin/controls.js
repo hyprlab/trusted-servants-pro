@@ -2,7 +2,7 @@
 // Shared controls: segmented controls, the delete confirmation, Settings
 // panes and subpages, the phone filter fold, live search, bulk select and
 // mirrored fields.
-// Split from app.js; base.html loads the admin/ files in order (_admin_scripts.html).
+// Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 // Segmented controls (.st-seg, .ds-seg-btns, both a raised chip): the
 // chosen part's highlight is one shape that slides to whichever part is
 // chosen, rather than each part lighting up on its own. It moves in both
@@ -455,7 +455,7 @@
   if (!tpl || (!inFrame && !settings)) return;
   const NOT_SUB = "#settings-modal, .confirm-modal, #search-modal, #media-picker-modal, "
                 + "#dynbg-picker-modal, #icon-picker-modal";
-  const SLIDE_MS = 380;  // --sub-ms in app.css
+  const SLIDE_MS = 380;  // --sub-ms in admin/30-dashboard-settings-pages.css
   // The strip: the surface that moves aside, and where the pages go
   // while open, beside it rather than inside it.
   const surface = inFrame ? document.documentElement : settings.querySelector(".settings-main");
@@ -504,7 +504,7 @@
     head.prepend(back);
     back.addEventListener("click", () => dismiss(m));
     // On a phone the page covers the Settings head and its close button,
-    // so it brings one (app.css shows it there only).
+    // so it brings one (the admin stylesheet shows it there only).
     if (!inFrame) {
       const close = parts.querySelector(".settings-sub-close");
       head.appendChild(close);

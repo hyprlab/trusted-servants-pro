@@ -7,7 +7,7 @@
    Every section (Main / Forms / Intergroup / External) renders
    as a collapsible group: the divider is a button that toggles a
    wrapper around the section's items. Collapsed/expanded state is
-   persisted per-section in localStorage by app.js. #}
+   persisted per-section in localStorage by admin/shell.js. #}
 {% set _sidebar = sidebar_data(site, nav_links) %}
 {% from "_sidebar_icons.html" import nav_icon as _nav_icon %}
 {% for _sec_key, _sec_label, _items in _sidebar %}

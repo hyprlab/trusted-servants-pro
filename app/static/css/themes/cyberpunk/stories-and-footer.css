@@ -294,7 +294,7 @@ body[data-fe-theme="cyberpunk"] .fe-footer a:hover { color: var(--fe-color-brand
 body[data-fe-theme="cyberpunk"] .fe-footer :is(p, .fe-footer-tagline, .fe-footer-copy, .fe-footer-location-note) { color: var(--cy-chrome-mute); }
 body[data-fe-theme="cyberpunk"] .fe-footer-locations-heading,
 body[data-fe-theme="cyberpunk"] .fe-footer-contact-heading {
-  font-family: var(--fe-font-body) !important;  /* frontend.css hardcodes Inter here */
+  font-family: var(--fe-font-body) !important;  /* frontend/footer.css hardcodes Inter here */
   font-weight: 700; font-size: 0.74rem; letter-spacing: 0.24em; text-transform: uppercase;
   color: var(--fe-color-accent) !important;
 }

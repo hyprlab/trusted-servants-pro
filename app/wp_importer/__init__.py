@@ -6,7 +6,7 @@ The package's modules follow the wizard's stages: ``fetch`` and
 ``acf`` and ``fields`` map custom fields, ``apply`` plans and commits,
 ``images`` downloads images, all through ``net.safe_get``.
 
-Wizard flow (driven by routes in app/routes.py and templates in
+Wizard flow (driven by routes in app/routes/wp_import.py and templates in
 templates/wp_import_*):
 
   1. Source pick → admin chooses REST (URL + user + app password) or CSV.

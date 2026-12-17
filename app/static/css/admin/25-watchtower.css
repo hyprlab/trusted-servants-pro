@@ -19,7 +19,7 @@
    The shared segmented control (.st-seg): only its spacing and
    the phone swipe live here. Phones: one row that
    swipes sideways, with the fade mask driven by topActionsSwipeFade in
-   app.js. */
+   js/admin/ui-helpers.js. */
 .wt-tabs { margin: 0 0 var(--stack-gap); }
 .wt-tabs > .wt-tabs-track { margin: 0; }
 @media (max-width: 720px) {
@@ -188,7 +188,7 @@
   border-radius: var(--r-md);
 }
 .wtc-svg { width: 100%; height: auto; display: block; overflow: visible; }
-/* The viewBox scales with the card. --wtc-k (set in app.js) is viewBox
+/* The viewBox scales with the card. --wtc-k (set in js/admin/watchtower-charts.js) is viewBox
    units per screen pixel, so text sized by it, and strokes that don't
    scale, look the same on a narrow card and a wide one. */
 .wtc-grid, .wtc-axis, .wtc-crosshair, .wtc-line, .wtc-focus-dot { vector-effect: non-scaling-stroke; }
@@ -393,7 +393,7 @@
    `wt-rank-row--hidden`. JS strips that class in batches and tags the
    newly-revealed row with `--revealing` for one tick to drive the
    keyframe. The expand button sits inside `.wt-expand-foot` below
-   the list. See the expander IIFE in app.js for the markup contract. */
+   the list. See the expander IIFE in js/admin/watchtower.js for the markup contract. */
 .wt-rank-row--hidden { display: none; }
 .wt-rank-row--revealing {
   animation: wt-rank-row-reveal 220ms cubic-bezier(.22, .8, .36, 1) both;
@@ -416,7 +416,7 @@
 /* Metric-mode toggle ─────────────────────────────────────────────────
    The shared segmented control (.ds-seg-btns.metric-toggle) on Watchtower
    → Visitors flips every count between Unique visitors and Hits. The
-   show/hide is driven by an `html.metric-mode-*` class; app.js reads
+   show/hide is driven by an `html.metric-mode-*` class; js/admin/watchtower.js reads
    localStorage and sets the class and each button's `aria-checked`. Each metric-bearing element wears either
    `data-metric-mode="uniques"` or `data-metric-mode="views"` and the
    rules below pair the visible side with the active mode. KPI tiles
@@ -468,7 +468,7 @@ html.metric-mode-views [data-metric-mode="uniques"] { display: none !important; 
 
 /* ── Library item summary character counter ──────────────────────
    Shown under the summary textarea. Counts down from 500 (the
-   textarea's maxlength) to 0. The JS in app.js flips the `is-empty`
+   textarea's maxlength) to 0. The JS in js/admin/forms.js flips the `is-empty`
    class on when remaining hits 0 — counter reads in red so the
    admin notices they've maxed the limit. Tabular-nums keeps the
    number from jiggling as it ticks. */

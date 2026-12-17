@@ -2,7 +2,7 @@
    picker, off-site backups, the backup wizard and the frontend rollback
    snapshots. -#}
 {# WordPress importer modal (shared). Iframe loads lazily — src is set
-   from data-src the first time the modal is opened (see app.js).
+   from data-src the first time the modal is opened (see admin/page-swap.js).
    Closing the modal resets src so a fresh open starts at step 1. #}
 <div class="modal modal-lg" id="wp-import-modal" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
@@ -47,7 +47,7 @@
 </div>
 
 {# Off-site backup wizard modal (shared). Iframe loads lazily — src is
-   set from data-src the first time the modal opens (handled in app.js).
+   set from data-src the first time the modal opens (handled in admin/page-swap.js).
    Closing the modal resets src so a fresh open starts at step 1, which
    also avoids posting back to an abandoned half-filled wizard. #}
 <div class="modal modal-lg" id="backup-wizard-modal" aria-hidden="true">

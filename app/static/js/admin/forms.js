@@ -2,7 +2,7 @@
 // Form helpers: the summary counter, the content-mode switch, the Markdown
 // editor, the reading lightbox, the update check, Create User from a
 // request, the dialogs' close buttons and the meeting form's day rows.
-// Split from app.js; base.html loads the admin/ files in order (_admin_scripts.html).
+// Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 (function () {
   const { openModal, onEachPage, closeModal } = window.tspAdmin;
 

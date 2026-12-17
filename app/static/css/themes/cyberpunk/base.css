@@ -58,7 +58,7 @@ body[data-fe-theme="cyberpunk"] {
   --cy-chrome-ink:  #c9d6e6;
   --cy-chrome-mute: #8c9ab0;
 
-  /* Legacy variables that frontend.css still reads (footer icons, the
+  /* Legacy variables that the frontend stylesheet still reads (footer icons, the
      Recovery Blue fallbacks, generic panels). */
   --fe-accent: var(--cy-signal);
   --fe-accent-2: var(--cy-hot);
@@ -78,7 +78,7 @@ body[data-fe-theme="cyberpunk"] {
 }
 
 /* Dark mode (the theme's default). The --fe-dm-* palette is defined on
-   <html> in frontend.css, where the per-theme tokens on <body> are not
+   <html> in frontend/dark-mode.css, where the per-theme tokens on <body> are not
    visible, so it is re-resolved here on <body>. */
 html[data-theme="dark"] body[data-fe-theme="cyberpunk"] {
   --cy-canvas:      var(--fe-color-surface-dark);
@@ -428,7 +428,7 @@ body[data-fe-theme="cyberpunk"] .fe-megamenu-themed {
 }
 body[data-fe-theme="cyberpunk"] .fe-megamenu-themed .fe-megamenu-block-title,
 body[data-fe-theme="cyberpunk"] .fe-megamenu-themed .fe-megamenu-heading {
-  font-family: var(--fe-font-body) !important;  /* frontend.css hardcodes Inter here */
+  font-family: var(--fe-font-body) !important;  /* frontend/mega-menu.css hardcodes Inter here */
   font-weight: 700; font-size: 0.72rem; letter-spacing: 0.24em; text-transform: uppercase;
   color: var(--fe-color-accent);
 }
@@ -466,7 +466,7 @@ body[data-fe-theme="cyberpunk"] .fe-megamenu-themed .fe-megamenu-search-input {
 /* ===== 7. Buttons ======================================================== */
 /* Chamfered (top-right + bottom-left), uppercase, token colors. The
    !important on colors beats the many dark-mode button rules in
-   frontend.css that repaint primary buttons navy. */
+   the frontend stylesheet that repaint primary buttons navy. */
 body[data-fe-theme="cyberpunk"] .fe-btn,
 body[data-fe-theme="cyberpunk"] .btn.fe-submission-submit,
 body[data-fe-theme="cyberpunk"] .fe-submission-submit {
@@ -618,7 +618,7 @@ body[data-fe-theme="cyberpunk"] :is(
   .fe-blog-cls-main, .fe-blog-cls-widget, .fe-stories-mag-hero, .fe-stories-mag-card,
   .fe-site-index-group, .fe-rc-card, .fe-detail-submit-cta
 ),
-/* frontend.css repaints this panel with a (0,3,1) dark-mode rule. */
+/* The frontend stylesheet repaints this panel with a (0,3,1) dark-mode rule. */
 html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-meeting-detail-grid > .fe-meeting-resources {
   --cy-e: var(--cy-edge);
   --cy-b: var(--cy-signal);

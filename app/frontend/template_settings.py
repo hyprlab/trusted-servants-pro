@@ -33,7 +33,7 @@ _HEX_RE_TPL = _re_tpl.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8
 # Typography settings every page template offers besides font and size:
 # setting -> (CSS variable, [(stored key, label, CSS value)]). The rules
 # that apply them to any layout are under "Per-template typography" in
-# frontend.css.
+# static/css/frontend/page-blocks.css.
 _TPL_WEIGHTS = [
     ("300", "Light", "300"),
     ("400", "Regular", "400"),

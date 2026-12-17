@@ -13,7 +13,7 @@
 {% endblock %}
 
 {% block content %}
-{# Load the public frontend styles alongside app.css so the block editor's
+{# Load the public frontend styles alongside the admin stylesheet so the block editor's
    live previews (image, button, callout, etc.) match the public render. #}
 {% include "frontend/_frontend_css.html" %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dynbg.css', v=app_build_id) }}">

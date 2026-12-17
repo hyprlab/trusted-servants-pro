@@ -176,7 +176,7 @@ def _parse_ua(ua):
 
 
 def _client_ip():
-    """Return the visitor's IP. ProxyFix in create_app() already rewrites
+    """Return the visitor's IP. ProxyFix (app/setup/proxy.py) already rewrites
     request.remote_addr from X-Forwarded-For when configured trusted hops
     match, so we read it directly. The hash function uses this; we never
     persist the raw value."""
@@ -282,7 +282,7 @@ def record_visit():
         # route handler — so without this check we'd record one
         # VisitorEvent per scanner/crawler hit even though the visitor
         # never actually saw a page. Mirrors the precondition in
-        # `app/frontend.py::_frontend_gate`.
+        # `app/frontend/context.py::_frontend_gate`.
         from .models import SiteSetting
 
         site = SiteSetting.query.first()

@@ -2,7 +2,7 @@
    The admin's dynamic background is kept and re-tinted (see Dynamic
    backgrounds); the heading drops its slate gradient for flat olive ink,
    or cream when the hero is flagged for light text over a dark image.
-   !important beats frontend.css's !important dark and dynamic-text rules. */
+   !important beats the frontend stylesheet's !important dark and dynamic-text rules. */
 body[data-fe-theme="sanctuary"] .fe-hero-heading {
   background-image: none !important;
   -webkit-text-fill-color: currentColor;
@@ -267,7 +267,7 @@ html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-event-detail-creds c
   background: var(--sa-sand); border-color: transparent; color: var(--sa-ink); border-radius: 8px;
 }
 html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-event-detail-card .fe-btn-primary {
-  background: var(--fe-color-btn-primary-bg) !important;   /* beats frontend.css's !important navy mix */
+  background: var(--fe-color-btn-primary-bg) !important;   /* beats the frontend stylesheet's !important navy mix */
   color: var(--fe-color-btn-primary-text) !important;
   border-color: var(--fe-color-btn-primary-bg) !important;
 }
@@ -335,7 +335,7 @@ body[data-fe-theme="sanctuary"] .fe-events-mag-hero-title { font-weight: 500; fo
 body[data-fe-theme="sanctuary"] .fe-events-mag-hero-summary { color: var(--sa-ink-soft); line-height: 1.65; }
 body[data-fe-theme="sanctuary"] .fe-events-mag-hero-tag { background: var(--sa-sage-wash); color: var(--sa-link); }
 html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-events-mag-hero .fe-btn-primary {
-  background: var(--fe-color-btn-primary-bg) !important;   /* beats frontend.css's !important navy mix */
+  background: var(--fe-color-btn-primary-bg) !important;   /* beats the frontend stylesheet's !important navy mix */
   border-color: var(--fe-color-btn-primary-bg) !important;
   color: var(--fe-color-btn-primary-text) !important;
 }

@@ -61,7 +61,7 @@
 
     {# ── Staging sync, in the same card: one-click Pull/Push to the
        paired Live site, only on a Staging install with a token and Live
-       URL configured. Reuses the AJAX frontend-sync routes (see app.js). #}
+       URL configured. Reuses the AJAX frontend-sync routes (see admin/fe-sync.js). #}
     {% if _sync_on %}
     <div class="fe-status-sync dash-sync" data-dash-sync
          data-ping-url="{{ url_for('main.frontend_sync_test') }}"

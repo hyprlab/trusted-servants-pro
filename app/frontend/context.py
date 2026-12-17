@@ -278,7 +278,7 @@ def _post_live_clause(site=None):
     stored and parsed from the editor's datetime input.
 
     ``site`` is optional so callers that already hold the SiteSetting row
-    (blocks.py, search.py) can pass it instead of paying for another
+    (blocks/listings.py, search.py) can pass it instead of paying for another
     lookup; omitting it falls back to ``_site()`` as before."""
     from sqlalchemy import and_, or_
 

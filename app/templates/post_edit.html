@@ -181,7 +181,7 @@
            ``markdown_block`` filter the public post page uses (Markdown and
            inline HTML, bleach-allowlisted), with any {event_*} tags
            resolved against the Starts / Ends fields as currently typed —
-           see ``data-md-event-tokens`` in app.js's initMdEditor. A <div>,
+           see ``data-md-event-tokens`` in admin/forms.js's initMdEditor. A <div>,
            not a <label>: clicks on the preview pane would otherwise be
            forwarded to the first button inside it. #}
         <div class="form-field-block">{% call hrow('Body') %}The full text of the post. <strong>Markdown and HTML are supported</strong> — headings, <code>**bold**</code>, lists, and links all render on the public page. The preview pane shows it as visitors will see it.{% endcall %}

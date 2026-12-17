@@ -721,7 +721,7 @@ def _chart_day_label(day):
 
 def _requester_ip():
     """The IP the current request came from, normalised the same way the
-    block gate in ``create_app()`` reads it — ProxyFix has already
+    block gate in ``app/setup/request_hooks.py`` reads it — ProxyFix has already
     rewritten ``remote_addr`` from X-Forwarded-For where trusted. Used to
     recognise an admin's own address so they can't ban themselves by
     accident."""

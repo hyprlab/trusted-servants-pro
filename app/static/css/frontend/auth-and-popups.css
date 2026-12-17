@@ -267,7 +267,7 @@ body.fe-frontend-force-dark .fe-request-access-error { background: #381416; colo
 /* ...but within each option the box sits inline-left of its text. Scoped
    under the container so ``flex-direction: row`` beats the admin-leaked
    ``.form label { flex-direction: column }`` rule (the public page loads
-   app.css too), which would otherwise stack the box above its label. */
+   the admin stylesheet too), which would otherwise stack the box above its label. */
 .fe-custom-form-radios .fe-custom-form-radio,
 .fe-custom-form-checks .fe-custom-form-check {
   display: flex; flex-direction: row; align-items: center; gap: .5rem;

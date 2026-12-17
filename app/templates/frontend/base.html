@@ -571,7 +571,7 @@
 {# Cookie / privacy compliance banner — renders only when the module
    is enabled in admin. Self-contained partial (markup + CSS + JS).
    Visitor-mode resolution + region inference happen server-side in
-   the frontend.py context processor. #}
+   the frontend/context.py context processor. #}
 {% include "frontend/_cookie_consent.html" %}
 
 {% if site and site.turnstile_enabled and site.turnstile_site_key %}

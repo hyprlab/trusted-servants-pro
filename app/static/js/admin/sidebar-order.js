@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Row editors in Settings: the sidebar order (drag, keys, A to Z) and the
 // intergroup category rows.
-// Split from app.js; base.html loads the admin/ files in order (_admin_scripts.html).
+// Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 // ── SIDEBAR ORDER (Settings → Sidebar) ───────────────────────────────
 // The sections and their rows (templates/_sidebar_order_manual.html).
 // Manual: drag a row or a whole section by its grip with the pointer

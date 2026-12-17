@@ -27,7 +27,7 @@
   if (!form) return;
 
   // ── 1. Title → URL ───────────────────────────────────────────────
-  // Mirrors `_normalize_slug` in app/routes.py: lowercase, runs of
+  // Mirrors `_normalize_slug` in app/routes/slugs.py: lowercase, runs of
   // anything else become one hyphen, no hyphen at either end, at most
   // 200 characters. Once the URL is the editor's own, it stays put
   // through title edits, so a draft publishes at exactly that URL;

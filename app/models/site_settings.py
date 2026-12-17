@@ -31,7 +31,7 @@ class SiteSetting(db.Model):
     # outbound message that needs an absolute link — without this set,
     # `url_for(..., _external=True)` falls back to whatever Host header
     # the request carried (often a Docker bridge IP). Stored without a
-    # trailing slash; helpers in app/routes.py normalize before use.
+    # trailing slash; helpers in app/routes/site_settings.py normalize before use.
     site_url = db.Column(db.String(255))
     intergroup_enabled = db.Column(db.Boolean, nullable=False, default=False)
     # Umbrella "Intergroup" module: when on, the sidebar gets an Intergroup
@@ -307,7 +307,7 @@ class SiteSetting(db.Model):
     frontend_apple_touch_icon_name = db.Column(db.String(100))
     # Site-wide design overrides — JSON map of token_key → override
     # value. Layered on top of the active theme's defaults (see
-    # app/design.py). Empty / unset means use the theme's value.
+    # app/design/theme_defaults.py). Empty / unset means use the theme's value.
     frontend_design_json = db.Column(db.Text)
     # Customizable public 404. Headline, subheadline, optional uploaded
     # illustration, and a CTA button label + URL. All optional —
@@ -448,7 +448,7 @@ class SiteSetting(db.Model):
     # Video bg: muted, autoplay, object-fit: cover (no letterboxing).
     # Optional dynamic-background catalog key for the hero. When set
     # (and `frontend_hero_bg_style == 'dynamic'`), the hero renders the
-    # matching `app/dynbg.py` preset behind the heading + CTA. Stored
+    # matching `app/dynbg/catalog.py` preset behind the heading + CTA. Stored
     # separately from the bg-style picker so the admin can flip back
     # and forth between dynamic and the other modes without losing
     # their preset selection.
@@ -497,7 +497,7 @@ class SiteSetting(db.Model):
     frontend_meeting_template = db.Column(db.String(64), nullable=False, default="classic")
     # Picks the layout for the public /meetings list page (filter sidebar
     # vs directory toolbar vs week-grid). See MEETINGS_LIST_TEMPLATES in
-    # app/frontend.py for the catalog.
+    # app/frontend/layouts.py for the catalog.
     frontend_meetings_list_template = db.Column(db.String(64), nullable=False, default="sidebar")
     # Picks the layout for the public /events list page (cards / calendar
     # / timeline / magazine). See EVENTS_LIST_TEMPLATES.
@@ -508,7 +508,7 @@ class SiteSetting(db.Model):
     frontend_events_list_heading = db.Column(db.String(200))
     frontend_events_list_subheading = db.Column(db.String(500))
     # Picks the layout for the public /announcements page. See
-    # ANNOUNCEMENTS_LIST_TEMPLATES in app/frontend.py for the catalog.
+    # ANNOUNCEMENTS_LIST_TEMPLATES in app/frontend/layouts.py for the catalog.
     frontend_announcements_list_template = db.Column(db.String(64), nullable=False, default="omni")
     frontend_announcements_list_width_mode = db.Column(db.String(16), nullable=False, default="site")
     frontend_announcements_list_max_width = db.Column(db.Integer, nullable=False, default=1160)
@@ -626,7 +626,7 @@ class SiteSetting(db.Model):
     frontend_meetings_list_heading = db.Column(db.String(200))
     frontend_meetings_list_subheading = db.Column(db.String(500))
     # Per-section dynamic-background keys. Each is an optional reference
-    # into app/dynbg.py CATALOG; None = no dynamic backdrop. Stored as
+    # into app/dynbg/catalog.py CATALOG; None = no dynamic backdrop. Stored as
     # flat columns (rather than via the per-template settings JSON
     # bucket) because each list/index page renders one layout at a time
     # and the dynbg should follow the page, not the layout variant.
@@ -670,13 +670,13 @@ class SiteSetting(db.Model):
     # "Pro Tips" FAQ-style section rendered at the bottom of /meetings.
     # JSON blob with: enabled, heading, subheading, icon, icon_color,
     # bg_color, items[]. NULL = use defaults from
-    # `meetings_list_protips_defaults()` in app/frontend.py.
+    # `MEETINGS_LIST_PROTIPS_DEFAULTS` in app/frontend/layouts.py.
     frontend_meetings_list_protips_json = db.Column(db.Text)
     # Admin-curated custom links rendered in the Sidebar template's
     # day-filter rail (below the days, under a divider). JSON list of
     # {label, url, link_type: "internal"|"external", open_in_new_tab}.
     # NULL / empty = no extra links. Resolved by
-    # `meetings_list_sidebar_links_resolved()` in app/frontend.py.
+    # `meetings_list_sidebar_links_resolved()` in app/frontend/layouts.py.
     frontend_meetings_list_sidebar_links_json = db.Column(db.Text)
     frontend_event_template = db.Column(db.String(64), nullable=False, default="classic")
     # Per-template appearance overrides. JSON dict keyed by content type +
