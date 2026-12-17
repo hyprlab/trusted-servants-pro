@@ -1,0 +1,499 @@
+/* ===== 10. Home: hero ==================================================== */
+/* The hero draws its own HUD scene; the admin's dynamic background and
+   particle canvas are hidden on this theme (their settings are kept). */
+body[data-fe-theme="cyberpunk"] .fe-hero { isolation: isolate; }
+body[data-fe-theme="cyberpunk"] .fe-hero > .fe-dynbg,
+body[data-fe-theme="cyberpunk"] .fe-hero > .fe-hero-particles,
+body[data-fe-theme="cyberpunk"] .fe-hero .fe-hero-blob { display: none !important; }
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-hero {
+  background:
+    radial-gradient(60% 50% at 50% 74%, color-mix(in srgb, var(--fe-color-accent) 26%, transparent), transparent 70%),
+    radial-gradient(70% 60% at 50% 0%, color-mix(in srgb, var(--fe-color-brand) 12%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--fe-color-surface-dark) 70%, #0a0f24) 0%, var(--fe-color-surface-dark) 100%) !important;
+}
+html[data-theme="light"] body[data-fe-theme="cyberpunk"] .fe-hero {
+  background:
+    radial-gradient(60% 55% at 50% 80%, color-mix(in srgb, var(--fe-color-accent) 10%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--fe-color-surface) 60%, #fff) 0%, var(--fe-color-surface) 100%) !important;
+}
+/* Floor grid receding to a horizon line. */
+body[data-fe-theme="cyberpunk"] .fe-hero::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: -30%; right: -30%; bottom: 0; height: 32%;
+  background-image:
+    linear-gradient(var(--cy-signal) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, var(--cy-signal) 1.5px, transparent 1.5px);
+  background-size: 80px 80px;
+  background-position: center bottom;
+  transform: perspective(520px) rotateX(58deg);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(transparent 0%, #000 45%);
+          mask-image: linear-gradient(transparent 0%, #000 45%);
+  opacity: 0.38;
+}
+html[data-theme="light"] body[data-fe-theme="cyberpunk"] .fe-hero::before { opacity: 0.22; }
+body[data-fe-theme="cyberpunk"] .fe-hero::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: 0; right: 0; bottom: 32%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cy-signal) 25%, var(--cy-hot) 75%, transparent);
+  opacity: 0.8;
+}
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-hero::after {
+  box-shadow: 0 0 22px 3px color-mix(in srgb, var(--fe-color-accent) 45%, transparent);
+}
+/* Corner brackets frame the hero content. */
+body[data-fe-theme="cyberpunk"] .fe-hero-inner {
+  padding: clamp(28px, 4vw, 52px) clamp(20px, 4vw, 56px);
+  background:
+    linear-gradient(var(--cy-signal), var(--cy-signal)) left top / 28px 2px no-repeat,
+    linear-gradient(var(--cy-signal), var(--cy-signal)) left top / 2px 28px no-repeat,
+    linear-gradient(var(--cy-signal), var(--cy-signal)) right top / 28px 2px no-repeat,
+    linear-gradient(var(--cy-signal), var(--cy-signal)) right top / 2px 28px no-repeat,
+    linear-gradient(var(--cy-hot), var(--cy-hot)) left bottom / 28px 2px no-repeat,
+    linear-gradient(var(--cy-hot), var(--cy-hot)) left bottom / 2px 28px no-repeat,
+    linear-gradient(var(--cy-hot), var(--cy-hot)) right bottom / 28px 2px no-repeat,
+    linear-gradient(var(--cy-hot), var(--cy-hot)) right bottom / 2px 28px no-repeat;
+}
+/* Headline: Orbitron, solid ink; dark mode adds a slight chromatic split. */
+body[data-fe-theme="cyberpunk"] .fe-hero-heading {
+  font-family: var(--cy-display) !important;  /* beats the per-hero Fraunces / Inter class */
+  font-weight: 900; text-transform: uppercase; letter-spacing: 0.03em; line-height: 1.05;
+  background-image: none !important;
+  -webkit-text-fill-color: currentColor;
+  color: var(--cy-ink-strong);
+}
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-hero-heading {
+  text-shadow:
+    -2px 0 color-mix(in srgb, var(--fe-color-brand) 70%, transparent),
+     2px 0 color-mix(in srgb, var(--fe-color-accent) 70%, transparent),
+     0 0 32px color-mix(in srgb, var(--fe-color-brand) 30%, transparent);
+}
+html[data-theme="light"] body[data-fe-theme="cyberpunk"] .fe-hero-heading {
+  text-shadow: 3px 3px 0 color-mix(in srgb, var(--fe-color-accent) 22%, transparent);
+}
+body[data-fe-theme="cyberpunk"] .fe-hero-sub {
+  font-family: var(--fe-font-body) !important;  /* beats the per-hero Inter class */
+  color: var(--cy-ink) !important;
+  line-height: 1.65; max-width: 640px;
+}
+body[data-fe-theme="cyberpunk"] .fe-hero-eyebrow {
+  border-radius: 0; background: var(--cy-hot-tint); color: var(--cy-hot);
+  border: 1px solid currentColor;
+  font-family: var(--fe-font-body); font-weight: 700;
+  letter-spacing: 0.24em; font-size: 0.7rem;
+}
+
+
+/* ===== 11. Home: meetings, events, features, FAQ ========================= */
+
+body[data-fe-theme="cyberpunk"] .fe-meeting-card { padding: 22px 22px 20px; }
+body[data-fe-theme="cyberpunk"] .fe-meeting-card h3 {
+  font-family: var(--fe-font-heading); font-weight: 700; font-size: 1.15rem; line-height: 1.25;
+}
+body[data-fe-theme="cyberpunk"] .fe-meeting-card h3 a { color: var(--cy-ink-strong) !important; }
+body[data-fe-theme="cyberpunk"] .fe-meeting-card:hover h3 a { color: var(--cy-signal) !important; }
+body[data-fe-theme="cyberpunk"] .fe-meeting-sched,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-meeting-sched { color: var(--cy-muted); font-size: 0.92rem; }
+body[data-fe-theme="cyberpunk"] .fe-meeting-day,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-meeting-day {
+  color: var(--cy-ink-strong); font-weight: 700;
+}
+body[data-fe-theme="cyberpunk"] .fe-meeting-card-cta { color: var(--cy-muted); letter-spacing: 0.08em; }
+body[data-fe-theme="cyberpunk"] .fe-meeting-card:hover .fe-meeting-card-cta { color: var(--cy-hot); }
+body[data-fe-theme="cyberpunk"] .fe-meeting-card-logo img { border-radius: 0; }
+
+/* Event rows: an Orbitron date readout. */
+body[data-fe-theme="cyberpunk"] .fe-event-date,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-event-date {
+  border-radius: 0; background: var(--cy-signal-tint);
+  border: 1px solid color-mix(in srgb, var(--cy-signal) 35%, transparent);
+}
+body[data-fe-theme="cyberpunk"] .fe-event-date-month,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-event-date-month {
+  color: var(--cy-hot); font-weight: 700; letter-spacing: 0.2em;
+}
+body[data-fe-theme="cyberpunk"] .fe-event-date-day,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-event-date-day {
+  font-family: var(--cy-display); font-weight: 700; color: var(--cy-ink-strong);
+}
+body[data-fe-theme="cyberpunk"] .fe-event-date-year { color: var(--cy-muted); letter-spacing: 0.12em; }
+body[data-fe-theme="cyberpunk"] .fe-event-thumb,
+body[data-fe-theme="cyberpunk"] .fe-event-thumb img { border-radius: 0; }
+body[data-fe-theme="cyberpunk"] .fe-event-thumb { border: 1px solid var(--cy-rule); }
+body[data-fe-theme="cyberpunk"] .fe-event-title,
+body[data-fe-theme="cyberpunk"] .fe-event-title a,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-event-title a {
+  font-family: var(--fe-font-heading); font-weight: 700; color: var(--cy-ink-strong) !important;
+}
+body[data-fe-theme="cyberpunk"] .fe-event-row:hover .fe-event-title a { color: var(--cy-signal) !important; }
+body[data-fe-theme="cyberpunk"] .fe-event-attr,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-event-attr { color: var(--cy-muted); }
+body[data-fe-theme="cyberpunk"] .fe-event-attr-icon { color: var(--cy-signal); }
+body[data-fe-theme="cyberpunk"] .fe-event-attr-online,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-event-attr-online { color: var(--cy-signal); }
+body[data-fe-theme="cyberpunk"] .fe-event-summary { color: var(--cy-muted); }
+
+/* Features. */
+body[data-fe-theme="cyberpunk"] .fe-feature-card h3 {
+  font-family: var(--fe-font-heading); font-weight: 700; font-size: 1.2rem;
+  color: var(--cy-ink-strong);
+}
+body[data-fe-theme="cyberpunk"] .fe-feature-body,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-feature-body { color: var(--cy-ink); }
+
+/* FAQ: rows open with an accent bar on the left. */
+body[data-fe-theme="cyberpunk"] .fe-faq-summary,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-faq-summary {
+  font-family: var(--fe-font-heading); font-weight: 700; color: var(--cy-ink-strong);
+}
+body[data-fe-theme="cyberpunk"] .fe-faq-summary-chevron { color: var(--cy-signal); }
+body[data-fe-theme="cyberpunk"] .fe-faq-item.is-open,
+body[data-fe-theme="cyberpunk"] .fe-faq-item[open] {
+  box-shadow: inset 3px 0 0 var(--cy-hot);
+}
+body[data-fe-theme="cyberpunk"] .fe-faq-item.is-open .fe-faq-summary-chevron { color: var(--cy-hot); }
+body[data-fe-theme="cyberpunk"] .fe-faq-body-inner,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-faq-body-inner { color: var(--cy-ink); }
+body[data-fe-theme="cyberpunk"] .fe-faq-item:hover { border-color: var(--fe-color-card-secondary-hover-border); }
+
+/* Page-builder pill lists take the theme's chip shape and colors only. */
+body[data-fe-theme="cyberpunk"] .fe-pp-list-pills li {
+  border-radius: 0 !important;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+}
+
+
+/* ===== 12. Meetings list ================================================= */
+
+/* Rail: a HUD console. */
+body[data-fe-theme="cyberpunk"] .fe-mlist-sidebar .fe-mlist-rail > .fe-mlist-head h1 {
+  font-size: clamp(1.4rem, 1.1rem + 0.6vw, 1.75rem);
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-head p { color: var(--cy-muted); }
+body[data-fe-theme="cyberpunk"] .fe-mlist-rail-search input,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-mlist-rail-search input {
+  border-radius: 0 !important;
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-search-kbd,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-mlist-search-kbd {
+  border-radius: 0; background: var(--cy-hot-tint); color: var(--cy-hot);
+  font-family: var(--fe-font-body); border: 1px solid color-mix(in srgb, var(--cy-hot) 40%, transparent);
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-search-icon { color: var(--cy-signal); }
+body[data-fe-theme="cyberpunk"] .fe-mlist-rail-section { border-top-color: var(--cy-rule); }
+body[data-fe-theme="cyberpunk"] .fe-mlist-day-pill {
+  border-radius: 0; border: 0; border-left: 2px solid transparent;
+  font-family: var(--fe-font-body); font-weight: 700; font-size: 0.82rem;
+  text-transform: uppercase; letter-spacing: 0.12em; color: var(--cy-ink);
+  text-align: left;
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-day-pill:hover {
+  background: var(--cy-signal-tint); color: var(--cy-ink-strong);
+  border-left-color: color-mix(in srgb, var(--cy-signal) 50%, transparent);
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-day-pill.is-active {
+  background: linear-gradient(90deg, var(--cy-signal-tint), transparent);
+  border-left-color: var(--cy-signal); color: var(--cy-ink-strong);
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-day-count {
+  --cy-ce: var(--cy-rule);
+  font-family: var(--cy-display); font-size: 0.7rem; font-weight: 700;
+  background-color: transparent; color: var(--cy-muted);
+  border: 1px solid var(--cy-rule);
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-day-pill.is-active .fe-mlist-day-count {
+  --cy-ce: currentColor;
+  color: var(--cy-signal); border-color: currentColor;
+  background-color: transparent;
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-link-list { border-top-color: var(--cy-rule); }
+body[data-fe-theme="cyberpunk"] .frontend-body .fe-mlist-rail-link,
+body[data-fe-theme="cyberpunk"] .fe-page .fe-mlist-rail-link {
+  border-radius: 0; color: var(--cy-ink) !important; font-size: 0.88rem;
+}
+body[data-fe-theme="cyberpunk"] .fe-page .fe-mlist-rail-link:hover {
+  background: var(--cy-signal-tint); color: var(--cy-signal) !important;
+}
+
+/* Day headings: the day in Orbitron, a count readout, and a rule that
+   runs to the edge. */
+body[data-fe-theme="cyberpunk"] .fe-mlist-day-section-heading {
+  align-items: center; border-bottom: 0; padding-bottom: 0; margin-bottom: 16px;
+  font-family: var(--cy-display); font-weight: 700; font-size: 1.05rem;
+  text-transform: uppercase; letter-spacing: 0.16em; color: var(--cy-ink-strong);
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-day-section-heading::after {
+  content: ""; flex: 1 1 auto; height: 1px;
+  background: linear-gradient(90deg, var(--cy-signal), var(--cy-rule) 30%);
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-day-section-count {
+  font-family: var(--cy-display); font-size: 0.7rem;
+  background-color: var(--cy-signal-tint); color: var(--cy-signal);
+  border: 1px solid currentColor;
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-stack { display: flex; flex-direction: column; gap: 16px; }
+
+/* Meeting card. */
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-col-logo,
+body[data-fe-theme="cyberpunk"] .fe-mlist-card.is-3col:not(.has-logo) .fe-mlist-card-col-logo {
+  border-radius: 0;
+  background:
+    linear-gradient(var(--cy-signal), var(--cy-signal)) left top / 10px 1px no-repeat,
+    linear-gradient(var(--cy-signal), var(--cy-signal)) left top / 1px 10px no-repeat,
+    linear-gradient(var(--cy-signal), var(--cy-signal)) right top / 10px 1px no-repeat,
+    linear-gradient(var(--cy-signal), var(--cy-signal)) right top / 1px 10px no-repeat,
+    linear-gradient(var(--cy-signal), var(--cy-signal)) left bottom / 10px 1px no-repeat,
+    linear-gradient(var(--cy-signal), var(--cy-signal)) left bottom / 1px 10px no-repeat,
+    linear-gradient(var(--cy-signal), var(--cy-signal)) right bottom / 10px 1px no-repeat,
+    linear-gradient(var(--cy-signal), var(--cy-signal)) right bottom / 1px 10px no-repeat,
+    var(--cy-field);
+  border: 0;
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-col-logo img { border-radius: 0; }
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-name {
+  font-family: var(--fe-font-heading); font-weight: 700; color: var(--cy-ink-strong);
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-card.is-3col .fe-mlist-card-name {
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem); letter-spacing: 0.005em;
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-name a { color: var(--cy-ink-strong) !important; }
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-name a:hover { color: var(--cy-signal) !important; }
+/* Times read as an instrument readout; the start time is the signal. */
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-times { gap: 14px 30px; }
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-times-cell dd {
+  font-family: var(--cy-display); font-weight: 600; font-size: 1.08rem;
+  letter-spacing: 0.04em; color: var(--cy-ink-strong);
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-times-cell:first-child dd { color: var(--cy-signal); }
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-dur-chip,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-mlist-card-dur-chip {
+  --cy-ce: var(--cy-rule);
+  background-color: transparent; color: var(--cy-muted);
+  border: 1px solid var(--cy-rule); font-family: var(--fe-font-body);
+  letter-spacing: 0.08em;
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-also,
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-desc { color: var(--cy-muted); }
+body[data-fe-theme="cyberpunk"] .fe-mlist-card.is-3col .fe-mlist-card-desc { color: var(--cy-ink); max-width: 68ch; }
+body[data-fe-theme="cyberpunk"] .fe-mlist-card.is-3col .fe-mlist-card-col-actions {
+  border-left: 1px dashed var(--cy-rule);
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-loc-name { color: var(--cy-ink-strong); font-weight: 700; }
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-loc-line { color: var(--cy-muted); }
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-conf-label {
+  color: var(--cy-signal); text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.7rem;
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-zoom-creds code,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-mlist-card-zoom-creds code {
+  border-radius: 0; background: var(--cy-field); color: var(--cy-ink-strong);
+  border-left: 2px solid var(--cy-signal);
+  letter-spacing: 0.08em;
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-copy-icon { color: var(--cy-muted); }
+body[data-fe-theme="cyberpunk"] .fe-mlist-copy:hover .fe-mlist-copy-icon { color: var(--cy-signal); }
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-actions .fe-btn,
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-action-stack .fe-btn { font-size: 0.76rem; }
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-permalink {
+  color: var(--cy-muted) !important; letter-spacing: 0.06em;
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-permalink:hover { color: var(--cy-hot) !important; }
+
+/* Pro tips. */
+body[data-fe-theme="cyberpunk"] .fe-mlist-protips-head h2,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-mlist-protips-head h2 {
+  font-family: var(--cy-display); text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--cy-ink-strong);
+}
+body[data-fe-theme="cyberpunk"] .fe-mlist-protips-head p,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-mlist-protips-head p { color: var(--cy-muted); }
+body[data-fe-theme="cyberpunk"] .fe-mlist-protips-inline .fe-faq-item.is-open { border-color: var(--cy-hot); }
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-mlist-protips-inline .fe-faq-summary { color: var(--cy-ink-strong); }
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-mlist-protips-inline .fe-faq-body-inner { color: var(--cy-ink); }
+
+
+/* ===== 13. Meeting detail ================================================ */
+
+body[data-fe-theme="cyberpunk"] .fe-meeting-detail-head h1 {
+  font-family: var(--cy-display); font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.12;
+  color: var(--cy-ink-strong);
+}
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-meeting-detail-head h1 {
+  text-shadow: 0 0 28px color-mix(in srgb, var(--fe-color-brand) 30%, transparent);
+}
+body[data-fe-theme="cyberpunk"] .fe-meeting-detail-back,
+body[data-fe-theme="cyberpunk"] .fe-event-detail-back {
+  font-family: var(--fe-font-body); font-weight: 700; font-size: 0.74rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+}
+body[data-fe-theme="cyberpunk"] .fe-meeting-detail-card h3,
+body[data-fe-theme="cyberpunk"] .fe-meeting-resources h3,
+body[data-fe-theme="cyberpunk"] .fe-meeting-extended-title,
+body[data-fe-theme="cyberpunk"] .fe-event-detail-card h3 {
+  font-family: var(--fe-font-body); font-weight: 700; font-size: 0.72rem;
+  text-transform: uppercase; letter-spacing: 0.22em; color: var(--cy-hot);
+}
+body[data-fe-theme="cyberpunk"] .fe-meeting-detail-day,
+body[data-fe-theme="cyberpunk"] .fe-event-detail-day { color: var(--cy-ink-strong); font-weight: 700; }
+body[data-fe-theme="cyberpunk"] .fe-meeting-detail-time,
+body[data-fe-theme="cyberpunk"] .fe-event-detail-time {
+  font-family: var(--cy-display); color: var(--cy-signal); letter-spacing: 0.04em;
+}
+body[data-fe-theme="cyberpunk"] .fe-meeting-detail-head-logo .fe-meeting-logo,
+body[data-fe-theme="cyberpunk"] .fe-meeting-detail-alert,
+body[data-fe-theme="cyberpunk"] .fe-copy-url-pill { border-radius: 0; }
+body[data-fe-theme="cyberpunk"] .fe-meeting-detail-head-logo .fe-meeting-logo {
+  border: 1px solid var(--cy-rule); background: var(--cy-field);
+}
+body[data-fe-theme="cyberpunk"] .fe-meeting-detail-creds code,
+body[data-fe-theme="cyberpunk"] .fe-event-detail-creds code {
+  border-radius: 0; background: var(--cy-field); color: var(--cy-ink-strong);
+  border-left: 2px solid var(--cy-signal);
+}
+body[data-fe-theme="cyberpunk"] .fe-meeting-detail-card,
+body[data-fe-theme="cyberpunk"] .fe-meeting-detail-card p,
+body[data-fe-theme="cyberpunk"] .fe-meeting-detail-location { color: var(--cy-ink); }
+
+
+/* ===== 14. Events and announcements ====================================== */
+
+body[data-fe-theme="cyberpunk"] :is(
+  .fe-events-card-cover, .fe-events-tl-cover, .fe-events-mag-hero-cover,
+  .fe-announcements-card-cover, .fe-events-card-date, .fe-events-tl-date,
+  .fe-events-tl-year, .fe-events-cal, .fe-events-omni-archive,
+  .fe-events-omni-archive-inner, .fe-event-detail-cover, .fe-events-tl-card-link
+) { border-radius: 0 !important; }
+body[data-fe-theme="cyberpunk"] :is(.fe-events-card-title, .fe-events-tl-title, .fe-events-mag-hero-title, .fe-announcements-card-title) {
+  font-family: var(--fe-font-heading); font-weight: 700; color: var(--cy-ink-strong);
+}
+body[data-fe-theme="cyberpunk"] .fe-page :is(.fe-events-card-title, .fe-events-tl-title, .fe-events-mag-hero-title, .fe-announcements-card-title, .fe-fellowships-card-title, .fe-library-item-title) a { color: inherit; }
+body[data-fe-theme="cyberpunk"] :is(.fe-events-card, .fe-events-tl-card, .fe-announcements-card):hover
+  :is(.fe-events-card-title, .fe-events-tl-title, .fe-announcements-card-title) { color: var(--cy-signal); }
+body[data-fe-theme="cyberpunk"] :is(.fe-events-card-date, .fe-events-tl-date) {
+  background: var(--cy-canvas); border: 1px solid color-mix(in srgb, var(--cy-signal) 40%, transparent);
+}
+body[data-fe-theme="cyberpunk"] :is(.fe-events-card-date-month, .fe-events-tl-month, .fe-events-mag-hero-date) {
+  color: var(--cy-hot); letter-spacing: 0.18em; font-weight: 700;
+}
+body[data-fe-theme="cyberpunk"] :is(.fe-events-card-date-day, .fe-events-tl-day, .fe-events-mag-hero-day) {
+  font-family: var(--cy-display); color: var(--cy-ink-strong);
+}
+body[data-fe-theme="cyberpunk"] :is(.fe-events-card-meta, .fe-events-tl-meta, .fe-events-mag-hero-meta, .fe-announcements-card-meta) {
+  color: var(--cy-muted);
+}
+body[data-fe-theme="cyberpunk"] :is(.fe-events-card-meta-icon, .fe-events-tl-meta-icon, .fe-announcements-card-meta-icon) { color: var(--cy-signal); }
+body[data-fe-theme="cyberpunk"] :is(.fe-events-card-summary, .fe-events-tl-summary, .fe-events-mag-hero-summary, .fe-announcements-card-fulltext) {
+  color: var(--cy-ink);
+}
+body[data-fe-theme="cyberpunk"] :is(.fe-events-mag-hero-time, .fe-events-card-date-year, .fe-events-tl-year) { color: var(--cy-muted) !important; }
+body[data-fe-theme="cyberpunk"] .fe-events-mag-hero-tag {
+  background-color: var(--cy-hot); color: #fff;
+  font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+}
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-events-mag-hero-tag { color: var(--fe-color-surface-dark); }
+body[data-fe-theme="cyberpunk"] .fe-card-read-more,
+body[data-fe-theme="cyberpunk"] .fe-events-tl-read-more {
+  font-weight: 700; font-size: 0.74rem; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--cy-signal) !important;
+}
+
+/* Omni tab bar: a segmented HUD switch. */
+body[data-fe-theme="cyberpunk"] .fe-events-omni-tabs {
+  border-radius: 0 !important; background: var(--cy-field) !important;
+  border: 1px solid var(--cy-edge) !important; padding: 4px; gap: 4px;
+  clip-path: polygon(0 0, calc(100% - var(--cy-cut-sm)) 0, 100% var(--cy-cut-sm), 100% 100%, var(--cy-cut-sm) 100%, 0 calc(100% - var(--cy-cut-sm)));
+}
+body[data-fe-theme="cyberpunk"] .fe-events-omni-tab {
+  border-radius: 0 !important; color: var(--cy-ink) !important;
+  font-family: var(--fe-font-body); font-weight: 700; font-size: 0.76rem;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  background: transparent !important; box-shadow: none !important;
+}
+body[data-fe-theme="cyberpunk"] .fe-events-omni-tab:hover { color: var(--cy-signal) !important; background: var(--cy-signal-tint) !important; }
+body[data-fe-theme="cyberpunk"] .fe-events-omni-tab.is-active,
+body[data-fe-theme="cyberpunk"] .fe-events-omni-tab[aria-selected="true"] {
+  background: var(--cy-signal) !important; color: var(--fe-color-surface-dark) !important;
+}
+html[data-theme="light"] body[data-fe-theme="cyberpunk"] .fe-events-omni-tab.is-active,
+html[data-theme="light"] body[data-fe-theme="cyberpunk"] .fe-events-omni-tab[aria-selected="true"] { color: #fff !important; }
+/* Archive / Submit: same shell as the tab bar, so the row reads as one
+   control strip. */
+body[data-fe-theme="cyberpunk"] a.fe-events-omni-archive {
+  background: var(--cy-field) !important; border: 1px solid var(--cy-edge);
+  color: var(--cy-ink) !important;
+  clip-path: polygon(0 0, calc(100% - var(--cy-cut-sm)) 0, 100% var(--cy-cut-sm), 100% 100%, var(--cy-cut-sm) 100%, 0 calc(100% - var(--cy-cut-sm)));
+}
+body[data-fe-theme="cyberpunk"] .fe-events-omni-archive-inner {
+  font-weight: 700; font-size: 0.76rem; letter-spacing: 0.14em; text-transform: uppercase;
+}
+body[data-fe-theme="cyberpunk"] a.fe-events-omni-archive:hover { color: var(--cy-signal) !important; }
+body[data-fe-theme="cyberpunk"] a.fe-events-omni-archive:hover .fe-events-omni-archive-inner { background: var(--cy-signal-tint) !important; }
+
+/* Calendar layout. */
+body[data-fe-theme="cyberpunk"] .fe-events-cal { border-color: var(--cy-edge) !important; background: var(--cy-panel) !important; }
+body[data-fe-theme="cyberpunk"] .fe-events-cal-title { font-family: var(--cy-display); text-transform: uppercase; letter-spacing: 0.06em; }
+body[data-fe-theme="cyberpunk"] .fe-events-cal-cell { border-color: var(--cy-rule) !important; border-radius: 0 !important; }
+
+/* Event and announcement detail. */
+body[data-fe-theme="cyberpunk"] .fe-event-detail-head h1,
+body[data-fe-theme="cyberpunk"] .fe-event-detail-hero h1 {
+  font-family: var(--cy-display); font-weight: 800; letter-spacing: 0.02em; line-height: 1.15;
+  color: var(--cy-ink-strong);
+}
+body[data-fe-theme="cyberpunk"] .fe-event-detail-cover { border: 1px solid var(--cy-edge) !important; }
+body[data-fe-theme="cyberpunk"] .fe-event-detail-desc {
+  color: var(--cy-ink); font-size: 1.0625rem; line-height: 1.75; max-width: 70ch;
+}
+body[data-fe-theme="cyberpunk"] .fe-event-detail-desc h2,
+body[data-fe-theme="cyberpunk"] .fe-event-detail-desc h3 { font-family: var(--fe-font-heading); color: var(--cy-ink-strong); }
+body[data-fe-theme="cyberpunk"] .fe-detail-submit-cta { padding: 22px 26px; }
+
+
+/* ===== 15. Library, fellowships, archive ================================= */
+
+body[data-fe-theme="cyberpunk"] :is(.fe-library-item-title, .fe-fellowships-card-title) {
+  font-family: var(--fe-font-heading); font-weight: 700; color: var(--cy-ink-strong);
+}
+body[data-fe-theme="cyberpunk"] .fe-library-item-title a,
+body[data-fe-theme="cyberpunk"] .fe-fellowships-card-title a { color: inherit !important; }
+body[data-fe-theme="cyberpunk"] .fe-library-item:hover .fe-library-item-title { color: var(--cy-signal); }
+body[data-fe-theme="cyberpunk"] .fe-library-section h2,
+body[data-fe-theme="cyberpunk"] .fe-fellowships-country {
+  font-family: var(--cy-display); font-weight: 700; font-size: 1.05rem;
+  text-transform: uppercase; letter-spacing: 0.14em; color: var(--cy-ink-strong);
+}
+body[data-fe-theme="cyberpunk"] .fe-library-section-desc,
+body[data-fe-theme="cyberpunk"] .fe-library-item-summary,
+body[data-fe-theme="cyberpunk"] .fe-library-item-sub,
+body[data-fe-theme="cyberpunk"] .fe-fellowships-card-where { color: var(--cy-muted); }
+body[data-fe-theme="cyberpunk"] .fe-library-thumb,
+body[data-fe-theme="cyberpunk"] .fe-library-thumb img { border-radius: 0 !important; }
+body[data-fe-theme="cyberpunk"] .fe-library-thumb { border: 1px solid var(--cy-rule); }
+body[data-fe-theme="cyberpunk"] .fe-library-ftype,
+body[data-fe-theme="cyberpunk"] .fe-library-item-cat {
+  background-color: var(--cy-signal-tint); color: var(--cy-signal);
+  font-weight: 700; letter-spacing: 0.12em;
+}
+body[data-fe-theme="cyberpunk"] .fe-library-item-ext-marker { color: var(--cy-hot); }
+body[data-fe-theme="cyberpunk"] .fe-fellowships-card-chip {
+  background-color: var(--cy-hot-tint) !important; color: var(--cy-hot) !important;
+  border: 1px solid color-mix(in srgb, var(--cy-hot) 40%, transparent) !important;
+  font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+}
+body[data-fe-theme="cyberpunk"] .fe-fellowships-card-chip--virtual {
+  background-color: var(--cy-signal-tint) !important; color: var(--cy-signal) !important;
+  border-color: color-mix(in srgb, var(--cy-signal) 40%, transparent) !important;
+}
+body[data-fe-theme="cyberpunk"] .fe-fellowships-card-cta,
+body[data-fe-theme="cyberpunk"] .fe-fellowships-card-cta a { color: var(--cy-signal) !important; font-weight: 700; }
+body[data-fe-theme="cyberpunk"] .fe-fellowships-card-cta a:hover { color: var(--cy-hot) !important; }
+body[data-fe-theme="cyberpunk"] .fe-archive-type-check-label,
+body[data-fe-theme="cyberpunk"] .fe-archive-types-legend,
+body[data-fe-theme="cyberpunk"] .fe-mlist-sort-label {
+  color: var(--cy-muted); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase;
+}
+body[data-fe-theme="cyberpunk"] .fe-events-archive-year {
+  font-family: var(--cy-display); color: var(--cy-ink-strong); letter-spacing: 0.08em;
+}
+
+

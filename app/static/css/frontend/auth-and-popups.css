@@ -1,0 +1,422 @@
+/* ─── Mega-menu + footer admin-login auth row ─────────────────────
+   When the visitor is signed in, the admin_login link renders as
+   TWO buttons on one row — "Back to TS Pro dashboard" on the left
+   and "Logout" pushed to the far right via space-between. Each
+   button keeps the existing pill / rounded recipe (`-btn`,
+   `-btn-pill`, `-btn-rounded`); these wrapper rules only handle
+   the row layout so the buttons sit at the column edges.
+
+   The `align-self: flex-start` baked into `.fe-megamenu-classic-block-btn`
+   keeps a lone button left-aligned. Inside an auth-row the row
+   itself spans the column, and `margin: 0` zeroes the buttons'
+   default `6px 10px` margin so the row's own margin owns the spacing. */
+.fe-megamenu-classic-block-authrow,
+.fe-megamenu-block-authrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 10px;
+  flex-wrap: wrap;
+}
+.fe-megamenu-classic-block-authrow > .fe-megamenu-classic-block-btn,
+.fe-megamenu-block-authrow > .fe-megamenu-block-btn {
+  margin: 0;
+  align-self: auto;
+}
+
+/* Admin-auth marker — every button rendered by the `admin_login`
+   kind (Login / Back to TS Pro dashboard / Logout) carries this
+   class. Intentionally LEAVES background, border-color, text
+   color, and hover state to the underlying `.fe-megamenu-*-block-btn`
+   recipe so the Login + Dashboard buttons match the existing
+   menu-button style (solid accent surface in classic, translucent
+   white in recovery-blue) and hover the same way as a kind='button'
+   block. Only the chip-flavoured layout bits live here:
+     • 7 px top/bottom padding for the tighter chip rhythm
+     • content-width (width: auto, align-self: flex-start) so the
+       chip doesn't stretch the full column — defeats the
+       `.fe-megamenu-recovery-blue .fe-megamenu-block-btn
+       { width: 100% }` rule above via higher-specificity selector.
+   border-radius isn't touched — the admin-picked
+   `-pill` / `-rounded` modifier on the same element drives the
+   shape, so the Style dropdown in the editor isn't a no-op. The
+   later `.--logout` modifier still overrides background/border/
+   color for the Logout pill (opaque yellow, black text). */
+.fe-megamenu-classic-block-btn--admin-auth,
+.fe-megamenu-block-btn--admin-auth,
+.fe-megamenu-recovery-blue .fe-megamenu-block-btn--admin-auth {
+  padding-top: 7px;
+  padding-bottom: 7px;
+  padding-left: 12px;
+  padding-right: 12px;
+  width: auto;
+  align-self: flex-start;
+}
+
+/* Logout modifier — opaque amber-yellow surface with black text so
+   the sign-out action reads distinctly from the primary "Back to
+   dashboard" CTA. Same colour both themes; hover deepens the
+   surface slightly. */
+.fe-megamenu-classic-block-btn--logout,
+.fe-megamenu-block-btn--logout {
+  background: #facc15;
+  color: #000000;
+  border-color: #facc15;
+}
+.fe-megamenu-classic-block-btn--logout:hover,
+.fe-megamenu-block-btn--logout:hover {
+  background: #eab308;
+  color: #000000;
+  border-color: #eab308;
+}
+html[data-theme="dark"] .fe-megamenu-classic-block-btn--logout,
+html[data-theme="dark"] .fe-megamenu-block-btn--logout {
+  background: #facc15;
+  color: #000000;
+  border-color: #facc15;
+}
+html[data-theme="dark"] .fe-megamenu-classic-block-btn--logout:hover,
+html[data-theme="dark"] .fe-megamenu-block-btn--logout:hover {
+  background: #eab308;
+  color: #000000;
+}
+
+/* Footer Logout pill matches the mega-menu modifier — same amber
+   tint so the logout affordance reads consistently across both
+   surfaces. Overrides the inherited `.fe-footer-admin-login`
+   recipe (which uses the brand link colour) for this one pill. */
+.fe-footer-admin-login--logout {
+  background: rgba(245, 158, 11, 0.14);
+  color: #92400e;
+  border-color: rgba(245, 158, 11, 0.55);
+}
+.fe-footer-admin-login--logout:hover,
+.fe-footer-admin-login--logout:focus-visible {
+  background: rgba(245, 158, 11, 0.24);
+  color: #78350f;
+  border-color: rgba(245, 158, 11, 0.80);
+}
+html[data-theme="dark"] .fe-footer-admin-login--logout,
+body.fe-footer-force-dark .fe-footer-admin-login--logout {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fde68a;
+  border-color: rgba(245, 158, 11, 0.55);
+}
+html[data-theme="dark"] .fe-footer-admin-login--logout:hover,
+html[data-theme="dark"] .fe-footer-admin-login--logout:focus-visible,
+body.fe-footer-force-dark .fe-footer-admin-login--logout:hover,
+body.fe-footer-force-dark .fe-footer-admin-login--logout:focus-visible {
+  background: rgba(245, 158, 11, 0.30);
+  color: #fff7d6;
+  border-color: rgba(245, 158, 11, 0.80);
+}
+
+/* Footer admin-login auth row — the signed-in pair (dashboard + logout)
+   sits LEFT-ALIGNED with a fixed gap and wraps to a second line when the
+   footer block gets too narrow to hold both on one row. `width: 100%`
+   lets the row fill the block container's column flow regardless of which
+   footer layout it's dropped into. */
+.fe-footer-admin-login-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1rem;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+
+/* CustomForm public render. Minimal styling that inherits the
+   frontend chrome's container/section spacing — each field is a
+   stacked label/control pair with red-tinted error text below
+   when the field failed validation. Reused by every admin-authored
+   form (Submission Form + Contact Form keep their own templates). */
+.fe-custom-form-wrap {
+  padding: var(--fe-space-lg, 32px) 0;
+  max-width: 640px;
+}
+.fe-custom-form-head h1 { margin: 0 0 .5rem; }
+.fe-custom-form-desc { margin: 0 0 1.25rem; color: var(--fe-color-text-soft, #475569); }
+.fe-custom-form { display: flex; flex-direction: column; gap: 1rem; position: relative; }
+
+/* ── Request access (frontend/_request_access_modal.html) ──────────
+   Signed out, the mega menu's Login and Request access buttons share a
+   row (the auth row Dashboard and Logout use), side by side rather than
+   at the column's edges. The popup is 400px wide, its footer stacked so
+   the fine print and the button each get the width. */
+.fe-megamenu-authrow--guest { justify-content: flex-start; }
+.fe-request-access-modal .fe-submission-modal-panel { max-width: 400px; }
+.fe-request-access-modal .fe-submission-modal-foot { flex-direction: column; align-items: stretch; gap: 10px; }
+.fe-request-access-modal .fe-submission-modal-foot-actions { width: 100%; }
+.fe-request-access-modal .fe-submission-modal-foot-actions > .btn { width: 100%; justify-content: center; }
+.fe-request-access-modal .fe-submission-modal-foot .fe-submission-fineprint { flex: 0 0 auto; }
+/* On a phone it stays a card the height of its form, not the shared
+   popups' full-screen sheet. */
+@media (max-width: 540px) {
+  .fe-request-access-modal { padding: 16px; }
+  .fe-request-access-modal .fe-submission-modal-panel { height: auto; max-height: calc(100vh - 32px); border-radius: 18px; }
+}
+.fe-request-access-error {
+  margin: 0; padding: 10px 12px; border-radius: 8px;
+  background: #fdecec; color: #7f1d1d; font-size: 0.875rem;
+}
+.fe-request-access-error[hidden] { display: none; }
+html[data-theme="dark"] .fe-request-access-error,
+body.fe-frontend-force-dark .fe-request-access-error { background: #381416; color: #fecaca; }
+.fe-request-access-done { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 32px 8px; text-align: center; }
+.fe-request-access-done[hidden] { display: none; }
+.fe-request-access-modal form[hidden] { display: none; }
+.fe-request-access-done h3 { margin: 4px 0 0; font-size: 1.125rem; }
+.fe-request-access-done p { margin: 0; }
+.fe-request-access-done-icon .icon { width: 40px; height: 40px; color: #16a34a; }
+
+/* ── Submit progress UX ─────────────────────────────────────────────
+   Inline button spinner + a soft full-form overlay shown while the
+   submission is in flight, so the visitor sees clear progress (and a
+   "keep this page open" cue) during a slow upload. */
+.fe-btn-spinner {
+  display: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-top-color: currentColor;
+  animation: fe-form-spin .6s linear infinite;
+  vertical-align: -3px;
+  margin-right: 8px;
+}
+[data-fe-submit-btn][aria-busy="true"] {
+  pointer-events: none;
+  opacity: .9;
+}
+[data-fe-submit-btn][aria-busy="true"] .fe-btn-spinner { display: inline-block; }
+
+.fe-form-submitting-overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--fe-color-bg, #fff) 72%, transparent);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: fe-form-overlay-in .2s ease both;
+}
+.fe-custom-form.is-submitting .fe-form-submitting-overlay { display: flex; }
+.fe-form-submitting-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 26px 34px;
+  text-align: center;
+}
+.fe-form-submitting-spinner {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--fe-accent, #0b5cff) 22%, transparent);
+  border-top-color: var(--fe-accent, #0b5cff);
+  animation: fe-form-spin .7s linear infinite;
+}
+.fe-form-submitting-text {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--fe-color-text, #0f172a);
+}
+.fe-form-submitting-hint {
+  font-size: .85rem;
+  color: var(--fe-color-muted, #64748b);
+}
+@keyframes fe-form-spin { to { transform: rotate(360deg); } }
+@keyframes fe-form-overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .fe-btn-spinner, .fe-form-submitting-spinner { animation-duration: 1.2s; }
+  .fe-form-submitting-overlay { animation: none; }
+}
+/* Extra breathing room between the form's description (rendered through the
+   submission chrome's intro slot) and its first field. Scoped to the custom
+   form so the events/announcements submission form is unaffected. */
+.fe-submission-intro + .fe-custom-form { margin-top: 2rem; }
+.fe-custom-form-field { display: flex; flex-direction: column; gap: .3rem; }
+.fe-custom-form-label { font-weight: 600; }
+.fe-custom-form-field input[type="text"],
+.fe-custom-form-field input[type="email"],
+.fe-custom-form-field input[type="tel"],
+.fe-custom-form-field textarea,
+.fe-custom-form-field select {
+  padding: 9px 12px;
+  border: 1px solid var(--fe-color-border, #cbd5e1);
+  border-radius: 8px;
+  background: var(--fe-color-surface, #fff);
+  color: var(--fe-color-text, #0f172a);
+  font-size: 1rem;
+}
+.fe-custom-form-field textarea { resize: vertical; min-height: 96px; }
+.fe-custom-form-field--error input,
+.fe-custom-form-field--error textarea,
+.fe-custom-form-field--error select { border-color: #dc2626; }
+.fe-custom-form-err { color: #dc2626; font-size: .85rem; }
+.fe-custom-form-help { font-size: .85rem; }
+/* Options stack one per line (column). */
+.fe-custom-form-radios,
+.fe-custom-form-checks { display: flex; flex-direction: column; gap: .4rem; }
+/* ...but within each option the box sits inline-left of its text. Scoped
+   under the container so ``flex-direction: row`` beats the admin-leaked
+   ``.form label { flex-direction: column }`` rule (the public page loads
+   app.css too), which would otherwise stack the box above its label. */
+.fe-custom-form-radios .fe-custom-form-radio,
+.fe-custom-form-checks .fe-custom-form-check {
+  display: flex; flex-direction: row; align-items: center; gap: .5rem;
+}
+.fe-custom-form-actions { margin-top: .5rem; display: flex; justify-content: flex-end; }
+.fe-custom-form-success {
+  padding: 1.25rem 1.5rem;
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  color: #14532d;
+  border-radius: 12px;
+  font-size: 1.05rem;
+}
+.fe-custom-form-success-actions {
+  margin-top: 1.25rem;
+  display: flex;
+  justify-content: center;
+}
+.fe-custom-form-banner {
+  padding: .75rem 1rem;
+  border: 1px solid var(--fe-color-border, #cbd5e1);
+  border-radius: 8px;
+  font-size: .95rem;
+}
+.fe-custom-form-banner--error {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+[data-theme="dark"] .fe-custom-form-banner--error {
+  background: #3a0e10; color: #fecaca; border-color: #7f1d1d;
+}
+[data-theme="dark"] .fe-custom-form-success {
+  background: #052e16; color: #bbf7d0; border-color: #14532d;
+}
+
+/* "Submit a story" CTA — included by each stories-list variant right
+   after its heading / subheading area, so it sits visually at the top
+   of the page rather than under the story list. Centred inside
+   whichever container the variant is using; width / padding are owned
+   by the variant so this rule stays minimal. */
+.fe-stories-submit-wrap {
+  display: flex;
+  justify-content: center;
+  margin: var(--fe-space-md, 16px) 0 var(--fe-space-lg, 32px);
+}
+.fe-stories-submit-btn {
+  font-size: 1.05rem;
+}
+
+/* ── Site-wide popups ───────────────────────────────────────────────
+   Modal popups authored with the page builder and fired from `#name`
+   anchor selectors. Markup + trigger JS live in
+   templates/frontend/_popups.html; per-popup size / colour / overlay
+   values arrive as inline CSS custom properties. */
+.fe-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  opacity: 0;
+  transition: opacity .22s ease;
+}
+.fe-popup[hidden] { display: none; }
+.fe-popup.is-open { opacity: 1; }
+.fe-popup[data-pos="top"]    { align-items: flex-start; padding-top: 6vh; }
+.fe-popup[data-pos="bottom"] { align-items: flex-end;   padding-bottom: 6vh; }
+
+.fe-popup-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--fe-popup-overlay, rgba(15, 23, 42, 0.6));
+  backdrop-filter: blur(2px);
+}
+
+.fe-popup-panel {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: var(--fe-popup-w, 480px);
+  max-width: min(var(--fe-popup-maxw, 92%), calc(100vw - 32px));
+  height: var(--fe-popup-h, auto);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: var(--fe-popup-pad, 32px);
+  background: var(--fe-popup-bg, #fff);
+  border-radius: var(--fe-popup-radius, 16px);
+  box-shadow: var(--fe-popup-shadow, 0 24px 60px rgba(15, 23, 42, 0.22));
+  transform: translateY(10px) scale(0.98);
+  transition: transform .22s ease;
+}
+.fe-popup.is-open .fe-popup-panel { transform: none; }
+html[data-theme="dark"] .fe-popup-panel {
+  background: var(--fe-popup-bg-dark, var(--fe-popup-bg, #1e293b));
+}
+
+.fe-popup-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.06);
+  color: inherit;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+.fe-popup-close:hover { background: rgba(15, 23, 42, 0.14); }
+html[data-theme="dark"] .fe-popup-close { background: rgba(255, 255, 255, 0.10); }
+html[data-theme="dark"] .fe-popup-close:hover { background: rgba(255, 255, 255, 0.18); }
+.fe-popup-close .icon { width: 18px; height: 18px; }
+
+/* Block content sits flush with the panel padding — drop the first/last
+   block's outer margins so the spacing reads from `padding` alone. */
+.fe-popup-body > .block-section:first-child { margin-top: 0; }
+.fe-popup-body > .block-section:last-child  { margin-bottom: 0; }
+.fe-popup-body .block-section { margin: 0; }
+
+body.fe-popup-open { overflow: hidden; }
+
+/* Editor preview stage (frontend/popup_preview.html). */
+.fe-popup-preview-stage {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px;
+}
+
+@media (max-width: 768px) {
+  .fe-popup-no-mobile { display: none !important; }
+  .fe-popup-mobile-full .fe-popup-panel {
+    width: 100%;
+    max-width: calc(100vw - 24px);
+  }
+}
+@media (min-width: 769px) {
+  .fe-popup-no-desktop { display: none !important; }
+}
+

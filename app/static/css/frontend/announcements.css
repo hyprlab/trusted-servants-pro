@@ -1,0 +1,360 @@
+/* ====================================================================
+   /announcements — list page with two views (Cards + GSR Summary).
+   Reuses the events omni pillbar (.fe-events-omni-*) for the view
+   switcher so the bar style matches /events. Local rules below cover
+   the announcement cards and the paper-styled GSR Summary view.
+   ==================================================================== */
+.fe-announcements-list {
+  padding: 32px 0 64px;
+  background: var(--fe-color-surface-alt, var(--fe-panel-soft, #f1f5f9));
+}
+.fe-announcements-list .fe-mlist-head { text-align: center; }
+.fe-announcements-list .fe-mlist-head p { margin-left: auto; margin-right: auto; }
+
+/* Pillbar + archive sit on the surface-alt page background — flip both
+   to white in light mode so they read as foreground chips, not as
+   transparent shapes blending into the surrounding panel. The shared
+   .fe-events-omni-* defaults still apply on /events; these overrides
+   are scoped to the announcements page only. Dark mode is left to the
+   existing dark-mode rules. */
+html:not([data-theme="dark"]) .fe-announcements-list .fe-events-omni-tabs {
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+html:not([data-theme="dark"]) .fe-announcements-list a.fe-events-omni-archive {
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* Card stack for the Cards view. */
+.fe-announcements-stack {
+  display: flex; flex-direction: column;
+  gap: 20px;
+}
+.fe-announcements-card {
+  /* Primary card tokens — same recipe as the meetings list / events
+     list / fellowships / library cards. Hover wired via the shared
+     primary aggregator below. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 24px 26px;
+  background: var(--fe-color-card-primary-bg, #ffffff);
+  border: var(--fe-card-primary-border-width, 1px) solid
+          var(--fe-color-card-primary-border, var(--fe-accent));
+  border-radius: 16px;
+}
+.fe-announcements-card.has-cover {
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.fe-announcements-card-cover {
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--fe-color-surface-alt, var(--fe-panel-soft, #f1f5f9));
+}
+.fe-announcements-card-cover img {
+  width: 100%; height: 100%;
+  object-fit: cover; display: block;
+}
+.fe-announcements-card-body {
+  display: flex; flex-direction: column; gap: 10px;
+  min-width: 0;
+}
+.fe-announcements-card-title {
+  margin: 0;
+  font-family: var(--fe-font-heading, sans-serif);
+  font-size: 1.25rem; line-height: 1.25;
+  font-weight: 600;
+  color: var(--fe-color-text, var(--fe-ink));
+}
+.fe-announcements-card-title a {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+}
+/* Subtle hover underline so the title reads as plain text at rest
+   but still feels like a navigable link on hover. The card no
+   longer has a separate "View details" CTA — the title IS the
+   click target. */
+.fe-announcements-card-title a:hover { text-decoration: underline; }
+.fe-announcements-card-meta {
+  display: flex; flex-wrap: wrap; gap: 14px;
+  font-size: 0.85rem;
+  color: color-mix(in srgb, currentColor 65%, transparent);
+}
+.fe-announcements-card-meta-row {
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.fe-announcements-card-meta-icon {
+  display: inline-flex; width: 14px; height: 14px;
+}
+.fe-announcements-card-meta-icon .icon { width: 14px; height: 14px; }
+.fe-announcements-card-fulltext {
+  font-size: 0.95rem; line-height: 1.6;
+}
+.fe-announcements-card-fulltext > :first-child { margin-top: 0; }
+.fe-announcements-card-fulltext > :last-child  { margin-bottom: 0; }
+.fe-announcements-card-fulltext p { margin: 1.1em 0; }
+.fe-announcements-card-fulltext ul,
+.fe-announcements-card-fulltext ol {
+  margin: 0.5em 0;
+  padding-left: 1.4em;
+}
+.fe-announcements-card-fulltext li { margin: 0.25em 0; }
+.fe-announcements-card-actions {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  align-items: center; margin-top: 4px;
+}
+.fe-announcements-card-cta {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.9rem; font-weight: 500;
+  color: var(--fe-color-link, var(--fe-accent));
+  text-decoration: none;
+}
+.fe-announcements-card-cta:hover { text-decoration: underline; }
+.fe-announcements-card-cta-icon { display: inline-flex; width: 14px; height: 14px; }
+.fe-announcements-card-cta-icon .icon { width: 14px; height: 14px; }
+
+@media (max-width: 600px) {
+  .fe-announcements-card,
+  .fe-announcements-card.has-cover {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px 18px;
+  }
+  .fe-announcements-card-cover { aspect-ratio: 16 / 9; }
+}
+
+/* ====================================================================
+   GSR Summary view — a "piece of paper" centered on the page's Surface-
+   Alt background. The outer panel is a transparent passthrough; the
+   paper sheet itself carries all the visual chrome (max-width, white
+   background, drop-shadow, Libre Baskerville).
+   ==================================================================== */
+.fe-announcements-gsr-panel {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+.fe-announcements-gsr-paper {
+  position: relative;
+  max-width: 720px;
+  margin: 0 auto;
+  background: #ffffff;
+  color: #1f2933;
+  padding: clamp(28px, 5vw, 56px) clamp(24px, 5vw, 64px);
+  border-radius: 4px;
+  box-shadow:
+    0 1px 0 rgba(15, 23, 42, 0.04),
+    0 18px 40px -16px rgba(15, 23, 42, 0.18);
+  font-family: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+.fe-announcements-gsr-paper-head {
+  text-align: center;
+  border-bottom: 1px solid #e7e2d6;
+  padding-bottom: 18px;
+  margin-bottom: 28px;
+}
+.fe-announcements-gsr-paper-head h2 {
+  font-family: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.6rem, 1.2rem + 1vw, 2.2rem);
+  font-weight: 700;
+  margin: 0 0 6px;
+  letter-spacing: 0.01em;
+}
+.fe-announcements-gsr-paper-head p {
+  margin: 0;
+  font-style: italic;
+  color: #6b6358;
+  font-size: 0.95rem;
+}
+.fe-announcements-gsr-list {
+  list-style: decimal;
+  padding-left: 1.4em;
+  margin: 0;
+}
+.fe-announcements-gsr-item {
+  margin: 0 0 24px;
+  padding-left: 6px;
+}
+.fe-announcements-gsr-item:last-child { margin-bottom: 0; }
+.fe-announcements-gsr-title {
+  font-family: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0 0 6px;
+  line-height: 1.3;
+}
+/* GSR title links read as plain text (no link colour, no underline)
+   so the printed-digest aesthetic stays intact, with a hover
+   underline for affordance. Selectors prefixed with `.fe-page` /
+   `.frontend-body` so the rule beats the global `.fe-page a` link
+   styling on specificity. */
+.fe-page .fe-announcements-gsr-title a,
+.frontend-body .fe-announcements-gsr-title a {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+}
+.fe-page .fe-announcements-gsr-title a:hover,
+.frontend-body .fe-announcements-gsr-title a:hover {
+  color: inherit;
+  text-decoration: underline;
+}
+.fe-announcements-gsr-summary {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #2b3441;
+}
+.fe-announcements-gsr-empty {
+  text-align: center;
+  font-style: italic;
+  color: #6b6358;
+  margin: 0;
+}
+
+/* Archive page — minimal, reuses the sidebar shell. */
+.fe-announcements-archive { padding: 32px 0 64px; }
+
+/* Unified /archive page — type-toggle checkboxes in the rail. Sit
+   between the search input and the year pills, styled as compact rows
+   with a count chip on the right (mirroring the day-pill counts) so
+   the rail reads as one consistent column. */
+.fe-archive-types {
+  border: 0;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fe-archive-types-legend {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, currentColor 55%, transparent);
+  padding: 0;
+  margin: 0 0 6px;
+}
+.fe-archive-type-check {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+.fe-archive-type-check:hover {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.fe-archive-type-check input[type="checkbox"] {
+  margin: 0;
+  flex: 0 0 auto;
+}
+.fe-archive-type-check-label { flex: 1 1 auto; }
+.fe-archive-type-check .fe-mlist-day-count { flex: 0 0 auto; }
+
+/* ====================================================================
+   Dark-mode coverage for /events, /announcements, and /archive.
+
+   The page-level wrappers default to `--fe-color-surface-alt`, which
+   the design system always emits as a light value — so without these
+   overrides the section paints a pale-grey rectangle on top of the
+   dark body. Cards and the GSR "paper" sheet have the same problem
+   (hard-coded #ffffff). Each rule pairs `html[data-theme="dark"]`
+   with `body.fe-frontend-force-dark` so the admin's force-dark toggle
+   matches the visitor's saved theme choice.
+   ==================================================================== */
+
+/* Page wrappers — swap surface-alt for the dark page colour. */
+html[data-theme="dark"] .fe-events-list-omni,
+html[data-theme="dark"] .fe-announcements-list,
+body.fe-frontend-force-dark .fe-events-list-omni,
+body.fe-frontend-force-dark .fe-announcements-list {
+  background: var(--fe-dm-page-bg);
+  color: var(--fe-dm-text);
+}
+
+/* Announcement cards — same surface/border recipe the event cards
+   use, so the two card types read consistently on the archive page
+   (which intermixes them) and on the announcements list. */
+html[data-theme="dark"] .fe-announcements-card,
+body.fe-frontend-force-dark .fe-announcements-card {
+  background: var(--fe-dm-surface);
+  border-color: var(--fe-dm-border);
+  color: var(--fe-dm-text);
+}
+html[data-theme="dark"] .fe-announcements-card:hover,
+body.fe-frontend-force-dark .fe-announcements-card:hover {
+  border-color: var(--fe-dm-border-hover);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+html[data-theme="dark"] .fe-announcements-card-title,
+body.fe-frontend-force-dark .fe-announcements-card-title {
+  color: var(--fe-dm-text-strong);
+}
+html[data-theme="dark"] .fe-announcements-card-meta,
+body.fe-frontend-force-dark .fe-announcements-card-meta {
+  color: var(--fe-dm-text-muted);
+}
+html[data-theme="dark"] .fe-announcements-card-cover,
+body.fe-frontend-force-dark .fe-announcements-card-cover {
+  background: rgba(255, 255, 255, 0.04);
+}
+html[data-theme="dark"] .fe-announcements-card-cta,
+body.fe-frontend-force-dark .fe-announcements-card-cta {
+  color: var(--fe-dm-link-hover);
+}
+
+/* GSR Summary "paper" — keep the print-style sheet metaphor in dark
+   mode by swapping the white sheet for an elevated dark surface and
+   updating the rule + caption colours so contrast holds. */
+html[data-theme="dark"] .fe-announcements-gsr-paper,
+body.fe-frontend-force-dark .fe-announcements-gsr-paper {
+  background: var(--fe-dm-surface);
+  color: var(--fe-dm-text);
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.2),
+    0 18px 40px -16px rgba(0, 0, 0, 0.55);
+}
+html[data-theme="dark"] .fe-announcements-gsr-paper-head,
+body.fe-frontend-force-dark .fe-announcements-gsr-paper-head {
+  border-bottom-color: var(--fe-dm-border);
+}
+html[data-theme="dark"] .fe-announcements-gsr-paper-head h2,
+body.fe-frontend-force-dark .fe-announcements-gsr-paper-head h2 {
+  color: var(--fe-dm-text-strong);
+}
+html[data-theme="dark"] .fe-announcements-gsr-paper-head p,
+body.fe-frontend-force-dark .fe-announcements-gsr-paper-head p {
+  color: var(--fe-dm-text-muted);
+}
+html[data-theme="dark"] .fe-announcements-gsr-title,
+body.fe-frontend-force-dark .fe-announcements-gsr-title {
+  color: var(--fe-dm-text-strong);
+}
+html[data-theme="dark"] .fe-announcements-gsr-summary,
+body.fe-frontend-force-dark .fe-announcements-gsr-summary {
+  color: var(--fe-dm-text);
+}
+html[data-theme="dark"] .fe-announcements-gsr-empty,
+body.fe-frontend-force-dark .fe-announcements-gsr-empty {
+  color: var(--fe-dm-text-muted);
+}
+
+/* Archive page rail — type checkboxes use currentColor for hover so
+   they inherit, but the count chip on each label uses the meetings
+   day-count chrome which needs a dark mode shade so it reads on the
+   dark rail. The day-pill rules handle this site-wide; this scoped
+   rule covers the legend label and the in-archive counts. */
+html[data-theme="dark"] .fe-archive-types-legend,
+body.fe-frontend-force-dark .fe-archive-types-legend {
+  color: var(--fe-dm-text-muted);
+}
+

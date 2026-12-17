@@ -1,0 +1,652 @@
+/* ===== Hero ===== */
+.fe-hero {
+  position: relative; overflow: hidden;
+  padding: 120px 0 110px;
+  background: linear-gradient(180deg, #fff 0%, var(--fe-panel-soft) 100%);
+  /* Optional admin-controlled vh height. The custom property is set
+     inline by the template only when the admin has dialled a non-zero
+     value; otherwise the fallback (auto) keeps the natural padding
+     behaviour and existing installs render unchanged. Flex column +
+     centre justification only matters when min-height stretches the
+     section past its content; with auto/no-stretch it's a no-op
+     because the single in-flow child fills the available space. */
+  min-height: var(--fe-hero-min-h, auto);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+/* Named background styles override the default wash. "solid", "gradient",
+   and "image" are applied via inline style on the hero <section>; "frosty"
+   keeps the default wash and adds animated blobs on top. */
+.fe-hero-bg-solid, .fe-hero-bg-gradient, .fe-hero-bg-image {
+  background: inherit;  /* placeholder; inline style overrides */
+}
+.fe-hero-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+/* Particle canvas layered between the bg (frosty/sinewave/etc) and the
+   centered content. Pointer-events disabled so it never steals clicks. */
+.fe-hero-particles { position: absolute; inset: 0; width: 100%; height: 100%;
+  z-index: 1; pointer-events: none; }
+.fe-hero-bg-sinewave { background: linear-gradient(180deg, #16c2ba 0%, #5a1ce5 100%); }
+/* Background video — fills the hero edge to edge with no letterboxing.
+   Sits below content (z-index 0) and above the section's own background. */
+.fe-hero-video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+}
+/* Blobs are driven by two CSS custom properties (--fe-blob-hue-a/-b) so the
+   admin can shift hues with sliders and optionally randomize them per page
+   load via JS. --fe-blob-blur / --fe-blob-op control blur & opacity. */
+.fe-hero-blob {
+  position: absolute; border-radius: 50%;
+  filter: blur(var(--fe-blob-blur, 80px));
+  opacity: var(--fe-blob-op, 0.45);
+  animation: fe-float 18s ease-in-out infinite;
+}
+.fe-hero-blob-a {
+  width: 520px; height: 520px; top: -120px; left: -140px;
+  background: radial-gradient(circle, hsl(var(--fe-blob-hue-a, 225), 100%, 85%) 0%, transparent 70%);
+}
+.fe-hero-blob-b {
+  width: 480px; height: 480px; top: 60px; right: -160px;
+  background: radial-gradient(circle, hsl(var(--fe-blob-hue-b, 170), 85%, 85%) 0%, transparent 70%);
+  animation-delay: -6s;
+}
+.fe-hero-blob-c {
+  width: 380px; height: 380px; bottom: -180px; left: 35%;
+  background: radial-gradient(circle, hsl(calc(var(--fe-blob-hue-a, 225) + 80), 90%, 88%) 0%, transparent 70%);
+  animation-delay: -12s;
+}
+@keyframes fe-float {
+  0%,100% { transform: translate(0,0) scale(1); }
+  50%     { transform: translate(30px,-20px) scale(1.08); }
+}
+.fe-hero-inner {
+  position: relative; z-index: 1;
+  text-align: center; max-width: 820px; margin: 0 auto;
+}
+.fe-hero-eyebrow {
+  display: inline-block; margin: 0 0 18px; padding: 6px 14px;
+  background: rgba(81, 100, 255, 0.10); color: var(--fe-accent);
+  border-radius: 999px; font-weight: 600; font-size: 0.8125rem;
+  letter-spacing: 0.04em; text-transform: uppercase;
+}
+/* The .fe-hero-eyebrow rule above sets `display: inline-block`, which has
+   higher specificity than the UA `[hidden] { display: none }` rule, so the
+   `hidden` attribute would otherwise be silently ignored. Re-enable it. */
+.fe-hero-eyebrow[hidden] { display: none; }
+.fe-hero-heading {
+  /* Hero font intentionally NOT reading --fe-font-heading — the hero is
+     theme-independent; the .fe-hero-heading-fraunces / -inter modifier
+     applied by the template carries the admin's explicit pick. */
+  font-family: "Fraunces", "Inter", Georgia, serif; font-weight: 800;
+  /* --fe-hero-h-size is a unitless scale factor (1 = 100%). Firefox rejects
+     <percentage> / <percentage> in calc(), so the template passes a decimal. */
+  --fe-hero-h-size: 1;
+  font-size: calc(clamp(2.4rem, 6vw, 4.25rem) * var(--fe-hero-h-size));
+  /* line-height was 1.05 — too tight for Fraunces; descenders (y/g/p) were
+     getting clipped by the background-clip:text gradient box. 1.15 + a small
+     padding-bottom gives the descenders enough vertical room without losing
+     the dense look. */
+  line-height: 1.15;
+  padding-bottom: 0.08em;
+  letter-spacing: -0.025em; margin: 0 0 20px;
+  background: linear-gradient(180deg,
+      var(--fe-hero-h-grad-s, #0f172a) 0%,
+      var(--fe-hero-h-grad-e, #374151) 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+/* The hero font is independent of the theme — it always honours the
+   admin's explicit pick (Inter or Fraunces) and never reads the
+   semantic --fe-font-* variables. */
+.fe-hero-heading-inter { font-family: "Inter", "Fraunces", sans-serif; font-weight: 800; }
+.fe-hero-heading-fraunces { font-family: "Fraunces", "Inter", Georgia, serif; font-weight: 800; }
+/* Dynamic text colors: when the admin enabled "Dynamic text colors", the
+   server tags the section with one of these classes based on the bg's
+   lightness. We override only `background-image` so the base rule's
+   `background-clip: text` and `text-fill-color: transparent` remain in
+   effect — using the `background:` shorthand here would reset clip to
+   border-box and the heading would render as a rectangle. */
+.fe-hero-text-light .fe-hero-heading {
+  background-image: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%) !important;
+}
+.fe-hero-text-light .fe-hero-sub { color: rgba(255, 255, 255, 0.92) !important; }
+.fe-hero-text-light .fe-hero-eyebrow {
+  background: rgba(255, 255, 255, 0.18); color: #ffffff;
+}
+.fe-hero-text-dark .fe-hero-heading {
+  background-image: linear-gradient(180deg, #0f172a 0%, #374151 100%) !important;
+}
+.fe-hero-text-dark .fe-hero-sub { color: #475569 !important; }
+.fe-hero-text-dark .fe-hero-eyebrow {
+  background: rgba(15, 23, 42, 0.08); color: #0f172a;
+}
+.fe-hero-sub {
+  /* --fe-hero-sub-size is a unitless scale factor (1 = 100%), parallel
+     to --fe-hero-h-size on the heading. Wrapping the natural size in a
+     clamp() means the admin's % rides a fluid baseline that already
+     scales sensibly across phones / tablets / desktops — bumping
+     "Size" to 150% on a phone never grows beyond clamp's max anchor. */
+  --fe-hero-sub-size: 1;
+  font-size: calc(clamp(1rem, 1.45vw + 0.6rem, 1.1875rem) * var(--fe-hero-sub-size));
+  line-height: 1.55;
+  color: var(--fe-hero-sub-color, var(--fe-ink-muted));
+  max-width: 620px; margin: 0 auto 32px;
+}
+/* Independent font pick for the subheading. Same allowlist as the
+   heading (Fraunces / Inter); other modifier classes are no-ops. */
+.fe-hero-sub-fraunces { font-family: "Fraunces", "Inter", Georgia, serif; font-weight: 400; }
+.fe-hero-sub-inter    { font-family: "Inter", "Fraunces", sans-serif; font-weight: 400; }
+
+/* The subheading is authored in markdown + inline HTML, so it can emit
+   block children (paragraphs, lists, a <br>). Keep them on the hero's
+   own rhythm rather than the page default: no leading or trailing
+   margin, tight paragraph spacing, and lists inset far enough to read
+   as lists while staying inside the hero's centred column. */
+.fe-hero-sub > :first-child { margin-top: 0; }
+.fe-hero-sub > :last-child { margin-bottom: 0; }
+.fe-hero-sub p { margin: 0 0 0.6em; }
+.fe-hero-sub ul,
+.fe-hero-sub ol {
+  display: inline-block; text-align: left;
+  margin: 0.4em 0; padding-left: 1.4em;
+}
+.fe-hero-sub li { margin: 0.15em 0; }
+.fe-hero-sub a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.fe-hero-sub a:hover { text-decoration-thickness: 2px; }
+.fe-hero-cta {
+  display: inline-flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+}
+.fe-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  /* Padding reads from the design tokens (Site → Design → Buttons) so
+     admins can dial vertical (top/bottom) and horizontal (left/right)
+     independently. Fallbacks match the historic 14px / 28px shipped
+     before the tokens were wired so unstyled environments stay on the
+     same visual. */
+  padding: var(--fe-btn-padding-y, 14px) var(--fe-btn-padding-x, 28px);
+  border-radius: 999px; font-weight: 600; font-size: 1rem;
+  text-decoration: none; border: 1px solid transparent;
+  transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+  cursor: pointer;
+}
+/* `.fe-btn-blue` rides the primary rules in light mode — it IS the
+   primary filled button there, token-driven and all — and parts company
+   only in dark mode, where it stays a muted blue instead of primary's
+   near-black navy. Listed on the same rules rather than duplicated so
+   the two can't drift apart. */
+.fe-btn-primary,
+.fe-page .fe-btn-primary,
+.frontend-body .fe-btn-primary,
+.fe-btn-blue,
+.fe-page .fe-btn-blue,
+.frontend-body .fe-btn-blue {
+  background: var(--fe-color-btn-primary-bg, var(--fe-ink));
+  color: var(--fe-color-btn-primary-text, #fff);
+  /* Border resting + hover are admin-tunable from the Design tokens
+     page (Buttons → Primary). Defaults match the bg colour so the
+     border is invisible until the admin sets a contrasting colour. */
+  border-width: var(--fe-btn-primary-border-width, 1px);
+  border-style: solid;
+  border-color: var(--fe-color-btn-primary-border, var(--fe-color-btn-primary-bg, transparent));
+  /* Drop-shadow + hover lift + hover glow are admin-toggleable from
+     the Design tokens page (Buttons group). Each token resolves to
+     `none` when its toggle is off so the rule still applies cleanly. */
+  box-shadow: var(--fe-btn-shadow, 0 8px 20px rgba(15, 23, 42, 0.18));
+}
+.fe-btn-primary:hover,
+.fe-page .fe-btn-primary:hover,
+.frontend-body .fe-btn-primary:hover,
+.fe-btn-blue:hover,
+.fe-page .fe-btn-blue:hover,
+.frontend-body .fe-btn-blue:hover {
+  transform: var(--fe-btn-hover-transform, translateY(-1px));
+  background: var(--fe-color-btn-primary-hover-bg,
+                  color-mix(in srgb, var(--fe-color-btn-primary-bg, var(--fe-ink)) 88%, black));
+  color: var(--fe-color-btn-primary-text, #fff);
+  border-width: var(--fe-btn-primary-hover-border-width, var(--fe-btn-primary-border-width, 1px));
+  border-color: var(--fe-color-btn-primary-hover-border,
+                    var(--fe-color-btn-primary-border, var(--fe-color-btn-primary-bg, transparent)));
+  box-shadow: var(--fe-btn-hover-glow, 0 10px 28px rgba(81, 100, 255, 0.32));
+}
+.fe-btn-ghost,
+.fe-page .fe-btn-ghost,
+.frontend-body .fe-btn-ghost {
+  background: var(--fe-color-btn-secondary-bg, transparent);
+  color: var(--fe-color-btn-secondary-text, var(--fe-ink));
+  border-width: var(--fe-btn-secondary-border-width, 1px);
+  border-style: solid;
+  border-color: var(--fe-color-btn-secondary-border, var(--fe-border));
+}
+
+/* Yellow CTA — high-contrast attention-grabbing variant. Hardcoded
+   yellow + near-black text by default (no design-token override) so
+   the style stays distinct from the brand-driven primary button.
+   Dark-mode value drops the lightness on the yellow so it doesn't
+   torch the eyes on a dark page bg — golden-amber instead of
+   highlighter — while keeping a yellow hue identity. */
+.fe-btn-yellow,
+.fe-page .fe-btn-yellow,
+.frontend-body .fe-btn-yellow {
+  background: #facc15;
+  color: #1c1917;
+  border-color: transparent;
+  box-shadow: var(--fe-btn-shadow, 0 8px 20px rgba(202, 138, 4, 0.30));
+}
+.fe-btn-yellow:hover,
+.fe-page .fe-btn-yellow:hover,
+.frontend-body .fe-btn-yellow:hover {
+  transform: var(--fe-btn-hover-transform, translateY(-1px));
+  background: #eab308;
+  color: #0c0a09;
+  box-shadow: var(--fe-btn-hover-glow, 0 10px 28px rgba(202, 138, 4, 0.42));
+}
+html[data-theme="dark"] .fe-btn-yellow,
+html[data-theme="dark"] .fe-page .fe-btn-yellow,
+html[data-theme="dark"] .frontend-body .fe-btn-yellow,
+body.fe-frontend-force-dark .fe-btn-yellow,
+.fe-hero--force-dark .fe-btn-yellow {
+  background: #eab308;
+  color: #0c0a09;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+html[data-theme="dark"] .fe-btn-yellow:hover,
+html[data-theme="dark"] .fe-page .fe-btn-yellow:hover,
+html[data-theme="dark"] .frontend-body .fe-btn-yellow:hover,
+body.fe-frontend-force-dark .fe-btn-yellow:hover,
+.fe-hero--force-dark .fe-btn-yellow:hover {
+  background: #facc15;
+  color: #0c0a09;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+/* Green CTA — filled WhatsApp-green variant with white text. Hardcoded
+   like .fe-btn-yellow (no design-token override) so it stays distinct
+   from the brand-driven primary button. Hover is a slightly darker
+   green in both modes; dark mode dims the resting green a notch so it
+   doesn't glow against a dark page bg.
+
+   The dark cluster below carries all three of this codebase's dark
+   signals — `html[data-theme="dark"]` (visitor toggled dark),
+   `body.fe-frontend-force-dark` (whole site pinned dark) and
+   `.fe-hero--force-dark` (one hero pinned dark, which is also how the
+   hero edit modal renders its Dark preview). Keying only off the first,
+   as this did, left the button sitting at its light-mode green inside a
+   forced-dark hero while the primary button beside it went dark. */
+.fe-btn-green,
+.fe-page .fe-btn-green,
+.frontend-body .fe-btn-green {
+  background: #24d366;
+  color: #fff;
+  border-color: transparent;
+  box-shadow: var(--fe-btn-shadow, 0 8px 20px rgba(22, 163, 74, 0.30));
+}
+.fe-btn-green:hover,
+.fe-page .fe-btn-green:hover,
+.frontend-body .fe-btn-green:hover {
+  transform: var(--fe-btn-hover-transform, translateY(-1px));
+  background: #1fb357;
+  color: #fff;
+  box-shadow: var(--fe-btn-hover-glow, 0 10px 28px rgba(22, 163, 74, 0.42));
+}
+html[data-theme="dark"] .fe-btn-green,
+html[data-theme="dark"] .fe-page .fe-btn-green,
+html[data-theme="dark"] .frontend-body .fe-btn-green,
+body.fe-frontend-force-dark .fe-btn-green,
+.fe-hero--force-dark .fe-btn-green {
+  background: #1fb357;
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+html[data-theme="dark"] .fe-btn-green:hover,
+html[data-theme="dark"] .fe-page .fe-btn-green:hover,
+html[data-theme="dark"] .frontend-body .fe-btn-green:hover,
+body.fe-frontend-force-dark .fe-btn-green:hover,
+.fe-hero--force-dark .fe-btn-green:hover {
+  background: #1a984a;
+  color: #fff;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+/* Blue CTA — the primary filled button with a gentler dark mode. The
+   primary style darkens to near-black navy on a dark page (either the
+   global `#052566` rule or, inside a hero, a 40%-of-black colour-mix),
+   which reads as "off" next to bright hero art. This variant instead
+   mutes the brand blue toward slate: still unmistakably the brand
+   colour, just desaturated enough to sit on a dark surface. Derived
+   from the same `--fe-color-btn-primary-bg` token, so a rebranded
+   palette carries through. Carries all three dark signals — visitor
+   dark mode, a site pinned dark, and a hero pinned dark (which is also
+   how the hero edit modal renders its Dark preview). */
+html[data-theme="dark"] .fe-btn-blue,
+html[data-theme="dark"] .fe-page .fe-btn-blue,
+html[data-theme="dark"] .frontend-body .fe-btn-blue,
+body.fe-frontend-force-dark .fe-btn-blue,
+.fe-hero--force-dark .fe-btn-blue {
+  background: color-mix(in srgb,
+                        var(--fe-color-btn-primary-bg, #2e6bff) 55%, #475569);
+  color: #f8fafc;
+  border-color: color-mix(in srgb,
+                          var(--fe-color-btn-primary-bg, #2e6bff) 55%, #475569);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+html[data-theme="dark"] .fe-btn-blue:hover,
+html[data-theme="dark"] .fe-page .fe-btn-blue:hover,
+html[data-theme="dark"] .frontend-body .fe-btn-blue:hover,
+body.fe-frontend-force-dark .fe-btn-blue:hover,
+.fe-hero--force-dark .fe-btn-blue:hover {
+  background: color-mix(in srgb,
+                        var(--fe-color-btn-primary-bg, #2e6bff) 70%, #475569);
+  color: #ffffff;
+  border-color: color-mix(in srgb,
+                          var(--fe-color-btn-primary-bg, #2e6bff) 70%, #475569);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+.fe-btn-ghost:hover,
+.fe-page .fe-btn-ghost:hover,
+.frontend-body .fe-btn-ghost:hover {
+  background: var(--fe-color-btn-secondary-hover-bg,
+                  color-mix(in srgb, var(--fe-color-btn-secondary-bg, var(--fe-panel-soft)) 92%, black));
+  color: var(--fe-color-btn-secondary-text, var(--fe-ink));
+  border-width: var(--fe-btn-secondary-hover-border-width, var(--fe-btn-secondary-border-width, 1px));
+  border-color: var(--fe-color-btn-secondary-hover-border, var(--fe-color-btn-secondary-text, var(--fe-ink)));
+}
+/* Light-mode override: align the hover border with the feature card's
+   hover border (var(--fe-accent)) so the two affordances visually rhyme.
+   Scoped to light mode only — dark mode keeps the secondary-text border
+   for adequate contrast against the dark surface. The Recovery Blue
+   theme has its own bespoke hover recipe further down and stays
+   untouched (its rule is more specific). */
+html[data-theme="light"] .fe-btn-ghost:hover,
+html[data-theme="light"] .fe-page .fe-btn-ghost:hover,
+html[data-theme="light"] .frontend-body .fe-btn-ghost:hover {
+  border-color: var(--fe-accent, var(--fe-border));
+}
+/* Recovery Blue theme — secondary (.fe-btn-ghost) hover treatment.
+   The body carries data-fe-theme="recovery-blue" when this theme is
+   active (set in templates/frontend/base.html), so scoping the rule
+   on that attribute keeps every other theme on the default hover and
+   leaves Recovery Blue with its bespoke pale-blue surface + border.
+   The light-mode values were specified by the user; the dark-mode
+   parallel uses the same recipe shape (a tinted surface + a readable
+   border) tuned for a dark page background. */
+body[data-fe-theme="recovery-blue"] .fe-btn-ghost:hover {
+  background: color-mix(in srgb, #e0e9f4 92%, #f3ecec);
+  border-color: #afc2e4;
+}
+html[data-theme="dark"] body[data-fe-theme="recovery-blue"] .fe-btn-ghost:hover {
+  background: color-mix(in srgb, #1f2a40 92%, #2c2222);
+  border-color: #5b78ad;
+}
+.fe-btn { gap: 10px; }
+.fe-btn-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 auto; --icon-size: 18px;
+}
+.fe-btn-icon .icon { width: var(--icon-size); height: var(--icon-size); }
+.fe-btn-icon .icon-custom { object-fit: contain; }
+
+/* ===== Quick links ===== */
+.fe-quick {
+  padding: 72px 0 40px;
+  background: #fff;
+}
+.fe-quick-grid {
+  display: grid; gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.fe-quick-card {
+  display: block; padding: 28px 24px; border-radius: 18px;
+  background: var(--fe-color-card-secondary-bg, var(--fe-panel-soft));
+  color: var(--fe-ink);
+  text-decoration: none; position: relative;
+  transition: transform 200ms ease, box-shadow 200ms ease, background 200ms ease;
+  border: var(--fe-card-secondary-border-width, 1px) solid var(--fe-color-card-secondary-border, transparent);
+}
+.fe-quick-card:hover {
+  transform: translateY(-4px);
+  background: #fff;
+  border-color: var(--fe-border);
+  box-shadow: var(--fe-shadow);
+}
+.fe-quick-icon {
+  width: 48px; height: 48px; display: grid; place-items: center;
+  font-size: 1.5rem; margin-bottom: 14px; border-radius: 14px;
+  background: var(--fe-gradient); color: #fff;
+}
+.fe-quick-card h3 {
+  margin: 0 0 6px; font-size: 1.125rem; font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.fe-quick-card p {
+  margin: 0; color: var(--fe-ink-muted); font-size: 0.9375rem;
+}
+
+/* ===== Sections shared ===== */
+.fe-section {
+  padding: 80px 0;
+}
+.fe-section + .fe-section { border-top: 1px solid var(--fe-border); }
+/* Page-builder pages compose sections explicitly via the admin; the
+   auto-divider above adds an uncontrollable hairline between adjacent
+   section blocks (e.g. Features + FAQ in the same `.fe-pp-section`)
+   which the admin can't see in the editor. Suppress it inside `.fe-pp`
+   so border styling stays the admin's call — wrap blocks in a
+   container if you want a divider. Homepage (no `.fe-pp` wrapper)
+   keeps the original behaviour. */
+.fe-pp .fe-section + .fe-section { border-top: 0; }
+.fe-section-head {
+  text-align: center; max-width: 640px; margin: 0 auto 44px;
+}
+.fe-section-head h2 {
+  font-family: var(--fe-font-heading); font-weight: 700;
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem); margin: 0 0 10px;
+  letter-spacing: -0.02em;
+}
+.fe-section-head p {
+  margin: 0; color: var(--fe-ink-muted); font-size: 1rem;
+}
+.fe-section-foot {
+  text-align: center; margin-top: 32px;
+}
+
+/* ===== Meetings ===== */
+.fe-meeting-grid {
+  display: grid; gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+}
+.fe-meeting-card {
+  position: relative;
+  display: flex; flex-direction: column;
+  padding: 22px 22px 20px; border-radius: 16px;
+  background: var(--fe-color-card-primary-bg, #fff);
+  border: var(--fe-card-primary-border-width, 1px) solid var(--fe-color-card-primary-border, var(--fe-accent));
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+.fe-meeting-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.10);
+}
+.fe-meeting-card h3 { color: inherit; }
+.fe-meeting-card-link,
+.fe-page .fe-meeting-card-link,
+.fe-page .fe-meeting-card-link:hover,
+.frontend-body .fe-meeting-card-link,
+.frontend-body .fe-meeting-card-link:hover {
+  color: inherit; text-decoration: none;
+  font-weight: 600;
+}
+/* Stretched-link overlay — makes the whole card clickable while still
+   leaving inner buttons (zoom / directions) clickable separately via
+   their own z-index above this layer. */
+.fe-meeting-card-link::after {
+  content: ""; position: absolute; inset: 0;
+  border-radius: inherit;
+}
+.fe-meeting-card-cta {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: 14px;
+  transition: color 160ms ease;
+}
+.fe-meeting-card:hover .fe-meeting-card-cta { color: var(--fe-accent); }
+.fe-meeting-card-actions {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; gap: 8px;
+  margin-top: auto; padding-top: 14px;
+}
+.fe-meeting-card-actions .fe-btn,
+.fe-page .fe-meeting-card-actions .fe-btn,
+.frontend-body .fe-meeting-card-actions .fe-btn {
+  flex: 1 1 0; min-width: 0;
+  padding: 8px 14px; font-size: 0.875rem;
+  text-align: center;
+  box-shadow: none;
+}
+/* Meeting-card buttons opt out of the global hover ``lift`` (1-px
+   translateY + drop shadow) used elsewhere on .fe-btn-primary — in a
+   tight card grid the lift reads as jitter rather than affordance,
+   and the surrounding card already provides hover feedback. The
+   border itself never toggles (the base .fe-btn keeps a 1-px
+   transparent border at all times), so this rule and the no-shadow
+   sibling are the only sources of geometric shift on hover. */
+.fe-meeting-card-actions .fe-btn:hover { box-shadow: none; transform: none; }
+.fe-meeting-type {
+  display: inline-block; align-self: flex-start;
+  padding: 3px 10px; border-radius: 999px;
+  font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.fe-meeting-type-in_person { background: #dcfce7; color: #14532d; }
+.fe-meeting-type-online    { background: #dbeafe; color: #1e3a8a; }
+.fe-meeting-type-hybrid    { background: #fef3c7; color: #78350f; }
+.fe-meeting-type-archived  { background: #e2e8f0; color: #334155; }
+.fe-meeting-card h3 {
+  font-family: var(--fe-font-heading); font-weight: 600;
+  margin: 12px 0 10px; font-size: 1.25rem; line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.fe-meeting-sched {
+  list-style: none; padding: 0; margin: 0;
+  display: flex; flex-direction: column; gap: 4px;
+  font-size: 0.9375rem; color: var(--fe-ink-muted);
+}
+.fe-meeting-day { font-weight: 600; color: var(--fe-ink); }
+
+/* Per-meeting logo, top-right of each card. Card already has
+   position: relative, so absolute positioning anchors here. The card
+   reserves right padding on the chip/title rows when a logo is present
+   so long names wrap rather than colliding with the artwork. */
+.fe-meeting-card-logo {
+  position: absolute;
+  top: 16px; right: 16px;
+  width: 80px; height: 80px;
+  z-index: 1;
+  pointer-events: none;
+}
+.fe-meeting-card-logo img {
+  display: block;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.fe-meeting-card.has-logo > h3 { padding-right: 92px; }
+@media (max-width: 560px) {
+  .fe-meeting-grid { gap: 14px; }
+  .fe-meeting-card { padding: 18px 16px 16px; }
+  .fe-meeting-card-logo { width: 64px; height: 64px; top: 12px; right: 12px; }
+  .fe-meeting-card.has-logo > h3 { padding-right: 72px; }
+}
+
+/* ===== About ===== */
+.fe-about {
+  background: var(--fe-panel-soft);
+}
+.fe-about-inner {
+  display: grid; gap: 56px; align-items: start;
+  grid-template-columns: 1.1fr 0.9fr;
+}
+.fe-about-text h2 {
+  font-family: var(--fe-font-heading); font-weight: 700;
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem); margin: 0 0 18px;
+  letter-spacing: -0.02em;
+}
+.fe-about-body {
+  font-size: 1.0625rem; line-height: 1.65; color: var(--fe-ink);
+}
+.fe-about-body > :first-child { margin-top: 0; }
+.fe-about-body > :last-child { margin-bottom: 0; }
+.fe-about-body p { margin: 0 0 1em; }
+.fe-about-body h3 {
+  font-family: var(--fe-font-heading); font-weight: 700;
+  font-size: 1.4rem; margin: 1.6em 0 .4em;
+}
+.fe-about-side {
+  display: flex; flex-direction: column; gap: 18px;
+}
+.fe-about-pillar {
+  display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start;
+  padding: 22px 24px; background: #fff;
+  border-radius: 14px; box-shadow: var(--fe-shadow);
+}
+.fe-about-pillar-num {
+  font-family: var(--fe-font-heading); font-weight: 700;
+  font-size: 1.75rem; line-height: 1;
+  background: var(--fe-gradient); -webkit-background-clip: text;
+  background-clip: text; -webkit-text-fill-color: transparent;
+}
+.fe-about-pillar h4 {
+  margin: 0 0 4px; font-size: 1rem; font-weight: 700;
+  letter-spacing: -0.005em;
+}
+.fe-about-pillar p {
+  margin: 0; color: var(--fe-ink-muted); font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* ===== Contact ===== */
+.fe-contact {
+  background: var(--fe-ink); color: #fff; text-align: center;
+  position: relative; overflow: hidden;
+}
+.fe-contact::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle at 20% 20%, rgba(81,100,255,0.32) 0%, transparent 45%),
+              radial-gradient(circle at 80% 70%, rgba(42,212,195,0.25) 0%, transparent 45%);
+  pointer-events: none;
+}
+.fe-contact-inner { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; }
+.fe-contact h2 {
+  font-family: var(--fe-font-heading); font-weight: 700;
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem); margin: 0 0 16px;
+  letter-spacing: -0.02em; color: #fff;
+}
+.fe-contact-body {
+  font-size: 1.0625rem; line-height: 1.65; color: var(--fe-text-dark-active, #cbd5e1);
+  margin-bottom: 28px;
+}
+.fe-contact-body > :first-child { margin-top: 0; }
+.fe-contact-body > :last-child { margin-bottom: 0; }
+.fe-contact-body a { color: var(--fe-accent-2); }
+.fe-contact-card {
+  display: inline-block;
+  text-align: left;
+  min-width: 280px;
+  backdrop-filter: blur(4px);
+}
+.fe-contact-role {
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--fe-accent-2);
+}
+.fe-contact-name {
+  font-size: 1.375rem; font-weight: 700; margin: 4px 0 10px;
+  letter-spacing: -0.015em; font-family: var(--fe-font-heading);
+}
+.fe-contact-lines { color: var(--fe-text-dark-active, #cbd5e1); font-size: 0.9375rem; }
+.fe-contact-lines a { color: #fff; text-decoration: none; }
+.fe-contact-lines a:hover { color: var(--fe-accent-2); }
+

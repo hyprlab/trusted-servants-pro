@@ -1,0 +1,424 @@
+/* ── Site Index ─────────────────────────────────────────────────
+   Auto-populated /siteindex page. Two layouts share the same
+   chrome — a centered page heading + blurb on top, then either
+   sectioned groups (`grouped.html`) or a single A-Z list
+   (`alphabet.html`). The kind-chip in the alphabet layout uses
+   the same brand-tinted pill recipe as the schedule pills on
+   meeting cards so it reads as part of the same family. */
+.fe-site-index {
+  padding: clamp(2.5rem, 5vw, 4rem) 0;
+}
+.fe-site-index-shell {
+  max-width: 920px;
+  margin: 0 auto;
+}
+.fe-site-index-head {
+  text-align: center;
+  margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
+}
+.fe-site-index-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--fe-font-heading, inherit);
+  font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.6rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--fe-color-text, inherit);
+}
+.fe-site-index-blurb {
+  margin: 0 auto;
+  max-width: 56ch;
+  color: var(--fe-color-text-muted, var(--fe-ink-muted, #475569));
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+.fe-site-index-empty {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+/* ── Grouped layout ─────────────────────────────────────────── */
+.fe-site-index-group {
+  margin: 0 0 clamp(1.75rem, 3vw, 2.5rem);
+}
+.fe-site-index-group-head {
+  display: flex; align-items: baseline;
+  gap: 10px;
+  margin: 0 0 0.75rem;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--fe-color-border, rgba(0, 0, 0, 0.08));
+}
+.fe-site-index-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fe-accent, #0b5cff);
+}
+.fe-site-index-count {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--fe-color-text-muted, var(--fe-ink-muted, #64748b));
+  background: color-mix(in srgb, var(--fe-accent, #0b5cff) 8%, transparent);
+  padding: 1px 8px;
+  border-radius: 999px;
+  min-width: 1.25rem;
+  text-align: center;
+}
+
+/* ── Row chrome (shared by both layouts) ────────────────────── */
+.fe-site-index-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fe-site-index-list-flat {
+  /* Alphabet layout: a touch more breathing room since it's a
+     single column with no group headings to pace the scroll. */
+  gap: 6px;
+}
+.fe-site-index-row {
+  margin: 0;
+}
+.fe-site-index-row-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--fe-color-text, inherit);
+  border: 1px solid transparent;
+  transition: background-color 120ms ease, border-color 120ms ease,
+              transform 120ms ease;
+}
+.fe-site-index-row-link:hover {
+  background: color-mix(in srgb, var(--fe-accent, #0b5cff) 6%, transparent);
+  border-color: color-mix(in srgb, var(--fe-accent, #0b5cff) 20%, transparent);
+  transform: translateX(2px);
+}
+.fe-site-index-row-link:focus-visible {
+  outline: 2px solid var(--fe-accent, #0b5cff);
+  outline-offset: 2px;
+}
+.fe-site-index-row-chip {
+  /* Same recipe as `.fe-mlist-card-sched` — soft brand tint pill,
+     compact font, 12px text. */
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fe-accent, #0b5cff);
+  background: color-mix(in srgb, var(--fe-accent, #0b5cff) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fe-accent, #0b5cff) 22%, transparent);
+  white-space: nowrap;
+}
+.fe-site-index-row-text {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fe-site-index-row-title {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--fe-color-text, inherit);
+  word-break: break-word;
+}
+.fe-site-index-row-sub {
+  margin-top: 1px;
+  line-height: 1.35;
+  word-break: break-word;
+}
+.fe-site-index-row-arrow {
+  flex: 0 0 auto;
+  color: var(--fe-color-text-muted, #94a3b8);
+  font-size: 1.1rem;
+  transition: transform 120ms ease, color 120ms ease;
+}
+.fe-site-index-row-link:hover .fe-site-index-row-arrow {
+  color: var(--fe-accent, #0b5cff);
+  transform: translateX(2px);
+}
+
+@media (max-width: 540px) {
+  .fe-site-index-row-link { padding: 10px 12px; }
+  .fe-site-index-row-chip { font-size: 0.7rem; padding: 2px 8px; }
+}
+
+/* Dark-mode tweaks — mirror the meetings-list card recipe so the
+   index reads as one piece with the rest of the dark-themed site. */
+html[data-theme="dark"] .fe-site-index-blurb,
+body.fe-frontend-force-dark .fe-site-index-blurb {
+  color: #94a3b8;
+}
+html[data-theme="dark"] .fe-site-index-group-head,
+body.fe-frontend-force-dark .fe-site-index-group-head {
+  border-bottom-color: #1f2a44;
+}
+html[data-theme="dark"] .fe-site-index-row-link:hover,
+body.fe-frontend-force-dark .fe-site-index-row-link:hover {
+  background: color-mix(in srgb, var(--fe-accent, #60a5fa) 14%, transparent);
+  border-color: color-mix(in srgb, var(--fe-accent, #60a5fa) 35%, transparent);
+}
+
+/* ── Blog block on frontend custom Pages ──────────────────────── */
+.block-blog { margin: 1.4rem 0; }
+.block-blog-head { margin-bottom: 1.4rem; }
+.block-blog-title {
+  font-family: var(--tpl-heading-font, var(--fe-font-heading, inherit));
+  font-weight: 700; font-size: 1.6rem; line-height: 1.15;
+  margin: 0 0 .35rem; letter-spacing: -.01em;
+}
+.block-blog-sub {
+  margin: 0; color: var(--fe-color-muted, #6b7280);
+  font-size: 1rem; line-height: 1.55;
+}
+.block-blog-empty {
+  padding: 1rem; background: var(--fe-color-surface, #f3f4f6);
+  border-radius: 8px; text-align: center;
+}
+.block-blog-cats { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: .55rem; }
+.block-blog-cat-chip {
+  --blog-cat-color: var(--fe-color-accent, #2563eb);
+  color: var(--blog-cat-color);
+  background: color-mix(in srgb, var(--blog-cat-color) 14%, transparent);
+  padding: 2px 9px; border-radius: 6px;
+  font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+}
+.block-blog-more { margin-top: 1.4rem; text-align: right; }
+.block-blog-more-link {
+  color: var(--fe-color-accent, #2563eb); font-weight: 600; text-decoration: none;
+  font-size: .92rem;
+}
+.block-blog-more-link:hover { text-decoration: underline; }
+
+.block-blog-cards { display: grid; }
+.block-blog-card {
+  background: var(--fe-color-bg, #fff);
+  border: 1px solid var(--fe-color-border, #e5e7eb);
+  border-radius: 12px; overflow: hidden;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.block-blog-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--fe-color-accent, #2563eb) 30%, var(--fe-color-border, #e5e7eb));
+  box-shadow: 0 12px 30px -12px rgba(15,23,42,.15);
+}
+.block-blog-card.is-featured { box-shadow: inset 3px 0 0 var(--fe-color-accent, #2563eb); }
+.block-blog-card-link { display: block; color: inherit; text-decoration: none; }
+.block-blog-card-art { aspect-ratio: 16 / 10; overflow: hidden; }
+.block-blog-card-art img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.block-blog-card:hover .block-blog-card-art img { transform: scale(1.04); }
+.block-blog-card-body { padding: 1rem 1.2rem 1.2rem; }
+.block-blog-card-title {
+  font-family: var(--tpl-heading-font, var(--fe-font-heading, inherit));
+  font-weight: 700; font-size: 1.1rem; line-height: 1.25;
+  margin: 0 0 .5rem;
+}
+.block-blog-card-summary { margin: 0 0 .7rem; color: var(--fe-color-muted, #6b7280); font-size: .9rem; line-height: 1.55; }
+.block-blog-card-meta { display: flex; flex-wrap: wrap; gap: .5rem; color: var(--fe-color-muted, #6b7280); font-size: .78rem; }
+.block-blog-card-meta > span + span::before { content: "·"; margin-right: .5rem; opacity: .55; }
+@media (max-width: 720px) { .block-blog-cards { grid-template-columns: 1fr !important; } }
+
+.block-blog-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.1rem; }
+.block-blog-list-item {
+  background: var(--fe-color-bg, #fff);
+  border: 1px solid var(--fe-color-border, #e5e7eb);
+  border-radius: 10px; overflow: hidden;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.block-blog-list-item:hover {
+  border-color: color-mix(in srgb, var(--fe-color-accent, #2563eb) 30%, var(--fe-color-border, #e5e7eb));
+  box-shadow: 0 6px 18px -8px rgba(15,23,42,.15);
+}
+.block-blog-list-link {
+  display: grid; grid-template-columns: 180px 1fr; gap: 1rem;
+  color: inherit; text-decoration: none; align-items: center;
+}
+.block-blog-list-link:not(:has(.block-blog-list-art)) { grid-template-columns: 1fr; padding: 1rem 1.2rem; }
+@media (max-width: 600px) { .block-blog-list-link { grid-template-columns: 1fr; } }
+.block-blog-list-art { aspect-ratio: 4 / 3; overflow: hidden; }
+.block-blog-list-art img { width: 100%; height: 100%; object-fit: cover; }
+.block-blog-list-body { padding: 1rem 1.2rem; }
+.block-blog-list-title {
+  font-family: var(--tpl-heading-font, var(--fe-font-heading, inherit));
+  font-weight: 700; font-size: 1.1rem; line-height: 1.25;
+  margin: 0 0 .4rem;
+}
+.block-blog-list-summary { margin: 0 0 .55rem; color: var(--fe-color-muted, #6b7280); font-size: .92rem; line-height: 1.55; }
+.block-blog-list-meta { display: flex; flex-wrap: wrap; gap: .5rem; color: var(--fe-color-muted, #6b7280); font-size: .78rem; }
+.block-blog-list-meta > span + span::before { content: "·"; margin-right: .5rem; opacity: .55; }
+
+.block-blog-headlines { list-style: none; padding: 0; margin: 0; }
+.block-blog-headline {
+  border-bottom: 1px solid var(--fe-color-border, #e5e7eb);
+  padding: .9rem 0;
+}
+.block-blog-headline:last-child { border-bottom: 0; }
+.block-blog-headline a { color: inherit; text-decoration: none; display: flex; flex-direction: column; gap: 4px; }
+.block-blog-headline-date {
+  text-transform: uppercase; letter-spacing: .12em;
+  font-size: .72rem; color: var(--fe-color-muted, #6b7280);
+  font-weight: 600;
+}
+.block-blog-headline-title {
+  font-family: var(--tpl-heading-font, var(--fe-font-heading, inherit));
+  font-weight: 700; font-size: 1.18rem; line-height: 1.25;
+}
+.block-blog-headline a:hover .block-blog-headline-title { color: var(--fe-color-accent, #2563eb); }
+.block-blog-headline-summary { color: var(--fe-color-muted, #6b7280); font-size: .95rem; line-height: 1.5; }
+
+/* ── Fellowships Index (/fellowships) ───────────────────────────────
+   Two layouts share these styles:
+     - Sidebar (default): inherits .fe-mlist-* shell + rail + pill list
+       from the meetings/library/archive lineage.
+     - Compact: top filter strip + dense single-column rows.
+   Card + chip + sort styles below sit on top of the shared shell so
+   admins can pick either layout without losing the chips / hover. */
+.fe-mlist-sort {
+  display: flex; align-items: center; gap: 8px;
+  margin: 12px 0;
+}
+.fe-mlist-sort-label {
+  font-size: .82rem; color: var(--fe-color-muted, #6b7280);
+  text-transform: uppercase; letter-spacing: .08em; font-weight: 600;
+}
+.fe-mlist-sort select {
+  flex: 1; min-width: 0;
+  padding: 6px 10px; border-radius: 8px;
+  border: 1px solid var(--fe-color-border, #e5e7eb);
+  background: var(--fe-color-surface, #fff);
+  color: inherit; font-size: .92rem;
+  font-family: var(--fe-font-body, inherit);
+}
+
+.fe-fellowships-stack { display: grid; gap: 14px; }
+
+.fe-fellowships-card {
+  /* Primary card tokens — same recipe as the other list-page cards.
+     Hover wired via the shared primary aggregator below. */
+  background: var(--fe-color-card-primary-bg, #ffffff);
+  border: var(--fe-card-primary-border-width, 1px) solid
+          var(--fe-color-card-primary-border, var(--fe-accent));
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: grid; gap: 8px;
+}
+.fe-fellowships-card-head {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  justify-content: space-between;
+}
+.fe-fellowships-card-title {
+  margin: 0;
+  font-family: var(--tpl-heading-font, var(--fe-font-heading, inherit));
+  font-size: 1.12rem; line-height: 1.25; font-weight: 700;
+}
+.fe-fellowships-card-chip {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px;
+  font-size: .72rem; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fe-color-accent, #2563eb) 14%, transparent);
+  color: var(--fe-color-accent, #2563eb);
+  border: 1px solid color-mix(in srgb, var(--fe-color-accent, #2563eb) 30%, transparent);
+}
+.fe-fellowships-card-chip--virtual {
+  background: color-mix(in srgb, #10b981 14%, transparent);
+  color: #047857;
+  border-color: color-mix(in srgb, #10b981 30%, transparent);
+}
+.fe-fellowships-card-where {
+  margin: 0; font-size: .92rem;
+}
+.fe-fellowships-card-cta { margin: 0; }
+.fe-fellowships-card-cta a {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-weight: 600; color: var(--fe-color-accent, #2563eb);
+  text-decoration: none;
+}
+.fe-fellowships-card-cta a:hover { text-decoration: underline; }
+.fe-fellowships-card-cta a svg { width: 14px; height: 14px; }
+
+/* Dark-mode — fellowships card surface reads from the Primary card
+   background (dark) design token so admins control the swatch from
+   Settings → Design rather than wrangling per-component overrides.
+   Border + hover shadow follow the lineage the rest of the dark-mode
+   cards use (transparent-ish white border, deeper shadow on lift).
+   The sort <select> rides the same token so the dropdown sits on the
+   same surface as the cards instead of the page background. */
+html[data-theme="dark"] .fe-fellowships-card {
+  background: var(--fe-color-card-primary-bg-dark, #131a33);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+html[data-theme="dark"] .fe-fellowships-card:hover {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+html[data-theme="dark"] .fe-mlist-sort select {
+  background: var(--fe-color-card-primary-bg-dark, #131a33);
+  border-color: rgba(255, 255, 255, 0.10);
+  color: var(--fe-color-text, #e2e8f0);
+}
+/* Dropdown <option> elements are rendered by the browser chrome on
+   most platforms and don't inherit the select's bg in dark mode, so
+   set it explicitly so the open list isn't a blinding white pane. */
+html[data-theme="dark"] .fe-mlist-sort select option {
+  background: var(--fe-color-card-primary-bg-dark, #131a33);
+  color: var(--fe-color-text, #e2e8f0);
+}
+
+/* Compact-list layout */
+.fe-fellowships-compact-head { margin-bottom: 16px; }
+.fe-fellowships-compact-filters {
+  display: grid; gap: 12px;
+  grid-template-columns: minmax(220px, 1fr) auto auto;
+  align-items: end;
+  margin-bottom: 12px;
+}
+@media (max-width: 720px) {
+  .fe-fellowships-compact-filters { grid-template-columns: 1fr; }
+}
+.fe-fellowships-compact-pills {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  list-style: none; padding: 0; margin: 0 0 14px;
+}
+.fe-fellowships-compact-section { margin-bottom: 18px; }
+.fe-fellowships-compact-section-heading {
+  display: flex; align-items: baseline; gap: 10px;
+  font-family: var(--tpl-heading-font, var(--fe-font-heading, inherit));
+  font-size: 1.05rem; font-weight: 700;
+  margin: 0 0 8px;
+}
+.fe-fellowships-compact-rows {
+  list-style: none; padding: 0; margin: 0;
+  border-top: 1px solid var(--fe-color-border, #e5e7eb);
+}
+.fe-fellowships-compact-row {
+  display: grid; gap: 12px;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--fe-color-border, #e5e7eb);
+}
+.fe-fellowships-compact-row-info { display: grid; gap: 2px; min-width: 0; }
+.fe-fellowships-compact-row-name { font-weight: 600; }
+.fe-fellowships-compact-row-where { font-size: .85rem; }
+.fe-fellowships-compact-row-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--fe-color-accent, #2563eb); text-decoration: none; font-weight: 600;
+  font-size: .9rem;
+}
+.fe-fellowships-compact-row-link:hover { text-decoration: underline; }
+.fe-fellowships-compact-row-link svg { width: 14px; height: 14px; }
+
+.fellowships-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.fellowship-virtual-toggle { display: inline-flex; align-items: center; }
+

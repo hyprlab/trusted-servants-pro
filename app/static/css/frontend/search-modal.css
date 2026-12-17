@@ -1,0 +1,211 @@
+/* ===== Frontend-wide search modal =====
+   Cmd/Ctrl+K from anywhere opens this modal (or click the search icon
+   in the utility bar). Centered command-palette style with a fixed
+   backdrop, live results list grouped by kind, and keyboard nav. */
+.fe-search-modal {
+  position: fixed; inset: 0;
+  z-index: 9100;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 12vh 16px 16px;
+  pointer-events: none;
+}
+.fe-search-modal[hidden] { display: none; }
+.fe-search-modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  pointer-events: auto;
+  animation: fe-search-fade 160ms ease-out;
+}
+.fe-search-modal-panel {
+  position: relative;
+  width: min(640px, 100%);
+  max-height: calc(100vh - 24vh);
+  display: flex; flex-direction: column;
+  background: #ffffff;
+  color: var(--fe-ink, #111);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 14px;
+  box-shadow: 0 30px 80px rgba(15, 23, 42, 0.45);
+  pointer-events: auto;
+  overflow: hidden;
+  animation: fe-search-pop 180ms cubic-bezier(.18,.74,.3,1);
+}
+@keyframes fe-search-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes fe-search-pop {
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.fe-search-modal-input-row {
+  position: relative;
+  display: flex; align-items: center;
+  padding: 16px 18px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+.fe-search-modal-icon {
+  display: inline-flex; width: 20px; height: 20px;
+  margin-right: 12px;
+  color: color-mix(in srgb, currentColor 60%, transparent);
+}
+.fe-search-modal-icon .icon { width: 20px; height: 20px; }
+.fe-search-modal-input {
+  flex: 1 1 auto; min-width: 0;
+  padding: 0; border: 0; background: transparent;
+  font: inherit; font-size: 1.05rem; color: inherit;
+  outline: none;
+}
+.fe-search-modal-input::placeholder { color: color-mix(in srgb, currentColor 50%, transparent); }
+.fe-search-modal-kbd {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 2px 8px; border-radius: 6px;
+  background: rgba(15, 23, 42, 0.08);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.72rem; font-weight: 600;
+  color: color-mix(in srgb, currentColor 60%, transparent);
+}
+.fe-search-modal-results {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto;
+  padding: 6px 6px 4px;
+}
+.fe-search-modal-hint,
+.fe-search-modal-empty {
+  margin: 0;
+  padding: 18px 16px;
+  text-align: center;
+}
+.fe-search-modal-hint code {
+  padding: 1px 6px; border-radius: 4px;
+  background: rgba(15, 23, 42, 0.06);
+  font-size: 0.85em;
+}
+.fe-search-modal-group { padding: 4px 0; }
+.fe-search-modal-group + .fe-search-modal-group {
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+  margin-top: 4px;
+}
+.fe-search-modal-group-head {
+  margin: 6px 12px 4px;
+  font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: color-mix(in srgb, currentColor 55%, transparent);
+}
+.fe-search-modal-result {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  transition: background 100ms ease;
+}
+.fe-search-modal-result:hover,
+.fe-search-modal-result.is-active {
+  background: color-mix(in srgb, var(--fe-accent, #3b82f6) 10%, transparent);
+}
+.fe-search-modal-result-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fe-accent, #3b82f6) 12%, transparent);
+  color: var(--fe-accent, #3b82f6);
+}
+.fe-search-modal-result-icon .icon { width: 16px; height: 16px; }
+.fe-search-modal-result-text {
+  display: flex; flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.fe-search-modal-result-title {
+  font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.fe-search-modal-result-sub {
+  font-size: 0.8125rem;
+  color: color-mix(in srgb, currentColor 60%, transparent);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.fe-search-modal-foot {
+  display: flex; align-items: center; justify-content: center;
+  gap: 18px;
+  padding: 10px 16px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(15, 23, 42, 0.03);
+}
+.fe-search-modal-foot kbd {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px;
+  padding: 0 5px; margin: 0 2px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.10);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+}
+body.fe-search-open { overflow: hidden; }
+
+/* Search-trigger button in the utility bar — sized + chromed to
+   match `.fe-theme-toggle` so the two singleton singletons read as a
+   matched pair regardless of where the admin drags them. Translucent
+   white circle on the dark utility bar, brightens on hover with a
+   small scale-up. */
+.fe-utility-search-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px;
+  background: rgba(255, 255, 255, 0.12); color: #fff;
+  border: 0; padding: 0; border-radius: 999px;
+  cursor: pointer;
+  transition: background 120ms ease, transform 120ms ease;
+}
+.fe-utility-search-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: scale(1.04);
+}
+.fe-utility-search-btn .icon { width: 16px; height: 16px; }
+/* Live-meeting state forces black-on-yellow on the bar; mirror the
+   theme toggle's same-mode override so the search button stays
+   legible when the bar flips colour. */
+.fe-utility-bar.is-live .fe-utility-search-btn { color: #111;
+  background: rgba(0, 0, 0, 0.12); }
+.fe-utility-bar.is-live .fe-utility-search-btn:hover { background: rgba(0, 0, 0, 0.22); }
+
+/* Dark theme ------------------------------------------------------- */
+html[data-theme="dark"] .fe-search-modal-panel,
+body.fe-frontend-force-dark .fe-search-modal-panel {
+  background: #131a33;
+  color: var(--fe-text-dark-active, #e2e8f0);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+html[data-theme="dark"] .fe-search-modal-input-row,
+body.fe-frontend-force-dark .fe-search-modal-input-row {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+html[data-theme="dark"] .fe-search-modal-kbd,
+html[data-theme="dark"] .fe-search-modal-foot kbd,
+body.fe-frontend-force-dark .fe-search-modal-kbd,
+body.fe-frontend-force-dark .fe-search-modal-foot kbd {
+  background: rgba(255, 255, 255, 0.10);
+  color: var(--fe-text-dark-active, #cbd5e1);
+}
+html[data-theme="dark"] .fe-search-modal-hint code,
+body.fe-frontend-force-dark .fe-search-modal-hint code {
+  background: rgba(255, 255, 255, 0.10);
+}
+html[data-theme="dark"] .fe-search-modal-foot,
+body.fe-frontend-force-dark .fe-search-modal-foot {
+  background: rgba(0, 0, 0, 0.20);
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+html[data-theme="dark"] .fe-search-modal-group + .fe-search-modal-group,
+body.fe-frontend-force-dark .fe-search-modal-group + .fe-search-modal-group {
+  border-top-color: rgba(255, 255, 255, 0.06);
+}
+html[data-theme="dark"] .fe-search-modal-result:hover,
+html[data-theme="dark"] .fe-search-modal-result.is-active,
+body.fe-frontend-force-dark .fe-search-modal-result:hover,
+body.fe-frontend-force-dark .fe-search-modal-result.is-active {
+  background: rgba(122, 163, 255, 0.16);
+}
+

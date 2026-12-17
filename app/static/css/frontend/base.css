@@ -1,0 +1,177 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Public-facing frontend styles. Kept separate from app.css so the admin
+   panel and the marketing site can evolve independently. */
+
+/* ───────────────────────────────────────────────────────────────────
+   Public-detail minimum heights — every event / announcement / archive
+   / story / blog / meeting detail surface + the literature library list
+   now floors at 80% of the viewport height (less the sticky header
+   stack). Short posts no longer leave a strip of footer floating
+   under the page fold; longer posts grow naturally beyond the floor.
+   The `--fe-header-full-h` variable is set by the header chrome and
+   already reflects utility-bar / alert-band heights, so the calc
+   subtracts the actual visible header — not just the brand row.
+   ───────────────────────────────────────────────────────────────── */
+.fe-event-detail,
+.fe-event-time,
+.fe-event-min,
+.fe-event-poster,
+.fe-meeting-detail,
+.fe-meeting-min,
+.fe-meeting-stack,
+.fe-meeting-mag,
+.fe-story-paper,
+.fe-story-anth,
+.fe-story-letter,
+.fe-story-journal,
+.fe-story-mag,
+.fe-blog-post {
+  min-height: calc(80vh - var(--fe-header-full-h, 108px));
+}
+/* Literature library list floors at the FULL viewport (less the
+   header stack) — the page is the canonical landing surface for
+   public literature, so even a one-section result still fills the
+   browser. Compound selector beats the generic .fe-mlist 50vh
+   floor lower in this file on specificity (0,2,0 vs 0,1,0)
+   without relying on source order. */
+.fe-mlist.fe-library {
+  min-height: calc(100vh - var(--fe-header-full-h, 108px));
+}
+/* Fellowships Index list floors at 80vh - header. Matches the
+   meetings / stories / blog detail floor; the sidebar + compact
+   layouts both carry the .fe-mlist + .fe-fellowships pair so the
+   compound selector (0,2,0) beats the generic .fe-mlist 50vh rule
+   regardless of source order. */
+.fe-mlist.fe-fellowships {
+  min-height: calc(80vh - var(--fe-header-full-h, 108px));
+}
+
+/* Self-hosted Libre Baskerville (SIL OFL) — used by the announcements
+   page's GSR Summary view to give the stripped-down list a paper /
+   editorial feel. Only the latin subset is bundled. */
+@font-face {
+  font-family: 'Libre Baskerville';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../fonts/libre-baskerville/LibreBaskerville-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: 'Libre Baskerville';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../fonts/libre-baskerville/LibreBaskerville-Italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: 'Libre Baskerville';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../../fonts/libre-baskerville/LibreBaskerville-Bold.woff2") format("woff2");
+}
+
+:root {
+  --fe-bg: #0e111b;
+  --fe-bg-2: #141a2b;
+  --fe-panel: #ffffff;
+  --fe-panel-soft: #f4f7fb;
+  --fe-ink: #0f172a;
+  --fe-ink-muted: #475569;
+  --fe-ink-soft: #64748b;
+  --fe-border: #e2e8f0;
+  --fe-accent: #5164ff;
+  --fe-accent-2: #2ad4c3;
+  --fe-accent-3: #ff5daa;
+  --fe-gradient: linear-gradient(135deg, #5164ff 0%, #2ad4c3 65%, #9a7cff 120%);
+  --fe-shadow: 0 12px 40px rgba(15, 23, 42, 0.10);
+  --fe-shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.18);
+}
+
+/* Frontend pages also load app.css (for shared modals etc.), and app.css
+   sets `html, body { height: 100% }` to give admin layouts a fixed-height
+   anchor for flex containers. That same rule on the public site clamps
+   body to viewport height — every section past the fold overflows body's
+   box, and `position: sticky` on the header has nothing to pin against
+   past the first viewport. Restore natural height on frontend pages so
+   sticky has the full document to work with. */
+html:has(body.frontend-body) { height: auto; }
+body.frontend-body { height: auto; min-height: 100vh; }
+body.frontend-body {
+  background: #fff;
+  color: var(--fe-ink);
+  /* --fe-font-{display,heading,body} are inlined on <body> by the
+     server, layered theme-default → admin-override per role. The body
+     declares the body-text fallback; per-role rules below pull from
+     --fe-font-display and --fe-font-heading. */
+  --fe-font-display: "Fraunces", "Inter", Georgia, serif;
+  --fe-font-heading: "Fraunces", "Inter", Georgia, serif;
+  --fe-font-body:    "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-family: var(--fe-font-body);
+  font-weight: 400;
+  line-height: 1.55;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.frontend-body .fe-container {
+  max-width: var(--fe-container-max, 1160px);
+  margin: 0 auto;
+  padding: 0 var(--fe-container-pad-desktop, 0);
+}
+/* Mobile gutter — admin-tunable via the Design page's "Container
+   padding — mobile" token. Defaults to 5vw so content doesn't crash
+   into the screen edges on phones. The 768px breakpoint covers
+   tablets-and-down, matching the rest of the public site's "mobile"
+   media queries. */
+@media (max-width: 768px) {
+  .frontend-body .fe-container {
+    padding: 0 var(--fe-container-pad-mobile, 5vw);
+  }
+}
+
+/* Site-wide design-token consumers. Each rule reads a CSS custom
+   property emitted by app/design.py. Theme defaults flow through
+   automatically; admin overrides update the variable on <body> and
+   every consumer below picks up the new value. Larger rules in this
+   file (.fe-section, buttons, cards) will migrate to these tokens in
+   a follow-up pass. */
+.frontend-body { color: var(--fe-color-text, inherit); font-size: var(--fe-text-size-base, 1rem); }
+.frontend-body p { line-height: var(--fe-text-line-height, 1.6); }
+/* Scoped to body content (.fe-page) so the universal link colour does
+   NOT bleed into chrome (header utility bar, nav, footer, mega menu).
+   Each chrome surface owns its own colour token below. */
+.fe-page a { color: var(--fe-color-link, currentColor); text-decoration: var(--fe-link-decoration, underline); }
+.fe-page a:hover { color: var(--fe-color-link-hover, currentColor); text-decoration: var(--fe-link-decoration-hover, underline); }
+/* A linked heading keeps its heading's weight: without this the admin
+   stylesheet's `a { font-weight: 500 }` thins every linked title. Kept at
+   the specificity of a bare `a` so any layout's own rule still wins. */
+:where(.fe-page) :where(h1, h2, h3, h4, h5, h6) a { font-weight: inherit; }
+/* Buttons opt out of link styling — covers every button class used by
+   the public site (.btn = admin-shared, .fe-btn = public hero/CTA,
+   .fe-nav-cta = sticky-header CTA, .fe-recovery-nav-cta = DCCMA header
+   pill). text-decoration tokenized so admins can opt back in. */
+.fe-page .btn, .frontend-body .btn,
+.fe-page .fe-btn, .frontend-body .fe-btn,
+.frontend-body .fe-nav-cta,
+.frontend-body .fe-recovery-nav-cta { text-decoration: var(--fe-btn-decoration, none); }
+.fe-page .btn:hover, .frontend-body .btn:hover,
+.fe-page .fe-btn:hover, .frontend-body .fe-btn:hover,
+.frontend-body .fe-nav-cta:hover,
+.frontend-body .fe-recovery-nav-cta:hover { text-decoration: var(--fe-btn-decoration, none); }
+/* Mega-menu links read their own colour + decoration tokens so they
+   don't inherit the body-link colour. */
+.fe-megamenu-link:not(.fe-megamenu-link-colored) { color: var(--fe-color-megamenu-link, inherit); }
+.fe-megamenu-link:hover:not(.fe-megamenu-link-colored) { color: var(--fe-color-megamenu-link-hover, inherit); }
+/* Dark-mode swap: hue-preserving slightly-dimmed variant so pure-white
+   admin choices read as soft off-white instead of harsh #fff against
+   the mega-menu's dark surface. The dark variant is auto-emitted by
+   design.py via the colors.dark_variant helper. */
+html[data-theme="dark"] .fe-megamenu-link:not(.fe-megamenu-link-colored) {
+  color: var(--fe-color-megamenu-link-dark, var(--fe-color-megamenu-link, inherit));
+}
+html[data-theme="dark"] .fe-megamenu-link:hover:not(.fe-megamenu-link-colored) {
+  color: var(--fe-color-megamenu-link-hover-dark, var(--fe-color-megamenu-link-hover, inherit));
+}
+

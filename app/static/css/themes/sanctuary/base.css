@@ -1,0 +1,462 @@
+/* ============================================================================
+   THEME · Sanctuary
+   Loaded only when the public site's theme is "sanctuary" (see base.html);
+   every rule is scoped to body[data-fe-theme="sanctuary"].
+
+   Direction: a beautifully printed book, or the site of a quiet retreat
+   center. Cream paper with a faint grain, olive-ink text, sage green for
+   action, terracotta clay for warmth. Lora sets headings, decks and long
+   reading; Inter carries the interface. Cards are soft paper leaves with
+   hairline borders and warm, low shadows. Organic touches are CSS only and
+   used sparingly: a leaf mark under section heads, a domed footer edge,
+   soft sage and clay washes behind heroes. The dark mode is "candlelit":
+   deep warm brown with cream text and glowing clay, never navy.
+
+   Colors come from the design tokens (app/design.py THEME_DEFAULTS) through
+   the --sa-* aliases below, so the admin's Design page overrides still
+   apply. Dark values are derived from the same tokens where a dark token
+   exists; the rest are fixed warm values.
+   ========================================================================== */
+
+/* ===== Fonts ==============================================================
+   Lora italic (SIL OFL, vendored next to the upright face) gives decks,
+   pull quotes and <em> in long reading a real italic instead of a slanted
+   roman. Declared here so it only loads with this theme. */
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../../../fonts/lora/Lora-Italic-Variable-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+                 U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../../../fonts/lora/Lora-Italic-Variable-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+                 U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+                 U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ===== Tokens =============================================================
+   --sa-* are the theme's working names. Light values alias the design
+   tokens; dark values are re-resolved on the body (where the tokens live)
+   so nothing falls back to the Recovery Blue navy defined on <html>. */
+body[data-fe-theme="sanctuary"] {
+  --sa-paper:     var(--fe-color-surface, #f5efe3);
+  --sa-sand:      var(--fe-color-surface-alt, #ebe2d0);
+  --sa-card:      var(--fe-color-card-primary-bg, #fffcf6);
+  --sa-card-2:    var(--fe-color-card-secondary-bg, #f9f4ea);
+  --sa-ink:       var(--fe-color-text, #2e3127);
+  --sa-ink-soft:  var(--fe-color-text-soft, #645f4d);
+  --sa-line:      var(--fe-color-border, #e0d5c0);
+  --sa-sage:      var(--fe-color-brand, #56735c);
+  --sa-clay:      var(--fe-color-accent, #9e5536);
+  --sa-link:      var(--fe-color-link, #46624d);
+  --sa-ochre:     #a77a2c;
+  --sa-sage-wash: color-mix(in srgb, var(--sa-sage) 12%, transparent);
+  --sa-clay-wash: color-mix(in srgb, var(--sa-clay) 11%, transparent);
+  --sa-hair:      color-mix(in srgb, var(--sa-ink) 13%, transparent);
+  --sa-chip:      color-mix(in srgb, var(--sa-ink) 6%, transparent);
+  --sa-shadow:    0 1px 2px rgba(74, 58, 36, 0.06), 0 10px 30px -18px rgba(74, 58, 36, 0.35);
+  --sa-shadow-lg: 0 2px 4px rgba(74, 58, 36, 0.06), 0 24px 48px -24px rgba(74, 58, 36, 0.40);
+  --sa-ring:      0 0 0 3px color-mix(in srgb, var(--sa-sage) 35%, transparent);
+  --sa-read:      'Lora', Georgia, 'Times New Roman', serif;
+  --sa-radius:    var(--fe-card-radius, 16px);
+  --sa-ease:      cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Leaf mark used under section heads: a sage leaf between two hairlines. */
+  --sa-leaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 16'%3E%3Cpath d='M0 8h46M74 8h46' stroke='%23000' stroke-opacity='.18' stroke-width='1'/%3E%3Cpath d='M51 9c4-6 12-7 18-5-3 6-11 9-18 5z' fill='%2356735c'/%3E%3Cpath d='M51 9c6-1 11-3 15-6' stroke='%23f5efe3' stroke-width='.8' fill='none'/%3E%3C/svg%3E");
+  /* Paper grain (SVG fractal noise), multiplied over the canvas. */
+  --sa-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.24 0 0 0 0 0.15 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* Legacy and shared variables that frontend.css still reads directly
+     (footer icons, quick cards, dynbg fallbacks, slate text colors). */
+  --fe-accent:          var(--sa-sage);
+  --fe-accent-2:        var(--sa-clay);
+  --fe-accent-3:        var(--sa-ochre);
+  --fe-recovery-blue:   var(--sa-sage);
+  --fe-recovery-blue-2: var(--sa-clay);
+  --fe-ink:             var(--sa-ink);
+  --fe-ink-muted:       var(--sa-ink-soft);
+  --fe-ink-soft:        var(--sa-ink-soft);
+  --fe-border:          var(--sa-line);
+  --fe-panel:           var(--sa-card);
+  --fe-panel-soft:      var(--sa-sand);
+  --fe-color-bg:        var(--sa-paper);
+  --fe-gradient:        linear-gradient(135deg, var(--sa-sage), var(--sa-clay));
+  --fe-shadow:          var(--sa-shadow);
+  --fe-shadow-lg:       var(--sa-shadow-lg);
+}
+
+/* Candlelit dark: deep warm brown, cream text, glowing clay and sage. */
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] {
+  --sa-paper:     var(--fe-color-surface-dark, #1e1a14);
+  --sa-sand:      #2a241c;
+  --sa-card:      var(--fe-color-card-primary-bg-dark, #29241c);
+  --sa-card-2:    var(--fe-color-card-secondary-bg-dark, #26211a);
+  --sa-ink:       var(--fe-color-text-dark, #eee4d1);
+  --sa-ink-soft:  #c4b69c;
+  --sa-line:      var(--fe-color-card-primary-border-dark, #3b3326);
+  --sa-sage:      color-mix(in srgb, var(--fe-color-brand, #56735c) 58%, #e4efd9);
+  --sa-clay:      color-mix(in srgb, var(--fe-color-accent, #9e5536) 45%, #ffcfa6);
+  --sa-link:      color-mix(in srgb, var(--fe-color-link, #46624d) 45%, #e4efd9);
+  --sa-ochre:     #e0b469;
+  --sa-sage-wash: color-mix(in srgb, var(--sa-sage) 16%, transparent);
+  --sa-clay-wash: color-mix(in srgb, var(--sa-clay) 15%, transparent);
+  --sa-hair:      color-mix(in srgb, var(--sa-ink) 14%, transparent);
+  --sa-chip:      color-mix(in srgb, var(--sa-ink) 8%, transparent);
+  --sa-shadow:    0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 30px -16px rgba(0, 0, 0, 0.6);
+  --sa-shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.3), 0 26px 50px -22px rgba(0, 0, 0, 0.7);
+  --sa-leaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 16'%3E%3Cpath d='M0 8h46M74 8h46' stroke='%23f3e8d2' stroke-opacity='.2' stroke-width='1'/%3E%3Cpath d='M51 9c4-6 12-7 18-5-3 6-11 9-18 5z' fill='%23d79a72'/%3E%3Cpath d='M51 9c6-1 11-3 15-6' stroke='%231e1a14' stroke-width='.8' fill='none'/%3E%3C/svg%3E");
+
+  /* Shared dark palette (frontend.css) re-pointed at the warm values. */
+  --fe-dm-page-bg:        var(--sa-paper);
+  --fe-dm-bg:             var(--sa-paper);
+  --fe-dm-surface:        var(--sa-card);
+  --fe-dm-surface-alt:    var(--sa-sand);
+  --fe-dm-surface-soft:   rgba(255, 240, 214, 0.045);
+  --fe-dm-border:         var(--sa-line);
+  --fe-dm-border-hover:   color-mix(in srgb, var(--sa-clay) 55%, transparent);
+  --fe-dm-text-muted:     var(--sa-ink-soft);
+  --fe-dm-text-soft:      var(--sa-ink-soft);
+  --fe-dm-link:           var(--sa-link);
+  --fe-dm-link-hover:     var(--sa-clay);
+  --fe-dm-code-bg:        rgba(255, 240, 214, 0.08);
+  --fe-dm-btn-primary-bg:         var(--fe-color-btn-primary-bg, #56735c);
+  --fe-dm-btn-primary-bg-hover:   var(--fe-color-btn-primary-hover-bg, #46624d);
+  --fe-dm-btn-primary-text:       var(--fe-color-btn-primary-text, #fbf6ec);
+  --fe-dm-btn-primary-text-hover: var(--fe-color-btn-primary-text, #fbf6ec);
+  --fe-dm-btn-primary-shadow:     none;
+  --fe-ink-muted: var(--sa-ink-soft);
+  --fe-ink-soft:  var(--sa-ink-soft);
+  /* Light-only tokens that shared components read in both modes; the
+     light values are inline on <body>, hence !important. */
+  --fe-color-text-soft:   var(--sa-ink-soft) !important;
+  --fe-color-border:      var(--sa-line) !important;
+  --fe-color-surface-alt: var(--sa-sand) !important;
+}
+/* Page-builder pages redefine the dark palette on .fe-pp with navy values;
+   point those variables back at the warm ones (token colors only). */
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-pp {
+  --fe-dm-bg:        var(--sa-paper);
+  --fe-dm-surface:   var(--sa-card);
+  --fe-dm-border:    var(--sa-line);
+  --fe-dm-text-soft: var(--sa-ink-soft);
+  --fe-dm-link:      var(--sa-link);
+}
+/* Body links: the link token is tuned for cream paper, so dark mode reads
+   a lightened mix of it. Set below <body> so the mix sees the token. */
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-page {
+  --fe-color-link: var(--sa-link);
+  --fe-color-link-hover: var(--sa-clay);
+}
+
+/* ===== Atmosphere: the paper canvas ===================================== */
+body[data-fe-theme="sanctuary"] {
+  background-color: var(--sa-paper);
+  background-image:
+    radial-gradient(1100px 620px at 8% -6%, color-mix(in srgb, var(--sa-sage) 9%, transparent), transparent 60%),
+    radial-gradient(900px 560px at 100% 4%, color-mix(in srgb, var(--sa-clay) 7%, transparent), transparent 58%);
+  background-repeat: no-repeat;
+  color: var(--sa-ink);
+  -webkit-font-smoothing: antialiased;
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] {
+  background-color: var(--sa-paper);
+  background-image:
+    radial-gradient(1100px 620px at 8% -6%, rgba(224, 150, 96, 0.08), transparent 60%),
+    radial-gradient(900px 560px at 100% 4%, rgba(160, 190, 150, 0.05), transparent 58%);
+}
+body[data-fe-theme="sanctuary"]::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: var(--sa-grain); background-size: 180px 180px;
+  opacity: 0.07; mix-blend-mode: multiply;
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"]::before { opacity: 0.09; mix-blend-mode: screen; }
+body[data-fe-theme="sanctuary"] ::selection { background: color-mix(in srgb, var(--sa-sage) 28%, transparent); }
+
+/* Shared section surfaces step aside so the paper shows through. */
+body[data-fe-theme="sanctuary"] .fe-page,
+body[data-fe-theme="sanctuary"] .fe-section,
+body[data-fe-theme="sanctuary"] .fe-features,
+body[data-fe-theme="sanctuary"] .fe-mlist,
+body[data-fe-theme="sanctuary"] .fe-quick,
+body[data-fe-theme="sanctuary"] .fe-about { background: transparent; }
+body[data-fe-theme="sanctuary"] .fe-section + .fe-section { border-top-color: transparent; }
+
+/* ===== Dynamic backgrounds ================================================
+   Admin-chosen backdrops (hero, page hosts, containers, meeting detail,
+   contact) keep their recipe and motion but take the theme's palette:
+   soft sage, clay and wheat on paper, or embers on bark in dark mode.
+   !important beats the per-host colors stamped inline. */
+body[data-fe-theme="sanctuary"] .fe-dynbg-host {
+  --fe-dynbg-c1: #c7d5c1 !important; --fe-dynbg-c1-light: #c7d5c1 !important;
+  --fe-dynbg-c2: #ecc9ad !important; --fe-dynbg-c2-light: #ecc9ad !important;
+  --fe-dynbg-c3: #efdcb2 !important; --fe-dynbg-c3-light: #efdcb2 !important;
+  --fe-dynbg-c4: #d9cbb0 !important; --fe-dynbg-c4-light: #d9cbb0 !important;
+  --fe-dynbg-c5: #f2ebdd !important; --fe-dynbg-c5-light: #f2ebdd !important;
+  --fe-dynbg-c6: #ebe2d0 !important; --fe-dynbg-c6-light: #ebe2d0 !important;
+  --fe-dynbg-c1-dark: #34402f !important; --fe-dynbg-c2-dark: #4a2f21 !important;
+  --fe-dynbg-c3-dark: #463821 !important; --fe-dynbg-c4-dark: #2f2a20 !important;
+  --fe-dynbg-c5-dark: #1e1a14 !important; --fe-dynbg-c6-dark: #241f18 !important;
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-dynbg-host {
+  --fe-dynbg-c1: #34402f !important; --fe-dynbg-c2: #4a2f21 !important;
+  --fe-dynbg-c3: #463821 !important; --fe-dynbg-c4: #2f2a20 !important;
+  --fe-dynbg-c5: #1e1a14 !important; --fe-dynbg-c6: #241f18 !important;
+}
+
+/* Page-builder container panels: the dark colors auto-derived from a cool
+   light panel come out navy; keep dark panels on the warm secondary card
+   and hairline. !important matches frontend.css's per-block dark rules. */
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] [style*="--tsp-bg-dm"] {
+  background-color: var(--sa-card-2) !important;
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] [style*="--tsp-border-dm"] {
+  border-color: var(--sa-line) !important;
+}
+
+/* ===== Type ============================================================== */
+/* Zero-specificity defaults: component rules (and the hero's own font
+   pick) still win. */
+:where(body[data-fe-theme="sanctuary"]) :where(h1, h2, h3, h4) {
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+body[data-fe-theme="sanctuary"] .fe-page p { text-wrap: pretty; }
+body[data-fe-theme="sanctuary"] .muted { color: var(--sa-ink-soft); }
+
+/* Section heads: Lora title, italic deck, a leaf mark beneath. */
+body[data-fe-theme="sanctuary"] .fe-section-head h2 {
+  font-weight: 500; font-size: clamp(1.85rem, 3.2vw, 2.6rem);
+  line-height: 1.12; letter-spacing: -0.02em; color: var(--sa-ink);
+}
+body[data-fe-theme="sanctuary"] .fe-section-head p {
+  font-family: var(--sa-read); font-style: italic;
+  font-size: 1.08rem; color: var(--sa-ink-soft);
+}
+body[data-fe-theme="sanctuary"] .fe-section-head::after {
+  content: ""; display: block; width: 120px; height: 16px; margin: 18px auto 0;
+  background: var(--sa-leaf) center / contain no-repeat;
+}
+
+/* Focus: one soft sage ring everywhere a keyboard lands. */
+body[data-fe-theme="sanctuary"] a:focus-visible,
+body[data-fe-theme="sanctuary"] button:focus-visible,
+body[data-fe-theme="sanctuary"] summary:focus-visible,
+body[data-fe-theme="sanctuary"] [tabindex]:focus-visible {
+  outline: 2px solid var(--sa-sage);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+body[data-fe-theme="sanctuary"] .fe-btn:focus-visible,
+body[data-fe-theme="sanctuary"] .fe-th-nav-cta:focus-visible { border-radius: var(--fe-btn-radius, 999px); }
+
+/* ===== Utility bar ========================================================
+   The theme paints the strip in both modes (not in UTILITY_BAR_COLOR_MODES):
+   a sand band in light, a deep bark band in dark. !important beats the idle
+   colors the utility-bar script writes inline from the admin's settings. */
+body[data-fe-theme="sanctuary"] .fe-utility-bar:not(.is-live) {
+  background: var(--sa-sand) !important;
+  color: var(--sa-ink) !important;
+  box-shadow: inset 0 -1px 0 var(--sa-hair);
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-utility-bar:not(.is-live) {
+  background: #16130e !important;
+  color: var(--sa-ink-soft) !important;
+}
+body[data-fe-theme="sanctuary"] .fe-utility-bar:not(.is-live) a:hover { color: var(--sa-link); }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-utility-bar:not(.is-live) a:hover { color: var(--sa-ink); }
+body[data-fe-theme="sanctuary"] .fe-utility-bar:not(.is-live) .fe-theme-toggle,
+body[data-fe-theme="sanctuary"] .fe-utility-bar:not(.is-live) .fe-utility-search-btn,
+body[data-fe-theme="sanctuary"] .fe-utility-bar:not(.is-live) .fe-utility-btn,
+body[data-fe-theme="sanctuary"] .fe-utility-bar:not(.is-live) .fe-utility-gsr-btn,
+body[data-fe-theme="sanctuary"] .fe-utility-bar:not(.is-live) .fe-utility-container--collapsed {
+  background: var(--sa-chip) !important; color: inherit !important;
+}
+body[data-fe-theme="sanctuary"] .fe-utility-bar:not(.is-live) .fe-theme-toggle:hover,
+body[data-fe-theme="sanctuary"] .fe-utility-bar:not(.is-live) .fe-utility-search-btn:hover,
+body[data-fe-theme="sanctuary"] .fe-utility-bar:not(.is-live) .fe-utility-btn:hover,
+body[data-fe-theme="sanctuary"] .fe-utility-bar:not(.is-live) .fe-utility-gsr-btn:hover {
+  background: var(--sa-sage-wash) !important; color: var(--sa-ink) !important;
+}
+/* Live meeting: a marigold band instead of highlighter yellow, still the
+   loudest thing on the page. The join pill turns sage. */
+body[data-fe-theme="sanctuary"] .fe-utility-bar.is-live { background: #f2c14b; color: #2a2414 !important; }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-utility-bar.is-live { background: #d9a53a; color: #1d170c !important; }
+body[data-fe-theme="sanctuary"] .fe-utility-bar.is-live a,
+body[data-fe-theme="sanctuary"] .fe-utility-bar.is-live .fe-utility-text { color: #2a2414; }
+body[data-fe-theme="sanctuary"] .fe-utility-bar.is-live .fe-utility-btn,
+body[data-fe-theme="sanctuary"] .fe-utility-bar.is-live .fe-theme-toggle,
+body[data-fe-theme="sanctuary"] .fe-utility-bar.is-live .fe-utility-search-btn,
+body[data-fe-theme="sanctuary"] .fe-utility-bar.is-live .fe-utility-gsr-btn,
+body[data-fe-theme="sanctuary"] .fe-utility-bar.is-live .fe-utility-container--collapsed {
+  background: rgba(60, 40, 0, 0.12); color: #2a2414;
+}
+body[data-fe-theme="sanctuary"] .fe-utility-bar.is-live .fe-utility-btn:hover,
+body[data-fe-theme="sanctuary"] .fe-utility-bar.is-live .fe-theme-toggle:hover,
+body[data-fe-theme="sanctuary"] .fe-utility-bar.is-live .fe-utility-search-btn:hover,
+body[data-fe-theme="sanctuary"] .fe-utility-bar.is-live .fe-utility-gsr-btn:hover { background: rgba(60, 40, 0, 0.2); }
+body[data-fe-theme="sanctuary"] .fe-utility-live-pulse { background: #a3341b; }
+body[data-fe-theme="sanctuary"] .fe-utility-live-cta,
+body[data-fe-theme="sanctuary"] .fe-utility-bar.is-live .fe-utility-live-cta {
+  background: #2f4a37; color: #fbf6ec;
+}
+body[data-fe-theme="sanctuary"] .fe-utility-live-cta:hover,
+body[data-fe-theme="sanctuary"] .fe-utility-bar.is-live .fe-utility-live-cta:hover { background: #22382a; color: #fff; }
+
+/* ===== Header ============================================================ */
+body[data-fe-theme="sanctuary"] .fe-header-themed {
+  background: color-mix(in srgb, var(--sa-paper) 86%, transparent);
+  border-bottom: 1px solid var(--sa-hair);
+  -webkit-backdrop-filter: blur(14px) saturate(115%);
+  backdrop-filter: blur(14px) saturate(115%);
+}
+body[data-fe-theme="sanctuary"] .fe-th-brand { color: var(--sa-ink); }
+body[data-fe-theme="sanctuary"] .fe-th-brand-name {
+  font-weight: 600; font-size: 1.45rem; letter-spacing: -0.015em;
+}
+body[data-fe-theme="sanctuary"] .fe-th-nav { gap: 2px; }
+/* Nav links: no pill fill; a sage hairline grows under the label. */
+body[data-fe-theme="sanctuary"] .fe-th-nav-link:not(.fe-th-nav-cta) {
+  position: relative; font-weight: 500; font-size: 0.98rem;
+  padding: 10px 14px; border-radius: 8px; background: transparent;
+}
+body[data-fe-theme="sanctuary"] .fe-th-nav-link:not(.fe-th-nav-cta)::after {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: 4px; height: 1.5px;
+  border-radius: 2px; background: var(--sa-sage);
+  transform: scaleX(0); transform-origin: left center;
+  transition: transform 260ms var(--sa-ease);
+}
+body[data-fe-theme="sanctuary"] .fe-th-nav-link:not(.fe-th-nav-cta):hover::after,
+body[data-fe-theme="sanctuary"] .fe-th-nav-link:not(.fe-th-nav-cta).mega-active::after { transform: scaleX(1); }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-th-nav-link:not(.fe-th-nav-cta) { color: var(--sa-ink); }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-th-nav-link:not(.fe-th-nav-cta):hover,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-th-nav-link:not(.fe-th-nav-cta).mega-active { color: var(--sa-sage); }
+body[data-fe-theme="sanctuary"] .fe-th-nav-twoline-lead {
+  text-transform: none; letter-spacing: 0; font-family: var(--sa-read); font-style: italic;
+  font-weight: 400; font-size: 0.78rem; opacity: 0.8;
+}
+body[data-fe-theme="sanctuary"] .fe-th-nav-cta { padding: 10px 22px; }
+@media (min-width: 881px) { body[data-fe-theme="sanctuary"] .fe-th-nav-cta { margin-left: 12px; } }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-th-nav-cta {
+  background: var(--fe-color-btn-primary-bg); border-color: var(--fe-color-btn-primary-border, var(--fe-color-btn-primary-bg));
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-th-nav-cta:hover {
+  background: var(--fe-color-btn-primary-hover-bg); border-color: var(--fe-color-btn-primary-hover-border, var(--fe-color-btn-primary-hover-bg));
+}
+body[data-fe-theme="sanctuary"] .fe-th-menu-btn span { background: var(--sa-ink); }
+
+/* ===== Mega menu ==========================================================
+   A cream paper leaf that drops under the header: Lora block titles, sage
+   hover, hairline section rules. Dark mode is a bark-brown leaf. */
+body[data-fe-theme="sanctuary"] .fe-megamenu-themed {
+  background-color: var(--sa-card);
+  background-image: radial-gradient(700px 300px at 0% 0%, var(--sa-sage-wash), transparent 70%);
+  color: var(--sa-ink);
+  border-top: 1px solid var(--sa-hair);
+  box-shadow: 0 30px 60px -30px rgba(74, 58, 36, 0.45), 0 2px 6px rgba(74, 58, 36, 0.06);
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-megamenu-themed {
+  background-color: #241f18;
+  background-image: radial-gradient(700px 300px at 0% 0%, rgba(224, 150, 96, 0.08), transparent 70%);
+  box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.75);
+}
+body[data-fe-theme="sanctuary"] .fe-megamenu-themed .fe-megamenu-block-title {
+  font-family: var(--fe-font-heading); font-weight: 500; letter-spacing: -0.015em;
+  color: var(--sa-ink);
+}
+body[data-fe-theme="sanctuary"] .fe-megamenu-themed .fe-megamenu-link { border-radius: 10px; font-weight: 500; }
+body[data-fe-theme="sanctuary"] .fe-megamenu-themed .fe-megamenu-link:hover { background: var(--sa-sage-wash); }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-megamenu-themed .fe-megamenu-link:not(.fe-megamenu-link-colored) { color: var(--sa-ink); }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-megamenu-themed .fe-megamenu-link:not(.fe-megamenu-link-colored):hover { color: var(--sa-sage); }
+body[data-fe-theme="sanctuary"] .fe-megamenu-themed .fe-megamenu-chevron { opacity: 0.55; }
+body[data-fe-theme="sanctuary"] .fe-megamenu-themed .fe-megamenu-block-section { opacity: 1; color: var(--sa-ink-soft); }
+body[data-fe-theme="sanctuary"] .fe-megamenu-themed .fe-megamenu-block-section-line { background: var(--sa-line); opacity: 1; }
+body[data-fe-theme="sanctuary"] .fe-megamenu-themed .fe-megamenu-block-section-label {
+  text-transform: none; letter-spacing: 0; font-family: var(--sa-read); font-style: italic;
+  font-weight: 400; font-size: 0.95rem;
+}
+body[data-fe-theme="sanctuary"] .fe-megamenu-themed .fe-megamenu-block-btn {
+  color: var(--sa-ink); background: var(--sa-chip); border-color: var(--sa-hair);
+}
+body[data-fe-theme="sanctuary"] .fe-megamenu-themed .fe-megamenu-block-btn:hover {
+  background: var(--sa-sage-wash); border-color: color-mix(in srgb, var(--sa-sage) 45%, transparent);
+}
+body[data-fe-theme="sanctuary"] .fe-megamenu-backdrop { background: rgba(46, 40, 28, 0.28); }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-megamenu-backdrop { background: rgba(8, 6, 3, 0.5); }
+body[data-fe-theme="sanctuary"] .fe-megamenu-themed .fe-megamenu-search {
+  background: var(--sa-paper); border-color: var(--sa-line); color: var(--sa-ink);
+}
+
+/* ===== Buttons ============================================================
+   Light mode is fully token-driven (frontend.css). Dark mode would turn the
+   primary into a navy mix; keep the admin's primary instead. */
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-btn-primary,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-meeting-card-actions .fe-btn-primary,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-page .fe-meeting-card-actions .fe-btn-primary,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .btn-primary {
+  background: var(--fe-color-btn-primary-bg); color: var(--fe-color-btn-primary-text);
+  border-color: var(--fe-color-btn-primary-border, var(--fe-color-btn-primary-bg));
+  box-shadow: var(--fe-btn-shadow, none);
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-btn-primary:hover,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-meeting-card-actions .fe-btn-primary:hover,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-page .fe-meeting-card-actions .fe-btn-primary:hover,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .btn-primary:hover {
+  background: var(--fe-color-btn-primary-hover-bg); color: var(--fe-color-btn-primary-text);
+  border-color: var(--fe-color-btn-primary-hover-border, var(--fe-color-btn-primary-hover-bg));
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-hero-cta .fe-btn-primary,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-btn-blue {
+  background: var(--fe-btn-bg, var(--fe-color-btn-primary-bg));
+  color: var(--fe-btn-text, var(--fe-color-btn-primary-text));
+  border-color: var(--fe-btn-bg, var(--fe-color-btn-primary-bg));
+  box-shadow: none;
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-hero-cta .fe-btn-primary:hover,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-btn-blue:hover {
+  background: var(--fe-btn-hover-bg, var(--fe-color-btn-primary-hover-bg));
+  color: var(--fe-btn-hover-text, var(--fe-color-btn-primary-text));
+  border-color: var(--fe-btn-hover-bg, var(--fe-color-btn-primary-hover-bg));
+}
+/* The WhatsApp-green button carries white text on a green too light to
+   read (2:1); deepen it to an earthier green that clears 4.5:1. */
+body[data-fe-theme="sanctuary"] .fe-btn-green,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-btn-green { background: #1d7a45; color: #fff; }
+body[data-fe-theme="sanctuary"] .fe-btn-green:hover,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-btn-green:hover { background: #17653a; color: #fff; }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-btn-ghost {
+  background: rgba(255, 240, 214, 0.06); color: var(--sa-ink); border-color: var(--sa-line);
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-btn-ghost:hover {
+  background: rgba(255, 240, 214, 0.11); color: var(--sa-ink);
+  border-color: color-mix(in srgb, var(--sa-sage) 60%, transparent);
+}
+
+/* ===== Badges =============================================================
+   Meeting format reads as a quiet sentence-case tag with a colored dot:
+   sage for online, clay for in person, ochre for hybrid. */
+body[data-fe-theme="sanctuary"] .fe-meeting-type {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 3px 11px 3px 9px; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.01em; text-transform: none;
+  background: var(--sa-chip); color: var(--sa-ink);
+  border: 1px solid var(--sa-hair);
+}
+body[data-fe-theme="sanctuary"] .fe-meeting-type::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none;
+}
+body[data-fe-theme="sanctuary"] .fe-meeting-type-online    { color: #3c5a44; background: color-mix(in srgb, #56735c 12%, transparent); border-color: color-mix(in srgb, #56735c 26%, transparent); }
+body[data-fe-theme="sanctuary"] .fe-meeting-type-in_person { color: #8a4527; background: color-mix(in srgb, #b0603f 11%, transparent); border-color: color-mix(in srgb, #b0603f 26%, transparent); }
+body[data-fe-theme="sanctuary"] .fe-meeting-type-hybrid    { color: #775619; background: color-mix(in srgb, #c39434 14%, transparent); border-color: color-mix(in srgb, #c39434 30%, transparent); }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-meeting-type-online    { color: #b4cfb3; }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-meeting-type-in_person { color: #eab08c; }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-meeting-type-hybrid    { color: #e8c57e; }
+

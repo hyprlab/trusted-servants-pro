@@ -1,0 +1,488 @@
+/* ===== 11. Home ========================================================= */
+
+/* Hero: a flat poster. Yellow (the accent token) in light mode, the night
+   canvas in dark, with a graph-paper grid and outlined shapes scattered to
+   the edges. Shape positions come per request from design.py
+   (neobrutal_hero_css_vars) and are pulled toward the edges here so the
+   headline stays clear. */
+body[data-fe-theme="neobrutal"] .fe-hero {
+  position: relative; overflow: hidden;
+  background: var(--nb-yellow) !important; /* beats the inline dynamic background */
+  border-bottom: var(--nb-bw) solid var(--nb-line);
+  --nb-grid: rgba(18, 18, 18, 0.12);
+  --nb-ring: var(--nb-ink);
+}
+html[data-theme="dark"] body[data-fe-theme="neobrutal"] .fe-hero {
+  background: var(--nb-canvas) !important; /* as above */
+  --nb-grid: rgba(246, 241, 228, 0.08);
+  --nb-ring: var(--nb-line);
+}
+body[data-fe-theme="neobrutal"] .fe-hero > * { position: relative; z-index: 1; }
+body[data-fe-theme="neobrutal"] .fe-hero::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    radial-gradient(circle 62px at calc(var(--nb-s1-x, 13%) * 0.4) calc(var(--nb-s1-y, 24%) * 0.55),
+      var(--nb-pink) 0 58px, var(--nb-ring) 58px 62px, transparent 62.5px),
+    radial-gradient(circle 46px at calc(100% - (100% - var(--nb-s2-x, 88%)) * 0.45) var(--nb-s2-y, 17%),
+      var(--nb-cyan) 0 42px, var(--nb-ring) 42px 46px, transparent 46.5px),
+    radial-gradient(circle 56px at calc(100% - (100% - var(--nb-s3-x, 91%)) * 0.45) var(--nb-s3-y, 83%),
+      var(--nb-lime) 0 52px, var(--nb-ring) 52px 56px, transparent 56.5px),
+    radial-gradient(circle 34px at calc(var(--nb-s4-x, 21%) * 0.45) var(--nb-s4-y, 86%),
+      var(--nb-lav) 0 30px, var(--nb-ring) 30px 34px, transparent 34.5px),
+    repeating-linear-gradient(0deg, var(--nb-grid) 0 2px, transparent 2px 48px),
+    repeating-linear-gradient(90deg, var(--nb-grid) 0 2px, transparent 2px 48px);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
+}
+body[data-fe-theme="neobrutal"] .fe-hero::after {
+  content: ""; position: absolute; z-index: 0; pointer-events: none;
+  width: 92px; height: 92px; right: calc(var(--nb-sq-right, 7%) + 60px); bottom: -30px;
+  background: var(--nb-pink); border: 4px solid var(--nb-ring);
+  transform: rotate(var(--nb-sq-rot, 12deg));
+}
+html[data-theme="dark"] body[data-fe-theme="neobrutal"] .fe-hero::after { background: var(--nb-yellow); }
+body[data-fe-theme="neobrutal"] .fe-hero-inner { max-width: 1040px; }
+body[data-fe-theme="neobrutal"] .fe-hero-heading {
+  font-family: var(--fe-font-heading) !important; /* the hero's own font picker would keep Fraunces */
+  font-weight: 400; text-transform: uppercase; letter-spacing: -0.015em; line-height: 0.98;
+  font-size: calc(clamp(2.6rem, 1.4rem + 5vw, 5.6rem) * min(var(--fe-hero-h-size, 1), 1.1));
+  background-image: none !important; /* drops the gradient-clip text */
+  -webkit-text-fill-color: currentColor; color: var(--nb-ink);
+  padding-bottom: 0; margin-bottom: 26px;
+  text-shadow: 4px 4px 0 #ffffff;
+}
+html[data-theme="dark"] body[data-fe-theme="neobrutal"] .fe-hero-heading {
+  color: var(--nb-text); text-shadow: 4px 4px 0 var(--nb-pink);
+}
+body[data-fe-theme="neobrutal"] .fe-hero-sub {
+  font-family: var(--fe-font-body) !important; /* the hero's font picker would keep Inter */
+  font-weight: 500; line-height: 1.6; max-width: 640px;
+  color: var(--nb-ink) !important; /* beats the inline admin sub color, tuned for the old surface */
+}
+html[data-theme="dark"] body[data-fe-theme="neobrutal"] .fe-hero-sub { color: var(--nb-text) !important; /* as above */ }
+body[data-fe-theme="neobrutal"] .fe-hero-eyebrow {
+  background: var(--nb-pink); color: var(--nb-ink);
+  border: var(--nb-bw) solid var(--nb-ink); border-radius: 4px;
+  box-shadow: var(--nb-sh-xs) var(--nb-ink);
+  text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700;
+  transform: rotate(-2deg);
+}
+body[data-fe-theme="neobrutal"] .fe-hero-cta { gap: 18px; }
+html[data-theme] body[data-fe-theme="neobrutal"].frontend-body .fe-hero-cta .fe-btn {
+  padding: 15px 28px; font-size: 1rem;
+}
+
+/* Meeting cards (home grid). */
+body[data-fe-theme="neobrutal"] .fe-meeting-grid { gap: 26px; }
+body[data-fe-theme="neobrutal"] .fe-meeting-card { --nb-pt: 20px; padding: 28px 22px 22px; }
+body[data-fe-theme="neobrutal"] .fe-meeting-card h3 { font-size: 1.3rem; margin: 14px 0 12px; color: var(--nb-text); }
+body[data-fe-theme="neobrutal"] .fe-meeting-card-logo { top: 24px; }
+html[data-theme="dark"] body[data-fe-theme="neobrutal"] .fe-meeting-card-logo {
+  padding: 6px; background: #ffffff; border-radius: 6px;  /* logos are drawn for light paper */
+}
+body[data-fe-theme="neobrutal"] .fe-meeting-sched { color: var(--nb-muted); gap: 6px; font-variant-numeric: tabular-nums; }
+body[data-fe-theme="neobrutal"] .fe-meeting-day { color: var(--nb-text); font-weight: 700; }
+html[data-theme] body[data-fe-theme="neobrutal"].frontend-body .fe-meeting-card-actions .fe-btn {
+  padding: 10px 14px; font-size: 0.85rem;
+  box-shadow: var(--nb-sh-xs) var(--nb-drop-btn);
+}
+html[data-theme] body[data-fe-theme="neobrutal"].frontend-body .fe-meeting-card-actions .fe-btn:hover {
+  box-shadow: var(--nb-sh-sm) var(--nb-drop-btn);
+}
+body[data-fe-theme="neobrutal"] :is(.fe-meetings-foot, .fe-events-foot, .fe-features-foot, .fe-section-foot) { margin-top: 40px; }
+
+/* Event rows (home list): a cyan date tile, framed thumbnail. */
+body[data-fe-theme="neobrutal"] .fe-events-list { gap: 22px; }
+body[data-fe-theme="neobrutal"] .fe-event-row { --nb-pt: 18px; padding: 26px 22px 18px; gap: 20px; }
+body[data-fe-theme="neobrutal"] :is(.fe-event-date, .fe-events-card-date, .fe-events-tl-date, .fe-events-mag-hero-date) {
+  background: var(--nb-fam); color: var(--nb-ink);
+  border: var(--nb-bw) solid var(--nb-ink); border-radius: 6px;
+  box-shadow: var(--nb-sh-xs) var(--nb-ink);
+}
+html[data-theme="dark"] body[data-fe-theme="neobrutal"] :is(.fe-event-date, .fe-events-card-date, .fe-events-tl-date) {
+  background: var(--nb-fam); border-color: var(--nb-ink);
+}
+body[data-fe-theme="neobrutal"] .fe-event-date { min-width: 74px; padding: 8px 10px; transform: rotate(-2deg); }
+body[data-fe-theme="neobrutal"] :is(.fe-event-date-month, .fe-events-card-date-month, .fe-events-tl-month) {
+  color: var(--nb-ink) !important; /* beats the brand-colored month */
+  font-weight: 700; letter-spacing: 0.12em;
+}
+body[data-fe-theme="neobrutal"] :is(.fe-event-date-day, .fe-events-card-date-day, .fe-events-tl-day) {
+  font-family: var(--fe-font-heading); font-weight: 400; color: var(--nb-ink) !important; /* as above */
+}
+body[data-fe-theme="neobrutal"] :is(.fe-event-date-year, .fe-events-card-date-year, .fe-events-tl-year) {
+  color: var(--nb-ink) !important; opacity: 0.75; /* as above */
+}
+body[data-fe-theme="neobrutal"] .fe-event-thumb {
+  border: var(--nb-bw) solid var(--nb-ink); border-radius: 6px; background: var(--nb-canvas-2);
+}
+html[data-theme="dark"] body[data-fe-theme="neobrutal"] .fe-event-thumb { border-color: var(--nb-line); }
+body[data-fe-theme="neobrutal"] .fe-event-title { font-size: 1.2rem; color: var(--nb-text); }
+body[data-fe-theme="neobrutal"] .fe-event-summary { color: var(--nb-muted); }
+body[data-fe-theme="neobrutal"] .fe-event-attrs { color: var(--nb-muted); font-weight: 500; }
+body[data-fe-theme="neobrutal"] .fe-event-attr-icon,
+body[data-fe-theme="neobrutal"] .fe-event-attr-online { color: var(--nb-text); }
+
+/* Feature cards: lavender band, icon tiles in the family color. */
+body[data-fe-theme="neobrutal"] .fe-features-grid { gap: 28px; }
+body[data-fe-theme="neobrutal"] .fe-feature-card { --nb-pt: 26px; padding: 34px 26px 26px; }
+body[data-fe-theme="neobrutal"] .fe-feature-card h3 { font-size: 1.35rem; color: var(--nb-text); margin-top: 4px; }
+body[data-fe-theme="neobrutal"] .fe-feature-card p,
+body[data-fe-theme="neobrutal"] .fe-feature-body { color: var(--nb-muted); }
+body[data-fe-theme="neobrutal"] .fe-feature-body strong { color: var(--nb-text); }
+body[data-fe-theme="neobrutal"] :is(.fe-feature-icon, .fe-faq-summary-icon, .fe-inclusion-icon, .fe-protips-icon) {
+  background: var(--nb-fam) !important; color: var(--nb-ink) !important; /* beats the hardcoded blue tint */
+  border: var(--nb-bw) solid var(--nb-ink); border-radius: 8px;
+  box-shadow: var(--nb-sh-xs) var(--nb-ink);
+}
+body[data-fe-theme="neobrutal"] .fe-feature-icon { transform: rotate(-4deg); }
+body[data-fe-theme="neobrutal"] .fe-features .fe-feature-card:nth-child(4n+2) .fe-feature-icon { transform: rotate(3deg); }
+body[data-fe-theme="neobrutal"] .fe-features .fe-feature-card:nth-child(4n+3) .fe-feature-icon { transform: rotate(-1deg); }
+
+/* FAQ: white accordion rows; the chevron is a family-colored button. */
+body[data-fe-theme="neobrutal"] .fe-faq-list { gap: 16px; }
+body[data-fe-theme="neobrutal"] .fe-faq-cols-2 .fe-faq-col { gap: 16px; }
+body[data-fe-theme="neobrutal"] .fe-faq-item { overflow: hidden; }
+body[data-fe-theme="neobrutal"] .fe-faq-summary {
+  font-weight: 700; font-size: 1.05rem; color: var(--nb-text); padding: 16px 18px;
+}
+body[data-fe-theme="neobrutal"] .fe-faq-summary-chevron {
+  width: 32px; height: 32px; color: var(--nb-ink);
+  background: var(--nb-fam); border: 2px solid var(--nb-ink); border-radius: 6px;
+  transition: transform 220ms var(--nb-ease);
+}
+body[data-fe-theme="neobrutal"] .fe-faq-item.is-open { box-shadow: var(--nb-sh) var(--nb-drop); }
+body[data-fe-theme="neobrutal"] .fe-faq-item.is-open .fe-faq-summary { background: var(--nb-fam); color: var(--nb-ink); border-bottom: var(--nb-bw) solid var(--nb-ink); }
+body[data-fe-theme="neobrutal"] .fe-faq-item.is-open .fe-faq-summary-chevron { color: var(--nb-ink); background: #ffffff; }
+body[data-fe-theme="neobrutal"] .fe-faq-item.is-open .fe-faq-body-inner { padding: 16px 20px 20px; }
+body[data-fe-theme="neobrutal"] .fe-faq-body-inner { color: var(--nb-muted); font-size: 1rem; line-height: 1.65; }
+
+/* Inclusion statement component. */
+body[data-fe-theme="neobrutal"] .fe-inclusion-heading { font-family: var(--fe-font-heading); font-weight: 400; text-transform: uppercase; color: var(--nb-text); }
+body[data-fe-theme="neobrutal"] .fe-inclusion-body { color: var(--nb-muted); }
+body[data-fe-theme="neobrutal"] .fe-inclusion-tag {
+  background: var(--nb-panel); color: var(--nb-text);
+  border: 2px solid var(--nb-line); border-radius: 4px; font-weight: 700;
+}
+body[data-fe-theme="neobrutal"] .fe-inclusion-tag:nth-child(5n+1) { background: var(--nb-yellow); color: var(--nb-ink); border-color: var(--nb-ink); }
+body[data-fe-theme="neobrutal"] .fe-inclusion-tag:nth-child(5n+2) { background: var(--nb-cyan);   color: var(--nb-ink); border-color: var(--nb-ink); }
+body[data-fe-theme="neobrutal"] .fe-inclusion-tag:nth-child(5n+3) { background: var(--nb-lime);   color: var(--nb-ink); border-color: var(--nb-ink); }
+body[data-fe-theme="neobrutal"] .fe-inclusion-tag:nth-child(5n+4) { background: var(--nb-lav);    color: var(--nb-ink); border-color: var(--nb-ink); }
+body[data-fe-theme="neobrutal"] .fe-inclusion-tag:nth-child(5n+5) { background: var(--nb-pink);   color: var(--nb-ink); border-color: var(--nb-ink); }
+
+
+/* ===== 12. Meetings list ================================================= */
+
+body[data-fe-theme="neobrutal"] .fe-mlist { padding-top: 56px; }
+body[data-fe-theme="neobrutal"] .fe-mlist-sidebar .fe-mlist-rail > .fe-mlist-head h1 {
+  font-size: clamp(1.5rem, 1.2rem + 0.7vw, 2rem);
+  word-break: normal; overflow-wrap: normal; hyphens: manual;
+}
+/* Search: a framed input with a printed shortcut key. */
+body[data-fe-theme="neobrutal"] :is(.fe-mlist-rail-search, .fe-mlist-search) input,
+body[data-fe-theme="neobrutal"] .fe-rc-search-input {
+  background: var(--nb-panel) !important; color: var(--nb-text); /* beats the rail input's dark-mode tint */
+  border: var(--nb-bw) solid var(--nb-line) !important; border-radius: 8px; /* and its transparent border */
+  box-shadow: var(--nb-sh-sm) var(--nb-drop-btn);
+  font-weight: 500;
+}
+body[data-fe-theme="neobrutal"] :is(.fe-mlist-rail-search, .fe-mlist-search) input:focus,
+body[data-fe-theme="neobrutal"] .fe-rc-search-input:focus {
+  box-shadow: var(--nb-sh-sm) var(--nb-pink);
+}
+body[data-fe-theme="neobrutal"] .fe-mlist-search-icon { color: var(--nb-text); }
+body[data-fe-theme="neobrutal"] .fe-mlist-search-kbd {
+  background: var(--nb-yellow); color: var(--nb-ink);
+  border: 2px solid var(--nb-ink); border-radius: 4px;
+  box-shadow: 0 2px 0 0 var(--nb-ink);
+}
+/* Day filter: chunky tabs; the active day fills with the family color. */
+body[data-fe-theme="neobrutal"] .fe-mlist-day-list > li + li { margin-top: 8px; }
+body[data-fe-theme="neobrutal"] .fe-mlist-day-pill {
+  padding: 9px 12px;
+  background: var(--nb-panel); color: var(--nb-text);
+  border: 2px solid var(--nb-line); border-radius: 6px;
+  font-weight: 700; font-size: 0.95rem;
+  transition: transform 90ms var(--nb-ease), box-shadow 90ms var(--nb-ease), background 120ms;
+}
+body[data-fe-theme="neobrutal"] .fe-mlist-day-pill:hover {
+  background: color-mix(in srgb, var(--nb-fam) 45%, var(--nb-panel));
+  color: var(--nb-text);
+  transform: translate(-1px, -1px); box-shadow: var(--nb-sh-xs) var(--nb-drop-btn);
+}
+html[data-theme="dark"] body[data-fe-theme="neobrutal"] .fe-mlist-day-pill:hover { background: var(--nb-canvas-2); }
+body[data-fe-theme="neobrutal"] .fe-mlist-day-pill.is-active {
+  background: var(--nb-fam); color: var(--nb-ink);
+  border-color: var(--nb-ink);
+  box-shadow: var(--nb-sh-sm) var(--nb-drop-btn);
+  transform: translate(-2px, -2px);
+}
+body[data-fe-theme="neobrutal"] .fe-mlist-day-pill.is-active .fe-mlist-day-count { background: #ffffff; border-color: var(--nb-ink); color: var(--nb-ink); }
+body[data-fe-theme="neobrutal"] .fe-mlist-day-pill:active { transform: translate(2px, 2px); box-shadow: none; }
+body[data-fe-theme="neobrutal"] .fe-mlist-rail-section {
+  border-top: 3px solid var(--nb-line); color: var(--nb-text); opacity: 1;
+  letter-spacing: 0.12em; padding-left: 2px;
+}
+body[data-fe-theme="neobrutal"] .fe-mlist-link-list { border-top: 3px solid var(--nb-line); }
+body[data-fe-theme="neobrutal"] .fe-page .fe-mlist-rail-link { font-weight: 700; border: 2px solid transparent; border-radius: 6px; }
+body[data-fe-theme="neobrutal"] .fe-page .fe-mlist-rail-link:hover { background: var(--nb-fam); color: var(--nb-ink); border-color: var(--nb-ink); }
+body[data-fe-theme="neobrutal"] .fe-mlist-sort select,
+body[data-fe-theme="neobrutal"] .fe-archive-types { color: var(--nb-text); }
+/* Day headings in the results column. */
+body[data-fe-theme="neobrutal"] .fe-mlist-day-section-heading {
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--fe-font-heading); font-weight: 400;
+  text-transform: uppercase; letter-spacing: 0; color: var(--nb-text);
+}
+body[data-fe-theme="neobrutal"] .fe-mlist-day-section-count {
+  font-family: var(--fe-font-body); font-weight: 700; font-size: 0.8rem;
+  background: var(--nb-fam); color: var(--nb-ink);
+  border: 2px solid var(--nb-ink); border-radius: 4px; padding: 1px 8px;
+}
+
+/* Meeting list card: times first and big, actions stacked on the right. */
+body[data-fe-theme="neobrutal"] .fe-mlist-card-stack { gap: 26px; }
+body[data-fe-theme="neobrutal"] .fe-mlist-card { --nb-pt: 20px; }
+body[data-fe-theme="neobrutal"] .fe-mlist-card-col-logo img,
+body[data-fe-theme="neobrutal"] .fe-mlist-card-logo img { border-radius: 6px; }
+body[data-fe-theme="neobrutal"] .fe-mlist-card-col-logo > * { border-radius: 8px; }
+body[data-fe-theme="neobrutal"] .fe-mlist-card-name { font-size: 1.45rem; color: var(--nb-text); }
+body[data-fe-theme="neobrutal"] .fe-mlist-card-times { gap: 8px 22px; }
+body[data-fe-theme="neobrutal"] .fe-mlist-card-times-cell > :first-child:not(.fe-mlist-card-dur-chip) {
+  font-weight: 700; letter-spacing: 0.12em; color: var(--nb-muted);
+}
+body[data-fe-theme="neobrutal"] .fe-mlist-card-times-cell strong,
+body[data-fe-theme="neobrutal"] .fe-mlist-card-times-cell b {
+  font-family: var(--fe-font-heading); font-weight: 400; color: var(--nb-text);
+}
+body[data-fe-theme="neobrutal"] .fe-mlist-card-dur-chip { background: var(--nb-fam); color: var(--nb-ink); border-color: var(--nb-ink); }
+body[data-fe-theme="neobrutal"] .fe-mlist-card-also { color: var(--nb-muted); }
+body[data-fe-theme="neobrutal"] .fe-mlist-card-desc { color: var(--nb-muted); }
+body[data-fe-theme="neobrutal"] .fe-mlist-card.is-3col .fe-mlist-card-col-actions { border-left: 2px dashed color-mix(in srgb, var(--nb-line) 35%, transparent); }
+body[data-fe-theme="neobrutal"] :is(.fe-mlist-card-conf-label, .fe-mlist-card-loc-name) { color: var(--nb-text); font-weight: 700; }
+body[data-fe-theme="neobrutal"] .fe-mlist-card-zoom-creds dt { color: var(--nb-muted); font-weight: 700; letter-spacing: 0.12em; }
+body[data-fe-theme="neobrutal"] .fe-mlist-card-zoom-creds code {
+  background: var(--nb-canvas); color: var(--nb-text);
+  border: 2px solid var(--nb-line); border-radius: 4px;
+  font-weight: 600; font-variant-numeric: tabular-nums;
+}
+body[data-fe-theme="neobrutal"] .fe-copy-btn.fe-mlist-copy:hover code { background: var(--nb-fam); color: var(--nb-ink); }
+body[data-fe-theme="neobrutal"] .fe-copy-btn.fe-mlist-copy.is-copied::after {
+  background: var(--nb-lime); color: var(--nb-ink); border: 2px solid var(--nb-ink); border-radius: 4px;
+  box-shadow: var(--nb-sh-xs) var(--nb-ink);
+}
+body[data-fe-theme="neobrutal"] .fe-mlist-card-col-logo {
+  background: #ffffff; border: 2px solid var(--nb-line); border-radius: 8px;
+}
+html[data-theme="dark"] body[data-fe-theme="neobrutal"] .fe-mlist-card-col-logo { border-color: transparent; }
+body[data-fe-theme="neobrutal"] .fe-mlist-card.is-3col:not(.has-logo) .fe-mlist-card-col-logo {
+  background: repeating-linear-gradient(45deg, var(--nb-fam) 0 10px, transparent 10px 20px), var(--nb-panel);
+}
+body[data-fe-theme="neobrutal"] .fe-mlist-card-permalink { align-self: center; width: fit-content; }
+body[data-fe-theme="neobrutal"] .fe-mlist-card-alert {
+  background: var(--nb-yellow); color: var(--nb-ink);
+  border: 2px solid var(--nb-ink); border-radius: 6px;
+}
+/* Pro tips under the list. */
+body[data-fe-theme="neobrutal"] .fe-mlist-protips-head h2 {
+  font-family: var(--fe-font-heading); font-weight: 400; text-transform: uppercase; color: var(--nb-text);
+}
+body[data-fe-theme="neobrutal"] .fe-mlist-protips-head p { color: var(--nb-muted); }
+
+
+/* ===== 13. Meeting detail =============================================== */
+
+body[data-fe-theme="neobrutal"] .fe-meeting-detail { padding-top: 56px; }
+body[data-fe-theme="neobrutal"] :is(.fe-meeting-detail-back, .fe-event-detail-back, .fe-blog-cls-back,
+  .fe-story-mag-back, .fe-events-archive-back) {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; margin-bottom: 20px;
+  color: var(--nb-text);
+  font-family: var(--fe-font-body); font-style: normal; font-weight: 700;
+  font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; text-decoration: none;
+  background: var(--nb-panel); border: 2px solid var(--nb-line); border-radius: 6px;
+  box-shadow: var(--nb-sh-xs) var(--nb-drop-btn);
+  transition: transform 90ms var(--nb-ease), box-shadow 90ms var(--nb-ease);
+}
+body[data-fe-theme="neobrutal"] :is(.fe-meeting-detail-back, .fe-event-detail-back, .fe-blog-cls-back,
+  .fe-story-mag-back, .fe-events-archive-back):hover {
+  background: var(--nb-fam); color: var(--nb-ink);
+  transform: translate(-1px, -1px); box-shadow: 3px 3px 0 0 var(--nb-drop-btn);
+}
+body[data-fe-theme="neobrutal"] .fe-meeting-detail-head h1,
+body[data-fe-theme="neobrutal"] .fe-event-detail-head h1 {
+  font-family: var(--fe-font-heading); font-weight: 400;
+  font-size: clamp(2.2rem, 1.4rem + 3vw, 4rem); line-height: 1;
+  text-transform: uppercase; letter-spacing: -0.015em; color: var(--nb-text);
+}
+body[data-fe-theme="neobrutal"] .fe-meeting-detail-head-logo img,
+body[data-fe-theme="neobrutal"] .fe-meeting-logo {
+  background: #ffffff; border: var(--nb-bw) solid var(--nb-ink); border-radius: 10px;
+  box-shadow: var(--nb-sh) var(--nb-drop-btn);
+}
+body[data-fe-theme="neobrutal"] .fe-meeting-detail-grid { gap: 26px; }
+body[data-fe-theme="neobrutal"] :is(.fe-meeting-detail-card, .fe-event-detail-card, .fe-meeting-resources, .fe-meeting-extended-card) {
+  padding-top: 0; overflow: hidden;
+}
+/* Detail cards open with a label strip in the family color. */
+body[data-fe-theme="neobrutal"] :is(.fe-meeting-detail-card, .fe-event-detail-card, .fe-meeting-resources) > h3:first-child {
+  margin: 0 -22px 16px; padding: 10px 22px;
+  background: var(--nb-fam); color: var(--nb-ink);
+  border-bottom: var(--nb-bw) solid var(--nb-ink);
+  font-family: var(--fe-font-body); font-weight: 700; font-size: 0.8rem;
+  letter-spacing: 0.12em; text-transform: uppercase;
+}
+body[data-fe-theme="neobrutal"] :is(.fe-meeting-detail-card, .fe-event-detail-card) :is(h3, h4) {
+  font-family: var(--fe-font-body); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+}
+body[data-fe-theme="neobrutal"] :is(.fe-meeting-detail-day, .fe-event-detail-day) { font-weight: 700; color: var(--nb-text); }
+body[data-fe-theme="neobrutal"] :is(.fe-meeting-detail-time, .fe-event-detail-time) {
+  font-family: var(--fe-font-heading); font-weight: 400; color: var(--nb-text);
+}
+body[data-fe-theme="neobrutal"] .fe-meeting-extended-title { font-family: var(--fe-font-heading); font-weight: 400; text-transform: uppercase; }
+
+
+/* ===== 14. Events ======================================================= */
+
+body[data-fe-theme="neobrutal"] .fe-events-list-omni .fe-mlist-head { margin-bottom: 26px; }
+/* Tab bar: separate chunky tabs, no capsule. */
+body[data-fe-theme="neobrutal"] .fe-events-omni-tabs {
+  gap: 10px; padding: 0;
+  background: transparent !important; box-shadow: none !important; /* beats the light-mode white capsule */
+}
+body[data-fe-theme="neobrutal"] .fe-events-omni-tab,
+body[data-fe-theme="neobrutal"] a.fe-events-omni-archive .fe-events-omni-archive-inner,
+body[data-fe-theme="neobrutal"] .fe-blog-cards-cat {
+  padding: 8px 14px;
+  background: var(--nb-panel); color: var(--nb-text);
+  border: 2px solid var(--nb-line); border-radius: 6px;
+  font-weight: 700; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.04em;
+  box-shadow: var(--nb-sh-xs) var(--nb-drop-btn);
+  transition: transform 90ms var(--nb-ease), box-shadow 90ms var(--nb-ease), background 120ms;
+}
+body[data-fe-theme="neobrutal"] .fe-events-omni-tab:hover,
+body[data-fe-theme="neobrutal"] a.fe-events-omni-archive:hover .fe-events-omni-archive-inner,
+body[data-fe-theme="neobrutal"] .fe-blog-cards-cat:hover {
+  background: color-mix(in srgb, var(--nb-fam) 40%, var(--nb-panel)); color: var(--nb-text);
+  transform: translate(-1px, -1px); box-shadow: 3px 3px 0 0 var(--nb-drop-btn);
+}
+html[data-theme="dark"] body[data-fe-theme="neobrutal"] .fe-events-omni-tab:hover,
+html[data-theme="dark"] body[data-fe-theme="neobrutal"] a.fe-events-omni-archive:hover .fe-events-omni-archive-inner,
+html[data-theme="dark"] body[data-fe-theme="neobrutal"] .fe-blog-cards-cat:hover { background: var(--nb-canvas-2); }
+body[data-fe-theme="neobrutal"] .fe-events-omni-tab.is-active,
+body[data-fe-theme="neobrutal"] .fe-events-omni-tab.is-active:hover,
+body[data-fe-theme="neobrutal"] .fe-blog-cards-cat.is-active {
+  background: var(--nb-fam); color: var(--nb-ink);
+  border-color: var(--nb-ink);
+  box-shadow: var(--nb-sh-sm) var(--nb-drop-btn);
+  transform: translate(-2px, -2px);
+}
+body[data-fe-theme="neobrutal"] .fe-events-omni-tab:active { transform: translate(2px, 2px); box-shadow: none; }
+body[data-fe-theme="neobrutal"] a.fe-events-omni-archive { padding: 0; background: transparent !important; box-shadow: none !important; /* beats the light-mode white capsule */ color: var(--nb-text); }
+
+/* Magazine layout: the lead event is a big split card. */
+body[data-fe-theme="neobrutal"] .fe-events-mag-hero { overflow: hidden; }
+body[data-fe-theme="neobrutal"] .fe-events-mag-hero-cover { border-right: var(--nb-bw) solid var(--nb-line); background: #ffffff; }
+body[data-fe-theme="neobrutal"] .fe-events-mag-hero-eyebrow {
+  align-self: flex-start;
+  display: inline-block; padding: 2px 8px;
+  background: var(--nb-fam); color: var(--nb-ink); border: 2px solid var(--nb-ink); border-radius: 4px;
+  font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; transform: rotate(-2deg);
+}
+body[data-fe-theme="neobrutal"] .fe-events-mag-hero-date {
+  align-self: flex-start; flex-direction: row; align-items: baseline; gap: 10px;
+  padding: 6px 12px; transform: rotate(-1deg);
+}
+body[data-fe-theme="neobrutal"] .fe-events-mag-hero-time { color: var(--nb-ink); font-weight: 700; }
+body[data-fe-theme="neobrutal"] .fe-events-mag-hero-title { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); color: var(--nb-text); }
+body[data-fe-theme="neobrutal"] .fe-events-mag-hero-summary { color: var(--nb-muted); }
+body[data-fe-theme="neobrutal"] .fe-events-mag-rest-head {
+  font-family: var(--fe-font-heading); font-weight: 400; text-transform: uppercase; color: var(--nb-text);
+}
+body[data-fe-theme="neobrutal"] .fe-events-mag-grid { gap: 26px; }
+/* Event cards (cards / magazine grids). */
+body[data-fe-theme="neobrutal"] .fe-events-card { overflow: hidden; }
+body[data-fe-theme="neobrutal"] .fe-events-card-cover { border: 2px solid var(--nb-line); border-radius: 6px; }
+/* Magazine grid: the cover runs edge to edge under the band. */
+body[data-fe-theme="neobrutal"] .fe-events-mag-grid .fe-events-card { padding-top: 18px; }
+body[data-fe-theme="neobrutal"] .fe-events-mag-grid .fe-events-card-cover {
+  margin: -7px calc(-1 * var(--fe-mag-card-pad, 18px)) 6px; border: 0; border-bottom: var(--nb-bw) solid var(--nb-line); border-radius: 0;
+}
+body[data-fe-theme="neobrutal"] .fe-events-mag-grid .fe-events-card-date { transform: rotate(-2deg); }
+body[data-fe-theme="neobrutal"] .fe-events-card-title { color: var(--nb-text); font-size: 1.15rem; }
+body[data-fe-theme="neobrutal"] :is(.fe-events-card-meta, .fe-events-card-summary, .fe-events-card-body-preview) { color: var(--nb-muted); }
+body[data-fe-theme="neobrutal"] :is(.fe-events-card-meta-icon, .fe-announcements-card-meta-icon) { color: var(--nb-text); }
+
+/* Calendar layout. */
+body[data-fe-theme="neobrutal"] .fe-events-cal { padding: 18px; }
+body[data-fe-theme="neobrutal"] .fe-events-cal-title { font-family: var(--fe-font-heading); font-weight: 400; text-transform: uppercase; }
+body[data-fe-theme="neobrutal"] .fe-events-cal-cell { border-color: color-mix(in srgb, var(--nb-line) 25%, transparent); }
+body[data-fe-theme="neobrutal"] .fe-events-cal-cell.is-today .fe-events-cal-cell-num {
+  background: var(--nb-pink); color: var(--nb-ink); border: 2px solid var(--nb-ink); border-radius: 4px;
+}
+body[data-fe-theme="neobrutal"] .fe-events-cal-chip {
+  background: var(--nb-fam) !important; color: var(--nb-ink) !important; /* beats the brand-tinted chip */
+  border: 2px solid var(--nb-ink); border-radius: 4px;
+}
+/* Timeline layout. */
+body[data-fe-theme="neobrutal"] .fe-events-tl::before { background: var(--nb-line); width: 3px; }
+
+/* Event + announcement detail. */
+body[data-fe-theme="neobrutal"] .fe-event-detail { padding-top: 56px; }
+body[data-fe-theme="neobrutal"] .fe-event-detail-cover {
+  border: var(--nb-bw) solid var(--nb-ink); border-radius: 10px;
+  box-shadow: var(--nb-sh-lg) var(--nb-drop-btn) !important; /* beats the card-token shadow */
+  background: #ffffff;
+}
+body[data-fe-theme="neobrutal"] .fe-event-detail-cover:hover { transform: translate(-2px, -2px); }
+body[data-fe-theme="neobrutal"] .fe-event-detail-desc { font-size: 1.08rem; line-height: 1.7; color: var(--nb-text); max-width: 68ch; }
+body[data-fe-theme="neobrutal"] .fe-event-detail-grid { gap: 22px; }
+body[data-fe-theme="neobrutal"] .fe-detail-submit-cta {
+  background: var(--nb-panel); color: var(--nb-text);
+  border: var(--nb-bw) dashed var(--nb-line); border-radius: var(--nb-r);
+}
+
+
+/* ===== 15. Announcements + archive ====================================== */
+
+body[data-fe-theme="neobrutal"] .fe-announcements-stack { gap: 26px; }
+body[data-fe-theme="neobrutal"] .fe-announcements-card { --nb-pt: 20px; }
+body[data-fe-theme="neobrutal"] .fe-announcements-card-title { font-size: 1.35rem; color: var(--nb-text); }
+body[data-fe-theme="neobrutal"] .fe-announcements-card-meta { color: var(--nb-muted); font-weight: 500; }
+body[data-fe-theme="neobrutal"] .fe-announcements-card-fulltext { color: var(--nb-text); }
+body[data-fe-theme="neobrutal"] .fe-announcements-card-cover {
+  border: var(--nb-bw) solid var(--nb-ink); border-radius: 6px; background: #ffffff;
+}
+/* The GSR summary is a typed paper sheet; keep its serif, frame it. */
+body[data-fe-theme="neobrutal"] .fe-announcements-gsr-paper {
+  background: #fffdf6; color: var(--nb-ink);
+  border: var(--nb-bw) solid var(--nb-ink); border-radius: 4px;
+  box-shadow: var(--nb-sh-lg) var(--nb-drop-btn);
+}
+body[data-fe-theme="neobrutal"] .fe-events-archive-year .fe-mlist-day-section-heading { font-size: 2rem; }
+
+
+/* ===== 16. Library + fellowships ======================================== */
+
+body[data-fe-theme="neobrutal"] .fe-library-list { gap: 20px; }
+body[data-fe-theme="neobrutal"] .fe-library-item { --nb-pt: 16px; }
+body[data-fe-theme="neobrutal"] .fe-library-thumb {
+  border: 2px solid var(--nb-ink); border-radius: 4px; background: #ffffff;
+  box-shadow: var(--nb-sh-xs) var(--nb-ink);
+}
+body[data-fe-theme="neobrutal"] .fe-library-item-title { font-size: 1.1rem; color: var(--nb-text); }
+body[data-fe-theme="neobrutal"] :is(.fe-library-item-sub, .fe-library-item-summary, .fe-library-section-desc) { color: var(--nb-muted); }
+body[data-fe-theme="neobrutal"] .fe-library-ftype {
+  background: var(--nb-fam); color: var(--nb-ink);
+  border: 2px solid var(--nb-ink); border-radius: 4px; font-weight: 700;
+}
+body[data-fe-theme="neobrutal"] .fe-library-item-ext-marker { color: var(--nb-text); }
+
+body[data-fe-theme="neobrutal"] .fe-fellowships-stack { gap: 18px; }
+body[data-fe-theme="neobrutal"] .fe-fellowships-card { --nb-pt: 14px; }
+body[data-fe-theme="neobrutal"] .fe-fellowships-card-title { font-size: 1.1rem; color: var(--nb-text); }
+body[data-fe-theme="neobrutal"] .fe-fellowships-card-where { color: var(--nb-muted); }
+body[data-fe-theme="neobrutal"] .fe-fellowships-card-cta a { color: var(--nb-link); }
+body[data-fe-theme="neobrutal"] .fe-mlist-sort-label { color: var(--nb-muted); }
+body[data-fe-theme="neobrutal"] .fe-archive-type-check { font-weight: 600; }
+
+

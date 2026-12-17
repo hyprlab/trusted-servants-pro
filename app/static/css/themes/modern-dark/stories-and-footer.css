@@ -1,0 +1,263 @@
+/* ===== 18. Stories and story ============================================== */
+
+/* The magazine templates expose their palette as variables; this theme
+   supplies them, so stories read as part of the site rather than a
+   separate sepia publication. Template fonts stay the admin's choice. */
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-stories-mag {
+  --mag-bg: var(--tpl-bg, transparent);
+  --mag-card: var(--au-card);
+  --mag-ink: var(--au-ink);
+  --mag-ink-soft: var(--au-ink-2);
+  --mag-rule: var(--au-line);
+  --mag-accent: var(--au-action-ink);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-stories-mag-hero, .fe-stories-mag-card) {
+  border: 1px solid var(--au-card-line);
+  box-shadow: inset 0 1px 0 var(--au-highlight), var(--au-card-shadow);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-stories-mag-hero, .fe-stories-mag-card):hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--fe-color-card-primary-hover-border, #8b7cf6) 65%, transparent);
+  box-shadow: inset 0 1px 0 var(--au-highlight), var(--au-card-shadow-hover);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-page :is(.fe-stories-mag-hero, .fe-stories-mag-card) { color: var(--au-ink); text-decoration: none; }
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-stories-mag-hero-img, .fe-stories-mag-card-img) { background: var(--au-raise); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-stories-mag-hero-img { aspect-ratio: auto; min-height: 100%; }
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-stories-mag-hero-fallback, .fe-stories-mag-card-fallback) {
+  background:
+    radial-gradient(70% 90% at 20% 10%, rgba(45, 212, 191, 0.55), transparent 70%),
+    radial-gradient(70% 90% at 90% 30%, rgba(139, 92, 246, 0.55), transparent 70%),
+    #0d0f26;
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-stories-mag-card-pin {
+  background: var(--fe-color-btn-primary-bg, #2dd4bf); color: var(--fe-color-btn-primary-text, #042f2e);
+  text-transform: none; letter-spacing: 0; font-weight: 600;
+}
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-stories-mag-hero-meta, .fe-stories-mag-card-meta) { letter-spacing: 0; }
+
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-story-mag {
+  --m-bg: var(--tpl-bg, transparent);
+  --m-card: var(--au-card);
+  --m-ink: var(--au-ink);
+  --m-ink-soft: var(--au-ink-2);
+  --m-rule: var(--au-line);
+  --m-accent: var(--au-action-ink);
+}
+/* Long reading: a comfortable measure and leading. The drop cap takes the
+   action color as the single accent on the page. */
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-story-mag-room { max-width: 700px; }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-story-mag-body { font-size: 1.16rem; line-height: 1.8; }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-story-mag-body p:first-child::first-letter { font-weight: 500; }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-story-mag-body a { color: var(--au-link); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-story-mag-bio {
+  background: linear-gradient(180deg, var(--au-sheen), transparent), var(--au-card);
+  border-color: var(--au-card-line); border-left-color: var(--fe-color-btn-primary-bg, #2dd4bf);
+  border-radius: var(--fe-card-radius, 16px);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-story-mag-bio h2 { text-transform: none; letter-spacing: 0; font-size: 0.82rem; }
+/* At night the story hero image fades into the canvas instead of black. */
+html[data-theme="dark"] body[data-fe-theme="modern-dark"] .fe-story-mag-hero-shade {
+  background: linear-gradient(180deg, transparent 0%, transparent 35%,
+    color-mix(in srgb, var(--au-canvas) 30%, transparent) 58%, var(--au-canvas) 100%);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-story-mag-title { font-weight: 500; letter-spacing: -0.03em; }
+
+
+/* ===== 19. Blog and blog post ============================================= */
+
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-blog-cards,
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-blog-post-classic {
+  --blog-bg: var(--tpl-bg, transparent);
+  --blog-card: var(--au-card);
+  --blog-ink: var(--au-ink);
+  --blog-ink-soft: var(--au-ink-2);
+  --blog-rule: var(--au-line);
+  --blog-accent: var(--au-link);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-blog-cards-cat {
+  border-radius: 999px; background: var(--au-raise); border-color: var(--au-line-2); color: var(--au-ink-2);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-blog-cards-cat:hover { color: var(--au-ink); border-color: var(--au-brand); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-blog-cards-cat.is-active {
+  background: linear-gradient(180deg, var(--au-sheen), transparent), var(--au-card);
+  color: var(--au-ink); border-color: var(--au-card-line);
+  box-shadow: inset 0 1px 0 var(--au-highlight), 0 4px 14px -4px rgba(7, 8, 26, 0.35);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-blog-cards-card-title, .fe-blog-cls-title) {
+  font-weight: 500; letter-spacing: -0.025em; color: var(--au-ink);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-blog-cards-cat-chip {
+  text-transform: none; letter-spacing: 0; font-weight: 600;
+}
+/* The post is a reading surface: no hover movement on its panels. */
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-blog-post-classic :is(.fe-blog-cls-main, .fe-blog-cls-widget, .fe-blog-cls-bio):hover {
+  transform: none; border-color: var(--au-card-line);
+  box-shadow: inset 0 1px 0 var(--au-highlight), var(--au-card-shadow);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-blog-cls-body { font-size: 1.08rem; line-height: 1.75; max-width: 68ch; }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-blog-cls-body :is(h2, h3) {
+  font-family: var(--tpl-heading-font, var(--fe-font-heading)); font-weight: 500; letter-spacing: -0.02em;
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-blog-cls-cat { text-transform: none; letter-spacing: 0; }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-blog-cls-widget-title {
+  text-transform: none; letter-spacing: 0; font-size: 0.86rem; color: var(--au-ink-3);
+}
+
+
+/* ===== 20. Contact, contact list, forms =================================== */
+
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-contact-card, .fe-rc-aside .fe-contact-card) {
+  border-radius: calc(var(--fe-card-radius, 16px) + 4px);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-contact-channel-icon,
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-rc-item-contact-icon, .fe-rc-item-sponsor-icon) {
+  background: var(--au-tint); color: var(--au-brand-ink);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-contact-channel-label { font-weight: 500; color: var(--au-ink-3); }
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-custom-form-label, .fe-contact-form label, .fe-submission-form label) { color: var(--au-ink); }
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-contact-fineprint, .fe-submission-fineprint, .fe-field-help, .fe-rc-help, .fe-rc-hint) { color: var(--au-ink-3); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-rc-item-name { color: var(--au-ink); font-weight: 600; }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-rc-sponsor,
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-rc-item-sponsor {
+  background: var(--au-hybrid-bg); color: var(--au-hybrid-ink);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-submission-card {
+  border-radius: calc(var(--fe-card-radius, 16px) + 4px);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-submission-card:hover { transform: none; }
+
+
+/* ===== 21. 404 ============================================================ */
+
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-404-heading { font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.4rem); }
+
+
+/* ===== 22. Modals (search, submission, request access) ==================== */
+
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-search-modal-panel, .fe-submission-modal-panel) {
+  background: linear-gradient(180deg, var(--au-sheen), transparent 160px), var(--au-glass-solid);
+  color: var(--au-ink);
+  border: 1px solid var(--au-line-2);
+  box-shadow: inset 0 1px 0 var(--au-highlight), 0 40px 100px -20px rgba(7, 8, 26, 0.6);
+  -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-search-modal-backdrop, .fe-submission-modal-backdrop) {
+  background: color-mix(in srgb, #07081a 55%, transparent);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-search-modal-input { color: var(--au-ink); background: transparent; }
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-search-modal-input-row, .fe-submission-modal-head, .fe-submission-modal-foot) { border-color: var(--au-line); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-submission-modal-head h2 { font-family: var(--fe-font-heading); font-weight: 500; letter-spacing: -0.02em; }
+html[data-theme] body[data-fe-theme="modern-dark"] :is(.fe-search-modal kbd, .fe-search-modal-kbd) {
+  background: var(--au-raise); color: var(--au-ink-3); box-shadow: inset 0 0 0 1px var(--au-line-2); border: 0;
+}
+
+
+/* ===== 23. Footer ========================================================= */
+
+/* The theme paints its own footer (not in FOOTER_SURFACE_THEMES): the canvas
+   with aurora light rising from the bottom edge, and a horizon hairline on
+   top. The admin's footer image and particle overlay are not shown. */
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-footer {
+  /* !important: the footer background is an inline style. */
+  background:
+    radial-gradient(60% 90% at 18% 120%, var(--au-aurora-a), transparent 70%),
+    radial-gradient(55% 90% at 85% 115%, var(--au-aurora-b), transparent 70%),
+    var(--au-canvas) !important;
+  color: var(--au-ink-2);
+  border-top: 1px solid var(--au-line);
+  min-height: 0 !important;
+}
+body[data-fe-theme="modern-dark"] .fe-footer::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; z-index: 3;
+  background: var(--au-horizon); opacity: 0.5; pointer-events: none;
+}
+body[data-fe-theme="modern-dark"] .fe-footer :is(.fe-footer-particles, .fe-footer-bg-effects) { display: none; }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-footer :is(.fe-footer-locations-heading, .fe-footer-contact-heading, .fe-footer-col-title) {
+  font-family: var(--fe-font-body); font-size: 0.8rem; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--au-ink-3); margin-bottom: 16px;
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-footer-location-card {
+  background: linear-gradient(180deg, var(--au-sheen), transparent 100px), var(--au-card);
+  border: 1px solid var(--au-card-line);
+  border-radius: var(--fe-card-radius, 16px);
+  box-shadow: inset 0 1px 0 var(--au-highlight);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-footer-location-card:hover {
+  background: linear-gradient(180deg, var(--au-sheen), transparent 100px), var(--au-card);
+  border-color: color-mix(in srgb, var(--fe-color-card-primary-hover-border, #8b7cf6) 60%, transparent);
+  box-shadow: inset 0 1px 0 var(--au-highlight), 0 16px 40px -18px rgba(0, 0, 0, 0.6);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-footer .fe-footer-location-name {
+  font-family: var(--fe-font-heading); font-weight: 500; font-size: 1.1em; letter-spacing: -0.01em; color: var(--au-ink);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-footer .fe-footer-location-addr { color: var(--au-ink-2); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-footer .fe-footer-location-note { color: var(--au-ink-3); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-footer :is(.fe-footer-location-directions, .fe-footer-admin-login, .fe-footer-privacy-link) {
+  background: var(--au-raise); color: var(--au-ink);
+  border: 1px solid var(--au-line-2);
+  box-shadow: inset 0 1px 0 var(--au-highlight);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-footer :is(.fe-footer-location-directions, .fe-footer-admin-login, .fe-footer-privacy-link):hover {
+  background: var(--au-tint); border-color: color-mix(in srgb, var(--au-brand) 50%, transparent); color: var(--au-ink);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-footer :is(.fe-footer-tagline, .fe-footer-contact-body) { color: var(--au-ink-2); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-footer .fe-footer-copy { color: var(--au-ink-3); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-footer a:not([class]) { color: var(--au-link); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-footer a:not([class]):hover { color: var(--au-link-hover); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-footer .fe-footer-block-powered-by a {
+  color: var(--au-ink-2); border-color: var(--au-line-2); background: var(--au-raise);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-footer :is(.fe-footer-name, .fe-footer-location-website) { color: var(--au-ink); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-footer :is(.fe-footer-link-list a, .fe-footer-secondary-nav a) { color: var(--au-ink-2); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-footer :is(.fe-footer-link-list a, .fe-footer-secondary-nav a):hover { color: var(--au-ink); }
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-footer .fe-footer-social a {
+  background: var(--au-raise); color: var(--au-ink-2); border-color: var(--au-line-2);
+}
+html[data-theme] body[data-fe-theme="modern-dark"] .fe-footer .fe-footer-social a:hover {
+  background: var(--fe-color-btn-primary-bg, #2dd4bf); color: var(--fe-color-btn-primary-text, #042f2e);
+}
+
+
+/* ===== 24. Motion =========================================================
+
+   Card transitions come from the card transition tokens. The only ambient
+   motion is the slow opacity breathing of the two aurora layers. */
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-fe-theme="modern-dark"]::before,
+  body[data-fe-theme="modern-dark"]::after { animation: none; opacity: 0.85; }
+  /* !important: shared component rules set their own transitions. */
+  html[data-theme] body[data-fe-theme="modern-dark"] * { transition-duration: 0s !important; }
+}
+
+
+/* ===== 25. Responsive ==================================================== */
+
+@media (max-width: 880px) {
+  /* The dropdown hangs from the brand row, not from the top of the header
+     (the utility bar sits inside the header, so the shared top offset
+     landed the panel over the logo). */
+  html[data-theme] body[data-fe-theme="modern-dark"] .fe-header-themed-inner { position: relative; }
+  html[data-theme] body[data-fe-theme="modern-dark"] .fe-th-nav {
+    top: 100%; left: calc(50% - 50vw); right: calc(50% - 50vw);
+    padding: 10px 5vw 22px; gap: 2px;
+    background: var(--au-canvas);
+    border-bottom: 1px solid var(--au-line);
+    box-shadow: 0 40px 60px -30px rgba(7, 8, 26, 0.55);
+    max-height: calc(100vh - var(--fe-header-full-h, 160px));
+  }
+  html[data-theme] body[data-fe-theme="modern-dark"] .fe-th-nav-link:not(.fe-th-nav-cta) {
+    padding: 13px 14px; border-radius: 12px; font-size: 1.02rem;
+  }
+  html[data-theme] body[data-fe-theme="modern-dark"] .fe-th-nav-cta { margin: 10px 0 0; padding: 13px 18px; }
+}
+@media (max-width: 900px) {
+  html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-card-col-logo { height: 132px; }
+  html[data-theme] body[data-fe-theme="modern-dark"] .fe-mlist-card.is-3col .fe-mlist-card-col-actions { border-top-color: var(--au-line); }
+}
+@media (max-width: 640px) {
+  html[data-theme] body[data-fe-theme="modern-dark"] .fe-section-head { margin-bottom: 28px; }
+  html[data-theme] body[data-fe-theme="modern-dark"] .fe-meeting-detail-head h1 { font-size: clamp(2rem, 1.4rem + 4vw, 2.6rem); }
+}
