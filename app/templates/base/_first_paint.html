@@ -1,7 +1,7 @@
 {#- What runs before the admin shell first paints: the script that sets
    light or dark, the closed alert bar, the metrics mode, the open studio
    tab and the collapsed sidebar sections, then the style that hides the
-   page until app.css has applied. -#}
+   page until the admin stylesheet has applied. -#}
 <script>
   (function(){
     // No transitions until the page has loaded: a browser that settles
@@ -110,7 +110,7 @@
     } catch(e){}
   })();
 </script>
-{# Until app.css has applied (its last rule makes <html> visible again),
+{# Until the admin stylesheet has applied (its last rule makes <html> visible again),
    show only the theme's background: a browser that paints before the
    stylesheet arrives (Firefox can) would otherwise flash the bare page.
    The script above reveals it after 3 s whatever happens. #}

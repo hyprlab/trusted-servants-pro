@@ -1,0 +1,456 @@
+/* ── Blog post body block editor (.pbe-*) ─────────────────────────
+   Visual drag-and-drop editor mounted on `templates/blog_edit.html`.
+   The canvas holds an ordered list of "block" cards; each block has
+   a left drag handle, a top toolbar (type chip + per-block actions),
+   and a type-specific editor body. The floating "Add block" pill
+   re-uses the chrome from `.fe-page-palette-floating` (page builder)
+   but tile interactions are namespaced to `data-pbe-*` so the two
+   editors never cross-wire. */
+
+.pbe-card { position: relative; }
+.pbe-pill-inline {
+  display: inline-flex; align-items: center; gap: var(--gap-2xs);
+  padding: 2px 8px; border-radius: var(--r-pill);
+  background: var(--brand-soft, var(--panel-2));
+  color: var(--brand, var(--access));
+  font-weight: 600; font-size: 0.8em;
+  vertical-align: middle;
+}
+.pbe-pill-inline .icon { width: 11px; height: 11px; }
+.pbe-handle-inline {
+  display: inline-flex; align-items: center;
+  padding: 0 2px;
+  color: var(--brand, var(--access));
+  vertical-align: middle;
+}
+.pbe-handle-inline .icon { width: 14px; height: 14px; }
+
+/* ── Canvas ──────────────────────────────────────────────────────
+   The blocks sit on a softly-tinted rail so the writer can see the
+   "compose zone" at a glance. Dashed border on hover / drag-over to
+   reinforce the drop affordance without making the resting state
+   feel busy. */
+.pbe-canvas {
+  /* `position: relative` makes the canvas the positioning context
+     for the absolutely-positioned insert marker — the marker has
+     to overlay the flex column without consuming flex space, or
+     dragging causes the canvas to grow / shrink mid-drag and the
+     page scroll bounces in sympathy. */
+  position: relative;
+  display: flex; flex-direction: column; gap: var(--gap-lg);
+  min-height: 220px;
+  padding: 14px;
+  border-radius: var(--r-2xl);
+  background: var(--panel-2, var(--panel));
+  border: 1px dashed var(--border);
+  transition: border-color 160ms ease, background 160ms ease;
+}
+body.pbe-is-dragging .pbe-canvas,
+body.pbe-is-palette-dragging .pbe-canvas {
+  border-color: var(--brand, var(--access));
+  background: color-mix(in srgb, var(--brand, var(--access)) 4%, var(--panel-2, var(--panel)));
+}
+
+/* Empty state — visible only when there are no blocks yet. Render
+   takes care of show/hide; CSS just polishes the layout. */
+.pbe-empty {
+  display: flex; flex-direction: column; align-items: center; gap: var(--gap-md);
+  text-align: center;
+  padding: 32px 24px;
+  border-radius: var(--r-xl);
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+.pbe-empty-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--brand-soft, color-mix(in srgb, var(--brand, var(--access)) 14%, transparent));
+  color: var(--brand, var(--access));
+}
+.pbe-empty-icon .icon { width: 22px; height: 22px; }
+.pbe-empty-title { font-size: var(--fs-lg); font-weight: 600; }
+.pbe-empty-help { max-width: 460px; line-height: 1.55; }
+.pbe-empty-help .icon { width: 13px; height: 13px; vertical-align: -2px; }
+
+/* Insert marker. A 4px coloured rule that appears between blocks
+   while a drag is over the canvas — gives the writer a precise
+   "drop here" target. Absolute-positioned within the canvas's
+   relative context so it overlays without consuming flex space;
+   the JS sets `top` from the surrounding blocks' offsets so the
+   marker lands centred in the gap between them. */
+.pbe-insert-marker {
+  position: absolute;
+  left: 14px; right: 14px;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--brand, var(--access));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand, var(--access)) 24%, transparent);
+  animation: pbe-pulse 900ms ease-in-out infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+@keyframes pbe-pulse {
+  0%, 100% { opacity: 0.9; transform: scaleY(1); }
+  50%      { opacity: 1;   transform: scaleY(1.4); }
+}
+
+/* ── Block card ─────────────────────────────────────────────────
+   `position: relative` so the drag handle can sit on the inside
+   edge without throwing off the grid. The handle floats outside
+   the toolbar so the user can hit it without aiming around the
+   buttons. */
+.pbe-block {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: var(--gap-xs);
+  row-gap: var(--gap-xs);
+  padding: 12px 14px 14px 8px;
+  border-radius: var(--r-xl);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  transition: box-shadow 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.pbe-block:hover {
+  border-color: color-mix(in srgb, var(--brand, var(--access)) 35%, var(--border));
+  box-shadow: var(--shadow-hover);
+}
+.pbe-block:focus-within {
+  border-color: var(--brand, var(--access));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand, var(--access)) 18%, transparent);
+}
+.pbe-block.is-dragging {
+  opacity: 0.55;
+  transform: rotate(-0.4deg);
+}
+
+/* Drag handle — vertical column of dots, only the handle itself
+   triggers a reorder drag. Inputs / textareas inside the block keep
+   their native text-selection drag behaviour. */
+.pbe-block-handle {
+  grid-row: 1 / span 2;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 6px;
+  cursor: grab;
+  color: var(--muted, #6b7280);
+  border-radius: var(--r-md);
+  transition: background 120ms ease, color 120ms ease;
+}
+.pbe-block-handle:hover {
+  background: color-mix(in srgb, var(--brand, var(--access)) 10%, transparent);
+  color: var(--brand, var(--access));
+}
+.pbe-block-handle:active { cursor: grabbing; }
+.pbe-block-handle .icon { width: 16px; height: 16px; }
+
+/* Toolbar — type chip on the left, per-block actions on the right. */
+.pbe-block-toolbar {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex; align-items: center; gap: var(--gap-2xs);
+  flex-wrap: wrap;
+}
+.pbe-block-type-chip {
+  margin-right: auto;
+  display: inline-flex; align-items: center; gap: var(--gap-xs);
+  padding: 3px 10px; border-radius: var(--r-pill);
+  background: var(--brand-soft, color-mix(in srgb, var(--brand, var(--access)) 12%, transparent));
+  color: var(--brand, var(--access));
+  font-size: var(--fs-xs); font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.pbe-block-action {
+  background: transparent; border: 0; padding: 6px;
+  border-radius: var(--r-sm);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--muted, #6b7280);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.pbe-block-action:hover {
+  background: var(--panel-2, color-mix(in srgb, var(--brand, var(--access)) 8%, transparent));
+  color: var(--text);
+}
+.pbe-block-action:disabled {
+  opacity: 0.3; cursor: not-allowed; pointer-events: none;
+}
+.pbe-block-action--danger:hover {
+  background: color-mix(in srgb, #dc2626 12%, transparent);
+  color: #dc2626;
+}
+.pbe-block-action .icon { width: 14px; height: 14px; }
+
+.pbe-block-body {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex; flex-direction: column; gap: var(--gap-md);
+}
+
+/* ── Per-block surfaces ───────────────────────────────────────── */
+.pbe-input {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--fs-base); line-height: 1.5;
+  font-family: inherit;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.pbe-input:focus {
+  outline: none;
+  border-color: var(--brand, var(--access));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand, var(--access)) 16%, transparent);
+}
+.pbe-textarea {
+  resize: vertical; min-height: 60px;
+}
+.pbe-select { cursor: pointer; }
+
+.pbe-row {
+  display: flex; align-items: center; gap: var(--gap-md); flex-wrap: wrap;
+}
+.pbe-mini-label {
+  display: inline-flex; align-items: center; gap: var(--gap-sm);
+  font-size: var(--fs-xs); font-weight: 600;
+  color: var(--muted, #6b7280);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+
+.pbe-check {
+  display: inline-flex; align-items: center; gap: var(--gap-xs);
+  font-size: var(--fs-sm); color: var(--text);
+  cursor: pointer;
+}
+.pbe-check input { cursor: pointer; }
+
+.pbe-range { width: 120px; accent-color: var(--brand, var(--access)); }
+.pbe-range-label { gap: var(--gap-md); }
+.pbe-range-value { font-variant-numeric: tabular-nums; min-width: 32px; }
+
+/* ── Heading block ──────────────────────────────────────────────
+   The heading-text input adapts its typography to the chosen level
+   so the writer sees H2 vs H3 vs H4 size in the editor. */
+.pbe-heading-body { gap: var(--gap-sm); }
+.pbe-heading-level { width: auto; max-width: 160px; }
+.pbe-heading-input { font-weight: 700; }
+.pbe-heading-input[data-level="2"] { font-size: var(--fs-xl); }
+.pbe-heading-input[data-level="3"] { font-size: var(--fs-lg);  }
+.pbe-heading-input[data-level="4"] { font-size: var(--fs-lg); }
+
+/* ── Image block ────────────────────────────────────────────────
+   Preview frame sits on top; URL row + alt/caption underneath; an
+   align segmented + width slider live in the controls row. */
+.pbe-image-preview {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 80px;
+  padding: 6px;
+  border-radius: var(--r-lg);
+  background: var(--panel-2, var(--panel));
+  border: 1px dashed var(--border);
+}
+.pbe-image-preview img {
+  max-width: 100%; max-height: 220px;
+  border-radius: var(--r-sm);
+  display: block;
+}
+.pbe-image-empty {
+  font-size: var(--fs-sm); color: var(--muted);
+  padding: 14px;
+}
+.pbe-image-row { flex-wrap: nowrap; }
+.pbe-image-row .pbe-input { flex: 1 1 auto; }
+.pbe-upload-btn { display: inline-flex; align-items: center; gap: var(--gap-xs); flex-shrink: 0; }
+.pbe-upload-btn .icon { width: 14px; height: 14px; }
+.pbe-image-controls { gap: var(--gap-2xl); }
+
+/* ── List block ─────────────────────────────────────────────────
+   Each list row shows its bullet / number on the left so the writer
+   sees the rendered ordering at a glance. */
+.pbe-list-items {
+  list-style: none;
+  margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: var(--gap-2xs);
+  counter-reset: pbe-list;
+}
+.pbe-list-item {
+  display: flex; align-items: center; gap: var(--gap-xs);
+  position: relative;
+  padding-left: 22px;
+}
+.pbe-list-item::before {
+  position: absolute; left: 4px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: var(--fs-base);
+}
+.pbe-list-items:not(.is-ordered) .pbe-list-item::before { content: '•'; }
+.pbe-list-items.is-ordered .pbe-list-item {
+  counter-increment: pbe-list;
+}
+.pbe-list-items.is-ordered .pbe-list-item::before {
+  content: counter(pbe-list) '.';
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.pbe-list-item-input { flex: 1 1 auto; }
+.pbe-list-item-remove {
+  background: transparent; border: 0; padding: 4px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--muted); border-radius: var(--r-sm);
+  cursor: pointer;
+  opacity: 0; transition: opacity 120ms ease, background 120ms ease, color 120ms ease;
+}
+.pbe-list-item:hover .pbe-list-item-remove,
+.pbe-list-item:focus-within .pbe-list-item-remove { opacity: 1; }
+.pbe-list-item-remove:hover {
+  background: color-mix(in srgb, #dc2626 12%, transparent);
+  color: #dc2626;
+}
+.pbe-list-item-remove .icon { width: 12px; height: 12px; }
+.pbe-list-add {
+  align-self: flex-start;
+  display: inline-flex; align-items: center; gap: var(--gap-xs);
+}
+.pbe-list-add .icon { width: 13px; height: 13px; }
+
+/* ── Quote block — italicised border-left preview style ────────── */
+.pbe-quote-body .pbe-textarea {
+  font-style: italic;
+  border-left: 3px solid color-mix(in srgb, var(--brand, var(--access)) 60%, transparent);
+  border-radius: var(--r-md);
+  padding-left: 14px;
+}
+
+/* ── Callout block — variant-tinted border ─────────────────────── */
+.pbe-block--callout {
+  --pbe-callout: #1f4e79;
+  border-left: 4px solid var(--pbe-callout);
+}
+.pbe-block--callout[data-callout-variant="info"]    { --pbe-callout: var(--brand, var(--access)); }
+.pbe-block--callout[data-callout-variant="success"] { --pbe-callout: #047857; }
+.pbe-block--callout[data-callout-variant="warn"]    { --pbe-callout: #b45309; }
+.pbe-block--callout[data-callout-variant="danger"]  { --pbe-callout: #b91c1c; }
+
+/* ── Separator block — visual placeholder for an <hr>. */
+.pbe-separator-body { gap: var(--gap-xs); }
+.pbe-sep-preview hr {
+  border: 0; border-top: 1.5px solid var(--border);
+  margin: 4px auto;
+  max-width: 60%;
+}
+.pbe-mini-help { font-size: var(--fs-xs); }
+
+/* ── Video block — iframe preview frame. */
+.pbe-video-preview {
+  position: relative;
+  aspect-ratio: 16 / 9; max-width: 480px;
+  margin: 0 auto;
+  border-radius: var(--r-lg); overflow: hidden;
+  background: #000;
+  border: 1px solid var(--border);
+}
+.pbe-video-preview iframe,
+.pbe-video-preview video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; border: 0;
+}
+.pbe-video-preview .pbe-image-empty {
+  position: relative;
+  background: var(--panel-2, var(--panel)); color: var(--muted);
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%;
+}
+
+/* ── Code block — monospaced field. */
+.pbe-code-body { gap: var(--gap-xs); }
+.pbe-code-lang { max-width: 280px; }
+.pbe-code-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--fs-sm);
+  background: var(--panel-2, var(--panel));
+}
+
+/* ── Palette specialisation ─────────────────────────────────────
+   We re-use `.fe-page-palette-floating` for layout + animation, then
+   layer on a few overrides so the blog editor palette doesn't share
+   z-index / position with a page-builder palette that might also be
+   in the DOM. */
+.pbe-palette { z-index: 1200; }
+.pbe-palette-grid { max-height: 360px; }
+.pbe-palette-tile:focus-visible {
+  outline: 2px solid var(--brand, var(--access));
+  outline-offset: 2px;
+}
+
+/* On narrow screens, collapse the block's grid: handle moves above
+   the toolbar (becoming a slim drag bar) and the body uses the full
+   width. Keeps the editor usable on phones without sacrificing the
+   per-block affordances. */
+@media (max-width: 640px) {
+  .pbe-block {
+    grid-template-columns: 1fr;
+  }
+  .pbe-block-handle {
+    grid-row: 1; grid-column: 1;
+    width: 100%; height: 18px;
+    padding-top: 0;
+    flex-direction: row;
+  }
+  .pbe-block-handle .icon { transform: rotate(90deg); }
+  .pbe-block-toolbar,
+  .pbe-block-body { grid-column: 1; }
+}
+
+/* ── Section block (container) ────────────────────────────────────
+   The blog body's only nested block. Visually distinct so the
+   writer sees the wrapped group at a glance, with its own
+   margin controls + an inner drop zone that accepts palette tiles
+   and reordered children. The inner canvas re-uses the marker
+   pulse + drag styling from the top-level canvas. */
+.pbe-block--section .pbe-section-body { gap: var(--gap-xl); }
+.pbe-section-controls {
+  display: flex; flex-wrap: wrap; gap: var(--gap-2xl) var(--gap-4xl);
+  padding: 10px 12px; border-radius: var(--r-md);
+  background: var(--panel-2, var(--panel));
+  border: 1px solid var(--border);
+}
+.pbe-section-margin-label { gap: var(--gap-xs); }
+.pbe-section-margin-row {
+  display: inline-flex; align-items: center; gap: var(--gap-2xs);
+}
+.pbe-section-margin-input {
+  width: 72px;
+  padding: 4px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.pbe-section-margin-unit { font-weight: 600; }
+
+.pbe-section-canvas {
+  /* Same positioning-context setup as the outer canvas so an
+     absolute insert marker can overlay without flex reflow. */
+  position: relative;
+  display: flex; flex-direction: column; gap: var(--gap-md);
+  min-height: 80px;
+  padding: 12px;
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--brand, var(--access)) 4%, var(--panel-2, var(--panel)));
+  border: 1px dashed color-mix(in srgb, var(--brand, var(--access)) 30%, var(--border));
+  transition: border-color 160ms ease, background 160ms ease;
+}
+body.pbe-is-dragging .pbe-section-canvas,
+body.pbe-is-palette-dragging .pbe-section-canvas {
+  border-color: var(--brand, var(--access));
+  background: color-mix(in srgb, var(--brand, var(--access)) 8%, var(--panel-2, var(--panel)));
+}
+.pbe-section-empty {
+  padding: 14px 12px; text-align: center;
+  color: var(--muted, #6b7280); font-size: var(--fs-sm);
+}
+/* Children inside a section get a slightly tighter card so the
+   nesting reads visually. */
+.pbe-section-canvas .pbe-block { padding: 10px 12px 12px 6px; }
+

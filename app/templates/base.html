@@ -12,10 +12,10 @@
 <title>{% block title %}Trusted Servants Pro{% endblock %}</title>
 {% include "base/_head_meta.html" %}
 {% include "base/_first_paint.html" %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v=app_build_id) }}">
+{% include '_admin_styles.html' %}
 {# dynbg recipe library — shared with the frontend. Loaded here too so the
    dynamic-background picker modal's live preview + thumbnails render in the
-   admin shell (which otherwise only loads app.css, the picker chrome). #}
+   admin shell (which otherwise only loads the admin stylesheet, the picker chrome). #}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dynbg.css', v=app_build_id) }}">
 </head>
 {# Embed mode (chromeless render for iframe-hosted modals) — accept
@@ -42,7 +42,7 @@
 <body class="{% if embed %}embed{% endif %}{% if _fe_admin %} fe-admin-autohide{% endif %}">
 {% if embed %}
 {# A page shown in a Settings section, or in a page slid in over one,
-   marks itself .in-settings, for the Settings rules in app.css. #}
+   marks itself .in-settings, for the Settings rules in the admin stylesheet. #}
 <script>
 (function () {
   try {

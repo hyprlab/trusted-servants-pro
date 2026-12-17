@@ -1,0 +1,458 @@
+/* ── File Browser (media.html): a list or a grid of files beside the
+   sidebar (search, upload, filters, sort, view; see .fb-pick). Each
+   file: a picture, its name, a quiet line of size and date, and one menu
+   of actions (Copy link, Download, Rename, Delete). ── */
+.fb-search { min-width: 0; position: relative; display: flex; margin: 0; }
+.fb-search > .icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px;
+  color: var(--muted); pointer-events: none; }
+.fb-search input { width: 100%; min-height: 38px; padding: 8px 12px 8px 34px; border: 1px solid var(--border);
+  border-radius: var(--r-lg); background: var(--panel-2); color: var(--text); font: inherit; font-size: var(--fs-sm); }
+.fb-search input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); background: var(--panel); }
+/* Sorting: the list's column headings and the sidebar's Sort by. */
+.fb-sort-link { text-decoration: none; }
+.fb-sort-link:hover { text-decoration: none; }
+.fb-tbl th .fb-sort-link { font-size: inherit; letter-spacing: inherit; }
+.fb-tbl th.fb-num .fb-sort-link { justify-content: flex-end; }
+/* The file menu stays visible (other tables show theirs on hover). */
+.fb-tbl tbody tr .row-menu-btn { opacity: 1; }
+
+/* Pictures: an image fills its box; anything else (or an image that
+   won't load) shows its type's icon and extension. */
+.fb .media-thumb-btn { position: relative; border-color: transparent; background: var(--panel-2); color: var(--muted); }
+.fb .media-thumb-btn > .media-thumb-img + .media-thumb-fallback { display: none; }
+.fb .media-thumb-btn.is-broken > .media-thumb-img { display: none; }
+.fb .media-thumb-btn.is-broken > .media-thumb-fallback { display: flex; }
+.fb .media-thumb-btn:hover { border-color: var(--brand); box-shadow: none; }
+
+/* List */
+.fb-tbl { width: 100%; }
+.fb-tbl th { font-size: var(--fs-2xs); }
+.fb-tbl td { vertical-align: middle; }
+.fb-tbl .fb-thumb-col, .fb-tbl .fb-thumb-cell { width: 52px; padding-right: 4px; }
+.fb-tbl .media-thumb-btn-sm { width: 40px; height: 40px; border-radius: var(--r-md); }
+.fb-tbl tbody tr { transition: background 120ms ease; }
+.fb-tbl tbody tr:hover { background: var(--hover); }
+.fb-tbl .fb-name { color: var(--text); font-weight: 600; display: block; max-width: 100%; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.fb-tbl .fb-name:hover { color: var(--access, var(--brand)); text-decoration: none; }
+.fb-tbl .media-name-cell { max-width: 0; width: 100%; }
+.fb-tbl .fb-col { white-space: nowrap; }
+.fb-tbl .fb-num { text-align: right; font-variant-numeric: tabular-nums; }
+.fb-tbl .row-actions { width: 1%; white-space: nowrap; text-align: right; }
+.fb-sub { color: var(--muted); font-size: var(--fs-xs); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fb-sub--narrow { display: none; }
+@media (max-width: 1100px) { .fb-tbl .fb-col-wide { display: none; } }
+@media (max-width: 760px) {
+  .fb-tbl thead, .fb-tbl .fb-col { display: none; }
+  .fb-sub--narrow { display: block; }
+  .fb-tbl td { padding-top: 10px; padding-bottom: 10px; }
+}
+
+/* Grid */
+.fb-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: var(--gap-xl); }
+@media (max-width: 520px) { .fb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-md); } }
+.fb-card:hover { border-color: color-mix(in srgb, var(--brand) 45%, var(--border)); }
+.fb-card .media-thumb-btn { border: 0; border-radius: 0; border-bottom: 1px solid var(--border); aspect-ratio: 4 / 3; }
+.fb-card-body { display: flex; align-items: center; gap: var(--gap-xs); padding: 10px 8px 10px 12px; min-width: 0; }
+.fb-card-text { flex: 1 1 auto; min-width: 0; }
+.fb-card .fb-name { display: block; font-weight: 600; color: var(--text); font-size: var(--fs-sm);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fb-card .fb-name:hover { color: var(--access, var(--brand)); text-decoration: none; }
+.fb-card-pick { display: flex; gap: var(--gap-xs); padding: 0 12px 12px; }
+.fb-card-pick .btn { flex: 1 1 0; justify-content: center; }
+.row-menu--compact .row-menu-btn { width: 30px; height: 30px; padding: 0; justify-content: center; border-color: transparent; background: none; }
+.row-menu--compact .row-menu-btn:hover, .row-menu--compact.is-open .row-menu-btn { background: var(--hover); border-color: var(--border); }
+.row-menu--compact .row-menu-btn .icon { width: 18px; height: 18px; }
+
+.fb-empty p { margin: 0; }
+.fb-empty-icon { width: 44px; height: 44px; border-radius: var(--r-xl); display: grid; place-items: center; background: var(--panel-2); }
+.fb-empty-icon .icon { width: 22px; height: 22px; }
+
+/* ── A file's own view (media_file.html): the file on the left and its
+   details on the right (.st-body--split), filling the window under the
+   top bar as the list does. Where the two stack (a card 900px wide or
+   less), the page scrolls instead. In the picker a bar of its own
+   (.fb-file-bar) stands in for the top bar. ── */
+section.page:has(> .fb-file-view), .embed-content:has(> .fb-file-view) { container-type: inline-size; }
+.fb-file-view { --fb-h: calc(100vh - var(--topbar-h, 56px) - 2 * var(--content-px, 20px));
+  display: flex; flex-direction: column; gap: var(--stack-gap); }
+body.embed .fb-file-view { --fb-h: calc(100vh - 2 * var(--content-px)); }
+.fb-file-view > .card.fb-file { margin: 0; }
+.topbar h1:has(> .fb-file-title) { min-width: 0; }
+.topbar h1 > .fb-side-back, .fb-file-bar > .fb-side-back { margin: 0; }
+.fb-file-bar { display: flex; align-items: center; gap: var(--gap-sm); }
+.fb-file-bar > .fb-file-title { margin: 0; }
+.fb-file-stage { box-sizing: border-box; height: 60vh; margin: 0; border-radius: var(--r-xl); justify-content: center; }
+.fb-empty.fb-file-stage { height: auto; }
+.fb-file-media { display: block; width: 100%; height: 100%; object-fit: contain; border: 0; }
+.fb-file-pdf { background: #525659; }
+/* The path is a click-to-copy chip (.copy-btn) the column's width. */
+.copy-btn.fb-file-path { display: block; width: 100%; text-align: left; overflow-wrap: anywhere; }
+/* The pager keeps its size in a bar (the list's own goes full width
+   on a phone). */
+:is(.top-actions, .fb-file-bar) > .media-pagination-controls { width: auto; flex: 0 0 auto; }
+/* The details stay beside the file down to a 700px card (the studios
+   stack theirs at 900), the file taking what's left. */
+@container (min-width: 701px) {
+  .fb-file-view { height: var(--fb-h); }
+  .fb-file-view > .card.fb-file { flex: 1 1 auto; min-height: 0; }
+  .fb-file > .st-body--split { height: 100%; grid-template-columns: minmax(0, 1fr) minmax(300px, 34%); grid-template-rows: minmax(0, 1fr); }
+  .fb-file > .st-body--split > .st-preview { height: 100%; box-sizing: border-box; border-bottom: 0; }
+  .fb-file > .st-body--split > .st-controls { overflow-y: auto; border-left: 1px solid var(--border); border-bottom-left-radius: 0; }
+  .fb-file-stage, .fb-empty.fb-file-stage { height: 100%; }
+}
+
+/* ── Announcement / event editor (post_edit.html): the writing on the
+   left (60%) and the post's settings on the right, switched with a
+   segmented control, as on the Web Frontend studio pages. ── */
+.card.post-studio { padding: 0; container-type: inline-size; }
+.st-group-body[hidden], .st-seg button[hidden] { display: none; }
+.post-studio-main { min-width: 0; padding: var(--card-pad); display: flex; flex-direction: column; gap: var(--gap-2xl);
+  container-type: inline-size; }
+.post-studio-main > label, .post-studio-main > .form-field-block { margin: 0; }
+.post-studio .post-type-row { margin: 0; gap: var(--gap-md); }
+.post-studio .post-type-pill { padding: 10px 14px; gap: var(--gap-md); border-width: 1px; border-radius: var(--r-lg); }
+.post-studio .post-type-pill:has(input:checked) { box-shadow: inset 0 0 0 1px var(--brand); }
+.post-type-pill-title > .icon { width: 16px; height: 16px; color: var(--muted); }
+.post-type-pill:has(input:checked) .post-type-pill-title > .icon { color: var(--brand); }
+.post-type-hint { margin: -6px 0 0; }
+.post-type-hint[hidden] { display: none; }
+.form .post-title-input { font-size: var(--fs-lg); font-weight: 600; padding: 10px 12px; }
+.post-studio-main .md-editor-live .md-editor-pane-write textarea { min-height: 340px; }
+/* One shell split into Write | Preview: no gap between the panes, and
+   the preview is the tinted pane itself rather than a box inside it.
+   Side by side, the toolbar names it; stacked under the editor, where
+   the toolbar is far above it, it names itself. */
+/* Settings > Alert Bar's editors (.alert-form) take the same shell. */
+.alert-form { container-type: inline-size; }
+:is(.post-studio-main, .alert-form) .md-editor-live { gap: 0; }
+:is(.post-studio-main, .alert-form) .md-editor-live .md-editor-preview {
+  border: 0; border-radius: 0; background: transparent; padding: 12px 16px 14px; }
+.form :is(.post-studio-main, .alert-form) .md-editor-live .md-editor-pane-write textarea,
+.form:is(.alert-form) .md-editor-live .md-editor-pane-write textarea {
+  border: 0; border-radius: 0; background: var(--panel); box-shadow: none; padding: 12px 16px;
+  font-family: inherit; font-size: var(--fs-base); line-height: 1.5; }
+@container (max-width: 760px) {
+  :is(.post-studio-main, .alert-form) .md-editor-live { grid-template-columns: minmax(0, 1fr); }
+  :is(.post-studio-main, .alert-form) .md-editor-live > .md-toolbar > .md-toolbar-label { display: none; }
+  :is(.post-studio-main, .alert-form) .md-editor-live .md-editor-pane-preview::before {
+    content: "Preview"; display: block; padding: 12px 16px 0;
+    font-size: var(--fs-2xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  :is(.post-studio-main, .alert-form) .md-editor-live .md-editor-preview { padding-top: 8px; }
+  :is(.post-studio-main, .alert-form) .md-editor-live .md-editor-pane-write { border-right: 0; border-bottom: 1px solid var(--border); }
+  .post-studio-main .md-editor-live .md-editor-pane-write textarea { min-height: 260px; }
+  .post-studio-main .md-editor-live .md-editor-preview { min-height: 100px; }
+  .alert-form .md-editor-live .md-editor-preview { min-height: 48px; }
+}
+@container (max-width: 520px) { .post-studio .post-type-row { grid-template-columns: minmax(0, 1fr); } }
+
+/* Markdown toolbar across the top of an editor (app.js initMdToolbars).
+   In a side-by-side editor it follows the panes' columns: the buttons
+   over Write, the Preview label over the preview. */
+.md-toolbar { border-bottom: 1px solid var(--border); background: var(--panel); }
+.md-toolbar-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-3xs); padding: 5px 8px; min-width: 0; }
+.md-editor-live > .md-toolbar { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+.md-editor-live > .md-toolbar > .md-toolbar-label {
+  display: flex; align-items: center; padding: 0 16px; border-left: 1px solid var(--border); background: var(--panel-2);
+  font-size: var(--fs-2xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.md-toolbar button, .form .md-toolbar button { display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 30px; padding: 0; margin: 0; border: 0; border-radius: var(--r-sm); background: transparent;
+  color: var(--muted); cursor: pointer; box-shadow: none; transition: background .12s, color .12s; }
+.md-toolbar button:hover { background: var(--hover); color: var(--text); }
+.md-toolbar button:active { background: var(--border); }
+.md-toolbar button:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.md-toolbar button .icon { width: 16px; height: 16px; }
+.md-toolbar-sep { width: 1px; height: 18px; margin: 0 4px; background: var(--border); }
+
+/* Blog posts still in the block builder (blog_edit.html) offer the
+   conversion at the top of the Post tab; converted ones offer the way
+   back in the same place. */
+.blog-convert-note p { margin: 0; }
+.blog-convert-note .btn { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--gap-xs); }
+.blog-convert-note .btn .icon { width: 15px; height: 15px; }
+.blog-convert-panel { max-width: 760px; }
+.blog-convert-panel h3 { margin: 16px 0 6px; font-size: var(--fs-sm); }
+.blog-convert-notes ul { margin: 0; padding-left: 1.2em; font-size: var(--fs-sm); }
+.blog-convert-notes li + li { margin-top: 4px; }
+.blog-convert-same { display: flex; align-items: center; gap: var(--gap-xs); margin: 12px 0 0; }
+.blog-convert-same[hidden], .blog-convert-notes[hidden] { display: none; }
+.blog-convert-same .icon { width: 15px; height: 15px; color: #16a34a; }
+.blog-convert-preview { max-height: 46vh; overflow: auto; padding: 14px 16px; border: 1px solid var(--border);
+  border-radius: var(--r-lg); background: var(--panel-2); }
+.blog-convert-preview img { max-width: 100%; height: auto; }
+.blog-convert-preview > :first-child { margin-top: 0; }
+.blog-convert-source { margin-top: 10px; font-size: var(--fs-sm); }
+.blog-convert-source pre { max-height: 30vh; overflow: auto; white-space: pre-wrap; padding: 10px 12px;
+  border-radius: var(--r-md); background: var(--panel-2); font-size: var(--fs-xs); }
+
+/* Settings column. */
+/* No card head above it here, so the grey column meets the card's top
+   corner and takes its rounding; stacked under the writing, it doesn't. */
+.post-studio .st-body--split > .st-controls { border-top-right-radius: var(--radius); }
+@container (max-width: 900px) { .post-studio .st-body--split > .st-controls { border-top-right-radius: 0; } }
+.post-studio .st-controls .ds-group-title { margin-bottom: 0; }
+.post-stack { display: flex; flex-direction: column; gap: var(--gap-lg); min-width: 0; }
+.post-studio .st-controls .dt-field > input[type="datetime-local"] { max-width: none; }
+/* "Today" stands as tall as the date field beside it, at the size of
+   the page's other buttons. */
+.post-studio .dt-field { align-items: stretch; }
+.post-studio .dt-field > .dt-today { height: auto; padding: 0 14px; font-size: var(--fs-sm); }
+.post-vis-seg { display: flex; }
+.post-vis-seg > label { flex: 1 1 0; min-width: 0; }
+.post-studio .post-announcement-expiry,
+.post-studio .post-toggle-row--panel { background: var(--panel); }
+.post-studio .post-announcement-expiry-input { max-width: none; }
+.post-studio .slug-input-row { flex-wrap: wrap; }
+.post-studio .st-controls .post-links-editor { margin: 0; }
+.post-studio .st-controls .post-links-row { background: var(--panel); }
+.post-studio .st-controls .post-links-row-fields { grid-template-columns: minmax(0, 1fr); gap: var(--gap-md); }
+.post-studio .st-controls .post-links-row-style { min-width: 0; flex: 1 1 160px; }
+.post-studio [data-post-featured-image],
+.post-studio [data-post-gallery] { display: flex; flex-direction: column; gap: var(--gap-lg); min-width: 0; }
+.post-studio .st-controls .og-image-row { grid-template-columns: minmax(0, 1fr); gap: var(--gap-lg); margin-top: 0; }
+.post-studio .st-controls .og-image-preview img { margin-top: 0; }
+.post-studio .st-controls .og-image-empty { margin-top: 0; background: var(--panel); }
+.post-studio .st-controls .post-gallery-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); margin: 0; }
+.post-studio .st-controls .post-gallery-upload-label { min-width: 0; }
+.post-gallery-count { font-weight: 600; letter-spacing: 0; text-transform: none; }
+
+/* ── File Browser (media.html): the finding tools in a sidebar beside
+   the files. On the page (.fb-pick--page) the sidebar is a card that
+   stays in view as the files scroll. In the picker modal it's two panes
+   like Settings: the sidebar runs the full height with the title, the
+   files sit on the page grey, and the modal's close button floats over
+   the top right corner. ── */
+.fb-pick { display: grid; grid-template-columns: 252px minmax(0, 1fr); align-items: start; }
+.fb-side { --side-gutter: 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--gap-2xl); min-width: 0; }
+.fb-pick-main { min-width: 0; }
+.fb-pick-main > .card.fb { margin: 0; overflow-y: auto; overscroll-behavior: contain; padding-top: 0; }
+.fb-side-top { display: flex; flex-direction: column; gap: var(--gap-3xs); padding: 0 4px; }
+.fb-side-total { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
+/* The headings stay put while the files scroll under them. */
+.fb-tbl thead th { position: sticky; top: 0; z-index: 2; background: var(--panel); padding-top: 16px;
+  box-shadow: inset 0 -1px 0 var(--border); }
+.fb-pick-main > .card.fb > .fb-grid { padding-top: 16px; }
+.fb-pick-main > .card.fb > .fb-empty { margin-top: 16px; }
+
+/* On the page, both the sidebar and the files card start just under the
+   top bar and end at the window's foot; only the card's files scroll. */
+.fb-pick--page { gap: var(--layout-gap); --fb-h: calc(100vh - var(--topbar-h, 56px) - 2 * var(--content-px, 20px)); }
+.fb-pick--page .fb-side { position: sticky; top: calc(var(--topbar-h, 56px) + var(--content-px, 20px));
+  max-height: var(--fb-h); overflow-y: auto; padding: 14px var(--side-gutter);
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-2xl); box-shadow: var(--shadow); }
+.fb-pick--page .fb-pick-main > .card.fb { height: var(--fb-h); box-sizing: border-box; }
+body.embed:has(.fb-pick) { background: var(--bg); }
+body.embed .embed-content:has(.fb-pick) { padding: 0; }
+body.embed .fb-pick { min-height: 100vh; }
+body.embed .fb-side { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 16px var(--side-gutter) 20px;
+  background: var(--panel-2); border-right: 1px solid var(--border); }
+.fb-side-head { margin: 2px 4px 0; font-size: var(--fs-lg); font-weight: 700; line-height: 1.3; }
+/* The files card fills the pane with the same margin on every side; the
+   modal's close button sits in its top-right corner, over the empty end
+   of the header row. */
+body.embed .fb-pick-main { padding: 20px; }
+body.embed .fb-pick-main > .card.fb { height: calc(100vh - 40px); box-sizing: border-box; border: 1px solid var(--border); border-radius: var(--r-2xl); box-shadow: var(--shadow); padding: 0 18px 16px; }
+#media-picker-modal .modal-panel { height: 90vh; max-width: 1280px; }
+#media-picker-modal .modal-panel > .settings-frame { flex: 1 1 auto; height: auto; min-height: 0; }
+/* The close button where the Settings dialog has its own. */
+/* Inside the files card's top-right corner (the card starts 20px in),
+   over the empty end of its header row. Bare until hovered or focused,
+   then it takes its button face, as the Settings close does. */
+.media-picker-close { position: absolute; top: 28px; right: 28px; z-index: 2;
+  /* Square, as the Settings close is: .icon-btn otherwise sizes it to its content. */
+  flex: none; width: 32px; height: 32px; padding: 0;
+  background: transparent; border: 1px solid transparent; box-shadow: none;
+  transition: background .12s ease, border-color .12s ease, box-shadow .12s ease; }
+.media-picker-close:hover, .media-picker-close:focus-visible { background: var(--panel); border-color: var(--border); box-shadow: var(--shadow); }
+.fb-side .fb-search { flex: 0 0 auto; }
+body.embed .fb-side .fb-search input { background: var(--panel); }
+.fb-side-upload { width: 100%; }
+.fb-side-group { display: flex; flex-direction: column; gap: var(--gap-3xs); min-width: 0; }
+.fb-side-title { margin: 0 0 6px; padding: 0 10px; font-size: var(--fs-2xs); font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--muted); }
+/* Links as in the main sidebar: the current one bold and tinted, with
+   a bar in the brand color on its left (inside the sidebar's padding). */
+.fb-side-link { position: relative; display: flex; align-items: center; gap: var(--gap-md); padding: 8px 10px; border-radius: var(--r-md);
+  color: var(--text); text-decoration: none; font-size: var(--fs-sm); font-weight: 500; line-height: 1.3;
+  transition: background 120ms ease, color 120ms ease; }
+.fb-side-link > .icon { width: 18px; height: 18px; flex: 0 0 auto; color: var(--muted); transition: color 120ms ease; }
+/* Also the Web Frontend subnav: it sits on the page background, which --hover matches in light mode. */
+.fb-side-link:hover, .fe-subnav-link:hover { background: color-mix(in srgb, var(--text) 6%, transparent); text-decoration: none; }
+.fb-side-link:hover > .icon { color: var(--text); }
+.fb-side-link[aria-current="true"] { background: var(--brand-soft); color: var(--access, var(--brand)); font-weight: 650; }
+.fb-side-link[aria-current="true"] > .icon { color: var(--access, var(--brand)); }
+.fb-side-link.is-empty:not([aria-current]) { opacity: .5; }
+/* Back to the level above (a library to the Libraries list): a small
+   arrow button to the left of the count, on its row. */
+.fb-side-toprow { display: flex; align-items: center; gap: var(--gap-sm); }
+.fb-side-toprow > .fb-side-top { flex: 1 1 auto; min-width: 0; }
+/* The negative margins keep the row at the count's line height, so the
+   sidebar sits exactly where it does on pages without the button. */
+.fb-side-back { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 30px; height: 30px; margin: -6px 0;
+  border: 1px solid var(--border); border-radius: var(--r-md); background: var(--panel); color: var(--muted); text-decoration: none;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease; }
+.fb-side-back > .icon { width: 16px; height: 16px; transition: transform 120ms ease; }
+.fb-side-back:hover { background: var(--brand-soft); border-color: transparent; color: var(--access, var(--brand)); text-decoration: none; }
+.fb-side-back:hover > .icon { transform: translateX(-2px); }
+.fb-side-toprow:has(.fb-side-back) .fb-side-top { padding-left: 0; }
+.fb-side-count { margin-left: auto; font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
+.fb-side-link[aria-current="true"] .fb-side-count { color: inherit; }
+.fb-side-sort { display: flex; flex-wrap: wrap; gap: var(--gap-xs); padding: 0 2px; }
+.fb-side-sort .fb-sort-link { padding: 5px 10px; border: 1px solid var(--border); border-radius: var(--r-pill); background: var(--panel);
+  text-transform: none; letter-spacing: 0;
+  font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+.fb-side-sort .fb-sort-link[aria-current] { color: var(--brand); border-color: color-mix(in srgb, var(--brand) 45%, var(--border)); }
+.fb-side .fb-view { display: flex; }
+.fb-side .fb-view > a { flex: 1 1 0; justify-content: center; }
+/* The filter sidebar on a phone (app.js initSideFold): the search and a
+   Filters button share a row, the groups fold away until it's pressed,
+   and the filters in use show as chips that clear them. On wider
+   screens the row is display: contents and nothing changes. */
+.fb-side-bar { display: contents; }
+.fb-side-fold, .fb-side-chips { display: none; }
+@media (max-width: 760px) {
+  .fb-side-bar { display: flex; align-items: stretch; gap: var(--gap-sm); }
+  .fb-side-bar > .fb-search { flex: 1 1 auto; min-width: 0; }
+  .fb-side-fold { display: inline-flex; flex: 0 0 auto; align-items: center; gap: var(--gap-xs); padding: 0 12px; }
+  .fb-side-fold > .icon { width: 16px; height: 16px; }
+  .fb-side-fold .fb-side-fold-chev { width: 14px; height: 14px; color: var(--muted); transition: transform 160ms ease; }
+  .fb-side-fold-n { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px;
+    border-radius: var(--r-pill); background: var(--brand); color: #fff; font-size: var(--fs-2xs); font-weight: 700; line-height: 1; }
+  .fb-side-fold-n[hidden] { display: none; }
+  .fb-side.is-open .fb-side-fold { background: var(--brand-soft); border-color: color-mix(in srgb, var(--brand) 35%, var(--border)); color: var(--access, var(--brand)); }
+  .fb-side.is-open .fb-side-fold .fb-side-fold-chev { transform: rotate(180deg); color: inherit; }
+  /* .fb-side-keep: a tool, not a filter (Zoom passcodes), stays out. */
+  .fb-side.is-foldable:not(.is-open) .fb-side-group:not(.fb-side-keep) { display: none; }
+  .fb-side.is-open .fb-side-group { animation: fb-side-unfold 180ms ease-out; }
+  .fb-side-chips { display: flex; flex-wrap: wrap; gap: var(--gap-xs); margin-top: -8px; }
+  .fb-side-chips[hidden], .fb-side.is-open .fb-side-chips { display: none; }
+  .fb-side-chip { display: inline-flex; align-items: center; gap: var(--gap-2xs); max-width: 100%; padding: 4px 6px 4px 10px; border-radius: var(--r-pill);
+    background: var(--brand-soft); color: var(--access, var(--brand)); font-size: var(--fs-xs); font-weight: 600; text-decoration: none; }
+  .fb-side-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fb-side-chip > .icon { width: 14px; height: 14px; flex: 0 0 auto; opacity: .75; }
+  .fb-side-chip:hover { text-decoration: none; filter: saturate(1.3); }
+  .fb-side-chip:hover > .icon { opacity: 1; }
+}
+@keyframes fb-side-unfold { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fb-side.is-open .fb-side-group { animation: none; } }
+@media (max-width: 760px) {
+  .fb-pick { grid-template-columns: minmax(0, 1fr); }
+  body.embed .fb-pick { min-height: 0; }
+  .fb-pick--page .fb-side, body.embed .fb-side { position: static; height: auto; max-height: none; }
+  .fb-pick--page .fb-pick-main > .card.fb, body.embed .fb-pick-main > .card.fb { height: auto; overflow: visible; }
+  .fb-tbl thead th { position: static; }
+  body.embed .fb-pick-main { padding: 16px; }
+  body.embed .fb-side { border-right: 0; border-bottom: 1px solid var(--border); }
+  .fb-side-head { padding-right: 48px; }
+}
+
+/* ── Meeting editor (meeting_edit.html): the studio's pieces that are
+   particular to meetings. ── */
+.post-studio fieldset.ds-group, .post-studio fieldset.meeting-extended { border: 0; margin: 0; min-width: 0; }
+.post-studio fieldset.meeting-extended { padding: 0; display: flex; flex-direction: column; gap: var(--gap-lg); }
+.post-studio [data-extended-editor][hidden], .post-studio .conf-fields[hidden] { display: none; }
+.meeting-type-seg { display: flex; }
+.meeting-type-seg > label { flex: 1 1 0; min-width: 0; }
+.meeting-logo-field { display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap-sm); }
+.meeting-logo-field[hidden] { display: none; }
+.meeting-logo-preview { display: block; max-width: 160px; max-height: 120px; object-fit: contain; border-radius: var(--r-lg);
+  border: 1px solid var(--border); background: var(--panel); padding: 6px; }
+.meeting-logo-preview[hidden] { display: none; }
+/* Days and times in the narrow settings column: the day, then start,
+   end and (online) opens sharing what's left. */
+.post-studio .day-row { grid-template-columns: 78px repeat(3, minmax(0, 1fr)); gap: var(--gap-xs); }
+form.hide-zoom .post-studio .day-row { grid-template-columns: 78px repeat(2, minmax(0, 1fr)); }
+.post-studio .day-row .day-field { width: 100%; min-width: 0; box-sizing: border-box; padding: 7px 6px; }
+.post-studio .day-row .day-check { gap: var(--gap-sm); }
+@media (max-width: 600px) {
+  .post-studio .day-row { grid-template-columns: 74px repeat(3, minmax(0, 1fr)); gap: var(--gap-2xs); }
+  form.hide-zoom .post-studio .day-row { grid-template-columns: 74px repeat(2, minmax(0, 1fr)); }
+  .post-studio .day-row .day-field { padding: 7px 4px; }
+  /* Room for the time itself; a tap still opens the phone's picker. */
+  .post-studio .day-row input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
+}
+.post-studio .schedule-change-form { display: flex; flex-direction: column; gap: var(--gap-lg); margin-top: 12px; }
+.meeting-files-panel .file-cat-head { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-md); }
+.meeting-files-panel .file-cat-head .ds-group-title { margin: 0; }
+.meeting-files-panel .file-list { margin: 0; }
+
+/* ── Meeting page (meeting_detail.html): the meeting on the left (about,
+   schedule, files), where and how to join it on the right, which stays
+   in view on a wide screen and sits between the schedule and the files on
+   a narrow one: the main column dissolves into the grid there, so the
+   layout takes over as the container for the About/Schedule query. ── */
+.mtg-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: var(--layout-gap); align-items: start; }
+.mtg-layout--single { grid-template-columns: minmax(0, 1fr); }
+.mtg-main, .mtg-side { display: flex; flex-direction: column; gap: var(--layout-gap); min-width: 0; }
+.mtg-main > .card, .mtg-side > .card { margin: 0; }
+/* Cards styled like the Dashboard's widgets. */
+.mtg-files .data-card-head .mtg-files-edit .icon { width: 14px; height: 14px; color: inherit; }
+.mtg-main { container-type: inline-size; }
+.mtg-side { position: sticky; top: calc(var(--topbar-h, 56px) + var(--content-px, 20px)); }
+@media (max-width: 1000px) {
+  .mtg-layout { grid-template-columns: minmax(0, 1fr); container-type: inline-size; }
+  .mtg-main { display: contents; container-type: normal; }
+  .mtg-main > :not(.mtg-pair) { order: 1; }
+  .mtg-side { position: static; }
+}
+.mtg-public-alert { display: flex; gap: var(--gap-md); align-items: flex-start; margin: 0 0 16px; padding: 12px 16px;
+  border: 1px solid var(--border); border-left: 4px solid var(--brand); border-radius: var(--r-xl); background: var(--panel);
+  font-size: var(--fs-sm); }
+.mtg-public-alert > .icon { width: 18px; height: 18px; flex: 0 0 auto; color: var(--brand); margin-top: 1px; }
+.mtg-pair { display: flex; flex-direction: column; gap: var(--gap-3xl); min-width: 0; }
+.mtg-pair > .card { margin: 0; }
+/* About and Schedule side by side, 40 / 60, once the column is wide
+   enough for both; stacked below that. */
+@container (min-width: 760px) {
+  .mtg-pair:has(> .mtg-about) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: stretch; }
+}
+.mtg-about { container-type: inline-size; }
+.mtg-about-inner { display: flex; gap: var(--gap-3xl); align-items: flex-start; }
+/* Too narrow for the logo beside the text: the logo goes on top. */
+@container (max-width: 440px) { .mtg-about-inner { flex-direction: column; } }
+.mtg-logo { width: 120px; height: 120px; object-fit: contain; flex: 0 0 auto; }
+.mtg-about .meeting-description { flex: 1 1 auto; min-width: 0; }
+.mtg-about .meeting-description > :first-child { margin-top: 0; }
+.mtg-about .meeting-description > :last-child { margin-bottom: 0; }
+
+.mtg-sched { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--gap-3xs); }
+.mtg-sched-row { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--gap-2xs) var(--gap-lg); align-items: center; padding: 9px 12px; border-radius: var(--r-md); font-size: var(--fs-sm); }
+.mtg-sched-row:nth-child(odd) { background: var(--panel-2); }
+.mtg-sched-row.is-today { background: var(--brand-soft); }
+.mtg-sched-day { font-weight: 600; display: inline-flex; align-items: center; gap: var(--gap-sm); }
+.mtg-sched-time { font-weight: 600; font-variant-numeric: tabular-nums; }
+.mtg-sched-opens { text-align: right; font-variant-numeric: tabular-nums; }
+.mtg-today { padding: 1px 8px; border-radius: var(--r-pill); background: var(--brand); color: #fff; font-size: var(--fs-2xs); font-weight: 700; }
+@media (max-width: 560px) {
+  .mtg-sched-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .mtg-sched-opens { grid-column: 1 / -1; text-align: left; }
+}
+.mtg-sched-changes { display: flex; flex-direction: column; gap: var(--gap-sm); margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.mtg-sched-change { display: flex; gap: var(--gap-md); align-items: flex-start; font-size: var(--fs-sm); }
+.mtg-sched-change > .icon { width: 16px; height: 16px; flex: 0 0 auto; color: var(--brand); margin-top: 2px; }
+
+.mtg-files .data-card-head .mtg-files-edit { margin-left: auto; }
+.mtg-files .st-seg-scroll { margin: 14px 0; }
+/* The tabs already separate the list from the heading: the first block
+   starts right below them, the same distance as above them. */
+.mtg-files-panel > .lib-block:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.mtg-files-panel > .file-list { margin-top: 0; }
+.mtg-count { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: var(--r-pill); font-size: var(--fs-2xs);
+  line-height: 1.6; background: color-mix(in srgb, currentColor 14%, transparent); }
+.mtg-files-panel[hidden] { display: none; }
+.mtg-lib-title { margin: 14px 0 6px; font-size: var(--fs-base); }
+.mtg-files-panel .lib-block:first-child .mtg-lib-title { margin-top: 0; }
+.mtg-files .btn-copy { display: inline-flex; align-items: center; gap: var(--gap-2xs); white-space: nowrap; }
+.mtg-files .btn-copy .icon { width: 13px; height: 13px; }
+
+.mtg-location .loc-block { margin-top: 10px; }
+.mtg-location .loc-name { font-weight: 600; }
+.mtg-location .loc-notes { margin: 10px 0 0; }
+.mtg-location .mtg-maps { margin-top: 12px; display: inline-flex; align-items: center; gap: var(--gap-xs); }
+.mtg-side .zoom-card { padding: 18px 20px; }
+
+/* A link that leaves the site ends with a small link-out icon (the
+   is_offsite template helper decides). */
+.icon.link-out { width: .8em; height: .8em; margin-left: .3em; vertical-align: -0.05em; opacity: .75; flex: 0 0 auto; }
+

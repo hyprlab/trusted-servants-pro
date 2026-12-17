@@ -1,0 +1,463 @@
+/* ===== Block editor: Button block ===== */
+.be-button-body { display: flex; flex-direction: column; gap: var(--gap-md); }
+.be-button-body input[type="text"] { width: 100%; }
+.be-checkbox-row { display: flex; gap: var(--gap-sm); align-items: center; }
+
+.be-button-custom-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+  padding: 14px 16px;
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--panel-2);
+  color: var(--text);
+}
+.be-button-custom-panel[hidden] { display: none; }
+.be-button-color-row { display: flex; align-items: center; gap: var(--gap-md); flex-wrap: wrap; }
+.be-button-color-lbl {
+  flex: 0 0 auto; min-width: 140px;
+  font-size: var(--fs-sm); font-weight: 500;
+}
+
+/* Page background colour — three labelled rows (light / mode /
+   dark hex). The dark-hex row hides when mode != 'manual'. Swatch
+   + hex text + Clear sit on a single line for tight horizontal
+   composition. */
+.fe-page-bg-color-row {
+  display: flex; flex-direction: column; gap: var(--gap-lg);
+}
+.fe-page-bg-color-label {
+  display: flex; flex-direction: column; gap: var(--gap-xs);
+  font-size: var(--fs-sm); font-weight: 500;
+}
+.fe-page-bg-color-pair {
+  display: flex; gap: var(--gap-sm); align-items: center;
+}
+.fe-page-bg-color-pair input[type="color"] {
+  width: 44px; height: 36px; padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: transparent;
+  cursor: pointer;
+}
+.fe-page-bg-color-pair input[type="text"] {
+  flex: 1 1 auto;
+  font-family: ui-monospace, Menlo, monospace;
+}
+/* Tokens trigger button — Lucide palette icon, sized to match the
+   adjacent Clear button so the row reads as a tight pill cluster. */
+.fe-page-bg-color-pair .icon { width: 16px; height: 16px; }
+
+/* Token popover — anchored under whichever Tokens trigger fired
+   it. Uses `position: fixed` so its top/left are simple viewport
+   coords (matches what `getBoundingClientRect()` returns), avoiding
+   the absolute-relative-to-which-ancestor mismatch that caused the
+   popover to land off-screen on first build. */
+.fe-page-bg-token-popover {
+  position: fixed;
+  z-index: 1100;
+  max-width: 480px;
+  min-width: 320px;
+  padding: 14px 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-2xl);
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18),
+              0 4px 12px rgba(15, 23, 42, 0.10);
+}
+.fe-page-bg-token-popover[hidden] { display: none !important; }
+.fe-page-bg-token-popover-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 4px;
+}
+.fe-page-bg-token-popover-head h4 {
+  margin: 0; font-size: var(--fs-base); font-weight: 700;
+}
+.fe-page-bg-token-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-sm);
+  margin-top: 10px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+.fe-page-bg-token-tile {
+  display: flex; align-items: center; gap: var(--gap-md);
+  padding: 8px 10px;
+  background: var(--panel-2, var(--panel));
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  cursor: pointer;
+  text-align: left;
+  font: inherit; color: var(--text);
+  transition: border-color 120ms ease, transform 120ms ease,
+              background 120ms ease;
+}
+.fe-page-bg-token-tile:hover {
+  border-color: var(--brand, var(--access));
+  background: var(--panel);
+  transform: translateY(-1px);
+}
+.fe-page-bg-token-swatch {
+  flex: 0 0 auto;
+  width: 28px; height: 28px;
+  border-radius: var(--r-sm);
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+}
+.fe-page-bg-token-meta {
+  display: flex; flex-direction: column; gap: 1px;
+  min-width: 0;
+}
+.fe-page-bg-token-label {
+  font-size: var(--fs-sm); font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.fe-page-bg-token-hex {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--fs-2xs);
+}
+
+/* ===== Pages admin: background editor preview ===== */
+.page-bg-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 1fr);
+  gap: var(--gap-4xl);
+  align-items: start;
+}
+@media (max-width: 720px) {
+  .page-bg-grid { grid-template-columns: 1fr; }
+}
+.page-bg-controls { display: flex; flex-direction: column; gap: var(--gap-2xl); }
+.page-bg-scale { display: flex; flex-direction: column; gap: var(--gap-xs); }
+.page-bg-scale > span { display: flex; justify-content: space-between; align-items: baseline; gap: var(--gap-lg); font-weight: 600; }
+.page-bg-scale > span output { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.page-bg-preview-wrap { display: flex; flex-direction: column; gap: var(--gap-sm); }
+.page-bg-preview-label { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+.page-bg-preview {
+  position: relative;
+  min-height: 240px;
+  border: 1px dashed var(--border);
+  border-radius: var(--r-xl);
+  background-color: var(--panel-2);
+  background-image:
+    linear-gradient(45deg, rgba(15,23,42,0.05) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(15,23,42,0.05) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(15,23,42,0.05) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(15,23,42,0.05) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.page-bg-preview.has-bg { background-color: transparent; }
+.page-bg-preview.has-bg .page-bg-preview-empty { display: none; }
+.page-bg-preview-empty { padding: 20px; text-align: center; }
+
+/* ===== Pages admin: typography editor ===== */
+.page-typo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-4xl);
+}
+@media (max-width: 720px) { .page-typo-grid { grid-template-columns: 1fr; } }
+.page-typo-col {
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: var(--r-lg);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xl);
+  background: var(--panel);
+}
+.page-typo-col legend { font-weight: 600; padding: 0 6px; font-size: var(--fs-sm); }
+.page-typo-color { display: inline-flex; gap: var(--gap-sm); align-items: center; flex-wrap: wrap; }
+.page-typo-color input[type="color"] {
+  width: 44px; height: 32px; border: 1px solid var(--border, #e2e8f0);
+  border-radius: var(--r-sm); padding: 2px; background: var(--panel);
+  cursor: pointer;
+}
+/* Editable hex input. Empty state shows the "Theme default"
+   placeholder; invalid hex flags red until the field is fixed or
+   blurred (blur snaps back to the last valid value). */
+input.page-typo-color-text {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--fs-xs);
+  padding: 4px 8px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: var(--r-sm);
+  background: var(--panel);
+  color: var(--text);
+  width: 12ch;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+input.page-typo-color-text::placeholder {
+  text-transform: none; color: var(--muted, #64748b); letter-spacing: 0;
+}
+input.page-typo-color-text.is-invalid {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.08);
+  color: #b91c1c;
+}
+.page-typo-align { gap: var(--gap-xs); flex-wrap: wrap; }
+
+/* ===== Block editor: Container block ===== */
+.be-container-body {
+  display: flex; flex-direction: column; gap: var(--gap-sm);
+}
+.be-container-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+  color: var(--text);
+}
+.be-container-panel > summary {
+  cursor: pointer;
+  padding: 8px 12px;
+  font-weight: 600;
+  font-size: var(--fs-base);
+  list-style: revert;
+  color: var(--text);
+}
+.be-container-panel > summary::-webkit-details-marker { display: revert; }
+.be-container-panel[open] > summary { border-bottom: 1px solid var(--border); }
+.be-container-panel-body {
+  padding: 12px 14px;
+  display: flex; flex-direction: column; gap: var(--gap-lg);
+}
+.be-container-row {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: var(--gap-md);
+  align-items: center;
+}
+/* Visual break above mobile-override rows so the admin can scan the
+   "desktop value / mobile override" pairs as separate concerns rather
+   than blending into the rest of the form. Paired with the existing
+   12px panel-body gap, the total whitespace above the row reads as a
+   deliberate section start. */
+.be-container-row--mobile-section {
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+}
+.be-container-row-lbl { font-size: var(--fs-sm); font-weight: 500; }
+
+/* Padding box — visual diagram around four numeric inputs so the
+   admin can see at-a-glance which input drives which side. Layout
+   is a 5-row × 3-col grid: axis labels on the outer rings, the
+   four inputs on the inner cross, and a centred "Padding" tag
+   inside the rectangle. The bordered centre + axis lines mirror
+   the actual padding the box represents. */
+.be-root .be-container-row.be-container-row--pad-box {
+  /* The "Padding" / "Padding (mobile)" label stacks above the
+     diagram, which takes the whole row: beside a label column it
+     overflowed narrow panels such as the builder's. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-xs);
+}
+.be-root .be-container-row--pad-box > .be-container-row-lbl { padding-top: 0; }
+/* Padding box: a box-model diagram. The dashed box is the padding,
+   each side's amount sits on its edge and the block's name is in the
+   middle. Each input's label is its title and aria-label. */
+.be-pad-box {
+  display: grid;
+  grid-template-columns: auto minmax(48px, 1fr) auto;
+  grid-template-areas: ". top ." "left mid right" ". bottom .";
+  gap: var(--gap-xs);
+  justify-items: center; align-items: center;
+  width: 100%; max-width: 360px;
+  padding: var(--gap-sm);
+  background: var(--panel-2);
+  border: 1px dashed var(--border);
+  border-radius: var(--r-md);
+}
+.be-pad-box-cell--top    { grid-area: top; }
+.be-pad-box-cell--bottom { grid-area: bottom; }
+.be-pad-box-cell--left   { grid-area: left; }
+.be-pad-box-cell--right  { grid-area: right; }
+.be-pad-box-center {
+  grid-area: mid; align-self: stretch; justify-self: stretch;
+  min-height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-2xs); font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--muted);
+}
+.be-pad-cell-wrap {
+  display: inline-flex; align-items: center; gap: var(--gap-3xs);
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--r-sm); padding: 2px 4px 2px 6px;
+  transition: border-color 120ms ease;
+}
+.be-pad-cell-wrap:focus-within { border-color: var(--brand, var(--access)); }
+/* `.be-body .be-pad-cell-wrap` outranks the full-width boxed look
+   `.be-body input / select` give every other field. */
+.be-body .be-pad-cell-wrap > input[type="number"] {
+  width: 40px; padding: 4px 2px;
+  border: 0; border-radius: 0; background: transparent; outline: none;
+  font-family: inherit; font-size: var(--fs-sm); color: var(--text);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+}
+.be-pad-cell-wrap > input[type="number"]::-webkit-outer-spin-button,
+.be-pad-cell-wrap > input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none; margin: 0;
+}
+/* Unit selector sits flush against the number; native chevron is
+   suppressed to keep the chip compact, the muted colour tells the
+   admin it's a secondary control (the number is the focus). */
+.be-body .be-pad-cell-wrap > .be-pad-cell-unit-sel {
+  width: auto; min-width: 0;
+  border: 0; border-radius: 0; background: transparent; outline: none;
+  font-family: inherit; font-size: var(--fs-2xs); font-weight: 600;
+  color: var(--muted); cursor: pointer;
+  padding: 2px 2px 2px 0;
+  -webkit-appearance: none; -moz-appearance: none; appearance: none;
+  text-align: center; text-transform: lowercase;
+}
+.be-body .be-pad-cell-wrap > .be-pad-cell-unit-sel:focus-visible,
+.be-body .be-pad-cell-wrap > .be-pad-cell-unit-sel:hover { color: var(--text); }
+/* A length (block_editor.js lengthField): the amount-and-unit chip,
+   then a slider over the unit's range. */
+.be-length { display: flex; align-items: center; gap: var(--gap-sm); }
+.be-length > .be-pad-cell-wrap { flex: none; }
+.be-body .be-length > .be-pad-cell-wrap > input[type="number"] { width: 48px; }
+.be-length > input[type="range"] { flex: 1; min-width: 0; }
+
+/* ── Grid-column GUI controls ───────────────────────────────────
+   Replaces the free-form `grid-template-columns` text input with a
+   stepper, preset chips, per-track selectors, and a visual preview
+   bar. The CSS is structural only — the JS does all the value
+   marshalling. */
+.be-container-grid-controls {
+  display: flex; flex-direction: column; gap: var(--gap-sm);
+}
+.be-grid-stepper {
+  display: inline-flex; align-items: center; gap: var(--gap-xs);
+}
+.be-grid-stepper .btn { width: 30px; padding: 0; font-size: var(--fs-lg); line-height: 1; }
+.be-grid-count {
+  display: inline-block; min-width: 92px; text-align: center;
+  font-weight: 600; font-size: var(--fs-base);
+}
+.be-grid-presets {
+  display: flex; flex-wrap: wrap; gap: var(--gap-xs);
+}
+.be-grid-presets .btn { padding: 4px 10px; font-size: var(--fs-xs); }
+.be-grid-presets .btn.active {
+  background: var(--brand, var(--access));
+  color: #fff;
+  border-color: var(--brand, var(--access));
+}
+.be-grid-tracks {
+  display: flex; flex-direction: column; gap: var(--gap-xs);
+}
+.be-grid-track-row {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  align-items: center; gap: var(--gap-sm);
+}
+.be-grid-track-row .be-grid-track-custom {
+  grid-column: 2 / -1;
+  margin-top: 4px;
+}
+.be-grid-track-label {
+  font-size: var(--fs-xs); font-weight: 700; color: var(--muted);
+  letter-spacing: 0.04em; text-transform: uppercase;
+}
+.be-grid-track-select { width: 100%; }
+/* Live proportion preview — flex segments scale to each track's
+   relative weight (1fr → 1, 200px → 2, auto → 1, etc. — see
+   trackWeight in block_editor.js). Each segment shows its raw value
+   in a monospace caption so the admin can verify the mapping. */
+.be-grid-preview {
+  display: flex; gap: var(--gap-2xs);
+  height: 36px;
+  padding: 4px;
+  background: var(--panel-2, var(--panel));
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.be-grid-preview-seg {
+  display: flex; align-items: center; justify-content: center;
+  min-width: 0;
+  background: color-mix(in srgb, var(--brand, var(--access)) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand, var(--access)) 40%, transparent);
+  border-radius: var(--r-xs);
+  overflow: hidden;
+}
+.be-grid-preview-label {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--fs-2xs);
+  color: var(--text);
+  white-space: nowrap;
+  padding: 0 6px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.be-grid-advanced-toggle {
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+  opacity: 0.85;
+}
+.be-grid-advanced-toggle:hover { opacity: 1; }
+.be-container-row > select,
+.be-container-row > input[type="text"],
+.be-container-row > input[type="number"] { width: 100%; }
+.be-container-num-wrap { display: inline-flex; align-items: center; gap: var(--gap-xs); }
+.be-container-num-wrap input[type="number"] { width: 80px; }
+.be-container-num-suffix { font-variant-numeric: tabular-nums; }
+.be-container-checkbox {
+  display: inline-flex; align-items: center; gap: var(--gap-xs); font-weight: 500;
+  font-size: var(--fs-sm);
+}
+
+.be-container-width-toggle { display: inline-flex; gap: var(--gap-xs); flex-wrap: wrap; }
+
+/* Children area — visually distinct from the settings panels above
+   so the admin reads "this is the nested content" at a glance. */
+.be-container-children {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+.be-container-children-head {
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  margin-bottom: 8px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.be-container-children .be-blocks {
+  background: var(--panel);
+  border: 1px dashed var(--border, #e2e8f0);
+  border-radius: var(--r-md);
+  padding: 8px;
+  min-height: 40px;
+}
+.be-container-children .be-blocks:empty::before {
+  content: "Drop blocks here or use + below to nest content.";
+  font-size: var(--fs-xs);
+  color: var(--muted, #64748b);
+  display: block;
+  text-align: center;
+  padding: 12px 8px;
+}
+
+/* Edit-block modal head — push the × close button 1rem away from
+   the title so they don't sit visually glued together. The modal-
+   head is a flex row whose `space-between` lets the title fill
+   middle space; the explicit gap on the close button reserves a
+   minimum air-gap regardless of viewport width. */
+.fe-page-edit-modal .modal-head { gap: var(--gap-2xl); }
+.fe-page-edit-modal .modal-head > .icon-btn[data-close] { margin-left: 1rem; }
+

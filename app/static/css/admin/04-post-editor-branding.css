@@ -1,0 +1,581 @@
+/* Gallery editor on the post edit page — grid of square thumbnails
+   with a per-tile remove button overlaying the top-right corner.
+   New uploads + File-Browser picks land here optimistically; on
+   save the server canonicalises the list into ``gallery_json``. */
+.post-gallery-grid {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--gap-md);
+}
+.post-gallery-grid:empty { display: none; }
+.post-gallery-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--panel-2, var(--panel));
+}
+.post-gallery-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.post-gallery-remove {
+  position: absolute;
+  top: .35rem;
+  right: .35rem;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+  font-size: var(--fs-base);
+}
+.post-gallery-remove .icon { width: 14px; height: 14px; }
+.post-gallery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  /* Bottom-align so "Choose from File Browser" lines up with the
+     file input at the foot of the upload-label column rather than
+     floating to the column's vertical center. */
+  align-items: flex-end;
+  gap: var(--gap-lg);
+}
+.post-gallery-upload-label {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--gap-2xs);
+  flex: 1 1 auto;
+  min-width: 220px;
+}
+.post-gallery-upload-label input[type="file"] {
+  font: inherit;
+}
+
+/* Scheduled meeting-schedule changes in the meeting editor
+   (meeting_edit.html): the queued changes, then a collapsible form to
+   queue a new one. */
+.schedule-change-list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  flex-direction: column;
+  gap: var(--gap-md);
+}
+.schedule-change-list[hidden] { display: none; }
+.schedule-change-item {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: .65rem .85rem;
+  background: var(--panel-2, transparent);
+}
+.schedule-change-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--gap-xl);
+}
+.schedule-change-when { line-height: 1.4; }
+.schedule-change-note { margin-top: .15rem; }
+.schedule-change-actions { display: flex; gap: var(--gap-xs); flex: 0 0 auto; }
+/* Staged (not yet saved) states — the modal's Save commits them. */
+.schedule-change-badge {
+  display: inline-block;
+  margin-left: .5rem;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  vertical-align: 1px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--warning) 22%, transparent);
+}
+.schedule-change-item.is-staged { border-color: color-mix(in srgb, var(--warning) 60%, var(--border)); }
+.schedule-change-item.is-editing { box-shadow: 0 0 0 2px var(--brand-soft); }
+.schedule-change-item.is-removed .schedule-change-when strong,
+.schedule-change-item.is-removed .schedule-change-note,
+.schedule-change-item.is-removed .schedule-change-entries { text-decoration: line-through; opacity: .6; }
+.schedule-change-item.is-removed .schedule-change-badge {
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+}
+.schedule-change-error {
+  margin: .75rem 0 0;
+  color: var(--danger);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.schedule-change-entries {
+  margin: .5rem 0 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-3xs);
+}
+.schedule-change-add {
+  border: 1px dashed var(--border);
+  border-radius: var(--r-md);
+  padding: .55rem .85rem;
+}
+.schedule-change-add[open] { padding-bottom: 1rem; }
+.schedule-change-add summary {
+  cursor: pointer;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-xs);
+}
+.schedule-change-add summary .icon {
+  width: 16px; height: 16px;
+}
+
+/* Announcement auto-archive panel on the announcement / event edit
+   page. Hidden entirely until the Announcement type is selected.
+   One bordered panel holds the toggle row (switch left, info beside it —
+   same shape as the Online-event row) and, when the toggle is on,
+   the datetime field reveals below a divider inside the same panel
+   so the control reads as a single cohesive setting. */
+.post-announcement-expiry {
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--panel-2);
+}
+.post-announcement-expiry-field {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.post-announcement-expiry-input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-2xs);
+  max-width: 280px;
+}
+.post-announcement-expiry-input input { font: inherit; }
+/* Event-owned auto-archive readout. Replaces the hand-set date field
+   whenever the post is tagged Event: the sweep's event arm is not
+   optional, so there is nothing to configure — only the resolved
+   moment to report. Divided from the toggle so it reads as the
+   consequence of the (locked) switch above rather than a second
+   setting. `.is-warn` covers the no-date-yet case, where the switch
+   reads on but nothing can actually fire. */
+.post-archive-readout {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.post-archive-readout-when {
+  font-weight: 700;
+  font-size: var(--fs-base);
+  color: var(--text);
+}
+.post-archive-readout.is-warn .post-archive-readout-when { color: var(--danger, #b42318); }
+.post-archive-readout-note { margin: 4px 0 0; line-height: 1.45; }
+/* "Set by the event" — names the owner right on the toggle title, so
+   the locked switch never reads as a control that stopped working. */
+.post-archive-owner {
+  display: inline-block; vertical-align: middle;
+  margin-left: 6px; padding: 2px 8px; border-radius: var(--r-pill);
+  font-size: var(--fs-2xs); font-weight: 700; line-height: 1.4;
+  text-transform: uppercase; letter-spacing: 0.03em;
+  color: var(--brand); background: var(--brand-soft, var(--panel-2));
+  border: 1px solid color-mix(in srgb, var(--brand) 35%, transparent);
+}
+.post-archive-owner[hidden] { display: none; }
+.post-toggle-title { display: flex; align-items: center; gap: var(--gap-xs); flex-wrap: wrap; font-weight: 600; }
+/* Google Maps link + its "Use address" generator button. The button
+   sits inline after the field rather than inside a bordered shell (the
+   .slug-input-row pattern) because the input is a plain URL field the
+   admin also types into directly — a shell would imply the two are one
+   control. Wraps on narrow admin screens so the button drops below. */
+.maps-url-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-sm);
+}
+.maps-url-row > .maps-url-field {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.maps-url-row > .maps-url-btn { flex: 0 0 auto; white-space: nowrap; }
+/* Brief confirmation flash after the button writes a value, so the
+   change is visible when the field was already populated. */
+.maps-url-field.is-filled {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+[data-maps-url-help].is-warn { color: var(--danger, #b42318); }
+[data-maps-url-help].is-ok { color: var(--brand); }
+
+/* The whole post editor reads in the body face (Inter) — no
+   monospace anywhere on this page. Overrides the global
+   `.form textarea` and slug-input / slug-history monospace rules. */
+.form.post-form textarea { font-family: inherit; }
+.post-form .slug-input-prefix,
+.post-form .slug-input-row > .slug-input-field,
+.post-form .slug-history-old,
+.post-form .slug-history-new,
+.post-form code { font-family: inherit; }
+
+/* Shared setting-toggle row on the post editor — switch on the left,
+   info (title + description) beside it. The --panel variant
+   carries its own border/tint (Online event); the bare variant sits
+   inside an already-tinted panel (auto-archive). */
+.post-toggle-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--gap-2xl);
+}
+.post-toggle-row--panel {
+  padding: 12px 16px;
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--panel-2);
+}
+.post-toggle-info { min-width: 0; flex: 1; }
+.post-toggle-info p { margin: 2px 0 0; }
+/* With the descriptions folded into help chips these rows are a single
+   line of text plus a switch, so centre them on the switch. */
+.post-toggle-row .post-toggle-info:not(:has(p)) { align-self: center; }
+
+/* "Remove current image" — a real checkbox dressed as a pill chip
+   under the featured-image thumbnail. Neutral outline at rest;
+   fills in red once armed so "this will delete on save" is obvious. */
+.post-featured-clear {
+  display: inline-flex; cursor: pointer; margin-top: 8px;
+  /* don't stretch to the preview column's full width */
+  align-self: flex-start; justify-self: start;
+}
+.post-featured-clear[hidden] { display: none; }
+.post-featured-clear input {
+  position: absolute; opacity: 0; width: 1px; height: 1px;
+  pointer-events: none;
+}
+.post-featured-clear span {
+  display: inline-flex; align-items: center; gap: var(--gap-xs);
+  padding: 5px 12px; border: 1px solid var(--border); border-radius: var(--r-pill);
+  background: var(--panel); color: var(--muted);
+  font-size: var(--fs-xs); font-weight: 600; line-height: 1.2;
+  transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+}
+.post-featured-clear span .icon { width: 13px; height: 13px; }
+.post-featured-clear:hover span { border-color: #ef4444; color: #ef4444; }
+.post-featured-clear input:checked + span {
+  border-color: #ef4444; background: rgba(239, 68, 68, 0.12); color: #b91c1c;
+}
+.post-featured-clear input:focus-visible + span {
+  outline: none; box-shadow: 0 0 0 3px var(--brand-soft);
+}
+html[data-theme="dark"] .post-featured-clear input:checked + span {
+  color: #fca5a5;
+}
+/* Live "armed for removal" state — JS adds .is-cleared to the
+   preview <img> when the Remove checkbox is checked so the thumbnail
+   disappears before the save round-trip. */
+.og-image-preview img.is-cleared { display: none; }
+
+/* Tighter page rhythm — the global .form gap (2rem) plus each card's
+   own 16px bottom margin left oversized gaps between the editor's
+   cards. Collapse to a single 1.25rem gap. */
+.form.post-form { gap: var(--gap-3xl); }
+.post-form > .card { margin-bottom: 0; }
+
+/* Datetime fields don't need to span the card — cap them so the
+   Today button hugs the input instead of drifting to the far edge. */
+.post-form .dt-field > input[type="datetime-local"] { max-width: 320px; }
+
+/* Multi-row Links editor on the announcement/event edit page.
+   Each row is a card-ish stack: URL + label inputs side-by-side on
+   top, the "open in new tab" toggle + remove button on the bottom. */
+/* Event date/time tag palette under the Content card. Collapsed by
+   default so the editor stays calm; open it and each chip shows the
+   tag itself over the value it currently resolves to. */
+.event-tags {
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--panel-2);
+}
+.event-tags-head {
+  display: flex; align-items: center; gap: var(--gap-md);
+  padding: 10px 14px; cursor: pointer; list-style: none;
+}
+.event-tags-head::-webkit-details-marker { display: none; }
+.event-tags-head::after {
+  content: ""; margin-left: auto; flex: none;
+  width: 7px; height: 7px; border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted); transform: rotate(45deg);
+  transition: transform 140ms ease;
+}
+.event-tags[open] .event-tags-head::after { transform: rotate(-135deg); }
+.event-tags-head:hover { color: var(--brand); }
+.event-tags-icon { display: inline-flex; color: var(--brand); }
+.event-tags-icon .icon { width: 17px; height: 17px; }
+.event-tags-head-text { display: flex; flex-direction: column; min-width: 0; }
+.event-tags-title { font-weight: 600; }
+.event-tags-body { padding: 0 14px 14px; }
+.event-tags-help { margin: 0 0 .85rem; line-height: 1.5; }
+.event-tags-help code {
+  padding: 1px 5px; border-radius: 5px;
+  background: var(--panel); border: 1px solid var(--border);
+}
+.event-tags-group + .event-tags-group { margin-top: .85rem; }
+.event-tags-group-label {
+  font-size: var(--fs-2xs); font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: .4rem;
+}
+.event-tags-chips { display: flex; flex-wrap: wrap; gap: var(--gap-xs); }
+.event-tag {
+  display: flex; flex-direction: column; gap: 1px; text-align: left;
+  padding: 5px 10px; border: 1px solid var(--border); border-radius: var(--r-md);
+  background: var(--panel); color: inherit; cursor: pointer;
+  font: inherit; line-height: 1.25;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.event-tag:hover { border-color: var(--brand); background: var(--brand-soft); }
+.event-tag:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--brand-soft); }
+.event-tag-name { font-size: var(--fs-xs); font-weight: 600; font-family: inherit; }
+.event-tag-ex { font-size: var(--fs-2xs); color: var(--muted); }
+
+.post-links-editor { margin-top: .5rem; }
+.post-links-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+}
+.post-links-row {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: .65rem .85rem;
+  background: var(--panel-2, transparent);
+}
+.post-links-row-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--gap-lg);
+}
+@media (max-width: 720px) {
+  .post-links-row-fields { grid-template-columns: 1fr; }
+}
+.post-links-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-xl);
+  margin-top: .5rem;
+}
+.post-links-row-style {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--gap-2xs);
+  min-width: 180px;
+}
+.post-links-row-style select { font: inherit; }
+.post-form label.check,
+.post-form .post-links-row-newtab {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--gap-sm);
+}
+.post-form label.check input[type="checkbox"],
+.post-form .post-links-row-newtab input[type="checkbox"] { width: auto; margin: 0; flex: 0 0 auto; }
+.post-links-row-newtab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-sm);
+}
+.post-links-row-remove {
+  margin-left: auto;
+}
+.post-links-row-remove .icon { width: 14px; height: 14px; }
+.post-links-actions {
+  margin-top: .65rem;
+}
+
+/* Branding & SEO: two-panel grid inside the Site Identity card —
+   Site name + Favicon | Open Graph. Mirrors .fe-header-grid. */
+.fe-branding-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-4xl);
+  margin-top: 6px;
+}
+@media (max-width: 820px) { .fe-branding-grid { grid-template-columns: 1fr; } }
+
+/* Favicon sub-block sits inside the Site name panel — preview tile on
+   the left, file picker + clear toggle on the right. */
+.fe-favicon-block {
+  display: grid; grid-template-columns: auto minmax(0, 1fr);
+  align-items: start; gap: var(--gap-xl);
+  margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.fe-favicon-block-fields { display: flex; flex-direction: column; gap: var(--gap-sm); min-width: 0; }
+.fe-favicon-current {
+  display: block; width: 56px; height: 56px; object-fit: contain;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--r-md); padding: 6px;
+}
+.fe-favicon-current--empty {
+  display: flex; align-items: center; justify-content: center;
+  padding: 0; border-style: dashed;
+}
+
+.fe-og-image-stack {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap-md);
+  margin-top: 8px;
+}
+.fe-og-image-current {
+  display: block; max-width: 100%; max-height: 140px;
+  border: 1px solid var(--border); border-radius: var(--r-md);
+}
+
+/* Inline enable-toggle row inside the OG panel — the standalone
+   .special-page-row pattern was too tall for a sub-panel. */
+.fe-og-toggle-row {
+  display: flex; align-items: center; justify-content: flex-start;
+  gap: var(--gap-lg); padding: 8px 10px;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--r-md); margin-bottom: 6px;
+}
+
+/* Header admin: every settings sub-panel sits inside a single card on an
+   auto-fit grid (Width & padding | Logo | Under-header alert | Utility
+   bar). Each panel keeps its own form so the global save bar can submit
+   all dirty ones in one go.
+
+   Column count tracks the *available* space, not the viewport: the Web
+   Frontend admin sidebar (248 px) + page padding (28 px × 2) + the
+   secondary admin subnav (248 px + 32 px gap) + .card padding (32 px ×
+   2) eat ~620 px before the grid even starts, so a viewport-keyed
+   3-col rule kicks in long before there's room for three 320-px
+   columns. `auto-fit` + `minmax(min(100%, 320px), 1fr)` lets the grid
+   render 1, 2, or 3 columns based on the room actually available
+   inside the card — and `min(100%, 320px)` keeps the floor from
+   exceeding the container width on very narrow shells. */
+.fe-header-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--gap-4xl);
+  margin-top: 6px;
+}
+.fe-header-grid-item {
+  display: flex; flex-direction: column;
+  min-width: 0;  /* allow long inputs/colour rows to shrink, not push */
+  padding: 14px 16px;
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--panel-2);
+  /* Container-type lets sub-rows inside each panel (alert colour row,
+     icon row) collapse based on the *card's* width instead of the
+     viewport — a viewport-keyed media query on .alert-bar-color-row
+     would only kick in below 560 px even though the card itself can
+     be ~280 px on a typical desktop with the admin sidebar + subnav
+     trimming the page. */
+  container-type: inline-size;
+  container-name: fe-header-grid-item;
+}
+.fe-header-grid-title {
+  margin: 0 0 4px; font-size: var(--fs-base); font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.04em; color: var(--text);
+}
+.fe-header-grid-blurb { margin: 0 0 12px; }
+.fe-header-grid-foot { margin: 1rem 0 0; }
+/* Tighter fieldset padding inside header-grid panels — the global
+   `.fieldset` rule pads 2rem all-round, which on a 320-px column
+   leaves <250 px for the legend + form controls. Halving the inline
+   padding gives controls room to breathe without changing the look
+   of fieldsets used elsewhere. */
+.fe-header-grid-item .fieldset { padding: 1rem 1.25rem; }
+.template-card { display: flex; flex-direction: column; gap: var(--gap-md);
+  padding: 14px; border: 2px solid var(--border); border-radius: var(--r-xl);
+  background: var(--panel); cursor: pointer; position: relative;
+  transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease; }
+
+/* Edit + Delete buttons that overlay each non-prebuilt layout card. Hidden
+   by default, slide in on card hover. Bypass the card's radio-select
+   click via stopPropagation in the JS handler. */
+.template-card-actions {
+  position: absolute; top: 8px; right: 8px;
+  display: flex; gap: var(--gap-2xs); z-index: 2;
+  opacity: 0; transition: opacity 140ms ease;
+}
+.template-card:hover .template-card-actions,
+.template-card.active .template-card-actions { opacity: 1; }
+.template-card-action-btn {
+  min-width: 26px; height: 22px; padding: 0 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--panel); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  cursor: pointer; line-height: 1;
+  transition: background 140ms ease, color 140ms ease, transform 140ms ease;
+}
+.template-card-action-btn:hover { background: var(--hover); transform: translateY(-1px); }
+.template-card-action-btn:focus-visible { outline: 2px solid var(--access); outline-offset: 2px; }
+.template-card-action-btn .icon { width: 14px; height: 14px; }
+.template-card-action-del {
+  background: #dc2626; color: #fff; border-color: rgba(0, 0, 0, 0.18);
+}
+.template-card-action-del:hover { background: #b91c1c; color: #fff; }
+.template-card-action-del .icon { color: #fff; }
+.template-card:hover { border-color: var(--access); transform: translateY(-1px);
+  box-shadow: var(--shadow-hover); }
+.template-card.active { border-color: var(--brand); background: var(--brand-soft); }
+/* Badge is rendered on every card so JS can flip the .active class without
+   re-rendering; CSS keeps it hidden unless the card is the live selection. */
+.template-card .template-card-badge { display: none; }
+.template-card.active .template-card-badge { display: inline-flex; }
+.template-card input[type="radio"] { position: absolute; width: 0; height: 0;
+  opacity: 0; pointer-events: none; }
+.template-card-preview { height: 90px; border-radius: var(--r-md); overflow: hidden;
+  background: var(--panel-2); border: 1px solid var(--border);
+  display: flex; flex-direction: column; }
+.template-card-preview-bar { height: 12px; background: var(--brand); }
+.template-card-preview-body { flex: 1; padding: 10px 12px;
+  display: flex; align-items: center; justify-content: space-between; }
+.template-card-preview-logo { width: 26px; height: 26px; border-radius: var(--r-sm);
+  background: linear-gradient(135deg, var(--brand), var(--brand-2, var(--access))); }
+.template-card-preview-nav { display: flex; gap: var(--gap-xs); }
+.template-card-preview-nav span { display: block; width: 28px; height: 5px;
+  border-radius: 3px; background: var(--muted); opacity: 0.45; }
+
+/* Footer preview (3 columns + bottom bar) */
+.template-card-preview-footer { padding: 10px; background: #fafbfc; }
+.template-card-preview-footer-cols { flex: 1; display: grid;
+  grid-template-columns: 1fr 1fr 1fr; gap: var(--gap-sm); }
+.template-card-preview-footer-cols span { display: block;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--r-xs);
+  height: 100%; }
+.template-card-preview-footer-bar { height: 8px; border-radius: 3px;
+  background: var(--muted); opacity: 0.25; margin-top: 8px; }
+
+/* Mega menu preview (bar across top + 3-column grid, similar to homepage) */
+.template-card-preview-megamenu { padding: 8px; }
+.template-card-preview-mm-bar { height: 10px; border-radius: var(--r-xs);
+  background: var(--brand); margin-bottom: 8px; }
+.template-card-preview-mm-grid { display: grid;
+  grid-template-columns: 1fr 1fr 1fr; gap: var(--gap-xs); }
+.template-card-preview-mm-grid span { display: block;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--r-xs);
+  height: 34px; }
+
+/* Homepage preview (hero band + 3 cards) */
+.template-card-preview-homepage { padding: 8px; }
+.template-card-preview-homepage-hero { height: 32px; border-radius: var(--r-sm);
+  background: linear-gradient(135deg, var(--brand), var(--brand-2, var(--access)));
+  margin-bottom: 8px; }
+.template-card-preview-homepage-grid { display: grid;
+  grid-template-columns: 1fr 1fr 1fr; gap: var(--gap-xs); }
+.template-card-preview-homepage-grid span { display: block;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--r-xs);
+  height: 30px; }
+

@@ -1,0 +1,38 @@
+{# The TS Pro admin's stylesheet, split by concern into static/css/admin/.
+   The files are one stylesheet in pieces: load all of them, in this
+   order, since later rules override earlier ones. The last file's
+   html rule makes <html> visible again (base.html hides it until then).
+   Included by base.html, setup.html and frontend/_styles.html. -#}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/01-base.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/02-layout-builder.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/03-posts-design.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/04-post-editor-branding.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/05-theme-thumbs-menus.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/06-shell.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/07-reading-tour-library.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/08-controls.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/09-passwords-user-log-search.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/10-sidebar-login-modals.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/11-zoom-guide-settings.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/12-meetings-files-importer.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/13-staging-sync-access.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/14-library-block-editor.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/15-dashboard-setup-icon-picker.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/16-hero-editor.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/17-templates-admin.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/18-footer-editor-structure.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/19-block-content-modals.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/20-block-settings.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/21-block-drawer-palette.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/22-dynbg-picker.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/23-pages-blog-block.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/24-post-body-editor.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/25-watchtower.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/26-backups.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/27-recovery-forms-popups.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/28-mfa-studio.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/29-split-studio.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/30-dashboard-settings-pages.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/31-media-posts-meetings.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/32-lists-alerts-zoom.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/33-intergroup-zoomtech-builder.css', v=app_build_id) }}">

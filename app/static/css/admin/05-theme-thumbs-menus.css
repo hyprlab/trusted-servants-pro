@@ -1,0 +1,448 @@
+/* Site-theme thumbnails: a miniature homepage (utility strip, header, hero
+   with a headline in the theme's display face, three cards) drawn in each
+   theme's default palette, type and card shape. Colors are fixed on purpose:
+   a thumbnail pictures the theme, not the admin's light/dark mode. */
+.theme-thumb { height: 124px; position: relative; isolation: isolate;
+  font-family: 'Inter', system-ui, sans-serif; background: #fff; border-color: rgba(15, 23, 42, 0.12); }
+.theme-thumb .tt-strip { flex: none; height: 0; }
+.theme-thumb .tt-head { flex: none; height: 20px; padding: 0 10px;
+  display: flex; align-items: center; justify-content: space-between; }
+.theme-thumb .tt-logo { width: 26px; height: 7px; border-radius: 2px; background: #0b5cff; }
+.theme-thumb .tt-nav { display: flex; gap: var(--gap-2xs); }
+.theme-thumb .tt-nav span { width: 14px; height: 3px; border-radius: 2px; background: #94a3b8; }
+.theme-thumb .tt-hero { flex: 1; min-height: 0; position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--gap-xs); }
+.theme-thumb .tt-title { font-size: 17px; line-height: 1.05; font-weight: 700; white-space: nowrap; color: #0f172a; }
+.theme-thumb .tt-copy { width: 34%; height: 3px; border-radius: 2px; background: #94a3b8; opacity: 0.6; }
+.theme-thumb .tt-btn { width: 32px; height: 9px; border-radius: 3px; background: #0b5cff; }
+.theme-thumb .tt-cards { flex: none; display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap-xs); padding: 0 10px 9px; }
+.theme-thumb .tt-cards span { height: 18px; background: #fff; border: 1px solid #e2e8f0; border-radius: var(--r-xs); }
+
+/* Classic: light canvas under soft blue / pink / teal blobs, glassy header,
+   Fraunces headline, amber-edged cards. */
+.theme-thumb-classic {
+  background:
+    radial-gradient(circle at 18% 42%, rgba(81, 100, 255, 0.55), transparent 45%),
+    radial-gradient(circle at 84% 30%, rgba(255, 93, 170, 0.5), transparent 44%),
+    radial-gradient(circle at 62% 96%, rgba(42, 212, 195, 0.5), transparent 46%), #fff; }
+.theme-thumb-classic .tt-head { background: rgba(255, 255, 255, 0.62);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08); }
+.theme-thumb-classic .tt-logo { background: linear-gradient(90deg, #0b5cff, #5164ff); }
+.theme-thumb-classic .tt-title { font-family: 'Fraunces', Georgia, serif; font-weight: 600; letter-spacing: -0.02em; }
+.theme-thumb-classic .tt-btn { border-radius: var(--r-xs); }
+.theme-thumb-classic .tt-cards span { border-color: #f59e0b; border-radius: var(--r-sm); }
+
+/* Recovery Blue: blue utility strip over a white header with a wide
+   logotype, bold Inter headline, sky-edged cards. */
+.theme-thumb-recovery-blue { background: #fff; }
+.theme-thumb-recovery-blue .tt-strip { height: 6px; background: #0b5cff; }
+.theme-thumb-recovery-blue .tt-head { height: 22px; border-bottom: 1px solid #e2e8f0; }
+.theme-thumb-recovery-blue .tt-logo { width: 46px; height: 9px; }
+.theme-thumb-recovery-blue .tt-hero { background: linear-gradient(180deg, #eef4ff, #fff); }
+.theme-thumb-recovery-blue .tt-title { font-weight: 800; letter-spacing: -0.03em; color: #1e293b; }
+.theme-thumb-recovery-blue .tt-cards span { border-color: #0ea5e9; border-radius: 3px; }
+
+/* Modern Dark: deep-indigo canvas with an indigo / teal aurora, gradient
+   Fraunces headline, teal-to-cyan pill button, glass cards. */
+.theme-thumb-modern-dark { border-color: #1d2747;
+  background:
+    radial-gradient(ellipse at 22% 28%, rgba(99, 102, 241, 0.55), transparent 50%),
+    radial-gradient(ellipse at 82% 58%, rgba(45, 212, 191, 0.32), transparent 48%),
+    radial-gradient(ellipse at 55% 0%, rgba(139, 92, 246, 0.35), transparent 50%), #070a1f; }
+.theme-thumb-modern-dark .tt-head { border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.theme-thumb-modern-dark .tt-logo { background: #eef0ff; }
+.theme-thumb-modern-dark .tt-nav span,
+.theme-thumb-modern-dark .tt-copy { background: #a3a9d4; }
+.theme-thumb-modern-dark .tt-title { font-family: 'Fraunces', Georgia, serif; font-weight: 600;
+  letter-spacing: -0.02em; color: #fff;
+  background: linear-gradient(100deg, #fff 0%, #c7d2fe 44%, #2dd4bf 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.theme-thumb-modern-dark .tt-btn { border-radius: var(--r-pill); background: linear-gradient(100deg, #2dd4bf, #38bdf8); }
+.theme-thumb-modern-dark .tt-cards span { background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12); border-radius: var(--r-sm); }
+
+/* Cyberpunk: near-black HUD with a neon grid and scanlines, glitched
+   uppercase Chakra Petch headline, magenta button, corner-bracket cards. */
+.theme-thumb-cyberpunk { border-color: #18234a; border-radius: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    linear-gradient(rgba(0, 234, 255, 0.12) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(90deg, rgba(0, 234, 255, 0.12) 1px, transparent 1px) 0 0 / 16px 16px,
+    #05060f; }
+.theme-thumb-cyberpunk .tt-head { border-bottom: 1px solid rgba(0, 234, 255, 0.35); background: rgba(5, 6, 15, 0.7); }
+.theme-thumb-cyberpunk .tt-logo { border-radius: 0; background: #00eaff; box-shadow: 0 0 6px rgba(0, 234, 255, 0.7); }
+.theme-thumb-cyberpunk .tt-nav span { border-radius: 0; background: #7f8bb6; }
+.theme-thumb-cyberpunk .tt-copy { border-radius: 0; background: #7f8bb6; }
+.theme-thumb-cyberpunk .tt-title { font-family: 'Chakra Petch', ui-monospace, monospace; font-size: 16px;
+  text-transform: uppercase; letter-spacing: 0.06em; color: #d7e6ff;
+  text-shadow: -1.5px 0 #ff2d95, 1.5px 0 #00eaff, 0 0 8px rgba(0, 234, 255, 0.6); }
+.theme-thumb-cyberpunk .tt-btn { border-radius: 0; background: #ff2d95; box-shadow: 0 0 8px rgba(255, 45, 149, 0.7); }
+.theme-thumb-cyberpunk .tt-cards span { border-radius: 0; background-color: #0a0c1a;
+  border-color: rgba(0, 234, 255, 0.22);
+  background-image:
+    linear-gradient(#00eaff, #00eaff), linear-gradient(#00eaff, #00eaff),
+    linear-gradient(#ff2d95, #ff2d95), linear-gradient(#ff2d95, #ff2d95);
+  background-size: 6px 1px, 1px 6px, 6px 1px, 1px 6px;
+  background-position: 0 0, 0 0, 100% 100%, 100% 100%;
+  background-repeat: no-repeat; }
+
+/* Sanctuary: warm cream canvas with a sage and clay glow, Lora headline,
+   sage pill button, soft rounded cards. */
+.theme-thumb-sanctuary { border-color: #e4d9c5;
+  background:
+    radial-gradient(ellipse at 14% 70%, rgba(94, 125, 106, 0.22), transparent 46%),
+    radial-gradient(ellipse at 88% 24%, rgba(192, 122, 78, 0.2), transparent 44%), #faf6ee; }
+.theme-thumb-sanctuary .tt-head { border-bottom: 1px solid #e4d9c5; }
+.theme-thumb-sanctuary .tt-logo { background: #5e7d6a; border-radius: var(--r-xs); }
+.theme-thumb-sanctuary .tt-nav span,
+.theme-thumb-sanctuary .tt-copy { background: #7c6f5d; }
+.theme-thumb-sanctuary .tt-title { font-family: 'Lora', Georgia, serif; font-weight: 600; color: #3a3127; }
+.theme-thumb-sanctuary .tt-btn { border-radius: var(--r-pill); background: #5e7d6a; }
+.theme-thumb-sanctuary .tt-cards span { background: #fffdf8; border-color: #e4d9c5; border-radius: var(--r-md);
+  box-shadow: 0 2px 6px rgba(58, 49, 39, 0.08); }
+.theme-thumb-sanctuary .tt-cards span:nth-child(2) { border-top: 2px solid #c07a4e; }
+
+/* Terminal: near-black canvas, all-monospace prompt headline with a block
+   cursor, phosphor-green square button, flat boxed panels. */
+.theme-thumb-terminal { border-color: #1e2b24; border-radius: 0;
+  background: radial-gradient(ellipse at 50% 40%, rgba(59, 209, 111, 0.1), transparent 60%), #0a0e0c; }
+.theme-thumb-terminal .tt-head { border-bottom: 1px solid #1e2b24; }
+.theme-thumb-terminal .tt-logo { border-radius: 0; background: #3bd16f; }
+.theme-thumb-terminal .tt-nav span,
+.theme-thumb-terminal .tt-copy { border-radius: 0; background: #7b8a81; }
+.theme-thumb-terminal .tt-title { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 14px; font-weight: 600; color: #eaf3ed; }
+.theme-thumb-terminal .tt-title::before { content: "$ "; color: #3bd16f; }
+.theme-thumb-terminal .tt-title::after { content: ""; display: inline-block; width: 7px; height: 13px;
+  margin-left: 3px; vertical-align: -2px; background: #3bd16f; }
+.theme-thumb-terminal .tt-btn { border-radius: 0; background: #3bd16f; }
+.theme-thumb-terminal .tt-cards span { border-radius: 0; background: #0f1512; border-color: #1e2b24; }
+
+/* Neobrutal: paper canvas, thick black borders and hard offset shadows,
+   uppercase Archivo Black headline on a yellow block, bright flat cards. */
+.theme-thumb-neobrutal { border: 2px solid #111; background: #faf4e6; }
+.theme-thumb-neobrutal .tt-head { border-bottom: 2px solid #111; background: #fff; }
+.theme-thumb-neobrutal .tt-logo { border-radius: 0; background: #111; }
+.theme-thumb-neobrutal .tt-nav span,
+.theme-thumb-neobrutal .tt-copy { border-radius: 0; background: #111; opacity: 1; }
+.theme-thumb-neobrutal .tt-title { font-family: 'Archivo Black', 'Inter', sans-serif; font-weight: 400;
+  font-size: 12px; text-transform: uppercase; color: #111; padding: 4px 7px 3px;
+  background: #ffd23f; border: 2px solid #111; box-shadow: 3px 3px 0 #111; }
+.theme-thumb-neobrutal .tt-btn { width: 30px; height: 9px; border-radius: 2px; background: #ff4d8d;
+  border: 2px solid #111; box-shadow: 2px 2px 0 #111; }
+.theme-thumb-neobrutal .tt-cards { padding-right: 13px; }
+.theme-thumb-neobrutal .tt-cards span { border: 2px solid #111; border-radius: 3px; box-shadow: 2px 2px 0 #111; }
+.theme-thumb-neobrutal .tt-cards span:nth-child(1) { background: #8fe3ef; }
+.theme-thumb-neobrutal .tt-cards span:nth-child(2) { background: #ff4d8d; }
+.theme-thumb-neobrutal .tt-cards span:nth-child(3) { background: #c2f24a; }
+.template-card-info { display: flex; flex-direction: column; gap: var(--gap-2xs); }
+.template-card-name { font-size: var(--fs-base); font-weight: 600; color: var(--text);
+  display: flex; align-items: center; gap: var(--gap-sm); }
+.template-card-badge { font-size: var(--fs-2xs); font-weight: 700; letter-spacing: 0.04em;
+  text-transform: uppercase; color: #fff; background: var(--brand);
+  padding: 2px 7px; border-radius: var(--r-pill); }
+.template-card-desc { line-height: 1.45; }
+
+/* Utility-bar admin editor — repeating-row form with kind-conditional
+   fields. Each row collapses on narrow card widths so the layout stays
+   adaptive regardless of viewport, sidebar, or surrounding chrome.
+   Why container queries instead of @media: on the frontend admin page
+   this card lives inside the main app sidebar (248px) + .content
+   padding + a secondary fe-admin subnav (--fe-subnav-w + gap) + card
+   padding, so its actual width is ~viewport−550px. Viewport-keyed breakpoints
+   guess wrong and the 5-col row grid overflows by ~1100px viewport. */
+.fe-header-grid-item-wide {
+  grid-column: 1 / -1;
+  container-type: inline-size;
+  container-name: utility-bar-card;
+}
+.utility-bar-side { min-width: 0; }
+.utility-bar-side legend { font-weight: 600; padding: 0 6px; }
+.utility-bar-items {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+/* The shared .fieldset rule pads 2rem all-round, which on narrow cards
+   leaves less than 200px for the rows themselves and forces the row
+   grids to overflow. Halve the inline padding so row contents have
+   room. The mobile-default sub-fieldset gets the same treatment. */
+@container utility-bar-card (max-width: 480px) {
+  .utility-bar-side, .utility-bar-mobile-default {
+    padding: 1rem;
+  }
+}
+
+/* Each row — leaf or container — has the same outer grid: drag handle |
+   row contents | remove button. The handle is the only legitimate drag
+   start; clicking elsewhere lets the admin type/select normally. */
+.utility-bar-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--gap-md);
+  padding: 10px;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: var(--r-lg);
+  align-items: start;
+  min-width: 0;
+}
+.utility-bar-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-sm);
+  color: var(--muted, #6b7280);
+  flex: 0 0 auto;
+}
+.utility-bar-handle:hover { background: rgba(0,0,0,0.05); color: var(--text, inherit); }
+.utility-bar-handle .icon { width: 16px; height: 16px; }
+.utility-bar-row.is-dragging { opacity: 0.55; }
+/* Drop indicators set during dragover. The before / after lines are
+   thin brand-tinted bars at the matching edge so the admin sees
+   exactly where the row will land on drop; the target ring shows when
+   the cursor is over the empty tail of a side or container. */
+.utility-bar-row.is-drop-before { box-shadow: 0 -3px 0 0 var(--brand, #0b5cff); }
+.utility-bar-row.is-drop-after  { box-shadow: 0 3px 0 0 var(--brand, #0b5cff); }
+[data-utility-side].is-drop-target,
+[data-utility-container-items].is-drop-target {
+  outline: 2px dashed var(--brand, #0b5cff);
+  outline-offset: -2px;
+}
+
+.utility-bar-row-fields { display: grid;
+  /* Two columns, always: Type | Label, URL | Tooltip, Icon | Open in
+     new tab. The old five-across strip only fit on very wide cards and
+     everywhere else wrapped its last two fields into a ragged second
+     row — a cramped Icon column and a boxed, orphaned checkbox. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gap-md) var(--gap-xl); align-items: start;
+  min-width: 0; }
+/* Qualified with .utility-bar-row so these beat `.form label` (which
+   would otherwise win on source order and re-size the labels). The
+   icon chooser is a <div> standing in for a <label>; give it the same
+   type so "Icon" doesn't read smaller than its neighbours. */
+.utility-bar-row .utility-bar-row-fields label,
+.utility-bar-row .utility-bar-row-fields .utility-bar-icon-field {
+  display: flex; flex-direction: column;
+  gap: var(--gap-2xs); font-size: var(--fs-sm); font-weight: 600;
+  min-width: 0; }
+/* "Open in new tab" — a plain inline checkbox, not the bordered .check
+   pill, and the box itself sized to its glyph rather than stretched to
+   100% like the text inputs. Sits at the bottom of its cell so it lines
+   up with the icon chooser's control beside it. */
+.utility-bar-row .utility-bar-row-fields label.check {
+  flex-direction: row; align-items: center; gap: var(--gap-sm);
+  align-self: end; padding: 9px 0; margin: 0;
+  border: 0; border-radius: 0; background: transparent;
+  cursor: pointer; }
+.utility-bar-row .utility-bar-row-fields label.check input[type="checkbox"] {
+  width: auto; flex: 0 0 auto; margin: 0; accent-color: var(--brand); }
+/* Inputs/selects inherit `min-width: auto` from the grid, which means
+   they refuse to shrink below their intrinsic content width — long
+   placeholder text or a wide URL value pushes the whole row past the
+   card edge. Force them to fill the column instead. */
+.utility-bar-row-fields input,
+.utility-bar-row-fields select { width: 100%; min-width: 0;
+  box-sizing: border-box; }
+/* The kind-visibility JS sets [hidden] on labels that the current kind
+   doesn't apply to (e.g. URL + "Open in new tab" hide for text items).
+   The .utility-bar-row-fields label rules above land at the same
+   specificity as the UA [hidden]{display:none} rule, so without this
+   override the labels stay visible. The attribute-scoped rule beats
+   them on specificity. */
+.utility-bar-row-fields label[hidden] { display: none; }
+.utility-bar-add-row { display: flex; gap: var(--gap-sm); flex-wrap: wrap; }
+.utility-bar-remove { align-self: start; }
+
+/* Icon-chooser field — replaces the long flat <select> with the
+   shared icon-picker modal trigger, matching the chrome the nav
+   mega-menu and homepage feature-card editors already use. The
+   wrapper sits in the row grid as if it were a <label>, and its
+   has-icon / [hidden] toggles flip the preview, the empty caption,
+   and the clear button on or off. */
+.utility-bar-icon-field[hidden] { display: none; }
+.utility-bar-icon-field-lbl { color: inherit; }
+.utility-bar-icon-field .icon-picker-trigger {
+  width: 100%; min-width: 0;
+  justify-content: flex-start;
+}
+.utility-bar-icon-field.has-icon .icon-picker-preview { display: inline-flex; }
+.utility-bar-icon-field.has-icon .icon-picker-trigger-empty { display: none; }
+.utility-bar-icon-field.has-icon .icon-picker-clear { display: inline-flex; }
+
+/* Container — labelled group of inner items. Visually distinct from
+   leaves: subtle accent border + brand-tinted header strip with the
+   group glyph + admin label input + remove button. The inner items
+   list is a drop zone (data-utility-container-items) styled the same
+   way as the side wrapper so dragging an item over it gives the same
+   ring affordance. */
+.utility-bar-container {
+  grid-template-columns: 1fr;
+  overflow: hidden;
+}
+.utility-bar-container-head {
+  min-width: 0;
+}
+.utility-bar-container-label-input {
+  font-weight: 600;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.utility-bar-container-items {
+  display: flex;
+  flex-direction: column;
+}
+.utility-bar-container-items:empty::before {
+  content: 'Drop items here, or use the button below';
+  color: var(--muted, #6b7280);
+  font-size: var(--fs-xs); font-style: italic;
+  text-align: center;
+  padding: 8px 10px;
+  display: block;
+}
+/* Inner rows inside a container sit on top of the brand-tinted
+   panel — give them a solid white-ish card so the boundary between
+   one row and the next is unambiguous. */
+.utility-bar-container-items > .utility-bar-row {
+  background: var(--panel, #fff);
+  border-color: rgba(11, 92, 255, 0.20);
+  box-shadow: var(--shadow);
+}
+/* Containers nested inside a container's items list don't make sense —
+   the JS gates against it, but if anything slips through, hide the
+   drag handle so it can't be picked up again. */
+.utility-bar-container-items .utility-bar-container .utility-bar-handle { display: none; }
+
+/* Theme-toggle row — singleton, can be dragged but has no editable
+   fields and no remove button. Visually marked with a sun/moon glyph
+   + a short "can't be removed" hint so the admin understands why this
+   row looks different from the others. */
+.utility-bar-theme-toggle-fields {
+  display: flex; align-items: center; gap: var(--gap-md);
+  flex-wrap: wrap;
+  padding: 4px 0;
+}
+.utility-bar-theme-toggle-glyph {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px;
+  border-radius: var(--r-pill);
+  background: rgba(15, 118, 110, 0.18);
+  color: rgb(15, 118, 110);
+  flex: 0 0 auto;
+}
+.utility-bar-theme-toggle-glyph .icon { width: 18px; height: 18px; }
+.utility-bar-theme-toggle-label {
+  font-weight: 600; color: var(--text, inherit);
+}
+/* GSR singleton glyph carries the literal "GSR" text instead of an
+   icon — same teal pill chrome as the theme/search singletons so the
+   row reads as the same family. Slightly tighter type so three caps
+   fit inside the 32 × 32 chip. */
+.utility-bar-gsr-glyph {
+  font-weight: 700;
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.04em;
+}
+
+/* Threshold tuned to the row-fields hard column widths (140 + 160 +
+   ~150 newtab label + 4 × 10 gap = 490 minimum) plus the row outer
+   chrome (handle, remove, gaps, padding, fieldset padding, card
+   padding) — totals ~700 of card width before the 5-col grid stops
+   fitting. Below that, drop to a flexible 2-col layout. */
+@container utility-bar-card (max-width: 700px) {
+  /* The leaf row keeps its handle | fields | remove columns at every
+     width — the two-column fields grid leaves room for the 28px × —
+     so only the container's own stacking needs reflowing here. */
+  .utility-bar-container { grid-template-columns: 1fr; }
+}
+/* On phones the two-up field grid still overflows (Type select + a long
+   URL placeholder don't fit side by side). Stack to a single column so
+   each input gets the full row width. The drag handle stays in its own
+   column and the remove button parks at the end of the fields block. */
+@container utility-bar-card (max-width: 380px) {
+  .utility-bar-row-fields { grid-template-columns: minmax(0, 1fr); }
+  /* Narrow head wraps the collapsed-icon picker and remove button
+     onto their own rows so the label input keeps full width. */
+  .utility-bar-container-head {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+  .utility-bar-container-head .utility-bar-remove {
+    grid-column: 1 / -1; justify-self: end;
+  }
+}
+
+/* ===== Mega menu editor (admin) =====
+   Columns stack vertically at full container width so each column gets room
+   to breathe. Inside a column, link blocks sit in a single stream. #Icon and
+   link-option rows keep their 2-up grid on desktop because there's plenty of
+   horizontal room in the full-width layout. */
+
+.btn.is-dirty { position: relative; }
+.btn.is-dirty::after { content: ""; position: absolute; top: 4px; right: 4px;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--warning); }
+
+/* Icons row packs icon-before, icon-after, size, override-color, and the
+   new-tab checkbox onto one wrap-friendly flex line instead of the old
+   2-/3-column grid, so link blocks are noticeably more compact. Fields sit
+   at their intrinsic width and pack to the left — no stretching. */
+
+.nav-megalink-field { display: flex; flex-direction: column; gap: var(--gap-2xs); min-width: 0; }
+.nav-megalink-field-lbl { font-size: var(--fs-2xs); color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+.nav-megalink-field select { padding: 8px 10px; font-size: var(--fs-sm); border-radius: 7px;
+  border: 1px solid var(--border); background: var(--panel); color: var(--text);
+  min-width: 0; width: 100%; }
+
+.nav-megalink-seg { flex-wrap: wrap; align-self: flex-start; max-width: 100%; }
+
+.nav-megalink-color-input {
+  width: 44px; height: 28px; padding: 0; border: 1px solid var(--border);
+  border-radius: var(--r-sm); background: transparent; cursor: pointer;
+}
+.nav-megalink-color-input:disabled { opacity: 0.35; cursor: not-allowed; }
+/* When the shared design-token picker has stacked its controls under a
+   colour chip — palette button, hex caption, token pill, each filling
+   the column — the chip's natural 44px leaves the stack looking like a
+   ragged first row. Stretch it to the column so the four rows align.
+   Scoped with :has() so a chip WITHOUT the picker (the nav mega-menu
+   editor's inline swatches) keeps its compact size. */
+.nav-megalink-field:has(> .dt-shared-token-btn) > .nav-megalink-color-input {
+  width: 100%;
+  height: 26px;
+  /* Page-level form-input padding (9px 12px on the footer admin) wins
+     over the class's own `padding: 0` and squeezes the swatch down to a
+     thin bar inside a mostly-white chip. The chip IS the colour, so it
+     fills edge to edge. */
+  padding: 0;
+}
+/* The picker's own left margins are for its inline layout (chip sitting
+   beside an input). Stacked in a column they push each row 6–8px right
+   of the one above and shave that much off its width, so the four rows
+   never share an edge. Same zeroing the dynbg modal's grid does. */
+.nav-megalink-field:has(> .dt-shared-token-btn) > .dt-shared-token-btn,
+.nav-megalink-field:has(> .dt-shared-token-btn) > .dt-hex-caption,
+.nav-megalink-field:has(> .dt-shared-token-btn) > .dt-token-chip {
+  margin-left: 0;
+}
+/* Per-link size-override row: matches the override-color row's
+   layout — toggle on the left, slider + percentage readout on the
+   right. Slider dims when the toggle is off so the inactive state
+   reads as "off" without needing to hide the control. */
+
+/* Stack the colour + icon rows when the host card is too narrow for
+   two side-by-side controls. Container query (vs. viewport) so the
+   collapse triggers off the actual card width — important on the
+   header admin where the card lives inside the admin sidebar + subnav
+   stack and the viewport stays wide. The legacy 560-px viewport rule
+   stays as a fallback for browsers that don't support container
+   queries. */
+
+.fe-logo-preview-mock { width: 100%; max-width: 248px; min-height: 96px; box-sizing: border-box;
+  padding: 18px 14px; background: var(--panel-2); border: 1px solid var(--border);
+  border-radius: var(--r-md); display: flex; align-items: center; justify-content: center;
+  text-align: center; overflow: hidden; }
+.fe-logo-preview-mock img { max-width: 100%; height: auto; display: block; object-fit: contain; }
+

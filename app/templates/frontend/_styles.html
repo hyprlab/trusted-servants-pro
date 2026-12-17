@@ -1,7 +1,7 @@
-{#- The public site's stylesheets, in cascade order: app.css (shared
+{#- The public site's stylesheets, in cascade order: the admin stylesheet (shared
     modals and the like), the site's own parts, the dynamic backgrounds,
     then the active theme. -#}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v=app_build_id) }}">
+{% include '_admin_styles.html' %}
 {% include "frontend/_frontend_css.html" %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dynbg.css', v=app_build_id) }}">
 {# Per-theme stylesheets, loaded for every theme but Recovery Blue, which
