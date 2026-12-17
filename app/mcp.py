@@ -206,7 +206,7 @@ def _prefill(sf):
 def _editor_block_types():
     """The page editor's block types, read from its own script so the two
     can't drift."""
-    path = os.path.join(current_app.static_folder, "js", "block_editor.js")
+    path = os.path.join(current_app.static_folder, "js", "block_editor", "catalog.js")
     try:
         src = open(path, encoding="utf-8").read()
     except OSError:
@@ -258,7 +258,7 @@ def _editor_block_defaults():
     """``{type: data}`` for a new block, from the editor's ``blankBlock``,
     so a block an agent writes carries every field the editor would give
     it (the public templates expect them all)."""
-    path = os.path.join(current_app.static_folder, "js", "block_editor.js")
+    path = os.path.join(current_app.static_folder, "js", "block_editor", "catalog.js")
     try:
         mtime = os.path.getmtime(path)
     except OSError:

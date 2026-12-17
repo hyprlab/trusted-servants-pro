@@ -46,7 +46,7 @@ function swatchOf(v) {
 }
 
 /* The old builder's automatic dark-mode color: the light color with its
-   lightness turned over (static/js/block_editor.js, deriveDarkMode). */
+   lightness turned over (static/js/block_editor/controls.js, deriveDarkMode). */
 export function deriveDark(hex) {
   if (!hex || !HEX_RE.test(hex)) return "";
   let h = hex.slice(1);
@@ -247,7 +247,7 @@ export const TsColorsInput = defineComponent({
 /* An animated background (app/dynbg.py), from the admin's own picker. A
    container keeps it in bg_dynbg_* fields beside its key; a hero keeps
    it as JSON in one field (ctl.config). Written as the old builder wrote
-   them (static/js/block_editor.js). */
+   them (static/js/block_editor/). */
 const CONTAINER_FLAT = ["bg_dynbg_colors", "bg_dynbg_overlay_scope", "bg_dynbg_overlay_size", "bg_dynbg_overlay_intensity",
   "bg_dynbg_randomize_colors", "bg_dynbg_tone", "bg_dynbg_randomize", "bg_dynbg_randomize_positions"];
 export const TsDynbgInput = defineComponent({
