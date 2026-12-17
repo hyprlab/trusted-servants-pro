@@ -1,0 +1,433 @@
+/* ========================================================================
+   DARK MODE — applied via <html data-theme="dark">.
+   Overrides hardcoded backgrounds/borders/text across every major region.
+   Kept at the end of the stylesheet so it wins on cascade tie.
+   ======================================================================== */
+/* =====================================================================
+   UNIVERSAL DARK-MODE PALETTE TOKENS
+   Set once here and consumed by every dark-mode card / heading /
+   surface / button rule throughout the site. New templates and new
+   blocks just need to pull from these custom properties (or use the
+   generic class hooks below) and they inherit dark mode for free —
+   without revisiting this file every time a new component lands.
+
+   `body.fe-frontend-force-dark` mirrors the data-theme override so
+   admin-locked dark sections (e.g. force-dark footer on a light page)
+   pick up the same palette as the visitor's explicit dark choice.
+   ===================================================================== */
+html[data-theme="dark"], body.fe-frontend-force-dark {
+  /* Page-level surface — sits behind every section without its own bg.
+     Reads the design token so admins can rebrand the dark-mode surface
+     site-wide from Site → Design → Colors → Surface — Darkmode. */
+  --fe-dm-page-bg:           var(--fe-color-surface-dark, #0b1026);
+  /* Card / panel surfaces. -surface is the elevated card colour;
+     -surface-soft is a translucent wash for chips, soft fills, etc. */
+  --fe-dm-surface:           #131a33;
+  --fe-dm-surface-soft:      rgba(255, 255, 255, 0.04);
+  /* Borders — resting + hover indigo edge highlight that lights up on
+     interactive surfaces. */
+  --fe-dm-border:            #1f2a44;
+  --fe-dm-border-hover:      rgba(122, 163, 255, 0.4);
+  /* Type — strong is for headings, base for body, muted for sub-text. */
+  --fe-dm-text-strong:       #f1f5f9;
+  --fe-dm-text:              #e2e8f0;
+  --fe-dm-text-muted:        #94a3b8;
+  /* Link hover tint inside dark surfaces. */
+  --fe-dm-link-hover:        #93c5fd;
+  /* Inline code surface — used by anything wrapping `<code>` chips. */
+  --fe-dm-code-bg:           rgba(255, 255, 255, 0.10);
+  /* Primary-button recipe — colour-mix of the admin's chosen primary
+     against black (40% rest, 60% hover) so the button tracks the
+     site's primary token while staying legible on the dark surface.
+     Mirrors the hero "Find a Meeting" treatment so every primary
+     button site-wide reads as one button family. */
+  --fe-dm-btn-primary-bg:    color-mix(in srgb,
+                                       var(--fe-btn-bg, var(--fe-color-btn-primary-bg, #2e6bff)) 40%,
+                                       #000);
+  --fe-dm-btn-primary-bg-hover: color-mix(in srgb,
+                                          var(--fe-btn-bg, var(--fe-color-btn-primary-bg, #2e6bff)) 60%,
+                                          #000);
+  --fe-dm-btn-primary-text:       #f8fafc;
+  --fe-dm-btn-primary-text-hover: #ffffff;
+  --fe-dm-btn-primary-shadow:     0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* Re-resolve --fe-dm-page-bg ON THE BODY: the block above sets it on <html>,
+   where the body-level --fe-color-surface-dark token isn't visible, so it
+   fell back to the navy default. Redefining it here (on <body>, where the
+   token IS available) makes every consumer — the page bg AND descendant
+   containers that read --fe-dm-page-bg — pick up the active theme's
+   surface-dark colour instead of navy. */
+html[data-theme="dark"] body.frontend-body {
+  --fe-dm-page-bg: var(--fe-color-surface-dark, #0b1026);
+  /* Dark-mode text token: anywhere the "Text" token (--fe-color-text) is
+     consumed, swap it to the "Text — Darkmode" token site-wide. !important
+     beats the inline light value emitted on <body>; --fe-dm-text (the dark
+     palette's body-text var) is pointed at the same token so both text
+     systems honour the single dark-mode text control. */
+  --fe-color-text: var(--fe-color-text-dark, #e2e8f0) !important;
+  --fe-dm-text: var(--fe-color-text-dark, #e2e8f0);
+  /* Strong/heading dark text follows the same token (light mode has no
+     separate "strong" colour — headings there use the Text token too). */
+  --fe-dm-text-strong: var(--fe-color-text-dark, #f1f5f9);
+  /* Active dark-text channel: components that HARDCODE a neutral dark text
+     colour (#e2e8f0 / #f1f5f9 / #cbd5e1) reference this via
+     `color: var(--fe-text-dark-active, #origHex)`. It's defined ONLY in dark
+     mode, so in light mode those usages fall back to their original hex
+     (light mode is untouched); in dark mode they all follow the token. */
+  --fe-text-dark-active: var(--fe-color-text-dark, #e2e8f0);
+  background: var(--fe-dm-page-bg); color: var(--fe-dm-text);
+  /* Same fix for the derived dark primary-button colours: the <html> block
+     computes them via color-mix on --fe-color-btn-primary-bg, which isn't
+     visible at <html> (it's set on <body>) so it fell back to the blue
+     default. Re-resolve here on <body> so every dark primary surface —
+     buttons AND the events/announcements active tab — tracks the theme. */
+  --fe-dm-btn-primary-bg: color-mix(in srgb,
+                                    var(--fe-btn-bg, var(--fe-color-btn-primary-bg, #2e6bff)) 40%, #000);
+  --fe-dm-btn-primary-bg-hover: color-mix(in srgb,
+                                          var(--fe-btn-bg, var(--fe-color-btn-primary-bg, #2e6bff)) 60%, #000);
+}
+
+/* Classic header */
+html[data-theme="dark"] .fe-header { background: rgba(15, 23, 42, 0.72);
+  border-bottom-color: transparent; }
+html[data-theme="dark"] .fe-header.fe-header-scrolled {
+  background: rgba(11, 16, 38, 0.92); border-bottom-color: #1f2a44;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.4); }
+html[data-theme="dark"] .fe-brand { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-nav a { color: #94a3b8; }
+html[data-theme="dark"] .fe-nav a:hover { color: #fff; background: #1e293b; }
+html[data-theme="dark"] .fe-nav-cta { background: var(--fe-recovery-blue, #0B5CFF); color: #fff !important; }
+html[data-theme="dark"] .fe-nav-cta:hover { background: #3d6dff !important; }
+html[data-theme="dark"] .fe-menu-btn span { background: #e2e8f0; }
+
+/* DCCMA header (white → near-black) */
+html[data-theme="dark"] .fe-header-recovery { background: rgba(15,23,42,0.72);
+  border-bottom-color: rgba(255,255,255,0.08); box-shadow: 0 1px 0 rgba(0,0,0,0.4); }
+html[data-theme="dark"] .fe-recovery-main { background: transparent; }
+/* Utility strip dims to the same muted navy as the meeting-card "Join
+   Zoom" button (#1e3a8a — Tailwind blue-900) so the bright #0B5CFF that
+   lives on top of the header in light mode doesn't read as a glow bar
+   against the deep dark surface. White-on-navy still meets contrast for
+   the link + phone copy; the white-alpha pill on the phone number works
+   over any background tint. */
+html[data-theme="dark"] .fe-recovery-util { background: #1e3a8a; }
+html[data-theme="dark"] .fe-recovery-brand { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-recovery-nav-link { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-recovery-nav-link:hover { color: #fff; background: #1e293b; }
+html[data-theme="dark"] .fe-recovery-nav-link.mega-active,
+html[data-theme="dark"] .fe-megaparent.mega-active { color: #fff; background: #1e293b; }
+html[data-theme="dark"] .fe-recovery-nav-newcomer-lead { color: #94a3b8; }
+html[data-theme="dark"] .fe-recovery-nav-newcomer-cta { color: #7aa3ff; }
+html[data-theme="dark"] .fe-recovery-nav-newcomer:hover,
+html[data-theme="dark"] .fe-recovery-nav-newcomer.mega-active { background: #1e293b; }
+html[data-theme="dark"] .fe-recovery-nav-portal { color: #94a3b8; }
+html[data-theme="dark"] .fe-recovery-menu-btn span { background: #e2e8f0; }
+/* The dark nav background belongs to the MOBILE dropdown panel only — on
+   desktop the nav row must stay transparent (an unscoped bg drew a navy box
+   behind the desktop nav links, especially visible over the frosted header). */
+@media (max-width: 880px) {
+  html[data-theme="dark"] .fe-recovery-nav { background: #0f172a; border-bottom-color: #1f2a44; }
+}
+
+/* Hero */
+/* `.fe-hero--force-dark` is the hero edit modal's preview switch: it
+   applies this cluster to one hero without theming the admin shell
+   (the body-level force-dark class would). Keep the alias on every
+   hero dark rule so the preview can't drift from the real render. */
+html[data-theme="dark"] .fe-hero,
+.fe-hero.fe-hero--force-dark { background: linear-gradient(180deg, #0b1026 0%, #0f172a 100%); }
+/* Dark-mode hero heading + sub colours read from per-block dark-mode
+   CSS variables when set (admin picks them from the hero edit modal's
+   Dark-mode gradient + Text colour fields); fall back to the historic
+   hardcoded gradient (`#fff → #94a3b8`) and muted slate subheading
+   so the homepage hero and any unedited per-page hero render
+   identically to before the controls existed.
+
+   `!important` is required to beat the dynamic-text override
+   (`.fe-hero-text-dark .fe-hero-heading { … !important }` further up
+   the file): that rule hardcodes light-mode colours regardless of
+   theme, so without the `!important` here the heading stays dark on
+   a dark page when dynamic text is enabled. Dark-mode admin choice
+   always wins. */
+/* Use `background-image:` (NOT the `background:` shorthand) so we
+   don't reset `background-clip` to its initial value. The base rule
+   above sets `background-clip: text` + `text-fill-color: transparent`
+   to draw the heading through the gradient — the shorthand reset
+   would force the gradient to paint a solid rectangle behind the
+   text instead of clipping to the glyph shapes. The dynamic-text
+   override (`.fe-hero-text-light/dark .fe-hero-heading`) uses the
+   same trick. */
+html[data-theme="dark"] .fe-hero-heading,
+body.fe-frontend-force-dark .fe-hero-heading,
+.fe-hero--force-dark .fe-hero-heading {
+  background-image: linear-gradient(180deg,
+      var(--fe-hero-h-grad-s-dark, #fff) 0%,
+      var(--fe-hero-h-grad-e-dark, #94a3b8) 100%) !important;
+}
+html[data-theme="dark"] .fe-hero-sub,
+body.fe-frontend-force-dark .fe-hero-sub,
+.fe-hero--force-dark .fe-hero-sub {
+  color: var(--fe-hero-sub-color-dark, #94a3b8) !important;
+}
+html[data-theme="dark"] .fe-hero-blob,
+.fe-hero--force-dark .fe-hero-blob { opacity: 0.25; }
+html[data-theme="dark"] .fe-hero-eyebrow,
+.fe-hero--force-dark .fe-hero-eyebrow { background: rgba(81,100,255,0.18); color: #7aa3ff; }
+html[data-theme="dark"] .fe-btn-primary { background: #052566; color: var(--fe-text-dark-active, #e2e8f0);
+  box-shadow: var(--fe-btn-shadow, 0 8px 24px rgba(0,0,0,0.4)); }
+/* Hover: lighten the deep navy bg slightly so the press affordance
+   reads on dark themes; keep the same #e2e8f0 label so contrast
+   doesn't flip mid-hover. The explicit `color` here wins over the
+   lower-specificity `.frontend-body .fe-btn-primary:hover` rule
+   that would otherwise resolve to `#fff` via the design tokens. */
+html[data-theme="dark"] .fe-btn-primary:hover {
+  background: color-mix(in srgb, #052566 80%, #fff 20%);
+  color: var(--fe-text-dark-active, #e2e8f0);
+}
+html[data-theme="dark"] .fe-btn-ghost { background: transparent; color: var(--fe-text-dark-active, #e2e8f0); border-color: #334155; }
+/* Same fix on the ghost variant: the inherited hover color
+   resolves to ``#0f172a`` (dark slate) via the secondary-text token,
+   which would disappear into the dark hover background. */
+html[data-theme="dark"] .fe-btn-ghost:hover { background: #1e293b; color: var(--fe-text-dark-active, #e2e8f0); border-color: #94a3b8; }
+/* Meeting-card "Join Zoom Meeting" primary button — dark mode uses a
+   muted navy-blue instead of the global light-on-dark primary. The base
+   dark `.fe-btn-primary` is bright (#e2e8f0 / off-white) for max
+   readability everywhere else, but inside the meeting-card grid that
+   reads as too punchy against the deep card backgrounds. Scoped to the
+   card-actions wrapper so other primary buttons site-wide are
+   unaffected. Hover lifts to a slightly more saturated blue. */
+html[data-theme="dark"] .fe-meeting-card-actions .fe-btn-primary,
+html[data-theme="dark"] .fe-page .fe-meeting-card-actions .fe-btn-primary,
+html[data-theme="dark"] .frontend-body .fe-meeting-card-actions .fe-btn-primary {
+  background: #1e3a8a; color: #e0e7ff; border-color: transparent;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="dark"] .fe-meeting-card-actions .fe-btn-primary:hover,
+html[data-theme="dark"] .fe-page .fe-meeting-card-actions .fe-btn-primary:hover,
+html[data-theme="dark"] .frontend-body .fe-meeting-card-actions .fe-btn-primary:hover {
+  background: #2747a3; color: #ffffff;
+}
+/* Hero CTA buttons — admin's per-button colour pickers feed `--fe-btn-bg`
+   / `--fe-btn-text` (and per-icon `--fe-btn-icon-color`) via inline CSS
+   custom properties. The actual property declarations live here in the
+   stylesheet so theme overrides win by specificity, not by !important.
+   Light-mode default falls back to the theme's primary token if the
+   admin didn't customise the button. */
+.fe-hero-cta .fe-btn-primary,
+.fe-page .fe-hero-cta .fe-btn-primary,
+.frontend-body .fe-hero-cta .fe-btn-primary {
+  background: var(--fe-btn-bg, var(--fe-color-btn-primary-bg, var(--fe-ink)));
+  color: var(--fe-btn-text, var(--fe-color-btn-primary-text, #fff));
+  border-color: var(--fe-btn-bg, transparent);
+}
+/* Light-mode hover: the admin's per-button hover pickers feed
+   `--fe-btn-hover-bg` / `--fe-btn-hover-text` inline vars (same channel
+   as `--fe-btn-bg` / `--fe-btn-text` above) and win when set. Otherwise
+   darken to the primary hover-bg token so the hero CTA matches
+   .fe-btn-primary's hover, falling back to an 88%-black mix of the
+   button's own colour when the admin uses a custom hero-button colour.
+   (Dark mode is handled by the html[data-theme="dark"] rules below.) */
+.fe-hero-cta .fe-btn-primary:hover,
+.fe-page .fe-hero-cta .fe-btn-primary:hover,
+.frontend-body .fe-hero-cta .fe-btn-primary:hover {
+  background: var(--fe-btn-hover-bg,
+                  var(--fe-color-btn-primary-hover-bg,
+                  color-mix(in srgb, var(--fe-btn-bg, var(--fe-color-btn-primary-bg, var(--fe-ink))) 88%, black)));
+  color: var(--fe-btn-hover-text,
+             var(--fe-btn-text, var(--fe-color-btn-primary-text, #fff)));
+  border-color: var(--fe-btn-hover-bg,
+                    var(--fe-color-btn-primary-hover-bg,
+                    color-mix(in srgb, var(--fe-btn-bg, var(--fe-color-btn-primary-bg, var(--fe-ink))) 88%, black)));
+}
+.fe-btn-icon { color: var(--fe-btn-icon-color, inherit); }
+/* Dark mode derives a darkened version of whatever colour the admin
+   picked (a yellow button becomes dark mustard, a blue button becomes
+   dark navy, etc.) instead of forcing one fixed dim. `color-mix` blends
+   40 % of the admin's `--fe-btn-bg` with 60 % black for the base, and
+   60 % / 40 % on hover for a hint more saturation. Text always flips to
+   off-white so any darkened bg has readable copy regardless of the
+   admin's `--fe-btn-text` choice (which often defaults to black). The
+   default-fallback inside the var() resolves to the theme primary token
+   when the admin hasn't customised the button. */
+html[data-theme="dark"] .fe-hero-cta .fe-btn-primary,
+html[data-theme="dark"] .fe-page .fe-hero-cta .fe-btn-primary,
+html[data-theme="dark"] .frontend-body .fe-hero-cta .fe-btn-primary,
+.frontend-body .fe-hero--force-dark .fe-hero-cta .fe-btn-primary {
+  background: color-mix(in srgb,
+                        var(--fe-btn-bg, var(--fe-color-btn-primary-bg, #2e6bff)) 40%,
+                        #000);
+  color: #f8fafc;
+  border-color: color-mix(in srgb,
+                          var(--fe-btn-bg, var(--fe-color-btn-primary-bg, #2e6bff)) 40%,
+                          #000);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+html[data-theme="dark"] .fe-hero-cta .fe-btn-primary:hover,
+html[data-theme="dark"] .fe-page .fe-hero-cta .fe-btn-primary:hover,
+html[data-theme="dark"] .frontend-body .fe-hero-cta .fe-btn-primary:hover {
+  /* When the admin picked an explicit hover colour, seed the dark-mode
+     mix from it (same darkening recipe the rest state applies to
+     `--fe-btn-bg`) so hover still visibly tracks the admin's choice
+     without torching the dark surface. Text keeps the forced off-white
+     for readability, matching the rest-state rule above. */
+  background: color-mix(in srgb,
+                        var(--fe-btn-hover-bg,
+                            var(--fe-btn-bg, var(--fe-color-btn-primary-bg, #2e6bff))) 60%,
+                        #000);
+  color: #ffffff;
+  border-color: color-mix(in srgb,
+                          var(--fe-btn-hover-bg,
+                              var(--fe-btn-bg, var(--fe-color-btn-primary-bg, #2e6bff))) 60%,
+                          #000);
+}
+/* Hero ghost buttons in dark mode — the global dark ghost is transparent
+   with a slate border + light text. Over the dark hero blobs / sinewave
+   that's fine, but tinting the hover into the same muted-navy family
+   keeps the secondary affordance visually paired with the primary. */
+html[data-theme="dark"] .fe-hero-cta .fe-btn-ghost:hover,
+html[data-theme="dark"] .fe-page .fe-hero-cta .fe-btn-ghost:hover,
+html[data-theme="dark"] .frontend-body .fe-hero-cta .fe-btn-ghost:hover {
+  background: rgba(30, 58, 138, 0.45);
+  border-color: #2747a3;
+  color: #e0e7ff;
+}
+
+/* Quick links / sections */
+html[data-theme="dark"] .fe-quick { background: #0b1026; }
+html[data-theme="dark"] .fe-quick-card {
+  background: var(--fe-color-card-secondary-bg-dark, #131a33);
+  border-color: var(--fe-color-card-secondary-border-dark, transparent);
+  color: var(--fe-text-dark-active, #e2e8f0);
+}
+html[data-theme="dark"] .fe-quick-card:hover { background: #17203f; border-color: #1f2a44;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.4); }
+html[data-theme="dark"] .fe-quick-card p { color: #94a3b8; }
+html[data-theme="dark"] .fe-section + .fe-section { border-top-color: #1f2a44; }
+html[data-theme="dark"] .fe-section-head p { color: #94a3b8; }
+
+/* Meetings */
+html[data-theme="dark"] .fe-meeting-card {
+  background: var(--fe-color-card-primary-bg-dark, #131a33);
+  border-color: var(--fe-color-card-primary-border-dark, #1f2a44);
+}
+html[data-theme="dark"] .fe-meeting-card:hover { box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
+/* Meetings-list cards (`.fe-mlist-card`) — distinct from the
+   homepage `.fe-meeting-card`. Without a dark-mode override these
+   would inherit the default white bg and read as a stark light
+   tile against the dark page. Track the Primary-card dark-mode
+   tokens (`--fe-color-card-primary-bg-dark` /
+   `--fe-color-card-primary-border-dark`) so every primary-card
+   shape across the public site shares one dark surface that the
+   admin can re-tint from Site → Design → Card styles → Primary
+   card. Solid (not alpha) so a page-level dynbg can't paint
+   through and make the cards read as transparent. */
+html[data-theme="dark"] .fe-mlist-card,
+html[data-theme="dark"] .fe-submission-card,
+body.fe-frontend-force-dark .fe-mlist-card,
+body.fe-frontend-force-dark .fe-submission-card {
+  background: var(--fe-color-card-primary-bg-dark, #131a33);
+  border-color: var(--fe-color-card-primary-border-dark, #1f2a44);
+}
+html[data-theme="dark"] .fe-mlist-card:hover,
+html[data-theme="dark"] .fe-submission-card:hover,
+body.fe-frontend-force-dark .fe-mlist-card:hover,
+body.fe-frontend-force-dark .fe-submission-card:hover {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+/* Description inherits the `muted` utility class from the template,
+   which renders dim grey on dark — making the desc copy fade out
+   while the title stays bright. Force the desc back to the card's
+   text colour so it reads at the same weight as the title. */
+html[data-theme="dark"] .fe-mlist-card .fe-mlist-card-desc,
+html[data-theme="dark"] .fe-mlist-card .fe-mlist-card-desc.muted,
+body.fe-frontend-force-dark .fe-mlist-card .fe-mlist-card-desc,
+body.fe-frontend-force-dark .fe-mlist-card .fe-mlist-card-desc.muted {
+  color: inherit;
+}
+
+/* Unified dark-mode hover border for every card-shaped block on the
+   public homepage (and detail pages reusing these classes). The
+   indigo tint matches the FAQ accordion + meetings-list cards so the
+   dark site has one shared "edge lights up on hover" language across
+   features, quick links, events, meetings, testimonials, etc. Each
+   card's own light-mode hover (transform / shadow / background) is
+   left intact — this only retints the border. */
+html[data-theme="dark"] .fe-meeting-card:hover,
+html[data-theme="dark"] .fe-feature-card:hover,
+html[data-theme="dark"] .fe-quick-card:hover,
+html[data-theme="dark"] .fe-event-row:hover,
+html[data-theme="dark"] .fe-recovery-threeup-card:hover,
+html[data-theme="dark"] .fe-recovery-meeting-card:hover,
+html[data-theme="dark"] .fe-contact-card:hover,
+html[data-theme="dark"] .fe-inclusion-card:hover,
+html[data-theme="dark"] .fe-testimonial:hover,
+body.fe-frontend-force-dark .fe-meeting-card:hover,
+body.fe-frontend-force-dark .fe-feature-card:hover,
+body.fe-frontend-force-dark .fe-quick-card:hover,
+body.fe-frontend-force-dark .fe-event-row:hover,
+body.fe-frontend-force-dark .fe-recovery-threeup-card:hover,
+body.fe-frontend-force-dark .fe-recovery-meeting-card:hover,
+body.fe-frontend-force-dark .fe-contact-card:hover,
+body.fe-frontend-force-dark .fe-inclusion-card:hover,
+body.fe-frontend-force-dark .fe-testimonial:hover {
+  border-color: var(--fe-dm-border-hover, rgba(122, 163, 255, 0.4));
+}
+html[data-theme="dark"] .fe-meeting-sched { color: #94a3b8; }
+html[data-theme="dark"] .fe-meeting-day { color: var(--fe-text-dark-active, #e2e8f0); }
+
+/* About */
+html[data-theme="dark"] .fe-about { background: #0b1026; }
+html[data-theme="dark"] .fe-about-body { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-about-pillar { background: #131a33; box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+html[data-theme="dark"] .fe-about-pillar p { color: #94a3b8; }
+
+/* Contact (already dark) — minor tweaks so it blends */
+html[data-theme="dark"] .fe-contact { background: #05081a; }
+html[data-theme="dark"] .fe-contact-card { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.08); }
+
+/* Classic footer — text dimming applies on dark mode (page is dark).
+   Force-dark footer on a light page keeps text BRIGHT so it pops
+   against the dark surface; same split as the consolidated block
+   higher in this file. */
+html[data-theme="dark"] .fe-footer {
+  background: #0b1026; border-top-color: #1f2a44;
+}
+html[data-theme="dark"] .fe-footer-name { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-footer-tagline { color: #94a3b8; }
+html[data-theme="dark"] .fe-footer-links a { color: #94a3b8; }
+html[data-theme="dark"] .fe-footer-links a:hover { color: #fff; }
+html[data-theme="dark"] .fe-footer-copy { color: #64748b; }
+html:not([data-theme="dark"]) body.fe-footer-force-dark .fe-footer-links a { color: var(--fe-color-footer-dark-text, #f1f5f9); }
+html:not([data-theme="dark"]) body.fe-footer-force-dark .fe-footer-links a:hover { color: #ffffff; }
+html:not([data-theme="dark"]) body.fe-footer-force-dark .fe-footer-copy { color: var(--fe-text-dark-active, #cbd5e1); }
+
+/* DCCMA homepage */
+html[data-theme="dark"] .fe-recovery-hero { background: #0b1026; border-bottom-color: #1f2a44; }
+html[data-theme="dark"] .fe-recovery-hero-h1 { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-recovery-hero-lede { color: #94a3b8; }
+html[data-theme="dark"] .fe-recovery-threeup { background: #0f172a; border-bottom-color: #1f2a44; }
+html[data-theme="dark"] .fe-recovery-threeup-card {
+  background: var(--fe-color-card-primary-bg-dark, #131a33);
+  border-color: var(--fe-color-card-primary-border-dark, #1f2a44);
+}
+html[data-theme="dark"] .fe-recovery-threeup-card:hover { box-shadow: 0 10px 32px rgba(0,0,0,0.5); }
+html[data-theme="dark"] .fe-recovery-threeup-card h2 { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-recovery-threeup-card p { color: #94a3b8; }
+html[data-theme="dark"] .fe-recovery-meetings { background: #0b1026; }
+html[data-theme="dark"] .fe-recovery-section-head h2 { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-recovery-section-head p.muted { color: #94a3b8; }
+html[data-theme="dark"] .fe-recovery-meeting-card { background: #131a33; border-color: #1f2a44; }
+html[data-theme="dark"] .fe-recovery-meeting-card h3 { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-recovery-meeting-sched { color: #94a3b8; }
+html[data-theme="dark"] .fe-recovery-meeting-sched .day { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-recovery-fellowship { background: #13286b; }
+html[data-theme="dark"] .fe-recovery-helpline { background: #05081a; }
+
+/* DCCMA footer (already dark) — lift contrast slightly so the darker page bg doesn't bleed in. */
+html[data-theme="dark"] .fe-footer-recovery { background: #060a1a; }
+html[data-theme="dark"] .fe-footer-recovery-locations { background: #080d22; }
+
+/* Alert bars: preserve admin-chosen colors but tone borders down. */
+html[data-theme="dark"] .fe-alertbar { border-bottom-color: rgba(255,255,255,0.08); }
+

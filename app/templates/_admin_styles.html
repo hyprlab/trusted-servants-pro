@@ -2,7 +2,7 @@
    The files are one stylesheet in pieces: load all of them, in this
    order, since later rules override earlier ones. The last file's
    html rule makes <html> visible again (base.html hides it until then).
-   Included by base.html, setup.html and frontend/base.html. -#}
+   Included by base.html, setup.html and frontend/_styles.html. -#}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/01-base.css', v=app_build_id) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/02-layout-builder.css', v=app_build_id) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/03-posts-design.css', v=app_build_id) }}">

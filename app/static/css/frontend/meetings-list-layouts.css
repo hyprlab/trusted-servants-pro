@@ -1,0 +1,805 @@
+/* ===== Sidebar layout =====
+   Two-column shell: 240px sticky rail on the left, fluid card grid on
+   the right. Below 900px the rail collapses into a horizontal scroll
+   strip pinned to the top of the section. */
+.fe-mlist-sidebar .fe-mlist-shell { display: block; }
+.fe-mlist-sidebar .fe-mlist-grid {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.fe-mlist-rail-inner {
+  /* Sticky position only — no card chrome. The rail sits flush against
+     the page background (the .fe-mlist surface) so the day pills read
+     as inline navigation, not a contained widget. Padding is dropped
+     too so the pills align with the page's left edge. */
+  position: sticky; top: 96px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+/* Live search input above the day pills in the sidebar rail.
+   Reuses the directory layout's `.fe-mlist-search` chrome (icon +
+   border + focus tint) but adds a small `kbd` chip on the right
+   showing the keyboard shortcut, and tightens the padding so the
+   input fits cleanly above the day list. */
+.fe-mlist-rail-search {
+  margin-bottom: 12px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  position: relative;
+}
+.fe-mlist-rail-search input {
+  /* Reset the directory toolbar variant's full-width look + add
+     space on the right for the kbd chip. */
+  width: 100%;
+  padding: 9px 44px 9px 38px;
+  background: rgba(15, 23, 42, 0.04);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  color: inherit;
+  box-sizing: border-box;
+}
+.fe-mlist-rail-search input::placeholder {
+  color: color-mix(in srgb, currentColor 50%, transparent);
+}
+.fe-mlist-rail-search input:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.92);
+  border-color: color-mix(in srgb, var(--fe-accent, #3b82f6) 50%, transparent);
+}
+.fe-mlist-rail-search .fe-mlist-search-icon {
+  position: absolute;
+  left: 12px; top: 50%; transform: translateY(-50%);
+  width: 18px; height: 18px;
+  color: color-mix(in srgb, currentColor 50%, transparent);
+  pointer-events: none;
+}
+.fe-mlist-rail-search .fe-mlist-search-icon .icon { width: 18px; height: 18px; }
+.fe-mlist-search-kbd {
+  position: absolute;
+  right: 10px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 22px; height: 22px;
+  padding: 0 6px; border-radius: 6px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.78rem; font-weight: 600;
+  background: rgba(15, 23, 42, 0.08);
+  color: color-mix(in srgb, currentColor 60%, transparent);
+  pointer-events: none;
+}
+.fe-mlist-rail-search input:focus ~ .fe-mlist-search-kbd {
+  opacity: 0;
+}
+html[data-theme="dark"] .fe-mlist-rail-search input,
+body.fe-frontend-force-dark .fe-mlist-rail-search input {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--fe-text-dark-active, #f1f5f9);
+}
+html[data-theme="dark"] .fe-mlist-rail-search input:focus,
+body.fe-frontend-force-dark .fe-mlist-rail-search input:focus {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: var(--fe-dm-border-hover, rgba(122, 163, 255, 0.55));
+}
+html[data-theme="dark"] .fe-mlist-search-kbd,
+body.fe-frontend-force-dark .fe-mlist-search-kbd {
+  background: rgba(255, 255, 255, 0.10);
+}
+@media (max-width: 900px) {
+  .fe-mlist-rail-search { margin-bottom: 10px; }
+}
+
+.fe-mlist-day-list { list-style: none; margin: 0; padding: 0; }
+.fe-mlist-day-list > li + li { margin-top: 4px; }
+/* "Filter by day" section label — sits as the 2nd item in the list,
+   styled like an eyebrow heading rather than a button. The divider
+   line is its top border so "All meetings" anchors the top of the
+   rail and the day pills group beneath the label. */
+.fe-mlist-rail-section {
+  margin-top: 14px;
+  padding: 12px 12px 4px;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: color-mix(in srgb, currentColor 55%, transparent);
+  pointer-events: none;
+}
+.fe-mlist-day-pill {
+  width: 100%;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 9px 12px;
+  background: transparent; border: 1px solid transparent; border-radius: 10px;
+  color: inherit; font-size: 0.92rem; font-weight: 500;
+  cursor: pointer; transition: background 120ms ease, border-color 120ms ease;
+}
+.fe-mlist-day-pill:hover {
+  background: color-mix(in srgb, var(--fe-accent, #3b82f6) 7%, transparent);
+}
+.fe-mlist-day-pill.is-active {
+  background: color-mix(in srgb, var(--fe-accent, #3b82f6) 14%, transparent);
+  border-color: color-mix(in srgb, var(--fe-accent, #3b82f6) 32%, transparent);
+}
+.fe-mlist-day-count {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem; font-weight: 600;
+  padding: 1px 8px; border-radius: 999px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.fe-mlist-day-pill.is-active .fe-mlist-day-count {
+  background: color-mix(in srgb, var(--fe-accent, #3b82f6) 28%, transparent);
+}
+
+/* Admin-curated rail links — sit BELOW the day-pill list under a
+   divider line. Each row is a flush left → right layout with the
+   trailing icon (chevron-right for internal, external-link for
+   external) sitting against the right edge. Same hover language as
+   the day pills so the rail reads as one coherent column. */
+.fe-mlist-link-list {
+  list-style: none; margin: 14px 0 0; padding: 12px 0 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+.fe-mlist-link-list > li + li { margin-top: 4px; }
+/* Selectors prefixed with `.fe-page` / `.frontend-body` so the rest
+   AND hover rules win over the global `.fe-page a` + `.fe-page a:hover`
+   block (specificity 0,2,1) — without the prefix our rules are 0,2,0
+   and lose, so the link picks up the body link colour at rest and a
+   colour-shift + underline on hover. */
+.fe-page .fe-mlist-rail-link,
+.frontend-body .fe-mlist-rail-link {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 9px 12px;
+  border: 1px solid transparent; border-radius: 10px;
+  color: inherit; text-decoration: none;
+  font-size: 0.92rem; font-weight: 500;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.fe-page .fe-mlist-rail-link:hover,
+.fe-page .fe-mlist-rail-link:focus,
+.fe-page .fe-mlist-rail-link:focus-visible,
+.frontend-body .fe-mlist-rail-link:hover,
+.frontend-body .fe-mlist-rail-link:focus,
+.frontend-body .fe-mlist-rail-link:focus-visible {
+  background: color-mix(in srgb, var(--fe-accent, #3b82f6) 7%, transparent);
+  color: inherit;
+  text-decoration: none;
+}
+.fe-mlist-rail-link-label {
+  flex: 1 1 auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.fe-mlist-rail-link-icon {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: color-mix(in srgb, currentColor 55%, transparent);
+  transition: color 120ms ease;
+}
+.fe-mlist-rail-link-icon .icon { width: 16px; height: 16px; }
+.fe-mlist-rail-link:hover .fe-mlist-rail-link-icon {
+  color: inherit;
+}
+
+.fe-mlist-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+}
+
+/* Sidebar layout — meetings group under day-of-week headings, sorted
+   chronologically within each day. Each card is rendered in 3-column
+   mode: logo / info / actions. Picking a single day from the rail
+   hides the other day sections. Below 900px the 3 columns stack
+   vertically so each panel still gets full width on phones. */
+.fe-mlist-day-section + .fe-mlist-day-section { margin-top: 32px; }
+.fe-mlist-day-section[hidden] { display: none !important; }
+
+/* Single-day mode — when the rail is filtered to one day, the JS adds
+   .is-single-day on the results column. Drop the day heading + its
+   trailing margin so cards line up flush with the top of the rail.
+   The active day pill in the sidebar already tells the visitor what
+   they're looking at. */
+.fe-mlist-main.is-single-day .fe-mlist-day-section-heading { display: none; }
+.fe-mlist-main.is-single-day .fe-mlist-day-section { margin-top: 0; }
+
+/* Entrance animation — when the rail filter changes, the JS adds
+   .is-entering on every now-visible card with a per-card stagger
+   exposed via --fe-card-stagger. Cards slide in from the right, one
+   after another, settling into place. The class is stripped on
+   animationend so the card sits at its rest state (no permanent
+   transform, no layout shift) and the next click can replay it. */
+@keyframes fe-mlist-card-in {
+  from { opacity: 0; transform: translate3d(60px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.fe-mlist-card.is-entering,
+.fe-library-item.is-entering,
+.fe-events-archive-card-wrap.is-entering,
+.fe-events-card.is-entering,
+.fe-announcements-card.is-entering {
+  animation: fe-mlist-card-in 720ms cubic-bezier(.18,.74,.3,1) both;
+  animation-delay: var(--fe-card-stagger, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fe-mlist-card.is-entering,
+  .fe-library-item.is-entering,
+  .fe-events-archive-card-wrap.is-entering,
+  .fe-events-card.is-entering,
+  .fe-announcements-card.is-entering { animation: none; }
+}
+.fe-mlist-day-section-heading {
+  display: flex; align-items: baseline; gap: 14px;
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  font-family: var(--fe-font-heading, sans-serif);
+  font-size: 1.4rem; font-weight: 600;
+}
+.fe-mlist-day-section-count {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem; font-weight: 600;
+  padding: 2px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--fe-accent, #3b82f6) 16%, transparent);
+  color: color-mix(in srgb, var(--fe-accent, #3b82f6) 95%, currentColor);
+}
+.fe-mlist-day-section-empty { margin: 0; padding: 12px 0; }
+
+/* 3-column card (.fe-mlist-card.is-3col) — only used by the day-grouped
+   sidebar layout. Logo column is fixed at 180px (wraps to full-width
+   stack on mobile); info column grows to fill; actions column has a
+   minimum width so credentials + buttons stay readable. */
+.fe-mlist-card.is-3col {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) minmax(220px, 290px);
+  gap: 28px;
+  align-items: start;
+  padding: 24px 28px;
+  flex-direction: initial; /* override the base flex/column declaration */
+  /* Cap reading width — past ~1180px the info column starts to feel
+     too wide and the actions column drifts far from the eye. */
+  max-width: 1180px;
+}
+.fe-mlist-card.is-3col.has-logo,
+.fe-mlist-card.is-3col:not(.has-logo) { padding-right: 28px; }
+
+.fe-mlist-card-col {
+  min-width: 0;
+  display: flex; flex-direction: column;
+  gap: 12px;
+}
+
+/* ── Column 1 — Logo */
+.fe-mlist-card-col-logo {
+  width: 180px; height: 180px;
+  align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--fe-accent, #3b82f6) 6%, transparent);
+  border-radius: 14px;
+  padding: 12px;
+}
+.fe-mlist-card-col-logo img {
+  width: 100%; height: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+}
+/* Soft accent gradient for the placeholder when no logo uploaded — keeps
+   the column the same size + texture so heights stay consistent. */
+.fe-mlist-card.is-3col:not(.has-logo) .fe-mlist-card-col-logo {
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--fe-accent, #3b82f6) 18%, transparent),
+    color-mix(in srgb, var(--fe-accent, #3b82f6) 6%, transparent));
+}
+
+/* ── Column 2 — info */
+.fe-mlist-card.is-3col .fe-mlist-card-col-info { gap: 10px; }
+.fe-mlist-card.is-3col .fe-mlist-card-name {
+  margin: 2px 0 6px;
+  font-size: 1.6rem; line-height: 1.2;
+  font-weight: 600;
+}
+
+/* Times grid — Starts / Ends / Opens stacked vertically with a tiny
+   label above each value. The duration chip floats inline at the end
+   of the row, aligned with the time values. */
+.fe-mlist-card-times {
+  display: flex; flex-wrap: wrap;
+  gap: 18px 28px;
+  margin: 0;
+}
+.fe-mlist-card-times-cell { display: flex; flex-direction: column; gap: 2px; }
+.fe-mlist-card-times-cell dt {
+  font-size: 0.72rem; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: color-mix(in srgb, currentColor 55%, transparent);
+}
+.fe-mlist-card-times-cell dd {
+  margin: 0;
+  font-family: var(--fe-font-heading, sans-serif);
+  font-size: 1.05rem; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.fe-mlist-card-times-cell-dur { justify-content: flex-end; }
+.fe-mlist-card-dur-chip {
+  display: inline-flex; align-items: center;
+  padding: 4px 10px;
+  font-size: 0.78rem; font-weight: 600;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fe-accent, #3b82f6) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fe-accent, #3b82f6) 32%, transparent);
+}
+
+.fe-mlist-card-also { margin: 0; }
+.fe-mlist-card-also-day { white-space: nowrap; }
+
+.fe-mlist-card.is-3col .fe-mlist-card-desc {
+  margin: 0; font-size: 0.95rem; line-height: 1.55;
+}
+
+/* ── Column 3 — actions */
+.fe-mlist-card.is-3col .fe-mlist-card-col-actions {
+  gap: 14px;
+  padding-left: 22px;
+  border-left: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  /* Override the grid's `align-items: start` for this one column so it
+     stretches to the row's full height — which makes the divider line
+     run from the card's top padding all the way to the bottom padding
+     instead of stopping at the actions content height. */
+  align-self: stretch;
+}
+/* Location pane at the top of the actions column (in-person + hybrid).
+   Plain text stack — no icon — so the name + address read as
+   straightforward where-to-go info. */
+.fe-mlist-card-loc {
+  display: flex; flex-direction: column; gap: 2px;
+  margin: 0;
+  min-width: 0;
+}
+.fe-mlist-card-loc-name {
+  font-weight: 600; font-size: 0.95rem; color: inherit;
+  word-wrap: break-word;
+}
+.fe-mlist-card-loc-line {
+  font-size: 0.85rem;
+  color: color-mix(in srgb, currentColor 65%, transparent);
+}
+
+/* Per-platform conferencing block (Zoom / Google Meet / Teams) in the
+   3-column card — a small platform label above its credentials. */
+.fe-mlist-card-conf { display: flex; flex-direction: column; gap: 6px; }
+.fe-mlist-card-conf + .fe-mlist-card-conf { margin-top: 10px; }
+.fe-mlist-card-conf-label {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.78rem; font-weight: 700;
+}
+.fe-mlist-card-conf-label svg { width: 15px; height: 15px; }
+.fe-mlist-card-zoom-creds {
+  margin: 0;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.fe-mlist-card-zoom-creds > div { display: flex; flex-direction: column; gap: 2px; }
+.fe-mlist-card-zoom-creds dt {
+  font-size: 0.72rem; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: color-mix(in srgb, currentColor 55%, transparent);
+}
+.fe-mlist-card-zoom-creds dd { margin: 0; }
+.fe-mlist-card-zoom-creds code {
+  display: inline-block;
+  padding: 4px 10px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.92rem;
+  background: rgba(15, 23, 42, 0.06);
+  border-radius: 6px;
+  letter-spacing: 0.02em;
+}
+
+/* Click-to-copy chip — wraps the credential <code> + a copy icon in a
+   single button. Resets the default <button> styling so the chip
+   looks like a regular cred line, then nudges the surface on hover
+   to advertise the click target. The .is-copied state (added by
+   _copy_script.html for ~1.4s after a successful clipboard write)
+   flashes the chip green. */
+.fe-copy-btn.fe-mlist-copy {
+  /* Reset every property the base .fe-copy-btn (28×28 icon button) bakes
+     in — this chip is text-shaped, not a square button. */
+  position: relative;
+  display: inline-flex; align-items: center; gap: 8px;
+  width: auto; height: auto;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit; color: inherit;
+  transition: transform 120ms ease;
+}
+/* "Copied!" confirmation tooltip — rendered as a ::after pseudo on the
+   chip when the JS adds .is-copied. Floats above the chip, fades in
+   then out over the same 1.4 s window the chip's green flash uses, and
+   carries a small downward-pointing arrow rendered via ::before so the
+   pill clearly attaches to the button it confirms. pointer-events:
+   none so the tooltip never intercepts clicks. */
+.fe-copy-btn.fe-mlist-copy.is-copied::after {
+  content: "Copied!";
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 0.78rem; font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.32);
+  animation: fe-copy-tooltip 1400ms ease-out forwards;
+  z-index: 5;
+}
+.fe-copy-btn.fe-mlist-copy.is-copied::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  width: 0; height: 0;
+  border: 5px solid transparent;
+  border-top-color: #16a34a;
+  pointer-events: none;
+  animation: fe-copy-tooltip-arrow 1400ms ease-out forwards;
+  z-index: 5;
+}
+@keyframes fe-copy-tooltip {
+  0%   { opacity: 0; transform: translate(-50%, 4px); }
+  12%, 78% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -4px); }
+}
+@keyframes fe-copy-tooltip-arrow {
+  0%   { opacity: 0; transform: translate(-50%, 4px); }
+  12%, 78% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fe-copy-btn.fe-mlist-copy.is-copied::after,
+  .fe-copy-btn.fe-mlist-copy.is-copied::before {
+    animation: none; opacity: 1;
+    transform: translateX(-50%);
+  }
+}
+.fe-copy-btn.fe-mlist-copy code { transition: background 120ms ease; }
+.fe-copy-btn.fe-mlist-copy:hover code,
+.fe-copy-btn.fe-mlist-copy:focus-visible code {
+  background: rgba(15, 23, 42, 0.12);
+}
+.fe-mlist-copy-icon {
+  display: inline-flex;
+  width: 14px; height: 14px;
+  color: color-mix(in srgb, currentColor 50%, transparent);
+  transition: color 120ms ease, transform 120ms ease;
+}
+.fe-mlist-copy-icon .icon { width: 14px; height: 14px; }
+.fe-copy-btn.fe-mlist-copy:hover .fe-mlist-copy-icon {
+  color: var(--fe-accent, #3b82f6);
+  transform: scale(1.05);
+}
+.fe-copy-btn.fe-mlist-copy.is-copied {
+  /* Base .fe-copy-btn.is-copied paints the whole button green; the chip
+     keeps its transparent surface and lets only the inner code +
+     icon flash green for a more subtle confirmation. */
+  background: transparent;
+  color: inherit;
+  border-color: transparent;
+}
+.fe-copy-btn.fe-mlist-copy.is-copied code {
+  background: color-mix(in srgb, #16a34a 22%, transparent);
+  color: #166534;
+}
+.fe-copy-btn.fe-mlist-copy.is-copied .fe-mlist-copy-icon { color: #16a34a; }
+html[data-theme="dark"] .fe-copy-btn.fe-mlist-copy:hover code,
+html[data-theme="dark"] .fe-copy-btn.fe-mlist-copy:focus-visible code {
+  background: rgba(255, 255, 255, 0.16);
+}
+html[data-theme="dark"] .fe-copy-btn.fe-mlist-copy.is-copied code { color: #bbf7d0; }
+
+.fe-mlist-card-action-stack {
+  display: flex; flex-direction: column;
+  gap: 8px; margin-top: auto;
+}
+.fe-mlist-card-action-stack .fe-btn {
+  width: 100%;
+  text-align: center;
+  padding: 9px 14px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+/* Drop the global drop-shadow + hover lift on the Join Zoom button —
+   inside the action column it sits next to a ghost button + a copy
+   chip, where the lift makes the panel feel jumpy on hover. */
+.fe-mlist-card-action-stack .fe-btn-primary,
+.fe-mlist-card-action-stack .fe-btn-primary:hover {
+  box-shadow: none;
+  transform: none;
+}
+.fe-mlist-card.is-3col .fe-mlist-card-permalink {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 0.85rem; font-weight: 500;
+  color: color-mix(in srgb, currentColor 65%, transparent);
+  text-decoration: none;
+}
+.fe-mlist-card.is-3col .fe-mlist-card-permalink:hover {
+  color: var(--fe-color-link-hover, var(--fe-color-link, var(--fe-accent)));
+}
+
+@media (max-width: 900px) {
+  .fe-mlist-card.is-3col {
+    grid-template-columns: 1fr;
+    gap: 18px; padding: 20px;
+  }
+  .fe-mlist-card-col-logo {
+    width: 100%; height: 200px;
+  }
+  .fe-mlist-card.is-3col .fe-mlist-card-col-actions {
+    padding-left: 0; padding-top: 18px;
+    border-left: none;
+    border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  }
+  .fe-mlist-card.is-3col .fe-mlist-card-name { font-size: 1.4rem; }
+}
+
+.fe-mlist-card-stack {
+  display: flex; flex-direction: column;
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  /* `minmax(0, 1fr)` so the grid column actually constrains its width
+     to the viewport — bare `1fr` defaults to `minmax(auto, 1fr)` and
+     would let the rail's flex chip row stretch the column past the
+     screen edge, dragging the whole page into a horizontal scroll. */
+  .fe-mlist-sidebar .fe-mlist-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  /* Grid items inherit `min-width: auto`. Force it to 0 so the rail
+     can shrink to its column width even when its flex children would
+     otherwise puff it up. */
+  .fe-mlist-rail { min-width: 0; }
+  .fe-mlist-rail-inner {
+    position: sticky; top: 64px;
+    padding: 0;
+    /* Defensively clip any horizontal overflow at the panel boundary —
+       the inner day-list is the actual scroller, the panel itself
+       should never propagate width past its grid cell. */
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  /* Swipeable day-pill row. Scroll snap + smooth iOS scrolling +
+     hidden scrollbar so the bar reads as a chip strip rather than a
+     scroll container. The right-edge fade is a visual hint that
+     there's more content past the visible chips. */
+  .fe-mlist-day-list {
+    display: flex; flex-wrap: nowrap;
+    gap: 8px; overflow-x: auto;
+    margin: 0; padding: 4px 0;
+    min-width: 0;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;        /* Firefox */
+    -ms-overflow-style: none;     /* old Edge */
+    /* Soft fade on both edges so the chip strip clearly affords a
+       horizontal swipe. Mask is a black gradient, so opaque in the
+       middle, transparent at the edges. */
+    -webkit-mask-image: linear-gradient(to right,
+      transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+    mask-image: linear-gradient(to right,
+      transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  }
+  .fe-mlist-day-list::-webkit-scrollbar { display: none; }
+  .fe-mlist-day-list > li { flex: 0 0 auto; margin: 0; scroll-snap-align: start; }
+  /* Cancel the desktop vertical-stack margin (`li + li { margin-top: 4px }`)
+     on the horizontal mobile strip — without this every chip past the
+     first sits 4 px lower than the All-meetings + Sunday chips because
+     the `+` rule wins specificity over the bare `li` rule above. */
+  .fe-mlist-day-list > li + li { margin-top: 0; }
+  /* On mobile the rail is a horizontal scroller. The section label
+     would clutter the chip row, so hide it and put a vertical
+     divider between the "All" chip and the first day chip instead. */
+  .fe-mlist-rail-section { display: none; }
+  .fe-mlist-day-list > li:nth-child(3) {
+    margin: 0 0 0 10px; padding: 0 0 0 10px;
+    border-top: none;
+    border-left: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  }
+  .fe-mlist-day-pill { width: auto; padding: 7px 12px; white-space: nowrap; }
+}
+
+/* ===== Directory layout =====
+   Sticky search/filter toolbar + single-column dense rows. The rows
+   use the dense card variant so even with all info inline they stay
+   compact enough that 20+ meetings fit on a screen of scrolling. */
+.fe-mlist-toolbar {
+  position: sticky; top: 64px; z-index: 5;
+  display: flex; flex-direction: column; gap: 10px;
+  margin-bottom: 24px; padding: 14px;
+  background: var(--fe-bg, #fff);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 14px;
+  backdrop-filter: blur(6px);
+}
+.fe-mlist-search {
+  position: relative;
+  display: flex; align-items: center;
+}
+.fe-mlist-search-icon {
+  position: absolute; left: 14px;
+  width: 18px; height: 18px;
+  color: color-mix(in srgb, currentColor 50%, transparent);
+  pointer-events: none;
+}
+.fe-mlist-search-icon .icon { width: 18px; height: 18px; }
+.fe-mlist-search input {
+  width: 100%;
+  padding: 10px 14px 10px 42px;
+  background: rgba(15, 23, 42, 0.04);
+  border: 1px solid transparent; border-radius: 10px;
+  font: inherit; color: inherit;
+}
+.fe-mlist-search input:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.96);
+  border-color: color-mix(in srgb, var(--fe-accent, #3b82f6) 50%, transparent);
+}
+.fe-mlist-toolbar-row {
+  display: flex; flex-wrap: wrap; gap: 14px 24px;
+  align-items: center;
+}
+.fe-mlist-toolbar-group {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.fe-mlist-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 6px 12px; border-radius: 999px;
+  background: rgba(15, 23, 42, 0.05);
+  border: 1px solid transparent;
+  color: inherit; font-size: 0.825rem; font-weight: 500;
+  cursor: pointer; transition: background 120ms ease, border-color 120ms ease;
+}
+.fe-mlist-chip:hover { background: rgba(15, 23, 42, 0.1); }
+.fe-mlist-chip.is-active {
+  background: color-mix(in srgb, var(--fe-accent, #3b82f6) 18%, transparent);
+  border-color: color-mix(in srgb, var(--fe-accent, #3b82f6) 42%, transparent);
+}
+.fe-mlist-chip-count {
+  font-size: 0.72rem; font-weight: 600;
+  padding: 0 6px; border-radius: 999px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.fe-mlist-rows {
+  display: flex; flex-direction: column; gap: 10px;
+}
+/* Force the dense look in directory rows even when the partial caller
+   didn't pass `dense=true` (we set it via host context but back this
+   up for safety). */
+.fe-mlist-directory .fe-mlist-rows .fe-mlist-card { padding: 16px 18px; }
+@media (max-width: 600px) {
+  .fe-mlist-toolbar { padding: 10px; }
+  .fe-mlist-toolbar-row { gap: 8px; }
+}
+
+/* ===== Week-board layout =====
+   Seven equal columns on desktop. Each column header carries the day
+   name + a count chip; the body is a vertical stack of dense cards.
+   Below 900px the column row turns into a horizontal swipe deck and
+   each column snaps to the viewport edge. The mobile chip bar above
+   the deck navigates between days. */
+.fe-mlist-weekboard .fe-mlist-week-deck {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.fe-mlist-week-col {
+  display: flex; flex-direction: column;
+  gap: 10px; padding: 12px;
+  background: var(--fe-panel-soft, rgba(255,255,255,0.7));
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 14px;
+  min-height: 220px;
+}
+.fe-mlist-week-col-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 6px; padding-bottom: 8px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+.fe-mlist-week-col-head h2 {
+  margin: 0;
+  font-size: 0.95rem; font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.fe-mlist-week-col-count {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem; font-weight: 600;
+  padding: 1px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--fe-accent, #3b82f6) 16%, transparent);
+}
+.fe-mlist-week-col-empty { margin: 6px 0 0; }
+.fe-mlist-week-col-stack {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.fe-mlist-week-mobilebar {
+  display: none;
+  gap: 6px; flex-wrap: nowrap;
+  margin-bottom: 14px; padding: 8px;
+  background: rgba(15, 23, 42, 0.04);
+  border-radius: 12px;
+  overflow-x: auto;
+}
+@media (max-width: 900px) {
+  .fe-mlist-weekboard .fe-mlist-week-deck {
+    display: flex;
+    grid-template-columns: none;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 8px;
+    margin-right: -16px; padding-right: 16px; /* let the last col clear the gutter */
+  }
+  .fe-mlist-week-col {
+    flex: 0 0 88%;
+    scroll-snap-align: start;
+    min-height: 0;
+  }
+  .fe-mlist-week-mobilebar {
+    display: flex; position: sticky; top: 64px; z-index: 4;
+  }
+}
+
+/* ===== Dark theme — meetings list =====
+   The page background swaps to a deep slate that mirrors the rest of
+   the dark-mode chrome; the cards + rail go translucent-light so they
+   still read as elevated panels rather than disappearing into the bg. */
+html[data-theme="dark"] .fe-mlist,
+body.fe-frontend-force-dark .fe-mlist { background: #0b1026; }
+/* Join Zoom button — mirrors the dark-mode treatment used on the
+   homepage Upcoming Meetings card so the directory's primary CTA
+   reads the same in both places. Deep-navy fill + soft indigo text
+   on rest, brighter blue on hover. The subtle drop-shadow only
+   appears in dark mode (light mode keeps the flat look). */
+html[data-theme="dark"] .fe-mlist-card-action-stack .fe-btn-primary,
+body.fe-frontend-force-dark .fe-mlist-card-action-stack .fe-btn-primary {
+  background: #1e3a8a; color: #e0e7ff; border-color: transparent;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="dark"] .fe-mlist-card-action-stack .fe-btn-primary:hover,
+body.fe-frontend-force-dark .fe-mlist-card-action-stack .fe-btn-primary:hover {
+  background: #2747a3; color: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+/* Duplicate of the earlier `.fe-mlist-card` dark-mode rule kept in
+   the cascade because rules further down in this file would
+   otherwise win and reintroduce the translucent fill. Tracks the
+   Primary-card dark tokens so admin re-tints from Site → Design →
+   Card styles → Primary card → Background (dark) land here too. */
+html[data-theme="dark"] .fe-mlist-card,
+body.fe-frontend-force-dark .fe-mlist-card {
+  background: var(--fe-color-card-primary-bg-dark, #131a33);
+  border-color: var(--fe-color-card-primary-border-dark, #1f2a44);
+}
+/* Dark-mode hover border — brighten the meeting card's edge to the
+   same indigo tint the Pro Tips accordion uses on hover, so the
+   directory + Pro Tips share one hover treatment in dark mode. */
+html[data-theme="dark"] .fe-mlist-card:hover,
+body.fe-frontend-force-dark .fe-mlist-card:hover {
+  border-color: var(--fe-dm-border-hover, rgba(122, 163, 255, 0.4));
+}
+html[data-theme="dark"] .fe-mlist-toolbar,
+html[data-theme="dark"] .fe-mlist-week-col {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+html[data-theme="dark"] .fe-mlist-search input { background: rgba(255, 255, 255, 0.06); }
+html[data-theme="dark"] .fe-mlist-chip { background: rgba(255, 255, 255, 0.06); }
+

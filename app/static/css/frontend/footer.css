@@ -1,0 +1,541 @@
+/* ===== Footer — shared base =====
+   `position: relative; overflow: hidden` provides a positioning
+   context for the optional bg layers (frosty blob wrapper, particle
+   canvas, sinewave gradient img) inserted by the shared bg macro. */
+.fe-footer {
+  position: relative; overflow: hidden;
+  padding: 56px 0 36px; background: #fff;
+  border-top: 1px solid var(--fe-border);
+  color: var(--fe-ink);
+  /* Admin-tunable footer base font-size. The admin sets a percentage
+     (50-200) on the Footer settings card; the macro emits the
+     `--fe-footer-scale` CSS variable on this element. Descendant
+     text elements declare their font-size in `em` so they cascade
+     from this scaled base. Mobile media queries below cap how high
+     the scale can climb so a 200% setting doesn't blow out a phone. */
+  font-size: calc(1rem * var(--fe-footer-scale, 1));
+}
+@media (max-width: 980px) {
+  .fe-footer { font-size: calc(1rem * min(var(--fe-footer-scale, 1), 1.15)); }
+}
+@media (max-width: 600px) {
+  .fe-footer { font-size: calc(1rem * min(var(--fe-footer-scale, 1), 1)); }
+}
+/* Sinewave variant — fallback gradient before the JS paints the
+   sinewave SVG. Mirrors `.fe-hero-bg-sinewave` so the footer reuses
+   the hero's effect. */
+.fe-footer-bg-sinewave { background: linear-gradient(180deg, #16c2ba 0%, #5a1ce5 100%); }
+/* Mobile (≤ 720 px): the painter sets `background-size: 100% 100%`
+   inline (a stretch-fill that distorts the canvas-rendered sinewave
+   into a thin horizontal smear on narrow viewports). Override to
+   `cover` so the image keeps its aspect ratio and crops symmetrically
+   instead of stretching. `!important` is required to beat the inline
+   declaration; scope to the footer's sinewave class so the override
+   doesn't leak into other sinewave consumers (hero, login screen). */
+@media (max-width: 720px) {
+  .fe-footer-bg-sinewave {
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+  }
+}
+/* Footer inner content sits above the optional bg layers. */
+.fe-footer-inner {
+  display: block;
+  margin-left: auto; margin-right: auto;
+  position: relative; z-index: 2;
+}
+/* Effect overlays in the footer get clipped by the parent (overflow:
+   hidden above). Particles and blobs already use absolute positioning
+   from the shared hero CSS. */
+.fe-footer-bg-effects { z-index: 0; }
+.fe-footer-particles { z-index: 1; }
+/* Dynamic background (footer_bg_inner): a full-bleed layer under the
+   content. An always-dark footer paints the recipe's dark base in the
+   footer's own dark color, not the page's light one. */
+.fe-footer-dynbg,
+.fe-footer-dynbg > .fe-footer-dynbg-host {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+}
+.fe-footer-dynbg.fe-megamenu-force-dark { --fe-color-bg: var(--fe-color-footer-dark-bg, #0b1026); }
+.fe-footer-brand {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+}
+/* Stacked-layout variant centres the logo + tagline horizontally — the
+   stacked footer's outer wrapper applies this modifier. */
+.fe-footer-brand--center { align-items: center; text-align: center; }
+.fe-footer-logo { width: 44px; height: 44px; object-fit: contain; }
+.fe-footer-name { font-weight: 700; font-size: 1.0625em; letter-spacing: -0.01em; }
+.fe-footer-tagline { color: var(--fe-ink-muted); font-size: 0.875em; line-height: 1.5; margin-top: 2px; }
+.fe-footer-cols {
+  display: grid; gap: 32px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.fe-footer-col-title {
+  font-weight: 700; font-size: 0.78em; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--fe-ink-soft);
+  margin: 0 0 12px;
+}
+.fe-footer-link-list { list-style: none; padding: 0; margin: 0;
+  display: flex; flex-direction: column; gap: 6px; }
+.fe-footer-link-list a {
+  color: var(--fe-ink-muted); text-decoration: none; font-size: 0.9375em;
+  display: inline-block; padding: 2px 0;
+  transition: color 120ms ease;
+}
+.fe-footer-link-list a:hover { color: var(--fe-ink); text-decoration: underline; }
+
+.fe-footer-copy {
+  color: var(--fe-ink-soft); font-size: 0.8125em; line-height: 1.55;
+}
+.fe-footer-copy a { color: inherit; text-decoration: underline; transition: color 120ms ease; }
+/* Powered-by attribution link — rendered as a subtle pill chip whose
+   surface tint comes from the surrounding text colour (so it stays
+   legible in light, dark, and force-dark). Hover bumps the surface
+   alpha and pulls the text colour from the link design tokens. */
+.fe-footer-block-powered-by a {
+  display: inline-block;
+  padding: 2px 10px;
+  margin-left: 4px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: inherit;
+  line-height: 1.4;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.fe-footer-block-powered-by a:hover {
+  /* Text stays at the inherited rest colour (footer chrome paints
+     it white). Only the surface tint deepens; border stays the same
+     `currentColor` it was at rest. Matches the no-text-shift hover
+     pattern used by the `.fe-footer-admin-login` /
+     `.fe-footer-location-directions` pills. */
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.fe-footer-secondary-nav {
+  list-style: none; padding: 0; margin: 0;
+  display: flex; flex-wrap: wrap; gap: 6px 18px;
+}
+.fe-footer-secondary-nav a {
+  color: var(--fe-ink-soft); text-decoration: none; font-size: 0.8125em;
+  transition: color 120ms ease;
+}
+.fe-footer-secondary-nav a:hover { color: var(--fe-ink); text-decoration: underline; }
+
+.fe-footer-social {
+  list-style: none; padding: 0; margin: 0;
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.fe-footer-social a {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 999px;
+  background: var(--fe-panel-soft); color: var(--fe-ink-muted);
+  border: 1px solid var(--fe-border);
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+.fe-footer-social a:hover {
+  background: var(--fe-accent, var(--fe-ink));
+  color: #fff; border-color: transparent;
+  transform: translateY(-1px);
+}
+.fe-footer-social .icon { width: 18px; height: 18px; }
+
+.fe-footer-bottom {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 18px; flex-wrap: wrap;
+  margin-top: 32px; padding-top: 24px;
+  border-top: 1px solid var(--fe-border);
+}
+
+/* ----- Classic variant ----- */
+.fe-footer-classic .fe-footer-classic-grid {
+  display: grid; gap: 28px 36px; align-items: start;
+  grid-template-columns: minmax(220px, 1.1fr) 2fr auto;
+}
+.fe-footer-classic .fe-footer-copy { text-align: right; }
+@media (max-width: 880px) {
+  .fe-footer-classic .fe-footer-classic-grid { grid-template-columns: 1fr; }
+  .fe-footer-classic .fe-footer-copy { text-align: left; }
+}
+
+/* ----- Minimal variant — single line ----- */
+.fe-footer-minimal { padding: 22px 0; }
+.fe-footer-minimal .fe-footer-minimal-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+}
+
+/* ----- Stacked variant — centered ----- */
+.fe-footer-stacked { text-align: center; }
+.fe-footer-stacked .fe-footer-brand--center {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  margin: 0 auto 36px;
+}
+.fe-footer-stacked .fe-footer-cols--center {
+  margin: 0 auto 32px; max-width: 880px;
+  text-align: left;
+}
+.fe-footer-stacked .fe-footer-cols--center .fe-footer-col {
+  text-align: center;
+}
+.fe-footer-stacked .fe-footer-cols--center .fe-footer-link-list { align-items: center; }
+.fe-footer-stacked .fe-footer-social--center { justify-content: center; margin: 0 auto 24px; }
+.fe-footer-stacked .fe-footer-bottom--center {
+  flex-direction: column; gap: 8px; text-align: center;
+}
+.fe-footer-stacked .fe-footer-bottom--center .fe-footer-secondary-nav { justify-content: center; }
+
+/* ----- Meeting locations block (used inside custom layouts) -----
+   Cards use a frosted-glass surface (translucent bg + backdrop-blur)
+   so they sit gracefully over any footer bg style — solid, gradient,
+   sinewave, or frosty blobs all show through tinted by the card's
+   surface alpha. The whole card transforms on hover regardless of
+   whether a link is attached; the stretched-link <a> covers the card
+   when one is set, while the inline "Get directions" button stays
+   above it via a higher z-index. */
+.fe-footer-locations-heading {
+  font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-weight: 700; font-size: 1.0625em; letter-spacing: 0;
+  /* Inherit from the surrounding footer so the heading colour tracks
+     the dark / force-dark / light cascade — explicit colour here would
+     leave it black on a forced-dark footer. */
+  color: inherit;
+  margin: 0 0 14px;
+}
+.fe-footer-locations-grid {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.fe-footer-location-card {
+  position: relative;
+  display: flex; gap: 12px;
+  padding: 16px 18px; border-radius: 12px;
+  /* Default (light page, light footer): a soft dark tint on the white
+     footer reads as a faintly raised card. Dark / force-dark below
+     swap the surface to a darker, opaque-ish navy so the card stands
+     out against the dark footer instead of being a near-transparent
+     ghost. */
+  background: rgba(15, 23, 42, 0.04);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  text-decoration: none;
+  transition: background 140ms ease, border-color 140ms ease,
+              transform 140ms ease, box-shadow 140ms ease;
+}
+.fe-footer-location-card:hover {
+  background: rgba(15, 23, 42, 0.07);
+  border-color: color-mix(in srgb, var(--fe-accent, #0f172a) 45%, transparent);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+}
+/* Stretched link — covers the card so the entire surface is clickable
+   when a `url` is set. z-index 1 keeps it below the body content on
+   the stacking layer so inline links (Get directions) remain
+   interactive at z-index 2. */
+.fe-footer-location-card-link {
+  position: absolute; inset: 0; z-index: 1;
+  border-radius: inherit;
+}
+.fe-footer-location-icon {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 10px;
+  background: color-mix(in srgb, var(--fe-accent, var(--fe-ink)) 16%, transparent);
+  color: var(--fe-accent, var(--fe-ink));
+}
+.fe-footer-location-icon .icon { width: 18px; height: 18px; }
+.fe-footer-location-body {
+  position: relative; z-index: 2;
+  flex: 1; min-width: 0;
+  /* Flex column lets the directions pill push to the bottom via
+     `margin-top: auto`, so cards in the same row line up their CTA
+     evenly even when their address / note copy is uneven heights. */
+  display: flex; flex-direction: column;
+}
+/* Guarantee 1rem of breathing room between whatever sits directly
+   above the directions pill (note / website / address) and the pill
+   itself. `:has(+ ...)` matches any element followed by the pill, so
+   the spacing rule rides whichever element happens to be the last
+   non-pill child. Combined with `margin-top: auto` on the pill, the
+   1rem is the minimum gap; tall cards still push the pill further
+   down via the auto margin. */
+.fe-footer-location-body > *:has(+ .fe-footer-location-directions) {
+  margin-bottom: 1rem;
+}
+.fe-footer-location-name {
+  font-weight: 700; font-size: 0.95em; letter-spacing: 0;
+  color: var(--fe-ink); margin-bottom: 6px;
+}
+.fe-footer-location-addr {
+  font-size: 0.9375em; color: var(--fe-ink-muted); line-height: 1.5;
+}
+.fe-footer-location-note {
+  margin-top: 6px; font-size: 0.8125em; color: var(--fe-ink-soft);
+  font-style: italic;
+}
+/* Website link — italicized URL with a trailing right-arrow that
+   signals "this leaves the site". Sits above the directions pill,
+   z-index above the card's stretched link so the click goes here.
+   Inherits colour from the surrounding text cascade so it adapts to
+   light/dark/force-dark. Hover tints to the design-token link colour. */
+.fe-footer-location-website {
+  position: relative; z-index: 2;
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-top: 6px; font-size: 0.8125em; font-style: italic;
+  /* Inherit so the URL link tracks whatever the card's body text
+     resolves to in light / dark / force-dark — visually it reads as
+     a continuation of the address/note copy until hover. */
+  color: inherit;
+  text-decoration: none;
+  align-self: flex-start;
+  transition: color 120ms ease;
+}
+.fe-footer-location-website-arrow {
+  font-style: normal; font-weight: 600;
+  transition: transform 120ms ease;
+}
+.fe-footer-location-website:hover,
+.fe-footer-location-website:focus-visible {
+  color: var(--fe-color-link-hover, var(--fe-color-link, var(--fe-color-brand, var(--fe-accent))));
+  text-decoration: underline;
+}
+.fe-footer-location-website:hover .fe-footer-location-website-arrow,
+.fe-footer-location-website:focus-visible .fe-footer-location-website-arrow {
+  transform: translateX(2px);
+}
+.fe-footer-location-note p { margin: 0 0 0.4em; }
+.fe-footer-location-note p:last-child { margin: 0; }
+.fe-footer-location-note a { color: inherit; text-decoration: underline; }
+.fe-footer-location-note a:hover {
+  color: var(--fe-color-link-hover, var(--fe-color-link, var(--fe-color-brand, var(--fe-accent))));
+}
+/* Get directions — pill button. Always shows its surface + border
+   (so it reads as a tappable button at rest, not just on hover); the
+   stacking layer keeps it above the card's stretched link
+   (z-index 2 vs 1) so clicking it doesn't trigger the card-link
+   navigation. Hover only nudges the colour — no underline ever.
+   `.fe-footer-admin-login` shares the same pill recipe so the admin-
+   login footer block reads identically — `margin-top:auto` is a no-op
+   outside the meeting-location card flex column, so the pill simply
+   sits inline in its footer column. */
+.fe-footer-location-directions,
+.fe-footer-admin-login {
+  position: relative; z-index: 2;
+  display: inline-flex; align-items: center; gap: 6px;
+  /* margin-top: auto pushes this pill to the bottom of the flex
+     column body, so every card's CTA aligns evenly across the row.
+     The 1rem floor between this pill and the previous sibling is
+     enforced by the `*:has(+ .fe-footer-location-directions)` rule
+     on `.fe-footer-location-body` above. */
+  margin-top: auto; padding: 6px 12px; border-radius: 999px;
+  /* align-self keeps the pill from stretching the full body width. */
+  align-self: flex-start;
+  font-size: 0.8125em; font-weight: 600;
+  color: inherit; text-decoration: none;
+  background: color-mix(in srgb, var(--fe-accent, var(--fe-ink)) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fe-accent, var(--fe-ink)) 50%, transparent);
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.fe-footer-location-directions .icon,
+.fe-footer-admin-login .icon { width: 13px; height: 13px; }
+.fe-footer-location-directions:hover,
+.fe-footer-location-directions:focus-visible,
+.fe-footer-admin-login:hover,
+.fe-footer-admin-login:focus-visible {
+  background: color-mix(in srgb, var(--fe-accent, var(--fe-ink)) 28%, transparent);
+  border-color: color-mix(in srgb, var(--fe-accent, var(--fe-ink)) 70%, transparent);
+  /* Text stays at the inherited rest colour on hover — only the
+     surface + border shift. Footer chrome typically paints text
+     white; preserving `color: inherit` keeps it white. The
+     `--logout` modifier further down sets its own text colour
+     (black on yellow) and isn't affected by this rule. */
+  color: inherit;
+  text-decoration: none;
+}
+/* Dark / force-dark — surface darkens to a deeper navy (#0a0f24-ish)
+   so each card reads as a recessed panel against the footer's #0b1026
+   bg, with a visible white-tinted border to set it off. Hover lifts
+   the surface a notch and brightens the border. */
+html[data-theme="dark"] .fe-footer-location-card,
+body.fe-footer-force-dark .fe-footer-location-card {
+  background: rgba(0, 0, 0, 0.28);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+html[data-theme="dark"] .fe-footer-location-card:hover,
+body.fe-footer-force-dark .fe-footer-location-card:hover {
+  background: rgba(0, 0, 0, 0.36);
+  border-color: var(--fe-dm-border-hover, rgba(122, 163, 255, 0.55));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+/* Frosted glass footer cards for Recovery Blue (brought over from Modern
+   Dark): a light translucent surface + the shared backdrop blur reads as
+   bright glass over the navy footer, instead of the default dark box. */
+body[data-fe-theme="recovery-blue"] .fe-footer-location-card {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+body[data-fe-theme="recovery-blue"] .fe-footer-location-card:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="dark"] .fe-footer-location-name { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-footer-location-addr { color: var(--fe-text-dark-active, #cbd5e1); }
+html[data-theme="dark"] .fe-footer-location-note { color: #94a3b8; }
+html:not([data-theme="dark"]) body.fe-footer-force-dark .fe-footer-location-name { color: #ffffff; }
+html:not([data-theme="dark"]) body.fe-footer-force-dark .fe-footer-location-addr { color: var(--fe-text-dark-active, #f1f5f9); }
+html:not([data-theme="dark"]) body.fe-footer-force-dark .fe-footer-location-note { color: var(--fe-text-dark-active, #cbd5e1); }
+
+/* ----- Contact section block ----- */
+.fe-footer-contact-grid {
+  display: grid; gap: 24px 36px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.fe-footer-contact-pane h3.fe-footer-contact-heading {
+  font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-weight: 700; font-size: 0.78em; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--fe-ink); margin: 0 0 8px;
+}
+.fe-footer-contact-body {
+  font-size: 0.9375em; line-height: 1.55; color: var(--fe-ink-muted);
+}
+.fe-footer-contact-body p { margin: 0 0 0.5em; }
+.fe-footer-contact-body p:last-child { margin: 0; }
+.fe-footer-contact-body a { color: var(--fe-color-link, var(--fe-accent)); }
+html[data-theme="dark"] .fe-footer-contact-pane h3.fe-footer-contact-heading { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-footer-contact-body { color: var(--fe-text-dark-active, #cbd5e1); }
+html:not([data-theme="dark"]) body.fe-footer-force-dark .fe-footer-contact-pane h3.fe-footer-contact-heading { color: #ffffff; }
+html:not([data-theme="dark"]) body.fe-footer-force-dark .fe-footer-contact-body { color: var(--fe-text-dark-active, #f1f5f9); }
+
+/* ----- Custom variant — rows + columns dispatcher ----- */
+.fe-footer-custom .fe-footer-custom-stack {
+  display: flex; flex-direction: column; gap: 28px;
+}
+.fe-footer-custom .fe-footer-custom-row {
+  display: grid;
+  gap: 24px 36px;
+}
+.fe-footer-custom .fe-footer-custom-row--cols-1 { grid-template-columns: 1fr; }
+.fe-footer-custom .fe-footer-custom-row--cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fe-footer-custom .fe-footer-custom-row--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fe-footer-custom .fe-footer-custom-row--cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 980px) {
+  .fe-footer-custom .fe-footer-custom-row--cols-3,
+  .fe-footer-custom .fe-footer-custom-row--cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .fe-footer-custom .fe-footer-custom-row { grid-template-columns: 1fr !important; }
+}
+.fe-footer-custom .fe-footer-custom-col {
+  display: flex; flex-direction: column; gap: 14px;
+  min-width: 0;
+}
+.fe-footer-custom .fe-footer-block-divider {
+  border: 0; border-top: 1px solid var(--fe-border); margin: 0;
+}
+.fe-footer-custom .fe-footer-block-spacer { height: 16px; }
+.fe-footer-custom .fe-footer-cols { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+html[data-theme="dark"] .fe-footer-custom .fe-footer-block-divider,
+body.fe-footer-force-dark .fe-footer-custom .fe-footer-block-divider { border-top-color: var(--fe-color-footer-dark-line, #1f2a44); }
+
+/* ----- Mega variant — 4-col wall ----- */
+.fe-footer-mega .fe-footer-mega-grid {
+  display: grid; gap: 36px;
+  grid-template-columns: minmax(220px, 1.3fr) repeat(3, minmax(140px, 1fr));
+  margin-bottom: 16px;
+}
+.fe-footer-mega .fe-footer-mega-brand {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 14px;
+}
+.fe-footer-mega .fe-footer-mega-brand .fe-footer-social { margin-top: 4px; }
+@media (max-width: 980px) {
+  .fe-footer-mega .fe-footer-mega-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .fe-footer-mega .fe-footer-mega-grid { grid-template-columns: 1fr; }
+}
+
+/* ----- Dark mode -----
+   Each rule applies in TWO situations:
+   1. The page is in dark mode (`html[data-theme="dark"]`).
+   2. The admin set the footer's background mode to 'dark', which adds
+      `body.fe-footer-force-dark` regardless of the page theme. This
+      lets the footer always look dark even when the rest of the site
+      is in light mode — useful for sites that want a moody footer
+      band against an otherwise-bright page.
+   `:where()` would lower specificity but isn't necessary here; both
+   selectors carry the same weight. #}
+/* Dark mode (page is dark) — text colors are DIMMED so the footer
+   reads as a quiet, low-contrast band against the all-dark page. */
+html[data-theme="dark"] .fe-footer { color: var(--fe-text-dark-active, #cbd5e1); }
+html[data-theme="dark"] .fe-footer-tagline,
+html[data-theme="dark"] .fe-footer-link-list a,
+html[data-theme="dark"] .fe-footer-secondary-nav a,
+html[data-theme="dark"] .fe-footer-copy { color: var(--fe-color-footer-dark-muted, #94a3b8); }
+html[data-theme="dark"] .fe-footer-link-list a:hover,
+html[data-theme="dark"] .fe-footer-secondary-nav a:hover { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-footer-col-title { color: var(--fe-text-dark-active, #cbd5e1); }
+html[data-theme="dark"] .fe-footer-bottom { border-top-color: var(--fe-color-footer-dark-line, #1f2a44); }
+html[data-theme="dark"] .fe-footer-social a {
+  background: var(--fe-color-footer-dark-chip, #131a33); border-color: transparent; color: var(--fe-color-footer-dark-muted, #94a3b8);
+}
+html[data-theme="dark"] .fe-footer-social a:hover {
+  background: var(--fe-color-footer-dark-chip-hover, #7aa3ff); color: #0b1026;
+}
+
+/* Forced-dark footer on a LIGHT page — bg is dark but text stays
+   BRIGHT so it pops against the dark surface instead of reading as a
+   "dim afterthought" (the dark-mode dimmed colors above would look
+   washed-out when the rest of the page is bright). The `html:not(...)`
+   guard keeps these rules from competing with the dark-mode block —
+   when the page is dark, only the dark-mode rules apply. */
+html:not([data-theme="dark"]) body.fe-footer-force-dark .fe-footer {
+  background: var(--fe-color-footer-dark-bg, #0b1026); border-top-color: var(--fe-color-footer-dark-line, #1f2a44); color: #f8fafc;
+}
+html:not([data-theme="dark"]) body.fe-footer-force-dark .fe-footer-name { color: #ffffff; }
+html:not([data-theme="dark"]) body.fe-footer-force-dark .fe-footer-tagline,
+html:not([data-theme="dark"]) body.fe-footer-force-dark .fe-footer-link-list a,
+html:not([data-theme="dark"]) body.fe-footer-force-dark .fe-footer-secondary-nav a,
+html:not([data-theme="dark"]) body.fe-footer-force-dark .fe-footer-copy { color: var(--fe-color-footer-dark-text, #f1f5f9); }
+html:not([data-theme="dark"]) body.fe-footer-force-dark .fe-footer-link-list a:hover,
+html:not([data-theme="dark"]) body.fe-footer-force-dark .fe-footer-secondary-nav a:hover { color: #ffffff; }
+html:not([data-theme="dark"]) body.fe-footer-force-dark .fe-footer-col-title { color: #ffffff; }
+html:not([data-theme="dark"]) body.fe-footer-force-dark .fe-footer-bottom { border-top-color: var(--fe-color-footer-dark-line, #1f2a44); }
+html:not([data-theme="dark"]) body.fe-footer-force-dark .fe-footer-social a {
+  background: var(--fe-color-footer-dark-chip, #131a33); border-color: transparent; color: var(--fe-color-footer-dark-text, #f1f5f9);
+}
+html:not([data-theme="dark"]) body.fe-footer-force-dark .fe-footer-social a:hover {
+  background: var(--fe-color-footer-dark-chip-hover, #7aa3ff); color: #0b1026;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 880px) {
+  .fe-nav { display: none; position: absolute; left: 0; right: 0; top: 72px;
+    flex-direction: column; gap: 0; background: #fff; border-bottom: 1px solid var(--fe-border);
+    padding: 8px 20px 16px; box-shadow: 0 10px 24px rgba(15,23,42,0.10); }
+  .fe-header.fe-nav-open .fe-nav { display: flex; }
+  .fe-nav a { padding: 12px 14px; }
+  .fe-nav-cta { margin: 8px 14px 0; text-align: center; }
+  .fe-menu-btn { display: inline-flex; }
+  .fe-hero {
+    padding: 80px 0 72px;
+    /* Mobile uses its own admin-controlled height when set, falling
+       back to the desktop value (so a single tall-hero opt-in still
+       reads as tall on phones), then to the natural padding. */
+    min-height: var(--fe-hero-min-h-mobile, var(--fe-hero-min-h, auto));
+  }
+  .fe-about-inner { grid-template-columns: 1fr; gap: 32px; }
+  .fe-footer-inner { grid-template-columns: 1fr; gap: 18px; }
+  .fe-footer-copy { text-align: left; }
+  .fe-section { padding: 56px 0; }
+}
+@media (max-width: 480px) {
+  .fe-brand-name { font-size: 1rem; }
+}
+

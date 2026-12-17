@@ -1,0 +1,280 @@
+/* ===== Button block (admin-authored CTAs) ===== */
+.block-button { margin: 22px 0; }
+.block-button-align-left   { text-align: left; }
+.block-button-align-center { text-align: center; }
+.block-button-align-right  { text-align: right; }
+.block-button .fe-btn { display: inline-flex; }
+
+/* Inside the showcase hero card the button alignment still wins — and
+   spacing tightens slightly so a button doesn't read as an after-
+   thought when it's the last node before supporting copy. */
+.fe-pp-hero-card .block-button { margin: 18px 0 0; }
+
+/* ===== Custom-styled button =====
+   Each `.fe-btn-custom` consumes CSS custom properties set inline by
+   the renderer. Every variable has a sane fallback so a partly-
+   configured button still reads — the admin can just set the bits
+   that matter and inherit the rest. The hover recipe layers two
+   transitions: colour state via the var fallback, lift via the
+   tokenised `--fe-btn-hover-transform`. The shadow sits at the
+   primary-button intensity when `--btn-shadow-color` is set,
+   otherwise nothing. */
+.fe-btn-custom,
+.fe-page .fe-btn-custom,
+.frontend-body .fe-btn-custom {
+  background: var(--btn-bg, var(--fe-color-btn-primary-bg, var(--fe-ink)));
+  color: var(--btn-text, var(--fe-color-btn-primary-text, #fff));
+  border: 1px solid var(--btn-border, transparent);
+  box-shadow: 0 8px 20px var(--btn-shadow-color, transparent);
+  transition: transform 150ms ease, box-shadow 150ms ease,
+              background 150ms ease, color 150ms ease,
+              border-color 150ms ease;
+}
+.fe-btn-custom:hover,
+.fe-page .fe-btn-custom:hover,
+.frontend-body .fe-btn-custom:hover {
+  background: var(--btn-hover-bg, var(--btn-bg, var(--fe-color-btn-primary-bg, var(--fe-ink))));
+  color: var(--btn-hover-text, var(--btn-text, var(--fe-color-btn-primary-text, #fff)));
+  border-color: var(--btn-hover-border, var(--btn-border, transparent));
+  transform: var(--fe-btn-hover-transform, translateY(-1px));
+  box-shadow: 0 12px 28px var(--btn-shadow-color, transparent);
+}
+
+/* (admin button-block editor styles live in app.css alongside .be-*) */
+
+/* ===== Container block (admin-authored nested layout primitive) =====
+   Inline styles handle layout / spacing / colours / borders / radius
+   per instance. Hover behaviour is driven by CSS custom properties so
+   each container can carry its own hover recipe inline:
+     --block-cont-hover-bg / -border / -shadow / -transform
+   Each var defaults to its non-hover counterpart so an unset hover
+   variable simply means "no change on hover". */
+/* Heading blocks carry an id (frontend._collect_page_headings) so
+   in-page links and the wiki sidebar can jump to them; stop the
+   target landing under the sticky site header. */
+.block-heading[id] {
+  scroll-margin-top: calc(var(--fe-header-full-h, 80px) + 24px);
+}
+.block-container {
+  /* Reset every container-scoped CSS variable to its default at the
+     start of each container instance. CSS custom properties inherit
+     by default — without this reset, a nested container would pick
+     up the OUTER container's `--block-cont-shadow` / `-bg` / etc.
+     through inheritance even when the inner container has none of
+     those properties configured. The reset means each container
+     starts from a clean slate; only the inline-stamped variables
+     on its own element take effect.
+
+     Inline styles on this element still win over this rule
+     (specificity 1,0,0,0 vs 0,0,1,0), so a container that DOES
+     declare its own shadow / bg / border / hover values keeps them
+     intact. */
+  --block-cont-padding: 1rem;
+  --block-cont-padding-mobile: initial;
+  --block-cont-bg: transparent;
+  --block-cont-border-color: currentColor;
+  --block-cont-border-width: 0;
+  --block-cont-shadow: none;
+  --block-cont-grid-cols: initial;
+  --block-cont-flex-dir: initial;
+  --block-cont-flex-dir-mobile: initial;
+  --block-cont-hover-bg: initial;
+  --block-cont-hover-border: initial;
+  --block-cont-hover-border-width: initial;
+  --block-cont-hover-shadow: initial;
+  --block-cont-hover-transform: initial;
+  /* Smooth transitions across every property the hover recipe might
+     touch — kept short so hover feels responsive even on touch.
+     `border-width` is included so the "border appears on hover"
+     pattern (rest 0 → hover N) animates rather than jump-cutting. */
+  transition: background-color 180ms ease,
+              border-color 180ms ease,
+              border-width 180ms ease,
+              box-shadow 180ms ease,
+              transform 180ms ease;
+  /* Box-sizing parity so padding doesn't blow out the container's
+     intended max-width. */
+  box-sizing: border-box;
+  /* Padding reads from a CSS custom property the renderer stamps on
+     the instance (rather than `padding:` directly inline) so the
+     mobile media query can override it without an inline-style war. */
+  padding: var(--block-cont-padding, 1rem);
+  /* Background colour, border colour, and box-shadow all read from
+     inline-set variables so the `:hover` rules below can swap them.
+     Setting these as direct inline properties would have inline
+     specificity (1,0,0,0) and beat the hover rules' (0,0,2,0). The
+     variable-driven approach keeps inline as variable declarations
+     only, so the hover rules win on the cascade as soon as the admin
+     ticks one of the hover overrides. */
+  background-color: var(--block-cont-bg, transparent);
+  border-color: var(--block-cont-border-color, currentColor);
+  border-width: var(--block-cont-border-width, 0);
+  box-shadow: var(--block-cont-shadow, none);
+}
+/* Grid + flex containers consume the layout values from CSS custom
+   properties the renderer stamps on each instance, so the mobile
+   media query below can collapse multi-column layouts to a single
+   column without fighting inline-style specificity. */
+.block-container--grid {
+  grid-template-columns: var(--block-cont-grid-cols, repeat(2, 1fr));
+}
+.block-container--flex {
+  flex-direction: var(--block-cont-flex-dir, column);
+}
+/* Phone breakpoint — any grid container with two or more columns
+   collapses to a single column so two-column page-builder blocks
+   stack on phones rather than squeezing into 50%-wide strips.
+   Flex containers default to stacking column on phones (matches the
+   pre-mobile-override behaviour), but `--block-cont-flex-dir-mobile`
+   wins when the admin set Mobile direction in the editor — letting
+   them keep a row, reverse it, or pick column-reverse to surface the
+   bottom child first on phones. Padding likewise prefers
+   `--block-cont-padding-mobile` and falls back to the desktop value
+   when the admin left mobile padding blank. The 720px ceiling
+   matches the rest of the public site's mobile rules. */
+@media (max-width: 720px) {
+  .block-container--grid {
+    grid-template-columns: 1fr;
+  }
+  .block-container--flex {
+    flex-direction: var(--block-cont-flex-dir-mobile, column);
+  }
+  .block-container {
+    padding: var(--block-cont-padding-mobile, var(--block-cont-padding, 1rem));
+  }
+}
+/* Hover behaviour is opt-in per property — each `--hover-*` class is
+   only added by the renderer when the admin actually configured that
+   property, so an unset hover doesn't clobber the resting style. */
+.block-container--hover-bg:hover     { background-color: var(--block-cont-hover-bg); }
+.block-container--hover-border:hover { border-color: var(--block-cont-hover-border); }
+.block-container--hover-border-width:hover { border-width: var(--block-cont-hover-border-width); }
+.block-container--hover-shadow:hover { box-shadow: var(--block-cont-hover-shadow, var(--block-cont-shadow, none)); }
+.block-container--hover-lift:hover   { transform: translateY(-2px); }
+/* Direct children of a container honour its gap, but stand-alone
+   blocks (paragraphs, headings, lists, etc.) usually carry their
+   own top/bottom margins. Zero those when nested inside a container
+   so the gap drives the rhythm. The same applies to `.fe-pp-grid-cell`
+   wrappers — those are the per-column flex-column sub-wrappers the
+   grid container emits when the admin built unequal columns; their
+   children should behave like container children (gap-driven, not
+   margin-driven). */
+.block-container > .block,
+.fe-pp-grid-cell > .block { margin: 0; }
+.block-container > .block-paragraph p:first-child,
+.fe-pp-grid-cell > .block-paragraph p:first-child { margin-top: 0; }
+.block-container > .block-paragraph p:last-child,
+.fe-pp-grid-cell > .block-paragraph p:last-child  { margin-bottom: 0; }
+/* Mobile collapse: the grid container itself collapses to a single
+   column via `grid-template-columns: 1fr`, but the per-cell sub-
+   wrappers still carry `grid-column: N` from inline styles. Reset
+   to `auto` so they stack naturally (each cell becomes its own row).
+   Without this, the second cell would try to claim a non-existent
+   column 2 and either disappear or render weirdly depending on the
+   grid implementation. */
+@media (max-width: 720px) {
+  .fe-pp-grid-cell { grid-column: auto !important; }
+}
+
+/* Showcase wrapper — make sure containers inside the showcase layout
+   inherit reasonable defaults (text colour, prose colour) without
+   fighting per-section tinting. */
+.fe-pp-container { color: inherit; }
+
+/* ── Per-block dark-mode color overrides ────────────────────────
+   Each block-level color picker (typography colour, container bg,
+   container border) supports a "Same / Auto / Manual" dark-mode
+   mode toggle. When the admin chooses Auto or Manual, the renderer
+   stamps a CSS custom property on the element's inline style:
+     • --tsp-color-dm   → text colour for typography fields
+     • --tsp-bg-dm      → background-color for containers
+     • --tsp-border-dm  → border-color for containers
+   These rules apply those properties under the dark theme. The
+   `[style*="--tsp-…"]` attribute selector keeps the rule narrow —
+   it only matches elements that actually carry the variable. The
+   `!important` is needed because inline styles otherwise win over
+   any cascade rule on the same property. */
+html[data-theme="dark"] [style*="--tsp-color-dm"] {
+  color: var(--tsp-color-dm) !important;
+}
+html[data-theme="dark"] [style*="--tsp-bg-dm"] {
+  background-color: var(--tsp-bg-dm) !important;
+}
+html[data-theme="dark"] [style*="--tsp-border-dm"] {
+  border-color: var(--tsp-border-dm) !important;
+}
+
+/* Per-template page-background dark-mode swap. The frontend-templates
+   "Override page background color" picker emits `--tpl-bg` (light) and
+   optionally `--tpl-bg-dark` (auto-derived or manual). In dark theme,
+   swap the live `--tpl-bg` value to the dark variant so every consumer
+   of `var(--tpl-bg, …)` — section backgrounds, card surfaces — flips
+   in one step. */
+html[data-theme="dark"] [style*="--tpl-bg-dark"] {
+  --tpl-bg: var(--tpl-bg-dark) !important;
+}
+
+/* Per-template typography (Page templates → Appearance). The layout's
+   outer element carries the `--tpl-*` variables in its style attribute
+   (frontend.template_type_vars); these rules apply them to any layout.
+   !important because the admin's explicit choice outranks the theme's
+   own heading and text rules. */
+[style*="--tpl-heading-font"] :is(h1, h2, h3, h4, h5, h6) { font-family: var(--tpl-heading-font) !important; }
+[style*="--tpl-heading-size"] h1 { font-size: var(--tpl-heading-size) !important; }
+[style*="--tpl-heading-weight"] :is(h1, h2, h3, h4, h5, h6),
+[style*="--tpl-heading-weight"] :is(h1, h2, h3, h4, h5, h6) a { font-weight: var(--tpl-heading-weight) !important; }
+[style*="--tpl-heading-spacing"] :is(h1, h2, h3, h4, h5, h6) { letter-spacing: var(--tpl-heading-spacing) !important; }
+[style*="--tpl-heading-case"] :is(h1, h2, h3, h4, h5, h6) { text-transform: var(--tpl-heading-case) !important; }
+[style*="--tpl-heading-link-hover"] :is(h1, h2, h3, h4, h5, h6) a:hover { text-decoration: var(--tpl-heading-link-hover) !important; }
+[style*="--tpl-body-font"] { --fe-font-body: var(--tpl-body-font); font-family: var(--tpl-body-font); }
+[style*="--tpl-body-weight"] :is(p, li, dd, blockquote, figcaption, td) { font-weight: var(--tpl-body-weight) !important; }
+[style*="--tpl-body-line"] :is(p, li, dd, blockquote, figcaption) { line-height: var(--tpl-body-line) !important; }
+
+/* ── Wiki sidebar block (toc_sidebar) ────────────────────────────
+   On-page TOC built from heading blocks. Sits in any column of any
+   container layout; sticks to the viewport top when `is-sticky` is
+   set (top offset comes from inline style). Hides on narrow
+   viewports because the sticky behaviour fights mobile scroll. */
+.fe-pp-toc {
+  background: var(--fe-panel, #fff);
+  border: 1px solid var(--fe-border, rgba(15, 23, 42, 0.1));
+  border-radius: 12px;
+  padding: 18px 20px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--fe-color-text, var(--fe-ink));
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+.fe-pp-toc.is-sticky {
+  position: sticky;
+  align-self: start;
+}
+.fe-pp-toc-title {
+  font-weight: 700; font-size: 0.75rem; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--fe-ink-muted);
+  margin-bottom: 10px;
+}
+.fe-pp-toc-list { list-style: none; padding: 0; margin: 0;
+  display: flex; flex-direction: column; gap: 4px; }
+.fe-pp-toc-item a {
+  display: block; padding: 4px 0;
+  color: var(--fe-color-text, var(--fe-ink));
+  text-decoration: none; border-left: 2px solid transparent;
+  padding-left: 10px; margin-left: -12px;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+.fe-pp-toc-item a:hover {
+  color: var(--fe-brand, var(--access));
+  border-left-color: var(--fe-brand, var(--access));
+}
+.fe-pp-toc-l3 { padding-left: 12px; }
+.fe-pp-toc-l4 { padding-left: 24px; }
+.fe-pp-toc-l5, .fe-pp-toc-l6 { padding-left: 36px; }
+.fe-pp-toc-l3 a, .fe-pp-toc-l4 a, .fe-pp-toc-l5 a, .fe-pp-toc-l6 a {
+  font-size: 0.875rem; color: var(--fe-ink-muted);
+}
+.fe-pp-toc-empty { margin: 0; }
+@media (max-width: 880px) {
+  .fe-pp-toc.is-sticky { position: static; }
+}
+

@@ -1,0 +1,566 @@
+/* ===== Submission form (public /submissionform + global modal) =====
+   Visual language mirrors the login-page Request Access modal:
+   centered card, vertical stack of labelled inputs, clean
+   typography. Lives both inline on /submissionform and as a
+   site-wide modal that any nav link / button can open. */
+/* Page area sits on the soft surface-alt tone — same recipe the
+   /meetings list uses, so the submission page reads as part of the
+   same visual family. Dark mode swaps to the page-bg token via the
+   dark-mode block below. */
+.fe-submission-section {
+  padding: 4rem 0;
+  background: var(--fe-color-surface-alt, var(--fe-panel-soft, #f1f5f9));
+}
+/* Boxed: page caps at --fe-submission-max (set inline by the variant
+   templates from the admin's max-width knob, fallback 720px so the
+   classic look is preserved on installs that haven't customized).
+   Full width: the section's container expands and the page takes
+   --fe-submission-pad on each side as vw gutters. */
+.fe-submission-page { max-width: var(--fe-submission-max, 720px); margin: 0 auto; }
+.fe-submission-w-full .fe-container {
+  max-width: none;
+  padding-left: var(--fe-submission-pad, 5vw);
+  padding-right: var(--fe-submission-pad, 5vw);
+}
+.fe-submission-w-full .fe-submission-page,
+.fe-submission-w-full .fe-submission-minimal,
+.fe-submission-w-full .fe-submission-split { max-width: none; }
+/* Background colour override from the customize panel — applies the
+   --fe-tpl-bg the panel writes onto the section's inline style. */
+.fe-submission-section[style*="--fe-tpl-bg"] { background: var(--fe-tpl-bg); }
+.fe-submission-page-head {
+  text-align: center;
+  margin: 0 0 2rem;
+}
+.fe-submission-page-title {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.6rem, 1.4rem + 1vw, 2.2rem);
+  font-weight: 700;
+  color: var(--fe-color-text, #0a0a0a);
+  line-height: 1.2;
+}
+.fe-submission-page-blurb {
+  margin: 0;
+  color: var(--fe-color-text-muted, #475569);
+  font-size: 1rem;
+  max-width: 50ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+/* Form card opts into the Primary-card design tokens — same source of
+   truth as .fe-meeting-card / .fe-mlist-card / .fe-events-card / etc.
+   so the admin's Site → Design → Card styles → Primary card controls
+   re-tint this card uniformly with every other primary-card surface
+   across the public site. Background, border colour, and border width
+   pull straight from the tokens with safe light-mode fallbacks; the
+   shared shadow + transition + hover lift come from the token
+   aggregator block at the bottom of this file once .fe-submission-card
+   is listed there. */
+.fe-submission-card {
+  background: var(--fe-color-card-primary-bg, #fff);
+  border: var(--fe-card-primary-border-width, 1px) solid var(--fe-color-card-primary-border, var(--fe-accent));
+  border-radius: 16px;
+  padding: 2rem 2rem 2.25rem;
+}
+.fe-submission-flashes { margin: 0 0 1.25rem; }
+.fe-submission-flashes .flash {
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+}
+.fe-submission-flashes .flash-success {
+  background: color-mix(in srgb, #10b981 12%, transparent);
+  color: #047857;
+  border: 1px solid color-mix(in srgb, #10b981 35%, transparent);
+}
+.fe-submission-flashes .flash-danger {
+  background: color-mix(in srgb, #ef4444 12%, transparent);
+  color: #b91c1c;
+  border: 1px solid color-mix(in srgb, #ef4444 35%, transparent);
+}
+
+/* Public-display warning that sits above the event-contact fieldset.
+   Soft amber band so submitters can't miss that whatever they type
+   below will be visible to the public on the published post. */
+.fe-submission-public-warning {
+  margin: -2px 0 4px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: color-mix(in srgb, #f59e0b 14%, transparent);
+  color: #92400e;
+  border: 1px solid color-mix(in srgb, #f59e0b 35%, transparent);
+  line-height: 1.45;
+}
+.fe-submission-public-warning strong { color: #78350f; }
+html[data-theme="dark"] .fe-submission-public-warning,
+body.fe-frontend-force-dark .fe-submission-public-warning {
+  background: color-mix(in srgb, #f59e0b 22%, transparent);
+  color: #fde68a;
+  border-color: color-mix(in srgb, #f59e0b 50%, transparent);
+}
+html[data-theme="dark"] .fe-submission-public-warning strong,
+body.fe-frontend-force-dark .fe-submission-public-warning strong {
+  color: #fffbeb;
+}
+
+/* Dark-mode flash colours — light reds / greens against the
+   near-black card surface so the message is readable when the page
+   is in dark mode. The light-mode rule's #047857 / #b91c1c text
+   colour is too dark to read on the dark card otherwise. */
+html[data-theme="dark"] .fe-submission-flashes .flash-success,
+body.fe-frontend-force-dark .fe-submission-flashes .flash-success {
+  background: color-mix(in srgb, #10b981 22%, transparent);
+  color: #6ee7b7;
+  border-color: color-mix(in srgb, #10b981 45%, transparent);
+}
+html[data-theme="dark"] .fe-submission-flashes .flash-danger,
+body.fe-frontend-force-dark .fe-submission-flashes .flash-danger {
+  background: color-mix(in srgb, #ef4444 22%, transparent);
+  color: #fca5a5;
+  border-color: color-mix(in srgb, #ef4444 45%, transparent);
+}
+
+/* Form layout — matches the request-access form's vertical stack. */
+.fe-submission-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+.fe-submission-form .req { color: #e11d48; }
+.fe-submission-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--fe-color-text, #0a0a0a);
+}
+.fe-submission-form label > span:first-child { line-height: 1.4; }
+.fe-submission-form input[type="text"],
+.fe-submission-form input[type="email"],
+.fe-submission-form input[type="tel"],
+.fe-submission-form input[type="url"],
+.fe-submission-form input[type="datetime-local"],
+.fe-submission-form input[type="file"],
+.fe-submission-form textarea {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--fe-color-border, rgba(0, 0, 0, 0.16));
+  background: var(--fe-color-surface, #fff);
+  color: var(--fe-color-text, #0a0a0a);
+  font-size: 0.9375rem;
+  font-family: inherit;
+  width: 100%;
+}
+.fe-submission-form input:focus,
+.fe-submission-form textarea:focus {
+  outline: none;
+  border-color: var(--fe-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fe-accent) 22%, transparent);
+}
+.fe-submission-form textarea { resize: vertical; min-height: 4rem; }
+.fe-submission-form fieldset {
+  border: 1px solid var(--fe-color-border, rgba(0, 0, 0, 0.08));
+  border-radius: 10px;
+  padding: 1rem 1.125rem;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+.fe-submission-form fieldset legend {
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0 0.5rem;
+  color: var(--fe-color-text, #0a0a0a);
+}
+.fe-submission-form .check {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 400;
+  font-size: 0.9375rem;
+}
+.fe-submission-form .check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--fe-accent);
+  flex-shrink: 0;
+}
+.fe-submission-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.875rem;
+}
+@media (max-width: 540px) {
+  .fe-submission-grid-2 { grid-template-columns: 1fr; }
+  .fe-submission-card { padding: 1.5rem 1.25rem 1.75rem; }
+  .fe-submission-section { padding: 2rem 0; }
+}
+.fe-submission-event-fields[hidden] { display: none; }
+.fe-submission-submitter-help { margin: -4px 0 0; }
+.fe-submission-turnstile { margin: 4px 0 0; min-height: 65px; }
+.fe-submission-actions {
+  margin-top: 0.5rem;
+  display: flex;
+  justify-content: flex-end;
+}
+/* Submit button inherits the same brand-tokenised recipe used by
+   .fe-btn-primary on every other public surface. The four admin-
+   toggleable design tokens — --fe-color-btn-primary-bg /
+   --fe-color-btn-primary-text / --fe-btn-shadow / --fe-btn-hover-
+   transform / --fe-btn-hover-glow — flow through transparently, so
+   changing the primary-button colour or toggling the rest shadow /
+   hover lift / hover glow on the Design tokens admin page recolours
+   and animates this button automatically. The `transition` is also
+   the same shape as .fe-btn so the timing and properties match. */
+.fe-submission-submit {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--fe-color-btn-primary-bg, var(--fe-accent));
+  color: var(--fe-color-btn-primary-text, #fff);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 14px 28px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: var(--fe-btn-shadow, 0 8px 20px rgba(15, 23, 42, 0.18));
+  transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+.fe-submission-submit:hover {
+  transform: var(--fe-btn-hover-transform, translateY(-1px));
+  background: color-mix(in srgb,
+                        var(--fe-color-btn-primary-bg, var(--fe-accent)) 88%,
+                        black);
+  color: var(--fe-color-btn-primary-text, #fff);
+  box-shadow: var(--fe-btn-hover-glow, 0 10px 28px rgba(81, 100, 255, 0.32));
+}
+/* Dark mode mirrors the .fe-btn-primary dark-theme rules — bright
+   surface on a dark page, slightly brighter on hover. The token
+   chain still applies for installs that customised dark-mode
+   button colours; the hardcoded #e2e8f0 / #fff matches the dark
+   .fe-btn-primary baked defaults so the two buttons stay in sync. */
+html[data-theme="dark"] .fe-submission-submit,
+body.fe-frontend-force-dark .fe-submission-submit {
+  background: var(--fe-dm-btn-primary-bg, #e2e8f0);
+  color: var(--fe-dm-btn-primary-text, #0b1026);
+}
+html[data-theme="dark"] .fe-submission-submit:hover,
+body.fe-frontend-force-dark .fe-submission-submit:hover {
+  background: var(--fe-dm-btn-primary-bg-hover, #ffffff);
+  color: var(--fe-dm-btn-primary-text, #0b1026);
+}
+.fe-submission-fineprint {
+  text-align: center;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ── Modal variant ─────────────────────────────────────────────────
+   Same form body; wraps in a centered overlay panel split into
+   three regions: a fixed header (title + X), a scrollable body
+   (the form), and a fixed footer (the submit button via HTML5
+   ``form="…"``). The panel itself caps at 90vh so the body's
+   internal scroll triggers when the form gets long. JS toggles
+   ``.fe-submission-modal[hidden]`` and the ``fe-submission-open``
+   body class to lock background scroll while open. */
+.fe-submission-modal[hidden] { display: none !important; }
+.fe-submission-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4vh 1rem;
+}
+.fe-submission-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+  pointer-events: none;  /* click-off does NOT close the modal */
+}
+.fe-submission-modal-panel {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  max-height: 92vh;
+  background: var(--fe-color-surface, #fff);
+  border-radius: 18px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.35);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;  /* corners stay rounded as the body scrolls */
+}
+.fe-submission-modal-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--fe-color-border, rgba(0,0,0,0.08));
+  background: var(--fe-color-surface, #fff);
+}
+.fe-submission-modal-head-text { flex: 1 1 auto; min-width: 0; }
+.fe-submission-modal-head h2 {
+  margin: 0 0 0.125rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--fe-color-text, #0a0a0a);
+  line-height: 1.3;
+}
+.fe-submission-modal-head p { margin: 0; }
+.fe-submission-modal-close {
+  flex: 0 0 auto;
+  width: 36px; height: 36px;
+  background: transparent; border: 0;
+  border-radius: 8px;
+  display: grid; place-items: center;
+  cursor: pointer;
+  color: var(--fe-color-text-muted, #64748b);
+}
+.fe-submission-modal-close:hover { background: rgba(0,0,0,0.06); color: var(--fe-accent); }
+.fe-submission-modal-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 1.25rem 1.5rem;
+  /* Subtle scroll-edge shadow shows when the body content is taller
+     than the panel — gives visitors a hint that there's more below. */
+  background:
+    linear-gradient(var(--fe-color-surface, #fff) 30%, rgba(255,255,255,0)) center top,
+    linear-gradient(rgba(255,255,255,0), var(--fe-color-surface, #fff) 70%) center bottom,
+    radial-gradient(farthest-side at 50% 0, rgba(15,23,42,0.08), rgba(0,0,0,0)) center top,
+    radial-gradient(farthest-side at 50% 100%, rgba(15,23,42,0.08), rgba(0,0,0,0)) center bottom;
+  background-repeat: no-repeat;
+  background-size: 100% 32px, 100% 32px, 100% 12px, 100% 12px;
+  background-attachment: local, local, scroll, scroll;
+}
+.fe-submission-modal-foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--fe-color-border, rgba(0,0,0,0.08));
+  background: var(--fe-color-surface, #fff);
+  flex-wrap: wrap;
+}
+.fe-submission-modal-foot .fe-submission-fineprint {
+  margin: 0;
+  text-align: left;
+  flex: 1 1 220px;
+  line-height: 1.45;
+}
+.fe-submission-modal-foot-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+}
+@media (max-width: 540px) {
+  .fe-submission-modal { padding: 0; }
+  .fe-submission-modal-panel { max-height: 100vh; height: 100vh; border-radius: 0; }
+  .fe-submission-modal-head, .fe-submission-modal-body, .fe-submission-modal-foot {
+    padding-left: 1rem; padding-right: 1rem;
+  }
+}
+body.fe-submission-open { overflow: hidden; }
+
+/* Dark-mode page surface — same recipe the /meetings list uses:
+   the page sits on the dark page-bg, the card flips to a near-black
+   surface with a soft white border, and the hover state brightens
+   the edge to the same indigo tint .fe-mlist-card adopts on hover. */
+html[data-theme="dark"] .fe-submission-section,
+body.fe-frontend-force-dark .fe-submission-section {
+  background: var(--fe-dm-page-bg);
+  color: var(--fe-dm-text);
+}
+html[data-theme="dark"] .fe-submission-card,
+body.fe-frontend-force-dark .fe-submission-card {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: var(--fe-dm-text);
+}
+html[data-theme="dark"] .fe-submission-card:hover,
+body.fe-frontend-force-dark .fe-submission-card:hover {
+  border-color: var(--fe-dm-border-hover, rgba(122, 163, 255, 0.4));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="dark"] .fe-submission-modal-panel,
+body.fe-frontend-force-dark .fe-submission-modal-panel {
+  background: var(--fe-dm-surface);
+  border-color: var(--fe-dm-border);
+  color: var(--fe-dm-text);
+}
+html[data-theme="dark"] .fe-submission-page-blurb,
+body.fe-frontend-force-dark .fe-submission-page-blurb {
+  color: var(--fe-dm-text-muted);
+}
+html[data-theme="dark"] .fe-submission-form input,
+html[data-theme="dark"] .fe-submission-form textarea,
+body.fe-frontend-force-dark .fe-submission-form input,
+body.fe-frontend-force-dark .fe-submission-form textarea {
+  background: var(--fe-dm-surface);
+  color: var(--fe-dm-text);
+  border-color: var(--fe-dm-border);
+}
+html[data-theme="dark"] .fe-submission-form fieldset,
+body.fe-frontend-force-dark .fe-submission-form fieldset {
+  border-color: var(--fe-dm-border);
+}
+/* Field labels + fieldset legends carry an explicit light-mode text
+   colour (var(--fe-color-text)), which overrides the card's inherited
+   dark-mode colour and renders near-invisible against the dark card.
+   Flip them to the dark-mode text tokens. Applies to the contact form
+   too — its card is also dark in dark mode. */
+html[data-theme="dark"] .fe-submission-form label,
+body.fe-frontend-force-dark .fe-submission-form label {
+  color: var(--fe-dm-text);
+}
+html[data-theme="dark"] .fe-submission-form fieldset legend,
+body.fe-frontend-force-dark .fe-submission-form fieldset legend {
+  color: var(--fe-dm-text-strong);
+}
+html[data-theme="dark"] .fe-submission-modal-head h2,
+html[data-theme="dark"] .fe-submission-page-title,
+body.fe-frontend-force-dark .fe-submission-modal-head h2,
+body.fe-frontend-force-dark .fe-submission-page-title {
+  color: var(--fe-dm-text-strong);
+}
+html[data-theme="dark"] .fe-submission-modal-head,
+html[data-theme="dark"] .fe-submission-modal-foot,
+body.fe-frontend-force-dark .fe-submission-modal-head,
+body.fe-frontend-force-dark .fe-submission-modal-foot {
+  background: var(--fe-dm-surface);
+  border-color: var(--fe-dm-border);
+}
+html[data-theme="dark"] .fe-submission-modal-body,
+body.fe-frontend-force-dark .fe-submission-modal-body {
+  /* Disable the light-mode scroll-edge shadow stack — its baked
+     white stops would smear across the dark body. */
+  background: var(--fe-dm-surface);
+}
+
+/* ── Submission form variants ─────────────────────────────────────── */
+/* Minimal — borderless single column. No card chrome, no shadow; just
+   a serif heading on a thin rule, intro text, and inline form fields. */
+.fe-submission-section--minimal {
+  background: var(--fe-tpl-bg, transparent);
+}
+.fe-submission-minimal {
+  max-width: var(--fe-submission-max, 720px);
+  margin: 0 auto;
+}
+.fe-submission-minimal-head { margin: 0 0 1.5rem; }
+.fe-submission-minimal-title {
+  margin: 0 0 .5rem;
+  font-family: var(--fe-tpl-heading-font, var(--fe-font-display, Georgia, serif));
+  font-size: var(--fe-tpl-heading-size, clamp(1.8rem, 1.5rem + 1.4vw, 2.6rem));
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  color: var(--fe-color-text, #0a0a0a);
+}
+.fe-submission-minimal-rule {
+  margin: 0 0 1.1rem;
+  border: 0;
+  border-top: 1px solid var(--fe-color-text, #0a0a0a);
+  opacity: .35;
+}
+.fe-submission-minimal-blurb {
+  margin: 0;
+  font-size: var(--fe-tpl-body-size, 1.0625rem);
+  color: var(--fe-color-text-muted, #475569);
+  line-height: 1.55;
+  max-width: 56ch;
+}
+.fe-submission-minimal-intro {
+  margin: 0 0 1.5rem;
+  font-size: var(--fe-tpl-body-size, 1rem);
+  line-height: 1.6;
+  color: var(--fe-color-text, #0a0a0a);
+}
+.fe-submission-minimal-body { padding: 0; }
+/* Drop the form's heavy frame so fields sit directly on the page. */
+.fe-submission-minimal-body .fe-submission-form { padding: 0; background: transparent; border: 0; box-shadow: none; }
+
+/* Split — sticky rail on the left, form card on the right. Collapses
+   to a single column under 880px so the rail still leads on mobile. */
+.fe-submission-section--split {
+  background: var(--fe-tpl-bg, var(--fe-color-surface-alt, var(--fe-panel-soft, #f1f5f9)));
+}
+.fe-submission-split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 3rem;
+  max-width: var(--fe-submission-max, 1080px);
+  margin: 0 auto;
+  align-items: start;
+}
+.fe-submission-split-rail {
+  position: sticky;
+  top: 5rem;
+  padding-right: 1rem;
+}
+.fe-submission-split-title {
+  margin: 0 0 .75rem;
+  font-family: var(--fe-tpl-heading-font, var(--fe-font-display, inherit));
+  font-size: var(--fe-tpl-heading-size, clamp(1.8rem, 1.5rem + 1.4vw, 2.6rem));
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--fe-color-text, #0a0a0a);
+}
+.fe-submission-split-blurb {
+  margin: 0 0 1rem;
+  font-size: var(--fe-tpl-body-size, 1.05rem);
+  line-height: 1.55;
+  color: var(--fe-color-text-muted, #475569);
+}
+.fe-submission-split-intro {
+  font-size: var(--fe-tpl-body-size, 1rem);
+  line-height: 1.6;
+  color: var(--fe-color-text, #0a0a0a);
+}
+.fe-submission-split-intro :first-child { margin-top: 0; }
+.fe-submission-split-intro :last-child { margin-bottom: 0; }
+.fe-submission-split-main { min-width: 0; }
+@media (max-width: 880px) {
+  .fe-submission-split {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .fe-submission-split-rail { position: static; padding-right: 0; }
+}
+
+/* Customize-panel size sliders. The template-customize panel writes
+   --fe-tpl-heading-size / --fe-tpl-body-size as inline styles on the
+   section. Classic also picks these up since it inherits the same
+   .fe-submission-card body styles — only the typography vars apply. */
+.fe-submission-section[style*="--fe-tpl-heading-font"] .fe-submission-page-title,
+.fe-submission-section[style*="--fe-tpl-heading-font"] .fe-submission-minimal-title,
+.fe-submission-section[style*="--fe-tpl-heading-font"] .fe-submission-split-title {
+  font-family: var(--fe-tpl-heading-font);
+}
+.fe-submission-section[style*="--fe-tpl-heading-size"] .fe-submission-page-title {
+  font-size: var(--fe-tpl-heading-size);
+}
+.fe-submission-section[style*="--fe-tpl-body-size"] .fe-submission-page-blurb,
+.fe-submission-section[style*="--fe-tpl-body-size"] .fe-submission-intro {
+  font-size: var(--fe-tpl-body-size);
+}
+.fe-submission-section[style*="--fe-tpl-body-font"] .fe-submission-page-blurb,
+.fe-submission-section[style*="--fe-tpl-body-font"] .fe-submission-intro,
+.fe-submission-section[style*="--fe-tpl-body-font"] .fe-submission-form label,
+.fe-submission-section[style*="--fe-tpl-body-font"] .fe-submission-minimal-blurb,
+.fe-submission-section[style*="--fe-tpl-body-font"] .fe-submission-minimal-intro,
+.fe-submission-section[style*="--fe-tpl-body-font"] .fe-submission-split-blurb,
+.fe-submission-section[style*="--fe-tpl-body-font"] .fe-submission-split-intro {
+  font-family: var(--fe-tpl-body-font);
+}
+

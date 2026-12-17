@@ -1,0 +1,410 @@
+/* ===== Utility bar (above-header slim row) =====
+   Three-column flex: left items pinned to the start, right items to the
+   end, centre slot reserved for the optional Live Meeting badge. The
+   bar carries its idle palette inline (admin's bg/text choice); the
+   `is-live` modifier overrides to a yellow band with black text so the
+   Live Meeting state is unmistakable regardless of the admin's idle
+   palette. */
+.fe-utility-bar { width: 100%; font-size: 0.875rem; font-weight: 500;
+  /* Bottom separator is an inset shadow, NOT a border: a border-bottom
+     grows the painted band below the content box, so items centred by
+     the grid sit 1px high inside the visible bar. Themes overriding the
+     separator must use the same inset-shadow form for the same reason. */
+  box-shadow: inset 0 -1px 0 rgba(0,0,0,0.08);
+  transition: background-color 220ms ease, color 220ms ease; }
+.fe-utility-bar-inner { display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center; gap: 16px; padding: 0 20px; min-height: 36px; }
+.fe-utility-bar-side { display: flex; flex-wrap: wrap; align-items: center;
+  gap: 14px; min-width: 0; }
+.fe-utility-bar-left { justify-content: flex-start; }
+.fe-utility-bar-right { justify-content: flex-end; }
+.fe-utility-bar-center { display: flex; align-items: center; justify-content: center;
+  min-width: 0; }
+.fe-utility-link, .fe-utility-btn, .fe-utility-text, .fe-utility-icon-only {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: inherit; line-height: 1; white-space: nowrap; }
+/* Wrap each item so the side flex-row centres them by their actual
+   content edges. The default block-level wrapper inherits
+   line-height: normal (~1.2), which adds invisible half-leading above
+   and below the inline-flex item — visually pushing the content down
+   ~3 px so text/pill items appear lower than the fixed-size theme
+   toggle. Making the wrapper an inline-flex centring container with
+   line-height: 1 collapses that ghost space. */
+.fe-utility-mobile-item {
+  display: inline-flex; align-items: center; line-height: 1;
+}
+/* Container — group of related items rendered as one logical unit.
+   Inner items lay out horizontally with a small gap; the container
+   itself is the snap target on mobile so swiping lands on the whole
+   group instead of mid-way through it. */
+.fe-utility-container {
+  display: inline-flex; align-items: center; gap: 8px;
+}
+/* Collapsed container — when the admin has set a `collapsed_icon` and
+   the live meetings bar is active, the whole container shrinks to a
+   single round icon button so the centre live message has room to
+   breathe. Chrome matches `.fe-theme-toggle` / `.fe-utility-search-btn`
+   so the three pill-icons read as a matched set wherever the admin
+   drags them. */
+.fe-utility-container--collapsed {
+  display: none; align-items: center; justify-content: center;
+  width: 30px; height: 30px;
+  background: rgba(255, 255, 255, 0.12); color: inherit;
+  border: 0; padding: 0; border-radius: 999px;
+  text-decoration: none; gap: 0;
+  transition: background 120ms ease, transform 120ms ease;
+}
+.fe-utility-container--collapsed:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: scale(1.04);
+  text-decoration: none;
+}
+.fe-utility-container--collapsed .icon { width: 16px; height: 16px; }
+/* Live-meeting state forces black-on-yellow on the bar; mirror the
+   theme/search button overrides so the collapsed icon stays legible. */
+.fe-utility-bar.is-live .fe-utility-container--collapsed { color: #111;
+  background: rgba(0, 0, 0, 0.12); }
+.fe-utility-bar.is-live .fe-utility-container--collapsed:hover {
+  background: rgba(0, 0, 0, 0.22); }
+/* The live-meeting collapse is desktop-only AND live-only. Both the
+   collapsed icon and the full container are always emitted server-side
+   (for containers with a collapsed_icon); CSS picks which to show based
+   on the bar's `.is-live` state — toggled server-side OR by the
+   live-meeting poller — and the viewport:
+     • not live            → full container, icon hidden (normal bar).
+     • live + desktop      → icon (frees centre space for the LIVE msg).
+     • live + ≤720px strip → full container (swipe strip has room).
+   Breakpoint matches the bar's mobile swipe threshold below. */
+.fe-utility-container--live-expanded { display: inline-flex; }
+.fe-utility-bar.is-live .fe-utility-container--collapsed { display: inline-flex; }
+.fe-utility-bar.is-live .fe-utility-container--live-expanded { display: none; }
+@media (max-width: 720px) {
+  .fe-utility-bar.is-live .fe-utility-container--collapsed { display: none; }
+  .fe-utility-bar.is-live .fe-utility-container--live-expanded { display: inline-flex; }
+}
+.fe-utility-link { text-decoration: none; }
+.fe-utility-link:hover { text-decoration: underline; }
+.fe-utility-btn { padding: 4px 12px; border-radius: 999px;
+  background: rgba(255,255,255,0.16); color: inherit;
+  text-decoration: none; font-weight: 600; transition: background 160ms ease; }
+.fe-utility-btn:hover { background: rgba(255,255,255,0.28); }
+.fe-utility-bar.is-live .fe-utility-btn { background: rgba(0,0,0,0.12); }
+.fe-utility-bar.is-live .fe-utility-btn:hover { background: rgba(0,0,0,0.22); }
+.fe-utility-icon { display: inline-flex; flex: 0 0 auto; }
+.fe-utility-icon .icon, .fe-utility-icon-only .icon { width: 16px; height: 16px; }
+.fe-utility-icon-only { padding: 4px; }
+
+/* Live-meeting state — forced yellow band with adaptive text colour.
+   Light mode uses a vivid #ffd400; dark mode dims to a slightly darker,
+   less-saturated amber so the band doesn't glare against a dark page. */
+.fe-utility-bar.is-live { background: #ffd400; color: #111 !important; }
+html[data-theme="dark"] .fe-utility-bar.is-live { background: #d6b000; }
+.fe-utility-bar.is-live a, .fe-utility-bar.is-live .fe-utility-text { color: #111; }
+.fe-utility-live { display: inline-flex; align-items: center; gap: 10px;
+  font-weight: 600; flex-wrap: wrap; justify-content: center; }
+/* On mobile the centre column is constrained to a single viewport-wide
+   snap point — the LIVE / meeting name / Join button row often has to
+   wrap, and 10 px row-gaps land too tall against the slim utility bar.
+   Tighten to 4 px so the wrapped lines sit closer together; desktop
+   keeps the original 10 px since nothing wraps there. The pulse-dot →
+   LIVE: pairing reads better with a roomier gap, so the dot keeps its
+   own 6 px right margin (which lands on top of the 4 px container
+   gap to total 10 px between dot and label). */
+@media (max-width: 720px) {
+  .fe-utility-live { gap: 4px; }
+  .fe-utility-live-pulse { margin-right: 6px; }
+}
+.fe-utility-live-pulse { width: 9px; height: 9px; border-radius: 999px;
+  background: #d10000; box-shadow: 0 0 0 0 rgba(209, 0, 0, 0.6);
+  animation: fe-utility-live-pulse 1.6s infinite; flex: 0 0 auto; }
+@keyframes fe-utility-live-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(209, 0, 0, 0.6); }
+  70%  { box-shadow: 0 0 0 12px rgba(209, 0, 0, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(209, 0, 0, 0); }
+}
+.fe-utility-live-label { font-weight: 700; letter-spacing: 0.04em; }
+.fe-utility-live-name { font-weight: 700; }
+.fe-utility-live-cta { display: inline-flex; align-items: center;
+  padding: 4px 12px; border-radius: 999px;
+  background: #0b5cff; color: #fff;
+  font-weight: 700; text-decoration: none; transition: background 160ms ease; }
+.fe-utility-live-cta:hover { background: #094bd0; color: #fff; text-decoration: none; }
+/* The bar carries `is-live` which sets `color: #111 !important;` on
+   the entire band — re-assert white inside the CTA pill so its label
+   stays readable on the blue background, and keep the underline off
+   on hover so the pill doesn't pick up a stray underline from any
+   cascading `a:hover` rule. */
+.fe-utility-bar.is-live .fe-utility-live-cta,
+.fe-utility-bar.is-live .fe-utility-live-cta:hover { color: #fff; text-decoration: none; }
+/* Theme toggle on the yellow live band: invert the white-on-white
+   chrome to dark-on-translucent-dark so the icon stays legible. */
+.fe-utility-bar.is-live .fe-theme-toggle { color: #111;
+  background: rgba(0,0,0,0.12); }
+.fe-utility-bar.is-live .fe-theme-toggle:hover { background: rgba(0,0,0,0.22); }
+
+/* ── Desktop collision guard (overflow popover) ───────────────────────
+   The desktop bar is a fixed 3-column grid, and each side wraps — so a
+   side's min-content width is just its widest pill and the rest of the
+   row spills into the centre column when a long live-meeting name eats
+   the space. The script in `_utility_bar.html` measures the row and
+   folds whole side items into the popover below until it fits; these
+   rules are the chrome that fold needs (plus the last-resort ellipsis).
+   Everything here is inert until the script unhides a trigger. */
+
+/* Trigger — same round pill as the theme toggle / collapsed container so
+   the bar's icon chrome reads as one matched set. */
+.fe-utility-overflow-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 auto; width: 30px; height: 30px;
+  background: rgba(255, 255, 255, 0.12); color: inherit;
+  border: 0; padding: 0; border-radius: 999px; cursor: pointer;
+  transition: background 120ms ease, transform 120ms ease;
+}
+.fe-utility-overflow-btn[hidden] { display: none; }
+.fe-utility-overflow-btn:hover,
+.fe-utility-overflow-btn[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.24); transform: scale(1.04);
+}
+.fe-utility-overflow-btn .icon { width: 16px; height: 16px; }
+.fe-utility-bar.is-live .fe-utility-overflow-btn {
+  color: #111; background: rgba(0, 0, 0, 0.12);
+}
+.fe-utility-bar.is-live .fe-utility-overflow-btn:hover,
+.fe-utility-bar.is-live .fe-utility-overflow-btn[aria-expanded="true"] {
+  background: rgba(0, 0, 0, 0.24);
+}
+
+/* Popover — hangs off the bar (not the inner strip, which clips on
+   mobile), positioned horizontally by the script. */
+.fe-utility-overflow-panel {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 80;
+  display: flex; flex-direction: column; gap: 2px;
+  min-width: 190px; max-width: min(320px, calc(100vw - 16px));
+  padding: 6px;
+  background: #fff; color: #111;
+  border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 12px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.18);
+  font-size: 0.875rem; font-weight: 500;
+}
+.fe-utility-overflow-panel[hidden] { display: none; }
+/* Folded items keep their DOM identity — only their layout changes:
+   pills become full-width menu rows stacked vertically. Selectors are
+   prefixed with `.fe-utility-bar` so they outrank the `.is-live`
+   container rules above without reaching for !important. */
+.fe-utility-bar .fe-utility-overflow-panel .fe-utility-mobile-item,
+.fe-utility-bar .fe-utility-overflow-panel .fe-utility-container {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 4px; width: 100%;
+}
+/* A container with a collapsed_icon emits both variants; inside the
+   popover we always want the expanded one, live or not. */
+.fe-utility-bar .fe-utility-overflow-panel .fe-utility-container--collapsed { display: none; }
+.fe-utility-bar .fe-utility-overflow-panel .fe-utility-container--live-expanded { display: flex; }
+.fe-utility-bar .fe-utility-overflow-panel .fe-utility-btn,
+.fe-utility-bar .fe-utility-overflow-panel .fe-utility-link,
+.fe-utility-bar .fe-utility-overflow-panel .fe-utility-text {
+  justify-content: flex-start; width: 100%;
+  padding: 8px 10px; border-radius: 8px;
+  background: transparent; color: inherit; font-weight: 600;
+}
+.fe-utility-bar .fe-utility-overflow-panel .fe-utility-btn:hover,
+.fe-utility-bar .fe-utility-overflow-panel .fe-utility-link:hover {
+  background: rgba(0, 0, 0, 0.06); text-decoration: none;
+}
+/* Labelled items each claim their own full-width menu row (above);
+   fixed-size round chrome that rode along inside a folded container keeps
+   its intrinsic size and flows together on a row of its own. */
+.fe-utility-bar .fe-utility-overflow-panel .fe-theme-toggle,
+.fe-utility-bar .fe-utility-overflow-panel .fe-utility-search-btn,
+.fe-utility-bar .fe-utility-overflow-panel .fe-utility-icon-only {
+  flex: 0 0 auto; margin-left: 2px;
+}
+html[data-theme="dark"] .fe-utility-overflow-panel,
+body.fe-frontend-force-dark .fe-utility-overflow-panel {
+  background: var(--fe-dm-surface, #131a33);
+  color: var(--fe-dm-text, #e2e8f0);
+  border-color: var(--fe-dm-border, #1f2a44);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.5);
+}
+html[data-theme="dark"] .fe-utility-bar .fe-utility-overflow-panel .fe-utility-btn:hover,
+html[data-theme="dark"] .fe-utility-bar .fe-utility-overflow-panel .fe-utility-link:hover,
+body.fe-frontend-force-dark .fe-utility-bar .fe-utility-overflow-panel .fe-utility-btn:hover,
+body.fe-frontend-force-dark .fe-utility-bar .fe-utility-overflow-panel .fe-utility-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+@media (min-width: 721px) {
+  /* Last resort: everything foldable is already folded and the row still
+     doesn't fit. Hand the leftover space to the centre column and let the
+     meeting name ellipsise — never overlap. */
+  .fe-utility-bar.is-cramped .fe-utility-bar-inner {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .fe-utility-bar.is-cramped .fe-utility-live { flex-wrap: nowrap; min-width: 0; }
+  /* Only the meeting name gives ground — the label and the Join pill hold
+     their intrinsic width, otherwise the flex shrink wraps the CTA's own
+     text onto two lines and the bar grows a second row. */
+  .fe-utility-bar.is-cramped .fe-utility-live-label,
+  .fe-utility-bar.is-cramped .fe-utility-live-cta { flex: 0 0 auto; white-space: nowrap; }
+  .fe-utility-bar.is-cramped .fe-utility-live-name {
+    flex: 0 1 auto; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  /* Measuring state — each column at its natural max-content width with
+     every shrink/wrap fallback switched off, so the script reads what the
+     row WANTS rather than what it was squeezed into. Added and removed
+     synchronously; never painted. Must come after .is-cramped. */
+  .fe-utility-bar.is-measuring .fe-utility-bar-inner {
+    grid-template-columns: max-content max-content max-content;
+    justify-content: start;
+  }
+  .fe-utility-bar.is-measuring .fe-utility-bar-side { flex-wrap: nowrap; }
+  .fe-utility-bar.is-measuring .fe-utility-live { flex-wrap: nowrap; }
+  .fe-utility-bar.is-measuring .fe-utility-live-name {
+    overflow: visible; text-overflow: clip; max-width: none;
+  }
+}
+
+/* ── Mobile layout ────────────────────────────────────────────────────
+   On narrow viewports the bar collapses to a single horizontal swipe
+   strip: one snap point per item (or per whole side, depending on the
+   admin's "mobile collapsed default" choice). The strip scrolls
+   independently and snaps so each swipe lands a fresh item in view.
+   When the Live Meetings Bar is active the centre column carries the
+   LIVE: <meeting> message and becomes its own snap point — the JS
+   overrides the admin default to land on it first, but visitors can
+   still swipe left and right to reveal the side items around it. */
+@media (max-width: 720px) {
+  /* Inner row → horizontal swipe strip. Hide the scrollbar; rely on
+     scroll-snap to land on a clean snap point after each swipe. */
+  .fe-utility-bar-inner {
+    display: flex; flex-direction: row;
+    grid-template-columns: none;
+    overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 0; min-height: 36px;
+    /* Width clamp + side padding from the desktop inline style lose
+       meaning once the strip becomes a full-bleed horizontal swipe lane:
+       the boxed-mode `max-width` and the full-width-mode inline
+       `padding-left/right: <header-pct>%` are both stamped inline by the
+       template, so only `!important` can beat them. Without zeroing the
+       padding the strip's content box stays inset by the header gutter,
+       each snap page sizes to that inset box, and the gutter on either
+       side reveals the neighbouring item's pills at rest. */
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .fe-utility-bar-inner::-webkit-scrollbar { display: none; }
+
+  .fe-utility-bar-side {
+    flex: 0 0 auto;
+    min-width: 0;
+    gap: 0;
+    flex-wrap: nowrap;
+  }
+
+  /* Every mobile snap "page" (the centre, each item in item mode, each
+     side in group mode) must fill the full viewport width so that when
+     one is snapped into view its neighbours are scrolled fully off-screen
+     — otherwise the edge of an adjacent item's pill peeks in at the gap.
+     `flex-basis: 100%` ALONE doesn't do this here: a percentage flex-basis
+     resolves against the flex container's main size, which is treated as
+     indefinite inside a horizontal scroll container, so it collapses to
+     each page's *content* width (e.g. 355px on a 390px viewport). A
+     percentage `min-width` instead resolves against the container's
+     definite content width (the visible 100% / clientWidth), so it
+     reliably pins each page to ≥ the viewport. Pages wider than the
+     viewport (a long container) keep their natural width and stay
+     swipeable. */
+  .fe-utility-bar-center {
+    flex: 0 0 100%;
+    min-width: 100%;
+    scroll-snap-align: center;
+    display: flex; align-items: center; justify-content: center;
+    padding: 6px 14px; min-height: 36px;
+  }
+  /* When no meeting is live the centre column has nothing to show.
+     Drop it from the strip entirely (display: none) so it doesn't sit
+     as a 0-width snap point between the left and right sides — that
+     phantom snap would force an extra swipe in the middle of the
+     strip before the next real item came into view. With it gone the
+     swipe count matches the visible item count exactly. */
+  .fe-utility-bar:not(.is-live) .fe-utility-bar-center {
+    display: none;
+  }
+
+  /* ── ITEM mode ──
+     Each item is its own snap point that fills the full viewport width
+     so exactly one item is visible at a time. Side wrappers act as
+     flow containers — items become the actual snap targets. */
+  .fe-utility-bar--mobile-item .fe-utility-bar-side { display: contents; }
+  .fe-utility-bar--mobile-item .fe-utility-mobile-item {
+    flex: 0 0 100%;
+    min-width: 100%;  /* full-viewport page — see .fe-utility-bar-center above */
+    /* Clip content wider than the page (e.g. a container whose pills total
+       more than the viewport on a narrow phone) so it can't spill past the
+       page edge and peek in beside the neighbouring snap point. */
+    overflow: hidden;
+    scroll-snap-align: center;
+    display: flex; align-items: center; justify-content: center;
+    padding: 6px 14px; min-height: 36px;
+  }
+
+  /* ── GROUP mode ──
+     Each side is one snap point — the entire left side scrolls in as a
+     single unit, then the entire right side. Items inside a side flow
+     horizontally with normal gaps. */
+  .fe-utility-bar--mobile-group .fe-utility-bar-side {
+    flex: 0 0 100%;
+    min-width: 100%;  /* full-viewport page — see .fe-utility-bar-center above */
+    overflow: hidden; /* clip over-wide content so it can't peek past the page edge */
+    scroll-snap-align: center;
+    display: flex; align-items: center; justify-content: center;
+    flex-wrap: wrap; gap: 12px;
+    padding: 6px 14px; min-height: 36px;
+  }
+  .fe-utility-bar--mobile-group .fe-utility-mobile-item {
+    display: inline-flex; align-items: center;
+  }
+
+  /* The Recovery Blue theme toggle is part of the right side's flex —
+     keep it inline with the rest of the right items so it scrolls with
+     them rather than disappearing past the strip's edge. */
+  .fe-utility-bar-right .fe-theme-toggle { flex: 0 0 auto; }
+}
+
+
+/* ===== Alert bars ===== */
+.fe-alertbar { width: 100%; font-size: 0.9375rem; font-weight: 500;
+  border-bottom: 1px solid rgba(0,0,0,0.08); }
+.fe-alertbar-inner { display: flex; align-items: center; justify-content: center;
+  gap: 10px; padding: 10px 20px; min-height: 40px; text-align: center; }
+.fe-alertbar-icon { display: inline-flex; align-items: center;
+  flex: 0 0 auto; }
+.fe-alertbar-icon .icon { width: 18px; height: 18px; }
+.fe-alertbar-msg { flex: 0 1 auto; min-width: 0; line-height: 1.4; }
+.fe-alertbar a { color: inherit; text-decoration: underline; }
+@media (max-width: 560px) {
+  .fe-alertbar-inner { padding: 8px 14px; font-size: 0.875rem; gap: 8px; }
+  .fe-alertbar-icon .icon { width: 16px; height: 16px; }
+}
+
+/* Admin-only preview banner shown on the public frontend when the global
+   toggle is off but a signed-in editor/admin is viewing. */
+.fe-admin-preview-bar { width: 100%; background: #fde68a; color: #78350f;
+  border-bottom: 1px solid rgba(120, 53, 15, 0.18); font-size: 0.9375rem;
+  font-weight: 500; }
+.fe-admin-preview-inner { display: flex; align-items: center; justify-content: center;
+  gap: 16px; padding: 10px 20px; min-height: 40px; text-align: center; }
+.fe-admin-preview-msg { flex: 0 1 auto; line-height: 1.4; }
+.fe-admin-preview-cta { flex: 0 0 auto; color: inherit; text-decoration: underline;
+  font-weight: 600; white-space: nowrap; }
+@media (max-width: 640px) {
+  .fe-admin-preview-inner { flex-direction: column; gap: 4px;
+    padding: 8px 14px; font-size: 0.875rem; }
+}
+

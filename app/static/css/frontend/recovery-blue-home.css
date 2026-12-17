@@ -1,0 +1,210 @@
+/* ========================================================================
+   DCCMA homepage & footer styles
+   ======================================================================== */
+.fe-recovery-hero { padding: 72px 0 64px; background: #fff;
+  border-bottom: 1px solid #e5e9f0; text-align: center; }
+.fe-recovery-hero-inner { max-width: 900px; margin: 0 auto; }
+.fe-recovery-hero-h1 { font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.75rem, 4.2vw, 2.75rem); line-height: 1.15; margin: 0 0 18px;
+  color: var(--fe-recovery-ink); letter-spacing: -0.02em; }
+.fe-recovery-hero-lede { color: var(--fe-recovery-ink-soft); font-size: 1.0625rem;
+  line-height: 1.65; margin: 0 auto 28px; max-width: 700px; }
+.fe-recovery-hero-cta { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+.fe-recovery-btn { display: inline-flex; align-items: center; justify-content: center;
+  padding: 12px 24px; border-radius: 8px; font-weight: 600; font-size: 0.9375rem;
+  text-decoration: none; border: 2px solid transparent;
+  transition: background 140ms ease, border-color 140ms ease, transform 120ms ease; }
+.fe-recovery-btn-primary,
+.fe-page .fe-recovery-btn-primary,
+.frontend-body .fe-recovery-btn-primary {
+  background: var(--fe-color-btn-primary-bg, var(--fe-recovery-blue));
+  color: var(--fe-color-btn-primary-text, #fff);
+  /* Same toggleable recipe as `.fe-btn-primary` so Recovery Blue's
+     primary buttons share the meeting-page Zoom-button feel by
+     default — drop shadow at rest, lift + glow on hover. Each effect
+     is admin-toggleable in the Design tokens admin (Buttons group). */
+  box-shadow: var(--fe-btn-shadow, 0 8px 20px rgba(15, 23, 42, 0.18));
+  transition: background 140ms ease, border-color 140ms ease,
+              transform 120ms ease, box-shadow 180ms ease;
+}
+.fe-recovery-btn-primary:hover,
+.fe-page .fe-recovery-btn-primary:hover,
+.frontend-body .fe-recovery-btn-primary:hover {
+  background: color-mix(in srgb, var(--fe-color-btn-primary-bg, var(--fe-recovery-blue)) 88%, black);
+  color: var(--fe-color-btn-primary-text, #fff);
+  transform: var(--fe-btn-hover-transform, translateY(-1px));
+  box-shadow: var(--fe-btn-hover-glow, 0 10px 28px rgba(81, 100, 255, 0.32));
+}
+.fe-recovery-btn-ghost,
+.fe-page .fe-recovery-btn-ghost,
+.frontend-body .fe-recovery-btn-ghost {
+  background: var(--fe-color-btn-secondary-bg, transparent);
+  color: var(--fe-color-btn-secondary-text, var(--fe-recovery-blue));
+  border-color: var(--fe-color-btn-secondary-text, var(--fe-recovery-blue));
+}
+.fe-recovery-btn-ghost:hover,
+.fe-page .fe-recovery-btn-ghost:hover,
+.frontend-body .fe-recovery-btn-ghost:hover {
+  background: color-mix(in srgb, var(--fe-color-btn-secondary-bg, var(--fe-recovery-blue)) 90%, black);
+  color: var(--fe-color-btn-secondary-text, var(--fe-recovery-blue));
+}
+
+.fe-recovery-threeup { padding: 64px 0; background: #f6f9ff; border-bottom: 1px solid #e5e9f0; }
+.fe-recovery-threeup-grid { display: grid; gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.fe-recovery-threeup-card { padding: 28px 26px; border-radius: 12px;
+  background: var(--fe-color-card-primary-bg, #fff);
+  border: var(--fe-card-primary-border-width, 1px) solid var(--fe-color-card-primary-border, #e5e9f0);
+  transition: transform 180ms ease, box-shadow 180ms ease; }
+.fe-recovery-threeup-card:hover { transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(15,23,42,0.08); }
+.fe-recovery-threeup-icon { width: 52px; height: 52px; display: grid; place-items: center;
+  border-radius: 14px; margin-bottom: 18px; background: color-mix(in srgb, var(--fe-ic, var(--fe-recovery-blue)) 12%, transparent);
+  color: var(--fe-ic, var(--fe-recovery-blue)); }
+.fe-recovery-threeup-icon .icon { width: 24px; height: 24px; }
+.fe-recovery-threeup-card h2 { font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-weight: 600;
+  font-size: 1.375rem; margin: 0 0 8px; letter-spacing: -0.01em; color: var(--fe-recovery-ink); }
+.fe-recovery-threeup-card p { margin: 0 0 14px; color: var(--fe-recovery-ink-soft);
+  font-size: 0.9375rem; line-height: 1.55; }
+.fe-recovery-cardlink { color: var(--fe-recovery-blue); font-weight: 600; text-decoration: none;
+  font-size: 0.9375rem; }
+.fe-recovery-cardlink:hover { text-decoration: underline; }
+
+.fe-recovery-meetings { padding: 64px 0; background: #fff; }
+.fe-recovery-section-head { text-align: center; max-width: 680px; margin: 0 auto 40px; }
+.fe-recovery-section-head h2 { font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.5rem, 3.2vw, 2.1rem); margin: 0 0 10px;
+  letter-spacing: -0.015em; color: var(--fe-recovery-ink); }
+.fe-recovery-section-head p.muted { color: var(--fe-recovery-ink-soft); font-size: 1rem; margin: 0; }
+.fe-recovery-section-foot { text-align: center; margin-top: 32px; }
+
+.fe-recovery-meeting-grid { display: grid; gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.fe-recovery-meeting-card { padding: 20px 22px; border: 1px solid #e5e9f0; border-radius: 12px;
+  background: #fff; transition: box-shadow 180ms ease, transform 180ms ease; }
+.fe-recovery-meeting-card:hover { transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(15,23,42,0.08); }
+.fe-recovery-meeting-head { margin-bottom: 10px; }
+.fe-recovery-meeting-type { display: inline-block; padding: 3px 10px; border-radius: 999px;
+  font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.fe-recovery-meeting-type-in_person { background: #dcfce7; color: #14532d; }
+.fe-recovery-meeting-type-online    { background: #dbeafe; color: #1e3a8a; }
+.fe-recovery-meeting-type-hybrid    { background: #fef3c7; color: #78350f; }
+.fe-recovery-meeting-card h3 { font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-weight: 600;
+  font-size: 1.1875rem; margin: 0 0 10px; letter-spacing: -0.01em;
+  color: var(--fe-recovery-ink); line-height: 1.2; }
+.fe-recovery-meeting-sched { list-style: none; padding: 0; margin: 0;
+  display: flex; flex-direction: column; gap: 4px;
+  font-size: 0.9375rem; color: var(--fe-recovery-ink-soft); }
+.fe-recovery-meeting-sched .day { font-weight: 600; color: var(--fe-recovery-ink); }
+
+.fe-recovery-fellowship { padding: 72px 0; background: var(--fe-recovery-blue); color: #fff; }
+.fe-recovery-fellowship-inner { display: grid; gap: 48px; align-items: center;
+  grid-template-columns: 1.2fr 0.8fr; }
+.fe-recovery-fellowship h2 { font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.75rem, 4vw, 2.5rem); margin: 0 0 18px;
+  letter-spacing: -0.02em; line-height: 1.15; }
+.fe-recovery-fellowship p { font-size: 1.0625rem; line-height: 1.65; margin: 0 0 24px;
+  color: rgba(255,255,255,0.88); }
+.fe-recovery-fellowship-body { font-size: 1.0625rem; line-height: 1.65;
+  color: rgba(255,255,255,0.88); margin: 0 0 24px; }
+.fe-recovery-fellowship-body > :first-child { margin-top: 0; }
+.fe-recovery-fellowship-body > :last-child { margin-bottom: 0; }
+.fe-recovery-fellowship-body p { margin: 0 0 1em; color: rgba(255,255,255,0.88); }
+.fe-recovery-fellowship-body h3 { font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-weight: 600;
+  color: #fff; margin: 1.2em 0 .4em; font-size: 1.35rem; }
+.fe-recovery-fellowship-body a { color: #fff; text-decoration: underline; }
+
+.fe-recovery-helpline-body { color: rgba(255,255,255,0.8);
+  margin: 16px auto 0; max-width: 560px; font-size: 0.9375rem; line-height: 1.6; }
+.fe-recovery-helpline-body > :first-child { margin-top: 0; }
+.fe-recovery-helpline-body > :last-child { margin-bottom: 0; }
+.fe-recovery-helpline-body a { color: var(--fe-recovery-blue-2); }
+.fe-recovery-fellowship .fe-recovery-btn-primary {
+  background: #fff; color: var(--fe-recovery-blue); }
+.fe-recovery-fellowship .fe-recovery-btn-primary:hover { background: #e0e7ff; }
+.fe-recovery-fellowship-side { display: grid; gap: 16px;
+  grid-template-columns: 1fr 1fr 1fr; }
+.fe-recovery-stat { padding: 18px 14px; background: rgba(255,255,255,0.1); border-radius: 12px;
+  text-align: center; }
+.fe-recovery-stat-num { font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-weight: 600;
+  font-size: 2rem; line-height: 1; }
+.fe-recovery-stat-lbl { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em;
+  text-transform: uppercase; color: rgba(255,255,255,0.78); margin-top: 6px; }
+
+.fe-recovery-helpline { padding: 72px 0; background: #0a1026; color: #fff; text-align: center; }
+.fe-recovery-helpline-eyebrow { font-size: 0.875rem; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--fe-recovery-blue-2); margin-bottom: 16px; }
+.fe-recovery-helpline-num { display: inline-block; font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-weight: 600; font-size: clamp(2.5rem, 6vw, 4rem); letter-spacing: 0.01em;
+  color: #fff; text-decoration: none; line-height: 1;
+  background: linear-gradient(135deg, #fff 0%, #cbd5e1 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; }
+.fe-recovery-helpline-num:hover { filter: brightness(1.1); }
+.fe-recovery-helpline-sub { color: rgba(255,255,255,0.75); margin: 12px 0 0; font-size: 0.9375rem; }
+.fe-recovery-helpline-email { margin-top: 16px; color: rgba(255,255,255,0.9); font-size: 0.9375rem; }
+.fe-recovery-helpline-email a { color: var(--fe-recovery-blue-2); }
+
+@media (max-width: 880px) {
+  .fe-recovery-fellowship-inner { grid-template-columns: 1fr; gap: 28px; }
+  .fe-recovery-fellowship-side { grid-template-columns: 1fr 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .fe-recovery-hero { padding: 56px 0 48px; }
+  .fe-recovery-threeup, .fe-recovery-meetings, .fe-recovery-fellowship, .fe-recovery-helpline { padding: 48px 0; }
+  .fe-recovery-fellowship-side { grid-template-columns: 1fr; }
+}
+
+/* ===== DCCMA Footer ===== */
+.fe-footer-recovery { background: #0a1026; color: var(--fe-text-dark-active, #cbd5e1); font-size: 0.9375rem;
+  line-height: 1.6; }
+.fe-footer-recovery-locations { background: #0b1429; padding: 48px 0 32px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.fe-footer-recovery-heading { font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-weight: 600;
+  font-size: 1rem; color: #fff; letter-spacing: 0.02em;
+  text-transform: uppercase; margin: 0 0 20px; }
+.fe-footer-recovery-loc-grid { display: grid; gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.fe-footer-recovery-loc { display: block; padding: 18px 20px; border-radius: 12px;
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.06);
+  color: inherit; text-decoration: none; transition: background 140ms ease, transform 140ms ease; }
+.fe-footer-recovery-loc:hover { background: rgba(255,255,255,0.08); transform: translateY(-2px); }
+.fe-footer-recovery-loc-name { font-weight: 700; font-size: 0.875rem; letter-spacing: 0.08em;
+  color: #fff; margin-bottom: 10px; }
+.fe-footer-recovery-loc-addr { color: var(--fe-text-dark-active, #cbd5e1); font-size: 0.9375rem; line-height: 1.5; }
+.fe-footer-recovery-loc-note { color: rgba(203,213,225,0.65); font-size: 0.8125rem; margin-top: 6px; }
+.fe-footer-recovery-loc-world .fe-footer-recovery-loc-note { color: var(--fe-recovery-blue-2); font-weight: 600; }
+
+.fe-footer-recovery-contact { padding: 40px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.fe-footer-recovery-contact-inner { display: grid; gap: 32px;
+  grid-template-columns: 1fr 1fr; }
+.fe-footer-recovery-contact p { margin: 0 0 10px; }
+.fe-footer-recovery-contact a { color: var(--fe-recovery-blue-2); text-decoration: none; }
+.fe-footer-recovery-contact a:hover { text-decoration: underline; }
+
+.fe-footer-recovery-bottom { padding: 28px 0; }
+.fe-footer-recovery-bottom-inner { display: grid; gap: 18px; align-items: center;
+  grid-template-columns: auto 1fr auto; }
+.fe-footer-recovery-logo { max-width: 160px; height: auto; filter: brightness(0) invert(1) brightness(0.85); }
+.fe-footer-recovery-logo-default { max-width: 200px; }
+.fe-footer-recovery-copy { color: rgba(203,213,225,0.65); font-size: 0.8125rem; text-align: center; }
+.fe-footer-recovery-links { display: flex; gap: 18px; justify-content: flex-end; }
+.fe-footer-recovery-links a { color: rgba(203,213,225,0.8); text-decoration: none;
+  font-size: 0.875rem; transition: color 120ms ease; }
+.fe-footer-recovery-links a:hover { color: #fff; }
+
+@media (max-width: 880px) {
+  .fe-footer-recovery-contact-inner { grid-template-columns: 1fr; gap: 20px; }
+  .fe-footer-recovery-bottom-inner { grid-template-columns: 1fr; text-align: center; gap: 12px; }
+  .fe-footer-recovery-links { justify-content: center; }
+}
+

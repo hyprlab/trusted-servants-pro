@@ -1,0 +1,492 @@
+/* ───────────────────────────────────────────────────────────────────
+   Shared top-filter strip — chrome for the non-sidebar archive layouts
+   (timeline, compact list, magazine). Mirrors the rail's information
+   architecture (title + subhead + back-links + search + type chips +
+   year pills) in a single horizontal band above the results column.
+   ───────────────────────────────────────────────────────────────── */
+.fe-archive-strip {
+  display: flex; flex-direction: column; gap: 1rem;
+  padding: 2.5rem 0 1.5rem;
+}
+.fe-archive-strip-head { display: flex; flex-direction: column; gap: 0.35rem; }
+.fe-archive-strip-title {
+  margin: 0;
+  font-family: var(--fe-font-heading, var(--font-heading, "Fraunces", serif));
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  line-height: 1.1;
+}
+.fe-archive-strip-sub { max-width: 60ch; margin: 0; }
+.fe-archive-strip-back-links {
+  display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem;
+  margin-top: 0.35rem;
+}
+.fe-archive-strip-back-links a {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  color: var(--fe-color-text-muted, rgba(15, 23, 42, 0.65));
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.fe-archive-strip-back-links a:hover { color: var(--fe-color-accent, #0b5cff); }
+.fe-archive-strip-back-links svg { width: 14px; height: 14px; }
+.fe-archive-strip-controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 1rem;
+}
+.fe-archive-strip-search { flex: 1 1 320px; min-width: 0; }
+.fe-archive-types--inline {
+  display: flex; gap: 0.5rem; margin: 0; padding: 0; border: 0;
+  flex-wrap: wrap;
+}
+.fe-archive-types--inline .fe-archive-type-check {
+  border: 1px solid var(--fe-color-border, rgba(15, 23, 42, 0.12));
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem 0.35rem 0.5rem;
+}
+.fe-archive-strip-years {
+  display: flex; flex-wrap: wrap; gap: 0.4rem;
+  list-style: none; margin: 0; padding: 0;
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   Timeline layout — vertical spine on the centerline with year markers
+   stamped along it and cards alternating left/right.
+   ───────────────────────────────────────────────────────────────── */
+.fe-archive-tl {
+  position: relative;
+  padding-top: 1rem;
+}
+.fe-archive-tl-spine {
+  position: absolute; left: 50%; top: 0; bottom: 0; width: 2px;
+  background: var(--fe-color-border, rgba(15, 23, 42, 0.12));
+  transform: translateX(-50%);
+  z-index: 0;
+}
+.fe-archive-tl-year { position: relative; margin: 2rem 0 1.25rem; }
+.fe-archive-tl-marker {
+  position: relative;
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  font-family: var(--fe-font-heading, var(--font-heading, "Fraunces", serif));
+  font-size: 1.4rem;
+  margin: 0 auto 1.5rem;
+  padding: 0.4rem 1.25rem;
+  background: var(--fe-color-surface, #fff);
+  border: 1px solid var(--fe-color-border, rgba(15, 23, 42, 0.14));
+  border-radius: 999px;
+  width: fit-content;
+  z-index: 1;
+}
+.fe-archive-tl-marker-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--fe-color-accent, #0b5cff);
+}
+.fe-archive-tl-marker-count {
+  font-size: 0.8rem;
+  font-family: var(--fe-font-body, var(--font-body, system-ui, sans-serif));
+  font-weight: 600;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--fe-color-surface-alt, var(--fe-panel-soft, #f1f5f9));
+  color: var(--fe-color-text-muted, rgba(15, 23, 42, 0.65));
+}
+.fe-archive-tl-list {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: 1.25rem;
+}
+.fe-archive-tl-item {
+  position: relative;
+  width: calc(50% - 1.5rem);
+  z-index: 1;
+}
+.fe-archive-tl-item--left  { align-self: flex-start; }
+.fe-archive-tl-item--right { align-self: flex-end; }
+.fe-archive-tl-item::before {
+  content: "";
+  position: absolute; top: 1.25rem;
+  width: 1.5rem; height: 2px;
+  background: var(--fe-color-border, rgba(15, 23, 42, 0.18));
+}
+.fe-archive-tl-item--left::before  { right: -1.5rem; }
+.fe-archive-tl-item--right::before { left:  -1.5rem; }
+.fe-archive-tl-item::after {
+  content: "";
+  position: absolute; top: 1.05rem;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--fe-color-surface, #fff);
+  border: 2px solid var(--fe-color-accent, #0b5cff);
+}
+.fe-archive-tl-item--left::after  { right: calc(-1.5rem - 6px); }
+.fe-archive-tl-item--right::after { left:  calc(-1.5rem - 6px); }
+.fe-archive-tl-card {
+  background: var(--fe-color-surface, #fff);
+  border: 1px solid var(--fe-color-border, rgba(15, 23, 42, 0.1));
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  display: flex; flex-direction: column; gap: 0.6rem;
+}
+.fe-archive-tl-card-head {
+  display: flex; align-items: center; gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.fe-archive-tl-card-date {
+  display: inline-flex; flex-direction: column; align-items: center;
+  padding: 0.3rem 0.55rem;
+  border-radius: 8px;
+  background: var(--fe-color-surface-alt, var(--fe-panel-soft, #f1f5f9));
+  line-height: 1;
+  min-width: 2.5rem;
+}
+.fe-archive-tl-card-date-month {
+  font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--fe-color-accent, #0b5cff);
+  font-weight: 700;
+}
+.fe-archive-tl-card-date-day {
+  font-size: 1.25rem; font-weight: 700;
+  margin-top: 2px;
+}
+.fe-archive-tl-card-kind {
+  font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 0.15rem 0.55rem; border-radius: 999px;
+  background: rgba(11, 92, 255, 0.08);
+  color: var(--fe-color-accent, #0b5cff);
+}
+.fe-archive-tl-card-kind--announcement {
+  background: rgba(168, 85, 247, 0.1);
+  color: #7c3aed;
+}
+.fe-archive-tl-card-cover {
+  display: block; overflow: hidden; border-radius: 10px;
+  aspect-ratio: 16 / 9;
+}
+.fe-archive-tl-card-cover img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.fe-archive-tl-card-title {
+  margin: 0;
+  font-family: var(--fe-font-heading, var(--font-heading, "Fraunces", serif));
+  font-size: 1.1rem; line-height: 1.3;
+}
+.fe-archive-tl-card-title a {
+  color: inherit; text-decoration: none;
+}
+.fe-archive-tl-card-title a:hover { color: var(--fe-color-accent, #0b5cff); }
+.fe-archive-tl-card-summary { margin: 0; font-size: 0.92rem; line-height: 1.4; }
+.fe-archive-tl-card-meta { margin: 0; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 0.35rem; }
+.fe-archive-tl-card-meta svg { width: 14px; height: 14px; }
+
+@media (max-width: 720px) {
+  /* Collapse the timeline into a single left-aligned column on
+     phones so cards don't squeeze to <40 char wide strips. The spine
+     moves to the left edge and every item becomes a left-side card. */
+  .fe-archive-tl-spine { left: 1rem; transform: none; }
+  .fe-archive-tl-marker { margin-left: 0; }
+  .fe-archive-tl-item, .fe-archive-tl-item--left, .fe-archive-tl-item--right {
+    width: calc(100% - 2.5rem);
+    margin-left: 2.5rem; align-self: flex-start;
+  }
+  .fe-archive-tl-item::before { left: -1.5rem; right: auto; }
+  .fe-archive-tl-item::after  { left: calc(-1.5rem - 6px); right: auto; }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   Compact List layout — dense single-column rows. Each row is a single
+   clickable link with a date block, kind chip, title + summary.
+   ───────────────────────────────────────────────────────────────── */
+.fe-archive-cl { padding-top: 0.5rem; }
+.fe-archive-cl-year { margin: 1.75rem 0 0.75rem; }
+.fe-archive-cl-year-heading {
+  display: flex; align-items: baseline; gap: 0.6rem;
+  font-family: var(--fe-font-heading, var(--font-heading, "Fraunces", serif));
+  font-size: 1.5rem;
+  margin: 0 0 0.5rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--fe-color-border, rgba(15, 23, 42, 0.12));
+}
+.fe-archive-cl-year-count {
+  font-size: 0.8rem; font-weight: 600;
+  font-family: var(--fe-font-body, var(--font-body, system-ui, sans-serif));
+  color: var(--fe-color-text-muted, rgba(15, 23, 42, 0.55));
+  padding: 0.1rem 0.55rem; border-radius: 999px;
+  background: var(--fe-color-surface-alt, var(--fe-panel-soft, #f1f5f9));
+}
+.fe-archive-cl-list { list-style: none; margin: 0; padding: 0; }
+.fe-archive-cl-row {
+  border-bottom: 1px solid var(--fe-color-border, rgba(15, 23, 42, 0.08));
+}
+.fe-archive-cl-row:last-child { border-bottom: 0; }
+.fe-archive-cl-link {
+  display: grid;
+  grid-template-columns: 4.5rem auto 1fr auto;
+  align-items: center; gap: 0.85rem;
+  padding: 0.85rem 0.5rem;
+  color: inherit; text-decoration: none;
+  transition: background 120ms ease;
+}
+.fe-archive-cl-link:hover {
+  background: var(--fe-color-surface-alt, var(--fe-panel-soft, #f1f5f9));
+}
+.fe-archive-cl-date {
+  display: flex; flex-direction: column; align-items: center;
+  line-height: 1;
+  padding: 0.35rem 0.4rem;
+  border-radius: 8px;
+  background: var(--fe-color-surface-alt, var(--fe-panel-soft, #f1f5f9));
+}
+.fe-archive-cl-date-month {
+  font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--fe-color-accent, #0b5cff);
+  font-weight: 700;
+}
+.fe-archive-cl-date-day { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+.fe-archive-cl-date-year { font-size: 0.7rem; color: var(--fe-color-text-muted, rgba(15, 23, 42, 0.55)); margin-top: 2px; }
+.fe-archive-cl-kind {
+  font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 0.15rem 0.55rem; border-radius: 999px;
+  background: rgba(11, 92, 255, 0.08);
+  color: var(--fe-color-accent, #0b5cff);
+  white-space: nowrap;
+}
+.fe-archive-cl-kind--announcement {
+  background: rgba(168, 85, 247, 0.1);
+  color: #7c3aed;
+}
+.fe-archive-cl-body { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.fe-archive-cl-title { font-weight: 600; line-height: 1.3; }
+.fe-archive-cl-summary { font-size: 0.9rem; line-height: 1.4; }
+.fe-archive-cl-meta { font-size: 0.82rem; display: inline-flex; align-items: center; gap: 0.3rem; }
+.fe-archive-cl-meta svg { width: 13px; height: 13px; }
+.fe-archive-cl-arrow {
+  color: var(--fe-color-text-muted, rgba(15, 23, 42, 0.4));
+  transition: color 120ms ease, transform 120ms ease;
+}
+.fe-archive-cl-arrow svg { width: 16px; height: 16px; }
+.fe-archive-cl-link:hover .fe-archive-cl-arrow {
+  color: var(--fe-color-accent, #0b5cff);
+  transform: translateX(3px);
+}
+
+@media (max-width: 560px) {
+  .fe-archive-cl-link {
+    grid-template-columns: 3.5rem 1fr;
+    grid-template-rows: auto auto;
+    row-gap: 0.4rem;
+  }
+  .fe-archive-cl-kind { grid-column: 2; justify-self: start; }
+  .fe-archive-cl-body { grid-column: 2; }
+  .fe-archive-cl-date { grid-row: 1 / span 2; }
+  .fe-archive-cl-arrow { display: none; }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   Magazine layout — 3-up grid of editorial tiles with the very first
+   tile spanning two columns as a feature. Each tile is a clickable
+   link wrapping a cover, kind chip, date, title, and summary.
+   ───────────────────────────────────────────────────────────────── */
+.fe-archive-mag { padding-top: 1rem; }
+.fe-archive-mag-year { margin: 2rem 0; }
+.fe-archive-mag-year-heading {
+  display: flex; align-items: baseline; gap: 0.6rem;
+  margin: 0 0 1rem;
+}
+.fe-archive-mag-year-eyebrow {
+  font-size: 0.7rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--fe-color-text-muted, rgba(15, 23, 42, 0.55));
+}
+.fe-archive-mag-year-num {
+  font-family: var(--fe-font-heading, var(--font-heading, "Fraunces", serif));
+  font-size: 1.75rem; line-height: 1;
+}
+.fe-archive-mag-year-count {
+  font-size: 0.8rem; font-weight: 600;
+  color: var(--fe-color-text-muted, rgba(15, 23, 42, 0.55));
+  padding: 0.1rem 0.55rem; border-radius: 999px;
+  background: var(--fe-color-surface-alt, var(--fe-panel-soft, #f1f5f9));
+}
+.fe-archive-mag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+.fe-archive-mag-tile {
+  background: var(--fe-color-surface, #fff);
+  border: 1px solid var(--fe-color-border, rgba(15, 23, 42, 0.1));
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+  display: flex;
+}
+.fe-archive-mag-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+.fe-archive-mag-tile--feature {
+  grid-column: 1 / -1;
+}
+.fe-archive-mag-tile--feature .fe-archive-mag-tile-link {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: stretch;
+}
+.fe-archive-mag-tile--feature .fe-archive-mag-tile-cover {
+  aspect-ratio: auto;
+  min-height: 240px;
+}
+.fe-archive-mag-tile--feature .fe-archive-mag-tile-title {
+  font-size: clamp(1.4rem, 1rem + 1.4vw, 2rem);
+}
+@media (max-width: 720px) {
+  .fe-archive-mag-tile--feature .fe-archive-mag-tile-link { grid-template-columns: 1fr; }
+  .fe-archive-mag-tile--feature .fe-archive-mag-tile-cover { min-height: 0; aspect-ratio: 16 / 9; }
+}
+.fe-archive-mag-tile-link {
+  display: flex; flex-direction: column;
+  color: inherit; text-decoration: none;
+  width: 100%;
+}
+.fe-archive-mag-tile-cover {
+  display: block; overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--fe-color-surface-alt, var(--fe-panel-soft, #f1f5f9));
+}
+.fe-archive-mag-tile-cover img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 200ms ease;
+}
+.fe-archive-mag-tile:hover .fe-archive-mag-tile-cover img { transform: scale(1.03); }
+.fe-archive-mag-tile-body {
+  display: flex; flex-direction: column; gap: 0.5rem;
+  padding: 1rem 1.15rem 1.15rem;
+  flex: 1;
+}
+.fe-archive-mag-tile-meta {
+  display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+  font-size: 0.78rem;
+}
+.fe-archive-mag-tile-kind {
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  padding: 0.15rem 0.5rem; border-radius: 999px;
+  background: rgba(11, 92, 255, 0.08); color: var(--fe-color-accent, #0b5cff);
+}
+.fe-archive-mag-tile-kind--announcement {
+  background: rgba(168, 85, 247, 0.1); color: #7c3aed;
+}
+.fe-archive-mag-tile-date {
+  color: var(--fe-color-text-muted, rgba(15, 23, 42, 0.6));
+}
+.fe-archive-mag-tile-title {
+  font-family: var(--fe-font-heading, var(--font-heading, "Fraunces", serif));
+  font-size: 1.2rem; line-height: 1.25;
+}
+.fe-archive-mag-tile-summary { font-size: 0.92rem; line-height: 1.45; }
+
+/* Dark-mode parity — every new archive layout reads against the dark
+   page tones too. Lifts surfaces, softens borders, and tints the kind
+   chips so they stay legible. */
+html[data-theme="dark"] .fe-archive-tl-marker,
+html[data-theme="dark"] .fe-archive-tl-card,
+html[data-theme="dark"] .fe-archive-mag-tile,
+body.fe-frontend-force-dark .fe-archive-tl-marker,
+body.fe-frontend-force-dark .fe-archive-tl-card,
+body.fe-frontend-force-dark .fe-archive-mag-tile {
+  background: var(--fe-dm-surface, rgba(255, 255, 255, 0.05));
+  border-color: var(--fe-dm-border, rgba(255, 255, 255, 0.12));
+  color: var(--fe-dm-text, #f8fafc);
+}
+html[data-theme="dark"] .fe-archive-cl-year-heading,
+html[data-theme="dark"] .fe-archive-cl-row,
+body.fe-frontend-force-dark .fe-archive-cl-year-heading,
+body.fe-frontend-force-dark .fe-archive-cl-row {
+  border-color: var(--fe-dm-border, rgba(255, 255, 255, 0.12));
+}
+html[data-theme="dark"] .fe-archive-cl-date,
+html[data-theme="dark"] .fe-archive-tl-card-date,
+html[data-theme="dark"] .fe-archive-mag-year-count,
+html[data-theme="dark"] .fe-archive-cl-year-count,
+html[data-theme="dark"] .fe-archive-tl-marker-count,
+body.fe-frontend-force-dark .fe-archive-cl-date,
+body.fe-frontend-force-dark .fe-archive-tl-card-date,
+body.fe-frontend-force-dark .fe-archive-mag-year-count,
+body.fe-frontend-force-dark .fe-archive-cl-year-count,
+body.fe-frontend-force-dark .fe-archive-tl-marker-count {
+  background: var(--fe-dm-surface-alt, rgba(255, 255, 255, 0.08));
+  color: var(--fe-dm-text-muted, rgba(255, 255, 255, 0.65));
+}
+html[data-theme="dark"] .fe-archive-cl-link:hover,
+body.fe-frontend-force-dark .fe-archive-cl-link:hover {
+  background: var(--fe-dm-surface-alt, rgba(255, 255, 255, 0.08));
+}
+html[data-theme="dark"] .fe-archive-tl-spine,
+body.fe-frontend-force-dark .fe-archive-tl-spine {
+  background: var(--fe-dm-border, rgba(255, 255, 255, 0.12));
+}
+
+/* Archive pagination — numbered page links + infinite-scroll sentinel.
+   The sentinel is an invisible anchor an IntersectionObserver watches
+   to trigger the next-batch reveal in infinite mode; it just needs to
+   occupy a sliver of vertical space at the bottom of the list. */
+.fe-archive-load-sentinel {
+  height: 1px;
+  width: 100%;
+  margin-top: 1rem;
+}
+.fe-archive-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+  align-items: center;
+  margin: 2rem 0 0.5rem;
+}
+.fe-archive-page-btn {
+  font: inherit;
+  min-width: 2.25rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--fe-color-border, rgba(15, 23, 42, 0.12));
+  background: var(--fe-color-surface, #fff);
+  color: var(--fe-color-text, #0f172a);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+.fe-archive-page-btn:hover:not(:disabled):not(.is-active) {
+  background: var(--fe-color-surface-alt, var(--fe-panel-soft, #f1f5f9));
+}
+.fe-archive-page-btn.is-active {
+  background: var(--fe-color-accent, #0b5cff);
+  border-color: var(--fe-color-accent, #0b5cff);
+  color: var(--fe-color-accent-contrast, #fff);
+  cursor: default;
+}
+.fe-archive-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.fe-archive-page-gap {
+  padding: 0 0.25rem;
+  color: var(--fe-color-text-muted, rgba(15, 23, 42, 0.55));
+}
+html[data-theme="dark"] .fe-archive-page-btn,
+body.fe-frontend-force-dark .fe-archive-page-btn {
+  background: transparent;
+  border-color: var(--fe-dm-border, rgba(255, 255, 255, 0.16));
+  color: var(--fe-dm-text, #f8fafc);
+}
+html[data-theme="dark"] .fe-archive-page-btn:hover:not(:disabled):not(.is-active),
+body.fe-frontend-force-dark .fe-archive-page-btn:hover:not(:disabled):not(.is-active) {
+  background: var(--fe-dm-surface-alt, rgba(255, 255, 255, 0.05));
+}
+html[data-theme="dark"] .fe-archive-page-btn.is-active,
+body.fe-frontend-force-dark .fe-archive-page-btn.is-active {
+  background: var(--fe-color-accent, #0b5cff);
+  border-color: var(--fe-color-accent, #0b5cff);
+  color: var(--fe-color-accent-contrast, #fff);
+}
+html[data-theme="dark"] .fe-archive-page-gap,
+body.fe-frontend-force-dark .fe-archive-page-gap {
+  color: var(--fe-dm-text-muted, rgba(255, 255, 255, 0.55));
+}
+
+

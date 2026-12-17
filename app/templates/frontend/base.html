@@ -56,17 +56,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='img/apple-touch-icon_dccma.png', v=app_build_id) }}">
 {% endif %}
 {% if site and site.frontend_apple_touch_icon_name %}<meta name="apple-mobile-web-app-title" content="{{ site.frontend_apple_touch_icon_name }}">{% endif %}
-{% include '_admin_styles.html' %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/frontend.css', v=app_build_id) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/dynbg.css', v=app_build_id) }}">
-{# Per-theme stylesheet — loaded for every theme but Recovery Blue, which
-   lives in frontend.css. The file is static/css/themes/<key>.css and is
-   scoped under body[data-fe-theme="<key>"]; one conditional link serves
-   every theme. #}
-{%- set _head_theme = (site.frontend_theme if site else 'classic') or 'classic' -%}
-{% if _head_theme != 'recovery-blue' %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/themes/' ~ _head_theme ~ '.css', v=app_build_id) }}">
-{% endif %}
+{% include "frontend/_styles.html" %}
 {# Admin-added custom fonts. Both upload and google sources are served
    entirely from this server — Google CSS is pre-fetched at add time and
    rewritten to reference local binaries, so nothing leaks to fonts.google.com
@@ -575,7 +565,7 @@
 
 {# Site-wide popups — every enabled Popup rendered as a hidden modal that
    opens from `#name` anchor selectors. Self-contained (markup + trigger
-   JS in the partial; styles live in frontend.css). #}
+   JS in the partial; styles live in frontend/auth-and-popups.css). #}
 {% include "frontend/_popups.html" %}
 
 {# Cookie / privacy compliance banner — renders only when the module

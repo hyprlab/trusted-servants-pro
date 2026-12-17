@@ -1,0 +1,17 @@
+{#- The public site's own stylesheets (static/css/frontend/), each holding
+    one part of the site's styles. They load in this order, which is the
+    cascade order: a later file wins a tie, so a new rule goes in the file
+    for its concern, not in a new file at the end. Included by
+    frontend/_styles.html and by the admin screens whose previews use the
+    public styles. -#}
+{% for _part in [
+    'base', 'utility-bar', 'header', 'recovery-blue-home', 'home-sections',
+    'footer', 'mega-menu', 'dark-mode', 'layout-blocks', 'detail-pages',
+    'marketing-blocks', 'meeting-detail-templates', 'event-detail-templates',
+    'meetings-list', 'meetings-list-layouts', 'search-modal',
+    'events-archive-library', 'events-omni-bar', 'events-list',
+    'announcements', 'archive', 'submission-form', 'content-pages',
+    'page-blocks', 'contact-and-phone-list', 'site-index-and-fellowships',
+    'cards-and-blog-body', 'auth-and-popups', 'themed-regions',
+] %}{% if not loop.first %}
+{% endif %}<link rel="stylesheet" href="{{ url_for('static', filename='css/frontend/' ~ _part ~ '.css', v=app_build_id) }}">{% endfor %}
