@@ -155,7 +155,7 @@
   html { visibility: hidden; background: #f2f3f8; }
   html[data-theme="dark"] { background: #0f1117; }
 </style>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v=app_build_id) }}">
+{% include '_admin_styles.html' %}
 {# dynbg recipe library — shared with the frontend. Loaded here too so the
    dynamic-background picker modal's live preview + thumbnails render in the
    admin shell (which otherwise only loads app.css, the picker chrome). #}

@@ -1,0 +1,433 @@
+/* ===========================================================================
+   Templates admin — card grid for picking reusable entity-detail templates
+   (Meeting Detail, Event Detail). Each card has a CSS-drawn thumbnail
+   that hints at the template's character.
+   =========================================================================== */
+.fe-tplgrid-section { margin-top: 16px; }
+.fe-tplgrid-intro { margin: 0; line-height: 1.55; }
+.fe-tplgrid-form { display: flex; flex-direction: column; gap: var(--gap-2xl); }
+.fe-tplgrid {
+  display: grid; gap: var(--gap-2xl);
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.fe-tplgrid-card {
+  position: relative; display: flex; flex-direction: column; gap: var(--gap-md);
+  padding: 14px; border: 2px solid var(--border); border-radius: var(--r-xl);
+  background: var(--panel); cursor: pointer;
+  transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+.fe-tplgrid-card:hover {
+  border-color: var(--access); transform: translateY(-1px);
+  box-shadow: var(--shadow-hover);
+}
+.fe-tplgrid-card.active { border-color: var(--brand); background: var(--brand-soft); }
+.fe-tplgrid-card input[type="radio"] { position: absolute; width: 0; height: 0; opacity: 0; }
+.fe-tplgrid-info { display: flex; flex-direction: column; gap: var(--gap-2xs); }
+.fe-tplgrid-name {
+  display: flex; align-items: center; gap: var(--gap-sm); font-weight: 600;
+  font-size: var(--fs-base); color: var(--text);
+}
+.fe-tplgrid-badge {
+  display: none; padding: 1px 8px; border-radius: var(--r-pill);
+  background: var(--brand); color: #fff; font-size: var(--fs-2xs); font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.fe-tplgrid-card.active .fe-tplgrid-badge { display: inline-flex; }
+.fe-tplgrid-desc { line-height: 1.5; }
+
+/* Thumbnail mockups — pure-CSS visual hints, ~140px tall. Each combination
+   of (kind + key) is rendered as small layered <span>s positioned to
+   suggest the template's structure without literally rendering the
+   template. */
+.fe-tplgrid-thumb {
+  position: relative; height: 140px; border-radius: var(--r-md);
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+  border: 1px solid var(--border); overflow: hidden;
+}
+.fe-tplgrid-thumb > span {
+  position: absolute; background: #cbd5e1; border-radius: 2px;
+}
+
+/* Card stack — gradient hero block + big primary action below */
+.fe-tplgrid-thumb-meeting-card-stack { background: linear-gradient(180deg, #eef2ff 0%, #fdf4ff 100%); }
+
+/* Minimal — eyebrow + big serif title + body */
+.fe-tplgrid-thumb-meeting-minimal,
+.fe-tplgrid-thumb-event-minimal { background: #fff; }
+
+/* Event — Poster: full-bleed dark hero */
+.fe-tplgrid-thumb-event-poster { background: #1e293b; }
+
+@media (max-width: 600px) {
+  .fe-tplgrid { grid-template-columns: 1fr; }
+}
+
+/* Customize panel — per-template appearance overrides (bg, fonts, sizes)
+   for the currently-active template in each section. */
+.fe-tplgrid-customize {
+  margin-top: 18px;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.fe-tplgrid-customize summary {
+  cursor: pointer; padding: 6px 0;
+  display: flex; align-items: baseline; gap: var(--gap-lg); flex-wrap: wrap;
+  list-style: none;
+}
+.fe-tplgrid-customize summary::-webkit-details-marker { display: none; }
+.fe-tplgrid-customize summary::before {
+  content: "▸"; color: var(--muted); font-size: var(--fs-xs);
+  display: inline-block; transition: transform 140ms ease;
+  margin-right: 2px;
+}
+.fe-tplgrid-customize[open] summary::before { transform: rotate(90deg); }
+.fe-tplgrid-customize-title { font-weight: 600; color: var(--text); }
+.fe-tplgrid-customize-form { margin-top: 14px; }
+.fe-tplgrid-customize-grid {
+  display: grid; gap: var(--gap-2xl);
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+.fe-tplgrid-customize-grid .fieldset {
+  display: flex; flex-direction: column; gap: var(--gap-md);
+}
+.fe-tplgrid-bg-toggle { display: flex; align-items: center; gap: var(--gap-sm); }
+
+/* Features editor — heading/subheading row + draggable card list. The
+   row layout fans out to single-column on narrow screens; cards keep
+   their icon-trigger / fields / remove button as a flex strip. */
+.fe-feat-head-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: var(--gap-lg) var(--gap-2xl); margin: 6px 0 14px;
+}
+@media (max-width: 720px) { .fe-feat-head-grid { grid-template-columns: 1fr; } }
+.fe-feat-head-grid label { display: flex; flex-direction: column; gap: var(--gap-xs); }
+
+.fe-feat-cards {
+  display: flex; flex-direction: column; gap: var(--gap-lg);
+  margin-top: 4px;
+}
+.fe-feat-cards:empty {
+  border: 1px dashed var(--border); border-radius: var(--r-lg);
+  padding: 24px; text-align: center; color: var(--muted);
+  background: var(--panel-2);
+}
+.fe-feat-cards:empty::before {
+  content: "No cards yet — click \201CAdd card\201D below to start.";
+  font-style: italic;
+}
+
+.fe-feat-card {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: stretch; gap: var(--gap-lg);
+  padding: 12px 12px 12px 6px;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  transition: box-shadow 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+.fe-feat-card:hover { border-color: var(--brand-soft, var(--border)); }
+.fe-feat-card.is-dragging {
+  opacity: 0.65; box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+  transform: scale(1.005);
+}
+
+.fe-feat-card-handle {
+  display: flex; align-items: center; justify-content: center;
+  width: 22px; color: var(--muted); cursor: grab;
+  touch-action: none;
+}
+.fe-feat-card-handle:active { cursor: grabbing; }
+.fe-feat-card-handle .icon { width: 18px; height: 18px; }
+
+.fe-feat-card-icon {
+  display: flex; align-items: flex-start; padding-top: 2px;
+}
+.fe-feat-icon-trigger {
+  display: inline-flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: var(--gap-2xs);
+  width: 64px; height: 64px;
+  padding: 8px; border-radius: var(--r-xl);
+  background: var(--panel-2); color: var(--text);
+  border: 1px dashed var(--border); cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.fe-feat-icon-trigger:hover { background: var(--panel); border-color: var(--brand, var(--border)); }
+.fe-feat-icon-trigger .icon-picker-preview { display: inline-flex; }
+.fe-feat-icon-trigger .icon-picker-preview .icon { width: 26px; height: 26px; }
+.fe-feat-icon-trigger .icon-picker-preview:empty { display: none; }
+.fe-feat-icon-trigger .icon-picker-trigger-empty {
+  display: inline-flex; flex-direction: column; align-items: center; gap: var(--gap-3xs);
+  color: var(--muted); font-size: var(--fs-2xs);
+}
+.fe-feat-icon-trigger .icon-picker-trigger-empty .icon { width: 22px; height: 22px; }
+.fe-feat-card-icon.has-icon .fe-feat-icon-trigger { border-style: solid; }
+.fe-feat-card-icon.has-icon .icon-picker-trigger-empty { display: none; }
+
+.fe-feat-card-fields {
+  display: flex; flex-direction: column; gap: var(--gap-sm); min-width: 0;
+}
+.fe-feat-card-title {
+  font-weight: 600; font-size: var(--fs-md);
+}
+.fe-feat-card-body { resize: vertical; min-height: 56px; }
+/* Compact in-card markdown editor — features cards run side-by-side
+   Write/Preview (matches the Inclusion block design) but with a tighter
+   min-height than the standalone Inclusion editor since the card row
+   itself is already dense. The shared `.md-editor-live` flex layout
+   keeps the two panes the same height; we only need to override the
+   textarea's min-height (the preview tracks via flex: 1) and the inner
+   paddings. Stacks earlier (≤900px) since the field column is narrow
+   inside a card. */
+.fe-feat-card-md { background: var(--panel); }
+.fe-feat-card-md textarea { padding: 8px 10px; font-size: var(--fs-sm); }
+.fe-feat-card-md.md-editor-live .md-editor-pane-write textarea { min-height: 80px; }
+.fe-feat-card-md.md-editor-live .md-editor-preview {
+  padding: 8px 10px; font-size: var(--fs-sm);
+}
+@media (max-width: 900px) {
+  .fe-feat-card-md.md-editor-live { grid-template-columns: 1fr; }
+  .fe-feat-card-md.md-editor-live .md-editor-pane-write {
+    border-right: 0; border-bottom: 1px solid var(--border);
+  }
+}
+
+.fe-feat-card-link-row {
+  display: flex; align-items: center; gap: var(--gap-sm); flex-wrap: wrap;
+  padding: 6px 8px; background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: var(--r-md);
+}
+.fe-feat-card-link-icon {
+  display: inline-flex; color: var(--muted);
+}
+.fe-feat-card-link-icon .icon { width: 16px; height: 16px; }
+.fe-feat-card-href {
+  flex: 1 1 220px; min-width: 0;
+  padding: 6px 8px; background: transparent; border: none;
+  font: inherit; color: var(--text);
+}
+.fe-feat-card-href:focus { outline: none; }
+.fe-feat-card-newtab {
+  display: inline-flex; align-items: center; gap: var(--gap-xs);
+  font-size: var(--fs-xs); color: var(--muted); white-space: nowrap;
+}
+.fe-feat-card-newtab input { margin: 0; }
+
+.fe-feat-card-btn-row {
+  display: flex; align-items: center; gap: var(--gap-sm); flex-wrap: wrap;
+  padding: 6px 8px; background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: var(--r-md);
+}
+.fe-feat-card-btn-label {
+  flex: 1 1 220px; min-width: 0;
+  padding: 6px 8px; background: transparent; border: none;
+  font: inherit; color: var(--text);
+}
+.fe-feat-card-btn-label:focus { outline: none; }
+.fe-feat-card-btn-style {
+  display: inline-flex; align-items: center; gap: var(--gap-xs);
+  font-size: var(--fs-xs); color: var(--muted); white-space: nowrap;
+}
+.fe-feat-card-btn-style select {
+  padding: 4px 6px; font-size: var(--fs-sm);
+  background: var(--panel); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+}
+
+.fe-feat-card-remove {
+  align-self: start;
+  width: 32px; height: 32px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--muted);
+  border: 1px solid var(--border); border-radius: var(--r-md);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.fe-feat-card-remove:hover {
+  color: var(--danger, #b91c1c); border-color: var(--danger, #b91c1c);
+  background: rgba(185, 28, 28, 0.06);
+}
+.fe-feat-card-remove .icon { width: 16px; height: 16px; }
+
+.fe-feat-actions {
+  display: flex; align-items: center; gap: var(--gap-lg);
+  margin-top: 12px;
+}
+.fe-feat-actions .btn[disabled],
+.fe-feat-actions .btn.is-disabled {
+  opacity: 0.5; cursor: not-allowed;
+}
+.fe-feat-actions .btn .icon { width: 14px; height: 14px; margin-right: 2px; }
+
+/* Section-level CTA fieldset — single bottom button under the cards
+   on the public site (.fe-features-foot). Mirrors the chrome of the
+   per-card link row so the two button surfaces feel related. */
+.fe-feat-section-cta {
+  margin: 16px 0 4px;
+  padding: 12px 14px;
+  background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+}
+.fe-feat-section-cta legend {
+  padding: 0 6px; font-size: var(--fs-sm); font-weight: 600; color: var(--text);
+}
+.fe-feat-section-cta-grid {
+  display: grid; gap: var(--gap-md) var(--gap-lg);
+  grid-template-columns: 1.4fr 1.4fr 0.8fr auto;
+  align-items: end;
+}
+.fe-feat-section-cta-grid label {
+  display: flex; flex-direction: column; gap: var(--gap-2xs);
+  font-size: var(--fs-xs); color: var(--muted);
+}
+.fe-feat-section-cta-grid input[type="text"],
+.fe-feat-section-cta-grid select {
+  padding: 6px 8px; font-size: var(--fs-sm);
+  background: var(--panel); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+}
+.fe-feat-section-cta-newtab {
+  flex-direction: row !important; align-items: center; gap: var(--gap-xs);
+  white-space: nowrap;
+}
+.fe-feat-section-cta-newtab input { margin: 0; }
+@media (max-width: 720px) {
+  .fe-feat-section-cta-grid { grid-template-columns: 1fr 1fr; }
+  .fe-feat-section-cta-newtab { grid-column: 1 / -1; }
+}
+
+/* FAQ editor — same draggable / add-remove / Markdown-card pattern as
+   features. One row per FAQ item: drag handle | icon trigger | fields
+   (question + side-by-side Markdown answer) | trash button. */
+
+/* Layout controls (columns / width / pad_x) — three-up grid above the
+   item cards in the per-page FAQ modal. Each cell stacks label + input
+   + helper microcopy. Collapses to one column on narrow viewports
+   so the textareas + selects don't get squashed. */
+.fe-faq-layout-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap-xl); margin-top: 12px; padding: 14px; border-radius: var(--r-lg);
+  background: var(--panel-2); border: 1px solid var(--border);
+}
+@media (max-width: 720px) {
+  .fe-faq-layout-grid { grid-template-columns: 1fr; }
+}
+.fe-faq-layout-cell { display: flex; flex-direction: column; gap: var(--gap-xs); min-width: 0; }
+.fe-faq-layout-label {
+  font-size: var(--fs-xs); font-weight: 600; color: var(--text);
+  display: flex; align-items: baseline; gap: var(--gap-sm);
+}
+.fe-faq-pad-out {
+  margin-left: auto; font-variant-numeric: tabular-nums;
+  color: var(--muted); font-weight: 400; font-size: var(--fs-2xs);
+}
+.fe-faq-layout-select {
+  width: 100%; padding: 7px 10px;
+  background: var(--panel); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--r-md);
+  font: inherit;
+}
+.fe-faq-layout-select:focus { border-color: var(--brand); outline: none; }
+.fe-faq-layout-range { width: 100%; }
+
+.fe-faq-cards {
+  display: flex; flex-direction: column; gap: var(--gap-lg);
+  margin-top: 4px;
+}
+.fe-faq-cards:empty {
+  border: 1px dashed var(--border); border-radius: var(--r-lg);
+  padding: 24px; text-align: center; color: var(--muted);
+  background: var(--panel-2);
+}
+.fe-faq-cards:empty::before {
+  content: "No items yet — click \201CAdd item\201D below to start.";
+  font-style: italic;
+}
+.fe-faq-card {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: stretch; gap: var(--gap-lg);
+  padding: 12px 12px 12px 6px;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  transition: box-shadow 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+.fe-faq-card:hover { border-color: var(--brand-soft, var(--border)); }
+.fe-faq-card.is-dragging {
+  opacity: 0.65; box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+  transform: scale(1.005);
+}
+.fe-faq-card-handle {
+  display: flex; align-items: center; justify-content: center;
+  width: 22px; color: var(--muted); cursor: grab;
+  touch-action: none;
+}
+.fe-faq-card-handle:active { cursor: grabbing; }
+.fe-faq-card-handle .icon { width: 18px; height: 18px; }
+.fe-faq-card-icon {
+  display: flex; align-items: flex-start; padding-top: 2px;
+}
+.fe-faq-icon-trigger {
+  display: inline-flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: var(--gap-2xs);
+  width: 64px; height: 64px;
+  padding: 8px; border-radius: var(--r-xl);
+  background: var(--panel-2); color: var(--text);
+  border: 1px dashed var(--border); cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.fe-faq-icon-trigger:hover { background: var(--panel); border-color: var(--brand, var(--border)); }
+.fe-faq-icon-trigger .icon-picker-preview { display: inline-flex; }
+.fe-faq-icon-trigger .icon-picker-preview .icon { width: 26px; height: 26px; }
+.fe-faq-icon-trigger .icon-picker-preview:empty { display: none; }
+.fe-faq-icon-trigger .icon-picker-trigger-empty {
+  display: inline-flex; flex-direction: column; align-items: center; gap: var(--gap-3xs);
+  color: var(--muted); font-size: var(--fs-2xs);
+}
+.fe-faq-icon-trigger .icon-picker-trigger-empty .icon { width: 22px; height: 22px; }
+.fe-faq-card-icon.has-icon .fe-faq-icon-trigger { border-style: solid; }
+.fe-faq-card-icon.has-icon .icon-picker-trigger-empty { display: none; }
+.fe-faq-card-fields {
+  display: flex; flex-direction: column; gap: var(--gap-sm); min-width: 0;
+}
+.fe-faq-card-question {
+  font-weight: 600; font-size: var(--fs-md);
+}
+/* Compact in-card markdown editor — same pattern as the features card.
+   Live side-by-side Write/Preview, but tighter min-height since the FAQ
+   row is dense. Stacks earlier (≤ 900 px) like features. */
+.fe-faq-card-md { background: var(--panel); }
+.fe-faq-card-md textarea { padding: 8px 10px; font-size: var(--fs-sm); }
+.fe-faq-card-md.md-editor-live .md-editor-pane-write textarea { min-height: 90px; }
+.fe-faq-card-md.md-editor-live .md-editor-preview {
+  padding: 8px 10px; font-size: var(--fs-sm);
+}
+@media (max-width: 900px) {
+  .fe-faq-card-md.md-editor-live { grid-template-columns: 1fr; }
+  .fe-faq-card-md.md-editor-live .md-editor-pane-write {
+    border-right: 0; border-bottom: 1px solid var(--border);
+  }
+}
+.fe-faq-card-remove {
+  align-self: start;
+  width: 32px; height: 32px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--muted);
+  border: 1px solid var(--border); border-radius: var(--r-md);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.fe-faq-card-remove:hover {
+  color: var(--danger, #b91c1c); border-color: var(--danger, #b91c1c);
+  background: rgba(185, 28, 28, 0.06);
+}
+.fe-faq-card-remove .icon { width: 16px; height: 16px; }
+.fe-faq-actions {
+  display: flex; align-items: center; gap: var(--gap-lg);
+  margin-top: 12px;
+}
+.fe-faq-actions .btn[disabled],
+.fe-faq-actions .btn.is-disabled {
+  opacity: 0.5; cursor: not-allowed;
+}
+.fe-faq-actions .btn .icon { width: 14px; height: 14px; margin-right: 2px; }
+

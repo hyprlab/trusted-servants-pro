@@ -1,0 +1,638 @@
+/* ===== Web Frontend admin area — secondary sidebar layout ===== */
+.fe-admin-layout { display: grid;
+  grid-template-columns: var(--fe-subnav-w, 198px) minmax(0, 1fr);
+  gap: var(--gap-5xl); align-items: start; }
+/* Universal 1rem gap between every direct child of the admin main column
+   (cards, forms, free sections, etc.) so we never have to remember to
+   space stacked panels per-page. .form gets the same gap so cards inside
+   a form sit consistently with adjacent stand-alone cards. */
+.fe-admin-main {
+  min-width: 0;
+  display: flex; flex-direction: column; gap: var(--gap-2xl);
+}
+.fe-admin-main .form { gap: var(--gap-2xl); }
+.fe-tbl-scroll { max-width: 100%; overflow-x: auto; }
+.fe-tbl-scroll .tbl { min-width: 720px; }
+.fe-tbl-scroll .tbl .chip { white-space: nowrap; }
+.fe-tbl-scroll .tbl td.trunc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fe-tbl-scroll .tbl .row-actions { flex-wrap: nowrap; justify-content: flex-end; }
+.fe-tbl-scroll .tbl .row-actions .btn { white-space: nowrap; }
+/* Stick the subnav so it never moves a pixel as the main column
+   scrolls. Its natural flow position is exactly the sticky topbar's
+   height plus the topbar's bottom margin (``--content-px``) — so pinning
+   at that same offset means the sidebar is "stuck" from scroll 0 with
+   zero travel. (A smaller offset, e.g. the old 16px, let it slide up ~12px
+   before locking.) ``--topbar-h`` is measured live in base.html. */
+/* No box of its own: its edge is the content area's. */
+.fe-subnav { --side-gutter: var(--content-px, 20px); position: sticky; top: calc(var(--topbar-h, 56px) + var(--content-px, 20px)); }
+/* Save bar fixed to the viewport bottom-left, aligned with the frontend
+   admin sidebar column (main app sidebar width + .content padding-left).
+   Stays anchored to the viewport bottom regardless of scroll position. */
+.fe-save-bar {
+  position: fixed;
+  left: calc(var(--sidebar-w, 248px) + var(--content-px, 20px));
+  bottom: var(--content-px, 20px);
+  width: var(--sidebar-w, 248px);
+  /* Stack above any open modal (z-index 100) so the bar — and its
+     Save button — stays visible AND clickable while a content-edit
+     modal is on focus. Without this the modal backdrop's
+     `backdrop-filter: blur(6px)` blurred the bar and intercepted
+     clicks intended for the Save button, which made saving the hero
+     modal feel broken because the bar was visually muted and dead. */
+  z-index: 110;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--gap-lg); padding: 12px 14px; border-radius: var(--r-xl);
+  background: #facc15; color: #422006;
+  border: 1px solid #ca8a04;
+  box-shadow: 0 8px 22px rgba(202, 138, 4, 0.28);
+  animation: fe-save-appear 220ms ease-out both;
+}
+/* The Web Frontend admin's own bars (#fe-save-bar from the subnav
+   partial, #footer-save-bar on the Footer page) sit in the frontend
+   subnav column, which is only --fe-subnav-w wide — the generic 248px
+   above is the *main* sidebar's width and spills 50px into the content.
+   That width can't fit "Unsaved changes" beside a Save button on one
+   line, so these bars stack: message on top, button(s) sharing the row
+   beneath. `left` is the column's x: after the main sidebar when it's
+   shown, or straight after the content padding under the per-user
+   auto-hide shell, where that sidebar reserves no column at all. */
+#fe-save-bar, #footer-save-bar {
+  left: calc(var(--sidebar-w, 248px) + var(--content-px, 20px));
+  width: var(--fe-subnav-w, 198px);
+  flex-wrap: wrap; gap: var(--gap-sm); padding: 10px 12px;
+}
+body.fe-admin-autohide #fe-save-bar,
+body.fe-admin-autohide #footer-save-bar { left: var(--content-px, 20px); }
+#fe-save-bar .fe-save-bar-msg, #footer-save-bar .fe-save-bar-msg {
+  flex: 1 1 100%; text-align: center;
+}
+#fe-save-bar .fe-save-bar-btn.btn, #footer-save-bar .fe-save-bar-btn.btn {
+  flex: 1 1 0; min-width: 0; padding: 6px 8px;
+  /* Two buttons (Save Draft / Publish) share ~174px here, so the padding
+     stays tight even though the label runs at the standard button size. */
+  font-size: var(--fs-sm);
+}
+/* Non-frontend admin pages (library detail, etc.) shift the bar 2rem
+   further right of where the frontend admin save bar sits, so it visually
+   aligns with the start of the page's content column instead of sitting
+   flush against the sidebar gutter. */
+.fe-save-bar-content {
+  left: calc(var(--sidebar-w, 248px) + 28px + 2rem);
+  /* Sized to its message and button, so "Unsaved changes" isn't cut off. */
+  width: auto;
+}
+@media (max-width: 900px) {
+  /* On mobile the .fe-admin-layout collapses to one column and the main
+     sidebar usually doesn't reserve a column either; show the bar full-
+     width at the screen bottom — applies to both variants. */
+  .fe-save-bar,
+  .fe-save-bar-content,
+  #fe-save-bar, #footer-save-bar,
+  body.fe-admin-autohide #fe-save-bar, body.fe-admin-autohide #footer-save-bar {
+    left: 12px; right: 12px; bottom: 12px; width: auto;
+  }
+}
+/* Docked-to-modal state. While a block-editor modal is open, app.js
+   pins the bar to that modal panel's lower-left corner by writing
+   `left` / `bottom` inline from the panel's rect — the yellow bar then
+   reads as part of the dialog being edited, not something floating
+   off in the sidebar column behind the backdrop. Inside a modal there's
+   room for the single-row layout again, so the stacked column form
+   used in the narrow subnav column is undone here. `body` prefix so
+   this outranks the mobile rule above, which would otherwise re-pin
+   `right` and stretch the bar across the viewport. */
+/* Suppressed while a self-saving picker modal (dynbg) is on top — see
+   feSaveBarModalDock. Visual only: the dirty set is untouched, so the
+   bar returns as-is when the picker closes. */
+body #fe-save-bar.is-suppressed, body #footer-save-bar.is-suppressed { display: none !important; }
+body #fe-save-bar.is-in-modal, body #footer-save-bar.is-in-modal {
+  right: auto; width: auto; max-width: min(380px, calc(100vw - 32px));
+  flex-wrap: nowrap; gap: var(--gap-lg); padding: 10px 14px;
+}
+body #fe-save-bar.is-in-modal .fe-save-bar-msg,
+body #footer-save-bar.is-in-modal .fe-save-bar-msg { flex: 0 1 auto; text-align: left; }
+body #fe-save-bar.is-in-modal .fe-save-bar-btn.btn,
+body #footer-save-bar.is-in-modal .fe-save-bar-btn.btn { flex: 0 0 auto; padding: 6px 14px; }
+@keyframes fe-save-appear {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fe-save-bar.is-leaving {
+  animation: fe-save-leave 280ms cubic-bezier(0.55, 0, 0.85, 0.4) forwards;
+}
+@keyframes fe-save-leave {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(28px); }
+}
+.fe-save-bar[hidden] { display: none !important; }
+.fe-save-bar-msg {
+  font-weight: 700; font-size: var(--fs-sm);
+  /* Single line, ellipsised if it'd wrap — prevents a 1→2 line flash
+     when the message changes ("Unsaved changes" → "Saving…" → "Saved")
+     since "Saving…" makes the button slightly wider. */
+  flex: 1 1 auto; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.fe-save-bar-btn.btn { background: #422006; color: #facc15;
+  border-color: #422006; padding: 6px 14px;
+  flex: 0 0 auto; white-space: nowrap;
+  /* Reserve enough width for the widest label this button cycles through
+     ("Save" → "Saving…" → "Saved"), centred. Several callers pin the bar's
+     width the instant Save is clicked, then swap the text to the wider
+     "Saving…" — without a floor the button grew past the pinned width and
+     spilled out of the rounded bar. Sizing for "Saving…" up front means the
+     bar is already wide enough, so the swap neither overflows nor jiggles. */
+  min-width: 5.75rem; text-align: center; }
+.fe-save-bar-btn.btn:hover { background: #1c0f02; color: #fde047; }
+/* Save-Draft secondary button — page-edit screen only. Outlined
+   variant tinted with the Publish button's fill colour (#422006) for
+   text and border, so the two buttons read as a matched pair: solid =
+   primary (Publish), outlined = secondary (Save Draft). Sits LEFT of
+   the Publish button in the bar (insertion order handled by the JS in
+   frontend_page_edit.html). */
+.fe-save-bar-btn-draft.btn {
+  background: transparent; color: #422006;
+  border-color: #422006;
+}
+.fe-save-bar-btn-draft.btn:hover {
+  background: rgba(66, 32, 6, 0.12); color: #422006;
+  border-color: #422006;
+}
+/* Hide the per-card inline save buttons once the global save bar is on
+   screen — the bar is the canonical way to commit. The inline form-actions
+   are still in the DOM as a no-JS fallback. */
+body.has-fe-save-bar .fe-admin-main .form-actions { display: none; }
+.fe-subnav-head { padding: 2px 4px 16px; border-bottom: 1px solid var(--border);
+  margin-bottom: 12px; }
+.fe-subnav-title { font-size: var(--fs-lg); font-weight: 700; color: var(--text);
+  letter-spacing: -0.01em; line-height: 1.2; }
+.fe-subnav-sub { font-size: var(--fs-xs); color: var(--muted); margin-top: 4px; }
+.fe-subnav-status { font-weight: 600; }
+.fe-subnav-status.on { color: #16a34a; }
+.fe-subnav-status.off { color: var(--muted); }
+/* Hide main sidebar switch: hides the main app sidebar. Below 900px that
+   sidebar is always folded away, so the switch has nothing to do. */
+.fe-subnav-wide { margin-top: var(--gap-md); font-size: var(--fs-xs); color: var(--muted); }
+@media (max-width: 900px) { .fe-subnav-wide { display: none; } }
+
+/* The two toggle cards each draw their own box, so they need breathing
+   room between them rather than the hairline spacing a divider list uses.
+   Gap on the list keeps the last card flush with the divider below it. */
+.fe-status-list { display: flex; flex-direction: column; gap: var(--gap-lg); }
+.fe-status-row { margin-bottom: 0; }
+.fe-status-pill { display: inline-block; margin-left: 8px; font-size: var(--fs-xs);
+  font-weight: 600; vertical-align: middle; }
+.fe-status-pill.on { color: #16a34a; }
+.fe-status-pill.off { color: var(--muted); }
+.fe-subnav-nav { display: flex; flex-direction: column; gap: 1px; }
+.fe-subnav-group { margin-top: 14px; }
+.fe-subnav-group-label { font-size: var(--fs-2xs); font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); padding: 0 10px 6px; margin-top: 6px; }
+.fe-subnav-link { display: flex; align-items: center; gap: var(--gap-md);
+  padding: 7px 10px; border-radius: var(--r-sm); color: var(--text);
+  font-size: var(--fs-base); font-weight: 500; text-decoration: none;
+  position: relative; transition: background 120ms ease, color 120ms ease; }
+.fe-subnav-link > .icon { width: 16px; height: 16px; flex: 0 0 auto;
+  color: var(--muted); transition: color 120ms ease; }
+.fe-subnav-link.active { background: var(--brand-soft, color-mix(in srgb, var(--brand) 14%, transparent));
+  color: var(--access, var(--brand)); font-weight: 650; }
+.fe-subnav-link.active:hover { background: var(--brand-soft, color-mix(in srgb, var(--brand) 18%, transparent)); }
+.fe-subnav-link.active > .icon { color: var(--access, var(--brand)); }
+.fe-subnav-ext { margin-left: auto; display: inline-flex; color: var(--muted); }
+.fe-subnav-link > .fe-subnav-ext > .icon { width: 12px; height: 12px; }
+
+/* Mobile section picker. The full link list still renders into the DOM
+   (so the desktop nav recipe stays untouched) — at ≤900px we swap it
+   for a native <select> grouped via <optgroup>. Native picker is one
+   tap on a phone vs. scanning a wrap-flex of 14 pills, and the group
+   labels stay meaningful (Setup / Structure / Content). */
+.fe-subnav-select-wrap { display: none; }
+/* Web Frontend admin shell. Collapses the --fe-subnav-w subnav column
+   (plus its 32px gap) into the stacked "Jump to:" select. Raised from 900px to
+   1000px: between those two the sidebar was still claiming 280px of a
+   viewport that didn't have it to spare, which squeezed the content
+   column hard enough that the list tables spilled past their cards.
+   Every Web Frontend page gains that width in the band, not just Pages. */
+@media (max-width: 1000px) {
+  .fe-admin-layout { grid-template-columns: 1fr; gap: var(--gap-2xl); }
+  .fe-subnav { position: static; }
+  .fe-subnav-head { padding-bottom: 10px; margin-bottom: 8px; }
+  .fe-subnav-nav { display: none; }
+  .fe-subnav-select-wrap {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-sm);
+    margin-top: 4px;
+  }
+  .fe-subnav-select-wrap > span { flex: 0 0 auto; }
+  .fe-subnav-select {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--panel);
+    color: var(--text);
+    font-size: var(--fs-base);
+    font-weight: 500;
+    appearance: auto;
+  }
+  .fe-subnav-select:focus { outline: 2px solid var(--brand, #0B5CFF); outline-offset: 1px; }
+}
+.alert-banner {
+  background: #fef3c7;
+  color: #78350f;
+  border: 1px solid #f59e0b;
+  border-left: 4px solid #d97706;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  margin-bottom: 14px;
+  white-space: pre-wrap;
+  font-weight: 500;
+}
+/* Dark mode: the same amber, as a tint on the dark page rather than a
+   bright yellow block. */
+[data-theme="dark"] .alert-banner {
+  background: rgba(245, 158, 11, 0.12);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.35);
+  border-left-color: #d97706;
+}
+.sidebar-nav-divider {
+  margin: 10px 4px 4px;
+  padding-top: 10px;
+}
+.sidebar-nav-label {
+  display: block; font-size: var(--fs-2xs); font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--muted); padding: 0 8px 4px;
+}
+/* A section's heading doubles as its collapse/expand button. Spacing
+   alone sets sections apart: no rule above them. */
+button.sidebar-section-toggle {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  gap: var(--gap-sm); background: transparent; border: 0;
+  font: inherit; color: inherit; text-align: left; cursor: pointer;
+  border-radius: 0;
+  /* No side padding, so the label starts at the rows' icon edge and the
+     chevron ends at their right padding. */
+  padding-left: 0; padding-right: 0;
+}
+button.sidebar-section-toggle[hidden] { display: none; }
+button.sidebar-section-toggle:hover .sidebar-nav-label { color: var(--text); }
+button.sidebar-section-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.sidebar-section-chevron {
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--muted); padding: 0 8px 4px;
+  transition: transform 0.18s ease;
+}
+.sidebar-section-chevron .icon { font-size: var(--fs-md); }
+button.sidebar-section-toggle[aria-expanded="false"] .sidebar-section-chevron {
+  transform: rotate(-90deg);
+}
+/* The first section's heading sits right under the Dashboard row. */
+#sidebar-nav > .sidebar-section-toggle:first-child { margin-top: 2px; padding-top: 2px; }
+.sidebar-section-items { display: flex; flex-direction: column; gap: var(--gap-3xs); }
+.sidebar-section-items[hidden] { display: none; }
+.sidebar-footer { flex: 0 0 auto; padding-top: 0;
+  /* The footer lives inside the fixed-width sidebar; ensure long content
+     (extra-long names in particular) can't push the footer past the
+     sidebar edge or escape into the main content column. */
+  min-width: 0; overflow: hidden; }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  color: #fff; display: grid; place-items: center; font-weight: 700;
+  flex: 0 0 auto;
+}
+/* A name over a smaller muted line (role, detail), clipped with an
+   ellipsis rather than wrapped; the parent needs ``min-width: 0``. */
+.u-name { font-weight: 600; font-size: var(--fs-sm);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 100%; }
+.u-role { font-size: var(--fs-2xs); color: var(--muted); text-transform: capitalize;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 100%; }
+/* The account at the sidebar's foot, a card as in Room and Flaq: who is
+   signed in (the name and email ellipsize, the full value is in Settings),
+   then the Settings and Sign out buttons. */
+.user-card { display: flex; align-items: center; gap: 0; min-width: 0; }
+/* The account card and the tool dock under the logo share one look. */
+.user-card, .side-dock { padding: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-2xl); }
+.user-card-who { display: flex; align-items: center; gap: var(--gap-sm); flex: 1 1 auto; min-width: 0; padding: 2px; margin-right: var(--gap-3xs);
+  color: var(--text); }
+.user-card .avatar { flex: none; width: 32px; height: 32px; border-radius: 26%; font-size: var(--fs-sm); }
+.user-card-meta { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.user-card-name, .user-card-email { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-card-name { font-size: var(--fs-sm); font-weight: 600; }
+.user-card-email { font-size: var(--fs-xs); color: var(--muted); }
+.icon-btn.user-card-btn { flex: 0 0 auto; width: 28px; height: 30px; font-size: var(--fs-lg); }
+.icon-btn.user-card-btn, .icon-btn.side-dock-btn { border-color: transparent; background: transparent; color: var(--muted); }
+.icon-btn.user-card-btn:hover { background: var(--hover); color: var(--text); }
+/* The light or dark button shows the mode it switches to. */
+.theme-icon-light, .theme-icon-dark { display: none; }
+[data-theme="light"] .theme-icon-dark { display: inline-flex; }
+[data-theme="dark"] .theme-icon-light { display: inline-flex; }
+
+.icon { width: 1em; height: 1em; display: inline-block; vertical-align: -0.15em;
+  flex: 0 0 auto; }
+.icon-btn .icon { font-size: var(--fs-lg); }
+.icon-btn-inline .icon { font-size: var(--fs-xl); }
+.btn-sm .icon { font-size: var(--fs-md); }
+.btn .icon + span, .btn span + .icon { margin-left: 4px; }
+.link .icon { margin-left: 4px; font-size: 0.95em; }
+.icon-btn {
+  flex: 1; height: 34px; display: grid; place-items: center;
+  border: 1px solid var(--border); border-radius: var(--r-md);
+  background: var(--panel-2); color: var(--text); cursor: pointer;
+  text-decoration: none; font-size: var(--fs-sm);
+}
+.icon-btn:hover { background: var(--brand-soft); }
+
+/* Spacing, set once for every screen. --content-px is the space around
+   the page's content and between laid-out columns (--layout-gap: a list's
+   sidebar and its list, the dashboard's widgets, a page's two sides);
+   --card-pad is the inside of every card (and --card-pad-x the side
+   inset of an editor's columns and panels); --stack-gap is between cards
+   stacked in a column; --card-radius their corners. On the root so the
+   fixed save bars, outside .content, line up too. A phone (720px and
+   under) changes the values here, and nowhere else. */
+:root { --content-px: 20px; --content-pt: 20px; --layout-gap: var(--content-px);
+  --card-pad-y: 18px; --card-pad-x: 20px; --card-pad: var(--card-pad-y) var(--card-pad-x);
+  --stack-gap: 16px; --card-radius: var(--r-2xl);
+  /* Gaps between items inside a component (flex / grid gap): every gap
+     in the admin is one of these, so a size changes everywhere at once. */
+  --gap-3xs: 2px; --gap-2xs: 4px; --gap-xs: 6px; --gap-sm: 8px; --gap-md: 10px; --gap-lg: 12px;
+  --gap-xl: 14px; --gap-2xl: 16px; --gap-3xl: 20px; --gap-4xl: 24px; --gap-5xl: 32px; }
+@media (max-width: 720px) {
+  :root { --content-px: 14px; --content-pt: 14px; --card-pad-y: 16px; --card-pad-x: 16px; --stack-gap: 14px; }
+}
+.content {
+  padding: var(--content-pt) var(--content-px) var(--content-px);
+  min-width: 0;
+  /* The sidebar is position:fixed (out of grid flow), so anchor the
+     content to the second column explicitly — otherwise grid
+     auto-placement would slide it under the sidebar into column 1.
+     Reset to column 1 in the single-column mobile / autohide states. */
+  grid-column: 2;
+}
+/* Page bodies use the whole content column, out to the right edge of
+   the viewport, on every admin page. */
+/* Sticky page header — pinned to the top of the main content column on
+   every backend page. Negative margins cancel the .content padding so
+   the bar bleeds edge-to-edge (its own padding restores inner
+   alignment); var(--panel) matches the sidebar and var(--border) keeps
+   it theme-aware, so it's dark/night-mode compatible out of the box.
+   z-index 20 sits above page content but below the mobile sidebar
+   overlay (30) and modals/toasts (1000). */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: var(--gap-xl);
+  /* Bottom margin matches the container's left/right padding
+     (--content-px) so the gap below the bar reads congruent with the
+     side gutters. */
+  margin: calc(var(--content-pt) * -1) calc(var(--content-px) * -1) var(--content-px);
+  padding: 14px var(--content-px);
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+/* At least as tall as the top-bar controls (34px), so the bar is the same
+   height whether a page has controls or not, and nothing below it moves
+   between pages. */
+.topbar h1 { font-size: var(--fs-xl); font-weight: 700; flex: 1; display: flex; align-items: center; gap: var(--gap-sm); min-height: 34px; }
+.heading-help { position: relative; display: inline-flex; font-size: var(--fs-sm); font-weight: 400; }
+.help-btn {
+  width: 18px; height: 18px; border: 0; background: transparent;
+  /* Lighter than --muted: the mark is a quiet affordance beside the
+     label it annotates, not a peer of the label text. Mixed toward the
+     surface rather than hard-coded so every theme stays in step. */
+  color: color-mix(in srgb, var(--muted) 55%, var(--panel));
+  cursor: pointer; padding: 0; line-height: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: color 120ms ease;
+}
+/* The Lucide `info` glyph draws its own circle, so the button no longer
+   carries a border or fill of its own — that would double the ring.
+   Hover and the open state are signalled with colour instead. */
+/* Three classes deep on purpose: several containers restyle a bare
+   `.icon` inside them (`.data-card-head .icon` paints it brand-blue at
+   22px, `.fe-subnav-link > .icon` sizes it to 16px). Those rules are two
+   classes and would otherwise win on source order and blow the chip out
+   of its button. */
+.heading-help .help-btn .icon {
+  width: 100%; height: 100%; color: inherit; flex: 0 0 auto;
+}
+.help-btn:hover { color: var(--text); }
+.heading-help.open > .help-btn { color: var(--brand); }
+.help-tooltip, .side-dock-tip {
+  display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 50;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-md);
+  padding: 10px 12px; font-size: var(--fs-xs); font-weight: 400; line-height: 1.45;
+  width: max-content; max-width: 360px; color: var(--text);
+  box-shadow: 0 4px 16px rgba(0,0,0,.18);
+  /* Plain text wherever the chip sits: a small-caps label or a centered
+     heading mustn't restyle the explanation. */
+  text-transform: none; letter-spacing: normal; text-align: left; white-space: normal;
+}
+.heading-help.open .help-tooltip { display: block; }
+/* Floating (app.js): out of a box that would clip it, above modals. */
+.help-tooltip.is-floating { display: block; position: fixed; z-index: 1100; max-width: min(360px, calc(100vw - 16px)); }
+/* Inline field chip — the same control shrunk to sit beside a form
+   label, a card <h2>, or a toggle title instead of the page heading.
+   Every helper paragraph on a form collapses into one of these, so a
+   long form reads as labels and inputs with the prose one click away.
+   `.field-label-row` is the inline wrapper the chip needs inside
+   `.form label`, which is a column flex container — without it the
+   chip would drop onto its own line above the input. */
+.field-label-row {
+  display: inline-flex; align-items: center; gap: var(--gap-xs);
+  flex-wrap: wrap; min-width: 0;
+}
+.field-help { vertical-align: middle; }
+.field-help .help-btn { width: 15px; height: 15px; }
+/* Cap against the viewport as well as the 360px preference: inside a
+   card the chip can sit in the right-hand column of a two-up row. */
+.field-help .help-tooltip { max-width: min(360px, calc(100vw - 32px)); }
+/* Card heads are `justify-content: space-between`; with the helper text
+   folded into the heading the <h2> is the only child, so lay the words
+   and the chip out as a row. Gated on `:has(.field-help)` so the many
+   card heads whose <h2> is an inline icon + label keep their inline
+   flow untouched. */
+.card-head h2:has(.field-help) { display: flex; align-items: center; gap: var(--gap-xs); flex-wrap: wrap; }
+/* Header action row. Wraps for the same reason `.row-actions` does — a
+   nowrap flex row can't render narrower than the sum of its buttons, so
+   a page with a filter cluster plus two or three CTAs (Posts,
+   Announcements & Events) pushed the document wider than the viewport.
+   Below 720px the media query further down swaps this for a horizontal
+   swipe strip with an edge mask, which stays as-is. */
+.top-actions { display: flex; flex-wrap: wrap; gap: var(--gap-sm); row-gap: var(--gap-xs);
+  /* Each control keeps its own height: a taller neighbour (tabs with
+     count badges) mustn't stretch the buttons beside it. */
+  align-items: center; }
+/* A page with no actions: no empty box, which on a phone wraps to a
+   second line and leaves the bar's gap under the heading. */
+.top-actions:not(:has(*)) { display: none; }
+
+/* A count badge inside a small tab sits within the tab's line height. */
+.view-toggle .btn .badge { padding: 0 6px; line-height: 1.25; }
+/* Topbar actions run at the same size as the save bar's buttons — which
+   is also the base `.btn` size, so the declaration only guards against a
+   larger value creeping back in. Anything taller stood 38px beside the
+   27px `.btn-sm` filter pills in the same strip — two visibly different
+   button sizes on one line — and the extra width pushed the row to wrap
+   two or three deep well before mobile. `.btn-sm` is left alone and anything
+   inside a modal rendered from a `top_actions` block (the theme picker's
+   dialog) keeps full-size buttons. Icons are `1em`, so they scale with
+   the text automatically. */
+.topbar .top-actions .btn:not(.btn-sm),
+.topbar .top-actions select { font-size: var(--fs-sm); }
+.topbar .top-actions .btn:not(.btn-sm) { padding: 7px 12px; }
+.topbar .top-actions .modal .btn { font-size: var(--fs-sm); padding: 8px 14px; }
+.topbar .top-actions .modal .btn.btn-sm { font-size: var(--fs-2xs); padding: 5px 10px; }
+.menu-btn {
+  display: none; background: transparent; border: 0; padding: 0;
+  color: var(--text); width: 38px; height: 38px; border-radius: var(--r-md); cursor: pointer;
+  align-items: center; justify-content: center;
+}
+.menu-btn:hover { background: var(--brand-soft); }
+
+.flashes {
+  position: fixed; top: 16px; right: 16px; z-index: 1000;
+  display: flex; flex-direction: column; gap: var(--gap-sm);
+  margin: 0; pointer-events: none; max-width: calc(100vw - 32px);
+}
+/* In the chromed admin layout, drop the flash/toast stack below the
+   sticky topbar so transient messages never cover its action buttons.
+   --topbar-h is measured from the live topbar in base.html (handles the
+   bar wrapping taller on mobile); the fallback covers first paint before
+   the observer runs. Embed mode has no topbar, so it keeps top: 16px. */
+body:not(.embed) .flashes { top: calc(var(--topbar-h, 56px) + 12px); }
+/* In a Settings section's page, below its head and the window's close button. */
+html.in-settings .flashes { top: 72px; }
+.flash {
+  pointer-events: auto;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.18);
+  animation: flash-in 180ms ease-out;
+  padding: 10px 14px; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--panel);
+}
+.flash.flash-hide { animation: flash-out 240ms ease-in forwards; }
+@keyframes flash-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes flash-out {
+  to { opacity: 0; transform: translateY(-8px); }
+}
+.flash-success { border-color: #b5e5cd; background: #e7f8ee; color: #14532d; }
+.flash-danger  { border-color: #f3b9bb; background: #fdecec; color: #7f1d1d; }
+.flash-warning { border-color: #fde4b3; background: #fff6e1; color: #7c4a03; }
+[data-theme="dark"] .flash-success { background: #15341f; color: #b7f5cf; border-color: #1c5a35; }
+[data-theme="dark"] .flash-danger  { background: #381416; color: #fbb; border-color: #642325; }
+[data-theme="dark"] .flash-warning { background: #3a2808; color: #ffdc99; border-color: #6b4a17; }
+
+.card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--card-radius); padding: var(--card-pad); margin-bottom: var(--stack-gap);
+  box-shadow: var(--shadow);
+}
+.card-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px; gap: var(--gap-md);
+}
+.card-head h2 { font-size: var(--fs-base); font-weight: 700; }
+.card-head-actions { display: flex; align-items: center; gap: var(--gap-sm); }
+
+/* Collapsible cards (Web Frontend admin only). The JS adds a chevron
+   button to each .card-head, makes the head clickable, and toggles
+   .is-collapsed on the parent .card. CSS hides everything below the head
+   and shrinks padding so the collapsed cards stack tightly. */
+.fe-admin-main .card {
+  transition: padding 160ms ease; margin-bottom: 0;
+  /* Pointer cursor on the card itself so the strip of padding above the
+     heading reads as "click to collapse". Everything else inside the card
+     (form fields, buttons, body content) explicitly resets so they keep
+     their normal cursors. Spacing between cards is owned by the .fe-admin-main
+     flex `gap: 1rem` rule above — do not re-introduce per-card margins. */ cursor: pointer;
+}
+.fe-admin-main .card > :not(.card-head) { cursor: default; }
+.fe-admin-main .card > :not(.card-head) :is(input, textarea, select) { cursor: text; }
+.fe-admin-main .card > :not(.card-head) :is(button, a, label) { cursor: pointer; }
+.fe-admin-main .card-head {
+  cursor: pointer; user-select: none;
+  margin-bottom: 0;
+}
+/* The card-head is a 3-child flex row in FE admin (h2, optional
+   .card-head-actions, JS-injected .fe-card-toggle). Default
+   `justify-content: space-between` would strand the actions in the
+   middle — push them to the right edge so they sit flush against the
+   chevron. Cards that use a plain muted-description span instead of
+   .card-head-actions are unaffected. */
+.fe-admin-main .card-head > .card-head-actions { margin-left: auto; }
+.fe-admin-main .card-head:hover h2 { color: var(--access); }
+/* Allow the chevron to sit at the far right while the existing actions
+   row stays grouped before it. */
+.fe-card-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; padding: 0; flex: 0 0 auto;
+  background: transparent; border: 1px solid transparent; border-radius: var(--r-sm);
+  color: var(--muted); cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, transform 220ms ease;
+}
+.fe-card-toggle:hover { background: var(--hover); color: var(--text); }
+.fe-card-toggle .icon { width: 16px; height: 16px; }
+/* When the card is open the chevron points up; flips down on collapse. */
+.fe-admin-main .card:not(.is-collapsed) .fe-card-toggle { transform: rotate(180deg); }
+
+/* When collapsed: hide everything below the head + shrink the card box
+   so the stack of titles reads as a tight TOC. The entire card surface
+   becomes the click target — JS bails out of any interactive descendant. */
+.fe-admin-main .card.is-collapsed { padding: 1rem 1.5rem; cursor: pointer; }
+.fe-admin-main .card.is-collapsed:hover { background: var(--hover); }
+.fe-admin-main .card.is-collapsed > :not(.card-head) { display: none !important; }
+/* Opted-out cards (``data-no-collapse``) are non-interactive — they
+   never collapse, so they shouldn't read as clickable: reset the
+   pointer cursor + the hover heading-colour shift the collapsible
+   cards use to advertise their toggle. The opt-out works both per-card
+   (``.card[data-no-collapse]``) and page-wide
+   (``.fe-admin-main[data-no-collapse]``, which disables collapse for
+   every card on the page). */
+.fe-admin-main .card[data-no-collapse],
+.fe-admin-main .card[data-no-collapse] .card-head,
+.fe-admin-main[data-no-collapse] .card,
+.fe-admin-main[data-no-collapse] .card-head { cursor: default; }
+.fe-admin-main .card[data-no-collapse] .card-head:hover h2,
+.fe-admin-main[data-no-collapse] .card-head:hover h2 { color: inherit; }
+/* Re-enable spacing under the head when expanded (we cleared the default
+   margin-bottom above so the chevron alignment stays consistent). */
+.fe-admin-main .card:not(.is-collapsed) .card-head { margin-bottom: 12px; }
+[data-save-reorder-for].is-dirty { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+.tsp-toast-host { position: fixed; bottom: 20px; right: 20px; z-index: 10000;
+  display: flex; flex-direction: column; gap: var(--gap-sm); pointer-events: none; }
+.tsp-toast { background: #0f172a; color: #fff; padding: 10px 16px; border-radius: var(--r-md);
+  font-size: var(--fs-sm); font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,.22);
+  opacity: 0; transform: translateY(8px);
+  transition: opacity 140ms ease, transform 140ms ease; }
+.tsp-toast.tsp-toast-in { opacity: 1; transform: translateY(0); }
+.tsp-toast-error { background: #b91c1c; }
+.tsp-toast-has-action { display: flex; align-items: center; gap: var(--gap-lg); pointer-events: auto; }
+.tsp-toast-action { border: 0; padding: 0; background: none; color: #93c5fd; font: inherit;
+  font-weight: 650; cursor: pointer; }
+.tsp-toast-action:hover { color: #bfdbfe; text-decoration: underline; }
+.card-hover { transition: transform .08s ease, box-shadow .12s ease;
+  display: flex; flex-direction: column; color: inherit; overflow: hidden; }
+.card-hover .tags { margin-top: auto; }
+.file-main strong, .file-main a { font-weight: 500; }
+.card-hover:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(17,24,39,.10); text-decoration: none; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--gap-xl);
+  grid-auto-rows: 1fr; align-items: stretch; }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-xl); margin-bottom: 16px; }
+.stat { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--card-pad); box-shadow: var(--shadow); }
+
+/* Combined role + server-metrics widget layout */
+.server-metrics-column { min-width: 0; }
+

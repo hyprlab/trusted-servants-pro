@@ -56,7 +56,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='img/apple-touch-icon_dccma.png', v=app_build_id) }}">
 {% endif %}
 {% if site and site.frontend_apple_touch_icon_name %}<meta name="apple-mobile-web-app-title" content="{{ site.frontend_apple_touch_icon_name }}">{% endif %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v=app_build_id) }}">
+{% include '_admin_styles.html' %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/frontend.css', v=app_build_id) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dynbg.css', v=app_build_id) }}">
 {# Per-theme stylesheet — loaded for every theme but Recovery Blue, which

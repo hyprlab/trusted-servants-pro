@@ -1,0 +1,438 @@
+/* Settings → Global (locations.html). Locations: one row per venue
+   (.glist). Officers and Fellowships: editable rows on a grid (.erows),
+   with column headings in a wide pane; in a narrow one each row wraps
+   into a small card with a label on every field. Nothing scrolls
+   sideways. */
+.glist { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-xl); overflow: hidden; }
+.glist-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: var(--gap-lg); padding: 12px 14px; }
+.glist-row + .glist-row { border-top: 1px solid var(--border); }
+.glist-icon { width: 36px; height: 36px; border-radius: var(--r-lg); display: grid; place-items: center;
+  background: var(--brand-soft); color: var(--access, var(--brand)); }
+.glist-icon .icon { width: 18px; height: 18px; }
+.glist-main { min-width: 0; }
+.glist-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-2xs) var(--gap-sm); }
+.glist-title b { font-weight: 650; }
+.glist-title .badge { margin: 0; }
+.glist-meta { display: flex; flex-wrap: wrap; gap: var(--gap-3xs) var(--gap-xl); margin-top: 2px; font-size: var(--fs-sm); color: var(--muted); }
+.glist-meta a { display: inline-flex; align-items: center; gap: var(--gap-2xs); }
+.glist-meta a .icon { width: 12px; height: 12px; }
+.glist-actions { display: flex; justify-content: flex-end; }
+
+.erows { display: flex; flex-direction: column; gap: var(--gap-xs); }
+.erow, .erow-head { display: grid; gap: var(--gap-sm); align-items: center; }
+.erow[hidden], .erow > [hidden] { display: none; }
+.erow-head { padding: 0 4px; }
+/* Column headings that sort their list (and the locations' Sort by
+   row): click to sort, again to reverse; the arrow shows which way. */
+.erow-sort { display: inline-flex; align-items: center; gap: var(--gap-2xs); justify-self: start; padding: 2px 0; border: 0;
+  background: none; font: inherit; font-size: var(--fs-2xs); font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--muted); text-align: left; cursor: pointer; }
+.erow-sort:hover, .erow-sort[data-dir] { color: var(--text); }
+.erow-sort:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 3px; }
+.erow-sort::after { content: "\2195"; letter-spacing: 0; font-size: 1.15em; opacity: .35; }
+.erow-sort[data-dir="asc"]::after { content: "\2191"; opacity: 1; color: var(--access, var(--brand)); }
+.erow-sort[data-dir="desc"]::after { content: "\2193"; opacity: 1; color: var(--access, var(--brand)); }
+.glist-sort { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-xs) var(--gap-2xl); margin: 0 0 10px; padding: 0 4px; }
+.glist-sort-label { font-size: var(--fs-2xs); font-weight: 600; color: var(--muted); }
+.erow-order-note { align-self: center; margin-right: auto; font-size: var(--fs-sm); color: #b45309; font-weight: 600; }
+[data-theme="dark"] .erow-order-note { color: #fbbf24; }
+.erow { padding: 4px; border-radius: var(--r-lg); }
+.erow:focus-within { background: var(--panel-2); }
+/* contain: an input's natural width (about 20 characters) would
+   otherwise size the switch's content-width column it spans into. */
+.erow-field { display: block; min-width: 0; margin: 0; contain: inline-size; }
+.form .erow-field { gap: 0; }
+.erow-field input { width: 100%; min-width: 0; }
+.erow-label { display: none; font-size: var(--fs-2xs); font-weight: 600; color: var(--muted); margin: 0 0 3px; }
+.erow-remove { grid-area: rm; width: 34px; height: 34px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: var(--r-md); background: none; color: var(--muted); cursor: pointer; justify-self: end; }
+.erow-remove:hover { background: color-mix(in srgb, #dc2626 12%, transparent); color: #dc2626; }
+.erow-remove:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.erow-remove .icon { width: 16px; height: 16px; }
+/* The Public Information Chair's row: read-only, greyed, a lock in
+   place of remove (its details come from its own card). */
+.erow.is-locked input[readonly] { background: var(--panel-2); color: var(--muted); border-style: dashed; cursor: default; }
+.erow.is-locked input[readonly]:focus { box-shadow: none; border-color: var(--border); }
+.erow-lock, .erow-lock:hover { cursor: help; background: none; color: var(--muted); }
+.erow-pos { grid-area: pos; } .erow-name { grid-area: name; } .erow-phone { grid-area: phone; }
+.erow-email { grid-area: email; }.erow-url { grid-area: url; } .erow-virtual { grid-area: virtual; }
+/* Country and region share one box, hidden whole for a virtual
+   fellowship, so they always split its width evenly. */
+.erow-geo { grid-area: geo; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: inherit; min-width: 0; }
+.erow-geo > .erow-field { grid-area: auto; }
+.officers-rows .erow, .officers-rows .erow-head {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr) 34px;
+  grid-template-areas: "pos name phone email rm"; }
+.fellowships-rows .erow, .fellowships-rows .erow-head {
+  grid-template-columns: minmax(0, 1.3fr) 64px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr) 34px;
+  grid-template-areas: "name virtual geo geo url rm"; }
+.fellowship-virtual-toggle { margin: 0; justify-self: start; gap: var(--gap-sm); }
+.fellowship-virtual-toggle .erow-label--inline { display: none; margin: 0; font-size: var(--fs-sm); font-weight: 500; color: var(--text); }
+/* A row's fold-up summary (locations.html): only in a narrow pane. */
+.erow-summary { display: none; }
+.officers-actions, .fellowships-actions { display: flex; flex-wrap: wrap; gap: var(--gap-sm) var(--gap-lg); align-items: center; margin-top: 14px; }
+.officers-actions > button[type=submit], .fellowships-actions > button[type=submit] { margin-left: auto; }
+/* Narrow: each row is a small card, two fields a line, labelled. */
+@media (max-width: 760px) {
+  /* The headings become a Sort by row. */
+  .erow-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-xs) var(--gap-2xl); }
+  .erow-head::before { content: "Sort by"; font-size: var(--fs-2xs); font-weight: 600; color: var(--muted); }
+  .erow-head > span:empty { display: none; }
+  .erow-head > .erow-geo { display: contents; }
+  .erows { gap: var(--gap-md); }
+  .erow { padding: 10px 12px 12px; border: 1px solid var(--border); background: var(--panel); gap: var(--gap-sm) var(--gap-md); align-items: end; }
+  .erow:focus-within { background: var(--panel); border-color: color-mix(in srgb, var(--brand) 40%, var(--border)); }
+  .erow-label { display: block; }
+  .fellowship-virtual-toggle .erow-label--inline { display: inline; }
+  .officers-rows .erow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px;
+    grid-template-areas: "sum sum sum" "pos name rm" "phone email email"; }
+  .fellowships-rows .erow { grid-template-columns: minmax(0, 1fr) max-content 34px;
+    grid-template-areas: "sum sum sum" "name virtual rm" "geo geo geo" "url url url"; }
+  .fellowship-virtual-toggle { align-self: center; padding-top: 16px; }
+  /* Folded: the summary line alone; open, it heads the fields. */
+  .erow-summary { grid-area: sum; display: flex; align-items: center; gap: var(--gap-sm); width: 100%; min-width: 0;
+    margin: -2px 0; padding: 4px 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+  .erow-sum-main { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
+  .erow-sum-sub { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: var(--fs-sm); }
+  .erow-summary .erow-sum-chev { flex: 0 0 auto; width: 16px; height: 16px; margin-left: auto; color: var(--muted); transition: transform 160ms ease; }
+  .erow.is-open .erow-sum-chev { transform: rotate(180deg); }
+  .erow:not(.is-open) { padding: 10px 12px; align-items: center; }
+  .officers-rows .erow:not(.is-open), .fellowships-rows .erow:not(.is-open) {
+    grid-template-columns: minmax(0, 1fr); grid-template-areas: "sum"; gap: 0; }
+  .erow:not(.is-open) > :not(.erow-summary) { display: none; }
+  .erow.is-open > .erow-summary { padding-bottom: 6px; border-bottom: 1px solid var(--border); margin-bottom: 2px; }
+}
+/* Phone: one field a line, but the switch still beside the name. */
+@media (max-width: 420px) {
+  .officers-rows .erow { grid-template-columns: minmax(0, 1fr) 34px;
+    grid-template-areas: "sum sum" "pos rm" "name name" "phone phone" "email email"; }
+  .erow-geo { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Delete confirmation (_confirm_modal.html): a compact alert, the red
+   icon beside the question, Cancel and the red action at the foot. */
+.confirm-modal { z-index: 200; }
+/* By ID: a small card at every width, not the full-screen sheet other
+   admin dialogs become on a phone. */
+#tsp-confirm .modal-panel { width: min(440px, calc(100% - 32px)); max-width: 440px; height: auto; max-height: 90vh;
+  margin: 18vh auto 0; border: 1px solid var(--border); border-radius: var(--r-2xl); }
+.confirm-body { flex-direction: row; gap: var(--gap-xl); align-items: flex-start; padding: 22px 22px 18px; }
+.confirm-icon { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, #dc2626 12%, transparent); color: #dc2626; }
+.confirm-icon .icon { width: 20px; height: 20px; }
+.confirm-icon .confirm-icon-neutral, .is-neutral .confirm-icon .confirm-icon-danger { display: none; }
+.is-neutral .confirm-icon .confirm-icon-neutral { display: block; }
+.is-neutral .confirm-icon { background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand); }
+.confirm-text { min-width: 0; }
+.confirm-text h2 { margin: 2px 0 6px; font-size: var(--fs-lg); line-height: 1.3; }
+.confirm-text p { margin: 0; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+.confirm-modal .modal-foot { border-top: 0; padding-top: 0; }
+
+/* Settings → Domain / Email: the relay and SMTP field groups space their
+   fields (and the Remove stored … checkbox) like the rest of the form.
+   app.js shows a group by clearing its inline display. */
+#relayFields, #smtpFields { display: flex; flex-direction: column; gap: inherit; }
+
+/* Head */
+.dash-grid .dash-widget-head,
+.dash-grid .user-log-online > .card-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-md);
+  margin: 0 0 14px; padding: 0; border: 0; min-height: 30px;
+  /* Dragging (app.js initDashboardReorder): the widget lifts and follows the pointer, a dashed placeholder keeps its spot, the rest slide. */
+  cursor: grab;
+}
+.dash-grid .dash-widget-head .data-card-head-icon { width: 30px; height: 30px; border-radius: var(--r-md); justify-content: center;
+  background: var(--brand-soft); color: var(--access, var(--brand)); }
+.dash-grid .dash-widget-head .data-card-head-icon .icon { width: 16px; height: 16px; color: inherit; }
+.dash-grid .dash-widget-title { display: inline-flex; align-items: center; gap: var(--gap-sm); flex: 1 1 auto; min-width: 0;
+  font-size: var(--fs-md); font-weight: 650; color: var(--text); }
+.dash-grid .dash-widget-title .nav-badge { margin: 0; }
+.dash-grid .dash-widget-viewall { margin-left: auto; display: inline-flex; align-items: center; gap: var(--gap-3xs);
+  color: var(--muted); font-size: var(--fs-sm); font-weight: 500; white-space: nowrap; text-decoration: none; }
+.dash-grid .dash-widget-viewall:hover { color: var(--access, var(--brand)); text-decoration: none; }
+.dash-grid .dash-widget-viewall .icon { width: 15px; height: 15px; vertical-align: 0; }
+.dash-glance-os { margin-left: auto; color: var(--muted); font-size: var(--fs-sm); white-space: nowrap; }
+.dash-glance-os + .dash-widget-viewall { margin-left: 14px; padding-left: 14px; border-left: 1px solid var(--border); }
+@container (max-width: 520px) {
+  .dash-glance-os { display: none; }
+  .dash-glance-os + .dash-widget-viewall { margin-left: auto; padding-left: 0; border-left: 0; }
+}
+/* Currently online builds its own head: match it. */
+.dash-grid .user-log-online > .card-head h2 { display: inline-flex; align-items: center; gap: var(--gap-sm); margin: 0;
+  font-size: var(--fs-md); font-weight: 650; }
+.dash-grid .user-log-online > .card-head h2 > .icon { width: 30px; height: 30px; padding: 7px; border-radius: var(--r-md);
+  background: var(--brand-soft); color: var(--access, var(--brand)); }
+.dash-grid .user-log-online > .card-head > .muted { margin-left: auto; }
+
+/* Grip: the whole card drags; the grip only shows it can. */
+.dash-grid .dash-drag-handle { position: absolute; left: 3px; top: 25px; padding: 2px; border: 0; background: none;
+  color: var(--muted); opacity: 0; transition: opacity 150ms ease;
+  cursor: grab; border-radius: var(--r-xs); touch-action: none; font: inherit; line-height: 0;
+}
+.dash-grid .dash-drag-handle .icon { width: 14px; height: 14px; color: inherit; }
+.dash-grid .dash-widget:hover .dash-drag-handle,
+.dash-grid .dash-widget:focus-within .dash-drag-handle { opacity: 1; }
+.dash-grid .dash-drag-handle:hover { background: none; color: var(--text); }
+.dash-grid .dash-drag-handle:focus-visible { opacity: 1; outline: 2px solid var(--brand); outline-offset: 1px; }
+/* No hover on touch screens: the grip, the touch drag handle, always shows. */
+@media (hover: none) { .dash-grid .dash-drag-handle { opacity: 1; } }
+
+.dash-grid .dash-widget-head :is(a, button, .heading-help),
+.dash-grid .user-log-online > .card-head :is(a, button) { cursor: pointer; }
+body.dash-dragging, body.dash-dragging * { cursor: grabbing !important; user-select: none; }
+.dash-widget.is-lifted { z-index: 1000; pointer-events: none; }
+.dash-widget.is-lifted > .card { transform: scale(1.015) rotate(-.4deg);
+  box-shadow: 0 24px 48px rgba(15, 23, 42, .22), 0 3px 8px rgba(15, 23, 42, .10);
+  transition: transform 160ms ease, box-shadow 160ms ease; }
+.dash-widget.is-landing > .card { transform: none; box-shadow: var(--shadow); }
+.dash-placeholder { border: 2px dashed color-mix(in srgb, var(--brand) 45%, var(--border)); border-radius: var(--r-2xl);
+  background: color-mix(in srgb, var(--brand) 6%, transparent); box-sizing: border-box; }
+@media (prefers-reduced-motion: reduce) { .dash-widget.is-lifted > .card { transform: none; transition: none; } }
+
+/* Rows */
+.dash-grid .list { margin: 0 -8px; }
+.dash-grid .list li { border-bottom: 0; }
+.dash-grid .list li + li { border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent); }
+.dash-grid .list li a { gap: var(--gap-lg); padding: 9px 8px; border-radius: var(--r-md); font-weight: 500; }
+.dash-grid .list li a:hover { background: var(--hover); color: var(--text); }
+.dash-grid .list li a > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-grid .list li a > .muted { flex: 0 0 auto; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.dash-grid .dash-deletions-list li a > span:first-child { white-space: normal; }
+.dash-grid .locked-accounts-list li { display: flex; align-items: center; gap: var(--gap-md); padding: 8px; }
+.dash-grid .locked-accounts-list .locked-accounts-name { font-weight: 600; }
+.dash-grid .locked-accounts-list .locked-accounts-form { margin: 0 0 0 auto; }
+.dash-grid .dash-forms-list { margin: 0 -8px; }
+.dash-grid .dash-forms-row + .dash-forms-row { border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent); }
+.dash-grid .dash-forms-link { padding: 9px 8px; border-radius: var(--r-md); }
+.dash-grid .dash-forms-link:hover { background: var(--hover); }
+.dash-grid .dash-forms-link:hover .dash-forms-name { text-decoration: none; }
+.dash-grid .dash-deletions-foot { border-top: 0; padding: 10px 0 0; margin: 0; }
+.dash-subhead { display: flex; align-items: center; gap: var(--gap-sm); margin: 18px 0 8px; font-size: var(--fs-2xs); font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.dash-subhead .nav-badge { margin: 0; letter-spacing: 0; }
+
+/* Nothing to show */
+.dash-empty { display: flex; align-items: center; gap: var(--gap-lg); padding: 12px 14px; border: 1px dashed var(--border);
+  border-radius: var(--r-lg); color: var(--muted); font-size: var(--fs-sm); line-height: 1.4; }
+.dash-empty-icon { flex: 0 0 auto; width: 30px; height: 30px; border-radius: var(--r-md); display: grid; place-items: center;
+  background: var(--panel-2); }
+.dash-empty-icon .icon { width: 16px; height: 16px; }
+.dash-empty-text { flex: 1 1 auto; min-width: 0; }
+.dash-empty-action { flex: 0 0 auto; }
+
+/* Stat tiles: the server strip, website visitors and backups */
+.dash-stats { display: grid; gap: var(--gap-md); grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.dash-stats--6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.dash-stats--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@container (max-width: 760px) { .dash-stats--6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (max-width: 420px) { .dash-stats--6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dash-stat, .dash-grid .dash-backups-stat { display: flex; flex-direction: column; gap: var(--gap-3xs); min-width: 0; padding: 12px 14px;
+  border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--panel-2); color: inherit; text-decoration: none; }
+.dash-stat-label, .dash-grid .dash-backups-stat-label { font-size: var(--fs-2xs); font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--muted); }
+.dash-stat-value, .dash-grid .dash-backups-stat-value { display: flex; align-items: baseline; gap: var(--gap-3xs); min-width: 0;
+  font-size: var(--fs-xl); font-weight: 700; line-height: 1.2; color: var(--text); font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-stat-unit { font-size: var(--fs-sm); font-weight: 500; color: var(--muted); }
+.dash-stat-sub { font-size: var(--fs-2xs); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-stat .metric-spark { width: 100%; height: 28px; margin-top: auto; padding-top: 6px; display: block; }
+a.dash-stat--link { transition: border-color 140ms ease, background 140ms ease; }
+a.dash-stat--link:hover { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, var(--panel-2)); text-decoration: none; }
+a.dash-stat--link .dash-stat-value { color: var(--access, var(--brand)); }
+.dash-stat.metric-tile-alert { border-color: #d97706; background: color-mix(in srgb, #d97706 10%, var(--panel-2)); }
+.dash-stat.metric-tile-alert .dash-stat-value { color: #d97706; }
+.dash-grid .vm-widget-spark { height: 56px; border: 0; padding: 0; background: none; }
+.dash-grid .dash-backups-stat-accent .dash-backups-stat-value { color: var(--access, var(--brand)); }
+.dash-grid .dash-backups-stat-bad { border-color: #dc2626; }
+.dash-grid .dash-backups-stat-bad .dash-backups-stat-value { color: #dc2626; }
+
+/* Your role (not admins) */
+.dash-role-caps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gap-sm) var(--gap-4xl);
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); font-size: var(--fs-sm); }
+.dash-role-caps li { position: relative; padding-left: 22px; line-height: 1.45; }
+.dash-role-caps li::before { content: ""; position: absolute; left: 2px; top: .45em; width: 10px; height: 5px;
+  border: solid var(--access, var(--brand)); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+
+/* What's new: the latest release, then the earlier ones as rows. */
+.dash-grid .dash-relnotes { gap: var(--gap-xl); padding-top: 0; }
+.dash-grid .dash-relnotes-latest { border: 0; padding: 0; background: none; border-radius: 0; }
+.dash-grid .dash-relnotes-ver { font-size: var(--fs-md); font-weight: 700; }
+.dash-grid .dash-relnotes-pill { background: var(--brand-soft); color: var(--access, var(--brand)); }
+.dash-grid .dash-relnotes-body { max-height: 7.6em; color: var(--muted); }
+.dash-grid .dash-relnotes-history-label { margin: 0 0 4px; }
+
+/* ── Settings dialog: like the Dashboard. On a desktop the section's head
+   is Hyprapp's settings header: the section's name on the left, the close
+   button on the right, on the sections' grey over a rule. The sections sit
+   on the light grey page background below it with their cards styled like
+   Dashboard widgets (and so do the sections that are pages of their own,
+   in iframes). Phones keep their own head: it holds the Back button. ── */
+@media (min-width: 721px) {
+  #settings-modal .settings-main-head { justify-content: flex-start; gap: var(--gap-sm);
+    padding: 0 14px 0 var(--content-px); background: var(--bg); }
+  #settings-modal .settings-main-head .settings-pane-title { font-size: var(--fs-lg); font-weight: 750;
+    letter-spacing: -0.02em; }
+  /* Hyprapp's icon button: no face until hovered, then the section rows' hover tint. */
+  #settings-modal .settings-main-head [data-close] { width: 34px; height: 34px; border-color: transparent;
+    border-radius: var(--r-lg); background: transparent; color: var(--muted);
+    transition: background 150ms, color 150ms; }
+  #settings-modal .settings-main-head [data-close]:hover { background: color-mix(in srgb, var(--text) 6%, transparent);
+    color: var(--text); }
+}
+/* Modals opened from Settings sit over it with no dim and no blur, whether
+   they open in the Settings window or in a section's page. The backdrop is
+   kept, clear, so a click outside still closes them. */
+body:has(#settings-modal.open) .modal.open:not(#settings-modal):not(.settings-sub) > .modal-backdrop,
+html.in-settings .modal:not(.settings-sub) > .modal-backdrop { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+#settings-modal .settings-body, .settings-frame, body.embed { background: var(--bg); }
+
+/* ── Settings pages: a dialog opened from Settings, or from a page shown in
+   a section, becomes a page of its own, like a phone's settings app
+   (app.js settingsSubpages). The section and the page sit side by side on
+   one strip: the section moves a full width left as the page comes in
+   from the right, and back together for Back. A page beneath another
+   moves the same way. In the Settings window a page fills the section's
+   box; in a section's page it fills the frame. The selectors carry
+   :not(#settings-modal), which never excludes a page, so they outrank
+   the dialogs' sizing by ID. ── */
+:root { --sub-ms: 380ms; --sub-ease: cubic-bezier(0.32, 0.72, 0, 1); }
+/* clip, not hidden: a field focused mid-slide would scroll a hidden box
+   sideways. */
+.modal.settings-sub { overflow: clip; opacity: 1; transition: visibility 0s linear var(--sub-ms); }
+.modal.settings-sub.open { transition: visibility 0s linear 0s; }
+.settings-main > .modal.settings-sub { position: absolute; inset: 0; }
+.modal.settings-sub > .modal-backdrop { display: none; }
+/* Column, though inside the Settings window its own row rule reaches it. */
+.modal.settings-sub:not(#settings-modal) .modal-panel { flex-direction: column; margin: 0; width: 100%; max-width: none;
+  height: 100%; max-height: none; border: 0; border-radius: 0; background: var(--bg); box-shadow: none;
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  transform: translateX(100%); transition: transform var(--sub-ms) var(--sub-ease); }
+.modal.settings-sub.open:not(#settings-modal) .modal-panel { transform: none;
+  animation: settings-sub-in var(--sub-ms) var(--sub-ease); }
+.modal.settings-sub.open.settings-sub-under:not(#settings-modal) .modal-panel { transform: translateX(-100%); }
+@keyframes settings-sub-in { from { transform: translateX(100%); } }
+/* The section's side of the strip; once it is out of view it is hidden,
+   so Tab doesn't wander into it. */
+#settings-modal .settings-main { overflow: clip; }
+#settings-modal .settings-main > .settings-body,
+#settings-modal .settings-main > .settings-save-bar,
+html.in-settings .embed-content {
+  transition: transform var(--sub-ms) var(--sub-ease), visibility 0s linear 0s; }
+#settings-modal .settings-main.settings-pushed > .settings-body,
+#settings-modal .settings-main.settings-pushed > .settings-save-bar,
+html.in-settings.settings-pushed .embed-content { transform: translateX(-100%); visibility: hidden;
+  transition: transform var(--sub-ms) var(--sub-ease), visibility 0s linear var(--sub-ms); }
+#settings-modal .settings-main.settings-pushed > .settings-save-bar { transform: translateX(calc(-100% - 24px)); }
+html.in-settings body.embed { overflow-x: clip; }
+.settings-sub-instant > *, html.settings-sub-instant .embed-content { transition: none !important; }
+.modal.settings-sub:not(#settings-modal) .modal-panel > form { flex: 1 0 auto; display: flex; flex-direction: column;
+  width: 100%; min-height: 0; max-height: none; gap: 0; }
+.modal.settings-sub:not(#settings-modal) .modal-panel:has(> iframe) { overflow: hidden; }
+.modal.settings-sub:not(#settings-modal) .modal-panel > iframe { flex: 1 1 auto; height: auto; min-height: 0; }
+
+/* The head is a navigation bar: Back on the left, the title centered,
+   frosted over the page as it scrolls under. */
+.modal.settings-sub:not(#settings-modal) .modal-head { position: sticky; top: 0; z-index: 3;
+  justify-content: flex-start; gap: var(--gap-sm); min-height: 61px; box-sizing: border-box;
+  padding: 10px 18px 10px 8px; background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); }
+.modal.settings-sub:not(#settings-modal) .modal-head h2 { position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%); max-width: 48%; margin: 0; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; text-align: center; font-size: var(--fs-md); font-weight: 650; }
+.modal.settings-sub .modal-head > [data-close] { display: none; }
+.settings-sub-back, .settings-sub-close { display: none; }
+.modal.settings-sub .settings-sub-back { display: inline-flex; align-items: center; gap: 2px;
+  max-width: 25%; min-width: 0; padding: 6px 10px 6px 2px; border: 0; border-radius: var(--r-md);
+  background: none; color: var(--access, var(--brand)); font: inherit; font-size: var(--fs-base);
+  font-weight: 600; line-height: 1.2; cursor: pointer; }
+.settings-sub-back .icon { flex: 0 0 auto; width: 24px; height: 24px; stroke-width: 2.25;
+  transition: transform 160ms ease; }
+.settings-sub-back-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) {
+  .modal.settings-sub .settings-sub-back:hover { background: color-mix(in srgb, var(--brand) 9%, transparent); }
+  .modal.settings-sub .settings-sub-back:hover .icon { transform: translateX(-2px); }
+}
+.settings-sub-back:focus-visible { outline: 2px solid var(--brand); outline-offset: 0; }
+
+/* A page's body is the page itself: its sections stack like a Settings
+   section's cards, the full width of the pane. Its actions sit in a bar
+   pinned to the foot, frosted like the head; a foot holding only a close
+   button goes, Back does that. */
+.modal.settings-sub:not(#settings-modal) .modal-panel { container: subpage / inline-size; }
+.modal.settings-sub:not(#settings-modal) .modal-body { flex: 1 0 auto; min-height: 0; overflow: visible;
+  padding: var(--content-px); gap: var(--stack-gap); }
+.modal.settings-sub:not(#settings-modal) .modal-body > .data-card { margin: 0; }
+.modal.settings-sub:not(#settings-modal) .modal-foot { position: sticky; bottom: 0; z-index: 3;
+  padding: 14px var(--content-px) calc(14px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); }
+.modal.settings-sub .modal-foot:has(> [data-close]:only-child) { display: none; }
+
+/* A dialog's sections (.dlg-section): a card per topic, its title and a
+   line about it beside the fields when the page is wide, above them
+   otherwise. In a plain dialog they lose the card and part with a rule. */
+.dlg-section { display: grid; gap: var(--gap-lg) var(--gap-5xl); align-items: start; }
+.dlg-section-intro .data-card-head { margin-bottom: 8px; }
+.dlg-section-intro p { margin: 0; max-width: 46ch; color: var(--muted); font-size: var(--fs-sm); line-height: 1.5; }
+.dlg-section-fields { display: flex; flex-direction: column; gap: var(--gap-xl); min-width: 0; }
+.dlg-fields-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-lg) var(--gap-2xl); }
+@container subpage (min-width: 760px) {
+  .dlg-section { grid-template-columns: minmax(200px, 1fr) minmax(0, 2.2fr); }
+}
+@container subpage (max-width: 520px) {
+  .dlg-fields-2 { grid-template-columns: minmax(0, 1fr); }
+}
+/* A choice among a few options, labeled like a field. */
+.dlg-choice { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--gap-xs); }
+.dlg-choice legend { padding: 0; margin-bottom: var(--gap-xs); font-size: var(--fs-base); font-weight: 600; color: var(--text); }
+/* External link: a row drawn like the sidebar's, following the title. */
+@container subpage (min-width: 521px) {
+  .navlink-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+}
+.navlink-preview { display: flex; flex-direction: column; gap: var(--gap-xs); }
+.navlink-preview-row { display: flex; align-items: center; gap: var(--gap-md); width: min(100%, 260px);
+  padding: 9px 12px; border: 1px dashed var(--border); border-radius: var(--r-md);
+  background: var(--panel-2); color: var(--text); font-weight: 500; line-height: 1.3; }
+.navlink-preview-row .icon { width: 18px; height: 18px; flex: 0 0 auto; color: var(--muted); }
+.navlink-preview-row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.navlink-preview-row > span.is-empty { color: var(--muted); }
+.dlg-section.card:not(.settings-sub .dlg-section) { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; margin: 0; }
+.dlg-section.card:not(.settings-sub .dlg-section) + .dlg-section.card { padding-top: var(--gap-2xl); border-top: 1px solid var(--border); }
+/* A section about removing or locking something. */
+.dlg-section.is-danger .data-card-head > .icon { background: color-mix(in srgb, #dc2626 12%, transparent); color: #dc2626; }
+.modal.settings-sub .dlg-section.card.is-danger { border-color: color-mix(in srgb, #dc2626 30%, var(--border)); }
+@media (min-width: 721px) {
+  /* The window's top bar stays put above the pages, which slide in
+     below it. */
+  .settings-main > .modal.settings-sub { top: 61px; }
+}
+@media (max-width: 720px) {
+  /* The section's head (Back to the list, the title, close) is part of
+     the strip; the page brings its own close button. */
+  #settings-modal .settings-main > .settings-main-head { transition: transform var(--sub-ms) var(--sub-ease); }
+  #settings-modal .settings-main.settings-pushed > .settings-main-head { transform: translateX(-100%); }
+  .modal.settings-sub .settings-sub-close { display: inline-grid; place-items: center; margin-left: auto; }
+  #settings-modal.settings-frame-sub .settings-main-head { display: none; }
+  .modal.settings-sub .settings-sub-back { max-width: 31%; }
+  .modal.settings-sub:not(#settings-modal) .modal-head h2 { max-width: 40%; }
+}
+.modal.settings-sub-instant, .modal.settings-sub-instant * { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .modal.settings-sub, .modal.settings-sub *, #settings-modal .settings-main > *,
+  html.in-settings .embed-content { transition-duration: 0s !important;
+    transition-delay: 0s !important; animation: none !important; }
+}
+
+/* Meeting page: the Zoom card on a pale blue (a deep, quiet blue in dark
+   mode), with the standard text, chips and buttons. Scoped up to win over
+   the embedded-page card rules. */
+.zoom-card--brand { --zc-bg: #eaf0ff; --zc-line: #c9d7fb; }
+[data-theme="dark"] .zoom-card--brand { --zc-bg: #18233f; --zc-line: #2a3a63; }
+html body .card.data-card.zoom-card.zoom-card--brand { background: var(--zc-bg); border: 1px solid var(--zc-line); }
+.zoom-card--brand .detail-section-divider, .zoom-card--brand .zoom-section-head { border-top-color: var(--zc-line); }
+.zoom-card--brand .copy-btn:not(.otp-inline-code), .zoom-card--brand .zg-card { background: var(--panel); }
+.zoom-card--brand .zg-card { border-color: var(--zc-line); }
+
+/* Visually hidden, still read by screen readers. */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+

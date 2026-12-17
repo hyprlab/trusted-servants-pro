@@ -1,0 +1,439 @@
+/* ── Per-page hero edit modal (#page-hero-edit-modal) ──────────────
+   The homepage hero modal wraps its inputs in `<form class="form">`
+   and inherits `.form label { display: flex; flex-direction: column;
+   gap: var(--gap-xs) }` for clean label-above-input stacking. The per-page
+   hero modal swaps the form for a plain `<div class="hero-grid-form">`
+   (no nested form allowed because the values save with the parent
+   page-edit form), so the `.form label` rule never matches and
+   labels fall back to inline layout — text and input collide on the
+   same baseline. These scoped rules restore the clean stack and
+   pin the live-preview's text alignment + max-width so it mirrors
+   the public render. Direct-child selector `>` keeps `.mode-toggle`
+   labels (rows with a toggle switch) untouched so they keep their
+   horizontal layout. */
+#page-hero-edit-modal .hero-text-col > label,
+#page-hero-edit-modal .hero-bg-col > label,
+#page-hero-edit-modal .hero-bg-panel > label,
+#page-hero-edit-modal .hero-buttons-col > label {
+  display: flex; flex-direction: column; gap: var(--gap-xs);
+  font-size: var(--fs-base); font-weight: 600; color: var(--text);
+  margin: 0 0 14px;
+}
+#page-hero-edit-modal .hero-text-col > label > input[type="text"],
+#page-hero-edit-modal .hero-text-col > label > input[type="number"],
+#page-hero-edit-modal .hero-text-col > label > textarea,
+#page-hero-edit-modal .hero-bg-col > label > input[type="text"],
+#page-hero-edit-modal .hero-bg-panel > label > input[type="text"],
+#page-hero-edit-modal .hero-bg-panel > label > input[type="file"] {
+  font-weight: 400;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 8px 12px;
+  font: inherit;
+}
+#page-hero-edit-modal .hero-text-col > label > textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+/* Live preview — force the inner content to center horizontally
+   and respect the homepage's 820px max so the admin sees the same
+   layout the public renderer produces. `!important` defeats any
+   admin-context cascade that might otherwise reset text-align. */
+/* Deliberately NO width / max-width here. The public hero sizes this box
+   by the same cascade the preview inherits from frontend.css — the
+   container token's max-width (1400px by default), shrink-to-fit to its
+   content as a flex item. Pinning it to a number got that wrong twice:
+   `width: 100%` squeezed it to the frame, and 820px (the `.fe-hero-inner`
+   value, which the container rule outranks) left the box 9px short of
+   the heading's natural line, so "You belong here." wrapped here and sat
+   on one line on the real page. `flex: 0 0 auto` only stops the centring
+   row from shrinking it; anything wider than the frame is handled by the
+   JS contain-fit scale. */
+#page-hero-edit-modal .hero-full-preview .fe-hero-inner {
+  text-align: center !important;
+  flex: 0 0 auto;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+#page-hero-edit-modal .hero-full-preview .fe-hero-heading,
+#page-hero-edit-modal .hero-full-preview .fe-hero-sub,
+#page-hero-edit-modal .hero-full-preview .fe-hero-eyebrow {
+  text-align: center !important;
+}
+#page-hero-edit-modal .hero-full-preview .fe-hero-cta {
+  justify-content: center !important;
+}
+
+/* ── Per-page hero button list editor ─────────────────────────────
+   Replaces the inline-styled bordered boxes with a card-style row
+   that reads like the rest of the admin UI. The row's header is a
+   compact bar (numbered chip + live-updated button name + reorder /
+   remove icon-buttons); the body is a 2-column grid with proper
+   field labels above each control; advanced icon + custom-colour
+   fields live in a collapsed `<details>` so the row stays compact
+   for the common case (just Label + URL + Style + new-tab). */
+.be-hero-buttons-empty {
+  margin: 0; padding: 18px;
+  border: 1px dashed var(--border);
+  border-radius: var(--r-lg);
+  text-align: center;
+}
+.be-hero-button-row {
+  display: grid; gap: var(--gap-lg);
+  margin-bottom: 10px; padding: 14px 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow);
+}
+.be-hero-button-head {
+  display: flex; align-items: center; gap: var(--gap-md);
+  margin: -2px 0 2px;
+}
+.be-hero-button-idx {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px;
+  border-radius: var(--r-pill);
+  background: var(--brand-soft, color-mix(in srgb, var(--brand, #5164ff) 14%, transparent));
+  color: var(--brand, #5164ff);
+  font-size: var(--fs-xs); font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.be-hero-button-name {
+  flex: 1 1 auto; min-width: 0;
+  font-weight: 600; font-size: var(--fs-base);
+  color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.be-hero-button-head-actions {
+  flex: 0 0 auto;
+  display: inline-flex; gap: var(--gap-2xs);
+}
+.be-hero-button-head-actions .icon-btn {
+  width: 28px; height: 28px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--r-sm); border: 1px solid transparent;
+  background: transparent; color: var(--muted);
+  font-size: var(--fs-base); line-height: 1;
+  cursor: pointer; transition: background 120ms, color 120ms, border-color 120ms;
+}
+.be-hero-button-head-actions .icon-btn:hover {
+  background: var(--hover); color: var(--text);
+  border-color: var(--border);
+}
+.be-hero-button-head-actions .be-hero-button-remove:hover {
+  background: color-mix(in srgb, #ef4444 10%, transparent);
+  color: #b91c1c;
+  border-color: color-mix(in srgb, #ef4444 30%, transparent);
+}
+.be-hero-button-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: var(--gap-lg);
+}
+.be-hero-button-grid--opts {
+  align-items: end;
+}
+.be-hero-button-field {
+  display: flex; flex-direction: column; gap: var(--gap-2xs);
+  min-width: 0;
+  font-size: var(--fs-sm); font-weight: 600; color: var(--text);
+}
+.be-hero-button-field-lbl {
+  font-size: var(--fs-2xs); font-weight: 700;
+  text-transform: uppercase; letter-spacing: .06em;
+  color: var(--muted);
+}
+.be-hero-button-field input[type="text"],
+.be-hero-button-field input[type="number"],
+.be-hero-button-field select {
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 7px 10px;
+  font: inherit; font-weight: 400;
+  color: var(--text);
+}
+.be-hero-button-field input[type="text"]:focus,
+.be-hero-button-field input[type="number"]:focus,
+.be-hero-button-field select:focus {
+  outline: 0;
+  border-color: var(--brand, #5164ff);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand, #5164ff) 18%, transparent);
+}
+.be-hero-button-toggle {
+  display: inline-flex; align-items: center; gap: var(--gap-sm);
+  font-size: var(--fs-sm); font-weight: 500; color: var(--text);
+  cursor: pointer;
+  align-self: end;
+  padding-bottom: 4px;
+}
+.be-hero-button-toggle input[type="checkbox"] {
+  width: 16px; height: 16px;
+  accent-color: var(--brand, #5164ff);
+  cursor: pointer;
+}
+
+/* Icon-picker trigger inside the hero button advanced grid. Uses the
+   shared `.icon-picker-trigger` markup from the global picker so it
+   inherits the same hover state, just with a tighter footprint that
+   suits the dense advanced grid (vs the larger feature-card trigger). */
+.be-hero-button-icon-field {
+  display: flex; flex-direction: column; gap: var(--gap-2xs); min-width: 0;
+}
+.be-hero-button-icon-row {
+  display: inline-flex; align-items: stretch; gap: var(--gap-xs);
+}
+.be-hero-button-icon-trigger {
+  flex: 1 1 auto;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--gap-sm);
+  min-height: 36px; padding: 0 12px;
+  background: var(--panel-2);
+  border: 1px dashed var(--border); border-radius: var(--r-md);
+  color: var(--muted); font: inherit; cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.be-hero-button-icon-trigger:hover {
+  background: var(--panel); border-color: var(--brand, var(--border)); color: var(--text);
+}
+.be-hero-button-icon-trigger .icon-picker-preview { display: none; }
+.be-hero-button-icon-trigger .icon-picker-preview .icon { width: 20px; height: 20px; }
+.be-hero-button-icon-field.has-icon .be-hero-button-icon-trigger {
+  border-style: solid; color: var(--text);
+}
+.be-hero-button-icon-field.has-icon .icon-picker-preview { display: inline-flex; }
+.be-hero-button-icon-field.has-icon .icon-picker-trigger-empty { display: none; }
+.be-hero-button-icon-clear { display: none; }
+.be-hero-button-icon-field.has-icon .be-hero-button-icon-clear {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 auto; width: 32px; min-height: 36px;
+  background: transparent; color: var(--muted);
+  border: 1px solid var(--border); border-radius: var(--r-md); cursor: pointer;
+  font-size: var(--fs-base);
+}
+.be-hero-button-icon-field.has-icon .be-hero-button-icon-clear:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}
+
+/* Color cluster: editable hex text + native swatch + auto-attached
+   🎨 token-palette button + read-only hex caption + matched-token
+   chip. The auto-attach (see _design_token_picker.html) inserts its
+   chrome immediately after the swatch, so order on screen is
+   `hex text` | `swatch` | `🎨` | `caption` | `chip`. */
+.be-hero-button-color-field {
+  display: flex; flex-direction: column; gap: var(--gap-2xs); min-width: 0;
+}
+.be-hero-button-color-cluster {
+  display: inline-flex; align-items: center; gap: var(--gap-xs); flex-wrap: wrap;
+}
+.be-hero-button-color-text {
+  flex: 1 1 110px; min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  text-transform: lowercase;
+}
+.be-hero-button-color-swatch {
+  flex: 0 0 auto;
+  width: 36px; height: 36px;
+  padding: 2px; border: 1px solid var(--border); border-radius: var(--r-md);
+  background: var(--panel); cursor: pointer;
+}
+/* Native colour swatch: strip the default chrome inside so the swatch
+   reads as a clean tile sized by our outer 36px box. */
+.be-hero-button-color-swatch::-webkit-color-swatch-wrapper { padding: 0; }
+.be-hero-button-color-swatch::-webkit-color-swatch { border: 0; border-radius: var(--r-sm); }
+.be-hero-button-color-swatch::-moz-color-swatch { border: 0; border-radius: var(--r-sm); }
+.be-hero-button-advanced {
+  border-top: 1px dashed var(--border);
+  padding-top: 12px; margin-top: 2px;
+}
+.be-hero-button-advanced > summary {
+  cursor: pointer; padding: 2px 0;
+  text-transform: uppercase; letter-spacing: .06em;
+  font-size: var(--fs-2xs); font-weight: 700;
+}
+.be-hero-button-advanced > summary:hover { color: var(--text); }
+.be-hero-button-advanced[open] > summary { margin-bottom: 10px; }
+.hero-full-preview-clip {
+  position: relative;
+  height: 400px;
+  margin: 6px 0 18px;
+  border: 1px dashed var(--border); border-radius: var(--r-xl);
+  background: var(--panel-2);
+  overflow: hidden;
+}
+.hero-full-preview-theme {
+  position: absolute; top: 6px; right: 12px; z-index: 2;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+}
+.hero-full-preview-label {
+  position: absolute; top: 8px; left: 12px; z-index: 2;
+  margin: 0; padding: 2px 8px; border-radius: var(--r-xs);
+  background: color-mix(in srgb, var(--panel) 85%, transparent);
+  font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+}
+.hero-full-preview {
+  /* The outer wrapper fills the clip 1:1 — that's what lets the hero
+     background (frosty blobs / solid / gradient / image) span the full
+     width of the 320px frame. Only the content inside (.fe-hero-inner)
+     gets dynamically scaled to contain-fit, decoupled from the bg. */
+  position: absolute; inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.hero-full-preview.frontend-body {
+  background: transparent;
+}
+/* The inner section fills the wrapper; vertical centering brings the
+   .fe-hero-inner content to the middle of the clip regardless of its
+   scaled height. Padding is zeroed out because the JS-scaled inner box
+   already sets its own visual size relative to the 320px clip. */
+.hero-full-preview .fe-hero {
+  width: 100%; height: 100%;
+  padding: 0 !important;
+  display: flex; align-items: center; justify-content: center;
+}
+.hero-full-preview .fe-hero-inner {
+  transform-origin: center center;
+}
+.hero-slider-field { min-width: 220px; }
+.hero-slider-field input[type="range"] {
+  width: 100%; accent-color: var(--access, var(--brand));
+}
+.hero-bg-panel + .hero-bg-panel { margin-top: 12px; }
+.hero-bg-panel { margin-top: 16px; }
+.hero-bg-image-preview {
+  display: flex; align-items: center; gap: var(--gap-xl); padding: 12px;
+  border: 1px solid var(--border); border-radius: var(--r-lg); margin-bottom: 8px;
+  background: var(--panel-2);
+}
+.hero-bg-image-preview img {
+  max-width: 140px; max-height: 80px; border-radius: var(--r-sm); object-fit: cover;
+}
+.hero-reset-field { min-width: 200px; }
+.hero-heading-grad-row { margin-top: 12px; }
+
+/* Hero typography card — two side-by-side groups (Heading and
+   Subheading) on desktop; stacks into a single column on phones. The
+   grid uses `auto-fit` + a min track width so the layout doesn't
+   need a media query — when the available width drops below ~340px
+   per column, both groups collapse to a single track. Each
+   <fieldset> carries its own title via <legend>, indented border
+   for visual nesting, and per-row reset checkbox. */
+.hero-typo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--gap-2xl);
+  margin-top: 16px;
+}
+.hero-typo-group {
+  margin: 0; padding: 14px 16px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--panel-2, var(--panel));
+  display: flex; flex-direction: column; gap: var(--gap-lg);
+  min-width: 0;
+}
+.hero-typo-group > legend {
+  padding: 0 6px; margin-left: -6px;
+  font-size: var(--fs-xs); font-weight: 700;
+  text-transform: uppercase; letter-spacing: .08em;
+  color: var(--muted);
+}
+/* Particle overlay — per-theme columns. Effect / Speed / Size sit above
+   and apply to both themes; opacity and ink are per-mode, so each mode
+   owns a column. Same panel treatment as the dynamic-background modal's
+   Light | Dark split, so the two picker surfaces read as one idea. */
+.hero-part-modes {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: var(--gap-lg); margin-top: 12px;
+}
+.hero-part-mode {
+  min-width: 0; padding: 12px 14px 14px;
+  border: 1px solid var(--border); border-radius: var(--r-xl);
+  background: var(--card, var(--panel));
+  display: flex; flex-direction: column; gap: var(--gap-lg);
+}
+.hero-part-mode--dark { background: color-mix(in srgb, var(--text) 5%, var(--card, var(--panel))); }
+.hero-part-mode-title {
+  margin: 0; font-size: var(--fs-sm); font-weight: 700;
+  letter-spacing: 0.02em; text-transform: uppercase; color: var(--muted);
+}
+/* A slider the active selection doesn't reach (particle Size under an
+   effect that paints bands, not particles). Dimmed rather than hidden so
+   the control's existence — and its stored value — stay visible. */
+.hero-slider-field.is-off { opacity: 0.45; }
+.hero-slider-field.is-off input[type="range"] { cursor: not-allowed; }
+
+.hero-typo-color-row {
+  display: flex; flex-wrap: wrap; gap: var(--gap-lg);
+  /* Top-aligned: the design-token picker adds a "◈ token" badge under
+     a chip only when its hex happens to match a palette token, so two
+     chips side by side can differ in height by a row. Bottom-aligning
+     them pushed the shorter column's label down and the pair read as
+     staggered. */
+  align-items: start;
+}
+/* On phones / tight admin embeds the segmented font-family pillgroup
+   was overflowing; forcing flex-wrap keeps each pill on its own line
+   when there isn't room. */
+@media (max-width: 540px) {
+  .hero-typo-group .nav-megalink-seg { flex-wrap: wrap; }
+  .hero-typo-group .nav-megalink-seg-opt { flex: 1 1 auto; }
+}
+.icon-picker-upload-btn {
+  cursor: pointer; white-space: nowrap;
+}
+.icon-picker-upload-btn .icon { width: 14px; height: 14px; }
+.icon-picker-catalog {
+  overflow-y: auto; flex: 1 1 auto;
+  padding: 4px; border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  max-height: 52vh;
+}
+.icon-picker-group + .icon-picker-group { margin-top: 12px; }
+.icon-picker-group-title {
+  font-size: var(--fs-2xs); font-weight: 600; text-transform: uppercase;
+  letter-spacing: .06em; color: var(--muted); padding: 10px 10px 6px;
+}
+.icon-picker-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: var(--gap-xs); padding: 0 6px 6px;
+}
+.icon-picker-cell {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--gap-2xs); padding: 10px 6px;
+  background: var(--panel-2); border: 1px solid transparent;
+  border-radius: var(--r-md); cursor: pointer; min-height: 72px;
+  color: inherit; position: relative;
+}
+.icon-picker-cell:hover {
+  border-color: var(--border); background: var(--brand-soft);
+}
+.icon-picker-cell.is-selected {
+  border-color: var(--brand); background: var(--brand-soft);
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+.icon-picker-cell .icon { width: var(--icon-size, 22px); height: var(--icon-size, 22px); }
+.icon-picker-cell .icon-custom { object-fit: contain; }
+.icon-picker-cell.is-custom { cursor: pointer; }
+.icon-picker-cell-del {
+  position: absolute; top: 2px; right: 2px;
+  width: 18px; height: 18px; padding: 0; line-height: 16px;
+  border: 0; border-radius: 50%;
+  background: var(--danger, #dc2626); color: white;
+  font-size: var(--fs-sm); cursor: pointer;
+  opacity: 0; transition: opacity 120ms ease;
+}
+.icon-picker-cell.is-custom:hover .icon-picker-cell-del { opacity: 1; }
+.icon-picker-cell-label {
+  font-size: var(--fs-2xs); color: var(--muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  max-width: 100%;
+}
+.icon-picker-attribution { padding: 0 4px 4px; margin: 0; }
+
