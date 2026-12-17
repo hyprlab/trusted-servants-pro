@@ -95,7 +95,7 @@ so drafts, publishing and History work as before.
   own elements render with the same templates in the browser (Nunjucks) and
   on the server (Jinja2), so an edit shows at once.
 - **TS Pro's blocks are elements too** (`ts_paragraph`, `ts_container`,
-  `ts_hero`...; `app/builder/ts_schema.py`). Each keeps its block's fields
+  `ts_hero`...; `app/builder/ts_schema/`). Each keeps its block's fields
   under their own names and renders through the page's macros
   (`templates/frontend/_pp_blocks.html`, `_blocks.html` for popups), so a
   page made before the builder looks exactly as it did.

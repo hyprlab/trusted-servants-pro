@@ -12,7 +12,7 @@ Pairing is a single shared secret stored on ``FrontendSyncPeer`` (see
 ``models.py``); the same token lives on both installs and authenticates
 traffic in both directions. We send it in the ``X-Frontend-Sync-Token``
 header, mirroring the remote-restore client style in
-``backup_backends.py``.
+``backup_backends/tspro_backup.py``.
 
 All functions run inside an app context (they read config, hit the DB, and
 write files) and raise :class:`FrontendSyncError` with a friendly message

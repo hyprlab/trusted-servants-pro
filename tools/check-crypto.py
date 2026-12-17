@@ -51,7 +51,10 @@ ALLOWED = {
     ("app/bundle_crypto.py", "pbkdf2"): (1, "TSPENC01 exports, shared with TS Pro Backup's at-rest layer"),
     ("app/pubkey.py", "classical-kex"): (13, "half of the hybrid, and the legacy TSPEPK01 envelope"),
     ("app/totp.py", "weak-hash"): (1, "RFC 6238 authenticator codes are HMAC-SHA1"),
-    ("app/mcp.py", "weak-hash"): (1, "formats 64 random bytes as Flask-WTF does; not a security hash"),
+    ("app/mcp/session.py", "weak-hash"): (
+        1,
+        "formats 64 random bytes as Flask-WTF does; not a security hash",
+    ),
 }
 
 

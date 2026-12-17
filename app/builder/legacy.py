@@ -10,7 +10,7 @@ meetings and events data) reads a tree through ``View``, which gives the
 same sections back.
 
 The conversion keeps everything a block holds: each field sits at the
-control named after it (app/builder/ts_schema.py), a field no control
+control named after it (app/builder/ts_schema/), a field no control
 names rides in ``props["legacy"]``, per-device values become the
 builder's breakpoint values, and a grid container's columns
 (``cell_lengths``) become column elements.

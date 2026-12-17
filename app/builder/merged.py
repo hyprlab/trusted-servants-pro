@@ -11,7 +11,7 @@ builder's own element. A block of those types becomes the element in the
 Site style when a page loads (app/builder/legacy.py).
 
 The block's fields sit where its ``ts_<type>`` element kept them
-(app/builder/ts_schema.py), under the same sections with ``ts_`` in front
+(app/builder/ts_schema/), under the same sections with ``ts_`` in front
 (``design.layout.gap`` is ``design.ts_layout.gap``), so they can't meet
 the element's own settings. Its ``legacy`` fields ride in
 ``content.site.legacy``: props may hold nothing but their tabs.
