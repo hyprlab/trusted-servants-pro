@@ -18,6 +18,7 @@ under that key. Those are still read, so a database or an export from an
 older version opens as it is, and ``reencrypt_legacy_secrets`` rewrites
 them at boot.
 """
+
 import base64
 import logging
 import os
@@ -41,8 +42,9 @@ PRE_UPGRADE_SNAPSHOT = "tsp-before-4.0.db"
 
 
 def _key_path(app):
-    return os.path.join(os.path.dirname(app.config["SQLALCHEMY_DATABASE_URI"].replace("sqlite:///", "")),
-                        "zoom.key")
+    return os.path.join(
+        os.path.dirname(app.config["SQLALCHEMY_DATABASE_URI"].replace("sqlite:///", "")), "zoom.key"
+    )
 
 
 def _aes_key(fernet_key: bytes) -> bytes:
@@ -106,9 +108,12 @@ def decrypt(token: bytes) -> str:
     try:
         token = _as_bytes(token)
         if token.startswith(PREFIX):
-            blob = base64.urlsafe_b64decode(token[len(PREFIX):])
-            return current_app.config["SECRETS_AEAD"].decrypt(
-                blob[:_NONCE_LEN], blob[_NONCE_LEN:], PREFIX).decode()
+            blob = base64.urlsafe_b64decode(token[len(PREFIX) :])
+            return (
+                current_app.config["SECRETS_AEAD"]
+                .decrypt(blob[:_NONCE_LEN], blob[_NONCE_LEN:], PREFIX)
+                .decode()
+            )
         return current_app.config["FERNET"].decrypt(token).decode()
     except Exception:
         # Decryption fails when (a) the value was stored under a different
@@ -157,6 +162,7 @@ def _snapshot_before_upgrade(app) -> bool:
     when the copy exists afterwards; False when it could not be made, or
     another worker is making it right now (that worker does the rewrite)."""
     from .backup import _backup_dir
+
     target = _backup_dir(app) / PRE_UPGRADE_SNAPSHOT
     partial = str(target) + ".partial"
     if target.exists():
@@ -181,10 +187,14 @@ def _snapshot_before_upgrade(app) -> bool:
     finally:
         for conn in (dst, src):
             if conn is not None:
-                try: conn.close()
-                except Exception: pass
-        try: os.unlink(partial)
-        except OSError: pass
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+        try:
+            os.unlink(partial)
+        except OSError:
+            pass
 
 
 def reencrypt_legacy_secrets(app):
@@ -200,13 +210,14 @@ def reencrypt_legacy_secrets(app):
 
     Returns ``(rewritten, unreadable)``. Never raises."""
     from sqlalchemy import LargeBinary, select, update
+
     from .models import db
+
     try:
         fernet, aead = app.config["FERNET"], app.config["SECRETS_AEAD"]
         pending = []
         for table in db.metadata.sorted_tables:
-            cols = [c for c in table.columns
-                    if c.name.endswith("_enc") and isinstance(c.type, LargeBinary)]
+            cols = [c for c in table.columns if c.name.endswith("_enc") and isinstance(c.type, LargeBinary)]
             keys = list(table.primary_key.columns)
             if not cols or len(keys) != 1:
                 continue
@@ -229,8 +240,8 @@ def reencrypt_legacy_secrets(app):
             # Only if the value is still the one read: another worker
             # booting at the same moment may have rewritten it already.
             done = db.session.execute(
-                update(table).where(key == row_id, col == old)
-                .values({col.name: _seal(aead, plain)}))
+                update(table).where(key == row_id, col == old).values({col.name: _seal(aead, plain)})
+            )
             rewritten += done.rowcount or 0
         db.session.commit()
         if rewritten:
@@ -238,7 +249,9 @@ def reencrypt_legacy_secrets(app):
         if unreadable:
             logger.warning(
                 "%d stored secret(s) could not be read with the current key and were "
-                "left as they are; re-enter them in the app", unreadable)
+                "left as they are; re-enter them in the app",
+                unreadable,
+            )
         return rewritten, unreadable
     except Exception:  # noqa: BLE001
         db.session.rollback()

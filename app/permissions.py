@@ -11,10 +11,10 @@ is enumerated explicitly rather than computed.
 # Display label + ordering for the dropdown. Insertion order is the
 # rendered order; first item is the "broadest" tier.
 ROLE_TIERS = [
-    ("viewer",            "All signed-in users"),
-    ("editor",            "Editors and admins"),
+    ("viewer", "All signed-in users"),
+    ("editor", "Editors and admins"),
     ("intergroup_member", "Intergroup members and admins"),
-    ("admin",             "Admins only"),
+    ("admin", "Admins only"),
 ]
 ROLE_TIER_KEYS = {k for k, _ in ROLE_TIERS}
 

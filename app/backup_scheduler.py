@@ -27,12 +27,13 @@ Failures during a run are caught and recorded; they never raise out
 of run_target. The scheduler itself logs and continues — one busted
 target can't stop the others.
 """
+
 import errno
 import logging
 import os
 import threading
 import time
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -61,6 +62,7 @@ def _try_acquire_lock(path):
     so it survives.
     """
     import fcntl
+
     fh = open(path, "w")
     try:
         fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -91,27 +93,30 @@ def compute_next_run(cron_expr, base=None):
     can't be loaded (test fixtures, scheduler-before-app-context, etc.)
     so a missing SiteSetting never breaks the scheduler.
     """
-    from datetime import timezone as _tz
+
     base = base or datetime.utcnow()
     try:
+        from flask import has_app_context
+
         from .models import SiteSetting as _SS
         from .timezone import site_timezone as _stz
-        from flask import has_app_context
-        local_tz = _tz.utc
+
+        local_tz = UTC
         if has_app_context():
             try:
                 local_tz = _stz(_SS.query.first())
             except Exception:  # noqa: BLE001 — DB hiccup → fall back to UTC
-                local_tz = _tz.utc
-        base_aware = base.replace(tzinfo=_tz.utc).astimezone(local_tz)
+                local_tz = UTC
+        base_aware = base.replace(tzinfo=UTC).astimezone(local_tz)
         from croniter import croniter
+
         it = croniter(cron_expr, base_aware)
         nxt_local = it.get_next(datetime)
         # croniter preserves the tzinfo it was given; convert back to
         # UTC and strip so the stored next_run_at is naive-UTC.
         if nxt_local.tzinfo is None:
             nxt_local = nxt_local.replace(tzinfo=local_tz)
-        return nxt_local.astimezone(_tz.utc).replace(tzinfo=None)
+        return nxt_local.astimezone(UTC).replace(tzinfo=None)
     except Exception:  # noqa: BLE001
         logger.warning("compute_next_run: bad cron %r — defaulting to +1d", cron_expr)
         return base + timedelta(days=1)
@@ -127,9 +132,9 @@ def _send_failure_email(app, target, error):
     try:
         from . import mail
         from .models import SiteSetting, User
+
         ss = SiteSetting.query.first()
-        if not ss or not (ss.mail_ready() if hasattr(ss, "mail_ready")
-                          else getattr(ss, "smtp_host", None)):
+        if not ss or not (ss.mail_ready() if hasattr(ss, "mail_ready") else getattr(ss, "smtp_host", None)):
             return
         admin_emails = [u.email for u in User.query.filter_by(role="admin").all() if u.email]
         if not admin_emails:
@@ -150,10 +155,10 @@ def _send_failure_email(app, target, error):
 
 def run_target(app, target_id, triggered_by="schedule"):
     """Execute one backup. Returns the BackupRun row (committed)."""
-    from .models import db, BackupTarget, BackupRun
     from .backup import build_export_archive, encrypt_archive_file, sweep_orphan_temp_files
-    from .backup_backends import make_backend, BackendError
+    from .backup_backends import BackendError, make_backend
     from .crypto import decrypt
+    from .models import BackupRun, BackupTarget, db
 
     with app.app_context():
         target = db.session.get(BackupTarget, target_id)
@@ -189,8 +194,7 @@ def run_target(app, target_id, triggered_by="schedule"):
             # backend's put(), so never apply the passphrase layer on top of
             # it — that would double-wrap and the server expects the
             # public-key (TSPEPK02) envelope as the outermost layer.
-            if (target.encrypt_archive and target.archive_passphrase_enc
-                    and target.kind != "tspro_backup"):
+            if target.encrypt_archive and target.archive_passphrase_enc and target.kind != "tspro_backup":
                 passphrase = decrypt(target.archive_passphrase_enc)
                 if not passphrase:
                     raise RuntimeError("archive encryption configured but passphrase is unreadable")
@@ -206,7 +210,7 @@ def run_target(app, target_id, triggered_by="schedule"):
                 # a botched upload can't take out the prior good copy.
                 remotes = backend.list()
                 if target.retain_count and len(remotes) > target.retain_count:
-                    for rf in remotes[target.retain_count:]:
+                    for rf in remotes[target.retain_count :]:
                         try:
                             backend.delete(rf.name)
                         except BackendError as e:
@@ -223,8 +227,13 @@ def run_target(app, target_id, triggered_by="schedule"):
             target.last_run_at = run.finished_at
             target.next_run_at = compute_next_run(target.schedule_cron, run.finished_at)
             db.session.commit()
-            logger.info("backup target %d (%s) ok: %s (%d bytes)",
-                        target.id, target.name, archive_name, run.bytes_uploaded or 0)
+            logger.info(
+                "backup target %d (%s) ok: %s (%d bytes)",
+                target.id,
+                target.name,
+                archive_name,
+                run.bytes_uploaded or 0,
+            )
         except Exception as e:  # noqa: BLE001
             db.session.rollback()
             # Re-fetch target after the rollback so we can write the
@@ -255,15 +264,16 @@ def run_target(app, target_id, triggered_by="schedule"):
                 datetime.utcnow() + timedelta(seconds=RETRY_COOLDOWN_SECONDS),
             )
             db.session.commit()
-            logger.error("backup target %d (%s) failed: %s",
-                         target.id, target.name, e)
+            logger.error("backup target %d (%s) failed: %s", target.id, target.name, e)
             if previous_status == "ok":
                 _send_failure_email(app, target, e)
         finally:
             for p in (archive_path, encrypted_path):
                 if p and os.path.exists(p):
-                    try: os.unlink(p)
-                    except OSError: pass
+                    try:
+                        os.unlink(p)
+                    except OSError:
+                        pass
 
         # Detach the row with its columns loaded before this app context
         # (and its session) tears down on ``with`` exit. Otherwise the
@@ -295,7 +305,8 @@ def _reconcile_orphaned_runs(app):
     is necessarily dead. Mark those runs failed-interrupted and resync each
     affected target's status mirror to its most recent resolved run.
     """
-    from .models import db, BackupTarget, BackupRun
+    from .models import BackupRun, BackupTarget, db
+
     with app.app_context():
         now = datetime.utcnow()
         orphans = BackupRun.query.filter_by(status="running").all()
@@ -303,35 +314,40 @@ def _reconcile_orphaned_runs(app):
             r.status = "failed"
             r.finished_at = r.finished_at or now
             if not r.error_message:
-                r.error_message = ("Interrupted — the server restarted while "
-                                   "this backup was in progress.")
+                r.error_message = "Interrupted — the server restarted while this backup was in progress."
         stuck_targets = BackupTarget.query.filter_by(last_status="running").all()
         for t in stuck_targets:
-            last_done = (BackupRun.query
-                         .filter(BackupRun.target_id == t.id)
-                         .filter(BackupRun.status.in_(("ok", "failed")))
-                         .order_by(BackupRun.started_at.desc())
-                         .first())
+            last_done = (
+                BackupRun.query.filter(BackupRun.target_id == t.id)
+                .filter(BackupRun.status.in_(("ok", "failed")))
+                .order_by(BackupRun.started_at.desc())
+                .first()
+            )
             t.last_status = last_done.status if last_done else "never_run"
         if orphans or stuck_targets:
             db.session.commit()
-            logger.info("reconciled %d orphaned 'running' backup run(s), "
-                        "%d stuck target(s)", len(orphans), len(stuck_targets))
+            logger.info(
+                "reconciled %d orphaned 'running' backup run(s), %d stuck target(s)",
+                len(orphans),
+                len(stuck_targets),
+            )
 
 
 def _scheduler_loop(app, lock_handle):
     """Tick loop. Hold the lock for the life of the loop."""
-    from .models import db, BackupTarget
+    from .models import BackupTarget
+
     logger.info("backup scheduler started (pid=%d)", os.getpid())
     while True:
         try:
             with app.app_context():
                 now = datetime.utcnow()
-                due = (BackupTarget.query
-                       .filter(BackupTarget.enabled.is_(True))
-                       .filter(BackupTarget.next_run_at.isnot(None))
-                       .filter(BackupTarget.next_run_at <= now)
-                       .all())
+                due = (
+                    BackupTarget.query.filter(BackupTarget.enabled.is_(True))
+                    .filter(BackupTarget.next_run_at.isnot(None))
+                    .filter(BackupTarget.next_run_at <= now)
+                    .all()
+                )
                 for t in due:
                     try:
                         run_target(app, t.id, triggered_by="schedule")
@@ -369,7 +385,8 @@ def start_scheduler(app):
     # Seed next_run_at for targets that have none (rows just created,
     # or rows from an upgrade prior to this feature).
     try:
-        from .models import db, BackupTarget
+        from .models import BackupTarget, db
+
         with app.app_context():
             dirty = False
             for t in BackupTarget.query.filter_by(enabled=True).all():
@@ -381,8 +398,7 @@ def start_scheduler(app):
     except Exception:
         logger.exception("backup scheduler: failed to seed next_run_at")
 
-    t = threading.Thread(target=_scheduler_loop, args=(app, handle),
-                         name="backup-scheduler", daemon=True)
+    t = threading.Thread(target=_scheduler_loop, args=(app, handle), name="backup-scheduler", daemon=True)
     t.start()
     app.config["_BACKUP_SCHEDULER_STARTED"] = True
     app.config["_BACKUP_SCHEDULER_LOCK"] = handle  # keep it alive

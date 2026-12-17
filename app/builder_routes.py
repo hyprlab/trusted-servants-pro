@@ -17,15 +17,25 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-from flask import (Blueprint, abort, current_app, flash, jsonify, make_response, redirect, render_template,
-                   request, send_from_directory, url_for)
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    jsonify,
+    make_response,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+    url_for,
+)
 from flask_login import current_user
 from markupsafe import Markup
 
-from .builder import conditions, presets, registry, styles
+from .builder import conditions, presets, registry, styles, ts_render
 from .builder import legacy as L
 from .builder import render as R
-from .builder import ts_render
 from .builder.breakpoints import BREAKPOINTS
 from .models import MediaItem, Page, Popup, db
 
@@ -157,12 +167,25 @@ def _pick_lists() -> dict:
     from .design import DESIGN_FIELDS
 
     fonts = [{"id": g["font_stack"](f["key"]), "name": f["name"]} for f in g["frontend_fonts"]()]
-    officers = [{"id": o.id, "name": " · ".join(x for x in (o.role, o.name) if x)} for o in g["intergroup_officers"]()]
+    officers = [
+        {"id": o.id, "name": " · ".join(x for x in (o.role, o.name) if x)} for o in g["intergroup_officers"]()
+    ]
     libraries = []
     for lib in g["all_libraries"]():
-        libraries.append({"id": lib.id, "name": lib.name, "items": [
-            {"id": it.id, "title": it.title or "", "kind": "file" if it.stored_filename else "link" if it.url else "text"}
-            for it in lib.items.all()]})
+        libraries.append(
+            {
+                "id": lib.id,
+                "name": lib.name,
+                "items": [
+                    {
+                        "id": it.id,
+                        "title": it.title or "",
+                        "kind": "file" if it.stored_filename else "link" if it.url else "text",
+                    }
+                    for it in lib.items.all()
+                ],
+            }
+        )
     cats = [{"id": c.id, "name": c.name} for c in g["all_blog_categories"]()]
     tags = [{"id": t.id, "name": t.name} for t in g["all_blog_tags"]()]
     from .design import resolve_design
@@ -170,16 +193,29 @@ def _pick_lists() -> dict:
 
     # Each design color with its current value, for the swatches.
     design = resolve_design(SiteSetting.query.first())
-    tokens = [{"id": "token:" + f["key"], "name": f["label"], "group": f.get("group", ""),
-               "value": design.get(f["key"]) if isinstance(design.get(f["key"]), str) else ""}
-              for f in DESIGN_FIELDS if f.get("kind") == "color"]
+    tokens = [
+        {
+            "id": "token:" + f["key"],
+            "name": f["label"],
+            "group": f.get("group", ""),
+            "value": design.get(f["key"]) if isinstance(design.get(f["key"]), str) else "",
+        }
+        for f in DESIGN_FIELDS
+        if f.get("kind") == "color"
+    ]
     # The forms a link can open as a popup (a mega menu's links and buttons).
     from .forms_registry import all_forms
 
     forms = [{"id": f["key"], "name": f["name"]} for f in all_forms() if f.get("has_modal")]
-    return {"fonts": fonts, "officers": officers, "libraries": libraries, "forms": forms,
-            "blog_categories": [{"id": 0, "name": "Any category"}] + cats,
-            "blog_tags": [{"id": 0, "name": "Any tag"}] + tags, "color_tokens": tokens}
+    return {
+        "fonts": fonts,
+        "officers": officers,
+        "libraries": libraries,
+        "forms": forms,
+        "blog_categories": [{"id": 0, "name": "Any category"}] + cats,
+        "blog_tags": [{"id": 0, "name": "Any tag"}] + tags,
+        "color_tokens": tokens,
+    }
 
 
 def _megamenus() -> list[dict]:
@@ -189,11 +225,15 @@ def _megamenus() -> list[dict]:
 
     out = []
     for ni in FrontendNavItem.query.filter_by(has_megamenu=True).order_by(FrontendNavItem.position):
-        out.append({"id": ni.id,
-                    "label": ni.label or " ".join(x for x in (ni.line1, ni.line2) if x) or "Untitled",
-                    "builder": url_for("builder.builder", kind=MEGAMENU, doc_id=ni.id),
-                    "save": url_for("builder.save_megamenu", doc_id=ni.id),
-                    "preview": url_for("frontend.index", __mm=ni.id)})
+        out.append(
+            {
+                "id": ni.id,
+                "label": ni.label or " ".join(x for x in (ni.line1, ni.line2) if x) or "Untitled",
+                "builder": url_for("builder.builder", kind=MEGAMENU, doc_id=ni.id),
+                "save": url_for("builder.save_megamenu", doc_id=ni.id),
+                "preview": url_for("frontend.index", __mm=ni.id),
+            }
+        )
     return out
 
 
@@ -236,9 +276,16 @@ def builder(kind, doc_id):
         "static": url_for("static", filename=""),
     }
     boot = {
-        "document": {"id": key, "db_id": 0 if part else obj.id, "kind": kind, "title": title, "tree": tree,
-                     "settings": {}, "updated_at": "" if part or not obj.updated_at else obj.updated_at.isoformat(),
-                     "url": "/" if part else ("/" + obj.slug) if kind == "page" else ""},
+        "document": {
+            "id": key,
+            "db_id": 0 if part else obj.id,
+            "kind": kind,
+            "title": title,
+            "tree": tree,
+            "settings": {},
+            "updated_at": "" if part or not obj.updated_at else obj.updated_at.isoformat(),
+            "url": "/" if part else ("/" + obj.slug) if kind == "page" else "",
+        },
         "breakpoints": BREAKPOINTS,
         "styles": styles.get(),
         "styleDefaults": styles.DEFAULTS,
@@ -247,24 +294,49 @@ def builder(kind, doc_id):
         "presets": presets.get(),
         "pages": _pages(),
         "popups": _popups(),
-        "blocks": [], "headers": [], "footers": [],
+        "blocks": [],
+        "headers": [],
+        "footers": [],
         "dynamic": [],
         "previews": {"posts": [], "entries": []},
         "locations": [],
         "conditionTypes": conditions.catalog(kind),
         "templateTypes": [],
-        "collections": [], "tags": [], "authors": [],
-        "kinds": {"page": "Page", "popup": "Popup", "header": "Header", "footer": "Footer", MEGAMENU: "Mega menu"},
-        "kindPlurals": {"page": "Pages", "popup": "Popups", "header": "Headers", "footer": "Footers",
-                        MEGAMENU: "Mega menus"},
+        "collections": [],
+        "tags": [],
+        "authors": [],
+        "kinds": {
+            "page": "Page",
+            "popup": "Popup",
+            "header": "Header",
+            "footer": "Footer",
+            MEGAMENU: "Mega menu",
+        },
+        "kindPlurals": {
+            "page": "Pages",
+            "popup": "Popups",
+            "header": "Headers",
+            "footer": "Footers",
+            MEGAMENU: "Mega menus",
+        },
         "site": {"name": "", "url": request.host_url.rstrip("/"), "blog": "", "homepage_id": None},
-        "user": {"name": getattr(current_user, "display_name", "") or current_user.username, "admin": True,
-                 "theme": "system"},
+        "user": {
+            "name": getattr(current_user, "display_name", "") or current_user.username,
+            "admin": True,
+            "theme": "system",
+        },
         "library": library_index(),
-        "tspro": {"urls": urls, "flavor": kind, "hiddenTypes": hidden_types(kind),
-                  "megamenus": _megamenus() if kind == "header" else [], **_pick_lists()},
+        "tspro": {
+            "urls": urls,
+            "flavor": kind,
+            "hiddenTypes": hidden_types(kind),
+            "megamenus": _megamenus() if kind == "header" else [],
+            **_pick_lists(),
+        },
     }
-    resp = make_response(render_template("builder/builder.html", boot=_script_json(boot), title=title, kind=kind))
+    resp = make_response(
+        render_template("builder/builder.html", boot=_script_json(boot), title=title, kind=kind)
+    )
     # The admin's policy, plus 'unsafe-eval': Vue compiles the builder's
     # templates in the browser, and Nunjucks the elements' (there is no
     # build step). This screen is for admins only.
@@ -272,7 +344,8 @@ def builder(kind, doc_id):
         "default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob:; "
         "font-src 'self' https://fonts.gstatic.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
         "script-src 'self' 'unsafe-inline' 'unsafe-eval'; worker-src 'none'; frame-src 'self'; connect-src 'self'; "
-        "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'")
+        "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+    )
     return resp
 
 
@@ -325,15 +398,20 @@ def canvas(kind, doc_id):
     site = _site()
     ctx = _frontend_context(site)
     globals_css = styles.css(styles.get())
-    common = {"builder_canvas": True, "builder_kind": kind, "builder_global_css": Markup(globals_css.replace("</", "<\\/")),
-              "builder_runtime_css": url_for("builder.runtime", ext="css", v=runtime_version()),
-              "builder_runtime_js": url_for("builder.runtime", ext="js", v=runtime_version()),
-              "builder_canvas_css": url_for("static", filename="builder/canvas.css"),
-              "builder_canvas_ts_css": url_for("static", filename="builder/canvas-tspro.css")}
+    common = {
+        "builder_canvas": True,
+        "builder_kind": kind,
+        "builder_global_css": Markup(globals_css.replace("</", "<\\/")),
+        "builder_runtime_css": url_for("builder.runtime", ext="css", v=runtime_version()),
+        "builder_runtime_js": url_for("builder.runtime", ext="js", v=runtime_version()),
+        "builder_canvas_css": url_for("static", filename="builder/canvas.css"),
+        "builder_canvas_ts_css": url_for("static", filename="builder/canvas-tspro.css"),
+    }
     if kind == "popup":
         ctx["popups"] = [obj]
-        return render_template("frontend/popup_preview.html", popup=obj, popup_force_open=obj.name,
-                               **common, **ctx)
+        return render_template(
+            "frontend/popup_preview.html", popup=obj, popup_force_open=obj.name, **common, **ctx
+        )
     if kind in SITE_PARTS:
         return render_template("builder/site_part_canvas.html", **common, **ctx)
     if kind == MEGAMENU:
@@ -341,9 +419,19 @@ def canvas(kind, doc_id):
         # left for the builder to draw into (megamenus/*.html, mm_canvas).
         return render_template("builder/site_part_canvas.html", builder_doc_id=obj.id, **common, **ctx)
     empty = L.View(L.load("[]"))
-    return render_template("frontend/page.html", page=obj, sections=[], page_view=empty, toc_items=[],
-                           has_lottie=True, pp_meetings_groups_by_id={}, pp_events_list_by_id={},
-                           preview_mode=False, **common, **ctx)
+    return render_template(
+        "frontend/page.html",
+        page=obj,
+        sections=[],
+        page_view=empty,
+        toc_items=[],
+        has_lottie=True,
+        pp_meetings_groups_by_id={},
+        pp_events_list_by_id={},
+        preview_mode=False,
+        **common,
+        **ctx,
+    )
 
 
 @bp.route("/<kind>/<int:doc_id>/ssr", methods=["POST"])
@@ -374,7 +462,11 @@ def _render_ids(tree, ids, key, make_ctx) -> dict:
             continue
         ctx = make_ctx()
         html = R.render_element(node, key, ctx)
-        out[nid] = {"html": "" if html is None else str(html), "css": ctx.sheet.text(), "fonts": sorted(ctx.fonts)}
+        out[nid] = {
+            "html": "" if html is None else str(html),
+            "css": ctx.sheet.text(),
+            "fonts": sorted(ctx.fonts),
+        }
     return out
 
 
@@ -383,8 +475,9 @@ def _render_site_part(kind, tree, ids, key) -> dict:
     from .builder.elements.site_parts import site_vars
 
     vars_ = site_vars()
-    return _render_ids(tree, ids, key, lambda: site_convert.context(kind, tree, vars_, builder=True,
-                                                                     keep_markers=True))
+    return _render_ids(
+        tree, ids, key, lambda: site_convert.context(kind, tree, vars_, builder=True, keep_markers=True)
+    )
 
 
 def _render_megamenu(nav_item_id, tree, ids, key) -> dict:
@@ -392,8 +485,9 @@ def _render_megamenu(nav_item_id, tree, ids, key) -> dict:
     from .builder.elements.site_parts import site_vars
 
     vars_ = site_vars()
-    return _render_ids(tree, ids, key, lambda: megamenu.context(nav_item_id, tree, vars_, builder=True,
-                                                                keep_markers=True))
+    return _render_ids(
+        tree, ids, key, lambda: megamenu.context(nav_item_id, tree, vars_, builder=True, keep_markers=True)
+    )
 
 
 @bp.route("/megamenu/<int:doc_id>/save", methods=["POST"])
@@ -459,8 +553,12 @@ def use_site_part(kind):
         on = False
     setattr(site, f"frontend_{kind}_builder", on)
     db.session.commit()
-    flash(f"The public site shows the {kind} made in the builder." if on
-          else f"The public site shows the {'theme' if kind == 'header' else 'layout'}'s {kind}.", "success")
+    flash(
+        f"The public site shows the {kind} made in the builder."
+        if on
+        else f"The public site shows the {'theme' if kind == 'header' else 'layout'}'s {kind}.",
+        "success",
+    )
     return _site_part_screen(kind)
 
 
@@ -481,8 +579,8 @@ def reset_site_part(kind):
 
 
 def _render_for_canvas(kind, obj, tree, ids, key) -> dict:
-    from .frontend import _collect_page_headings, _site
     from .blocks import filtered_events, filtered_meetings
+    from .frontend import _collect_page_headings, _site
 
     view = L.View(tree)
     toc_items = _collect_page_headings(view.sections) if kind == "page" else []
@@ -500,17 +598,27 @@ def _render_for_canvas(kind, obj, tree, ids, key) -> dict:
     if kind == "popup":
         macros = ts_render.popup_macros()
     else:
-        template_vars = {"preview_mode": False, "toc_items": toc_items, "page": obj,
-                         "pp_meetings_groups_by_id": meetings, "pp_events_list_by_id": events}
+        template_vars = {
+            "preview_mode": False,
+            "toc_items": toc_items,
+            "page": obj,
+            "pp_meetings_groups_by_id": meetings,
+            "pp_events_list_by_id": events,
+        }
         macros = ts_render.page_macros(template_vars)
     for nid in ids:
         node = R.find(tree, nid)
         if node is None:
             continue
-        ctx = ts_render._context(view, macros, "popup" if kind == "popup" else "page", key, builder=True,
-                                 keep_markers=True)
+        ctx = ts_render._context(
+            view, macros, "popup" if kind == "popup" else "page", key, builder=True, keep_markers=True
+        )
         html = R.render_element(node, key, ctx)
-        out[nid] = {"html": "" if html is None else str(html), "css": ctx.sheet.text(), "fonts": sorted(ctx.fonts)}
+        out[nid] = {
+            "html": "" if html is None else str(html),
+            "css": ctx.sheet.text(),
+            "fonts": sorted(ctx.fonts),
+        }
     return out
 
 
@@ -541,7 +649,9 @@ def runtime(ext):
         abort(404)
     body = "\n".join(f.read_text() for f in _runtime_files(ext))
     resp = Response(body, mimetype="text/javascript" if ext == "js" else "text/css")
-    resp.headers["Cache-Control"] = "public, max-age=31536000, immutable" if request.args.get("v") else "no-cache"
+    resp.headers["Cache-Control"] = (
+        "public, max-age=31536000, immutable" if request.args.get("v") else "no-cache"
+    )
     return resp
 
 
@@ -580,8 +690,15 @@ def _media(m: MediaItem) -> dict:
     name = m.original_filename or ""
     ext = Path(name).suffix.lower()
     kind = next((k for k, exts in _KIND_EXTS.items() if ext in exts), "file")
-    return {"id": m.id, "url": url_for("public.public_file", filename=name), "alt": "", "kind": kind,
-            "original_name": name, "width": None, "height": None}
+    return {
+        "id": m.id,
+        "url": url_for("public.public_file", filename=name),
+        "alt": "",
+        "kind": kind,
+        "original_name": name,
+        "width": None,
+        "height": None,
+    }
 
 
 @bp.route("/media", methods=["GET"])
@@ -645,9 +762,16 @@ def _library_type(tree: dict) -> str:
 
 
 def library_index() -> list[dict]:
-    return [{"id": k, "title": v.get("title", k), "category": v.get("category", "Sections"),
-             "description": v.get("description", ""), "type": _library_type(v["tree"])}
-            for k, v in _library_files().items()]
+    return [
+        {
+            "id": k,
+            "title": v.get("title", k),
+            "category": v.get("category", "Sections"),
+            "description": v.get("description", ""),
+            "type": _library_type(v["tree"]),
+        }
+        for k, v in _library_files().items()
+    ]
 
 
 def _library_tree(item: dict) -> dict:
@@ -668,7 +792,10 @@ def library_preview(item_id):
     tree = _library_tree(item)
     ctx = R.RenderContext(builder=True)
     html = R.render_tree(tree, 0, ctx)
-    return render_template("builder/library_preview.html", html=html,
-                           page_css=Markup(ctx.sheet.text().replace("</", "<\\/")),
-                           global_css=Markup(styles.css(styles.get()).replace("</", "<\\/")),
-                           runtime_css=url_for("builder.runtime", ext="css", v=runtime_version()))
+    return render_template(
+        "builder/library_preview.html",
+        html=html,
+        page_css=Markup(ctx.sheet.text().replace("</", "<\\/")),
+        global_css=Markup(styles.css(styles.get()).replace("</", "<\\/")),
+        runtime_css=url_for("builder.runtime", ext="css", v=runtime_version()),
+    )

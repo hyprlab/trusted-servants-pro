@@ -17,27 +17,25 @@ insensitive). Run from the repo root:
 Add it to a pre-commit hook or CI step to catch drift before a PR
 lands. Returns 0 on success, 1 on drift, 2 on parse failure.
 """
+
 from __future__ import annotations
 
 import re
 import sys
 from pathlib import Path
 
-TEMPLATE_PATH = (
-    Path(__file__).resolve().parent.parent
-    / "app"
-    / "templates"
-    / "frontend_templates.html"
-)
+TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "app" / "templates" / "frontend_templates.html"
 
 # Headings that appear in the file but should NOT participate in the
 # alphabetical ordering check:
 #   * "Reusable templates" — the page's own intro card; pinned at top.
 #   * "Choose an icon"     — the icon picker modal at the bottom.
-SKIP_HEADINGS = frozenset({
-    "reusable templates",
-    "choose an icon",
-})
+SKIP_HEADINGS = frozenset(
+    {
+        "reusable templates",
+        "choose an icon",
+    }
+)
 
 
 def collect_section_headings(src: str) -> list[tuple[int, str]]:
@@ -102,9 +100,7 @@ def check(src: str) -> tuple[bool, list[str]]:
     for heading in sorted_headings:
         msg.append(f"  {heading}")
     msg.append("")
-    msg.append(
-        "Move the offending sections so the headings sort alphabetically."
-    )
+    msg.append("Move the offending sections so the headings sort alphabetically.")
     return False, msg
 
 

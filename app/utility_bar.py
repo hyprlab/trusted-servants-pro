@@ -19,16 +19,15 @@ Both halves are wired into ``frontend._frontend_context`` so every
 public template — including every header partial — can read the same
 resolved values via ``utility_bar`` / ``live_meeting``.
 """
-import json
 
+import json
 
 _LEAF_KINDS = {"link", "button", "text", "icon"}
 _CONTAINER_KIND = "container"
 _THEME_TOGGLE_KIND = "theme_toggle"
 _SEARCH_TRIGGER_KIND = "search_trigger"
 _GSR_SUMMARY_KIND = "gsr_summary"
-_ALLOWED_KINDS = _LEAF_KINDS | {_CONTAINER_KIND, _THEME_TOGGLE_KIND,
-                                 _SEARCH_TRIGGER_KIND, _GSR_SUMMARY_KIND}
+_ALLOWED_KINDS = _LEAF_KINDS | {_CONTAINER_KIND, _THEME_TOGGLE_KIND, _SEARCH_TRIGGER_KIND, _GSR_SUMMARY_KIND}
 
 
 def _coerce_leaf(raw):
@@ -60,8 +59,8 @@ def _coerce_leaf(raw):
     if kind not in _LEAF_KINDS:
         return None
     label = (raw.get("label") or "").strip()
-    url   = (raw.get("url") or "").strip()
-    icon  = (raw.get("icon") or "").strip()
+    url = (raw.get("url") or "").strip()
+    icon = (raw.get("icon") or "").strip()
     # Optional admin-defined hover tooltip. When set, the public renderer
     # stamps it on the rendered element's `title` attribute (and on
     # `aria-label` for icon-only items so screen readers also get the
@@ -75,9 +74,14 @@ def _coerce_leaf(raw):
         return None
     if kind == "icon" and not icon:
         return None
-    return {"kind": kind, "label": label, "url": url,
-            "icon": icon, "tooltip": tooltip,
-            "open_in_new_tab": new_tab}
+    return {
+        "kind": kind,
+        "label": label,
+        "url": url,
+        "icon": icon,
+        "tooltip": tooltip,
+        "open_in_new_tab": new_tab,
+    }
 
 
 def _has_theme_toggle(items):
@@ -149,8 +153,7 @@ def _coerce_item(raw):
                 items.append(leaf)
         if not items:
             return None
-        return {"kind": _CONTAINER_KIND, "label": label,
-                "collapsed_icon": collapsed_icon, "items": items}
+        return {"kind": _CONTAINER_KIND, "label": label, "collapsed_icon": collapsed_icon, "items": items}
     return _coerce_leaf(raw)
 
 
@@ -213,20 +216,20 @@ def parse_form_items(form, side):
     payload and return the normalised item list. Indices line up across
     fields so item N's kind matches item N's label etc."""
     prefix = f"utility_{side}_"
-    kinds    = form.getlist(prefix + "kind[]")
-    labels   = form.getlist(prefix + "label[]")
-    urls     = form.getlist(prefix + "url[]")
-    icons    = form.getlist(prefix + "icon[]")
+    kinds = form.getlist(prefix + "kind[]")
+    labels = form.getlist(prefix + "label[]")
+    urls = form.getlist(prefix + "url[]")
+    icons = form.getlist(prefix + "icon[]")
     tooltips = form.getlist(prefix + "tooltip[]")
     new_tabs = set(form.getlist(prefix + "open_in_new_tab[]"))
     n = max(len(kinds), len(labels), len(urls), len(icons), len(tooltips))
     items = []
     for i in range(n):
         item = {
-            "kind":    kinds[i] if i < len(kinds) else "",
-            "label":   labels[i] if i < len(labels) else "",
-            "url":     urls[i] if i < len(urls) else "",
-            "icon":    icons[i] if i < len(icons) else "",
+            "kind": kinds[i] if i < len(kinds) else "",
+            "label": labels[i] if i < len(labels) else "",
+            "url": urls[i] if i < len(urls) else "",
+            "icon": icons[i] if i < len(icons) else "",
             "tooltip": tooltips[i] if i < len(tooltips) else "",
             "open_in_new_tab": str(i) in new_tabs,
         }
@@ -252,9 +255,16 @@ def utility_bar_context(site):
                               theme's chrome (currently Recovery Blue).
     """
     if not site:
-        return {"enabled": False, "bg_color": None, "text_color": None,
-                "left": [], "right": [], "show_live": False,
-                "show_theme_toggle": False, "mobile_default": ""}
+        return {
+            "enabled": False,
+            "bg_color": None,
+            "text_color": None,
+            "left": [],
+            "right": [],
+            "show_live": False,
+            "show_theme_toggle": False,
+            "mobile_default": "",
+        }
     header_tpl = (getattr(site, "frontend_header_template", None) or "").strip()
     left = parse_items(getattr(site, "utility_bar_left_json", None))
     right = parse_items(getattr(site, "utility_bar_right_json", None))
@@ -288,16 +298,16 @@ def utility_bar_context(site):
     raw_default = (getattr(site, "utility_bar_mobile_default", None) or "").strip()
     mobile_default = _resolve_mobile_default(raw_default, left, right)
     return {
-        "enabled":           bool(getattr(site, "utility_bar_enabled", True)),
-        "bg_color":          getattr(site, "utility_bar_bg_color", None) or None,
-        "text_color":        getattr(site, "utility_bar_text_color", None) or None,
-        "bg_color_dark":     getattr(site, "utility_bar_bg_color_dark", None) or None,
-        "text_color_dark":   getattr(site, "utility_bar_text_color_dark", None) or None,
-        "left":              left,
-        "right":             right,
-        "show_live":         bool(getattr(site, "utility_bar_live_meetings", False)),
+        "enabled": bool(getattr(site, "utility_bar_enabled", True)),
+        "bg_color": getattr(site, "utility_bar_bg_color", None) or None,
+        "text_color": getattr(site, "utility_bar_text_color", None) or None,
+        "bg_color_dark": getattr(site, "utility_bar_bg_color_dark", None) or None,
+        "text_color_dark": getattr(site, "utility_bar_text_color_dark", None) or None,
+        "left": left,
+        "right": right,
+        "show_live": bool(getattr(site, "utility_bar_live_meetings", False)),
         "show_theme_toggle": show_theme_toggle,
-        "mobile_default":    mobile_default,
+        "mobile_default": mobile_default,
     }
 
 
@@ -362,16 +372,18 @@ def current_live_meeting(site):
     """
     from .models import Meeting, MeetingSchedule
     from .timezone import now_in
+
     now = now_in(site)
     today_dow = now.weekday()
     now_min = now.hour * 60 + now.minute
 
-    rows = (MeetingSchedule.query
-            .join(Meeting, Meeting.id == MeetingSchedule.meeting_id)
-            .filter(Meeting.archived_at.is_(None))
-            .filter(Meeting.meeting_type.in_(("online", "hybrid")))
-            .filter(MeetingSchedule.day_of_week == today_dow)
-            .all())
+    rows = (
+        MeetingSchedule.query.join(Meeting, Meeting.id == MeetingSchedule.meeting_id)
+        .filter(Meeting.archived_at.is_(None))
+        .filter(Meeting.meeting_type.in_(("online", "hybrid")))
+        .filter(MeetingSchedule.day_of_week == today_dow)
+        .all()
+    )
 
     best = None
     best_opens = -1

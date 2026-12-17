@@ -45,7 +45,9 @@ def resolve_tree(props, types: dict, ctx=None, prefix: str = ""):
     if isinstance(props, dict):
         if any(isinstance(k, str) and k.startswith("@") for k in props):
             return {k: resolve_tree(v, types, ctx, prefix) for k, v in props.items()}
-        return {k: resolve_tree(v, types, ctx, f"{prefix}.{k}" if prefix else str(k)) for k, v in props.items()}
+        return {
+            k: resolve_tree(v, types, ctx, f"{prefix}.{k}" if prefix else str(k)) for k, v in props.items()
+        }
     if isinstance(props, list):
         if types.get(prefix) == "repeater":
             return [resolve_tree(item, types, ctx, prefix + "[]") for item in props]

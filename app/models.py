@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import datetime
-from flask_sqlalchemy import SQLAlchemy
+
 from flask_login import UserMixin
+from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.ext.associationproxy import association_proxy
 from sqlalchemy.ext.hybrid import hybrid_property
 
@@ -45,7 +46,9 @@ meeting_reading_public = db.Table(
 reading_categories = db.Table(
     "reading_categories",
     db.Column("reading_id", db.Integer, db.ForeignKey("reading.id", ondelete="CASCADE"), primary_key=True),
-    db.Column("category_id", db.Integer, db.ForeignKey("library_category.id", ondelete="CASCADE"), primary_key=True),
+    db.Column(
+        "category_id", db.Integer, db.ForeignKey("library_category.id", ondelete="CASCADE"), primary_key=True
+    ),
 )
 
 
@@ -352,8 +355,10 @@ class User(UserMixin, db.Model):
         mark the account enrolled and 2FA-required, and return the plaintext
         recovery codes (shown to the user exactly once)."""
         import json
-        from .crypto import encrypt
+
         from . import totp
+        from .crypto import encrypt
+
         self.mfa_secret_enc = encrypt(secret_b32)
         self.mfa_enabled = True
         self.mfa_required = True
@@ -379,7 +384,7 @@ class Meeting(db.Model):
     # links 301-redirect to the current slug.
     slug = db.Column(db.String(255))
     description = db.Column(db.Text)
-    alert_message = db.Column(db.Text)         # admin-only — shown on the backend meeting list / detail page
+    alert_message = db.Column(db.Text)  # admin-only — shown on the backend meeting list / detail page
     public_alert_message = db.Column(db.Text)  # rendered on the public meeting detail page
     # Optional auto-expiry for the public alert. When set, the alert
     # is shown to the public only until this timestamp; the next page
@@ -388,7 +393,7 @@ class Meeting(db.Model):
     # no expiry (the alert sticks until the admin clears it).
     public_alert_expires_at = db.Column(db.DateTime)
     day_of_week = db.Column(db.String(32))  # legacy, unused by new UI
-    time = db.Column(db.String(32))         # legacy, unused by new UI
+    time = db.Column(db.String(32))  # legacy, unused by new UI
     location = db.Column(db.String(255))
     location_notes = db.Column(db.Text)  # admin-only context shown alongside the address
     # Optional extended-content section rendered on the public meeting
@@ -424,15 +429,19 @@ class Meeting(db.Model):
 
     zoom_account = db.relationship("ZoomAccount", foreign_keys=[zoom_account_id])
     files = db.relationship("MeetingFile", backref="meeting", cascade="all, delete-orphan", lazy="dynamic")
-    library_assocs = db.relationship("MeetingLibrary", back_populates="meeting",
-                                     cascade="all, delete-orphan")
-    libraries = association_proxy("library_assocs", "library",
-                                  creator=lambda lib: MeetingLibrary(library=lib))
+    library_assocs = db.relationship("MeetingLibrary", back_populates="meeting", cascade="all, delete-orphan")
+    libraries = association_proxy(
+        "library_assocs", "library", creator=lambda lib: MeetingLibrary(library=lib)
+    )
     selected_library_items = db.relationship("LibraryItem", secondary=meeting_reading_selections)
     public_library_items = db.relationship("LibraryItem", secondary=meeting_reading_public)
-    schedules = db.relationship("MeetingSchedule", backref="meeting",
-                                cascade="all, delete-orphan", lazy="select",
-                                order_by="MeetingSchedule.day_of_week, MeetingSchedule.start_time")
+    schedules = db.relationship(
+        "MeetingSchedule",
+        backref="meeting",
+        cascade="all, delete-orphan",
+        lazy="select",
+        order_by="MeetingSchedule.day_of_week, MeetingSchedule.start_time",
+    )
 
     @property
     def conferencing_platforms(self):
@@ -446,19 +455,51 @@ class Meeting(db.Model):
         "Join …" buttons (Teams → "Teams"); ``label`` is the full name used
         for card headings."""
         specs = (
-            ("zoom", "Zoom", "Zoom", self.zoom_enabled, self.zoom_link,
-             self.zoom_meeting_id, self.zoom_passcode, self.zoom_opens_time),
-            ("gmeet", "Google Meet", "Google Meet", self.gmeet_enabled, self.gmeet_link,
-             self.gmeet_meeting_id, self.gmeet_passcode, None),
-            ("teams", "Microsoft Teams", "Teams", self.teams_enabled, self.teams_link,
-             self.teams_meeting_id, self.teams_passcode, None),
+            (
+                "zoom",
+                "Zoom",
+                "Zoom",
+                self.zoom_enabled,
+                self.zoom_link,
+                self.zoom_meeting_id,
+                self.zoom_passcode,
+                self.zoom_opens_time,
+            ),
+            (
+                "gmeet",
+                "Google Meet",
+                "Google Meet",
+                self.gmeet_enabled,
+                self.gmeet_link,
+                self.gmeet_meeting_id,
+                self.gmeet_passcode,
+                None,
+            ),
+            (
+                "teams",
+                "Microsoft Teams",
+                "Teams",
+                self.teams_enabled,
+                self.teams_link,
+                self.teams_meeting_id,
+                self.teams_passcode,
+                None,
+            ),
         )
         out = []
         for key, label, short, enabled, link, mid, passcode, opens in specs:
             if enabled and (link or mid or passcode):
-                out.append({"key": key, "label": label, "short": short,
-                            "link": link, "meeting_id": mid,
-                            "passcode": passcode, "opens_time": opens})
+                out.append(
+                    {
+                        "key": key,
+                        "label": label,
+                        "short": short,
+                        "link": link,
+                        "meeting_id": mid,
+                        "passcode": passcode,
+                        "opens_time": opens,
+                    }
+                )
         return out
 
     def files_by_category(self, category):
@@ -468,10 +509,11 @@ class Meeting(db.Model):
         """Return all files this meeting has marked publicly visible,
         sorted in admin-defined order. Used by the public meeting-detail
         templates to render the Files & Readings block."""
-        return (self.files.filter_by(public_visible=True)
-                          .order_by(MeetingFile.category,
-                                    MeetingFile.position,
-                                    MeetingFile.id).all())
+        return (
+            self.files.filter_by(public_visible=True)
+            .order_by(MeetingFile.category, MeetingFile.position, MeetingFile.id)
+            .all()
+        )
 
     @property
     def public_slug(self):
@@ -479,6 +521,7 @@ class Meeting(db.Model):
         derive from the meeting name. Both branches feed through the same
         ``slugify`` so '/MEETING/' URLs and stored slugs always normalise."""
         from .colors import slugify
+
         return slugify(self.slug) if self.slug else slugify(self.name)
 
     def library_mode(self, library):
@@ -504,6 +547,7 @@ class Meeting(db.Model):
         filtered so the public renderer's "do we have anything?" check
         is just a truthiness test."""
         import json as _json
+
         raw = (self.extended_blocks_json or "").strip()
         if not raw:
             return []
@@ -617,11 +661,12 @@ class MeetingScheduleChange(db.Model):
     ``schedules_json`` is the same shape ``_parse_schedule_form``
     produces: a list of ``{day, start_time, duration, opens_time,
     zoom_account_id}`` dicts so the activation step is a 1:1 swap."""
+
     __tablename__ = "meeting_schedule_change"
     id = db.Column(db.Integer, primary_key=True)
-    meeting_id = db.Column(db.Integer,
-                           db.ForeignKey("meeting.id", ondelete="CASCADE"),
-                           nullable=False, index=True)
+    meeting_id = db.Column(
+        db.Integer, db.ForeignKey("meeting.id", ondelete="CASCADE"), nullable=False, index=True
+    )
     # Site-local calendar date the swap goes live. Stored as a Date
     # (no time component) — the swap activates at the start of this
     # day in the site's configured timezone.
@@ -632,14 +677,14 @@ class MeetingScheduleChange(db.Model):
     # JSON list mirroring _parse_schedule_form's output shape.
     schedules_json = db.Column(db.Text, nullable=False, default="[]")
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    created_by = db.Column(db.Integer,
-                           db.ForeignKey("user.id", ondelete="SET NULL"))
+    created_by = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"))
 
     meeting = db.relationship(
         "Meeting",
-        backref=db.backref("schedule_changes",
-                           cascade="all, delete-orphan",
-                           order_by="MeetingScheduleChange.effective_date"))
+        backref=db.backref(
+            "schedule_changes", cascade="all, delete-orphan", order_by="MeetingScheduleChange.effective_date"
+        ),
+    )
 
 
 class Location(db.Model):
@@ -673,12 +718,14 @@ class Location(db.Model):
         if any((self.street, self.city, self.state, self.zip_code)):
             line1 = (self.street or "").strip()
             csz_parts = []
-            if self.city: csz_parts.append(self.city.strip())
-            tail = " ".join(p for p in [(self.state or "").strip(),
-                                        (self.zip_code or "").strip()] if p)
-            line2 = ", ".join([p for p in [", ".join(csz_parts), tail] if p]) \
-                    if csz_parts and tail \
-                    else (csz_parts[0] if csz_parts else tail)
+            if self.city:
+                csz_parts.append(self.city.strip())
+            tail = " ".join(p for p in [(self.state or "").strip(), (self.zip_code or "").strip()] if p)
+            line2 = (
+                ", ".join([p for p in [", ".join(csz_parts), tail] if p])
+                if csz_parts and tail
+                else (csz_parts[0] if csz_parts else tail)
+            )
             return [line for line in [line1, line2] if line]
         if self.address:
             # Honour explicit newlines in legacy data first.
@@ -700,6 +747,7 @@ class Location(db.Model):
 
 class NavLink(db.Model):
     """Custom sidebar navigation link to an external URL."""
+
     __tablename__ = "nav_link"
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(100), nullable=False)
@@ -710,6 +758,7 @@ class NavLink(db.Model):
 
 class SiteSetting(db.Model):
     """Singleton: portal-wide branding/customization."""
+
     __tablename__ = "site_setting"
     id = db.Column(db.Integer, primary_key=True)
     footer_logo_filename = db.Column(db.String(500))
@@ -828,15 +877,15 @@ class SiteSetting(db.Model):
     # smtp_from_name columns are reused for the From header in both
     # modes, so switching transports doesn't change the sender.
     mail_transport = db.Column(db.String(16), nullable=False, default="smtp")  # smtp|relay
-    relay_url = db.Column(db.String(500))            # e.g. https://relay.example.com
-    relay_api_key_enc = db.Column(db.LargeBinary)    # encrypted shared secret
+    relay_url = db.Column(db.String(500))  # e.g. https://relay.example.com
+    relay_api_key_enc = db.Column(db.LargeBinary)  # encrypted shared secret
     # Last relay connection-test outcome, shown as a status pill on the
     # Settings → Domain / Email tab. Written by /settings/relay-test
     # (a Bearer-auth GET to the relay's /api/health). relay_status is
     # 'ok' | 'fail' | None (never tested); relay_status_detail holds the
     # human-readable reason (the relay's error or our connection error)
     # so the pill can surface why a failed relay isn't working.
-    relay_status = db.Column(db.String(16))          # ok|fail|None
+    relay_status = db.Column(db.String(16))  # ok|fail|None
     relay_status_detail = db.Column(db.String(500))
     relay_checked_at = db.Column(db.DateTime)
     access_request_to = db.Column(db.String(500))  # comma-separated recipients
@@ -853,6 +902,7 @@ class SiteSetting(db.Model):
         if (self.mail_transport or "smtp") == "relay":
             return bool(self.relay_url)
         return bool(self.smtp_host)
+
     # Where to email new submissions made via the public /submissionform.
     # Comma-separated list, mirrors access_request_to. Falls back to
     # access_request_to when blank so installs that already configured
@@ -936,10 +986,14 @@ class SiteSetting(db.Model):
     # Sign-in screen. The defaults are what a new install shows, from
     # login_bg.NEW_INSTALL; _migrate_sqlite keeps its own for a column added
     # to an existing install, so those keep their look.
-    login_particle_effect = db.Column(db.String(32), nullable=False, default=_LOGIN_NEW["login_particle_effect"])
+    login_particle_effect = db.Column(
+        db.String(32), nullable=False, default=_LOGIN_NEW["login_particle_effect"]
+    )
     login_bg_color = db.Column(db.String(32))  # legacy single color
     login_bg_colors = db.Column(db.Text)  # JSON array of hex codes, 1..4, overrides login_bg_color
-    login_particle_speed = db.Column(db.Integer, nullable=False, default=_LOGIN_NEW["login_particle_speed"])   # 10..300 percent
+    login_particle_speed = db.Column(
+        db.Integer, nullable=False, default=_LOGIN_NEW["login_particle_speed"]
+    )  # 10..300 percent
     login_particle_size = db.Column(db.Integer, nullable=False, default=185)  # 25..400 percent
     login_transition_enabled = db.Column(db.Boolean, nullable=False, default=True)
     # Login background type: wave | gradient | solid | dynbg. NULL on an
@@ -1016,8 +1070,9 @@ class SiteSetting(db.Model):
     # operation always points at a Page row. The Pages admin surfaces a
     # "Make Homepage" action that writes this column, and the sidebar's
     # "Homepage" link routes to that page's edit screen.
-    homepage_page_id = db.Column(db.Integer, db.ForeignKey('page.id', ondelete='SET NULL'),
-                                  nullable=True, index=True)
+    homepage_page_id = db.Column(
+        db.Integer, db.ForeignKey("page.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     # Public visibility: when False (but module is enabled), signed-in editors
     # and admins can still preview while the public root redirects to login.
     frontend_enabled = db.Column(db.Boolean, nullable=False, default=False)
@@ -1052,8 +1107,8 @@ class SiteSetting(db.Model):
     # generate one with a click) or an external URL. Both nullable; the
     # banner just hides the "More info" link when neither is set.
     cookie_compliance_policy_page_id = db.Column(
-        db.Integer, db.ForeignKey('page.id', ondelete='SET NULL'),
-        nullable=True, index=True)
+        db.Integer, db.ForeignKey("page.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     cookie_compliance_policy_external_url = db.Column(db.String(500))
     # How long a remembered choice survives in the visitor's browser
     # before they're prompted again. Default 365 days — long enough to
@@ -1092,7 +1147,9 @@ class SiteSetting(db.Model):
     frontend_hero_heading = db.Column(db.String(200))
     frontend_hero_subheading = db.Column(db.String(500))
     # Hero heading typography
-    frontend_hero_heading_font = db.Column(db.String(32), nullable=False, default="fraunces")  # 'fraunces' | 'inter'
+    frontend_hero_heading_font = db.Column(
+        db.String(32), nullable=False, default="fraunces"
+    )  # 'fraunces' | 'inter'
     frontend_hero_heading_size = db.Column(db.Integer, nullable=False, default=100)  # percent of default
     frontend_hero_heading_grad_start = db.Column(db.String(16))  # hex; None = theme default
     frontend_hero_heading_grad_end = db.Column(db.String(16))
@@ -1102,25 +1159,29 @@ class SiteSetting(db.Model):
     # solid colour rather than a gradient since the body of the
     # subheading is usually short enough that a gradient looks busy.
     # Defaults preserve the legacy look (Inter, 100%, theme muted).
-    frontend_hero_subheading_font = db.Column(db.String(32), nullable=False, default="inter")  # 'fraunces' | 'inter'
+    frontend_hero_subheading_font = db.Column(
+        db.String(32), nullable=False, default="inter"
+    )  # 'fraunces' | 'inter'
     frontend_hero_subheading_size = db.Column(db.Integer, nullable=False, default=100)  # percent of default
-    frontend_hero_subheading_color = db.Column(db.String(16))   # hex; None = theme default
+    frontend_hero_subheading_color = db.Column(db.String(16))  # hex; None = theme default
     # When on, heading + subheading colors auto-derive from the chosen
     # background's lightness so text stays readable on dark or light bgs.
     frontend_hero_text_dynamic = db.Column(db.Boolean, nullable=False, default=False)
     # Hero background generator
-    frontend_hero_bg_style = db.Column(db.String(16), nullable=False, default="frosty")  # frosty | solid | gradient | image
-    frontend_hero_bg_color = db.Column(db.String(16))            # solid color, or gradient start
-    frontend_hero_bg_color_2 = db.Column(db.String(16))          # gradient end
+    frontend_hero_bg_style = db.Column(
+        db.String(16), nullable=False, default="frosty"
+    )  # frosty | solid | gradient | image
+    frontend_hero_bg_color = db.Column(db.String(16))  # solid color, or gradient start
+    frontend_hero_bg_color_2 = db.Column(db.String(16))  # gradient end
     frontend_hero_bg_gradient_angle = db.Column(db.Integer, nullable=False, default=180)
-    frontend_hero_bg_hue = db.Column(db.Integer, nullable=False, default=225)     # frosty primary hue
-    frontend_hero_bg_hue_2 = db.Column(db.Integer, nullable=False, default=170)   # frosty accent hue
-    frontend_hero_bg_blur = db.Column(db.Integer, nullable=False, default=80)     # frosty blob blur px
+    frontend_hero_bg_hue = db.Column(db.Integer, nullable=False, default=225)  # frosty primary hue
+    frontend_hero_bg_hue_2 = db.Column(db.Integer, nullable=False, default=170)  # frosty accent hue
+    frontend_hero_bg_blur = db.Column(db.Integer, nullable=False, default=80)  # frosty blob blur px
     frontend_hero_bg_opacity = db.Column(db.Integer, nullable=False, default=45)  # 0-100 (frosty)
     frontend_hero_bg_randomize = db.Column(db.Boolean, nullable=False, default=False)
     frontend_hero_bg_image_filename = db.Column(db.String(500))
     frontend_hero_bg_image_mode = db.Column(db.String(16), nullable=False, default="cover")  # cover | tile
-    frontend_hero_bg_image_scale = db.Column(db.Integer, nullable=False, default=100)       # percent
+    frontend_hero_bg_image_scale = db.Column(db.Integer, nullable=False, default=100)  # percent
     # Video bg: muted, autoplay, object-fit: cover (no letterboxing).
     # Optional dynamic-background catalog key for the hero. When set
     # (and `frontend_hero_bg_style == 'dynamic'`), the hero renders the
@@ -1131,7 +1192,9 @@ class SiteSetting(db.Model):
     frontend_hero_bg_dynamic_key = db.Column(db.String(64))
     frontend_hero_bg_video_filename = db.Column(db.String(500))
     frontend_hero_bg_video_mode = db.Column(db.String(16), nullable=False, default="loop")  # loop | bounce
-    frontend_hero_bg_video_speed = db.Column(db.Integer, nullable=False, default=100)       # percent (50/100/150/200/300)
+    frontend_hero_bg_video_speed = db.Column(
+        db.Integer, nullable=False, default=100
+    )  # percent (50/100/150/200/300)
     # Sinewave: JSON-encoded list of 1–4 hex colors painted as an animated
     # multi-color gradient (same generator as the login screen background).
     frontend_hero_sinewave_colors = db.Column(db.Text)
@@ -1154,7 +1217,9 @@ class SiteSetting(db.Model):
     frontend_contact_body = db.Column(db.Text)
     frontend_footer_text = db.Column(db.Text)
     # Header layout
-    frontend_header_width_mode = db.Column(db.String(16), nullable=False, default="site")  # 'site' | 'boxed' | 'full' (app/widths.py)
+    frontend_header_width_mode = db.Column(
+        db.String(16), nullable=False, default="site"
+    )  # 'site' | 'boxed' | 'full' (app/widths.py)
     frontend_header_max_width = db.Column(db.Integer, nullable=False, default=1160)
     frontend_header_padding_pct = db.Column(db.Integer, nullable=False, default=5)
     frontend_header_height = db.Column(db.Integer, nullable=False, default=72)
@@ -1372,7 +1437,9 @@ class SiteSetting(db.Model):
     # visitor's localStorage choice always wins over this default.
     frontend_default_theme = db.Column(db.String(16), nullable=False, default="system")
     # Footer container dimensions — mirrors header_width_mode pattern.
-    frontend_footer_width_mode = db.Column(db.String(16), nullable=False, default="site")  # 'site' | 'boxed' | 'full' (app/widths.py)
+    frontend_footer_width_mode = db.Column(
+        db.String(16), nullable=False, default="site"
+    )  # 'site' | 'boxed' | 'full' (app/widths.py)
     frontend_footer_max_width = db.Column(db.Integer, nullable=False, default=1160)
     frontend_footer_padding_pct = db.Column(db.Integer, nullable=False, default=5)
     # Structured footer content. JSON-encoded dict of:
@@ -1614,9 +1681,10 @@ class IntergroupOfficer(db.Model):
     via the `intergroup_member` block. Stored separately so changes to
     the officer roster don't churn IMAP credentials and vice versa.
     """
+
     __tablename__ = "intergroup_officer"
     id = db.Column(db.Integer, primary_key=True)
-    role = db.Column(db.String(200), nullable=False)   # position name, e.g. "Chair"
+    role = db.Column(db.String(200), nullable=False)  # position name, e.g. "Chair"
     name = db.Column(db.String(200))
     phone = db.Column(db.String(64))
     email = db.Column(db.String(255))
@@ -1636,15 +1704,16 @@ class Fellowship(db.Model):
     Rendered publicly at /fellowships through a templates-page-picked
     layout and edited from Settings → Global as a repeatable row table.
     """
+
     __tablename__ = "fellowship"
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(200), nullable=False)
     # True = virtual / online-only fellowship (country + state_region
     # ignored). False = regional / geography-bound.
     is_virtual = db.Column(db.Boolean, nullable=False, default=False)
-    country = db.Column(db.String(120))           # display-only string
-    state_region = db.Column(db.String(120))      # state / province / region — display-only
-    url = db.Column(db.String(500))               # fellowship's public website
+    country = db.Column(db.String(120))  # display-only string
+    state_region = db.Column(db.String(120))  # state / province / region — display-only
+    url = db.Column(db.String(500))  # fellowship's public website
     sort_order = db.Column(db.Integer, nullable=False, default=0)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
@@ -1652,6 +1721,7 @@ class Fellowship(db.Model):
 
 class ZoomOtpEmail(db.Model):
     """Singleton: credentials for the shared email inbox that receives Zoom OTP codes."""
+
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(255))
     password_enc = db.Column(db.LargeBinary)
@@ -1703,6 +1773,7 @@ class MeetingFile(db.Model):
         gives visitors a meaningful filename when they hover/right-click
         instead of just an opaque number."""
         from .colors import slugify
+
         if self.original_filename:
             # Preserve the extension when present so PDFs land as .pdf etc.
             name, dot, ext = self.original_filename.rpartition(".")
@@ -1756,8 +1827,13 @@ class Library(db.Model):
     archived_at = db.Column(db.DateTime)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-    items = db.relationship("LibraryItem", backref="library", cascade="all, delete-orphan",
-                            lazy="dynamic", order_by="LibraryItem.position, LibraryItem.id")
+    items = db.relationship(
+        "LibraryItem",
+        backref="library",
+        cascade="all, delete-orphan",
+        lazy="dynamic",
+        order_by="LibraryItem.position, LibraryItem.id",
+    )
 
     @property
     def public_slug(self):
@@ -1765,14 +1841,17 @@ class Library(db.Model):
         — derived live from ``name`` so renaming a library moves its
         canonical URL automatically (no slug column, no history table)."""
         from .colors import slugify
+
         return slugify(self.name)
-    meeting_assocs = db.relationship("MeetingLibrary", back_populates="library",
-                                     cascade="all, delete-orphan")
-    meetings = association_proxy("meeting_assocs", "meeting",
-                                 creator=lambda m: MeetingLibrary(meeting=m))
-    categories = db.relationship("LibraryCategory", back_populates="library",
-                                 cascade="all, delete-orphan",
-                                 order_by="LibraryCategory.position, LibraryCategory.id")
+
+    meeting_assocs = db.relationship("MeetingLibrary", back_populates="library", cascade="all, delete-orphan")
+    meetings = association_proxy("meeting_assocs", "meeting", creator=lambda m: MeetingLibrary(meeting=m))
+    categories = db.relationship(
+        "LibraryCategory",
+        back_populates="library",
+        cascade="all, delete-orphan",
+        order_by="LibraryCategory.position, LibraryCategory.id",
+    )
 
 
 class LibraryCategory(db.Model):
@@ -1780,21 +1859,20 @@ class LibraryCategory(db.Model):
     libraries via the library-edit modal; uploads in those libraries
     must pick at least one category. Categories are scoped to a single
     library (no cross-library reuse) so renames don't ripple."""
+
     __tablename__ = "library_category"
     id = db.Column(db.Integer, primary_key=True)
-    library_id = db.Column(db.Integer, db.ForeignKey("library.id", ondelete="CASCADE"),
-                           nullable=False, index=True)
+    library_id = db.Column(
+        db.Integer, db.ForeignKey("library.id", ondelete="CASCADE"), nullable=False, index=True
+    )
     name = db.Column(db.String(120), nullable=False)
     position = db.Column(db.Integer, nullable=False, default=0)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     library = db.relationship("Library", back_populates="categories")
-    items = db.relationship("LibraryItem", secondary=reading_categories,
-                            back_populates="categories")
+    items = db.relationship("LibraryItem", secondary=reading_categories, back_populates="categories")
 
-    __table_args__ = (
-        db.UniqueConstraint("library_id", "name", name="uq_library_category_name"),
-    )
+    __table_args__ = (db.UniqueConstraint("library_id", "name", name="uq_library_category_name"),)
 
 
 class AccessRequest(db.Model):
@@ -1833,6 +1911,7 @@ class AccessRequest(db.Model):
         the decode in one place and makes the row immutable to the
         rendering layer."""
         import json as _json
+
         try:
             data = _json.loads(self.roles_json or "[]")
         except (ValueError, TypeError):
@@ -1848,6 +1927,7 @@ class ContactSubmission(db.Model):
     straight from their inbox; the row persists here for audit / when
     the SMTP delivery fails. Mirrors AccessRequest's read/archive
     pattern so the admin UX stays consistent."""
+
     __tablename__ = "contact_submission"
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(200), nullable=False)
@@ -1863,9 +1943,9 @@ class ContactSubmission(db.Model):
     email_error = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-    replies = db.relationship("ContactReply", backref="submission",
-                              cascade="all, delete-orphan",
-                              order_by="ContactReply.created_at")
+    replies = db.relationship(
+        "ContactReply", backref="submission", cascade="all, delete-orphan", order_by="ContactReply.created_at"
+    )
 
 
 class ContactReply(db.Model):
@@ -1873,11 +1953,12 @@ class ContactReply(db.Model):
     page. ``body`` is what the admin wrote; the email also quotes the
     visitor's message. A reply that failed to send is kept with its
     error so it can be sent again."""
+
     __tablename__ = "contact_reply"
     id = db.Column(db.Integer, primary_key=True)
-    submission_id = db.Column(db.Integer,
-                              db.ForeignKey("contact_submission.id", ondelete="CASCADE"),
-                              nullable=False, index=True)
+    submission_id = db.Column(
+        db.Integer, db.ForeignKey("contact_submission.id", ondelete="CASCADE"), nullable=False, index=True
+    )
     user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"))
     # Who sent it, as they were named then: the account may be renamed
     # or deleted later.
@@ -1902,6 +1983,7 @@ class RecoveryContact(db.Model):
     picks a starting preference on the form and the admin can override
     either one at any time. Mirrors ``ContactSubmission``'s audit shape
     (ip_address + created_at) plus an ``approved_at`` stamp."""
+
     __tablename__ = "recovery_contact"
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(200), nullable=False)
@@ -1948,8 +2030,7 @@ class RecoveryContact(db.Model):
     # apply it by hand if the person never confirms.
     removal_token = db.Column(db.String(64))
     removal_confirmed_at = db.Column(db.DateTime)
-    matched_entry_id = db.Column(db.Integer,
-                                 db.ForeignKey("recovery_contact.id", ondelete="SET NULL"))
+    matched_entry_id = db.Column(db.Integer, db.ForeignKey("recovery_contact.id", ondelete="SET NULL"))
     # Admin-only note (e.g. why an entry was held). Never public.
     note = db.Column(db.Text)
     ip_address = db.Column(db.String(64))
@@ -1968,8 +2049,7 @@ class RecoveryContact(db.Model):
     requests_locked_until = db.Column(db.DateTime)
 
     # Self-referential link to the existing entry a pending update matched.
-    matched_entry = db.relationship("RecoveryContact", remote_side=[id],
-                                    foreign_keys=[matched_entry_id])
+    matched_entry = db.relationship("RecoveryContact", remote_side=[id], foreign_keys=[matched_entry_id])
 
     @property
     def public_phone(self):
@@ -1990,13 +2070,14 @@ class RecoveryContactLog(db.Model):
     confirmations, relayed "Contact me" messages, and admin actions
     (approve, edit, apply, remove, …). ``entry_name`` is a snapshot so the
     log stays readable after the underlying entry is deleted."""
+
     __tablename__ = "recovery_contact_log"
     id = db.Column(db.Integer, primary_key=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
-    event = db.Column(db.String(40), nullable=False)   # machine key (drives the icon/colour)
-    message = db.Column(db.Text, nullable=False)        # human-readable line
-    entry_name = db.Column(db.String(200))             # snapshot of who it concerns
-    actor = db.Column(db.String(120))                  # 'Visitor', 'admin: jdoe', 'System'
+    event = db.Column(db.String(40), nullable=False)  # machine key (drives the icon/colour)
+    message = db.Column(db.Text, nullable=False)  # human-readable line
+    entry_name = db.Column(db.String(200))  # snapshot of who it concerns
+    actor = db.Column(db.String(120))  # 'Visitor', 'admin: jdoe', 'System'
     ip_address = db.Column(db.String(64))
 
 
@@ -2004,11 +2085,15 @@ def log_recovery_contact(event, message, entry_name=None, actor=None, ip_address
     """Append a Recovery Contacts audit-log row and commit. Best-effort —
     a logging failure must never break the action it's recording."""
     try:
-        db.session.add(RecoveryContactLog(
-            event=event, message=message,
-            entry_name=(entry_name or None),
-            actor=(actor or None),
-            ip_address=(ip_address or None)))
+        db.session.add(
+            RecoveryContactLog(
+                event=event,
+                message=message,
+                entry_name=(entry_name or None),
+                actor=(actor or None),
+                ip_address=(ip_address or None),
+            )
+        )
         db.session.commit()
     except Exception:  # noqa: BLE001
         db.session.rollback()
@@ -2030,19 +2115,19 @@ class RecoveryContactAbuse(db.Model):
     panel can offer a one-click block. Repeat hits from the same kind +
     listing + IP bump ``attempt_count`` / ``last_attempt_at`` rather than
     piling up rows. ``resolved`` lets an admin clear it once handled."""
+
     __tablename__ = "recovery_contact_abuse"
     id = db.Column(db.Integer, primary_key=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
-    kind = db.Column(db.String(20), nullable=False)        # 'rate_limited' | 'disavowed'
-    entry_id = db.Column(db.Integer,
-                         db.ForeignKey("recovery_contact.id", ondelete="SET NULL"))
-    entry_name = db.Column(db.String(200))                  # snapshot of the targeted listing
-    entry_email = db.Column(db.String(255))                 # snapshot
-    ip_address = db.Column(db.String(64))                   # requestor (abuser) IP
-    detail = db.Column(db.Text)                             # human-readable line
+    kind = db.Column(db.String(20), nullable=False)  # 'rate_limited' | 'disavowed'
+    entry_id = db.Column(db.Integer, db.ForeignKey("recovery_contact.id", ondelete="SET NULL"))
+    entry_name = db.Column(db.String(200))  # snapshot of the targeted listing
+    entry_email = db.Column(db.String(255))  # snapshot
+    ip_address = db.Column(db.String(64))  # requestor (abuser) IP
+    detail = db.Column(db.Text)  # human-readable line
     attempt_count = db.Column(db.Integer, nullable=False, default=1)
     last_attempt_at = db.Column(db.DateTime, default=datetime.utcnow)
-    locked_until = db.Column(db.DateTime)                   # set for 'disavowed'
+    locked_until = db.Column(db.DateTime)  # set for 'disavowed'
     resolved = db.Column(db.Boolean, nullable=False, default=False, index=True)
     resolved_at = db.Column(db.DateTime)
     resolved_by = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"))
@@ -2058,10 +2143,15 @@ def record_recovery_contact_abuse(kind, entry, ip_address, detail, locked_until=
         email = getattr(entry, "email", None)
         eid = getattr(entry, "id", None)
         now = datetime.utcnow()
-        row = (RecoveryContactAbuse.query
-               .filter_by(kind=kind, entry_id=eid, ip_address=ip_address,
-                          resolved=False)
-               .first()) if eid is not None else None
+        row = (
+            (
+                RecoveryContactAbuse.query.filter_by(
+                    kind=kind, entry_id=eid, ip_address=ip_address, resolved=False
+                ).first()
+            )
+            if eid is not None
+            else None
+        )
         if row is not None:
             row.attempt_count = (row.attempt_count or 1) + 1
             row.last_attempt_at = now
@@ -2070,9 +2160,16 @@ def record_recovery_contact_abuse(kind, entry, ip_address, detail, locked_until=
                 row.locked_until = locked_until
         else:
             row = RecoveryContactAbuse(
-                kind=kind, entry_id=eid, entry_name=name, entry_email=email,
-                ip_address=ip_address, detail=detail,
-                attempt_count=1, last_attempt_at=now, locked_until=locked_until)
+                kind=kind,
+                entry_id=eid,
+                entry_name=name,
+                entry_email=email,
+                ip_address=ip_address,
+                detail=detail,
+                attempt_count=1,
+                last_attempt_at=now,
+                locked_until=locked_until,
+            )
             db.session.add(row)
         db.session.commit()
         return row
@@ -2093,15 +2190,13 @@ class NotificationDismissal(db.Model):
     user hasn't dismissed; clearing one inserts a row here. A dismissal
     whose underlying item later resolves is pruned, so if the same key
     recurs (e.g. disk space runs low again) it surfaces fresh."""
+
     __tablename__ = "notification_dismissal"
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"),
-                        nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True)
     key = db.Column(db.String(128), nullable=False)
     dismissed_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
-    __table_args__ = (
-        db.UniqueConstraint("user_id", "key", name="uq_notif_dismissal_user_key"),
-    )
+    __table_args__ = (db.UniqueConstraint("user_id", "key", name="uq_notif_dismissal_user_key"),)
 
 
 class WpFieldMapping(db.Model):
@@ -2111,12 +2206,12 @@ class WpFieldMapping(db.Model):
     sentinel ``csv`` for CSV uploads. ``mapping_json`` is the wizard's
     ``{target: {dest_field: wp_field_key}}`` dict. Editable every run —
     this is just the remembered default."""
+
     __tablename__ = "wp_field_mapping"
     id = db.Column(db.Integer, primary_key=True)
     site_key = db.Column(db.String(255), nullable=False, unique=True, index=True)
     mapping_json = db.Column(db.Text)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow,
-                           onupdate=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 
 class LibraryItem(db.Model):
@@ -2127,6 +2222,7 @@ class LibraryItem(db.Model):
     Python-identifier cleanup with no DB migration. Old reading-flavoured
     helper names live on as aliases below for one release while every
     caller is updated."""
+
     __tablename__ = "reading"
     id = db.Column(db.Integer, primary_key=True)
     library_id = db.Column(db.Integer, db.ForeignKey("library.id", ondelete="CASCADE"), nullable=False)
@@ -2158,14 +2254,18 @@ class LibraryItem(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     creator = db.relationship("User", foreign_keys=[created_by])
-    categories = db.relationship("LibraryCategory", secondary=reading_categories,
-                                 back_populates="items",
-                                 order_by="LibraryCategory.position, LibraryCategory.id")
+    categories = db.relationship(
+        "LibraryCategory",
+        secondary=reading_categories,
+        back_populates="items",
+        order_by="LibraryCategory.position, LibraryCategory.id",
+    )
 
     @property
     def url_slug(self):
         """See ``MeetingFile.url_slug`` — same purpose, same shape."""
         from .colors import slugify
+
         if self.original_filename:
             name, dot, ext = self.original_filename.rpartition(".")
             if dot and ext and 1 <= len(ext) <= 10 and name:
@@ -2183,6 +2283,7 @@ class UrlRedirect(db.Model):
 
 class FrontendNavItem(db.Model):
     """Top-level navigation item on the public header."""
+
     __tablename__ = "frontend_nav_item"
     id = db.Column(db.Integer, primary_key=True)
     position = db.Column(db.Integer, nullable=False, default=0)
@@ -2209,12 +2310,12 @@ class FrontendNavItem(db.Model):
         backref="nav_item",
     )
 
-
     @property
     def megamenu_tree(self):
         """The builder's mega menu tree when one with content is saved, else
         None (the panel draws ``columns``)."""
         from .builder.megamenu import stored
+
         return stored(self.megamenu_tree_json)
 
     @property
@@ -2235,7 +2336,9 @@ class FrontendNavItem(db.Model):
 class FrontendNavColumn(db.Model):
     __tablename__ = "frontend_nav_column"
     id = db.Column(db.Integer, primary_key=True)
-    nav_item_id = db.Column(db.Integer, db.ForeignKey("frontend_nav_item.id", ondelete="CASCADE"), nullable=False)
+    nav_item_id = db.Column(
+        db.Integer, db.ForeignKey("frontend_nav_item.id", ondelete="CASCADE"), nullable=False
+    )
     position = db.Column(db.Integer, nullable=False, default=0)
     heading = db.Column(db.String(160))
     links = db.relationship(
@@ -2249,9 +2352,12 @@ class FrontendNavColumn(db.Model):
 class FrontendNavLink(db.Model):
     """A block inside a mega-menu column. Despite the legacy "link" name,
     this can be a title, link, button, or section divider — see `kind`."""
+
     __tablename__ = "frontend_nav_link"
     id = db.Column(db.Integer, primary_key=True)
-    column_id = db.Column(db.Integer, db.ForeignKey("frontend_nav_column.id", ondelete="CASCADE"), nullable=False)
+    column_id = db.Column(
+        db.Integer, db.ForeignKey("frontend_nav_column.id", ondelete="CASCADE"), nullable=False
+    )
     position = db.Column(db.Integer, nullable=False, default=0)
     kind = db.Column(db.String(16), nullable=False, default="link")  # link | title | button | section
     label = db.Column(db.String(200), nullable=False)
@@ -2284,6 +2390,7 @@ class FrontendHeroButton(db.Model):
     """A call-to-action button rendered under the hero subheading. The primary
     and ghost styles mirror the originals baked into the classic homepage; the
     custom style lets the admin override bg/text colors per button."""
+
     __tablename__ = "frontend_hero_button"
     id = db.Column(db.Integer, primary_key=True)
     position = db.Column(db.Integer, nullable=False, default=0)
@@ -2307,6 +2414,7 @@ class CustomLayout(db.Model):
     on first boot; admins can also create new ones via the drag-and-drop
     builder. ``blocks_json`` is a JSON list of {"type": "<key>"} dicts;
     rendering iterates them in order through the block-iteration template."""
+
     __tablename__ = "custom_layout"
     id = db.Column(db.Integer, primary_key=True)
     key = db.Column(db.String(64), unique=True, nullable=False)
@@ -2322,6 +2430,7 @@ class CustomIcon(db.Model):
     """User-uploaded icon (SVG or PNG) usable in mega-menu link icons alongside
     the built-in Lucide set. Reference form in FrontendNavLink.icon_before /
     icon_after: ``custom:<id>`` (e.g. ``custom:42``)."""
+
     __tablename__ = "custom_icon"
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(120), nullable=False)
@@ -2344,6 +2453,7 @@ class Post(db.Model):
     public /archive index rather than going dark. Whether the public
     may see a post at all is a separate axis — see
     ``public_visibility`` below."""
+
     __tablename__ = "post"
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(255), nullable=False)
@@ -2357,13 +2467,14 @@ class Post(db.Model):
     # hybrid properties that expand ``{event_date}``-style tags (see
     # app/event_tokens.py and the properties below). Writers assign
     # ``post.summary = …`` as before — the setter stores the raw text.
-    _summary = db.Column("summary", db.Text)   # short blurb shown in lists / link previews
-    _body = db.Column("body", db.Text)         # full content (markdown supported)
+    _summary = db.Column("summary", db.Text)  # short blurb shown in lists / link previews
+    _body = db.Column("body", db.Text)  # full content (markdown supported)
 
     @hybrid_property
     def summary(self):
         """Summary with event date/time tags resolved."""
         from .event_tokens import expand_for_post
+
         return expand_for_post(self._summary, self)
 
     @summary.setter
@@ -2380,6 +2491,7 @@ class Post(db.Model):
     def body(self):
         """Body with event date/time tags resolved."""
         from .event_tokens import expand_for_post
+
         return expand_for_post(self._body, self)
 
     @body.setter
@@ -2462,6 +2574,7 @@ class Post(db.Model):
             return []
         try:
             import json as _json
+
             data = _json.loads(self.gallery_json)
         except (ValueError, TypeError):
             return []
@@ -2487,6 +2600,7 @@ class Post(db.Model):
         single-item list so the public templates keep rendering the
         same link they always did."""
         import json
+
         out = []
         if self.links_json:
             try:
@@ -2507,26 +2621,30 @@ class Post(db.Model):
                         style = (it.get("style") or "").strip().lower()
                         if style not in ("primary", "secondary"):
                             style = "primary"
-                        out.append({
-                            "url": url,
-                            "label": (it.get("label") or "").strip() or None,
-                            "new_tab": bool(it.get("new_tab", True)),
-                            "style": style,
-                        })
+                        out.append(
+                            {
+                                "url": url,
+                                "label": (it.get("label") or "").strip() or None,
+                                "new_tab": bool(it.get("new_tab", True)),
+                                "style": style,
+                            }
+                        )
             except (ValueError, TypeError):
                 out = []
         if not out and self.website_url:
-            out.append({
-                "url": self.website_url,
-                "label": self.website_label or None,
-                # Legacy links always opened in a new tab on the
-                # public templates, so mirror that default here.
-                "new_tab": True,
-                # Legacy single-link rendering always used the
-                # primary (solid) button style on the classic +
-                # poster templates, so default to that.
-                "style": "primary",
-            })
+            out.append(
+                {
+                    "url": self.website_url,
+                    "label": self.website_label or None,
+                    # Legacy links always opened in a new tab on the
+                    # public templates, so mirror that default here.
+                    "new_tab": True,
+                    # Legacy single-link rendering always used the
+                    # primary (solid) button style on the classic +
+                    # poster templates, so default to that.
+                    "style": "primary",
+                }
+            )
         return out
 
     # Zoom (announcements never have these; events do, when online).
@@ -2598,6 +2716,7 @@ class Post(db.Model):
         """Same shape as ``Meeting.public_slug`` — explicit slug if set,
         slugified title otherwise."""
         from .colors import slugify
+
         return slugify(self.slug) if self.slug else slugify(self.title)
 
     @property
@@ -2649,6 +2768,7 @@ class Post(db.Model):
             return False
         if self.published_at:
             from .timezone import now_local_naive
+
             if self.published_at > now_local_naive(SiteSetting.query.first()):
                 return False
         return True
@@ -2664,6 +2784,7 @@ class Story(db.Model):
     instead of created_at). Drafts and archives behave the same way as
     Post — drafts hide from the public site, archives are kept around
     but hidden too. URLs live at /stories and /stories/<slug>."""
+
     __tablename__ = "story"
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(255), nullable=False)
@@ -2714,6 +2835,7 @@ class Story(db.Model):
     @property
     def public_slug(self):
         from .colors import slugify
+
         return slugify(self.slug) if self.slug else slugify(self.title)
 
     @property
@@ -2747,22 +2869,16 @@ class Story(db.Model):
 # so simple .append() / list manipulation works directly on the post.
 blog_post_categories = db.Table(
     "blog_post_categories",
-    db.Column("post_id", db.Integer,
-              db.ForeignKey("blog_post.id", ondelete="CASCADE"),
-              primary_key=True),
-    db.Column("category_id", db.Integer,
-              db.ForeignKey("blog_category.id", ondelete="CASCADE"),
-              primary_key=True),
+    db.Column("post_id", db.Integer, db.ForeignKey("blog_post.id", ondelete="CASCADE"), primary_key=True),
+    db.Column(
+        "category_id", db.Integer, db.ForeignKey("blog_category.id", ondelete="CASCADE"), primary_key=True
+    ),
 )
 
 blog_post_tags = db.Table(
     "blog_post_tags",
-    db.Column("post_id", db.Integer,
-              db.ForeignKey("blog_post.id", ondelete="CASCADE"),
-              primary_key=True),
-    db.Column("tag_id", db.Integer,
-              db.ForeignKey("blog_tag.id", ondelete="CASCADE"),
-              primary_key=True),
+    db.Column("post_id", db.Integer, db.ForeignKey("blog_post.id", ondelete="CASCADE"), primary_key=True),
+    db.Column("tag_id", db.Integer, db.ForeignKey("blog_tag.id", ondelete="CASCADE"), primary_key=True),
 )
 
 
@@ -2772,6 +2888,7 @@ class BlogCategory(db.Model):
     surface under several committees / sections. The ``color`` field
     is an optional hex used by the public templates to colour-code
     chips. ``position`` lets admins re-order the category list."""
+
     __tablename__ = "blog_category"
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(120), nullable=False)
@@ -2787,6 +2904,7 @@ class BlogTag(db.Model):
     many posts per tag. Lighter-weight than categories: no colour, no
     description, just a label + slug used as a filter target on the
     public block + tag-archive routes."""
+
     __tablename__ = "blog_tag"
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(80), nullable=False)
@@ -2800,6 +2918,7 @@ class BlogPost(db.Model):
     can power multiple distinct frontend blogs (one per committee,
     group, meeting). Drafts hide from the public site, archives are
     kept around but hidden too. URLs live at /blog and /blog/<slug>."""
+
     __tablename__ = "blog_post"
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(255), nullable=False)
@@ -2838,17 +2957,22 @@ class BlogPost(db.Model):
     created_by = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"))
 
     categories = db.relationship(
-        "BlogCategory", secondary=blog_post_categories,
+        "BlogCategory",
+        secondary=blog_post_categories,
         order_by="BlogCategory.position, BlogCategory.name",
-        backref=db.backref("posts", lazy="dynamic"))
+        backref=db.backref("posts", lazy="dynamic"),
+    )
     tags = db.relationship(
-        "BlogTag", secondary=blog_post_tags,
+        "BlogTag",
+        secondary=blog_post_tags,
         order_by="BlogTag.name",
-        backref=db.backref("posts", lazy="dynamic"))
+        backref=db.backref("posts", lazy="dynamic"),
+    )
 
     @property
     def public_slug(self):
         from .colors import slugify
+
         return slugify(self.slug) if self.slug else slugify(self.title)
 
     @property
@@ -2873,6 +2997,7 @@ class BlogPost(db.Model):
             return []
         try:
             import json
+
             data = json.loads(raw)
         except (ValueError, TypeError):
             return []
@@ -2887,6 +3012,7 @@ class CustomFont(db.Model):
     woff2 file locally, rewrite the URLs, and store the rewritten CSS so
     nothing is served by Google at runtime. Reference form anywhere a
     font key is stored: ``custom:<id>``."""
+
     __tablename__ = "custom_font"
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(120), nullable=False)
@@ -2920,6 +3046,7 @@ class EntitySlugHistory(db.Model):
     delete handlers so the redirect log can also be retained when an
     entity is archived but kept around. ``entity_type`` is one of
     ``"meeting"`` | ``"post"``."""
+
     __tablename__ = "entity_slug_history"
     id = db.Column(db.Integer, primary_key=True)
     entity_type = db.Column(db.String(16), nullable=False)
@@ -2939,14 +3066,13 @@ class EntitySlugHistory(db.Model):
 class LoginFailure(db.Model):
     """One row per failed login attempt. Used by the login rate limiter so
     the counter is shared across gunicorn workers and survives restarts."""
+
     __tablename__ = "login_failure"
     id = db.Column(db.Integer, primary_key=True)
-    kind = db.Column(db.String(8), nullable=False)   # 'ip' or 'user'
+    kind = db.Column(db.String(8), nullable=False)  # 'ip' or 'user'
     key = db.Column(db.String(255), nullable=False)  # IP string or lower(username)
     failed_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
-    __table_args__ = (
-        db.Index("ix_login_failure_kind_key_time", "kind", "key", "failed_at"),
-    )
+    __table_args__ = (db.Index("ix_login_failure_kind_key_time", "kind", "key", "failed_at"),)
 
 
 class IPBlock(db.Model):
@@ -2956,13 +3082,13 @@ class IPBlock(db.Model):
     client at the door. ``expires_at`` is nullable — NULL means
     permanent. ``blocked_by`` references the admin who placed the ban
     so the dashboard can show who acted."""
+
     __tablename__ = "ip_block"
     id = db.Column(db.Integer, primary_key=True)
     ip = db.Column(db.String(64), nullable=False, unique=True, index=True)
     reason = db.Column(db.String(255))
     blocked_by = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"))
-    blocked_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow,
-                           index=True)
+    blocked_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, index=True)
     expires_at = db.Column(db.DateTime)
     hit_count = db.Column(db.Integer, nullable=False, default=0)
     last_hit_at = db.Column(db.DateTime)
@@ -2984,25 +3110,24 @@ class ActivityLog(db.Model):
     log UI. A small periodic cleanup (out of scope for the first cut)
     can prune rows older than the retention window if storage becomes
     a concern."""
+
     __tablename__ = "activity_log"
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"),
-                        index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"), index=True)
     # Short snake_case verb identifying the action (``login``,
     # ``meeting.update``, ``library.delete``, …). Free-form on
     # purpose — formatting / icon lookup is done on the rendering
     # side from a small mapping table, with sensible fallbacks for
     # unknown verbs so adding new instrumentation never breaks the UI.
     action = db.Column(db.String(64), nullable=False, index=True)
-    entity_type = db.Column(db.String(32))   # 'meeting', 'library', 'user', etc.
+    entity_type = db.Column(db.String(32))  # 'meeting', 'library', 'user', etc.
     entity_id = db.Column(db.Integer)
     # One-line human-readable summary surfaced in the timeline. Avoid
     # leaking secrets here — admin-visible only, but still public to
     # every admin so credentials, tokens, etc. should not appear.
     summary = db.Column(db.String(500))
     ip = db.Column(db.String(64))
-    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow,
-                           index=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, index=True)
 
     user = db.relationship("User", foreign_keys=[user_id])
 
@@ -3013,14 +3138,13 @@ class LoginSession(db.Model):
     sign-in from the same browser. The User Log surfaces the last 30
     days of these so admins can see who's actively using the portal
     and from where."""
+
     __tablename__ = "login_session"
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"),
-                        nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True)
     ip = db.Column(db.String(64))
     user_agent = db.Column(db.String(500))
-    started_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow,
-                           index=True)
+    started_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, index=True)
     last_activity_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     ended_at = db.Column(db.DateTime)
     # 'logout' | 'replaced' | 'expired' | 'admin_reset' | 'forced'
@@ -3060,6 +3184,7 @@ class DeletedFile(db.Model):
     permanently purges the row + on-disk file (subject to the
     no-live-references guard). Admins can also purge any row
     immediately from the Delete Log UI."""
+
     __tablename__ = "deleted_file"
     id = db.Column(db.Integer, primary_key=True)
     source_type = db.Column(db.String(32), nullable=False, index=True)
@@ -3068,12 +3193,11 @@ class DeletedFile(db.Model):
     original_filename = db.Column(db.String(500))
     title = db.Column(db.String(255))
     thumbnail_filename = db.Column(db.String(500))
-    parent_type = db.Column(db.String(32))   # 'library' | 'meeting' | None
+    parent_type = db.Column(db.String(32))  # 'library' | 'meeting' | None
     parent_id = db.Column(db.Integer)
     parent_label = db.Column(db.String(255))
-    snapshot_json = db.Column(db.Text)       # JSON blob of full row state
-    deleted_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow,
-                           index=True)
+    snapshot_json = db.Column(db.Text)  # JSON blob of full row state
+    deleted_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, index=True)
     deleted_by = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"))
     expires_at = db.Column(db.DateTime, nullable=False, index=True)
 
@@ -3088,10 +3212,10 @@ class PasswordResetToken(db.Model):
     A row is consumed by setting ``used_at`` so the same link can't be
     replayed even within its expiry window. Cleanup of expired/used
     rows happens lazily when new tokens are issued."""
+
     __tablename__ = "password_reset_token"
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"),
-                        nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True)
     token_hash = db.Column(db.String(64), nullable=False, unique=True, index=True)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     expires_at = db.Column(db.DateTime, nullable=False)
@@ -3111,6 +3235,7 @@ class Page(db.Model):
     frontend. Body lives in `blocks_json` using the same schema as the
     Zoom Tech editor (sections of typed blocks rendered through the
     shared `_blocks.html` macros)."""
+
     __tablename__ = "page"
     id = db.Column(db.Integer, primary_key=True)
     slug = db.Column(db.String(120), unique=True, nullable=False, index=True)
@@ -3226,8 +3351,7 @@ class Page(db.Model):
     draft_json = db.Column(db.Text)
     draft_saved_at = db.Column(db.DateTime)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow,
-                           onupdate=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 
 class PageRevision(db.Model):
@@ -3237,11 +3361,10 @@ class PageRevision(db.Model):
     column name). Lets the admin browse past states and Restore one back
     into the draft slot for review before re-publishing. Capped per page
     by `_trim_page_revisions()`; older entries fall off the tail."""
+
     __tablename__ = "page_revision"
     id = db.Column(db.Integer, primary_key=True)
-    page_id = db.Column(db.Integer,
-                        db.ForeignKey("page.id", ondelete="CASCADE"),
-                        nullable=False, index=True)
+    page_id = db.Column(db.Integer, db.ForeignKey("page.id", ondelete="CASCADE"), nullable=False, index=True)
     # Which save produced this row — 'draft' (Save Draft) or 'publish'
     # (Save & Publish). Surfaced as a chip in the History modal so the
     # admin can scan past activity at a glance.
@@ -3251,15 +3374,19 @@ class PageRevision(db.Model):
     # Restore deserialises this back into `Page.draft_json` so the
     # admin can review before publishing.
     snapshot_json = db.Column(db.Text, nullable=False)
-    created_at = db.Column(db.DateTime, nullable=False,
-                           default=datetime.utcnow, index=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, index=True)
     # User who triggered the save (nullable in case the request slipped
     # through without an authenticated user — defensive).
-    created_by_id = db.Column(db.Integer,
-                              db.ForeignKey("user.id"), nullable=True)
-    page = db.relationship("Page", backref=db.backref(
-        "revisions", lazy="dynamic", cascade="all, delete-orphan",
-        order_by="PageRevision.created_at.desc()"))
+    created_by_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
+    page = db.relationship(
+        "Page",
+        backref=db.backref(
+            "revisions",
+            lazy="dynamic",
+            cascade="all, delete-orphan",
+            order_by="PageRevision.created_at.desc()",
+        ),
+    )
     user = db.relationship("User")
 
 
@@ -3278,6 +3405,7 @@ class Popup(db.Model):
     background, overlay, position, per-device visibility, and trigger
     behaviour.
     """
+
     __tablename__ = "popup"
     id = db.Column(db.Integer, primary_key=True)
     # Trigger handle. Slugified to ``[a-z0-9-]`` and unique so a given
@@ -3292,21 +3420,21 @@ class Popup(db.Model):
     is_enabled = db.Column(db.Boolean, nullable=False, default=True)
 
     # ── Sizing ──────────────────────────────────────────────────────
-    width = db.Column(db.Integer, nullable=False, default=480)         # px
+    width = db.Column(db.Integer, nullable=False, default=480)  # px
     # Viewport-relative cap so a wide popup still fits small screens.
     max_width_pct = db.Column(db.Integer, nullable=False, default=92)  # % of viewport
     # 'auto' grows to fit content (up to the viewport); 'fixed' pins the
     # panel to ``height`` px (content scrolls inside).
     height_mode = db.Column(db.String(16), nullable=False, default="auto")
-    height = db.Column(db.Integer, nullable=False, default=420)        # px (fixed mode)
-    padding = db.Column(db.Integer, nullable=False, default=32)        # px, inside the panel
+    height = db.Column(db.Integer, nullable=False, default=420)  # px (fixed mode)
+    padding = db.Column(db.Integer, nullable=False, default=32)  # px, inside the panel
 
     # ── Appearance ──────────────────────────────────────────────────
     bg_color = db.Column(db.String(16), nullable=False, default="#ffffff")
     # Optional dark-mode override; None = reuse the light value in dark.
     bg_color_dark = db.Column(db.String(16))
     border_radius = db.Column(db.Integer, nullable=False, default=16)  # px
-    shadow = db.Column(db.String(8), nullable=False, default="xl")     # none|sm|md|lg|xl
+    shadow = db.Column(db.String(8), nullable=False, default="xl")  # none|sm|md|lg|xl
 
     # ── Overlay (dimmed backdrop behind the panel) ──────────────────
     overlay_enabled = db.Column(db.Boolean, nullable=False, default=True)
@@ -3332,8 +3460,7 @@ class Popup(db.Model):
     auto_open_delay = db.Column(db.Integer, nullable=False, default=0)  # ms
 
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow,
-                           onupdate=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     def sections(self):
         """The popup's content as its list of sections, whether it was
@@ -3341,6 +3468,7 @@ class Popup(db.Model):
         Unreadable content is an empty list, so "does this popup have
         content?" is just its truthiness."""
         from .builder.legacy import sections_of
+
         return sections_of(self.blocks_json or "[]")
 
     @property
@@ -3374,10 +3502,10 @@ class VisitorEvent(db.Model):
     person across days — the column is a privacy-preserving cardinality
     estimator, not a stable identifier.
     """
+
     __tablename__ = "visitor_event"
     id = db.Column(db.Integer, primary_key=True)
-    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow,
-                           index=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, index=True)
     # The path the visitor landed on (e.g. "/meetings", "/blog/foo"). Capped
     # at 500 chars to match the rest of the codebase's path columns.
     path = db.Column(db.String(500), nullable=False, index=True)
@@ -3432,10 +3560,10 @@ class NotFoundEvent(db.Model):
     VisitorEvent deliberately discards). It's operational data, not
     cross-site tracking.
     """
+
     __tablename__ = "not_found_event"
     id = db.Column(db.Integer, primary_key=True)
-    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow,
-                           index=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, index=True)
     # The 404'd path (e.g. "/old-page", "/blog/deleted-post"). Capped at
     # 500 chars to match the rest of the codebase's path columns.
     path = db.Column(db.String(500), nullable=False, index=True)
@@ -3480,6 +3608,7 @@ class BackupTarget(db.Model):
     target has its own schedule + retention; multiple targets can coexist
     so an admin can mirror to e.g. an FTP server daily and Dropbox weekly.
     """
+
     __tablename__ = "backup_target"
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(128), nullable=False)
@@ -3584,12 +3713,14 @@ class BackupTarget(db.Model):
         """Return the plaintext restore token, minting + storing one
         (encrypted) on first use. Stable across calls so the value
         published to the backup server keeps matching what we verify."""
-        from .crypto import encrypt, decrypt
+        from .crypto import decrypt, encrypt
+
         if self.restore_token_enc:
             existing = decrypt(self.restore_token_enc)
             if existing:
                 return existing
         import secrets
+
         raw = "tsprt_" + secrets.token_urlsafe(32)
         self.restore_token_enc = encrypt(raw)
         return raw
@@ -3597,6 +3728,7 @@ class BackupTarget(db.Model):
     @property
     def restore_token(self) -> str:
         from .crypto import decrypt
+
         return decrypt(self.restore_token_enc) if self.restore_token_enc else ""
 
     def clear_restore_token(self):
@@ -3606,6 +3738,7 @@ class BackupTarget(db.Model):
         """Constant-time check of a presented token against the stored one.
         Only valid when remote restore is enabled and a token exists."""
         import hmac
+
         if not (self.allow_remote_restore and self.restore_token_enc):
             return False
         mine = self.restore_token
@@ -3616,6 +3749,7 @@ class BackupTarget(db.Model):
 
 class BackupRun(db.Model):
     """One execution attempt of a BackupTarget — success or failure."""
+
     __tablename__ = "backup_run"
     id = db.Column(db.Integer, primary_key=True)
     target_id = db.Column(db.Integer, db.ForeignKey("backup_target.id", ondelete="CASCADE"), nullable=False)
@@ -3653,6 +3787,7 @@ class FrontendSyncPeer(db.Model):
     direction — this admin clicking Pull/Push — is always available once a
     peer + token are configured.
     """
+
     __tablename__ = "frontend_sync_peer"
     id = db.Column(db.Integer, primary_key=True)
     label = db.Column(db.String(128), nullable=False, default="")
@@ -3666,8 +3801,8 @@ class FrontendSyncPeer(db.Model):
     # (live ⇒ inbound on, staging ⇒ off), so the two stay consistent.
     self_role = db.Column(db.String(16), nullable=False, default="")
 
-    last_pulled_at = db.Column(db.DateTime)   # we pulled FROM the peer
-    last_pushed_at = db.Column(db.DateTime)   # we pushed TO the peer
+    last_pulled_at = db.Column(db.DateTime)  # we pulled FROM the peer
+    last_pushed_at = db.Column(db.DateTime)  # we pushed TO the peer
     last_inbound_at = db.Column(db.DateTime)  # the peer pulled/pushed against us
 
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -3678,12 +3813,14 @@ class FrontendSyncPeer(db.Model):
         """Return the plaintext token, minting + storing one (
         encrypted) on first use. Stable across calls so the value the
         admin copies to the peer keeps matching what we verify."""
-        from .crypto import encrypt, decrypt
+        from .crypto import decrypt, encrypt
+
         if self.token_enc:
             existing = decrypt(self.token_enc)
             if existing:
                 return existing
         import secrets
+
         raw = "fesync_" + secrets.token_urlsafe(32)
         self.token_enc = encrypt(raw)
         return raw
@@ -3691,11 +3828,13 @@ class FrontendSyncPeer(db.Model):
     @property
     def token(self) -> str:
         from .crypto import decrypt
+
         return decrypt(self.token_enc) if self.token_enc else ""
 
     def set_token(self, raw: str):
         """Store a token the admin pasted in from the peer (or clear it)."""
         from .crypto import encrypt
+
         raw = (raw or "").strip()
         self.token_enc = encrypt(raw) if raw else None
 
@@ -3706,6 +3845,7 @@ class FrontendSyncPeer(db.Model):
         """Constant-time check of a presented token against the stored one.
         Only valid when inbound sync is enabled and a token exists."""
         import hmac
+
         if not (self.allow_inbound and self.token_enc):
             return False
         mine = self.token
@@ -3730,10 +3870,12 @@ class TrustedServantSubscriber(db.Model):
     separately from User.email / User.phone so a trusted servant can
     list a different preferred phone or email for fellowship-business
     contact than the one tied to their portal login."""
+
     __tablename__ = "trusted_servant_subscriber"
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"),
-                        nullable=True, unique=True, index=True)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=True, unique=True, index=True
+    )
     name = db.Column(db.String(120), nullable=False)
     phone = db.Column(db.String(64))
     email = db.Column(db.String(255), nullable=False)
@@ -3741,9 +3883,10 @@ class TrustedServantSubscriber(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
-    user = db.relationship("User", backref=db.backref("trusted_servant_subscription",
-                                                       uselist=False,
-                                                       cascade="all, delete-orphan"))
+    user = db.relationship(
+        "User",
+        backref=db.backref("trusted_servant_subscription", uselist=False, cascade="all, delete-orphan"),
+    )
 
 
 class TrustedServantBlast(db.Model):
@@ -3752,6 +3895,7 @@ class TrustedServantBlast(db.Model):
     many failed. Failures don't roll back the row — partial sends are
     surfaced via ``failed_count`` so an admin can see the outcome in the
     history list."""
+
     __tablename__ = "trusted_servant_blast"
     id = db.Column(db.Integer, primary_key=True)
     sent_by_user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"))
@@ -3775,6 +3919,7 @@ class TrustedServantBlast(db.Model):
 
     def audience(self):
         import json
+
         try:
             return json.loads(self.audience_json or "{}") or {}
         except (ValueError, TypeError):
@@ -3782,6 +3927,7 @@ class TrustedServantBlast(db.Model):
 
     def recipients(self):
         import json
+
         try:
             rows = json.loads(self.recipients_json or "[]")
         except (ValueError, TypeError):
@@ -3807,6 +3953,7 @@ class CustomForm(db.Model):
     (events-submission creates draft rows, contact-form persists in
     ``ContactSubmission``). CustomForm is for everything new.
     """
+
     __tablename__ = "custom_form"
     id = db.Column(db.Integer, primary_key=True)
     slug = db.Column(db.String(120), unique=True, nullable=False, index=True)
@@ -3845,8 +3992,7 @@ class CustomForm(db.Model):
 
     def submission_role_set(self):
         """Set of non-admin role names granted submission access."""
-        return {r.strip() for r in (self.submission_roles_csv or "").split(",")
-                if r.strip()}
+        return {r.strip() for r in (self.submission_roles_csv or "").split(",") if r.strip()}
 
     submissions = db.relationship(
         "FormSubmission",
@@ -3863,10 +4009,12 @@ class FormSubmission(db.Model):
     filename (UUID-prefixed under ``UPLOAD_FOLDER``) rather than the
     binary content. ``ip`` is captured for spam triage (the same
     ProxyFix-aware request.remote_addr the rest of the app uses)."""
+
     __tablename__ = "form_submission"
     id = db.Column(db.Integer, primary_key=True)
-    form_id = db.Column(db.Integer, db.ForeignKey("custom_form.id", ondelete="CASCADE"),
-                        nullable=False, index=True)
+    form_id = db.Column(
+        db.Integer, db.ForeignKey("custom_form.id", ondelete="CASCADE"), nullable=False, index=True
+    )
     payload_json = db.Column(db.Text)
     ip = db.Column(db.String(45))
     created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
@@ -3893,10 +4041,10 @@ class McpToken(db.Model):
     it is made. ``access`` is ``read`` (look only), ``write`` (change, but
     not delete) or ``delete`` (change and delete). A revoked token is kept
     so the activity log can still name it."""
+
     __tablename__ = "mcp_token"
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"),
-                        nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True)
     name = db.Column(db.String(120), nullable=False)
     token_hash = db.Column(db.String(64), nullable=False, unique=True, index=True)
     # Last four characters, so the admin can tell tokens apart.
@@ -3918,15 +4066,16 @@ class McpToken(db.Model):
     @staticmethod
     def hash(raw):
         import hashlib
+
         return hashlib.sha256((raw or "").encode("utf-8")).hexdigest()
 
     @classmethod
     def mint(cls, user, name, access):
         """Create a token row; return ``(row, plaintext)``."""
         import secrets
+
         raw = "tspmcp_" + secrets.token_urlsafe(32)
-        row = cls(user_id=user.id, name=name, token_hash=cls.hash(raw),
-                  token_hint=raw[-4:], access=access)
+        row = cls(user_id=user.id, name=name, token_hash=cls.hash(raw), token_hint=raw[-4:], access=access)
         return row, raw
 
     @property

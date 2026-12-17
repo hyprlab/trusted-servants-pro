@@ -11,6 +11,7 @@ codes produced here interoperate with 2FAS, Google Authenticator, Aegis,
 Only the QR-image rendering leans on a dependency (``qrcode`` + Pillow,
 already vendored for media handling); the secret and verification never do.
 """
+
 import base64
 import hashlib
 import hmac
@@ -47,8 +48,8 @@ def _hotp(secret_b32: str, counter: int) -> str:
     key = base64.b32decode(secret_b32.upper() + pad, casefold=True)
     digest = hmac.new(key, struct.pack(">Q", counter), hashlib.sha1).digest()
     offset = digest[-1] & 0x0F
-    truncated = struct.unpack(">I", digest[offset:offset + 4])[0] & 0x7FFFFFFF
-    return str(truncated % (10 ** DIGITS)).zfill(DIGITS)
+    truncated = struct.unpack(">I", digest[offset : offset + 4])[0] & 0x7FFFFFFF
+    return str(truncated % (10**DIGITS)).zfill(DIGITS)
 
 
 def verify(secret_b32: str, code: str, *, window: int = 1, at: float | None = None) -> bool:
@@ -79,8 +80,10 @@ def provisioning_uri(secret_b32: str, account: str, issuer: str) -> str:
     """
     issuer = (issuer or "Trusted Servants Pro").strip() or "Trusted Servants Pro"
     label = quote(f"{issuer}:{account}", safe="")
-    params = (f"secret={secret_b32}&issuer={quote(issuer, safe='')}"
-              f"&algorithm={ALGORITHM}&digits={DIGITS}&period={PERIOD}")
+    params = (
+        f"secret={secret_b32}&issuer={quote(issuer, safe='')}"
+        f"&algorithm={ALGORITHM}&digits={DIGITS}&period={PERIOD}"
+    )
     return f"otpauth://totp/{label}?{params}"
 
 
@@ -89,6 +92,7 @@ def qr_data_uri(text: str) -> str:
     ready to drop into an ``<img src>``. Keeps the secret server-side
     rather than shipping a JS QR generator the secret would flow through."""
     import io
+
     import qrcode
 
     img = qrcode.make(text)

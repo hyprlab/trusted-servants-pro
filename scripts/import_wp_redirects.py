@@ -12,6 +12,7 @@ Usage:
     python scripts/import_wp_redirects.py --site https://ts.dccma.com
   Add --dry-run to preview without writing to the DB.
 """
+
 import argparse
 import os
 import sys
@@ -23,7 +24,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app import create_app
-from app.models import db, UrlRedirect
+from app.models import UrlRedirect, db
 
 DEFAULT_TIMEOUT = 30
 PAGE_SIZE = 100
@@ -34,9 +35,12 @@ def fetch_media_urls(site, user, password):
     auth = (user, password)
     page = 1
     while True:
-        r = requests.get(base, params={"per_page": PAGE_SIZE, "page": page,
-                                       "_fields": "source_url"},
-                         auth=auth, timeout=DEFAULT_TIMEOUT)
+        r = requests.get(
+            base,
+            params={"per_page": PAGE_SIZE, "page": page, "_fields": "source_url"},
+            auth=auth,
+            timeout=DEFAULT_TIMEOUT,
+        )
         if r.status_code == 400 and page > 1:
             break
         r.raise_for_status()

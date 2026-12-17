@@ -19,18 +19,15 @@ Heavy imports (asyncssh, dropbox) are deferred inside each class so the
 app boots cleanly even if one of those wheels is missing — only the
 backend the user actually picks needs its dep installed.
 """
+
 import base64
 import contextlib
 import hashlib
-import io
 import logging
 import os
 import posixpath
-import re
 import socket
-import time
 from dataclasses import dataclass
-from typing import Iterable, Optional
 
 from .backup import EXPORT_PREFIX
 
@@ -93,6 +90,7 @@ def _is_export_name(name: str) -> bool:
 # FTP / FTPS
 # ─────────────────────────────────────────────────────────────────────
 
+
 class FTPBackend:
     def __init__(self, host, port, username, password, remote_path, use_tls=True):
         self.host = host
@@ -105,6 +103,7 @@ class FTPBackend:
 
     def open(self):
         import ftplib
+
         try:
             if self.use_tls:
                 ftp = ftplib.FTP_TLS()
@@ -123,6 +122,7 @@ class FTPBackend:
     def _cd(self, ftp, path):
         """cd into path, creating directories along the way if needed."""
         import ftplib
+
         if not path or path == "/":
             ftp.cwd("/")
             return
@@ -141,6 +141,7 @@ class FTPBackend:
 
     def put(self, local_path, remote_name):
         import ftplib
+
         try:
             with open(local_path, "rb") as f:
                 self._ftp.storbinary(f"STOR {remote_name}", f)
@@ -149,6 +150,7 @@ class FTPBackend:
 
     def list(self) -> list[RemoteFile]:
         import ftplib
+
         out: list[RemoteFile] = []
         try:
             # MLSD is the modern, parseable listing; fall back to NLST.
@@ -176,6 +178,7 @@ class FTPBackend:
 
     def delete(self, remote_name):
         import ftplib
+
         if not _is_export_name(remote_name):
             raise BackendError(f"refusing to delete non-export file {remote_name!r}")
         try:
@@ -185,6 +188,7 @@ class FTPBackend:
 
     def fetch(self, remote_name, local_path):
         import ftplib
+
         try:
             with open(local_path, "wb") as f:
                 self._ftp.retrbinary(f"RETR {remote_name}", f.write)
@@ -196,14 +200,17 @@ class FTPBackend:
             try:
                 self._ftp.quit()
             except Exception:
-                try: self._ftp.close()
-                except Exception: pass
+                try:
+                    self._ftp.close()
+                except Exception:
+                    pass
             self._ftp = None
 
 
 # ─────────────────────────────────────────────────────────────────────
 # SFTP (SSH)
 # ─────────────────────────────────────────────────────────────────────
+
 
 def ssh_host_key_fingerprint(host_key):
     """OpenSSH-style SHA256 fingerprint of a stored ``<type> <base64>`` host
@@ -221,22 +228,35 @@ def ssh_host_key_fingerprint(host_key):
 # session being decrypted later by a quantum computer; OpenSSH offers
 # mlkem768x25519-sha256 from 9.9 and prefers it from 10.0. The rest are
 # classical, for servers that have none of those.
-SFTP_PQ_KEX = ("mlkem768x25519-sha256", "mlkem1024nistp384-sha384",
-               "mlkem768nistp256-sha256")
+SFTP_PQ_KEX = ("mlkem768x25519-sha256", "mlkem1024nistp384-sha384", "mlkem768nistp256-sha256")
 SFTP_CLASSICAL_KEX = (
-    "curve25519-sha256", "curve25519-sha256@libssh.org", "curve448-sha512",
-    "ecdh-sha2-nistp521", "ecdh-sha2-nistp384", "ecdh-sha2-nistp256",
-    "diffie-hellman-group18-sha512", "diffie-hellman-group16-sha512",
-    "diffie-hellman-group-exchange-sha256", "diffie-hellman-group14-sha256")
+    "curve25519-sha256",
+    "curve25519-sha256@libssh.org",
+    "curve448-sha512",
+    "ecdh-sha2-nistp521",
+    "ecdh-sha2-nistp384",
+    "ecdh-sha2-nistp256",
+    "diffie-hellman-group18-sha512",
+    "diffie-hellman-group16-sha512",
+    "diffie-hellman-group-exchange-sha256",
+    "diffie-hellman-group14-sha256",
+)
 # Which of a server's host keys to ask for when none is saved yet.
-_SFTP_HOST_KEY_ALGS = ("ssh-ed25519", "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384",
-                       "ecdsa-sha2-nistp521", "rsa-sha2-512", "rsa-sha2-256")
+_SFTP_HOST_KEY_ALGS = (
+    "ssh-ed25519",
+    "ecdsa-sha2-nistp256",
+    "ecdsa-sha2-nistp384",
+    "ecdsa-sha2-nistp521",
+    "rsa-sha2-512",
+    "rsa-sha2-256",
+)
 
 
 def _asyncssh():
     """Import asyncssh without the deprecation notices its own imports raise
     for key types this app never uses."""
     import warnings
+
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         import asyncssh
@@ -261,8 +281,18 @@ class SFTPBackend:
     the other backends and work from any thread.
     """
 
-    def __init__(self, host, port, username, password=None, private_key=None,
-                 remote_path="/", host_key=None, on_host_key=None, require_pq=False):
+    def __init__(
+        self,
+        host,
+        port,
+        username,
+        password=None,
+        private_key=None,
+        remote_path="/",
+        host_key=None,
+        on_host_key=None,
+        require_pq=False,
+    ):
         self.host = host
         self.port = int(port or 22)
         self.username = username
@@ -288,8 +318,10 @@ class SFTPBackend:
         """The server's host key from a connection that stops after key
         exchange: nothing is authenticated or sent."""
         import asyncio
-        return self._run(asyncio.wait_for(
-            asyncssh.get_server_host_key(self.host, self.port, config=None, **algs), 30))
+
+        return self._run(
+            asyncio.wait_for(asyncssh.get_server_host_key(self.host, self.port, config=None, **algs), 30)
+        )
 
     def _seen_host_key(self, asyncssh):
         """The key the server presents now, of the saved key's type, for the
@@ -308,16 +340,22 @@ class SFTPBackend:
         except ImportError as e:
             raise BackendError("SFTP backend requires the 'asyncssh' package") from e
         import asyncio
+
         self._loop = asyncio.new_event_loop()
         try:
             opts = dict(
-                port=self.port, username=self.username,
-                kex_algs=list(SFTP_PQ_KEX if self.require_pq
-                              else SFTP_PQ_KEX + SFTP_CLASSICAL_KEX),
+                port=self.port,
+                username=self.username,
+                kex_algs=list(SFTP_PQ_KEX if self.require_pq else SFTP_PQ_KEX + SFTP_CLASSICAL_KEX),
                 # Nothing from the machine's own SSH setup: no config file,
                 # agent, default keys or Kerberos.
-                config=None, agent_path=None, client_keys=None, gss_host=None,
-                connect_timeout=30, login_timeout=60, keepalive_interval=30,
+                config=None,
+                agent_path=None,
+                client_keys=None,
+                gss_host=None,
+                connect_timeout=30,
+                login_timeout=60,
+                keepalive_interval=30,
             )
             if self.host_key:
                 try:
@@ -325,7 +363,8 @@ class SFTPBackend:
                 except Exception as e:  # noqa: BLE001
                     raise BackendError(
                         "The saved SFTP server key is unreadable. Forget it on this "
-                        "target's edit page and connect again.") from e
+                        "target's edit page and connect again."
+                    ) from e
                 # Trusting only the saved key also makes asyncssh ask for a
                 # key of that type. A server holds one key per type, so
                 # negotiating another would look like a changed key.
@@ -340,7 +379,8 @@ class SFTPBackend:
                 except Exception as e:  # noqa: BLE001
                     raise BackendError(
                         "unrecognized private key format (Ed25519, ECDSA and RSA keys "
-                        "are accepted, without a passphrase)") from e
+                        "are accepted, without a passphrase)"
+                    ) from e
                 methods.append("publickey")
             if self.password is not None:
                 opts["password"] = self.password
@@ -351,14 +391,18 @@ class SFTPBackend:
                 self._conn = self._run(asyncssh.connect(self.host, **opts))
             except asyncssh.HostKeyNotVerifiable as e:
                 seen = self._seen_host_key(asyncssh)
-                got = (f"got {ssh_host_key_fingerprint(seen)}" if seen
-                       else "the server presented a different one")
+                got = (
+                    f"got {ssh_host_key_fingerprint(seen)}"
+                    if seen
+                    else "the server presented a different one"
+                )
                 raise BackendError(
                     f"SFTP server key for {self.host}:{self.port} does not match the saved key "
                     f"(expected {ssh_host_key_fingerprint(self.host_key)}, {got}). "
                     "Nothing was sent. If the server's "
                     "key was changed on purpose, forget the saved key on this target's edit "
-                    "page; otherwise someone may be intercepting the connection.") from e
+                    "page; otherwise someone may be intercepting the connection."
+                ) from e
             except asyncssh.KeyExchangeFailed as e:
                 what = str(e)
                 if "host key" in what and self.host_key:
@@ -367,13 +411,15 @@ class SFTPBackend:
                         f"{self.host_key.split()[0]} key, the type of the saved key. Nothing was "
                         "sent. If the server's keys were changed on purpose, forget the saved key "
                         "on this target's edit page; otherwise someone may be intercepting the "
-                        "connection.") from e
+                        "connection."
+                    ) from e
                 if "key exchange" in what and self.require_pq:
                     raise BackendError(
                         f"SFTP server at {self.host}:{self.port} does not offer post-quantum "
                         "key exchange, which this target requires. Nothing was sent. OpenSSH "
                         "9.9 and newer offer it: update the server, or turn off Require "
-                        "post-quantum key exchange on this target's edit page.") from e
+                        "post-quantum key exchange on this target's edit page."
+                    ) from e
                 raise
             if not self.host_key:
                 seen = self._saved_form(self._conn.get_server_host_key())
@@ -435,8 +481,9 @@ class SFTPBackend:
                     name = name.decode("utf-8", "replace")
                 if not _is_export_name(name):
                     continue
-                out.append(RemoteFile(name=name, size=entry.attrs.size or 0,
-                                      mtime=float(entry.attrs.mtime or 0)))
+                out.append(
+                    RemoteFile(name=name, size=entry.attrs.size or 0, mtime=float(entry.attrs.mtime or 0))
+                )
             out.sort(key=lambda r: r.name, reverse=True)
             return out
         except Exception as e:
@@ -458,24 +505,30 @@ class SFTPBackend:
 
     def close(self):
         if self._sftp is not None:
-            try: self._sftp.exit()
-            except Exception: pass
+            try:
+                self._sftp.exit()
+            except Exception:
+                pass
             self._sftp = None
         if self._conn is not None:
             try:
                 self._conn.close()
                 self._run(self._conn.wait_closed())
-            except Exception: pass
+            except Exception:
+                pass
             self._conn = None
         if self._loop is not None:
-            try: self._loop.close()
-            except Exception: pass
+            try:
+                self._loop.close()
+            except Exception:
+                pass
             self._loop = None
 
 
 # ─────────────────────────────────────────────────────────────────────
 # Dropbox
 # ─────────────────────────────────────────────────────────────────────
+
 
 class DropboxBackend:
     """Uses the Dropbox HTTP SDK.
@@ -493,11 +546,11 @@ class DropboxBackend:
     safe; below it we use the simple one-shot call, above it
     ``files_upload_session_*``.
     """
+
     CHUNK = 8 * 1024 * 1024
     SIMPLE_UPLOAD_LIMIT = 150 * 1024 * 1024
 
-    def __init__(self, oauth_token=None, app_key=None, app_secret=None,
-                 refresh_token=None, remote_path="/"):
+    def __init__(self, oauth_token=None, app_key=None, app_secret=None, refresh_token=None, remote_path="/"):
         self.token = oauth_token or None
         self.app_key = app_key or None
         self.app_secret = app_secret or None
@@ -546,7 +599,8 @@ class DropboxBackend:
                         "Dropbox target is missing credentials. Edit the "
                         "target and supply App key + App secret + an OAuth "
                         "authorization code to upgrade to a refresh-token "
-                        "configuration.")
+                        "configuration."
+                    )
                 # check_user is the cheapest authenticated call — fails fast
                 # if the token was revoked. Also forces the pool to open
                 # its first connection while the patch is active.
@@ -561,7 +615,8 @@ class DropboxBackend:
 
     def put(self, local_path, remote_name):
         import dropbox
-        from dropbox.files import WriteMode, CommitInfo, UploadSessionCursor
+        from dropbox.files import CommitInfo, UploadSessionCursor, WriteMode
+
         full = self._full(remote_name)
         size = os.path.getsize(local_path)
         try:
@@ -584,6 +639,7 @@ class DropboxBackend:
 
     def list(self) -> list[RemoteFile]:
         import dropbox
+
         out: list[RemoteFile] = []
         path = "" if self.remote_path == "/" else self.remote_path
         try:
@@ -604,6 +660,7 @@ class DropboxBackend:
             # If the folder doesn't exist yet, that's not an error —
             # just return empty. The first upload will create it.
             from dropbox.files import ListFolderError
+
             err = getattr(e, "error", None)
             if isinstance(err, ListFolderError) and err.is_path() and err.get_path().is_not_found():
                 return []
@@ -615,6 +672,7 @@ class DropboxBackend:
 
     def delete(self, remote_name):
         import dropbox
+
         if not _is_export_name(remote_name):
             raise BackendError(f"refusing to delete non-export file {remote_name!r}")
         try:
@@ -625,6 +683,7 @@ class DropboxBackend:
 
     def fetch(self, remote_name, local_path):
         import dropbox
+
         try:
             with _prefer_ipv4():
                 self._dbx.files_download_to_file(local_path, self._full(remote_name))
@@ -633,8 +692,10 @@ class DropboxBackend:
 
     def close(self):
         if self._dbx is not None:
-            try: self._dbx.close()
-            except Exception: pass
+            try:
+                self._dbx.close()
+            except Exception:
+                pass
             self._dbx = None
 
 
@@ -667,8 +728,17 @@ class TSProBackupBackend:
     acts as a secondary cap via ``delete``.
     """
 
-    def __init__(self, api_base_url, api_key, public_key, scope="full", timeout=120,
-                 callback_url="", restore_token="", restore_enabled=False):
+    def __init__(
+        self,
+        api_base_url,
+        api_key,
+        public_key,
+        scope="full",
+        timeout=120,
+        callback_url="",
+        restore_token="",
+        restore_enabled=False,
+    ):
         self.base = (api_base_url or "").rstrip("/")
         self.api_key = api_key or ""
         self.public_key = public_key or ""
@@ -708,6 +778,7 @@ class TSProBackupBackend:
     # ── lifecycle ──────────────────────────────────────────────────
     def open(self):
         import requests
+
         if not self.base:
             raise BackendError("TS Pro Backup: no API URL configured")
         self._sess = requests.Session()
@@ -729,6 +800,7 @@ class TSProBackupBackend:
         # key) — the admin must re-confirm via "Test connection".
         if server_pub:
             from . import pubkey
+
             if not self.public_key:
                 self.public_key = server_pub
             elif pubkey.is_post_quantum(self.public_key) and not pubkey.is_post_quantum(server_pub):
@@ -737,41 +809,51 @@ class TSProBackupBackend:
                     "TS Pro Backup: the server now offers an older key that is not "
                     "post-quantum, for a target that has a post-quantum one. Nothing "
                     "was sent. Rotate the site's keypair in the backup server's "
-                    "console, then test the connection.")
+                    "console, then test the connection."
+                )
             elif server_pub != self.public_key:
                 raise BackendError(
                     "TS Pro Backup: the server's encryption key changed since this "
                     "target was configured. Re-test the connection to adopt the new "
-                    "key — and keep the old private key to restore existing backups.")
+                    "key — and keep the old private key to restore existing backups."
+                )
         if not self.public_key:
             raise BackendError(
                 "TS Pro Backup: server provided no encryption key. Rotate the site's "
-                "keypair in the backup server console, then re-test the connection.")
+                "keypair in the backup server console, then re-test the connection."
+            )
 
         # Publish (or clear) our remote-restore pairing if the server supports
         # it. Best-effort: a registration failure must never block a backup —
         # remote restore is a recovery convenience, not part of the upload.
         if caps.get("remote_restore"):
-            payload = {"restore_enabled": bool(self.restore_enabled and self.callback_url and self.restore_token)}
+            payload = {
+                "restore_enabled": bool(self.restore_enabled and self.callback_url and self.restore_token)
+            }
             if payload["restore_enabled"]:
                 payload["callback_url"] = self.callback_url
                 payload["restore_token"] = self.restore_token
             try:
-                self._sess.post(self._url("/register"), headers=self._headers(),
-                                json=payload, timeout=self.timeout)
+                self._sess.post(
+                    self._url("/register"), headers=self._headers(), json=payload, timeout=self.timeout
+                )
             except requests.RequestException:
                 pass
 
     def put(self, local_path, remote_name):
         import os as _os
         import tempfile
+
         from . import pubkey
+
         enc_path = None
         try:
             # Encrypt alongside the source zip (on the data volume), not
             # /tmp — the ciphertext is ~the size of the full archive and
             # /tmp is often a small tmpfs / constrained overlay.
-            _scratch = _os.environ.get("TSP_TMP_DIR") or _os.path.dirname(_os.path.abspath(local_path)) or None
+            _scratch = (
+                _os.environ.get("TSP_TMP_DIR") or _os.path.dirname(_os.path.abspath(local_path)) or None
+            )
             fd, enc_path = tempfile.mkstemp(prefix="tsp-e2ee-", suffix=pubkey.EXT, dir=_scratch)
             _os.close(fd)
             try:
@@ -788,8 +870,10 @@ class TSProBackupBackend:
                 self._put_single(enc_path, upload_name)
         finally:
             if enc_path and _os.path.exists(enc_path):
-                try: _os.unlink(enc_path)
-                except OSError: pass
+                try:
+                    _os.unlink(enc_path)
+                except OSError:
+                    pass
 
     def _put_single(self, enc_path, upload_name):
         try:
@@ -810,8 +894,8 @@ class TSProBackupBackend:
         /backups/chunk, then /backups/finalize to reassemble + ingest.
         Each request stays under the fronting proxy's body limit."""
         import math
-        import os as _os
         import uuid
+
         total = os.path.getsize(enc_path)
         n = max(1, math.ceil(total / chunk_bytes))
         upload_id = str(uuid.uuid4())
@@ -832,8 +916,12 @@ class TSProBackupBackend:
             r = self._sess.post(
                 self._url("/backups/finalize"),
                 headers=self._headers(),
-                data={"upload_id": upload_id, "scope": self.scope,
-                      "filename": upload_name, "total_chunks": n},
+                data={
+                    "upload_id": upload_id,
+                    "scope": self.scope,
+                    "filename": upload_name,
+                    "total_chunks": n,
+                },
                 timeout=None,
             )
         except BackendError:
@@ -844,9 +932,14 @@ class TSProBackupBackend:
 
     def list(self) -> list[RemoteFile]:
         import requests
+
         try:
-            r = self._sess.get(self._url("/backups"), headers=self._headers(),
-                               params={"scope": self.scope}, timeout=self.timeout)
+            r = self._sess.get(
+                self._url("/backups"),
+                headers=self._headers(),
+                params={"scope": self.scope},
+                timeout=self.timeout,
+            )
         except requests.RequestException as e:
             raise BackendError(f"TS Pro Backup list failed: {e}") from e
         self._check(r, "list")
@@ -860,6 +953,7 @@ class TSProBackupBackend:
 
     def delete(self, remote_name):
         import requests
+
         bid = self._ids.get(remote_name)
         if bid is None:
             # Refresh the map once in case delete was called without a prior list.
@@ -877,6 +971,7 @@ class TSProBackupBackend:
         """Download the stored (still-encrypted) archive. The restore flow
         decrypts it with the operator's private key."""
         import requests
+
         bid = self._ids.get(remote_name)
         if bid is None:
             self.list()
@@ -884,8 +979,9 @@ class TSProBackupBackend:
         if bid is None:
             raise BackendError(f"TS Pro Backup: no stored backup named {remote_name!r}")
         try:
-            with self._sess.get(self._url(f"/backups/{bid}/download"), headers=self._headers(),
-                                stream=True, timeout=None) as r:
+            with self._sess.get(
+                self._url(f"/backups/{bid}/download"), headers=self._headers(), stream=True, timeout=None
+            ) as r:
                 self._check(r, "fetch")
                 with open(local_path, "wb") as f:
                     for chunk in r.iter_content(chunk_size=1024 * 1024):
@@ -896,14 +992,17 @@ class TSProBackupBackend:
 
     def close(self):
         if self._sess is not None:
-            try: self._sess.close()
-            except Exception: pass
+            try:
+                self._sess.close()
+            except Exception:
+                pass
             self._sess = None
 
 
 # ─────────────────────────────────────────────────────────────────────
 # Factory
 # ─────────────────────────────────────────────────────────────────────
+
 
 def make_backend(target):
     """Build a backend instance from a BackupTarget row.
@@ -914,6 +1013,7 @@ def make_backend(target):
     """
     from .crypto import decrypt
     from .models import db
+
     kind = target.kind
     if kind == "ftp":
         return FTPBackend(
@@ -925,10 +1025,12 @@ def make_backend(target):
             use_tls=bool(target.use_tls),
         )
     if kind == "sftp":
+
         def remember_host_key(host_key):
             # Committed at once: a run that fails later rolls its session back.
             target.sftp_host_key = host_key
             db.session.commit()
+
         return SFTPBackend(
             host=target.host,
             port=target.port or 22,

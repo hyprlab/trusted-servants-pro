@@ -23,7 +23,14 @@ from markupsafe import Markup
 
 from .. import render as R
 
-HEADER_TYPES = ("site_header", "site_header_row", "site_logo", "site_menu", "site_menu_button", "site_utility_bar")
+HEADER_TYPES = (
+    "site_header",
+    "site_header_row",
+    "site_logo",
+    "site_menu",
+    "site_menu_button",
+    "site_utility_bar",
+)
 
 # The footer's blocks (templates/frontend/footers/blocks/_<block>.html) by
 # element type, with their labels and icons.
@@ -47,20 +54,40 @@ TYPES = HEADER_TYPES + FOOTER_TYPES
 
 # The forms a part comes in (footers/_parts.html).
 FORMS = {
-    "site_footer_links": [("block", "Block"), ("grid", "Classic"), ("center", "Centered"),
-                          ("bare", "Columns only (Mega)")],
+    "site_footer_links": [
+        ("block", "Block"),
+        ("grid", "Classic"),
+        ("center", "Centered"),
+        ("bare", "Columns only (Mega)"),
+    ],
     "site_footer_copyright": [("block", "Block (only when set)"), ("plain", "Line"), ("padded", "Classic")],
     "site_footer_secondary_nav": [("block", "Block"), ("plain", "Line")],
     "site_footer_social": [("block", "Block"), ("plain", "Line"), ("center", "Centered")],
 }
-FOOTER_VARIANTS = [("custom", "Custom layout"), ("classic", "Classic"), ("mega", "Mega"),
-                   ("minimal", "Minimal"), ("stacked", "Stacked")]
-GROUP_KINDS = [("row", "Row"), ("column", "Column"), ("stack", "Stack"),
-               ("classic_grid", "Classic grid"), ("bottom", "Bottom bar"), ("mega_grid", "Mega grid"),
-               ("mega_brand", "Mega brand column"), ("minimal_row", "Minimal row"),
-               ("brand_center", "Centered brand"), ("bottom_center", "Centered bottom bar")]
+FOOTER_VARIANTS = [
+    ("custom", "Custom layout"),
+    ("classic", "Classic"),
+    ("mega", "Mega"),
+    ("minimal", "Minimal"),
+    ("stacked", "Stacked"),
+]
+GROUP_KINDS = [
+    ("row", "Row"),
+    ("column", "Column"),
+    ("stack", "Stack"),
+    ("classic_grid", "Classic grid"),
+    ("bottom", "Bottom bar"),
+    ("mega_grid", "Mega grid"),
+    ("mega_brand", "Mega brand column"),
+    ("minimal_row", "Minimal row"),
+    ("brand_center", "Centered brand"),
+    ("bottom_center", "Centered bottom bar"),
+]
 
-HEADER_PARTIALS = {"frontend/headers/recovery-blue.html": "recovery", "frontend/headers/themed.html": "themed"}
+HEADER_PARTIALS = {
+    "frontend/headers/recovery-blue.html": "recovery",
+    "frontend/headers/themed.html": "themed",
+}
 
 
 # ———— Context ————
@@ -88,7 +115,9 @@ def _macros(ctx, which: str):
     if cache is None:
         cache = ctx.site_macros = {}
     if which not in cache:
-        cache[which] = current_app.jinja_env.get_template(f"frontend/{which}/_parts.html").make_module(_vars(ctx))
+        cache[which] = current_app.jinja_env.get_template(f"frontend/{which}/_parts.html").make_module(
+            _vars(ctx)
+        )
     return cache[which]
 
 
@@ -121,7 +150,10 @@ def _roots(html: str) -> int:
     """How many elements the HTML has at its top (scripts aside)."""
     depth, roots = 0, 0
     voids = {"img", "br", "hr", "input", "meta", "link", "source", "wbr", "area", "col", "embed", "track"}
-    for m in re.finditer(r"<(/?)([a-zA-Z][a-zA-Z0-9-]*)[^>]*?(/?)>", re.sub(r"<!--.*?-->|<script\b.*?</script>", "", html, flags=re.S)):
+    for m in re.finditer(
+        r"<(/?)([a-zA-Z][a-zA-Z0-9-]*)[^>]*?(/?)>",
+        re.sub(r"<!--.*?-->|<script\b.*?</script>", "", html, flags=re.S),
+    ):
         closing, tag, selfclose = m.group(1), m.group(2).lower(), m.group(3)
         if closing:
             depth -= 1
@@ -192,8 +224,12 @@ def render(node, p, doc_id, ctx) -> Markup:
             html = m.footer_group(_c(p, "kind", "column"), inner, _c(p, "cols", 1))
     elif t in FORMS:
         form = _c(p, "form", "block")
-        fn = {"site_footer_links": m.footer_links, "site_footer_copyright": m.footer_copyright,
-              "site_footer_secondary_nav": m.footer_secondary_nav, "site_footer_social": m.footer_social}[t]
+        fn = {
+            "site_footer_links": m.footer_links,
+            "site_footer_copyright": m.footer_copyright,
+            "site_footer_secondary_nav": m.footer_secondary_nav,
+            "site_footer_social": m.footer_social,
+        }[t]
         html = fn(form)
     else:
         html = m.footer_block(FOOTER_BLOCKS[t][0])
@@ -204,75 +240,199 @@ def render(node, p, doc_id, ctx) -> Markup:
 
 
 def _notice(text: str) -> dict:
-    return {"key": "about", "label": "About", "type": "alert", "layout": "vertical", "style": "info",
-            "text": f"<p>{text}</p>"}
+    return {
+        "key": "about",
+        "label": "About",
+        "type": "alert",
+        "layout": "vertical",
+        "style": "info",
+        "text": f"<p>{text}</p>",
+    }
 
 
 def _section(children: list) -> list:
-    return [{"key": "site", "label": "Content", "type": "section", "layout": "vertical", "children": children}]
+    return [
+        {"key": "site", "label": "Content", "type": "section", "layout": "vertical", "children": children}
+    ]
 
 
 def _select(key: str, label: str, options: list, **extra) -> dict:
-    return {"key": key, "label": label, "type": "select", "layout": "inline", "responsive": False,
-            "options": [{"value": v, "label": lab} for v, lab in options], **extra}
+    return {
+        "key": key,
+        "label": label,
+        "type": "select",
+        "layout": "inline",
+        "responsive": False,
+        "options": [{"value": v, "label": lab} for v, lab in options],
+        **extra,
+    }
 
 
-THEME_NOTE = ("Drawn as the site theme draws it. Its size and width are set in Design &gt; Header, "
-              "and the menu on the Header screen.")
+THEME_NOTE = (
+    "Drawn as the site theme draws it. Its size and width are set in Design &gt; Header, "
+    "and the menu on the Header screen."
+)
 FOOTER_NOTE = "Its content is set on the Footer screen; its background in Design &gt; Footer."
 
 
-def _el(t: str, label: str, icon: str, category: str, order: int, content: list, *, container=False,
-        defaults=None) -> dict:
+def _el(
+    t: str, label: str, icon: str, category: str, order: int, content: list, *, container=False, defaults=None
+) -> dict:
     return {
-        "type": t, "v": 2, "label": label, "icon": icon, "category": category, "order": order,
+        "type": t,
+        "v": 2,
+        "label": label,
+        "icon": icon,
+        "category": category,
+        "order": order,
         # "theme": drawn with the site's own markup and classes, styled by
         # the theme, needing nothing of the builder's runtime (render.is_theme).
-        "ssr": True, "container": container, "site_part": True, "theme": True,
+        "ssr": True,
+        "container": container,
+        "site_part": True,
+        "theme": True,
         "controls": {"content": _section(content) if content else [], "design": []},
         "defaults": {"content": {"site": defaults or {}}},
     }
 
 
 ELEMENTS = [
-    _el("site_header", "Site header", "panel-top", "site_header", 1, [_notice(
-        "The site's header bar: it stays at the top of the window as the theme's does. " + THEME_NOTE)],
-        container=True),
-    _el("site_header_row", "Header row", "rows-3", "site_header", 2, [_notice(
-        "The header's main row, at the header's width: put the logo, the menu and the menu button in it. "
-        + THEME_NOTE)], container=True),
-    _el("site_logo", "Site logo", "image", "site_header", 3, [_notice(
-        "The logo from Branding, or the site's name, linking to the home page.")]),
-    _el("site_menu", "Site menu", "menu", "site_header", 4, [
-        _notice("The menu from the Header screen's Menu tab."),
-        {"key": "megamenus", "label": "Mega menus", "type": "ts_megamenus", "layout": "vertical",
-         "responsive": False},
-    ]),
-    _el("site_menu_button", "Menu button", "square-menu", "site_header", 5, [_notice(
-        "Opens the site menu on phones and small windows.")]),
-    _el("site_utility_bar", "Utility bar", "panel-top-dashed", "site_header", 6, [_notice(
-        "The bar from the Header screen's Utility bar tab; nothing shows while it is off.")]),
-    _el("site_footer", "Site footer", "panel-bottom", "site_footer", 1, [
-        _notice("The footer with its background. " + FOOTER_NOTE),
-        _select("variant", "Layout style", FOOTER_VARIANTS,
-                help="The theme styles each footer layout its own way; keep the one it was made from."),
-    ], container=True, defaults={"variant": "custom"}),
-    _el("site_footer_group", "Footer group", "layout-grid", "site_footer", 2, [
-        _select("kind", "Layout", GROUP_KINDS),
-        _select("cols", "Columns", [(1, "1"), (2, "2"), (3, "3"), (4, "4")],
-                **{"if": {"path": "content.site.kind", "op": "equals", "value": "row"}}),
-        {"key": "hide_empty", "label": "Hide when empty", "type": "toggle", "layout": "inline", "responsive": False},
-    ], container=True, defaults={"kind": "row", "cols": 2}),
+    _el(
+        "site_header",
+        "Site header",
+        "panel-top",
+        "site_header",
+        1,
+        [
+            _notice(
+                "The site's header bar: it stays at the top of the window as the theme's does. " + THEME_NOTE
+            )
+        ],
+        container=True,
+    ),
+    _el(
+        "site_header_row",
+        "Header row",
+        "rows-3",
+        "site_header",
+        2,
+        [
+            _notice(
+                "The header's main row, at the header's width: put the logo, the menu and the menu button in it. "
+                + THEME_NOTE
+            )
+        ],
+        container=True,
+    ),
+    _el(
+        "site_logo",
+        "Site logo",
+        "image",
+        "site_header",
+        3,
+        [_notice("The logo from Branding, or the site's name, linking to the home page.")],
+    ),
+    _el(
+        "site_menu",
+        "Site menu",
+        "menu",
+        "site_header",
+        4,
+        [
+            _notice("The menu from the Header screen's Menu tab."),
+            {
+                "key": "megamenus",
+                "label": "Mega menus",
+                "type": "ts_megamenus",
+                "layout": "vertical",
+                "responsive": False,
+            },
+        ],
+    ),
+    _el(
+        "site_menu_button",
+        "Menu button",
+        "square-menu",
+        "site_header",
+        5,
+        [_notice("Opens the site menu on phones and small windows.")],
+    ),
+    _el(
+        "site_utility_bar",
+        "Utility bar",
+        "panel-top-dashed",
+        "site_header",
+        6,
+        [_notice("The bar from the Header screen's Utility bar tab; nothing shows while it is off.")],
+    ),
+    _el(
+        "site_footer",
+        "Site footer",
+        "panel-bottom",
+        "site_footer",
+        1,
+        [
+            _notice("The footer with its background. " + FOOTER_NOTE),
+            _select(
+                "variant",
+                "Layout style",
+                FOOTER_VARIANTS,
+                help="The theme styles each footer layout its own way; keep the one it was made from.",
+            ),
+        ],
+        container=True,
+        defaults={"variant": "custom"},
+    ),
+    _el(
+        "site_footer_group",
+        "Footer group",
+        "layout-grid",
+        "site_footer",
+        2,
+        [
+            _select("kind", "Layout", GROUP_KINDS),
+            _select(
+                "cols",
+                "Columns",
+                [(1, "1"), (2, "2"), (3, "3"), (4, "4")],
+                **{"if": {"path": "content.site.kind", "op": "equals", "value": "row"}},
+            ),
+            {
+                "key": "hide_empty",
+                "label": "Hide when empty",
+                "type": "toggle",
+                "layout": "inline",
+                "responsive": False,
+            },
+        ],
+        container=True,
+        defaults={"kind": "row", "cols": 2},
+    ),
 ]
 # Structure names a footer group by its layout (canvas.js labelOf).
 ELEMENTS[-1]["label_from"] = {"key": "kind", "labels": dict(GROUP_KINDS)}
 for _i, (_t, (_block, _label, _icon)) in enumerate(FOOTER_BLOCKS.items()):
     _content = [_notice(FOOTER_NOTE)]
     if _t in FORMS:
-        _content.append(_select("form", "Form", FORMS[_t],
-                                help="The way a footer layout draws it; the theme styles each its own way."))
-    ELEMENTS.append(_el(_t, _label, _icon, "site_footer", 10 + _i, _content,
-                        defaults={"form": "block"} if _t in FORMS else None))
+        _content.append(
+            _select(
+                "form",
+                "Form",
+                FORMS[_t],
+                help="The way a footer layout draws it; the theme styles each its own way.",
+            )
+        )
+    ELEMENTS.append(
+        _el(
+            _t,
+            _label,
+            _icon,
+            "site_footer",
+            10 + _i,
+            _content,
+            defaults={"form": "block"} if _t in FORMS else None,
+        )
+    )
 
 LABELS = {el["type"]: el["label"] for el in ELEMENTS}
 RENDERERS = {t: render for t in TYPES}

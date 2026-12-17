@@ -5,34 +5,88 @@ import os
 import re
 import time
 import uuid
+from datetime import UTC, datetime, timedelta
 from functools import wraps
-from flask import (Blueprint, render_template, redirect, url_for, request,
-                   flash, send_from_directory, abort, current_app, jsonify, session,
-                   get_flashed_messages, g)
-from flask_login import login_required, current_user
+
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    g,
+    get_flashed_messages,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+    session,
+    url_for,
+)
+from flask_login import current_user, login_required
 from werkzeug.utils import secure_filename
-from datetime import datetime, timedelta
-from .models import (db, User, Meeting, MeetingFile, MeetingSchedule, MeetingScheduleChange, MeetingLibrary, CustomIcon, CustomFont, CustomLayout, FrontendHeroButton,
-                     Post, Story, BlogPost, BlogCategory, BlogTag,
-                     ZoomAccount, ZoomOtpEmail, Location, Library, LibraryItem,
-                     LibraryCategory, MediaItem, NavLink, SiteSetting,
-                     IntergroupAccount, IntergroupOfficer, AccessRequest, ContactSubmission, ContactReply, RecoveryContact, log_recovery_contact, PasswordResetToken,
-                     FrontendNavItem, UrlRedirect, EntitySlugHistory, Page,
-                     FrontendNavColumn, FrontendNavLink, FILE_CATEGORIES,
-                     DAYS_OF_WEEK, INTERGROUP_LIBRARY_NAMES,
-                     BackupTarget, BackupRun, BACKUP_KINDS,
-                     TrustedServantSubscriber, TrustedServantBlast,
-                     CustomForm, FormSubmission)
+
+from .models import (
+    BACKUP_KINDS,
+    DAYS_OF_WEEK,
+    FILE_CATEGORIES,
+    INTERGROUP_LIBRARY_NAMES,
+    AccessRequest,
+    BackupRun,
+    BackupTarget,
+    BlogCategory,
+    BlogPost,
+    BlogTag,
+    ContactReply,
+    ContactSubmission,
+    CustomFont,
+    CustomForm,
+    CustomIcon,
+    CustomLayout,
+    EntitySlugHistory,
+    FormSubmission,
+    FrontendHeroButton,
+    FrontendNavColumn,
+    FrontendNavItem,
+    FrontendNavLink,
+    IntergroupAccount,
+    IntergroupOfficer,
+    Library,
+    LibraryCategory,
+    LibraryItem,
+    Location,
+    MediaItem,
+    Meeting,
+    MeetingFile,
+    MeetingLibrary,
+    MeetingSchedule,
+    MeetingScheduleChange,
+    NavLink,
+    Page,
+    PasswordResetToken,
+    Post,
+    RecoveryContact,
+    SiteSetting,
+    Story,
+    TrustedServantBlast,
+    TrustedServantSubscriber,
+    UrlRedirect,
+    User,
+    ZoomAccount,
+    ZoomOtpEmail,
+    db,
+    log_recovery_contact,
+)
 
 INTERGROUP_DEFAULT_ACCOUNTS = [
-    ('Chair', 'chair@dccma.com'),
-    ('Secretary', 'secretary@dccma.com'),
-    ('Treasurer', 'treasurer@dccma.com'),
-    ('Activities Chair', 'activities@dccma.com'),
-    ('H&I Chair', 'hni@dccma.com'),
-    ('Literature Chair', 'literature@dccma.com'),
-    ('Public Information Chair', 'public@dccma.com'),
-    ('General Inbox', 'info@dccma.com'),
+    ("Chair", "chair@dccma.com"),
+    ("Secretary", "secretary@dccma.com"),
+    ("Treasurer", "treasurer@dccma.com"),
+    ("Activities Chair", "activities@dccma.com"),
+    ("H&I Chair", "hni@dccma.com"),
+    ("Literature Chair", "literature@dccma.com"),
+    ("Public Information Chair", "public@dccma.com"),
+    ("General Inbox", "info@dccma.com"),
 ]
 
 
@@ -43,20 +97,26 @@ def _seed_intergroup_defaults(s):
             db.session.add(IntergroupAccount(role=role, email=email, position=i))
         changed = True
     if not s.ig_webmail_url:
-        s.ig_webmail_url = "https://webmail.dccma.com"; changed = True
+        s.ig_webmail_url = "https://webmail.dccma.com"
+        changed = True
     if not s.ig_incoming_host:
-        s.ig_incoming_host = "imap.dreamhost.com"; changed = True
+        s.ig_incoming_host = "imap.dreamhost.com"
+        changed = True
     if not s.ig_incoming_port:
-        s.ig_incoming_port = "IMAP Port 993"; changed = True
+        s.ig_incoming_port = "IMAP Port 993"
+        changed = True
     if not s.ig_outgoing_host:
-        s.ig_outgoing_host = "smtp.dreamhost.com"; changed = True
+        s.ig_outgoing_host = "smtp.dreamhost.com"
+        changed = True
     if not s.ig_outgoing_port:
-        s.ig_outgoing_port = "SMTP Port 465"; changed = True
+        s.ig_outgoing_port = "SMTP Port 465"
+        changed = True
     if not s.ig_setup_notes:
         s.ig_setup_notes = (
             "Use your entire email address for User Name, e.g. username@example.com\n"
             "Security settings: select SSL/TLS as 'Security Type' and use Normal Password for 'Authentication'."
-        ); changed = True
+        )
+        changed = True
     if changed:
         db.session.commit()
 
@@ -89,14 +149,18 @@ def _dynbg_config_from_form(form, config_field):
     regex + numeric range gates). Returns None when nothing was set
     so the column stores NULL rather than an empty `{}` blob.
     """
-    from . import dynbg as _dynbg
     import json as _json
+
+    from . import dynbg as _dynbg
+
     # The base-key field is the config_field minus the `_config_json`
     # suffix (e.g. bg_dynbg_config_json → bg_dynamic_key). Used to scope
     # per-preset knob validation. Falls back to a couple of known names.
-    _preset_key = (form.get("bg_dynamic_key")
-                   or form.get(config_field.replace("_dynbg_config_json", "_dynamic_key"))
-                   or None)
+    _preset_key = (
+        form.get("bg_dynamic_key")
+        or form.get(config_field.replace("_dynbg_config_json", "_dynamic_key"))
+        or None
+    )
     # Per-preset knobs arrive as one JSON blob (dot size/gap, line
     # angle/thickness, …). Parse defensively — a tampered / malformed
     # value collapses to {} and encode_config drops it.
@@ -119,7 +183,8 @@ def _dynbg_config_from_form(form, config_field):
         animate=False if form.get(f"{config_field}__animate_off") == "1" else True,
         # Per-preset knobs, validated + default-dropped against the
         # active preset's spec inside encode_config.
-        knobs=_knobs, preset_key=_preset_key,
+        knobs=_knobs,
+        preset_key=_preset_key,
         # Legacy single-mode inputs still accepted on the off-chance an
         # older form posts them — encode_config expands them into both
         # modes when no `__modes` blob is present.
@@ -142,9 +207,10 @@ def _get_otp_email():
         db.session.commit()
     return otp
 
+
 MEETING_TYPES = ("in_person", "online", "hybrid")
-from .crypto import encrypt, decrypt
 from . import imgcache
+from .crypto import decrypt, encrypt
 from .safeurl import sanitize_url
 
 # Admin app blueprint: everything mounted under /tspro.
@@ -202,6 +268,7 @@ def _safe_referrer():
         return None
     try:
         from urllib.parse import urlparse
+
         ref_parsed = urlparse(ref)
         host_parsed = urlparse(request.host_url)
     except Exception:
@@ -221,9 +288,12 @@ def _safe_return_url(raw, fallback_endpoint, **endpoint_kwargs):
     character (browsers fold ``/\\`` into ``//``, smuggling a host).
     Anything else falls back to ``url_for(fallback_endpoint)``."""
     val = (raw or "").strip()
-    if (val.startswith("/") and not val.startswith("//")
-            and "\\" not in val
-            and not any(ord(c) < 0x20 for c in val)):
+    if (
+        val.startswith("/")
+        and not val.startswith("//")
+        and "\\" not in val
+        and not any(ord(c) < 0x20 for c in val)
+    ):
         return val
     return url_for(fallback_endpoint, **endpoint_kwargs)
 
@@ -237,6 +307,7 @@ def editor_required(f):
             flash("You don't have permission to do that", "danger")
             return redirect(_safe_referrer() or url_for("main.index"))
         return f(*args, **kwargs)
+
     return wrapper
 
 
@@ -249,6 +320,7 @@ def admin_required(f):
             flash("Admins only", "danger")
             return redirect(_safe_referrer() or url_for("main.index"))
         return f(*args, **kwargs)
+
     return wrapper
 
 
@@ -257,6 +329,7 @@ def meeting_admin_required(f):
     only. Editors keep edit/schedule/attach
     authority on existing meetings via ``editor_required`` elsewhere
     but can't provision new entries or remove them."""
+
     @wraps(f)
     def wrapper(*args, **kwargs):
         if not current_user.is_authenticated:
@@ -265,6 +338,7 @@ def meeting_admin_required(f):
             flash("You don't have permission to do that", "danger")
             return redirect(_safe_referrer() or url_for("main.index"))
         return f(*args, **kwargs)
+
     return wrapper
 
 
@@ -275,6 +349,7 @@ def library_admin_required(f):
     ``_require_can_edit_library`` elsewhere, but provisioning new
     library entries or renaming / re-describing existing ones is
     held back to the trusted-servant tier."""
+
     @wraps(f)
     def wrapper(*args, **kwargs):
         if not current_user.is_authenticated:
@@ -283,9 +358,8 @@ def library_admin_required(f):
             flash("You don't have permission to do that", "danger")
             return redirect(_safe_referrer() or url_for("main.index"))
         return f(*args, **kwargs)
+
     return wrapper
-
-
 
 
 def _require_can_edit_library(library):
@@ -318,9 +392,13 @@ def _attention_counts(*, include_dashboard=False):
     the per-request context processor stays lean — the poller turns it
     on only when the dashboard grid is actually on screen."""
     counts = {
-        "pending_access": 0, "unread_contact": 0, "locked_accounts": 0,
-        "pending_posts": 0, "pending_stories": 0,
-        "pending_recovery_contacts": 0, "recovery_contacts_abuse": 0,
+        "pending_access": 0,
+        "unread_contact": 0,
+        "locked_accounts": 0,
+        "pending_posts": 0,
+        "pending_stories": 0,
+        "pending_recovery_contacts": 0,
+        "recovery_contacts_abuse": 0,
         "notifications": 0,
     }
     if include_dashboard:
@@ -337,41 +415,54 @@ def _attention_counts(*, include_dashboard=False):
     try:
         if is_admin():
             counts["pending_access"] = AccessRequest.query.filter_by(
-                status="pending", is_archived=False).count()
+                status="pending", is_archived=False
+            ).count()
             counts["unread_contact"] = ContactSubmission.query.filter_by(
-                is_read=False, is_archived=False).count()
+                is_read=False, is_archived=False
+            ).count()
             try:
                 from .auth import currently_locked_usernames
+
                 counts["locked_accounts"] = len(currently_locked_usernames())
             except Exception:
                 pass
             try:
                 from . import watchtower as _wt
+
                 counts["recovery_contacts_abuse"] = _wt.recovery_contact_abuse_count()
             except Exception:
                 pass
         # Editor-visible submission chips, each gated by its module toggle.
         if can_edit() and site and getattr(site, "posts_enabled", False):
             counts["pending_posts"] = Post.query.filter(
-                Post.is_pending_review.is_(True),
-                Post.is_archived.is_(False)).count()
+                Post.is_pending_review.is_(True), Post.is_archived.is_(False)
+            ).count()
         if can_edit() and site and getattr(site, "stories_enabled", False):
             counts["pending_stories"] = Story.query.filter(
-                Story.is_pending_review.is_(True),
-                Story.is_archived.is_(False)).count()
+                Story.is_pending_review.is_(True), Story.is_archived.is_(False)
+            ).count()
         if site and getattr(site, "recovery_contacts_enabled", False):
             from .permissions import user_meets_role
-            if user_meets_role(current_user,
-                               getattr(site, "recovery_contacts_required_role", "admin") or "admin"):
+
+            if user_meets_role(
+                current_user, getattr(site, "recovery_contacts_required_role", "admin") or "admin"
+            ):
                 counts["pending_recovery_contacts"] = RecoveryContact.query.filter_by(approved=False).count()
     except Exception:
         # Any DB hiccup leaves the safe all-zero seed in place.
-        for k in ("pending_access", "unread_contact", "locked_accounts",
-                  "pending_posts", "pending_stories",
-                  "pending_recovery_contacts", "recovery_contacts_abuse"):
+        for k in (
+            "pending_access",
+            "unread_contact",
+            "locked_accounts",
+            "pending_posts",
+            "pending_stories",
+            "pending_recovery_contacts",
+            "recovery_contacts_abuse",
+        ):
             counts[k] = 0
     try:
         from . import notifications as _notif
+
         counts["notifications"] = _notif.unread_count(current_user)
     except Exception:
         counts["notifications"] = 0
@@ -381,17 +472,25 @@ def _attention_counts(*, include_dashboard=False):
     # ``submission_roles_csv`` grants them. Always computed (not dashboard-
     # gated) so the chips poll-update on every page.
     try:
-        from .models import CustomForm, FormSubmission
         from sqlalchemy import func as _func
+
+        from .models import CustomForm, FormSubmission
+
         _forms = CustomForm.query.all()
-        _allowed_ids = {cf.id for cf in _forms
-                        if is_admin() or (current_user.role in cf.submission_role_set())}
+        _allowed_ids = {
+            cf.id for cf in _forms if is_admin() or (current_user.role in cf.submission_role_set())
+        }
         if _allowed_ids:
-            for fid, n in (db.session.query(FormSubmission.form_id, _func.count())
-                           .filter(FormSubmission.is_archived.is_(False),
-                                   FormSubmission.is_seen.is_(False),
-                                   FormSubmission.form_id.in_(_allowed_ids))
-                           .group_by(FormSubmission.form_id).all()):
+            for fid, n in (
+                db.session.query(FormSubmission.form_id, _func.count())
+                .filter(
+                    FormSubmission.is_archived.is_(False),
+                    FormSubmission.is_seen.is_(False),
+                    FormSubmission.form_id.in_(_allowed_ids),
+                )
+                .group_by(FormSubmission.form_id)
+                .all()
+            ):
                 counts[f"form_submissions_{fid}"] = n
         # Seed the rest to 0 so the poller can re-hide an emptied inbox.
         for fid in _allowed_ids:
@@ -400,8 +499,7 @@ def _attention_counts(*, include_dashboard=False):
         pass
     if include_dashboard and is_admin():
         try:
-            counts["backups_failed"] = sum(
-                1 for t in BackupTarget.query.all() if t.last_status == "failed")
+            counts["backups_failed"] = sum(1 for t in BackupTarget.query.all() if t.last_status == "failed")
         except Exception:
             pass
         try:
@@ -413,11 +511,17 @@ def _attention_counts(*, include_dashboard=False):
 
 
 # The alert bar (Settings > Alert bar): where it can show, and its tones.
-ALERT_PLACES = (("dashboard", "Dashboard", "Above the dashboard's widgets."),
-                ("top", "Above the top bar", "Across the top of every page."),
-                ("sidebar", "Sidebar footer", "At the foot of the sidebar, above the logo."))
-ALERT_TONES = (("info", "Information", "info"), ("success", "Good news", "check-circle"),
-               ("warning", "Warning", "alert-triangle"), ("danger", "Urgent", "alert-circle"))
+ALERT_PLACES = (
+    ("dashboard", "Dashboard", "Above the dashboard's widgets."),
+    ("top", "Above the top bar", "Across the top of every page."),
+    ("sidebar", "Sidebar footer", "At the foot of the sidebar, above the logo."),
+)
+ALERT_TONES = (
+    ("info", "Information", "info"),
+    ("success", "Good news", "check-circle"),
+    ("warning", "Warning", "alert-triangle"),
+    ("danger", "Urgent", "alert-circle"),
+)
 
 
 def _site_alert(site):
@@ -425,21 +529,29 @@ def _site_alert(site):
     with a message, at least one place, and not past its end."""
     if not (site and site.alert_enabled and (site.alert_message or "").strip()):
         return None
-    places = [p for p in (site.alert_places or "").split(",") if p in dict((k, 1) for k, _l, _h in ALERT_PLACES)]
+    places = [
+        p for p in (site.alert_places or "").split(",") if p in dict((k, 1) for k, _l, _h in ALERT_PLACES)
+    ]
     if not places:
         return None
     if site.alert_until:
         from .timezone import now_local_naive
+
         if now_local_naive(site) >= site.alert_until:
             return None
     tone = site.alert_tone if site.alert_tone in dict((k, 1) for k, _l, _i in ALERT_TONES) else "info"
     details = (site.alert_details or "").strip() if site.alert_details_enabled else ""
-    return {"message": site.alert_message.strip(), "tone": tone, "places": places,
-            "icon": dict((k, i) for k, _l, i in ALERT_TONES)[tone],
-            "title": (site.alert_title or "").strip() or dict((k, l) for k, l, _i in ALERT_TONES)[tone],
-            "details": details,
-            "posted": site.alert_posted_at if site.alert_show_posted else None,
-            "dismissible": bool(site.alert_dismissible), "version": site.alert_version or 0}
+    return {
+        "message": site.alert_message.strip(),
+        "tone": tone,
+        "places": places,
+        "icon": dict((k, i) for k, _l, i in ALERT_TONES)[tone],
+        "title": (site.alert_title or "").strip() or dict((k, l) for k, l, _i in ALERT_TONES)[tone],
+        "details": details,
+        "posted": site.alert_posted_at if site.alert_show_posted else None,
+        "dismissible": bool(site.alert_dismissible),
+        "version": site.alert_version or 0,
+    }
 
 
 @bp.app_context_processor
@@ -475,11 +587,13 @@ def inject_globals():
     try:
         if current_user.is_authenticated and current_user.is_admin():
             from .diskcheck import disk_warning as _disk_warning
+
             disk_warning = _disk_warning(current_app.config.get("DATA_DIR"))
     except Exception:
         disk_warning = None
     try:
         from .models import FrontendSyncPeer
+
         fe_sync_peer = FrontendSyncPeer.query.first()
     except Exception:
         fe_sync_peer = None
@@ -487,22 +601,42 @@ def inject_globals():
         site_alert = _site_alert(site) if current_user.is_authenticated else None
     except Exception:
         site_alert = None
-    return {"CATEGORY_LABELS": CATEGORY_LABELS, "FILE_CATEGORIES": FILE_CATEGORIES,
-            "DAYS_OF_WEEK": DAYS_OF_WEEK, "site": site, "nav_links": nav_links,
-            "fe_sync_peer": fe_sync_peer,
-            "pending_access_count": pending_access_count,
-            "unread_contact_count": unread_contact_count,
-            "locked_accounts_count": locked_accounts_count,
-            "pending_posts_count": pending_posts_count,
-            "pending_stories_count": pending_stories_count,
-            "pending_recovery_contacts_count": pending_recovery_contacts_count,
-            "recovery_contacts_abuse_count": recovery_contacts_abuse_count,
-            "notifications_count": notifications_count, "otp": otp,
-            "disk_warning": disk_warning, "site_alert": site_alert,
-            "ALERT_PLACES": ALERT_PLACES, "ALERT_TONES": ALERT_TONES}
+    return {
+        "CATEGORY_LABELS": CATEGORY_LABELS,
+        "FILE_CATEGORIES": FILE_CATEGORIES,
+        "DAYS_OF_WEEK": DAYS_OF_WEEK,
+        "site": site,
+        "nav_links": nav_links,
+        "fe_sync_peer": fe_sync_peer,
+        "pending_access_count": pending_access_count,
+        "unread_contact_count": unread_contact_count,
+        "locked_accounts_count": locked_accounts_count,
+        "pending_posts_count": pending_posts_count,
+        "pending_stories_count": pending_stories_count,
+        "pending_recovery_contacts_count": pending_recovery_contacts_count,
+        "recovery_contacts_abuse_count": recovery_contacts_abuse_count,
+        "notifications_count": notifications_count,
+        "otp": otp,
+        "disk_warning": disk_warning,
+        "site_alert": site_alert,
+        "ALERT_PLACES": ALERT_PLACES,
+        "ALERT_TONES": ALERT_TONES,
+    }
 
 
-DASHBOARD_WIDGET_KEYS = ("server-metrics", "visitor-metrics", "currently-online", "backups", "release-notes", "meetings", "libraries", "files", "access-requests", "forms", "deletions")
+DASHBOARD_WIDGET_KEYS = (
+    "server-metrics",
+    "visitor-metrics",
+    "currently-online",
+    "backups",
+    "release-notes",
+    "meetings",
+    "libraries",
+    "files",
+    "access-requests",
+    "forms",
+    "deletions",
+)
 
 # Legacy widget keys that have been merged into newer widgets. The
 # dashboard order loader maps these forward so a user who has the old
@@ -523,8 +657,7 @@ _DASHBOARD_WIDGET_ALIASES = {"contact-form": "forms"}
 # the widgets under it. The older fe-status / fe-branding /
 # fe-header-footer widgets were folded into the strip and their
 # fe_dash_show_* columns are no longer read.
-FE_DASHBOARD_WIDGET_KEYS = ("fe-visitor-metrics", "fe-pages", "fe-forms",
-                            "fe-redirects", "fe-navigation")
+FE_DASHBOARD_WIDGET_KEYS = ("fe-visitor-metrics", "fe-pages", "fe-forms", "fe-redirects", "fe-navigation")
 
 ONLINE_WINDOW = timedelta(minutes=5)
 # Idle window — users seen between ONLINE_WINDOW and IDLE_WINDOW are
@@ -610,7 +743,7 @@ def _track_last_seen(response):
     last_seen = getattr(current_user, "last_seen_at", None)
     last_path = getattr(current_user, "last_path", None)
     path = request.path[:500]
-    path_changed = (path != last_path)
+    path_changed = path != last_path
     seen_throttled = last_seen is not None and (now - last_seen) < LAST_SEEN_THROTTLE
     if not path_changed and seen_throttled:
         return response
@@ -622,6 +755,7 @@ def _track_last_seen(response):
         # Touch the open login session too so the User Log's session
         # table reflects the user's freshness without an extra hook.
         from . import activity
+
         activity.touch_session(current_user)
     except Exception:
         db.session.rollback()
@@ -640,17 +774,19 @@ def _online_users():
     now = datetime.utcnow()
     active_cutoff = now - ONLINE_WINDOW
     idle_cutoff = now - IDLE_WINDOW
-    users = (User.query
-             .filter(User.last_seen_at.isnot(None))
-             .filter(User.last_seen_at >= idle_cutoff)
-             .order_by(User.last_seen_at.desc())
-             .all())
+    users = (
+        User.query.filter(User.last_seen_at.isnot(None))
+        .filter(User.last_seen_at >= idle_cutoff)
+        .order_by(User.last_seen_at.desc())
+        .all()
+    )
     active_count = sum(1 for u in users if u.last_seen_at >= active_cutoff)
     return active_count, users
 
 
 def _dashboard_order(user):
     import json
+
     saved = []
     if user and user.dash_order_json:
         try:
@@ -693,6 +829,7 @@ def _forms_widget_data():
     are sorted attention-first so anything needing review floats to
     the top of the widget."""
     from datetime import timedelta as _td
+
     s = _get_site_setting()
     rows = []
     now = datetime.utcnow()
@@ -701,96 +838,104 @@ def _forms_widget_data():
     # deep-links to the Posts admin's Pending tab where the admin can
     # approve / edit / reject each submission inline.
     if s and getattr(s, "posts_enabled", False):
-        pending = (Post.query
-                   .filter(Post.is_pending_review.is_(True),
-                           Post.is_archived.is_(False)).count())
-        recent_pending = (Post.query
-                          .filter(Post.is_pending_review.is_(True),
-                                  Post.is_archived.is_(False),
-                                  Post.submitted_at.isnot(None))
-                          .order_by(Post.submitted_at.desc()).first())
+        pending = Post.query.filter(Post.is_pending_review.is_(True), Post.is_archived.is_(False)).count()
+        recent_pending = (
+            Post.query.filter(
+                Post.is_pending_review.is_(True), Post.is_archived.is_(False), Post.submitted_at.isnot(None)
+            )
+            .order_by(Post.submitted_at.desc())
+            .first()
+        )
         last_at = recent_pending.submitted_at if recent_pending else None
-        rows.append({
-            "key": "submission",
-            "name": "Announcements/Events Form",
-            "subtitle": "Visitor submissions",
-            "icon": "send",
-            "url": url_for("main.posts", show="pending"),
-            "attention": pending,
-            "attention_label": "pending review",
-            "total": (Post.query
-                      .filter(Post.is_pending_review.isnot(None))
-                      .filter(Post.submitted_at.isnot(None)).count()),
-            "last_at": last_at,
-            "enabled": bool(getattr(s, "submission_form_enabled", True)),
-        })
+        rows.append(
+            {
+                "key": "submission",
+                "name": "Announcements/Events Form",
+                "subtitle": "Visitor submissions",
+                "icon": "send",
+                "url": url_for("main.posts", show="pending"),
+                "attention": pending,
+                "attention_label": "pending review",
+                "total": (
+                    Post.query.filter(Post.is_pending_review.isnot(None))
+                    .filter(Post.submitted_at.isnot(None))
+                    .count()
+                ),
+                "last_at": last_at,
+                "enabled": bool(getattr(s, "submission_form_enabled", True)),
+            }
+        )
     # Story submission form — recovery story holding tank. Same
     # shape as the events/announcements row above but pointing at
     # the Stories admin's Pending tab. Gated on the stories module
     # being on so the row doesn't dangle a link to a disabled
     # surface.
     if s and getattr(s, "stories_enabled", False):
-        pending = (Story.query
-                   .filter(Story.is_pending_review.is_(True),
-                           Story.is_archived.is_(False)).count())
-        recent_pending = (Story.query
-                          .filter(Story.is_pending_review.is_(True),
-                                  Story.is_archived.is_(False),
-                                  Story.submitted_at.isnot(None))
-                          .order_by(Story.submitted_at.desc()).first())
+        pending = Story.query.filter(Story.is_pending_review.is_(True), Story.is_archived.is_(False)).count()
+        recent_pending = (
+            Story.query.filter(
+                Story.is_pending_review.is_(True),
+                Story.is_archived.is_(False),
+                Story.submitted_at.isnot(None),
+            )
+            .order_by(Story.submitted_at.desc())
+            .first()
+        )
         last_at = recent_pending.submitted_at if recent_pending else None
-        rows.append({
-            "key": "story",
-            "name": "Story Submission Form",
-            "subtitle": "Recovery stories",
-            "icon": "book-open",
-            "url": url_for("main.stories", show="pending"),
-            "attention": pending,
-            "attention_label": "pending review",
-            "total": (Story.query
-                      .filter(Story.submitted_at.isnot(None)).count()),
-            "last_at": last_at,
-            "enabled": bool(getattr(s, "story_form_enabled", True)),
-        })
+        rows.append(
+            {
+                "key": "story",
+                "name": "Story Submission Form",
+                "subtitle": "Recovery stories",
+                "icon": "book-open",
+                "url": url_for("main.stories", show="pending"),
+                "attention": pending,
+                "attention_label": "pending review",
+                "total": (Story.query.filter(Story.submitted_at.isnot(None)).count()),
+                "last_at": last_at,
+                "enabled": bool(getattr(s, "story_form_enabled", True)),
+            }
+        )
     # Contact form — always listed once SiteSetting exists, since the
     # contact page is portal-wide and not module-gated.
     if s is not None:
-        unread = ContactSubmission.query.filter_by(
-            is_read=False, is_archived=False).count()
+        unread = ContactSubmission.query.filter_by(is_read=False, is_archived=False).count()
         total = ContactSubmission.query.count()
-        last = (ContactSubmission.query
-                .order_by(ContactSubmission.created_at.desc()).first())
-        rows.append({
-            "key": "contact",
-            "name": "Contact Form",
-            "subtitle": "Visitor messages",
-            "icon": "mail",
-            "url": url_for("main.contact_form"),
-            "attention": unread,
-            "attention_label": "unread",
-            "total": total,
-            "last_at": last.created_at if last else None,
-            "enabled": bool(getattr(s, "contact_form_enabled", True)),
-        })
+        last = ContactSubmission.query.order_by(ContactSubmission.created_at.desc()).first()
+        rows.append(
+            {
+                "key": "contact",
+                "name": "Contact Form",
+                "subtitle": "Visitor messages",
+                "icon": "mail",
+                "url": url_for("main.contact_form"),
+                "attention": unread,
+                "attention_label": "unread",
+                "total": total,
+                "last_at": last.created_at if last else None,
+                "enabled": bool(getattr(s, "contact_form_enabled", True)),
+            }
+        )
     # Recovery Contacts — directory entries awaiting approval. Only listed when
     # the module is enabled; attention = entries still pending review.
     if s is not None and getattr(s, "recovery_contacts_enabled", False):
         pending = RecoveryContact.query.filter_by(approved=False).count()
         total = RecoveryContact.query.count()
-        last = (RecoveryContact.query
-                .order_by(RecoveryContact.created_at.desc()).first())
-        rows.append({
-            "key": "recovery_contacts",
-            "name": "Recovery Contacts",
-            "subtitle": "Directory entries",
-            "icon": "phone",
-            "url": url_for("main.recovery_contacts"),
-            "attention": pending,
-            "attention_label": "pending review",
-            "total": total,
-            "last_at": last.created_at if last else None,
-            "enabled": True,
-        })
+        last = RecoveryContact.query.order_by(RecoveryContact.created_at.desc()).first()
+        rows.append(
+            {
+                "key": "recovery_contacts",
+                "name": "Recovery Contacts",
+                "subtitle": "Directory entries",
+                "icon": "phone",
+                "url": url_for("main.recovery_contacts"),
+                "attention": pending,
+                "attention_label": "pending review",
+                "total": total,
+                "last_at": last.created_at if last else None,
+                "enabled": True,
+            }
+        )
     # Every CustomForm row. New custom forms surface here automatically;
     # the link routes through the form-submissions index pre-filtered to
     # that form so the operator lands directly on its submissions.
@@ -799,38 +944,40 @@ def _forms_widget_data():
     except Exception:  # noqa: BLE001
         custom_forms = []
     for cf in custom_forms:
-        total = (FormSubmission.query
-                 .filter_by(form_id=cf.id).count())
+        total = FormSubmission.query.filter_by(form_id=cf.id).count()
         # "Attention" = un-archived, un-seen submissions (the same "new"
         # count the sidebar chip uses). Opening a submission's detail view
         # marks it seen and drops it from this count; archiving also clears
         # it. Lifetime total still shows alongside.
-        new_count = (FormSubmission.query
-                     .filter(FormSubmission.form_id == cf.id,
-                             FormSubmission.is_archived.is_(False),
-                             FormSubmission.is_seen.is_(False)).count())
-        last = (FormSubmission.query
-                .filter_by(form_id=cf.id)
-                .order_by(FormSubmission.created_at.desc()).first())
-        rows.append({
-            "key": f"custom:{cf.id}",
-            "name": cf.title or cf.slug,
-            "subtitle": "Custom form",
-            "icon": "file-text",
-            "url": url_for("main.frontend_form_submissions", form=cf.id),
-            "attention": new_count,
-            "attention_label": "new",
-            "total": total,
-            "last_at": last.created_at if last else None,
-            "enabled": bool(cf.enabled),
-        })
+        new_count = FormSubmission.query.filter(
+            FormSubmission.form_id == cf.id,
+            FormSubmission.is_archived.is_(False),
+            FormSubmission.is_seen.is_(False),
+        ).count()
+        last = (
+            FormSubmission.query.filter_by(form_id=cf.id).order_by(FormSubmission.created_at.desc()).first()
+        )
+        rows.append(
+            {
+                "key": f"custom:{cf.id}",
+                "name": cf.title or cf.slug,
+                "subtitle": "Custom form",
+                "icon": "file-text",
+                "url": url_for("main.frontend_form_submissions", form=cf.id),
+                "attention": new_count,
+                "attention_label": "new",
+                "total": total,
+                "last_at": last.created_at if last else None,
+                "enabled": bool(cf.enabled),
+            }
+        )
     total_attention = sum(r["attention"] for r in rows)
     total_submissions = sum(r["total"] for r in rows)
     # Attention-first sort with most recent activity as the tiebreaker
     # so the widget reads top-down as a to-do list.
-    rows.sort(key=lambda r: (-r["attention"],
-                             -(r["last_at"].timestamp() if r["last_at"] else 0),
-                             r["name"].lower()))
+    rows.sort(
+        key=lambda r: (-r["attention"], -(r["last_at"].timestamp() if r["last_at"] else 0), r["name"].lower())
+    )
     return rows, total_attention, total_submissions
 
 
@@ -842,6 +989,7 @@ def _fe_dashboard_order(user):
     appended in the default order so they show up rather than
     silently being hidden."""
     import json
+
     saved = []
     if user and user.fe_dash_order_json:
         try:
@@ -865,9 +1013,11 @@ def index():
     # Mirror the /libraries page: exclude Intergroup-flagged libraries
     # from the dashboard widget. They're surfaced through the dedicated
     # Intergroup sidebar subsection, not the general Libraries module.
-    libraries = (Library.query
-                 .filter(Library.is_intergroup == False)  # noqa: E712
-                 .order_by(Library.name).all())
+    libraries = (
+        Library.query.filter(Library.is_intergroup == False)  # noqa: E712
+        .order_by(Library.name)
+        .all()
+    )
     recent_files = MediaItem.query.order_by(MediaItem.created_at.desc()).limit(6).all()
     access_requests = []
     online_count = 0
@@ -888,10 +1038,12 @@ def index():
     trusted_servants_enabled = bool(site and getattr(site, "trusted_servants_enabled", False))
     trusted_servants_subscription = None
     if current_user.is_admin():
-        access_requests = (AccessRequest.query
-                           .filter_by(status="pending", is_archived=False)
-                           .order_by(AccessRequest.created_at.desc())
-                           .limit(6).all())
+        access_requests = (
+            AccessRequest.query.filter_by(status="pending", is_archived=False)
+            .order_by(AccessRequest.created_at.desc())
+            .limit(6)
+            .all()
+        )
         # _online_users() now returns the full idle-window list
         # (1 hour) with active_count counting just the within-5-min
         # subset. The dashboard's server-metrics tile tooltip lists
@@ -904,28 +1056,34 @@ def index():
         # Mirror the /api/online-users filter: only other people whose
         # current page is a backend ("/tspro") page — public Web
         # Frontend visits never appear in this admin widget.
-        online_users = [u for u in _online_full
-                        if u.id != current_user.id
-                        and u.last_seen_at >= active_cutoff
-                        and (u.last_path or "").startswith("/tspro")]
+        online_users = [
+            u
+            for u in _online_full
+            if u.id != current_user.id
+            and u.last_seen_at >= active_cutoff
+            and (u.last_path or "").startswith("/tspro")
+        ]
         online_count = len(online_users)
         from sqlalchemy import func as _sa_func
+
         from .auth import currently_locked_usernames, user_lockout_expires_in
+
         locked_set = currently_locked_usernames()
         if locked_set:
             for u in User.query.filter(_sa_func.lower(User.username).in_(locked_set)).all():
-                locked_accounts.append({
-                    "id": u.id,
-                    "username": u.username,
-                    "expires_in_minutes": (user_lockout_expires_in(u.username) // 60) + 1,
-                })
+                locked_accounts.append(
+                    {
+                        "id": u.id,
+                        "username": u.username,
+                        "expires_in_minutes": (user_lockout_expires_in(u.username) // 60) + 1,
+                    }
+                )
         # Most recent deletions across the portal — drives the new
         # admin-only Recent Deletions widget. Capped at 6 so the
         # widget stays compact; the full list lives at /delete-log.
         from .models import DeletedFile as _DF
-        recent_deletions = (_DF.query
-                            .order_by(_DF.deleted_at.desc())
-                            .limit(6).all())
+
+        recent_deletions = _DF.query.order_by(_DF.deleted_at.desc()).limit(6).all()
         # Visitor-metrics widget — top-line summary + 14-day sparkline
         # for the public frontend. Defensive: a brand-new install with
         # zero VisitorEvent rows still renders the widget (showing
@@ -933,6 +1091,7 @@ def index():
         # visible from the very first page load.
         try:
             from . import visitor_metrics as _vm
+
             visitor_summary = _vm.summary(days=30)
             visitor_sparkline = _vm.sparkline_views(days=14)
         except Exception:  # noqa: BLE001
@@ -950,10 +1109,9 @@ def index():
             paused_count = sum(1 for t in targets_all if not t.enabled)
             enabled_targets = [t for t in targets_all if t.enabled and t.next_run_at]
             next_run = min((t.next_run_at for t in enabled_targets), default=None)
-            last_ok_run = (BackupRun.query
-                           .filter_by(status="ok")
-                           .order_by(BackupRun.finished_at.desc())
-                           .first())
+            last_ok_run = (
+                BackupRun.query.filter_by(status="ok").order_by(BackupRun.finished_at.desc()).first()
+            )
             backup_summary = {
                 "total": len(targets_all),
                 "ok": ok_count,
@@ -964,9 +1122,7 @@ def index():
                 "last_ok_at": last_ok_run.finished_at if last_ok_run else None,
                 "last_ok_target": last_ok_run.target.name if (last_ok_run and last_ok_run.target) else None,
             }
-            backup_recent_runs = (BackupRun.query
-                                  .order_by(BackupRun.started_at.desc())
-                                  .limit(4).all())
+            backup_recent_runs = BackupRun.query.order_by(BackupRun.started_at.desc()).limit(4).all()
         except Exception:  # noqa: BLE001
             backup_summary = None
             backup_recent_runs = []
@@ -983,21 +1139,27 @@ def index():
         except Exception:  # noqa: BLE001
             forms_widget_rows, forms_widget_attention, forms_widget_total = [], 0, 0
     dashboard_order = _dashboard_order(current_user)
-    return render_template("index.html", meetings=meetings, libraries=libraries,
-                           recent_files=recent_files, access_requests=access_requests,
-                           online_count=online_count, online_users=online_users,
-                           locked_accounts=locked_accounts,
-                           recent_deletions=recent_deletions,
-                           visitor_summary=visitor_summary,
-                           visitor_sparkline=visitor_sparkline,
-                           backup_summary=backup_summary,
-                           backup_recent_runs=backup_recent_runs,
-                           trusted_servants_enabled=trusted_servants_enabled,
-                           trusted_servants_subscription=trusted_servants_subscription,
-                           forms_widget_rows=forms_widget_rows,
-                           forms_widget_attention=forms_widget_attention,
-                           forms_widget_total=forms_widget_total,
-                           dashboard_order=dashboard_order)
+    return render_template(
+        "index.html",
+        meetings=meetings,
+        libraries=libraries,
+        recent_files=recent_files,
+        access_requests=access_requests,
+        online_count=online_count,
+        online_users=online_users,
+        locked_accounts=locked_accounts,
+        recent_deletions=recent_deletions,
+        visitor_summary=visitor_summary,
+        visitor_sparkline=visitor_sparkline,
+        backup_summary=backup_summary,
+        backup_recent_runs=backup_recent_runs,
+        trusted_servants_enabled=trusted_servants_enabled,
+        trusted_servants_subscription=trusted_servants_subscription,
+        forms_widget_rows=forms_widget_rows,
+        forms_widget_attention=forms_widget_attention,
+        forms_widget_total=forms_widget_total,
+        dashboard_order=dashboard_order,
+    )
 
 
 @bp.route("/dashboard/customize", methods=["POST"])
@@ -1025,13 +1187,15 @@ def dashboard_customize():
 @admin_required
 def api_server_metrics():
     from .metrics import snapshot
+
     return jsonify(snapshot(current_app.config.get("DATA_DIR")))
 
 
 @bp.route("/api/version")
 @login_required
 def api_version():
-    from .version import __version__, __build_id__
+    from .version import __build_id__, __version__
+
     return jsonify(version=__version__, build_id=__build_id__)
 
 
@@ -1040,8 +1204,10 @@ def api_version():
 def api_updates():
     """Settings > About, Check for updates: the newer release, or null."""
     import requests
+
     from . import updates
     from .version import __version__
+
     try:
         return jsonify(newer=updates.check(__version__))
     except (requests.RequestException, ValueError):
@@ -1063,28 +1229,31 @@ def api_online_users():
     # out to the frontend falls off the list until they return.
     # Recompute the active count AFTER the filter so the header tally
     # matches what's visible.
-    users = [u for u in users
-             if u.id != current_user.id
-             and (u.last_path or "").startswith("/tspro")]
+    users = [u for u in users if u.id != current_user.id and (u.last_path or "").startswith("/tspro")]
     active_cutoff = datetime.utcnow() - ONLINE_WINDOW
     count = sum(1 for u in users if u.last_seen_at >= active_cutoff)
-    return jsonify(count=count, users=[
-        {"id": u.id,
-         "username": u.username,
-         "name": (u.name or "").strip(),
-         "email": u.email or "",
-         "role": u.role,
-         "last_seen_at": u.last_seen_at.isoformat() + "Z" if u.last_seen_at else None,
-         "last_endpoint": u.last_endpoint or "",
-         "last_path": u.last_path or "",
-         "location_label": _endpoint_label(u.last_endpoint, u.last_path),
-         "is_self": False,  # filtered out above; kept for client back-compat
-         # is_idle = on the list (within IDLE_WINDOW) but past
-         # ONLINE_WINDOW. Widget greys these out + shows
-         # "no activity in Xm" instead of the active "Xs ago" stamp.
-         "is_idle": u.last_seen_at < active_cutoff}
-        for u in users
-    ])
+    return jsonify(
+        count=count,
+        users=[
+            {
+                "id": u.id,
+                "username": u.username,
+                "name": (u.name or "").strip(),
+                "email": u.email or "",
+                "role": u.role,
+                "last_seen_at": u.last_seen_at.isoformat() + "Z" if u.last_seen_at else None,
+                "last_endpoint": u.last_endpoint or "",
+                "last_path": u.last_path or "",
+                "location_label": _endpoint_label(u.last_endpoint, u.last_path),
+                "is_self": False,  # filtered out above; kept for client back-compat
+                # is_idle = on the list (within IDLE_WINDOW) but past
+                # ONLINE_WINDOW. Widget greys these out + shows
+                # "no activity in Xm" instead of the active "Xs ago" stamp.
+                "is_idle": u.last_seen_at < active_cutoff,
+            }
+            for u in users
+        ],
+    )
 
 
 # Friendly labels for the most common navigation endpoints so the
@@ -1092,39 +1261,39 @@ def api_online_users():
 # instead of raw paths. Falls back to a tidied path when the endpoint
 # isn't in the table.
 _ENDPOINT_LABELS = {
-    "main.index":              "Dashboard",
-    "main.meetings":           "Meetings",
-    "main.meeting_detail":     "Meeting detail",
-    "main.meeting_new":        "Creating a meeting",
-    "main.libraries":          "Libraries",
-    "main.library_detail":     "Library detail",
-    "main.library_new":        "Creating a library",
+    "main.index": "Dashboard",
+    "main.meetings": "Meetings",
+    "main.meeting_detail": "Meeting detail",
+    "main.meeting_new": "Creating a meeting",
+    "main.libraries": "Libraries",
+    "main.library_detail": "Library detail",
+    "main.library_new": "Creating a library",
     "main.intergroup_library_detail": "Intergroup library",
-    "main.library_item_view":  "Library item detail",
-    "main.library_item_new":   "Adding a library item",
-    "main.intergroup":         "Intergroup",
-    "main.zoom_tech":          "Zoom Tech",
-    "main.zoom_accounts":      "Zoom Accounts",
-    "main.posts":              "Announcements & Events",
-    "main.post_new":           "Composing a post",
-    "main.post_edit":          "Editing a post",
-    "main.stories":            "Stories",
-    "main.story_new":          "Composing a story",
-    "main.story_edit":         "Editing a story",
-    "main.wp_import_start":    "WordPress importer",
-    "main.wp_import_map":      "WordPress importer · Map",
-    "main.wp_import_fields":   "WordPress importer · Fields",
-    "main.wp_import_dry_run":  "WordPress importer · Preview",
-    "main.media":              "File browser",
-    "main.locations":          "Meeting locations",
-    "main.watchtower":         "Watchtower",
+    "main.library_item_view": "Library item detail",
+    "main.library_item_new": "Adding a library item",
+    "main.intergroup": "Intergroup",
+    "main.zoom_tech": "Zoom Tech",
+    "main.zoom_accounts": "Zoom Accounts",
+    "main.posts": "Announcements & Events",
+    "main.post_new": "Composing a post",
+    "main.post_edit": "Editing a post",
+    "main.stories": "Stories",
+    "main.story_new": "Composing a story",
+    "main.story_edit": "Editing a story",
+    "main.wp_import_start": "WordPress importer",
+    "main.wp_import_map": "WordPress importer · Map",
+    "main.wp_import_fields": "WordPress importer · Fields",
+    "main.wp_import_dry_run": "WordPress importer · Preview",
+    "main.media": "File browser",
+    "main.locations": "Meeting locations",
+    "main.watchtower": "Watchtower",
     "main.watchtower_visitors": "Watchtower · Visitors",
-    "main.watchtower_access":  "Watchtower · Access",
+    "main.watchtower_access": "Watchtower · Access",
     "main.watchtower_deletes": "Watchtower · Deletes",
     "main.watchtower_requests": "Watchtower · Requests",
     "main.watchtower_not_found": "Watchtower · 404s",
     "main.frontend_dashboard": "Web Frontend",
-    "auth.users":              "Settings → Users",
+    "auth.users": "Settings → Users",
 }
 
 
@@ -1139,7 +1308,7 @@ def _endpoint_label(endpoint, path):
     # fallback on routes the lookup table hasn't covered.
     stub = path
     if stub.startswith("/tspro"):
-        stub = stub[len("/tspro"):] or "/"
+        stub = stub[len("/tspro") :] or "/"
     return stub
 
 
@@ -1163,7 +1332,8 @@ def _search_sections(tokens, per_section):
     ``_ts`` (epoch seconds of the
     row's last-touched timestamp, 0 when none — used by the full page's
     "Recently updated" sort), and the section carries a ``type``."""
-    from sqlalchemy import or_, and_, func as _sa_func
+    from sqlalchemy import and_, or_
+    from sqlalchemy import func as _sa_func
 
     PER_SECTION = per_section
 
@@ -1189,52 +1359,70 @@ def _search_sections(tokens, per_section):
     sections = []
 
     # --- Meetings -----------------------------------------------------------
-    meetings = (Meeting.query
-                .filter(_match([Meeting.name, Meeting.description,
-                                Meeting.location]))
-                .order_by(Meeting.name)
-                .limit(PER_SECTION).all())
+    meetings = (
+        Meeting.query.filter(_match([Meeting.name, Meeting.description, Meeting.location]))
+        .order_by(Meeting.name)
+        .limit(PER_SECTION)
+        .all()
+    )
     if meetings:
-        sections.append({
-            "type": "meeting",
-            "label": "Meetings",
-            "icon": "calendar",
-            "items": [{
-                "label": m.name,
-                "snippet": (m.location or m.description or "").strip()[:140],
-                "url": url_for("main.meeting_detail", slug=m.public_slug),
+        sections.append(
+            {
+                "type": "meeting",
+                "label": "Meetings",
                 "icon": "calendar",
-                "_ts": _ts_of(m),
-            } for m in meetings],
-        })
+                "items": [
+                    {
+                        "label": m.name,
+                        "snippet": (m.location or m.description or "").strip()[:140],
+                        "url": url_for("main.meeting_detail", slug=m.public_slug),
+                        "icon": "calendar",
+                        "_ts": _ts_of(m),
+                    }
+                    for m in meetings
+                ],
+            }
+        )
 
     # --- Libraries ----------------------------------------------------------
-    libraries = (Library.query
-                 .filter(_match([Library.name, Library.description]))
-                 .order_by(Library.name)
-                 .limit(PER_SECTION).all())
+    libraries = (
+        Library.query.filter(_match([Library.name, Library.description]))
+        .order_by(Library.name)
+        .limit(PER_SECTION)
+        .all()
+    )
     if libraries:
-        sections.append({
-            "type": "library",
-            "label": "Libraries",
-            "icon": "book",
-            "items": [{
-                "label": l.name,
-                "snippet": (l.description or "").strip()[:140] or "Library",
-                "url": (url_for("main.intergroup_library_detail", slug=l.public_slug)
-                        if l.is_intergroup
-                        else url_for("main.library_detail", slug=l.public_slug)),
+        sections.append(
+            {
+                "type": "library",
+                "label": "Libraries",
                 "icon": "book",
-                "_ts": _ts_of(l),
-            } for l in libraries],
-        })
+                "items": [
+                    {
+                        "label": l.name,
+                        "snippet": (l.description or "").strip()[:140] or "Library",
+                        "url": (
+                            url_for("main.intergroup_library_detail", slug=l.public_slug)
+                            if l.is_intergroup
+                            else url_for("main.library_detail", slug=l.public_slug)
+                        ),
+                        "icon": "book",
+                        "_ts": _ts_of(l),
+                    }
+                    for l in libraries
+                ],
+            }
+        )
 
     # --- Library items (Reading rows) --------------------------------------
-    items = (LibraryItem.query
-             .filter(_match([LibraryItem.title, LibraryItem.body,
-                             LibraryItem.original_filename, LibraryItem.url]))
-             .order_by(LibraryItem.created_at.desc())
-             .limit(PER_SECTION).all())
+    items = (
+        LibraryItem.query.filter(
+            _match([LibraryItem.title, LibraryItem.body, LibraryItem.original_filename, LibraryItem.url])
+        )
+        .order_by(LibraryItem.created_at.desc())
+        .limit(PER_SECTION)
+        .all()
+    )
     # Filter out items whose library the current user can't see
     # (Intergroup libraries restricted to admins / IG members). The
     # gate is identical to ``can_edit_library`` minus the editor
@@ -1247,44 +1435,72 @@ def _search_sections(tokens, per_section):
             continue
         visible_items.append(it)
     if visible_items:
-        sections.append({
-            "type": "library_item",
-            "label": "Library files",
-            "icon": "file-text",
-            "items": [{
-                "label": it.title,
-                "snippet": ((it.library.name + " · ") if it.library else "")
-                           + (it.original_filename or (it.body or "")[:120]),
-                "url": (url_for("main.intergroup_library_detail", slug=it.library.public_slug)
-                        if (it.library and it.library.is_intergroup)
-                        else url_for("main.library_detail", slug=it.library.public_slug)) if it.library else "#",
+        sections.append(
+            {
+                "type": "library_item",
+                "label": "Library files",
                 "icon": "file-text",
-                "_ts": _ts_of(it),
-            } for it in visible_items],
-        })
+                "items": [
+                    {
+                        "label": it.title,
+                        "snippet": ((it.library.name + " · ") if it.library else "")
+                        + (it.original_filename or (it.body or "")[:120]),
+                        "url": (
+                            url_for("main.intergroup_library_detail", slug=it.library.public_slug)
+                            if (it.library and it.library.is_intergroup)
+                            else url_for("main.library_detail", slug=it.library.public_slug)
+                        )
+                        if it.library
+                        else "#",
+                        "icon": "file-text",
+                        "_ts": _ts_of(it),
+                    }
+                    for it in visible_items
+                ],
+            }
+        )
 
     # --- Meeting attachments (MeetingFile) ----------------------------------
-    mfiles = (MeetingFile.query
-              .filter(_match([MeetingFile.title, MeetingFile.description,
-                              MeetingFile.original_filename, MeetingFile.url,
-                              MeetingFile.body]))
-              .order_by(MeetingFile.created_at.desc())
-              .limit(PER_SECTION).all())
+    mfiles = (
+        MeetingFile.query.filter(
+            _match(
+                [
+                    MeetingFile.title,
+                    MeetingFile.description,
+                    MeetingFile.original_filename,
+                    MeetingFile.url,
+                    MeetingFile.body,
+                ]
+            )
+        )
+        .order_by(MeetingFile.created_at.desc())
+        .limit(PER_SECTION)
+        .all()
+    )
     if mfiles:
-        sections.append({
-            "type": "meeting_file",
-            "label": "Meeting attachments",
-            "icon": "file",
-            "items": [{
-                "label": f.title,
-                "snippet": ((f.meeting.name + " · " + f.category.replace('_', ' '))
-                            if f.meeting else "Meeting attachment"),
-                "url": (url_for("main.meeting_detail", slug=f.meeting.public_slug)
-                        + f"#{f.category}") if f.meeting else "#",
+        sections.append(
+            {
+                "type": "meeting_file",
+                "label": "Meeting attachments",
                 "icon": "file",
-                "_ts": _ts_of(f),
-            } for f in mfiles],
-        })
+                "items": [
+                    {
+                        "label": f.title,
+                        "snippet": (
+                            (f.meeting.name + " · " + f.category.replace("_", " "))
+                            if f.meeting
+                            else "Meeting attachment"
+                        ),
+                        "url": (url_for("main.meeting_detail", slug=f.meeting.public_slug) + f"#{f.category}")
+                        if f.meeting
+                        else "#",
+                        "icon": "file",
+                        "_ts": _ts_of(f),
+                    }
+                    for f in mfiles
+                ],
+            }
+        )
 
     # --- Content state/trim helpers (shared by posts/stories/blog) ---------
     def _state_label(obj):
@@ -1313,12 +1529,14 @@ def _search_sections(tokens, per_section):
     # --- Posts (announcements & events) — all states, exhaustive -----------
     s = _get_site_setting()
     if s and s.posts_enabled:
-        posts = (Post.query
-                 .filter(_match([Post.title, Post.summary, Post.body,
-                                 Post.location_name]))
-                 .order_by(Post.updated_at.desc())
-                 .limit(PER_SECTION).all())
+        posts = (
+            Post.query.filter(_match([Post.title, Post.summary, Post.body, Post.location_name]))
+            .order_by(Post.updated_at.desc())
+            .limit(PER_SECTION)
+            .all()
+        )
         if posts:
+
             def _post_kind(p):
                 k = []
                 if p.is_announcement:
@@ -1326,160 +1544,211 @@ def _search_sections(tokens, per_section):
                 if p.is_event:
                     k.append("Event")
                 return " / ".join(k) or "Post"
-            sections.append({
-                "type": "post",
-                "label": "Announcements & events",
-                "icon": "megaphone",
-                "items": [{
-                    "label": p.title,
-                    "snippet": f"{_post_kind(p)} · {_state_label(p)}"
-                               + (f" · {_trim(p.summary or p.body)}" if (p.summary or p.body) else ""),
-                    "date": _post_date(p),
-                    "url": url_for("main.post_edit", pid=p.id),
+
+            sections.append(
+                {
+                    "type": "post",
+                    "label": "Announcements & events",
                     "icon": "megaphone",
-                    "_ts": _ts_of(p),
-                } for p in posts],
-            })
+                    "items": [
+                        {
+                            "label": p.title,
+                            "snippet": f"{_post_kind(p)} · {_state_label(p)}"
+                            + (f" · {_trim(p.summary or p.body)}" if (p.summary or p.body) else ""),
+                            "date": _post_date(p),
+                            "url": url_for("main.post_edit", pid=p.id),
+                            "icon": "megaphone",
+                            "_ts": _ts_of(p),
+                        }
+                        for p in posts
+                    ],
+                }
+            )
 
     # --- Stories (editors+, module enabled) — all states -------------------
     if s and getattr(s, "stories_enabled", False) and current_user.can_edit():
-        stories = (Story.query
-                   .filter(_match([Story.title, Story.summary, Story.body,
-                                   Story.author_name]))
-                   .order_by(Story.updated_at.desc())
-                   .limit(PER_SECTION).all())
+        stories = (
+            Story.query.filter(_match([Story.title, Story.summary, Story.body, Story.author_name]))
+            .order_by(Story.updated_at.desc())
+            .limit(PER_SECTION)
+            .all()
+        )
         if stories:
-            sections.append({
-                "type": "story",
-                "label": "Stories",
-                "icon": "book-open",
-                "items": [{
-                    "label": st.title or "(untitled story)",
-                    "snippet": _state_label(st)
-                               + (f" · {st.author_name}" if st.author_name else ""),
-                    "date": ("Posted " + _day(st.display_posted)) if st.display_posted else "",
-                    "url": url_for("main.story_edit", sid=st.id),
+            sections.append(
+                {
+                    "type": "story",
+                    "label": "Stories",
                     "icon": "book-open",
-                    "_ts": _ts_of(st),
-                } for st in stories],
-            })
+                    "items": [
+                        {
+                            "label": st.title or "(untitled story)",
+                            "snippet": _state_label(st) + (f" · {st.author_name}" if st.author_name else ""),
+                            "date": ("Posted " + _day(st.display_posted)) if st.display_posted else "",
+                            "url": url_for("main.story_edit", sid=st.id),
+                            "icon": "book-open",
+                            "_ts": _ts_of(st),
+                        }
+                        for st in stories
+                    ],
+                }
+            )
 
     # --- Blog posts (editors+, module enabled) — all states ----------------
     if s and getattr(s, "blog_enabled", False) and current_user.can_edit():
-        blogs = (BlogPost.query
-                 .filter(_match([BlogPost.title, BlogPost.summary, BlogPost.body,
-                                 BlogPost.author_name]))
-                 .order_by(BlogPost.updated_at.desc())
-                 .limit(PER_SECTION).all())
+        blogs = (
+            BlogPost.query.filter(
+                _match([BlogPost.title, BlogPost.summary, BlogPost.body, BlogPost.author_name])
+            )
+            .order_by(BlogPost.updated_at.desc())
+            .limit(PER_SECTION)
+            .all()
+        )
         if blogs:
-            sections.append({
-                "type": "blog",
-                "label": "Blog posts",
-                "icon": "rss",
-                "items": [{
-                    "label": b.title or "(untitled)",
-                    "snippet": _state_label(b)
-                               + (f" · {_trim(b.summary or b.body)}" if (b.summary or b.body) else ""),
-                    "date": ("Posted " + _day(b.display_posted)) if b.display_posted else "",
-                    "url": url_for("main.blog_edit", bid=b.id),
+            sections.append(
+                {
+                    "type": "blog",
+                    "label": "Blog posts",
                     "icon": "rss",
-                    "_ts": _ts_of(b),
-                } for b in blogs],
-            })
+                    "items": [
+                        {
+                            "label": b.title or "(untitled)",
+                            "snippet": _state_label(b)
+                            + (f" · {_trim(b.summary or b.body)}" if (b.summary or b.body) else ""),
+                            "date": ("Posted " + _day(b.display_posted)) if b.display_posted else "",
+                            "url": url_for("main.blog_edit", bid=b.id),
+                            "icon": "rss",
+                            "_ts": _ts_of(b),
+                        }
+                        for b in blogs
+                    ],
+                }
+            )
 
     # --- Media files (the File Browser) ------------------------------------
-    media = (MediaItem.query
-             .filter(_match([MediaItem.original_filename]))
-             .order_by(MediaItem.created_at.desc())
-             .limit(PER_SECTION).all())
+    media = (
+        MediaItem.query.filter(_match([MediaItem.original_filename]))
+        .order_by(MediaItem.created_at.desc())
+        .limit(PER_SECTION)
+        .all()
+    )
     # Mirror the media_list filter — non-admin users don't see the
     # featured images attached to pending-review submissions in the
     # global search either.
     if not current_user.is_admin():
-        pending_uploads = {p.featured_image_filename for p in
-                           Post.query.filter(Post.is_pending_review.is_(True),
-                                             Post.featured_image_filename.isnot(None)).all()
-                           if p.featured_image_filename}
+        pending_uploads = {
+            p.featured_image_filename
+            for p in Post.query.filter(
+                Post.is_pending_review.is_(True), Post.featured_image_filename.isnot(None)
+            ).all()
+            if p.featured_image_filename
+        }
         if pending_uploads:
             media = [m for m in media if m.stored_filename not in pending_uploads]
     if media:
-        sections.append({
-            "type": "media",
-            "label": "Files",
-            "icon": "folder",
-            "items": [{
-                "label": m.original_filename or m.stored_filename,
-                "snippet": (m.mime_type or "File"),
-                "url": url_for("main.media_file", mid=m.id),
+        sections.append(
+            {
+                "type": "media",
+                "label": "Files",
                 "icon": "folder",
-                "_ts": _ts_of(m),
-            } for m in media],
-        })
+                "items": [
+                    {
+                        "label": m.original_filename or m.stored_filename,
+                        "snippet": (m.mime_type or "File"),
+                        "url": url_for("main.media_file", mid=m.id),
+                        "icon": "folder",
+                        "_ts": _ts_of(m),
+                    }
+                    for m in media
+                ],
+            }
+        )
 
     # --- Locations ----------------------------------------------------------
-    locs = (Location.query
-            .filter(_match([Location.name, Location.address]))
-            .order_by(Location.name)
-            .limit(PER_SECTION).all())
+    locs = (
+        Location.query.filter(_match([Location.name, Location.address]))
+        .order_by(Location.name)
+        .limit(PER_SECTION)
+        .all()
+    )
     if locs:
-        sections.append({
-            "type": "location",
-            "label": "Locations",
-            "icon": "map-pin",
-            "items": [{
-                "label": l.name,
-                "snippet": (l.address or "").strip()[:140] or "Meeting location",
-                "url": url_for("main.locations"),
+        sections.append(
+            {
+                "type": "location",
+                "label": "Locations",
                 "icon": "map-pin",
-                "_ts": _ts_of(l),
-            } for l in locs],
-        })
+                "items": [
+                    {
+                        "label": l.name,
+                        "snippet": (l.address or "").strip()[:140] or "Meeting location",
+                        "url": url_for("main.locations"),
+                        "icon": "map-pin",
+                        "_ts": _ts_of(l),
+                    }
+                    for l in locs
+                ],
+            }
+        )
 
     # --- Users (admin-only) -------------------------------------------------
     if current_user.is_admin():
-        users = (User.query
-                 .filter(_match([User.username, User.email]))
-                 .order_by(User.username)
-                 .limit(PER_SECTION).all())
+        users = (
+            User.query.filter(_match([User.username, User.email]))
+            .order_by(User.username)
+            .limit(PER_SECTION)
+            .all()
+        )
         if users:
-            sections.append({
-                "type": "user",
-                "label": "Users",
-                "icon": "user",
-                "items": [{
-                    "label": u.username,
-                    "snippet": (u.email or "") + " · " + u.role.replace("_", " "),
-                    "url": url_for("main.watchtower_access") + "?user_id=" + str(u.id),
+            sections.append(
+                {
+                    "type": "user",
+                    "label": "Users",
                     "icon": "user",
-                    "_ts": _ts_of(u),
-                } for u in users],
-            })
+                    "items": [
+                        {
+                            "label": u.username,
+                            "snippet": (u.email or "") + " · " + u.role.replace("_", " "),
+                            "url": url_for("main.watchtower_access") + "?user_id=" + str(u.id),
+                            "icon": "user",
+                            "_ts": _ts_of(u),
+                        }
+                        for u in users
+                    ],
+                }
+            )
 
     # --- Frontend pages (page builder) — frontend editors only -------------
     if current_user.can_edit_frontend():
-        pages = (Page.query
-                 .filter(_match([Page.title, Page.slug]))
-                 .order_by(Page.updated_at.desc())
-                 .limit(PER_SECTION).all())
+        pages = (
+            Page.query.filter(_match([Page.title, Page.slug]))
+            .order_by(Page.updated_at.desc())
+            .limit(PER_SECTION)
+            .all()
+        )
         if pages:
+
             def _page_state(pg):
                 st = "Published" if pg.is_published else "Unpublished"
                 if pg.is_private:
                     st += " · Private"
                 return st
-            sections.append({
-                "type": "page",
-                "label": "Pages",
-                "icon": "file",
-                "items": [{
-                    "label": pg.title or pg.slug or "(untitled page)",
-                    "snippet": f"Page · {_page_state(pg)}"
-                               + (f" · /{pg.slug}" if pg.slug else ""),
-                    "url": url_for("main.frontend_page_edit", page_id=pg.id),
+
+            sections.append(
+                {
+                    "type": "page",
+                    "label": "Pages",
                     "icon": "file",
-                    "_ts": _ts_of(pg),
-                } for pg in pages],
-            })
+                    "items": [
+                        {
+                            "label": pg.title or pg.slug or "(untitled page)",
+                            "snippet": f"Page · {_page_state(pg)}" + (f" · /{pg.slug}" if pg.slug else ""),
+                            "url": url_for("main.frontend_page_edit", page_id=pg.id),
+                            "icon": "file",
+                            "_ts": _ts_of(pg),
+                        }
+                        for pg in pages
+                    ],
+                }
+            )
 
     # === Navigation: jump straight to a settings tab or a Web Frontend
     # section. Role-gated so a non-admin never sees an admin-only
@@ -1503,54 +1772,75 @@ def _search_sections(tokens, per_section):
     # Settings modal tabs — appearance / your-access / about are visible to
     # everyone; the rest are admin-only, mirroring the tab gating in base.html.
     _settings_tabs = [
-        ("appearance",  "Appearance",     "theme light dark mode", True),
-        ("your-access", "Your Access",    "role permissions access what can i do", True),
-        ("signature",   "Reply Signature", "signature contact form reply email sign off", False),
-        ("users",       "Users",          "manage user accounts roles passwords disable", False),
-        ("locations",   "Global",         "global meeting locations defaults", False),
-        ("branding",    "Branding",       "branding logo footer logo open graph link preview home screen icon", False),
-        ("login-screen", "Login Screen",  "login screen sign in background gradient particles fellowship logo", False),
-        ("sidebar",     "Sidebar",        "sidebar layout order navigation modules", False),
-        ("modules",     "Modules",        "enable disable modules features toggles", False),
-        ("email",       "Domain / Email", "smtp email domain notifications relay sending", False),
-        ("timezone",    "Timezone",       "server timezone clock", False),
-        ("security",    "Security",       "login security sessions turnstile captcha lockout", False),
-        ("data",        "Data",           "export import backup restore frontend bundle staging sync snapshots", False),
-        ("about",       "About",          "version release notes updates", True),
+        ("appearance", "Appearance", "theme light dark mode", True),
+        ("your-access", "Your Access", "role permissions access what can i do", True),
+        ("signature", "Reply Signature", "signature contact form reply email sign off", False),
+        ("users", "Users", "manage user accounts roles passwords disable", False),
+        ("locations", "Global", "global meeting locations defaults", False),
+        ("branding", "Branding", "branding logo footer logo open graph link preview home screen icon", False),
+        (
+            "login-screen",
+            "Login Screen",
+            "login screen sign in background gradient particles fellowship logo",
+            False,
+        ),
+        ("sidebar", "Sidebar", "sidebar layout order navigation modules", False),
+        ("modules", "Modules", "enable disable modules features toggles", False),
+        ("email", "Domain / Email", "smtp email domain notifications relay sending", False),
+        ("timezone", "Timezone", "server timezone clock", False),
+        ("security", "Security", "login security sessions turnstile captcha lockout", False),
+        ("data", "Data", "export import backup restore frontend bundle staging sync snapshots", False),
+        ("about", "About", "version release notes updates", True),
     ]
     settings_items = []
     for key, label, kw, everyone in _settings_tabs:
         if not everyone and not _is_admin:
             continue
         if _nav_match("settings", label, kw):
-            settings_items.append({
-                "label": "Settings · " + label,
-                "snippet": "Open Settings → " + label,
-                "settings_tab": key,
-                "icon": "settings",
-                "_ts": 0.0,
-            })
+            settings_items.append(
+                {
+                    "label": "Settings · " + label,
+                    "snippet": "Open Settings → " + label,
+                    "settings_tab": key,
+                    "icon": "settings",
+                    "_ts": 0.0,
+                }
+            )
     if settings_items:
-        sections.append({"type": "settings", "label": "Settings",
-                         "icon": "settings", "items": settings_items[:PER_SECTION]})
+        sections.append(
+            {
+                "type": "settings",
+                "label": "Settings",
+                "icon": "settings",
+                "items": settings_items[:PER_SECTION],
+            }
+        )
 
     # Web Frontend module sections — frontend editors only.
     if current_user.can_edit_frontend():
         _fe_sections = [
-            ("main.frontend_dashboard",          "Overview",           "web frontend dashboard status staging sync pull push"),
-            ("main.frontend_branding",           "Branding",           "logo brand name seo favicon og meta search sharing"),
-            ("main.frontend_fonts_icons",        "Font & icon library", "custom fonts icons typography upload"),
-            ("main.frontend_design",             "Design",             "theme colors design palette fonts width header footer"),
-            ("main.frontend_caching",            "Caching",            "cache performance speed"),
-            ("main.frontend_cookie_compliance",  "Privacy & cookies",  "cookie banner consent gdpr privacy policy"),
-            ("main.frontend_header",             "Header",             "header editor utility bar alert top menu nav mega menu links navigation"),
-            ("main.frontend_footer",             "Footer",             "footer editor bottom"),
-            ("main.frontend_templates",          "Page templates",     "page templates layouts"),
-            ("main.frontend_forms",              "Forms",              "submission contact forms public"),
-            ("main.frontend_redirects",          "Redirects",          "url redirects 301 moved"),
-            ("main.frontend_pages",              "Pages",              "page builder pages list"),
-            ("main.frontend_popups",             "Popups",             "popups modals"),
-            ("main.frontend_404",                "404 page",           "404 not found missing page"),
+            ("main.frontend_dashboard", "Overview", "web frontend dashboard status staging sync pull push"),
+            ("main.frontend_branding", "Branding", "logo brand name seo favicon og meta search sharing"),
+            ("main.frontend_fonts_icons", "Font & icon library", "custom fonts icons typography upload"),
+            ("main.frontend_design", "Design", "theme colors design palette fonts width header footer"),
+            ("main.frontend_caching", "Caching", "cache performance speed"),
+            (
+                "main.frontend_cookie_compliance",
+                "Privacy & cookies",
+                "cookie banner consent gdpr privacy policy",
+            ),
+            (
+                "main.frontend_header",
+                "Header",
+                "header editor utility bar alert top menu nav mega menu links navigation",
+            ),
+            ("main.frontend_footer", "Footer", "footer editor bottom"),
+            ("main.frontend_templates", "Page templates", "page templates layouts"),
+            ("main.frontend_forms", "Forms", "submission contact forms public"),
+            ("main.frontend_redirects", "Redirects", "url redirects 301 moved"),
+            ("main.frontend_pages", "Pages", "page builder pages list"),
+            ("main.frontend_popups", "Popups", "popups modals"),
+            ("main.frontend_404", "404 page", "404 not found missing page"),
         ]
         fe_items = []
         for endpoint, label, kw in _fe_sections:
@@ -1558,31 +1848,40 @@ def _search_sections(tokens, per_section):
                 continue
             u = _safe_url(endpoint)
             if u:
-                fe_items.append({
-                    "label": "Web Frontend · " + label,
-                    "snippet": "Open Web Frontend → " + label,
-                    "url": u,
-                    "icon": "layout-grid",
-                    "_ts": 0.0,
-                })
+                fe_items.append(
+                    {
+                        "label": "Web Frontend · " + label,
+                        "snippet": "Open Web Frontend → " + label,
+                        "url": u,
+                        "icon": "layout-grid",
+                        "_ts": 0.0,
+                    }
+                )
         if fe_items:
-            sections.append({"type": "frontend_section", "label": "Web Frontend",
-                            "icon": "layout-grid", "items": fe_items[:PER_SECTION]})
+            sections.append(
+                {
+                    "type": "frontend_section",
+                    "label": "Web Frontend",
+                    "icon": "layout-grid",
+                    "items": fe_items[:PER_SECTION],
+                }
+            )
 
     # Snippets are sliced from raw stored text, which for some rows
     # (meeting/library descriptions, post bodies) carries inline HTML.
     # Flatten to plain text so neither the palette nor the results page
     # shows literal "<b><i>…" tags. A char-budget slice can also clip a
     # tag mid-token, so drop any dangling "<…" tail too.
-    import re as _re
     import html as _html
+    import re as _re
+
     for sec in sections:
         for it in sec["items"]:
             snip = it.get("snippet")
             if not snip:
                 continue
-            snip = _re.sub(r"<[^>]*>", " ", snip)   # whole tags
-            snip = _re.sub(r"<[^>]*$", "", snip)     # dangling truncated tag
+            snip = _re.sub(r"<[^>]*>", " ", snip)  # whole tags
+            snip = _re.sub(r"<[^>]*$", "", snip)  # dangling truncated tag
             snip = _html.unescape(snip)
             it["snippet"] = _re.sub(r"\s+", " ", snip).strip()
 
@@ -1591,9 +1890,9 @@ def _search_sections(tokens, per_section):
 
 # How strongly the live palette and the full results page weight a row.
 # Sorting on the full page reuses these tiers; "relevance" is the default.
-_SEARCH_SCORE_LABEL_PREFIX = 5   # token starts the label ("zoom" → "Zoom tech")
-_SEARCH_SCORE_LABEL = 3          # token appears anywhere in the label
-_SEARCH_SCORE_SNIPPET = 1        # token only in the muted snippet line
+_SEARCH_SCORE_LABEL_PREFIX = 5  # token starts the label ("zoom" → "Zoom tech")
+_SEARCH_SCORE_LABEL = 3  # token appears anywhere in the label
+_SEARCH_SCORE_SNIPPET = 1  # token only in the muted snippet line
 
 
 def _search_relevance(item, toks_lower):
@@ -1656,8 +1955,7 @@ def search_page():
 
     # Counts + chip metadata reflect the *unfiltered* result set so the
     # type pills always show the full breakdown.
-    type_labels = [(s["type"], s["label"], s.get("icon", "search"), len(s["items"]))
-                   for s in sections]
+    type_labels = [(s["type"], s["label"], s.get("icon", "search"), len(s["items"])) for s in sections]
     total = sum(len(s["items"]) for s in sections)
 
     if type_filter != "all":
@@ -1676,8 +1974,15 @@ def search_page():
     for s in sections:
         s["items"] = _sort_items(s["items"])
 
-    ctx = dict(q=raw, sections=sections, type_filter=type_filter, sort=sort,
-               type_labels=type_labels, total=total, page_cap=PAGE_CAP)
+    ctx = dict(
+        q=raw,
+        sections=sections,
+        type_filter=type_filter,
+        sort=sort,
+        type_labels=type_labels,
+        total=total,
+        page_cap=PAGE_CAP,
+    )
     # AJAX filter/sort changes (X-Requested-With set by the page's fetch) only
     # need the swappable results region, not the whole page chrome.
     if request.headers.get("X-Requested-With") == "fetch":
@@ -1689,6 +1994,7 @@ def search_page():
 @login_required
 def dashboard_order_save():
     import json
+
     payload = request.get_json(silent=True) or {}
     order = payload.get("order") or []
     cleaned = []
@@ -1698,13 +2004,15 @@ def dashboard_order_save():
             continue
         key = _DASHBOARD_WIDGET_ALIASES.get(key, key)
         if key in DASHBOARD_WIDGET_KEYS and key not in seen:
-            cleaned.append(key); seen.add(key)
+            cleaned.append(key)
+            seen.add(key)
     current_user.dash_order_json = json.dumps(cleaned)
     db.session.commit()
     return jsonify(ok=True, order=cleaned)
 
 
 # --- Notifications Center ---
+
 
 @bp.route("/notifications")
 @login_required
@@ -1713,8 +2021,8 @@ def notifications_list():
     user's uncleared notifications, newest first. Pruned on read so
     dismissals for resolved items don't linger."""
     from . import notifications as notif
-    return render_template("_notifications_list.html",
-                           items=notif.active(current_user, prune=True))
+
+    return render_template("_notifications_list.html", items=notif.active(current_user, prune=True))
 
 
 @bp.route("/notifications/clear", methods=["POST"])
@@ -1723,6 +2031,7 @@ def notifications_clear():
     """Clear one notification by its stable key. Returns the new
     uncleared count so the sidebar chip can update live."""
     from . import notifications as notif
+
     payload = request.get_json(silent=True) or {}
     key = payload.get("key")
     if not key:
@@ -1736,12 +2045,13 @@ def notifications_clear():
 def notifications_clear_all():
     """Clear every active notification for the current user."""
     from . import notifications as notif
+
     cleared = notif.dismiss_all(current_user)
-    return jsonify(ok=True, cleared=cleared,
-                   count=notif.unread_count(current_user))
+    return jsonify(ok=True, cleared=cleared, count=notif.unread_count(current_user))
 
 
 # --- Meetings ---
+
 
 def _schedule_runs(schedules, today=None):
     """A meeting's times for a list, with days that share a time merged:
@@ -1769,8 +2079,9 @@ def _schedule_runs(schedules, today=None):
                 parts.append(f"{names[r[0]]}–{names[r[-1]]}")
             else:
                 parts.extend(names[d] for d in r)
-        out.append({"days": ", ".join(parts), "start": start, "end": end,
-                    "today": today in days, "first": days[0]})
+        out.append(
+            {"days": ", ".join(parts), "start": start, "end": end, "today": today in days, "first": days[0]}
+        )
     out.sort(key=lambda g: (g["first"], g["start"]))
     return out
 
@@ -1804,13 +2115,15 @@ def meetings():
     active_count = Meeting.query.filter(Meeting.archived_at.is_(None)).count()
     archived_count = Meeting.query.filter(Meeting.archived_at.isnot(None)).count()
     pool = Meeting.query.filter(
-        Meeting.archived_at.isnot(None) if show == "archived" else Meeting.archived_at.is_(None)).all()
+        Meeting.archived_at.isnot(None) if show == "archived" else Meeting.archived_at.is_(None)
+    ).all()
     if q:
         needle = q.lower()
         pool = [m for m in pool if needle in m.name.lower() or needle in (m.location or "").lower()]
 
     def on_day(m, d):
         return any(s.day_of_week == d for s in m.schedules)
+
     # Each filter's counts take the other filters as they stand, so a
     # number says what a click would show.
     type_counts = {"": 0, "in_person": 0, "online": 0, "hybrid": 0}
@@ -1818,17 +2131,22 @@ def meetings():
         if day is None or on_day(m, day):
             type_counts[""] += 1
             type_counts[m.meeting_type] = type_counts.get(m.meeting_type, 0) + 1
-    day_counts = {d: sum(1 for m in pool if (not mtype or m.meeting_type == mtype) and on_day(m, d))
-                  for d in range(7)}
-    items = [m for m in pool
-             if (not mtype or m.meeting_type == mtype) and (day is None or on_day(m, day))]
+    day_counts = {
+        d: sum(1 for m in pool if (not mtype or m.meeting_type == mtype) and on_day(m, d)) for d in range(7)
+    }
+    items = [m for m in pool if (not mtype or m.meeting_type == mtype) and (day is None or on_day(m, day))]
 
-    files = {mid: n for mid, n in db.session.query(MeetingFile.meeting_id, db.func.count(MeetingFile.id))
-             .group_by(MeetingFile.meeting_id).all()}
+    files = {
+        mid: n
+        for mid, n in db.session.query(MeetingFile.meeting_id, db.func.count(MeetingFile.id))
+        .group_by(MeetingFile.meeting_id)
+        .all()
+    }
+
     def first_slot(m):
-        slots = [(s.day_of_week, s.start_time) for s in m.schedules
-                 if day is None or s.day_of_week == day]
+        slots = [(s.day_of_week, s.start_time) for s in m.schedules if day is None or s.day_of_week == day]
         return min(slots) if slots else (99, "")
+
     name_key = lambda m: m.name.lower()
     if sort == "day":
         items.sort(key=lambda m: (first_slot(m), name_key(m)))
@@ -1843,18 +2161,31 @@ def meetings():
     if direction == "desc":
         items.reverse()
     from .timezone import now_local_naive
+
     today_dow = now_local_naive(_get_site_setting()).weekday()
     resp = current_app.make_response(
-        render_template("meetings.html", meetings=items,
-                        sort=sort, direction=direction, view=view,
-                        show=show, mtype=mtype, day=day, q=q,
-                        active_count=active_count, archived_count=archived_count,
-                        type_counts=type_counts, day_counts=day_counts,
-                        file_counts=files, today_dow=today_dow,
-                        runs={m.id: _schedule_runs(m.schedules, today_dow) for m in items}))
-    resp.set_cookie("view-meetings", view, max_age=60*60*24*365, samesite="Lax")
-    resp.set_cookie("view-meetings-sort", sort, max_age=60*60*24*365, samesite="Lax")
-    resp.set_cookie("view-meetings-dir", direction, max_age=60*60*24*365, samesite="Lax")
+        render_template(
+            "meetings.html",
+            meetings=items,
+            sort=sort,
+            direction=direction,
+            view=view,
+            show=show,
+            mtype=mtype,
+            day=day,
+            q=q,
+            active_count=active_count,
+            archived_count=archived_count,
+            type_counts=type_counts,
+            day_counts=day_counts,
+            file_counts=files,
+            today_dow=today_dow,
+            runs={m.id: _schedule_runs(m.schedules, today_dow) for m in items},
+        )
+    )
+    resp.set_cookie("view-meetings", view, max_age=60 * 60 * 24 * 365, samesite="Lax")
+    resp.set_cookie("view-meetings-sort", sort, max_age=60 * 60 * 24 * 365, samesite="Lax")
+    resp.set_cookie("view-meetings-dir", direction, max_age=60 * 60 * 24 * 365, samesite="Lax")
     return resp
 
 
@@ -1876,7 +2207,8 @@ def _parse_schedule_form(form, meeting_id=None):
             continue
         end_t = (end_times[i] if i < len(end_times) else "").strip()
         if end_t:
-            sh, sm = t.split(":"); eh, em = end_t.split(":")
+            sh, sm = t.split(":")
+            eh, em = end_t.split(":")
             start_min = int(sh) * 60 + int(sm)
             end_min = int(eh) * 60 + int(em)
             if end_min <= start_min:
@@ -1887,9 +2219,15 @@ def _parse_schedule_form(form, meeting_id=None):
         opens_t = (opens_times[i] if i < len(opens_times) else "").strip() or None
         if mtype == "in_person":
             opens_t = None
-        out.append({"day": int(day), "start_time": t,
-                    "duration": int(dur or 60), "opens_time": opens_t,
-                    "zoom_account_id": meeting_acct})
+        out.append(
+            {
+                "day": int(day),
+                "start_time": t,
+                "duration": int(dur or 60),
+                "opens_time": opens_t,
+                "zoom_account_id": meeting_acct,
+            }
+        )
     # Validate conflicts on zoom account assignments
     err = _check_schedule_conflicts(out, exclude_meeting_id=meeting_id)
     return out, err
@@ -1913,9 +2251,11 @@ def _check_schedule_conflicts(entries, exclude_meeting_id=None):
                 continue
             if s.start_minutes() < end and s.end_minutes() > start:
                 acct = db.session.get(ZoomAccount, s.zoom_account_id)
-                return (f"Zoom account '{acct.name if acct else '?'}' is already booked on "
-                        f"{DAYS_OF_WEEK[s.day_of_week]} {s.start_time} "
-                        f"({s.meeting.name}).")
+                return (
+                    f"Zoom account '{acct.name if acct else '?'}' is already booked on "
+                    f"{DAYS_OF_WEEK[s.day_of_week]} {s.start_time} "
+                    f"({s.meeting.name})."
+                )
         # also check within the submitted batch
         for f in entries:
             if f is e:
@@ -1950,15 +2290,12 @@ def _apply_library_selections(m, form):
         # but we capture it regardless so the value survives mode flips
         # without the admin having to re-tick the box.
         whole_public = form.get(f"library_public_{lid}") == "1"
-        m.library_assocs.append(
-            MeetingLibrary(library=lib, mode=mode, public_visible=whole_public)
-        )
+        m.library_assocs.append(MeetingLibrary(library=lib, mode=mode, public_visible=whole_public))
         if mode == "granular":
             rids = form.getlist(f"library_readings_{lid}", type=int)
             if rids:
                 selected_library_items.extend(
-                    LibraryItem.query.filter(LibraryItem.id.in_(rids),
-                                         LibraryItem.library_id == lid).all()
+                    LibraryItem.query.filter(LibraryItem.id.in_(rids), LibraryItem.library_id == lid).all()
                 )
         # Per-reading public-frontend visibility — only honoured when the
         # library is in granular mode. In 'all' mode the whole-library
@@ -1967,8 +2304,7 @@ def _apply_library_selections(m, form):
             prids = form.getlist(f"library_public_library_items_{lid}", type=int)
             if prids:
                 public_library_items.extend(
-                    LibraryItem.query.filter(LibraryItem.id.in_(prids),
-                                         LibraryItem.library_id == lid).all()
+                    LibraryItem.query.filter(LibraryItem.id.in_(prids), LibraryItem.library_id == lid).all()
                 )
     m.selected_library_items = selected_library_items
     m.public_library_items = public_library_items
@@ -1981,10 +2317,11 @@ def _normalize_slug(value):
     ``Meeting.public_slug`` / ``Post.public_slug`` fall back to the
     title-derived default."""
     import re as _re
+
     if not value:
         return None
     s = _re.sub(r"[^a-z0-9]+", "-", str(value).lower()).strip("-")
-    return (s[:200] or None)
+    return s[:200] or None
 
 
 def _record_slug_change(entity_type, entity_id, old_slug, new_slug):
@@ -1992,13 +2329,16 @@ def _record_slug_change(entity_type, entity_id, old_slug, new_slug):
     public slugs for an entity. Caller is responsible for skipping when
     they're equal."""
     from .models import EntitySlugHistory
-    db.session.add(EntitySlugHistory(
-        entity_type=entity_type,
-        entity_id=entity_id,
-        old_slug=old_slug,
-        new_slug=new_slug,
-        changed_by=getattr(current_user, "id", None) if hasattr(current_user, "id") else None,
-    ))
+
+    db.session.add(
+        EntitySlugHistory(
+            entity_type=entity_type,
+            entity_id=entity_id,
+            old_slug=old_slug,
+            new_slug=new_slug,
+            changed_by=getattr(current_user, "id", None) if hasattr(current_user, "id") else None,
+        )
+    )
 
 
 def _unique_post_slug(base_slug, *, exclude_id=None):
@@ -2116,12 +2456,12 @@ def _apply_meeting_schedule_changes():
 
     Safe to call on every meeting-related request; the query is a
     cheap index lookup and exits without writes when nothing's due."""
-    from .timezone import now_local_naive
     import json as _json
+
+    from .timezone import now_local_naive
+
     today = now_local_naive(_get_site_setting()).date()
-    due = (MeetingScheduleChange.query
-           .filter(MeetingScheduleChange.effective_date <= today)
-           .all())
+    due = MeetingScheduleChange.query.filter(MeetingScheduleChange.effective_date <= today).all()
     if not due:
         return
     changed = False
@@ -2150,16 +2490,18 @@ def _apply_meeting_schedule_changes():
             if day is None or not start_time:
                 continue
             duration = e.get("duration") or 60
-            opens_time = (e.get("opens_time") or None)
+            opens_time = e.get("opens_time") or None
             zacct = e.get("zoom_account_id")
-            db.session.add(MeetingSchedule(
-                meeting_id=m.id,
-                day_of_week=int(day),
-                start_time=start_time,
-                duration_minutes=int(duration),
-                opens_time=opens_time,
-                zoom_account_id=zacct if zacct else None,
-            ))
+            db.session.add(
+                MeetingSchedule(
+                    meeting_id=m.id,
+                    day_of_week=int(day),
+                    start_time=start_time,
+                    duration_minutes=int(duration),
+                    opens_time=opens_time,
+                    zoom_account_id=zacct if zacct else None,
+                )
+            )
         db.session.delete(chg)
         changed = True
     if changed:
@@ -2177,9 +2519,11 @@ def _expire_meeting_alerts():
     views without an admin having to clean it up. Safe to call on
     every request that surfaces meeting alerts."""
     from .timezone import now_local_naive
+
     cutoff = now_local_naive(_get_site_setting())
-    q = Meeting.query.filter(Meeting.public_alert_expires_at.isnot(None),
-                             Meeting.public_alert_expires_at <= cutoff)
+    q = Meeting.query.filter(
+        Meeting.public_alert_expires_at.isnot(None), Meeting.public_alert_expires_at <= cutoff
+    )
     changed = False
     for m in q.all():
         m.public_alert_message = None
@@ -2209,8 +2553,7 @@ def _apply_meeting_form(m, form, schedules, files=None):
     if not m.public_alert_message:
         m.public_alert_expires_at = None
     elif form.get("public_alert_expires_enabled") == "1":
-        m.public_alert_expires_at = _parse_post_dt(
-            form.get("public_alert_expires_at"))
+        m.public_alert_expires_at = _parse_post_dt(form.get("public_alert_expires_at"))
     else:
         m.public_alert_expires_at = None
 
@@ -2250,6 +2593,7 @@ def _apply_meeting_form(m, form, schedules, files=None):
         ext_blocks.append({"title": title[:200], "body": body[:20000]})
     if ext_blocks:
         import json as _json_ext
+
         m.extended_blocks_json = _json_ext.dumps(ext_blocks)
     else:
         m.extended_blocks_json = None
@@ -2300,10 +2644,16 @@ def _apply_meeting_form(m, form, schedules, files=None):
     for s in list(m.schedules):
         db.session.delete(s)
     for e in schedules:
-        db.session.add(MeetingSchedule(
-            meeting=m, day_of_week=e["day"], start_time=e["start_time"],
-            duration_minutes=e["duration"], opens_time=e.get("opens_time"),
-            zoom_account_id=e["zoom_account_id"]))
+        db.session.add(
+            MeetingSchedule(
+                meeting=m,
+                day_of_week=e["day"],
+                start_time=e["start_time"],
+                duration_minutes=e["duration"],
+                opens_time=e.get("opens_time"),
+                zoom_account_id=e["zoom_account_id"],
+            )
+        )
 
     # Slug-change history. Only meaningful for existing meetings — new
     # ones have no "previous URL" to redirect from. Captures any change
@@ -2357,8 +2707,10 @@ def meeting_new():
     db.session.add(m)
     db.session.commit()
     from . import activity
-    activity.log("meeting.create", entity_type="meeting", entity_id=m.id,
-                 summary=f"Created meeting “{m.name}”")
+
+    activity.log(
+        "meeting.create", entity_type="meeting", entity_id=m.id, summary=f"Created meeting “{m.name}”"
+    )
     flash("Meeting created", "success")
     return redirect(url_for("main.meeting_edit", slug=m.public_slug))
 
@@ -2385,6 +2737,7 @@ def _resolve_meeting_location(meeting, locations):
     don't. Returns ``(location_record_or_None, maps_url_or_None)``."""
     import difflib
     from urllib.parse import quote_plus
+
     raw = (meeting.location or "").strip()
     if not raw:
         return None, None
@@ -2405,10 +2758,8 @@ def _resolve_meeting_location(meeting, locations):
     if record and record.maps_url:
         maps_url = record.maps_url
     else:
-        query = (" ".join([record.name or ""] + record.address_lines())
-                 if record else raw).strip()
-        maps_url = ("https://www.google.com/maps/search/?api=1&query=" + quote_plus(query)
-                    if query else None)
+        query = (" ".join([record.name or ""] + record.address_lines()) if record else raw).strip()
+        maps_url = "https://www.google.com/maps/search/?api=1&query=" + quote_plus(query) if query else None
     return record, maps_url
 
 
@@ -2425,11 +2776,18 @@ def meeting_detail(slug):
     zoom_password = decrypt(m.zoom_account.password_enc) if m.zoom_account else ""
     otp_email = ZoomOtpEmail.query.first()
     from .timezone import now_local_naive
+
     today_dow = now_local_naive(_get_site_setting()).weekday()  # 0 = Monday, as schedules
-    return render_template("meeting_detail.html", meeting=m, today_dow=today_dow,
-                           locations=locations, zoom_account_password=zoom_password,
-                           location_record=location_record, location_maps_url=location_maps_url,
-                           otp_email=otp_email)
+    return render_template(
+        "meeting_detail.html",
+        meeting=m,
+        today_dow=today_dow,
+        locations=locations,
+        zoom_account_password=zoom_password,
+        location_record=location_record,
+        location_maps_url=location_maps_url,
+        otp_email=otp_email,
+    )
 
 
 @bp.route("/meetings/<int:mid>")
@@ -2466,8 +2824,10 @@ def meeting_edit(slug):
         _apply_library_selections(m, request.form)
     db.session.commit()
     from . import activity
-    activity.log("meeting.update", entity_type="meeting", entity_id=m.id,
-                 summary=f"Updated meeting “{m.name}”")
+
+    activity.log(
+        "meeting.update", entity_type="meeting", entity_id=m.id, summary=f"Updated meeting “{m.name}”"
+    )
     flash("Meeting saved", "success")
     if wants_json:
         payload = _editor_save_payload(m.public_slug, m.slug)
@@ -2475,8 +2835,9 @@ def meeting_edit(slug):
         # new address, and the address bar follows.
         payload["form_action"] = url_for("main.meeting_edit", slug=m.public_slug)
         payload["page_url"] = payload["form_action"]
-        payload["logo"] = (url_for("main.meeting_logo", mid=m.id, v=int(time.time()))
-                           if m.logo_filename else None)
+        payload["logo"] = (
+            url_for("main.meeting_logo", mid=m.id, v=int(time.time())) if m.logo_filename else None
+        )
         return jsonify(payload)
     return redirect(url_for("main.meeting_edit", slug=m.public_slug))
 
@@ -2488,6 +2849,7 @@ def _serialize_schedule_change(chg):
     so the editor can refill its Start / End inputs when the admin
     edits a queued change."""
     import json as _json
+
     try:
         raw = _json.loads(chg.schedules_json or "[]")
     except (TypeError, ValueError):
@@ -2502,12 +2864,21 @@ def _serialize_schedule_change(chg):
             end = f"{total // 60:02d}:{total % 60:02d}"
         except (ValueError, TypeError):
             pass
-        entries.append({"day": e.get("day"), "start_time": start, "end_time": end,
-                        "duration": e.get("duration"), "opens_time": e.get("opens_time") or ""})
-    return {"id": chg.id,
-            "effective_date": chg.effective_date.isoformat() if chg.effective_date else "",
-            "note": chg.note or "",
-            "entries": entries}
+        entries.append(
+            {
+                "day": e.get("day"),
+                "start_time": start,
+                "end_time": end,
+                "duration": e.get("duration"),
+                "opens_time": e.get("opens_time") or "",
+            }
+        )
+    return {
+        "id": chg.id,
+        "effective_date": chg.effective_date.isoformat() if chg.effective_date else "",
+        "note": chg.note or "",
+        "entries": entries,
+    }
 
 
 @bp.route("/meetings/<int:mid>/schedule-changes/sync", methods=["POST"])
@@ -2533,14 +2904,16 @@ def meeting_schedule_changes_sync(mid):
     batch back and comes back as ``{"ok": false, "error": …}``. On
     success, returns the meeting's full pending list."""
     import json as _json
+
     from werkzeug.datastructures import MultiDict
+
     m = db.session.get(Meeting, mid) or abort(404)
     payload = request.get_json(silent=True) or {}
     upserts = payload.get("upserts") or []
     deletes = payload.get("deletes") or []
     if not isinstance(upserts, list) or not isinstance(deletes, list):
         return jsonify(ok=False, error="Malformed schedule-change payload."), 400
-    mtype = (payload.get("meeting_type") or m.meeting_type or "in_person")
+    mtype = payload.get("meeting_type") or m.meeting_type or "in_person"
     acct = payload.get("zoom_account_id")
     if acct is None:
         acct = str(m.zoom_account_id) if m.zoom_account_id else ""
@@ -2606,12 +2979,16 @@ def meeting_schedule_changes_sync(mid):
         chg.schedules_json = _json.dumps(entries)
     db.session.commit()
     from . import activity
+
     for verb, n in (("create", created), ("update", updated), ("delete", removed)):
         if n:
             label = {"create": "Queued", "update": "Updated", "delete": "Cancelled"}[verb]
-            activity.log(f"meeting.schedule_change.{verb}",
-                         entity_type="meeting", entity_id=m.id,
-                         summary=f"{label} {n} scheduled change{'s' if n != 1 else ''} for “{m.name}”")
+            activity.log(
+                f"meeting.schedule_change.{verb}",
+                entity_type="meeting",
+                entity_id=m.id,
+                summary=f"{label} {n} scheduled change{'s' if n != 1 else ''} for “{m.name}”",
+            )
     db.session.refresh(m)
     return jsonify(ok=True, changes=[_serialize_schedule_change(c) for c in m.schedule_changes])
 
@@ -2623,16 +3000,26 @@ def meeting_json(mid):
     JS fetches that already have the meeting id in hand. Editor-gated:
     the payload carries the Zoom passcode and account assignments."""
     m = db.session.get(Meeting, mid) or abort(404)
-    return jsonify({
-        "id": m.id, "name": m.name, "description": m.description or "",
-        "location": m.location or "",
-        "zoom_meeting_id": m.zoom_meeting_id or "",
-        "zoom_passcode": m.zoom_passcode or "",
-        "zoom_opens_time": m.zoom_opens_time or "",
-        "schedules": [{"day": s.day_of_week, "start_time": s.start_time,
-                       "duration": s.duration_minutes,
-                       "zoom_account_id": s.zoom_account_id} for s in m.schedules],
-    })
+    return jsonify(
+        {
+            "id": m.id,
+            "name": m.name,
+            "description": m.description or "",
+            "location": m.location or "",
+            "zoom_meeting_id": m.zoom_meeting_id or "",
+            "zoom_passcode": m.zoom_passcode or "",
+            "zoom_opens_time": m.zoom_opens_time or "",
+            "schedules": [
+                {
+                    "day": s.day_of_week,
+                    "start_time": s.start_time,
+                    "duration": s.duration_minutes,
+                    "zoom_account_id": s.zoom_account_id,
+                }
+                for s in m.schedules
+            ],
+        }
+    )
 
 
 @bp.route("/meetings/<slug>/delete", methods=["POST"])
@@ -2640,8 +3027,10 @@ def meeting_json(mid):
 def meeting_delete(slug):
     m = _resolve_meeting_by_slug(slug) or abort(404)
     from . import activity
-    activity.log("meeting.delete", entity_type="meeting", entity_id=m.id,
-                 summary=f"Deleted meeting “{m.name}”")
+
+    activity.log(
+        "meeting.delete", entity_type="meeting", entity_id=m.id, summary=f"Deleted meeting “{m.name}”"
+    )
     db.session.delete(m)
     db.session.commit()
     flash("Meeting deleted", "success")
@@ -2652,6 +3041,7 @@ def meeting_delete(slug):
 @admin_required
 def meeting_archive(slug):
     from datetime import datetime
+
     m = _resolve_meeting_by_slug(slug) or abort(404)
     m.archived_at = datetime.utcnow()
     db.session.commit()
@@ -2682,18 +3072,22 @@ def meeting_libraries(slug):
 
 # --- Locations ---
 
+
 def _location_address_payload():
     """Pull street/city/state/zip from the request form, sync the
     legacy `address` column from those parts so callers reading the
     single-string field stay correct, and return the dict that
     `Location` columns can be **-spread into."""
     street = (request.form.get("street") or "").strip() or None
-    city   = (request.form.get("city") or "").strip() or None
-    state  = (request.form.get("state") or "").strip() or None
-    zipc   = (request.form.get("zip_code") or "").strip() or None
+    city = (request.form.get("city") or "").strip() or None
+    state = (request.form.get("state") or "").strip() or None
+    zipc = (request.form.get("zip_code") or "").strip() or None
     csz_parts = [p for p in [city, " ".join(p for p in [state, zipc] if p) or None] if p]
-    csz_line = ", ".join(p for p in [city, " ".join(p for p in [state, zipc] if p)] if p) \
-               if (city or state or zipc) else ""
+    csz_line = (
+        ", ".join(p for p in [city, " ".join(p for p in [state, zipc] if p)] if p)
+        if (city or state or zipc)
+        else ""
+    )
     address_lines = [p for p in [street, csz_line] if p]
     address = "\n".join(address_lines) if address_lines else None
     # Legacy single-line fallback — admins authoring with the old form
@@ -2701,8 +3095,7 @@ def _location_address_payload():
     # split fields are filled in.
     if not address and (request.form.get("address") or "").strip():
         address = request.form.get("address").strip()
-    return {"street": street, "city": city, "state": state, "zip_code": zipc,
-            "address": address}
+    return {"street": street, "city": city, "state": state, "zip_code": zipc, "address": address}
 
 
 def _can_edit_locations():
@@ -2720,21 +3113,23 @@ def locations():
     if not _can_edit_locations():
         flash("You don't have permission to manage Meeting Locations.", "danger")
         return redirect(url_for("main.index"))
-    from .models import IntergroupOfficer, Fellowship
+    from .models import Fellowship, IntergroupOfficer
+
     items = Location.query.order_by(Location.name).all()
     # The Public Information Chair is always on the officers list, as its
     # card says (a no-op write when it already matches).
     _sync_pic_officer()
     db.session.commit()
-    officers = (IntergroupOfficer.query
-                .order_by(IntergroupOfficer.sort_order, IntergroupOfficer.id)
-                .all())
-    fellowships = (Fellowship.query
-                   .order_by(Fellowship.sort_order, Fellowship.id)
-                   .all())
+    officers = IntergroupOfficer.query.order_by(IntergroupOfficer.sort_order, IntergroupOfficer.id).all()
+    fellowships = Fellowship.query.order_by(Fellowship.sort_order, Fellowship.id).all()
     pic = _pic_officer()
-    return render_template("locations.html", locations=items, officers=officers,
-                           fellowships=fellowships, pic_officer_id=pic.id if pic else None)
+    return render_template(
+        "locations.html",
+        locations=items,
+        officers=officers,
+        fellowships=fellowships,
+        pic_officer_id=pic.id if pic else None,
+    )
 
 
 # The officer that mirrors Settings → Global's Public Information Chair
@@ -2747,13 +3142,23 @@ PIC_OFFICER_ROLE = "Public Information Chair"
 
 def _pic_officer(create=False):
     from .models import IntergroupOfficer
-    o = (IntergroupOfficer.query.filter_by(is_pic=True)
-         .order_by(IntergroupOfficer.sort_order, IntergroupOfficer.id).first())
+
+    o = (
+        IntergroupOfficer.query.filter_by(is_pic=True)
+        .order_by(IntergroupOfficer.sort_order, IntergroupOfficer.id)
+        .first()
+    )
     if o is None:
         s = _get_site_setting()
         titles = {PIC_OFFICER_ROLE.lower(), (s.pic_role_label if s else PIC_OFFICER_ROLE).lower()}
-        o = next((x for x in IntergroupOfficer.query.order_by(IntergroupOfficer.sort_order, IntergroupOfficer.id)
-                  if (x.role or "").strip().lower() in titles), None)
+        o = next(
+            (
+                x
+                for x in IntergroupOfficer.query.order_by(IntergroupOfficer.sort_order, IntergroupOfficer.id)
+                if (x.role or "").strip().lower() in titles
+            ),
+            None,
+        )
         if o is not None:
             o.is_pic = True
     if o is None and create:
@@ -2787,6 +3192,7 @@ def officers_save():
         flash("You don't have permission to manage Intergroup officers.", "danger")
         return redirect(url_for("main.index"))
     from .models import IntergroupOfficer
+
     ids = request.form.getlist("officer_id")
     roles = request.form.getlist("officer_role")
     names = request.form.getlist("officer_name")
@@ -2795,9 +3201,7 @@ def officers_save():
     existing = {o.id: o for o in IntergroupOfficer.query.all()}
     pic = _pic_officer()
     seen = {pic.id} if pic else set()
-    for pos, (oid, role, name, phone, email) in enumerate(
-        zip(ids, roles, names, phones, emails)
-    ):
+    for pos, (oid, role, name, phone, email) in enumerate(zip(ids, roles, names, phones, emails)):
         role = (role or "").strip()
         name = (name or "").strip()
         phone = (phone or "").strip()
@@ -2820,21 +3224,24 @@ def officers_save():
             o.sort_order = pos
             seen.add(o.id)
         else:
-            db.session.add(IntergroupOfficer(
-                role=role,
-                name=name or None,
-                phone=phone or None,
-                email=email or None,
-                sort_order=pos,
-            ))
+            db.session.add(
+                IntergroupOfficer(
+                    role=role,
+                    name=name or None,
+                    phone=phone or None,
+                    email=email or None,
+                    sort_order=pos,
+                )
+            )
     for oid, o in existing.items():
         if oid not in seen:
             db.session.delete(o)
     _sync_pic_officer()
     db.session.commit()
     flash("Intergroup officers updated", "success")
-    return redirect(url_for("main.locations",
-                            **({"embed": "1"} if request.values.get("embed") == "1" else {})))
+    return redirect(
+        url_for("main.locations", **({"embed": "1"} if request.values.get("embed") == "1" else {}))
+    )
 
 
 @bp.route("/fellowships/save", methods=["POST"])
@@ -2859,11 +3266,12 @@ def fellowships_save():
         flash("You don't have permission to manage the Fellowships Index.", "danger")
         return redirect(url_for("main.index"))
     from .models import Fellowship
-    ids       = request.form.getlist("fellowship_id")
-    names     = request.form.getlist("fellowship_name")
+
+    ids = request.form.getlist("fellowship_id")
+    names = request.form.getlist("fellowship_name")
     countries = request.form.getlist("fellowship_country")
-    regions   = request.form.getlist("fellowship_state_region")
-    urls      = request.form.getlist("fellowship_url")
+    regions = request.form.getlist("fellowship_state_region")
+    urls = request.form.getlist("fellowship_url")
     raw_virtual = request.form.getlist("fellowship_is_virtual")
     virtuals = [v == "1" for v in raw_virtual]
     existing = {f.id: f for f in Fellowship.query.all()}
@@ -2891,21 +3299,24 @@ def fellowships_save():
             f.sort_order = pos
             seen.add(f.id)
         else:
-            db.session.add(Fellowship(
-                name=name,
-                is_virtual=bool(is_virtual),
-                country=country or None,
-                state_region=region or None,
-                url=url or None,
-                sort_order=pos,
-            ))
+            db.session.add(
+                Fellowship(
+                    name=name,
+                    is_virtual=bool(is_virtual),
+                    country=country or None,
+                    state_region=region or None,
+                    url=url or None,
+                    sort_order=pos,
+                )
+            )
     for fid, f in existing.items():
         if fid not in seen:
             db.session.delete(f)
     db.session.commit()
     flash("Fellowships Index updated", "success")
-    return redirect(url_for("main.locations",
-                            **({"embed": "1"} if request.values.get("embed") == "1" else {})))
+    return redirect(
+        url_for("main.locations", **({"embed": "1"} if request.values.get("embed") == "1" else {}))
+    )
 
 
 @bp.route("/locations/new", methods=["POST"])
@@ -2920,9 +3331,10 @@ def location_new():
         ltype = "in_person"
     payload = _location_address_payload()
     from .safeurl import sanitize_url
-    maps_url    = sanitize_url(request.form.get("maps_url"))
+
+    maps_url = sanitize_url(request.form.get("maps_url"))
     website_url = sanitize_url(request.form.get("website_url"))
-    notes       = request.form.get("notes", "").strip() or None
+    notes = request.form.get("notes", "").strip() or None
     if ltype == "online":
         payload = {"street": None, "city": None, "state": None, "zip_code": None, "address": None}
         maps_url = None
@@ -2931,12 +3343,21 @@ def location_new():
     elif Location.query.filter_by(name=name).first():
         flash("Location already exists", "danger")
     else:
-        db.session.add(Location(name=name, location_type=ltype,
-                                maps_url=maps_url, website_url=website_url,
-                                notes=notes, **payload))
+        db.session.add(
+            Location(
+                name=name,
+                location_type=ltype,
+                maps_url=maps_url,
+                website_url=website_url,
+                notes=notes,
+                **payload,
+            )
+        )
         db.session.commit()
         flash("Location added", "success")
-    return redirect(url_for("main.locations", **({"embed": "1"} if request.values.get("embed") == "1" else {})))
+    return redirect(
+        url_for("main.locations", **({"embed": "1"} if request.values.get("embed") == "1" else {}))
+    )
 
 
 @bp.route("/locations/<int:lid>/edit", methods=["POST"])
@@ -2953,7 +3374,8 @@ def location_edit(lid):
     loc.location_type = ltype
     # Notes + website URL apply to both in-person and online locations.
     from .safeurl import sanitize_url
-    loc.notes       = request.form.get("notes", "").strip() or None
+
+    loc.notes = request.form.get("notes", "").strip() or None
     loc.website_url = sanitize_url(request.form.get("website_url"))
     if ltype == "online":
         loc.street = loc.city = loc.state = loc.zip_code = None
@@ -2961,15 +3383,17 @@ def location_edit(lid):
         loc.maps_url = None
     else:
         payload = _location_address_payload()
-        loc.street    = payload["street"]
-        loc.city      = payload["city"]
-        loc.state     = payload["state"]
-        loc.zip_code  = payload["zip_code"]
-        loc.address   = payload["address"]
-        loc.maps_url  = sanitize_url(request.form.get("maps_url"))
+        loc.street = payload["street"]
+        loc.city = payload["city"]
+        loc.state = payload["state"]
+        loc.zip_code = payload["zip_code"]
+        loc.address = payload["address"]
+        loc.maps_url = sanitize_url(request.form.get("maps_url"))
     db.session.commit()
     flash("Location updated", "success")
-    return redirect(url_for("main.locations", **({"embed": "1"} if request.values.get("embed") == "1" else {})))
+    return redirect(
+        url_for("main.locations", **({"embed": "1"} if request.values.get("embed") == "1" else {}))
+    )
 
 
 @bp.route("/locations/<int:lid>/delete", methods=["POST"])
@@ -2982,10 +3406,13 @@ def location_delete(lid):
     db.session.delete(loc)
     db.session.commit()
     flash("Location deleted", "success")
-    return redirect(url_for("main.locations", **({"embed": "1"} if request.values.get("embed") == "1" else {})))
+    return redirect(
+        url_for("main.locations", **({"embed": "1"} if request.values.get("embed") == "1" else {}))
+    )
 
 
 # --- Custom Nav Links ---
+
 
 def _navlinks_redirect():
     """Redirect after a nav-link CRUD operation. The modal-driven flow
@@ -3077,6 +3504,7 @@ def meeting_logo(mid):
 
 # --- Zoom Accounts ---
 
+
 def _zoom_busy(s):
     """When a meeting time holds its Zoom account, in minutes from
     midnight: from when the room opens (``opens_time``, else the start)
@@ -3113,9 +3541,11 @@ def _zoom_conflicts(schedules):
 def _short_range(a, b):
     """A compact time range for a calendar block: "7–9 AM", "8:45–10 AM",
     "11:30 AM–1 PM"."""
+
     def part(m):
         h, mm = (m // 60) % 24, m % 60
         return (str(h % 12 or 12) + (f":{mm:02d}" if mm else "")), ("AM" if h < 12 else "PM")
+
     (t0, p0), (t1, p1) = part(a), part(b)
     return f"{t0}–{t1} {p1}" if p0 == p1 else f"{t0} {p0}–{t1} {p1}"
 
@@ -3132,7 +3562,9 @@ def _zoom_week(accounts, schedules, all_accounts):
     that overlap on one account split that lane."""
     shown = [a.id for a in accounts]
     lane_of = {aid: i for i, aid in enumerate(shown)}
-    color_of = {a.id: i % ZOOM_COLORS for i, a in enumerate(sorted(all_accounts, key=lambda a: a.name.lower()))}
+    color_of = {
+        a.id: i % ZOOM_COLORS for i, a in enumerate(sorted(all_accounts, key=lambda a: a.name.lower()))
+    }
     mine = [s for s in schedules if s.zoom_account_id in lane_of]
     if mine:
         lo = min(_zoom_busy(s)[0] for s in mine)
@@ -3146,15 +3578,19 @@ def _zoom_week(accounts, schedules, all_accounts):
     for d in (6, 0, 1, 2, 3, 4, 5):
         blocks = []
         for aid in shown:
-            slots = sorted((s for s in mine if s.zoom_account_id == aid and s.day_of_week == d),
-                           key=lambda s: _zoom_busy(s))
+            slots = sorted(
+                (s for s in mine if s.zoom_account_id == aid and s.day_of_week == d),
+                key=lambda s: _zoom_busy(s),
+            )
             # Overlapping times share the lane side by side: each takes
             # the first free column of its cluster.
             cluster, cols_end = [], []
+
             def flush():
                 for blk in cluster:
                     blk["cols"] = len(cols_end)
                 blocks.extend(cluster)
+
             for s in slots:
                 b0, b1 = _zoom_busy(s)
                 if cluster and b0 >= max(c for c in cols_end):
@@ -3166,15 +3602,30 @@ def _zoom_week(accounts, schedules, all_accounts):
                     cols_end.append(b1)
                 else:
                     cols_end[col] = b1
-                cluster.append({"s": s, "lane": lane_of[aid], "color": color_of.get(aid, 0),
-                                "col": col, "start": b0, "end": b1, "label": _short_range(b0, b1),
-                                "top": (b0 - start) / span * 100,
-                                "height": max(b1 - b0, 15) / span * 100})
+                cluster.append(
+                    {
+                        "s": s,
+                        "lane": lane_of[aid],
+                        "color": color_of.get(aid, 0),
+                        "col": col,
+                        "start": b0,
+                        "end": b1,
+                        "label": _short_range(b0, b1),
+                        "top": (b0 - start) / span * 100,
+                        "height": max(b1 - b0, 15) / span * 100,
+                    }
+                )
             if cluster:
                 flush()
         days.append({"day": d, "blocks": blocks})
-    return {"days": days, "start": start, "end": end, "hours": list(range(start // 60, end // 60)),
-            "lanes": max(len(shown), 1), "color_of": color_of}
+    return {
+        "days": days,
+        "start": start,
+        "end": end,
+        "hours": list(range(start // 60, end // 60)),
+        "lanes": max(len(shown), 1),
+        "color_of": color_of,
+    }
 
 
 @bp.route("/zoom-accounts")
@@ -3192,8 +3643,7 @@ def zoom_accounts():
     view = "grid" if view == "grid" else "list"
     q_text = (request.args.get("q") or "").strip()
 
-    schedules = (MeetingSchedule.query
-                 .filter(MeetingSchedule.zoom_account_id.isnot(None)).all())
+    schedules = MeetingSchedule.query.filter(MeetingSchedule.zoom_account_id.isnot(None)).all()
     conflict_ids, conflict_accts = _zoom_conflicts(schedules)
     base = Z.query
     if q_text:
@@ -3220,17 +3670,33 @@ def zoom_accounts():
     all_accounts = Z.query.all()
     week = _zoom_week(accounts, schedules, all_accounts) if tab == "calendar" else None
     from .timezone import now_local_naive
+
     now = now_local_naive(_get_site_setting())
     otp = _get_otp_email()
-    resp = current_app.make_response(render_template(
-        "zoom_accounts.html", accounts=accounts, uses=uses, week=week, acct=acct,
-        all_accounts=sorted(all_accounts, key=lambda a: a.name.lower()),
-        conflict_ids=conflict_ids, conflict_accts=conflict_accts,
-        today_dow=now.weekday(), now_min=now.hour * 60 + now.minute,
-        otp=otp, tab=tab, only=only, sort=sort, view=view, q=q_text,
-        only_counts=only_counts, total=Z.query.count()))
-    resp.set_cookie("view-zoom", view, max_age=60*60*24*365, samesite="Lax")
-    resp.set_cookie("view-zoom-sort", sort, max_age=60*60*24*365, samesite="Lax")
+    resp = current_app.make_response(
+        render_template(
+            "zoom_accounts.html",
+            accounts=accounts,
+            uses=uses,
+            week=week,
+            acct=acct,
+            all_accounts=sorted(all_accounts, key=lambda a: a.name.lower()),
+            conflict_ids=conflict_ids,
+            conflict_accts=conflict_accts,
+            today_dow=now.weekday(),
+            now_min=now.hour * 60 + now.minute,
+            otp=otp,
+            tab=tab,
+            only=only,
+            sort=sort,
+            view=view,
+            q=q_text,
+            only_counts=only_counts,
+            total=Z.query.count(),
+        )
+    )
+    resp.set_cookie("view-zoom", view, max_age=60 * 60 * 24 * 365, samesite="Lax")
+    resp.set_cookie("view-zoom-sort", sort, max_age=60 * 60 * 24 * 365, samesite="Lax")
     return resp
 
 
@@ -3239,11 +3705,10 @@ def _zoom_account_page(acct):
     with the meetings using it and which of their times overlap."""
     slots, conflict_ids = [], set()
     if acct:
-        slots = (MeetingSchedule.query.filter_by(zoom_account_id=acct.id).all())
+        slots = MeetingSchedule.query.filter_by(zoom_account_id=acct.id).all()
         slots.sort(key=lambda s: ((s.day_of_week + 1) % 7, s.start_time or ""))
         conflict_ids, _ = _zoom_conflicts(slots)
-    return render_template("zoom_account_edit.html", acct=acct, slots=slots,
-                           conflict_ids=conflict_ids)
+    return render_template("zoom_account_edit.html", acct=acct, slots=slots, conflict_ids=conflict_ids)
 
 
 @bp.route("/zoom-accounts/new", methods=["GET", "POST"])
@@ -3369,8 +3834,9 @@ def otp_email_save():
             otp.imap_password_enc = None
     db.session.commit()
     flash("OTP email settings updated", "success")
-    return redirect(url_for("main.zoom_accounts",
-                            **({"embed": "1"} if request.values.get("embed") == "1" else {})))
+    return redirect(
+        url_for("main.zoom_accounts", **({"embed": "1"} if request.values.get("embed") == "1" else {}))
+    )
 
 
 @bp.route("/otp-email/fetch-code")
@@ -3384,16 +3850,22 @@ def otp_email_fetch_code():
     audience already sees the inbox credentials on the detail page. Codes
     older than 10 minutes are never returned (see otp_fetch)."""
     from .otp_fetch import fetch_latest_code
+
     otp = ZoomOtpEmail.query.first()
     result = fetch_latest_code(otp, max_age_minutes=10)
     if not result.get("ok"):
-        return jsonify({"ok": False,
-                        "retryable": bool(result.get("retryable")),
-                        "error": result.get("error", "Could not retrieve a code.")})
+        return jsonify(
+            {
+                "ok": False,
+                "retryable": bool(result.get("retryable")),
+                "error": result.get("error", "Could not retrieve a code."),
+            }
+        )
     sent_at = result["sent_at"]  # aware UTC
     site = _get_site_setting()
     try:
         from .timezone import site_timezone
+
         local = sent_at.astimezone(site_timezone(site))
     except Exception:
         local = sent_at
@@ -3407,15 +3879,17 @@ def otp_email_fetch_code():
     # countdown to expiry alongside the code.
     ZOOM_OTP_TTL = 10 * 60
     expires_in = max(0, ZOOM_OTP_TTL - age)
-    return jsonify({
-        "ok": True,
-        "code": result["code"],
-        "sent_at": local.strftime("%-I:%M:%S %p"),
-        "sent_date": local.strftime("%b %-d"),
-        "age_label": age_label,
-        "age_seconds": age,
-        "expires_in_seconds": expires_in,
-    })
+    return jsonify(
+        {
+            "ok": True,
+            "code": result["code"],
+            "sent_at": local.strftime("%-I:%M:%S %p"),
+            "sent_date": local.strftime("%b %-d"),
+            "age_label": age_label,
+            "age_seconds": age,
+            "expires_in_seconds": expires_in,
+        }
+    )
 
 
 @bp.route("/otp-email/reveal")
@@ -3428,6 +3902,7 @@ def otp_email_reveal():
 
 
 # --- Site branding ---
+
 
 @bp.route("/site-branding", methods=["POST"])
 @admin_required
@@ -3450,7 +3925,9 @@ def site_branding_save():
             _cleanup_retired_asset(old)
     db.session.commit()
     if request.headers.get("X-Requested-With") == "fetch":
-        logo_src = (url_for("public.site_footer_logo") + f"?v={int(time.time())}") if s.footer_logo_filename else ""
+        logo_src = (
+            (url_for("public.site_footer_logo") + f"?v={int(time.time())}") if s.footer_logo_filename else ""
+        )
         return jsonify(
             ok=True,
             has_custom_logo=bool(s.footer_logo_filename),
@@ -3516,8 +3993,7 @@ def intergroup():
     if not current_user.can_edit_intergroup_libraries():
         abort(404)
     _seed_intergroup_defaults(s)
-    accounts = IntergroupAccount.query.order_by(IntergroupAccount.position,
-                                                IntergroupAccount.id).all()
+    accounts = IntergroupAccount.query.order_by(IntergroupAccount.position, IntergroupAccount.id).all()
     return render_template("intergroup.html", site=s, accounts=accounts)
 
 
@@ -3541,8 +4017,9 @@ def intergroup_edit():
         roles = request.form.getlist("account_role")
         emails = request.form.getlist("account_email")
         # New rows get their ids on the reload the save bar does (below).
-        adds_rows = any((r or "").strip() or (e or "").strip()
-                        for i, r, e in zip(ids, roles, emails) if not i)
+        adds_rows = any(
+            (r or "").strip() or (e or "").strip() for i, r, e in zip(ids, roles, emails) if not i
+        )
         existing = {a.id: a for a in IntergroupAccount.query.all()}
         seen = set()
         for pos, (aid, role, email) in enumerate(zip(ids, roles, emails)):
@@ -3552,7 +4029,9 @@ def intergroup_edit():
                 continue
             if aid and aid.isdigit() and int(aid) in existing:
                 a = existing[int(aid)]
-                a.role = role; a.email = email; a.position = pos
+                a.role = role
+                a.email = email
+                a.position = pos
                 seen.add(a.id)
             else:
                 db.session.add(IntergroupAccount(role=role, email=email, position=pos))
@@ -3568,8 +4047,7 @@ def intergroup_edit():
             return jsonify(payload)
         return redirect(url_for("main.intergroup_edit"))
 
-    accounts = IntergroupAccount.query.order_by(IntergroupAccount.position,
-                                                IntergroupAccount.id).all()
+    accounts = IntergroupAccount.query.order_by(IntergroupAccount.position, IntergroupAccount.id).all()
     return render_template("intergroup_edit.html", site=s, accounts=accounts)
 
 
@@ -3577,6 +4055,7 @@ def intergroup_edit():
 @login_required
 def zoom_tech():
     from .zoom_tech_doc import load_design, page_format, render, stored_sections
+
     s = _get_site_setting()
     if not s.zoom_tech_enabled:
         abort(404)
@@ -3591,9 +4070,16 @@ def zoom_tech():
         # The page's first form, plain HTML, shows only while nothing
         # newer was ever written: an emptied page stays empty.
         legacy_html = s.zoom_tech_content
-    return render_template("zoom_tech.html", site=s, fmt=fmt, doc_html=doc_html,
-                           toc=toc, sections=sections, legacy_html=legacy_html,
-                           design=load_design(s))
+    return render_template(
+        "zoom_tech.html",
+        site=s,
+        fmt=fmt,
+        doc_html=doc_html,
+        toc=toc,
+        sections=sections,
+        legacy_html=legacy_html,
+        design=load_design(s),
+    )
 
 
 @bp.route("/zoom-tech/edit")
@@ -3604,23 +4090,40 @@ def zoom_tech_edit():
     the right. The text is the Markdown editor or the block editor,
     whichever version the page uses. Opens while the page is turned off
     too, so it can be written first."""
-    from .zoom_tech_doc import (BLOCK_TYPES, DESIGN_CHOICES, DESIGN_COLORS,
-                                DESIGN_FONTS, DESIGN_SWITCHES, design_switch,
-                                has_blocks, has_markdown, load_design,
-                                markdown_notes, page_format, stored_sections)
+    from .zoom_tech_doc import (
+        BLOCK_TYPES,
+        DESIGN_CHOICES,
+        DESIGN_COLORS,
+        DESIGN_FONTS,
+        DESIGN_SWITCHES,
+        design_switch,
+        has_blocks,
+        has_markdown,
+        load_design,
+        markdown_notes,
+        page_format,
+        stored_sections,
+    )
+
     s = _get_site_setting()
     fmt = page_format(s)
     sections = stored_sections(s)
     return render_template(
-        "zoom_tech_edit.html", site=s, fmt=fmt,
+        "zoom_tech_edit.html",
+        site=s,
+        fmt=fmt,
         body=s.zoom_tech_body or "",
         blocks_json=json.dumps(sections),
         block_types=BLOCK_TYPES,
-        has_markdown=has_markdown(s), has_blocks=has_blocks(s),
+        has_markdown=has_markdown(s),
+        has_blocks=has_blocks(s),
         markdown_notes=markdown_notes(sections) if fmt == "blocks" else [],
-        design=load_design(s), design_colors=DESIGN_COLORS,
-        design_choices=DESIGN_CHOICES, design_switches=DESIGN_SWITCHES,
-        design_fonts=DESIGN_FONTS, design_switch=design_switch,
+        design=load_design(s),
+        design_colors=DESIGN_COLORS,
+        design_choices=DESIGN_CHOICES,
+        design_switches=DESIGN_SWITCHES,
+        design_fonts=DESIGN_FONTS,
+        design_switch=design_switch,
     )
 
 
@@ -3632,9 +4135,16 @@ def zoom_tech_save():
     replacing that kept version, and switches to it; ``switch`` goes
     back to the kept version as it is. Either way the version left is
     kept, to go back to."""
-    from .zoom_tech_doc import (design_form, has_blocks, has_markdown,
-                                markdown_to_sections, page_format,
-                                sections_to_markdown, stored_sections)
+    from .zoom_tech_doc import (
+        design_form,
+        has_blocks,
+        has_markdown,
+        markdown_to_sections,
+        page_format,
+        sections_to_markdown,
+        stored_sections,
+    )
+
     s = _get_site_setting()
     s.zoom_tech_title = (request.form.get("zoom_tech_title") or "").strip()[:120] or None
     tmpl = (request.form.get("zoom_tech_template") or "standard").strip()
@@ -3668,13 +4178,20 @@ def zoom_tech_save():
         else:
             s.zoom_tech_body = sections_to_markdown(stored_sections(s))
         s.zoom_tech_format = other
-        flash("Saved, and converted to " + ("blocks" if other == "blocks" else "Markdown")
-              + ". The " + ("Markdown" if fmt == "markdown" else "block")
-              + " version is kept.", "success")
+        flash(
+            "Saved, and converted to "
+            + ("blocks" if other == "blocks" else "Markdown")
+            + ". The "
+            + ("Markdown" if fmt == "markdown" else "block")
+            + " version is kept.",
+            "success",
+        )
     elif then == "switch" and (has_blocks(s) if other == "blocks" else has_markdown(s)):
         s.zoom_tech_format = other
-        flash("Saved, and back to the " + ("block" if other == "blocks" else "Markdown")
-              + " version.", "success")
+        flash(
+            "Saved, and back to the " + ("block" if other == "blocks" else "Markdown") + " version.",
+            "success",
+        )
     else:
         flash("Zoom Tech page saved", "success")
     db.session.commit()
@@ -3700,7 +4217,9 @@ def sidebar_save():
     known set; manual JSON is parsed and only known keys are kept so a
     handcrafted POST can't poison the sidebar with stray entries."""
     import json as _json
+
     from .sidebar import _MAIN_CATALOG  # noqa: WPS437
+
     s = _get_site_setting()
     mode = (request.form.get("sidebar_sort_mode") or "").strip()
     if mode not in {"auto-asc", "auto-desc", "manual"}:
@@ -3715,6 +4234,7 @@ def sidebar_save():
             payload = {}
         from .sidebar import PINNED_KEYS as _PINNED  # noqa: WPS437
         from .sidebar import SECTION_KEYS as _SECTION_KEYS  # noqa: WPS437
+
         valid_section_keys = set(_SECTION_KEYS)
         # Pinned keys (Dashboard) are excluded from validation so they
         # can't be saved into the manual order — they're always rendered
@@ -3725,8 +4245,8 @@ def sidebar_save():
         # library. Resolve the valid set from the live reorder catalog
         # so admin-added libraries don't get stripped out at save time.
         from .sidebar import admin_reorder_catalog  # noqa: WPS437
-        valid_intergroup = {it["key"] for it
-                            in admin_reorder_catalog(s).get("intergroup", [])}
+
+        valid_intergroup = {it["key"] for it in admin_reorder_catalog(s).get("intergroup", [])}
         clean = {}
         sec = payload.get("sections")
         if isinstance(sec, list):
@@ -3765,9 +4285,7 @@ def sidebar_nav_fragment():
     s = _get_site_setting()
     nav_items = NavLink.query.order_by(NavLink.position, NavLink.id).all()
     pending = AccessRequest.query.filter_by(status="pending", is_archived=False).count()
-    return render_template("_sidebar_nav.html",
-                           site=s, nav_links=nav_items,
-                           pending_access_count=pending)
+    return render_template("_sidebar_nav.html", site=s, nav_links=nav_items, pending_access_count=pending)
 
 
 @bp.route("/_sidebar/order-manual")
@@ -3779,8 +4297,7 @@ def sidebar_order_manual_fragment():
     module change, without a page reload."""
     s = _get_site_setting()
     nav_items = NavLink.query.order_by(NavLink.position, NavLink.id).all()
-    return render_template("_sidebar_order_manual.html",
-                           site=s, nav_links=nav_items)
+    return render_template("_sidebar_order_manual.html", site=s, nav_links=nav_items)
 
 
 @bp.route("/settings/module-role-save", methods=["POST"])
@@ -3791,19 +4308,20 @@ def module_role_save():
     pre-validated keys are accepted so a handcrafted POST can't toggle
     arbitrary settings."""
     from .permissions import ROLE_TIER_KEYS
+
     s = _get_site_setting()
     module = (request.form.get("module") or "").strip()
     role = (request.form.get("required_role") or "").strip().lower()
     columns = {
-        "intergroup":        "intergroup_required_role",
+        "intergroup": "intergroup_required_role",
         "intergroup_module": "intergroup_module_required_role",
-        "zoom_tech":         "zoom_tech_required_role",
-        "posts":             "posts_required_role",
-        "stories":           "stories_required_role",
-        "blog":              "blog_required_role",
-        "frontend_module":   "frontend_module_required_role",
-        "trusted_servants":  "trusted_servants_required_role",
-        "recovery_contacts":        "recovery_contacts_required_role",
+        "zoom_tech": "zoom_tech_required_role",
+        "posts": "posts_required_role",
+        "stories": "stories_required_role",
+        "blog": "blog_required_role",
+        "frontend_module": "frontend_module_required_role",
+        "trusted_servants": "trusted_servants_required_role",
+        "recovery_contacts": "recovery_contacts_required_role",
     }
     col = columns.get(module)
     if col and role in ROLE_TIER_KEYS:
@@ -3830,6 +4348,7 @@ def _require_posts_enabled():
     default ``posts_required_role`` is ``admin`` so historic behavior
     holds until an admin loosens it."""
     from .permissions import user_meets_role
+
     s = _get_site_setting()
     if not s.posts_enabled:
         abort(404)
@@ -3853,6 +4372,7 @@ def _require_stories_enabled():
     ``_require_posts_enabled`` — admin-only by default; an admin can
     loosen it via the Modules tab."""
     from .permissions import user_meets_role
+
     s = _get_site_setting()
     if not s.stories_enabled:
         abort(404)
@@ -3866,7 +4386,9 @@ def trusted_servants_toggle():
     s = _get_site_setting()
     s.trusted_servants_enabled = request.form.get("trusted_servants_enabled") == "1"
     db.session.commit()
-    flash("Trusted Servants Email List " + ("enabled" if s.trusted_servants_enabled else "disabled"), "success")
+    flash(
+        "Trusted Servants Email List " + ("enabled" if s.trusted_servants_enabled else "disabled"), "success"
+    )
     return redirect(_safe_referrer() or url_for("main.index"))
 
 
@@ -3878,6 +4400,7 @@ def _require_trusted_servants_admin():
     contact info regardless of the role gate, since the gate only
     governs who can SEE the roster + send blasts."""
     from .permissions import user_meets_role
+
     s = _get_site_setting()
     if not s.trusted_servants_enabled:
         abort(404)
@@ -3920,8 +4443,9 @@ def trusted_servants_list():
     base = T.query
     if q_text:
         like = f"%{q_text}%"
-        base = base.filter(db.or_(T.name.ilike(like), T.email.ilike(like),
-                                  T.phone.ilike(like), T.notes.ilike(like)))
+        base = base.filter(
+            db.or_(T.name.ilike(like), T.email.ilike(like), T.phone.ilike(like), T.notes.ilike(like))
+        )
     account_counts = {a: _ts_account_filter(base, a).count() for a in ("", "portal", "manual")}
     q = _ts_account_filter(base, account)
     orders = {
@@ -3949,12 +4473,24 @@ def trusted_servants_list():
         uid = request.args.get("update", type=int)
         selected = next((b for b in blasts if b.id == uid), None) or (blasts[0] if blasts else None)
     blast_count = B.query.count()
-    resp = current_app.make_response(render_template(
-        "trusted_servants_list.html", subscribers=subs, blasts=blasts, selected=selected,
-        blast_count=blast_count, people_count=T.query.count(), tab=tab, account=account,
-        sort=sort, view=view, q=q_text, account_counts=account_counts))
-    resp.set_cookie("view-ts", view, max_age=60*60*24*365, samesite="Lax")
-    resp.set_cookie("view-ts-sort", sort, max_age=60*60*24*365, samesite="Lax")
+    resp = current_app.make_response(
+        render_template(
+            "trusted_servants_list.html",
+            subscribers=subs,
+            blasts=blasts,
+            selected=selected,
+            blast_count=blast_count,
+            people_count=T.query.count(),
+            tab=tab,
+            account=account,
+            sort=sort,
+            view=view,
+            q=q_text,
+            account_counts=account_counts,
+        )
+    )
+    resp.set_cookie("view-ts", view, max_age=60 * 60 * 24 * 365, samesite="Lax")
+    resp.set_cookie("view-ts-sort", sort, max_age=60 * 60 * 24 * 365, samesite="Lax")
     return resp
 
 
@@ -4028,6 +4564,7 @@ def _require_recovery_contacts_admin():
     visitor can submit an entry; this gate only governs who can review,
     approve, and remove entries."""
     from .permissions import user_meets_role
+
     s = _get_site_setting()
     if not getattr(s, "recovery_contacts_enabled", False):
         abort(404)
@@ -4064,11 +4601,12 @@ def _rc_abuse_by_entry():
     """Unresolved abuse flags per entry: {entry_id: {"kinds", "count"}},
     so the list can mark entries that drew malicious requests."""
     from .models import RecoveryContactAbuse
+
     out = {}
     try:
-        for a in (RecoveryContactAbuse.query
-                  .filter(RecoveryContactAbuse.resolved.is_(False),
-                          RecoveryContactAbuse.entry_id.isnot(None)).all()):
+        for a in RecoveryContactAbuse.query.filter(
+            RecoveryContactAbuse.resolved.is_(False), RecoveryContactAbuse.entry_id.isnot(None)
+        ).all():
             slot = out.setdefault(a.entry_id, {"kinds": set(), "count": 0})
             slot["kinds"].add(a.kind)
             slot["count"] += int(a.attempt_count or 1)
@@ -4086,6 +4624,7 @@ def recovery_contacts():
     actions. ``tab=log`` shows the activity log."""
     _require_recovery_contacts_admin()
     from .models import RecoveryContactLog
+
     R = RecoveryContact
     s = _get_site_setting()
     tab = "log" if request.args.get("tab") == "log" else "people"
@@ -4123,16 +4662,37 @@ def recovery_contacts():
     if sort not in orders:
         sort = "name_asc"
     entries = q.order_by(*orders[sort]).all()
-    logs = (RecoveryContactLog.query
-            .order_by(RecoveryContactLog.created_at.desc(), RecoveryContactLog.id.desc())
-            .limit(100).all()) if tab == "log" else []
-    resp = current_app.make_response(render_template(
-        "recovery_contacts.html", site=s, entries=entries, logs=logs, tab=tab,
-        show=show, only=only, sort=sort, view=view, q=q_text,
-        show_counts=show_counts, only_counts=only_counts,
-        abuse_by_entry=_rc_abuse_by_entry(), now=datetime.utcnow()))
-    resp.set_cookie("view-rc", view, max_age=60*60*24*365, samesite="Lax")
-    resp.set_cookie("view-rc-sort", sort, max_age=60*60*24*365, samesite="Lax")
+    logs = (
+        (
+            RecoveryContactLog.query.order_by(
+                RecoveryContactLog.created_at.desc(), RecoveryContactLog.id.desc()
+            )
+            .limit(100)
+            .all()
+        )
+        if tab == "log"
+        else []
+    )
+    resp = current_app.make_response(
+        render_template(
+            "recovery_contacts.html",
+            site=s,
+            entries=entries,
+            logs=logs,
+            tab=tab,
+            show=show,
+            only=only,
+            sort=sort,
+            view=view,
+            q=q_text,
+            show_counts=show_counts,
+            only_counts=only_counts,
+            abuse_by_entry=_rc_abuse_by_entry(),
+            now=datetime.utcnow(),
+        )
+    )
+    resp.set_cookie("view-rc", view, max_age=60 * 60 * 24 * 365, samesite="Lax")
+    resp.set_cookie("view-rc-sort", sort, max_age=60 * 60 * 24 * 365, samesite="Lax")
     return resp
 
 
@@ -4140,8 +4700,7 @@ def recovery_contacts():
 @login_required
 def recovery_contacts_new():
     _require_recovery_contacts_admin()
-    return render_template("recovery_contact_edit.html", e=None, logs=[], abuse=None,
-                           now=datetime.utcnow())
+    return render_template("recovery_contact_edit.html", e=None, logs=[], abuse=None, now=datetime.utcnow())
 
 
 @bp.route("/recovery-contacts/<int:eid>")
@@ -4152,13 +4711,22 @@ def recovery_contacts_editor(eid):
     or removal it asks for, or discard it) above the form."""
     _require_recovery_contacts_admin()
     from .models import RecoveryContactLog
+
     e = db.session.get(RecoveryContact, eid) or abort(404)
     names = {e.name} | ({e.matched_entry.name} if e.matched_entry else set())
-    logs = (RecoveryContactLog.query.filter(RecoveryContactLog.entry_name.in_(names))
-            .order_by(RecoveryContactLog.created_at.desc(), RecoveryContactLog.id.desc())
-            .limit(40).all())
-    return render_template("recovery_contact_edit.html", e=e, logs=logs,
-                           abuse=_rc_abuse_by_entry().get(e.id), now=datetime.utcnow())
+    logs = (
+        RecoveryContactLog.query.filter(RecoveryContactLog.entry_name.in_(names))
+        .order_by(RecoveryContactLog.created_at.desc(), RecoveryContactLog.id.desc())
+        .limit(40)
+        .all()
+    )
+    return render_template(
+        "recovery_contact_edit.html",
+        e=e,
+        logs=logs,
+        abuse=_rc_abuse_by_entry().get(e.id),
+        now=datetime.utcnow(),
+    )
 
 
 @bp.route("/recovery-contacts/bulk", methods=["POST"])
@@ -4175,11 +4743,15 @@ def recovery_contacts_bulk():
     for e in rows:
         if action == "approve" and not e.approved and not (e.wants_update or e.wants_removal):
             e.approved, e.approved_at = True, datetime.utcnow()
-            log_recovery_contact("approved", "Approved and published by admin", entry_name=e.name, actor=actor)
+            log_recovery_contact(
+                "approved", "Approved and published by admin", entry_name=e.name, actor=actor
+            )
             done += 1
         elif action == "unpublish" and e.approved:
             e.approved, e.approved_at = False, None
-            log_recovery_contact("unapproved", "Moved back to pending by admin", entry_name=e.name, actor=actor)
+            log_recovery_contact(
+                "unapproved", "Moved back to pending by admin", entry_name=e.name, actor=actor
+            )
             done += 1
         elif action == "delete":
             RecoveryContact.query.filter_by(matched_entry_id=e.id).update({"matched_entry_id": None})
@@ -4190,8 +4762,15 @@ def recovery_contacts_bulk():
     noun = "entry" if done == 1 else "entries"
     verb = {"approve": "Approved", "unpublish": "Unpublished", "delete": "Deleted"}.get(action, "Changed")
     skipped = len(rows) - done
-    flash(f"{verb} {done} {noun}." + (f" {skipped} skipped: requests are applied one at a time." if skipped and action == "approve" else ""),
-          "success" if done else "info")
+    flash(
+        f"{verb} {done} {noun}."
+        + (
+            f" {skipped} skipped: requests are applied one at a time."
+            if skipped and action == "approve"
+            else ""
+        ),
+        "success" if done else "info",
+    )
     return redirect(_safe_referrer() or url_for("main.recovery_contacts"))
 
 
@@ -4223,18 +4802,22 @@ def recovery_contacts_manual_add():
         flash("Add a phone number, an email, or both.", "danger")
         return redirect(url_for("main.recovery_contacts_new"))
     e = RecoveryContact(
-        name=name, email=email, phone=phone,
+        name=name,
+        email=email,
+        phone=phone,
         show_phone=request.form.get("show_phone") == "1",
         show_email=request.form.get("show_email") == "1",
         available_to_sponsor=request.form.get("available_to_sponsor") == "1",
         contact_enabled=request.form.get("contact_enabled") == "1",
         note=(request.form.get("note") or "").strip() or None,
-        approved=True, approved_at=datetime.utcnow(),
+        approved=True,
+        approved_at=datetime.utcnow(),
     )
     db.session.add(e)
     db.session.commit()
-    log_recovery_contact("manual_add", "Added manually by admin",
-                         entry_name=name, actor=f"admin: {current_user.username}")
+    log_recovery_contact(
+        "manual_add", "Added manually by admin", entry_name=name, actor=f"admin: {current_user.username}"
+    )
     flash(f"Added {name} to Recovery Contacts.", "success")
     return redirect(url_for("main.recovery_contacts_editor", eid=e.id))
 
@@ -4247,8 +4830,12 @@ def recovery_contacts_approve(eid):
     e.approved = True
     e.approved_at = datetime.utcnow()
     db.session.commit()
-    log_recovery_contact("approved", "Approved and published by admin",
-                         entry_name=e.name, actor=f"admin: {current_user.username}")
+    log_recovery_contact(
+        "approved",
+        "Approved and published by admin",
+        entry_name=e.name,
+        actor=f"admin: {current_user.username}",
+    )
     flash(f"Approved {e.name} — now visible on the public Recovery Contacts page.", "success")
     return _rc_back()
 
@@ -4264,7 +4851,10 @@ def recovery_contacts_apply_update(eid):
     sub = db.session.get(RecoveryContact, eid) or abort(404)
     target = sub.matched_entry
     if target is None:
-        flash("That submission isn't matched to an existing entry — approve it as a new entry instead.", "danger")
+        flash(
+            "That submission isn't matched to an existing entry — approve it as a new entry instead.",
+            "danger",
+        )
         return _rc_back()
     target.name = sub.name
     target.phone = sub.phone
@@ -4277,8 +4867,12 @@ def recovery_contacts_apply_update(eid):
     target.approved_at = datetime.utcnow()
     db.session.delete(sub)
     db.session.commit()
-    log_recovery_contact("update_applied", "Update applied to the listing by admin",
-                         entry_name=target.name, actor=f"admin: {current_user.username}")
+    log_recovery_contact(
+        "update_applied",
+        "Update applied to the listing by admin",
+        entry_name=target.name,
+        actor=f"admin: {current_user.username}",
+    )
     flash(f"Updated {target.name} from the submission.", "success")
     if re.search(r"/recovery-contacts/%d(?:[/?#]|$)" % eid, _safe_referrer() or ""):
         return redirect(url_for("main.recovery_contacts_editor", eid=target.id))
@@ -4299,17 +4893,24 @@ def recovery_contacts_apply_removal(eid):
     if target is not None:
         name = target.name
         # Clear any other requests pointing at this entry so nothing dangles.
-        RecoveryContact.query.filter_by(matched_entry_id=target.id).update(
-            {"matched_entry_id": None})
+        RecoveryContact.query.filter_by(matched_entry_id=target.id).update({"matched_entry_id": None})
         db.session.delete(target)
         db.session.commit()
-        log_recovery_contact("removal_applied", "Removed from the list by admin (removal request)",
-                             entry_name=name, actor=f"admin: {current_user.username}")
+        log_recovery_contact(
+            "removal_applied",
+            "Removed from the list by admin (removal request)",
+            entry_name=name,
+            actor=f"admin: {current_user.username}",
+        )
         flash(f"Removed {name} from the list per their request.", "success")
     else:
         db.session.commit()
-        log_recovery_contact("dismissed", "Removal request dismissed by admin (no matching entry)",
-                             entry_name=sub_name, actor=f"admin: {current_user.username}")
+        log_recovery_contact(
+            "dismissed",
+            "Removal request dismissed by admin (no matching entry)",
+            entry_name=sub_name,
+            actor=f"admin: {current_user.username}",
+        )
         flash("Dismissed the removal request — no matching entry was found.", "info")
     return _rc_back(eid)
 
@@ -4322,8 +4923,12 @@ def recovery_contacts_unapprove(eid):
     e.approved = False
     e.approved_at = None
     db.session.commit()
-    log_recovery_contact("unapproved", "Moved back to pending by admin",
-                         entry_name=e.name, actor=f"admin: {current_user.username}")
+    log_recovery_contact(
+        "unapproved",
+        "Moved back to pending by admin",
+        entry_name=e.name,
+        actor=f"admin: {current_user.username}",
+    )
     flash(f"Moved {e.name} back to pending review.", "info")
     return _rc_back()
 
@@ -4344,9 +4949,12 @@ def recovery_contacts_visibility(eid):
         e.show_email = on
     db.session.commit()
     if field in ("phone", "email"):
-        log_recovery_contact("visibility",
-                             f"Set {field} {'shown' if on else 'hidden'} by admin",
-                             entry_name=e.name, actor=f"admin: {current_user.username}")
+        log_recovery_contact(
+            "visibility",
+            f"Set {field} {'shown' if on else 'hidden'} by admin",
+            entry_name=e.name,
+            actor=f"admin: {current_user.username}",
+        )
     return _rc_back()
 
 
@@ -4366,8 +4974,9 @@ def recovery_contacts_update(eid):
     e.contact_enabled = request.form.get("contact_enabled") == "1"
     e.note = (request.form.get("note") or "").strip() or None
     db.session.commit()
-    log_recovery_contact("edited", "Edited by admin",
-                         entry_name=e.name, actor=f"admin: {current_user.username}")
+    log_recovery_contact(
+        "edited", "Edited by admin", entry_name=e.name, actor=f"admin: {current_user.username}"
+    )
     # The review card's buttons save the edits first, then act.
     then = request.form.get("then")
     if then == "approve" and not e.approved:
@@ -4388,12 +4997,12 @@ def recovery_contacts_delete(eid):
     name = e.name
     # Clear any pending update-submissions that pointed at this entry so
     # they don't dangle (SQLite doesn't enforce the ON DELETE SET NULL).
-    RecoveryContact.query.filter_by(matched_entry_id=e.id).update(
-        {"matched_entry_id": None})
+    RecoveryContact.query.filter_by(matched_entry_id=e.id).update({"matched_entry_id": None})
     db.session.delete(e)
     db.session.commit()
-    log_recovery_contact("deleted", "Deleted by admin",
-                         entry_name=name, actor=f"admin: {current_user.username}")
+    log_recovery_contact(
+        "deleted", "Deleted by admin", entry_name=name, actor=f"admin: {current_user.username}"
+    )
     flash(f"Removed {name} from Recovery Contacts.", "info")
     return _rc_back(eid)
 
@@ -4403,20 +5012,19 @@ def _blast_compose_page(prefill=None, status=200):
     refused send keeps everything typed and picked)."""
     # The subscriber rows themselves are listed (not just counted) so
     # the audience can pick specific people.
-    subscribers = (TrustedServantSubscriber.query
-                   .order_by(TrustedServantSubscriber.name.asc()).all())
+    subscribers = TrustedServantSubscriber.query.order_by(TrustedServantSubscriber.name.asc()).all()
     ig_count = User.query.filter(User.role == "intergroup_member").count()
-    app_count = User.query.filter(
-        User.role.notin_(("admin", "intergroup_member"))
-    ).count()
-    blasts = (TrustedServantBlast.query
-              .order_by(TrustedServantBlast.started_at.desc()).limit(8).all())
-    return render_template("trusted_servants_blast.html",
-                           subscribers=subscribers,
-                           subscriber_count=len(subscribers),
-                           intergroup_count=ig_count,
-                           app_user_count=app_count,
-                           blasts=blasts, prefill=prefill), status
+    app_count = User.query.filter(User.role.notin_(("admin", "intergroup_member"))).count()
+    blasts = TrustedServantBlast.query.order_by(TrustedServantBlast.started_at.desc()).limit(8).all()
+    return render_template(
+        "trusted_servants_blast.html",
+        subscribers=subscribers,
+        subscriber_count=len(subscribers),
+        intergroup_count=ig_count,
+        app_user_count=app_count,
+        blasts=blasts,
+        prefill=prefill,
+    ), status
 
 
 @bp.route("/email-list/blast")
@@ -4429,6 +5037,7 @@ def trusted_servants_blast_compose():
     b = db.session.get(TrustedServantBlast, reuse) if reuse else None
     if b is not None:
         from werkzeug.datastructures import MultiDict
+
         return _blast_compose_page(MultiDict({"subject": b.subject, "body": b.body_md}))
     return _blast_compose_page()
 
@@ -4457,8 +5066,11 @@ def trusted_servants_blast_send():
     each is tried independently and counted into the BlastRun row.
     """
     from datetime import datetime as _dt
+
     import markdown as _md_lib
+
     from .mail import send_mail
+
     _require_trusted_servants_admin()
     s = _get_site_setting()
     subject = (request.form.get("subject") or "").strip()
@@ -4523,40 +5135,50 @@ def trusted_servants_blast_send():
                 # surface the error rather than silently sending zero
                 # from the subscribers group.
                 flash(
-                    "Pick at least one subscriber, or switch the subscribers "
-                    "mode to All before sending.",
-                    "danger")
+                    "Pick at least one subscriber, or switch the subscribers mode to All before sending.",
+                    "danger",
+                )
                 return _blast_compose_page(request.form, 400)
             q = q.filter(TrustedServantSubscriber.id.in_(selected_sub_ids))
         for sub in q.all():
             _add(sub.name, sub.email, "subscriber")
     if include_ig:
-        for u in (User.query.filter(User.role == "intergroup_member")
-                  .order_by(User.username.asc()).all()):
+        for u in User.query.filter(User.role == "intergroup_member").order_by(User.username.asc()).all():
             _add(u.name or u.username, u.email, "intergroup")
     if include_app:
-        for u in (User.query
-                  .filter(User.role.notin_(("admin", "intergroup_member")))
-                  .order_by(User.username.asc()).all()):
+        for u in (
+            User.query.filter(User.role.notin_(("admin", "intergroup_member")))
+            .order_by(User.username.asc())
+            .all()
+        ):
             _add(u.name or u.username, u.email, "app_user")
 
     if not recipients:
         flash(
             "No one is in the audience you picked — turn on at least one group "
             "(or pick Full list) before sending.",
-            "danger")
+            "danger",
+        )
         return _blast_compose_page(request.form, 400)
 
     body_html = _md_lib.markdown(body_md, extensions=["extra", "nl2br"])
-    groups = [g for g, on in (("subscribers", include_subs), ("intergroup", include_ig),
-                              ("app_users", include_app)) if on]
+    groups = [
+        g
+        for g, on in (("subscribers", include_subs), ("intergroup", include_ig), ("app_users", include_app))
+        if on
+    ]
     blast = TrustedServantBlast(
         sent_by_user_id=current_user.id,
         subject=subject[:500],
         body_md=body_md,
         body_html=body_html,
-        audience_json=json.dumps({"mode": mode, "groups": groups,
-                                  "picked": len(selected_sub_ids) if subs_mode == "granular" else None}),
+        audience_json=json.dumps(
+            {
+                "mode": mode,
+                "groups": groups,
+                "picked": len(selected_sub_ids) if subs_mode == "granular" else None,
+            }
+        ),
         recipient_count=len(recipients),
         started_at=_dt.utcnow(),
     )
@@ -4576,15 +5198,21 @@ def trusted_servants_blast_send():
         try:
             ok, err = send_mail(s, email, subject.replace("{name}", name), text_body, body_html=html_body)
         except Exception as e:  # noqa: BLE001
-            current_app.logger.exception(
-                "trusted_servants_blast: send to %s failed", email)
+            current_app.logger.exception("trusted_servants_blast: send to %s failed", email)
             ok, err = False, str(e)
         if ok:
             sent += 1
         else:
             failed += 1
-        results.append({"name": name, "email": email, "group": group, "ok": bool(ok),
-                        "error": (str(err)[:300] if (err and not ok) else None)})
+        results.append(
+            {
+                "name": name,
+                "email": email,
+                "group": group,
+                "ok": bool(ok),
+                "error": (str(err)[:300] if (err and not ok) else None),
+            }
+        )
 
     blast.sent_count = sent
     blast.failed_count = failed
@@ -4597,7 +5225,10 @@ def trusted_servants_blast_send():
     elif sent and failed:
         flash(f"Sent to {sent} of {sent + failed}. {failed} failed: see Who it went to.", "warning")
     else:
-        flash(f"All {failed} sends failed: see Who it went to, and check the email settings on the Domain / Email tab.", "danger")
+        flash(
+            f"All {failed} sends failed: see Who it went to, and check the email settings on the Domain / Email tab.",
+            "danger",
+        )
     return redirect(url_for("main.trusted_servants_list", tab="history", update=blast.id))
 
 
@@ -4709,8 +5340,18 @@ _TS_NAME_ALIASES = {"name", "fullname", "displayname", "contactname", "subscribe
 _TS_FIRST_ALIASES = {"firstname", "givenname", "first"}
 _TS_LAST_ALIASES = {"lastname", "surname", "familyname", "last"}
 _TS_EMAIL_ALIASES = {"email", "emailaddress", "mail", "mailaddress", "contactemail", "emailid"}
-_TS_PHONE_ALIASES = {"phone", "phonenumber", "mobile", "mobilenumber", "cell", "cellnumber",
-                     "tel", "telephone", "contactphone", "phonenum"}
+_TS_PHONE_ALIASES = {
+    "phone",
+    "phonenumber",
+    "mobile",
+    "mobilenumber",
+    "cell",
+    "cellnumber",
+    "tel",
+    "telephone",
+    "contactphone",
+    "phonenum",
+}
 
 
 def _ts_auto_map(headers):
@@ -4762,11 +5403,10 @@ def _ts_apply_mapping(rows, mapping, existing_emails):
     email_col = mapping.get("email")
     phone_col = mapping.get("phone")
     if email_col is None:
-        return {"valid": [], "skipped_blank": 0, "skipped_missing": len(rows),
-                "skipped_duplicate": 0}
+        return {"valid": [], "skipped_blank": 0, "skipped_missing": len(rows), "skipped_duplicate": 0}
 
     def cell(row, idx):
-        return (row[idx].strip() if idx is not None and 0 <= idx < len(row) else "")
+        return row[idx].strip() if idx is not None and 0 <= idx < len(row) else ""
 
     for row in rows:
         if not row or not any((c or "").strip() for c in row):
@@ -4791,9 +5431,12 @@ def _ts_apply_mapping(rows, mapping, existing_emails):
             continue
         seen_in_csv.add(el)
         valid.append((name[:120], email[:255], (phone[:64] or None)))
-    return {"valid": valid, "skipped_blank": skipped_blank,
-            "skipped_missing": skipped_missing,
-            "skipped_duplicate": skipped_duplicate}
+    return {
+        "valid": valid,
+        "skipped_blank": skipped_blank,
+        "skipped_missing": skipped_missing,
+        "skipped_duplicate": skipped_duplicate,
+    }
 
 
 def _ts_import_embed():
@@ -4801,8 +5444,7 @@ def _ts_import_embed():
     iframe (?embed=1 or embed=1 in the POST body). Each wizard step
     threads this through every redirect / form-action / postMessage
     so the modal stays open from upload all the way through done."""
-    return (request.args.get("embed") == "1"
-            or request.form.get("embed") == "1")
+    return request.args.get("embed") == "1" or request.form.get("embed") == "1"
 
 
 def _ts_import_embed_kwargs():
@@ -4820,9 +5462,7 @@ def trusted_servants_import_start():
     embed = _ts_import_embed()
     if not embed:
         return redirect(url_for("main.trusted_servants_list"))
-    return render_template("trusted_servants_import_start.html",
-                           embed=embed,
-                           active_step=1)
+    return render_template("trusted_servants_import_start.html", embed=embed, active_step=1)
 
 
 @bp.route("/email-list/import", methods=["POST"])
@@ -4835,9 +5475,11 @@ def trusted_servants_import():
     import csv as _csv
     import io as _io
     import secrets as _secrets
+
     _require_trusted_servants_admin()
     _ts_import_stash_purge_old()
     embed = _ts_import_embed()
+
     def _bail(msg):
         flash(msg, "danger")
         if embed:
@@ -4863,8 +5505,10 @@ def trusted_servants_import():
     try:
         dialect = _csv.Sniffer().sniff(sample, delimiters=",;\t|")
     except _csv.Error:
+
         class _Default(_csv.excel):
             delimiter = ","
+
         dialect = _Default
 
     reader = _csv.reader(_io.StringIO(text), dialect=dialect)
@@ -4872,18 +5516,20 @@ def trusted_servants_import():
     if not all_rows:
         return _bail("The CSV file is empty.")
     headers = [h.strip() for h in all_rows[0]]
-    data_rows = all_rows[1:_TS_IMPORT_MAX_ROWS + 1]
+    data_rows = all_rows[1 : _TS_IMPORT_MAX_ROWS + 1]
     truncated = len(all_rows[1:]) > _TS_IMPORT_MAX_ROWS
 
     token = _secrets.token_urlsafe(18)
-    _ts_import_stash_save(token, {
-        "filename": upload.filename,
-        "headers": headers,
-        "rows": data_rows,
-        "truncated": truncated,
-    })
-    return redirect(url_for("main.trusted_servants_import_preview",
-                            token=token, **_ts_import_embed_kwargs()))
+    _ts_import_stash_save(
+        token,
+        {
+            "filename": upload.filename,
+            "headers": headers,
+            "rows": data_rows,
+            "truncated": truncated,
+        },
+    )
+    return redirect(url_for("main.trusted_servants_import_preview", token=token, **_ts_import_embed_kwargs()))
 
 
 @bp.route("/email-list/import/preview")
@@ -4924,37 +5570,40 @@ def trusted_servants_import_preview():
         return None
 
     auto = _ts_auto_map(headers)
-    has_override = any(request.args.get(k) is not None
-                       for k in ("name_col", "first_col", "last_col", "email_col", "phone_col"))
+    has_override = any(
+        request.args.get(k) is not None
+        for k in ("name_col", "first_col", "last_col", "email_col", "phone_col")
+    )
     if has_override:
         mapping = {
-            "name":  _col_param("name_col"),
+            "name": _col_param("name_col"),
             "first": _col_param("first_col"),
-            "last":  _col_param("last_col"),
+            "last": _col_param("last_col"),
             "email": _col_param("email_col"),
             "phone": _col_param("phone_col"),
         }
     else:
         mapping = auto
 
-    existing = {(e or "").strip().lower()
-                for (e,) in db.session.query(TrustedServantSubscriber.email).all()}
+    existing = {(e or "").strip().lower() for (e,) in db.session.query(TrustedServantSubscriber.email).all()}
     result = _ts_apply_mapping(rows, mapping, existing)
 
-    return render_template("trusted_servants_import_preview.html",
-                           token=token,
-                           filename=stash.get("filename") or "uploaded.csv",
-                           headers=headers,
-                           mapping=mapping,
-                           auto=auto,
-                           total_rows=len(rows),
-                           valid=result["valid"],
-                           skipped_blank=result["skipped_blank"],
-                           skipped_missing=result["skipped_missing"],
-                           skipped_duplicate=result["skipped_duplicate"],
-                           truncated=stash.get("truncated", False),
-                           embed=embed,
-                           active_step=2)
+    return render_template(
+        "trusted_servants_import_preview.html",
+        token=token,
+        filename=stash.get("filename") or "uploaded.csv",
+        headers=headers,
+        mapping=mapping,
+        auto=auto,
+        total_rows=len(rows),
+        valid=result["valid"],
+        skipped_blank=result["skipped_blank"],
+        skipped_missing=result["skipped_missing"],
+        skipped_duplicate=result["skipped_duplicate"],
+        truncated=stash.get("truncated", False),
+        embed=embed,
+        active_step=2,
+    )
 
 
 @bp.route("/email-list/import/confirm", methods=["POST"])
@@ -4986,32 +5635,35 @@ def trusted_servants_import_confirm():
         return v if 0 <= v < len(stash.get("headers") or []) else None
 
     mapping = {
-        "name":  _col_form("name_col"),
+        "name": _col_form("name_col"),
         "first": _col_form("first_col"),
-        "last":  _col_form("last_col"),
+        "last": _col_form("last_col"),
         "email": _col_form("email_col"),
         "phone": _col_form("phone_col"),
     }
     if mapping["email"] is None:
         flash("Pick an email column before importing.", "danger")
-        return redirect(url_for("main.trusted_servants_import_preview",
-                                token=token, **_ts_import_embed_kwargs()))
+        return redirect(
+            url_for("main.trusted_servants_import_preview", token=token, **_ts_import_embed_kwargs())
+        )
     if mapping["name"] is None and mapping["first"] is None and mapping["last"] is None:
         flash("Pick a name column (or a First Name + Last Name pair) before importing.", "danger")
-        return redirect(url_for("main.trusted_servants_import_preview",
-                                token=token, **_ts_import_embed_kwargs()))
+        return redirect(
+            url_for("main.trusted_servants_import_preview", token=token, **_ts_import_embed_kwargs())
+        )
 
-    existing = {(e or "").strip().lower()
-                for (e,) in db.session.query(TrustedServantSubscriber.email).all()}
+    existing = {(e or "").strip().lower() for (e,) in db.session.query(TrustedServantSubscriber.email).all()}
     result = _ts_apply_mapping(stash.get("rows") or [], mapping, existing)
 
-    for (name, email, phone) in result["valid"]:
-        db.session.add(TrustedServantSubscriber(
-            user_id=None,
-            name=name,
-            email=email,
-            phone=phone,
-        ))
+    for name, email, phone in result["valid"]:
+        db.session.add(
+            TrustedServantSubscriber(
+                user_id=None,
+                name=name,
+                email=email,
+                phone=phone,
+            )
+        )
     db.session.commit()
     _ts_import_stash_delete(token)
 
@@ -5021,21 +5673,29 @@ def trusted_servants_import_confirm():
         # the modal can show "X added" and postMessage the parent to
         # close + reload. No redirect: the parent (the list page) is
         # the one that reloads, not the iframe.
-        return render_template("trusted_servants_import_done.html",
-                               embed=True,
-                               active_step=3,
-                               outcome="ok",
-                               added=added,
-                               skipped_duplicate=result["skipped_duplicate"],
-                               skipped_missing=result["skipped_missing"],
-                               skipped_blank=result["skipped_blank"])
+        return render_template(
+            "trusted_servants_import_done.html",
+            embed=True,
+            active_step=3,
+            outcome="ok",
+            added=added,
+            skipped_duplicate=result["skipped_duplicate"],
+            skipped_missing=result["skipped_missing"],
+            skipped_blank=result["skipped_blank"],
+        )
     bits = [f"Imported {added}"]
     if result["skipped_duplicate"]:
-        bits.append(f"skipped {result['skipped_duplicate']} duplicate{'s' if result['skipped_duplicate'] != 1 else ''}")
+        bits.append(
+            f"skipped {result['skipped_duplicate']} duplicate{'s' if result['skipped_duplicate'] != 1 else ''}"
+        )
     if result["skipped_missing"]:
-        bits.append(f"skipped {result['skipped_missing']} row{'s' if result['skipped_missing'] != 1 else ''} missing name or email")
+        bits.append(
+            f"skipped {result['skipped_missing']} row{'s' if result['skipped_missing'] != 1 else ''} missing name or email"
+        )
     if result["skipped_blank"]:
-        bits.append(f"skipped {result['skipped_blank']} blank row{'s' if result['skipped_blank'] != 1 else ''}")
+        bits.append(
+            f"skipped {result['skipped_blank']} blank row{'s' if result['skipped_blank'] != 1 else ''}"
+        )
     flash(" — ".join(bits) + ".", "success" if added else "info")
     return redirect(url_for("main.trusted_servants_list"))
 
@@ -5053,14 +5713,16 @@ def trusted_servants_import_cancel():
         # Render the done template in cancel variant so the wizard's
         # parent closes the modal cleanly. No flash — the parent didn't
         # actually receive an action it needs surfaced.
-        return render_template("trusted_servants_import_done.html",
-                               embed=True,
-                               active_step=3,
-                               outcome="cancel",
-                               added=0,
-                               skipped_duplicate=0,
-                               skipped_missing=0,
-                               skipped_blank=0)
+        return render_template(
+            "trusted_servants_import_done.html",
+            embed=True,
+            active_step=3,
+            outcome="cancel",
+            added=0,
+            skipped_duplicate=0,
+            skipped_missing=0,
+            skipped_blank=0,
+        )
     flash("Import cancelled — nothing was added.", "info")
     return redirect(url_for("main.trusted_servants_list"))
 
@@ -5108,6 +5770,7 @@ def _require_blog_enabled():
     and Stories gates — admin-only by default; an admin loosens it via
     the Modules tab on the Settings page."""
     from .permissions import user_meets_role
+
     s = _get_site_setting()
     if not getattr(s, "blog_enabled", False):
         abort(404)
@@ -5119,6 +5782,7 @@ def _require_module_role(site_attr_role, site_attr_enabled=None):
     """Generic gate: aborts with 404 if the module is disabled or the
     current user's role doesn't satisfy the configured required role."""
     from .permissions import user_meets_role
+
     s = _get_site_setting()
     if site_attr_enabled and not getattr(s, site_attr_enabled, False):
         abort(404)
@@ -5141,34 +5805,51 @@ def data_export():
     is documented in ``app/bundle_crypto.py``.
     """
     from flask import send_file
+
     from .backup import build_export_archive
-    from .bundle_crypto import encrypt_file, EXT as _ENC_EXT
+    from .bundle_crypto import EXT as _ENC_EXT
+    from .bundle_crypto import encrypt_file
 
     passphrase = (request.form.get("passphrase") or "").strip()
 
     zip_path, archive_name, _size = build_export_archive(current_app._get_current_object())
 
     if not passphrase:
-        response = send_file(zip_path, mimetype="application/zip",
-                             as_attachment=True, download_name=archive_name)
+        response = send_file(
+            zip_path, mimetype="application/zip", as_attachment=True, download_name=archive_name
+        )
+
         @response.call_on_close
         def _cleanup():
-            try: os.unlink(zip_path)
-            except OSError: pass
+            try:
+                os.unlink(zip_path)
+            except OSError:
+                pass
+
         return response
 
     enc_path = zip_path + _ENC_EXT
     try:
         encrypt_file(zip_path, enc_path, passphrase)
     finally:
-        try: os.unlink(zip_path)
-        except OSError: pass
-    response = send_file(enc_path, mimetype="application/octet-stream",
-                         as_attachment=True, download_name=archive_name + _ENC_EXT)
+        try:
+            os.unlink(zip_path)
+        except OSError:
+            pass
+    response = send_file(
+        enc_path,
+        mimetype="application/octet-stream",
+        as_attachment=True,
+        download_name=archive_name + _ENC_EXT,
+    )
+
     @response.call_on_close
     def _cleanup_enc():
-        try: os.unlink(enc_path)
-        except OSError: pass
+        try:
+            os.unlink(enc_path)
+        except OSError:
+            pass
+
     return response
 
 
@@ -5179,6 +5860,7 @@ def data_export():
 # POSTs ``/settings/import/finalize`` to trigger the actual import. The
 # direct-upload ``/settings/import`` route is kept as a no-JS fallback.
 import re as _re
+
 _UPLOAD_ID_RE = _re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
 
@@ -5199,6 +5881,7 @@ def _cleanup_stale_chunk_dirs(max_age_seconds=24 * 60 * 60):
     user navigated away, etc.) so they don't accumulate on disk."""
     import shutil as _shutil
     import time as _time
+
     cutoff = _time.time() - max_age_seconds
     root = _chunk_staging_root()
     try:
@@ -5233,8 +5916,9 @@ def _decrypt_if_encrypted(zip_path, passphrase, private_key=""):
     ``path`` is None and ``error_msg`` is a user-friendly explanation.
     """
     import tempfile
-    from .bundle_crypto import is_encrypted, decrypt_file, BundleDecryptError
+
     from . import pubkey
+    from .bundle_crypto import BundleDecryptError, decrypt_file, is_encrypted
 
     upload_dir = current_app.config["UPLOAD_FOLDER"]
     data_dir = os.path.dirname(upload_dir.rstrip("/"))
@@ -5248,19 +5932,27 @@ def _decrypt_if_encrypted(zip_path, passphrase, private_key=""):
     if _is_e2ee:
         private_key = (private_key or "").strip()
         if not private_key:
-            return None, False, (
-                "This is an end-to-end-encrypted TS Pro Backup archive. Paste the site's "
-                "private key (tspsk2_… or tspsk_…) in the Import form to decrypt it here — or decrypt it "
-                "first on Settings → Off-site backups → your target → Restore, then import "
-                "the resulting .zip.")
+            return (
+                None,
+                False,
+                (
+                    "This is an end-to-end-encrypted TS Pro Backup archive. Paste the site's "
+                    "private key (tspsk2_… or tspsk_…) in the Import form to decrypt it here — or decrypt it "
+                    "first on Settings → Off-site backups → your target → Restore, then import "
+                    "the resulting .zip."
+                ),
+            )
         decrypted = tempfile.NamedTemporaryFile(
-            prefix="tsp-import-e2ee-", suffix=".zip", delete=False, dir=data_dir)
+            prefix="tsp-import-e2ee-", suffix=".zip", delete=False, dir=data_dir
+        )
         decrypted.close()
         try:
             pubkey.decrypt_with_privkey(zip_path, decrypted.name, private_key)
         except (pubkey.E2EEDecryptError, pubkey.E2EEKeyError) as exc:
-            try: os.unlink(decrypted.name)
-            except OSError: pass
+            try:
+                os.unlink(decrypted.name)
+            except OSError:
+                pass
             return None, False, f"Could not decrypt with that private key: {exc}"
         return decrypted.name, True, None
 
@@ -5273,16 +5965,22 @@ def _decrypt_if_encrypted(zip_path, passphrase, private_key=""):
             flash("Passphrase ignored — uploaded bundle is not encrypted.", "warning")
         return zip_path, False, None
     if not passphrase:
-        return None, False, ("This bundle is encrypted — supply the decryption "
-                             "passphrase in the Import form and retry.")
+        return (
+            None,
+            False,
+            ("This bundle is encrypted — supply the decryption passphrase in the Import form and retry."),
+        )
     decrypted = tempfile.NamedTemporaryFile(
-        prefix="tsp-import-decrypted-", suffix=".zip", delete=False, dir=data_dir)
+        prefix="tsp-import-decrypted-", suffix=".zip", delete=False, dir=data_dir
+    )
     decrypted.close()
     try:
         decrypt_file(zip_path, decrypted.name, passphrase)
     except BundleDecryptError as exc:
-        try: os.unlink(decrypted.name)
-        except OSError: pass
+        try:
+            os.unlink(decrypted.name)
+        except OSError:
+            pass
         return None, False, str(exc)
     return decrypted.name, True, None
 
@@ -5294,7 +5992,10 @@ def _perform_data_import(zip_path):
     ``data_import_finalize`` route so the import logic stays single-
     sourced. Flashes status messages; caller just follows the redirect.
     """
-    import json, shutil, tempfile, zipfile
+    import json
+    import shutil
+    import tempfile
+    import zipfile
     from datetime import datetime
 
     upload_dir = current_app.config["UPLOAD_FOLDER"]
@@ -5354,8 +6055,10 @@ def _perform_data_import(zip_path):
         shutil.copy2(new_db, db_path)
         if os.path.isfile(new_zoom_key):
             shutil.copy2(new_zoom_key, zoom_key_path)
-            try: os.chmod(zoom_key_path, 0o600)
-            except OSError: pass
+            try:
+                os.chmod(zoom_key_path, 0o600)
+            except OSError:
+                pass
         os.makedirs(upload_dir, exist_ok=True)
         if os.path.isdir(new_uploads):
             for entry in os.listdir(new_uploads):
@@ -5366,8 +6069,9 @@ def _perform_data_import(zip_path):
                 else:
                     shutil.copy2(src, dst)
 
-        from . import _migrate_sqlite, _backfill_media
+        from . import _backfill_media, _migrate_sqlite
         from .crypto import init_fernet
+
         init_fernet(current_app)
         _migrate_sqlite(current_app)
         _backfill_media(current_app)
@@ -5383,7 +6087,8 @@ def _perform_data_import(zip_path):
         # toggle flip; cross-host imports are unlocked. Sitekey + secret are
         # preserved so a same-host operator can flip the toggle back without
         # re-entering credentials.
-        from .models import SiteSetting, LoginFailure
+        from .models import LoginFailure, SiteSetting
+
         src_host = manifest.get("source_host") if isinstance(manifest, dict) else None
         dst_host = request.host if request else None
         host_changed = (not src_host) or (not dst_host) or (src_host != dst_host)
@@ -5422,6 +6127,7 @@ def _perform_data_import(zip_path):
         # would close the terminal.
         try:
             import signal as _signal
+
             ppid = os.getppid()
             if ppid > 1:
                 with open(f"/proc/{ppid}/cmdline", "rb") as _f:
@@ -5436,7 +6142,10 @@ def _perform_data_import(zip_path):
         except (OSError, FileNotFoundError):
             pass
 
-        flash(f"Import complete. Previous data backed up to {os.path.basename(backup_dir)}/ in the data directory. You will be signed out.", "success")
+        flash(
+            f"Import complete. Previous data backed up to {os.path.basename(backup_dir)}/ in the data directory. You will be signed out.",
+            "success",
+        )
         return True, url_for("auth.logout")
     finally:
         shutil.rmtree(staging, ignore_errors=True)
@@ -5451,12 +6160,13 @@ def data_import():
     the form and uses the chunked-upload pair below instead so this
     route only handles the no-JS case or scripted clients."""
     import tempfile
+
     f = request.files.get("archive")
     if not f or not f.filename:
         flash("Choose an export archive (.zip) to import", "danger")
         return redirect(_safe_referrer() or url_for("main.index"))
     if request.form.get("confirm") != "REPLACE":
-        flash('Type REPLACE in the confirmation box to proceed — import overwrites all data', "danger")
+        flash("Type REPLACE in the confirmation box to proceed — import overwrites all data", "danger")
         return redirect(_safe_referrer() or url_for("main.index"))
 
     passphrase = (request.form.get("passphrase") or "").strip()
@@ -5465,7 +6175,8 @@ def data_import():
     upload_dir = current_app.config["UPLOAD_FOLDER"]
     data_dir = os.path.dirname(upload_dir.rstrip("/"))
     tmp_zip = tempfile.NamedTemporaryFile(
-        prefix="tsp-import-direct-", suffix=".zip", delete=False, dir=data_dir)
+        prefix="tsp-import-direct-", suffix=".zip", delete=False, dir=data_dir
+    )
     tmp_zip.close()
     decrypted_path = None
     try:
@@ -5479,11 +6190,15 @@ def data_import():
         _ok, target = _perform_data_import(import_path)
         return redirect(target)
     finally:
-        try: os.unlink(tmp_zip.name)
-        except OSError: pass
+        try:
+            os.unlink(tmp_zip.name)
+        except OSError:
+            pass
         if decrypted_path:
-            try: os.unlink(decrypted_path)
-            except OSError: pass
+            try:
+                os.unlink(decrypted_path)
+            except OSError:
+                pass
 
 
 @bp.route("/settings/import/chunk", methods=["POST"])
@@ -5524,13 +6239,15 @@ def data_import_finalize():
     REPLACE confirmation gate as the direct route; same redirect to
     ``auth.logout`` on success (post-import flash + worker recycle live
     in the shared helper)."""
-    import shutil, tempfile
+    import shutil
+    import tempfile
+
     upload_id = (request.form.get("upload_id") or "").strip().lower()
     if not _safe_upload_id(upload_id):
         flash("Invalid upload session — please retry the upload", "danger")
         return redirect(_safe_referrer() or url_for("main.index"))
     if request.form.get("confirm") != "REPLACE":
-        flash('Type REPLACE in the confirmation box to proceed — import overwrites all data', "danger")
+        flash("Type REPLACE in the confirmation box to proceed — import overwrites all data", "danger")
         return redirect(_safe_referrer() or url_for("main.index"))
 
     staging = os.path.join(_chunk_staging_root(), upload_id)
@@ -5546,8 +6263,9 @@ def data_import_finalize():
     if expected and len(chunks) != expected:
         shutil.rmtree(staging, ignore_errors=True)
         flash(
-            f"Upload incomplete — expected {expected} chunks but only "
-            f"{len(chunks)} arrived. Please retry.", "danger")
+            f"Upload incomplete — expected {expected} chunks but only {len(chunks)} arrived. Please retry.",
+            "danger",
+        )
         return redirect(_safe_referrer() or url_for("main.index"))
 
     passphrase = (request.form.get("passphrase") or "").strip()
@@ -5556,7 +6274,8 @@ def data_import_finalize():
     upload_dir = current_app.config["UPLOAD_FOLDER"]
     data_dir = os.path.dirname(upload_dir.rstrip("/"))
     tmp_zip = tempfile.NamedTemporaryFile(
-        prefix="tsp-import-chunked-", suffix=".zip", delete=False, dir=data_dir)
+        prefix="tsp-import-chunked-", suffix=".zip", delete=False, dir=data_dir
+    )
     try:
         for name in chunks:
             with open(os.path.join(staging, name), "rb") as src:
@@ -5579,11 +6298,15 @@ def data_import_finalize():
         _ok, target = _perform_data_import(import_path)
         return redirect(target)
     finally:
-        try: os.unlink(tmp_zip.name)
-        except OSError: pass
+        try:
+            os.unlink(tmp_zip.name)
+        except OSError:
+            pass
         if decrypted_path:
-            try: os.unlink(decrypted_path)
-            except OSError: pass
+            try:
+                os.unlink(decrypted_path)
+            except OSError:
+                pass
         shutil.rmtree(staging, ignore_errors=True)
 
 
@@ -5609,7 +6332,9 @@ def _restore_chunk_root():
 
 
 def _cleanup_stale_restore_chunk_dirs(max_age_seconds=6 * 60 * 60):
-    import shutil as _shutil, time as _time
+    import shutil as _shutil
+    import time as _time
+
     cutoff = _time.time() - max_age_seconds
     root = _restore_chunk_root()
     try:
@@ -5629,8 +6354,7 @@ def _restore_target_for_token(token):
     match across every target that has remote restore enabled."""
     if not token:
         return None
-    for t in BackupTarget.query.filter_by(kind="tspro_backup",
-                                          allow_remote_restore=True).all():
+    for t in BackupTarget.query.filter_by(kind="tspro_backup", allow_remote_restore=True).all():
         if t.verify_restore_token(token):
             return t
     return None
@@ -5641,15 +6365,19 @@ def _restore_rate_limited(ip):
     restore auth attempts per IP. Uses a distinct LoginFailure ``kind`` so
     it never interferes with (or is cleared by) the console login limiter."""
     from .models import LoginFailure
+
     window = datetime.utcnow() - timedelta(minutes=15)
-    return LoginFailure.query.filter(
-        LoginFailure.kind == "restore",
-        LoginFailure.key == (ip or "?"),
-        LoginFailure.failed_at >= window).count() >= 10
+    return (
+        LoginFailure.query.filter(
+            LoginFailure.kind == "restore", LoginFailure.key == (ip or "?"), LoginFailure.failed_at >= window
+        ).count()
+        >= 10
+    )
 
 
 def _record_restore_failure(ip):
     from .models import LoginFailure
+
     try:
         db.session.add(LoginFailure(kind="restore", key=(ip or "?")))
         db.session.commit()
@@ -5662,6 +6390,7 @@ def _apply_remote_restore(target, archive_path, private_key):
     a pushed restore via the shared ``_perform_data_import``. Returns a JSON
     response tuple. The private key is used in-memory only — never logged."""
     import tempfile
+
     from . import pubkey
 
     upload_dir = current_app.config["UPLOAD_FOLDER"]
@@ -5689,11 +6418,14 @@ def _apply_remote_restore(target, archive_path, private_key):
                     return jsonify(ok=False, error=f"invalid private key: {e}"), 400
                 if derived != target.e2ee_public_key:
                     current_app.logger.warning(
-                        "remote restore rejected: private key does not match target %s key", target.id)
-                    return jsonify(ok=False,
-                                   error="private key does not match this target's encryption key"), 403
-            dec = tempfile.NamedTemporaryFile(prefix="tsp-remote-dec-", suffix=".zip",
-                                              delete=False, dir=data_dir)
+                        "remote restore rejected: private key does not match target %s key", target.id
+                    )
+                    return jsonify(
+                        ok=False, error="private key does not match this target's encryption key"
+                    ), 403
+            dec = tempfile.NamedTemporaryFile(
+                prefix="tsp-remote-dec-", suffix=".zip", delete=False, dir=data_dir
+            )
             dec.close()
             decrypted_path = dec.name
             try:
@@ -5707,11 +6439,14 @@ def _apply_remote_restore(target, archive_path, private_key):
             # means the pusher also has to hold the site's private key
             # (verified against our stored public key above).
             current_app.logger.warning(
-                "remote restore rejected: plain (non-E2EE) archive for target %s", target.id)
-            return jsonify(ok=False,
-                           error="unencrypted archives are not accepted over remote "
-                                 "restore — push an end-to-end-encrypted TS Pro "
-                                 "Backup archive"), 400
+                "remote restore rejected: plain (non-E2EE) archive for target %s", target.id
+            )
+            return jsonify(
+                ok=False,
+                error="unencrypted archives are not accepted over remote "
+                "restore — push an end-to-end-encrypted TS Pro "
+                "Backup archive",
+            ), 400
 
         current_app.logger.warning("remote restore: applying archive to target %s", target.id)
         # _perform_data_import swaps the DB + uploads + keys, runs migrations,
@@ -5723,14 +6458,17 @@ def _apply_remote_restore(target, archive_path, private_key):
         return jsonify(ok=True, message="restore applied; TS Pro is recycling its workers")
     finally:
         if decrypted_path:
-            try: os.unlink(decrypted_path)
-            except OSError: pass
+            try:
+                os.unlink(decrypted_path)
+            except OSError:
+                pass
 
 
 @restore_bp.route("/api/v1/restore", methods=["POST"])
 def remote_restore():
     """Single-shot inbound restore pushed by a paired backup server."""
     import tempfile
+
     ip = request.remote_addr
     if _restore_rate_limited(ip):
         return jsonify(ok=False, error="too many restore attempts; try again later"), 429
@@ -5749,15 +6487,16 @@ def remote_restore():
 
     upload_dir = current_app.config["UPLOAD_FOLDER"]
     data_dir = os.path.dirname(upload_dir.rstrip("/"))
-    tmp = tempfile.NamedTemporaryFile(prefix="tsp-remote-restore-", suffix=".bin",
-                                      delete=False, dir=data_dir)
+    tmp = tempfile.NamedTemporaryFile(prefix="tsp-remote-restore-", suffix=".bin", delete=False, dir=data_dir)
     tmp.close()
     try:
         f.save(tmp.name)
         return _apply_remote_restore(target, tmp.name, private_key)
     finally:
-        try: os.unlink(tmp.name)
-        except OSError: pass
+        try:
+            os.unlink(tmp.name)
+        except OSError:
+            pass
         private_key = None
 
 
@@ -5798,7 +6537,9 @@ def remote_restore_chunk():
 @restore_bp.route("/api/v1/restore/finalize", methods=["POST"])
 def remote_restore_finalize():
     """Reassemble a chunked inbound restore and apply it."""
-    import shutil, tempfile
+    import shutil
+    import tempfile
+
     ip = request.remote_addr
     if _restore_rate_limited(ip):
         return jsonify(ok=False, error="too many restore attempts; try again later"), 429
@@ -5823,13 +6564,13 @@ def remote_restore_finalize():
         expected = 0
     if expected and len(chunks) != expected:
         shutil.rmtree(staging, ignore_errors=True)
-        return jsonify(ok=False,
-                       error=f"upload incomplete — expected {expected} chunks, got {len(chunks)}"), 400
+        return jsonify(
+            ok=False, error=f"upload incomplete — expected {expected} chunks, got {len(chunks)}"
+        ), 400
 
     upload_dir = current_app.config["UPLOAD_FOLDER"]
     data_dir = os.path.dirname(upload_dir.rstrip("/"))
-    tmp = tempfile.NamedTemporaryFile(prefix="tsp-remote-restore-", suffix=".bin",
-                                      delete=False, dir=data_dir)
+    tmp = tempfile.NamedTemporaryFile(prefix="tsp-remote-restore-", suffix=".bin", delete=False, dir=data_dir)
     try:
         for name in chunks:
             with open(os.path.join(staging, name), "rb") as src:
@@ -5844,8 +6585,10 @@ def remote_restore_finalize():
     try:
         return _apply_remote_restore(target, tmp.name, private_key)
     finally:
-        try: os.unlink(tmp.name)
-        except OSError: pass
+        try:
+            os.unlink(tmp.name)
+        except OSError:
+            pass
         shutil.rmtree(staging, ignore_errors=True)
         private_key = None
 
@@ -5855,10 +6598,12 @@ def remote_restore_finalize():
 # limit) but applies only the scoped frontend bundle. See FrontendSyncPeer
 # in models.py for the pairing model.
 
+
 def _frontend_sync_peer_for_token(token):
     """The FrontendSyncPeer that authorized this request, or None.
     Constant-time match across every peer with inbound sync enabled."""
     from .models import FrontendSyncPeer
+
     if not token:
         return None
     for p in FrontendSyncPeer.query.filter_by(allow_inbound=True).all():
@@ -5872,15 +6617,21 @@ def _frontend_sync_rate_limited(ip):
     the shared token. Distinct LoginFailure ``kind`` so it never touches
     the console login or restore limiters."""
     from .models import LoginFailure
+
     window = datetime.utcnow() - timedelta(minutes=15)
-    return LoginFailure.query.filter(
-        LoginFailure.kind == "frontend_sync",
-        LoginFailure.key == (ip or "?"),
-        LoginFailure.failed_at >= window).count() >= 10
+    return (
+        LoginFailure.query.filter(
+            LoginFailure.kind == "frontend_sync",
+            LoginFailure.key == (ip or "?"),
+            LoginFailure.failed_at >= window,
+        ).count()
+        >= 10
+    )
 
 
 def _record_frontend_sync_failure(ip):
     from .models import LoginFailure
+
     try:
         db.session.add(LoginFailure(kind="frontend_sync", key=(ip or "?")))
         db.session.commit()
@@ -5908,11 +6659,14 @@ def _frontend_sync_snapshot():
     _write_frontend_bundle_zip(os.path.join(root, name), include_stories=True)
     # Prune oldest beyond the 10 most recent.
     try:
-        snaps = sorted(n for n in os.listdir(root)
-                       if n.startswith("frontend-pre-sync-") and n.endswith(".zip"))
+        snaps = sorted(
+            n for n in os.listdir(root) if n.startswith("frontend-pre-sync-") and n.endswith(".zip")
+        )
         for old in snaps[:-10]:
-            try: os.unlink(os.path.join(root, old))
-            except OSError: pass
+            try:
+                os.unlink(os.path.join(root, old))
+            except OSError:
+                pass
     except OSError:
         pass
     return name
@@ -5923,6 +6677,7 @@ def frontend_sync_ping():
     """Reachability + compatibility probe for the peer's "Test connection"
     button. Token-authenticated so a stranger can't fingerprint the install."""
     from .version import __version__
+
     ip = request.remote_addr
     if _frontend_sync_rate_limited(ip):
         return jsonify(ok=False, error="too many attempts; try again later"), 429
@@ -5931,9 +6686,13 @@ def frontend_sync_ping():
         _record_frontend_sync_failure(ip)
         return jsonify(ok=False, error="invalid sync token"), 401
     s = _get_site_setting()
-    return jsonify(ok=True, app="trusted-servants-pro", version=__version__,
-                   format_version=5,
-                   name=(getattr(s, "frontend_title", None) or "Trusted Servants Pro"))
+    return jsonify(
+        ok=True,
+        app="trusted-servants-pro",
+        version=__version__,
+        format_version=5,
+        name=(getattr(s, "frontend_title", None) or "Trusted Servants Pro"),
+    )
 
 
 @frontend_sync_bp.route("/api/v1/frontend-sync/pull")
@@ -5941,7 +6700,9 @@ def frontend_sync_pull():
     """Stream our scoped frontend bundle (presentation + Pages, no Stories)
     to a paired peer that's pulling our live frontend down to work on."""
     import tempfile
+
     from flask import send_file
+
     ip = request.remote_addr
     if _frontend_sync_rate_limited(ip):
         return jsonify(ok=False, error="too many attempts; try again later"), 429
@@ -5952,20 +6713,27 @@ def frontend_sync_pull():
 
     upload_dir = current_app.config["UPLOAD_FOLDER"]
     data_dir = os.path.dirname(upload_dir.rstrip("/"))
-    tmp = tempfile.NamedTemporaryFile(prefix="tsp-fe-sync-pull-", suffix=".zip",
-                                      delete=False, dir=data_dir)
+    tmp = tempfile.NamedTemporaryFile(prefix="tsp-fe-sync-pull-", suffix=".zip", delete=False, dir=data_dir)
     tmp.close()
     _write_frontend_bundle_zip(tmp.name, include_stories=False)
     peer.last_inbound_at = datetime.utcnow()
     db.session.commit()
 
     stamp = datetime.utcnow().strftime("%Y%m%d-%H%M%S")
-    response = send_file(tmp.name, mimetype="application/zip",
-                         as_attachment=True, download_name=f"tsp-frontend-sync-{stamp}.zip")
+    response = send_file(
+        tmp.name,
+        mimetype="application/zip",
+        as_attachment=True,
+        download_name=f"tsp-frontend-sync-{stamp}.zip",
+    )
+
     @response.call_on_close
     def _cleanup():
-        try: os.unlink(tmp.name)
-        except OSError: pass
+        try:
+            os.unlink(tmp.name)
+        except OSError:
+            pass
+
     return response
 
 
@@ -5975,6 +6743,7 @@ def frontend_sync_push():
     current frontend first (rollback point), then apply it. Returns a JSON
     summary of what changed."""
     import tempfile
+
     ip = request.remote_addr
     if _frontend_sync_rate_limited(ip):
         return jsonify(ok=False, error="too many attempts; try again later"), 429
@@ -5996,8 +6765,10 @@ def frontend_sync_push():
         snapshot = _frontend_sync_snapshot()
         ok, result = _import_frontend_bundle_zip(zip_path)
     finally:
-        try: os.unlink(zip_path)
-        except OSError: pass
+        try:
+            os.unlink(zip_path)
+        except OSError:
+            pass
 
     if not ok:
         return jsonify(ok=False, error=result), 400
@@ -6033,18 +6804,31 @@ def _frontend_setting_keys():
     on the destination's own settings page.
     """
     from .models import SiteSetting
-    prefixes = ("frontend_", "footer_", "utility_bar_",
-                "header_alert_", "hero_", "mega_",
-                "submission_form_", "contact_form_",
-                # Module-gate flags + per-role visibility controls for
-                # the public Events / Announcements / Stories / Blog
-                # surfaces. Frontend behaviour columns even though they
-                # don't carry a `frontend_` prefix in the schema.
-                "posts_", "stories_", "blog_")
-    return tuple(sorted(
-        c.name for c in SiteSetting.__table__.columns
-        if any(c.name.startswith(p) for p in prefixes)
-        and not c.name.endswith("_to")))
+
+    prefixes = (
+        "frontend_",
+        "footer_",
+        "utility_bar_",
+        "header_alert_",
+        "hero_",
+        "mega_",
+        "submission_form_",
+        "contact_form_",
+        # Module-gate flags + per-role visibility controls for
+        # the public Events / Announcements / Stories / Blog
+        # surfaces. Frontend behaviour columns even though they
+        # don't carry a `frontend_` prefix in the schema.
+        "posts_",
+        "stories_",
+        "blog_",
+    )
+    return tuple(
+        sorted(
+            c.name
+            for c in SiteSetting.__table__.columns
+            if any(c.name.startswith(p) for p in prefixes) and not c.name.endswith("_to")
+        )
+    )
 
 
 def _frontend_asset_keys():
@@ -6137,9 +6921,17 @@ def _frontend_export_payload(include_stories=True):
     catalog before being included so a false-positive 32-hex match in
     a non-asset string can't try to ship a phantom file.
     """
-    from .models import (SiteSetting, CustomLayout, CustomFont, CustomIcon,
-                         FrontendHeroButton, MediaItem, Page, Story,
-                         IntergroupOfficer)
+    from .models import (
+        CustomFont,
+        CustomIcon,
+        CustomLayout,
+        FrontendHeroButton,
+        IntergroupOfficer,
+        MediaItem,
+        Page,
+        Story,
+    )
+
     s = _get_site_setting()
     setting_keys = _frontend_setting_keys()
     asset_keys = _frontend_asset_keys()
@@ -6165,48 +6957,68 @@ def _frontend_export_payload(include_stories=True):
         for c in sorted(it.columns, key=lambda x: x.position):
             links = []
             for l in sorted(c.links, key=lambda x: x.position):
-                links.append({
-                    "position": l.position, "kind": l.kind, "label": l.label,
-                    "url": l.url, "icon_before": l.icon_before,
-                    "icon_after": l.icon_after,
-                    "icon_before_color": l.icon_before_color,
-                    "icon_after_color": l.icon_after_color,
-                    "icon_before_size": l.icon_before_size,
-                    "icon_after_size": l.icon_after_size,
-                    "link_size": l.link_size,
-                    "link_size_pct": l.link_size_pct,
-                    "override_color": bool(l.override_color),
-                    "custom_color": l.custom_color,
-                    "button_style": l.button_style,
-                    "open_in_new_tab": bool(l.open_in_new_tab),
-                    "form_trigger": l.form_trigger,
-                })
-            cols.append({
-                "position": c.position, "heading": c.heading, "links": links,
-            })
-        nav_items.append({
-            "position": it.position, "style": it.style, "label": it.label,
-            "line1": it.line1, "line2": it.line2, "url": it.url,
-            "has_megamenu": bool(it.has_megamenu),
-            "open_in_new_tab": bool(it.open_in_new_tab),
-            "form_trigger": it.form_trigger,
-            "columns": cols,
-            # The mega menu made in the builder, when there is one.
-            "megamenu_tree": it.megamenu_tree,
-        })
+                links.append(
+                    {
+                        "position": l.position,
+                        "kind": l.kind,
+                        "label": l.label,
+                        "url": l.url,
+                        "icon_before": l.icon_before,
+                        "icon_after": l.icon_after,
+                        "icon_before_color": l.icon_before_color,
+                        "icon_after_color": l.icon_after_color,
+                        "icon_before_size": l.icon_before_size,
+                        "icon_after_size": l.icon_after_size,
+                        "link_size": l.link_size,
+                        "link_size_pct": l.link_size_pct,
+                        "override_color": bool(l.override_color),
+                        "custom_color": l.custom_color,
+                        "button_style": l.button_style,
+                        "open_in_new_tab": bool(l.open_in_new_tab),
+                        "form_trigger": l.form_trigger,
+                    }
+                )
+            cols.append(
+                {
+                    "position": c.position,
+                    "heading": c.heading,
+                    "links": links,
+                }
+            )
+        nav_items.append(
+            {
+                "position": it.position,
+                "style": it.style,
+                "label": it.label,
+                "line1": it.line1,
+                "line2": it.line2,
+                "url": it.url,
+                "has_megamenu": bool(it.has_megamenu),
+                "open_in_new_tab": bool(it.open_in_new_tab),
+                "form_trigger": it.form_trigger,
+                "columns": cols,
+                # The mega menu made in the builder, when there is one.
+                "megamenu_tree": it.megamenu_tree,
+            }
+        )
 
     # ---- hero_buttons -------------------------------------------------
     hero_buttons = [
-        {"position": b.position, "label": b.label, "url": b.url,
-         "style": b.style,
-         "custom_bg_color": b.custom_bg_color,
-         "custom_text_color": b.custom_text_color,
-         "icon_before": b.icon_before, "icon_after": b.icon_after,
-         "icon_before_color": b.icon_before_color,
-         "icon_after_color": b.icon_after_color,
-         "icon_before_size": b.icon_before_size,
-         "icon_after_size": b.icon_after_size,
-         "open_in_new_tab": bool(b.open_in_new_tab)}
+        {
+            "position": b.position,
+            "label": b.label,
+            "url": b.url,
+            "style": b.style,
+            "custom_bg_color": b.custom_bg_color,
+            "custom_text_color": b.custom_text_color,
+            "icon_before": b.icon_before,
+            "icon_after": b.icon_after,
+            "icon_before_color": b.icon_before_color,
+            "icon_after_color": b.icon_after_color,
+            "icon_before_size": b.icon_before_size,
+            "icon_after_size": b.icon_after_size,
+            "open_in_new_tab": bool(b.open_in_new_tab),
+        }
         for b in FrontendHeroButton.query.order_by(FrontendHeroButton.position).all()
     ]
 
@@ -6214,25 +7026,39 @@ def _frontend_export_payload(include_stories=True):
     # Prebuilts are skipped — they're seeded fresh on every install and
     # round-tripping them would just create duplicate rows on import.
     custom_layouts = [
-        {"key": cl.key, "name": cl.name, "description": cl.description,
-         "kind": cl.kind, "blocks_json": cl.blocks_json}
+        {
+            "key": cl.key,
+            "name": cl.name,
+            "description": cl.description,
+            "kind": cl.kind,
+            "blocks_json": cl.blocks_json,
+        }
         for cl in CustomLayout.query.filter_by(is_prebuilt=False).all()
     ]
 
     # ---- custom_fonts -------------------------------------------------
     custom_fonts = [
-        {"name": cf.name, "family": cf.family, "source": cf.source,
-         "stored_filename": cf.stored_filename,
-         "google_url": cf.google_url,
-         "asset_files_json": cf.asset_files_json,
-         "mime_type": cf.mime_type, "size_bytes": cf.size_bytes}
+        {
+            "name": cf.name,
+            "family": cf.family,
+            "source": cf.source,
+            "stored_filename": cf.stored_filename,
+            "google_url": cf.google_url,
+            "asset_files_json": cf.asset_files_json,
+            "mime_type": cf.mime_type,
+            "size_bytes": cf.size_bytes,
+        }
         for cf in CustomFont.query.all()
     ]
 
     # ---- custom_icons -------------------------------------------------
     custom_icons = [
-        {"name": ci.name, "stored_filename": ci.stored_filename,
-         "mime_type": ci.mime_type, "size_bytes": ci.size_bytes}
+        {
+            "name": ci.name,
+            "stored_filename": ci.stored_filename,
+            "mime_type": ci.mime_type,
+            "size_bytes": ci.size_bytes,
+        }
         for ci in CustomIcon.query.all()
     ]
 
@@ -6244,45 +7070,48 @@ def _frontend_export_payload(include_stories=True):
     # are preserved so import-side ordering reflects the source.
     pages = []
     for p in Page.query.order_by(Page.id).all():
-        pages.append({
-            "slug": p.slug, "title": p.title,
-            "blocks_json": p.blocks_json,
-            "template": p.template,
-            "is_published": bool(p.is_published),
-            "is_private": bool(p.is_private),
-            "layout_key": p.layout_key,
-            "bg_image_filename": p.bg_image_filename,
-            "bg_mode": p.bg_mode,
-            "bg_tile_scale": p.bg_tile_scale,
-            "bg_color": p.bg_color,
-            "bg_color_dark": p.bg_color_dark,
-            "bg_color_dark_mode": p.bg_color_dark_mode,
-            "bg_dynamic_key": p.bg_dynamic_key,
-            "bg_dynbg_config_json": p.bg_dynbg_config_json,
-            "width_mode": p.width_mode,
-            "max_width": p.max_width,
-            "full_padding_pct": p.full_padding_pct,
-            "heading_color": p.heading_color,
-            "heading_align": p.heading_align,
-            "heading_font": p.heading_font,
-            "subheading_color": p.subheading_color,
-            "subheading_font": p.subheading_font,
-            # Per-page spacing controls (added during the page-builder
-            # cycle). Each defaults to a sensible value at the model
-            # level, so older v3 bundles round-trip without these keys.
-            "pad_top": p.pad_top,
-            "pad_bottom": p.pad_bottom,
-            "pad_x": p.pad_x,
-            "section_gap": p.section_gap,
-            "block_margin_y": p.block_margin_y,
-            # Per-page Open Graph overrides (social-share card). Empty
-            # values fall back to the site-wide frontend_og_* defaults
-            # at render time. og_image_filename is also collected as an
-            # asset below so the image ships with the bundle.
-            "og_title": p.og_title,
-            "og_description": p.og_description,
-            "og_image_filename": p.og_image_filename,
-        })
+        pages.append(
+            {
+                "slug": p.slug,
+                "title": p.title,
+                "blocks_json": p.blocks_json,
+                "template": p.template,
+                "is_published": bool(p.is_published),
+                "is_private": bool(p.is_private),
+                "layout_key": p.layout_key,
+                "bg_image_filename": p.bg_image_filename,
+                "bg_mode": p.bg_mode,
+                "bg_tile_scale": p.bg_tile_scale,
+                "bg_color": p.bg_color,
+                "bg_color_dark": p.bg_color_dark,
+                "bg_color_dark_mode": p.bg_color_dark_mode,
+                "bg_dynamic_key": p.bg_dynamic_key,
+                "bg_dynbg_config_json": p.bg_dynbg_config_json,
+                "width_mode": p.width_mode,
+                "max_width": p.max_width,
+                "full_padding_pct": p.full_padding_pct,
+                "heading_color": p.heading_color,
+                "heading_align": p.heading_align,
+                "heading_font": p.heading_font,
+                "subheading_color": p.subheading_color,
+                "subheading_font": p.subheading_font,
+                # Per-page spacing controls (added during the page-builder
+                # cycle). Each defaults to a sensible value at the model
+                # level, so older v3 bundles round-trip without these keys.
+                "pad_top": p.pad_top,
+                "pad_bottom": p.pad_bottom,
+                "pad_x": p.pad_x,
+                "section_gap": p.section_gap,
+                "block_margin_y": p.block_margin_y,
+                # Per-page Open Graph overrides (social-share card). Empty
+                # values fall back to the site-wide frontend_og_* defaults
+                # at render time. og_image_filename is also collected as an
+                # asset below so the image ships with the bundle.
+                "og_title": p.og_title,
+                "og_description": p.og_description,
+                "og_image_filename": p.og_image_filename,
+            }
+        )
 
     # ---- intergroup_officers ----------------------------------------
     # Public-facing roster pulled by intergroup_member / officer_roster
@@ -6290,11 +7119,15 @@ def _frontend_export_payload(include_stories=True):
     # the ids when possible (clears the table first, then re-inserts
     # with the source's ids) so block references survive the round-trip.
     intergroup_officers = [
-        {"id": o.id, "role": o.role, "name": o.name,
-         "phone": o.phone, "email": o.email,
-         "sort_order": o.sort_order}
-        for o in IntergroupOfficer.query.order_by(
-            IntergroupOfficer.sort_order, IntergroupOfficer.id).all()
+        {
+            "id": o.id,
+            "role": o.role,
+            "name": o.name,
+            "phone": o.phone,
+            "email": o.email,
+            "sort_order": o.sort_order,
+        }
+        for o in IntergroupOfficer.query.order_by(IntergroupOfficer.sort_order, IntergroupOfficer.id).all()
     ]
 
     # ---- stories -----------------------------------------------------
@@ -6302,23 +7135,28 @@ def _frontend_export_payload(include_stories=True):
     # a frontend usually want the full editorial state) but body /
     # summary blobs feed asset_refs so embedded images come along.
     stories = []
-    for st in (Story.query.order_by(Story.id).all() if include_stories else []):
-        stories.append({
-            "slug": st.slug, "title": st.title,
-            "summary": st.summary, "body": st.body,
-            "featured_image_filename": st.featured_image_filename,
-            "author_name": st.author_name, "author_bio": st.author_bio,
-            "sobriety_date": st.sobriety_date.isoformat() if st.sobriety_date else None,
-            "story_date": st.story_date.isoformat() if st.story_date else None,
-            "is_featured": bool(st.is_featured),
-            "is_draft": bool(st.is_draft),
-            "is_archived": bool(st.is_archived),
-            # Editorial publication timestamp (drives the public
-            # "posted on" stamp via Story.display_posted). Preserved so
-            # imported stories keep their original date instead of
-            # resetting to the import time.
-            "published_at": st.published_at.isoformat() if st.published_at else None,
-        })
+    for st in Story.query.order_by(Story.id).all() if include_stories else []:
+        stories.append(
+            {
+                "slug": st.slug,
+                "title": st.title,
+                "summary": st.summary,
+                "body": st.body,
+                "featured_image_filename": st.featured_image_filename,
+                "author_name": st.author_name,
+                "author_bio": st.author_bio,
+                "sobriety_date": st.sobriety_date.isoformat() if st.sobriety_date else None,
+                "story_date": st.story_date.isoformat() if st.story_date else None,
+                "is_featured": bool(st.is_featured),
+                "is_draft": bool(st.is_draft),
+                "is_archived": bool(st.is_archived),
+                # Editorial publication timestamp (drives the public
+                # "posted on" stamp via Story.display_posted). Preserved so
+                # imported stories keep their original date instead of
+                # resetting to the import time.
+                "published_at": st.published_at.isoformat() if st.published_at else None,
+            }
+        )
 
     # ---- posts + slug_history intentionally OMITTED -------------------
     # Posts (announcements + events) are per-deployment editorial
@@ -6340,12 +7178,15 @@ def _frontend_export_payload(include_stories=True):
     # Layer 2: scan every JSON content blob for stored-filename
     # references.
     blob_columns = (
-        "frontend_blocks_json", "frontend_footer_blocks_json",
-        "frontend_design_json", "frontend_fonts_json",
+        "frontend_blocks_json",
+        "frontend_footer_blocks_json",
+        "frontend_design_json",
+        "frontend_fonts_json",
         "frontend_template_settings_json",
         "frontend_meetings_list_protips_json",
         "frontend_hero_sinewave_colors",
-        "utility_bar_left_json", "utility_bar_right_json",
+        "utility_bar_left_json",
+        "utility_bar_right_json",
     )
     for k in blob_columns:
         asset_refs |= _collect_asset_refs(getattr(s, k, None))
@@ -6409,16 +7250,19 @@ def _frontend_export_payload(include_stories=True):
         m = known_media.get(fn)
         if m is None:
             continue
-        media_items.append({
-            "stored_filename": m.stored_filename,
-            "original_filename": m.original_filename,
-            "content_hash": m.content_hash,
-            "size_bytes": m.size_bytes,
-            "mime_type": m.mime_type,
-        })
+        media_items.append(
+            {
+                "stored_filename": m.stored_filename,
+                "original_filename": m.original_filename,
+                "content_hash": m.content_hash,
+                "size_bytes": m.size_bytes,
+                "mime_type": m.mime_type,
+            }
+        )
 
     payload = {
-        "kind": "frontend", "format_version": 5,
+        "kind": "frontend",
+        "format_version": 5,
         "settings": settings,
         "nav_items": nav_items,
         "hero_buttons": hero_buttons,
@@ -6443,22 +7287,23 @@ def data_snapshot_download(name):
     """Download a single SQLite snapshot. Filename is validated against
     the snapshot naming pattern so this can't be used to read arbitrary
     files out of the data directory."""
-    from .backup import SNAPSHOT_PREFIX, SNAPSHOT_SUFFIX
     from pathlib import Path
+
+    from .backup import SNAPSHOT_PREFIX, SNAPSHOT_SUFFIX
+
     safe = secure_filename(name)
     if not safe.startswith(SNAPSHOT_PREFIX) or not safe.endswith(SNAPSHOT_SUFFIX):
         abort(404)
-    stem = safe[len(SNAPSHOT_PREFIX):-len(SNAPSHOT_SUFFIX)]
+    stem = safe[len(SNAPSHOT_PREFIX) : -len(SNAPSHOT_SUFFIX)]
     if not (stem.isdigit() and len(stem) == 8):
         abort(404)
     backups_dir = Path(current_app.config["DATA_DIR"]) / "backups"
     target = backups_dir / safe
     if not target.is_file():
         abort(404)
-    return send_from_directory(str(backups_dir), safe,
-                               as_attachment=True,
-                               download_name=safe,
-                               mimetype="application/x-sqlite3")
+    return send_from_directory(
+        str(backups_dir), safe, as_attachment=True, download_name=safe, mimetype="application/x-sqlite3"
+    )
 
 
 @bp.route("/settings/db-snapshot-now", methods=["POST"])
@@ -6468,6 +7313,7 @@ def data_snapshot_now():
     if today's snapshot already exists, this is a no-op (matches the
     automatic daily behavior)."""
     from .backup import daily_snapshot
+
     target = daily_snapshot(current_app)
     if target is not None:
         flash(f"Snapshot saved: {target.name}", "success")
@@ -6494,8 +7340,7 @@ SCHEDULE_PRESETS = {
 
 def _backup_embed():
     """True when the wizard request came in via the modal iframe."""
-    return (request.args.get("embed") == "1"
-            or request.form.get("embed") == "1")
+    return request.args.get("embed") == "1" or request.form.get("embed") == "1"
 
 
 def _backup_embed_kwargs():
@@ -6507,6 +7352,7 @@ def _validate_cron(expr):
     """Returns None if ok, else an error string. Used at form-validate time."""
     try:
         from croniter import croniter
+
         croniter(expr)
         return None
     except Exception as e:  # noqa: BLE001
@@ -6523,6 +7369,7 @@ def _exchange_dropbox_auth_code(app_key, app_secret, auth_code):
     if not (app_key and app_secret and auth_code):
         return None, "App key, app secret, and authorization code are all required."
     import requests
+
     try:
         resp = requests.post(
             "https://api.dropboxapi.com/oauth2/token",
@@ -6544,22 +7391,28 @@ def _exchange_dropbox_auth_code(app_key, app_secret, auth_code):
         err = body.get("error_description") or body.get("error") or f"HTTP {resp.status_code}"
         # Map the common cases to actionable copy.
         if "invalid_grant" in str(err).lower() or "expired" in str(err).lower() or "code" in str(err).lower():
-            err = (f"Dropbox rejected the authorization code ({err}). "
-                   f"Codes are single-use and expire quickly — open the "
-                   f"authorization page again, allow access, and paste the "
-                   f"fresh code.")
+            err = (
+                f"Dropbox rejected the authorization code ({err}). "
+                f"Codes are single-use and expire quickly — open the "
+                f"authorization page again, allow access, and paste the "
+                f"fresh code."
+            )
         elif "invalid_client" in str(err).lower():
-            err = (f"Dropbox rejected the app credentials ({err}). "
-                   f"Double-check the App key and App secret from your "
-                   f"app's Settings tab.")
+            err = (
+                f"Dropbox rejected the app credentials ({err}). "
+                f"Double-check the App key and App secret from your "
+                f"app's Settings tab."
+            )
         return None, f"Dropbox auth-code exchange failed: {err}"
     refresh_token = body.get("refresh_token")
     if not refresh_token:
-        return None, ("Dropbox didn't return a refresh token. Make sure "
-                      "the authorization URL included "
-                      "`token_access_type=offline` — use the "
-                      "auto-generated button above the code field "
-                      "rather than a hand-crafted URL.")
+        return None, (
+            "Dropbox didn't return a refresh token. Make sure "
+            "the authorization URL included "
+            "`token_access_type=offline` — use the "
+            "auto-generated button above the code field "
+            "rather than a hand-crafted URL."
+        )
     return refresh_token, None
 
 
@@ -6567,13 +7420,8 @@ def _exchange_dropbox_auth_code(app_key, app_secret, auth_code):
 @admin_required
 def backups_list():
     targets = BackupTarget.query.order_by(BackupTarget.created_at.desc()).all()
-    recent = (BackupRun.query
-              .order_by(BackupRun.started_at.desc())
-              .limit(20).all())
-    return render_template("backups_list.html",
-                           targets=targets,
-                           recent_runs=recent,
-                           embed=_backup_embed())
+    recent = BackupRun.query.order_by(BackupRun.started_at.desc()).limit(20).all()
+    return render_template("backups_list.html", targets=targets, recent_runs=recent, embed=_backup_embed())
 
 
 @bp.route("/settings/backups/new")
@@ -6582,9 +7430,7 @@ def backups_new():
     """Step 1 — pick a backend kind. Creates a stub BackupTarget so the
     wizard has somewhere to write each step's data; the stub is left
     disabled until the wizard completes."""
-    return render_template("backups_wizard_step1.html",
-                           kinds=BACKUP_KINDS,
-                           embed=_backup_embed())
+    return render_template("backups_wizard_step1.html", kinds=BACKUP_KINDS, embed=_backup_embed())
 
 
 @bp.route("/settings/backups/new", methods=["POST"])
@@ -6595,15 +7441,18 @@ def backups_new_post():
     if kind not in BACKUP_KINDS:
         flash("Pick a destination type to continue.", "danger")
         return redirect(url_for("main.backups_new", **_backup_embed_kwargs()))
-    t = BackupTarget(name=name, kind=kind, enabled=False,
-                     remote_path="/" if kind in ("dropbox", "tspro_backup") else "/backups/tsp",
-                     schedule_cron="0 3 * * *",
-                     retain_count=14,
-                     use_tls=True)
+    t = BackupTarget(
+        name=name,
+        kind=kind,
+        enabled=False,
+        remote_path="/" if kind in ("dropbox", "tspro_backup") else "/backups/tsp",
+        schedule_cron="0 3 * * *",
+        retain_count=14,
+        use_tls=True,
+    )
     db.session.add(t)
     db.session.commit()
-    return redirect(url_for("main.backups_wizard", target_id=t.id, step=2,
-                            **_backup_embed_kwargs()))
+    return redirect(url_for("main.backups_wizard", target_id=t.id, step=2, **_backup_embed_kwargs()))
 
 
 @bp.route("/settings/backups/<int:target_id>/wizard/<int:step>")
@@ -6614,13 +7463,11 @@ def backups_wizard(target_id, step):
     if step == 2:
         return render_template("backups_wizard_step2.html", t=t, embed=embed)
     if step == 3:
-        return render_template("backups_wizard_step3.html", t=t,
-                               presets=SCHEDULE_PRESETS, embed=embed)
+        return render_template("backups_wizard_step3.html", t=t, presets=SCHEDULE_PRESETS, embed=embed)
     if step == 4:
         return render_template("backups_wizard_step4.html", t=t, embed=embed)
     if step == 5:
-        return render_template("backups_wizard_step5.html", t=t,
-                               presets=SCHEDULE_PRESETS, embed=embed)
+        return render_template("backups_wizard_step5.html", t=t, presets=SCHEDULE_PRESETS, embed=embed)
     abort(404)
 
 
@@ -6640,12 +7487,15 @@ def _tspro_backup_pin_pubkey(t):
     later server-side key rotation is surfaced to the admin instead of
     quietly re-pointing backups at a new key."""
     import requests
+
     from . import pubkey
+
     base = (t.api_base_url or "").rstrip("/")
     api_key = decrypt(t.api_key_enc) if t.api_key_enc else ""
     if not base or not api_key:
         return False, "Enter the API endpoint and API key first."
     from .backup_backends import TSPRO_BACKUP_E2EE_HEADERS
+
     headers = {"Authorization": f"Bearer {api_key}", **TSPRO_BACKUP_E2EE_HEADERS}
     try:
         r = requests.get(f"{base}/ping", headers=headers, timeout=30)
@@ -6661,8 +7511,10 @@ def _tspro_backup_pin_pubkey(t):
         return False, "The backup server returned an unreadable response."
     server_pub = caps.get("e2ee_public_key")
     if not server_pub:
-        return False, ("This site has no encryption key yet — rotate its keypair in the "
-                       "backup server's console, then test again.")
+        return False, (
+            "This site has no encryption key yet — rotate its keypair in the "
+            "backup server's console, then test again."
+        )
     try:
         pubkey.key_version(server_pub)
         if not server_pub.startswith((pubkey.PUB_PREFIX, pubkey.PUB_PREFIX_V1)):
@@ -6672,9 +7524,11 @@ def _tspro_backup_pin_pubkey(t):
     if pubkey.is_post_quantum(t.e2ee_public_key or "") and not pubkey.is_post_quantum(server_pub):
         # Never step down: a server restored from an old copy, or an
         # impostor, must not move this target back to an X25519-only key.
-        return False, ("The backup server offered an older key that is not post-quantum, but "
-                       "this target already has a post-quantum one. The key was not changed. "
-                       "Rotate the site's keypair in the backup server's console, then test again.")
+        return False, (
+            "The backup server offered an older key that is not post-quantum, but "
+            "this target already has a post-quantum one. The key was not changed. "
+            "Rotate the site's keypair in the backup server's console, then test again."
+        )
     t.e2ee_public_key = server_pub
 
     # Publish (or clear) our remote-restore pairing while we have a live,
@@ -6683,13 +7537,14 @@ def _tspro_backup_pin_pubkey(t):
     if caps.get("remote_restore"):
         try:
             if t.allow_remote_restore and t.public_url:
-                payload = {"restore_enabled": True,
-                           "callback_url": t.public_url.rstrip("/"),
-                           "restore_token": t.ensure_restore_token()}
+                payload = {
+                    "restore_enabled": True,
+                    "callback_url": t.public_url.rstrip("/"),
+                    "restore_token": t.ensure_restore_token(),
+                }
             else:
                 payload = {"restore_enabled": False}
-            requests.post(f"{base}/register", headers=headers,
-                          json=payload, timeout=30)
+            requests.post(f"{base}/register", headers=headers, json=payload, timeout=30)
         except requests.RequestException:
             pass
 
@@ -6712,7 +7567,7 @@ def backups_wizard_step2_post(target_id):
     t.remote_path = (request.form.get("remote_path") or "/").strip() or "/"
 
     if t.kind == "ftp":
-        t.use_tls = (request.form.get("use_tls") == "1")
+        t.use_tls = request.form.get("use_tls") == "1"
         password = request.form.get("password") or ""
         if password:
             t.password_enc = encrypt(password)
@@ -6729,7 +7584,7 @@ def backups_wizard_step2_post(target_id):
                 key_text = ""
         if key_text:
             t.private_key_enc = encrypt(key_text)
-        t.sftp_require_pq = (request.form.get("sftp_require_pq") == "1")
+        t.sftp_require_pq = request.form.get("sftp_require_pq") == "1"
         _sftp_review_host_key(t, prev_host, prev_port)
     elif t.kind == "dropbox":
         # Dropbox refresh-token flow. The wizard collects three things:
@@ -6746,10 +7601,8 @@ def backups_wizard_step2_post(target_id):
             t.app_secret_enc = encrypt(new_app_secret)
         auth_code = (request.form.get("auth_code") or "").strip()
         if auth_code:
-            secret_plain = (new_app_secret
-                            or (decrypt(t.app_secret_enc) if t.app_secret_enc else None))
-            refresh, err = _exchange_dropbox_auth_code(
-                t.app_key, secret_plain, auth_code)
+            secret_plain = new_app_secret or (decrypt(t.app_secret_enc) if t.app_secret_enc else None)
+            refresh, err = _exchange_dropbox_auth_code(t.app_key, secret_plain, auth_code)
             if refresh:
                 t.refresh_token_enc = encrypt(refresh)
                 # Refresh token supersedes any legacy short-lived access
@@ -6759,9 +7612,9 @@ def backups_wizard_step2_post(target_id):
                 # No usable token and the code didn't exchange — genuinely
                 # can't connect yet. Surface the error and stay on step 2.
                 flash(err, "danger")
-                return redirect(url_for("main.backups_wizard",
-                                        target_id=t.id, step=2,
-                                        **_backup_embed_kwargs()))
+                return redirect(
+                    url_for("main.backups_wizard", target_id=t.id, step=2, **_backup_embed_kwargs())
+                )
             # else: exchange failed but a refresh token is already stored.
             # A Dropbox auth code is single-use, and the wizard's "Test
             # connection" button already submits this form (consuming the
@@ -6786,8 +7639,7 @@ def backups_wizard_step2_post(target_id):
         _tspro_backup_pin_pubkey(t)
 
     db.session.commit()
-    return redirect(url_for("main.backups_wizard", target_id=t.id, step=3,
-                            **_backup_embed_kwargs()))
+    return redirect(url_for("main.backups_wizard", target_id=t.id, step=3, **_backup_embed_kwargs()))
 
 
 @bp.route("/settings/backups/<int:target_id>/wizard/3", methods=["POST"])
@@ -6803,8 +7655,7 @@ def backups_wizard_step3_post(target_id):
         err = _validate_cron(custom)
         if err:
             flash(err, "danger")
-            return redirect(url_for("main.backups_wizard", target_id=t.id, step=3,
-                                    **_backup_embed_kwargs()))
+            return redirect(url_for("main.backups_wizard", target_id=t.id, step=3, **_backup_embed_kwargs()))
         t.schedule_cron = custom
     retain_raw = (request.form.get("retain_count") or "14").strip()
     try:
@@ -6812,8 +7663,7 @@ def backups_wizard_step3_post(target_id):
     except ValueError:
         t.retain_count = 14
     db.session.commit()
-    return redirect(url_for("main.backups_wizard", target_id=t.id, step=4,
-                            **_backup_embed_kwargs()))
+    return redirect(url_for("main.backups_wizard", target_id=t.id, step=4, **_backup_embed_kwargs()))
 
 
 @bp.route("/settings/backups/<int:target_id>/wizard/4", methods=["POST"])
@@ -6828,32 +7678,27 @@ def backups_wizard_step4_post(target_id):
         t.encrypt_archive = False
         t.archive_passphrase_enc = None
         db.session.commit()
-        return redirect(url_for("main.backups_wizard", target_id=t.id, step=5,
-                                **_backup_embed_kwargs()))
-    want = (request.form.get("encrypt_archive") == "1")
+        return redirect(url_for("main.backups_wizard", target_id=t.id, step=5, **_backup_embed_kwargs()))
+    want = request.form.get("encrypt_archive") == "1"
     if want:
         passphrase = request.form.get("passphrase") or ""
         confirm = request.form.get("passphrase_confirm") or ""
         if not passphrase or len(passphrase) < 8:
             flash("Passphrase must be at least 8 characters.", "danger")
-            return redirect(url_for("main.backups_wizard", target_id=t.id, step=4,
-                                    **_backup_embed_kwargs()))
+            return redirect(url_for("main.backups_wizard", target_id=t.id, step=4, **_backup_embed_kwargs()))
         if passphrase != confirm:
             flash("Passphrases don't match.", "danger")
-            return redirect(url_for("main.backups_wizard", target_id=t.id, step=4,
-                                    **_backup_embed_kwargs()))
+            return redirect(url_for("main.backups_wizard", target_id=t.id, step=4, **_backup_embed_kwargs()))
         if not request.form.get("ack_saved"):
             flash("Please confirm you've saved the passphrase — there's no recovery.", "danger")
-            return redirect(url_for("main.backups_wizard", target_id=t.id, step=4,
-                                    **_backup_embed_kwargs()))
+            return redirect(url_for("main.backups_wizard", target_id=t.id, step=4, **_backup_embed_kwargs()))
         t.encrypt_archive = True
         t.archive_passphrase_enc = encrypt(passphrase)
     else:
         t.encrypt_archive = False
         t.archive_passphrase_enc = None
     db.session.commit()
-    return redirect(url_for("main.backups_wizard", target_id=t.id, step=5,
-                            **_backup_embed_kwargs()))
+    return redirect(url_for("main.backups_wizard", target_id=t.id, step=5, **_backup_embed_kwargs()))
 
 
 @bp.route("/settings/backups/<int:target_id>/wizard/5", methods=["POST"])
@@ -6868,6 +7713,7 @@ def backups_wizard_step5_post(target_id):
     redirect cascade inside the iframe.
     """
     from .backup_scheduler import compute_next_run, run_target
+
     t = db.session.get(BackupTarget, target_id) or abort(404)
     t.enabled = True
     t.next_run_at = compute_next_run(t.schedule_cron)
@@ -6887,16 +7733,20 @@ def backups_wizard_step5_post(target_id):
         # uses. ``next_run_at`` is naive-UTC per scheduler convention;
         # attach tz, convert, format with %Z so the abbreviation
         # ("PDT" / "EST" / etc.) sits on the end instead of "UTC".
-        from datetime import timezone as _tz
+
         from .timezone import site_timezone as _stz
+
         _site = _get_site_setting()
-        _aware = t.next_run_at.replace(tzinfo=_tz.utc) if t.next_run_at and t.next_run_at.tzinfo is None else t.next_run_at
+        _aware = (
+            t.next_run_at.replace(tzinfo=UTC)
+            if t.next_run_at and t.next_run_at.tzinfo is None
+            else t.next_run_at
+        )
         _stamp = _aware.astimezone(_stz(_site)).strftime("%Y-%m-%d %H:%M %Z") if _aware else "(unscheduled)"
         detail = f"Backup target '{t.name}' is set up — next run {_stamp}."
 
     if _backup_embed():
-        return render_template("backups_wizard_done.html",
-                               t=t, success=success, detail=detail, embed=True)
+        return render_template("backups_wizard_done.html", t=t, success=success, detail=detail, embed=True)
     flash(detail, "success" if success else "danger")
     return redirect(url_for("main.backups_list"))
 
@@ -6910,9 +7760,7 @@ def backups_edit(target_id):
     add-target chain to flip one field. ``kind`` is read-only — switching
     backends mid-life would orphan the existing remote archives."""
     t = db.session.get(BackupTarget, target_id) or abort(404)
-    return render_template("backups_edit.html", t=t,
-                           presets=SCHEDULE_PRESETS,
-                           embed=_backup_embed())
+    return render_template("backups_edit.html", t=t, presets=SCHEDULE_PRESETS, embed=_backup_embed())
 
 
 @bp.route("/settings/backups/<int:target_id>/edit", methods=["POST"])
@@ -6925,6 +7773,7 @@ def backups_edit_post(target_id):
     new cron takes effect on the next scheduler tick rather than the
     next save / restart."""
     from .backup_scheduler import compute_next_run
+
     t = db.session.get(BackupTarget, target_id) or abort(404)
 
     # ── Connection (same field-write pattern as step 2) ──
@@ -6937,7 +7786,7 @@ def backups_edit_post(target_id):
     t.remote_path = (request.form.get("remote_path") or "/").strip() or "/"
 
     if t.kind == "ftp":
-        t.use_tls = (request.form.get("use_tls") == "1")
+        t.use_tls = request.form.get("use_tls") == "1"
         password = request.form.get("password") or ""
         if password:
             t.password_enc = encrypt(password)
@@ -6954,7 +7803,7 @@ def backups_edit_post(target_id):
                 key_text = ""
         if key_text:
             t.private_key_enc = encrypt(key_text)
-        t.sftp_require_pq = (request.form.get("sftp_require_pq") == "1")
+        t.sftp_require_pq = request.form.get("sftp_require_pq") == "1"
         _sftp_review_host_key(t, prev_host, prev_port)
     elif t.kind == "dropbox":
         # Mirror of the wizard step 2 Dropbox flow — see comments there.
@@ -6968,14 +7817,11 @@ def backups_edit_post(target_id):
             t.app_secret_enc = encrypt(new_app_secret)
         auth_code = (request.form.get("auth_code") or "").strip()
         if auth_code:
-            secret_plain = (new_app_secret
-                            or (decrypt(t.app_secret_enc) if t.app_secret_enc else None))
-            refresh, err = _exchange_dropbox_auth_code(
-                t.app_key, secret_plain, auth_code)
+            secret_plain = new_app_secret or (decrypt(t.app_secret_enc) if t.app_secret_enc else None)
+            refresh, err = _exchange_dropbox_auth_code(t.app_key, secret_plain, auth_code)
             if err:
                 flash(err, "danger")
-                return redirect(url_for("main.backups_edit", target_id=t.id,
-                                        **_backup_embed_kwargs()))
+                return redirect(url_for("main.backups_edit", target_id=t.id, **_backup_embed_kwargs()))
             t.refresh_token_enc = encrypt(refresh)
             t.oauth_token_enc = None
         legacy_token = (request.form.get("oauth_token") or "").strip()
@@ -6988,12 +7834,11 @@ def backups_edit_post(target_id):
             t.api_key_enc = encrypt(api_key)
         # Remote restore opt-in. Requires this portal's public URL so the
         # backup server knows where to push a restore back to.
-        allow_restore = (request.form.get("allow_remote_restore") == "1")
+        allow_restore = request.form.get("allow_remote_restore") == "1"
         t.public_url = (request.form.get("public_url") or "").strip().rstrip("/") or None
         if allow_restore and not t.public_url:
             flash("Set this TS Pro install's public URL to enable remote restore.", "danger")
-            return redirect(url_for("main.backups_edit", target_id=t.id,
-                                    **_backup_embed_kwargs()))
+            return redirect(url_for("main.backups_edit", target_id=t.id, **_backup_embed_kwargs()))
         t.allow_remote_restore = allow_restore
         if allow_restore:
             t.ensure_restore_token()
@@ -7010,8 +7855,7 @@ def backups_edit_post(target_id):
         err = _validate_cron(custom)
         if err:
             flash(err, "danger")
-            return redirect(url_for("main.backups_edit", target_id=t.id,
-                                    **_backup_embed_kwargs()))
+            return redirect(url_for("main.backups_edit", target_id=t.id, **_backup_embed_kwargs()))
         t.schedule_cron = custom
     retain_raw = (request.form.get("retain_count") or "14").strip()
     try:
@@ -7037,7 +7881,7 @@ def backups_edit_post(target_id):
         flash(f"Updated '{t.name}'.", "success")
         return redirect(url_for("main.backups_list", **_backup_embed_kwargs()))
 
-    want_encrypt = (request.form.get("encrypt_archive") == "1")
+    want_encrypt = request.form.get("encrypt_archive") == "1"
     new_passphrase = request.form.get("passphrase") or ""
     confirm = request.form.get("passphrase_confirm") or ""
     if want_encrypt:
@@ -7047,16 +7891,13 @@ def backups_edit_post(target_id):
         if new_passphrase or not t.archive_passphrase_enc:
             if not new_passphrase or len(new_passphrase) < 8:
                 flash("Passphrase must be at least 8 characters.", "danger")
-                return redirect(url_for("main.backups_edit", target_id=t.id,
-                                        **_backup_embed_kwargs()))
+                return redirect(url_for("main.backups_edit", target_id=t.id, **_backup_embed_kwargs()))
             if new_passphrase != confirm:
                 flash("Passphrases don't match.", "danger")
-                return redirect(url_for("main.backups_edit", target_id=t.id,
-                                        **_backup_embed_kwargs()))
+                return redirect(url_for("main.backups_edit", target_id=t.id, **_backup_embed_kwargs()))
             if not request.form.get("ack_saved"):
                 flash("Please confirm you've saved the passphrase — there's no recovery.", "danger")
-                return redirect(url_for("main.backups_edit", target_id=t.id,
-                                        **_backup_embed_kwargs()))
+                return redirect(url_for("main.backups_edit", target_id=t.id, **_backup_embed_kwargs()))
             t.archive_passphrase_enc = encrypt(new_passphrase)
         t.encrypt_archive = True
     else:
@@ -7082,7 +7923,8 @@ def backups_edit_post(target_id):
 def backups_test(target_id):
     """Round-trip a 1-byte sentinel file to the backend so we surface
     auth/path failures before the user advances the wizard."""
-    from .backup_backends import make_backend, BackendError, ssh_host_key_fingerprint
+    from .backup_backends import BackendError, make_backend, ssh_host_key_fingerprint
+
     t = db.session.get(BackupTarget, target_id) or abort(404)
     # TS Pro Backup: a ping authenticates and yields the encryption key —
     # no need to round-trip a probe file (and create a throwaway backup
@@ -7092,13 +7934,20 @@ def backups_test(target_id):
         ok, msg = _tspro_backup_pin_pubkey(t)
         if ok:
             from . import pubkey as _pubkey
-            kind_note = ("" if _pubkey.is_post_quantum(t.e2ee_public_key) else
-                         " This key is not post-quantum: rotate the site's keypair in the "
-                         "backup server's console (TS Pro Backup 2.0 or newer), then test again.")
-            return jsonify({"ok": True,
-                            "message": f"Connection ok — encryption key fingerprint {msg}. "
-                                       "Confirm this matches the backup server's console."
-                                       + kind_note})
+
+            kind_note = (
+                ""
+                if _pubkey.is_post_quantum(t.e2ee_public_key)
+                else " This key is not post-quantum: rotate the site's keypair in the "
+                "backup server's console (TS Pro Backup 2.0 or newer), then test again."
+            )
+            return jsonify(
+                {
+                    "ok": True,
+                    "message": f"Connection ok — encryption key fingerprint {msg}. "
+                    "Confirm this matches the backup server's console." + kind_note,
+                }
+            )
         return jsonify({"ok": False, "message": msg})
     backend = None
     try:
@@ -7106,6 +7955,7 @@ def backups_test(target_id):
         backend.open()
         sentinel_name = f"{__import__('app.backup', fromlist=['EXPORT_PREFIX']).EXPORT_PREFIX}probe.zip"
         import tempfile as _tempfile
+
         with _tempfile.NamedTemporaryFile(prefix="tsp-probe-", suffix=".zip", delete=False) as tmp:
             tmp.write(b"x")
             tmp_path = tmp.name
@@ -7113,18 +7963,24 @@ def backups_test(target_id):
             backend.put(tmp_path, sentinel_name)
             backend.delete(sentinel_name)
         finally:
-            try: os.unlink(tmp_path)
-            except OSError: pass
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
         message = "Connection ok — wrote and removed a probe file."
         if t.kind == "sftp":
-            message += (f" Server key fingerprint {ssh_host_key_fingerprint(backend.host_key)}."
-                        " Confirm this matches the server.")
+            message += (
+                f" Server key fingerprint {ssh_host_key_fingerprint(backend.host_key)}."
+                " Confirm this matches the server."
+            )
             offers_pq = True if backend.require_pq else backend.offers_post_quantum()
             if offers_pq:
                 message += " Post-quantum key exchange is in use."
             elif offers_pq is False:
-                message += (" This server does not offer post-quantum key exchange (OpenSSH 9.9"
-                            " and newer do), so the connection uses classical key exchange.")
+                message += (
+                    " This server does not offer post-quantum key exchange (OpenSSH 9.9"
+                    " and newer do), so the connection uses classical key exchange."
+                )
         return jsonify({"ok": True, "message": message})
     except BackendError as e:
         return jsonify({"ok": False, "message": str(e)}), 200
@@ -7132,8 +7988,10 @@ def backups_test(target_id):
         return jsonify({"ok": False, "message": f"{type(e).__name__}: {e}"}), 200
     finally:
         if backend is not None:
-            try: backend.close()
-            except Exception: pass
+            try:
+                backend.close()
+            except Exception:
+                pass
 
 
 @bp.route("/settings/backups/<int:target_id>/run-now", methods=["POST"])
@@ -7143,6 +8001,7 @@ def backups_run_now(target_id):
     flash before the redirect — backups are small enough (~MB to low
     hundreds of MB) that doing this inside a request is fine."""
     from .backup_scheduler import run_target
+
     t = db.session.get(BackupTarget, target_id) or abort(404)
     run = run_target(current_app._get_current_object(), t.id, triggered_by="manual")
     if run and run.status == "ok":
@@ -7157,6 +8016,7 @@ def backups_run_now(target_id):
 @admin_required
 def backups_toggle(target_id):
     from .backup_scheduler import compute_next_run
+
     t = db.session.get(BackupTarget, target_id) or abort(404)
     t.enabled = not t.enabled
     if t.enabled and not t.next_run_at:
@@ -7181,18 +8041,16 @@ def backups_delete(target_id):
 @admin_required
 def backups_runs(target_id):
     t = db.session.get(BackupTarget, target_id) or abort(404)
-    runs = (BackupRun.query.filter_by(target_id=t.id)
-            .order_by(BackupRun.started_at.desc())
-            .limit(200).all())
-    return render_template("backups_runs.html", t=t, runs=runs,
-                           embed=_backup_embed())
+    runs = BackupRun.query.filter_by(target_id=t.id).order_by(BackupRun.started_at.desc()).limit(200).all()
+    return render_template("backups_runs.html", t=t, runs=runs, embed=_backup_embed())
 
 
 @bp.route("/settings/backups/<int:target_id>/restore")
 @admin_required
 def backups_restore(target_id):
     """List remote archives so the admin can pull one back and restore."""
-    from .backup_backends import make_backend, BackendError
+    from .backup_backends import BackendError, make_backend
+
     t = db.session.get(BackupTarget, target_id) or abort(404)
     files, error = [], None
     backend = None
@@ -7206,10 +8064,11 @@ def backups_restore(target_id):
         error = f"{type(e).__name__}: {e}"
     finally:
         if backend is not None:
-            try: backend.close()
-            except Exception: pass
-    return render_template("backups_restore.html", t=t, files=files, error=error,
-                           embed=_backup_embed())
+            try:
+                backend.close()
+            except Exception:
+                pass
+    return render_template("backups_restore.html", t=t, files=files, error=error, embed=_backup_embed())
 
 
 @bp.route("/settings/backups/<int:target_id>/restore", methods=["POST"])
@@ -7224,10 +8083,12 @@ def backups_restore_post(target_id):
     existing 'Import data' form. That's a smaller surface than two
     parallel import implementations.
     """
-    from .backup_backends import make_backend, BackendError
-    from .backup import decrypt_archive_file
-    from flask import send_file
     import tempfile as _tempfile
+
+    from flask import send_file
+
+    from .backup import decrypt_archive_file
+    from .backup_backends import BackendError, make_backend
 
     t = db.session.get(BackupTarget, target_id) or abort(404)
     remote_name = (request.form.get("archive") or "").strip()
@@ -7245,14 +8106,18 @@ def backups_restore_post(target_id):
         backend.put  # noqa — sanity ref so static analysis doesn't gripe about unused
         backend.fetch(remote_name, tmp.name)
     except BackendError as e:
-        try: os.unlink(tmp.name)
-        except OSError: pass
+        try:
+            os.unlink(tmp.name)
+        except OSError:
+            pass
         flash(f"Could not download {remote_name}: {e}", "danger")
         return redirect(url_for("main.backups_restore", target_id=t.id, **_backup_embed_kwargs()))
     finally:
         if backend is not None:
-            try: backend.close()
-            except Exception: pass
+            try:
+                backend.close()
+            except Exception:
+                pass
 
     out_path = tmp.name
     out_name = remote_name
@@ -7263,12 +8128,17 @@ def backups_restore_post(target_id):
     with open(tmp.name, "rb") as _fh:
         _head = _fh.read(8)
     from . import pubkey
+
     if pubkey.head_is_e2ee(_head):
         private_key = (request.form.get("private_key") or "").strip()
         if not private_key:
-            try: os.unlink(tmp.name)
-            except OSError: pass
-            flash("This archive is end-to-end encrypted — enter the site's private key to decrypt it.", "danger")
+            try:
+                os.unlink(tmp.name)
+            except OSError:
+                pass
+            flash(
+                "This archive is end-to-end encrypted — enter the site's private key to decrypt it.", "danger"
+            )
             return redirect(url_for("main.backups_restore", target_id=t.id, **_backup_embed_kwargs()))
         dec = _tempfile.NamedTemporaryFile(prefix="tsp-restore-dec-", suffix=".zip", delete=False)
         dec.close()
@@ -7278,38 +8148,50 @@ def backups_restore_post(target_id):
             out_name = remote_name[:-4] if remote_name.endswith(".enc") else remote_name
         except (pubkey.E2EEDecryptError, pubkey.E2EEKeyError) as e:
             for p in (tmp.name, dec.name):
-                try: os.unlink(p)
-                except OSError: pass
+                try:
+                    os.unlink(p)
+                except OSError:
+                    pass
             flash(f"Decryption failed: {e}", "danger")
             return redirect(url_for("main.backups_restore", target_id=t.id, **_backup_embed_kwargs()))
         finally:
-            try: os.unlink(tmp.name)
-            except OSError: pass
+            try:
+                os.unlink(tmp.name)
+            except OSError:
+                pass
     elif remote_name.endswith(".enc"):
         if not passphrase:
-            try: os.unlink(tmp.name)
-            except OSError: pass
+            try:
+                os.unlink(tmp.name)
+            except OSError:
+                pass
             flash("This archive is encrypted — enter the passphrase to download it decrypted.", "danger")
             return redirect(url_for("main.backups_restore", target_id=t.id, **_backup_embed_kwargs()))
         try:
             out_path = decrypt_archive_file(tmp.name, passphrase)
             out_name = remote_name[:-4]  # drop .enc
         except ValueError as e:
-            try: os.unlink(tmp.name)
-            except OSError: pass
+            try:
+                os.unlink(tmp.name)
+            except OSError:
+                pass
             flash(f"Decryption failed: {e}", "danger")
             return redirect(url_for("main.backups_restore", target_id=t.id, **_backup_embed_kwargs()))
         finally:
-            try: os.unlink(tmp.name)
-            except OSError: pass
+            try:
+                os.unlink(tmp.name)
+            except OSError:
+                pass
 
-    response = send_file(out_path, mimetype="application/zip",
-                         as_attachment=True, download_name=out_name)
+    response = send_file(out_path, mimetype="application/zip", as_attachment=True, download_name=out_name)
 
     @response.call_on_close
     def _cleanup():
-        try: os.unlink(out_path)
-        except OSError: pass
+        try:
+            os.unlink(out_path)
+        except OSError:
+            pass
+
     return response
 
 
@@ -7326,8 +8208,7 @@ def backups_restore_post(target_id):
 def _wp_embed():
     """True when the wizard request came in via the modal iframe.
     Carried through forms as a hidden input + on every redirect URL."""
-    return (request.args.get("embed") == "1"
-            or request.form.get("embed") == "1")
+    return request.args.get("embed") == "1" or request.form.get("embed") == "1"
 
 
 def _wp_embed_kwargs():
@@ -7343,6 +8224,7 @@ def wp_import_start():
     older than 24h so an abandoned wizard doesn't leave junk in the data
     directory."""
     from . import wp_importer
+
     wp_importer.stash_purge_old()
     return render_template("wp_import_start.html", embed=_wp_embed())
 
@@ -7353,6 +8235,7 @@ def wp_import_connect():
     """Step 2a — fetch from WP REST. Persists the normalized payload to
     a stash JSON, then redirects into the mapping page."""
     from . import wp_importer
+
     site = (request.form.get("site_url") or "").strip()
     user = (request.form.get("wp_user") or "").strip() or None
     pw = (request.form.get("wp_password") or "").strip() or None
@@ -7369,31 +8252,38 @@ def wp_import_connect():
     # (used by apply_plan's BlogCategory / BlogTag resolver to carry
     # source slug + description through).
     cat_names = [c["name"] for c in (cats or [])]
-    cat_meta = {c["name"]: {"slug": c.get("slug", ""), "description": c.get("description", "")}
-                for c in (cats or [])}
+    cat_meta = {
+        c["name"]: {"slug": c.get("slug", ""), "description": c.get("description", "")} for c in (cats or [])
+    }
     tag_names = [t["name"] for t in (tags or [])]
     tag_meta = {t["name"]: {"slug": t.get("slug", "")} for t in (tags or [])}
-    wp_importer.stash_save(token, {
-        "source": "rest",
-        "site_url": site,
-        "wp_user": user,
-        "posts": posts,
-        "categories": cat_names,
-        "category_meta": cat_meta,
-        "tags": tag_names,
-        "tag_meta": tag_meta,
-        "mapping": {},
-        "category_mapping": {},
-        "created_at": datetime.utcnow().isoformat() + "Z",
-    })
+    wp_importer.stash_save(
+        token,
+        {
+            "source": "rest",
+            "site_url": site,
+            "wp_user": user,
+            "posts": posts,
+            "categories": cat_names,
+            "category_meta": cat_meta,
+            "tags": tag_names,
+            "tag_meta": tag_meta,
+            "mapping": {},
+            "category_mapping": {},
+            "created_at": datetime.utcnow().isoformat() + "Z",
+        },
+    )
     flash(f"Connected — fetched {len(posts)} post{'s' if len(posts) != 1 else ''}.", "success")
     # The import commits in chunks, so post count is no longer the limit —
     # but the single fetch is ceilinged so the connect request can't run
     # forever. Warn only when we actually hit that ceiling.
     if len(posts) >= wp_importer.MAX_FETCH_POSTS:
-        flash(f"This site has at least {wp_importer.MAX_FETCH_POSTS:,} posts — fetched the "
-              f"newest {len(posts):,}. To bring in older posts beyond that, narrow the set "
-              "on the WordPress side (e.g. by date) and run the wizard again.", "warning")
+        flash(
+            f"This site has at least {wp_importer.MAX_FETCH_POSTS:,} posts — fetched the "
+            f"newest {len(posts):,}. To bring in older posts beyond that, narrow the set "
+            "on the WordPress side (e.g. by date) and run the wizard again.",
+            "warning",
+        )
     return redirect(url_for("main.wp_import_map", token=token, **_wp_embed_kwargs()))
 
 
@@ -7404,6 +8294,7 @@ def wp_import_upload_csv():
     persists the normalized payload to a stash JSON and redirects into
     the mapping page."""
     from . import wp_importer
+
     f = request.files.get("csv")
     if not f or not f.filename:
         flash("Please choose a CSV file.", "danger")
@@ -7414,22 +8305,26 @@ def wp_import_upload_csv():
         return redirect(url_for("main.wp_import_start", **_wp_embed_kwargs()))
     token = wp_importer.new_token()
     cat_names = [c["name"] for c in (cats or [])]
-    cat_meta = {c["name"]: {"slug": c.get("slug", ""), "description": c.get("description", "")}
-                for c in (cats or [])}
+    cat_meta = {
+        c["name"]: {"slug": c.get("slug", ""), "description": c.get("description", "")} for c in (cats or [])
+    }
     tag_names = [t["name"] for t in (tags or [])]
     tag_meta = {t["name"]: {"slug": t.get("slug", "")} for t in (tags or [])}
-    wp_importer.stash_save(token, {
-        "source": "csv",
-        "filename": f.filename,
-        "posts": posts,
-        "categories": cat_names,
-        "category_meta": cat_meta,
-        "tags": tag_names,
-        "tag_meta": tag_meta,
-        "mapping": {},
-        "category_mapping": {},
-        "created_at": datetime.utcnow().isoformat() + "Z",
-    })
+    wp_importer.stash_save(
+        token,
+        {
+            "source": "csv",
+            "filename": f.filename,
+            "posts": posts,
+            "categories": cat_names,
+            "category_meta": cat_meta,
+            "tags": tag_names,
+            "tag_meta": tag_meta,
+            "mapping": {},
+            "category_mapping": {},
+            "created_at": datetime.utcnow().isoformat() + "Z",
+        },
+    )
     flash(f"Parsed {len(posts)} row{'s' if len(posts) != 1 else ''} from {f.filename}.", "success")
     return redirect(url_for("main.wp_import_map", token=token, **_wp_embed_kwargs()))
 
@@ -7441,6 +8336,7 @@ def wp_import_map(token):
     category) to a target. POST persists the mapping back to the stash
     and redirects into the dry-run preview."""
     from . import wp_importer
+
     stash = wp_importer.stash_load(token)
     if not stash:
         flash("That import wizard session has expired. Start over.", "warning")
@@ -7490,8 +8386,7 @@ def wp_import_map(token):
     # this in the template requires a namespace dance).
     cat_counts = {}
     for cat in stash.get("categories") or []:
-        cat_counts[cat] = sum(1 for p in (stash.get("posts") or [])
-                              if cat in (p.get("categories") or []))
+        cat_counts[cat] = sum(1 for p in (stash.get("posts") or []) if cat in (p.get("categories") or []))
     # Hide the Blog target pill when the module is off so an admin can't
     # accidentally route imports into a disabled module. The mapping UI
     # iterates ``targets`` for the radio group, so trimming the tuple
@@ -7513,13 +8408,17 @@ def wp_import_map(token):
         and bool(posts_for_check)
         and not any(p.get("acf") for p in posts_for_check)
     )
-    return render_template("wp_import_map.html", token=token, stash=stash,
-                           targets=targets,
-                           target_labels=wp_importer.TARGET_LABELS,
-                           cat_counts=cat_counts,
-                           blog_enabled=blog_on,
-                           stale_acf_stash=stale_acf_stash,
-                           embed=_wp_embed())
+    return render_template(
+        "wp_import_map.html",
+        token=token,
+        stash=stash,
+        targets=targets,
+        target_labels=wp_importer.TARGET_LABELS,
+        cat_counts=cat_counts,
+        blog_enabled=blog_on,
+        stale_acf_stash=stale_acf_stash,
+        embed=_wp_embed(),
+    )
 
 
 def _wp_site_key(stash):
@@ -7527,6 +8426,7 @@ def _wp_site_key(stash):
     by host; CSV uploads share one ``csv`` profile."""
     if (stash or {}).get("source") == "rest":
         from urllib.parse import urlparse
+
         url = (stash.get("site_url") or "").strip()
         host = (urlparse(url).netloc or url).lower().strip()
         return ("rest:" + host) if host else None
@@ -7540,10 +8440,12 @@ def _wp_load_field_profile(stash):
     if not key:
         return None
     from .models import WpFieldMapping
+
     row = WpFieldMapping.query.filter_by(site_key=key).first()
     if not row or not row.mapping_json:
         return None
     import json
+
     try:
         data = json.loads(row.mapping_json)
         return data if isinstance(data, dict) else None
@@ -7557,7 +8459,9 @@ def _wp_save_field_profile(stash, field_mapping):
     if not key:
         return
     import json
-    from .models import db, WpFieldMapping
+
+    from .models import WpFieldMapping, db
+
     row = WpFieldMapping.query.filter_by(site_key=key).first()
     if not row:
         row = WpFieldMapping(site_key=key)
@@ -7575,6 +8479,7 @@ def wp_import_fields(token):
     admin can override every one. Skipped automatically when the source
     exposes no custom fields or nothing is routed anywhere mappable."""
     from . import wp_importer
+
     stash = wp_importer.stash_load(token)
     if not stash:
         flash("That import wizard session has expired. Start over.", "warning")
@@ -7582,8 +8487,9 @@ def wp_import_fields(token):
 
     mapping = stash.get("mapping") or {}
     in_use = set(mapping.values())
-    targets = [t for t in wp_importer.TARGETS
-               if t != "skip" and t in in_use and wp_importer.TARGET_FIELDS.get(t)]
+    targets = [
+        t for t in wp_importer.TARGETS if t != "skip" and t in in_use and wp_importer.TARGET_FIELDS.get(t)
+    ]
     discovered = wp_importer.discover_fields(stash.get("posts") or [])
 
     if request.method == "POST":
@@ -7615,14 +8521,18 @@ def wp_import_fields(token):
         profile_used = bool(current)
     if not current:
         current = wp_importer.suggest_mapping(stash.get("posts") or [], targets)
-    return render_template("wp_import_fields.html", token=token, stash=stash,
-                           targets=targets,
-                           target_labels=wp_importer.TARGET_LABELS,
-                           target_fields=wp_importer.TARGET_FIELDS,
-                           discovered=discovered,
-                           current=current,
-                           profile_used=profile_used,
-                           embed=_wp_embed())
+    return render_template(
+        "wp_import_fields.html",
+        token=token,
+        stash=stash,
+        targets=targets,
+        target_labels=wp_importer.TARGET_LABELS,
+        target_fields=wp_importer.TARGET_FIELDS,
+        discovered=discovered,
+        current=current,
+        profile_used=profile_used,
+        embed=_wp_embed(),
+    )
 
 
 @bp.route("/settings/wp-import/<token>/dry-run", methods=["GET", "POST"])
@@ -7631,13 +8541,13 @@ def wp_import_dry_run(token):
     """Step 4 — preview the plan. POST commits it; GET renders the
     preview table."""
     from . import wp_importer
+
     stash = wp_importer.stash_load(token)
     if not stash:
         flash("That import wizard session has expired. Start over.", "warning")
         return redirect(url_for("main.wp_import_start", **_wp_embed_kwargs()))
 
-    actions = wp_importer.compile_plan(stash.get("posts") or [],
-                                       stash.get("mapping") or {})
+    actions = wp_importer.compile_plan(stash.get("posts") or [], stash.get("mapping") or {})
 
     chunk_size = wp_importer.COMMIT_CHUNK_SIZE
     total_actions = len(actions)
@@ -7657,7 +8567,7 @@ def wp_import_dry_run(token):
             sel = set()
             for raw in request.form.keys():
                 if raw.startswith("archive:"):
-                    k = raw[len("archive:"):]
+                    k = raw[len("archive:") :]
                     if k in valid_keys:
                         sel.add(k)
             stash["archive_keys"] = sorted(sel)
@@ -7678,17 +8588,18 @@ def wp_import_dry_run(token):
             # the featured-image apply step (uses stored) and the
             # inline-image rewriter (uses original to build /pub/<…>)
             # can share one callback.
-            return wp_importer._download_image_full(
-                url, uploaded_by=getattr(current_user, "id", None))
+            return wp_importer._download_image_full(url, uploaded_by=getattr(current_user, "id", None))
 
         # Commit ONE chunk of the plan this request, so large sites can't
         # blow the request timeout on image downloads. Slug uniqueness
         # stays correct across chunks because apply_plan re-reads existing
         # rows (incl. ones committed by earlier chunks) each call.
         cursor = int(stash.get("commit_cursor") or 0)
-        chunk = actions[cursor:cursor + chunk_size]
+        chunk = actions[cursor : cursor + chunk_size]
         result = wp_importer.apply_plan(
-            chunk, dry_run=False, image_cb=_img_cb,
+            chunk,
+            dry_run=False,
+            image_cb=_img_cb,
             created_by=getattr(current_user, "id", None),
             category_meta=stash.get("category_meta") or {},
             tag_meta=stash.get("tag_meta") or {},
@@ -7713,23 +8624,34 @@ def wp_import_dry_run(token):
 
         if cursor < total_actions:
             wp_importer.stash_save(token, stash)
-            return render_template("wp_import_progress.html",
-                                   token=token, done=cursor, total=total_actions,
-                                   counts=acc, embed=_wp_embed())
+            return render_template(
+                "wp_import_progress.html",
+                token=token,
+                done=cursor,
+                total=total_actions,
+                counts=acc,
+                embed=_wp_embed(),
+            )
 
         # All chunks done — log, clean up, show the summary.
         from . import activity
-        activity.log("wp_import.commit", entity_type="wp_import",
-                     summary=(f"Imported {acc.get('stories', 0)} stor{'y' if acc.get('stories', 0) == 1 else 'ies'}, "
-                              f"{acc.get('announcements', 0)} announcement(s), "
-                              f"{acc.get('events', 0)} event(s), "
-                              f"{acc.get('blog', 0)} blog post(s) from "
-                              f"{stash.get('source','?')}"))
+
+        activity.log(
+            "wp_import.commit",
+            entity_type="wp_import",
+            summary=(
+                f"Imported {acc.get('stories', 0)} stor{'y' if acc.get('stories', 0) == 1 else 'ies'}, "
+                f"{acc.get('announcements', 0)} announcement(s), "
+                f"{acc.get('events', 0)} event(s), "
+                f"{acc.get('blog', 0)} blog post(s) from "
+                f"{stash.get('source', '?')}"
+            ),
+        )
         wp_importer.stash_delete(token)
         result_final = {"counts": acc, "rows": acc_rows[:400], "warnings": warns}
-        return render_template("wp_import_done.html", result=result_final,
-                               source=stash.get("source"),
-                               embed=_wp_embed())
+        return render_template(
+            "wp_import_done.html", result=result_final, source=stash.get("source"), embed=_wp_embed()
+        )
 
     archive_keys = set(stash.get("archive_keys") or [])
     posts_for_check = stash.get("posts") or []
@@ -7737,7 +8659,8 @@ def wp_import_dry_run(token):
     # — it's the slow part and the real total is reported during import.
     big_preview = len(posts_for_check) > 400
     preview = wp_importer.apply_plan(
-        actions, dry_run=True,
+        actions,
+        dry_run=True,
         category_meta=stash.get("category_meta") or {},
         tag_meta=stash.get("tag_meta") or {},
         archive_keys=archive_keys,
@@ -7750,24 +8673,32 @@ def wp_import_dry_run(token):
         and not any(p.get("acf") for p in posts_for_check)
     )
     import math
+
     will_chunk = total_actions > chunk_size
     batches = max(1, math.ceil(total_actions / chunk_size)) if chunk_size else 1
-    return render_template("wp_import_dry_run.html",
-                           token=token, stash=stash,
-                           actions=actions, preview=preview,
-                           archive_keys=archive_keys,
-                           target_labels=wp_importer.TARGET_LABELS,
-                           stale_acf_stash=stale_acf_stash,
-                           will_chunk=will_chunk, batches=batches,
-                           import_total=total_actions, chunk_size=chunk_size,
-                           inline_count_skipped=big_preview,
-                           embed=_wp_embed())
+    return render_template(
+        "wp_import_dry_run.html",
+        token=token,
+        stash=stash,
+        actions=actions,
+        preview=preview,
+        archive_keys=archive_keys,
+        target_labels=wp_importer.TARGET_LABELS,
+        stale_acf_stash=stale_acf_stash,
+        will_chunk=will_chunk,
+        batches=batches,
+        import_total=total_actions,
+        chunk_size=chunk_size,
+        inline_count_skipped=big_preview,
+        embed=_wp_embed(),
+    )
 
 
 @bp.route("/settings/wp-import/<token>/cancel", methods=["POST"])
 @admin_required
 def wp_import_cancel(token):
     from . import wp_importer
+
     wp_importer.stash_delete(token)
     flash("Import cancelled — nothing was changed.", "info")
     return redirect(url_for("main.wp_import_start", **_wp_embed_kwargs()))
@@ -7782,7 +8713,8 @@ def _write_frontend_bundle_zip(dest_path, *, include_stories=True):
     is recorded in the manifest as ``sync_scope`` so the receiving side
     can tell a presentation-only sync from a full bundle.
     """
-    import json, zipfile
+    import json
+    import zipfile
     from datetime import datetime
 
     upload_dir = current_app.config["UPLOAD_FOLDER"]
@@ -7795,29 +8727,34 @@ def _write_frontend_bundle_zip(dest_path, *, include_stories=True):
         "exported_at": datetime.utcnow().isoformat() + "Z",
         "content_filename": "frontend.json",
         "assets_dir": "assets/",
-        "note": ("Scoped frontend bundle (v5). Includes every "
-                 "look-and-feel SiteSetting column (frontend_, footer_, "
-                 "utility_bar_, header_alert_, hero_, mega_, "
-                 "submission_form_, contact_form_; recipient *_to "
-                 "columns excluded as deployment routing), the homepage "
-                 "designation (resolved through page slug for "
-                 "portability), nav, hero buttons, custom layouts "
-                 "(homepage / footer / page), custom fonts, custom "
-                 "icons, content pages (full schema including the "
-                 "per-page spacing controls pad_top / pad_bottom / "
-                 "pad_x / section_gap / block_margin_y and the per-page "
-                 "Open Graph title / description / image overrides), "
-                 "intergroup officers, " +
-                 ("stories (with publication timestamp), " if include_stories
-                  else "(stories omitted — presentation+pages sync scope), ") +
-                 "MediaItem catalog, plus every uploaded "
-                 "file referenced from any of the above. Import via "
-                 "the Data tab on another install to overlay the "
-                 "public site without touching users, meetings, or "
-                 "libraries. Older bundles (v3 / v4) still import — the "
-                 "newer spacing / OG columns fall back to Page defaults "
-                 "and the homepage stays whatever the destination's "
-                 "auto-seed wrote."),
+        "note": (
+            "Scoped frontend bundle (v5). Includes every "
+            "look-and-feel SiteSetting column (frontend_, footer_, "
+            "utility_bar_, header_alert_, hero_, mega_, "
+            "submission_form_, contact_form_; recipient *_to "
+            "columns excluded as deployment routing), the homepage "
+            "designation (resolved through page slug for "
+            "portability), nav, hero buttons, custom layouts "
+            "(homepage / footer / page), custom fonts, custom "
+            "icons, content pages (full schema including the "
+            "per-page spacing controls pad_top / pad_bottom / "
+            "pad_x / section_gap / block_margin_y and the per-page "
+            "Open Graph title / description / image overrides), "
+            "intergroup officers, "
+            + (
+                "stories (with publication timestamp), "
+                if include_stories
+                else "(stories omitted — presentation+pages sync scope), "
+            )
+            + "MediaItem catalog, plus every uploaded "
+            "file referenced from any of the above. Import via "
+            "the Data tab on another install to overlay the "
+            "public site without touching users, meetings, or "
+            "libraries. Older bundles (v3 / v4) still import — the "
+            "newer spacing / OG columns fall back to Page defaults "
+            "and the homepage stays whatever the destination's "
+            "auto-seed wrote."
+        ),
     }
 
     with zipfile.ZipFile(dest_path, "w", compression=zipfile.ZIP_DEFLATED, allowZip64=True) as z:
@@ -7835,6 +8772,7 @@ def _write_frontend_bundle_zip(dest_path, *, include_stories=True):
 def data_frontend_export():
     import tempfile
     from datetime import datetime
+
     from flask import send_file
 
     tmp_zip = tempfile.NamedTemporaryFile(prefix="tsp-fe-export-", suffix=".zip", delete=False)
@@ -7842,12 +8780,20 @@ def data_frontend_export():
     _write_frontend_bundle_zip(tmp_zip.name, include_stories=True)
 
     stamp = datetime.utcnow().strftime("%Y%m%d-%H%M%S")
-    response = send_file(tmp_zip.name, mimetype="application/zip",
-                         as_attachment=True, download_name=f"tsp-frontend-{stamp}.zip")
+    response = send_file(
+        tmp_zip.name,
+        mimetype="application/zip",
+        as_attachment=True,
+        download_name=f"tsp-frontend-{stamp}.zip",
+    )
+
     @response.call_on_close
     def _cleanup():
-        try: os.unlink(tmp_zip.name)
-        except OSError: pass
+        try:
+            os.unlink(tmp_zip.name)
+        except OSError:
+            pass
+
     return response
 
 
@@ -7860,7 +8806,10 @@ def _import_frontend_bundle_zip(zip_path):
     place. Stories are only touched when the payload carries a ``stories``
     key — a presentation+pages sync omits it and leaves them alone.
     """
-    import json, shutil, tempfile, zipfile
+    import json
+    import shutil
+    import tempfile
+    import zipfile
 
     upload_dir = current_app.config["UPLOAD_FOLDER"]
     data_dir = os.path.dirname(upload_dir.rstrip("/"))
@@ -7873,7 +8822,10 @@ def _import_frontend_bundle_zip(zip_path):
                     if n.startswith("/") or ".." in n.split("/"):
                         return (False, f"Archive contains unsafe path: {n}")
                 if "frontend.json" not in names or "manifest.json" not in names:
-                    return (False, "Archive is missing frontend.json or manifest.json — not a valid frontend bundle")
+                    return (
+                        False,
+                        "Archive is missing frontend.json or manifest.json — not a valid frontend bundle",
+                    )
                 try:
                     manifest = json.loads(z.read("manifest.json").decode("utf-8"))
                 except (ValueError, UnicodeDecodeError):
@@ -7927,18 +8879,21 @@ def _import_frontend_bundle_zip(zip_path):
                 position=int(ni.get("position") or 0),
                 style=(ni.get("style") or "text"),
                 label=ni.get("label"),
-                line1=ni.get("line1"), line2=ni.get("line2"),
+                line1=ni.get("line1"),
+                line2=ni.get("line2"),
                 url=ni.get("url"),
                 has_megamenu=bool(ni.get("has_megamenu")),
                 open_in_new_tab=bool(ni.get("open_in_new_tab")),
                 form_trigger=(ni.get("form_trigger") or None),
-                megamenu_tree_json=(json.dumps(ni["megamenu_tree"])
-                                    if isinstance(ni.get("megamenu_tree"), dict)
-                                    and ni["megamenu_tree"].get("children") else None),
+                megamenu_tree_json=(
+                    json.dumps(ni["megamenu_tree"])
+                    if isinstance(ni.get("megamenu_tree"), dict) and ni["megamenu_tree"].get("children")
+                    else None
+                ),
             )
             db.session.add(item)
             db.session.flush()
-            for nc in (ni.get("columns") or []):
+            for nc in ni.get("columns") or []:
                 col = FrontendNavColumn(
                     nav_item_id=item.id,
                     position=int(nc.get("position") or 0),
@@ -7946,7 +8901,7 @@ def _import_frontend_bundle_zip(zip_path):
                 )
                 db.session.add(col)
                 db.session.flush()
-                for nl in (nc.get("links") or []):
+                for nl in nc.get("links") or []:
                     # link_size is the legacy small/large value (kept for
                     # round-trip JSON compat — no longer drives sizing).
                     # link_size_pct is the new per-link percent override
@@ -7987,48 +8942,52 @@ def _import_frontend_bundle_zip(zip_path):
         for b in FrontendHeroButton.query.all():
             db.session.delete(b)
         db.session.flush()
-        for b in (payload.get("hero_buttons") or []):
-            db.session.add(FrontendHeroButton(
-                position=int(b.get("position") or 0),
-                label=(b.get("label") or "")[:200],
-                url=b.get("url"),
-                style=(b.get("style") or "primary"),
-                custom_bg_color=_sanitize_icon_color(b.get("custom_bg_color")),
-                custom_text_color=_sanitize_icon_color(b.get("custom_text_color")),
-                icon_before=b.get("icon_before"),
-                icon_after=b.get("icon_after"),
-                icon_before_color=_sanitize_icon_color(b.get("icon_before_color")),
-                icon_after_color=_sanitize_icon_color(b.get("icon_after_color")),
-                icon_before_size=_sanitize_icon_size(b.get("icon_before_size")),
-                icon_after_size=_sanitize_icon_size(b.get("icon_after_size")),
-                open_in_new_tab=bool(b.get("open_in_new_tab")),
-            ))
+        for b in payload.get("hero_buttons") or []:
+            db.session.add(
+                FrontendHeroButton(
+                    position=int(b.get("position") or 0),
+                    label=(b.get("label") or "")[:200],
+                    url=b.get("url"),
+                    style=(b.get("style") or "primary"),
+                    custom_bg_color=_sanitize_icon_color(b.get("custom_bg_color")),
+                    custom_text_color=_sanitize_icon_color(b.get("custom_text_color")),
+                    icon_before=b.get("icon_before"),
+                    icon_after=b.get("icon_after"),
+                    icon_before_color=_sanitize_icon_color(b.get("icon_before_color")),
+                    icon_after_color=_sanitize_icon_color(b.get("icon_after_color")),
+                    icon_before_size=_sanitize_icon_size(b.get("icon_before_size")),
+                    icon_after_size=_sanitize_icon_size(b.get("icon_after_size")),
+                    open_in_new_tab=bool(b.get("open_in_new_tab")),
+                )
+            )
 
         # 5. CustomLayout — drag-drop creations only. Prebuilts are
         # left alone (they're seeded fresh on every install). Replace
         # any existing non-prebuilt with the matching key, and create
         # rows for keys not present locally.
-        from .models import CustomLayout, CustomFont, CustomIcon
+        from .models import CustomFont, CustomIcon, CustomLayout
+
         for cl in CustomLayout.query.filter_by(is_prebuilt=False).all():
             db.session.delete(cl)
         db.session.flush()
-        for cl in (payload.get("custom_layouts") or []):
+        for cl in payload.get("custom_layouts") or []:
             key = (cl.get("key") or "").strip()
             if not key:
                 continue
             # Don't collide with seeded prebuilts.
-            existing_prebuilt = CustomLayout.query.filter_by(
-                key=key, is_prebuilt=True).first()
+            existing_prebuilt = CustomLayout.query.filter_by(key=key, is_prebuilt=True).first()
             if existing_prebuilt:
                 continue
-            db.session.add(CustomLayout(
-                key=key[:64],
-                name=(cl.get("name") or key)[:120],
-                description=cl.get("description"),
-                kind=(cl.get("kind") or "homepage")[:16],
-                blocks_json=(cl.get("blocks_json") or "[]"),
-                is_prebuilt=False,
-            ))
+            db.session.add(
+                CustomLayout(
+                    key=key[:64],
+                    name=(cl.get("name") or key)[:120],
+                    description=cl.get("description"),
+                    kind=(cl.get("kind") or "homepage")[:16],
+                    blocks_json=(cl.get("blocks_json") or "[]"),
+                    is_prebuilt=False,
+                )
+            )
 
         # 6. CustomFont — replace by family name. Skip rows whose
         # asset files are missing on disk (the bundle either never
@@ -8037,41 +8996,45 @@ def _import_frontend_bundle_zip(zip_path):
         for cf in CustomFont.query.all():
             db.session.delete(cf)
         db.session.flush()
-        for cf in (payload.get("custom_fonts") or []):
+        for cf in payload.get("custom_fonts") or []:
             stored = cf.get("stored_filename") or ""
             if stored and not os.path.isfile(os.path.join(upload_dir, stored)):
                 continue
-            db.session.add(CustomFont(
-                name=(cf.get("name") or "")[:120],
-                family=(cf.get("family") or "")[:120],
-                source=(cf.get("source") or "upload")[:16],
-                stored_filename=stored or None,
-                google_url=cf.get("google_url"),
-                asset_files_json=cf.get("asset_files_json"),
-                mime_type=cf.get("mime_type"),
-                size_bytes=int(cf.get("size_bytes") or 0),
-            ))
+            db.session.add(
+                CustomFont(
+                    name=(cf.get("name") or "")[:120],
+                    family=(cf.get("family") or "")[:120],
+                    source=(cf.get("source") or "upload")[:16],
+                    stored_filename=stored or None,
+                    google_url=cf.get("google_url"),
+                    asset_files_json=cf.get("asset_files_json"),
+                    mime_type=cf.get("mime_type"),
+                    size_bytes=int(cf.get("size_bytes") or 0),
+                )
+            )
 
         # 7. CustomIcon — replace wholesale.
         for ci in CustomIcon.query.all():
             db.session.delete(ci)
         db.session.flush()
-        for ci in (payload.get("custom_icons") or []):
+        for ci in payload.get("custom_icons") or []:
             stored = ci.get("stored_filename") or ""
             if not stored or not os.path.isfile(os.path.join(upload_dir, stored)):
                 continue
-            db.session.add(CustomIcon(
-                name=(ci.get("name") or "")[:120],
-                stored_filename=stored,
-                mime_type=(ci.get("mime_type") or "application/octet-stream"),
-                size_bytes=int(ci.get("size_bytes") or 0),
-            ))
+            db.session.add(
+                CustomIcon(
+                    name=(ci.get("name") or "")[:120],
+                    stored_filename=stored,
+                    mime_type=(ci.get("mime_type") or "application/octet-stream"),
+                    size_bytes=int(ci.get("size_bytes") or 0),
+                )
+            )
 
         # 8. MediaItem catalog — upsert by stored_filename so we don't
         # duplicate rows when the same file already exists locally.
         # This skips the boot-time backfill having to re-hash every
         # incoming asset; it just slots the rows in directly.
-        for m in (payload.get("media_items") or []):
+        for m in payload.get("media_items") or []:
             stored = m.get("stored_filename")
             if not stored or not os.path.isfile(os.path.join(upload_dir, stored)):
                 continue
@@ -8088,31 +9051,33 @@ def _import_frontend_bundle_zip(zip_path):
                 if not existing.mime_type and m.get("mime_type"):
                     existing.mime_type = m["mime_type"]
             else:
-                db.session.add(MediaItem(
-                    stored_filename=stored,
-                    original_filename=(m.get("original_filename") or stored),
-                    content_hash=m.get("content_hash"),
-                    size_bytes=int(m.get("size_bytes") or 0),
-                    mime_type=m.get("mime_type"),
-                ))
+                db.session.add(
+                    MediaItem(
+                        stored_filename=stored,
+                        original_filename=(m.get("original_filename") or stored),
+                        content_hash=m.get("content_hash"),
+                        size_bytes=int(m.get("size_bytes") or 0),
+                        mime_type=m.get("mime_type"),
+                    )
+                )
 
         # 9. Pages (admin-authored content pages). Replace by slug —
         # the source's slug becomes the destination's. Existing rows
         # with the same slug are dropped first so the import is a
         # clean overlay rather than a partial merge.
-        from .models import (Page, IntergroupOfficer, Story, Post,
-                             EntitySlugHistory)
+        from .models import EntitySlugHistory, IntergroupOfficer, Page, Post, Story
+
         page_payload = payload.get("pages") or []
         if page_payload:
             slugs_to_replace = {p.get("slug") for p in page_payload if p.get("slug")}
             if slugs_to_replace:
-                Page.query.filter(Page.slug.in_(slugs_to_replace)).delete(
-                    synchronize_session=False)
+                Page.query.filter(Page.slug.in_(slugs_to_replace)).delete(synchronize_session=False)
                 db.session.flush()
             for p in page_payload:
                 slug = (p.get("slug") or "").strip()
                 if not slug:
                     continue
+
                 # `_opt_int` preserves explicit 0 values (the bare
                 # `int(p.get(key) or default)` pattern silently rewrote
                 # 0 → default because `0 or default` is `default` —
@@ -8129,42 +9094,45 @@ def _import_frontend_bundle_zip(zip_path):
                         return int(v)
                     except (TypeError, ValueError):
                         return default
-                db.session.add(Page(
-                    slug=slug[:120],
-                    title=(p.get("title") or slug)[:200],
-                    blocks_json=p.get("blocks_json"),
-                    template=(p.get("template") or "standard")[:16],
-                    is_published=bool(p.get("is_published", True)),
-                    is_private=bool(p.get("is_private", False)),
-                    layout_key=(p.get("layout_key") or "custom")[:64],
-                    bg_image_filename=p.get("bg_image_filename"),
-                    bg_mode=(p.get("bg_mode") or "cover")[:16],
-                    bg_tile_scale=_opt_int("bg_tile_scale", 100),
-                    bg_color=p.get("bg_color"),
-                    bg_color_dark=p.get("bg_color_dark"),
-                    bg_color_dark_mode=(p.get("bg_color_dark_mode") or "same")[:16],
-                    bg_dynamic_key=(p.get("bg_dynamic_key") or None),
-                    bg_dynbg_config_json=p.get("bg_dynbg_config_json"),
-                    width_mode=(p.get("width_mode") or "boxed")[:16],
-                    max_width=_opt_int("max_width", 1160),
-                    full_padding_pct=_opt_int("full_padding_pct", 4),
-                    heading_color=p.get("heading_color"),
-                    heading_align=(p.get("heading_align") or "auto")[:16],
-                    heading_font=p.get("heading_font"),
-                    subheading_color=p.get("subheading_color"),
-                    subheading_font=p.get("subheading_font"),
-                    pad_top=_opt_int("pad_top", 80),
-                    pad_bottom=_opt_int("pad_bottom", 96),
-                    pad_x=_opt_int("pad_x", 16),
-                    section_gap=_opt_int("section_gap", 32),
-                    block_margin_y=_opt_int("block_margin_y", 12),
-                    # Per-page Open Graph overrides (v5+ bundles). Absent
-                    # in older bundles → None, which falls back to the
-                    # site-wide frontend_og_* defaults at render time.
-                    og_title=(p.get("og_title") or None),
-                    og_description=(p.get("og_description") or None),
-                    og_image_filename=(p.get("og_image_filename") or None),
-                ))
+
+                db.session.add(
+                    Page(
+                        slug=slug[:120],
+                        title=(p.get("title") or slug)[:200],
+                        blocks_json=p.get("blocks_json"),
+                        template=(p.get("template") or "standard")[:16],
+                        is_published=bool(p.get("is_published", True)),
+                        is_private=bool(p.get("is_private", False)),
+                        layout_key=(p.get("layout_key") or "custom")[:64],
+                        bg_image_filename=p.get("bg_image_filename"),
+                        bg_mode=(p.get("bg_mode") or "cover")[:16],
+                        bg_tile_scale=_opt_int("bg_tile_scale", 100),
+                        bg_color=p.get("bg_color"),
+                        bg_color_dark=p.get("bg_color_dark"),
+                        bg_color_dark_mode=(p.get("bg_color_dark_mode") or "same")[:16],
+                        bg_dynamic_key=(p.get("bg_dynamic_key") or None),
+                        bg_dynbg_config_json=p.get("bg_dynbg_config_json"),
+                        width_mode=(p.get("width_mode") or "boxed")[:16],
+                        max_width=_opt_int("max_width", 1160),
+                        full_padding_pct=_opt_int("full_padding_pct", 4),
+                        heading_color=p.get("heading_color"),
+                        heading_align=(p.get("heading_align") or "auto")[:16],
+                        heading_font=p.get("heading_font"),
+                        subheading_color=p.get("subheading_color"),
+                        subheading_font=p.get("subheading_font"),
+                        pad_top=_opt_int("pad_top", 80),
+                        pad_bottom=_opt_int("pad_bottom", 96),
+                        pad_x=_opt_int("pad_x", 16),
+                        section_gap=_opt_int("section_gap", 32),
+                        block_margin_y=_opt_int("block_margin_y", 12),
+                        # Per-page Open Graph overrides (v5+ bundles). Absent
+                        # in older bundles → None, which falls back to the
+                        # site-wide frontend_og_* defaults at render time.
+                        og_title=(p.get("og_title") or None),
+                        og_description=(p.get("og_description") or None),
+                        og_image_filename=(p.get("og_image_filename") or None),
+                    )
+                )
             # Flush so the freshly-inserted pages have ids before we
             # look them up by slug for the homepage assignment below.
             db.session.flush()
@@ -8190,7 +9158,7 @@ def _import_frontend_bundle_zip(zip_path):
             for o in IntergroupOfficer.query.all():
                 db.session.delete(o)
             db.session.flush()
-            for o in (payload.get("intergroup_officers") or []):
+            for o in payload.get("intergroup_officers") or []:
                 role = (o.get("role") or "").strip()
                 if not role:
                     continue
@@ -8203,48 +9171,61 @@ def _import_frontend_bundle_zip(zip_path):
                 )
                 src_id = o.get("id")
                 if src_id is not None:
-                    try: row.id = int(src_id)
-                    except (TypeError, ValueError): pass
+                    try:
+                        row.id = int(src_id)
+                    except (TypeError, ValueError):
+                        pass
                 db.session.add(row)
 
         # 11. Stories — replace by slug (preserving the source's
         # creator pointers is impossible cross-install, so created_by
         # is left null).
-        from datetime import date as _date, datetime as _dt
+        from datetime import date as _date
+        from datetime import datetime as _dt
+
         def _parse_date(v):
-            if not v: return None
-            try: return _date.fromisoformat(v)
-            except (TypeError, ValueError): return None
+            if not v:
+                return None
+            try:
+                return _date.fromisoformat(v)
+            except (TypeError, ValueError):
+                return None
+
         def _parse_dt(v):
-            if not v: return None
-            try: return _dt.fromisoformat(v)
-            except (TypeError, ValueError): return None
+            if not v:
+                return None
+            try:
+                return _dt.fromisoformat(v)
+            except (TypeError, ValueError):
+                return None
+
         story_payload = payload.get("stories") or []
         if story_payload:
             slugs_to_replace = {st.get("slug") for st in story_payload if st.get("slug")}
             if slugs_to_replace:
-                Story.query.filter(Story.slug.in_(slugs_to_replace)).delete(
-                    synchronize_session=False)
+                Story.query.filter(Story.slug.in_(slugs_to_replace)).delete(synchronize_session=False)
                 db.session.flush()
             for st in story_payload:
                 title = (st.get("title") or "").strip()
                 if not title:
                     continue
-                db.session.add(Story(
-                    slug=(st.get("slug") or None),
-                    title=title[:255],
-                    summary=st.get("summary"),
-                    body=st.get("body"),
-                    featured_image_filename=st.get("featured_image_filename"),
-                    author_name=(st.get("author_name") or None),
-                    author_bio=st.get("author_bio"),
-                    sobriety_date=_parse_date(st.get("sobriety_date")),
-                    story_date=_parse_date(st.get("story_date")),
-                    is_featured=bool(st.get("is_featured")),
-                    is_draft=bool(st.get("is_draft")),
-                    is_archived=bool(st.get("is_archived")),
-                    published_at=_parse_dt(st.get("published_at")),
-                ))
+                db.session.add(
+                    Story(
+                        slug=(st.get("slug") or None),
+                        title=title[:255],
+                        summary=st.get("summary"),
+                        body=st.get("body"),
+                        featured_image_filename=st.get("featured_image_filename"),
+                        author_name=(st.get("author_name") or None),
+                        author_bio=st.get("author_bio"),
+                        sobriety_date=_parse_date(st.get("sobriety_date")),
+                        story_date=_parse_date(st.get("story_date")),
+                        is_featured=bool(st.get("is_featured")),
+                        is_draft=bool(st.get("is_draft")),
+                        is_archived=bool(st.get("is_archived")),
+                        published_at=_parse_dt(st.get("published_at")),
+                    )
+                )
 
         # 12. Posts — preserve source ids so the slug_history entries
         # ride along with the right entity_id. Pending submissions
@@ -8286,8 +9267,10 @@ def _import_frontend_bundle_zip(zip_path):
                 )
                 src_id = po.get("id")
                 if src_id is not None:
-                    try: row.id = int(src_id)
-                    except (TypeError, ValueError): pass
+                    try:
+                        row.id = int(src_id)
+                    except (TypeError, ValueError):
+                        pass
                 db.session.add(row)
 
         # 13. Slug history — append-only redirect log. Filter to
@@ -8295,9 +9278,9 @@ def _import_frontend_bundle_zip(zip_path):
         # to entities the bundle didn't carry.
         kept_types = {"post"}
         if payload.get("slug_history"):
-            EntitySlugHistory.query.filter(
-                EntitySlugHistory.entity_type.in_(kept_types)
-            ).delete(synchronize_session=False)
+            EntitySlugHistory.query.filter(EntitySlugHistory.entity_type.in_(kept_types)).delete(
+                synchronize_session=False
+            )
             db.session.flush()
             for h in payload["slug_history"]:
                 etype = (h.get("entity_type") or "").strip()
@@ -8307,15 +9290,19 @@ def _import_frontend_bundle_zip(zip_path):
                 new_slug = (h.get("new_slug") or "").strip()
                 if not old_slug or not new_slug:
                     continue
-                try: ent_id = int(h.get("entity_id"))
-                except (TypeError, ValueError): continue
-                db.session.add(EntitySlugHistory(
-                    entity_type=etype[:16],
-                    entity_id=ent_id,
-                    old_slug=old_slug[:255],
-                    new_slug=new_slug[:255],
-                    changed_at=_parse_dt(h.get("changed_at")) or _dt.utcnow(),
-                ))
+                try:
+                    ent_id = int(h.get("entity_id"))
+                except (TypeError, ValueError):
+                    continue
+                db.session.add(
+                    EntitySlugHistory(
+                        entity_type=etype[:16],
+                        entity_id=ent_id,
+                        old_slug=old_slug[:255],
+                        new_slug=new_slug[:255],
+                        changed_at=_parse_dt(h.get("changed_at")) or _dt.utcnow(),
+                    )
+                )
 
         db.session.commit()
 
@@ -8324,11 +9311,12 @@ def _import_frontend_bundle_zip(zip_path):
         # with a media row on the source install). Hashes get
         # recomputed here so the local catalog is consistent.
         from . import _backfill_media
+
         _backfill_media(current_app)
 
         summary = {
             "sync_scope": manifest.get("sync_scope")
-                          or ("full" if "stories" in payload else "presentation_pages"),
+            or ("full" if "stories" in payload else "presentation_pages"),
             "settings": settings_applied,
             "nav_items": len(payload.get("nav_items") or []),
             "hero_buttons": len(payload.get("hero_buttons") or []),
@@ -8358,7 +9346,7 @@ def data_frontend_import():
         flash("Choose a frontend bundle (.zip) to import", "danger")
         return redirect(_safe_referrer() or url_for("main.index"))
     if request.form.get("confirm") != "REPLACE":
-        flash('Type REPLACE in the confirmation box to overwrite frontend content', "danger")
+        flash("Type REPLACE in the confirmation box to overwrite frontend content", "danger")
         return redirect(_safe_referrer() or url_for("main.index"))
 
     upload_dir = current_app.config["UPLOAD_FOLDER"]
@@ -8369,13 +9357,18 @@ def data_frontend_import():
         f.save(zip_path)
         ok, result = _import_frontend_bundle_zip(zip_path)
     finally:
-        try: os.unlink(zip_path)
-        except OSError: pass
+        try:
+            os.unlink(zip_path)
+        except OSError:
+            pass
 
     if not ok:
         flash(result, "danger")
         return redirect(_safe_referrer() or url_for("main.index"))
-    flash("Frontend bundle imported — content, navigation, layouts, fonts, icons, and assets are in place.", "success")
+    flash(
+        "Frontend bundle imported — content, navigation, layouts, fonts, icons, and assets are in place.",
+        "success",
+    )
     return redirect(_safe_referrer() or url_for("main.frontend_dashboard"))
 
 
@@ -8384,6 +9377,7 @@ def _get_frontend_sync_peer(create=False):
     """The single configured sync peer (or None). One pairing per install
     keeps the UI simple; the model could hold more if that ever changes."""
     from .models import FrontendSyncPeer
+
     peer = FrontendSyncPeer.query.order_by(FrontendSyncPeer.id).first()
     if peer is None and create:
         peer = FrontendSyncPeer()
@@ -8394,9 +9388,14 @@ def _get_frontend_sync_peer(create=False):
 def _fe_sync_summary_msg(applied):
     """Human one-liner from an apply-summary dict for the flash."""
     parts = []
-    for key, label in (("pages", "pages"), ("nav_items", "nav items"),
-                       ("custom_layouts", "layouts"), ("custom_fonts", "fonts"),
-                       ("custom_icons", "icons"), ("assets", "assets")):
+    for key, label in (
+        ("pages", "pages"),
+        ("nav_items", "nav items"),
+        ("custom_layouts", "layouts"),
+        ("custom_fonts", "fonts"),
+        ("custom_icons", "icons"),
+        ("assets", "assets"),
+    ):
         n = applied.get(key)
         if n:
             parts.append(f"{n} {label}")
@@ -8412,12 +9411,14 @@ def _fe_sync_wants_json():
 
 def _fe_sync_state(peer):
     """Snapshot of the peer used to drive the wizard client-side."""
-    return dict(self_role=peer.self_role if peer else "",
-                has_token=bool(peer and peer.token_enc),
-                has_url=bool(peer and peer.base_url),
-                token=(peer.token if (peer and peer.token_enc) else ""),
-                base_url=(peer.base_url if peer else ""),
-                allow_inbound=bool(peer and peer.allow_inbound))
+    return dict(
+        self_role=peer.self_role if peer else "",
+        has_token=bool(peer and peer.token_enc),
+        has_url=bool(peer and peer.base_url),
+        token=(peer.token if (peer and peer.token_enc) else ""),
+        base_url=(peer.base_url if peer else ""),
+        allow_inbound=bool(peer and peer.allow_inbound),
+    )
 
 
 @bp.route("/settings/frontend-sync/save", methods=["POST"])
@@ -8431,7 +9432,7 @@ def frontend_sync_save():
     role = (request.form.get("self_role") or "").strip().lower()
     if role in ("live", "staging"):
         peer.self_role = role
-        peer.allow_inbound = (role == "live")
+        peer.allow_inbound = role == "live"
         # The Live install never initiates, so it carries no peer URL; clear
         # any stale value left from a prior Staging setup on this install.
         if role == "live":
@@ -8475,6 +9476,7 @@ def frontend_sync_save():
 @admin_required
 def frontend_sync_test():
     from . import frontend_sync as fs
+
     peer = _get_frontend_sync_peer()
     if peer is None or not peer.base_url:
         msg = "Enter your Live site's address and token first."
@@ -8500,6 +9502,7 @@ def frontend_sync_test():
 @admin_required
 def frontend_sync_pull():
     from . import frontend_sync as fs
+
     if request.form.get("confirm") != "REPLACE":
         msg = "Type REPLACE to confirm overwriting this install's frontend."
         if _fe_sync_wants_json():
@@ -8520,12 +9523,15 @@ def frontend_sync_pull():
             return jsonify(ok=False, message=f"Pull failed: {exc}")
         flash(f"Pull failed: {exc}", "danger")
         return redirect(_safe_referrer() or url_for("main.index"))
-    msg = (f"Pulled frontend from peer ({_fe_sync_summary_msg(applied)}). "
-           f"Rollback snapshot saved as {snapshot}.")
+    msg = (
+        f"Pulled frontend from peer ({_fe_sync_summary_msg(applied)}). Rollback snapshot saved as {snapshot}."
+    )
     if _fe_sync_wants_json():
-        return jsonify(ok=True, message=msg,
-                       last_pulled_at=peer.last_pulled_at.strftime('%Y-%m-%d %H:%M')
-                       if peer.last_pulled_at else None)
+        return jsonify(
+            ok=True,
+            message=msg,
+            last_pulled_at=peer.last_pulled_at.strftime("%Y-%m-%d %H:%M") if peer.last_pulled_at else None,
+        )
     flash(msg, "success")
     return redirect(_safe_referrer() or url_for("main.frontend_dashboard"))
 
@@ -8534,6 +9540,7 @@ def frontend_sync_pull():
 @admin_required
 def frontend_sync_push():
     from . import frontend_sync as fs
+
     if request.form.get("confirm") != "REPLACE":
         msg = "Type REPLACE to confirm overwriting the peer's frontend."
         if _fe_sync_wants_json():
@@ -8555,12 +9562,15 @@ def frontend_sync_push():
         flash(f"Push failed: {exc}", "danger")
         return redirect(_safe_referrer() or url_for("main.index"))
     snap = applied.get("snapshot")
-    msg = (f"Pushed frontend to peer ({_fe_sync_summary_msg(applied)})."
-           + (f" Peer saved rollback snapshot {snap}." if snap else ""))
+    msg = f"Pushed frontend to peer ({_fe_sync_summary_msg(applied)})." + (
+        f" Peer saved rollback snapshot {snap}." if snap else ""
+    )
     if _fe_sync_wants_json():
-        return jsonify(ok=True, message=msg,
-                       last_pushed_at=peer.last_pushed_at.strftime('%Y-%m-%d %H:%M')
-                       if peer.last_pushed_at else None)
+        return jsonify(
+            ok=True,
+            message=msg,
+            last_pushed_at=peer.last_pushed_at.strftime("%Y-%m-%d %H:%M") if peer.last_pushed_at else None,
+        )
     flash(msg, "success")
     return redirect(_safe_referrer() or url_for("main.index"))
 
@@ -8570,7 +9580,7 @@ def _fe_snapshot_human_size(n):
     n = float(n or 0)
     for unit in ("B", "KB", "MB", "GB"):
         if n < 1024 or unit == "GB":
-            return (f"{n:.0f} {unit}" if unit == "B" else f"{n:.1f} {unit}")
+            return f"{n:.0f} {unit}" if unit == "B" else f"{n:.1f} {unit}"
         n /= 1024
 
 
@@ -8581,8 +9591,7 @@ def frontend_sync_snapshots():
     dashboard snapshots modal. Each entry carries a download URL."""
     root = _frontend_sync_snapshot_dir()
     try:
-        names = [n for n in os.listdir(root)
-                 if n.startswith("frontend-pre-sync-") and n.endswith(".zip")]
+        names = [n for n in os.listdir(root) if n.startswith("frontend-pre-sync-") and n.endswith(".zip")]
     except OSError:
         names = []
     items = []
@@ -8591,13 +9600,19 @@ def frontend_sync_snapshots():
             size = os.path.getsize(os.path.join(root, n))
         except OSError:
             continue
-        stamp = n[len("frontend-pre-sync-"):-len(".zip")]
+        stamp = n[len("frontend-pre-sync-") : -len(".zip")]
         try:
             date = datetime.strptime(stamp, "%Y%m%d-%H%M%S").strftime("%Y-%m-%d %H:%M UTC")
         except ValueError:
             date = ""
-        items.append({"name": n, "size": _fe_snapshot_human_size(size), "date": date,
-                      "url": url_for("main.frontend_sync_snapshot_download", name=n)})
+        items.append(
+            {
+                "name": n,
+                "size": _fe_snapshot_human_size(size),
+                "date": date,
+                "url": url_for("main.frontend_sync_snapshot_download", name=n),
+            }
+        )
     return jsonify(ok=True, snapshots=items)
 
 
@@ -8612,8 +9627,7 @@ def frontend_sync_snapshot_download(name):
     root = _frontend_sync_snapshot_dir()
     if not os.path.isfile(os.path.join(root, safe)):
         abort(404)
-    return send_from_directory(root, safe, as_attachment=True,
-                               download_name=safe, mimetype="application/zip")
+    return send_from_directory(root, safe, as_attachment=True, download_name=safe, mimetype="application/zip")
 
 
 @bp.route("/uploads/<path:stored>")
@@ -8641,11 +9655,11 @@ def public_page_bg(page_id):
     fronts it on a public path so the rendered <style> rule on /<slug>
     can reference it."""
     from .models import Page
+
     page = Page.query.get(page_id)
     if not page or not page.bg_image_filename or not page.is_published:
         abort(404)
-    return send_from_directory(current_app.config["UPLOAD_FOLDER"],
-                               page.bg_image_filename)
+    return send_from_directory(current_app.config["UPLOAD_FOLDER"], page.bg_image_filename)
 
 
 @public_bp.route("/pub/form-og-image/<int:form_id>")
@@ -8658,8 +9672,7 @@ def custom_form_og_image(form_id):
     cf = CustomForm.query.get(form_id)
     if not cf or not cf.og_image_filename or not cf.enabled:
         abort(404)
-    response = send_from_directory(current_app.config["UPLOAD_FOLDER"],
-                                   cf.og_image_filename)
+    response = send_from_directory(current_app.config["UPLOAD_FOLDER"], cf.og_image_filename)
     response.headers["Cache-Control"] = "public, max-age=86400"
     return response
 
@@ -8674,11 +9687,11 @@ def public_page_og_image(page_id):
     no OG image set — the public detail route then renders the
     site-wide ``frontend_og_image_filename`` instead."""
     from .models import Page
+
     page = Page.query.get(page_id)
     if not page or not page.og_image_filename or not page.is_published:
         abort(404)
-    response = send_from_directory(current_app.config["UPLOAD_FOLDER"],
-                                   page.og_image_filename)
+    response = send_from_directory(current_app.config["UPLOAD_FOLDER"], page.og_image_filename)
     response.headers["Cache-Control"] = "public, max-age=86400"
     return response
 
@@ -8698,17 +9711,19 @@ PUBLIC_INLINE_BLOCKED_EXTENSIONS = {".html", ".htm", ".xhtml", ".xml", ".svg"}
 def public_file(filename):
     if ".." in filename or filename.startswith("/"):
         abort(404)
-    m = MediaItem.query.filter_by(original_filename=filename)\
-                       .order_by(MediaItem.created_at.desc()).first()
+    m = MediaItem.query.filter_by(original_filename=filename).order_by(MediaItem.created_at.desc()).first()
     if not m:
         abort(404)
     path = os.path.join(current_app.config["UPLOAD_FOLDER"], m.stored_filename)
     if not os.path.isfile(path):
         abort(404)
     ext = os.path.splitext(m.stored_filename)[1].lower()
-    resp = send_from_directory(current_app.config["UPLOAD_FOLDER"], m.stored_filename,
-                               download_name=m.original_filename,
-                               as_attachment=ext in PUBLIC_INLINE_BLOCKED_EXTENSIONS)
+    resp = send_from_directory(
+        current_app.config["UPLOAD_FOLDER"],
+        m.stored_filename,
+        download_name=m.original_filename,
+        as_attachment=ext in PUBLIC_INLINE_BLOCKED_EXTENSIONS,
+    )
     if ext in PUBLIC_INLINE_BLOCKED_EXTENSIONS:
         # Belt-and-braces for clients that ignore Content-Disposition:
         # no script execution whatever the content claims to be.
@@ -8823,7 +9838,17 @@ _HERO_VIDEO_SPEEDS = {50, 100, 150, 200, 300}
 _HERO_HEADING_FONTS = {"fraunces", "inter"}
 _HERO_IMAGE_MODES = {"cover", "tile"}
 _HERO_BUTTON_STYLES = {"primary", "ghost"}
-_HERO_PARTICLE_EFFECTS = ("off", "network", "stars", "fireflies", "bubbles", "snow", "waves", "orbits", "rain")
+_HERO_PARTICLE_EFFECTS = (
+    "off",
+    "network",
+    "stars",
+    "fireflies",
+    "bubbles",
+    "snow",
+    "waves",
+    "orbits",
+    "rain",
+)
 
 
 def _clamp_int(raw, lo, hi, default):
@@ -8845,10 +9870,15 @@ def frontend_staged_preview():
     ``{"path": "/meetings", "forms": [{"action": url, "fields": [[k, v]]}]}``.
     Nothing is saved: see ``app/staged_preview.py``."""
     from .staged_preview import render_staged
+
     payload = request.get_json(silent=True) or {}
-    html = render_staged(str(payload.get("path") or "/"), payload.get("forms") or [],
-                         overlays=("popups" if payload.get("overlays") == "popups" else bool(payload.get("overlays"))))
+    html = render_staged(
+        str(payload.get("path") or "/"),
+        payload.get("forms") or [],
+        overlays=("popups" if payload.get("overlays") == "popups" else bool(payload.get("overlays"))),
+    )
     from flask import make_response
+
     resp = make_response(html)
     resp.headers["Content-Type"] = "text/html; charset=utf-8"
     resp.headers["Cache-Control"] = "no-store"
@@ -8863,12 +9893,18 @@ def frontend_thumb():
     popup kept, ``overlays=popups``) and no scrollbars. ``path`` is a
     public address or an editor preview such as ``/_preview/page/3``."""
     from flask import make_response
+
     from .staged_preview import render_staged
+
     overlays = "popups" if request.args.get("overlays") == "popups" else False
     html = render_staged(request.args.get("path") or "/", [], overlays=overlays)
-    html = html.replace("</head>", "<style>html,body{overflow:hidden!important;scrollbar-width:none}"
-                        "::-webkit-scrollbar{display:none}.fe-preview-banner{display:none!important}"
-                        "</style></head>", 1)
+    html = html.replace(
+        "</head>",
+        "<style>html,body{overflow:hidden!important;scrollbar-width:none}"
+        "::-webkit-scrollbar{display:none}.fe-preview-banner{display:none!important}"
+        "</style></head>",
+        1,
+    )
     resp = make_response(html)
     resp.headers["Content-Type"] = "text/html; charset=utf-8"
     resp.headers["Cache-Control"] = "no-store"
@@ -8882,10 +9918,7 @@ def frontend_toggle():
     s = _get_site_setting()
     s.frontend_enabled = request.form.get("frontend_enabled") == "1"
     db.session.commit()
-    flash(
-        "Public frontend enabled" if s.frontend_enabled else "Public frontend disabled",
-        "success"
-    )
+    flash("Public frontend enabled" if s.frontend_enabled else "Public frontend disabled", "success")
     return redirect(url_for("main.frontend_dashboard"))
 
 
@@ -8896,14 +9929,16 @@ def frontend_autohide_sidebar_save():
     while the user is inside /frontend/… Saves to User.fe_admin_autohide_sidebar
     (default True). Body.fe-admin-autohide on every Web Frontend page
     drives the existing mobile-hide CSS at all viewport widths when on."""
-    current_user.fe_admin_autohide_sidebar = (
-        request.form.get("fe_admin_autohide_sidebar") == "1")
+    current_user.fe_admin_autohide_sidebar = request.form.get("fe_admin_autohide_sidebar") == "1"
     db.session.commit()
     # The Hide main sidebar switch in the Web Frontend subnav flips the layout
     # in place and saves in the background: no flash, no redirect.
     if request.headers.get("X-Requested-With") == "fetch":
         return jsonify(ok=True, on=current_user.fe_admin_autohide_sidebar)
-    flash("Sidebar auto-hide " + ("enabled" if current_user.fe_admin_autohide_sidebar else "disabled"), "success")
+    flash(
+        "Sidebar auto-hide " + ("enabled" if current_user.fe_admin_autohide_sidebar else "disabled"),
+        "success",
+    )
     return redirect(_safe_referrer() or url_for("main.frontend_dashboard"))
 
 
@@ -8917,8 +9952,7 @@ def frontend_module_toggle():
     s.frontend_module_enabled = request.form.get("frontend_module_enabled") == "1"
     db.session.commit()
     flash(
-        "Web Frontend module enabled" if s.frontend_module_enabled
-        else "Web Frontend module disabled",
+        "Web Frontend module enabled" if s.frontend_module_enabled else "Web Frontend module disabled",
         "success",
     )
     # When disabling from the settings modal we stay on the current page;
@@ -8929,8 +9963,18 @@ def frontend_module_toggle():
 
 
 ALERT_ICONS = {
-    "", "info", "alert-triangle", "bell", "megaphone", "star", "heart",
-    "calendar", "zap", "mail", "phone", "help-circle",
+    "",
+    "info",
+    "alert-triangle",
+    "bell",
+    "megaphone",
+    "star",
+    "heart",
+    "calendar",
+    "zap",
+    "mail",
+    "phone",
+    "help-circle",
 }
 HEX_RE = None
 
@@ -8938,12 +9982,12 @@ HEX_RE = None
 def _apply_alert_form(s, form, prefix):
     """Save one alert-bar (top or header) from a POST form. prefix is 'top' or 'header'."""
     import re
+
     global HEX_RE
     if HEX_RE is None:
         HEX_RE = re.compile(r"#[0-9a-fA-F]{6}")
     setattr(s, f"{prefix}_alert_enabled", form.get(f"{prefix}_alert_enabled") == "1")
-    setattr(s, f"{prefix}_alert_message",
-            (form.get(f"{prefix}_alert_message") or "").strip() or None)
+    setattr(s, f"{prefix}_alert_message", (form.get(f"{prefix}_alert_message") or "").strip() or None)
     # Colors are set on Design → Header now; only write them when this
     # post carries them.
     for color_col in ("bg_color", "text_color"):
@@ -8964,7 +10008,9 @@ def frontend_utility_bar_save():
     item lists (parsed out of repeating ``utility_<side>_*[]`` arrays),
     and the live-meeting-bar toggle."""
     import re
+
     from .utility_bar import parse_form_items, parse_form_payload, serialise_items
+
     s = _get_site_setting()
     s.utility_bar_enabled = request.form.get("utility_bar_enabled") == "1"
     s.utility_bar_live_meetings = request.form.get("utility_bar_live_meetings") == "1"
@@ -8980,10 +10026,12 @@ def frontend_utility_bar_save():
     # programmatic POST — fall back to the legacy parallel-arrays
     # parser. The legacy parser doesn't know about containers; it
     # returns the flat item list it always has.
-    left  = parse_form_payload(request.form, "left")
+    left = parse_form_payload(request.form, "left")
     right = parse_form_payload(request.form, "right")
-    if left is None:  left  = parse_form_items(request.form, "left")
-    if right is None: right = parse_form_items(request.form, "right")
+    if left is None:
+        left = parse_form_items(request.form, "left")
+    if right is None:
+        right = parse_form_items(request.form, "right")
     s.utility_bar_left_json = serialise_items(left)
     s.utility_bar_right_json = serialise_items(right)
     # Mobile-default selector — validate the posted value against the
@@ -8998,10 +10046,14 @@ def frontend_utility_bar_save():
         chosen = "right"
     elif ":" in raw_default:
         side, _, idx = raw_default.partition(":")
-        try: i = int(idx)
-        except (TypeError, ValueError): i = -1
-        if side == "left" and 0 <= i < len(left):   chosen = f"left:{i}"
-        if side == "right" and 0 <= i < len(right): chosen = f"right:{i}"
+        try:
+            i = int(idx)
+        except (TypeError, ValueError):
+            i = -1
+        if side == "left" and 0 <= i < len(left):
+            chosen = f"left:{i}"
+        if side == "right" and 0 <= i < len(right):
+            chosen = f"right:{i}"
     s.utility_bar_mobile_default = chosen or None
     db.session.commit()
     flash("Utility bar saved", "success")
@@ -9022,11 +10074,13 @@ def frontend_header_alert_save():
 # Navigation CRUD (top-level items, mega-menu columns, mega-menu links)
 # ------------------------------------------------------------------
 import re as _re
+
 _HEX = _re.compile(r"#[0-9a-fA-F]{6}")
 
 
 def _all_fonts_list():
     from .fonts import all_fonts
+
     return all_fonts()
 
 
@@ -9039,6 +10093,7 @@ def _font_overrides(s):
 
 def _font_theme_defaults(theme_key):
     from .fonts import THEME_DEFAULTS
+
     return THEME_DEFAULTS.get(theme_key) or THEME_DEFAULTS.get("classic") or {}
 
 
@@ -9057,20 +10112,28 @@ def _save_header_appearance(s, form):
         return max(lo, min(v, hi))
 
     s.frontend_header_width_mode = normalize_width_mode(
-        form.get("frontend_header_width_mode"), s.frontend_header_width_mode or "boxed")
+        form.get("frontend_header_width_mode"), s.frontend_header_width_mode or "boxed"
+    )
     s.frontend_header_max_width = _int("frontend_header_max_width", 600, 2400, 1160)
     s.frontend_header_padding_pct = _int("frontend_header_padding_pct", 0, 20, 5)
     s.frontend_header_height = _int("frontend_header_height", 48, 100, 72)
     s.frontend_logo_width = _int("frontend_logo_width", 16, 200, 40)
-    for base in ("utility_bar_bg_color", "utility_bar_text_color",
-                 "header_alert_bg_color", "header_alert_text_color"):
+    for base in (
+        "utility_bar_bg_color",
+        "utility_bar_text_color",
+        "header_alert_bg_color",
+        "header_alert_text_color",
+    ):
         light = (form.get(base) or "").strip()
         dark = (form.get(base + "_dark") or "").strip()
         if _HEX.fullmatch(light):
             setattr(s, base, light)
         if base + "_dark" in form:
-            setattr(s, base + "_dark",
-                    dark if _HEX.fullmatch(dark) and dark.lower() != (light or "").lower() else None)
+            setattr(
+                s,
+                base + "_dark",
+                dark if _HEX.fullmatch(dark) and dark.lower() != (light or "").lower() else None,
+            )
 
 
 def _save_mega_appearance(s, form):
@@ -9079,13 +10142,17 @@ def _save_mega_appearance(s, form):
     reads as off. The caller commits."""
     bg = (form.get("frontend_mega_bg_color") or "").strip()
     fg = (form.get("frontend_mega_text_color") or "").strip()
-    if _HEX.fullmatch(bg): s.frontend_mega_bg_color = bg
-    if _HEX.fullmatch(fg): s.frontend_mega_text_color = fg
+    if _HEX.fullmatch(bg):
+        s.frontend_mega_bg_color = bg
+    if _HEX.fullmatch(fg):
+        s.frontend_mega_text_color = fg
     # Independent dark-mode colours.
     bgd = (form.get("frontend_mega_bg_color_dark") or "").strip()
     fgd = (form.get("frontend_mega_text_color_dark") or "").strip()
-    if _HEX.fullmatch(bgd): s.frontend_mega_bg_color_dark = bgd
-    if _HEX.fullmatch(fgd): s.frontend_mega_text_color_dark = fgd
+    if _HEX.fullmatch(bgd):
+        s.frontend_mega_bg_color_dark = bgd
+    if _HEX.fullmatch(fgd):
+        s.frontend_mega_text_color_dark = fgd
     try:
         bl = int(form.get("frontend_mega_radius_bl") or 18)
         br = int(form.get("frontend_mega_radius_br") or 18)
@@ -9097,9 +10164,9 @@ def _save_mega_appearance(s, form):
     # used by the hero / pages). normalize() gates the key against the catalog;
     # _dynbg_config_from_form bundles the overlay + colours + flags into JSON.
     from . import dynbg as _dynbg
+
     s.frontend_mega_bg_dynamic_key = _dynbg.normalize(form.get("frontend_mega_bg_dynamic_key"))
-    s.frontend_mega_bg_dynbg_config_json = _dynbg_config_from_form(
-        form, "frontend_mega_bg_dynbg_config_json")
+    s.frontend_mega_bg_dynbg_config_json = _dynbg_config_from_form(form, "frontend_mega_bg_dynbg_config_json")
     s.frontend_mega_bg_dynbg_dark = form.get("frontend_mega_bg_dynbg_dark") == "1"
     try:
         blend = int(form.get("frontend_mega_bg_dynbg_blend") or 100)
@@ -9134,6 +10201,7 @@ def _save_mega_appearance(s, form):
     except ValueError:
         fms_m = 180
     s.frontend_megamenu_panel_fade_mobile_ms = max(0, min(fms_m, 1500))
+
     # Heading + link font-size overrides as integer percentages
     # (50 – 200, 100 = theme default). The sliders are centered at 100
     # so a value of exactly 100 is also treated as "no override" — it
@@ -9150,7 +10218,8 @@ def _save_mega_appearance(s, form):
             return None
         v = max(lo, min(v, hi))
         return None if v == 100 else v
-    s.frontend_megamenu_heading_size    = _read_pct("frontend_megamenu_heading_size", 50, 200)
+
+    s.frontend_megamenu_heading_size = _read_pct("frontend_megamenu_heading_size", 50, 200)
     s.frontend_megamenu_subheading_size = _read_pct("frontend_megamenu_subheading_size", 50, 200)
 
 
@@ -9160,6 +10229,7 @@ MEGAMENU_MAX_COLUMNS = 3
 
 def _apply_nav_item_form(item, form):
     from .forms_registry import form_keys as _form_keys
+
     style = (form.get("style") or "text").strip()
     item.style = style if style in ("text", "button", "button-rounded", "two-line") else "text"
     item.url = (form.get("url") or "").strip() or None
@@ -9247,6 +10317,7 @@ def frontend_nav_megamenu(nid):
 
 # ---- Mega menu block values (the frontend import) ----
 from .icons import icon_names as _icon_names
+
 _NAV_LINK_SIZES = {"small", "large"}
 _HEX_COLOR_RE = _re.compile(r"^#[0-9a-fA-F]{3,8}$")
 _CUSTOM_ICON_RE = _re.compile(r"^custom:(\d+)$")
@@ -9365,8 +10436,7 @@ def _sanitize_svg(text_bytes):
                 continue
             # Normalise the decoded value the way browsers do (strip
             # whitespace + control chars) before the scheme check.
-            val = "".join(c for c in str(elem.attrib[attr])
-                          if not c.isspace() and ord(c) >= 0x20).lower()
+            val = "".join(c for c in str(elem.attrib[attr]) if not c.isspace() and ord(c) >= 0x20).lower()
             if any(bad in val for bad in _SVG_BAD_SCHEMES):
                 del elem.attrib[attr]
 
@@ -9386,7 +10456,7 @@ def _sanitize_svg(text_bytes):
 # definite parent width. The normalizer below rewrites the root tag's
 # width + height to the viewBox dimensions so the SVG has real intrinsic
 # pixels and renders the same in any container.
-_SVG_ROOT_TAG_RE = _re.compile(r'<svg\b([^>]*)>', _re.IGNORECASE)
+_SVG_ROOT_TAG_RE = _re.compile(r"<svg\b([^>]*)>", _re.IGNORECASE)
 _SVG_VIEWBOX_RE = _re.compile(
     r'viewBox\s*=\s*["\']\s*([-\d.eE]+)\s+([-\d.eE]+)\s+([-\d.eE]+)\s+([-\d.eE]+)\s*["\']',
     _re.IGNORECASE,
@@ -9420,16 +10490,20 @@ def _normalize_svg_dimensions(svg_bytes):
         return svg_bytes
     if w <= 0 or h <= 0:
         return svg_bytes
+
     def _fmt(n):
         return str(int(n)) if n == int(n) else str(n)
+
     new_attrs = _SVG_WIDTH_PCT_RE.sub(rf'\g<1>"{_fmt(w)}"', attrs)
     new_attrs = _SVG_HEIGHT_PCT_RE.sub(rf'\g<1>"{_fmt(h)}"', new_attrs)
-    return (s[:m.start(1)] + new_attrs + s[m.end(1):]).encode("utf-8")
+    return (s[: m.start(1)] + new_attrs + s[m.end(1) :]).encode("utf-8")
 
 
 def _custom_icon_json(ci):
     return {
-        "id": ci.id, "name": ci.name, "mime_type": ci.mime_type,
+        "id": ci.id,
+        "name": ci.name,
+        "mime_type": ci.mime_type,
         "url": f"/pub/icon/{ci.id}",
         "ref": f"custom:{ci.id}",
     }
@@ -9464,7 +10538,8 @@ def frontend_custom_icon_upload():
         f.write(data)
     name = os.path.splitext(original)[0][:120] or "icon"
     ci = CustomIcon(
-        name=name, stored_filename=stored,
+        name=name,
+        stored_filename=stored,
         mime_type=_CUSTOM_ICON_EXT_MIME[ext],
         size_bytes=len(data),
         uploaded_by=getattr(current_user, "id", None),
@@ -9481,8 +10556,12 @@ def frontend_custom_icon_delete(cid):
     ci = db.session.get(CustomIcon, cid) or abort(404)
     ref = f"custom:{cid}"
     # Clear any nav-link references so we don't leave dangling pointers.
-    FrontendNavLink.query.filter_by(icon_before=ref).update({"icon_before": None, "icon_before_color": None, "icon_before_size": None})
-    FrontendNavLink.query.filter_by(icon_after=ref).update({"icon_after": None, "icon_after_color": None, "icon_after_size": None})
+    FrontendNavLink.query.filter_by(icon_before=ref).update(
+        {"icon_before": None, "icon_before_color": None, "icon_before_size": None}
+    )
+    FrontendNavLink.query.filter_by(icon_after=ref).update(
+        {"icon_after": None, "icon_after_color": None, "icon_after_size": None}
+    )
     _delete_upload(ci.stored_filename)
     db.session.delete(ci)
     db.session.commit()
@@ -9507,9 +10586,9 @@ def public_custom_icon(cid):
 
 _CUSTOM_FONT_MAX_BYTES = 4 * 1024 * 1024  # 4 MB
 _CUSTOM_FONT_EXT_MIME = {
-    ".ttf":   "font/ttf",
-    ".otf":   "font/otf",
-    ".woff":  "font/woff",
+    ".ttf": "font/ttf",
+    ".otf": "font/otf",
+    ".woff": "font/woff",
     ".woff2": "font/woff2",
 }
 
@@ -9518,6 +10597,7 @@ def _clear_font_overrides_for(fid):
     """Remove any heading/body role override that pointed at this font so a
     deleted font doesn't leave the public site rendering an unknown family."""
     import json as _json
+
     s = _get_site_setting()
     raw = (s.frontend_fonts_json or "").strip()
     if not raw:
@@ -9560,7 +10640,9 @@ def frontend_custom_font_upload():
     name = (request.form.get("name") or "").strip()[:120] or base
     family = (request.form.get("family") or "").strip()[:120] or base
     cf = CustomFont(
-        name=name, family=family, source="upload",
+        name=name,
+        family=family,
+        source="upload",
         stored_filename=stored,
         mime_type=_CUSTOM_FONT_EXT_MIME[ext],
         size_bytes=len(data),
@@ -9581,7 +10663,9 @@ def frontend_custom_font_google():
     point at our own /site-branding/font-asset/<name> route, and persist
     the rewritten CSS as the CustomFont's stored file."""
     import json as _json
+
     import requests as _requests
+
     url = (request.form.get("google_url") or "").strip()
     if not url.startswith("https://fonts.googleapis.com/"):
         flash("Paste a Google Fonts CSS URL (https://fonts.googleapis.com/…)", "error")
@@ -9598,7 +10682,7 @@ def frontend_custom_font_google():
 
     # Pretend to be a modern browser so Google's CSS endpoint serves the
     # woff2 variant rather than the ttf-fallback for ancient browsers.
-    ua = ("Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0")
+    ua = "Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0"
     upload_dir = current_app.config["UPLOAD_FOLDER"]
     try:
         css_resp = _requests.get(url, headers={"User-Agent": ua}, timeout=15)
@@ -9610,8 +10694,7 @@ def frontend_custom_font_google():
 
     # Find every gstatic font URL referenced by the CSS. There's typically
     # one per @font-face block; multi-weight families produce several.
-    font_urls = list(dict.fromkeys(_re.findall(
-        r"url\((https://fonts\.gstatic\.com/[^)\s]+)\)", css_text)))
+    font_urls = list(dict.fromkeys(_re.findall(r"url\((https://fonts\.gstatic\.com/[^)\s]+)\)", css_text)))
     if not font_urls:
         flash("Google Fonts CSS didn't reference any font files — try a different URL.", "error")
         return redirect(url_for("main.frontend_fonts_icons"))
@@ -9651,7 +10734,9 @@ def frontend_custom_font_google():
     total_bytes += len(css_text.encode("utf-8"))
 
     cf = CustomFont(
-        name=name, family=family, source="google",
+        name=name,
+        family=family,
+        source="google",
         google_url=url,
         stored_filename=css_stored,
         asset_files_json=_json.dumps([af["stored"] for af in asset_files]),
@@ -9661,7 +10746,10 @@ def frontend_custom_font_google():
     )
     db.session.add(cf)
     db.session.commit()
-    flash(f"Font '{name}' downloaded and installed locally ({len(asset_files)} file{'s' if len(asset_files) != 1 else ''}, {round(total_bytes/1024)} KB).", "success")
+    flash(
+        f"Font '{name}' downloaded and installed locally ({len(asset_files)} file{'s' if len(asset_files) != 1 else ''}, {round(total_bytes / 1024)} KB).",
+        "success",
+    )
     return redirect(url_for("main.frontend_fonts_icons"))
 
 
@@ -9669,6 +10757,7 @@ def frontend_custom_font_google():
 @admin_required
 def frontend_custom_font_delete(fid):
     import json as _json
+
     cf = db.session.get(CustomFont, fid) or abort(404)
     _clear_font_overrides_for(fid)
     if cf.stored_filename:
@@ -9692,9 +10781,9 @@ _FONT_ASSET_EXTS = {".woff2", ".woff", ".ttf", ".otf", ".css"}
 @public_bp.route("/pub/font/<int:fid>")
 def public_custom_font(fid):
     """Serves the primary stored file for a CustomFont:
-        - source=upload: the font binary (TTF/OTF/WOFF/WOFF2)
-        - source=google: the rewritten CSS file with @font-face blocks
-          referencing locally-stored binaries (served by site_custom_font_asset)
+    - source=upload: the font binary (TTF/OTF/WOFF/WOFF2)
+    - source=google: the rewritten CSS file with @font-face blocks
+      referencing locally-stored binaries (served by site_custom_font_asset)
     """
     cf = db.session.get(CustomFont, fid)
     if not cf or not cf.stored_filename:
@@ -9717,6 +10806,7 @@ def site_custom_font_asset(asset):
     is referenced by some CustomFont.asset_files_json so this can't be
     used to read arbitrary files out of the uploads directory."""
     import json as _json
+
     name = secure_filename(asset)
     if not name or os.path.splitext(name)[1].lower() not in _FONT_ASSET_EXTS:
         abort(404)
@@ -9786,24 +10876,25 @@ def frontend_dashboard():
         missing, missing_total = [], 0
     nav_items = FrontendNavItem.query.order_by(FrontendNavItem.position).all()
 
-    return render_template("frontend_dashboard.html",
-                           site=s,
-                           fe_dashboard_order=fe_order,
-                           fe_widget_keys=FE_DASHBOARD_WIDGET_KEYS,
-                           vm_window=vm_window,
-                           vm_summary=vm_summary,
-                           vm_daily=vm_daily,
-                           theme_name=theme.get("name") or theme_key,
-                           recent_pages=recent_pages,
-                           page_counts=page_counts,
-                           pages_count=Page.query.count(),
-                           redirects_count=UrlRedirect.query.count(),
-                           recent_redirects=(UrlRedirect.query
-                                             .order_by(UrlRedirect.created_at.desc()).limit(5).all()),
-                           missing_paths=missing,
-                           missing_total=missing_total,
-                           nav_items=nav_items,
-                           form_rows=form_rows(s))
+    return render_template(
+        "frontend_dashboard.html",
+        site=s,
+        fe_dashboard_order=fe_order,
+        fe_widget_keys=FE_DASHBOARD_WIDGET_KEYS,
+        vm_window=vm_window,
+        vm_summary=vm_summary,
+        vm_daily=vm_daily,
+        theme_name=theme.get("name") or theme_key,
+        recent_pages=recent_pages,
+        page_counts=page_counts,
+        pages_count=Page.query.count(),
+        redirects_count=UrlRedirect.query.count(),
+        recent_redirects=(UrlRedirect.query.order_by(UrlRedirect.created_at.desc()).limit(5).all()),
+        missing_paths=missing,
+        missing_total=missing_total,
+        nav_items=nav_items,
+        form_rows=form_rows(s),
+    )
 
 
 @bp.route("/frontend/customize", methods=["POST"])
@@ -9829,12 +10920,14 @@ def fe_dashboard_order_save():
     keys filtered, duplicates dropped; the result is stored as a JSON
     array on ``User.fe_dash_order_json``."""
     import json
+
     payload = request.get_json(silent=True) or {}
     order = payload.get("order") or []
     cleaned, seen = [], set()
     for key in order:
         if isinstance(key, str) and key in FE_DASHBOARD_WIDGET_KEYS and key not in seen:
-            cleaned.append(key); seen.add(key)
+            cleaned.append(key)
+            seen.add(key)
     current_user.fe_dash_order_json = json.dumps(cleaned)
     db.session.commit()
     return jsonify(ok=True, order=cleaned)
@@ -9853,8 +10946,9 @@ def frontend_fonts_icons():
     s = _get_site_setting()
     custom_icons = CustomIcon.query.order_by(CustomIcon.created_at.desc()).all()
     custom_fonts = CustomFont.query.order_by(CustomFont.created_at.desc()).all()
-    return render_template("frontend_fonts_icons.html",
-                           site=s, custom_icons=custom_icons, custom_fonts=custom_fonts)
+    return render_template(
+        "frontend_fonts_icons.html", site=s, custom_icons=custom_icons, custom_fonts=custom_fonts
+    )
 
 
 @bp.route("/frontend/forms")
@@ -9863,9 +10957,9 @@ def frontend_forms():
     """Every form, built in and your own, as cards or a list; each opens
     its settings, where the selector menu moves between forms."""
     from .content_index import form_groups
+
     s = _get_site_setting()
-    return render_template("frontend_content_index.html", site=s, kind="form",
-                           groups=form_groups(s))
+    return render_template("frontend_content_index.html", site=s, kind="form", groups=form_groups(s))
 
 
 # Routes/slugs we refuse to let a CustomForm claim. Mirrors the same
@@ -9873,24 +10967,47 @@ def frontend_forms():
 # top-level public route should also update this list (cheap to keep
 # in sync, since the page builder already references the same names).
 _RESERVED_FORM_SLUGS = {
-    "tspro", "static", "auth", "login", "logout", "pub", "site-branding",
-    "request-access", "contact", "siteindex", "submissionform",
-    "meetings", "events", "library", "stories", "blog", "announcements",
-    "page-og-image", "page-content", "frontend",
+    "tspro",
+    "static",
+    "auth",
+    "login",
+    "logout",
+    "pub",
+    "site-branding",
+    "request-access",
+    "contact",
+    "siteindex",
+    "submissionform",
+    "meetings",
+    "events",
+    "library",
+    "stories",
+    "blog",
+    "announcements",
+    "page-og-image",
+    "page-content",
+    "frontend",
 }
 
 # Field types the form builder allows. Anything else in incoming blocks
 # JSON gets coerced to "text" so a poked-with-curl payload can't store
 # a renderer the public template doesn't know about.
-_FORM_FIELD_TYPES = {"name", "text", "email", "phone", "textarea",
-                     "select", "radio", "checkboxes", "file"}
+_FORM_FIELD_TYPES = {"name", "text", "email", "phone", "textarea", "select", "radio", "checkboxes", "file"}
 _FORM_FIELD_TYPES_WITH_OPTIONS = {"select", "radio", "checkboxes"}
 # Dropdown order for the Custom Form builder. "name" is a full-name
 # field, offered first; the rest follow in a natural data-entry order.
 # The built-in forms offer their own types (form_specs.SPECS).
-_CUSTOM_FORM_FIELD_TYPE_ORDER = ("name", "text", "email", "phone",
-                                 "textarea", "select", "radio",
-                                 "checkboxes", "file")
+_CUSTOM_FORM_FIELD_TYPE_ORDER = (
+    "name",
+    "text",
+    "email",
+    "phone",
+    "textarea",
+    "select",
+    "radio",
+    "checkboxes",
+    "file",
+)
 
 
 def _name_from_label(label, existing_names=()):
@@ -9925,7 +11042,7 @@ def _parse_form_fields(form):
 
     Returns a Python list (caller json.dumps it onto the model).
     """
-    import json as _json
+
     fields = []
     used_names = set()
     # The builder also posts a hidden ordering input "field_order" with
@@ -9978,7 +11095,7 @@ def _parse_form_fields(form):
         # the multi-line checkboxes variant and as a hard upper bound
         # against curl-crafted payloads.
         helptext = (form.get(f"field_{idx}_help") or "").strip()[:2000]
-        required = (form.get(f"field_{idx}_required") == "1")
+        required = form.get(f"field_{idx}_required") == "1"
         block = {
             "id": f"f-{idx}",
             "type": ftype,
@@ -10022,6 +11139,7 @@ def _decode_blocks_json(raw):
     and the three built-in module forms whose blocks_json columns
     live on SiteSetting."""
     import json as _json
+
     if not raw:
         return []
     try:
@@ -10172,10 +11290,11 @@ def frontend_custom_form_edit(form_id):
         new_slug = _slugify_form_title((request.form.get("slug") or cf.slug).strip().lower())
         if new_slug != cf.slug:
             # Re-run conflict guard on slug change.
-            if (new_slug in _RESERVED_FORM_SLUGS
-                    or Page.query.filter_by(slug=new_slug).first()
-                    or CustomForm.query.filter(CustomForm.slug == new_slug,
-                                                CustomForm.id != cf.id).first()):
+            if (
+                new_slug in _RESERVED_FORM_SLUGS
+                or Page.query.filter_by(slug=new_slug).first()
+                or CustomForm.query.filter(CustomForm.slug == new_slug, CustomForm.id != cf.id).first()
+            ):
                 flash(f"'{new_slug}' is taken or reserved — slug unchanged.", "danger")
             else:
                 cf.slug = new_slug
@@ -10196,6 +11315,7 @@ def frontend_custom_form_edit(form_id):
         # the bundled overlay/colour/knob config JSON. Tampered values
         # collapse to None via the dynbg normalisers.
         from . import dynbg as _dynbg
+
         cf.bg_dynamic_key = _dynbg.normalize(request.form.get("bg_dynamic_key")) or None
         cf.bg_dynbg_config_json = _dynbg_config_from_form(request.form, "bg_dynbg_config_json")
         # Open Graph / link-preview image. Clear or replace the per-form
@@ -10217,13 +11337,15 @@ def frontend_custom_form_edit(form_id):
         # We always rebuild blocks_json from the incoming form so an
         # empty builder cleanly clears the previous fields.
         import json as _json
+
         fields = _parse_form_fields(request.form)
         cf.blocks_json = _json.dumps(fields) if fields else None
         db.session.commit()
         flash("Form saved", "success")
         return redirect(url_for("main.frontend_custom_form_edit", form_id=cf.id))
-    return render_template("frontend_form_studio.html", site=_get_site_setting(),
-                           cf=cf, fs=_form_studio_ctx("custom", cf))
+    return render_template(
+        "frontend_form_studio.html", site=_get_site_setting(), cf=cf, fs=_form_studio_ctx("custom", cf)
+    )
 
 
 def _summarise_form_submission(sub):
@@ -10247,6 +11369,7 @@ def _summarise_form_submission(sub):
                      pill).
     """
     import json as _json
+
     try:
         payload = _json.loads(sub.payload_json or "{}")
     except (ValueError, TypeError):
@@ -10330,7 +11453,8 @@ def _summarise_form_submission(sub):
         if v is None:
             continue
         if isinstance(v, (list, tuple)):
-            if v: answered += 1
+            if v:
+                answered += 1
         elif str(v).strip():
             answered += 1
 
@@ -10362,6 +11486,7 @@ def _form_access_or_403(form):
 
 def _submission_payload(sub):
     import json as _json
+
     try:
         data = _json.loads(sub.payload_json or "{}")
     except (ValueError, TypeError):
@@ -10390,22 +11515,32 @@ def frontend_form_submissions():
     accessible = _accessible_forms(current_user)
     if not accessible:
         abort(403)
-    show = (request.args.get("show") or ("archived" if request.args.get("archived") == "1" else "inbox")).strip()
+    show = (
+        request.args.get("show") or ("archived" if request.args.get("archived") == "1" else "inbox")
+    ).strip()
     if show not in ("inbox", "new", "archived"):
         show = "inbox"
     form_id_raw = (request.args.get("form") or "").strip()
     form_id = int(form_id_raw) if form_id_raw.isdigit() else None
     cf = next((f for f in accessible if f.id == form_id), None)
     if cf is None:
-        return redirect(url_for("main.frontend_form_submissions", form=accessible[0].id,
-                                show=show if show != "inbox" else None))
+        return redirect(
+            url_for(
+                "main.frontend_form_submissions",
+                form=accessible[0].id,
+                show=show if show != "inbox" else None,
+            )
+        )
     sort = (request.args.get("sort") or request.cookies.get("view-subs-sort") or "received_desc").strip()
     view = request.args.get("view") or request.cookies.get("view-subs") or "list"
     view = "grid" if view == "grid" else "list"
     q_text = (request.args.get("q") or "").strip()
 
-    rows = (FormSubmission.query.filter_by(form_id=cf.id)
-            .order_by(FormSubmission.created_at.desc(), FormSubmission.id.desc()).all())
+    rows = (
+        FormSubmission.query.filter_by(form_id=cf.id)
+        .order_by(FormSubmission.created_at.desc(), FormSubmission.id.desc())
+        .all()
+    )
     payloads = {sub.id: _submission_payload(sub) for sub in rows}
     if q_text:
         needle = q_text.lower()
@@ -10417,23 +11552,36 @@ def frontend_form_submissions():
         if k == "new":
             return not r.is_archived and not r.is_seen
         return not r.is_archived
+
     show_counts = {k: sum(1 for r in rows if in_show(r, k)) for k in ("inbox", "new", "archived")}
     submissions = [r for r in rows if in_show(r, show)]
     previews = {sub.id: _summarise_form_submission(sub) for sub in submissions}
     if sort == "received_asc":
         submissions.reverse()
     elif sort in ("name_asc", "name_desc"):
-        submissions.sort(key=lambda r: (previews[r.id].get("display_name") or "").lower(),
-                         reverse=sort == "name_desc")
+        submissions.sort(
+            key=lambda r: (previews[r.id].get("display_name") or "").lower(), reverse=sort == "name_desc"
+        )
     else:
         sort = "received_desc"
-    resp = current_app.make_response(render_template(
-        "frontend_form_submissions.html", submissions=submissions, previews=previews,
-        forms=accessible, selected_form=cf, selected_form_id=cf.id, show=show,
-        sort=sort, view=view, q=q_text, show_counts=show_counts,
-        can_edit_form=current_user.is_admin()))
-    resp.set_cookie("view-subs", view, max_age=60*60*24*365, samesite="Lax")
-    resp.set_cookie("view-subs-sort", sort, max_age=60*60*24*365, samesite="Lax")
+    resp = current_app.make_response(
+        render_template(
+            "frontend_form_submissions.html",
+            submissions=submissions,
+            previews=previews,
+            forms=accessible,
+            selected_form=cf,
+            selected_form_id=cf.id,
+            show=show,
+            sort=sort,
+            view=view,
+            q=q_text,
+            show_counts=show_counts,
+            can_edit_form=current_user.is_admin(),
+        )
+    )
+    resp.set_cookie("view-subs", view, max_age=60 * 60 * 24 * 365, samesite="Lax")
+    resp.set_cookie("view-subs-sort", sort, max_age=60 * 60 * 24 * 365, samesite="Lax")
     return resp
 
 
@@ -10455,10 +11603,15 @@ def frontend_form_submission_detail(sub_id):
     label_for = {f["name"]: f["label"] for f in fields if isinstance(f, dict) and "name" in f}
     payload = _submission_payload(sub)
     summary = _summarise_form_submission(sub) if cf else None
-    return render_template("frontend_form_submission_detail.html",
-                           sub=sub, cf=cf, fields=fields,
-                           payload=payload, label_for=label_for,
-                           summary=summary)
+    return render_template(
+        "frontend_form_submission_detail.html",
+        sub=sub,
+        cf=cf,
+        fields=fields,
+        payload=payload,
+        label_for=label_for,
+        summary=summary,
+    )
 
 
 def _submission_back(sub_id, form_id, leave=False):
@@ -10519,8 +11672,11 @@ def frontend_form_submissions_bulk():
     crafted POST can't reach another form's submissions."""
     action = request.form.get("action")
     ids = [int(i) for i in request.form.getlist("ids") if str(i).isdigit()]
-    subs = [s for s in (FormSubmission.query.filter(FormSubmission.id.in_(ids)).all() if ids else [])
-            if current_user.can_access_form_submissions(s.form)]
+    subs = [
+        s
+        for s in (FormSubmission.query.filter(FormSubmission.id.in_(ids)).all() if ids else [])
+        if current_user.can_access_form_submissions(s.form)
+    ]
     now = datetime.utcnow()
     for sub in subs:
         if action == "archive":
@@ -10534,8 +11690,13 @@ def frontend_form_submissions_bulk():
         elif action == "delete":
             db.session.delete(sub)
     db.session.commit()
-    verb = {"archive": "Archived", "restore": "Restored", "read": "Marked read",
-            "unread": "Marked unread", "delete": "Deleted"}.get(action)
+    verb = {
+        "archive": "Archived",
+        "restore": "Restored",
+        "read": "Marked read",
+        "unread": "Marked unread",
+        "delete": "Deleted",
+    }.get(action)
     if verb and subs:
         flash(f"{verb}: {len(subs)} submission{'' if len(subs) == 1 else 's'}.", "success")
     return redirect(_safe_referrer() or url_for("main.frontend_form_submissions"))
@@ -10562,9 +11723,11 @@ def frontend_form_submissions_csv():
     import csv as _csv
     import json as _json
     from io import StringIO
-    from datetime import timezone as _tz
+
     from flask import make_response
+
     from .timezone import site_timezone
+
     form_id_raw = (request.args.get("form") or "").strip()
     if not form_id_raw.isdigit():
         flash("Pick a form from the dropdown before exporting to CSV.", "danger")
@@ -10572,17 +11735,19 @@ def frontend_form_submissions_csv():
     cf = db.session.get(CustomForm, int(form_id_raw)) or abort(404)
     _form_access_or_403(cf)
     show_archived = request.args.get("archived") == "1"
-    subs = (FormSubmission.query
-            .filter_by(form_id=cf.id, is_archived=show_archived)
-            .order_by(FormSubmission.created_at.desc())
-            .all())
+    subs = (
+        FormSubmission.query.filter_by(form_id=cf.id, is_archived=show_archived)
+        .order_by(FormSubmission.created_at.desc())
+        .all()
+    )
     fields = _load_form_fields(cf)
 
     zone = site_timezone(_get_site_setting())
+
     def _local(dt):
         if not dt:
             return ""
-        return dt.replace(tzinfo=_tz.utc).astimezone(zone).strftime("%Y-%m-%d %H:%M %Z")
+        return dt.replace(tzinfo=UTC).astimezone(zone).strftime("%Y-%m-%d %H:%M %Z")
 
     buf = StringIO()
     w = _csv.writer(buf)
@@ -10673,6 +11838,7 @@ def frontend_form_toggle(key):
     ``enabled_setting`` column for this to be meaningful — without
     one we 404 since there's nothing to flip."""
     from .forms_registry import form_by_key
+
     entry = form_by_key(key)
     if entry is None or not entry.get("enabled_setting"):
         abort(404)
@@ -10684,62 +11850,95 @@ def frontend_form_toggle(key):
     return jsonify(key=key, enabled=enabled)
 
 
-
 # ---------------------------------------------------------------------------
 # Form studio: one settings page shape for every public form
 # (frontend_form_studio.html). _form_studio_ctx describes a form for it.
 # ---------------------------------------------------------------------------
 _BUILTIN_FORM_STUDIO = {
     "submission": dict(
-        name="Announcements/Events form", prefix="submission_form",
-        action="main.frontend_form_submission", public="frontend.submission_form",
-        slug_field="submission_form_slug", default_slug="submissionform",
-        enabled_field="submission_form_enabled", to_field="submission_to",
-        submit_field="submission_form_submit_label", submit_default="Submit for review",
+        name="Announcements/Events form",
+        prefix="submission_form",
+        action="main.frontend_form_submission",
+        public="frontend.submission_form",
+        slug_field="submission_form_slug",
+        default_slug="submissionform",
+        enabled_field="submission_form_enabled",
+        to_field="submission_to",
+        submit_field="submission_form_submit_label",
+        submit_default="Submit for review",
         success_field="submission_form_success_message",
         success_default="Thank you: your submission was received and will be reviewed before publishing.",
         heading_default="Submit an event or announcement",
         subheading_default="Fill out the form below and an admin will review your submission before publishing it.",
-        template_anchor="submission_form", template_label="Submission form", template_name="Submission form",
+        template_anchor="submission_form",
+        template_label="Submission form",
+        template_name="Submission form",
         template_shared="the Story form and every custom form",
-        about="Visitors send events and announcements; each waits for review on Announcements & Events."),
+        about="Visitors send events and announcements; each waits for review on Announcements & Events.",
+    ),
     "story": dict(
-        name="Story form", prefix="story_form",
-        action="main.frontend_form_story", public="frontend.story_submission_form",
-        slug_field="story_form_slug", default_slug="storyform",
-        enabled_field="story_form_enabled", to_field="story_form_to",
-        submit_field="story_form_submit_label", submit_default="Submit your story",
+        name="Story form",
+        prefix="story_form",
+        action="main.frontend_form_story",
+        public="frontend.story_submission_form",
+        slug_field="story_form_slug",
+        default_slug="storyform",
+        enabled_field="story_form_enabled",
+        to_field="story_form_to",
+        submit_field="story_form_submit_label",
+        submit_default="Submit your story",
         success_field="story_form_success_message",
         success_default="Thank you for sharing your story. It will be reviewed before it is published.",
-        heading_default="Share your story", subheading_default="",
-        template_anchor="submission_form", template_label="Submission form", template_name="Submission form",
+        heading_default="Share your story",
+        subheading_default="",
+        template_anchor="submission_form",
+        template_label="Submission form",
+        template_name="Submission form",
         template_shared="the Announcements/Events form and every custom form",
-        about="Visitors send recovery stories; each waits as a draft on Stories."),
+        about="Visitors send recovery stories; each waits as a draft on Stories.",
+    ),
     "contact": dict(
-        name="Contact form", prefix="contact_form",
-        action="main.frontend_form_contact", public="frontend.contact",
-        slug_field="contact_form_slug", default_slug="contact",
-        enabled_field="contact_form_enabled", to_field="contact_form_to",
-        submit_field="contact_form_submit_label", submit_default="Send message",
+        name="Contact form",
+        prefix="contact_form",
+        action="main.frontend_form_contact",
+        public="frontend.contact",
+        slug_field="contact_form_slug",
+        default_slug="contact",
+        enabled_field="contact_form_enabled",
+        to_field="contact_form_to",
+        submit_field="contact_form_submit_label",
+        submit_default="Send message",
         success_field="contact_form_success_message",
         success_default="Thanks: your message has been sent. We'll be in touch shortly.",
         heading_default="Get in touch",
         subheading_default="Send the public information committee a note. Replies come straight to your email.",
-        template_anchor="contact", template_label="Contact", template_name="Contact",
+        template_anchor="contact",
+        template_label="Contact",
+        template_name="Contact",
         template_shared="",
-        about="Visitors send the public information committee a message by email; each is also kept in the Contact Form inbox."),
+        about="Visitors send the public information committee a message by email; each is also kept in the Contact Form inbox.",
+    ),
     "recovery_contacts": dict(
-        name="Recovery Contacts form", prefix="recovery_contacts",
-        action="main.frontend_form_recovery_contacts", public="frontend.recovery_contacts",
-        slug_field=None, default_slug="contactlist",
-        enabled_field="recovery_contacts_enabled", to_field="recovery_contacts_to",
-        submit_field="recovery_contacts_submit_label", submit_default="Add me to the list",
+        name="Recovery Contacts form",
+        prefix="recovery_contacts",
+        action="main.frontend_form_recovery_contacts",
+        public="frontend.recovery_contacts",
+        slug_field=None,
+        default_slug="contactlist",
+        enabled_field="recovery_contacts_enabled",
+        to_field="recovery_contacts_to",
+        submit_field="recovery_contacts_submit_label",
+        submit_default="Add me to the list",
         success_field="recovery_contacts_success_message",
         success_default="Thanks! Your entry will show once an admin approves it.",
-        heading_default="Recovery contacts", subheading_default="",
-        template_anchor="recovery_contacts", template_label="Recovery Contacts",
-        template_name="Recovery Contacts", template_shared="",
-        about="A public phone and email list members add themselves to; entries show once approved on Recovery Contacts."),
+        heading_default="Recovery contacts",
+        subheading_default="",
+        template_anchor="recovery_contacts",
+        template_label="Recovery Contacts",
+        template_name="Recovery Contacts",
+        template_shared="",
+        about="A public phone and email list members add themselves to; entries show once approved on Recovery Contacts.",
+    ),
 }
 
 
@@ -10748,9 +11947,16 @@ def _picker_pages(current_id):
     published, private and draft pages (_item_picker.html)."""
     s = _get_site_setting()
     hp = s.homepage_page_id
+
     def item(p):
-        return {"href": url_for("main.frontend_page_edit", page_id=p.id), "label": p.title or "Untitled",
-                "sub": "/" if p.id == hp else "/" + (p.slug or ""), "active": p.id == current_id, "off": False}
+        return {
+            "href": url_for("main.frontend_page_edit", page_id=p.id),
+            "label": p.title or "Untitled",
+            "sub": "/" if p.id == hp else "/" + (p.slug or ""),
+            "active": p.id == current_id,
+            "off": False,
+        }
+
     pages = Page.query.order_by(Page.title.asc()).all()
     rest = [p for p in pages if p.id != hp]
     return [
@@ -10764,64 +11970,112 @@ def _picker_pages(current_id):
 def _picker_popups(current_id):
     """Every popup for the popup editor's selector."""
     from .models import Popup
-    return [("", [{"href": url_for("main.frontend_popup_edit", popup_id=p.id), "label": p.title or "Untitled",
-                   "sub": "#" + (p.name or "") + ("" if p.is_enabled else " · off"),
-                   "active": p.id == current_id, "off": not p.is_enabled}
-                  for p in Popup.query.order_by(Popup.title.asc()).all()])]
+
+    return [
+        (
+            "",
+            [
+                {
+                    "href": url_for("main.frontend_popup_edit", popup_id=p.id),
+                    "label": p.title or "Untitled",
+                    "sub": "#" + (p.name or "") + ("" if p.is_enabled else " · off"),
+                    "active": p.id == current_id,
+                    "off": not p.is_enabled,
+                }
+                for p in Popup.query.order_by(Popup.title.asc()).all()
+            ],
+        )
+    ]
 
 
 def _picker_forms(current_key):
     """Every form for a form page's selector: built in, then your own.
     ``current_key`` is a built-in key or ``custom-<id>``."""
     from .forms_overview import form_rows
+
     rows = form_rows(_get_site_setting())
+
     def item(r):
         waiting = f" · {r['count']} {r.get('count_label') or 'new'}" if r.get("count") else ""
-        return {"href": r["settings_url"], "label": r["name"],
-                "sub": (r.get("public_url") or "") + ("" if r["enabled"] else " · off") + waiting,
-                "active": r["key"] == current_key, "off": not r["enabled"]}
-    return [("Built in", [item(r) for r in rows if not r["custom"]]),
-            ("Your forms", [item(r) for r in rows if r["custom"]])]
+        return {
+            "href": r["settings_url"],
+            "label": r["name"],
+            "sub": (r.get("public_url") or "") + ("" if r["enabled"] else " · off") + waiting,
+            "active": r["key"] == current_key,
+            "off": not r["enabled"],
+        }
+
+    return [
+        ("Built in", [item(r) for r in rows if not r["custom"]]),
+        ("Your forms", [item(r) for r in rows if r["custom"]]),
+    ]
 
 
 def _form_studio_ctx(key, cf=None):
     from markupsafe import escape
+
+    from .form_specs import SPECS, resolve_fields
     from .forms_overview import form_rows
-    from .form_specs import resolve_fields, SPECS
+
     s = _get_site_setting()
     rows = {r["key"]: r for r in form_rows(s)}
     if key == "custom":
         row = rows.get(f"custom-{cf.id}", {})
         fs = dict(
-            key="custom", name=cf.title, prefix=None, is_custom=True,
+            key="custom",
+            name=cf.title,
+            prefix=None,
+            is_custom=True,
             action=url_for("main.frontend_custom_form_edit", form_id=cf.id),
-            public_path="/" + cf.slug, enabled_field="enabled", enabled=cf.enabled,
-            to_field="recipients_csv", to_fallback="",
+            public_path="/" + cf.slug,
+            enabled_field="enabled",
+            enabled=cf.enabled,
+            to_field="recipients_csv",
+            to_fallback="",
             to_note="Leave blank to only keep submissions in the inbox, with no email.",
-            fields=_load_form_fields(cf), field_types=list(_CUSTOM_FORM_FIELD_TYPE_ORDER),
-            fb_mode="custom", fields_note="",
-            template_anchor="submission_form", template_label="Submission form", template_name="Submission form",
+            fields=_load_form_fields(cf),
+            field_types=list(_CUSTOM_FORM_FIELD_TYPE_ORDER),
+            fb_mode="custom",
+            fields_note="",
+            template_anchor="submission_form",
+            template_label="Submission form",
+            template_name="Submission form",
             template_shared="every form except Contact and Recovery Contacts",
             about="A form of your own. Its answers are kept in its inbox and, if you like, emailed.",
-            inbox_url=row.get("inbox_url"), inbox_label="Open the inbox",
+            inbox_url=row.get("inbox_url"),
+            inbox_label="Open the inbox",
             inbox_about="Submissions to this form are kept in its own inbox, where they can be read, archived, deleted and exported.",
-            count=row.get("count", 0), count_label="new",
-            links=[], picker=_picker_forms(f"custom-{cf.id}"),
-            delete_url=url_for("main.frontend_custom_form_delete", form_id=cf.id))
+            count=row.get("count", 0),
+            count_label="new",
+            links=[],
+            picker=_picker_forms(f"custom-{cf.id}"),
+            delete_url=url_for("main.frontend_custom_form_delete", form_id=cf.id),
+        )
         session["fe_last_form"] = f"custom-{cf.id}"
         return fs
     meta = dict(_BUILTIN_FORM_STUDIO[key])
     row = rows.get(key, {})
-    fs = dict(meta, key=key, is_custom=False,
-              action=url_for(meta["action"]),
-              public_path=row.get("public_url") or ("/" + meta["default_slug"]),
-              enabled=bool(getattr(s, meta["enabled_field"], False)),
-              inbox_url=row.get("inbox_url"), count=row.get("count", 0),
-              count_label=row.get("count_label", "new"))
+    fs = dict(
+        meta,
+        key=key,
+        is_custom=False,
+        action=url_for(meta["action"]),
+        public_path=row.get("public_url") or ("/" + meta["default_slug"]),
+        enabled=bool(getattr(s, meta["enabled_field"], False)),
+        inbox_url=row.get("inbox_url"),
+        count=row.get("count", 0),
+        count_label=row.get("count_label", "new"),
+    )
     fallback = {
         "submission": ("access_request_to", "Blank sends to the access-request address in Settings"),
-        "story": ("submission_to", "Blank sends to the Announcements/Events form's addresses, then the access-request address in Settings"),
-        "contact": ("pic_email", "Blank sends to the public information chair's email in Settings, then the access-request address"),
+        "story": (
+            "submission_to",
+            "Blank sends to the Announcements/Events form's addresses, then the access-request address in Settings",
+        ),
+        "contact": (
+            "pic_email",
+            "Blank sends to the public information chair's email in Settings, then the access-request address",
+        ),
         "recovery_contacts": ("access_request_to", "Blank sends to the access-request address in Settings"),
     }[key]
     fb_value = (getattr(s, fallback[0], None) or "").strip()
@@ -10830,9 +12084,15 @@ def _form_studio_ctx(key, cf=None):
     if key == "contact" and not fb_value:
         fb_value = (s.access_request_to or "").strip()
     fs["to_fallback"] = fb_value
-    fs["to_note"] = fallback[1] + (f" (now <b>{escape(fb_value)}</b>)." if fb_value else ", which is empty: set one in Settings or here.")
-    labels = {"submission": "Open Announcements & Events", "story": "Open Stories",
-              "contact": "Open the Contact Form inbox", "recovery_contacts": "Open Recovery Contacts"}
+    fs["to_note"] = fallback[1] + (
+        f" (now <b>{escape(fb_value)}</b>)." if fb_value else ", which is empty: set one in Settings or here."
+    )
+    labels = {
+        "submission": "Open Announcements & Events",
+        "story": "Open Stories",
+        "contact": "Open the Contact Form inbox",
+        "recovery_contacts": "Open Recovery Contacts",
+    }
     fs["inbox_label"] = labels[key]
     fs["inbox_about"] = {
         "submission": "Submissions wait under <b>Pending review</b> on Announcements &amp; Events, where they are edited and published.",
@@ -10855,13 +12115,24 @@ def _form_studio_ctx(key, cf=None):
     # Menu links that open this form in its pop-up.
     links = []
     for ni in FrontendNavItem.query.filter_by(form_trigger=key).all():
-        links.append({"label": ni.label or ni.line1 or "Menu item", "where": "header menu",
-                      "href": url_for("main.frontend_header") + "#menu"})
+        links.append(
+            {
+                "label": ni.label or ni.line1 or "Menu item",
+                "where": "header menu",
+                "href": url_for("main.frontend_header") + "#menu",
+            }
+        )
     from .builder.megamenu import form_labels
+
     for ni in FrontendNavItem.query.filter_by(has_megamenu=True).all():
         for label in form_labels(ni, key):
-            links.append({"label": label, "where": "mega menu",
-                          "href": url_for("main.frontend_header", item=ni.id) + "#menu"})
+            links.append(
+                {
+                    "label": label,
+                    "where": "mega menu",
+                    "href": url_for("main.frontend_header", item=ni.id) + "#menu",
+                }
+            )
     fs["links"] = links
     fs["picker"] = _picker_forms(key)
     session["fe_last_form"] = key
@@ -10880,25 +12151,37 @@ def frontend_form_submission():
         s.submission_form_enabled = request.form.get("submission_form_enabled") == "1"
         s.submission_to = (request.form.get("submission_to") or "").strip()[:500] or None
         s.submission_form_heading = (request.form.get("submission_form_heading") or "").strip()[:200] or None
-        s.submission_form_subheading = (request.form.get("submission_form_subheading") or "").strip()[:500] or None
-        s.submission_form_modal_heading = (request.form.get("submission_form_modal_heading") or "").strip()[:200] or None
+        s.submission_form_subheading = (request.form.get("submission_form_subheading") or "").strip()[
+            :500
+        ] or None
+        s.submission_form_modal_heading = (request.form.get("submission_form_modal_heading") or "").strip()[
+            :200
+        ] or None
         s.submission_form_intro = (request.form.get("submission_form_intro") or "").strip() or None
-        s.submission_form_success_message = (request.form.get("submission_form_success_message") or "").strip()[:500] or None
+        s.submission_form_success_message = (
+            request.form.get("submission_form_success_message") or ""
+        ).strip()[:500] or None
         allowed = (request.form.get("submission_form_allowed_types") or "both").strip().lower()
         if allowed not in ("both", "announcements", "events"):
             allowed = "both"
         s.submission_form_allowed_types = allowed
-        s.submission_form_submit_label = (request.form.get("submission_form_submit_label") or "").strip()[:100] or None
+        s.submission_form_submit_label = (request.form.get("submission_form_submit_label") or "").strip()[
+            :100
+        ] or None
         s.submission_form_slug = _normalise_module_form_slug(
-            request.form.get("submission_form_slug"), exclude_attr="submission_form_slug")
+            request.form.get("submission_form_slug"), exclude_attr="submission_form_slug"
+        )
         # Field builder — same shape CustomForm uses. When the
         # admin hasn't touched the builder we leave the column NULL
         # so the public form falls back to its built-in defaults.
         import json as _json
+
         from .form_specs import normalize_fields
+
         if "field_order" in request.form:
             s.submission_form_blocks_json = _json.dumps(
-                normalize_fields("submission", _parse_form_fields(request.form)))
+                normalize_fields("submission", _parse_form_fields(request.form))
+            )
         db.session.commit()
         flash("Announcements/Events form saved", "success")
         return redirect(url_for("main.frontend_form_submission"))
@@ -10918,7 +12201,9 @@ def frontend_form_story():
         s.story_form_heading = (request.form.get("story_form_heading") or "").strip()[:200] or None
         s.story_form_subheading = (request.form.get("story_form_subheading") or "").strip()[:500] or None
         s.story_form_intro = (request.form.get("story_form_intro") or "").strip() or None
-        s.story_form_success_message = (request.form.get("story_form_success_message") or "").strip()[:500] or None
+        s.story_form_success_message = (request.form.get("story_form_success_message") or "").strip()[
+            :500
+        ] or None
         s.story_form_submit_label = (request.form.get("story_form_submit_label") or "").strip()[:100] or None
         # The per-field wording lives in the field builder below
         # (story_form_blocks_json). The legacy story_form_*_label /
@@ -10926,12 +12211,16 @@ def frontend_form_story():
         # fallbacks for installs that never saved the builder, so they
         # are left untouched here rather than blanked.
         s.story_form_slug = _normalise_module_form_slug(
-            request.form.get("story_form_slug"), exclude_attr="story_form_slug")
+            request.form.get("story_form_slug"), exclude_attr="story_form_slug"
+        )
         import json as _json
+
         from .form_specs import normalize_fields
+
         if "field_order" in request.form:
             s.story_form_blocks_json = _json.dumps(
-                normalize_fields("story", _parse_form_fields(request.form)))
+                normalize_fields("story", _parse_form_fields(request.form))
+            )
         db.session.commit()
         flash("Story form saved", "success")
         return redirect(url_for("main.frontend_form_story"))
@@ -10951,19 +12240,29 @@ def frontend_form_contact():
     if request.method == "POST":
         s.contact_form_enabled = request.form.get("contact_form_enabled") == "1"
         s.contact_form_to = (request.form.get("contact_form_to") or "").strip()[:500] or None
-        s.contact_form_success_message = (request.form.get("contact_form_success_message") or "").strip()[:500] or None
-        s.contact_form_submit_label = (request.form.get("contact_form_submit_label") or "").strip()[:100] or None
+        s.contact_form_success_message = (request.form.get("contact_form_success_message") or "").strip()[
+            :500
+        ] or None
+        s.contact_form_submit_label = (request.form.get("contact_form_submit_label") or "").strip()[
+            :100
+        ] or None
         s.contact_form_slug = _normalise_module_form_slug(
-            request.form.get("contact_form_slug"), exclude_attr="contact_form_slug")
+            request.form.get("contact_form_slug"), exclude_attr="contact_form_slug"
+        )
         import json as _json
+
         from .form_specs import normalize_fields
+
         if "field_order" in request.form:
             s.contact_form_blocks_json = _json.dumps(
-                normalize_fields("contact", _parse_form_fields(request.form)))
+                normalize_fields("contact", _parse_form_fields(request.form))
+            )
         # Page copy and the side panel, moved here from Page templates.
         if "contact_page_copy" in request.form:
             s.contact_form_heading = (request.form.get("contact_form_heading") or "").strip()[:200] or None
-            s.contact_form_subheading = (request.form.get("contact_form_subheading") or "").strip()[:500] or None
+            s.contact_form_subheading = (request.form.get("contact_form_subheading") or "").strip()[
+                :500
+            ] or None
             s.contact_form_intro = (request.form.get("contact_form_intro") or "").strip() or None
             s.contact_form_show_pic_name = request.form.get("contact_form_show_pic_name") == "1"
             s.contact_form_show_pic_email = request.form.get("contact_form_show_pic_email") == "1"
@@ -10993,12 +12292,20 @@ def frontend_form_recovery_contacts():
         s.recovery_contacts_email_alerts = request.form.get("recovery_contacts_email_alerts") == "1"
         s.recovery_contacts_removal_alerts = request.form.get("recovery_contacts_removal_alerts") == "1"
         s.recovery_contacts_to = (request.form.get("recovery_contacts_to") or "").strip()[:500] or None
-        s.recovery_contacts_submit_label = (request.form.get("recovery_contacts_submit_label") or "").strip()[:100] or None
-        s.recovery_contacts_success_message = (request.form.get("recovery_contacts_success_message") or "").strip()[:500] or None
+        s.recovery_contacts_submit_label = (request.form.get("recovery_contacts_submit_label") or "").strip()[
+            :100
+        ] or None
+        s.recovery_contacts_success_message = (
+            request.form.get("recovery_contacts_success_message") or ""
+        ).strip()[:500] or None
         # Page copy, moved here from Page templates.
         if "rc_page_copy" in request.form:
-            s.recovery_contacts_heading = (request.form.get("recovery_contacts_heading") or "").strip()[:200] or None
-            s.recovery_contacts_subheading = (request.form.get("recovery_contacts_subheading") or "").strip()[:500] or None
+            s.recovery_contacts_heading = (request.form.get("recovery_contacts_heading") or "").strip()[
+                :200
+            ] or None
+            s.recovery_contacts_subheading = (request.form.get("recovery_contacts_subheading") or "").strip()[
+                :500
+            ] or None
             s.recovery_contacts_intro = (request.form.get("recovery_contacts_intro") or "").strip() or None
         db.session.commit()
         flash("Recovery Contacts form saved", "success")
@@ -11061,8 +12368,12 @@ def frontend_recovery_contacts_template_save():
     the page looks, so it lives next to every other page template."""
     s = _get_site_setting()
     if "recovery_contacts_heading" in request.form:
-        s.recovery_contacts_heading = (request.form.get("recovery_contacts_heading") or "").strip()[:200] or None
-        s.recovery_contacts_subheading = (request.form.get("recovery_contacts_subheading") or "").strip()[:500] or None
+        s.recovery_contacts_heading = (request.form.get("recovery_contacts_heading") or "").strip()[
+            :200
+        ] or None
+        s.recovery_contacts_subheading = (request.form.get("recovery_contacts_subheading") or "").strip()[
+            :500
+        ] or None
         s.recovery_contacts_intro = (request.form.get("recovery_contacts_intro") or "").strip() or None
     # Container-width controls — same shape/bounds as the contact +
     # list endpoints. Width mode falls through to the model default on
@@ -11142,10 +12453,9 @@ def frontend_redirects():
     """
     s = _get_site_setting()
     rows = UrlRedirect.query.order_by(UrlRedirect.source_path.asc()).all()
-    history = (EntitySlugHistory.query
-               .order_by(EntitySlugHistory.changed_at.desc(),
-                         EntitySlugHistory.id.desc())
-               .all())
+    history = EntitySlugHistory.query.order_by(
+        EntitySlugHistory.changed_at.desc(), EntitySlugHistory.id.desc()
+    ).all()
     # Resolve entity titles + current canonical slugs in batch so the
     # template doesn't trigger N queries inside the loop. For each
     # entity_type we collect the referenced ids, fetch them in one
@@ -11156,10 +12466,10 @@ def frontend_redirects():
     entity_lookup = {}
     type_models = {
         "meeting": (Meeting, "name"),
-        "post":    (Post, "title"),
-        "story":   (Story, "title"),
-        "blog":    (BlogPost, "title"),
-        "page":    (Page, "title"),
+        "post": (Post, "title"),
+        "story": (Story, "title"),
+        "blog": (BlogPost, "title"),
+        "page": (Page, "title"),
     }
     for ent_type, ids in by_type.items():
         model_label = type_models.get(ent_type)
@@ -11171,13 +12481,12 @@ def frontend_redirects():
             slug = getattr(r, "public_slug", None) or getattr(r, "slug", None)
             entity_lookup[(ent_type, r.id)] = {
                 "title": getattr(r, title_attr, "") or f"#{r.id}",
-                "slug":  slug,
-                "url":   _history_entity_url(ent_type, r, slug),
+                "slug": slug,
+                "url": _history_entity_url(ent_type, r, slug),
             }
-    return render_template("frontend_redirects.html", site=s,
-                           redirects=rows,
-                           slug_history=history,
-                           entity_lookup=entity_lookup)
+    return render_template(
+        "frontend_redirects.html", site=s, redirects=rows, slug_history=history, entity_lookup=entity_lookup
+    )
 
 
 def _history_entity_url(ent_type, obj, slug):
@@ -11187,6 +12496,7 @@ def _history_entity_url(ent_type, obj, slug):
         return ""
     if ent_type == "post":
         from .frontend import _post_url
+
         return _post_url(obj)
     prefix = {"meeting": "/meetings/", "story": "/stories/", "blog": "/blog/"}.get(ent_type, "/")
     return prefix + slug
@@ -11211,8 +12521,11 @@ def _normalize_redirect_pair(src, tgt):
     # redirect: a rule over /tspro could lock every admin out.
     for reserved in ("/tspro", "/static", "/pub"):
         if src == reserved or src.startswith(reserved + "/") or src == reserved + "*":
-            return src, tgt, (f"Paths under {reserved}/ can't be redirected: "
-                              "they belong to TS Pro admin or its files.")
+            return (
+                src,
+                tgt,
+                (f"Paths under {reserved}/ can't be redirected: they belong to TS Pro admin or its files."),
+            )
     # Wildcard validation. The only place `*` is allowed is the very
     # end of the source as `/*`. No wildcards in the target — every
     # match lands on the literal URL.
@@ -11220,8 +12533,7 @@ def _normalize_redirect_pair(src, tgt):
         return src, tgt, "Wildcards (*) aren't allowed in the target."
     is_wild = src.endswith("/*")
     if "*" in src and not is_wild:
-        return src, tgt, ("Wildcard must be a trailing /*, e.g. "
-                          "/swag/* — * isn't allowed elsewhere.")
+        return src, tgt, ("Wildcard must be a trailing /*, e.g. /swag/* — * isn't allowed elsewhere.")
     if is_wild:
         prefix = src[:-2]  # strip "/*"
         if not prefix or prefix == "":
@@ -11229,8 +12541,11 @@ def _normalize_redirect_pair(src, tgt):
         # A target that falls under the wildcard prefix would create
         # an infinite redirect loop (every retry re-matches).
         if tgt == prefix or tgt.startswith(prefix + "/"):
-            return src, tgt, (f"Target falls under the wildcard prefix "
-                              f"({prefix}/) — that would loop forever.")
+            return (
+                src,
+                tgt,
+                (f"Target falls under the wildcard prefix ({prefix}/) — that would loop forever."),
+            )
     if src == tgt:
         return src, tgt, "Source and target can't be the same path."
     return src, tgt, None
@@ -11242,8 +12557,7 @@ def frontend_redirects_save():
     """Create OR update a redirect. The presence of `redirect_id`
     decides which path: empty → create, set → update by id."""
     rid_raw = (request.form.get("redirect_id") or "").strip()
-    src, tgt, err = _normalize_redirect_pair(
-        request.form.get("source_path"), request.form.get("target_path"))
+    src, tgt, err = _normalize_redirect_pair(request.form.get("source_path"), request.form.get("target_path"))
     if err:
         flash(err, "danger")
         return redirect(url_for("main.frontend_redirects"))
@@ -11254,9 +12568,7 @@ def frontend_redirects_save():
             abort(400)
         row = db.session.get(UrlRedirect, rid) or abort(404)
         if row.source_path != src:
-            dup = UrlRedirect.query.filter(
-                UrlRedirect.source_path == src,
-                UrlRedirect.id != rid).first()
+            dup = UrlRedirect.query.filter(UrlRedirect.source_path == src, UrlRedirect.id != rid).first()
             if dup:
                 flash(f"Source path “{src}” already redirects elsewhere.", "danger")
                 return redirect(url_for("main.frontend_redirects"))
@@ -11312,7 +12624,8 @@ def frontend_slug_history_save(hid):
         dup = EntitySlugHistory.query.filter(
             EntitySlugHistory.entity_type == row.entity_type,
             EntitySlugHistory.old_slug == norm_old,
-            EntitySlugHistory.id != row.id).first()
+            EntitySlugHistory.id != row.id,
+        ).first()
         if dup:
             flash(f"“{norm_old}” already leads to another item of this kind.", "danger")
             return redirect(url_for("main.frontend_redirects"))
@@ -11351,6 +12664,7 @@ def frontend_404_preview():
     customizations without having to actually 404 a URL. Returns 200, not
     404, so it's clearly a preview render."""
     from .frontend import _frontend_context
+
     s = SiteSetting.query.first()
     return render_template("frontend/404.html", **_frontend_context(s))
 
@@ -11363,28 +12677,36 @@ def frontend_design():
     subset. Empty inputs fall through to the theme default."""
     from .design import design_studio_data
     from .frontend import MEGAMENU_TEMPLATES
+
     s = _get_site_setting()
     # The mega menu style follows the theme; each style reads a different
     # subset of the panel settings, so the Mega menu tab marks the rest.
     mm_key = s.frontend_megamenu_template or "recovery-blue"
     mm = next((t for t in MEGAMENU_TEMPLATES if t["key"] == mm_key), MEGAMENU_TEMPLATES[1])
     mm_kind = mm["partial"].rsplit("/", 1)[-1].removesuffix(".html")
-    from .widths import width_usage, site_container_max
-    from .frontend import (HEADER_TEMPLATES, THEMES, UTILITY_BAR_COLOR_MODES,
-                           FOOTER_SURFACE_THEMES)
+    from .frontend import FOOTER_SURFACE_THEMES, HEADER_TEMPLATES, THEMES, UTILITY_BAR_COLOR_MODES
+    from .widths import site_container_max, width_usage
+
     theme_key = s.frontend_theme or "classic"
     theme_name = next((t["name"] for t in THEMES if t["key"] == theme_key), theme_key)
     hdr_key = s.frontend_header_template or "classic"
     hdr_name = next((t["name"] for t in HEADER_TEMPLATES if t["key"] == hdr_key), hdr_key)
-    return render_template("frontend_design.html", site=s, ds=design_studio_data(s),
-                           mm_name=mm["name"], mm_kind=mm_kind,
-                           width_usage=width_usage(s), site_px=site_container_max(s),
-                           theme_name=theme_name, hdr_name=hdr_name,
-                           ub_modes=UTILITY_BAR_COLOR_MODES.get(theme_key, ()),
-                           footer_surface_follows=theme_key in FOOTER_SURFACE_THEMES,
-                           all_font_options=_all_fonts_list(),
-                           font_overrides=_font_overrides(s),
-                           font_theme_defaults=_font_theme_defaults(theme_key))
+    return render_template(
+        "frontend_design.html",
+        site=s,
+        ds=design_studio_data(s),
+        mm_name=mm["name"],
+        mm_kind=mm_kind,
+        width_usage=width_usage(s),
+        site_px=site_container_max(s),
+        theme_name=theme_name,
+        hdr_name=hdr_name,
+        ub_modes=UTILITY_BAR_COLOR_MODES.get(theme_key, ()),
+        footer_surface_follows=theme_key in FOOTER_SURFACE_THEMES,
+        all_font_options=_all_fonts_list(),
+        font_overrides=_font_overrides(s),
+        font_theme_defaults=_font_theme_defaults(theme_key),
+    )
 
 
 @bp.route("/frontend/design/save", methods=["POST"])
@@ -11394,7 +12716,9 @@ def frontend_design_save():
     ``design_<token_key>``; invalid or empty inputs are dropped so the
     theme default kicks in for that token."""
     import json as _json
+
     from .design import parse_design_form
+
     s = _get_site_setting()
     overrides = parse_design_form(request.form)
     s.frontend_design_json = _json.dumps(overrides) if overrides else None
@@ -11405,7 +12729,8 @@ def frontend_design_save():
     if request.form.get("footer_appearance") == "1":
         _save_footer_appearance(s, request.form)
     if request.form.get("fonts_present") == "1":
-        from .fonts import font_by_key, ROLES
+        from .fonts import ROLES, font_by_key
+
         fonts = {}
         for role in ROLES:
             v = (request.form.get("font_" + role) or "").strip().lower()
@@ -11484,7 +12809,8 @@ def frontend_caching():
     s = _get_site_setting()
     thumb_count, thumb_bytes = imgcache.thumb_stats()
     return render_template(
-        "frontend_caching.html", site=s,
+        "frontend_caching.html",
+        site=s,
         ttl_presets=_CACHE_TTL_PRESETS,
         thumb_count=thumb_count,
         thumb_size=_fmt_bytes(thumb_bytes),
@@ -11503,9 +12829,11 @@ def frontend_caching_save():
     s.media_cache_static_assets = request.form.get("media_cache_static_assets") == "1"
     s.media_cache_autobump = request.form.get("media_cache_autobump") == "1"
     s.media_cache_max_age = _coerce_ttl(
-        request.form.get("media_cache_max_age"), s.media_cache_max_age or 604800)
+        request.form.get("media_cache_max_age"), s.media_cache_max_age or 604800
+    )
     s.media_cache_static_max_age = _coerce_ttl(
-        request.form.get("media_cache_static_max_age"), s.media_cache_static_max_age or 2592000)
+        request.form.get("media_cache_static_max_age"), s.media_cache_static_max_age or 2592000
+    )
     db.session.commit()
     imgcache.invalidate()
     flash("Caching settings saved", "success")
@@ -11528,11 +12856,15 @@ def frontend_caching_thumbnails_clear():
     """Delete generated thumbnail files from disk; they regenerate lazily
     on the next request."""
     removed = imgcache.clear_thumbnails()
-    flash(f"Deleted {removed} thumbnail{'' if removed == 1 else 's'}. They are made again as pages need them.", "success")
+    flash(
+        f"Deleted {removed} thumbnail{'' if removed == 1 else 's'}. They are made again as pages need them.",
+        "success",
+    )
     return redirect(url_for("main.frontend_caching"))
 
 
 # ── Agent access (built-in MCP server, app/mcp.py) ───────────────────
+
 
 def _mcp_endpoint_url(s):
     base = (s.site_url or "").strip()
@@ -11547,22 +12879,31 @@ def frontend_mcp():
     """Agent access: turn the MCP server on, make and revoke tokens, and
     see every change agents made."""
     from .models import ActivityLog, McpToken
+
     s = _get_site_setting()
-    tokens = (McpToken.query
-              .order_by(McpToken.revoked_at.isnot(None), McpToken.created_at.desc())
-              .all())
-    changes = (ActivityLog.query.filter(ActivityLog.action.like("mcp.%"))
-               .order_by(ActivityLog.created_at.desc()).limit(50).all())
-    return render_template("frontend_mcp.html", site=s, tokens=tokens, changes=changes,
-                           access_levels=McpToken.ACCESS_LEVELS,
-                           new_token=session.pop("mcp_new_token", None),
-                           endpoint=_mcp_endpoint_url(s))
+    tokens = McpToken.query.order_by(McpToken.revoked_at.isnot(None), McpToken.created_at.desc()).all()
+    changes = (
+        ActivityLog.query.filter(ActivityLog.action.like("mcp.%"))
+        .order_by(ActivityLog.created_at.desc())
+        .limit(50)
+        .all()
+    )
+    return render_template(
+        "frontend_mcp.html",
+        site=s,
+        tokens=tokens,
+        changes=changes,
+        access_levels=McpToken.ACCESS_LEVELS,
+        new_token=session.pop("mcp_new_token", None),
+        endpoint=_mcp_endpoint_url(s),
+    )
 
 
 @bp.route("/frontend/mcp/save", methods=["POST"])
 @admin_required
 def frontend_mcp_save():
     from . import activity
+
     s = _get_site_setting()
     s.mcp_enabled = request.form.get("mcp_enabled") == "1"
     db.session.commit()
@@ -11576,6 +12917,7 @@ def frontend_mcp_save():
 def frontend_mcp_token_new():
     from . import activity
     from .models import McpToken
+
     name = (request.form.get("name") or "").strip()[:120]
     access = (request.form.get("access") or "write").strip()
     if not name:
@@ -11586,8 +12928,9 @@ def frontend_mcp_token_new():
     row, raw = McpToken.mint(current_user, name, access)
     db.session.add(row)
     db.session.commit()
-    activity.log("mcp.access", summary=f"Made MCP token “{name}” ({access})",
-                 entity_type="mcp_token", entity_id=row.id)
+    activity.log(
+        "mcp.access", summary=f"Made MCP token “{name}” ({access})", entity_type="mcp_token", entity_id=row.id
+    )
     # Shown once, on the next page load, then gone: only its hash is kept.
     session["mcp_new_token"] = {"id": row.id, "name": name, "token": raw}
     return redirect(url_for("main.frontend_mcp"))
@@ -11598,12 +12941,14 @@ def frontend_mcp_token_new():
 def frontend_mcp_token_revoke(tid):
     from . import activity
     from .models import McpToken
+
     row = db.session.get(McpToken, tid) or abort(404)
     if row.revoked_at is None:
         row.revoked_at = datetime.utcnow()
         db.session.commit()
-        activity.log("mcp.access", summary=f"Revoked MCP token “{row.name}”",
-                     entity_type="mcp_token", entity_id=row.id)
+        activity.log(
+            "mcp.access", summary=f"Revoked MCP token “{row.name}”", entity_type="mcp_token", entity_id=row.id
+        )
         flash(f"Token “{row.name}” revoked. Agents using it are signed out at once.", "success")
     return redirect(url_for("main.frontend_mcp"))
 
@@ -11623,21 +12968,27 @@ def frontend_cookie_compliance():
     See ``app/cookie_compliance.py`` for region inference + presets +
     starter policy templates."""
     from . import cookie_compliance as cc
+
     s = _get_site_setting()
     # Only pages the banner can link to (a private page gives no link),
     # plus the linked page itself, which may still be a draft.
-    from sqlalchemy import and_ as _and, or_ as _or
+    from sqlalchemy import and_ as _and
+    from sqlalchemy import or_ as _or
+
     _linked = s.cookie_compliance_policy_page_id or 0
-    pages = (Page.query.filter(_or(
-                 _and(Page.is_published.is_(True), Page.is_private.is_(False)),
-                 Page.id == _linked))
-             .order_by(Page.title.asc()).all())
+    pages = (
+        Page.query.filter(
+            _or(_and(Page.is_published.is_(True), Page.is_private.is_(False)), Page.id == _linked)
+        )
+        .order_by(Page.title.asc())
+        .all()
+    )
     return render_template(
         "frontend_cookie_compliance.html",
-        site=s, pages=pages,
+        site=s,
+        pages=pages,
         presets=cc.REGION_PRESETS,
-        policy_templates=[{"key": k, "label": v[1]}
-                          for k, v in cc.POLICY_TEMPLATES.items()],
+        policy_templates=[{"key": k, "label": v[1]} for k, v in cc.POLICY_TEMPLATES.items()],
         modes=_COOKIE_MODES,
         positions=_COOKIE_POSITIONS,
     )
@@ -11661,9 +13012,15 @@ def frontend_cookie_compliance_save():
         s.cookie_compliance_position = pos
     s.cookie_compliance_title = (request.form.get("cookie_compliance_title") or "").strip()[:200] or None
     s.cookie_compliance_body = (request.form.get("cookie_compliance_body") or "").strip() or None
-    s.cookie_compliance_accept_label = (request.form.get("cookie_compliance_accept_label") or "").strip()[:60] or None
-    s.cookie_compliance_reject_label = (request.form.get("cookie_compliance_reject_label") or "").strip()[:60] or None
-    s.cookie_compliance_more_label = (request.form.get("cookie_compliance_more_label") or "").strip()[:60] or None
+    s.cookie_compliance_accept_label = (request.form.get("cookie_compliance_accept_label") or "").strip()[
+        :60
+    ] or None
+    s.cookie_compliance_reject_label = (request.form.get("cookie_compliance_reject_label") or "").strip()[
+        :60
+    ] or None
+    s.cookie_compliance_more_label = (request.form.get("cookie_compliance_more_label") or "").strip()[
+        :60
+    ] or None
     # Privacy policy linkage: either pick an existing Page or paste an
     # external URL. We allow both stored simultaneously (admin might want
     # to switch back) but the banner prefers the internal Page when both
@@ -11701,6 +13058,7 @@ def frontend_cookie_compliance_generate_policy():
     edit the placeholders (organisation name, contact email, retention
     periods) afterwards — the flash message says so."""
     from . import cookie_compliance as cc
+
     key = (request.form.get("template") or "").strip()
     if key not in cc.POLICY_TEMPLATES:
         flash("Unknown policy template.", "danger")
@@ -11732,7 +13090,9 @@ def frontend_cookie_compliance_generate_policy():
         f"Created a draft privacy policy page “{title}” (/{slug}) and "
         "linked it to the banner. Fill in the placeholders (organization "
         "name, contact email, retention periods), then publish it; the "
-        "banner shows the link once it is published.", "success")
+        "banner shows the link once it is published.",
+        "success",
+    )
     return redirect(url_for("main.frontend_page_edit", page_id=page.id))
 
 
@@ -11796,7 +13156,9 @@ def frontend_branding_save():
             _cleanup_retired_asset(old)
     # iOS / iPadOS home-screen icon + display name. Independent of the
     # admin /tspro home-screen icon set under Settings → Branding.
-    s.frontend_apple_touch_icon_name = (request.form.get("frontend_apple_touch_icon_name") or "").strip()[:100] or None
+    s.frontend_apple_touch_icon_name = (request.form.get("frontend_apple_touch_icon_name") or "").strip()[
+        :100
+    ] or None
     if request.form.get("clear_frontend_apple_touch_icon") == "1":
         old = s.frontend_apple_touch_icon_filename
         s.frontend_apple_touch_icon_filename = None
@@ -11829,16 +13191,16 @@ def frontend_header():
     header. How they look is on Design → Header. ``?item=<id>`` opens that
     item's mega menu editor on the Menu tab."""
     from .forms_registry import all_forms
+
     s = _get_site_setting()
-    nav_items = FrontendNavItem.query.order_by(FrontendNavItem.position,
-                                               FrontendNavItem.id).all()
+    nav_items = FrontendNavItem.query.order_by(FrontendNavItem.position, FrontendNavItem.id).all()
     mm_item = None
     raw = (request.args.get("item") or "").strip()
     if raw.isdigit():
         mm_item = next((n for n in nav_items if n.id == int(raw)), None)
-    return render_template("frontend_header.html", site=s,
-                           nav_items=nav_items, mm_item=mm_item,
-                           form_registry_all=all_forms())
+    return render_template(
+        "frontend_header.html", site=s, nav_items=nav_items, mm_item=mm_item, form_registry_all=all_forms()
+    )
 
 
 @bp.route("/frontend/navigation")
@@ -11850,6 +13212,7 @@ def frontend_navigation():
 
 def _prebuilt_footer_blocks():
     from .frontend import FOOTER_PREBUILT_BLOCKS
+
     return FOOTER_PREBUILT_BLOCKS
 
 
@@ -11860,7 +13223,7 @@ def _footer_active_block_types(active_key, active_rows):
     if active_rows:
         types = set()
         for row in active_rows:
-            for col in (row.get("columns") or []):
+            for col in row.get("columns") or []:
                 for b in col:
                     t = b.get("type") if isinstance(b, dict) else None
                     if t:
@@ -11884,7 +13247,9 @@ def frontend_footer():
     icons hides the Social icons editor — the data still persists in
     JSON; switching back reveals the editor and its saved values."""
     import json as _json
-    from .frontend import all_footer_layouts, THEMES, FOOTER_SURFACE_THEMES
+
+    from .frontend import FOOTER_SURFACE_THEMES, THEMES, all_footer_layouts
+
     s = _get_site_setting()
     active_key = (s.frontend_footer_template if s else None) or "classic"
     active_layout = CustomLayout.query.filter_by(key=active_key, kind="footer").first()
@@ -11896,41 +13261,109 @@ def frontend_footer():
             active_rows = []
     used_types = _footer_active_block_types(active_key, active_rows)
     from .builder import site_convert
+
     built = site_convert.stored(s, "footer")
     if built is not None:
         used_types = site_convert.footer_block_types(built)
     # Pre-defined Meeting Locations from Settings, offered as a checklist
     # in the Locations tab. In-person only: online meetings have no
     # address to show.
-    all_locations = (Location.query
-                     .filter(Location.location_type == "in_person")
-                     .order_by(Location.name).all())
+    all_locations = Location.query.filter(Location.location_type == "in_person").order_by(Location.name).all()
     layouts = all_footer_layouts()
     active_name = next((l.name for l in layouts if l.key == active_key), active_key)
     theme_key = s.frontend_theme or "classic"
-    return render_template("frontend_footer.html", site=s,
-                           footer_layouts=layouts,
-                           active_key=active_key, active_name=active_name,
-                           used_types=used_types,
-                           all_locations=all_locations,
-                           theme_name=next((t["name"] for t in THEMES if t["key"] == theme_key), theme_key),
-                           surface_follows=theme_key in FOOTER_SURFACE_THEMES)
+    return render_template(
+        "frontend_footer.html",
+        site=s,
+        footer_layouts=layouts,
+        active_key=active_key,
+        active_name=active_name,
+        used_types=used_types,
+        all_locations=all_locations,
+        theme_name=next((t["name"] for t in THEMES if t["key"] == theme_key), theme_key),
+        surface_follows=theme_key in FOOTER_SURFACE_THEMES,
+    )
 
 
 _HOMEPAGE_BLOCK_CATALOG = [
-    {"key": "hero",         "name": "Hero",          "icon": "panel-top",   "desc": "Headline, subheading, and call-to-action buttons. Required as the first block on most layouts."},
-    {"key": "split",        "name": "Two-panel row", "icon": "columns",     "desc": "Full-width row with two side-by-side drop zones. Drag any other block into either panel."},
-    {"key": "quick_links",  "name": "Quick links",   "icon": "layout-grid", "desc": "Four navigation cards for the most-used destinations."},
-    {"key": "features",     "name": "Features",      "icon": "star",        "desc": "Three-up feature columns with icons and short copy."},
-    {"key": "stats",        "name": "Stats",         "icon": "bar-chart",   "desc": "Number-driven metrics row for credibility cues."},
-    {"key": "testimonials", "name": "Testimonials",  "icon": "message-circle", "desc": "Member quotes — adds social proof."},
-    {"key": "cta",          "name": "Call to action","icon": "megaphone",   "desc": "Bold full-width banner with primary + ghost buttons."},
-    {"key": "inclusion",    "name": "Inclusion",     "icon": "heart-handshake", "desc": "Statement of inclusion — heading, prose, optional welcome chips, and a call-to-action."},
-    {"key": "meetings",     "name": "Meetings list", "icon": "calendar",    "desc": "Live meetings preview pulled from the admin database. Filter + animation are configured under the meetings card."},
-    {"key": "events",       "name": "Upcoming Events","icon": "calendar",   "desc": "Stacked rows for upcoming events from the Announcements & Events module. Past events drop off automatically."},
-    {"key": "about",        "name": "About",         "icon": "info",        "desc": "About-the-fellowship copy with the three numbered pillars."},
-    {"key": "faq",          "name": "FAQ",           "icon": "help-circle", "desc": "Accordion list of common newcomer questions."},
-    {"key": "contact",      "name": "Contact",       "icon": "phone",       "desc": "Contact-and-help section, optionally including the PIC card."},
+    {
+        "key": "hero",
+        "name": "Hero",
+        "icon": "panel-top",
+        "desc": "Headline, subheading, and call-to-action buttons. Required as the first block on most layouts.",
+    },
+    {
+        "key": "split",
+        "name": "Two-panel row",
+        "icon": "columns",
+        "desc": "Full-width row with two side-by-side drop zones. Drag any other block into either panel.",
+    },
+    {
+        "key": "quick_links",
+        "name": "Quick links",
+        "icon": "layout-grid",
+        "desc": "Four navigation cards for the most-used destinations.",
+    },
+    {
+        "key": "features",
+        "name": "Features",
+        "icon": "star",
+        "desc": "Three-up feature columns with icons and short copy.",
+    },
+    {
+        "key": "stats",
+        "name": "Stats",
+        "icon": "bar-chart",
+        "desc": "Number-driven metrics row for credibility cues.",
+    },
+    {
+        "key": "testimonials",
+        "name": "Testimonials",
+        "icon": "message-circle",
+        "desc": "Member quotes — adds social proof.",
+    },
+    {
+        "key": "cta",
+        "name": "Call to action",
+        "icon": "megaphone",
+        "desc": "Bold full-width banner with primary + ghost buttons.",
+    },
+    {
+        "key": "inclusion",
+        "name": "Inclusion",
+        "icon": "heart-handshake",
+        "desc": "Statement of inclusion — heading, prose, optional welcome chips, and a call-to-action.",
+    },
+    {
+        "key": "meetings",
+        "name": "Meetings list",
+        "icon": "calendar",
+        "desc": "Live meetings preview pulled from the admin database. Filter + animation are configured under the meetings card.",
+    },
+    {
+        "key": "events",
+        "name": "Upcoming Events",
+        "icon": "calendar",
+        "desc": "Stacked rows for upcoming events from the Announcements & Events module. Past events drop off automatically.",
+    },
+    {
+        "key": "about",
+        "name": "About",
+        "icon": "info",
+        "desc": "About-the-fellowship copy with the three numbered pillars.",
+    },
+    {
+        "key": "faq",
+        "name": "FAQ",
+        "icon": "help-circle",
+        "desc": "Accordion list of common newcomer questions.",
+    },
+    {
+        "key": "contact",
+        "name": "Contact",
+        "icon": "phone",
+        "desc": "Contact-and-help section, optionally including the PIC card.",
+    },
 ]
 
 
@@ -11951,12 +13384,24 @@ def frontend_templates():
     from . import frontend as _fe
     from . import page_templates as PT
     from .fonts import all_fonts
+
     s = _get_site_setting()
-    defaults = {"meeting": "classic", "event": "classic", "meetings_list": "sidebar",
-                "events_list": "cards", "announcements_list": "omni", "archive": "year-sidebar",
-                "stories_list": "paper-stack", "story": "paper", "blog_list": "magazine",
-                "blog_post": "modern", "literature_library": "classic", "site_index": "grouped",
-                "fellowships_list": "sidebar", "submission_form": "classic"}
+    defaults = {
+        "meeting": "classic",
+        "event": "classic",
+        "meetings_list": "sidebar",
+        "events_list": "cards",
+        "announcements_list": "omni",
+        "archive": "year-sidebar",
+        "stories_list": "paper-stack",
+        "story": "paper",
+        "blog_list": "magazine",
+        "blog_post": "modern",
+        "literature_library": "classic",
+        "site_index": "grouped",
+        "fellowships_list": "sidebar",
+        "submission_form": "classic",
+    }
 
     def catalog(meta):
         cat = getattr(_fe, meta["catalog"]) if meta.get("catalog") else []
@@ -11980,8 +13425,10 @@ def frontend_templates():
     kind = request.args.get("kind")
     if not kind:
         from .content_index import template_groups
-        return render_template("frontend_content_index.html", site=s, kind="template",
-                               groups=template_groups(rail))
+
+        return render_template(
+            "frontend_content_index.html", site=s, kind="template", groups=template_groups(rail)
+        )
     first = next(it["key"] for _g, its in rail for it in its if not it["off"])
     if kind not in PT.KINDS:
         kind = first
@@ -11993,17 +13440,29 @@ def frontend_templates():
     layout_support = {t["key"]: sorted(PT.appearance_support(kind, t)) for t in cat}
     path = meta.get("path") or PT.sample_path(kind)
     from .widths import site_container_max
-    return render_template("frontend_templates.html", site=s, rail=rail, kind=kind, meta=meta,
-                           catalog=cat, active_key=ak, layout=layout,
-                           settings=_fe.template_settings(s, kind, ak) if ak else {},
-                           support=support, layout_support=layout_support,
-                           unsupported=[v for k, v in PT.APPEARANCE_LABELS.items() if k not in support],
-                           appearance_labels=PT.APPEARANCE_LABELS,
-                           preview_path=path, site_px=site_container_max(s),
-                           meetings_list_protips=_fe.meetings_list_protips_resolved(s),
-                           meetings_list_sidebar_links=_fe.meetings_list_sidebar_links_resolved(s),
-                           form_picker_options=_form_picker_options(),
-                           font_options=all_fonts(), type_choices=_fe.TPL_TYPE_CHOICES)
+
+    return render_template(
+        "frontend_templates.html",
+        site=s,
+        rail=rail,
+        kind=kind,
+        meta=meta,
+        catalog=cat,
+        active_key=ak,
+        layout=layout,
+        settings=_fe.template_settings(s, kind, ak) if ak else {},
+        support=support,
+        layout_support=layout_support,
+        unsupported=[v for k, v in PT.APPEARANCE_LABELS.items() if k not in support],
+        appearance_labels=PT.APPEARANCE_LABELS,
+        preview_path=path,
+        site_px=site_container_max(s),
+        meetings_list_protips=_fe.meetings_list_protips_resolved(s),
+        meetings_list_sidebar_links=_fe.meetings_list_sidebar_links_resolved(s),
+        form_picker_options=_form_picker_options(),
+        font_options=all_fonts(),
+        type_choices=_fe.TPL_TYPE_CHOICES,
+    )
 
 
 def _form_picker_options():
@@ -12011,19 +13470,24 @@ def _form_picker_options():
     site. Used by the stories-list submit-CTA dropdown today; future
     surfaces (events list, etc.) can reuse the same shape."""
     from .forms_registry import all_forms as _all_forms
+
     out = []
     for f in _all_forms():
-        out.append({
-            "value": f["key"],
-            "label": f["name"],
-            "group": "Built-in",
-        })
+        out.append(
+            {
+                "value": f["key"],
+                "label": f["name"],
+                "group": "Built-in",
+            }
+        )
     for cf in CustomForm.query.order_by(CustomForm.title).all():
-        out.append({
-            "value": f"custom:{cf.id}",
-            "label": cf.title + (" (disabled)" if not cf.enabled else ""),
-            "group": "Custom",
-        })
+        out.append(
+            {
+                "value": f"custom:{cf.id}",
+                "label": cf.title + (" (disabled)" if not cf.enabled else ""),
+                "group": "Custom",
+            }
+        )
     return out
 
 
@@ -12031,13 +13495,25 @@ def _form_picker_options():
 # resolve a catalog (or a one-key sentinel like printlist_default) so
 # the form's `key` URL segment can be validated. Keeping this in one
 # place means adding a future section is a single edit.
-_TEMPLATE_KINDS = ("meeting", "event", "story", "blog_post",
-                   "meetings_list", "events_list",
-                   "announcements_list", "archive",
-                   "stories_list", "blog_list",
-                   "literature_library", "printlist", "contact",
-                   "recovery_contacts",
-                   "site_index", "fellowships_list", "submission_form")
+_TEMPLATE_KINDS = (
+    "meeting",
+    "event",
+    "story",
+    "blog_post",
+    "meetings_list",
+    "events_list",
+    "announcements_list",
+    "archive",
+    "stories_list",
+    "blog_list",
+    "literature_library",
+    "printlist",
+    "contact",
+    "recovery_contacts",
+    "site_index",
+    "fellowships_list",
+    "submission_form",
+)
 
 
 @bp.route("/frontend/template-settings/<kind>/<key>", methods=["POST"])
@@ -12049,14 +13525,25 @@ def frontend_template_settings_save(kind, key):
     design tokens."""
     import json as _json
     import re as _re
-    from .frontend import (MEETING_TEMPLATES, EVENT_TEMPLATES, STORY_TEMPLATES,
-                            BLOG_POST_TEMPLATES, BLOG_LIST_TEMPLATES,
-                            MEETINGS_LIST_TEMPLATES, EVENTS_LIST_TEMPLATES,
-                            ANNOUNCEMENTS_LIST_TEMPLATES, ARCHIVE_TEMPLATES,
-                            STORIES_LIST_TEMPLATES,
-                            LITERATURE_LIBRARY_TEMPLATES, SITE_INDEX_TEMPLATES,
-                            FELLOWSHIPS_LIST_TEMPLATES, SUBMISSION_FORM_TEMPLATES)
+
     from .fonts import font_by_key
+    from .frontend import (
+        ANNOUNCEMENTS_LIST_TEMPLATES,
+        ARCHIVE_TEMPLATES,
+        BLOG_LIST_TEMPLATES,
+        BLOG_POST_TEMPLATES,
+        EVENT_TEMPLATES,
+        EVENTS_LIST_TEMPLATES,
+        FELLOWSHIPS_LIST_TEMPLATES,
+        LITERATURE_LIBRARY_TEMPLATES,
+        MEETING_TEMPLATES,
+        MEETINGS_LIST_TEMPLATES,
+        SITE_INDEX_TEMPLATES,
+        STORIES_LIST_TEMPLATES,
+        STORY_TEMPLATES,
+        SUBMISSION_FORM_TEMPLATES,
+    )
+
     if kind not in _TEMPLATE_KINDS:
         abort(404)
     # One-place dispatch: every kind resolves to either a catalog
@@ -12119,6 +13606,7 @@ def frontend_template_settings_save(kind, key):
     # touching the site-wide hero / page settings. Coerced through
     # the catalog so a tampered POST can only land on a known key.
     from . import dynbg as _dynbg
+
     dyn_key = _dynbg.normalize(request.form.get("bg_dynamic_key"))
     if dyn_key:
         leaf["bg_dynamic_key"] = dyn_key
@@ -12132,6 +13620,7 @@ def frontend_template_settings_save(kind, key):
     # in-range noise knobs.
     # Per-preset knobs arrive as one JSON blob; parse defensively.
     import json as _json
+
     _knobs_raw = request.form.get("bg_dynbg_config_json__knobs")
     try:
         _knobs = _json.loads(_knobs_raw) if _knobs_raw else None
@@ -12143,7 +13632,8 @@ def frontend_template_settings_save(kind, key):
         modes=request.form.get("bg_dynbg_config_json__modes"),
         randomize_positions=request.form.get("bg_dynbg_config_json__randomize_positions") == "1",
         animate=False if request.form.get("bg_dynbg_config_json__animate_off") == "1" else True,
-        knobs=_knobs, preset_key=dyn_key,
+        knobs=_knobs,
+        preset_key=dyn_key,
     )
     # Per-mode block (colours / randomise / saturation / intensity /
     # texture for light AND dark). The template dict builders pass it
@@ -12169,10 +13659,10 @@ def frontend_template_settings_save(kind, key):
     if dyn_key:
         leaf["bg_dynbg_v"] = dynbg_cfg.get("v", _dynbg.CONFIG_VERSION)
     # Classic blog detail toggles for the right-side rail. Stored
-     # only as explicit `False` so the JSON stays lean — missing keys
-     # mean "show the widget" (the default). When the user unchecks
-     # the box the form omits the field, so we record the False
-     # state; checking it again drops the key back out.
+    # only as explicit `False` so the JSON stays lean — missing keys
+    # mean "show the widget" (the default). When the user unchecks
+    # the box the form omits the field, so we record the False
+    # state; checking it again drops the key back out.
     if kind == "blog_post" and key == "classic":
         if request.form.get("show_related_widget") != "1":
             leaf["show_related_widget"] = False
@@ -12203,6 +13693,7 @@ def frontend_template_settings_save(kind, key):
         if v and font_by_key(v):
             leaf[fkey] = v
     from .frontend import TPL_TYPE_CHOICES
+
     for tkey, (_var, choices) in TPL_TYPE_CHOICES.items():
         v = (request.form.get(tkey) or "").strip()
         if v in {c[0] for c in choices}:
@@ -12234,6 +13725,7 @@ def frontend_template_settings_save(kind, key):
 @admin_required
 def frontend_meeting_template_save():
     from .frontend import MEETING_TEMPLATES
+
     s = _get_site_setting()
     key = (request.form.get("frontend_meeting_template") or "").strip()
     if key in {t["key"] for t in MEETING_TEMPLATES}:
@@ -12250,6 +13742,7 @@ def frontend_events_list_template_save():
     selections from the admin Templates page in one POST. Mirrors the
     meetings-list save endpoint exactly."""
     from .frontend import EVENTS_LIST_TEMPLATES
+
     s = _get_site_setting()
     key = (request.form.get("frontend_events_list_template") or "").strip()
     if key in {t["key"] for t in EVENTS_LIST_TEMPLATES}:
@@ -12277,10 +13770,13 @@ def frontend_events_list_template_save():
         s.frontend_events_list_subheading = subheading[:500] or None
     if "frontend_events_list_bg_dynamic_key" in request.form:
         from . import dynbg as _dynbg
+
         s.frontend_events_list_bg_dynamic_key = _dynbg.normalize(
-            request.form.get("frontend_events_list_bg_dynamic_key"))
+            request.form.get("frontend_events_list_bg_dynamic_key")
+        )
         s.frontend_events_list_bg_dynbg_config_json = _dynbg_config_from_form(
-            request.form, "frontend_events_list_bg_dynbg_config_json")
+            request.form, "frontend_events_list_bg_dynbg_config_json"
+        )
     db.session.commit()
     flash("Events list settings saved", "success")
     return redirect(_safe_referrer() or url_for("main.frontend_templates"))
@@ -12293,6 +13789,7 @@ def frontend_announcements_list_template_save():
     heading selections from the admin Templates page in one POST. Mirrors
     the events-list save endpoint exactly."""
     from .frontend import ANNOUNCEMENTS_LIST_TEMPLATES
+
     s = _get_site_setting()
     key = (request.form.get("frontend_announcements_list_template") or "").strip()
     if key in {t["key"] for t in ANNOUNCEMENTS_LIST_TEMPLATES}:
@@ -12323,10 +13820,13 @@ def frontend_announcements_list_template_save():
         s.frontend_announcements_list_submit_url = submit_url[:500] or None
     if "frontend_announcements_list_bg_dynamic_key" in request.form:
         from . import dynbg as _dynbg
+
         s.frontend_announcements_list_bg_dynamic_key = _dynbg.normalize(
-            request.form.get("frontend_announcements_list_bg_dynamic_key"))
+            request.form.get("frontend_announcements_list_bg_dynamic_key")
+        )
         s.frontend_announcements_list_bg_dynbg_config_json = _dynbg_config_from_form(
-            request.form, "frontend_announcements_list_bg_dynbg_config_json")
+            request.form, "frontend_announcements_list_bg_dynbg_config_json"
+        )
     db.session.commit()
     flash("Announcements list settings saved", "success")
     return redirect(_safe_referrer() or url_for("main.frontend_templates"))
@@ -12340,6 +13840,7 @@ def frontend_archive_template_save():
     Templates page. The archive reuses the events-list width/padding
     settings; everything else lives on `frontend_archive_*` columns."""
     from .frontend import ARCHIVE_TEMPLATES
+
     s = _get_site_setting()
     key = (request.form.get("frontend_archive_template") or "").strip()
     if key in {t["key"] for t in ARCHIVE_TEMPLATES}:
@@ -12355,10 +13856,13 @@ def frontend_archive_template_save():
         s.frontend_archive_page_size = max(1, min(200, size))
     if "frontend_archive_bg_dynamic_key" in request.form:
         from . import dynbg as _dynbg
+
         s.frontend_archive_bg_dynamic_key = _dynbg.normalize(
-            request.form.get("frontend_archive_bg_dynamic_key"))
+            request.form.get("frontend_archive_bg_dynamic_key")
+        )
         s.frontend_archive_bg_dynbg_config_json = _dynbg_config_from_form(
-            request.form, "frontend_archive_bg_dynbg_config_json")
+            request.form, "frontend_archive_bg_dynbg_config_json"
+        )
     db.session.commit()
     flash("Archive settings saved", "success")
     return redirect(_safe_referrer() or url_for("main.frontend_templates"))
@@ -12371,6 +13875,7 @@ def frontend_stories_list_template_save():
     selections from the admin Templates page in one POST. Mirrors the
     announcements-list save endpoint."""
     from .frontend import STORIES_LIST_TEMPLATES
+
     s = _get_site_setting()
     key = (request.form.get("frontend_stories_list_template") or "").strip()
     if key in {t["key"] for t in STORIES_LIST_TEMPLATES}:
@@ -12403,6 +13908,7 @@ def frontend_stories_list_template_save():
         # at a deleted form) is normalised back to NULL so the renderer
         # hides the button cleanly.
         from .forms_registry import form_by_key as _form_by_key
+
         raw = (request.form.get("frontend_stories_list_submit_form") or "").strip()
         valid = None
         if raw.startswith("custom:"):
@@ -12420,10 +13926,13 @@ def frontend_stories_list_template_save():
         s.frontend_stories_list_submit_label = label[:100] or None
     if "frontend_stories_list_bg_dynamic_key" in request.form:
         from . import dynbg as _dynbg
+
         s.frontend_stories_list_bg_dynamic_key = _dynbg.normalize(
-            request.form.get("frontend_stories_list_bg_dynamic_key"))
+            request.form.get("frontend_stories_list_bg_dynamic_key")
+        )
         s.frontend_stories_list_bg_dynbg_config_json = _dynbg_config_from_form(
-            request.form, "frontend_stories_list_bg_dynbg_config_json")
+            request.form, "frontend_stories_list_bg_dynbg_config_json"
+        )
     db.session.commit()
     flash("Stories list settings saved", "success")
     return redirect(_safe_referrer() or url_for("main.frontend_templates"))
@@ -12434,16 +13943,18 @@ def frontend_stories_list_template_save():
 def frontend_story_template_save():
     """Persist the per-story detail template selection."""
     from .frontend import STORY_TEMPLATES
+
     s = _get_site_setting()
     key = (request.form.get("frontend_story_template") or "").strip()
     if key in {t["key"] for t in STORY_TEMPLATES}:
         s.frontend_story_template = key
     if "frontend_story_bg_dynamic_key" in request.form:
         from . import dynbg as _dynbg
-        s.frontend_story_bg_dynamic_key = _dynbg.normalize(
-            request.form.get("frontend_story_bg_dynamic_key"))
+
+        s.frontend_story_bg_dynamic_key = _dynbg.normalize(request.form.get("frontend_story_bg_dynamic_key"))
         s.frontend_story_bg_dynbg_config_json = _dynbg_config_from_form(
-            request.form, "frontend_story_bg_dynbg_config_json")
+            request.form, "frontend_story_bg_dynbg_config_json"
+        )
     db.session.commit()
     flash("Story template settings saved", "success")
     return redirect(_safe_referrer() or url_for("main.frontend_templates"))
@@ -12456,6 +13967,7 @@ def frontend_blog_list_template_save():
     selections from the admin Templates page. Mirrors the announcements-
     list save endpoint."""
     from .frontend import BLOG_LIST_TEMPLATES
+
     s = _get_site_setting()
     key = (request.form.get("frontend_blog_list_template") or "").strip()
     if key in {t["key"] for t in BLOG_LIST_TEMPLATES}:
@@ -12483,10 +13995,13 @@ def frontend_blog_list_template_save():
         s.frontend_blog_list_subheading = subheading[:500] or None
     if "frontend_blog_list_bg_dynamic_key" in request.form:
         from . import dynbg as _dynbg
+
         s.frontend_blog_list_bg_dynamic_key = _dynbg.normalize(
-            request.form.get("frontend_blog_list_bg_dynamic_key"))
+            request.form.get("frontend_blog_list_bg_dynamic_key")
+        )
         s.frontend_blog_list_bg_dynbg_config_json = _dynbg_config_from_form(
-            request.form, "frontend_blog_list_bg_dynbg_config_json")
+            request.form, "frontend_blog_list_bg_dynbg_config_json"
+        )
     db.session.commit()
     flash("Blog list settings saved", "success")
     return redirect(_safe_referrer() or url_for("main.frontend_templates"))
@@ -12498,6 +14013,7 @@ def frontend_blog_post_template_save():
     """Persist the per-blog-post detail template selection AND its
     container-width controls (same shape as the blog-list save)."""
     from .frontend import BLOG_POST_TEMPLATES
+
     s = _get_site_setting()
     key = (request.form.get("frontend_blog_post_template") or "").strip()
     if key in {t["key"] for t in BLOG_POST_TEMPLATES}:
@@ -12519,10 +14035,13 @@ def frontend_blog_post_template_save():
         s.frontend_blog_post_padding_pct = max(0, min(20, pad))
     if "frontend_blog_post_bg_dynamic_key" in request.form:
         from . import dynbg as _dynbg
+
         s.frontend_blog_post_bg_dynamic_key = _dynbg.normalize(
-            request.form.get("frontend_blog_post_bg_dynamic_key"))
+            request.form.get("frontend_blog_post_bg_dynamic_key")
+        )
         s.frontend_blog_post_bg_dynbg_config_json = _dynbg_config_from_form(
-            request.form, "frontend_blog_post_bg_dynbg_config_json")
+            request.form, "frontend_blog_post_bg_dynbg_config_json"
+        )
     db.session.commit()
     flash("Blog post template settings saved", "success")
     return redirect(_safe_referrer() or url_for("main.frontend_templates"))
@@ -12532,6 +14051,7 @@ def frontend_blog_post_template_save():
 @admin_required
 def frontend_meetings_list_template_save():
     from .frontend import MEETINGS_LIST_TEMPLATES
+
     s = _get_site_setting()
     key = (request.form.get("frontend_meetings_list_template") or "").strip()
     if key in {t["key"] for t in MEETINGS_LIST_TEMPLATES}:
@@ -12566,10 +14086,13 @@ def frontend_meetings_list_template_save():
     # frontend resolver falls back wholesale to defaults.
     import json as _json_pt
     import re as _re_pt
+
     _hex_re = _re_pt.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+
     def _hex_or_blank(v):
         v = (v or "").strip()
         return v if _hex_re.match(v) else ""
+
     # The layout grid posts to this route on its own, without the Pro
     # Tips or sidebar-link fields; only rewrite a section when its
     # marker says the post carries it, or a layout switch wipes both.
@@ -12601,12 +14124,14 @@ def frontend_meetings_list_template_save():
             except (TypeError, ValueError):
                 sz = 0
             size_out = str(sz) if 12 <= sz <= 200 else ""
-            pt_items.append({
-                "icon": ic[:64],
-                "icon_size": size_out,
-                "question": question[:300],
-                "answer": answer[:4000],
-            })
+            pt_items.append(
+                {
+                    "icon": ic[:64],
+                    "icon_size": size_out,
+                    "question": question[:300],
+                    "answer": answer[:4000],
+                }
+            )
         # When the editor submits any rows, that's the canonical list.
         # An entirely empty submission (admin removed every row) saves an
         # empty list so the section hides via the items-empty gate. No
@@ -12634,20 +14159,25 @@ def frontend_meetings_list_template_save():
             link_type = (request.form.get(f"sidebar_link_{i}_type") or "internal").strip().lower()
             if link_type not in ("internal", "external"):
                 link_type = "internal"
-            sidebar_links.append({
-                "label":           label[:200],
-                "url":             url[:600],
-                "link_type":       link_type,
-                "open_in_new_tab": request.form.get(f"sidebar_link_{i}_new_tab") == "1",
-            })
+            sidebar_links.append(
+                {
+                    "label": label[:200],
+                    "url": url[:600],
+                    "link_type": link_type,
+                    "open_in_new_tab": request.form.get(f"sidebar_link_{i}_new_tab") == "1",
+                }
+            )
         s.frontend_meetings_list_sidebar_links_json = _json_pt.dumps(sidebar_links)
 
     if "frontend_meetings_list_bg_dynamic_key" in request.form:
         from . import dynbg as _dynbg
+
         s.frontend_meetings_list_bg_dynamic_key = _dynbg.normalize(
-            request.form.get("frontend_meetings_list_bg_dynamic_key"))
+            request.form.get("frontend_meetings_list_bg_dynamic_key")
+        )
         s.frontend_meetings_list_bg_dynbg_config_json = _dynbg_config_from_form(
-            request.form, "frontend_meetings_list_bg_dynbg_config_json")
+            request.form, "frontend_meetings_list_bg_dynbg_config_json"
+        )
     db.session.commit()
     flash("Meetings list settings saved", "success")
     return redirect(_safe_referrer() or url_for("main.frontend_templates"))
@@ -12662,16 +14192,20 @@ def frontend_literature_library_template_save():
     libraries / items public — happens on each Library's own edit
     modal, not here."""
     from .frontend import LITERATURE_LIBRARY_TEMPLATES
+
     s = _get_site_setting()
     key = (request.form.get("frontend_literature_library_template") or "").strip()
     if key in {t["key"] for t in LITERATURE_LIBRARY_TEMPLATES}:
         s.frontend_literature_library_template = key
     if "frontend_literature_library_bg_dynamic_key" in request.form:
         from . import dynbg as _dynbg
+
         s.frontend_literature_library_bg_dynamic_key = _dynbg.normalize(
-            request.form.get("frontend_literature_library_bg_dynamic_key"))
+            request.form.get("frontend_literature_library_bg_dynamic_key")
+        )
         s.frontend_literature_library_bg_dynbg_config_json = _dynbg_config_from_form(
-            request.form, "frontend_literature_library_bg_dynbg_config_json")
+            request.form, "frontend_literature_library_bg_dynbg_config_json"
+        )
     db.session.commit()
     flash("Literature Library settings saved", "success")
     return redirect(_safe_referrer() or url_for("main.frontend_templates"))
@@ -12693,10 +14227,13 @@ def frontend_printlist_template_save():
         s.frontend_printlist_page_size = size
     if "frontend_printlist_bg_dynamic_key" in request.form:
         from . import dynbg as _dynbg
+
         s.frontend_printlist_bg_dynamic_key = _dynbg.normalize(
-            request.form.get("frontend_printlist_bg_dynamic_key"))
+            request.form.get("frontend_printlist_bg_dynamic_key")
+        )
         s.frontend_printlist_bg_dynbg_config_json = _dynbg_config_from_form(
-            request.form, "frontend_printlist_bg_dynbg_config_json")
+            request.form, "frontend_printlist_bg_dynbg_config_json"
+        )
     db.session.commit()
     flash("Printlist settings saved", "success")
     return redirect(_safe_referrer() or url_for("main.frontend_templates"))
@@ -12711,6 +14248,7 @@ def frontend_site_index_template_save():
     and the broader settings form can both POST to this URL without
     clobbering each other's fields."""
     from .frontend import SITE_INDEX_TEMPLATES
+
     s = _get_site_setting()
     if "frontend_site_index_template" in request.form:
         key = (request.form.get("frontend_site_index_template") or "").strip()
@@ -12732,18 +14270,27 @@ def frontend_site_index_template_save():
     # `<field>_present` marker so the cards-only POST doesn't blank
     # them all back to False (an unchecked checkbox just doesn't
     # appear in the form data).
-    for col in ("show_pages", "show_meetings", "show_events",
-                "show_announcements", "show_stories", "show_library"):
+    for col in (
+        "show_pages",
+        "show_meetings",
+        "show_events",
+        "show_announcements",
+        "show_stories",
+        "show_library",
+    ):
         marker = f"frontend_site_index_{col}_present"
         if marker in request.form:
             on = request.form.get(f"frontend_site_index_{col}") == "1"
             setattr(s, f"frontend_site_index_{col}", on)
     if "frontend_site_index_bg_dynamic_key" in request.form:
         from . import dynbg as _dynbg
+
         s.frontend_site_index_bg_dynamic_key = _dynbg.normalize(
-            request.form.get("frontend_site_index_bg_dynamic_key"))
+            request.form.get("frontend_site_index_bg_dynamic_key")
+        )
         s.frontend_site_index_bg_dynbg_config_json = _dynbg_config_from_form(
-            request.form, "frontend_site_index_bg_dynbg_config_json")
+            request.form, "frontend_site_index_bg_dynbg_config_json"
+        )
     db.session.commit()
     flash("Site Index settings saved", "success")
     return redirect(_safe_referrer() or url_for("main.frontend_templates"))
@@ -12758,6 +14305,7 @@ def frontend_fellowships_list_template_save():
     forms (cards-only picker vs the broader settings panel) POST here
     without clobbering each other's columns."""
     from .frontend import FELLOWSHIPS_LIST_TEMPLATES
+
     s = _get_site_setting()
     if "frontend_fellowships_list_template" in request.form:
         key = (request.form.get("frontend_fellowships_list_template") or "").strip()
@@ -12792,10 +14340,13 @@ def frontend_fellowships_list_template_save():
             s.frontend_fellowships_list_sort_mode = sort
     if "frontend_fellowships_list_bg_dynamic_key" in request.form:
         from . import dynbg as _dynbg
+
         s.frontend_fellowships_list_bg_dynamic_key = _dynbg.normalize(
-            request.form.get("frontend_fellowships_list_bg_dynamic_key"))
+            request.form.get("frontend_fellowships_list_bg_dynamic_key")
+        )
         s.frontend_fellowships_list_bg_dynbg_config_json = _dynbg_config_from_form(
-            request.form, "frontend_fellowships_list_bg_dynbg_config_json")
+            request.form, "frontend_fellowships_list_bg_dynbg_config_json"
+        )
     db.session.commit()
     flash("Fellowships list settings saved", "success")
     return redirect(_safe_referrer() or url_for("main.frontend_templates"))
@@ -12810,6 +14361,7 @@ def frontend_submission_form_template_save():
     message, submit label) are managed on Forms admin, not here — this
     endpoint only owns the appearance dimensions."""
     from .frontend import SUBMISSION_FORM_TEMPLATES
+
     s = _get_site_setting()
     if "frontend_submission_form_template" in request.form:
         key = (request.form.get("frontend_submission_form_template") or "").strip()
@@ -12832,10 +14384,13 @@ def frontend_submission_form_template_save():
         s.frontend_submission_form_padding_pct = max(0, min(20, pad))
     if "frontend_submission_form_bg_dynamic_key" in request.form:
         from . import dynbg as _dynbg
+
         s.frontend_submission_form_bg_dynamic_key = _dynbg.normalize(
-            request.form.get("frontend_submission_form_bg_dynamic_key"))
+            request.form.get("frontend_submission_form_bg_dynamic_key")
+        )
         s.frontend_submission_form_bg_dynbg_config_json = _dynbg_config_from_form(
-            request.form, "frontend_submission_form_bg_dynbg_config_json")
+            request.form, "frontend_submission_form_bg_dynbg_config_json"
+        )
     db.session.commit()
     flash("Submission form layout saved", "success")
     return redirect(_safe_referrer() or url_for("main.frontend_templates"))
@@ -12845,6 +14400,7 @@ def frontend_submission_form_template_save():
 @admin_required
 def frontend_event_template_save():
     from .frontend import EVENT_TEMPLATES
+
     s = _get_site_setting()
     key = (request.form.get("frontend_event_template") or "").strip()
     if key in {t["key"] for t in EVENT_TEMPLATES}:
@@ -12855,8 +14411,19 @@ def frontend_event_template_save():
 
 
 _CUSTOM_LAYOUT_BLOCK_TYPES = {
-    "hero", "quick_links", "meetings", "events", "about", "contact",
-    "features", "cta", "stats", "testimonials", "faq", "inclusion", "split",
+    "hero",
+    "quick_links",
+    "meetings",
+    "events",
+    "about",
+    "contact",
+    "features",
+    "cta",
+    "stats",
+    "testimonials",
+    "faq",
+    "inclusion",
+    "split",
 }
 
 # Block types valid inside a Page custom layout. Mirrors the keys of
@@ -12865,8 +14432,19 @@ _CUSTOM_LAYOUT_BLOCK_TYPES = {
 # homepage set since pages compose generic content blocks (paragraphs,
 # headings, images, …) rather than the homepage's site-section blocks.
 _PAGE_LAYOUT_BLOCK_TYPES = {
-    "split", "container", "heading", "paragraph", "image", "button",
-    "list", "callout", "video", "code", "separator", "toc_sidebar", "icon",
+    "split",
+    "container",
+    "heading",
+    "paragraph",
+    "image",
+    "button",
+    "list",
+    "callout",
+    "video",
+    "code",
+    "separator",
+    "toc_sidebar",
+    "icon",
     # Homepage section blocks made available to content pages too.
     # `hero` embeds the site-wide hero (Settings → Frontend → Hero
     # drives every instance). `meetings` / `events` carry their own
@@ -12877,7 +14455,11 @@ _PAGE_LAYOUT_BLOCK_TYPES = {
     # `faq` is a list of {question, answer, icon, icon_size} accordion
     # items; the public render's section heading is hardcoded (same as
     # the homepage's behaviour).
-    "hero", "meetings", "events", "features", "faq",
+    "hero",
+    "meetings",
+    "events",
+    "features",
+    "faq",
 }
 
 # Block types valid inside a footer custom layout. The footer dispatcher
@@ -12885,9 +14467,18 @@ _PAGE_LAYOUT_BLOCK_TYPES = {
 # matching `frontend/footers/blocks/_<type>.html` partial which reads
 # from the shared structured content (footer_content(site)).
 _FOOTER_BLOCK_TYPES = {
-    "brand", "link_columns", "social_row", "secondary_nav", "copyright",
-    "divider", "spacer", "meeting_locations", "contact_section",
-    "powered_by", "admin_login", "privacy_links",
+    "brand",
+    "link_columns",
+    "social_row",
+    "secondary_nav",
+    "copyright",
+    "divider",
+    "spacer",
+    "meeting_locations",
+    "contact_section",
+    "powered_by",
+    "admin_login",
+    "privacy_links",
 }
 
 
@@ -12937,8 +14528,7 @@ def _normalize_footer_blocks(raw_list):
     # Wrap any top-level legacy blocks as one 1-col row so the saved
     # layout still renders.
     if legacy_flat:
-        out.insert(0 if not out else len(out),
-                   {"type": "row", "cols": 1, "columns": [legacy_flat]})
+        out.insert(0 if not out else len(out), {"type": "row", "cols": 1, "columns": [legacy_flat]})
     return out
 
 
@@ -12962,7 +14552,7 @@ def _normalize_blocks(raw_list, allowed_types=None):
     if allowed_types is None:
         allowed_types = _CUSTOM_LAYOUT_BLOCK_TYPES
     out = []
-    for b in (raw_list or []):
+    for b in raw_list or []:
         t = ""
         left = right = None
         if isinstance(b, dict):
@@ -12976,7 +14566,7 @@ def _normalize_blocks(raw_list, allowed_types=None):
         if t == "split":
             norm = {
                 "type": "split",
-                "left":  _normalize_blocks(left or [], allowed_types),
+                "left": _normalize_blocks(left or [], allowed_types),
                 "right": _normalize_blocks(right or [], allowed_types),
             }
             if isinstance(b, dict):
@@ -12991,27 +14581,39 @@ def _normalize_blocks(raw_list, allowed_types=None):
                 # the new ones aren't explicitly set.
                 legacy_m = (b.get("margin") or "").strip().lower()
                 if legacy_m in _SPLIT_VALID_SPACING:
-                    if not gt: gt = legacy_m
-                    if not gb: gb = legacy_m
+                    if not gt:
+                        gt = legacy_m
+                    if not gb:
+                        gb = legacy_m
 
-                if w in _SPLIT_VALID_WIDTHS:  norm["width"] = w
-                if p in _SPLIT_VALID_SPACING: norm["padding"] = p
-                if gt in _SPLIT_VALID_SPACING: norm["gap_top"] = gt
-                if gb in _SPLIT_VALID_SPACING: norm["gap_bottom"] = gb
-                if gp in _SPLIT_VALID_SPACING: norm["gap"] = gp
+                if w in _SPLIT_VALID_WIDTHS:
+                    norm["width"] = w
+                if p in _SPLIT_VALID_SPACING:
+                    norm["padding"] = p
+                if gt in _SPLIT_VALID_SPACING:
+                    norm["gap_top"] = gt
+                if gb in _SPLIT_VALID_SPACING:
+                    norm["gap_bottom"] = gb
+                if gp in _SPLIT_VALID_SPACING:
+                    norm["gap"] = gp
                 for pk in ("pad_left_pct", "pad_right_pct"):
                     try:
                         n = int(b.get(pk) or 0)
                     except (TypeError, ValueError):
                         n = 0
                     n = max(0, min(50, n))
-                    if n: norm[pk] = n
-                if bg and _SPLIT_HEX_RE.match(bg): norm["bg_color"] = bg
+                    if n:
+                        norm[pk] = n
+                if bg and _SPLIT_HEX_RE.match(bg):
+                    norm["bg_color"] = bg
                 bg_l = (b.get("bg_color_left") or "").strip()
                 bg_r = (b.get("bg_color_right") or "").strip()
-                if bg_l and _SPLIT_HEX_RE.match(bg_l): norm["bg_color_left"] = bg_l
-                if bg_r and _SPLIT_HEX_RE.match(bg_r): norm["bg_color_right"] = bg_r
-                if b.get("bg_dark_mode"): norm["bg_dark_mode"] = True
+                if bg_l and _SPLIT_HEX_RE.match(bg_l):
+                    norm["bg_color_left"] = bg_l
+                if bg_r and _SPLIT_HEX_RE.match(bg_r):
+                    norm["bg_color_right"] = bg_r
+                if b.get("bg_dark_mode"):
+                    norm["bg_dark_mode"] = True
             out.append(norm)
         elif t == "container":
             # Container blocks recurse into a `blocks` array — same
@@ -13030,6 +14632,7 @@ def _normalize_blocks(raw_list, allowed_types=None):
             # JSON can never carry an unknown overlay key or invalid
             # hex colour.
             from . import dynbg as _dynbg
+
             if isinstance(b, dict):
                 _bk = _dynbg.normalize(b.get("bg_dynamic_key"))
                 if _bk:
@@ -13043,14 +14646,17 @@ def _normalize_blocks(raw_list, allowed_types=None):
                 _bsc = _dynbg.normalize_scope(b.get("bg_dynbg_overlay_scope"))
                 if _bsc and _bsc != "all":
                     cont["bg_dynbg_overlay_scope"] = _bsc
-                _bsz = _dynbg.normalize_float(b.get("bg_dynbg_overlay_size"),
-                                                _dynbg.NOISE_SIZE_MIN,
-                                                _dynbg.NOISE_SIZE_MAX, None)
+                _bsz = _dynbg.normalize_float(
+                    b.get("bg_dynbg_overlay_size"), _dynbg.NOISE_SIZE_MIN, _dynbg.NOISE_SIZE_MAX, None
+                )
                 if _bsz is not None and abs(_bsz - _dynbg.NOISE_SIZE_DEFAULT) > 1e-6:
                     cont["bg_dynbg_overlay_size"] = round(_bsz, 3)
-                _bin = _dynbg.normalize_float(b.get("bg_dynbg_overlay_intensity"),
-                                                _dynbg.NOISE_INTENSITY_MIN,
-                                                _dynbg.NOISE_INTENSITY_MAX, None)
+                _bin = _dynbg.normalize_float(
+                    b.get("bg_dynbg_overlay_intensity"),
+                    _dynbg.NOISE_INTENSITY_MIN,
+                    _dynbg.NOISE_INTENSITY_MAX,
+                    None,
+                )
                 if _bin is not None and abs(_bin - _dynbg.NOISE_INTENSITY_DEFAULT) > 1e-6:
                     cont["bg_dynbg_overlay_intensity"] = round(_bin, 4)
                 if b.get("bg_dynbg_randomize"):
@@ -13071,6 +14677,7 @@ def frontend_custom_layout_save():
     future structural layout). Defaults to 'homepage' for backwards
     compat with existing builder calls."""
     import json as _json
+
     payload = request.get_json(silent=True) or {}
     kind = (payload.get("kind") or "homepage").strip().lower()
     if kind == "footer":
@@ -13078,8 +14685,7 @@ def frontend_custom_layout_save():
     elif kind == "homepage":
         blocks = _normalize_blocks(payload.get("blocks") or [])
     elif kind == "page":
-        blocks = _normalize_blocks(payload.get("blocks") or [],
-                                    allowed_types=_PAGE_LAYOUT_BLOCK_TYPES)
+        blocks = _normalize_blocks(payload.get("blocks") or [], allowed_types=_PAGE_LAYOUT_BLOCK_TYPES)
     else:
         return jsonify(ok=False, error=f"Unknown layout kind: {kind}"), 400
     if not blocks:
@@ -13093,10 +14699,12 @@ def frontend_custom_layout_save():
         i += 1
         candidate = f"{base}-{i}"
     row = CustomLayout(
-        key=candidate, name=raw_name,
-        description=f"Custom layout · {len(blocks)} block{'' if len(blocks)==1 else 's'}",
+        key=candidate,
+        name=raw_name,
+        description=f"Custom layout · {len(blocks)} block{'' if len(blocks) == 1 else 's'}",
         blocks_json=_json.dumps(blocks),
-        kind=kind, is_prebuilt=False,
+        kind=kind,
+        is_prebuilt=False,
     )
     db.session.add(row)
     db.session.commit()
@@ -13111,6 +14719,7 @@ def frontend_custom_layout_update(key):
     using "Custom layout" in the picker but not edit the originals.
     Dispatches to the right block-type validator based on row.kind."""
     import json as _json
+
     row = CustomLayout.query.filter_by(key=key).first() or abort(404)
     if row.is_prebuilt:
         return jsonify(ok=False, error="Built-in layouts can't be edited"), 400
@@ -13118,15 +14727,14 @@ def frontend_custom_layout_update(key):
     if row.kind == "footer":
         blocks = _normalize_footer_blocks(payload.get("blocks") or [])
     elif row.kind == "page":
-        blocks = _normalize_blocks(payload.get("blocks") or [],
-                                    allowed_types=_PAGE_LAYOUT_BLOCK_TYPES)
+        blocks = _normalize_blocks(payload.get("blocks") or [], allowed_types=_PAGE_LAYOUT_BLOCK_TYPES)
     else:
         blocks = _normalize_blocks(payload.get("blocks") or [])
     if not blocks:
         return jsonify(ok=False, error="At least one block is required"), 400
     raw_name = (payload.get("name") or "").strip()[:120] or row.name
     row.name = raw_name
-    row.description = f"Custom layout · {len(blocks)} block{'' if len(blocks)==1 else 's'}"
+    row.description = f"Custom layout · {len(blocks)} block{'' if len(blocks) == 1 else 's'}"
     row.blocks_json = _json.dumps(blocks)
     db.session.commit()
     return jsonify(ok=True, key=row.key, name=row.name)
@@ -13173,12 +14781,19 @@ def frontend_theme_save():
     only appearance fields are touched — page/popup ``blocks_json`` and footer
     content are never changed.
     """
-    from .frontend import (THEMES, THEME_DEFAULT_MODE,
-                           FOOTER_TEMPLATES, HOMEPAGE_TEMPLATES,
-                           load_theme_states, save_theme_states,
-                           snapshot_theme_state, apply_theme_state,
-                           reset_theme_state)
+    from .frontend import (
+        FOOTER_TEMPLATES,
+        HOMEPAGE_TEMPLATES,
+        THEME_DEFAULT_MODE,
+        THEMES,
+        apply_theme_state,
+        load_theme_states,
+        reset_theme_state,
+        save_theme_states,
+        snapshot_theme_state,
+    )
     from .models import CustomLayout
+
     s = _get_site_setting()
     cur = s.frontend_theme or "classic"
     key = (request.form.get("frontend_theme") or "").strip()
@@ -13188,7 +14803,7 @@ def frontend_theme_save():
     if restore_mode not in ("last", "default"):
         restore_mode = "last"
     states = load_theme_states(s)
-    switching = (key != cur)
+    switching = key != cur
 
     # Always remember the theme we're leaving (and capture the very first
     # theme we touch) so a "Return to last saved state" later has something
@@ -13201,11 +14816,13 @@ def frontend_theme_save():
         s.frontend_header_template = key
         s.frontend_megamenu_template = key
         footer_keys = {t["key"] for t in FOOTER_TEMPLATES} | {
-            cl.key for cl in CustomLayout.query.filter_by(kind="footer").all()}
+            cl.key for cl in CustomLayout.query.filter_by(kind="footer").all()
+        }
         if key in footer_keys:
             s.frontend_footer_template = key
         homepage_keys = {t["key"] for t in HOMEPAGE_TEMPLATES} | {
-            cl.key for cl in CustomLayout.query.filter_by(kind="homepage").all()}
+            cl.key for cl in CustomLayout.query.filter_by(kind="homepage").all()
+        }
         if key in homepage_keys:
             s.frontend_homepage_template = key
         if key in THEME_DEFAULT_MODE:
@@ -13234,9 +14851,15 @@ def frontend_pages():
     """Every page, the homepage first, as cards or a list; each opens the
     page editor, where the selector menu moves between pages."""
     from .content_index import page_groups
+
     s = _get_site_setting()
-    return render_template("frontend_content_index.html", site=s, kind="page",
-                           groups=page_groups(s), page_layouts=_page_layouts_for_picker())
+    return render_template(
+        "frontend_content_index.html",
+        site=s,
+        kind="page",
+        groups=page_groups(s),
+        page_layouts=_page_layouts_for_picker(),
+    )
 
 
 # Block catalog for the page-layout drag-and-drop builder. Lists every
@@ -13244,85 +14867,130 @@ def frontend_pages():
 # 1:1 to the JS BlockEditor's BLOCK_TYPES, plus icon strings drawn from
 # the same Lucide set the rest of the admin uses.
 _PAGE_BLOCK_CATALOG = [
-    {"key": "split",     "name": "Two-panel row",
-     "icon": "columns",
-     "desc": "Side-by-side layout with two drop zones — the page applies it as a real two-column container."},
-    {"key": "split3",    "name": "Three-panel row",
-     "icon": "layout-grid",
-     "desc": "Three-column layout with three drop zones — equal-width grid container with three inner containers ready for content."},
-    {"key": "container", "name": "Container",
-     "icon": "layout-grid",
-     "desc": "Nested layout primitive — flex/grid, padding, gap, background, border, hover. Drop other blocks inside."},
-    {"key": "toc_sidebar", "name": "Wiki sidebar",
-     "icon": "panel-left",
-     "desc": "Sticky 'On this page' table of contents built from the page's heading blocks. Place inside a column to get a wiki-style sidebar."},
-    {"key": "heading",   "name": "Heading",
-     "icon": "heading",
-     "desc": "Section heading (H2-H5)."},
-    {"key": "paragraph", "name": "Text",
-     "icon": "type",
-     "desc": "Markdown paragraph or rich-text block."},
-    {"key": "image",     "name": "Image",
-     "icon": "image",
-     "desc": "Image with alt text + optional caption."},
-    {"key": "icon",      "name": "Icon",
-     "icon": "star",
-     "desc": "Single Lucide / custom icon with size, colour, dark-mode colour, alignment, and optional click-through link."},
-    {"key": "button",    "name": "Button",
-     "icon": "mouse-pointer-click",
-     "desc": "Primary, secondary, or fully-custom CTA button."},
-    {"key": "list",      "name": "List",
-     "icon": "list",
-     "desc": "Bulleted / numbered list — renders as numbered step cards in showcase layouts."},
-    {"key": "callout",   "name": "Callout",
-     "icon": "alert-triangle",
-     "desc": "Info / warn / danger / success callout box."},
-    {"key": "video",     "name": "Video",
-     "icon": "video",
-     "desc": "HTML5 video with optional poster."},
-    {"key": "lottie",    "name": "Lottie animation",
-     "icon": "sparkles",
-     "desc": "Embed a Bodymovin / Lottie JSON animation. Loops, autoplays, and scales to its column."},
-    {"key": "intergroup_member", "name": "Intergroup Member",
-     "icon": "users",
-     "desc": "Render a single officer's contact info (position, name, phone, email). Pulls live from Settings → Global → Intergroup Officers."},
-    {"key": "intergroup_member_roster", "name": "Officer Roster",
-     "icon": "users",
-     "desc": "Loop every Intergroup Officer into a 2- or 3-column card grid. Toggle which fields to show; editing a row in Settings → Global propagates everywhere."},
-    {"key": "library",   "name": "Library",
-     "icon": "book-open",
-     "desc": "Render any Library's items in your chosen style (bulleted list, plain list, or card grid). Pick the whole library or hand-select specific items."},
-    {"key": "code",      "name": "Code",
-     "icon": "code",
-     "desc": "Monospace code block with optional language hint."},
-    {"key": "separator", "name": "Divider",
-     "icon": "minus",
-     "desc": "Horizontal hairline separator."},
-    {"key": "hero", "name": "Hero",
-     "icon": "image",
-     "desc": "Embed the site-wide hero (heading, subheading, CTA buttons, background style). Pulls live from Settings → Frontend → Hero so every page using the block stays in sync."},
-    {"key": "meetings", "name": "Meetings list",
-     "icon": "calendar-clock",
-     "desc": "Live list of meetings filtered by your choice of window (today, next 24h, this week, all). Same configurable card grid the homepage uses."},
-    {"key": "events", "name": "Upcoming events",
-     "icon": "calendar",
-     "desc": "Upcoming-events list pulled from the Posts module. Same configurable list block the homepage uses."},
-    {"key": "features", "name": "Features",
-     "icon": "layout-grid",
-     "desc": "Up to six clickable cards with icon, title, and Markdown body. Same configurable cards grid the homepage 'Features' section uses."},
-    {"key": "faq", "name": "FAQ",
-     "icon": "help-circle",
-     "desc": "Up to twenty accordion items with optional per-question icon. Markdown answers, drag-to-reorder. Same accordion the homepage FAQ section uses."},
+    {
+        "key": "split",
+        "name": "Two-panel row",
+        "icon": "columns",
+        "desc": "Side-by-side layout with two drop zones — the page applies it as a real two-column container.",
+    },
+    {
+        "key": "split3",
+        "name": "Three-panel row",
+        "icon": "layout-grid",
+        "desc": "Three-column layout with three drop zones — equal-width grid container with three inner containers ready for content.",
+    },
+    {
+        "key": "container",
+        "name": "Container",
+        "icon": "layout-grid",
+        "desc": "Nested layout primitive — flex/grid, padding, gap, background, border, hover. Drop other blocks inside.",
+    },
+    {
+        "key": "toc_sidebar",
+        "name": "Wiki sidebar",
+        "icon": "panel-left",
+        "desc": "Sticky 'On this page' table of contents built from the page's heading blocks. Place inside a column to get a wiki-style sidebar.",
+    },
+    {"key": "heading", "name": "Heading", "icon": "heading", "desc": "Section heading (H2-H5)."},
+    {"key": "paragraph", "name": "Text", "icon": "type", "desc": "Markdown paragraph or rich-text block."},
+    {"key": "image", "name": "Image", "icon": "image", "desc": "Image with alt text + optional caption."},
+    {
+        "key": "icon",
+        "name": "Icon",
+        "icon": "star",
+        "desc": "Single Lucide / custom icon with size, colour, dark-mode colour, alignment, and optional click-through link.",
+    },
+    {
+        "key": "button",
+        "name": "Button",
+        "icon": "mouse-pointer-click",
+        "desc": "Primary, secondary, or fully-custom CTA button.",
+    },
+    {
+        "key": "list",
+        "name": "List",
+        "icon": "list",
+        "desc": "Bulleted / numbered list — renders as numbered step cards in showcase layouts.",
+    },
+    {
+        "key": "callout",
+        "name": "Callout",
+        "icon": "alert-triangle",
+        "desc": "Info / warn / danger / success callout box.",
+    },
+    {"key": "video", "name": "Video", "icon": "video", "desc": "HTML5 video with optional poster."},
+    {
+        "key": "lottie",
+        "name": "Lottie animation",
+        "icon": "sparkles",
+        "desc": "Embed a Bodymovin / Lottie JSON animation. Loops, autoplays, and scales to its column.",
+    },
+    {
+        "key": "intergroup_member",
+        "name": "Intergroup Member",
+        "icon": "users",
+        "desc": "Render a single officer's contact info (position, name, phone, email). Pulls live from Settings → Global → Intergroup Officers.",
+    },
+    {
+        "key": "intergroup_member_roster",
+        "name": "Officer Roster",
+        "icon": "users",
+        "desc": "Loop every Intergroup Officer into a 2- or 3-column card grid. Toggle which fields to show; editing a row in Settings → Global propagates everywhere.",
+    },
+    {
+        "key": "library",
+        "name": "Library",
+        "icon": "book-open",
+        "desc": "Render any Library's items in your chosen style (bulleted list, plain list, or card grid). Pick the whole library or hand-select specific items.",
+    },
+    {
+        "key": "code",
+        "name": "Code",
+        "icon": "code",
+        "desc": "Monospace code block with optional language hint.",
+    },
+    {"key": "separator", "name": "Divider", "icon": "minus", "desc": "Horizontal hairline separator."},
+    {
+        "key": "hero",
+        "name": "Hero",
+        "icon": "image",
+        "desc": "Embed the site-wide hero (heading, subheading, CTA buttons, background style). Pulls live from Settings → Frontend → Hero so every page using the block stays in sync.",
+    },
+    {
+        "key": "meetings",
+        "name": "Meetings list",
+        "icon": "calendar-clock",
+        "desc": "Live list of meetings filtered by your choice of window (today, next 24h, this week, all). Same configurable card grid the homepage uses.",
+    },
+    {
+        "key": "events",
+        "name": "Upcoming events",
+        "icon": "calendar",
+        "desc": "Upcoming-events list pulled from the Posts module. Same configurable list block the homepage uses.",
+    },
+    {
+        "key": "features",
+        "name": "Features",
+        "icon": "layout-grid",
+        "desc": "Up to six clickable cards with icon, title, and Markdown body. Same configurable cards grid the homepage 'Features' section uses.",
+    },
+    {
+        "key": "faq",
+        "name": "FAQ",
+        "icon": "help-circle",
+        "desc": "Up to twenty accordion items with optional per-question icon. Markdown answers, drag-to-reorder. Same accordion the homepage FAQ section uses.",
+    },
 ]
 
 
 def _page_layouts_for_picker():
     """Return all page layout rows ordered presets-first-then-custom,
     matching the homepage / footer pickers' sort order."""
-    return (CustomLayout.query
-            .filter_by(kind="page")
-            .order_by(CustomLayout.is_prebuilt.desc(), CustomLayout.created_at)
-            .all())
+    return (
+        CustomLayout.query.filter_by(kind="page")
+        .order_by(CustomLayout.is_prebuilt.desc(), CustomLayout.created_at)
+        .all()
+    )
 
 
 def _page_active_layout(page, layouts):
@@ -13362,7 +15030,7 @@ def _layout_section_shape(sections):
     and titled sections — only the layout-stamped UNTITLED sections
     contribute, since those are what the layout owns."""
     out = []
-    for s in (sections or []):
+    for s in sections or []:
         if not isinstance(s, dict):
             continue
         if s.get("_orphans"):
@@ -13385,7 +15053,9 @@ def _page_is_customized(page, active_layout):
     if not page or not page.layout_key or page.layout_key == "custom":
         return False
     import json as _json
+
     from .builder.legacy import sections_of
+
     page_sections = sections_of(page.blocks_json or "[]")
     try:
         preset_entries = _json.loads(active_layout.blocks_json or "[]") or []
@@ -13426,7 +15096,9 @@ def frontend_page_create():
     settings editor lives there — this endpoint deliberately accepts
     only the minimum fields needed to mint the row."""
     import json as _json
+
     from .models import Page
+
     title = (request.form.get("title") or "").strip()
     if not title:
         flash("Page title required", "danger")
@@ -13453,9 +15125,13 @@ def frontend_page_create():
             for entry in preset:
                 b = _instantiate_preset_entry(entry)
                 if b:
-                    shell_sections.append({
-                        "id": _uuid_short(), "title": "", "blocks": [b],
-                    })
+                    shell_sections.append(
+                        {
+                            "id": _uuid_short(),
+                            "title": "",
+                            "blocks": [b],
+                        }
+                    )
             blocks_payload = _json.dumps(shell_sections or [])
 
     # Slug uniqueness — shared with the save + rename routes, so the
@@ -13471,9 +15147,15 @@ def frontend_page_create():
         raw_status = "draft"
     is_published = raw_status in ("published", "private")
     is_private = raw_status == "private"
-    page = Page(title=title, slug=slug, layout_key=raw_key,
-                blocks_json=blocks_payload, template="standard",
-                is_published=is_published, is_private=is_private)
+    page = Page(
+        title=title,
+        slug=slug,
+        layout_key=raw_key,
+        blocks_json=blocks_payload,
+        template="standard",
+        is_published=is_published,
+        is_private=is_private,
+    )
     db.session.add(page)
     db.session.commit()
     # A new page opens in the builder, where its blocks are made.
@@ -13484,7 +15166,9 @@ def frontend_page_create():
 @admin_required
 def frontend_page_edit(page_id):
     import json as _json
+
     from .models import Page
+
     s = _get_site_setting()
     page = Page.query.get_or_404(page_id)
     layouts = _page_layouts_for_picker()
@@ -13506,30 +15190,38 @@ def frontend_page_edit(page_id):
             db.session.expunge(page)
             for key, val in draft_data.items():
                 if hasattr(page, key):
-                    try: setattr(page, key, val)
-                    except Exception: pass
+                    try:
+                        setattr(page, key, val)
+                    except Exception:
+                        pass
             draft_active = True
     active_layout = _page_active_layout(page, layouts)
     if page and page.id != s.homepage_page_id:
         session["fe_last_page"] = page.id
     from .builder.legacy import dump_sections
+
     # The content as a list of sections (app/builder/legacy.py): what the
     # MCP tools read and write; the builder writes its tree here instead.
-    return render_template("frontend_page_edit.html", site=s, page=page,
-                           picker_groups=_picker_pages(page.id if page else None),
-                           blocks_json=dump_sections(page.blocks_json or "[]"),
-                           page_layouts=layouts,
-                           active_layout=active_layout,
-                           active_layout_key=(page.layout_key or "custom"),
-                           active_layout_customized=_page_is_customized(page, active_layout),
-                           page_block_catalog=_PAGE_BLOCK_CATALOG,
-                           draft_active=draft_active,
-                           draft_saved_at=draft_saved_at,
-                           site_px=_site_px(s))
+    return render_template(
+        "frontend_page_edit.html",
+        site=s,
+        page=page,
+        picker_groups=_picker_pages(page.id if page else None),
+        blocks_json=dump_sections(page.blocks_json or "[]"),
+        page_layouts=layouts,
+        active_layout=active_layout,
+        active_layout_key=(page.layout_key or "custom"),
+        active_layout_customized=_page_is_customized(page, active_layout),
+        page_block_catalog=_PAGE_BLOCK_CATALOG,
+        draft_active=draft_active,
+        draft_saved_at=draft_saved_at,
+        site_px=_site_px(s),
+    )
 
 
 def _site_px(s):
     from .widths import site_container_max
+
     return site_container_max(s)
 
 
@@ -13542,7 +15234,9 @@ def frontend_page_layout_save(page_id):
     into a pre-shaped editor; selecting 'custom' just records the key
     without touching content."""
     import json as _json
+
     from .models import Page
+
     page = Page.query.get_or_404(page_id)
     raw_key = (request.form.get("layout_key") or "").strip()
     if not raw_key:
@@ -13584,9 +15278,13 @@ def frontend_page_layout_save(page_id):
             for entry in preset:
                 b = _instantiate_preset_entry(entry)
                 if b:
-                    shell_sections.append({
-                        "id": _uuid_short(), "title": "", "blocks": [b],
-                    })
+                    shell_sections.append(
+                        {
+                            "id": _uuid_short(),
+                            "title": "",
+                            "blocks": [b],
+                        }
+                    )
             # A published page's draft (when it has one) is what the
             # editor shows, so the layout is applied to that.
             _draft = None
@@ -13599,11 +15297,11 @@ def frontend_page_layout_save(page_id):
             # Either shape: a tree from the builder reads as its sections
             # (builder elements included) and goes back as a list.
             from .builder.legacy import sections_of
+
             existing_sections = sections_of(_base)
             existing_sections = [s for s in existing_sections if isinstance(s, dict)]
             preserved_titled = [
-                s for s in existing_sections
-                if (s.get("title") or "").strip() and not s.get("_orphans")
+                s for s in existing_sections if (s.get("title") or "").strip() and not s.get("_orphans")
             ]
             # Existing orphan bin survives across layout switches — its
             # blocks get merged into the new bin alongside whatever the
@@ -13623,31 +15321,37 @@ def frontend_page_layout_save(page_id):
                 # are essentially-empty placeholders (no children, no
                 # text content) are dropped silently; everything else
                 # comes along.
-                for b in (s.get("blocks") or []):
+                for b in s.get("blocks") or []:
                     if _block_has_content(b):
                         displaced.append(b)
             orphan_blocks = existing_orphans + displaced
             new_sections = list(shell_sections) + preserved_titled
             if orphan_blocks:
-                new_sections.append({
-                    "id": _uuid_short(),
-                    "title": "Unplaced blocks",
-                    "_orphans": True,
-                    "blocks": orphan_blocks,
-                })
+                new_sections.append(
+                    {
+                        "id": _uuid_short(),
+                        "title": "Unplaced blocks",
+                        "_orphans": True,
+                        "blocks": orphan_blocks,
+                    }
+                )
             if not new_sections:
                 new_sections = [{"id": _uuid_short(), "title": "", "blocks": []}]
             if page.is_published:
                 # Staged, like any other edit to a published page: the
                 # live page changes when the draft is published.
                 from datetime import datetime as _dt_now
+
                 _draft = _draft or {}
                 _draft["blocks_json"] = _json.dumps(new_sections)
                 page.draft_json = _json.dumps(_draft)
                 page.draft_saved_at = _dt_now.utcnow()
                 _record_page_revision(page, "draft", _draft)
                 db.session.commit()
-                flash(f"Layout “{raw_key}” applied to the draft. The live page changes when you publish.", "success")
+                flash(
+                    f"Layout “{raw_key}” applied to the draft. The live page changes when you publish.",
+                    "success",
+                )
                 return redirect(url_for("main.frontend_page_edit", page_id=page.id))
             page.blocks_json = _json.dumps(new_sections)
     db.session.commit()
@@ -13684,14 +15388,12 @@ def _block_has_content(b):
     if t == "code":
         return bool((d.get("code") or "").strip())
     if t == "callout":
-        return bool((d.get("md") or "").strip()
-                    or (d.get("title") or "").strip())
+        return bool((d.get("md") or "").strip() or (d.get("title") or "").strip())
     if t == "list":
         items = [i for i in (d.get("items") or []) if (i or "").strip()]
         return bool(items)
     if t == "button":
-        return bool((d.get("url") or "").strip()
-                    or (d.get("label") or "").strip() != "Click here")
+        return bool((d.get("url") or "").strip() or (d.get("label") or "").strip() != "Click here")
     if t == "toc_sidebar":
         # Sidebar is structural — useful enough to preserve.
         return True
@@ -13728,6 +15430,7 @@ def _instantiate_preset_entry(entry):
     # don't fight the recursion logic below for container-style entries.
     overrides = {k: v for k, v in overrides.items() if k != "blocks"}
     if t == "split":
+
         def _panel(items, panel_overrides=None):
             inner = _blank_page_block("container")
             inner["data"]["padding"] = "0"
@@ -13735,13 +15438,12 @@ def _instantiate_preset_entry(entry):
             inner["data"]["max_width"] = 0
             inner["data"]["width_mode"] = "full"
             if isinstance(panel_overrides, dict):
-                inner["data"].update({k: v for k, v in panel_overrides.items()
-                                       if k != "blocks"})
+                inner["data"].update({k: v for k, v in panel_overrides.items() if k != "blocks"})
             inner["data"]["blocks"] = [
-                ib for ib in (_instantiate_preset_entry(c) for c in (items or []))
-                if ib
+                ib for ib in (_instantiate_preset_entry(c) for c in (items or [])) if ib
             ]
             return inner
+
         outer = _blank_page_block("container")
         outer["data"]["display"] = "grid"
         outer["data"]["grid_columns"] = "1fr 1fr"
@@ -13764,8 +15466,7 @@ def _instantiate_preset_entry(entry):
         block["data"].update(overrides)
         children = entry.get("blocks") if isinstance(entry, dict) else None
         block["data"]["blocks"] = [
-            ib for ib in (_instantiate_preset_entry(c) for c in (children or []))
-            if ib
+            ib for ib in (_instantiate_preset_entry(c) for c in (children or [])) if ib
         ]
         return block
     # Leaf type — merge overrides on top of the blank defaults so
@@ -13778,6 +15479,7 @@ def _instantiate_preset_entry(entry):
 
 def _uuid_short():
     from uuid import uuid4
+
     return uuid4().hex[:8]
 
 
@@ -13807,10 +15509,16 @@ def _blank_page_block(t):
     TYPO_DARK = {"color_dark": "", "color_dark_mode": "same"}
     DEFAULTS = {
         "paragraph": {"md": "", **TYPO_DARK},
-        "heading":   {"level": 3, "text": "", **TYPO_DARK},
-        "image":     {"src": "", "alt": "", "caption": "",
-                       "max_width_pct": 100, "align": "",
-                       "caption_color": "", "caption_size": ""},
+        "heading": {"level": 3, "text": "", **TYPO_DARK},
+        "image": {
+            "src": "",
+            "alt": "",
+            "caption": "",
+            "max_width_pct": 100,
+            "align": "",
+            "caption_color": "",
+            "caption_size": "",
+        },
         # Icon block — `name` is an icon ref accepted by the `icon()`
         # Jinja helper (Lucide name like "heart" or `custom:<id>` for
         # admin-uploaded icons). Size is rendered as `font-size` on the
@@ -13819,13 +15527,19 @@ def _blank_page_block(t):
         # as headings/paragraphs drives both modes. Align controls the
         # block's flex alignment within its parent. URL turns the icon
         # into a click-through link.
-        "icon":      {"name": "", "size": 32,
-                       "color": "", "color_dark": "", "color_dark_mode": "same",
-                       "align": "center",
-                       "url": "", "new_tab": False},
-        "video":     {"src": "", "poster": ""},
-        "code":      {"lang": "", "code": ""},
-        "callout":   {"variant": "info", "title": "", "md": ""},
+        "icon": {
+            "name": "",
+            "size": 32,
+            "color": "",
+            "color_dark": "",
+            "color_dark_mode": "same",
+            "align": "center",
+            "url": "",
+            "new_tab": False,
+        },
+        "video": {"src": "", "poster": ""},
+        "code": {"lang": "", "code": ""},
+        "callout": {"variant": "info", "title": "", "md": ""},
         # List block — `display_style` switches presentation (plain
         # ul/ol, numbered cards, checklist, arrows, inline pills).
         # When the admin picks 'cards', the `card_*` fields below
@@ -13833,30 +15547,45 @@ def _blank_page_block(t):
         # styles + CSS custom properties on `.fe-pp-steps` / `.fe-pp-
         # step` / `.fe-pp-step-num`. Empty strings = inherit the
         # default look (matches `.fe-meeting-card` chrome).
-        "list":      {
-            "ordered": False, "items": [""], "bullet_style": "",
+        "list": {
+            "ordered": False,
+            "items": [""],
+            "bullet_style": "",
             "display_style": "",  # '' | 'cards' | 'checklist' | 'arrows' | 'pills'
             # Card-only overrides (only applied when display_style='cards')
-            "card_bg": "", "card_bg_dark": "", "card_bg_dark_mode": "same",
-            "card_border_color": "", "card_border_color_dark": "",
+            "card_bg": "",
+            "card_bg_dark": "",
+            "card_bg_dark_mode": "same",
+            "card_border_color": "",
+            "card_border_color_dark": "",
             "card_border_color_dark_mode": "same",
-            "card_border_radius": "",     # CSS px / '' = default 16px
-            "card_padding": "",           # CSS shorthand / '' = default 18px 22px
-            "card_gap": "",               # CSS gap value / '' = default 14px
-            "card_shadow": "",            # '' | 'none' | 'sm' | 'md' | 'lg' | 'xl'
-            "card_hover_lift": True,      # bool toggle for translateY(-2px) + shadow on hover
-            "card_num_bg": "", "card_num_bg_dark": "",
+            "card_border_radius": "",  # CSS px / '' = default 16px
+            "card_padding": "",  # CSS shorthand / '' = default 18px 22px
+            "card_gap": "",  # CSS gap value / '' = default 14px
+            "card_shadow": "",  # '' | 'none' | 'sm' | 'md' | 'lg' | 'xl'
+            "card_hover_lift": True,  # bool toggle for translateY(-2px) + shadow on hover
+            "card_num_bg": "",
+            "card_num_bg_dark": "",
             "card_num_bg_dark_mode": "same",
-            "card_num_color": "", "card_num_color_dark": "",
+            "card_num_color": "",
+            "card_num_color_dark": "",
             "card_num_color_dark_mode": "same",
             **TYPO_DARK,
         },
         "separator": {},
-        "button":    {
-            "label": "Click here", "url": "", "align": "left",
-            "style": "primary", "new_tab": False,
-            "bg": "", "hover_bg": "", "text_color": "", "hover_text": "",
-            "border": "", "hover_border": "", "shadow": "",
+        "button": {
+            "label": "Click here",
+            "url": "",
+            "align": "left",
+            "style": "primary",
+            "new_tab": False,
+            "bg": "",
+            "hover_bg": "",
+            "text_color": "",
+            "hover_text": "",
+            "border": "",
+            "hover_border": "",
+            "shadow": "",
         },
         "container": {
             # Admin-only label surfaced in the page-edit structure tree
@@ -13864,24 +15593,37 @@ def _blank_page_block(t):
             # at a glance what a given container is for. Public render
             # ignores it.
             "label": "",
-            "display": "flex", "direction": "column",
-            "justify": "flex-start", "align": "stretch", "wrap": False,
+            "display": "flex",
+            "direction": "column",
+            "justify": "flex-start",
+            "align": "stretch",
+            "wrap": False,
             "grid_columns": "repeat(2, 1fr)",
-            "gap": "0", "padding": "0",
-            "width_mode": "full", "max_width": 0,
-            "bg_color": "", "bg_color_dark": "", "bg_color_dark_mode": "same",
-            "border_width": 0, "border_style": "solid",
-            "border_color": "", "border_color_dark": "", "border_color_dark_mode": "same",
-            "border_radius": 0, "shadow": "none",
-            "hover_bg_color": "", "hover_border_color": "",
-            "hover_shadow": "", "hover_lift": False,
+            "gap": "0",
+            "padding": "0",
+            "width_mode": "full",
+            "max_width": 0,
+            "bg_color": "",
+            "bg_color_dark": "",
+            "bg_color_dark_mode": "same",
+            "border_width": 0,
+            "border_style": "solid",
+            "border_color": "",
+            "border_color_dark": "",
+            "border_color_dark_mode": "same",
+            "border_radius": 0,
+            "shadow": "none",
+            "hover_bg_color": "",
+            "hover_border_color": "",
+            "hover_shadow": "",
+            "hover_lift": False,
             "blocks": [],
         },
         "toc_sidebar": {
             "title": "On this page",
-            "max_level": 3,           # include h2..h<max_level>
+            "max_level": 3,  # include h2..h<max_level>
             "sticky": True,
-            "sticky_offset": 96,      # px from top when sticky
+            "sticky_offset": 96,  # px from top when sticky
         },
         # Intergroup member block — references one officer row in the
         # IntergroupOfficer table by id. Public renderer looks up the
@@ -13920,10 +15662,10 @@ def _blank_page_block(t):
         # re-saving every page that references it.
         "library": {
             "library_id": 0,
-            "mode": "all",          # 'all' | 'granular'
+            "mode": "all",  # 'all' | 'granular'
             "item_ids": [],
-            "style": "cards",       # 'bulleted' | 'list' | 'cards'
-            "columns": 2,           # cards-only: 1 / 2 / 3
+            "style": "cards",  # 'bulleted' | 'list' | 'cards'
+            "columns": 2,  # cards-only: 1 / 2 / 3
             "gap": "1rem",
             "show_description": True,
             "show_thumbnails": True,
@@ -13963,6 +15705,7 @@ def _blank_page_block(t):
 
 def _slugify_page(value):
     import re as _re
+
     value = (value or "").strip().lower()
     value = _re.sub(r"[^a-z0-9]+", "-", value).strip("-")
     return value or "page"
@@ -13973,10 +15716,26 @@ def _slugify_page(value):
 # that mints or changes a Page.slug resolves through
 # `_unique_page_slug` below.
 _RESERVED_PAGE_SLUGS = {
-    "meetings", "meeting", "hyperlist", "submissionform",
-    "printlist", "library", "events", "archive", "announcements",
-    "announcement", "event", "api", "tspro", "static", "uploads",
-    "pub", "site-branding", "request-access", "contact", "siteindex",
+    "meetings",
+    "meeting",
+    "hyperlist",
+    "submissionform",
+    "printlist",
+    "library",
+    "events",
+    "archive",
+    "announcements",
+    "announcement",
+    "event",
+    "api",
+    "tspro",
+    "static",
+    "uploads",
+    "pub",
+    "site-branding",
+    "request-access",
+    "contact",
+    "siteindex",
 }
 
 
@@ -13990,12 +15749,12 @@ def _unique_page_slug(slug, exclude_id=None):
     flush would crash on them.
     """
     from .models import Page
+
     base = slug
     n = 2
     with db.session.no_autoflush:
         while True:
-            clash = Page.query.filter(Page.slug == slug,
-                                      Page.id != (exclude_id or -1)).first()
+            clash = Page.query.filter(Page.slug == slug, Page.id != (exclude_id or -1)).first()
             if not clash and slug not in _RESERVED_PAGE_SLUGS:
                 return slug
             slug = f"{base}-{n}"
@@ -14013,18 +15772,36 @@ PAGE_BG_EXTS = {"png", "jpg", "jpeg", "webp", "gif", "svg"}
 # here is the only step needed to extend revision coverage to new
 # fields.
 _PAGE_SNAPSHOT_FIELDS = (
-    "title", "slug", "template",
-    "is_published", "is_private",
+    "title",
+    "slug",
+    "template",
+    "is_published",
+    "is_private",
     "blocks_json",
-    "bg_mode", "bg_tile_scale", "bg_dynamic_key",
+    "bg_mode",
+    "bg_tile_scale",
+    "bg_dynamic_key",
     "bg_dynbg_config_json",
-    "bg_color", "bg_color_dark", "bg_color_dark_mode",
+    "bg_color",
+    "bg_color_dark",
+    "bg_color_dark_mode",
     "bg_image_filename",
-    "width_mode", "max_width", "full_padding_pct",
-    "pad_top", "pad_bottom", "pad_x", "section_gap", "block_margin_y",
-    "heading_color", "subheading_color",
-    "heading_font", "subheading_font", "heading_align",
-    "og_title", "og_description", "og_image_filename",
+    "width_mode",
+    "max_width",
+    "full_padding_pct",
+    "pad_top",
+    "pad_bottom",
+    "pad_x",
+    "section_gap",
+    "block_margin_y",
+    "heading_color",
+    "subheading_color",
+    "heading_font",
+    "subheading_font",
+    "heading_align",
+    "og_title",
+    "og_description",
+    "og_image_filename",
     "layout_key",
 )
 
@@ -14045,13 +15822,14 @@ def _record_page_revision(page, action, snapshot):
     in the same transaction so history doesn't grow without bound on a
     page edited many times a day."""
     import json as _json
+
     from .models import PageRevision
+
     rev = PageRevision(
         page_id=page.id,
         action=action,
         snapshot_json=_json.dumps(snapshot),
-        created_by_id=(current_user.id
-                       if current_user.is_authenticated else None),
+        created_by_id=(current_user.id if current_user.is_authenticated else None),
     )
     db.session.add(rev)
     # Trim — drop everything past the cap. Subquery picks the ids to
@@ -14059,11 +15837,12 @@ def _record_page_revision(page, action, snapshot):
     # The newly-added `rev` hasn't been flushed yet, so it can't be
     # selected here; that's fine because the new row never lands in
     # the "older than cap" bucket on the same insert.
-    overflow = (PageRevision.query
-                .filter_by(page_id=page.id)
-                .order_by(PageRevision.created_at.desc())
-                .offset(_PAGE_REVISION_LIMIT)
-                .all())
+    overflow = (
+        PageRevision.query.filter_by(page_id=page.id)
+        .order_by(PageRevision.created_at.desc())
+        .offset(_PAGE_REVISION_LIMIT)
+        .all()
+    )
     for r in overflow:
         db.session.delete(r)
 
@@ -14077,7 +15856,9 @@ def frontend_page_save():
     import json as _json
     import os as _os
     from uuid import uuid4 as _uuid4
+
     from .models import Page
+
     page_id = (request.form.get("page_id") or "").strip()
     title = (request.form.get("title") or "").strip()
     if not title:
@@ -14155,6 +15936,7 @@ def frontend_page_save():
         except (TypeError, ValueError):
             v = default
         return max(lo, min(hi, v))
+
     pad_top = _clamp_px("pad_top", 0, 400, 80)
     pad_bottom = _clamp_px("pad_bottom", 0, 400, 96)
     pad_x = _clamp_px("pad_x", 0, 200, 16)
@@ -14165,6 +15947,7 @@ def frontend_page_save():
     # alignment. Blank values clear the override and let the theme
     # take over.
     import re as _re_color
+
     _hex_re = _re_color.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
 
     def _norm_color(v):
@@ -14177,6 +15960,7 @@ def frontend_page_save():
         # token edit propagates everywhere the value is consumed.
         if v.startswith("token:"):
             from .design import DESIGN_FIELDS_BY_KEY as _DFK
+
             key = v[6:]
             f = _DFK.get(key)
             return ("token:" + key) if (f and f.get("kind") == "color") else None
@@ -14184,6 +15968,7 @@ def frontend_page_save():
 
     def _norm_font(v):
         from .fonts import font_by_key
+
         v = (v or "").strip()
         return v if v and font_by_key(v) else None
 
@@ -14192,16 +15977,18 @@ def frontend_page_save():
     # themselves. We only touch these page-level columns when the form
     # explicitly posts the field, so legacy values on existing pages
     # survive a save round-trip from the slimmed-down form.
-    has_heading_color    = "heading_color"    in request.form
+    has_heading_color = "heading_color" in request.form
     has_subheading_color = "subheading_color" in request.form
-    has_heading_font     = "heading_font"     in request.form
-    has_subheading_font  = "subheading_font"  in request.form
-    has_heading_align    = "heading_align"    in request.form
-    heading_color    = _norm_color(request.form.get("heading_color"))    if has_heading_color    else None
+    has_heading_font = "heading_font" in request.form
+    has_subheading_font = "subheading_font" in request.form
+    has_heading_align = "heading_align" in request.form
+    heading_color = _norm_color(request.form.get("heading_color")) if has_heading_color else None
     subheading_color = _norm_color(request.form.get("subheading_color")) if has_subheading_color else None
-    heading_font     = _norm_font(request.form.get("heading_font"))      if has_heading_font     else None
-    subheading_font  = _norm_font(request.form.get("subheading_font"))   if has_subheading_font  else None
-    heading_align    = (request.form.get("heading_align") or "auto").strip().lower() if has_heading_align else None
+    heading_font = _norm_font(request.form.get("heading_font")) if has_heading_font else None
+    subheading_font = _norm_font(request.form.get("subheading_font")) if has_subheading_font else None
+    heading_align = (
+        (request.form.get("heading_align") or "auto").strip().lower() if has_heading_align else None
+    )
     if has_heading_align and heading_align not in ("auto", "left", "center", "right"):
         heading_align = "auto"
 
@@ -14237,6 +16024,7 @@ def frontend_page_save():
     # the column references are deferred.
     if save_action == "draft":
         from . import dynbg as _dynbg
+
         # Background image — write to disk if uploaded, capture filename.
         # `bg_image_filename` only enters the snapshot when the admin
         # actually changed it (clear or upload), so a draft that only
@@ -14247,11 +16035,12 @@ def frontend_page_save():
             bg_filename_change = (True, None)
         bg_upload = request.files.get("bg_image")
         if bg_upload and bg_upload.filename:
-            ext = (bg_upload.filename.rsplit(".", 1)[-1].lower()
-                   if "." in bg_upload.filename else "")
+            ext = bg_upload.filename.rsplit(".", 1)[-1].lower() if "." in bg_upload.filename else ""
             if ext not in PAGE_BG_EXTS:
-                flash(f"Unsupported background type .{ext}. Allowed: "
-                      f"{', '.join(sorted(PAGE_BG_EXTS))}.", "danger")
+                flash(
+                    f"Unsupported background type .{ext}. Allowed: {', '.join(sorted(PAGE_BG_EXTS))}.",
+                    "danger",
+                )
                 return redirect(_safe_referrer() or url_for("main.frontend_pages"))
             safe = secure_filename(bg_upload.filename) or f"page-bg.{ext}"
             stored = f"{_uuid4().hex}_{safe}"
@@ -14274,20 +16063,28 @@ def frontend_page_save():
         bg_color_overrides = None
         if request.form.get("bg_color_present") == "1":
             import re as _bgc_re
+
             from .design import DESIGN_FIELDS_BY_KEY as _DFK
+
             _hex = _bgc_re.compile(r"^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$")
             _tok = _bgc_re.compile(r"^token:([a-z0-9_]+)$", _bgc_re.IGNORECASE)
+
             def _coerce_bg(v):
                 v = (v or "").strip()
-                if not v: return None
+                if not v:
+                    return None
                 m = _tok.match(v)
                 if m:
-                    key = m.group(1); f = _DFK.get(key)
-                    if f and f.get("kind") == "color": return "token:" + key
+                    key = m.group(1)
+                    f = _DFK.get(key)
+                    if f and f.get("kind") == "color":
+                        return "token:" + key
                     return None
                 return v if _hex.match(v) else None
+
             dm = (request.form.get("bg_color_dark_mode") or "same").strip().lower()
-            if dm not in ("same", "auto", "manual"): dm = "same"
+            if dm not in ("same", "auto", "manual"):
+                dm = "same"
             bg_color_overrides = {
                 "bg_color": _coerce_bg(request.form.get("bg_color")),
                 "bg_color_dark": _coerce_bg(request.form.get("bg_color_dark")),
@@ -14298,16 +16095,23 @@ def frontend_page_save():
         # `dict.get(key, page.<column>)` so absent keys fall through to
         # the published value.
         snapshot = {
-            "title": title, "slug": slug, "template": tmpl,
-            "is_published": is_published, "is_private": bool(is_private),
-            "bg_mode": bg_mode, "bg_tile_scale": bg_tile_scale,
+            "title": title,
+            "slug": slug,
+            "template": tmpl,
+            "is_published": is_published,
+            "is_private": bool(is_private),
+            "bg_mode": bg_mode,
+            "bg_tile_scale": bg_tile_scale,
             "bg_dynamic_key": _dynbg.normalize(request.form.get("bg_dynamic_key")),
-            "bg_dynbg_config_json": _dynbg_config_from_form(
-                request.form, "bg_dynbg_config_json"),
-            "width_mode": width_mode, "max_width": max_width,
+            "bg_dynbg_config_json": _dynbg_config_from_form(request.form, "bg_dynbg_config_json"),
+            "width_mode": width_mode,
+            "max_width": max_width,
             "full_padding_pct": full_padding_pct,
-            "pad_top": pad_top, "pad_bottom": pad_bottom, "pad_x": pad_x,
-            "section_gap": section_gap, "block_margin_y": block_margin_y,
+            "pad_top": pad_top,
+            "pad_bottom": pad_bottom,
+            "pad_x": pad_x,
+            "section_gap": section_gap,
+            "block_margin_y": block_margin_y,
         }
         if blocks_json_to_save is not None:
             snapshot["blocks_json"] = blocks_json_to_save
@@ -14315,19 +16119,23 @@ def frontend_page_save():
             snapshot["bg_image_filename"] = bg_filename_change[1]
         if bg_color_overrides is not None:
             snapshot.update(bg_color_overrides)
-        if has_heading_color:    snapshot["heading_color"]    = heading_color
-        if has_subheading_color: snapshot["subheading_color"] = subheading_color
-        if has_heading_font:     snapshot["heading_font"]     = heading_font
-        if has_subheading_font:  snapshot["subheading_font"]  = subheading_font
-        if has_heading_align:    snapshot["heading_align"]    = heading_align
+        if has_heading_color:
+            snapshot["heading_color"] = heading_color
+        if has_subheading_color:
+            snapshot["subheading_color"] = subheading_color
+        if has_heading_font:
+            snapshot["heading_font"] = heading_font
+        if has_subheading_font:
+            snapshot["subheading_font"] = subheading_font
+        if has_heading_align:
+            snapshot["heading_align"] = heading_align
         if request.form.get("og_present") == "1":
-            snapshot["og_title"] = (
-                (request.form.get("og_title") or "").strip()[:200] or None)
-            snapshot["og_description"] = (
-                (request.form.get("og_description") or "").strip() or None)
+            snapshot["og_title"] = (request.form.get("og_title") or "").strip()[:200] or None
+            snapshot["og_description"] = (request.form.get("og_description") or "").strip() or None
             if og_filename_change is not None:
                 snapshot["og_image_filename"] = og_filename_change[1]
         from datetime import datetime as _dt_now
+
         page.draft_json = _json.dumps(snapshot)
         page.draft_saved_at = _dt_now.utcnow()
         # The draft snapshot IS the saved state — record it on the
@@ -14366,10 +16174,13 @@ def frontend_page_save():
     # A new address for a page that was already public: send the old
     # address to it (as Rename does), and drop a redirect that would hide
     # the new one. The homepage lives at / and needs neither.
-    if (_old_slug and _old_slug != slug and page.is_published
-            and (_get_site_setting().homepage_page_id or 0) != page.id):
-        for _row in UrlRedirect.query.filter(
-                UrlRedirect.source_path.in_([f"/{slug}", f"/{slug}/"])).all():
+    if (
+        _old_slug
+        and _old_slug != slug
+        and page.is_published
+        and (_get_site_setting().homepage_page_id or 0) != page.id
+    ):
+        for _row in UrlRedirect.query.filter(UrlRedirect.source_path.in_([f"/{slug}", f"/{slug}/"])).all():
             db.session.delete(_row)
         _old_path = f"/{_old_slug}"
         _existing = UrlRedirect.query.filter(UrlRedirect.source_path == _old_path).first()
@@ -14389,8 +16200,9 @@ def frontend_page_save():
     if bg_upload and bg_upload.filename:
         ext = bg_upload.filename.rsplit(".", 1)[-1].lower() if "." in bg_upload.filename else ""
         if ext not in PAGE_BG_EXTS:
-            flash(f"Unsupported background type .{ext}. Allowed: {', '.join(sorted(PAGE_BG_EXTS))}.",
-                  "danger")
+            flash(
+                f"Unsupported background type .{ext}. Allowed: {', '.join(sorted(PAGE_BG_EXTS))}.", "danger"
+            )
             return redirect(_safe_referrer() or url_for("main.frontend_pages"))
         safe = secure_filename(bg_upload.filename) or f"page-bg.{ext}"
         stored = f"{_uuid4().hex}_{safe}"
@@ -14402,6 +16214,7 @@ def frontend_page_save():
     # Dynamic-background catalog key (None = no dynbg). Coerced through
     # the catalog so a tampered POST can only land on a known key.
     from . import dynbg as _dynbg
+
     page.bg_dynamic_key = _dynbg.normalize(request.form.get("bg_dynamic_key"))
     page.bg_dynbg_config_json = _dynbg_config_from_form(request.form, "bg_dynbg_config_json")
     # Background colour — accepts either a hex literal or a design-
@@ -14416,9 +16229,12 @@ def frontend_page_save():
     # POST can't wipe a previously-set value.
     if request.form.get("bg_color_present") == "1":
         import re as _bgc_re
+
         from .design import DESIGN_FIELDS_BY_KEY as _DFK
+
         _hex = _bgc_re.compile(r"^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$")
         _tok = _bgc_re.compile(r"^token:([a-z0-9_]+)$", _bgc_re.IGNORECASE)
+
         def _coerce_bg(v):
             v = (v or "").strip()
             if not v:
@@ -14431,6 +16247,7 @@ def frontend_page_save():
                     return "token:" + key
                 return None
             return v if _hex.match(v) else None
+
         bg_mode = (request.form.get("bg_color_dark_mode") or "same").strip().lower()
         if bg_mode not in ("same", "auto", "manual"):
             bg_mode = "same"
@@ -14445,11 +16262,16 @@ def frontend_page_save():
     page.pad_x = pad_x
     page.section_gap = section_gap
     page.block_margin_y = block_margin_y
-    if has_heading_color:    page.heading_color    = heading_color
-    if has_subheading_color: page.subheading_color = subheading_color
-    if has_heading_font:     page.heading_font     = heading_font
-    if has_subheading_font:  page.subheading_font  = subheading_font
-    if has_heading_align:    page.heading_align    = heading_align
+    if has_heading_color:
+        page.heading_color = heading_color
+    if has_subheading_color:
+        page.subheading_color = subheading_color
+    if has_heading_font:
+        page.heading_font = heading_font
+    if has_subheading_font:
+        page.subheading_font = subheading_font
+    if has_heading_align:
+        page.heading_align = heading_align
 
     # Per-page Open Graph overrides. Blank values clear the column so
     # the public render falls back to the site-wide frontend_og_*
@@ -14506,25 +16328,28 @@ def frontend_page_revisions(page_id):
     username so the modal can render a scannable list without doing
     extra round-trips."""
     from .models import Page, PageRevision
+
     page = Page.query.get_or_404(page_id)
-    revs = (PageRevision.query
-            .filter_by(page_id=page.id)
-            .order_by(PageRevision.created_at.desc())
-            .limit(_PAGE_REVISION_LIMIT)
-            .all())
+    revs = (
+        PageRevision.query.filter_by(page_id=page.id)
+        .order_by(PageRevision.created_at.desc())
+        .limit(_PAGE_REVISION_LIMIT)
+        .all()
+    )
     out = []
     for r in revs:
-        out.append({
-            "id": r.id,
-            "action": r.action,
-            "created_at": r.created_at.isoformat() if r.created_at else None,
-            "created_by": (r.user.username if r.user else None),
-        })
+        out.append(
+            {
+                "id": r.id,
+                "action": r.action,
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+                "created_by": (r.user.username if r.user else None),
+            }
+        )
     return jsonify({"revisions": out, "current_draft_active": bool(page.draft_json)})
 
 
-@bp.route("/frontend/pages/<int:page_id>/revisions/<int:rev_id>/restore",
-           methods=["POST"])
+@bp.route("/frontend/pages/<int:page_id>/revisions/<int:rev_id>/restore", methods=["POST"])
 @admin_required
 def frontend_page_revision_restore(page_id, rev_id):
     """Restore a past revision INTO the page's draft slot for review.
@@ -14535,7 +16360,9 @@ def frontend_page_revision_restore(page_id, rev_id):
     older revision a rollback was kicked off."""
     import json as _json
     from datetime import datetime as _dt_now
+
     from .models import Page, PageRevision
+
     page = Page.query.get_or_404(page_id)
     rev = PageRevision.query.get_or_404(rev_id)
     if rev.page_id != page.id:
@@ -14552,9 +16379,12 @@ def frontend_page_revision_restore(page_id, rev_id):
     page.draft_saved_at = _dt_now.utcnow()
     _record_page_revision(page, "draft", snapshot)
     db.session.commit()
-    flash(f"Restored revision from "
-          f"{rev.created_at.strftime('%b %d, %Y %I:%M %p')} UTC as a draft. "
-          f"Review and Publish to apply.", "success")
+    flash(
+        f"Restored revision from "
+        f"{rev.created_at.strftime('%b %d, %Y %I:%M %p')} UTC as a draft. "
+        f"Review and Publish to apply.",
+        "success",
+    )
     return redirect(url_for("main.frontend_page_edit", page_id=page.id))
 
 
@@ -14568,6 +16398,7 @@ def frontend_page_discard_draft(page_id):
     og images that only ever existed in the snapshot) are left on disk —
     the daily orphan-cleanup pass collects them."""
     from .models import Page
+
     page = Page.query.get_or_404(page_id)
     had_draft = page.draft_json is not None
     page.draft_json = None
@@ -14582,6 +16413,7 @@ def frontend_page_discard_draft(page_id):
 @admin_required
 def frontend_page_delete(page_id):
     from .models import Page
+
     page = Page.query.get_or_404(page_id)
     s = _get_site_setting()
     if s.homepage_page_id == page.id:
@@ -14621,6 +16453,7 @@ def frontend_page_status(page_id):
     the edit screen's status pills (Draft / Publish / Private) without
     requiring a full form round-trip through ``frontend_page_save``."""
     from .models import Page
+
     page = Page.query.get_or_404(page_id)
     status = (request.form.get("status") or "").strip().lower()
     if _get_site_setting().homepage_page_id == page.id and status != "published":
@@ -14631,8 +16464,7 @@ def frontend_page_status(page_id):
         return redirect(url_for("main.frontend_page_edit", page_id=page.id))
     db.session.commit()
     flash(f"Page “{page.title}” marked {status}", "success")
-    return redirect(_safe_referrer()
-                    or url_for("main.frontend_page_edit", page_id=page.id))
+    return redirect(_safe_referrer() or url_for("main.frontend_page_edit", page_id=page.id))
 
 
 @bp.route("/frontend/pages/<int:page_id>/set-homepage", methods=["POST"])
@@ -14645,6 +16477,7 @@ def frontend_page_set_homepage(page_id):
     (if any) is left in place as a regular content page; nothing about
     its row changes other than no longer being the homepage."""
     from .models import Page
+
     page = Page.query.get_or_404(page_id)
     if not page.is_published:
         # Make the page publishable in one step — admins shouldn't have
@@ -14656,8 +16489,7 @@ def frontend_page_set_homepage(page_id):
     s.homepage_page_id = page.id
     db.session.commit()
     flash(f"“{page.title}” is now the homepage", "success")
-    return redirect(_safe_referrer()
-                    or url_for("main.frontend_page_edit", page_id=page.id))
+    return redirect(_safe_referrer() or url_for("main.frontend_page_edit", page_id=page.id))
 
 
 # ── Popups ──────────────────────────────────────────────────────────
@@ -14673,8 +16505,17 @@ POPUP_HEIGHT_MODES = ("auto", "fixed")
 # meetings / events / features / faq) and the data-bound blocks stay
 # page-only, as they always were.
 _POPUP_ALLOWED_BLOCK_TYPES = [
-    "paragraph", "heading", "image", "button", "container",
-    "list", "callout", "code", "separator", "icon", "video",
+    "paragraph",
+    "heading",
+    "image",
+    "button",
+    "container",
+    "list",
+    "callout",
+    "code",
+    "separator",
+    "icon",
+    "video",
 ]
 
 # Reserved popup handles that would collide with the trigger JS / hash
@@ -14686,15 +16527,13 @@ def _popup_unique_name(name, exclude_id=None):
     """Resolve ``name`` to a slug that's unique across popups (and not in
     the reserved set), suffix-bumping (``-2``, ``-3``…) on collision."""
     from .models import Popup
+
     base = _slugify_page(name)
     candidate = base
     n = 2
     with db.session.no_autoflush:
         while True:
-            clash = (Popup.query
-                     .filter(Popup.name == candidate,
-                             Popup.id != (exclude_id or -1))
-                     .first())
+            clash = Popup.query.filter(Popup.name == candidate, Popup.id != (exclude_id or -1)).first()
             if not clash and candidate not in _POPUP_RESERVED_NAMES:
                 return candidate
             candidate = f"{base}-{n}"
@@ -14707,9 +16546,9 @@ def frontend_popups():
     """Every popup as cards or a list; each opens the popup editor, where
     the selector menu moves between popups."""
     from .content_index import popup_groups
+
     s = _get_site_setting()
-    return render_template("frontend_content_index.html", site=s, kind="popup",
-                           groups=popup_groups(s))
+    return render_template("frontend_content_index.html", site=s, kind="popup", groups=popup_groups(s))
 
 
 @bp.route("/frontend/popups/create", methods=["POST"])
@@ -14719,7 +16558,9 @@ def frontend_popup_create():
     + initial status) and drop straight into its editor. The full block
     + chrome editor lives on the edit screen."""
     import json as _json
+
     from .models import Popup
+
     title = (request.form.get("title") or "").strip()
     if not title:
         flash("Popup name required", "danger")
@@ -14741,14 +16582,19 @@ def frontend_popup_create():
 @admin_required
 def frontend_popup_edit(popup_id):
     from .models import Popup
+
     s = _get_site_setting()
     popup = Popup.query.get_or_404(popup_id)
     session["fe_last_popup"] = popup.id
     from .builder.legacy import dump_sections
-    return render_template("frontend_popup_edit.html", site=s, popup=popup,
-                           picker_groups=_picker_popups(popup.id),
-                           blocks_json=dump_sections(popup.blocks_json or "[]"),
-)
+
+    return render_template(
+        "frontend_popup_edit.html",
+        site=s,
+        popup=popup,
+        picker_groups=_picker_popups(popup.id),
+        blocks_json=dump_sections(popup.blocks_json or "[]"),
+    )
 
 
 @bp.route("/frontend/popups/save", methods=["POST"])
@@ -14760,7 +16606,9 @@ def frontend_popup_save():
     range."""
     import json as _json
     import re as _re
+
     from .models import Popup
+
     popup_id = (request.form.get("popup_id") or "").strip()
     title = (request.form.get("title") or "").strip()
     if not title:
@@ -14820,8 +16668,7 @@ def frontend_popup_save():
         db.session.add(popup)
 
     popup.title = title
-    popup.name = _popup_unique_name(request.form.get("name") or title,
-                                    exclude_id=popup.id)
+    popup.name = _popup_unique_name(request.form.get("name") or title, exclude_id=popup.id)
     if blocks_to_save is not None:
         popup.blocks_json = blocks_to_save
     elif popup.blocks_json is None:
@@ -14863,6 +16710,7 @@ def frontend_popup_save():
 @admin_required
 def frontend_popup_delete(popup_id):
     from .models import Popup
+
     popup = Popup.query.get_or_404(popup_id)
     title = popup.title
     db.session.delete(popup)
@@ -14888,12 +16736,16 @@ def _apply_footer_form(s, form, files):
     """Apply the Footer page's form to ``s``: layout choice, content, and
     the rows of a custom layout. The caller commits."""
     import json as _json
-    from .blocks import parse_footer, footer_content
+
+    from .blocks import footer_content, parse_footer
     from .frontend import FOOTER_TEMPLATES
+
     # Layout choice: a prebuilt key or a footer CustomLayout.
     key = (form.get("frontend_footer_template") or "").strip()
-    if key and (key in {t["key"] for t in FOOTER_TEMPLATES}
-                or CustomLayout.query.filter_by(key=key, kind="footer").first()):
+    if key and (
+        key in {t["key"] for t in FOOTER_TEMPLATES}
+        or CustomLayout.query.filter_by(key=key, kind="footer").first()
+    ):
         s.frontend_footer_template = key
     # Older posts (and the Design page before it moved) carried the
     # footer's size settings; they are only written when present.
@@ -14906,9 +16758,11 @@ def _apply_footer_form(s, form, files):
             s.frontend_brand_logo_filename = None
         upload = files.get("frontend_brand_logo") if files else None
         if upload and upload.filename:
-            from werkzeug.utils import secure_filename
-            from uuid import uuid4
             import os
+            from uuid import uuid4
+
+            from werkzeug.utils import secure_filename
+
             safe = secure_filename(upload.filename) or "brand-logo"
             stored = f"{uuid4().hex}_{safe}"
             upload.save(os.path.join(current_app.config["UPLOAD_FOLDER"], stored))
@@ -14932,7 +16786,8 @@ def _save_footer_size(s, form):
         return max(lo, min(v, hi))
 
     s.frontend_footer_width_mode = normalize_width_mode(
-        form.get("frontend_footer_width_mode"), s.frontend_footer_width_mode or "boxed")
+        form.get("frontend_footer_width_mode"), s.frontend_footer_width_mode or "boxed"
+    )
     s.frontend_footer_max_width = _int("frontend_footer_max_width", 600, 2400, 1160)
     s.frontend_footer_padding_pct = _int("frontend_footer_padding_pct", 0, 20, 5)
     s.frontend_footer_min_height_vh = _int("frontend_footer_min_height_vh", 0, 100, 0)
@@ -14943,7 +16798,9 @@ def _save_footer_appearance(s, form):
     """Design → Footer: size, the always-dark or follow-page mode, and the
     background (style, its settings, particles). The caller commits."""
     import json as _json
-    from .blocks import parse_footer_bg, footer_content
+
+    from .blocks import footer_content, parse_footer_bg
+
     _save_footer_size(s, form)
     mode = (form.get("frontend_footer_bg_mode") or "").strip().lower()
     if mode in ("light", "dark"):
@@ -14953,6 +16810,7 @@ def _save_footer_appearance(s, form):
         # The Dynamic style's picker posts the shared dynbg fields, which
         # only this module knows how to bundle.
         from . import dynbg as _dynbg
+
         bg["dynamic_key"] = _dynbg.normalize(form.get("footer_bg_dynamic_key"))
         bg["dynbg_config"] = _dynbg_config_from_form(form, "footer_bg_dynbg_config_json")
         content = footer_content(s)
@@ -14990,6 +16848,7 @@ def site_frontend_logo_png():
         # Best-effort one-time rasterization for older SVG uploads with no
         # twin on disk; a missing rasterizer just leaves no PNG → 404.
         from .svg_raster import svg_file_to_png
+
         svg_file_to_png(os.path.join(folder, fn), png_path, output_width=640)
     if os.path.isfile(png_path):
         return send_from_directory(folder, png)
@@ -15150,6 +17009,7 @@ def og_save():
 
 # --- Files ---
 
+
 @bp.route("/meetings/<slug>/files/new", methods=["GET", "POST"])
 @editor_required
 def file_new(slug):
@@ -15160,8 +17020,7 @@ def file_new(slug):
     if request.method == "POST":
         # public_visible is gated to admins + frontend editors. For other
         # users we ignore whatever the form says and force False on create.
-        _public = (request.form.get("public_visible") == "1"
-                   and current_user.can_edit_frontend())
+        _public = request.form.get("public_visible") == "1" and current_user.can_edit_frontend()
         f = MeetingFile(
             meeting_id=m.id,
             category=category,
@@ -15201,7 +17060,7 @@ def file_edit(fid):
         # other users' toggle in the UI is disabled, but we also enforce
         # server-side so a hand-crafted POST can't sneak through.
         if current_user.can_edit_frontend():
-            f.public_visible = (request.form.get("public_visible") == "1")
+            f.public_visible = request.form.get("public_visible") == "1"
         if f.category in ("readings", "scripts"):
             f.body = request.form.get("body", "").strip()
         _apply_file_upload(f, request.files.get("file"), request.form.get("media_id"))
@@ -15225,7 +17084,7 @@ def file_public_toggle(fid):
     if not current_user.can_edit_frontend():
         abort(403)
     f = db.session.get(MeetingFile, fid) or abort(404)
-    f.public_visible = (request.form.get("public_visible") == "1")
+    f.public_visible = request.form.get("public_visible") == "1"
     db.session.commit()
     return jsonify({"ok": True, "public_visible": f.public_visible})
 
@@ -15259,10 +17118,15 @@ def file_delete(fid):
     parent_slug = f.meeting.public_slug
     cat = f.category
     title = f.title
-    from . import trash, activity
+    from . import activity, trash
+
     trash.soft_delete_meeting_file(f, current_user.id)
-    activity.log("file.delete", entity_type="meeting_file", entity_id=fid,
-                 summary=f"Deleted meeting attachment “{title}” (recoverable for {trash.RETENTION_DAYS} days)")
+    activity.log(
+        "file.delete",
+        entity_type="meeting_file",
+        entity_id=fid,
+        summary=f"Deleted meeting attachment “{title}” (recoverable for {trash.RETENTION_DAYS} days)",
+    )
     flash("File moved to the Delete Log — restorable for 30 days.", "success")
     if request.form.get("return_to") == "editor":
         return redirect(url_for("main.meeting_edit", slug=parent_slug) + "#files")
@@ -15274,13 +17138,18 @@ def file_delete(fid):
 def file_view(fid):
     f = db.session.get(MeetingFile, fid) or abort(404)
     if f.category in ("readings", "scripts") and f.body:
-        return render_template("reading_view.html", title=f.title, body=f.body,
-                               back_url=url_for("main.meeting_detail", slug=f.meeting.public_slug))
+        return render_template(
+            "reading_view.html",
+            title=f.title,
+            body=f.body,
+            back_url=url_for("main.meeting_detail", slug=f.meeting.public_slug),
+        )
     if f.url:
         # External-link rows redirect by design, but only to URL schemes
         # a link may legitimately carry — a stored javascript:/data: URI
         # must not become a live redirect.
         from .safeurl import sanitize_url
+
         dest = sanitize_url(f.url)
         if not dest or dest.startswith("#"):
             abort(404)
@@ -15296,13 +17165,16 @@ def file_download(fid):
     f = db.session.get(MeetingFile, fid) or abort(404)
     if not f.stored_filename:
         abort(404)
-    return send_from_directory(current_app.config["UPLOAD_FOLDER"],
-                               f.stored_filename,
-                               as_attachment=False,
-                               download_name=f.original_filename or f.stored_filename)
+    return send_from_directory(
+        current_app.config["UPLOAD_FOLDER"],
+        f.stored_filename,
+        as_attachment=False,
+        download_name=f.original_filename or f.stored_filename,
+    )
 
 
 # --- Libraries ---
+
 
 @bp.route("/libraries")
 @login_required
@@ -15335,18 +17207,29 @@ def libraries():
     active_count = base.filter(Library.archived_at.is_(None)).count()
     archived_count = base.filter(Library.archived_at.isnot(None)).count()
     pool = base.filter(
-        Library.archived_at.isnot(None) if show == "archived" else Library.archived_at.is_(None)).all()
+        Library.archived_at.isnot(None) if show == "archived" else Library.archived_at.is_(None)
+    ).all()
     if q:
         needle = q.lower()
         pool = [l for l in pool if needle in l.name.lower() or needle in (l.description or "").lower()]
-    public_counts = {"": len(pool),
-                     "shown": sum(1 for l in pool if l.public_visible),
-                     "hidden": sum(1 for l in pool if not l.public_visible)}
+    public_counts = {
+        "": len(pool),
+        "shown": sum(1 for l in pool if l.public_visible),
+        "hidden": sum(1 for l in pool if not l.public_visible),
+    }
     items = [l for l in pool if not public or l.public_visible == (public == "shown")]
-    file_counts = {lid: n for lid, n in db.session.query(LibraryItem.library_id, db.func.count(LibraryItem.id))
-                   .group_by(LibraryItem.library_id).all()}
-    meeting_counts = {lid: n for lid, n in db.session.query(MeetingLibrary.library_id, db.func.count(MeetingLibrary.meeting_id))
-                      .group_by(MeetingLibrary.library_id).all()}
+    file_counts = {
+        lid: n
+        for lid, n in db.session.query(LibraryItem.library_id, db.func.count(LibraryItem.id))
+        .group_by(LibraryItem.library_id)
+        .all()
+    }
+    meeting_counts = {
+        lid: n
+        for lid, n in db.session.query(MeetingLibrary.library_id, db.func.count(MeetingLibrary.meeting_id))
+        .group_by(MeetingLibrary.library_id)
+        .all()
+    }
     name_key = lambda l: l.name.lower()
     if sort == "files":
         items.sort(key=lambda l: (file_counts.get(l.id, 0), name_key(l)))
@@ -15357,14 +17240,25 @@ def libraries():
     if direction == "desc":
         items.reverse()
     resp = current_app.make_response(
-        render_template("libraries.html", libraries=items, view=view,
-                        sort=sort, direction=direction, show=show, public=public, q=q,
-                        active_count=active_count, archived_count=archived_count,
-                        public_counts=public_counts, file_counts=file_counts,
-                        meeting_counts=meeting_counts))
-    resp.set_cookie("view-libraries", view, max_age=60*60*24*365, samesite="Lax")
-    resp.set_cookie("view-libraries-sort", sort, max_age=60*60*24*365, samesite="Lax")
-    resp.set_cookie("view-libraries-dir", direction, max_age=60*60*24*365, samesite="Lax")
+        render_template(
+            "libraries.html",
+            libraries=items,
+            view=view,
+            sort=sort,
+            direction=direction,
+            show=show,
+            public=public,
+            q=q,
+            active_count=active_count,
+            archived_count=archived_count,
+            public_counts=public_counts,
+            file_counts=file_counts,
+            meeting_counts=meeting_counts,
+        )
+    )
+    resp.set_cookie("view-libraries", view, max_age=60 * 60 * 24 * 365, samesite="Lax")
+    resp.set_cookie("view-libraries-sort", sort, max_age=60 * 60 * 24 * 365, samesite="Lax")
+    resp.set_cookie("view-libraries-dir", direction, max_age=60 * 60 * 24 * 365, samesite="Lax")
     return resp
 
 
@@ -15384,8 +17278,10 @@ def library_new():
         db.session.add(lib)
         db.session.commit()
         from . import activity
-        activity.log("library.create", entity_type="library", entity_id=lib.id,
-                     summary=f"Created library “{lib.name}”")
+
+        activity.log(
+            "library.create", entity_type="library", entity_id=lib.id, summary=f"Created library “{lib.name}”"
+        )
         flash("Library created", "success")
         return redirect(url_for("main.library_detail", slug=lib.public_slug))
     return render_template("library_form.html", library=None)
@@ -15408,8 +17304,13 @@ def intergroup_library_new():
         db.session.add(lib)
         db.session.commit()
         from . import activity
-        activity.log("library.create", entity_type="library", entity_id=lib.id,
-                     summary=f"Created intergroup library “{lib.name}”")
+
+        activity.log(
+            "library.create",
+            entity_type="library",
+            entity_id=lib.id,
+            summary=f"Created intergroup library “{lib.name}”",
+        )
         flash("Intergroup library created", "success")
         return redirect(url_for("main.library_detail", slug=lib.public_slug))
     return render_template("library_form.html", library=None, intergroup_create=True)
@@ -15420,6 +17321,7 @@ def _resolve_library_by_slug(slug):
     or ``None``. Case-insensitive on the URL side; the first match
     wins on the rare collision (admin can rename to disambiguate)."""
     from .colors import slugify
+
     target = (slug or "").lower()
     if not target:
         return None
@@ -15435,16 +17337,22 @@ def library_detail(slug):
     address bar reflects which sidebar section the library lives in."""
     lib = _resolve_library_by_slug(slug) or abort(404)
     if lib.is_intergroup:
-        return redirect(url_for("main.intergroup_library_detail",
-                                slug=lib.public_slug, **request.args), code=301)
+        return redirect(
+            url_for("main.intergroup_library_detail", slug=lib.public_slug, **request.args), code=301
+        )
     return _library_page(lib)
 
 
 # A library item's kind, for the Kind filter: what the file type key
 # (the ``file_type`` filter) groups under.
-_LIB_KINDS = [("doc", "Documents", "file-text"), ("img", "Images", "image"),
-              ("vid", "Video", "video"), ("aud", "Audio", "music"),
-              ("link", "Links", "link"), ("text", "Text", "type")]
+_LIB_KINDS = [
+    ("doc", "Documents", "file-text"),
+    ("img", "Images", "image"),
+    ("vid", "Video", "video"),
+    ("aud", "Audio", "music"),
+    ("link", "Links", "link"),
+    ("text", "Text", "type"),
+]
 
 
 def _library_item_kind(r):
@@ -15470,7 +17378,15 @@ def _library_page(lib):
     public = request.args.get("public") if request.args.get("public") in ("shown", "hidden") else ""
     default_sort = "name_asc" if lib.is_intergroup else "custom_asc"
     sort = (request.args.get("sort") or default_sort).strip()
-    if sort not in ("custom_asc", "name_asc", "name_desc", "added_desc", "added_asc", "kind_asc", "kind_desc"):
+    if sort not in (
+        "custom_asc",
+        "name_asc",
+        "name_desc",
+        "added_desc",
+        "added_asc",
+        "kind_asc",
+        "kind_desc",
+    ):
         sort = default_sort
     view = request.args.get("view") or request.cookies.get("view-library") or "list"
     view = "grid" if view == "grid" else "list"
@@ -15481,22 +17397,37 @@ def _library_page(lib):
     item_kind = {r.id: _library_item_kind(r) for r in items}
     if q_text:
         needle = q_text.lower()
+
         def hit(r):
-            hay = " ".join(filter(None, [r.title, r.original_filename, r.summary, r.url]
-                                  + [c.name for c in r.categories])).lower()
+            hay = " ".join(
+                filter(
+                    None, [r.title, r.original_filename, r.summary, r.url] + [c.name for c in r.categories]
+                )
+            ).lower()
             return needle in hay
+
         items = [r for r in items if hit(r)]
 
-    def f_cat(r, c): return c is None or any(x.id == c for x in r.categories)
-    def f_kind(r, k): return not k or item_kind[r.id] == k
-    def f_pub(r, p): return not p or (p == "shown") == bool(r.public_visible)
+    def f_cat(r, c):
+        return c is None or any(x.id == c for x in r.categories)
+
+    def f_kind(r, k):
+        return not k or item_kind[r.id] == k
+
+    def f_pub(r, p):
+        return not p or (p == "shown") == bool(r.public_visible)
+
     cat_counts = {"": sum(1 for r in items if f_kind(r, kind) and f_pub(r, public))}
     for c in lib.categories:
         cat_counts[c.id] = sum(1 for r in items if f_cat(r, c.id) and f_kind(r, kind) and f_pub(r, public))
-    kind_counts = {k: sum(1 for r in items if f_cat(r, cat_id) and f_kind(r, k) and f_pub(r, public))
-                   for k in [""] + [k for k, _, _ in _LIB_KINDS]}
-    public_counts = {p: sum(1 for r in items if f_cat(r, cat_id) and f_kind(r, kind) and f_pub(r, p))
-                     for p in ("", "shown", "hidden")}
+    kind_counts = {
+        k: sum(1 for r in items if f_cat(r, cat_id) and f_kind(r, k) and f_pub(r, public))
+        for k in [""] + [k for k, _, _ in _LIB_KINDS]
+    }
+    public_counts = {
+        p: sum(1 for r in items if f_cat(r, cat_id) and f_kind(r, kind) and f_pub(r, p))
+        for p in ("", "shown", "hidden")
+    }
     items = [r for r in items if f_cat(r, cat_id) and f_kind(r, kind) and f_pub(r, public)]
 
     key, direction = sort.rsplit("_", 1)
@@ -15507,14 +17438,29 @@ def _library_page(lib):
     elif key == "kind":
         items.sort(key=lambda r: (item_kind[r.id], (r.title or "").lower()), reverse=direction == "desc")
     filtered = bool(q_text or cat_id or kind or public)
-    can_reorder = (current_user.can_edit_library(lib) and key == "custom" and not filtered)
-    resp = current_app.make_response(render_template(
-        "library_detail.html", library=lib, items=items, item_kind=item_kind,
-        kinds=_LIB_KINDS, q=q_text, cat=cat_id, kind=kind, public=public, sort=sort,
-        default_sort=default_sort, view=view, cat_counts=cat_counts,
-        kind_counts=kind_counts, public_counts=public_counts,
-        can_reorder=can_reorder, total=lib.items.count()))
-    resp.set_cookie("view-library", view, max_age=60*60*24*365, samesite="Lax")
+    can_reorder = current_user.can_edit_library(lib) and key == "custom" and not filtered
+    resp = current_app.make_response(
+        render_template(
+            "library_detail.html",
+            library=lib,
+            items=items,
+            item_kind=item_kind,
+            kinds=_LIB_KINDS,
+            q=q_text,
+            cat=cat_id,
+            kind=kind,
+            public=public,
+            sort=sort,
+            default_sort=default_sort,
+            view=view,
+            cat_counts=cat_counts,
+            kind_counts=kind_counts,
+            public_counts=public_counts,
+            can_reorder=can_reorder,
+            total=lib.items.count(),
+        )
+    )
+    resp.set_cookie("view-library", view, max_age=60 * 60 * 24 * 365, samesite="Lax")
     return resp
 
 
@@ -15525,8 +17471,7 @@ def library_detail_legacy(lid):
     bookmarks survive the rename."""
     lib = db.session.get(Library, lid) or abort(404)
     if lib.is_intergroup:
-        return redirect(url_for("main.intergroup_library_detail",
-                                slug=lib.public_slug), code=301)
+        return redirect(url_for("main.intergroup_library_detail", slug=lib.public_slug), code=301)
     return redirect(url_for("main.library_detail", slug=lib.public_slug), code=301)
 
 
@@ -15540,6 +17485,7 @@ def intergroup_library_detail(slug):
     here. Stale slugs after a rename 404 (no slug-history table for
     libraries today)."""
     from .colors import slugify
+
     target = (slug or "").lower()
     libs = Library.query.filter(Library.is_intergroup == True).all()  # noqa: E712
     lib = next((l for l in libs if slugify(l.name) == target), None)
@@ -15568,9 +17514,7 @@ def library_edit(slug):
         # could otherwise rename the row to escape the gate it sits
         # behind. The is_intergroup flag itself is admin-only too.
         new_name = request.form["name"].strip()
-        if (lib.is_intergroup
-                and new_name != lib.name
-                and not current_user.is_admin()):
+        if lib.is_intergroup and new_name != lib.name and not current_user.is_admin():
             flash("Only admins can rename Intergroup libraries", "danger")
             if _post_save_wants_json():
                 return _editor_save_failed()
@@ -15583,8 +17527,10 @@ def library_edit(slug):
         old_slug = lib.public_slug
         # New categories get their ids on the reload the save bar does
         # (below); saving their rows again without ids would duplicate.
-        adds_categories = any(n.strip() and not i for i, n in
-                              zip(request.form.getlist("category_id"), request.form.getlist("category_name")))
+        adds_categories = any(
+            n.strip() and not i
+            for i, n in zip(request.form.getlist("category_id"), request.form.getlist("category_name"))
+        )
         lib.name = new_name
         lib.description = request.form.get("description", "").strip()
         lib.alert_message = request.form.get("alert_message", "").strip() or None
@@ -15604,15 +17550,15 @@ def library_edit(slug):
         # form renders the editor for admins, the re-check here keeps
         # a tampered POST from sneaking categories onto a library if
         # the role check happens to be bypassable client-side.
-        if (current_user.is_admin()
-                and request.form.get("category_picker") == "1"):
+        if current_user.is_admin() and request.form.get("category_picker") == "1":
             _apply_library_categories(lib, request.form)
-            lib.categories_required = (
-                request.form.get("categories_required") == "1")
+            lib.categories_required = request.form.get("categories_required") == "1"
         db.session.commit()
         from . import activity
-        activity.log("library.update", entity_type="library", entity_id=lib.id,
-                     summary=f"Updated library “{lib.name}”")
+
+        activity.log(
+            "library.update", entity_type="library", entity_id=lib.id, summary=f"Updated library “{lib.name}”"
+        )
         flash("Library updated", "success")
         if _post_save_wants_json():
             payload = _editor_save_payload(None, None)
@@ -15673,11 +17619,17 @@ def library_archive(slug):
     Literature Library page without touching its items or its meeting
     associations. Mirrors ``meeting_archive``."""
     from datetime import datetime as _dt
+
     lib = _resolve_library_by_slug(slug) or abort(404)
     lib.archived_at = _dt.utcnow()
     from . import activity
-    activity.log("library.archive", entity_type="library", entity_id=lib.id,
-                 summary=f"Archived library \u201c{lib.name}\u201d")
+
+    activity.log(
+        "library.archive",
+        entity_type="library",
+        entity_id=lib.id,
+        summary=f"Archived library \u201c{lib.name}\u201d",
+    )
     db.session.commit()
     flash(f"Archived \u201c{lib.name}\u201d", "success")
     return redirect(_safe_referrer() or url_for("main.libraries"))
@@ -15689,8 +17641,13 @@ def library_unarchive(slug):
     lib = _resolve_library_by_slug(slug) or abort(404)
     lib.archived_at = None
     from . import activity
-    activity.log("library.unarchive", entity_type="library", entity_id=lib.id,
-                 summary=f"Restored library \u201c{lib.name}\u201d")
+
+    activity.log(
+        "library.unarchive",
+        entity_type="library",
+        entity_id=lib.id,
+        summary=f"Restored library \u201c{lib.name}\u201d",
+    )
     db.session.commit()
     flash(f"Restored \u201c{lib.name}\u201d", "success")
     return redirect(_safe_referrer() or url_for("main.libraries"))
@@ -15701,8 +17658,10 @@ def library_unarchive(slug):
 def library_delete(slug):
     lib = _resolve_library_by_slug(slug) or abort(404)
     from . import activity
-    activity.log("library.delete", entity_type="library", entity_id=lib.id,
-                 summary=f"Deleted library “{lib.name}”")
+
+    activity.log(
+        "library.delete", entity_type="library", entity_id=lib.id, summary=f"Deleted library “{lib.name}”"
+    )
     db.session.delete(lib)
     db.session.commit()
     flash("Library deleted", "success")
@@ -15790,16 +17749,20 @@ def reading_new(slug):
             else:
                 flash("Pick at least one category for this upload.", "danger")
             return redirect(url_for("main.reading_new", slug=lib.public_slug))
-        r = LibraryItem(library_id=lib.id, title=request.form["title"].strip(),
-                    created_by=current_user.id)
+        r = LibraryItem(library_id=lib.id, title=request.form["title"].strip(), created_by=current_user.id)
         _apply_reading_form(r, request.form, request.files)
         if picker_present:
             r.categories = cats
         db.session.add(r)
         db.session.commit()
         from . import activity
-        activity.log("reading.create", entity_type="reading", entity_id=r.id,
-                     summary=f"Added reading “{r.title}” to library “{lib.name}”")
+
+        activity.log(
+            "reading.create",
+            entity_type="reading",
+            entity_id=r.id,
+            summary=f"Added reading “{r.title}” to library “{lib.name}”",
+        )
         flash("Item added to library", "success")
         return redirect(_library_browse_url(lib))
     return render_template("reading_form.html", library=lib, reading=None)
@@ -15811,6 +17774,7 @@ def _derive_title_from_filename(filename):
     title input was left blank still ends up with the same value the
     user previewed."""
     import re
+
     name = os.path.splitext(os.path.basename(filename or ""))[0]
     name = re.sub(r"[_\-\.]+", " ", name)
     name = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", name)
@@ -15857,17 +17821,26 @@ def library_import(slug):
     created = 0
     for uploaded, title in pairs:
         stored, original = _save_upload(uploaded)
-        r = LibraryItem(library_id=lib.id, title=title,
-                        stored_filename=stored, original_filename=original,
-                        created_by=current_user.id)
+        r = LibraryItem(
+            library_id=lib.id,
+            title=title,
+            stored_filename=stored,
+            original_filename=original,
+            created_by=current_user.id,
+        )
         if cats:
             r.categories = list(cats)
         db.session.add(r)
         created += 1
     db.session.commit()
     from . import activity
-    activity.log("library.import", entity_type="library", entity_id=lib.id,
-                 summary=f"Imported {created} file(s) into library “{lib.name}”")
+
+    activity.log(
+        "library.import",
+        entity_type="library",
+        entity_id=lib.id,
+        summary=f"Imported {created} file(s) into library “{lib.name}”",
+    )
     flash(f"Imported {created} file(s) into the library.", "success")
     return redirect(url_for("main.library_detail", slug=lib.public_slug))
 
@@ -15877,19 +17850,24 @@ def library_import(slug):
 def reading_view(rid):
     r = db.session.get(LibraryItem, rid) or abort(404)
     if r.body:
-        return render_template("reading_view.html", reading=r,
-                               back_url=url_for("main.library_detail", slug=r.library.public_slug))
+        return render_template(
+            "reading_view.html",
+            reading=r,
+            back_url=url_for("main.library_detail", slug=r.library.public_slug),
+        )
     if r.url:
         # Same scheme guard as file_view — see comment there.
         from .safeurl import sanitize_url
+
         dest = sanitize_url(r.url)
         if not dest or dest.startswith("#"):
             abort(404)
         return redirect(dest)
     if r.stored_filename:
         return redirect(url_for("main.reading_download", rid=rid))
-    return render_template("reading_view.html", reading=r,
-                           back_url=url_for("main.library_detail", slug=r.library.public_slug))
+    return render_template(
+        "reading_view.html", reading=r, back_url=url_for("main.library_detail", slug=r.library.public_slug)
+    )
 
 
 @bp.route("/readings/<int:rid>/download")
@@ -15898,9 +17876,12 @@ def reading_download(rid):
     r = db.session.get(LibraryItem, rid) or abort(404)
     if not r.stored_filename:
         abort(404)
-    return send_from_directory(current_app.config["UPLOAD_FOLDER"],
-                               r.stored_filename, as_attachment=False,
-                               download_name=r.original_filename or r.stored_filename)
+    return send_from_directory(
+        current_app.config["UPLOAD_FOLDER"],
+        r.stored_filename,
+        as_attachment=False,
+        download_name=r.original_filename or r.stored_filename,
+    )
 
 
 @bp.route("/readings/<int:rid>/content")
@@ -15911,9 +17892,8 @@ def reading_content(rid):
     if not r.body:
         abort(404)
     from flask import render_template_string
-    html = render_template_string(
-        "{{ body|markdown }}", body=r.body
-    )
+
+    html = render_template_string("{{ body|markdown }}", body=r.body)
     return jsonify(title=r.title, html=str(html))
 
 
@@ -15924,10 +17904,10 @@ def reading_pdf(rid):
     r = db.session.get(LibraryItem, rid) or abort(404)
     if not r.body:
         abort(404)
-    from weasyprint import HTML
+
     from flask import render_template_string
-    from io import BytesIO
-    from werkzeug.wsgi import wrap_file
+    from weasyprint import HTML
+
     body_html = str(render_template_string("{{ body|markdown }}", body=r.body))
     page_html = _pdf_page_html(r.title, body_html)
     # base_url lets relative /pub/... image srcs resolve; the fetcher
@@ -15935,14 +17915,15 @@ def reading_pdf(rid):
     # uploaded files, so a stored <img src> can't make WeasyPrint reach
     # out to internal or external hosts during rendering.
     from .pdf_fetch import PdfUrlFetcher
-    pdf_bytes = HTML(string=page_html, base_url=request.url_root,
-                     url_fetcher=PdfUrlFetcher()).write_pdf()
-    safe_title = "".join(c if c.isalnum() or c in (" ", "-", "_") else "_"
-                         for c in r.title).strip() or f"reading-{r.id}"
+
+    pdf_bytes = HTML(string=page_html, base_url=request.url_root, url_fetcher=PdfUrlFetcher()).write_pdf()
+    safe_title = (
+        "".join(c if c.isalnum() or c in (" ", "-", "_") else "_" for c in r.title).strip()
+        or f"reading-{r.id}"
+    )
     resp = current_app.make_response(pdf_bytes)
     resp.headers["Content-Type"] = "application/pdf"
-    resp.headers["Content-Disposition"] = (
-        f'attachment; filename="{safe_title}.pdf"')
+    resp.headers["Content-Disposition"] = f'attachment; filename="{safe_title}.pdf"'
     return resp
 
 
@@ -15951,6 +17932,7 @@ def _pdf_page_html(title, body_html):
     ``body_html`` has been through the markdown/bleach filter; the title
     is raw user text and gets escaped here."""
     from markupsafe import escape
+
     title = escape(title or "")
     return f"""<!doctype html>
 <html><head><meta charset="utf-8"><title>{title}</title>
@@ -15989,6 +17971,7 @@ def markdown_preview():
     if not current_user.can_use_editor_tools():
         return jsonify(error="forbidden"), 403
     from flask import render_template_string
+
     body = request.form.get("body")
     mode = (request.form.get("mode") or "").strip().lower()
     if body is None:
@@ -16012,11 +17995,11 @@ def markdown_preview():
                     continue
             return None
 
-        body = expand(body, _dt(request.form.get("event_start")),
-                      _dt(request.form.get("event_end")))
+        body = expand(body, _dt(request.form.get("event_start")), _dt(request.form.get("event_end")))
     if mode == "doc":
         # The Zoom Tech page: block Markdown plus video players.
         from .zoom_tech_doc import render as _render_doc
+
         return jsonify(html=str(_render_doc(body)[0]))
     filter_name = {"block": "markdown_block", "inline": "markdown_inline"}.get(mode, "markdown")
     html = str(render_template_string("{{ body|" + filter_name + " }}", body=body))
@@ -16060,8 +18043,7 @@ def reading_edit(rid):
         # "form didn't include the picker at all" (legacy / partial
         # save paths — leave existing categories alone).
         picker_present = request.form.get("category_picker") == "1"
-        if (r.library.is_intergroup and r.library.categories_required
-                and picker_present and not cats):
+        if r.library.is_intergroup and r.library.categories_required and picker_present and not cats:
             flash("Pick at least one category for this upload.", "danger")
             if _post_save_wants_json():
                 return _editor_save_failed()
@@ -16090,6 +18072,7 @@ def _library_browse_url(lib):
     write operation."""
     if lib.is_intergroup:
         from .colors import slugify
+
         return url_for("main.intergroup_library_detail", slug=slugify(lib.name))
     return url_for("main.library_detail", slug=lib.public_slug)
 
@@ -16131,7 +18114,11 @@ def library_readings_bulk(slug):
         return deny
     action = request.form.get("action") or ""
     ids = [int(i) for i in request.form.getlist("ids") if str(i).isdigit()]
-    rows = LibraryItem.query.filter(LibraryItem.library_id == lib.id, LibraryItem.id.in_(ids)).all() if ids else []
+    rows = (
+        LibraryItem.query.filter(LibraryItem.library_id == lib.id, LibraryItem.id.in_(ids)).all()
+        if ids
+        else []
+    )
     cat = None
     if action in ("add_category", "remove_category", "replace_categories"):
         cid = request.form.get("cat") or ""
@@ -16146,9 +18133,14 @@ def library_readings_bulk(slug):
                 skipped += 1
                 continue
             # Into the Delete Log, like a single delete: restorable.
-            from . import trash, activity
-            activity.log("reading.delete", entity_type="reading", entity_id=r.id,
-                         summary=f"Deleted reading “{r.title}” (recoverable for {trash.RETENTION_DAYS} days)")
+            from . import activity, trash
+
+            activity.log(
+                "reading.delete",
+                entity_type="reading",
+                entity_id=r.id,
+                summary=f"Deleted reading “{r.title}” (recoverable for {trash.RETENTION_DAYS} days)",
+            )
             trash.soft_delete_library_item(r, current_user.id)
         else:
             if not current_user.can_bulk_edit_categories(r):
@@ -16157,8 +18149,11 @@ def library_readings_bulk(slug):
             if action == "add_category" and cat not in r.categories:
                 r.categories.append(cat)
             elif action == "remove_category":
-                if (lib.is_intergroup and lib.categories_required
-                        and [c for c in r.categories if c.id != cat.id] == []):
+                if (
+                    lib.is_intergroup
+                    and lib.categories_required
+                    and [c for c in r.categories if c.id != cat.id] == []
+                ):
                     skipped += 1
                     continue
                 r.categories = [c for c in r.categories if c.id != cat.id]
@@ -16170,9 +18165,14 @@ def library_readings_bulk(slug):
                 continue
         done += 1
     db.session.commit()
-    verb = {"delete": "Moved to the Delete Log:", "add_category": "Added the category to",
-            "remove_category": "Removed the category from", "replace_categories": "Set the category on",
-            "show": "Showing", "hide": "Hid"}.get(action, "Changed")
+    verb = {
+        "delete": "Moved to the Delete Log:",
+        "add_category": "Added the category to",
+        "remove_category": "Removed the category from",
+        "replace_categories": "Set the category on",
+        "show": "Showing",
+        "hide": "Hid",
+    }.get(action, "Changed")
     if done:
         msg = f"{verb} {done} file{'' if done == 1 else 's'}."
         if skipped:
@@ -16215,13 +18215,17 @@ def reading_delete(rid):
     r = db.session.get(LibraryItem, rid) or abort(404)
     if not current_user.can_delete_library_item(r):
         flash("You don't have permission to delete this file", "danger")
-        return redirect(_safe_referrer()
-                        or url_for("main.library_detail", slug=r.library.public_slug))
+        return redirect(_safe_referrer() or url_for("main.library_detail", slug=r.library.public_slug))
     parent_slug = r.library.public_slug
     title = r.title
-    from . import trash, activity
-    activity.log("reading.delete", entity_type="reading", entity_id=r.id,
-                 summary=f"Deleted reading “{title}” (recoverable for {trash.RETENTION_DAYS} days)")
+    from . import activity, trash
+
+    activity.log(
+        "reading.delete",
+        entity_type="reading",
+        entity_id=r.id,
+        summary=f"Deleted reading “{title}” (recoverable for {trash.RETENTION_DAYS} days)",
+    )
     lib = r.library
     trash.soft_delete_library_item(r, current_user.id)
     flash("Item moved to the Delete Log — restorable for 30 days.", "success")
@@ -16238,15 +18242,40 @@ def reading_delete(rid):
 BLOCKED_UPLOAD_EXTENSIONS = {
     # Executables / scripts that could be served back and run if the
     # upload dir ever leaks into an executable path.
-    ".exe", ".msi", ".bat", ".cmd", ".com", ".scr",
-    ".sh", ".bash", ".zsh", ".ps1",
-    ".php", ".phtml", ".php3", ".php4", ".php5", ".phps",
-    ".py", ".pyc", ".pyo", ".pl", ".cgi", ".rb",
-    ".jsp", ".asp", ".aspx", ".ashx",
-    ".jar", ".war",
+    ".exe",
+    ".msi",
+    ".bat",
+    ".cmd",
+    ".com",
+    ".scr",
+    ".sh",
+    ".bash",
+    ".zsh",
+    ".ps1",
+    ".php",
+    ".phtml",
+    ".php3",
+    ".php4",
+    ".php5",
+    ".phps",
+    ".py",
+    ".pyc",
+    ".pyo",
+    ".pl",
+    ".cgi",
+    ".rb",
+    ".jsp",
+    ".asp",
+    ".aspx",
+    ".ashx",
+    ".jar",
+    ".war",
     # HTML/XML can carry XSS if served inline; bleach output is only applied
     # at template time. Block raw HTML uploads to be safe.
-    ".html", ".htm", ".xhtml", ".xml",
+    ".html",
+    ".htm",
+    ".xhtml",
+    ".xml",
 }
 # SVG is allowed only for admins. It can contain inline <script> that
 # executes when the file is opened directly, but admins already control
@@ -16264,12 +18293,15 @@ def _to_webp_upload(uploaded):
     file, or a decode failure — is returned UNCHANGED with its stream
     rewound, so the caller's save path proceeds with the original."""
     from io import BytesIO
+
     from werkzeug.datastructures import FileStorage
+
     ext = os.path.splitext(secure_filename(uploaded.filename or ""))[1].lower()
     if ext in (".webp", ".svg"):
         return uploaded
     try:
         from PIL import Image, ImageOps
+
         raw = uploaded.read()
         im = ImageOps.exif_transpose(Image.open(BytesIO(raw)))
         if im.mode in ("RGBA", "LA", "P"):
@@ -16282,8 +18314,7 @@ def _to_webp_upload(uploaded):
         im.save(out, format="WEBP", quality=82, method=6)
         out.seek(0)
         base = os.path.splitext(uploaded.filename or "image")[0]
-        return FileStorage(stream=out, filename=base + ".webp",
-                           content_type="image/webp")
+        return FileStorage(stream=out, filename=base + ".webp", content_type="image/webp")
     except Exception:
         # Not a convertible image (or Pillow choked) — fall back to the
         # original bytes. Rewind so _save_upload's read() sees the file.
@@ -16339,6 +18370,7 @@ def _save_upload(uploaded):
         # (see public.site_footer_logo_png). Best-effort; a missing
         # rasterizer just leaves no PNG and callers fall back.
         from .svg_raster import svg_bytes_to_png
+
         svg_bytes_to_png(data, os.path.splitext(path)[0] + ".png", output_width=640)
     else:
         # Hash while streaming to a temp file in the destination dir, then
@@ -16369,20 +18401,28 @@ def _save_upload(uploaded):
             except OSError:
                 pass
             raise
-    m = MediaItem(stored_filename=stored, original_filename=original,
-                  content_hash=h, size_bytes=size,
-                  mime_type=getattr(uploaded, "mimetype", None),
-                  uploaded_by=getattr(current_user, "id", None))
+    m = MediaItem(
+        stored_filename=stored,
+        original_filename=original,
+        content_hash=h,
+        size_bytes=size,
+        mime_type=getattr(uploaded, "mimetype", None),
+        uploaded_by=getattr(current_user, "id", None),
+    )
     db.session.add(m)
     db.session.flush()
     return stored, original
 
 
 def _media_json(m):
-    return {"id": m.id, "stored_filename": m.stored_filename,
-            "original_filename": m.original_filename,
-            "size_bytes": m.size_bytes, "mime_type": m.mime_type,
-            "type": _media_type(m.original_filename)}
+    return {
+        "id": m.id,
+        "stored_filename": m.stored_filename,
+        "original_filename": m.original_filename,
+        "size_bytes": m.size_bytes,
+        "mime_type": m.mime_type,
+        "type": _media_type(m.original_filename),
+    }
 
 
 def _apply_file_upload(obj, uploaded, media_id):
@@ -16410,15 +18450,23 @@ MEDIA_KINDS = {
 
 
 def _media_type(name):
-    if not name: return "file"
-    ext = name.rsplit(".",1)[-1].lower() if "." in name else ""
-    if ext == "pdf": return "pdf"
-    if ext in ("doc","docx","rtf","odt","txt","md"): return "doc"
-    if ext in ("xls","xlsx","csv","ods"): return "xls"
-    if ext in ("ppt","pptx","odp"): return "ppt"
-    if ext in ("jpg","jpeg","png","gif","webp","svg","bmp","avif"): return "img"
-    if ext in ("mp4","mov","avi","mkv","webm"): return "vid"
-    if ext in ("mp3","wav","m4a","ogg","flac"): return "aud"
+    if not name:
+        return "file"
+    ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+    if ext == "pdf":
+        return "pdf"
+    if ext in ("doc", "docx", "rtf", "odt", "txt", "md"):
+        return "doc"
+    if ext in ("xls", "xlsx", "csv", "ods"):
+        return "xls"
+    if ext in ("ppt", "pptx", "odp"):
+        return "ppt"
+    if ext in ("jpg", "jpeg", "png", "gif", "webp", "svg", "bmp", "avif"):
+        return "img"
+    if ext in ("mp4", "mov", "avi", "mkv", "webm"):
+        return "vid"
+    if ext in ("mp3", "wav", "m4a", "ogg", "flac"):
+        return "aud"
     return "file"
 
 
@@ -16483,9 +18531,7 @@ def _collect_body_inline_stored(html):
     originals = _extract_body_pub_originals(html)
     if not originals:
         return []
-    rows = (MediaItem.query
-            .filter(MediaItem.original_filename.in_(originals))
-            .all())
+    rows = MediaItem.query.filter(MediaItem.original_filename.in_(originals)).all()
     seen = set()
     out = []
     for m in rows:
@@ -16528,20 +18574,27 @@ def _cleanup_retired_asset(stored):
     if not stored:
         return
     s = SiteSetting.query.first()
-    if s and stored in (s.footer_logo_filename, s.frontend_logo_filename,
-                        s.og_image_filename, s.frontend_og_image_filename,
-                        s.favicon_filename, s.frontend_favicon_filename,
-                        s.frontend_404_image_filename):
+    if s and stored in (
+        s.footer_logo_filename,
+        s.frontend_logo_filename,
+        s.og_image_filename,
+        s.frontend_og_image_filename,
+        s.favicon_filename,
+        s.frontend_favicon_filename,
+        s.frontend_404_image_filename,
+    ):
         return  # still referenced by another interface asset
-    refs = (MeetingFile.query.filter_by(stored_filename=stored).count()
-            + LibraryItem.query.filter_by(stored_filename=stored).count()
-            + LibraryItem.query.filter_by(thumbnail_filename=stored).count()
-            + Meeting.query.filter_by(logo_filename=stored).count()
-            + Post.query.filter_by(featured_image_filename=stored).count()
-            + Story.query.filter_by(featured_image_filename=stored).count()
-            # Page preview images, live or in a saved draft.
-            + Page.query.filter_by(og_image_filename=stored).count()
-            + Page.query.filter(Page.draft_json.contains('"' + stored + '"')).count())
+    refs = (
+        MeetingFile.query.filter_by(stored_filename=stored).count()
+        + LibraryItem.query.filter_by(stored_filename=stored).count()
+        + LibraryItem.query.filter_by(thumbnail_filename=stored).count()
+        + Meeting.query.filter_by(logo_filename=stored).count()
+        + Post.query.filter_by(featured_image_filename=stored).count()
+        + Story.query.filter_by(featured_image_filename=stored).count()
+        # Page preview images, live or in a saved draft.
+        + Page.query.filter_by(og_image_filename=stored).count()
+        + Page.query.filter(Page.draft_json.contains('"' + stored + '"')).count()
+    )
     if refs > 0:
         return
     # Post gallery references — the column stores a JSON list of
@@ -16552,8 +18605,7 @@ def _cleanup_retired_asset(stored):
     # filename that *contains* the stored name as a substring
     # doesn't generate a false positive.
     gallery_token = '"' + stored.replace('"', '\\"') + '"'
-    gallery_refs = Post.query.filter(
-        Post.gallery_json.contains(gallery_token)).count()
+    gallery_refs = Post.query.filter(Post.gallery_json.contains(gallery_token)).count()
     if gallery_refs > 0:
         return
     # Inline body image survival — if any post / story / blog body
@@ -16564,19 +18616,22 @@ def _cleanup_retired_asset(stored):
     m_item = MediaItem.query.filter_by(stored_filename=stored).first()
     if m_item and m_item.original_filename:
         token = "/pub/" + m_item.original_filename
-        body_refs = (Post.query.filter(Post.body.contains(token)).count()
-                     + Story.query.filter(Story.body.contains(token)).count()
-                     + BlogPost.query.filter(BlogPost.body.contains(token)).count()
-                     # Block-builder posts, and the block version kept
-                     # when a post is converted to Markdown.
-                     + BlogPost.query.filter(BlogPost.body_blocks_json.contains(token)).count()
-                     + BlogPost.query.filter(BlogPost.body_blocks_backup_json.contains(token)).count())
+        body_refs = (
+            Post.query.filter(Post.body.contains(token)).count()
+            + Story.query.filter(Story.body.contains(token)).count()
+            + BlogPost.query.filter(BlogPost.body.contains(token)).count()
+            # Block-builder posts, and the block version kept
+            # when a post is converted to Markdown.
+            + BlogPost.query.filter(BlogPost.body_blocks_json.contains(token)).count()
+            + BlogPost.query.filter(BlogPost.body_blocks_backup_json.contains(token)).count()
+        )
         if body_refs > 0:
             return
     # Drop any cached thumbnails generated from this source so they
     # don't linger as orphans in the uploads dir.
     try:
         from . import thumbnails
+
         thumbnails.cleanup_for(stored)
     except Exception:  # noqa: BLE001 — cleanup is best-effort
         pass
@@ -16602,6 +18657,7 @@ def _media_browse(args):
     the same files in the same order. Returns the ordered query and the
     settings it was built from."""
     from sqlalchemy import case, func, or_
+
     q = (args.get("q") or "").strip().lower()
     sort = args.get("sort") or request.cookies.get("view-media-sort") or "uploaded"
     direction = args.get("dir") or request.cookies.get("view-media-dir") or "desc"
@@ -16621,6 +18677,7 @@ def _media_browse(args):
 
     def _ext_in(*exts):
         return or_(*[name_col.like("%." + e) for e in exts])
+
     type_case = case(
         (name_col.like("%.pdf"), "pdf"),
         (_ext_in("doc", "docx", "rtf", "odt", "txt", "md"), "doc"),
@@ -16667,9 +18724,15 @@ def _media_browse(args):
         order_cols = [c.desc() for c in order_cols]
     if sort == "by":
         order_cols = [case((User.username.is_(None), 1), else_=0)] + order_cols
-    return {"query": query.order_by(*order_cols), "q": q, "sort": sort,
-            "direction": direction, "kind": kind, "kind_counts": kind_counts,
-            "mine": mine}
+    return {
+        "query": query.order_by(*order_cols),
+        "q": q,
+        "sort": sort,
+        "direction": direction,
+        "kind": kind,
+        "kind_counts": kind_counts,
+        "mine": mine,
+    }
 
 
 def _media_visible_query():
@@ -16689,10 +18752,13 @@ def _media_visible_query():
     # visitor uploads. Once the admin approves the submission, the
     # parent post leaves pending state and the file appears normally.
     if not current_user.is_admin():
-        pending_uploads = {p.featured_image_filename for p in
-                           Post.query.filter(Post.is_pending_review.is_(True),
-                                             Post.featured_image_filename.isnot(None)).all()
-                           if p.featured_image_filename}
+        pending_uploads = {
+            p.featured_image_filename
+            for p in Post.query.filter(
+                Post.is_pending_review.is_(True), Post.featured_image_filename.isnot(None)
+            ).all()
+            if p.featured_image_filename
+        }
         if pending_uploads:
             query = query.filter(MediaItem.stored_filename.notin_(pending_uploads))
     return query
@@ -16723,7 +18789,8 @@ def media_list():
     # to the parent. Only meaningful when ``picker=1``.
     picker_multi = picker and request.args.get("multi") == "1"
     view = request.args.get("view") or request.cookies.get("view-media") or "list"
-    if view not in ("list", "grid"): view = "list"  # legacy "table" → "list"
+    if view not in ("list", "grid"):
+        view = "list"  # legacy "table" → "list"
     try:
         page = max(1, int(request.args.get("page") or 1))
     except (TypeError, ValueError):
@@ -16738,33 +18805,53 @@ def media_list():
     pages = max(1, (total + MEDIA_PER_PAGE - 1) // MEDIA_PER_PAGE)
     if page > pages:
         page = pages
-    items = (query.offset((page - 1) * MEDIA_PER_PAGE)
-                  .limit(MEDIA_PER_PAGE).all())
+    items = query.offset((page - 1) * MEDIA_PER_PAGE).limit(MEDIA_PER_PAGE).all()
     pagination = {
-        "page": page, "pages": pages, "per_page": MEDIA_PER_PAGE,
+        "page": page,
+        "pages": pages,
+        "per_page": MEDIA_PER_PAGE,
         "total": total,
         "start": 0 if total == 0 else (page - 1) * MEDIA_PER_PAGE + 1,
         "end": min(page * MEDIA_PER_PAGE, total),
-        "has_prev": page > 1, "has_next": page < pages,
+        "has_prev": page > 1,
+        "has_next": page < pages,
     }
 
     resp = current_app.make_response(
-        render_template("media.html", items=items, q=b["q"], picker=picker,
-                        picker_multi=picker_multi, view=view,
-                        sort=b["sort"], direction=b["direction"], media_type=_media_type,
-                        pagination=pagination, kind=b["kind"], kind_counts=b["kind_counts"],
-                        mine=b["mine"]))
+        render_template(
+            "media.html",
+            items=items,
+            q=b["q"],
+            picker=picker,
+            picker_multi=picker_multi,
+            view=view,
+            sort=b["sort"],
+            direction=b["direction"],
+            media_type=_media_type,
+            pagination=pagination,
+            kind=b["kind"],
+            kind_counts=b["kind_counts"],
+            mine=b["mine"],
+        )
+    )
     if not picker:
-        resp.set_cookie("view-media", view, max_age=60*60*24*365, samesite="Lax")
-        resp.set_cookie("view-media-sort", b["sort"], max_age=60*60*24*365, samesite="Lax")
-        resp.set_cookie("view-media-dir", b["direction"], max_age=60*60*24*365, samesite="Lax")
+        resp.set_cookie("view-media", view, max_age=60 * 60 * 24 * 365, samesite="Lax")
+        resp.set_cookie("view-media-sort", b["sort"], max_age=60 * 60 * 24 * 365, samesite="Lax")
+        resp.set_cookie("view-media-dir", b["direction"], max_age=60 * 60 * 24 * 365, samesite="Lax")
     return resp
 
 
 # What each ``_media_type`` bucket is called on a file's own view.
-MEDIA_TYPE_LABELS = {"pdf": "PDF document", "doc": "Document", "xls": "Spreadsheet",
-                     "ppt": "Presentation", "img": "Image", "vid": "Video",
-                     "aud": "Audio", "file": "File"}
+MEDIA_TYPE_LABELS = {
+    "pdf": "PDF document",
+    "doc": "Document",
+    "xls": "Spreadsheet",
+    "ppt": "Presentation",
+    "img": "Image",
+    "vid": "Video",
+    "aud": "Audio",
+    "file": "File",
+}
 
 
 def _media_image_facts(path):
@@ -16774,6 +18861,7 @@ def _media_image_facts(path):
     facts = {}
     try:
         from PIL import Image
+
         with Image.open(path) as im:
             facts["dimensions"] = im.size
             exif = im.getexif()
@@ -16806,25 +18894,41 @@ def _media_usages(m):
     out = []
     for f in MeetingFile.query.filter_by(stored_filename=stored).all():
         if f.meeting:
-            out.append(("Meeting file", f"{f.meeting.name}: {f.title}",
-                        url_for("main.meeting_detail", slug=f.meeting.public_slug)))
+            out.append(
+                (
+                    "Meeting file",
+                    f"{f.meeting.name}: {f.title}",
+                    url_for("main.meeting_detail", slug=f.meeting.public_slug),
+                )
+            )
     for mt in Meeting.query.filter_by(logo_filename=stored).all():
         out.append(("Meeting logo", mt.name, url_for("main.meeting_detail", slug=mt.public_slug)))
-    for r in LibraryItem.query.filter(db.or_(LibraryItem.stored_filename == stored,
-                                          LibraryItem.thumbnail_filename == stored)).all():
+    for r in LibraryItem.query.filter(
+        db.or_(LibraryItem.stored_filename == stored, LibraryItem.thumbnail_filename == stored)
+    ).all():
         kind = "Library item" if r.stored_filename == stored else "Library cover"
         lib = r.library
-        out.append((kind, f"{lib.name}: {r.title}" if lib else r.title,
-                    url_for("main.library_detail_legacy", lid=lib.id) if lib else None))
+        out.append(
+            (
+                kind,
+                f"{lib.name}: {r.title}" if lib else r.title,
+                url_for("main.library_detail_legacy", lid=lib.id) if lib else None,
+            )
+        )
     token = '"' + stored.replace('"', '\\"') + '"'
     body = "/pub/" + m.original_filename if m.original_filename else None
-    posts = Post.query.filter(db.or_(Post.featured_image_filename == stored,
-                                  Post.gallery_json.contains(token),
-                                  *([Post.body.contains(body)] if body else []))).all()
+    posts = Post.query.filter(
+        db.or_(
+            Post.featured_image_filename == stored,
+            Post.gallery_json.contains(token),
+            *([Post.body.contains(body)] if body else []),
+        )
+    ).all()
     for p in posts:
         out.append(("Post", p.title, url_for("main.post_edit", pid=p.id) if can_edit else None))
-    for st in Story.query.filter(db.or_(Story.featured_image_filename == stored,
-                                     *([Story.body.contains(body)] if body else []))).all():
+    for st in Story.query.filter(
+        db.or_(Story.featured_image_filename == stored, *([Story.body.contains(body)] if body else []))
+    ).all():
         out.append(("Story", st.title, url_for("main.story_edit", sid=st.id) if can_edit else None))
     blog_conds = [BlogPost.featured_image_filename == stored]
     if body:
@@ -16835,8 +18939,15 @@ def _media_usages(m):
     if body:
         page_conds.append(Page.blocks_json.contains(body))
     for pg in Page.query.filter(db.or_(*page_conds)).all():
-        out.append(("Page", pg.title, url_for("main.frontend_page_edit", page_id=pg.id)
-                    if current_user.can_edit_frontend() else None))
+        out.append(
+            (
+                "Page",
+                pg.title,
+                url_for("main.frontend_page_edit", page_id=pg.id)
+                if current_user.can_edit_frontend()
+                else None,
+            )
+        )
     return out
 
 
@@ -16847,13 +18958,12 @@ def media_file(mid):
     and where it's used. Previous and Next step through the File
     Browser's files as the list was searched, filtered and sorted."""
     import mimetypes
-    m = (_media_visible_query().filter(MediaItem.id == mid).first()
-         or abort(404))
+
+    m = _media_visible_query().filter(MediaItem.id == mid).first() or abort(404)
     picker = request.args.get("picker") == "1"
     args = _media_view_args()
 
-    ids = [i for (i,) in _media_browse(request.args)["query"]
-           .with_entities(MediaItem.id).all()]
+    ids = [i for (i,) in _media_browse(request.args)["query"].with_entities(MediaItem.id).all()]
     pos = ids.index(m.id) if m.id in ids else -1
     prev_id = ids[pos - 1] if pos > 0 else None
     next_id = ids[pos + 1] if 0 <= pos < len(ids) - 1 else None
@@ -16864,18 +18974,32 @@ def media_file(mid):
     on_disk = os.path.isfile(path)
     t = _media_type(m.original_filename)
     facts = _media_image_facts(path) if on_disk and t == "img" else {}
-    ext = (m.original_filename.rsplit(".", 1)[-1].lower()
-           if m.original_filename and "." in m.original_filename else "")
+    ext = (
+        m.original_filename.rsplit(".", 1)[-1].lower()
+        if m.original_filename and "." in m.original_filename
+        else ""
+    )
     return render_template(
-        "media_file.html", m=m, t=t, ext=ext, picker=picker,
+        "media_file.html",
+        m=m,
+        t=t,
+        ext=ext,
+        picker=picker,
         picker_multi=picker and request.args.get("multi") == "1",
-        args=args, prev_id=prev_id, next_id=next_id,
-        position=pos + 1 if pos >= 0 else None, count=len(ids),
-        back_url=url_for("main.media_list", **args,
-                         **({"page": back_page} if back_page and back_page > 1 else {})),
+        args=args,
+        prev_id=prev_id,
+        next_id=next_id,
+        position=pos + 1 if pos >= 0 else None,
+        count=len(ids),
+        back_url=url_for(
+            "main.media_list", **args, **({"page": back_page} if back_page and back_page > 1 else {})
+        ),
         type_label=MEDIA_TYPE_LABELS.get(t, "File"),
         mime=m.mime_type or mimetypes.guess_type(m.original_filename or "")[0],
-        on_disk=on_disk, facts=facts, usages=_media_usages(m))
+        on_disk=on_disk,
+        facts=facts,
+        usages=_media_usages(m),
+    )
 
 
 @bp.route("/files/upload", methods=["POST"])
@@ -16892,15 +19016,16 @@ def media_upload():
     # staff. Previously this route read the bytes straight to disk with
     # none of _save_upload's checks.
     from io import BytesIO
+
     from werkzeug.datastructures import FileStorage
     from werkzeug.exceptions import HTTPException
+
     raw = uploaded.read()
     h = hashlib.sha256(raw).hexdigest()
     existing = MediaItem.query.filter_by(content_hash=h).first()
     if existing:
         return jsonify({"item": _media_json(existing), "deduped": True})
-    fs = FileStorage(stream=BytesIO(raw), filename=uploaded.filename,
-                     content_type=uploaded.mimetype)
+    fs = FileStorage(stream=BytesIO(raw), filename=uploaded.filename, content_type=uploaded.mimetype)
     try:
         stored, original = _save_upload(fs)
     except HTTPException as e:
@@ -16921,8 +19046,9 @@ def media_rename(mid):
         # only rename files they (or another editor-tier user)
         # uploaded. Admin-uploaded and legacy (uploader-unknown) files
         # are protected.
-        return jsonify({"ok": False,
-                        "error": "You can only rename files uploaded by you or another editor-tier user."}), 403
+        return jsonify(
+            {"ok": False, "error": "You can only rename files uploaded by you or another editor-tier user."}
+        ), 403
     new_name = (request.form.get("name") or "").strip()
     if new_name:
         # The public /pub/<filename> route serves by original_filename
@@ -16935,11 +19061,9 @@ def media_rename(mid):
             return jsonify({"ok": False, "error": "Invalid filename."}), 400
         ext = os.path.splitext(safe_name)[1].lower()
         if ext in BLOCKED_UPLOAD_EXTENSIONS:
-            return jsonify({"ok": False,
-                            "error": f"File type '{ext}' is not allowed."}), 400
+            return jsonify({"ok": False, "error": f"File type '{ext}' is not allowed."}), 400
         if ext in ADMIN_ONLY_UPLOAD_EXTENSIONS and not current_user.is_admin():
-            return jsonify({"ok": False,
-                            "error": f"File type '{ext}' is only allowed for admins."}), 400
+            return jsonify({"ok": False, "error": f"File type '{ext}' is only allowed for admins."}), 400
         m.original_filename = safe_name[:500]
         db.session.commit()
     return jsonify({"ok": True, "original_filename": m.original_filename})
@@ -16953,16 +19077,23 @@ def media_rename(mid):
 @admin_required
 def media_delete(mid):
     m = db.session.get(MediaItem, mid) or abort(404)
-    refs = (MeetingFile.query.filter_by(stored_filename=m.stored_filename).count()
-            + LibraryItem.query.filter_by(stored_filename=m.stored_filename).count()
-            + LibraryItem.query.filter_by(thumbnail_filename=m.stored_filename).count())
+    refs = (
+        MeetingFile.query.filter_by(stored_filename=m.stored_filename).count()
+        + LibraryItem.query.filter_by(stored_filename=m.stored_filename).count()
+        + LibraryItem.query.filter_by(thumbnail_filename=m.stored_filename).count()
+    )
     if refs > 0:
         flash(f"Cannot delete — file is used by {refs} item(s)", "warning")
     else:
-        from . import trash, activity
+        from . import activity, trash
+
         name = m.original_filename
-        activity.log("file.delete", entity_type="media_item", entity_id=m.id,
-                     summary=f"Deleted file “{name}” from File Browser (recoverable for {trash.RETENTION_DAYS} days)")
+        activity.log(
+            "file.delete",
+            entity_type="media_item",
+            entity_id=m.id,
+            summary=f"Deleted file “{name}” from File Browser (recoverable for {trash.RETENTION_DAYS} days)",
+        )
         trash.soft_delete_media(m, current_user.id)
         flash("File moved to the Delete Log — restorable for 30 days.", "success")
     # A file's own view sends the list it came from (search, filters,
@@ -16980,9 +19111,12 @@ def media_delete(mid):
 @login_required
 def media_download(mid):
     m = db.session.get(MediaItem, mid) or abort(404)
-    return send_from_directory(current_app.config["UPLOAD_FOLDER"],
-                               m.stored_filename, as_attachment=True,
-                               download_name=m.original_filename)
+    return send_from_directory(
+        current_app.config["UPLOAD_FOLDER"],
+        m.stored_filename,
+        as_attachment=True,
+        download_name=m.original_filename,
+    )
 
 
 @bp.route("/files/<int:mid>.json")
@@ -16999,11 +19133,17 @@ def dynbg_patterns_json():
     MIT) for the picker's live preview. ~1MB, so it's fetched lazily
     the first time the preset is selected rather than stamped into
     every admin page alongside the preset caps."""
-    from . import dynbg as _dynbg
     from flask import jsonify
-    resp = jsonify({"source": _dynbg.PATTERNS_SOURCE,
-                    "mode_attrs": _dynbg.PATTERN_MODE_ATTRS,
-                    "patterns": _dynbg.PATTERNS})
+
+    from . import dynbg as _dynbg
+
+    resp = jsonify(
+        {
+            "source": _dynbg.PATTERNS_SOURCE,
+            "mode_attrs": _dynbg.PATTERN_MODE_ATTRS,
+            "patterns": _dynbg.PATTERNS,
+        }
+    )
     resp.headers["Cache-Control"] = "private, max-age=3600"
     return resp
 
@@ -17016,28 +19156,29 @@ def media_images_json():
     against original filename. Filters by extension since not every
     upload populates `mime_type` reliably."""
     from sqlalchemy import or_
+
     q = (request.args.get("q") or "").strip().lower()
     try:
         limit = max(1, min(int(request.args.get("limit") or 200), 500))
     except (TypeError, ValueError):
         limit = 200
-    EXT_PATTERNS = ("%.png", "%.jpg", "%.jpeg", "%.webp",
-                    "%.gif", "%.svg", "%.avif", "%.bmp")
-    query = MediaItem.query.filter(
-        or_(*[MediaItem.original_filename.ilike(p) for p in EXT_PATTERNS])
-    )
+    EXT_PATTERNS = ("%.png", "%.jpg", "%.jpeg", "%.webp", "%.gif", "%.svg", "%.avif", "%.bmp")
+    query = MediaItem.query.filter(or_(*[MediaItem.original_filename.ilike(p) for p in EXT_PATTERNS]))
     if q:
         query = query.filter(MediaItem.original_filename.ilike(f"%{q}%"))
-    items = (query.order_by(MediaItem.created_at.desc())
-                  .limit(limit).all())
-    return jsonify({"items": [
-        {**_media_json(m), "url": url_for("public.public_file",
-                                          filename=m.original_filename)}
-        for m in items
-    ]})
+    items = query.order_by(MediaItem.created_at.desc()).limit(limit).all()
+    return jsonify(
+        {
+            "items": [
+                {**_media_json(m), "url": url_for("public.public_file", filename=m.original_filename)}
+                for m in items
+            ]
+        }
+    )
 
 
 # --- Login appearance ---
+
 
 @bp.route("/settings/login-appearance-save", methods=["POST"])
 @admin_required
@@ -17045,23 +19186,29 @@ def login_appearance_save():
     """Settings > Login Screen. Every background type keeps
     its own settings, so all of them are saved whichever is chosen."""
     import json as _json
+
     from . import dynbg as _dynbg
     from . import login_bg as lb
+
     s = _get_site_setting()
     f = request.form
     mode = f.get("login_bg_mode")
     s.login_bg_mode = mode if mode in lb.MODES else "wave"
     s.login_bg_colors = _json.dumps(lb.clean_colors(f.getlist("login_wave_color"), lb.DEFAULT_WAVE))
     s.login_bg_color = lb.hex_or_none(f.get("login_bg_color")) or s.login_bg_color
-    s.login_bg_gradient_json = _json.dumps(lb.normalize_gradient({
-        "type": f.get("login_grad_type"),
-        "angle": f.get("login_grad_angle"),
-        "pos": f.get("login_grad_pos"),
-        "shape": f.get("login_grad_shape"),
-        "repeat": f.get("login_grad_repeat") == "1",
-        "band": f.get("login_grad_band"),
-        "colors": f.getlist("login_grad_color"),
-    }))
+    s.login_bg_gradient_json = _json.dumps(
+        lb.normalize_gradient(
+            {
+                "type": f.get("login_grad_type"),
+                "angle": f.get("login_grad_angle"),
+                "pos": f.get("login_grad_pos"),
+                "shape": f.get("login_grad_shape"),
+                "repeat": f.get("login_grad_repeat") == "1",
+                "band": f.get("login_grad_band"),
+                "colors": f.getlist("login_grad_color"),
+            }
+        )
+    )
     s.login_bg_dynamic_key = _dynbg.normalize(f.get("login_bg_dynamic_key")) or None
     s.login_bg_dynbg_config_json = _dynbg_config_from_form(f, "login_bg_dynbg_config_json")
     eff = f.get("login_particle_effect")
@@ -17079,6 +19226,7 @@ def login_appearance_save():
 
 
 # --- Turnstile (login bot protection) ---
+
 
 @bp.route("/settings/turnstile-save", methods=["POST"])
 @admin_required
@@ -17113,6 +19261,7 @@ def turnstile_save():
 # All four are admin-only and operate strictly on current_user — an admin
 # can never read or change another account's MFA here.
 
+
 def _mfa_issuer():
     s = SiteSetting.query.first()
     name = ((s.smtp_from_name if s else None) or "Trusted Servants Pro").strip()
@@ -17126,11 +19275,11 @@ def mfa_begin():
     manual key. The secret lives in the session only until /mfa/enable
     confirms it — abandoning setup never touches the stored credential."""
     from . import totp
+
     secret = totp.generate_secret()
     session["mfa_setup_secret"] = secret
     uri = totp.provisioning_uri(secret, current_user.username, _mfa_issuer())
-    return jsonify(ok=True, secret=secret, otpauth_uri=uri,
-                   qr=totp.qr_data_uri(uri))
+    return jsonify(ok=True, secret=secret, otpauth_uri=uri, qr=totp.qr_data_uri(uri))
 
 
 @bp.route("/settings/mfa/enable", methods=["POST"])
@@ -17140,6 +19289,7 @@ def mfa_enable():
     and hand back one-time recovery codes (shown to the admin exactly
     once — only their hashes are stored)."""
     from . import totp
+
     if current_user.mfa_enabled:
         return jsonify(ok=False, error="Two-factor authentication is already enabled."), 400
     secret = session.get("mfa_setup_secret")
@@ -17153,8 +19303,8 @@ def mfa_enable():
     db.session.commit()
     session.pop("mfa_setup_secret", None)
     from . import activity
-    activity.log("mfa.enable", user=user,
-                 summary="Enabled two-factor authentication")
+
+    activity.log("mfa.enable", user=user, summary="Enabled two-factor authentication")
     return jsonify(ok=True, recovery_codes=recovery)
 
 
@@ -17165,10 +19315,13 @@ def mfa_disable():
     walked-up-to, already-unlocked session can't silently strip the second
     factor — and so it works even if the authenticator device is lost."""
     from werkzeug.security import check_password_hash
+
     user = db.session.get(User, current_user.id)
     if user.is_admin():
-        return jsonify(ok=False, error="Two-factor authentication is required "
-                                       "for admin accounts and can't be turned off."), 400
+        return jsonify(
+            ok=False,
+            error="Two-factor authentication is required for admin accounts and can't be turned off.",
+        ), 400
     if not (user.mfa_required or user.mfa_enabled):
         return jsonify(ok=False, error="Two-factor authentication isn't enabled."), 400
     password = request.form.get("password") or ""
@@ -17177,8 +19330,8 @@ def mfa_disable():
     user.clear_mfa()
     db.session.commit()
     from . import activity
-    activity.log("mfa.disable", user=user,
-                 summary="Disabled two-factor authentication")
+
+    activity.log("mfa.disable", user=user, summary="Disabled two-factor authentication")
     return jsonify(ok=True)
 
 
@@ -17188,7 +19341,9 @@ def mfa_regenerate_recovery():
     """Issue a fresh set of recovery codes (invalidating the old set).
     Password-gated, mirroring disable."""
     from werkzeug.security import check_password_hash
+
     from . import totp
+
     user = db.session.get(User, current_user.id)
     if not user.mfa_enabled:
         return jsonify(ok=False, error="Two-factor authentication isn't enabled."), 400
@@ -17199,12 +19354,13 @@ def mfa_regenerate_recovery():
     user.mfa_recovery_codes_json = json.dumps(totp.hash_recovery_codes(recovery))
     db.session.commit()
     from . import activity
-    activity.log("mfa.recovery.regenerate", user=user,
-                 summary="Regenerated MFA recovery codes")
+
+    activity.log("mfa.recovery.regenerate", user=user, summary="Regenerated MFA recovery codes")
     return jsonify(ok=True, recovery_codes=recovery)
 
 
 # --- Email / SMTP settings ---
+
 
 @bp.route("/settings/email-save", methods=["POST"])
 @admin_required
@@ -17233,7 +19389,7 @@ def email_save():
     old_relay_url = s.relay_url
     s.relay_url = (request.form.get("relay_url") or "").strip() or None
     new_key = request.form.get("relay_api_key") or ""
-    relay_creds_changed = (s.relay_url != old_relay_url)
+    relay_creds_changed = s.relay_url != old_relay_url
     if request.form.get("relay_api_key_clear") == "1":
         s.relay_api_key_enc = None
         relay_creds_changed = True
@@ -17294,8 +19450,11 @@ def alert_save():
     enabled = f.get("alert_enabled") == "1"
     message = (f.get("alert_message") or "").strip()[:2000] or None
     details = (f.get("alert_details") or "").strip()[:20000] or None
-    if ((message or "") != (s.alert_message or "") or (details or "") != (s.alert_details or "")
-            or (enabled and not s.alert_enabled)):
+    if (
+        (message or "") != (s.alert_message or "")
+        or (details or "") != (s.alert_details or "")
+        or (enabled and not s.alert_enabled)
+    ):
         s.alert_version = (s.alert_version or 0) + 1
     # Posted: what the admin typed, if they changed it; otherwise now, when
     # the message changes or the bar is turned on (or it was never set).
@@ -17306,10 +19465,16 @@ def alert_save():
             s.alert_posted_at = datetime.strptime(posted_raw, "%Y-%m-%dT%H:%M")
         except ValueError:
             pass
-    elif ((message or "") != (s.alert_message or "") or (enabled and not s.alert_enabled)
-            or not s.alert_posted_at):
+    elif (
+        (message or "") != (s.alert_message or "")
+        or (enabled and not s.alert_enabled)
+        or not s.alert_posted_at
+    ):
         from .timezone import now_local_naive
-        s.alert_posted_at = now_local_naive(s).replace(second=0, microsecond=0) if message else s.alert_posted_at
+
+        s.alert_posted_at = (
+            now_local_naive(s).replace(second=0, microsecond=0) if message else s.alert_posted_at
+        )
     s.alert_show_posted = f.get("alert_show_posted") == "1"
     s.alert_details = details
     s.alert_details_enabled = f.get("alert_details_enabled") == "1"
@@ -17348,10 +19513,10 @@ def email_test():
     Falls back to the legacy flash + redirect flow for non-XHR
     callers (e.g. a no-JS submit) so the page always communicates
     the outcome somehow."""
-    from .mail import send_mail, _recipients
+    from .mail import _recipients, send_mail
+
     s = _get_site_setting()
-    wants_json = (request.headers.get("X-Requested-With", "").lower()
-                  in ("fetch", "xmlhttprequest"))
+    wants_json = request.headers.get("X-Requested-With", "").lower() in ("fetch", "xmlhttprequest")
     to_raw = (request.form.get("to") or "").strip() or s.access_request_to or s.smtp_from_email
     recipients = _recipients(to_raw)
     if not recipients:
@@ -17362,20 +19527,27 @@ def email_test():
     relay_mode = (s.mail_transport or "smtp") == "relay"
     if not s.mail_ready():
         if relay_mode:
-            msg = ("API relay isn't configured yet. Enter the relay URL, "
-                   "API key, and From-email above, click Save, then run the test.")
+            msg = (
+                "API relay isn't configured yet. Enter the relay URL, "
+                "API key, and From-email above, click Save, then run the test."
+            )
         else:
-            msg = ("SMTP isn't configured yet. Enter SMTP host, port, security, "
-                   "and From-email above, click Save, then run the test.")
+            msg = (
+                "SMTP isn't configured yet. Enter SMTP host, port, security, "
+                "and From-email above, click Save, then run the test."
+            )
         if wants_json:
             return jsonify(ok=False, message=msg), 200
         flash(msg, "danger")
         return redirect(_safe_referrer() or url_for("main.index"))
     transport_label = "the API relay" if relay_mode else "SMTP"
-    ok, err = send_mail(s, recipients,
-                        "Trusted Servants Pro test email",
-                        f"This is a test message from Trusted Servants Pro. "
-                        f"Outgoing email via {transport_label} is configured correctly.")
+    ok, err = send_mail(
+        s,
+        recipients,
+        "Trusted Servants Pro test email",
+        f"This is a test message from Trusted Servants Pro. "
+        f"Outgoing email via {transport_label} is configured correctly.",
+    )
     if ok:
         msg = f"Test email sent to {', '.join(recipients)}"
         if wants_json:
@@ -17402,8 +19574,9 @@ def relay_test():
     back to the stored key, so an unchanged relay can be re-tested too.
     The outcome is persisted on SiteSetting so the Email tab can render
     the status pill on its next open."""
-    from .mail import relay_health
     from .crypto import decrypt
+    from .mail import relay_health
+
     s = _get_site_setting()
     url = (request.form.get("relay_url") or "").strip() or (s.relay_url or "")
     typed_key = request.form.get("relay_api_key") or ""
@@ -17413,15 +19586,20 @@ def relay_test():
     s.relay_status_detail = (detail or "")[:500]
     s.relay_checked_at = datetime.utcnow()
     db.session.commit()
-    return jsonify(ok=ok, message=detail, configured=configured,
-                   checked_at=s.relay_checked_at.isoformat()), 200
+    return jsonify(
+        ok=ok, message=detail, configured=configured, checked_at=s.relay_checked_at.isoformat()
+    ), 200
 
 
 # --- Access requests ---
 
 ACCESS_ROLE_OPTIONS = [
-    "Intergroup Member", "Zoom Tech", "Meeting GSR",
-    "Meeting Secretary", "Meeting Chair", "Other",
+    "Intergroup Member",
+    "Zoom Tech",
+    "Meeting GSR",
+    "Meeting Secretary",
+    "Meeting Chair",
+    "Other",
 ]
 
 
@@ -17435,7 +19613,9 @@ def _inject_access_roles():
 @public_bp.route("/request-access", methods=["POST"])
 def request_access_submit():
     import json
+
     from flask import jsonify as _jsonify
+
     from .mail import send_mail
 
     name = (request.form.get("name") or "").strip()[:200]
@@ -17445,8 +19625,10 @@ def request_access_submit():
     meeting_name = (request.form.get("meeting_name") or "").strip()[:200] or None
     message = (request.form.get("message") or "").strip()[:2000] or None
 
-    wants_json = request.headers.get("X-Requested-With") == "fetch" \
-                 or request.accept_mimetypes.best == "application/json"
+    wants_json = (
+        request.headers.get("X-Requested-With") == "fetch"
+        or request.accept_mimetypes.best == "application/json"
+    )
     # One reply for every requester, whether or not the email already has an
     # account, so the form can't reveal who has one (see below).
     thanks = "Thanks, your request has been submitted. Watch your email for next steps."
@@ -17474,12 +19656,15 @@ def request_access_submit():
     s = _get_site_setting()
     if s.turnstile_enabled:
         from .auth import _verify_turnstile
+
         ok, err = _verify_turnstile(s, request.form.get("cf-turnstile-response", ""), request.remote_addr)
         if not ok:
             return _refuse(err or "The security check failed. Please try again.")
 
-    from .frontend import _client_ip
     from sqlalchemy import func as _func
+
+    from .frontend import _client_ip
+
     ip = (_client_ip() or "")[:64] or None
     # An email that already has an account: the request is still saved (they
     # may want more access) and tagged with the account, and the account's
@@ -17487,15 +19672,15 @@ def request_access_submit():
     # sees the same reply either way.
     # A second post of the same request (a double click, a resend after a
     # slow reply) saves and emails nothing more.
-    if (AccessRequest.query
-            .filter(_func.lower(AccessRequest.email) == email.lower(),
-                    AccessRequest.roles_json == json.dumps(roles),
-                    AccessRequest.meeting_name.is_(meeting_name) if meeting_name is None
-                    else AccessRequest.meeting_name == meeting_name,
-                    AccessRequest.message.is_(message) if message is None
-                    else AccessRequest.message == message,
-                    AccessRequest.created_at >= datetime.utcnow() - timedelta(minutes=10))
-            .first()):
+    if AccessRequest.query.filter(
+        _func.lower(AccessRequest.email) == email.lower(),
+        AccessRequest.roles_json == json.dumps(roles),
+        AccessRequest.meeting_name.is_(meeting_name)
+        if meeting_name is None
+        else AccessRequest.meeting_name == meeting_name,
+        AccessRequest.message.is_(message) if message is None else AccessRequest.message == message,
+        AccessRequest.created_at >= datetime.utcnow() - timedelta(minutes=10),
+    ).first():
         if wants_json:
             return _jsonify(ok=True, emailed=True, error=None)
         flash(thanks, "success")
@@ -17504,15 +19689,24 @@ def request_access_submit():
     existing = User.query.filter(_func.lower(User.email) == email.lower()).first()
     if existing:
         from .auth import ROLE_LABELS
+
         existing_desc = f"{existing.username} ({ROLE_LABELS.get(existing.role, existing.role)})"
-    req = AccessRequest(name=name, phone=phone, email=email,
-                        roles_json=json.dumps(roles), meeting_name=meeting_name, message=message,
-                        ip_address=ip, existing_user_id=existing.id if existing else None)
+    req = AccessRequest(
+        name=name,
+        phone=phone,
+        email=email,
+        roles_json=json.dumps(roles),
+        meeting_name=meeting_name,
+        message=message,
+        ip_address=ip,
+        existing_user_id=existing.id if existing else None,
+    )
     db.session.add(req)
     db.session.commit()
 
     if existing:
         from .auth import send_existing_account_help
+
         try:
             ok, err = send_existing_account_help(existing, ip)
         except Exception as e:  # noqa: BLE001 — never surface to the visitor
@@ -17520,7 +19714,8 @@ def request_access_submit():
             ok, err = False, str(e)
         if not ok:
             current_app.logger.warning(
-                "Existing-account help email not sent for user_id=%s: %s", existing.id, err)
+                "Existing-account help email not sent for user_id=%s: %s", existing.id, err
+            )
 
     mail_error = None
     if s.mail_ready() and s.access_request_to:
@@ -17537,22 +19732,34 @@ def request_access_submit():
         if message:
             lines += ["", "Message:", message]
         if existing:
-            lines += ["", f"This email already belongs to the account {existing_desc}. "
-                          "They've been emailed their username and a sign-in link."]
+            lines += [
+                "",
+                f"This email already belongs to the account {existing_desc}. "
+                "They've been emailed their username and a sign-in link.",
+            ]
         # Branded HTML twin — same style as every other form email.
-        from .frontend import _render_branded_email, _branded_field
+        from .frontend import _branded_field, _render_branded_email
+
         try:
             review_url = url_for("main.watchtower_request", rid=req.id, _external=True)
         except Exception:  # noqa: BLE001
             review_url = None
-        lines += ["", f"Review: {review_url}" if review_url
-                  else "Review pending requests in TS Pro admin under Access Requests."]
+        lines += [
+            "",
+            f"Review: {review_url}"
+            if review_url
+            else "Review pending requests in TS Pro admin under Access Requests.",
+        ]
         body_html = _render_branded_email(
-            s, title=f"Access request from {name}",
-            intro=(f"This email already belongs to the account {existing_desc}. They've "
-                   "been emailed their username and a sign-in link, so you only need to "
-                   "act if they're asking for different access."
-                   if existing else "It's awaiting your review and isn't active yet."),
+            s,
+            title=f"Access request from {name}",
+            intro=(
+                f"This email already belongs to the account {existing_desc}. They've "
+                "been emailed their username and a sign-in link, so you only need to "
+                "act if they're asking for different access."
+                if existing
+                else "It's awaiting your review and isn't active yet."
+            ),
             fields=[
                 _branded_field("Existing account", existing_desc if existing else None),
                 _branded_field("Name", name),
@@ -17562,11 +19769,12 @@ def request_access_submit():
                 _branded_field("Meeting", meeting_name),
                 _branded_field("Message", message),
             ],
-            cta_url=review_url, cta_label="Review this request",
+            cta_url=review_url,
+            cta_label="Review this request",
         )
-        ok, err = send_mail(s, s.access_request_to,
-                            f"Access request: {name}",
-                            "\n".join(lines), body_html=body_html)
+        ok, err = send_mail(
+            s, s.access_request_to, f"Access request: {name}", "\n".join(lines), body_html=body_html
+        )
         if not ok:
             mail_error = err
 
@@ -17605,6 +19813,7 @@ def _user_log_event_dict(ev, label_for):
 # bookmarks and inbound links don't 404; the sidebar surfaces only
 # Watchtower.
 
+
 @bp.route("/watchtower")
 @admin_required
 def watchtower():
@@ -17613,8 +19822,10 @@ def watchtower():
     attempts, top suspicious IPs, and recent admin activity. Polls
     nothing — every panel renders from a fresh DB read so a refresh
     always shows current state."""
-    from . import watchtower as wt, charts
+    from . import charts
+    from . import watchtower as wt
     from .timezone import site_tz_label
+
     site = SiteSetting.query.first()
     daily = wt.daily_visits(days=30)
     hourly_fail = wt.hourly_failed_logins(hours=24, site=site)
@@ -17624,10 +19835,15 @@ def watchtower():
     # series be scaled into any relationship you like.
     visits_chart = charts.time_chart(
         daily,
-        [{"key": "views", "name": "Hits", "color": "rgb(59,130,246)", "fill": True},
-         {"key": "uniques", "name": "Unique visitors", "color": "rgb(16,185,129)",
-          "dashed": True}],
-        label_key="day", label_fmt=_chart_day_label, width=900, height=240)
+        [
+            {"key": "views", "name": "Hits", "color": "rgb(59,130,246)", "fill": True},
+            {"key": "uniques", "name": "Unique visitors", "color": "rgb(16,185,129)", "dashed": True},
+        ],
+        label_key="day",
+        label_fmt=_chart_day_label,
+        width=900,
+        height=240,
+    )
 
     # Severity colouring lives with the chart, not the template: grey is
     # ordinary noise, amber a cluster, red a run worth acting on.
@@ -17639,10 +19855,15 @@ def watchtower():
         return "rgb(148,163,184)"
 
     fail_chart = charts.bar_chart(
-        hourly_fail, value_key="count", label_key="hour",
+        hourly_fail,
+        value_key="count",
+        label_key="hour",
         label_fmt=lambda h: (str(h)[-2:] + ":00") if h else "",
-        color_fn=_fail_color, series_name="Attempts",
-        width=900, height=200)
+        color_fn=_fail_color,
+        series_name="Attempts",
+        width=900,
+        height=200,
+    )
 
     return render_template(
         "watchtower/overview.html",
@@ -17671,6 +19892,7 @@ def watchtower_visitors():
     """Frontend visitor analytics tab. Same data as the standalone
     /visitor-metrics page but rendered inside the Watchtower shell."""
     from . import visitor_metrics as vm
+
     try:
         window = max(7, min(365, int(request.args.get("window", 30))))
     except (TypeError, ValueError):
@@ -17683,6 +19905,7 @@ def watchtower_visitors():
     # here.
     hourly_days = min(30, window)
     from .timezone import site_tz_label
+
     site = SiteSetting.query.first()
     return render_template(
         "watchtower/visitors.html",
@@ -17728,10 +19951,12 @@ def watchtower_visitors_csv():
     Window honors the standard `?window=N` param the visitors page
     uses; pool size for the top lists is capped at 300 to match the
     inline expandable lists' depth."""
-    from . import visitor_metrics as vm
-    from flask import make_response
     import csv as _csv
     from io import StringIO
+
+    from flask import make_response
+
+    from . import visitor_metrics as vm
 
     try:
         window = max(7, min(365, int(request.args.get("window", 30))))
@@ -17740,6 +19965,7 @@ def watchtower_visitors_csv():
     hr_days = min(30, window)
 
     from .timezone import site_tz_label
+
     site = SiteSetting.query.first()
     tz_label = site_tz_label(site)
     s = vm.summary(days=window)
@@ -17756,19 +19982,25 @@ def watchtower_visitors_csv():
             m.setdefault(r["label"], {"views": 0, "uniques": 0})["views"] = r["count"]
         for r in uniques_rows:
             m.setdefault(r["label"], {"views": 0, "uniques": 0})["uniques"] = r["count"]
-        return sorted(m.items(),
-                      key=lambda kv: (-kv[1]["views"], -kv[1]["uniques"], kv[0]))
+        return sorted(m.items(), key=lambda kv: (-kv[1]["views"], -kv[1]["uniques"], kv[0]))
 
-    paths     = _merge(vm.top_paths(days=window, limit=300, metric="views"),
-                       vm.top_paths(days=window, limit=300, metric="uniques"))
-    referrers = _merge(vm.top_referrers(days=window, limit=300, metric="views"),
-                       vm.top_referrers(days=window, limit=300, metric="uniques"))
-    devices   = _merge(vm.device_breakdown(days=window, metric="views"),
-                       vm.device_breakdown(days=window, metric="uniques"))
-    browsers  = _merge(vm.browser_breakdown(days=window, metric="views"),
-                       vm.browser_breakdown(days=window, metric="uniques"))
-    oses      = _merge(vm.os_breakdown(days=window, metric="views"),
-                       vm.os_breakdown(days=window, metric="uniques"))
+    paths = _merge(
+        vm.top_paths(days=window, limit=300, metric="views"),
+        vm.top_paths(days=window, limit=300, metric="uniques"),
+    )
+    referrers = _merge(
+        vm.top_referrers(days=window, limit=300, metric="views"),
+        vm.top_referrers(days=window, limit=300, metric="uniques"),
+    )
+    devices = _merge(
+        vm.device_breakdown(days=window, metric="views"), vm.device_breakdown(days=window, metric="uniques")
+    )
+    browsers = _merge(
+        vm.browser_breakdown(days=window, metric="views"), vm.browser_breakdown(days=window, metric="uniques")
+    )
+    oses = _merge(
+        vm.os_breakdown(days=window, metric="views"), vm.os_breakdown(days=window, metric="uniques")
+    )
 
     buf = StringIO()
     w = _csv.writer(buf)
@@ -17784,16 +20016,17 @@ def watchtower_visitors_csv():
     w.writerow(["## Summary"])
     w.writerow(["metric", "value"])
     for key, label in (
-            ("views_today",     "Views today"),
-            ("views_yesterday", "Views yesterday"),
-            ("views_7d",        "Views (last 7d)"),
-            ("views_30d",       "Views (last 30d)"),
-            ("views_window",    f"Views (last {window}d)"),
-            ("uniques_today",   "Unique visitors today"),
-            ("uniques_7d",      "Unique visitors (last 7d)"),
-            ("uniques_30d",     "Unique visitors (last 30d)"),
-            ("uniques_window",  f"Unique visitors (last {window}d)"),
-            ("total_views",     "Total views (lifetime)")):
+        ("views_today", "Views today"),
+        ("views_yesterday", "Views yesterday"),
+        ("views_7d", "Views (last 7d)"),
+        ("views_30d", "Views (last 30d)"),
+        ("views_window", f"Views (last {window}d)"),
+        ("uniques_today", "Unique visitors today"),
+        ("uniques_7d", "Unique visitors (last 7d)"),
+        ("uniques_30d", "Unique visitors (last 30d)"),
+        ("uniques_window", f"Unique visitors (last {window}d)"),
+        ("total_views", "Total views (lifetime)"),
+    ):
         w.writerow([label, s.get(key, 0)])
     if s.get("first_seen_at"):
         w.writerow(["First seen at", s["first_seen_at"].strftime("%Y-%m-%d %H:%M UTC")])
@@ -17823,11 +20056,11 @@ def watchtower_visitors_csv():
             w.writerow([_csv_cell(label), counts["views"], counts["uniques"]])
         w.writerow([])
 
-    _write_breakdown("## Top paths",     "path",     paths)
+    _write_breakdown("## Top paths", "path", paths)
     _write_breakdown("## Top referrers", "referrer", referrers)
-    _write_breakdown("## Devices",       "device",   devices)
-    _write_breakdown("## Browsers",      "browser",  browsers)
-    _write_breakdown("## Operating systems", "os",   oses)
+    _write_breakdown("## Devices", "device", devices)
+    _write_breakdown("## Browsers", "browser", browsers)
+    _write_breakdown("## Operating systems", "os", oses)
 
     filename = f"visitor-metrics-{window}d-{datetime.utcnow().strftime('%Y%m%d')}.csv"
     resp = make_response(buf.getvalue())
@@ -17846,6 +20079,7 @@ def watchtower_not_found():
     broken inbound links and dead pages so an admin can redirect or fix
     them. Admin (/tspro) 404s are never logged here."""
     from . import watchtower as wt
+
     try:
         window = max(7, min(365, int(request.args.get("window", 30))))
     except (TypeError, ValueError):
@@ -17855,14 +20089,16 @@ def watchtower_not_found():
     # can render an "already redirected" chip instead of the create
     # button. Same priority as the runtime handler: exact wins, then
     # longest-prefix wildcard.
-    all_redirects = UrlRedirect.query.with_entities(
-        UrlRedirect.source_path, UrlRedirect.target_path).all()
-    exact_map = {r.source_path: r.target_path
-                 for r in all_redirects if not r.source_path.endswith("/*")}
+    all_redirects = UrlRedirect.query.with_entities(UrlRedirect.source_path, UrlRedirect.target_path).all()
+    exact_map = {r.source_path: r.target_path for r in all_redirects if not r.source_path.endswith("/*")}
     wild_rules = sorted(
-        [(r.source_path[:-1], r.target_path)  # keep trailing "/"
-         for r in all_redirects if r.source_path.endswith("/*")],
-        key=lambda x: -len(x[0]))
+        [
+            (r.source_path[:-1], r.target_path)  # keep trailing "/"
+            for r in all_redirects
+            if r.source_path.endswith("/*")
+        ],
+        key=lambda x: -len(x[0]),
+    )
 
     def _resolve(path):
         if path in exact_map:
@@ -17877,9 +20113,7 @@ def watchtower_not_found():
     # any realistic 404 backlog while staying cheap to render.
     top_paths = wt.top_missing_paths(days=window, limit=300)
     recent = wt.recent_404s(limit=100)
-    paths_on_page = (
-        {r["label"] for r in top_paths} | {e.path for e in recent}
-    )
+    paths_on_page = {r["label"] for r in top_paths} | {e.path for e in recent}
     existing_redirects = {p: _resolve(p) for p in paths_on_page if _resolve(p)}
 
     # Active block set for the IPs that appear in `recent`, so the
@@ -17890,11 +20124,14 @@ def watchtower_not_found():
     trusted_ips = {}
     if recent_ips:
         from .models import IPBlock as _IPBlock
+
         now_ = datetime.utcnow()
-        blocked_ips = {b.ip for b in _IPBlock.query
-                       .filter(_IPBlock.ip.in_(recent_ips))
-                       .filter((_IPBlock.expires_at.is_(None)) |
-                               (_IPBlock.expires_at > now_)).all()}
+        blocked_ips = {
+            b.ip
+            for b in _IPBlock.query.filter(_IPBlock.ip.in_(recent_ips))
+            .filter((_IPBlock.expires_at.is_(None)) | (_IPBlock.expires_at > now_))
+            .all()
+        }
         # IPs a real user signed in from within the last 30 days, mapped
         # to the username — the table greys out their Block button.
         trusted_ips = wt.recent_login_user_ips(recent_ips)
@@ -17903,12 +20140,16 @@ def watchtower_not_found():
     # renders numbers rather than doing arithmetic, and every Watchtower
     # chart lands on the same axis + hover behaviour.
     from . import charts
+
     daily = wt.not_found_daily(days=window)
     nf_chart = charts.time_chart(
         daily,
         [{"key": "count", "name": "404s", "color": "rgb(245,158,11)", "fill": True}],
-        label_key="day", label_fmt=_chart_day_label,
-        width=900, height=260)
+        label_key="day",
+        label_fmt=_chart_day_label,
+        width=900,
+        height=260,
+    )
 
     return render_template(
         "watchtower/not_found.html",
@@ -17937,6 +20178,7 @@ def watchtower_not_found():
 def watchtower_not_found_clear():
     """Wipe the entire 404 log."""
     from . import watchtower as wt
+
     n = wt.clear_404s()
     flash(f"Cleared {n} logged 404{'' if n == 1 else 's'}.", "success")
     return redirect(url_for("main.watchtower_not_found"))
@@ -17951,20 +20193,20 @@ def watchtower_not_found_create_redirect():
     `frontend_redirects_save` (normalize leading slash, length cap,
     loop check, uniqueness)."""
     payload = request.get_json(silent=True) or request.form
-    src, tgt, err = _normalize_redirect_pair(
-        payload.get("source_path"), payload.get("target_path"))
+    src, tgt, err = _normalize_redirect_pair(payload.get("source_path"), payload.get("target_path"))
     if err:
         return jsonify(ok=False, error=err), 400
     existing = UrlRedirect.query.filter_by(source_path=src).first()
     if existing:
-        return jsonify(ok=False,
-                       error=f"A redirect already exists for {src} → {existing.target_path}.",
-                       existing_target=existing.target_path), 409
+        return jsonify(
+            ok=False,
+            error=f"A redirect already exists for {src} → {existing.target_path}.",
+            existing_target=existing.target_path,
+        ), 409
     row = UrlRedirect(source_path=src, target_path=tgt)
     db.session.add(row)
     db.session.commit()
-    return jsonify(ok=True, id=row.id, source_path=src, target_path=tgt,
-                   is_wildcard=src.endswith("/*"))
+    return jsonify(ok=True, id=row.id, source_path=src, target_path=tgt, is_wildcard=src.endswith("/*"))
 
 
 @bp.route("/watchtower/not-found/path-ips")
@@ -17980,6 +20222,7 @@ def watchtower_not_found_path_ips():
     `<li>` without iframes or JSON-to-DOM glue. CSRF protection isn't
     needed — this is a GET that reads only."""
     from . import watchtower as wt
+
     path = (request.args.get("path") or "").strip()
     if not path:
         return ("", 400)
@@ -17988,9 +20231,9 @@ def watchtower_not_found_path_ips():
     except (TypeError, ValueError):
         window = 30
     ips = wt.not_found_ips_for_path(path, days=window, limit=25)
-    return render_template("watchtower/_not_found_ips.html",
-                           path=path, ips=ips, window=window,
-                           self_ip=_requester_ip())
+    return render_template(
+        "watchtower/_not_found_ips.html", path=path, ips=ips, window=window, self_ip=_requester_ip()
+    )
 
 
 @bp.route("/watchtower/access")
@@ -18000,7 +20243,9 @@ def watchtower_access():
     IPs. The activity feed reuses the same per-user filter the legacy
     /user-log page supports (``?user_id=<id>|all``) so deep links from
     the old surface keep working."""
-    from . import activity, watchtower as wt
+    from . import activity
+    from . import watchtower as wt
+
     users = User.query.order_by(User.username).all()
     raw_uid = request.args.get("user_id")
     show_all = raw_uid is None or (raw_uid or "").lower() == "all"
@@ -18022,16 +20267,19 @@ def watchtower_access():
     except (TypeError, ValueError):
         sdays = 7
     sessions = activity.recent_sessions(scope_uid, since_days=sdays)
-    raw_events = activity.recent_activity(scope_uid, since_days=days,
-                                          limit=USER_LOG_PAGE_SIZE, offset=0)
+    raw_events = activity.recent_activity(scope_uid, since_days=days, limit=USER_LOG_PAGE_SIZE, offset=0)
     total_events = activity.recent_activity_count(scope_uid, since_days=days)
     events = [_user_log_event_dict(ev, activity.label_for) for ev in raw_events]
     return render_template(
         "watchtower/access.html",
         active_tab="access",
-        users=users, selected=selected, show_all=show_all,
-        sessions=sessions, events=events,
-        days=days, sdays=sdays,
+        users=users,
+        selected=selected,
+        show_all=show_all,
+        sessions=sessions,
+        events=events,
+        days=days,
+        sdays=sdays,
         total_events=total_events,
         page_size=USER_LOG_PAGE_SIZE,
         top_ips=wt.top_failed_login_ips(days=7, limit=20),
@@ -18047,13 +20295,12 @@ def watchtower_deletes():
     to move."""
     from . import trash
     from .models import DeletedFile
+
     try:
         trash.expire_old()
     except Exception:
         db.session.rollback()
-    rows = (DeletedFile.query
-            .order_by(DeletedFile.deleted_at.desc())
-            .limit(500).all())
+    rows = DeletedFile.query.order_by(DeletedFile.deleted_at.desc()).limit(500).all()
     items = []
     now = datetime.utcnow()
     for row in rows:
@@ -18074,6 +20321,7 @@ def watchtower_deletes():
             crumbs.append(("Item", row.title or "(untitled)", None))
         elif row.source_type == "meeting_file":
             import json as _json
+
             try:
                 snap = _json.loads(row.snapshot_json or "{}")
             except (ValueError, TypeError):
@@ -18085,21 +20333,23 @@ def watchtower_deletes():
         else:
             crumbs.append(("File browser", row.original_filename or "(unknown file)", None))
         deleter = db.session.get(User, row.deleted_by) if row.deleted_by else None
-        items.append({
-            "id": row.id,
-            "source_type": row.source_type,
-            "stored_filename": row.stored_filename,
-            "original_filename": row.original_filename,
-            "title": row.title,
-            "deleted_at": row.deleted_at,
-            "deleter": deleter.username if deleter else "(unknown)",
-            "expires_at": row.expires_at,
-            "days_left": days_left,
-            "crumbs": crumbs,
-        })
-    return render_template("watchtower/deletes.html",
-                           active_tab="deletes",
-                           items=items, retention_days=trash.RETENTION_DAYS)
+        items.append(
+            {
+                "id": row.id,
+                "source_type": row.source_type,
+                "stored_filename": row.stored_filename,
+                "original_filename": row.original_filename,
+                "title": row.title,
+                "deleted_at": row.deleted_at,
+                "deleter": deleter.username if deleter else "(unknown)",
+                "expires_at": row.expires_at,
+                "days_left": days_left,
+                "crumbs": crumbs,
+            }
+        )
+    return render_template(
+        "watchtower/deletes.html", active_tab="deletes", items=items, retention_days=trash.RETENTION_DAYS
+    )
 
 
 @bp.route("/watchtower/requests")
@@ -18114,22 +20364,25 @@ def watchtower_requests():
     q = AccessRequest.query
     if view == "archived":
         q = q.filter(AccessRequest.is_archived.is_(True))
-        items = q.order_by(AccessRequest.archived_at.desc().nullslast(),
-                           AccessRequest.created_at.desc()).all()
+        items = q.order_by(
+            AccessRequest.archived_at.desc().nullslast(), AccessRequest.created_at.desc()
+        ).all()
     else:
         q = q.filter(AccessRequest.is_archived.is_(False))
-        items = q.order_by(AccessRequest.status.asc(),
-                           AccessRequest.created_at.desc()).all()
+        items = q.order_by(AccessRequest.status.asc(), AccessRequest.created_at.desc()).all()
     archived_count = AccessRequest.query.filter_by(is_archived=True).count()
     active_count = AccessRequest.query.filter_by(is_archived=False).count()
     pending_resets = []
     recent_resets = []
     if view == "active":
         now = datetime.utcnow()
-        live_tokens = (PasswordResetToken.query
-                       .filter(PasswordResetToken.used_at.is_(None),
-                               PasswordResetToken.expires_at > now)
-                       .order_by(PasswordResetToken.created_at.desc()).all())
+        live_tokens = (
+            PasswordResetToken.query.filter(
+                PasswordResetToken.used_at.is_(None), PasswordResetToken.expires_at > now
+            )
+            .order_by(PasswordResetToken.created_at.desc())
+            .all()
+        )
         seen = {}
         for tok in live_tokens:
             if tok.user_id not in seen:
@@ -18140,72 +20393,94 @@ def watchtower_requests():
                 mins = max(0, int((tok.expires_at - now).total_seconds() // 60))
                 pending_resets.append((u, tok, mins))
         cutoff = now - timedelta(days=30)
-        all_tokens = (PasswordResetToken.query
-                      .filter(PasswordResetToken.created_at >= cutoff)
-                      .order_by(PasswordResetToken.created_at.desc()).all())
+        all_tokens = (
+            PasswordResetToken.query.filter(PasswordResetToken.created_at >= cutoff)
+            .order_by(PasswordResetToken.created_at.desc())
+            .all()
+        )
         for tok in all_tokens:
             u = db.session.get(User, tok.user_id)
             if not u:
                 continue
             if tok.used_at is not None:
-                status = "used"; effective_at = tok.used_at
+                status = "used"
+                effective_at = tok.used_at
             elif tok.expires_at <= now:
-                status = "expired"; effective_at = tok.expires_at
+                status = "expired"
+                effective_at = tok.expires_at
             else:
-                status = "pending"; effective_at = tok.created_at
-            recent_resets.append({
-                "kind": "self_service", "username": u.username,
-                "email": u.email or "", "status": status,
-                "requested_at": tok.created_at,
-                "effective_at": effective_at, "actor": u.username,
-            })
+                status = "pending"
+                effective_at = tok.created_at
+            recent_resets.append(
+                {
+                    "kind": "self_service",
+                    "username": u.username,
+                    "email": u.email or "",
+                    "status": status,
+                    "requested_at": tok.created_at,
+                    "effective_at": effective_at,
+                    "actor": u.username,
+                }
+            )
         from .models import ActivityLog
-        admin_resets = (ActivityLog.query
-                        .filter(ActivityLog.action == "password.reset.admin",
-                                ActivityLog.created_at >= cutoff)
-                        .order_by(ActivityLog.created_at.desc())
-                        .limit(200).all())
+
+        admin_resets = (
+            ActivityLog.query.filter(
+                ActivityLog.action == "password.reset.admin", ActivityLog.created_at >= cutoff
+            )
+            .order_by(ActivityLog.created_at.desc())
+            .limit(200)
+            .all()
+        )
         for ev in admin_resets:
             target = db.session.get(User, ev.entity_id) if ev.entity_id else None
             actor = db.session.get(User, ev.user_id) if ev.user_id else None
-            recent_resets.append({
-                "kind": "admin",
-                "username": target.username if target else f"user #{ev.entity_id}",
-                "email": (target.email if target else "") or "",
-                "status": "admin_reset",
-                "requested_at": ev.created_at,
-                "effective_at": ev.created_at,
-                "actor": actor.username if actor else "(deleted user)",
-                "summary": ev.summary or "",
-            })
+            recent_resets.append(
+                {
+                    "kind": "admin",
+                    "username": target.username if target else f"user #{ev.entity_id}",
+                    "email": (target.email if target else "") or "",
+                    "status": "admin_reset",
+                    "requested_at": ev.created_at,
+                    "effective_at": ev.created_at,
+                    "actor": actor.username if actor else "(deleted user)",
+                    "summary": ev.summary or "",
+                }
+            )
         recent_resets.sort(key=lambda r: r["requested_at"], reverse=True)
         recent_resets = recent_resets[:100]
     # Which of the displayed requests' IPs are currently blocked? Map
     # ip -> IPBlock row so each row can render Block vs Unblock.
     from .models import IPBlock
+
     req_ips = {r.ip_address for r in items if r.ip_address}
     blocked_ips = {}
     if req_ips:
         now2 = datetime.utcnow()
-        for b in (IPBlock.query.filter(IPBlock.ip.in_(req_ips))
-                  .filter(IPBlock.expires_at.is_(None)
-                          | (IPBlock.expires_at > now2)).all()):
+        for b in (
+            IPBlock.query.filter(IPBlock.ip.in_(req_ips))
+            .filter(IPBlock.expires_at.is_(None) | (IPBlock.expires_at > now2))
+            .all()
+        ):
             blocked_ips[b.ip] = b
     # Accounts whose email matched a request's when it came in.
     from .auth import ROLE_LABELS
+
     _uids = {r.existing_user_id for r in items if r.existing_user_id}
-    existing_users = ({u.id: u for u in User.query.filter(User.id.in_(_uids)).all()}
-                      if _uids else {})
-    return render_template("watchtower/requests.html",
-                           active_tab="requests",
-                           items=items, view=view,
-                           existing_users=existing_users,
-                           role_labels=ROLE_LABELS,
-                           archived_count=archived_count,
-                           active_count=active_count,
-                           pending_resets=pending_resets,
-                           recent_resets=recent_resets,
-                           blocked_ips=blocked_ips)
+    existing_users = {u.id: u for u in User.query.filter(User.id.in_(_uids)).all()} if _uids else {}
+    return render_template(
+        "watchtower/requests.html",
+        active_tab="requests",
+        items=items,
+        view=view,
+        existing_users=existing_users,
+        role_labels=ROLE_LABELS,
+        archived_count=archived_count,
+        active_count=active_count,
+        pending_resets=pending_resets,
+        recent_resets=recent_resets,
+        blocked_ips=blocked_ips,
+    )
 
 
 def _chart_day_label(day):
@@ -18235,7 +20510,9 @@ def watchtower_ban_ip():
     tab's inline Block buttons do), the result comes back as JSON so the
     admin can keep blocking down the IP list without a page reload.
     Otherwise it redirects back as before for the no-JS form path."""
-    from . import watchtower as wt, activity
+    from . import activity
+    from . import watchtower as wt
+
     wants_json = "application/json" in request.headers.get("Accept", "")
     ip = (request.form.get("ip") or "").strip()
     reason = request.form.get("reason") or ""
@@ -18257,15 +20534,16 @@ def watchtower_ban_ip():
     # confirmation happened. ``confirm_self`` is what the self-block
     # modal sends once the admin has acknowledged the lockout.
     if ip == _requester_ip() and not request.form.get("confirm_self"):
-        msg = (f"Didn't block {ip} — that's the IP you're browsing from "
-               "right now. Blocking it would lock you out of TS Pro "
-               "entirely. Confirm from the warning dialog if you really "
-               "mean to.")
+        msg = (
+            f"Didn't block {ip} — that's the IP you're browsing from "
+            "right now. Blocking it would lock you out of TS Pro "
+            "entirely. Confirm from the warning dialog if you really "
+            "mean to."
+        )
         if wants_json:
             return jsonify(ok=False, error=msg, self_ip=True), 409
         flash(msg, "warning")
-        return redirect(_safe_return_url(request.form.get("return_url"),
-                                         "main.watchtower_access"))
+        return redirect(_safe_return_url(request.form.get("return_url"), "main.watchtower_access"))
     # Guard real users: the 404s-tab Block buttons send ``protect_known_users``
     # so we refuse to block an IP a signed-in user was active from in the last
     # 30 days (the button is also greyed there, this is belt-and-suspenders).
@@ -18278,24 +20556,27 @@ def watchtower_ban_ip():
     # that IP, and they've just acknowledged a dialog that spells out the
     # lockout in full. Leaving it armed would make the confirmation
     # unreachable: your own IP is almost always a recent-login IP.
-    _self_confirmed = (ip == _requester_ip() and request.form.get("confirm_self"))
+    _self_confirmed = ip == _requester_ip() and request.form.get("confirm_self")
     if request.form.get("protect_known_users") and not _self_confirmed:
         known_user = wt.recent_login_user_for_ip(ip)
         if known_user:
-            msg = (f"Didn't block {ip} — {known_user} signed in from this IP "
-                   "in the last 30 days, so blocking it could lock out a real "
-                   "user. Block it from Watchtower → Access if you're sure.")
+            msg = (
+                f"Didn't block {ip} — {known_user} signed in from this IP "
+                "in the last 30 days, so blocking it could lock out a real "
+                "user. Block it from Watchtower → Access if you're sure."
+            )
             if wants_json:
                 return jsonify(ok=False, error=msg, protected=True), 409
             flash(msg, "warning")
-            return redirect(_safe_return_url(request.form.get("return_url"),
-                                             "main.watchtower_not_found"))
-    row = wt.ban_ip(ip, reason, current_user.id,
-                    ttl_hours=ttl_hours if ttl_hours > 0 else None)
+            return redirect(_safe_return_url(request.form.get("return_url"), "main.watchtower_not_found"))
+    row = wt.ban_ip(ip, reason, current_user.id, ttl_hours=ttl_hours if ttl_hours > 0 else None)
     if row:
-        activity.log("watchtower.ban_ip", entity_type="ip_block",
-                     entity_id=row.id,
-                     summary=f"Banned {ip}" + (f" ({reason})" if reason else ""))
+        activity.log(
+            "watchtower.ban_ip",
+            entity_type="ip_block",
+            entity_id=row.id,
+            summary=f"Banned {ip}" + (f" ({reason})" if reason else ""),
+        )
         if wants_json:
             return jsonify(ok=True, ip=ip)
         flash(f"Blocked {ip}.", "success")
@@ -18311,12 +20592,17 @@ def watchtower_ban_ip():
 def watchtower_rc_abuse_resolve(aid):
     """Mark a flagged Recovery Contacts update/removal request handled so it
     drops off the overview panel and the attention chip."""
-    from . import watchtower as wt, activity
+    from . import activity
+    from . import watchtower as wt
+
     ok = wt.resolve_rc_abuse(aid, current_user.id)
     if ok:
-        activity.log("watchtower.rc_abuse_resolve",
-                     entity_type="recovery_contact_abuse", entity_id=aid,
-                     summary="Resolved a flagged Recovery Contacts request")
+        activity.log(
+            "watchtower.rc_abuse_resolve",
+            entity_type="recovery_contact_abuse",
+            entity_id=aid,
+            summary="Resolved a flagged Recovery Contacts request",
+        )
         flash("Marked the flagged request as handled.", "success")
     else:
         flash("That flag was already cleared.", "info")
@@ -18326,14 +20612,15 @@ def watchtower_rc_abuse_resolve(aid):
 @bp.route("/watchtower/unban-ip/<int:bid>", methods=["POST"])
 @admin_required
 def watchtower_unban_ip(bid):
-    from . import watchtower as wt, activity
+    from . import activity
+    from . import watchtower as wt
     from .models import IPBlock
+
     row = db.session.get(IPBlock, bid)
     ip = row.ip if row else f"#{bid}"
     ok = wt.unban_ip(bid)
     if ok:
-        activity.log("watchtower.unban_ip", entity_type="ip_block",
-                     entity_id=bid, summary=f"Unblocked {ip}")
+        activity.log("watchtower.unban_ip", entity_type="ip_block", entity_id=bid, summary=f"Unblocked {ip}")
         flash(f"Unblocked {ip}.", "success")
     else:
         flash("Block not found.", "danger")
@@ -18343,15 +20630,20 @@ def watchtower_unban_ip(bid):
 @bp.route("/watchtower/end-session/<int:sid>", methods=["POST"])
 @admin_required
 def watchtower_end_session(sid):
-    from . import watchtower as wt, activity
+    from . import activity
+    from . import watchtower as wt
     from .models import LoginSession
+
     s = db.session.get(LoginSession, sid)
-    label = (s.user.username if s and s.user else f"session #{sid}")
+    label = s.user.username if s and s.user else f"session #{sid}"
     ok = wt.end_session(sid, reason="forced")
     if ok:
-        activity.log("watchtower.end_session", entity_type="login_session",
-                     entity_id=sid,
-                     summary=f"Force-ended session for {label}")
+        activity.log(
+            "watchtower.end_session",
+            entity_type="login_session",
+            entity_id=sid,
+            summary=f"Force-ended session for {label}",
+        )
         flash(f"Ended session for {label}.", "success")
     else:
         flash("Session not open or not found.", "danger")
@@ -18361,12 +20653,17 @@ def watchtower_end_session(sid):
 @bp.route("/watchtower/clear-failures", methods=["POST"])
 @admin_required
 def watchtower_clear_failures():
-    from . import watchtower as wt, activity
+    from . import activity
+    from . import watchtower as wt
+
     ip = (request.form.get("ip") or "").strip()
     n = wt.clear_login_failures(ip)
     if n > 0:
-        activity.log("watchtower.clear_failures", entity_type="ip",
-                     summary=f"Cleared {n} failed-login records for {ip}")
+        activity.log(
+            "watchtower.clear_failures",
+            entity_type="ip",
+            summary=f"Cleared {n} failed-login records for {ip}",
+        )
         flash(f"Cleared {n} failed-login record(s) for {ip}.", "success")
     else:
         flash("No matching records.", "info")
@@ -18383,6 +20680,7 @@ def api_user_log_events():
     ``all``), ``days`` (1–365), and ``offset`` (number of rows
     already on screen)."""
     from . import activity
+
     raw_uid = request.args.get("user_id")
     show_all = raw_uid is None or (raw_uid or "").lower() == "all"
     scope_uid = None
@@ -18400,11 +20698,9 @@ def api_user_log_events():
         offset = max(0, int(request.args.get("offset", 0)))
     except (TypeError, ValueError):
         offset = 0
-    raw_events = activity.recent_activity(scope_uid, since_days=days,
-                                          limit=USER_LOG_PAGE_SIZE, offset=offset)
+    raw_events = activity.recent_activity(scope_uid, since_days=days, limit=USER_LOG_PAGE_SIZE, offset=offset)
     events = [_user_log_event_dict(ev, activity.label_for) for ev in raw_events]
-    html_chunks = [render_template("_ulog_event.html", ev=ev, show_all=show_all)
-                   for ev in events]
+    html_chunks = [render_template("_ulog_event.html", ev=ev, show_all=show_all) for ev in events]
     return jsonify(
         html="".join(html_chunks),
         count=len(events),
@@ -18415,17 +20711,20 @@ def api_user_log_events():
 
 # ---- Watchtower Deletes tab actions (restore / purge) -----------------------
 
+
 @bp.route("/watchtower/deletes/<int:rid>/restore", methods=["POST"])
 @admin_required
 def watchtower_delete_restore(rid):
-    from . import trash, activity
+    from . import activity, trash
     from .models import DeletedFile
+
     row = db.session.get(DeletedFile, rid) or abort(404)
     label = row.original_filename or row.title or f"#{row.id}"
     ok, msg = trash.restore(rid)
     if ok:
-        activity.log("file.restore", entity_type="deleted_file", entity_id=rid,
-                     summary=f"Restored “{label}” — {msg}")
+        activity.log(
+            "file.restore", entity_type="deleted_file", entity_id=rid, summary=f"Restored “{label}” — {msg}"
+        )
         flash(f"Restored “{label}”. {msg}.", "success")
     else:
         flash(f"Couldn't restore “{label}”: {msg}", "danger")
@@ -18435,12 +20734,14 @@ def watchtower_delete_restore(rid):
 @bp.route("/watchtower/deletes/<int:rid>/purge", methods=["POST"])
 @admin_required
 def watchtower_delete_purge(rid):
-    from . import trash, activity
+    from . import activity, trash
     from .models import DeletedFile
+
     row = db.session.get(DeletedFile, rid) or abort(404)
     label = row.original_filename or row.title or f"#{row.id}"
-    activity.log("file.purge", entity_type="deleted_file", entity_id=rid,
-                 summary=f"Permanently purged “{label}”")
+    activity.log(
+        "file.purge", entity_type="deleted_file", entity_id=rid, summary=f"Permanently purged “{label}”"
+    )
     trash.purge(rid)
     flash(f"Permanently deleted “{label}”.", "success")
     return redirect(url_for("main.watchtower_deletes"))
@@ -18453,32 +20754,51 @@ def watchtower_request(rid):
     message, so a long note can be read in full."""
     from .auth import ROLE_LABELS
     from .models import IPBlock
+
     r = db.session.get(AccessRequest, rid) or abort(404)
     xu = db.session.get(User, r.existing_user_id) if r.existing_user_id else None
     blk = None
     if r.ip_address:
-        blk = (IPBlock.query.filter(IPBlock.ip == r.ip_address)
-               .filter(IPBlock.expires_at.is_(None)
-                       | (IPBlock.expires_at > datetime.utcnow())).first())
-    return render_template("watchtower/request.html", active_tab="requests",
-                           r=r, xu=xu, blk=blk, role_labels=ROLE_LABELS,
-                           view="archived" if r.is_archived else "active")
+        blk = (
+            IPBlock.query.filter(IPBlock.ip == r.ip_address)
+            .filter(IPBlock.expires_at.is_(None) | (IPBlock.expires_at > datetime.utcnow()))
+            .first()
+        )
+    return render_template(
+        "watchtower/request.html",
+        active_tab="requests",
+        r=r,
+        xu=xu,
+        blk=blk,
+        role_labels=ROLE_LABELS,
+        view="archived" if r.is_archived else "active",
+    )
 
 
 @bp.route("/watchtower/requests/<int:rid>/handled", methods=["POST"])
 @admin_required
 def watchtower_request_handled(rid):
     from datetime import datetime
+
     r = db.session.get(AccessRequest, rid) or abort(404)
     r.status = "handled" if r.status == "pending" else "pending"
     r.handled_at = datetime.utcnow() if r.status == "handled" else None
     db.session.commit()
     from . import activity
-    activity.log("access_request.handle", entity_type="access_request", entity_id=r.id,
-                 summary=f"Marked request from {r.name} <{r.email}> as {r.status}")
-    return redirect(_safe_return_url(request.form.get("return_url"),
-                                     "main.watchtower_requests",
-                                     view=request.form.get("view") or "active"))
+
+    activity.log(
+        "access_request.handle",
+        entity_type="access_request",
+        entity_id=r.id,
+        summary=f"Marked request from {r.name} <{r.email}> as {r.status}",
+    )
+    return redirect(
+        _safe_return_url(
+            request.form.get("return_url"),
+            "main.watchtower_requests",
+            view=request.form.get("view") or "active",
+        )
+    )
 
 
 @bp.route("/watchtower/requests/<int:rid>/archive", methods=["POST"])
@@ -18489,6 +20809,7 @@ def watchtower_request_archive(rid):
     has a coherent status. Reversible via ``watchtower_request_unarchive``.
     """
     from datetime import datetime
+
     r = db.session.get(AccessRequest, rid) or abort(404)
     if r.status == "pending":
         r.status = "handled"
@@ -18497,12 +20818,21 @@ def watchtower_request_archive(rid):
     r.archived_at = datetime.utcnow()
     db.session.commit()
     from . import activity
-    activity.log("access_request.archive", entity_type="access_request", entity_id=r.id,
-                 summary=f"Archived request from {r.name} <{r.email}>")
+
+    activity.log(
+        "access_request.archive",
+        entity_type="access_request",
+        entity_id=r.id,
+        summary=f"Archived request from {r.name} <{r.email}>",
+    )
     flash("Request archived", "success")
-    return redirect(_safe_return_url(request.form.get("return_url"),
-                                     "main.watchtower_requests",
-                                     view=request.form.get("view") or "active"))
+    return redirect(
+        _safe_return_url(
+            request.form.get("return_url"),
+            "main.watchtower_requests",
+            view=request.form.get("view") or "active",
+        )
+    )
 
 
 @bp.route("/watchtower/requests/<int:rid>/unarchive", methods=["POST"])
@@ -18513,9 +20843,13 @@ def watchtower_request_unarchive(rid):
     r.archived_at = None
     db.session.commit()
     flash("Request restored from archive", "success")
-    return redirect(_safe_return_url(request.form.get("return_url"),
-                                     "main.watchtower_requests",
-                                     view=request.form.get("view") or "archived"))
+    return redirect(
+        _safe_return_url(
+            request.form.get("return_url"),
+            "main.watchtower_requests",
+            view=request.form.get("view") or "archived",
+        )
+    )
 
 
 @bp.route("/watchtower/requests/<int:rid>/delete", methods=["POST"])
@@ -18523,13 +20857,17 @@ def watchtower_request_unarchive(rid):
 def watchtower_request_delete(rid):
     r = db.session.get(AccessRequest, rid) or abort(404)
     from . import activity
-    activity.log("access_request.delete", entity_type="access_request", entity_id=r.id,
-                 summary=f"Deleted request from {r.name} <{r.email}>")
+
+    activity.log(
+        "access_request.delete",
+        entity_type="access_request",
+        entity_id=r.id,
+        summary=f"Deleted request from {r.name} <{r.email}>",
+    )
     db.session.delete(r)
     db.session.commit()
     flash("Request deleted", "success")
-    return redirect(url_for("main.watchtower_requests",
-                            view=request.form.get("view") or "active"))
+    return redirect(url_for("main.watchtower_requests", view=request.form.get("view") or "active"))
 
 
 # --- Contact form ---
@@ -18577,17 +20915,30 @@ def contact_form():
         show = "inbox"
     delivery = request.args.get("delivery") if request.args.get("delivery") in ("sent", "failed") else ""
     sort = (request.args.get("sort") or request.cookies.get("view-contact-sort") or "received_desc").strip()
-    view = request.args.get("view") if request.args.get("view") in ("list", "grid") else (request.cookies.get("view-contact") or "list")
+    view = (
+        request.args.get("view")
+        if request.args.get("view") in ("list", "grid")
+        else (request.cookies.get("view-contact") or "list")
+    )
     view = "grid" if view == "grid" else "list"
     q_text = (request.args.get("q") or "").strip()
 
     base = C.query
     if q_text:
         like = f"%{q_text}%"
-        base = base.filter(db.or_(C.name.ilike(like), C.email.ilike(like), C.phone.ilike(like),
-                                  C.subject.ilike(like), C.message.ilike(like)))
-    show_counts = {k: _contact_delivery_filter(_contact_show_filter(base, k), delivery).count()
-                   for k in ("inbox", "unread", "archived")}
+        base = base.filter(
+            db.or_(
+                C.name.ilike(like),
+                C.email.ilike(like),
+                C.phone.ilike(like),
+                C.subject.ilike(like),
+                C.message.ilike(like),
+            )
+        )
+    show_counts = {
+        k: _contact_delivery_filter(_contact_show_filter(base, k), delivery).count()
+        for k in ("inbox", "unread", "archived")
+    }
     in_show = _contact_show_filter(base, show)
     delivery_counts = {k: _contact_delivery_filter(in_show, k).count() for k in ("", "sent", "failed")}
     q = _contact_delivery_filter(in_show, delivery)
@@ -18600,12 +20951,22 @@ def contact_form():
     if sort not in orders:
         sort = "received_desc"
     items = q.options(db.selectinload(C.replies)).order_by(*orders[sort]).all()
-    resp = current_app.make_response(render_template(
-        "contact_form.html", site=s, items=items, show=show, delivery=delivery,
-        sort=sort, view=view, q=q_text, show_counts=show_counts,
-        delivery_counts=delivery_counts))
-    resp.set_cookie("view-contact", view, max_age=60*60*24*365, samesite="Lax")
-    resp.set_cookie("view-contact-sort", sort, max_age=60*60*24*365, samesite="Lax")
+    resp = current_app.make_response(
+        render_template(
+            "contact_form.html",
+            site=s,
+            items=items,
+            show=show,
+            delivery=delivery,
+            sort=sort,
+            view=view,
+            q=q_text,
+            show_counts=show_counts,
+            delivery_counts=delivery_counts,
+        )
+    )
+    resp.set_cookie("view-contact", view, max_age=60 * 60 * 24 * 365, samesite="Lax")
+    resp.set_cookie("view-contact-sort", sort, max_age=60 * 60 * 24 * 365, samesite="Lax")
     return resp
 
 
@@ -18620,11 +20981,14 @@ def contact_message(cid):
         db.session.commit()
     s = _get_site_setting()
     return render_template(
-        "contact_message.html", c=sub, mail_ready=bool(s and s.mail_ready()),
+        "contact_message.html",
+        c=sub,
+        mail_ready=bool(s and s.mail_ready()),
         reply_to=_contact_reply_to(s),
         reply_subject=_contact_reply_subject(s, sub),
         reply_greeting=_contact_reply_greeting(sub),
-        reply_body=_contact_reply_start(sub))
+        reply_body=_contact_reply_start(sub),
+    )
 
 
 def _contact_reply_greeting(sub):
@@ -18645,8 +21009,12 @@ def _contact_reply_to(s):
     recipient (the same fallbacks as the message email), else the
     signed-in admin."""
     from .mail import _recipients
-    for raw in (getattr(s, "contact_form_to", None), getattr(s, "pic_email", None),
-                getattr(s, "access_request_to", None)):
+
+    for raw in (
+        getattr(s, "contact_form_to", None),
+        getattr(s, "pic_email", None),
+        getattr(s, "access_request_to", None),
+    ):
         rcpts = _recipients(raw)
         if rcpts:
             return rcpts[0]
@@ -18656,7 +21024,7 @@ def _contact_reply_to(s):
 def _contact_reply_subject(s, sub):
     if sub.subject:
         return sub.subject if sub.subject.lower().startswith("re:") else f"Re: {sub.subject}"
-    site_label = (getattr(s, "frontend_title", None) or "Trusted Servants")
+    site_label = getattr(s, "frontend_title", None) or "Trusted Servants"
     return f"Re: Your message to {site_label}"
 
 
@@ -18664,14 +21032,19 @@ def _send_contact_reply(s, reply):
     """Email ``reply`` to the visitor, quoting their message below it,
     and record the outcome on the row."""
     from .mail import send_mail
+
     sub = reply.submission
-    when = current_app.jinja_env.filters["fmt_site_local"](
-        sub.created_at, "%b %-d, %Y at %-I:%M %p %Z")
+    when = current_app.jinja_env.filters["fmt_site_local"](sub.created_at, "%b %-d, %Y at %-I:%M %p %Z")
     quoted = "\n".join("> " + line if line else ">" for line in sub.message.splitlines())
     body = f"{reply.body.rstrip()}\n\nOn {when}, {sub.name} wrote:\n{quoted}\n"
-    ok, err = send_mail(s, sub.email, reply.subject, body,
-                        reply_to=_contact_reply_to(s),
-                        reply_to_name=(getattr(s, "frontend_title", None) or None))
+    ok, err = send_mail(
+        s,
+        sub.email,
+        reply.subject,
+        body,
+        reply_to=_contact_reply_to(s),
+        reply_to_name=(getattr(s, "frontend_title", None) or None),
+    )
     reply.email_sent = bool(ok)
     reply.email_error = None if ok else (err or "Not sent")
     if ok:
@@ -18685,6 +21058,7 @@ def contact_message_reply(cid):
     """Send a reply to the visitor by email and keep it under the
     message. A failed send is kept, with its error, to send again."""
     from . import activity
+
     sub = db.session.get(ContactSubmission, cid) or abort(404)
     s = _get_site_setting()
     back = redirect(url_for("main.contact_message", cid=cid) + "#reply")
@@ -18693,20 +21067,26 @@ def contact_message_reply(cid):
         return back
     subject = (request.form.get("subject") or "").strip()[:255] or _contact_reply_subject(s, sub)
     body = (request.form.get("body") or "").replace("\r\n", "\n").strip()[:20000]
-    if not body or body in (_contact_reply_greeting(sub).strip(),
-                            _contact_reply_start(sub).strip()):
+    if not body or body in (_contact_reply_greeting(sub).strip(), _contact_reply_start(sub).strip()):
         flash("Write a reply before sending.", "danger")
         return back
-    reply = ContactReply(submission_id=sub.id, user_id=current_user.id,
-                         sender_name=current_user.name or current_user.username,
-                         subject=subject, body=body)
+    reply = ContactReply(
+        submission_id=sub.id,
+        user_id=current_user.id,
+        sender_name=current_user.name or current_user.username,
+        subject=subject,
+        body=body,
+    )
     db.session.add(reply)
     db.session.flush()
     ok = _send_contact_reply(s, reply)
-    activity.log("contact_submission.reply",
-                 entity_type="contact_submission", entity_id=sub.id,
-                 summary=f"Replied to the contact message from {sub.name} <{sub.email}>"
-                         + ("" if ok else " (not sent)"))
+    activity.log(
+        "contact_submission.reply",
+        entity_type="contact_submission",
+        entity_id=sub.id,
+        summary=f"Replied to the contact message from {sub.name} <{sub.email}>"
+        + ("" if ok else " (not sent)"),
+    )
     db.session.commit()
     if ok:
         flash(f"Reply sent to {sub.email}.", "success")
@@ -18785,9 +21165,13 @@ def contact_submission_unarchive(cid):
 def contact_submission_delete(cid):
     sub = db.session.get(ContactSubmission, cid) or abort(404)
     from . import activity
-    activity.log("contact_submission.delete",
-                 entity_type="contact_submission", entity_id=sub.id,
-                 summary=f"Deleted contact message from {sub.name} <{sub.email}>")
+
+    activity.log(
+        "contact_submission.delete",
+        entity_type="contact_submission",
+        entity_id=sub.id,
+        summary=f"Deleted contact message from {sub.name} <{sub.email}>",
+    )
     db.session.delete(sub)
     db.session.commit()
     flash("Message deleted", "success")
@@ -18800,6 +21184,7 @@ def contact_submissions_bulk():
     """Mark read or unread, archive, restore or delete the ticked
     messages."""
     from . import activity
+
     action = request.form.get("action")
     ids = [int(i) for i in request.form.getlist("ids") if str(i).isdigit()]
     rows = ContactSubmission.query.filter(ContactSubmission.id.in_(ids)).all() if ids else []
@@ -18813,13 +21198,21 @@ def contact_submissions_bulk():
         elif action == "unarchive":
             c.is_archived, c.archived_at = False, None
         elif action == "delete":
-            activity.log("contact_submission.delete",
-                         entity_type="contact_submission", entity_id=c.id,
-                         summary=f"Deleted contact message from {c.name} <{c.email}>")
+            activity.log(
+                "contact_submission.delete",
+                entity_type="contact_submission",
+                entity_id=c.id,
+                summary=f"Deleted contact message from {c.name} <{c.email}>",
+            )
             db.session.delete(c)
     db.session.commit()
-    verb = {"read": "Marked read", "unread": "Marked unread", "archive": "Archived",
-            "unarchive": "Restored", "delete": "Deleted"}.get(action)
+    verb = {
+        "read": "Marked read",
+        "unread": "Marked unread",
+        "archive": "Archived",
+        "unarchive": "Restored",
+        "delete": "Deleted",
+    }.get(action)
     if verb and rows:
         flash(f"{verb}: {len(rows)} message{'' if len(rows) == 1 else 's'}.", "success")
     return redirect(_safe_referrer() or url_for("main.contact_form"))
@@ -18828,32 +21221,59 @@ def contact_submissions_bulk():
 # --- First-run setup wizard ---
 
 WIZARD_STEPS = [
-    {"n": 1, "key": "password", "title": "Set a strong admin password",
-     "desc": "Before anything else, replace the seeded admin password. This is the only required step."},
-    {"n": 2, "key": "pic", "title": "Public Information Chair",
-     "desc": "Shown to members in the Need Help popup. Leave blank if your group doesn't have one yet."},
-    {"n": 3, "key": "smtp", "title": "Email (SMTP)",
-     "desc": "Used for sending access-request notifications and test emails."},
-    {"n": 4, "key": "theme", "title": "Light or dark",
-     "desc": "How TS Pro admin looks for your account. Follow system matches your device. You can change it later in Settings → Appearance."},
-    {"n": 5, "key": "branding", "title": "Branding",
-     "desc": "Optional sidebar footer logo shown throughout TS Pro admin."},
-    {"n": 6, "key": "turnstile", "title": "Login bot protection",
-     "desc": "Optional Cloudflare Turnstile challenge on the login screen."},
+    {
+        "n": 1,
+        "key": "password",
+        "title": "Set a strong admin password",
+        "desc": "Before anything else, replace the seeded admin password. This is the only required step.",
+    },
+    {
+        "n": 2,
+        "key": "pic",
+        "title": "Public Information Chair",
+        "desc": "Shown to members in the Need Help popup. Leave blank if your group doesn't have one yet.",
+    },
+    {
+        "n": 3,
+        "key": "smtp",
+        "title": "Email (SMTP)",
+        "desc": "Used for sending access-request notifications and test emails.",
+    },
+    {
+        "n": 4,
+        "key": "theme",
+        "title": "Light or dark",
+        "desc": "How TS Pro admin looks for your account. Follow system matches your device. You can change it later in Settings → Appearance.",
+    },
+    {
+        "n": 5,
+        "key": "branding",
+        "title": "Branding",
+        "desc": "Optional sidebar footer logo shown throughout TS Pro admin.",
+    },
+    {
+        "n": 6,
+        "key": "turnstile",
+        "title": "Login bot protection",
+        "desc": "Optional Cloudflare Turnstile challenge on the login screen.",
+    },
 ]
 WIZARD_TOTAL = len(WIZARD_STEPS)
 
 
 def _validate_password_strength(pw, user):
     from werkzeug.security import check_password_hash
+
     if len(pw) < 12:
         return "Password must be at least 12 characters long."
-    categories = sum([
-        any(c.islower() for c in pw),
-        any(c.isupper() for c in pw),
-        any(c.isdigit() for c in pw),
-        any((not c.isalnum()) and (not c.isspace()) for c in pw),
-    ])
+    categories = sum(
+        [
+            any(c.islower() for c in pw),
+            any(c.isupper() for c in pw),
+            any(c.isdigit() for c in pw),
+            any((not c.isalnum()) and (not c.isspace()) for c in pw),
+        ]
+    )
     if categories < 3:
         return "Include at least 3 of: lowercase letters, uppercase letters, numbers, symbols."
     if pw.lower() in {"admin", "password", "administrator", "changeme", "welcome", "trustedservants"}:
@@ -18920,6 +21340,7 @@ def setup_step(step):
                 error = err
             else:
                 from werkzeug.security import generate_password_hash
+
                 current_user.password_hash = generate_password_hash(pw)
                 db.session.commit()
                 return _wizard_advance(step)
@@ -18983,8 +21404,12 @@ def setup_step(step):
     meta = WIZARD_STEPS[step - 1]
     return render_template(
         "setup.html",
-        step=step, total=WIZARD_TOTAL, steps=WIZARD_STEPS,
-        step_title=meta["title"], step_desc=meta["desc"], step_key=meta["key"],
+        step=step,
+        total=WIZARD_TOTAL,
+        steps=WIZARD_STEPS,
+        step_title=meta["title"],
+        step_desc=meta["desc"],
+        step_key=meta["key"],
         error=error,
     )
 
@@ -18992,6 +21417,7 @@ def setup_step(step):
 # ============================================================================
 # Posts (announcements + events)
 # ============================================================================
+
 
 def _parse_post_dt(value):
     """Parse the HTML5 ``datetime-local`` format the form submits.
@@ -19041,9 +21467,7 @@ def _post_save_payload(post):
     if post.featured_image_filename:
         featured = url_for("public.post_featured_image", pid=post.id, v=stamp)
     gallery = [
-        {"name": fname,
-         "url": url_for("public.post_gallery_image", pid=post.id, idx=i,
-                        thumb=240, v=stamp)}
+        {"name": fname, "url": url_for("public.post_gallery_image", pid=post.id, idx=i, thumb=240, v=stamp)}
         for i, fname in enumerate(post.gallery_filenames or [])
     ]
     return {
@@ -19056,8 +21480,7 @@ def _post_save_payload(post):
         "slug_field": post.slug or "",
         "featured_image": featured,
         "gallery": gallery,
-        "flashes": [{"category": c, "message": m}
-                    for c, m in get_flashed_messages(with_categories=True)],
+        "flashes": [{"category": c, "message": m} for c, m in get_flashed_messages(with_categories=True)],
     }
 
 
@@ -19074,18 +21497,18 @@ def _editor_save_payload(slug, slug_field, image_endpoint=None, **image_args):
         "slug": slug,
         "slug_field": slug_field or "",
         "featured_image": featured,
-        "flashes": [{"category": c, "message": m}
-                    for c, m in get_flashed_messages(with_categories=True)],
+        "flashes": [{"category": c, "message": m} for c, m in get_flashed_messages(with_categories=True)],
     }
 
 
 def _editor_save_failed():
     """The save bar's answer to a refused save: the flashes, no row."""
-    return jsonify({
-        "ok": False,
-        "flashes": [{"category": c, "message": m}
-                    for c, m in get_flashed_messages(with_categories=True)],
-    }), 400
+    return jsonify(
+        {
+            "ok": False,
+            "flashes": [{"category": c, "message": m} for c, m in get_flashed_messages(with_categories=True)],
+        }
+    ), 400
 
 
 def _apply_featured_image(row):
@@ -19143,12 +21566,14 @@ def _auto_archive_events():
         fellowship's timezone.
     """
     from .timezone import now_local_naive
+
     site = _get_site_setting()
     now_local = now_local_naive(site)
     event_cutoff = datetime.combine(now_local.date(), datetime.min.time())
     announce_cutoff = now_local
     q = Post.query.filter(
-        Post.is_archived.is_(False), Post.is_draft.is_(False),
+        Post.is_archived.is_(False),
+        Post.is_draft.is_(False),
     )
     changed = False
     for p in q.all():
@@ -19178,13 +21603,13 @@ def _post_status_filter(q, show):
     if show == "archived":
         return q.filter(Post.is_archived.is_(True), Post.is_pending_review.is_(False))
     if show == "drafts":
-        return q.filter(Post.is_draft.is_(True), Post.is_archived.is_(False),
-                        Post.is_pending_review.is_(False))
+        return q.filter(
+            Post.is_draft.is_(True), Post.is_archived.is_(False), Post.is_pending_review.is_(False)
+        )
     if show == "pending":
         # Holding tank for visitor submissions awaiting admin review.
         return q.filter(Post.is_pending_review.is_(True), Post.is_archived.is_(False))
-    return q.filter(Post.is_archived.is_(False), Post.is_draft.is_(False),
-                    Post.is_pending_review.is_(False))
+    return q.filter(Post.is_archived.is_(False), Post.is_draft.is_(False), Post.is_pending_review.is_(False))
 
 
 def _post_kind_filter(q, kind):
@@ -19213,9 +21638,11 @@ def posts():
     # remembered cookie, then the per-tab default: newest posted first,
     # or on the pending tab the freshest submission. A sort the route
     # doesn't recognise drops to the default.
-    sort = (request.args.get("sort")
-            or (None if show == "pending" else request.cookies.get("view-posts-sort"))
-            or "").strip()
+    sort = (
+        request.args.get("sort")
+        or (None if show == "pending" else request.cookies.get("view-posts-sort"))
+        or ""
+    ).strip()
     try:
         page = max(1, int(request.args.get("page") or 1))
     except (TypeError, ValueError):
@@ -19226,31 +21653,43 @@ def posts():
         if not q_text:
             return q
         like = f"%{q_text}%"
-        return q.filter(db.or_(Post.title.ilike(like), Post.summary.ilike(like),
-                               Post.location_name.ilike(like)))
+        return q.filter(
+            db.or_(Post.title.ilike(like), Post.summary.ilike(like), Post.location_name.ilike(like))
+        )
+
     # Each filter's counts take the other filters as they stand.
-    status_counts = {s: searched(_post_kind_filter(_post_status_filter(Post.query, s), kind)).count()
-                     for s in ("active", "drafts", "pending", "archived")}
-    kind_counts = {k: searched(_post_kind_filter(_post_status_filter(Post.query, show), k)).count()
-                   for k in ("all", "announcements", "events")}
+    status_counts = {
+        s: searched(_post_kind_filter(_post_status_filter(Post.query, s), kind)).count()
+        for s in ("active", "drafts", "pending", "archived")
+    }
+    kind_counts = {
+        k: searched(_post_kind_filter(_post_status_filter(Post.query, show), k)).count()
+        for k in ("all", "announcements", "events")
+    }
     q = searched(_post_kind_filter(_post_status_filter(Post.query, show), kind))
 
     default_sort = "submitted_desc" if show == "pending" else "posted_desc"
-    if sort not in ("event_asc", "event_desc",
-                    "title_asc", "title_desc",
-                    "updated_asc", "updated_desc",
-                    "submitted_asc", "submitted_desc",
-                    "posted_asc", "posted_desc",
-                    "type_asc", "type_desc"):
+    if sort not in (
+        "event_asc",
+        "event_desc",
+        "title_asc",
+        "title_desc",
+        "updated_asc",
+        "updated_desc",
+        "submitted_asc",
+        "submitted_desc",
+        "posted_asc",
+        "posted_desc",
+        "type_asc",
+        "type_desc",
+    ):
         sort = default_sort
     if sort.startswith("submitted") and show != "pending":
         sort = default_sort
     if sort == "event_asc":
-        q = q.order_by(Post.event_starts_at.asc().nulls_last(),
-                       Post.updated_at.desc())
+        q = q.order_by(Post.event_starts_at.asc().nulls_last(), Post.updated_at.desc())
     elif sort == "event_desc":
-        q = q.order_by(Post.event_starts_at.desc().nulls_last(),
-                       Post.updated_at.desc())
+        q = q.order_by(Post.event_starts_at.desc().nulls_last(), Post.updated_at.desc())
     elif sort == "title_asc":
         q = q.order_by(Post.title.asc())
     elif sort == "title_desc":
@@ -19260,11 +21699,9 @@ def posts():
     elif sort == "updated_desc":
         q = q.order_by(Post.updated_at.desc())
     elif sort == "submitted_asc":
-        q = q.order_by(Post.submitted_at.asc().nulls_last(),
-                       Post.updated_at.asc())
+        q = q.order_by(Post.submitted_at.asc().nulls_last(), Post.updated_at.asc())
     elif sort == "submitted_desc":
-        q = q.order_by(Post.submitted_at.desc().nulls_last(),
-                       Post.updated_at.desc())
+        q = q.order_by(Post.submitted_at.desc().nulls_last(), Post.updated_at.desc())
     elif sort == "posted_asc":
         # `published_at` falls back to `created_at` for legacy rows
         # via COALESCE so the order is sensible when most rows have
@@ -19273,31 +21710,46 @@ def posts():
     elif sort == "posted_desc":
         q = q.order_by(db.func.coalesce(Post.published_at, Post.created_at).desc())
     elif sort == "type_asc":
-        q = q.order_by(Post.is_event.asc(), Post.is_announcement.asc(),
-                       Post.event_starts_at.desc().nulls_last())
+        q = q.order_by(
+            Post.is_event.asc(), Post.is_announcement.asc(), Post.event_starts_at.desc().nulls_last()
+        )
     elif sort == "type_desc":
-        q = q.order_by(Post.is_event.desc(), Post.is_announcement.desc(),
-                       Post.event_starts_at.desc().nulls_last())
+        q = q.order_by(
+            Post.is_event.desc(), Post.is_announcement.desc(), Post.event_starts_at.desc().nulls_last()
+        )
     total = status_counts[show] if kind == "all" else kind_counts[kind]
     total_pages = max(1, (total + per_page - 1) // per_page)
     if page > total_pages:
         page = total_pages
     items = q.offset((page - 1) * per_page).limit(per_page).all()
     from .timezone import now_local_naive as _now_local
+
     resp = current_app.make_response(
-        render_template("posts.html", posts=items, show=show, kind=kind,
-                        sort=sort, default_sort=default_sort, page=page, per_page=per_page,
-                        total=total, total_pages=total_pages, q=q_text, view=view,
-                        status_counts=status_counts, kind_counts=kind_counts,
-                        now_local=_now_local(_get_site_setting())))
-    resp.set_cookie("view-posts", view, max_age=60*60*24*365, samesite="Lax")
+        render_template(
+            "posts.html",
+            posts=items,
+            show=show,
+            kind=kind,
+            sort=sort,
+            default_sort=default_sort,
+            page=page,
+            per_page=per_page,
+            total=total,
+            total_pages=total_pages,
+            q=q_text,
+            view=view,
+            status_counts=status_counts,
+            kind_counts=kind_counts,
+            now_local=_now_local(_get_site_setting()),
+        )
+    )
+    resp.set_cookie("view-posts", view, max_age=60 * 60 * 24 * 365, samesite="Lax")
     # Remember the user's chosen sort so the next visit lands on
     # the same order. Skip persistence on the pending tab — its
     # ``submitted_desc`` default is contextual to that view and
     # shouldn't bleed onto the regular tabs.
     if show != "pending":
-        resp.set_cookie("view-posts-sort", sort,
-                        max_age=60*60*24*365, samesite="Lax")
+        resp.set_cookie("view-posts-sort", sort, max_age=60 * 60 * 24 * 365, samesite="Lax")
     return resp
 
 
@@ -19306,6 +21758,7 @@ def posts():
 def post_new():
     _require_posts_enabled()
     from .event_tokens import catalog
+
     return render_template("post_edit.html", post=None, event_tag_groups=catalog())
 
 
@@ -19314,6 +21767,7 @@ def post_new():
 def post_edit(pid):
     _require_posts_enabled()
     from .event_tokens import catalog
+
     post = db.session.get(Post, pid) or abort(404)
     # Visitor-submitted posts arrive with published_at NULL, so the
     # "Posted on" input would fall back to display_posted → created_at,
@@ -19329,9 +21783,9 @@ def post_edit(pid):
     posted_prefill = None
     if post.is_pending_review or post.is_draft:
         from .timezone import now_local_naive
+
         _now = now_local_naive(_get_site_setting())
-        if not (post.published_at
-                and (post.published_at_manual or post.published_at > _now)):
+        if not (post.published_at and (post.published_at_manual or post.published_at > _now)):
             posted_prefill = _now
     # A duplicated draft warns before it's saved / published with an
     # event date that's already passed (see the past-event modal in
@@ -19342,16 +21796,19 @@ def post_edit(pid):
     site_now_local = None
     if post.is_draft and post.duplicated_from_id:
         from .timezone import now_local_naive
+
         duplicate_source = db.session.get(Post, post.duplicated_from_id)
         site_now_local = now_local_naive(_get_site_setting())
     # Palette examples resolve against this post's own event window
     # when it has one, so the admin previews their real dates.
-    return render_template("post_edit.html", post=post,
-                           posted_prefill=posted_prefill,
-                           duplicate_source=duplicate_source,
-                           site_now_local=site_now_local,
-                           event_tag_groups=catalog(post.event_starts_at,
-                                                    post.event_ends_at))
+    return render_template(
+        "post_edit.html",
+        post=post,
+        posted_prefill=posted_prefill,
+        duplicate_source=duplicate_source,
+        site_now_local=site_now_local,
+        event_tag_groups=catalog(post.event_starts_at, post.event_ends_at),
+    )
 
 
 @bp.route("/announcementsevents/tag-preview")
@@ -19379,8 +21836,7 @@ def post_event_tag_preview():
 
     start = _parse(request.args.get("start"))
     end = _parse(request.args.get("end"))
-    examples = {t["tag"]: t["example"]
-                for g in catalog(start, end) for t in g["tags"]}
+    examples = {t["tag"]: t["example"] for g in catalog(start, end) for t in g["tags"]}
     return jsonify({"ok": True, "sample": start is None, "examples": examples})
 
 
@@ -19415,21 +21871,28 @@ def post_save():
     if not title:
         flash("Title is required", "danger")
         if _post_save_wants_json():
-            return jsonify({
-                "ok": False,
-                "flashes": [{"category": c, "message": m}
-                            for c, m in get_flashed_messages(with_categories=True)],
-            }), 400
+            return jsonify(
+                {
+                    "ok": False,
+                    "flashes": [
+                        {"category": c, "message": m} for c, m in get_flashed_messages(with_categories=True)
+                    ],
+                }
+            ), 400
         return redirect(_safe_referrer() or url_for("main.post_new"))
-    from .phone import is_phone, PHONE_HINT
+    from .phone import PHONE_HINT, is_phone
+
     if not is_phone(request.form.get("contact_phone")):
         flash("Contact phone: " + PHONE_HINT, "danger")
         if _post_save_wants_json():
-            return jsonify({
-                "ok": False,
-                "flashes": [{"category": c, "message": m}
-                            for c, m in get_flashed_messages(with_categories=True)],
-            }), 400
+            return jsonify(
+                {
+                    "ok": False,
+                    "flashes": [
+                        {"category": c, "message": m} for c, m in get_flashed_messages(with_categories=True)
+                    ],
+                }
+            ), 400
         return redirect(_safe_referrer() or url_for("main.post_new"))
     post.title = title
 
@@ -19454,22 +21917,19 @@ def post_save():
     title_slug = _normalize_slug(post.title)
     title_changed = creating or (_prev_title != title)
     if explicit_slug and (not _was_public or not title_changed):
-        unique = _unique_post_slug(explicit_slug,
-                                   exclude_id=post.id if not creating else None)
+        unique = _unique_post_slug(explicit_slug, exclude_id=post.id if not creating else None)
         post.slug = unique
         if explicit_slug != unique:
             flash(f"URL already taken — saved as “{unique}”.", "info")
     elif title_changed:
-        unique = _unique_post_slug(title_slug,
-                                   exclude_id=post.id if not creating else None)
+        unique = _unique_post_slug(title_slug, exclude_id=post.id if not creating else None)
         post.slug = None if unique == title_slug else unique
         # Surface the suffix when the auto-derive had to disambiguate
         # so the editor isn't surprised the public URL gained a `-2`.
         if unique and unique != title_slug:
             flash(f"URL auto-derived to “{unique}” to avoid collision with another post.", "info")
     else:
-        unique = _unique_post_slug(title_slug,
-                                   exclude_id=post.id if not creating else None)
+        unique = _unique_post_slug(title_slug, exclude_id=post.id if not creating else None)
         post.slug = None if unique == title_slug else unique
     post.summary = (request.form.get("summary") or "").strip() or None
     post.body = (request.form.get("body") or "").strip() or None
@@ -19483,10 +21943,8 @@ def post_save():
     # post is tagged as an announcement AND the admin enabled the
     # toggle. Otherwise the column is wiped so a post that loses its
     # announcement tag doesn't keep ticking toward a stale deadline.
-    if (post.is_announcement
-            and request.form.get("announcement_auto_archive_enabled") == "1"):
-        post.announcement_auto_archive_at = _parse_post_dt(
-            request.form.get("announcement_auto_archive_at"))
+    if post.is_announcement and request.form.get("announcement_auto_archive_enabled") == "1":
+        post.announcement_auto_archive_at = _parse_post_dt(request.form.get("announcement_auto_archive_at"))
     else:
         post.announcement_auto_archive_at = None
     # Posted-on timestamp — admin-controllable so a post can be back-
@@ -19516,6 +21974,7 @@ def post_save():
     post.location_name = (request.form.get("location_name") or "").strip()[:255] or None
     post.location_address = (request.form.get("location_address") or "").strip() or None
     from .safeurl import sanitize_url
+
     post.google_maps_url = sanitize_url(request.form.get("google_maps_url"))
 
     # Multi-row Links section. Each row submits as parallel
@@ -19526,6 +21985,7 @@ def post_save():
     # Empty URL rows are dropped so a removed/blank entry doesn't
     # produce an orphan link.
     import json as _json
+
     _urls = request.form.getlist("link_url")
     _labels = request.form.getlist("link_label")
     _styles = request.form.getlist("link_style")
@@ -19537,14 +21997,13 @@ def post_save():
         if not url:
             continue
         label = (_labels[i] if i < len(_labels) else "").strip()[:120] or None
-        new_tab = (request.form.get(f"link_new_tab_{i}") == "1")
+        new_tab = request.form.get(f"link_new_tab_{i}") == "1"
         # Button style — defaults to primary so links typed without
         # touching the dropdown still render as a solid CTA.
         style = (_styles[i] if i < len(_styles) else "").strip().lower()
         if style not in ("primary", "secondary"):
             style = "primary"
-        _links.append({"url": url, "label": label,
-                       "new_tab": new_tab, "style": style})
+        _links.append({"url": url, "label": label, "new_tab": new_tab, "style": style})
     post.links_json = _json.dumps(_links) if _links else None
     # Keep the legacy single-pair columns in sync with the first
     # link so import scripts + older code paths still surface
@@ -19614,6 +22073,7 @@ def post_save():
     # asset`` to retire orphaned files. Hard cap at 10 enforced both
     # server-side here and by the client UI.
     import json as _gjson
+
     prev_gallery = set(post.gallery_filenames)
     kept_existing = []
     for raw in request.form.getlist("gallery_existing"):
@@ -19660,8 +22120,7 @@ def post_save():
     action = (request.form.get("action") or "").strip()
     # Approve buttons on a pending submission save the edited fields
     # above and take the post out of review in the same request.
-    approved = (action in ("approve-draft", "approve-publish")
-                and not creating and post.is_pending_review)
+    approved = action in ("approve-draft", "approve-publish") and not creating and post.is_pending_review
     if approved:
         post.is_pending_review = False
         _was_draft = True
@@ -19683,6 +22142,7 @@ def post_save():
     # no-op when the post was already published or when the admin
     # saved without flipping draft status.
     from .timezone import now_local_naive as _now_local
+
     _site = _get_site_setting()
     if _was_draft and action == "publish":
         # Normally publishing a draft resets "Published on" to now. But if the
@@ -19691,8 +22151,7 @@ def post_save():
         # frontend._post_live_clause), and it appears automatically. A past
         # date set by hand is a back-date and is kept too.
         _nowl = _now_local(_site)
-        if post.published_at is None or (post.published_at <= _nowl
-                                         and not post.published_at_manual):
+        if post.published_at is None or (post.published_at <= _nowl and not post.published_at_manual):
             post.published_at = _nowl
 
     # Default published_at on first save when the admin didn't set
@@ -19711,9 +22170,7 @@ def post_save():
         # and pending-review submissions have no public URL, so slug
         # edits inside those states don't need a redirect entry — the
         # admin can rename freely without polluting EntitySlugHistory.
-        if (_was_public
-                and _prev_public_slug
-                and _prev_public_slug != post.public_slug):
+        if _was_public and _prev_public_slug and _prev_public_slug != post.public_slug:
             _record_slug_change("post", post.id, _prev_public_slug, post.public_slug)
     db.session.commit()
     # Date tags with nothing to resolve against render as blank text on
@@ -19721,15 +22178,21 @@ def post_save():
     # date. Warn instead of failing the save — the admin may be
     # drafting the copy before the date is settled.
     from .event_tokens import has_tokens
-    if (not post.event_starts_at
-            and (has_tokens(post.summary_raw) or has_tokens(post.body_raw))):
-        flash("This post uses event date tags but has no event start date yet — "
-              "they'll render as blank until you set Starts.", "warning")
+
+    if not post.event_starts_at and (has_tokens(post.summary_raw) or has_tokens(post.body_raw)):
+        flash(
+            "This post uses event date tags but has no event start date yet — "
+            "they'll render as blank until you set Starts.",
+            "warning",
+        )
     from . import activity
-    activity.log("post.create" if creating else "post.update",
-                 entity_type="post", entity_id=post.id,
-                 summary=(f"Created post “{post.title}”" if creating
-                          else f"Updated post “{post.title}”"))
+
+    activity.log(
+        "post.create" if creating else "post.update",
+        entity_type="post",
+        entity_id=post.id,
+        summary=(f"Created post “{post.title}”" if creating else f"Updated post “{post.title}”"),
+    )
     if creating:
         flash(("Draft saved: " + post.title) if post.is_draft else ("Published: " + post.title), "success")
         target = url_for("main.posts", show=("drafts" if post.is_draft else "active"))
@@ -19742,8 +22205,12 @@ def post_save():
             return jsonify(payload)
         return redirect(target)
     if approved:
-        flash("Submission approved and published" if not post.is_draft
-              else "Submission moved to drafts for further editing", "success")
+        flash(
+            "Submission approved and published"
+            if not post.is_draft
+            else "Submission moved to drafts for further editing",
+            "success",
+        )
     else:
         flash("Post saved", "success")
     if _post_save_wants_json():
@@ -19764,6 +22231,7 @@ def post_publish(pid):
     post = db.session.get(Post, pid) or abort(404)
     if post.is_draft and not (post.published_at and post.published_at_manual):
         from .timezone import now_local_naive as _now_local
+
         post.published_at = _now_local(_get_site_setting())
     post.is_draft = False
     db.session.commit()
@@ -19811,8 +22279,8 @@ def post_delete(pid):
     _require_posts_enabled()
     post = db.session.get(Post, pid) or abort(404)
     from . import activity
-    activity.log("post.delete", entity_type="post", entity_id=post.id,
-                 summary=f"Deleted post “{post.title}”")
+
+    activity.log("post.delete", entity_type="post", entity_id=post.id, summary=f"Deleted post “{post.title}”")
     # Clear the featured-image reference BEFORE the cleanup check so the
     # post being deleted doesn't count itself as a referrer. If another
     # post (e.g. one created by Duplicate) still points at the same
@@ -19876,10 +22344,15 @@ def post_bulk():
         return redirect(_safe_referrer() or url_for("main.posts"))
 
     from . import activity
+
     n = len(rows)
-    label = {"archive": "archived", "unarchive": "restored",
-             "draft": "moved to drafts", "publish": "published",
-             "delete": "deleted"}[action]
+    label = {
+        "archive": "archived",
+        "unarchive": "restored",
+        "draft": "moved to drafts",
+        "publish": "published",
+        "delete": "deleted",
+    }[action]
 
     if action == "delete":
         # Delete: clear image refs first so the cleanup helper sees the
@@ -19919,8 +22392,9 @@ def post_bulk():
                 p.is_pending_review = False
         db.session.commit()
 
-    activity.log(f"post.bulk_{action}", entity_type="post",
-                 summary=f"Bulk {label} {n} post{'s' if n != 1 else ''}")
+    activity.log(
+        f"post.bulk_{action}", entity_type="post", summary=f"Bulk {label} {n} post{'s' if n != 1 else ''}"
+    )
     flash(f"{n} post{'s' if n != 1 else ''} {label}", "success")
     return redirect(_safe_referrer() or url_for("main.posts"))
 
@@ -20006,9 +22480,11 @@ def _public_image_visible(obj):
     own_rule = getattr(obj, "is_publicly_visible", None)
     if own_rule is not None:
         return bool(own_rule)
-    return not (getattr(obj, "is_draft", False)
-                or getattr(obj, "is_archived", False)
-                or getattr(obj, "is_pending_review", False))
+    return not (
+        getattr(obj, "is_draft", False)
+        or getattr(obj, "is_archived", False)
+        or getattr(obj, "is_pending_review", False)
+    )
 
 
 @public_bp.route("/post-image/<int:pid>")
@@ -20044,6 +22520,7 @@ def post_gallery_image(pid, idx):
     thumb_arg = (request.args.get("thumb") or "").strip()
     if thumb_arg:
         from . import thumbnails
+
         try:
             size = int(thumb_arg)
         except ValueError:
@@ -20065,13 +22542,15 @@ def _story_status_filter(q, show):
     if show == "archived":
         return q.filter(Story.is_archived.is_(True), Story.is_pending_review.is_(False))
     if show == "drafts":
-        return q.filter(Story.is_draft.is_(True), Story.is_archived.is_(False),
-                        Story.is_pending_review.is_(False))
+        return q.filter(
+            Story.is_draft.is_(True), Story.is_archived.is_(False), Story.is_pending_review.is_(False)
+        )
     if show == "pending":
         # Holding tank for visitor submissions awaiting admin review.
         return q.filter(Story.is_pending_review.is_(True), Story.is_archived.is_(False))
-    return q.filter(Story.is_archived.is_(False), Story.is_draft.is_(False),
-                    Story.is_pending_review.is_(False))
+    return q.filter(
+        Story.is_archived.is_(False), Story.is_draft.is_(False), Story.is_pending_review.is_(False)
+    )
 
 
 @bp.route("/stories")
@@ -20091,13 +22570,18 @@ def stories():
         if not q_text:
             return q
         like = f"%{q_text}%"
-        return q.filter(db.or_(Story.title.ilike(like), Story.summary.ilike(like),
-                               Story.author_name.ilike(like)))
+        return q.filter(
+            db.or_(Story.title.ilike(like), Story.summary.ilike(like), Story.author_name.ilike(like))
+        )
+
     def featured_only(q, on):
         return q.filter(Story.is_featured.is_(True)) if on else q
+
     # Each filter's counts take the other filters as they stand.
-    status_counts = {s: featured_only(searched(_story_status_filter(Story.query, s)), featured).count()
-                     for s in ("active", "drafts", "pending", "archived")}
+    status_counts = {
+        s: featured_only(searched(_story_status_filter(Story.query, s)), featured).count()
+        for s in ("active", "drafts", "pending", "archived")
+    }
     base = searched(_story_status_filter(Story.query, show))
     featured_counts = {"": base.count(), "1": featured_only(base, True).count()}
     q = featured_only(base, featured)
@@ -20124,11 +22608,20 @@ def stories():
         q = q.order_by(db.func.coalesce(Story.published_at, Story.created_at).desc())
     items = q.all()
     resp = current_app.make_response(
-        render_template("stories.html", stories=items, show=show, sort=sort, view=view,
-                        q=q_text, featured=featured,
-                        status_counts=status_counts, featured_counts=featured_counts))
-    resp.set_cookie("view-stories", view, max_age=60*60*24*365, samesite="Lax")
-    resp.set_cookie("view-stories-sort", sort, max_age=60*60*24*365, samesite="Lax")
+        render_template(
+            "stories.html",
+            stories=items,
+            show=show,
+            sort=sort,
+            view=view,
+            q=q_text,
+            featured=featured,
+            status_counts=status_counts,
+            featured_counts=featured_counts,
+        )
+    )
+    resp.set_cookie("view-stories", view, max_age=60 * 60 * 24 * 365, samesite="Lax")
+    resp.set_cookie("view-stories-sort", sort, max_age=60 * 60 * 24 * 365, samesite="Lax")
     return resp
 
 
@@ -20200,9 +22693,7 @@ def story_save():
     action = (request.form.get("action") or "").strip()
     if action == "draft":
         story.is_draft = True
-    elif action == "publish":
-        story.is_draft = False
-    elif creating:
+    elif action == "publish" or creating:
         story.is_draft = False
 
     # Saving a pending-review submission always clears that flag —
@@ -20217,6 +22708,7 @@ def story_save():
         # the form's `_parse_post_dt`, so the auto-stamp shows at the
         # right wall-clock time without a tz conversion at display.
         from .timezone import now_local_naive as _now_local
+
         story.published_at = _now_local(_get_site_setting())
 
     if creating:
@@ -20226,18 +22718,26 @@ def story_save():
             _record_slug_change("story", story.id, _prev_public_slug, story.public_slug)
     db.session.commit()
     from . import activity
-    activity.log("story.create" if creating else "story.update",
-                 entity_type="story", entity_id=story.id,
-                 summary=(f"Created story “{story.title}”" if creating
-                          else f"Updated story “{story.title}”"))
+
+    activity.log(
+        "story.create" if creating else "story.update",
+        entity_type="story",
+        entity_id=story.id,
+        summary=(f"Created story “{story.title}”" if creating else f"Updated story “{story.title}”"),
+    )
     if creating:
         flash(("Draft saved: " + story.title) if story.is_draft else ("Published: " + story.title), "success")
         return redirect(url_for("main.stories", show=("drafts" if story.is_draft else "active")))
     flash("Story saved", "success")
     if _post_save_wants_json():
-        return jsonify(_editor_save_payload(
-            story.public_slug, story.slug,
-            "public.story_featured_image" if story.featured_image_filename else None, sid=story.id))
+        return jsonify(
+            _editor_save_payload(
+                story.public_slug,
+                story.slug,
+                "public.story_featured_image" if story.featured_image_filename else None,
+                sid=story.id,
+            )
+        )
     return redirect(url_for("main.story_edit", sid=story.id))
 
 
@@ -20291,8 +22791,10 @@ def story_delete(sid):
     _require_stories_enabled()
     story = db.session.get(Story, sid) or abort(404)
     from . import activity
-    activity.log("story.delete", entity_type="story", entity_id=story.id,
-                 summary=f"Deleted story “{story.title}”")
+
+    activity.log(
+        "story.delete", entity_type="story", entity_id=story.id, summary=f"Deleted story “{story.title}”"
+    )
     old_image = story.featured_image_filename
     old_attachment = story.submission_attachment_filename
     body_inline_stored = _collect_body_inline_stored(story.body)
@@ -20308,6 +22810,7 @@ def story_delete(sid):
         # the round-trip.
         try:
             import os
+
             target = os.path.join(current_app.config["UPLOAD_FOLDER"], old_attachment)
             if os.path.isfile(target):
                 os.remove(target)
@@ -20337,8 +22840,13 @@ def story_approve_pending(sid):
     story.is_draft = True
     db.session.commit()
     from . import activity
-    activity.log("story.approve_pending", entity_type="story", entity_id=story.id,
-                 summary=f"Approved submission “{story.title}” to draft")
+
+    activity.log(
+        "story.approve_pending",
+        entity_type="story",
+        entity_id=story.id,
+        summary=f"Approved submission “{story.title}” to draft",
+    )
     flash("Submission moved to drafts. Edit the story below before publishing.", "success")
     return redirect(url_for("main.story_edit", sid=story.id))
 
@@ -20359,11 +22867,13 @@ def story_submission_attachment(sid):
     if not stored:
         abort(404)
     import os
+
     target = os.path.join(current_app.config["UPLOAD_FOLDER"], stored)
     if not os.path.isfile(target):
         abort(404)
     return send_from_directory(
-        current_app.config["UPLOAD_FOLDER"], stored,
+        current_app.config["UPLOAD_FOLDER"],
+        stored,
         as_attachment=True,
         download_name=story.submission_attachment_original or stored,
     )
@@ -20404,10 +22914,15 @@ def story_bulk():
         return redirect(_safe_referrer() or url_for("main.stories"))
 
     from . import activity
+
     n = len(rows)
-    label = {"archive": "archived", "unarchive": "restored",
-             "draft": "moved to drafts", "publish": "published",
-             "delete": "deleted"}[action]
+    label = {
+        "archive": "archived",
+        "unarchive": "restored",
+        "draft": "moved to drafts",
+        "publish": "published",
+        "delete": "deleted",
+    }[action]
 
     if action == "delete":
         # Snapshot every asset path BEFORE the rows are removed so the
@@ -20442,8 +22957,11 @@ def story_bulk():
                 s.is_archived = False
         db.session.commit()
 
-    activity.log(f"story.bulk_{action}", entity_type="story",
-                 summary=f"Bulk {label} {n} stor{'ies' if n != 1 else 'y'}")
+    activity.log(
+        f"story.bulk_{action}",
+        entity_type="story",
+        summary=f"Bulk {label} {n} stor{'ies' if n != 1 else 'y'}",
+    )
     flash(f"{n} stor{'ies' if n != 1 else 'y'} {label}", "success")
     return redirect(_safe_referrer() or url_for("main.stories"))
 
@@ -20465,13 +22983,13 @@ def story_featured_image(sid):
     thumb_arg = (request.args.get("thumb") or "").strip()
     if thumb_arg:
         from . import thumbnails
+
         try:
             size = int(thumb_arg)
         except ValueError:
             size = None
         if size and size in thumbnails.ALLOWED_SIZES:
-            thumb_name = thumbnails.ensure_thumb(st.featured_image_filename, size,
-                                                 upload_dir=upload_dir)
+            thumb_name = thumbnails.ensure_thumb(st.featured_image_filename, size, upload_dir=upload_dir)
             if thumb_name:
                 resp = send_from_directory(upload_dir, thumb_name)
                 # 1-day public cache — thumbs are content-addressed by
@@ -20517,8 +23035,16 @@ def _estimate_reading_minutes(text):
 # the JS palette in `static/js/post_body_editor.js` AND the public
 # render macro in `templates/_blog_blocks.html`.
 _BLOG_BLOCK_TYPES = {
-    "paragraph", "heading", "image", "button", "list",
-    "quote", "callout", "separator", "video", "code",
+    "paragraph",
+    "heading",
+    "image",
+    "button",
+    "list",
+    "quote",
+    "callout",
+    "separator",
+    "video",
+    "code",
     "section",
 }
 
@@ -20533,6 +23059,7 @@ def _sanitize_blog_body_blocks(raw):
     The editor always submits a JSON array; the per-block ``data``
     dict is shaped by ``renderBlock()`` in post_body_editor.js."""
     import json
+
     if not raw:
         return None
     try:
@@ -20584,10 +23111,12 @@ def _sanitize_blog_block_data(t, d, depth=0):
 
     ``depth`` lets the Section branch recursively sanitize its
     children with a depth +1 so nested sections are dropped."""
+
     def s(v, cap=10000):
         if v is None:
             return ""
         return str(v)[:cap]
+
     def margin_rem(v, default):
         # Margin inputs are numeric rem values. Coerce to float,
         # clamp to a sensible range, and round to 2 dp so we don't
@@ -20601,6 +23130,7 @@ def _sanitize_blog_block_data(t, d, depth=0):
         elif n > 20:
             n = 20
         return round(n, 2)
+
     if t == "paragraph":
         return {"md": s(d.get("md"), 20000)}
     if t == "heading":
@@ -20662,23 +23192,18 @@ def _sanitize_blog_block_data(t, d, depth=0):
             clean_items.append(s(item, 1000))
         return {"ordered": bool(d.get("ordered")), "items": clean_items}
     if t == "quote":
-        return {"text": s(d.get("text"), 4000),
-                "author": s(d.get("author"), 200)}
+        return {"text": s(d.get("text"), 4000), "author": s(d.get("author"), 200)}
     if t == "callout":
         variant = (d.get("variant") or "info").lower()
         if variant not in ("info", "warn", "success", "danger"):
             variant = "info"
-        return {"variant": variant,
-                "title": s(d.get("title"), 200),
-                "md": s(d.get("md"), 8000)}
+        return {"variant": variant, "title": s(d.get("title"), 200), "md": s(d.get("md"), 8000)}
     if t == "separator":
         return {}
     if t == "video":
-        return {"url": s(d.get("url"), 1000),
-                "caption": s(d.get("caption"), 400)}
+        return {"url": s(d.get("url"), 1000), "caption": s(d.get("caption"), 400)}
     if t == "code":
-        return {"lang": s(d.get("lang"), 40),
-                "code": s(d.get("code"), 20000)}
+        return {"lang": s(d.get("lang"), 40), "code": s(d.get("code"), 20000)}
     if t == "section":
         # Container block. Stores top + bottom margin (in rem) and a
         # recursive child block list. Inner sections are stripped by
@@ -20687,8 +23212,8 @@ def _sanitize_blog_block_data(t, d, depth=0):
             "margin_top": margin_rem(d.get("margin_top"), 3),
             "margin_bottom": margin_rem(d.get("margin_bottom"), 3),
             "blocks": _sanitize_blog_block_list(
-                d.get("blocks") if isinstance(d.get("blocks"), list) else [],
-                depth=depth + 1),
+                d.get("blocks") if isinstance(d.get("blocks"), list) else [], depth=depth + 1
+            ),
         }
     return {}
 
@@ -20710,7 +23235,7 @@ def _blog_blocks_to_plain_text(blocks):
         elif t == "heading":
             bits.append(str(d.get("text") or ""))
         elif t == "list":
-            for it in (d.get("items") or []):
+            for it in d.get("items") or []:
                 bits.append(str(it))
         elif t == "quote":
             bits.append(str(d.get("text") or ""))
@@ -20792,8 +23317,9 @@ def _blog_status_filter(q, show):
     if show == "drafts":
         return q.filter(BlogPost.is_draft.is_(True), BlogPost.is_archived.is_(False))
     if show == "featured":
-        return q.filter(BlogPost.is_featured.is_(True), BlogPost.is_archived.is_(False),
-                        BlogPost.is_draft.is_(False))
+        return q.filter(
+            BlogPost.is_featured.is_(True), BlogPost.is_archived.is_(False), BlogPost.is_draft.is_(False)
+        )
     return q.filter(BlogPost.is_archived.is_(False), BlogPost.is_draft.is_(False))
 
 
@@ -20818,17 +23344,23 @@ def blog_index():
         if not q_text:
             return q
         like = f"%{q_text}%"
-        return q.filter(db.or_(BlogPost.title.ilike(like), BlogPost.summary.ilike(like),
-                               BlogPost.author_name.ilike(like)))
+        return q.filter(
+            db.or_(BlogPost.title.ilike(like), BlogPost.summary.ilike(like), BlogPost.author_name.ilike(like))
+        )
+
     def in_cat(q, cid):
         return q.filter(BlogPost.categories.any(BlogCategory.id == int(cid))) if cid else q
+
     def in_tag(q, tid):
         return q.filter(BlogPost.tags.any(BlogTag.id == int(tid))) if tid else q
+
     categories = BlogCategory.query.order_by(BlogCategory.position, BlogCategory.name).all()
     tags = BlogTag.query.order_by(BlogTag.name).all()
     # Each filter's counts take the other filters as they stand.
-    counts = {s: in_tag(in_cat(searched(_blog_status_filter(BlogPost.query, s)), cat_id), tag_id).count()
-              for s in ("active", "featured", "drafts", "archived")}
+    counts = {
+        s: in_tag(in_cat(searched(_blog_status_filter(BlogPost.query, s)), cat_id), tag_id).count()
+        for s in ("active", "featured", "drafts", "archived")
+    }
     status_q = searched(_blog_status_filter(BlogPost.query, show))
     cat_counts = {"": in_tag(status_q, tag_id).count()}
     for c in categories:
@@ -20839,9 +23371,9 @@ def blog_index():
     q = in_tag(in_cat(status_q, cat_id), tag_id)
     # Sort modes; pinned posts stay on top in each.
     if sort == "published_asc":
-        q = q.order_by(BlogPost.is_pinned.desc(),
-                       BlogPost.published_at.asc().nulls_last(),
-                       BlogPost.created_at.asc())
+        q = q.order_by(
+            BlogPost.is_pinned.desc(), BlogPost.published_at.asc().nulls_last(), BlogPost.created_at.asc()
+        )
     elif sort == "title_asc":
         q = q.order_by(BlogPost.is_pinned.desc(), BlogPost.title.asc())
     elif sort == "title_desc":
@@ -20851,26 +23383,42 @@ def blog_index():
     elif sort == "updated_asc":
         q = q.order_by(BlogPost.is_pinned.desc(), BlogPost.updated_at.asc())
     elif sort == "author_asc":
-        q = q.order_by(BlogPost.is_pinned.desc(),
-                       BlogPost.author_name.asc().nulls_last(),
-                       BlogPost.published_at.desc().nulls_last())
+        q = q.order_by(
+            BlogPost.is_pinned.desc(),
+            BlogPost.author_name.asc().nulls_last(),
+            BlogPost.published_at.desc().nulls_last(),
+        )
     elif sort == "author_desc":
-        q = q.order_by(BlogPost.is_pinned.desc(),
-                       BlogPost.author_name.desc().nulls_last(),
-                       BlogPost.published_at.desc().nulls_last())
+        q = q.order_by(
+            BlogPost.is_pinned.desc(),
+            BlogPost.author_name.desc().nulls_last(),
+            BlogPost.published_at.desc().nulls_last(),
+        )
     else:  # published_desc
         sort = "published_desc"
-        q = q.order_by(BlogPost.is_pinned.desc(),
-                       BlogPost.published_at.desc().nulls_last(),
-                       BlogPost.created_at.desc())
+        q = q.order_by(
+            BlogPost.is_pinned.desc(), BlogPost.published_at.desc().nulls_last(), BlogPost.created_at.desc()
+        )
     items = q.all()
     resp = current_app.make_response(
-        render_template("blog_list.html", posts=items, show=show, sort=sort, view=view,
-                        categories=categories, tags=tags,
-                        selected_cat=cat_id, selected_tag=tag_id, q=q_text,
-                        counts=counts, cat_counts=cat_counts, tag_counts=tag_counts))
-    resp.set_cookie("view-blog", view, max_age=60*60*24*365, samesite="Lax")
-    resp.set_cookie("view-blog-sort", sort, max_age=60*60*24*365, samesite="Lax")
+        render_template(
+            "blog_list.html",
+            posts=items,
+            show=show,
+            sort=sort,
+            view=view,
+            categories=categories,
+            tags=tags,
+            selected_cat=cat_id,
+            selected_tag=tag_id,
+            q=q_text,
+            counts=counts,
+            cat_counts=cat_counts,
+            tag_counts=tag_counts,
+        )
+    )
+    resp.set_cookie("view-blog", view, max_age=60 * 60 * 24 * 365, samesite="Lax")
+    resp.set_cookie("view-blog-sort", sort, max_age=60 * 60 * 24 * 365, samesite="Lax")
     return resp
 
 
@@ -20888,9 +23436,7 @@ def _blog_author_choices():
     bylines."""
     seen = set()
     out = []
-    rows = (IntergroupOfficer.query
-            .order_by(IntergroupOfficer.sort_order, IntergroupOfficer.role)
-            .all())
+    rows = IntergroupOfficer.query.order_by(IntergroupOfficer.sort_order, IntergroupOfficer.role).all()
     for o in rows:
         name = (o.name or o.role or "").strip()
         if not name or name in seen:
@@ -20906,9 +23452,9 @@ def blog_new():
     _require_blog_enabled()
     categories = BlogCategory.query.order_by(BlogCategory.position, BlogCategory.name).all()
     tags = BlogTag.query.order_by(BlogTag.name).all()
-    return render_template("blog_edit.html", post=None,
-                           categories=categories, tags=tags,
-                           author_choices=_blog_author_choices())
+    return render_template(
+        "blog_edit.html", post=None, categories=categories, tags=tags, author_choices=_blog_author_choices()
+    )
 
 
 @bp.route("/blog/<int:bid>")
@@ -20918,9 +23464,9 @@ def blog_edit(bid):
     post = db.session.get(BlogPost, bid) or abort(404)
     categories = BlogCategory.query.order_by(BlogCategory.position, BlogCategory.name).all()
     tags = BlogTag.query.order_by(BlogTag.name).all()
-    return render_template("blog_edit.html", post=post,
-                           categories=categories, tags=tags,
-                           author_choices=_blog_author_choices())
+    return render_template(
+        "blog_edit.html", post=post, categories=categories, tags=tags, author_choices=_blog_author_choices()
+    )
 
 
 @bp.route("/blog/save", methods=["POST"])
@@ -21012,11 +23558,7 @@ def blog_save():
     action = (request.form.get("action") or "").strip()
     if action == "draft":
         post.is_draft = True
-    elif action == "publish":
-        post.is_draft = False
-        if post.published_at is None:
-            post.published_at = datetime.utcnow()
-    elif creating:
+    elif action == "publish" or creating:
         post.is_draft = False
         if post.published_at is None:
             post.published_at = datetime.utcnow()
@@ -21026,18 +23568,26 @@ def blog_save():
             _record_slug_change("blog", post.id, _prev_public_slug, post.public_slug)
     db.session.commit()
     from . import activity
-    activity.log("blog.create" if creating else "blog.update",
-                 entity_type="blog", entity_id=post.id,
-                 summary=(f"Created blog post “{post.title}”" if creating
-                          else f"Updated blog post “{post.title}”"))
+
+    activity.log(
+        "blog.create" if creating else "blog.update",
+        entity_type="blog",
+        entity_id=post.id,
+        summary=(f"Created blog post “{post.title}”" if creating else f"Updated blog post “{post.title}”"),
+    )
     if creating:
         flash(("Draft saved: " + post.title) if post.is_draft else ("Published: " + post.title), "success")
         return redirect(url_for("main.blog_index", show=("drafts" if post.is_draft else "active")))
     flash("Converted to Markdown" if converted else "Post saved", "success")
     if _post_save_wants_json():
-        return jsonify(_editor_save_payload(
-            post.public_slug, post.slug,
-            "public.blog_post_featured_image" if post.featured_image_filename else None, bid=post.id))
+        return jsonify(
+            _editor_save_payload(
+                post.public_slug,
+                post.slug,
+                "public.blog_post_featured_image" if post.featured_image_filename else None,
+                bid=post.id,
+            )
+        )
     return redirect(url_for("main.blog_edit", bid=post.id))
 
 
@@ -21046,6 +23596,7 @@ def _convert_blog_post_to_markdown(post):
     keeping the blocks in ``body_blocks_backup_json``. Returns the note
     counts. The caller commits."""
     from .blog_convert import blocks_to_markdown
+
     md, counts = blocks_to_markdown(post.body_blocks)
     post.body_blocks_backup_json = post.body_blocks_json
     post.body = md
@@ -21061,19 +23612,23 @@ def blog_convert_preview():
     Markdown can't carry over. Changes nothing."""
     _require_blog_enabled()
     from flask import render_template_string
+
     from .blog_convert import blocks_to_markdown, describe_notes
+
     raw = (request.form.get("body_blocks_json") or "").strip()
     try:
         blocks = json.loads(_sanitize_blog_body_blocks(raw)) if raw else []
     except (TypeError, ValueError):
         blocks = []
     md, counts = blocks_to_markdown(blocks)
-    return jsonify({
-        "ok": True,
-        "markdown": md,
-        "html": render_template_string("{{ md|markdown }}", md=md),
-        "notes": describe_notes(counts),
-    })
+    return jsonify(
+        {
+            "ok": True,
+            "markdown": md,
+            "html": render_template_string("{{ md|markdown }}", md=md),
+            "notes": describe_notes(counts),
+        }
+    )
 
 
 @bp.route("/blog/<int:bid>/restore-blocks", methods=["POST"])
@@ -21091,8 +23646,13 @@ def blog_restore_blocks(bid):
     post.body = None
     db.session.commit()
     from . import activity
-    activity.log("blog.restore_blocks", entity_type="blog", entity_id=post.id,
-                 summary=f"Restored the block version of “{post.title}”")
+
+    activity.log(
+        "blog.restore_blocks",
+        entity_type="blog",
+        entity_id=post.id,
+        summary=f"Restored the block version of “{post.title}”",
+    )
     flash("Back to the block version", "success")
     return redirect(url_for("main.blog_edit", bid=bid))
 
@@ -21180,8 +23740,10 @@ def blog_delete(bid):
     _require_blog_enabled()
     post = db.session.get(BlogPost, bid) or abort(404)
     from . import activity
-    activity.log("blog.delete", entity_type="blog", entity_id=post.id,
-                 summary=f"Deleted blog post “{post.title}”")
+
+    activity.log(
+        "blog.delete", entity_type="blog", entity_id=post.id, summary=f"Deleted blog post “{post.title}”"
+    )
     old_image = post.featured_image_filename
     body_inline_stored = _collect_body_inline_stored(post.body)
     post.featured_image_filename = None
@@ -21214,10 +23776,23 @@ def blog_bulk():
     out the whole batch."""
     _require_blog_enabled()
     action = (request.form.get("action") or "").strip().lower()
-    valid = {"archive", "unarchive", "draft", "publish", "delete",
-             "feature", "unfeature", "pin", "unpin", "markdown",
-             "add_category", "remove_category", "replace_categories",
-             "add_tag", "remove_tag"}
+    valid = {
+        "archive",
+        "unarchive",
+        "draft",
+        "publish",
+        "delete",
+        "feature",
+        "unfeature",
+        "pin",
+        "unpin",
+        "markdown",
+        "add_category",
+        "remove_category",
+        "replace_categories",
+        "add_tag",
+        "remove_tag",
+    }
     if action not in valid:
         flash("Unknown bulk action", "danger")
         return redirect(_safe_referrer() or url_for("main.blog_index"))
@@ -21267,8 +23842,7 @@ def blog_bulk():
         db.session.commit()
         skipped = n - done
         n = done
-        label = "converted to Markdown" + (
-            f" ({skipped} already Markdown)" if skipped else "")
+        label = "converted to Markdown" + (f" ({skipped} already Markdown)" if skipped else "")
     elif action in ("add_category", "remove_category", "replace_categories"):
         try:
             cid = int(request.form.get("category_id") or 0)
@@ -21310,8 +23884,7 @@ def blog_bulk():
                 if tag in p.tags:
                     p.tags.remove(tag)
         db.session.commit()
-        label = (f"tagged #{tag.name}" if action == "add_tag"
-                 else f"untagged from #{tag.name}")
+        label = f"tagged #{tag.name}" if action == "add_tag" else f"untagged from #{tag.name}"
     else:
         for p in rows:
             if action == "archive":
@@ -21334,14 +23907,24 @@ def blog_bulk():
             elif action == "unpin":
                 p.is_pinned = False
         db.session.commit()
-        label = {"archive": "archived", "unarchive": "restored",
-                 "draft": "moved to drafts", "publish": "published",
-                 "feature": "marked featured", "unfeature": "unfeatured",
-                 "pin": "pinned", "unpin": "unpinned"}[action]
+        label = {
+            "archive": "archived",
+            "unarchive": "restored",
+            "draft": "moved to drafts",
+            "publish": "published",
+            "feature": "marked featured",
+            "unfeature": "unfeatured",
+            "pin": "pinned",
+            "unpin": "unpinned",
+        }[action]
 
     from . import activity
-    activity.log(f"blog.bulk_{action}", entity_type="blog",
-                 summary=f"Bulk {action}: {n} post{'s' if n != 1 else ''} {label}")
+
+    activity.log(
+        f"blog.bulk_{action}",
+        entity_type="blog",
+        summary=f"Bulk {action}: {n} post{'s' if n != 1 else ''} {label}",
+    )
     flash(f"{n} post{'s' if n != 1 else ''} {label}", "success")
     return redirect(_safe_referrer() or url_for("main.blog_index"))
 
@@ -21356,10 +23939,11 @@ def blog_categories():
     # admin can see at a glance which categories are in use.
     counts = {}
     for c in categories:
-        counts[c.id] = (BlogPost.query
-                        .filter(BlogPost.is_archived.is_(False))
-                        .filter(BlogPost.categories.any(BlogCategory.id == c.id))
-                        .count())
+        counts[c.id] = (
+            BlogPost.query.filter(BlogPost.is_archived.is_(False))
+            .filter(BlogPost.categories.any(BlogCategory.id == c.id))
+            .count()
+        )
     return render_template("blog_categories.html", categories=categories, counts=counts)
 
 
@@ -21381,8 +23965,7 @@ def blog_category_save():
     cat.name = name
     explicit_slug = _normalize_slug(request.form.get("slug"))
     base = explicit_slug or _normalize_slug(name)
-    cat.slug = _unique_blog_taxonomy_slug(BlogCategory, base,
-                                           exclude_id=cat.id if not creating else None)
+    cat.slug = _unique_blog_taxonomy_slug(BlogCategory, base, exclude_id=cat.id if not creating else None)
     cat.description = (request.form.get("description") or "").strip() or None
     # The color lands in inline style attributes — accept only #rgb/#rrggbb
     # so a crafted value can't smuggle CSS into public pages.
@@ -21411,22 +23994,34 @@ def blog_tag_quick_add():
     name = (request.form.get("name") or "").strip()[:80]
     if not name:
         return jsonify({"ok": False, "error": "name required"}), 400
-    existing = (BlogTag.query
-                .filter(db.func.lower(BlogTag.name) == name.lower())
-                .first())
+    existing = BlogTag.query.filter(db.func.lower(BlogTag.name) == name.lower()).first()
     if existing:
-        return jsonify({"ok": True, "tag": {
-            "id": existing.id, "name": existing.name,
-            "slug": existing.slug,
-        }, "deduped": True})
-    slug = _unique_blog_taxonomy_slug(BlogTag,
-                                       _normalize_slug(name) or name.lower())
+        return jsonify(
+            {
+                "ok": True,
+                "tag": {
+                    "id": existing.id,
+                    "name": existing.name,
+                    "slug": existing.slug,
+                },
+                "deduped": True,
+            }
+        )
+    slug = _unique_blog_taxonomy_slug(BlogTag, _normalize_slug(name) or name.lower())
     tag = BlogTag(name=name, slug=slug)
     db.session.add(tag)
     db.session.commit()
-    return jsonify({"ok": True, "tag": {
-        "id": tag.id, "name": tag.name, "slug": tag.slug,
-    }, "deduped": False})
+    return jsonify(
+        {
+            "ok": True,
+            "tag": {
+                "id": tag.id,
+                "name": tag.name,
+                "slug": tag.slug,
+            },
+            "deduped": False,
+        }
+    )
 
 
 @bp.route("/blog/categories/quick-add", methods=["POST"])
@@ -21443,23 +24038,36 @@ def blog_category_quick_add():
     name = (request.form.get("name") or "").strip()[:120]
     if not name:
         return jsonify({"ok": False, "error": "name required"}), 400
-    existing = (BlogCategory.query
-                .filter(db.func.lower(BlogCategory.name) == name.lower())
-                .first())
+    existing = BlogCategory.query.filter(db.func.lower(BlogCategory.name) == name.lower()).first()
     if existing:
-        return jsonify({"ok": True, "category": {
-            "id": existing.id, "name": existing.name,
-            "slug": existing.slug, "color": existing.color or "",
-        }, "deduped": True})
-    slug = _unique_blog_taxonomy_slug(BlogCategory,
-                                       _normalize_slug(name) or name.lower())
+        return jsonify(
+            {
+                "ok": True,
+                "category": {
+                    "id": existing.id,
+                    "name": existing.name,
+                    "slug": existing.slug,
+                    "color": existing.color or "",
+                },
+                "deduped": True,
+            }
+        )
+    slug = _unique_blog_taxonomy_slug(BlogCategory, _normalize_slug(name) or name.lower())
     cat = BlogCategory(name=name, slug=slug)
     db.session.add(cat)
     db.session.commit()
-    return jsonify({"ok": True, "category": {
-        "id": cat.id, "name": cat.name,
-        "slug": cat.slug, "color": cat.color or "",
-    }, "deduped": False})
+    return jsonify(
+        {
+            "ok": True,
+            "category": {
+                "id": cat.id,
+                "name": cat.name,
+                "slug": cat.slug,
+                "color": cat.color or "",
+            },
+            "deduped": False,
+        }
+    )
 
 
 @bp.route("/blog/categories/<int:cid>/delete", methods=["POST"])
@@ -21481,10 +24089,11 @@ def blog_tags():
     tags = BlogTag.query.order_by(BlogTag.name).all()
     counts = {}
     for t in tags:
-        counts[t.id] = (BlogPost.query
-                        .filter(BlogPost.is_archived.is_(False))
-                        .filter(BlogPost.tags.any(BlogTag.id == t.id))
-                        .count())
+        counts[t.id] = (
+            BlogPost.query.filter(BlogPost.is_archived.is_(False))
+            .filter(BlogPost.tags.any(BlogTag.id == t.id))
+            .count()
+        )
     return render_template("blog_tags.html", tags=tags, counts=counts)
 
 
@@ -21506,8 +24115,7 @@ def blog_tag_save():
     tag.name = name
     explicit_slug = _normalize_slug(request.form.get("slug"))
     base = explicit_slug or _normalize_slug(name)
-    tag.slug = _unique_blog_taxonomy_slug(BlogTag, base,
-                                           exclude_id=tag.id if not creating else None)
+    tag.slug = _unique_blog_taxonomy_slug(BlogTag, base, exclude_id=tag.id if not creating else None)
     if creating:
         db.session.add(tag)
     db.session.commit()
@@ -21538,13 +24146,13 @@ def blog_post_featured_image(bid):
     thumb_arg = (request.args.get("thumb") or "").strip()
     if thumb_arg:
         from . import thumbnails
+
         try:
             size = int(thumb_arg)
         except ValueError:
             size = None
         if size and size in thumbnails.ALLOWED_SIZES:
-            thumb_name = thumbnails.ensure_thumb(post.featured_image_filename, size,
-                                                  upload_dir=upload_dir)
+            thumb_name = thumbnails.ensure_thumb(post.featured_image_filename, size, upload_dir=upload_dir)
             if thumb_name:
                 resp = send_from_directory(upload_dir, thumb_name)
                 resp.headers["Cache-Control"] = "public, max-age=86400"
@@ -21596,9 +24204,8 @@ def api_visitor_metrics_summary():
     lightweight on purpose — heavy aggregations live behind the full
     /tspro/metrics page."""
     from . import visitor_metrics as vm
+
     return jsonify(
         summary=vm.summary(days=30),
         sparkline=vm.sparkline_views(days=14),
     )
-
-

@@ -18,6 +18,7 @@ What can't be expressed as CSS (a different class, attribute, text or
 element) is left as it is on desktop. In the editor's preview a comment
 names the keys that did that, so the builder can say so.
 """
+
 from __future__ import annotations
 
 import re
@@ -46,8 +47,7 @@ def overrides(block):
     r = d.get("responsive")
     if not isinstance(r, dict):
         return None
-    out = {dev: dict(r[dev]) for dev in DEVICES
-           if isinstance(r.get(dev), dict) and r[dev]}
+    out = {dev: dict(r[dev]) for dev in DEVICES if isinstance(r.get(dev), dict) and r[dev]}
     return out or None
 
 
@@ -59,9 +59,11 @@ def _variant(block, layers):
         d.update(layer)
     kids = d.get("blocks")
     if isinstance(kids, list):
-        d["blocks"] = [{"id": (c or {}).get("id"), "type": STUB_TYPE,
-                        "data": (c or {}).get("data") or {}}
-                       for c in kids if isinstance(c, dict)]
+        d["blocks"] = [
+            {"id": (c or {}).get("id"), "type": STUB_TYPE, "data": (c or {}).get("data") or {}}
+            for c in kids
+            if isinstance(c, dict)
+        ]
     return {"id": block.get("id"), "type": block.get("type"), "data": d}
 
 
@@ -124,7 +126,7 @@ class _Own(HTMLParser):
         for m in re.finditer("\n", html):
             self.line_starts.append(m.end())
         self.skip = 0
-        self.elems = []   # (offset, tag, attrs dict, raw tag text)
+        self.elems = []  # (offset, tag, attrs dict, raw tag text)
         self.text = []
         self.feed(html)
         self.close()
@@ -246,7 +248,7 @@ def apply(block, pl, deep, rendered, singles=None, preview=False):
             for prop in set(a) | set(b):
                 if a.get(prop) != b.get(prop):
                     unstable.add((i, prop))
-        rules = []        # (device, index, {prop: value})
+        rules = []  # (device, index, {prop: value})
         used = set()
         prev = base
         skipped = {}
@@ -304,6 +306,10 @@ def apply(block, pl, deep, rendered, singles=None, preview=False):
 
 def register(app):
     app.jinja_env.globals.update(
-        rs_plan=plan, rs_enter=enter, rs_leave=leave, rs_marking=marking,
-        rs_apply=apply, rs_stub_type=STUB_TYPE,
+        rs_plan=plan,
+        rs_enter=enter,
+        rs_leave=leave,
+        rs_marking=marking,
+        rs_apply=apply,
+        rs_stub_type=STUB_TYPE,
     )

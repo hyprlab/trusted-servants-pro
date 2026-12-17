@@ -11,8 +11,8 @@ The frontend uses two sources of fonts:
 Custom fonts are referenced everywhere a font key lives (theme overrides,
 hero font picker, etc.) using the form ``custom:<id>``.
 """
-import json
 
+import json
 
 # Built-in font registry. Each entry has:
 #   key       — admin storage value
@@ -40,7 +40,7 @@ FONTS = [
         "key": "mono",
         "name": "Monospace",
         "stack": "ui-monospace, 'JetBrains Mono', 'Fira Code', 'SF Mono', "
-                 "'Cascadia Code', Menlo, Consolas, monospace",
+        "'Cascadia Code', Menlo, Consolas, monospace",
         "kind": "mono",
     },
     {
@@ -102,41 +102,41 @@ FONTS_BY_KEY = {f["key"]: f for f in FONTS}
 # has its own admin picker and never reads these variables.
 THEME_DEFAULTS = {
     "classic": {
-        "heading": "fraunces",   # logo, section h2/h3, stat numbers, testimonial italic
-        "body":    "inter",      # paragraph + UI copy
+        "heading": "fraunces",  # logo, section h2/h3, stat numbers, testimonial italic
+        "body": "inter",  # paragraph + UI copy
     },
     "recovery-blue": {
         "heading": "inter",
-        "body":    "inter",
+        "body": "inter",
     },
     # Modern Dark — serif display (Fraunces) over Inter body, matching the
     # tspro-demo marketing page the theme is modelled on.
     "modern-dark": {
         "heading": "fraunces",
-        "body":    "inter",
+        "body": "inter",
     },
     # Cyberpunk — all techno, no Inter anywhere: Chakra Petch for body +
     # UI, Orbitron for the big display headlines (stepped up via theme CSS).
     "cyberpunk": {
         "heading": "chakra-petch",
-        "body":    "chakra-petch",
+        "body": "chakra-petch",
     },
     # Sanctuary — warm humanist serif headings (Lora) over Inter body.
     "sanctuary": {
         "heading": "lora",
-        "body":    "inter",
+        "body": "inter",
     },
     # Terminal: an all-monospace TUI. Self-hosted JetBrains Mono for both
     # roles so every OS renders the same face and the character grid holds.
     "terminal": {
         "heading": "jetbrains-mono",
-        "body":    "jetbrains-mono",
+        "body": "jetbrains-mono",
     },
     # Neobrutal: chunky Archivo Black display headings over a Space Grotesk
     # body and UI face.
     "neobrutal": {
         "heading": "archivo-black",
-        "body":    "space-grotesk",
+        "body": "space-grotesk",
     },
 }
 
@@ -167,6 +167,7 @@ def custom_fonts():
     init before db.create_all has run)."""
     try:
         from .models import CustomFont
+
         return [_custom_font_entry(cf) for cf in CustomFont.query.order_by(CustomFont.name.asc()).all()]
     except Exception:
         return []
@@ -185,7 +186,8 @@ def font_by_key(key):
         return FONTS_BY_KEY[key]
     if key.startswith("custom:"):
         try:
-            from .models import db, CustomFont
+            from .models import CustomFont, db
+
             cf = db.session.get(CustomFont, int(key.split(":", 1)[1]))
             if cf:
                 return _custom_font_entry(cf)

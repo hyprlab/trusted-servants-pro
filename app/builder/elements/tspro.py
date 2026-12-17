@@ -7,9 +7,9 @@ from __future__ import annotations
 import copy
 
 from ..legacy import props_from_data
-from ..ts_render import render_node
 from ..merged import MERGED
 from ..theme_convert import CONVERTED
+from ..ts_render import render_node
 from ..ts_schema import TYPES, is_shared
 
 
@@ -18,26 +18,51 @@ def _responsive(nodes):
     for n in nodes:
         if n.get("type") == "section":
             _responsive(n.get("children") or [])
-        elif n.get("type") not in ("alert", "repeater", "ts_lines") and not is_shared(n["key"]) \
-                and n.get("responsive") is not False:
+        elif (
+            n.get("type") not in ("alert", "repeater", "ts_lines")
+            and not is_shared(n["key"])
+            and n.get("responsive") is not False
+        ):
             n["responsive"] = True
     return nodes
 
 
 # The old builder's palette order, within each group (Layout starts with
 # the two- and three-panel rows, added by the builder: main.js).
-ORDER = ["container", "toc_sidebar", "separator",
-         "heading", "paragraph", "image", "icon", "button", "list", "callout", "video", "lottie", "code",
-         "intergroup_member", "intergroup_member_roster", "library", "blog_list", "hero", "meetings", "events",
-         "features", "faq"]
+ORDER = [
+    "container",
+    "toc_sidebar",
+    "separator",
+    "heading",
+    "paragraph",
+    "image",
+    "icon",
+    "button",
+    "list",
+    "callout",
+    "video",
+    "lottie",
+    "code",
+    "intergroup_member",
+    "intergroup_member_roster",
+    "library",
+    "blog_list",
+    "hero",
+    "meetings",
+    "events",
+    "features",
+    "faq",
+]
 
 
 def ts_controls(t: str) -> dict:
     """A block type's controls by tab, as its element (and the element that
     holds it now, app/builder/merged.py) shows them."""
     spec = TYPES[t]
-    return {"content": _responsive(copy.deepcopy(spec["content"])),
-            "design": _responsive(copy.deepcopy(spec["design"]))}
+    return {
+        "content": _responsive(copy.deepcopy(spec["content"])),
+        "design": _responsive(copy.deepcopy(spec["design"])),
+    }
 
 
 def ts_defaults(t: str) -> dict:

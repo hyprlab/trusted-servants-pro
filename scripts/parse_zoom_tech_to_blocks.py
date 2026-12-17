@@ -5,6 +5,7 @@ sections+blocks JSON and save to SiteSetting.zoom_tech_blocks_json.
 Usage:
   python scripts/parse_zoom_tech_to_blocks.py
 """
+
 import json
 import re
 import sys
@@ -14,8 +15,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from bs4 import BeautifulSoup, NavigableString
+
 from app import create_app
-from app.models import db, SiteSetting
+from app.models import SiteSetting, db
 
 
 def uid():
@@ -85,11 +87,14 @@ def parse_blocks_from_element(node):
         cap = node.find("figcaption")
         caption = cap.get_text().strip() if cap else ""
         if img:
-            return block("image", {
-                "src": img.get("src", ""),
-                "alt": img.get("alt", ""),
-                "caption": caption,
-            })
+            return block(
+                "image",
+                {
+                    "src": img.get("src", ""),
+                    "alt": img.get("alt", ""),
+                    "caption": caption,
+                },
+            )
         if vid:
             src = vid.get("src") or (vid.find("source").get("src") if vid.find("source") else "")
             return block("video", {"src": src, "poster": vid.get("poster", "")})
@@ -105,7 +110,7 @@ def parse_blocks_from_element(node):
         if code and code.get("class"):
             for cl in code.get("class"):
                 if cl.startswith("language-"):
-                    lang = cl[len("language-"):]
+                    lang = cl[len("language-") :]
                     break
         return block("code", {"lang": lang, "code": text})
     if name == "blockquote":
@@ -146,8 +151,10 @@ def main():
 
         s.zoom_tech_blocks_json = json.dumps(sections)
         db.session.commit()
-        print(f"Parsed into {len(sections)} sections, "
-              f"{sum(len(sec['blocks']) for sec in sections)} total blocks.")
+        print(
+            f"Parsed into {len(sections)} sections, "
+            f"{sum(len(sec['blocks']) for sec in sections)} total blocks."
+        )
         for sec in sections:
             print(f"  - {sec['title']} ({len(sec['blocks'])} blocks)")
 

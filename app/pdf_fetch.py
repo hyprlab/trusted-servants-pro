@@ -38,8 +38,11 @@ class PdfUrlFetcher(URLFetcher):
         if "/pub/" in path:
             name = unquote(path.split("/pub/", 1)[1])
             if name and ".." not in name and not name.startswith("/"):
-                m = (MediaItem.query.filter_by(original_filename=name)
-                     .order_by(MediaItem.created_at.desc()).first())
+                m = (
+                    MediaItem.query.filter_by(original_filename=name)
+                    .order_by(MediaItem.created_at.desc())
+                    .first()
+                )
                 if m:
                     stored, mime = m.stored_filename, m.mime_type
         elif path == "/site-branding/frontend-logo":
@@ -48,7 +51,5 @@ class PdfUrlFetcher(URLFetcher):
         full = os.path.join(folder, stored) if stored else None
         if full and os.path.isfile(full):
             mime = mime or mimetypes.guess_type(stored)[0]
-            return URLFetcherResponse(
-                url, open(full, "rb"),
-                headers={"Content-Type": mime} if mime else None)
+            return URLFetcherResponse(url, open(full, "rb"), headers={"Content-Type": mime} if mime else None)
         raise ValueError(f"Blocked external resource in PDF render: {url[:200]}")

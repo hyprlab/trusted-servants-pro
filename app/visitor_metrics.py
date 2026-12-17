@@ -20,9 +20,9 @@ unique-visitor approximation; the salt rotates at UTC midnight so
 the hash isn't a stable identifier across days. See
 ``models.VisitorEvent`` for the column-level commentary.
 """
+
 import hashlib
 import re
-from collections import defaultdict
 from datetime import datetime, timedelta
 from urllib.parse import urlparse
 
@@ -30,29 +30,28 @@ from flask import current_app, request
 from flask_login import current_user
 from sqlalchemy import func
 
-from .models import db, VisitorEvent, NotFoundEvent
-
+from .models import NotFoundEvent, VisitorEvent, db
 
 # Patterns matched against the lowercased UA string. The first hit wins,
 # so order matters — Edge identifies itself with "edg/" but also includes
 # "chrome" in its UA, so Edge has to come before Chrome.
 _BROWSER_PATTERNS = (
-    ("Edge",    re.compile(r"\bedg(e|a|ios)?/")),
-    ("Opera",   re.compile(r"\b(opera|opr/)")),
+    ("Edge", re.compile(r"\bedg(e|a|ios)?/")),
+    ("Opera", re.compile(r"\b(opera|opr/)")),
     ("Vivaldi", re.compile(r"\bvivaldi/")),
-    ("Brave",   re.compile(r"\bbrave/")),
+    ("Brave", re.compile(r"\bbrave/")),
     ("Firefox", re.compile(r"\bfirefox/")),
-    ("Chrome",  re.compile(r"\bchrom(e|ium)/")),
-    ("Safari",  re.compile(r"\bsafari/")),
-    ("IE",      re.compile(r"\b(msie|trident/)")),
+    ("Chrome", re.compile(r"\bchrom(e|ium)/")),
+    ("Safari", re.compile(r"\bsafari/")),
+    ("IE", re.compile(r"\b(msie|trident/)")),
 )
 
 _OS_PATTERNS = (
-    ("iOS",     re.compile(r"\b(iphone|ipad|ipod)\b")),
+    ("iOS", re.compile(r"\b(iphone|ipad|ipod)\b")),
     ("Android", re.compile(r"\bandroid\b")),
-    ("macOS",   re.compile(r"\b(macintosh|mac os x)\b")),
+    ("macOS", re.compile(r"\b(macintosh|mac os x)\b")),
     ("Windows", re.compile(r"\bwindows\b")),
-    ("Linux",   re.compile(r"\blinux\b")),
+    ("Linux", re.compile(r"\blinux\b")),
     ("ChromeOS", re.compile(r"\bcros\b")),
 )
 
@@ -61,13 +60,43 @@ _OS_PATTERNS = (
 # bot-detection product. Anything not matched here that looks botty in
 # the metrics page can be added later without a migration.
 _BOT_TOKENS = (
-    "bot", "spider", "crawler", "slurp", "bingpreview", "facebookexternalhit",
-    "facebot", "twitterbot", "linkedinbot", "embedly", "quora link preview",
-    "discordbot", "telegrambot", "whatsapp", "applebot", "yandex", "baiduspider",
-    "duckduckbot", "ahrefsbot", "semrushbot", "mj12bot", "petalbot", "headlesschrome",
-    "lighthouse", "pingdom", "uptimerobot", "monitoring", "feedfetcher",
-    "google-pagespeed", "chrome-lighthouse", "axios", "python-requests", "curl/",
-    "wget/", "go-http-client", "okhttp", "node-fetch",
+    "bot",
+    "spider",
+    "crawler",
+    "slurp",
+    "bingpreview",
+    "facebookexternalhit",
+    "facebot",
+    "twitterbot",
+    "linkedinbot",
+    "embedly",
+    "quora link preview",
+    "discordbot",
+    "telegrambot",
+    "whatsapp",
+    "applebot",
+    "yandex",
+    "baiduspider",
+    "duckduckbot",
+    "ahrefsbot",
+    "semrushbot",
+    "mj12bot",
+    "petalbot",
+    "headlesschrome",
+    "lighthouse",
+    "pingdom",
+    "uptimerobot",
+    "monitoring",
+    "feedfetcher",
+    "google-pagespeed",
+    "chrome-lighthouse",
+    "axios",
+    "python-requests",
+    "curl/",
+    "wget/",
+    "go-http-client",
+    "okhttp",
+    "node-fetch",
 )
 
 # Path extensions / prefixes that always indicate a sub-resource the page
@@ -75,10 +104,32 @@ _BOT_TOKENS = (
 # dropped before the row is inserted so /meetings doesn't get credit for
 # every <img> it ships.
 _ASSET_EXTS = (
-    ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".svg", ".ico",
-    ".css", ".js", ".woff", ".woff2", ".ttf", ".otf", ".eot",
-    ".mp4", ".webm", ".mp3", ".ogg", ".m4a", ".pdf", ".zip",
-    ".json", ".xml", ".txt", ".map",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".webp",
+    ".avif",
+    ".svg",
+    ".ico",
+    ".css",
+    ".js",
+    ".woff",
+    ".woff2",
+    ".ttf",
+    ".otf",
+    ".eot",
+    ".mp4",
+    ".webm",
+    ".mp3",
+    ".ogg",
+    ".m4a",
+    ".pdf",
+    ".zip",
+    ".json",
+    ".xml",
+    ".txt",
+    ".map",
 )
 _ASSET_PREFIXES = ("/static/", "/pub/", "/site-branding/", "/favicon")
 
@@ -138,7 +189,7 @@ def _daily_salt():
     different value the next day."""
     today = datetime.utcnow().strftime("%Y-%m-%d")
     secret = current_app.config.get("SECRET_KEY", "")
-    return f"{secret}|{today}".encode("utf-8")
+    return f"{secret}|{today}".encode()
 
 
 def _visitor_hash(ip, ua):
@@ -233,6 +284,7 @@ def record_visit():
         # never actually saw a page. Mirrors the precondition in
         # `app/frontend.py::_frontend_gate`.
         from .models import SiteSetting
+
         site = SiteSetting.query.first()
         if not site or not site.frontend_module_enabled or not site.frontend_enabled:
             return
@@ -327,13 +379,13 @@ def record_404(path=None):
 # Aggregation helpers used by the admin metrics page + dashboard widget.
 # ---------------------------------------------------------------------------
 
+
 def _date_range(days):
     """Inclusive list of UTC date strings (YYYY-MM-DD) covering the last
     ``days`` days, oldest first. Used to backfill zero-buckets so the
     time-series chart has continuous coverage even on slow days."""
     today = datetime.utcnow().date()
-    return [(today - timedelta(days=i)).strftime("%Y-%m-%d")
-            for i in range(days - 1, -1, -1)]
+    return [(today - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(days - 1, -1, -1)]
 
 
 def summary(days=30):
@@ -357,40 +409,39 @@ def summary(days=30):
         if day_to is None:
             q = q.filter(VisitorEvent.day == day_from)
         else:
-            q = q.filter(VisitorEvent.day >= day_from,
-                         VisitorEvent.day <= day_to)
+            q = q.filter(VisitorEvent.day >= day_from, VisitorEvent.day <= day_to)
         return int(q.scalar() or 0)
 
     def _uniques_in(day_from, day_to=None):
-        q = (db.session.query(func.count(func.distinct(VisitorEvent.visitor_hash)))
-             .filter(_NO_API))
+        q = db.session.query(func.count(func.distinct(VisitorEvent.visitor_hash))).filter(_NO_API)
         if day_to is None:
             q = q.filter(VisitorEvent.day == day_from)
         else:
-            q = q.filter(VisitorEvent.day >= day_from,
-                         VisitorEvent.day <= day_to)
+            q = q.filter(VisitorEvent.day >= day_from, VisitorEvent.day <= day_to)
         q = q.filter(VisitorEvent.visitor_hash.isnot(None))
         return int(q.scalar() or 0)
 
-    total_views = int(db.session.query(func.count(VisitorEvent.id))
-                      .filter(_NO_API).scalar() or 0)
-    first_row = (db.session.query(VisitorEvent.created_at)
-                 .filter(_NO_API)
-                 .order_by(VisitorEvent.created_at.asc()).first())
+    total_views = int(db.session.query(func.count(VisitorEvent.id)).filter(_NO_API).scalar() or 0)
+    first_row = (
+        db.session.query(VisitorEvent.created_at)
+        .filter(_NO_API)
+        .order_by(VisitorEvent.created_at.asc())
+        .first()
+    )
     first_seen_at = first_row[0] if first_row else None
 
     return {
-        "views_today":     _views_in(today_s),
+        "views_today": _views_in(today_s),
         "views_yesterday": _views_in(yesterday_s),
-        "views_7d":        _views_in(cutoff_7d, today_s),
-        "views_30d":       _views_in(cutoff_30d, today_s),
-        "views_window":    _views_in(cutoff_window, today_s),
-        "uniques_today":   _uniques_in(today_s),
-        "uniques_7d":      _uniques_in(cutoff_7d, today_s),
-        "uniques_30d":     _uniques_in(cutoff_30d, today_s),
-        "uniques_window":  _uniques_in(cutoff_window, today_s),
-        "total_views":     total_views,
-        "first_seen_at":   first_seen_at,
+        "views_7d": _views_in(cutoff_7d, today_s),
+        "views_30d": _views_in(cutoff_30d, today_s),
+        "views_window": _views_in(cutoff_window, today_s),
+        "uniques_today": _uniques_in(today_s),
+        "uniques_7d": _uniques_in(cutoff_7d, today_s),
+        "uniques_30d": _uniques_in(cutoff_30d, today_s),
+        "uniques_window": _uniques_in(cutoff_window, today_s),
+        "total_views": total_views,
+        "first_seen_at": first_seen_at,
     }
 
 
@@ -407,23 +458,26 @@ def daily_series(days=30):
         db.session.query(VisitorEvent.day, func.count(VisitorEvent.id))
         .filter(VisitorEvent.day >= cutoff)
         .filter(_NO_API)
-        .group_by(VisitorEvent.day).all()
+        .group_by(VisitorEvent.day)
+        .all()
     )
     uniques_by_day = dict(
-        db.session.query(VisitorEvent.day,
-                         func.count(func.distinct(VisitorEvent.visitor_hash)))
+        db.session.query(VisitorEvent.day, func.count(func.distinct(VisitorEvent.visitor_hash)))
         .filter(VisitorEvent.day >= cutoff)
         .filter(_NO_API)
         .filter(VisitorEvent.visitor_hash.isnot(None))
-        .group_by(VisitorEvent.day).all()
+        .group_by(VisitorEvent.day)
+        .all()
     )
     out = []
     for d in _date_range(days):
-        out.append({
-            "day":     d,
-            "views":   int(views_by_day.get(d, 0)),
-            "uniques": int(uniques_by_day.get(d, 0)),
-        })
+        out.append(
+            {
+                "day": d,
+                "views": int(views_by_day.get(d, 0)),
+                "uniques": int(uniques_by_day.get(d, 0)),
+            }
+        )
     return out
 
 
@@ -455,6 +509,7 @@ def hourly_distribution(days=14, metric="views", site=None):
     """
     from .models import SiteSetting
     from .timezone import site_offset_seconds
+
     if site is None:
         site = SiteSetting.query.first()
     # SQLite has no IANA-tz support; apply the site's current offset as a
@@ -462,11 +517,13 @@ def hourly_distribution(days=14, metric="views", site=None):
     shift = "%+d seconds" % site_offset_seconds(site)
     today = datetime.utcnow().date()
     cutoff = (today - timedelta(days=days - 1)).strftime("%Y-%m-%d")
-    q = (db.session.query(
-            func.strftime("%H", VisitorEvent.created_at, shift).label("hour"),
-            _count_expr(metric))
-         .filter(VisitorEvent.day >= cutoff)
-         .filter(_NO_API))
+    q = (
+        db.session.query(
+            func.strftime("%H", VisitorEvent.created_at, shift).label("hour"), _count_expr(metric)
+        )
+        .filter(VisitorEvent.day >= cutoff)
+        .filter(_NO_API)
+    )
     if metric == "uniques":
         q = q.filter(VisitorEvent.visitor_hash.isnot(None))
     rows = q.group_by("hour").all()
@@ -486,12 +543,10 @@ def _top_n(column, days, limit, metric="views", label_for_none="(unknown)"):
     today = datetime.utcnow().date()
     cutoff = (today - timedelta(days=days - 1)).strftime("%Y-%m-%d")
     cnt = _count_expr(metric)
-    q = (db.session.query(column, cnt)
-         .filter(VisitorEvent.day >= cutoff)
-         .filter(_NO_API))
+    q = db.session.query(column, cnt).filter(VisitorEvent.day >= cutoff).filter(_NO_API)
     if metric == "uniques":
         q = q.filter(VisitorEvent.visitor_hash.isnot(None))
-    rows = (q.group_by(column).order_by(cnt.desc()).limit(limit).all())
+    rows = q.group_by(column).order_by(cnt.desc()).limit(limit).all()
     return [{"label": (v or label_for_none), "count": int(c)} for v, c in rows]
 
 
@@ -511,12 +566,10 @@ def top_paths(days=30, limit=10, metric="views"):
     today = datetime.utcnow().date()
     cutoff = (today - timedelta(days=days - 1)).strftime("%Y-%m-%d")
     cnt = _count_expr(metric)
-    q = (db.session.query(VisitorEvent.path, cnt)
-         .filter(VisitorEvent.day >= cutoff)
-         .filter(_NO_API))
+    q = db.session.query(VisitorEvent.path, cnt).filter(VisitorEvent.day >= cutoff).filter(_NO_API)
     if metric == "uniques":
         q = q.filter(VisitorEvent.visitor_hash.isnot(None))
-    rows = (q.group_by(VisitorEvent.path).order_by(cnt.desc()).limit(limit).all())
+    rows = q.group_by(VisitorEvent.path).order_by(cnt.desc()).limit(limit).all()
     return [{"label": (v or "/"), "count": int(c)} for v, c in rows]
 
 
@@ -526,13 +579,10 @@ def top_referrers(days=30, limit=10, metric="views"):
     today = datetime.utcnow().date()
     cutoff = (today - timedelta(days=days - 1)).strftime("%Y-%m-%d")
     cnt = _count_expr(metric)
-    q = (db.session.query(VisitorEvent.referrer_host, cnt)
-         .filter(VisitorEvent.day >= cutoff)
-         .filter(_NO_API))
+    q = db.session.query(VisitorEvent.referrer_host, cnt).filter(VisitorEvent.day >= cutoff).filter(_NO_API)
     if metric == "uniques":
         q = q.filter(VisitorEvent.visitor_hash.isnot(None))
-    rows = (q.group_by(VisitorEvent.referrer_host)
-             .order_by(cnt.desc()).limit(limit).all())
+    rows = q.group_by(VisitorEvent.referrer_host).order_by(cnt.desc()).limit(limit).all()
     return [{"label": v or "Direct", "count": int(c)} for v, c in rows]
 
 

@@ -9,6 +9,7 @@ An event that only runs past midnight (a 9 PM to 1 AM dance) is still a
 single-day event: it ends the next calendar day but lasts under
 ``OVERNIGHT``, so it keeps the one-date, time-range form.
 """
+
 from datetime import timedelta
 
 OVERNIGHT = timedelta(hours=12)
@@ -26,8 +27,7 @@ class EventWhen:
         self.start = start
         self.end = end if end and end > start else None
         e = self.end
-        self.multi_day = bool(
-            e and e.date() > start.date() and e - start >= OVERNIGHT)
+        self.multi_day = bool(e and e.date() > start.date() and e - start >= OVERNIGHT)
 
     # Long date line: "Friday, February 12, 2027", or for several days
     # "Friday, February 12 – Sunday, February 14, 2027" (both years
@@ -38,10 +38,8 @@ class EventWhen:
         if not self.multi_day:
             return s.strftime("%A, %B %-d, %Y")
         if s.year == e.year:
-            return "{} – {}".format(s.strftime("%A, %B %-d"),
-                                    e.strftime("%A, %B %-d, %Y"))
-        return "{} – {}".format(s.strftime("%A, %B %-d, %Y"),
-                                e.strftime("%A, %B %-d, %Y"))
+            return "{} – {}".format(s.strftime("%A, %B %-d"), e.strftime("%A, %B %-d, %Y"))
+        return "{} – {}".format(s.strftime("%A, %B %-d, %Y"), e.strftime("%A, %B %-d, %Y"))
 
     # Time line under a long date: "4:00 PM – 6:00 PM", or for several
     # days "Friday 4:00 PM – Sunday 12:00 PM".
@@ -51,9 +49,8 @@ class EventWhen:
         if not e:
             return _time(s)
         if not self.multi_day:
-            return "{} – {}".format(_time(s), _time(e))
-        return "{} {} – {} {}".format(s.strftime("%A"), _time(s),
-                                      e.strftime("%A"), _time(e))
+            return f"{_time(s)} – {_time(e)}"
+        return "{} {} – {} {}".format(s.strftime("%A"), _time(s), e.strftime("%A"), _time(e))
 
     # Medium date line: "Friday, Feb 12", or "Fri, Feb 12 – Sun, Feb 14".
     @property
@@ -61,8 +58,7 @@ class EventWhen:
         s, e = self.start, self.end
         if not self.multi_day:
             return s.strftime("%A, %b %-d")
-        return "{} – {}".format(s.strftime("%a, %b %-d"),
-                                e.strftime("%a, %b %-d"))
+        return "{} – {}".format(s.strftime("%a, %b %-d"), e.strftime("%a, %b %-d"))
 
     # One-line form for list cards: "Friday, Feb 12 · 4:00 PM – 6:00 PM",
     # or "Fri, Feb 12, 4:00 PM – Sun, Feb 14, 12:00 PM".
@@ -71,8 +67,9 @@ class EventWhen:
         s, e = self.start, self.end
         if not self.multi_day:
             return "{} · {}".format(s.strftime("%A, %b %-d"), self.time)
-        return "{}, {} – {}, {}".format(s.strftime("%a, %b %-d"), _time(s),
-                                        e.strftime("%a, %b %-d"), _time(e))
+        return "{}, {} – {}, {}".format(
+            s.strftime("%a, %b %-d"), _time(s), e.strftime("%a, %b %-d"), _time(e)
+        )
 
     # Like ``short`` but for places that already show the start date in a
     # date block: "Friday · 4:00 PM – 6:00 PM", or the full range.
@@ -89,8 +86,9 @@ class EventWhen:
         s, e = self.start, self.end
         if not self.multi_day:
             return "{} · {}".format(s.strftime("%b %-d, %Y"), self.time)
-        return "{}, {} – {}, {}".format(s.strftime("%b %-d, %Y"), _time(s),
-                                        e.strftime("%b %-d, %Y"), _time(e))
+        return "{}, {} – {}, {}".format(
+            s.strftime("%b %-d, %Y"), _time(s), e.strftime("%b %-d, %Y"), _time(e)
+        )
 
 
 def event_when(start, end=None):

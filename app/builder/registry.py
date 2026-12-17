@@ -18,9 +18,9 @@ from functools import cache, lru_cache
 from pathlib import Path
 
 from . import controls as C
-from .breakpoints import normalize as _normalize_bps
 from . import merged
 from . import tree as T
+from .breakpoints import normalize as _normalize_bps
 from .merged import BLOCK_OF
 
 ELEMENTS_DIR = Path(__file__).parent / "elements"

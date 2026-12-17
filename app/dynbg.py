@@ -28,7 +28,6 @@ each render, so a new preset shows up everywhere the picker is
 embedded the moment the CSS is wired up.
 """
 
-
 CATALOG = [
     {
         "key": "aurora-blobs",
@@ -215,8 +214,9 @@ PATTERN_WRAP_REPS = 2
 PATTERN_MODE_ATTRS = {
     "fill": " fill='#000' stroke='none'",
     "stroke": " fill='none' stroke='#000' stroke-width='{w}'",
-    "stroke-join": (" fill='none' stroke='#000' stroke-width='{w}'"
-                    " stroke-linecap='round' stroke-linejoin='round'"),
+    "stroke-join": (
+        " fill='none' stroke='#000' stroke-width='{w}' stroke-linecap='round' stroke-linejoin='round'"
+    ),
 }
 
 
@@ -263,6 +263,7 @@ def pattern_mask_layers(pattern_key, weight=2, scale=1, rng=None):
     key = normalize_pattern(pattern_key)
     if key == "random":
         import random as _random
+
         key = (rng or _random).choice(PATTERN_KEYS)
     entry = PATTERN_BY_KEY[key]
     w = normalize_float(weight, 0.5, 14, 2)
@@ -285,28 +286,31 @@ def pattern_mask_layers(pattern_key, weight=2, scale=1, rng=None):
         if wrap_x or wrap_y:
             node = "".join(
                 f"<g transform='translate({k * wrap_x:g},{k * wrap_y:g})'>{node}</g>"
-                for k in range(-PATTERN_WRAP_REPS, PATTERN_WRAP_REPS + 1))
+                for k in range(-PATTERN_WRAP_REPS, PATTERN_WRAP_REPS + 1)
+            )
         # The SVG carries no viewBox and sizes at 100%, so with
         # `mask-size: 100% 100%` one user unit is one CSS pixel and the
         # <pattern> tiles in the motif's own units.
         svg = (
             "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'>"
             "<defs><pattern id='p' patternUnits='userSpaceOnUse' "
-            f"width='{tw}' height='{th}' patternTransform='scale({sc:g})'>"
-            + node
-            + "</pattern></defs>"
+            f"width='{tw}' height='{th}' patternTransform='scale({sc:g})'>" + node + "</pattern></defs>"
             "<rect width='100%' height='100%' fill='url(#p)'/>"
             "</svg>"
         )
         # Percent-encode the characters that would break out of
         # url('...') or confuse a data-URL parser. Matches
         # noise_grain_data_url's approach so the two read alike.
-        enc = (svg.replace("%", "%25").replace("#", "%23")
-                  .replace("<", "%3C").replace(">", "%3E")
-                  .replace('"', "%22").replace("'", "%27"))
+        enc = (
+            svg.replace("%", "%25")
+            .replace("#", "%23")
+            .replace("<", "%3C")
+            .replace(">", "%3E")
+            .replace('"', "%22")
+            .replace("'", "%27")
+        )
         urls.append("data:image/svg+xml;utf8," + enc)
     return key, urls, tw, th
-
 
 
 # ── Per-preset capability spec ──────────────────────────────────
@@ -342,30 +346,44 @@ def pattern_mask_layers(pattern_key, weight=2, scale=1, rng=None):
 PRESET_CAPS = {
     "aurora-blobs": {
         "soft": True,
-        "colors": 3, "randomize_positions": True, "randomize_default": True,
+        "colors": 3,
+        "randomize_positions": True,
+        "randomize_default": True,
         "animate": True,
         "knobs": [
             # Drift speed as a % of the recipe's hand-tuned tempo; the
             # CSS divides each layer's keyframe duration by this (0-1+
             # fraction), so 200% = twice as fast, 25% = a slow crawl.
-            {"key": "speed", "label": "Speed", "min": 25, "max": 300,
-             "step": 5, "default": 100, "unit": "%", "css_var": "--fe-dynbg-speed"},
+            {
+                "key": "speed",
+                "label": "Speed",
+                "min": 25,
+                "max": 300,
+                "step": 5,
+                "default": 100,
+                "unit": "%",
+                "css_var": "--fe-dynbg-speed",
+            },
         ],
     },
     "mesh-gradient": {
         "soft": True,
-        "colors": 3, "randomize_positions": True, "randomize_default": True,
-        "animate": False, "knobs": [],
+        "colors": 3,
+        "randomize_positions": True,
+        "randomize_default": True,
+        "animate": False,
+        "knobs": [],
     },
     "pattern-tile": {
         # Four ink slots (a few Pattern Monster tiles use all four;
         # simpler motifs hide the unused ones) plus the backdrop pair.
         # `tone` opts the preset out of the Saturation / Brightness
         # sliders — these colours are picked literally, not tinted.
-        "colors": 6, "tone": False,
-        "color_labels": ["Pattern 1", "Pattern 2", "Pattern 3", "Pattern 4",
-                         "Background", "Gradient end"],
-        "randomize_positions": False, "randomize_default": False,
+        "colors": 6,
+        "tone": False,
+        "color_labels": ["Pattern 1", "Pattern 2", "Pattern 3", "Pattern 4", "Background", "Gradient end"],
+        "randomize_positions": False,
+        "randomize_default": False,
         "animate": False,
         "knobs": [
             # Enumerated knobs render as a <select>; "random" re-rolls
@@ -376,55 +394,150 @@ PRESET_CAPS = {
             # (as colours and positions have), instead of burying it as
             # one entry in a 330-item <select> where "is this pinned or
             # is it shuffling?" is impossible to read at a glance.
-            {"key": "pattern", "label": "Pattern", "kind": "select",
-             "default": "random", "random_value": "random",
-             "random_label": "Pattern",
-             "options": [{"value": "random", "label": "Random each load"}],
-             "groups": pattern_groups()},
+            {
+                "key": "pattern",
+                "label": "Pattern",
+                "kind": "select",
+                "default": "random",
+                "random_value": "random",
+                "random_label": "Pattern",
+                "options": [{"value": "random", "label": "Random each load"}],
+                "groups": pattern_groups(),
+            },
             # Scale is a multiplier on the tile's native size (as on
             # pattern.monster), since tiles aren't square.
             # No `css_var`: the scale is baked into the mask image's
             # <pattern> (see pattern_mask_layers) rather than applied
             # with `mask-size`, because the CSS tiling it used to drive
             # is what produced the hairline seams.
-            {"key": "scale", "label": "Scale", "min": 0.25, "max": 8,
-             "step": 0.25, "default": 1, "unit": "x"},
-            {"key": "weight", "label": "Line weight", "min": 0.5, "max": 14,
-             "step": 0.5, "default": 2, "unit": "px"},
-            {"key": "angle", "label": "Rotation", "min": 0, "max": 180,
-             "step": 5, "default": 0, "unit": "deg", "css_var": "--fe-dynbg-pat-angle"},
+            {
+                "key": "scale",
+                "label": "Scale",
+                "min": 0.25,
+                "max": 8,
+                "step": 0.25,
+                "default": 1,
+                "unit": "x",
+            },
+            {
+                "key": "weight",
+                "label": "Line weight",
+                "min": 0.5,
+                "max": 14,
+                "step": 0.5,
+                "default": 2,
+                "unit": "px",
+            },
+            {
+                "key": "angle",
+                "label": "Rotation",
+                "min": 0,
+                "max": 180,
+                "step": 5,
+                "default": 0,
+                "unit": "deg",
+                "css_var": "--fe-dynbg-pat-angle",
+            },
             # Opacity, backdrop mode and gradient direction are PER MODE
             # (see normalize_mode / the picker's mode columns), not here.
         ],
     },
     "dotted-grid": {
-        "colors": 2, "color_labels": ["Dots", "Background"],
-        "randomize_positions": False, "randomize_default": False,
+        "colors": 2,
+        "color_labels": ["Dots", "Background"],
+        "randomize_positions": False,
+        "randomize_default": False,
         "animate": False,
         "knobs": [
-            {"key": "dot_size", "label": "Dot size", "min": 1, "max": 5,
-             "step": 0.5, "default": 1, "unit": "px", "css_var": "--fe-dynbg-dot-size"},
-            {"key": "dot_gap", "label": "Spacing", "min": 8, "max": 48,
-             "step": 2, "default": 18, "unit": "px", "css_var": "--fe-dynbg-dot-gap"},
-            {"key": "dot_angle", "label": "Rotation", "min": 0, "max": 360,
-             "step": 5, "default": 0, "unit": "deg", "css_var": "--fe-dynbg-dot-angle"},
-            {"key": "dot_opacity", "label": "Opacity", "min": 5, "max": 100,
-             "step": 5, "default": 50, "unit": "%", "css_var": "--fe-dynbg-dot-opacity"},
+            {
+                "key": "dot_size",
+                "label": "Dot size",
+                "min": 1,
+                "max": 5,
+                "step": 0.5,
+                "default": 1,
+                "unit": "px",
+                "css_var": "--fe-dynbg-dot-size",
+            },
+            {
+                "key": "dot_gap",
+                "label": "Spacing",
+                "min": 8,
+                "max": 48,
+                "step": 2,
+                "default": 18,
+                "unit": "px",
+                "css_var": "--fe-dynbg-dot-gap",
+            },
+            {
+                "key": "dot_angle",
+                "label": "Rotation",
+                "min": 0,
+                "max": 360,
+                "step": 5,
+                "default": 0,
+                "unit": "deg",
+                "css_var": "--fe-dynbg-dot-angle",
+            },
+            {
+                "key": "dot_opacity",
+                "label": "Opacity",
+                "min": 5,
+                "max": 100,
+                "step": 5,
+                "default": 50,
+                "unit": "%",
+                "css_var": "--fe-dynbg-dot-opacity",
+            },
         ],
     },
     "diagonal-lines": {
-        "colors": 2, "color_labels": ["Lines", "Background"],
-        "randomize_positions": False, "randomize_default": False,
+        "colors": 2,
+        "color_labels": ["Lines", "Background"],
+        "randomize_positions": False,
+        "randomize_default": False,
         "animate": False,
         "knobs": [
-            {"key": "line_angle", "label": "Angle", "min": 0, "max": 180,
-             "step": 5, "default": 135, "unit": "deg", "css_var": "--fe-dynbg-line-angle"},
-            {"key": "line_gap", "label": "Spacing", "min": 6, "max": 40,
-             "step": 2, "default": 14, "unit": "px", "css_var": "--fe-dynbg-line-gap"},
-            {"key": "line_opacity", "label": "Opacity", "min": 3, "max": 100,
-             "step": 1, "default": 7, "unit": "%", "css_var": "--fe-dynbg-line-opacity"},
-            {"key": "line_thickness", "label": "Thickness", "min": 1, "max": 6,
-             "step": 0.5, "default": 1, "unit": "px", "css_var": "--fe-dynbg-line-thickness"},
+            {
+                "key": "line_angle",
+                "label": "Angle",
+                "min": 0,
+                "max": 180,
+                "step": 5,
+                "default": 135,
+                "unit": "deg",
+                "css_var": "--fe-dynbg-line-angle",
+            },
+            {
+                "key": "line_gap",
+                "label": "Spacing",
+                "min": 6,
+                "max": 40,
+                "step": 2,
+                "default": 14,
+                "unit": "px",
+                "css_var": "--fe-dynbg-line-gap",
+            },
+            {
+                "key": "line_opacity",
+                "label": "Opacity",
+                "min": 3,
+                "max": 100,
+                "step": 1,
+                "default": 7,
+                "unit": "%",
+                "css_var": "--fe-dynbg-line-opacity",
+            },
+            {
+                "key": "line_thickness",
+                "label": "Thickness",
+                "min": 1,
+                "max": 6,
+                "step": 0.5,
+                "default": 1,
+                "unit": "px",
+                "css_var": "--fe-dynbg-line-thickness",
+            },
         ],
     },
     # Classic recipes — same capabilities as the presets they mirror,
@@ -434,33 +547,43 @@ PRESET_CAPS = {
     # alone reproduces the old render exactly, and dialling it up is a
     # purely additive escape hatch.
     "aurora-blobs-classic": {
-        "soft": True, "pastel": True,
-        "colors": 3, "randomize_positions": True, "randomize_default": True,
-        "animate": True, "knobs": [],
+        "soft": True,
+        "pastel": True,
+        "colors": 3,
+        "randomize_positions": True,
+        "randomize_default": True,
+        "animate": True,
+        "knobs": [],
     },
     "mesh-gradient-classic": {
-        "soft": True, "pastel": True,
-        "colors": 3, "randomize_positions": True, "randomize_default": True,
-        "animate": False, "knobs": [],
+        "soft": True,
+        "pastel": True,
+        "colors": 3,
+        "randomize_positions": True,
+        "randomize_default": True,
+        "animate": False,
+        "knobs": [],
     },
     "aurora-bands": {
-        "soft": True, "pastel": True,
-        "colors": 2, "randomize_positions": True, "randomize_default": True,
-        "animate": True, "knobs": [],
+        "soft": True,
+        "pastel": True,
+        "colors": 2,
+        "randomize_positions": True,
+        "randomize_default": True,
+        "animate": True,
+        "knobs": [],
     },
 }
 
 # Flattened lookup: {preset_key: {knob_key: spec}} for O(1) validation.
-KNOB_SPECS = {pk: {k["key"]: k for k in caps["knobs"]}
-              for pk, caps in PRESET_CAPS.items()}
+KNOB_SPECS = {pk: {k["key"]: k for k in caps["knobs"]} for pk, caps in PRESET_CAPS.items()}
 
 
 def preset_caps(key):
     """Return the capability dict for a preset key, or a safe empty
     shape (no colours, no knobs) for unknown / blank keys so callers
     can read fields without guards."""
-    return PRESET_CAPS.get(key, {"colors": 0, "randomize_positions": False,
-                                  "animate": False, "knobs": []})
+    return PRESET_CAPS.get(key, {"colors": 0, "randomize_positions": False, "animate": False, "knobs": []})
 
 
 def normalize_knobs(preset_key, raw):
@@ -477,7 +600,7 @@ def normalize_knobs(preset_key, raw):
         if k not in raw:
             continue
         if spec.get("kind") == "select":
-            val = (raw.get(k) or "")
+            val = raw.get(k) or ""
             val = val.strip() if isinstance(val, str) else ""
             allowed = {o["value"] for o in spec.get("options", [])}
             for g in spec.get("groups", []):
@@ -503,11 +626,13 @@ def knobs_to_css_vars(preset_key, knobs):
     specs = KNOB_SPECS.get(preset_key) or {}
     if not specs or not knobs:
         return ""
+
     def _num(v):
         # Render whole numbers without a trailing `.0` (3.0 → "3") so
         # the stamped CSS reads cleanly; keep the fraction otherwise.
         f = float(v)
         return str(int(f)) if f == int(f) else str(round(f, 3))
+
     parts = []
     for k, spec in specs.items():
         if k not in knobs:
@@ -595,8 +720,7 @@ OVERLAYS = [
         "key": "dot-weave",
         "name": "Dot weave",
         "description": (
-            "Tiny dotted lattice with a soft falloff. Reads as "
-            "halftone newsprint at a quiet 4% intensity."
+            "Tiny dotted lattice with a soft falloff. Reads as halftone newsprint at a quiet 4% intensity."
         ),
     },
 ]
@@ -732,21 +856,47 @@ OVERLAY_INTENSITY_MIN, OVERLAY_INTENSITY_MAX = 0.0, 1.0
 #     original look so existing saves render unchanged.
 OVERLAY_KNOBS = {
     "noise-grain": {
-        "size": {"min": NOISE_SIZE_MIN, "max": NOISE_SIZE_MAX, "step": 0.05,
-                 "default": NOISE_SIZE_DEFAULT, "label": "Grain size",
-                 "lo": "coarse", "hi": "fine"},
-        "intensity": {"min": NOISE_INTENSITY_MIN, "max": NOISE_INTENSITY_MAX,
-                      "step": 0.005, "default": NOISE_INTENSITY_DEFAULT,
-                      "label": "Intensity", "lo": "whisper", "hi": "heavy"},
+        "size": {
+            "min": NOISE_SIZE_MIN,
+            "max": NOISE_SIZE_MAX,
+            "step": 0.05,
+            "default": NOISE_SIZE_DEFAULT,
+            "label": "Grain size",
+            "lo": "coarse",
+            "hi": "fine",
+        },
+        "intensity": {
+            "min": NOISE_INTENSITY_MIN,
+            "max": NOISE_INTENSITY_MAX,
+            "step": 0.005,
+            "default": NOISE_INTENSITY_DEFAULT,
+            "label": "Intensity",
+            "lo": "whisper",
+            "hi": "heavy",
+        },
     },
 }
 # Pattern overlays all share the same scale + opacity knob shape.
 for _ov in ("scanlines", "linen", "vignette", "crosshatch", "dot-weave"):
     OVERLAY_KNOBS[_ov] = {
-        "size": {"min": 0.25, "max": 3.0, "step": 0.05, "default": 1.0,
-                 "label": "Scale", "lo": "tight", "hi": "wide"},
-        "intensity": {"min": 0.0, "max": 1.0, "step": 0.05, "default": 1.0,
-                      "label": "Intensity", "lo": "faint", "hi": "bold"},
+        "size": {
+            "min": 0.25,
+            "max": 3.0,
+            "step": 0.05,
+            "default": 1.0,
+            "label": "Scale",
+            "lo": "tight",
+            "hi": "wide",
+        },
+        "intensity": {
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.05,
+            "default": 1.0,
+            "label": "Intensity",
+            "lo": "faint",
+            "hi": "bold",
+        },
     }
 
 
@@ -778,6 +928,7 @@ def normalize_float(value, lo, hi, default=None):
 
 
 _PASTEL_HEX_RE = __import__("re").compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
+
 
 def normalize_pastel_strength(v, default=0):
     """Coerce a stored ``pastel_light`` value into an int 0-100 strength.
@@ -815,6 +966,7 @@ def pastelize(hex_str, strength=100):
     Returns None on invalid input so callers can skip the slot.
     """
     import colorsys
+
     if not isinstance(hex_str, str) or not _PASTEL_HEX_RE.match(hex_str):
         return None
     st = max(0, min(100, int(strength) if strength is not None else 0))
@@ -843,7 +995,7 @@ def pastelize(hex_str, strength=100):
     new_s = sat * (1 - t) + target_s * t
     new_l = light * (1 - t) + target_l * t
     nr, ng, nb = colorsys.hls_to_rgb(hue, new_l, new_s)
-    return "#{:02x}{:02x}{:02x}".format(int(nr * 255), int(ng * 255), int(nb * 255))
+    return f"#{int(nr * 255):02x}{int(ng * 255):02x}{int(nb * 255):02x}"
 
 
 # Neutral pale tints used when a pastel config never picked colours of
@@ -855,7 +1007,7 @@ PASTEL_FALLBACKS = ("#ecf0f6", "#f4ecef", "#eef4ee")
 
 MODES = ("light", "dark")
 TONE_DEFAULT = 100  # saturation sits at "full vivid" unless dialled back
-FILL_DEFAULT = 0    # colour fill: 0 = page white/black shows through the recipe
+FILL_DEFAULT = 0  # colour fill: 0 = page white/black shows through the recipe
 BRIGHT_DEFAULT = 100  # brightness: 100 = colours as picked; <100 darker, >100 lighter
 PASTEL_DEFAULT = 0  # light-mode pastel wash: 0 = colours as picked
 # Where a RANDOMISED / rolled palette sits on the HSL lightness axis.
@@ -868,18 +1020,21 @@ PASTEL_DEFAULT = 0  # light-mode pastel wash: 0 = colours as picked
 # picker moves the centre, so an admin who WANTS bright darks can still
 # have them — they just have to say so.
 RND_LIGHT_DEFAULTS = {"light": 55, "dark": 26}
-RND_LIGHT_SPREAD = 10   # ± lightness points either side of the centre
-RND_LIGHT_MIN = 3       # never roll pure black / pure white
+RND_LIGHT_SPREAD = 10  # ± lightness points either side of the centre
+RND_LIGHT_MIN = 3  # never roll pure black / pure white
 RND_LIGHT_MAX_L = 97
-TONE_DEFAULTS = {"sat": TONE_DEFAULT, "bright": BRIGHT_DEFAULT,
-                 "fill": FILL_DEFAULT, "pastel": PASTEL_DEFAULT,
-                 "rnd_light": RND_LIGHT_DEFAULTS["light"]}
+TONE_DEFAULTS = {
+    "sat": TONE_DEFAULT,
+    "bright": BRIGHT_DEFAULT,
+    "fill": FILL_DEFAULT,
+    "pastel": PASTEL_DEFAULT,
+    "rnd_light": RND_LIGHT_DEFAULTS["light"],
+}
 # Pattern-tile per-mode defaults (see normalize_mode).
 PAT_DEFAULTS = {"pat_opacity": 100, "pat_bg": "solid", "pat_bg_angle": 135}
 
 
-TONE_MAX = {"sat": 100, "bright": 200, "fill": 100, "pastel": 100,
-            "rnd_light": 100}
+TONE_MAX = {"sat": 100, "bright": 200, "fill": 100, "pastel": 100, "rnd_light": 100}
 
 
 def tone_default(key, mode="light"):
@@ -979,8 +1134,7 @@ def normalize_mode(raw, fill_defaults=True, mode="light"):
     _sz_def = _ovk["size"]["default"] if _ovk else NOISE_SIZE_DEFAULT
     _int_def = _ovk["intensity"]["default"] if _ovk else NOISE_INTENSITY_DEFAULT
     ns = normalize_float(raw.get("overlay_size"), OVERLAY_SIZE_MIN, OVERLAY_SIZE_MAX, None)
-    ni = normalize_float(raw.get("overlay_intensity"), OVERLAY_INTENSITY_MIN,
-                         OVERLAY_INTENSITY_MAX, None)
+    ni = normalize_float(raw.get("overlay_intensity"), OVERLAY_INTENSITY_MIN, OVERLAY_INTENSITY_MAX, None)
     if fill_defaults:
         out["overlay"] = ov
         out["overlay_scope"] = sc if ov else None
@@ -1021,8 +1175,9 @@ def _legacy_mode_from(data):
     out = {}
     for mode in MODES:
         sub = tone.get(mode) if isinstance(tone.get(mode), dict) else {}
-        out[mode] = dict(base, sat=sub.get("sat"), bright=sub.get("bright"),
-                         pastel=(pastel if mode == "light" else 0))
+        out[mode] = dict(
+            base, sat=sub.get("sat"), bright=sub.get("bright"), pastel=(pastel if mode == "light" else 0)
+        )
     return out
 
 
@@ -1033,6 +1188,7 @@ def normalize_modes(raw, fill_defaults=True, legacy=None):
     derived from the legacy fields. Without ``fill_defaults`` empty
     mode blocks are dropped entirely (storage shape)."""
     import json as _json
+
     if isinstance(raw, str):
         try:
             raw = _json.loads(raw) if raw.strip() else {}
@@ -1056,9 +1212,12 @@ def normalize_modes(raw, fill_defaults=True, legacy=None):
     if isinstance(kn, dict) and any(k in kn for k in ("opacity", "bg_mode", "bg_angle")):
         raw = {m: dict(raw.get(m) or {}) for m in MODES}
         for m in MODES:
-            if "opacity" in kn: raw[m].setdefault("pat_opacity", kn["opacity"])
-            if "bg_mode" in kn: raw[m].setdefault("pat_bg", kn["bg_mode"])
-            if "bg_angle" in kn: raw[m].setdefault("pat_bg_angle", kn["bg_angle"])
+            if "opacity" in kn:
+                raw[m].setdefault("pat_opacity", kn["opacity"])
+            if "bg_mode" in kn:
+                raw[m].setdefault("pat_bg", kn["bg_mode"])
+            if "bg_angle" in kn:
+                raw[m].setdefault("pat_bg_angle", kn["bg_angle"])
     out = {}
     for mode in MODES:
         block = normalize_mode(raw.get(mode), fill_defaults=fill_defaults, mode=mode)
@@ -1074,6 +1233,7 @@ def saturate_hex(hex_str, sat, bright=BRIGHT_DEFAULT):
     untouched. Greys (no hue) stay grey but still take the brightness.
     Returns None on invalid input; output is ``#rrggbb``."""
     import colorsys
+
     if not isinstance(hex_str, str) or not _PASTEL_HEX_RE.match(hex_str):
         return None
     h = hex_str.lstrip("#")
@@ -1095,7 +1255,7 @@ def saturate_hex(hex_str, sat, bright=BRIGHT_DEFAULT):
         light = light + (1.0 - light) * (bt - 1.0)
     target = src_s if src_s < 0.02 else max(0, min(100, int(sat))) / 100.0
     nr, ng, nb = colorsys.hls_to_rgb(hue, light, target)
-    return "#{:02x}{:02x}{:02x}".format(int(round(nr * 255)), int(round(ng * 255)), int(round(nb * 255)))
+    return f"#{int(round(nr * 255)):02x}{int(round(ng * 255)):02x}{int(round(nb * 255)):02x}"
 
 
 # ── Config version + the classic-recipe fallback ────────────────
@@ -1113,8 +1273,7 @@ def saturate_hex(hex_str, sat, bright=BRIGHT_DEFAULT):
 CONFIG_VERSION = 2
 
 # Presets that have a classic twin, {modern key: classic key}.
-CLASSIC_TWIN = {key[: -len("-classic")]: key
-                for key in VALID_KEYS if key.endswith("-classic")}
+CLASSIC_TWIN = {key[: -len("-classic")]: key for key in VALID_KEYS if key.endswith("-classic")}
 
 
 def is_legacy_config(raw):
@@ -1130,6 +1289,7 @@ def is_legacy_config(raw):
     old one.
     """
     import json as _json
+
     if isinstance(raw, str):
         raw = raw.strip()
         if not raw:
@@ -1168,11 +1328,21 @@ def render_key(key, raw_config=None):
     return key
 
 
-def encode_config(overlay_key=None, colors=None, scope=None,
-                  noise_size=None, noise_intensity=None,
-                  randomize_colors=False, randomize_positions=False,
-                  animate=True, randomize=None, tone=None, modes=None,
-                  knobs=None, preset_key=None):
+def encode_config(
+    overlay_key=None,
+    colors=None,
+    scope=None,
+    noise_size=None,
+    noise_intensity=None,
+    randomize_colors=False,
+    randomize_positions=False,
+    animate=True,
+    randomize=None,
+    tone=None,
+    modes=None,
+    knobs=None,
+    preset_key=None,
+):
     """Return a JSON-serialisable dict shape for a surface's dynbg
     config column. Drops empty / default fields so a fresh install
     stores ``{}`` rather than a fat default record.
@@ -1211,9 +1381,13 @@ def encode_config(overlay_key=None, colors=None, scope=None,
     if animate is False:
         cleaned["animate"] = False
     legacy = {
-        "overlay": overlay_key, "colors": colors, "overlay_scope": scope,
-        "overlay_size": noise_size, "overlay_intensity": noise_intensity,
-        "randomize_colors": randomize_colors, "tone": tone,
+        "overlay": overlay_key,
+        "colors": colors,
+        "overlay_scope": scope,
+        "overlay_size": noise_size,
+        "overlay_intensity": noise_intensity,
+        "randomize_colors": randomize_colors,
+        "tone": tone,
         "randomize_positions": randomize_positions,
     }
     nm = normalize_modes(modes, fill_defaults=False, legacy=legacy)
@@ -1246,6 +1420,7 @@ def decode_config(raw):
     ``randomize_positions`` / ``randomize`` are true when either mode
     randomises."""
     import json as _json
+
     blank_modes = normalize_modes(None)
     blank = {
         "randomize_positions": False,
@@ -1339,8 +1514,12 @@ def colors_to_css_vars(colors, cfg=None):
                 ps = modes[mode].get("pastel", PASTEL_DEFAULT)
                 if ps:
                     c = pastelize(c, ps) or c
-                v = saturate_hex(c, modes[mode].get("sat", TONE_DEFAULT),
-                                 modes[mode].get("bright", BRIGHT_DEFAULT)) or c
+                v = (
+                    saturate_hex(
+                        c, modes[mode].get("sat", TONE_DEFAULT), modes[mode].get("bright", BRIGHT_DEFAULT)
+                    )
+                    or c
+                )
                 parts.append(f"--fe-dynbg-c{i + 1}-{mode}: {v};")
             else:
                 parts.append(f"--fe-dynbg-c{i + 1}-{mode}: initial;")
@@ -1384,10 +1563,15 @@ def random_color_seed(n=3):
     lands the palette in its own lightness band.
     """
     import random as _random
-    return [(_random.random(),
-             0.55 + _random.random() * 0.35,   # 0.55–0.90 saturation
-             _random.random())
-            for _ in range(n)]
+
+    return [
+        (
+            _random.random(),
+            0.55 + _random.random() * 0.35,  # 0.55–0.90 saturation
+            _random.random(),
+        )
+        for _ in range(n)
+    ]
 
 
 def random_colors(n=3, lightness=None, seed=None):
@@ -1408,8 +1592,8 @@ def random_colors(n=3, lightness=None, seed=None):
     has `randomize` turned on.
     """
     import colorsys as _colorsys
-    lt = (RND_LIGHT_DEFAULTS["light"] if lightness is None
-          else max(0, min(100, int(lightness))))
+
+    lt = RND_LIGHT_DEFAULTS["light"] if lightness is None else max(0, min(100, int(lightness)))
     lo = max(RND_LIGHT_MIN, lt - RND_LIGHT_SPREAD) / 100.0
     hi = min(RND_LIGHT_MAX_L, lt + RND_LIGHT_SPREAD) / 100.0
     pairs = seed or random_color_seed(n)
@@ -1418,8 +1602,7 @@ def random_colors(n=3, lightness=None, seed=None):
         h, s, t = pairs[i % len(pairs)]
         l = lo + t * (hi - lo)
         r, g, b = _colorsys.hls_to_rgb(h, l, s)
-        out.append("#{:02x}{:02x}{:02x}".format(
-            int(r * 255), int(g * 255), int(b * 255)))
+        out.append(f"#{int(r * 255):02x}{int(g * 255):02x}{int(b * 255):02x}")
     return out
 
 
@@ -1503,6 +1686,7 @@ def random_positions(dynbg_key):
     safely call this for any key.
     """
     import random as _random
+
     out = {}
     # A classic recipe is the same shape as the preset it mirrors, so it
     # randomises through the same var family.
@@ -1512,14 +1696,14 @@ def random_positions(dynbg_key):
         # Each blob: (top|bottom, left|right, size). Randomise the
         # corner anchor + offset + size so the trio looks fresh.
         for slot in ("a", "b", "c"):
-            top  = _random.randint(-30, 60)   # %, can go off-screen
+            top = _random.randint(-30, 60)  # %, can go off-screen
             left = _random.randint(-30, 60)
-            sz   = _random.randint(220, 460)  # px
-            out[f"--fe-dynbg-blob-{slot}-top"]   = f"{top}%"
-            out[f"--fe-dynbg-blob-{slot}-left"]  = f"{left}%"
+            sz = _random.randint(220, 460)  # px
+            out[f"--fe-dynbg-blob-{slot}-top"] = f"{top}%"
+            out[f"--fe-dynbg-blob-{slot}-left"] = f"{left}%"
             out[f"--fe-dynbg-blob-{slot}-bottom"] = "auto"
-            out[f"--fe-dynbg-blob-{slot}-right"]  = "auto"
-            out[f"--fe-dynbg-blob-{slot}-size"]  = f"{sz}px"
+            out[f"--fe-dynbg-blob-{slot}-right"] = "auto"
+            out[f"--fe-dynbg-blob-{slot}-size"] = f"{sz}px"
     elif dynbg_key == "mesh-gradient":
         # Conic-gradient origin + starting angle for each mesh layer.
         for slot, default_angle in (("a", 0), ("b", 180), ("c", 90)):
@@ -1574,9 +1758,7 @@ def positions_to_css_vars(positions):
 # swap block in dynbg.css (see "Per-mode positions swap" there) is
 # generated from this list; deriving it from random_positions() rather
 # than hand-listing means a new randomised var can't be forgotten.
-POSITION_VARS = sorted({
-    var for key in VALID_KEYS for var in random_positions(key)
-})
+POSITION_VARS = sorted({var for key in VALID_KEYS for var in random_positions(key)})
 
 
 def resolve_positions_css(cfg, dynbg_key):
@@ -1632,8 +1814,7 @@ def noise_grain_data_url(size=None, intensity=None):
     surrounding url() / quote chars as needed.
     """
     sz = normalize_float(size, OVERLAY_SIZE_MIN, OVERLAY_SIZE_MAX, NOISE_SIZE_DEFAULT)
-    op = normalize_float(intensity, OVERLAY_INTENSITY_MIN,
-                         OVERLAY_INTENSITY_MAX, NOISE_INTENSITY_DEFAULT)
+    op = normalize_float(intensity, OVERLAY_INTENSITY_MIN, OVERLAY_INTENSITY_MAX, NOISE_INTENSITY_DEFAULT)
     # All apostrophes inside the SVG are URL-encoded as %27 so they
     # don't conflict with the surrounding `url('...')` wrapper when
     # the data-URL is stamped as an inline `style="background-image:

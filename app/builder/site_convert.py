@@ -71,10 +71,13 @@ def _prebuilt(key: str) -> list:
     part."""
     if key == "mega":
         return [
-            _group("mega_grid", [
-                _group("mega_brand", [_block("brand"), _block("social_row", "plain")]),
-                _block("link_columns", "bare"),
-            ]),
+            _group(
+                "mega_grid",
+                [
+                    _group("mega_brand", [_block("brand"), _block("social_row", "plain")]),
+                    _block("link_columns", "bare"),
+                ],
+            ),
             _group("bottom", [_block("copyright", "plain"), _block("secondary_nav", "plain")]),
         ]
     if key == "minimal":
@@ -88,7 +91,9 @@ def _prebuilt(key: str) -> list:
         ]
     # Classic: its bottom bar only when it has something in it.
     return [
-        _group("classic_grid", [_block("brand"), _block("link_columns", "grid"), _block("copyright", "padded")]),
+        _group(
+            "classic_grid", [_block("brand"), _block("link_columns", "grid"), _block("copyright", "padded")]
+        ),
         _group("bottom", [_block("secondary_nav", "plain"), _block("social_row", "plain")], hide_empty=True),
     ]
 
@@ -116,7 +121,15 @@ def footer_tree(vars_: dict) -> dict:
     key = vars_.get("footer_template_key") or "classic"
     if vars_.get("footer_template_partial") == "frontend/footers/_custom.html":
         return _root([_node("site_footer", _custom(vars_.get("footer_blocks") or []), variant="custom")])
-    return _root([_node("site_footer", _prebuilt(key), variant=key if key in ("mega", "minimal", "stacked") else "classic")])
+    return _root(
+        [
+            _node(
+                "site_footer",
+                _prebuilt(key),
+                variant=key if key in ("mega", "minimal", "stacked") else "classic",
+            )
+        ]
+    )
 
 
 # ———— Stored trees ————
@@ -167,8 +180,9 @@ def context(kind: str, tree: dict, vars_: dict, builder: bool = False, keep_mark
     from . import legacy as L
     from .ts_render import _context, page_macros
 
-    ctx = _context(L.View(tree), page_macros(vars_), "page", DOC_IDS[kind], builder=builder,
-                   keep_markers=keep_markers)
+    ctx = _context(
+        L.View(tree), page_macros(vars_), "page", DOC_IDS[kind], builder=builder, keep_markers=keep_markers
+    )
     ctx.site_vars = vars_
     ctx.keep_markers = keep_markers
     return ctx

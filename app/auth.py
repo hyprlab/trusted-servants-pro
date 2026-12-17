@@ -1,13 +1,15 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import re
 from datetime import datetime, timedelta
-from urllib.parse import urlparse, urljoin
-from flask import Blueprint, render_template, redirect, url_for, request, flash, session, current_app
-from flask_login import login_user, logout_user, login_required, current_user
+from urllib.parse import urljoin, urlparse
+
+from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
+from flask_login import current_user, login_required, login_user, logout_user
 from sqlalchemy import func
 from werkzeug.security import check_password_hash, generate_password_hash
-from .models import db, User, SiteSetting, LoginFailure, PasswordResetToken, ROLES
+
 from .crypto import decrypt
+from .models import ROLES, LoginFailure, PasswordResetToken, SiteSetting, User, db
 
 bp = Blueprint("auth", __name__, url_prefix="/tspro/auth")
 
@@ -15,10 +17,10 @@ bp = Blueprint("auth", __name__, url_prefix="/tspro/auth")
 # to the strings stored in ``User.role`` (see models.ROLES); raw keys still
 # serve as a fallback when an unknown role appears.
 ROLE_LABELS = {
-    "admin":             "Admin",
-    "editor":            "Editor",
+    "admin": "Admin",
+    "editor": "Editor",
     "intergroup_member": "Intergroup member",
-    "viewer":            "Viewer",
+    "viewer": "Viewer",
 }
 
 # Plain-text bullet list of capabilities included in the welcome email
@@ -58,18 +60,21 @@ ROLE_PERMISSIONS = {
         "Import and export the full data archive (database + uploads).",
         "Customize your own dashboard widgets and order.",
     ],
-    "editor": _EDITOR_BASE + [
+    "editor": _EDITOR_BASE
+    + [
         "Library files: may rename, edit, or delete only those whose uploader was another Editor. Admin-uploaded, Intergroup-Member-uploaded, and legacy library files are protected; this restriction does not apply to files attached to meetings.",
         "Cannot reach Settings, Users, the Web Frontend module, or the Intergroup Email Accounts page.",
         "Cannot edit Intergroup-flagged libraries (admin / Intergroup-Member only).",
     ],
-    "intergroup_member": _EDITOR_BASE + [
+    "intergroup_member": _EDITOR_BASE
+    + [
         "Edit access to Intergroup-flagged libraries — regular Editors cannot edit those.",
         "May delete any library file regardless of who uploaded it.",
         "Cannot edit the Web Frontend module.",
         "Cannot reach Settings, Users, or the Intergroup Email Accounts page (admin-only).",
     ],
-    "viewer": _VIEWER_BASE + [
+    "viewer": _VIEWER_BASE
+    + [
         "Read-only access across TS Pro.",
         "Cannot edit, upload, or reach admin areas.",
     ],
@@ -97,9 +102,18 @@ PASSWORD_SYMBOLS = "!@#$%^&*?-_=+"
 # isn't a dictionary attack defender, just a "did you actually pick
 # something deliberate" guardrail.
 _WEAK_PASSWORDS = {
-    "password", "password1", "password!", "password123",
-    "letmein", "welcome", "welcome1", "qwerty",
-    "admin", "administrator", "changeme", "trustedservants",
+    "password",
+    "password1",
+    "password!",
+    "password123",
+    "letmein",
+    "welcome",
+    "welcome1",
+    "qwerty",
+    "admin",
+    "administrator",
+    "changeme",
+    "trustedservants",
 }
 
 
@@ -124,6 +138,7 @@ def validate_password_policy(pw, *, username=None, email=None):
     modal and the user-facing reset form so a single source of truth
     drives both server- and template-side hint rendering."""
     import string
+
     errors = []
     if not pw:
         return False, ["Password is required."]
@@ -153,10 +168,9 @@ def validate_password_policy(pw, *, username=None, email=None):
 # the look-alikes (0/O, 1/l/I) that get misread when a password is
 # copied off a welcome email by hand. 70 symbols, ~6.13 bits each.
 PASSWORD_GEN_ALPHABET = (
-    "abcdefghijkmnopqrstuvwxyz"   # no l
-    "ABCDEFGHJKLMNPQRSTUVWXYZ"    # no I, O
-    "23456789"                    # no 0, 1
-    + PASSWORD_SYMBOLS
+    "abcdefghijkmnopqrstuvwxyz"  # no l
+    "ABCDEFGHJKLMNPQRSTUVWXYZ"  # no I, O
+    "23456789" + PASSWORD_SYMBOLS  # no 0, 1
 )
 PASSWORD_GEN_LENGTHS = (16, 20, 24, 32)
 PASSWORD_GEN_DEFAULT_LENGTH = 16
@@ -177,6 +191,7 @@ def _generate_password(length=PASSWORD_GEN_DEFAULT_LENGTH, *, username=None, ema
     ``length`` is clamped to ``PASSWORD_GEN_LENGTHS``' range; the
     default 16 characters is ~98 bits, 20 is ~122."""
     import secrets
+
     try:
         length = int(length)
     except (TypeError, ValueError):
@@ -198,6 +213,7 @@ def _send_welcome_email(user, plaintext_password, *, reason="created"):
     the ``mail.send_mail`` contract; silently no-ops (with an informative
     reason) when SMTP isn't configured or the user has no email on file."""
     from .mail import send_mail
+
     site = SiteSetting.query.first()
     if not site or not site.smtp_host or not site.smtp_from_email:
         return False, "SMTP is not configured"
@@ -207,26 +223,33 @@ def _send_welcome_email(user, plaintext_password, *, reason="created"):
     role_label = ROLE_LABELS.get(user.role, user.role)
     perms = ROLE_PERMISSIONS.get(user.role, [])
     portal_name = (site.smtp_from_name or "Trusted Servants Pro").strip() or "Trusted Servants Pro"
-    is_reset = (reason == "reset")
+    is_reset = reason == "reset"
     # Subject + framing differ by reason; the credential block below is
     # shared so the recipient sees the same details regardless.
     if is_reset:
         subject = f"Your {portal_name} password has been reset"
-        text_intro = (f"An administrator has reset your password on {portal_name}. "
-                      f"Use the updated sign-in details below.")
+        text_intro = (
+            f"An administrator has reset your password on {portal_name}. "
+            f"Use the updated sign-in details below."
+        )
         html_title = f"Your {portal_name} password was reset"
-        html_intro = (f"Hello {user.username}, an administrator has reset your password "
-                      f"on {portal_name}. Use the updated details below to sign in.")
+        html_intro = (
+            f"Hello {user.username}, an administrator has reset your password "
+            f"on {portal_name}. Use the updated details below to sign in."
+        )
     else:
         subject = f"Your {portal_name} account"
         text_intro = f"An account has been created for you on {portal_name}."
         html_title = f"Your {portal_name} account"
-        html_intro = (f"Hello {user.username}, an account has been created for you on "
-                      f"{portal_name}. Use the details below to sign in.")
+        html_intro = (
+            f"Hello {user.username}, an account has been created for you on "
+            f"{portal_name}. Use the details below to sign in."
+        )
     # Prefer the admin-configured canonical URL so the email body never
     # surfaces a Docker bridge IP / internal hostname. Falls back to the
     # request-context URL builder when no override is set.
     from .routes import _public_url_for
+
     login_url = _public_url_for("auth.login")
 
     lines = [
@@ -253,23 +276,27 @@ def _send_welcome_email(user, plaintext_password, *, reason="created"):
         "— Trusted Servants Pro",
     ]
     body = "\n".join(lines)
-    from .frontend import _render_branded_email, _branded_field
+    from .frontend import _branded_field, _render_branded_email
+
     body_html = _render_branded_email(
-        site, title=html_title,
+        site,
+        title=html_title,
         intro=html_intro,
         fields=[
             _branded_field("Username", user.username),
             _branded_field("Email", user.email, "email"),
             _branded_field("Password", plaintext_password),
             _branded_field("Role", role_label),
-            _branded_field(f"What your {role_label} role can do",
-                           "\n".join(f"• {p}" for p in perms) if perms else None),
+            _branded_field(
+                f"What your {role_label} role can do", "\n".join(f"• {p}" for p in perms) if perms else None
+            ),
         ],
-        cta_url=login_url, cta_label="Sign in",
+        cta_url=login_url,
+        cta_label="Sign in",
         meta_text="If you did not expect this email, please ignore it or let an administrator know.",
     )
-    return send_mail(site, user.email, subject,
-                     body, body_html=body_html)
+    return send_mail(site, user.email, subject, body, body_html=body_html)
+
 
 TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
 
@@ -279,7 +306,7 @@ TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverif
 # Tracked on two dimensions: the client IP, and the submitted username
 # (lowercased). Either bucket over threshold locks further attempts; this
 # blocks distributed brute-forcing that a pure IP-based limiter would miss.
-_LOGIN_WINDOW_SECONDS = 900   # 15 minutes
+_LOGIN_WINDOW_SECONDS = 900  # 15 minutes
 _LOGIN_MAX_FAILURES_IP = 5
 _LOGIN_MAX_FAILURES_USER = 5
 # Same per-username ceiling for every account, admins included (the old
@@ -295,11 +322,12 @@ def _cutoff():
 
 def _failures_in_window(kind, key):
     """Return the list of failed_at timestamps (oldest first) within the window."""
-    rows = (db.session.query(LoginFailure.failed_at)
-            .filter(LoginFailure.kind == kind, LoginFailure.key == key,
-                    LoginFailure.failed_at >= _cutoff())
-            .order_by(LoginFailure.failed_at.asc())
-            .all())
+    rows = (
+        db.session.query(LoginFailure.failed_at)
+        .filter(LoginFailure.kind == kind, LoginFailure.key == key, LoginFailure.failed_at >= _cutoff())
+        .order_by(LoginFailure.failed_at.asc())
+        .all()
+    )
     return [r[0] for r in rows]
 
 
@@ -309,10 +337,12 @@ def _prune_stale():
     throttles piggy-backing on this table (e.g. the recovery-contacts
     relay) use longer windows and prune their own kinds."""
     try:
-        (LoginFailure.query
-         .filter(LoginFailure.kind.in_(("ip", "user", "reset_ip", "reset_id")),
-                 LoginFailure.failed_at < _cutoff())
-         .delete(synchronize_session=False))
+        (
+            LoginFailure.query.filter(
+                LoginFailure.kind.in_(("ip", "user", "reset_ip", "reset_id")),
+                LoginFailure.failed_at < _cutoff(),
+            ).delete(synchronize_session=False)
+        )
     except Exception:
         db.session.rollback()
 
@@ -321,14 +351,16 @@ def _login_rate_limit_hit(ip, username=None):
     """Return (blocked, retry_after_seconds). Non-destructive read."""
     ip_times = _failures_in_window("ip", ip) if ip else []
     if len(ip_times) >= _LOGIN_MAX_FAILURES_IP:
-        retry = int((ip_times[0] + timedelta(seconds=_LOGIN_WINDOW_SECONDS)
-                     - datetime.utcnow()).total_seconds())
+        retry = int(
+            (ip_times[0] + timedelta(seconds=_LOGIN_WINDOW_SECONDS) - datetime.utcnow()).total_seconds()
+        )
         return True, max(retry, 0)
     if username:
         u_times = _failures_in_window("user", username.lower())
         if len(u_times) >= _LOGIN_MAX_FAILURES_USER:
-            retry = int((u_times[0] + timedelta(seconds=_LOGIN_WINDOW_SECONDS)
-                         - datetime.utcnow()).total_seconds())
+            retry = int(
+                (u_times[0] + timedelta(seconds=_LOGIN_WINDOW_SECONDS) - datetime.utcnow()).total_seconds()
+            )
             return True, max(retry, 0)
     return False, 0
 
@@ -364,8 +396,7 @@ def user_is_locked(username):
     """True if a user's failure bucket is over threshold within the window."""
     if not username:
         return False
-    return (len(_failures_in_window("user", username.lower()))
-            >= _LOGIN_MAX_FAILURES_USER)
+    return len(_failures_in_window("user", username.lower())) >= _LOGIN_MAX_FAILURES_USER
 
 
 def user_lockout_expires_in(username):
@@ -375,28 +406,30 @@ def user_lockout_expires_in(username):
     times = _failures_in_window("user", username.lower())
     if len(times) < _LOGIN_MAX_FAILURES_USER:
         return 0
-    retry = int((times[0] + timedelta(seconds=_LOGIN_WINDOW_SECONDS)
-                 - datetime.utcnow()).total_seconds())
+    retry = int((times[0] + timedelta(seconds=_LOGIN_WINDOW_SECONDS) - datetime.utcnow()).total_seconds())
     return max(retry, 0)
 
 
 def clear_user_lockout(username):
     if not username:
         return
-    (LoginFailure.query
-     .filter(LoginFailure.kind == "user", LoginFailure.key == username.lower())
-     .delete(synchronize_session=False))
+    (
+        LoginFailure.query.filter(LoginFailure.kind == "user", LoginFailure.key == username.lower()).delete(
+            synchronize_session=False
+        )
+    )
     db.session.commit()
 
 
 def currently_locked_usernames():
     """Set of lowercased usernames currently over threshold. One query."""
-    rows = (db.session.query(LoginFailure.key)
-            .filter(LoginFailure.kind == "user",
-                    LoginFailure.failed_at >= _cutoff())
-            .group_by(LoginFailure.key)
-            .having(func.count(LoginFailure.id) >= _LOGIN_MAX_FAILURES_USER)
-            .all())
+    rows = (
+        db.session.query(LoginFailure.key)
+        .filter(LoginFailure.kind == "user", LoginFailure.failed_at >= _cutoff())
+        .group_by(LoginFailure.key)
+        .having(func.count(LoginFailure.id) >= _LOGIN_MAX_FAILURES_USER)
+        .all()
+    )
     return {r[0] for r in rows}
 
 
@@ -406,13 +439,13 @@ def _is_safe_url(target):
         return False
     ref_url = urlparse(request.host_url)
     test_url = urlparse(urljoin(request.host_url, target))
-    return (test_url.scheme in ("http", "https")
-            and ref_url.netloc == test_url.netloc)
+    return test_url.scheme in ("http", "https") and ref_url.netloc == test_url.netloc
 
 
 def _verify_turnstile(site, token, remote_ip):
     """Returns (ok, error_message). Fails closed on any failure."""
     import requests
+
     secret = decrypt(site.turnstile_secret_key_enc) if site.turnstile_secret_key_enc else ""
     if not secret:
         return False, "Turnstile is enabled but no secret key is configured"
@@ -456,6 +489,7 @@ def _finalize_login(user, ip, next_url):
     # tracker skips, or the visitor closes the tab before it resolves.
     user.last_seen_at = datetime.utcnow()
     from . import activity
+
     activity.open_session(user)
     activity.log("login", user=user, summary=f"Signed in from {ip}")
     if next_url and _is_safe_url(next_url):
@@ -469,7 +503,9 @@ def _consume_recovery_code(user, code):
     the caller's commit (via _finalize_login) persists it. Returns False on
     no match or no codes."""
     import json
+
     from . import totp
+
     raw = user.mfa_recovery_codes_json
     if not raw:
         return False
@@ -514,26 +550,28 @@ def mfa_challenge():
         # lockout (see login()), so only the IP bucket guards this step.
         blocked, retry = _login_rate_limit_hit(ip, None)
         if blocked:
-            flash(f"Too many attempts. Try again in {max(retry, 1) // 60 + 1} minutes.",
-                  "danger")
+            flash(f"Too many attempts. Try again in {max(retry, 1) // 60 + 1} minutes.", "danger")
             return render_template("mfa_challenge.html"), 429
         code = (request.form.get("code") or "").strip()
         from . import totp
+
         ok_totp = totp.verify(decrypt(user.mfa_secret_enc), code)
         ok_recovery = _consume_recovery_code(user, code) if not ok_totp else False
         if ok_totp or ok_recovery:
             session.pop("mfa_pending", None)
             from . import activity
-            activity.log("login.mfa.recovery" if ok_recovery else "login.mfa.ok",
-                         user=user,
-                         summary=("Signed in with a recovery code"
-                                  if ok_recovery else "MFA code verified")
-                                 + f" from {ip}")
+
+            activity.log(
+                "login.mfa.recovery" if ok_recovery else "login.mfa.ok",
+                user=user,
+                summary=("Signed in with a recovery code" if ok_recovery else "MFA code verified")
+                + f" from {ip}",
+            )
             return _finalize_login(user, ip, pending.get("next"))
         _record_login_failure(ip, None)
         from . import activity
-        activity.log("login.mfa.failed", user=user,
-                     summary=f"Incorrect MFA code from {ip}")
+
+        activity.log("login.mfa.failed", user=user, summary=f"Incorrect MFA code from {ip}")
         flash("Invalid authentication code.", "danger")
 
     return render_template("mfa_challenge.html")
@@ -570,7 +608,8 @@ def mfa_setup():
     if not user or user.disabled:
         return _expired()
 
-    from . import totp, activity
+    from . import activity, totp
+
     if request.method == "POST":
         action = request.form.get("action")
         # ``skip`` (decline) and ``finish`` (Continue after the recovery-codes
@@ -581,14 +620,17 @@ def mfa_setup():
             # Admins can't decline — 2FA is mandatory for the admin role,
             # so the wizard is a wall for them, not a suggestion.
             if action == "skip" and user.is_admin():
-                flash("Two-factor authentication is required for admin "
-                      "accounts — finish setup to continue.", "danger")
+                flash(
+                    "Two-factor authentication is required for admin accounts — finish setup to continue.",
+                    "danger",
+                )
                 return redirect(url_for("auth.mfa_setup"))
             session.pop("mfa_setup", None)
             session.pop("mfa_setup_wizard_secret", None)
             if action == "skip":
-                activity.log("login.mfa.setup.skip", user=user,
-                             summary=f"Skipped the 2FA setup wizard from {ip}")
+                activity.log(
+                    "login.mfa.setup.skip", user=user, summary=f"Skipped the 2FA setup wizard from {ip}"
+                )
             return _finalize_login(user, ip, pending.get("next"))
         if action == "enroll":
             secret = session.get("mfa_setup_wizard_secret")
@@ -597,14 +639,19 @@ def mfa_setup():
             code = (request.form.get("code") or "").strip()
             if not totp.verify(secret, code):
                 uri = totp.provisioning_uri(secret, user.username, _mfa_issuer())
-                return render_template("mfa_setup.html", qr=totp.qr_data_uri(uri),
-                                       secret=secret, must_enroll=user.is_admin(),
-                                       error="That code didn't match. Check the app and try again.")
+                return render_template(
+                    "mfa_setup.html",
+                    qr=totp.qr_data_uri(uri),
+                    secret=secret,
+                    must_enroll=user.is_admin(),
+                    error="That code didn't match. Check the app and try again.",
+                )
             codes = user.enroll_mfa(secret)
             db.session.commit()
             session.pop("mfa_setup_wizard_secret", None)
-            activity.log("login.mfa.setup.enrolled", user=user,
-                         summary="Enrolled in 2FA via the login setup wizard")
+            activity.log(
+                "login.mfa.setup.enrolled", user=user, summary="Enrolled in 2FA via the login setup wizard"
+            )
             return render_template("mfa_setup.html", recovery_codes=codes)
         # Unknown action — fall through and re-render the enrol step.
 
@@ -623,8 +670,9 @@ def mfa_setup():
         secret = totp.generate_secret()
         session["mfa_setup_wizard_secret"] = secret
     uri = totp.provisioning_uri(secret, user.username, _mfa_issuer())
-    return render_template("mfa_setup.html", qr=totp.qr_data_uri(uri), secret=secret,
-                           must_enroll=user.is_admin())
+    return render_template(
+        "mfa_setup.html", qr=totp.qr_data_uri(uri), secret=secret, must_enroll=user.is_admin()
+    )
 
 
 @bp.route("/login", methods=["GET", "POST"])
@@ -643,8 +691,7 @@ def login():
         user = User.query.filter(func.lower(User.username) == username.lower()).first()
         blocked, retry = _login_rate_limit_hit(ip, username)
         if blocked:
-            flash(f"Too many failed attempts. Try again in {max(retry, 1) // 60 + 1} minutes.",
-                  "danger")
+            flash(f"Too many failed attempts. Try again in {max(retry, 1) // 60 + 1} minutes.", "danger")
             return render_template("login.html"), 429
         if site and site.turnstile_enabled:
             token = request.form.get("cf-turnstile-response", "")
@@ -655,8 +702,7 @@ def login():
                 return render_template("login.html")
         # Verify against a dummy hash when the username is unknown so both
         # paths pay the same scrypt cost (no timing-based enumeration).
-        password_ok = check_password_hash(
-            user.password_hash if user else _timing_equalizer_hash(), password)
+        password_ok = check_password_hash(user.password_hash if user else _timing_equalizer_hash(), password)
         if user and password_ok:
             if user.disabled:
                 # Don't enumerate: same generic invalid-credentials
@@ -664,9 +710,12 @@ def login():
                 # log captures the attempt for admin visibility.
                 _record_login_failure(ip, username)
                 from . import activity
-                activity.log("login.failed", user=user,
-                             summary=(f"Disabled account sign-in blocked for "
-                                      f"'{user.username}' from {ip}"))
+
+                activity.log(
+                    "login.failed",
+                    user=user,
+                    summary=(f"Disabled account sign-in blocked for '{user.username}' from {ip}"),
+                )
                 flash("Invalid credentials", "danger")
                 return render_template("login.html")
             next_url = request.args.get("next") or request.form.get("next")
@@ -684,8 +733,12 @@ def login():
                     "next": safe_next,
                 }
                 from . import activity
-                activity.log("login.mfa.challenge", user=user,
-                             summary=f"Password accepted; awaiting MFA code from {ip}")
+
+                activity.log(
+                    "login.mfa.challenge",
+                    user=user,
+                    summary=f"Password accepted; awaiting MFA code from {ip}",
+                )
                 return redirect(url_for("auth.mfa_challenge"))
             # 2FA required but not yet enrolled → the one-time setup wizard.
             # Still half-authenticated until they finish or skip it.
@@ -696,21 +749,31 @@ def login():
                     "next": safe_next,
                 }
                 from . import activity
-                activity.log("login.mfa.setup", user=user,
-                             summary=f"Password accepted; 2FA setup wizard shown to {user.username}")
+
+                activity.log(
+                    "login.mfa.setup",
+                    user=user,
+                    summary=f"Password accepted; 2FA setup wizard shown to {user.username}",
+                )
                 return redirect(url_for("auth.mfa_setup"))
             return _finalize_login(user, ip, next_url)
         _record_login_failure(ip, username)
         from . import activity
+
         # Log the failed attempt against the matched user when one
         # exists (so the User Log shows attempts even on accounts
         # that aren't currently signed in); fall back to a None
         # user_id when the username is unknown so we don't drop the
         # signal entirely.
-        activity.log("login.failed",
-                     user=user,
-                     summary=(f"Failed sign-in attempt for '{username}' from {ip}"
-                              if username else f"Failed sign-in from {ip}"))
+        activity.log(
+            "login.failed",
+            user=user,
+            summary=(
+                f"Failed sign-in attempt for '{username}' from {ip}"
+                if username
+                else f"Failed sign-in from {ip}"
+            ),
+        )
         flash("Invalid credentials", "danger")
     return render_template("login.html")
 
@@ -719,7 +782,10 @@ def login():
 @login_required
 def logout():
     from . import activity
-    actor = current_user._get_current_object() if hasattr(current_user, "_get_current_object") else current_user
+
+    actor = (
+        current_user._get_current_object() if hasattr(current_user, "_get_current_object") else current_user
+    )
     activity.log("logout", user=actor, summary="Signed out")
     activity.close_session(actor, reason="logout")
     # Drop the user from the live "Currently online" widget on their
@@ -743,9 +809,13 @@ def logout():
     # close any open-redirect smuggle. Default behaviour for admin
     # surfaces (no `next` provided) is unchanged — login screen.
     nxt = (request.args.get("next") or "").strip()
-    if (nxt and nxt.startswith("/") and not nxt.startswith("//")
-            and "\\" not in nxt
-            and not any(ord(c) < 0x20 for c in nxt)):
+    if (
+        nxt
+        and nxt.startswith("/")
+        and not nxt.startswith("//")
+        and "\\" not in nxt
+        and not any(ord(c) < 0x20 for c in nxt)
+    ):
         # Backslash check matters: browsers fold "/\" into "//", turning
         # "/\evil.com" into a protocol-relative offsite hop.
         return redirect(nxt)
@@ -779,8 +849,7 @@ def _reset_request_rate_limited(ip, identifier):
     already hit the per-window ceiling. Applies uniformly whether or not
     the identifier matches an account, so the limiter can't be used as
     an enumeration oracle."""
-    for kind, key in (("reset_ip", ip or ""),
-                      ("reset_id", (identifier or "").lower()[:255])):
+    for kind, key in (("reset_ip", ip or ""), ("reset_id", (identifier or "").lower()[:255])):
         if key and len(_failures_in_window(kind, key)) >= _RESET_REQUEST_MAX_PER_WINDOW:
             return True
     return False
@@ -794,14 +863,14 @@ def _record_reset_request(ip, identifier):
     if ip:
         db.session.add(LoginFailure(kind="reset_ip", key=ip, failed_at=now))
     if identifier:
-        db.session.add(LoginFailure(kind="reset_id",
-                                    key=identifier.lower()[:255], failed_at=now))
+        db.session.add(LoginFailure(kind="reset_id", key=identifier.lower()[:255], failed_at=now))
     _prune_stale()
     db.session.commit()
 
 
 def _hash_reset_token(token):
     import hashlib
+
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
@@ -811,11 +880,13 @@ def _purge_stale_reset_tokens():
     justify a scheduled job."""
     cutoff = datetime.utcnow() - timedelta(days=7)
     try:
-        (PasswordResetToken.query
-         .filter((PasswordResetToken.expires_at < datetime.utcnow())
-                 | (PasswordResetToken.used_at.isnot(None))
-                 | (PasswordResetToken.created_at < cutoff))
-         .delete(synchronize_session=False))
+        (
+            PasswordResetToken.query.filter(
+                (PasswordResetToken.expires_at < datetime.utcnow())
+                | (PasswordResetToken.used_at.isnot(None))
+                | (PasswordResetToken.created_at < cutoff)
+            ).delete(synchronize_session=False)
+        )
         db.session.commit()
     except Exception:
         db.session.rollback()
@@ -823,12 +894,14 @@ def _purge_stale_reset_tokens():
 
 def _send_reset_email(user, token):
     from .mail import send_mail
+
     site = SiteSetting.query.first()
     if not site or not site.smtp_host or not site.smtp_from_email:
         return False, "SMTP is not configured"
     if not user.email:
         return False, "User has no email address"
     from .routes import _public_url_for
+
     link = _public_url_for("auth.reset_password", token=token)
     portal_name = (site.smtp_from_name or "Trusted Servants Pro").strip() or "Trusted Servants Pro"
     _ttl = f"{RESET_TOKEN_TTL_HOURS} hour{'s' if RESET_TOKEN_TTL_HOURS != 1 else ''}"
@@ -843,16 +916,20 @@ def _send_reset_email(user, token):
         f"— Trusted Servants Pro"
     )
     from .frontend import _render_branded_email
+
     body_html = _render_branded_email(
-        site, title=f"Reset your {portal_name} password",
-        intro=(f"Hello {user.username}, someone requested a password reset for your "
-               f"{portal_name} account. If that was you, use the button below to choose "
-               f"a new password. The link is valid for {_ttl} and can only be used once."),
-        cta_url=link, cta_label="Choose a new password",
+        site,
+        title=f"Reset your {portal_name} password",
+        intro=(
+            f"Hello {user.username}, someone requested a password reset for your "
+            f"{portal_name} account. If that was you, use the button below to choose "
+            f"a new password. The link is valid for {_ttl} and can only be used once."
+        ),
+        cta_url=link,
+        cta_label="Choose a new password",
         meta_text="If you didn't request this, you can safely ignore this email — your password will stay the same.",
     )
-    return send_mail(site, user.email, f"Reset your {portal_name} password",
-                     body, body_html=body_html)
+    return send_mail(site, user.email, f"Reset your {portal_name} password", body, body_html=body_html)
 
 
 def send_existing_account_help(user, ip):
@@ -864,6 +941,7 @@ def send_existing_account_help(user, ip):
     the form can't be used to flood an inbox. Returns (sent, error)."""
     from .mail import send_mail
     from .routes import _public_url_for
+
     site = SiteSetting.query.first()
     if not site or not site.mail_ready() or not user.email:
         return False, "Mail is not configured"
@@ -875,13 +953,16 @@ def send_existing_account_help(user, ip):
     if getattr(user, "password_reset_allowed", True):
         _purge_stale_reset_tokens()
         import secrets as _secrets
+
         token = _secrets.token_urlsafe(32)
-        db.session.add(PasswordResetToken(
-            user_id=user.id,
-            token_hash=_hash_reset_token(token),
-            expires_at=datetime.utcnow() + timedelta(hours=RESET_TOKEN_TTL_HOURS),
-            requested_ip=(ip or "")[:64],
-        ))
+        db.session.add(
+            PasswordResetToken(
+                user_id=user.id,
+                token_hash=_hash_reset_token(token),
+                expires_at=datetime.utcnow() + timedelta(hours=RESET_TOKEN_TTL_HOURS),
+                requested_ip=(ip or "")[:64],
+            )
+        )
         db.session.commit()
         reset_link = _public_url_for("auth.reset_password", token=token)
     login_link = _public_url_for("auth.login")
@@ -889,37 +970,50 @@ def send_existing_account_help(user, ip):
     portal_name = (site.smtp_from_name or "Trusted Servants Pro").strip() or "Trusted Servants Pro"
     _ttl = f"{RESET_TOKEN_TTL_HOURS} hour{'s' if RESET_TOKEN_TTL_HOURS != 1 else ''}"
     greeting = user.name or user.username
-    intro = (f"Hello {greeting}, someone asked for access to {portal_name} with this "
-             f"email address, which already has an account. Your username is "
-             f"{user.username}. ")
+    intro = (
+        f"Hello {greeting}, someone asked for access to {portal_name} with this "
+        f"email address, which already has an account. Your username is "
+        f"{user.username}. "
+    )
     if reset_link:
-        intro += (f"Sign in below, or choose a new password if you've forgotten it. "
-                  f"The password link is valid for {_ttl} and can only be used once.")
+        intro += (
+            f"Sign in below, or choose a new password if you've forgotten it. "
+            f"The password link is valid for {_ttl} and can only be used once."
+        )
     else:
-        intro += ("Sign in below. If you've forgotten your password, ask an "
-                  "administrator to reset it.")
-    note = ("If you need different access, an administrator has your request. "
-            "If you didn't ask for access, you can ignore this email; nothing on "
-            "your account has changed.")
+        intro += "Sign in below. If you've forgotten your password, ask an administrator to reset it."
+    note = (
+        "If you need different access, an administrator has your request. "
+        "If you didn't ask for access, you can ignore this email; nothing on "
+        "your account has changed."
+    )
     lines = [intro, "", f"Sign in: {login_link}"]
     if reset_link:
         lines.append(f"Choose a new password: {reset_link}")
     body = "\n".join(lines + ["", note])
     buttons = [{"url": login_link, "label": "Sign in", "style": "primary"}]
     if reset_link:
-        buttons.append({"url": reset_link, "label": "Choose a new password",
-                        "style": "secondary"})
+        buttons.append({"url": reset_link, "label": "Choose a new password", "style": "secondary"})
     from .frontend import _render_branded_email
+
     body_html = _render_branded_email(
-        site, title=f"You already have a {portal_name} account",
-        intro=intro, buttons=buttons, meta_text=note,
+        site,
+        title=f"You already have a {portal_name} account",
+        intro=intro,
+        buttons=buttons,
+        meta_text=note,
     )
     from . import activity
-    activity.log("access_request.existing_account", user=user,
-                 summary=("Access request from an existing account's email; sent "
-                          + ("sign-in and reset links" if reset_link else "a sign-in link")))
-    return send_mail(site, user.email, f"Your {portal_name} account",
-                     body, body_html=body_html)
+
+    activity.log(
+        "access_request.existing_account",
+        user=user,
+        summary=(
+            "Access request from an existing account's email; sent "
+            + ("sign-in and reset links" if reset_link else "a sign-in link")
+        ),
+    )
+    return send_mail(site, user.email, f"Your {portal_name} account", body, body_html=body_html)
 
 
 @bp.route("/forgot-password", methods=["GET", "POST"])
@@ -938,8 +1032,7 @@ def forgot_password():
         # submission regardless of whether it matched an account.
         ip = request.remote_addr or "unknown"
         if _reset_request_rate_limited(ip, identifier):
-            flash("Too many password-reset requests. Please wait a few "
-                  "minutes and try again.", "danger")
+            flash("Too many password-reset requests. Please wait a few minutes and try again.", "danger")
             return render_template("forgot_password.html"), 429
         _record_reset_request(ip, identifier)
 
@@ -947,13 +1040,13 @@ def forgot_password():
         # show the same success copy regardless of match so the form
         # can't be used as an account enumerator.
         user = User.query.filter(
-            (func.lower(User.email) == identifier.lower())
-            | (func.lower(User.username) == identifier.lower())
+            (func.lower(User.email) == identifier.lower()) | (func.lower(User.username) == identifier.lower())
         ).first()
 
         if user and getattr(user, "password_reset_allowed", True):
             _purge_stale_reset_tokens()
             import secrets as _secrets
+
             token = _secrets.token_urlsafe(32)
             row = PasswordResetToken(
                 user_id=user.id,
@@ -964,26 +1057,33 @@ def forgot_password():
             db.session.add(row)
             db.session.commit()
             from . import activity
-            activity.log("password.forgot", user=user,
-                         summary=f"Requested password reset (matched on '{identifier}')")
+
+            activity.log(
+                "password.forgot", user=user, summary=f"Requested password reset (matched on '{identifier}')"
+            )
             ok, err = _send_reset_email(user, token)
             if not ok:
                 # Surface the SMTP failure to server logs but never to the
                 # browser — leaking "we tried to send to that address but
                 # SMTP failed" still confirms the account exists. The user
                 # sees the same generic success page either way.
-                current_app.logger.warning(
-                    "Password reset email failed for user_id=%s: %s", user.id, err)
+                current_app.logger.warning("Password reset email failed for user_id=%s: %s", user.id, err)
         elif user:
             # Self-service reset disabled for this account. Log the
             # blocked attempt for the User Log audit, but render the
             # same generic success page so the form can't be used to
             # enumerate which accounts have the gate flipped off.
             from . import activity
-            activity.log("password.forgot.blocked", user=user,
-                         summary=(f"Forgot-password request blocked — "
-                                  f"reset disabled on this account "
-                                  f"(matched on '{identifier}')"))
+
+            activity.log(
+                "password.forgot.blocked",
+                user=user,
+                summary=(
+                    f"Forgot-password request blocked — "
+                    f"reset disabled on this account "
+                    f"(matched on '{identifier}')"
+                ),
+            )
 
         return render_template("forgot_password.html", submitted=True)
     return render_template("forgot_password.html")
@@ -1010,12 +1110,10 @@ def reset_password(token):
         logout_user()
     row = _lookup_reset_token(token)
     if row is None:
-        return render_template("reset_password.html",
-                               token=token, invalid=True), 400
+        return render_template("reset_password.html", token=token, invalid=True), 400
     user = db.session.get(User, row.user_id)
     if user is None:
-        return render_template("reset_password.html",
-                               token=token, invalid=True), 400
+        return render_template("reset_password.html", token=token, invalid=True), 400
 
     if request.method == "POST":
         pw1 = request.form.get("password", "")
@@ -1024,39 +1122,37 @@ def reset_password(token):
         # tab in the same second can't double-spend.
         row = _lookup_reset_token(token)
         if row is None:
-            return render_template("reset_password.html",
-                                   token=token, invalid=True), 400
+            return render_template("reset_password.html", token=token, invalid=True), 400
         errors = []
         if pw1 != pw2:
             errors.append("The two passwords don't match.")
-        ok_pol, pol_errs = validate_password_policy(
-            pw1, username=user.username, email=user.email)
+        ok_pol, pol_errs = validate_password_policy(pw1, username=user.username, email=user.email)
         if not ok_pol:
             errors.extend(pol_errs)
         if errors:
             for e in errors:
                 flash(e, "danger")
-            return render_template("reset_password.html",
-                                   token=token, user=user)
+            return render_template("reset_password.html", token=token, user=user)
 
         user.password_hash = generate_password_hash(pw1)
         row.used_at = datetime.utcnow()
         # Invalidate any other live tokens on this account — once you've
         # successfully reset, every previously-issued link is moot.
-        (PasswordResetToken.query
-         .filter(PasswordResetToken.user_id == user.id,
-                 PasswordResetToken.id != row.id,
-                 PasswordResetToken.used_at.is_(None))
-         .update({"used_at": datetime.utcnow()},
-                 synchronize_session=False))
+        (
+            PasswordResetToken.query.filter(
+                PasswordResetToken.user_id == user.id,
+                PasswordResetToken.id != row.id,
+                PasswordResetToken.used_at.is_(None),
+            ).update({"used_at": datetime.utcnow()}, synchronize_session=False)
+        )
         db.session.commit()
         clear_user_lockout(user.username)
         session.permanent = True
         login_user(user, remember=True)
         from . import activity
+
         activity.open_session(user)
-        activity.log("password.reset.self", user=user,
-                     summary="Reset password via emailed link")
+        activity.log("password.reset.self", user=user, summary="Reset password via emailed link")
         flash("Password updated. You're signed in.", "success")
         return redirect(url_for("main.index"))
 
@@ -1070,17 +1166,19 @@ def users():
         flash("Admins only", "danger")
         return redirect(url_for("main.index"))
     user_list = User.query.order_by(User.username).all()
-    lockouts = {
-        u.id: user_lockout_expires_in(u.username)
-        for u in user_list if user_is_locked(u.username)
-    }
-    return render_template("users.html", users=user_list, roles=ROLES,
-                           role_labels=ROLE_LABELS, lockouts=lockouts,
-                           pw_min_length=PASSWORD_MIN_LENGTH,
-                           pw_symbols=PASSWORD_SYMBOLS,
-                           pw_gen_lengths=PASSWORD_GEN_LENGTHS,
-                           pw_gen_default=PASSWORD_GEN_DEFAULT_LENGTH,
-                           pw_gen_alphabet_size=len(PASSWORD_GEN_ALPHABET))
+    lockouts = {u.id: user_lockout_expires_in(u.username) for u in user_list if user_is_locked(u.username)}
+    return render_template(
+        "users.html",
+        users=user_list,
+        roles=ROLES,
+        role_labels=ROLE_LABELS,
+        lockouts=lockouts,
+        pw_min_length=PASSWORD_MIN_LENGTH,
+        pw_symbols=PASSWORD_SYMBOLS,
+        pw_gen_lengths=PASSWORD_GEN_LENGTHS,
+        pw_gen_default=PASSWORD_GEN_DEFAULT_LENGTH,
+        pw_gen_alphabet_size=len(PASSWORD_GEN_ALPHABET),
+    )
 
 
 @bp.route("/users/<int:uid>/unlock", methods=["POST"])
@@ -1092,10 +1190,17 @@ def users_unlock(uid):
     if u:
         clear_user_lockout(u.username)
         from . import activity
-        activity.log("user.unlock", entity_type="user", entity_id=u.id,
-                     summary=f"Cleared login lockout for {u.username}")
+
+        activity.log(
+            "user.unlock",
+            entity_type="user",
+            entity_id=u.id,
+            summary=f"Cleared login lockout for {u.username}",
+        )
         flash(f"Login lockout cleared for {u.username}", "success")
-    return redirect(url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users"))
+    return redirect(
+        url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users")
+    )
 
 
 def _close_access_request(raw_rid, user):
@@ -1110,6 +1215,7 @@ def _close_access_request(raw_rid, user):
     except (TypeError, ValueError):
         return None
     from .models import AccessRequest
+
     r = db.session.get(AccessRequest, rid)
     if not r or r.is_archived:
         return None
@@ -1119,10 +1225,13 @@ def _close_access_request(raw_rid, user):
     r.archived_at = datetime.utcnow()
     db.session.commit()
     from . import activity
-    activity.log("access_request.archive", entity_type="access_request",
-                 entity_id=r.id,
-                 summary=f"Archived request from {r.name} <{r.email}> "
-                         f"(created user {user.username})")
+
+    activity.log(
+        "access_request.archive",
+        entity_type="access_request",
+        entity_id=r.id,
+        summary=f"Archived request from {r.name} <{r.email}> (created user {user.username})",
+    )
     return r.id
 
 
@@ -1133,14 +1242,21 @@ def add_user_to_email_list(u):
     them. Does nothing if they're already on it. The caller commits.
     Returns "added", "linked" or None."""
     from .models import TrustedServantSubscriber
+
     if not u.email or u.trusted_servant_subscription is not None:
         return None
     sub = TrustedServantSubscriber.query.filter(
-        func.lower(TrustedServantSubscriber.email) == u.email.lower()).first()
+        func.lower(TrustedServantSubscriber.email) == u.email.lower()
+    ).first()
     if sub is None:
-        db.session.add(TrustedServantSubscriber(
-            user_id=u.id, name=(u.name or u.username)[:120], email=u.email[:255],
-            phone=(u.phone or "")[:64] or None))
+        db.session.add(
+            TrustedServantSubscriber(
+                user_id=u.id,
+                name=(u.name or u.username)[:120],
+                email=u.email[:255],
+                phone=(u.phone or "")[:64] or None,
+            )
+        )
         return "added"
     if sub.user_id is None:
         sub.user_id = u.id
@@ -1151,9 +1267,14 @@ def add_user_to_email_list(u):
 def _back_to_new_user(username, email, name, phone, role):
     """Back to Users with the Add user page open again and filled in as it
     was posted (all but the password), after a create that failed."""
-    args = {"new": 1, "prefill_username": username, "prefill_email": email,
-            "prefill_name": name or "", "prefill_phone": phone or "",
-            "prefill_role": role}
+    args = {
+        "new": 1,
+        "prefill_username": username,
+        "prefill_email": email,
+        "prefill_name": name or "",
+        "prefill_phone": phone or "",
+        "prefill_role": role,
+    }
     rid = request.form.get("access_request_id")
     if rid:
         args["prefill_rid"] = rid
@@ -1180,8 +1301,7 @@ def users_create():
         flash("The username must be an email address.", "danger")
         return _back_to_new_user(username, email, name, phone, role)
     if User.query.filter(
-        (func.lower(User.username) == username.lower())
-        | (func.lower(User.email) == email.lower())
+        (func.lower(User.username) == username.lower()) | (func.lower(User.email) == email.lower())
     ).first():
         flash("Username or email already exists", "danger")
         return _back_to_new_user(username, email, name, phone, role)
@@ -1191,17 +1311,25 @@ def users_create():
     if not ok:
         flash("Password doesn't meet the policy: " + " ".join(errors), "danger")
         return _back_to_new_user(username, email, name, phone, role)
-    u = User(username=username, email=email, name=name, phone=phone,
-             password_hash=generate_password_hash(password), role=role)
+    u = User(
+        username=username,
+        email=email,
+        name=name,
+        phone=phone,
+        password_hash=generate_password_hash(password),
+        role=role,
+    )
     # Admin accounts require 2FA — enrolment happens via the one-time
     # wizard at first login, which admins cannot skip. Other roles default
     # off; an admin can flip the per-row switch in the Users tab for them.
-    u.mfa_required = (role == "admin")
+    u.mfa_required = role == "admin"
     db.session.add(u)
     db.session.commit()
     from . import activity
-    activity.log("user.create", entity_type="user", entity_id=u.id,
-                 summary=f"Created user {username} ({role})")
+
+    activity.log(
+        "user.create", entity_type="user", entity_id=u.id, summary=f"Created user {username} ({role})"
+    )
     flash(f"User {username} created", "success")
 
     # When this account was created straight from an Access Request (the
@@ -1249,7 +1377,9 @@ def users_update(uid):
     u = db.session.get(User, uid)
     if not u:
         flash("User not found", "danger")
-        return redirect(url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users"))
+        return redirect(
+            url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users")
+        )
     new_role = request.form.get("role")
     if new_role in ROLES:
         # Promotion to admin brings the 2FA requirement with it — same
@@ -1263,7 +1393,9 @@ def users_update(uid):
         # An existing username may stay as it is; a new one is an email.
         if not is_email_username(new_username):
             flash("A new username must be an email address.", "danger")
-            return redirect(url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users"))
+            return redirect(
+                url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users")
+            )
         # Case-insensitive collision check — login lookup is also
         # case-insensitive, so two usernames that differ only in case
         # would collide at sign-in time even if SQLite considers them
@@ -1274,7 +1406,9 @@ def users_update(uid):
         ).first()
         if clash:
             flash(f"Username {new_username} is already in use", "danger")
-            return redirect(url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users"))
+            return redirect(
+                url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users")
+            )
         u.username = new_username
     new_email = request.form.get("email", "").strip()
     if new_email and new_email.lower() != (u.email or "").lower():
@@ -1284,7 +1418,9 @@ def users_update(uid):
         ).first()
         if clash:
             flash(f"Email {new_email} is already in use", "danger")
-            return redirect(url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users"))
+            return redirect(
+                url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users")
+            )
         u.email = new_email
     # Name + phone are optional and editable on every user-row save.
     # The form always submits the field (possibly blank), so a missing
@@ -1303,25 +1439,34 @@ def users_update(uid):
         new_disabled = request.form.get("disabled") == "1"
         if new_disabled and u.id == current_user.id:
             flash("You can't disable your own account", "danger")
-            return redirect(url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users"))
+            return redirect(
+                url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users")
+            )
         if new_disabled != u.disabled:
             u.disabled = new_disabled
             from . import activity
-            activity.log("user.disable" if new_disabled else "user.enable",
-                         entity_type="user", entity_id=u.id,
-                         summary=f"{'Disabled' if new_disabled else 'Re-enabled'} {u.username}")
+
+            activity.log(
+                "user.disable" if new_disabled else "user.enable",
+                entity_type="user",
+                entity_id=u.id,
+                summary=f"{'Disabled' if new_disabled else 'Re-enabled'} {u.username}",
+            )
             if new_disabled:
                 # Killing all live sessions reinforces the disable —
                 # without this the user_loader still evicts on the next
                 # request, but session-touching activity until then could
                 # write last_seen / last_path one more time.
                 from .models import LoginSession
-                (LoginSession.query
-                 .filter(LoginSession.user_id == u.id,
-                         LoginSession.ended_at.is_(None))
-                 .update({"ended_at": datetime.utcnow(),
-                          "end_reason": "admin_reset"},
-                         synchronize_session=False))
+
+                (
+                    LoginSession.query.filter(
+                        LoginSession.user_id == u.id, LoginSession.ended_at.is_(None)
+                    ).update(
+                        {"ended_at": datetime.utcnow(), "end_reason": "admin_reset"},
+                        synchronize_session=False,
+                    )
+                )
     # 2FA toggle from the edit modal (marker key distinguishes "untouched"
     # from "unticked", same pattern as the disabled / self-reset toggles).
     if "mfa_present" in request.form:
@@ -1330,8 +1475,7 @@ def users_update(uid):
             u.mfa_required = True
         elif not want_mfa and (u.mfa_required or u.mfa_enabled):
             if u.is_admin():
-                flash("Two-factor authentication can't be turned off for "
-                      "admin accounts.", "danger")
+                flash("Two-factor authentication can't be turned off for admin accounts.", "danger")
             else:
                 u.clear_mfa()
     if "reset_allowed_present" in request.form:
@@ -1339,17 +1483,24 @@ def users_update(uid):
         if new_allowed != u.password_reset_allowed:
             u.password_reset_allowed = new_allowed
             if not new_allowed:
-                (PasswordResetToken.query
-                 .filter(PasswordResetToken.user_id == u.id,
-                         PasswordResetToken.used_at.is_(None))
-                 .update({"used_at": datetime.utcnow()},
-                         synchronize_session=False))
+                (
+                    PasswordResetToken.query.filter(
+                        PasswordResetToken.user_id == u.id, PasswordResetToken.used_at.is_(None)
+                    ).update({"used_at": datetime.utcnow()}, synchronize_session=False)
+                )
     db.session.commit()
     from . import activity
-    activity.log("user.update", entity_type="user", entity_id=u.id,
-                 summary=f"Updated user {u.username} (role={u.role})")
+
+    activity.log(
+        "user.update",
+        entity_type="user",
+        entity_id=u.id,
+        summary=f"Updated user {u.username} (role={u.role})",
+    )
     flash("User updated", "success")
-    return redirect(url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users"))
+    return redirect(
+        url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users")
+    )
 
 
 @bp.route("/users/<int:uid>/reset_password", methods=["POST"])
@@ -1410,19 +1561,24 @@ def users_reset_password(uid):
     # may still have in their inbox, and the Access Requests page reads
     # exactly this signal to decide whether to surface a "pending reset"
     # row, so consuming the token here clears that row in one motion.
-    (PasswordResetToken.query
-     .filter(PasswordResetToken.user_id == u.id,
-             PasswordResetToken.used_at.is_(None))
-     .update({"used_at": datetime.utcnow()},
-             synchronize_session=False))
+    (
+        PasswordResetToken.query.filter(
+            PasswordResetToken.user_id == u.id, PasswordResetToken.used_at.is_(None)
+        ).update({"used_at": datetime.utcnow()}, synchronize_session=False)
+    )
     db.session.commit()
     # Clear any active lockout — the user is getting a fresh start.
     clear_user_lockout(u.username)
     from . import activity
-    activity.log("password.reset.admin",
-                 entity_type="user", entity_id=u.id,
-                 summary=(f"Admin reset password for {u.username} "
-                          f"(mode={mode}, email_sent={'yes' if send_email else 'no'})"))
+
+    activity.log(
+        "password.reset.admin",
+        entity_type="user",
+        entity_id=u.id,
+        summary=(
+            f"Admin reset password for {u.username} (mode={mode}, email_sent={'yes' if send_email else 'no'})"
+        ),
+    )
     if send_email:
         # Two separate flashes → two separate toasts (rather than one
         # combined notice) so the outcome and the email confirmation read
@@ -1430,12 +1586,17 @@ def users_reset_password(uid):
         flash(f"Password reset for {u.username}.", "success")
         flash(f"Password reset email sent to {u.email}.", "success")
     elif mode == "custom":
-        flash(f"Password reset for {u.username}. No email was sent — share the new password with them through another channel.", "success")
+        flash(
+            f"Password reset for {u.username}. No email was sent — share the new password with them through another channel.",
+            "success",
+        )
     else:
         # Generated password without email is a footgun: the admin needs
         # to be told the value, since neither the user nor the database
         # holds it in plaintext anywhere else.
-        flash(f"Password reset for {u.username}. No email was sent — the new password is: {new_pw}", "success")
+        flash(
+            f"Password reset for {u.username}. No email was sent — the new password is: {new_pw}", "success"
+        )
     return _bounce()
 
 
@@ -1447,6 +1608,7 @@ def users_generate_password():
     account's ``username`` / ``email`` so the result never contains
     them (the policy would reject it on submit). Admin-only."""
     from flask import jsonify
+
     if not current_user.is_admin():
         return jsonify({"error": "forbidden"}), 403
     pw = _generate_password(
@@ -1467,6 +1629,7 @@ def users_set_reset_allowed(uid):
     the small switch on each row of Settings → Users. Returns JSON for
     the AJAX caller; falls back to a redirect for noscript form posts."""
     from flask import jsonify
+
     if not current_user.is_admin():
         return jsonify({"error": "forbidden"}), 403
     u = db.session.get(User, uid)
@@ -1477,19 +1640,25 @@ def users_set_reset_allowed(uid):
     # When toggling reset OFF, invalidate any live tokens already in
     # the user's inbox — keeping them around would defeat the gate.
     if not allowed:
-        (PasswordResetToken.query
-         .filter(PasswordResetToken.user_id == u.id,
-                 PasswordResetToken.used_at.is_(None))
-         .update({"used_at": datetime.utcnow()},
-                 synchronize_session=False))
+        (
+            PasswordResetToken.query.filter(
+                PasswordResetToken.user_id == u.id, PasswordResetToken.used_at.is_(None)
+            ).update({"used_at": datetime.utcnow()}, synchronize_session=False)
+        )
     db.session.commit()
     from . import activity
-    activity.log("user.reset_gate", entity_type="user", entity_id=u.id,
-                 summary=(f"{'Enabled' if allowed else 'Disabled'} self-service "
-                          f"password reset for {u.username}"))
+
+    activity.log(
+        "user.reset_gate",
+        entity_type="user",
+        entity_id=u.id,
+        summary=(f"{'Enabled' if allowed else 'Disabled'} self-service password reset for {u.username}"),
+    )
     if request.headers.get("X-Requested-With") == "fetch":
         return jsonify(ok=True, allowed=allowed)
-    return redirect(url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users"))
+    return redirect(
+        url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users")
+    )
 
 
 @bp.route("/users/<int:uid>/mfa", methods=["POST"])
@@ -1501,6 +1670,7 @@ def users_set_mfa(uid):
     enrolment, secret, recovery codes). Posted by the per-row switch in
     Settings → Users; returns JSON for the AJAX caller."""
     from flask import jsonify
+
     if not current_user.is_admin():
         return jsonify({"error": "forbidden"}), 403
     u = db.session.get(User, uid)
@@ -1512,19 +1682,24 @@ def users_set_mfa(uid):
     elif u.is_admin():
         # 2FA is mandatory for the admin role — demote the account first
         # if it genuinely shouldn't have a second factor.
-        return jsonify({"error": "Two-factor authentication can't be turned "
-                                 "off for admin accounts."}), 400
+        return jsonify({"error": "Two-factor authentication can't be turned off for admin accounts."}), 400
     else:
         # Full off — clears any in-progress or completed enrolment too.
         u.clear_mfa()
     db.session.commit()
     from . import activity
-    activity.log("user.mfa_gate", entity_type="user", entity_id=u.id,
-                 summary=(f"{'Enabled' if want else 'Disabled'} two-factor "
-                          f"authentication for {u.username}"))
+
+    activity.log(
+        "user.mfa_gate",
+        entity_type="user",
+        entity_id=u.id,
+        summary=(f"{'Enabled' if want else 'Disabled'} two-factor authentication for {u.username}"),
+    )
     if request.headers.get("X-Requested-With") == "fetch":
         return jsonify(ok=True, required=want)
-    return redirect(url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users"))
+    return redirect(
+        url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users")
+    )
 
 
 @bp.route("/users/<int:uid>/delete", methods=["POST"])
@@ -1534,20 +1709,24 @@ def users_delete(uid):
         return redirect(url_for("main.index"))
     if uid == current_user.id:
         flash("Cannot delete yourself", "danger")
-        return redirect(url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users"))
+        return redirect(
+            url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users")
+        )
     u = db.session.get(User, uid)
     if u:
         from . import activity
+
         # Log BEFORE the cascade nukes the row — entity_id stays valid
         # but the FK on activity_log uses ON DELETE SET NULL so rows
         # describing this user remain intact (and the username is in
         # the summary string for posterity).
-        activity.log("user.delete", entity_type="user", entity_id=u.id,
-                     summary=f"Deleted user {u.username}")
+        activity.log("user.delete", entity_type="user", entity_id=u.id, summary=f"Deleted user {u.username}")
         db.session.delete(u)
         db.session.commit()
         flash("User deleted", "success")
-    return redirect(url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users"))
+    return redirect(
+        url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users")
+    )
 
 
 @bp.route("/users/bulk-delete", methods=["POST"])
@@ -1571,10 +1750,10 @@ def users_bulk_delete():
         flash("No users selected.", "info")
         return redirect(back)
     from . import activity
+
     deleted = 0
     for u in User.query.filter(User.id.in_(ids)).all():
-        activity.log("user.delete", entity_type="user", entity_id=u.id,
-                     summary=f"Deleted user {u.username}")
+        activity.log("user.delete", entity_type="user", entity_id=u.id, summary=f"Deleted user {u.username}")
         db.session.delete(u)
         deleted += 1
     db.session.commit()

@@ -98,7 +98,9 @@ def upgrade_tree(tree: dict) -> dict:
     for node in walk(tree):
         # TS Pro's blocks are converted to their current shape as they load
         # (builder/legacy.py) and have no older one to come from.
-        if str(node.get("type") or "").startswith("ts_") or merged.is_site(node.get("type"), node.get("props")):
+        if str(node.get("type") or "").startswith("ts_") or merged.is_site(
+            node.get("type"), node.get("props")
+        ):
             continue
         if node.get("type") != "root" and isinstance(node.get("props"), dict):
             node["props"] = registry.upgrade_props(str(node.get("type")), node["props"])

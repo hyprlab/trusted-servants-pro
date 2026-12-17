@@ -30,6 +30,7 @@ Announcements / Events / Blog templates already pass body through the
 SAFE_RICH_TAGS allowlist. So WP HTML round-trips through to the public
 site without a separate HTML→Markdown pass.
 """
+
 import csv
 import hashlib
 import io
@@ -41,12 +42,11 @@ import socket
 import time
 import uuid
 from datetime import datetime
-from urllib.parse import urlparse, urljoin
+from urllib.parse import urljoin, urlparse
 
 import requests
 from flask import current_app
 from werkzeug.utils import secure_filename
-
 
 DEFAULT_TIMEOUT = 25
 USER_AGENT = "tspro-wp-importer/1.0"
@@ -61,11 +61,11 @@ MAX_FETCH_POSTS = 3000
 COMMIT_CHUNK_SIZE = 200
 TARGETS = ("stories", "announcements", "events", "blog", "skip")
 TARGET_LABELS = {
-    "stories":       "Story",
+    "stories": "Story",
     "announcements": "Announcement",
-    "events":        "Event",
-    "blog":          "Blog",
-    "skip":          "Skip",
+    "events": "Event",
+    "blog": "Blog",
+    "skip": "Skip",
 }
 
 # ---------------------------------------------------------------------------
@@ -87,8 +87,11 @@ IMAGE_MAX_BYTES = 25 * 1024 * 1024
 # (No .svg: SVGs are served inline from /pub and carry script risk.)
 _IMAGE_EXT_ALLOWLIST = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif"}
 _IMAGE_CTYPE_TO_EXT = {
-    "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp",
-    "image/gif": ".gif", "image/avif": ".avif",
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+    "image/gif": ".gif",
+    "image/avif": ".avif",
 }
 
 
@@ -140,13 +143,19 @@ def safe_get(url, *, auth=None, params=None, stream=False):
         if not _allow_private_fetch() and _host_resolves_private(host):
             raise UnsafeFetchError(
                 f"Refusing to fetch from non-public address '{host}' "
-                "(set TSP_IMPORTER_ALLOW_PRIVATE=1 to import from a LAN site)")
+                "(set TSP_IMPORTER_ALLOW_PRIVATE=1 to import from a LAN site)"
+            )
         # Credentials only ever go to the host the admin configured.
         hop_auth = auth if host.lower() == original_host else None
-        r = requests.get(url, auth=hop_auth, params=params,
-                         timeout=DEFAULT_TIMEOUT, stream=stream,
-                         allow_redirects=False,
-                         headers={"User-Agent": USER_AGENT})
+        r = requests.get(
+            url,
+            auth=hop_auth,
+            params=params,
+            timeout=DEFAULT_TIMEOUT,
+            stream=stream,
+            allow_redirects=False,
+            headers={"User-Agent": USER_AGENT},
+        )
         if r.status_code in (301, 302, 303, 307, 308):
             loc = r.headers.get("Location")
             if not loc:
@@ -176,91 +185,174 @@ ACF_FIELD_ALIASES = {
     # ``event_date`` (YYYYMMDD) alongside ``event_start_time`` ("6:00 pm")
     # still lands a proper start datetime in the row.
     "event_starts_at": [
-        "event_starts_at", "event_start_at", "event_start_datetime",
-        "event_start", "event_starts",
-        "event_datetime", "event_date_time",
-        "start_datetime", "start_date_time", "starts_at",
-        "date_start", "datetime_start",
+        "event_starts_at",
+        "event_start_at",
+        "event_start_datetime",
+        "event_start",
+        "event_starts",
+        "event_datetime",
+        "event_date_time",
+        "start_datetime",
+        "start_date_time",
+        "starts_at",
+        "date_start",
+        "datetime_start",
     ],
     "event_ends_at": [
-        "event_ends_at", "event_end_at", "event_end_datetime",
-        "event_end", "event_ends",
-        "end_datetime", "end_date_time", "ends_at",
-        "date_end", "datetime_end",
+        "event_ends_at",
+        "event_end_at",
+        "event_end_datetime",
+        "event_end",
+        "event_ends",
+        "end_datetime",
+        "end_date_time",
+        "ends_at",
+        "date_end",
+        "datetime_end",
     ],
     # Event location.
     "is_online": [
-        "is_online", "online", "online_event", "online_only",
-        "virtual", "is_virtual", "remote", "is_remote", "online_meeting",
+        "is_online",
+        "online",
+        "online_event",
+        "online_only",
+        "virtual",
+        "is_virtual",
+        "remote",
+        "is_remote",
+        "online_meeting",
     ],
     "location_name": [
-        "event_location_name", "venue_name", "venue",
-        "place_name", "place",
-        "location_name", "location_title", "location",
-        "event_location", "event_venue",
+        "event_location_name",
+        "venue_name",
+        "venue",
+        "place_name",
+        "place",
+        "location_name",
+        "location_title",
+        "location",
+        "event_location",
+        "event_venue",
     ],
     "location_address": [
-        "event_location_address", "event_address",
-        "venue_address", "location_address", "address",
-        "street_address", "full_address",
-        "address_line_1", "address1",
+        "event_location_address",
+        "event_address",
+        "venue_address",
+        "location_address",
+        "address",
+        "street_address",
+        "full_address",
+        "address_line_1",
+        "address1",
     ],
     "google_maps_url": [
-        "google_maps_url", "google_maps_link",
-        "map_url", "map_link", "maps_url", "maps_link",
-        "google_maps", "google_map_link", "directions_url",
+        "google_maps_url",
+        "google_maps_link",
+        "map_url",
+        "map_link",
+        "maps_url",
+        "maps_link",
+        "google_maps",
+        "google_map_link",
+        "directions_url",
     ],
     # Event website.
     "website_url": [
-        "event_website_url", "event_website_link", "event_website",
-        "website_url", "website_link", "website",
-        "event_url", "event_link", "external_url",
-        "link_url", "register_url", "registration_url", "rsvp_url",
-        "more_info_url", "info_url",
+        "event_website_url",
+        "event_website_link",
+        "event_website",
+        "website_url",
+        "website_link",
+        "website",
+        "event_url",
+        "event_link",
+        "external_url",
+        "link_url",
+        "register_url",
+        "registration_url",
+        "rsvp_url",
+        "more_info_url",
+        "info_url",
     ],
     "website_label": [
-        "event_website_label", "event_website_text",
-        "website_label", "website_text",
-        "register_label", "registration_label",
-        "link_text", "link_label", "button_label", "cta_label",
+        "event_website_label",
+        "event_website_text",
+        "website_label",
+        "website_text",
+        "register_label",
+        "registration_label",
+        "link_text",
+        "link_label",
+        "button_label",
+        "cta_label",
     ],
     # Event Zoom.
     "zoom_meeting_id": [
-        "zoom_meeting_id", "zoom_id", "meeting_id", "zoom_meeting",
+        "zoom_meeting_id",
+        "zoom_id",
+        "meeting_id",
+        "zoom_meeting",
     ],
     "zoom_passcode": [
-        "zoom_meeting_passcode", "zoom_meeting_password",
-        "zoom_passcode", "zoom_password",
-        "meeting_passcode", "meeting_password",
-        "passcode", "password",
+        "zoom_meeting_passcode",
+        "zoom_meeting_password",
+        "zoom_passcode",
+        "zoom_password",
+        "meeting_passcode",
+        "meeting_password",
+        "passcode",
+        "password",
     ],
     "zoom_url": [
-        "zoom_url", "zoom_link", "zoom_join_url",
-        "join_url", "join_link", "video_link", "video_url",
-        "conference_url", "conference_link",
+        "zoom_url",
+        "zoom_link",
+        "zoom_join_url",
+        "join_url",
+        "join_link",
+        "video_link",
+        "video_url",
+        "conference_url",
+        "conference_link",
     ],
     # Contact (used by both announcements + events).
     "contact_name": [
-        "event_contact_name", "announcement_contact_name",
-        "contact_name", "contact_person", "contact",
-        "host_name", "organizer", "organiser",
+        "event_contact_name",
+        "announcement_contact_name",
+        "contact_name",
+        "contact_person",
+        "contact",
+        "host_name",
+        "organizer",
+        "organiser",
     ],
     "contact_phone": [
-        "event_contact_phone", "event_contact_number",
+        "event_contact_phone",
+        "event_contact_number",
         "announcement_contact_phone",
-        "contact_phone", "contact_number", "contact_phone_number",
-        "phone", "phone_number", "telephone",
+        "contact_phone",
+        "contact_number",
+        "contact_phone_number",
+        "phone",
+        "phone_number",
+        "telephone",
     ],
     "contact_email": [
-        "event_contact_email", "announcement_contact_email",
-        "contact_email", "contact_email_address",
-        "email", "email_address",
+        "event_contact_email",
+        "announcement_contact_email",
+        "contact_email",
+        "contact_email_address",
+        "email",
+        "email_address",
     ],
     # Summary override — ACF sites often duplicate the WP excerpt into a
     # dedicated rich-text field. When present, this beats the excerpt.
     "summary": [
-        "announcement_summary", "event_summary",
-        "summary", "excerpt", "short_description", "tagline",
+        "announcement_summary",
+        "event_summary",
+        "summary",
+        "excerpt",
+        "short_description",
+        "tagline",
     ],
 }
 
@@ -271,25 +363,49 @@ ACF_FIELD_ALIASES = {
 # still take precedence over the date/time split.
 ACF_DATE_ALIASES = {
     "start": [
-        "event_start_date", "event_date", "start_date", "date_start",
-        "date", "event_day", "day", "from_date",
+        "event_start_date",
+        "event_date",
+        "start_date",
+        "date_start",
+        "date",
+        "event_day",
+        "day",
+        "from_date",
     ],
     "end": [
-        "event_end_date", "end_date", "date_end",
-        "event_date", "date",  # same-day events
-        "until_date", "to_date",
+        "event_end_date",
+        "end_date",
+        "date_end",
+        "event_date",
+        "date",  # same-day events
+        "until_date",
+        "to_date",
     ],
 }
 ACF_TIME_ALIASES = {
     "start": [
-        "event_start_time", "event_starts_time", "event_start_at",
-        "start_time", "starts_time", "time_start",
-        "event_time", "from_time", "starts", "start",
+        "event_start_time",
+        "event_starts_time",
+        "event_start_at",
+        "start_time",
+        "starts_time",
+        "time_start",
+        "event_time",
+        "from_time",
+        "starts",
+        "start",
     ],
     "end": [
-        "event_end_time", "event_ends_time", "event_end_at",
-        "end_time", "ends_time", "time_end",
-        "until_time", "to_time", "ends", "end",
+        "event_end_time",
+        "event_ends_time",
+        "event_end_at",
+        "end_time",
+        "ends_time",
+        "time_end",
+        "until_time",
+        "to_time",
+        "ends",
+        "end",
     ],
 }
 
@@ -297,8 +413,7 @@ ACF_TIME_ALIASES = {
 # to decide which columns to treat as ACF input even when they aren't
 # prefixed with ``acf_``. Stored lower-case so lookups can compare
 # against ``col.strip().lower()``.
-_ACF_ALIAS_SET = {alias.lower() for aliases in ACF_FIELD_ALIASES.values()
-                  for alias in aliases}
+_ACF_ALIAS_SET = {alias.lower() for aliases in ACF_FIELD_ALIASES.values() for alias in aliases}
 
 
 # ---------------------------------------------------------------------------
@@ -324,62 +439,175 @@ _ACF_ALIAS_SET = {alias.lower() for aliases in ACF_FIELD_ALIASES.values()
 # UI, and value coercion all flow from this table automatically.
 # ---------------------------------------------------------------------------
 _POST_TARGET_FIELDS = [
-    {"key": "summary",          "label": "Summary / excerpt",  "type": "text",     "aliases": ACF_FIELD_ALIASES["summary"]},
-    {"key": "event_starts_at",  "label": "Start date & time",  "type": "datetime", "aliases": ACF_FIELD_ALIASES["event_starts_at"] + ACF_DATE_ALIASES["start"]},
-    {"key": "event_ends_at",    "label": "End date & time",     "type": "datetime", "aliases": ACF_FIELD_ALIASES["event_ends_at"] + ACF_DATE_ALIASES["end"]},
-    {"key": "is_online",        "label": "Online event?",       "type": "bool",     "aliases": ACF_FIELD_ALIASES["is_online"]},
-    {"key": "location_name",    "label": "Location name",       "type": "text",     "aliases": ACF_FIELD_ALIASES["location_name"]},
-    {"key": "location_address", "label": "Location address",    "type": "text",     "aliases": ACF_FIELD_ALIASES["location_address"]},
-    {"key": "google_maps_url",  "label": "Google Maps URL",     "type": "url",      "aliases": ACF_FIELD_ALIASES["google_maps_url"]},
-    {"key": "website_url",      "label": "Website / link URL",  "type": "url",      "aliases": ACF_FIELD_ALIASES["website_url"]},
-    {"key": "website_label",    "label": "Website link label",  "type": "text",     "aliases": ACF_FIELD_ALIASES["website_label"]},
-    {"key": "zoom_meeting_id",  "label": "Zoom meeting ID",      "type": "text",     "aliases": ACF_FIELD_ALIASES["zoom_meeting_id"]},
-    {"key": "zoom_passcode",    "label": "Zoom passcode",        "type": "text",     "aliases": ACF_FIELD_ALIASES["zoom_passcode"]},
-    {"key": "zoom_url",         "label": "Zoom join URL",        "type": "url",      "aliases": ACF_FIELD_ALIASES["zoom_url"]},
-    {"key": "contact_name",     "label": "Contact name",         "type": "text",     "aliases": ACF_FIELD_ALIASES["contact_name"]},
-    {"key": "contact_phone",    "label": "Contact phone",        "type": "text",     "aliases": ACF_FIELD_ALIASES["contact_phone"]},
-    {"key": "contact_email",    "label": "Contact email",        "type": "text",     "aliases": ACF_FIELD_ALIASES["contact_email"]},
+    {"key": "summary", "label": "Summary / excerpt", "type": "text", "aliases": ACF_FIELD_ALIASES["summary"]},
+    {
+        "key": "event_starts_at",
+        "label": "Start date & time",
+        "type": "datetime",
+        "aliases": ACF_FIELD_ALIASES["event_starts_at"] + ACF_DATE_ALIASES["start"],
+    },
+    {
+        "key": "event_ends_at",
+        "label": "End date & time",
+        "type": "datetime",
+        "aliases": ACF_FIELD_ALIASES["event_ends_at"] + ACF_DATE_ALIASES["end"],
+    },
+    {"key": "is_online", "label": "Online event?", "type": "bool", "aliases": ACF_FIELD_ALIASES["is_online"]},
+    {
+        "key": "location_name",
+        "label": "Location name",
+        "type": "text",
+        "aliases": ACF_FIELD_ALIASES["location_name"],
+    },
+    {
+        "key": "location_address",
+        "label": "Location address",
+        "type": "text",
+        "aliases": ACF_FIELD_ALIASES["location_address"],
+    },
+    {
+        "key": "google_maps_url",
+        "label": "Google Maps URL",
+        "type": "url",
+        "aliases": ACF_FIELD_ALIASES["google_maps_url"],
+    },
+    {
+        "key": "website_url",
+        "label": "Website / link URL",
+        "type": "url",
+        "aliases": ACF_FIELD_ALIASES["website_url"],
+    },
+    {
+        "key": "website_label",
+        "label": "Website link label",
+        "type": "text",
+        "aliases": ACF_FIELD_ALIASES["website_label"],
+    },
+    {
+        "key": "zoom_meeting_id",
+        "label": "Zoom meeting ID",
+        "type": "text",
+        "aliases": ACF_FIELD_ALIASES["zoom_meeting_id"],
+    },
+    {
+        "key": "zoom_passcode",
+        "label": "Zoom passcode",
+        "type": "text",
+        "aliases": ACF_FIELD_ALIASES["zoom_passcode"],
+    },
+    {"key": "zoom_url", "label": "Zoom join URL", "type": "url", "aliases": ACF_FIELD_ALIASES["zoom_url"]},
+    {
+        "key": "contact_name",
+        "label": "Contact name",
+        "type": "text",
+        "aliases": ACF_FIELD_ALIASES["contact_name"],
+    },
+    {
+        "key": "contact_phone",
+        "label": "Contact phone",
+        "type": "text",
+        "aliases": ACF_FIELD_ALIASES["contact_phone"],
+    },
+    {
+        "key": "contact_email",
+        "label": "Contact email",
+        "type": "text",
+        "aliases": ACF_FIELD_ALIASES["contact_email"],
+    },
 ]
 _STORY_AUTHOR_ALIASES = ["author", "author_name", "byline", "writer", "by", "submitted_by"]
 _AUTHOR_BIO_ALIASES = ["author_bio", "bio", "about_author", "author_about", "about_the_author"]
 TARGET_FIELDS = {
     "announcements": _POST_TARGET_FIELDS,
-    "events":        _POST_TARGET_FIELDS,
+    "events": _POST_TARGET_FIELDS,
     "stories": [
-        {"key": "summary",       "label": "Summary",              "type": "text", "aliases": ACF_FIELD_ALIASES["summary"]},
-        {"key": "author_name",   "label": "Author byline",        "type": "text", "aliases": _STORY_AUTHOR_ALIASES},
-        {"key": "author_bio",    "label": "Author bio",           "type": "text", "aliases": _AUTHOR_BIO_ALIASES},
-        {"key": "story_date",    "label": "Story date",           "type": "date", "aliases": ["story_date", "date", "story_day"]},
-        {"key": "sobriety_date", "label": "Clean / sobriety date", "type": "date", "aliases": ["sobriety_date", "clean_date", "clean_time", "sober_date", "recovery_date", "anniversary", "clean_anniversary"]},
+        {"key": "summary", "label": "Summary", "type": "text", "aliases": ACF_FIELD_ALIASES["summary"]},
+        {"key": "author_name", "label": "Author byline", "type": "text", "aliases": _STORY_AUTHOR_ALIASES},
+        {"key": "author_bio", "label": "Author bio", "type": "text", "aliases": _AUTHOR_BIO_ALIASES},
+        {
+            "key": "story_date",
+            "label": "Story date",
+            "type": "date",
+            "aliases": ["story_date", "date", "story_day"],
+        },
+        {
+            "key": "sobriety_date",
+            "label": "Clean / sobriety date",
+            "type": "date",
+            "aliases": [
+                "sobriety_date",
+                "clean_date",
+                "clean_time",
+                "sober_date",
+                "recovery_date",
+                "anniversary",
+                "clean_anniversary",
+            ],
+        },
     ],
     "blog": [
-        {"key": "summary",     "label": "Summary",       "type": "text", "aliases": ACF_FIELD_ALIASES["summary"]},
+        {"key": "summary", "label": "Summary", "type": "text", "aliases": ACF_FIELD_ALIASES["summary"]},
         {"key": "author_name", "label": "Author byline", "type": "text", "aliases": _STORY_AUTHOR_ALIASES},
-        {"key": "author_bio",  "label": "Author bio",    "type": "text", "aliases": _AUTHOR_BIO_ALIASES},
+        {"key": "author_bio", "label": "Author bio", "type": "text", "aliases": _AUTHOR_BIO_ALIASES},
     ],
 }
 
 # Length caps applied to mapped string/url values at commit, matching the
 # destination columns' DB widths.
 _FIELD_CAPS = {
-    "summary": 500, "location_name": 255, "location_address": 8000,
-    "google_maps_url": 500, "website_url": 500, "website_label": 120,
-    "zoom_meeting_id": 64, "zoom_passcode": 128, "zoom_url": 500,
-    "contact_name": 120, "contact_phone": 64, "contact_email": 255,
-    "author_name": 120, "author_bio": 8000,
+    "summary": 500,
+    "location_name": 255,
+    "location_address": 8000,
+    "google_maps_url": 500,
+    "website_url": 500,
+    "website_label": 120,
+    "zoom_meeting_id": 64,
+    "zoom_passcode": 128,
+    "zoom_url": 500,
+    "contact_name": 120,
+    "contact_phone": 64,
+    "contact_email": 255,
+    "author_name": 120,
+    "author_bio": 8000,
 }
 
 # CSV column headers that are NEVER ACF — they're built-in WP fields
 # the parser already maps to other slots. Stops a Title column from
 # being treated as an ACF "name"-style field.
-_CSV_BUILTIN_COLS = {"title", "post_title", "post title", "categories",
-                     "post_category", "category", "tags", "post_tag",
-                     "post tags", "date", "post_date", "published",
-                     "publish date", "content", "post_content", "body",
-                     "excerpt", "post_excerpt", "summary", "author",
-                     "post_author", "slug", "post_name", "url slug",
-                     "featured image", "image url", "attachment url",
-                     "status", "post_status", "permalink", "url", "link"}
+_CSV_BUILTIN_COLS = {
+    "title",
+    "post_title",
+    "post title",
+    "categories",
+    "post_category",
+    "category",
+    "tags",
+    "post_tag",
+    "post tags",
+    "date",
+    "post_date",
+    "published",
+    "publish date",
+    "content",
+    "post_content",
+    "body",
+    "excerpt",
+    "post_excerpt",
+    "summary",
+    "author",
+    "post_author",
+    "slug",
+    "post_name",
+    "url slug",
+    "featured image",
+    "image url",
+    "attachment url",
+    "status",
+    "post_status",
+    "permalink",
+    "url",
+    "link",
+}
 
 # Truthy strings ACF / form-style sources use for boolean toggles. Used
 # to coerce is_online and the like into a real bool when the source
@@ -393,9 +621,16 @@ _FALSEY = {"0", "false", "no", "n", "off", "in-person", "in person", "physical"}
 # ``announcement_*``, etc. still match plain aliases like
 # ``contact_name`` (which would otherwise miss ``event_contact_name``).
 _ACF_PREFIX_STRIPS = (
-    "event_", "evt_", "events_",
-    "announcement_", "announcements_", "ann_",
-    "story_", "stories_", "post_", "wp_",
+    "event_",
+    "evt_",
+    "events_",
+    "announcement_",
+    "announcements_",
+    "ann_",
+    "story_",
+    "stories_",
+    "post_",
+    "wp_",
     "field_",
 )
 
@@ -415,9 +650,7 @@ def _build_acf_index(acf):
         if v in (None, ""):
             continue
         lk = k.strip().lower()
-        variants = {lk,
-                    lk.replace(" ", "_"),
-                    lk.replace("-", "_")}
+        variants = {lk, lk.replace(" ", "_"), lk.replace("-", "_")}
         # Prefix-stripped variants — generalises the common
         # "every ACF field is event_*" convention without forcing
         # every alias list to enumerate the prefixed form.
@@ -425,7 +658,7 @@ def _build_acf_index(acf):
         for v_ in variants:
             for pfx in _ACF_PREFIX_STRIPS:
                 if v_.startswith(pfx) and len(v_) > len(pfx):
-                    stripped.add(v_[len(pfx):])
+                    stripped.add(v_[len(pfx) :])
         variants |= stripped
         for kk in variants:
             by_key.setdefault(kk, v)
@@ -532,8 +765,16 @@ def _parse_acf_date(value):
             return datetime.strptime(s, "%Y%m%d").date()
         except ValueError:
             pass
-    for fmt in ("%Y-%m-%d", "%Y/%m/%d", "%m/%d/%Y", "%d/%m/%Y",
-                "%B %d, %Y", "%b %d, %Y", "%A %B %d, %Y", "%A %B %d %Y"):
+    for fmt in (
+        "%Y-%m-%d",
+        "%Y/%m/%d",
+        "%m/%d/%Y",
+        "%d/%m/%Y",
+        "%B %d, %Y",
+        "%b %d, %Y",
+        "%A %B %d, %Y",
+        "%A %B %d %Y",
+    ):
         try:
             return datetime.strptime(s, fmt).date()
         except ValueError:
@@ -561,11 +802,10 @@ def _parse_acf_time(value):
         if m.group(2) == "pm":
             hour += 12
         from datetime import time as _time
+
         return _time(hour, 0)
     # Standard ACF time strings.
-    for fmt in ("%H:%M:%S", "%H:%M",
-                "%I:%M:%S %p", "%I:%M %p", "%I %p",
-                "%I:%M:%S%p", "%I:%M%p", "%I%p"):
+    for fmt in ("%H:%M:%S", "%H:%M", "%I:%M:%S %p", "%I:%M %p", "%I %p", "%I:%M:%S%p", "%I:%M%p", "%I%p"):
         try:
             t = datetime.strptime(s, fmt).time()
             return t
@@ -597,15 +837,24 @@ def _parse_acf_datetime(value):
             return datetime.fromtimestamp(int(s))
         except (OSError, OverflowError, ValueError):
             pass
-    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S",
-                "%Y-%m-%dT%H:%M", "%Y/%m/%d %H:%M:%S",
-                "%Y%m%d%H%M%S", "%Y%m%d",
-                "%Y-%m-%d", "%Y/%m/%d",
-                "%m/%d/%Y %H:%M:%S", "%m/%d/%Y %H:%M",
-                "%m/%d/%Y", "%d/%m/%Y",
-                "%B %d, %Y", "%b %d, %Y"):
+    for fmt in (
+        "%Y-%m-%d %H:%M:%S",
+        "%Y-%m-%dT%H:%M:%S",
+        "%Y-%m-%dT%H:%M",
+        "%Y/%m/%d %H:%M:%S",
+        "%Y%m%d%H%M%S",
+        "%Y%m%d",
+        "%Y-%m-%d",
+        "%Y/%m/%d",
+        "%m/%d/%Y %H:%M:%S",
+        "%m/%d/%Y %H:%M",
+        "%m/%d/%Y",
+        "%d/%m/%Y",
+        "%B %d, %Y",
+        "%b %d, %Y",
+    ):
         try:
-            return datetime.strptime(s[:len(fmt) + 6], fmt)
+            return datetime.strptime(s[: len(fmt) + 6], fmt)
         except (ValueError, TypeError):
             continue
     return None
@@ -672,20 +921,38 @@ def _extract_acf_post_fields(acf, target):
     # ``announcement`` still wants the event-shaped ACF fields
     # (start/end times, location, zoom, contact, …) to land on the
     # row. Same set for both targets.
-    cols = ("event_starts_at", "event_ends_at", "is_online",
-            "location_name", "location_address", "google_maps_url",
-            "website_url", "website_label",
-            "zoom_meeting_id", "zoom_passcode", "zoom_url",
-            "contact_name", "contact_phone", "contact_email",
-            "summary")
+    cols = (
+        "event_starts_at",
+        "event_ends_at",
+        "is_online",
+        "location_name",
+        "location_address",
+        "google_maps_url",
+        "website_url",
+        "website_label",
+        "zoom_meeting_id",
+        "zoom_passcode",
+        "zoom_url",
+        "contact_name",
+        "contact_phone",
+        "contact_email",
+        "summary",
+    )
     out = {}
     applied = []
     BOOL_COLS = {"is_online"}
     STRING_LIMITS = {
-        "location_name": 255, "location_address": 8000,
-        "google_maps_url": 500, "website_url": 500, "website_label": 120,
-        "zoom_meeting_id": 64, "zoom_passcode": 128, "zoom_url": 500,
-        "contact_name": 120, "contact_phone": 64, "contact_email": 255,
+        "location_name": 255,
+        "location_address": 8000,
+        "google_maps_url": 500,
+        "website_url": 500,
+        "website_label": 120,
+        "zoom_meeting_id": 64,
+        "zoom_passcode": 128,
+        "zoom_url": 500,
+        "contact_name": 120,
+        "contact_phone": 64,
+        "contact_email": 255,
         "summary": 500,
     }
 
@@ -693,8 +960,7 @@ def _extract_acf_post_fields(acf, target):
         # Event datetime columns get the composer treatment — many ACF
         # sites split start_date + start_time across two fields.
         if col in ("event_starts_at", "event_ends_at"):
-            dt = _resolve_event_datetime(
-                acf, "start" if col == "event_starts_at" else "end")
+            dt = _resolve_event_datetime(acf, "start" if col == "event_starts_at" else "end")
             if dt is None:
                 continue
             out[col] = dt
@@ -750,8 +1016,7 @@ def discover_fields(posts):
                 continue
             entry = agg.get(k)
             if entry is None:
-                entry = {"key": k, "label": _humanize_field(k),
-                         "sample": _acf_preview_value(v), "count": 0}
+                entry = {"key": k, "label": _humanize_field(k), "sample": _acf_preview_value(v), "count": 0}
                 agg[k] = entry
             entry["count"] += 1
     return sorted(agg.values(), key=lambda e: e["key"].lower())
@@ -773,7 +1038,7 @@ def _key_index(keys):
         for v_ in variants:
             for pfx in _ACF_PREFIX_STRIPS:
                 if v_.startswith(pfx) and len(v_) > len(pfx):
-                    stripped.add(v_[len(pfx):])
+                    stripped.add(v_[len(pfx) :])
         variants |= stripped
         for kk in variants:
             by_key.setdefault(kk, k)
@@ -918,6 +1183,7 @@ def _classify_wp_status(raw):
 # pushing the whole payload through the form on every POST.
 # ---------------------------------------------------------------------------
 
+
 def _stash_dir():
     upload = current_app.config["UPLOAD_FOLDER"].rstrip("/")
     data_dir = os.path.dirname(upload)
@@ -988,6 +1254,7 @@ def _valid_token(token):
 # WordPress REST fetcher
 # ---------------------------------------------------------------------------
 
+
 def fetch_wp(site_url, user, app_password, *, max_posts=MAX_FETCH_POSTS):
     """Fetch posts + categories + tags via WP REST API.
 
@@ -1012,16 +1279,23 @@ def fetch_wp(site_url, user, app_password, *, max_posts=MAX_FETCH_POSTS):
     page = 1
     while True:
         try:
-            r = safe_get(f"{base}/categories", auth=auth,
-                         params={"per_page": 100, "page": page})
+            r = safe_get(f"{base}/categories", auth=auth, params={"per_page": 100, "page": page})
         except requests.RequestException as e:
             return None, None, None, f"Could not reach {base}/categories: {e}"
         if r.status_code == 404:
-            return None, None, None, ("WP REST API not reachable at "
-                                f"{base} (404). Make sure permalinks are not set to plain.")
+            return (
+                None,
+                None,
+                None,
+                (f"WP REST API not reachable at {base} (404). Make sure permalinks are not set to plain."),
+            )
         if r.status_code in (401, 403):
-            return None, None, None, (f"Authentication failed ({r.status_code}). "
-                                "Verify the username and Application Password.")
+            return (
+                None,
+                None,
+                None,
+                (f"Authentication failed ({r.status_code}). Verify the username and Application Password."),
+            )
         if r.status_code != 200:
             break
         chunk = r.json()
@@ -1045,8 +1319,7 @@ def fetch_wp(site_url, user, app_password, *, max_posts=MAX_FETCH_POSTS):
     page = 1
     while True:
         try:
-            r = safe_get(f"{base}/tags", auth=auth,
-                         params={"per_page": 100, "page": page})
+            r = safe_get(f"{base}/tags", auth=auth, params={"per_page": 100, "page": page})
         except requests.RequestException:
             break
         if r.status_code == 400 and page > 1:
@@ -1081,10 +1354,18 @@ def fetch_wp(site_url, user, app_password, *, max_posts=MAX_FETCH_POSTS):
     trash_dropped = False
     while len(posts) < max_posts:
         try:
-            r = safe_get(f"{base}/posts", auth=auth,
-                         params={"per_page": 50, "page": page,
-                                 "_embed": "1", "status": statuses,
-                                 "orderby": "date", "order": "desc"})
+            r = safe_get(
+                f"{base}/posts",
+                auth=auth,
+                params={
+                    "per_page": 50,
+                    "page": page,
+                    "_embed": "1",
+                    "status": statuses,
+                    "orderby": "date",
+                    "order": "desc",
+                },
+            )
         except requests.RequestException as e:
             return None, None, None, f"Could not fetch posts: {e}"
         # WP returns 400 ("rest_invalid_param") when a status name isn't
@@ -1099,8 +1380,12 @@ def fetch_wp(site_url, user, app_password, *, max_posts=MAX_FETCH_POSTS):
             # past the last page — treat as end-of-list.
             break
         if r.status_code in (401, 403):
-            return None, None, None, (f"Authentication failed ({r.status_code}). "
-                                "Verify the username and Application Password.")
+            return (
+                None,
+                None,
+                None,
+                (f"Authentication failed ({r.status_code}). Verify the username and Application Password."),
+            )
         if r.status_code != 200:
             break
         chunk = r.json()
@@ -1113,13 +1398,15 @@ def fetch_wp(site_url, user, app_password, *, max_posts=MAX_FETCH_POSTS):
         page += 1
 
     cats = sorted(
-        ({"name": v["name"], "slug": v.get("slug", ""), "description": v.get("description", "")}
-         for v in cats_by_id.values() if v.get("name")),
+        (
+            {"name": v["name"], "slug": v.get("slug", ""), "description": v.get("description", "")}
+            for v in cats_by_id.values()
+            if v.get("name")
+        ),
         key=lambda c: c["name"].lower(),
     )
     tags = sorted(
-        ({"name": v["name"], "slug": v.get("slug", "")}
-         for v in tags_by_id.values() if v.get("name")),
+        ({"name": v["name"], "slug": v.get("slug", "")} for v in tags_by_id.values() if v.get("name")),
         key=lambda t: t["name"].lower(),
     )
 
@@ -1158,7 +1445,7 @@ def _acf_fallback_fetch(site_url, auth, posts, *, max_lookups=200):
         except requests.RequestException:
             return out
         if r.status_code == 404 and i == 0:
-            return {}     # legacy namespace not installed
+            return {}  # legacy namespace not installed
         if r.status_code != 200:
             continue
         try:
@@ -1174,22 +1461,24 @@ def _acf_fallback_fetch(site_url, auth, posts, *, max_lookups=200):
 def _normalize_rest_post(p, cats_by_id, tags_by_id=None):
     """Reduce a WP REST post object to the importer's flat dict shape."""
     cat_ids = p.get("categories") or []
-    cat_names = [cats_by_id[cid]["name"] for cid in cat_ids
-                 if cats_by_id.get(cid) and cats_by_id[cid].get("name")]
+    cat_names = [
+        cats_by_id[cid]["name"] for cid in cat_ids if cats_by_id.get(cid) and cats_by_id[cid].get("name")
+    ]
 
     tag_ids = p.get("tags") or []
     tag_names = []
     if tags_by_id:
-        tag_names = [tags_by_id[tid]["name"] for tid in tag_ids
-                     if tags_by_id.get(tid) and tags_by_id[tid].get("name")]
+        tag_names = [
+            tags_by_id[tid]["name"] for tid in tag_ids if tags_by_id.get(tid) and tags_by_id[tid].get("name")
+        ]
 
     img_url = None
     embedded = p.get("_embedded") or {}
     media = (embedded.get("wp:featuredmedia") or [None])[0]
     if isinstance(media, dict):
-        img_url = (media.get("source_url")
-                   or ((media.get("media_details") or {}).get("sizes") or {})
-                   .get("full", {}).get("source_url"))
+        img_url = media.get("source_url") or ((media.get("media_details") or {}).get("sizes") or {}).get(
+            "full", {}
+        ).get("source_url")
 
     author_name = None
     authors = embedded.get("author") or []
@@ -1273,6 +1562,7 @@ def _strip_html(s):
     if not s:
         return ""
     import html as _html
+
     txt = re.sub(r"<[^>]+>", "", str(s))
     return _html.unescape(txt).strip()
 
@@ -1281,6 +1571,7 @@ def _strip_html(s):
 # CSV parser — accepts either WP All Export's "Posts" CSV or a generic
 # WordPress CSV with `Title`, `Categories`, `Date`, `Content`, etc.
 # ---------------------------------------------------------------------------
+
 
 def parse_csv(file_obj, *, max_posts=2000):
     """Parse a WordPress posts CSV. Returns
@@ -1304,8 +1595,7 @@ def parse_csv(file_obj, *, max_posts=2000):
         return None, None, None, "CSV is empty or has no header row."
 
     has_separate_tags = any(
-        (h or "").strip().lower() in ("tags", "post_tag", "post tags")
-        for h in (reader.fieldnames or [])
+        (h or "").strip().lower() in ("tags", "post_tag", "post tags") for h in (reader.fieldnames or [])
     )
     posts = []
     cats_set = set()
@@ -1335,8 +1625,7 @@ def parse_csv(file_obj, *, max_posts=2000):
         date_raw = _csv_field(row, "Date", "post_date", "Published", "Publish Date")
         date_iso = ""
         datetime_iso = ""
-        for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S",
-                    "%Y-%m-%d", "%m/%d/%Y", "%d/%m/%Y"):
+        for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d", "%m/%d/%Y", "%d/%m/%Y"):
             try:
                 parsed = datetime.strptime(date_raw[:19], fmt)
                 date_iso = parsed.date().isoformat()
@@ -1373,9 +1662,7 @@ def parse_csv(file_obj, *, max_posts=2000):
                 continue
             key = None
             lcol = col.strip().lower()
-            if lcol.startswith("acf_"):
-                key = col.strip()[4:]
-            elif lcol.startswith("acf:"):
+            if lcol.startswith("acf_") or lcol.startswith("acf:"):
                 key = col.strip()[4:]
             elif lcol.startswith("meta:"):
                 key = col.strip()[5:]
@@ -1383,27 +1670,36 @@ def parse_csv(file_obj, *, max_posts=2000):
                 key = col.strip()
             if key:
                 acf_csv[key] = v
-        posts.append({
-            "key": f"csv-{i+1}",
-            "wp_id": None,
-            "title": title,
-            "slug": slug,
-            "summary": excerpt[:500],
-            "body_html": body,
-            "categories": cat_names,
-            "tags": tag_names,
-            "author_name": author,
-            "date": date_iso,
-            "datetime": datetime_iso,
-            "featured_image_url": img_url,
-            "is_draft": is_draft,
-            "wp_status": status,
-            "url": permalink,
-            "acf": acf_csv,
-        })
+        posts.append(
+            {
+                "key": f"csv-{i + 1}",
+                "wp_id": None,
+                "title": title,
+                "slug": slug,
+                "summary": excerpt[:500],
+                "body_html": body,
+                "categories": cat_names,
+                "tags": tag_names,
+                "author_name": author,
+                "date": date_iso,
+                "datetime": datetime_iso,
+                "featured_image_url": img_url,
+                "is_draft": is_draft,
+                "wp_status": status,
+                "url": permalink,
+                "acf": acf_csv,
+            }
+        )
     if not posts:
-        return None, None, None, ("No rows with a Title column. Make sure the CSV has a "
-                                  "header row including Title (or post_title).")
+        return (
+            None,
+            None,
+            None,
+            (
+                "No rows with a Title column. Make sure the CSV has a "
+                "header row including Title (or post_title)."
+            ),
+        )
     cats_list = [{"name": n, "slug": "", "description": ""} for n in sorted(cats_set)]
     tags_list = [{"name": n, "slug": ""} for n in sorted(tags_set)]
     return posts, cats_list, tags_list, None
@@ -1421,6 +1717,7 @@ def _csv_field(row, *keys):
 # Plan compile + apply
 # ---------------------------------------------------------------------------
 
+
 def compile_plan(posts, mapping):
     """Walk every post and produce an action dict per post.
 
@@ -1434,13 +1731,14 @@ def compile_plan(posts, mapping):
     helpers Stories/Posts already use. ``conflict`` is reported here so
     the dry-run preview can call out the rename to the admin.
     """
-    from .models import Story, Post, BlogPost
+    from .models import BlogPost, Post, Story
+
     actions = []
     by_slug = {
-        "stories":       {s.public_slug for s in Story.query.all()},
+        "stories": {s.public_slug for s in Story.query.all()},
         "announcements": {p.public_slug for p in Post.query.filter(Post.is_announcement.is_(True)).all()},
-        "events":        {p.public_slug for p in Post.query.filter(Post.is_event.is_(True)).all()},
-        "blog":          {bp.public_slug for bp in BlogPost.query.all()},
+        "events": {p.public_slug for p in Post.query.filter(Post.is_event.is_(True)).all()},
+        "blog": {bp.public_slug for bp in BlogPost.query.all()},
     }
     for p in posts:
         target = (mapping.get(p["key"]) or "skip").strip()
@@ -1474,9 +1772,18 @@ def _unique_slug(base, used):
     return candidate
 
 
-def apply_plan(actions, *, dry_run=True, image_cb=None, created_by=None,
-               category_meta=None, tag_meta=None, archive_keys=None,
-               field_mapping=None, count_inline=True):
+def apply_plan(
+    actions,
+    *,
+    dry_run=True,
+    image_cb=None,
+    created_by=None,
+    category_meta=None,
+    tag_meta=None,
+    archive_keys=None,
+    field_mapping=None,
+    count_inline=True,
+):
     """Walk a compiled plan and either render a preview (dry_run=True)
     or commit it (dry_run=False).
 
@@ -1496,23 +1803,35 @@ def apply_plan(actions, *, dry_run=True, image_cb=None, created_by=None,
                        tags (blog-only list of names)}
       warnings — list of "post X: …" strings the UI surfaces in red.
     """
-    from .models import db, Story, Post, BlogPost, BlogCategory, BlogTag
+    from .models import BlogCategory, BlogPost, BlogTag, Post, Story, db
 
-    counts = {"stories": 0, "announcements": 0, "events": 0, "blog": 0,
-              "skipped": 0, "renamed": 0, "image_failed": 0,
-              "archived": 0, "drafts": 0,
-              "inline_images_downloaded": 0, "inline_images_failed": 0,
-              "blog_categories_created": 0, "blog_tags_created": 0,
-              "blog_categories_matched": 0, "blog_tags_matched": 0,
-              "acf_fields_applied": 0, "acf_rows_enriched": 0}
+    counts = {
+        "stories": 0,
+        "announcements": 0,
+        "events": 0,
+        "blog": 0,
+        "skipped": 0,
+        "renamed": 0,
+        "image_failed": 0,
+        "archived": 0,
+        "drafts": 0,
+        "inline_images_downloaded": 0,
+        "inline_images_failed": 0,
+        "blog_categories_created": 0,
+        "blog_tags_created": 0,
+        "blog_categories_matched": 0,
+        "blog_tags_matched": 0,
+        "acf_fields_applied": 0,
+        "acf_rows_enriched": 0,
+    }
     rows = []
     warnings = []
 
     used_slugs = {
-        "stories":       {s.public_slug for s in Story.query.all()},
+        "stories": {s.public_slug for s in Story.query.all()},
         "announcements": {p.public_slug for p in Post.query.filter(Post.is_announcement.is_(True)).all()},
-        "events":        {p.public_slug for p in Post.query.filter(Post.is_event.is_(True)).all()},
-        "blog":          {bp.public_slug for bp in BlogPost.query.all()},
+        "events": {p.public_slug for p in Post.query.filter(Post.is_event.is_(True)).all()},
+        "blog": {bp.public_slug for bp in BlogPost.query.all()},
     }
 
     # Pre-load existing blog taxonomy rows so the resolver can match by
@@ -1546,9 +1865,19 @@ def apply_plan(actions, *, dry_run=True, image_cb=None, created_by=None,
         p = a["post"]
         if t == "skip":
             counts["skipped"] += 1
-            rows.append({"target": "skip", "id": None, "title": p["title"],
-                         "slug": None, "image_status": None, "was_renamed": False,
-                         "categories": [], "tags": [], "acf_applied": []})
+            rows.append(
+                {
+                    "target": "skip",
+                    "id": None,
+                    "title": p["title"],
+                    "slug": None,
+                    "image_status": None,
+                    "was_renamed": False,
+                    "categories": [],
+                    "tags": [],
+                    "acf_applied": [],
+                }
+            )
             continue
 
         # Resolve final slug (auto-suffix on conflict).
@@ -1595,14 +1924,18 @@ def apply_plan(actions, *, dry_run=True, image_cb=None, created_by=None,
                 # uses so the preview total matches commit reality.
                 try:
                     from bs4 import BeautifulSoup
+
                     soup_preview = BeautifulSoup(body_html, "html.parser")
                     seen_urls = set()
+
                     def _maybe_add(u):
                         u = (u or "").strip()
-                        if not u: return
+                        if not u:
+                            return
                         if any(u.lower().startswith(pfx) for pfx in _INLINE_SKIP_PREFIXES):
                             return
                         seen_urls.add(u)
+
                     for img in soup_preview.find_all("img"):
                         _maybe_add(img.get("src"))
                         srcset = img.get("srcset") or ""
@@ -1614,8 +1947,7 @@ def apply_plan(actions, *, dry_run=True, image_cb=None, created_by=None,
                 except ImportError:
                     pass
             elif image_cb:
-                body_html = rewrite_inline_images(
-                    body_html, image_cb, counts, warnings, p.get("title", ""))
+                body_html = rewrite_inline_images(body_html, image_cb, counts, warnings, p.get("title", ""))
 
         # Build the row
         try:
@@ -1637,8 +1969,7 @@ def apply_plan(actions, *, dry_run=True, image_cb=None, created_by=None,
         for raw in (p.get("datetime"), p.get("date")):
             if not raw:
                 continue
-            for fmt in ("%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S",
-                        "%Y-%m-%dT%H:%M", "%Y-%m-%d"):
+            for fmt in ("%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M", "%Y-%m-%d"):
                 try:
                     published_at = datetime.strptime(raw[:19], fmt)
                     break
@@ -1652,13 +1983,10 @@ def apply_plan(actions, *, dry_run=True, image_cb=None, created_by=None,
         # {dest_col: coerced_value}; ``mapped_cols`` is the applied list
         # for the preview. ``resolved_summary`` lets a dedicated summary
         # field override the WP excerpt.
-        mapped, mapped_cols = _extract_target_fields(
-            p.get("acf") or {}, t, field_mapping)
-        acf_applied = [{"col": c, "value": _acf_preview_value(mapped.get(c))}
-                       for c in mapped_cols]
-        resolved_summary = (
-            mapped.get("summary")
-            or ((p.get("summary") or None) and p["summary"][:500] or None)
+        mapped, mapped_cols = _extract_target_fields(p.get("acf") or {}, t, field_mapping)
+        acf_applied = [{"col": c, "value": _acf_preview_value(mapped.get(c))} for c in mapped_cols]
+        resolved_summary = mapped.get("summary") or (
+            (p.get("summary") or None) and p["summary"][:500] or None
         )
 
         if t == "stories":
@@ -1685,8 +2013,7 @@ def apply_plan(actions, *, dry_run=True, image_cb=None, created_by=None,
                 summary=resolved_summary,
                 body=(body_html or None),
                 author_name=p.get("author_name"),
-                published_at=(published_at or
-                              (datetime.combine(d, datetime.min.time()) if d else None)),
+                published_at=(published_at or (datetime.combine(d, datetime.min.time()) if d else None)),
                 featured_image_filename=img_filename,
                 is_draft=is_draft,
                 is_archived=is_archived,
@@ -1701,9 +2028,10 @@ def apply_plan(actions, *, dry_run=True, image_cb=None, created_by=None,
                 featured_image_filename=img_filename,
                 is_announcement=(t == "announcements"),
                 is_event=(t == "events"),
-                event_starts_at=(mapped.get("event_starts_at") or
-                                 (datetime.combine(d, datetime.min.time())
-                                  if (t == "events" and d) else None)),
+                event_starts_at=(
+                    mapped.get("event_starts_at")
+                    or (datetime.combine(d, datetime.min.time()) if (t == "events" and d) else None)
+                ),
                 published_at=published_at,
                 is_draft=is_draft,
                 is_archived=is_archived,
@@ -1738,44 +2066,54 @@ def apply_plan(actions, *, dry_run=True, image_cb=None, created_by=None,
         # surface what came along — even when the resolver was a no-op
         # because it was a dry-run.
         if t == "blog":
-            for name in (p.get("categories") or []):
+            for name in p.get("categories") or []:
                 if not (name or "").strip():
                     continue
                 resolved = _resolve_blog_category(
-                    name, cat_meta.get(name) or {},
-                    cat_by_slug, cat_by_lname,
-                    dry_run=dry_run, dry_seen=dry_seen_cats, counts=counts,
+                    name,
+                    cat_meta.get(name) or {},
+                    cat_by_slug,
+                    cat_by_lname,
+                    dry_run=dry_run,
+                    dry_seen=dry_seen_cats,
+                    counts=counts,
                 )
                 if not dry_run and resolved is not None and resolved not in row.categories:
                     row.categories.append(resolved)
                 row_categories.append(name)
-            for name in (p.get("tags") or []):
+            for name in p.get("tags") or []:
                 if not (name or "").strip():
                     continue
                 resolved = _resolve_blog_tag(
-                    name, tag_meta.get(name) or {},
-                    tag_by_slug, tag_by_lname,
-                    dry_run=dry_run, dry_seen=dry_seen_tags, counts=counts,
+                    name,
+                    tag_meta.get(name) or {},
+                    tag_by_slug,
+                    tag_by_lname,
+                    dry_run=dry_run,
+                    dry_seen=dry_seen_tags,
+                    counts=counts,
                 )
                 if not dry_run and resolved is not None and resolved not in row.tags:
                     row.tags.append(resolved)
                 row_tags.append(name)
 
-        rows.append({
-            "target": t,
-            "id": row_id,
-            "key": p.get("key") or "",
-            "title": row.title,
-            "slug": final_slug,
-            "image_status": img_status,
-            "was_renamed": was_renamed,
-            "categories": row_categories,
-            "tags": row_tags,
-            "is_archived": is_archived,
-            "is_draft": is_draft,
-            "wp_status": p.get("wp_status") or "",
-            "acf_applied": list(acf_applied),
-        })
+        rows.append(
+            {
+                "target": t,
+                "id": row_id,
+                "key": p.get("key") or "",
+                "title": row.title,
+                "slug": final_slug,
+                "image_status": img_status,
+                "was_renamed": was_renamed,
+                "categories": row_categories,
+                "tags": row_tags,
+                "is_archived": is_archived,
+                "is_draft": is_draft,
+                "wp_status": p.get("wp_status") or "",
+                "acf_applied": list(acf_applied),
+            }
+        )
         counts[t] += 1
         if is_archived:
             counts["archived"] += 1
@@ -1787,8 +2125,7 @@ def apply_plan(actions, *, dry_run=True, image_cb=None, created_by=None,
     return {"counts": counts, "rows": rows, "warnings": warnings}
 
 
-def _resolve_blog_category(name, meta, by_slug, by_lname, *,
-                            dry_run, dry_seen, counts):
+def _resolve_blog_category(name, meta, by_slug, by_lname, *, dry_run, dry_seen, counts):
     """Look up an existing ``BlogCategory`` by slug then case-insensitive
     name; create one when neither matches. Mutates the index dicts so
     subsequent calls in the same plan see freshly-created rows.
@@ -1796,7 +2133,8 @@ def _resolve_blog_category(name, meta, by_slug, by_lname, *,
     Dry-run mode never touches the DB — it returns ``None`` for every
     resolution but still updates ``counts`` so the preview totals match
     what the commit phase would do."""
-    from .models import db, BlogCategory
+    from .models import BlogCategory, db
+
     src_slug = (meta or {}).get("slug") or ""
     description = (meta or {}).get("description") or ""
     name = (name or "").strip()
@@ -1838,8 +2176,7 @@ def _resolve_blog_category(name, meta, by_slug, by_lname, *,
     while final_slug in used_slugs_set:
         final_slug = f"{base}-{n}"
         n += 1
-    cat = BlogCategory(name=name[:120], slug=final_slug,
-                       description=description or None)
+    cat = BlogCategory(name=name[:120], slug=final_slug, description=description or None)
     db.session.add(cat)
     db.session.flush()
     by_slug[cat.slug] = cat
@@ -1849,10 +2186,10 @@ def _resolve_blog_category(name, meta, by_slug, by_lname, *,
     return cat
 
 
-def _resolve_blog_tag(name, meta, by_slug, by_lname, *,
-                       dry_run, dry_seen, counts):
+def _resolve_blog_tag(name, meta, by_slug, by_lname, *, dry_run, dry_seen, counts):
     """Mirror of ``_resolve_blog_category`` for ``BlogTag``."""
-    from .models import db, BlogTag
+    from .models import BlogTag, db
+
     src_slug = (meta or {}).get("slug") or ""
     name = (name or "").strip()
     if not name and not src_slug:
@@ -1905,6 +2242,7 @@ def _resolve_blog_tag(name, meta, by_slug, by_lname, *,
 # redundant copies of the same image.
 # ---------------------------------------------------------------------------
 
+
 def _download_image_full(url, *, uploaded_by=None):
     """Download an image, dedupe by sha256, return ``(stored_filename,
     original_filename)``. The "stored" name is the UUID-prefixed
@@ -1912,19 +2250,20 @@ def _download_image_full(url, *, uploaded_by=None):
     columns); the "original" name is the public-URL slug surfaced via
     ``/pub/<filename>`` (used to rewrite inline ``<img src=…>``
     references in post bodies)."""
-    from .models import db, MediaItem
+    from .models import MediaItem, db
+
     resp = safe_get(url, stream=True)
     resp.raise_for_status()
     # Size cap — trust Content-Length when present, but enforce while
     # streaming regardless (a hostile server can lie or omit it).
     clen = resp.headers.get("Content-Length") or ""
     if clen.isdigit() and int(clen) > IMAGE_MAX_BYTES:
-        raise UnsafeFetchError(f"Image exceeds {IMAGE_MAX_BYTES // (1024*1024)}MB cap: {url[:200]}")
+        raise UnsafeFetchError(f"Image exceeds {IMAGE_MAX_BYTES // (1024 * 1024)}MB cap: {url[:200]}")
     chunks, total = [], 0
     for chunk in resp.iter_content(chunk_size=65536):
         total += len(chunk)
         if total > IMAGE_MAX_BYTES:
-            raise UnsafeFetchError(f"Image exceeds {IMAGE_MAX_BYTES // (1024*1024)}MB cap: {url[:200]}")
+            raise UnsafeFetchError(f"Image exceeds {IMAGE_MAX_BYTES // (1024 * 1024)}MB cap: {url[:200]}")
         chunks.append(chunk)
     data = b"".join(chunks)
     h = hashlib.sha256(data).hexdigest()
@@ -1947,11 +2286,14 @@ def _download_image_full(url, *, uploaded_by=None):
         f.write(data)
     original_raw = os.path.basename(parsed.path) or "wp-image"
     original = secure_filename(original_raw) or stored
-    m = MediaItem(stored_filename=stored,
-                  original_filename=original,
-                  content_hash=h, size_bytes=len(data),
-                  mime_type=resp.headers.get("Content-Type"),
-                  uploaded_by=uploaded_by)
+    m = MediaItem(
+        stored_filename=stored,
+        original_filename=original,
+        content_hash=h,
+        size_bytes=len(data),
+        mime_type=resp.headers.get("Content-Type"),
+        uploaded_by=uploaded_by,
+    )
     db.session.add(m)
     db.session.flush()
     return stored, original

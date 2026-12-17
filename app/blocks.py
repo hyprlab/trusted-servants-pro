@@ -9,82 +9,143 @@ The pipe-delimited textarea format used in the admin (``token | token``)
 keeps the editor compact while still letting authors compose 3+ items
 per block without juggling raw JSON.
 """
+
 import json
 import re as _re
-
 
 # Default content used when a block hasn't been customized yet.
 DEFAULTS = {
     "features": {
-        "heading":    "What we offer",
+        "heading": "What we offer",
         "subheading": "Everything a fellowship needs to stay connected and welcoming.",
         "items": [
-            {"icon": "calendar", "icon_color": "", "icon_size": "",
-             "title": "Live schedule",
-             "body":  "Every meeting, every day. In-person, online, and hybrid options across the entire region — kept up to date by trusted servants.",
-             "href":  "", "open_in_new_tab": False},
-            {"icon": "users", "icon_color": "", "icon_size": "",
-             "title": "Welcoming fellowship",
-             "body":  "The only requirement is a desire to stop using. No dues, no fees — we're entirely self-supported by our own contributions.",
-             "href":  "", "open_in_new_tab": False},
-            {"icon": "phone", "icon_color": "", "icon_size": "",
-             "title": "24/7 helpline",
-             "body":  "Confidential, free support whenever you need it. Speak to someone who's been there and made it through.",
-             "href":  "", "open_in_new_tab": False},
+            {
+                "icon": "calendar",
+                "icon_color": "",
+                "icon_size": "",
+                "title": "Live schedule",
+                "body": "Every meeting, every day. In-person, online, and hybrid options across the entire region — kept up to date by trusted servants.",
+                "href": "",
+                "open_in_new_tab": False,
+            },
+            {
+                "icon": "users",
+                "icon_color": "",
+                "icon_size": "",
+                "title": "Welcoming fellowship",
+                "body": "The only requirement is a desire to stop using. No dues, no fees — we're entirely self-supported by our own contributions.",
+                "href": "",
+                "open_in_new_tab": False,
+            },
+            {
+                "icon": "phone",
+                "icon_color": "",
+                "icon_size": "",
+                "title": "24/7 helpline",
+                "body": "Confidential, free support whenever you need it. Speak to someone who's been there and made it through.",
+                "href": "",
+                "open_in_new_tab": False,
+            },
         ],
     },
     "cta": {
         "heading": "You don't have to do this alone.",
-        "body":    "Find a meeting today, or call our helpline 24/7. Whatever step is next, we're here for it.",
-        "primary_label":   "Find a Meeting",
-        "primary_url":     "#meetings",
+        "body": "Find a meeting today, or call our helpline 24/7. Whatever step is next, we're here for it.",
+        "primary_label": "Find a Meeting",
+        "primary_url": "#meetings",
         "secondary_label": "Need Help Now?",
-        "secondary_url":   "#contact",
+        "secondary_url": "#contact",
     },
     "stats": [
-        {"num": "7",    "label": "Days a week"},
+        {"num": "7", "label": "Days a week"},
         {"num": "24/7", "label": "Helpline coverage"},
-        {"num": "3",    "label": "Meeting formats"},
-        {"num": "$0",   "label": "Dues & fees"},
+        {"num": "3", "label": "Meeting formats"},
+        {"num": "$0", "label": "Dues & fees"},
     ],
     "testimonials": [
-        {"quote": "My first meeting felt like coming home. I haven't missed one since.",
-         "attribution": "Member, four years sober"},
-        {"quote": "The hotline picked up at 2 a.m. on the worst night of my life. Someone was there. It saved me.",
-         "attribution": "Newcomer, six months in"},
-        {"quote": "Service work changed my recovery. There's always somewhere to plug in.",
-         "attribution": "Trusted servant, GSR"},
+        {
+            "quote": "My first meeting felt like coming home. I haven't missed one since.",
+            "attribution": "Member, four years sober",
+        },
+        {
+            "quote": "The hotline picked up at 2 a.m. on the worst night of my life. Someone was there. It saved me.",
+            "attribution": "Newcomer, six months in",
+        },
+        {
+            "quote": "Service work changed my recovery. There's always somewhere to plug in.",
+            "attribution": "Trusted servant, GSR",
+        },
     ],
     "faq": [
-        {"question": "Do I have to share?",
-         "answer":   "Never. Many newcomers attend their first several meetings without saying a word. The only requirement is a desire to stop using.",
-         "icon": "message-circle-question", "icon_size": ""},
-        {"question": "Is there a cost?",
-         "answer":   "No dues, no fees. The fellowship is entirely self-supported through voluntary contributions from members — typically a dollar or two passed in a basket.",
-         "icon": "wallet", "icon_size": ""},
-        {"question": "Will anyone know I was there?",
-         "answer":   "Anonymity is the spiritual foundation of the program. What's said in the room stays in the room.",
-         "icon": "shield", "icon_size": ""},
-        {"question": "What if I can't get to an in-person meeting?",
-         "answer":   "We host online and hybrid meetings on Zoom every day. Check the meetings list for current times and links.",
-         "icon": "video", "icon_size": ""},
+        {
+            "question": "Do I have to share?",
+            "answer": "Never. Many newcomers attend their first several meetings without saying a word. The only requirement is a desire to stop using.",
+            "icon": "message-circle-question",
+            "icon_size": "",
+        },
+        {
+            "question": "Is there a cost?",
+            "answer": "No dues, no fees. The fellowship is entirely self-supported through voluntary contributions from members — typically a dollar or two passed in a basket.",
+            "icon": "wallet",
+            "icon_size": "",
+        },
+        {
+            "question": "Will anyone know I was there?",
+            "answer": "Anonymity is the spiritual foundation of the program. What's said in the room stays in the room.",
+            "icon": "shield",
+            "icon_size": "",
+        },
+        {
+            "question": "What if I can't get to an in-person meeting?",
+            "answer": "We host online and hybrid meetings on Zoom every day. Check the meetings list for current times and links.",
+            "icon": "video",
+            "icon_size": "",
+        },
     ],
     "inclusion": {
-        "heading":    "All Are Welcome",
-        "body":       "The only requirement for membership is a desire to stop using. Whoever you are — wherever you come from — there's a seat for you in this fellowship. <strong>You belong here.</strong>",
-        "tags":       ["LGBTQIA+", "All races", "All faiths", "All ages", "All abilities", "All genders", "All backgrounds"],
-        "icon":       "heart-handshake",
+        "heading": "All Are Welcome",
+        "body": "The only requirement for membership is a desire to stop using. Whoever you are — wherever you come from — there's a seat for you in this fellowship. <strong>You belong here.</strong>",
+        "tags": [
+            "LGBTQIA+",
+            "All races",
+            "All faiths",
+            "All ages",
+            "All abilities",
+            "All genders",
+            "All backgrounds",
+        ],
+        "icon": "heart-handshake",
         "icon_color": "",
-        "icon_size":  "",
+        "icon_size": "",
         "link_label": "",
-        "link_url":   "",
-        "alignment":  "center",
+        "link_url": "",
+        "alignment": "center",
     },
     "quick_links": [
-        {"icon": "◈", "title": "Meetings",          "body": "Find an in-person, online, or hybrid meeting that fits your schedule.", "href": "#meetings"},
-        {"icon": "◉", "title": "About Us",          "body": "Learn who we are, what we stand for, and how we serve the fellowship.", "href": "#about"},
-        {"icon": "◎", "title": "Get Help",          "body": "Connect with someone today. We're here to answer the call, 24/7.",     "href": "#contact"},
-        {"icon": "◊", "title": "Trusted Servants",  "body": "Admin sign-in for meeting hosts, intergroup members, and volunteers.", "href": "/login"},
+        {
+            "icon": "◈",
+            "title": "Meetings",
+            "body": "Find an in-person, online, or hybrid meeting that fits your schedule.",
+            "href": "#meetings",
+        },
+        {
+            "icon": "◉",
+            "title": "About Us",
+            "body": "Learn who we are, what we stand for, and how we serve the fellowship.",
+            "href": "#about",
+        },
+        {
+            "icon": "◎",
+            "title": "Get Help",
+            "body": "Connect with someone today. We're here to answer the call, 24/7.",
+            "href": "#contact",
+        },
+        {
+            "icon": "◊",
+            "title": "Trusted Servants",
+            "body": "Admin sign-in for meeting hosts, intergroup members, and volunteers.",
+            "href": "/login",
+        },
     ],
 }
 
@@ -117,9 +178,17 @@ def site_blocks(site):
     return out
 
 
-_FEATURE_ITEM_FIELDS = ("icon", "icon_color", "icon_size", "title", "body",
-                        "href", "open_in_new_tab",
-                        "button_label", "button_style")
+_FEATURE_ITEM_FIELDS = (
+    "icon",
+    "icon_color",
+    "icon_size",
+    "title",
+    "body",
+    "href",
+    "open_in_new_tab",
+    "button_label",
+    "button_style",
+)
 _FEATURE_BUTTON_STYLES = ("primary", "ghost")
 
 
@@ -131,13 +200,15 @@ def _normalize_features(v, default):
     if not v:
         return default
     if isinstance(v, list):
-        return {"heading":     default["heading"],
-                "subheading":  default["subheading"],
-                "cta_label":   "",
-                "cta_url":     "",
-                "cta_style":   "primary",
-                "cta_new_tab": False,
-                "items":       [_coerce_feature_item(it) for it in v if isinstance(it, dict)]}
+        return {
+            "heading": default["heading"],
+            "subheading": default["subheading"],
+            "cta_label": "",
+            "cta_url": "",
+            "cta_style": "primary",
+            "cta_new_tab": False,
+            "items": [_coerce_feature_item(it) for it in v if isinstance(it, dict)],
+        }
     if isinstance(v, dict):
         items = v.get("items")
         if not isinstance(items, list):
@@ -146,13 +217,13 @@ def _normalize_features(v, default):
         if cta_style not in _FEATURE_BUTTON_STYLES:
             cta_style = "primary"
         return {
-            "heading":     v.get("heading",    default["heading"]),
-            "subheading":  v.get("subheading", default["subheading"]),
-            "cta_label":   v.get("cta_label", "") or "",
-            "cta_url":     v.get("cta_url", "") or "",
-            "cta_style":   cta_style,
+            "heading": v.get("heading", default["heading"]),
+            "subheading": v.get("subheading", default["subheading"]),
+            "cta_label": v.get("cta_label", "") or "",
+            "cta_url": v.get("cta_url", "") or "",
+            "cta_style": cta_style,
             "cta_new_tab": bool(v.get("cta_new_tab")),
-            "items":       [_coerce_feature_item(it) for it in items if isinstance(it, dict)],
+            "items": [_coerce_feature_item(it) for it in items if isinstance(it, dict)],
         }
     return default
 
@@ -206,8 +277,7 @@ def filtered_meetings(meetings_settings):
 
     The structure carries optional day-grouping baked in, so the template
     just iterates groups → items without further branching."""
-    from datetime import datetime, timedelta
-    from .models import db, Meeting, MeetingSchedule, SiteSetting
+    from .models import Meeting, MeetingSchedule, SiteSetting, db
     from .timezone import now_in
 
     s = {**MEETINGS_DEFAULTS, **(meetings_settings or {})}
@@ -217,15 +287,17 @@ def filtered_meetings(meetings_settings):
     # Resolve "now" in the configured site timezone so "today" matches the
     # fellowship's wall clock instead of the host's locale.
     now = now_in(SiteSetting.query.first())
-    today_dow = now.weekday()        # 0 = Monday
+    today_dow = now.weekday()  # 0 = Monday
     now_hhmm = now.strftime("%H:%M")
 
     # Active (not archived) meetings → all their schedules.
-    rows = (db.session.query(MeetingSchedule, Meeting)
-            .join(Meeting, Meeting.id == MeetingSchedule.meeting_id)
-            .filter(Meeting.archived_at.is_(None))
-            .order_by(MeetingSchedule.day_of_week, MeetingSchedule.start_time, Meeting.name)
-            .all())
+    rows = (
+        db.session.query(MeetingSchedule, Meeting)
+        .join(Meeting, Meeting.id == MeetingSchedule.meeting_id)
+        .filter(Meeting.archived_at.is_(None))
+        .order_by(MeetingSchedule.day_of_week, MeetingSchedule.start_time, Meeting.name)
+        .all()
+    )
 
     # Compute candidate (dow_offset, schedule, meeting) where dow_offset is
     # how many days from today the schedule next occurs (0..6).
@@ -245,8 +317,7 @@ def filtered_meetings(meetings_settings):
         # today + tomorrow's morning (offset 1 only really matters as
         # "happens within 24h"; we approximate by including all of
         # tomorrow's schedules earlier than now's HH:MM).
-        expanded = [t for t in expanded
-                    if t[0] == 0 or (t[0] == 1 and (t[1].start_time or "") < now_hhmm)]
+        expanded = [t for t in expanded if t[0] == 0 or (t[0] == 1 and (t[1].start_time or "") < now_hhmm)]
     elif mode == "next_7_days":
         pass  # all 7 offsets are kept
     elif mode == "this_week":
@@ -261,7 +332,8 @@ def filtered_meetings(meetings_settings):
         for offset, sch, m in expanded:
             if m.id in seen:
                 continue
-            seen.add(m.id); deduped.append((offset, sch, m))
+            seen.add(m.id)
+            deduped.append((offset, sch, m))
         expanded = deduped
 
     # Sort chronologically within the filtered window.
@@ -272,12 +344,14 @@ def filtered_meetings(meetings_settings):
     # combined group otherwise).
     items = []
     for offset, sch, m in expanded:
-        items.append({
-            "meeting": m,
-            "schedule": sch,
-            "day_label": _DOW_NAMES[(today_dow + offset) % 7],
-            "is_today": offset == 0,
-        })
+        items.append(
+            {
+                "meeting": m,
+                "schedule": sch,
+                "day_label": _DOW_NAMES[(today_dow + offset) % 7],
+                "is_today": offset == 0,
+            }
+        )
 
     if s.get("group_by_day"):
         groups = {}
@@ -285,7 +359,8 @@ def filtered_meetings(meetings_settings):
         for it in items:
             label = "Today" if it["is_today"] else it["day_label"]
             if label not in groups:
-                groups[label] = []; order.append(label)
+                groups[label] = []
+                order.append(label)
             groups[label].append(it)
         return [{"label": k, "items": groups[k]} for k in order]
     return [{"label": "", "items": items}]
@@ -293,31 +368,31 @@ def filtered_meetings(meetings_settings):
 
 # Defaults for the configurable meetings list block.
 MEETINGS_DEFAULTS = {
-    "filter":          "upcoming_today",   # today_all | upcoming_today | next_24h | next_7_days | this_week | all
-    "max_count":       6,
-    "group_by_day":    False,
-    "show_type_chip":  True,
-    "show_schedule":   True,
-    "show_first_n":    3,                  # how many schedule lines to render per card
-    "empty_message":   "No meetings scheduled — check back soon.",
-    "animation":       "fade",             # fade | slide | none
-    "stagger_ms":      60,
-    "heading":         "Upcoming Meetings",
-    "intro":           "A quick look at what's on the schedule. Sign in for full details, host accounts, and one-tap Zoom links.",
+    "filter": "upcoming_today",  # today_all | upcoming_today | next_24h | next_7_days | this_week | all
+    "max_count": 6,
+    "group_by_day": False,
+    "show_type_chip": True,
+    "show_schedule": True,
+    "show_first_n": 3,  # how many schedule lines to render per card
+    "empty_message": "No meetings scheduled — check back soon.",
+    "animation": "fade",  # fade | slide | none
+    "stagger_ms": 60,
+    "heading": "Upcoming Meetings",
+    "intro": "A quick look at what's on the schedule. Sign in for full details, host accounts, and one-tap Zoom links.",
 }
 
 
 # Defaults for the configurable upcoming-events block.
 EVENTS_DEFAULTS = {
-    "max_count":       6,
-    "heading":         "Upcoming Events",
-    "intro":           "",
-    "empty_message":   "No upcoming events — check back soon.",
-    "animation":       "fade",     # fade | slide | none
-    "stagger_ms":      60,
-    "show_image":      True,
-    "show_summary":    True,
-    "show_location":   True,
+    "max_count": 6,
+    "heading": "Upcoming Events",
+    "intro": "",
+    "empty_message": "No upcoming events — check back soon.",
+    "animation": "fade",  # fade | slide | none
+    "stagger_ms": 60,
+    "show_image": True,
+    "show_summary": True,
+    "show_location": True,
 }
 
 
@@ -333,8 +408,8 @@ def filtered_events(events_settings, site=None):
     When the Posts module is disabled site-wide, returns an empty
     list — the public events block effectively disappears.
     """
-    from .timezone import now_local_naive
     from .models import Post, SiteSetting
+    from .timezone import now_local_naive
 
     if site is None:
         site = SiteSetting.query.first()
@@ -355,12 +430,12 @@ def filtered_events(events_settings, site=None):
     # event dated sooner than its own publish date sailed straight past.
     from .frontend import _post_live_clause
 
-    rows = (Post.query
-            .filter(_post_live_clause(site))
-            .filter(Post.is_event.is_(True),
-                    Post.is_archived.is_(False))
-            .order_by(Post.event_starts_at.asc().nulls_last())
-            .all())
+    rows = (
+        Post.query.filter(_post_live_clause(site))
+        .filter(Post.is_event.is_(True), Post.is_archived.is_(False))
+        .order_by(Post.event_starts_at.asc().nulls_last())
+        .all()
+    )
     out = []
     for p in rows:
         # Drop events that have fully ended (or whose date is unset).
@@ -377,6 +452,7 @@ def filtered_events(events_settings, site=None):
 # The admin form serializes each block's content as a small block of text
 # with one item per line and ``|`` separating fields. These helpers do the
 # round-trip so the editor is friendly for non-technical users.
+
 
 def _parse_lines_pipe(text, fields):
     """Parse "a | b | c" lines into a list of dicts keyed by `fields`.
@@ -417,28 +493,42 @@ def parse_features(form):
         except (TypeError, ValueError):
             continue
         title = (form.get(f"feature_card_{i}_title") or "").strip()
-        body  = (form.get(f"feature_card_{i}_body")  or "").strip()
-        icon  = (form.get(f"feature_card_{i}_icon")  or "").strip()
+        body = (form.get(f"feature_card_{i}_body") or "").strip()
+        icon = (form.get(f"feature_card_{i}_icon") or "").strip()
         if not (title or body or icon):
             continue
-        items.append({
-            "icon":            icon,
-            "icon_color":      (form.get(f"feature_card_{i}_icon_color") or "").strip(),
-            "icon_size":       (form.get(f"feature_card_{i}_icon_size")  or "").strip(),
-            "title":           title,
-            "body":            body,
-            "href":            (form.get(f"feature_card_{i}_href") or "").strip(),
-            "open_in_new_tab": form.get(f"feature_card_{i}_new_tab") == "1",
-        })
+        items.append(
+            {
+                "icon": icon,
+                "icon_color": (form.get(f"feature_card_{i}_icon_color") or "").strip(),
+                "icon_size": (form.get(f"feature_card_{i}_icon_size") or "").strip(),
+                "title": title,
+                "body": body,
+                "href": (form.get(f"feature_card_{i}_href") or "").strip(),
+                "open_in_new_tab": form.get(f"feature_card_{i}_new_tab") == "1",
+            }
+        )
         if len(items) >= FEATURES_MAX_CARDS:
             break
     return {"heading": heading, "subheading": subheading, "items": items}
 
 
-def parse_stats(text):        return _parse_lines_pipe(text, ["num", "label"])
-def format_stats(items):      return _format_lines_pipe(items, ["num", "label"])
-def parse_testimonials(text): return _parse_lines_pipe(text, ["quote", "attribution"])
-def format_testimonials(items): return _format_lines_pipe(items, ["quote", "attribution"])
+def parse_stats(text):
+    return _parse_lines_pipe(text, ["num", "label"])
+
+
+def format_stats(items):
+    return _format_lines_pipe(items, ["num", "label"])
+
+
+def parse_testimonials(text):
+    return _parse_lines_pipe(text, ["quote", "attribution"])
+
+
+def format_testimonials(items):
+    return _format_lines_pipe(items, ["quote", "attribution"])
+
+
 FAQ_MAX_ITEMS = 20
 
 
@@ -455,8 +545,8 @@ def parse_faq(form):
         except (TypeError, ValueError):
             continue
         question = (form.get(f"faq_item_{i}_question") or "").strip()
-        answer   = (form.get(f"faq_item_{i}_answer")   or "").strip()
-        icon     = (form.get(f"faq_item_{i}_icon")     or "").strip()
+        answer = (form.get(f"faq_item_{i}_answer") or "").strip()
+        icon = (form.get(f"faq_item_{i}_icon") or "").strip()
         if not (question or answer):
             continue
         raw_size = (form.get(f"faq_item_{i}_icon_size") or "").strip()
@@ -465,18 +555,29 @@ def parse_faq(form):
         except (TypeError, ValueError):
             size_int = 0
         size = str(size_int) if 12 <= size_int <= 200 else ""
-        items.append({
-            "question":  question,
-            "answer":    answer,
-            "icon":      icon,
-            "icon_size": size,
-        })
+        items.append(
+            {
+                "question": question,
+                "answer": answer,
+                "icon": icon,
+                "icon_size": size,
+            }
+        )
         if len(items) >= FAQ_MAX_ITEMS:
             break
     return items
-def format_faq(items):        return _format_lines_pipe(items, ["question", "answer"])
-def parse_quick_links(text):  return _parse_lines_pipe(text, ["icon", "title", "body", "href"])
-def format_quick_links(items): return _format_lines_pipe(items, ["icon", "title", "body", "href"])
+
+
+def format_faq(items):
+    return _format_lines_pipe(items, ["question", "answer"])
+
+
+def parse_quick_links(text):
+    return _parse_lines_pipe(text, ["icon", "title", "body", "href"])
+
+
+def format_quick_links(items):
+    return _format_lines_pipe(items, ["icon", "title", "body", "href"])
 
 
 def parse_inclusion(form):
@@ -501,15 +602,15 @@ def parse_inclusion(form):
         size_int = 0
     size = str(size_int) if 12 <= size_int <= 200 else ""
     return {
-        "heading":    (form.get("inclusion_heading") or "").strip(),
-        "body":       (form.get("inclusion_body") or "").strip(),
-        "tags":       tags,
-        "icon":       (form.get("inclusion_icon") or "").strip(),
+        "heading": (form.get("inclusion_heading") or "").strip(),
+        "body": (form.get("inclusion_body") or "").strip(),
+        "tags": tags,
+        "icon": (form.get("inclusion_icon") or "").strip(),
         "icon_color": color,
-        "icon_size":  size,
+        "icon_size": size,
         "link_label": (form.get("inclusion_link_label") or "").strip(),
-        "link_url":   (form.get("inclusion_link_url") or "").strip(),
-        "alignment":  align,
+        "link_url": (form.get("inclusion_link_url") or "").strip(),
+        "alignment": align,
     }
 
 
@@ -517,12 +618,12 @@ def parse_cta(form):
     """CTA is a flat object — read the six discrete fields directly from
     the request form rather than a single textarea."""
     return {
-        "heading":         (form.get("block_cta_heading") or "").strip(),
-        "body":            (form.get("block_cta_body") or "").strip(),
-        "primary_label":   (form.get("block_cta_primary_label") or "").strip(),
-        "primary_url":     (form.get("block_cta_primary_url") or "").strip(),
+        "heading": (form.get("block_cta_heading") or "").strip(),
+        "body": (form.get("block_cta_body") or "").strip(),
+        "primary_label": (form.get("block_cta_primary_label") or "").strip(),
+        "primary_url": (form.get("block_cta_primary_url") or "").strip(),
         "secondary_label": (form.get("block_cta_secondary_label") or "").strip(),
-        "secondary_url":   (form.get("block_cta_secondary_url") or "").strip(),
+        "secondary_url": (form.get("block_cta_secondary_url") or "").strip(),
     }
 
 
@@ -554,27 +655,31 @@ FOOTER_DEFAULTS = {
         # Brand modal on the Footer admin. When neither file is present,
         # the brand block falls back to the text site name.
         "logo_source": "header",
-        "logo_width":  180,
-        "tagline":     "",
+        "logo_width": 180,
+        "tagline": "",
     },
     "columns": [
-        {"title": "Fellowship",
-         "links": [
-             {"label": "Meetings",      "url": "#meetings",      "open_in_new_tab": False},
-             {"label": "About us",      "url": "#about",         "open_in_new_tab": False},
-             {"label": "Get help",      "url": "#contact",       "open_in_new_tab": False},
-         ]},
-        {"title": "Resources",
-         "links": [
-             {"label": "Helpline",      "url": "tel:+18556384373", "open_in_new_tab": False},
-             {"label": "Find a meeting", "url": "/meetings",      "open_in_new_tab": False},
-             {"label": "Sign in",        "url": "/tspro/auth/login", "open_in_new_tab": False},
-         ]},
+        {
+            "title": "Fellowship",
+            "links": [
+                {"label": "Meetings", "url": "#meetings", "open_in_new_tab": False},
+                {"label": "About us", "url": "#about", "open_in_new_tab": False},
+                {"label": "Get help", "url": "#contact", "open_in_new_tab": False},
+            ],
+        },
+        {
+            "title": "Resources",
+            "links": [
+                {"label": "Helpline", "url": "tel:+18556384373", "open_in_new_tab": False},
+                {"label": "Find a meeting", "url": "/meetings", "open_in_new_tab": False},
+                {"label": "Sign in", "url": "/tspro/auth/login", "open_in_new_tab": False},
+            ],
+        },
     ],
     "social": [],
     "secondary_nav": [
         {"label": "Privacy", "url": "#"},
-        {"label": "Terms",   "url": "#"},
+        {"label": "Terms", "url": "#"},
     ],
     "copyright": "© {year} {site_name}. All rights reserved.",
     # Block-specific content for the meeting_locations footer block —
@@ -587,32 +692,44 @@ FOOTER_DEFAULTS = {
         # (the manually-authored custom entries below).
         "predefined_ids": [],
         "items": [
-            {"name": "TRIANGLE CLUB",
-             "address": "1638 R St NW\nWashington, DC 20009",
-             "note": "with the \"red door\"",
-             "url": "https://triangleclub.org/"},
-            {"name": "DUPONT CIRCLE CLUB",
-             "address": "1623 Connecticut Avenue, NW\nWashington, DC 20009",
-             "note": "second floor",
-             "url": "http://www.dupontcircleclub.org/"},
-            {"name": "EMMANUEL EPISCOPAL CHURCH",
-             "address": "811 Cathedral Street\nBaltimore, MD 21201",
-             "note": "enter on W. Read Street",
-             "url": ""},
-            {"name": "IN OTHER CITIES",
-             "address": "World-wide CMA meeting search",
-             "note": "crystalmeth.org →",
-             "url": "https://www.crystalmeth.org/"},
+            {
+                "name": "TRIANGLE CLUB",
+                "address": "1638 R St NW\nWashington, DC 20009",
+                "note": 'with the "red door"',
+                "url": "https://triangleclub.org/",
+            },
+            {
+                "name": "DUPONT CIRCLE CLUB",
+                "address": "1623 Connecticut Avenue, NW\nWashington, DC 20009",
+                "note": "second floor",
+                "url": "http://www.dupontcircleclub.org/",
+            },
+            {
+                "name": "EMMANUEL EPISCOPAL CHURCH",
+                "address": "811 Cathedral Street\nBaltimore, MD 21201",
+                "note": "enter on W. Read Street",
+                "url": "",
+            },
+            {
+                "name": "IN OTHER CITIES",
+                "address": "World-wide CMA meeting search",
+                "note": "crystalmeth.org →",
+                "url": "https://www.crystalmeth.org/",
+            },
         ],
     },
     # Block-specific content for the contact_section footer block —
     # rendered as a 2-pane row of contact panels.
     "contact_section": {
         "panes": [
-            {"heading": "Contact Us",
-             "body":    "For general inquiries, [contact us](https://www.crystalmeth.org/contact-help/)."},
-            {"heading": "Meetings",
-             "body":    "We have in-person, online and hybrid meetings 7 days a week. See our [Meetings page](#meetings) for more information."},
+            {
+                "heading": "Contact Us",
+                "body": "For general inquiries, [contact us](https://www.crystalmeth.org/contact-help/).",
+            },
+            {
+                "heading": "Meetings",
+                "body": "We have in-person, online and hybrid meetings 7 days a week. See our [Meetings page](#meetings) for more information.",
+            },
         ],
     },
     # Background generator — mirrors the hero's full menu (solid /
@@ -622,25 +739,25 @@ FOOTER_DEFAULTS = {
     # JS effects (blob animation, particle canvas, sinewave gradient).
     # `dynamic` uses the shared dynamic-background library (app/dynbg.py).
     "bg": {
-        "style":            "solid",   # solid | gradient | frosty | sinewave | dynamic
-        "color":            "",        # solid color OR gradient stop 1
-        "color_2":          "",        # gradient stop 2
-        "gradient_angle":   180,
-        "hue":              225,       # frosty primary hue
-        "hue_2":            170,       # frosty accent hue
-        "blur":             80,        # frosty blob blur (px)
-        "opacity":          45,        # frosty blob opacity (0-100)
-        "randomize":        False,        # frosty: re-randomise hues on load
-        "sinewave_colors":  ["#16c2ba", "#1883d5", "#5a1ce5"],
-        "sinewave_wave":    None,          # None = default wave; dict = stored randomised
+        "style": "solid",  # solid | gradient | frosty | sinewave | dynamic
+        "color": "",  # solid color OR gradient stop 1
+        "color_2": "",  # gradient stop 2
+        "gradient_angle": 180,
+        "hue": 225,  # frosty primary hue
+        "hue_2": 170,  # frosty accent hue
+        "blur": 80,  # frosty blob blur (px)
+        "opacity": 45,  # frosty blob opacity (0-100)
+        "randomize": False,  # frosty: re-randomise hues on load
+        "sinewave_colors": ["#16c2ba", "#1883d5", "#5a1ce5"],
+        "sinewave_wave": None,  # None = default wave; dict = stored randomised
         "sinewave_randomize_colors": False,  # re-pick palette on every page load
-        "sinewave_randomize_wave":   False,  # re-pick wave shape on every page load
-        "dynamic_key":      None,          # dynbg CATALOG key
-        "dynbg_config":     None,          # dynbg config JSON (dynbg.encode_config)
+        "sinewave_randomize_wave": False,  # re-pick wave shape on every page load
+        "dynamic_key": None,  # dynbg CATALOG key
+        "dynbg_config": None,  # dynbg config JSON (dynbg.encode_config)
         "particle_enabled": False,
-        "particle_effect":  "stars",
-        "particle_speed":   100,
-        "particle_size":    100,
+        "particle_effect": "stars",
+        "particle_speed": 100,
+        "particle_size": 100,
     },
 }
 
@@ -655,7 +772,7 @@ def _coerce_footer_link(it, with_new_tab=True):
     if not isinstance(it, dict):
         return out
     out["label"] = (it.get("label") or "").strip()
-    out["url"]   = (it.get("url")   or "").strip()
+    out["url"] = (it.get("url") or "").strip()
     if with_new_tab:
         out["open_in_new_tab"] = bool(it.get("open_in_new_tab"))
     return out
@@ -674,9 +791,9 @@ def _coerce_footer_social(s):
     if not isinstance(s, dict):
         s = {}
     return {
-        "icon":  (s.get("icon")  or "").strip(),
+        "icon": (s.get("icon") or "").strip(),
         "label": (s.get("label") or "").strip(),
-        "url":   (s.get("url")   or "").strip(),
+        "url": (s.get("url") or "").strip(),
     }
 
 
@@ -693,18 +810,18 @@ def _coerce_footer_location(it):
     if not website_url:
         website_url = (it.get("url") or "").strip()
     return {
-        "name":        (it.get("name") or "").strip(),
-        "street":      (it.get("street") or "").strip(),
-        "city":        (it.get("city") or "").strip(),
-        "state":       (it.get("state") or "").strip(),
-        "zip_code":    (it.get("zip_code") or "").strip(),
+        "name": (it.get("name") or "").strip(),
+        "street": (it.get("street") or "").strip(),
+        "city": (it.get("city") or "").strip(),
+        "state": (it.get("state") or "").strip(),
+        "zip_code": (it.get("zip_code") or "").strip(),
         # Legacy single-line address — kept for rows that pre-date the
         # split fields. Render-side falls back to it via address_lines.
-        "address":     (it.get("address") or "").strip(),
-        "note":        (it.get("note") or "").strip(),
-        "maps_url":    (it.get("maps_url") or "").strip(),
+        "address": (it.get("address") or "").strip(),
+        "note": (it.get("note") or "").strip(),
+        "maps_url": (it.get("maps_url") or "").strip(),
         "website_url": website_url,
-        "icon":        (it.get("icon") or "").strip(),
+        "icon": (it.get("icon") or "").strip(),
     }
 
 
@@ -713,7 +830,7 @@ def _coerce_footer_contact_pane(it):
         it = {}
     return {
         "heading": (it.get("heading") or "").strip(),
-        "body":    (it.get("body") or "").strip(),
+        "body": (it.get("body") or "").strip(),
     }
 
 
@@ -733,8 +850,8 @@ def _normalize_footer(stored):
     logo_width = max(40, min(logo_width, 600))
     brand = {
         "logo_source": logo_source,
-        "logo_width":  logo_width,
-        "tagline":     (brand_in.get("tagline") or "").strip(),
+        "logo_width": logo_width,
+        "tagline": (brand_in.get("tagline") or "").strip(),
     }
     cols_in = stored.get("columns")
     if isinstance(cols_in, list):
@@ -768,17 +885,21 @@ def _normalize_footer(stored):
                 except (TypeError, ValueError):
                     continue
                 if n > 0 and n not in seen:
-                    seen.add(n); predefined_ids.append(n)
+                    seen.add(n)
+                    predefined_ids.append(n)
         meeting_locations = {
-            "heading": (locs_in.get("heading") or "").strip() or FOOTER_DEFAULTS["meeting_locations"]["heading"],
+            "heading": (locs_in.get("heading") or "").strip()
+            or FOOTER_DEFAULTS["meeting_locations"]["heading"],
             "predefined_ids": predefined_ids,
-            "items":   loc_items,
+            "items": loc_items,
         }
     else:
         d = FOOTER_DEFAULTS["meeting_locations"]
-        meeting_locations = {"heading": d["heading"],
-                             "predefined_ids": list(d.get("predefined_ids") or []),
-                             "items": [dict(i) for i in d["items"]]}
+        meeting_locations = {
+            "heading": d["heading"],
+            "predefined_ids": list(d.get("predefined_ids") or []),
+            "items": [dict(i) for i in d["items"]],
+        }
     # Contact section block content
     cs_in = stored.get("contact_section") if isinstance(stored.get("contact_section"), dict) else None
     if cs_in:
@@ -845,8 +966,8 @@ def _normalize_footer_bg(stored):
             sw_wave = {
                 "f1Mul": max(0.1, min(float(raw_wave.get("f1Mul", 1.0)), 6.0)),
                 "f2Mul": max(0.1, min(float(raw_wave.get("f2Mul", 2.3)), 8.0)),
-                "amp1":  max(0.0, min(float(raw_wave.get("amp1",  0.18)), 0.5)),
-                "amp2":  max(0.0, min(float(raw_wave.get("amp2",  0.09)), 0.4)),
+                "amp1": max(0.0, min(float(raw_wave.get("amp1", 0.18)), 0.5)),
+                "amp2": max(0.0, min(float(raw_wave.get("amp2", 0.09)), 0.4)),
                 "phase": float(raw_wave.get("phase", 1.2)) % (2 * 3.141592653589793),
             }
         except (TypeError, ValueError):
@@ -854,6 +975,7 @@ def _normalize_footer_bg(stored):
     # Dynamic background: a catalog key plus the picker's config, kept as
     # the JSON string every other dynbg surface stores.
     from . import dynbg as _dynbg
+
     dyn_cfg = stored.get("dynbg_config")
     if isinstance(dyn_cfg, dict):
         dyn_cfg = json.dumps(dyn_cfg) if dyn_cfg else None
@@ -865,33 +987,33 @@ def _normalize_footer_bg(stored):
     else:
         dyn_cfg = None
     return {
-        "style":            style,
-        "color":            _coerce_hex(stored.get("color")),
-        "color_2":          _coerce_hex(stored.get("color_2")),
-        "gradient_angle":   _coerce_int(stored.get("gradient_angle"), 0, 360, d["gradient_angle"]),
-        "hue":              _coerce_int(stored.get("hue"),    0, 360, d["hue"]),
-        "hue_2":            _coerce_int(stored.get("hue_2"),  0, 360, d["hue_2"]),
-        "blur":             _coerce_int(stored.get("blur"),   0, 200, d["blur"]),
-        "opacity":          _coerce_int(stored.get("opacity"), 0, 100, d["opacity"]),
-        "randomize":        bool(stored.get("randomize")),
-        "sinewave_colors":  sw_colors,
-        "sinewave_wave":    sw_wave,
+        "style": style,
+        "color": _coerce_hex(stored.get("color")),
+        "color_2": _coerce_hex(stored.get("color_2")),
+        "gradient_angle": _coerce_int(stored.get("gradient_angle"), 0, 360, d["gradient_angle"]),
+        "hue": _coerce_int(stored.get("hue"), 0, 360, d["hue"]),
+        "hue_2": _coerce_int(stored.get("hue_2"), 0, 360, d["hue_2"]),
+        "blur": _coerce_int(stored.get("blur"), 0, 200, d["blur"]),
+        "opacity": _coerce_int(stored.get("opacity"), 0, 100, d["opacity"]),
+        "randomize": bool(stored.get("randomize")),
+        "sinewave_colors": sw_colors,
+        "sinewave_wave": sw_wave,
         # Independent per-load randomise flags. Legacy
         # `sinewave_randomize` (single combined toggle) is honoured as a
         # fallback so existing rows don't lose their setting on first
         # read after the schema split.
         "sinewave_randomize_colors": bool(
-            stored.get("sinewave_randomize_colors",
-                       stored.get("sinewave_randomize", False))),
+            stored.get("sinewave_randomize_colors", stored.get("sinewave_randomize", False))
+        ),
         "sinewave_randomize_wave": bool(
-            stored.get("sinewave_randomize_wave",
-                       stored.get("sinewave_randomize", False))),
-        "dynamic_key":      _dynbg.normalize(stored.get("dynamic_key")),
-        "dynbg_config":     dyn_cfg,
+            stored.get("sinewave_randomize_wave", stored.get("sinewave_randomize", False))
+        ),
+        "dynamic_key": _dynbg.normalize(stored.get("dynamic_key")),
+        "dynbg_config": dyn_cfg,
         "particle_enabled": bool(stored.get("particle_enabled")),
-        "particle_effect":  (stored.get("particle_effect") or d["particle_effect"]).strip(),
-        "particle_speed":   _coerce_int(stored.get("particle_speed"), 10, 400, d["particle_speed"]),
-        "particle_size":    _coerce_int(stored.get("particle_size"),  10, 400, d["particle_size"]),
+        "particle_effect": (stored.get("particle_effect") or d["particle_effect"]).strip(),
+        "particle_speed": _coerce_int(stored.get("particle_speed"), 10, 400, d["particle_speed"]),
+        "particle_size": _coerce_int(stored.get("particle_size"), 10, 400, d["particle_size"]),
     }
 
 
@@ -927,12 +1049,20 @@ def footer_content(site):
 # ---------------------------------------------------------------------------
 
 # Default order footer blocks land in when migrating a legacy footer.
-FOOTER_BLOCK_ORDER = ("brand", "link_columns", "social_row", "secondary_nav",
-                      "meeting_locations", "contact_section", "copyright")
+FOOTER_BLOCK_ORDER = (
+    "brand",
+    "link_columns",
+    "social_row",
+    "secondary_nav",
+    "meeting_locations",
+    "contact_section",
+    "copyright",
+)
 
 
 def _footer_uid():
     import uuid as _uuid
+
     return _uuid.uuid4().hex[:8]
 
 
@@ -942,8 +1072,7 @@ def _footer_block_data_from_content(block_type, content):
     if block_type == "brand":
         return dict(content["brand"])
     if block_type == "link_columns":
-        return {"columns": [dict(c, links=list(c.get("links") or []))
-                            for c in content["columns"]]}
+        return {"columns": [dict(c, links=list(c.get("links") or [])) for c in content["columns"]]}
     if block_type == "social_row":
         return {"items": [dict(s) for s in content["social"]]}
     if block_type == "secondary_nav":
@@ -952,9 +1081,11 @@ def _footer_block_data_from_content(block_type, content):
         return {"text": content["copyright"]}
     if block_type == "meeting_locations":
         ml = content["meeting_locations"]
-        return {"heading": ml["heading"],
-                "predefined_ids": list(ml.get("predefined_ids") or []),
-                "items": [dict(i) for i in ml.get("items") or []]}
+        return {
+            "heading": ml["heading"],
+            "predefined_ids": list(ml.get("predefined_ids") or []),
+            "items": [dict(i) for i in ml.get("items") or []],
+        }
     if block_type == "contact_section":
         return {"panes": [dict(p) for p in content["contact_section"].get("panes") or []]}
     # Static / chrome-only blocks carry no editable content.
@@ -968,8 +1099,7 @@ def footer_blocks_from_content(content, *, order=FOOTER_BLOCK_ORDER):
     content = _normalize_footer(content if isinstance(content, dict) else {})
     blocks = []
     for t in order:
-        blocks.append({"id": _footer_uid(), "type": t,
-                       "data": _footer_block_data_from_content(t, content)})
+        blocks.append({"id": _footer_uid(), "type": t, "data": _footer_block_data_from_content(t, content)})
     return [{"id": _footer_uid(), "title": "", "blocks": blocks}]
 
 
@@ -977,19 +1107,19 @@ def _iter_footer_blocks(sections):
     """Yield every leaf block dict across a footer sections list,
     descending into multi-column ``container`` blocks (which carry their
     columns as ``data.columns`` = list of block-lists)."""
-    for sec in (sections or []):
+    for sec in sections or []:
         if not isinstance(sec, dict):
             continue
-        for b in (sec.get("blocks") or []):
+        for b in sec.get("blocks") or []:
             if not isinstance(b, dict):
                 continue
             if b.get("type") == "container":
                 d = b.get("data") or {}
-                for col in (d.get("columns") or []):
-                    for inner in (col or []):
+                for col in d.get("columns") or []:
+                    for inner in col or []:
                         if isinstance(inner, dict):
                             yield inner
-                for inner in (d.get("blocks") or []):  # legacy flat form
+                for inner in d.get("blocks") or []:  # legacy flat form
                     if isinstance(inner, dict):
                         yield inner
             else:
@@ -998,8 +1128,11 @@ def _iter_footer_blocks(sections):
 
 def _footer_block(block_type, content):
     """One footer block dict ({id, type, data})."""
-    return {"id": _footer_uid(), "type": block_type,
-            "data": _footer_block_data_from_content(block_type, content)}
+    return {
+        "id": _footer_uid(),
+        "type": block_type,
+        "data": _footer_block_data_from_content(block_type, content),
+    }
 
 
 def footer_layout_to_blocks(layout_rows, content):
@@ -1012,7 +1145,7 @@ def footer_layout_to_blocks(layout_rows, content):
     section: ``[{id, title:'', blocks:[…]}]``."""
     content = _normalize_footer(content if isinstance(content, dict) else {})
     out_blocks = []
-    for row in (layout_rows or []):
+    for row in layout_rows or []:
         if not isinstance(row, dict):
             continue
         cols = row.get("columns") or []
@@ -1030,11 +1163,13 @@ def footer_layout_to_blocks(layout_rows, content):
                 out_blocks.append(_footer_block(b.get("type"), content))
             continue
         # Multi-column row → a container with explicit columns.
-        col_blocks = [[_footer_block(b.get("type"), content)
-                       for b in (col or []) if isinstance(b, dict)]
-                      for col in cols]
-        out_blocks.append({"id": _footer_uid(), "type": "container",
-                           "data": {"cols": len(cols), "columns": col_blocks}})
+        col_blocks = [
+            [_footer_block(b.get("type"), content) for b in (col or []) if isinstance(b, dict)]
+            for col in cols
+        ]
+        out_blocks.append(
+            {"id": _footer_uid(), "type": "container", "data": {"cols": len(cols), "columns": col_blocks}}
+        )
     return [{"id": _footer_uid(), "title": "", "blocks": out_blocks}]
 
 
@@ -1045,10 +1180,10 @@ def footer_blocks_to_layout_rows(sections):
     Each top-level non-container block → a 1-column row; each container →
     a multi-column row preserving its columns."""
     rows = []
-    for sec in (sections or []):
+    for sec in sections or []:
         if not isinstance(sec, dict):
             continue
-        for b in (sec.get("blocks") or []):
+        for b in sec.get("blocks") or []:
             if not isinstance(b, dict):
                 continue
             if b.get("type") == "container":
@@ -1056,14 +1191,13 @@ def footer_blocks_to_layout_rows(sections):
                 cols = d.get("columns")
                 if not cols and d.get("blocks"):
                     cols = [d.get("blocks")]
-                columns = [[{"type": inner.get("type")}
-                            for inner in (col or []) if isinstance(inner, dict)]
-                           for col in (cols or [])]
-                rows.append({"type": "row", "cols": max(1, len(columns)),
-                             "columns": columns})
+                columns = [
+                    [{"type": inner.get("type")} for inner in (col or []) if isinstance(inner, dict)]
+                    for col in (cols or [])
+                ]
+                rows.append({"type": "row", "cols": max(1, len(columns)), "columns": columns})
             else:
-                rows.append({"type": "row", "cols": 1,
-                             "columns": [[{"type": b.get("type")}]]})
+                rows.append({"type": "row", "cols": 1, "columns": [[{"type": b.get("type")}]]})
     return rows
 
 
@@ -1098,9 +1232,9 @@ def footer_content_from_blocks(sections, *, base=None):
     return _normalize_footer(content)
 
 
-FOOTER_MAX_COLUMNS  = 6
-FOOTER_MAX_LINKS    = 12
-FOOTER_MAX_SOCIAL   = 10
+FOOTER_MAX_COLUMNS = 6
+FOOTER_MAX_LINKS = 12
+FOOTER_MAX_SOCIAL = 10
 FOOTER_MAX_SECONDARY = 8
 FOOTER_MAX_LOCATIONS = 12
 FOOTER_MAX_CONTACT_PANES = 4
@@ -1130,6 +1264,7 @@ def parse_footer_bg(form):
         if sw_raw:
             try:
                 import json as _json_local
+
                 parsed = _json_local.loads(sw_raw)
                 if isinstance(parsed, list):
                     sw_list = [str(c) for c in parsed]
@@ -1143,6 +1278,7 @@ def parse_footer_bg(form):
     if raw_wave:
         try:
             import json as _json_local
+
             parsed_wave = _json_local.loads(raw_wave)
             if isinstance(parsed_wave, dict):
                 sw_wave = parsed_wave
@@ -1158,25 +1294,27 @@ def parse_footer_bg(form):
         _color = ""
     else:
         _color = form.get("footer_bg_color")
-    return _normalize_footer_bg({
-        "style":            form.get("footer_bg_style"),
-        "color":            _color,
-        "color_2":          form.get("footer_bg_color_2"),
-        "gradient_angle":   form.get("footer_bg_gradient_angle"),
-        "hue":              form.get("footer_bg_hue"),
-        "hue_2":            form.get("footer_bg_hue_2"),
-        "blur":             form.get("footer_bg_blur"),
-        "opacity":          form.get("footer_bg_opacity"),
-        "randomize":        form.get("footer_bg_randomize") == "1",
-        "sinewave_colors":  sw_list,
-        "sinewave_wave":    sw_wave,
-        "sinewave_randomize_colors": form.get("footer_bg_sinewave_randomize_colors") == "1",
-        "sinewave_randomize_wave":   form.get("footer_bg_sinewave_randomize_wave") == "1",
-        "particle_enabled": form.get("footer_bg_particle_enabled") == "1",
-        "particle_effect":  form.get("footer_bg_particle_effect"),
-        "particle_speed":   form.get("footer_bg_particle_speed"),
-        "particle_size":    form.get("footer_bg_particle_size"),
-    })
+    return _normalize_footer_bg(
+        {
+            "style": form.get("footer_bg_style"),
+            "color": _color,
+            "color_2": form.get("footer_bg_color_2"),
+            "gradient_angle": form.get("footer_bg_gradient_angle"),
+            "hue": form.get("footer_bg_hue"),
+            "hue_2": form.get("footer_bg_hue_2"),
+            "blur": form.get("footer_bg_blur"),
+            "opacity": form.get("footer_bg_opacity"),
+            "randomize": form.get("footer_bg_randomize") == "1",
+            "sinewave_colors": sw_list,
+            "sinewave_wave": sw_wave,
+            "sinewave_randomize_colors": form.get("footer_bg_sinewave_randomize_colors") == "1",
+            "sinewave_randomize_wave": form.get("footer_bg_sinewave_randomize_wave") == "1",
+            "particle_enabled": form.get("footer_bg_particle_enabled") == "1",
+            "particle_effect": form.get("footer_bg_particle_effect"),
+            "particle_speed": form.get("footer_bg_particle_speed"),
+            "particle_size": form.get("footer_bg_particle_size"),
+        }
+    )
 
 
 def parse_footer(form, existing=None):
@@ -1200,8 +1338,8 @@ def parse_footer(form, existing=None):
         width = max(40, min(width, 600))
         brand = {
             "logo_source": raw_src,
-            "logo_width":  width,
-            "tagline":     (form.get("footer_brand_tagline") or "").strip(),
+            "logo_width": width,
+            "tagline": (form.get("footer_brand_tagline") or "").strip(),
         }
     else:
         brand = existing.get("brand") or dict(FOOTER_DEFAULTS["brand"])
@@ -1224,14 +1362,16 @@ def parse_footer(form, existing=None):
                 except (TypeError, ValueError):
                     continue
                 label = (form.get(f"footer_col_{i}_link_{j}_label") or "").strip()
-                url   = (form.get(f"footer_col_{i}_link_{j}_url")   or "").strip()
+                url = (form.get(f"footer_col_{i}_link_{j}_url") or "").strip()
                 if not (label or url):
                     continue
-                links.append({
-                    "label": label,
-                    "url":   url,
-                    "open_in_new_tab": form.get(f"footer_col_{i}_link_{j}_new_tab") == "1",
-                })
+                links.append(
+                    {
+                        "label": label,
+                        "url": url,
+                        "open_in_new_tab": form.get(f"footer_col_{i}_link_{j}_new_tab") == "1",
+                    }
+                )
                 if len(links) >= FOOTER_MAX_LINKS:
                     break
             if not (title or links):
@@ -1250,9 +1390,9 @@ def parse_footer(form, existing=None):
                 i = int(raw_idx)
             except (TypeError, ValueError):
                 continue
-            icon  = (form.get(f"footer_social_{i}_icon")  or "").strip()
+            icon = (form.get(f"footer_social_{i}_icon") or "").strip()
             label = (form.get(f"footer_social_{i}_label") or "").strip()
-            url   = (form.get(f"footer_social_{i}_url")   or "").strip()
+            url = (form.get(f"footer_social_{i}_url") or "").strip()
             if not (icon or url):
                 continue
             social.append({"icon": icon, "label": label, "url": url})
@@ -1270,11 +1410,12 @@ def parse_footer(form, existing=None):
             except (TypeError, ValueError):
                 continue
             label = (form.get(f"footer_nav_{i}_label") or "").strip()
-            url   = (form.get(f"footer_nav_{i}_url")   or "").strip()
+            url = (form.get(f"footer_nav_{i}_url") or "").strip()
             if not (label or url):
                 continue
-            secondary_nav.append({"label": label, "url": url,
-                                  "open_in_new_tab": form.get(f"footer_nav_{i}_new_tab") == "1"})
+            secondary_nav.append(
+                {"label": label, "url": url, "open_in_new_tab": form.get(f"footer_nav_{i}_new_tab") == "1"}
+            )
             if len(secondary_nav) >= FOOTER_MAX_SECONDARY:
                 break
     else:
@@ -1288,31 +1429,46 @@ def parse_footer(form, existing=None):
                 i = int(raw_idx)
             except (TypeError, ValueError):
                 continue
-            name        = (form.get(f"footer_loc_{i}_name")        or "").strip()
-            street      = (form.get(f"footer_loc_{i}_street")      or "").strip()
-            city        = (form.get(f"footer_loc_{i}_city")        or "").strip()
-            state       = (form.get(f"footer_loc_{i}_state")       or "").strip()
-            zip_code    = (form.get(f"footer_loc_{i}_zip_code")    or "").strip()
-            note        = (form.get(f"footer_loc_{i}_note")        or "").strip()
+            name = (form.get(f"footer_loc_{i}_name") or "").strip()
+            street = (form.get(f"footer_loc_{i}_street") or "").strip()
+            city = (form.get(f"footer_loc_{i}_city") or "").strip()
+            state = (form.get(f"footer_loc_{i}_state") or "").strip()
+            zip_code = (form.get(f"footer_loc_{i}_zip_code") or "").strip()
+            note = (form.get(f"footer_loc_{i}_note") or "").strip()
             website_url = (form.get(f"footer_loc_{i}_website_url") or "").strip()
-            maps_url    = (form.get(f"footer_loc_{i}_maps_url")    or "").strip()
-            icon        = (form.get(f"footer_loc_{i}_icon")        or "").strip()
+            maps_url = (form.get(f"footer_loc_{i}_maps_url") or "").strip()
+            icon = (form.get(f"footer_loc_{i}_icon") or "").strip()
             # Sync the legacy `address` column from the split fields so
             # any callers reading `it.address` still see the canonical
             # string. Falls back to a posted `_address` value when the
             # admin form isn't in split-fields mode (legacy saves).
-            csz_line = ", ".join(p for p in [city, " ".join(p for p in [state, zip_code] if p)] if p) \
-                       if (city or state or zip_code) else ""
+            csz_line = (
+                ", ".join(p for p in [city, " ".join(p for p in [state, zip_code] if p)] if p)
+                if (city or state or zip_code)
+                else ""
+            )
             address_lines_acc = [p for p in [street, csz_line] if p]
-            address = "\n".join(address_lines_acc) if address_lines_acc \
-                      else (form.get(f"footer_loc_{i}_address") or "").strip()
+            address = (
+                "\n".join(address_lines_acc)
+                if address_lines_acc
+                else (form.get(f"footer_loc_{i}_address") or "").strip()
+            )
             if not (name or street or city or address):
                 continue
-            locations.append({"name": name, "street": street, "city": city,
-                              "state": state, "zip_code": zip_code,
-                              "address": address, "note": note,
-                              "website_url": website_url,
-                              "maps_url": maps_url, "icon": icon})
+            locations.append(
+                {
+                    "name": name,
+                    "street": street,
+                    "city": city,
+                    "state": state,
+                    "zip_code": zip_code,
+                    "address": address,
+                    "note": note,
+                    "website_url": website_url,
+                    "maps_url": maps_url,
+                    "icon": icon,
+                }
+            )
             if len(locations) >= FOOTER_MAX_LOCATIONS:
                 break
         # Predefined Location IDs — checkbox list emits each checked
@@ -1327,19 +1483,22 @@ def parse_footer(form, existing=None):
             except (TypeError, ValueError):
                 continue
             if n > 0 and n not in seen:
-                seen.add(n); predefined_ids.append(n)
+                seen.add(n)
+                predefined_ids.append(n)
             if len(predefined_ids) >= FOOTER_MAX_LOCATIONS:
                 break
         meeting_locations = {
             "heading": (form.get("footer_loc_heading") or "").strip()
-                       or FOOTER_DEFAULTS["meeting_locations"]["heading"],
+            or FOOTER_DEFAULTS["meeting_locations"]["heading"],
             "predefined_ids": predefined_ids,
-            "items":   locations,
+            "items": locations,
         }
     else:
-        meeting_locations = existing.get("meeting_locations") \
-                            or {"heading": FOOTER_DEFAULTS["meeting_locations"]["heading"],
-                                "predefined_ids": [], "items": []}
+        meeting_locations = existing.get("meeting_locations") or {
+            "heading": FOOTER_DEFAULTS["meeting_locations"]["heading"],
+            "predefined_ids": [],
+            "items": [],
+        }
 
     # ── Contact section panes ──
     if "footer_contact_section_present" in form:
@@ -1350,7 +1509,7 @@ def parse_footer(form, existing=None):
             except (TypeError, ValueError):
                 continue
             heading = (form.get(f"footer_contact_{i}_heading") or "").strip()
-            body    = (form.get(f"footer_contact_{i}_body")    or "").strip()
+            body = (form.get(f"footer_contact_{i}_body") or "").strip()
             if not (heading or body):
                 continue
             contact_panes.append({"heading": heading, "body": body})
@@ -1362,8 +1521,7 @@ def parse_footer(form, existing=None):
 
     # ── Copyright ──
     if "footer_copyright_present" in form:
-        copyright_str = (form.get("footer_copyright") or "").strip() \
-                        or FOOTER_DEFAULTS["copyright"]
+        copyright_str = (form.get("footer_copyright") or "").strip() or FOOTER_DEFAULTS["copyright"]
     else:
         copyright_str = existing.get("copyright") or FOOTER_DEFAULTS["copyright"]
 

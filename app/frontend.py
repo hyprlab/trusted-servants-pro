@@ -7,10 +7,13 @@ screen. When the toggle is off, the root URL redirects to the admin login.
 
 Admin pages remain at /tspro/* and the authenticated dashboard is at /tspro/.
 """
+
 import os
-from flask import Blueprint, render_template, redirect, url_for, abort, request, current_app, g
+
+from flask import Blueprint, abort, current_app, g, redirect, render_template, request, url_for
 from flask_login import current_user
-from .models import SiteSetting, Meeting, FrontendNavItem, Post, Story, BlogPost, BlogCategory, BlogTag
+
+from .models import BlogCategory, BlogPost, BlogTag, FrontendNavItem, Meeting, Post, SiteSetting, Story
 
 bp = Blueprint("frontend", __name__)
 
@@ -23,6 +26,7 @@ def _record_visitor_event():
     fully defensive — any failure is swallowed so a flaky write
     can't break the public site."""
     from . import visitor_metrics
+
     if request.environ.get("tspro.mcp_token_id"):
         return  # an agent checking its work (app/mcp.py), not a visitor
     visitor_metrics.record_visit()
@@ -55,13 +59,17 @@ def public_section(title, gate=None):
     to always-on. Decorate BELOW ``@bp.route`` so the endpoint name
     is already bound by the time we record it.
     """
+
     def deco(fn):
-        _PUBLIC_SECTIONS.append({
-            "title": title,
-            "endpoint": "frontend." + fn.__name__,
-            "gate": gate or (lambda _site: True),
-        })
+        _PUBLIC_SECTIONS.append(
+            {
+                "title": title,
+                "endpoint": "frontend." + fn.__name__,
+                "gate": gate or (lambda _site: True),
+            }
+        )
         return fn
+
     return deco
 
 
@@ -127,9 +135,10 @@ FOOTER_PREBUILT_BLOCKS = {
     "classic": ["brand", "link_columns", "copyright", "secondary_nav", "social_row"],
     "minimal": ["copyright", "secondary_nav"],
     "stacked": ["brand", "link_columns", "social_row", "secondary_nav", "copyright"],
-    "mega":    ["brand", "social_row", "link_columns", "copyright", "secondary_nav"],
+    "mega": ["brand", "social_row", "link_columns", "copyright", "secondary_nav"],
 }
 _FOOTER_PREBUILT_PREVIEWS = {k: [{"type": t} for t in v] for k, v in FOOTER_PREBUILT_BLOCKS.items()}
+
 
 def all_footer_layouts():
     """Return a unified list of footer layouts for the picker: hardcoded
@@ -139,18 +148,21 @@ def all_footer_layouts():
     attributes the layout-picker macro reads."""
     import json as _json
     from types import SimpleNamespace
+
     from .models import CustomLayout
+
     out = []
     for t in FOOTER_TEMPLATES:
-        out.append(SimpleNamespace(
-            key=t["key"], name=t["name"], description=t["description"],
-            blocks_json=_json.dumps(_FOOTER_PREBUILT_PREVIEWS.get(t["key"], [])),
-            is_prebuilt=True,
-        ))
-    customs = (CustomLayout.query
-               .filter_by(kind="footer")
-               .order_by(CustomLayout.created_at)
-               .all())
+        out.append(
+            SimpleNamespace(
+                key=t["key"],
+                name=t["name"],
+                description=t["description"],
+                blocks_json=_json.dumps(_FOOTER_PREBUILT_PREVIEWS.get(t["key"], [])),
+                is_prebuilt=True,
+            )
+        )
+    customs = CustomLayout.query.filter_by(kind="footer").order_by(CustomLayout.created_at).all()
     out.extend(customs)
     return out
 
@@ -333,6 +345,7 @@ THEME_STATE_FIELDS = [
 def load_theme_states(site):
     """Parse the per-theme state map; returns {} on missing/invalid JSON."""
     import json as _json
+
     try:
         return _json.loads(site.frontend_theme_states_json or "{}") or {}
     except (ValueError, TypeError):
@@ -341,6 +354,7 @@ def load_theme_states(site):
 
 def save_theme_states(site, states):
     import json as _json
+
     site.frontend_theme_states_json = _json.dumps(states)
 
 
@@ -377,6 +391,7 @@ def reset_theme_state(site, theme_key):
     site.frontend_mega_bg_color_dark = None
     site.frontend_mega_text_color_dark = None
     site.frontend_mega_bg_dynbg_blend = 100
+
 
 HOMEPAGE_TEMPLATES = [
     {
@@ -468,42 +483,50 @@ MEETINGS_LIST_PROTIPS_DEFAULTS = {
     "bg_color": "",
     "items": [
         {
-            "icon": "wifi", "icon_size": "",
+            "icon": "wifi",
+            "icon_size": "",
             "question": "Use a stable internet connection",
             "answer": "Wired Ethernet is best; strong Wi-Fi works too. Avoid joining from a moving vehicle — drop-outs disrupt the flow of the meeting and make it hard for others to hear shares.",
         },
         {
-            "icon": "headphones", "icon_size": "",
+            "icon": "headphones",
+            "icon_size": "",
             "question": "Wear headphones to prevent echo",
             "answer": "When several attendees are in the same room or running speakers + a mic at once, audio loops back into the call as a delayed echo. Headphones (any kind) eliminate it instantly.",
         },
         {
-            "icon": "mic-off", "icon_size": "",
+            "icon": "mic-off",
+            "icon_size": "",
             "question": "Mute when you're not speaking",
             "answer": "Background noise — typing, dogs, traffic, fans — broadcasts to the whole meeting. Most clients show a *push-to-talk* shortcut (hold **Space** in Zoom) so you can quickly speak up without leaving yourself muted.",
         },
         {
-            "icon": "video", "icon_size": "",
+            "icon": "video",
+            "icon_size": "",
             "question": "Turn your camera on if you can",
             "answer": "Faces help the room feel like a meeting instead of a phone call. If your space isn't camera-ready, that's fine — but consider using a plain virtual background or just your name.",
         },
         {
-            "icon": "user", "icon_size": "",
+            "icon": "user",
+            "icon_size": "",
             "question": "Use a recognisable display name",
             "answer": "First name + last initial works well (e.g. *Alex M*). It helps the chair acknowledge you and keeps the participant list scannable for trusted servants on door duty.",
         },
         {
-            "icon": "shield", "icon_size": "",
+            "icon": "shield",
+            "icon_size": "",
             "question": "Don't share Zoom links publicly",
             "answer": "Meeting IDs and passcodes are for fellowship members. Posting them on public social media invites disruption. Share the meeting page URL instead — newcomers can copy the credentials there.",
         },
         {
-            "icon": "clock", "icon_size": "",
+            "icon": "clock",
+            "icon_size": "",
             "question": "Arrive a few minutes early",
             "answer": "The waiting room (when used) opens shortly before the start time. Joining 5 minutes early lets the host admit you, gives you a moment to greet others, and keeps the meeting itself on schedule.",
         },
         {
-            "icon": "help-circle", "icon_size": "",
+            "icon": "help-circle",
+            "icon_size": "",
             "question": "Having technical trouble?",
             "answer": "Try leaving and rejoining the meeting first — it resolves most audio/video issues. If you can't get in at all, check the meeting page for an updated Zoom link or reach out via the contact info on the home page.",
         },
@@ -518,8 +541,12 @@ def meetings_list_sidebar_links_resolved(site):
     Empty / missing JSON returns an empty list — the public template
     skips the divider + section entirely when the list is empty."""
     import json as _json
-    raw = (site.frontend_meetings_list_sidebar_links_json
-           if site and site.frontend_meetings_list_sidebar_links_json else None)
+
+    raw = (
+        site.frontend_meetings_list_sidebar_links_json
+        if site and site.frontend_meetings_list_sidebar_links_json
+        else None
+    )
     if not raw:
         return []
     try:
@@ -539,12 +566,14 @@ def meetings_list_sidebar_links_resolved(site):
         link_type = (raw_item.get("link_type") or "internal").strip().lower()
         if link_type not in ("internal", "external"):
             link_type = "internal"
-        out.append({
-            "label":            label[:200],
-            "url":              url[:600],
-            "link_type":        link_type,
-            "open_in_new_tab":  bool(raw_item.get("open_in_new_tab")),
-        })
+        out.append(
+            {
+                "label": label[:200],
+                "url": url[:600],
+                "link_type": link_type,
+                "open_in_new_tab": bool(raw_item.get("open_in_new_tab")),
+            }
+        )
     return out
 
 
@@ -555,10 +584,16 @@ def meetings_list_protips_resolved(site):
     bg_color, items[]. Items each carry: icon, icon_size, question,
     answer. Empty / unparseable JSON falls back wholesale to defaults."""
     import json as _json
-    out = {**MEETINGS_LIST_PROTIPS_DEFAULTS,
-           "items": [dict(it) for it in MEETINGS_LIST_PROTIPS_DEFAULTS["items"]]}
-    raw = (site.frontend_meetings_list_protips_json
-           if site and site.frontend_meetings_list_protips_json else None)
+
+    out = {
+        **MEETINGS_LIST_PROTIPS_DEFAULTS,
+        "items": [dict(it) for it in MEETINGS_LIST_PROTIPS_DEFAULTS["items"]],
+    }
+    raw = (
+        site.frontend_meetings_list_protips_json
+        if site and site.frontend_meetings_list_protips_json
+        else None
+    )
     if not raw:
         return out
     try:
@@ -585,12 +620,14 @@ def meetings_list_protips_resolved(site):
                 continue
             ic = (raw_item.get("icon") or "").strip()
             ic_size = str(raw_item.get("icon_size") or "").strip()
-            items.append({
-                "question":  q,
-                "answer":    a,
-                "icon":      ic,
-                "icon_size": ic_size,
-            })
+            items.append(
+                {
+                    "question": q,
+                    "answer": a,
+                    "icon": ic,
+                    "icon_size": ic_size,
+                }
+            )
         out["items"] = items
     return out
 
@@ -997,27 +1034,52 @@ def _template_meta(templates, key):
 # ---------------------------------------------------------------------------
 
 import re as _re_tpl
+
 _HEX_RE_TPL = _re_tpl.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
 
 # Typography settings every page template offers besides font and size:
 # setting -> (CSS variable, [(stored key, label, CSS value)]). The rules
 # that apply them to any layout are under "Per-template typography" in
 # frontend.css.
-_TPL_WEIGHTS = [("300", "Light", "300"), ("400", "Regular", "400"), ("500", "Medium", "500"),
-                ("600", "Semibold", "600"), ("700", "Bold", "700"), ("800", "Extra bold", "800"),
-                ("900", "Black", "900")]
+_TPL_WEIGHTS = [
+    ("300", "Light", "300"),
+    ("400", "Regular", "400"),
+    ("500", "Medium", "500"),
+    ("600", "Semibold", "600"),
+    ("700", "Bold", "700"),
+    ("800", "Extra bold", "800"),
+    ("900", "Black", "900"),
+]
 TPL_TYPE_CHOICES = {
     "heading_weight": ("--tpl-heading-weight", _TPL_WEIGHTS),
-    "heading_spacing": ("--tpl-heading-spacing", [
-        ("tighter", "Tighter", "-0.03em"), ("tight", "Tight", "-0.015em"), ("normal", "Normal", "0"),
-        ("wide", "Wide", "0.03em"), ("wider", "Wider", "0.08em")]),
-    "heading_case": ("--tpl-heading-case", [("none", "As typed", "none"), ("uppercase", "Uppercase", "uppercase")]),
-    "heading_link_hover": ("--tpl-heading-link-hover", [
-        ("underline", "Underline", "underline"), ("none", "No underline", "none")]),
+    "heading_spacing": (
+        "--tpl-heading-spacing",
+        [
+            ("tighter", "Tighter", "-0.03em"),
+            ("tight", "Tight", "-0.015em"),
+            ("normal", "Normal", "0"),
+            ("wide", "Wide", "0.03em"),
+            ("wider", "Wider", "0.08em"),
+        ],
+    ),
+    "heading_case": (
+        "--tpl-heading-case",
+        [("none", "As typed", "none"), ("uppercase", "Uppercase", "uppercase")],
+    ),
+    "heading_link_hover": (
+        "--tpl-heading-link-hover",
+        [("underline", "Underline", "underline"), ("none", "No underline", "none")],
+    ),
     "body_weight": ("--tpl-body-weight", _TPL_WEIGHTS[:5]),
-    "body_line_height": ("--tpl-body-line", [
-        ("compact", "Compact", "1.4"), ("normal", "Normal", "1.6"), ("relaxed", "Relaxed", "1.8"),
-        ("loose", "Loose", "2")]),
+    "body_line_height": (
+        "--tpl-body-line",
+        [
+            ("compact", "Compact", "1.4"),
+            ("normal", "Normal", "1.6"),
+            ("relaxed", "Relaxed", "1.8"),
+            ("loose", "Loose", "2"),
+        ],
+    ),
 }
 
 
@@ -1030,10 +1092,17 @@ def template_settings(site, kind, key):
     A value of ``0`` means "no override" (the template falls through to its
     own responsive default). Valid range is 0.5–4.0 rem."""
     import json
-    defaults = {"bg": "", "bg_dark": "", "bg_dark_mode": "same",
-                "heading_font": "", "body_font": "",
-                "heading_size": 0.0, "body_size": 0.0,
-                **{k: "" for k in TPL_TYPE_CHOICES}}
+
+    defaults = {
+        "bg": "",
+        "bg_dark": "",
+        "bg_dark_mode": "same",
+        "heading_font": "",
+        "body_font": "",
+        "heading_size": 0.0,
+        "body_size": 0.0,
+        **{k: "" for k in TPL_TYPE_CHOICES},
+    }
     raw = (site.frontend_template_settings_json if site else None) or ""
     if not raw:
         return defaults
@@ -1071,25 +1140,37 @@ def template_settings(site, kind, key):
     # opened the next time with an empty current value because
     # `settings.get('bg_dynamic_key')` always returned None even
     # after the JSON had recorded `aurora-blobs`.
-    for k in ("bg_dynamic_key", "bg_dynbg_overlay", "bg_dynbg_colors",
-              "bg_dynbg_overlay_scope", "bg_dynbg_overlay_size",
-              "bg_dynbg_overlay_intensity", "bg_dynbg_randomize_colors",
-              "bg_dynbg_randomize_positions", "bg_dynbg_animate",
-              "bg_dynbg_tone", "bg_dynbg_modes", "bg_dynbg_knobs",
-              # `bg_dynbg_v` marks a leaf written since the light/dark
-              # rework and `bg_dynbg_pastel_light` is the retired
-              # light-mode wash — the classic-recipe fallback reads both
-              # (see dynbg.render_key / _legacy_mode_from), so they have
-              # to survive this allowlist or every per-template surface
-              # would look un-migrated forever.
-              "bg_dynbg_v", "bg_dynbg_pastel_light",
-              # Classic blog detail rail toggles — present only when
-              # explicitly disabled, so a missing key means "show".
-              "show_related_widget", "show_categories_widget",
-              # Card body preview controls (announcements + events list
-              # templates). Missing keys fall through to the per-list
-              # default in the partial.
-              "card_body_mode", "card_body_max_chars"):
+    for k in (
+        "bg_dynamic_key",
+        "bg_dynbg_overlay",
+        "bg_dynbg_colors",
+        "bg_dynbg_overlay_scope",
+        "bg_dynbg_overlay_size",
+        "bg_dynbg_overlay_intensity",
+        "bg_dynbg_randomize_colors",
+        "bg_dynbg_randomize_positions",
+        "bg_dynbg_animate",
+        "bg_dynbg_tone",
+        "bg_dynbg_modes",
+        "bg_dynbg_knobs",
+        # `bg_dynbg_v` marks a leaf written since the light/dark
+        # rework and `bg_dynbg_pastel_light` is the retired
+        # light-mode wash — the classic-recipe fallback reads both
+        # (see dynbg.render_key / _legacy_mode_from), so they have
+        # to survive this allowlist or every per-template surface
+        # would look un-migrated forever.
+        "bg_dynbg_v",
+        "bg_dynbg_pastel_light",
+        # Classic blog detail rail toggles — present only when
+        # explicitly disabled, so a missing key means "show".
+        "show_related_widget",
+        "show_categories_widget",
+        # Card body preview controls (announcements + events list
+        # templates). Missing keys fall through to the per-list
+        # default in the partial.
+        "card_body_mode",
+        "card_body_max_chars",
+    ):
         if k in leaf:
             out[k] = leaf[k]
     return out
@@ -1119,12 +1200,12 @@ def _fluid_clamp(rem, abs_floor, min_vp=320, max_vp=1200):
         return f"{rem:.2f}rem".rstrip("0").rstrip(".")
     diff_px = (rem - floor) * 16
     span_px = max_vp - min_vp
-    slope_vw = round(diff_px / span_px * 100, 2)        # vw units
+    slope_vw = round(diff_px / span_px * 100, 2)  # vw units
     offset_px = floor * 16 - (diff_px / span_px) * min_vp
     offset_rem = round(offset_px / 16, 3)
-    return (f"clamp({floor:g}rem, "
-            f"calc({offset_rem}rem + {slope_vw}vw), "
-            f"{rem:.2f}rem)".replace(".00rem)", "rem)"))
+    return f"clamp({floor:g}rem, calc({offset_rem}rem + {slope_vw}vw), {rem:.2f}rem)".replace(
+        ".00rem)", "rem)"
+    )
 
 
 def template_css_vars(settings):
@@ -1136,7 +1217,7 @@ def template_css_vars(settings):
     so the admin-chosen rem value behaves as the *desktop* size and shrinks
     on narrow viewports — matching the responsive behavior of each
     template's built-in defaults."""
-    from .design import derive_dark_color
+
     parts = []
     bg = settings.get("bg")
     if bg:
@@ -1169,6 +1250,7 @@ def template_type_vars(settings):
     TPL_TYPE_CHOICES settings. List pages put only this on their outer
     element, since their background comes from the dynamic background."""
     from .fonts import font_stack
+
     parts = []
     if settings.get("heading_font"):
         parts.append(f"--tpl-heading-font: {font_stack(settings['heading_font'])};")
@@ -1233,6 +1315,8 @@ def _accept_matches(rule, file_storage):
     return False
 
 
+from datetime import UTC
+
 from .widths import normalize_width_mode, resolve_width  # noqa: E402
 
 
@@ -1250,7 +1334,9 @@ def _frontend_context(site):
     # of kind="footer" wins (drag-drop creations); otherwise fall back to
     # the hardcoded FOOTER_TEMPLATES prebuilts.
     import json as _json_footer
+
     from .models import CustomLayout as _CL
+
     footer_key = (site.frontend_footer_template if site else None) or "classic"
     footer_blocks = None
     footer_partial = None
@@ -1269,7 +1355,9 @@ def _frontend_context(site):
     # key (covers seeded pre-built presets AND drag-drop creations); fall
     # back to the legacy hardcoded HOMEPAGE_TEMPLATES list.
     import json
+
     from .models import CustomLayout
+
     homepage_key = (site.frontend_homepage_template if site else None) or "classic"
     homepage_blocks = None
     homepage_partial = None
@@ -1288,11 +1376,10 @@ def _frontend_context(site):
         MEGAMENU_TEMPLATES,
         (site.frontend_megamenu_template if site else None) or "recovery-blue",
     )
-    nav_items = (FrontendNavItem.query
-                 .order_by(FrontendNavItem.position, FrontendNavItem.id)
-                 .all())
-    from .blocks import site_blocks, filtered_meetings, filtered_events
-    from .utility_bar import utility_bar_context, current_live_meeting
+    nav_items = FrontendNavItem.query.order_by(FrontendNavItem.position, FrontendNavItem.id).all()
+    from .blocks import filtered_events, filtered_meetings, site_blocks
+    from .utility_bar import current_live_meeting, utility_bar_context
+
     block_content = site_blocks(site)
     meetings_groups = filtered_meetings(block_content.get("_meetings"))
     events_list = filtered_events(block_content.get("_events"), site=site)
@@ -1317,17 +1404,14 @@ def _frontend_context(site):
         "megamenu_template_key": megamenu_tpl["key"],
         "nav_items": nav_items,
         "frontend_title": (site.frontend_title if site else None) or "Trusted Servants",
-        "frontend_tagline": (site.frontend_tagline if site else None)
-            or "A recovery fellowship portal.",
-        "frontend_hero_heading": (site.frontend_hero_heading if site else None)
-            or "You are not alone.",
+        "frontend_tagline": (site.frontend_tagline if site else None) or "A recovery fellowship portal.",
+        "frontend_hero_heading": (site.frontend_hero_heading if site else None) or "You are not alone.",
         "frontend_hero_subheading": (site.frontend_hero_subheading if site else None)
-            or "Find meetings, connect with your community, and take the next step in your recovery journey.",
-        "frontend_about_heading": (site.frontend_about_heading if site else None)
-            or "About the Fellowship",
+        or "Find meetings, connect with your community, and take the next step in your recovery journey.",
+        "frontend_about_heading": (site.frontend_about_heading if site else None) or "About the Fellowship",
         "frontend_about_body": (site.frontend_about_body if site else None) or "",
         "frontend_contact_heading": (site.frontend_contact_heading if site else None)
-            or "Need Help Right Now?",
+        or "Need Help Right Now?",
         "frontend_contact_body": (site.frontend_contact_body if site else None) or "",
     }
 
@@ -1340,10 +1424,8 @@ def _inject_popups():
     table; failures degrade to no popups rather than 500ing the page."""
     try:
         from .models import Popup
-        popups = (Popup.query
-                  .filter_by(is_enabled=True)
-                  .order_by(Popup.id)
-                  .all())
+
+        popups = Popup.query.filter_by(is_enabled=True).order_by(Popup.id).all()
     except Exception:
         popups = []
     return {"popups": popups}
@@ -1357,8 +1439,9 @@ def _inject_cookie_compliance():
     `enabled: False` and the partial renders nothing. Region inference
     runs per-request — never cached and never persisted."""
     try:
-        from .models import SiteSetting, Page
         from . import cookie_compliance as cc
+        from .models import Page, SiteSetting
+
         site = SiteSetting.query.first()
         if not site or not getattr(site, "cookie_compliance_enabled", False):
             return {"cookie_compliance": {"enabled": False}}
@@ -1375,26 +1458,33 @@ def _inject_cookie_compliance():
                 policy_url = "/" + page.slug
         if not policy_url and getattr(site, "cookie_compliance_policy_external_url", None):
             policy_url = site.cookie_compliance_policy_external_url
-        return {"cookie_compliance": {
-            "enabled": True,
-            "mode": effective,
-            "configured_mode": configured,
-            "auto_region": getattr(site, "cookie_compliance_auto_region", True),
-            "position": getattr(site, "cookie_compliance_position", "bottom-bar") or "bottom-bar",
-            "title": getattr(site, "cookie_compliance_title", None) or "We use cookies",
-            "body": getattr(site, "cookie_compliance_body", None) or (
-                "This site uses cookies to function. With your permission "
-                "we also use cookies to understand how the site is used."),
-            "accept_label": getattr(site, "cookie_compliance_accept_label", None) or "Accept",
-            "reject_label": getattr(site, "cookie_compliance_reject_label", None) or (
-                "Reject non-essential" if effective != "notice" else ""),
-            "more_label": getattr(site, "cookie_compliance_more_label", None) or "Privacy policy",
-            "policy_url": policy_url,
-            # 0 is a real setting (a session cookie), so only a missing
-            # value falls back to the default.
-            "remember_days": (365 if getattr(site, "cookie_compliance_remember_days", None) is None
-                              else site.cookie_compliance_remember_days),
-        }}
+        return {
+            "cookie_compliance": {
+                "enabled": True,
+                "mode": effective,
+                "configured_mode": configured,
+                "auto_region": getattr(site, "cookie_compliance_auto_region", True),
+                "position": getattr(site, "cookie_compliance_position", "bottom-bar") or "bottom-bar",
+                "title": getattr(site, "cookie_compliance_title", None) or "We use cookies",
+                "body": getattr(site, "cookie_compliance_body", None)
+                or (
+                    "This site uses cookies to function. With your permission "
+                    "we also use cookies to understand how the site is used."
+                ),
+                "accept_label": getattr(site, "cookie_compliance_accept_label", None) or "Accept",
+                "reject_label": getattr(site, "cookie_compliance_reject_label", None)
+                or ("Reject non-essential" if effective != "notice" else ""),
+                "more_label": getattr(site, "cookie_compliance_more_label", None) or "Privacy policy",
+                "policy_url": policy_url,
+                # 0 is a real setting (a session cookie), so only a missing
+                # value falls back to the default.
+                "remember_days": (
+                    365
+                    if getattr(site, "cookie_compliance_remember_days", None) is None
+                    else site.cookie_compliance_remember_days
+                ),
+            }
+        }
     except Exception:
         return {"cookie_compliance": {"enabled": False}}
 
@@ -1429,6 +1519,7 @@ def _page_og(site, title=None, description=None, image_url=None):
         # with embedded HTML and would otherwise emit angle-bracket
         # garbage to the link preview.
         import re as _re
+
         desc = _re.sub(r"<[^>]+>", " ", desc)
         desc = _re.sub(r"\s+", " ", desc).strip()
         if len(desc) > 280:
@@ -1496,16 +1587,18 @@ def _post_live_clause(site=None):
     ``site`` is optional so callers that already hold the SiteSetting row
     (blocks.py, search.py) can pass it instead of paying for another
     lookup; omitting it falls back to ``_site()`` as before."""
-    from .timezone import now_local_naive
     from sqlalchemy import and_, or_
-    scheduled_ok = or_(Post.published_at.is_(None),
-                       Post.published_at <= now_local_naive(
-                           site if site is not None else _site()))
+
+    from .timezone import now_local_naive
+
+    scheduled_ok = or_(
+        Post.published_at.is_(None),
+        Post.published_at <= now_local_naive(site if site is not None else _site()),
+    )
     # NULL-safe comparisons: `col != 'private'` is NULL (→ excluded) on a
     # NULL row, so legacy rows are spelled out rather than relying on the
     # column default having backfilled them.
-    not_private = or_(Post.public_visibility.is_(None),
-                      Post.public_visibility != "private")
+    not_private = or_(Post.public_visibility.is_(None), Post.public_visibility != "private")
     forced_public = Post.public_visibility == "public"
     return and_(
         Post.is_pending_review.is_(False),
@@ -1530,8 +1623,9 @@ def _post_in_archive(post):
     if post.is_archived:
         return True
     if post.is_event:
-        from .timezone import now_local_naive
         from .models import SiteSetting
+        from .timezone import now_local_naive
+
         ref = post.event_ends_at or post.event_starts_at
         if ref and ref < now_local_naive(SiteSetting.query.first()):
             return True
@@ -1547,6 +1641,7 @@ def _post_url(post):
     if not post:
         return ""
     from .colors import slugify
+
     slug = getattr(post, "public_slug", None) or slugify(post.title or "")
     if not slug:
         return ""
@@ -1567,7 +1662,9 @@ def _render_page(page, site, *, sections=None, preview=False, unsaved=False):
     template shows the preview banner. Page-level settings (background,
     layout, SEO) always come from the saved row.
     """
-    from .builder.legacy import View, load as _load_tree
+    from .builder.legacy import View
+    from .builder.legacy import load as _load_tree
+
     # The content is a tree of elements, or the list of sections pages
     # were saved as before the builder (app/builder/legacy.py); either
     # way `sections` is the old list, which the heading anchors, the
@@ -1579,12 +1676,13 @@ def _render_page(page, site, *, sections=None, preview=False, unsaved=False):
     has_lottie = _sections_have_block_type(sections, "lottie")
     # Per-block data hydration (meetings / events) keyed by block id, so
     # the data-driven blocks stay live in the preview too.
-    from .blocks import filtered_meetings, filtered_events
+    from .blocks import filtered_events, filtered_meetings
+
     pp_meetings_groups_by_id = {}
     pp_events_list_by_id = {}
 
     def _hydrate(blocks):
-        for b in (blocks or []):
+        for b in blocks or []:
             if not isinstance(b, dict):
                 continue
             bid = b.get("id") or ""
@@ -1596,22 +1694,34 @@ def _render_page(page, site, *, sections=None, preview=False, unsaved=False):
                 pp_events_list_by_id[bid] = filtered_events(d, site=site)
             elif t == "container":
                 _hydrate((d or {}).get("blocks") or [])
-    for _sec in (sections or []):
+
+    for _sec in sections or []:
         if isinstance(_sec, dict):
             _hydrate(_sec.get("blocks") or [])
-    og = _page_og(site, title=page.og_title or page.title,
-                  description=page.og_description,
-                  image_url=(url_for("public.public_page_og_image", page_id=page.id, _external=True)
-                             if page.og_image_filename else None))
-    return render_template("frontend/page.html", page=page,
-                           sections=sections, page_view=page_view, toc_items=toc_items,
-                           has_lottie=has_lottie,
-                           pp_meetings_groups_by_id=pp_meetings_groups_by_id,
-                           pp_events_list_by_id=pp_events_list_by_id,
-                           preview_mode=preview,
-                           preview_unsaved=unsaved,
-                           **og,
-                           **_frontend_context(site))
+    og = _page_og(
+        site,
+        title=page.og_title or page.title,
+        description=page.og_description,
+        image_url=(
+            url_for("public.public_page_og_image", page_id=page.id, _external=True)
+            if page.og_image_filename
+            else None
+        ),
+    )
+    return render_template(
+        "frontend/page.html",
+        page=page,
+        sections=sections,
+        page_view=page_view,
+        toc_items=toc_items,
+        has_lottie=has_lottie,
+        pp_meetings_groups_by_id=pp_meetings_groups_by_id,
+        pp_events_list_by_id=pp_events_list_by_id,
+        preview_mode=preview,
+        preview_unsaved=unsaved,
+        **og,
+        **_frontend_context(site),
+    )
 
 
 @bp.route("/")
@@ -1631,8 +1741,8 @@ def index():
     admin's "Make Homepage" action repoints this column to any other
     Page row.
     """
-    import json as _json
     from .models import Page
+
     site = _site()
     gate = _frontend_gate(site)
     if gate is not None:
@@ -1645,13 +1755,18 @@ def index():
         # SET NULL FK could engage). Render a minimal placeholder so
         # the public root still serves something — the admin sees a
         # "no homepage" banner and is directed at the Pages admin.
-        return render_template("frontend/page.html",
-                               page=None, sections=[], page_view=None,
-                               toc_items=[], has_lottie=False,
-                               pp_meetings_groups_by_id={},
-                               pp_events_list_by_id={},
-                               homepage_missing=True,
-                               **_frontend_context(site))
+        return render_template(
+            "frontend/page.html",
+            page=None,
+            sections=[],
+            page_view=None,
+            toc_items=[],
+            has_lottie=False,
+            pp_meetings_groups_by_id={},
+            pp_events_list_by_id={},
+            homepage_missing=True,
+            **_frontend_context(site),
+        )
     return _render_page(page, site)
 
 
@@ -1662,18 +1777,15 @@ def meeting_detail(slug):
     title with any non-alphanumeric run collapsed to a hyphen. If two
     active meetings share the same slug, the lower-id (first-created) one
     wins; admins can rename to disambiguate."""
-    from .colors import slugify
-    from .routes import _expire_meeting_alerts, _apply_meeting_schedule_changes
+    from .routes import _apply_meeting_schedule_changes, _expire_meeting_alerts
+
     _expire_meeting_alerts()
     _apply_meeting_schedule_changes()
     site = _site()
     gate = _frontend_gate(site)
     if gate is not None:
         return gate
-    candidates = (Meeting.query
-                  .filter(Meeting.archived_at.is_(None))
-                  .order_by(Meeting.id)
-                  .all())
+    candidates = Meeting.query.filter(Meeting.archived_at.is_(None)).order_by(Meeting.id).all()
     # First-pass match against the entity's *current* effective slug.
     m = next((mt for mt in candidates if mt.public_slug == slug), None)
     if m is None:
@@ -1681,19 +1793,19 @@ def meeting_detail(slug):
         # the current canonical slug if we can match it. Pinned to active
         # (non-archived) meetings only.
         from .models import EntitySlugHistory
-        hist = (EntitySlugHistory.query
-                .filter_by(entity_type="meeting", old_slug=slug)
-                .order_by(EntitySlugHistory.changed_at.desc())
-                .first())
+
+        hist = (
+            EntitySlugHistory.query.filter_by(entity_type="meeting", old_slug=slug)
+            .order_by(EntitySlugHistory.changed_at.desc())
+            .first()
+        )
         if hist:
             target = next((mt for mt in candidates if mt.id == hist.entity_id), None)
             if target:
-                return redirect(url_for("frontend.meeting_detail",
-                                        slug=target.public_slug), code=301)
+                return redirect(url_for("frontend.meeting_detail", slug=target.public_slug), code=301)
         abort(404)
     ctx = _frontend_context(site)
-    tpl = _template_meta(MEETING_TEMPLATES,
-                         (site.frontend_meeting_template if site else None) or "classic")
+    tpl = _template_meta(MEETING_TEMPLATES, (site.frontend_meeting_template if site else None) or "classic")
     _tpl_settings = template_settings(site, "meeting", tpl["key"])
     tpl_style = template_css_vars(_tpl_settings)
     tpl_dynbg_key = _tpl_settings.get("bg_dynamic_key")
@@ -1715,7 +1827,6 @@ def meeting_detail(slug):
         "randomize_colors": _tpl_settings.get("bg_dynbg_randomize_colors", False),
         "randomize_positions": _tpl_settings.get("bg_dynbg_randomize_positions", False),
         "animate": _tpl_settings.get("bg_dynbg_animate", True),
-
         "tone": _tpl_settings.get("bg_dynbg_tone"),
         # `v` marks a config written since the light/dark rework and
         # `pastel_light` is the retired light-mode wash; both are read
@@ -1735,15 +1846,31 @@ def meeting_detail(slug):
     loc_norm = (m.location or "").strip().lower()
     if loc_norm:
         from .models import Location
+
         for _l in Location.query.all():
             if _l.name and _l.name.strip().lower() == loc_norm:
                 location_record = _l
                 break
-    og = _page_og(site, title=m.name, description=m.description,
-                  image_url=(url_for("public.public_meeting_logo", mid=m.id, _external=True)
-                             if m.logo_filename else None))
-    return render_template(tpl["partial"], meeting=m, tpl_style=tpl_style, tpl_dynbg_key=tpl_dynbg_key, tpl_dynbg_overlay=tpl_dynbg_overlay, tpl_dynbg_colors=tpl_dynbg_colors, tpl_dynbg_config=tpl_dynbg_config,
-                           meeting_location_record=location_record, **og, **ctx)
+    og = _page_og(
+        site,
+        title=m.name,
+        description=m.description,
+        image_url=(
+            url_for("public.public_meeting_logo", mid=m.id, _external=True) if m.logo_filename else None
+        ),
+    )
+    return render_template(
+        tpl["partial"],
+        meeting=m,
+        tpl_style=tpl_style,
+        tpl_dynbg_key=tpl_dynbg_key,
+        tpl_dynbg_overlay=tpl_dynbg_overlay,
+        tpl_dynbg_colors=tpl_dynbg_colors,
+        tpl_dynbg_config=tpl_dynbg_config,
+        meeting_location_record=location_record,
+        **og,
+        **ctx,
+    )
 
 
 @bp.route("/meetings/<slug>/calendar.ics")
@@ -1752,28 +1879,27 @@ def meeting_calendar_ics(slug):
     RFC-5545 VCALENDAR with one weekly-recurring VEVENT per
     ``MeetingSchedule`` row. Same slug-resolution logic as
     ``meeting_detail`` (current slug → history → 404)."""
-    from .colors import slugify  # noqa: F401  — keeps parity w/ detail route
     from .calendar_export import meeting_to_ics
+    from .colors import slugify  # noqa: F401  — keeps parity w/ detail route
+
     site = _site()
     gate = _frontend_gate(site)
     if gate is not None:
         return gate
-    candidates = (Meeting.query
-                  .filter(Meeting.archived_at.is_(None))
-                  .order_by(Meeting.id)
-                  .all())
+    candidates = Meeting.query.filter(Meeting.archived_at.is_(None)).order_by(Meeting.id).all()
     m = next((mt for mt in candidates if mt.public_slug == slug), None)
     if m is None:
         from .models import EntitySlugHistory
-        hist = (EntitySlugHistory.query
-                .filter_by(entity_type="meeting", old_slug=slug)
-                .order_by(EntitySlugHistory.changed_at.desc())
-                .first())
+
+        hist = (
+            EntitySlugHistory.query.filter_by(entity_type="meeting", old_slug=slug)
+            .order_by(EntitySlugHistory.changed_at.desc())
+            .first()
+        )
         if hist:
             target = next((mt for mt in candidates if mt.id == hist.entity_id), None)
             if target:
-                return redirect(url_for("frontend.meeting_calendar_ics",
-                                        slug=target.public_slug), code=301)
+                return redirect(url_for("frontend.meeting_calendar_ics", slug=target.public_slug), code=301)
         abort(404)
     base = request.url_root or ""
     body = meeting_to_ics(m, site, base_url=base)
@@ -1801,8 +1927,7 @@ def meeting_detail_legacy(slug):
 @bp.route("/meeting/<slug>/<path:resource>", endpoint="meeting_resource_legacy")
 def meeting_resource_legacy(slug, resource):
     """Back-compat alias for the singular pre-1.7.5 file URLs."""
-    return redirect(url_for("frontend.meeting_resource",
-                            slug=slug, resource=resource), code=301)
+    return redirect(url_for("frontend.meeting_resource", slug=slug, resource=resource), code=301)
 
 
 @bp.route("/meetings/<slug>/<path:resource>")
@@ -1818,62 +1943,71 @@ def meeting_resource(slug, resource):
 
     The legacy singular-form ``/meeting/<slug>/<resource>`` URL is wired
     elsewhere as a 301-redirect alias so old bookmarks survive."""
-    from flask import send_from_directory, current_app
-    from .colors import slugify
+    from flask import current_app, send_from_directory
+
     site = _site()
     gate = _frontend_gate(site)
     if gate is not None:
         return gate
-    candidates = (Meeting.query
-                  .filter(Meeting.archived_at.is_(None))
-                  .order_by(Meeting.id)
-                  .all())
+    candidates = Meeting.query.filter(Meeting.archived_at.is_(None)).order_by(Meeting.id).all()
     m = next((mt for mt in candidates if mt.public_slug == slug), None)
     if m is None:
         # Old slug — redirect to the current /meetings/<new>/<resource> URL
         # so bookmarked file links keep working after a slug rename.
         from .models import EntitySlugHistory
-        hist = (EntitySlugHistory.query
-                .filter_by(entity_type="meeting", old_slug=slug)
-                .order_by(EntitySlugHistory.changed_at.desc())
-                .first())
+
+        hist = (
+            EntitySlugHistory.query.filter_by(entity_type="meeting", old_slug=slug)
+            .order_by(EntitySlugHistory.changed_at.desc())
+            .first()
+        )
         if hist:
             target = next((mt for mt in candidates if mt.id == hist.entity_id), None)
             if target:
-                return redirect(url_for("frontend.meeting_resource",
-                                        slug=target.public_slug,
-                                        resource=resource), code=301)
+                return redirect(
+                    url_for("frontend.meeting_resource", slug=target.public_slug, resource=resource), code=301
+                )
         abort(404)
 
     # Files first, then readings — first match by url_slug wins.
     for f in m.public_files():
         if f.url_slug == resource:
             if f.category in ("readings", "scripts") and f.body:
-                return render_template("reading_view.html", title=f.title,
-                                       body=f.body,
-                                       back_url=url_for("frontend.meeting_detail", slug=slug))
+                return render_template(
+                    "reading_view.html",
+                    title=f.title,
+                    body=f.body,
+                    back_url=url_for("frontend.meeting_detail", slug=slug),
+                )
             if f.url:
                 return redirect(f.url)
             if f.stored_filename:
                 return send_from_directory(
                     current_app.config["UPLOAD_FOLDER"],
-                    f.stored_filename, as_attachment=False,
-                    download_name=f.original_filename or f.stored_filename)
+                    f.stored_filename,
+                    as_attachment=False,
+                    download_name=f.original_filename or f.stored_filename,
+                )
             abort(404)
 
     for r in m.public_library_items:
         if r.url_slug == resource:
             if r.body:
-                return render_template("reading_view.html", title=r.title,
-                                       body=r.body,
-                                       back_url=url_for("frontend.meeting_detail", slug=slug))
+                return render_template(
+                    "reading_view.html",
+                    title=r.title,
+                    body=r.body,
+                    back_url=url_for("frontend.meeting_detail", slug=slug),
+                )
             if r.url:
                 return redirect(r.url)
             if r.stored_filename:
                 return send_from_directory(
                     current_app.config["UPLOAD_FOLDER"],
-                    r.stored_filename, as_attachment=False,
-                    download_name=r.original_filename or r.stored_filename)
+                    r.stored_filename,
+                    as_attachment=False,
+                    download_name=r.original_filename or r.stored_filename,
+                )
             abort(404)
 
     abort(404)
@@ -1888,7 +2022,8 @@ def meetings_list():
     decides how the list is presented; each layout shares the same data —
     every active Meeting eagerly loaded with its schedules — so client-side
     filtering can run without follow-up requests."""
-    from .routes import _expire_meeting_alerts, _apply_meeting_schedule_changes
+    from .routes import _apply_meeting_schedule_changes, _expire_meeting_alerts
+
     _expire_meeting_alerts()
     _apply_meeting_schedule_changes()
     site = _site()
@@ -1904,30 +2039,31 @@ def meetings_list():
     # the templates re-sort by per-day start time when a day filter is
     # picked client-side. Meetings without any schedules sink to the end.
     from sqlalchemy.orm import joinedload
-    meetings = (Meeting.query
-                .options(joinedload(Meeting.schedules))
-                .filter(Meeting.archived_at.is_(None))
-                .all())
+
+    meetings = (
+        Meeting.query.options(joinedload(Meeting.schedules)).filter(Meeting.archived_at.is_(None)).all()
+    )
+
     def _earliest_start(m):
         times = [s.start_time for s in m.schedules if s.start_time]
         return (min(times) if times else "99:99", (m.name or "").lower())
+
     meetings.sort(key=_earliest_start)
 
     # Build a Mon..Sun bucketed view: each (schedule, meeting) pair sorted
     # chronologically by start time within its day. A meeting that runs on
     # multiple days shows up in each of those buckets so the sidebar layout
     # can render day-grouped sections (Monday's meetings, Tuesday's, etc.).
-    _day_labels = ["Monday", "Tuesday", "Wednesday", "Thursday",
-                   "Friday", "Saturday", "Sunday"]
-    day_buckets = [{"day": i, "label": _day_labels[i], "items": []}
-                   for i in range(7)]
+    _day_labels = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    day_buckets = [{"day": i, "label": _day_labels[i], "items": []} for i in range(7)]
     for m in meetings:
         for s in m.schedules:
             if 0 <= s.day_of_week < 7:
                 day_buckets[s.day_of_week]["items"].append({"schedule": s, "meeting": m})
     for bucket in day_buckets:
-        bucket["items"].sort(key=lambda it: ((it["schedule"].start_time or "99:99"),
-                                             (it["meeting"].name or "").lower()))
+        bucket["items"].sort(
+            key=lambda it: ((it["schedule"].start_time or "99:99"), (it["meeting"].name or "").lower())
+        )
 
     # Build a per-meeting search blob attached to every bucket item.
     # Centralises the natural-language tokens (type aliases, full +
@@ -1935,14 +2071,14 @@ def meetings_list():
     # "7pm", and morning/afternoon/evening/night period buckets) so
     # the client-side live search just splits the query on whitespace
     # and looks for each token as a substring.
-    _DAY_FULL = ["monday", "tuesday", "wednesday", "thursday",
-                 "friday", "saturday", "sunday"]
+    _DAY_FULL = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
     _TYPE_ALIASES = {
         "in_person": ["in person", "in-person", "inperson"],
-        "online":    ["online", "zoom", "virtual"],
-        "hybrid":    ["hybrid", "online", "zoom", "in person"],
+        "online": ["online", "zoom", "virtual"],
+        "hybrid": ["hybrid", "online", "zoom", "in person"],
     }
     import re as _re_search
+
     # Strip set deliberately excludes `:` and `-` so time strings like
     # `7:00` and aliases like `in-person` survive intact. Anything in
     # this character class is replaced with an empty string.
@@ -1991,6 +2127,7 @@ def meetings_list():
         # set in the client-side `tokens()` mirrors this list.
         joined = " ".join(parts)
         return _PUNCT_STRIP_RE.sub("", joined)
+
     _blobs = {m.id: _build_search_blob(m) for m in meetings}
     for bucket in day_buckets:
         for item in bucket["items"]:
@@ -2005,6 +2142,7 @@ def meetings_list():
     # saved row are absent from the dict; the template falls back to
     # the bare `m.location` string in that case.
     from .models import Location
+
     _loc_by_norm = {}
     for _l in Location.query.all():
         if _l.name:
@@ -2026,10 +2164,12 @@ def meetings_list():
     # fellowship considers "today". Falls back to the system clock when
     # no SiteSetting row exists yet.
     from .timezone import now_in
+
     current_day = now_in(site).weekday()  # 0=Mon..6=Sun
 
-    tpl = _template_meta(MEETINGS_LIST_TEMPLATES,
-                         (site.frontend_meetings_list_template if site else None) or "sidebar")
+    tpl = _template_meta(
+        MEETINGS_LIST_TEMPLATES, (site.frontend_meetings_list_template if site else None) or "sidebar"
+    )
     width_mode = (site.frontend_meetings_list_width_mode if site else None) or "boxed"
     width_mode = normalize_width_mode(width_mode, "boxed")
     try:
@@ -2046,21 +2186,23 @@ def meetings_list():
     list_subheading = (site.frontend_meetings_list_subheading if site else None) or ""
     list_protips = meetings_list_protips_resolved(site)
     list_sidebar_links = meetings_list_sidebar_links_resolved(site)
-    return render_template("frontend/meetings_list.html",
-                           list_partial=tpl["partial"],
-                           list_template_key=tpl["key"],
-                           list_width_mode=resolve_width(site, width_mode, max_width)[0],
-                           list_max_width=resolve_width(site, width_mode, max_width)[1],
-                           list_padding_pct=pad_pct,
-                           list_current_day=current_day,
-                           list_heading=list_heading,
-                           list_subheading=list_subheading,
-                           list_protips=list_protips,
-                           list_sidebar_links=list_sidebar_links,
-                           all_meetings=meetings,
-                           meetings_by_day=day_buckets,
-                           meeting_locations=location_records,
-                           **ctx)
+    return render_template(
+        "frontend/meetings_list.html",
+        list_partial=tpl["partial"],
+        list_template_key=tpl["key"],
+        list_width_mode=resolve_width(site, width_mode, max_width)[0],
+        list_max_width=resolve_width(site, width_mode, max_width)[1],
+        list_padding_pct=pad_pct,
+        list_current_day=current_day,
+        list_heading=list_heading,
+        list_subheading=list_subheading,
+        list_protips=list_protips,
+        list_sidebar_links=list_sidebar_links,
+        all_meetings=meetings,
+        meetings_by_day=day_buckets,
+        meeting_locations=location_records,
+        **ctx,
+    )
 
 
 @bp.route("/hyperlist")
@@ -2087,13 +2229,14 @@ def hyperlist():
     if gate is not None:
         return gate
     from sqlalchemy.orm import joinedload
-    from .utility_bar import current_live_meeting
-    from .timezone import now_in
+
     from .models import Location
-    meetings = (Meeting.query
-                .options(joinedload(Meeting.schedules))
-                .filter(Meeting.archived_at.is_(None))
-                .all())
+    from .timezone import now_in
+    from .utility_bar import current_live_meeting
+
+    meetings = (
+        Meeting.query.options(joinedload(Meeting.schedules)).filter(Meeting.archived_at.is_(None)).all()
+    )
     # Preload every Location row keyed by normalised name (lowercased,
     # stripped) so the per-meeting address resolution is a single dict
     # lookup. Matches the case-insensitive trimmed-match contract the
@@ -2102,20 +2245,20 @@ def hyperlist():
     for _l in Location.query.all():
         if _l.name:
             location_by_name[_l.name.strip().lower()] = _l
-    _day_labels = ["Monday", "Tuesday", "Wednesday", "Thursday",
-                   "Friday", "Saturday", "Sunday"]
-    day_buckets = [{"day": i, "label": _day_labels[i], "items": []}
-                   for i in range(7)]
+    _day_labels = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    day_buckets = [{"day": i, "label": _day_labels[i], "items": []} for i in range(7)]
     for m in meetings:
         loc_norm = (m.location or "").strip().lower()
         loc_rec = location_by_name.get(loc_norm) if loc_norm else None
         for s in m.schedules:
             if 0 <= s.day_of_week < 7:
                 day_buckets[s.day_of_week]["items"].append(
-                    {"schedule": s, "meeting": m, "location_record": loc_rec})
+                    {"schedule": s, "meeting": m, "location_record": loc_rec}
+                )
     for bucket in day_buckets:
-        bucket["items"].sort(key=lambda it: ((it["schedule"].start_time or "99:99"),
-                                             (it["meeting"].name or "").lower()))
+        bucket["items"].sort(
+            key=lambda it: ((it["schedule"].start_time or "99:99"), (it["meeting"].name or "").lower())
+        )
     # Rotate the bucket list so the week reads Sunday → Saturday.
     # `day_of_week` on the schedule rows stays the same 0=Mon..6=Sun
     # enum used everywhere else; we only reorder the rendered
@@ -2123,19 +2266,19 @@ def hyperlist():
     day_buckets = [day_buckets[6]] + day_buckets[:6]
     today_dow = now_in(site).weekday()
     live = current_live_meeting(site)
-    return render_template("frontend/hyperlist.html",
-                           site=site,
-                           meetings_by_day=day_buckets,
-                           total_meetings=len(meetings),
-                           today_dow=today_dow,
-                           live_meeting=live,
-                           frontend_title=(site.frontend_title if site else None)
-                                          or "Trusted Servants")
+    return render_template(
+        "frontend/hyperlist.html",
+        site=site,
+        meetings_by_day=day_buckets,
+        total_meetings=len(meetings),
+        today_dow=today_dow,
+        live_meeting=live,
+        frontend_title=(site.frontend_title if site else None) or "Trusted Servants",
+    )
 
 
 @bp.route("/storyform", methods=["GET"])
-@public_section("Share your story",
-                gate=lambda s: bool(getattr(s, "story_form_enabled", True)))
+@public_section("Share your story", gate=lambda s: bool(getattr(s, "story_form_enabled", True)))
 def story_submission_form():
     """Public form for submitting a recovery story. Lands a Story row
     in the holding tank (``is_pending_review=True``) when POSTed to
@@ -2171,8 +2314,9 @@ def story_submission_form():
     # specific copy and points it at the story body partial so the
     # fields render correctly inside whichever variant the admin
     # picked.
-    tpl = _template_meta(SUBMISSION_FORM_TEMPLATES,
-                         (site.frontend_submission_form_template if site else None) or "classic")
+    tpl = _template_meta(
+        SUBMISSION_FORM_TEMPLATES, (site.frontend_submission_form_template if site else None) or "classic"
+    )
     width_mode = (site.frontend_submission_form_width_mode if site else None) or "boxed"
     width_mode = normalize_width_mode(width_mode, "boxed")
     try:
@@ -2212,9 +2356,27 @@ def story_submission_form():
 # well below the portal-wide MAX_CONTENT_LENGTH. No archives, no HTML,
 # no executables — this surface needs no login.
 _STORY_ATTACHMENT_EXTS = {
-    ".txt", ".rtf", ".md", ".pdf", ".doc", ".docx", ".odt", ".pages",
-    ".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif",
-    ".mp3", ".m4a", ".aac", ".wav", ".ogg", ".opus", ".flac",
+    ".txt",
+    ".rtf",
+    ".md",
+    ".pdf",
+    ".doc",
+    ".docx",
+    ".odt",
+    ".pages",
+    ".jpg",
+    ".jpeg",
+    ".png",
+    ".webp",
+    ".heic",
+    ".gif",
+    ".mp3",
+    ".m4a",
+    ".aac",
+    ".wav",
+    ".ogg",
+    ".opus",
+    ".flac",
 }
 _STORY_ATTACHMENT_MAX_BYTES = 200 * 1024 * 1024
 
@@ -2229,6 +2391,7 @@ def _story_email_required(site):
     has been saved, else the legacy ``story_form_email_required`` column.
     Mirrors what ``_story_form_body.html`` marks as required."""
     import json as _json
+
     raw = getattr(site, "story_form_blocks_json", None) or ""
     try:
         blocks = _json.loads(raw) if raw else []
@@ -2246,6 +2409,7 @@ def _rc_token_hash(token):
     can't be replayed into live confirm/disavow links. Hex digest is 64
     chars, exactly the column width."""
     import hashlib
+
     return hashlib.sha256((token or "").encode("utf-8")).hexdigest()
 
 
@@ -2255,10 +2419,13 @@ def _rc_lookup_token(token):
     (written before hashing shipped) so outstanding emailed links keep
     working across the upgrade."""
     from .models import RecoveryContact
+
     if not token:
         return None
-    return (RecoveryContact.query.filter_by(removal_token=_rc_token_hash(token)).first()
-            or RecoveryContact.query.filter_by(removal_token=token).first())
+    return (
+        RecoveryContact.query.filter_by(removal_token=_rc_token_hash(token)).first()
+        or RecoveryContact.query.filter_by(removal_token=token).first()
+    )
 
 
 @bp.route("/storyform/submit", methods=["POST"])
@@ -2272,10 +2439,12 @@ def story_submission_submit():
     the persisted row lives in the ``story`` table so the existing
     Stories admin surfaces it for review instead of routing through
     Form Submissions."""
-    from flask import flash, current_app
+    from flask import current_app, flash
+
     from .auth import _verify_turnstile
     from .mail import send_mail
     from .models import Story
+
     site = _site()
     gate = _frontend_gate(site)
     if gate is not None:
@@ -2324,6 +2493,7 @@ def story_submission_submit():
             return redirect(url_for("frontend.story_submission_form"))
 
     from datetime import datetime as _dt
+
     s = Story()
     s.title = title
     s.slug = None
@@ -2352,13 +2522,18 @@ def story_submission_submit():
     # multi-GB restore bundles, far too generous here).
     upload = request.files.get("attachment")
     if upload and upload.filename:
+        import os
+        import uuid as _uuid
+
         from werkzeug.utils import secure_filename
-        import os, uuid as _uuid
+
         original = secure_filename(upload.filename) or "attachment"
         ext = os.path.splitext(original)[1].lower()
         if ext not in _STORY_ATTACHMENT_EXTS:
-            flash("That attachment type isn't accepted — please send a "
-                  "document, image, or audio recording.", "danger")
+            flash(
+                "That attachment type isn't accepted — please send a document, image, or audio recording.",
+                "danger",
+            )
             return redirect(url_for("frontend.story_submission_form"))
         stored = f"{_uuid.uuid4().hex}{ext}"
         target = os.path.join(current_app.config["UPLOAD_FOLDER"], stored)
@@ -2380,10 +2555,13 @@ def story_submission_submit():
                 os.unlink(target)
             except OSError:
                 pass
-            flash("That attachment is too large — please keep it under "
-                  f"{_STORY_ATTACHMENT_MAX_BYTES // (1024 * 1024)} MB.", "danger")
+            flash(
+                "That attachment is too large — please keep it under "
+                f"{_STORY_ATTACHMENT_MAX_BYTES // (1024 * 1024)} MB.",
+                "danger",
+            )
             return redirect(url_for("frontend.story_submission_form"))
-        except (OSError, IOError):
+        except OSError:
             try:
                 os.unlink(target)
             except OSError:
@@ -2392,6 +2570,7 @@ def story_submission_submit():
             s.submission_attachment_original = None
 
     from .models import db as _db
+
     _db.session.add(s)
     _db.session.commit()
 
@@ -2400,10 +2579,12 @@ def story_submission_submit():
     # installs that haven't configured stories-specific recipients
     # still see incoming submissions. Reply-to is the submitter's
     # email so admins can respond directly.
-    recipients = (getattr(site, "story_form_to", None)
-                  or getattr(site, "submission_to", None)
-                  or getattr(site, "access_request_to", None)
-                  or "").strip()
+    recipients = (
+        getattr(site, "story_form_to", None)
+        or getattr(site, "submission_to", None)
+        or getattr(site, "access_request_to", None)
+        or ""
+    ).strip()
     if site.mail_ready() and recipients:
         submitter_line = f"{submitter_name}"
         if submitter_email:
@@ -2419,43 +2600,50 @@ def story_submission_submit():
         if s.body:
             lines += ["", "Story:", s.body]
         if s.submission_attachment_original:
-            lines += ["", f"Attachment: {s.submission_attachment_original} "
-                          f"(download via the Stories admin)"]
+            lines += ["", f"Attachment: {s.submission_attachment_original} (download via the Stories admin)"]
         email_body = "\n".join(lines)
         body_html = _render_branded_email(
-            site, title=title,
+            site,
+            title=title,
             submitted=_email_submission_local(site, s.submitted_at),
-            intro=("Reply directly to this email to reach the submitter."
-                   if submitter_email else None),
+            intro=("Reply directly to this email to reach the submitter." if submitter_email else None),
             fields=[
                 _branded_field("Submitter", submitter_name),
                 _branded_field("Email", submitter_email, "email"),
                 _branded_field("Story", s.body),
             ],
-            files=([{"name": s.submission_attachment_original,
-                     "label": "Attachment"}]
-                   if s.submission_attachment_original else None),
+            files=(
+                [{"name": s.submission_attachment_original, "label": "Attachment"}]
+                if s.submission_attachment_original
+                else None
+            ),
             cta_url=url_for("main.stories", show="pending", _external=True),
             cta_label="Review in the holding tank",
         )
         try:
-            send_mail(site, [r.strip() for r in recipients.split(",") if r.strip()],
-                      f"[{site.frontend_title or 'Trusted Servants'}] "
-                      f"New story submission — {title}",
-                      email_body, body_html=body_html,
-                      reply_to=submitter_email or None)
+            send_mail(
+                site,
+                [r.strip() for r in recipients.split(",") if r.strip()],
+                f"[{site.frontend_title or 'Trusted Servants'}] New story submission — {title}",
+                email_body,
+                body_html=body_html,
+                reply_to=submitter_email or None,
+            )
         except Exception:  # noqa: BLE001
             current_app.logger.exception("Story submission email failed")
 
-    flash(getattr(site, "story_form_success_message", None)
-          or "Thank you — your story has been submitted for review.",
-          "success")
+    flash(
+        getattr(site, "story_form_success_message", None)
+        or "Thank you — your story has been submitted for review.",
+        "success",
+    )
     return redirect(url_for("frontend.story_submission_form"))
 
 
 @bp.route("/submissionform")
-@public_section("Submit an event or announcement",
-                gate=lambda s: bool(getattr(s, "submission_form_enabled", True)))
+@public_section(
+    "Submit an event or announcement", gate=lambda s: bool(getattr(s, "submission_form_enabled", True))
+)
 def submission_form():
     """Standalone submission form. Visitors fill out the form to submit
     an event or announcement for admin review. Same form body the
@@ -2490,12 +2678,14 @@ def submission_form():
         return redirect(url_for("frontend.page_detail", slug=_custom))
     ctx = _frontend_context(site)
 
-    tpl = _template_meta(SUBMISSION_FORM_TEMPLATES,
-                         (site.frontend_submission_form_template if site else None) or "classic")
+    tpl = _template_meta(
+        SUBMISSION_FORM_TEMPLATES, (site.frontend_submission_form_template if site else None) or "classic"
+    )
     _tpl_settings = template_settings(site, "submission_form", tpl["key"])
     tpl_style = template_css_vars(_tpl_settings)
-    tpl_dynbg_key = _tpl_settings.get("bg_dynamic_key") \
-        or (site.frontend_submission_form_bg_dynamic_key if site else None)
+    tpl_dynbg_key = _tpl_settings.get("bg_dynamic_key") or (
+        site.frontend_submission_form_bg_dynamic_key if site else None
+    )
     tpl_dynbg_config = {
         "overlay": _tpl_settings.get("bg_dynbg_overlay"),
         "colors": _tpl_settings.get("bg_dynbg_colors") or [],
@@ -2527,16 +2717,18 @@ def submission_form():
         pad_pct = 5
     pad_pct = max(0, min(20, pad_pct))
 
-    return render_template("frontend/submission.html",
-                           submission_partial=tpl["partial"],
-                           submission_template_key=tpl["key"],
-                           submission_width_mode=resolve_width(site, width_mode, max_width)[0],
-                           submission_max_width=resolve_width(site, width_mode, max_width)[1],
-                           submission_padding_pct=pad_pct,
-                           tpl_style=tpl_style,
-                           tpl_dynbg_key=tpl_dynbg_key,
-                           tpl_dynbg_config=tpl_dynbg_config,
-                           **ctx)
+    return render_template(
+        "frontend/submission.html",
+        submission_partial=tpl["partial"],
+        submission_template_key=tpl["key"],
+        submission_width_mode=resolve_width(site, width_mode, max_width)[0],
+        submission_max_width=resolve_width(site, width_mode, max_width)[1],
+        submission_padding_pct=pad_pct,
+        tpl_style=tpl_style,
+        tpl_dynbg_key=tpl_dynbg_key,
+        tpl_dynbg_config=tpl_dynbg_config,
+        **ctx,
+    )
 
 
 @bp.route("/submissionform/submit", methods=["POST"])
@@ -2551,11 +2743,12 @@ def submission_submit():
     show it. The admin's holding-tank tab on /tspro/announcementsevents
     surfaces it for review.
     """
-    from flask import flash, current_app
+    from flask import current_app, flash
+
     from .auth import _verify_turnstile
     from .mail import send_mail
     from .models import Post
-    from .colors import slugify
+
     site = _site()
     gate = _frontend_gate(site)
     if gate is not None:
@@ -2590,7 +2783,8 @@ def submission_submit():
     if not (is_announcement or is_event):
         flash("Pick at least one type — Announcement or Event.", "danger")
         return redirect(url_for("frontend.submission_form"))
-    from .phone import is_phone, PHONE_HINT
+    from .phone import PHONE_HINT, is_phone
+
     if not is_phone(f.get("contact_phone")):
         flash("Contact phone: " + PHONE_HINT, "danger")
         return redirect(url_for("frontend.submission_form"))
@@ -2608,6 +2802,7 @@ def submission_submit():
 
     # Build the Post row. Most fields mirror the admin save endpoint.
     from datetime import datetime as _dt
+
     def _parse_dt(raw):
         if not raw:
             return None
@@ -2631,6 +2826,7 @@ def submission_submit():
     p.location_name = (f.get("location_name") or "").strip()[:255] or None
     p.location_address = (f.get("location_address") or "").strip() or None
     from .safeurl import sanitize_url
+
     # URL columns render into raw href attributes on public event pages
     # and Jinja autoescape does NOT block javascript: URIs — values from
     # anonymous submitters must be scheme-validated before storage. An
@@ -2661,8 +2857,9 @@ def submission_submit():
     # don't need surfaced upload errors.
     upload = request.files.get("featured_image")
     if upload and upload.filename:
-        from werkzeug.utils import secure_filename
-        import os, uuid as _uuid
+        import os
+        import uuid as _uuid
+
         ext = os.path.splitext(upload.filename or "")[1].lower()
         if ext in (".jpg", ".jpeg", ".png", ".gif", ".webp"):
             stored = f"{_uuid.uuid4().hex}{ext}"
@@ -2670,12 +2867,13 @@ def submission_submit():
             try:
                 upload.save(target)
                 p.featured_image_filename = stored
-            except (OSError, IOError):
+            except OSError:
                 # File-system write failed — drop the image silently;
                 # submission still proceeds without it.
                 p.featured_image_filename = None
 
     from .models import db as _db
+
     _db.session.add(p)
     _db.session.commit()
 
@@ -2688,9 +2886,7 @@ def submission_submit():
     # rides along as an attachment.
     recipients = (site.submission_to or site.access_request_to or "").strip()
     if site.mail_ready() and recipients:
-        kind_label = " + ".join([k for k, v in
-                                 (("Announcement", is_announcement),
-                                  ("Event", is_event)) if v])
+        kind_label = " + ".join([k for k, v in (("Announcement", is_announcement), ("Event", is_event)) if v])
         section_break = ["", "─" * 60, ""]
 
         def _line(label, value):
@@ -2711,40 +2907,51 @@ def submission_submit():
         ]
 
         # Submitter details — always present (name + email required).
-        submitter_section = _section("Submitter", [
-            _line("Name:", submitter_name),
-            _line("Email:", submitter_email),
-            _line("Phone:", p.submitter_phone),
-            (f"\nNotes from submitter:\n{p.submitter_notes}"
-             if p.submitter_notes else None),
-        ])
+        submitter_section = _section(
+            "Submitter",
+            [
+                _line("Name:", submitter_name),
+                _line("Email:", submitter_email),
+                _line("Phone:", p.submitter_phone),
+                (f"\nNotes from submitter:\n{p.submitter_notes}" if p.submitter_notes else None),
+            ],
+        )
 
         # Headline + body. Falls through gracefully when summary /
         # body are blank (form allows them empty).
-        content_section = _section("Submission", [
-            _line("Title:", title),
-            _line("Type:", kind_label),
-            (f"\nSummary:\n{p.summary}" if p.summary else None),
-            (f"\nFull content:\n{p.body}" if p.body else None),
-            (f"\nFeatured image: {p.featured_image_filename} "
-             f"(attached to this email)" if p.featured_image_filename else None),
-        ])
+        content_section = _section(
+            "Submission",
+            [
+                _line("Title:", title),
+                _line("Type:", kind_label),
+                (f"\nSummary:\n{p.summary}" if p.summary else None),
+                (f"\nFull content:\n{p.body}" if p.body else None),
+                (
+                    f"\nFeatured image: {p.featured_image_filename} (attached to this email)"
+                    if p.featured_image_filename
+                    else None
+                ),
+            ],
+        )
 
         # Event-specific block — skipped when the post isn't tagged
         # as an event so an announcement-only submission email isn't
         # padded with empty event headers.
         event_pairs = []
         if is_event:
-            event_pairs.append(_line(
-                "Starts:",
-                p.event_starts_at.strftime("%a %b %-d, %Y · %-I:%M %p")
-                if p.event_starts_at else None))
-            event_pairs.append(_line(
-                "Ends:",
-                p.event_ends_at.strftime("%a %b %-d, %Y · %-I:%M %p")
-                if p.event_ends_at else None))
-            event_pairs.append(_line(
-                "Online:", "Yes" if p.is_online else "No"))
+            event_pairs.append(
+                _line(
+                    "Starts:",
+                    p.event_starts_at.strftime("%a %b %-d, %Y · %-I:%M %p") if p.event_starts_at else None,
+                )
+            )
+            event_pairs.append(
+                _line(
+                    "Ends:",
+                    p.event_ends_at.strftime("%a %b %-d, %Y · %-I:%M %p") if p.event_ends_at else None,
+                )
+            )
+            event_pairs.append(_line("Online:", "Yes" if p.is_online else "No"))
             event_pairs.append(_line("Location:", p.location_name))
             event_pairs.append(_line("Address:", p.location_address))
             event_pairs.append(_line("Maps URL:", p.google_maps_url))
@@ -2757,47 +2964,67 @@ def submission_submit():
 
         # Public contact (event posts only — that's where these
         # fields are admin-visible too).
-        contact_section = _section("Public contact (will be shown on the post)", [
-            _line("Name:", p.contact_name),
-            _line("Phone:", p.contact_phone),
-            _line("Email:", p.contact_email),
-        ]) if is_event else []
+        contact_section = (
+            _section(
+                "Public contact (will be shown on the post)",
+                [
+                    _line("Name:", p.contact_name),
+                    _line("Phone:", p.contact_phone),
+                    _line("Email:", p.contact_email),
+                ],
+            )
+            if is_event
+            else []
+        )
 
         review_url = url_for("main.post_edit", pid=p.id, _external=True)
         footer = [
             "─" * 60,
-            f"Review, edit, approve, or reject in the holding tank:",
+            "Review, edit, approve, or reject in the holding tank:",
             f"  {review_url}",
         ]
 
-        body = "\n".join(intro + submitter_section + content_section
-                        + event_section + contact_section + footer)
+        body = "\n".join(
+            intro + submitter_section + content_section + event_section + contact_section + footer
+        )
 
         # Featured image rides along as an attachment when present.
         attachments = []
         if p.featured_image_filename:
             from flask import current_app as _ca
+
             stored = p.featured_image_filename
             path = os.path.join(_ca.config["UPLOAD_FOLDER"], stored)
             # Use a friendlier filename for the email — title +
             # original extension. Falls back to the stored name when
             # the title doesn't yield anything safe.
             ext = os.path.splitext(stored)[1].lower()
-            safe = "".join(c if c.isalnum() or c in (" ", "-", "_") else "_"
-                           for c in (title or "")).strip()[:120]
+            safe = "".join(c if c.isalnum() or c in (" ", "-", "_") else "_" for c in (title or "")).strip()[
+                :120
+            ]
             friendly = (safe + ext) if (safe and ext) else stored
-            mime_guess = ({".jpg": "image/jpeg", ".jpeg": "image/jpeg",
-                           ".png": "image/png", ".gif": "image/gif",
-                           ".webp": "image/webp"}).get(ext, "application/octet-stream")
-            attachments.append({"path": path, "filename": friendly,
-                                "mime_type": mime_guess})
+            mime_guess = (
+                {
+                    ".jpg": "image/jpeg",
+                    ".jpeg": "image/jpeg",
+                    ".png": "image/png",
+                    ".gif": "image/gif",
+                    ".webp": "image/webp",
+                }
+            ).get(ext, "application/octet-stream")
+            attachments.append({"path": path, "filename": friendly, "mime_type": mime_guess})
 
         # Branded HTML twin — same structured sections as the text body.
         _event_rows = []
         if is_event:
             _event_rows = [
-                _branded_field("Starts", p.event_starts_at.strftime("%a %b %-d, %Y · %-I:%M %p") if p.event_starts_at else None),
-                _branded_field("Ends", p.event_ends_at.strftime("%a %b %-d, %Y · %-I:%M %p") if p.event_ends_at else None),
+                _branded_field(
+                    "Starts",
+                    p.event_starts_at.strftime("%a %b %-d, %Y · %-I:%M %p") if p.event_starts_at else None,
+                ),
+                _branded_field(
+                    "Ends", p.event_ends_at.strftime("%a %b %-d, %Y · %-I:%M %p") if p.event_ends_at else None
+                ),
                 _branded_field("Online", "Yes" if p.is_online else "No"),
                 _branded_field("Location", p.location_name),
                 _branded_field("Address", p.location_address),
@@ -2809,40 +3036,60 @@ def submission_submit():
                 _branded_field("Website label", p.website_label),
             ]
         body_html = _render_branded_email(
-            site, title=title,
+            site,
+            title=title,
             intro="Reply directly to this email to reach the submitter.",
             sections=[
-                {"heading": "Submitter", "rows": [
-                    _branded_field("Name", submitter_name),
-                    _branded_field("Email", submitter_email, "email"),
-                    _branded_field("Phone", p.submitter_phone, "phone"),
-                    _branded_field("Notes from submitter", p.submitter_notes),
-                ]},
-                {"heading": "Submission", "rows": [
-                    _branded_field("Type", kind_label),
-                    _branded_field("Summary", p.summary),
-                    _branded_field("Full content", p.body),
-                    _branded_field("Featured image", p.featured_image_filename and "Attached to this email"),
-                ]},
+                {
+                    "heading": "Submitter",
+                    "rows": [
+                        _branded_field("Name", submitter_name),
+                        _branded_field("Email", submitter_email, "email"),
+                        _branded_field("Phone", p.submitter_phone, "phone"),
+                        _branded_field("Notes from submitter", p.submitter_notes),
+                    ],
+                },
+                {
+                    "heading": "Submission",
+                    "rows": [
+                        _branded_field("Type", kind_label),
+                        _branded_field("Summary", p.summary),
+                        _branded_field("Full content", p.body),
+                        _branded_field(
+                            "Featured image", p.featured_image_filename and "Attached to this email"
+                        ),
+                    ],
+                },
                 {"heading": "Event details", "rows": _event_rows},
-                {"heading": "Public contact (shown on the post)", "rows": [
-                    _branded_field("Name", p.contact_name) if is_event else None,
-                    _branded_field("Phone", p.contact_phone, "phone") if is_event else None,
-                    _branded_field("Email", p.contact_email, "email") if is_event else None,
-                ]},
+                {
+                    "heading": "Public contact (shown on the post)",
+                    "rows": [
+                        _branded_field("Name", p.contact_name) if is_event else None,
+                        _branded_field("Phone", p.contact_phone, "phone") if is_event else None,
+                        _branded_field("Email", p.contact_email, "email") if is_event else None,
+                    ],
+                },
             ],
-            cta_url=review_url, cta_label="Review in the holding tank",
+            cta_url=review_url,
+            cta_label="Review in the holding tank",
         )
 
-        send_mail(site, recipients,
-                  f"New {kind_label.lower()} submission: {title}",
-                  body, body_html=body_html, attachments=attachments)
+        send_mail(
+            site,
+            recipients,
+            f"New {kind_label.lower()} submission: {title}",
+            body,
+            body_html=body_html,
+            attachments=attachments,
+        )
         # Mail failures are not surfaced to the visitor — the submission
         # is already persisted; the admin can find it in the holding
         # tank regardless of whether the notification email landed.
 
-    success_msg = (getattr(site, "submission_form_success_message", None)
-                   or "Thank you — your submission has been received and will be reviewed before publishing.")
+    success_msg = (
+        getattr(site, "submission_form_success_message", None)
+        or "Thank you — your submission has been received and will be reviewed before publishing."
+    )
     flash(success_msg, "success")
     return redirect(url_for("frontend.submission_form"))
 
@@ -2870,35 +3117,36 @@ def printlist():
     if gate is not None:
         return gate
     from sqlalchemy.orm import joinedload
+
     from .models import Location
-    meetings = (Meeting.query
-                .options(joinedload(Meeting.schedules))
-                .filter(Meeting.archived_at.is_(None))
-                .all())
+
+    meetings = (
+        Meeting.query.options(joinedload(Meeting.schedules)).filter(Meeting.archived_at.is_(None)).all()
+    )
     location_by_name = {}
     for _l in Location.query.all():
         if _l.name:
             location_by_name[_l.name.strip().lower()] = _l
-    _day_labels = ["Monday", "Tuesday", "Wednesday", "Thursday",
-                   "Friday", "Saturday", "Sunday"]
-    day_buckets = [{"day": i, "label": _day_labels[i], "items": []}
-                   for i in range(7)]
+    _day_labels = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    day_buckets = [{"day": i, "label": _day_labels[i], "items": []} for i in range(7)]
     for m in meetings:
         loc_norm = (m.location or "").strip().lower()
         loc_rec = location_by_name.get(loc_norm) if loc_norm else None
         for s in m.schedules:
             if 0 <= s.day_of_week < 7:
                 day_buckets[s.day_of_week]["items"].append(
-                    {"schedule": s, "meeting": m, "location_record": loc_rec})
+                    {"schedule": s, "meeting": m, "location_record": loc_rec}
+                )
     for bucket in day_buckets:
-        bucket["items"].sort(key=lambda it: ((it["schedule"].start_time or "99:99"),
-                                             (it["meeting"].name or "").lower()))
+        bucket["items"].sort(
+            key=lambda it: ((it["schedule"].start_time or "99:99"), (it["meeting"].name or "").lower())
+        )
     # Display order Sun → Sat (US calendar convention). The underlying
     # day_of_week enum stays 0=Mon..6=Sun; we just rotate the buckets
     # so Sunday renders first. Matches the meetings_list ordering.
     day_buckets = [day_buckets[6]] + day_buckets[:6]
-    from datetime import datetime
     from .timezone import now_in
+
     generated_at = now_in(site)
     site_title = (site.frontend_title if site else None) or "Trusted Servants"
     tagline = (site.frontend_tagline if site else None) or ""
@@ -2908,17 +3156,19 @@ def printlist():
     if page_size not in ("letter", "legal"):
         page_size = "letter"
     is_pdf = request.endpoint == "frontend.printlist_pdf"
-    html = render_template("frontend/printlist.html",
-                           site=site,
-                           meetings_by_day=day_buckets,
-                           total_meetings=len(meetings),
-                           generated_at=generated_at,
-                           frontend_title=site_title,
-                           frontend_tagline=tagline,
-                           printlist_subheading=subheading,
-                           printlist_website=website,
-                           printlist_page_size=page_size,
-                           is_pdf=is_pdf)
+    html = render_template(
+        "frontend/printlist.html",
+        site=site,
+        meetings_by_day=day_buckets,
+        total_meetings=len(meetings),
+        generated_at=generated_at,
+        frontend_title=site_title,
+        frontend_tagline=tagline,
+        printlist_subheading=subheading,
+        printlist_website=website,
+        printlist_page_size=page_size,
+        is_pdf=is_pdf,
+    )
     if not is_pdf:
         return html
     # PDF render path. base_url lets WeasyPrint resolve site-relative
@@ -2928,13 +3178,16 @@ def printlist():
     # write_pdf returns raw bytes; we wrap them in a Flask response with
     # the correct Content-Disposition so browsers download instead of
     # inline-rendering.
+    from flask import current_app
+    from flask import request as _req
     from weasyprint import HTML
-    from flask import current_app, request as _req
+
     from .pdf_fetch import PdfUrlFetcher
-    pdf_bytes = HTML(string=html, base_url=_req.url_root,
-                     url_fetcher=PdfUrlFetcher()).write_pdf()
-    safe_title = "".join(c if c.isalnum() or c in (" ", "-", "_") else "_"
-                         for c in site_title).strip() or "meetings"
+
+    pdf_bytes = HTML(string=html, base_url=_req.url_root, url_fetcher=PdfUrlFetcher()).write_pdf()
+    safe_title = (
+        "".join(c if c.isalnum() or c in (" ", "-", "_") else "_" for c in site_title).strip() or "meetings"
+    )
     filename = f"{safe_title} - Meeting Schedule.pdf"
     resp = current_app.make_response(pdf_bytes)
     resp.headers["Content-Type"] = "application/pdf"
@@ -2966,14 +3219,16 @@ def literature_library():
     if gate is not None:
         return gate
     ctx = _frontend_context(site)
-    from .models import Library, LibraryItem
-    libs = (Library.query
-            .filter(Library.public_visible.is_(True))
-            # Archived libraries drop off the public page, the same way
-            # archived meetings do everywhere else in this module.
-            .filter(Library.archived_at.is_(None))
-            .order_by(Library.name)
-            .all())
+    from .models import Library
+
+    libs = (
+        Library.query.filter(Library.public_visible.is_(True))
+        # Archived libraries drop off the public page, the same way
+        # archived meetings do everywhere else in this module.
+        .filter(Library.archived_at.is_(None))
+        .order_by(Library.name)
+        .all()
+    )
     library_buckets = []
     total_items = 0
     for lib in libs:
@@ -2983,12 +3238,14 @@ def literature_library():
         items = [it for it in lib.items.all() if it.public_visible]
         if not items:
             continue
-        library_buckets.append({
-            "id": lib.id,
-            "name": lib.name,
-            "description": lib.description,
-            "items": items,
-        })
+        library_buckets.append(
+            {
+                "id": lib.id,
+                "name": lib.name,
+                "description": lib.description,
+                "items": items,
+            }
+        )
         total_items += len(items)
 
     # Per-item search blob — covers title, library name, file name,
@@ -2996,6 +3253,7 @@ def literature_library():
     # punctuation strip as the meetings sidebar so apostrophes /
     # quotes / commas don't break matches.
     import re as _re_search
+
     _PUNCT_STRIP_RE = _re_search.compile(r"[‘’'?!.,;\"“”()\[\]{}]")
 
     def _item_blob(it, lib_name):
@@ -3004,7 +3262,7 @@ def literature_library():
             parts.append(it.original_filename.lower())
         if it.url:
             parts.append(it.url.lower())
-        for c in (it.categories or []):
+        for c in it.categories or []:
             parts.append(c.name.lower())
         return _PUNCT_STRIP_RE.sub("", " ".join(p for p in parts if p))
 
@@ -3029,19 +3287,20 @@ def literature_library():
         pad_pct = 5
     pad_pct = max(0, min(20, pad_pct))
 
-    return render_template("frontend/literature_library.html",
-                           list_width_mode=resolve_width(site, width_mode, max_width)[0],
-                           list_max_width=resolve_width(site, width_mode, max_width)[1],
-                           list_padding_pct=pad_pct,
-                           library_buckets=library_buckets,
-                           total_items=total_items,
-                           search_blobs=search_blobs,
-                           **ctx)
+    return render_template(
+        "frontend/literature_library.html",
+        list_width_mode=resolve_width(site, width_mode, max_width)[0],
+        list_max_width=resolve_width(site, width_mode, max_width)[1],
+        list_padding_pct=pad_pct,
+        library_buckets=library_buckets,
+        total_items=total_items,
+        search_blobs=search_blobs,
+        **ctx,
+    )
 
 
 @bp.route("/fellowships")
-@public_section("Fellowships",
-                gate=lambda s: bool(getattr(s, "frontend_fellowships_enabled", False)))
+@public_section("Fellowships", gate=lambda s: bool(getattr(s, "frontend_fellowships_enabled", False)))
 def fellowships_list():
     """Public Fellowships Index page.
 
@@ -3069,10 +3328,10 @@ def fellowships_list():
     ctx = _frontend_context(site)
 
     from datetime import datetime
+
     from .models import Fellowship
-    rows = (Fellowship.query
-            .order_by(Fellowship.sort_order, Fellowship.id)
-            .all())
+
+    rows = Fellowship.query.order_by(Fellowship.sort_order, Fellowship.id).all()
 
     # Pre-compute the country buckets (one bucket per country observed
     # in the data, plus a "Virtual" bucket for is_virtual rows). The
@@ -3080,8 +3339,7 @@ def fellowships_list():
     # heading reads first; the sidebar's sort selector lets visitors
     # re-order on the fly via JS without re-querying the server.
     sort_mode = (site.frontend_fellowships_list_sort_mode if site else None) or "name-asc"
-    if sort_mode not in ("name-asc", "name-desc", "country-asc",
-                         "newest", "oldest"):
+    if sort_mode not in ("name-asc", "name-desc", "country-asc", "newest", "oldest"):
         sort_mode = "name-asc"
 
     # Map each fellowship to a {country -> bucket} structure for the
@@ -3089,6 +3347,7 @@ def fellowships_list():
     # synthetic "Virtual" bucket so the sidebar's country pills and
     # the main column's section headings stay in sync.
     from collections import OrderedDict
+
     country_buckets_map = OrderedDict()
 
     def _country_label(f):
@@ -3102,23 +3361,24 @@ def fellowships_list():
     elif sort_mode == "name-desc":
         rows.sort(key=lambda f: (f.name or "").lower(), reverse=True)
     elif sort_mode == "country-asc":
-        rows.sort(key=lambda f: (
-            1 if f.is_virtual else 0,  # virtual to the end of country sort
-            ((f.country or "").lower()),
-            ((f.state_region or "").lower()),
-            (f.name or "").lower(),
-        ))
+        rows.sort(
+            key=lambda f: (
+                1 if f.is_virtual else 0,  # virtual to the end of country sort
+                ((f.country or "").lower()),
+                ((f.state_region or "").lower()),
+                (f.name or "").lower(),
+            )
+        )
     elif sort_mode == "newest":
-        rows.sort(key=lambda f: (f.created_at or datetime.min), reverse=True)
+        rows.sort(key=lambda f: f.created_at or datetime.min, reverse=True)
     elif sort_mode == "oldest":
-        rows.sort(key=lambda f: (f.created_at or datetime.min))
+        rows.sort(key=lambda f: f.created_at or datetime.min)
 
     for f in rows:
         label = _country_label(f)
         country_buckets_map.setdefault(label, []).append(f)
 
-    country_buckets = [{"country": k, "items": v}
-                       for k, v in country_buckets_map.items()]
+    country_buckets = [{"country": k, "items": v} for k, v in country_buckets_map.items()]
 
     # Per-row search blob — punctuation-stripped lowercase fragments
     # covering name, country, state/region, and URL host so a query
@@ -3126,6 +3386,7 @@ def fellowships_list():
     # "anonymous" matches every Anonymous fellowship's name. Same
     # regex shape as every other client-side search blob on the site.
     import re as _re_search
+
     _PUNCT_STRIP_RE = _re_search.compile(r"[‘’'?!.,;\"“”()\[\]{}]")
 
     def _row_blob(f):
@@ -3141,12 +3402,14 @@ def fellowships_list():
 
     search_blobs = {f.id: _row_blob(f) for f in rows}
 
-    tpl = _template_meta(FELLOWSHIPS_LIST_TEMPLATES,
-                         (site.frontend_fellowships_list_template if site else None) or "sidebar")
+    tpl = _template_meta(
+        FELLOWSHIPS_LIST_TEMPLATES, (site.frontend_fellowships_list_template if site else None) or "sidebar"
+    )
     _tpl_settings = template_settings(site, "fellowships_list", tpl["key"])
     tpl_style = template_css_vars(_tpl_settings)
-    tpl_dynbg_key = _tpl_settings.get("bg_dynamic_key") \
-        or (site.frontend_fellowships_list_bg_dynamic_key if site else None)
+    tpl_dynbg_key = _tpl_settings.get("bg_dynamic_key") or (
+        site.frontend_fellowships_list_bg_dynamic_key if site else None
+    )
     tpl_dynbg_config = {
         "overlay": _tpl_settings.get("bg_dynbg_overlay"),
         "colors": _tpl_settings.get("bg_dynbg_colors") or [],
@@ -3156,7 +3419,6 @@ def fellowships_list():
         "randomize_colors": _tpl_settings.get("bg_dynbg_randomize_colors", False),
         "randomize_positions": _tpl_settings.get("bg_dynbg_randomize_positions", False),
         "animate": _tpl_settings.get("bg_dynbg_animate", True),
-
         "tone": _tpl_settings.get("bg_dynbg_tone"),
         # `v` marks a config written since the light/dark rework and
         # `pastel_light` is the retired light-mode wash; both are read
@@ -3181,8 +3443,9 @@ def fellowships_list():
     pad_pct = max(0, min(20, pad_pct))
 
     heading = (site.frontend_fellowships_list_heading if site else None) or "Fellowships"
-    subheading = (site.frontend_fellowships_list_subheading if site else None) \
-        or "Sister recovery fellowships, with links to their own pages."
+    subheading = (
+        site.frontend_fellowships_list_subheading if site else None
+    ) or "Sister recovery fellowships, with links to their own pages."
 
     # Total counts for the rail (per-pill counts come straight off the
     # bucket lists). `virtual_count` and `regional_count` drive the
@@ -3190,24 +3453,26 @@ def fellowships_list():
     virtual_count = sum(1 for f in rows if f.is_virtual)
     regional_count = len(rows) - virtual_count
 
-    return render_template("frontend/fellowships_list.html",
-                           fellowships=rows,
-                           country_buckets=country_buckets,
-                           search_blobs=search_blobs,
-                           sort_mode=sort_mode,
-                           heading=heading,
-                           subheading=subheading,
-                           list_partial=tpl["partial"],
-                           list_template_key=tpl["key"],
-                           list_width_mode=resolve_width(site, width_mode, max_width)[0],
-                           list_max_width=resolve_width(site, width_mode, max_width)[1],
-                           list_padding_pct=pad_pct,
-                           tpl_style=tpl_style,
-                           tpl_dynbg_key=tpl_dynbg_key,
-                           tpl_dynbg_config=tpl_dynbg_config,
-                           virtual_count=virtual_count,
-                           regional_count=regional_count,
-                           **ctx)
+    return render_template(
+        "frontend/fellowships_list.html",
+        fellowships=rows,
+        country_buckets=country_buckets,
+        search_blobs=search_blobs,
+        sort_mode=sort_mode,
+        heading=heading,
+        subheading=subheading,
+        list_partial=tpl["partial"],
+        list_template_key=tpl["key"],
+        list_width_mode=resolve_width(site, width_mode, max_width)[0],
+        list_max_width=resolve_width(site, width_mode, max_width)[1],
+        list_padding_pct=pad_pct,
+        tpl_style=tpl_style,
+        tpl_dynbg_key=tpl_dynbg_key,
+        tpl_dynbg_config=tpl_dynbg_config,
+        virtual_count=virtual_count,
+        regional_count=regional_count,
+        **ctx,
+    )
 
 
 def _submission_link(site):
@@ -3238,6 +3503,7 @@ def events_list():
     Post query the homepage block does, but with a high cap so visitors
     can browse the full upcoming queue."""
     from .routes import _auto_archive_events
+
     _auto_archive_events()
     site = _site()
     gate = _frontend_gate(site)
@@ -3250,19 +3516,19 @@ def events_list():
     # the Calendar opens on the first event's month and the Timeline
     # runs top to bottom in time. Past events drop off so the public
     # list stays "upcoming only"; /archive is the home for ended events.
-    from .timezone import now_local_naive
     from sqlalchemy import func as _sql_func
+
+    from .timezone import now_local_naive
+
     # event_ends_at is naive site-local — compare in the same frame
     # so events drop off at midnight local, not at midnight UTC.
     _now = now_local_naive(site)
-    _rows = (Post.query
-             .filter(_post_live_clause())
-             .filter(Post.is_event.is_(True),
-                     Post.is_archived.is_(False))
-             .order_by(_sql_func.coalesce(Post.event_starts_at,
-                                          Post.event_ends_at).asc(),
-                       Post.id.asc())
-             .all())
+    _rows = (
+        Post.query.filter(_post_live_clause())
+        .filter(Post.is_event.is_(True), Post.is_archived.is_(False))
+        .order_by(_sql_func.coalesce(Post.event_starts_at, Post.event_ends_at).asc(), Post.id.asc())
+        .all()
+    )
     all_events = []
     for p in _rows:
         ref_end = p.event_ends_at or p.event_starts_at
@@ -3271,8 +3537,9 @@ def events_list():
         all_events.append(p)
         if len(all_events) >= 500:
             break
-    tpl = _template_meta(EVENTS_LIST_TEMPLATES,
-                         (site.frontend_events_list_template if site else None) or "cards")
+    tpl = _template_meta(
+        EVENTS_LIST_TEMPLATES, (site.frontend_events_list_template if site else None) or "cards"
+    )
     width_mode = (site.frontend_events_list_width_mode if site else None) or "boxed"
     width_mode = normalize_width_mode(width_mode, "boxed")
     try:
@@ -3287,17 +3554,19 @@ def events_list():
     pad_pct = max(0, min(20, pad_pct))
     list_heading = (site.frontend_events_list_heading if site else None) or ""
     list_subheading = (site.frontend_events_list_subheading if site else None) or ""
-    return render_template("frontend/events_list.html",
-                           list_submit_url=_submission_link(site),
-                           list_partial=tpl["partial"],
-                           list_template_key=tpl["key"],
-                           list_width_mode=resolve_width(site, width_mode, max_width)[0],
-                           list_max_width=resolve_width(site, width_mode, max_width)[1],
-                           list_padding_pct=pad_pct,
-                           list_heading=list_heading,
-                           list_subheading=list_subheading,
-                           all_events=all_events,
-                           **ctx)
+    return render_template(
+        "frontend/events_list.html",
+        list_submit_url=_submission_link(site),
+        list_partial=tpl["partial"],
+        list_template_key=tpl["key"],
+        list_width_mode=resolve_width(site, width_mode, max_width)[0],
+        list_max_width=resolve_width(site, width_mode, max_width)[1],
+        list_padding_pct=pad_pct,
+        list_heading=list_heading,
+        list_subheading=list_subheading,
+        all_events=all_events,
+        **ctx,
+    )
 
 
 @bp.route("/archive")
@@ -3319,16 +3588,18 @@ def archive():
     ctx = _frontend_context(site)
 
     from .timezone import now_local_naive
+
     # event_ends_at is naive site-local — see _auto_archive_events
     # for the canonical writeup.
     now = now_local_naive(site)
 
     # Past events: ended OR is_archived. Skip the ones with no date.
-    event_rows = (Post.query
-                  .filter(_post_live_clause())
-                  .filter(Post.is_event.is_(True))
-                  .order_by(Post.event_starts_at.desc().nulls_last())
-                  .all())
+    event_rows = (
+        Post.query.filter(_post_live_clause())
+        .filter(Post.is_event.is_(True))
+        .order_by(Post.event_starts_at.desc().nulls_last())
+        .all()
+    )
     past_events = []
     for p in event_rows:
         ref_end = p.event_ends_at or p.event_starts_at
@@ -3339,25 +3610,26 @@ def archive():
 
     # Archived announcements (excludes anything also tagged is_event so
     # mixed posts only appear once, on the events side).
-    ann_rows = (Post.query
-                .filter(_post_live_clause())
-                .filter(Post.is_announcement.is_(True),
-                        Post.is_event.is_(False),
-                        Post.is_archived.is_(True))
-                .order_by(Post.created_at.desc())
-                .all())
+    ann_rows = (
+        Post.query.filter(_post_live_clause())
+        .filter(Post.is_announcement.is_(True), Post.is_event.is_(False), Post.is_archived.is_(True))
+        .order_by(Post.created_at.desc())
+        .all()
+    )
 
     # Combined items list: each carries kind + sort_at + year so the
     # template can render the right card partial and the year buckets
     # mix both kinds in date order.
     items = []
     for p in past_events:
-        items.append({
-            "kind": "event",
-            "post": p,
-            "sort_at": p.event_starts_at,
-            "year": p.event_starts_at.year,
-        })
+        items.append(
+            {
+                "kind": "event",
+                "post": p,
+                "sort_at": p.event_starts_at,
+                "year": p.event_starts_at.year,
+            }
+        )
     for p in ann_rows:
         # Prefer the admin-set / WP-imported publish timestamp so
         # backdated + bulk-imported posts bucket under the year they
@@ -3367,27 +3639,30 @@ def archive():
         ts = p.published_at or p.created_at
         if not ts:
             continue
-        items.append({
-            "kind": "announcement",
-            "post": p,
-            "sort_at": ts,
-            "year": ts.year,
-        })
+        items.append(
+            {
+                "kind": "announcement",
+                "post": p,
+                "sort_at": ts,
+                "year": ts.year,
+            }
+        )
     items.sort(key=lambda x: x["sort_at"], reverse=True)
 
     # Year buckets, newest first.
     from collections import OrderedDict
+
     year_buckets_map = OrderedDict()
     for it in items:
         year_buckets_map.setdefault(it["year"], []).append(it)
-    year_buckets = [{"year": y, "items": its}
-                    for y, its in year_buckets_map.items()]
+    year_buckets = [{"year": y, "items": its} for y, its in year_buckets_map.items()]
 
     # Per-post search blob — same punctuation strip as the meetings
     # sidebar so apostrophes / quotes / commas don't break matches.
     # Built once per post and keyed by Post.id (unique across both
     # kinds since they share the post table).
     import re as _re_search
+
     _PUNCT_STRIP_RE = _re_search.compile(r"[‘’'?!.,;\"“”()\[\]{}]")
 
     def _archive_search_blob(it):
@@ -3404,10 +3679,10 @@ def archive():
                 parts.extend(["online", "zoom", "virtual"])
         d = it["sort_at"]
         if d:
-            parts.append(d.strftime('%B').lower())
-            parts.append(d.strftime('%b').lower())
-            parts.append(d.strftime('%A').lower())
-            parts.append(d.strftime('%a').lower())
+            parts.append(d.strftime("%B").lower())
+            parts.append(d.strftime("%b").lower())
+            parts.append(d.strftime("%A").lower())
+            parts.append(d.strftime("%a").lower())
             parts.append(str(d.year))
         # Type token so a search for "announcement" or "event" hits.
         parts.append(it["kind"])
@@ -3456,22 +3731,25 @@ def archive():
 
     # Pick the layout partial. Falls back to the catalog's first entry
     # (year-sidebar) when a stored key was removed from ARCHIVE_TEMPLATES.
-    tpl = _template_meta(ARCHIVE_TEMPLATES,
-                         (site.frontend_archive_template if site else None) or "year-sidebar")
+    tpl = _template_meta(
+        ARCHIVE_TEMPLATES, (site.frontend_archive_template if site else None) or "year-sidebar"
+    )
 
-    return render_template("frontend/archive.html",
-                           list_partial=tpl["partial"],
-                           list_template_key=tpl["key"],
-                           list_width_mode=resolve_width(site, width_mode, max_width)[0],
-                           list_max_width=resolve_width(site, width_mode, max_width)[1],
-                           list_padding_pct=pad_pct,
-                           archive_items=items,
-                           year_buckets=year_buckets,
-                           search_blobs=blobs,
-                           archive_counts=counts,
-                           archive_pagination_mode=pagination_mode,
-                           archive_page_size=page_size,
-                           **ctx)
+    return render_template(
+        "frontend/archive.html",
+        list_partial=tpl["partial"],
+        list_template_key=tpl["key"],
+        list_width_mode=resolve_width(site, width_mode, max_width)[0],
+        list_max_width=resolve_width(site, width_mode, max_width)[1],
+        list_padding_pct=pad_pct,
+        archive_items=items,
+        year_buckets=year_buckets,
+        search_blobs=blobs,
+        archive_counts=counts,
+        archive_pagination_mode=pagination_mode,
+        archive_page_size=page_size,
+        **ctx,
+    )
 
 
 @bp.route("/events/archive")
@@ -3496,18 +3774,17 @@ def archive_detail(slug):
         return gate
     if not site or not getattr(site, "posts_enabled", True):
         abort(404)
-    candidates = (Post.query
-                  .filter(_post_live_clause())
-                  .order_by(Post.id)
-                  .all())
+    candidates = Post.query.filter(_post_live_clause()).order_by(Post.id).all()
     candidates = [p for p in candidates if p.is_event or p.is_announcement]
     post = next((p for p in candidates if p.public_slug == slug), None)
     if post is None:
         from .models import EntitySlugHistory
-        hist = (EntitySlugHistory.query
-                .filter_by(entity_type="post", old_slug=slug)
-                .order_by(EntitySlugHistory.changed_at.desc())
-                .first())
+
+        hist = (
+            EntitySlugHistory.query.filter_by(entity_type="post", old_slug=slug)
+            .order_by(EntitySlugHistory.changed_at.desc())
+            .first()
+        )
         if hist:
             target = next((p for p in candidates if p.id == hist.entity_id), None)
             if target:
@@ -3516,8 +3793,7 @@ def archive_detail(slug):
     if not _post_in_archive(post):
         return redirect(_post_url(post), code=301)
     ctx = _frontend_context(site)
-    tpl = _template_meta(EVENT_TEMPLATES,
-                         (site.frontend_event_template if site else None) or "classic")
+    tpl = _template_meta(EVENT_TEMPLATES, (site.frontend_event_template if site else None) or "classic")
     _tpl_settings = template_settings(site, "event", tpl["key"])
     tpl_style = template_css_vars(_tpl_settings)
     tpl_dynbg_key = _tpl_settings.get("bg_dynamic_key")
@@ -3539,7 +3815,6 @@ def archive_detail(slug):
         "randomize_colors": _tpl_settings.get("bg_dynbg_randomize_colors", False),
         "randomize_positions": _tpl_settings.get("bg_dynbg_randomize_positions", False),
         "animate": _tpl_settings.get("bg_dynbg_animate", True),
-
         "tone": _tpl_settings.get("bg_dynbg_tone"),
         # `v` marks a config written since the light/dark rework and
         # `pastel_light` is the retired light-mode wash; both are read
@@ -3549,13 +3824,29 @@ def archive_detail(slug):
         "modes": _tpl_settings.get("bg_dynbg_modes"),
         "knobs": _tpl_settings.get("bg_dynbg_knobs", {}),
     }
-    og = _page_og(site, title=post.title,
-                  description=post.summary or post.body,
-                  image_url=(url_for("public.post_featured_image", pid=post.id, _external=True)
-                             if post.featured_image_filename else None))
-    return render_template(tpl["partial"], event=post, tpl_style=tpl_style, tpl_dynbg_key=tpl_dynbg_key, tpl_dynbg_overlay=tpl_dynbg_overlay, tpl_dynbg_colors=tpl_dynbg_colors, tpl_dynbg_config=tpl_dynbg_config,
-                           submit_url=_submission_link(site),
-                           is_in_archive=True, **og, **ctx)
+    og = _page_og(
+        site,
+        title=post.title,
+        description=post.summary or post.body,
+        image_url=(
+            url_for("public.post_featured_image", pid=post.id, _external=True)
+            if post.featured_image_filename
+            else None
+        ),
+    )
+    return render_template(
+        tpl["partial"],
+        event=post,
+        tpl_style=tpl_style,
+        tpl_dynbg_key=tpl_dynbg_key,
+        tpl_dynbg_overlay=tpl_dynbg_overlay,
+        tpl_dynbg_colors=tpl_dynbg_colors,
+        tpl_dynbg_config=tpl_dynbg_config,
+        submit_url=_submission_link(site),
+        is_in_archive=True,
+        **og,
+        **ctx,
+    )
 
 
 def _active_announcements():
@@ -3570,13 +3861,13 @@ def _active_announcements():
     sensibly via their creation time.
     """
     from sqlalchemy import func as _sql_func
-    return (Post.query
-            .filter(_post_live_clause())
-            .filter(Post.is_announcement.is_(True),
-                    Post.is_archived.is_(False))
-            .order_by(_sql_func.coalesce(Post.published_at,
-                                         Post.created_at).desc())
-            .all())
+
+    return (
+        Post.query.filter(_post_live_clause())
+        .filter(Post.is_announcement.is_(True), Post.is_archived.is_(False))
+        .order_by(_sql_func.coalesce(Post.published_at, Post.created_at).desc())
+        .all()
+    )
 
 
 @bp.route("/announcements/gsr-summary")
@@ -3593,8 +3884,7 @@ def announcements_gsr_summary():
         return gate
     if not site or not getattr(site, "posts_enabled", True):
         abort(404)
-    return render_template("frontend/_gsr_summary.html",
-                           all_announcements=_active_announcements())
+    return render_template("frontend/_gsr_summary.html", all_announcements=_active_announcements())
 
 
 @bp.route("/announcements")
@@ -3605,6 +3895,7 @@ def announcements_list():
     a single omni layout (Cards + GSR Summary) with a separate Archive
     pill linking to /announcements/archive."""
     from .routes import _auto_archive_events
+
     _auto_archive_events()
     site = _site()
     gate = _frontend_gate(site)
@@ -3616,8 +3907,9 @@ def announcements_list():
 
     rows = _active_announcements()
 
-    tpl = _template_meta(ANNOUNCEMENTS_LIST_TEMPLATES,
-                         (site.frontend_announcements_list_template if site else None) or "omni")
+    tpl = _template_meta(
+        ANNOUNCEMENTS_LIST_TEMPLATES, (site.frontend_announcements_list_template if site else None) or "omni"
+    )
     width_mode = (site.frontend_announcements_list_width_mode if site else None) or "boxed"
     width_mode = normalize_width_mode(width_mode, "boxed")
     try:
@@ -3636,17 +3928,19 @@ def announcements_list():
     # events list and the detail pages link to the same place.
     list_submit_url = _submission_link(site)
 
-    return render_template("frontend/announcements_list.html",
-                           list_partial=tpl["partial"],
-                           list_template_key=tpl["key"],
-                           list_width_mode=resolve_width(site, width_mode, max_width)[0],
-                           list_max_width=resolve_width(site, width_mode, max_width)[1],
-                           list_padding_pct=pad_pct,
-                           list_heading=list_heading,
-                           list_subheading=list_subheading,
-                           list_submit_url=list_submit_url,
-                           all_announcements=rows,
-                           **ctx)
+    return render_template(
+        "frontend/announcements_list.html",
+        list_partial=tpl["partial"],
+        list_template_key=tpl["key"],
+        list_width_mode=resolve_width(site, width_mode, max_width)[0],
+        list_max_width=resolve_width(site, width_mode, max_width)[1],
+        list_padding_pct=pad_pct,
+        list_heading=list_heading,
+        list_subheading=list_subheading,
+        list_submit_url=list_submit_url,
+        all_announcements=rows,
+        **ctx,
+    )
 
 
 @bp.route("/announcements/archive")
@@ -3670,6 +3964,7 @@ def _resolve_form_link(identifier):
         return None, None
     from .forms_registry import form_by_key
     from .models import CustomForm as _CF
+
     if identifier.startswith("custom:"):
         try:
             cf_id = int(identifier.split(":", 1)[1])
@@ -3726,15 +4021,14 @@ def stories_list():
     if not site or not getattr(site, "stories_enabled", False):
         abort(404)
     ctx = _frontend_context(site)
-    rows = (Story.query
-            .filter(Story.is_archived.is_(False),
-                    Story.is_draft.is_(False))
-            .order_by(Story.is_featured.desc(),
-                      Story.story_date.desc().nulls_last(),
-                      Story.created_at.desc())
-            .all())
-    tpl = _template_meta(STORIES_LIST_TEMPLATES,
-                         (site.frontend_stories_list_template if site else None) or "paper-stack")
+    rows = (
+        Story.query.filter(Story.is_archived.is_(False), Story.is_draft.is_(False))
+        .order_by(Story.is_featured.desc(), Story.story_date.desc().nulls_last(), Story.created_at.desc())
+        .all()
+    )
+    tpl = _template_meta(
+        STORIES_LIST_TEMPLATES, (site.frontend_stories_list_template if site else None) or "paper-stack"
+    )
     width_mode = (site.frontend_stories_list_width_mode if site else None) or "boxed"
     width_mode = normalize_width_mode(width_mode, "boxed")
     try:
@@ -3753,21 +4047,22 @@ def stories_list():
     # empty / deleted / disabled targets so the template can hide the
     # button cleanly. Operator's custom label wins; falls back to the
     # form's own title when blank.
-    submit_url, default_label = _resolve_form_link(
-        site.frontend_stories_list_submit_form if site else None)
+    submit_url, default_label = _resolve_form_link(site.frontend_stories_list_submit_form if site else None)
     submit_label = (site.frontend_stories_list_submit_label if site else None) or default_label
-    return render_template("frontend/stories_list.html",
-                           list_partial=tpl["partial"],
-                           list_template_key=tpl["key"],
-                           list_width_mode=resolve_width(site, width_mode, max_width)[0],
-                           list_max_width=resolve_width(site, width_mode, max_width)[1],
-                           list_padding_pct=pad_pct,
-                           list_heading=list_heading,
-                           list_subheading=list_subheading,
-                           submit_url=submit_url,
-                           submit_label=submit_label,
-                           all_stories=rows,
-                           **ctx)
+    return render_template(
+        "frontend/stories_list.html",
+        list_partial=tpl["partial"],
+        list_template_key=tpl["key"],
+        list_width_mode=resolve_width(site, width_mode, max_width)[0],
+        list_max_width=resolve_width(site, width_mode, max_width)[1],
+        list_padding_pct=pad_pct,
+        list_heading=list_heading,
+        list_subheading=list_subheading,
+        submit_url=submit_url,
+        submit_label=submit_label,
+        all_stories=rows,
+        **ctx,
+    )
 
 
 @bp.route("/stories/<slug>")
@@ -3782,26 +4077,25 @@ def story_detail(slug):
         return gate
     if not site or not getattr(site, "stories_enabled", False):
         abort(404)
-    candidates = (Story.query
-                  .filter(Story.is_archived.is_(False),
-                          Story.is_draft.is_(False))
-                  .order_by(Story.id)
-                  .all())
+    candidates = (
+        Story.query.filter(Story.is_archived.is_(False), Story.is_draft.is_(False)).order_by(Story.id).all()
+    )
     story = next((s for s in candidates if s.public_slug == slug), None)
     if story is None:
         from .models import EntitySlugHistory
-        hist = (EntitySlugHistory.query
-                .filter_by(entity_type="story", old_slug=slug)
-                .order_by(EntitySlugHistory.changed_at.desc())
-                .first())
+
+        hist = (
+            EntitySlugHistory.query.filter_by(entity_type="story", old_slug=slug)
+            .order_by(EntitySlugHistory.changed_at.desc())
+            .first()
+        )
         if hist:
             target = next((s for s in candidates if s.id == hist.entity_id), None)
             if target:
                 return redirect(url_for("frontend.story_detail", slug=target.public_slug), code=301)
         abort(404)
     ctx = _frontend_context(site)
-    tpl = _template_meta(STORY_TEMPLATES,
-                         (site.frontend_story_template if site else None) or "paper")
+    tpl = _template_meta(STORY_TEMPLATES, (site.frontend_story_template if site else None) or "paper")
     _tpl_settings = template_settings(site, "story", tpl["key"])
     tpl_style = template_css_vars(_tpl_settings)
     # Story-detail dynbg lives on a flat SiteSetting field (`frontend_
@@ -3810,17 +4104,16 @@ def story_detail(slug):
     # JSON path. Per-template settings could still carry one as a
     # fallback (no admin UI today, but the plumbing supports it) so we
     # check the flat field first and fall through if absent.
-    tpl_dynbg_key = (getattr(site, "frontend_story_bg_dynamic_key", None)
-                     or _tpl_settings.get("bg_dynamic_key"))
+    tpl_dynbg_key = getattr(site, "frontend_story_bg_dynamic_key", None) or _tpl_settings.get(
+        "bg_dynamic_key"
+    )
     # Overlay + colours travel via the flat SiteSetting JSON column
     # (matches the Templates admin's flat picker for Story detail).
     from . import dynbg as _dynbg
-    _story_cfg = _dynbg.decode_config(
-        getattr(site, "frontend_story_bg_dynbg_config_json", None))
-    tpl_dynbg_overlay = (_story_cfg["overlay"]
-                         or _tpl_settings.get("bg_dynbg_overlay"))
-    tpl_dynbg_colors = (_story_cfg["colors"]
-                        or _tpl_settings.get("bg_dynbg_colors") or [])
+
+    _story_cfg = _dynbg.decode_config(getattr(site, "frontend_story_bg_dynbg_config_json", None))
+    tpl_dynbg_overlay = _story_cfg["overlay"] or _tpl_settings.get("bg_dynbg_overlay")
+    tpl_dynbg_colors = _story_cfg["colors"] or _tpl_settings.get("bg_dynbg_colors") or []
     # Full per-template dynbg config — carries every dimension the
     # apply-partial / story templates read (overlay scope + size +
     # intensity, randomize flags, animate state) so the noise / motion
@@ -3830,22 +4123,28 @@ def story_detail(slug):
     tpl_dynbg_config = {
         "overlay": tpl_dynbg_overlay,
         "colors": tpl_dynbg_colors,
-        "overlay_scope": (_story_cfg["overlay_scope"]
-                          or _tpl_settings.get("bg_dynbg_overlay_scope")),
-        "overlay_size": (_story_cfg["overlay_size"]
-                         if _story_cfg["overlay_size"] is not None
-                         else _tpl_settings.get("bg_dynbg_overlay_size")),
-        "overlay_intensity": (_story_cfg["overlay_intensity"]
-                              if _story_cfg["overlay_intensity"] is not None
-                              else _tpl_settings.get("bg_dynbg_overlay_intensity")),
-        "randomize_colors": (_story_cfg["randomize_colors"]
-                             or _tpl_settings.get("bg_dynbg_randomize_colors", False)),
-        "randomize_positions": (_story_cfg["randomize_positions"]
-                                or _tpl_settings.get("bg_dynbg_randomize_positions", False)),
-        "animate": (_tpl_settings.get("bg_dynbg_animate", True)
-                    if _story_cfg["animate"] is True
-                    else _story_cfg["animate"]),
-
+        "overlay_scope": (_story_cfg["overlay_scope"] or _tpl_settings.get("bg_dynbg_overlay_scope")),
+        "overlay_size": (
+            _story_cfg["overlay_size"]
+            if _story_cfg["overlay_size"] is not None
+            else _tpl_settings.get("bg_dynbg_overlay_size")
+        ),
+        "overlay_intensity": (
+            _story_cfg["overlay_intensity"]
+            if _story_cfg["overlay_intensity"] is not None
+            else _tpl_settings.get("bg_dynbg_overlay_intensity")
+        ),
+        "randomize_colors": (
+            _story_cfg["randomize_colors"] or _tpl_settings.get("bg_dynbg_randomize_colors", False)
+        ),
+        "randomize_positions": (
+            _story_cfg["randomize_positions"] or _tpl_settings.get("bg_dynbg_randomize_positions", False)
+        ),
+        "animate": (
+            _tpl_settings.get("bg_dynbg_animate", True)
+            if _story_cfg["animate"] is True
+            else _story_cfg["animate"]
+        ),
         "tone": _tpl_settings.get("bg_dynbg_tone"),
         # `v` marks a config written since the light/dark rework and
         # `pastel_light` is the retired light-mode wash; both are read
@@ -3855,11 +4154,27 @@ def story_detail(slug):
         "modes": _tpl_settings.get("bg_dynbg_modes"),
         "knobs": _tpl_settings.get("bg_dynbg_knobs", {}),
     }
-    og = _page_og(site, title=story.title,
-                  description=story.summary or story.body,
-                  image_url=(url_for("public.story_featured_image", sid=story.id, _external=True)
-                             if story.featured_image_filename else None))
-    return render_template(tpl["partial"], story=story, tpl_style=tpl_style, tpl_dynbg_key=tpl_dynbg_key, tpl_dynbg_overlay=tpl_dynbg_overlay, tpl_dynbg_colors=tpl_dynbg_colors, tpl_dynbg_config=tpl_dynbg_config, **og, **ctx)
+    og = _page_og(
+        site,
+        title=story.title,
+        description=story.summary or story.body,
+        image_url=(
+            url_for("public.story_featured_image", sid=story.id, _external=True)
+            if story.featured_image_filename
+            else None
+        ),
+    )
+    return render_template(
+        tpl["partial"],
+        story=story,
+        tpl_style=tpl_style,
+        tpl_dynbg_key=tpl_dynbg_key,
+        tpl_dynbg_overlay=tpl_dynbg_overlay,
+        tpl_dynbg_colors=tpl_dynbg_colors,
+        tpl_dynbg_config=tpl_dynbg_config,
+        **og,
+        **ctx,
+    )
 
 
 # ─────────────────────────────────────────────────────────────────────
@@ -3872,12 +4187,9 @@ def _blog_visible_query():
     """Base BlogPost query for public consumption — drafts and archived
     rows are filtered out, pinned posts surface first, then by
     published_at descending."""
-    return (BlogPost.query
-            .filter(BlogPost.is_archived.is_(False),
-                    BlogPost.is_draft.is_(False))
-            .order_by(BlogPost.is_pinned.desc(),
-                      BlogPost.published_at.desc().nulls_last(),
-                      BlogPost.created_at.desc()))
+    return BlogPost.query.filter(BlogPost.is_archived.is_(False), BlogPost.is_draft.is_(False)).order_by(
+        BlogPost.is_pinned.desc(), BlogPost.published_at.desc().nulls_last(), BlogPost.created_at.desc()
+    )
 
 
 @bp.route("/blog")
@@ -3908,12 +4220,12 @@ def blog_list():
         q = q.filter(BlogPost.tags.any(BlogTag.id == active_tag.id))
     rows = q.all()
 
-    all_categories = (BlogCategory.query
-                      .order_by(BlogCategory.position, BlogCategory.name).all())
+    all_categories = BlogCategory.query.order_by(BlogCategory.position, BlogCategory.name).all()
     all_tags = BlogTag.query.order_by(BlogTag.name).all()
 
-    tpl = _template_meta(BLOG_LIST_TEMPLATES,
-                         (site.frontend_blog_list_template if site else None) or "magazine")
+    tpl = _template_meta(
+        BLOG_LIST_TEMPLATES, (site.frontend_blog_list_template if site else None) or "magazine"
+    )
     width_mode = (site.frontend_blog_list_width_mode if site else None) or "boxed"
     width_mode = normalize_width_mode(width_mode, "boxed")
     try:
@@ -3928,20 +4240,22 @@ def blog_list():
     pad_pct = max(0, min(20, pad_pct))
     list_heading = (site.frontend_blog_list_heading if site else None) or ""
     list_subheading = (site.frontend_blog_list_subheading if site else None) or ""
-    return render_template("frontend/blog_list.html",
-                           list_partial=tpl["partial"],
-                           list_template_key=tpl["key"],
-                           list_width_mode=resolve_width(site, width_mode, max_width)[0],
-                           list_max_width=resolve_width(site, width_mode, max_width)[1],
-                           list_padding_pct=pad_pct,
-                           list_heading=list_heading,
-                           list_subheading=list_subheading,
-                           all_posts=rows,
-                           all_categories=all_categories,
-                           all_tags=all_tags,
-                           active_category=active_category,
-                           active_tag=active_tag,
-                           **ctx)
+    return render_template(
+        "frontend/blog_list.html",
+        list_partial=tpl["partial"],
+        list_template_key=tpl["key"],
+        list_width_mode=resolve_width(site, width_mode, max_width)[0],
+        list_max_width=resolve_width(site, width_mode, max_width)[1],
+        list_padding_pct=pad_pct,
+        list_heading=list_heading,
+        list_subheading=list_subheading,
+        all_posts=rows,
+        all_categories=all_categories,
+        all_tags=all_tags,
+        active_category=active_category,
+        active_tag=active_tag,
+        **ctx,
+    )
 
 
 @bp.route("/blog/<slug>")
@@ -3968,41 +4282,42 @@ def blog_post_detail(slug):
     # Authenticated editors get to preview drafts + archived posts;
     # everyone else only sees the published set. The `is_preview`
     # flag rides through to the template so it can stamp a banner.
-    can_preview = (current_user.is_authenticated
-                   and current_user.can_edit())
+    can_preview = current_user.is_authenticated and current_user.can_edit()
     if can_preview:
-        all_posts = BlogPost.query.order_by(BlogPost.is_pinned.desc(),
-                                             BlogPost.published_at.desc().nulls_last(),
-                                             BlogPost.created_at.desc()).all()
+        all_posts = BlogPost.query.order_by(
+            BlogPost.is_pinned.desc(), BlogPost.published_at.desc().nulls_last(), BlogPost.created_at.desc()
+        ).all()
     else:
         all_posts = _blog_visible_query().all()
     candidates = all_posts
     post = next((p for p in candidates if p.public_slug == slug), None)
     if post is None:
         from .models import EntitySlugHistory
-        hist = (EntitySlugHistory.query
-                .filter_by(entity_type="blog", old_slug=slug)
-                .order_by(EntitySlugHistory.changed_at.desc())
-                .first())
+
+        hist = (
+            EntitySlugHistory.query.filter_by(entity_type="blog", old_slug=slug)
+            .order_by(EntitySlugHistory.changed_at.desc())
+            .first()
+        )
         if hist:
             target = next((p for p in candidates if p.id == hist.entity_id), None)
             if target:
                 return redirect(url_for("frontend.blog_post_detail", slug=target.public_slug), code=301)
         abort(404)
     ctx = _frontend_context(site)
-    tpl = _template_meta(BLOG_POST_TEMPLATES,
-                         (site.frontend_blog_post_template if site else None) or "modern")
+    tpl = _template_meta(
+        BLOG_POST_TEMPLATES, (site.frontend_blog_post_template if site else None) or "modern"
+    )
     _tpl_settings = template_settings(site, "blog_post", tpl["key"])
     tpl_style = template_css_vars(_tpl_settings)
-    tpl_dynbg_key = (getattr(site, "frontend_blog_post_bg_dynamic_key", None)
-                     or _tpl_settings.get("bg_dynamic_key"))
+    tpl_dynbg_key = getattr(site, "frontend_blog_post_bg_dynamic_key", None) or _tpl_settings.get(
+        "bg_dynamic_key"
+    )
     from . import dynbg as _dynbg
-    _post_cfg = _dynbg.decode_config(
-        getattr(site, "frontend_blog_post_bg_dynbg_config_json", None))
-    tpl_dynbg_overlay = (_post_cfg["overlay"]
-                         or _tpl_settings.get("bg_dynbg_overlay"))
-    tpl_dynbg_colors = (_post_cfg["colors"]
-                        or _tpl_settings.get("bg_dynbg_colors") or [])
+
+    _post_cfg = _dynbg.decode_config(getattr(site, "frontend_blog_post_bg_dynbg_config_json", None))
+    tpl_dynbg_overlay = _post_cfg["overlay"] or _tpl_settings.get("bg_dynbg_overlay")
+    tpl_dynbg_colors = _post_cfg["colors"] or _tpl_settings.get("bg_dynbg_colors") or []
     tpl_dynbg_config = {
         "overlay": tpl_dynbg_overlay,
         "colors": tpl_dynbg_colors,
@@ -4012,7 +4327,6 @@ def blog_post_detail(slug):
         "randomize_colors": _tpl_settings.get("bg_dynbg_randomize_colors", False),
         "randomize_positions": _tpl_settings.get("bg_dynbg_randomize_positions", False),
         "animate": _tpl_settings.get("bg_dynbg_animate", True),
-
         "tone": _tpl_settings.get("bg_dynbg_tone"),
         # `v` marks a config written since the light/dark rework and
         # `pastel_light` is the retired light-mode wash; both are read
@@ -4029,22 +4343,28 @@ def blog_post_detail(slug):
     related = []
     if post.categories:
         cat_ids = [c.id for c in post.categories]
-        related = (_blog_visible_query()
-                   .filter(BlogPost.id != post.id)
-                   .filter(BlogPost.categories.any(BlogCategory.id.in_(cat_ids)))
-                   .limit(4).all())
+        related = (
+            _blog_visible_query()
+            .filter(BlogPost.id != post.id)
+            .filter(BlogPost.categories.any(BlogCategory.id.in_(cat_ids)))
+            .limit(4)
+            .all()
+        )
     if len(related) < 4:
         existing_ids = {r.id for r in related} | {post.id}
-        more = (_blog_visible_query()
-                .filter(~BlogPost.id.in_(existing_ids))
-                .limit(4 - len(related)).all())
+        more = _blog_visible_query().filter(~BlogPost.id.in_(existing_ids)).limit(4 - len(related)).all()
         related = related + more
-    all_categories = (BlogCategory.query
-                      .order_by(BlogCategory.position, BlogCategory.name).all())
-    og = _page_og(site, title=post.title,
-                  description=post.summary or post.body,
-                  image_url=(url_for("public.blog_post_featured_image", bid=post.id, _external=True)
-                             if post.featured_image_filename else None))
+    all_categories = BlogCategory.query.order_by(BlogCategory.position, BlogCategory.name).all()
+    og = _page_og(
+        site,
+        title=post.title,
+        description=post.summary or post.body,
+        image_url=(
+            url_for("public.blog_post_featured_image", bid=post.id, _external=True)
+            if post.featured_image_filename
+            else None
+        ),
+    )
     # Classic-blog rail toggles — both default to True. Defined at
     # the dispatcher so every template gets the same context shape
     # even if only `classic` actually consumes them today.
@@ -4069,25 +4389,27 @@ def blog_post_detail(slug):
     # archives — so the editor isn't surprised that an archived post
     # is reachable via the public URL.
     is_preview = can_preview and (post.is_draft or post.is_archived)
-    preview_state = ("draft" if post.is_draft
-                     else ("archived" if post.is_archived else ""))
-    return render_template(tpl["partial"], post=post,
-                           tpl_style=tpl_style,
-                           tpl_dynbg_key=tpl_dynbg_key,
-                           tpl_dynbg_overlay=tpl_dynbg_overlay,
-                           tpl_dynbg_colors=tpl_dynbg_colors,
-                           tpl_dynbg_config=tpl_dynbg_config,
-                           related=related,
-                           all_categories=all_categories,
-                           show_related_widget=show_related_widget,
-                           show_categories_widget=show_categories_widget,
-                           post_width_mode=resolve_width(site, post_width_mode, post_max_width)[0],
-                           post_max_width=resolve_width(site, post_width_mode, post_max_width)[1],
-                           post_padding_pct=post_padding_pct,
-                           is_preview=is_preview,
-                           preview_state=preview_state,
-                           **og,
-                           **ctx)
+    preview_state = "draft" if post.is_draft else ("archived" if post.is_archived else "")
+    return render_template(
+        tpl["partial"],
+        post=post,
+        tpl_style=tpl_style,
+        tpl_dynbg_key=tpl_dynbg_key,
+        tpl_dynbg_overlay=tpl_dynbg_overlay,
+        tpl_dynbg_colors=tpl_dynbg_colors,
+        tpl_dynbg_config=tpl_dynbg_config,
+        related=related,
+        all_categories=all_categories,
+        show_related_widget=show_related_widget,
+        show_categories_widget=show_categories_widget,
+        post_width_mode=resolve_width(site, post_width_mode, post_max_width)[0],
+        post_max_width=resolve_width(site, post_width_mode, post_max_width)[1],
+        post_padding_pct=post_padding_pct,
+        is_preview=is_preview,
+        preview_state=preview_state,
+        **og,
+        **ctx,
+    )
 
 
 @bp.route("/blog/category/<slug>")
@@ -4116,7 +4438,9 @@ def api_live_meeting():
     now. The response is small and uncached (the global after-request hook
     already stamps non-asset paths ``no-store``)."""
     from flask import jsonify
-    from .utility_bar import utility_bar_context, current_live_meeting
+
+    from .utility_bar import current_live_meeting, utility_bar_context
+
     site = _site()
     ub = utility_bar_context(site)
     if not ub.get("show_live"):
@@ -4124,9 +4448,7 @@ def api_live_meeting():
     lm = current_live_meeting(site)
     if not lm or not lm.get("meeting"):
         return jsonify(live=False)
-    return jsonify(live=True,
-                   name=lm["meeting"].name,
-                   join_url=lm.get("join_url") or None)
+    return jsonify(live=True, name=lm["meeting"].name, join_url=lm.get("join_url") or None)
 
 
 @bp.route("/api/search-index")
@@ -4144,9 +4466,12 @@ def api_search_index():
     short-circuits to plain JSON when gzip isn't accepted so curl /
     older clients still work.
     """
-    from flask import jsonify, make_response
     import gzip
+
+    from flask import jsonify, make_response
+
     from .search import build_search_index
+
     site = _site()
     gate = _frontend_gate(site)
     if gate is not None:
@@ -4181,29 +4506,27 @@ def event_detail(slug):
         return gate
     if not site or not getattr(site, "posts_enabled", True):
         abort(404)
-    candidates = (Post.query
-                  .filter(_post_live_clause())
-                  .filter(Post.is_event.is_(True))
-                  .order_by(Post.id)
-                  .all())
+    candidates = (
+        Post.query.filter(_post_live_clause()).filter(Post.is_event.is_(True)).order_by(Post.id).all()
+    )
     ev = next((p for p in candidates if p.public_slug == slug), None)
     if ev is None:
         from .models import EntitySlugHistory
-        hist = (EntitySlugHistory.query
-                .filter_by(entity_type="post", old_slug=slug)
-                .order_by(EntitySlugHistory.changed_at.desc())
-                .first())
+
+        hist = (
+            EntitySlugHistory.query.filter_by(entity_type="post", old_slug=slug)
+            .order_by(EntitySlugHistory.changed_at.desc())
+            .first()
+        )
         if hist:
             target = next((p for p in candidates if p.id == hist.entity_id), None)
             if target:
                 return redirect(_post_url(target), code=301)
         abort(404)
     if _post_in_archive(ev):
-        return redirect(url_for("frontend.archive_detail",
-                                slug=ev.public_slug or slug), code=301)
+        return redirect(url_for("frontend.archive_detail", slug=ev.public_slug or slug), code=301)
     ctx = _frontend_context(site)
-    tpl = _template_meta(EVENT_TEMPLATES,
-                         (site.frontend_event_template if site else None) or "classic")
+    tpl = _template_meta(EVENT_TEMPLATES, (site.frontend_event_template if site else None) or "classic")
     _tpl_settings = template_settings(site, "event", tpl["key"])
     tpl_style = template_css_vars(_tpl_settings)
     tpl_dynbg_key = _tpl_settings.get("bg_dynamic_key")
@@ -4225,7 +4548,6 @@ def event_detail(slug):
         "randomize_colors": _tpl_settings.get("bg_dynbg_randomize_colors", False),
         "randomize_positions": _tpl_settings.get("bg_dynbg_randomize_positions", False),
         "animate": _tpl_settings.get("bg_dynbg_animate", True),
-
         "tone": _tpl_settings.get("bg_dynbg_tone"),
         # `v` marks a config written since the light/dark rework and
         # `pastel_light` is the retired light-mode wash; both are read
@@ -4235,13 +4557,29 @@ def event_detail(slug):
         "modes": _tpl_settings.get("bg_dynbg_modes"),
         "knobs": _tpl_settings.get("bg_dynbg_knobs", {}),
     }
-    og = _page_og(site, title=ev.title,
-                  description=ev.summary or ev.body,
-                  image_url=(url_for("public.post_featured_image", pid=ev.id, _external=True)
-                             if ev.featured_image_filename else None))
-    return render_template(tpl["partial"], event=ev, tpl_style=tpl_style, tpl_dynbg_key=tpl_dynbg_key, tpl_dynbg_overlay=tpl_dynbg_overlay, tpl_dynbg_colors=tpl_dynbg_colors, tpl_dynbg_config=tpl_dynbg_config,
-                           submit_url=_submission_link(site),
-                           is_in_archive=False, **og, **ctx)
+    og = _page_og(
+        site,
+        title=ev.title,
+        description=ev.summary or ev.body,
+        image_url=(
+            url_for("public.post_featured_image", pid=ev.id, _external=True)
+            if ev.featured_image_filename
+            else None
+        ),
+    )
+    return render_template(
+        tpl["partial"],
+        event=ev,
+        tpl_style=tpl_style,
+        tpl_dynbg_key=tpl_dynbg_key,
+        tpl_dynbg_overlay=tpl_dynbg_overlay,
+        tpl_dynbg_colors=tpl_dynbg_colors,
+        tpl_dynbg_config=tpl_dynbg_config,
+        submit_url=_submission_link(site),
+        is_in_archive=False,
+        **og,
+        **ctx,
+    )
 
 
 @bp.route("/event/<slug>/calendar.ics")
@@ -4250,29 +4588,29 @@ def event_calendar_ics(slug):
     resolution logic as ``event_detail`` (current → history → 404).
     Single VEVENT (no RRULE — events are one-time)."""
     from .calendar_export import event_to_ics
+
     site = _site()
     gate = _frontend_gate(site)
     if gate is not None:
         return gate
     if not site or not getattr(site, "posts_enabled", True):
         abort(404)
-    candidates = (Post.query
-                  .filter(_post_live_clause())
-                  .filter(Post.is_event.is_(True))
-                  .order_by(Post.id)
-                  .all())
+    candidates = (
+        Post.query.filter(_post_live_clause()).filter(Post.is_event.is_(True)).order_by(Post.id).all()
+    )
     ev = next((p for p in candidates if p.public_slug == slug), None)
     if ev is None:
         from .models import EntitySlugHistory
-        hist = (EntitySlugHistory.query
-                .filter_by(entity_type="post", old_slug=slug)
-                .order_by(EntitySlugHistory.changed_at.desc())
-                .first())
+
+        hist = (
+            EntitySlugHistory.query.filter_by(entity_type="post", old_slug=slug)
+            .order_by(EntitySlugHistory.changed_at.desc())
+            .first()
+        )
         if hist:
             target = next((p for p in candidates if p.id == hist.entity_id), None)
             if target:
-                return redirect(url_for("frontend.event_calendar_ics",
-                                        slug=target.public_slug), code=301)
+                return redirect(url_for("frontend.event_calendar_ics", slug=target.public_slug), code=301)
         abort(404)
     base = request.url_root or ""
     body = event_to_ics(ev, site, base_url=base)
@@ -4292,6 +4630,7 @@ def announcement_detail(slug):
     the detail templates already gate those panels behind `{% if %}`
     checks so they collapse gracefully."""
     from .routes import _auto_archive_events
+
     _auto_archive_events()
     site = _site()
     gate = _frontend_gate(site)
@@ -4299,29 +4638,27 @@ def announcement_detail(slug):
         return gate
     if not site or not getattr(site, "posts_enabled", True):
         abort(404)
-    candidates = (Post.query
-                  .filter(_post_live_clause())
-                  .filter(Post.is_announcement.is_(True))
-                  .order_by(Post.id)
-                  .all())
+    candidates = (
+        Post.query.filter(_post_live_clause()).filter(Post.is_announcement.is_(True)).order_by(Post.id).all()
+    )
     ann = next((p for p in candidates if p.public_slug == slug), None)
     if ann is None:
         from .models import EntitySlugHistory
-        hist = (EntitySlugHistory.query
-                .filter_by(entity_type="post", old_slug=slug)
-                .order_by(EntitySlugHistory.changed_at.desc())
-                .first())
+
+        hist = (
+            EntitySlugHistory.query.filter_by(entity_type="post", old_slug=slug)
+            .order_by(EntitySlugHistory.changed_at.desc())
+            .first()
+        )
         if hist:
             target = next((p for p in candidates if p.id == hist.entity_id), None)
             if target:
                 return redirect(_post_url(target), code=301)
         abort(404)
     if _post_in_archive(ann):
-        return redirect(url_for("frontend.archive_detail",
-                                slug=ann.public_slug or slug), code=301)
+        return redirect(url_for("frontend.archive_detail", slug=ann.public_slug or slug), code=301)
     ctx = _frontend_context(site)
-    tpl = _template_meta(EVENT_TEMPLATES,
-                         (site.frontend_event_template if site else None) or "classic")
+    tpl = _template_meta(EVENT_TEMPLATES, (site.frontend_event_template if site else None) or "classic")
     _tpl_settings = template_settings(site, "event", tpl["key"])
     tpl_style = template_css_vars(_tpl_settings)
     tpl_dynbg_key = _tpl_settings.get("bg_dynamic_key")
@@ -4343,7 +4680,6 @@ def announcement_detail(slug):
         "randomize_colors": _tpl_settings.get("bg_dynbg_randomize_colors", False),
         "randomize_positions": _tpl_settings.get("bg_dynbg_randomize_positions", False),
         "animate": _tpl_settings.get("bg_dynbg_animate", True),
-
         "tone": _tpl_settings.get("bg_dynbg_tone"),
         # `v` marks a config written since the light/dark rework and
         # `pastel_light` is the retired light-mode wash; both are read
@@ -4355,13 +4691,29 @@ def announcement_detail(slug):
     }
     # Pass the post in as `event` so the existing event-detail templates
     # (which all reference `event.*`) render unchanged.
-    og = _page_og(site, title=ann.title,
-                  description=ann.summary or ann.body,
-                  image_url=(url_for("public.post_featured_image", pid=ann.id, _external=True)
-                             if ann.featured_image_filename else None))
-    return render_template(tpl["partial"], event=ann, tpl_style=tpl_style, tpl_dynbg_key=tpl_dynbg_key, tpl_dynbg_overlay=tpl_dynbg_overlay, tpl_dynbg_colors=tpl_dynbg_colors, tpl_dynbg_config=tpl_dynbg_config,
-                           submit_url=_submission_link(site),
-                           is_in_archive=False, **og, **ctx)
+    og = _page_og(
+        site,
+        title=ann.title,
+        description=ann.summary or ann.body,
+        image_url=(
+            url_for("public.post_featured_image", pid=ann.id, _external=True)
+            if ann.featured_image_filename
+            else None
+        ),
+    )
+    return render_template(
+        tpl["partial"],
+        event=ann,
+        tpl_style=tpl_style,
+        tpl_dynbg_key=tpl_dynbg_key,
+        tpl_dynbg_overlay=tpl_dynbg_overlay,
+        tpl_dynbg_colors=tpl_dynbg_colors,
+        tpl_dynbg_config=tpl_dynbg_config,
+        submit_url=_submission_link(site),
+        is_in_archive=False,
+        **og,
+        **ctx,
+    )
 
 
 @bp.route("/contact")
@@ -4399,10 +4751,12 @@ def contact_submit():
     the submission — the row is still saved and the admin can chase
     the message in the Contact Form admin.
     """
-    from flask import flash, current_app
+    from flask import flash
+
     from .auth import _verify_turnstile
     from .mail import send_mail
-    from .models import db as _db, ContactSubmission
+    from .models import ContactSubmission
+    from .models import db as _db
 
     site = _site()
     gate = _frontend_gate(site)
@@ -4417,8 +4771,9 @@ def contact_submit():
     # rejected and try harder. No row written; no email sent.
     honeypot = (f.get("website") or "").strip()
     if honeypot:
-        success_msg = (getattr(site, "contact_form_success_message", None)
-                       or "Thanks — your message has been sent.")
+        success_msg = (
+            getattr(site, "contact_form_success_message", None) or "Thanks — your message has been sent."
+        )
         flash(success_msg, "success")
         return redirect(url_for("frontend.contact"))
 
@@ -4426,6 +4781,7 @@ def contact_submit():
     # and message always; phone and subject unless removed; any extra
     # fields ride along in the message and the email.
     from .form_specs import resolve_fields
+
     fields = resolve_fields("contact", getattr(site, "contact_form_blocks_json", None))
     by_name = {b["name"]: b for b in fields}
     name = (f.get("name") or "").strip()[:200]
@@ -4438,8 +4794,9 @@ def contact_submit():
     extras = []
     for b in fields:
         if b.get("core"):
-            val = {"name": name, "email": email, "phone": phone, "subject": subject,
-                   "message": message}.get(b["name"])
+            val = {"name": name, "email": email, "phone": phone, "subject": subject, "message": message}.get(
+                b["name"]
+            )
         elif b["type"] == "checkboxes":
             val = ", ".join(v.strip() for v in f.getlist(b["name"]) if v.strip())[:2000]
         else:
@@ -4467,24 +4824,33 @@ def contact_submit():
             flash(err or "Security check failed — please try again.", "danger")
             return redirect(url_for("frontend.contact"))
 
-    success_msg = (getattr(site, "contact_form_success_message", None)
-                   or "Thanks — your message has been sent. We'll be in touch shortly.")
+    success_msg = (
+        getattr(site, "contact_form_success_message", None)
+        or "Thanks — your message has been sent. We'll be in touch shortly."
+    )
 
     # A second post of the same message (a double click, a resend after a
     # slow reply) saves and emails nothing more.
-    from datetime import datetime as _dt, timedelta as _td
+    from datetime import datetime as _dt
+    from datetime import timedelta as _td
+
     from sqlalchemy import func as _func
-    if (ContactSubmission.query
-            .filter(_func.lower(ContactSubmission.email) == email.lower(),
-                    ContactSubmission.message == message,
-                    ContactSubmission.created_at >= _dt.utcnow() - _td(minutes=10))
-            .first()):
+
+    if ContactSubmission.query.filter(
+        _func.lower(ContactSubmission.email) == email.lower(),
+        ContactSubmission.message == message,
+        ContactSubmission.created_at >= _dt.utcnow() - _td(minutes=10),
+    ).first():
         flash(success_msg, "success")
         return redirect(url_for("frontend.contact"))
 
     sub = ContactSubmission(
-        name=name, email=email, phone=phone, subject=subject,
-        message=message, ip_address=(_client_ip() or "")[:64],
+        name=name,
+        email=email,
+        phone=phone,
+        subject=subject,
+        message=message,
+        ip_address=(_client_ip() or "")[:64],
     )
     _db.session.add(sub)
     _db.session.commit()
@@ -4494,15 +4860,18 @@ def contact_submit():
     # access-request notifications. That way an install that has
     # already configured PIC details but never touched the Contact
     # Form section still routes mail somewhere sensible.
-    recipients = (getattr(site, "contact_form_to", None)
-                  or getattr(site, "pic_email", None)
-                  or getattr(site, "access_request_to", None) or "").strip()
+    recipients = (
+        getattr(site, "contact_form_to", None)
+        or getattr(site, "pic_email", None)
+        or getattr(site, "access_request_to", None)
+        or ""
+    ).strip()
     if site.mail_ready() and recipients:
         # Build a structured plain-text email. Visitor's email is
         # echoed in the body too (in addition to the Reply-To
         # header) so admins reading the message on a phone can
         # tap the address even when their client buries Reply-To.
-        site_label = (site.frontend_title or "Trusted Servants")
+        site_label = site.frontend_title or "Trusted Servants"
         subject_line = f"[{site_label} contact] " + (subject or f"Message from {name}")
         lines = [
             f"A new contact-form message has come in via the public {site_label} site.",
@@ -4528,7 +4897,8 @@ def contact_submit():
 
         # Branded HTML twin (same look as every other form email).
         body_html = _render_branded_email(
-            site, title=(subject or f"Message from {name}"),
+            site,
+            title=(subject or f"Message from {name}"),
             submitted=_email_submission_local(site, sub.created_at),
             intro="Reply directly to this email and your reply goes to the visitor.",
             fields=[
@@ -4546,9 +4916,9 @@ def contact_submit():
         # Reply-To is the visitor, so admins can hit Reply in their mail
         # client. One attempt only: a send that fails after the server
         # took the message would otherwise deliver it twice.
-        ok, err = send_mail(site, recipients, subject_line, body_text,
-                            body_html=body_html,
-                            reply_to=email, reply_to_name=name)
+        ok, err = send_mail(
+            site, recipients, subject_line, body_text, body_html=body_html, reply_to=email, reply_to_name=name
+        )
         sub.email_sent = bool(ok)
         sub.email_error = (err or None) if not ok else None
         _db.session.commit()
@@ -4573,29 +4943,31 @@ def recovery_contacts():
                                optional ``?q=`` filter so a PDF of a
                                searched view matches what's on screen."""
     from .models import RecoveryContact
+
     site = _site()
     gate = _frontend_gate(site)
     if gate is not None:
         return gate
     if not site or not getattr(site, "recovery_contacts_enabled", False):
         abort(404)
-    entries = (RecoveryContact.query
-               .filter_by(approved=True)
-               .order_by(RecoveryContact.name.asc())
-               .all())
+    entries = RecoveryContact.query.filter_by(approved=True).order_by(RecoveryContact.name.asc()).all()
 
     if request.endpoint == "frontend.recovery_contacts_pdf":
         # Optional search filter, matching the on-screen client-side search
         # (name / public phone / public email, case-insensitive).
         q = (request.args.get("q") or "").strip().lower()
         if q:
+
             def _hit(e):
                 hay = " ".join(filter(None, [e.name, e.public_phone, e.public_email])).lower()
                 return q in hay
+
             entries = [e for e in entries if _hit(e)]
-        from .timezone import now_in
         import re as _re
-        heading = (getattr(site, "recovery_contacts_heading", None) or "Recovery Contacts")
+
+        from .timezone import now_in
+
+        heading = getattr(site, "recovery_contacts_heading", None) or "Recovery Contacts"
         site_title = (site.frontend_title if site else None) or "Trusted Servants"
         # Public URL shown on the PDF header, with the scheme + trailing
         # slash stripped (e.g. "riverside.org"). Falls back to the request
@@ -4610,16 +4982,23 @@ def recovery_contacts():
             _base = "https://" + _base
         contact_url = _base + url_for("frontend.recovery_contacts")
         generated_at = now_in(site)
-        html = render_template("frontend/recovery_contacts_pdf.html",
-                               site=site, entries=entries, heading=heading,
-                               frontend_title=site_title, display_url=display_url,
-                               contact_url=contact_url,
-                               query=q, generated_at=generated_at)
-        from weasyprint import HTML
+        html = render_template(
+            "frontend/recovery_contacts_pdf.html",
+            site=site,
+            entries=entries,
+            heading=heading,
+            frontend_title=site_title,
+            display_url=display_url,
+            contact_url=contact_url,
+            query=q,
+            generated_at=generated_at,
+        )
         from flask import current_app
+        from weasyprint import HTML
+
         from .pdf_fetch import PdfUrlFetcher
-        pdf_bytes = HTML(string=html, base_url=request.url_root,
-                         url_fetcher=PdfUrlFetcher()).write_pdf()
+
+        pdf_bytes = HTML(string=html, base_url=request.url_root, url_fetcher=PdfUrlFetcher()).write_pdf()
         # Filename convention: <site-name-hyphenated>-Recovery-Contacts_<yyyymmdd>.pdf
         name_slug = _re.sub(r"[^A-Za-z0-9]+", "-", site_title).strip("-") or "Site"
         filename = f"{name_slug}-Recovery-Contacts_{generated_at.strftime('%Y%m%d')}.pdf"
@@ -4649,12 +5028,15 @@ def recovery_contacts_submit():
     admin knows there's an entry awaiting review. The submitter picks a
     starting phone/email display preference; the admin can override it.
     """
-    from datetime import datetime as _dt, timedelta as _td
+    from datetime import datetime as _dt
+    from datetime import timedelta as _td
+
     from flask import flash
+
     from .auth import _verify_turnstile
     from .mail import send_mail
-    from .models import (db as _db, RecoveryContact, log_recovery_contact,
-                         record_recovery_contact_abuse)
+    from .models import RecoveryContact, log_recovery_contact, record_recovery_contact_abuse
+    from .models import db as _db
 
     site = _site()
     gate = _frontend_gate(site)
@@ -4663,8 +5045,10 @@ def recovery_contacts_submit():
     if not site or not getattr(site, "recovery_contacts_enabled", False):
         abort(404)
 
-    success_msg = (getattr(site, "recovery_contacts_success_message", None)
-                   or "Thanks — your entry has been submitted and will appear once an admin approves it.")
+    success_msg = (
+        getattr(site, "recovery_contacts_success_message", None)
+        or "Thanks — your entry has been submitted and will appear once an admin approves it."
+    )
 
     f = request.form
     # Honeypot — a non-empty hidden field means a bot. Silently flash the
@@ -4730,31 +5114,49 @@ def recovery_contacts_submit():
         if target.requests_locked_until and target.requests_locked_until > now:
             kind_word = "removal" if wants_removal else "update"
             record_recovery_contact_abuse(
-                "disavowed", target, req_ip,
+                "disavowed",
+                target,
+                req_ip,
                 f"Blocked {kind_word} request while the listing is locked "
                 "(owner previously reported a request as not theirs).",
-                locked_until=target.requests_locked_until)
+                locked_until=target.requests_locked_until,
+            )
             log_recovery_contact(
                 "request_blocked",
                 f"{kind_word.capitalize()} request blocked — listing locked after a disavowed request",
-                entry_name=target.name, actor="Visitor", ip_address=req_ip)
-            flash("This listing is temporarily locked and can't accept update or "
-                  "removal requests right now. If this is your listing, please "
-                  "contact us directly.", "danger")
+                entry_name=target.name,
+                actor="Visitor",
+                ip_address=req_ip,
+            )
+            flash(
+                "This listing is temporarily locked and can't accept update or "
+                "removal requests right now. If this is your listing, please "
+                "contact us directly.",
+                "danger",
+            )
             return redirect(url_for("frontend.recovery_contacts"))
         # 24-hour update rate-limit (updates only). Discard the 2nd update
         # — its data is never ingested — and flag it.
-        if (wants_update and target.last_update_request_at
-                and (now - target.last_update_request_at) < _td(hours=24)):
+        if (
+            wants_update
+            and target.last_update_request_at
+            and (now - target.last_update_request_at) < _td(hours=24)
+        ):
             record_recovery_contact_abuse(
-                "rate_limited", target, req_ip,
-                "Second update request within 24 hours — discarded.")
+                "rate_limited", target, req_ip, "Second update request within 24 hours — discarded."
+            )
             log_recovery_contact(
                 "update_rate_limited",
                 "Update request blocked — submitted more than once in 24 hours",
-                entry_name=target.name, actor="Visitor", ip_address=req_ip)
-            flash("You can only request an update to a listing once every 24 hours. "
-                  "Please wait and try again later.", "danger")
+                entry_name=target.name,
+                actor="Visitor",
+                ip_address=req_ip,
+            )
+            flash(
+                "You can only request an update to a listing once every 24 hours. "
+                "Please wait and try again later.",
+                "danger",
+            )
             return redirect(url_for("frontend.recovery_contacts"))
 
     # Update + removal are both double opt-in: stash a confirmation token
@@ -4764,17 +5166,23 @@ def recovery_contacts_submit():
     confirm_token = None
     if needs_confirm:
         import secrets
+
         confirm_token = secrets.token_urlsafe(32)
 
     entry = RecoveryContact(
-        name=name, email=email or None, phone=phone or None,
-        show_phone=show_phone, show_email=show_email,
+        name=name,
+        email=email or None,
+        phone=phone or None,
+        show_phone=show_phone,
+        show_email=show_email,
         available_to_sponsor=available_to_sponsor,
         contact_enabled=contact_enabled,
-        wants_update=wants_update, wants_removal=wants_removal,
+        wants_update=wants_update,
+        wants_removal=wants_removal,
         removal_token=_rc_token_hash(confirm_token) if confirm_token else None,
         matched_entry_id=matched_id,
-        approved=False, ip_address=(request.remote_addr or "")[:64],
+        approved=False,
+        ip_address=(request.remote_addr or "")[:64],
     )
     _db.session.add(entry)
     _db.session.commit()
@@ -4785,7 +5193,7 @@ def recovery_contacts_submit():
         target.last_update_request_at = now
         _db.session.commit()
 
-    site_label = (site.frontend_title or "Trusted Servants")
+    site_label = site.frontend_title or "Trusted Servants"
 
     if needs_confirm:
         # Email the submitter a confirmation link (the opt-in mechanism)
@@ -4793,52 +5201,76 @@ def recovery_contacts_submit():
         # the listing against further requests for 7 days.
         if site.mail_ready() and email:
             try:
-                confirm_url = url_for("frontend.recovery_contacts_confirm",
-                                      token=confirm_token, _external=True)
-                disavow_url = url_for("frontend.recovery_contacts_disavow",
-                                      token=confirm_token, _external=True)
+                confirm_url = url_for(
+                    "frontend.recovery_contacts_confirm", token=confirm_token, _external=True
+                )
+                disavow_url = url_for(
+                    "frontend.recovery_contacts_disavow", token=confirm_token, _external=True
+                )
             except Exception:  # noqa: BLE001
                 _root = request.url_root.rstrip("/")
                 confirm_url = _root + "/contactlist/confirm/" + confirm_token
                 disavow_url = _root + "/contactlist/disavow/" + confirm_token
             if wants_removal:
                 subj = "Confirm your removal request"
-                msg = [f"Hi {name},", "",
-                       f"We received a request to remove you from the {site_label} Recovery Contacts list.",
-                       "Click the link below to confirm — you'll be removed automatically:", "",
-                       confirm_url]
+                msg = [
+                    f"Hi {name},",
+                    "",
+                    f"We received a request to remove you from the {site_label} Recovery Contacts list.",
+                    "Click the link below to confirm — you'll be removed automatically:",
+                    "",
+                    confirm_url,
+                ]
             else:
                 subj = "Confirm your listing update"
-                msg = [f"Hi {name},", "",
-                       f"We received an update to your {site_label} Recovery Contacts listing.",
-                       "Click the link below to confirm — your listing updates automatically:", "",
-                       confirm_url]
-            msg += ["", "Didn't request this?",
-                    "Someone may have submitted it without your permission. Click below to "
-                    "report it — the request will be discarded and your listing locked "
-                    "against further changes for 7 days:", "",
-                    disavow_url]
+                msg = [
+                    f"Hi {name},",
+                    "",
+                    f"We received an update to your {site_label} Recovery Contacts listing.",
+                    "Click the link below to confirm — your listing updates automatically:",
+                    "",
+                    confirm_url,
+                ]
+            msg += [
+                "",
+                "Didn't request this?",
+                "Someone may have submitted it without your permission. Click below to "
+                "report it — the request will be discarded and your listing locked "
+                "against further changes for 7 days:",
+                "",
+                disavow_url,
+            ]
             if wants_removal:
                 _vtitle = "Confirm your removal request"
-                _vintro = (f"Hi {name}, we received a request to remove you from the "
-                           f"{site_label} Recovery Contacts list. Confirm below and you'll "
-                           "be removed automatically.")
+                _vintro = (
+                    f"Hi {name}, we received a request to remove you from the "
+                    f"{site_label} Recovery Contacts list. Confirm below and you'll "
+                    "be removed automatically."
+                )
             else:
                 _vtitle = "Confirm your listing update"
-                _vintro = (f"Hi {name}, we received an update to your {site_label} Recovery "
-                           "Contacts listing. Confirm below and your listing updates "
-                           "automatically.")
+                _vintro = (
+                    f"Hi {name}, we received an update to your {site_label} Recovery "
+                    "Contacts listing. Confirm below and your listing updates "
+                    "automatically."
+                )
             body_html = _render_branded_email(
-                site, title=_vtitle, intro=_vintro,
+                site,
+                title=_vtitle,
+                intro=_vintro,
                 buttons=[
-                    {"url": confirm_url,
-                     "label": ("Confirm removal" if wants_removal else "Confirm update"),
-                     "style": "primary"},
+                    {
+                        "url": confirm_url,
+                        "label": ("Confirm removal" if wants_removal else "Confirm update"),
+                        "style": "primary",
+                    },
                     {"url": disavow_url, "label": "I didn't request this", "style": "danger"},
                 ],
-                meta_text=("Didn't request this? Use the second button to report it — the "
-                           "request is discarded and your listing is locked against further "
-                           "changes for 7 days."),
+                meta_text=(
+                    "Didn't request this? Use the second button to report it — the "
+                    "request is discarded and your listing is locked against further "
+                    "changes for 7 days."
+                ),
             )
             send_mail(site, email, subj, "\n".join(msg), body_html=body_html)
         # NOTE: removal requests do NOT email the admin at submission time.
@@ -4847,21 +5279,29 @@ def recovery_contacts_submit():
         # someone removed, or even prompt the admin to act, without the real
         # owner confirming. Gated by the removal-alerts toggle there.
         if wants_removal:
-            success_msg = ("Thanks — we've emailed you a confirmation link. Click it to confirm, "
-                           "and you'll be removed from the list automatically.")
+            success_msg = (
+                "Thanks — we've emailed you a confirmation link. Click it to confirm, "
+                "and you'll be removed from the list automatically."
+            )
         else:
-            success_msg = ("Thanks — we've emailed you a confirmation link. Click it to confirm, "
-                           "and your listing updates automatically.")
+            success_msg = (
+                "Thanks — we've emailed you a confirmation link. Click it to confirm, "
+                "and your listing updates automatically."
+            )
     else:
         # Brand-new entry. Surfaces as a chip in the admin panel; only
         # send an admin email when the new-submission alert is on.
-        recipients = (getattr(site, "recovery_contacts_to", None)
-                      or getattr(site, "access_request_to", None) or "").strip()
+        recipients = (
+            getattr(site, "recovery_contacts_to", None) or getattr(site, "access_request_to", None) or ""
+        ).strip()
         if getattr(site, "recovery_contacts_email_alerts", False) and site.mail_ready() and recipients:
             subject_line = f"New Recovery Contacts entry from {name}"
-            lines = [f"A new Recovery Contacts entry has been submitted on the public {site_label} site.",
-                     "It is awaiting your approval and is not yet visible to the public.",
-                     "", f"Name:  {name}"]
+            lines = [
+                f"A new Recovery Contacts entry has been submitted on the public {site_label} site.",
+                "It is awaiting your approval and is not yet visible to the public.",
+                "",
+                f"Name:  {name}",
+            ]
             if phone:
                 lines.append(f"Phone: {phone}" + ("" if show_phone else "  (submitter asked to hide)"))
             if email:
@@ -4873,32 +5313,41 @@ def recovery_contacts_submit():
             except Exception:  # noqa: BLE001
                 pass
             body_html = _render_branded_email(
-                site, title=f"New listing from {name}",
+                site,
+                title=f"New listing from {name}",
                 intro="It is awaiting your approval and is not yet visible to the public.",
                 fields=[
                     _branded_field("Name", name),
-                    _branded_field("Phone", (phone + ("" if show_phone else "  (submitter asked to hide)")) if phone else None),
-                    _branded_field("Email", (email + ("" if show_email else "  (submitter asked to hide)")) if email else None),
+                    _branded_field(
+                        "Phone",
+                        (phone + ("" if show_phone else "  (submitter asked to hide)")) if phone else None,
+                    ),
+                    _branded_field(
+                        "Email",
+                        (email + ("" if show_email else "  (submitter asked to hide)")) if email else None,
+                    ),
                     _branded_field("Available to sponsor", "Yes" if available_to_sponsor else None),
                 ],
                 cta_url=url_for("main.recovery_contacts", show="pending", _external=True),
                 cta_label="Review in the admin",
             )
-            send_mail(site, recipients, subject_line, "\n".join(lines),
-                      body_html=body_html)
+            send_mail(site, recipients, subject_line, "\n".join(lines), body_html=body_html)
 
     # Audit log.
     _ip = (request.remote_addr or "")[:64]
     _sent = " — confirmation link sent" if (site.mail_ready() and email) else ""
     if wants_removal:
-        log_recovery_contact("removal_requested", f"Removal requested{_sent}",
-                             entry_name=name, actor="Visitor", ip_address=_ip)
+        log_recovery_contact(
+            "removal_requested", f"Removal requested{_sent}", entry_name=name, actor="Visitor", ip_address=_ip
+        )
     elif wants_update:
-        log_recovery_contact("update_requested", f"Update requested{_sent}",
-                             entry_name=name, actor="Visitor", ip_address=_ip)
+        log_recovery_contact(
+            "update_requested", f"Update requested{_sent}", entry_name=name, actor="Visitor", ip_address=_ip
+        )
     else:
-        log_recovery_contact("submitted", "New listing submitted",
-                             entry_name=name, actor="Visitor", ip_address=_ip)
+        log_recovery_contact(
+            "submitted", "New listing submitted", entry_name=name, actor="Visitor", ip_address=_ip
+        )
 
     flash(success_msg, "success")
     return redirect(url_for("frontend.recovery_contacts"))
@@ -4915,8 +5364,11 @@ def recovery_contacts_confirm(token):
     Until confirmed, the request stays visible in the admin panel so an
     admin can apply it by hand if the person never clicks."""
     from datetime import datetime as _dt
-    from .models import db as _db, RecoveryContact, log_recovery_contact
+
     from .mail import send_mail
+    from .models import RecoveryContact, log_recovery_contact
+    from .models import db as _db
+
     site = _site()
     if not site:
         abort(404)
@@ -4937,29 +5389,43 @@ def recovery_contacts_confirm(token):
         # Auto-remove: delete the matched entry + the request row.
         _db.session.delete(entry)
         if target is not None:
-            RecoveryContact.query.filter_by(matched_entry_id=target.id).update(
-                {"matched_entry_id": None})
+            RecoveryContact.query.filter_by(matched_entry_id=target.id).update({"matched_entry_id": None})
             _db.session.delete(target)
         _db.session.commit()
-        log_recovery_contact("removal_confirmed",
-                             "Removal confirmed via email link — entry deleted automatically",
-                             entry_name=name, actor="Visitor")
+        log_recovery_contact(
+            "removal_confirmed",
+            "Removal confirmed via email link — entry deleted automatically",
+            entry_name=name,
+            actor="Visitor",
+        )
         # Optional admin FYI that the removal went through.
-        recipients = (getattr(site, "recovery_contacts_to", None)
-                      or getattr(site, "access_request_to", None) or "").strip()
+        recipients = (
+            getattr(site, "recovery_contacts_to", None) or getattr(site, "access_request_to", None) or ""
+        ).strip()
         if getattr(site, "recovery_contacts_removal_alerts", False) and site.mail_ready() and recipients:
-            site_label = (site.frontend_title or "Trusted Servants")
+            site_label = site.frontend_title or "Trusted Servants"
             body_html = _render_branded_email(
-                site, title=f"{name} was removed from the list",
-                intro=(f"{name} confirmed their removal from the {site_label} Recovery "
-                       "Contacts list and has been taken off it automatically. No action needed."),
+                site,
+                title=f"{name} was removed from the list",
+                intro=(
+                    f"{name} confirmed their removal from the {site_label} Recovery "
+                    "Contacts list and has been taken off it automatically. No action needed."
+                ),
             )
-            send_mail(site, recipients,
-                      f"Recovery Contacts removal confirmed — {name}",
-                      "\n".join([f"{name} confirmed their removal from the {site_label} "
-                                 "Recovery Contacts list and has been taken off it automatically.",
-                                 "", "No action needed."]),
-                      body_html=body_html)
+            send_mail(
+                site,
+                recipients,
+                f"Recovery Contacts removal confirmed — {name}",
+                "\n".join(
+                    [
+                        f"{name} confirmed their removal from the {site_label} "
+                        "Recovery Contacts list and has been taken off it automatically.",
+                        "",
+                        "No action needed.",
+                    ]
+                ),
+                body_html=body_html,
+            )
     else:
         # Auto-apply update onto the matched entry (or publish as new).
         if target is not None:
@@ -4974,9 +5440,12 @@ def recovery_contacts_confirm(token):
             target.approved_at = _dt.utcnow()
             _db.session.delete(entry)
             _db.session.commit()
-            log_recovery_contact("update_confirmed",
-                                 "Listing update confirmed via email link — applied automatically",
-                                 entry_name=name, actor="Visitor")
+            log_recovery_contact(
+                "update_confirmed",
+                "Listing update confirmed via email link — applied automatically",
+                entry_name=name,
+                actor="Visitor",
+            )
         else:
             # Nothing matched — this is effectively a brand-new listing
             # wearing an "update" hat. The email link only proves the
@@ -4987,10 +5456,13 @@ def recovery_contacts_confirm(token):
             entry.removal_token = None
             entry.approved = False
             _db.session.commit()
-            log_recovery_contact("update_confirmed",
-                                 "Update confirmed via email link — no matching listing; "
-                                 "queued for admin approval as a new submission",
-                                 entry_name=name, actor="Visitor")
+            log_recovery_contact(
+                "update_confirmed",
+                "Update confirmed via email link — no matching listing; "
+                "queued for admin approval as a new submission",
+                entry_name=name,
+                actor="Visitor",
+            )
             return _render_rc_confirm(site, status="pending", kind=kind, name=name)
 
     return _render_rc_confirm(site, status="confirmed", kind=kind, name=name)
@@ -4998,8 +5470,9 @@ def recovery_contacts_confirm(token):
 
 def _render_rc_confirm(site, status, kind, name):
     ctx = _frontend_context(site)
-    return render_template("frontend/recovery_contacts_confirm.html",
-                           status=status, kind=kind, confirm_name=name, **ctx)
+    return render_template(
+        "frontend/recovery_contacts_confirm.html", status=status, kind=kind, confirm_name=name, **ctx
+    )
 
 
 @bp.route("/contactlist/disavow/<token>")
@@ -5009,11 +5482,14 @@ def recovery_contacts_disavow(token):
     matched listing against further update/removal requests for 7 days,
     and records the requestor's IP as a flagged abuse event so an admin
     can block it from Watchtower."""
+    from datetime import datetime as _dt
+    from datetime import timedelta as _td
     from types import SimpleNamespace
-    from datetime import datetime as _dt, timedelta as _td
-    from .models import (db as _db, RecoveryContact, log_recovery_contact,
-                         record_recovery_contact_abuse)
+
     from .mail import send_mail
+    from .models import db as _db
+    from .models import log_recovery_contact, record_recovery_contact_abuse
+
     site = _site()
     if not site:
         abort(404)
@@ -5028,7 +5504,7 @@ def recovery_contacts_disavow(token):
         return _render_rc_confirm(site, status="already", kind=kind, name=name)
 
     target = entry.matched_entry
-    req_ip = (entry.ip_address or "")        # IP that filed the request
+    req_ip = entry.ip_address or ""  # IP that filed the request
     snap_email = entry.email
     lock_until = _dt.utcnow() + _td(days=7)
 
@@ -5038,47 +5514,65 @@ def recovery_contacts_disavow(token):
     _db.session.delete(entry)
     _db.session.commit()
 
-    abuse_target = target if target is not None else SimpleNamespace(
-        id=None, name=name, email=snap_email)
+    abuse_target = target if target is not None else SimpleNamespace(id=None, name=name, email=snap_email)
     record_recovery_contact_abuse(
-        "disavowed", abuse_target, req_ip,
+        "disavowed",
+        abuse_target,
+        req_ip,
         f"Listing owner reported a {kind} request as not theirs — request "
         "discarded; listing locked against changes for 7 days.",
-        locked_until=lock_until)
+        locked_until=lock_until,
+    )
     log_recovery_contact(
         "disavowed",
         f"{kind.capitalize()} request reported as not submitted by the owner — "
         "discarded; listing locked for 7 days",
-        entry_name=name, actor="Visitor", ip_address=req_ip)
+        entry_name=name,
+        actor="Visitor",
+        ip_address=req_ip,
+    )
 
     # Optional admin alert (reuses the removal-alerts toggle).
-    recipients = (getattr(site, "recovery_contacts_to", None)
-                  or getattr(site, "access_request_to", None) or "").strip()
+    recipients = (
+        getattr(site, "recovery_contacts_to", None) or getattr(site, "access_request_to", None) or ""
+    ).strip()
     if getattr(site, "recovery_contacts_removal_alerts", False) and site.smtp_host and recipients:
-        site_label = (site.frontend_title or "Trusted Servants")
+        site_label = site.frontend_title or "Trusted Servants"
         try:
             _wt_url = url_for("main.watchtower", _external=True)
         except Exception:  # noqa: BLE001
             _wt_url = None
         body_html = _render_branded_email(
-            site, title=f"Disavowed {kind} request — {name}",
-            intro=(f"A {kind} request for the {site_label} Recovery Contacts listing "
-                   f"“{name}” was reported as not submitted by the owner. The "
-                   "request has been discarded and the listing locked against further "
-                   "update/removal requests for 7 days."),
+            site,
+            title=f"Disavowed {kind} request — {name}",
+            intro=(
+                f"A {kind} request for the {site_label} Recovery Contacts listing "
+                f"“{name}” was reported as not submitted by the owner. The "
+                "request has been discarded and the listing locked against further "
+                "update/removal requests for 7 days."
+            ),
             fields=[_branded_field("Requestor IP", req_ip or "unknown")],
-            cta_url=_wt_url, cta_label="Review in Watchtower",
+            cta_url=_wt_url,
+            cta_label="Review in Watchtower",
         )
-        send_mail(site, recipients,
-                  f"Recovery Contacts: disavowed {kind} request — {name}",
-                  "\n".join([
-                      f"A {kind} request for the {site_label} Recovery Contacts "
-                      f"listing \"{name}\" was reported as not submitted by the owner.",
-                      "", f"Requestor IP: {req_ip or 'unknown'}",
-                      "The request has been discarded and the listing locked against "
-                      "further update/removal requests for 7 days.",
-                      "", "Open Watchtower to review it and block the IP if needed."]),
-                  body_html=body_html)
+        send_mail(
+            site,
+            recipients,
+            f"Recovery Contacts: disavowed {kind} request — {name}",
+            "\n".join(
+                [
+                    f"A {kind} request for the {site_label} Recovery Contacts "
+                    f'listing "{name}" was reported as not submitted by the owner.',
+                    "",
+                    f"Requestor IP: {req_ip or 'unknown'}",
+                    "The request has been discarded and the listing locked against "
+                    "further update/removal requests for 7 days.",
+                    "",
+                    "Open Watchtower to review it and block the IP if needed.",
+                ]
+            ),
+            body_html=body_html,
+        )
     return _render_rc_confirm(site, status="disavowed", kind=kind, name=name)
 
 
@@ -5099,8 +5593,11 @@ _RC_CONTACT_ENTRY_MAX = 20
 
 def _rc_contact_throttled(ip, entry_id):
     """True when this IP or the target listing is over its ceiling."""
-    from datetime import datetime as _dt, timedelta as _td
-    from .models import db as _db, LoginFailure
+    from datetime import datetime as _dt
+    from datetime import timedelta as _td
+
+    from .models import LoginFailure
+
     now = _dt.utcnow()
     checks = (
         ("rc_ip", ip or "", _RC_CONTACT_IP_WINDOW_SECONDS, _RC_CONTACT_IP_MAX),
@@ -5109,10 +5606,11 @@ def _rc_contact_throttled(ip, entry_id):
     for kind, key, window, ceiling in checks:
         if not key:
             continue
-        n = (LoginFailure.query
-             .filter(LoginFailure.kind == kind, LoginFailure.key == key,
-                     LoginFailure.failed_at >= now - _td(seconds=window))
-             .count())
+        n = LoginFailure.query.filter(
+            LoginFailure.kind == kind,
+            LoginFailure.key == key,
+            LoginFailure.failed_at >= now - _td(seconds=window),
+        ).count()
         if n >= ceiling:
             return True
     return False
@@ -5121,18 +5619,23 @@ def _rc_contact_throttled(ip, entry_id):
 def _rc_record_contact(ip, entry_id):
     """Count a sent relay message against both buckets and prune rows
     older than the longest window."""
-    from datetime import datetime as _dt, timedelta as _td
-    from .models import db as _db, LoginFailure
+    from datetime import datetime as _dt
+    from datetime import timedelta as _td
+
+    from .models import LoginFailure
+    from .models import db as _db
+
     now = _dt.utcnow()
     if ip:
         _db.session.add(LoginFailure(kind="rc_ip", key=ip, failed_at=now))
     _db.session.add(LoginFailure(kind="rc_entry", key=str(entry_id), failed_at=now))
     try:
-        (LoginFailure.query
-         .filter(LoginFailure.kind.in_(("rc_ip", "rc_entry")),
-                 LoginFailure.failed_at
-                 < now - _td(seconds=_RC_CONTACT_ENTRY_WINDOW_SECONDS))
-         .delete(synchronize_session=False))
+        (
+            LoginFailure.query.filter(
+                LoginFailure.kind.in_(("rc_ip", "rc_entry")),
+                LoginFailure.failed_at < now - _td(seconds=_RC_CONTACT_ENTRY_WINDOW_SECONDS),
+            ).delete(synchronize_session=False)
+        )
     except Exception:  # noqa: BLE001
         _db.session.rollback()
     _db.session.commit()
@@ -5145,9 +5648,11 @@ def recovery_contacts_contact():
     is sent server-side to ``entry.email`` with Reply-To set to the
     sender, so the person can reply directly. Bumps ``contact_count``."""
     from flask import flash
+
     from .auth import _verify_turnstile
     from .mail import send_mail
-    from .models import db as _db, RecoveryContact, log_recovery_contact
+    from .models import RecoveryContact, log_recovery_contact
+    from .models import db as _db
 
     site = _site()
     gate = _frontend_gate(site)
@@ -5190,25 +5695,35 @@ def recovery_contacts_contact():
 
     req_ip = (request.remote_addr or "")[:64]
     if _rc_contact_throttled(req_ip, entry.id):
-        flash("You've sent quite a few messages recently — please wait a "
-              "while before sending another.", "danger")
+        flash(
+            "You've sent quite a few messages recently — please wait a while before sending another.",
+            "danger",
+        )
         return back
 
     if not site.mail_ready():
         flash("Contact isn't available right now — please try again later.", "danger")
         return back
 
-    site_label = (site.frontend_title or "Trusted Servants")
+    site_label = site.frontend_title or "Trusted Servants"
     subject = f"{vname} would like to connect with you"
-    body = "\n".join([
-        f"Someone reached out to you through the {site_label} contact list.",
-        "Reply directly to this email to respond — it goes straight to them.",
-        "",
-        f"From: {vname} <{vemail}>",
-        "", "─" * 56, "", vmsg, "", "─" * 56,
-    ])
+    body = "\n".join(
+        [
+            f"Someone reached out to you through the {site_label} contact list.",
+            "Reply directly to this email to respond — it goes straight to them.",
+            "",
+            f"From: {vname} <{vemail}>",
+            "",
+            "─" * 56,
+            "",
+            vmsg,
+            "",
+            "─" * 56,
+        ]
+    )
     body_html = _render_branded_email(
-        site, title=f"{vname} would like to connect with you",
+        site,
+        title=f"{vname} would like to connect with you",
         intro="You received this through the contact list. Reply directly to this email and your reply goes straight to them.",
         fields=[
             _branded_field("From", vname),
@@ -5216,8 +5731,9 @@ def recovery_contacts_contact():
             _branded_field("Message", vmsg),
         ],
     )
-    ok, err = send_mail(site, entry.email, subject, body, body_html=body_html,
-                        reply_to=vemail, reply_to_name=vname)
+    ok, err = send_mail(
+        site, entry.email, subject, body, body_html=body_html, reply_to=vemail, reply_to_name=vname
+    )
     if not ok:
         flash("Sorry — we couldn't send your message. Please try again later.", "danger")
         return back
@@ -5227,9 +5743,13 @@ def recovery_contacts_contact():
     _rc_record_contact(req_ip, entry.id)
     entry.contact_count = (entry.contact_count or 0) + 1
     _db.session.commit()
-    log_recovery_contact("contacted", f"Contacted via the site by {vname} <{vemail}>",
-                         entry_name=entry.name, actor="Visitor",
-                         ip_address=(request.remote_addr or "")[:64])
+    log_recovery_contact(
+        "contacted",
+        f"Contacted via the site by {vname} <{vemail}>",
+        entry_name=entry.name,
+        actor="Visitor",
+        ip_address=(request.remote_addr or "")[:64],
+    )
     flash(f"Thanks — your message has been sent to {entry.name}.", "success")
     return back
 
@@ -5251,7 +5771,9 @@ def _render_custom_form(cf, ctx, errors=None, values=None, success_message=None)
     thank-you path (form body suppressed; thank-you copy rendered
     where the form would have sat)."""
     import json as _json
+
     from . import dynbg
+
     blocks = []
     if cf.blocks_json:
         try:
@@ -5267,12 +5789,14 @@ def _render_custom_form(cf, ctx, errors=None, values=None, success_message=None)
     # routes.py — kept here so the public form path doesn't depend on
     # the admin-side helper.
     site = ctx.get("site")
-    tpl = _template_meta(SUBMISSION_FORM_TEMPLATES,
-                         (site.frontend_submission_form_template if site else None) or "classic")
+    tpl = _template_meta(
+        SUBMISSION_FORM_TEMPLATES, (site.frontend_submission_form_template if site else None) or "classic"
+    )
     tpl_settings_dict = template_settings(site, "submission_form", tpl["key"]) if site else {}
     tpl_style = template_css_vars(tpl_settings_dict)
-    tpl_dynbg_key = tpl_settings_dict.get("bg_dynamic_key") \
-        or (site.frontend_submission_form_bg_dynamic_key if site else None)
+    tpl_dynbg_key = tpl_settings_dict.get("bg_dynamic_key") or (
+        site.frontend_submission_form_bg_dynamic_key if site else None
+    )
     width_mode = (site.frontend_submission_form_width_mode if site else None) or "boxed"
     width_mode = normalize_width_mode(width_mode, "boxed")
     try:
@@ -5322,9 +5846,16 @@ def _render_custom_form(cf, ctx, errors=None, values=None, success_message=None)
         # form, image from the form's own OG image when set — otherwise None,
         # which lets frontend/base.html fall back to the site frontend OG
         # image. Keys (page_og_*) are read by frontend/base.html.
-        **_page_og(site, title=cf.title, description=cf.description,
-                   image_url=(url_for("public.custom_form_og_image", form_id=cf.id, _external=True)
-                              if cf.og_image_filename else None)),
+        **_page_og(
+            site,
+            title=cf.title,
+            description=cf.description,
+            image_url=(
+                url_for("public.custom_form_og_image", form_id=cf.id, _external=True)
+                if cf.og_image_filename
+                else None
+            ),
+        ),
         # Body-partial context.
         cform=cf,
         cform_blocks=blocks,
@@ -5347,8 +5878,11 @@ def custom_form_submit(slug):
     everything."""
     import json as _json
     import uuid as _uuid
+
     from .mail import send_mail
-    from .models import CustomForm as _CF, FormSubmission as _FS, db as _db
+    from .models import CustomForm as _CF
+    from .models import FormSubmission as _FS
+    from .models import db as _db
 
     site = _site()
     gate = _frontend_gate(site)
@@ -5377,6 +5911,7 @@ def custom_form_submit(slug):
     # doesn't lose their typing.
     if site and getattr(site, "turnstile_enabled", False):
         from .auth import _verify_turnstile
+
         token = request.form.get("cf-turnstile-response", "")
         ok, ts_err = _verify_turnstile(site, token, request.remote_addr)
         if not ok:
@@ -5385,17 +5920,21 @@ def custom_form_submit(slug):
             # checkboxes get multi-value handling.
             replay = {}
             for block in blocks:
-                if not isinstance(block, dict): continue
+                if not isinstance(block, dict):
+                    continue
                 nm = block.get("name")
-                if not nm: continue
+                if not nm:
+                    continue
                 if block.get("type") == "checkboxes":
                     replay[nm] = request.form.getlist(nm)
                 else:
                     replay[nm] = request.form.get(nm) or ""
             return _render_custom_form(
-                cf, ctx=_frontend_context(site),
+                cf,
+                ctx=_frontend_context(site),
                 errors={"__turnstile__": ts_err or "Security check failed — please try again."},
-                values=replay), 400
+                values=replay,
+            ), 400
 
     # Build the validated payload + capture form-level errors.
     payload = {}
@@ -5424,9 +5963,7 @@ def custom_form_submit(slug):
             if f and f.filename:
                 accept_rule = (block.get("accept") or "").strip()
                 if accept_rule and not _accept_matches(accept_rule, f):
-                    errors[name] = (
-                        f"File type not allowed. Accepted: {accept_rule}"
-                    )
+                    errors[name] = f"File type not allowed. Accepted: {accept_rule}"
                     continue
                 # UUID-prefix the filename to match the rest of the
                 # uploads dir's convention. Storing only the filename
@@ -5434,6 +5971,7 @@ def custom_form_submit(slug):
                 # JSON small and references existing assets the
                 # operator can already browse via the media admin.
                 from werkzeug.utils import secure_filename
+
                 safe = secure_filename(f.filename) or "upload.bin"
                 stored = f"{_uuid.uuid4().hex}_{safe}"
                 f.save(os.path.join(upload_dir, stored))
@@ -5460,8 +5998,7 @@ def custom_form_submit(slug):
             payload[name] = raw
 
     if errors:
-        return _render_custom_form(cf, ctx=_frontend_context(site),
-                                   errors=errors, values=posted_values), 400
+        return _render_custom_form(cf, ctx=_frontend_context(site), errors=errors, values=posted_values), 400
 
     # Persist the submission. The IP comes from ProxyFix-aware
     # request.remote_addr — same source the rest of the app uses for
@@ -5481,13 +6018,16 @@ def custom_form_submit(slug):
         for r in cf.recipients_csv.split(","):
             r = r.strip().lower()
             if r and r not in seen:
-                seen.add(r); rcpts.append(r)
+                seen.add(r)
+                rcpts.append(r)
         if rcpts:
             body_lines = [f"New submission to '{cf.title}' at {request.host}/{cf.slug}", ""]
             for block in blocks:
-                if not isinstance(block, dict): continue
+                if not isinstance(block, dict):
+                    continue
                 name = block.get("name")
-                if not name or name not in payload: continue
+                if not name or name not in payload:
+                    continue
                 label = block.get("label") or name
                 val = payload[name]
                 if isinstance(val, list):
@@ -5508,28 +6048,33 @@ def custom_form_submit(slug):
                 if isinstance(block, dict) and block.get("type") == "email":
                     nm = block.get("name")
                     if nm and payload.get(nm):
-                        reply_to = payload[nm]; break
+                        reply_to = payload[nm]
+                        break
             # Branded HTML body (multipart/alternative — clients that can't
             # render it fall back to the plain text above). A render failure
             # must never block the notification, so guard it.
-            _labels = {b.get("name"): (b.get("label") or b.get("name"))
-                       for b in blocks if isinstance(b, dict) and b.get("name")}
+            _labels = {
+                b.get("name"): (b.get("label") or b.get("name"))
+                for b in blocks
+                if isinstance(b, dict) and b.get("name")
+            }
             _fields = _email_submission_fields(blocks, payload)
             body_html = _render_branded_email(
-                site, title=cf.title,
+                site,
+                title=cf.title,
                 submitted=_email_submission_local(site, sub.created_at),
                 intro=(None if _fields else "No field values were submitted."),
                 fields=_fields,
-                files=[{"name": info.get("original"), "label": _labels.get(n)}
-                       for n, info in file_attachments.items()],
-                cta_url=url_for("main.frontend_form_submission_detail",
-                                sub_id=sub.id, _external=True),
+                files=[
+                    {"name": info.get("original"), "label": _labels.get(n)}
+                    for n, info in file_attachments.items()
+                ],
+                cta_url=url_for("main.frontend_form_submission_detail", sub_id=sub.id, _external=True),
                 cta_label="View submission in the admin",
                 meta_url=url_for("frontend.page_detail", slug=cf.slug, _external=True),
                 meta_text=f"IP {sub.ip or 'unknown'}",
             )
-            send_mail(site, rcpts, subject, "\n".join(body_lines),
-                      body_html=body_html, reply_to=reply_to)
+            send_mail(site, rcpts, subject, "\n".join(body_lines), body_html=body_html, reply_to=reply_to)
 
     # Success handoff: redirect if configured, otherwise render the form
     # template again with a success message inline.
@@ -5551,10 +6096,22 @@ def _branded_field(label, value, ftype=None):
     return {"label": label, "value": v, "type": ftype}
 
 
-def _render_branded_email(site, *, title, submitted=None, intro=None,
-                          sections=None, fields=None, files=None,
-                          cta_url=None, cta_label=None, buttons=None,
-                          meta_text=None, meta_url=None, meta_url_label=None):
+def _render_branded_email(
+    site,
+    *,
+    title,
+    submitted=None,
+    intro=None,
+    sections=None,
+    fields=None,
+    files=None,
+    cta_url=None,
+    cta_label=None,
+    buttons=None,
+    meta_text=None,
+    meta_url=None,
+    meta_url_label=None,
+):
     """Render the shared branded notification email (``email/branded.html``)
     and return the HTML string, or None on any failure so a render error can
     never block the underlying notification. Accepts either pre-built
@@ -5564,9 +6121,9 @@ def _render_branded_email(site, *, title, submitted=None, intro=None,
         rows = [f for f in (fields or []) if f]
         sections = [{"heading": None, "rows": rows}] if rows else []
     else:
-        sections = [{"heading": s.get("heading"),
-                     "rows": [r for r in (s.get("rows") or []) if r]}
-                    for s in sections]
+        sections = [
+            {"heading": s.get("heading"), "rows": [r for r in (s.get("rows") or []) if r]} for s in sections
+        ]
         sections = [s for s in sections if s["rows"]]
     try:
         return render_template(
@@ -5574,12 +6131,22 @@ def _render_branded_email(site, *, title, submitted=None, intro=None,
             site_name=(getattr(site, "frontend_title", None) if site else None) or "Notification",
             site_logo_url=_email_site_logo_url(site),
             tspro_logo_url=_email_tspro_logo_url(site),
-            site_home_url=((getattr(site, "site_url", None) or "").strip().rstrip("/") + "/"
-                           if (getattr(site, "site_url", None) or "").strip() else None),
-            title=title, submitted=submitted, intro=intro,
-            sections=sections, files=files or [], buttons=buttons or [],
-            cta_url=cta_url, cta_label=cta_label,
-            meta_text=meta_text, meta_url=meta_url, meta_url_label=meta_url_label,
+            site_home_url=(
+                (getattr(site, "site_url", None) or "").strip().rstrip("/") + "/"
+                if (getattr(site, "site_url", None) or "").strip()
+                else None
+            ),
+            title=title,
+            submitted=submitted,
+            intro=intro,
+            sections=sections,
+            files=files or [],
+            buttons=buttons or [],
+            cta_url=cta_url,
+            cta_label=cta_label,
+            meta_text=meta_text,
+            meta_url=meta_url,
+            meta_url_label=meta_url_label,
         )
     except Exception:  # noqa: BLE001 — HTML is a nicety; never block the send
         return None
@@ -5590,11 +6157,11 @@ def _email_submission_local(site, dt):
     naive-UTC stored datetime. Falls back to a UTC stamp on any error."""
     if not dt:
         return ""
-    from datetime import timezone as _tz
+
     try:
         from .timezone import site_timezone
-        return (dt.replace(tzinfo=_tz.utc).astimezone(site_timezone(site))
-                  .strftime("%b %-d, %Y · %-I:%M %p %Z"))
+
+        return dt.replace(tzinfo=UTC).astimezone(site_timezone(site)).strftime("%b %-d, %Y · %-I:%M %p %Z")
     except Exception:
         return dt.strftime("%b %d, %Y · %H:%M UTC")
 
@@ -5630,6 +6197,7 @@ def _email_logo_png_ready(site, filename):
     email falls back to text) only when there's no raster and none can be
     produced."""
     import os as _os
+
     if not filename:
         return False
     folder = current_app.config["UPLOAD_FOLDER"]
@@ -5646,6 +6214,7 @@ def _email_logo_png_ready(site, filename):
     if not _os.path.isfile(svg_path):
         return False
     from .svg_raster import svg_file_to_png
+
     svg_file_to_png(svg_path, png_path, output_width=640)
     return _os.path.isfile(png_path)
 
@@ -5685,8 +6254,7 @@ def _email_submission_fields(blocks, payload):
             # with a check mark) — unticked options are left off.
             checked = val if isinstance(val, (list, tuple)) else ([val] if val else [])
             entry["multi"] = True
-            entry["options"] = [{"text": o} for o in (block.get("options") or [])
-                                if o in checked]
+            entry["options"] = [{"text": o} for o in (block.get("options") or []) if o in checked]
         elif btype == "radio":
             entry["multi"] = False
             entry["options"] = [{"text": val}] if val else []
@@ -5709,6 +6277,7 @@ def _client_ip():
     dotted-quad IPv4. A genuine IPv6 visitor (no IPv4 equivalent) is
     returned as-is — that's their real address."""
     import ipaddress
+
     pseudo = (request.headers.get("CF-Pseudo-IPv4") or "").strip()
     raw = pseudo or (request.remote_addr or "")
     if not raw:
@@ -5748,12 +6317,14 @@ def site_index():
 
     groups = _site_index_groups(site)
 
-    tpl = _template_meta(SITE_INDEX_TEMPLATES,
-                         (site.frontend_site_index_template if site else None) or "grouped")
+    tpl = _template_meta(
+        SITE_INDEX_TEMPLATES, (site.frontend_site_index_template if site else None) or "grouped"
+    )
     _tpl_settings = template_settings(site, "site_index", tpl["key"])
     tpl_style = template_css_vars(_tpl_settings)
-    tpl_dynbg_key = _tpl_settings.get("bg_dynamic_key") \
-        or (site.frontend_site_index_bg_dynamic_key if site else None)
+    tpl_dynbg_key = _tpl_settings.get("bg_dynamic_key") or (
+        site.frontend_site_index_bg_dynamic_key if site else None
+    )
     tpl_dynbg_overlay = _tpl_settings.get("bg_dynbg_overlay")
     tpl_dynbg_colors = _tpl_settings.get("bg_dynbg_colors") or []
     tpl_dynbg_config = {
@@ -5765,7 +6336,6 @@ def site_index():
         "randomize_colors": _tpl_settings.get("bg_dynbg_randomize_colors", False),
         "randomize_positions": _tpl_settings.get("bg_dynbg_randomize_positions", False),
         "animate": _tpl_settings.get("bg_dynbg_animate", True),
-
         "tone": _tpl_settings.get("bg_dynbg_tone"),
         # `v` marks a config written since the light/dark rework and
         # `pastel_light` is the retired light-mode wash; both are read
@@ -5777,18 +6347,23 @@ def site_index():
     }
     sort_mode = (site.frontend_site_index_sort_mode or "grouped") if site else "grouped"
     heading = (site.frontend_site_index_heading if site else None) or "Site index"
-    subheading = (site.frontend_site_index_subheading if site else None) \
-        or "Every public page on the site, automatically updated."
+    subheading = (
+        site.frontend_site_index_subheading if site else None
+    ) or "Every public page on the site, automatically updated."
     ctx = _frontend_context(site)
-    return render_template("frontend/site_index.html",
-                           groups=groups, sort_mode=sort_mode,
-                           heading=heading, subheading=subheading,
-                           list_partial=tpl["partial"],
-                           list_template_key=tpl["key"],
-                           tpl_style=tpl_style,
-                           tpl_dynbg_key=tpl_dynbg_key,
-                           tpl_dynbg_config=tpl_dynbg_config,
-                           **ctx)
+    return render_template(
+        "frontend/site_index.html",
+        groups=groups,
+        sort_mode=sort_mode,
+        heading=heading,
+        subheading=subheading,
+        list_partial=tpl["partial"],
+        list_template_key=tpl["key"],
+        tpl_style=tpl_style,
+        tpl_dynbg_key=tpl_dynbg_key,
+        tpl_dynbg_config=tpl_dynbg_config,
+        **ctx,
+    )
 
 
 def _site_index_groups(site):
@@ -5799,7 +6374,8 @@ def _site_index_groups(site):
     alphabetical-by-title within each group so the layouts can
     render straight without re-sorting.
     """
-    from .models import Page, Meeting, Post, Story, Library, LibraryItem
+    from .models import Library, LibraryItem, Meeting, Page, Post, Story
+
     groups = []
 
     # Sections — top-level template pages that make up the public
@@ -5826,9 +6402,9 @@ def _site_index_groups(site):
                 # (missing args, removed route) is silently skipped
                 # rather than 500ing the whole index.
                 continue
-            items.append({"title": entry["title"], "url": url_,
-                          "kind": "section", "subtitle": url_,
-                          "date": None})
+            items.append(
+                {"title": entry["title"], "url": url_, "kind": "section", "subtitle": url_, "date": None}
+            )
         items.sort(key=lambda i: (i["title"] or "").lower())
         if items:
             groups.append({"kind": "section", "label": "Sections", "items": items})
@@ -5836,16 +6412,16 @@ def _site_index_groups(site):
     # Custom Pages — every admin-authored row that's published.
     if getattr(site, "frontend_site_index_show_pages", True):
         items = []
-        for p in (Page.query
-                  .filter_by(is_published=True, is_private=False)
-                  .order_by(Page.title.asc()).all()):
-            items.append({
-                "title": p.title,
-                "url": url_for("frontend.page_detail", slug=p.slug),
-                "kind": "page",
-                "subtitle": "/" + p.slug,
-                "date": p.updated_at,
-            })
+        for p in Page.query.filter_by(is_published=True, is_private=False).order_by(Page.title.asc()).all():
+            items.append(
+                {
+                    "title": p.title,
+                    "url": url_for("frontend.page_detail", slug=p.slug),
+                    "kind": "page",
+                    "subtitle": "/" + p.slug,
+                    "date": p.updated_at,
+                }
+            )
         items.sort(key=lambda i: (i["title"] or "").lower())
         if items:
             groups.append({"kind": "page", "label": "Pages", "items": items})
@@ -5854,98 +6430,118 @@ def _site_index_groups(site):
     if getattr(site, "frontend_site_index_show_meetings", True):
         items = []
         for m in Meeting.query.filter(Meeting.archived_at.is_(None)).order_by(Meeting.name.asc()).all():
-            items.append({
-                "title": m.name,
-                "url": url_for("frontend.meeting_detail", slug=m.public_slug),
-                "kind": "meeting",
-                "subtitle": (m.location or "").strip()[:80] or None,
-                "date": None,
-            })
+            items.append(
+                {
+                    "title": m.name,
+                    "url": url_for("frontend.meeting_detail", slug=m.public_slug),
+                    "kind": "meeting",
+                    "subtitle": (m.location or "").strip()[:80] or None,
+                    "date": None,
+                }
+            )
         if items:
             groups.append({"kind": "meeting", "label": "Meetings", "items": items})
 
     # Events — published, non-archived event posts.
     if getattr(site, "frontend_site_index_show_events", True):
         items = []
-        q = (Post.query.filter_by(is_event=True)
-             .filter(_post_live_clause())
-             .filter(Post.is_archived.is_(False))
-             .order_by(Post.title.asc()))
+        q = (
+            Post.query.filter_by(is_event=True)
+            .filter(_post_live_clause())
+            .filter(Post.is_archived.is_(False))
+            .order_by(Post.title.asc())
+        )
         for ev in q.all():
             if _post_in_archive(ev):
                 continue
-            items.append({
-                "title": ev.title,
-                "url": _post_url(ev),
-                "kind": "event",
-                "subtitle": (ev.event_starts_at.strftime("%b %d, %Y")
-                             if ev.event_starts_at else None),
-                "date": ev.event_starts_at,
-            })
+            items.append(
+                {
+                    "title": ev.title,
+                    "url": _post_url(ev),
+                    "kind": "event",
+                    "subtitle": (ev.event_starts_at.strftime("%b %d, %Y") if ev.event_starts_at else None),
+                    "date": ev.event_starts_at,
+                }
+            )
         if items:
             groups.append({"kind": "event", "label": "Events", "items": items})
 
     # Announcements — published, non-archived announcement posts.
     if getattr(site, "frontend_site_index_show_announcements", True):
         items = []
-        q = (Post.query.filter_by(is_announcement=True)
-             .filter(_post_live_clause())
-             .filter(Post.is_archived.is_(False))
-             .order_by(Post.title.asc()))
+        q = (
+            Post.query.filter_by(is_announcement=True)
+            .filter(_post_live_clause())
+            .filter(Post.is_archived.is_(False))
+            .order_by(Post.title.asc())
+        )
         for an in q.all():
             if _post_in_archive(an):
                 continue
-            items.append({
-                "title": an.title,
-                "url": _post_url(an),
-                "kind": "announcement",
-                "subtitle": None,
-                "date": an.created_at,
-            })
+            items.append(
+                {
+                    "title": an.title,
+                    "url": _post_url(an),
+                    "kind": "announcement",
+                    "subtitle": None,
+                    "date": an.created_at,
+                }
+            )
         if items:
-            groups.append({"kind": "announcement",
-                           "label": "Announcements", "items": items})
+            groups.append({"kind": "announcement", "label": "Announcements", "items": items})
 
     # Stories — published rows, when the module is on.
-    if getattr(site, "frontend_site_index_show_stories", True) \
-            and getattr(site, "stories_enabled", False):
+    if getattr(site, "frontend_site_index_show_stories", True) and getattr(site, "stories_enabled", False):
         items = []
-        for st in (Story.query
-                   .filter(Story.is_archived.is_(False),
-                           Story.is_draft.is_(False))
-                   .order_by(Story.title.asc()).all()):
-            items.append({
-                "title": st.title,
-                "url": url_for("frontend.story_detail", slug=st.public_slug),
-                "kind": "story",
-                "subtitle": (st.author_name or "").strip() or None,
-                "date": st.created_at,
-            })
+        for st in (
+            Story.query.filter(Story.is_archived.is_(False), Story.is_draft.is_(False))
+            .order_by(Story.title.asc())
+            .all()
+        ):
+            items.append(
+                {
+                    "title": st.title,
+                    "url": url_for("frontend.story_detail", slug=st.public_slug),
+                    "kind": "story",
+                    "subtitle": (st.author_name or "").strip() or None,
+                    "date": st.created_at,
+                }
+            )
         if items:
             groups.append({"kind": "story", "label": "Stories", "items": items})
 
     # Library — public-flagged libraries + items.
     if getattr(site, "frontend_site_index_show_library", True):
         items = []
-        for lib in (Library.query.filter_by(public_visible=True)
-                    .filter(Library.archived_at.is_(None))
-                    .order_by(Library.name.asc()).all()):
-            items.append({
-                "title": lib.name,
-                "url": url_for("frontend.literature_library") + "#lib-" + str(lib.id),
-                "kind": "library",
-                "subtitle": "Library",
-                "date": None,
-            })
-            for it in (LibraryItem.query.filter_by(library_id=lib.id, public_visible=True)
-                       .order_by(LibraryItem.title.asc()).all()):
-                items.append({
-                    "title": it.title,
-                    "url": url_for("frontend.literature_library") + "#item-" + str(it.id),
+        for lib in (
+            Library.query.filter_by(public_visible=True)
+            .filter(Library.archived_at.is_(None))
+            .order_by(Library.name.asc())
+            .all()
+        ):
+            items.append(
+                {
+                    "title": lib.name,
+                    "url": url_for("frontend.literature_library") + "#lib-" + str(lib.id),
                     "kind": "library",
-                    "subtitle": lib.name,
+                    "subtitle": "Library",
                     "date": None,
-                })
+                }
+            )
+            for it in (
+                LibraryItem.query.filter_by(library_id=lib.id, public_visible=True)
+                .order_by(LibraryItem.title.asc())
+                .all()
+            ):
+                items.append(
+                    {
+                        "title": it.title,
+                        "url": url_for("frontend.literature_library") + "#item-" + str(it.id),
+                        "kind": "library",
+                        "subtitle": lib.name,
+                        "date": None,
+                    }
+                )
         if items:
             groups.append({"kind": "library", "label": "Library", "items": items})
 
@@ -5960,8 +6556,8 @@ def page_detail(slug):
     /library etc. still resolve to their dedicated handlers — only
     single-segment URLs that don't match anything else fall through here.
     """
-    import json as _json
     from .models import Page
+
     site = _site()
     gate = _frontend_gate(site)
     if gate is not None:
@@ -5997,6 +6593,7 @@ def page_detail(slug):
         # is unambiguous: either a Page owns the slug or a CustomForm
         # does, never both.
         from .models import CustomForm as _CF
+
         cf = _CF.query.filter_by(slug=slug, enabled=True).first()
         if cf is not None:
             return _render_custom_form(cf, ctx=_frontend_context(site))
@@ -6018,8 +6615,8 @@ def page_preview(page_id):
         settings (background, layout, SEO) come from the saved row.
     """
     from .models import Page
-    if not (current_user.is_authenticated
-            and getattr(current_user, "can_edit_frontend", lambda: False)()):
+
+    if not (current_user.is_authenticated and getattr(current_user, "can_edit_frontend", lambda: False)()):
         abort(404)
     site = _site()
     if not site or not site.frontend_module_enabled:
@@ -6030,14 +6627,14 @@ def page_preview(page_id):
         raw = request.form.get("blocks_json")
         if raw:
             import json as _json
+
             try:
                 parsed = _json.loads(raw)
                 if isinstance(parsed, list) or (isinstance(parsed, dict) and parsed.get("type") == "root"):
                     sections = parsed
             except (ValueError, TypeError):
                 sections = None
-    return _render_page(page, site, sections=sections, preview=True,
-                        unsaved=(sections is not None))
+    return _render_page(page, site, sections=sections, preview=True, unsaved=(sections is not None))
 
 
 @bp.route("/_preview/popup/<int:popup_id>")
@@ -6051,8 +6648,8 @@ def popup_preview(popup_id):
     just this popup and set ``popup_force_open`` so the trigger JS opens
     it on load. Visible to signed-in frontend editors only."""
     from .models import Popup
-    if not (current_user.is_authenticated
-            and getattr(current_user, "can_edit_frontend", lambda: False)()):
+
+    if not (current_user.is_authenticated and getattr(current_user, "can_edit_frontend", lambda: False)()):
         abort(404)
     site = _site()
     if not site or not site.frontend_module_enabled:
@@ -6064,8 +6661,7 @@ def popup_preview(popup_id):
     ctx["popups"] = [popup]
     # Marks each block so the editor's preview can open it on a click.
     g.pb_marks = True
-    return render_template("frontend/popup_preview.html",
-                           popup=popup, popup_force_open=popup.name, **ctx)
+    return render_template("frontend/popup_preview.html", popup=popup, popup_force_open=popup.name, **ctx)
 
 
 def _sections_have_block_type(sections, block_type):
@@ -6078,7 +6674,7 @@ def _sections_have_block_type(sections, block_type):
     types = {block_type, "hw:" + block_type}
 
     def _walk(blocks):
-        for b in (blocks or []):
+        for b in blocks or []:
             if not isinstance(b, dict):
                 continue
             if b.get("type") in types:
@@ -6086,7 +6682,8 @@ def _sections_have_block_type(sections, block_type):
             if _walk((b.get("data") or {}).get("blocks") or []):
                 return True
         return False
-    for sec in (sections or []):
+
+    for sec in sections or []:
         if isinstance(sec, dict):
             if _walk(sec.get("blocks") or []):
                 return True
@@ -6112,6 +6709,7 @@ def _collect_page_headings(sections):
     want it in the TOC."""
     import html as _html
     import re as _re
+
     out = []
     seen = {}
 
@@ -6129,7 +6727,7 @@ def _collect_page_headings(sections):
         return s
 
     def _walk(blocks):
-        for b in (blocks or []):
+        for b in blocks or []:
             if not isinstance(b, dict):
                 continue
             t = b.get("type")

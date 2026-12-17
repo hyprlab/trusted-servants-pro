@@ -12,18 +12,19 @@ bracket variants) so a meeting called "What's the T?" resolves equally
 for `what`, `whats`, and `what's`. Time colons + the `in-person` hyphen
 are deliberately preserved.
 """
+
 import re
+
 from sqlalchemy.orm import joinedload
 
 _PUNCT_STRIP_RE = re.compile(r"[‘’'?!.,;\"“”()\[\]{}]")
 
-_DAY_FULL = ["monday", "tuesday", "wednesday", "thursday",
-             "friday", "saturday", "sunday"]
+_DAY_FULL = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 
 _TYPE_ALIASES = {
     "in_person": ["in person", "in-person", "inperson"],
-    "online":    ["online", "zoom", "virtual"],
-    "hybrid":    ["hybrid", "online", "zoom", "in person"],
+    "online": ["online", "zoom", "virtual"],
+    "hybrid": ["hybrid", "online", "zoom", "in person"],
 }
 
 
@@ -84,9 +85,7 @@ def _meeting_subtitle(m):
             except (ValueError, TypeError):
                 pass
         bits = [b for b in (day, time) if b]
-    type_label = {"in_person": "In Person",
-                  "online": "Online",
-                  "hybrid": "Hybrid"}.get(m.meeting_type, "")
+    type_label = {"in_person": "In Person", "online": "Online", "hybrid": "Hybrid"}.get(m.meeting_type, "")
     if type_label:
         bits.append(type_label)
     if m.location:
@@ -160,17 +159,29 @@ def _blocks_text(blocks_json):
     if not blocks_json:
         return ""
     import json
+
     try:
         data = json.loads(blocks_json)
     except (ValueError, TypeError):
         return ""
     bits = []
+
     # The schema is either a list of sections (each with .blocks) or a
     # list of blocks directly — _walk handles both by recursing.
     def _walk(node):
         if isinstance(node, dict):
-            for key in ("heading", "subheading", "title", "text", "body",
-                        "html", "caption", "label", "alt", "summary"):
+            for key in (
+                "heading",
+                "subheading",
+                "title",
+                "text",
+                "body",
+                "html",
+                "caption",
+                "label",
+                "alt",
+                "summary",
+            ):
                 v = node.get(key)
                 if isinstance(v, str) and v.strip():
                     bits.append(_strip_html(v))
@@ -182,6 +193,7 @@ def _blocks_text(blocks_json):
         elif isinstance(node, list):
             for v in node:
                 _walk(v)
+
     _walk(data)
     return " ".join(bits)
 
@@ -223,22 +235,26 @@ def register_search_source(fn):
 def _meetings_source(site):
     """Built-in source: every active meeting on the site."""
     from flask import url_for
+
     from .models import Meeting
 
     items = []
-    meetings = (Meeting.query
-                .options(joinedload(Meeting.schedules))
-                .filter(Meeting.archived_at.is_(None))
-                .order_by(Meeting.name.asc())
-                .all())
+    meetings = (
+        Meeting.query.options(joinedload(Meeting.schedules))
+        .filter(Meeting.archived_at.is_(None))
+        .order_by(Meeting.name.asc())
+        .all()
+    )
     for m in meetings:
-        items.append({
-            "kind": "meeting",
-            "title": m.name or "",
-            "subtitle": _meeting_subtitle(m),
-            "url": url_for("frontend.meeting_detail", slug=m.public_slug),
-            "search": _meeting_search_blob(m),
-        })
+        items.append(
+            {
+                "kind": "meeting",
+                "title": m.name or "",
+                "subtitle": _meeting_subtitle(m),
+                "url": url_for("frontend.meeting_detail", slug=m.public_slug),
+                "search": _meeting_search_blob(m),
+            }
+        )
     return items
 
 
@@ -246,9 +262,9 @@ def _events_source(site):
     """Built-in source: every upcoming, non-draft, non-archived event."""
     if not (site and getattr(site, "posts_enabled", True)):
         return []
-    from .timezone import now_local_naive
-    from .models import Post
     from .frontend import _post_url
+    from .models import Post
+    from .timezone import now_local_naive
 
     items = []
     # event_ends_at is naive site-local; comparing in UTC would
@@ -261,23 +277,25 @@ def _events_source(site):
     # (visitor submissions still awaiting an admin decision).
     from .frontend import _post_live_clause
 
-    events = (Post.query
-              .filter(_post_live_clause(site))
-              .filter(Post.is_event.is_(True),
-                      Post.is_archived.is_(False))
-              .order_by(Post.event_starts_at.asc().nulls_last())
-              .all())
+    events = (
+        Post.query.filter(_post_live_clause(site))
+        .filter(Post.is_event.is_(True), Post.is_archived.is_(False))
+        .order_by(Post.event_starts_at.asc().nulls_last())
+        .all()
+    )
     for e in events:
         ref_end = e.event_ends_at or e.event_starts_at
         if ref_end is not None and ref_end < now:
             continue
-        items.append({
-            "kind": "event",
-            "title": e.title or "",
-            "subtitle": _event_subtitle(e),
-            "url": _post_url(e),
-            "search": _event_search_blob(e),
-        })
+        items.append(
+            {
+                "kind": "event",
+                "title": e.title or "",
+                "subtitle": _event_subtitle(e),
+                "url": _post_url(e),
+                "search": _event_search_blob(e),
+            }
+        )
     return items
 
 
@@ -287,34 +305,32 @@ def _announcements_source(site):
     each result row links to the right detail URL."""
     if not (site and getattr(site, "posts_enabled", True)):
         return []
-    from flask import url_for
-    from .models import Post
     from .frontend import _post_url
+    from .models import Post
 
     items = []
     from .frontend import _post_live_clause
 
-    rows = (Post.query
-            .filter(_post_live_clause(site))
-            .filter(Post.is_announcement.is_(True),
-                    Post.is_event.is_(False),
-                    Post.is_archived.is_(False))
-            .order_by(Post.created_at.desc())
-            .all())
+    rows = (
+        Post.query.filter(_post_live_clause(site))
+        .filter(Post.is_announcement.is_(True), Post.is_event.is_(False), Post.is_archived.is_(False))
+        .order_by(Post.created_at.desc())
+        .all()
+    )
     for a in rows:
         d = a.published_at or a.created_at
         sub = d.strftime("%b %-d, %Y") if d else ""
-        items.append({
-            "kind": "announcement",
-            "title": a.title or "",
-            "subtitle": sub,
-            "url": _post_url(a),
-            "search": _text_blob(a.title,
-                                 a.summary,
-                                 _strip_html(a.body),
-                                 "announcement",
-                                 d.strftime("%B %Y") if d else ""),
-        })
+        items.append(
+            {
+                "kind": "announcement",
+                "title": a.title or "",
+                "subtitle": sub,
+                "url": _post_url(a),
+                "search": _text_blob(
+                    a.title, a.summary, _strip_html(a.body), "announcement", d.strftime("%B %Y") if d else ""
+                ),
+            }
+        )
     return items
 
 
@@ -325,9 +341,9 @@ def _archive_source(site):
     its archive_detail page via ``_post_url``."""
     if not (site and getattr(site, "posts_enabled", True)):
         return []
-    from .timezone import now_local_naive
-    from .models import Post
     from .frontend import _post_url
+    from .models import Post
+    from .timezone import now_local_naive
 
     items = []
     # Naive site-local — matches the storage convention of
@@ -338,10 +354,7 @@ def _archive_source(site):
     # so we don't false-positive a brand-new event as archived.
     from .frontend import _post_live_clause
 
-    events = (Post.query
-              .filter(_post_live_clause(site))
-              .filter(Post.is_event.is_(True))
-              .all())
+    events = Post.query.filter(_post_live_clause(site)).filter(Post.is_event.is_(True)).all()
     for e in events:
         ref_end = e.event_ends_at or e.event_starts_at
         if ref_end is None:
@@ -354,43 +367,50 @@ def _archive_source(site):
             sub_bits.append(d.strftime("%b %-d, %Y"))
         if getattr(e, "location_name", None):
             sub_bits.append(e.location_name)
-        items.append({
-            "kind": "archive",
-            "title": e.title or "",
-            "subtitle": " · ".join(sub_bits),
-            "url": _post_url(e),
-            "search": _text_blob(e.title,
-                                 e.summary,
-                                 _strip_html(e.body),
-                                 e.location_name,
-                                 "past event archive",
-                                 d.strftime("%B %Y") if d else ""),
-        })
+        items.append(
+            {
+                "kind": "archive",
+                "title": e.title or "",
+                "subtitle": " · ".join(sub_bits),
+                "url": _post_url(e),
+                "search": _text_blob(
+                    e.title,
+                    e.summary,
+                    _strip_html(e.body),
+                    e.location_name,
+                    "past event archive",
+                    d.strftime("%B %Y") if d else "",
+                ),
+            }
+        )
 
     # Archived announcements (excludes anything also tagged is_event so
     # mixed posts only appear once, with the event row above).
-    announcements = (Post.query
-                     .filter(_post_live_clause(site))
-                     .filter(Post.is_announcement.is_(True),
-                             Post.is_event.is_(False),
-                             Post.is_archived.is_(True))
-                     .all())
+    announcements = (
+        Post.query.filter(_post_live_clause(site))
+        .filter(Post.is_announcement.is_(True), Post.is_event.is_(False), Post.is_archived.is_(True))
+        .all()
+    )
     for a in announcements:
         d = a.published_at or a.created_at
         sub_bits = ["Archived announcement"]
         if d:
             sub_bits.append(d.strftime("%b %-d, %Y"))
-        items.append({
-            "kind": "archive",
-            "title": a.title or "",
-            "subtitle": " · ".join(sub_bits),
-            "url": _post_url(a),
-            "search": _text_blob(a.title,
-                                 a.summary,
-                                 _strip_html(a.body),
-                                 "archived announcement",
-                                 d.strftime("%B %Y") if d else ""),
-        })
+        items.append(
+            {
+                "kind": "archive",
+                "title": a.title or "",
+                "subtitle": " · ".join(sub_bits),
+                "url": _post_url(a),
+                "search": _text_blob(
+                    a.title,
+                    a.summary,
+                    _strip_html(a.body),
+                    "archived announcement",
+                    d.strftime("%B %Y") if d else "",
+                ),
+            }
+        )
     return items
 
 
@@ -399,33 +419,33 @@ def _stories_source(site):
     if not (site and getattr(site, "stories_enabled", False)):
         return []
     from flask import url_for
+
     from .models import Story
 
     items = []
-    rows = (Story.query
-            .filter(Story.is_draft.is_(False),
-                    Story.is_archived.is_(False))
-            .order_by(Story.title.asc())
-            .all())
+    rows = (
+        Story.query.filter(Story.is_draft.is_(False), Story.is_archived.is_(False))
+        .order_by(Story.title.asc())
+        .all()
+    )
     for s in rows:
         sub_bits = []
         if s.author_name:
             sub_bits.append(s.author_name)
         d = getattr(s, "story_date", None) or s.created_at
         if d:
-            sub_bits.append(d.strftime("%b %-d, %Y") if hasattr(d, "hour")
-                            else d.strftime("%b %-d, %Y"))
-        items.append({
-            "kind": "story",
-            "title": s.title or "",
-            "subtitle": " · ".join(sub_bits),
-            "url": url_for("frontend.story_detail", slug=s.public_slug),
-            "search": _text_blob(s.title,
-                                 s.summary,
-                                 _strip_html(s.body),
-                                 s.author_name,
-                                 "story recovery"),
-        })
+            sub_bits.append(d.strftime("%b %-d, %Y") if hasattr(d, "hour") else d.strftime("%b %-d, %Y"))
+        items.append(
+            {
+                "kind": "story",
+                "title": s.title or "",
+                "subtitle": " · ".join(sub_bits),
+                "url": url_for("frontend.story_detail", slug=s.public_slug),
+                "search": _text_blob(
+                    s.title, s.summary, _strip_html(s.body), s.author_name, "story recovery"
+                ),
+            }
+        )
     return items
 
 
@@ -436,15 +456,15 @@ def _blog_source(site):
     if not (site and getattr(site, "blog_enabled", False)):
         return []
     from flask import url_for
+
     from .models import BlogPost
 
     items = []
-    rows = (BlogPost.query
-            .filter(BlogPost.is_draft.is_(False),
-                    BlogPost.is_archived.is_(False))
-            .order_by(BlogPost.published_at.desc().nulls_last(),
-                      BlogPost.created_at.desc())
-            .all())
+    rows = (
+        BlogPost.query.filter(BlogPost.is_draft.is_(False), BlogPost.is_archived.is_(False))
+        .order_by(BlogPost.published_at.desc().nulls_last(), BlogPost.created_at.desc())
+        .all()
+    )
     for b in rows:
         sub_bits = []
         if b.author_name:
@@ -454,19 +474,23 @@ def _blog_source(site):
             sub_bits.append(d.strftime("%b %-d, %Y"))
         cat_names = [c.name for c in (b.categories or []) if c and c.name]
         tag_names = [t.name for t in (b.tags or []) if t and t.name]
-        items.append({
-            "kind": "blog",
-            "title": b.title or "",
-            "subtitle": " · ".join(sub_bits) or "Blog post",
-            "url": url_for("frontend.blog_post_detail", slug=b.public_slug),
-            "search": _text_blob(b.title,
-                                 b.summary,
-                                 _strip_html(b.body),
-                                 b.author_name,
-                                 " ".join(cat_names),
-                                 " ".join(tag_names),
-                                 "blog post"),
-        })
+        items.append(
+            {
+                "kind": "blog",
+                "title": b.title or "",
+                "subtitle": " · ".join(sub_bits) or "Blog post",
+                "url": url_for("frontend.blog_post_detail", slug=b.public_slug),
+                "search": _text_blob(
+                    b.title,
+                    b.summary,
+                    _strip_html(b.body),
+                    b.author_name,
+                    " ".join(cat_names),
+                    " ".join(tag_names),
+                    "blog post",
+                ),
+            }
+        )
     return items
 
 
@@ -475,41 +499,46 @@ def _library_source(site):
     visible items. Each result anchors into the /library page so the
     visitor lands on the right card / section."""
     from flask import url_for
+
     from .models import Library, LibraryItem
 
     items = []
-    libs = (Library.query
-            .filter_by(public_visible=True)
-            # Archived libraries are off the public /library page, so they
-            # must be out of search too — otherwise a result links to a
-            # section that isn't rendered any more.
-            .filter(Library.archived_at.is_(None))
-            .order_by(Library.name.asc())
-            .all())
+    libs = (
+        Library.query.filter_by(public_visible=True)
+        # Archived libraries are off the public /library page, so they
+        # must be out of search too — otherwise a result links to a
+        # section that isn't rendered any more.
+        .filter(Library.archived_at.is_(None))
+        .order_by(Library.name.asc())
+        .all()
+    )
     base_url = url_for("frontend.literature_library")
     for lib in libs:
-        items.append({
-            "kind": "library",
-            "title": lib.name or "",
-            "subtitle": "Library",
-            "url": base_url + "#lib-" + str(lib.id),
-            "search": _text_blob(lib.name, lib.description, "library"),
-        })
-        for it in (LibraryItem.query
-                   .filter_by(library_id=lib.id, public_visible=True)
-                   .order_by(LibraryItem.title.asc())
-                   .all()):
-            items.append({
+        items.append(
+            {
                 "kind": "library",
-                "title": it.title or "",
-                "subtitle": lib.name or "Library item",
-                "url": base_url + "#item-" + str(it.id),
-                "search": _text_blob(it.title,
-                                     _strip_html(it.body),
-                                     it.original_filename,
-                                     lib.name,
-                                     "library item reading"),
-            })
+                "title": lib.name or "",
+                "subtitle": "Library",
+                "url": base_url + "#lib-" + str(lib.id),
+                "search": _text_blob(lib.name, lib.description, "library"),
+            }
+        )
+        for it in (
+            LibraryItem.query.filter_by(library_id=lib.id, public_visible=True)
+            .order_by(LibraryItem.title.asc())
+            .all()
+        ):
+            items.append(
+                {
+                    "kind": "library",
+                    "title": it.title or "",
+                    "subtitle": lib.name or "Library item",
+                    "url": base_url + "#item-" + str(it.id),
+                    "search": _text_blob(
+                        it.title, _strip_html(it.body), it.original_filename, lib.name, "library item reading"
+                    ),
+                }
+            )
     return items
 
 
@@ -518,21 +547,21 @@ def _pages_source(site):
     and not marked private. Search blob walks the page's blocks JSON so
     body content is searchable, not just the title."""
     from flask import url_for
+
     from .models import Page
 
     items = []
-    rows = (Page.query
-            .filter_by(is_published=True, is_private=False)
-            .order_by(Page.title.asc())
-            .all())
+    rows = Page.query.filter_by(is_published=True, is_private=False).order_by(Page.title.asc()).all()
     for p in rows:
-        items.append({
-            "kind": "page",
-            "title": p.title or "",
-            "subtitle": "/" + p.slug,
-            "url": url_for("frontend.page_detail", slug=p.slug),
-            "search": _text_blob(p.title, p.slug, _blocks_text(p.blocks_json), "page"),
-        })
+        items.append(
+            {
+                "kind": "page",
+                "title": p.title or "",
+                "subtitle": "/" + p.slug,
+                "url": url_for("frontend.page_detail", slug=p.slug),
+                "search": _text_blob(p.title, p.slug, _blocks_text(p.blocks_json), "page"),
+            }
+        )
     return items
 
 
@@ -546,12 +575,11 @@ def _fellowships_source(site):
     if not (site and getattr(site, "frontend_fellowships_enabled", False)):
         return []
     from flask import url_for
+
     from .models import Fellowship
 
     items = []
-    rows = (Fellowship.query
-            .order_by(Fellowship.sort_order, Fellowship.id)
-            .all())
+    rows = Fellowship.query.order_by(Fellowship.sort_order, Fellowship.id).all()
     base_url = url_for("frontend.fellowships_list")
     for f in rows:
         if f.is_virtual:
@@ -566,18 +594,17 @@ def _fellowships_source(site):
             if not sub_bits:
                 sub_bits.append("Regional")
             type_blob = "regional"
-        items.append({
-            "kind": "fellowship",
-            "title": f.name or "",
-            "subtitle": " · ".join(sub_bits),
-            "url": base_url + "#fellowship-" + str(f.id),
-            "search": _text_blob(f.name,
-                                 f.country,
-                                 f.state_region,
-                                 f.url,
-                                 type_blob,
-                                 "fellowship recovery"),
-        })
+        items.append(
+            {
+                "kind": "fellowship",
+                "title": f.name or "",
+                "subtitle": " · ".join(sub_bits),
+                "url": base_url + "#fellowship-" + str(f.id),
+                "search": _text_blob(
+                    f.name, f.country, f.state_region, f.url, type_blob, "fellowship recovery"
+                ),
+            }
+        )
     return items
 
 
@@ -589,6 +616,7 @@ def _sections_source(site):
     top-level page becomes findable in search just by carrying the
     decorator — no second edit needed here."""
     from flask import url_for
+
     from .frontend import _PUBLIC_SECTIONS
 
     items = []
@@ -605,13 +633,15 @@ def _sections_source(site):
         except Exception:
             continue
         title = entry["title"]
-        items.append({
-            "kind": "section",
-            "title": title,
-            "subtitle": url_,
-            "url": url_,
-            "search": _text_blob(title, url_, "section page"),
-        })
+        items.append(
+            {
+                "kind": "section",
+                "title": title,
+                "subtitle": url_,
+                "url": url_,
+                "search": _text_blob(title, url_, "section page"),
+            }
+        )
     return items
 
 
@@ -637,13 +667,15 @@ def build_search_index(site):
     misbehaving plugin can't break the whole index — failures show up
     in the Flask logger but the rest of the sources keep contributing."""
     import logging
+
     items = []
     for source in _SEARCH_SOURCES:
         try:
             produced = source(site) or []
         except Exception as exc:
             logging.getLogger(__name__).warning(
-                "search source %s failed: %s", getattr(source, "__name__", source), exc)
+                "search source %s failed: %s", getattr(source, "__name__", source), exc
+            )
             continue
         if isinstance(produced, list):
             items.extend(produced)

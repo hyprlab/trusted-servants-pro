@@ -21,28 +21,58 @@ External-link items inside the External section are NOT reordered —
 admins manage their order on the External Links tab. The whole external
 group can still be moved within the section list in manual mode.
 """
-import json
 
+import json
 
 # Item keys → static metadata. Visibility / dynamic url_for live in the
 # build function below since they need request context. Each entry's
 # `endpoint_match` is a substring used by the active-state check.
 _MAIN_CATALOG = [
-    {"key": "dashboard",      "label": "Dashboard",            "endpoint": "main.index",          "active_kind": "exact"},
-    {"key": "meetings",       "label": "Meetings",             "endpoint": "main.meetings",       "active_kind": "contains:meeting"},
-    {"key": "libraries",      "label": "Libraries",            "endpoint": "main.libraries",      "active_kind": "contains:librar|reading|!intergroup"},
-    {"key": "media",          "label": "File Browser",         "endpoint": "main.media_list",     "active_kind": "contains:media"},
-    {"key": "zoom_accounts",  "label": "Zoom Accounts",        "endpoint": "main.zoom_accounts",  "active_kind": "contains:zoom_account"},
+    {"key": "dashboard", "label": "Dashboard", "endpoint": "main.index", "active_kind": "exact"},
+    {"key": "meetings", "label": "Meetings", "endpoint": "main.meetings", "active_kind": "contains:meeting"},
+    {
+        "key": "libraries",
+        "label": "Libraries",
+        "endpoint": "main.libraries",
+        "active_kind": "contains:librar|reading|!intergroup",
+    },
+    {"key": "media", "label": "File Browser", "endpoint": "main.media_list", "active_kind": "contains:media"},
+    {
+        "key": "zoom_accounts",
+        "label": "Zoom Accounts",
+        "endpoint": "main.zoom_accounts",
+        "active_kind": "contains:zoom_account",
+    },
     # The module-gated items below carry their own ``required_role``
     # column, checked in _is_visible.
-    {"key": "intergroup",     "label": None,                   "endpoint": "main.intergroup",       "active_kind": "exact"},
-    {"key": "zoom_tech",      "label": None,                   "endpoint": "main.zoom_tech",        "active_kind": "exact"},
-    {"key": "posts",          "label": "Announcements & Events", "endpoint": "main.posts",          "active_kind": "prefix:main.post"},
-    {"key": "stories",        "label": "Stories",              "endpoint": "main.stories",        "active_kind": "prefix:main.story"},
-    {"key": "blog",           "label": "Blog",                 "endpoint": "main.blog_index",     "active_kind": "prefix:main.blog_"},
-    {"key": "trusted_servants", "label": "Email List",         "endpoint": "main.trusted_servants_list", "active_kind": "prefix:main.trusted_servants"},
-    {"key": "recovery_contacts",     "label": "Recovery Contacts",    "endpoint": "main.recovery_contacts",     "active_kind": "prefix:main.recovery_contacts"},
-    {"key": "web_frontend",   "label": "Web Frontend",         "endpoint": "main.frontend_dashboard", "active_kind": "prefix:main.frontend_"},
+    {"key": "intergroup", "label": None, "endpoint": "main.intergroup", "active_kind": "exact"},
+    {"key": "zoom_tech", "label": None, "endpoint": "main.zoom_tech", "active_kind": "exact"},
+    {
+        "key": "posts",
+        "label": "Announcements & Events",
+        "endpoint": "main.posts",
+        "active_kind": "prefix:main.post",
+    },
+    {"key": "stories", "label": "Stories", "endpoint": "main.stories", "active_kind": "prefix:main.story"},
+    {"key": "blog", "label": "Blog", "endpoint": "main.blog_index", "active_kind": "prefix:main.blog_"},
+    {
+        "key": "trusted_servants",
+        "label": "Email List",
+        "endpoint": "main.trusted_servants_list",
+        "active_kind": "prefix:main.trusted_servants",
+    },
+    {
+        "key": "recovery_contacts",
+        "label": "Recovery Contacts",
+        "endpoint": "main.recovery_contacts",
+        "active_kind": "prefix:main.recovery_contacts",
+    },
+    {
+        "key": "web_frontend",
+        "label": "Web Frontend",
+        "endpoint": "main.frontend_dashboard",
+        "active_kind": "prefix:main.frontend_",
+    },
 ]
 
 # Static (non-library) items that live inside the "Intergroup" sidebar
@@ -50,8 +80,7 @@ _MAIN_CATALOG = [
 # discovered dynamically from ``Library.is_intergroup`` so admins can
 # add new Intergroup libraries without code changes.
 _INTERGROUP_CATALOG = [
-    {"key": "ig_email", "label": "Email", "endpoint": "main.intergroup",
-     "active_kind": "exact"},
+    {"key": "ig_email", "label": "Email", "endpoint": "main.intergroup", "active_kind": "exact"},
 ]
 
 # Keys that are always rendered first inside their section regardless of
@@ -70,17 +99,23 @@ def _is_visible(key, site, user):
     on the Settings → Modules tab so the dropdown's choice flows
     through to the sidebar in real time."""
     from .permissions import user_meets_role
+
     if not user or not user.is_authenticated:
         return False
     # Dashboard renders as a pinned button at the top of the sidebar (see
     # base.html, styled like the Notifications / Watchtower buttons), so it's
     # hidden from the regular nav list to avoid two entry points — same
     # treatment as Watchtower and Web Frontend below.
-    if key == "dashboard":      return False
-    if key == "meetings":       return True
-    if key == "libraries":      return True
-    if key == "media":          return True
-    if key == "zoom_accounts":  return True
+    if key == "dashboard":
+        return False
+    if key == "meetings":
+        return True
+    if key == "libraries":
+        return True
+    if key == "media":
+        return True
+    if key == "zoom_accounts":
+        return True
     if key == "intergroup":
         # When the umbrella Intergroup module is on, the standalone
         # Intergroup link is hidden — the Email entry inside the
@@ -94,23 +129,33 @@ def _is_visible(key, site, user):
             return False
         return bool(site and site.intergroup_enabled)
     if key == "zoom_tech":
-        return bool(site and site.zoom_tech_enabled
-                    and user_meets_role(user, site.zoom_tech_required_role))
+        return bool(site and site.zoom_tech_enabled and user_meets_role(user, site.zoom_tech_required_role))
     if key == "posts":
-        return bool(site and site.posts_enabled
-                    and user_meets_role(user, site.posts_required_role))
+        return bool(site and site.posts_enabled and user_meets_role(user, site.posts_required_role))
     if key == "stories":
-        return bool(site and getattr(site, "stories_enabled", False)
-                    and user_meets_role(user, getattr(site, "stories_required_role", "admin")))
+        return bool(
+            site
+            and getattr(site, "stories_enabled", False)
+            and user_meets_role(user, getattr(site, "stories_required_role", "admin"))
+        )
     if key == "blog":
-        return bool(site and getattr(site, "blog_enabled", False)
-                    and user_meets_role(user, getattr(site, "blog_required_role", "admin")))
+        return bool(
+            site
+            and getattr(site, "blog_enabled", False)
+            and user_meets_role(user, getattr(site, "blog_required_role", "admin"))
+        )
     if key == "trusted_servants":
-        return bool(site and getattr(site, "trusted_servants_enabled", False)
-                    and user_meets_role(user, getattr(site, "trusted_servants_required_role", "admin")))
+        return bool(
+            site
+            and getattr(site, "trusted_servants_enabled", False)
+            and user_meets_role(user, getattr(site, "trusted_servants_required_role", "admin"))
+        )
     if key == "recovery_contacts":
-        return bool(site and getattr(site, "recovery_contacts_enabled", False)
-                    and user_meets_role(user, getattr(site, "recovery_contacts_required_role", "admin")))
+        return bool(
+            site
+            and getattr(site, "recovery_contacts_enabled", False)
+            and user_meets_role(user, getattr(site, "recovery_contacts_required_role", "admin"))
+        )
     # Watchtower and Web Frontend both render as pinned sidebar-quicknav
     # buttons above the search bar (see base.html). Hiding them from
     # the regular catalog avoids two entry points for the same
@@ -118,8 +163,10 @@ def _is_visible(key, site, user):
     # Watchtower one carrying attention chips for pending access
     # requests + locked accounts so they don't have to open the page
     # to see counts.
-    if key == "watchtower":      return False
-    if key == "web_frontend":    return False
+    if key == "watchtower":
+        return False
+    if key == "web_frontend":
+        return False
     return False
 
 
@@ -151,9 +198,9 @@ def _active_for(active_kind, current_endpoint):
     if active_kind == "exact":
         return False
     if active_kind.startswith("prefix:"):
-        return ep.startswith(active_kind[len("prefix:"):])
+        return ep.startswith(active_kind[len("prefix:") :])
     if active_kind.startswith("contains:"):
-        tokens = [t for t in active_kind[len("contains:"):].split("|") if t]
+        tokens = [t for t in active_kind[len("contains:") :].split("|") if t]
         negative = [t[1:] for t in tokens if t.startswith("!") and len(t) > 1]
         positive = [t for t in tokens if not t.startswith("!")]
         if any(n in ep for n in negative):
@@ -185,8 +232,7 @@ def _ordered_keys(stored, catalog_keys, sort_mode, label_lookup):
         return pinned + out
 
     keys = list(sortable)
-    keys.sort(key=lambda k: (label_lookup.get(k) or "").lower(),
-              reverse=(sort_mode == "auto-desc"))
+    keys.sort(key=lambda k: (label_lookup.get(k) or "").lower(), reverse=(sort_mode == "auto-desc"))
     return pinned + keys
 
 
@@ -199,7 +245,9 @@ def _build_intergroup_items(site, user, current_endpoint, url_for):
     lookup by name and are skipped when the corresponding library
     doesn't exist in the database."""
     from flask import request
+
     from .permissions import user_meets_role
+
     if not user or not user.is_authenticated:
         return []
     if not (site and site.intergroup_module_enabled):
@@ -228,30 +276,34 @@ def _build_intergroup_items(site, user, current_endpoint, url_for):
     # role), so the sidebar mirrors that policy.
     if site.intergroup_enabled and user.can_edit_intergroup_libraries():
         ep = "main.intergroup"
-        items.append({
-            "key": "ig_email",
-            "label": "Email Accounts",
-            "href": url_for(ep),
-            "active": (current_endpoint or "") == ep,
-            "target": None,
-        })
+        items.append(
+            {
+                "key": "ig_email",
+                "label": "Email Accounts",
+                "href": url_for(ep),
+                "active": (current_endpoint or "") == ep,
+                "target": None,
+            }
+        )
     # Library shortcuts — every Library row flagged ``is_intergroup``
     # surfaces here, in alphabetical order. Admins add new entries via
     # the "+ Add Library" link below. Hrefs resolve to the canonical
     # slug URL so the address bar shows the human-readable path.
-    from .models import Library
     from .colors import slugify
-    libs = Library.query.filter(Library.is_intergroup == True)\
-        .order_by(Library.name).all()  # noqa: E712
+    from .models import Library
+
+    libs = Library.query.filter(Library.is_intergroup == True).order_by(Library.name).all()  # noqa: E712
     for lib in libs:
         slug = slugify(lib.name)
-        items.append({
-            "key": f"ig_lib_{lib.id}",
-            "label": lib.name,
-            "href": url_for("main.intergroup_library_detail", slug=slug),
-            "active": (current_slug == slug) or (current_lid == lib.id),
-            "target": None,
-        })
+        items.append(
+            {
+                "key": f"ig_lib_{lib.id}",
+                "label": lib.name,
+                "href": url_for("main.intergroup_library_detail", slug=slug),
+                "active": (current_slug == slug) or (current_lid == lib.id),
+                "target": None,
+            }
+        )
     # Apply manual reorder for the intergroup subsection if the admin
     # set one. Saved order wins; any item that isn't yet in the saved
     # list is appended in catalog order so newly-enabled items show up.
@@ -284,14 +336,16 @@ def _build_intergroup_items(site, user, current_endpoint, url_for):
     # page (which creates a regular non-Intergroup library).
     if user.is_admin() and items is not None:
         ep = "main.intergroup_library_new"
-        items.append({
-            "key": "ig_add_library",
-            "label": "+ Add IG Library",
-            "href": url_for(ep),
-            "active": (current_endpoint or "") == ep,
-            "target": None,
-            "is_action": True,
-        })
+        items.append(
+            {
+                "key": "ig_add_library",
+                "label": "+ Add IG Library",
+                "href": url_for(ep),
+                "active": (current_endpoint or "") == ep,
+                "target": None,
+                "is_action": True,
+            }
+        )
     return items
 
 
@@ -303,10 +357,12 @@ def _build_forms_items(site, user, current_endpoint, url_for):
     that form's submission inbox (``?form=<id>``) and lights up when the
     current page is that form's inbox."""
     from flask import request
+
     if not user or not user.is_authenticated:
         return []
     try:
         from .models import CustomForm
+
         forms = CustomForm.query.order_by(CustomForm.title).all()
     except Exception:  # noqa: BLE001 — table not migrated yet, etc.
         return []
@@ -326,12 +382,17 @@ def _build_forms_items(site, user, current_endpoint, url_for):
     # archived or opened in its detail view. Keyed by form id.
     sub_counts = {}
     try:
-        from .models import FormSubmission, db as _db
         from sqlalchemy import func as _func
-        for fid, n in (_db.session.query(FormSubmission.form_id, _func.count())
-                       .filter(FormSubmission.is_archived.is_(False),
-                               FormSubmission.is_seen.is_(False))
-                       .group_by(FormSubmission.form_id).all()):
+
+        from .models import FormSubmission
+        from .models import db as _db
+
+        for fid, n in (
+            _db.session.query(FormSubmission.form_id, _func.count())
+            .filter(FormSubmission.is_archived.is_(False), FormSubmission.is_seen.is_(False))
+            .group_by(FormSubmission.form_id)
+            .all()
+        ):
             sub_counts[fid] = n
     except Exception:  # noqa: BLE001
         sub_counts = {}
@@ -341,13 +402,15 @@ def _build_forms_items(site, user, current_endpoint, url_for):
     # ``is_admin()`` gate it carried before and the ``contact_form`` key so
     # the unread-messages badge in _sidebar_nav.html still attaches to it.
     if is_admin:
-        items.append({
-            "key": "contact_form",
-            "label": "Contact Form",
-            "href": url_for("main.contact_form"),
-            "active": "contact_form" in (current_endpoint or ""),
-            "target": None,
-        })
+        items.append(
+            {
+                "key": "contact_form",
+                "label": "Contact Form",
+                "href": url_for("main.contact_form"),
+                "active": "contact_form" in (current_endpoint or ""),
+                "target": None,
+            }
+        )
     # Built-in module forms that also appear in the dashboard Forms widget,
     # surfaced here as submission inboxes (their content-management items
     # stay in their own sidebar sections). Each is gated by its module's
@@ -355,6 +418,7 @@ def _build_forms_items(site, user, current_endpoint, url_for):
     # Active state is left to their primary sidebar items, so these don't
     # double-highlight.
     from .permissions import user_meets_role
+
     # Pending counts for the module forms — reuse the SAME live-chip keys
     # the primary sidebar items use (pending_posts / pending_stories /
     # pending_recovery_contacts) so the poller updates both copies in step.
@@ -368,18 +432,33 @@ def _build_forms_items(site, user, current_endpoint, url_for):
         # sub-group opened on Active. The pending count still surfaces
         # here as the badge, and the Pending review tab itself turns
         # amber when it has something in it.
-        ("Announcements/Events Form", "main.posts",
-         getattr(site, "posts_enabled", False),
-         getattr(site, "posts_required_role", "admin"), {},
-         "pending_posts", "Submissions awaiting review"),
-        ("Story Submission Form", "main.stories",
-         getattr(site, "stories_enabled", False),
-         getattr(site, "stories_required_role", "admin"), {},
-         "pending_stories", "Story submissions awaiting review"),
-        ("Recovery Contacts", "main.recovery_contacts",
-         getattr(site, "recovery_contacts_enabled", False),
-         getattr(site, "recovery_contacts_required_role", "admin"), {},
-         "pending_recovery_contacts", "Recovery Contacts entries awaiting review"),
+        (
+            "Announcements/Events Form",
+            "main.posts",
+            getattr(site, "posts_enabled", False),
+            getattr(site, "posts_required_role", "admin"),
+            {},
+            "pending_posts",
+            "Submissions awaiting review",
+        ),
+        (
+            "Story Submission Form",
+            "main.stories",
+            getattr(site, "stories_enabled", False),
+            getattr(site, "stories_required_role", "admin"),
+            {},
+            "pending_stories",
+            "Story submissions awaiting review",
+        ),
+        (
+            "Recovery Contacts",
+            "main.recovery_contacts",
+            getattr(site, "recovery_contacts_enabled", False),
+            getattr(site, "recovery_contacts_required_role", "admin"),
+            {},
+            "pending_recovery_contacts",
+            "Recovery Contacts entries awaiting review",
+        ),
     )
     for _label, _ep, _enabled, _role, _kwargs, _live, _title in _module_forms:
         if not (site and _enabled):
@@ -389,29 +468,33 @@ def _build_forms_items(site, user, current_endpoint, url_for):
                 continue
         except Exception:  # noqa: BLE001
             continue
-        items.append({
-            "key": f"formsec_{_ep}",
-            "label": _label,
-            "href": url_for(_ep, **_kwargs),
-            "active": False,
-            "target": None,
-            "badge_live": _live,
-            "badge_count": _module_counts.get(_live, 0),
-            "badge_title": _title,
-        })
+        items.append(
+            {
+                "key": f"formsec_{_ep}",
+                "label": _label,
+                "href": url_for(_ep, **_kwargs),
+                "active": False,
+                "target": None,
+                "badge_live": _live,
+                "badge_count": _module_counts.get(_live, 0),
+                "badge_title": _title,
+            }
+        )
     for cf in forms:
         if not (is_admin or user.role in cf.submission_role_set()):
             continue
-        items.append({
-            "key": f"form_{cf.id}",
-            "label": cf.title,
-            "href": url_for("main.frontend_form_submissions", form=cf.id),
-            "active": on_submissions and current_form_id == cf.id,
-            "target": None,
-            "badge_live": f"form_submissions_{cf.id}",
-            "badge_count": sub_counts.get(cf.id, 0),
-            "badge_title": "New submissions in this form's inbox",
-        })
+        items.append(
+            {
+                "key": f"form_{cf.id}",
+                "label": cf.title,
+                "href": url_for("main.frontend_form_submissions", form=cf.id),
+                "active": on_submissions and current_form_id == cf.id,
+                "target": None,
+                "badge_live": f"form_submissions_{cf.id}",
+                "badge_count": sub_counts.get(cf.id, 0),
+                "badge_title": "New submissions in this form's inbox",
+            }
+        )
     return items
 
 
@@ -424,18 +507,18 @@ def _module_pending_counts(site):
     if not site:
         return out
     try:
-        from .models import Post, Story, RecoveryContact
+        from .models import Post, RecoveryContact, Story
+
         if getattr(site, "posts_enabled", False):
-            out["pending_posts"] = (Post.query
-                .filter(Post.is_pending_review.is_(True), Post.is_archived.is_(False))
-                .count())
+            out["pending_posts"] = Post.query.filter(
+                Post.is_pending_review.is_(True), Post.is_archived.is_(False)
+            ).count()
         if getattr(site, "stories_enabled", False):
-            out["pending_stories"] = (Story.query
-                .filter(Story.is_pending_review.is_(True), Story.is_archived.is_(False))
-                .count())
+            out["pending_stories"] = Story.query.filter(
+                Story.is_pending_review.is_(True), Story.is_archived.is_(False)
+            ).count()
         if getattr(site, "recovery_contacts_enabled", False):
-            out["pending_recovery_contacts"] = (RecoveryContact.query
-                .filter_by(approved=False).count())
+            out["pending_recovery_contacts"] = RecoveryContact.query.filter_by(approved=False).count()
     except Exception:  # noqa: BLE001
         pass
     return out
@@ -460,30 +543,37 @@ def build_sidebar(site, user, current_endpoint, nav_links, url_for):
 
     for k in _ordered_keys(_main_order(stored), list(main_by_key), mode, main_catalog_label_lookup):
         it = main_by_key[k]
-        main_items.append({
-            "key": k,
-            "label": main_catalog_label_lookup[k],
-            "href": url_for(it["endpoint"]),
-            "active": _active_for(it["active_kind"], current_endpoint),
-            "target": None,
-        })
+        main_items.append(
+            {
+                "key": k,
+                "label": main_catalog_label_lookup[k],
+                "href": url_for(it["endpoint"]),
+                "active": _active_for(it["active_kind"], current_endpoint),
+                "target": None,
+            }
+        )
 
     external_items = [
-        {"key": f"ext-{i}", "label": (n.title or "").strip() or n.url,
-         "href": n.url, "active": False, "target": "_blank", "is_external": True}
+        {
+            "key": f"ext-{i}",
+            "label": (n.title or "").strip() or n.url,
+            "href": n.url,
+            "active": False,
+            "target": "_blank",
+            "is_external": True,
+        }
         for i, n in enumerate(nav_links or [])
     ]
     if external_items and mode in ("auto-asc", "auto-desc"):
-        external_items.sort(key=lambda x: (x["label"] or "").lower(),
-                            reverse=(mode == "auto-desc"))
+        external_items.sort(key=lambda x: (x["label"] or "").lower(), reverse=(mode == "auto-desc"))
 
     intergroup_items = _build_intergroup_items(site, user, current_endpoint, url_for)
     forms_items = _build_forms_items(site, user, current_endpoint, url_for)
     sections = [
-        ("main",       "Main",       main_items),
-        ("forms",      "Forms",      forms_items),
+        ("main", "Main", main_items),
+        ("forms", "Forms", forms_items),
         ("intergroup", "Intergroup", intergroup_items),
-        ("external",   "External",   external_items),
+        ("external", "External", external_items),
     ]
     sections_by_key = {s[0]: s for s in sections}
     if mode == "manual" and stored.get("sections"):
@@ -503,8 +593,9 @@ def section_order(stored):
     named section that canonically follows them, so a saved
     [main, external] renders [main, forms, intergroup, external]."""
     seen = set()
-    order = [k for k in (stored.get("sections") or [])
-             if k in SECTION_KEYS and not (k in seen or seen.add(k))]
+    order = [
+        k for k in (stored.get("sections") or []) if k in SECTION_KEYS and not (k in seen or seen.add(k))
+    ]
     idx = {k: i for i, k in enumerate(SECTION_KEYS)}
     for k in SECTION_KEYS:
         if k in seen:
@@ -547,14 +638,17 @@ def admin_reorder_catalog(site):
         # the reorder UI; reordering inside the section is not yet
         # supported.
         from .models import Library
+
         if site and site.intergroup_enabled:
             intergroup_items.append({"key": "ig_email", "label": "Email Accounts"})
-        for lib in Library.query.filter(Library.is_intergroup == True)\
-                .order_by(Library.name).all():  # noqa: E712
+        for lib in Library.query.filter(Library.is_intergroup == True).order_by(Library.name).all():  # noqa: E712
             intergroup_items.append({"key": f"ig_lib_{lib.id}", "label": lib.name})
     try:
         stored = json.loads(site.sidebar_order_json) if site and site.sidebar_order_json else {}
     except (ValueError, TypeError):
         stored = {}
-    return {"main": main_items, "intergroup": intergroup_items,
-            "sections": section_order(stored if isinstance(stored, dict) else {})}
+    return {
+        "main": main_items,
+        "intergroup": intergroup_items,
+        "sections": section_order(stored if isinstance(stored, dict) else {}),
+    }

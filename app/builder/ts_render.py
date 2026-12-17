@@ -30,7 +30,9 @@ from . import render as R
 
 MARK_RE = re.compile(r"<!--tc:([A-Za-z0-9_-]+)-->")
 _HW_EL_RE = re.compile(r'class="(?:[^"]*\s)?hw-el(?:\s[^"]*)?"')
-_START_TAG_RE = re.compile(r"\s*(?:<!--.*?-->\s*|<style\b[^>]*>.*?</style>\s*)*<([a-zA-Z][a-zA-Z0-9-]*)(\s[^>]*)?>", re.S)
+_START_TAG_RE = re.compile(
+    r"\s*(?:<!--.*?-->\s*|<style\b[^>]*>.*?</style>\s*)*<([a-zA-Z][a-zA-Z0-9-]*)(\s[^>]*)?>", re.S
+)
 _CLASS_RE = re.compile(r'\sclass="([^"]*)"')
 
 
@@ -61,7 +63,11 @@ def _with_stubs(block: dict, node: dict) -> dict:
     kids = node.get("children") or []
     if "blocks" in data:
         if any(c.get("type") == L.node_type("cell") for c in kids):
-            ids = [g["id"] for c in kids for g in (c.get("children") or [] if c.get("type") == L.node_type("cell") else [c])]
+            ids = [
+                g["id"]
+                for c in kids
+                for g in (c.get("children") or [] if c.get("type") == L.node_type("cell") else [c])
+            ]
         else:
             ids = [c["id"] for c in kids]
         data["blocks"] = [_stub(i) for i in ids]
@@ -110,15 +116,17 @@ def _inject(html: str, attrs: str) -> str:
     rest = re.sub(r'\s*class="[^"]*"', "", attrs).strip()
     existing = _CLASS_RE.search(tag)
     if existing:
-        tag = tag[:existing.start(1)] + (existing.group(1) + " " + extra_cls).strip() + tag[existing.end(1):]
+        tag = (
+            tag[: existing.start(1)] + (existing.group(1) + " " + extra_cls).strip() + tag[existing.end(1) :]
+        )
     elif extra_cls:
-        tag = tag[:len(m.group(1)) + 1] + f' class="{extra_cls}"' + tag[len(m.group(1)) + 1:]
+        tag = tag[: len(m.group(1)) + 1] + f' class="{extra_cls}"' + tag[len(m.group(1)) + 1 :]
     if rest:
         # An ID set in Settings replaces the one the block drew itself.
         if re.search(r'(^|\s)id="', rest) and re.search(r'\sid="', tag):
             tag = re.sub(r'\sid="[^"]*"', "", tag)
         close = tag.rstrip(">").rstrip("/")
-        tag = close + " " + rest + tag[len(close):]
+        tag = close + " " + rest + tag[len(close) :]
     return html[:tag_start] + tag + html[tag_end:]
 
 
@@ -183,7 +191,8 @@ def _visible(node: dict, ctx) -> bool:
     if ctx.builder:
         return True
     return conditions.check(T.get_path(props, "settings.conditions.conditions")) and not T.get_path(
-        props, "settings.advanced.draft")
+        props, "settings.advanced.draft"
+    )
 
 
 def top_level(state: State, doc_id, ctx) -> str:
@@ -231,8 +240,11 @@ def _context(view: L.View, macros, flavor: str, doc_id, builder: bool = False, k
     # (render.template_ctx): a page or a popup, and each heading's anchor
     # for the wiki sidebar (frontend._collect_page_headings wrote them).
     ctx.surface = flavor
-    ctx.anchors = {nid: b["data"]["_anchor"] for nid, b in view.blocks.items()
-                   if isinstance(b.get("data"), dict) and b["data"].get("_anchor")}
+    ctx.anchors = {
+        nid: b["data"]["_anchor"]
+        for nid, b in view.blocks.items()
+        if isinstance(b.get("data"), dict) and b["data"].get("_anchor")
+    }
     return ctx
 
 
@@ -305,8 +317,8 @@ def move_styles_to_head(html: str) -> str:
     start = html.find(HEAD_STYLES_START)
     end = html.find(HEAD_STYLES_END, start + 1) if start != -1 else -1
     if start != -1 and end != -1 and HEAD_MARK in html[:start]:
-        styles = html[start + len(HEAD_STYLES_START):end]
-        html = html[:start] + html[end + len(HEAD_STYLES_END):]
+        styles = html[start + len(HEAD_STYLES_START) : end]
+        html = html[:start] + html[end + len(HEAD_STYLES_END) :]
     html = html.replace(HEAD_MARK, styles, 1)
     return html.replace(HEAD_STYLES_START, "").replace(HEAD_STYLES_END, "")
 
@@ -333,7 +345,9 @@ def builder_assets() -> Markup:
     if runtime:
         fonts = sorted({f for r in items for f in r.fonts})
         out.append('<style id="hw-global-css">' + styles.css(styles.get()).replace("</", "<\\/") + "</style>")
-        out.append(f'<link rel="stylesheet" href="{url_for("builder_runtime.runtime", ext="css", v=runtime_version())}">')
+        out.append(
+            f'<link rel="stylesheet" href="{url_for("builder_runtime.runtime", ext="css", v=runtime_version())}">'
+        )
         url = styles.google_fonts_url(set(fonts)) if fonts else ""
         if url:
             out.append(f'<link rel="stylesheet" href="{R.esc(url)}">')
@@ -341,15 +355,21 @@ def builder_assets() -> Markup:
         out.append('<style id="hw-page-css">' + css.replace("</", "<\\/") + "</style>")
     out.append(HEAD_STYLES_END)
     if runtime:
-        out.append(f'<script src="{url_for("builder_runtime.runtime", ext="js", v=runtime_version())}"></script>')
+        out.append(
+            f'<script src="{url_for("builder_runtime.runtime", ext="js", v=runtime_version())}"></script>'
+        )
     return Markup("".join(out))
 
 
 def register(app) -> None:
     @app.after_request
     def _builder_styles_to_head(resp):
-        if resp.direct_passthrough or resp.is_streamed or resp.mimetype != "text/html" \
-                or resp.headers.get("Content-Encoding"):
+        if (
+            resp.direct_passthrough
+            or resp.is_streamed
+            or resp.mimetype != "text/html"
+            or resp.headers.get("Content-Encoding")
+        ):
             return resp
         data = resp.get_data(as_text=True)
         if HEAD_MARK in data or HEAD_STYLES_START in data:
@@ -362,8 +382,12 @@ def register(app) -> None:
     from .megamenu import mm_canvas, render_megamenu
 
     app.jinja_env.globals.update(mm_canvas=mm_canvas, render_megamenu=render_megamenu)
-    app.jinja_env.globals.update(render_page_view=render_page_view, render_popup_view=render_popup_view,
-                                 builder_view=lambda raw: L.View(L.load(raw)), builder_assets=builder_assets)
+    app.jinja_env.globals.update(
+        render_page_view=render_page_view,
+        render_popup_view=render_popup_view,
+        builder_view=lambda raw: L.View(L.load(raw)),
+        builder_assets=builder_assets,
+    )
     # What the builder's templates borrow of TS Pro's: its icons (the Icon
     # element), its link guard, and its allowlist for rich text, which
     # Text, Heading and Button hold as HTML now (it was markdown).

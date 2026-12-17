@@ -14,6 +14,7 @@ Either converts to the other (``sections_to_markdown``,
 editor can go back to it. A blank format means whichever is stored:
 Markdown once saved, else blocks, the page's form before Markdown.
 """
+
 import html
 import json
 import re
@@ -27,8 +28,7 @@ from .blog_convert import blocks_to_markdown, describe_notes
 FORMATS = ("markdown", "blocks")
 
 # Block types the editor offers for this page.
-BLOCK_TYPES = ["paragraph", "heading", "image", "video", "button", "list",
-               "callout", "code", "separator"]
+BLOCK_TYPES = ["paragraph", "heading", "image", "video", "button", "list", "callout", "code", "separator"]
 
 _VIDEO_EXT = (".mp4", ".webm", ".m4v", ".mov", ".ogv")
 _IMG_RE = re.compile(r"<img\b[^>]*>")
@@ -49,6 +49,7 @@ def _is_video(src):
 
 # ── What's stored ───────────────────────────────────────────────────
 
+
 def stored_sections(site):
     """The block version, or [] when there is none."""
     try:
@@ -67,7 +68,7 @@ def has_blocks(site):
 
 
 def page_format(site):
-    """"markdown" or "blocks": the version the page shows."""
+    """ "markdown" or "blocks": the version the page shows."""
     if site.zoom_tech_format in FORMATS:
         return site.zoom_tech_format
     if site.zoom_tech_body is not None:
@@ -76,6 +77,7 @@ def page_format(site):
 
 
 # ── Blocks → Markdown ───────────────────────────────────────────────
+
 
 def _section_blocks(sections):
     """Each section's blocks, a video block as an image of the video
@@ -113,6 +115,7 @@ def markdown_notes(sections):
 
 
 # ── Markdown → blocks ───────────────────────────────────────────────
+
 
 def _uid():
     return uuid.uuid4().hex[:8]
@@ -200,6 +203,7 @@ def markdown_to_sections(markdown):
 
 # ── Rendering the Markdown version ──────────────────────────────────
 
+
 def _slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "section"
 
@@ -253,16 +257,40 @@ DESIGN_COLORS = [
 
 # Named choices: key → (label, help, default, [(value, label, css)]).
 DESIGN_CHOICES = {
-    "text_size": ("Text size", "The size of the text; headings follow it.", "md",
-                  [("sm", "S", "15px"), ("md", "M", "17px"), ("lg", "L", "19px"), ("xl", "XL", "21px")]),
-    "line_height": ("Line spacing", "The space between lines of text.", "normal",
-                    [("tight", "Tight", "1.5"), ("normal", "Normal", "1.7"), ("relaxed", "Relaxed", "1.9")]),
-    "width": ("Text width", "How wide the text runs on a wide screen.", "medium",
-              [("narrow", "Narrow", "40rem"), ("medium", "Medium", "46rem"), ("wide", "Wide", "56rem"),
-               ("full", "Full", "100%")]),
-    "img_radius": ("Photo corners", "How round the corners of photos and videos are.", "medium",
-                   [("none", "Square", "0"), ("small", "Small", "6px"), ("medium", "Medium", "10px"),
-                    ("large", "Large", "18px")]),
+    "text_size": (
+        "Text size",
+        "The size of the text; headings follow it.",
+        "md",
+        [("sm", "S", "15px"), ("md", "M", "17px"), ("lg", "L", "19px"), ("xl", "XL", "21px")],
+    ),
+    "line_height": (
+        "Line spacing",
+        "The space between lines of text.",
+        "normal",
+        [("tight", "Tight", "1.5"), ("normal", "Normal", "1.7"), ("relaxed", "Relaxed", "1.9")],
+    ),
+    "width": (
+        "Text width",
+        "How wide the text runs on a wide screen.",
+        "medium",
+        [
+            ("narrow", "Narrow", "40rem"),
+            ("medium", "Medium", "46rem"),
+            ("wide", "Wide", "56rem"),
+            ("full", "Full", "100%"),
+        ],
+    ),
+    "img_radius": (
+        "Photo corners",
+        "How round the corners of photos and videos are.",
+        "medium",
+        [
+            ("none", "Square", "0"),
+            ("small", "Small", "6px"),
+            ("medium", "Medium", "10px"),
+            ("large", "Large", "18px"),
+        ],
+    ),
 }
 
 DESIGN_SWITCHES = [
@@ -289,6 +317,7 @@ def clean_design(raw):
     """Only known keys with valid values: the stored form of a design,
     from the editor's fields (``ztd_<key>``) or from storage."""
     from .fonts import font_by_key
+
     get = raw.get
     out = {}
     for key, _, _ in DESIGN_COLORS:
@@ -340,6 +369,7 @@ def design_css(design):
     theme and its dark value under the dark one, and the page's
     background behind the whole content column."""
     from .fonts import font_stack
+
     light, dark, both, extra = [], [], [], []
     for key, _, _ in DESIGN_COLORS:
         var = "--zt-" + key.replace("_", "-")
@@ -369,12 +399,18 @@ def design_css(design):
         extra.append('html[data-theme="dark"] .zt-design { ' + " ".join(dark) + " }")
     # Callouts keep their own tint unless the design sets one.
     if design.get("quote_bg"):
-        extra.append(f'html:not([data-theme="dark"]) .zt-design .block-callout {{ background: {design["quote_bg"]}; }}')
+        extra.append(
+            f'html:not([data-theme="dark"]) .zt-design .block-callout {{ background: {design["quote_bg"]}; }}'
+        )
     if design.get("quote_bg_dark"):
-        extra.append(f'html[data-theme="dark"] .zt-design .block-callout {{ background: {design["quote_bg_dark"]}; }}')
+        extra.append(
+            f'html[data-theme="dark"] .zt-design .block-callout {{ background: {design["quote_bg_dark"]}; }}'
+        )
     # The background fills the content column, not just the text.
     if design.get("bg"):
-        extra.append(f'html:not([data-theme="dark"]) .content:has(.zt-page) {{ background: {design["bg"]}; }}')
+        extra.append(
+            f'html:not([data-theme="dark"]) .content:has(.zt-page) {{ background: {design["bg"]}; }}'
+        )
     if design.get("bg_dark"):
         extra.append(f'html[data-theme="dark"] .content:has(.zt-page) {{ background: {design["bg_dark"]}; }}')
     return Markup("\n".join(extra))
@@ -383,5 +419,6 @@ def design_css(design):
 def design_fonts(design):
     """Custom fonts the design uses, for their font-face CSS."""
     from .fonts import custom_fonts
+
     keys = {design.get(k) for k, _, _ in DESIGN_FONTS} - {None, ""}
     return [cf for cf in custom_fonts() if cf.get("key") in keys] if keys else []

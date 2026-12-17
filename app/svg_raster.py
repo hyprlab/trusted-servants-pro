@@ -14,6 +14,7 @@ def available():
     """True when cairosvg + its libcairo runtime can be imported."""
     try:
         import cairosvg  # noqa: F401
+
         return True
     except Exception:
         return False
@@ -29,8 +30,7 @@ def svg_bytes_to_png(svg_bytes, png_path, output_width=640):
     except Exception:
         return False
     try:
-        cairosvg.svg2png(bytestring=svg_bytes, write_to=png_path,
-                         output_width=output_width)
+        cairosvg.svg2png(bytestring=svg_bytes, write_to=png_path, output_width=output_width)
         return True
     except Exception:
         return False

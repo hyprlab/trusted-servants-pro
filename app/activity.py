@@ -9,10 +9,13 @@ reason (DB lock, schema drift on an old install, etc.) the exception
 is swallowed and the originating action proceeds. Logging must never
 block a save.
 """
+
 from datetime import datetime, timedelta
+
 from flask import has_request_context, request
 from flask_login import current_user
-from .models import db, ActivityLog, LoginSession
+
+from .models import ActivityLog, LoginSession, db
 
 
 def _client_ip():
@@ -38,8 +41,7 @@ def _resolve_user_id(user=None):
     return None
 
 
-def log(action, *, summary=None, entity_type=None, entity_id=None,
-        user=None, commit=True):
+def log(action, *, summary=None, entity_type=None, entity_id=None, user=None, commit=True):
     """Append one row to the activity log. Pass ``user`` to override
     the resolved current_user (useful for cases like "admin reset
     Bob's password" where the *subject* user differs from the *actor*
@@ -72,11 +74,11 @@ def open_session(user):
         # admin can distinguish "they logged out cleanly" from "they
         # signed in again somewhere else."
         now = datetime.utcnow()
-        (LoginSession.query
-         .filter(LoginSession.user_id == user.id,
-                 LoginSession.ended_at.is_(None))
-         .update({"ended_at": now, "end_reason": "replaced"},
-                 synchronize_session=False))
+        (
+            LoginSession.query.filter(
+                LoginSession.user_id == user.id, LoginSession.ended_at.is_(None)
+            ).update({"ended_at": now, "end_reason": "replaced"}, synchronize_session=False)
+        )
         row = LoginSession(
             user_id=user.id,
             ip=_client_ip(),
@@ -96,11 +98,11 @@ def close_session(user, *, reason="logout"):
     """Mark every open session for this user as ended."""
     try:
         now = datetime.utcnow()
-        (LoginSession.query
-         .filter(LoginSession.user_id == user.id,
-                 LoginSession.ended_at.is_(None))
-         .update({"ended_at": now, "end_reason": reason},
-                 synchronize_session=False))
+        (
+            LoginSession.query.filter(
+                LoginSession.user_id == user.id, LoginSession.ended_at.is_(None)
+            ).update({"ended_at": now, "end_reason": reason}, synchronize_session=False)
+        )
         db.session.commit()
     except Exception:
         db.session.rollback()
@@ -111,17 +113,18 @@ def touch_session(user):
     Cheap UPDATE — fire from a request hook or whenever you have an
     authenticated request and want to track session liveness."""
     try:
-        (LoginSession.query
-         .filter(LoginSession.user_id == user.id,
-                 LoginSession.ended_at.is_(None))
-         .update({"last_activity_at": datetime.utcnow()},
-                 synchronize_session=False))
+        (
+            LoginSession.query.filter(
+                LoginSession.user_id == user.id, LoginSession.ended_at.is_(None)
+            ).update({"last_activity_at": datetime.utcnow()}, synchronize_session=False)
+        )
         db.session.commit()
     except Exception:
         db.session.rollback()
 
 
 # ---- LibraryItem helpers --------------------------------------------------------
+
 
 def recent_activity(user_id, since_days=None, limit=500, offset=0):
     # ``user_id=None`` returns activity across every user — drives the
@@ -160,42 +163,42 @@ def recent_sessions(user_id, since_days=30, limit=100):
 # are rendered with the verb itself + a neutral icon, so adding new
 # instrumentation never crashes the User Log page.
 ACTION_LABELS = {
-    "login":                ("Signed in",                  "log-in"),
-    "login.failed":         ("Failed sign-in",             "alert-triangle"),
-    "logout":               ("Signed out",                 "log-out"),
-    "password.reset.self":  ("Reset their own password",   "key"),
-    "password.reset.admin": ("Admin reset password",       "key"),
-    "password.forgot":      ("Requested password reset",   "mail"),
+    "login": ("Signed in", "log-in"),
+    "login.failed": ("Failed sign-in", "alert-triangle"),
+    "logout": ("Signed out", "log-out"),
+    "password.reset.self": ("Reset their own password", "key"),
+    "password.reset.admin": ("Admin reset password", "key"),
+    "password.forgot": ("Requested password reset", "mail"),
     "access_request.existing_account": ("Sent sign-in help after an access request", "mail"),
-    "user.create":          ("Created user",               "user-plus"),
-    "user.update":          ("Updated user",               "user-cog"),
-    "user.delete":          ("Deleted user",               "user-minus"),
-    "user.unlock":          ("Cleared lockout",            "unlock"),
-    "settings.save":        ("Saved site settings",        "settings"),
-    "settings.smtp":        ("Saved SMTP settings",        "mail"),
-    "meeting.create":       ("Created meeting",            "plus"),
-    "meeting.update":       ("Updated meeting",            "edit"),
-    "meeting.delete":       ("Deleted meeting",            "trash"),
-    "library.create":       ("Created library",            "plus"),
-    "library.update":       ("Updated library",            "edit"),
-    "library.delete":       ("Deleted library",            "trash"),
-    "reading.create":       ("Added reading",              "file-plus"),
-    "reading.update":       ("Updated reading",            "edit"),
-    "reading.delete":       ("Deleted reading",            "trash"),
-    "file.upload":          ("Uploaded file",              "upload"),
-    "file.rename":          ("Renamed file",               "edit"),
-    "file.delete":          ("Deleted file",               "trash"),
-    "post.create":          ("Created post",               "plus"),
-    "post.update":          ("Updated post",               "edit"),
-    "post.delete":          ("Deleted post",               "trash"),
-    "access_request.handle": ("Handled access request",    "check"),
-    "access_request.archive": ("Archived access request",  "archive"),
-    "access_request.delete":  ("Deleted access request",   "trash"),
-    "contact_submission.reply":  ("Replied to a contact message", "send"),
-    "contact_submission.delete": ("Deleted contact message",   "trash"),
-    "mcp.change":           ("Changed the web frontend through MCP", "plug"),
-    "mcp.failed":           ("MCP change not saved",       "alert-triangle"),
-    "mcp.access":           ("Changed agent access",       "key"),
+    "user.create": ("Created user", "user-plus"),
+    "user.update": ("Updated user", "user-cog"),
+    "user.delete": ("Deleted user", "user-minus"),
+    "user.unlock": ("Cleared lockout", "unlock"),
+    "settings.save": ("Saved site settings", "settings"),
+    "settings.smtp": ("Saved SMTP settings", "mail"),
+    "meeting.create": ("Created meeting", "plus"),
+    "meeting.update": ("Updated meeting", "edit"),
+    "meeting.delete": ("Deleted meeting", "trash"),
+    "library.create": ("Created library", "plus"),
+    "library.update": ("Updated library", "edit"),
+    "library.delete": ("Deleted library", "trash"),
+    "reading.create": ("Added reading", "file-plus"),
+    "reading.update": ("Updated reading", "edit"),
+    "reading.delete": ("Deleted reading", "trash"),
+    "file.upload": ("Uploaded file", "upload"),
+    "file.rename": ("Renamed file", "edit"),
+    "file.delete": ("Deleted file", "trash"),
+    "post.create": ("Created post", "plus"),
+    "post.update": ("Updated post", "edit"),
+    "post.delete": ("Deleted post", "trash"),
+    "access_request.handle": ("Handled access request", "check"),
+    "access_request.archive": ("Archived access request", "archive"),
+    "access_request.delete": ("Deleted access request", "trash"),
+    "contact_submission.reply": ("Replied to a contact message", "send"),
+    "contact_submission.delete": ("Deleted contact message", "trash"),
+    "mcp.change": ("Changed the web frontend through MCP", "plug"),
+    "mcp.failed": ("MCP change not saved", "alert-triangle"),
+    "mcp.access": ("Changed agent access", "key"),
 }
 
 

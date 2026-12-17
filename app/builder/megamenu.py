@@ -67,8 +67,11 @@ def convert(nav_item) -> dict:
         kids = [b for b in (_block(link) for link in col.links) if b]
         cols.append(_node("mm_column", kids))
     if not cols:
-        cols = [_node("mm_column", [_node("mm_title", label="Title"),
-                                    _node("mm_link", label="New link", url="/")])]
+        cols = [
+            _node(
+                "mm_column", [_node("mm_title", label="Title"), _node("mm_link", label="New link", url="/")]
+            )
+        ]
     return {"type": "root", "children": cols}
 
 
@@ -82,8 +85,9 @@ def form_labels(nav_item, key: str) -> list[str]:
     """The labels of the item's mega menu blocks that open a form."""
     tree = nav_item.megamenu_tree
     if tree is None:
-        return [link.label or "Link" for col in nav_item.columns for link in col.links
-                if link.form_trigger == key]
+        return [
+            link.label or "Link" for col in nav_item.columns for link in col.links if link.form_trigger == key
+        ]
     out = []
 
     def walk(node):
@@ -127,8 +131,14 @@ def context(nav_item_id: int, tree: dict, vars_: dict, builder: bool = False, ke
     from .ts_render import _context, page_macros
 
     vars_ = {k: v for k, v in vars_.items() if k != "ni"}
-    ctx = _context(L.View(tree), page_macros(vars_), "page", doc_key(nav_item_id), builder=builder,
-                   keep_markers=keep_markers)
+    ctx = _context(
+        L.View(tree),
+        page_macros(vars_),
+        "page",
+        doc_key(nav_item_id),
+        builder=builder,
+        keep_markers=keep_markers,
+    )
     ctx.site_vars = vars_
     ctx.keep_markers = keep_markers
     ctx.mm_index = _indexes(tree)
@@ -158,5 +168,8 @@ def render_megamenu(context, ni, tree):
 def mm_canvas(context, ni) -> bool:
     """Whether this is the builder's canvas for this item's mega menu (the
     builder draws its content)."""
-    return bool(context.get("builder_canvas")) and context.get("builder_kind") == "megamenu" \
+    return (
+        bool(context.get("builder_canvas"))
+        and context.get("builder_kind") == "megamenu"
         and context.get("builder_doc_id") == ni.id
+    )

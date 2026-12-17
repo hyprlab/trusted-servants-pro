@@ -27,9 +27,9 @@ from __future__ import annotations
 
 import copy
 import json
-from . import merged
+
+from . import merged, theme_convert
 from . import render as R
-from . import theme_convert
 from .ts_schema import PHONE_ALIASES, TYPES, paths_of
 
 PREFIX = "ts_"
@@ -45,7 +45,7 @@ def node_type(block_type) -> str:
 
 
 def block_type(node_type_: str) -> str:
-    return node_type_[len(PREFIX):] if str(node_type_).startswith(PREFIX) else node_type_
+    return node_type_[len(PREFIX) :] if str(node_type_).startswith(PREFIX) else node_type_
 
 
 def is_ts(node_type_) -> bool:
@@ -77,7 +77,9 @@ def props_from_data(block_type_: str, data) -> dict:
     data = dict(data) if isinstance(data, dict) else {}
     data.pop("blocks", None)
     layers = data.pop("responsive", None)
-    layers = {d: dict(v) for d, v in layers.items() if isinstance(v, dict)} if isinstance(layers, dict) else {}
+    layers = (
+        {d: dict(v) for d, v in layers.items() if isinstance(v, dict)} if isinstance(layers, dict) else {}
+    )
     aliases = PHONE_ALIASES.get(block_type_, {})
     blank = TYPES.get(block_type_, {}).get("blank", {})
     props: dict = {}
@@ -92,7 +94,12 @@ def props_from_data(block_type_: str, data) -> dict:
             # differently from that field: it stays where it was.
             if key in layer and not (device == "phone" and alias):
                 bp["@" + device] = layer.pop(key)
-        if alias and "@phone" not in bp and alias in data and data[alias] not in ("", None, blank.get(alias, "")):
+        if (
+            alias
+            and "@phone" not in bp
+            and alias in data
+            and data[alias] not in ("", None, blank.get(alias, ""))
+        ):
             bp["@phone"] = data.pop(alias)
         if not bp:
             continue
@@ -109,7 +116,9 @@ def data_from_props(block_type_: str, props) -> dict:
     props = props if isinstance(props, dict) else {}
     data = copy.deepcopy(props.get("legacy")) if isinstance(props.get("legacy"), dict) else {}
     layers = data.pop("responsive", None)
-    layers = {d: dict(v) for d, v in layers.items() if isinstance(v, dict)} if isinstance(layers, dict) else {}
+    layers = (
+        {d: dict(v) for d, v in layers.items() if isinstance(v, dict)} if isinstance(layers, dict) else {}
+    )
     aliases = PHONE_ALIASES.get(block_type_, {})
     for key, path in key_paths(block_type_).items():
         v = _get(props, path)
@@ -151,14 +160,17 @@ def _get(props, path):
 def _cells(data, blocks) -> list | None:
     """A container's columns, as runs of its blocks, when it has them."""
     cl = data.get("cell_lengths")
-    if not (isinstance(cl, list) and len(cl) > 1 and all(isinstance(n, int) and not isinstance(n, bool) and n >= 0
-                                                        for n in cl)):
+    if not (
+        isinstance(cl, list)
+        and len(cl) > 1
+        and all(isinstance(n, int) and not isinstance(n, bool) and n >= 0 for n in cl)
+    ):
         return None
     if sum(cl) != len(blocks):
         return None
     out, i = [], 0
     for n in cl:
-        out.append(blocks[i:i + n])
+        out.append(blocks[i : i + n])
         i += n
     return out
 
@@ -168,17 +180,26 @@ def node_from_block(b) -> dict | None:
         return None
     t = b.get("type")
     data = b.get("data") if isinstance(b.get("data"), dict) else {}
-    hw = data.get("hw") if t == "container" else (t[len(HW_PREFIX):] if str(t).startswith(HW_PREFIX) else None)
+    hw = (
+        data.get("hw")
+        if t == "container"
+        else (t[len(HW_PREFIX) :] if str(t).startswith(HW_PREFIX) else None)
+    )
     if hw:
         # A builder element, back from the section list (View).
         props = data.get("props") if isinstance(data.get("props"), dict) else {}
-        return {"id": str(b.get("id") or "") or R.new_id(), "type": str(hw), "props": copy.deepcopy(props),
-                "children": [n for n in (node_from_block(k) for k in data.get("blocks") or []) if n]}
+        return {
+            "id": str(b.get("id") or "") or R.new_id(),
+            "type": str(hw),
+            "props": copy.deepcopy(props),
+            "children": [n for n in (node_from_block(k) for k in data.get("blocks") or []) if n],
+        }
     own = data.get(OWN) if isinstance(data.get(OWN), dict) else {}
     if t in theme_convert.CONVERTED:
         # Text, Heading, Image... are the builder's own elements now.
-        el_type, props = theme_convert.convert(t, {k: v for k, v in data.items() if k != OWN},
-                                               {k: own[k] for k in OWN_KEYS if k in own})
+        el_type, props = theme_convert.convert(
+            t, {k: v for k, v in data.items() if k != OWN}, {k: own[k] for k in OWN_KEYS if k in own}
+        )
         return {"id": str(b.get("id") or "") or R.new_id(), "type": el_type, "props": props, "children": []}
     node = {"id": str(b.get("id") or ""), "type": node_type(t), "props": {}, "children": []}
     data = {k: v for k, v in data.items() if k != OWN}
@@ -199,8 +220,12 @@ def node_from_block(b) -> dict | None:
         cells = _cells(data, kids)
         if cells is not None:
             node["children"] = [
-                {"id": R.new_id(), "type": node_type("cell"), "props": {},
-                 "children": [n for n in (node_from_block(k) for k in run) if n]}
+                {
+                    "id": R.new_id(),
+                    "type": node_type("cell"),
+                    "props": {},
+                    "children": [n for n in (node_from_block(k) for k in run) if n],
+                }
                 for run in cells
             ]
         else:
@@ -221,9 +246,13 @@ def node_from_block(b) -> dict | None:
 
 def _implicit(sec) -> bool:
     """An untitled section holding one block: a block at the top of the page."""
-    return (set(sec) <= {"id", "title", "blocks"} and sec.get("title") == ""
-            and isinstance(sec.get("blocks"), list) and len(sec["blocks"]) == 1
-            and isinstance(sec["blocks"][0], dict))
+    return (
+        set(sec) <= {"id", "title", "blocks"}
+        and sec.get("title") == ""
+        and isinstance(sec.get("blocks"), list)
+        and len(sec["blocks"]) == 1
+        and isinstance(sec["blocks"][0], dict)
+    )
 
 
 def tree_from_sections(sections) -> dict:
@@ -239,9 +268,12 @@ def tree_from_sections(sections) -> dict:
         legacy = {k: copy.deepcopy(v) for k, v in sec.items() if k not in ("id", "blocks")}
         if "blocks" not in sec:
             legacy["__noblocks"] = True
-        node = {"id": str(sec.get("id") or "") or R.new_id(), "type": node_type("section"),
-                "props": {"legacy": legacy} if legacy else {},
-                "children": [n for n in (node_from_block(b) for b in sec.get("blocks") or []) if n]}
+        node = {
+            "id": str(sec.get("id") or "") or R.new_id(),
+            "type": node_type("section"),
+            "props": {"legacy": legacy} if legacy else {},
+            "children": [n for n in (node_from_block(b) for b in sec.get("blocks") or []) if n],
+        }
         children.append(node)
     return {"id": "root", "type": "root", "props": {}, "children": children}
 
@@ -265,6 +297,7 @@ def load(raw) -> dict:
 def _convert_nodes(tree: dict) -> dict:
     """A tree saved while Text, Heading, Image... were TS Pro elements
     (ts_paragraph...): those nodes as the builder's own elements."""
+
     def visit(node):
         kids = node.get("children")
         if isinstance(kids, list):
@@ -280,11 +313,18 @@ def _convert_nodes(tree: dict) -> dict:
                     props = child.get("props") if isinstance(child.get("props"), dict) else {}
                     data = data_from_props(bt, props)
                     data.pop(NOID, None)
-                    el_type, new_props = theme_convert.convert(bt, data, {k: props[k] for k in OWN_KEYS if k in props})
-                    kids[i] = {"id": str(child.get("id") or "") or R.new_id(), "type": el_type, "props": new_props,
-                               "children": []}
+                    el_type, new_props = theme_convert.convert(
+                        bt, data, {k: props[k] for k in OWN_KEYS if k in props}
+                    )
+                    kids[i] = {
+                        "id": str(child.get("id") or "") or R.new_id(),
+                        "type": el_type,
+                        "props": new_props,
+                        "children": [],
+                    }
                 else:
                     visit(child)
+
     visit(tree)
     return tree
 
@@ -359,7 +399,9 @@ class View:
         if bt == "container" and is_ts(t):
             cells = [c for c in children if c.get("type") == node_type("cell")]
             if cells:
-                runs = [c.get("children") or [] if c.get("type") == node_type("cell") else [c] for c in children]
+                runs = [
+                    c.get("children") or [] if c.get("type") == node_type("cell") else [c] for c in children
+                ]
                 data["blocks"] = [b for run in runs for b in (self._block(k) for k in run) if b is not None]
                 data["cell_lengths"] = [len(run) for run in runs]
             else:

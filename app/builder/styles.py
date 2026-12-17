@@ -22,10 +22,10 @@ from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote_plus
 
-from .host import json_setting, set_json_setting
 from . import csstpl, tree
 from .breakpoints import IDS, at, is_responsive
 from .css import Sheet
+from .host import json_setting, set_json_setting
 
 KEYS = ("colors", "buttons", "typography", "forms", "containers", "code", "other", "classes")
 

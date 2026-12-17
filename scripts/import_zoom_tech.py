@@ -11,6 +11,7 @@ Usage:
      python scripts/import_zoom_tech.py temp/Posts-Export-XXXX.csv \
        --site https://ts.dccma.com
 """
+
 import argparse
 import csv
 import hashlib
@@ -27,7 +28,7 @@ from werkzeug.utils import secure_filename
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app import create_app
-from app.models import db, SiteSetting, MediaItem
+from app.models import MediaItem, SiteSetting, db
 
 DEFAULT_TIMEOUT = 60
 
@@ -48,8 +49,15 @@ def store_bytes(upload_dir, data, original_name, mime=None):
     stored = f"{uuid.uuid4().hex}{ext}"
     with open(os.path.join(upload_dir, stored), "wb") as f:
         f.write(data)
-    db.session.add(MediaItem(stored_filename=stored, original_filename=original,
-                             content_hash=h, size_bytes=len(data), mime_type=mime))
+    db.session.add(
+        MediaItem(
+            stored_filename=stored,
+            original_filename=original,
+            content_hash=h,
+            size_bytes=len(data),
+            mime_type=mime,
+        )
+    )
     db.session.flush()
     return stored
 
@@ -76,9 +84,11 @@ def main():
     with open(args.csv_path, encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
             if args.title_match in (r.get("Title") or "").lower():
-                row = r; break
+                row = r
+                break
     if not row:
-        print("Post not found."); sys.exit(1)
+        print("Post not found.")
+        sys.exit(1)
 
     title = row["Title"].strip()
     content = row["Content"] or ""
@@ -92,11 +102,13 @@ def main():
         for url in sorted(urls):
             host = urlparse(url).netloc
             if host and host not in urlparse(args.site).netloc:
-                print(f"  skip external: {url}"); continue
+                print(f"  skip external: {url}")
+                continue
             try:
                 data = fetch(url, auth)
             except Exception as e:
-                print(f"  ! fetch failed {url}: {e}"); continue
+                print(f"  ! fetch failed {url}: {e}")
+                continue
             original = os.path.basename(urlparse(url).path) or "file"
             stored = store_bytes(upload_dir, data, original)
             url_map[url] = f"/uploads/{stored}"
@@ -109,7 +121,8 @@ def main():
 
         s = SiteSetting.query.first()
         if not s:
-            s = SiteSetting(); db.session.add(s)
+            s = SiteSetting()
+            db.session.add(s)
         s.zoom_tech_title = title
         s.zoom_tech_content = new_content
         s.zoom_tech_enabled = True

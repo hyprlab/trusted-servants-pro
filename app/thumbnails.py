@@ -18,11 +18,11 @@ Animated GIFs and SVGs (vector) are returned as the source — Pillow
 handles them poorly for our use case, and they're already small
 enough.
 """
+
 import os
 import threading
 
 from flask import current_app
-
 
 # Sizes the public + admin templates may request. Anything not in this
 # allowlist falls back to the source image — keeps the on-disk cache
@@ -93,6 +93,7 @@ def ensure_thumb(filename, size, *, upload_dir=None):
                 if out_ext in (".jpg", ".jpeg"):
                     if im.mode in ("RGBA", "LA", "P"):
                         from PIL import Image as _Image
+
                         bg = _Image.new("RGB", im.size, (255, 255, 255))
                         if im.mode == "P":
                             im = im.convert("RGBA")
@@ -153,6 +154,7 @@ def image_dimensions(filename, *, upload_dir=None):
     if os.path.splitext(filename)[1].lower() != ".svg":
         try:
             from PIL import Image
+
             with Image.open(path) as im:
                 w, h = im.size
                 # 5–8 are the transposed orientations: the stored

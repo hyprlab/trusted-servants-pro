@@ -12,6 +12,7 @@ Only settings saves on ``PREVIEWABLE`` run this way. Uploads, deletes and
 anything that writes files are refused, and file inputs and
 remove-this-file checkboxes are dropped before a save runs.
 """
+
 from urllib.parse import urlsplit
 
 from flask import abort, current_app, g, request
@@ -53,7 +54,6 @@ PREVIEWABLE = {
     "main.frontend_404_save",
     "main.frontend_page_save",
     "main.frontend_popup_save",
-    "main.frontend_branding_save",
     "main.frontend_cookie_compliance_save",
     "main.frontend_nav_item_edit",
 }
@@ -77,8 +77,9 @@ def _safe_fields(pairs):
 
 # Injected unless the preview is about them: the cookie banner and any
 # auto-opening popup would otherwise cover the part being edited.
-_HIDE_OVERLAYS = ("<style>.tsp-cc-banner,.fe-popup{display:none!important}"
-                  "body{overflow:auto!important}</style>")
+_HIDE_OVERLAYS = (
+    "<style>.tsp-cc-banner,.fe-popup{display:none!important}body{overflow:auto!important}</style>"
+)
 
 
 _HIDE_BANNER = "<style>.tsp-cc-banner{display:none!important}</style>"
@@ -86,9 +87,11 @@ _HIDE_BANNER = "<style>.tsp-cc-banner{display:none!important}</style>"
 # With overlays the preview shows what a first-time visitor sees: the
 # frame reads no cookies (so the admin's own banner answer doesn't hide
 # it) and writes none (so clicking in the preview answers nothing).
-_FRESH_VISITOR = ("<script>try{Object.defineProperty(document,'cookie',"
-                  "{get:function(){return ''},set:function(){},configurable:true})}"
-                  "catch(e){}</script>")
+_FRESH_VISITOR = (
+    "<script>try{Object.defineProperty(document,'cookie',"
+    "{get:function(){return ''},set:function(){},configurable:true})}"
+    "catch(e){}</script>"
+)
 
 
 def render_staged(path, forms, overlays=False):
@@ -114,14 +117,21 @@ def render_staged(path, forms, overlays=False):
             if endpoint not in PREVIEWABLE:
                 abort(400)
             if form.get("json") is not None:
-                ctx = app.test_request_context(action.path, method="POST",
-                                               query_string=action.query,
-                                               json=form.get("json"), headers=headers)
+                ctx = app.test_request_context(
+                    action.path,
+                    method="POST",
+                    query_string=action.query,
+                    json=form.get("json"),
+                    headers=headers,
+                )
             else:
-                ctx = app.test_request_context(action.path, method="POST",
-                                               query_string=action.query,
-                                               data=_safe_fields(form.get("fields")),
-                                               headers=headers)
+                ctx = app.test_request_context(
+                    action.path,
+                    method="POST",
+                    query_string=action.query,
+                    data=_safe_fields(form.get("fields")),
+                    headers=headers,
+                )
             with ctx:
                 # A save route can tell it is being previewed (Branding
                 # shows a chosen or removed logo without touching files).
@@ -131,21 +141,24 @@ def render_staged(path, forms, overlays=False):
         # Follow a few redirects within the site (a form whose page has
         # its own address redirects from the default one).
         for _hop in range(4):
-            with app.test_request_context(target.path, query_string=target.query,
-                                          headers=headers):
+            with app.test_request_context(target.path, query_string=target.query, headers=headers):
                 resp = app.full_dispatch_request()
             loc = resp.headers.get("Location") or ""
             if resp.status_code not in (301, 302, 303, 307, 308) or not loc:
                 break
             nxt = urlsplit(loc)
-            if (nxt.netloc and nxt.netloc not in ("localhost", request.host)) or not nxt.path.startswith("/") \
-                    or nxt.path.startswith("/tspro"):
+            if (
+                (nxt.netloc and nxt.netloc not in ("localhost", request.host))
+                or not nxt.path.startswith("/")
+                or nxt.path.startswith("/tspro")
+            ):
                 break
             target = nxt
         if resp.status_code in (301, 302, 303, 307, 308):
-            return ("<p style='font:14px system-ui;padding:24px'>This address "
-                    "redirects to " + (resp.headers.get("Location") or "another page")
-                    + ".</p>")
+            return (
+                "<p style='font:14px system-ui;padding:24px'>This address "
+                "redirects to " + (resp.headers.get("Location") or "another page") + ".</p>"
+            )
         html = resp.get_data(as_text=True)
         if not overlays:
             html = html.replace("</head>", _HIDE_OVERLAYS + "</head>", 1)

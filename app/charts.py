@@ -15,6 +15,7 @@ Nothing here touches the database — it takes the roll-up rows that
 ``watchtower.py`` already produces and turns them into drawable
 numbers.
 """
+
 import math
 
 # Plot box. Left padding holds the y-axis tick labels, bottom holds the
@@ -90,8 +91,7 @@ def _x_label_stride(n):
     return max(1, n // 12)
 
 
-def time_chart(rows, series, label_key="day", label_fmt=None,
-               width=900, height=260, ticks=4, pad=None):
+def time_chart(rows, series, label_key="day", label_fmt=None, width=900, height=260, ticks=4, pad=None):
     """Build everything a line/area chart template needs.
 
     ``rows``   — the roll-up rows, oldest first.
@@ -137,8 +137,7 @@ def time_chart(rows, series, label_key="day", label_fmt=None,
     def _y(v):
         return base_y - (v / axis_max * plot_h if axis_max else 0)
 
-    y_ticks = [{"value": v, "label": compact(v), "y": round(_y(v), 2)}
-               for v in tick_values]
+    y_ticks = [{"value": v, "label": compact(v), "y": round(_y(v), 2)} for v in tick_values]
 
     stride = _x_label_stride(n)
     x_labels = []
@@ -152,8 +151,10 @@ def time_chart(rows, series, label_key="day", label_fmt=None,
 
     out_series = []
     for s in series:
-        pts = [{"x": round(_x(i), 2), "y": round(_y(_val(r, s["key"])), 2),
-                "v": _val(r, s["key"])} for i, r in enumerate(rows)]
+        pts = [
+            {"x": round(_x(i), 2), "y": round(_y(_val(r, s["key"])), 2), "v": _val(r, s["key"])}
+            for i, r in enumerate(rows)
+        ]
         line = ""
         area = ""
         if pts:
@@ -161,28 +162,48 @@ def time_chart(rows, series, label_key="day", label_fmt=None,
             if len(pts) == 1:
                 # One point draws nothing as a path; the dot layer carries it.
                 line = f"M {pts[0]['x']} {pts[0]['y']} L {pts[0]['x']} {pts[0]['y']}"
-            area = (f"M {pts[0]['x']} {base_y} L "
-                    + " L ".join(f"{p['x']} {p['y']}" for p in pts)
-                    + f" L {pts[-1]['x']} {base_y} Z")
+            area = (
+                f"M {pts[0]['x']} {base_y} L "
+                + " L ".join(f"{p['x']} {p['y']}" for p in pts)
+                + f" L {pts[-1]['x']} {base_y} Z"
+            )
         out_series.append({**s, "points": pts, "line": line, "area": area})
 
     # One entry per x position, carrying every series' value — the hover
     # layer shows all series at the crosshair, so the pointer never has
     # to find a particular line.
-    points = [{
-        "x": round(_x(i), 2),
-        "label": _label(r),
-        # `y` rides along so the hover layer can drop a dot on each
-        # series at the crosshair without recomputing the scale in JS.
-        "values": [{"key": s["key"], "name": s["name"], "color": s["color"],
-                    "v": _val(r, s["key"]), "y": round(_y(_val(r, s["key"])), 2)}
-                   for s in series],
-    } for i, r in enumerate(rows)]
+    points = [
+        {
+            "x": round(_x(i), 2),
+            "label": _label(r),
+            # `y` rides along so the hover layer can drop a dot on each
+            # series at the crosshair without recomputing the scale in JS.
+            "values": [
+                {
+                    "key": s["key"],
+                    "name": s["name"],
+                    "color": s["color"],
+                    "v": _val(r, s["key"]),
+                    "y": round(_y(_val(r, s["key"])), 2),
+                }
+                for s in series
+            ],
+        }
+        for i, r in enumerate(rows)
+    ]
 
     return {
-        "w": width, "h": height, "pad": pad,
-        "plot": {"x": plot_x, "y": plot_y, "w": plot_w, "h": plot_h,
-                 "right": plot_x + plot_w, "bottom": base_y},
+        "w": width,
+        "h": height,
+        "pad": pad,
+        "plot": {
+            "x": plot_x,
+            "y": plot_y,
+            "w": plot_w,
+            "h": plot_h,
+            "right": plot_x + plot_w,
+            "bottom": base_y,
+        },
         "axis_max": axis_max,
         "y_ticks": y_ticks,
         "x_labels": x_labels,
@@ -193,9 +214,19 @@ def time_chart(rows, series, label_key="day", label_fmt=None,
     }
 
 
-def bar_chart(rows, value_key="count", label_key="hour", label_fmt=None,
-              color_fn=None, series_name="Count", series_color="",
-              width=900, height=200, ticks=4, pad=None):
+def bar_chart(
+    rows,
+    value_key="count",
+    label_key="hour",
+    label_fmt=None,
+    color_fn=None,
+    series_name="Count",
+    series_color="",
+    width=900,
+    height=200,
+    ticks=4,
+    pad=None,
+):
     """Same contract as :func:`time_chart` for a categorical bar strip.
 
     ``color_fn`` maps a value to a fill, so a bar can carry severity
@@ -222,9 +253,10 @@ def bar_chart(rows, value_key="count", label_key="hour", label_fmt=None,
 
     data_max = max([_val(r) for r in rows], default=0)
     axis_max, tick_values = nice_axis(data_max, ticks=ticks)
-    y_ticks = [{"value": v, "label": compact(v),
-                "y": round(base_y - (v / axis_max * plot_h if axis_max else 0), 2)}
-               for v in tick_values]
+    y_ticks = [
+        {"value": v, "label": compact(v), "y": round(base_y - (v / axis_max * plot_h if axis_max else 0), 2)}
+        for v in tick_values
+    ]
 
     n = len(rows)
     slot = (plot_w / n) if n else 0
@@ -240,34 +272,57 @@ def bar_chart(rows, value_key="count", label_key="hour", label_fmt=None,
         v = _val(r)
         h = (v / axis_max * plot_h) if axis_max else 0
         x = plot_x + i * slot + gap / 2
-        bars.append({
-            "x": round(x, 2), "y": round(base_y - h, 2),
-            "w": round(bar_w, 2), "h": round(h, 2),
-            "cx": round(x + bar_w / 2, 2),
-            "v": v, "label": _label(r),
-            "color": color_fn(v) if color_fn else None,
-            # Full-height transparent hit target: a 1px-tall bar is
-            # otherwise impossible to hover.
-            "hit_x": round(plot_x + i * slot, 2), "hit_w": round(slot, 2),
-        })
+        bars.append(
+            {
+                "x": round(x, 2),
+                "y": round(base_y - h, 2),
+                "w": round(bar_w, 2),
+                "h": round(h, 2),
+                "cx": round(x + bar_w / 2, 2),
+                "v": v,
+                "label": _label(r),
+                "color": color_fn(v) if color_fn else None,
+                # Full-height transparent hit target: a 1px-tall bar is
+                # otherwise impossible to hover.
+                "hit_x": round(plot_x + i * slot, 2),
+                "hit_w": round(slot, 2),
+            }
+        )
         if i % stride == 0 or i == n - 1:
             x_labels.append({"x": round(x + bar_w / 2, 2), "text": _label(r)})
 
     # Same `points` contract as time_chart, so the hover layer and the
     # table-view macro read one shape regardless of chart type. The
     # crosshair snaps to bar centres.
-    points = [{
-        "x": b["cx"],
-        "label": b["label"],
-        "values": [{"key": value_key, "name": series_name,
-                    "color": b["color"] or series_color, "v": b["v"],
-                    "y": b["y"]}],
-    } for b in bars]
+    points = [
+        {
+            "x": b["cx"],
+            "label": b["label"],
+            "values": [
+                {
+                    "key": value_key,
+                    "name": series_name,
+                    "color": b["color"] or series_color,
+                    "v": b["v"],
+                    "y": b["y"],
+                }
+            ],
+        }
+        for b in bars
+    ]
 
     return {
-        "w": width, "h": height, "pad": pad,
-        "plot": {"x": plot_x, "y": plot_y, "w": plot_w, "h": plot_h,
-                 "right": plot_x + plot_w, "bottom": base_y},
+        "w": width,
+        "h": height,
+        "pad": pad,
+        "plot": {
+            "x": plot_x,
+            "y": plot_y,
+            "w": plot_w,
+            "h": plot_h,
+            "right": plot_x + plot_w,
+            "bottom": base_y,
+        },
         "axis_max": axis_max,
         "y_ticks": y_ticks,
         "x_labels": x_labels,

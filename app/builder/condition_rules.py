@@ -21,12 +21,36 @@ CONTAINS, NOT_CONTAIN = "contains", "does not contain"
 EMPTY, NOT_EMPTY = "is empty", "is not empty"
 
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
-          "September", "October", "November", "December"]
-BROWSERS = [("Google Chrome", "Chrome"), ("Mozilla Firefox", "Firefox"), ("Safari", "Safari"),
-            ("Microsoft Edge", "Edge"), ("Samsung Browser", "SamsungBrowser"), ("Opera", "Opera")]
-SYSTEMS = [("Windows", "Windows"), ("Mac OS", "OS X"), ("Linux", "Linux"), ("iOS (iPhone)", "iOS"),
-           ("Android", "Android"), ("Chrome OS", "Chrome OS")]
+MONTHS = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+]
+BROWSERS = [
+    ("Google Chrome", "Chrome"),
+    ("Mozilla Firefox", "Firefox"),
+    ("Safari", "Safari"),
+    ("Microsoft Edge", "Edge"),
+    ("Samsung Browser", "SamsungBrowser"),
+    ("Opera", "Opera"),
+]
+SYSTEMS = [
+    ("Windows", "Windows"),
+    ("Mac OS", "OS X"),
+    ("Linux", "Linux"),
+    ("iOS (iPhone)", "iOS"),
+    ("Android", "Android"),
+    ("Chrome OS", "Chrome OS"),
+]
 ROLES = [("Admin", "admin"), ("Editor", "editor"), ("Viewer", "viewer")]
 
 
@@ -37,38 +61,95 @@ def _vals(label, items):
 def catalog() -> list[dict]:
     text_ops = [IS, IS_NOT, CONTAINS, NOT_CONTAIN, EMPTY, NOT_EMPTY]
     return [
-        {"slug": "user-logged-in-status", "label": "User Logged In Status", "category": "User",
-         "operands": [IS], "valueInputType": "dropdown",
-         "values": _vals("Status", [("logged in", "logged in"), ("logged out", "logged out")])},
-        {"slug": "user-role", "label": "User Role", "category": "User",
-         "operands": [ONE_OF, NONE_OF], "values": _vals("Roles", ROLES)},
-        {"slug": "url-parameter", "label": "URL Parameter", "category": "Other",
-         "operands": text_ops, "named": "Parameter"},
-        {"slug": "cookie", "label": "Cookie", "category": "Other", "operands": text_ops, "named": "Cookie Name"},
-        {"slug": "browser-name", "label": "Browser", "category": "Other",
-         "operands": [ONE_OF, NONE_OF], "values": _vals("Browser", BROWSERS)},
-        {"slug": "operating-system-name", "label": "Operating System", "category": "Other",
-         "operands": [ONE_OF, NONE_OF], "values": _vals("Operating System / Device", SYSTEMS)},
-        {"slug": "day-of-week", "label": "Day Of Week", "category": "Date & Time",
-         "operands": [ONE_OF, NONE_OF], "values": _vals("Day", [(d, d) for d in DAYS])},
-        {"slug": "current-time", "label": "Current Time", "category": "Date & Time",
-         "operands": [BEFORE, AFTER], "valueInputType": "timepicker"},
-        {"slug": "current-date", "label": "Current Date", "category": "Date & Time",
-         "operands": [BEFORE, AFTER, IS, IS_NOT], "valueInputType": "datepicker"},
-        {"slug": "current-month", "label": "Current Month", "category": "Date & Time",
-         "operands": [ONE_OF, NONE_OF], "allowMultiselect": True,
-         "values": _vals("Month", [(m, str(i + 1)) for i, m in enumerate(MONTHS)])},
-        {"slug": "referer_url", "label": "Referrer URL", "category": "Referrer",
-         "operands": [IS, IS_NOT, CONTAINS, NOT_CONTAIN]},
+        {
+            "slug": "user-logged-in-status",
+            "label": "User Logged In Status",
+            "category": "User",
+            "operands": [IS],
+            "valueInputType": "dropdown",
+            "values": _vals("Status", [("logged in", "logged in"), ("logged out", "logged out")]),
+        },
+        {
+            "slug": "user-role",
+            "label": "User Role",
+            "category": "User",
+            "operands": [ONE_OF, NONE_OF],
+            "values": _vals("Roles", ROLES),
+        },
+        {
+            "slug": "url-parameter",
+            "label": "URL Parameter",
+            "category": "Other",
+            "operands": text_ops,
+            "named": "Parameter",
+        },
+        {
+            "slug": "cookie",
+            "label": "Cookie",
+            "category": "Other",
+            "operands": text_ops,
+            "named": "Cookie Name",
+        },
+        {
+            "slug": "browser-name",
+            "label": "Browser",
+            "category": "Other",
+            "operands": [ONE_OF, NONE_OF],
+            "values": _vals("Browser", BROWSERS),
+        },
+        {
+            "slug": "operating-system-name",
+            "label": "Operating System",
+            "category": "Other",
+            "operands": [ONE_OF, NONE_OF],
+            "values": _vals("Operating System / Device", SYSTEMS),
+        },
+        {
+            "slug": "day-of-week",
+            "label": "Day Of Week",
+            "category": "Date & Time",
+            "operands": [ONE_OF, NONE_OF],
+            "values": _vals("Day", [(d, d) for d in DAYS]),
+        },
+        {
+            "slug": "current-time",
+            "label": "Current Time",
+            "category": "Date & Time",
+            "operands": [BEFORE, AFTER],
+            "valueInputType": "timepicker",
+        },
+        {
+            "slug": "current-date",
+            "label": "Current Date",
+            "category": "Date & Time",
+            "operands": [BEFORE, AFTER, IS, IS_NOT],
+            "valueInputType": "datepicker",
+        },
+        {
+            "slug": "current-month",
+            "label": "Current Month",
+            "category": "Date & Time",
+            "operands": [ONE_OF, NONE_OF],
+            "allowMultiselect": True,
+            "values": _vals("Month", [(m, str(i + 1)) for i, m in enumerate(MONTHS)]),
+        },
+        {
+            "slug": "referer_url",
+            "label": "Referrer URL",
+            "category": "Referrer",
+            "operands": [IS, IS_NOT, CONTAINS, NOT_CONTAIN],
+        },
     ]
 
 
 # ———— Values ————
 
+
 def _clean(v):
     if isinstance(v, list):
-        return [x if isinstance(x, str) else str(x.get("value", "")) if isinstance(x, dict) else str(x)
-                for x in v]
+        return [
+            x if isinstance(x, str) else str(x.get("value", "")) if isinstance(x, dict) else str(x) for x in v
+        ]
     if isinstance(v, dict) and "value" in v:
         return v["value"]
     return v
@@ -90,8 +171,14 @@ def _in(operand, found):
 
 
 def _text(operand, got, want):
-    return {IS: got == want, IS_NOT: got != want, CONTAINS: want in got, NOT_CONTAIN: want not in got,
-            EMPTY: got == "", NOT_EMPTY: got != ""}.get(operand, False)
+    return {
+        IS: got == want,
+        IS_NOT: got != want,
+        CONTAINS: want in got,
+        NOT_CONTAIN: want not in got,
+        EMPTY: got == "",
+        NOT_EMPTY: got != "",
+    }.get(operand, False)
 
 
 def _now() -> datetime:
@@ -122,9 +209,16 @@ def _ua() -> str:
 
 
 def browser_name(ua: str) -> str:
-    for needle, name in (("Edg", "Edge"), ("OPR/", "Opera"), ("SamsungBrowser", "SamsungBrowser"),
-                         ("Firefox/", "Firefox"), ("FxiOS/", "Firefox"), ("Chrome/", "Chrome"),
-                         ("CriOS/", "Chrome"), ("Safari/", "Safari")):
+    for needle, name in (
+        ("Edg", "Edge"),
+        ("OPR/", "Opera"),
+        ("SamsungBrowser", "SamsungBrowser"),
+        ("Firefox/", "Firefox"),
+        ("FxiOS/", "Firefox"),
+        ("Chrome/", "Chrome"),
+        ("CriOS/", "Chrome"),
+        ("Safari/", "Safari"),
+    ):
         if needle in ua:
             return name
     return ""
@@ -133,14 +227,20 @@ def browser_name(ua: str) -> str:
 def os_name(ua: str) -> str:
     if re.search(r"iPhone|iPad|iPod", ua):
         return "iOS"
-    for needle, name in (("Android", "Android"), ("CrOS", "Chrome OS"), ("Windows", "Windows"),
-                         ("Macintosh", "OS X"), ("Linux", "Linux")):
+    for needle, name in (
+        ("Android", "Android"),
+        ("CrOS", "Chrome OS"),
+        ("Windows", "Windows"),
+        ("Macintosh", "OS X"),
+        ("Linux", "Linux"),
+    ):
         if needle in ua:
             return name
     return ""
 
 
 # ———— Rules ————
+
 
 def _signed_in():
     from flask_login import current_user

@@ -92,7 +92,7 @@ def to_ts_props(props: dict) -> dict:
     src = _d(props)
     out: dict = {}
     for tab in TABS:
-        sections = {k[len(SEC):]: copy.deepcopy(v) for k, v in _d(src.get(tab)).items() if k.startswith(SEC)}
+        sections = {k[len(SEC) :]: copy.deepcopy(v) for k, v in _d(src.get(tab)).items() if k.startswith(SEC)}
         if sections:
             out[tab] = sections
     legacy = _d(_d(src.get("content")).get("site")).get("legacy")
@@ -165,10 +165,18 @@ def controls(el_type: str, own: dict) -> dict:
     ts = ts_controls(bt)
     site_label, own_label = CHOICES[el_type]
     style = {
-        "key": "site", "type": "section", "label": "Style", "children": [
-            {"key": "style", "type": "buttonbar", "label": "Style", "responsive": False,
-             "options": [{"value": SITE, "label": site_label}, {"value": "custom", "label": own_label}],
-             **({"help": HELP[el_type]} if el_type in HELP else {})},
+        "key": "site",
+        "type": "section",
+        "label": "Style",
+        "children": [
+            {
+                "key": "style",
+                "type": "buttonbar",
+                "label": "Style",
+                "responsive": False,
+                "options": [{"value": SITE, "label": site_label}, {"value": "custom", "label": own_label}],
+                **({"help": HELP[el_type]} if el_type in HELP else {}),
+            },
         ],
     }
     out = {}

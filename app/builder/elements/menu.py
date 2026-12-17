@@ -48,8 +48,14 @@ ELEMENT = {
     "children": ["menu_link", "menu_dropdown", "menu_custom_dropdown", "menu_custom_area", "menu_button"],
     "default_children": [
         {"type": "menu_link", "props": {"content": {"content": {"text": "Home", "link": _LINK("/")}}}},
-        {"type": "menu_link", "props": {"content": {"content": {"text": "Meetings", "link": _LINK("/meetings")}}}},
-        {"type": "menu_link", "props": {"content": {"content": {"text": "Events", "link": _LINK("/events")}}}},
+        {
+            "type": "menu_link",
+            "props": {"content": {"content": {"text": "Meetings", "link": _LINK("/meetings")}}},
+        },
+        {
+            "type": "menu_link",
+            "props": {"content": {"content": {"text": "Events", "link": _LINK("/events")}}},
+        },
         {
             "type": "menu_link",
             "props": {"content": {"content": {"text": "Announcements", "link": _LINK("/announcements")}}},

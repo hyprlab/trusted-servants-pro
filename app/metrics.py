@@ -15,7 +15,7 @@ if _HOST_MODE:
 
 def _read(path):
     try:
-        with open(path, "r", encoding="utf-8", errors="replace") as f:
+        with open(path, encoding="utf-8", errors="replace") as f:
             return f.read()
     except OSError:
         return ""

@@ -71,7 +71,9 @@ class _Block:
     def __init__(self, data: dict):
         self.data = data
         layers = data.get("responsive")
-        self.layers = {d: layers[d] for d in DEVICES if isinstance(layers, dict) and isinstance(layers.get(d), dict)}
+        self.layers = {
+            d: layers[d] for d in DEVICES if isinstance(layers, dict) and isinstance(layers.get(d), dict)
+        }
 
     def at(self, key):
         """{"base": v, "tablet": v, "phone": v}, for those that set it."""
@@ -146,7 +148,9 @@ def _heading(b: _Block) -> dict:
     except (TypeError, ValueError):
         lvl = 3
     tag = f"h{lvl}" if 1 <= lvl <= 6 else "h3"
-    props = {"content": {"content": {"text": html.escape(str(b.data.get("text") or ""), quote=False), "tags": tag}}}
+    props = {
+        "content": {"content": {"text": html.escape(str(b.data.get("text") or ""), quote=False), "tags": tag}}
+    }
     _typography(b, props, "design.typography")
     return props
 
@@ -204,7 +208,11 @@ def _image(b: _Block) -> dict:
     b.put(props, "design.borders.radius", "border_radius", radius)
     shadow = _SHADOWS.get(str(d.get("shadow") or ""))
     if shadow:
-        _put(props, "design.borders.shadow", [{"x": x, "y": y, "blur": bl, "spread": 0, "color": c} for x, y, bl, c in shadow])
+        _put(
+            props,
+            "design.borders.shadow",
+            [{"x": x, "y": y, "blur": bl, "spread": 0, "color": c} for x, y, bl, c in shadow],
+        )
     b.put(props, "design.caption.color", "caption_color", lambda v, bp: css_color(v))
     b.put(props, "design.caption.size", "caption_size", lambda v, bp: str(v or "").strip())
     return props
@@ -215,15 +223,26 @@ def _button(b: _Block) -> dict:
     link = {"type": "url", "url": str(d.get("url") or "")}
     if d.get("new_tab"):
         link["new_tab"] = True
-    props = {"content": {"content": {"text": html.escape(str(d.get("label") or ""), quote=False), "link": link}}}
+    props = {
+        "content": {"content": {"text": html.escape(str(d.get("label") or ""), quote=False), "link": link}}
+    }
     style = d.get("style") or "primary"
     style = style if style in ("primary", "secondary") else "custom"
-    button = {"style": style, "align": d.get("align") if d.get("align") in ("left", "center", "right") else "left"}
+    button = {
+        "style": style,
+        "align": d.get("align") if d.get("align") in ("left", "center", "right") else "left",
+    }
     if style == "custom":
         custom = {}
-        for key, field in (("background", "bg"), ("background_hover", "hover_bg"), ("text", "text_color"),
-                           ("text_hover", "hover_text"), ("border", "border"), ("border_hover", "hover_border"),
-                           ("shadow", "shadow")):
+        for key, field in (
+            ("background", "bg"),
+            ("background_hover", "hover_bg"),
+            ("text", "text_color"),
+            ("text_hover", "hover_text"),
+            ("border", "border"),
+            ("border_hover", "hover_border"),
+            ("shadow", "shadow"),
+        ):
             if d.get(field):
                 custom[key] = css_color(d[field])
         if custom:
@@ -236,7 +255,11 @@ def _icon(b: _Block) -> dict:
     d = b.data
     content = {"icon": str(d.get("name") or "")}
     if d.get("url"):
-        content["link"] = {"type": "url", "url": str(d["url"]), **({"new_tab": True} if d.get("new_tab") else {})}
+        content["link"] = {
+            "type": "url",
+            "url": str(d["url"]),
+            **({"new_tab": True} if d.get("new_tab") else {}),
+        }
     props = {"content": {"content": content}}
     align = d.get("align") or "center"
     _put(props, "design.icon.align", align if align in ("left", "center", "right") else "center")
@@ -266,9 +289,13 @@ def _lottie(b: _Block) -> dict:
         trigger = "hover"
     else:
         trigger = "load" if d.get("autoplay", True) else "none"
-    content = {"asset_url": str(d.get("src") or ""), "trigger": trigger, "loop_animation": bool(d.get("loop")),
-               "animation_speed": d.get("speed") if d.get("speed") is not None else 1,
-               "renderer": d.get("renderer") or "svg"}
+    content = {
+        "asset_url": str(d.get("src") or ""),
+        "trigger": trigger,
+        "loop_animation": bool(d.get("loop")),
+        "animation_speed": d.get("speed") if d.get("speed") is not None else 1,
+        "renderer": d.get("renderer") or "svg",
+    }
     if d.get("alt"):
         content["alt"] = str(d["alt"])
     if trigger == "hover" and not d.get("autoplay", True):

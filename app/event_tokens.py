@@ -28,6 +28,7 @@ date, an ``{event_end_*}`` tag on an event with no end time) expands to
 an empty string, so a half-filled post never leaks ``{event_time}`` onto
 the public site.
 """
+
 import re
 
 # Matches any {event_…} word. Resolution happens against TOKENS below;
@@ -85,22 +86,22 @@ def _full(dt):
 # appended to ``event_`` for the start tag and to ``event_end_`` for
 # the matching end tag, so the two families stay in lockstep.
 _PARTS = (
-    ("datetime",      _datetime_long,                       "Full date and time"),
-    ("datetime_short", _datetime_short,                     "Full date and time, abbreviated"),
-    ("full",          _full,                                "Weekday, date and time"),
-    ("date",          _date_long,                           "Date only"),
-    ("date_short",    _date_short,                          "Date only, abbreviated"),
-    ("date_numeric",  lambda dt: dt.strftime("%m/%d/%Y"),   "Date, numeric"),
-    ("time",          _time_full,                           "Time only"),
-    ("time_short",    _time_short,                          "Time only, compact"),
-    ("weekday",       lambda dt: dt.strftime("%A"),         "Day of the week"),
-    ("weekday_short", lambda dt: dt.strftime("%a"),         "Day of the week, abbreviated"),
-    ("month",         lambda dt: dt.strftime("%B"),         "Month name"),
-    ("month_short",   lambda dt: dt.strftime("%b"),         "Month name, abbreviated"),
-    ("month_num",     lambda dt: str(dt.month),             "Month number"),
-    ("day",           lambda dt: str(dt.day),               "Day of the month"),
-    ("day_ordinal",   lambda dt: _ordinal(dt.day),          "Day of the month, ordinal"),
-    ("year",          lambda dt: str(dt.year),              "Year"),
+    ("datetime", _datetime_long, "Full date and time"),
+    ("datetime_short", _datetime_short, "Full date and time, abbreviated"),
+    ("full", _full, "Weekday, date and time"),
+    ("date", _date_long, "Date only"),
+    ("date_short", _date_short, "Date only, abbreviated"),
+    ("date_numeric", lambda dt: dt.strftime("%m/%d/%Y"), "Date, numeric"),
+    ("time", _time_full, "Time only"),
+    ("time_short", _time_short, "Time only, compact"),
+    ("weekday", lambda dt: dt.strftime("%A"), "Day of the week"),
+    ("weekday_short", lambda dt: dt.strftime("%a"), "Day of the week, abbreviated"),
+    ("month", lambda dt: dt.strftime("%B"), "Month name"),
+    ("month_short", lambda dt: dt.strftime("%b"), "Month name, abbreviated"),
+    ("month_num", lambda dt: str(dt.month), "Month number"),
+    ("day", lambda dt: str(dt.day), "Day of the month"),
+    ("day_ordinal", lambda dt: _ordinal(dt.day), "Day of the month, ordinal"),
+    ("year", lambda dt: str(dt.year), "Year"),
 )
 
 
@@ -125,8 +126,7 @@ def _range(start, end):
     if (start.year, start.month, start.day) == (end.year, end.month, end.day):
         return f"{_date_long(start)}, {_time_full(start)} – {_time_full(end)}"
     if start.year == end.year:
-        return (f"{start.strftime('%B')} {start.day} – "
-                f"{end.strftime('%B')} {end.day}, {end.year}")
+        return f"{start.strftime('%B')} {start.day} – {end.strftime('%B')} {end.day}, {end.year}"
     return f"{_date_long(start)} – {_date_long(end)}"
 
 
@@ -179,7 +179,7 @@ def expand(text, start, end=None):
     def _sub(match):
         entry = TOKENS.get(match.group(1).lower())
         if entry is None:
-            return match.group(0)     # unknown tag — leave it visible
+            return match.group(0)  # unknown tag — leave it visible
         source, fn = entry
         try:
             if source == "range":
@@ -194,9 +194,7 @@ def expand(text, start, end=None):
 
 def expand_for_post(text, post):
     """``expand`` bound to a Post's event window."""
-    return expand(text,
-                  getattr(post, "event_starts_at", None),
-                  getattr(post, "event_ends_at", None))
+    return expand(text, getattr(post, "event_starts_at", None), getattr(post, "event_ends_at", None))
 
 
 def has_tokens(text):
@@ -210,7 +208,7 @@ def has_tokens(text):
 # Sample datetime used to render the tag palette's "looks like" column
 # when a post has no event date yet: Saturday, July 18, 2026, 11:00 AM
 # – 1:30 PM. Fixed (not "now") so the help text is stable.
-from datetime import datetime as _datetime   # noqa: E402
+from datetime import datetime as _datetime  # noqa: E402
 
 SAMPLE_START = _datetime(2026, 7, 18, 11, 0)
 SAMPLE_END = _datetime(2026, 7, 18, 13, 30)

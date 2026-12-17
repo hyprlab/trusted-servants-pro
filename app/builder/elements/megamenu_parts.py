@@ -34,9 +34,21 @@ TYPE_OF_KIND = {kind: t for t, (kind, _, _) in BLOCKS.items()}
 TYPES = ("mm_column",) + tuple(BLOCKS)
 
 # What a block keeps (content.mm), as FrontendNavLink names it.
-FIELDS = ("label", "url", "icon_before", "icon_before_color", "icon_before_size", "icon_after",
-          "icon_after_color", "icon_after_size", "link_size_pct", "custom_color", "button_style",
-          "open_in_new_tab", "form_trigger")
+FIELDS = (
+    "label",
+    "url",
+    "icon_before",
+    "icon_before_color",
+    "icon_before_size",
+    "icon_after",
+    "icon_after_color",
+    "icon_after_size",
+    "link_size_pct",
+    "custom_color",
+    "button_style",
+    "open_in_new_tab",
+    "form_trigger",
+)
 
 
 def _module(ctx):
@@ -113,32 +125,67 @@ def _c(key, label, type_="text", **kw):
 
 def _icons() -> list:
     return [
-        _c("icon_before", "Icon before", "ts_icon"), _c("icon_before_color", "Icon before color", "ts_color"),
+        _c("icon_before", "Icon before", "ts_icon"),
+        _c("icon_before_color", "Icon before color", "ts_color"),
         _c("icon_before_size", "Icon before size (px)", "number", min=8, max=64),
-        _c("icon_after", "Icon after", "ts_icon"), _c("icon_after_color", "Icon after color", "ts_color"),
+        _c("icon_after", "Icon after", "ts_icon"),
+        _c("icon_after_color", "Icon after color", "ts_color"),
         _c("icon_after_size", "Icon after size (px)", "number", min=8, max=64),
     ]
 
 
-SIZE = _c("link_size_pct", "Own text size (%)", "number", min=50, max=200, step=5,
-          help="Leave empty to follow Design > Mega menu's link size; 100 matches it.")
-COLOR = _c("custom_color", "Own color", "ts_color",
-           help="Applied in light mode; a lighter variant is worked out for dark mode.")
-STYLE = _c("button_style", "Style", "select", options=[{"value": "pill", "label": "Pill"},
-                                                         {"value": "rounded", "label": "Rounded"}])
+SIZE = _c(
+    "link_size_pct",
+    "Own text size (%)",
+    "number",
+    min=50,
+    max=200,
+    step=5,
+    help="Leave empty to follow Design > Mega menu's link size; 100 matches it.",
+)
+COLOR = _c(
+    "custom_color",
+    "Own color",
+    "ts_color",
+    help="Applied in light mode; a lighter variant is worked out for dark mode.",
+)
+STYLE = _c(
+    "button_style",
+    "Style",
+    "select",
+    options=[{"value": "pill", "label": "Pill"}, {"value": "rounded", "label": "Rounded"}],
+)
 NEW_TAB = _c("open_in_new_tab", "Open in a new tab", "toggle")
-FORM = _c("form_trigger", "Opens a form", "select", options_from="forms",
-          help="Clicking it opens the form's popup instead of following the link.")
+FORM = _c(
+    "form_trigger",
+    "Opens a form",
+    "select",
+    options_from="forms",
+    help="Clicking it opens the form's popup instead of following the link.",
+)
 
 CONTENT = {
     "mm_link": [_c("label", "Text"), _c("url", "Link"), *_icons(), SIZE, COLOR, NEW_TAB, FORM],
     "mm_title": [_c("label", "Title")],
     "mm_button": [_c("label", "Text"), _c("url", "Link"), *_icons(), STYLE, NEW_TAB, FORM],
     "mm_section": [_c("label", "Heading")],
-    "mm_search": [_c("label", "Placeholder", help="Typing in it opens the site search with the words entered.")],
-    "mm_login": [{"key": "about", "label": "About", "type": "alert", "layout": "vertical", "style": "info",
-                  "text": "<p>Login and Request access for visitors, Return to dashboard and Logout once "
-                          "signed in.</p>"}, *_icons(), SIZE, STYLE],
+    "mm_search": [
+        _c("label", "Placeholder", help="Typing in it opens the site search with the words entered.")
+    ],
+    "mm_login": [
+        {
+            "key": "about",
+            "label": "About",
+            "type": "alert",
+            "layout": "vertical",
+            "style": "info",
+            "text": "<p>Login and Request access for visitors, Return to dashboard and Logout once "
+            "signed in.</p>",
+        },
+        *_icons(),
+        SIZE,
+        STYLE,
+    ],
 }
 DEFAULTS = {
     "mm_link": {"label": "New link", "url": "/"},
@@ -152,10 +199,30 @@ DEFAULTS = {
 
 def _el(t, label, icon, order, content, *, container=False, defaults=None, parent=None) -> dict:
     el = {
-        "type": t, "v": 2, "label": label, "icon": icon, "category": "megamenu", "order": order,
-        "ssr": True, "container": container, "site_part": True, "theme": True,
-        "controls": {"content": [{"key": "mm", "label": "Content", "type": "section", "layout": "vertical",
-                                  "children": content}] if content else [], "design": []},
+        "type": t,
+        "v": 2,
+        "label": label,
+        "icon": icon,
+        "category": "megamenu",
+        "order": order,
+        "ssr": True,
+        "container": container,
+        "site_part": True,
+        "theme": True,
+        "controls": {
+            "content": [
+                {
+                    "key": "mm",
+                    "label": "Content",
+                    "type": "section",
+                    "layout": "vertical",
+                    "children": content,
+                }
+            ]
+            if content
+            else [],
+            "design": [],
+        },
         "defaults": {"content": {"mm": defaults or {}}},
     }
     if parent:
@@ -164,10 +231,25 @@ def _el(t, label, icon, order, content, *, container=False, defaults=None, paren
 
 
 ELEMENTS = [
-    _el("mm_column", "Mega menu column", "columns-3", 1, [{
-        "key": "about", "label": "About", "type": "alert", "layout": "vertical", "style": "info",
-        "text": "<p>A column of the mega menu: the theme lays the columns out side by side. Its colors "
-                "and sizes are set in Design &gt; Mega menu.</p>"}], container=True, parent=["root"]),
+    _el(
+        "mm_column",
+        "Mega menu column",
+        "columns-3",
+        1,
+        [
+            {
+                "key": "about",
+                "label": "About",
+                "type": "alert",
+                "layout": "vertical",
+                "style": "info",
+                "text": "<p>A column of the mega menu: the theme lays the columns out side by side. Its colors "
+                "and sizes are set in Design &gt; Mega menu.</p>",
+            }
+        ],
+        container=True,
+        parent=["root"],
+    ),
 ]
 for _i, (_t, (_kind, _label, _icon)) in enumerate(BLOCKS.items()):
     ELEMENTS.append(_el(_t, _label, _icon, 2 + _i, CONTENT[_t], defaults=DEFAULTS[_t], parent=["mm_column"]))

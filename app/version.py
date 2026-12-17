@@ -16,10 +16,7 @@ def _compute_build_id() -> str:
     h = hashlib.blake2b(digest_size=8)
     exts = {".py", ".html", ".css", ".js"}
     paths = sorted(
-        p for p in root.rglob("*")
-        if p.is_file()
-        and p.suffix in exts
-        and "__pycache__" not in p.parts
+        p for p in root.rglob("*") if p.is_file() and p.suffix in exts and "__pycache__" not in p.parts
     )
     for p in paths:
         rel = p.relative_to(root).as_posix().encode("utf-8")

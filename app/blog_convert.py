@@ -15,6 +15,7 @@ public page renders a converted body with the ``markdown`` filter,
 while the builder rendered its paragraphs with ``markdown_block``; each
 paragraph goes through ``block_breaks`` here so it reads the same.
 """
+
 import re
 
 _FENCE_RE = re.compile(r"^(?:```|~~~)")
@@ -43,9 +44,11 @@ def block_breaks(text):
         is_head = bool(_HEAD_RE.match(line))
         is_bq = bool(_BQ_RE.match(line))
         if (is_list or is_head or is_bq) and prev and prev.strip():
-            same_kind = ((is_list and _LIST_RE.match(prev))
-                         or (is_head and _HEAD_RE.match(prev))
-                         or (is_bq and _BQ_RE.match(prev)))
+            same_kind = (
+                (is_list and _LIST_RE.match(prev))
+                or (is_head and _HEAD_RE.match(prev))
+                or (is_bq and _BQ_RE.match(prev))
+            )
             if not same_kind:
                 out.append("")
         out.append(line)
@@ -55,18 +58,22 @@ def block_breaks(text):
 # What the builder could do that Markdown can't, by note key: the
 # sentence for one block and for several. Shown before converting.
 NOTES = {
-    "section": ("1 section loses the spacing set above and below it.",
-                "{n} sections lose the spacing set above and below them."),
-    "image": ("1 image loses its width, alignment, shadow and spacing, and shows at "
-              "its own size, up to the page width.",
-              "{n} images lose their width, alignment, shadow and spacing, and show at "
-              "their own size, up to the page width."),
-    "button": ("1 button becomes a link.",
-               "{n} buttons become links."),
-    "callout": ("1 callout becomes a quote, with its title in bold.",
-                "{n} callouts become quotes, with their titles in bold."),
-    "video": ("1 video becomes a link to the video.",
-              "{n} videos become links to the video."),
+    "section": (
+        "1 section loses the spacing set above and below it.",
+        "{n} sections lose the spacing set above and below them.",
+    ),
+    "image": (
+        "1 image loses its width, alignment, shadow and spacing, and shows at "
+        "its own size, up to the page width.",
+        "{n} images lose their width, alignment, shadow and spacing, and show at "
+        "their own size, up to the page width.",
+    ),
+    "button": ("1 button becomes a link.", "{n} buttons become links."),
+    "callout": (
+        "1 callout becomes a quote, with its title in bold.",
+        "{n} callouts become quotes, with their titles in bold.",
+    ),
+    "video": ("1 video becomes a link to the video.", "{n} videos become links to the video."),
 }
 
 
@@ -94,8 +101,7 @@ def _alt(text):
 
 
 def _quote(text):
-    return "\n".join(("> " + line) if line.strip() else ">"
-                     for line in str(text).strip().split("\n"))
+    return "\n".join(("> " + line) if line.strip() else ">" for line in str(text).strip().split("\n"))
 
 
 def blocks_to_markdown(blocks):
@@ -131,11 +137,13 @@ def blocks_to_markdown(blocks):
             src = _url(d.get("src"))
             if not src:
                 return
-            if (str(d.get("align") or "center") != "center"
-                    or int(d.get("width_pct") or 100) != 100
-                    or d.get("shadow")
-                    or float(d.get("margin_top", 1.5) or 0) != 1.5
-                    or float(d.get("margin_bottom", 1.5) or 0) != 1.5):
+            if (
+                str(d.get("align") or "center") != "center"
+                or int(d.get("width_pct") or 100) != 100
+                or d.get("shadow")
+                or float(d.get("margin_top", 1.5) or 0) != 1.5
+                or float(d.get("margin_bottom", 1.5) or 0) != 1.5
+            ):
                 note("image")
             img = f"![{_alt(d.get('alt'))}]({src})"
             caption = _one_line(d.get("caption"))

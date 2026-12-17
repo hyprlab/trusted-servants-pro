@@ -15,8 +15,10 @@ Two icon sources are supported:
    works for anonymous visitors). Uploaded SVGs keep their original fills; no
    ``currentColor`` rewriting is done.
 """
+
 import json
 from pathlib import Path
+
 from markupsafe import Markup, escape
 
 _CATALOG_PATH = Path(__file__).resolve().parent / "static" / "vendor" / "lucide" / "icons.json"
@@ -52,6 +54,7 @@ _PATHS = _load_catalog()
 def _render_custom(name, extra_class):
     """Render a ``custom:<id>`` reference as an <img> tag. Called from icon()."""
     from .models import CustomIcon, db
+
     try:
         cid = int(name.split(":", 1)[1])
     except (ValueError, IndexError):
