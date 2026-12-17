@@ -1,0 +1,57 @@
+{#- Settings > Timezone pane (admins): the server timezone. -#}
+      <div class="settings-pane" data-pane="timezone">
+
+        {# ── Server Timezone ─────────────────────────────────────── #}
+        <section class="card data-card">
+          <div class="data-card-head">
+            {{ icon('clock') }}
+            <span>Server Timezone {% call chip('Server Timezone') %}Determines what TS Pro calls "today" and "now" — used by the public meetings block and any other time-dependent display. Set this to your fellowship's local timezone, regardless of where the server is hosted.{% endcall %}</span>
+          </div>
+          {% set _tz_current = site.timezone or 'UTC' %}
+          {% set _tz_now = now_in_timezone(_tz_current) %}
+          <form class="form" method="post" action="{{ url_for('main.timezone_save') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>Timezone
+              <select name="timezone" id="tz-input" required>
+                {% for tz in available_timezone_names() %}
+                  <option value="{{ tz }}" {% if tz == _tz_current %}selected{% endif %}>{{ tz }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <div class="tz-now-row muted small">
+              Current time in <b id="tz-now-name">{{ _tz_current }}</b>:
+              <span id="tz-now-value">{{ _tz_now.strftime('%A, %b %-d %Y · %-I:%M %p') }}</span>
+            </div>
+            <div class="data-card-actions"><button class="btn btn-primary">Save Timezone</button></div>
+          </form>
+        </section>
+
+        <script>
+        (function(){
+          const input = document.getElementById('tz-input');
+          const nameEl = document.getElementById('tz-now-name');
+          const valEl = document.getElementById('tz-now-value');
+          if (!input || !nameEl || !valEl) return;
+          function tick(){
+            const tz = (input.value || 'UTC').trim();
+            try {
+              const f = new Intl.DateTimeFormat(undefined, {
+                weekday: 'long', month: 'short', day: 'numeric', year: 'numeric',
+                hour: 'numeric', minute: '2-digit', timeZone: tz
+              });
+              valEl.textContent = f.format(new Date());
+              nameEl.textContent = tz;
+              valEl.dataset.invalid = '';
+            } catch(e) {
+              valEl.textContent = 'Invalid timezone';
+              valEl.dataset.invalid = '1';
+            }
+          }
+          input.addEventListener('input', tick);
+          input.addEventListener('change', tick);
+          // Re-render once a minute so the displayed clock stays current.
+          setInterval(tick, 30000);
+          tick();
+        })();
+        </script>
+      </div>

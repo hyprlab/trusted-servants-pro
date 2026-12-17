@@ -1,0 +1,83 @@
+{#- Settings > Sidebar pane (admins): the sidebar's order and its external
+   links. -#}
+      <div class="settings-pane" data-pane="sidebar">
+        {% if current_user.is_admin() %}
+        {% set _side_mode = (site.sidebar_sort_mode if site else 'auto-asc') or 'auto-asc' %}
+        {% set _side_catalog = sidebar_reorder_catalog(site) %}
+        {% set _side_order = (site.sidebar_order_json or '{}') | from_json %}
+
+        {# ── Sidebar layout — reorder + external links ───────────── #}
+        <section class="card data-card">
+          <form class="form sidebar-order-form" method="post" action="{{ url_for('main.sidebar_save') }}" id="sidebar-order-form" data-refresh-sidebar="1">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="data-card-head">
+              {{ icon('panel-left') }}
+              <span>Sidebar layout {% call chip('Sidebar layout') %}The order of the sections and rows in the sidebar, and its external links. Dashboard and the tool buttons under the logo stay at the top and aren't part of this list. A to Z and Z to A sort the rows inside each section by name; Manual keeps the order you drag them into. External links save as soon as they are dropped; the rest saves with the Save button.{% endcall %}</span>
+              <div class="data-card-head-actions">
+                <button type="submit" class="btn btn-primary">Save sidebar order</button>
+              </div>
+            </div>
+            <div class="sidebar-order-bar">
+              <div class="ds-seg-btns" role="radiogroup" aria-label="Order">
+                {% for v, lbl in [('auto-asc', 'A to Z'), ('auto-desc', 'Z to A'), ('manual', 'Manual')] %}
+                <label><input type="radio" name="sidebar_sort_mode" value="{{ v }}"{% if _side_mode == v %} checked{% endif %}>{{ lbl }}</label>
+                {% endfor %}
+              </div>
+              <span class="muted small sidebar-order-note" data-so-note>
+                <span data-so-note-for="auto">Each section's rows are sorted by name. Choose Manual to drag them.</span>
+                <span data-so-note-for="manual">Drag a row or section by its grip, or focus the grip and use the arrow keys.</span>
+              </span>
+            </div>
+
+            <div class="sidebar-order-manual{% if _side_mode != 'manual' %} is-auto{% endif %}" data-sidebar-manual>
+              {% include "_sidebar_order_manual.html" %}
+            </div>
+          </form>
+        </section>
+
+        {# The external-link dialogs: New, and Edit per link. They post to
+           /nav-links/new and /nav-links/<id>; Settings saves them in the
+           background and refreshes the sidebar. The preview follows the
+           title as it is typed (app.js [data-mirror]). #}
+        {% macro _navlink_dialog(id, action, heading, submit, n=None) %}
+        <div class="modal" id="{{ id }}" aria-hidden="true">
+          <div class="modal-backdrop" data-close></div>
+          <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="{{ id }}-title">
+            <form method="post" action="{{ action }}" class="form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="modal-head">
+                <h2 id="{{ id }}-title">{{ heading }}</h2>
+                <button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button>
+              </div>
+              <div class="modal-body">
+                <section class="card data-card dlg-section">
+                  <div class="dlg-section-intro">
+                    <div class="data-card-head">{{ icon('link') }}<span>Link</span></div>
+                    <p>Listed in the sidebar under External links. It opens in a new tab.</p>
+                  </div>
+                  <div class="dlg-section-fields">
+                    <div class="dlg-fields-2 navlink-fields">
+                      <label>Title<input name="title" required maxlength="100" value="{{ n.title if n else '' }}" placeholder="Webmail" data-mirror-source="title"></label>
+                      <label>URL<input name="url" type="url" required value="{{ n.url if n else '' }}" placeholder="https://example.com"></label>
+                    </div>
+                    <div class="navlink-preview" aria-hidden="true">
+                      <span class="muted smaller">In the sidebar</span>
+                      <span class="navlink-preview-row">{{ icon('external-link') }}<span data-mirror="title" data-mirror-empty="Link title">{{ n.title if n else 'Link title' }}</span></span>
+                    </div>
+                  </div>
+                </section>
+              </div>
+              <div class="modal-foot">
+                <button type="button" class="btn" data-close>Cancel</button>
+                <button class="btn btn-primary">{{ submit }}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        {% endmacro %}
+        {{ _navlink_dialog('navlink-new-modal', url_for('main.nav_link_new'), 'New external link', 'Create') }}
+        {% for n in nav_links %}
+        {{ _navlink_dialog('navlink-edit-' ~ n.id, url_for('main.nav_link_edit', nid=n.id), 'Edit external link', 'Save', n) }}
+        {% endfor %}
+        {% endif %}
+      </div>

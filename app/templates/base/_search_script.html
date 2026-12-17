@@ -1,0 +1,257 @@
+{#- The backend-wide search: opens base/_search_modal.html on Ctrl/Cmd-K or
+   the sidebar button and shows live results. -#}
+<script>
+(function initBackendSearch(){
+  const modal = document.getElementById('search-modal');
+  const input = document.getElementById('search-input');
+  const body  = document.getElementById('search-modal-body');
+  const clearBtn = document.getElementById('search-modal-clear');
+  const foot = document.getElementById('search-modal-foot');
+  const allLink = document.getElementById('search-modal-all');
+  if (!modal || !input || !body) return;
+
+  const SEARCH_URL = "{{ url_for('main.api_search') }}";
+  const FULL_URL   = "{{ url_for('main.search_page') }}";
+  // Persist the palette's last query for the tab's lifetime so the user can
+  // open a result, come back, and pick up where they left off. sessionStorage
+  // survives navigation + reload but is wiped when the window/tab closes —
+  // exactly the lifecycle asked for. The Clear button removes it explicitly.
+  const SS_KEY = 'tsp.search.q';
+  const HINT_HTML = '<p class="muted search-modal-hint">Start typing to search across meetings, libraries, files, posts, and more.</p>';
+  const MOBILE_QUERY = window.matchMedia('(max-width: 880px)');
+
+  function escapeHtml(s){
+    if (s == null) return '';
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+
+  // Crude highlight — wraps each query token in <mark> within the
+  // visible label/snippet text. Case-insensitive; runs after escape
+  // so we never inject unsafe HTML.
+  function highlight(text, tokens){
+    let out = escapeHtml(text);
+    tokens.forEach(t => {
+      if (!t) return;
+      const re = new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+      out = out.replace(re, '<mark>$1</mark>');
+    });
+    return out;
+  }
+
+  let lastQ = '';
+  let inflight = null;
+  let debounce = null;
+
+  function openSearch(){
+    // On narrow viewports the sidebar overlay is open; close it
+    // first so the search modal lives over a clean screen.
+    if (MOBILE_QUERY.matches) {
+      document.body.classList.remove('sidebar-open');
+    }
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    // Restore the last search when opening a fresh palette (e.g. after
+    // navigating to a result and coming back). If the input already holds
+    // text — a same-page reopen that we never cleared — leave it untouched.
+    if (!input.value) {
+      let saved = '';
+      try { saved = sessionStorage.getItem(SS_KEY) || ''; } catch (e) {}
+      if (saved) { input.value = saved; runSearch(saved); }
+    }
+    syncClearBtn();
+    setTimeout(() => input.focus(), 30);
+  }
+
+  // Closing the palette preserves its contents (query, results, scroll) so
+  // reopening is instant and stateful. State is only dropped by the Clear
+  // button or by the browser discarding sessionStorage on window close.
+  function closeSearch(){
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  // Wipe everything — input, results, persisted query — and reset to hint.
+  function clearSearch(){
+    input.value = '';
+    body.innerHTML = HINT_HTML;
+    lastQ = '';
+    try { sessionStorage.removeItem(SS_KEY); } catch (e) {}
+    hideFooter();
+    syncClearBtn();
+    input.focus();
+  }
+
+  function syncClearBtn(){
+    if (clearBtn) clearBtn.hidden = !input.value;
+  }
+
+  // The "See all results" footer button is pinned to the bottom of the
+  // palette. Show it (pointed at the full results page for the current
+  // query) only when there are results to expand on; hide it otherwise.
+  function showFooter(q){
+    if (!foot || !allLink) return;
+    allLink.href = FULL_URL + '?q=' + encodeURIComponent(q || '');
+    foot.hidden = false;
+  }
+  function hideFooter(){ if (foot) foot.hidden = true; }
+
+  modal.querySelectorAll('[data-close]').forEach(el =>
+    el.addEventListener('click', closeSearch));
+
+  if (clearBtn) clearBtn.addEventListener('click', clearSearch);
+
+  // Settings-tab results open the Settings modal to a specific tab. Search
+  // results are inserted dynamically, so app.js's static [data-open-modal]
+  // binding doesn't reach them — replicate openModal here (the .settings-tab
+  // click handlers themselves are bound to static markup at init, so the
+  // tab switch works). Non-admins never receive admin-only tab results, and
+  // the matching tab button only exists in the DOM for admins anyway.
+  body.addEventListener('click', e => {
+    const link = e.target.closest('[data-settings-tab]');
+    if (!link) return;
+    e.preventDefault();
+    const tab = link.getAttribute('data-settings-tab');
+    closeSearch();
+    const sm = document.getElementById('settings-modal');
+    if (!sm) return;
+    sm.classList.add('open');
+    sm.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    const tabBtn = sm.querySelector('.settings-tab[data-tab="' + tab + '"]');
+    if (tabBtn) tabBtn.click();
+  });
+
+  // The sidebar dock's Search button (and any other) opens the modal.
+  // Delegated, so a button swapped in by tspSwapPage works too.
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-open-search]')) return;
+    e.preventDefault();
+    openSearch();
+  });
+
+  // Global ⌘K / Ctrl-K shortcut. Skip when focus is in another input
+  // so the user's typing isn't hijacked.
+  document.addEventListener('keydown', e => {
+    const tag = (e.target && e.target.tagName || '').toLowerCase();
+    const inField = tag === 'input' || tag === 'textarea' || (e.target && e.target.isContentEditable);
+    if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K') && !inField) {
+      e.preventDefault();
+      openSearch();
+    } else if (e.key === 'Escape' && modal.classList.contains('open')) {
+      e.preventDefault();
+      closeSearch();
+    }
+  });
+
+  function renderResults(data, tokens){
+    if (!data || !data.sections || !data.sections.length) {
+      body.innerHTML = '<p class="muted search-modal-empty">No matches for <b>'
+        + escapeHtml(data && data.query || '') + '</b>.</p>';
+      hideFooter();
+      return;
+    }
+    let html = '';
+    data.sections.forEach(section => {
+      html += '<div class="search-section">'
+        + '<div class="search-section-head">'
+        + escapeHtml(section.label)
+        + ' <span class="muted smaller">(' + section.items.length + ')</span>'
+        + '</div>'
+        + '<ul class="search-results">';
+      section.items.forEach(item => {
+        // Most results navigate to item.url. Settings-tab results have no
+        // URL — they open the Settings modal to the named tab instead
+        // (handled by the delegated click below).
+        const href = item.url ? escapeHtml(item.url) : '#';
+        const tabAttr = item.settings_tab
+          ? ' data-settings-tab="' + escapeHtml(item.settings_tab) + '"' : '';
+        html += '<li><a class="search-result" href="' + href + '" data-search-result' + tabAttr + '>'
+          + '<span class="search-result-top">'
+          + '<span class="search-result-label">' + highlight(item.label || '', tokens) + '</span>'
+          + (item.date ? '<span class="search-result-date muted smaller">' + escapeHtml(item.date) + '</span>' : '')
+          + '</span>'
+          + (item.snippet
+              ? '<span class="search-result-snippet muted smaller">' + highlight(item.snippet, tokens) + '</span>'
+              : '')
+          + '</a></li>';
+      });
+      html += '</ul></div>';
+    });
+    body.innerHTML = html;
+    // The footer button lives outside the scrolling body (pinned to the
+    // bottom of the palette) and points at the full results page — the
+    // palette caps each section at 8, so there may be more to see.
+    showFooter(data.query);
+  }
+
+  async function runSearch(q){
+    if (q === lastQ) return;
+    lastQ = q;
+    if (q.length < 2) {
+      body.innerHTML = HINT_HTML;
+      hideFooter();
+      return;
+    }
+    try { sessionStorage.setItem(SS_KEY, q); } catch (e) {}
+    if (inflight) inflight.abort();
+    const ctl = new AbortController();
+    inflight = ctl;
+    body.innerHTML = '<p class="muted search-modal-hint">Searching…</p>';
+    hideFooter();
+    try {
+      const r = await fetch(SEARCH_URL + '?q=' + encodeURIComponent(q), {
+        credentials: 'same-origin', signal: ctl.signal,
+        headers: { 'X-Requested-With': 'fetch' },
+      });
+      if (!r.ok) throw new Error('search failed: ' + r.status);
+      const data = await r.json();
+      const tokens = q.split(/\s+/).filter(Boolean);
+      renderResults(data, tokens);
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+      body.innerHTML = '<p class="muted search-modal-empty">Couldn’t reach the search service.</p>';
+      hideFooter();
+    } finally {
+      if (inflight === ctl) inflight = null;
+    }
+  }
+
+  input.addEventListener('input', () => {
+    clearTimeout(debounce);
+    syncClearBtn();
+    const q = input.value.trim();
+    debounce = setTimeout(() => runSearch(q), 150);
+  });
+
+  // Keyboard navigation through result links. Up/Down moves a focused
+  // selection; Enter follows the focused link; default browser tab/
+  // shift-tab still works.
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') {
+      const first = body.querySelector('.search-result');
+      if (first) { e.preventDefault(); first.focus(); }
+    } else if (e.key === 'Enter') {
+      const first = body.querySelector('.search-result');
+      if (first) { e.preventDefault(); first.click(); }
+    }
+  });
+  body.addEventListener('keydown', e => {
+    const focusables = Array.from(body.querySelectorAll('.search-result'));
+    if (!focusables.length) return;
+    const idx = focusables.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      const next = focusables[Math.min(idx + 1, focusables.length - 1)];
+      if (next) next.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (idx <= 0) input.focus();
+      else focusables[idx - 1].focus();
+    }
+  });
+})();
+</script>

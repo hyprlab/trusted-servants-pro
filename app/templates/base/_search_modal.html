@@ -1,0 +1,26 @@
+{#- The backend-wide search modal's markup; base/_search_script.html
+   drives it. -#}
+{# Backend-wide search modal — floating popup with live results.
+   Opened from the sidebar's Search button or via Ctrl/⌘-K. The
+   panel pins toward the top of the viewport so the input stays in
+   thumb-reach on mobile while the results list scrolls beneath. #}
+<div class="modal search-modal" id="search-modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="search-input">
+    <div class="search-modal-head">
+      <span class="search-modal-icon" aria-hidden="true">{{ icon('search') }}</span>
+      <input type="search" id="search-input" autocomplete="off" spellcheck="false"
+             placeholder="Search meetings, libraries, files, posts…" aria-label="Search">
+      <button type="button" class="search-modal-clear" id="search-modal-clear" hidden>Clear</button>
+      <kbd class="search-modal-esc" aria-hidden="true">Esc</kbd>
+    </div>
+    <div class="search-modal-body" id="search-modal-body">
+      <p class="muted search-modal-hint">Start typing to search across meetings, libraries, files, posts, and more.</p>
+    </div>
+    <div class="search-modal-foot" id="search-modal-foot" hidden>
+      <a class="btn btn-primary search-modal-all" id="search-modal-all" href="#">
+        {{ icon('search') }} <span>See all results</span>
+      </a>
+    </div>
+  </div>
+</div>

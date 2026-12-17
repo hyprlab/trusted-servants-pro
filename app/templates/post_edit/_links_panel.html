@@ -1,0 +1,127 @@
+{#- Announcement / event editor, Links tab: the call-to-action buttons on
+   the public page; post_edit/_links_script.html adds and removes rows. -#}
+        {# ── Links: call-to-action buttons on the public page. Universal
+           to announcements and events; rows with a blank URL are dropped
+           on save. #}
+        <div class="st-panel" data-studio-panel="links" hidden>
+          <div class="ds-group st-group-body">
+            <h3 class="ds-group-title">{{ icon('link') }}Buttons {% call chip('Links') %}Optional call-to-action buttons on the public page, for announcements and events alike. Rows with a blank URL are dropped on save.{% endcall %}</h3>
+            {%- set _existing_links = (_p.event_links if _p else []) -%}
+            <div class="post-links-editor" data-links-editor>
+              <ul class="post-links-list" data-links-list>
+                {% if _existing_links %}
+                  {% for link in _existing_links %}
+                  {% set _idx = loop.index0 %}
+                  <li class="post-links-row" data-link-row data-link-index="{{ _idx }}">
+                    <div class="post-links-row-fields">
+                      <label>{% call hrow('URL') %}Absolute (<code>https://example.org/event</code>) or relative to this site (<code>/page-slug</code>).{% endcall %}
+                        {# `type="text"` + `inputmode="url"` instead of
+                           `type="url"` so the browser doesn't reject
+                           relative paths like `/about-us` (which the
+                           public renderer resolves against the app's own
+                           domain). The mobile URL keyboard still comes
+                           up via `inputmode="url"`. #}
+                        <input type="text" inputmode="url" name="link_url" maxlength="500"
+                               value="{{ link.url }}"
+                               placeholder="https://example.org/event or /page-slug">
+                      </label>
+                      <label>{% call hrow('Link label') %}The visible text on the button — e.g. “Register on Eventbrite”.{% endcall %}
+                        <input type="text" name="link_label" maxlength="120"
+                               value="{{ link.label or '' }}"
+                               placeholder="Register on Eventbrite">
+                      </label>
+                    </div>
+                    <div class="post-links-row-meta">
+                      <label class="post-links-row-style">
+                        <span class="field-label-row muted small">Button style {% call chip('Button style') %}<strong>Primary</strong> is the solid, filled button; <strong>Secondary</strong> is the outlined one. Use Primary for the single action you most want visitors to take.{% endcall %}</span>
+                        <select name="link_style">
+                          <option value="primary" {% if (link.style or 'primary') == 'primary' %}selected{% endif %}>Primary (solid)</option>
+                          <option value="secondary" {% if link.style == 'secondary' %}selected{% endif %}>Secondary (outline)</option>
+                        </select>
+                      </label>
+                      <label class="check post-links-row-newtab">
+                        <input type="checkbox" name="link_new_tab_{{ _idx }}" value="1"
+                               data-link-newtab
+                               {% if link.new_tab %}checked{% endif %}>
+                        <span>Open in new tab</span>
+                      </label>
+                      <button type="button" class="btn btn-sm btn-danger post-links-row-remove"
+                              data-link-remove
+                              title="Remove this link">{{ icon('x') }}</button>
+                    </div>
+                  </li>
+                  {% endfor %}
+                {% else %}
+                  <li class="post-links-row" data-link-row data-link-index="0">
+                    <div class="post-links-row-fields">
+                      <label>{% call hrow('URL') %}Absolute (<code>https://example.org/event</code>) or relative to this site (<code>/page-slug</code>).{% endcall %}
+                        <input type="text" inputmode="url" name="link_url" maxlength="500"
+                               placeholder="https://example.org/event or /page-slug">
+                      </label>
+                      <label>{% call hrow('Link label') %}The visible text on the button — e.g. “Register on Eventbrite”.{% endcall %}
+                        <input type="text" name="link_label" maxlength="120"
+                               placeholder="Register on Eventbrite">
+                      </label>
+                    </div>
+                    <div class="post-links-row-meta">
+                      <label class="post-links-row-style">
+                        <span class="field-label-row muted small">Button style {% call chip('Button style') %}<strong>Primary</strong> is the solid, filled button; <strong>Secondary</strong> is the outlined one. Use Primary for the single action you most want visitors to take.{% endcall %}</span>
+                        <select name="link_style">
+                          <option value="primary" selected>Primary (solid)</option>
+                          <option value="secondary">Secondary (outline)</option>
+                        </select>
+                      </label>
+                      <label class="check post-links-row-newtab">
+                        <input type="checkbox" name="link_new_tab_0" value="1"
+                               data-link-newtab checked>
+                        <span>Open in new tab</span>
+                      </label>
+                      <button type="button" class="btn btn-sm btn-danger post-links-row-remove"
+                              data-link-remove
+                              title="Remove this link">{{ icon('x') }}</button>
+                    </div>
+                  </li>
+                {% endif %}
+              </ul>
+              <div class="post-links-actions">
+                <button type="button" class="btn btn-sm" data-link-add>
+                  {{ icon('plus') }} Add another link
+                </button>
+              </div>
+              {# Hidden template the JS clones when "Add another link" is
+                 clicked. Lives outside the live list so the server-side
+                 form never sees its inputs. #}
+              <template data-link-template>
+                <li class="post-links-row" data-link-row data-link-index="__IDX__">
+                  <div class="post-links-row-fields">
+                    <label>{% call hrow('URL') %}Absolute (<code>https://example.org/event</code>) or relative to this site (<code>/page-slug</code>).{% endcall %}
+                      <input type="text" inputmode="url" name="link_url" maxlength="500"
+                             placeholder="https://example.org/event or /page-slug">
+                    </label>
+                    <label>{% call hrow('Link label') %}The visible text on the button — e.g. “Register on Eventbrite”.{% endcall %}
+                      <input type="text" name="link_label" maxlength="120"
+                             placeholder="Register on Eventbrite">
+                    </label>
+                  </div>
+                  <div class="post-links-row-meta">
+                    <label class="post-links-row-style">
+                      <span class="field-label-row muted small">Button style {% call chip('Button style') %}<strong>Primary</strong> is the solid, filled button; <strong>Secondary</strong> is the outlined one. Use Primary for the single action you most want visitors to take.{% endcall %}</span>
+                      <select name="link_style">
+                        <option value="primary" selected>Primary (solid)</option>
+                        <option value="secondary">Secondary (outline)</option>
+                      </select>
+                    </label>
+                    <label class="check post-links-row-newtab">
+                      <input type="checkbox" name="link_new_tab___IDX__" value="1"
+                             data-link-newtab checked>
+                      <span>Open in new tab</span>
+                    </label>
+                    <button type="button" class="btn btn-sm btn-danger post-links-row-remove"
+                            data-link-remove
+                            title="Remove this link">{{ icon('x') }}</button>
+                  </div>
+                </li>
+              </template>
+            </div>
+          </div>
+        </div>

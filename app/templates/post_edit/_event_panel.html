@@ -1,0 +1,113 @@
+{#- Announcement / event editor, Event tab: the event's dates, place and
+   contact, shown only while the post is tagged Event. -#}
+        {# ── Event: shown only while the post is tagged Event. ── #}
+        <div class="st-panel" data-studio-panel="event" data-event-details-card hidden>
+          <div class="ds-group st-group-body">
+            <h3 class="ds-group-title">{{ icon('calendar-clock') }}When</h3>
+            <div class="post-stack">
+              <label>{% call hrow('Starts') %}When the event begins, in the site timezone. Used as the auto-archive cutoff when <strong>Ends</strong> is blank.{% endcall %}
+                <span class="dt-field">
+                  <input type="datetime-local" name="event_starts_at" data-event-start
+                         value="{% if _p and _p.event_starts_at %}{{ _p.event_starts_at.strftime('%Y-%m-%dT%H:%M') }}{% endif %}">
+                  <button type="button" class="btn btn-sm dt-today" data-dt-today="start"
+                          title="Jump to today">Today</button>
+                </span>
+              </label>
+              <label>{% call hrow('Ends') %}When the event finishes. This also drives auto-archiving: the post moves to <code>/archive</code> at midnight site-local the day after this date, so it stays up for the rest of the day it ends. Leave it blank and <strong>Starts</strong> is used instead; leave both blank and the post never auto-archives. The resolved date is shown under <strong>Auto-archive this post</strong> on the Post tab.{% endcall %}
+                <span class="dt-field">
+                  <input type="datetime-local" name="event_ends_at" data-event-end
+                         value="{% if _p and _p.event_ends_at %}{{ _p.event_ends_at.strftime('%Y-%m-%dT%H:%M') }}{% endif %}">
+                  <button type="button" class="btn btn-sm dt-today" data-dt-today="end"
+                          title="Jump to today">Today</button>
+                </span>
+              </label>
+            </div>
+          </div>
+          <div class="ds-group st-group-body">
+            <h3 class="ds-group-title">{{ icon('map-pin') }}Where</h3>
+            <div class="post-toggle-row post-toggle-row--panel">
+              <div class="post-toggle-info">
+                <div class="post-toggle-title">Online event {% call chip('Online event') %}Location becomes optional, and the Zoom details show here and on the public event page.{% endcall %}</div>
+              </div>
+              <label class="mode-toggle">
+                <input type="checkbox" name="is_online" value="1"
+                       {% if _p and _p.is_online %}checked{% endif %}>
+                <span class="mode-track"><span class="mode-thumb"></span></span>
+              </label>
+            </div>
+
+            <label>Venue / location name
+              <input type="text" name="location_name" maxlength="255"
+                     value="{{ (_p.location_name if _p else '') or '' }}"
+                     placeholder="Community Center · Hall B">
+            </label>
+            <label>Address
+              <textarea name="location_address" rows="2" data-maps-address
+                        placeholder="123 Main St, Springfield, IL 62701">{{ (_p.location_address if _p else '') or '' }}</textarea>
+            </label>
+            <label>{% call hrow('Google Maps link') %}Optional — rendered as a “Get directions” button on the public page.
+              <strong>Use address</strong> builds the link from the <b>Address</b> above, or the <b>Venue / location name</b> when the address is blank.
+              Leave this field empty and the public event page generates the same link on the fly, so fill it in only to override where the button points.{% endcall %}
+              {# "Use address" builds the same maps.google.com/search URL the
+                 public event templates already synthesise when this column is
+                 empty (see frontend/events/*.html), so a generated link and the
+                 automatic fallback point at exactly the same place. Filling it
+                 in is for when you want to override that — a specific pin, a
+                 short link, a custom map. Pure string building, no geocoding
+                 API: the URL is a Maps *search* for the text, so a typo'd
+                 address yields a link that lands on a bad search, not an
+                 error here. #}
+              <span class="maps-url-row">
+                <input type="url" name="google_maps_url" maxlength="500"
+                       class="maps-url-field" data-maps-url
+                       value="{{ (_p.google_maps_url if _p else '') or '' }}"
+                       placeholder="https://maps.google.com/?q=...">
+                <button type="button" class="btn btn-sm maps-url-btn" data-maps-url-fill>
+                  {{ icon('map-pin') }} Use address
+                </button>
+              </span>
+              {# Status line for the "Use address" button. Empty (and hidden)
+                 at rest — the static explanation now lives in the label's help
+                 chip, so this element only ever carries the transient result
+                 of a click. #}
+              <span class="muted small maps-url-status" data-maps-url-help hidden></span>
+            </label>
+          </div>
+          <div class="ds-group st-group-body" data-post-zoom-group>
+            <h3 class="ds-group-title">{{ icon('video') }}Zoom {% call chip('Zoom') %}Shown on the public event page while <strong>Online event</strong> is on.{% endcall %}</h3>
+            <div class="post-stack">
+              <label>Meeting ID
+                <input type="text" name="zoom_meeting_id" maxlength="64"
+                       value="{{ (_p.zoom_meeting_id if _p else '') or '' }}"
+                       placeholder="123 456 7890">
+              </label>
+              <label>Passcode
+                <input type="text" name="zoom_passcode" maxlength="128"
+                       value="{{ (_p.zoom_passcode if _p else '') or '' }}">
+              </label>
+            </div>
+            <label>Zoom URL
+              <input type="url" name="zoom_url" maxlength="500"
+                     value="{{ (_p.zoom_url if _p else '') or '' }}"
+                     placeholder="https://zoom.us/j/...">
+            </label>
+          </div>
+          <div class="ds-group st-group-body">
+            <h3 class="ds-group-title">{{ icon('user') }}Contact {% call chip('Event contact') %}Optional. Whatever you fill in here is shown publicly on the event page. Leave all three blank when the event has no host contact.{% endcall %}</h3>
+            <label>Name
+              <input type="text" name="contact_name" maxlength="120"
+                     value="{{ (_p.contact_name if _p else '') or '' }}">
+            </label>
+            <div class="post-stack">
+              <label>Phone
+                <input type="tel" name="contact_phone" maxlength="64" inputmode="tel"
+                       pattern="{{ phone_pattern }}" title="{{ phone_hint }}"
+                       value="{{ (_p.contact_phone if _p else '') or '' }}">
+              </label>
+              <label>Email
+                <input type="email" name="contact_email" maxlength="255"
+                       value="{{ (_p.contact_email if _p else '') or '' }}">
+              </label>
+            </div>
+          </div>
+        </div>

@@ -1,0 +1,196 @@
+{#- Announcement / event editor: which tabs and fields show for the
+   post's types, and the auto-archive moment. -#}
+{# Type-checkbox visibility wiring — runs after the whole form is in
+   the DOM so plain querySelector finds everything:
+   · The Event tab shows only while the Event type is checked.
+   · The auto-archive block (Post tab) shows while *either*
+     type is checked, and switches owner depending on which:
+       announcement only → the admin picks a date by hand
+       tagged as Event   → the switch locks on, the event's own
+                           end date drives it, and the resolved
+                           archive moment is rendered live below. #}
+<script>
+(function () {
+  var annCheck = document.querySelector('input[type="checkbox"][name="is_announcement"]');
+  var evtCheck = document.querySelector('input[type="checkbox"][name="is_event"]');
+  var expiryWrap = document.querySelector('[data-announcement-expiry]');
+  var startEl = document.querySelector('[data-event-start]');
+  var endEl = document.querySelector('[data-event-end]');
+  var tz = {{ ((site.timezone if site and site.timezone else '') or '')|tojson }};
+
+  if (expiryWrap) {
+    var expiryToggle = expiryWrap.querySelector('[data-announcement-expiry-toggle]');
+    var expiryField = expiryWrap.querySelector('[data-announcement-expiry-field]');
+    var expiryInput = expiryWrap.querySelector('[data-announcement-expiry-input]');
+    var toggleWrap = expiryWrap.querySelector('[data-archive-toggle-wrap]');
+    var ownerBadge = expiryWrap.querySelector('[data-archive-owner]');
+    var readout = expiryWrap.querySelector('[data-archive-readout]');
+    var whenEl = expiryWrap.querySelector('[data-archive-when]');
+    var noteEl = expiryWrap.querySelector('[data-archive-note]');
+    // Remembers what the admin had the switch set to before an Event
+    // tag locked it on, so un-tagging Event hands their setting back
+    // instead of leaving it stuck in the locked-on position.
+    var preLock = null;
+
+    var isEvent = function () { return !!(evtCheck && evtCheck.checked); };
+
+    // ── The event's archive moment ────────────────────────────────
+    // Mirrors the event arm of ``_auto_archive_events`` exactly: the
+    // sweep archives a post whose end (or start, when there's no end)
+    // falls before midnight *today* site-local, i.e. the post drops at
+    // the first midnight after the day it ends. Both inputs are naive
+    // site-local wall clock, and the Date is rebuilt from its parts,
+    // so no timezone conversion happens anywhere in here.
+    function archiveMoment() {
+      var raw = (endEl && endEl.value) || (startEl && startEl.value) || '';
+      if (!raw) return null;
+      var ref = new Date(raw);
+      if (isNaN(ref.getTime())) return null;
+      return {
+        ref: ref,
+        fromEnd: !!(endEl && endEl.value),
+        at: new Date(ref.getFullYear(), ref.getMonth(), ref.getDate() + 1, 0, 0, 0, 0)
+      };
+    }
+
+    function fmt(d, withTime) {
+      var opts = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
+      if (withTime) { opts.hour = 'numeric'; opts.minute = '2-digit'; }
+      try { return d.toLocaleString(undefined, opts); } catch (_) { return d.toString(); }
+    }
+
+    function syncReadout() {
+      if (!readout) return;
+      readout.hidden = !isEvent();
+      if (!isEvent()) return;
+      var m = archiveMoment();
+      readout.classList.toggle('is-warn', !m);
+      if (!m) {
+        if (whenEl) whenEl.textContent = 'No archive date yet';
+        if (noteEl) {
+          noteEl.innerHTML = 'Set <strong>Starts</strong> (or <strong>Ends</strong>) ' +
+            'on the <strong>Event</strong> tab and the archive date appears here. ' +
+            'With both blank this post never auto-archives.';
+        }
+        return;
+      }
+      if (whenEl) whenEl.textContent = 'Archives ' + fmt(m.at, true);
+      if (noteEl) {
+        noteEl.innerHTML =
+          'Midnight' + (tz ? ' ' + tz : ' site-local') + ', the day after the event ' +
+          (m.fromEnd ? 'ends' : 'starts') + ' (' + fmt(m.ref, true) + ')' +
+          (m.fromEnd ? '' : ' — <strong>Ends</strong> is blank, so <strong>Starts</strong> sets the cutoff') +
+          '. The post stays up for the rest of the day it ' + (m.fromEnd ? 'ends' : 'starts') +
+          ', then moves to <code>/archive</code>' +
+          (annCheck && annCheck.checked
+            ? '. While this post is tagged Event the event owns the date — any hand-set announcement deadline is cleared on save'
+            : '') +
+          '. Drafts never auto-archive.';
+      }
+    }
+
+    // ── Lock / unlock ─────────────────────────────────────────────
+    // The locked switch is a real `disabled` checkbox, so it reads as
+    // on but posts nothing — ``post_save`` then nulls
+    // ``announcement_auto_archive_at`` and the event arm is the only
+    // thing left that can archive the post. That's deliberate: the
+    // date on screen stays the only date that can fire.
+    function syncLock() {
+      if (!expiryToggle) return;
+      if (isEvent()) {
+        if (preLock === null) preLock = expiryToggle.checked;
+        expiryToggle.checked = true;
+        expiryToggle.disabled = true;
+      } else if (preLock !== null) {
+        expiryToggle.checked = preLock;
+        expiryToggle.disabled = false;
+        preLock = null;
+      } else {
+        expiryToggle.disabled = false;
+      }
+      // The hand-set date goes with it, so a value left over from a
+      // previous edit can't ride along on the POST either.
+      if (expiryInput) expiryInput.disabled = isEvent();
+      if (toggleWrap) toggleWrap.classList.toggle('is-disabled', isEvent());
+      if (toggleWrap) {
+        toggleWrap.title = isEvent()
+          ? "Locked on — this post is tagged Event, so the event's end date decides when it archives."
+          : '';
+      }
+      if (ownerBadge) ownerBadge.hidden = !isEvent();
+    }
+
+    var syncWrap = function () {
+      expiryWrap.hidden = !((annCheck && annCheck.checked) || isEvent());
+    };
+
+    var syncField = function () {
+      if (!expiryField || !expiryToggle) return;
+      // The hand-set date only belongs to announcements, and only
+      // while the event isn't driving: one date on screen at a time.
+      var show = !isEvent() && !!(annCheck && annCheck.checked) && expiryToggle.checked;
+      expiryField.hidden = !show;
+      if (show && expiryInput && !expiryInput.value) {
+        // Sensible default: 14 days out — typical "leave the
+        // announcement up for two weeks" cadence. Admin can change
+        // before saving.
+        var d = new Date();
+        d.setDate(d.getDate() + 14);
+        var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+        expiryInput.value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' +
+                            pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      }
+    };
+
+    var syncAll = function () { syncLock(); syncWrap(); syncField(); syncReadout(); };
+
+    if (annCheck) annCheck.addEventListener('change', syncAll);
+    if (evtCheck) evtCheck.addEventListener('change', syncAll);
+    if (expiryToggle) expiryToggle.addEventListener('change', syncField);
+    // Deferred: the "Ends can't precede Starts" helper further down
+    // the page normalises endEl inside the *same* event dispatch, and
+    // it registers after this script does. Hopping to the next tick
+    // means the readout always reads the settled values rather than
+    // the half-updated ones.
+    var deferReadout = function () { setTimeout(syncReadout, 0); };
+    [startEl, endEl].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('change', deferReadout);
+      el.addEventListener('input', deferReadout);
+    });
+    syncAll();
+    deferReadout();
+  }
+
+  // Event tab — shown only while the Event checkbox is on. Pure
+  // announcements never use the date / location / Zoom / contact
+  // fields. Ticking Event opens the tab; unticking it while it's open
+  // goes back to Publish. fe_studio.js owns which panel shows, so this
+  // waits for it (its DOMContentLoaded listener was added first).
+  var studio = document.querySelector('[data-studio="post"]');
+  var eventTab = document.querySelector('[data-post-event-tab]');
+  var hint = document.querySelector('[data-post-type-hint]');
+  function openTab(name, quiet) { if (studio && studio._studioShow) studio._studioShow(name, !quiet); }
+  function syncEventTab(fromUser) {
+    if (!evtCheck || !eventTab) return;
+    eventTab.hidden = !evtCheck.checked;
+    var open = studio && studio.getAttribute('data-studio-open');
+    if (evtCheck.checked && fromUser) openTab('event');
+    else if (!evtCheck.checked && open === 'event') openTab('publish', !fromUser);
+  }
+  function syncHint() {
+    if (hint) hint.hidden = !!((annCheck && annCheck.checked) || (evtCheck && evtCheck.checked));
+  }
+  // The Zoom details only matter for an online event.
+  var online = document.querySelector('input[type="checkbox"][name="is_online"]');
+  var zoomGroup = document.querySelector('[data-post-zoom-group]');
+  function syncZoom() { if (online && zoomGroup) zoomGroup.hidden = !online.checked; }
+  if (evtCheck) evtCheck.addEventListener('change', function () { syncEventTab(true); syncHint(); });
+  if (annCheck) annCheck.addEventListener('change', syncHint);
+  if (online) online.addEventListener('change', syncZoom);
+  syncHint();
+  syncZoom();
+  document.addEventListener('DOMContentLoaded', function () { syncEventTab(false); });
+  window.tspPostOpenTab = openTab;
+})();
+</script>

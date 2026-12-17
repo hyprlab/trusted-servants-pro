@@ -1,0 +1,215 @@
+{#- Settings > Alert Bar pane (admins): the message every signed-in user
+   sees, its tone and where it shows. -#}
+      <div class="settings-pane" data-pane="alert">
+
+        {# ── Alert bar: a message every signed-in user sees ──────────── #}
+        {% set _al_on = site.alert_enabled %}
+        {% set _al_places = (site.alert_places or '').split(',') %}
+        {% set _al_tone = site.alert_tone or 'info' %}
+        <section class="card data-card">
+          <div class="data-card-head">
+            {{ icon('megaphone') }}
+            <span>Alert Bar {% call chip('Alert Bar') %}A message every signed-in user sees, such as a server move or a change to how something works. Pick its style and where it shows. People can close it unless you turn that off; it shows again when you change the message.{% endcall %}</span>
+          </div>
+          <form class="form alert-form" method="post" action="{{ url_for('main.alert_save') }}" data-alert-form>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="special-page-row">
+              <div class="special-page-info">
+                <div class="u-name">Show the alert bar</div>
+                <div class="muted small" data-alert-status>
+                  {%- if site_alert %}Showing now to everyone signed in.
+                  {%- elif _al_on and site.alert_until and (site.alert_message or '').strip() %}Ended {{ site.alert_until.strftime('%b %-d, %Y at %-I:%M %p') }}.
+                  {%- elif _al_on %}On, but it needs a message and a place to show.
+                  {%- else %}Off.{% endif -%}
+                </div>
+              </div>
+              <label class="mode-toggle" title="Show the alert bar">
+                <input type="checkbox" name="alert_enabled" value="1" {% if _al_on %}checked{% endif %}>
+                <span class="mode-track"><span class="mode-thumb"></span></span>
+              </label>
+            </div>
+            <div class="form-field-block">{% call hrow('Message') %}What the bar says. Use the toolbar, or type Markdown: headings, <code>**bold**</code>, lists and links. The preview beside it shows the Markdown; the bar below shows it in place.{% endcall %}
+              <div class="md-editor md-editor-live alert-message-md" data-md-editor data-md-live="1" data-md-mode="inline">
+                {{ md_toolbar() }}
+                <div class="md-editor-pane md-editor-pane-write active">
+                  <textarea name="alert_message" rows="4" maxlength="2000" data-alert-message aria-label="Message"
+                            placeholder="TS Pro moves to a new server on Saturday at 9 PM. Save your work before then.">{{ site.alert_message or '' }}</textarea>
+                </div>
+                <div class="md-editor-pane md-editor-pane-preview active">
+                  <div class="md-editor-preview site-alert-msg"><p class="muted smaller">Nothing to preview yet.</p></div>
+                </div>
+              </div>
+            </div>
+            <div class="form-field-block">
+              <span class="alert-preview-label muted small">Preview<span data-alert-preview-hint{% if not (site.alert_details_enabled and (site.alert_details or '').strip()) %} hidden{% endif %}>: click it to see the window</span></span>
+              <div class="site-alert site-alert--preview is-{{ _al_tone }}" data-alert-preview>
+                <span class="site-alert-icon" aria-hidden="true">{% for key, label, ic in ALERT_TONES %}<span data-tone-icon="{{ key }}"{% if key != _al_tone %} hidden{% endif %}>{{ icon(ic) }}</span>{% endfor %}</span>
+                <div class="site-alert-msg" data-alert-preview-msg>{{ (site.alert_message or '')|markdown_inline }}</div>
+                <button type="button" class="site-alert-more" data-alert-preview-more{% if not (site.alert_details_enabled and (site.alert_details or '').strip()) %} hidden{% endif %}>Details{{ icon('chevron-right') }}</button>
+                <span class="site-alert-close" data-alert-preview-close aria-hidden="true"{% if not site.alert_dismissible %} hidden{% endif %}>{{ icon('x') }}</span>
+              </div>
+            </div>
+            <div class="special-page-row">
+              <div class="special-page-info">
+                <div class="u-name">Open details when clicked</div>
+                <div class="muted small">Clicking the bar opens a window with a title and more about it.</div>
+              </div>
+              <label class="mode-toggle" title="Open details when the bar is clicked">
+                <input type="checkbox" name="alert_details_enabled" value="1" data-alert-details-on {% if site.alert_details_enabled %}checked{% endif %}>
+                <span class="mode-track"><span class="mode-thumb"></span></span>
+              </label>
+            </div>
+            <div class="alert-details-fields" data-alert-details-fields{% if not site.alert_details_enabled %} hidden{% endif %}>
+              <label>{% call hrow('Window title') %}Optional. Left blank, the window is titled with the style's name, such as Warning.{% endcall %}
+                <input type="text" name="alert_title" maxlength="200" value="{{ site.alert_title or '' }}" data-alert-title placeholder="Server move this Saturday">
+              </label>
+              <div class="form-field-block">{% call hrow('Posted') %}Set to now when you post a new message or turn the bar on; change it to show another date. In the server timezone ({{ site.timezone or 'UTC' }}).{% endcall %}
+                <div class="alert-posted-row">
+                  <input type="datetime-local" name="alert_posted_at" data-alert-posted aria-label="Posted"
+                         value="{{ site.alert_posted_at.strftime('%Y-%m-%dT%H:%M') if site.alert_posted_at else '' }}">
+                  <button type="button" class="btn" data-alert-posted-now data-tz="{{ site.timezone or 'UTC' }}" title="Set to now, in the server timezone">{{ icon('clock') }} Today</button>
+                  <label class="check"><input type="checkbox" name="alert_show_posted" value="1" data-alert-show-posted {% if site.alert_show_posted %}checked{% endif %}>
+                    <span>Show the posted date in the window</span></label>
+                </div>
+              </div>
+              <div class="form-field-block">{% call hrow('Details') %}Shown in the window under the message. Use the toolbar, or type Markdown: headings, <code>**bold**</code>, lists and links. The preview shows it as it will look.{% endcall %}
+                <div class="md-editor md-editor-live alert-details-md" data-md-editor data-md-live="1">
+                  {{ md_toolbar() }}
+                  <div class="md-editor-pane md-editor-pane-write active">
+                    <textarea name="alert_details" rows="8" maxlength="20000" data-alert-details aria-label="Details"
+                              placeholder="What is changing, when, and what people need to do.">{{ site.alert_details or '' }}</textarea>
+                  </div>
+                  <div class="md-editor-pane md-editor-pane-preview active">
+                    <div class="md-editor-preview site-alert-detail-body"><p class="muted smaller">Nothing to preview yet.</p></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="form-field-block">{% call hrow('Style') %}The bar's color and icon.{% endcall %}
+              <div class="ds-seg-btns alert-tone-seg" role="radiogroup" aria-label="Style">
+                {% for key, label, ic in ALERT_TONES %}
+                <label><input type="radio" name="alert_tone" value="{{ key }}" data-icon="{{ ic }}" {% if key == _al_tone %}checked{% endif %}><span>{{ label }}</span></label>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="form-field-block">{% call hrow('Where it shows') %}Pick one or more.{% endcall %}
+              <div class="alert-places">
+                {% for key, label, hint in ALERT_PLACES %}
+                <label class="check"><input type="checkbox" name="alert_places" value="{{ key }}" {% if key in _al_places %}checked{% endif %}>
+                  <span><b>{{ label }}</b><span class="muted small">{{ hint }}</span></span></label>
+                {% endfor %}
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" name="alert_dismissible" value="1" data-alert-closable {% if site.alert_dismissible %}checked{% endif %}>
+              <span><b>People can close it</b><span class="muted small">Closed, it stays away in that browser until the message changes.</span></span></label>
+            <label>{% call hrow('Stop showing after') %}Optional, in the server timezone ({{ site.timezone or 'UTC' }}). Leave it blank to show the bar until you turn it off.{% endcall %}
+              <input type="datetime-local" name="alert_until" value="{{ site.alert_until.strftime('%Y-%m-%dT%H:%M') if site.alert_until else '' }}">
+            </label>
+            <div class="data-card-actions"><button class="btn btn-primary">Save Alert Bar</button></div>
+          </form>
+        </section>
+
+        <script>
+        (function(){
+          // The preview follows the form; the message renders through the
+          // same Markdown as the bar. A save swaps the bars on the page
+          // behind Settings for the saved ones.
+          const form = document.querySelector('[data-alert-form]');
+          if (!form) return;
+          const box = form.querySelector('[data-alert-preview]');
+          const msg = form.querySelector('[data-alert-preview-msg]');
+          const ta = form.querySelector('[data-alert-message]');
+          let timer;
+          const detailsOn = form.querySelector('[data-alert-details-on]');
+          const detailsTa = form.querySelector('[data-alert-details]');
+          const toneNow = () => (form.querySelector('input[name=alert_tone]:checked') || {}).value || 'info';
+          const hasDetails = () => detailsOn.checked && detailsTa.value.trim() !== '';
+          function tone(){
+            const t = toneNow();
+            box.className = box.className.replace(/\bis-\w+/, 'is-' + t);
+            box.querySelectorAll('[data-tone-icon]').forEach(el => { el.hidden = el.dataset.toneIcon !== t; });
+            box.querySelector('[data-alert-preview-close]').hidden = !form.querySelector('[data-alert-closable]').checked;
+            form.querySelector('[data-alert-details-fields]').hidden = !detailsOn.checked;
+            box.querySelector('[data-alert-preview-more]').hidden = !hasDetails();
+            form.querySelector('[data-alert-preview-hint]').hidden = !hasDetails();
+            box.classList.toggle('has-details', hasDetails());
+          }
+          detailsTa.addEventListener('input', tone);
+          // Today: the posted date and time now, in the portal's timezone.
+          form.querySelector('[data-alert-posted-now]').addEventListener('click', e => {
+            const input = form.querySelector('[data-alert-posted]');
+            let parts;
+            try {
+              parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+                timeZone: e.currentTarget.dataset.tz, year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(p => [p.type, p.value]));
+            } catch (_) { return; }
+            input.value = parts.year + '-' + parts.month + '-' + parts.day + 'T' + parts.hour + ':' + parts.minute;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+          });
+          // The preview opens the details window filled from the form; it
+          // puts the saved one back on close (base.html).
+          function md(text, mode){
+            const body = new FormData();
+            body.append('body', text); if (mode) body.append('mode', mode);
+            return fetch('{{ url_for('main.markdown_preview') }}', { method: 'POST', body, credentials: 'same-origin' })
+              .then(r => r.ok ? r.json() : { html: '' }).then(j => j.html || '').catch(() => '');
+          }
+          box.addEventListener('click', e => {
+            if (!hasDetails() || e.target.closest('a')) return;
+            e.preventDefault();
+            const modal = document.getElementById('site-alert-modal');
+            const slot = modal && modal.querySelector('[data-site-alert-detail]');
+            if (!slot) return;
+            Promise.all([md(ta.value), md(detailsTa.value)]).then(([lead, body]) => {
+              if (modal._saved == null) modal._saved = slot.outerHTML;
+              const t = toneNow();
+              slot.className = slot.className.replace(/\bis-\w+/, 'is-' + t);
+              slot.querySelectorAll('[data-tone-icon]').forEach(el => { el.hidden = el.dataset.toneIcon !== t; });
+              const custom = form.querySelector('[data-alert-title]').value.trim();
+              const lbl = form.querySelector('input[name=alert_tone]:checked + span');
+              slot.querySelector('[data-detail-title]').textContent = custom || (lbl ? lbl.textContent : '');
+              slot.querySelector('[data-detail-lead]').innerHTML = lead;
+              // Posted: the date in the field, or now for a new message.
+              const postedOn = form.querySelector('[data-alert-show-posted]').checked;
+              const raw = form.querySelector('[data-alert-posted]').value;
+              const when = raw ? new Date(raw) : new Date();
+              slot.querySelector('[data-detail-posted]').hidden = !postedOn;
+              slot.querySelector('[data-detail-posted-text]').textContent =
+                when.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + ' at ' +
+                when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+              slot.querySelector('[data-detail-body]').innerHTML = body;
+              slot.querySelector('.modal-foot [data-site-alert-close]').hidden = !form.querySelector('[data-alert-closable]').checked;
+              window.tspSiteAlertOpen(box);
+            });
+          });
+          function render(){
+            const body = new FormData();
+            body.append('body', ta.value); body.append('mode', 'inline');
+            fetch('{{ url_for('main.markdown_preview') }}', { method: 'POST', body, credentials: 'same-origin' })
+              .then(r => r.ok ? r.json() : null).then(j => { if (j) msg.innerHTML = j.html || ''; }).catch(() => {});
+          }
+          form.addEventListener('change', tone);
+          ta.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(render, 250); });
+          form.addEventListener('settings:saved', () => {
+            fetch(location.href, { credentials: 'same-origin' }).then(r => r.ok ? r.text() : Promise.reject())
+              .then(html => {
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                document.querySelectorAll('[data-site-alert]').forEach(el => {
+                  const next = doc.querySelector('[data-site-alert="' + el.dataset.siteAlert + '"]');
+                  if (next) el.replaceWith(document.importNode(next, true));
+                });
+                const detail = document.querySelector('#site-alert-modal [data-site-alert-detail]');
+                const nextDetail = doc.querySelector('#site-alert-modal [data-site-alert-detail]');
+                if (detail && nextDetail) detail.replaceWith(document.importNode(nextDetail, true));
+                const posted = doc.querySelector('[data-alert-posted]');
+                if (posted) form.querySelector('[data-alert-posted]').value = posted.value;
+                const st = doc.querySelector('[data-alert-status]'), now = form.querySelector('[data-alert-status]');
+                if (st && now) now.textContent = st.textContent;
+                if (window.tspSiteAlertSync) window.tspSiteAlertSync();
+              }).catch(() => {});
+          });
+        })();
+        </script>
+      </div>

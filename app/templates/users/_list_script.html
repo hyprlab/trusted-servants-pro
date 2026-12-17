@@ -1,0 +1,88 @@
+{#- Users: the list's live filter, sorting and checkbox multi-delete. -#}
+{# Users list: live filter, sorting, and checkbox multi-delete. All
+   client-side over the rows already in the DOM (each row carries
+   data-username / data-name / data-email / data-phone / data-role). #}
+<script>
+(function () {
+  const table = document.querySelector('[data-users-table]');
+  const tbody = document.querySelector('[data-users-tbody]');
+  if (!table || !tbody) return;
+  const filterInput = document.querySelector('[data-users-filter]');
+  const bulkbar = document.querySelector('[data-users-bulkbar]');
+  const bulkCount = document.querySelector('[data-users-bulk-count]');
+  const bulkClear = document.querySelector('[data-users-bulk-clear]');
+  const selectAll = document.querySelector('[data-users-selectall]');
+  const countEl = document.querySelector('[data-users-count]');
+  const SORT_KEYS = ['username', 'name', 'email', 'phone', 'role'];
+
+  const rows = () => Array.from(tbody.querySelectorAll('[data-user-row]'));
+  const rowChecks = () => Array.from(tbody.querySelectorAll('[data-users-row-check]'));
+
+  function haystack(tr) {
+    return SORT_KEYS.map(k => (tr.dataset[k] || '')).join(' ').toLowerCase();
+  }
+
+  // ── Filter ──
+  function applyFilter() {
+    const q = (filterInput ? filterInput.value : '').trim().toLowerCase();
+    let shown = 0;
+    rows().forEach(tr => {
+      const hit = !q || haystack(tr).indexOf(q) !== -1;
+      tr.hidden = !hit;
+      if (hit) shown++;
+    });
+    if (countEl) {
+      const total = rows().length;
+      countEl.textContent = q ? (shown + ' of ' + total + ' shown') : (total + ' total');
+    }
+    const empty = document.querySelector('[data-users-empty]');
+    if (empty) empty.hidden = shown > 0;
+    refreshBulk();
+  }
+
+  // ── Sort ──  (the toolbar's menu; "as listed" is the server's order)
+  const original = rows();
+  const sortSel = document.querySelector('[data-users-sort]');
+  function applySort(key) {
+    const sorted = key ? rows().sort((a, b) => {
+      const av = (a.dataset[key] || (key === 'name' ? a.dataset.username : '') || '').toLowerCase();
+      const bv = (b.dataset[key] || (key === 'name' ? b.dataset.username : '') || '').toLowerCase();
+      return av === bv ? 0 : (av < bv ? -1 : 1);
+    }) : original;
+    sorted.forEach(tr => tbody.appendChild(tr));   // reorder in place
+  }
+  if (sortSel) sortSel.addEventListener('change', () => applySort(sortSel.value));
+
+  // ── Bulk selection ──
+  function refreshBulk() {
+    const checks = rowChecks();
+    const visibleChecks = checks.filter(c => !c.closest('[data-user-row]').hidden);
+    const checked = checks.filter(c => c.checked);
+    if (bulkCount) bulkCount.textContent = checked.length + ' selected';
+    if (bulkbar) bulkbar.hidden = checked.length === 0;
+    if (selectAll) {
+      const vc = visibleChecks.filter(c => c.checked).length;
+      selectAll.checked = vc > 0 && vc === visibleChecks.length;
+      selectAll.indeterminate = vc > 0 && vc < visibleChecks.length;
+    }
+  }
+  rowChecks().forEach(c => c.addEventListener('change', refreshBulk));
+  if (selectAll) {
+    selectAll.addEventListener('change', () => {
+      rowChecks().forEach(c => {
+        if (!c.closest('[data-user-row]').hidden) c.checked = selectAll.checked;
+      });
+      refreshBulk();
+    });
+  }
+  if (bulkClear) {
+    bulkClear.addEventListener('click', () => {
+      rowChecks().forEach(c => { c.checked = false; });
+      refreshBulk();
+    });
+  }
+
+  if (filterInput) filterInput.addEventListener('input', applyFilter);
+  applyFilter();   // sets the initial count
+})();
+</script>

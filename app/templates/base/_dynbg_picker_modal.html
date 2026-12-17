@@ -1,0 +1,489 @@
+{#- The shared dynamic-background picker modal and its card macro. -#}
+{# Shared dynamic-background picker modal.
+   Lives at the body root so any admin form anywhere in the portal
+   can drop in a `dynbg_trigger(...)` button and open the same
+   picker. The modal stays out of the DOM until first opened (the
+   .open class toggles its display); it reads the active key from
+   the trigger's data-current attr, then writes the selected value
+   back to the trigger's hidden input on Save.
+
+   Catalog comes from app/dynbg.py via the dynbg_catalog() global,
+   so adding a preset there appears here automatically. #}
+{# One catalog card per entry — shared by the picker's two grids
+   (current presets, then the kept-for-continuity ones). #}
+{% macro dynbg_cards(entries) -%}
+  {% for entry in entries %}
+  {# Each thumb carries a fresh random palette + positions
+     (dynbg_thumb_style) so the grid reads as a lively sampler;
+     re-rolled server-side on every page load. #}
+  <label class="fe-dynbg-picker-card" data-dynbg-modal-card data-dynbg-key="{{ entry.key }}">
+    <input type="radio" name="__dynbg_modal_pick" value="{{ entry.key }}">
+    <span class="fe-dynbg-picker-thumb" style="{{ dynbg_thumb_style(entry.key) }}">
+      {% with dynbg_key=entry.key %}{% include "frontend/_dynbg.html" %}{% endwith %}
+    </span>
+    <span class="fe-dynbg-picker-info">
+      {# Badge sits OUTSIDE `.fe-dynbg-picker-name`: the JS reads that
+         element's textContent for the trigger chip's label and the
+         live preview's caption, so a badge nested inside it shows up
+         as "Aurora blobs (classic) Classic". #}
+      <span class="fe-dynbg-picker-name-row">
+        <span class="fe-dynbg-picker-name">{{ entry.name }}</span>
+        {%- if entry.legacy %}<span class="fe-dynbg-picker-badge
+          {{- ' fe-dynbg-picker-badge--retiring' if entry.badge == 'Retiring' }}">{{ entry.badge or 'Classic' }}</span>{% endif %}
+      </span>
+      <span class="fe-dynbg-picker-desc muted small">{{ entry.description }}</span>
+    </span>
+  </label>
+  {% endfor %}
+{%- endmacro %}
+
+<div class="modal modal-lg" id="dynbg-picker-modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="dynbg-picker-modal-title">
+    <div class="modal-head">
+      <h2 id="dynbg-picker-modal-title">Choose a dynamic background</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button>
+    </div>
+    {# ── Live preview ───────────────────────────────────────────────
+       A real .fe-dynbg-host surface the modal handler restamps on EVERY
+       change (preset, overlay, colours, scope, animate, noise). It lives
+       BETWEEN the title bar and the scrolling .modal-body — a fixed band,
+       NOT inside the scroll area — so the modal content scrolls beneath
+       it and no objects ever appear above it. The dynbg recipes load in
+       the admin via dynbg.css so this renders the genuine effect. #}
+    {# Split preview: the same recipe painted twice — once with the
+       light-mode tone (admin shell is light), once inside a
+       `.fe-megamenu-force-dark` wrapper so the recipes' dark rules
+       + the dark-mode tone apply. Lets the admin tune both modes
+       side by side without flipping the site theme. #}
+    <div class="dynbg-modal-preview dynbg-modal-preview--split" aria-hidden="true">
+      <div class="dynbg-modal-preview-pane">
+        <div class="dynbg-modal-preview-surface fe-dynbg-host"
+             id="dynbg-picker-modal-preview" data-dynbg-preview data-dynbg-preview-mode="light">
+          <span class="dynbg-modal-preview-empty" data-dynbg-preview-empty>
+            <span class="dynbg-modal-preview-empty-icon">∅</span>
+            <span>No dynamic background</span>
+          </span>
+          <span class="dynbg-modal-preview-badge" data-dynbg-preview-badge></span>
+          <span class="dynbg-modal-preview-mode">Light</span>
+        </div>
+      </div>
+      <div class="dynbg-modal-preview-pane fe-megamenu-force-dark">
+        <div class="dynbg-modal-preview-surface dynbg-modal-preview-surface--dark fe-dynbg-host"
+             id="dynbg-picker-modal-preview-dark" data-dynbg-preview data-dynbg-preview-mode="dark">
+          <span class="dynbg-modal-preview-empty" data-dynbg-preview-empty>
+            <span class="dynbg-modal-preview-empty-icon">∅</span>
+            <span>No dynamic background</span>
+          </span>
+          <span class="dynbg-modal-preview-badge" data-dynbg-preview-badge></span>
+          <span class="dynbg-modal-preview-mode">Dark</span>
+        </div>
+      </div>
+    </div>
+    {# ── Tabs: Background / Options. Background is the preset grid;
+       Options folds in the per-preset knobs, colours, randomize,
+       light/dark tone, and the texture overlay (grid + scope + noise).
+
+       Sits OUTSIDE .modal-body, next to the preview band — both are
+       non-shrinking children of the flex-column .modal-panel, so the
+       preview and the tab bar together form a fixed header and only
+       the panel content below scrolls. Scrolling the preset grid used
+       to carry the tabs off-screen, which left no way back to the
+       other panel without scrolling up again. #}
+    {# Each tab is a wrapper (carries the active/accent styling and
+       is the click target) holding the tab <button> plus, for
+       Background, the help chip pinned right after the label — the
+       chip contains its own <button>, so it can't nest inside the
+       tab button itself. #}
+    <div class="dynbg-modal-tabbar">
+      <div class="dynbg-modal-tabs" role="tablist" data-dynbg-modal-tabs>
+        <div class="dynbg-modal-tab-wrap is-active" data-dynbg-modal-tab-wrap="background">
+          <button type="button" role="tab" class="dynbg-modal-tab is-active"
+                  data-dynbg-modal-tab="background" aria-selected="true">Background</button>{% call chip('Dynamic backgrounds') %}CSS-driven backdrops that animate or sit static behind the surface. Each preset is dark-mode aware and respects <code>prefers-reduced-motion</code>. The chosen background paints behind any solid colour or uploaded image you've also configured. Each tile previews a fresh random palette — your saved colours and texture live on the <b>Options</b> tab.{% endcall %}
+        </div>
+        <div class="dynbg-modal-tab-wrap" data-dynbg-modal-tab-wrap="options">
+          <button type="button" role="tab" class="dynbg-modal-tab"
+                  data-dynbg-modal-tab="options" aria-selected="false">Options</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-body">
+      {%- set _dyn = dynbg_defaults() -%}
+      <section class="dynbg-modal-panel is-active" data-dynbg-modal-panel="background">
+        {# Two grids, one radiogroup: the presets to pick from, then the
+           kept-for-continuity ones behind a divider. They're separate
+           grids so each row's cards stretch across the full width on
+           their own — a single grid sizes its columns once for every
+           row, so a 4-card section stranded two empty tracks on the
+           right of the picker. `auto-fit` (not `auto-fill`) is the other
+           half: it collapses the tracks a row doesn't use so the `1fr`
+           spreads across the cards that exist.
+
+           The `dynbg-picker-modal-grid` id moves to the wrapper — the
+           block editor looks up catalog entries through it with a
+           DESCENDANT selector, so it still resolves. #}
+        <div id="dynbg-picker-modal-grid" role="radiogroup">
+          <div class="fe-dynbg-picker fe-dynbg-picker-md">
+            <label class="fe-dynbg-picker-card" data-dynbg-modal-card data-dynbg-key="">
+              <input type="radio" name="__dynbg_modal_pick" value="">
+              <span class="fe-dynbg-picker-thumb fe-dynbg-picker-thumb-none" aria-hidden="true">
+                <span class="fe-dynbg-picker-none-icon">∅</span>
+              </span>
+              <span class="fe-dynbg-picker-info">
+                <span class="fe-dynbg-picker-name">None</span>
+                <span class="fe-dynbg-picker-desc muted small">Solid colour or uploaded image only — no dynamic backdrop.</span>
+              </span>
+            </label>
+            {{ dynbg_cards(dynbg_catalog() | rejectattr('legacy') | list) }}
+          </div>
+
+          {# The catalog's `legacy` entries get their own heading + badge,
+             so nobody picks one by accident thinking it's a current
+             preset. Two things land here: the pre-rework versions of the
+             soft recipes, and presets on their way out. Each entry's
+             `badge` says which. #}
+          {%- set _legacy_entries = dynbg_catalog() | selectattr('legacy') | list -%}
+          {% if _legacy_entries %}
+          <p class="fe-dynbg-picker-divider muted small">
+            <b>Classic &amp; retiring</b> — kept so existing surfaces keep rendering,
+            not a first choice for new work. <b>Classic</b> marks the version a preset
+            had before the light/dark rework, so a site designed against it can be
+            moved over one surface at a time; <b>Retiring</b> marks one being phased
+            out. Everything else (per-mode colours, tone, texture) works on them the
+            same way.
+          </p>
+          <div class="fe-dynbg-picker fe-dynbg-picker-md">
+            {{ dynbg_cards(_legacy_entries) }}
+          </div>
+          {% endif %}
+        </div>
+      </section>
+
+      {# Per-preset capability spec drives which Options controls show
+         for the active background (so we never show settings that
+         don't apply) and renders the per-preset knob sliders. Stamped
+         as JSON so the modal handler reads it without a round-trip. #}
+      <section class="dynbg-modal-panel" data-dynbg-modal-panel="options"
+               data-dynbg-preset-caps='{{ dynbg_preset_caps() | tojson }}'
+               data-dynbg-overlay-knobs='{{ dynbg_overlay_knobs() | tojson }}'
+               data-dynbg-patterns-url="{{ url_for('main.dynbg_patterns_json') }}">
+        <p class="muted small dynbg-modal-blurb">Fine-tune the selected background, then style light mode and dark mode independently — palette, tone and texture per mode. The split preview above updates as you go.</p>
+
+        {# "Disable animation" gate. Visible only when the active
+           preset is one of the keyframe-animated ones (hidden by JS
+           when the user picks a static preset like dotted-grid).
+           data-dynbg-animated-keys hands the JS the list once. #}
+        <fieldset class="dynbg-modal-fieldset" id="dynbg-picker-modal-anim-row"
+                  data-dynbg-animated-keys="{{ dynbg_animated_keys()|join(',') }}" hidden>
+          <legend>Animation</legend>
+          <label class="check dynbg-modal-randomize">
+            <input type="checkbox" id="dynbg-picker-modal-animate-off" value="1">
+            <span><b>Freeze movement</b>{% call chip('Freeze movement') %}Stops the keyframe animation on this preset (blobs / bands stay where they're first painted). Useful for marketing screenshots, low-power devices, or visitors who find motion distracting.{% endcall %}</span>
+          </label>
+        </fieldset>
+
+        {# Per-preset knob sliders (dot size/gap, line angle/thickness,
+           …). The container is empty in markup; the modal handler
+           rebuilds its rows from the active preset's knob spec each
+           time the selection changes, and hides the fieldset for
+           presets that declare no knobs. #}
+        <fieldset class="dynbg-modal-fieldset" id="dynbg-picker-modal-knobs-row" hidden>
+          <legend data-dynbg-knobs-legend>Pattern</legend>
+          <div id="dynbg-picker-modal-knobs" class="dynbg-modal-knobs"></div>
+          <button type="button" class="btn btn-sm" id="dynbg-picker-modal-knobs-reset" style="align-self: flex-start; margin-top: 4px;">Reset to default</button>
+        </fieldset>
+
+        {# ── Per-mode columns. Light mode on the left, dark mode on the
+           right, each fully independent: its own colours (hidden while
+           "random colours" is on), saturation + intensity, and texture
+           overlay. Everything inside a column is addressed by
+           data-dynbg-mode so the JS is mode-generic. #}
+        <div class="dynbg-modal-modes" id="dynbg-picker-modal-modes">
+          {% for _mode, _mode_label in (('light', 'Light mode'), ('dark', 'Dark mode')) %}
+          <section class="dynbg-modal-mode dynbg-modal-mode--{{ _mode }}" data-dynbg-mode="{{ _mode }}" aria-labelledby="dynbg-picker-modal-mode-{{ _mode }}-title">
+            <h3 class="dynbg-modal-mode-title" id="dynbg-picker-modal-mode-{{ _mode }}-title">{{ _mode_label }}</h3>
+
+            <fieldset class="dynbg-modal-fieldset" data-dynbg-mode-randomize-row>
+              <legend>Randomize on every page load</legend>
+              {# Each toggle owns the button directly under it, and that
+                 button only ever touches its own concern — shuffling a
+                 sample palette never rewrites the fixed colour slots,
+                 rolling a layout never touches colours. A row keeps its
+                 place whether the toggle is on or off; only the button
+                 inside it changes, because "randomising" and "fixed"
+                 genuinely are two different actions:
+                   · randomising → shuffle the SAMPLE the preview shows
+                   · fixed       → roll a value and KEEP it #}
+              <label class="check dynbg-modal-randomize" data-dynbg-mode-randomize-colors-label>
+                <input type="checkbox" data-dynbg-mode-randomize-colors value="1">
+                <span><b>Colours</b>{% call chip('Randomize colours') %}Picks a fresh brand-friendly palette each page load.{% endcall %}</span>
+              </label>
+              <div class="dynbg-modal-roll-row" data-dynbg-mode-colors-row-actions hidden>
+                <button type="button" class="btn btn-sm dynbg-modal-roll" data-dynbg-mode-colors-shuffle>
+                  {{ icon('refresh') }} Shuffle sample palette
+                </button>
+                <span class="muted smaller">Preview another of the palettes visitors will get.</span>
+              </div>
+
+              {# The limiter on the roller. Without it both modes drew
+                 from one mid-lightness band, so a dark-mode column with
+                 "Colours" on came back as bright as the light one and
+                 the section stopped reading as dark. This is the centre
+                 of the band the generator picks from, so it governs the
+                 per-page-load shuffle AND the "Roll colours" button. It
+                 sits here rather than under Tone because it shapes what
+                 gets rolled, not how a picked colour is displayed. #}
+              <label class="dynbg-modal-tone-field dynbg-modal-rndlight"
+                     for="dynbg-picker-modal-{{ _mode }}-rnd-light"
+                     data-dynbg-mode-rndlight-row>
+                <span class="dynbg-modal-tone-label"><b>Shade lightness</b>{% call chip('Shade lightness') %}
+                  {%- if _mode == 'dark' %}The ceiling on how bright a randomised colour can be, so dark mode stays dark. Lower = deeper shades.
+                  {%- else %}Where randomised colours land: lower = deeper, higher = paler.
+                  {%- endif %} Only in play while <b>Colours</b> is on — with it off, the same slider leads the Colours section.{% endcall %}</span>
+                <span class="dynbg-modal-tone-slider">
+                  <input type="range" id="dynbg-picker-modal-{{ _mode }}-rnd-light"
+                         data-dynbg-mode-tone="rnd_light" min="0" max="100" step="1"
+                         value="{{ dynbg_tone_default('rnd_light', _mode) }}">
+                  <output for="dynbg-picker-modal-{{ _mode }}-rnd-light" aria-live="off">{{ dynbg_tone_default('rnd_light', _mode) }}</output>
+                </span>
+              </label>
+
+              <label class="check dynbg-modal-randomize" data-dynbg-mode-randomize-positions-label>
+                <input type="checkbox" data-dynbg-mode-randomize-positions value="1">
+                <span><b>Positions</b>{% call chip('Randomize positions') %}Blobs / gradients / bands spawn at fresh coordinates each page load.{% endcall %}</span>
+              </label>
+              <div class="dynbg-modal-roll-row" data-dynbg-mode-pos-row-actions hidden>
+                {# Randomising: the layout changes per page load, so the
+                   only useful action is previewing another sample. #}
+                <button type="button" class="btn btn-sm dynbg-modal-roll"
+                        data-dynbg-mode-pos-shuffle hidden>
+                  {{ icon('refresh') }} Shuffle sample layout
+                </button>
+                <span class="muted smaller" data-dynbg-mode-pos-shuffle-note hidden>Preview another of the layouts visitors will get.</span>
+                {# Fixed: roll a layout and keep it — the positional twin
+                   of "Roll colours" in the Colours fieldset below. #}
+                <button type="button" class="btn btn-sm dynbg-modal-roll"
+                        data-dynbg-mode-pos-roll hidden>
+                  {{ icon('refresh') }} Roll positions
+                </button>
+                <button type="button" class="btn btn-sm dynbg-modal-roll"
+                        data-dynbg-mode-pos-reset hidden>Reset layout</button>
+                <span class="muted smaller" data-dynbg-mode-pos-note hidden>Using a kept layout.</span>
+              </div>
+            </fieldset>
+
+            <fieldset class="dynbg-modal-fieldset" data-dynbg-mode-colors-row>
+              <legend>Colours {% call chip('Colours') %}<span data-dynbg-mode-colors-blurb>Leave a slot blank to fall through to the brand accent.</span>{% endcall %}</legend>
+              <div class="dynbg-modal-colors" data-dynbg-mode-color-slots>
+                {# Re-rolls the slots with a fresh brand-friendly palette
+                   without turning "random colours" on — the admin keeps a
+                   fixed palette, they just want help finding one. Same
+                   generator the randomise preview uses. Sits ABOVE the
+                   chips: it's the starting move for a palette you haven't
+                   mixed yet, and at the bottom of six slots it read as an
+                   afterthought you had to scroll past them to find. #}
+                <button type="button" class="btn btn-sm dynbg-modal-roll dynbg-modal-roll--lead" data-dynbg-mode-roll>
+                  {{ icon('refresh') }} Roll colours
+                </button>
+                {# The SAME `rnd_light` value as the slider in the
+                   Randomize fieldset — one shade setting per mode, shown
+                   wherever it's the live control. Here it acts on the
+                   fixed chips directly: dragging it lightens / darkens
+                   every filled slot together (relative to the palette as
+                   last rolled or typed, so returning the slider returns
+                   the colours), and Roll colours draws its palette at
+                   this shade. Up there it limits the generator instead,
+                   which is why that copy is a ceiling and this one is a
+                   dimmer. Leads the fieldset alongside Roll colours: the
+                   two are the "get me a palette" pair, and you reach for
+                   them before touching individual chips. #}
+                <label class="dynbg-modal-tone-field dynbg-modal-rndlight"
+                       for="dynbg-picker-modal-{{ _mode }}-shade"
+                       data-dynbg-mode-shade-row>
+                  <span class="dynbg-modal-tone-label"><b>Shade lightness</b>{% call chip('Shade lightness') %}Lightens or darkens every colour below together{% if _mode == 'dark' %}; keep it low so the section reads as dark{% endif %}. <b>Roll colours</b> picks a fresh palette at this shade.{% endcall %}</span>
+                  <span class="dynbg-modal-tone-slider">
+                    <input type="range" id="dynbg-picker-modal-{{ _mode }}-shade"
+                           data-dynbg-mode-tone="rnd_light" min="0" max="100" step="1"
+                           value="{{ dynbg_tone_default('rnd_light', _mode) }}">
+                    <output for="dynbg-picker-modal-{{ _mode }}-shade" aria-live="off">{{ dynbg_tone_default('rnd_light', _mode) }}</output>
+                  </span>
+                </label>
+                {% for slot in [1, 2, 3, 4, 5, 6] %}
+                <label class="dynbg-modal-color-row" data-dynbg-mode-color-slot="{{ slot }}">
+                  <span class="dynbg-modal-color-label" data-dynbg-mode-color-label="{{ slot }}">Colour {{ slot }}</span>
+                  <span class="dynbg-modal-color-controls">
+                    {# Native <input type=color> can't be empty, so an
+                       UNSET slot shows a ∅ glyph over a neutral swatch
+                       (never the misleading brand blue). The overlay
+                       sits absolutely over the swatch so the shared
+                       design-token picker's injected 🎨 button / hex
+                       caption stay normal flex siblings. #}
+                    <input type="color" id="dynbg-picker-modal-{{ _mode }}-c{{ slot }}-color"
+                           data-dynbg-mode-color="{{ slot }}" value="#cccccc" data-dt-no-caption>
+                    <span class="dynbg-modal-color-null is-shown"
+                          data-dynbg-mode-color-null="{{ slot }}" aria-hidden="true">∅</span>
+                    {# The editable hex chip — type or paste a hex here; it
+                       is the slot's source of truth (the swatch mirrors it). #}
+                    <input type="text" id="dynbg-picker-modal-{{ _mode }}-c{{ slot }}-text"
+                           data-dynbg-mode-color-text="{{ slot }}"
+                           placeholder="#hex" maxlength="9" spellcheck="false"
+                           title="Type or paste a hex colour (blank = brand default)"
+                           pattern="^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                           autocomplete="off">
+                    <button type="button" class="btn btn-sm dynbg-modal-color-clear"
+                            data-dynbg-mode-color-clear="{{ slot }}">Clear</button>
+                  </span>
+                </label>
+                {% endfor %}
+                {# Pattern-tile only: how the backdrop behind the motif is
+                   painted. Lives here because it reads the Background and
+                   Gradient end chips directly above it — "Linear gradient"
+                   is a statement about those two slots. Shown / hidden by
+                   the same preset gate that shows slots 5-6. #}
+                <div class="dynbg-modal-colors-bg" data-dynbg-mode-colors-bg hidden>
+                  <label class="dynbg-modal-slider-row dynbg-modal-select-row" for="dynbg-picker-modal-{{ _mode }}-pat-bg">
+                    <span class="dynbg-modal-slider-label">Background</span>
+                    <select id="dynbg-picker-modal-{{ _mode }}-pat-bg" data-dynbg-mode-pat="bg">
+                      <option value="solid">Solid colour</option>
+                      <option value="gradient">Linear gradient</option>
+                    </select>
+                  </label>
+                  <label class="dynbg-modal-tone-field" for="dynbg-picker-modal-{{ _mode }}-pat-bg-angle" data-dynbg-mode-pat-angle>
+                    <span class="dynbg-modal-tone-label"><b>Gradient direction</b>{% call chip('Gradient direction') %}The angle the Background chip blends into Gradient end.{% endcall %}</span>
+                    <span class="dynbg-modal-tone-slider">
+                      <input type="range" id="dynbg-picker-modal-{{ _mode }}-pat-bg-angle"
+                             data-dynbg-mode-pat="bg_angle" min="0" max="355" step="5" value="135">
+                      <output for="dynbg-picker-modal-{{ _mode }}-pat-bg-angle" aria-live="off">135</output>°
+                    </span>
+                  </label>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="dynbg-modal-fieldset dynbg-modal-tone" data-dynbg-mode-tone-row>
+              <legend>Tone</legend>
+              <div class="dynbg-modal-tone-grid dynbg-modal-tone-grid--stack">
+                <label class="dynbg-modal-tone-field" for="dynbg-picker-modal-{{ _mode }}-sat">
+                  <span class="dynbg-modal-tone-label"><b>Saturation</b>{% call chip('Saturation') %}100 = fully vivid, 0 = greyscale.{% endcall %}</span>
+                  <span class="dynbg-modal-tone-slider">
+                    <input type="range" id="dynbg-picker-modal-{{ _mode }}-sat"
+                           data-dynbg-mode-tone="sat" min="0" max="100" step="1" value="100">
+                    <output for="dynbg-picker-modal-{{ _mode }}-sat" aria-live="off">100</output>
+                  </span>
+                </label>
+                <label class="dynbg-modal-tone-field" for="dynbg-picker-modal-{{ _mode }}-bright">
+                  <span class="dynbg-modal-tone-label"><b>Brightness</b>{% call chip('Brightness') %}100 = colours as picked; lower darkens toward black, higher lightens toward white.{% endcall %}</span>
+                  <span class="dynbg-modal-tone-slider">
+                    <input type="range" id="dynbg-picker-modal-{{ _mode }}-bright"
+                           data-dynbg-mode-tone="bright" min="0" max="200" step="1" value="100">
+                    <output for="dynbg-picker-modal-{{ _mode }}-bright" aria-live="off">100</output>
+                  </span>
+                </label>
+                <label class="dynbg-modal-tone-field" for="dynbg-picker-modal-{{ _mode }}-fill" data-dynbg-mode-tone-soft>
+                  <span class="dynbg-modal-tone-label"><b>Colour fill</b>{% call chip('Colour fill') %}How much of the surface is painted with the palette vs left as the page's {{ 'white' if _mode == 'light' else 'black' }}. 0 = page colour shows through; 100 = full colour, no {{ 'white' if _mode == 'light' else 'black' }} at all.{% endcall %}</span>
+                  <span class="dynbg-modal-tone-slider">
+                    <input type="range" id="dynbg-picker-modal-{{ _mode }}-fill"
+                           data-dynbg-mode-tone="fill" min="0" max="100" step="1" value="0">
+                    <output for="dynbg-picker-modal-{{ _mode }}-fill" aria-live="off">0</output>
+                  </span>
+                </label>
+                {# Classic recipes only: the pre-rework light-mode wash.
+                   It's restored as a real, visible slider rather than
+                   hidden compatibility state, so a surface that came
+                   over from the old build shows exactly what it's doing
+                   and the admin can dial it out on their own schedule. #}
+                <label class="dynbg-modal-tone-field" for="dynbg-picker-modal-{{ _mode }}-pastel" data-dynbg-mode-tone-pastel hidden>
+                  <span class="dynbg-modal-tone-label"><b>Pastel wash</b>{% call chip('Pastel wash') %}The classic recipes' softening: 0 = colours as picked, 100 = full cream / blush pastel.{% endcall %}</span>
+                  <span class="dynbg-modal-tone-slider">
+                    <input type="range" id="dynbg-picker-modal-{{ _mode }}-pastel"
+                           data-dynbg-mode-tone="pastel" min="0" max="100" step="1" value="0">
+                    <output for="dynbg-picker-modal-{{ _mode }}-pastel" aria-live="off">0</output>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            {# Pattern-tile only: this mode's motif opacity. The backdrop
+               controls that used to sit here moved into the Colours
+               fieldset, next to the Background / Gradient end chips they
+               act on — choosing "Linear gradient" here while the second
+               colour it reads lived in another fieldset made the pair
+               impossible to set as one decision. #}
+            <fieldset class="dynbg-modal-fieldset dynbg-modal-tone" data-dynbg-mode-pat-row hidden>
+              <legend>Pattern</legend>
+              <div class="dynbg-modal-tone-grid dynbg-modal-tone-grid--stack">
+                <label class="dynbg-modal-tone-field" for="dynbg-picker-modal-{{ _mode }}-pat-opacity">
+                  <span class="dynbg-modal-tone-label"><b>Opacity</b>{% call chip('Motif opacity') %}How strongly the motif paints over the backdrop.{% endcall %}</span>
+                  <span class="dynbg-modal-tone-slider">
+                    <input type="range" id="dynbg-picker-modal-{{ _mode }}-pat-opacity"
+                           data-dynbg-mode-pat="opacity" min="5" max="100" step="5" value="100">
+                    <output for="dynbg-picker-modal-{{ _mode }}-pat-opacity" aria-live="off">100</output>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="dynbg-modal-fieldset" data-dynbg-mode-overlay-row>
+              <legend>Texture overlay {% call chip('Texture overlay') %}A texture pass painted over the base background (and optionally the content) in this mode only. Compose with any base background or use standalone over a solid colour.{% endcall %}</legend>
+              <div class="fe-dynbg-picker fe-dynbg-picker-sm" data-dynbg-mode-overlay-grid role="radiogroup">
+                <label class="fe-dynbg-picker-card" data-dynbg-mode-overlay-card data-dynbg-overlay-key="">
+                  <input type="radio" name="__dynbg_modal_overlay_pick_{{ _mode }}" value="">
+                  <span class="fe-dynbg-picker-thumb fe-dynbg-picker-thumb-none" aria-hidden="true">
+                    <span class="fe-dynbg-picker-none-icon">∅</span>
+                  </span>
+                  <span class="fe-dynbg-picker-info"><span class="fe-dynbg-picker-name">None</span></span>
+                </label>
+                {% for entry in dynbg_overlays() %}
+                <label class="fe-dynbg-picker-card" data-dynbg-mode-overlay-card data-dynbg-overlay-key="{{ entry.key }}" title="{{ entry.description }}">
+                  <input type="radio" name="__dynbg_modal_overlay_pick_{{ _mode }}" value="{{ entry.key }}">
+                  <span class="fe-dynbg-picker-thumb fe-dynbg-overlay-thumb">
+                    <span class="fe-dynbg-overlay-thumb-plate"></span>
+                    {% with dynbg_overlay_key=entry.key %}{% include "frontend/_dynbg_overlay.html" %}{% endwith %}
+                  </span>
+                  <span class="fe-dynbg-picker-info"><span class="fe-dynbg-picker-name">{{ entry.name }}</span></span>
+                </label>
+                {% endfor %}
+              </div>
+
+              {# Size + Intensity for the active overlay (bounds / labels
+                 set by JS from the overlay-knob spec) + scope. #}
+              <div class="dynbg-modal-subgroup" data-dynbg-mode-overlay-knobs hidden>
+                <label class="dynbg-modal-slider-row">
+                  <span class="dynbg-modal-slider-label"><span data-dynbg-mode-ovsize-label>Size</span> <output data-dynbg-mode-ovsize-out>{{ _dyn.noise_size }}</output></span>
+                  <input type="range" data-dynbg-mode-ovsize
+                         min="{{ _dyn.noise_size_min }}" max="{{ _dyn.noise_size_max }}"
+                         step="0.05" value="{{ _dyn.noise_size }}">
+                  <span class="muted smaller" data-dynbg-mode-ovsize-hint>{{ _dyn.noise_size_min }} = coarse · {{ _dyn.noise_size_max }} = fine</span>
+                </label>
+                <label class="dynbg-modal-slider-row">
+                  <span class="dynbg-modal-slider-label"><span data-dynbg-mode-ovint-label>Intensity</span> <output data-dynbg-mode-ovint-out>{{ '%.3f' % _dyn.noise_intensity }}</output></span>
+                  <input type="range" data-dynbg-mode-ovint
+                         min="{{ _dyn.noise_intensity_min }}" max="{{ _dyn.noise_intensity_max }}"
+                         step="0.005" value="{{ _dyn.noise_intensity }}">
+                  <span class="muted smaller" data-dynbg-mode-ovint-hint>{{ _dyn.noise_intensity_min }} = whisper · {{ _dyn.noise_intensity_max }} = heavy</span>
+                </label>
+                <div class="dynbg-modal-scope-row" role="radiogroup">
+                  <label class="dynbg-modal-scope-opt">
+                    <input type="radio" name="__dynbg_modal_scope_pick_{{ _mode }}" value="all" data-dynbg-mode-scope="all" checked>
+                    <span><b>All page elements</b>{% call chip('All page elements') %}The texture pass covers the background and the content sitting on it.{% endcall %}</span>
+                  </label>
+                  <label class="dynbg-modal-scope-opt">
+                    <input type="radio" name="__dynbg_modal_scope_pick_{{ _mode }}" value="bg" data-dynbg-mode-scope="bg">
+                    <span><b>Background only</b>{% call chip('Background only') %}The texture sits under the content, so text and cards stay clean.{% endcall %}</span>
+                  </label>
+                </div>
+                <button type="button" class="btn btn-sm" data-dynbg-mode-ovreset style="align-self: flex-start; margin-top: 4px;">Reset to default</button>
+              </div>
+            </fieldset>
+          </section>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="button" class="btn btn-danger" id="dynbg-picker-modal-clear">Clear all</button>
+      <button type="button" class="btn btn-primary" id="dynbg-picker-modal-save">Done</button>
+    </div>
+  </div>
+</div>

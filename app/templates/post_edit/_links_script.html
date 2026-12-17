@@ -1,0 +1,53 @@
+{#- Announcement / event editor: the Links tab's add and remove rows. -#}
+{# Multi-row Links editor: add / remove rows and keep each row's
+   checkbox `name` aligned with its index so the server can match
+   the "open in new tab" flag to the right URL. #}
+<script>
+(function () {
+  var editor = document.querySelector('[data-links-editor]');
+  if (!editor) return;
+  var list = editor.querySelector('[data-links-list]');
+  var addBtn = editor.querySelector('[data-link-add]');
+  var tpl = editor.querySelector('[data-link-template]');
+  if (!list || !addBtn || !tpl) return;
+
+  function reindex() {
+    var rows = list.querySelectorAll('[data-link-row]');
+    rows.forEach(function (row, i) {
+      row.dataset.linkIndex = String(i);
+      var cb = row.querySelector('[data-link-newtab]');
+      if (cb) cb.name = 'link_new_tab_' + i;
+    });
+  }
+
+  addBtn.addEventListener('click', function () {
+    var html = tpl.innerHTML.replace(/__IDX__/g, String(list.children.length));
+    var wrap = document.createElement('div');
+    wrap.innerHTML = html.trim();
+    var node = wrap.firstChild;
+    list.appendChild(node);
+    reindex();
+    var input = node.querySelector('input[name="link_url"]');
+    if (input) input.focus();
+  });
+
+  list.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-link-remove]');
+    if (!btn) return;
+    var row = btn.closest('[data-link-row]');
+    if (!row) return;
+    // Always leave at least one editable row in place so admins
+    // who emptied the list can start typing without re-clicking
+    // "Add another link" — saving with a blank URL is a no-op
+    // anyway, so the row reads as "no link" without extra UI.
+    if (list.children.length === 1) {
+      row.querySelectorAll('input[type="text"]').forEach(function (i) { i.value = ''; });
+      var cb = row.querySelector('[data-link-newtab]');
+      if (cb) cb.checked = true;
+    } else {
+      row.remove();
+    }
+    reindex();
+  });
+})();
+</script>

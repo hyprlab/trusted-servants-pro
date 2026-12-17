@@ -1,0 +1,111 @@
+{#- Modals any admin screen can open: the WordPress importer, the media
+   picker, off-site backups, the backup wizard and the frontend rollback
+   snapshots. -#}
+{# WordPress importer modal (shared). Iframe loads lazily — src is set
+   from data-src the first time the modal is opened (see app.js).
+   Closing the modal resets src so a fresh open starts at step 1. #}
+<div class="modal modal-lg" id="wp-import-modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2>WordPress importer</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button>
+    </div>
+    <iframe class="settings-frame" id="wp-import-frame"
+            data-src="{{ url_for('main.wp_import_start', embed=1) }}"
+            src="about:blank"></iframe>
+  </div>
+</div>
+
+{# Media picker modal (shared). Two panes like Settings, with no title
+   bar: the File Browser's sidebar (titled inside the frame) and its
+   files fill the panel, and the close button floats over the corner. #}
+<div class="modal modal-lg" id="media-picker-modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-label="File Browser">
+    <iframe class="settings-frame" id="media-picker-frame" src="about:blank" title="File Browser"></iframe>
+    <button type="button" class="icon-btn media-picker-close" data-close aria-label="Close">{{ icon('x') }}</button>
+  </div>
+</div>
+
+{# Off-site backups admin modal (shared). Iframe loads the backups list
+   page in embed mode; nav between list/runs/restore stays inside the
+   iframe. "Add backup target" inside the iframe postMessages the parent
+   to open the wizard modal alongside (settings + admin + wizard all
+   visible stacked). #}
+<div class="modal modal-lg" id="backups-modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2>Off-site backups</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button>
+    </div>
+    <iframe class="settings-frame" id="backups-frame"
+            data-src="{{ url_for('main.backups_list', embed=1) }}"
+            src="about:blank"></iframe>
+  </div>
+</div>
+
+{# Off-site backup wizard modal (shared). Iframe loads lazily — src is
+   set from data-src the first time the modal opens (handled in app.js).
+   Closing the modal resets src so a fresh open starts at step 1, which
+   also avoids posting back to an abandoned half-filled wizard. #}
+<div class="modal modal-lg" id="backup-wizard-modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2>Set up off-site backup</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button>
+    </div>
+    <iframe class="settings-frame" id="backup-wizard-frame"
+            data-src="{{ url_for('main.backups_new', embed=1) }}"
+            src="about:blank"></iframe>
+  </div>
+</div>
+
+{# Frontend rollback snapshots modal (shared). Opened from the Settings →
+   Data staging-sync card and the Web Frontend overview Status card. Lists
+   the auto-saved pre-sync bundles with download links + restore steps;
+   populated via AJAX on open so it stays current after a Pull/Push.
+   Rendered whenever staging sync is configured on this install. #}
+{% if fe_sync_peer and fe_sync_peer.token_enc %}
+<div class="modal" id="fe-sync-snapshots-modal" aria-hidden="true"
+     data-snapshots-url="{{ url_for('main.frontend_sync_snapshots') }}">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2>Frontend rollback snapshots</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button>
+    </div>
+    <div class="modal-body">
+      <section class="card data-card dlg-section">
+        <div class="dlg-section-intro">
+          <div class="data-card-head">{{ icon('history') }}<span>Snapshots</span></div>
+          <p>Before every sync overwrites this site's frontend, a complete rollback bundle, including recovery Stories, is saved. The 10 most recent are kept.</p>
+        </div>
+        <div class="dlg-section-fields">
+          <ul class="fe-snap-list" data-fe-snap-list>
+            <li class="fe-snap-empty muted small">Loading…</li>
+          </ul>
+        </div>
+      </section>
+      <section class="card data-card dlg-section">
+        <div class="dlg-section-intro">
+          <div class="data-card-head">{{ icon('rotate-ccw') }}<span>Restoring one</span></div>
+          <p>A snapshot replaces the frontend only. Users, meetings, and libraries are left untouched.</p>
+        </div>
+        <div class="dlg-section-fields">
+        <ol class="fe-snap-howto-steps">
+          <li>Download the snapshot you want (a <code>.zip</code> bundle).</li>
+          <li>Open <strong>Settings → Data → Frontend bundle → Import frontend</strong>.</li>
+          <li>Choose the downloaded <code>.zip</code> and click <strong>Import frontend bundle</strong>. It replaces the frontend settings, navigation, layouts, fonts, icons, assets, and Pages with the snapshot.</li>
+        </ol>
+        </div>
+      </section>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close>Close</button>
+    </div>
+  </div>
+</div>
+{% endif %}

@@ -1,0 +1,212 @@
+{#- Footer screen: the editors for the Recovery Blue blocks, the meeting
+   locations and the contact section (each an fs_part row). -#}
+  {# ── Meeting locations (Recovery Blue block content) ── #}
+  {% set _ml = _f.meeting_locations %}
+  {% call fs_part('meeting_locations') %}
+    {{ fs_missing('meeting_locations') }}
+    <div class="ds-group st-group-body fe-footer-editor fe-footer-loc-editor"
+         data-footer-loc-editor data-loc-max="12">
+      <input type="hidden" name="footer_loc_section_present" value="1">
+      <div class="fe-footer-editor-body">
+        <p class="muted smaller">Cards with the addresses of in-person meetings: tick locations from Settings → Meeting Locations, or add one-off ones below.</p>
+        <label>Heading
+          <input type="text" name="footer_loc_heading" value="{{ _ml.heading or '' }}"
+                 placeholder="Search Meeting Locations">
+        </label>
+
+        {# ── From Settings — checkbox list of in-person Locations.
+           Each checked row resolves to a live `Location` lookup at
+           render time, so future address / maps-link edits in
+           Settings propagate automatically. The Edit pencil opens
+           Settings → Meeting Locations in a new tab. #}
+        {% set _checked_ids = (_ml.predefined_ids or []) | map('int') | list %}
+        <div class="fe-footer-loc-predefined">
+          <div class="fe-footer-loc-predefined-head">
+            <span class="u-name">From Settings → Meeting Locations</span>
+            <a class="btn btn-sm" href="{{ url_for('main.locations') }}" target="_blank" rel="noopener"
+               title="Open the Meeting Locations tab in Settings">
+              {{ icon('edit') }} <span>Manage in Settings</span>
+            </a>
+          </div>
+          {% if all_locations %}
+          <p class="muted smaller">Tick the locations to include. Edit a location's address / maps link in Settings — changes propagate here automatically.</p>
+          <ul class="fe-footer-loc-predefined-list">
+            {% for loc in all_locations %}
+            <li class="fe-footer-loc-predefined-row">
+              <label class="fe-footer-loc-predefined-check">
+                <input type="checkbox" name="footer_loc_predefined_id" value="{{ loc.id }}"
+                       {% if loc.id in _checked_ids %}checked{% endif %}>
+                <span class="fe-footer-loc-predefined-name">{{ loc.name }}</span>
+                {% set _addr_lines = loc.address_lines() %}
+                {% if _addr_lines %}
+                <span class="fe-footer-loc-predefined-addr muted smaller">
+                  {% for line in _addr_lines %}{{ line }}{% if not loop.last %} · {% endif %}{% endfor %}
+                </span>
+                {% endif %}
+              </label>
+              <a class="fe-footer-loc-predefined-edit btn btn-sm"
+                 href="{{ url_for('main.locations') }}" target="_blank" rel="noopener"
+                 title="Edit in Settings">
+                {{ icon('edit') }} <span>Edit</span>
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="muted smaller">No locations defined yet. <a href="{{ url_for('main.locations') }}" target="_blank" rel="noopener">Add one in Settings →</a></p>
+          {% endif %}
+        </div>
+
+        {# ── Custom locations — one-off entries with full inline
+           editing (icon, address, maps link, Markdown note). Use these
+           when the entry doesn't belong in your global Meeting
+           Locations list (e.g. a sister fellowship's address). #}
+        <div class="fe-footer-loc-section-head">
+          <span class="u-name">Custom locations</span>
+          <span class="muted smaller">One-off entries that don't live in Settings.</span>
+        </div>
+        <div class="fe-footer-loc-list" data-footer-loc-list>
+      {# `_ml.items` clashes with dict.items() in Jinja — bracket access. #}
+      {% for it in _ml['items'] %}
+      {% set _li = loop.index0 %}
+      <div class="fe-footer-loc-row fe-footer-loc-card" data-footer-loc-row data-loc-index="{{ _li }}">
+        <input type="hidden" name="footer_loc_present" value="{{ _li }}">
+
+        {# Top row: icon picker + name + remove button #}
+        <div class="fe-footer-loc-card-head">
+          <div class="fe-footer-loc-icon-cell" data-icon-field>
+            <button type="button" class="icon-picker-trigger fe-footer-loc-icon-trigger"
+                    data-open-icon-picker
+                    data-icon-target="#footer-loc-{{ _li }}-icon"
+                    title="Choose icon">
+              <span class="icon-picker-preview" data-icon-preview>
+                {% if it.icon %}{{ icon(it.icon) }}{% endif %}
+              </span>
+              <span class="icon-picker-trigger-empty" data-icon-empty>{{ icon('image') }}<span>Icon</span></span>
+            </button>
+            <input type="hidden" id="footer-loc-{{ _li }}-icon"
+                   name="footer_loc_{{ _li }}_icon" value="{{ it.icon or '' }}">
+          </div>
+          <label class="fe-footer-loc-field-grow">Name
+            <input type="text" name="footer_loc_{{ _li }}_name" value="{{ it.name or '' }}"
+                   class="fe-footer-loc-name">
+          </label>
+          <button type="button" class="fe-footer-loc-remove" data-footer-loc-remove
+                  title="Remove" aria-label="Remove location">{{ icon('x') }}</button>
+        </div>
+
+        <label>Street
+          <input type="text" name="footer_loc_{{ _li }}_street" value="{{ it.street or '' }}">
+        </label>
+        <div class="loc-csz-row">
+          <label class="loc-csz-city">City
+            <input type="text" name="footer_loc_{{ _li }}_city" value="{{ it.city or '' }}">
+          </label>
+          <label class="loc-csz-state">State
+            <input type="text" name="footer_loc_{{ _li }}_state" value="{{ it.state or '' }}">
+          </label>
+          <label class="loc-csz-zip">ZIP
+            <input type="text" name="footer_loc_{{ _li }}_zip_code" value="{{ it.zip_code or '' }}">
+          </label>
+        </div>
+        <label>Google Maps Link
+          <input type="url" name="footer_loc_{{ _li }}_maps_url" value="{{ it.maps_url or '' }}">
+        </label>
+        <label><span class="field-label-row">Website URL <span class="muted smaller">(optional)</span></span>
+          <input type="url" name="footer_loc_{{ _li }}_website_url" value="{{ it.website_url or '' }}">
+        </label>
+        <label>{% call hrow('Note') %}Shown under the address, as plain text.{% endcall %}
+          <textarea name="footer_loc_{{ _li }}_note" rows="2">{{ it.note or '' }}</textarea>
+        </label>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn btn-sm" data-footer-loc-add>
+      {{ icon('plus') }} <span>Add location</span>
+    </button>
+    <template data-footer-loc-template>
+      <div class="fe-footer-loc-row fe-footer-loc-card" data-footer-loc-row data-loc-index="__LOCIDX__">
+        <input type="hidden" name="footer_loc_present" value="__LOCIDX__">
+        <div class="fe-footer-loc-card-head">
+          <div class="fe-footer-loc-icon-cell" data-icon-field>
+            <button type="button" class="icon-picker-trigger fe-footer-loc-icon-trigger"
+                    data-open-icon-picker
+                    data-icon-target="#footer-loc-__LOCIDX__-icon"
+                    title="Choose icon">
+              <span class="icon-picker-preview" data-icon-preview></span>
+              <span class="icon-picker-trigger-empty" data-icon-empty>{{ icon('image') }}<span>Icon</span></span>
+            </button>
+            <input type="hidden" id="footer-loc-__LOCIDX__-icon"
+                   name="footer_loc___LOCIDX___icon" value="">
+          </div>
+          <label class="fe-footer-loc-field-grow">Name
+            <input type="text" name="footer_loc___LOCIDX___name" value="" class="fe-footer-loc-name">
+          </label>
+          <button type="button" class="fe-footer-loc-remove" data-footer-loc-remove
+                  title="Remove" aria-label="Remove location">{{ icon('x') }}</button>
+        </div>
+        <label>Street
+          <input type="text" name="footer_loc___LOCIDX___street" value="">
+        </label>
+        <div class="loc-csz-row">
+          <label class="loc-csz-city">City
+            <input type="text" name="footer_loc___LOCIDX___city" value="">
+          </label>
+          <label class="loc-csz-state">State
+            <input type="text" name="footer_loc___LOCIDX___state" value="">
+          </label>
+          <label class="loc-csz-zip">ZIP
+            <input type="text" name="footer_loc___LOCIDX___zip_code" value="">
+          </label>
+        </div>
+        <label>Google Maps Link
+          <input type="url" name="footer_loc___LOCIDX___maps_url" value="">
+        </label>
+        <label><span class="field-label-row">Website URL <span class="muted smaller">(optional)</span></span>
+          <input type="url" name="footer_loc___LOCIDX___website_url" value="">
+        </label>
+        <label>{% call hrow('Note') %}Shown under the address, as plain text.{% endcall %}
+          <textarea name="footer_loc___LOCIDX___note" rows="2"></textarea>
+        </label>
+      </div>
+    </template>
+      </div>
+    </div>
+  {% endcall %}{# /fs_part #}
+
+  {# ── Contact section panes (Recovery Blue block content) ── #}
+  {% set _cs = _f.contact_section %}
+  {% call fs_part('contact_section') %}
+    {{ fs_missing('contact_section') }}
+    <div class="ds-group st-group-body fe-footer-editor fe-footer-contact-editor"
+         data-footer-contact-editor data-contact-max="4">
+      <input type="hidden" name="footer_contact_section_present" value="1">
+      <div class="fe-footer-editor-body">
+        <p class="muted smaller">One to four panes side by side. The body accepts Markdown: **bold**, *italic*, [links](https://example.org) and lists.</p>
+        <div class="fe-footer-contact-list" data-footer-contact-list>
+      {% for p in _cs.panes %}
+      {% set _ci = loop.index0 %}
+      <div class="fe-footer-contact-row" data-footer-contact-row data-contact-index="{{ _ci }}">
+        <input type="hidden" name="footer_contact_present" value="{{ _ci }}">
+        <input type="text" name="footer_contact_{{ _ci }}_heading" value="{{ p.heading or '' }}" placeholder="Heading (e.g. Contact Us)">
+        <textarea rows="3" name="footer_contact_{{ _ci }}_body" placeholder="Markdown supported.">{{ p.body or '' }}</textarea>
+        <button type="button" class="fe-footer-contact-remove" data-footer-contact-remove
+                title="Remove" aria-label="Remove pane">{{ icon('x') }}</button>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn btn-sm" data-footer-contact-add>
+      {{ icon('plus') }} <span>Add pane</span>
+    </button>
+    <template data-footer-contact-template>
+      <div class="fe-footer-contact-row" data-footer-contact-row data-contact-index="__CTIDX__">
+        <input type="hidden" name="footer_contact_present" value="__CTIDX__">
+        <input type="text" name="footer_contact___CTIDX___heading" value="" placeholder="Heading">
+        <textarea rows="3" name="footer_contact___CTIDX___body" placeholder="Markdown supported."></textarea>
+        <button type="button" class="fe-footer-contact-remove" data-footer-contact-remove
+                title="Remove" aria-label="Remove pane">{{ icon('x') }}</button>
+      </div>
+    </template>
+      </div>
+    </div>
+  {% endcall %}{# /fs_part #}

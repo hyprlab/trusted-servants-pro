@@ -1,0 +1,85 @@
+{#- Users: fills the Edit user modal from the row it was opened from. -#}
+<script>
+(function initUserEditModal(){
+  // Single modal shared across every row — populated from the row's
+  // data-* attributes on open, submits a normal POST to users_update
+  // (no fetch override). The iframe reloads on the resulting redirect
+  // so the row's text spans + role select pick up the saved values.
+  const modal = document.getElementById('user-edit-modal');
+  if (!modal) return;
+  const form = document.getElementById('user-edit-form');
+  const usernameIn = document.getElementById('user-edit-username');
+  const nameIn = document.getElementById('user-edit-name');
+  const emailIn = document.getElementById('user-edit-email');
+  const phoneIn = document.getElementById('user-edit-phone');
+  const resetIn = document.getElementById('user-edit-reset-allowed');
+  const resetVal = document.getElementById('user-edit-reset-allowed-val');
+  const disabledIn = document.getElementById('user-edit-disabled');
+  const disabledVal = document.getElementById('user-edit-disabled-val');
+  const mfaIn = document.getElementById('user-edit-mfa');
+  const mfaVal = document.getElementById('user-edit-mfa-val');
+  const selfWarn = document.getElementById('user-edit-self-warn');
+  const titleEl = document.getElementById('user-edit-title');
+  const pwRow = document.getElementById('user-edit-pw-row');
+  const pwBtn = document.getElementById('user-edit-pwreset');
+  const ACTION_TEMPLATE = "{{ url_for('auth.users_update', uid=0) }}";
+  const CURRENT_UID = "{{ current_user.id }}";
+
+  // Checkboxes can't post a "0" when unticked, so mirror their state
+  // into companion hidden inputs that always submit. The has_*_present
+  // discriminators on the form proper tell the route to consult these.
+  function syncHidden(){
+    resetVal.value = resetIn.checked ? '1' : '0';
+    disabledVal.value = disabledIn.checked ? '1' : '0';
+    mfaVal.value = mfaIn.checked ? '1' : '0';
+  }
+  resetIn.addEventListener('change', syncHidden);
+  disabledIn.addEventListener('change', syncHidden);
+  mfaIn.addEventListener('change', syncHidden);
+
+  function open(uid){
+    const row = document.querySelector('[data-user-row="' + uid + '"]');
+    if (!row) return;
+    form.action = ACTION_TEMPLATE.replace(/\/0\/update$/, '/' + uid + '/update');
+    usernameIn.value = row.dataset.username || '';
+    nameIn.value = row.dataset.name || '';
+    emailIn.value = row.dataset.email || '';
+    phoneIn.value = row.dataset.phone || '';
+    const roleIn = form.querySelector('input[name="role"][value="' + (row.dataset.role || 'viewer') + '"]')
+      || form.querySelector('input[name="role"][value="viewer"]');
+    if (roleIn) roleIn.checked = true;
+    resetIn.checked = row.dataset.resetAllowed === '1';
+    mfaIn.checked = row.dataset.mfaRequired === '1';
+    const isSelf = String(uid) === String(CURRENT_UID);
+    disabledIn.checked = row.dataset.disabled === '1';
+    disabledIn.disabled = isSelf;
+    selfWarn.hidden = !isSelf;
+    titleEl.textContent = 'Edit ' + (row.dataset.username || 'user');
+    // Reset password needs an email to send to, as in the row's menu.
+    pwRow.hidden = !row.dataset.email;
+    pwBtn.dataset.uid = uid;
+    pwBtn.dataset.username = row.dataset.username || '';
+    pwBtn.dataset.email = row.dataset.email || '';
+    syncHidden();
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => usernameIn.focus(), 50);
+  }
+
+  function close(){
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('.js-user-edit-open').forEach(btn => {
+    btn.addEventListener('click', () => open(btn.dataset.uid));
+  });
+  modal.querySelectorAll('[data-close]').forEach(el =>
+    el.addEventListener('click', close));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('open')) close();
+  });
+})();
+</script>
