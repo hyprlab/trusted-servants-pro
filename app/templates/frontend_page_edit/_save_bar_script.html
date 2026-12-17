@@ -1,0 +1,75 @@
+{#- Page editor: the yellow save bar's Save Draft and Publish buttons for
+   a published page. -#}
+<script>
+// Augment the global yellow save bar (rendered by _frontend_subnav.html)
+// with TWO buttons for published-page editing: "Save Draft" + "Publish".
+// Each flips the form's hidden `save_action` field before triggering the
+// shared save-bar handler in app.js (`feSaveBar` IIFE), which iterates
+// every dirty form on the screen and POSTs each one — so any
+// concurrently-dirty side forms (status pill, layout picker) save in
+// the same round-trip too.
+//
+// The proxy uses a tiny flag (`__tspViaDraft`) so the capture-phase
+// listener on the primary Publish button doesn't reset save_action back
+// to 'publish' when the Save Draft button programmatically clicks it.
+{% if page and page.is_published %}
+(function () {
+  var bar = document.getElementById('fe-save-bar');
+  var primary = document.getElementById('fe-save-bar-btn');
+  var sa = document.getElementById('page-save-action');
+  if (!bar || !primary || !sa) return;
+
+  // Re-label the existing primary button to "Publish" so the action is
+  // unambiguous. The original "Save" text covered both "save settings"
+  // and "save content"; on a draft-capable page only one of those
+  // (publish to live) makes sense for this button.
+  primary.textContent = 'Publish';
+  primary.title = 'Publish these changes to the live page. Clears any pending draft.';
+  primary.classList.add('fe-save-bar-btn-publish');
+
+  // Inject the secondary "Save Draft" button immediately before the
+  // primary one so it reads left-to-right as "Save Draft → Publish".
+  var draft = document.createElement('button');
+  draft.type = 'button';
+  draft.id = 'fe-save-bar-draft-btn';
+  draft.className = 'btn fe-save-bar-btn fe-save-bar-btn-draft';
+  draft.textContent = 'Save Draft';
+  draft.title = 'Save changes as a private draft — the live page stays unchanged until you click Publish.';
+  primary.parentNode.insertBefore(draft, primary);
+
+  draft.addEventListener('click', function () {
+    sa.value = 'draft';
+    bar.__tspViaDraft = true;
+    primary.click();
+  });
+  // Capture phase so this runs before app.js's feSaveBar handler reads
+  // the form's blocks_json (and before our reset would override it).
+  // For draft-proxied clicks the flag short-circuits; user-driven
+  // clicks fall through and reset save_action to 'publish'.
+  primary.addEventListener('click', function () {
+    if (bar.__tspViaDraft) {
+      bar.__tspViaDraft = false;
+      return;
+    }
+    sa.value = 'publish';
+  }, true);
+
+  // Top-level "Publish draft" button — only rendered when a draft is
+  // currently active. The yellow save bar only appears once something
+  // is dirty, so without this button the admin would have to make a
+  // throwaway edit just to expose Publish. Sets save_action and
+  // submits the page form directly (form's own submit listener still
+  // runs editor.serialize() to flush any pending in-modal edits).
+  var publishTop = document.getElementById('page-publish-top-btn');
+  if (publishTop) {
+    var formEl = document.getElementById('page-edit-form');
+    publishTop.addEventListener('click', function () {
+      if (!formEl) return;
+      sa.value = 'publish';
+      if (typeof formEl.requestSubmit === 'function') formEl.requestSubmit();
+      else formEl.submit();
+    });
+  }
+})();
+{% endif %}
+</script>

@@ -1,0 +1,220 @@
+{#- Announcement / event editor, the Event tab's helpers: the address's
+   Google Maps link, the date fields' Today buttons and Ends tracking
+   Starts, and the date/time tag palette. -#}
+{# "Use address" → Google Maps link.
+
+   Builds `https://www.google.com/maps/search/?api=1&query=<address>`,
+   byte-for-byte the URL the public event templates synthesise when
+   `google_maps_url` is empty — so generating and leaving-it-blank agree.
+   Deliberately no geocoding call: that would need a billed API key and
+   per-deploy config, and Maps resolves a plain address string in the
+   search URL on its own. The trade is that we can't tell a good address
+   from a bad one, so the button never claims the address is valid — it
+   surfaces the query it used and offers a preview link to check. #}
+<script>
+(function () {
+  var btn = document.querySelector('[data-maps-url-fill]');
+  var urlInput = document.querySelector('[data-maps-url]');
+  if (!btn || !urlInput) return;
+  var addr = document.querySelector('[data-maps-address]');
+  var venue = document.querySelector('input[name="location_name"]');
+  var help = document.querySelector('[data-maps-url-help]');
+  var helpTimer = null;
+
+  // Address is a textarea: collapse newlines to comma-separated parts so
+  // a multi-line address becomes one clean query, then squash the double
+  // commas that leaves behind when a line already ended in one.
+  function queryText() {
+    var src = (addr && addr.value.trim()) || (venue && venue.value.trim()) || '';
+    return src.replace(/\s*[\r\n]+\s*/g, ', ')
+              .replace(/\s+/g, ' ')
+              .replace(/\s*,(\s*,)+/g, ',')
+              .replace(/^[\s,]+|[\s,]+$/g, '')
+              .trim();
+  }
+
+  function say(msg, tone) {
+    if (!help) return;
+    if (helpTimer) { clearTimeout(helpTimer); helpTimer = null; }
+    // Nothing to say → the line collapses entirely. The standing
+    // explanation lives in the label's help chip now, so this element
+    // is blank unless a click just produced a result.
+    if (msg === null) { help.textContent = ''; help.hidden = true; help.classList.remove('is-warn', 'is-ok'); return; }
+    help.textContent = msg;
+    help.hidden = false;
+    help.classList.toggle('is-warn', tone === 'warn');
+    help.classList.toggle('is-ok', tone === 'ok');
+    helpTimer = setTimeout(function () { say(null); }, 9000);
+  }
+
+  btn.addEventListener('click', function () {
+    var q = queryText();
+    if (!q) {
+      say('Enter an Address (or a Venue / location name) first — there is nothing to build a link from.', 'warn');
+      if (addr) addr.focus();
+      return;
+    }
+    var url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+    var current = urlInput.value.trim();
+    // Only interrupt when we'd destroy a *different* hand-picked URL;
+    // re-clicking after an address edit should just refresh in place.
+    if (current && current !== url &&
+        !window.confirm('Replace the existing Google Maps link?\n\n' + current)) {
+      return;
+    }
+    urlInput.value = url;
+    urlInput.classList.add('is-filled');
+    setTimeout(function () { urlInput.classList.remove('is-filled'); }, 1200);
+    say('Link built from: ' + q + ' — open it to confirm it lands where you expect. Save the post to keep it.', 'ok');
+  });
+})();
+</script>
+
+{# Event date helpers: a "Today" button beside each datetime field jumps
+   the native calendar to the present (sets the value to now and opens the
+   picker), and the Ends field auto-tracks Starts — its min is pinned to
+   the start and it's bumped forward whenever it would land before the
+   start, so an event can't end before it begins. #}
+<script>
+(function () {
+  const form = document.getElementById('post-edit-form');
+  if (!form) return;
+  const startEl = form.querySelector('[data-event-start]');
+  const endEl = form.querySelector('[data-event-end]');
+  const pubEl = form.querySelector('[data-published-at]');
+  const pubSetEl = form.querySelector('[data-published-at-set]');
+
+  // Tell the server whether the admin set Posted on by hand ("1"), so a
+  // draft keeps that date, or with Today ("0"), so it opens at "now".
+  // Today's own event is synthetic (not isTrusted) and doesn't count.
+  if (pubEl && pubSetEl) {
+    ['input', 'change'].forEach(type => pubEl.addEventListener(type, e => {
+      if (e.isTrusted) pubSetEl.value = '1';
+    }));
+  }
+
+  // Current local wall-clock as the datetime-local value (YYYY-MM-DDTHH:MM).
+  function nowLocalValue() {
+    const d = new Date();
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 16);
+  }
+
+  // Keep Ends ≥ Starts: pin the end's min to the start, and pull a blank or
+  // earlier end forward to match the start. (Only when both fields exist.)
+  function syncEnd() {
+    if (!startEl || !endEl) return;
+    if (!startEl.value) { endEl.removeAttribute('min'); return; }
+    endEl.min = startEl.value;
+    if (!endEl.value || endEl.value < startEl.value) endEl.value = startEl.value;
+  }
+  if (startEl) {
+    startEl.addEventListener('change', syncEnd);
+    startEl.addEventListener('input', syncEnd);
+    syncEnd();
+  }
+
+  // Each "Today" button drives the datetime input in its own .dt-field —
+  // works for Starts, Ends, and the Posted-on / schedule field alike.
+  form.querySelectorAll('[data-dt-today]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.preventDefault();   // also stops the wrapping <label> from re-focusing
+      const field = btn.closest('.dt-field');
+      const target = field && field.querySelector('input[type="datetime-local"]');
+      if (!target) return;
+      target.value = nowLocalValue();
+      if (target === pubEl && pubSetEl) pubSetEl.value = '0';
+      // A scripted value fires no event; announce it so the save bar and
+      // the Starts → Ends sync see the change.
+      target.dispatchEvent(new Event('change', { bubbles: true }));
+      target.focus();
+      if (typeof target.showPicker === 'function') {
+        try { target.showPicker(); } catch (_) { /* not all browsers */ }
+      }
+    });
+  });
+})();
+</script>
+
+{# Event date/time tag palette (`_event_tag_palette.html`).
+
+   Two jobs:
+     1. Insert a tag at the caret of whichever Content textarea the
+        admin last had focus in (defaults to the Body).
+     2. Keep each chip's example honest — whenever Starts / Ends
+        changes, re-ask the server for the resolved examples so the
+        formatting rules live only in app/event_tokens.py. #}
+<script>
+(function () {
+  const panel = document.querySelector('[data-event-tags]');
+  const form = document.getElementById('post-edit-form');
+  if (!panel || !form) return;
+
+  const targets = Array.from(form.querySelectorAll('[data-event-tag-target]'));
+  if (!targets.length) return;
+  // Body (the last target) is the default drop point until the admin
+  // clicks into one of the fields.
+  let active = targets[targets.length - 1];
+  targets.forEach(el => el.addEventListener('focus', () => { active = el; }));
+
+  // Insert at the caret, keeping surrounding text spaced sensibly and
+  // leaving the cursor just after the tag.
+  function insert(tag) {
+    const el = active;
+    const start = el.selectionStart === null ? el.value.length : el.selectionStart;
+    const end = el.selectionEnd === null ? start : el.selectionEnd;
+    const before = el.value.slice(0, start);
+    const after = el.value.slice(end);
+    const lead = (before && !/\s$/.test(before)) ? ' ' : '';
+    const trail = (after && !/^[\s.,;:!?)]/.test(after)) ? ' ' : '';
+    const text = lead + tag + trail;
+    el.value = before + text + after;
+    const caret = start + lead.length + tag.length;
+    el.focus();
+    el.setSelectionRange(caret, caret);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  panel.querySelectorAll('[data-event-tag]').forEach(btn => {
+    btn.addEventListener('click', () => insert(btn.dataset.eventTag));
+  });
+
+  // ── Live examples ────────────────────────────────────────────────
+  const startEl = form.querySelector('[data-event-start]');
+  const endEl = form.querySelector('[data-event-end]');
+  const basis = panel.querySelector('[data-event-tags-basis]');
+  const url = {{ url_for('main.post_event_tag_preview')|tojson }};
+  let timer = null;
+
+  function refresh() {
+    const qs = new URLSearchParams({
+      start: (startEl && startEl.value) || '',
+      end: (endEl && endEl.value) || ''
+    });
+    fetch(url + '?' + qs.toString(), { credentials: 'same-origin' })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (!data || !data.examples) return;
+        panel.querySelectorAll('[data-event-tag]').forEach(btn => {
+          const ex = btn.querySelector('[data-tag-example]');
+          if (ex) ex.textContent = data.examples[btn.dataset.eventTag] || '—';
+        });
+        if (basis) {
+          basis.textContent = data.sample ? 'a sample date' : "this event's dates";
+        }
+      })
+      .catch(() => { /* keep the server-rendered examples */ });
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(refresh, 250);
+  }
+  [startEl, endEl].forEach(el => {
+    if (!el) return;
+    el.addEventListener('change', schedule);
+    el.addEventListener('input', schedule);
+  });
+  if (startEl && startEl.value && basis) basis.textContent = "this event's dates";
+})();
+</script>

@@ -1,0 +1,139 @@
+{#- The admin shell's sidebar: the logo, the tool dock (Search,
+   Notifications, Watchtower, Web Frontend), the Dashboard row and the
+   nav, and the account card with the light or dark toggle. -#}
+  <aside class="sidebar">
+    {# The logo stays put at the top. #}
+    {# The fellowship's logo (Settings > Branding > Sidebar Logo), linked
+       to its Link URL; without one, the app's own icon and name. Both are
+       rendered so a save in Branding can swap them in place (app.js). #}
+    {% set _flogo = (site.footer_logo_filename if site else None) %}
+    {% set _furl = (site.footer_logo_url if site else None) or '' %}
+    {% set _fw = (site.footer_logo_width if site else None) or 120 %}
+    <div class="brand">
+      <a class="brand-fellowship" id="sidebar-brand-link"{% if _furl %} href="{{ _furl }}" target="_blank" rel="noopener"{% endif %}{% if not _flogo %} hidden{% endif %}>
+        <img id="sidebar-brand-logo" src="{{ url_for('public.site_footer_logo') if _flogo else '' }}" alt="Logo" style="width: {{ _fw }}px">
+      </a>
+      <span class="brand-app" id="sidebar-brand-app"{% if _flogo %} hidden{% endif %}>
+        <img class="brand-logo" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
+        <span class="brand-name">TS Pro</span>
+      </span>
+    </div>
+    {# The tool dock, pinned under the logo in a card like the account
+       card at the foot: Search, Notifications and Watchtower as icon
+       buttons, then Web Frontend as a pair, its admin and the public
+       site. Each button names itself in a tooltip (.side-dock-tip) shown
+       at once on hover or keyboard focus. Each button's gate matches the
+       legacy link's visibility in app/sidebar.py, so there is exactly
+       one way in to each.
+
+       Web Frontend: only admins (can_edit_frontend) reach its admin, so
+       only they get the pair: the module's admin, and the public site
+       with the live dot (it serves them a preview while the site is
+       off). Everyone else gets just a link to the public site, and only
+       while it is live. Swapped whole by tspSwapPage in app.js. #}
+    {% set _fe_on = site and site.frontend_module_enabled %}
+    {% set _can_fe = _fe_on and current_user.can_edit_frontend() %}
+    {% set _fe_live = _fe_on and site.frontend_enabled %}
+    <div class="side-dock" role="toolbar" aria-label="Tools">
+      {# Opens the floating search; on narrow viewports its script first
+         hides the sidebar overlay so the search isn't covered by it. #}
+      <button type="button" class="icon-btn side-dock-btn" data-open-search aria-label="Search TS Pro">
+        {{ icon('search') }}
+        <span class="side-dock-tip" aria-hidden="true">Search <kbd class="side-item-kbd">⌘K</kbd></span>
+      </button>
+      {# Editors and up: opens the notifications modal, with a live count
+         of uncleared items. #}
+      {% if current_user.can_edit() %}
+      <button type="button" class="icon-btn side-dock-btn" data-open-modal="notifications-modal" data-notifications-trigger aria-label="Notifications">
+        {{ icon('bell') }}
+        <span class="nav-badge sidebar-notif-chip side-dock-pip" data-notif-chip data-live-chip="notifications"
+              {% if not notifications_count %}hidden{% endif %}>{{ notifications_count or 0 }}</span>
+        <span class="side-dock-tip" aria-hidden="true">Notifications</span>
+      </button>
+      {% endif %}
+      {% if current_user.is_admin() %}
+      {#- The pip is the total, colored by the most urgent kind present;
+          the tooltip lists each kind. Every chip always renders (hidden
+          at 0) so the /_live/counts poller can reveal, update and hide
+          it without a reload. data-live-chip-sum lists the keys it sums,
+          most urgent first, each with its color. -#}
+      {%- set _wt_abuse = recovery_contacts_abuse_count or 0 -%}
+      {%- set _wt_pending = pending_access_count or 0 -%}
+      {%- set _wt_locked = locked_accounts_count or 0 -%}
+      {%- set _watchtower_total = _wt_abuse + _wt_pending + _wt_locked -%}
+      {%- set _wt_tone = 'danger' if _wt_abuse else ('warn' if _wt_pending else 'muted') -%}
+      <a class="icon-btn side-dock-btn{% if 'watchtower' in _ep %} is-active{% endif %}" href="{{ url_for('main.watchtower') }}"
+         {% if 'watchtower' in _ep %}aria-current="page"{% endif %} aria-label="Watchtower">
+        {{ icon('shield') }}
+        <span class="nav-badge nav-badge-{{ _wt_tone }} side-dock-pip"
+              data-live-chip-sum="recovery_contacts_abuse:danger pending_access:warn locked_accounts:muted"
+              {% if not _watchtower_total %}hidden{% endif %}>{{ _watchtower_total }}</span>
+        <span class="side-dock-tip" aria-hidden="true">Watchtower
+          <span class="side-item-chips" data-live-chip-group="recovery_contacts_abuse pending_access locked_accounts"
+                {% if not _watchtower_total %}hidden{% endif %}>
+            <span class="nav-badge nav-badge-danger" data-live-chip="recovery_contacts_abuse" {% if not _wt_abuse %}hidden{% endif %}>{{ _wt_abuse }}</span><span class="side-dock-tip-note" data-live-chip-label="recovery_contacts_abuse" {% if not _wt_abuse %}hidden{% endif %}>flagged</span>
+            <span class="nav-badge nav-badge-warn" data-live-chip="pending_access" {% if not _wt_pending %}hidden{% endif %}>{{ _wt_pending }}</span><span class="side-dock-tip-note" data-live-chip-label="pending_access" {% if not _wt_pending %}hidden{% endif %}>pending</span>
+            <span class="nav-badge nav-badge-muted" data-live-chip="locked_accounts" {% if not _wt_locked %}hidden{% endif %}>{{ _wt_locked }}</span><span class="side-dock-tip-note" data-live-chip-label="locked_accounts" {% if not _wt_locked %}hidden{% endif %}>locked</span>
+          </span>
+        </span>
+      </a>
+      {% endif %}
+      {% if _can_fe %}
+      <span class="side-dock-pair">
+        {% set _fe_active = _ep.startswith('main.frontend_') and not _ep.startswith('main.frontend_form_submission') %}
+        <a class="icon-btn side-dock-btn{% if _fe_active %} is-active{% endif %}" href="{{ url_for('main.frontend_dashboard') }}"
+           {% if _fe_active %}aria-current="page"{% endif %} aria-label="Web Frontend Admin">
+          {{ icon('layout-grid') }}
+          <span class="side-dock-tip" aria-hidden="true">Web Frontend Admin</span>
+        </a>
+        <a class="icon-btn side-dock-btn" href="{{ url_for('frontend.index') }}" target="_blank" rel="noopener"
+           aria-label="Open the public site in a new tab ({{ 'live' if _fe_live else 'off, visible only to admins' }})">
+          {{ icon('external-link') }}
+          <span class="side-live-dot side-dock-dot{% if _fe_live %} is-live{% endif %}"></span>
+          <span class="side-dock-tip" aria-hidden="true">{{ 'Public site, live' if _fe_live else 'Public site, off (only admins can see it)' }}</span>
+        </a>
+      </span>
+      {% elif _fe_live %}
+      <a class="icon-btn side-dock-btn" href="{{ url_for('frontend.index') }}" target="_blank" rel="noopener"
+         aria-label="Open the public site in a new tab">
+        {{ icon('globe') }}
+        <span class="side-dock-tip" aria-hidden="true">Public site</span>
+      </a>
+      {% endif %}
+    </div>
+    {# Between the dock and the footer, everything scrolls together: the
+       Dashboard row and the nav (app.js remembers the offset per tab). #}
+    <div class="sidebar-scroll" id="sidebar-scroll">
+    <div class="side-top" role="group" aria-label="TS Pro admin">
+      <a class="side-item{% if _ep == 'main.index' %} is-active{% endif %}" href="{{ url_for('main.index') }}"
+         {% if _ep == 'main.index' %}aria-current="page"{% endif %}>
+        <span class="side-item-icon" aria-hidden="true">{{ icon('home') }}</span>
+        <span class="side-item-label">Dashboard</span>
+      </a>
+    </div>
+    <nav id="sidebar-nav">
+      {% include "_sidebar_nav.html" %}
+    </nav>
+    </div>
+    <div class="sidebar-footer">
+      {{ site_alert_bar('sidebar') }}
+      {# The account, as a card: who is signed in, then light or dark,
+         Settings and Sign out. Settings > Appearance also
+         offers Follow system; Need help? is in the Settings list. #}
+      {% set _who = current_user.name or current_user.username %}
+      <div class="user-card">
+        <div class="user-card-who" title="{{ _who }}{% if current_user.email %} ({{ current_user.email }}){% endif %}">
+          <span class="avatar">{{ _who[:1].upper() }}</span>
+          <span class="user-card-meta">
+            <span class="user-card-name">{{ _who }}</span>
+            <span class="user-card-email">{{ current_user.email or current_user.role.replace('_', ' ')|capitalize }}</span>
+          </span>
+        </div>
+        <button type="button" class="icon-btn user-card-btn" id="theme-toggle" title="Light or dark" aria-label="Switch between light and dark">
+          <span class="theme-icon-light">{{ icon('sun') }}</span><span class="theme-icon-dark">{{ icon('moon') }}</span>
+        </button>
+        <button type="button" class="icon-btn user-card-btn" data-open-modal="settings-modal" title="Settings" aria-label="Settings">{{ icon('settings') }}</button>
+        <a class="icon-btn user-card-btn" href="{{ url_for('auth.logout') }}" title="Sign out" aria-label="Sign out">{{ icon('log-out') }}</a>
+      </div>
+    </div>
+  </aside>

@@ -1,0 +1,44 @@
+{#- The Need help? dialog: replay the tour, and how to reach the Public
+   Information Chair. -#}
+<div class="modal" id="pic-help-modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2>Need Help?</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button>
+    </div>
+    <div class="modal-body">
+      <section class="card data-card dlg-section">
+        <div class="dlg-section-intro">
+          <div class="data-card-head">{{ icon('compass') }}<span>Guided tour</span></div>
+          <p>Replay the TS Pro walkthrough: the sidebar, dashboard, files, and Zoom calendar.</p>
+        </div>
+        <div class="dlg-section-fields help-tour-row">
+          <button type="button" class="btn btn-primary" id="help-tour-btn" data-close>{{ icon('play') }} Take the tour</button>
+        </div>
+      </section>
+      {% if site and (site.pic_name or site.pic_email or site.pic_phone) %}
+      <section class="card data-card dlg-section">
+        <div class="dlg-section-intro">
+          <div class="data-card-head">{{ icon('help-circle') }}<span>{{ site.pic_role_label }}</span></div>
+          <p>Reach out to our {{ site.pic_role_label }} for questions, concerns, or guidance.</p>
+        </div>
+        <div class="dlg-section-fields pic-contact">
+          {% if site.pic_name %}
+          <div class="pic-row"><span class="pic-icon">{{ icon('user') }}</span>{{ site.pic_name }}</div>
+          {% endif %}
+          {% if site.pic_email %}
+          <div class="pic-row"><span class="pic-icon">{{ icon('mail') }}</span><a href="mailto:{{ site.pic_email }}">{{ site.pic_email }}</a></div>
+          {% endif %}
+          {% if site.pic_phone %}
+          <div class="pic-row"><span class="pic-icon">{{ icon('phone') }}</span><a href="tel:{{ site.pic_phone }}">{{ site.pic_phone }}</a></div>
+          {% endif %}
+        </div>
+      </section>
+      {% endif %}
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close>Close</button>
+    </div>
+  </div>
+</div>

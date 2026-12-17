@@ -1,0 +1,109 @@
+{#- Users: the password field's generator, show and copy buttons, and its
+   strength readout. -#}
+<script>
+(function(){
+  const box = document.querySelector('[data-pwgen]');
+  if (!box) return;
+  const form = box.closest('form');
+  const input = box.querySelector('[data-pwgen-input]');
+  const showBtn = box.querySelector('[data-pwgen-show]');
+  const copyBtn = box.querySelector('[data-pwgen-copy]');
+  const genBtn = box.querySelector('[data-pwgen-generate]');
+  const lengthSel = box.querySelector('[data-pwgen-length]');
+  const fill = box.querySelector('[data-pwgen-fill]');
+  const label = box.querySelector('[data-pwgen-label]');
+  const rules = {};
+  box.querySelectorAll('[data-rule]').forEach(li => { rules[li.dataset.rule] = li; });
+  const MIN = {{ pw_min_length }};
+  const SYMBOLS = {{ pw_symbols|tojson }};
+  // Bits per character of the generator's alphabet, for the readout.
+  const GEN_BITS = Math.log2({{ pw_gen_alphabet_size }});
+  // The value last put in the field by Generate, so the label can
+  // tell a generated password (known entropy) from a typed one.
+  let generated = null;
+
+  function setShown(on){
+    input.type = on ? 'text' : 'password';
+    showBtn.textContent = on ? 'Hide' : 'Show';
+    showBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  // Same rules as auth.validate_password_policy; the server still
+  // checks on submit (and also rejects a short list of common weak
+  // passwords, which isn't worth shipping to the browser).
+  function evaluate(){
+    const v = input.value || '';
+    const low = v.toLowerCase();
+    const user = (form.elements.username.value || '').trim().toLowerCase();
+    const local = (form.elements.email.value || '').trim().toLowerCase().split('@')[0];
+    const checks = {
+      length: v.length >= MIN,
+      lower: /[a-z]/.test(v),
+      upper: /[A-Z]/.test(v),
+      digit: /[0-9]/.test(v),
+      symbol: [...v].some(c => SYMBOLS.includes(c)),
+      personal: !!v && !(user && low.includes(user)) && !(local.length >= 4 && low.includes(local)),
+    };
+    Object.keys(checks).forEach(k => rules[k].classList.toggle('is-met', checks[k]));
+    const passed = Object.values(checks).filter(Boolean).length;
+    const total = Object.keys(checks).length;
+    const ok = passed === total;
+    let tier = 'weak';
+    if (ok) tier = v.length >= 16 ? 'strong' : 'good';
+    else if (passed >= total - 1) tier = 'fair';
+    fill.style.width = (v ? Math.round(passed / total * 100) : 0) + '%';
+    fill.dataset.tier = tier;
+    if (!v) label.textContent = 'Generate a password or type one';
+    else if (!ok) label.textContent = 'Doesn’t meet the policy yet';
+    else if (v === generated) label.textContent = 'Strong · ' + v.length + ' random characters, about ' + Math.floor(v.length * GEN_BITS) + ' bits';
+    else label.textContent = tier === 'strong' ? 'Strong' : 'Meets the policy';
+    input.setCustomValidity(v && !ok ? 'This password doesn’t meet the policy yet.' : '');
+  }
+
+  async function generate(){
+    const fd = new FormData();
+    fd.append('csrf_token', {{ csrf_token()|tojson }});
+    fd.append('length', lengthSel.value);
+    fd.append('username', form.elements.username.value || '');
+    fd.append('email', form.elements.email.value || '');
+    genBtn.disabled = true;
+    try {
+      const r = await fetch({{ url_for('auth.users_generate_password')|tojson }}, {
+        method: 'POST', body: fd, credentials: 'same-origin', cache: 'no-store'
+      });
+      if (!r.ok) throw new Error(r.status);
+      const data = await r.json();
+      if (!data.password) throw new Error('empty');
+      generated = data.password;
+      input.value = generated;
+      setShown(true);
+      evaluate();
+    } catch (_) {
+      label.textContent = 'Couldn’t generate a password. Try again.';
+    } finally {
+      genBtn.disabled = false;
+    }
+  }
+
+  genBtn.addEventListener('click', generate);
+  lengthSel.addEventListener('change', () => { if (input.value && input.value === generated) generate(); });
+  showBtn.addEventListener('click', () => setShown(input.type === 'password'));
+  copyBtn.addEventListener('click', async () => {
+    if (!input.value) return;
+    try {
+      await navigator.clipboard.writeText(input.value);
+    } catch (_) {
+      const was = input.type;
+      input.type = 'text'; input.select();
+      document.execCommand && document.execCommand('copy');
+      input.type = was;
+    }
+    copyBtn.textContent = 'Copied';
+    setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
+  });
+  input.addEventListener('input', evaluate);
+  form.elements.username.addEventListener('input', evaluate);
+  form.elements.email.addEventListener('input', evaluate);
+  evaluate();
+})();
+</script>

@@ -2,7 +2,7 @@
    sidebar or dashboard. Every place renders its element, hidden where
    the alert doesn't show, so a save in Settings can swap them in place.
    A closed alert is hidden by the site-alert-closed class on <html>,
-   set before paint in base.html while its version is the one closed.
+   set before paint in base/_first_paint.html while its version is the one closed.
    With details, a click on the bar (or its Details button) opens
    site_alert_modal. #}
 {% macro site_alert_bar(place) %}

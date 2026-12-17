@@ -1,0 +1,129 @@
+{#- Announcement / event editor, Publish tab: when the post goes up and
+   comes down, who sees it, and its URL. -#}
+        {# ── Publish: when it goes up and comes down, who sees it, its URL. #}
+        <div class="st-panel" data-studio-panel="publish">
+          <div class="ds-group st-group-body">
+            <h3 class="ds-group-title">{{ icon('clock') }}Schedule</h3>
+            <label>{% call hrow('Posted on / schedule for') %}Shown wherever the post surfaces; defaults to now. <strong>Set a future date &amp; time and Publish to schedule it</strong> — the post stays hidden until then, then appears automatically.{% endcall %}
+              <span class="dt-field">
+                {# ``posted_prefill`` (set for pending-review submissions and for
+                   drafts not scheduled ahead) wins over the stored value:
+                   submitted posts and duplicates have no published_at,
+                   and their display_posted fallback (UTC created_at) reads
+                   hours ahead of site-local — saving it back would schedule
+                   the post into the future. Prefilling "now at open" means
+                   clicking Post makes it live immediately. #}
+                <input type="datetime-local" name="published_at" data-published-at
+                       value="{% if posted_prefill %}{{ posted_prefill.strftime('%Y-%m-%dT%H:%M') }}{% elif _p and _p.display_posted %}{{ _p.display_posted.strftime('%Y-%m-%dT%H:%M') }}{% endif %}">
+                <button type="button" class="btn btn-sm dt-today" data-dt-today="published" title="Jump to today">Today</button>
+                <input type="hidden" name="published_at_set" value="" data-published-at-set>
+              </span>
+              {# Fall back to ``display_posted`` so legacy rows whose
+                 ``published_at`` is NULL still surface a value here — same
+                 logic the list table uses to render the "Posted on" column.
+                 Saving keeps writing to ``published_at`` so an explicit edit
+                 (or a brand-new post) still stores the admin's chosen value.
+                 A future value gates public visibility (frontend._post_live_clause). #}
+            </label>
+
+            {# Auto-archive — one switch, two possible owners.
+
+               On a pure announcement the admin owns it: flip the toggle, pick
+               a date, and ``_auto_archive_events`` files the post under
+               /archive once that wall-clock moment arrives site-local.
+
+               Tag the post as an Event and the *event* takes over. The sweep's
+               event arm fires unconditionally off ``event_ends_at`` (falling
+               back to ``event_starts_at``), so auto-archiving is no longer
+               optional — the toggle locks on, the readout below spells out the
+               exact moment it will fire, and the hand-set announcement
+               deadline is cleared on save (the locked checkbox is `disabled`,
+               so it never posts and ``post_save`` nulls the column). That
+               keeps the date on screen the only date that can archive this
+               post. The JS at the foot of the page drives all of it. #}
+            {%- set _aa = _p.announcement_auto_archive_at if _p else none -%}
+            <div class="post-announcement-expiry" data-announcement-expiry hidden>
+              <div class="post-toggle-row">
+                <div class="post-toggle-info">
+                  <div class="post-toggle-title">
+                    Auto-archive this post
+                    <span class="post-archive-owner" data-archive-owner hidden>Set by the event</span>
+                    {% call chip('Auto-archive') %}<strong>Off:</strong> the post stays on the public site indefinitely until someone archives it by hand.
+                    <strong>On:</strong> after the chosen date &amp; time it drops out of the live lists and moves to the public <code>/archive</code> — same place an admin-archived post lands. To take it off the public site altogether, set Public visibility to Hidden.
+                    <strong>Tagged as an Event:</strong> the switch locks on and the event's own end date &amp; time decides when — see the readout below.
+                    Drafts are always skipped, however far past the date they are.{% endcall %}
+                  </div>
+                </div>
+                <label class="mode-toggle" data-archive-toggle-wrap>
+                  <input type="checkbox"
+                         name="announcement_auto_archive_enabled"
+                         value="1"
+                         {% if _aa %}checked{% endif %}
+                         data-announcement-expiry-toggle>
+                  <span class="mode-track"><span class="mode-thumb"></span></span>
+                </label>
+              </div>
+              {# Event-owned readout — the resolved archive moment, recomputed
+                 from the Starts / Ends inputs on every keystroke so it always
+                 matches what the sweep would do right now. Revealed by the
+                 Event checkbox; the announcement date field below hides while
+                 it's up so there's only ever one date on screen. #}
+              <div class="post-archive-readout" data-archive-readout hidden>
+                <div class="post-archive-readout-when" data-archive-when></div>
+                <p class="muted small post-archive-readout-note" data-archive-note></p>
+              </div>
+              <div class="post-announcement-expiry-field"
+                   data-announcement-expiry-field
+                   {% if not _aa %}hidden{% endif %}>
+                <label class="post-announcement-expiry-input">
+                  <span class="field-label-row muted smaller">Archive on {% call chip('Archive on') %}Times are in the site timezone{% if site and site.timezone %} ({{ site.timezone }}){% endif %} —
+                    the post drops off the moment that wall-clock time arrives, not at the end of the day.
+                    Drafts are skipped: a draft never auto-archives, no matter how long its deadline has been past.{% endcall %}</span>
+                  <input type="datetime-local"
+                         name="announcement_auto_archive_at"
+                         value="{% if _aa %}{{ _aa.strftime('%Y-%m-%dT%H:%M') }}{% endif %}"
+                         data-announcement-expiry-input>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="ds-group st-group-body">
+            <h3 class="ds-group-title">{{ icon('eye') }}Visibility</h3>
+            {# Public visibility — its own axis, deliberately independent of the
+               draft / archived lifecycle. "Follow the post's status" is the
+               behaviour everything had before this control existed; the other
+               two are explicit overrides the admin can set at any time, on a
+               live post or an archived one. Mirrors
+               ``Post.VISIBILITY_CHOICES`` / ``frontend._post_live_clause``. #}
+            {%- set _vis = _p.visibility if _p else 'auto' -%}
+            <div class="st-field"><span>{% call hrow('Public visibility') %}Separate from Draft / Archived — archiving files a post under <code>/archive</code>, where the public can still read it.
+                <strong>Follow status:</strong> public once it's published and its posted-on time has arrived.
+                <strong>Always public:</strong> stays on the public site even as a draft or scheduled ahead.
+                <strong>Hidden:</strong> off the public site entirely — no listings, no page, no images, no search — until you set it back.
+                Submissions awaiting review stay private either way.{% endcall %}</span>
+              <div class="ds-seg-btns post-vis-seg" role="radiogroup" aria-label="Public visibility">
+                <label title="Public once it's published and its posted-on time has arrived"><input type="radio" name="public_visibility" value="auto" {% if _vis == 'auto' %}checked{% endif %}><span>Follow status</span></label>
+                <label title="Stays on the public site even as a draft or scheduled ahead"><input type="radio" name="public_visibility" value="public" {% if _vis == 'public' %}checked{% endif %}><span>Always public</span></label>
+                <label title="Off the public site entirely until you set it back"><input type="radio" name="public_visibility" value="private" {% if _vis == 'private' %}checked{% endif %}><span>Hidden</span></label>
+              </div>
+            </div>
+          </div>
+          {% if current_user.is_authenticated and current_user.can_edit_frontend() %}
+          <div class="ds-group st-group-body">
+            <h3 class="ds-group-title">{{ icon('globe') }}Web address</h3>
+            <label>{% call hrow('Public URL') %}Leave blank to derive from the title. Lowercase letters, numbers, and hyphens; if the slug is taken we append -2, -3, … on save. One slug serves the event, announcement, and archive URLs.{% endcall %}
+              <div class="slug-input-row">
+                <span class="slug-input-prefix" aria-hidden="true">/event/ · /announcement/ · /archive/</span>
+                <input type="text" name="slug" class="slug-input-field"
+                       value="{{ (_p.slug if (_p and _p.slug) else '') or '' }}"
+                       placeholder="{{ _p.public_slug if _p else 'auto-derived from title' }}"
+                       pattern="[a-z0-9\-]*" maxlength="200">
+              </div>
+            </label>
+            {% if _p %}
+            {% set post = _p %}
+            {% include "_slug_history.html" %}
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
