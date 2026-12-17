@@ -9,7 +9,7 @@ frontend bundle (presentation + page-builder Pages + assets — never
 Stories, users, meetings, or libraries).
 
 Pairing is a single shared secret stored on ``FrontendSyncPeer`` (see
-``models.py``); the same token lives on both installs and authenticates
+``app/models/backups.py``); the same token lives on both installs and authenticates
 traffic in both directions. We send it in the ``X-Frontend-Sync-Token``
 header, mirroring the remote-restore client style in
 ``backup_backends.py``.
