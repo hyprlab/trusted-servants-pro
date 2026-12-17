@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Content-carrying page layout presets.
 
-The presets in ``_seed_page_layouts`` (app/__init__.py) are mostly
+The presets in ``_seed_page_layouts`` (app/setup/seed.py) are mostly
 empty shapes. The ones here ship their copy too: every heading,
 paragraph, list item and button label sits in the block's ``data``,
 which ``_instantiate_preset_entry`` merges onto the blank block when a
