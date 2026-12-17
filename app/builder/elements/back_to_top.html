@@ -1,0 +1,18 @@
+{%- set b = content.button or {} -%}
+{%- set ct = design.container or {} -%}
+{%- set type = b.type if b.type in ['progress', 'icon', 'text'] else 'progress' -%}
+{%- set show = ct.show if ct.show in ['always', 'half', 'near'] else 'always' -%}
+{%- set animation = ct.animation if ct.animation in ['fade', 'zoom', 'slide-up', 'slide-right', 'slide-left'] else 'fade' -%}
+{%- set adv = b.advanced or {} -%}
+<div {{ attrs('hw-back-to-top--' ~ type ~ (' is-sticky' if ct.sticky else '') ~ (' is-preview' if ctx.builder else '')) }} data-show="{{ show }}" data-offset="{{ (adv.scroll_offset or 0)|int(0) }}"{% if adv.scroll_to_selector %} data-target="{{ adv.scroll_to_selector }}"{% endif %}>
+<button type="button" aria-label="Back to top" class="hw-back-to-top__button hw-back-to-top__button--{{ type }} hw-back-to-top__button--show-{{ show }} hw-back-to-top__button--animation-{{ animation }}{% if ct.sticky %} is-sticky{% endif %}{% if ct.hide_at_the_top %} hw-back-to-top__button--autohide{% endif %}">
+{%- if type == 'progress' %}<svg class="hw-back-to-top__progress-svg" width="100%" height="100%" viewBox="-1 -1 102 102" aria-hidden="true"><path class="background" d="M50 1A49 49 0 0 1 50 99A49 49 0 0 1 50 1"/><path class="tracker" d="M50 1A49 49 0 0 1 50 99A49 49 0 0 1 50 1"/></svg>{% endif -%}
+{%- if type == 'icon' or type == 'progress' -%}
+<div class="hw-back-to-top__icon-wrap">{% if b.icon and (b.icon.svg or b.icon.url) %}{{ icon(b.icon) }}{% else %}<svg class="hw-back-to-top__default-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 21 10.5 18.9 12.6 13.5 7.2V22.5H10.5V7.2L5.1 12.6 3 10.5Z"/></svg>{% endif %}</div>
+{%- endif -%}
+{%- if type == 'text' -%}
+{%- if b.icon and (b.icon.svg or b.icon.url) %}<div class="hw-back-to-top__icon-wrap">{{ icon(b.icon) }}</div>{% endif -%}
+<span class="hw-back-to-top__text">{{ b.text or 'Top' }}</span>
+{%- endif -%}
+</button>
+</div>

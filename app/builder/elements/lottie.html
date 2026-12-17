@@ -1,0 +1,9 @@
+{#- In TS Pro a Lottie animation is drawn as the Lottie block was and played by the page's own
+    player (frontend/page.html): on page load, on hover (forward, and back when the pointer
+    leaves) or not at all (its first frame). -#}
+{%- set c = content.content -%}
+{%- set trigger = c.trigger if c.trigger in ['load', 'hover', 'none'] else 'load' -%}
+<figure {{ attrs('block block-lottie') }}>
+<div class="block-lottie-stage" data-lottie-src="{{ c.asset_url or '' }}" data-lottie-loop="{{ '1' if c.loop_animation else '0' }}" data-lottie-autoplay="{{ '0' if trigger == 'none' or c.autoplay is sameas false else '1' }}" data-lottie-speed="{{ c.animation_speed if c.animation_speed is not none else 1 }}" data-lottie-renderer="{{ c.renderer or 'svg' }}" data-lottie-playback="{{ 'hover' if trigger == 'hover' else 'auto' }}" role="img" aria-label="{{ c.alt or 'Lottie animation' }}"></div>
+{%- if ctx.builder and not c.asset_url %}<span class="hw-placeholder">Add a Lottie (.json) file</span>{% endif -%}
+</figure>

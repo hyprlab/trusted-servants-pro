@@ -1,0 +1,1136 @@
+[
+ {
+  "key": "advanced",
+  "label": "Advanced",
+  "type": "section",
+  "ui": "accordion",
+  "children": [
+   {
+    "key": "css",
+    "label": "Custom CSS",
+    "type": "code",
+    "layout": "vertical",
+    "responsive": true,
+    "placeholder": "%%SELECTOR%% {\n  background-color: red; \n}",
+    "lang": "css",
+    "autofill": "%%SELECTOR%% {\n  PLACECURSORHERE\n}"
+   },
+   {
+    "key": "classes",
+    "label": "Classes",
+    "type": "classes",
+    "layout": "vertical"
+   },
+   {
+    "key": "wrapper",
+    "label": "Wrapper",
+    "type": "section",
+    "ui": "popout",
+    "external": true,
+    "children": [
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "section",
+      "ui": "popout",
+      "preset": "background"
+     },
+     {
+      "key": "layout",
+      "label": "Layout",
+      "type": "section",
+      "ui": "popout",
+      "layout": "vertical",
+      "preset": "layout"
+     },
+     {
+      "key": "size",
+      "label": "Size",
+      "type": "section",
+      "ui": "popout",
+      "preset": "size"
+     },
+     {
+      "key": "typography",
+      "label": "Typography",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects_and_align"
+     },
+     {
+      "key": "spacing",
+      "label": "Spacing",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_all"
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders_without_shadows"
+     },
+     {
+      "key": "effects",
+      "label": "Effects",
+      "type": "section",
+      "ui": "popout",
+      "preset": "effects_no_hover"
+     }
+    ]
+   },
+   {
+    "key": "wrapper_hover",
+    "label": "Wrapper Hover",
+    "type": "section",
+    "ui": "popout",
+    "external": true,
+    "children": [
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "section",
+      "ui": "popout",
+      "preset": "background"
+     },
+     {
+      "key": "layout",
+      "label": "Layout",
+      "type": "section",
+      "ui": "popout",
+      "layout": "vertical",
+      "preset": "layout"
+     },
+     {
+      "key": "size",
+      "label": "Size",
+      "type": "section",
+      "ui": "popout",
+      "preset": "size"
+     },
+     {
+      "key": "typography",
+      "label": "Typography",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects_and_align"
+     },
+     {
+      "key": "spacing",
+      "label": "Spacing",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_all"
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders_without_shadows"
+     },
+     {
+      "key": "effects",
+      "label": "Effects",
+      "type": "section",
+      "ui": "popout",
+      "preset": "effects_no_hover"
+     }
+    ]
+   },
+   {
+    "key": "id",
+    "label": "ID",
+    "type": "text",
+    "layout": "vertical",
+    "placeholder": "my-awesome-element"
+   },
+   {
+    "key": "attributes",
+    "label": "Attributes",
+    "type": "repeater",
+    "layout": "vertical",
+    "item_label": "{name}",
+    "default_title": "Attribute",
+    "button_name": "Add attribute",
+    "fields": [
+     {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "layout": "vertical"
+     },
+     {
+      "key": "value",
+      "label": "Value",
+      "type": "text",
+      "layout": "vertical",
+      "dynamic": "string"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "hide_on_breakpoint",
+  "label": "Hide On Breakpoint",
+  "type": "section",
+  "ui": "accordion",
+  "children": [
+   {
+    "key": "hide",
+    "label": "Hide",
+    "type": "breakpoint",
+    "layout": "vertical",
+    "multiple": true
+   },
+   {
+    "key": "builder_preview",
+    "label": "In-Builder Preview",
+    "type": "select",
+    "layout": "vertical",
+    "options": [
+     {
+      "value": "show",
+      "label": "Greyed Out"
+     },
+     {
+      "value": "hide",
+      "label": "Hidden"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "conditions",
+  "label": "Conditions",
+  "type": "section",
+  "ui": "accordion",
+  "children": [
+   {
+    "key": "conditions",
+    "label": "Only Show Element If",
+    "type": "conditions",
+    "layout": "vertical"
+   },
+   {
+    "key": "builder_preview",
+    "label": "In-Builder Preview",
+    "type": "select",
+    "layout": "vertical",
+    "options": [
+     {
+      "value": "show",
+      "label": "Always Show"
+     },
+     {
+      "value": "hide",
+      "label": "Always Hide"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "animations",
+  "label": "Animations",
+  "type": "section",
+  "ui": "accordion",
+  "external": true,
+  "children": [
+   {
+    "key": "scrolling_animation",
+    "label": "Scrolling Animation",
+    "type": "section",
+    "ui": "popout",
+    "external": true,
+    "children": [
+     {
+      "key": "enabled",
+      "label": "Enabled",
+      "type": "toggle"
+     },
+     {
+      "key": "x",
+      "label": "Horizontal Position",
+      "type": "section",
+      "ui": "popout",
+      "if": {
+       "path": "%%CURRENTPATH%%.enabled",
+       "op": "equals",
+       "value": true
+      },
+      "children": [
+       {
+        "key": "start",
+        "label": "Start",
+        "type": "unit",
+        "min": -200,
+        "max": 200,
+        "step": 10
+       },
+       {
+        "key": "middle",
+        "label": "Middle",
+        "type": "unit",
+        "min": -200,
+        "max": 200,
+        "step": 10
+       },
+       {
+        "key": "end",
+        "label": "End",
+        "type": "unit",
+        "min": -200,
+        "max": 200,
+        "step": 10
+       },
+       {
+        "key": "trigger",
+        "label": "Trigger",
+        "type": "slider",
+        "layout": "vertical",
+        "min": 0,
+        "max": 100,
+        "step": 1
+       }
+      ]
+     },
+     {
+      "key": "y",
+      "label": "Vertical Position",
+      "type": "section",
+      "ui": "popout",
+      "if": {
+       "path": "%%CURRENTPATH%%.enabled",
+       "op": "equals",
+       "value": true
+      },
+      "children": [
+       {
+        "key": "start",
+        "label": "Start",
+        "type": "unit",
+        "min": -200,
+        "max": 200,
+        "step": 10
+       },
+       {
+        "key": "middle",
+        "label": "Middle",
+        "type": "unit",
+        "min": -200,
+        "max": 200,
+        "step": 10
+       },
+       {
+        "key": "end",
+        "label": "End",
+        "type": "unit",
+        "min": -200,
+        "max": 200,
+        "step": 10
+       },
+       {
+        "key": "trigger",
+        "label": "Trigger",
+        "type": "slider",
+        "layout": "vertical",
+        "min": 0,
+        "max": 100,
+        "step": 1
+       }
+      ]
+     },
+     {
+      "key": "opacity",
+      "label": "Opacity",
+      "type": "section",
+      "ui": "popout",
+      "if": {
+       "path": "%%CURRENTPATH%%.enabled",
+       "op": "equals",
+       "value": true
+      },
+      "children": [
+       {
+        "key": "start",
+        "label": "Start",
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "step": 0.1
+       },
+       {
+        "key": "middle",
+        "label": "Middle",
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "step": 0.1
+       },
+       {
+        "key": "end",
+        "label": "End",
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "step": 0.1
+       },
+       {
+        "key": "trigger",
+        "label": "Trigger",
+        "type": "slider",
+        "layout": "vertical",
+        "min": 0,
+        "max": 100,
+        "step": 1
+       }
+      ]
+     },
+     {
+      "key": "blur",
+      "label": "Blur",
+      "type": "section",
+      "ui": "popout",
+      "if": {
+       "path": "%%CURRENTPATH%%.enabled",
+       "op": "equals",
+       "value": true
+      },
+      "children": [
+       {
+        "key": "start",
+        "label": "Start",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 10
+       },
+       {
+        "key": "middle",
+        "label": "Middle",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 10
+       },
+       {
+        "key": "end",
+        "label": "End",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 10
+       },
+       {
+        "key": "trigger",
+        "label": "Trigger",
+        "type": "slider",
+        "layout": "vertical",
+        "min": 0,
+        "max": 100,
+        "step": 1
+       }
+      ]
+     },
+     {
+      "key": "rotation",
+      "label": "Rotation",
+      "type": "section",
+      "ui": "popout",
+      "if": {
+       "path": "%%CURRENTPATH%%.enabled",
+       "op": "equals",
+       "value": true
+      },
+      "children": [
+       {
+        "key": "start",
+        "label": "Start",
+        "type": "number",
+        "min": -360,
+        "max": 360
+       },
+       {
+        "key": "middle",
+        "label": "Middle",
+        "type": "number",
+        "min": -360,
+        "max": 360
+       },
+       {
+        "key": "end",
+        "label": "End",
+        "type": "number",
+        "min": -360,
+        "max": 360
+       },
+       {
+        "key": "trigger",
+        "label": "Trigger",
+        "type": "slider",
+        "layout": "vertical",
+        "min": 0,
+        "max": 100,
+        "step": 1
+       }
+      ]
+     },
+     {
+      "key": "scale",
+      "label": "Scale",
+      "type": "section",
+      "ui": "popout",
+      "if": {
+       "path": "%%CURRENTPATH%%.enabled",
+       "op": "equals",
+       "value": true
+      },
+      "children": [
+       {
+        "key": "start",
+        "label": "Start",
+        "type": "number",
+        "min": 0,
+        "max": 5
+       },
+       {
+        "key": "middle",
+        "label": "Middle",
+        "type": "number",
+        "min": 0,
+        "max": 5
+       },
+       {
+        "key": "end",
+        "label": "End",
+        "type": "number",
+        "min": 0,
+        "max": 5
+       },
+       {
+        "key": "trigger",
+        "label": "Trigger",
+        "type": "slider",
+        "layout": "vertical",
+        "min": 0,
+        "max": 100,
+        "step": 1
+       }
+      ]
+     },
+     {
+      "key": "color",
+      "label": "Color",
+      "type": "section",
+      "ui": "popout",
+      "if": {
+       "path": "%%CURRENTPATH%%.enabled",
+       "op": "equals",
+       "value": true
+      },
+      "children": [
+       {
+        "key": "start",
+        "label": "Start",
+        "type": "color"
+       },
+       {
+        "key": "middle",
+        "label": "Middle",
+        "type": "color"
+       },
+       {
+        "key": "end",
+        "label": "End",
+        "type": "color"
+       },
+       {
+        "key": "trigger",
+        "label": "Trigger",
+        "type": "slider",
+        "layout": "vertical",
+        "min": 0,
+        "max": 100,
+        "step": 1
+       }
+      ]
+     },
+     {
+      "key": "background_color",
+      "label": "Background Color",
+      "type": "section",
+      "ui": "popout",
+      "if": {
+       "path": "%%CURRENTPATH%%.enabled",
+       "op": "equals",
+       "value": true
+      },
+      "children": [
+       {
+        "key": "start",
+        "label": "Start",
+        "type": "color"
+       },
+       {
+        "key": "middle",
+        "label": "Middle",
+        "type": "color"
+       },
+       {
+        "key": "end",
+        "label": "End",
+        "type": "color"
+       },
+       {
+        "key": "trigger",
+        "label": "Trigger",
+        "type": "slider",
+        "layout": "vertical",
+        "min": 0,
+        "max": 100,
+        "step": 1
+       }
+      ]
+     },
+     {
+      "key": "advanced",
+      "label": "Advanced",
+      "type": "section",
+      "ui": "popout",
+      "if": {
+       "path": "%%CURRENTPATH%%.enabled",
+       "op": "equals",
+       "value": true
+      },
+      "children": [
+       {
+        "key": "ease",
+        "label": "Ease",
+        "type": "select",
+        "layout": "vertical",
+        "options": [
+         {
+          "value": "linear",
+          "label": "Linear"
+         },
+         {
+          "value": "expo.in",
+          "label": "Expo In"
+         },
+         {
+          "value": "expo.out",
+          "label": "Expo Out"
+         },
+         {
+          "value": "expo.inOut",
+          "label": "Expo InOut"
+         },
+         {
+          "value": "power1.in",
+          "label": "Power1 In"
+         },
+         {
+          "value": "power1.out",
+          "label": "Power1 Out"
+         },
+         {
+          "value": "power1.inOut",
+          "label": "Power1 InOut"
+         },
+         {
+          "value": "power2.in",
+          "label": "Power2 In"
+         },
+         {
+          "value": "power2.out",
+          "label": "Power2 Out"
+         },
+         {
+          "value": "power2.inOut",
+          "label": "Power2 InOut"
+         },
+         {
+          "value": "power3.in",
+          "label": "Power3 In"
+         },
+         {
+          "value": "power3.out",
+          "label": "Power3 Out"
+         },
+         {
+          "value": "power3.inOut",
+          "label": "Power3 InOut"
+         },
+         {
+          "value": "power4.in",
+          "label": "Power4 In"
+         },
+         {
+          "value": "power4.out",
+          "label": "Power4 Out"
+         },
+         {
+          "value": "power4.inOut",
+          "label": "Power4 InOut"
+         },
+         {
+          "value": "back.in",
+          "label": "Back In"
+         },
+         {
+          "value": "back.out",
+          "label": "Back Out"
+         },
+         {
+          "value": "back.inOut",
+          "label": "Back InOut"
+         },
+         {
+          "value": "elastic.in",
+          "label": "Elastic In"
+         },
+         {
+          "value": "elastic.out",
+          "label": "Elastic Out"
+         },
+         {
+          "value": "elastic.inOut",
+          "label": "Elastic InOut"
+         },
+         {
+          "value": "bounce.in",
+          "label": "Bounce In"
+         },
+         {
+          "value": "bounce.out",
+          "label": "Bounce Out"
+         },
+         {
+          "value": "bounce.inOut",
+          "label": "Bounce InOut"
+         }
+        ]
+       },
+       {
+        "key": "scrub",
+        "label": "Scrub",
+        "type": "unit",
+        "layout": "inline",
+        "min": 100,
+        "max": 2000,
+        "step": 100,
+        "units": [
+         "ms",
+         "s"
+        ],
+        "default_unit": "ms"
+       },
+       {
+        "key": "origin",
+        "label": "Transform Origin",
+        "type": "focus_point",
+        "layout": "vertical",
+        "grid_mode": true
+       },
+       {
+        "key": "relative_to",
+        "label": "Relative To",
+        "type": "buttonbar",
+        "layout": "vertical",
+        "options": [
+         {
+          "value": "viewport",
+          "label": "Viewport"
+         },
+         {
+          "value": "page",
+          "label": "Page"
+         },
+         {
+          "value": "custom",
+          "label": "Custom"
+         }
+        ]
+       },
+       {
+        "key": "relative_selector",
+        "label": "Custom Selector",
+        "type": "text",
+        "layout": "vertical",
+        "if": {
+         "path": "%%CURRENTPATH%%.relative_to",
+         "op": "equals",
+         "value": "custom"
+        }
+       },
+       {
+        "key": "disable_at",
+        "label": "Disable At",
+        "type": "breakpoint",
+        "layout": "vertical"
+       },
+       {
+        "key": "debug",
+        "label": "Debug",
+        "type": "toggle"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "entrance_animation",
+    "label": "Entrance Animation",
+    "type": "section",
+    "ui": "popout",
+    "external": true,
+    "children": [
+     {
+      "key": "animation_type",
+      "label": "Animation Type",
+      "type": "select",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "fade",
+        "label": "Fade"
+       },
+       {
+        "value": "slideUp",
+        "label": "Slide Up"
+       },
+       {
+        "value": "slideDown",
+        "label": "Slide Down"
+       },
+       {
+        "value": "slideLeft",
+        "label": "Slide Left"
+       },
+       {
+        "value": "slideRight",
+        "label": "Slide Right"
+       },
+       {
+        "value": "flipUp",
+        "label": "Flip Up"
+       },
+       {
+        "value": "flipDown",
+        "label": "Flip Down"
+       },
+       {
+        "value": "flipLeft",
+        "label": "Flip Left"
+       },
+       {
+        "value": "flipRight",
+        "label": "Flip Right"
+       },
+       {
+        "value": "zoomIn",
+        "label": "Zoom In"
+       },
+       {
+        "value": "zoomOut",
+        "label": "Zoom Out"
+       }
+      ]
+     },
+     {
+      "key": "duration",
+      "label": "Duration",
+      "type": "unit",
+      "if": {
+       "path": "%%CURRENTPATH%%.animation_type",
+       "op": "set"
+      },
+      "min": 0,
+      "max": 3000,
+      "step": 50,
+      "units": [
+       "ms",
+       "s"
+      ]
+     },
+     {
+      "key": "delay",
+      "label": "Delay",
+      "type": "unit",
+      "if": {
+       "path": "%%CURRENTPATH%%.animation_type",
+       "op": "set"
+      },
+      "min": 0,
+      "max": 3000,
+      "step": 50,
+      "units": [
+       "ms",
+       "s"
+      ]
+     },
+     {
+      "key": "advanced",
+      "label": "Advanced",
+      "type": "section",
+      "ui": "popout",
+      "if": {
+       "path": "%%CURRENTPATH%%.animation_type",
+       "op": "set"
+      },
+      "children": [
+       {
+        "key": "distance",
+        "label": "Distance",
+        "type": "unit",
+        "if": {
+         "path": "settings.animations.entrance_animation.animation_type",
+         "op": "in",
+         "value": [
+          "slideUp",
+          "slideDown",
+          "slideLeft",
+          "slideRight",
+          "flipUp",
+          "flipDown",
+          "flipLeft",
+          "flipRight"
+         ]
+        },
+        "min": 0,
+        "max": 300,
+        "step": 1
+       },
+       {
+        "key": "offset",
+        "label": "Offset",
+        "type": "unit",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "units": [
+         "px"
+        ]
+       },
+       {
+        "key": "once",
+        "label": "Animate only once",
+        "type": "toggle"
+       },
+       {
+        "key": "ease",
+        "label": "Ease",
+        "type": "select",
+        "layout": "vertical",
+        "options": [
+         {
+          "value": "linear",
+          "label": "Linear"
+         },
+         {
+          "value": "expo.in",
+          "label": "Expo In"
+         },
+         {
+          "value": "expo.out",
+          "label": "Expo Out"
+         },
+         {
+          "value": "expo.inOut",
+          "label": "Expo InOut"
+         },
+         {
+          "value": "power1.in",
+          "label": "Power1 In"
+         },
+         {
+          "value": "power1.out",
+          "label": "Power1 Out"
+         },
+         {
+          "value": "power1.inOut",
+          "label": "Power1 InOut"
+         },
+         {
+          "value": "power2.in",
+          "label": "Power2 In"
+         },
+         {
+          "value": "power2.out",
+          "label": "Power2 Out"
+         },
+         {
+          "value": "power2.inOut",
+          "label": "Power2 InOut"
+         },
+         {
+          "value": "power3.in",
+          "label": "Power3 In"
+         },
+         {
+          "value": "power3.out",
+          "label": "Power3 Out"
+         },
+         {
+          "value": "power3.inOut",
+          "label": "Power3 InOut"
+         },
+         {
+          "value": "power4.in",
+          "label": "Power4 In"
+         },
+         {
+          "value": "power4.out",
+          "label": "Power4 Out"
+         },
+         {
+          "value": "power4.inOut",
+          "label": "Power4 InOut"
+         },
+         {
+          "value": "back.in",
+          "label": "Back In"
+         },
+         {
+          "value": "back.out",
+          "label": "Back Out"
+         },
+         {
+          "value": "back.inOut",
+          "label": "Back InOut"
+         },
+         {
+          "value": "elastic.in",
+          "label": "Elastic In"
+         },
+         {
+          "value": "elastic.out",
+          "label": "Elastic Out"
+         },
+         {
+          "value": "elastic.inOut",
+          "label": "Elastic InOut"
+         },
+         {
+          "value": "bounce.in",
+          "label": "Bounce In"
+         },
+         {
+          "value": "bounce.out",
+          "label": "Bounce Out"
+         },
+         {
+          "value": "bounce.inOut",
+          "label": "Bounce InOut"
+         }
+        ]
+       },
+       {
+        "key": "disable_at",
+        "label": "Disable At",
+        "type": "breakpoint",
+        "layout": "vertical"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "sticky",
+    "label": "Sticky",
+    "type": "section",
+    "ui": "popout",
+    "external": true,
+    "children": [
+     {
+      "key": "position",
+      "label": "Position",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "top",
+        "label": "Top"
+       },
+       {
+        "value": "center",
+        "label": "Center"
+       },
+       {
+        "value": "bottom",
+        "label": "Bottom"
+       }
+      ]
+     },
+     {
+      "key": "offset",
+      "label": "Offset",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": {
+       "path": "%%CURRENTPATH%%.position",
+       "op": "set"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "multiple": true
+     },
+     {
+      "key": "relative_to",
+      "label": "Relative To",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "if": {
+       "path": "%%CURRENTPATH%%.position",
+       "op": "set"
+      },
+      "options": [
+       {
+        "value": "parent",
+        "label": "Parent"
+       },
+       {
+        "value": "viewport",
+        "label": "Viewport"
+       },
+       {
+        "value": "custom",
+        "label": "Custom"
+       }
+      ]
+     },
+     {
+      "key": "relative_selector",
+      "label": "Custom Selector",
+      "type": "text",
+      "layout": "vertical",
+      "if": {
+       "path": "%%CURRENTPATH%%.relative_to",
+       "op": "equals",
+       "value": "custom"
+      }
+     },
+     {
+      "key": "disable_at",
+      "label": "Disable At",
+      "type": "breakpoint",
+      "layout": "vertical",
+      "if": {
+       "path": "%%CURRENTPATH%%.position",
+       "op": "set"
+      }
+     }
+    ]
+   }
+  ]
+ }
+]

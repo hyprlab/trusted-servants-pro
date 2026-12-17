@@ -131,53 +131,6 @@ FOOTER_PREBUILT_BLOCKS = {
 }
 _FOOTER_PREBUILT_PREVIEWS = {k: [{"type": t} for t in v] for k, v in FOOTER_PREBUILT_BLOCKS.items()}
 
-# A prebuilt's arrangement as custom-layout rows, the starting point when
-# the admin asks to customize it. An approximation: the prebuilt files
-# add their own alignment and spacing, which the custom renderer doesn't.
-def _r(*cols):
-    return {"type": "row", "cols": len(cols), "columns": [[{"type": t} for t in c] for c in cols]}
-
-
-FOOTER_PREBUILT_ROWS = {
-    "classic": [_r(["brand"], ["link_columns"], ["copyright"]), _r(["secondary_nav"], ["social_row"])],
-    "minimal": [_r(["copyright"], ["secondary_nav"])],
-    "stacked": [_r(["brand"]), _r(["link_columns"]), _r(["social_row"]), _r(["secondary_nav"]), _r(["copyright"])],
-    "mega":    [_r(["brand", "social_row"], ["link_columns"]), _r(["copyright"], ["secondary_nav"])],
-}
-
-
-# Drag-drop palette for the structure-layout builder when building a
-# *footer* layout. Each entry surfaces in the builder's library column;
-# admins drag them onto the canvas. Render-side, each block type maps to
-# a partial under frontend/footers/blocks/.
-FOOTER_BLOCK_CATALOG = [
-    {"key": "brand",         "name": "Brand",          "icon": "star",
-     "desc": "Logo + site name + tagline. Reads from the Brand block on the Footer admin."},
-    {"key": "link_columns",  "name": "Link columns",   "icon": "layout-grid",
-     "desc": "All admin-defined link columns rendered as a responsive grid."},
-    {"key": "social_row",    "name": "Social icons",   "icon": "share-2",
-     "desc": "The admin's social icon row (instagram, facebook, etc.)."},
-    {"key": "secondary_nav", "name": "Secondary nav",  "icon": "list",
-     "desc": "Inline links — privacy, terms, cookies, etc."},
-    {"key": "copyright",     "name": "Copyright",      "icon": "copyright",
-     "desc": "The copyright line. {year} / {site_name} placeholders supported."},
-    {"key": "meeting_locations", "name": "Meeting locations", "icon": "map-pin",
-     "desc": "Card grid of physical meeting addresses. Heading + list editable on the Footer admin."},
-    {"key": "contact_section", "name": "Contact section",   "icon": "mail",
-     "desc": "1-4 panes side-by-side, each with a heading + Markdown body."},
-    {"key": "divider",       "name": "Divider",        "icon": "minus",
-     "desc": "Thin horizontal hairline separator between sections."},
-    {"key": "spacer",        "name": "Spacer",         "icon": "move-vertical",
-     "desc": "Vertical breathing room between adjacent blocks."},
-    {"key": "powered_by",    "name": "Powered by",     "icon": "github",
-     "desc": "Static \"Powered by Trusted Servants Pro\" attribution linking to gettspro.com."},
-    {"key": "admin_login",   "name": "Admin login",    "icon": "log-in",
-     "desc": "Pill-style link to the admin sign-in page. Authenticated users get redirected straight to the dashboard."},
-    {"key": "privacy_links", "name": "Privacy & cookies", "icon": "shield",
-     "desc": "Privacy policy link + a \"Cookie settings\" button that re-prompts the cookie banner. Both pieces appear only when the matching feature is configured under Web Frontend → Privacy & cookies."},
-]
-
-
 def all_footer_layouts():
     """Return a unified list of footer layouts for the picker: hardcoded
     FOOTER_TEMPLATES prebuilts wrapped to look like CustomLayout rows,
@@ -1614,14 +1567,14 @@ def _render_page(page, site, *, sections=None, preview=False, unsaved=False):
     template shows the preview banner. Page-level settings (background,
     layout, SEO) always come from the saved row.
     """
-    import json as _json
-    if sections is None:
-        sections = []
-        if page.blocks_json:
-            try:
-                sections = _json.loads(page.blocks_json)
-            except (ValueError, TypeError):
-                sections = []
+    from .builder.legacy import View, load as _load_tree
+    # The content is a tree of elements, or the list of sections pages
+    # were saved as before the builder (app/builder/legacy.py); either
+    # way `sections` is the old list, which the heading anchors, the
+    # meetings and events data and the Lottie check below walk, and
+    # `page_view` renders it (app/builder/ts_render.py).
+    page_view = View(_load_tree(page.blocks_json if sections is None else sections))
+    sections = page_view.sections
     toc_items = _collect_page_headings(sections)
     has_lottie = _sections_have_block_type(sections, "lottie")
     # Per-block data hydration (meetings / events) keyed by block id, so
@@ -1651,7 +1604,7 @@ def _render_page(page, site, *, sections=None, preview=False, unsaved=False):
                   image_url=(url_for("public.public_page_og_image", page_id=page.id, _external=True)
                              if page.og_image_filename else None))
     return render_template("frontend/page.html", page=page,
-                           sections=sections, toc_items=toc_items,
+                           sections=sections, page_view=page_view, toc_items=toc_items,
                            has_lottie=has_lottie,
                            pp_meetings_groups_by_id=pp_meetings_groups_by_id,
                            pp_events_list_by_id=pp_events_list_by_id,
@@ -1693,7 +1646,7 @@ def index():
         # the public root still serves something — the admin sees a
         # "no homepage" banner and is directed at the Pages admin.
         return render_template("frontend/page.html",
-                               page=None, sections=[],
+                               page=None, sections=[], page_view=None,
                                toc_items=[], has_lottie=False,
                                pp_meetings_groups_by_id={},
                                pp_events_list_by_id={},
@@ -6079,7 +6032,7 @@ def page_preview(page_id):
             import json as _json
             try:
                 parsed = _json.loads(raw)
-                if isinstance(parsed, list):
+                if isinstance(parsed, list) or (isinstance(parsed, dict) and parsed.get("type") == "root"):
                     sections = parsed
             except (ValueError, TypeError):
                 sections = None
@@ -6120,15 +6073,18 @@ def _sections_have_block_type(sections, block_type):
     Used by the page route to decide whether to load the Lottie player
     (and any future block type that needs a one-off vendor script).
     """
+    # A builder element stands in the list as "hw:<type>" (builder/legacy.py);
+    # Lottie is one of those now.
+    types = {block_type, "hw:" + block_type}
+
     def _walk(blocks):
         for b in (blocks or []):
             if not isinstance(b, dict):
                 continue
-            if b.get("type") == block_type:
+            if b.get("type") in types:
                 return True
-            if b.get("type") == "container":
-                if _walk((b.get("data") or {}).get("blocks") or []):
-                    return True
+            if _walk((b.get("data") or {}).get("blocks") or []):
+                return True
         return False
     for sec in (sections or []):
         if isinstance(sec, dict):
@@ -6154,6 +6110,7 @@ def _collect_page_headings(sections):
     listed here because we no longer auto-render them as headings, and
     the admin can drop a Heading block at the top of a section if they
     want it in the TOC."""
+    import html as _html
     import re as _re
     out = []
     seen = {}
@@ -6177,6 +6134,22 @@ def _collect_page_headings(sections):
                 continue
             t = b.get("type")
             d = b.get("data") or {}
+            if t == "hw:heading":
+                # The builder's Heading (builder/legacy.py): its text is HTML
+                # and its level is its tag.
+                c = ((d.get("props") or {}).get("content") or {}).get("content") or {}
+                tag = str(c.get("tags") or "h2")
+                if tag not in ("h1", "h2", "h3", "h4", "h5", "h6"):
+                    continue
+                text = _html.unescape(_re.sub(r"<[^>]*>", "", str(c.get("text") or ""))).strip()
+                if not text:
+                    continue
+                lvl = max(2, min(int(tag[1]), 6))
+                anchor = _slug(text)
+                d["_anchor"] = anchor
+                b["data"] = d
+                out.append({"level": lvl, "text": text, "anchor": anchor})
+                continue
             if t == "heading":
                 text = (d.get("text") or "").strip()
                 if not text:
@@ -6191,7 +6164,7 @@ def _collect_page_headings(sections):
                 d["_anchor"] = anchor
                 b["data"] = d
                 out.append({"level": lvl, "text": text, "anchor": anchor})
-            elif t == "container":
+            elif isinstance(d.get("blocks"), list):
                 _walk(d.get("blocks") or [])
 
     for sec in sections:

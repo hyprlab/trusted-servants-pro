@@ -1,0 +1,67 @@
+{% import "_imagery.html" as im with context %}
+{% import "_gallery_tabs.html" as gt with context %}
+{% import "_gallery_slider.html" as gs with context %}
+{%- set c = content.content -%}
+{%- set lay = design.layout -%}
+{%- set kind = lay.type or 'grid' -%}
+{%- set isSlider = kind == 'slider' -%}
+{%- set multiple = c.type == 'multiple' -%}
+{%- set mode = 'gallery-slider' if isSlider else ('default' if kind == 'grid' and not multiple else 'isotope') -%}
+{%- set galleries = (c.galleries or []) if multiple else [{"images": c.images or []}] -%}
+{%- set linkType = c.link or 'none' -%}
+{%- set linkEnabled = linkType == 'lightbox' or linkType == 'custom_url' or linkType == 'media_file' -%}
+{%- set showCaptions = design.captions.show_captions or 'never' -%}
+{%- set animation = (design.captions.animation or 'fade') if showCaptions == 'on_hover' else 'none' -%}
+{%- set sliderRatio = 'custom' if lay.slider_images and lay.slider_images.aspect_ratio == '0' else 'ratio' -%}
+{%- set isEmpty = (not multiple and not (c.images or [])|length) or (multiple and not galleries|length) -%}
+{%- set classes = 'hw-gallery__items hw-gallery--' ~ mode ~ ' hw-gallery--' ~ kind ~ ' hw-gallery--' ~ (c.type or 'single') ~ ' hw-gallery--' ~ linkType ~ ((' hw-gallery--' ~ design.images.hover_animation) if design.images and design.images.hover_animation else '') ~ ' hw-gallery--caption-' ~ (design.captions.position or 'bottom') ~ ' hw-gallery--caption-' ~ animation ~ ' hw-gallery--' ~ sliderRatio ~ (' hw-gallery--empty' if isEmpty else '') ~ (' swiper-wrapper' if isSlider else '') -%}
+{%- set galleryData = {"type": kind, "mode": c.type or 'single'} -%}
+{%- set lb = design.lightbox or {} -%}
+{%- set lbOptions = {"thumbnails": lb.thumbnails and true or false, "animated_thumbnails": lb.animated_thumbnails and true or false, "autoplay": lb.autoplay and true or false, "speed": lb.speed or 3000, "show_download_button": lb.show_download_button and true or false, "disable_autoplay_on_first_video": lb.disable_autoplay_on_first_video and true or false} -%}
+{%- set sliderData = {"settings": lay.slider.settings if lay.slider and lay.slider.settings else {}, "pagination": lay.slider.pagination if lay.slider and lay.slider.pagination else {} } -%}
+<div {{ attrs() }}{% if linkType == 'lightbox' %} data-hw-lightbox-options="{{ json(lbOptions) }}"{% endif %} data-hw-gallery="{{ json(galleryData) }}">
+{%- if multiple and not isEmpty %}
+<div class="hw-gallery__filter-wrap">
+<div class="hw-gallery__filter">{{ gt.tabsHtml(el.cls, galleries, design.filter_bar, c.filter_bar and c.filter_bar.all_filter, c.filter_bar.all_label if c.filter_bar else '') }}</div>
+{%- endif %}
+{%- if isSlider %}
+<div class="hw-gallery__swiper" data-hw-swiper="{{ json(sliderData) }}"><div class="swiper">
+{%- endif %}
+<div class="{{ classes }}">
+{%- for gallery in galleries %}
+{%- set gi = loop.index %}
+{%- for item in gallery.images %}
+{%- set isVideo = item.type == 'video' -%}
+{%- set src = img(item.image) -%}
+{%- set mediaUrl = (im.videoHref(item.video)|trim) if isVideo else src -%}
+{%- set url = link(item.custom_url) if linkType == 'custom_url' else mediaUrl -%}
+{%- if (isVideo and item.video and item.video.url) or (not isVideo and src) or ctx.builder %}
+{%- set tag = 'a' if linkEnabled else 'div' -%}
+<{{ tag }} class="hw-gallery__item hw-gallery__item--{{ 'video' if isVideo else 'image' }} hw-gallery__item--single{{ ' swiper-slide' if isSlider else '' }}"{% if linkEnabled %} href="{{ url or '#' }}"{% if linkType == 'custom_url' and url and c.new_tab %} target="_blank" rel="noopener"{% endif %}{% if linkType == 'lightbox' %} data-hw-lightbox="{{ el.cls }}"{% if isVideo %} data-hw-lightbox-type="video"{% endif %}{% if item.caption %} data-caption="{{ item.caption }}"{% endif %}{% endif %}{% endif %} data-category="{{ gi }}"{% if kind == 'justified' %} style="--w:{{ (item.image.width if not isVideo and item.image and item.image.width else 16)|int(16) }};--h:{{ (item.image.height if not isVideo and item.image and item.image.height else 9)|int(9) }}"{% endif %}>
+<figure class="hw-gallery__figure">
+{%- if isVideo -%}
+{{ im.video(item.video, c.lazy_load) }}
+{%- elif src -%}
+{{ im.image(item.image, '', c.lazy_load) }}
+{%- else -%}
+<span class="hw-image-object hw-placeholder">Choose an image</span>
+{%- endif -%}
+{%- if showCaptions != 'never' and item.caption %}<figcaption class="hw-gallery__caption">{{ item.caption }}</figcaption>{% endif -%}
+</figure>
+</{{ tag }}>
+{%- endif %}
+{%- endfor %}
+{%- endfor %}
+</div>
+{%- if isSlider %}
+</div>
+{{ gs.arrowsAndPagination(lay.slider) }}
+</div>
+{%- endif %}
+{%- if multiple and not isEmpty %}
+</div>
+{%- endif %}
+{%- if isEmpty and ctx.builder %}
+<div class="hw-placeholder hw-gallery__none">No media selected.</div>
+{%- endif %}
+</div>

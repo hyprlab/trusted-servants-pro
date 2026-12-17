@@ -1,0 +1,27 @@
+/* Flip box: two faces back to back that turn over on hover, focus or tap.
+   In the builder (is-preview) only a click turns it, so the back can be edited. */
+.hw-flip-box { perspective: 1200px; min-width: 0; }
+.hw-flip-box:focus { outline: none; }
+.hw-flip-box:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.hw-flip-box__inner { position: relative; height: 320px; transform-style: preserve-3d;
+  transition: transform var(--hw-flip-speed, 600ms) cubic-bezier(.4, .2, .2, 1); }
+.hw-flip-box__face { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.hw-flip-box--right .hw-flip-box__back, .hw-flip-box--left .hw-flip-box__back { transform: rotateY(180deg); }
+.hw-flip-box--up .hw-flip-box__back, .hw-flip-box--down .hw-flip-box__back { transform: rotateX(180deg); }
+.hw-flip-box__button { display: inline-flex; align-items: center; text-decoration: none; }
+.hw-flip-box--right.is-flipped > .hw-flip-box__inner,
+.hw-flip-box--right:not(.is-preview):is(:focus-visible, :has(:focus-visible)) > .hw-flip-box__inner { transform: rotateY(180deg); }
+.hw-flip-box--left.is-flipped > .hw-flip-box__inner,
+.hw-flip-box--left:not(.is-preview):is(:focus-visible, :has(:focus-visible)) > .hw-flip-box__inner { transform: rotateY(-180deg); }
+.hw-flip-box--up.is-flipped > .hw-flip-box__inner,
+.hw-flip-box--up:not(.is-preview):is(:focus-visible, :has(:focus-visible)) > .hw-flip-box__inner { transform: rotateX(180deg); }
+.hw-flip-box--down.is-flipped > .hw-flip-box__inner,
+.hw-flip-box--down:not(.is-preview):is(:focus-visible, :has(:focus-visible)) > .hw-flip-box__inner { transform: rotateX(-180deg); }
+@media (hover: hover) {
+  .hw-flip-box--right:not(.is-preview):hover > .hw-flip-box__inner { transform: rotateY(180deg); }
+  .hw-flip-box--left:not(.is-preview):hover > .hw-flip-box__inner { transform: rotateY(-180deg); }
+  .hw-flip-box--up:not(.is-preview):hover > .hw-flip-box__inner { transform: rotateX(180deg); }
+  .hw-flip-box--down:not(.is-preview):hover > .hw-flip-box__inner { transform: rotateX(-180deg); }
+}
+@media (prefers-reduced-motion: reduce) { .hw-flip-box__inner { transition: none; } }

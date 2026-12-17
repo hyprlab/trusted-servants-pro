@@ -1,0 +1,14 @@
+{% import "_panel" as panel %}
+{% set tc = design.text_colors or {} %}
+%%SELECTOR%% .hw-tabs__panel-content {
+{{ macros.simpleLayout(design.layout, breakpoint) }}
+{% if design.container %}
+{{ macros.backgroundColor(design.container.background) }}
+{{ macros.spacing_padding_all(design.container.padding) }}
+{{ macros.borders(design.container.borders) }}
+{% endif %}
+color: {{ color(tc.text) }};
+--hw-color-brand: {{ color(tc.brand) }};
+}
+{{ panel.layoutV2(design.layout_v2, breakpoint, isBaseBreakpoint, '%%SELECTOR%% .hw-tabs__panel-content') }}
+{{ panel.textColors(tc, '%%SELECTOR%% .hw-tabs__panel') }}

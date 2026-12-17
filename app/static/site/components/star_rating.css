@@ -1,0 +1,6 @@
+/* Star Rating: Breakdance's base layout and default star look (default.css); the element's settings override them. */
+.hw-star-rating { max-width: 100%; width: max-content; display: flex; flex-direction: row; align-items: center; gap: 12px; }
+.hw-star-rating > svg { position: absolute; }
+.hw-star-rating .hw-star-rating__wrapper { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; gap: 4px; }
+.hw-star-rating .hw-star-rating__wrapper svg { width: 32px; height: 32px; fill: orange; }
+.hw-star-rating .hw-star-rating__label { font-weight: 400; line-height: 1.2; font-size: 20px; }

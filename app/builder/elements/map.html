@@ -1,0 +1,28 @@
+{%- macro deg(u) -%}{{ '-' if u < 0 else '' }}{{ (u|abs) // 100000 }}.{{ (((u|abs) % 100000) + 100000)|string|replace('1', '', 1) }}{%- endmacro -%}
+{%- set c = content.content -%}
+{%- set z0 = (c.zoom if c.zoom or c.zoom == 0 else 14)|int(14) -%}
+{%- set title = c.title or 'Map' -%}
+{%- if c.provider == 'osm' -%}
+{%- set z = 1 if z0 < 1 else (20 if z0 > 20 else z0) -%}
+{%- set spans = [42187500, 21093750, 10546875, 5273438, 2636719, 1318359, 659180, 329590, 164795, 82397, 41199, 20599, 10300, 5150, 2575, 1287, 644, 322, 161, 80, 40] -%}
+{%- set lon = ((c.longitude or 0)|float * 100000)|round|int -%}
+{%- set lat = ((c.latitude or 0)|float * 100000)|round|int -%}
+{%- set dx = spans[z] -%}
+{%- set dy = dx // 2 -%}
+{%- set x1 = -18000000 if lon - dx < -18000000 else lon - dx -%}
+{%- set x2 = 18000000 if lon + dx > 18000000 else lon + dx -%}
+{%- set y1 = -8500000 if lat - dy < -8500000 else lat - dy -%}
+{%- set y2 = 8500000 if lat + dy > 8500000 else lat + dy -%}
+{%- set src = 'https://www.openstreetmap.org/export/embed.html?bbox=' ~ deg(x1) ~ '%2C' ~ deg(y1) ~ '%2C' ~ deg(x2) ~ '%2C' ~ deg(y2) ~ '&layer=mapnik' ~ (('&marker=' ~ deg(lat) ~ '%2C' ~ deg(lon)) if c.marker else '') -%}
+{%- else -%}
+{%- set z = 0 if z0 < 0 else (21 if z0 > 21 else z0) -%}
+{%- set q = (c.address or '')|replace('\r', '')|replace('\n', ' ')|trim|replace('%', '%25')|replace('&', '%26')|replace('#', '%23')|replace('+', '%2B')|replace('?', '%3F')|replace(',', '%2C')|replace(' ', '+') -%}
+{%- set src = ('https://maps.google.com/maps?q=' ~ q ~ '&t=m&z=' ~ z ~ '&output=embed&iwloc=near') if q else '' -%}
+{%- endif -%}
+<div {{ attrs() }}>
+{%- if src -%}
+<iframe width="100%" height="100%" src="{{ src }}" title="{{ title }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+{%- elif ctx.builder -%}
+<span class="hw-placeholder">Add an address</span>
+{%- endif -%}
+</div>

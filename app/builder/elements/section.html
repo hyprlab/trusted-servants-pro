@@ -1,0 +1,13 @@
+{% import "_background.html" as bg with context %}
+{%- set tag = settings.advanced.tag or 'section' -%}
+<{{ tag }} {{ attrs() }}{{ bg.lazyAttr(design.background) }}>
+{{- bg.fancyBackgroundHtml(design.background) -}}
+{%- for divider in design.dividers.shape_dividers_section.dividers -%}
+<div class="hw-shape-divider hw-shape-divider--{{ loop.index }}"><span class="hw-shape-divider__shape">
+{%- if divider.shape == 'custom' and divider.custom_shape -%}{{ rich(divider.custom_shape) }}
+{%- else -%}<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320" preserveAspectRatio="none">{% if divider.shape != 'custom' %}{{ rich(divider.shape) }}{% endif %}</svg>
+{%- endif -%}
+</span></div>
+{%- endfor -%}
+<div class="hw-section__inner">{{ children }}</div>
+</{{ tag }}>

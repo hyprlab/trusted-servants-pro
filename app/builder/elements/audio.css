@@ -1,0 +1,11 @@
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+width: {{ unit(design.player.width) }};
+}
+%%SELECTOR%% audio {
+color-scheme: {{ design.player.color_scheme }};
+}
+%%SELECTOR%% .hw-audio__title {
+{{ macros.typography(design.title.typography) }}
+margin-bottom: {{ unit(design.title.space_after) }};
+}

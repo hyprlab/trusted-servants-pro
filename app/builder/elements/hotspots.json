@@ -1,0 +1,66 @@
+{
+ "controls": {
+  "content": [
+   {"key": "image", "label": "Image", "type": "section", "layout": "vertical", "children": [
+    {"key": "image", "label": "Image", "type": "media", "layout": "vertical", "dynamic": "image_url"},
+    {"key": "alt", "label": "Alt", "type": "text", "layout": "vertical", "dynamic": "string",
+     "if": {"path": "content.image.image", "op": "set"}},
+    {"key": "lazy_load", "label": "Lazy Load", "type": "toggle", "layout": "inline",
+     "if": {"path": "content.image.image", "op": "set"}}
+   ]},
+   {"key": "hotspots", "label": "Hotspots", "type": "section", "layout": "vertical", "children": [
+    {"key": "points", "label": "Hotspots", "type": "repeater", "layout": "vertical", "item_label": "{title}",
+     "default_title": "Hotspot", "button_name": "Add Hotspot", "fields": [
+      {"key": "position", "label": "Position", "type": "focus_point", "layout": "vertical"},
+      {"key": "title", "label": "Title", "type": "text", "layout": "vertical", "dynamic": "string"},
+      {"key": "text", "label": "Text", "type": "text", "layout": "vertical", "multiline": true, "dynamic": "string"}
+     ]}
+   ]},
+   {"key": "settings", "label": "Settings", "type": "section", "layout": "vertical", "children": [
+    {"key": "icon", "label": "Icon", "type": "icon", "layout": "vertical"},
+    {"key": "trigger", "label": "Trigger", "type": "buttonbar", "layout": "inline",
+     "options": [{"value": "hover", "label": "Hover"}, {"value": "click", "label": "Click"}]},
+    {"key": "placement", "label": "Placement", "type": "select", "layout": "inline",
+     "options": [{"value": "top", "label": "Top"}, {"value": "bottom", "label": "Bottom"},
+                 {"value": "left", "label": "Left"}, {"value": "right", "label": "Right"}]},
+    {"key": "pulse", "label": "Pulse", "type": "toggle", "layout": "inline"}
+   ]}
+  ],
+  "design": [
+   {"key": "image", "label": "Image", "type": "section", "children": [
+    {"key": "width", "label": "Width", "type": "unit", "layout": "inline", "responsive": true},
+    {"key": "borders", "label": "Borders", "type": "section", "ui": "popout", "preset": "borders"}
+   ]},
+   {"key": "marker", "label": "Marker", "type": "section", "ui": "popout", "preset": "AtomV1IconDesign"},
+   {"key": "tooltip", "label": "Tooltip", "type": "section", "children": [
+    {"key": "width", "label": "Width", "type": "unit", "layout": "inline", "responsive": true,
+     "min": 100, "max": 600, "step": 1, "units": ["px", "em", "rem"], "default_unit": "px"},
+    {"key": "background", "label": "Background", "type": "color", "layout": "inline", "gradient": true},
+    {"key": "padding", "label": "Padding", "type": "section", "ui": "popout", "preset": "spacing_padding_all"},
+    {"key": "borders", "label": "Borders", "type": "section", "ui": "popout", "preset": "borders"},
+    {"key": "title_typography", "label": "Title Typography", "type": "section", "ui": "popout", "preset": "typography"},
+    {"key": "text_typography", "label": "Text Typography", "type": "section", "ui": "popout", "preset": "typography"}
+   ]},
+   {"key": "spacing", "label": "Spacing", "type": "section", "ui": "popout", "preset": "spacing_margin_y"}
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "image": {"lazy_load": true},
+   "hotspots": {"points": [{"position": {"x": 30, "y": 40}, "title": "First point", "text": "What this part is."},
+                           {"position": {"x": 65, "y": 60}, "title": "Second point", "text": "What this other part is."}]},
+   "settings": {"icon": {"name": "plus", "kind": "stroke", "svg": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>"},
+                "trigger": "hover", "placement": "top", "pulse": true}
+  },
+  "design": {
+   "marker": {"style": "solid", "corners": "round", "background": "var(--hw-color-brand)", "color": "#ffffff",
+              "size": "16px", "padding": "8px"},
+   "tooltip": {"width": "240px", "background": "#1f2328",
+               "padding": {"padding": {"top": "12px", "right": "14px", "bottom": "12px", "left": "14px"}},
+               "borders": {"radius": "8px", "shadow": [{"x": "0px", "y": "8px", "blur": "24px", "spread": "0px", "color": "rgb(0 0 0 / .2)"}]},
+               "title_typography": {"color": "#ffffff", "typography": {"@base": {"weight": "700", "size": "15px"}}},
+               "text_typography": {"color": "#ffffff", "typography": {"@base": {"size": "14px", "line_height": "1.5"}}}}
+  }
+ }
+}

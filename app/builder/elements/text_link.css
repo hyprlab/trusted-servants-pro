@@ -1,0 +1,10 @@
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+}
+%%SELECTOR%%, %%SELECTOR%% > * {
+{{ macros.typography(design.typography) }}
+}
+%%SELECTOR%%:hover, %%SELECTOR%%:hover > * {
+{{ macros.typographyHover(design.typography) }}
+}
+{{ macros.atomV1LightboxCss(design.lightbox) }}

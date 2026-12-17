@@ -1,0 +1,11 @@
+{% import "_macros.html" as m with context %}
+{%- set c = content.content or {} -%}
+{%- set tag = c.title_tag or 'p' -%}
+<div {{ attrs() }}>
+{{- m.iconAtom('hw-icon-box__icon', c.icon, c.rotate, false) -}}
+<div class="hw-icon-box__content">
+{%- if c.title %}<{{ tag }} class="hw-icon-box__title hw-h3" data-hw-edit="content.content.title">{{ rich(c.title) }}</{{ tag }}>{% endif -%}
+{%- if c.text %}<div class="hw-icon-box__text" data-hw-edit="content.content.text">{{ rich(c.text) }}</div>{% endif -%}
+{%- if c.button and c.button.text %}{{ m.button(c.button.text, c.button.link, 'hw-icon-box__button', design.button, 'content.content.button.text') }}{% endif -%}
+</div>
+</div>

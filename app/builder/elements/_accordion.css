@@ -1,0 +1,95 @@
+{#- Breakdance's accordion design (accordion-design.twig), for Advanced
+    Accordion: ``design`` holds its container, item and spacing sections
+    (presets accordion-container, accordion-item). The markup is the
+    accordion's Accordion Content children (accordion_item.html); the icons
+    are masks, so their color is the Icon section's. -#}
+{% import "_macros" as macros %}
+
+{#- An icon as a CSS mask image in a custom property. -#}
+{% macro iconToCssVar(name, ico) %}
+{% if ico and ico.url %}
+--{{ name }}: url("{{ ico.url }}");
+{% elif ico and ico.svg %}
+{% set doc = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ' ~ ('fill="black"' if ico.kind == 'fill' else 'fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"') ~ '>' ~ ico.svg ~ '</svg>' %}
+--{{ name }}: url("data:image/svg+xml,{{ doc|replace('%', '%25')|replace('#', '%23')|replace('"', "'")|replace('<', '%3C')|replace('>', '%3E') }}");
+{% endif %}
+{% endmacro %}
+
+{% macro accordionDesign(design, selector, isBaseBreakpoint) %}
+{% set container = design.container or {} %}
+{% set item = design.item or {} %}
+{% set ico = item.icon or {} %}
+{% set spacing = design.spacing or {} %}
+{{ selector }} {
+max-width: {{ unit(container.width) }};
+{{ macros.spacing_padding_all(container.padding) }}
+background: {{ color(container.background) }};
+gap: {{ unit(spacing.between_items) }};
+{{ macros.spacing_margin_y(spacing.container) }}
+{{ iconToCssVar('hw-accordion-icon-default', ico.icon) }}
+{{ iconToCssVar('hw-accordion-icon-active', ico.active_icon) }}
+--hw-transition-duration: {{ unit(item.transition_duration, 'ms') }};
+}
+{{ selector }} .hw-accordion__panel {
+margin-top: {{ unit(spacing.below_item) }};
+}
+{{ selector }} .hw-accordion__button {
+background-color: {{ color(item.background) }};
+{{ macros.spacing_padding_all(item.padding) }}
+{% if ico.position == 'left' %}
+flex-direction: row-reverse;
+{% endif %}
+gap: {{ unit(ico.space_after) }};
+}
+{{ selector }}.hw-accordion--pills .hw-accordion__button {
+{{ macros.borders(item.borders) }}
+}
+{{ selector }} .hw-accordion__button:hover {
+background-color: {{ color(item.background_hover) }};
+}
+{% if item.active %}
+{{ selector }} .hw-accordion__button[aria-expanded="true"] {
+background: {{ color(item.active.background) }};
+border-color: {{ color(item.active.border_color) }};
+}
+{{ selector }} .hw-accordion__button[aria-expanded="true"] .hw-accordion__title {
+color: {{ color(item.active.text_color) }};
+}
+{% endif %}
+{{ selector }} .hw-accordion__title {
+{{ macros.typography(item.typography) }}
+}
+{{ selector }} .hw-accordion__button:hover .hw-accordion__title {
+{{ macros.typographyHover(item.typography) }}
+}
+{{ selector }} .hw-accordion__icon {
+background-color: {{ color(ico.color) }};
+width: {{ unit(ico.size) }};
+height: {{ unit(ico.size) }};
+}
+{{ selector }} .hw-accordion__button[aria-expanded="true"] .hw-accordion__icon, {{ selector }} .hw-accordion__button[aria-expanded="true"] .hw-accordion__icon--default {
+background-color: {{ color(ico.active_color) }};
+}
+{% if item.bordered %}
+{{ selector }}.hw-accordion--bordered, {{ selector }}.hw-accordion--bordered-bottom {
+--hw-accordion-border-color: {{ color(item.bordered.border_color) }};
+--hw-accordion-border-width: {{ unit(item.bordered.border_width) }};
+--hw-accordion-border-radius: {{ unit(item.bordered.border_radius) }};
+}
+{% endif %}
+{% if isBaseBreakpoint %}
+{% if not (ico.active_icon and (ico.active_icon.svg or ico.active_icon.url)) %}
+{{ selector }} .hw-accordion__icon--active {
+display: none !important;
+}
+{{ selector }} .hw-accordion__icon--default {
+display: flex !important;
+}
+{% endif %}
+{% if not (ico.icon and (ico.icon.svg or ico.icon.url)) %}
+{{ selector }} .hw-accordion__icon--default {
+display: none !important;
+}
+{% endif %}
+{% endif %}
+{% endmacro %}

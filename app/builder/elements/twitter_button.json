@@ -1,0 +1,202 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "button",
+    "label": "Button",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "type",
+      "label": "Type",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "share",
+        "label": "Share"
+       },
+       {
+        "value": "follow",
+        "label": "Follow"
+       },
+       {
+        "value": "mention",
+        "label": "Mention"
+       },
+       {
+        "value": "hashtag",
+        "label": "Hashtag"
+       }
+      ]
+     },
+     {
+      "key": "follow_user",
+      "label": "Follow User",
+      "type": "text",
+      "layout": "inline",
+      "if": {
+       "path": "content.button.type",
+       "op": "equals",
+       "value": "follow"
+      },
+      "placeholder": "Do not include @",
+      "dynamic": "string"
+     },
+     {
+      "key": "mention_user",
+      "label": "Mention User",
+      "type": "text",
+      "layout": "inline",
+      "if": {
+       "path": "content.button.type",
+       "op": "equals",
+       "value": "mention"
+      },
+      "dynamic": "string"
+     },
+     {
+      "key": "hashtag",
+      "label": "Hashtag",
+      "type": "text",
+      "layout": "inline",
+      "if": {
+       "path": "content.button.type",
+       "op": "equals",
+       "value": "hashtag"
+      },
+      "dynamic": "string"
+     },
+     {
+      "key": "show_count",
+      "label": "Show Count",
+      "type": "toggle",
+      "layout": "inline",
+      "if": {
+       "path": "content.button.type",
+       "op": "equals",
+       "value": "follow"
+      }
+     },
+     {
+      "key": "via_username",
+      "label": "Via Username",
+      "type": "text",
+      "layout": "inline",
+      "if": {
+       "path": "content.button.type",
+       "op": "equals",
+       "value": "share"
+      },
+      "placeholder": "Do not include @",
+      "dynamic": "string"
+     },
+     {
+      "key": "show_screen_name",
+      "label": "Show Screen Name",
+      "type": "toggle",
+      "layout": "inline",
+      "if": {
+       "path": "content.button.type",
+       "op": "equals",
+       "value": "follow"
+      }
+     },
+     {
+      "key": "text_to_tweet",
+      "label": "Text to Tweet",
+      "type": "text",
+      "layout": "vertical",
+      "if": {
+       "path": "content.button.type",
+       "op": "equals",
+       "value": "share"
+      },
+      "multiline": true,
+      "dynamic": "string"
+     },
+     {
+      "key": "url_to_tweet",
+      "label": "URL to Tweet",
+      "type": "select",
+      "layout": "inline",
+      "if": {
+       "path": "content.button.type",
+       "op": "equals",
+       "value": "share"
+      },
+      "options": [
+       {
+        "value": "current",
+        "label": "Current Page"
+       },
+       {
+        "value": "custom",
+        "label": "Custom URL"
+       }
+      ]
+     },
+     {
+      "key": "custom_url",
+      "label": "Custom URL",
+      "type": "url",
+      "layout": "vertical",
+      "if": {
+       "path": "content.button.url_to_tweet",
+       "op": "equals",
+       "value": "custom"
+      },
+      "dynamic": "url"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "section",
+    "children": [
+     {
+      "key": "size",
+      "label": "Size",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "",
+        "label": "Default"
+       },
+       {
+        "value": "large",
+        "label": "Large"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "button": {
+    "type": "share",
+    "url_to_tweet": "current"
+   }
+  },
+  "design": {
+   "size": {
+    "size": ""
+   }
+  }
+ }
+}

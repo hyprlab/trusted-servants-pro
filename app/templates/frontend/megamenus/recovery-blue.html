@@ -6,6 +6,10 @@
   {%- if size %}{% set _ = _parts.append('--icon-size: ' ~ size ~ 'px') %}{% endif -%}
   {%- if _parts %} style="{{ _parts|join('; ') }};"{% endif -%}
 {%- endmacro %}
+{# The panel, a column and a block: the macros this template draws with,
+   which the mega menu's builder elements call too
+   (app/builder/elements/megamenu_parts.py). #}
+{% macro mm_panel(ni, inner, canvas=False) -%}
 {% set _mega_bg = (site.frontend_mega_bg_color if site else None) or '#0B5CFF' %}
 {% set _mega_fg = (site.frontend_mega_text_color if site else None) or '#ffffff' %}
 {# Independent dark-mode colours (admin pickers); fall back to a sensible dark
@@ -61,14 +65,21 @@
   {% if _mm_dynbg_active %}
   {% with dynbg_key=_mm_key, dynbg_config=(site.frontend_mega_bg_dynbg_config_json if site else None) %}{% include "frontend/_dynbg_apply.html" %}{% endwith %}
   {% endif %}
-  <div class="fe-megamenu-inner">
-    {% for col in ni.columns[:3] %}
+  <div class="fe-megamenu-inner"{% if canvas %} id="hw-canvas-root"{% endif %}>
+{{ inner }}
+  </div>
+</div>
+{%- endmacro %}
+{% macro mm_col(inner) -%}
     <div class="fe-megamenu-col">
       <div class="fe-megamenu-blocks">
-        {% for link in col.links %}
+{{ inner }}
+      </div>
+    </div>
+{%- endmacro %}
+{% macro mm_block(link, _i=0) -%}
           {% set _k = link.kind or 'link' %}
           {% set _tgt = ' target="_blank" rel="noopener"' if link.open_in_new_tab else '' %}
-          {% set _i = loop.index0 %}
           {% if _k == 'title' %}
             <h4 class="fe-megamenu-block-title" style="--i: {{ _i }};">{{ link.label }}</h4>
           {% elif _k == 'section' %}
@@ -85,8 +96,8 @@
                      data-megamenu-search autocomplete="off">
             </div>
           {% elif _k == 'button' %}
-            {%- set _ft = ' data-fe-form-trigger="' ~ link.form_trigger ~ '"' if link.form_trigger else '' -%}
-            <a href="{{ link.url|safe_url }}"{{ _tgt|safe }}{{ _ft|safe }}
+            {%- set _ft = link.form_trigger -%}
+            <a href="{{ link.url|safe_url }}"{{ _tgt|safe }}{% if _ft %} data-fe-form-trigger="{{ _ft }}"{% endif %}
                class="fe-megamenu-block-btn fe-megamenu-block-btn-{{ link.button_style or 'pill' }}"
                style="--i: {{ _i }};">
               {% if link.icon_before %}<span class="fe-megamenu-icon"{{ _icon_style(link.icon_before_color, link.icon_before_size)|safe }}>{{ icon(link.icon_before) }}</span>{% endif %}
@@ -148,23 +159,35 @@
             {% endif %}
             {%- set _label = link.label -%}
             {%- set _href = link.url or '#' -%}
-            {%- set _ft = ' data-fe-form-trigger="' ~ link.form_trigger ~ '"' if link.form_trigger else '' -%}
+            {%- set _ft = link.form_trigger -%}
             {# External links (absolute http(s)/mailto/tel) get an
                external-link glyph instead of the chevron so the
                admin/visitor can tell at a glance which links leave
                the site. Same 20px sizing + currentColor stroke as
                the chevron path so visual weight stays uniform. #}
             {%- set _is_external = _href and (_href.startswith('http://') or _href.startswith('https://') or _href.startswith('mailto:') or _href.startswith('tel:')) -%}
-            <a href="{{ _href|safe_url }}"{{ _tgt|safe }}{{ _ft|safe }} class="{{ _link_cls }}" style="{{ _link_style }}">
+            <a href="{{ _href|safe_url }}"{{ _tgt|safe }}{% if _ft %} data-fe-form-trigger="{{ _ft }}"{% endif %} class="{{ _link_cls }}" style="{{ _link_style }}">
               {% if link.icon_before %}<span class="fe-megamenu-icon fe-megamenu-icon-before"{{ _icon_style(link.icon_before_color, link.icon_before_size)|safe }}>{{ icon(link.icon_before) }}</span>{% endif %}
               <span class="fe-megamenu-label">{{ _label }}</span>
               {% if link.icon_after %}<span class="fe-megamenu-icon fe-megamenu-icon-after"{{ _icon_style(link.icon_after_color, link.icon_after_size)|safe }}>{{ icon(link.icon_after) }}</span>{% endif %}
               <span class="fe-megamenu-chevron{% if _is_external %} fe-megamenu-chevron--external{% endif %}" aria-hidden="true">{{ icon('external-link' if _is_external else 'chevron-right') }}</span>
             </a>
           {% endif %}
-        {% endfor %}
-      </div>
-    </div>
-    {% endfor %}
-  </div>
-</div>
+{%- endmacro %}
+{# Imported for its macros (no `ni`), it draws nothing. The panel holds the
+   builder's mega menu when one is saved (FrontendNavItem.megamenu_tree),
+   else the item's columns; in the builder's canvas the builder fills it. #}
+{% if ni is defined -%}
+{%- set _mm_canvas = mm_canvas(ni) -%}
+{%- set _mm_tree = ni.megamenu_tree -%}
+{%- set _mm_inner -%}
+{%- if _mm_canvas -%}
+{%- elif _mm_tree -%}{{ render_megamenu(ni, _mm_tree) }}
+{%- else -%}
+{% for col in ni.columns[:3] %}{% set _mm_b %}{% for link in col.links %}{{ mm_block(link, loop.index0) }}
+{% endfor %}{% endset %}{{ mm_col(_mm_b) }}
+{% endfor %}
+{%- endif -%}
+{%- endset -%}
+{{ mm_panel(ni, _mm_inner, canvas=_mm_canvas) }}
+{%- endif %}

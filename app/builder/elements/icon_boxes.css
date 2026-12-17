@@ -1,0 +1,92 @@
+{#- Breakdance's own template reads paths its panel doesn't write
+    (design.layout, design.box_style); this reads the panel's. -#}
+{% set ic = design.icon %}
+{% set box = design.box %}
+%%SELECTOR%% {
+{% if box.boxes_per_row %}grid-template-columns: repeat({{ box.boxes_per_row }}, 1fr);{% endif %}
+column-gap: {{ unit(box.box_spacing.spacing) }};
+row-gap: {{ unit(box.box_spacing.vertical_spacing) }};
+margin-top: {{ unit(design.spacing.spacing.before) }};
+margin-bottom: {{ unit(design.spacing.spacing.after) }};
+}
+%%SELECTOR%% .hw-icon-boxes__box {
+{% if box.content_alignment == 'left' %}
+align-items: flex-start;
+{% elif box.content_alignment == 'center' %}
+align-items: center;
+{% elif box.content_alignment == 'right' %}
+align-items: flex-end;
+{% endif %}
+text-align: {{ box.content_alignment }};
+{% if ic.position == 'left' %}
+flex-direction: row;
+{% elif ic.position == 'right' %}
+flex-direction: row-reverse;
+{% elif ic.position == 'top' %}
+flex-direction: column;
+{% endif %}
+background-color: {{ color(box.background_color) }};
+padding: {{ unit(box.padding) }};
+border-radius: {{ unit(box.radius) }};
+box-shadow: {{ box.shadow }};
+}
+%%SELECTOR%% .hw-icon-boxes__box:hover {
+background-color: {{ color(box.background_color_hover) }};
+box-shadow: {{ box.shadow_hover }};
+}
+%%SELECTOR%% .hw-icon-boxes__icon-wrapper {
+{% if box.content_alignment == 'left' %}
+align-items: flex-start;
+{% elif box.content_alignment == 'center' %}
+align-items: center;
+{% elif box.content_alignment == 'right' %}
+align-items: flex-end;
+{% endif %}
+{% if ic.position == 'left' %}
+margin-right: {{ unit(ic.space_after) }};
+margin-left: 0;
+margin-bottom: 0;
+{% elif ic.position == 'right' %}
+margin-left: {{ unit(ic.space_after) }};
+margin-right: 0;
+margin-bottom: 0;
+{% else %}
+margin-bottom: {{ unit(ic.space_after) }};
+{% if ic.position %}
+margin-right: 0;
+margin-left: 0;
+{% endif %}
+{% endif %}
+}
+%%SELECTOR%% .hw-icon-boxes__icon {
+font-size: {{ unit(ic.size) }};
+color: {{ color(ic.color) }};
+}
+%%SELECTOR%% .hw-icon-boxes__box:hover .hw-icon-boxes__icon {
+color: {{ color(ic.color_hover) }};
+}
+%%SELECTOR%% .hw-icon-boxes__title {
+margin-bottom: {{ unit(design.title.space_after) }};
+{{ macros.typography(design.title.typography) }}
+}
+%%SELECTOR%% .hw-icon-boxes__text {
+{{ macros.typography(design.text.typography) }}
+}
+{% if ic.style == 'outline' or ic.style == 'solid' %}
+%%SELECTOR%% .hw-icon-boxes__icon-wrapper {
+padding: {{ unit(ic.padding) or '1.5em' }};
+border-radius: {{ unit(ic.radius) or '50%' }};
+{% if ic.style == 'outline' %}
+border: 1px solid {{ color(ic.color) or 'currentColor' }};
+{% else %}
+background-color: {{ color(ic.background_color) }};
+{% endif %}
+}
+%%SELECTOR%% .hw-icon-boxes__box:hover .hw-icon-boxes__icon-wrapper {
+{% if ic.style == 'outline' %}
+border-color: {{ color(ic.color_hover) }};
+{% else %}
+background-color: {{ color(ic.background_color_hover) }};
+{% endif %}
+}
+{% endif %}

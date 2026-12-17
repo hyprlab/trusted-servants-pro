@@ -1,0 +1,163 @@
+{#- The Gallery's filter bar styles: Breakdance's atomV1TabsCss over the
+    "Filter Bar" design section (the tabs_design preset). Import with
+    {% import "_gallery_tabs" as gt %} and call gt.tabsCss(selector,
+    design.filter_bar, breakpoint, macros). -#}
+{% macro tabsCss(selector, s, breakpoint, macros) %}
+{% if s %}
+{{ selector }} .hw-gtabs__tabslist {
+--transitionTime: {{ unit(s.transition_effect, 'ms') }};
+justify-content: {{ s.position }};
+gap: {{ unit(s.space_between) }};
+}
+{{ selector }} {
+--hw-gtabs-space-after: {{ unit(s.space_after) }};
+}
+{% if s.position == 'inherit' %}
+{{ selector }} .hw-gtabs__tab {
+width: 100%;
+justify-content: center;
+flex-shrink: unset;
+}
+{{ selector }} .hw-gtabs__tabslist {
+gap: 0;
+}
+{% endif %}
+{% if s.icon %}
+{{ selector }} .hw-gtabs__tab-icon {
+font-size: {{ unit(s.icon.size) }};
+{% if s.icon.nudge and not empty(s.icon.nudge.nudge_x) and not empty(s.icon.nudge.nudge_y) %}
+transform: translate({{ unit(s.icon.nudge.nudge_x) }}, {{ unit(s.icon.nudge.nudge_y) }});
+{% elif s.icon.nudge and not empty(s.icon.nudge.nudge_x) %}
+transform: translateX({{ unit(s.icon.nudge.nudge_x) }});
+{% elif s.icon.nudge and not empty(s.icon.nudge.nudge_y) %}
+transform: translateY({{ unit(s.icon.nudge.nudge_y) }});
+{% endif %}
+margin-right: {{ unit(s.icon.after_icon) }};
+}
+{% endif %}
+{% if s.text %}
+{{ selector }} .hw-gtabs__tab-title {
+{{ macros.typography(s.text.typography) }}
+}
+{% endif %}
+{% if s.padding %}
+{{ selector }} .hw-gtabs__tab {
+padding-left: {{ unit(s.padding.horizontal) }};
+padding-right: {{ unit(s.padding.horizontal) }};
+padding-top: {{ unit(s.padding.vertical) }};
+padding-bottom: {{ unit(s.padding.vertical) }};
+}
+{% endif %}
+{{ selector }} .hw-gtabs__tabslist--tabs,
+{{ selector }} .hw-gtabs__tabslist--default,
+{{ selector }} .hw-gtabs__tabslist--pills,
+{{ selector }} .hw-gtabs__tabslist--bar {
+{% if s.text %}
+--activeColor: {{ color(s.text.active) }};
+--hoverColor: {{ color(s.text.hover) }};
+{% if s.text.typography %}--inactiveColor: {{ color(s.text.typography.color) }};{% endif %}
+{% endif %}
+{% if s.background %}
+--activeBgColor: {{ color(s.background.active) }};
+--hoverBgColor: {{ color(s.background.hover) }};
+--inactiveBgColor: {{ color(s.background.inactive) }};
+{% endif %}
+}
+{{ selector }} .hw-gtabs__tabslist--tabs,
+{{ selector }} .hw-gtabs__tabslist--default {
+{% if s.underline and not empty(s.underline.active) %}
+--activeUnderlineColor: {{ color(s.underline.active) }};
+{% elif s.text %}
+--activeUnderlineColor: {{ color(s.text.active) }};
+{% endif %}
+{% if s.underline %}
+--hoverUnderlineColor: {{ color(s.underline.hover) }};
+--activeUnderlineSize: {{ unit(s.underline.width) }};
+--activeUnderlineRadius: {{ unit(s.underline.radius) }};
+{% endif %}
+{% if s.separator %}
+--separatorColor: {{ color(s.separator.color) }};
+--separatorWidth: {{ unit(s.separator.width) }};
+{% endif %}
+}
+{{ selector }} .hw-gtabs__tabslist--pills .hw-gtabs__tab {
+border-radius: {{ unit(s.pill_radius) }};
+}
+{{ selector }} .hw-gtabs__tabslist--bar {
+{% if s.underline %}
+--activeUnderlineColor: {{ color(s.underline.active) }};
+--hoverUnderlineColor: {{ color(s.underline.hover) }};
+--activeUnderlineSize: {{ unit(s.underline.width) }};
+--activeUnderlineRadius: {{ unit(s.underline.radius) }};
+{% endif %}
+{% if s.bar %}
+--separatorColor: {{ color(s.bar.separator) }};
+border-radius: {{ unit(s.bar.radius) }};
+{{ css.shadow(s.bar.shadow) }}
+{% endif %}
+align-self: {{ s.position }};
+{% if s.position == 'inherit' %}
+width: 100%;
+justify-content: center;
+{% endif %}
+}
+{{ selector }} .hw-gtabs__tabslist-container {
+justify-content: {{ s.position }};
+}
+{% set dd = s.responsive.dropdown_styles if s.responsive else {} %}
+{{ selector }} .hw-gtabs__select {
+{% if dd %}
+background-color: {{ color(dd.background) }};
+{{ macros.borders(dd.borders) }}
+{{ macros.spacing_padding_all(dd.padding) }}
+{{ macros.typography(dd.typography) }}
+{% endif %}
+margin-bottom: {{ unit(s.space_after) }};
+}
+{% if s.responsive and s.responsive.show_as_dropdown and at_or_below(breakpoint, s.responsive.visible_at or 'phone_landscape') %}
+{{ selector }} .hw-gtabs__select {
+display: block !important;
+}
+{{ selector }} .hw-gtabs__tabslist-container--dropdown {
+display: none !important;
+}
+{% endif %}
+{% if s.responsive and s.responsive.show_affordance %}
+{{ selector }} .hw-gtabs__tabslist-container--scrollable::after {
+display: block;
+{% if s.responsive.affordance_color %}
+background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, {{ color(s.responsive.affordance_color) }} 100%);
+{% endif %}
+}
+{% endif %}
+{% if s.vertical %}
+{{ selector }} .hw-gallery__filter-wrap {
+display: flex;
+flex-direction: {{ 'row-reverse' if s.position_vertical == 'right' else 'row' }};
+gap: var(--hw-gtabs-space-after, 24px);
+align-items: flex-start;
+}
+{{ selector }} .hw-gtabs__tabslist-container,
+{{ selector }} .hw-gtabs__select {
+margin-bottom: 0;
+}
+{{ selector }} .hw-gtabs__tabslist-container.is-vertical {
+overflow: visible;
+width: {{ unit(s.tabs_width) }};
+}
+{{ selector }} .hw-gtabs__tab-title {
+text-align: left;
+}
+{% if at_or_below(breakpoint, s.horizontal_at or 'phone_landscape') %}
+{{ selector }} .hw-gallery__filter-wrap {
+flex-direction: column;
+align-items: stretch;
+}
+{{ selector }} .hw-gtabs__tabslist-container.is-vertical {
+overflow: hidden;
+width: auto;
+}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endmacro %}

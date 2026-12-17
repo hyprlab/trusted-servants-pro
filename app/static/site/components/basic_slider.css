@@ -1,0 +1,17 @@
+/* Basic Slider: slides from a list, on the slider atom (slider.css, slider.js).
+   Breakdance's default.css for it. */
+.hw-basic-slider { --hw-basic-slider-height: auto; width: 100%; max-width: 100%; height: var(--hw-basic-slider-height); }
+.hw-basic-slider .hw-swiper-wrapper,
+.hw-basic-slider .swiper { height: 100%; }
+.hw-basic-slider .swiper-slide { height: auto; }
+.hw-basic-slider .hw-basic-slider__slide { position: relative; display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%; text-align: center; padding: 32px 32px 64px; }
+.hw-basic-slider .hw-basic-slider__title { margin: 0 0 16px; padding: 0; font-size: 32px; font-weight: 500; }
+.hw-basic-slider .hw-basic-slider__overlay,
+.hw-basic-slider .hw-basic-slider__image { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.hw-basic-slider .hw-basic-slider__image { z-index: 1; object-fit: cover; }
+.hw-basic-slider .hw-basic-slider__overlay { z-index: 2; }
+.hw-basic-slider .hw-basic-slider__content { position: relative; z-index: 3; }
+.hw-basic-slider .hw-basic-slider__content :last-child { margin-bottom: 0; }
+.hw-basic-slider .hw-basic-slider__content :first-child { margin-top: 0; }
+.hw-basic-slider .hw-basic-slider__text { margin-bottom: 16px; }

@@ -1,0 +1,351 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "counter",
+    "label": "Counter",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "text",
+      "layout": "inline"
+     },
+     {
+      "key": "prefix",
+      "label": "Prefix",
+      "type": "text",
+      "layout": "inline"
+     },
+     {
+      "key": "suffix",
+      "label": "Suffix",
+      "type": "text",
+      "layout": "inline"
+     },
+     {
+      "key": "start",
+      "label": "Start",
+      "type": "number",
+      "layout": "inline"
+     },
+     {
+      "key": "end",
+      "label": "End",
+      "type": "number",
+      "layout": "inline"
+     },
+     {
+      "key": "duration",
+      "label": "Duration",
+      "type": "unit",
+      "layout": "inline",
+      "units": [
+       "ms"
+      ]
+     },
+     {
+      "key": "ease_count",
+      "label": "Ease Count",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "format_number",
+      "label": "Format Number",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "separator",
+      "label": "Separator",
+      "type": "select",
+      "layout": "inline",
+      "if": {
+       "path": "content.counter.format_number",
+       "op": "set"
+      },
+      "options": [
+       {
+        "value": "space",
+        "label": "Space"
+       },
+       {
+        "value": "dot",
+        "label": "Dot"
+       },
+       {
+        "value": "comma",
+        "label": "Comma"
+       }
+      ]
+     },
+     {
+      "key": "html_tags",
+      "label": "HTML Tags",
+      "type": "section",
+      "ui": "popout",
+      "layout": "vertical",
+      "children": [
+       {
+        "key": "title",
+        "label": "Title",
+        "type": "select",
+        "layout": "vertical",
+        "options": [
+         {
+          "value": "div",
+          "label": "div"
+         },
+         {
+          "value": "h1",
+          "label": "h1"
+         },
+         {
+          "value": "h2",
+          "label": "h2"
+         },
+         {
+          "value": "h3",
+          "label": "h3"
+         },
+         {
+          "value": "h4",
+          "label": "h4"
+         },
+         {
+          "value": "h5",
+          "label": "h5"
+         },
+         {
+          "value": "h6",
+          "label": "h6"
+         }
+        ]
+       },
+       {
+        "key": "number",
+        "label": "Number",
+        "type": "select",
+        "layout": "vertical",
+        "options": [
+         {
+          "value": "div",
+          "label": "div"
+         },
+         {
+          "value": "h1",
+          "label": "h1"
+         },
+         {
+          "value": "h2",
+          "label": "h2"
+         },
+         {
+          "value": "h3",
+          "label": "h3"
+         },
+         {
+          "value": "h4",
+          "label": "h4"
+         },
+         {
+          "value": "h5",
+          "label": "h5"
+         },
+         {
+          "value": "h6",
+          "label": "h6"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "wrapper",
+    "label": "Wrapper",
+    "type": "section",
+    "children": [
+     {
+      "key": "content_alignment",
+      "label": "Content Alignment",
+      "type": "buttonbar",
+      "layout": "inline",
+      "responsive": true,
+      "options": [
+       {
+        "value": "left",
+        "label": "Left",
+        "icon": "FlexAlignLeftIcon"
+       },
+       {
+        "value": "center",
+        "label": "Center",
+        "icon": "FlexAlignCenterHorizontalIcon"
+       },
+       {
+        "value": "right",
+        "label": "Right;",
+        "icon": "FlexAlignRightIcon"
+       }
+      ]
+     },
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline",
+      "gradient": true
+     },
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_padding_all"
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     }
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "children": [
+     {
+      "key": "number",
+      "label": "Number",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography"
+     },
+     {
+      "key": "prefix",
+      "label": "Prefix",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography"
+     },
+     {
+      "key": "suffix",
+      "label": "Suffix",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography"
+     },
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "below_number",
+      "label": "Below Number",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1
+     },
+     {
+      "key": "around_number",
+      "label": "Around Number",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1
+     },
+     {
+      "key": "wrapper",
+      "label": "Wrapper",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_margin_y"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "counter": {
+    "title": "Happy Customers",
+    "duration": "1000ms",
+    "start": 69,
+    "end": 420
+   }
+  },
+  "design": {
+   "wrapper": {
+    "background": "#551FCCFF",
+    "width": {
+     "@base": "400px"
+    },
+    "padding": {
+     "padding": {
+      "@base": {
+       "left": "40px",
+       "right": "40px",
+       "top": "40px",
+       "bottom": "40px"
+      }
+     }
+    }
+   },
+   "typography": {
+    "number": {
+     "color": {
+      "@base": "#FFFFFFFF"
+     }
+    },
+    "title": {
+     "color": {
+      "@base": "#FFFFFFFF"
+     }
+    }
+   },
+   "spacing": {
+    "wrapper": {
+     "margin_top": {
+      "@base": "20px"
+     },
+     "margin_bottom": {
+      "@base": "20px"
+     }
+    }
+   }
+  }
+ }
+}

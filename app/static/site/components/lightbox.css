@@ -1,0 +1,30 @@
+/* The lightbox (lightbox.js): its colors come from the element that opened
+   it (--hw-lightbox-*), with these as the starting look. */
+.hw-lightbox--rich { --hw-lightbox-background: #000; --hw-lightbox-controls: #999; --hw-lightbox-controls-hover: #fff;
+  --hw-lightbox-thumbnail: #fff; --hw-lightbox-thumbnail-active: #01d2e8;
+  display: flex; flex-direction: column; align-items: stretch; padding: 0; background: var(--hw-lightbox-background); color: var(--hw-lightbox-controls); }
+.hw-lightbox--rich button, .hw-lightbox--rich a.hw-lightbox__download { position: static; display: inline-grid; place-items: center; width: 44px; height: 44px;
+  border: 0; border-radius: 0; background: none; color: var(--hw-lightbox-controls); cursor: pointer; transform: none; transition: color .2s ease; }
+.hw-lightbox--rich button:hover, .hw-lightbox--rich a.hw-lightbox__download:hover { color: var(--hw-lightbox-controls-hover); }
+.hw-lightbox--rich button svg, .hw-lightbox--rich a svg { width: 22px; height: 22px; }
+.hw-lightbox__bar { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 16px; min-height: 48px; flex-shrink: 0;
+  font: 14px/1.4 system-ui, sans-serif; }
+.hw-lightbox__tools { display: flex; align-items: center; }
+.hw-lightbox__stage { position: relative; flex: 1 1 auto; min-height: 0; display: grid; place-items: center; padding: 8px 64px; overflow: hidden; }
+.hw-lightbox__img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; transition: transform .3s ease; }
+.hw-lightbox--rich.is-zoomed .hw-lightbox__img { transform: scale(2); cursor: zoom-out; }
+.hw-lightbox__video { width: min(1100px, 100%); aspect-ratio: 16 / 9; max-height: 100%; border: 0; background: #000; }
+.hw-lightbox--rich .hw-lightbox__caption { position: static; flex-shrink: 0; padding: 8px 16px 12px; text-align: center; color: var(--hw-lightbox-controls); font: 14px/1.4 system-ui, sans-serif; }
+.hw-lightbox--rich .hw-lightbox__prev, .hw-lightbox--rich .hw-lightbox__next { position: absolute; top: 50%; transform: translateY(-50%); }
+.hw-lightbox--rich .hw-lightbox__prev { left: 8px; }
+.hw-lightbox--rich .hw-lightbox__next { right: 8px; }
+.hw-lightbox__thumbs { display: flex; gap: 6px; justify-content: center; overflow-x: auto; padding: 8px 12px 14px; flex-shrink: 0; }
+.hw-lightbox--rich.thumbs-hidden .hw-lightbox__thumbs { display: none; }
+.hw-lightbox--rich .hw-lightbox__thumb { width: 80px; height: 56px; flex-shrink: 0; padding: 0; border: 2px solid var(--hw-lightbox-thumbnail);
+  background: var(--hw-lightbox-thumbnail); border-radius: 4px; overflow: hidden; opacity: .6; }
+.hw-lightbox--rich .hw-lightbox__thumb.is-active, .hw-lightbox--rich .hw-lightbox__thumb:hover { opacity: 1; border-color: var(--hw-lightbox-thumbnail-active);
+  background: var(--hw-lightbox-thumbnail-active); }
+.hw-lightbox__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hw-lightbox__thumb.is-video::after { content: "▶"; position: relative; margin-top: -40px; color: #fff; font-size: 14px; }
+@media (max-width: 767px) { .hw-lightbox__stage { padding: 8px; } .hw-lightbox--rich .hw-lightbox__prev, .hw-lightbox--rich .hw-lightbox__next { top: auto; bottom: 8px; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hw-lightbox__img { transition: none; } }

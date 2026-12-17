@@ -1,0 +1,11 @@
+/* Wrapper Link: layout only, as Breakdance's default.css. */
+.hw-wrapper-link {
+  display: flex; flex-direction: column; align-items: flex-start; text-align: left; max-width: 100%; text-decoration: none;
+  color: inherit; position: relative; background-size: cover;
+  transition-property: background-color, border-color, box-shadow, color; transition-timing-function: ease-in-out;
+  transition-duration: var(--hw-transition-duration, 300ms);
+}
+.hw-wrapper-link :is(h1, h2, h3, h4, h5, h6) {
+  transition-property: color; transition-timing-function: ease-in-out; transition-duration: var(--hw-transition-duration, 300ms);
+}
+.hw-builder-canvas .hw-wrapper-link:empty { min-height: 80px; outline: 1px dashed rgb(120 130 150 / .55); outline-offset: -1px; }

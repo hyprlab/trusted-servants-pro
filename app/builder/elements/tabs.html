@@ -1,0 +1,15 @@
+{% import "_tabs.html" as t with context %}
+{%- set c = content.content or {} -%}
+{#- Tabs saved before kept their titles on each Tab Content. -#}
+{%- set legacy = not (c.tabs|length) -%}
+{%- set count = items|length if legacy else c.tabs|length -%}
+{%- set active = (c.active_tab or 1)|int(1) -%}
+{%- set active = active if (active >= 1 and active <= count) else 1 -%}
+<div {{ attrs() }} data-active="{{ active }}"{% if c.open_on_hover %} data-hover{% endif %}{% if design.tabs and design.tabs.vertical %} data-horizontal-at="{{ design.tabs.horizontal_at or 'phone_landscape' }}"{% endif %}>
+{%- if count -%}
+{{ t.tabsHtml(el.cls, items if legacy else c.tabs, design.tabs, false, active) }}
+<div class="hw-tabs-content-container">{{ children }}</div>
+{%- elif ctx.builder -%}
+<div class="hw-placeholder">Add tabs in the Tabs list, and a Tab Content for each.</div>
+{%- endif -%}
+</div>

@@ -1,0 +1,159 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "text",
+      "label": "Text",
+      "type": "text",
+      "layout": "vertical"
+     },
+     {
+      "key": "link",
+      "label": "Link",
+      "type": "link",
+      "layout": "vertical"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "button",
+    "label": "Button",
+    "type": "section",
+    "children": [
+     {
+      "key": "style",
+      "label": "Style",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "primary",
+        "label": "Primary"
+       },
+       {
+        "value": "secondary",
+        "label": "Secondary"
+       },
+       {
+        "value": "custom",
+        "label": "Custom"
+       }
+      ]
+     },
+     {
+      "key": "align",
+      "label": "Alignment",
+      "type": "buttonbar",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "left",
+        "label": "Left",
+        "icon": "align-left"
+       },
+       {
+        "value": "center",
+        "label": "Center",
+        "icon": "align-center"
+       },
+       {
+        "value": "right",
+        "label": "Right",
+        "icon": "align-right"
+       }
+      ]
+     },
+     {
+      "key": "custom",
+      "label": "Custom",
+      "type": "section",
+      "if": {
+       "path": "design.button.style",
+       "op": "equals",
+       "value": "custom"
+      },
+      "children": [
+       {
+        "key": "background",
+        "label": "Background",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "background_hover",
+        "label": "Background Hover",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "text",
+        "label": "Text",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "text_hover",
+        "label": "Text Hover",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "border",
+        "label": "Border",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "border_hover",
+        "label": "Border Hover",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "shadow",
+        "label": "Shadow",
+        "type": "color",
+        "layout": "inline"
+       }
+      ]
+     },
+     {
+      "key": "typography",
+      "label": "Typography",
+      "type": "typography",
+      "layout": "vertical",
+      "responsive": true
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ]
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "text": "Click here"
+   }
+  },
+  "design": {
+   "button": {
+    "style": "primary",
+    "align": "left"
+   }
+  }
+ }
+}

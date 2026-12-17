@@ -323,6 +323,11 @@ def _check_blocks(raw, kind, current_raw):
             if not isinstance(b, dict):
                 raise FieldError(f"{at}: a block is an object with id, type and data")
             t = b.get("type")
+            # An element made in the builder (app/builder/legacy.py) rides
+            # along as it is: "hw:<type>", or a container whose data
+            # names it ("hw").
+            if isinstance(t, str) and t.startswith("hw:"):
+                continue
             if t not in allowed:
                 hint = (" Use a container block (data.display 'grid', data.grid_columns "
                         "'repeat(2, 1fr)') holding the column containers."
@@ -354,67 +359,11 @@ def _check_blocks(raw, kind, current_raw):
     return json.dumps(sections)
 
 
-def _nav_link_fields(link_id):
-    """A mega-menu block's saved values as the fields its edit route takes,
-    so an edit that names only some fields leaves the rest as they are."""
-    from .models import FrontendNavLink
-    link = db.session.get(FrontendNavLink, link_id)
-    if link is None:
-        return {}
-    b = lambda v: "1" if v else ""  # noqa: E731
-    return {
-        "kind": link.kind or "link", "label": link.label or "", "url": link.url or "",
-        "open_in_new_tab": b(link.open_in_new_tab),
-        "icon_before": link.icon_before or "", "icon_after": link.icon_after or "",
-        "icon_before_color": link.icon_before_color or "",
-        "icon_after_color": link.icon_after_color or "",
-        "icon_before_size": "" if link.icon_before_size is None else str(link.icon_before_size),
-        "icon_after_size": "" if link.icon_after_size is None else str(link.icon_after_size),
-        "link_size_override": b(link.link_size_pct),
-        "link_size_pct": str(link.link_size_pct or 100),
-        "override_color": b(link.override_color), "custom_color": link.custom_color or "",
-        "button_style": link.button_style or "pill", "form_trigger": link.form_trigger or "",
-    }
-
-
 # Requests the admin's scripts send that no form on a screen carries.
 ACTIONS = [
     {"path": "/tspro/frontend/nav-items/reorder", "body": "json", "screen": "/tspro/frontend/header",
      "params": {"order": "list of menu item ids, in the new order"},
      "does": "Reorders the top-level menu items (Header → Menu, drag to reorder)."},
-    {"path": "/tspro/frontend/nav-item/<item_id>/column/new", "body": "form",
-     "screen": "/tspro/frontend/header?item=<item_id>",
-     "params": {"heading": "optional"},
-     "does": "Adds a mega menu column to a menu item (Add column)."},
-    {"path": "/tspro/frontend/nav-item/<item_id>/columns/reorder", "body": "json",
-     "screen": "/tspro/frontend/header?item=<item_id>",
-     "params": {"order": "list of column ids"}, "does": "Reorders a mega menu's columns."},
-    {"path": "/tspro/frontend/nav-column/<column_id>/delete", "body": "form",
-     "screen": "/tspro/frontend/header?item=<item_id>", "params": {},
-     "does": "Deletes a mega menu column and its blocks."},
-    {"path": "/tspro/frontend/nav-column/<column_id>/link/new", "body": "form",
-     "screen": "/tspro/frontend/header?item=<item_id>",
-     "params": {"kind": "link | title | button | section | search | admin_login",
-                "label": "text", "url": "link and button only",
-                "open_in_new_tab": "'1' or ''",
-                "icon_before / icon_after": "icon name or custom:<id>",
-                "icon_before_color / icon_after_color": "#hex",
-                "icon_before_size / icon_after_size": "12 to 64",
-                "button_style": "pill | rounded",
-                "link_size_override": "'1' to use link_size_pct (50 to 200)",
-                "override_color": "'1' to use custom_color (#hex)",
-                "form_trigger": "a form key that opens as a modal, or ''"},
-     "does": "Adds a block to a mega menu column."},
-    {"path": "/tspro/frontend/nav-link/<link_id>/edit", "body": "form",
-     "screen": "/tspro/frontend/header?item=<item_id>",
-     "params": "same fields as link/new; fields you leave out keep their saved values",
-     "does": "Edits one mega menu block (read them with read_screen on the item's Header screen)."},
-    {"path": "/tspro/frontend/nav-column/<column_id>/links/reorder", "body": "json",
-     "screen": "/tspro/frontend/header?item=<item_id>",
-     "params": {"order": "list of block (link) ids"}, "does": "Reorders a column's blocks."},
-    {"path": "/tspro/frontend/nav-link/<link_id>/delete", "body": "form",
-     "screen": "/tspro/frontend/header?item=<item_id>", "params": {},
-     "does": "Deletes a mega menu block."},
     {"path": "/tspro/frontend/theme-save", "body": "form", "screen": "/tspro/frontend/design",
      "params": {"frontend_theme": "theme key", "restore_mode": "last | default"},
      "does": "Applies a theme. Switching keeps the old theme's look so it can be restored."},
@@ -427,9 +376,24 @@ ACTIONS = [
      "params": {"name": "text", "blocks": "list"}, "does": "Replaces a custom layout's name and blocks."},
     {"path": "/tspro/frontend/custom-layout/<key>/delete", "body": "form", "screen": "/tspro/frontend/footer",
      "params": {}, "does": "Deletes a custom layout (built-in layouts can't be deleted)."},
-    {"path": "/tspro/frontend/footer/customize", "body": "form", "screen": "/tspro/frontend/footer",
-     "params": "the footer form's fields (use submit_form with button, or post them here)",
-     "does": "Saves the footer and turns its built-in layout into an editable copy."},
+    {"path": "/tspro/frontend/builder/<header|footer>/use", "body": "form",
+     "screen": "/tspro/frontend/<header|footer>", "params": {"on": "1 | 0"},
+     "does": "Shows the header or footer made in the builder (1) or the theme's or layout's (0)."},
+    {"path": "/tspro/frontend/builder/<header|footer>/reset", "body": "form",
+     "screen": "/tspro/frontend/<header|footer>", "params": {},
+     "does": "Deletes the header or footer made in the builder; the theme's or layout's shows."},
+    {"path": "/tspro/frontend/builder/megamenu/<item_id>/save", "body": "json",
+     "screen": "/tspro/frontend/header?item=<item_id>",
+     "params": {"tree": "the mega menu's builder tree (read_screen on the item's Header screen gives it as "
+                        "mega_menu_tree): a root whose children are mm_column elements holding mm_link, "
+                        "mm_title, mm_button, mm_section, mm_search and mm_login elements, their values "
+                        "under props.content.mm (label, url, icon_before, icon_after, *_color, *_size, "
+                        "link_size_pct, custom_color, button_style pill | rounded, open_in_new_tab, "
+                        "form_trigger)"},
+     "does": "Saves a menu item's mega menu; the public site draws it from then on."},
+    {"path": "/tspro/frontend/builder/megamenu/<item_id>/reset", "body": "form",
+     "screen": "/tspro/frontend/header?item=<item_id>", "params": {},
+     "does": "Deletes the mega menu made in the builder; the columns it was made from show again."},
     {"path": "/tspro/frontend/pages/<page_id>/status", "body": "form",
      "screen": "/tspro/frontend/pages/<page_id>/edit",
      "params": {"status": "draft | published | private"}, "does": "Changes a page's visibility."},
@@ -550,9 +514,14 @@ def tool_read_screen(sess, args):
                        "(its key) to see its fields and values.")
     else:
         out["forms"] = described
-    mega = screen.megamenu_blocks()
-    if mega:
-        out["mega_menu_blocks"] = mega
+    mm = re.search(r"^/tspro/frontend/header\?(?:.*&)?item=(\d+)", final)
+    if mm:
+        from .builder.megamenu import tree_for
+        from .models import FrontendNavItem
+
+        item = db.session.get(FrontendNavItem, int(mm.group(1)))
+        if item is not None:
+            out["mega_menu_tree"] = tree_for(item)
     if args.get("include_text", True):
         out["text"] = screen.text()
     out["links"] = [l for l in screen.links(allowed_path) if l["path"] != final][:80]
@@ -650,10 +619,7 @@ def tool_call_action(sess, args):
     if body is not None and fields:
         raise ToolError("Send either fields (a form post) or json, not both.")
     pairs = []
-    m = re.fullmatch(r"/tspro/frontend/nav-link/(\d+)/edit", path)
-    base = _nav_link_fields(int(m.group(1))) if m else {}
-    merged = dict(base)
-    merged.update(fields)
+    merged = dict(fields)
     for name, val in merged.items():
         vals = val if isinstance(val, list) else [val]
         for v in vals:
@@ -684,7 +650,15 @@ def tool_block_reference(sess, args):
                   '"blocks": [block, ...]}]. A block is {"id": "...", "type": "<type>", '
                   '"data": {...}}. A container holds child blocks in data.blocks, and is how '
                   "blocks are grouped and laid out in columns (display flex or grid). "
-                  "Leave section titles empty. Missing ids are filled in."),
+                  "Leave section titles empty. Missing ids are filled in. Elements made in "
+                  "the page builder appear as blocks of type \"hw:<element>\" (or a container "
+                  "whose data has \"hw\"): keep them as they are. Heading, paragraph, image, "
+                  "button, icon, video and lottie blocks become the builder's own elements when "
+                  "saved and read back as hw:heading, hw:text, hw:image and so on: to change one, "
+                  "replace it with a new block of the old type. Container, list, separator, callout, "
+                  "code and FAQ blocks read back as themselves unless switched to the builder's "
+                  "own style in the builder, which makes them hw:div, hw:basic_list, "
+                  "hw:divider, hw:alert, hw:code_block and hw:faq."),
         "types": [{"type": t, "about": catalog.get(t, "")} for t in allowed],
         "editor_defaults_js": defaults_src,
         "how": ("Read the page's editor screen, take blocks_json from the page-edit-form, "
@@ -790,8 +764,8 @@ TOOLS = [
      "fn": tool_submit_form},
     {"name": "list_actions", "title": "List drag-and-drop and toggle requests",
      "description": ("Lists the requests the admin's scripts send that no form carries: "
-                     "reordering, mega menu blocks, themes, layouts, page status and "
-                     "revisions, popups, form switches, custom icons."),
+                     "reordering, mega menus, the builder's header and footer, themes, layouts, "
+                     "page status and revisions, popups, form switches, custom icons."),
      "inputSchema": {"type": "object", "properties": {}},
      "annotations": {"readOnlyHint": True},
      "fn": tool_list_actions},

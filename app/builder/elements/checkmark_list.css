@@ -1,0 +1,59 @@
+{% set l = design.layout %}
+{% set ic = design.icon %}
+%%SELECTOR%% {
+width: {{ unit(l.width) }};
+{{ macros.spacing_margin_y(design.spacing) }}
+}
+%%SELECTOR%% ul {
+gap: {{ unit(l.space_between_items) }};
+{% if l.alignment_when_vertical == 'center' %}
+align-items: center;
+{% elif l.alignment_when_vertical == 'right' %}
+align-items: flex-end;
+{% endif %}
+}
+%%SELECTOR%% .hw-checkmark-list__horizontal {
+{% if at_or_below(breakpoint, l.force_vertical_stacking) %}
+flex-direction: column;
+{% endif %}
+justify-content: {{ l.alignment }};
+}
+%%SELECTOR%% li .hw-checkmark-list__icon {
+font-size: {{ unit(ic.size) }};
+}
+{% if ic.advanced and ic.advanced.positive_nudge %}
+%%SELECTOR%% li .hw-checkmark-list__icon_yes > .hw-ico {
+transform: translate(0px, {{ unit(ic.advanced.positive_nudge) }});
+}
+{% endif %}
+{% if ic.advanced and ic.advanced.negative_nudge %}
+%%SELECTOR%% li .hw-checkmark-list__icon_no > .hw-ico {
+transform: translate(0px, {{ unit(ic.advanced.negative_nudge) }});
+}
+{% endif %}
+{% if ic.background %}
+%%SELECTOR%% li .hw-checkmark-list__icon.hw-checkmark-list__icon--bg {
+padding: {{ unit(ic.padding) }};
+border-radius: {{ unit(ic.radius) }};
+color: {{ color(ic.icon_color) }};
+}
+%%SELECTOR%% li .hw-checkmark-list__icon_yes.hw-checkmark-list__icon--bg {
+background-color: {{ color(ic.positive_color) }};
+}
+%%SELECTOR%% li .hw-checkmark-list__icon_no.hw-checkmark-list__icon--bg {
+background-color: {{ color(ic.negative_color) }};
+}
+{% else %}
+%%SELECTOR%% li .hw-checkmark-list__icon_yes {
+color: {{ color(ic.positive_color) }};
+}
+%%SELECTOR%% li .hw-checkmark-list__icon_no {
+color: {{ color(ic.negative_color) }};
+}
+{% endif %}
+%%SELECTOR%% li .hw-checkmark-list__text {
+{{ macros.typography(design.typography) }}
+}
+%%SELECTOR%% ul .hw-checkmark-list__icon {
+margin-right: {{ unit(l.text_indent) }};
+}

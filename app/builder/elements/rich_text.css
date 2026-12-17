@@ -1,0 +1,50 @@
+{% set t = design.typography %}
+{% set s = design.spacing %}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(s.wrapper) }}
+{{ macros.typography(t.default) }}
+width: {{ unit(design.size.width) }};
+}
+%%SELECTOR%% a {
+{{ macros.typography(t.link) }}
+}
+%%SELECTOR%% a:hover {
+{{ macros.typographyHover(t.link) }}
+}
+%%SELECTOR%% h1 {
+{{ macros.typography(t.h1) }}
+margin-block-start: {{ unit(s.h1.margin_block_start) }};
+margin-block-end: {{ unit(s.h1.margin_block_end) }};
+}
+%%SELECTOR%% h2 {
+{{ macros.typography(t.h2) }}
+margin-block-start: {{ unit(s.h2.margin_block_start) }};
+margin-block-end: {{ unit(s.h2.margin_block_end) }};
+}
+%%SELECTOR%% h3 {
+{{ macros.typography(t.h3) }}
+margin-block-start: {{ unit(s.h3.margin_block_start) }};
+margin-block-end: {{ unit(s.h3.margin_block_end) }};
+}
+%%SELECTOR%% h4 {
+{{ macros.typography(t.h4) }}
+margin-block-start: {{ unit(s.h4.margin_block_start) }};
+margin-block-end: {{ unit(s.h4.margin_block_end) }};
+}
+%%SELECTOR%% p {
+{{ macros.typography(t.paragraph) }}
+margin-block-start: {{ unit(s.paragraph.margin_block_start) }};
+margin-block-end: {{ unit(s.paragraph.margin_block_end) }};
+}
+%%SELECTOR%% ul, %%SELECTOR%% ol {
+margin-block-start: {{ unit(s.list.margin_block_start) }};
+margin-block-end: {{ unit(s.list.margin_block_end) }};
+padding-inline-start: {{ unit(s.list.padding_inline_start) }};
+}
+%%SELECTOR%% ul, %%SELECTOR%% ul *, %%SELECTOR%% ol, %%SELECTOR%% ol * {
+{{ macros.typography(t.list) }}
+}
+%%SELECTOR%% ul p, %%SELECTOR%% ol p {
+margin-block-start: {{ unit(s.list.list_item_p.margin_block_start) }};
+margin-block-end: {{ unit(s.list.list_item_p.margin_block_end) }};
+}

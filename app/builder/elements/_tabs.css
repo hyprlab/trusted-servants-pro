@@ -1,0 +1,199 @@
+{#- The tabs atom (Breakdance's atom-v1-tabs-css.twig): the tab list that
+    Tabs, Advanced Tabs and the gallery's filter bar share. ``styles`` is
+    a "Tabs" design section (preset tabs_design). Markup: _tabs.html. -#}
+{% import "_macros" as macros %}
+
+{% macro atomV1TabsCss(selector, styles, breakpoint) %}
+{% set s = styles or {} %}
+{% set icon = s.icon or {} %}
+{% set nudge = icon.nudge or {} %}
+{% set text = s.text or {} %}
+{% set bg = s.background or {} %}
+{% set ul = s.underline or {} %}
+{% set resp = s.responsive or {} %}
+{{ selector }} .hw-tabs__tabslist {
+--transitionTime: {{ unit(s.transition_effect, 'ms') }};
+justify-content: {{ s.position }};
+gap: {{ unit(s.space_between) }};
+}
+{{ selector }} {
+--hw-tabs-space-after: {{ unit(s.space_after) }};
+}
+{% if s.position == 'inherit' %}
+{{ selector }} .hw-tabs__tab {
+width: 100%;
+justify-content: center;
+flex-shrink: unset;
+}
+{{ selector }} .hw-tabs__tabslist {
+gap: 0;
+}
+{% endif %}
+{{ selector }} .hw-tabs__tab-icon {
+font-size: {{ unit(icon.size) }};
+{% if not empty(nudge.nudge_x) and not empty(nudge.nudge_y) %}
+transform: translate({{ unit(nudge.nudge_x) }},{{ unit(nudge.nudge_y) }});
+{% elif not empty(nudge.nudge_x) %}
+transform: translateX({{ unit(nudge.nudge_x) }});
+{% elif not empty(nudge.nudge_y) %}
+transform: translateY({{ unit(nudge.nudge_y) }});
+{% endif %}
+margin-right: {{ unit(icon.after_icon) }};
+}
+{{ selector }} .hw-tabs__tab-title {
+{{ macros.typography(text.typography) }}
+}
+{{ selector }} .hw-tabs__tab {
+{% if s.padding %}
+padding-left: {{ unit(s.padding.horizontal) }};
+padding-right: {{ unit(s.padding.horizontal) }};
+padding-top: {{ unit(s.padding.vertical) }};
+padding-bottom: {{ unit(s.padding.vertical) }};
+{% endif %}
+}
+{{ selector }} .hw-tabs__tab:not(.is-active) .hw-tabs__tab-title, {{ selector }} .hw-tabs__tab:not(.is-active) .hw-tabs__tab-icon > svg {
+color: var(--inactiveColor);
+}
+{{ selector }} .hw-tabs__tab.is-active .hw-tabs__tab-title, {{ selector }} .hw-tabs__tab.is-active:hover .hw-tabs__tab-title, {{ selector }} .hw-tabs__tab.is-active .hw-tabs__tab-icon > svg, {{ selector }} .hw-tabs__tab.is-active:hover .hw-tabs__tab-icon > svg {
+color: var(--activeColor);
+}
+{{ selector }} .hw-tabs__tab:hover .hw-tabs__tab-title, {{ selector }} .hw-tabs__tab:hover .hw-tabs__tab-icon > svg {
+color: var(--hoverColor);
+}
+{{ selector }} .hw-tabs__tab:not(.is-active) {
+background-color: var(--inactiveBgColor);
+}
+{{ selector }} .hw-tabs__tab.is-active, {{ selector }} .hw-tabs__tab.is-active:hover {
+background-color: var(--activeBgColor);
+}
+{{ selector }} .hw-tabs__tab:hover {
+background-color: var(--hoverBgColor);
+}
+{{ selector }} .hw-tabs__tabslist--tabs, {{ selector }} .hw-tabs__tabslist--default {
+--activeColor: {{ color(text.active) }};
+--hoverColor: {{ color(text.hover) }};
+--inactiveColor: {{ color(text.typography.color) if text.typography else '' }};
+--activeBgColor: {{ color(bg.active) }};
+--hoverBgColor: {{ color(bg.hover) }};
+--inactiveBgColor: {{ color(bg.inactive) }};
+--activeUnderlineColor: {{ color(ul.active) or color(text.active) }};
+--hoverUnderlineColor: {{ color(ul.hover) }};
+{% if s.separator %}
+--separatorColor: {{ color(s.separator.color) }};
+--separatorWidth: {{ unit(s.separator.width) }};
+{% endif %}
+--activeUnderlineSize: {{ unit(ul.width) }};
+--activeUnderlineRadius: {{ unit(ul.radius) }};
+}
+{{ selector }} .hw-tabs__tabslist--tabs .hw-tabs__tab.is-active::after, {{ selector }} .hw-tabs__tabslist--tabs .hw-tabs__tab.is-active:hover::after, {{ selector }} .hw-tabs__tabslist--default .hw-tabs__tab.is-active::after, {{ selector }} .hw-tabs__tabslist--default .hw-tabs__tab.is-active:hover::after, {{ selector }} .hw-tabs__tabslist--bar .hw-tabs__tab.is-active::after, {{ selector }} .hw-tabs__tabslist--bar .hw-tabs__tab.is-active:hover::after {
+background-color: var(--activeUnderlineColor, var(--activeColor));
+}
+{{ selector }} .hw-tabs__tabslist--tabs .hw-tabs__tab:hover::after {
+background-color: var(--hoverUnderlineColor);
+}
+{{ selector }} .hw-tabs__tabslist--pills {
+--activeColor: {{ color(text.active) }};
+--hoverColor: {{ color(text.hover) }};
+--inactiveColor: {{ color(text.typography.color) if text.typography else '' }};
+--activeBgColor: {{ color(bg.active) }};
+--hoverBgColor: {{ color(bg.hover) }};
+--inactiveBgColor: {{ color(bg.inactive) }};
+gap: {{ unit(s.space_between) }};
+}
+{{ selector }} .hw-tabs__tabslist--pills .hw-tabs__tab {
+border-radius: {{ unit(s.pill_radius) }};
+}
+{{ selector }} .hw-tabs__tabslist--bar {
+--activeColor: {{ color(text.active) }};
+--hoverColor: {{ color(text.hover) }};
+--inactiveColor: {{ color(text.typography.color) if text.typography else '' }};
+--activeBgColor: {{ color(bg.active) }};
+--hoverBgColor: {{ color(bg.hover) }};
+--inactiveBgColor: {{ color(bg.inactive) }};
+--activeUnderlineColor: {{ color(ul.active) }};
+--hoverUnderlineColor: {{ color(ul.hover) }};
+{% if s.bar %}
+--separatorColor: {{ color(s.bar.separator) }};
+border-radius: {{ unit(s.bar.radius) }};
+{{ css.shadow(s.bar.shadow) }}
+{% endif %}
+--activeUnderlineSize: {{ unit(ul.width) }};
+--activeUnderlineRadius: {{ unit(ul.radius) }};
+align-self: {{ s.position }};
+{% if s.position == 'inherit' %}
+width: 100%;
+justify-content: center;
+{% endif %}
+}
+{{ selector }} .hw-tabs__tabslist-container {
+justify-content: {{ s.position }};
+}
+{% set dd = resp.dropdown_styles or {} %}
+{{ selector }} .hw-tabs__select {
+background-color: {{ color(dd.background) }};
+{{ macros.borders(dd.borders) }}
+{{ macros.spacing_padding_all(dd.padding) }}
+{{ macros.typography(dd.typography) }}
+margin-bottom: {{ unit(s.space_after) }};
+}
+{% if at_or_below(breakpoint, resp.visible_at or 'phone_landscape') %}
+{{ selector }} .hw-tabs__select {
+display: block !important;
+}
+{{ selector }} .hw-tabs__tabslist-container--dropdown {
+display: none !important;
+}
+{{ selector }} {
+flex-direction: column;
+}
+{% endif %}
+{% if at_or_below(breakpoint, 'phone_landscape') %}
+{{ selector }} .hw-tabs__tabslist-container--scrollable, {{ selector }} .hw-tabs__tabslist-container--scrollable .hw-tabs__tabslist {
+justify-content: flex-start !important;
+}
+{{ selector }} .hw-tabs__tabslist-container--scrollable {
+position: relative;
+}
+{{ selector }} .hw-tabs__tabslist-container--scrollable .hw-tabs__tabslist {
+overflow: auto;
+position: relative;
+}
+{% endif %}
+{% if resp.show_affordance %}
+{{ selector }} .hw-tabs__tabslist-container--scrollable::after {
+display: block;
+{% if not empty(resp.affordance_color) %}
+background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, {{ color(resp.affordance_color) }} 100%);
+{% endif %}
+}
+{% endif %}
+{% if s.vertical %}
+{{ selector }} .hw-tabs__tabslist-container, {{ selector }} .hw-tabs__select {
+margin-bottom: 0;
+}
+{{ selector }} {
+display: flex;
+flex-direction: {{ 'row-reverse' if s.position_vertical == 'right' else 'row' }};
+gap: var(--hw-tabs-space-after, 24px);
+align-items: flex-start;
+}
+{{ selector }} .hw-tabs__tabslist-container.is-vertical {
+overflow: visible;
+}
+{{ selector }} .hw-tabs__tab-title {
+text-align: left;
+}
+{% endif %}
+{{ selector }} .hw-tabs__tabslist-container.is-vertical {
+width: {{ unit(s.tabs_width) }};
+}
+{% if at_or_below(breakpoint, s.horizontal_at or 'phone_landscape') %}
+{{ selector }} {
+flex-direction: column;
+align-items: unset;
+}
+{{ selector }} .hw-tabs__tabslist-container.is-vertical {
+overflow: hidden;
+}
+{% endif %}
+{% endmacro %}

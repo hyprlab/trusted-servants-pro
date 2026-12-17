@@ -1,0 +1,108 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "icon",
+      "label": "Icon",
+      "type": "ts_icon",
+      "layout": "vertical"
+     },
+     {
+      "key": "link",
+      "label": "Link",
+      "type": "link",
+      "layout": "vertical"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "icon",
+    "label": "Icon",
+    "type": "section",
+    "children": [
+     {
+      "key": "align",
+      "label": "Alignment",
+      "type": "buttonbar",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "left",
+        "label": "Left",
+        "icon": "align-left"
+       },
+       {
+        "value": "center",
+        "label": "Center",
+        "icon": "align-center"
+       },
+       {
+        "value": "right",
+        "label": "Right",
+        "icon": "align-right"
+       }
+      ]
+     },
+     {
+      "key": "size",
+      "label": "Size",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "default_unit": "px"
+     },
+     {
+      "key": "color",
+      "label": "Color",
+      "type": "color",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "color_hover",
+      "label": "Color Hover",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "rotate",
+      "label": "Rotate",
+      "type": "number",
+      "layout": "inline",
+      "min": -360,
+      "max": 360,
+      "step": 1
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ]
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "icon": "star"
+   }
+  },
+  "design": {
+   "icon": {
+    "align": "center",
+    "size": "32px"
+   }
+  }
+ }
+}

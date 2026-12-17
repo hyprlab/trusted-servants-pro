@@ -1,0 +1,41 @@
+{% import "_macros.html" as m with context %}
+{%- set c = content.content or {} -%}
+{%- set pr = c.price or {} -%}
+{%- set tag = (c.html_tags.title if c.html_tags else '') or 'div' -%}
+{%- set custom = design.features.icons.custom_icons if design.features and design.features.icons else {} -%}
+<div {{ attrs('hw-pricing-table--featured' if c.accent else '') }}>
+{%- if c.accent and c.accent_text %}<div class="hw-pricing-table__accent-label" data-hw-edit="content.content.accent_text"><span>{{ rich(c.accent_text) }}</span></div>{% endif -%}
+{%- if c.icon and (c.icon.svg or c.icon.url) %}<div class="hw-pricing-table__icon">{{ icon(c.icon) }}</div>{% endif -%}
+{%- if c.title %}<{{ tag }} class="hw-pricing-table__title" data-hw-edit="content.content.title">{{ rich(c.title) }}</{{ tag }}>{% endif -%}
+<div class="hw-pricing-table__price-area">
+{%- if pr.before_price %}<div class="hw-pricing-table__before-price" data-hw-edit="content.content.price.before_price">{{ rich(pr.before_price) }}</div>{% endif -%}
+<div class="hw-pricing-table__amount-and-period">
+<div class="hw-pricing-table__amount">
+<span class="hw-pricing-table__currency" data-hw-edit="content.content.price.currency_symbol">{{ rich(pr.currency_symbol) }}</span>
+<span class="hw-pricing-table__number"><span class="hw-pricing-table__number-main" data-hw-edit="content.content.price.amount">{{ rich(pr.amount) }}</span>
+{%- if pr.fractional_amount %}<span class="hw-pricing-table__number-fractional" data-hw-edit="content.content.price.fractional_amount">{{ rich(pr.fractional_amount) }}</span>{% endif -%}
+</span>
+</div>
+{%- if pr.per_period %}<span class="hw-pricing-table__period" data-hw-edit="content.content.price.per_period">{{ rich(pr.per_period) }}</span>{% endif -%}
+</div>
+{%- if pr.badge %}<div class="hw-pricing-table__badge" data-hw-edit="content.content.price.badge"><span>{{ rich(pr.badge) }}</span></div>{% endif -%}
+</div>
+{%- if c.description %}<div class="hw-pricing-table__description" data-hw-edit="content.content.description">{{ rich(c.description) }}</div>{% endif -%}
+{%- if c.features and c.features|length -%}
+<ul class="hw-pricing-table__features">
+{%- for f in c.features -%}
+<li class="hw-pricing-table__features-item {{ 'hw-pricing-table__features-item--not-included' if f.not_included else 'hw-pricing-table__features-item--included' }}">
+<span class="hw-pricing-table__features-icon">
+{%- if f.not_included -%}
+{%- if custom and custom.not_included_icon and (custom.not_included_icon.svg or custom.not_included_icon.url) %}{{ icon(custom.not_included_icon) }}{% else %}<svg class="hw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>{% endif -%}
+{%- else -%}
+{%- if custom and custom.included_icon and (custom.included_icon.svg or custom.included_icon.url) %}{{ icon(custom.included_icon) }}{% else %}<svg class="hw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>{% endif -%}
+{%- endif -%}
+</span>
+<span class="hw-pricing-table__features-text" data-hw-edit="content.content.features.{{ loop.index0 }}.text">{{ rich(f.text) }}</span>
+</li>
+{%- endfor -%}
+</ul>
+{%- endif -%}
+{{ m.button(c.button.text if c.button else '', c.button.link if c.button else '', 'hw-pricing-table__cta-button', design.button, 'content.content.button.text') }}
+</div>

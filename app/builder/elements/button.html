@@ -1,0 +1,11 @@
+{#- In TS Pro the button is drawn as the Button block was, so the site theme styles it: the
+    theme's primary or secondary button (fe-btn-primary, fe-btn-ghost), or a custom one whose
+    colors ride the --btn-* variables the theme's fe-btn-custom reads (button.css). -#}
+{%- set c = content.content -%}
+{%- set b = design.button or {} -%}
+{%- set style = b.style if b.style in ['primary', 'secondary', 'custom'] else 'primary' -%}
+{%- set align = b.align if b.align in ['left', 'center', 'right'] else 'left' -%}
+{%- set kind = {'primary': 'fe-btn-primary', 'secondary': 'fe-btn-ghost', 'custom': 'fe-btn-custom'}[style] -%}
+{%- set url = (c.link.url if c.link is mapping else '') or '' -%}
+{%- set href = link(c.link) or url -%}
+<p {{ attrs('block block-button block-button-align-' ~ align) }}><a class="fe-btn {{ kind }}" href="{{ href|safe_url }}"{% if c.link is mapping and c.link.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ rich(c.text) or 'Click here' }}</a></p>

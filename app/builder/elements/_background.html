@@ -1,0 +1,41 @@
+{#- The markup of Breakdance's fancy background (fancy-background.twig):
+    a video (a file, YouTube or Vimeo), a slideshow and an overlay, placed
+    first inside the element. Import with
+    {% import "_background.html" as bg with context %}; the styles are
+    _background.css, the behavior static/site/components/section.js. -#}
+
+{#- The root's lazy-loading flag (Lazy Load): the image waits until the
+    element scrolls into view. -#}
+{% macro lazyAttr(d) %}{% if d and d.lazy_load %} data-hw-lazy-bg="waiting"{% endif %}{% endmacro %}
+
+{% macro fancyBackgroundHtml(d) %}
+{%- if d and d.type == 'video' -%}
+{%- set vs = d.video_settings or {} -%}
+{%- set vurl = (d.video if d.video is string else (d.video.url or d.video.embedUrl or '')) if d.video else '' -%}
+{%- set kind = 'youtube' if ('youtube.com' in vurl or 'youtu.be' in vurl) else ('vimeo' if 'vimeo.com' in vurl else 'file') -%}
+{%- set cfg = {"kind": kind, "url": vurl, "loop": false if vs.no_loop else true, "start": vs.start_time or 0, "end": vs.end_time or 0, "pause": true if vs.pause_when_out_of_view else false, "privacy": true if vs.youtube_privacy_mode else false, "mobile": true if vs.play_on_mobile else false} -%}
+<div class="hw-bg-video" data-hw-bg-video="{{ json(cfg) }}">
+{%- if kind == 'file' and vurl -%}
+<video{% if not ctx.builder %} autoplay{% endif %} muted{% if vs.play_on_mobile %} playsinline{% endif %}{% if not vs.no_loop %} loop{% endif %} preload="metadata"{% if vs.fallback_image and vs.fallback_image.url %} poster="{{ vs.fallback_image.url }}"{% endif %}><source src="{{ vurl }}"{% if d.video.mime %} type="{{ d.video.mime }}"{% endif %}></video>
+{%- elif kind == 'vimeo' -%}
+<div class="hw-bg-video__vimeo"></div>
+{%- elif kind == 'youtube' -%}
+<div class="hw-bg-video__youtube"></div>
+{%- endif -%}
+</div>
+{%- endif -%}
+{%- if d and d.type == 'slideshow' and d.slideshow|length -%}
+{%- set ss = d.slideshow_settings or {} -%}
+{%- set cfg = {"slide": ss.slide_duration or '', "speed": ss.effect_duration or '', "effect": ss.transition_effect or 'slide', "direction": ss.slide_direction or 'horizontal', "once": true if ss.play_only_once else false} -%}
+<div class="hw-bg-slideshow hw-bg-slideshow--{{ ss.transition_effect or 'slide' }}{% if ss.transition_effect != 'fade' and ss.slide_direction == 'vertical' %} hw-bg-slideshow--vertical{% endif %}" data-hw-bg-slideshow="{{ json(cfg) }}">
+<div class="hw-bg-slideshow__track">
+{%- for slide in d.slideshow -%}
+<div class="hw-bg-slideshow__slide{% if loop.first %} is-active{% endif %}"><div class="hw-bg-slideshow__item" style="background-image: url('{{ img(slide.image) }}')"></div></div>
+{%- endfor -%}
+</div>
+</div>
+{%- endif -%}
+{%- if d and d.overlay and (d.overlay.color or d.overlay.color_hover or d.overlay.type) -%}
+<div class="hw-bg-overlay"{% if d.overlay.lazy_load %} data-hw-lazy-bg="waiting"{% endif %}></div>
+{%- endif -%}
+{% endmacro %}

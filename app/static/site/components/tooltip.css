@@ -1,0 +1,53 @@
+/* Tooltip (Breakdance's Tooltip default.css and tippy.css): the tooltip box
+   the script places beside the element, its arrow, and the resets of the
+   rich text inside. Its starting colors and corners are Tippy's dark
+   theme's, as in Breakdance; the element's design settings override them. */
+.hw-tooltip__box {
+  --hw-tooltip-size: 11px;
+  --hw-tooltip-half-size: calc(var(--hw-tooltip-size) / 2 - 2px);
+  --hw-tooltip-x: 0px;
+  --hw-tooltip-y: 0px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  max-width: min(350px, calc(100vw - 10px));
+  background-color: #333;
+  color: #fff;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: normal;
+  text-align: left;
+  outline: 0;
+  opacity: 0;
+  transition: opacity .3s;
+}
+.hw-tooltip__box.is-visible { opacity: 1; }
+.hw-tooltip__content { position: relative; padding: 5px 9px; z-index: 1; }
+.hw-tooltip__content :where(h1, h2, h3, h4, h5, h6, p, a, ul, ol, li) { color: #fff; margin: 0; margin-block-end: 4px; }
+.hw-tooltip__content :where(ul, ol) { padding-left: 20px; }
+.hw-tooltip__content :where(h1, h2, h3, h4, h5, h6, p, ul, ol, li):last-child { margin-block-end: 0; }
+.hw-tooltip__content :where(h1, h2, h3, h4, h5) { font-size: 22px; }
+.hw-tooltip__arrow {
+  position: absolute;
+  width: var(--hw-tooltip-size);
+  height: var(--hw-tooltip-size);
+  color: #333;
+}
+.hw-tooltip__arrow::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: calc(-50% + var(--hw-tooltip-x)) calc(-50% + var(--hw-tooltip-y));
+  background: currentColor;
+  width: var(--hw-tooltip-size);
+  height: var(--hw-tooltip-size);
+  rotate: 45deg;
+  border-radius: 2px;
+}
+.hw-tooltip__box[data-placement^="top"] > .hw-tooltip__arrow { bottom: 0; translate: -50% var(--hw-tooltip-half-size); }
+.hw-tooltip__box[data-placement^="bottom"] > .hw-tooltip__arrow { top: 0; translate: -50% calc(var(--hw-tooltip-half-size) * -1); }
+.hw-tooltip__box[data-placement^="left"] > .hw-tooltip__arrow { right: 0; translate: var(--hw-tooltip-half-size) -50%; }
+.hw-tooltip__box[data-placement^="right"] > .hw-tooltip__arrow { left: 0; translate: calc(var(--hw-tooltip-half-size) * -1) -50%; }

@@ -73,7 +73,10 @@
 {# Per-device settings: the same wrapper as pp_block in
    frontend/page.html (app/responsive.py). #}
 {% macro render_block(b) -%}
-  {%- if b.type == rs_stub_type -%}<!--rs:{{ b.id }}--><!--/rs-->
+  {#- A child's place when the builder renders a block alone
+      (app/builder/ts_render.py); the child goes in afterwards. -#}
+  {%- if b.type == '__tc' -%}<!--tc:{{ b.id }}-->
+  {%- elif b.type == rs_stub_type -%}<!--rs:{{ b.id }}--><!--/rs-->
   {%- else -%}
   {%- set _rs = rs_plan(b, g.pb_marks) -%}
   {%- if rs_marking() %}<!--rs:{{ b.id }}-->{% endif -%}

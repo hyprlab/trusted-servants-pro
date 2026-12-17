@@ -1,0 +1,59 @@
+{% set ct = design.container %}
+{% set ic = design.icon %}
+%%SELECTOR%% {
+width: {{ unit(ct.width) }};
+height: {{ unit(ct.height) }};
+{{ macros.backgroundColor(ct.background) }}
+{{ macros.borders(ct.borders) }}
+{{ macros.spacing_complex(ct.padding, 'padding') }}
+gap: {{ unit(design.spacing.after_icon) }};
+{% set side = ic.position == 'left' or ic.position == 'right' %}
+{% if side and not at_or_below(breakpoint, ic.top_at) %}
+flex-direction: {{ 'row' if ic.position == 'left' else 'row-reverse' }};
+{% if ic.vertical_alignment == 'middle' %}
+align-items: center;
+{% elif ic.vertical_alignment == 'bottom' %}
+align-items: flex-end;
+{% else %}
+align-items: flex-start;
+{% endif %}
+{% else %}
+{% if side %}
+flex-direction: column;
+{% endif %}
+{% if ct.alignment == 'left' %}
+align-items: flex-start;
+{% elif ct.alignment == 'center' %}
+align-items: center;
+{% elif ct.alignment == 'right' %}
+align-items: flex-end;
+{% elif side %}
+align-items: flex-start;
+{% endif %}
+{% endif %}
+{{ macros.spacing_margin_y(design.spacing.container) }}
+}
+%%SELECTOR%% .hw-icon-box__content {
+{% if ct.alignment == 'left' %}
+align-items: flex-start;
+text-align: left;
+{% elif ct.alignment == 'center' %}
+align-items: center;
+text-align: center;
+{% elif ct.alignment == 'right' %}
+align-items: flex-end;
+text-align: right;
+{% endif %}
+}
+%%SELECTOR%% .hw-icon-box__title {
+{{ macros.typography(design.typography.title) }}
+margin-bottom: {{ unit(design.spacing.below_title) }};
+}
+%%SELECTOR%% .hw-icon-box__text {
+{{ macros.typography(design.typography.text) }}
+}
+%%SELECTOR%% .hw-icon-box__button {
+margin-top: {{ unit(design.spacing.above_button) }};
+}
+{{ macros.atomV1IconCss(ic.style, 'hw-icon-box__icon', '%%SELECTOR%%', false, isBaseBreakpoint) }}
+{{ macros.atomV1ButtonCss(design.button, 'hw-icon-box__button', '%%SELECTOR%%', breakpoint) }}

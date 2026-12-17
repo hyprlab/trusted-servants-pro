@@ -1,0 +1,344 @@
+{#- The layout elements' shared CSS macros: Breakdance's fancy background
+    (fancy-background.twig), image settings, LayoutV2 and text colors.
+    Import them as {% import "_background" as bg %}. Jinja2 on the server,
+    Nunjucks in the builder: stay inside what both read alike
+    (docs/BUILDER.md). The markup is _background.html. -#}
+{% import "_macros" as macros %}
+
+{#- A background image's address, at a chosen size when the media has one. -#}
+{% macro imageUrl(image, size) %}{% if size and image.sizes and image.sizes[size] and image.sizes[size].url %}{{ image.sizes[size].url }}{% else %}{{ image.url }}{% endif %}{% endmacro %}
+
+{% macro image_settings(s) %}
+{% if s %}
+{% if s.size == 'custom' %}
+background-size: {{ unit(s.width) or 'auto' }} {{ unit(s.height) or 'auto' }};
+{% else %}
+background-size: {{ s.size }};
+{% endif %}
+background-repeat: {{ s.repeat }};
+{% if s.position == 'custom' %}
+background-position: {{ (s.custom_position.x ~ '%') if (s.custom_position and s.custom_position.x) else '0' }} {{ (s.custom_position.y ~ '%') if (s.custom_position and s.custom_position.y) else '0' }};
+{% else %}
+background-position: {{ s.position }};
+{% endif %}
+background-attachment: {{ s.attachment }};
+{% endif %}
+{% endmacro %}
+
+{#- A moving gradient (Gradient Animation): along x for gradients drawn
+    sideways, else along y. -#}
+{% macro gradientAnimation(g, ga) %}
+{% if ga %}
+{% if ga.scale %}
+background-size: {{ unit(ga.scale, '%') }} {{ unit(ga.scale, '%') }};
+{% elif ga.speed %}
+background-size: 200% 200%;
+{% endif %}
+{% if ga.speed or ga.scale %}
+{% set gv = color(g) %}
+{% set parsed = (gv.split('linear-gradient(')[1].split('deg')[0]|trim|int(0)) if ('linear-gradient(' in gv and 'deg' in gv) else 0 %}
+{% set degree = (g.degree|int(0)) if (g and g.degree) else parsed %}
+{% if degree > 45 and degree < 135 or degree > 225 and degree < 315 %}
+animation: hw-bg-gradient-x {{ unit(ga.speed, 's') or '10s' }} ease infinite;
+{% else %}
+animation: hw-bg-gradient-y {{ unit(ga.speed, 's') or '10s' }} ease infinite;
+{% endif %}
+{% endif %}
+{% endif %}
+{% endmacro %}
+
+{#- Breakdance's fancy background (and LessFancyBackground, its subset):
+    color, image, gradient, video, slideshow and an overlay, for the element
+    at ``selector``. -#}
+{% macro fancyBackgroundCss(selector, d, breakpoint, viewportHeight, setChildrenZIndex, setOverflowHidden) %}
+{% if d %}
+{% set duration = unit(d.transition_duration, 'ms') or 'var(--hw-transition-duration, 300ms)' %}
+{{ selector }} {
+background-color: {{ color(d.color) }};
+{% if d.type == 'image' %}
+{% if at_or_below(breakpoint, d.image_settings.unset_image_at) %}
+background-image: unset;
+{% elif d.image and d.image.url %}
+background-image: url("{{ imageUrl(d.image, d.image_size) }}");
+{% endif %}
+{{ image_settings(d.image_settings) }}
+{% if (d.image_hover and d.image_hover.url) or d.color_hover %}
+transition: all {{ duration }} ease-in-out;
+{% endif %}
+{% endif %}
+{% if d.type == 'gradient' %}
+background: {{ color(d.gradient) }};
+{{ gradientAnimation(d.gradient, d.gradient_animation) }}
+{% endif %}
+}
+{{ selector }}:hover {
+background-color: {{ color(d.color_hover) }};
+}
+{% if d.type == 'video' %}
+{% set vs = d.video_settings %}
+{{ selector }} > .hw-bg-video iframe, {{ selector }} > .hw-bg-video video {
+width: {{ unit(vs.zoom, '%') }};
+height: {{ unit(vs.zoom, '%') }};
+{% if vs and not empty(vs.offsetx) %}left: -{{ unit(vs.offsetx) }};{% endif %}
+{% if vs and not empty(vs.offsety) %}top: -{{ unit(vs.offsety) }};{% endif %}
+}
+{% if vs and vs.fallback_image and vs.fallback_image.url %}
+{{ selector }} > .hw-bg-video {
+background-image: url("{{ vs.fallback_image.url }}");
+}
+{% endif %}
+{% if viewportHeight == 'viewport' %}
+{{ selector }} > .hw-bg-video .hw-bg-video__vimeo {
+height: 100vh;
+}
+{% endif %}
+{% endif %}
+{% if d.type == 'image' and d.image_hover and d.image_hover.url %}
+{{ selector }}:hover {
+background-image: url("{{ imageUrl(d.image_hover, d.image_size_hover or d.image_size) }}");
+{% if d.image_settings and d.image_settings.size == 'custom' and d.image_settings.width_hover and d.image_settings.height_hover %}
+background-size: {{ unit(d.image_settings.width_hover) }} {{ unit(d.image_settings.height_hover) }};
+{% endif %}
+}
+{% endif %}
+{% set ss = d.slideshow_settings %}
+{% if d.type == 'slideshow' and ss and ss.ken_burns %}
+{{ selector }} > .hw-bg-slideshow .hw-bg-slideshow__item {
+{% if ss.ken_burns == 'out' %}
+transform: scale({{ ss.zoom or 1.5 }});
+{% else %}
+transform: scale(1);
+{% endif %}
+transition: 5s ease-in;
+transform-origin: 0% {{ unit(ss.origin_, '%') or '100%' }};
+}
+{{ selector }} > .hw-bg-slideshow .hw-bg-slideshow__slide.is-active .hw-bg-slideshow__item {
+{% if ss.ken_burns == 'out' %}
+transform: scale(1);
+{% else %}
+transform: scale({{ ss.zoom or 1.5 }});
+{% endif %}
+}
+{% endif %}
+{#- Boxes other than Section keep the video, slideshow and overlay under
+    what they hold, whether or not that is positioned. -#}
+{% if setChildrenZIndex and (d.type == 'video' or d.type == 'slideshow' or (d.overlay and (d.overlay.color or (d.overlay.type == 'image' and d.overlay.image and d.overlay.image.url) or (d.overlay.type == 'gradient' and d.overlay.gradient)))) %}
+{{ selector }} {
+isolation: isolate;
+}
+{{ selector }} > .hw-bg-video, {{ selector }} > .hw-bg-slideshow, {{ selector }} > .hw-bg-overlay {
+z-index: -1;
+}
+{% endif %}
+{% set o = d.overlay %}
+{% if o %}
+{% set ov = selector ~ ' > .hw-bg-overlay' %}
+{% if o.type == 'gradient' %}
+{{ ov }} {
+background: {{ color(o.gradient) }};
+{{ gradientAnimation(o.gradient, o.gradient_animation) }}
+}
+{% endif %}
+{% if o.color %}
+{{ ov }} {
+background-color: {{ color(o.color) }};
+}
+{% endif %}
+{% if setOverflowHidden and (o.color or o.type) %}
+{{ selector }} {
+overflow: hidden;
+}
+{% endif %}
+{% if o.type == 'image' %}
+{{ ov }} {
+{% if at_or_below(breakpoint, o.image_settings.unset_image_at) %}
+background-image: unset;
+{% elif o.image and o.image.url %}
+background-image: url("{{ imageUrl(o.image, o.image_size) }}");
+{% endif %}
+{{ image_settings(o.image_settings) }}
+}
+{% if (o.image_hover and o.image_hover.url) or (o.image and o.image.url) or (o.image_settings and o.image_settings.size == 'custom' and o.image_settings.width_hover and o.image_settings.height_hover) %}
+{{ selector }}:hover > .hw-bg-overlay {
+{% if o.image_hover and o.image_hover.url %}
+background-image: url("{{ imageUrl(o.image_hover, o.image_size_hover or o.image_size) }}");
+{% elif o.image and o.image.url and not at_or_below(breakpoint, o.image_settings.unset_image_at) %}
+background-image: url("{{ imageUrl(o.image, o.image_size_hover or o.image_size) }}");
+{% endif %}
+{% if o.image_settings and o.image_settings.size == 'custom' and o.image_settings.width_hover and o.image_settings.height_hover %}
+background-size: {{ unit(o.image_settings.width_hover) }} {{ unit(o.image_settings.height_hover) }};
+{% endif %}
+}
+{% endif %}
+{% endif %}
+{% if o.opacity or o.opacity == 0 %}
+{{ ov }} {
+opacity: {{ o.opacity }};
+}
+{% endif %}
+{{ ov }} {
+{% if o.effects %}
+mix-blend-mode: {{ o.effects.blend_mode }};
+filter: {{ css.filters(o.effects.filter.filters) }};
+{% endif %}
+}
+{% if o.effects and o.effects.filter and o.effects.filter.filters_hover|length %}
+{{ selector }}:hover > .hw-bg-overlay {
+filter: {{ css.filters(o.effects.filter.filters_hover) }};
+}
+{% endif %}
+{% if o.opacity_hover or o.opacity_hover == 0 %}
+{% if not empty(o.opacity_hover) %}
+{{ selector }}:hover > .hw-bg-overlay {
+opacity: {{ o.opacity_hover }};
+}
+{% endif %}
+{% endif %}
+{% if o.color_hover %}
+{{ selector }}:hover > .hw-bg-overlay {
+background-color: {{ color(o.color_hover) }};
+}
+{% endif %}
+{#- One transition for what changes on hover. -#}
+{% set fades = not empty(o.opacity_hover) %}
+{% if o.type == 'image' %}
+{% set tr = 'all ' ~ duration ~ ' ease-in-out' %}
+{% elif (o.color or o.color_hover) and fades %}
+{% set tr = 'background-color ' ~ duration ~ ' ease-in-out, opacity ' ~ duration ~ ' ease-in-out' %}
+{% elif o.color or o.color_hover %}
+{% set tr = 'background-color ' ~ duration ~ ' ease-in-out' %}
+{% elif fades %}
+{% set tr = 'opacity ' ~ duration ~ ' ease-in-out' %}
+{% else %}
+{% set tr = '' %}
+{% endif %}
+{{ ov }} {
+transition: {{ tr }};
+}
+{% endif %}
+{% endif %}
+{% endmacro %}
+
+{#- Breakdance's LayoutV2: Vertical, Horizontal, Grid or Advanced, for the
+    box at ``selector`` that holds the children. -#}
+{% macro layoutV2(l, breakpoint, isBaseBreakpoint, selector) %}
+{% if l %}
+{{ selector }} {
+{% if l.layout == 'vertical' %}
+{% if isBaseBreakpoint %}
+display: flex;
+flex-direction: column;
+{% endif %}
+align-items: {{ l.v_align }};
+justify-content: {{ l.v_vertical_align }};
+gap: {{ unit(l.v_gap) }};
+{% if l.v_align == 'flex-start' %}
+text-align: left;
+{% elif l.v_align == 'center' %}
+text-align: center;
+{% elif l.v_align == 'flex-end' %}
+text-align: right;
+{% endif %}
+{% elif l.layout == 'horizontal' %}
+{% if isBaseBreakpoint %}
+display: flex;
+{% endif %}
+{% if at_or_below(breakpoint, l.h_vertical_at) %}
+flex-direction: column;
+flex-wrap: nowrap;
+justify-content: flex-start;
+align-items: {{ l.h_alignment_when_vertical }};
+{% else %}
+flex-direction: row;
+flex-wrap: nowrap;
+justify-content: {{ l.h_align }};
+align-items: {{ l.h_vertical_align }};
+{% endif %}
+gap: {{ unit(l.h_gap) }};
+{% endif %}
+}
+{% if l.layout == 'grid' %}
+{% if isBaseBreakpoint %}
+{{ selector }} {
+--hw-grid-gap: var(--hw-column-gap, var(--hw-columns-gap, 32px));
+display: grid;
+grid-template-columns: repeat(var(--hw-grid-items-per-row, 4), minmax(0, 1fr));
+gap: var(--hw-grid-gap);
+align-items: var(--hw-grid-align-items, stretch);
+justify-items: var(--hw-grid-justify-items, stretch);
+}
+{% if not (l.advanced and l.advanced.use_original_item_dimensions) %}
+{{ selector }} > * {
+width: auto !important;
+height: auto !important;
+}
+{% endif %}
+{% endif %}
+{{ selector }} {
+--hw-grid-items-per-row: {{ l.g_items_per_row }};
+--hw-grid-gap: {{ unit(l.g_space_between_items) }};
+{% if l.advanced %}
+--hw-grid-align-items: {{ l.advanced.item_vertical_alignment }};
+--hw-grid-justify-items: {{ l.advanced.item_horizontal_alignment }};
+{% endif %}
+}
+{% endif %}
+{% if l.layout == 'advanced' %}
+{{ selector }} {
+{% if l.a_display == 'flex' %}
+{% if isBaseBreakpoint %}
+display: flex;
+{% endif %}
+flex-direction: {{ l.a_f_flex_direction }};
+align-items: {{ l.a_f_align_items }};
+justify-content: {{ l.a_f_justify_content }};
+flex-wrap: {{ l.a_f_flex_wrap }};
+align-content: {{ l.a_f_align_content }};
+gap: {{ unit(l.a_f_gap) }};
+row-gap: {{ unit(l.a_f_row_gap) }};
+text-align: {{ l.a_f_text_align }};
+{% endif %}
+{% if l.a_display == 'grid' %}
+{% if isBaseBreakpoint %}
+display: grid;
+{% endif %}
+grid: {{ (l.a_g_grid or '')|replace('<br>', ' ') }};
+grid-template: {{ (l.a_g_grid_template or '')|replace('<br>', ' ') }};
+gap: {{ unit(l.a_g_gap) }};
+row-gap: {{ unit(l.a_g_row_gap) }};
+justify-items: {{ l.a_g_justify_items }};
+align-items: {{ l.a_g_align_items }};
+justify-content: {{ l.a_g_justify_content }};
+align-content: {{ l.a_g_align_content }};
+grid-auto-columns: {{ unit(l.a_g_grid_auto_columns) }};
+grid-auto-rows: {{ unit(l.a_g_grid_auto_rows) }};
+grid-auto-flow: {{ l.a_g_grid_auto_flow }};
+text-align: {{ l.a_g_text_align }};
+{% endif %}
+}
+{% endif %}
+{% endif %}
+{% endmacro %}
+
+{#- Text Colors (kept for designs made while Breakdance offered it):
+    headings, links and their hover color, under ``selector``. Text and
+    Brand are the element's own (each element places them). -#}
+{% macro textColorsHeadingsLinks(t, selector) %}
+{% if t %}
+{% if t.headings %}
+{{ selector }} h1, {{ selector }} h2, {{ selector }} h3, {{ selector }} h4, {{ selector }} h5, {{ selector }} h6 {
+color: {{ color(t.headings) }};
+}
+{% endif %}
+{% if t.link %}
+{{ selector }} a {
+color: {{ color(t.link) }};
+}
+{% endif %}
+{% if t.link_hover %}
+{{ selector }} a:hover {
+color: {{ color(t.link_hover) }};
+}
+{% endif %}
+{% endif %}
+{% endmacro %}

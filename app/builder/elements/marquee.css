@@ -1,0 +1,19 @@
+%%SELECTOR%% {
+{% if content.animation and not empty(content.animation.animation_duration) %}
+--hw-marquee-duration: {{ unit(content.animation.animation_duration, 's') }};
+{% endif %}
+{% if design.list %}
+--hw-marquee-gap: {{ unit(design.list.between_items) }};
+--hw-marquee-fade: {{ unit(design.list.fade_width, '%') }};
+{% endif %}
+{{ macros.spacing_margin_y(design.spacing) }}
+}
+%%SELECTOR%% .hw-marquee__item {
+{{ macros.typography(design.text) }}
+}
+%%SELECTOR%% .hw-marquee__item:hover {
+{% if design.text %}color: {{ color(design.text.color_hover) }};{% endif %}
+}
+%%SELECTOR%% .hw-marquee__item img {
+{% if design.images %}height: {{ unit(design.images.height) }};{% endif %}
+}

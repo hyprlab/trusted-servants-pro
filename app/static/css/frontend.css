@@ -3773,7 +3773,7 @@ html[data-theme="dark"] .fe-event-date-year { color: var(--fe-dm-text-muted, #94
 /* Public "Copy URL" pill that sits to the right of the category chips on
    the event and meeting detail heads. Resets the base .fe-copy-btn's fixed
    28×28 icon-button geometry into a pill matching the .fe-meeting-type
-   chip height, but keeps a slight 1-px border like .fe-edit-shortcut. */
+   chip height, with a slight 1-px border. */
 .fe-copy-btn.fe-copy-url-pill {
   width: auto; height: auto; align-self: flex-start;
   gap: 6px; padding: 3px 12px; border-radius: 999px;
@@ -5617,12 +5617,11 @@ html[data-theme="dark"] .fe-meeting-extended-body pre {
   background: rgba(255, 255, 255, 0.06);
 }
 
-/* ===== Edit shortcut bar — frontend meeting + event detail pages =====
-   Wrapper that places the existing "Back to …" anchor on the left and
-   the (gated) "Edit" button on the right. Only logged-in users with
-   edit privileges see the button; everyone else just sees the back
-   anchor in its original spot. The bar is unstyled padding-wise so
-   each template's existing back-anchor positioning still applies. */
+/* ===== Back-link bar — frontend meeting + event detail pages =====
+   Holds the "Back to …" anchor. The edit shortcut is the floating
+   Edit button (frontend/_edit_fab.html), as on pages and posts. The bar
+   is unstyled padding-wise so each template's back-anchor positioning
+   still applies. */
 .fe-edit-bar {
   display: flex; align-items: center; justify-content: space-between;
   gap: 12px;
@@ -5637,42 +5636,6 @@ html[data-theme="dark"] .fe-meeting-extended-body pre {
   align-items: flex-start;
   margin-bottom: 24px;
 }
-.fe-edit-shortcut {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 14px; border-radius: 999px;
-  font-size: 0.85rem; font-weight: 600; line-height: 1;
-  text-decoration: none; color: inherit;
-  background: color-mix(in srgb, var(--fe-accent, #3b82f6) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--fe-accent, #3b82f6) 38%, transparent);
-  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
-}
-.fe-edit-shortcut .icon { width: 14px; height: 14px; }
-.fe-edit-shortcut:hover,
-.fe-edit-shortcut:focus-visible {
-  background: color-mix(in srgb, var(--fe-accent, #3b82f6) 22%, transparent);
-  border-color: color-mix(in srgb, var(--fe-accent, #3b82f6) 60%, transparent);
-  color: var(--fe-color-link-hover, var(--fe-color-link, var(--fe-accent)));
-  text-decoration: none;
-}
-/* On the Poster event template the bar sits on a darkened hero image,
-   so colours are inverted to keep the chip legible against varying
-   photo backgrounds. */
-.fe-edit-bar-on-dark .fe-edit-shortcut {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.32);
-}
-.fe-edit-bar-on-dark .fe-edit-shortcut:hover,
-.fe-edit-bar-on-dark .fe-edit-shortcut:focus-visible {
-  background: rgba(255, 255, 255, 0.26);
-  border-color: rgba(255, 255, 255, 0.5);
-  color: #fff;
-}
-html[data-theme="dark"] .fe-edit-shortcut:hover,
-html[data-theme="dark"] .fe-edit-shortcut:focus-visible {
-  color: var(--fe-color-link-hover, #93c5fd);
-}
-
 /* ===== Meetings list (/meetings) — shared card =====
    Three layouts (sidebar, directory, weekboard) all wrap the same
    _meeting_card.html partial and tweak its envelope. The base card
@@ -5727,18 +5690,26 @@ html[data-theme="dark"] .fe-edit-shortcut:focus-visible {
 .fe-protips-icon .icon { width: 28px; height: 28px; }
 .fe-protips-head h2 { margin: 0; }
 .fe-protips-head p { margin: 8px 0 0; max-width: 60ch; }
-/* Desktop — split the accordion into two even columns so 8 tips read
-   as a 2×4 grid instead of a tall single stack. The base FAQ list is
-   `display: flex; flex-direction: column`, which we override here
-   only inside .fe-protips. CSS Grid auto-flow keeps the items in
-   document order across the columns (left-to-right, top-to-bottom). */
+/* Pro Tips items sit in two `.fe-faq-col` stacks (_protips_list.html),
+   so opening a tip moves only the tips below it in its own column. A
+   column takes the list's gap, which themes set, between its tips; on
+   phones the columns stack into one list. */
+.fe-protips-list .fe-faq-col {
+  display: flex; flex-direction: column;
+  gap: inherit; min-width: 0;
+}
+/* Desktop — two even columns so 8 tips read as two stacks of 4
+   instead of one tall stack. */
 @media (min-width: 720px) {
   .fe-protips .fe-faq-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    flex-direction: row;
+    align-items: flex-start;
     gap: 12px 20px;
-    align-items: start;
   }
+  .fe-protips .fe-faq-col { flex: 1 1 0; }
+}
+@media (max-width: 719.98px) {
+  .fe-protips .fe-faq-col:empty { display: none; }
 }
 
 /* Sidebar layout's inline Pro Tips section mirrors the filter grid
@@ -5771,23 +5742,26 @@ html[data-theme="dark"] .fe-edit-shortcut:focus-visible {
   margin: 0;
   font-size: 0.875rem; line-height: 1.4;
 }
-/* Sidebar-layout Pro Tips list: 2-up grid that fills the main column.
+/* Sidebar-layout Pro Tips list: two columns that fill the main column.
    Drop the `max-width: 760px` cap and centring from the base
    `.fe-faq-list` rule so the grid spans the full main track and
    aligns flush with the meeting cards above. Below 720 px the
    columns collapse to one so each tip stays readable on phones. */
 .fe-mlist-protips-inline .fe-faq-list {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  flex-direction: row;
   gap: 12px 20px;
   max-width: none;
   margin: 0;
-  align-items: start;
+  align-items: flex-start;
 }
+.fe-mlist-protips-inline .fe-faq-col { flex: 1 1 0; }
 @media (max-width: 720px) {
   .fe-mlist-protips-inline .fe-faq-list {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+    align-items: stretch;
   }
+  .fe-mlist-protips-inline .fe-faq-col { flex: none; }
+  .fe-mlist-protips-inline .fe-faq-col:empty { display: none; }
 }
 /* Accordion-item face matches the meeting cards above — white surface
    + 1 px accent border + same border-radius — so the Pro Tips block
@@ -10101,6 +10075,9 @@ html[data-theme="dark"] .fe-pp-title { color: var(--fe-pp-heading-color, var(--f
 html[data-theme="dark"] .fe-pp-section-title { color: var(--fe-pp-subheading-color, var(--fe-dm-text-strong, #f1f5f9)); }
 html[data-theme="dark"] .fe-pp-prose { color: var(--fe-dm-text, #cbd5e1); }
 html[data-theme="dark"] .fe-pp-prose a { color: var(--fe-dm-link, var(--fe-color-link)); }
+/* Text made in a mega menu's builder takes the panel's text color (Design >
+   Mega menu), as the panel's own links do; its Design tab can still set one. */
+.fe-megamenu .fe-pp-prose, html[data-theme="dark"] .fe-megamenu .fe-pp-prose { color: inherit; }
 html[data-theme="dark"] .fe-pp-lead { color: var(--fe-dm-text-soft, #94a3b8); }
 
 html[data-theme="dark"] .fe-pp-hero-card {
@@ -12499,9 +12476,3 @@ html[data-theme="dark"] body[data-fe-theme="recovery-blue"] .fe-utility-bar[data
 html[data-theme="dark"] .fe-alertbar[data-ab-dark] {
   background: var(--ab-bg-dark) !important; color: var(--ab-fg-dark) !important;
 }
-
-/* The Header admin's preview holds a mega menu open (?__mm=): no opening
-   animation there. */
-body.fe-mm-instant .fe-megamenu, body.fe-mm-instant .fe-megamenu *,
-body.fe-mm-instant .fe-megamenu-backdrop { transition-duration: 0s !important; transition-delay: 0s !important;
-  animation-duration: 0s !important; animation-delay: 0s !important; }

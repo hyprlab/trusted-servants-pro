@@ -1,0 +1,5 @@
+/* Icon Box: Breakdance's base layout (default.css); looks come from the element's settings. */
+.hw-icon-box { max-width: 100%; display: flex; flex-direction: column; align-items: center; padding: 30px; gap: 20px; }
+.hw-icon-box .hw-icon-box__title { margin: 0; margin-bottom: 10px; }
+.hw-icon-box .hw-icon-box__content { max-width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; height: 100%; }
+.hw-icon-box .hw-icon-box__button { margin-top: 20px; }

@@ -1,0 +1,513 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "link",
+      "label": "Link",
+      "type": "link",
+      "layout": "vertical"
+     },
+     {
+      "key": "enable_dropdown",
+      "label": "Enable Dropdown",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "columns",
+      "label": "Columns",
+      "type": "repeater",
+      "layout": "vertical",
+      "if": [
+       [
+        {
+         "path": "content.content.enable_dropdown",
+         "op": "set"
+        }
+       ]
+      ],
+      "item_label": "{title}",
+      "default_title": "Column",
+      "button_name": "Add Column",
+      "fields": [
+       {
+        "key": "title",
+        "label": "Title",
+        "type": "text",
+        "layout": "vertical"
+       },
+       {
+        "key": "links",
+        "label": "Links",
+        "type": "repeater",
+        "layout": "vertical",
+        "item_label": "{text}",
+        "default_title": "Link",
+        "button_name": "Add Link",
+        "fields": [
+         {
+          "key": "text",
+          "label": "Text",
+          "type": "text",
+          "layout": "vertical"
+         },
+         {
+          "key": "description",
+          "label": "Description",
+          "type": "text",
+          "layout": "vertical",
+          "multiline": true
+         },
+         {
+          "key": "url",
+          "label": "URL",
+          "type": "link",
+          "layout": "vertical"
+         },
+         {
+          "key": "icon_or_image",
+          "label": "Icon or Image",
+          "type": "buttonbar",
+          "layout": "vertical",
+          "options": [
+           {
+            "value": "icon",
+            "label": "Icon",
+            "icon": "IconsIcon"
+           },
+           {
+            "value": "image",
+            "label": "Image",
+            "icon": "ImageIcon"
+           }
+          ]
+         },
+         {
+          "key": "image",
+          "label": "Image",
+          "type": "media",
+          "layout": "vertical",
+          "if": {
+           "path": "%%CURRENTPATH%%.icon_or_image",
+           "op": "equals",
+           "value": "image"
+          }
+         },
+         {
+          "key": "icon",
+          "label": "Icon",
+          "type": "icon",
+          "layout": "vertical",
+          "if": {
+           "path": "%%CURRENTPATH%%.icon_or_image",
+           "op": "equals",
+           "value": "icon"
+          }
+         },
+         {
+          "key": "advanced",
+          "label": "Advanced",
+          "type": "section",
+          "ui": "popout",
+          "layout": "vertical",
+          "children": [
+           {
+            "key": "graphic",
+            "label": "Graphic",
+            "type": "section",
+            "ui": "popout",
+            "layout": "inline",
+            "preset": "AtomV1MenuDropdownLinkGraphicDesign"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "key": "show_another_section",
+      "label": "Show Another Section",
+      "type": "toggle",
+      "layout": "inline",
+      "if": [
+       [
+        {
+         "path": "content.content.enable_dropdown",
+         "op": "set"
+        }
+       ]
+      ]
+     },
+     {
+      "key": "columns_2",
+      "label": "Columns 2",
+      "type": "repeater",
+      "layout": "vertical",
+      "if": [
+       [
+        {
+         "path": "content.content.show_another_section",
+         "op": "set"
+        },
+        {
+         "path": "content.content.enable_dropdown",
+         "op": "set"
+        }
+       ]
+      ],
+      "item_label": "{title}",
+      "default_title": "Column",
+      "button_name": "Add Column",
+      "fields": [
+       {
+        "key": "title",
+        "label": "Title",
+        "type": "text",
+        "layout": "vertical"
+       },
+       {
+        "key": "links",
+        "label": "Links",
+        "type": "repeater",
+        "layout": "vertical",
+        "item_label": "{text}",
+        "default_title": "Link",
+        "button_name": "Add Link",
+        "fields": [
+         {
+          "key": "text",
+          "label": "Text",
+          "type": "text",
+          "layout": "vertical"
+         },
+         {
+          "key": "description",
+          "label": "Description",
+          "type": "text",
+          "layout": "vertical",
+          "multiline": true
+         },
+         {
+          "key": "url",
+          "label": "URL",
+          "type": "link",
+          "layout": "vertical"
+         },
+         {
+          "key": "icon_or_image",
+          "label": "Icon or Image",
+          "type": "buttonbar",
+          "layout": "vertical",
+          "options": [
+           {
+            "value": "icon",
+            "label": "Icon",
+            "icon": "IconsIcon"
+           },
+           {
+            "value": "image",
+            "label": "Image",
+            "icon": "ImageIcon"
+           }
+          ]
+         },
+         {
+          "key": "image",
+          "label": "Image",
+          "type": "media",
+          "layout": "vertical",
+          "if": {
+           "path": "%%CURRENTPATH%%.icon_or_image",
+           "op": "equals",
+           "value": "image"
+          }
+         },
+         {
+          "key": "icon",
+          "label": "Icon",
+          "type": "icon",
+          "layout": "vertical",
+          "if": {
+           "path": "%%CURRENTPATH%%.icon_or_image",
+           "op": "equals",
+           "value": "icon"
+          }
+         },
+         {
+          "key": "advanced",
+          "label": "Advanced",
+          "type": "section",
+          "ui": "popout",
+          "layout": "vertical",
+          "children": [
+           {
+            "key": "graphic",
+            "label": "Graphic",
+            "type": "section",
+            "ui": "popout",
+            "layout": "inline",
+            "preset": "AtomV1MenuDropdownLinkGraphicDesign"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "visibility",
+    "label": "Visibility",
+    "type": "section",
+    "children": [
+     {
+      "key": "hide_in",
+      "label": "Hide In",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "desktop_menu",
+        "label": "Desktop Menu"
+       },
+       {
+        "value": "mobile_menu",
+        "label": "Mobile Menu"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "container",
+    "label": "Container",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "min_height",
+      "label": "Min Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_padding_all"
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     }
+    ]
+   },
+   {
+    "key": "layout_v2",
+    "label": "Layout",
+    "type": "section",
+    "ui": "popout",
+    "if": [
+     [
+      {
+       "path": "design.layout",
+       "op": "unset"
+      }
+     ]
+    ],
+    "preset": "LayoutV2"
+   },
+   {
+    "key": "dropdown",
+    "label": "Dropdown",
+    "type": "section",
+    "ui": "popout",
+    "layout": "inline",
+    "children": [
+     {
+      "key": "wrapper",
+      "label": "Wrapper",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "background",
+        "label": "Background",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "padding",
+        "label": "Padding",
+        "type": "section",
+        "ui": "popout",
+        "preset": "spacing_padding_all"
+       },
+       {
+        "key": "borders",
+        "label": "Borders",
+        "type": "section",
+        "ui": "popout",
+        "preset": "borders"
+       },
+       {
+        "key": "width",
+        "label": "Width",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true,
+        "if": [
+         [
+          {
+           "path": "design.desktop_menu.dropdowns.wrapper.placement",
+           "op": "not_equals",
+           "value": "full-width"
+          }
+         ]
+        ],
+        "min": 100,
+        "max": 1140,
+        "step": 50
+       }
+      ]
+     },
+     {
+      "key": "links",
+      "label": "Links",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "preset": "AtomV1MenuDropdownLinkDesign"
+     },
+     {
+      "key": "columns",
+      "label": "Columns",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "preset": "AtomV1MenuColumnDesign"
+     },
+     {
+      "key": "additional_section",
+      "label": "Additional Section",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "preset": "AtomV1MenuAdditionalSectionDesign"
+     }
+    ]
+   },
+   {
+    "key": "advanced",
+    "label": "Advanced",
+    "type": "section",
+    "children": [
+     {
+      "key": "inherit_link_styles",
+      "label": "Inherit Link Styles",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "icons_inherit_link_styles",
+      "label": "Icons Inherit Link Styles",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "disable_desktop_styles_at",
+      "label": "Disable Desktop Styles At",
+      "type": "breakpoint",
+      "layout": "vertical"
+     },
+     {
+      "key": "warning",
+      "label": "Warning",
+      "type": "alert",
+      "layout": "vertical",
+      "text": "<p>It's recommended to set the same breakpoint that the Menu Builder mobile menu is enabled for.</p>",
+      "style": "warning"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "columns": [
+     {
+      "title": "About Us",
+      "links": [
+       {
+        "text": "Our Story"
+       },
+       {
+        "text": "Mission & Vision"
+       },
+       {
+        "text": "Team"
+       }
+      ]
+     },
+     {
+      "title": "Services",
+      "links": [
+       {
+        "text": "Consulting"
+       },
+       {
+        "text": "Development"
+       },
+       {
+        "text": "Design"
+       }
+      ]
+     },
+     {
+      "title": "Careers",
+      "links": [
+       {
+        "text": "Job Openings"
+       },
+       {
+        "text": "Internships"
+       },
+       {
+        "text": "Employee Benefits"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "design": {
+   "advanced": {
+    "disable_desktop_styles_at": "tablet_landscape"
+   }
+  }
+ }
+}

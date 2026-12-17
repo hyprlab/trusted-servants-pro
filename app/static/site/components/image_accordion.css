@@ -1,0 +1,23 @@
+/* Image Accordion: items share the row (or column); the hovered one grows
+   to its Expand On Hover basis. Each image covers its item, under an
+   overlay (::after) and the item's content. */
+.hw-image-accordion { max-width: 100%; width: 100%; display: flex; flex-direction: row; height: 500px;
+  --hw-image-accordion-duration: var(--hw-transition-duration, 300ms); }
+.hw-image-accordion__item { display: flex; flex-direction: column; flex-wrap: nowrap; justify-content: center; align-items: center;
+  flex-grow: 1; flex-basis: 100%; position: relative; overflow: hidden; height: 100%; padding: 20px;
+  transition: all var(--hw-image-accordion-duration) ease; z-index: 1; }
+.hw-image-accordion__item:first-child { transform-origin: left center; }
+.hw-image-accordion__item:last-child { transform-origin: right center; }
+.hw-image-accordion__item:hover { flex-basis: 135%; z-index: 5; }
+.hw-image-accordion__content-item { color: #fff; z-index: 1; position: relative; }
+.hw-image-accordion__icon { font-size: 1.25em; margin-bottom: 8px; }
+.hw-image-accordion__icon > .hw-ico { width: 1em; height: 1em; }
+.hw-image-accordion__title { text-align: center; font-size: 1.25em; margin-bottom: 10px; font-weight: 700; }
+.hw-image-accordion__desc { text-align: center; font-size: .875em; }
+.hw-image-accordion__item > img, .hw-image-accordion__empty { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hw-image-accordion__empty { background: linear-gradient(135deg, #64748b, #1e293b); }
+.hw-image-accordion__item::after { content: ""; position: absolute; inset: 0; opacity: .25;
+  transition: background var(--hw-image-accordion-duration) ease-in-out, opacity var(--hw-image-accordion-duration) ease-in-out; }
+.hw-image-accordion__item:hover::after { opacity: .5; }
+.hw-image-accordion__link { position: absolute; inset: 0; z-index: 10; }
+.hw-image-accordion__none { width: 100%; display: grid; }

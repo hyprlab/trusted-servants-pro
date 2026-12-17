@@ -1,0 +1,1605 @@
+[
+ {
+  "id": "hero-centered",
+  "title": "Centered hero",
+  "category": "Heroes",
+  "description": "A centered headline with a short pitch, two buttons and a wide image below.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": {
+       "@base": "64px",
+       "@phone_portrait": "44px"
+      },
+      "padding": {
+       "@base": {
+        "top": "112px"
+       },
+       "@tablet_portrait": {
+        "top": "88px"
+       },
+       "@phone_portrait": {
+        "top": "64px"
+       }
+      },
+      "background": {
+       "type": "gradient",
+       "gradient": "linear-gradient(180deg, color-mix(in srgb, var(--hw-color-primary) 8%, var(--hw-color-background)) 0%, var(--hw-color-background) 70%)"
+      },
+      "_label": "Hero"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "align_items": "center",
+        "text_align": "center",
+        "gap": "22px",
+        "max_width": "780px",
+        "align_self": "center",
+        "_label": "Intro"
+       },
+       "children": [
+        {
+         "type": "badge",
+         "props": {
+          "text": "New: online booking",
+          "icon": {
+           "name": "lucide:sparkles",
+           "svg": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/><path d=\"M20 3v4\"/><path d=\"M22 5h-4\"/><path d=\"M4 17v2\"/><path d=\"M5 18H3\"/>",
+           "kind": "stroke"
+          },
+          "icon_color": "var(--hw-color-primary)",
+          "background": {
+           "type": "color",
+           "color": "var(--hw-color-background)"
+          },
+          "border": {
+           "top": "1px",
+           "right": "1px",
+           "bottom": "1px",
+           "left": "1px",
+           "style": "solid",
+           "color": "var(--hw-color-border)"
+          },
+          "align_self": "center"
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "heading",
+         "props": {
+          "text": "Plan, book and get paid in one place",
+          "tag": "h1",
+          "text_wrap": "balance"
+         },
+         "children": [],
+         "id": "e4"
+        },
+        {
+         "type": "text",
+         "props": {
+          "text": "Scheduling, reminders and invoices for small service businesses. Set it up in an afternoon and stop chasing appointments by phone.",
+          "_classes": [
+           "hw-text-lead"
+          ],
+          "typography": {
+           "color": "var(--hw-color-muted)"
+          }
+         },
+         "children": [],
+         "id": "e5"
+        },
+        {
+         "type": "div",
+         "props": {
+          "direction": "row",
+          "gap": "12px",
+          "wrap": "wrap",
+          "align_items": "center",
+          "justify": "center",
+          "_label": "Buttons"
+         },
+         "children": [
+          {
+           "type": "button",
+           "props": {
+            "text": "Start a free trial",
+            "link": {
+             "type": "url",
+             "url": "#"
+            },
+            "size": "lg"
+           },
+           "children": [],
+           "id": "e7"
+          },
+          {
+           "type": "button",
+           "props": {
+            "text": "See how it works",
+            "link": {
+             "type": "url",
+             "url": "#"
+            },
+            "style": "outline",
+            "size": "lg"
+           },
+           "children": [],
+           "id": "e8"
+          }
+         ],
+         "id": "e6"
+        },
+        {
+         "type": "text",
+         "props": {
+          "text": "Free for 14 days. No card needed.",
+          "_classes": [
+           "hw-text-small"
+          ],
+          "typography": {
+           "color": "var(--hw-color-muted)"
+          }
+         },
+         "children": [],
+         "id": "e9"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "image",
+       "props": {
+        "image": {
+         "url": "",
+         "alt": ""
+        },
+        "width": "100%",
+        "aspect_ratio": "16 / 9",
+        "img_width": "100%",
+        "img_height": "100%",
+        "fit": "cover",
+        "background": {
+         "type": "gradient",
+         "gradient": "linear-gradient(135deg, color-mix(in srgb, var(--hw-color-primary) 22%, var(--hw-color-alternate)) 0%, var(--hw-color-alternate) 100%)"
+        },
+        "overflow": "hidden",
+        "radius": {
+         "tl": "20px",
+         "tr": "20px",
+         "br": "20px",
+         "bl": "20px"
+        },
+        "max_width": "1040px",
+        "align_self": "center",
+        "shadow": [
+         {
+          "x": 0,
+          "y": 30,
+          "blur": 60,
+          "spread": -20,
+          "color": "rgba(17, 20, 24, 0.30)"
+         }
+        ],
+        "border": {
+         "top": "1px",
+         "right": "1px",
+         "bottom": "1px",
+         "left": "1px",
+         "style": "solid",
+         "color": "var(--hw-color-border)"
+        },
+        "_label": "Product image"
+       },
+       "children": [],
+       "id": "e10"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "hero-split",
+  "title": "Split hero with image",
+  "category": "Heroes",
+  "description": "Headline, text and buttons on the left, a tall image on the right; stacks on tablets.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "padding": {
+       "@base": {
+        "top": "96px",
+        "bottom": "96px"
+       },
+       "@tablet_portrait": {
+        "top": "72px",
+        "bottom": "72px"
+       },
+       "@phone_portrait": {
+        "top": "56px",
+        "bottom": "56px"
+       }
+      },
+      "_label": "Hero"
+     },
+     "children": [
+      {
+       "type": "columns",
+       "props": {
+        "align_items": "center",
+        "gap": {
+         "@base": "64px",
+         "@tablet_landscape": "40px"
+        }
+       },
+       "children": [
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "55%",
+           "@tablet_portrait": "100%"
+          },
+          "gap": "22px",
+          "justify": "center",
+          "_label": "Text"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "Landscape design studio",
+            "_classes": [
+             "hw-text-eyebrow"
+            ],
+            "_label": "Eyebrow"
+           },
+           "children": [],
+           "id": "e4"
+          },
+          {
+           "type": "heading",
+           "props": {
+            "text": "Gardens designed for the way you live",
+            "tag": "h1",
+            "text_wrap": "balance"
+           },
+           "children": [],
+           "id": "e5"
+          },
+          {
+           "type": "text",
+           "props": {
+            "text": "We plan, plant and look after gardens across the county, from small courtyards to family yards with room to grow.",
+            "_classes": [
+             "hw-text-lead"
+            ],
+            "typography": {
+             "color": "var(--hw-color-muted)"
+            }
+           },
+           "children": [],
+           "id": "e6"
+          },
+          {
+           "type": "div",
+           "props": {
+            "direction": "row",
+            "gap": "12px",
+            "wrap": "wrap",
+            "align_items": "center",
+            "_label": "Buttons"
+           },
+           "children": [
+            {
+             "type": "button",
+             "props": {
+              "text": "Book a site visit",
+              "link": {
+               "type": "url",
+               "url": "#"
+              },
+              "size": "lg"
+             },
+             "children": [],
+             "id": "e8"
+            },
+            {
+             "type": "button",
+             "props": {
+              "text": "See our projects",
+              "link": {
+               "type": "url",
+               "url": "#"
+              },
+              "style": "secondary",
+              "size": "lg"
+             },
+             "children": [],
+             "id": "e9"
+            }
+           ],
+           "id": "e7"
+          },
+          {
+           "type": "icon_list",
+           "props": {
+            "entries": [
+             {
+              "text": "Free first visit"
+             },
+             {
+              "text": "Fixed written quotes"
+             },
+             {
+              "text": "Licensed and insured"
+             }
+            ],
+            "default_icon": {
+             "name": "lucide:circle-check",
+             "svg": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>",
+             "kind": "stroke"
+            },
+            "layout": "horizontal",
+            "gap": "20px",
+            "text_typography": {
+             "size": "15px",
+             "weight": "500"
+            },
+            "margin": {
+             "top": "12px"
+            }
+           },
+           "children": [],
+           "id": "e10"
+          }
+         ],
+         "id": "e3"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "45%",
+           "@tablet_portrait": "100%"
+          },
+          "_label": "Image"
+         },
+         "children": [
+          {
+           "type": "image",
+           "props": {
+            "image": {
+             "url": "",
+             "alt": ""
+            },
+            "width": "100%",
+            "aspect_ratio": {
+             "@base": "4 / 5",
+             "@tablet_portrait": "16 / 10"
+            },
+            "img_width": "100%",
+            "img_height": "100%",
+            "fit": "cover",
+            "background": {
+             "type": "gradient",
+             "gradient": "linear-gradient(135deg, color-mix(in srgb, var(--hw-color-primary) 22%, var(--hw-color-alternate)) 0%, var(--hw-color-alternate) 100%)"
+            },
+            "overflow": "hidden",
+            "radius": {
+             "tl": "24px",
+             "tr": "24px",
+             "br": "24px",
+             "bl": "24px"
+            },
+            "_label": "Image"
+           },
+           "children": [],
+           "id": "e12"
+          }
+         ],
+         "id": "e11"
+        }
+       ],
+       "id": "e2"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "hero-image-overlay",
+  "title": "Hero over a background image",
+  "category": "Heroes",
+  "description": "Large background image with a dark overlay and light text, aligned to the left.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "min_height_section": {
+       "@base": "82vh",
+       "@phone_portrait": "auto"
+      },
+      "vertical_align": "center",
+      "padding": {
+       "@base": {
+        "top": "128px",
+        "bottom": "128px"
+       },
+       "@tablet_portrait": {
+        "top": "96px",
+        "bottom": "96px"
+       },
+       "@phone_portrait": {
+        "top": "72px",
+        "bottom": "72px"
+       }
+      },
+      "background": {
+       "type": "image",
+       "image": {
+        "url": "",
+        "alt": ""
+       },
+       "color": "color-mix(in srgb, var(--hw-color-primary) 28%, var(--hw-color-dark))",
+       "size": "cover",
+       "position": "center center",
+       "repeat": "no-repeat",
+       "overlay": "linear-gradient(100deg, rgba(10, 12, 16, 0.86) 0%, rgba(10, 12, 16, 0.55) 55%, rgba(10, 12, 16, 0.2) 100%)"
+      },
+      "_label": "Hero"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "gap": "24px",
+        "max_width": "660px",
+        "_label": "Content"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": "Open daily from 7 am",
+          "_classes": [
+           "hw-text-eyebrow"
+          ],
+          "typography": {
+           "color": "var(--hw-color-accent)"
+          },
+          "_label": "Eyebrow"
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "heading",
+         "props": {
+          "text": "Fresh bread, baked every morning since 1998",
+          "tag": "h1",
+          "text_wrap": "balance",
+          "typography": {
+           "color": "var(--hw-color-light)"
+          }
+         },
+         "children": [],
+         "id": "e4"
+        },
+        {
+         "type": "text",
+         "props": {
+          "text": "Sourdough, rye and seasonal pastries from a family bakery on Elm Street. Order ahead for pickup or stop by for coffee.",
+          "_classes": [
+           "hw-text-lead"
+          ],
+          "typography": {
+           "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)"
+          }
+         },
+         "children": [],
+         "id": "e5"
+        },
+        {
+         "type": "div",
+         "props": {
+          "direction": "row",
+          "gap": "12px",
+          "wrap": "wrap",
+          "align_items": "center",
+          "_label": "Buttons"
+         },
+         "children": [
+          {
+           "type": "button",
+           "props": {
+            "text": "Order for pickup",
+            "link": {
+             "type": "url",
+             "url": "#"
+            },
+            "size": "lg"
+           },
+           "children": [],
+           "id": "e7"
+          },
+          {
+           "type": "button",
+           "props": {
+            "text": "View the menu",
+            "link": {
+             "type": "url",
+             "url": "#"
+            },
+            "style": "custom",
+            "size": "lg",
+            "button_background": {
+             "type": "color",
+             "color": "transparent"
+            },
+            "button_background:hover": {
+             "type": "color",
+             "color": "color-mix(in srgb, var(--hw-color-light) 12%, transparent)"
+            },
+            "text_color": "var(--hw-color-light)",
+            "text_color:hover": "var(--hw-color-light)",
+            "button_border": {
+             "top": "1.5px",
+             "right": "1.5px",
+             "bottom": "1.5px",
+             "left": "1.5px",
+             "style": "solid",
+             "color": "color-mix(in srgb, var(--hw-color-light) 55%, transparent)"
+            }
+           },
+           "children": [],
+           "id": "e8"
+          }
+         ],
+         "id": "e6"
+        }
+       ],
+       "id": "e2"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "hero-signup",
+  "title": "Hero with email signup",
+  "category": "Heroes",
+  "description": "A pitch on the left and a newsletter signup card on the right.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "padding": {
+       "@base": {
+        "top": "128px",
+        "bottom": "128px"
+       },
+       "@tablet_portrait": {
+        "top": "96px",
+        "bottom": "96px"
+       },
+       "@phone_portrait": {
+        "top": "72px",
+        "bottom": "72px"
+       }
+      },
+      "background": {
+       "type": "gradient",
+       "gradient": "linear-gradient(135deg, color-mix(in srgb, var(--hw-color-primary) 8%, var(--hw-color-background)) 0%, var(--hw-color-background) 60%, color-mix(in srgb, var(--hw-color-accent) 10%, var(--hw-color-background)) 100%)"
+      },
+      "_label": "Hero"
+     },
+     "children": [
+      {
+       "type": "columns",
+       "props": {
+        "align_items": "center",
+        "gap": {
+         "@base": "64px",
+         "@tablet_landscape": "40px"
+        }
+       },
+       "children": [
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "54%",
+           "@tablet_portrait": "100%"
+          },
+          "gap": "22px",
+          "justify": "center",
+          "_label": "Text"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "A weekly newsletter",
+            "_classes": [
+             "hw-text-eyebrow"
+            ],
+            "_label": "Eyebrow"
+           },
+           "children": [],
+           "id": "e4"
+          },
+          {
+           "type": "heading",
+           "props": {
+            "text": "Small business finance, explained in five minutes a week",
+            "tag": "h1",
+            "text_wrap": "balance",
+            "typography": {
+             "@base": {
+              "size": "52px"
+             },
+             "@tablet_portrait": {
+              "size": "42px"
+             },
+             "@phone_portrait": {
+              "size": "34px"
+             }
+            }
+           },
+           "children": [],
+           "id": "e5"
+          },
+          {
+           "type": "text",
+           "props": {
+            "text": "Taxes, cash flow, pricing and hiring: one practical topic every Tuesday, written by accountants who work with small companies.",
+            "_classes": [
+             "hw-text-lead"
+            ],
+            "typography": {
+             "color": "var(--hw-color-muted)"
+            }
+           },
+           "children": [],
+           "id": "e6"
+          },
+          {
+           "type": "star_rating",
+           "props": {
+            "rating": 4.8,
+            "label": "Rated 4.8 by 2,300 readers"
+           },
+           "children": [],
+           "id": "e7"
+          }
+         ],
+         "id": "e3"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "46%",
+           "@tablet_portrait": "100%"
+          },
+          "_label": "Form"
+         },
+         "children": [
+          {
+           "type": "div",
+           "props": {
+            "gap": "10px",
+            "align_items": "stretch",
+            "width": "100%",
+            "background": {
+             "type": "color",
+             "color": "var(--hw-color-background)"
+            },
+            "radius": {
+             "tl": "20px",
+             "tr": "20px",
+             "br": "20px",
+             "bl": "20px"
+            },
+            "shadow": [
+             {
+              "x": 0,
+              "y": 30,
+              "blur": 60,
+              "spread": -20,
+              "color": "rgba(17, 20, 24, 0.30)"
+             }
+            ],
+            "border": {
+             "top": "1px",
+             "right": "1px",
+             "bottom": "1px",
+             "left": "1px",
+             "style": "solid",
+             "color": "var(--hw-color-border)"
+            },
+            "padding": {
+             "@base": {
+              "top": "36px",
+              "right": "36px",
+              "bottom": "36px",
+              "left": "36px"
+             },
+             "@phone_portrait": {
+              "top": "24px",
+              "right": "22px",
+              "bottom": "24px",
+              "left": "22px"
+             }
+            },
+            "_label": "Signup card"
+           },
+           "children": [
+            {
+             "type": "heading",
+             "props": {
+              "text": "Get the next issue",
+              "tag": "h3"
+             },
+             "children": [],
+             "id": "e10"
+            },
+            {
+             "type": "text",
+             "props": {
+              "text": "Free. One email a week. Unsubscribe with one click.",
+              "_classes": [
+               "hw-text-small"
+              ],
+              "typography": {
+               "color": "var(--hw-color-muted)"
+              },
+              "margin": {
+               "bottom": "8px"
+              }
+             },
+             "children": [],
+             "id": "e11"
+            },
+            {
+             "type": "form",
+             "props": {
+              "form_name": "Newsletter signup",
+              "submit_text": "Subscribe",
+              "submit_width": "full",
+              "success_message": "Thanks. Check your inbox to confirm.",
+              "fields": [
+               {
+                "type": "text",
+                "label": "First name",
+                "name": "name",
+                "placeholder": "Alex",
+                "required": false,
+                "width": "100"
+               },
+               {
+                "type": "email",
+                "label": "Email",
+                "name": "email",
+                "placeholder": "you@example.com",
+                "required": true,
+                "width": "100"
+               }
+              ],
+              "width": "100%"
+             },
+             "children": [],
+             "id": "e12"
+            }
+           ],
+           "id": "e9"
+          }
+         ],
+         "id": "e8"
+        }
+       ],
+       "id": "e2"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "hero-big-type",
+  "title": "Minimal hero with large type",
+  "category": "Heroes",
+  "description": "Oversized headline, a thin rule and a short line of text. No image.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": "28px",
+      "padding": {
+       "@base": {
+        "top": "160px",
+        "bottom": "128px"
+       },
+       "@tablet_portrait": {
+        "top": "112px",
+        "bottom": "96px"
+       },
+       "@phone_portrait": {
+        "top": "80px",
+        "bottom": "64px"
+       }
+      },
+      "_label": "Hero"
+     },
+     "children": [
+      {
+       "type": "text",
+       "props": {
+        "text": "Independent design practice",
+        "_classes": [
+         "hw-text-eyebrow"
+        ],
+        "typography": {
+         "color": "var(--hw-color-muted)"
+        },
+        "_label": "Eyebrow"
+       },
+       "children": [],
+       "id": "e2"
+      },
+      {
+       "type": "heading",
+       "props": {
+        "text": "We design clear, useful websites for small companies.",
+        "tag": "h1",
+        "text_wrap": "balance",
+        "typography": {
+         "@base": {
+          "size": "96px",
+          "line_height": "1",
+          "letter_spacing": "-0.045em"
+         },
+         "@tablet_landscape": {
+          "size": "80px"
+         },
+         "@tablet_portrait": {
+          "size": "64px"
+         },
+         "@phone_portrait": {
+          "size": "44px"
+         }
+        },
+        "max_width": "1100px"
+       },
+       "children": [],
+       "id": "e3"
+      },
+      {
+       "type": "divider",
+       "props": {
+        "line_color": "var(--hw-color-border)",
+        "margin": {
+         "top": "16px",
+         "bottom": "8px"
+        }
+       },
+       "children": [],
+       "id": "e4"
+      },
+      {
+       "type": "div",
+       "props": {
+        "direction": {
+         "@base": "row",
+         "@phone_landscape": "column"
+        },
+        "align_items": {
+         "@base": "center",
+         "@phone_landscape": "flex-start"
+        },
+        "gap": "16px",
+        "wrap": "wrap",
+        "justify": "space-between",
+        "_label": "Footer row"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": "Based in Denver. Working with clients across North America since 2014.",
+          "typography": {
+           "color": "var(--hw-color-muted)",
+           "size": "19px"
+          },
+          "max_width": "520px"
+         },
+         "children": [],
+         "id": "e6"
+        },
+        {
+         "type": "button",
+         "props": {
+          "text": "See selected work",
+          "link": {
+           "type": "url",
+           "url": "#"
+          },
+          "style": "text",
+          "size": "lg",
+          "icon": {
+           "name": "lucide:arrow-right",
+           "svg": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>",
+           "kind": "stroke"
+          }
+         },
+         "children": [],
+         "id": "e7"
+        }
+       ],
+       "id": "e5"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "hero-video",
+  "title": "Hero with background video",
+  "category": "Heroes",
+  "description": "Full-height hero over a muted, looping video. Add the video file under Background video.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "video_url": "",
+      "video_poster": {
+       "url": "",
+       "alt": ""
+      },
+      "width_mode": "full",
+      "padding": {
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0"
+      },
+      "background": {
+       "type": "gradient",
+       "gradient": "linear-gradient(160deg, color-mix(in srgb, var(--hw-color-primary) 28%, var(--hw-color-dark)) 0%, var(--hw-color-dark) 100%)"
+      },
+      "_label": "Hero"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "align_items": "center",
+        "justify": "space-between",
+        "gap": "48px",
+        "width": "100%",
+        "min_height": {
+         "@base": "88vh",
+         "@phone_portrait": "auto"
+        },
+        "padding": {
+         "@base": {
+          "top": "160px",
+          "right": "32px",
+          "bottom": "40px",
+          "left": "32px"
+         },
+         "@phone_portrait": {
+          "top": "96px",
+          "right": "20px",
+          "bottom": "32px",
+          "left": "20px"
+         }
+        },
+        "background": {
+         "type": "color",
+         "color": "rgba(10, 12, 16, 0.55)"
+        },
+        "_label": "Overlay"
+       },
+       "children": [
+        {
+         "type": "div",
+         "props": {
+          "gap": "22px",
+          "align_items": "center",
+          "text_align": "center",
+          "max_width": "760px",
+          "_label": "Content"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "Guided kayak tours",
+            "_classes": [
+             "hw-text-eyebrow"
+            ],
+            "typography": {
+             "color": "var(--hw-color-accent)"
+            },
+            "_label": "Eyebrow"
+           },
+           "children": [],
+           "id": "e4"
+          },
+          {
+           "type": "heading",
+           "props": {
+            "text": "See the coast from the water",
+            "tag": "h1",
+            "text_wrap": "balance",
+            "typography": {
+             "@base": {
+              "color": "var(--hw-color-light)",
+              "size": "72px"
+             },
+             "@tablet_portrait": {
+              "size": "52px"
+             },
+             "@phone_portrait": {
+              "size": "38px"
+             }
+            }
+           },
+           "children": [],
+           "id": "e5"
+          },
+          {
+           "type": "text",
+           "props": {
+            "text": "Half-day and sunset trips for all skill levels, with boats, gear and a local guide included.",
+            "_classes": [
+             "hw-text-lead"
+            ],
+            "typography": {
+             "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)"
+            }
+           },
+           "children": [],
+           "id": "e6"
+          },
+          {
+           "type": "div",
+           "props": {
+            "direction": "row",
+            "gap": "12px",
+            "wrap": "wrap",
+            "align_items": "center",
+            "justify": "center",
+            "_label": "Buttons"
+           },
+           "children": [
+            {
+             "type": "button",
+             "props": {
+              "text": "Book a tour",
+              "link": {
+               "type": "url",
+               "url": "#"
+              },
+              "size": "lg"
+             },
+             "children": [],
+             "id": "e8"
+            },
+            {
+             "type": "button",
+             "props": {
+              "text": "Tour dates",
+              "link": {
+               "type": "url",
+               "url": "#"
+              },
+              "style": "custom",
+              "size": "lg",
+              "button_background": {
+               "type": "color",
+               "color": "transparent"
+              },
+              "button_background:hover": {
+               "type": "color",
+               "color": "color-mix(in srgb, var(--hw-color-light) 12%, transparent)"
+              },
+              "text_color": "var(--hw-color-light)",
+              "text_color:hover": "var(--hw-color-light)",
+              "button_border": {
+               "top": "1.5px",
+               "right": "1.5px",
+               "bottom": "1.5px",
+               "left": "1.5px",
+               "style": "solid",
+               "color": "color-mix(in srgb, var(--hw-color-light) 55%, transparent)"
+              }
+             },
+             "children": [],
+             "id": "e9"
+            }
+           ],
+           "id": "e7"
+          }
+         ],
+         "id": "e3"
+        },
+        {
+         "type": "icon_list",
+         "props": {
+          "entries": [
+           {
+            "text": "Small groups of up to 10"
+           },
+           {
+            "text": "No experience needed"
+           },
+           {
+            "text": "Free cancellation"
+           }
+          ],
+          "default_icon": {
+           "name": "lucide:circle-check",
+           "svg": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>",
+           "kind": "stroke"
+          },
+          "layout": "horizontal",
+          "align": "center",
+          "gap": "28px",
+          "icon_color": "var(--hw-color-accent)",
+          "text_color": "var(--hw-color-light)",
+          "text_typography": {
+           "size": "15px",
+           "weight": "500"
+          }
+         },
+         "children": [],
+         "id": "e10"
+        }
+       ],
+       "id": "e2"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "hero-slider",
+  "title": "Hero slider",
+  "category": "Heroes",
+  "description": "Three full-width slides with a headline and a button each, with arrows and dots.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "padding": {
+       "@base": {
+        "top": "40px",
+        "bottom": "64px"
+       },
+       "@phone_portrait": {
+        "top": "20px",
+        "bottom": "48px"
+       }
+      },
+      "_label": "Hero slider"
+     },
+     "children": [
+      {
+       "type": "slider",
+       "props": {
+        "slide_min_height": {
+         "@base": "520px",
+         "@phone_portrait": "440px"
+        },
+        "autoplay": true,
+        "autoplay_delay": 6,
+        "dots_spacing": "20px",
+        "arrow_offset": "24px",
+        "aria_label": "Featured",
+        "_custom_css": "@media (max-width: 767px) { %%SELECTOR%% .hw-slider__arrow { display: none; } }"
+       },
+       "children": [
+        {
+         "type": "slide",
+         "props": {
+          "background": {
+           "type": "color",
+           "color": "var(--hw-color-dark)"
+          },
+          "radius": {
+           "tl": "24px",
+           "tr": "24px",
+           "br": "24px",
+           "bl": "24px"
+          },
+          "justify": "center",
+          "align_items": "flex-start",
+          "content_gap": "20px",
+          "padding": {
+           "@base": {
+            "top": "72px",
+            "right": "96px",
+            "bottom": "72px",
+            "left": "96px"
+           },
+           "@tablet_portrait": {
+            "top": "56px",
+            "right": "72px",
+            "bottom": "56px",
+            "left": "72px"
+           },
+           "@phone_portrait": {
+            "top": "40px",
+            "right": "24px",
+            "bottom": "64px",
+            "left": "24px"
+           }
+          }
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "Spring collection",
+            "_classes": [
+             "hw-text-eyebrow"
+            ],
+            "typography": {
+             "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)"
+            },
+            "_label": "Eyebrow"
+           },
+           "children": [],
+           "id": "e4"
+          },
+          {
+           "type": "heading",
+           "props": {
+            "text": "Linen for warm days and cool evenings",
+            "tag": "h2",
+            "text_wrap": "balance",
+            "max_width": "680px",
+            "typography": {
+             "@base": {
+              "color": "var(--hw-color-light)",
+              "size": "56px"
+             },
+             "@tablet_portrait": {
+              "size": "42px"
+             },
+             "@phone_portrait": {
+              "size": "32px"
+             }
+            }
+           },
+           "children": [],
+           "id": "e5"
+          },
+          {
+           "type": "text",
+           "props": {
+            "text": "Shirts, trousers and dresses in washed linen, cut in our own workshop.",
+            "typography": {
+             "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+             "size": "19px"
+            },
+            "max_width": "560px"
+           },
+           "children": [],
+           "id": "e6"
+          },
+          {
+           "type": "button",
+           "props": {
+            "text": "Shop the collection",
+            "link": {
+             "type": "url",
+             "url": "#"
+            },
+            "style": "custom",
+            "size": "lg",
+            "button_background": {
+             "type": "color",
+             "color": "var(--hw-color-light)"
+            },
+            "button_background:hover": {
+             "type": "color",
+             "color": "var(--hw-color-alternate)"
+            },
+            "text_color": "var(--hw-color-heading)",
+            "text_color:hover": "var(--hw-color-heading)"
+           },
+           "children": [],
+           "id": "e7"
+          }
+         ],
+         "id": "e3"
+        },
+        {
+         "type": "slide",
+         "props": {
+          "background": {
+           "type": "gradient",
+           "gradient": "linear-gradient(135deg, var(--hw-color-primary) 0%, var(--hw-color-secondary) 100%)"
+          },
+          "radius": {
+           "tl": "24px",
+           "tr": "24px",
+           "br": "24px",
+           "bl": "24px"
+          },
+          "justify": "center",
+          "align_items": "flex-start",
+          "content_gap": "20px",
+          "padding": {
+           "@base": {
+            "top": "72px",
+            "right": "96px",
+            "bottom": "72px",
+            "left": "96px"
+           },
+           "@tablet_portrait": {
+            "top": "56px",
+            "right": "72px",
+            "bottom": "56px",
+            "left": "72px"
+           },
+           "@phone_portrait": {
+            "top": "40px",
+            "right": "24px",
+            "bottom": "64px",
+            "left": "24px"
+           }
+          }
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "Free repairs",
+            "_classes": [
+             "hw-text-eyebrow"
+            ],
+            "typography": {
+             "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)"
+            },
+            "_label": "Eyebrow"
+           },
+           "children": [],
+           "id": "e9"
+          },
+          {
+           "type": "heading",
+           "props": {
+            "text": "Mended for free, for as long as you own it",
+            "tag": "h2",
+            "text_wrap": "balance",
+            "max_width": "680px",
+            "typography": {
+             "@base": {
+              "color": "var(--hw-color-light)",
+              "size": "56px"
+             },
+             "@tablet_portrait": {
+              "size": "42px"
+             },
+             "@phone_portrait": {
+              "size": "32px"
+             }
+            }
+           },
+           "children": [],
+           "id": "e10"
+          },
+          {
+           "type": "text",
+           "props": {
+            "text": "Bring any of our pieces back to the shop and we will fix seams, buttons and zips.",
+            "typography": {
+             "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+             "size": "19px"
+            },
+            "max_width": "560px"
+           },
+           "children": [],
+           "id": "e11"
+          },
+          {
+           "type": "button",
+           "props": {
+            "text": "How repairs work",
+            "link": {
+             "type": "url",
+             "url": "#"
+            },
+            "style": "custom",
+            "size": "lg",
+            "button_background": {
+             "type": "color",
+             "color": "var(--hw-color-light)"
+            },
+            "button_background:hover": {
+             "type": "color",
+             "color": "var(--hw-color-alternate)"
+            },
+            "text_color": "var(--hw-color-heading)",
+            "text_color:hover": "var(--hw-color-heading)"
+           },
+           "children": [],
+           "id": "e12"
+          }
+         ],
+         "id": "e8"
+        },
+        {
+         "type": "slide",
+         "props": {
+          "background": {
+           "type": "gradient",
+           "gradient": "linear-gradient(135deg, var(--hw-color-secondary) 0%, var(--hw-color-dark) 100%)"
+          },
+          "radius": {
+           "tl": "24px",
+           "tr": "24px",
+           "br": "24px",
+           "bl": "24px"
+          },
+          "justify": "center",
+          "align_items": "flex-start",
+          "content_gap": "20px",
+          "padding": {
+           "@base": {
+            "top": "72px",
+            "right": "96px",
+            "bottom": "72px",
+            "left": "96px"
+           },
+           "@tablet_portrait": {
+            "top": "56px",
+            "right": "72px",
+            "bottom": "56px",
+            "left": "72px"
+           },
+           "@phone_portrait": {
+            "top": "40px",
+            "right": "24px",
+            "bottom": "64px",
+            "left": "24px"
+           }
+          }
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "Visit us",
+            "_classes": [
+             "hw-text-eyebrow"
+            ],
+            "typography": {
+             "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)"
+            },
+            "_label": "Eyebrow"
+           },
+           "children": [],
+           "id": "e14"
+          },
+          {
+           "type": "heading",
+           "props": {
+            "text": "A new shop on Market Street",
+            "tag": "h2",
+            "text_wrap": "balance",
+            "max_width": "680px",
+            "typography": {
+             "@base": {
+              "color": "var(--hw-color-light)",
+              "size": "56px"
+             },
+             "@tablet_portrait": {
+              "size": "42px"
+             },
+             "@phone_portrait": {
+              "size": "32px"
+             }
+            }
+           },
+           "children": [],
+           "id": "e15"
+          },
+          {
+           "type": "text",
+           "props": {
+            "text": "Open Tuesday to Sunday, with a fitting room and a tailor on site.",
+            "typography": {
+             "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+             "size": "19px"
+            },
+            "max_width": "560px"
+           },
+           "children": [],
+           "id": "e16"
+          },
+          {
+           "type": "button",
+           "props": {
+            "text": "Get directions",
+            "link": {
+             "type": "url",
+             "url": "#"
+            },
+            "style": "custom",
+            "size": "lg",
+            "button_background": {
+             "type": "color",
+             "color": "var(--hw-color-light)"
+            },
+            "button_background:hover": {
+             "type": "color",
+             "color": "var(--hw-color-alternate)"
+            },
+            "text_color": "var(--hw-color-heading)",
+            "text_color:hover": "var(--hw-color-heading)"
+           },
+           "children": [],
+           "id": "e17"
+          }
+         ],
+         "id": "e13"
+        }
+       ],
+       "id": "e2"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ }
+]

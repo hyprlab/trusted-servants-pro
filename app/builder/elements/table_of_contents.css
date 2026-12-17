@@ -1,0 +1,80 @@
+{% set ct = design.container or {} %}
+{% set hd = design.header or {} %}
+{% set ls = design.list or {} %}
+{% set bar = ls.bar or {} %}
+{% set at = ls.active_typography or {} %}
+{% set sp = design.spacing or {} %}
+%%SELECTOR%% {
+width: {{ unit(ct.width) }};
+}
+%%SELECTOR%% .hw-table-of-contents__wrapper {
+background-color: {{ color(ct.background) }};
+{{ macros.borders(ct.borders) }}
+{{ macros.spacing_margin_y(sp.wrapper) }}
+width: {{ unit(ct.width) }};
+}
+%%SELECTOR%% .hw-table-of-contents__header {
+{{ macros.spacing_padding_all(hd.padding or ct.padding) }}
+background-color: {{ color(hd.background) or color(ct.background) }};
+{% if hd.disable %}
+display: none;
+{% endif %}
+}
+%%SELECTOR%% .hw-table-of-contents__list {
+{{ macros.spacing_padding_all(ct.padding) }}
+padding-top: {{ unit(sp.below_header) }};
+}
+%%SELECTOR%% .hw-table-of-contents__title {
+{{ macros.typography(hd.typography) }}
+}
+%%SELECTOR%% .hw-toc-link::before {
+background-color: {{ color(bar.background) }};
+width: {{ unit(bar.width) }};
+}
+%%SELECTOR%%.hw-table-of-contents .is-active-link::before {
+background-color: {{ color(bar.active) }};
+}
+%%SELECTOR%% .hw-toc-list {
+padding-left: {{ unit(ls.indent) }};
+list-style-type: {{ ls.style }};
+}
+%%SELECTOR%% .hw-toc-list-item {
+line-height: {{ ls.between_items }};
+}
+%%SELECTOR%% .hw-toc-list-item::marker, %%SELECTOR%% .hw-toc-link {
+{{ macros.typography(ls.typography) }}
+}
+%%SELECTOR%% .hw-toc-list a.hw-toc-link:hover, %%SELECTOR%% .hw-toc-list .hw-toc-list-item:hover::marker {
+{{ macros.typographyHover(ls.typography) }}
+}
+%%SELECTOR%% .hw-toc-list a.is-active-link, %%SELECTOR%% .hw-toc-list .is-active-li::marker {
+font-weight: {{ at.weight }};
+color: {{ color(at.color) }};
+font-size: {{ unit(at.size) }};
+}
+{% if hd.icon %}
+%%SELECTOR%% .hw-table-of-contents__icon {
+font-size: {{ unit(hd.icon.size) }};
+color: {{ color(hd.icon.color) }};
+}
+%%SELECTOR%% .hw-table-of-contents__button {
+width: {{ unit(hd.icon.size) }};
+height: {{ unit(hd.icon.size) }};
+}
+{% endif %}
+{% if ct.content_alignment == 'right' %}
+%%SELECTOR%% .hw-table-of-contents__header {
+flex-direction: row-reverse;
+}
+%%SELECTOR%% {
+text-align: right;
+}
+%%SELECTOR%% .hw-toc-link::before {
+right: 0;
+left: auto;
+}
+%%SELECTOR%% .hw-toc-list {
+padding-right: {{ unit(ls.indent) or '16px' }};
+padding-left: 0;
+}
+{% endif %}

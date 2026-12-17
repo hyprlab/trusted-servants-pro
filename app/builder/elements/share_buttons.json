@@ -1,0 +1,537 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "buttons",
+    "label": "Buttons",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "buttons",
+      "label": "Buttons",
+      "type": "repeater",
+      "layout": "vertical",
+      "item_label": "{network}",
+      "default_title": "Network",
+      "button_name": "Add Button",
+      "fields": [
+       {
+        "key": "network",
+        "label": "Network",
+        "type": "select",
+        "layout": "inline",
+        "options": [
+         {
+          "value": "Facebook",
+          "label": "Facebook"
+         },
+         {
+          "value": "Twitter",
+          "label": "Twitter"
+         },
+         {
+          "value": "Pinterest",
+          "label": "Pinterest"
+         },
+         {
+          "value": "LinkedIn",
+          "label": "LinkedIn"
+         },
+         {
+          "value": "VK",
+          "label": "VK"
+         },
+         {
+          "value": "Tumblr",
+          "label": "Tumblr"
+         },
+         {
+          "value": "Reddit",
+          "label": "Reddit"
+         },
+         {
+          "value": "Digg",
+          "label": "Digg"
+         },
+         {
+          "value": "StumbleUpon",
+          "label": "StumbleUpon"
+         },
+         {
+          "value": "Pocket",
+          "label": "Pocket"
+         },
+         {
+          "value": "WhatsApp",
+          "label": "WhatsApp"
+         },
+         {
+          "value": "Xing",
+          "label": "Xing"
+         },
+         {
+          "value": "Telegram",
+          "label": "Telegram"
+         },
+         {
+          "value": "Skype",
+          "label": "Skype"
+         },
+         {
+          "value": "Print",
+          "label": "Print"
+         },
+         {
+          "value": "Email",
+          "label": "Email"
+         },
+         {
+          "value": "Bluesky",
+          "label": "Bluesky"
+         },
+         {
+          "value": "Threads",
+          "label": "Threads"
+         },
+         {
+          "value": "Copy",
+          "label": "Copy Link"
+         }
+        ]
+       },
+       {
+        "key": "custom_label",
+        "label": "Custom Label",
+        "type": "text",
+        "layout": "inline"
+       }
+      ]
+     },
+     {
+      "key": "responsive",
+      "label": "Responsive",
+      "type": "section",
+      "ui": "popout",
+      "layout": "vertical",
+      "children": [
+       {
+        "key": "button_text",
+        "label": "Button Text",
+        "type": "text",
+        "layout": "vertical"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "share",
+    "label": "Share",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "url",
+      "label": "URL",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "page",
+        "label": "Current Page"
+       },
+       {
+        "value": "custom_url",
+        "label": "Custom URL"
+       }
+      ]
+     },
+     {
+      "key": "custom_url",
+      "label": "Custom URL",
+      "type": "url",
+      "layout": "vertical",
+      "if": {
+       "path": "content.share.url",
+       "op": "equals",
+       "value": "custom_url"
+      }
+     },
+     {
+      "key": "text",
+      "label": "Text",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "title",
+        "label": "Page Title"
+       },
+       {
+        "value": "custom_text",
+        "label": "Custom Text"
+       }
+      ]
+     },
+     {
+      "key": "custom_text",
+      "label": "Custom Text",
+      "type": "text",
+      "layout": "vertical",
+      "if": {
+       "path": "content.share.text",
+       "op": "equals",
+       "value": "custom_text"
+      },
+      "multiline": true
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "style",
+    "label": "Style",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "display",
+      "label": "Display",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "icon-text",
+        "label": "Icon & Text"
+       },
+       {
+        "value": "icon",
+        "label": "Icon"
+       },
+       {
+        "value": "text",
+        "label": "Text"
+       }
+      ]
+     },
+     {
+      "key": "style",
+      "label": "Style",
+      "type": "select",
+      "layout": "inline",
+      "if": {
+       "path": "design.style.display",
+       "op": "not_in",
+       "value": [
+        "icon"
+       ]
+      },
+      "options": [
+       {
+        "value": "outline",
+        "label": "Outline"
+       },
+       {
+        "value": "minimal",
+        "label": "Minimal"
+       },
+       {
+        "value": "box",
+        "label": "Box"
+       },
+       {
+        "value": "flat",
+        "label": "Flat"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "button",
+    "label": "Button",
+    "type": "section",
+    "children": [
+     {
+      "key": "icon_size",
+      "label": "Icon Size",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 12,
+      "max": 120,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "colors",
+      "label": "Colors",
+      "type": "section",
+      "ui": "popout",
+      "children": [
+       {
+        "key": "icon",
+        "label": "Icon",
+        "type": "color",
+        "layout": "inline",
+        "hover": true
+       },
+       {
+        "key": "background",
+        "label": "Background",
+        "type": "color",
+        "layout": "inline",
+        "hover": true
+       },
+       {
+        "key": "border",
+        "label": "Border",
+        "type": "color",
+        "layout": "inline",
+        "hover": true
+       }
+      ]
+     },
+     {
+      "key": "border",
+      "label": "Border",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "style",
+        "label": "Style",
+        "type": "buttonbar",
+        "layout": "vertical",
+        "options": [
+         {
+          "value": "square",
+          "label": "Square"
+         },
+         {
+          "value": "circle",
+          "label": "Circle"
+         },
+         {
+          "value": "custom",
+          "label": "Custom"
+         }
+        ]
+       },
+       {
+        "key": "radius",
+        "label": "Radius",
+        "type": "radius",
+        "layout": "vertical",
+        "if": {
+         "path": "design.button.border.style",
+         "op": "equals",
+         "value": "custom"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "position",
+    "label": "Position",
+    "type": "section",
+    "children": [
+     {
+      "key": "placement",
+      "label": "Placement",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "inplace",
+        "label": "Static"
+       },
+       {
+        "value": "floating",
+        "label": "Floating"
+       }
+      ]
+     },
+     {
+      "key": "floating_position",
+      "label": "Floating Position",
+      "type": "buttonbar",
+      "layout": "inline",
+      "if": {
+       "path": "design.position.placement",
+       "op": "equals",
+       "value": "floating"
+      },
+      "options": [
+       {
+        "value": "left",
+        "label": "Left",
+        "icon": "FlexAlignLeftIcon"
+       },
+       {
+        "value": "right",
+        "label": "Right",
+        "icon": "FlexAlignRightIcon"
+       },
+       {
+        "value": "top",
+        "label": "Top",
+        "icon": "FlexAlignTopIcon"
+       },
+       {
+        "value": "bottom",
+        "label": "Bottom",
+        "icon": "FlexAlignBottomIcon"
+       }
+      ]
+     },
+     {
+      "key": "alignment",
+      "label": "Alignment",
+      "type": "buttonbar",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "flex-start",
+        "label": "Left",
+        "icon": "AlignLeftIcon"
+       },
+       {
+        "value": "center",
+        "label": "Center",
+        "icon": "AlignCenterIcon"
+       },
+       {
+        "value": "flex-end",
+        "label": "Right",
+        "icon": "AlignRightIcon"
+       },
+       {
+        "value": "space-between",
+        "label": "Justify",
+        "icon": "AlignJustifyIcon"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "children": [
+     {
+      "key": "text",
+      "label": "Text",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "container",
+      "label": "Container",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_margin_y"
+     },
+     {
+      "key": "between_buttons",
+      "label": "Between Buttons",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px",
+       "%",
+       "em",
+       "rem",
+       "custom"
+      ],
+      "default_unit": "px"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "buttons": {
+    "buttons": [
+     {
+      "network": "Facebook"
+     },
+     {
+      "network": "Twitter"
+     },
+     {
+      "network": "LinkedIn"
+     },
+     {
+      "network": "Email"
+     }
+    ]
+   },
+   "share": {
+    "url": "page",
+    "text": "title"
+   }
+  },
+  "design": {
+   "style": {
+    "display": "icon-text",
+    "style": "flat"
+   },
+   "button": {
+    "icon_size": {
+     "@base": "40px"
+    },
+    "padding": {
+     "@base": "12px"
+    }
+   },
+   "spacing": {
+    "between_buttons": {
+     "@base": "20px",
+     "@phone_landscape": "15px"
+    }
+   },
+   "position": {
+    "placement": "inplace",
+    "alignment": "flex-start"
+   }
+  }
+ }
+}

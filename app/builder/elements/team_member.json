@@ -1,0 +1,714 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "photo",
+      "label": "Photo",
+      "type": "media",
+      "layout": "vertical",
+      "dynamic": "image_url"
+     },
+     {
+      "key": "photo_options",
+      "label": "Photo Options",
+      "type": "section",
+      "ui": "popout",
+      "layout": "vertical",
+      "if": {
+       "path": "content.content.photo",
+       "op": "set"
+      },
+      "children": [
+       {
+        "key": "alt",
+        "label": "Alt",
+        "type": "text",
+        "layout": "vertical"
+       },
+       {
+        "key": "lazy_load",
+        "label": "Lazy Load",
+        "type": "toggle",
+        "layout": "inline"
+       }
+      ]
+     },
+     {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "role",
+      "label": "Role",
+      "type": "text",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "bio",
+      "label": "Bio",
+      "type": "textarea",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "name_tag",
+      "label": "Name Tag",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "h1",
+        "label": "h1"
+       },
+       {
+        "value": "h2",
+        "label": "h2"
+       },
+       {
+        "value": "h3",
+        "label": "h3"
+       },
+       {
+        "value": "h4",
+        "label": "h4"
+       },
+       {
+        "value": "h5",
+        "label": "h5"
+       },
+       {
+        "value": "h6",
+        "label": "h6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "social",
+    "label": "Social Links",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "links",
+      "label": "Social Networks",
+      "type": "repeater",
+      "layout": "vertical",
+      "item_label": "{network}",
+      "button_name": "Add Social Network",
+      "fields": [
+       {
+        "key": "network",
+        "label": "Network",
+        "type": "select",
+        "layout": "vertical",
+        "options": [
+         {
+          "value": "facebook",
+          "label": "Facebook"
+         },
+         {
+          "value": "x",
+          "label": "X"
+         },
+         {
+          "value": "instagram",
+          "label": "Instagram"
+         },
+         {
+          "value": "linkedin",
+          "label": "LinkedIn"
+         },
+         {
+          "value": "youtube",
+          "label": "YouTube"
+         },
+         {
+          "value": "tiktok",
+          "label": "TikTok"
+         },
+         {
+          "value": "github",
+          "label": "GitHub"
+         },
+         {
+          "value": "mastodon",
+          "label": "Mastodon"
+         },
+         {
+          "value": "bluesky",
+          "label": "Bluesky"
+         },
+         {
+          "value": "threads",
+          "label": "Threads"
+         },
+         {
+          "value": "discord",
+          "label": "Discord"
+         },
+         {
+          "value": "pinterest",
+          "label": "Pinterest"
+         },
+         {
+          "value": "whatsapp",
+          "label": "WhatsApp"
+         },
+         {
+          "value": "telegram",
+          "label": "Telegram"
+         },
+         {
+          "value": "dribbble",
+          "label": "Dribbble"
+         },
+         {
+          "value": "behance",
+          "label": "Behance"
+         },
+         {
+          "value": "vimeo",
+          "label": "Vimeo"
+         },
+         {
+          "value": "email",
+          "label": "Email"
+         },
+         {
+          "value": "rss",
+          "label": "RSS"
+         },
+         {
+          "value": "custom",
+          "label": "Custom"
+         }
+        ]
+       },
+       {
+        "key": "link",
+        "label": "Link",
+        "type": "link",
+        "layout": "vertical"
+       },
+       {
+        "key": "icon",
+        "label": "Icon",
+        "type": "icon",
+        "layout": "vertical",
+        "if": {
+         "path": "%%CURRENTPATH%%.network",
+         "op": "equals",
+         "value": "custom"
+        }
+       },
+       {
+        "key": "aria_label",
+        "label": "Aria Label",
+        "type": "text",
+        "layout": "inline"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "container",
+    "label": "Container",
+    "type": "section",
+    "children": [
+     {
+      "key": "alignment",
+      "label": "Alignment",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "responsive": true,
+      "options": [
+       {
+        "value": "left",
+        "label": "Left"
+       },
+       {
+        "value": "center",
+        "label": "Center"
+       },
+       {
+        "value": "right",
+        "label": "Right"
+       }
+      ]
+     },
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline",
+      "gradient": true
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "spacing",
+      "layout": "vertical",
+      "responsive": true
+     }
+    ]
+   },
+   {
+    "key": "photo",
+    "label": "Photo",
+    "type": "section",
+    "children": [
+     {
+      "key": "position",
+      "label": "Position",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "top",
+        "label": "Top"
+       },
+       {
+        "value": "left",
+        "label": "Left"
+       },
+       {
+        "value": "right",
+        "label": "Right"
+       }
+      ]
+     },
+     {
+      "key": "top_at",
+      "label": "Top At",
+      "type": "breakpoint",
+      "layout": "inline",
+      "if": {
+       "path": "design.photo.position",
+       "op": "in",
+       "value": [
+        "left",
+        "right"
+       ]
+      }
+     },
+     {
+      "key": "vertical_alignment",
+      "label": "Vertical Alignment",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "if": {
+       "path": "design.photo.position",
+       "op": "in",
+       "value": [
+        "left",
+        "right"
+       ]
+      },
+      "options": [
+       {
+        "value": "top",
+        "label": "Top"
+       },
+       {
+        "value": "middle",
+        "label": "Middle"
+       },
+       {
+        "value": "bottom",
+        "label": "Bottom"
+       }
+      ]
+     },
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "height",
+      "label": "Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "aspect_ratio",
+      "label": "Aspect Ratio",
+      "type": "text",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "object_fit",
+      "label": "Object Fit",
+      "type": "select",
+      "layout": "inline",
+      "responsive": true,
+      "options": [
+       {
+        "value": "cover",
+        "label": "cover"
+       },
+       {
+        "value": "contain",
+        "label": "contain"
+       },
+       {
+        "value": "fill",
+        "label": "fill"
+       }
+      ]
+     },
+     {
+      "key": "object_position",
+      "label": "Object Position",
+      "type": "focus_point",
+      "layout": "vertical",
+      "responsive": true,
+      "if": [
+       [
+        {
+         "path": "design.photo.object_fit",
+         "op": "set"
+        }
+       ]
+      ]
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     },
+     {
+      "key": "filter",
+      "label": "Filter",
+      "type": "section",
+      "ui": "popout",
+      "preset": "filter"
+     }
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "children": [
+     {
+      "key": "name",
+      "label": "Name",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "role",
+      "label": "Role",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "bio",
+      "label": "Bio",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     }
+    ]
+   },
+   {
+    "key": "social_icons",
+    "label": "Social Icons",
+    "type": "section",
+    "children": [
+     {
+      "key": "icon_color",
+      "label": "Icon Color",
+      "type": "color",
+      "layout": "inline",
+      "hover": true
+     },
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline",
+      "hover": true
+     },
+     {
+      "key": "size",
+      "label": "Size",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 8,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px"
+      ]
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "units": [
+       "px"
+      ]
+     },
+     {
+      "key": "shape",
+      "label": "Shape",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "100%",
+        "label": "Circle"
+       },
+       {
+        "value": "0",
+        "label": "Square"
+       },
+       {
+        "value": "custom",
+        "label": "Custom"
+       }
+      ]
+     },
+     {
+      "key": "radius",
+      "label": "Radius",
+      "type": "unit",
+      "layout": "inline",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px",
+       "%"
+      ],
+      "if": {
+       "path": "design.social_icons.shape",
+       "op": "equals",
+       "value": "custom"
+      }
+     },
+     {
+      "key": "space_between",
+      "label": "Space Between",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 128,
+      "step": 1,
+      "units": [
+       "px"
+      ]
+     },
+     {
+      "key": "transition_duration",
+      "label": "Transition Duration",
+      "type": "unit",
+      "layout": "inline",
+      "min": 0,
+      "max": 1000,
+      "step": 1,
+      "units": [
+       "ms"
+      ]
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "after_photo",
+      "label": "After Photo",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "below_name",
+      "label": "Below Name",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "below_role",
+      "label": "Below Role",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "above_social",
+      "label": "Above Social Icons",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "container",
+      "label": "Container",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_margin_y"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "name": "Priya Raman",
+    "role": "Head of design",
+    "name_tag": "h3",
+    "bio": "Priya leads the design team and looks after how every page reads and feels."
+   },
+   "social": {
+    "links": [
+     {
+      "network": "linkedin",
+      "link": {
+       "type": "url",
+       "url": "https://www.linkedin.com/",
+       "new_tab": true
+      }
+     },
+     {
+      "network": "x",
+      "link": {
+       "type": "url",
+       "url": "https://x.com/",
+       "new_tab": true
+      }
+     }
+    ]
+   }
+  },
+  "design": {
+   "container": {
+    "alignment": {
+     "@base": "center"
+    }
+   },
+   "photo": {
+    "width": {
+     "@base": "160px"
+    },
+    "aspect_ratio": {
+     "@base": "1"
+    },
+    "object_fit": {
+     "@base": "cover"
+    },
+    "borders": {
+     "radius": {
+      "@base": {
+       "all": "50%"
+      }
+     }
+    }
+   },
+   "typography": {
+    "name": {
+     "typography": {
+      "@base": {
+       "size": "20px",
+       "weight": "700",
+       "line_height": "1.3"
+      }
+     }
+    },
+    "role": {
+     "color": {
+      "@base": "var(--hw-color-brand)"
+     },
+     "typography": {
+      "@base": {
+       "size": "14px",
+       "weight": "600"
+      }
+     }
+    },
+    "bio": {
+     "typography": {
+      "@base": {
+       "size": "15px"
+      }
+     }
+    }
+   },
+   "social_icons": {
+    "icon_color_hover": "var(--hw-color-brand)",
+    "size": {
+     "@base": "18px"
+    },
+    "space_between": {
+     "@base": "12px"
+    }
+   },
+   "spacing": {
+    "after_photo": {
+     "@base": "16px"
+    },
+    "below_name": {
+     "@base": "6px"
+    },
+    "below_role": {
+     "@base": "6px"
+    },
+    "above_social": {
+     "@base": "12px"
+    }
+   }
+  }
+ }
+}

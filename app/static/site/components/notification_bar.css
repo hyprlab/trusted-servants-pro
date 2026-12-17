@@ -1,0 +1,44 @@
+/* Notification Bar (Breakdance's Notification Bar default.css): the box,
+   icon, texts and close button, and the colors of the Type and Style the
+   element's content chooses. Background and Accent in its design override
+   the colors. */
+.hw-notification-bar { width: 100%; max-width: 100%; text-align: left; }
+.hw-notification-bar__box { display: flex; align-items: center; position: relative; padding: 20px; }
+.hw-notification-bar__icon { color: inherit; font-size: 50px; margin-right: 20px; display: flex; }
+.hw-notification-bar__icon > svg, .hw-notification-bar__icon > img { font-size: inherit; width: 1em; height: 1em; }
+.hw-notification-bar__title { font-size: 1.125em; font-weight: 700; }
+.hw-notification-bar__desc { margin-top: 6px; font-size: 1em; }
+.hw-notification-bar__link { margin-top: 6px; font-size: 1em; }
+.hw-notification-bar__link > a { color: inherit; }
+.hw-notification-bar__close {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  font-size: 24px;
+  line-height: 1;
+  background-color: transparent;
+  color: inherit;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.hw-notification-bar.is-hidden { display: none; }
+.hw-notification-bar--type-tip { --hw-nb-bg: #ebebeb; --hw-nb-accent: grey; }
+.hw-notification-bar--type-info { --hw-nb-bg: #d3ebf8; --hw-nb-accent: #1c76a6; }
+.hw-notification-bar--type-success { --hw-nb-bg: #dff8d3; --hw-nb-accent: #41871e; }
+.hw-notification-bar--type-warning { --hw-nb-bg: #ffe7cc; --hw-nb-accent: #c26801; }
+.hw-notification-bar--type-alert { --hw-nb-bg: #f8d5d3; --hw-nb-accent: #a9211a; }
+.hw-notification-bar--style1 {
+  background-color: var(--hw-nb-bg);
+  color: var(--hw-nb-accent);
+  border-style: solid;
+  border-color: var(--hw-nb-accent);
+  border-width: 0;
+  border-left-width: 6px;
+}
+.hw-notification-bar--style2 {
+  background-color: var(--hw-nb-bg);
+  color: var(--hw-nb-accent);
+  border: 2px solid var(--hw-nb-accent);
+  border-radius: 6px;
+}

@@ -1,0 +1,4 @@
+%%SELECTOR%% {
+width: {{ unit(design.size.width) }};
+{{ macros.spacing_margin_y(design.spacing) }}
+}

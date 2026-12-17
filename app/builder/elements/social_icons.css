@@ -1,0 +1,60 @@
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+flex-direction: {{ design.layout.direction }};
+gap: {{ unit(design.layout.space_between) }};
+}
+{% set i = design.icons %}
+%%SELECTOR%% .hw-social-icons__icon-wrapper {
+{% if i.shape == '100%' or i.shape == '0' %}
+border-radius: {{ i.shape }};
+background-color: {{ color(i.background) }};
+{% elif i.shape == 'custom' %}
+border-radius: {{ unit(i.radius) or '8px' }};
+background-color: {{ color(i.background) }};
+{% elif i.shape == 'icon' %}
+background-color: transparent;
+border-radius: 0;
+{% endif %}
+padding: {{ unit(i.padding) }};
+transition-duration: {{ unit(design.effect.transition_duration, 'ms') }};
+opacity: {{ design.effect.opacity }};
+{% if i.border %}{{ macros.border_complex(i.border.border) }}{% endif %}
+}
+%%SELECTOR%% .hw-social-icons__icon-wrapper:hover {
+background-color: {{ color(i.background_hover) }};
+{% if design.effect.scale_on_hover %}
+transform: scale({{ design.effect.scale_on_hover }});
+{% endif %}
+opacity: {{ design.effect.opacity_hover }};
+}
+%%SELECTOR%% .hw-social-icons__icon-wrapper .hw-ico {
+width: {{ unit(i.size) }};
+height: {{ unit(i.size) }};
+color: {{ color(i.icon_color) }};
+transition-duration: {{ unit(design.effect.transition_duration, 'ms') }};
+}
+%%SELECTOR%% .hw-social-icons__icon-wrapper:hover .hw-ico {
+color: {{ color(i.icon_color_hover) }};
+}
+{% for item in content.content.social_networks %}
+{% if item.background %}
+%%SELECTOR%% .hw-social-icons__icon-wrapper:nth-child({{ loop.index }}) {
+background-color: {{ color(item.background) }};
+}
+{% endif %}
+{% if item.icon_color %}
+%%SELECTOR%% .hw-social-icons__icon-wrapper:nth-child({{ loop.index }}) .hw-ico {
+color: {{ color(item.icon_color) }};
+}
+{% endif %}
+{% if item.background_hover %}
+%%SELECTOR%% .hw-social-icons__icon-wrapper:nth-child({{ loop.index }}):hover {
+background-color: {{ color(item.background_hover) }};
+}
+{% endif %}
+{% if item.icon_color_hover %}
+%%SELECTOR%% .hw-social-icons__icon-wrapper:nth-child({{ loop.index }}):hover .hw-ico {
+color: {{ color(item.icon_color_hover) }};
+}
+{% endif %}
+{% endfor %}

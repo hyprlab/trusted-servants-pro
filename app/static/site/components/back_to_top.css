@@ -1,0 +1,82 @@
+/* Back To Top (Breakdance's Back To Top default.css): the button in its
+   three types, the progress ring, the corner it is fixed in when Sticky,
+   and how it appears. Its starting colors and size are Breakdance's; the
+   element's design settings override them. The builder shows it at once. */
+.hw-back-to-top {
+  --hw-back-to-top-width: 60px;
+  --hw-back-to-top-height: 60px;
+  --hw-back-to-top-animation-duration: 300ms;
+}
+.hw-back-to-top.is-sticky {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  z-index: var(--hw-z-index-back-to-top, 1000);
+  margin: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.hw-back-to-top--icon { width: var(--hw-back-to-top-width); height: var(--hw-back-to-top-height); }
+.hw-back-to-top__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  transition: all ease;
+  transition-duration: var(--hw-back-to-top-animation-duration);
+  transform-origin: center;
+  cursor: pointer;
+  position: relative;
+  z-index: 20;
+  gap: 8px;
+}
+.hw-back-to-top--icon .hw-back-to-top__button, .hw-back-to-top--progress .hw-back-to-top__button {
+  width: var(--hw-back-to-top-width);
+  height: var(--hw-back-to-top-height);
+  border-radius: 50%;
+}
+.hw-back-to-top--icon .hw-back-to-top__button, .hw-back-to-top--text .hw-back-to-top__button { background: #111827; }
+.hw-back-to-top--icon .hw-back-to-top__button:hover, .hw-back-to-top--text .hw-back-to-top__button:hover { background: #374151; }
+.hw-back-to-top--text .hw-back-to-top__button { padding: 16px; border-radius: 8px; }
+.hw-back-to-top__text { line-height: 1; color: #fff; text-transform: uppercase; font-weight: 600; }
+.hw-back-to-top__icon-wrap > svg, .hw-back-to-top__icon-wrap > img { font-size: inherit; width: 1em; height: 1em; }
+.hw-back-to-top__icon-wrap > .hw-back-to-top__default-icon { fill: currentColor; }
+.hw-back-to-top__icon-wrap { display: flex; font-size: 20px; transition: all .2s ease; }
+.hw-back-to-top--icon .hw-back-to-top__icon-wrap { color: #fff; }
+.hw-back-to-top--progress .hw-back-to-top__icon-wrap { color: #111827; }
+.hw-back-to-top--text .hw-back-to-top__icon-wrap { color: #fff; }
+.hw-back-to-top--icon .hw-back-to-top__button:hover .hw-back-to-top__icon-wrap { font-size: 24px; }
+.hw-back-to-top__progress-svg {
+  position: absolute;
+  z-index: 30;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  overflow: visible;
+  box-sizing: border-box;
+}
+.hw-back-to-top__progress-svg path {
+  stroke: #e5e7eb;
+  stroke-width: 5;
+  transition: all 200ms linear;
+  stroke-linecap: round;
+}
+.hw-back-to-top__progress-svg path.tracker { stroke: #111827; }
+/* Appearing */
+.hw-back-to-top__button--animation-fade.is-sticky { opacity: 0; }
+.hw-back-to-top__button--animation-fade.is-visible { opacity: 1; }
+.hw-back-to-top__button--animation-zoom.is-sticky { opacity: 0; transform: scale(0.3); }
+.hw-back-to-top__button--animation-zoom.is-visible { opacity: 1; transform: scale(1); }
+.hw-back-to-top__button--animation-slide-up.is-sticky { opacity: 0; transform: translateY(100%); }
+.hw-back-to-top__button--animation-slide-up.is-visible { opacity: 1; transform: translateY(0); }
+.hw-back-to-top__button--animation-slide-right.is-sticky { opacity: 0; transform: translateX(-100%); }
+.hw-back-to-top__button--animation-slide-right.is-visible.is-sticky { opacity: 1; transform: translateX(0); }
+.hw-back-to-top__button--animation-slide-left.is-sticky { opacity: 0; transform: translateX(100%); }
+.hw-back-to-top__button--animation-slide-left.is-visible.is-sticky { opacity: 1; transform: translateX(0); }
+.hw-back-to-top__button--show-always.is-sticky { opacity: 1; transform: none; }
+.hw-back-to-top__button--autohide.is-sticky.is-top { opacity: 0; transform: none; pointer-events: none; }
+.hw-back-to-top.is-preview .hw-back-to-top__button { opacity: 1; transform: none; }

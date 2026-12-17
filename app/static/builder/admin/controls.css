@@ -1,0 +1,88 @@
+/* ————————————————————————————————————————————
+   The admin's controls: icon buttons, buttons and their busy state,
+   fields, checkboxes, hints and chips.
+   ———————————————————————————————————————————— */
+
+/* ————— Buttons & fields ————— */
+.iconbtn {
+  display: inline-grid; place-items: center; flex: none;
+  width: 34px; height: 34px; border-radius: 8px; color: var(--muted);
+  transition: background .12s, color .12s;
+}
+.iconbtn:hover, .iconbtn[aria-expanded="true"] { background: var(--tint); color: var(--ink); }
+.iconbtn:active { background: var(--pressed); }
+.iconbtn:disabled { opacity: .35; pointer-events: none; }
+.iconbtn--sm { width: 28px; height: 28px; }
+.iconbtn--sm svg { width: 16px; height: 16px; }
+.iconbtn--danger:hover { background: var(--danger-wash); color: var(--danger); }
+.iconbtn.is-busy svg { animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+/* A button at work: its busy label ("Syncing…") with a spinner before it. */
+.btn-busy { display: inline-flex; align-items: center; gap: 7px; }
+.btn-busy[hidden] { display: none; }
+.btn-busy::before, .spinner {
+  content: ""; display: inline-block; width: .95em; height: .95em; flex: none; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent; opacity: .85;
+  animation: spin .7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .btn-busy::before, .spinner { animation-duration: 2.4s; } }
+
+/* The buttons are Tiles': a bordered plain one (the base, which --ghost names
+   too), --primary for the one main action, --quiet, --danger; --xs and --sm
+   are the small size, --block the full width. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 36px; padding: 0 14px; border-radius: 8px;
+  font-size: 14px; font-weight: 600; white-space: nowrap; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line-strong); background: var(--surface);
+  transition: background .12s, border-color .12s, color .12s, opacity .12s;
+}
+.btn:hover { border-color: var(--faint); }
+.btn:active { background: var(--panel); }
+.btn svg { width: 16px; height: 16px; }
+.btn--primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn--primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); border-color: transparent; }
+.btn--primary:active { background: color-mix(in srgb, var(--accent) 78%, var(--ink)); }
+.btn--quiet { border-color: transparent; background: none; color: var(--muted); }
+.btn--quiet:hover { background: var(--tint); border-color: transparent; color: var(--ink); }
+.btn--danger { color: var(--danger); }
+.btn--danger:hover { border-color: var(--danger); background: var(--danger-wash); }
+.btn--xs, .btn--sm { height: 30px; padding: 0 11px; font-size: 13px; }
+.btn--block { width: 100%; height: 40px; }
+.btn:disabled { opacity: .45; cursor: default; pointer-events: none; }
+/* With nothing to do, the main button steps back instead of fading. */
+.btn--primary:disabled { opacity: 1; background: var(--tint); border-color: transparent; color: var(--faint); }
+/* At work, it keeps its color: it can't be pressed because it was. */
+.btn[aria-busy="true"]:disabled, .btn:disabled:has(.btn-busy:not([hidden])) { opacity: .85; }
+.btn--primary[aria-busy="true"]:disabled, .btn--primary:disabled:has(.btn-busy:not([hidden])) { background: var(--accent); color: var(--accent-ink); }
+
+.field { display: block; }
+.field--narrow { max-width: 320px; }
+.field-label {
+  display: block; margin-bottom: 6px;
+  font-size: 11px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--muted);
+}
+.field input, .field textarea, .field select {
+  width: 100%; padding: 10px 12px;
+  font: inherit; color: var(--ink);
+  background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  transition: border-color .15s, box-shadow .15s;
+}
+.field textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+.field input:focus, .field textarea:focus, .field select:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--wash);
+}
+.check { display: flex; align-items: center; gap: 9px; font-size: 14px; color: var(--muted); cursor: pointer; }
+.check input { accent-color: var(--accent); width: 15px; height: 15px; }
+.hint { font-size: 13px; color: var(--muted); }
+.form-error { font-size: 13.5px; color: var(--danger); font-weight: 550; }
+.stack { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.stack .field { width: 100%; }
+.inline-form { display: contents; }
+
+.chip {
+  display: inline-block; padding: 1px 7px; border-radius: 99px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  background: var(--accent); color: var(--accent-ink); vertical-align: 1px;
+}
+.chip--muted { background: var(--field); color: var(--muted); border: 1px solid var(--line); }

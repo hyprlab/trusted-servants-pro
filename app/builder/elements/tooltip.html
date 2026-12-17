@@ -1,0 +1,9 @@
+{%- set c = content.tooltip or {} -%}
+{%- set d = design.tooltip or {} -%}
+{%- set off = (d.offset if d.offset is defined else '')|int(-999) -%}
+{%- set off = 10 if off == -999 else off -%}
+<div {{ attrs() }} data-placement="{{ d.placement or 'bottom' }}" data-offset="{{ off }}"{% if d.arrow and d.arrow.disable %} data-hide-arrow{% endif %}{% if ctx.builder and c.in_builder_preview %} data-preview{% endif %}>
+{{- children -}}
+{%- if ctx.builder and not items|length %}<div class="hw-placeholder">Add the elements the tooltip points at.</div>{% endif -%}
+{%- if c.text %}<div class="hw-tooltip__box" role="tooltip" data-placement="{{ d.placement or 'bottom' }}" hidden><div class="hw-tooltip__content">{{ rich(c.text) }}</div>{% if not (d.arrow and d.arrow.disable) %}<div class="hw-tooltip__arrow"></div>{% endif %}</div>{% endif -%}
+</div>

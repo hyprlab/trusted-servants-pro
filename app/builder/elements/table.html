@@ -1,0 +1,25 @@
+{#- Table: rows written one per line, cells separated by |, in a box that scrolls sideways on
+    narrow screens. -#}
+{%- set t = content.table -%}
+{%- set lines = (t.rows or '')|replace('\r', '')|trim -%}
+{%- set rows = lines.split('\n') if lines else [] -%}
+{%- set dt = design.table -%}
+<div {{ attrs('hw-table--borders-' ~ (dt.borders if dt.borders in ['all', 'rows', 'none'] else 'rows') ~ (' hw-table--striped' if dt.striped else '')) }}>
+{%- if rows|length -%}
+<table>
+{%- if t.caption %}<caption>{{ t.caption }}</caption>{% endif -%}
+{%- if t.header -%}
+<thead><tr>{% for cell in rows[0].split('|') %}<th scope="col">{{ cell|trim }}</th>{% endfor %}</tr></thead>
+{%- endif -%}
+<tbody>
+{%- for line in rows -%}
+{%- if line|trim and not (t.header and loop.first) -%}
+<tr>{% for cell in line.split('|') %}<td>{{ cell|trim }}</td>{% endfor %}</tr>
+{%- endif -%}
+{%- endfor -%}
+</tbody>
+</table>
+{%- elif ctx.builder -%}
+<span class="hw-placeholder">Add rows in the Content tab: one per line, cells separated by |</span>
+{%- endif -%}
+</div>

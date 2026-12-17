@@ -1,0 +1,44 @@
+{
+ "controls": {
+  "content": [],
+  "design": [
+   {
+    "key": "design",
+    "label": "Design",
+    "type": "section",
+    "children": [
+     {
+      "key": "typography",
+      "label": "Typography",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_hoverable_color"
+     },
+     {
+      "key": "spacing",
+      "label": "Spacing",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_all"
+     },
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "section",
+      "ui": "popout",
+      "preset": "background"
+     },
+     {
+      "key": "layout_basic_flex",
+      "label": "Layout (Basic Flex)",
+      "type": "section",
+      "ui": "popout",
+      "preset": "layout_basic_flex"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {}
+}

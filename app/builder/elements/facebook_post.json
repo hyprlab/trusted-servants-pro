@@ -1,0 +1,77 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "post",
+    "label": "Post",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "facebook_app",
+      "label": "Facebook App",
+      "type": "alert",
+      "layout": "vertical",
+      "text": "<p>Facebook's plugins work without an App ID. To use one, add <code>&lt;meta property=\"fb:app_id\" content=\"…\"&gt;</code> to the code at the end of the head, in Settings &gt; SEO.</p>",
+      "style": "info"
+     },
+     {
+      "key": "post_url",
+      "label": "Post URL",
+      "type": "url",
+      "layout": "vertical"
+     },
+     {
+      "key": "show_full_post",
+      "label": "Show Full Post",
+      "type": "toggle",
+      "layout": "inline"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "min": 350,
+      "max": 750,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "post": {
+    "post_url": "https://www.facebook.com/20531316728/posts/10154009990506729",
+    "show_full_post": false
+   }
+  },
+  "design": {
+   "size": {
+    "width": "600px"
+   }
+  }
+ }
+}

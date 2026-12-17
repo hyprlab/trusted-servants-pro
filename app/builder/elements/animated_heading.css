@@ -1,0 +1,39 @@
+{% set eff = design.effect %}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+max-width: {{ unit(design.size.width) }};
+}
+%%SELECTOR%% .hw-animated-heading__text {
+{{ macros.typography(design.typography) }}
+}
+{% if eff.type == 'rotating' or not eff.type %}
+%%SELECTOR%% .hw-animated-heading__wrapper {
+position: relative;
+display: inline-flex;
+overflow: visible;
+text-align: left;
+perspective: 1000px;
+transition: {{ unit(eff.rotating.duration, 'ms') or '800ms' }} ease-in-out width;
+}
+%%SELECTOR%% .hw-animated-heading__wrapper .hw-animated-heading__word {
+position: absolute;
+display: inline-block;
+white-space: nowrap;
+opacity: 0;
+background-color: {{ eff.rotating.background }};
+{{ macros.spacing_padding_all(eff.rotating.spacing) }}
+transform-origin: {{ focus(eff.rotating.transform_origin) }};
+}
+%%SELECTOR%% .hw-animated-heading__wrapper .hw-animated-heading__word:first-child {
+position: relative;
+}
+{% elif eff.type == 'typing' %}
+%%SELECTOR%% .hw-animated-heading__typed {
+{{ macros.typography(eff.typing.typography) }}
+background-color: {{ eff.typing.background }};
+{{ macros.spacing_padding_all(eff.typing.spacing) }}
+}
+%%SELECTOR%% .hw-animated-heading__cursor {
+{{ macros.typography(eff.typing.cursor_style) }}
+}
+{% endif %}

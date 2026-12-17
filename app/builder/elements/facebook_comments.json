@@ -1,0 +1,122 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "comments",
+    "label": "Comments",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "facebook_app",
+      "label": "Facebook App",
+      "type": "alert",
+      "layout": "vertical",
+      "text": "<p>Facebook's plugins work without an App ID. To use one, add <code>&lt;meta property=\"fb:app_id\" content=\"…\"&gt;</code> to the code at the end of the head, in Settings &gt; SEO.</p>",
+      "style": "info"
+     },
+     {
+      "key": "count",
+      "label": "Count",
+      "type": "number",
+      "layout": "inline",
+      "min": 5,
+      "max": 100,
+      "step": 1
+     },
+     {
+      "key": "sort_by",
+      "label": "Sort By",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "reverse_time",
+        "label": "Newest"
+       },
+       {
+        "value": "time",
+        "label": "Oldest"
+       }
+      ]
+     },
+     {
+      "key": "comment_on",
+      "label": "Comment on",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "page",
+        "label": "Current Page"
+       },
+       {
+        "value": "custom_url",
+        "label": "Custom URL"
+       }
+      ]
+     },
+     {
+      "key": "custom_url",
+      "label": "Custom URL",
+      "type": "url",
+      "layout": "vertical",
+      "if": {
+       "path": "content.comments.comment_on",
+       "op": "equals",
+       "value": "custom_url"
+      },
+      "dynamic": "url"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 220,
+      "max": 1200,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "comments": {
+    "comment_on": "page",
+    "count": 5,
+    "sort_by": "reverse_time"
+   }
+  },
+  "design": {
+   "size": {
+    "width": {
+     "@base": "600px"
+    }
+   }
+  }
+ }
+}

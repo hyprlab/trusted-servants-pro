@@ -1,0 +1,528 @@
+[
+ {
+  "key": "colors",
+  "label": "Colors",
+  "type": "section",
+  "children": [
+   {
+    "key": "brand",
+    "label": "Brand",
+    "type": "color",
+    "layout": "inline",
+    "hover": true
+   },
+   {
+    "key": "text",
+    "label": "Text",
+    "type": "color",
+    "layout": "inline"
+   },
+   {
+    "key": "headings",
+    "label": "Headings",
+    "type": "color",
+    "layout": "inline"
+   },
+   {
+    "key": "links",
+    "label": "Links",
+    "type": "color",
+    "layout": "inline",
+    "hover": true
+   },
+   {
+    "key": "background",
+    "label": "Background",
+    "type": "color",
+    "layout": "inline"
+   },
+   {
+    "key": "palette",
+    "label": "Palette",
+    "type": "section",
+    "ui": "popout",
+    "children": [
+     {
+      "key": "colors",
+      "label": "Colors",
+      "type": "global_colors",
+      "layout": "vertical"
+     },
+     {
+      "key": "gradients",
+      "label": "Gradients",
+      "type": "global_colors",
+      "layout": "vertical",
+      "gradient": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "buttons",
+  "label": "Buttons",
+  "type": "section",
+  "ui": "accordion",
+  "children": [
+   {
+    "key": "primary",
+    "label": "Primary",
+    "type": "section",
+    "ui": "popout",
+    "preset": "AtomV1CustomButtonDesignNoResponsive"
+   },
+   {
+    "key": "secondary",
+    "label": "Secondary",
+    "type": "section",
+    "ui": "popout",
+    "preset": "AtomV1CustomButtonDesignNoResponsive"
+   }
+  ]
+ },
+ {
+  "key": "typography",
+  "label": "Typography",
+  "type": "section",
+  "children": [
+   {
+    "key": "heading_font",
+    "label": "Heading Font",
+    "type": "font",
+    "layout": "inline"
+   },
+   {
+    "key": "body_font",
+    "label": "Body Font",
+    "type": "font",
+    "layout": "inline"
+   },
+   {
+    "key": "base_size",
+    "label": "Base Size",
+    "type": "unit",
+    "layout": "inline",
+    "responsive": true
+   },
+   {
+    "key": "ratio",
+    "label": "Ratio",
+    "type": "number",
+    "layout": "inline",
+    "responsive": true,
+    "min": 1,
+    "max": 2,
+    "step": 0.01
+   },
+   {
+    "key": "advanced",
+    "label": "Advanced",
+    "type": "section",
+    "ui": "popout",
+    "layout": "inline",
+    "children": [
+     {
+      "key": "body",
+      "label": "Body",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography"
+     },
+     {
+      "key": "headings",
+      "label": "Headings",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "all_headings",
+        "label": "All Headings",
+        "type": "section",
+        "ui": "popout",
+        "preset": "typography"
+       },
+       {
+        "key": "h1",
+        "label": "H1",
+        "type": "section",
+        "ui": "popout",
+        "preset": "typography"
+       },
+       {
+        "key": "h2",
+        "label": "H2",
+        "type": "section",
+        "ui": "popout",
+        "preset": "typography"
+       },
+       {
+        "key": "h3",
+        "label": "H3",
+        "type": "section",
+        "ui": "popout",
+        "preset": "typography"
+       },
+       {
+        "key": "h4",
+        "label": "H4",
+        "type": "section",
+        "ui": "popout",
+        "preset": "typography"
+       },
+       {
+        "key": "h5",
+        "label": "H5",
+        "type": "section",
+        "ui": "popout",
+        "preset": "typography"
+       },
+       {
+        "key": "h6",
+        "label": "H6",
+        "type": "section",
+        "ui": "popout",
+        "preset": "typography"
+       }
+      ]
+     },
+     {
+      "key": "links",
+      "label": "Links",
+      "type": "section",
+      "ui": "popout",
+      "children": [
+       {
+        "key": "color",
+        "label": "Color",
+        "type": "color",
+        "responsive": true,
+        "hover": true
+       },
+       {
+        "key": "font_weight",
+        "label": "Font Weight",
+        "type": "select",
+        "responsive": true,
+        "options": [
+         {
+          "value": "100",
+          "label": "100"
+         },
+         {
+          "value": "200",
+          "label": "200"
+         },
+         {
+          "value": "300",
+          "label": "300"
+         },
+         {
+          "value": "400",
+          "label": "400"
+         },
+         {
+          "value": "500",
+          "label": "500"
+         },
+         {
+          "value": "600",
+          "label": "600"
+         },
+         {
+          "value": "700",
+          "label": "700"
+         },
+         {
+          "value": "800",
+          "label": "800"
+         },
+         {
+          "value": "900",
+          "label": "900"
+         }
+        ]
+       },
+       {
+        "key": "decoration",
+        "label": "Decoration",
+        "type": "section",
+        "ui": "popout",
+        "children": [
+         {
+          "key": "style",
+          "label": "Style",
+          "type": "select",
+          "responsive": true,
+          "hover": true,
+          "options": [
+           {
+            "value": "none",
+            "label": "none"
+           },
+           {
+            "value": "solid",
+            "label": "solid"
+           },
+           {
+            "value": "double",
+            "label": "double"
+           },
+           {
+            "value": "dotted",
+            "label": "dotted"
+           },
+           {
+            "value": "dashed",
+            "label": "dashed"
+           },
+           {
+            "value": "wavy",
+            "label": "wavy"
+           }
+          ]
+         },
+         {
+          "key": "color",
+          "label": "Color",
+          "type": "color",
+          "responsive": true,
+          "hover": true
+         },
+         {
+          "key": "line",
+          "label": "Line",
+          "type": "select",
+          "responsive": true,
+          "hover": true,
+          "options": [
+           {
+            "value": "underline",
+            "label": "underline"
+           },
+           {
+            "value": "none",
+            "label": "none"
+           },
+           {
+            "value": "overline",
+            "label": "overline"
+           },
+           {
+            "value": "line-through",
+            "label": "line-through"
+           }
+          ]
+         },
+         {
+          "key": "thickness",
+          "label": "Thickness",
+          "type": "unit",
+          "responsive": true,
+          "hover": true
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "global_typography",
+    "label": "Presets",
+    "type": "section",
+    "ui": "popout",
+    "children": [
+     {
+      "key": "typography_presets",
+      "label": "Typography Presets",
+      "type": "typography_presets",
+      "layout": "vertical",
+      "no_label": true
+     }
+    ]
+   },
+   {
+    "key": "custom_fonts",
+    "label": "Custom Fonts",
+    "type": "custom_fonts",
+    "layout": "vertical"
+   }
+  ]
+ },
+ {
+  "key": "forms",
+  "label": "Forms",
+  "type": "section",
+  "ui": "accordion",
+  "preset": "AtomV1FormDesignGlobalSettings"
+ },
+ {
+  "key": "containers",
+  "label": "Containers",
+  "type": "section",
+  "ui": "accordion",
+  "children": [
+   {
+    "key": "sections",
+    "label": "Sections",
+    "type": "section",
+    "ui": "popout",
+    "layout": "inline",
+    "children": [
+     {
+      "key": "container_width",
+      "label": "Container Width",
+      "type": "unit"
+     },
+     {
+      "key": "vertical_padding",
+      "label": "Vertical Padding",
+      "type": "unit",
+      "responsive": true
+     },
+     {
+      "key": "horizontal_padding",
+      "label": "Horizontal Padding",
+      "type": "unit",
+      "responsive": true
+     }
+    ]
+   },
+   {
+    "key": "column_gap",
+    "label": "Column Gap",
+    "type": "unit",
+    "responsive": true
+   }
+  ]
+ },
+ {
+  "key": "code",
+  "label": "Code",
+  "type": "section",
+  "ui": "accordion",
+  "children": [
+   {
+    "key": "stylesheets",
+    "label": "CSS",
+    "type": "repeater",
+    "layout": "vertical",
+    "item_label": "{name}",
+    "default_title": "Stylesheet",
+    "button_name": "Add Stylesheet",
+    "fields": [
+     {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "layout": "inline"
+     },
+     {
+      "key": "code",
+      "label": "CSS Code",
+      "type": "code",
+      "layout": "vertical",
+      "lang": "css"
+     }
+    ]
+   },
+   {
+    "key": "scripts",
+    "label": "Scripts",
+    "type": "repeater",
+    "layout": "vertical",
+    "item_label": "{name}",
+    "default_title": "Javascript",
+    "button_name": "Add Javascript",
+    "fields": [
+     {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "layout": "inline"
+     },
+     {
+      "key": "code",
+      "label": "JavaScript Code",
+      "type": "code",
+      "layout": "vertical",
+      "lang": "javascript"
+     }
+    ]
+   },
+   {
+    "key": "head",
+    "label": "Header Code",
+    "type": "code",
+    "layout": "vertical",
+    "lang": "html"
+   },
+   {
+    "key": "body_end",
+    "label": "Footer Code",
+    "type": "code",
+    "layout": "vertical",
+    "lang": "html"
+   }
+  ]
+ },
+ {
+  "key": "other",
+  "label": "Other",
+  "type": "section",
+  "children": [
+   {
+    "key": "transition_duration",
+    "label": "Transition Duration",
+    "type": "unit",
+    "layout": "inline",
+    "units": [
+     "ms"
+    ]
+   },
+   {
+    "key": "smooth_scroll",
+    "label": "Smooth Scroll",
+    "type": "toggle",
+    "layout": "inline"
+   },
+   {
+    "key": "selection_background",
+    "label": "Selection Background",
+    "type": "color",
+    "layout": "inline"
+   },
+   {
+    "key": "selection_color",
+    "label": "Selection Color",
+    "type": "color",
+    "layout": "inline"
+   },
+   {
+    "key": "load_google_fonts",
+    "label": "Load Google Fonts",
+    "type": "toggle",
+    "layout": "inline",
+    "help": "Off: only uploaded and system fonts load."
+   }
+  ]
+ },
+ {
+  "key": "classes",
+  "label": "Classes",
+  "type": "section",
+  "ui": "accordion",
+  "flat": true,
+  "children": [
+   {
+    "key": "classes",
+    "label": "Classes",
+    "type": "global_classes",
+    "layout": "vertical",
+    "no_label": true
+   }
+  ]
+ }
+]

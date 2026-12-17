@@ -42,8 +42,8 @@
     {% if p.show_close_button %}
     <button type="button" class="fe-popup-close" data-popup-close aria-label="Close popup">{{ icon('x') }}</button>
     {% endif %}
-    <div class="fe-popup-body">
-      {{ render_sections(p.sections()) }}
+    <div class="fe-popup-body"{% if builder_canvas and builder_kind == 'popup' %} id="hw-canvas-root"{% endif %}>
+      {% if not (builder_canvas and builder_kind == 'popup') %}{{ render_popup_view(builder_view(p.blocks_json), "pop" ~ p.id) }}{% endif %}
     </div>
   </div>
 </div>

@@ -1,0 +1,56 @@
+{%- set c = content.content -%}
+{%- set st = design.image.style -%}
+{%- set position = design.layout.image_position or 'top' -%}
+{%- if st == 'outlined-circle' -%}
+{%- set imageClass = 'hw-simple-testimonial__outlined-circle-image' -%}
+{%- elif st == 'masked' -%}
+{%- set imageClass = 'hw-simple-testimonial__masked-image' -%}
+{%- elif design.image.shape_outline.shape -%}
+{%- set imageClass = 'hw-simple-testimonial__standard-image hw-simple-testimonial__standard-image--' ~ design.image.shape_outline.shape -%}
+{%- else -%}
+{%- set imageClass = 'hw-simple-testimonial__standard-image' -%}
+{%- endif -%}
+{%- set mask = '/static/site/masks/' ~ (design.image.mask or 'blob3') ~ '.svg' -%}
+{%- set photo -%}
+{%- if img(c.image) -%}
+<div class="hw-simple-testimonial__image-outer-wrapper {{ imageClass }}">
+{%- if st == 'masked' -%}
+<div class="hw-simple-testimonial__image-inner-wrapper hw-simple-testimonial__image-inner-wrapper--mask" style="-webkit-mask-image:url('{{ mask }}');mask-image:url('{{ mask }}');">
+{%- else -%}
+<div class="hw-simple-testimonial__image-inner-wrapper">
+{%- endif -%}
+<img src="{{ img(c.image) }}" alt="{{ c.image_options.alt or alt(c.image) }}"{% if c.image.width %} width="{{ c.image.width }}"{% endif %}{% if c.image.height %} height="{{ c.image.height }}"{% endif %}{% if c.image_options.lazy_load %} loading="lazy"{% endif %}>
+</div>
+</div>
+{%- endif -%}
+{%- endset -%}
+{%- set q = design.quotes.style -%}
+{%- if q == 'quotes-1' -%}
+{%- set quotePath = 'M4 88 34 30h36L50 88h34v82H4ZM116 88l30-58h36l-20 58h34v82h-80Z' -%}
+{%- elif q == 'quotes-2' -%}
+{%- set quotePath = 'M5 72C5 141.75 54.5 167.25 97 174V154C83.75 147.25 45.5 131.84 41 116.09A45 45 0 1 0 5 72ZM107 72C107 141.75 156.5 167.25 199 174V154C185.75 147.25 147.5 131.84 143 116.09A45 45 0 1 0 107 72Z' -%}
+{%- elif q == 'quotes-3' -%}
+{%- set quotePath = 'M14 52C14 110.9 55.8 180.3 97 186V172C80.5 166.3 48.2 102.53 44.4 89.23A38 38 0 1 0 14 52ZM116 52C116 110.9 157.8 180.3 199 186V172C182.5 166.3 150.2 102.53 146.4 89.23A38 38 0 1 0 116 52Z' -%}
+{%- elif q == 'quotes-4' -%}
+{%- set quotePath = 'M2 40h56l44 120H46ZM100 40h56l42 120h-56Z' -%}
+{%- elif q == 'quotes-5' -%}
+{%- set quotePath = 'M6 14H74V86H38L72 174 46 186 6 96ZM126 14H196V86H160L194 174 168 186 126 96Z' -%}
+{%- else -%}
+{%- set quotePath = '' -%}
+{%- endif -%}
+<div {{ attrs() }}>
+{%- if position == 'top' %}{{ photo|safe }}{% endif -%}
+{%- if c.testimonial -%}
+<div class="hw-simple-testimonial__quote">
+<blockquote>{{ c.testimonial }}</blockquote>
+{%- if quotePath -%}
+<svg class="hw-simple-testimonial__quote-mark left-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" aria-hidden="true"><path d="{{ quotePath }}" fill="currentColor"/></svg>
+<svg class="hw-simple-testimonial__quote-mark right-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" aria-hidden="true"><path d="{{ quotePath }}" fill="currentColor"/></svg>
+{%- endif -%}
+</div>
+{%- endif -%}
+{%- if position == 'author' %}{{ photo|safe }}{% endif -%}
+{%- if c.author %}<div class="hw-simple-testimonial__author">{{ c.author }}</div>{% endif -%}
+{%- if c.author_info %}<div class="hw-simple-testimonial__author-info">{{ c.author_info }}</div>{% endif -%}
+{%- if position == 'bottom' %}{{ photo|safe }}{% endif -%}
+</div>

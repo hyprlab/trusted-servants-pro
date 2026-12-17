@@ -1,0 +1,19 @@
+%%SELECTOR%% {
+width: {{ unit(design.container.width) }};
+{{ macros.borders(design.container.borders) }}
+{{ macros.spacing_margin_y(design.spacing) }}
+{% if design.effect.cursor == 'zoom-in' %}
+cursor: zoom-in !important;
+{% elif design.effect.cursor == 'move' %}
+cursor: move !important;
+{% elif design.effect.cursor == 'crosshair' %}
+cursor: crosshair !important;
+{% elif design.effect.cursor == 'default' %}
+cursor: default !important;
+{% endif %}
+}
+{% if design.effect and not empty(design.effect.zoom_scale) %}
+%%SELECTOR%%:hover {
+background-size: calc({{ design.effect.zoom_scale }} * 100%);
+}
+{% endif %}

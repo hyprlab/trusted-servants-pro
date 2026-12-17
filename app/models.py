@@ -1411,6 +1411,17 @@ class SiteSetting(db.Model):
     #   "testimonials": [...], "faq": [...], "quick_links": [...] }
     # Each block partial reads its own key with sensible defaults if blank.
     frontend_blocks_json = db.Column(db.Text)
+    # The page builder's own settings (app/builder/host.py): a JSON object
+    # holding its design presets and global styles by name.
+    builder_settings_json = db.Column(db.Text)
+    # The site header and footer made in the page builder (app/builder/
+    # site_parts.py): on when *_builder is set, drawn from the tree (JSON,
+    # the builder's) in place of the theme's header or the chosen footer
+    # layout. The tree stays when switched off, to switch back to.
+    frontend_header_builder = db.Column(db.Boolean, nullable=False, default=False)
+    frontend_header_tree_json = db.Column(db.Text)
+    frontend_footer_builder = db.Column(db.Boolean, nullable=False, default=False)
+    frontend_footer_tree_json = db.Column(db.Text)
     # Mega menu appearance
     frontend_mega_bg_color = db.Column(db.String(16), nullable=False, default="#0B5CFF")
     frontend_mega_text_color = db.Column(db.String(16), nullable=False, default="#ffffff")
@@ -2187,6 +2198,9 @@ class FrontendNavItem(db.Model):
     # to ``url``. The URL still acts as a no-JS / right-click fallback,
     # so admins typically point it at the standalone form page.
     form_trigger = db.Column(db.String(64))
+    # The mega menu made in the builder (app/builder/megamenu.py): a tree
+    # whose top holds its columns. While unset the panel draws ``columns``.
+    megamenu_tree_json = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     columns = db.relationship(
         "FrontendNavColumn",
@@ -2194,6 +2208,28 @@ class FrontendNavItem(db.Model):
         order_by="FrontendNavColumn.position, FrontendNavColumn.id",
         backref="nav_item",
     )
+
+
+    @property
+    def megamenu_tree(self):
+        """The builder's mega menu tree when one with content is saved, else
+        None (the panel draws ``columns``)."""
+        from .builder.megamenu import stored
+        return stored(self.megamenu_tree_json)
+
+    @property
+    def shows_megamenu(self):
+        """Whether the item opens a mega menu: switched on, with something
+        in it."""
+        return bool(self.has_megamenu and (self.columns or self.megamenu_tree))
+
+    @property
+    def megamenu_column_count(self):
+        """How many columns the mega menu shows."""
+        tree = self.megamenu_tree
+        if tree is not None:
+            return sum(1 for c in tree["children"] if isinstance(c, dict) and c.get("type") == "mm_column")
+        return min(len(self.columns), 3)
 
 
 class FrontendNavColumn(db.Model):
@@ -3300,19 +3336,12 @@ class Popup(db.Model):
                            onupdate=datetime.utcnow)
 
     def sections(self):
-        """Decode ``blocks_json`` into the section list the shared
-        ``render_sections`` macro consumes. Malformed / non-list
-        payloads collapse to an empty list so the renderer's truthiness
-        check ("does this popup have content?") just works."""
-        import json as _json
-        raw = (self.blocks_json or "").strip()
-        if not raw:
-            return []
-        try:
-            data = _json.loads(raw)
-        except (ValueError, TypeError):
-            return []
-        return data if isinstance(data, list) else []
+        """The popup's content as its list of sections, whether it was
+        saved as one or as the builder's tree (app/builder/legacy.py).
+        Unreadable content is an empty list, so "does this popup have
+        content?" is just its truthiness."""
+        from .builder.legacy import sections_of
+        return sections_of(self.blocks_json or "[]")
 
     @property
     def overlay_rgba(self):

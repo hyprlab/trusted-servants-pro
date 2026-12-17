@@ -174,8 +174,10 @@ def _blocks_text(blocks_json):
                 v = node.get(key)
                 if isinstance(v, str) and v.strip():
                     bits.append(_strip_html(v))
-            for v in node.values():
-                if isinstance(v, (dict, list)):
+            for k, v in node.items():
+                # A builder element's design holds colors and sizes
+                # ("text" is a button's text color there), never words.
+                if isinstance(v, (dict, list)) and k != "design":
                     _walk(v)
         elif isinstance(node, list):
             for v in node:

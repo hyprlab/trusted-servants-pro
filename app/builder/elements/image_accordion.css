@@ -1,0 +1,84 @@
+{% set lay = design.layout %}
+{% set im = design.image %}
+{% set c = design.content %}
+{% set vertical = (lay and lay.orientation == 'vertical') or at_or_below(breakpoint, (lay.vertical_at if lay and lay.vertical_at else 'tablet_landscape')) %}
+%%SELECTOR%% {
+{% if lay %}
+width: {{ unit(lay.width) }};
+height: {{ unit(lay.height) }};
+{% endif %}
+{% if design.spacing %}
+gap: {{ unit(design.spacing.between_images) }};
+{{ macros.spacing_margin_y(design.spacing.wrapper) }}
+{% endif %}
+{% if im and not empty(im.transition_duration) %}
+--hw-image-accordion-duration: {{ unit(im.transition_duration, 'ms') }};
+{% endif %}
+{% if vertical %}
+flex-direction: column;
+overflow-x: hidden;
+{% endif %}
+}
+{% if im %}
+%%SELECTOR%% .hw-image-accordion__item {
+{{ css.shadow(im.shadow) }}
+border-radius: {{ unit(im.border_radius) }};
+}
+%%SELECTOR%% .hw-image-accordion__item:hover {
+flex-basis: {{ unit(im.expand_on_hover, '%') }};
+{% if im.scale_on_hover %}
+transform: scale({{ im.scale_on_hover }});
+{% endif %}
+{{ css.shadow(im.shadow_hover) }}
+}
+%%SELECTOR%% .hw-image-accordion__item::after {
+{% if not empty(im.overlay) %}{{ macros.backgroundColor(im.overlay) }}{% endif %}
+opacity: {{ im.overlay_opacity }};
+}
+%%SELECTOR%% .hw-image-accordion__item:hover::after {
+{% if not empty(im.overlay_hover) %}{{ macros.backgroundColor(im.overlay_hover) }}{% endif %}
+opacity: {{ im.overlay_opacity_hover }};
+}
+{% endif %}
+{% if c and c.hide_until_hover and c.hover_effect != 'slide-up' %}
+%%SELECTOR%% .hw-image-accordion__item .hw-image-accordion__content-item {
+opacity: 0;
+transition: var(--hw-image-accordion-duration) ease opacity;
+}
+%%SELECTOR%% .hw-image-accordion__item:hover .hw-image-accordion__content-item {
+opacity: 1;
+}
+{% endif %}
+%%SELECTOR%% .hw-image-accordion__item .hw-image-accordion__icon {
+{% if c %}
+color: {{ color(c.icon_color) }};
+font-size: {{ unit(c.icon_size) }};
+{% endif %}
+{% if design.spacing %}margin-bottom: {{ unit(design.spacing.below_icon) }};{% endif %}
+}
+%%SELECTOR%% .hw-image-accordion__item .hw-image-accordion__title {
+{% if c %}{{ macros.typography(c.title_typography) }}{% endif %}
+{% if design.spacing %}margin-bottom: {{ unit(design.spacing.below_title) }};{% endif %}
+}
+%%SELECTOR%% .hw-image-accordion__item .hw-image-accordion__desc {
+{% if c %}{{ macros.typography(c.text_typography) }}{% endif %}
+}
+{% if c and c.hide_until_hover and c.hover_effect == 'slide-up' %}
+%%SELECTOR%% .hw-image-accordion__item .hw-image-accordion__content-item {
+opacity: 0;
+transform: translateY(100px);
+transition: var(--hw-image-accordion-duration) ease all;
+}
+%%SELECTOR%% .hw-image-accordion__item:hover .hw-image-accordion__content-item {
+opacity: 1;
+transform: translateY(0px);
+}
+{% endif %}
+{% if vertical %}
+%%SELECTOR%% .hw-image-accordion__item:first-child {
+transform-origin: center top;
+}
+%%SELECTOR%% .hw-image-accordion__item:last-child {
+transform-origin: center bottom;
+}
+{% endif %}

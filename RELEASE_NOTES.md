@@ -9,6 +9,38 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- New page builder for pages and popups, with about a hundred new elements
+- Design library of ready-made sections
+- Entrance animations, custom classes, custom CSS and display conditions on any element
+- Click a block in a page's preview to open it in the builder
+- Make the site's header and footer in the builder, starting from an exact copy of the theme's
+- Menu Builder and Header Builder elements for the header and footer: dropdown menus, a phone menu, a sticky or hide-on-scroll header
+- Make mega menus in the builder, with their links, titles, buttons, section headings, search bar and sign-in buttons, and any other element
+- Open a mega menu from the Site menu in the header's builder
+
+Changes:
+
+- Existing pages and popups open in the new builder unchanged
+- Heading, Text, Image, Button, Icon, Video and Lottie blocks become the builder's own elements of those names, and look the same
+- Container, Divider, List and FAQ blocks become the builder's elements of those names, Callout becomes Alert and Code becomes Code Block; a Style choice keeps the site's look or switches to the builder's own
+- Builder colors offer the site's design colors and a dark-mode color: same, automatic or custom
+- New default home screen icon for TS Pro admin
+- Web Frontend is titled Web Frontend Admin in the sidebar button and at the top of its pages
+- The Footer screen's row and column editor is replaced by the builder; custom footer layouts keep showing as they are and open in the builder unchanged
+- Meeting, event and announcement pages show the same floating Edit button as pages and blog posts
+- The Header screen's mega menu editor is replaced by the builder; existing mega menus open in it unchanged
+- The Header screen's preview keeps the mega menu being edited open
+- Watchtower shows one description beside its heading on every tab
+- The builder shows animations, counters, sliders, marquees and moving backgrounds as they run on the site
+
+Fixes:
+
+- Video blocks with a YouTube or Vimeo link play in an embedded player
+- Opening a Pro Tip on the meetings page no longer moves the tips in the other column
+- The Header screen's mega menu preview opens with the site's animation and keeps the links' and buttons' hover effects
+
 ## 4.2.1 — 2026-12-14 (latest)
 
 Fixes:

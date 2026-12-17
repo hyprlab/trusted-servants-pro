@@ -1,0 +1,15 @@
+{%- set c = content.content or {} -%}
+{%- set bg = design.icon and design.icon.background -%}
+<div {{ attrs() }}>
+<ul{% if design.layout and design.layout.horizontal %} class="hw-checkmark-list__horizontal"{% endif %}>
+{%- for item in c.list or [] -%}
+<li><span class="hw-checkmark-list__icon hw-checkmark-list__icon_{{ item.icon or 'yes' }}{% if bg %} hw-checkmark-list__icon--bg{% endif %}">
+{%- if item.icon == 'no' -%}
+{%- if c.negative_icon and (c.negative_icon.svg or c.negative_icon.url) %}{{ icon(c.negative_icon) }}{% else %}<svg class="hw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>{% endif -%}
+{%- else -%}
+{%- if c.positive_icon and (c.positive_icon.svg or c.positive_icon.url) %}{{ icon(c.positive_icon) }}{% else %}<svg class="hw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>{% endif -%}
+{%- endif -%}
+</span><div class="hw-checkmark-list__text" data-hw-edit="content.content.list[{{ loop.index0 }}].text">{{ rich(item.text or 'Lorem Ipsum') }}</div></li>
+{%- endfor -%}
+</ul>
+</div>

@@ -1,55 +1,20 @@
 {% extends "base.html" %}
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_live_preview.html" import live_preview, LP_HEADER, LP_FOOTER, LP_MAIN, LP_FORM %}
+{% from "_site_part_builder.html" import open_button, launch, forms with context %}
 {% set _f = footer_content(site) %}
 {% block heading %}Footer{% endblock %}
 {% block heading_help %}What the public site's footer holds and how it is laid out. How it looks (background, color scheme, width, text size) is on Design → Footer.{% endblock %}
 {% block top_actions %}
 <a class="btn" href="{{ url_for('main.frontend_design') }}#footer">{{ icon('sliders') }} Footer design</a>
+{{ open_button('footer') }}
 {% endblock %}
 {% block content %}
 <div class="fe-admin-layout">
   {% include "_frontend_subnav.html" %}
   <div class="fe-admin-main">
 
-{# Block-type metadata — used by the structure card pills + the modal
-   heads. The shared structure-card partial reads `_block_labels` and
-   `_editable_types` to render clickable pills (editable types) vs.
-   static label-only pills (divider / spacer — no content to edit). #}
-{% set _block_labels = {
-  'brand': ('Brand', 'star'),
-  'link_columns': ('Link columns', 'layout-grid'),
-  'social_row': ('Social icons', 'share-2'),
-  'secondary_nav': ('Secondary nav', 'list'),
-  'copyright': ('Copyright', 'copyright'),
-  'meeting_locations': ('Meeting locations', 'map-pin'),
-  'contact_section': ('Contact section', 'mail'),
-  'divider': ('Divider', 'minus'),
-  'spacer': ('Spacer', 'move-vertical'),
-  'powered_by': ('Powered by', 'github'),
-  'admin_login': ('Admin login', 'log-in'),
-  'privacy_links': ('Privacy & cookies', 'shield'),
-} %}
-{% set _editable_types = ['brand', 'link_columns', 'social_row', 'secondary_nav',
-                           'copyright', 'meeting_locations', 'contact_section'] %}
-
-{# One footer-block pill — matches the page builder's pill chrome, carries
-   data-type (for serialisation) + data-open-modal (click-to-edit) + a
-   remove ×, and is draggable. footer_builder.js clones the matching
-   <template> for palette adds. #}
-{% macro footer_pill(t) -%}
-  {%- set _meta = _block_labels.get(t, (t, 'square')) -%}
-  {%- set _editable = t in _editable_types -%}
-  <div class="fe-page-structure-block fe-page-structure-block--{{ t }} is-clickable is-draggable"
-       data-type="{{ t }}"{% if _editable %} data-ol-goto="ft-{{ t }}"{% endif %}
-       title="{{ _meta[0] }}">
-    <span class="fe-page-structure-block-icon">{{ icon(_meta[1]) }}</span>
-    <span class="fe-page-structure-block-name">{{ _meta[0] }}</span>
-    {% if _editable %}<span class="fe-page-structure-block-edit-hint" aria-hidden="true">Edit</span>{% endif %}
-    <button type="button" class="fe-page-structure-block-remove" data-footer-remove
-            aria-label="Remove block" title="Remove from layout">×</button>
-  </div>
-{%- endmacro %}
+{{ forms('footer', active_name) }}
 
 <form class="form" method="post" action="{{ url_for('main.frontend_footer_save') }}"
       id="footer-form" enctype="multipart/form-data">
@@ -90,23 +55,20 @@
       </div>
     </div>
   {%- endmacro %}
-  {# A section the current layout doesn't show: say so, and offer to add
-     it (a custom layout) or to make an editable copy (a built-in one). #}
+  {# A section the footer doesn't show: say so, and offer the builder,
+     where it can be added. #}
   {% macro fs_missing(key) -%}
     {% if key not in used_types %}
     <div class="st-na fs-missing" data-fs-missing="{{ key }}">
-      {{ icon('alert-triangle') }}<span>The layout “{{ active_name }}” doesn't show {{ _fs_names[key]|lower }} yet. What you enter here is kept.</span>
-      {% if is_custom %}
-      <button type="button" class="btn btn-sm btn-primary" data-footer-palette-tile data-type="{{ key }}">{{ icon('plus') }} Show it in the footer</button>
-      {% else %}
-      <button type="submit" class="btn btn-sm" formaction="{{ url_for('main.frontend_footer_customize') }}">{{ icon('copy') }} Customize the layout to add it</button>
-      {% endif %}
+      {{ icon('alert-triangle') }}<span>{{ ('The footer made in the builder' if site and site.frontend_footer_builder else 'The layout “' ~ active_name ~ '”') }} doesn't show {{ _fs_names[key]|lower }} yet. What you enter here is kept.</span>
+      <button type="button" class="btn btn-sm" data-pb-open>{{ icon('mouse-pointer-click') }} Add it in the builder</button>
     </div>
     {% endif %}
   {%- endmacro %}
   <div class="st-body st-body--split">
     <div class="st-preview">
       {{ live_preview(url_for('frontend.index'), '#footer-form', height=320, title='Footer preview', only=LP_FOOTER, fit=True) }}
+      {{ launch('footer', active_name) }}
     </div>
     <div class="st-controls">
       <div class="st-seg-scroll" data-seg-scroll>
@@ -131,69 +93,11 @@
             {% endfor %}
           </div>
           <p class="muted smaller fe-flayout-note" data-flayout-note hidden>Save to switch layouts; the preview already shows the new one.</p>
+          {% if site and site.frontend_footer_builder %}
+          <p class="muted smaller">The public site shows the footer made in the builder. The layout chosen here shows instead when you use a layout again.</p>
+          {% endif %}
         </div>
 
-        {% if is_custom %}
-        <div class="ds-group fe-page-structure">
-          <h3 class="ds-group-title">{{ icon('columns') }}Rows and blocks {% call chip('Rows and blocks') %}Drag blocks between rows and columns. Click a block to open its part of the footer. Adding or removing a block here only changes this layout; the content is kept.{% endcall %}</h3>
-          <input type="hidden" name="footer_layout_json" id="footer-layout-json">
-          <div class="fe-page-structure-rows" data-footer-rows>
-            <div class="fe-page-structure-root-empty muted small" data-footer-empty hidden>
-              No blocks yet. Add one below.
-            </div>
-            {% for row in footer_rows %}
-            <div class="fe-page-structure-row fe-page-structure-row--split" data-footer-row data-cols="{{ row.cols }}">
-              <div class="fe-page-structure-row-label">
-                <span class="fe-page-structure-row-num">Row {{ loop.index }}</span>
-                <span class="muted smaller">{{ row.cols }} column{{ '' if row.cols == 1 else 's' }}</span>
-                <button type="button" class="btn btn-sm fe-page-structure-row-action fe-page-structure-row-remove"
-                        data-footer-row-remove>{{ icon('x') }} <span>Remove row</span></button>
-              </div>
-              <div class="fe-page-structure-cols fe-page-structure-cols--{{ row.cols if row.cols in [1,2,3,4] else 4 }}">
-                {% for col in row.columns %}
-                <div class="fe-page-structure-col">
-                  <div class="fe-page-structure-block-list" data-footer-col>
-                    {% for b in col %}{{ footer_pill(b.type) }}{% endfor %}
-                  </div>
-                </div>
-                {% endfor %}
-              </div>
-            </div>
-            {% endfor %}
-          </div>
-          <div class="fe-footer-builder-bar">
-            <div class="fe-footer-builder-addrow">
-              <span class="muted smaller">Add a row:</span>
-              {% for n in [1, 2, 3, 4] %}
-              <button type="button" class="btn btn-sm" data-footer-add-row data-cols="{{ n }}">{{ n }} column{{ '' if n == 1 else 's' }}</button>
-              {% endfor %}
-            </div>
-            <div class="fe-footer-builder-palette">
-              <span class="muted smaller">Add a block:</span>
-              {% for entry in footer_block_catalog %}
-              <button type="button" class="fe-footer-palette-tile" data-footer-palette-tile
-                      data-type="{{ entry.key }}" title="{{ entry.desc }}">
-                <span class="fe-page-structure-block-icon">{{ icon(entry.icon or 'square') }}</span>
-                <span>{{ entry.name }}</span>
-              </button>
-              {% endfor %}
-            </div>
-          </div>
-          {% for entry in footer_block_catalog %}
-          <template data-footer-pill-tpl="{{ entry.key }}">{{ footer_pill(entry.key) }}</template>
-          {% endfor %}
-        </div>
-        {% else %}
-        <div class="ds-group">
-          <h3 class="ds-group-title">{{ icon('columns') }}What this layout shows</h3>
-          <p class="muted small">The {{ active_name }} layout has a fixed arrangement. It shows, in order:</p>
-          <div class="fe-flayout-slots">
-            {% for t in prebuilt_order %}{{ footer_pill(t) }}{% endfor %}
-          </div>
-          <p class="muted small">To move blocks or add others (meeting locations, a contact section, dividers), make an editable copy. The built-in layout stays available.</p>
-          <button type="submit" class="btn btn-primary btn-sm" formaction="{{ url_for('main.frontend_footer_customize') }}">{{ icon('copy') }} Customize this layout</button>
-        </div>
-        {% endif %}
       </div>
 
       {# ── Options: each part of the footer's content. ── #}
@@ -797,26 +701,6 @@
   }
 })();
 
-// The section list says which parts the layout shows; adding a block from
-// a section's "Show it in the footer" updates it straight away.
-(function () {
-  var json = document.getElementById('footer-layout-json');
-  var rows = document.querySelector('[data-footer-rows]');
-  if (!json || !rows) return;
-  json.addEventListener('input', function () {
-    var used = {};
-    rows.querySelectorAll('.fe-page-structure-block[data-type]').forEach(function (p) { used[p.dataset.type] = true; });
-    document.querySelectorAll('[data-fs-status]').forEach(function (el) {
-      var on = !!used[el.getAttribute('data-fs-status')];
-      el.classList.toggle('is-on', on);
-      el.textContent = on ? 'Shown' : 'Not shown';
-    });
-    document.querySelectorAll('[data-fs-missing]').forEach(function (el) {
-      el.hidden = !!used[el.getAttribute('data-fs-missing')];
-    });
-  });
-})();
-
 // Copyright builder: the sign, the year, the name and an ending make the
 // one `footer_copyright` line. A line the builder can't read back (HTML,
 // a fixed year) opens in "Write the whole line myself" instead.
@@ -1168,7 +1052,7 @@
 
 </script>
 <script src="{{ url_for('static', filename='js/vendor/Sortable.min.js', v=app_build_id) }}"></script>
-<script src="{{ url_for('static', filename='js/footer_builder.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/page_builder_host.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/fe_live_preview.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/fe_studio.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/fe_rows.js', v=app_build_id) }}"></script>

@@ -1,0 +1,104 @@
+{#- The Gallery's slider styles: Breakdance's AtomV1SwiperCss over the
+    "Slider" design section (AtomV1SwiperSettings), for the markup of
+    _gallery_slider.html inside .hw-gallery__swiper. Import with
+    {% import "_gallery_slider" as gs %}. -#}
+{% macro swiperCss(s, selector, macros) %}
+{% if s %}
+{% set a = s.arrows or {} %}
+{% set pg = s.pagination or {} %}
+{% set outside = not a.overlay and not a.disable %}
+{% set anySpacing = not empty(a.space_to_edge) or not empty(a.space_to_slides) or not empty(a.size) %}
+{% set edge = 'calc(' ~ (unit(a.space_to_edge) or '12px') ~ ' + ' ~ (unit(a.space_to_slides) or '12px') ~ ' + ' ~ (unit(a.size) or '20px') ~ ')' %}
+{% set barHeight = (unit(pg.progress_bar.height) if pg.progress_bar else '') or '4px' %}
+{% set margin = unit(pg.margin) %}
+{{ selector }} .hw-gallery__swiper {
+--swiper-navigation-size: {{ unit(a.size) }};
+}
+{{ selector }} .swiper-button-prev,
+{{ selector }} .swiper-button-next {
+color: {{ color(a.color) }};
+}
+{{ selector }} .swiper-button-prev {
+left: {{ unit(a.space_to_edge) }};
+}
+{{ selector }} .swiper-button-next {
+right: {{ unit(a.space_to_edge) }};
+}
+{% if outside and anySpacing %}
+{{ selector }} .hw-gallery__swiper {
+padding: 0 {{ edge }};
+}
+{% elif not outside %}
+{{ selector }} .hw-gallery__swiper {
+padding: 0;
+}
+{% endif %}
+{% if pg.overlay %}
+{{ selector }} .swiper-pagination {
+position: absolute;
+{% if pg.type == 'progressbar' and pg.progress_bar and pg.progress_bar.position == 'top' %}
+margin-top: {{ margin or '0px' }};
+{% else %}
+margin-bottom: {{ margin }};
+{% endif %}
+}
+{% elif pg.type == 'progressbar' %}
+{{ selector }} .swiper-pagination {
+position: absolute;
+margin: 0;
+}
+{{ selector }} .hw-gallery__swiper {
+{% if pg.progress_bar and pg.progress_bar.position == 'top' %}
+padding-top: calc({{ barHeight }} + {{ margin or '0px' }});
+{% else %}
+padding-bottom: calc({{ barHeight }} + {{ margin or '0px' }});
+{% endif %}
+}
+{% else %}
+{{ selector }} .swiper-pagination {
+margin-top: {{ margin }};
+}
+{% endif %}
+{% if not pg.type or pg.type == 'bullets' %}
+{% if pg.bullets %}
+{% set r = pg.bullets.radius %}
+{{ selector }} .swiper-pagination-bullet {
+width: {{ unit(pg.bullets.size) }};
+height: {{ unit(pg.bullets.size) }};
+background-color: {{ color(pg.bullets.color) }};
+--swiper-pagination-color: {{ color(pg.bullets.color) }};
+border-radius: {{ '0' if r == 'square' else ('100%' if r == 'round' else unit(r)) }};
+{% if not empty(pg.bullets.space_between) %}
+margin: 0 calc({{ unit(pg.bullets.space_between) }} / 2) !important;
+{% endif %}
+}
+{% endif %}
+{% elif pg.type == 'fraction' %}
+{{ selector }} .swiper-pagination-fraction {
+{{ macros.typography(pg.fraction) }}
+}
+{% elif pg.type == 'progressbar' %}
+{{ selector }} .swiper-pagination-progressbar {
+{% if pg.progress_bar %}
+background: {{ color(pg.progress_bar.background) }};
+--swiper-pagination-color: {{ color(pg.progress_bar.progress) }};
+{% if pg.progress_bar.position == 'top' %}
+top: 0;
+bottom: initial;
+{% else %}
+top: initial;
+bottom: 0;
+{% endif %}
+{% endif %}
+height: {{ barHeight }};
+{% if outside and anySpacing %}
+width: calc(100% - {{ edge }} * 2);
+left: {{ edge }};
+{% elif not outside %}
+width: 100%;
+left: 0;
+{% endif %}
+}
+{% endif %}
+{% endif %}
+{% endmacro %}

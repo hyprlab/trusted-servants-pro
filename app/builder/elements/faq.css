@@ -1,0 +1,67 @@
+{% set it = design.item or {} %}
+{% set ico = it.icon or {} %}
+{% set b = design.borders or {} %}
+{% set ty = design.typography or {} %}
+%%SELECTOR%% {
+{% if design.wrapper %}
+width: {{ unit(design.wrapper.width) }};
+background-color: {{ color(design.wrapper.background) }};
+{% endif %}
+{{ macros.spacing_margin_y(design.spacing) }}
+--faqItemHorizontalPadding: {{ unit(it.horizontal_padding) }};
+--faqItemVerticalPadding: {{ unit(it.vertical_padding) }};
+--faqBorderWidth: {{ unit(b.border_width) }};
+--faqBorderColor: {{ color(b.border_color) }};
+--hw-transition-duration: {{ unit(it.transition_duration, 'ms') }};
+gap: {{ unit(it.after_item) }};
+}
+%%SELECTOR%% .hw-faq__item {
+background-color: {{ color(it.background) }};
+border-radius: {{ unit(b.border_radius) }};
+}
+{% if b.below_only %}
+%%SELECTOR%% .hw-faq__item {
+border-top: none;
+border-left: none;
+border-right: none;
+border-radius: 0;
+margin-top: 0px !important;
+}
+%%SELECTOR%% .hw-faq__item:last-child {
+border-bottom: none;
+}
+%%SELECTOR%% {
+gap: 0;
+}
+{% endif %}
+%%SELECTOR%% .hw-faq__item.is-active {
+background-color: {{ color(it.active_background) }};
+}
+%%SELECTOR%% .hw-faq__item.is-active .hw-faq__title {
+color: {{ color(ty.active_title) }};
+}
+%%SELECTOR%% .hw-faq__item.is-active .hw-faq__icon {
+color: {{ color(ico.active_color) or color(ico.color) or color(ty.active_title) }};
+}
+%%SELECTOR%% .hw-faq__icon {
+color: {{ color(ico.color) or (color(ty.title.color) if ty.title else '') }};
+font-size: {{ unit(ico.size) }};
+}
+%%SELECTOR%% .hw-faq__answer-content {
+margin-top: {{ unit(it.below_title) }};
+}
+%%SELECTOR%% .hw-faq__title {
+{{ macros.typography(ty.title) }}
+}
+%%SELECTOR%% .hw-faq__answer-content {
+{{ macros.typography(ty.content) }}
+}
+%%SELECTOR%% .hw-faq__btn {
+margin-top: {{ unit(it.above_button) }};
+}
+{{ macros.atomV1ButtonCss(it.button, 'hw-faq__btn', '%%SELECTOR%%', breakpoint) }}
+{% if isBaseBreakpoint and content.settings and content.settings.first_tab_opened %}
+%%SELECTOR%%:not(.is-ready) > .hw-faq__item:first-child > .hw-faq__answer {
+display: block;
+}
+{% endif %}

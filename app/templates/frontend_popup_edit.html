@@ -2,11 +2,11 @@
 {% from "_live_preview.html" import live_preview %}
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_item_picker.html" import item_picker %}
-{% from "_frontend_structure_card.html" import structure_navigator, structure_block_palette %}
 {% block heading %}Edit popup{% endblock %}
 {% block heading_help %}Triggered from <code>#{{ popup.name }}</code>.{% endblock %}
 
 {% block top_actions %}
+<button type="button" class="btn" data-pb-open title="Edit the popup's content full screen">{{ icon('mouse-pointer-click') }} Open builder</button>
 <a class="btn btn-primary" href="{{ url_for('frontend.popup_preview', popup_id=popup.id) }}"
    target="_blank" rel="noopener"
    title="Open a preview of the saved popup (works while disabled)">Preview ↗</a>
@@ -17,25 +17,6 @@
    live previews (image, button, callout, etc.) match the public render. #}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/frontend.css', v=app_build_id) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dynbg.css', v=app_build_id) }}">
-
-{# Pill labels for the structure-card tree — same shape the page builder
-   uses, scoped to the block types popups offer (split/split3 collapse to
-   containers in the tree, so only the leaf + container types appear). #}
-{% set _PAGE_BLOCK_LABELS = {
-  'paragraph': ('Text',      'type'),
-  'heading':   ('Heading',   'heading'),
-  'image':     ('Image',     'image'),
-  'icon':      ('Icon',      'star'),
-  'button':    ('Button',    'mouse-pointer-click'),
-  'container': ('Container', 'layout-grid'),
-  'video':     ('Video',     'video'),
-  'code':      ('Code',      'code'),
-  'callout':   ('Callout',   'alert-triangle'),
-  'list':      ('List',      'list'),
-  'separator': ('Divider',   'minus'),
-} %}
-{% set _editable = ['paragraph','heading','image','icon','button','container',
-                    'video','code','callout','list'] %}
 
 <div class="fe-admin-layout">
   {% include "_frontend_subnav.html" %}
@@ -49,7 +30,7 @@
           class="form" id="popup-edit-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="popup_id" value="{{ popup.id }}">
-      <input type="hidden" name="blocks_json" id="page-blocks-json">
+      <input type="hidden" name="blocks_json" id="page-blocks-json" value="{{ blocks_json|e }}">
 
       {% macro sw(name, label, on, id='') %}
         <label class="mode-toggle pop-switch"{% if id %} id="{{ id }}-label"{% endif %}>
@@ -189,20 +170,15 @@
       {# The yellow save bar saves the popup. #}
     </form>
 
-    {# ── Content: the structure navigator (page_navigator.js) with
-       the block library beside it, the same as the page builder;
-       it edits the drawer's block data and writes the hidden
-       `blocks_json` the form saves. #}
+    {# ── Content: edited in the builder, which opens full screen over
+       this screen and writes the hidden `blocks_json` the form saves
+       (static/js/page_builder_host.js). #}
     <section class="card fe-page-structure">
       <div class="card-head">
-        <h2>Content {% call chip('Content') %}The popup’s blocks as a tree. Click a block to edit it, drag it to move it (onto a container to put it inside), and right-click for duplicate, copy, wrap, delete and more. Undo covers all of it.{% endcall %}</h2>
+        <h2>Content {% call chip('Content') %}The popup’s content is made in the builder: add elements, drag them into place and set their look. Changes save with the yellow bar.{% endcall %}</h2>
       </div>
-      <div class="fe-structure-split">
-        <div class="fe-structure-main">
-          {{ structure_navigator(popup_block_catalog, 'page-layout-edit-modal',
-                                 allowed_types=popup_allowed_block_types) }}
-        </div>
-        {{ structure_block_palette(popup_block_catalog) }}
+      <div class="pb-launch">
+        <button type="button" class="btn btn-primary" data-pb-open>{{ icon('mouse-pointer-click') }} Open builder</button>
       </div>
     </section>
 
@@ -210,31 +186,14 @@
   </div>
 </div>
 
-{# ── BlockEditor modal — hosts the full editor. Lives outside
-   .fe-admin-main so it covers the whole viewport. Same IDs the page
-   builder uses so the shared page_navigator.js + mount glue drive it. #}
-<div class="modal modal--drawer fe-page-edit-modal fe-block-drawer" id="page-layout-edit-modal" aria-hidden="true">
-  <div class="modal-backdrop" data-close></div>
-  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="page-layout-edit-modal-title">
-    <div class="modal-head">
-      <h2 id="page-layout-edit-modal-title">Edit content</h2>
-      <button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button>
-    </div>
-    <div class="modal-body">
-      <p class="muted small fe-block-editor-help">
-        Drag blocks to reorder. Click <code>+ Container</code> to nest blocks with their own
-        padding, gap, and background. Changes save with the popup when you hit <b>Save</b>.
-      </p>
-      <div id="page-editor-root" data-initial='{{ blocks_json|e }}'></div>
-    </div>
-    <div class="modal-foot">
-      <button type="button" class="btn" data-close>Done</button>
-    </div>
+<div id="tsp-builder-host" hidden
+     data-builder-url="{{ url_for('builder.builder', kind='popup', doc_id=popup.id) }}"
+     data-kind="popup" data-published="1" data-has-draft="0"></div>
   </div>
 </div>
 
-{# ── Shared icon-picker modal (powers the icon block's "Pick an icon…"
-   button inside the BlockEditor). Same markup the page editor uses. #}
+{# ── Shared icon-picker modal (the builder's icon controls open it,
+   static/js/page_builder_host.js). Same markup the page editor uses. #}
 <div class="modal icon-picker-modal" id="icon-picker-modal" aria-hidden="true"
      data-catalog-url="{{ url_for('static', filename='vendor/lucide/icons.json') }}"
      data-custom-list-url="{{ url_for('main.frontend_custom_icons_list') }}"
@@ -274,133 +233,7 @@
 </div>
 
 <script>
-// Surface available fonts to the BlockEditor's per-block typography panel.
-window.tspFonts = [
-  {%- for f in frontend_fonts() %}
-  { key: {{ f.key|tojson }}, name: {{ f.name|tojson }}, stack: {{ font_stack(f.key)|tojson }} }{% if not loop.last %},{% endif %}
-  {%- endfor %}
-];
-// Surface design colour tokens so block colour inputs can offer them.
-{%- set _design_resolved = resolve_design(site) %}
-window.tspDesignColorTokens = {
-  {%- for f in design_fields if f.kind == 'color' %}
-  {{ f.key|tojson }}: {{ _design_resolved.get(f.key)|tojson }}{% if not loop.last %},{% endif %}
-  {%- endfor %}
-};
-</script>
-<script src="{{ url_for('static', filename='js/vendor/Sortable.min.js', v=app_build_id) }}"></script>
-<script src="{{ url_for('static', filename='js/responsive.js', v=app_build_id) }}"></script>
-<script src="{{ url_for('static', filename='js/block_editor.js', v=app_build_id) }}"></script>
-<script src="{{ url_for('static', filename='js/page_navigator.js', v=app_build_id) }}"></script>
-<script>
-// BlockEditor mount + drawer glue, as in the page editor: the same
-// element IDs, so page_navigator.js drives the structure, with the
-// popup's restricted block palette passed to the editor.
 (function () {
-  const ALLOWED = {{ popup_allowed_block_types|tojson }};
-  const root = document.getElementById('page-editor-root');
-  const hidden = document.getElementById('page-blocks-json');
-  const form = document.getElementById('popup-edit-form');
-  if (!root || !form) return;
-  let initial = [];
-  try { initial = JSON.parse(root.dataset.initial || '[]'); }
-  catch (e) { console.warn('popup editor: initial JSON parse failed', e); }
-  let editor = null;
-  const editModal = document.getElementById('page-layout-edit-modal');
-
-  // Mounted lazily: nothing renders until a block is focused or the
-  // whole layout is asked for, and then only that.
-  function ensureEditor() {
-    if (editor) return editor;
-    try { editor = BlockEditor.mount(root, { initial: initial, allowedTypes: ALLOWED, lazy: true }); }
-    catch (e) { console.warn('popup editor: mount failed', e); }
-    return editor;
-  }
-  // ── Focus mode ─────────────────────────────────────────────────
-  // A structure-card click renders that one block in the drawer; the
-  // "Edit layout" buttons render the whole tree (showAll). Closing the
-  // drawer leaves its contents alone, so it closes without work.
-  const modalTitle = document.getElementById('page-layout-edit-modal-title');
-  const editorHelp = editModal.querySelector('.fe-block-editor-help');
-  const defaultTitle = modalTitle ? modalTitle.textContent : 'Edit content';
-
-  function showAll() {
-    const ed = ensureEditor();
-    if (ed) ed.focus(null);
-    editModal.classList.remove('is-focus-mode');
-    if (modalTitle) modalTitle.textContent = defaultTitle;
-    if (editorHelp) editorHelp.hidden = false;
-  }
-  function focusBlock(id) {
-    if (!id) return;
-    const ed = ensureEditor();
-    const target = ed && ed.focus(id);
-    if (!target) return;
-    editModal.classList.add('is-focus-mode');
-    if (modalTitle) {
-      const typeLabel = (target.querySelector('.be-block-type') || {}).textContent || 'block';
-      modalTitle.textContent = 'Edit ' + typeLabel;
-    }
-    if (editorHelp) editorHelp.hidden = true;
-    const body = editModal.querySelector('.modal-body');
-    if (body) body.scrollTop = 0;
-  }
-
-  // The structure navigator opens blocks with these and edits the
-  // editor's own block data.
-  window.ensurePageBlockEditor = ensureEditor;
-  window.focusPageBlock = focusBlock;
-
-  // Plain open-modal buttons open the full editor (no focus).
-  document.querySelectorAll('[data-open-modal="page-layout-edit-modal"]:not([data-page-block-id])').forEach(btn => {
-    btn.addEventListener('click', () => {
-      requestAnimationFrame(showAll);
-    });
-  });
-
-  // Re-dispatch BlockEditor edits (made in the drawer, outside the
-  // form) onto the form so the save bar lights up. The navigator keeps
-  // the hidden `blocks_json` in step with the editor.
-  editModal.addEventListener('input', () => {
-    try { form.dispatchEvent(new Event('input', { bubbles: true })); } catch (_) {}
-    const bar = document.getElementById('fe-save-bar');
-    if (bar && bar.hasAttribute('hidden')) {
-      bar.hidden = false;
-      const m = bar.querySelector('.fe-save-bar-msg');
-      if (m) m.textContent = 'Unsaved changes';
-    }
-  }, true);
-  editModal.addEventListener('change', () => {
-    try { form.dispatchEvent(new Event('change', { bubbles: true })); } catch (_) {}
-  }, true);
-
-  // Deleting the focused block inside the modal closes it.
-  editModal.addEventListener('blockremove', () => {
-    const focused = root.querySelector('.be-block-focused');
-    if (!editModal.classList.contains('is-focus-mode')) return;
-    if (focused) return;
-    const closer = editModal.querySelector('[data-close]');
-    if (closer) closer.click();
-    else editModal.classList.remove('is-focus-mode');
-  }, true);
-
-  // Serialise the editor's block data into the hidden input on save.
-  // The navigator mounts the editor at load, so it is the popup's data.
-  function serialise() {
-    try {
-      if (editor && typeof editor.serialize === 'function') return editor.serialize();
-    } catch (err) { console.warn('popup editor: serialise threw', err); }
-    return null;
-  }
-  form.addEventListener('submit', () => {
-    const v = serialise();
-    if (v != null) hidden.value = v;
-  });
-  form.addEventListener('formdata', (e) => {
-    const v = serialise();
-    if (v != null) { e.formData.set('blocks_json', v); hidden.value = v; }
-  });
-
   // ── Settings UI niceties ─────────────────────────────────────────
   function bindRange(id, outId, suffix) {
     const inp = document.getElementById(id);
@@ -438,6 +271,7 @@ window.tspDesignColorTokens = {
 </script>
 <script src="{{ url_for('static', filename='js/fe_live_preview.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/fe_studio.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/page_builder_host.js', v=app_build_id) }}"></script>
 {# "Delete" in the card head submits this. #}
 <form method="post" action="{{ url_for('main.frontend_popup_delete', popup_id=popup.id) }}" id="fe-delete-popup" hidden
       onsubmit="return confirm('Delete the popup “{{ popup.title|e }}”? Links to #{{ popup.name|e }} will do nothing.');">

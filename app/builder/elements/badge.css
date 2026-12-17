@@ -1,0 +1,15 @@
+{% set b = design.badge %}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+{% if b %}
+{{ macros.backgroundColor(b.background) }}
+{{ macros.spacing_padding_all(b.padding) }}
+{% if b.border %}
+border: 1px solid {{ color(b.border) }};
+{% endif %}
+{% endif %}
+{{ macros.typography(design.typography) }}
+{% if b %}
+border-radius: {{ unit(b.radius) }};
+{% endif %}
+}

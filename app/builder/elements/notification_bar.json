@@ -1,0 +1,246 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "type",
+      "label": "Type",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "tip",
+        "label": "Tip"
+       },
+       {
+        "value": "info",
+        "label": "Info"
+       },
+       {
+        "value": "success",
+        "label": "Success"
+       },
+       {
+        "value": "warning",
+        "label": "Warning"
+       },
+       {
+        "value": "alert",
+        "label": "Alert"
+       }
+      ]
+     },
+     {
+      "key": "style",
+      "label": "Style",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "style1",
+        "label": "Border On Left"
+       },
+       {
+        "value": "style2",
+        "label": "Wrapped With Border"
+       }
+      ]
+     },
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "text",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "description",
+      "label": "Description",
+      "type": "text",
+      "layout": "vertical",
+      "multiline": true,
+      "dynamic": "string"
+     },
+     {
+      "key": "link_text",
+      "label": "Link Text",
+      "type": "text",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "link",
+      "label": "Link",
+      "type": "link",
+      "layout": "vertical",
+      "if": {
+       "path": "content.content.link_text",
+       "op": "set"
+      }
+     },
+     {
+      "key": "icon",
+      "label": "Icon",
+      "type": "icon",
+      "layout": "vertical"
+     },
+     {
+      "key": "show_close_button",
+      "label": "Show Close Button",
+      "type": "toggle",
+      "layout": "inline"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "box",
+    "label": "Box",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "accent",
+      "label": "Accent",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "border",
+      "label": "Border",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "border_width",
+        "label": "Border Width",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true
+       },
+       {
+        "key": "border_radius",
+        "label": "Border Radius",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true
+       }
+      ]
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "padding",
+        "label": "Padding",
+        "type": "spacing",
+        "layout": "vertical",
+        "responsive": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "children": [
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "description",
+      "label": "Description",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "link",
+      "label": "Link",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects_with_hoverable_everything"
+     }
+    ]
+   },
+   {
+    "key": "icon",
+    "label": "Icon",
+    "type": "section",
+    "children": [
+     {
+      "key": "size",
+      "label": "Size",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "color",
+      "label": "Color",
+      "type": "color",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "type": "success",
+    "style": "style1",
+    "title": "Congratulations!",
+    "description": "You have a secret admirer.",
+    "icon": {
+     "name": "lucide:info",
+     "svg": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>",
+     "kind": "stroke"
+    },
+    "link_text": "Learn More",
+    "link": {
+     "type": "url",
+     "url": "#"
+    },
+    "show_close_button": true
+   }
+  }
+ }
+}

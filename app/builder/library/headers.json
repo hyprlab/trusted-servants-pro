@@ -1,0 +1,678 @@
+[
+ {
+  "id": "header-standard",
+  "title": "Logo, menu and button",
+  "category": "Headers",
+  "description": "The site logo on the left, the menu and a button on the right. Collapses to a menu button on tablets.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "tag": "header",
+      "padding": {
+       "top": "16px",
+       "bottom": "16px"
+      },
+      "background": {
+       "type": "color",
+       "color": "var(--hw-color-background)"
+      },
+      "border": {
+       "bottom": "1px",
+       "style": "solid",
+       "color": "var(--hw-color-border)"
+      },
+      "_label": "Header"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "direction": "row",
+        "align_items": "center",
+        "gap": "24px",
+        "wrap": "nowrap",
+        "justify": "space-between",
+        "width": "100%",
+        "_label": "Header row"
+       },
+       "children": [
+        {
+         "type": "site_logo",
+         "props": {},
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "div",
+         "props": {
+          "direction": "row",
+          "align_items": "center",
+          "gap": "28px",
+          "_label": "Navigation"
+         },
+         "children": [
+          {
+           "type": "menu",
+           "props": {
+            "items": [
+             {
+              "label": "Services",
+              "link": {
+               "type": "url",
+               "url": "/services"
+              }
+             },
+             {
+              "label": "Projects",
+              "link": {
+               "type": "url",
+               "url": "/projects"
+              }
+             },
+             {
+              "label": "About",
+              "link": {
+               "type": "url",
+               "url": "/about"
+              }
+             },
+             {
+              "label": "Blog",
+              "link": {
+               "type": "url",
+               "url": "/blog"
+              }
+             },
+             {
+              "label": "Contact",
+              "link": {
+               "type": "url",
+               "url": "/contact"
+              }
+             }
+            ],
+            "menu_align": "flex-end"
+           },
+           "children": [],
+           "id": "e5"
+          },
+          {
+           "type": "button",
+           "props": {
+            "text": "Get a quote",
+            "link": {
+             "type": "url",
+             "url": "#"
+            },
+            "size": "sm",
+            "_hide_on": [
+             "phone_landscape",
+             "phone_portrait"
+            ]
+           },
+           "children": [],
+           "id": "e6"
+          }
+         ],
+         "id": "e4"
+        }
+       ],
+       "id": "e2"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "header-centered",
+  "title": "Centered logo header",
+  "category": "Headers",
+  "description": "A thin top bar with contact details, then the logo centered over the menu.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "tag": "header",
+      "width_mode": "full",
+      "padding": {
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0"
+      },
+      "background": {
+       "type": "color",
+       "color": "var(--hw-color-background)"
+      },
+      "border": {
+       "bottom": "1px",
+       "style": "solid",
+       "color": "var(--hw-color-border)"
+      },
+      "_label": "Header"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "direction": {
+         "@base": "row",
+         "@phone_landscape": "column"
+        },
+        "align_items": "center",
+        "gap": "8px",
+        "wrap": "wrap",
+        "justify": "space-between",
+        "width": "100%",
+        "padding": {
+         "@base": {
+          "top": "10px",
+          "right": "32px",
+          "bottom": "10px",
+          "left": "32px"
+         },
+         "@phone_portrait": {
+          "top": "10px",
+          "right": "20px",
+          "bottom": "10px",
+          "left": "20px"
+         }
+        },
+        "background": {
+         "type": "color",
+         "color": "var(--hw-color-dark)"
+        },
+        "_label": "Top bar"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": "Open Tuesday to Sunday, 11 am to 10 pm",
+          "typography": {
+           "size": "14px",
+           "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)"
+          }
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "icon_list",
+         "props": {
+          "entries": [
+           {
+            "text": "(555) 014-2200",
+            "icon": {
+             "name": "lucide:phone",
+             "svg": "<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/>",
+             "kind": "stroke"
+            },
+            "link": {
+             "type": "phone",
+             "url": "+1 555 014 2200"
+            }
+           },
+           {
+            "text": "Reservations",
+            "icon": {
+             "name": "lucide:calendar",
+             "svg": "<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/>",
+             "kind": "stroke"
+            },
+            "link": {
+             "type": "url",
+             "url": "/reservations"
+            }
+           }
+          ],
+          "layout": "inline",
+          "gap": "24px",
+          "icon_color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+          "icon_size": "15px",
+          "text_color": "var(--hw-color-light)",
+          "text_color:hover": "var(--hw-color-accent)",
+          "text_typography": {
+           "size": "14px"
+          }
+         },
+         "children": [],
+         "id": "e4"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "div",
+       "props": {
+        "align_items": "center",
+        "gap": "12px",
+        "width": "100%",
+        "padding": {
+         "@base": {
+          "top": "24px",
+          "right": "32px",
+          "bottom": "16px",
+          "left": "32px"
+         },
+         "@phone_portrait": {
+          "top": "20px",
+          "right": "20px",
+          "bottom": "12px",
+          "left": "20px"
+         }
+        },
+        "_label": "Logo and menu"
+       },
+       "children": [
+        {
+         "type": "site_logo",
+         "props": {
+          "source": "text",
+          "name_typography": {
+           "size": "30px",
+           "weight": "800",
+           "letter_spacing": "-0.02em",
+           "line_height": "1.1"
+          }
+         },
+         "children": [],
+         "id": "e6"
+        },
+        {
+         "type": "menu",
+         "props": {
+          "items": [
+           {
+            "label": "Menu",
+            "link": {
+             "type": "url",
+             "url": "/menu"
+            }
+           },
+           {
+            "label": "Wine",
+            "link": {
+             "type": "url",
+             "url": "/wine"
+            }
+           },
+           {
+            "label": "Private dining",
+            "link": {
+             "type": "url",
+             "url": "/private-dining"
+            }
+           },
+           {
+            "label": "Events",
+            "link": {
+             "type": "url",
+             "url": "/events"
+            }
+           },
+           {
+            "label": "Gift cards",
+            "link": {
+             "type": "url",
+             "url": "/gift-cards"
+            }
+           },
+           {
+            "label": "Contact",
+            "link": {
+             "type": "url",
+             "url": "/contact"
+            }
+           }
+          ],
+          "menu_align": "center",
+          "hover_style": "underline",
+          "item_gap": "32px",
+          "collapse_at": "phone_landscape"
+         },
+         "children": [],
+         "id": "e7"
+        }
+       ],
+       "id": "e5"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "header-transparent-hero",
+  "title": "Transparent header over a hero",
+  "category": "Headers",
+  "description": "Light navigation over a full-height background image, with the hero in the same section. For landing pages without the site header.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "tag": "header",
+      "padding": {
+       "@base": {
+        "top": "0",
+        "bottom": "0"
+       }
+      },
+      "background": {
+       "type": "image",
+       "image": {
+        "url": "",
+        "alt": ""
+       },
+       "color": "color-mix(in srgb, var(--hw-color-primary) 28%, var(--hw-color-dark))",
+       "size": "cover",
+       "position": "center center",
+       "repeat": "no-repeat",
+       "overlay": "linear-gradient(180deg, rgba(10, 12, 16, 0.7) 0%, rgba(10, 12, 16, 0.35) 40%, rgba(10, 12, 16, 0.75) 100%)"
+      },
+      "_label": "Header and hero"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "direction": "row",
+        "align_items": "center",
+        "gap": "24px",
+        "wrap": "nowrap",
+        "justify": "space-between",
+        "width": "100%",
+        "padding": {
+         "top": "20px",
+         "bottom": "20px"
+        },
+        "border": {
+         "bottom": "1px",
+         "style": "solid",
+         "color": "color-mix(in srgb, var(--hw-color-light) 14%, transparent)"
+        },
+        "_label": "Header row"
+       },
+       "children": [
+        {
+         "type": "site_logo",
+         "props": {
+          "source": "text",
+          "name_color": "var(--hw-color-light)",
+          "name_color:hover": "var(--hw-color-light)"
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "div",
+         "props": {
+          "direction": "row",
+          "align_items": "center",
+          "gap": "28px",
+          "_label": "Navigation"
+         },
+         "children": [
+          {
+           "type": "menu",
+           "props": {
+            "items": [
+             {
+              "label": "Services",
+              "link": {
+               "type": "url",
+               "url": "/services"
+              }
+             },
+             {
+              "label": "Projects",
+              "link": {
+               "type": "url",
+               "url": "/projects"
+              }
+             },
+             {
+              "label": "About",
+              "link": {
+               "type": "url",
+               "url": "/about"
+              }
+             },
+             {
+              "label": "Blog",
+              "link": {
+               "type": "url",
+               "url": "/blog"
+              }
+             },
+             {
+              "label": "Contact",
+              "link": {
+               "type": "url",
+               "url": "/contact"
+              }
+             }
+            ],
+            "menu_align": "flex-end",
+            "link_color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+            "link_color:hover": "var(--hw-color-light)",
+            "current_color": "var(--hw-color-light)",
+            "underline_color": "var(--hw-color-accent)",
+            "toggle_color": "var(--hw-color-light)",
+            "panel_background": "var(--hw-color-dark)",
+            "panel_divider": "color-mix(in srgb, var(--hw-color-light) 14%, transparent)"
+           },
+           "children": [],
+           "id": "e5"
+          },
+          {
+           "type": "button",
+           "props": {
+            "text": "Contact",
+            "link": {
+             "type": "url",
+             "url": "/contact"
+            },
+            "style": "custom",
+            "size": "sm",
+            "button_background": {
+             "type": "color",
+             "color": "transparent"
+            },
+            "button_background:hover": {
+             "type": "color",
+             "color": "color-mix(in srgb, var(--hw-color-light) 12%, transparent)"
+            },
+            "text_color": "var(--hw-color-light)",
+            "text_color:hover": "var(--hw-color-light)",
+            "button_border": {
+             "top": "1.5px",
+             "right": "1.5px",
+             "bottom": "1.5px",
+             "left": "1.5px",
+             "style": "solid",
+             "color": "color-mix(in srgb, var(--hw-color-light) 55%, transparent)"
+            },
+            "_hide_on": [
+             "phone_landscape",
+             "phone_portrait"
+            ]
+           },
+           "children": [],
+           "id": "e6"
+          }
+         ],
+         "id": "e4"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "div",
+       "props": {
+        "gap": "22px",
+        "max_width": "720px",
+        "justify": "center",
+        "min_height": {
+         "@base": "78vh",
+         "@phone_portrait": "auto"
+        },
+        "padding": {
+         "@base": {
+          "top": "80px",
+          "bottom": "96px"
+         },
+         "@phone_portrait": {
+          "top": "64px",
+          "bottom": "72px"
+         }
+        },
+        "_label": "Hero"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": "Architecture and interiors",
+          "_classes": [
+           "hw-text-eyebrow"
+          ],
+          "typography": {
+           "color": "var(--hw-color-accent)"
+          },
+          "_label": "Eyebrow"
+         },
+         "children": [],
+         "id": "e8"
+        },
+        {
+         "type": "heading",
+         "props": {
+          "text": "Homes shaped around light, wood and quiet",
+          "tag": "h1",
+          "text_wrap": "balance",
+          "typography": {
+           "@base": {
+            "color": "var(--hw-color-light)",
+            "size": "68px"
+           },
+           "@tablet_portrait": {
+            "size": "50px"
+           },
+           "@phone_portrait": {
+            "size": "36px"
+           }
+          }
+         },
+         "children": [],
+         "id": "e9"
+        },
+        {
+         "type": "text",
+         "props": {
+          "text": "A small studio designing new houses and careful renovations in the hill country.",
+          "_classes": [
+           "hw-text-lead"
+          ],
+          "typography": {
+           "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)"
+          }
+         },
+         "children": [],
+         "id": "e10"
+        },
+        {
+         "type": "div",
+         "props": {
+          "direction": "row",
+          "gap": "12px",
+          "wrap": "wrap",
+          "align_items": "center",
+          "_label": "Buttons"
+         },
+         "children": [
+          {
+           "type": "button",
+           "props": {
+            "text": "See our work",
+            "link": {
+             "type": "url",
+             "url": "/projects"
+            },
+            "style": "custom",
+            "size": "lg",
+            "button_background": {
+             "type": "color",
+             "color": "var(--hw-color-light)"
+            },
+            "button_background:hover": {
+             "type": "color",
+             "color": "var(--hw-color-alternate)"
+            },
+            "text_color": "var(--hw-color-heading)",
+            "text_color:hover": "var(--hw-color-heading)"
+           },
+           "children": [],
+           "id": "e12"
+          },
+          {
+           "type": "button",
+           "props": {
+            "text": "Start a project",
+            "link": {
+             "type": "url",
+             "url": "/contact"
+            },
+            "style": "custom",
+            "size": "lg",
+            "button_background": {
+             "type": "color",
+             "color": "transparent"
+            },
+            "button_background:hover": {
+             "type": "color",
+             "color": "color-mix(in srgb, var(--hw-color-light) 12%, transparent)"
+            },
+            "text_color": "var(--hw-color-light)",
+            "text_color:hover": "var(--hw-color-light)",
+            "button_border": {
+             "top": "1.5px",
+             "right": "1.5px",
+             "bottom": "1.5px",
+             "left": "1.5px",
+             "style": "solid",
+             "color": "color-mix(in srgb, var(--hw-color-light) 55%, transparent)"
+            }
+           },
+           "children": [],
+           "id": "e13"
+          }
+         ],
+         "id": "e11"
+        }
+       ],
+       "id": "e7"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ }
+]

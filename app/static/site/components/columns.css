@@ -1,0 +1,14 @@
+/* Columns and Column: layout only, as Breakdance's default.css. A column's
+   width is its share of the row less its share of the gaps. The row wraps
+   so columns from before Breakdance's settings, which set 100% widths to
+   stack, still do. */
+.hw-columns {
+  --hw-columns-count: var(--hw-columns-children, 1);
+  display: flex; flex-direction: row; flex-wrap: wrap; max-width: 100%; width: 100%;
+  gap: var(--hw-column-gap, var(--hw-columns-gap, 32px));
+}
+.hw-column {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start;
+  text-align: left; min-width: 0; background-size: cover;
+  width: calc(var(--hw-column-width) - var(--hw-column-gap, var(--hw-columns-gap, 32px)) * ((var(--hw-columns-count) - 1) / var(--hw-columns-count)));
+}

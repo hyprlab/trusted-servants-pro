@@ -1,0 +1,544 @@
+{#- Global settings (builder/styles.py): Breakdance's global-settings
+    stylesheet, rendered once per breakpoint with the settings as
+    ``settings``. The site's CSS variables (--hw-*, Breakdance's --bde-*
+    renamed), the base look of body text, headings and links, the global
+    buttons, forms and containers, and the typography presets. -#}
+{% import "_macros" as macros %}
+{% set c = settings.colors %}
+{% set t = settings.typography %}
+{% set adv = t.advanced %}
+{% set hd = adv.headings %}
+{% set f = settings.forms %}
+{% set defaultFont = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji"' %}
+{% if isBaseBreakpoint %}
+:root {
+--white: #ffffff;
+--grey-50: #f9fafb;
+--grey-100: #f3f4f6;
+--grey-200: #e5e7eb;
+--grey-300: #d1d5db;
+--grey-400: #9ca3af;
+--grey-450: #787e8b;
+--grey-500: #6b7280;
+--grey-600: #4b5563;
+--grey-700: #374151;
+--grey-800: #1f2937;
+--grey-900: #111827;
+--blue-500: #3b82f6;
+--blue-600: #2563eb;
+--pink-600: #db2777;
+--emerald-100: #d1fae5;
+--emerald-700: #047857;
+--sky-100: #e0f2fe;
+--sky-500: #0ea5e9;
+--red-50: #fef2f2;
+--red-500: #ef4444;
+--red-700: #b91c1c;
+--indigo-50: #eef2ff;
+--indigo-600: #4f46e5;
+--indigo-700: #4338ca;
+--yellow-500: #fbbf24;
+--hw-color-brand: {{ color(c.brand) or 'var(--fe-color-brand, var(--blue-500))' }};
+--hw-color-brand-hover: {{ color(c.brand_hover) or color(c.brand) or 'var(--fe-color-brand, var(--blue-600))' }};
+--hw-body-font-family: {{ font(t.body_font) or 'var(--fe-font-body, ' ~ defaultFont ~ ')' }};
+--hw-heading-font-family: {{ font(t.heading_font) or 'var(--fe-font-heading, ' ~ defaultFont ~ ')' }};
+--hw-font-body: var(--hw-body-font-family);
+--hw-font-heading: var(--hw-heading-font-family);
+--hw-base-font-size: 16px;
+--hw-body-font-size: {{ unit(adv.body.typography.size) or 'var(--hw-base-font-size)' }};
+--hw-font-size-ratio: 1.250;
+--hw-h6-font-size: {{ unit(hd.h6.typography.size) or 'var(--hw-base-font-size)' }};
+--hw-h5-font-size: {{ unit(hd.h5.typography.size) or 'calc(var(--hw-h6-font-size) * var(--hw-font-size-ratio))' }};
+--hw-h4-font-size: {{ unit(hd.h4.typography.size) or 'calc(var(--hw-h5-font-size) * var(--hw-font-size-ratio))' }};
+--hw-h3-font-size: {{ unit(hd.h3.typography.size) or 'calc(var(--hw-h4-font-size) * var(--hw-font-size-ratio))' }};
+--hw-h2-font-size: {{ unit(hd.h2.typography.size) or 'calc(var(--hw-h3-font-size) * var(--hw-font-size-ratio))' }};
+--hw-h1-font-size: {{ unit(hd.h1.typography.size) or 'calc(var(--hw-h2-font-size) * var(--hw-font-size-ratio))' }};
+--hw-color-text: {{ color(c.text) or color(adv.body.color) or 'var(--fe-color-text, var(--grey-700))' }};
+--hw-color-headings: {{ color(c.headings) or 'var(--fe-color-text, var(--grey-900))' }};
+--hw-color-background: {{ color(c.background) or 'var(--fe-color-surface, var(--grey-50))' }};
+{% for p in c.palette.colors %}
+--hw-color-{{ p.id }}: {{ color(p.value) }};
+{% endfor %}
+{% for p in c.palette.gradients %}
+--hw-color-{{ p.id }}: {{ color(p.value) }};
+{% endfor %}
+--hw-transition-duration: {{ unit(settings.other.transition_duration, 'ms') or '300ms' }};
+--hw-column-gap: 32px;
+--hw-section-width: 1120px;
+--hw-section-vertical-padding: 100px;
+--hw-section-horizontal-padding: 20px;
+--hw-container: var(--hw-section-width);
+--hw-section-py: var(--hw-section-vertical-padding);
+--hw-section-px: var(--hw-section-horizontal-padding);
+--hw-columns-gap: var(--hw-column-gap);
+--hw-button-primary-border-color: transparent;
+--hw-button-primary-border-color-hover: transparent;
+--hw-button-primary-text-color: white;
+--hw-button-primary-text-color-hover: white;
+--hw-button-secondary-text-color-hover: white;
+--hw-button-secondary-background-color: transparent;
+--hw-button-custom-border-color: var(--grey-900);
+--hw-button-custom-border-color-hover: var(--grey-700);
+--hw-button-custom-text-color: var(--white);
+--hw-button-custom-text-color-hover: var(--white);
+--hw-button-custom-background-color: var(--grey-900);
+--hw-button-custom-background-color-hover: var(--grey-700);
+--hw-button-font-weight: 500;
+--hw-button-border-radius: 3px;
+--hw-button-border-width: 1px;
+--hw-button-padding-base: 14px 24px;
+--hw-button-padding-sm: 8px 16px;
+--hw-button-padding-lg: 28px 54px;
+--hw-button-line-height: 1;
+--hw-form-gap: 16px;
+--hw-form-after-label: 8px;
+--hw-form-after-sublabel: 8px;
+--hw-form-input-border-radius: 3px;
+--hw-form-input-background-color: var(--white);
+--hw-form-input-padding-top: 12px;
+--hw-form-input-padding-right: 16px;
+--hw-form-input-padding-bottom: 12px;
+--hw-form-input-padding-left: 16px;
+--hw-form-input-placeholder-color: var(--grey-450);
+--hw-form-input-border-width: 1px;
+--hw-form-input-border-color: var(--grey-300);
+--hw-form-label-font-weight: 500;
+--hw-form-label-required-color: var(--red-700);
+--hw-form-label-required-nudge-x: 0;
+--hw-form-label-required-nudge-y: 0;
+--hw-form-label-required-size: inherit;
+--hw-form-text-color: var(--grey-700);
+--hw-form-input-focused-background-color: var(--white);
+--hw-form-input-input-shadow: none;
+--hw-form-checkbox-size: 1em;
+--hw-color-links: {{ color(c.links) or color(adv.links.color) or 'var(--hw-color-brand)' }};
+--hw-color-links-hover: {{ color(c.links_hover) or color(c.links) or color(adv.links.color) or color(adv.links.color_hover) or 'var(--hw-color-brand-hover)' }};
+--hw-button-primary-background-color: var(--hw-color-brand);
+--hw-button-primary-background-color-hover: var(--hw-color-brand-hover);
+--hw-button-secondary-border-color: var(--hw-color-brand);
+--hw-button-secondary-border-color-hover: var(--hw-color-brand);
+--hw-button-secondary-text-color: var(--hw-color-brand);
+--hw-button-secondary-background-color-hover: var(--hw-color-brand);
+--hw-button-text-text-color: var(--hw-color-links);
+--hw-button-text-text-color-hover: var(--hw-color-links-hover);
+--hw-button-font-size: var(--hw-body-font-size);
+--hw-form-font-size: var(--hw-body-font-size);
+--hw-form-input-border-top-left-radius: var(--hw-form-input-border-radius);
+--hw-form-input-border-top-right-radius: var(--hw-form-input-border-radius);
+--hw-form-input-border-bottom-left-radius: var(--hw-form-input-border-radius);
+--hw-form-input-border-bottom-right-radius: var(--hw-form-input-border-radius);
+--hw-form-input-border-top: var(--hw-form-input-border-width) solid var(--hw-form-input-border-color);
+--hw-form-input-border-right: var(--hw-form-input-border-width) solid var(--hw-form-input-border-color);
+--hw-form-input-border-bottom: var(--hw-form-input-border-width) solid var(--hw-form-input-border-color);
+--hw-form-input-border-left: var(--hw-form-input-border-width) solid var(--hw-form-input-border-color);
+--hw-form-label-color: var(--hw-color-headings);
+--hw-form-input-focused-border-color: var(--hw-color-brand);
+--hw-form-input-focused-shadow: var(--hw-color-brand) 0 0 2px;
+--hw-form-checkbox-selected-color: var(--hw-color-brand);
+--hw-z-index-lightbox: 1100;
+--hw-z-index-popup: 1050;
+--hw-z-index-modal: 1000;
+--hw-z-index-modal-backdrop: calc(var(--hw-z-index-modal) - 1);
+--hw-z-index-high: 300;
+--hw-z-index-medium: 200;
+--hw-z-index-low: 100;
+--hw-z-index-sticky: 10;
+--hw-z-index-minicart: var(--hw-z-index-modal);
+--hw-z-index-minicart-backdrop: var(--hw-z-index-modal-backdrop);
+--hw-z-index-menu-dropdown: var(--hw-z-index-modal);
+--hw-z-index-menu-mobile: var(--hw-z-index-modal);
+--hw-z-index-menu-backdrop: var(--hw-z-index-modal-backdrop);
+--hw-z-index-search-fullscreen: var(--hw-z-index-modal);
+--hw-z-index-back-to-top: var(--hw-z-index-high);
+--hw-z-index-scroll-progress: var(--hw-z-index-high);
+--hw-z-index-header-sticky: var(--hw-z-index-medium);
+--hw-z-index-header-overlay: calc(var(--hw-z-index-header-sticky) - 1);
+--hw-z-index-social-share-buttons: var(--hw-z-index-low);
+}
+{% endif %}
+:root {
+{% if t.ratio %}--hw-font-size-ratio: {{ t.ratio }};{% endif %}
+{% if t.base_size %}--hw-base-font-size: {{ unit(t.base_size) }};{% endif %}
+}
+{#- TS Pro: the page's body, headings and links are its theme's (Design
+    settings); only the builder's heading classes are set here. -#}
+{% if isBaseBreakpoint %}
+.hw-h1, .hw-h2, .hw-h3, .hw-h4, .hw-h5, .hw-h6 {
+color: var(--hw-color-headings);
+}
+{% endif %}
+{{ macros.atomV1ButtonButton(settings.buttons.primary, '.hw-btn--primary', 'primary', breakpoint) }}
+{{ macros.atomV1ButtonButton(settings.buttons.secondary, '.hw-btn--secondary', 'secondary', breakpoint) }}
+{% if isBaseBreakpoint %}
+.hw-h1, .hw-h2, .hw-h3, .hw-h4, .hw-h5, .hw-h6 {
+font-family: var(--hw-heading-font-family);
+}
+.hw-h1 { font-size: var(--hw-h1-font-size); }
+.hw-h2 { font-size: var(--hw-h2-font-size); }
+.hw-h3 { font-size: var(--hw-h3-font-size); }
+.hw-h4 { font-size: var(--hw-h4-font-size); }
+.hw-h5 { font-size: var(--hw-h5-font-size); }
+.hw-h6 { font-size: var(--hw-h6-font-size); }
+{% endif %}
+.hw-h1, .hw-h2, .hw-h3, .hw-h4, .hw-h5, .hw-h6 {
+{{ macros.typography(hd.all_headings) }}
+}
+.hw-h1 {
+{{ macros.typography(hd.h1) }}
+}
+.hw-h2 {
+{{ macros.typography(hd.h2) }}
+}
+.hw-h3 {
+{{ macros.typography(hd.h3) }}
+}
+.hw-h4 {
+{{ macros.typography(hd.h4) }}
+}
+.hw-h5 {
+{{ macros.typography(hd.h5) }}
+}
+.hw-h6 {
+{{ macros.typography(hd.h6) }}
+}
+{% set ln = adv.links %}
+{% if ln %}
+.hw-btn--text {
+color: {{ color(ln.color) }};
+font-weight: {{ ln.font_weight }};
+}
+.hw-btn--text:hover {
+color: {{ color(ln.color_hover) }};
+}
+{#- Hyprweb: links' decoration is for links in running text; links that
+    are parts of an element (a menu, a card) follow its own settings. -#}
+{% set dec = ln.decoration %}
+{% if dec %}
+:where(.hw-prose, .hw-text, .hw-fallback) a {
+{% if dec.style == 'none' %}text-decoration: none;{% endif %}
+text-decoration-thickness: {{ unit(dec.thickness) }};
+text-decoration-line: {{ dec.line }};
+text-decoration-style: {{ dec.style }};
+text-decoration-color: {{ color(dec.color) }};
+}
+:where(.hw-prose, .hw-text, .hw-fallback) a:hover {
+{% if dec.style_hover == 'none' %}text-decoration: none;{% endif %}
+text-decoration-thickness: {{ unit(dec.thickness_hover) }};
+text-decoration-line: {{ dec.line_hover }};
+text-decoration-style: {{ dec.style_hover }};
+text-decoration-color: {{ color(dec.color_hover) }};
+}
+{% endif %}
+{% endif %}
+{# Typography presets: each one's values as variables, for elements whose
+   typography picks the preset, and a class (.hw-text-<id>). #}
+:root {
+{% for p in t.global_typography.typography_presets %}
+{% if p.preset and p.preset.id and p.custom %}
+{% set v = p.custom %}
+--hw-typo-{{ p.preset.id }}-family: {{ font(v.family) }};
+--hw-typo-{{ p.preset.id }}-size: {{ unit(v.size) }};
+--hw-typo-{{ p.preset.id }}-weight: {{ v.weight }};
+--hw-typo-{{ p.preset.id }}-style: {{ v.style }};
+--hw-typo-{{ p.preset.id }}-line-height: {{ v.line_height }};
+--hw-typo-{{ p.preset.id }}-letter-spacing: {{ unit(v.letter_spacing) }};
+--hw-typo-{{ p.preset.id }}-word-spacing: {{ unit(v.word_spacing) }};
+--hw-typo-{{ p.preset.id }}-decoration-color: {{ color(v.decoration_color) }};
+--hw-typo-{{ p.preset.id }}-decoration-style: {{ v.decoration_style }};
+--hw-typo-{{ p.preset.id }}-decoration-line: {{ v.decoration }};
+--hw-typo-{{ p.preset.id }}-underline-offset: {{ unit(v.underline_offset) }};
+--hw-typo-{{ p.preset.id }}-decoration-thickness: {{ unit(v.decoration_thickness) }};
+--hw-typo-{{ p.preset.id }}-transform: {{ v.transform }};
+--hw-typo-{{ p.preset.id }}-direction: {{ v.direction }};
+--hw-typo-{{ p.preset.id }}-wrap: {{ v.wrap }};
+{% endif %}
+{% endfor %}
+}
+{% for p in t.global_typography.typography_presets %}
+{% if p.preset and p.preset.id and p.custom %}
+.hw-text-{{ p.preset.id }} {
+{{ css.typography(p.custom) }}
+}
+{% endif %}
+{% endfor %}
+{# ———— Forms (Breakdance's atomV1FormCss with no selector) ———— #}
+{% if f %}
+{% set fl = f.fields %}
+{% set adf = fl.advanced %}
+{% set dd = adf.file_input.drag_drop %}
+:root {
+--hw-form-input-background-color: {{ color(fl.background) }};
+--hw-form-input-padding-top: {{ unit(fl.padding.padding.top) }};
+--hw-form-input-padding-right: {{ unit(fl.padding.padding.right) }};
+--hw-form-input-padding-bottom: {{ unit(fl.padding.padding.bottom) }};
+--hw-form-input-padding-left: {{ unit(fl.padding.padding.left) }};
+--hw-form-input-placeholder-color: {{ color(fl.placeholder) }};
+--hw-form-label-color: {{ color(f.typography.labels.color) }};
+--hw-form-label-required-color: {{ color(fl.required.color) }};
+--hw-form-label-required-nudge-x: {{ unit(fl.required.nudge_x) }};
+--hw-form-label-required-nudge-y: {{ unit(fl.required.nudge_y) }};
+--hw-form-label-required-size: {{ unit(fl.required.size) }};
+--hw-form-text-color: {{ color(f.typography.values.color) }};
+--hw-form-input-focused-background-color: {{ color(fl.focused.background) }};
+--hw-form-input-focused-border-color: {{ color(fl.focused.border) }};
+--hw-form-input-focused-shadow: {{ css.shadow_value(fl.focused.shadow) }};
+--hw-form-checkbox-size: {{ unit(adf.radio_checkbox.size) }};
+--hw-form-checkbox-selected-color: {{ color(adf.radio_checkbox.color) }};
+{% set r = fl.borders.radius %}
+{% if r and (r.tl or r.tr or r.br or r.bl) %}
+--hw-form-input-border-top-left-radius: {{ unit(r.tl) }};
+--hw-form-input-border-top-right-radius: {{ unit(r.tr) }};
+--hw-form-input-border-bottom-left-radius: {{ unit(r.bl) }};
+--hw-form-input-border-bottom-right-radius: {{ unit(r.br) }};
+{% elif r and r.all %}
+--hw-form-input-border-radius: {{ unit(r.all) }};
+{% elif r %}
+--hw-form-input-border-radius: {{ unit(r) }};
+{% endif %}
+{% set b = fl.borders.border %}
+{% if b %}
+{% for side in ['top', 'right', 'bottom', 'left'] %}
+{% set s = b[side] or b.all %}
+{% if s and s.width %}
+--hw-form-input-border-{{ side }}: {{ unit(s.width) }} {{ s.style or 'solid' }} {{ color(s.color) }};
+{% endif %}
+{% endfor %}
+{% endif %}
+}
+.hw-form-field__label {
+{{ macros.typography(f.typography.labels) }}
+}
+.hw-form .hw-form-field__input,
+.hw-form-dropzone {
+background-color: {{ color(fl.background) }};
+{{ macros.borders(fl.borders) }}
+{{ macros.typography(f.typography.values) }}
+}
+.hw-form .hw-form-field__input:focus {
+background-color: {{ color(fl.focused.background) or color(fl.background) }};
+border-color: {{ color(fl.focused.border) }};
+box-shadow: {{ css.shadow_value(fl.focused.shadow) }};
+}
+.hw-form .hw-form-field__input::placeholder {
+color: {{ color(fl.placeholder) }};
+}
+.hw-form-checkbox input[type="checkbox"],
+.hw-form-radio input[type="radio"] {
+width: {{ unit(adf.radio_checkbox.size) }};
+height: {{ unit(adf.radio_checkbox.size) }};
+color: {{ color(adf.radio_checkbox.color) }};
+}
+.hw-form-checkbox,
+.hw-form-radio {
+{{ macros.typography(f.typography.sub_labels) }}
+}
+.hw-form-link {
+{{ macros.typography(f.typography.links) }}
+}
+.hw-form-link:hover {
+{{ macros.typographyHover(f.typography.links) }}
+}
+.hw-form-message {
+margin-top: {{ unit(f.messages.space_above) }};
+padding: {{ unit(f.messages.padding) }};
+background-color: {{ color(f.messages.success.background) }};
+{{ macros.borders(f.messages.success.borders) }}
+{{ macros.typography(f.messages.success.typography) }}
+}
+.hw-form-message--error {
+background-color: {{ color(f.messages.error.background) }};
+{{ macros.borders(f.messages.error.borders) }}
+{{ macros.typography(f.messages.error.typography) }}
+}
+.hw-form {
+--hw-form-dropzone-color: {{ color(dd.text) }};
+--hw-form-dropzone-color-hover: {{ color(dd.text_hover) }};
+--hw-form-dropzone-color-dragging: {{ color(dd.active.text) }};
+--hw-form-dropzone-icon-color: {{ color(dd.icon_color) }};
+--hw-form-dropzone-icon-color-hover: {{ color(dd.icon_color_hover) }};
+--hw-form-dropzone-icon-color-dragging: {{ color(dd.active.icon_color) }};
+--hw-form-dropzone-link-color: {{ color(dd.link) }};
+--hw-form-dropzone-link-color-hover: {{ color(dd.link_hover) }};
+--hw-form-dropzone-link-color-dragging: {{ color(dd.active.link) }};
+--hw-form-dropzone-border-color: {{ color(dd.border_color) }};
+--hw-form-dropzone-border-color-hover: {{ color(dd.border_color_hover) }};
+--hw-form-dropzone-border-color-dragging: {{ color(dd.active.border_color) }};
+--hw-form-dropzone-background-color: {{ color(dd.background) }};
+--hw-form-dropzone-background-color-hover: {{ color(dd.background_hover) }};
+--hw-form-dropzone-background-color-dragging: {{ color(dd.active.background) }};
+--hw-form-files-list-gap: {{ unit(dd.files_list.space_between) }};
+--hw-form-files-list-background-color: {{ color(dd.files_list.background) }};
+}
+.hw-form-dropzone {
+{{ macros.spacing_padding_all(dd.padding) }}
+}
+.hw-form-files-list-item {
+background-color: {{ color(dd.files_list.background) }};
+{{ macros.borders(dd.files_list.borders) }}
+{{ macros.spacing_padding_all(dd.files_list.padding) }}
+}
+.hw-form-files-list-item__name,
+.hw-form-files-list-item__size {
+{{ macros.typography(dd.files_list.typography) }}
+}
+.hw-form-files-list-item__delete {
+background-color: {{ color(dd.files_list.delete_color) }};
+}
+.hw-form-files-list-item__delete:hover {
+background-color: {{ color(dd.files_list.delete_color_hover) }};
+}
+.hw-form-field__required {
+color: {{ color(fl.required.color) }};
+font-size: {{ unit(fl.required.size) }};
+}
+{% if f.submit_button.alignment %}
+.hw-form-footer {
+justify-content: {{ f.submit_button.alignment }};
+}
+{% if f.submit_button.alignment == 'unset' %}
+.hw-form-footer .hw-form-button__submit,
+.hw-form-footer .hw-form-field--step-buttons {
+width: 100%;
+}
+{% endif %}
+{% endif %}
+{% set st = f.other.stepper %}
+{% if st %}
+.hw-form-stepper {
+justify-content: {{ st.alignment }};
+{% if st.disable %}display: none;{% endif %}
+}
+{% if at_or_below(breakpoint, st.disable_at) %}
+.hw-form-stepper {
+display: none;
+}
+{% endif %}
+.hw-form-stepper__list {
+max-width: {{ unit(st.width) }};
+gap: {{ unit(st.divider.space_between) }};
+}
+{% if at_or_below(breakpoint, st.stack_vertically_at or 'phone_portrait') %}
+.hw-form-stepper__list {
+flex-direction: column;
+align-items: {{ st.alignment }};
+}
+{% endif %}
+.hw-form-stepper__label {
+{{ macros.typography(st.step.label) }}
+}
+.hw-form-stepper__step {
+gap: {{ unit(st.step.bullet.space_after) }};
+}
+.hw-form-stepper__step-icon {
+width: {{ unit(st.step.bullet.size) }};
+height: {{ unit(st.step.bullet.size) }};
+border-radius: {{ unit(st.step.bullet.radius) }};
+background-color: {{ color(st.step.bullet.background) }};
+{% if st.step.bullet.disable %}display: none;{% endif %}
+}
+.hw-form-stepper__step-icon span {
+{{ macros.typography(st.step.bullet.number) }}
+}
+.hw-form-stepper__step-icon svg {
+font-size: {{ unit(st.step.bullet.icon.size) }};
+color: {{ color(st.step.bullet.icon.color) }};
+}
+.hw-form-stepper__step.is-active .hw-form-stepper__step-icon {
+background-color: {{ color(st.step.active.bullet_background) }};
+}
+.hw-form-stepper__step.is-active .hw-form-stepper__step-icon svg,
+.hw-form-stepper__step.is-active .hw-form-stepper__step-icon span {
+color: {{ color(st.step.active.icon_color) }};
+}
+.hw-form-stepper__step.is-active .hw-form-stepper__label {
+color: {{ color(st.step.active.text_color) }};
+}
+.hw-form-stepper__separator {
+border-bottom-width: {{ unit(st.divider.width) }};
+border-bottom-color: {{ color(st.divider.color) }};
+border-bottom-style: {{ st.divider.style }};
+}
+{% endif %}
+{{ macros.atomV1ButtonButton(adf.file_input.button, '.hw-form-file-upload__button', 'custom', breakpoint) }}
+{{ macros.atomV1ButtonButton(f.submit_button.styles, '.hw-form-button', 'primary', breakpoint) }}
+{{ macros.atomV1ButtonButton(f.submit_button.styles, '.hw-form-button__submit', 'primary', breakpoint) }}
+{{ macros.atomV1ButtonButton(st.next_button, '.hw-form-button__next-step', 'primary', breakpoint) }}
+{{ macros.atomV1ButtonButton(st.previous_button, '.hw-form-button__previous-step', 'secondary', breakpoint) }}
+{% endif %}
+{# ———— Containers ———— #}
+{% set ct = settings.containers %}
+:root {
+--hw-section-width: {{ unit(ct.sections.container_width) }};
+--hw-section-vertical-padding: {{ unit(ct.sections.vertical_padding) }};
+--hw-section-horizontal-padding: {{ unit(ct.sections.horizontal_padding) }};
+--hw-column-gap: {{ unit(ct.column_gap) }};
+}
+{% if isBaseBreakpoint %}
+{#- Hyprweb: version 1 elements' form fields and button sizes, from the
+    same variables. -#}
+.hw-field__input {
+background-color: var(--hw-form-input-background-color);
+color: var(--hw-form-text-color);
+font-size: var(--hw-form-font-size);
+padding: var(--hw-form-input-padding-top) var(--hw-form-input-padding-right) var(--hw-form-input-padding-bottom) var(--hw-form-input-padding-left);
+border-top: var(--hw-form-input-border-top);
+border-right: var(--hw-form-input-border-right);
+border-bottom: var(--hw-form-input-border-bottom);
+border-left: var(--hw-form-input-border-left);
+border-radius: var(--hw-form-input-border-top-left-radius) var(--hw-form-input-border-top-right-radius) var(--hw-form-input-border-bottom-right-radius) var(--hw-form-input-border-bottom-left-radius);
+box-shadow: var(--hw-form-input-input-shadow);
+}
+.hw-field__input:focus {
+outline: none;
+background-color: var(--hw-form-input-focused-background-color);
+border-color: var(--hw-form-input-focused-border-color);
+box-shadow: var(--hw-form-input-focused-shadow);
+}
+.hw-field__input::placeholder {
+color: var(--hw-form-input-placeholder-color);
+}
+.hw-field__label {
+color: var(--hw-form-label-color);
+font-weight: var(--hw-form-label-font-weight);
+}
+.hw-form__fields {
+gap: var(--hw-form-gap);
+}
+.hw-btn--sm {
+padding: var(--hw-button-padding-sm);
+}
+.hw-btn--lg {
+padding: var(--hw-button-padding-lg);
+}
+.hw-btn--outline {
+text-align: center;
+font-weight: var(--hw-button-font-weight);
+padding: var(--hw-button-padding-base);
+border-radius: var(--hw-button-border-radius);
+border: 2px solid var(--hw-color-headings);
+color: var(--hw-color-headings);
+background-color: transparent;
+transition: all var(--hw-transition-duration) ease-in-out;
+}
+.hw-btn--outline:hover {
+background-color: var(--hw-color-headings);
+color: var(--white);
+}
+{% endif %}
+.hw-field__label {
+{{ macros.typography(f.typography.labels) }}
+}
+.hw-field__input {
+{{ macros.typography(f.typography.values) }}
+}
+{# ———— Other (Hyprweb) ———— #}
+{% set o = settings.other %}
+{% if isBaseBreakpoint and o.smooth_scroll %}
+html {
+scroll-behavior: smooth;
+}
+{% endif %}
+::selection {
+background: {{ color(o.selection_background) }};
+color: {{ color(o.selection_color) }};
+}

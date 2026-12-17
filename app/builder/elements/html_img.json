@@ -1,0 +1,98 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "attributes",
+      "label": "Attributes",
+      "type": "section",
+      "ui": "popout",
+      "layout": "vertical",
+      "children": [
+       {
+        "key": "src",
+        "label": "src",
+        "type": "text",
+        "layout": "vertical",
+        "multiline": true,
+        "dynamic": "image_url"
+       },
+       {
+        "key": "srcset",
+        "label": "srcset",
+        "type": "text",
+        "layout": "vertical",
+        "multiline": true,
+        "dynamic": "string"
+       },
+       {
+        "key": "sizes",
+        "label": "sizes",
+        "type": "text",
+        "layout": "vertical",
+        "multiline": true,
+        "dynamic": "string"
+       },
+       {
+        "key": "alt",
+        "label": "alt",
+        "type": "text",
+        "layout": "vertical",
+        "dynamic": "string"
+       },
+       {
+        "key": "loading",
+        "label": "loading",
+        "type": "select",
+        "layout": "vertical",
+        "options": [
+         {
+          "value": "eager",
+          "label": "eager"
+         },
+         {
+          "value": "lazy",
+          "label": "lazy"
+         }
+        ],
+        "dynamic": "string"
+       },
+       {
+        "key": "width",
+        "label": "width",
+        "type": "text",
+        "layout": "vertical",
+        "dynamic": "string"
+       },
+       {
+        "key": "height",
+        "label": "height",
+        "type": "text",
+        "layout": "vertical",
+        "dynamic": "string"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "attributes": {
+     "src": "",
+     "alt": "",
+     "width": "200"
+    }
+   }
+  }
+ }
+}

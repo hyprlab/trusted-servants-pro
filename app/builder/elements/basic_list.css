@@ -1,0 +1,39 @@
+{% set li = design.list %}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+list-style-position: {{ li.marker_position }};
+{% if li.marker_type == 'square' %}
+list-style-type: square;
+{% elif li.marker_type == 'none' %}
+list-style-type: none;
+{% elif li.marker_type == 'emoji' and li.emoji %}
+list-style-type: '{{ li.emoji|replace("'", "")|replace(";", "") }}';
+{% elif li.marker_type == 'custom' and li.custom %}
+list-style-type: {{ li.custom|replace(";", "")|replace("}", "") }};
+{% endif %}
+width: {{ unit(li.width) }};
+{% if li.padding_inline_start %}
+padding-inline-start: {{ unit(li.padding_inline_start.list) }};
+{% endif %}
+}
+%%SELECTOR%% li::marker {
+color: {{ color(li.marker_color) }};
+}
+%%SELECTOR%% li.hw-basic-list__item-with-link:hover::marker {
+color: {{ color(li.marker_color_hover) }};
+}
+%%SELECTOR%% li {
+{% if li.padding_inline_start %}
+padding-inline-start: {{ unit(li.padding_inline_start.item) }};
+{% endif %}
+{{ macros.typography(design.typography) }}
+}
+%%SELECTOR%% li.hw-basic-list__item-with-link, %%SELECTOR%% li > a {
+{{ macros.typography(design.typography) }}
+}
+%%SELECTOR%% li.hw-basic-list__item-with-link:hover, %%SELECTOR%% li > a:hover {
+{{ macros.typographyHover(design.typography) }}
+}
+%%SELECTOR%% li:not(:last-child) {
+margin-bottom: {{ unit(li.below_item) }};
+}

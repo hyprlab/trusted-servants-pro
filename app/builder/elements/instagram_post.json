@@ -1,0 +1,60 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "post",
+    "label": "Post",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "post_url",
+      "label": "Post URL",
+      "type": "text",
+      "layout": "vertical",
+      "placeholder": "https://www.instagram.com/p/CTVIfBvLRXX/"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "post",
+    "label": "Post",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "hide_caption",
+      "label": "Hide Caption",
+      "type": "toggle",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "design": {
+   "post": {
+    "width": {
+     "@base": "326px"
+    }
+   }
+  }
+ }
+}

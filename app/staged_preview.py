@@ -55,7 +55,6 @@ PREVIEWABLE = {
     "main.frontend_popup_save",
     "main.frontend_branding_save",
     "main.frontend_cookie_compliance_save",
-    "main.frontend_nav_megamenu_save_all",
     "main.frontend_nav_item_edit",
 }
 

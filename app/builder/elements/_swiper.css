@@ -1,0 +1,126 @@
+{#- The slider atom's CSS (Breakdance's atom-v1-swiper-css.twig): arrows and
+    pagination of an element whose Design tab has the "Slider" section
+    (preset AtomV1SwiperSettings). Import it in a CSS template with
+    {% import "_swiper" as sw %} and call
+    {{ sw.AtomV1SwiperCss(design.slider, '%%SELECTOR%%', isBaseBreakpoint) }}.
+    The markup is _swiper.html; the behavior static/site/components/slider.js. -#}
+{% import "_macros" as macros %}
+
+{% macro AtomV1SwiperCss(s, selector, isBaseBreakpoint) %}
+{% set a = s.arrows %}
+{% set p = s.pagination %}
+{% set outside = not a.overlay and not a.disable %}
+{% set anySpacing = unit(a.space_to_edge) or unit(a.space_to_slides) or unit(a.size) %}
+{#- Keep in step with the defaults in components/slider.css. -#}
+{% set edge = 'calc(' ~ (unit(a.space_to_edge) or '12px') ~ ' + ' ~ (unit(a.space_to_slides) or '12px') ~ ' + ' ~ (unit(a.size) or '20px') ~ ')' %}
+{% set barHeight = unit(p.progress_bar.height) or '4px' %}
+{% set margin = unit(p.margin) %}
+{{ selector }} .hw-swiper-wrapper {
+--swiper-navigation-size: {{ unit(a.size) }};
+}
+{{ selector }} .swiper-button-prev,
+{{ selector }} .swiper-button-next {
+color: {{ color(a.color) }};
+}
+{{ selector }} .swiper-button-prev {
+left: {{ unit(a.space_to_edge) }};
+}
+{{ selector }} .swiper-button-next {
+right: {{ unit(a.space_to_edge) }};
+}
+{% if a.custom_icons.previous.svg or a.custom_icons.previous.url %}
+{{ selector }} .swiper-button-prev:after {
+content: '';
+}
+{% endif %}
+{% if a.custom_icons.next.svg or a.custom_icons.next.url %}
+{{ selector }} .swiper-button-next:after {
+content: '';
+}
+{% endif %}
+{% if outside and anySpacing %}
+{{ selector }} .hw-swiper-wrapper {
+padding: 0 {{ edge }};
+}
+{% elif a.overlay or a.disable %}
+{{ selector }} .hw-swiper-wrapper {
+padding: 0;
+}
+{% endif %}
+{{ selector }} .swiper-pagination,
+{{ selector }} .swiper-pagination-bullet {
+color: {{ color(p.color) }};
+--swiper-pagination-color: {{ color(p.color) }};
+--swiper-theme-color: {{ color(p.color) }};
+}
+{% if p.overlay %}
+{{ selector }} .swiper-pagination {
+position: absolute;
+{% if p.type == 'progressbar' and p.progress_bar.position == 'top' %}
+margin-top: {{ margin or '0px' }};
+{% else %}
+margin-bottom: {{ margin }};
+{% endif %}
+}
+{% elif p.type == 'progressbar' %}
+{{ selector }} .swiper-pagination {
+position: absolute;
+margin: 0;
+}
+{{ selector }} .hw-swiper-wrapper {
+{% if p.progress_bar.position == 'top' %}
+padding-top: calc({{ barHeight }} + {{ margin or '0px' }});
+{% else %}
+padding-bottom: calc({{ barHeight }} + {{ margin or '0px' }});
+{% endif %}
+}
+{% else %}
+{{ selector }} .swiper-pagination {
+margin-top: {{ margin }};
+}
+{% endif %}
+{% if p.type == 'bullets' or not p.type %}
+{% set b = p.bullets %}
+{{ selector }} .swiper-pagination-bullet {
+width: {{ unit(b.size) }};
+height: {{ unit(b.size) }};
+background-color: {{ color(b.color) }};
+{% if b.radius == 'round' %}
+border-radius: 50%;
+{% elif b.radius == 'square' %}
+border-radius: 0;
+{% else %}
+border-radius: {{ unit(b.radius) }};
+{% endif %}
+{% if unit(b.space_between) %}
+margin: 0 calc({{ unit(b.space_between) }} / 2) !important;
+{% endif %}
+}
+{% elif p.type == 'fraction' %}
+{{ selector }} .swiper-pagination-fraction {
+{{ macros.typography(p.fraction) }}
+}
+{% elif p.type == 'progressbar' %}
+{{ selector }} .swiper-pagination-progressbar {
+background: {{ color(p.progress_bar.background) }};
+{% if color(p.progress_bar.progress) %}
+--swiper-pagination-color: {{ color(p.progress_bar.progress) }};
+{% endif %}
+{% if p.progress_bar.position == 'top' %}
+top: 0;
+bottom: initial;
+{% else %}
+top: initial;
+bottom: 0;
+{% endif %}
+height: {{ barHeight }};
+{% if outside and anySpacing %}
+width: calc(100% - {{ edge }} * 2);
+left: {{ edge }};
+{% elif a.overlay or a.disable %}
+width: 100%;
+left: 0;
+{% endif %}
+}
+{% endif %}
+{% endmacro %}

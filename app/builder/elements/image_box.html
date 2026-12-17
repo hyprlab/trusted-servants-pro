@@ -1,0 +1,20 @@
+{% import "_macros.html" as m with context %}
+{%- set c = content.content or {} -%}
+{%- set o = c.image_options or {} -%}
+{%- set tag = c.title_tag or 'p' -%}
+{%- set src = img(c.image) -%}
+{%- set alt_text = o.alt or alt(c.image) -%}
+<div {{ attrs('hw-image-box--content-padding-only' if design.container and design.container.content_padding_only else '') }}>
+<div class="hw-image-box__image">
+{%- if src -%}
+<img class="hw-image-box__img" src="{{ src }}"{% if c.image.width %} width="{{ c.image.width }}" height="{{ c.image.height }}"{% endif %}{% if alt_text %} alt="{{ alt_text }}"{% endif %}{% if o.lazy_load %} loading="lazy"{% endif %}>
+{%- else -%}
+<img class="hw-image-box__img hw-image-box__placeholder" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500'%3E%3Crect width='800' height='500' fill='%23e5e7eb'/%3E%3Cpath d='M330 300l50-60 40 45 30-30 70 75H310z' fill='%23c2c7cf'/%3E%3Ccircle cx='350' cy='210' r='22' fill='%23c2c7cf'/%3E%3C/svg%3E" width="800" height="500" alt="">
+{%- endif -%}
+</div>
+<div class="hw-image-box__content">
+{%- if c.title %}<{{ tag }} class="hw-image-box__title hw-h3" data-hw-edit="content.content.title">{{ rich(c.title) }}</{{ tag }}>{% endif -%}
+{%- if c.text %}<div class="hw-image-box__text" data-hw-edit="content.content.text">{{ rich(c.text) }}</div>{% endif -%}
+{%- if c.button and c.button.text %}{{ m.button(c.button.text, c.button.link, 'hw-image-box__button', design.button, 'content.content.button.text') }}{% endif -%}
+</div>
+</div>

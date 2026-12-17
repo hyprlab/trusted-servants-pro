@@ -1,0 +1,61 @@
+/* Scroll Progress (Breakdance's Scroll Progress default.css): the line and
+   the circle and how far they are filled. Their starting colors are
+   Breakdance's; the element's design settings override them. The builder
+   shows a third of the way filled. */
+.hw-reading-progress {
+  --hw-scroll-progress-height: 8px;
+  --hw-scroll-progress-current: 0%;
+  --hw-scroll-progress-circle-size: 100px;
+  --hw-scroll-progress-offset-x: 20px;
+  --hw-scroll-progress-offset-y: 20px;
+  width: 100%;
+  display: flex;
+}
+.hw-reading-progress.is-preview { --hw-scroll-progress-current: 35%; }
+.hw-scroll-progress__wrapper { display: flex; align-items: center; gap: 8px; width: 100%; }
+.hw-scroll-progress__bar { width: 100%; background-color: #e5e7eb; position: relative; display: flex; }
+.hw-scroll-progress__current {
+  background-color: var(--hw-color-brand);
+  width: var(--hw-scroll-progress-current);
+  height: var(--hw-scroll-progress-height);
+  transition: all .3s linear;
+}
+.hw-scroll-progress__percentage {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2937;
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+  z-index: 30;
+}
+.hw-scroll-progress__circle .hw-scroll-progress__percentage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 22px;
+}
+.hw-scroll-progress__circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: var(--hw-scroll-progress-circle-size);
+  height: var(--hw-scroll-progress-circle-size);
+}
+.hw-scroll-progress__circle-svg {
+  position: relative;
+  z-index: 30;
+  width: var(--hw-scroll-progress-circle-size);
+  height: var(--hw-scroll-progress-circle-size);
+  fill: none;
+  overflow: visible;
+  box-sizing: border-box;
+}
+.hw-scroll-progress__circle-svg path {
+  stroke: #e5e7eb;
+  stroke-width: 5;
+  transition: all 200ms linear;
+  stroke-linecap: round;
+}
+.hw-scroll-progress__circle-svg path.progress { stroke: #111827; }

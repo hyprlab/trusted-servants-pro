@@ -1,0 +1,78 @@
+{% set ct = design.container %}
+{% set im = design.image %}
+{% set side = im.position == 'left' or im.position == 'right' %}
+%%SELECTOR%% {
+width: {{ unit(ct.width) }};
+height: {{ unit(ct.height) }};
+{{ macros.backgroundColor(ct.background) }}
+{{ macros.borders(ct.borders) }}
+{% if not ct.content_padding_only %}
+{{ macros.spacing_complex(ct.padding, 'padding') }}
+{% endif %}
+gap: {{ unit(design.spacing.after_image) }};
+{% if side and at_or_below(breakpoint, im.top_at) %}
+flex-direction: column;
+align-items: center;
+{% else %}
+{% if im.position == 'left' %}
+flex-direction: row;
+{% elif im.position == 'right' %}
+flex-direction: row-reverse;
+{% endif %}
+{% if side %}
+{% if im.vertical_alignment == 'middle' %}
+align-items: center;
+{% elif im.vertical_alignment == 'bottom' %}
+align-items: flex-end;
+{% else %}
+align-items: flex-start;
+{% endif %}
+{% else %}
+{% if ct.content_position == 'left' %}
+align-items: flex-start;
+{% elif ct.content_position == 'center' %}
+align-items: center;
+{% elif ct.content_position == 'right' %}
+align-items: flex-end;
+{% endif %}
+{% endif %}
+{% endif %}
+{{ macros.spacing_margin_y(design.spacing.container) }}
+}
+%%SELECTOR%% .hw-image-box__content {
+{% if ct.content_position == 'left' %}
+align-items: flex-start;
+text-align: left;
+{% elif ct.content_position == 'center' %}
+align-items: center;
+text-align: center;
+{% elif ct.content_position == 'right' %}
+align-items: flex-end;
+text-align: right;
+{% endif %}
+{% if ct.content_padding_only %}
+{{ macros.spacing_complex(ct.padding, 'padding') }}
+{% endif %}
+}
+%%SELECTOR%% .hw-image-box__image {
+width: {{ unit(im.width) }};
+height: {{ unit(im.height) }};
+}
+%%SELECTOR%% .hw-image-box__image img {
+{{ macros.borders(im.borders) }}
+object-fit: {{ im.object_fit }};
+{% if im.object_fit %}
+object-position: {{ focus(im.object_position) }};
+{% endif %}
+}
+%%SELECTOR%% .hw-image-box__title {
+{{ macros.typography(design.typography.title) }}
+margin-bottom: {{ unit(design.spacing.below_title) }};
+}
+%%SELECTOR%% .hw-image-box__text {
+{{ macros.typography(design.typography.text) }}
+}
+%%SELECTOR%% .hw-image-box__button {
+margin-top: {{ unit(design.spacing.above_button) }};
+}
+{{ macros.atomV1ButtonCss(design.button, 'hw-image-box__button', '%%SELECTOR%%', breakpoint) }}

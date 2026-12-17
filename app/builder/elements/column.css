@@ -1,0 +1,28 @@
+{% import "_background" as bg %}
+{% set t = design.text_colors %}
+%%SELECTOR%% {
+{# A full-width column takes the whole row: columns from before Breakdance's
+   settings stacked this way. #}
+{% if design.size.width == '100%' %}
+--hw-column-width: calc(100% + var(--hw-column-gap, var(--hw-columns-gap, 32px)) * ((var(--hw-columns-count) - 1) / var(--hw-columns-count)));
+{% else %}
+--hw-column-width: {{ unit(design.size.width, '%') }};
+{% endif %}
+order: {{ design.order.order }};
+{{ macros.simpleLayout(design.layout, breakpoint) }}
+{{ macros.borders(design.borders) }}
+{% if t and t.text %}
+--hw-text-color: {{ color(t.text) }};
+color: var(--hw-text-color);
+{% endif %}
+{% if t and t.brand %}
+--hw-color-brand: {{ color(t.brand) }};
+{% endif %}
+min-height: {{ unit(design.size.min_height) }};
+}
+{{ bg.layoutV2(design.layout_v2, breakpoint, isBaseBreakpoint, '%%SELECTOR%%') }}
+{{ bg.fancyBackgroundCss('%%SELECTOR%%', design.background, breakpoint, false, true, true) }}
+%%SELECTOR%%.hw-column {
+{{ macros.spacing_padding_all(design.spacing) }}
+}
+{{ bg.textColorsHeadingsLinks(t, '%%SELECTOR%%') }}

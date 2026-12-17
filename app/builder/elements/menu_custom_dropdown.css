@@ -1,0 +1,11 @@
+{% import "_menu" as mm %}
+{% set disableAt = design.advanced.disable_desktop_styles_at or 'never' %}
+{% if disableAt == 'never' or disableAt == 'base' or not at_or_below(breakpoint, disableAt) %}
+{{ mm.desktopOpen(disableAt) }}
+{{ mm.dropdownCss('%%SELECTOR%%', design) }}
+%%SELECTOR%% .hw-nav-dropdown-custom-content {
+{{ macros.simpleLayout(design.layout, breakpoint) }}
+}
+{{ mm.layoutV2(design.layout_v2, breakpoint, isBaseBreakpoint, '%%SELECTOR%% .hw-nav-dropdown-custom-content') }}
+{{ mm.desktopClose(disableAt) }}
+{% endif %}

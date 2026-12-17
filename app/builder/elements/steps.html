@@ -1,0 +1,19 @@
+{%- set c = content.content or {} -%}
+{%- set kind = (design.marker and design.marker.type) or 'number' -%}
+{%- set stack = (design.layout and design.layout.stack) or 'vertical' -%}
+{%- set tag = c.title_tag or 'h3' -%}
+<div {{ attrs('hw-steps--' ~ stack ~ ' hw-steps--' ~ kind) }}>
+<ol class="hw-steps__list">
+{%- for item in c.steps or [] -%}
+<li class="hw-steps__item">
+<span class="hw-steps__marker" aria-hidden="true">
+{%- if kind == 'icon' %}{{ icon(item.icon if (item.icon and (item.icon.svg or item.icon.url)) else c.icon) }}{% elif kind != 'dot' %}{{ loop.index }}{% endif -%}
+</span>
+<div class="hw-steps__body">
+{%- if item.title %}<{{ tag }} class="hw-steps__title" data-hw-edit="content.content.steps[{{ loop.index0 }}].title">{{ rich(item.title) }}</{{ tag }}>{% endif -%}
+{%- if item.text %}<div class="hw-steps__text" data-hw-edit="content.content.steps[{{ loop.index0 }}].text">{{ rich(item.text) }}</div>{% endif -%}
+</div>
+</li>
+{%- endfor -%}
+</ol>
+</div>

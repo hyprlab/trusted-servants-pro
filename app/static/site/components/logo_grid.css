@@ -1,0 +1,25 @@
+/* Logo List: logos in a row that scrolls by itself (the marquee holds the
+   list six times and moves by half its width), scrolls by hand, or wraps. */
+.hw-logo-grid { width: 100%; max-width: 100%; --hw-logo-fade-color: #fff; }
+.hw-logo-grid, .hw-logo-grid__marquee, .hw-logo-grid__logo, .hw-logo-grid__scroller { display: flex; position: relative; align-items: center; }
+.hw-logo-grid__marquee, .hw-logo-grid--show-all, .hw-logo-grid__scroller { column-gap: 30px; }
+.hw-logo-grid__logo { justify-content: center; align-items: center; flex-shrink: 0; }
+.hw-logo-grid__logo img { max-width: none; height: 100%; width: auto; display: block; }
+.hw-logo-grid__logo .hw-placeholder { height: 100%; min-height: 40px; min-width: 120px; display: grid; place-items: center; }
+.hw-logo-grid--show-all { flex-wrap: wrap; align-items: stretch; justify-content: center; row-gap: 20px; }
+.hw-logo-grid--animated { overflow: hidden; }
+.hw-logo-grid__marquee { will-change: transform; transform: translate3d(0, 0, 0); animation: hw-logo-marquee-ltr 30s linear infinite running; }
+.hw-logo-grid--to-right { justify-content: flex-end; }
+.hw-logo-grid--to-right .hw-logo-grid__marquee { animation-name: hw-logo-marquee-rtl; }
+.hw-logo-grid__marquee--stop-on-hover:hover { animation-play-state: paused; }
+.hw-logo-grid__marquee--start-on-hover { animation-play-state: paused; }
+.hw-logo-grid__marquee--start-on-hover:hover { animation-play-state: running; }
+@keyframes hw-logo-marquee-ltr { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+@keyframes hw-logo-marquee-rtl { 0% { transform: translateX(0); } 100% { transform: translateX(50%); } }
+@media (prefers-reduced-motion: reduce) { .hw-logo-grid__marquee { animation-play-state: paused !important; } }
+.hw-logo-grid__scroller { overflow: auto; padding-bottom: 20px; width: 100%; }
+.hw-logo-grid--fade-left::before, .hw-logo-grid--fade-both::before, .hw-logo-grid--fade-both::after, .hw-logo-grid--fade-right::after {
+  content: ""; position: absolute; left: 0; top: 0; width: 50px; height: 100%; z-index: 1; pointer-events: none;
+  background-image: linear-gradient(to left, rgba(255, 255, 255, 0), var(--hw-logo-fade-color)); }
+.hw-logo-grid--fade-both::after, .hw-logo-grid--fade-right::after { left: auto; right: -1px; transform: rotate(180deg); }
+.hw-logo-grid__empty { width: 100%; min-height: 60px; display: grid; }

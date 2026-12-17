@@ -1,0 +1,10 @@
+{% import "_embed.html" as e with context %}
+{%- set b = content.button if content.button else {} -%}
+{%- set type = b.type if b.type in ['share', 'follow', 'mention', 'hashtag'] else 'share' -%}
+<div {{ attrs() }} data-hw-sdk="twitter" data-twitter-embed="button" data-type="{{ type }}" data-hashtag="{{ b.hashtag or 'hashtag' }}"
+{%- if type == 'mention' %} data-mention-user="{{ b.mention_user or 'NASA' }}"{% endif %}
+{%- if type == 'follow' %} data-follow-user="{{ b.follow_user or 'NASA' }}" data-show-count="{{ 'true' if b.show_count else 'false' }}" data-show-screen-name="{{ 'true' if b.show_screen_name else 'false' }}"{% endif %}
+{%- if type == 'share' %} data-via="{{ b.via_username or '' }}" data-share-url="{{ b.custom_url if (b.url_to_tweet == 'custom' and b.custom_url) else '' }}" data-tweet-text="{{ b.text_to_tweet or '' }}"{% endif %} data-size="{{ design.size.size or '' }}">
+<div class="hw-twitter-embed"></div>
+{{ e.placeholder('Twitter Button') }}
+</div>

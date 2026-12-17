@@ -1,0 +1,39 @@
+{% set it = design.items %}
+%%SELECTOR%% {
+--hw-stats-gap: {{ unit(design.spacing.between_items) }};
+{{ macros.spacing_margin_y(design.spacing.wrapper) }}
+width: {{ unit(design.layout.width) }};
+{# Breakdance drops to one column from its first responsive breakpoint
+   down when no breakpoint sets Items Per Row. #}
+{% if empty(design.layout.items_per_row) and at_or_below(breakpoint, 'tablet_landscape') %}
+--hw-stats-columns: 1;
+{% else %}
+--hw-stats-columns: {{ design.layout.items_per_row }};
+{% endif %}
+}
+%%SELECTOR%% .hw-stats__item {
+{% if it.content_alignment == 'left' %}
+align-items: flex-start;
+text-align: left;
+{% elif it.content_alignment == 'center' %}
+align-items: center;
+text-align: center;
+{% elif it.content_alignment == 'right' %}
+align-items: flex-end;
+text-align: right;
+{% endif %}
+background-color: {{ color(it.background) }};
+{{ macros.borders(it.borders) }}
+{{ macros.spacing_padding_all(it.padding) }}
+}
+{{ macros.atomV1IconCss(design.icon, 'hw-stats__icon', '%%SELECTOR%%', false, isBaseBreakpoint) }}
+%%SELECTOR%% .hw-stats__icon {
+margin-bottom: {{ unit(design.spacing.after_icon) }};
+}
+%%SELECTOR%% .hw-stats__number {
+{{ macros.typography(design.typography.number) }}
+margin-bottom: {{ unit(design.spacing.after_number) }};
+}
+%%SELECTOR%% .hw-stats__text {
+{{ macros.typography(design.typography.text) }}
+}

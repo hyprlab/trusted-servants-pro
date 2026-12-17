@@ -1,0 +1,7 @@
+{% import "_menu.html" as mm with context %}
+{%- set c = content.content or {} -%}
+<li {{ attrs('hw-nav-item') }}>
+{{ mm.dropdownStart(true, c.link, c.text, el.cls ~ '-dropdown') }}
+<div class="hw-nav-dropdown-custom-content">{{ children }}</div>
+{{ mm.dropdownEnd() }}
+</li>

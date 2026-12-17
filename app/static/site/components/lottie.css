@@ -1,0 +1,3 @@
+/* Lottie Animation: the player draws an <svg> inside the element. */
+.hw-lottie { overflow: hidden; max-width: 100%; }
+.hw-lottie > svg { display: block; }

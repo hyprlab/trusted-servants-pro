@@ -1,0 +1,11 @@
+{% import "_menu" as mm %}
+{% set disableAt = design.advanced.disable_desktop_styles_at or 'never' %}
+{% if disableAt == 'never' or disableAt == 'base' or not at_or_below(breakpoint, disableAt) %}
+{{ mm.desktopOpen(disableAt) }}
+{{ mm.dropdownCss('%%SELECTOR%%', design) }}
+{{ mm.linkGraphicsCss('%%SELECTOR%%', [content.content.columns, content.content.columns_2]) }}
+{{ mm.columnCss('%%SELECTOR%% .hw-nav-dropdown', design.columns) }}
+{{ mm.dropdownLinkCss('%%SELECTOR%% .hw-nav-dropdown', design.links) }}
+{{ mm.additionalSectionCss('%%SELECTOR%% .hw-nav-dropdown', design.additional_section) }}
+{{ mm.desktopClose(disableAt) }}
+{% endif %}

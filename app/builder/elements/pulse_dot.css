@@ -1,0 +1,8 @@
+{% set d = design.pulse_dot or {} %}
+%%SELECTOR%% {
+--hw-pulse-dot-size: {{ unit(d.size) }};
+--hw-pulse-dot-color: {{ color(d.color) }};
+--hw-pulse-dot-duration: {{ unit(d.pulse_duration, 'ms') }};
+--hw-pulse-dot-scale: {{ d.pulse_scale }};
+--hw-pulse-dot-radius: {{ unit(d.radius) }};
+}

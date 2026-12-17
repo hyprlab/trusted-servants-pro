@@ -1,0 +1,187 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "ui": "accordion",
+    "children": [
+     {
+      "key": "link",
+      "label": "Link",
+      "type": "link",
+      "layout": "vertical"
+     },
+     {
+      "key": "warning",
+      "label": "Warning",
+      "type": "alert",
+      "layout": "vertical",
+      "text": "<p><strong>Important Tip</strong><br><br>Elements that contain links should not be placed inside a Wrapper Link element.<br><br>Doing so will create invalid HTML and could cause unexpected behavior.</p>",
+      "style": "info"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "layout",
+    "label": "Layout",
+    "type": "section",
+    "ui": "popout",
+    "if": [
+     [
+      {
+       "path": "design.layout",
+       "op": "set"
+      }
+     ]
+    ],
+    "preset": "simpleLayout"
+   },
+   {
+    "key": "layout_v2",
+    "label": "Layout",
+    "type": "section",
+    "ui": "popout",
+    "if": [
+     [
+      {
+       "path": "design.layout",
+       "op": "unset"
+      }
+     ]
+    ],
+    "preset": "LayoutV2"
+   },
+   {
+    "key": "background",
+    "label": "Background",
+    "type": "section",
+    "ui": "popout",
+    "preset": "LessFancyBackground"
+   },
+   {
+    "key": "container",
+    "label": "Container",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "min_height",
+      "label": "Min Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     },
+     {
+      "key": "hover",
+      "label": "Hover",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "background",
+        "label": "Background",
+        "type": "color",
+        "layout": "inline",
+        "gradient": true
+       },
+       {
+        "key": "border_color",
+        "label": "Border Color",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "shadow",
+        "label": "Shadow",
+        "type": "shadow",
+        "layout": "vertical"
+       },
+       {
+        "key": "transition_duration",
+        "label": "Transition Duration",
+        "type": "unit",
+        "layout": "inline",
+        "min": 1,
+        "max": 1000,
+        "step": 1,
+        "units": [
+         "ms"
+        ]
+       }
+      ]
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_padding_all"
+     }
+    ]
+   },
+   {
+    "key": "text_colors",
+    "label": "Text Colors",
+    "type": "section",
+    "if": [
+     [
+      {
+       "path": "design.text_colors",
+       "op": "set"
+      }
+     ]
+    ],
+    "children": [
+     {
+      "key": "headings",
+      "label": "Headings",
+      "type": "color",
+      "layout": "inline",
+      "hover": true
+     },
+     {
+      "key": "text",
+      "label": "Text",
+      "type": "color",
+      "layout": "inline",
+      "hover": true
+     },
+     {
+      "key": "brand",
+      "label": "Brand",
+      "type": "color",
+      "layout": "inline",
+      "hover": true
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {}
+}

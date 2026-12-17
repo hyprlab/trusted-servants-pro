@@ -1,0 +1,751 @@
+[
+ {
+  "id": "pricing-three-plans",
+  "title": "Three pricing plans",
+  "category": "Pricing",
+  "description": "Three plans side by side, with the middle plan highlighted.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": {
+       "@base": "48px",
+       "@phone_portrait": "36px"
+      },
+      "_label": "Pricing"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "gap": "16px",
+        "max_width": "720px",
+        "align_items": "center",
+        "text_align": "center",
+        "align_self": "center",
+        "_label": "Heading"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": "Pricing",
+          "_classes": [
+           "hw-text-eyebrow"
+          ],
+          "_label": "Eyebrow"
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "heading",
+         "props": {
+          "text": "Simple plans that grow with you",
+          "tag": "h2",
+          "text_wrap": "balance"
+         },
+         "children": [],
+         "id": "e4"
+        },
+        {
+         "type": "text",
+         "props": {
+          "text": "Every plan includes unlimited clients and a 14-day free trial. Change or cancel at any time.",
+          "_classes": [
+           "hw-text-lead"
+          ],
+          "typography": {
+           "color": "var(--hw-color-muted)"
+          }
+         },
+         "children": [],
+         "id": "e5"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "columns",
+       "props": {
+        "gap": "24px",
+        "align_items": "stretch",
+        "_label": "Plans"
+       },
+       "children": [
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "33.33%",
+           "@tablet_portrait": "100%"
+          }
+         },
+         "children": [
+          {
+           "type": "pricing_table",
+           "props": {
+            "plan": "Solo",
+            "description": "For one person working alone.",
+            "price": "19",
+            "period": "/month",
+            "features": [
+             {
+              "text": "Online booking page",
+              "included": true
+             },
+             {
+              "text": "Reminders by email",
+              "included": true
+             },
+             {
+              "text": "Reminders by text",
+              "included": true
+             },
+             {
+              "text": "Invoices and card payments",
+              "included": false
+             },
+             {
+              "text": "Team calendars",
+              "included": false
+             },
+             {
+              "text": "Priority phone support",
+              "included": false
+             }
+            ],
+            "badge": "",
+            "highlighted": false,
+            "button_text": "Choose plan",
+            "button_style": "outline",
+            "height": "100%",
+            "excluded_strike": true
+           },
+           "children": [],
+           "id": "e8"
+          }
+         ],
+         "id": "e7"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "33.33%",
+           "@tablet_portrait": "100%"
+          }
+         },
+         "children": [
+          {
+           "type": "pricing_table",
+           "props": {
+            "plan": "Team",
+            "description": "For small teams sharing one calendar.",
+            "price": "49",
+            "period": "/month",
+            "features": [
+             {
+              "text": "Online booking page",
+              "included": true
+             },
+             {
+              "text": "Reminders by email",
+              "included": true
+             },
+             {
+              "text": "Reminders by text",
+              "included": true
+             },
+             {
+              "text": "Invoices and card payments",
+              "included": true
+             },
+             {
+              "text": "Team calendars",
+              "included": true
+             },
+             {
+              "text": "Priority phone support",
+              "included": false
+             }
+            ],
+            "badge": "Most popular",
+            "highlighted": true,
+            "button_text": "Choose plan",
+            "button_style": "primary",
+            "height": "100%",
+            "excluded_strike": true,
+            "shadow": [
+             {
+              "x": 0,
+              "y": 30,
+              "blur": 60,
+              "spread": -20,
+              "color": "rgba(17, 20, 24, 0.30)"
+             }
+            ]
+           },
+           "children": [],
+           "id": "e10"
+          }
+         ],
+         "id": "e9"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "33.33%",
+           "@tablet_portrait": "100%"
+          }
+         },
+         "children": [
+          {
+           "type": "pricing_table",
+           "props": {
+            "plan": "Business",
+            "description": "For several locations and larger teams.",
+            "price": "99",
+            "period": "/month",
+            "features": [
+             {
+              "text": "Online booking page",
+              "included": true
+             },
+             {
+              "text": "Reminders by email",
+              "included": true
+             },
+             {
+              "text": "Reminders by text",
+              "included": true
+             },
+             {
+              "text": "Invoices and card payments",
+              "included": true
+             },
+             {
+              "text": "Team calendars",
+              "included": true
+             },
+             {
+              "text": "Priority phone support",
+              "included": true
+             }
+            ],
+            "badge": "",
+            "highlighted": false,
+            "button_text": "Choose plan",
+            "button_style": "outline",
+            "height": "100%",
+            "excluded_strike": true
+           },
+           "children": [],
+           "id": "e12"
+          }
+         ],
+         "id": "e11"
+        }
+       ],
+       "id": "e6"
+      },
+      {
+       "type": "text",
+       "props": {
+        "text": "Prices in US dollars, before sales tax.",
+        "_classes": [
+         "hw-text-small"
+        ],
+        "typography": {
+         "color": "var(--hw-color-muted)"
+        },
+        "align": "center"
+       },
+       "children": [],
+       "id": "e13"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "pricing-toggle",
+  "title": "Plans with monthly and yearly toggle",
+  "category": "Pricing",
+  "description": "Two plans with a switch between monthly and yearly prices.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": {
+       "@base": "40px",
+       "@phone_portrait": "28px"
+      },
+      "background": {
+       "type": "color",
+       "color": "var(--hw-color-alternate)"
+      },
+      "_label": "Pricing"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "gap": "16px",
+        "max_width": "720px",
+        "align_items": "center",
+        "text_align": "center",
+        "align_self": "center",
+        "_label": "Heading"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": "Pricing",
+          "_classes": [
+           "hw-text-eyebrow"
+          ],
+          "_label": "Eyebrow"
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "heading",
+         "props": {
+          "text": "Pay monthly, or save with a yearly plan",
+          "tag": "h2",
+          "text_wrap": "balance"
+         },
+         "children": [],
+         "id": "e4"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "content_toggle",
+       "props": {
+        "switcher_spacing": "40px"
+       },
+       "children": [
+        {
+         "type": "content_toggle_panel",
+         "props": {
+          "label": "Monthly"
+         },
+         "children": [
+          {
+           "type": "columns",
+           "props": {
+            "gap": "24px",
+            "align_items": "stretch",
+            "max_width": "880px",
+            "align_self": "center",
+            "width": "100%",
+            "_label": "Plans"
+           },
+           "children": [
+            {
+             "type": "column",
+             "props": {
+              "col_width": {
+               "@base": "50%",
+               "@tablet_portrait": "100%"
+              }
+             },
+             "children": [
+              {
+               "type": "pricing_table",
+               "props": {
+                "plan": "Starter",
+                "description": "Everything one location needs.",
+                "price": "29",
+                "period": "/month",
+                "features": [
+                 {
+                  "text": "Up to 3 staff",
+                  "included": true
+                 },
+                 {
+                  "text": "Online booking",
+                  "included": true
+                 },
+                 {
+                  "text": "Card payments",
+                  "included": true
+                 },
+                 {
+                  "text": "Custom domain",
+                  "included": false
+                 }
+                ],
+                "badge": "",
+                "highlighted": false,
+                "button_text": "Start free trial",
+                "button_style": "outline",
+                "height": "100%",
+                "excluded_strike": true
+               },
+               "children": [],
+               "id": "e9"
+              }
+             ],
+             "id": "e8"
+            },
+            {
+             "type": "column",
+             "props": {
+              "col_width": {
+               "@base": "50%",
+               "@tablet_portrait": "100%"
+              }
+             },
+             "children": [
+              {
+               "type": "pricing_table",
+               "props": {
+                "plan": "Growth",
+                "description": "For busy shops with several staff.",
+                "price": "59",
+                "period": "/month",
+                "features": [
+                 {
+                  "text": "Unlimited staff",
+                  "included": true
+                 },
+                 {
+                  "text": "Online booking",
+                  "included": true
+                 },
+                 {
+                  "text": "Card payments",
+                  "included": true
+                 },
+                 {
+                  "text": "Custom domain",
+                  "included": true
+                 }
+                ],
+                "badge": "Best value",
+                "highlighted": true,
+                "button_text": "Start free trial",
+                "button_style": "primary",
+                "height": "100%",
+                "excluded_strike": true,
+                "shadow": [
+                 {
+                  "x": 0,
+                  "y": 30,
+                  "blur": 60,
+                  "spread": -20,
+                  "color": "rgba(17, 20, 24, 0.30)"
+                 }
+                ]
+               },
+               "children": [],
+               "id": "e11"
+              }
+             ],
+             "id": "e10"
+            }
+           ],
+           "id": "e7"
+          }
+         ],
+         "id": "e6"
+        },
+        {
+         "type": "content_toggle_panel",
+         "props": {
+          "label": "Yearly, save 20%"
+         },
+         "children": [
+          {
+           "type": "columns",
+           "props": {
+            "gap": "24px",
+            "align_items": "stretch",
+            "max_width": "880px",
+            "align_self": "center",
+            "width": "100%",
+            "_label": "Plans"
+           },
+           "children": [
+            {
+             "type": "column",
+             "props": {
+              "col_width": {
+               "@base": "50%",
+               "@tablet_portrait": "100%"
+              }
+             },
+             "children": [
+              {
+               "type": "pricing_table",
+               "props": {
+                "plan": "Starter",
+                "description": "Everything one location needs.",
+                "price": "23",
+                "period": "/month, billed yearly",
+                "features": [
+                 {
+                  "text": "Up to 3 staff",
+                  "included": true
+                 },
+                 {
+                  "text": "Online booking",
+                  "included": true
+                 },
+                 {
+                  "text": "Card payments",
+                  "included": true
+                 },
+                 {
+                  "text": "Custom domain",
+                  "included": false
+                 }
+                ],
+                "badge": "",
+                "highlighted": false,
+                "button_text": "Start free trial",
+                "button_style": "outline",
+                "height": "100%",
+                "excluded_strike": true
+               },
+               "children": [],
+               "id": "e15"
+              }
+             ],
+             "id": "e14"
+            },
+            {
+             "type": "column",
+             "props": {
+              "col_width": {
+               "@base": "50%",
+               "@tablet_portrait": "100%"
+              }
+             },
+             "children": [
+              {
+               "type": "pricing_table",
+               "props": {
+                "plan": "Growth",
+                "description": "For busy shops with several staff.",
+                "price": "47",
+                "period": "/month, billed yearly",
+                "features": [
+                 {
+                  "text": "Unlimited staff",
+                  "included": true
+                 },
+                 {
+                  "text": "Online booking",
+                  "included": true
+                 },
+                 {
+                  "text": "Card payments",
+                  "included": true
+                 },
+                 {
+                  "text": "Custom domain",
+                  "included": true
+                 }
+                ],
+                "badge": "Best value",
+                "highlighted": true,
+                "button_text": "Start free trial",
+                "button_style": "primary",
+                "height": "100%",
+                "excluded_strike": true,
+                "shadow": [
+                 {
+                  "x": 0,
+                  "y": 30,
+                  "blur": 60,
+                  "spread": -20,
+                  "color": "rgba(17, 20, 24, 0.30)"
+                 }
+                ]
+               },
+               "children": [],
+               "id": "e17"
+              }
+             ],
+             "id": "e16"
+            }
+           ],
+           "id": "e13"
+          }
+         ],
+         "id": "e12"
+        }
+       ],
+       "id": "e5"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "pricing-comparison",
+  "title": "Plan comparison table",
+  "category": "Pricing",
+  "description": "A table comparing what each plan includes, with a short note and a button below.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": {
+       "@base": "40px",
+       "@phone_portrait": "28px"
+      },
+      "_label": "Pricing"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "gap": "16px",
+        "max_width": "720px",
+        "align_items": "center",
+        "text_align": "center",
+        "align_self": "center",
+        "_label": "Heading"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": "Compare plans",
+          "_classes": [
+           "hw-text-eyebrow"
+          ],
+          "_label": "Eyebrow"
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "heading",
+         "props": {
+          "text": "Everything in each plan, side by side",
+          "tag": "h2",
+          "text_wrap": "balance"
+         },
+         "children": [],
+         "id": "e4"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "table",
+       "props": {
+        "rows": "Feature | Solo | Team | Business\nPrice per month | $19 | $49 | $99\nStaff accounts | 1 | Up to 10 | Unlimited\nLocations | 1 | 1 | Up to 5\nOnline booking | ✓ | ✓ | ✓\nText reminders | – | ✓ | ✓\nCard payments | ✓ | ✓ | ✓\nReports | Basic | Full | Full\nSupport | Email | Email and chat | Phone, email and chat",
+        "cell_align": "center",
+        "striped": false,
+        "max_width": "960px",
+        "align_self": "center",
+        "width": "100%",
+        "cell_padding": {
+         "top": "16px",
+         "right": "20px",
+         "bottom": "16px",
+         "left": "20px"
+        },
+        "header_background": "var(--hw-color-primary)",
+        "header_typography": {
+         "weight": "700",
+         "color": "#ffffff"
+        },
+        "cell_typography": {
+         "size": "15px"
+        },
+        "radius": {
+         "tl": "14px",
+         "tr": "14px",
+         "br": "14px",
+         "bl": "14px"
+        },
+        "overflow": "hidden",
+        "border": {
+         "top": "1px",
+         "right": "1px",
+         "bottom": "1px",
+         "left": "1px",
+         "style": "solid",
+         "color": "var(--hw-color-border)"
+        },
+        "min_table_width": "560px"
+       },
+       "children": [],
+       "id": "e5"
+      },
+      {
+       "type": "div",
+       "props": {
+        "align_items": "center",
+        "gap": "16px",
+        "align_self": "center",
+        "text_align": "center",
+        "_label": "Note"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": "Need more than five locations? We offer custom plans.",
+          "_classes": [
+           "hw-text-small"
+          ],
+          "typography": {
+           "color": "var(--hw-color-muted)"
+          },
+          "align": "center"
+         },
+         "children": [],
+         "id": "e7"
+        },
+        {
+         "type": "button",
+         "props": {
+          "text": "Contact sales",
+          "link": {
+           "type": "url",
+           "url": "#"
+          },
+          "style": "outline"
+         },
+         "children": [],
+         "id": "e8"
+        }
+       ],
+       "id": "e6"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ }
+]

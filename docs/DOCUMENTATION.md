@@ -78,11 +78,100 @@ TS Pro has a built-in [MCP](https://modelcontextprotocol.io) server, so an AI ag
 
 - **Address:** `https://<your site>/tspro/mcp`, Streamable HTTP. The agent sends its token as `Authorization: Bearer <token>`. The Agent access screen shows the `claude mcp add` command and a JSON block for other agents when a token is made.
 - **Tokens** belong to the admin who makes them and act as that admin. Access is read only, read and change, or read, change and delete. Only a hash is stored; the token is shown once. A token stops working when it is revoked, when the server is turned off, or when its admin is no longer an admin.
-- **How changes are made.** An agent reads a Web Frontend screen's forms and saves one with some fields changed. The save is posted to the admin's own route inside the app, so it is validated, stored and redirected exactly as a click would be, and shows on that screen at once. Drag-and-drop and toggle requests (menu order, mega menu blocks, themes, layouts, page status and revisions, popups, form switches, icons) go through the same routes. New page and popup blocks are checked against the block editor's types and given the editor's default fields.
+- **How changes are made.** An agent reads a Web Frontend screen's forms and saves one with some fields changed. The save is posted to the admin's own route inside the app, so it is validated, stored and redirected exactly as a click would be, and shows on that screen at once. Drag-and-drop and toggle requests (menu order, mega menus, themes, layouts, page status and revisions, popups, form switches, icons) go through the same routes. New page and popup blocks are checked against the block editor's types and given the editor's default fields.
 - **Review.** Each change is in the activity log under the admin's name with the token's label, on the Agent access screen and in Watchtower's user log. Page saves are kept in the page's History; an agent can save a published page as a draft for someone to publish.
 - **Limits.** Agents reach only `/tspro/frontend`. They cannot read form submissions, make tokens, turn the module off, or change one admin's own preferences.
 
 Tools: `list_screens`, `read_screen`, `submit_form`, `list_actions`, `call_action`, `block_reference`, `view_public_page`, `recent_changes`.
+
+## The page builder
+
+Pages and popups are made in the builder (**Open builder** on their edit
+screens), and so, optionally, are the site's header and footer. It opens full screen over the edit screen and saves through it,
+so drafts, publishing and History work as before.
+
+- **Where it came from.** The builder is Hyprweb's (a Vue app,
+  `app/static/builder/`, with its element framework in `app/builder/`). Its
+  own elements render with the same templates in the browser (Nunjucks) and
+  on the server (Jinja2), so an edit shows at once.
+- **TS Pro's blocks are elements too** (`ts_paragraph`, `ts_container`,
+  `ts_hero`...; `app/builder/ts_schema.py`). Each keeps its block's fields
+  under their own names and renders through the page's macros
+  (`templates/frontend/_pp_blocks.html`, `_blocks.html` for popups), so a
+  page made before the builder looks exactly as it did.
+- **Heading, Text, Image, Button, Icon, Video and Lottie** are the
+  builder's own elements of those names. A block of one of these types
+  converts to it when the page loads (`app/builder/theme_convert.py`), and
+  the element draws the block's markup and classes, so the site theme
+  styles it as before.
+- **Container, Divider, List, FAQ, Alert and Code Block** are what
+  Container, Divider, List, FAQ, Callout and Code blocks load as
+  (`app/builder/merged.py`; Hyprweb's Div, Fancy Divider, Basic List and
+  Frequently Asked Questions, renamed). Each has a **Style** choice:
+  **Site** keeps the block's fields and draws the block's markup,
+  **Custom** shows the element's own controls. New ones start on Site. Code Block's choices are **Show code** (the snippet as
+  text) and **Run code** (HTML, CSS and JavaScript added to the page).
+- **Dark-mode colors.** A color may carry a dark-mode twin (`{"value",
+  "dark", "dark_mode"}`), set in the color input as Same, Auto or Custom;
+  the compiled CSS gives it a rule of its own under
+  `html[data-theme="dark"]`. The color input also offers the site's design
+  colors, written as their `var(--fe-...)` variables.
+- **Stored shape.** `blocks_json` holds either the old list of sections or
+  the builder's tree; both render the same (`app/builder/legacy.py`). The
+  edit form and the MCP tools see the list, where the builder's own
+  elements appear as `hw:<type>` blocks; the builder saves the tree. A tree
+  can't be read by a TS Pro older than the one that wrote it.
+- **Devices.** Desktop, Tablet (1024px and narrower) and Phone (720px and
+  narrower), as before. A TS Pro block's per-device values are stored as
+  they always were (`data.responsive`, the phone-only fields).
+- **The site's header and footer** open in the builder from **Open
+  builder** on the Header and Footer screens, as a page does. The builder starts from an exact copy of the theme's header or the
+  chosen footer layout, built from elements for their parts
+  (`app/builder/elements/site_parts.py`: site header, header row, logo,
+  menu, menu button, utility bar; the footer's groups and its twelve parts).
+  Each part draws with the same macro the theme's template draws it with
+  (`templates/frontend/headers/_parts.html`, `footers/_parts.html`), so a
+  saved copy looks exactly like the original. What the parts hold (the
+  menu, links, social icons, copyright) is still set on the Header and
+  Footer screens. The tree is stored in `SiteSetting.frontend_header_tree_json`
+  and `frontend_footer_tree_json`, used while `frontend_header_builder` or
+  `frontend_footer_builder` is on (`app/builder/site_convert.py`). **Use the
+  theme's header** (**Use a layout**) switches back and keeps the tree;
+  **Start over** deletes it. Nothing changes on an install until an admin
+  saves in the builder. The header's and footer's builders also offer
+  Hyprweb's Menu Builder (a menu of its own, with dropdowns and a phone
+  menu) and Header Builder (a sticky, overlay or hide-on-scroll band);
+  pages and popups don't. A header made in the builder keeps its arrangement
+  when the theme changes: Classic draws the utility bar above the header,
+  the other themes inside it.
+- **A menu item's mega menu** is made in the builder too: on the Header
+  screen, **Edit the mega menu** on an item, then **Open builder**, or
+  from the header's builder: select the Site menu and click **Edit** beside
+  a mega menu; **Exit** returns to the header. The preview and the builder
+  keep the panel open, after it opens with the site's animation. The builder
+  draws the panel in place
+  and offers its columns and blocks (`app/builder/elements/megamenu_parts.py`:
+  column, link, title, button, section, search, sign-in), each drawn with
+  the theme's mega menu template's own macros (`mm_col`, `mm_block` in
+  `templates/frontend/megamenus/`), beside any other element. A mega menu
+  made before starts as an exact copy of its columns (the first three, as
+  the panel showed). The tree is stored in `FrontendNavItem.megamenu_tree_json`
+  and drawn from then on (`app/builder/megamenu.py`); **Start over**
+  deletes it and the panel shows its old columns again. Colors, corners and
+  text sizes stay in Design > Mega menu.
+- **The canvas moves as the site does.** Entrance animations, counters,
+  sliders, marquees, background videos and slideshows, the hero's and
+  footer's particle and gradient backgrounds and the mega menu's opening all
+  run in the builder (`HW.builder` stops only clicks, key presses, popups,
+  forms and the lightbox; `window.tspBuilderCanvasRefresh` in
+  `frontend/base.html` starts the backgrounds of a redrawn element). An
+  entrance animation plays again only when its settings change, and a
+  slider pauses under the pointer and doesn't loop so its slides can be
+  selected. **Preview** shows the rest.
+- **Pages without the builder's own elements** get no extra CSS or script;
+  pages with them get their compiled CSS in the head and, when an element
+  needs it, the builder's stylesheet and runtime (`/_builder/runtime.*`),
+  scoped to those elements so the theme is untouched.
 
 ## Local development
 
@@ -124,6 +213,8 @@ app/
   mail.py          # SMTP send helper
   models.py        # SQLAlchemy models (Meeting, Library, Reading, User, ZoomAccount, ...)
   routes.py        # main blueprint: nearly all feature routes
+  builder/         # the page builder's elements, renderer and CSS compiler
+  builder_routes.py  # the builder screen, its canvas and what it asks the server for
   static/          # CSS, JS, images, login_fx engine
   templates/       # Jinja templates (base + per-feature)
 scripts/           # one-off WP / Zoom import utilities

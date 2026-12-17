@@ -1,0 +1,81 @@
+{#- TS Pro's Image block's styles, from Breakdance's image settings. The figure takes the
+    alignment and the width (which the picture fills) or the maximum width; an SVG fills its
+    figure. Corners ride --img-radius (the site theme halves them on phones), as the block's did. -#}
+{% set i = design.image %}
+{% set c = content.image %}
+{% set src = ((c.url or '') if c.from == 'url' else ((c.media.url if c.media is mapping else c.media) or ''))|lower %}
+{% set svg = src.split('?')[0].split('#')[0].endswith('.svg') %}
+{% set r = design.borders.radius if design.borders else none %}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+{% if i.align == 'left' %}
+text-align: left;
+margin-left: 0;
+margin-right: auto;
+{% elif i.align == 'right' %}
+text-align: right;
+margin-left: auto;
+margin-right: 0;
+{% elif i.align == 'center' %}
+text-align: center;
+margin-left: auto;
+margin-right: auto;
+{% endif %}
+{% if i.width %}
+width: {{ unit(i.width) }};
+max-width: 100%;
+{% else %}
+max-width: {{ unit(i.max_width) }};
+{% if svg %}
+width: {{ unit(i.max_width) or '100%' }};
+{% endif %}
+{% endif %}
+}
+%%SELECTOR%% img {
+max-width: 100%;
+{% if i.width or svg %}
+width: 100%;
+height: auto;
+{% endif %}
+{% if i.height %}
+height: {{ unit(i.height) }};
+{% endif %}
+{% if i.height or i.aspect_ratio %}
+object-fit: {{ i.object_fit }};
+object-position: {{ focus(i.object_position) }};
+{% endif %}
+{% if i.aspect_ratio == 'custom' %}
+{% if i.custom_ratio and i.custom_ratio.width and i.custom_ratio.height %}
+aspect-ratio: {{ i.custom_ratio.width }} / {{ i.custom_ratio.height }};
+{% endif %}
+{% elif i.aspect_ratio %}
+aspect-ratio: {{ i.aspect_ratio }};
+{% endif %}
+{% if design.borders %}
+{{ css.border(design.borders.border) }}
+{% if r is mapping and not r.all %}
+{{ css.radius(r) }}
+{% elif r is mapping %}
+--img-radius: {{ unit(r.all) }};
+{% elif r %}
+--img-radius: {{ unit(r) }};
+{% endif %}
+{{ css.shadow(design.borders.shadow) }}
+{% endif %}
+{{ macros.filtersSection(design.effects.filters) }}
+{% if design.effects %}
+opacity: {{ design.effects.opacity }};
+mix-blend-mode: {{ design.effects.blend_mode }};
+transition-duration: {{ unit(design.effects.transition_duration, 'ms') }};
+{% endif %}
+}
+%%SELECTOR%% img:hover {
+{% if design.effects %}
+opacity: {{ design.effects.opacity_hover }};
+{% endif %}
+{{ macros.filtersSectionHover(design.effects.filters) }}
+}
+%%SELECTOR%% figcaption {
+color: {{ color(design.caption.color) }};
+font-size: {{ unit(design.caption.size) }};
+}

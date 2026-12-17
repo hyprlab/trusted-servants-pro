@@ -1,0 +1,11 @@
+<div {{ attrs() }}>
+{%- for box in (content.content.icon_boxes if content.content and content.content.icon_boxes|length else []) -%}
+<div class="hw-icon-boxes__box">
+<div class="hw-icon-boxes__icon-wrapper"><div class="hw-icon-boxes__icon">{{ icon(box.icon) }}</div></div>
+<div class="hw-icon-boxes__content">
+<div class="hw-icon-boxes__title" data-hw-edit="content.content.icon_boxes.{{ loop.index0 }}.title">{{ rich(box.title) }}</div>
+<div class="hw-icon-boxes__text" data-hw-edit="content.content.icon_boxes.{{ loop.index0 }}.text">{{ rich(box.text) }}</div>
+</div>
+</div>
+{%- endfor -%}
+</div>

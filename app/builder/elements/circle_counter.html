@@ -1,0 +1,21 @@
+{%- set c = content.counter or {} -%}
+{%- set sz = design.size or {} -%}
+{%- set st = design.style or {} -%}
+{%- set val = c.value if (c.value is number or c.value) else 75 -%}
+{%- set outside = st.value_position == 'outside' -%}
+{%- set label -%}
+<span class="hw-circle-counter__prefix">{{ c.prefix }}</span>
+<span class="hw-circle-counter__value">{{ val }}</span>
+<span class="hw-circle-counter__suffix">{{ c.suffix }}</span>
+{%- endset -%}
+<div {{ attrs() }} data-value="{{ val }}" data-max="{{ c.max_value if (c.max_value is number or c.max_value) else 100 }}" data-size="{{ sz.size or 240 }}" data-padding="{{ sz.padding if (sz.padding is number or sz.padding) else 10 }}" data-bar="{{ sz.progress_bar or 20 }}" data-bg-bar="{{ sz.background_bar or 10 }}" data-cap="{{ st.line_cap or 'round' }}" data-background="{{ st.background or 'transparent' }}" data-bg-bar-color="{{ st.background_bar or '#efefef' }}" data-bar-style="{{ st.bar_style or 'gradient' }}" data-start="{{ st.gradient.start or '#5137c3' }}" data-end="{{ st.gradient.end or '#D207C7FF' }}" data-color="{{ st.color.progress_bar or '#5137c3' }}">
+<div class="hw-circle-counter__wrap">
+<canvas class="hw-circle-counter__canvas"></canvas>
+{%- if not outside %}
+<div class="hw-circle-counter__label">{{ label|safe }}</div>
+{%- endif %}
+</div>
+{%- if outside %}
+<div class="hw-circle-counter__label hw-circle-counter__label--outside">{{ label|safe }}</div>
+{%- endif %}
+</div>

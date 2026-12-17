@@ -2,7 +2,7 @@
 {% from "_help_chip.html" import chip, hrow %}
 {% block title %}Watchtower · Access{% endblock %}
 {% block heading %}Watchtower{% endblock %}
-{% block heading_help %}Admin activity, login sessions, failed-login analytics, and the IP blocklist — everything signed-in users do plus the security signals around it.{% endblock %}
+{% block heading_help %}{% include "watchtower/_heading_help.html" %}{% endblock %}
 {% block content %}
 {% from "watchtower/_ip_cell.html" import ip_cell %}
 {% include "watchtower/_tabs.html" %}

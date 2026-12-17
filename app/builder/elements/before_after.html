@@ -1,0 +1,22 @@
+{%- set c = content.content -%}
+{%- set s = design.settings -%}
+{%- set orientation = 'vertical' if s.vertical_mode else 'horizontal' -%}
+{%- set p0 = ((s.initial_position if s.initial_position or s.initial_position == 0 else 0.4)|float(0.4) * 100)|round|int -%}
+{%- set pos = 0 if p0 < 0 else (100 if p0 > 100 else p0) -%}
+{%- set before = img(c.before) -%}
+{%- set after = img(c.after) -%}
+{%- set opts = {"hover": s.start_on_hover and true or false, "auto": s.auto_animation and true or false, "speed": s.animation_speed or 5} -%}
+<div {{ attrs() }} data-orientation="{{ orientation }}" data-hw-compare="{{ json(opts) }}" style="--hw-ba-pos:{{ pos }}%">
+<div class="hw-before-after__wrapper hw-before-after__wrapper--{{ orientation }} hw-before-after__wrapper--separator-{{ 'hidden' if design.separator.hide else 'visible' }} hw-before-after__wrapper--labels-{{ 'hidden' if design.labels.hide else 'visible' }}">
+{%- if before and after %}
+<img class="hw-before-after__after" src="{{ after }}" alt="{{ alt(c.after) }}"{% if c.after.width and c.after.height %} width="{{ c.after.width }}" height="{{ c.after.height }}"{% endif %} loading="lazy" decoding="async" draggable="false">
+<div class="hw-before-after__before"><img src="{{ before }}" alt="{{ alt(c.before) }}" loading="lazy" decoding="async" draggable="false"></div>
+<div class="hw-before-after__label label-before">{{ c.labels.before or 'Before' }}</div>
+<div class="hw-before-after__label label-after">{{ c.labels.after or 'After' }}</div>
+<div class="hw-before-after__dragger" aria-hidden="true"><div class="hw-before-after__arrow"></div><div class="hw-before-after__arrow"></div></div>
+<input class="hw-before-after__range" type="range" min="0" max="100" step="1" value="{{ pos }}" aria-label="How much of the before image to show"{% if orientation == 'vertical' %} aria-orientation="vertical"{% endif %}>
+{%- elif ctx.builder %}
+<span class="hw-placeholder">Choose a before and an after image</span>
+{%- endif %}
+</div>
+</div>

@@ -1,0 +1,10 @@
+/* Blockquote: Breakdance's base layout. Its background, padding, border and type are the
+   element's settings (with Breakdance's look as their defaults). */
+.hw-blockquote { max-width: 100%; text-align: left; display: flex; flex-direction: column; justify-content: center; }
+.hw-blockquote p { margin: 0; }
+.hw-blockquote cite { display: inline-block; width: 100%; }
+.hw-blockquote__icon { display: inline-flex; font-size: 1.2em; }
+.hw-blockquote__icon > .hw-ico { width: 1em; height: 1em; }
+.hw-blockquote__above { line-height: 0; text-align: inherit; }
+.hw-blockquote__inline .hw-blockquote__icon { margin-right: 14px; }
+.hw-blockquote__above .hw-blockquote__icon { margin-right: 0; margin-bottom: 10px; }

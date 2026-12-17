@@ -1,0 +1,59 @@
+{#- The menu's shared markup (Breakdance's menu.twig): a dropdown's toggle
+    and panel, and its columns of links. Import it with the template's
+    names: {% import "_menu.html" as mm with context %}. ``is_current`` is
+    given by the server on the public page (elements/_menu.py), never in
+    the builder. -#}
+
+{% macro dropdownLink(l) %}
+{%- set href = link(l.url) -%}
+<li class="hw-nav-dropdown-item{% if is_current and is_current(l.url) %} hw-nav-dropdown-item--active{% endif %}">
+<a class="hw-nav-dropdown-link"{% if href %}{{ link_attrs(l.url) }}{% else %} href="#"{% endif %}>
+{%- if l.icon_or_image == 'icon' and l.icon and (l.icon.svg or l.icon.url) -%}
+<span class="hw-nav-dropdown-link__icon">{{ icon(l.icon) }}</span>
+{%- elif l.icon_or_image == 'image' and l.image and l.image.url -%}
+<span class="hw-nav-dropdown-link__icon"><img src="{{ img(l.image) }}" width="30" alt="{{ alt(l.image) }}"></span>
+{%- endif -%}
+<span class="hw-nav-dropdown-link__label">
+{%- if l.text %}<span class="hw-nav-dropdown-link__text">{{ l.text }}</span>{% endif -%}
+{%- if l.description %}<span class="hw-nav-dropdown-link__description">{{ l.description }}</span>{% endif -%}
+</span></a></li>
+{% endmacro %}
+
+{% macro section(columns, theme) %}
+<div class="hw-nav-dropdown-section{% if theme %} hw-nav-dropdown-section--{{ theme }}{% endif %}">
+<div class="hw-nav-dropdown-columns">
+{% for column in columns %}
+<div class="hw-nav-dropdown-column{% if column.title %} hw-nav-dropdown-column--collapsible{% endif %}">
+{% if column.title %}<span class="hw-nav-dropdown-column__title" role="heading" aria-level="3">{{ column.title }}</span>{% endif %}
+<ul class="hw-nav-dropdown-links">
+{% for l in column.links %}{{ dropdownLink(l) }}{% endfor %}
+</ul>
+</div>
+{% endfor %}
+</div>
+</div>
+{% endmacro %}
+
+{#- A dropdown's toggle and the start of its panel; dropdownEnd closes it.
+    A toggle with a link is a link, else a button. -#}
+{% macro dropdownStart(custom, lnk, text, id, editable) %}
+{%- set href = link(lnk) -%}
+<div class="hw-nav-dropdown{% if custom %} hw-nav-dropdown--custom{% endif %}{% if href %} hw-nav-dropdown--with-link{% endif %}">
+<div class="hw-nav-dropdown-toggle">
+{% if href %}
+<a class="hw-nav-link"{{ link_attrs(lnk) }} aria-expanded="false" aria-controls="{{ id }}">{{ text }}</a>
+{% else %}
+<button class="hw-nav-link" type="button" aria-expanded="false" aria-controls="{{ id }}">{{ text }}</button>
+{% endif %}
+<button class="hw-nav-link-arrow" type="button" aria-expanded="false" aria-controls="{{ id }}" aria-label="{{ text }} Submenu"></button>
+</div>
+<div class="hw-nav-dropdown-floater" aria-hidden="true" id="{{ id }}">
+<div class="hw-nav-dropdown-body">
+{% endmacro %}
+
+{% macro dropdownEnd() %}
+</div>
+<span class="hw-nav-dropdown-caret"></span>
+</div>
+</div>
+{% endmacro %}

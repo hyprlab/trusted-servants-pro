@@ -1,0 +1,998 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "type",
+      "label": "Type",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "single",
+        "label": "Single"
+       },
+       {
+        "value": "multiple",
+        "label": "Multiple"
+       }
+      ]
+     },
+     {
+      "key": "images",
+      "label": "Images",
+      "type": "repeater",
+      "layout": "vertical",
+      "if": [
+       [
+        {
+         "path": "content.content.type",
+         "op": "not_equals",
+         "value": "multiple"
+        }
+       ]
+      ],
+      "default_title": "Image / Video",
+      "button_name": "Add media",
+      "fields": [
+       {
+        "key": "type",
+        "label": "Type",
+        "type": "buttonbar",
+        "layout": "vertical",
+        "options": [
+         {
+          "value": "image",
+          "label": "Image",
+          "icon": "ImageIcon"
+         },
+         {
+          "value": "video",
+          "label": "Video",
+          "icon": "VideoIcon"
+         }
+        ]
+       },
+       {
+        "key": "image",
+        "label": "Image",
+        "type": "media",
+        "layout": "vertical",
+        "if": [
+         [
+          {
+           "path": "%%CURRENTPATH%%.type",
+           "op": "equals",
+           "value": "image"
+          }
+         ]
+        ],
+        "dynamic": "image_url"
+       },
+       {
+        "key": "video",
+        "label": "Video",
+        "type": "video",
+        "layout": "vertical",
+        "if": {
+         "path": "%%CURRENTPATH%%.type",
+         "op": "equals",
+         "value": "video"
+        },
+        "dynamic": "video"
+       },
+       {
+        "key": "caption",
+        "label": "Caption",
+        "type": "text",
+        "layout": "vertical",
+        "dynamic": "string"
+       },
+       {
+        "key": "custom_url",
+        "label": "Custom URL",
+        "type": "url",
+        "layout": "vertical",
+        "if": {
+         "path": "content.content.link",
+         "op": "equals",
+         "value": "custom_url"
+        },
+        "dynamic": "string"
+       }
+      ],
+      "dynamic": "gallery"
+     },
+     {
+      "key": "galleries",
+      "label": "Galleries",
+      "type": "repeater",
+      "layout": "vertical",
+      "if": {
+       "path": "content.content.type",
+       "op": "equals",
+       "value": "multiple"
+      },
+      "item_label": "{title}",
+      "default_title": "Gallery",
+      "button_name": "Add Gallery",
+      "fields": [
+       {
+        "key": "title",
+        "label": "Title",
+        "type": "text",
+        "layout": "vertical",
+        "dynamic": "string"
+       },
+       {
+        "key": "images",
+        "label": "Images",
+        "type": "repeater",
+        "layout": "vertical",
+        "default_title": "Image / Video",
+        "button_name": "Add media",
+        "fields": [
+         {
+          "key": "type",
+          "label": "Type",
+          "type": "buttonbar",
+          "layout": "vertical",
+          "options": [
+           {
+            "value": "image",
+            "label": "Image",
+            "icon": "ImageIcon"
+           },
+           {
+            "value": "video",
+            "label": "Video",
+            "icon": "VideoIcon"
+           }
+          ]
+         },
+         {
+          "key": "image",
+          "label": "Image",
+          "type": "media",
+          "layout": "vertical",
+          "if": [
+           [
+            {
+             "path": "%%CURRENTPATH%%.type",
+             "op": "equals",
+             "value": "image"
+            }
+           ]
+          ],
+          "dynamic": "image_url"
+         },
+         {
+          "key": "video",
+          "label": "Video",
+          "type": "video",
+          "layout": "vertical",
+          "if": {
+           "path": "%%CURRENTPATH%%.type",
+           "op": "equals",
+           "value": "video"
+          },
+          "dynamic": "video"
+         },
+         {
+          "key": "caption",
+          "label": "Caption",
+          "type": "text",
+          "layout": "vertical",
+          "dynamic": "string"
+         },
+         {
+          "key": "custom_url",
+          "label": "Custom URL",
+          "type": "url",
+          "layout": "vertical",
+          "if": {
+           "path": "content.content.link",
+           "op": "equals",
+           "value": "custom_url"
+          },
+          "dynamic": "string"
+         }
+        ],
+        "dynamic": "gallery"
+       },
+       {
+        "key": "icon",
+        "label": "Icon",
+        "type": "icon",
+        "layout": "vertical"
+       }
+      ]
+     },
+     {
+      "key": "filter_bar",
+      "label": "Filter Bar",
+      "type": "section",
+      "ui": "popout",
+      "layout": "vertical",
+      "if": {
+       "path": "content.content.type",
+       "op": "equals",
+       "value": "multiple"
+      },
+      "children": [
+       {
+        "key": "all_filter",
+        "label": "All Filter",
+        "type": "toggle",
+        "layout": "inline"
+       },
+       {
+        "key": "all_label",
+        "label": "All Label",
+        "type": "text",
+        "layout": "inline",
+        "if": {
+         "path": "content.content.filter_bar.all_filter",
+         "op": "set"
+        }
+       }
+      ]
+     },
+     {
+      "key": "link",
+      "label": "Link",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "none",
+        "label": "None"
+       },
+       {
+        "value": "lightbox",
+        "label": "Lightbox"
+       },
+       {
+        "value": "custom_url",
+        "label": "Custom URL"
+       },
+       {
+        "value": "media_file",
+        "label": "Media File"
+       }
+      ]
+     },
+     {
+      "key": "new_tab",
+      "label": "New Tab",
+      "type": "toggle",
+      "layout": "inline",
+      "if": [
+       [
+        {
+         "path": "content.content.link",
+         "op": "equals",
+         "value": "custom_url"
+        }
+       ]
+      ]
+     },
+     {
+      "key": "image_size",
+      "label": "Image Size",
+      "type": "media_size",
+      "layout": "inline"
+     },
+     {
+      "key": "lazy_load",
+      "label": "Lazy Load",
+      "type": "toggle",
+      "layout": "inline"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "layout",
+    "label": "Layout",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 1120,
+      "step": 10
+     },
+     {
+      "key": "type",
+      "label": "Type",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "grid",
+        "label": "Grid"
+       },
+       {
+        "value": "masonry",
+        "label": "Masonry"
+       },
+       {
+        "value": "justified",
+        "label": "Justified"
+       },
+       {
+        "value": "slider",
+        "label": "Slider"
+       }
+      ]
+     },
+     {
+      "key": "row_height",
+      "label": "Row Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": [
+       [
+        {
+         "path": "design.layout.type",
+         "op": "equals",
+         "value": "justified"
+        }
+       ]
+      ],
+      "min": 100,
+      "max": 500,
+      "step": 1
+     },
+     {
+      "key": "aspect_ratio",
+      "label": "Aspect Ratio",
+      "type": "select",
+      "layout": "inline",
+      "if": {
+       "path": "design.layout.type",
+       "op": "equals",
+       "value": "grid"
+      },
+      "options": [
+       {
+        "value": "100%",
+        "label": "1:1"
+       },
+       {
+        "value": "66.67%",
+        "label": "3:2"
+       },
+       {
+        "value": "75%",
+        "label": "4:3"
+       },
+       {
+        "value": "56.25%",
+        "label": "16:9"
+       },
+       {
+        "value": "42.85%",
+        "label": "21:9"
+       },
+       {
+        "value": "custom",
+        "label": "Custom"
+       }
+      ]
+     },
+     {
+      "key": "custom_height",
+      "label": "Custom Height",
+      "type": "unit",
+      "layout": "inline",
+      "if": {
+       "path": "design.layout.aspect_ratio",
+       "op": "equals",
+       "value": "custom"
+      },
+      "min": 100,
+      "max": 500,
+      "step": 1
+     },
+     {
+      "key": "columns",
+      "label": "Columns",
+      "type": "number",
+      "layout": "inline",
+      "responsive": true,
+      "if": {
+       "path": "design.layout.type",
+       "op": "in",
+       "value": [
+        "grid",
+        "masonry"
+       ]
+      },
+      "min": 1,
+      "max": 10,
+      "step": 1
+     },
+     {
+      "key": "gap",
+      "label": "Gap",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": {
+       "path": "design.layout.type",
+       "op": "not_equals",
+       "value": "slider"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default_unit": "px"
+     },
+     {
+      "key": "vertical_at",
+      "label": "Vertical At",
+      "type": "breakpoint",
+      "layout": "inline",
+      "if": [
+       [
+        {
+         "path": "design.layout.type",
+         "op": "not_equals",
+         "value": "slider"
+        }
+       ]
+      ]
+     },
+     {
+      "key": "slider",
+      "label": "Slider",
+      "type": "section",
+      "ui": "popout",
+      "if": {
+       "path": "design.layout.type",
+       "op": "equals",
+       "value": "slider"
+      },
+      "preset": "AtomV1SwiperSettings"
+     },
+     {
+      "key": "slider_images",
+      "label": "Slider Images",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "if": {
+       "path": "design.layout.type",
+       "op": "equals",
+       "value": "slider"
+      },
+      "children": [
+       {
+        "key": "aspect_ratio",
+        "label": "Aspect Ratio",
+        "type": "select",
+        "layout": "inline",
+        "options": [
+         {
+          "value": "100%",
+          "label": "1:1"
+         },
+         {
+          "value": "66.67%",
+          "label": "3:2"
+         },
+         {
+          "value": "75%",
+          "label": "4:3"
+         },
+         {
+          "value": "56.25%",
+          "label": "16:9"
+         },
+         {
+          "value": "42.85%",
+          "label": "21:9"
+         },
+         {
+          "value": "0",
+          "label": "Custom"
+         }
+        ]
+       },
+       {
+        "key": "vertical_align",
+        "label": "Vertical Align",
+        "type": "buttonbar",
+        "layout": "inline",
+        "if": {
+         "path": "design.layout.slider_images.aspect_ratio",
+         "op": "equals",
+         "value": "0"
+        },
+        "options": [
+         {
+          "value": "flex-start",
+          "label": "fTop",
+          "icon": "FlexAlignTopIcon"
+         },
+         {
+          "value": "center",
+          "label": "center",
+          "icon": "FlexAlignCenterVerticalIcon"
+         },
+         {
+          "value": "flex-end",
+          "label": "Bottom",
+          "icon": "FlexAlignBottomIcon"
+         }
+        ]
+       },
+       {
+        "key": "width",
+        "label": "Width",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true,
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "units": [
+         "%",
+         "px"
+        ],
+        "default_unit": "%"
+       },
+       {
+        "key": "height",
+        "label": "Height",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true,
+        "if": {
+         "path": "design.layout.slider_images.aspect_ratio",
+         "op": "equals",
+         "value": "0"
+        },
+        "min": 10,
+        "max": 800,
+        "step": 1,
+        "units": [
+         "px",
+         "%"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "images",
+    "label": "Images",
+    "type": "section",
+    "children": [
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline",
+      "hover": true,
+      "gradient": true
+     },
+     {
+      "key": "opacity",
+      "label": "Opacity",
+      "type": "number",
+      "layout": "inline",
+      "hover": true,
+      "min": 0,
+      "max": 1,
+      "step": 0.1
+     },
+     {
+      "key": "filters",
+      "label": "Filters",
+      "type": "section",
+      "ui": "popout",
+      "preset": "filter"
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     },
+     {
+      "key": "shadow",
+      "label": "Shadow",
+      "type": "shadow",
+      "layout": "vertical",
+      "hover": true,
+      "if": {
+       "path": "design.layout.type",
+       "op": "not_equals",
+       "value": "slider"
+      }
+     },
+     {
+      "key": "hover_animation",
+      "label": "Hover Animation",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "zoom-in",
+        "label": "Zoom In"
+       },
+       {
+        "value": "zoom-out",
+        "label": "Zoom Out"
+       },
+       {
+        "value": "slide-up",
+        "label": "Slide Up"
+       },
+       {
+        "value": "slide-bottom",
+        "label": "Slide Bottom"
+       },
+       {
+        "value": "slide-left",
+        "label": "Slide Left"
+       },
+       {
+        "value": "slide-right",
+        "label": "Slide Right"
+       }
+      ]
+     },
+     {
+      "key": "duration",
+      "label": "Duration",
+      "type": "unit",
+      "layout": "inline",
+      "units": [
+       "ms",
+       "s"
+      ],
+      "default_unit": "ms"
+     }
+    ]
+   },
+   {
+    "key": "captions",
+    "label": "Captions",
+    "type": "section",
+    "children": [
+     {
+      "key": "show_captions",
+      "label": "Show Captions",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "never",
+        "label": "Never"
+       },
+       {
+        "value": "always",
+        "label": "Always"
+       },
+       {
+        "value": "on_hover",
+        "label": "On Hover"
+       }
+      ]
+     },
+     {
+      "key": "animation",
+      "label": "Animation",
+      "type": "select",
+      "layout": "inline",
+      "if": {
+       "path": "design.captions.show_captions",
+       "op": "equals",
+       "value": "on_hover"
+      },
+      "options": [
+       {
+        "value": "fade",
+        "label": "Fade"
+       },
+       {
+        "value": "zoom-in",
+        "label": "Zoom In"
+       },
+       {
+        "value": "zoom-out",
+        "label": "Zoom Out"
+       },
+       {
+        "value": "slide-up",
+        "label": "Slide Up"
+       },
+       {
+        "value": "slide-down",
+        "label": "Slide Down"
+       },
+       {
+        "value": "slide-left",
+        "label": "Slide Left"
+       },
+       {
+        "value": "slide-right",
+        "label": "Slide Right"
+       }
+      ]
+     },
+     {
+      "key": "duration",
+      "label": "Duration",
+      "type": "unit",
+      "layout": "inline",
+      "if": {
+       "path": "design.captions.show_captions",
+       "op": "equals",
+       "value": "on_hover"
+      },
+      "units": [
+       "ms",
+       "s"
+      ]
+     },
+     {
+      "key": "position",
+      "label": "Position",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "top",
+        "label": "Top"
+       },
+       {
+        "value": "bottom",
+        "label": "Bottom"
+       },
+       {
+        "value": "stretch",
+        "label": "Stretch"
+       }
+      ]
+     },
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline",
+      "gradient": true
+     },
+     {
+      "key": "typography",
+      "label": "Typography",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography"
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_padding_all"
+     },
+     {
+      "key": "hide_below",
+      "label": "Hide below",
+      "type": "breakpoint",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "lightbox",
+    "label": "Lightbox",
+    "type": "section",
+    "ui": "popout",
+    "preset": "lightbox_design"
+   },
+   {
+    "key": "filter_bar",
+    "label": "Filter Bar",
+    "type": "section",
+    "ui": "popout",
+    "if": [
+     [
+      {
+       "path": "content.content.type",
+       "op": "equals",
+       "value": "multiple"
+      }
+     ]
+    ],
+    "preset": "tabs_design"
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "container",
+      "label": "Container",
+      "type": "section",
+      "ui": "popout",
+      "if": [
+       [
+        {
+         "path": "design.spacing.container",
+         "op": "set"
+        },
+        {
+         "path": "design.spacing.margin_top",
+         "op": "unset"
+        }
+       ],
+       [
+        {
+         "path": "design.spacing.container",
+         "op": "set"
+        },
+        {
+         "path": "design.spacing.container.margin_bottom",
+         "op": "unset"
+        }
+       ]
+      ],
+      "preset": "spacing_margin_y"
+     },
+     {
+      "key": "margin_top",
+      "label": "Margin Top",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": [
+       [
+        {
+         "path": "design.spacing.container",
+         "op": "unset"
+        }
+       ],
+       [
+        {
+         "path": "design.spacing.margin_top",
+         "op": "set"
+        }
+       ],
+       [
+        {
+         "path": "design.spacing.margin_bottom",
+         "op": "set"
+        }
+       ]
+      ]
+     },
+     {
+      "key": "margin_bottom",
+      "label": "Margin Bottom",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": [
+       [
+        {
+         "path": "design.spacing.container",
+         "op": "unset"
+        }
+       ],
+       [
+        {
+         "path": "design.spacing.margin_bottom",
+         "op": "set"
+        }
+       ],
+       [
+        {
+         "path": "design.spacing.margin_top",
+         "op": "set"
+        }
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "type": "single",
+    "link": "lightbox",
+    "image_size": "large",
+    "lazy_load": true,
+    "images": [
+     {
+      "type": "image"
+     },
+     {
+      "type": "image"
+     },
+     {
+      "type": "image"
+     },
+     {
+      "type": "image"
+     },
+     {
+      "type": "image"
+     },
+     {
+      "type": "image"
+     },
+     {
+      "type": "image"
+     },
+     {
+      "type": "image"
+     }
+    ]
+   }
+  },
+  "design": {
+   "layout": {
+    "type": "grid",
+    "gap": {
+     "@base": "10px"
+    },
+    "columns": {
+     "@base": 3,
+     "@phone_portrait": 1
+    },
+    "aspect_ratio": "100%",
+    "slider": {
+     "settings": {
+      "advanced": {
+       "slides_per_view": {
+        "@base": 3
+       },
+       "one_per_view_at": "phone_landscape"
+      }
+     }
+    }
+   },
+   "images": {
+    "background": "#00000030"
+   },
+   "captions": {
+    "show_captions": "always",
+    "background": {
+     "value": "linear-gradient(0deg,rgba(0, 0, 0, 0.7) 0%,rgba(0, 0, 0, 0.35) 61%,rgba(0, 0, 0, 0) 100%)"
+    }
+   },
+   "lightbox": {
+    "thumbnails": true,
+    "animated_thumbnails": false,
+    "autoplay": false,
+    "background": "#000000",
+    "controls": "#999999",
+    "thumbnail": "#ffffff",
+    "thumbnail_active": "#01d2e8f0"
+   }
+  }
+ }
+}

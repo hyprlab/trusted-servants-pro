@@ -1,0 +1,13 @@
+{%- set d = design or {} -%}
+{%- set st = d.sticky or {} -%}
+{%- set sb = st.scroll_behavior or {} -%}
+{%- set tag = settings.advanced.tag if settings.advanced and settings.advanced.tag in ['header', 'section', 'div', 'footer', 'aside', 'nav'] else 'header' -%}
+{%- set reveal = sb.reveal_animation or 'slide' -%}
+{%- set classes = ('hw-header-builder--sticky' if st.enable else '') ~ (' hw-header-builder--sticky-scroll-slide' if reveal == 'slide' else '') ~ (' hw-header-builder--sticky-scroll-fade' if reveal == 'fade' else '') ~ (' hw-header-builder--sticky-styles hw-header-builder--sticky-scroll-start-off-hidden hw-header-builder--sticky-scroll-hide' if sb.hide_until_scroll else '') ~ (' hw-header-builder--sticky-bottom' if st.position == 'bottom' else '') ~ (' hw-header-builder--overlay' if d.overlay and d.overlay.enable else '') -%}
+{%- set hideAfter = (sb.hide_after|string)|replace('px', '') if st.enable and sb.hide_after else '' -%}
+{%- set showAfter = ((sb.scroll_distance or '300')|string)|replace('px', '') if sb.hide_until_scroll else '' -%}
+<{{ tag }} {{ attrs(classes) }}{% if hideAfter %} data-hw-sticky-hide-after="{{ hideAfter }}"{% endif %}{% if showAfter %} data-hw-sticky-show-after="{{ showAfter }}"{% endif %}{% if sb.reveal_on_scroll_up %} data-hw-sticky-reveal-up=""{% endif %}{% if ctx.builder and not (d.advanced and d.advanced.disable_builder_preview_mode) %} data-hw-header-preview=""{% endif %}>
+{% if (d.borders and d.borders.top) or (st.style and st.style.borders and st.style.borders.top) %}<div class="hw-header-builder__border-top"></div>{% endif %}
+<div class="hw-header-builder__container">{{ children }}</div>
+{% if (d.borders and d.borders.bottom) or (st.style and st.style.borders and st.style.borders.bottom) %}<div class="hw-header-builder__border-bottom"></div>{% endif %}
+</{{ tag }}>

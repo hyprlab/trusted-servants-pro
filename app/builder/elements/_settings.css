@@ -1,0 +1,38 @@
+{#- The Settings tab every element shares: Advanced > Wrapper and Wrapper
+    Hover, and Animations > Sticky. Custom CSS and Hide On Breakpoint are
+    added by builder/csstpl.py. -#}
+{% import "_macros" as macros %}
+{% set a = settings.advanced %}
+{% if a and a.wrapper %}
+%%SELECTOR%% {
+{{ macros.classOrSelectorProperties(a.wrapper) }}
+}
+{% endif %}
+{% if a and a.wrapper_hover %}
+%%SELECTOR%%:hover {
+{{ macros.classOrSelectorProperties(a.wrapper_hover) }}
+}
+{% endif %}
+{% set st = settings.animations.sticky %}
+{% if st and st.position and st.relative_to != 'viewport' and st.relative_to != 'custom' %}
+%%SELECTOR%% {
+{% if isBaseBreakpoint %}
+position: sticky;
+z-index: 2;
+{% endif %}
+{% if st.position == 'bottom' %}
+bottom: {{ unit(st.offset) or (isBaseBreakpoint and '0px') }};
+{% elif st.position == 'center' %}
+top: calc(50% - var(--hw-sticky-half, 0px));
+{% else %}
+top: {{ unit(st.offset) or (isBaseBreakpoint and '0px') }};
+{% endif %}
+}
+{% endif %}
+{% if st and st.position and at_or_below(breakpoint, st.disable_at) %}
+%%SELECTOR%% {
+position: relative;
+top: auto;
+bottom: auto;
+}
+{% endif %}

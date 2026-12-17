@@ -1,0 +1,16 @@
+/* Scrolling Image: the image is the box's background, from its top; on
+   hover it moves to its bottom over the chosen duration. */
+.hw-scrolling-image { --hw-scrolling-image-duration: var(--hw-transition-duration, 300ms); position: relative; width: 350px; height: 400px; max-width: 100%;
+  overflow: hidden; background-position: center top; background-size: cover; background-repeat: no-repeat;
+  transition: background-position var(--hw-scrolling-image-duration) ease; }
+.hw-scrolling-image:hover { background-position: center bottom; }
+.hw-scrolling-image.is-img-empty { background-image: linear-gradient(180deg, rgb(0 0 0 / .06), rgb(0 0 0 / .14)); }
+.hw-scrolling-image__link { display: block; position: absolute; inset: 0; color: inherit; text-decoration: none; }
+.hw-scrolling-image__icon { display: flex; font-size: 50px; justify-content: center; align-items: center; height: 100%;
+  transition: all var(--hw-scrolling-image-duration) ease; }
+.hw-scrolling-image__icon > .hw-ico { width: 1em; height: 1em; }
+.hw-scrolling-image:hover .hw-scrolling-image__icon { opacity: 0; }
+.hw-scrolling-image__caption-wrap { position: absolute; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-end;
+  top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.hw-scrolling-image__caption { padding: 12px; }
+.hw-scrolling-image__caption span { width: 100%; display: inline-block; text-align: center; font-size: .8125em; }

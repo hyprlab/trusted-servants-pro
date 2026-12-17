@@ -1,0 +1,51 @@
+{% set sw = design.switch or {} %}
+{% set tg = sw.toggle or {} %}
+{% set bg = sw.background or {} %}
+{% set sp = design.spacing or {} %}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(sp.wrapper) }}
+--switchWidth: {{ unit(sw.width) }};
+--switchHeight: {{ unit(sw.height) }};
+--toggleSize: {{ unit(tg.size) }};
+--switchPadding: {{ unit(sw.padding) }};
+--switchBorderRadius: {{ unit(sw.radius) }};
+width: {{ unit(design.layout.width) if design.layout else '' }};
+}
+%%SELECTOR%% .hw-content-toggle__switcher {
+margin-bottom: {{ unit(sp.below_toggle) }};
+gap: {{ unit(sp.after_labels) }};
+}
+{% if at_or_below(breakpoint, sw.vertical_at) %}
+%%SELECTOR%% .hw-content-toggle__switcher {
+flex-direction: column;
+}
+{% endif %}
+%%SELECTOR%% .hw-content-toggle__text {
+{{ macros.typography(design.label.typography if design.label else none) }}
+}
+%%SELECTOR%% .hw-content-toggle__text.is-active {
+color: {{ color(design.label.active_color) if design.label else '' }};
+}
+%%SELECTOR%% .hw-content-toggle__slider {
+background-color: {{ color(bg.inactive) }};
+}
+%%SELECTOR%% input:checked + .hw-content-toggle__slider {
+background-color: {{ color(bg.active) }};
+}
+%%SELECTOR%% .hw-content-toggle__slider:before {
+background-color: {{ color(tg.inactive) }};
+border-radius: {{ unit(tg.radius) }};
+}
+%%SELECTOR%% input:checked + .hw-content-toggle__slider:before {
+background-color: {{ color(tg.active) }};
+}
+{% if design.layout and design.layout.fade_content %}
+%%SELECTOR%% .hw-content-toggle-panel {
+animation: hw-content-toggle-fade 1.2s both;
+}
+{% endif %}
+{% if isBaseBreakpoint %}
+%%SELECTOR%%:not(.is-ready) > .hw-content-toggle-panel:nth-child(2) {
+display: flex;
+}
+{% endif %}

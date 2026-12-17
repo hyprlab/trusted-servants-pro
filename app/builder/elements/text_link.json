@@ -1,0 +1,96 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "text",
+      "label": "Text",
+      "type": "text",
+      "layout": "vertical",
+      "multiline": true,
+      "dynamic": "string",
+      "html": true
+     },
+     {
+      "key": "link",
+      "label": "Link",
+      "type": "link",
+      "layout": "vertical"
+     },
+     {
+      "key": "tag",
+      "label": "Tag",
+      "type": "select",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "h1",
+        "label": "h1"
+       },
+       {
+        "value": "h2",
+        "label": "h2"
+       },
+       {
+        "value": "h3",
+        "label": "h3"
+       },
+       {
+        "value": "h4",
+        "label": "h4"
+       },
+       {
+        "value": "h5",
+        "label": "h5"
+       },
+       {
+        "value": "h6",
+        "label": "h6"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "ui": "popout",
+    "preset": "typography_with_effects_and_align_with_hoverable_everything"
+   },
+   {
+    "key": "lightbox",
+    "label": "Lightbox",
+    "type": "section",
+    "ui": "popout",
+    "preset": "lightbox_single_design"
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "link": {
+     "type": "url",
+     "url": "#"
+    },
+    "text": "Click Here"
+   }
+  }
+ }
+}

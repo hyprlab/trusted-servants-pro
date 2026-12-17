@@ -1,0 +1,3 @@
+/* Twitter Button: layout only. */
+.hw-twitter-button { display: flex; min-height: 20px; }
+.hw-twitter-button[data-size="large"] { min-height: 28px; }

@@ -1,0 +1,405 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "text",
+      "label": "Text",
+      "type": "richtext",
+      "layout": "vertical",
+      "dynamic": "string"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 150,
+      "max": 1200,
+      "step": 1,
+      "units": [
+       "px",
+       "em",
+       "rem",
+       "%"
+      ],
+      "default_unit": "px"
+     }
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "children": [
+     {
+      "key": "default",
+      "label": "Default",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects_and_align"
+     },
+     {
+      "key": "h1",
+      "label": "H1",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "h2",
+      "label": "H2",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "h3",
+      "label": "H3",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "h4",
+      "label": "H4",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "paragraph",
+      "label": "Paragraph",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "link",
+      "label": "Link",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects_with_hoverable_everything"
+     },
+     {
+      "key": "list",
+      "label": "List",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "wrapper",
+      "label": "Wrapper",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_margin_y"
+     },
+     {
+      "key": "h1",
+      "label": "H1",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "margin_block_start",
+        "label": "Margin Block Start",
+        "type": "unit",
+        "layout": "inline",
+        "min": 0,
+        "max": 2,
+        "step": 0.05,
+        "units": [
+         "px",
+         "em"
+        ],
+        "default_unit": "em"
+       },
+       {
+        "key": "margin_block_end",
+        "label": "Margin Block End",
+        "type": "unit",
+        "layout": "inline",
+        "min": 0,
+        "max": 2,
+        "step": 0.05,
+        "units": [
+         "px",
+         "em"
+        ],
+        "default_unit": "em"
+       }
+      ]
+     },
+     {
+      "key": "h2",
+      "label": "H2",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "margin_block_start",
+        "label": "Margin Block Start",
+        "type": "unit",
+        "layout": "inline",
+        "min": 0,
+        "max": 2,
+        "step": 0.05,
+        "units": [
+         "px",
+         "em"
+        ],
+        "default_unit": "em"
+       },
+       {
+        "key": "margin_block_end",
+        "label": "Margin Block End",
+        "type": "unit",
+        "layout": "inline",
+        "min": 0,
+        "max": 2,
+        "step": 0.05,
+        "units": [
+         "px",
+         "em"
+        ],
+        "default_unit": "em"
+       }
+      ]
+     },
+     {
+      "key": "h3",
+      "label": "H3",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "margin_block_start",
+        "label": "Margin Block Start",
+        "type": "unit",
+        "layout": "inline",
+        "min": 0,
+        "max": 2,
+        "step": 0.05,
+        "units": [
+         "px",
+         "em"
+        ],
+        "default_unit": "em"
+       },
+       {
+        "key": "margin_block_end",
+        "label": "Margin Block End",
+        "type": "unit",
+        "layout": "inline",
+        "min": 0,
+        "max": 2,
+        "step": 0.05,
+        "units": [
+         "px",
+         "em"
+        ],
+        "default_unit": "em"
+       }
+      ]
+     },
+     {
+      "key": "h4",
+      "label": "H4",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "margin_block_start",
+        "label": "Margin Block Start",
+        "type": "unit",
+        "layout": "inline",
+        "min": 0,
+        "max": 2,
+        "step": 0.05,
+        "units": [
+         "px",
+         "em"
+        ],
+        "default_unit": "em"
+       },
+       {
+        "key": "margin_block_end",
+        "label": "Margin Block End",
+        "type": "unit",
+        "layout": "inline",
+        "min": 0,
+        "max": 2,
+        "step": 0.05,
+        "units": [
+         "px",
+         "em"
+        ],
+        "default_unit": "em"
+       }
+      ]
+     },
+     {
+      "key": "paragraph",
+      "label": "Paragraph",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "margin_block_start",
+        "label": "Margin Block Start",
+        "type": "unit",
+        "layout": "inline",
+        "min": 0,
+        "max": 2,
+        "step": 0.05,
+        "units": [
+         "px",
+         "em"
+        ],
+        "default_unit": "em"
+       },
+       {
+        "key": "margin_block_end",
+        "label": "Margin Block End",
+        "type": "unit",
+        "layout": "inline",
+        "min": 0,
+        "max": 2,
+        "step": 0.05,
+        "units": [
+         "px",
+         "em"
+        ],
+        "default_unit": "em"
+       }
+      ]
+     },
+     {
+      "key": "list",
+      "label": "List",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "margin_block_start",
+        "label": "Margin Block Start",
+        "type": "unit",
+        "layout": "inline",
+        "min": 0,
+        "max": 2,
+        "step": 0.05,
+        "units": [
+         "px",
+         "em"
+        ],
+        "default_unit": "em"
+       },
+       {
+        "key": "margin_block_end",
+        "label": "Margin Block End",
+        "type": "unit",
+        "layout": "inline",
+        "min": 0,
+        "max": 2,
+        "step": 0.05,
+        "units": [
+         "px",
+         "em"
+        ],
+        "default_unit": "em"
+       },
+       {
+        "key": "padding_inline_start",
+        "label": "Padding Inline Start",
+        "type": "unit",
+        "layout": "inline",
+        "min": 0,
+        "max": 4,
+        "step": 0.05,
+        "units": [
+         "px",
+         "em"
+        ],
+        "default_unit": "em"
+       },
+       {
+        "key": "list_item_p",
+        "label": "List Item P",
+        "type": "section",
+        "ui": "popout",
+        "layout": "inline",
+        "children": [
+         {
+          "key": "margin_block_start",
+          "label": "Margin Block Start",
+          "type": "unit",
+          "layout": "inline",
+          "min": 0,
+          "max": 2,
+          "step": 0.05,
+          "units": [
+           "px",
+           "em"
+          ],
+          "default_unit": "em"
+         },
+         {
+          "key": "margin_block_end",
+          "label": "Margin Block End",
+          "type": "unit",
+          "layout": "inline",
+          "min": 0,
+          "max": 2,
+          "step": 0.05,
+          "units": [
+           "px",
+           "em"
+          ],
+          "default_unit": "em"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "text": "<h2>Rich Text</h2><p>This is my rich text.</p><h3>I am a subheading</h3><p>This is <strong>more</strong> rich text.</p><ul><li><p>I am a list</p></li><li><p>Lists are cool</p></li></ul>"
+   }
+  }
+ }
+}

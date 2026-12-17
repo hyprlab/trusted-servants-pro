@@ -1,0 +1,34 @@
+{#- The builder (app/builder_routes.py): full screen, in a frame over a
+    page's or popup's edit screen. A Vue app (static/builder/js/main.js)
+    edits the content and draws it into the canvas frame. Its look is its
+    own (static/builder/admin/, from Hyprweb), apart from the admin's. -#}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf" content="{{ csrf_token() }}">
+  <title>{{ title }} · Builder</title>
+  {#- Hyprweb's admin stylesheets, in its order (the builder's look). -#}
+  {% for name in ["base", "controls", "shell", "dialogs", "settings", "auth", "responsive", "pages", "site"] %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='builder/admin/' ~ name ~ '.css', v=app_build_id) }}">
+  {%- endfor %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='builder/builder.css', v=app_build_id) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='builder/builder-tspro.css', v=app_build_id) }}">
+  <script>
+    (function () {
+      var t = 'light';
+      try { if (window.parent !== window) t = window.parent.document.documentElement.getAttribute('data-theme') || t; } catch (_) {}
+      document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+      window.HB_FLAVOR = {{ kind|tojson }};
+    })();
+  </script>
+</head>
+<body class="hb-body">
+  <div id="builder" class="hb-loading"><div class="hb-boot"><span class="spinner"></span> Loading the builder…</div></div>
+  <script type="application/json" id="hb-boot">{{ boot }}</script>
+  <script src="{{ url_for('static', filename='vendor/vue-3.5.13/vue.global.prod.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/nunjucks-3.2.4/nunjucks.min.js') }}"></script>
+  <script type="module" src="{{ url_for('builder.js_module', build=app_build_id, name='main.js') }}"></script>
+</body>
+</html>

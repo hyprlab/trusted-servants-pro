@@ -1,0 +1,42 @@
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing.container) }}
+width: {{ unit(design.size.width) }};
+{% if design.size.height == 'full' %}
+height: 100%;
+{% elif design.size.height == 'custom' %}
+min-height: {{ unit(design.size.min_height) }};
+{% endif %}
+--hw-column-gap: {{ unit(design.spacing.column_gap) }};
+}
+{% if not empty(design.spacing.column_padding) %}
+%%SELECTOR%% > div {
+padding: {{ unit(design.spacing.column_padding) }};
+}
+{% endif %}
+{% set l = design.layout %}
+{% if l and at_or_below(breakpoint, l.slug_cant_start_with_number_50_width) %}
+%%SELECTOR%%.hw-columns {
+--hw-columns-count: 2;
+flex-direction: row;
+flex-wrap: wrap;
+}
+%%SELECTOR%%.hw-columns > .hw-column {
+--hw-column-width: 50%;
+}
+{% endif %}
+{% if l and at_or_below(breakpoint, l.stack_vertically) %}
+%%SELECTOR%%.hw-columns {
+flex-direction: column;
+flex-wrap: nowrap;
+}
+%%SELECTOR%%.hw-columns > .hw-column {
+width: 100%;
+}
+{% endif %}
+{% if l and at_or_below(breakpoint, l.reverse_order) %}
+{% for i in range(1, 11) %}
+%%SELECTOR%% > div:nth-child({{ i }}) {
+order: {{ 11 - i }};
+}
+{% endfor %}
+{% endif %}

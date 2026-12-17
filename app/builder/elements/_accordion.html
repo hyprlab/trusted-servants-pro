@@ -1,0 +1,6 @@
+{#- FAQPage structured data for Advanced Accordion and Frequently Asked
+    Questions: one question with its answer's text. Import with
+    {% import "_accordion.html" as a with context %}. -#}
+{% macro faqQuestion(question, answer_html) -%}
+{"@type":"Question","name":{{ json((question or '') ~ '')|replace('<', '\\u003c')|safe }},"acceptedAnswer":{"@type":"Answer","text":{{ json(((answer_html or '') ~ '')|striptags|replace('&lt;', '<')|replace('&gt;', '>')|replace('&quot;', '"')|replace('&#34;', '"')|replace('&#39;', "'")|replace('&amp;', '&'))|replace('<', '\\u003c')|safe }}}}
+{%- endmacro %}

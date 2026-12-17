@@ -1,0 +1,7 @@
+%%SELECTOR%% {
+{% if design.size %}
+width: {{ unit(design.size.width) }};
+height: {{ unit(design.size.height) }};
+{% endif %}
+{{ macros.spacing_margin_y(design.spacing) }}
+}

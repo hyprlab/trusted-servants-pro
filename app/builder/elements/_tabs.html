@@ -1,0 +1,30 @@
+{#- The tabs atom's markup (Breakdance's atomV1TabsHtml): the tab list,
+    and a dropdown that stands in for it on small screens when the design
+    asks. ``tabs`` is a list of {title, icon} (and an optional id), or
+    the children of tabs saved before, whose titles sit on each child,
+    ``design`` a "Tabs" design section; ``all`` ({enabled, label}) adds an
+    "All" tab first, for filter bars; ``active`` is the number of the tab
+    open at first (the script opens it too). Styles: _tabs.css. Import with
+    {% import "_tabs.html" as t with context %}. -#}
+{% macro tabsHtml(id, tabs, design, all, active) %}
+{%- set d = design or {} -%}
+{%- set orientation = 'vertical' if d.vertical else 'horizontal' -%}
+{%- set has_dropdown = d.responsive and d.responsive.show_as_dropdown -%}
+{%- if has_dropdown -%}
+<select aria-label="Content tabs" class="hw-tabs__select js-tab-select">
+{%- if all and all.enabled %}<option value="all" data-value="all">{{ all.label or 'All' }}</option>{% endif -%}
+{%- for item in tabs %}<option value="tab-{{ id }}-{{ loop.index }}"{% if loop.index == active %} selected{% endif %} data-value="{{ item.id if (item.id and not item.type) else loop.index }}">{{ item.title if not item.type else item.p.content.content.title }}</option>{% endfor -%}
+</select>
+{%- endif -%}
+<div class="hw-tabs__tabslist-container hw-tabs__tabslist-container--{{ 'dropdown' if has_dropdown else 'scrollable' }} is-{{ orientation }} js-tabs-container">
+<div class="hw-tabs__tabslist hw-tabs__tabslist--{{ d.style or 'default' }} js-tablist" role="tablist" aria-label="Content tabs" aria-orientation="{{ orientation }}" data-tabs-id="{{ id }}">
+{%- if all and all.enabled %}<button type="button" role="tab" aria-selected="false" class="hw-tabs__tab js-tab" aria-controls="tab-panel-{{ id }}-all" id="tab-{{ id }}-all" data-value="all"><span class="hw-tabs__tab-title">{{ all.label or 'All' }}</span></button>{% endif -%}
+{%- for item in tabs %}
+{%- set ttl = item.title if not item.type else item.p.content.content.title -%}
+{%- set ico = item.icon if not item.type else item.p.content.content.icon -%}
+<button type="button" role="tab" aria-selected="{{ 'true' if loop.index == active else 'false' }}" class="hw-tabs__tab js-tab{% if loop.index == active %} is-active{% endif %}"{% if loop.index != active %} tabindex="-1"{% endif %} aria-controls="tab-panel-{{ id }}-{{ loop.index }}" id="tab-{{ id }}-{{ loop.index }}" data-value="{{ item.id if (item.id and not item.type) else loop.index }}">
+{%- if ico and (ico.svg or ico.url) %}<span class="hw-tabs__tab-icon">{{ icon(ico) }}</span>{% endif -%}
+<span class="hw-tabs__tab-title">{{ ttl or 'New Tab' }}</span></button>{% endfor -%}
+</div>
+</div>
+{%- endmacro %}

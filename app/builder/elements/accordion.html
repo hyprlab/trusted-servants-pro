@@ -1,0 +1,14 @@
+{% import "_accordion.html" as a with context %}
+{%- set c = content.content or {} -%}
+{%- set item = design.item or {} -%}
+{%- set cls = '' -%}
+{%- if item.style == 'bordered' and not (item.bordered and item.bordered.bottom_only) %}{% set cls = 'hw-accordion--bordered' %}{% endif -%}
+{%- if item.bordered and item.bordered.bottom_only %}{% set cls = cls ~ ' hw-accordion--bordered-bottom' %}{% endif -%}
+{%- if item.style == 'pills' %}{% set cls = cls ~ ' hw-accordion--pills' %}{% endif -%}
+<div {{ attrs(cls) }}{% if c.accordion %} data-accordion{% endif %}{% if c.first_item_opened %} data-open-first{% endif %}>
+{{- children -}}
+{%- if ctx.builder and not items|length %}<div class="hw-placeholder">Add Accordion Content in Structure.</div>{% endif -%}
+{%- if c.faq_schema and items|length and not ctx.builder %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{% for it in items %}{{ a.faqQuestion(it.p.content.content.title, ((it.html ~ '').split('class="hw-accordion__panel-content">'))|last) }}{% if not loop.last %},{% endif %}{% endfor %}]}</script>
+{%- endif %}
+</div>

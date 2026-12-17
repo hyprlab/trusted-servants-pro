@@ -1,0 +1,297 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "progress_bar",
+    "label": "Progress Bar",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "progress",
+      "label": "Progress",
+      "type": "number",
+      "layout": "inline",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "dynamic": "string"
+     },
+     {
+      "key": "title_text",
+      "label": "Title Text",
+      "type": "text",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "hide_percentage",
+      "label": "Hide Percentage",
+      "type": "toggle",
+      "layout": "inline"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "progress_bar",
+    "label": "Progress Bar",
+    "type": "section",
+    "children": [
+     {
+      "key": "background_color",
+      "label": "Background Color",
+      "type": "color",
+      "layout": "inline",
+      "gradient": true
+     },
+     {
+      "key": "disable_stripes",
+      "label": "Disable Stripes",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "border_radius",
+      "label": "Border Radius",
+      "type": "unit",
+      "layout": "inline",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "units": [
+       "px",
+       "em",
+       "rem"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "horizontal_padding",
+      "label": "Horizontal Padding",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 5,
+      "max": 50,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "vertical_padding",
+      "label": "Vertical Padding",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 5,
+      "max": 50,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     }
+    ]
+   },
+   {
+    "key": "container",
+    "label": "Container",
+    "type": "section",
+    "children": [
+     {
+      "key": "background_color",
+      "label": "Background Color",
+      "type": "color",
+      "layout": "inline",
+      "gradient": true
+     },
+     {
+      "key": "disable_stripes",
+      "label": "Disable Stripes",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "border_radius",
+      "label": "Border Radius",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "units": [
+       "px",
+       "em",
+       "rem",
+       "custom"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     }
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "children": [
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "percent_counter",
+      "label": "Percent Counter",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     }
+    ]
+   },
+   {
+    "key": "animation",
+    "label": "Animation",
+    "type": "section",
+    "children": [
+     {
+      "key": "animation_stripes",
+      "label": "Animation Stripes",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "animation_duration",
+      "label": "Animation Duration",
+      "type": "unit",
+      "layout": "inline",
+      "if": {
+       "path": "design.animation.animation_stripes",
+       "op": "set"
+      },
+      "min": 100,
+      "max": 2000,
+      "step": 50,
+      "units": [
+       "ms"
+      ],
+      "default_unit": "ms"
+     },
+     {
+      "key": "animate_progress_on_scroll",
+      "label": "Animate Progress On Scroll",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "animate_once",
+      "label": "Animate Once",
+      "type": "toggle",
+      "layout": "inline",
+      "if": {
+       "path": "design.animation.animate_progress_on_scroll",
+       "op": "set"
+      }
+     },
+     {
+      "key": "transition_duration",
+      "label": "Transition Duration",
+      "type": "unit",
+      "layout": "inline",
+      "if": {
+       "path": "design.animation.animate_progress_on_scroll",
+       "op": "set"
+      },
+      "min": 100,
+      "max": 2000,
+      "step": 50,
+      "units": [
+       "ms"
+      ],
+      "default_unit": "ms"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "wrapper",
+      "label": "Wrapper",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_margin_y"
+     },
+     {
+      "key": "after_title",
+      "label": "After Title",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 120,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "progress_bar": {
+    "title_text": "Construction Progress",
+    "progress": 77,
+    "hide_percentage": false
+   }
+  },
+  "design": {
+   "container": {
+    "disable_stripes": true,
+    "width": {
+     "@base": "480px"
+    },
+    "border_radius": {
+     "@base": "100px"
+    },
+    "background_color": "#D4CDFD"
+   },
+   "progress_bar": {
+    "horizontal_padding": {
+     "@base": "20px"
+    },
+    "vertical_padding": {
+     "@base": "12px"
+    },
+    "border_radius": "100px",
+    "background_color": {
+     "value": "linear-gradient(264deg,rgba(139, 38, 255, 1) 0%,rgba(70, 38, 255, 1) 98.97435897435898%)"
+    },
+    "disable_stripes": true
+   },
+   "animation": {
+    "animation_stripes": false,
+    "animate_progress_on_scroll": false
+   }
+  }
+ }
+}

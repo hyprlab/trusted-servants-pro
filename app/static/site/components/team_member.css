@@ -1,0 +1,9 @@
+/* Team Member: layout only, in the manner of Breakdance's Image Box; the photo's shape, type and colors come from the element's settings. */
+.hw-team-member { max-width: 100%; display: flex; flex-direction: column; align-items: center; }
+.hw-team-member__photo { display: block; flex: none; max-width: 100%; height: auto; transition: filter .3s ease; }
+span.hw-team-member__photo { display: grid; place-items: center; min-height: 80px; }
+.hw-team-member__content { max-width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; flex: 1 1 auto; }
+.hw-team-member__name, .hw-team-member__role, .hw-team-member__bio { margin: 0; }
+.hw-team-member__social { display: flex; flex-wrap: wrap; align-items: center; }
+.hw-team-member__social-link { display: inline-flex; line-height: 0; text-decoration: none; color: inherit; transition-property: color, background-color; transition-duration: .3s; }
+.hw-team-member__social-link > .hw-ico { width: 1em; height: 1em; }

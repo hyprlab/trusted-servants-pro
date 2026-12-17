@@ -1,0 +1,9 @@
+{% import "_tabs" as tabs %}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing.wrapper) }}
+width: {{ unit(design.size.width) }};
+}
+%%SELECTOR%% .hw-tabs__panel-content {
+{{ macros.typography(design.content) }}
+}
+{{ tabs.atomV1TabsCss('%%SELECTOR%%', design.tabs, breakpoint) }}

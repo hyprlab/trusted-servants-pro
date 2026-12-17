@@ -1,0 +1,38 @@
+{% import "_macros.html" as m with context %}
+{%- set c = content.content -%}
+{%- set stars = c.stars -%}
+{%- set full = 1 if stars == 'one' else (2 if stars == 'two' else (4 if stars == 'four' else (5 if stars == 'five' else 3))) -%}
+{#- A filled star and an outlined one, in a 27 x 24 box. -#}
+{%- set starFull = 'M12.79 1.38Q13.5 -0.05 14.21 1.38L17.35 7.75L24.38 8.77Q25.96 9 24.81 10.12L19.73 15.07L20.93 22.07Q21.2 23.65 19.78 22.9L13.5 19.6L7.22 22.9Q5.8 23.65 6.07 22.07L7.27 15.07L2.19 10.12Q1.04 9 2.62 8.77L9.65 7.75Z' -%}
+{%- set starEmpty = 'M12.79 1.38Q13.5 -0.05 14.21 1.38L17.35 7.75L24.38 8.77Q25.96 9 24.81 10.12L19.73 15.07L20.93 22.07Q21.2 23.65 19.78 22.9L13.5 19.6L7.22 22.9Q5.8 23.65 6.07 22.07L7.27 15.07L2.19 10.12Q1.04 9 2.62 8.77L9.65 7.75ZM11.11 9.76L5.77 10.54L9.63 14.31L8.72 19.63L13.5 17.11L18.28 19.63L17.37 14.31L21.23 10.54L15.89 9.76L13.5 4.92Z' -%}
+<div {{ attrs() }}>
+{%- if not design.image.disable -%}
+{%- if img(c.image) -%}
+<div class="hw-testimonial__image"><img src="{{ img(c.image) }}" alt="{{ c.image_options.alt or alt(c.image) }}"{% if c.image.width %} width="{{ c.image.width }}"{% endif %}{% if c.image.height %} height="{{ c.image.height }}"{% endif %} loading="lazy"></div>
+{%- elif ctx.builder -%}
+<div class="hw-testimonial__image"><span class="hw-placeholder">Choose an image</span></div>
+{%- endif -%}
+{%- endif -%}
+<div class="hw-testimonial__content">
+{%- if c.title %}<div class="hw-testimonial__title">{{ c.title }}</div>{% endif -%}
+<div class="hw-testimonial__text">
+{%- if design.quotes.icon.svg or design.quotes.icon.url -%}
+<div class="hw-testimonial__quote">{{ icon(design.quotes.icon) }}</div>
+<div class="hw-testimonial__quote">{{ icon(design.quotes.icon) }}</div>
+{%- endif -%}
+<p class="hw-testimonial__text-text">{{ c.testimonial }}</p>
+</div>
+{%- if c.stars -%}
+<div class="hw-testimonial__rate" role="img" aria-label="Rated {{ full }} out of 5">
+{%- for i in range(0, 5) -%}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 27 24" aria-hidden="true"><path d="{{ starFull if i < full else starEmpty }}"/></svg>
+{%- endfor -%}
+</div>
+{%- endif -%}
+{%- if c.name %}<div class="hw-testimonial__name">{{ c.name }}</div>{% endif -%}
+{%- if c.occupation %}<div class="hw-testimonial__occupation">{{ c.occupation }}</div>{% endif -%}
+{%- if c.button.text -%}
+<div class="hw-testimonial__button-wrapper">{{ m.button(c.button.text, c.button.link, 'hw-testimonial__button', design.button, 'content.content.button.text') }}</div>
+{%- endif -%}
+</div>
+</div>

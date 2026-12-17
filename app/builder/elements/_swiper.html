@@ -1,0 +1,31 @@
+{#- The slider atom's markup (Breakdance's AtomV1SwiperPaginationAndArrowsHtml
+    and the breakdance-swiper-wrapper around it). Import it with
+    {% import "_swiper.html" as sw with context %} and build:
+
+        <div class="hw-swiper-wrapper" {{ sw.config(design.slider) }}>
+          <div class="swiper"><div class="swiper-wrapper">
+            ...slides, each with the class swiper-slide...
+          </div></div>
+          {{ sw.arrowsAndPagination(design.slider) }}
+        </div>
+
+    static/site/components/slider.js starts Swiper on every
+    .hw-swiper-wrapper from the settings config() puts on it; the CSS is
+    _swiper.css. -#}
+
+{#- The Slider section's settings and pagination, as data for the runtime. -#}
+{% macro config(s) -%}
+{%- set settings = s.settings or {} -%}
+{%- set pagination = s.pagination or {} -%}
+data-hw-swiper="{{ json({'settings': settings, 'pagination': pagination}) }}"
+{%- endmacro %}
+
+{% macro arrowsAndPagination(s) -%}
+{%- if not s.arrows.disable -%}
+<div class="swiper-button-prev">{{ icon(s.arrows.custom_icons.previous) }}</div>
+<div class="swiper-button-next">{{ icon(s.arrows.custom_icons.next) }}</div>
+{%- endif -%}
+{%- if s.pagination.type != 'none' -%}
+<div class="swiper-pagination"></div>
+{%- endif -%}
+{%- endmacro %}

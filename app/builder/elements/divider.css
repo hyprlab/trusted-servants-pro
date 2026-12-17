@@ -1,0 +1,43 @@
+{% set dv = design.divider %}
+{% set ct = design.content %}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+{% if dv %}
+--hw-fancy-divider-border-style: {{ dv.style }};
+{% if dv.pattern %}
+--hw-fancy-divider-border-size: {{ unit(dv.pattern.size) }};
+--hw-fancy-divider-border-color: {{ color(dv.pattern.color) }};
+{% endif %}
+{% if dv.style and dv.style not in ['dotted', 'dashed', 'solid', 'double'] %}
+--hw-fancy-divider-pattern-url: url('/static/site/patterns/{{ dv.style }}.svg');
+{% if dv.pattern %}
+--hw-fancy-divider-pattern-height: {{ unit(dv.pattern.size) }};
+--hw-fancy-divider-pattern-size: {{ unit(dv.pattern.amount) }};
+{% endif %}
+{% endif %}
+width: {{ unit(dv.width) }};
+{% endif %}
+}
+{% if ct %}
+%%SELECTOR%% .hw-divider__content {
+margin-right: {{ unit(ct.space_around) }};
+margin-left: {{ unit(ct.space_around) }};
+}
+%%SELECTOR%% .hw-divider__separator.has-content {
+justify-content: {{ ct.position }};
+}
+%%SELECTOR%% .hw-divider__content--text {
+{{ macros.typography(ct.typography) }}
+}
+%%SELECTOR%% .hw-divider__content--icon {
+font-size: {{ unit(ct.size) }};
+color: {{ color(ct.color) }};
+width: {{ unit(ct.size) }};
+}
+%%SELECTOR%% .hw-divider__content--image img {
+{{ macros.borders(ct.borders) }}
+}
+%%SELECTOR%% .hw-divider__content--image {
+width: {{ unit(ct.width) }};
+}
+{% endif %}

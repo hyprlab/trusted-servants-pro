@@ -2,7 +2,7 @@
 {% from "_help_chip.html" import chip, hrow %}
 {% block title %}Watchtower · Visitors{% endblock %}
 {% block heading %}Watchtower{% endblock %}
-{% block heading_help %}Anonymous traffic to the public web frontend. Signed-in users are excluded — these are real visitors.{% endblock %}
+{% block heading_help %}{% include "watchtower/_heading_help.html" %}{% endblock %}
 {% block top_actions %}
 {% include "_metric_toggle.html" %}
 <form method="get" action="{{ url_for('main.watchtower_visitors') }}" class="wt-window-form">

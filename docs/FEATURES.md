@@ -8,6 +8,22 @@ things up.
 
 - A themeable public site with a page builder, header and footer studios, mega
   menus, forms and popups, each edited beside a live preview.
+- The page builder (pages and popups) edits on the page itself: drag
+  elements from Add, arrange them in Structure, and set each one's content,
+  design and settings, per device where it can differ. Beside TS Pro's own
+  blocks (meetings, events, hero, library, officers and the rest) it offers
+  sections, columns, sliders, tabs, galleries, pricing tables and about a
+  hundred more, a design library of ready sections, entrance animations,
+  custom classes and CSS, and display conditions (signed in or out, role,
+  day, time, date, browser, URL parameter, cookie).
+- The header and footer can be made in the same builder, starting from an
+  exact copy of the theme's: move the logo, menu and utility bar, arrange
+  the footer's parts in rows and columns, and add text, buttons, images or
+  any other element, a menu of their own with dropdowns and a phone menu,
+  or a sticky header.
+- Mega menus are made in the builder as well: columns of links, titles,
+  buttons, section headings, a search bar and the sign-in buttons, with any
+  other element beside them, drawn in the open panel.
 - Build the site on a Staging copy and push it to Live over the network.
 - An AI agent can edit the site over MCP when an admin turns it on, with every
   change logged and editable by hand ([Agent access](DOCUMENTATION.md#agent-access-mcp)).

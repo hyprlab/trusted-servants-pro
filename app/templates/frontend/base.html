@@ -116,7 +116,7 @@
     }
   } catch (e) {}
 </script>
-</head>
+{% if builder_canvas %}{% include "builder/_canvas_head.html" %}{% endif %}<!--hw-head--></head>
 {% set _fe_theme = (site.frontend_theme if site else 'classic') or 'classic' %}
 {% set _font_vars = font_css_vars(site) %}
 {% set _design_vars = design_css_vars(site) %}
@@ -124,7 +124,7 @@
    (empty string for every other theme) — re-scattered on each page load. #}
 {% set _nb_hero_vars = neobrutal_hero_css_vars(site) %}
 {%- set _footer_bg = (site.frontend_footer_bg_mode if site else 'dark') or 'dark' -%}
-<body class="frontend-body{% if _footer_bg == 'dark' %} fe-footer-force-dark{% endif %}" data-fe-theme="{{ _fe_theme }}"{% if request.args.get('__mm', '')|int %} data-fe-open-megamenu="{{ request.args.get('__mm')|int }}"{% endif %} style="{{ _font_vars }} {{ _design_vars }} {{ _nb_hero_vars }}">
+<body class="frontend-body{% if _footer_bg == 'dark' %} fe-footer-force-dark{% endif %}{% if builder_canvas %} hw-builder-canvas hw-canvas--{{ builder_kind }}{% endif %}" data-fe-theme="{{ _fe_theme }}"{% if builder_canvas and builder_kind == 'megamenu' %} data-fe-open-megamenu="{{ builder_doc_id }}"{% elif request.args.get('__mm', '')|int %} data-fe-open-megamenu="{{ request.args.get('__mm')|int }}"{% endif %} style="{{ _font_vars }} {{ _design_vars }} {{ _nb_hero_vars }}">
 {% if site and not site.frontend_enabled and current_user.is_authenticated and current_user.can_edit_frontend() %}
 <div class="fe-admin-preview-bar" role="status">
   <div class="fe-container fe-admin-preview-inner">
@@ -156,6 +156,13 @@
   {% endif %}
 {% endmacro %}
 
+{# The header: the builder's when it has one (app/builder/site_convert.py;
+   in the header's builder, the place it draws it), else the theme's. #}
+{% if builder_canvas and builder_kind == 'header' %}
+<div id="hw-canvas-root" class="hw-site-part-root"></div>
+{% elif site_part_on('header') %}
+{{ render_site_part('header') }}
+{% else %}
 {# Recovery Blue AND the shared "themed" header partial include the utility
    bar themselves so the bar sits INSIDE the sticky header element (and hides
    with it past 100vh). Only the Classic header renders it here, above the
@@ -166,10 +173,11 @@
 {% endif %}
 
 {% include header_template_partial|default('frontend/headers/classic.html') %}
+{% endif %}
 
 {# ── Mega menu panels (one per nav item with has_megamenu) ── #}
 {% if nav_items %}
-{% for ni in nav_items if ni.has_megamenu and ni.columns %}
+{% for ni in nav_items if ni.shows_megamenu or (ni.has_megamenu and mm_canvas(ni)) %}
   {% include megamenu_template_partial|default('frontend/megamenus/recovery-blue.html') %}
 {% endfor %}
 
@@ -185,7 +193,13 @@
 
 
 
+{% if builder_canvas and builder_kind == 'footer' %}
+<div id="hw-canvas-root" class="hw-site-part-root"></div>
+{% elif site_part_on('footer') %}
+{{ render_site_part('footer') }}
+{% else %}
 {% include footer_template_partial|default('frontend/footers/classic.html') %}
+{% endif %}
 
 <script>
   (function(){
@@ -268,19 +282,44 @@
       if (window.ResizeObserver) new ResizeObserver(setH).observe(h);
     })();
 
-    // Randomize blob positions on every page load so the frosty bg
-    // never looks the same twice. Multi-instance — both the hero AND
-    // the footer can have a frosty bg now, so iterate every container
-    // marked `data-hero-blobs` and randomize each independently.
-    (function randomBlobs(){
-      document.querySelectorAll('[data-hero-blobs]').forEach(wrap => {
+    // Hero and footer backgrounds: frosty blobs, video, particles and
+    // sinewave gradients. initBackgrounds(root) sets each one up once, so
+    // the builder's canvas runs it again after a redraw and a background
+    // moves there as it does on the site.
+    const fxLive = [];    // particle layers, retinted on a theme flip
+    const painters = [];  // sinewave painters, repainted on a theme flip
+    const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+    const within = (root, sel) => (root.matches && root.matches(sel) ? [root] : [])
+      .concat(Array.from(root.querySelectorAll(sel)));
+    const fresh = el => { if (el.__feBg) return false; el.__feBg = true; return true; };
+    // A canvas may carry a light-mode and a dark-mode ink (the hero does;
+    // the footer's layer predates the control and carries neither, so
+    // both sides resolve to white and nothing changes).
+    const inkFor = canvas => (isDark()
+      ? (canvas.dataset.colorDark || canvas.dataset.color)
+      : canvas.dataset.color) || '#ffffff';
+    const opacityFor = canvas => {
+      const raw = isDark()
+        ? (canvas.dataset.opacityDark != null && canvas.dataset.opacityDark !== ''
+           ? canvas.dataset.opacityDark : canvas.dataset.opacity)
+        : canvas.dataset.opacity;
+      const n = parseInt(raw, 10);
+      return isNaN(n) ? 100 : n;
+    };
+
+    function initBackgrounds(root) {
+      // Randomize blob positions on every page load so the frosty bg
+      // never looks the same twice. Both the hero and the footer can have
+      // one, so each `data-hero-blobs` container is randomized on its own.
+      within(root, '[data-hero-blobs]').forEach(wrap => {
+        if (!fresh(wrap)) return;
         if (wrap.dataset.randomize === '1') {
           const a = Math.floor(Math.random() * 360);
           const b = (a + 140 + Math.floor(Math.random() * 80)) % 360;
           wrap.style.setProperty('--fe-blob-hue-a', a);
           wrap.style.setProperty('--fe-blob-hue-b', b);
         }
-        wrap.querySelectorAll('[data-hero-blob]').forEach((b, i) => {
+        wrap.querySelectorAll('[data-hero-blob]').forEach(b => {
           const xPct = (Math.random() * 90 - 15).toFixed(1);
           const yPct = (Math.random() * 90 - 15).toFixed(1);
           const dur  = (12 + Math.random() * 14).toFixed(1);
@@ -293,134 +332,110 @@
           b.style.animationDelay = delay + 's';
         });
       });
-    })();
 
-    // Hero background video — muted autoplay loop with playbackRate from
-    // the admin's speed picker. The native `loop` attribute on <video>
-    // handles the seamless restart.
-    (function heroVideo(){
-      const v = document.querySelector('[data-hero-video]');
-      if (!v) return;
-      const speed = (parseInt(v.dataset.speed, 10) || 100) / 100;
-      const apply = () => { try { v.playbackRate = speed; } catch (_) {} };
-      v.addEventListener('loadedmetadata', apply);
-      apply();
-      v.play().catch(() => {});
-    })();
-
-    // Particle overlay — reuses the login screen's canvas FX. Multi-
-    // instance: both the hero AND the footer can layer particles, so
-    // initialise every `data-hero-particles` canvas on the page.
-    (function particleCanvases(){
-      if (!window.initLoginFX) return;
-      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
-      // A canvas may carry a light-mode and a dark-mode ink (the hero
-      // does; the footer's layer predates the control and carries
-      // neither, so both sides resolve to white and nothing changes).
-      const inkFor = canvas => (isDark()
-        ? (canvas.dataset.colorDark || canvas.dataset.color)
-        : canvas.dataset.color) || '#ffffff';
-      const opacityFor = canvas => {
-        const raw = isDark()
-          ? (canvas.dataset.opacityDark != null && canvas.dataset.opacityDark !== ''
-             ? canvas.dataset.opacityDark : canvas.dataset.opacity)
-          : canvas.dataset.opacity;
-        const n = parseInt(raw, 10);
-        return isNaN(n) ? 100 : n;
-      };
-      const live = [];
-      document.querySelectorAll('[data-hero-particles]').forEach(canvas => {
-        const effect = canvas.dataset.effect || 'stars';
-        if (effect === 'off') { canvas.remove(); return; }
-        const speed = parseInt(canvas.dataset.speed, 10) || 100;
-        const size = parseInt(canvas.dataset.size, 10) || 100;
-        const fx = window.initLoginFX(canvas, {
-          effect, speed, size,
-          color: inkFor(canvas),
-          opacity: opacityFor(canvas),
-        });
-        if (fx && fx.setInk) live.push({ canvas, fx });
+      // Hero background video: muted autoplay loop at the admin's speed.
+      // The native `loop` attribute handles the seamless restart.
+      within(root, '[data-hero-video]').forEach(v => {
+        if (!fresh(v)) return;
+        const speed = (parseInt(v.dataset.speed, 10) || 100) / 100;
+        const apply = () => { try { v.playbackRate = speed; } catch (_) {} };
+        v.addEventListener('loadedmetadata', apply);
+        apply();
+        v.play().catch(() => {});
       });
-      // Re-tint in place when the visitor flips theme — the particles
-      // keep their positions, only the ink changes.
-      if (!live.length) return;
-      const mo = new MutationObserver(records => {
-        for (const r of records) if (r.attributeName === 'data-theme') {
-          live.forEach(it => {
-            try { it.fx.setInk(inkFor(it.canvas)); } catch (_) {}
-            try { it.fx.setOpacity(opacityFor(it.canvas)); } catch (_) {}
+
+      // Particle overlay: the login screen's canvas FX, on every
+      // `data-hero-particles` canvas (hero and footer).
+      if (window.initLoginFX && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        within(root, '[data-hero-particles]').forEach(canvas => {
+          if (!fresh(canvas)) return;
+          const effect = canvas.dataset.effect || 'stars';
+          if (effect === 'off') { canvas.remove(); return; }
+          const speed = parseInt(canvas.dataset.speed, 10) || 100;
+          const size = parseInt(canvas.dataset.size, 10) || 100;
+          const fx = window.initLoginFX(canvas, {
+            effect, speed, size,
+            color: inkFor(canvas),
+            opacity: opacityFor(canvas),
           });
-          break;
-        }
-      });
-      mo.observe(document.documentElement, { attributes: true });
-    })();
+          if (fx) fxLive.push({ canvas, fx });
+        });
+      }
 
-    // Sinewave bg — reuses the login screen's gradient generator and
-    // dims/mutes the palette based on the active theme. Re-renders
-    // whenever the user toggles light/dark. Multi-instance — picks up
-    // both `.fe-hero-bg-sinewave` and `.fe-footer-bg-sinewave` so the
-    // hero AND the footer can carry sinewave gradients independently.
-    (function sinewaveBgs(){
-      if (!window.loginFxUtils) return;
-      const sections = document.querySelectorAll(
-        '.fe-hero-bg-sinewave, .fe-footer-bg-sinewave');
-      if (!sections.length) return;
-      const painters = [];
-      sections.forEach(section => {
-        // Footer sinewave honours the "Dark (always)" footer mode in
-        // addition to the page theme — the body carries
-        // `fe-footer-force-dark` whenever the admin set the footer to
-        // always-dark regardless of page theme. The hero, by contrast,
-        // only follows the page theme.
-        const isFooter = section.classList.contains('fe-footer-bg-sinewave');
-        // Per-load randomisation — palette and wave shape are each
-        // independent. Either flag, both, or neither may be set; the
-        // unset side falls back to the stored value.
-        const randomColors = section.dataset.sinewaveRandomizeColors === '1';
-        const randomWave   = section.dataset.sinewaveRandomizeWave === '1';
-        let storedColors = null;
-        try { storedColors = JSON.parse(section.dataset.sinewaveColors || ''); } catch (_) {}
-        let storedWave = null;
-        try { storedWave = JSON.parse(section.dataset.sinewaveWave || ''); } catch (_) {}
-        // Resolve the palette + wave once per painter invocation. With
-        // a randomise flag set we pick fresh on first paint and then
-        // reuse the same picks for subsequent theme-toggle repaints
-        // (so the gradient stays stable while the user flips dark mode).
-        let colors, wave;
-        function resolve(){
-          colors = randomColors
+      // Sinewave bg: the login screen's gradient generator, dimmed or
+      // muted for the active theme, on `.fe-hero-bg-sinewave` and
+      // `.fe-footer-bg-sinewave` alike.
+      if (window.loginFxUtils) {
+        within(root, '.fe-hero-bg-sinewave, .fe-footer-bg-sinewave').forEach(section => {
+          if (!fresh(section)) return;
+          // The footer's also follows the "Dark (always)" footer mode
+          // (`fe-footer-force-dark` on the body); the hero only follows
+          // the page theme.
+          const isFooter = section.classList.contains('fe-footer-bg-sinewave');
+          // Palette and wave shape randomize independently per load; the
+          // unset side falls back to the stored value. Picks are made once
+          // and reused for theme-flip repaints.
+          const randomColors = section.dataset.sinewaveRandomizeColors === '1';
+          const randomWave   = section.dataset.sinewaveRandomizeWave === '1';
+          let storedColors = null;
+          try { storedColors = JSON.parse(section.dataset.sinewaveColors || ''); } catch (_) {}
+          let storedWave = null;
+          try { storedWave = JSON.parse(section.dataset.sinewaveWave || ''); } catch (_) {}
+          const colors = randomColors
             ? window.loginFxUtils.randomPalette(4)
             : ((storedColors && storedColors.length) ? storedColors : ['#16c2ba', '#1883d5', '#5a1ce5']);
-          wave = randomWave
+          const wave = randomWave
             ? window.loginFxUtils.randomWaveParams()
             : (storedWave || null);
+          const paint = () => {
+            const forcedDark = isFooter && document.body.classList.contains('fe-footer-force-dark');
+            const adjusted = window.loginFxUtils.adjustPaletteForTheme(colors, isDark() || forcedDark);
+            window.loginFxUtils.applyBackground(section, adjusted, { wave: wave || undefined });
+          };
+          paint();
+          painters.push({ el: section, paint });
+        });
+      }
+    }
+
+    // Drop what a builder redraw removed; a particle layer's loop stops.
+    function prune() {
+      for (let i = fxLive.length - 1; i >= 0; i--) {
+        if (!fxLive[i].canvas.isConnected) {
+          try { fxLive[i].fx.destroy && fxLive[i].fx.destroy(); } catch (_) {}
+          fxLive.splice(i, 1);
         }
-        resolve();
-        const paint = () => {
-          const themeDark = document.documentElement.getAttribute('data-theme') === 'dark';
-          const forcedDark = isFooter && document.body.classList.contains('fe-footer-force-dark');
-          const adjusted = window.loginFxUtils.adjustPaletteForTheme(colors, themeDark || forcedDark);
-          window.loginFxUtils.applyBackground(section, adjusted, { wave: wave || undefined });
-        };
-        paint();
-        painters.push(paint);
+      }
+      for (let i = painters.length - 1; i >= 0; i--) {
+        if (!painters[i].el.isConnected) painters.splice(i, 1);
+      }
+    }
+
+    initBackgrounds(document);
+    // Re-tint in place when the visitor flips theme: particles keep their
+    // positions, only the ink changes; sinewaves repaint.
+    new MutationObserver(records => {
+      if (!records.some(r => r.attributeName === 'data-theme')) return;
+      prune();
+      fxLive.forEach(it => {
+        try { it.fx.setInk && it.fx.setInk(inkFor(it.canvas)); } catch (_) {}
+        try { it.fx.setOpacity && it.fx.setOpacity(opacityFor(it.canvas)); } catch (_) {}
       });
-      const mo = new MutationObserver(records => {
-        for (const r of records) if (r.attributeName === 'data-theme') {
-          painters.forEach(p => p()); break;
-        }
-      });
-      mo.observe(document.documentElement, { attributes: true });
-    })();
+      painters.forEach(p => p.paint());
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    {% if builder_canvas %}
+    window.tspBuilderCanvasRefresh = root => { prune(); initBackgrounds(root); };
+    {% endif %}
 
     // Mega menu: show the matching panel on hover, hide on mouseleave, close on ESC.
     // On touch/mobile: a tap on the parent link opens the matching panel and
     // closes the hamburger dropdown so only the mega menu is in view.
     (function initMegaMenu(){
       const parents = document.querySelectorAll('[data-megamenu]');
-      if (!parents.length) return;
+      // The Header screen's preview of a mega menu (?__mm=<nav item id>)
+      // and the mega menu's builder keep that one open: nothing closes it.
+      const forced = document.body.getAttribute('data-fe-open-megamenu');
+      if (!parents.length && !forced) return;
       const panels  = document.querySelectorAll('[data-megamenu-panel]');
       const backdrop = document.querySelector('.fe-megamenu-backdrop');
       const body = document.body;
@@ -428,6 +443,7 @@
       let closeTimer = null;
       let activeId = null;
       function open(id) {
+        if (forced && String(id) !== forced) return;
         clearTimeout(closeTimer);
         activeId = id;
         panels.forEach(p => {
@@ -459,6 +475,7 @@
         if (MOBILE_MQ.matches && header) header.classList.remove('fe-nav-open');
       }
       function close(force) {
+        if (forced) return;
         activeId = null;
         panels.forEach(p => {
           p.classList.remove('open'); p.setAttribute('aria-hidden', 'true');
@@ -494,12 +511,24 @@
       });
       if (backdrop) backdrop.addEventListener('click', () => close(true));
       document.addEventListener('keydown', e => { if (e.key === 'Escape') close(true); });
-      // The Header admin's live preview asks for one panel open
-      // (?__mm=<nav item id>) so a mega menu can be seen while editing.
-      // It opens at once, without the opening animation, so each refresh
-      // of the preview doesn't replay it.
-      const forced = document.body.getAttribute('data-fe-open-megamenu');
-      if (forced) { document.body.classList.add('fe-mm-instant'); open(forced); }
+      // The pinned panel opens with the site's fade, drop and link reveal.
+      // Reading its size first gives the closed state a style to animate
+      // from. In the builder a redraw replaces the edited block; once the
+      // panel has opened (fe-mm-revealed) a redrawn block shows at once
+      // instead of replaying its reveal.
+      if (forced) {
+        const panel = document.querySelector('[data-megamenu-panel="' + forced + '"]');
+        if (panel) void panel.offsetWidth;
+        open(forced);
+        if (panel && body.classList.contains('hw-builder-canvas')) {
+          requestAnimationFrame(() => {
+            const ends = panel.getAnimations({ subtree: true })
+              .map(a => a.effect && a.effect.getComputedTiming().endTime)
+              .filter(t => isFinite(t));
+            setTimeout(() => panel.classList.add('fe-mm-revealed'), Math.max(0, ...ends) + 50);
+          });
+        }
+      }
     })();
 
     // Frontend light/dark toggle. Applies to <html>, persists to localStorage.
@@ -967,5 +996,5 @@
   });
 })();
 </script>
-</body>
+{{ builder_assets() }}{% if builder_canvas %}{% include "builder/_canvas_foot.html" %}{% endif %}</body>
 </html>

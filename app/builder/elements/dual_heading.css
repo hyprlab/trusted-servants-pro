@@ -1,0 +1,11 @@
+%%SELECTOR%% {
+max-width: {{ unit(design.size.width) }};
+{{ macros.spacing_margin_y(design.spacing) }}
+{{ macros.typography(design.both) }}
+}
+%%SELECTOR%% .hw-dual-heading__primary {
+{{ macros.typography(design.primary.typography) }}
+}
+%%SELECTOR%% .hw-dual-heading__secondary {
+{{ macros.typography(design.secondary.typography) }}
+}

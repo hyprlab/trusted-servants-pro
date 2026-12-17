@@ -1,0 +1,69 @@
+{% set l = design.layout %}
+{% set ic = design.icon %}
+%%SELECTOR%% {
+width: {{ unit(l.width) }};
+{{ macros.spacing_margin_y(design.spacing) }}
+}
+%%SELECTOR%% ul {
+gap: {{ unit(l.space_between) }};
+}
+{% if l.stack == 'vertical' %}
+%%SELECTOR%% ul {
+{% if l.alignment_when_vertical == 'left' %}
+align-items: flex-start;
+{% elif l.alignment_when_vertical == 'center' %}
+align-items: center;
+{% elif l.alignment_when_vertical == 'right' %}
+align-items: flex-end;
+{% endif %}
+}
+{% elif l.stack == 'horizontal' and not at_or_below(breakpoint, l.stack_vertical_at) %}
+%%SELECTOR%% ul {
+flex-direction: row;
+justify-content: {{ l.horizontal_align or 'left' }};
+flex-wrap: wrap;
+align-items: center;
+}
+{% endif %}
+{% if at_or_below(breakpoint, l.stack_vertical_at) %}
+%%SELECTOR%% ul {
+flex-direction: column;
+{% if l.alignment_when_vertical == 'center' %}
+align-items: center;
+{% elif l.alignment_when_vertical == 'right' %}
+align-items: flex-end;
+{% else %}
+align-items: flex-start;
+{% endif %}
+}
+{% endif %}
+%%SELECTOR%% li .hw-icon-list__icon {
+font-size: {{ unit(ic.size) }};
+color: {{ color(ic.color) }};
+{% if ic.background %}
+padding: {{ unit(ic.padding) }};
+border-radius: {{ unit(ic.radius) }};
+{{ macros.backgroundColor(ic.fill) }}
+{% endif %}
+}
+{% if ic.nudge and (ic.nudge.vertical or ic.nudge.horizontal) %}
+%%SELECTOR%% li .hw-icon-list__icon > .hw-ico {
+transform: translate({{ unit(ic.nudge.horizontal) or '0' }}, {{ unit(ic.nudge.vertical) or '0' }});
+}
+{% endif %}
+%%SELECTOR%% li:hover .hw-icon-list__icon {
+color: {{ color(ic.color_hover) }};
+{% if ic.background %}
+{{ macros.backgroundColor(ic.fill_hover) }}
+{% endif %}
+}
+%%SELECTOR%% li .hw-icon-list__text {
+{{ macros.typography(design.typography) }}
+}
+%%SELECTOR%% li:hover .hw-icon-list__text {
+{{ macros.typographyHover(design.typography) }}
+}
+%%SELECTOR%% ul li .hw-icon-list__item-wrapper {
+gap: {{ unit(l.text_indent) }};
+align-items: {{ ic.position }};
+}

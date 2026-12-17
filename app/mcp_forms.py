@@ -135,32 +135,6 @@ class Screen:
             out.append({"path": href, "label": label})
         return out
 
-    def megamenu_blocks(self):
-        """Mega-menu blocks on the Header screen: their inputs carry
-        ``data-block-field`` instead of a name (saved as JSON by the page),
-        so they are read here and edited with an action."""
-        out = []
-        for li in self.soup.select("[data-item-id][data-block-kind]"):
-            fields = {}
-            for el in li.select("[data-block-field]"):
-                key = el["data-block-field"]
-                if el.name == "input" and (el.get("type") or "").lower() == "checkbox":
-                    fields[key] = el.has_attr("checked")
-                elif el.name == "select":
-                    opt = el.find("option", selected=True) or el.find("option")
-                    fields[key] = opt.get("value", _text(opt)) if opt else ""
-                elif el.name == "textarea":
-                    fields[key] = el.get_text()
-                else:
-                    fields[key] = el.get("value", "")
-            col = li.find_parent("article", class_="nav-megacol")
-            col_id = col.get("data-item-id", "") if col else ""
-            out.append({"link_id": int(li["data-item-id"]) if li["data-item-id"].isdigit() else li["data-item-id"],
-                        "kind": li["data-block-kind"],
-                        "column_id": int(col_id) if col_id.isdigit() else None,
-                        "fields": fields})
-        return out
-
     # ── Forms ──────────────────────────────────────────────────────────
     def forms(self, allowed_action):
         """Every form on the screen that posts somewhere the caller allows,

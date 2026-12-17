@@ -1,0 +1,82 @@
+{# The header's or footer's builder on the Header and Footer screens, laid
+   out as on a page's edit screen: Open builder in the top actions
+   (open_button) and under the preview (launch, with which one the public
+   site shows and the buttons to switch and start over). `forms` holds the
+   switch and start-over forms and the builder's host element; it goes
+   outside the screen's own form. The builder opens over the screen
+   (static/js/page_builder_host.js) and saves straight to
+   app/builder_routes.py. `part` is 'header' or 'footer'; `layout_name`
+   names the footer's layout. A menu item's mega menu has its own
+   (mm_launch, mm_forms), on the Header screen while it is open there. #}
+
+{% macro _theirs(part, layout_name) -%}
+{{ "the theme's header" if part == 'header' else ('the ' ~ layout_name ~ ' layout') }}
+{%- endmacro %}
+
+{% macro open_button(part) -%}
+<button type="button" class="btn btn-primary" data-pb-open
+        title="Edit the {{ 'mega menu' if part == 'megamenu' else part }} full screen">{{ icon('mouse-pointer-click') }} Open builder</button>
+{%- endmacro %}
+
+{% macro launch(part, layout_name='') -%}
+{% set _on = site and site['frontend_' ~ part ~ '_builder'] %}
+{% set _kept = site and site['frontend_' ~ part ~ '_tree_json'] %}
+<div class="pb-launch">
+  {{ open_button(part) }}
+  {% if _kept %}
+  <button type="submit" class="btn" form="sp-use-{{ part }}">{{ ("Use the theme's header" if part == 'header' else 'Use a layout') if _on else ('Use the builder’s ' ~ part) }}</button>
+  <button type="submit" class="btn" form="sp-reset-{{ part }}">{{ icon('rotate-ccw') }} Start over</button>
+  {% endif %}
+  <span class="muted small">
+    {%- if _on -%}
+    The public site shows the {{ part }} made in the builder.
+    {%- elif _kept -%}
+    The public site shows {{ _theirs(part, layout_name) }}. The {{ part }} made in the builder is kept.
+    {%- else -%}
+    The public site shows {{ _theirs(part, layout_name) }}. The builder starts from an exact copy of it.
+    {%- endif -%}
+  </span>
+</div>
+{%- endmacro %}
+
+{% macro forms(part, layout_name='') -%}
+{% set _on = site and site['frontend_' ~ part ~ '_builder'] %}
+<form id="sp-use-{{ part }}" method="post" action="{{ url_for('builder.use_site_part', kind=part) }}" hidden>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="on" value="{{ '0' if _on else '1' }}">
+</form>
+<form id="sp-reset-{{ part }}" method="post" action="{{ url_for('builder.reset_site_part', kind=part) }}" hidden
+      data-confirm="The {{ part }} made in the builder is deleted, and the public site shows {{ _theirs(part, layout_name) }}."
+      data-confirm-title="Start over?" data-confirm-label="Start over">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+</form>
+<div id="tsp-builder-host" hidden
+     data-builder-url="{{ url_for('builder.builder', kind=part, doc_id=0) }}"
+     data-save-url="{{ url_for('builder.save_site_part', kind=part) }}"
+     data-preview-url="{{ url_for('frontend.index') }}"
+     data-kind="{{ part }}"></div>
+{%- endmacro %}
+
+
+{% macro mm_launch(item) -%}
+{% set _kept = item.megamenu_tree_json %}
+<div class="pb-launch">
+  {{ open_button('megamenu') }}
+  {% if _kept %}
+  <button type="submit" class="btn" form="mm-reset">{{ icon('rotate-ccw') }} Start over</button>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro mm_forms(item) -%}
+<form id="mm-reset" method="post" action="{{ url_for('builder.reset_megamenu', doc_id=item.id) }}" hidden
+      data-confirm="The mega menu made in the builder is deleted{{ ', and the public site shows the one it was made from' if item.columns else '' }}."
+      data-confirm-title="Start over?" data-confirm-label="Start over">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+</form>
+<div id="tsp-builder-host" hidden
+     data-builder-url="{{ url_for('builder.builder', kind='megamenu', doc_id=item.id) }}"
+     data-save-url="{{ url_for('builder.save_megamenu', doc_id=item.id) }}"
+     data-preview-url="{{ url_for('frontend.index', __mm=item.id) }}"
+     data-kind="megamenu"></div>
+{%- endmacro %}

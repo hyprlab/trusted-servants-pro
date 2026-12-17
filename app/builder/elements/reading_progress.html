@@ -1,0 +1,14 @@
+{%- set t = content.tracker or {} -%}
+{%- set type = 'circle' if t.type == 'circle' else 'line' -%}
+<div {{ attrs(('is-sticky' if design.container and design.container.sticky else '') ~ (' is-preview' if ctx.builder else '')) }} data-type="{{ type }}" data-direction="{{ design.tracker.direction if (design.tracker and design.tracker.direction) else 'right' }}"{% if t.track_progress_of == 'custom' and t.custom_selector %} data-selector="{{ t.custom_selector }}"{% endif %} aria-hidden="true">
+<div class="hw-scroll-progress__wrapper">
+{%- if type == 'line' -%}
+<div class="hw-scroll-progress__bar"><div class="hw-scroll-progress__current"></div></div>
+{%- if t.show_percentage %}<span class="hw-scroll-progress__percentage">0%</span>{% endif -%}
+{%- else -%}
+<div class="hw-scroll-progress__circle"><svg class="hw-scroll-progress__circle-svg" width="100%" height="100%" viewBox="-1 -1 102 102"><path class="background" d="M50 1A49 49 0 0 1 50 99A49 49 0 0 1 50 1"/><path class="progress" d="M50 1A49 49 0 0 1 50 99A49 49 0 0 1 50 1"/></svg>
+{%- if t.show_percentage %}<span class="hw-scroll-progress__percentage">0%</span>{% endif -%}
+</div>
+{%- endif -%}
+</div>
+</div>

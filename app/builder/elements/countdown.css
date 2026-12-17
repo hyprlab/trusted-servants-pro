@@ -1,0 +1,82 @@
+{% set tmr = design.timer %}
+{% set dg = design.digits %}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing.container) }}
+}
+%%SELECTOR%% .hw-countdown__wrap {
+justify-content: {{ tmr.align }};
+gap: {{ unit(dg.space_between) }};
+{% if tmr.divider.type == 'colon' %}
+align-items: center;
+{% endif %}
+}
+%%SELECTOR%% .hw-countdown__message {
+{{ macros.typography(design.typography.expired_message) }}
+{{ macros.spacing_padding_all(design.spacing.expired_message) }}
+}
+%%SELECTOR%% .hw-countdown__number {
+{{ macros.typography(design.typography.digits) }}
+}
+%%SELECTOR%% .hw-countdown__digit {
+background-color: {{ dg.default.background }};
+}
+%%SELECTOR%% .hw-countdown__digit--custom {
+border-radius: {{ unit(dg.default.radius) }};
+}
+%%SELECTOR%% .hw-countdown__digit--round, %%SELECTOR%% .hw-countdown__digit--custom {
+padding: {{ unit(dg.default.padding) }};
+}
+%%SELECTOR%% .hw-countdown__digit--circle {
+width: {{ unit(dg.default.size) }};
+height: {{ unit(dg.default.size) }};
+}
+%%SELECTOR%% .hw-countdown__label {
+{{ macros.typography(design.typography.labels) }}
+margin-top: {{ unit(tmr.labels.above_label) }};
+}
+%%SELECTOR%% .hw-countdown__separator--colon svg {
+width: {{ unit(tmr.divider.size) }};
+}
+%%SELECTOR%% .hw-countdown__separator--colon circle {
+fill: {{ tmr.divider.color or dg.default.background }};
+}
+%%SELECTOR%% .hw-countdown__separator--line:after {
+background-color: {{ tmr.divider.color }};
+width: {{ unit(tmr.divider.width) }};
+height: {{ unit(tmr.divider.height, '%') }};
+{% if unit(tmr.divider.width) %}
+margin-left: calc({{ unit(tmr.divider.width) }} / -2);
+{% endif %}
+}
+%%SELECTOR%% .hw-countdown__digit-svg {
+width: {{ unit(dg.donut.size) }};
+height: {{ unit(dg.donut.size) }};
+}
+%%SELECTOR%% .hw-countdown__donut circle {
+fill: {{ dg.donut.background }};
+stroke: {{ dg.donut.line }};
+stroke-width: {{ unit(dg.donut.line_width) }};
+stroke-linecap: {{ dg.donut.line_cap }};
+}
+{% if unit(dg.flip.size) %}
+%%SELECTOR%% .hw-countdown__digit-flip ul.flip {
+font-size: calc(80px + {{ unit(dg.flip.size) }});
+width: calc(60px + {{ unit(dg.flip.size) }});
+height: calc(90px + {{ unit(dg.flip.size) }});
+line-height: calc(85px + {{ unit(dg.flip.size) }});
+}
+{% endif %}
+%%SELECTOR%% ul.flip li .flip-item div div.inn {
+background-color: {{ dg.flip.background }};
+}
+%%SELECTOR%% ul.flip {
+box-shadow: {{ css.shadow_value(dg.flip.shadow) }};
+}
+{% if at_or_below(breakpoint, 'phone_landscape') %}
+%%SELECTOR%% .hw-countdown__wrap {
+justify-content: center;
+}
+%%SELECTOR%% .hw-countdown__separator {
+display: none;
+}
+{% endif %}

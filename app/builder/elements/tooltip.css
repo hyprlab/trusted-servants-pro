@@ -1,0 +1,36 @@
+{% set t = design.tooltip or {} %}
+{% set a = t.arrow or {} %}
+{% set ty = t.typography or {} %}
+{% set box = '%%SELECTOR%% > .hw-tooltip__box' %}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+}
+{{ box }} {
+--hw-tooltip-size: {{ unit(a.size) }};
+--hw-tooltip-x: {{ unit(a.offset_x) }};
+--hw-tooltip-y: {{ unit(a.offset_y) }};
+background-color: {{ color(t.background) }};
+border-radius: {{ unit(t.radius) }};
+}
+{{ box }} .hw-tooltip__content {
+{{ macros.spacing_padding_all(t.padding) }}
+}
+{{ box }} .hw-tooltip__arrow {
+color: {{ color(t.background) }};
+}
+{{ box }} .hw-tooltip__content, {{ box }} .hw-tooltip__content h1, {{ box }} .hw-tooltip__content h2, {{ box }} .hw-tooltip__content h3, {{ box }} .hw-tooltip__content h4, {{ box }} .hw-tooltip__content h5, {{ box }} .hw-tooltip__content h6, {{ box }} .hw-tooltip__content p, {{ box }} .hw-tooltip__content ul, {{ box }} .hw-tooltip__content ol, {{ box }} .hw-tooltip__content li, {{ box }} .hw-tooltip__content a {
+margin-block-end: {{ unit(ty.space_after) }};
+{{ macros.typography(ty.default) }}
+}
+{{ box }} .hw-tooltip__content a {
+{{ macros.typography(ty.links) }}
+}
+{{ box }} .hw-tooltip__content a:hover {
+{{ macros.typographyHover(ty.links) }}
+}
+{{ box }} .hw-tooltip__content p {
+{{ macros.typography(ty.paragraphs) }}
+}
+{{ box }} .hw-tooltip__content h1, {{ box }} .hw-tooltip__content h2, {{ box }} .hw-tooltip__content h3, {{ box }} .hw-tooltip__content h4, {{ box }} .hw-tooltip__content h5, {{ box }} .hw-tooltip__content h6 {
+{{ macros.typography(ty.headings) }}
+}

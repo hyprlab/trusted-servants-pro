@@ -1,0 +1,4 @@
+/* Icon: Breakdance's base rule, a flex row holding the icon atom. The atom's svg is 1em, its
+   size the atom's font size (static/site/hw.css), over the older fixed icon size there. */
+.hw-icon { display: flex; align-items: normal; justify-content: normal; line-height: normal; color: inherit; }
+.hw-icon .hw-icon-atom > .hw-ico { width: 1em; height: 1em; }

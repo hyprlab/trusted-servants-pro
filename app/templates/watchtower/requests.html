@@ -2,7 +2,7 @@
 {% from "_help_chip.html" import chip, hrow %}
 {% block title %}Watchtower · Requests{% endblock %}
 {% block heading %}Watchtower{% endblock %}
-{% block heading_help %}Access requests and password-reset activity. Process new requests, archive handled ones, and audit reset history.{% endblock %}
+{% block heading_help %}{% include "watchtower/_heading_help.html" %}{% endblock %}
 {% block content %}
 {% from "watchtower/_ip_cell.html" import ip_cell %}
 {% from "_row_menu.html" import row_menu %}

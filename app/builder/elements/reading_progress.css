@@ -1,0 +1,99 @@
+{% set t = content.tracker or {} %}
+{% set ct = design.container or {} %}
+{% set tr = design.tracker or {} %}
+{% set circle = tr.circle or {} %}
+{% set line = tr.line or {} %}
+{% set lbg = line.background or {} %}
+{% set lpr = line.progress or {} %}
+{% set pc = tr.percentage or {} %}
+%%SELECTOR%% {
+--hw-scroll-progress-circle-size: {{ unit(circle.size) }};
+--hw-scroll-progress-offset-x: {{ unit(ct.offset_x) }};
+--hw-scroll-progress-offset-y: {{ unit(ct.offset_y) }};
+{% if t.type == 'circle' %}
+width: auto;
+{% else %}
+width: {{ unit(ct.width) }};
+{% endif %}
+{% if ct.sticky %}
+position: fixed;
+bottom: 0;
+right: 0;
+z-index: var(--hw-z-index-scroll-progress, 1000);
+{% if ct.vertical_align == 'top' %}
+top: 0;
+bottom: auto;
+{% elif ct.vertical_align == 'center' %}
+top: 50%;
+transform: translateY(-50%);
+{% elif ct.vertical_align == 'bottom' %}
+bottom: 0;
+top: auto;
+{% endif %}
+{% if ct.horizontal_align == 'left' %}
+left: 0;
+right: auto;
+{% elif ct.horizontal_align == 'center' %}
+left: 50%;
+transform: translateX(-50%);
+{% elif ct.horizontal_align == 'right' %}
+right: 0;
+left: auto;
+{% endif %}
+{% if ct.horizontal_align == 'center' and ct.vertical_align == 'center' %}
+transform: translateX(-50%) translateY(-50%);
+{% endif %}
+{% if t.type == 'circle' %}
+margin-left: var(--hw-scroll-progress-offset-x);
+margin-right: var(--hw-scroll-progress-offset-x);
+margin-top: var(--hw-scroll-progress-offset-y);
+margin-bottom: var(--hw-scroll-progress-offset-y);
+width: var(--hw-scroll-progress-circle-size);
+{% endif %}
+{% if t.type == 'line' %}
+margin-top: var(--hw-scroll-progress-offset-y);
+margin-bottom: var(--hw-scroll-progress-offset-y);
+{% endif %}
+{% else %}
+{{ macros.spacing_margin_y(design.spacing) }}
+{% endif %}
+}
+%%SELECTOR%% .hw-scroll-progress__wrapper {
+flex-direction: {{ pc.align }};
+gap: {{ unit(pc.space_after) }};
+}
+%%SELECTOR%% .hw-scroll-progress__bar {
+{{ macros.spacing_padding_all(lbg.padding) }}
+{{ macros.backgroundColor(lbg.color) }}
+{{ macros.borders(lbg.borders) }}
+{% if tr.direction == 'right' %}
+flex-direction: row-reverse;
+{% endif %}
+{% if tr.direction == 'both' %}
+justify-content: center;
+{% endif %}
+}
+%%SELECTOR%% .hw-scroll-progress__current {
+height: {{ unit(lpr.height) }};
+{{ macros.backgroundColor(lpr.color) }}
+{{ macros.borders(lpr.borders) }}
+}
+%%SELECTOR%% .hw-scroll-progress__percentage {
+{{ macros.typography(pc.typography) }}
+}
+%%SELECTOR%% .hw-scroll-progress__circle-svg {
+padding: {{ unit(circle.padding) }};
+}
+{% if circle.progress %}
+%%SELECTOR%% .hw-scroll-progress__circle-svg path.progress {
+stroke: {{ color(circle.progress.border_color) }};
+stroke-width: {{ circle.progress.border_width }};
+}
+{% endif %}
+{% if circle.background %}
+%%SELECTOR%% .hw-scroll-progress__circle-svg path.background {
+stroke: {{ color(circle.background.border_color) }};
+stroke-width: {{ circle.background.border_width }};
+fill: {{ color(circle.background.color) }};
+}
+{% endif %}

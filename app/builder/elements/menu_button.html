@@ -1,0 +1,2 @@
+{% import "_macros.html" as m with context %}
+<li {{ attrs('hw-nav-item' ~ (' hw-nav-item--active' if is_current and is_current(content.content.link) else '')) }}>{{ m.button(content.content.text, content.content.link, 'hw-button__btn', design.button, 'content.content.text') }}</li>

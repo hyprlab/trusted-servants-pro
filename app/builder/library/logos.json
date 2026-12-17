@@ -1,0 +1,245 @@
+[
+ {
+  "id": "logos-grid",
+  "title": "Logo grid",
+  "category": "Logos",
+  "description": "A short line of text over a grid of client logos in light boxes.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": "32px",
+      "padding": {
+       "@base": {
+        "top": "64px",
+        "bottom": "64px"
+       },
+       "@phone_portrait": {
+        "top": "48px",
+        "bottom": "48px"
+       }
+      },
+      "_label": "Logos"
+     },
+     "children": [
+      {
+       "type": "text",
+       "props": {
+        "text": "Trusted by more than 4,000 offices, clinics and shops",
+        "align": "center",
+        "typography": {
+         "size": "15px",
+         "weight": "600",
+         "color": "var(--hw-color-muted)"
+        }
+       },
+       "children": [],
+       "id": "e2"
+      },
+      {
+       "type": "logo_grid",
+       "props": {
+        "logos": [
+         {
+          "image": {
+           "url": "",
+           "alt": ""
+          },
+          "alt": "Northwind",
+          "link": ""
+         },
+         {
+          "image": {
+           "url": "",
+           "alt": ""
+          },
+          "alt": "Bluebird Coffee",
+          "link": ""
+         },
+         {
+          "image": {
+           "url": "",
+           "alt": ""
+          },
+          "alt": "Harbor & Co.",
+          "link": ""
+         },
+         {
+          "image": {
+           "url": "",
+           "alt": ""
+          },
+          "alt": "Atlas Freight",
+          "link": ""
+         },
+         {
+          "image": {
+           "url": "",
+           "alt": ""
+          },
+          "alt": "Juniper Dental",
+          "link": ""
+         },
+         {
+          "image": {
+           "url": "",
+           "alt": ""
+          },
+          "alt": "Fieldstone",
+          "link": ""
+         }
+        ],
+        "columns": {
+         "@base": 6,
+         "@tablet_portrait": 3,
+         "@phone_portrait": 2
+        },
+        "column_gap": "16px",
+        "row_gap": "16px",
+        "logo_height": "36px",
+        "item_background": {
+         "type": "color",
+         "color": "var(--hw-color-alternate)"
+        },
+        "item_padding": {
+         "top": "24px",
+         "right": "20px",
+         "bottom": "24px",
+         "left": "20px"
+        },
+        "item_radius": {
+         "tl": "12px",
+         "tr": "12px",
+         "br": "12px",
+         "bl": "12px"
+        }
+       },
+       "children": [],
+       "id": "e3"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "logos-marquee",
+  "title": "Scrolling logo strip",
+  "category": "Logos",
+  "description": "Client names or logos moving slowly across the page, with faded edges.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": "28px",
+      "width_mode": "full",
+      "padding": {
+       "@base": {
+        "top": "56px",
+        "right": "0",
+        "bottom": "56px",
+        "left": "0"
+       },
+       "@phone_portrait": {
+        "top": "40px",
+        "right": "0",
+        "bottom": "40px",
+        "left": "0"
+       }
+      },
+      "border": {
+       "top": "1px",
+       "bottom": "1px",
+       "style": "solid",
+       "color": "var(--hw-color-border)"
+      },
+      "_label": "Logos"
+     },
+     "children": [
+      {
+       "type": "text",
+       "props": {
+        "text": "Teams that book with us",
+        "align": "center",
+        "typography": {
+         "size": "13px",
+         "weight": "700",
+         "transform": "uppercase",
+         "letter_spacing": "0.12em",
+         "color": "var(--hw-color-muted)"
+        }
+       },
+       "children": [],
+       "id": "e2"
+      },
+      {
+       "type": "marquee",
+       "props": {
+        "marquee_items": [
+         {
+          "kind": "text",
+          "text": "Northwind"
+         },
+         {
+          "kind": "text",
+          "text": "Bluebird Coffee"
+         },
+         {
+          "kind": "text",
+          "text": "Harbor & Co."
+         },
+         {
+          "kind": "text",
+          "text": "Atlas Freight"
+         },
+         {
+          "kind": "text",
+          "text": "Juniper Dental"
+         },
+         {
+          "kind": "text",
+          "text": "Fieldstone"
+         },
+         {
+          "kind": "text",
+          "text": "Marlow Books"
+         },
+         {
+          "kind": "text",
+          "text": "Copperleaf"
+         }
+        ],
+        "duration": 40,
+        "marquee_gap": "64px",
+        "item_typography": {
+         "@base": {
+          "size": "28px",
+          "weight": "800",
+          "letter_spacing": "-0.02em"
+         },
+         "@phone_portrait": {
+          "size": "22px"
+         }
+        },
+        "item_color": "color-mix(in srgb, var(--hw-color-heading) 45%, transparent)",
+        "item_color:hover": "var(--hw-color-heading)"
+       },
+       "children": [],
+       "id": "e3"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ }
+]

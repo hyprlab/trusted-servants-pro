@@ -1,0 +1,10 @@
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+}
+{% if design.button.style == 'custom' and design.button.custom.size and at_or_below(breakpoint, design.button.custom.size.full_width_at) %}
+%%SELECTOR%% {
+width: 100%;
+}
+{% endif %}
+{{ macros.atomV1ButtonCss(design.button, 'hw-button__btn', '%%SELECTOR%%', breakpoint) }}
+{{ macros.atomV1LightboxCss(design.lightbox) }}

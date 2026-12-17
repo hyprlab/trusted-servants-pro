@@ -2,7 +2,7 @@
 {% from "_help_chip.html" import chip, hrow %}
 {% block title %}Watchtower · Trusted Servants Pro{% endblock %}
 {% block heading %}Watchtower{% endblock %}
-{% block heading_help %}Security + observability dashboard. Visitors, sessions, admin actions, suspicious IPs, and system health — all in one place.{% endblock %}
+{% block heading_help %}{% include "watchtower/_heading_help.html" %}{% endblock %}
 {% block content %}
 {% from "watchtower/_ip_cell.html" import ip_cell %}
 {% from "watchtower/_chart.html" import line_chart, bar_chart %}

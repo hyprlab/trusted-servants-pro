@@ -1,0 +1,252 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "components",
+    "label": "Components",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "stars",
+      "label": "Stars",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "1",
+        "label": "One"
+       },
+       {
+        "value": "2",
+        "label": "Two"
+       },
+       {
+        "value": "3",
+        "label": "Three"
+       },
+       {
+        "value": "4",
+        "label": "Four"
+       },
+       {
+        "value": "5",
+        "label": "Five"
+       },
+       {
+        "value": "6",
+        "label": "Six"
+       },
+       {
+        "value": "7",
+        "label": "Seven"
+       },
+       {
+        "value": "8",
+        "label": "Eight"
+       },
+       {
+        "value": "9",
+        "label": "Nine"
+       },
+       {
+        "value": "10",
+        "label": "Ten"
+       }
+      ]
+     },
+     {
+      "key": "rating",
+      "label": "Rating",
+      "type": "number",
+      "layout": "inline",
+      "min": 0,
+      "max": 10,
+      "step": 0.1,
+      "dynamic": "string"
+     },
+     {
+      "key": "icon_type",
+      "label": "Icon Type",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "fontawesome",
+        "label": "Font Awesome"
+       },
+       {
+        "value": "iconmoon",
+        "label": "Icon Moon"
+       },
+       {
+        "value": "custom",
+        "label": "Custom"
+       }
+      ]
+     },
+     {
+      "key": "custom_icon",
+      "label": "Custom Icon",
+      "type": "icon",
+      "layout": "vertical",
+      "if": {
+       "path": "content.components.icon_type",
+       "op": "equals",
+       "value": "custom"
+      }
+     },
+     {
+      "key": "show_label",
+      "label": "Show Label",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "label_text",
+      "label": "Label Text",
+      "type": "text",
+      "layout": "inline",
+      "if": {
+       "path": "content.components.show_label",
+       "op": "set"
+      },
+      "dynamic": "string"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "stars",
+    "label": "Stars",
+    "type": "section",
+    "children": [
+     {
+      "key": "size",
+      "label": "Size",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 12,
+      "max": 256,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "gap",
+      "label": "Gap",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "stars_color",
+      "label": "Stars Color",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "unmarked_color",
+      "label": "Unmarked Color",
+      "type": "color",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "label",
+    "label": "Label",
+    "type": "section",
+    "if": {
+     "path": "content.components.show_label",
+     "op": "set"
+    },
+    "children": [
+     {
+      "key": "label_typography",
+      "label": "Label Typography",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "label_position",
+      "label": "Label Position",
+      "type": "buttonbar",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "before",
+        "label": "Before"
+       },
+       {
+        "value": "after",
+        "label": "After"
+       }
+      ]
+     },
+     {
+      "key": "vertical_layout",
+      "label": "Vertical Layout",
+      "type": "breakpoint",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "wrapper",
+      "label": "Wrapper",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_margin_y"
+     },
+     {
+      "key": "label_spacing",
+      "label": "Label Spacing",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px",
+       "em",
+       "rem",
+       "custom"
+      ],
+      "default_unit": "px"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "components": {
+    "rating": 3.6,
+    "icon_type": "fontawesome",
+    "show_label": true,
+    "label_text": "Star Rating",
+    "stars": "5"
+   }
+  }
+ }
+}

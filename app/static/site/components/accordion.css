@@ -1,0 +1,106 @@
+/* Advanced Accordion (Breakdance's accordion.css): items, their title
+   buttons with the mask icons the design sets, the panel's open and closing
+   states, and the Bordered, Bottom Only and Pills styles' starting looks,
+   which the element's design settings override. */
+.hw-accordion {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.hw-accordion-item { outline: 0 !important; }
+.hw-accordion__title-tag { margin: 0; font: inherit; }
+.hw-accordion__button {
+  border: none;
+  margin: 0;
+  color: inherit;
+  width: 100%;
+  overflow: visible;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  font: inherit;
+  padding: 16px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  transition: all var(--hw-transition-duration, 300ms) ease;
+}
+.hw-accordion__title {
+  font-size: 18px;
+  font-weight: 600;
+  width: 100%;
+  color: var(--hw-color-headings, #111827);
+  transition: all var(--hw-transition-duration, 300ms) ease;
+}
+.hw-accordion__panel-content {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  text-align: left;
+  align-items: flex-start;
+}
+.hw-accordion__icon {
+  display: flex;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  background-color: #9ca3af;
+  transition: all var(--hw-transition-duration, 300ms) ease;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: 0 0;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0;
+  -webkit-mask-size: 100% 100%;
+}
+.hw-accordion__icon--default { mask-image: var(--hw-accordion-icon-default); -webkit-mask-image: var(--hw-accordion-icon-default); }
+.hw-accordion__icon--active { mask-image: var(--hw-accordion-icon-active); -webkit-mask-image: var(--hw-accordion-icon-active); }
+.hw-accordion__icon--default, .hw-accordion__button[aria-expanded="true"] .hw-accordion__icon--active { display: flex; }
+.hw-accordion__icon--active, .hw-accordion__button[aria-expanded="true"] .hw-accordion__icon--default { display: none; }
+.hw-accordion__button[aria-expanded="true"] .hw-accordion__icon--default { transform: rotateZ(90deg); }
+/* Bordered */
+.hw-accordion--bordered {
+  --hw-accordion-border-color: #e5e7eb;
+  --hw-accordion-border-width: 2px;
+  --hw-accordion-border-radius: 8px;
+  border: var(--hw-accordion-border-width) solid var(--hw-accordion-border-color);
+  border-radius: var(--hw-accordion-border-radius);
+}
+.hw-accordion--bordered .hw-accordion__button, .hw-accordion--bordered .hw-accordion__panel-content {
+  border-bottom: var(--hw-accordion-border-width) solid var(--hw-accordion-border-color);
+}
+.hw-accordion--bordered .hw-accordion__button:hover { background-color: #f3f4f6; }
+.hw-accordion--bordered .hw-accordion-item:last-child .hw-accordion__button {
+  border-bottom: 0;
+  border-radius: 0 0 var(--hw-accordion-border-radius) var(--hw-accordion-border-radius);
+}
+.hw-accordion--bordered .hw-accordion-item:last-child .hw-accordion__panel-content { border-bottom: 0; }
+.hw-accordion--bordered .hw-accordion-item:first-child .hw-accordion__button {
+  border-radius: var(--hw-accordion-border-radius) var(--hw-accordion-border-radius) 0 0;
+}
+/* Bottom only */
+.hw-accordion--bordered-bottom {
+  --hw-accordion-border-color: #e5e7eb;
+  --hw-accordion-border-width: 2px;
+  --hw-accordion-border-radius: 8px;
+}
+.hw-accordion--bordered-bottom .hw-accordion__button, .hw-accordion--bordered-bottom .hw-accordion__panel-content { padding: 16px 0; }
+.hw-accordion--bordered-bottom .hw-accordion-item {
+  border-bottom: var(--hw-accordion-border-width) solid var(--hw-accordion-border-color);
+}
+/* Pills */
+.hw-accordion--pills { gap: 16px; }
+.hw-accordion--pills .hw-accordion__button { border-radius: 999px; background-color: #f3f4f6; padding: 16px 24px; }
+.hw-accordion--pills .hw-accordion__panel-content { margin-top: 16px; }
+/* Opening and closing */
+.hw-accordion-item.is-collapsing .hw-accordion__panel {
+  height: 0;
+  overflow: hidden;
+  transition: height var(--hw-transition-duration, 300ms) ease;
+}
+.hw-accordion-item:not(.is-active, .is-collapsing) .hw-accordion__panel { display: none; }

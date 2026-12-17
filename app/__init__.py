@@ -574,6 +574,10 @@ def create_app():
     csrf.exempt(frontend_sync_bp)
     # Built-in MCP server: bearer-token JSON-RPC, so no form CSRF. Its
     # changes are posted to the admin routes inside the app, with CSRF.
+    # The page builder (app/builder_routes.py) and its site runtime.
+    from .builder_routes import bp as builder_bp, runtime_bp as builder_runtime_bp
+    app.register_blueprint(builder_bp)
+    app.register_blueprint(builder_runtime_bp)
     from .mcp import bp as mcp_bp
     app.register_blueprint(mcp_bp)
     csrf.exempt(mcp_bp)
@@ -955,6 +959,9 @@ def create_app():
     app.jinja_env.globals["fe_subnav"] = _fe_subnav
     from .responsive import register as _register_responsive
     _register_responsive(app)
+    # Pages and popups render from the builder's tree (app/builder).
+    from .builder.ts_render import register as _register_builder
+    _register_builder(app)
     from .widths import width_px as _width_px
     app.jinja_env.globals["width_px"] = _width_px
     from .form_specs import resolve_fields as _resolve_fields, field_map as _field_map
@@ -2124,7 +2131,14 @@ def _migrate_sqlite(app):
                          # form identifier (registry key or
                          # ``custom:<id>``) + the button label text.
                          ("frontend_stories_list_submit_form", "VARCHAR(64)"),
-                         ("frontend_stories_list_submit_label", "VARCHAR(100)")):
+                         ("frontend_stories_list_submit_label", "VARCHAR(100)"),
+                         # The page builder's presets and global styles.
+                         ("builder_settings_json", "TEXT"),
+                         # The header and footer made in the page builder.
+                         ("frontend_header_builder", "BOOLEAN NOT NULL DEFAULT 0"),
+                         ("frontend_header_tree_json", "TEXT"),
+                         ("frontend_footer_builder", "BOOLEAN NOT NULL DEFAULT 0"),
+                         ("frontend_footer_tree_json", "TEXT")):
             add("site_setting", col, ddl)
         for col, ddl in (("url", "VARCHAR(1000)"),
                          ("stored_filename", "VARCHAR(500)"),
@@ -2191,7 +2205,9 @@ def _migrate_sqlite(app):
             conn.execute(text(
                 "UPDATE user SET mfa_required = 1 WHERE mfa_enabled = 1"))
         for col, ddl in (("open_in_new_tab", "BOOLEAN NOT NULL DEFAULT 0"),
-                         ("form_trigger", "VARCHAR(64)")):
+                         ("form_trigger", "VARCHAR(64)"),
+                         # The mega menu made in the builder.
+                         ("megamenu_tree_json", "TEXT")):
             add("frontend_nav_item", col, ddl)
         # Dropbox OAuth refresh-token columns. The legacy
         # ``oauth_token_enc`` column already exists from earlier migrations

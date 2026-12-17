@@ -1,0 +1,3 @@
+{%- set c = content.content or {} -%}
+{%- set tag = c.tag if c.tag in ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] else '' -%}
+<li {{ attrs('hw-nav-item' ~ (' hw-nav-item--active' if is_current and is_current(c.link) else '')) }}><a class="hw-nav-link"{% if link(c.link) %}{{ link_attrs(c.link) }}{% else %} href="#"{% endif %}>{% if tag %}<{{ tag }}>{% endif %}{{ c.text or 'Text Link' }}{% if tag %}</{{ tag }}>{% endif %}</a></li>

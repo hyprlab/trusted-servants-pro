@@ -1,0 +1,19 @@
+{#- A custom button's colors, as the variables the site theme's .fe-btn-custom reads, and the
+    text's typography. -#}
+{% set b = design.button or {} %}
+{% set k = b.custom or {} %}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+}
+%%SELECTOR%% .fe-btn {
+{% if b.style == 'custom' %}
+--btn-bg: {{ color(k.background) }};
+--btn-hover-bg: {{ color(k.background_hover) }};
+--btn-text: {{ color(k.text) }};
+--btn-hover-text: {{ color(k.text_hover) }};
+--btn-border: {{ color(k.border) }};
+--btn-hover-border: {{ color(k.border_hover) }};
+--btn-shadow-color: {{ color(k.shadow) }};
+{% endif %}
+{{ css.typography(b.typography) }}
+}

@@ -1,0 +1,11 @@
+{#- In TS Pro the icon is one of TS Pro's icons (the admin's icon picker), drawn as the Icon
+    block was: aligned in a flex row, sized by font-size (the icon is em-sized). -#}
+{%- set c = content.content -%}
+{%- set d = design.icon or {} -%}
+{%- set align = d.align if d.align in ['left', 'center', 'right'] else 'center' -%}
+{%- set href = link(c.link) -%}
+<div {{ attrs('block block-icon block-icon--' ~ align) }}>
+{%- if href %}<a href="{{ href|safe_url }}"{% if c.link is mapping and c.link.new_tab %} target="_blank" rel="noopener"{% endif %}>{%- endif %}
+{%- if c.icon is string and c.icon %}{{ ts_icon(c.icon) }}{%- endif %}
+{%- if href %}</a>{%- endif -%}
+</div>

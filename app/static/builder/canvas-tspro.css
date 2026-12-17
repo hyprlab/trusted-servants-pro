@@ -1,0 +1,32 @@
+/* The canvas on TS Pro's own pages (builder_routes.canvas): what the
+   builder needs to show there and the site never does. */
+
+/* Blocks with nothing to show yet (an empty heading, a container with
+   nothing in it) keep room to be seen, picked and dropped into. */
+.hw-builder-canvas [data-hw-id]:is(.block-container, .fe-pp-grid-cell, .fe-pp-section):empty,
+.hw-builder-canvas .fe-pp-grid-cell[data-hw-id]:empty {
+  min-height: 64px; outline: 1px dashed rgb(120 130 150 / .55); outline-offset: -1px;
+  background: repeating-linear-gradient(-45deg, transparent 0 8px, rgb(120 130 150 / .06) 8px 16px);
+}
+.hw-builder-canvas :is(h1, h2, h3, h4, h5, h6, p, div)[data-hw-id]:empty { min-height: 1.2em; outline: 1px dashed rgb(120 130 150 / .4); }
+.hw-builder-canvas .hw-ssr-pending { min-height: 48px; }
+.hw-builder-canvas .fe-pp-shell#hw-canvas-root.is-empty { min-height: 50vh; }
+/* The header, footer and site chrome around the content can't be edited
+   here, except in the header's or footer's own builder (its parts sit in
+   #hw-canvas-root there). */
+.hw-builder-canvas .fe-header, .hw-builder-canvas .fe-footer, .hw-builder-canvas .fe-utility-bar,
+.hw-builder-canvas footer, .hw-builder-canvas header { pointer-events: none; }
+.hw-builder-canvas #hw-canvas-root :is(.fe-header, .fe-footer, .fe-utility-bar, footer, header) { pointer-events: auto; }
+/* The header's or footer's canvas: room to drop the first part into, and
+   a part with nothing to show (the utility bar while off) named. */
+.hw-builder-canvas .hw-site-part-root.is-empty { min-height: 120px; outline: 1px dashed rgb(120 130 150 / .55); outline-offset: -1px; }
+.hw-builder-canvas .hw-site-empty { padding: 10px 14px; font: 500 13px/1.3 system-ui, sans-serif; color: rgb(100 110 130);
+  outline: 1px dashed rgb(120 130 150 / .55); outline-offset: -1px; }
+.hw-builder-canvas .hw-site-part-stage { min-height: 50vh; }
+/* A mega menu's canvas: its panel held open, an empty column and an empty
+   panel kept big enough to drop into. */
+.hw-builder-canvas [data-megamenu-panel] #hw-canvas-root.is-empty { min-height: 120px; outline: 1px dashed currentColor; outline-offset: -1px; }
+.hw-builder-canvas :is(.fe-megamenu-blocks, .fe-megamenu-classic-blocks):empty { min-height: 64px; outline: 1px dashed currentColor; outline-offset: -1px; opacity: .6; }
+/* Once the held-open panel has played its link reveal, a block redrawn by
+   an edit shows at once instead of revealing again. */
+.hw-builder-canvas .fe-megamenu.fe-mm-revealed :is(.fe-megamenu-blocks, .fe-megamenu-classic-blocks) > * { animation: none !important; opacity: 1 !important; transform: none !important; }

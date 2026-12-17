@@ -1,0 +1,6 @@
+/* Table: a wrapper that scrolls sideways when the table is wider than the screen. Borders,
+   colors and padding come from the element's settings. */
+.hw-table { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.hw-table table { width: 100%; border-collapse: collapse; border-spacing: 0; }
+:where(.hw-table) th, :where(.hw-table) td { border-width: 0; vertical-align: top; text-align: inherit; }
+.hw-table caption { caption-side: top; text-align: left; }

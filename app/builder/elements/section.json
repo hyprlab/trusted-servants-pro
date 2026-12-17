@@ -1,0 +1,247 @@
+{
+ "controls": {
+  "content": [],
+  "design": [
+   {
+    "key": "layout",
+    "label": "Layout",
+    "type": "section",
+    "ui": "popout",
+    "if": [
+     [
+      {
+       "path": "design.layout",
+       "op": "set"
+      }
+     ]
+    ],
+    "preset": "simpleLayout"
+   },
+   {
+    "key": "layout_v2",
+    "label": "Layout",
+    "type": "section",
+    "ui": "popout",
+    "if": [
+     [
+      {
+       "path": "design.layout",
+       "op": "unset"
+      }
+     ]
+    ],
+    "preset": "LayoutV2"
+   },
+   {
+    "key": "background",
+    "label": "Background",
+    "type": "section",
+    "ui": "popout",
+    "preset": "fancy_background"
+   },
+   {
+    "key": "text_colors",
+    "label": "Text Colors",
+    "type": "section",
+    "if": [
+     [
+      {
+       "path": "design.text_colors",
+       "op": "set"
+      }
+     ]
+    ],
+    "children": [
+     {
+      "key": "headings",
+      "label": "Headings",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "text",
+      "label": "Text",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "link",
+      "label": "Link",
+      "type": "color",
+      "layout": "inline",
+      "hover": true
+     },
+     {
+      "key": "brand",
+      "label": "Brand",
+      "type": "color",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "buttons",
+    "label": "Buttons",
+    "type": "section",
+    "children": [
+     {
+      "key": "primary",
+      "label": "Primary",
+      "type": "section",
+      "ui": "popout",
+      "preset": "AtomV1CustomButtonDesign"
+     },
+     {
+      "key": "secondary",
+      "label": "Secondary",
+      "type": "section",
+      "ui": "popout",
+      "preset": "AtomV1CustomButtonDesign"
+     }
+    ]
+   },
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "section",
+    "children": [
+     {
+      "key": "height",
+      "label": "Height",
+      "type": "select",
+      "layout": "inline",
+      "responsive": true,
+      "options": [
+       {
+        "value": "fit-content",
+        "label": "Fit Content"
+       },
+       {
+        "value": "viewport",
+        "label": "Viewport"
+       },
+       {
+        "value": "custom",
+        "label": "Custom"
+       }
+      ]
+     },
+     {
+      "key": "custom_height",
+      "label": "Custom Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": {
+       "path": "design.size.height",
+       "op": "equals",
+       "value": "custom"
+      }
+     },
+     {
+      "key": "min_height",
+      "label": "Min Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": {
+       "path": "design.size.height",
+       "op": "equals",
+       "value": "custom"
+      }
+     },
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "select",
+      "layout": "inline",
+      "responsive": true,
+      "options": [
+       {
+        "value": "contained",
+        "label": "Contained"
+       },
+       {
+        "value": "full",
+        "label": "Full"
+       },
+       {
+        "value": "custom",
+        "label": "Custom"
+       }
+      ]
+     },
+     {
+      "key": "container_width",
+      "label": "Container Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": {
+       "path": "design.size.width",
+       "op": "equals",
+       "value": "custom"
+      }
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "spacing",
+      "layout": "vertical",
+      "responsive": true
+     },
+     {
+      "key": "margin_top",
+      "label": "Margin Top",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "margin_bottom",
+      "label": "Margin Bottom",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     }
+    ]
+   },
+   {
+    "key": "dividers",
+    "label": "Dividers",
+    "type": "section",
+    "children": [
+     {
+      "key": "shape_dividers_section",
+      "label": "Shape Dividers",
+      "type": "section",
+      "ui": "accordion",
+      "preset": "Shape"
+     }
+    ]
+   },
+   {
+    "key": "borders",
+    "label": "Borders",
+    "type": "section",
+    "ui": "popout",
+    "preset": "borders"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "design": {
+   "layout_v2": {
+    "layout": "vertical"
+   }
+  }
+ }
+}

@@ -1,0 +1,147 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "controls",
+    "label": "Controls",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "image",
+      "label": "Image",
+      "type": "media",
+      "layout": "vertical",
+      "dynamic": "image_url"
+     },
+     {
+      "key": "image_size",
+      "label": "Image Size",
+      "type": "media_size",
+      "layout": "vertical",
+      "if": {
+       "path": "content.controls.image",
+       "op": "set"
+      },
+      "image_path": "content.controls.image"
+     },
+     {
+      "key": "alt",
+      "label": "Alt",
+      "type": "text",
+      "layout": "vertical",
+      "if": {
+       "path": "content.controls.image",
+       "op": "set"
+      },
+      "dynamic": "string"
+     },
+     {
+      "key": "lazy_load",
+      "label": "Lazy Load",
+      "type": "toggle",
+      "layout": "inline",
+      "if": {
+       "path": "content.controls.image",
+       "op": "set"
+      }
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "container",
+    "label": "Container",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     }
+    ]
+   },
+   {
+    "key": "effect",
+    "label": "Effect",
+    "type": "section",
+    "children": [
+     {
+      "key": "zoom_scale",
+      "label": "Zoom Scale",
+      "type": "number",
+      "layout": "inline",
+      "min": 1,
+      "max": 5,
+      "step": 0.1
+     },
+     {
+      "key": "cursor",
+      "label": "Cursor",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "default",
+        "label": "Default"
+       },
+       {
+        "value": "zoom-in",
+        "label": "Zoom-In"
+       },
+       {
+        "value": "move",
+        "label": "Move"
+       },
+       {
+        "value": "crosshair",
+        "label": "Crosshair"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "controls": {
+    "lazy_load": true
+   }
+  },
+  "design": {
+   "container": {
+    "width": {
+     "@base": "500px"
+    },
+    "borders": {
+     "radius": {
+      "@base": "5px"
+     }
+    }
+   },
+   "effect": {
+    "zoom_scale": 2,
+    "cursor": "zoom-in"
+   }
+  }
+ }
+}

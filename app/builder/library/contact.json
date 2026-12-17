@@ -1,0 +1,582 @@
+[
+ {
+  "id": "contact-form-details",
+  "title": "Contact form with details",
+  "category": "Contact",
+  "description": "Contact details on the left and a message form in a card on the right.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "background": {
+       "type": "gradient",
+       "gradient": "linear-gradient(180deg, var(--hw-color-alternate) 0%, var(--hw-color-background) 100%)"
+      },
+      "_label": "Contact"
+     },
+     "children": [
+      {
+       "type": "columns",
+       "props": {
+        "gap": {
+         "@base": "64px",
+         "@tablet_landscape": "40px"
+        }
+       },
+       "children": [
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "40%",
+           "@tablet_portrait": "100%"
+          },
+          "gap": "18px",
+          "_label": "Details"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "Contact",
+            "_classes": [
+             "hw-text-eyebrow"
+            ],
+            "_label": "Eyebrow"
+           },
+           "children": [],
+           "id": "e4"
+          },
+          {
+           "type": "heading",
+           "props": {
+            "text": "Tell us about your project",
+            "tag": "h2",
+            "text_wrap": "balance"
+           },
+           "children": [],
+           "id": "e5"
+          },
+          {
+           "type": "text",
+           "props": {
+            "text": "Send a few lines about what you need and when. We reply within one working day, usually sooner.",
+            "typography": {
+             "color": "var(--hw-color-muted)"
+            }
+           },
+           "children": [],
+           "id": "e6"
+          },
+          {
+           "type": "icon_list",
+           "props": {
+            "entries": [
+             {
+              "text": "hello@example.com",
+              "icon": {
+               "name": "lucide:mail",
+               "svg": "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/><path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\"/>",
+               "kind": "stroke"
+              },
+              "link": {
+               "type": "email",
+               "url": "hello@example.com"
+              }
+             },
+             {
+              "text": "(555) 014-2200",
+              "icon": {
+               "name": "lucide:phone",
+               "svg": "<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/>",
+               "kind": "stroke"
+              },
+              "link": {
+               "type": "phone",
+               "url": "+1 555 014 2200"
+              }
+             },
+             {
+              "text": "48 Water Street, Portland, ME 04101",
+              "icon": {
+               "name": "lucide:map-pin",
+               "svg": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>",
+               "kind": "stroke"
+              }
+             },
+             {
+              "text": "Monday to Friday, 8 am to 6 pm",
+              "icon": {
+               "name": "lucide:clock",
+               "svg": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/>",
+               "kind": "stroke"
+              }
+             }
+            ],
+            "gap": "16px",
+            "icon_size": "20px",
+            "icon_valign": "flex-start",
+            "text_color": "var(--hw-color-heading)",
+            "text_typography": {
+             "weight": "500"
+            },
+            "margin": {
+             "top": "12px"
+            }
+           },
+           "children": [],
+           "id": "e7"
+          }
+         ],
+         "id": "e3"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "60%",
+           "@tablet_portrait": "100%"
+          },
+          "_label": "Form"
+         },
+         "children": [
+          {
+           "type": "form",
+           "props": {
+            "form_name": "Contact",
+            "submit_text": "Send message",
+            "fields": [
+             {
+              "type": "text",
+              "label": "Name",
+              "name": "name",
+              "placeholder": "Your name",
+              "required": true,
+              "width": "50"
+             },
+             {
+              "type": "email",
+              "label": "Email",
+              "name": "email",
+              "placeholder": "you@example.com",
+              "required": true,
+              "width": "50"
+             },
+             {
+              "type": "tel",
+              "label": "Phone",
+              "name": "phone",
+              "placeholder": "Optional",
+              "required": false,
+              "width": "50"
+             },
+             {
+              "type": "select",
+              "label": "Topic",
+              "name": "topic",
+              "options": "New project\nQuestion about a quote\nSomething else",
+              "required": false,
+              "width": "50"
+             },
+             {
+              "type": "textarea",
+              "label": "Message",
+              "name": "message",
+              "placeholder": "What would you like to talk about?",
+              "required": true,
+              "width": "100",
+              "rows": 6
+             }
+            ],
+            "padding": {
+             "@base": {
+              "top": "40px",
+              "right": "40px",
+              "bottom": "40px",
+              "left": "40px"
+             },
+             "@phone_portrait": {
+              "top": "24px",
+              "right": "20px",
+              "bottom": "24px",
+              "left": "20px"
+             }
+            },
+            "background": {
+             "type": "color",
+             "color": "var(--hw-color-background)"
+            },
+            "radius": {
+             "tl": "20px",
+             "tr": "20px",
+             "br": "20px",
+             "bl": "20px"
+            },
+            "border": {
+             "top": "1px",
+             "right": "1px",
+             "bottom": "1px",
+             "left": "1px",
+             "style": "solid",
+             "color": "var(--hw-color-border)"
+            },
+            "shadow": [
+             {
+              "x": 0,
+              "y": 12,
+              "blur": 32,
+              "spread": -12,
+              "color": "rgba(17, 20, 24, 0.16)"
+             }
+            ]
+           },
+           "children": [],
+           "id": "e9"
+          }
+         ],
+         "id": "e8"
+        }
+       ],
+       "id": "e2"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "contact-map",
+  "title": "Map with address",
+  "category": "Contact",
+  "description": "A map beside the address, phone number and opening hours.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "_label": "Location"
+     },
+     "children": [
+      {
+       "type": "columns",
+       "props": {
+        "align_items": "center",
+        "gap": {
+         "@base": "64px",
+         "@tablet_landscape": "40px"
+        }
+       },
+       "children": [
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "55%",
+           "@tablet_portrait": "100%"
+          },
+          "_label": "Map"
+         },
+         "children": [
+          {
+           "type": "map",
+           "props": {
+            "address": "48 Water Street, Portland, Maine",
+            "zoom": 15,
+            "map_height": {
+             "@base": "460px",
+             "@tablet_portrait": "320px"
+            },
+            "map_radius": {
+             "tl": "20px",
+             "tr": "20px",
+             "br": "20px",
+             "bl": "20px"
+            },
+            "map_title": "Map to our office",
+            "background": {
+             "type": "color",
+             "color": "var(--hw-color-alternate)"
+            },
+            "radius": {
+             "tl": "20px",
+             "tr": "20px",
+             "br": "20px",
+             "bl": "20px"
+            }
+           },
+           "children": [],
+           "id": "e4"
+          }
+         ],
+         "id": "e3"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "45%",
+           "@tablet_portrait": "100%"
+          },
+          "gap": "24px",
+          "justify": "center",
+          "_label": "Details"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "Visit us",
+            "_classes": [
+             "hw-text-eyebrow"
+            ],
+            "_label": "Eyebrow"
+           },
+           "children": [],
+           "id": "e6"
+          },
+          {
+           "type": "heading",
+           "props": {
+            "text": "Our office on the waterfront",
+            "tag": "h2",
+            "text_wrap": "balance"
+           },
+           "children": [],
+           "id": "e7"
+          },
+          {
+           "type": "icon_box",
+           "props": {
+            "icon": {
+             "name": "lucide:map-pin",
+             "svg": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>",
+             "kind": "stroke"
+            },
+            "title": "Address",
+            "text": "48 Water Street, Portland, ME 04101. Free parking behind the building.",
+            "layout": "left",
+            "icon_size": "22px",
+            "icon_padding": "12px",
+            "content_gap": "16px",
+            "icon_accent": "color-mix(in srgb, var(--hw-color-primary) 14%, var(--hw-color-background))",
+            "title_typography": {
+             "size": "18px",
+             "line_height": "1.3"
+            },
+            "text_typography": {
+             "color": "var(--hw-color-muted)",
+             "size": "16px"
+            }
+           },
+           "children": [],
+           "id": "e8"
+          },
+          {
+           "type": "icon_box",
+           "props": {
+            "icon": {
+             "name": "lucide:clock",
+             "svg": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/>",
+             "kind": "stroke"
+            },
+            "title": "Opening hours",
+            "text": "Monday to Friday, 8 am to 6 pm.<br>Saturday, 9 am to 1 pm.",
+            "layout": "left",
+            "icon_size": "22px",
+            "icon_padding": "12px",
+            "content_gap": "16px",
+            "icon_accent": "color-mix(in srgb, var(--hw-color-primary) 14%, var(--hw-color-background))",
+            "title_typography": {
+             "size": "18px",
+             "line_height": "1.3"
+            },
+            "text_typography": {
+             "color": "var(--hw-color-muted)",
+             "size": "16px"
+            }
+           },
+           "children": [],
+           "id": "e9"
+          },
+          {
+           "type": "icon_box",
+           "props": {
+            "icon": {
+             "name": "lucide:phone",
+             "svg": "<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/>",
+             "kind": "stroke"
+            },
+            "title": "Phone",
+            "text": "<a href=\"tel:+15550142200\">(555) 014-2200</a>",
+            "layout": "left",
+            "icon_size": "22px",
+            "icon_padding": "12px",
+            "content_gap": "16px",
+            "icon_accent": "color-mix(in srgb, var(--hw-color-primary) 14%, var(--hw-color-background))",
+            "title_typography": {
+             "size": "18px",
+             "line_height": "1.3"
+            },
+            "text_typography": {
+             "color": "var(--hw-color-muted)",
+             "size": "16px"
+            }
+           },
+           "children": [],
+           "id": "e10"
+          }
+         ],
+         "id": "e5"
+        }
+       ],
+       "id": "e2"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "contact-email-cta",
+  "title": "Email call to action",
+  "category": "Contact",
+  "description": "A centered invitation to write, with the email address in large type and social links.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": "18px",
+      "align_items": "center",
+      "text_align": "center",
+      "padding": {
+       "@base": {
+        "top": "128px",
+        "bottom": "128px"
+       },
+       "@phone_portrait": {
+        "top": "80px",
+        "bottom": "80px"
+       }
+      },
+      "_label": "Contact"
+     },
+     "children": [
+      {
+       "type": "text",
+       "props": {
+        "text": "Say hello",
+        "_classes": [
+         "hw-text-eyebrow"
+        ],
+        "_label": "Eyebrow"
+       },
+       "children": [],
+       "id": "e2"
+      },
+      {
+       "type": "heading",
+       "props": {
+        "text": "Questions, ideas or a project in mind?",
+        "tag": "h2",
+        "text_wrap": "balance",
+        "align": "center"
+       },
+       "children": [],
+       "id": "e3"
+      },
+      {
+       "type": "heading",
+       "props": {
+        "text": "hello@example.com",
+        "tag": "p",
+        "link": {
+         "type": "email",
+         "url": "hello@example.com"
+        },
+        "align": "center",
+        "typography": {
+         "@base": {
+          "size": "56px",
+          "weight": "800",
+          "letter_spacing": "-0.03em",
+          "color": "var(--hw-color-primary)",
+          "line_height": "1.1"
+         },
+         "@tablet_portrait": {
+          "size": "44px"
+         },
+         "@phone_portrait": {
+          "size": "28px"
+         }
+        },
+        "link_color": "var(--hw-color-primary)",
+        "link_color:hover": "var(--hw-color-heading)"
+       },
+       "children": [],
+       "id": "e4"
+      },
+      {
+       "type": "text",
+       "props": {
+        "text": "We read every message and reply within a day.",
+        "typography": {
+         "color": "var(--hw-color-muted)"
+        },
+        "align": "center"
+       },
+       "children": [],
+       "id": "e5"
+      },
+      {
+       "type": "social_icons",
+       "props": {
+        "links": [
+         {
+          "network": "instagram",
+          "url": "https://www.instagram.com/"
+         },
+         {
+          "network": "linkedin",
+          "url": "https://www.linkedin.com/"
+         },
+         {
+          "network": "youtube",
+          "url": "https://www.youtube.com/"
+         }
+        ],
+        "shape": "circle",
+        "colors": "custom",
+        "icon_color": "var(--hw-color-heading)",
+        "icon_background": "var(--hw-color-alternate)",
+        "icon_color:hover": "#ffffff",
+        "icon_background:hover": "var(--hw-color-primary)",
+        "align": "center",
+        "margin": {
+         "top": "12px"
+        },
+        "icon_size": "18px",
+        "icon_padding": "12px"
+       },
+       "children": [],
+       "id": "e6"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ }
+]

@@ -1,0 +1,100 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "text",
+      "label": "Text",
+      "type": "text",
+      "layout": "vertical",
+      "html": true
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "badge",
+    "label": "Badge",
+    "type": "section",
+    "children": [
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline",
+      "gradient": true
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_padding_all"
+     },
+     {
+      "key": "border",
+      "label": "Border",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "radius",
+      "label": "Radius",
+      "type": "unit",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "ui": "popout",
+    "preset": "typography"
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "text": "My Badge"
+   }
+  },
+  "design": {
+   "badge": {
+    "background": "#CCFFDD",
+    "radius": "0.25em",
+    "padding": {
+     "padding": {
+      "top": "0.33em",
+      "right": "0.66em",
+      "bottom": "0.33em",
+      "left": "0.66em"
+     }
+    }
+   },
+   "typography": {
+    "color": "#118833",
+    "typography": {
+     "size": "1em",
+     "weight": "500",
+     "letter_spacing": "0.3px"
+    }
+   }
+  }
+ }
+}

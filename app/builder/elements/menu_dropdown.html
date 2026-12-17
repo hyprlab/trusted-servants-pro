@@ -1,0 +1,8 @@
+{% import "_menu.html" as mm with context %}
+{%- set c = content.content or {} -%}
+<li {{ attrs('hw-nav-item') }}>
+{{ mm.dropdownStart(design.wrapper and design.wrapper.width, c.link, c.text, el.cls ~ '-dropdown') }}
+{{ mm.section(c.columns, '') }}
+{% if c.show_another_section %}{{ mm.section(c.columns_2, 'additional') }}{% endif %}
+{{ mm.dropdownEnd() }}
+</li>

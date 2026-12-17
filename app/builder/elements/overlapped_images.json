@@ -1,0 +1,163 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "images",
+      "label": "Images",
+      "type": "repeater",
+      "layout": "vertical",
+      "fields": [
+       {
+        "key": "image",
+        "label": "Image",
+        "type": "media",
+        "layout": "vertical"
+       },
+       {
+        "key": "size",
+        "label": "Image Size",
+        "type": "media_size",
+        "layout": "vertical",
+        "image_path": "content.content.images[].image"
+       },
+       {
+        "key": "alt",
+        "label": "Alt",
+        "type": "text",
+        "layout": "vertical",
+        "dynamic": "string"
+       },
+       {
+        "key": "width",
+        "label": "Width",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true
+       },
+       {
+        "key": "height",
+        "label": "Height",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true
+       },
+       {
+        "key": "position",
+        "label": "Position",
+        "type": "select",
+        "layout": "vertical",
+        "options": [
+         {
+          "value": "top-left",
+          "label": "Top Left"
+         },
+         {
+          "value": "top-right",
+          "label": "Top Right"
+         },
+         {
+          "value": "bottom-left",
+          "label": "Bottom Left"
+         },
+         {
+          "value": "bottom-right",
+          "label": "Bottom Right"
+         },
+         {
+          "value": "custom",
+          "label": "Custom"
+         }
+        ]
+       },
+       {
+        "key": "custom_position",
+        "label": "Custom Position",
+        "type": "focus_point",
+        "layout": "vertical",
+        "responsive": true,
+        "if": [
+         [
+          {
+           "path": "%%CURRENTPATH%%.position",
+           "op": "equals",
+           "value": "custom"
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "key": "lazy_load",
+      "label": "Lazy Load",
+      "type": "toggle",
+      "layout": "vertical"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "height",
+      "label": "Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   },
+   {
+    "key": "misc",
+    "label": "Misc",
+    "type": "section",
+    "children": [
+     {
+      "key": "allow_overflow",
+      "label": "Allow Overflow",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "default_image_width",
+      "label": "Default Image Width",
+      "type": "unit",
+      "layout": "inline"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "lazy_load": true
+   }
+  }
+ }
+}

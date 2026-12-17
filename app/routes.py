@@ -6191,6 +6191,8 @@ def _frontend_export_payload(include_stories=True):
             "open_in_new_tab": bool(it.open_in_new_tab),
             "form_trigger": it.form_trigger,
             "columns": cols,
+            # The mega menu made in the builder, when there is one.
+            "megamenu_tree": it.megamenu_tree,
         })
 
     # ---- hero_buttons -------------------------------------------------
@@ -7930,6 +7932,9 @@ def _import_frontend_bundle_zip(zip_path):
                 has_megamenu=bool(ni.get("has_megamenu")),
                 open_in_new_tab=bool(ni.get("open_in_new_tab")),
                 form_trigger=(ni.get("form_trigger") or None),
+                megamenu_tree_json=(json.dumps(ni["megamenu_tree"])
+                                    if isinstance(ni.get("megamenu_tree"), dict)
+                                    and ni["megamenu_tree"].get("children") else None),
             )
             db.session.add(item)
             db.session.flush()
@@ -9240,84 +9245,9 @@ def frontend_nav_megamenu(nid):
     return redirect(url_for("main.frontend_header", item=item.id) + "#menu")
 
 
-# ---- Columns ----
-@bp.route("/frontend/nav-item/<int:nid>/column/new", methods=["POST"])
-@admin_required
-def frontend_nav_column_new(nid):
-    item = db.session.get(FrontendNavItem, nid) or abort(404)
-    if len(item.columns) >= MEGAMENU_MAX_COLUMNS:
-        msg = f"A mega menu holds up to {MEGAMENU_MAX_COLUMNS} columns."
-        if request.headers.get("X-Requested-With") == "fetch":
-            return jsonify(ok=False, error=msg), 400
-        flash(msg, "danger")
-        return redirect(url_for("main.frontend_header", item=item.id) + "#menu")
-    max_pos = max([c.position for c in item.columns] + [-1]) + 1
-    col = FrontendNavColumn(nav_item_id=item.id, position=max_pos,
-                            heading=(request.form.get("heading") or "New column").strip())
-    db.session.add(col)
-    db.session.commit()
-    if request.headers.get("X-Requested-With") == "fetch":
-        html = render_template("_nav_megacol.html", col=col)
-        return jsonify(ok=True, id=col.id, html=html)
-    return redirect(url_for("main.frontend_nav_megamenu", nid=item.id))
-
-
-@bp.route("/frontend/nav-column/<int:cid>/edit", methods=["POST"])
-@admin_required
-def frontend_nav_column_edit(cid):
-    col = db.session.get(FrontendNavColumn, cid) or abort(404)
-    col.heading = (request.form.get("heading") or "").strip() or None
-    db.session.commit()
-    return redirect(url_for("main.frontend_nav_megamenu", nid=col.nav_item_id))
-
-
-@bp.route("/frontend/nav-column/<int:cid>/delete", methods=["POST"])
-@admin_required
-def frontend_nav_column_delete(cid):
-    col = db.session.get(FrontendNavColumn, cid) or abort(404)
-    nid = col.nav_item_id
-    db.session.delete(col)
-    db.session.commit()
-    if request.headers.get("X-Requested-With") == "fetch":
-        return jsonify(ok=True)
-    return redirect(url_for("main.frontend_nav_megamenu", nid=nid))
-
-
-@bp.route("/frontend/nav-item/<int:nid>/columns/reorder", methods=["POST"])
-@admin_required
-def frontend_nav_columns_reorder(nid):
-    item = db.session.get(FrontendNavItem, nid) or abort(404)
-    payload = request.get_json(silent=True) or {}
-    valid_ids = {c.id for c in item.columns}
-    for pos, cid in enumerate(payload.get("order") or []):
-        try:
-            cid_int = int(cid)
-        except (TypeError, ValueError):
-            continue
-        if cid_int not in valid_ids:
-            continue
-        col = db.session.get(FrontendNavColumn, cid_int)
-        if col:
-            col.position = pos
-    db.session.commit()
-    return jsonify(ok=True)
-
-
-# ---- Links (blocks) ----
+# ---- Mega menu block values (the frontend import) ----
 from .icons import icon_names as _icon_names
-_NAV_BLOCK_KINDS = {"link", "title", "button", "section", "search", "admin_login"}
-_NAV_BUTTON_STYLES = {"pill", "rounded"}
 _NAV_LINK_SIZES = {"small", "large"}
-# `admin_login` is special — the renderer ignores the stored label/url
-# and swaps in "Login" → /auth/login for anonymous visitors, or
-# "Back to TS Pro dashboard" → /tspro for signed-in users. Storage
-# defaults so admin-side UI placeholders have something to show.
-_NAV_DEFAULT_LABEL = {
-    "link": "New link", "title": "Section title",
-    "button": "Call to action", "section": "Group heading",
-    "search": "Search…",
-    "admin_login": "Login",
-}
 _HEX_COLOR_RE = _re.compile(r"^#[0-9a-fA-F]{3,8}$")
 _CUSTOM_ICON_RE = _re.compile(r"^custom:(\d+)$")
 _ICON_SIZE_MIN = 12
@@ -9358,158 +9288,6 @@ def _sanitize_icon_size(raw):
     if n < _ICON_SIZE_MIN or n > _ICON_SIZE_MAX:
         return None
     return n
-
-
-def _apply_nav_link_form(link, form):
-    kind = (form.get("kind") or link.kind or "link").strip()
-    link.kind = kind if kind in _NAV_BLOCK_KINDS else "link"
-    raw_label = (form.get("label") or "").strip()
-    if link.kind == "search":
-        # `label` doubles as the search input's placeholder text.
-        link.label = raw_label or link.label or "Search…"
-    else:
-        link.label = raw_label or link.label
-    if link.kind in ("link", "button"):
-        link.url = (form.get("url") or "").strip() or None
-        link.open_in_new_tab = form.get("open_in_new_tab") == "1"
-        link.icon_before = _sanitize_icon_name(form.get("icon_before"))
-        link.icon_after = _sanitize_icon_name(form.get("icon_after"))
-        link.icon_before_color = _sanitize_icon_color(form.get("icon_before_color"))
-        link.icon_after_color = _sanitize_icon_color(form.get("icon_after_color"))
-        link.icon_before_size = _sanitize_icon_size(form.get("icon_before_size"))
-        link.icon_after_size = _sanitize_icon_size(form.get("icon_after_size"))
-    else:
-        link.url = None
-        link.open_in_new_tab = False
-        link.icon_before = None
-        link.icon_after = None
-        link.icon_before_color = None
-        link.icon_after_color = None
-        link.icon_before_size = None
-        link.icon_after_size = None
-    if link.kind == "link":
-        # The legacy small/large radio is gone; per-link size is now a
-        # toggle + percentage slider that scopes a custom scale to one
-        # link. Toggle off → no override (NULL); toggle on → clamp the
-        # slider value to 50–200, treat exactly 100 as no-override.
-        link.link_size = None
-        if form.get("link_size_override") == "1":
-            try:
-                pct = int(round(float(form.get("link_size_pct") or 100)))
-            except (TypeError, ValueError):
-                pct = 100
-            pct = max(50, min(pct, 200))
-            link.link_size_pct = None if pct == 100 else pct
-        else:
-            link.link_size_pct = None
-        link.override_color = form.get("override_color") == "1"
-        link.custom_color = _sanitize_icon_color(form.get("custom_color")) if link.override_color else None
-    else:
-        link.link_size = None
-        link.link_size_pct = None
-        link.override_color = False
-        link.custom_color = None
-    if link.kind == "button":
-        bs = (form.get("button_style") or "pill").strip()
-        link.button_style = bs if bs in _NAV_BUTTON_STYLES else "pill"
-    else:
-        link.button_style = "pill"
-    # form_trigger applies to anything that renders as a clickable
-    # element on the public site (link / button). Other kinds keep
-    # NULL — a "title" or "section" divider can't be clicked anyway.
-    if link.kind in ("link", "button"):
-        from .forms_registry import form_keys as _form_keys
-        trig = (form.get("form_trigger") or "").strip()
-        link.form_trigger = trig if trig in _form_keys() else None
-    else:
-        link.form_trigger = None
-
-
-@bp.route("/frontend/nav-column/<int:cid>/link/new", methods=["POST"])
-@admin_required
-def frontend_nav_link_new(cid):
-    col = db.session.get(FrontendNavColumn, cid) or abort(404)
-    max_pos = max([l.position for l in col.links] + [-1]) + 1
-    kind = (request.form.get("kind") or "link").strip()
-    if kind not in _NAV_BLOCK_KINDS:
-        kind = "link"
-    link = FrontendNavLink(
-        column_id=col.id, position=max_pos, kind=kind,
-        label=_NAV_DEFAULT_LABEL[kind],
-    )
-    _apply_nav_link_form(link, request.form)
-    db.session.add(link)
-    db.session.commit()
-    if request.headers.get("X-Requested-With") == "fetch":
-        html = render_template("_nav_megalink.html", link=link)
-        return jsonify(ok=True, id=link.id, html=html)
-    return redirect(url_for("main.frontend_nav_megamenu", nid=col.nav_item_id))
-
-
-@bp.route("/frontend/nav-link/<int:lid>/edit", methods=["POST"])
-@admin_required
-def frontend_nav_link_edit(lid):
-    link = db.session.get(FrontendNavLink, lid) or abort(404)
-    _apply_nav_link_form(link, request.form)
-    db.session.commit()
-    return redirect(url_for("main.frontend_nav_megamenu", nid=link.column.nav_item_id))
-
-
-@bp.route("/frontend/nav-link/<int:lid>/delete", methods=["POST"])
-@admin_required
-def frontend_nav_link_delete(lid):
-    link = db.session.get(FrontendNavLink, lid) or abort(404)
-    nid = link.column.nav_item_id
-    db.session.delete(link)
-    db.session.commit()
-    if request.headers.get("X-Requested-With") == "fetch":
-        return jsonify(ok=True)
-    return redirect(url_for("main.frontend_nav_megamenu", nid=nid))
-
-
-@bp.route("/frontend/nav/<int:nid>/megamenu/save-all", methods=["POST"])
-@admin_required
-def frontend_nav_megamenu_save_all(nid):
-    item = db.session.get(FrontendNavItem, nid) or abort(404)
-    payload = request.get_json(silent=True) or {}
-    valid_ids = {l.id for col in item.columns for l in col.links}
-    updated = 0
-    for block in payload.get("blocks") or []:
-        try:
-            lid = int(block.get("id"))
-        except (TypeError, ValueError):
-            continue
-        if lid not in valid_ids:
-            continue
-        link = db.session.get(FrontendNavLink, lid)
-        if not link:
-            continue
-        form = {k: ("1" if v is True else "" if v is False else ("" if v is None else str(v)))
-                for k, v in block.items() if k != "id"}
-        _apply_nav_link_form(link, form)
-        updated += 1
-    db.session.commit()
-    return jsonify(ok=True, updated=updated)
-
-
-@bp.route("/frontend/nav-column/<int:cid>/links/reorder", methods=["POST"])
-@admin_required
-def frontend_nav_links_reorder(cid):
-    col = db.session.get(FrontendNavColumn, cid) or abort(404)
-    payload = request.get_json(silent=True) or {}
-    valid_ids = {l.id for l in col.links}
-    for pos, lid in enumerate(payload.get("order") or []):
-        try:
-            lid_int = int(lid)
-        except (TypeError, ValueError):
-            continue
-        if lid_int not in valid_ids:
-            continue
-        link = db.session.get(FrontendNavLink, lid_int)
-        if link:
-            link.position = pos
-    db.session.commit()
-    return jsonify(ok=True)
 
 
 # ---- Custom icon uploads (mega-menu icon picker) ----
@@ -11079,9 +10857,11 @@ def _form_studio_ctx(key, cf=None):
     for ni in FrontendNavItem.query.filter_by(form_trigger=key).all():
         links.append({"label": ni.label or ni.line1 or "Menu item", "where": "header menu",
                       "href": url_for("main.frontend_header") + "#menu"})
-    for nl in FrontendNavLink.query.filter_by(form_trigger=key).all():
-        links.append({"label": nl.label or "Link", "where": "mega menu",
-                      "href": url_for("main.frontend_header", item=nl.column.nav_item_id) + "#menu"})
+    from .builder.megamenu import form_labels
+    for ni in FrontendNavItem.query.filter_by(has_megamenu=True).all():
+        for label in form_labels(ni, key):
+            links.append({"label": label, "where": "mega menu",
+                          "href": url_for("main.frontend_header", item=ni.id) + "#menu"})
     fs["links"] = links
     fs["picker"] = _picker_forms(key)
     session["fe_last_form"] = key
@@ -12089,28 +11869,6 @@ def _footer_active_block_types(active_key, active_rows):
     return set(_prebuilt_footer_blocks().get(active_key, []))
 
 
-def _footer_active_block_order(active_key, active_rows):
-    """Return an ordered list of block-type strings (de-duplicated) in
-    the order they appear in the active layout — used to render the
-    flat pill list for prebuilts AND to drive a stable display order
-    when the structure card needs a quick-access "edit any block" row."""
-    seen = set()
-    order = []
-    if active_rows:
-        for row in active_rows:
-            for col in (row.get("columns") or []):
-                for b in col:
-                    t = b.get("type") if isinstance(b, dict) else None
-                    if t and t not in seen:
-                        seen.add(t)
-                        order.append(t)
-        return order
-    for t in _prebuilt_footer_blocks().get(active_key, []):
-        if t not in seen:
-            seen.add(t); order.append(t)
-    return order
-
-
 @bp.route("/frontend/footer")
 @admin_required
 def frontend_footer():
@@ -12126,8 +11884,7 @@ def frontend_footer():
     icons hides the Social icons editor — the data still persists in
     JSON; switching back reveals the editor and its saved values."""
     import json as _json
-    from .frontend import (all_footer_layouts, FOOTER_BLOCK_CATALOG, THEMES,
-                           FOOTER_SURFACE_THEMES)
+    from .frontend import all_footer_layouts, THEMES, FOOTER_SURFACE_THEMES
     s = _get_site_setting()
     active_key = (s.frontend_footer_template if s else None) or "classic"
     active_layout = CustomLayout.query.filter_by(key=active_key, kind="footer").first()
@@ -12138,6 +11895,10 @@ def frontend_footer():
         except (ValueError, TypeError):
             active_rows = []
     used_types = _footer_active_block_types(active_key, active_rows)
+    from .builder import site_convert
+    built = site_convert.stored(s, "footer")
+    if built is not None:
+        used_types = site_convert.footer_block_types(built)
     # Pre-defined Meeting Locations from Settings, offered as a checklist
     # in the Locations tab. In-person only: online meetings have no
     # address to show.
@@ -12149,12 +11910,8 @@ def frontend_footer():
     theme_key = s.frontend_theme or "classic"
     return render_template("frontend_footer.html", site=s,
                            footer_layouts=layouts,
-                           footer_block_catalog=FOOTER_BLOCK_CATALOG,
                            active_key=active_key, active_name=active_name,
-                           is_custom=active_layout is not None,
-                           footer_rows=active_rows or [],
                            used_types=used_types,
-                           prebuilt_order=_footer_active_block_order(active_key, None) if not active_layout else [],
                            all_locations=all_locations,
                            theme_name=next((t["name"] for t in THEMES if t["key"] == theme_key), theme_key),
                            surface_follows=theme_key in FOOTER_SURFACE_THEMES)
@@ -13628,8 +13385,9 @@ def _page_is_customized(page, active_layout):
     if not page or not page.layout_key or page.layout_key == "custom":
         return False
     import json as _json
+    from .builder.legacy import sections_of
+    page_sections = sections_of(page.blocks_json or "[]")
     try:
-        page_sections = _json.loads(page.blocks_json or "[]") or []
         preset_entries = _json.loads(active_layout.blocks_json or "[]") or []
     except (ValueError, TypeError):
         return False
@@ -13647,128 +13405,6 @@ def _page_is_customized(page, active_layout):
         if b:
             expected_sections.append({"title": "", "blocks": [b]})
     return _layout_section_shape(page_sections) != _layout_section_shape(expected_sections)
-
-
-def _hero_block_modal_proxy(data):
-    """Build a SimpleNamespace shim that mirrors `SiteSetting.frontend_hero_*`
-    attribute names from a hero block's `data` dict. Lets the page hero
-    modal reuse the homepage hero modal's markup verbatim — the markup
-    references `site.frontend_hero_<x>` throughout; we hand it this
-    proxy instead. Keys mirror the homepage's column names so admins
-    edit the same fields in either context."""
-    from types import SimpleNamespace
-    d = data or {}
-    sw_raw = d.get("bg_sinewave_colors") or []
-    return SimpleNamespace(
-        frontend_hero_heading=d.get("heading", ""),
-        frontend_hero_subheading=d.get("subheading", ""),
-        frontend_tagline=d.get("eyebrow", ""),
-        frontend_tagline_enabled=bool(d.get("tagline_enabled", True)),
-        frontend_hero_heading_font=d.get("heading_font", "fraunces"),
-        frontend_hero_heading_size=d.get("heading_size_pct", 100),
-        frontend_hero_heading_grad_start=d.get("heading_grad_start", "#0f172a"),
-        frontend_hero_heading_grad_end=d.get("heading_grad_end", "#374151"),
-        # Dark-mode gradient stops. Defaults match the existing dark
-        # hero CSS (`#fff → #94a3b8`) so unedited blocks render the
-        # same in dark mode as they did before the field existed.
-        frontend_hero_heading_grad_start_dark=d.get("heading_grad_start_dark", "#ffffff"),
-        frontend_hero_heading_grad_end_dark=d.get("heading_grad_end_dark", "#94a3b8"),
-        frontend_hero_subheading_font=d.get("subheading_font", "inter"),
-        frontend_hero_subheading_size=d.get("subheading_size_pct", 100),
-        frontend_hero_subheading_color=d.get("subheading_color", "#475569"),
-        # Same dark-mode default for subheading — `#94a3b8` matches
-        # the existing hardcoded dark colour.
-        frontend_hero_subheading_color_dark=d.get("subheading_color_dark", "#94a3b8"),
-        frontend_hero_text_dynamic=bool(d.get("text_dynamic", False)),
-        frontend_hero_height_vh_desktop=d.get("height_vh_desktop", 0),
-        frontend_hero_height_vh_mobile=d.get("height_vh_mobile", 0),
-        frontend_hero_bg_style=d.get("bg_style", "solid"),
-        frontend_hero_bg_color=d.get("bg_color", ""),
-        frontend_hero_bg_color_2=d.get("bg_color_2", ""),
-        frontend_hero_bg_gradient_angle=d.get("bg_gradient_angle", 180),
-        frontend_hero_bg_image_mode=d.get("bg_image_mode", "cover"),
-        frontend_hero_bg_image_scale=d.get("bg_image_scale", 100),
-        frontend_hero_bg_hue=d.get("bg_hue", 225),
-        frontend_hero_bg_hue_2=d.get("bg_hue_2", 170),
-        frontend_hero_bg_blur=d.get("bg_blur", 80),
-        frontend_hero_bg_opacity=d.get("bg_opacity", 45),
-        frontend_hero_bg_randomize=bool(d.get("bg_randomize", False)),
-        frontend_hero_sinewave_colors_list=sw_raw if isinstance(sw_raw, list) else [],
-        frontend_hero_bg_video_speed=d.get("bg_video_speed", 100),
-        frontend_hero_bg_dynamic_key=d.get("bg_dynamic_key", ""),
-        frontend_hero_particle_enabled=bool(d.get("particle_enabled", False)),
-        frontend_hero_particle_effect=d.get("particle_effect", "stars"),
-        frontend_hero_particle_speed=d.get("particle_speed", 100),
-        frontend_hero_particle_size=d.get("particle_size", 100),
-        # Opacity + per-mode ink. Blocks saved before these existed have
-        # no keys, and the defaults (opaque white) are exactly what the
-        # canvas painted when the colour was hard-coded.
-        frontend_hero_particle_opacity=d.get("particle_opacity", 100),
-        # Dark-mode opacity falls back to the light value, so a block
-        # that set one opacity before the split keeps rendering at that
-        # strength in both themes until the admin splits them.
-        frontend_hero_particle_opacity_dark=d.get(
-            "particle_opacity_dark", d.get("particle_opacity", 100)),
-        frontend_hero_particle_color=d.get("particle_color", ""),
-        frontend_hero_particle_color_dark=d.get("particle_color_dark", ""),
-    )
-
-
-def _meetings_block_modal_proxy(data):
-    """Build a dict shim that mirrors the homepage macro's
-    `block_content._meetings` shape from a per-page meetings block's
-    `data` dict. The page meetings modal partial reuses the homepage's
-    `editor_meetings()` macro markup verbatim — the markup references
-    `_ms.<key>` throughout (where `_ms = block_content._meetings`); we
-    just pass our block's data through `MEETINGS_DEFAULTS` so missing
-    keys fall back to the same defaults the public renderer uses."""
-    from .blocks import MEETINGS_DEFAULTS
-    d = data or {}
-    return {**MEETINGS_DEFAULTS, **d}
-
-
-def _events_block_modal_proxy(data):
-    """Same shim pattern as `_meetings_block_modal_proxy` for the
-    per-page upcoming-events block. The modal partial reuses the
-    homepage's `editor_events()` macro markup verbatim; the macro
-    reads `_es.<key>` (where `_es = block_content._events`) so we
-    merge with `EVENTS_DEFAULTS` and hand the dict in as `vals`."""
-    from .blocks import EVENTS_DEFAULTS
-    d = data or {}
-    return {**EVENTS_DEFAULTS, **d}
-
-
-def _features_block_modal_proxy(data):
-    """Per-page features block proxy. Mirrors the homepage's
-    `block_content.features` shape so the page modal can reuse the
-    homepage's `editor_features()` macro markup. The cards list is
-    rendered empty server-side and populated by `page_features_modal.js`
-    on pill click — so the initial proxy needs heading / subheading
-    keys but an empty `items` list, regardless of what defaults
-    `DEFAULTS["features"]` carries (otherwise the placeholder cards
-    would flash before JS overwrites them)."""
-    d = data or {}
-    return {
-        "heading": d.get("heading") or "",
-        "subheading": d.get("subheading") or "",
-        "items": [],
-    }
-
-
-def _faq_block_modal_proxy(data):
-    """Per-page FAQ block proxy. Same flash-prevention pattern as
-    features: the modal renders an empty `items` list server-side
-    and `page_faq_modal.js` clones the `<template>` once per saved
-    item on pill click. Heading + subheading are exposed for per-page
-    overrides — the public partial falls back to the homepage's
-    hardcoded strings when these are empty, so cleared values still
-    produce a valid section-head."""
-    d = data or {}
-    return {
-        "heading": d.get("heading") or "",
-        "subheading": d.get("subheading") or "",
-        "items": [],
-    }
 
 
 @bp.route("/frontend/pages/new")
@@ -13874,42 +13510,19 @@ def frontend_page_edit(page_id):
                     except Exception: pass
             draft_active = True
     active_layout = _page_active_layout(page, layouts)
-    # Hero-modal proxy — the dedicated `#page-hero-edit-modal` (a verbatim
-    # copy of the homepage hero modal markup) reads its values off a
-    # `site`-shaped object so the existing markup just works. Default
-    # proxy = empty block data; JS repopulates the form when the admin
-    # opens a specific hero block.
-    hero_modal_vals = _hero_block_modal_proxy({})
-    # Same pattern for the per-page meetings modal — verbatim reuse of
-    # the homepage's `editor_meetings()` macro markup, fed a dict shim
-    # that mirrors the homepage's `block_content._meetings` shape.
-    meetings_modal_vals = _meetings_block_modal_proxy({})
-    # And again for the per-page upcoming-events modal.
-    events_modal_vals = _events_block_modal_proxy({})
-    # Per-page features modal — heading + subheading rendered empty
-    # server-side, cards list populated by JS on pill click.
-    features_modal_vals = _features_block_modal_proxy({})
-    # Per-page FAQ modal — same flash-prevention pattern (empty items
-    # list server-side, JS clones template on pill click).
-    faq_modal_vals = _faq_block_modal_proxy({})
     if page and page.id != s.homepage_page_id:
         session["fe_last_page"] = page.id
+    from .builder.legacy import dump_sections
+    # The content as a list of sections (app/builder/legacy.py): what the
+    # MCP tools read and write; the builder writes its tree here instead.
     return render_template("frontend_page_edit.html", site=s, page=page,
                            picker_groups=_picker_pages(page.id if page else None),
-                           blocks_json=page.blocks_json or "[]",
+                           blocks_json=dump_sections(page.blocks_json or "[]"),
                            page_layouts=layouts,
                            active_layout=active_layout,
                            active_layout_key=(page.layout_key or "custom"),
                            active_layout_customized=_page_is_customized(page, active_layout),
                            page_block_catalog=_PAGE_BLOCK_CATALOG,
-                           hero_modal_vals=hero_modal_vals,
-                           hero_modal_buttons=[],
-                           hero_modal_bg_image_url='',
-                           hero_modal_bg_video_url='',
-                           meetings_modal_vals=meetings_modal_vals,
-                           events_modal_vals=events_modal_vals,
-                           features_modal_vals=features_modal_vals,
-                           faq_modal_vals=faq_modal_vals,
                            draft_active=draft_active,
                            draft_saved_at=draft_saved_at,
                            site_px=_site_px(s))
@@ -13983,10 +13596,10 @@ def frontend_page_layout_save(page_id):
                 except (ValueError, TypeError):
                     _draft = None
             _base = (_draft or {}).get("blocks_json") or page.blocks_json or "[]"
-            try:
-                existing_sections = _json.loads(_base) or []
-            except (ValueError, TypeError):
-                existing_sections = []
+            # Either shape: a tree from the builder reads as its sections
+            # (builder elements included) and goes back as a list.
+            from .builder.legacy import sections_of
+            existing_sections = sections_of(_base)
             existing_sections = [s for s in existing_sections if isinstance(s, dict)]
             preserved_titled = [
                 s for s in existing_sections
@@ -15055,26 +14668,13 @@ POPUP_SHADOWS = ("none", "sm", "md", "lg", "xl")
 POPUP_POSITIONS = ("center", "top", "bottom")
 POPUP_HEIGHT_MODES = ("auto", "fixed")
 
-# Block types the popup editor exposes in its palette. Restricted to the
-# page-builder blocks that have a fully inline editor in block_editor.js
-# — the homepage-section blocks (hero / meetings / events / features /
-# faq) are configured through the page editor's dedicated modals, which
-# the popup editor deliberately doesn't host.
+# Block types the popup builder offers (builder_routes.popup_hidden) and
+# the MCP tools accept for popups. The homepage-section blocks (hero /
+# meetings / events / features / faq) and the data-bound blocks stay
+# page-only, as they always were.
 _POPUP_ALLOWED_BLOCK_TYPES = [
     "paragraph", "heading", "image", "button", "container",
     "list", "callout", "code", "separator", "icon", "video",
-]
-
-# Palette tiles offered in the popup builder's floating "Add block" FAB.
-# Same drag-and-drop palette the page builder uses (`structure_block_palette`)
-# — includes the layout helpers (`split` / `split3` two- and three-panel
-# rows, which page_navigator.js expands into containers) on top of the
-# inline-editable content blocks above. Excludes the homepage-section
-# blocks (hero / meetings / events / features / faq), wiki TOC, lottie,
-# and the data-bound officer / library / blog blocks.
-_POPUP_PALETTE_KEYS = [
-    "split", "split3", "container", "heading", "paragraph",
-    "image", "icon", "button", "list", "callout", "video", "code", "separator",
 ]
 
 # Reserved popup handles that would collide with the trigger JS / hash
@@ -15143,13 +14743,12 @@ def frontend_popup_edit(popup_id):
     from .models import Popup
     s = _get_site_setting()
     popup = Popup.query.get_or_404(popup_id)
-    popup_catalog = [c for c in _PAGE_BLOCK_CATALOG if c["key"] in _POPUP_PALETTE_KEYS]
     session["fe_last_popup"] = popup.id
+    from .builder.legacy import dump_sections
     return render_template("frontend_popup_edit.html", site=s, popup=popup,
                            picker_groups=_picker_popups(popup.id),
-                           blocks_json=popup.blocks_json or "[]",
-                           popup_allowed_block_types=_POPUP_ALLOWED_BLOCK_TYPES,
-                           popup_block_catalog=popup_catalog)
+                           blocks_json=dump_sections(popup.blocks_json or "[]"),
+)
 
 
 @bp.route("/frontend/popups/save", methods=["POST"])
@@ -15285,33 +14884,6 @@ def frontend_footer_save():
     return redirect(url_for("main.frontend_footer"))
 
 
-@bp.route("/frontend/footer/customize", methods=["POST"])
-@admin_required
-def frontend_footer_customize():
-    """Save the posted footer form, then turn the active prebuilt layout
-    into an editable custom copy and switch to it. The prebuilt stays in
-    the list, unchanged."""
-    import json as _json
-    from .frontend import FOOTER_PREBUILT_ROWS, FOOTER_TEMPLATES
-    s = _get_site_setting()
-    _apply_footer_form(s, request.form, request.files)
-    src = s.frontend_footer_template or "classic"
-    if src in FOOTER_PREBUILT_ROWS:
-        name = next((t["name"] for t in FOOTER_TEMPLATES if t["key"] == src), src)
-        n = 1
-        key = f"footer-custom-{src}"
-        while CustomLayout.query.filter_by(key=key, kind="footer").first():
-            n += 1
-            key = f"footer-custom-{src}-{n}"
-        db.session.add(CustomLayout(key=key, kind="footer", is_prebuilt=False,
-                                    name=f"{name}, customized" + (f" {n}" if n > 1 else ""),
-                                    blocks_json=_json.dumps(FOOTER_PREBUILT_ROWS[src])))
-        s.frontend_footer_template = key
-        flash(f"Made an editable copy of the {name} footer. Arrange its blocks below.", "success")
-    db.session.commit()
-    return redirect(url_for("main.frontend_footer") + "#layout")
-
-
 def _apply_footer_form(s, form, files):
     """Apply the Footer page's form to ``s``: layout choice, content, and
     the rows of a custom layout. The caller commits."""
@@ -15346,17 +14918,6 @@ def _apply_footer_form(s, form, files):
     if "footer_blocks_present" in form:
         content = parse_footer(form, existing=footer_content(s))
         s.frontend_footer_blocks_json = _json.dumps(content)
-    # Rows are only posted by the custom-layout builder, and only change
-    # the active custom layout; a prebuilt is never rewritten here.
-    raw_layout = form.get("footer_layout_json")
-    if raw_layout:
-        try:
-            rows = _json.loads(raw_layout)
-        except (ValueError, TypeError):
-            rows = None
-        cl = CustomLayout.query.filter_by(key=s.frontend_footer_template or "", kind="footer").first()
-        if isinstance(rows, list) and cl is not None:
-            cl.blocks_json = _json.dumps(_normalize_footer_blocks(rows))
 
 
 def _save_footer_size(s, form):

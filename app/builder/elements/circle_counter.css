@@ -1,0 +1,29 @@
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+}
+{% if design.size.size %}
+%%SELECTOR%% .hw-circle-counter__wrap {
+max-width: {{ design.size.size }}px;
+max-height: {{ design.size.size }}px;
+}
+{% endif %}
+%%SELECTOR%% .hw-circle-counter__value {
+{{ macros.typography(design.typography.value) }}
+}
+%%SELECTOR%% .hw-circle-counter__suffix {
+{{ macros.typography(design.typography.value) }}
+{{ macros.typography(design.typography.suffix) }}
+}
+%%SELECTOR%% .hw-circle-counter__prefix {
+{{ macros.typography(design.typography.value) }}
+{{ macros.typography(design.typography.prefix) }}
+}
+{% if design.style.value_position == 'outside' %}
+%%SELECTOR%% .hw-circle-counter__label {
+position: relative;
+margin-top: {{ unit(design.style.space_above) or '0' }};
+transform: initial;
+left: initial;
+top: initial;
+}
+{% endif %}

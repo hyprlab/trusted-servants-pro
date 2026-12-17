@@ -1,0 +1,6 @@
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+{% if design.effect and not empty(design.effect.duration) %}
+--hw-hover-swapper-duration: {{ unit(design.effect.duration, 'ms') }};
+{% endif %}
+}

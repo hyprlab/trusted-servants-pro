@@ -1,0 +1,484 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "tracker",
+    "label": "Tracker",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "type",
+      "label": "Type",
+      "type": "buttonbar",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "line",
+        "label": "Line"
+       },
+       {
+        "value": "circle",
+        "label": "Circle"
+       }
+      ]
+     },
+     {
+      "key": "show_percentage",
+      "label": "Show Percentage",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "track_progress_of",
+      "label": "Track Progress Of",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "page",
+        "label": "Page"
+       },
+       {
+        "value": "custom",
+        "label": "Custom Selector"
+       }
+      ]
+     },
+     {
+      "key": "custom_selector",
+      "label": "Custom Selector",
+      "type": "text",
+      "layout": "inline",
+      "if": [
+       [
+        {
+         "path": "content.tracker.track_progress_of",
+         "op": "equals",
+         "value": "custom"
+        }
+       ]
+      ],
+      "placeholder": "#id, .custom_classs"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "tracker",
+    "label": "Tracker",
+    "type": "section",
+    "children": [
+     {
+      "key": "circle",
+      "label": "Circle",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "if": {
+       "path": "content.tracker.type",
+       "op": "equals",
+       "value": "circle"
+      },
+      "children": [
+       {
+        "key": "size",
+        "label": "Size",
+        "type": "unit",
+        "layout": "inline",
+        "if": {
+         "path": "content.tracker.type",
+         "op": "equals",
+         "value": "circle"
+        },
+        "min": 20,
+        "max": 500,
+        "step": 1
+       },
+       {
+        "key": "padding",
+        "label": "Padding",
+        "type": "unit",
+        "layout": "inline",
+        "if": {
+         "path": "content.tracker.type",
+         "op": "equals",
+         "value": "circle"
+        },
+        "min": 0,
+        "max": 100,
+        "step": 1
+       },
+       {
+        "key": "background",
+        "label": "Background",
+        "type": "section",
+        "ui": "popout",
+        "layout": "inline",
+        "children": [
+         {
+          "key": "color",
+          "label": "Color",
+          "type": "color",
+          "layout": "inline"
+         },
+         {
+          "key": "border_color",
+          "label": "Border Color",
+          "type": "color",
+          "layout": "inline"
+         },
+         {
+          "key": "border_width",
+          "label": "Border Width",
+          "type": "number",
+          "layout": "inline"
+         }
+        ]
+       },
+       {
+        "key": "progress",
+        "label": "Progress",
+        "type": "section",
+        "ui": "popout",
+        "layout": "inline",
+        "children": [
+         {
+          "key": "border_color",
+          "label": "Border Color",
+          "type": "color",
+          "layout": "inline"
+         },
+         {
+          "key": "border_width",
+          "label": "Border Width",
+          "type": "number",
+          "layout": "inline"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "key": "line",
+      "label": "Line",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "if": {
+       "path": "content.tracker.type",
+       "op": "not_equals",
+       "value": "circle"
+      },
+      "children": [
+       {
+        "key": "background",
+        "label": "Background",
+        "type": "section",
+        "ui": "popout",
+        "layout": "inline",
+        "if": {
+         "path": "content.tracker.type",
+         "op": "not_equals",
+         "value": "circle"
+        },
+        "children": [
+         {
+          "key": "color",
+          "label": "Color",
+          "type": "color",
+          "layout": "inline",
+          "gradient": true
+         },
+         {
+          "key": "padding",
+          "label": "Padding",
+          "type": "section",
+          "ui": "popout",
+          "preset": "spacing_padding_all"
+         },
+         {
+          "key": "borders",
+          "label": "Borders",
+          "type": "section",
+          "ui": "popout",
+          "preset": "borders"
+         }
+        ]
+       },
+       {
+        "key": "progress",
+        "label": "Progress",
+        "type": "section",
+        "ui": "popout",
+        "layout": "inline",
+        "if": {
+         "path": "content.tracker.type",
+         "op": "not_equals",
+         "value": "circle"
+        },
+        "children": [
+         {
+          "key": "color",
+          "label": "Color",
+          "type": "color",
+          "layout": "inline",
+          "if": {
+           "path": "content.tracker.type",
+           "op": "equals",
+           "value": "line"
+          },
+          "gradient": true
+         },
+         {
+          "key": "height",
+          "label": "Height",
+          "type": "unit",
+          "layout": "inline",
+          "if": {
+           "path": "content.tracker.type",
+           "op": "equals",
+           "value": "line"
+          }
+         },
+         {
+          "key": "borders",
+          "label": "Borders",
+          "type": "section",
+          "ui": "popout",
+          "preset": "borders"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "key": "direction",
+      "label": "Direction",
+      "type": "buttonbar",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "left",
+        "label": "Left"
+       },
+       {
+        "value": "right",
+        "label": "Right"
+       },
+       {
+        "value": "both",
+        "label": "Both"
+       }
+      ]
+     },
+     {
+      "key": "percentage",
+      "label": "Percentage",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "if": {
+       "path": "content.tracker.show_percentage",
+       "op": "set"
+      },
+      "children": [
+       {
+        "key": "typography",
+        "label": "Typography",
+        "type": "section",
+        "ui": "popout",
+        "preset": "typography"
+       },
+       {
+        "key": "align",
+        "label": "Align",
+        "type": "buttonbar",
+        "layout": "inline",
+        "responsive": true,
+        "if": {
+         "path": "content.tracker.type",
+         "op": "not_equals",
+         "value": "circle"
+        },
+        "options": [
+         {
+          "value": "row-reverse",
+          "label": "Left",
+          "icon": "FlexAlignLeftIcon"
+         },
+         {
+          "value": "row",
+          "label": "Right",
+          "icon": "FlexAlignRightIcon"
+         }
+        ]
+       },
+       {
+        "key": "space_after",
+        "label": "Space After",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true,
+        "if": {
+         "path": "content.tracker.type",
+         "op": "not_equals",
+         "value": "circle"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "container",
+    "label": "Container",
+    "type": "section",
+    "children": [
+     {
+      "key": "sticky",
+      "label": "Sticky",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "offset_x",
+      "label": "Offset X",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": [
+       [
+        {
+         "path": "design.container.sticky",
+         "op": "set"
+        }
+       ],
+       [
+        {
+         "path": "content.tracker.type",
+         "op": "equals",
+         "value": "circle"
+        }
+       ]
+      ]
+     },
+     {
+      "key": "offset_y",
+      "label": "Offset Y",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": {
+       "path": "design.container.sticky",
+       "op": "set"
+      }
+     },
+     {
+      "key": "vertical_align",
+      "label": "Vertical Align",
+      "type": "buttonbar",
+      "layout": "inline",
+      "if": {
+       "path": "design.container.sticky",
+       "op": "set"
+      },
+      "options": [
+       {
+        "value": "top",
+        "label": "Top",
+        "icon": "FlexAlignTopIcon"
+       },
+       {
+        "value": "center",
+        "label": "Center",
+        "icon": "FlexAlignCenterVerticalIcon"
+       },
+       {
+        "value": "bottom",
+        "label": "Bottom",
+        "icon": "FlexAlignBottomIcon"
+       }
+      ]
+     },
+     {
+      "key": "horizontal_align",
+      "label": "Horizontal Align",
+      "type": "buttonbar",
+      "layout": "inline",
+      "if": {
+       "path": "design.container.sticky",
+       "op": "set"
+      },
+      "options": [
+       {
+        "value": "left",
+        "label": "Left",
+        "icon": "FlexAlignLeftIcon"
+       },
+       {
+        "value": "center",
+        "label": "Center",
+        "icon": "FlexAlignCenterHorizontalIcon"
+       },
+       {
+        "value": "right",
+        "label": "Right",
+        "icon": "FlexAlignRightIcon"
+       }
+      ]
+     },
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": {
+       "path": "content.tracker.type",
+       "op": "not_equals",
+       "value": "circle"
+      }
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "if": {
+     "path": "design.container.sticky",
+     "op": "unset"
+    },
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "tracker": {
+    "type": "line",
+    "show_percentage": false
+   }
+  },
+  "design": {
+   "container": {
+    "sticky": true,
+    "vertical_align": "top",
+    "horizontal_align": "right",
+    "offset_x": {
+     "@base": "0px"
+    },
+    "offset_y": {
+     "@base": "0px"
+    }
+   },
+   "tracker": {
+    "direction": "left"
+   }
+  }
+ }
+}

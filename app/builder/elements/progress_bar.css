@@ -1,0 +1,63 @@
+{% set pb = design.progress_bar %}
+{% set ct = design.container %}
+{% set an = design.animation %}
+%%SELECTOR%% {
+width: {{ unit(ct.width) }};
+{{ macros.spacing_margin_y(design.spacing.wrapper) }}
+}
+%%SELECTOR%% .hw-progress-bar__background {
+border-radius: {{ unit(ct.border_radius) }};
+{{ macros.backgroundColor(ct.background_color) }}
+}
+{% if content.progress_bar.progress is number or content.progress_bar.progress %}
+%%SELECTOR%% .hw-progress-bar__progress-wrap {
+width: {{ content.progress_bar.progress }}%;
+}
+{% endif %}
+%%SELECTOR%% .hw-progress-bar__progress {
+{{ macros.backgroundColor(pb.background_color) }}
+}
+%%SELECTOR%% .hw-progress-bar__progress, %%SELECTOR%% .hw-progress-bar__progress::before {
+border-top-right-radius: {{ unit(pb.border_radius) }};
+border-bottom-right-radius: {{ unit(pb.border_radius) }};
+}
+%%SELECTOR%% .hw-progress-bar__progress {
+padding-left: {{ unit(pb.horizontal_padding) }};
+padding-right: {{ unit(pb.horizontal_padding) }};
+padding-top: {{ unit(pb.vertical_padding) }};
+padding-bottom: {{ unit(pb.vertical_padding) }};
+}
+%%SELECTOR%% .hw-progress-bar__title {
+{{ macros.typography(design.typography.title) }}
+margin-right: {{ unit(design.spacing.after_title) }};
+}
+%%SELECTOR%% .hw-progress-bar__percent {
+{{ macros.typography(design.typography.percent_counter) }}
+}
+{% if pb.disable_stripes %}
+%%SELECTOR%% .hw-progress-bar__progress::before {
+background-image: none;
+}
+{% elif an.animation_stripes %}
+%%SELECTOR%% .hw-progress-bar__progress::before {
+animation: hw_progress_bar_stripes {{ unit(an.animation_duration, 'ms') or '1000ms' }} linear infinite;
+}
+{% endif %}
+{% if ct.disable_stripes %}
+%%SELECTOR%% .hw-progress-bar__background::before {
+background-image: none;
+}
+{% elif an.animation_stripes %}
+%%SELECTOR%% .hw-progress-bar__background::before {
+animation: hw_progress_bar_stripes {{ unit(an.animation_duration, 'ms') or '1000ms' }} linear infinite;
+}
+{% endif %}
+{% if an.animate_progress_on_scroll %}
+%%SELECTOR%% .hw-progress-bar__progress {
+transition-duration: {{ unit(an.transition_duration, 'ms') or '1000ms' }};
+width: 0;
+}
+%%SELECTOR%% [data-scroll=in] .hw-progress-bar__progress {
+width: 100%;
+}
+{% endif %}

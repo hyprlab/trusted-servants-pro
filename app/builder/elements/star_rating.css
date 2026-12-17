@@ -1,0 +1,45 @@
+{% set c = content.components %}
+{% set lb = design.label %}
+{% if lb.label_position == 'before' %}
+%%SELECTOR%% .hw-star-rating__label {
+order: 1;
+}
+%%SELECTOR%% .hw-star-rating__wrapper {
+order: 2;
+}
+{% elif lb.label_position == 'after' %}
+%%SELECTOR%% .hw-star-rating__label {
+order: 2;
+}
+%%SELECTOR%% .hw-star-rating__wrapper {
+order: 1;
+}
+{% endif %}
+%%SELECTOR%% {
+gap: {{ unit(design.spacing.label_spacing) }};
+{{ macros.spacing_margin_y(design.spacing.wrapper) }}
+}
+%%SELECTOR%% .hw-star-rating__wrapper {
+column-gap: {{ unit(design.stars.gap) }};
+font-size: {{ unit(design.stars.size) }};
+}
+%%SELECTOR%% .hw-star-rating__wrapper svg {
+width: {{ unit(design.stars.size) }};
+height: {{ unit(design.stars.size) }};
+fill: {{ color(design.stars.stars_color) }};
+}
+{% if c and c.rating is defined %}
+{% set whole = (c.rating|float(0))|int(0) %}
+%%SELECTOR%% .hw-star-rating__wrapper svg:nth-child(n+{{ whole + 1 }}) {
+fill: {{ color(design.stars.unmarked_color) or 'lightgrey' }};
+}
+{% endif %}
+%%SELECTOR%% .hw-star-rating__label {
+{{ macros.typography(lb.label_typography) }}
+}
+{% if at_or_below(breakpoint, lb.vertical_layout or 'tablet_landscape') %}
+%%SELECTOR%% {
+flex-direction: column;
+align-items: flex-start;
+}
+{% endif %}

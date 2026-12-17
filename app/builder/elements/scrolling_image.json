@@ -1,0 +1,245 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "image",
+      "label": "Image",
+      "type": "media",
+      "layout": "vertical",
+      "dynamic": "image_url"
+     },
+     {
+      "key": "caption",
+      "label": "Caption",
+      "type": "text",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "icon",
+      "label": "Icon",
+      "type": "icon",
+      "layout": "vertical"
+     },
+     {
+      "key": "link",
+      "label": "Link",
+      "type": "link",
+      "layout": "vertical"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "image",
+    "label": "Image",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "height",
+      "label": "Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "duration",
+      "label": "Duration",
+      "type": "unit",
+      "layout": "inline",
+      "units": [
+       "ms"
+      ],
+      "default_unit": "ms"
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     }
+    ]
+   },
+   {
+    "key": "icon",
+    "label": "Icon",
+    "type": "section",
+    "children": [
+     {
+      "key": "color",
+      "label": "Color",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "size",
+      "label": "Size",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 50,
+      "max": 100,
+      "step": 2
+     },
+     {
+      "key": "hover_offset",
+      "label": "Hover Offset",
+      "type": "unit",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "caption",
+    "label": "Caption",
+    "type": "section",
+    "children": [
+     {
+      "key": "position",
+      "label": "Position",
+      "type": "buttonbar",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "flex-start",
+        "label": "Top",
+        "icon": "BorderTopIcon"
+       },
+       {
+        "value": "center",
+        "label": "Center",
+        "icon": "BorderCenterIcon"
+       },
+       {
+        "value": "flex-end",
+        "label": "Bottom",
+        "icon": "BorderBottomIcon"
+       }
+      ]
+     },
+     {
+      "key": "full_width",
+      "label": "Full Width",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "typography",
+      "label": "Typography",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects_and_align"
+     },
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline",
+      "gradient": true
+     },
+     {
+      "key": "spacing",
+      "label": "Spacing",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_all"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "caption": "Hover Me",
+    "icon": {
+     "name": "circle-arrow-down",
+     "kind": "stroke",
+     "svg": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 8v8\"/><path d=\"m8 12 4 4 4-4\"/>"
+    }
+   }
+  },
+  "design": {
+   "image": {
+    "width": {
+     "@base": "350px"
+    },
+    "height": {
+     "@base": "400px"
+    },
+    "duration": "500ms",
+    "borders": {
+     "shadow": {
+      "@base": [
+       {
+        "x": "4px",
+        "y": "4px",
+        "blur": "0px",
+        "spread": "0px",
+        "color": "#F3F3F3FF"
+       }
+      ]
+     }
+    }
+   },
+   "icon": {
+    "color": "#FFFFFFFF",
+    "size": {
+     "@base": "55px"
+    },
+    "hover_offset": "10px"
+   },
+   "caption": {
+    "position": "flex-end",
+    "full_width": true,
+    "background": "#0000007A",
+    "typography": {
+     "color": {
+      "@base": "#FFFFFFFF"
+     }
+    },
+    "spacing": {
+     "margin": {
+      "@base": {
+       "left": "4px",
+       "right": "4px",
+       "top": "4px",
+       "bottom": "4px"
+      }
+     },
+     "padding": {
+      "@base": {
+       "left": "10px",
+       "right": "10px",
+       "top": "10px",
+       "bottom": "10px"
+      }
+     }
+    }
+   }
+  }
+ }
+}

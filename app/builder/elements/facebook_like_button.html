@@ -1,0 +1,6 @@
+{% import "_embed.html" as e with context %}
+{%- set b = content.button if content.button else {} -%}
+<div {{ attrs() }} data-hw-sdk="facebook">
+<div class="fb-like" data-href="{{ b.custom_url if (b.url_to_like == 'custom_url' and b.custom_url) else '' }}" data-layout="{{ design.style.layout or 'standard' }}" data-action="{{ b.action_type or 'like' }}" data-size="{{ design.size.size or 'small' }}" data-share="{{ 'true' if b.share_button else 'false' }}" data-colorscheme="{{ design.style.theme or 'light' }}"></div>
+{{ e.placeholder('Facebook Like Button') }}
+</div>

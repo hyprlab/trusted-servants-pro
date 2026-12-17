@@ -1,0 +1,31 @@
+{% set box = design.box or {} %}
+{% set ty = design.typography or {} %}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+width: {{ unit(box.width) }};
+}
+%%SELECTOR%% > .hw-notification-bar__box {
+{% if box.padding %}{{ macros.spacing_complex(box.padding.padding, 'padding') }}{% endif %}
+--hw-nb-bg: {{ color(box.background) }};
+--hw-nb-accent: {{ color(box.accent) }};
+{% if box.border %}
+border-width: {{ unit(box.border.border_width) }};
+border-radius: {{ unit(box.border.border_radius) }};
+{% endif %}
+}
+%%SELECTOR%% .hw-notification-bar__title {
+{{ macros.typography(ty.title) }}
+}
+%%SELECTOR%% .hw-notification-bar__desc {
+{{ macros.typography(ty.description) }}
+}
+%%SELECTOR%% .hw-notification-bar__link > a {
+{{ macros.typography(ty.link) }}
+}
+%%SELECTOR%% .hw-notification-bar__link > a:hover {
+{{ macros.typographyHover(ty.link) }}
+}
+%%SELECTOR%% .hw-notification-bar__icon {
+font-size: {{ unit(design.icon.size) if design.icon else '' }};
+color: {{ color(design.icon.color) if design.icon else '' }};
+}

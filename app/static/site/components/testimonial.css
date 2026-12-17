@@ -1,0 +1,23 @@
+/* Fancy Testimonial (type testimonial): Breakdance's default.css for it. The
+   box, type sizes and colors come from the element's settings. */
+.hw-testimonial { display: flex; flex-direction: row; align-items: center; gap: 40px; width: 100%; max-width: 100%; }
+.hw-testimonial .hw-testimonial__content { display: flex; flex-direction: column; justify-content: center;
+  width: calc(100% - 440px); min-width: min-content; flex-grow: 1; text-align: left; }
+.hw-testimonial .hw-testimonial__quote:nth-child(1) { position: absolute; top: -20px; left: -20px; font-size: 50px; }
+.hw-testimonial .hw-testimonial__quote:nth-child(2) { position: absolute; bottom: 0; right: 20px; font-size: 50px;
+  transform: scale(-1); }
+.hw-testimonial .hw-testimonial__quote > svg { width: 1em; height: 1em; font-size: inherit; stroke-width: 0;
+  stroke: currentColor; fill: currentColor; }
+.hw-testimonial .hw-testimonial__text { position: relative; order: 2; }
+.hw-testimonial .hw-testimonial__title { order: 1; z-index: 10; margin-bottom: 50px; font-size: 1em; font-weight: 500;
+  letter-spacing: 3px; text-transform: uppercase; }
+.hw-testimonial .hw-testimonial__rate { display: flex; gap: 4px; order: 3; z-index: 10; margin-bottom: 36px; }
+.hw-testimonial .hw-testimonial__rate svg { width: 32px; fill: var(--hw-color-brand, #2563eb); }
+.hw-testimonial .hw-testimonial__image { display: flex; align-items: center; justify-content: center; flex-grow: 1;
+  flex-shrink: 1; width: 400px; z-index: 10; }
+.hw-testimonial .hw-testimonial__image img { display: block; width: 100%; height: 400px; object-fit: cover; }
+.hw-testimonial .hw-testimonial__image .hw-placeholder { width: 100%; height: 400px; }
+.hw-testimonial .hw-testimonial__name { order: 4; margin-bottom: 6px; font-size: 1.5em; font-weight: 700; }
+.hw-testimonial .hw-testimonial__occupation { order: 5; margin-bottom: 20px; font-size: .875em; font-weight: 500;
+  letter-spacing: 2px; }
+.hw-testimonial .hw-testimonial__button-wrapper { order: 6; }

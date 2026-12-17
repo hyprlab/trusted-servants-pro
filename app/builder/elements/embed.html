@@ -1,0 +1,9 @@
+{#- Embed: another page in a frame. -#}
+{%- set e = content.embed -%}
+<div {{ attrs() }}>
+{%- if e.url -%}
+<iframe src="{{ e.url }}" title="{{ e.title or 'Embedded content' }}"{% if e.lazy_load %} loading="lazy"{% endif %}{% if e.allow_fullscreen %} allowfullscreen{% endif %} referrerpolicy="strict-origin-when-cross-origin"></iframe>
+{%- elif ctx.builder -%}
+<span class="hw-placeholder">Add the address of the page to embed</span>
+{%- endif -%}
+</div>

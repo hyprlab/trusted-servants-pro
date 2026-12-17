@@ -1,0 +1,17 @@
+/* Hover Swapper: the second child lies over the first and takes its place
+   on hover, by the effect chosen (data-hover-swapper-effect). */
+.hw-hover-swapper { position: relative; overflow: hidden; display: flex; max-width: 100%; --hw-hover-swapper-duration: var(--hw-transition-duration, 300ms); }
+.hw-hover-swapper > :nth-child(1) { position: relative; transition: all var(--hw-hover-swapper-duration) ease-in-out; }
+.hw-hover-swapper > :nth-child(2) { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transition: all var(--hw-hover-swapper-duration) ease-in-out; }
+.hw-hover-swapper[data-hover-swapper-effect="fade"] > :nth-child(2) { opacity: 0; }
+.hw-hover-swapper[data-hover-swapper-effect="fade"]:hover > :nth-child(2) { opacity: 1; }
+.hw-hover-swapper[data-hover-swapper-effect="slide-up"] > :nth-child(2) { transform: translateY(100%); }
+.hw-hover-swapper[data-hover-swapper-effect="slide-up"]:hover > :nth-child(1) { transform: translateY(-100%); }
+.hw-hover-swapper[data-hover-swapper-effect="slide-down"] > :nth-child(2) { transform: translateY(-100%); }
+.hw-hover-swapper[data-hover-swapper-effect="slide-down"]:hover > :nth-child(1) { transform: translateY(100%); }
+.hw-hover-swapper[data-hover-swapper-effect="slide-right"] > :nth-child(2) { transform: translateX(-100%); }
+.hw-hover-swapper[data-hover-swapper-effect="slide-right"]:hover > :nth-child(1) { transform: translateX(100%); }
+.hw-hover-swapper[data-hover-swapper-effect="slide-left"] > :nth-child(2) { transform: translateX(100%); }
+.hw-hover-swapper[data-hover-swapper-effect="slide-left"]:hover > :nth-child(1) { transform: translateX(-100%); }
+.hw-hover-swapper[data-hover-swapper-effect^="slide"]:hover > :nth-child(2) { transform: none; }
+@media (prefers-reduced-motion: reduce) { .hw-hover-swapper > * { transition: none !important; } }

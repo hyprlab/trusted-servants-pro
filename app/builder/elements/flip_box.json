@@ -1,0 +1,74 @@
+{
+ "controls": {
+  "content": [
+   {"key": "front", "label": "Front", "type": "section", "layout": "vertical", "children": [
+    {"key": "icon", "label": "Icon", "type": "icon", "layout": "vertical"},
+    {"key": "title", "label": "Title", "type": "text", "layout": "vertical", "dynamic": "string"},
+    {"key": "text", "label": "Text", "type": "text", "layout": "vertical", "multiline": true, "dynamic": "string"}
+   ]},
+   {"key": "back", "label": "Back", "type": "section", "layout": "vertical", "children": [
+    {"key": "title", "label": "Title", "type": "text", "layout": "vertical", "dynamic": "string"},
+    {"key": "text", "label": "Text", "type": "text", "layout": "vertical", "multiline": true, "dynamic": "string"},
+    {"key": "button", "label": "Button", "type": "section", "ui": "popout", "layout": "vertical", "preset": "AtomV1ButtonContent"}
+   ]},
+   {"key": "flip", "label": "Flip", "type": "section", "layout": "vertical", "children": [
+    {"key": "direction", "label": "Direction", "type": "select", "layout": "inline",
+     "options": [{"value": "right", "label": "Right"}, {"value": "left", "label": "Left"},
+                 {"value": "up", "label": "Up"}, {"value": "down", "label": "Down"}]}
+   ]}
+  ],
+  "design": [
+   {"key": "box", "label": "Box", "type": "section", "children": [
+    {"key": "height", "label": "Height", "type": "unit", "layout": "inline", "responsive": true,
+     "min": 100, "max": 800, "step": 1, "units": ["px", "em", "rem", "vh"], "default_unit": "px"},
+    {"key": "align", "label": "Align", "type": "buttonbar", "layout": "inline", "responsive": true,
+     "options": [{"value": "left", "label": "Left", "icon": "FlexAlignLeftIcon"},
+                 {"value": "center", "label": "Center", "icon": "FlexAlignCenterHorizontalIcon"},
+                 {"value": "right", "label": "Right", "icon": "FlexAlignRightIcon"}]},
+    {"key": "vertical_align", "label": "Vertical Align", "type": "buttonbar", "layout": "inline", "responsive": true,
+     "options": [{"value": "flex-start", "label": "Top", "icon": "FlexAlignTopIcon"},
+                 {"value": "center", "label": "Middle", "icon": "FlexAlignCenterVerticalIcon"},
+                 {"value": "flex-end", "label": "Bottom", "icon": "FlexAlignBottomIcon"}]},
+    {"key": "gap", "label": "Gap", "type": "unit", "layout": "inline", "responsive": true},
+    {"key": "duration", "label": "Duration", "type": "unit", "layout": "inline", "min": 0, "max": 3000, "step": 50,
+     "units": ["ms"], "default_unit": "ms"},
+    {"key": "padding", "label": "Padding", "type": "section", "ui": "popout", "preset": "spacing_padding_all"},
+    {"key": "borders", "label": "Borders", "type": "section", "ui": "popout", "preset": "borders"}
+   ]},
+   {"key": "front", "label": "Front", "type": "section", "children": [
+    {"key": "background", "label": "Background", "type": "color", "layout": "inline", "gradient": true},
+    {"key": "icon", "label": "Icon", "type": "section", "ui": "popout", "preset": "AtomV1IconDesign"},
+    {"key": "title_typography", "label": "Title Typography", "type": "section", "ui": "popout", "preset": "typography"},
+    {"key": "text_typography", "label": "Text Typography", "type": "section", "ui": "popout", "preset": "typography"}
+   ]},
+   {"key": "back", "label": "Back", "type": "section", "children": [
+    {"key": "background", "label": "Background", "type": "color", "layout": "inline", "gradient": true},
+    {"key": "title_typography", "label": "Title Typography", "type": "section", "ui": "popout", "preset": "typography"},
+    {"key": "text_typography", "label": "Text Typography", "type": "section", "ui": "popout", "preset": "typography"}
+   ]},
+   {"key": "button", "label": "Button", "type": "section", "ui": "popout", "preset": "AtomV1ButtonDesign"},
+   {"key": "spacing", "label": "Spacing", "type": "section", "ui": "popout", "preset": "spacing_margin_y"}
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "front": {"icon": {"name": "zap", "kind": "stroke", "svg": "<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\"/>"},
+             "title": "Fast pages", "text": "Hover or tap to see more."},
+   "back": {"title": "Built to load quickly",
+            "text": "Pages are plain HTML and CSS, with a small script only where something moves.",
+            "button": {"text": "Learn more", "link": {"type": "url", "url": "#"}}},
+   "flip": {"direction": "right"}
+  },
+  "design": {
+   "box": {"height": "320px", "align": "center", "vertical_align": "center", "gap": "12px", "duration": "600ms",
+           "padding": {"padding": {"top": "32px", "right": "28px", "bottom": "32px", "left": "28px"}},
+           "borders": {"radius": "12px"}},
+   "front": {"background": "var(--hw-color-alternate)", "icon": {"color": "var(--hw-color-brand)", "size": "40px"},
+             "title_typography": {"typography": {"@base": {"size": "1.375rem", "weight": "700", "line_height": "1.25"}}}},
+   "back": {"background": "var(--hw-color-brand)", "title_typography": {"color": "#ffffff", "typography": {"@base": {"size": "1.375rem", "weight": "700", "line_height": "1.25"}}},
+            "text_typography": {"color": "#ffffff"}},
+   "button": {"style": "secondary"}
+  }
+ }
+}

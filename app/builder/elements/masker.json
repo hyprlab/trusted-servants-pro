@@ -1,0 +1,239 @@
+{
+ "controls": {
+  "content": [],
+  "design": [
+   {
+    "key": "mask",
+    "label": "Mask",
+    "type": "section",
+    "ui": "popout",
+    "children": [
+     {
+      "key": "shape",
+      "label": "Shape",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "donut",
+        "label": "Donut"
+       },
+       {
+        "value": "tv",
+        "label": "Tv"
+       },
+       {
+        "value": "waves",
+        "label": "Waves"
+       },
+       {
+        "value": "waves2",
+        "label": "Waves 2"
+       },
+       {
+        "value": "blob",
+        "label": "Blob"
+       },
+       {
+        "value": "star1",
+        "label": "Star 1"
+       },
+       {
+        "value": "star2",
+        "label": "Star 2"
+       },
+       {
+        "value": "star3",
+        "label": "Star 3"
+       },
+       {
+        "value": "star4",
+        "label": "Star 4"
+       },
+       {
+        "value": "stripes",
+        "label": "Stripes"
+       },
+       {
+        "value": "pill",
+        "label": "Pill"
+       },
+       {
+        "value": "custom",
+        "label": "Custom"
+       }
+      ]
+     },
+     {
+      "key": "custom_shape",
+      "label": "Custom Shape",
+      "type": "media",
+      "layout": "vertical",
+      "if": {
+       "path": "design.mask.shape",
+       "op": "equals",
+       "value": "custom"
+      }
+     },
+     {
+      "key": "size",
+      "label": "Size",
+      "type": "select",
+      "layout": "inline",
+      "responsive": true,
+      "options": [
+       {
+        "value": "contain",
+        "label": "Contain"
+       },
+       {
+        "value": "cover",
+        "label": "Cover"
+       },
+       {
+        "value": "custom",
+        "label": "Custom"
+       }
+      ]
+     },
+     {
+      "key": "custom_size",
+      "label": "Custom Size",
+      "type": "unit",
+      "layout": "inline",
+      "if": {
+       "path": "design.mask.size",
+       "op": "equals",
+       "value": "custom"
+      },
+      "units": [
+       "px",
+       "%"
+      ],
+      "default_unit": "%"
+     },
+     {
+      "key": "position",
+      "label": "Position",
+      "type": "focus_point",
+      "layout": "vertical",
+      "responsive": true
+     },
+     {
+      "key": "repeat",
+      "label": "Repeat",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "no-repeat",
+        "label": "no-repeat"
+       },
+       {
+        "value": "repeat",
+        "label": "repeat"
+       },
+       {
+        "value": "repeat-x",
+        "label": "repeat-x"
+       },
+       {
+        "value": "repeat-y",
+        "label": "repeat-y"
+       },
+       {
+        "value": "space",
+        "label": "space"
+       },
+       {
+        "value": "round",
+        "label": "round"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "container",
+    "label": "Container",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "height",
+      "label": "Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline",
+      "gradient": true
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_padding_all"
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     }
+    ]
+   },
+   {
+    "key": "layout",
+    "label": "Layout",
+    "type": "section",
+    "ui": "popout",
+    "if": [
+     [
+      {
+       "path": "design.layout",
+       "op": "set"
+      }
+     ]
+    ],
+    "preset": "simpleLayout"
+   },
+   {
+    "key": "layout_v2",
+    "label": "Layout",
+    "type": "section",
+    "ui": "popout",
+    "if": [
+     [
+      {
+       "path": "design.layout",
+       "op": "unset"
+      }
+     ]
+    ],
+    "preset": "LayoutV2"
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {}
+}

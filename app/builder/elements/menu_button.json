@@ -1,0 +1,45 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "ui": "popout",
+    "layout": "vertical",
+    "preset": "AtomV1ButtonContent"
+   }
+  ],
+  "design": [
+   {
+    "key": "button",
+    "label": "Button",
+    "type": "section",
+    "ui": "popout",
+    "preset": "AtomV1ButtonDesign"
+   },
+   {
+    "key": "lightbox",
+    "label": "Lightbox",
+    "type": "section",
+    "ui": "popout",
+    "preset": "lightbox_single_design"
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "text": "Click Here"
+   }
+  }
+ }
+}

@@ -1,0 +1,33 @@
+{% import "_menu" as mm %}
+{% set disableAt = design.advanced.disable_desktop_styles_at or 'never' %}
+{% set ct = design.container or {} %}
+{% if disableAt == 'never' or disableAt == 'base' or not at_or_below(breakpoint, disableAt) %}
+{{ mm.desktopOpen(disableAt) }}
+%%SELECTOR%% .hw-custom-area-link {
+width: {{ unit(ct.width) }};
+min-height: {{ unit(ct.min_height) }};
+{{ macros.backgroundColor(ct.background) }}
+{{ macros.spacing_padding_all(ct.padding) }}
+{{ macros.borders(ct.borders) }}
+{{ macros.spacing_margin_y(design.spacing) }}
+}
+{{ mm.layoutV2(design.layout_v2, breakpoint, isBaseBreakpoint, '%%SELECTOR%% .hw-custom-area-link') }}
+{% set dd = design.dropdown or {} %}
+{{ mm.dropdownCss('%%SELECTOR%%', dd) }}
+{{ mm.columnCss('%%SELECTOR%% .hw-nav-dropdown', dd.columns) }}
+{{ mm.dropdownLinkCss('%%SELECTOR%% .hw-nav-dropdown', dd.links) }}
+{{ mm.additionalSectionCss('%%SELECTOR%% .hw-nav-dropdown', dd.additional_section) }}
+{{ mm.desktopClose(disableAt) }}
+{% endif %}
+{% if design.advanced.inherit_link_styles %}
+%%SELECTOR%% .hw-custom-area-link *, %%SELECTOR%% .hw-nav-item:hover .hw-custom-area-link a {
+color: inherit;
+text-decoration: inherit;
+}
+{% endif %}
+{% if design.advanced.icons_inherit_link_styles %}
+%%SELECTOR%% .hw-custom-area-link .hw-icon-atom > svg, %%SELECTOR%% .hw-nav-item:hover .hw-custom-area-link .hw-icon-atom > svg {
+stroke: currentcolor;
+fill: currentcolor;
+}
+{% endif %}

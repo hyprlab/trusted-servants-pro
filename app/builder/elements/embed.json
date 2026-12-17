@@ -1,0 +1,40 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "embed",
+    "label": "Embed",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {"key": "url", "label": "URL", "type": "text", "layout": "vertical", "dynamic": "url",
+      "placeholder": "https://…",
+      "help": "A page that allows being embedded: a form, a calendar, a booking widget."},
+     {"key": "title", "label": "Title", "type": "text", "layout": "vertical",
+      "help": "Describes the frame for screen readers."},
+     {"key": "allow_fullscreen", "label": "Allow Fullscreen", "type": "toggle", "layout": "inline"},
+     {"key": "lazy_load", "label": "Lazy Load", "type": "toggle", "layout": "inline"}
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "container",
+    "label": "Container",
+    "type": "section",
+    "children": [
+     {"key": "width", "label": "Width", "type": "unit", "layout": "inline", "responsive": true},
+     {"key": "height", "label": "Height", "type": "unit", "layout": "inline", "responsive": true,
+      "min": 100, "max": 1200, "step": 1},
+     {"key": "borders", "label": "Borders", "type": "section", "ui": "popout", "preset": "borders"}
+    ]
+   },
+   {"key": "spacing", "label": "Spacing", "type": "section", "ui": "popout", "preset": "spacing_margin_y"}
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {"embed": {"title": "Embedded content", "allow_fullscreen": true, "lazy_load": true}},
+  "design": {"container": {"height": "450px"}}
+ }
+}

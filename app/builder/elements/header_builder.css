@@ -1,0 +1,79 @@
+{% set st = design.sticky or {} %}
+{% set sb = st.scroll_behavior or {} %}
+{% set ov = design.overlay or {} %}
+%%SELECTOR%% {
+{{ macros.backgroundColor(design.background.color) }}
+{% if st.enable %}
+--hw-header-sticky-offset: {{ unit(st.offset) }};
+--hw-header-sticky-duration: {{ unit(sb.duration, 'ms') }};
+--hw-z-index-header-sticky: {{ st.z_index }};
+{% endif %}
+{% if ov.enable %}
+--hw-z-index-header-overlay: {{ ov.z_index }};
+{% endif %}
+{% if design.size.width == 'full' %}
+--hw-header-width: 100%;
+{% elif design.size.width == 'custom' %}
+--hw-header-width: {{ unit(design.size.custom_width) }};
+{% endif %}
+box-shadow: {{ css.shadow_value(design.borders.shadow) }};
+}
+%%SELECTOR%% .hw-header-builder__border-top {
+height: {{ unit(design.borders.top.width) }};
+{{ macros.backgroundColor(design.borders.top.fill) }}
+}
+%%SELECTOR%% .hw-header-builder__border-bottom {
+height: {{ unit(design.borders.bottom.width) }};
+{{ macros.backgroundColor(design.borders.bottom.fill) }}
+}
+%%SELECTOR%% .hw-header-builder__container {
+gap: {{ unit(design.layout.gap) }};
+{% if at_or_below(breakpoint, design.layout.stack_vertically_at) %}
+flex-direction: column;
+{% endif %}
+min-height: {{ unit(design.size.min_height) }};
+{{ macros.spacing_complex(design.spacing.padding, 'padding') }}
+}
+{% if ov.enable and not ov.keep_style %}
+%%SELECTOR%%.hw-header-builder--overlay {
+background-color: transparent;
+background-image: none;
+box-shadow: none;
+}
+%%SELECTOR%%.hw-header-builder--overlay .hw-header-builder__border-top {
+background-color: transparent;
+background-image: none;
+}
+%%SELECTOR%%.hw-header-builder--overlay .hw-header-builder__border-bottom {
+background-color: transparent;
+background-image: none;
+}
+{% endif %}
+{% if st.enable %}
+%%SELECTOR%%.hw-header-builder--sticky-styles {
+{{ macros.backgroundColor(st.style.background) }}
+{% if at_or_below(breakpoint, st.disable_at) %}
+display: none;
+{% endif %}
+box-shadow: {{ css.shadow_value(st.style.borders.shadow) }};
+--hw-header-sticky-offset: {{ unit(sb.offset_after_scroll) }};
+}
+%%SELECTOR%%.hw-header-builder--sticky-styles .hw-header-builder__container {
+min-height: {{ unit(st.style.min_height) }};
+}
+%%SELECTOR%%.hw-header-builder--sticky-styles .hw-header-builder__border-top {
+height: {{ unit(st.style.borders.top.width) }};
+{{ macros.backgroundColor(st.style.borders.top.fill) }}
+}
+%%SELECTOR%%.hw-header-builder--sticky-styles .hw-header-builder__border-bottom {
+height: {{ unit(st.style.borders.bottom.width) }};
+{{ macros.backgroundColor(st.style.borders.bottom.fill) }}
+}
+body {
+{% if st.position == 'bottom' %}
+margin-bottom: {{ unit(st.page_bottom_margin) }};
+{% else %}
+margin-top: {{ unit(st.page_top_margin) }};
+{% endif %}
+}
+{% endif %}

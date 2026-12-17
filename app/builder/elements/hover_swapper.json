@@ -1,0 +1,86 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "new_section",
+    "label": "New Section",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "new_control",
+      "label": "New Control",
+      "type": "alert",
+      "layout": "vertical",
+      "text": "<p>Place two elements of the same size inside the Hover Swapper.</p>",
+      "style": "default"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "effect",
+    "label": "Effect",
+    "type": "section",
+    "children": [
+     {
+      "key": "effect",
+      "label": "Effect",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "fade",
+        "label": "Fade"
+       },
+       {
+        "value": "slide-left",
+        "label": "Slide Left"
+       },
+       {
+        "value": "slide-right",
+        "label": "Slide Right"
+       },
+       {
+        "value": "slide-up",
+        "label": "Slide Up"
+       },
+       {
+        "value": "slide-down",
+        "label": "Slide Down"
+       }
+      ]
+     },
+     {
+      "key": "duration",
+      "label": "Duration",
+      "type": "unit",
+      "layout": "inline",
+      "min": 0,
+      "max": 3000,
+      "step": 100,
+      "units": [
+       "ms"
+      ]
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "design": {
+   "effect": {
+    "effect": "fade"
+   }
+  }
+ }
+}

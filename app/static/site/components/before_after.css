@@ -1,0 +1,43 @@
+/* Image Comparison: the before image is clipped over the after image at
+   --hw-ba-pos; the dragger (a ring with two arrows and a line through it)
+   marks the place. before_after.js moves it. */
+.hw-before-after { position: relative; width: 100%; user-select: none; }
+.hw-before-after__wrapper { position: relative; overflow: hidden; height: 100%; touch-action: pan-y; cursor: ew-resize; }
+.hw-before-after__wrapper--vertical { touch-action: pan-x; cursor: ns-resize; }
+.hw-before-after__after { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hw-before-after__before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--hw-ba-pos, 50%)) 0 0); }
+.hw-before-after__wrapper--vertical .hw-before-after__before { clip-path: inset(0 0 calc(100% - var(--hw-ba-pos, 50%)) 0); }
+.hw-before-after__before img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.hw-before-after__label { position: absolute; z-index: 1; font-size: 1em; color: #fff; padding: .5em 1em; background-color: rgba(0, 0, 0, .5); pointer-events: none; }
+.hw-before-after__wrapper--labels-hidden .hw-before-after__label { display: none !important; }
+.hw-before-after__wrapper--horizontal .hw-before-after__label { top: 0; }
+.hw-before-after__wrapper--horizontal .label-before { left: 0; border-bottom-right-radius: 5px; }
+.hw-before-after__wrapper--horizontal .label-after { right: 0; border-bottom-left-radius: 5px; }
+.hw-before-after__wrapper--vertical .hw-before-after__label { left: 0; }
+.hw-before-after__wrapper--vertical .label-before { top: 0; border-bottom-right-radius: 5px; }
+.hw-before-after__wrapper--vertical .label-after { bottom: 0; border-top-right-radius: 5px; }
+
+.hw-before-after__dragger { position: absolute; z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  width: 50px; height: 50px; border-radius: 100%; border: 1px solid #fff; background-color: transparent; pointer-events: none; }
+.hw-before-after__wrapper--horizontal .hw-before-after__dragger { flex-direction: row; top: 50%; left: var(--hw-ba-pos, 50%); transform: translate(-50%, -50%); }
+.hw-before-after__wrapper--vertical .hw-before-after__dragger { left: 50%; top: var(--hw-ba-pos, 50%); transform: translate(-50%, -50%); }
+.hw-before-after__wrapper--separator-hidden .hw-before-after__dragger { visibility: hidden; }
+.hw-before-after__dragger::before, .hw-before-after__dragger::after { content: ""; position: absolute; background-color: #fff; }
+.hw-before-after__wrapper--horizontal .hw-before-after__dragger::before,
+.hw-before-after__wrapper--horizontal .hw-before-after__dragger::after { left: 50%; transform: translateX(-50%); width: 1px; height: 2000px; }
+.hw-before-after__wrapper--horizontal .hw-before-after__dragger::before { bottom: 100%; }
+.hw-before-after__wrapper--horizontal .hw-before-after__dragger::after { top: 100%; }
+.hw-before-after__wrapper--vertical .hw-before-after__dragger::before,
+.hw-before-after__wrapper--vertical .hw-before-after__dragger::after { top: 50%; transform: translateY(-50%); width: 2000px; height: 1px; }
+.hw-before-after__wrapper--vertical .hw-before-after__dragger::before { right: 100%; }
+.hw-before-after__wrapper--vertical .hw-before-after__dragger::after { left: 100%; }
+.hw-before-after__arrow { width: 12.5px; height: 12.5px; border: 0 solid #fff; transform: rotate(135deg); transition: margin .2s; }
+.hw-before-after__arrow:first-child { border-bottom-width: 3px; border-left-width: 3px; }
+.hw-before-after__arrow:last-child { border-top-width: 3px; border-right-width: 3px; }
+.hw-before-after__wrapper--horizontal .hw-before-after__arrow { transform: rotate(45deg); }
+.hw-before-after__wrapper--horizontal:hover .hw-before-after__arrow:first-child { margin-right: 5px; }
+.hw-before-after__wrapper--vertical:hover .hw-before-after__arrow:first-child { margin-bottom: 5px; }
+
+.hw-before-after__range { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); border: 0; opacity: 0; }
+.hw-before-after:has(.hw-before-after__range:focus-visible) .hw-before-after__dragger { outline: 2px solid currentColor; outline-offset: 3px; }

@@ -1,0 +1,120 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "page",
+    "label": "Page",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "facebook_app",
+      "label": "Facebook App",
+      "type": "alert",
+      "layout": "vertical",
+      "text": "<p>Facebook's plugins work without an App ID. To use one, add <code>&lt;meta property=\"fb:app_id\" content=\"…\"&gt;</code> to the code at the end of the head, in Settings &gt; SEO.</p>",
+      "style": "info"
+     },
+     {
+      "key": "page_url",
+      "label": "Page URL",
+      "type": "url",
+      "layout": "vertical"
+     },
+     {
+      "key": "messages",
+      "label": "Messages",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "events",
+      "label": "Events",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "small_header",
+      "label": "Small Header",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "hide_cover_photo",
+      "label": "Hide Cover Photo",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "profile_photos",
+      "label": "Profile Photos",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "cta_button",
+      "label": "CTA Button",
+      "type": "toggle",
+      "layout": "inline"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "number",
+      "layout": "inline",
+      "min": 340,
+      "max": 500,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "height",
+      "label": "Height",
+      "type": "number",
+      "layout": "inline",
+      "min": 70,
+      "max": 1000,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "page": {
+    "page_url": "https://www.facebook.com/Meta"
+   }
+  },
+  "design": {
+   "size": {
+    "width": 600,
+    "height": 500
+   }
+  }
+ }
+}

@@ -1,0 +1,6 @@
+{% import "_embed.html" as e with context %}
+{%- set v = content.video if content.video else {} -%}
+<div {{ attrs() }} data-hw-sdk="facebook">
+<div class="fb-video" data-href="{{ v.video_url or 'https://www.facebook.com/FacebookDevelopers/videos/10152454700553553/' }}" data-width="{{ design.size.width or 'auto' }}" data-allowfullscreen="{{ 'true' if v.allow_fullscreen else 'false' }}" data-autoplay="{{ 'true' if v.autoplay else 'false' }}" data-show-captions="{{ 'true' if v.captions else 'false' }}" data-show-text="{{ 'true' if v.show_full_post else 'false' }}"></div>
+{{ e.placeholder('Facebook Video') }}
+</div>

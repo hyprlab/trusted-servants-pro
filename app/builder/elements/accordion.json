@@ -1,0 +1,107 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "content",
+      "label": "Content",
+      "type": "add_children",
+      "layout": "vertical",
+      "children_types": [
+       "accordion_item"
+      ]
+     },
+     {
+      "key": "accordion",
+      "label": "Accordion",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "first_item_opened",
+      "label": "First Item Opened",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "faq_schema",
+      "label": "FAQ Schema",
+      "type": "toggle",
+      "layout": "inline",
+      "help": "Tells search engines the items are questions and answers (FAQPage). Use it on one accordion or FAQ per page."
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "container",
+    "label": "Container",
+    "type": "section",
+    "ui": "popout",
+    "preset": "accordion-container"
+   },
+   {
+    "key": "item",
+    "label": "Item",
+    "type": "section",
+    "ui": "popout",
+    "preset": "accordion-item"
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "between_items",
+      "label": "Between Items",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 200,
+      "step": 1
+     },
+     {
+      "key": "below_item",
+      "label": "Below Item",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 200,
+      "step": 1
+     },
+     {
+      "key": "container",
+      "label": "Container",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_margin_y"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "design": {
+   "item": {
+    "style": "bordered",
+    "icon": {
+     "icon": {
+      "name": "lucide:chevron-right",
+      "svg": "<path d=\"m9 18 6-6-6-6\"/>",
+      "kind": "stroke"
+     }
+    }
+   }
+  }
+ }
+}

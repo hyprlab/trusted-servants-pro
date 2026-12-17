@@ -80,10 +80,10 @@
     {% endif %}
 
     {# ── Page settings + content forms ─────────────────────────────
-       Single form, multiple cards. The BlockEditor lives inside the
-       Edit-layout modal (rendered after the form); its `blocks_json`
-       hidden input sits in this form so a normal save round-trips
-       both the page settings AND the modal-edited block content. #}
+       Single form, multiple cards. The builder (opened over this
+       screen) writes the page's content into the `blocks_json` hidden
+       input below, so a save round-trips both the page settings and
+       the content. #}
     <form method="post" action="{{ url_for('main.frontend_page_save') }}"
           class="form" id="page-edit-form" enctype="multipart/form-data">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -97,11 +97,9 @@
       <input type="hidden" name="save_action" id="page-save-action" value="publish">
 
       {# blocks_json hidden input — seeded server-side with the current
-         tree so a Publish that doesn't open the BlockEditor modal (e.g.
-         publishing a draft straight from Save & Publish without
-         touching anything) still carries the live JSON to the route.
-         The structure-card / BlockEditor JS overwrite this on edits;
-         the seed is just for the "no JS edit happened" path. #}
+         content as a list of sections (app/builder/legacy.py), so a
+         Publish without opening the builder still carries it to the
+         route. The builder writes its tree of elements here on edits. #}
       <input type="hidden" name="blocks_json" id="page-blocks-json" value="{{ blocks_json|e }}">
 
       {# Single "Page settings" card — title / URL / publish toggle,
@@ -571,11 +569,6 @@
 })();
 </script>
 
-{# ── Edit-layout modal — hosts the full BlockEditor.
-   Lives outside .fe-admin-main so it covers the whole viewport.
-   The modal panel scrolls; the BlockEditor mounts on its root div
-   on first open. JS scrolls the editor to a specific block when
-   the admin clicks a structure-card pill carrying data-page-block-id. #}
 {# ── Edit history modal ──────────────────────────────────────────
    Opened by the "History" button in the top actions. Renders a
    chronological list (newest first) of past saves; clicking Restore
@@ -604,252 +597,18 @@
 </div>
 {% endif %}
 
-<div class="modal modal--drawer fe-page-edit-modal fe-block-drawer" id="page-layout-edit-modal" aria-hidden="true">
-  <div class="modal-backdrop" data-close></div>
-  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="page-layout-edit-modal-title">
-    <div class="modal-head">
-      <h2 id="page-layout-edit-modal-title">Edit layout</h2>
-      <button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button>
-    </div>
-    {# In the builder: where the block sits, and its quick actions. #}
-    <div class="pb-crumbs" data-pb-crumbs hidden>
-      <nav class="pb-crumbs-trail" aria-label="Where this block is" data-pb-crumbs-trail></nav>
-      <div class="pb-crumbs-tools">
-        <button type="button" class="icon-btn" data-pb-block-act="duplicate" title="Duplicate" aria-label="Duplicate">{{ icon('copy') }}</button>
-        <button type="button" class="icon-btn" data-pb-block-act="delete" title="Delete" aria-label="Delete">{{ icon('trash-2') }}</button>
-      </div>
-    </div>
-    <div class="modal-body">
-      <p class="muted small fe-block-editor-help">
-        Drag blocks to reorder. Click <code>+ Container</code> to nest blocks with their own padding, gap, and background. Changes save with the page when you hit <b>Save</b> below.
-      </p>
-      <div id="page-editor-root" data-initial='{{ blocks_json|e }}'></div>
-    </div>
-    <div class="modal-foot">
-      <button type="button" class="btn" data-close>Done</button>
-    </div>
-  </div>
-</div>
+{# The builder (app/builder_routes.py) opens full screen over this
+   screen and saves through its form (static/js/page_builder_host.js). #}
+{% if page %}
+<div id="tsp-builder-host" hidden
+     data-builder-url="{{ url_for('builder.builder', kind='page', doc_id=page.id) }}"
+     data-kind="page" data-published="{{ '1' if page.is_published else '0' }}"
+     data-has-draft="{{ '1' if draft_active else '0' }}"></div>
+{% endif %}
 
-{% include "_page_builder.html" %}
-
-<script>
-// Surface the admin's available fonts to BlockEditor so the per-block
-// typography panel can populate its Font family dropdown. Each entry is
-// {key, name, stack} — `stack` is the full CSS `font-family` value the
-// block's inline style uses; `name` is the human label shown in the
-// dropdown.
-window.tspFonts = [
-  {%- for f in frontend_fonts() %}
-  { key: {{ f.key|tojson }}, name: {{ f.name|tojson }}, stack: {{ font_stack(f.key)|tojson }} }{% if not loop.last %},{% endif %}
-  {%- endfor %}
-];
-// Surface the Intergroup officer roster so the `intergroup_member`
-// block's editor dropdown can list every saved officer and the live
-// preview card can render the chosen row's contact info. Editing
-// officers in Settings → Global persists immediately; refreshing
-// the page-edit screen re-renders this array with the new values.
-window.tspIntergroupOfficers = [
-  {%- for o in intergroup_officers() %}
-  { id: {{ o.id|tojson }},
-    role: {{ (o.role or '')|tojson }},
-    name: {{ (o.name or '')|tojson }},
-    phone: {{ (o.phone or '')|tojson }},
-    email: {{ (o.email or '')|tojson }} }{% if not loop.last %},{% endif %}
-  {%- endfor %}
-];
-// Surface every Library + its items for the `library` block's
-// settings panel (picker dropdown + granular item checkboxes). Each
-// item carries enough metadata for the editor to render a clean
-// chooser: title, plus a hint of its kind ('file' / 'link' / 'text').
-window.tspLibraries = [
-  {%- for lib in all_libraries() %}
-  { id: {{ lib.id|tojson }},
-    name: {{ lib.name|tojson }},
-    description: {{ (lib.description or '')|tojson }},
-    public_visible: {{ lib.public_visible|tojson }},
-    items: [
-      {%- for it in lib.items.all() %}
-      { id: {{ it.id|tojson }},
-        title: {{ (it.title or '')|tojson }},
-        kind: {% if it.stored_filename %}'file'{% elif it.url %}'link'{% else %}'text'{% endif %},
-        url: {{ (it.url or '')|tojson }} }{% if not loop.last %},{% endif %}
-      {%- endfor %}
-    ] }{% if not loop.last %},{% endif %}
-  {%- endfor %}
-];
-
-// Blog categories + tags surfaced for the `blog_list` block's settings
-// panel — admin picks one (or neither) to scope the block. Each blog
-// can host its own embed by selecting a different category/tag here.
-window.tspBlogCategories = [
-  {%- for c in all_blog_categories() %}
-  { id: {{ c.id|tojson }},
-    name: {{ c.name|tojson }},
-    slug: {{ (c.slug or '')|tojson }},
-    color: {{ (c.color or '')|tojson }} }{% if not loop.last %},{% endif %}
-  {%- endfor %}
-];
-window.tspBlogTags = [
-  {%- for t in all_blog_tags() %}
-  { id: {{ t.id|tojson }},
-    name: {{ t.name|tojson }},
-    slug: {{ (t.slug or '')|tojson }} }{% if not loop.last %},{% endif %}
-  {%- endfor %}
-];
-</script>
-<script src="{{ url_for('static', filename='js/vendor/Sortable.min.js', v=app_build_id) }}"></script>
-<script src="{{ url_for('static', filename='js/responsive.js', v=app_build_id) }}"></script>
-<script src="{{ url_for('static', filename='js/block_editor.js', v=app_build_id) }}"></script>
-<script src="{{ url_for('static', filename='js/page_navigator.js', v=app_build_id) }}"></script>
-{# Login-FX particle / sinewave engine — also powers the hero block's
-   live preview pane in the BlockEditor modal. Same script the homepage
-   admin loads; safe to include here because it self-initialises on
-   explicit calls (no auto-mount). #}
-<script src="{{ url_for('static', filename='js/login_fx.js', v=app_build_id) }}"></script>
-{# Markdown parser for the hero modal's subheading preview — the field
-   accepts markdown + inline HTML, and the server renders it with the
-   `markdown_inline` filter. Same vendored `marked` the meeting modal
-   previews with; load order matters (page_hero_modal.js reads it). #}
-<script src="{{ url_for('static', filename='js/vendor/marked.min.js', v=app_build_id) }}"></script>
-{# Two-way binding for the per-page hero edit modal — captures Hero
-   pill clicks, populates the modal from the block's data, and writes
-   every input change back into the page form's blocks_json. #}
-<script src="{{ url_for('static', filename='js/page_hero_modal.js', v=app_build_id) }}"></script>
-{# Same two-way binding for the per-page meetings-list edit modal. #}
-<script src="{{ url_for('static', filename='js/page_meetings_modal.js', v=app_build_id) }}"></script>
-{# Same two-way binding for the per-page upcoming-events edit modal. #}
-<script src="{{ url_for('static', filename='js/page_events_modal.js', v=app_build_id) }}"></script>
-{# Same two-way binding for the per-page features edit modal. #}
-<script src="{{ url_for('static', filename='js/page_features_modal.js', v=app_build_id) }}"></script>
-{# Same two-way binding for the per-page FAQ edit modal. #}
-<script src="{{ url_for('static', filename='js/page_faq_modal.js', v=app_build_id) }}"></script>
 <script>
 (function () {
-  const root = document.getElementById('page-editor-root');
-  const hidden = document.getElementById('page-blocks-json');
   const form = document.getElementById('page-edit-form');
-  let initial = [];
-  try { initial = JSON.parse(root.dataset.initial || '[]'); }
-  catch (e) { console.warn('page editor: initial JSON parse failed', e); }
-  let editor = null;
-  // Mount lazily on first modal-open so a hidden modal panel doesn't
-  // confuse Sortable's measurements. Tracking `editor` at IIFE scope
-  // means subsequent opens reuse the same instance + state.
-  const editModal = document.getElementById('page-layout-edit-modal');
-
-  // Mounted lazily: nothing renders until a block is focused or the
-  // whole layout is asked for, and then only that.
-  function ensureEditor() {
-    if (editor) return editor;
-    try { editor = BlockEditor.mount(root, { initial, lazy: true }); }
-    catch (e) { console.warn('page editor: mount failed', e); }
-    return editor;
-  }
-  // ── Focus mode ─────────────────────────────────────────────────
-  // A structure-card click renders that one block in the drawer; the
-  // "Edit layout" buttons render the whole tree (showAll). Closing the
-  // drawer leaves its contents alone, so it closes without work.
-  const modalTitle = document.getElementById('page-layout-edit-modal-title');
-  const editorHelp = editModal.querySelector('.fe-block-editor-help');
-  const defaultTitle = modalTitle ? modalTitle.textContent : 'Edit layout';
-
-  function showAll() {
-    const ed = ensureEditor();
-    if (ed) ed.focus(null);
-    editModal.classList.remove('is-focus-mode');
-    if (modalTitle) modalTitle.textContent = defaultTitle;
-    if (editorHelp) editorHelp.hidden = false;
-  }
-  function focusBlock(id) {
-    if (!id) return;
-    const ed = ensureEditor();
-    const target = ed && ed.focus(id);
-    if (!target) return;
-    editModal.classList.add('is-focus-mode');
-    if (modalTitle) {
-      const typeLabel = (target.querySelector('.be-block-type') || {}).textContent || 'block';
-      modalTitle.textContent = 'Edit ' + typeLabel;
-    }
-    if (editorHelp) editorHelp.hidden = true;
-    const body = editModal.querySelector('.modal-body');
-    if (body) body.scrollTop = 0;
-  }
-
-  // The structure navigator (page_navigator.js) opens blocks with
-  // these and edits the editor's own block data.
-  window.ensurePageBlockEditor = ensureEditor;
-  window.focusPageBlock = focusBlock;
-
-  // Plain "Edit layout" / "Add blocks" buttons open the full editor
-  // (no focus). Clear any prior focus state so the admin sees the
-  // whole tree, not the previously-focused block.
-  document.querySelectorAll('[data-open-modal="page-layout-edit-modal"]:not([data-page-block-id])').forEach(btn => {
-    btn.addEventListener('click', () => {
-      requestAnimationFrame(showAll);
-    });
-  });
-
-  // BlockEditor's `notifyChange()` fires `input` on `#page-editor-root`,
-  // which sits outside the page form, so re-dispatch drawer edits onto
-  // the form to light the save bar. The navigator keeps the hidden
-  // `blocks_json` in step with the editor.
-  editModal.addEventListener('input', () => {
-    try { form.dispatchEvent(new Event('input', { bubbles: true })); }
-    catch (_) {}
-    const bar = document.getElementById('fe-save-bar');
-    if (bar && bar.hasAttribute('hidden')) {
-      bar.hidden = false;
-      const m = bar.querySelector('.fe-save-bar-msg');
-      if (m) m.textContent = 'Unsaved changes';
-    }
-  }, true);
-  editModal.addEventListener('change', () => {
-    try { form.dispatchEvent(new Event('change', { bubbles: true })); }
-    catch (_) {}
-  }, true);
-
-  // Block deletion inside the modal — close the modal whenever the
-  // focused block (the one the admin opened the modal to edit) is the
-  // one being deleted. Without this the modal hangs around in
-  // focus-mode showing an empty panel where the block used to be, and
-  // the admin has to click × / Done to get back to the structure
-  // card. BlockEditor fires `blockremove` with the deleted block's id
-  // (or its lifted children's ids), so we just compare against
-  // whatever's currently focused.
-  editModal.addEventListener('blockremove', (e) => {
-    const focused = root.querySelector('.be-block-focused');
-    if (!editModal.classList.contains('is-focus-mode')) return;
-    if (focused) return;     // a non-focused block was deleted — keep modal open
-    // Animate-out via the existing close affordance so the backdrop
-    // fade matches the manual × dismiss.
-    const closer = editModal.querySelector('[data-close]');
-    if (closer) closer.click();
-    else editModal.classList.remove('is-focus-mode');
-  }, true);
-
-  // Serialise the editor's block data on save: the form's submit (a
-  // real button) and formdata (the sticky save bar uses new FormData()).
-  // The navigator mounts the editor at load, so it is the page's data.
-  function serialise(handler) {
-    try {
-      if (editor && typeof editor.serialize === 'function') return editor.serialize();
-    } catch (err) {
-      console.warn('[page editor] serialise threw (' + handler + ').', err);
-    }
-    return null;
-  }
-  form.addEventListener('submit', () => {
-    const v = serialise('submit');
-    if (v != null) hidden.value = v;
-  });
-  form.addEventListener('formdata', (e) => {
-    const v = serialise('formdata');
-    if (v != null) {
-      e.formData.set('blocks_json', v);
-      hidden.value = v;
-    }
-  });
 
   // Page width: the shared _width_control.html needs no script.
 
@@ -1136,7 +895,7 @@ window.tspBlogTags = [
 {# ── Shared icon-picker modal ──────────────────────────────────────
    The same modal that powers nav-link / footer / homepage icon
    pickers. Opened by `[data-open-icon-picker]` triggers — including
-   the icon block's "Pick an icon…" button inside the BlockEditor —
+   the builder's icon controls (static/js/page_builder_host.js) —
    which carry CSS-selector `data-icon-target` / `data-size-target`
    attributes pointing at hidden inputs the picker writes back into
    on Save. Search + custom-icon upload + Lucide catalog all live
@@ -1179,79 +938,6 @@ window.tspBlogTags = [
   </div>
 </div>
 
-{# ── Hero block edit modal — dedicated per-page hero editor that
-   mirrors the homepage hero modal's markup verbatim. The
-   structure card's Hero pill opens this directly instead of the
-   generic BlockEditor modal; JS handles two-way binding between
-   modal inputs and the block's data, and re-uses the homepage's
-   slider/panel/preview JS by sharing class + data-* hooks. #}
-{% with vals = hero_modal_vals,
-        buttons = hero_modal_buttons,
-        bg_image_url = hero_modal_bg_image_url,
-        bg_video_url = hero_modal_bg_video_url %}
-  {% include "_page_hero_modal.html" %}
-{% endwith %}
-
-{# Per-page meetings-list edit modal — same per-block pattern as the
-   hero modal. The structure card's Meetings pill opens this directly
-   instead of the generic BlockEditor modal; JS handles two-way binding
-   between modal inputs and the block's data. #}
-{% with vals = meetings_modal_vals %}
-  {% include "_page_meetings_modal.html" %}
-{% endwith %}
-
-{# Per-page upcoming-events edit modal — same per-block pattern. #}
-{% with vals = events_modal_vals %}
-  {% include "_page_events_modal.html" %}
-{% endwith %}
-
-{# Per-page features edit modal — same per-block pattern. #}
-{% with vals = features_modal_vals %}
-  {% include "_page_features_modal.html" %}
-{% endwith %}
-
-{# Per-page FAQ edit modal — same per-block pattern. #}
-{% with vals = faq_modal_vals %}
-  {% include "_page_faq_modal.html" %}
-{% endwith %}
-
-{# Slider readouts + bg-panel show/hide JS — copied verbatim from
-   the homepage admin (lines 1804–1834 of frontend_homepage.html)
-   so the modal's inputs feel identical here. The live-preview
-   wiring is the bigger chunk; we'll layer it on next pass. #}
-<script>
-  document.querySelectorAll('[data-page-hero-modal] [data-slider-input]').forEach(inp => {
-    const fieldLabel = inp.closest('.nav-megalink-field');
-    const out = fieldLabel && fieldLabel.querySelector('[data-slider-out]');
-    if (!out) return;
-    inp.addEventListener('input', () => { out.textContent = inp.value; });
-  });
-  document.querySelectorAll('[data-page-hero-modal] [data-hero-height-input]').forEach(inp => {
-    const fieldLabel = inp.closest('.nav-megalink-field');
-    const out = fieldLabel && fieldLabel.querySelector('[data-hero-height-out]');
-    if (!out) return;
-    const sync = () => {
-      const v = parseInt(inp.value, 10) || 0;
-      out.textContent = v ? (v + 'vh') : 'Auto';
-    };
-    inp.addEventListener('input', sync);
-  });
-  document.querySelectorAll('[data-page-hero-modal] [data-bg-style-radio]').forEach(r => {
-    r.addEventListener('change', () => {
-      // Gate on `r.checked` because `populateModalFromBlock` walks
-      // every bg-style radio and dispatches `change` on each one
-      // (to wake every slider readout). Without this gate the
-      // LAST radio in the loop (Dynamic) would always "win" and
-      // swap panels regardless of which radio was actually
-      // checked — Sinewave selected, Dynamic panel showing.
-      if (!r.checked) return;
-      const active = r.value;
-      document.querySelectorAll('[data-page-hero-modal] [data-bg-panel]').forEach(p => {
-        p.hidden = (p.dataset.bgPanel !== active);
-      });
-    });
-  });
-</script>
 
 <script>
 // Preview button — opens the current (unsaved) editor state in a new tab
@@ -1476,7 +1162,7 @@ window.tspBlogTags = [
 </script>
 <script src="{{ url_for('static', filename='js/fe_live_preview.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/fe_studio.js', v=app_build_id) }}"></script>
-<script src="{{ url_for('static', filename='js/page_builder.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/page_builder_host.js', v=app_build_id) }}"></script>
 {# Layout dialogs; their button is the Layout field on the Page part. #}
 {% if page %}
 {{ layout_picker(page_layouts, active_layout_key,

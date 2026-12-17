@@ -1,0 +1,122 @@
+{
+ "controls": {
+  "content": [],
+  "design": [
+   {
+    "key": "layout",
+    "label": "Layout",
+    "type": "section",
+    "ui": "popout",
+    "if": [
+     [
+      {
+       "path": "design.layout",
+       "op": "set"
+      }
+     ]
+    ],
+    "preset": "simpleLayout"
+   },
+   {
+    "key": "layout_v2",
+    "label": "Layout",
+    "type": "section",
+    "ui": "popout",
+    "if": [
+     [
+      {
+       "path": "design.layout",
+       "op": "unset"
+      }
+     ]
+    ],
+    "preset": "LayoutV2"
+   },
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "text_colors",
+    "label": "Text Colors",
+    "type": "section",
+    "if": [
+     [
+      {
+       "path": "design.text_colors",
+       "op": "set"
+      }
+     ]
+    ],
+    "children": [
+     {
+      "key": "headings",
+      "label": "Headings",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "text",
+      "label": "Text",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "link",
+      "label": "Link",
+      "type": "color",
+      "layout": "inline",
+      "hover": true
+     },
+     {
+      "key": "primary",
+      "label": "Primary",
+      "type": "color",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "background",
+    "label": "Background",
+    "type": "section",
+    "ui": "accordion",
+    "preset": "background"
+   },
+   {
+    "key": "borders",
+    "label": "Borders",
+    "type": "section",
+    "ui": "accordion",
+    "preset": "borders"
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "accordion",
+    "preset": "spacing_padding_all"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {},
+  "design": {
+   "layout": {
+    "gap": {
+     "@base": "30px"
+    }
+   }
+  }
+ }
+}

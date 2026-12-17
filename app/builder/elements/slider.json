@@ -1,0 +1,86 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "slides",
+    "label": "Slides",
+    "type": "section",
+    "children": [
+     {
+      "key": "add_slide",
+      "label": "Add Slide",
+      "type": "add_children",
+      "layout": "vertical",
+      "children_types": [
+       "slide"
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "container",
+    "label": "Container",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "height",
+      "label": "Height",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "fit-content",
+        "label": "Fit Content"
+       },
+       {
+        "value": "viewport",
+        "label": "Viewport"
+       },
+       {
+        "value": "custom",
+        "label": "Custom"
+       }
+      ]
+     },
+     {
+      "key": "custom_height",
+      "label": "Custom Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": {
+       "path": "design.container.height",
+       "op": "equals",
+       "value": "custom"
+      }
+     }
+    ]
+   },
+   {
+    "key": "slider",
+    "label": "Slider",
+    "type": "section",
+    "ui": "popout",
+    "preset": "AtomV1SwiperSettings"
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {}
+}

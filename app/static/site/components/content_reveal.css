@@ -1,0 +1,39 @@
+/* Content Reveal (Breakdance's Content Reveal default.css): the content is
+   cut at the chosen height under the overlay's gradient until the button
+   reveals it. */
+.hw-content-reveal {
+  width: 100%;
+  --hw-content-reveal-duration: var(--hw-transition-duration, 300ms);
+  --hw-content-reveal-height: 250px;
+  --hw-content-reveal-button-space: 1rem;
+  --hw-content-reveal-alignment: center;
+}
+.hw-content-reveal__container { display: flex; flex-direction: column; }
+.hw-content-reveal__content { position: relative; }
+:where(.hw-content-reveal__container.is-hidden, .hw-content-reveal__container.is-transitioning) .hw-content-reveal__content {
+  overflow-y: hidden;
+  max-height: var(--hw-content-reveal-height);
+}
+@supports (overflow-x: clip) {
+  :where(.hw-content-reveal__container.is-hidden, .hw-content-reveal__container.is-transitioning) .hw-content-reveal__content { overflow-y: clip; }
+}
+.hw-content-reveal__container.is-transitioning .hw-content-reveal__content {
+  will-change: max-height;
+  transition: var(--hw-content-reveal-duration) max-height ease-in-out;
+}
+.hw-content-reveal__content::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--hw-content-reveal-gradient);
+  pointer-events: none;
+  transition: var(--hw-content-reveal-duration) opacity ease-in-out;
+}
+.hw-content-reveal__container.hide-overlay .hw-content-reveal__content::after { opacity: 0; }
+.hw-content-reveal .hw-content-reveal__button {
+  align-self: var(--hw-content-reveal-alignment);
+  margin-top: var(--hw-content-reveal-button-space);
+}

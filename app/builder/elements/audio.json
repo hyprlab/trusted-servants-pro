@@ -1,0 +1,55 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "audio",
+    "label": "Audio",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {"key": "url", "label": "URL", "type": "text", "layout": "vertical", "dynamic": "url",
+      "placeholder": "https://…/episode.mp3",
+      "help": "An MP3, M4A, OGG or WAV address, from the media library or elsewhere."},
+     {"key": "title", "label": "Title", "type": "text", "layout": "vertical", "dynamic": "string",
+      "help": "Shown above the player. Leave empty for none."},
+     {"key": "controls", "label": "Controls", "type": "toggle", "layout": "inline"},
+     {"key": "autoplay", "label": "Autoplay", "type": "toggle", "layout": "inline"},
+     {"key": "loop", "label": "Loop", "type": "toggle", "layout": "inline"},
+     {"key": "muted", "label": "Muted", "type": "toggle", "layout": "inline"},
+     {"key": "download_button", "label": "Download Button", "type": "toggle", "layout": "inline"},
+     {"key": "preload", "label": "Preload", "type": "select", "layout": "inline",
+      "options": [{"value": "metadata", "label": "Metadata"}, {"value": "auto", "label": "Auto"},
+                  {"value": "none", "label": "None"}]}
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "player",
+    "label": "Player",
+    "type": "section",
+    "children": [
+     {"key": "width", "label": "Width", "type": "unit", "layout": "inline", "responsive": true},
+     {"key": "color_scheme", "label": "Color Scheme", "type": "buttonbar", "layout": "inline",
+      "options": [{"value": "light", "label": "Light"}, {"value": "dark", "label": "Dark"}]}
+    ]
+   },
+   {
+    "key": "title",
+    "label": "Title",
+    "type": "section",
+    "children": [
+     {"key": "typography", "label": "Typography", "type": "section", "ui": "popout", "preset": "typography_with_align"},
+     {"key": "space_after", "label": "Space After", "type": "unit", "layout": "inline", "responsive": true,
+      "min": 0, "max": 60, "step": 1}
+    ]
+   },
+   {"key": "spacing", "label": "Spacing", "type": "section", "ui": "popout", "preset": "spacing_margin_y"}
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {"audio": {"title": "Episode 12: Opening a second shop", "controls": true, "preload": "metadata"}},
+  "design": {"title": {"typography": {"typography": {"size": "16px", "weight": "600"}}, "space_after": "10px"}}
+ }
+}

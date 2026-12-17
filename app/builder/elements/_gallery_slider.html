@@ -1,0 +1,14 @@
+{#- The Gallery's slider controls: Breakdance's
+    AtomV1SwiperPaginationAndArrowsHtml over the "Slider" design section
+    (AtomV1SwiperSettings). {% import "_gallery_slider.html" as gs with context %} -#}
+{% macro arrowsAndPagination(s) %}
+{%- set arrows = s.arrows if s and s.arrows else {} -%}
+{%- set icons = arrows.custom_icons if arrows.custom_icons else {} -%}
+{%- if not arrows.disable -%}
+<div class="swiper-button-prev{{ ' has-icon' if icons.previous and (icons.previous.svg or icons.previous.url) else '' }}">{% if icons.previous %}{{ icon(icons.previous) }}{% endif %}</div>
+<div class="swiper-button-next{{ ' has-icon' if icons.next and (icons.next.svg or icons.next.url) else '' }}">{% if icons.next %}{{ icon(icons.next) }}{% endif %}</div>
+{%- endif -%}
+{%- if not (s and s.pagination and s.pagination.type == 'none') -%}
+<div class="swiper-pagination"></div>
+{%- endif -%}
+{% endmacro %}

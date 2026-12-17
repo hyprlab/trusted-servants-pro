@@ -1,0 +1,10 @@
+{% extends "frontend/base.html" %}
+{% block title %}{{ {'header': 'Site header', 'footer': 'Site footer'}.get(builder_kind, 'Mega menu') }} · {{ frontend_title }}{% endblock %}
+{% block content %}
+{# The header's, footer's or a mega menu's canvas (builder_routes.canvas):
+   the site's page with its header, footer or mega menu panel left for the
+   builder to draw, and a stand-in for a page's content. #}
+<div class="fe-popup-preview-stage hw-site-part-stage">
+  <p class="muted">A page's content shows here.</p>
+</div>
+{% endblock %}

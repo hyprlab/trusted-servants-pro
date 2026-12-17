@@ -1,0 +1,97 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {"key": "type", "label": "Type", "type": "select", "layout": "inline",
+      "options": [{"value": "info", "label": "Info"}, {"value": "success", "label": "Success"},
+                  {"value": "warning", "label": "Warning"}, {"value": "error", "label": "Error"}]},
+     {"key": "title", "label": "Title", "type": "text", "layout": "vertical", "dynamic": "string", "html": true},
+     {"key": "text", "label": "Text", "type": "richtext", "layout": "vertical", "dynamic": "string"},
+     {"key": "show_icon", "label": "Show Icon", "type": "toggle", "layout": "inline"},
+     {"key": "icon", "label": "Icon", "type": "icon", "layout": "vertical",
+      "if": {"path": "content.content.show_icon", "op": "set"}}
+    ]
+   },
+   {
+    "key": "dismiss",
+    "label": "Dismiss",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {"key": "dismissible", "label": "Dismissible", "type": "toggle", "layout": "inline"},
+     {"key": "remember", "label": "Remember Dismissal", "type": "toggle", "layout": "inline",
+      "if": {"path": "content.dismiss.dismissible", "op": "set"}}
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "container",
+    "label": "Container",
+    "type": "section",
+    "children": [
+     {"key": "background", "label": "Background", "type": "color", "layout": "inline", "gradient": true},
+     {"key": "width", "label": "Width", "type": "unit", "layout": "inline", "responsive": true},
+     {"key": "gap", "label": "Gap", "type": "unit", "layout": "inline", "responsive": true, "min": 0, "max": 60,
+      "step": 1},
+     {"key": "padding", "label": "Padding", "type": "section", "ui": "popout", "preset": "spacing_padding_all"},
+     {"key": "borders", "label": "Borders", "type": "section", "ui": "popout", "preset": "borders"}
+    ]
+   },
+   {
+    "key": "icon",
+    "label": "Icon",
+    "type": "section",
+    "if": {"path": "content.content.show_icon", "op": "set"},
+    "children": [
+     {"key": "color", "label": "Color", "type": "color", "layout": "inline"},
+     {"key": "size", "label": "Size", "type": "unit", "layout": "inline", "responsive": true, "min": 8, "max": 80,
+      "step": 1}
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "children": [
+     {"key": "title", "label": "Title", "type": "section", "ui": "popout", "preset": "typography_with_align"},
+     {"key": "text", "label": "Text", "type": "section", "ui": "popout", "preset": "typography_with_align"},
+     {"key": "space_between", "label": "Space Between", "type": "unit", "layout": "inline", "responsive": true,
+      "min": 0, "max": 40, "step": 1}
+    ]
+   },
+   {
+    "key": "close",
+    "label": "Close Button",
+    "type": "section",
+    "if": {"path": "content.dismiss.dismissible", "op": "set"},
+    "children": [
+     {"key": "color", "label": "Color", "type": "color", "layout": "inline", "hover": true},
+     {"key": "size", "label": "Size", "type": "unit", "layout": "inline", "min": 8, "max": 60, "step": 1}
+    ]
+   },
+   {"key": "spacing", "label": "Spacing", "type": "section", "ui": "popout", "preset": "spacing_margin_y"}
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {"type": "info", "title": "Heads up", "show_icon": true,
+               "text": "The office is closed on public holidays. Orders placed then ship the next working day."}
+  },
+  "design": {
+   "container": {"gap": "14px", "padding": {"padding": {"top": "16px", "right": "20px", "bottom": "16px", "left": "20px"}},
+                 "borders": {"radius": "8px", "border": {"left": {"width": "4px", "style": "solid"}}}},
+   "icon": {"size": "22px"},
+   "typography": {"title": {"typography": {"size": "17px", "weight": "700", "line_height": "1.4"}},
+                  "text": {"typography": {"size": "15px", "line_height": "1.6"}},
+                  "space_between": "4px"},
+   "close": {"size": "20px"}
+  }
+ }
+}
