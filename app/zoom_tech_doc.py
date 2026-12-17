@@ -6,7 +6,7 @@ The page is one of two versions, picked by ``SiteSetting.zoom_tech_format``:
 - Markdown (``zoom_tech_body``), written in the same editor as stories
   and blog posts. Each ``##`` heading starts a section.
 - Blocks (``zoom_tech_blocks_json``), sections of blocks from the block
-  editor (``static/js/block_editor.js``). Each section title starts a
+  editor (``static/js/block_editor/``). Each section title starts a
   section.
 
 Either converts to the other (``sections_to_markdown``,

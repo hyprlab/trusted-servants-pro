@@ -30,7 +30,7 @@ def _estimate_reading_minutes(text):
 # Block types the visual blog-body editor knows how to render. The
 # save handler drops unknown types so a tampered form post can't
 # slip an arbitrary block schema into storage. Keep in sync with
-# the JS palette in `static/js/post_body_editor.js` AND the public
+# the JS palette in `static/js/post_body_editor/` AND the public
 # render macro in `templates/_blog_blocks.html`.
 _BLOG_BLOCK_TYPES = {
     "paragraph",
@@ -55,7 +55,7 @@ def _sanitize_blog_body_blocks(raw):
     form post can't smuggle arbitrary HTML or oversized payloads.
 
     The editor always submits a JSON array; the per-block ``data``
-    dict is shaped by ``renderBlock()`` in post_body_editor.js."""
+    dict is shaped by ``renderBlock()`` in post_body_editor/canvas.js."""
     import json
 
     if not raw:

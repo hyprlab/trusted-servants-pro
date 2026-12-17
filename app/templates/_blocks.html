@@ -113,7 +113,7 @@
     {% set _cap_size = d.get('caption_size', '') %}
     {% set _radius = d.get('border_radius', 0) or 0 %}
     {% set _shadow_key = d.get('shadow', '') or '' %}
-    {# Shadow recipes — kept in sync with block_editor.js's
+    {# Shadow recipes — kept in sync with block_editor/block_body.js's
        SHADOW_RECIPES so the modal preview matches the public render.
        Empty key = no shadow rule. #}
     {% set _shadow_recipes = {
