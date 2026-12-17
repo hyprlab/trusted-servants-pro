@@ -46,7 +46,7 @@ def main() -> int:
                 "key": p["slug"],
                 "name": p["title"],
                 # 'fill' | 'stroke' | 'stroke-join' — decides which SVG
-                # attributes get injected at render time (see dynbg.py).
+                # attributes get injected at render time (see app/dynbg/patterns.py).
                 "mode": p["mode"],
                 "w": p["width"],
                 "h": p["height"],
