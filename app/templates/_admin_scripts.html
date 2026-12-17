@@ -1,0 +1,25 @@
+{# The admin's script, one file per concern (app/static/js/admin/). Classic
+   scripts, run in this order: shell.js starts window.tspAdmin, which later
+   files read helpers from, and each dynbg-* part builds on the one before. #}
+<script src="{{ url_for('static', filename='js/admin/shell.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/page-swap.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/forms.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/settings-dialog.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/files.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/frames.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/lists.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/zoom-and-copy.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/dashboard.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/fe-layout-builder.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/fe-footer-builder.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/fe-admin.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/icon-picker.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/sidebar-order.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/dynbg-controls.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/dynbg-preview.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/dynbg-modal.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/watchtower.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/fe-sync.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/ui-helpers.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/watchtower-charts.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/controls.js', v=app_build_id) }}"></script>

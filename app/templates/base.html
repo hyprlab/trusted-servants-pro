@@ -3025,7 +3025,7 @@
   <button type="button" class="settings-sub-back">{{ icon('chevron-left') }}<span class="settings-sub-back-label">Settings</span></button>
   <button type="button" class="icon-btn settings-sub-close" aria-label="Close Settings">{{ icon('x') }}</button>
 </template>
-<script src="{{ url_for('static', filename='js/app.js', v=app_build_id) }}"></script>
+{% include "_admin_scripts.html" %}
 {# Photo zoom: the lightbox (Zoom Tech Training) and in place (a File
    Browser file's view). #}
 <script src="{{ url_for('static', filename='js/image_lightbox.js', v=app_build_id) }}"></script>
