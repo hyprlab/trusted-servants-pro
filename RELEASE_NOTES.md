@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 5.0.0 — 2026-12-17 (latest)
+
 New features:
 
 - New page builder for pages and popups, with about a hundred new elements
@@ -41,7 +43,7 @@ Fixes:
 - Opening a Pro Tip on the meetings page no longer moves the tips in the other column
 - The Header screen's mega menu preview opens with the site's animation and keeps the links' and buttons' hover effects
 
-## 4.2.1 — 2026-12-14 (latest)
+## 4.2.1 — 2026-12-14
 
 Fixes:
 

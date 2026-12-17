@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [5.0.0] — 2026-12-17
+
 ### Added
 
 - The page builder from Hyprweb replaces the old one for pages and popups: a Vue app (`app/static/builder/`) over the edit screen in a frame (`templates/builder/builder.html`, `app/builder_routes.py`, blueprint `builder` at `/tspro/frontend/builder`), with Hyprweb's element framework in `app/builder/` (registry, control trees, renderer, CSS compiler, design presets, display conditions) and its basic, blocks and advanced elements (about 90). Its post loops, dynamic data, forms and global blocks are left out, as TS Pro has its own; its Menu Builder and Header Builder are offered in the site header's and footer's builder only. It edits on the canvas, the public page itself (`builder_routes.canvas`, `frontend/base.html` and `page.html` in `builder_canvas` mode), and saves through the edit screen's form and yellow save bar (`static/js/page_builder_host.js`, `static/builder/js/host.js`), so drafts, publishing and History are unchanged.
