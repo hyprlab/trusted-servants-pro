@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""TS Pro's own blocks as elements (app/builder/ts_schema.py describes
+"""TS Pro's own blocks as elements (app/builder/ts_schema/ describes
 them, app/builder/ts_render.py draws them through the page's macros)."""
 
 from __future__ import annotations
