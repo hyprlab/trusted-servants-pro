@@ -4,8 +4,9 @@
 #   tools/publish-image.sh 2.20.0          # pushes :2.20.0, :2.20 and :latest
 #
 # Builds from the tag, not the working tree, so what is pushed is exactly what
-# was released. linux/amd64 only by default: the host's buildx has no arm64
-# builder. Set PLATFORMS=linux/amd64,linux/arm64 once it does.
+# was released. linux/amd64 only, built on this machine. arm64 is never built
+# or emulated here (no linux/arm64 in PLATFORMS): an image that needs it gets
+# a workflow on GitHub's ARM runners, as Tiles has.
 #
 # Installs made by install.sh run Watchtower against :latest, so pushing
 # :latest is what updates them.
