@@ -179,47 +179,35 @@
     const e = (patterns() || []).find(p => p.key === chosen);
     return !e || e.mode !== 'fill';
   }
-  // Mirrors dynbg.pattern_mask_layers — one mask URL per ink layer,
-  // plus the tile size for mask-size. Attributes are injected per the
-  // motif's render mode exactly as the server does.
-  function previewPatternLayers (patternKey, weight, scale) {
+  // Mirrors pattern_svg in app/dynbg/patterns.py: the motif as one
+  // inline SVG, with every ink layer in a single <pattern>. Returns
+  // { svg, w, h, key }, w and h being the tile's own size.
+  let patternSeq = 0;
+  const clampNum = (v, lo, hi, dflt) => {
+    const n = parseFloat(v);
+    return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : dflt;
+  };
+  // A motif whose tile was corrected to its own pitch (PATTERN_TILE_FIXES;
+  // the entry carries wrap_x / wrap_y) is shorter than it was drawn for,
+  // so it is drawn once per wrap step and what leaves one edge re-enters
+  // the other.
+  function wrappedNode (node, wx, wy) {
+    if (!wx && !wy) return node;
+    return [-2, -1, 0, 1, 2].map(k => "<g transform='translate(" + (k * wx) + "," + (k * wy) + ")'>" + node + "</g>").join('');
+  }
+  function previewPatternSvg (patternKey, knobs) {
     const entry = previewPatternEntry(patternKey);
-    if (!entry) return { urls: [], w: 0, h: 0 };
-    const w = Math.max(0.5, Math.min(14, parseFloat(weight)));
-    const wv = isFinite(w) ? (w === Math.round(w) ? String(Math.round(w)) : String(w)) : '2';
-    // Scale rides inside the image now (see dynbg.pattern_mask_layers),
-    // because the CSS tiling that used to apply it is what seamed.
-    const sc0 = parseFloat(scale);
-    const sc = isFinite(sc0) ? Math.max(0.25, Math.min(8, sc0)) : 1;
-    const attrs = ((_patternModeAttrs || {})[entry.mode] || '').split('{w}').join(wv);
-    // Mirrors dynbg.pattern_mask_layers' wrap step: a motif whose tile
-    // was corrected to its own pitch (PATTERN_TILE_FIXES — the entry
-    // carries `wrap_x` / `wrap_y` through /dynbg/patterns.json) is now
-    // shorter than it was drawn for, so each layer is emitted once per
-    // wrap step and what leaves one edge re-enters the other.
-    const wx = entry.wrap_x || 0, wy = entry.wrap_y || 0;
-    const REPS = 2;
-    const urls = (entry.layers || []).map(body => {
-      // Attributes go on before the copies, so every copy carries them.
-      let node = body.replace('/>', attrs + '/>');
-      if (wx || wy) {
-        let acc = '';
-        for (let k = -REPS; k <= REPS; k++) {
-          acc += "<g transform='translate(" + (k * wx) + "," + (k * wy) + ")'>" + node + "</g>";
-        }
-        node = acc;
-      }
-      const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'>"
-        + "<defs><pattern id='p' patternUnits='userSpaceOnUse' width='" + entry.w
-        + "' height='" + entry.h + "' patternTransform='scale(" + sc + ")'>"
-        + node + "</pattern></defs>"
-        + "<rect width='100%' height='100%' fill='url(#p)'/></svg>";
-      const enc = svg.replace(/%/g, '%25').replace(/#/g, '%23')
-        .replace(/</g, '%3C').replace(/>/g, '%3E')
-        .replace(/"/g, '%22').replace(/'/g, '%27');
-      return "data:image/svg+xml;utf8," + enc;
-    });
-    return { urls, w: entry.w, h: entry.h, key: entry.key };
+    if (!entry) return { svg: '', w: 0, h: 0 };
+    const kn = knobs || {};
+    const attrs = ((_patternModeAttrs || {})[entry.mode] || '').split('{w}').join(String(clampNum(kn.weight, 0.5, 14, 2)));
+    const inks = (entry.layers || []).map((body, i) => "<g class='fe-dynbg-ink fe-dynbg-ink-" + (i + 1) + "'>"
+      + wrappedNode(body.replace('/>', attrs + '/>'), entry.wrap_x || 0, entry.wrap_y || 0) + "</g>").join('');
+    const uid = 'dbp-js-' + (++patternSeq);
+    const svg = "<svg class='fe-dynbg-pattern' aria-hidden='true' focusable='false'><defs><pattern id='" + uid
+      + "' patternUnits='userSpaceOnUse' width='" + entry.w + "' height='" + entry.h
+      + "' patternTransform='rotate(" + clampNum(kn.angle, 0, 360, 0) + ") scale(" + clampNum(kn.scale, 0.25, 8, 1) + ")'>"
+      + inks + "</pattern></defs><rect width='100%' height='100%' fill='url(#" + uid + ")'/></svg>";
+    return { svg, w: entry.w, h: entry.h, key: entry.key };
   }
   function previewRandomPositions (key) {
     const ri = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
@@ -436,21 +424,7 @@
           // rebuild them rather than reusing whatever the catalog thumb
           // was server-rendered with.
           if (key === 'pattern-tile') {
-            node.innerHTML = '';
-            const pat = previewPatternLayers(dyn._knobState.pattern,
-                                             dyn._knobState.weight != null ? dyn._knobState.weight : 2,
-                                             dyn._knobState.scale != null ? dyn._knobState.scale : 1);
-            if (pat.w) {
-              host.style.setProperty('--fe-dynbg-pat-w', pat.w + 'px');
-              host.style.setProperty('--fe-dynbg-pat-h', pat.h + 'px');
-            }
-            pat.urls.forEach((u, i) => {
-              const sp = document.createElement('span');
-              sp.className = 'fe-dynbg-pattern';
-              sp.style.setProperty('--_db-pat-url', "url('" + u + "')");
-              sp.style.setProperty('--_db-pat-ink', 'var(--_db-ink' + (i + 1) + ')');
-              node.appendChild(sp);
-            });
+            node.innerHTML = previewPatternSvg(dyn._knobState.pattern, dyn._knobState).svg;
           }
           host.insertBefore(node, host.firstChild);
         }
@@ -763,7 +737,7 @@
 
   Object.assign(dyn, {
     previewShadeSeed, previewRandSeed, captureShadeBase, applyShade, patterns, patternInkCount,
-    patternUsesWeight, previewPatternLayers, previewRandomPositions, getKeptPositions,
+    patternUsesWeight, previewPatternSvg, previewRandomPositions, getKeptPositions,
     setKeptPositions, previewRandPositions, shuffleSamplePalette, shuffleSampleLayout,
     rollColors, seedColorsFromSample, saturateHex, updatePreview, setSelectedScope,
     setNoiseSize, setNoiseIntensity, activeOverlayDefaults, setRandomizeColors,

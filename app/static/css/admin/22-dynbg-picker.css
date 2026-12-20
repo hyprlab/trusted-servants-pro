@@ -203,7 +203,7 @@
   transform: translate(-50%, -50%) scale(0.18);
   transform-origin: center center;
 }
-/* The pattern preset is drawn at chip size instead: it's a tiled mask
+/* The pattern preset is drawn at chip size instead: it's a pattern
    that decorateThumb() already fit-scales to ~26px repeats, and the
    5.5x-render-then-shrink trick above would reduce those to under 5px
    — a uniform grey smear. */
