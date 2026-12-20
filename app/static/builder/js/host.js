@@ -4,7 +4,7 @@
    frame `window.tspBuilderHost` (static/js/page_builder_host.js); this
    module is the builder's side of it. Opened on its own (no edit screen
    around it), the builder still works but can't save. */
-import { boot, state, toast } from "./store.js";
+import { api as server, boot, state, toast } from "./store.js";
 import { lookFields } from "./page-look.js";
 
 const { reactive, watch } = window.Vue;
@@ -71,6 +71,13 @@ export function openPreview() {
   if (api && api.preview) api.preview();
 }
 
+/* The save just made is what later unsaved work starts from (recovery.js).
+   Until this is known, or if asking fails, that work counts as made from
+   the save before, and isn't offered back. */
+async function noteSaved() {
+  try { state.savedAt = (await server("GET", urls.saved)).updated_at; } catch (_) { /* as above */ }
+}
+
 /* The edit screen's save state, as its yellow bar shows it. */
 export function attachHost() {
   const api = hostApi();
@@ -84,6 +91,7 @@ export function attachHost() {
     if (wasSaving && !s.dirty && !s.saving) {
       host.saving = null;
       state.dirty = false;
+      noteSaved();
       toast(wasSaving === "draft" ? "Draft saved" : (boot.document && boot.document.kind !== "page" && boot.document.kind !== "popup") ? "Saved" : "Published");
     } else if (wasSaving && s.failed) {
       host.saving = null;

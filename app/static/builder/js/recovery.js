@@ -38,6 +38,7 @@ export function useRecovery() {
   let timer = null;
   watch(() => state.version, () => { clearTimeout(timer); timer = setTimeout(keep, 1500); });
   watch(() => state.dirty, (d) => { if (!d) forget(); });
+  watch(() => state.savedAt, keep);
   const restoreDraft = () => {
     state.tree = recovered.value.tree;
     state.look = recovered.value.look;

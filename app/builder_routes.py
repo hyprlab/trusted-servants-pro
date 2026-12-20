@@ -287,6 +287,12 @@ def _page_look(kind: str, obj) -> dict | None:
     }
 
 
+def _updated_at(kind: str, obj) -> str:
+    """When a page or popup was last saved, "" for the header, the footer
+    and a mega menu, which don't record it."""
+    return obj.updated_at.isoformat() if kind in KINDS and obj.updated_at else ""
+
+
 def _document(kind: str, obj, tree: dict, title: str) -> dict:
     part = kind in SITE_PARTS or kind == MEGAMENU
     return {
@@ -297,7 +303,7 @@ def _document(kind: str, obj, tree: dict, title: str) -> dict:
         "tree": tree,
         "settings": {},
         "look": _page_look(kind, obj),
-        "updated_at": "" if part or not obj.updated_at else obj.updated_at.isoformat(),
+        "updated_at": _updated_at(kind, obj),
         "url": "/" if part else ("/" + obj.slug) if kind == "page" else "",
     }
 
@@ -309,6 +315,7 @@ def _builder_urls(kind: str, doc_id: int) -> dict:
         "ssr": url_for("builder.ssr", kind=kind, doc_id=doc_id),
         "media": url_for("builder.media"),
         "look": url_for("builder.page_look_preview", doc_id=doc_id),
+        "saved": url_for("builder.saved_at", kind=kind, doc_id=doc_id),
         "presets": url_for("builder.save_presets"),
         "styles": url_for("builder.styles_preview"),
         "library": url_for("builder.library_item", item_id="ITEM").replace("ITEM", ""),
@@ -375,6 +382,14 @@ _BUILDER_CSP = (
     "script-src 'self' 'unsafe-inline' 'unsafe-eval'; worker-src 'none'; frame-src 'self'; connect-src 'self'; "
     "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 )
+
+
+@bp.route("/<kind>/<int:doc_id>/saved")
+def saved_at(kind, doc_id):
+    """When the document was last saved. The builder asks after each save,
+    which the edit screen's form makes: the unsaved work it keeps in the
+    browser (recovery.js) is only offered back on the save it started from."""
+    return jsonify(updated_at=_updated_at(kind, _doc(kind, doc_id)))
 
 
 @bp.route("/<kind>/<int:doc_id>")
