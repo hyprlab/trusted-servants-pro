@@ -1,0 +1,118 @@
+{#- Users: the Edit user modal's markup; users/_edit_user_script.html
+   fills it from the row. -#}
+{# ---- Edit user modal ----------------------------------------------
+   One dialog drives every row — populated with the row's data
+   attributes when its Edit button is clicked, posts to users_update
+   with all fields plus the *_present discriminators so the route
+   knows the disabled / self-reset toggles came from the modal (the
+   inline role form on the list omits them). #}
+<div class="modal user-edit-modal" id="user-edit-modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="user-edit-title">
+    <div class="modal-head">
+      <h2 id="user-edit-title">Edit user</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button>
+    </div>
+    <form method="post" id="user-edit-form" action="">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if embed %}<input type="hidden" name="embed" value="1">{% endif %}
+      <input type="hidden" name="disabled_present" value="1">
+      <input type="hidden" name="reset_allowed_present" value="1">
+      <input type="hidden" name="mfa_present" value="1">
+      <div class="modal-body">
+        <section class="card data-card dlg-section">
+          <div class="dlg-section-intro">
+            <div class="data-card-head">{{ icon('user') }}<span>Profile</span></div>
+            <p>Who this is and how to reach them. They sign in with the username.</p>
+          </div>
+          <div class="dlg-section-fields">
+            <div class="form user-edit-form-grid">
+              <label>Username
+                <input name="username" id="user-edit-username" required maxlength="255">
+              </label>
+              <label>Name
+                <input name="name" id="user-edit-name" maxlength="120" placeholder="(optional)">
+              </label>
+              <label>Email
+                <input name="email" id="user-edit-email" type="email" required>
+              </label>
+              <label>Phone
+                <input name="phone" id="user-edit-phone" type="tel" placeholder="(optional)">
+              </label>
+            </div>
+          </div>
+        </section>
+        <section class="card data-card dlg-section">
+          <div class="dlg-section-intro">
+            <div class="data-card-head">{{ icon('award') }}<span>Role</span></div>
+            <p>Decides what they can see and change in TS Pro.</p>
+          </div>
+          <div class="dlg-section-fields">
+            {{ role_choices() }}
+          </div>
+        </section>
+        <section class="card data-card dlg-section">
+          <div class="dlg-section-intro">
+            <div class="data-card-head">{{ icon('shield') }}<span>Sign-in</span></div>
+            <p>How they get into their account, and what happens when they forget the password.</p>
+          </div>
+          <div class="dlg-section-fields user-edit-toggles">
+            <label class="mode-toggle user-edit-toggle"
+                   title="Allow this user to use the public Forgot Password flow. Admins can always reset the password regardless of this switch.">
+              <input type="checkbox" id="user-edit-reset-allowed">
+              <input type="hidden" name="password_reset_allowed" id="user-edit-reset-allowed-val" value="0">
+              <span class="mode-track"><span class="mode-thumb"></span></span>
+              <span class="user-edit-toggle-label">
+                <b>Self-reset password</b>
+                <span class="muted smaller">Account may use the public Forgot Password flow.</span>
+              </span>
+            </label>
+            <label class="mode-toggle user-edit-toggle"
+                   title="Require two-factor authentication. The user enrols via a one-time wizard at next login (and may skip it). Turning it off clears any existing 2FA.">
+              <input type="checkbox" id="user-edit-mfa">
+              <input type="hidden" name="mfa_required" id="user-edit-mfa-val" value="0">
+              <span class="mode-track"><span class="mode-thumb"></span></span>
+              <span class="user-edit-toggle-label">
+                <b>Require two-factor (2FA)</b>
+                <span class="muted smaller">Sets up via a one-time wizard at next login.</span>
+              </span>
+            </label>
+            {# Opens Reset password for this user (filled in on open). #}
+            <div class="user-edit-pw-row" id="user-edit-pw-row">
+              <span class="user-edit-toggle-label">
+                <b>Password</b>
+                <span class="muted smaller">Set a new one and email it to them.</span>
+              </span>
+              <button type="button" class="btn btn-sm js-pwreset-open" id="user-edit-pwreset">{{ icon('key') }} Reset password</button>
+            </div>
+          </div>
+        </section>
+        <section class="card data-card dlg-section is-danger">
+          <div class="dlg-section-intro">
+            <div class="data-card-head">{{ icon('lock') }}<span>Account access</span></div>
+            <p>A disabled account can't sign in, and its open session ends at once.</p>
+          </div>
+          <div class="dlg-section-fields user-edit-toggles">
+            <label class="mode-toggle user-edit-toggle user-edit-disabled-toggle"
+                   title="Disabled accounts cannot sign in. Existing sessions are revoked on the next request.">
+              <input type="checkbox" id="user-edit-disabled">
+              <input type="hidden" name="disabled" id="user-edit-disabled-val" value="0">
+              <span class="mode-track"><span class="mode-thumb"></span></span>
+              <span class="user-edit-toggle-label">
+                <b>Disable account</b>
+                <span class="muted smaller">Block sign-ins and end the user's live session.</span>
+              </span>
+            </label>
+            <p class="muted smaller user-edit-self-warn" id="user-edit-self-warn" hidden>
+              You can't disable your own account.
+            </p>
+          </div>
+        </section>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>

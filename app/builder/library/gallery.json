@@ -1,0 +1,425 @@
+[
+ {
+  "id": "gallery-grid",
+  "title": "Image gallery",
+  "category": "Gallery",
+  "description": "Six images in an even grid that open larger when clicked.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": {
+       "@base": "48px",
+       "@phone_portrait": "32px"
+      },
+      "_label": "Gallery"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "gap": "16px",
+        "max_width": "720px",
+        "align_items": "center",
+        "text_align": "center",
+        "align_self": "center",
+        "_label": "Heading"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": "Gallery",
+          "_classes": [
+           "hw-text-eyebrow"
+          ],
+          "_label": "Eyebrow"
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "heading",
+         "props": {
+          "text": "Recent projects",
+          "tag": "h2",
+          "text_wrap": "balance"
+         },
+         "children": [],
+         "id": "e4"
+        },
+        {
+         "type": "text",
+         "props": {
+          "text": "A few kitchens, bathrooms and extensions finished this year.",
+          "_classes": [
+           "hw-text-lead"
+          ],
+          "typography": {
+           "color": "var(--hw-color-muted)"
+          }
+         },
+         "children": [],
+         "id": "e5"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "gallery",
+       "props": {
+        "images": [
+         {
+          "image": {
+           "url": "",
+           "alt": ""
+          },
+          "caption": "Kitchen, Elm Street"
+         },
+         {
+          "image": {
+           "url": "",
+           "alt": ""
+          },
+          "caption": "Bathroom, Hill Road"
+         },
+         {
+          "image": {
+           "url": "",
+           "alt": ""
+          },
+          "caption": "Extension, Oak Lane"
+         },
+         {
+          "image": {
+           "url": "",
+           "alt": ""
+          },
+          "caption": "Kitchen, Mill Lane"
+         },
+         {
+          "image": {
+           "url": "",
+           "alt": ""
+          },
+          "caption": "Loft, Park Avenue"
+         },
+         {
+          "image": {
+           "url": "",
+           "alt": ""
+          },
+          "caption": "Porch, Lake Drive"
+         }
+        ],
+        "columns": {
+         "@base": 3,
+         "@tablet_portrait": 2,
+         "@phone_portrait": 1
+        },
+        "gallery_gap": "16px",
+        "item_radius": {
+         "tl": "14px",
+         "tr": "14px",
+         "br": "14px",
+         "bl": "14px"
+        },
+        "show_captions": true
+       },
+       "children": [],
+       "id": "e6"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "gallery-mosaic",
+  "title": "Mosaic gallery",
+  "category": "Gallery",
+  "description": "Five images in a mosaic, one large and four small; a simple grid on phones.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": {
+       "@base": "48px",
+       "@phone_portrait": "32px"
+      },
+      "_label": "Gallery"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "direction": {
+         "@base": "row",
+         "@phone_landscape": "column"
+        },
+        "align_items": {
+         "@base": "flex-end",
+         "@phone_landscape": "flex-start"
+        },
+        "gap": "20px",
+        "wrap": "wrap",
+        "justify": "space-between",
+        "width": "100%",
+        "_label": "Heading row"
+       },
+       "children": [
+        {
+         "type": "div",
+         "props": {
+          "gap": "16px",
+          "max_width": "560px",
+          "_label": "Heading"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "Inside the studio",
+            "_classes": [
+             "hw-text-eyebrow"
+            ],
+            "_label": "Eyebrow"
+           },
+           "children": [],
+           "id": "e4"
+          },
+          {
+           "type": "heading",
+           "props": {
+            "text": "A look around the workshop",
+            "tag": "h2",
+            "text_wrap": "balance"
+           },
+           "children": [],
+           "id": "e5"
+          }
+         ],
+         "id": "e3"
+        },
+        {
+         "type": "button",
+         "props": {
+          "text": "Book a visit",
+          "link": {
+           "type": "url",
+           "url": "#"
+          },
+          "style": "outline"
+         },
+         "children": [],
+         "id": "e6"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "div",
+       "props": {
+        "display": "grid",
+        "grid_columns": {
+         "@base": 4,
+         "@phone_landscape": 2
+        },
+        "grid_column_gap": {
+         "@base": "16px",
+         "@phone_landscape": "10px"
+        },
+        "grid_row_gap": {
+         "@base": "16px",
+         "@phone_landscape": "10px"
+        },
+        "grid_align": "stretch",
+        "width": "100%",
+        "_label": "Mosaic"
+       },
+       "children": [
+        {
+         "type": "image",
+         "props": {
+          "image": {
+           "url": "",
+           "alt": ""
+          },
+          "width": "100%",
+          "aspect_ratio": "auto",
+          "img_width": "100%",
+          "img_height": "100%",
+          "fit": "cover",
+          "background": {
+           "type": "gradient",
+           "gradient": "linear-gradient(135deg, color-mix(in srgb, var(--hw-color-primary) 22%, var(--hw-color-alternate)) 0%, var(--hw-color-alternate) 100%)"
+          },
+          "overflow": "hidden",
+          "radius": {
+           "tl": "16px",
+           "tr": "16px",
+           "br": "16px",
+           "bl": "16px"
+          },
+          "height": "100%",
+          "min_height": {
+           "@base": "200px",
+           "@phone_landscape": "130px"
+          },
+          "_custom_css": "%%SELECTOR%% { grid-column: span 2; grid-row: span 2; }",
+          "_label": "Large image"
+         },
+         "children": [],
+         "id": "e8"
+        },
+        {
+         "type": "image",
+         "props": {
+          "image": {
+           "url": "",
+           "alt": ""
+          },
+          "width": "100%",
+          "aspect_ratio": "auto",
+          "img_width": "100%",
+          "img_height": "100%",
+          "fit": "cover",
+          "background": {
+           "type": "gradient",
+           "gradient": "linear-gradient(135deg, color-mix(in srgb, var(--hw-color-primary) 22%, var(--hw-color-alternate)) 0%, var(--hw-color-alternate) 100%)"
+          },
+          "overflow": "hidden",
+          "radius": {
+           "tl": "16px",
+           "tr": "16px",
+           "br": "16px",
+           "bl": "16px"
+          },
+          "height": "100%",
+          "min_height": {
+           "@base": "200px",
+           "@phone_landscape": "130px"
+          },
+          "_label": "Image"
+         },
+         "children": [],
+         "id": "e9"
+        },
+        {
+         "type": "image",
+         "props": {
+          "image": {
+           "url": "",
+           "alt": ""
+          },
+          "width": "100%",
+          "aspect_ratio": "auto",
+          "img_width": "100%",
+          "img_height": "100%",
+          "fit": "cover",
+          "background": {
+           "type": "gradient",
+           "gradient": "linear-gradient(135deg, color-mix(in srgb, var(--hw-color-primary) 22%, var(--hw-color-alternate)) 0%, var(--hw-color-alternate) 100%)"
+          },
+          "overflow": "hidden",
+          "radius": {
+           "tl": "16px",
+           "tr": "16px",
+           "br": "16px",
+           "bl": "16px"
+          },
+          "height": "100%",
+          "min_height": {
+           "@base": "200px",
+           "@phone_landscape": "130px"
+          },
+          "_label": "Image"
+         },
+         "children": [],
+         "id": "e10"
+        },
+        {
+         "type": "image",
+         "props": {
+          "image": {
+           "url": "",
+           "alt": ""
+          },
+          "width": "100%",
+          "aspect_ratio": "auto",
+          "img_width": "100%",
+          "img_height": "100%",
+          "fit": "cover",
+          "background": {
+           "type": "gradient",
+           "gradient": "linear-gradient(135deg, color-mix(in srgb, var(--hw-color-primary) 22%, var(--hw-color-alternate)) 0%, var(--hw-color-alternate) 100%)"
+          },
+          "overflow": "hidden",
+          "radius": {
+           "tl": "16px",
+           "tr": "16px",
+           "br": "16px",
+           "bl": "16px"
+          },
+          "height": "100%",
+          "min_height": {
+           "@base": "200px",
+           "@phone_landscape": "130px"
+          },
+          "_label": "Image"
+         },
+         "children": [],
+         "id": "e11"
+        },
+        {
+         "type": "image",
+         "props": {
+          "image": {
+           "url": "",
+           "alt": ""
+          },
+          "width": "100%",
+          "aspect_ratio": "auto",
+          "img_width": "100%",
+          "img_height": "100%",
+          "fit": "cover",
+          "background": {
+           "type": "gradient",
+           "gradient": "linear-gradient(135deg, color-mix(in srgb, var(--hw-color-primary) 22%, var(--hw-color-alternate)) 0%, var(--hw-color-alternate) 100%)"
+          },
+          "overflow": "hidden",
+          "radius": {
+           "tl": "16px",
+           "tr": "16px",
+           "br": "16px",
+           "bl": "16px"
+          },
+          "height": "100%",
+          "min_height": {
+           "@base": "200px",
+           "@phone_landscape": "130px"
+          },
+          "_label": "Image"
+         },
+         "children": [],
+         "id": "e12"
+        }
+       ],
+       "id": "e7"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ }
+]

@@ -239,8 +239,12 @@
       mouse.x = nx; mouse.y = ny; mouse.active = true;
     };
     const onLeave = () => { mouse.x = -9999; mouse.y = -9999; mouse.vx = mouse.vy = 0; mouse.active = false; };
-    parent.addEventListener('mousemove', onMove);
-    parent.addEventListener('mouseleave', onLeave);
+    // A page's layer lies under its content (opts.host is the page): the
+    // particles follow the pointer anywhere on it, and the layer is fitted
+    // again when the page grows.
+    const pointer = opts.host || parent;
+    pointer.addEventListener('mousemove', onMove);
+    pointer.addEventListener('mouseleave', onLeave);
 
     function applyMouse(p, opts){
       if (!mouse.active) return;
@@ -276,6 +280,7 @@
     }
     function resize(){
       const r = parent.getBoundingClientRect();
+      if (w === Math.max(1, r.width) && h === Math.max(1, r.height)) return;
       w = Math.max(1, r.width); h = Math.max(1, r.height);
       canvas.width = w * dpr; canvas.height = h * dpr;
       canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
@@ -443,6 +448,8 @@
     resize();
     const onResize = () => resize();
     window.addEventListener('resize', onResize);
+    const watch = opts.host && window.ResizeObserver ? new ResizeObserver(onResize) : null;
+    if (watch) watch.observe(parent);
     raf = requestAnimationFrame(frame);
 
     return {
@@ -456,8 +463,9 @@
       setOpacity(o){ setAlphaMul(o); },
       destroy(){
         alive = false; cancelAnimationFrame(raf);
-        parent.removeEventListener('mousemove', onMove);
-        parent.removeEventListener('mouseleave', onLeave);
+        pointer.removeEventListener('mousemove', onMove);
+        pointer.removeEventListener('mouseleave', onLeave);
+        if (watch) watch.disconnect();
         window.removeEventListener('resize', onResize);
       }
     };

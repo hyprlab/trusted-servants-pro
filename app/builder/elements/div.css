@@ -1,0 +1,23 @@
+{% import "_background" as bg %}
+%%SELECTOR%% {
+{% set c = design.container %}
+{% if c %}
+width: {{ unit(c.width) }};
+min-height: {{ unit(c.min_height) }};
+{{ macros.spacing_padding_all(c.padding) }}
+{{ macros.borders(c.borders) }}
+{% endif %}
+{{ macros.spacing_margin_y(design.spacing) }}
+{{ macros.simpleLayout(design.layout, breakpoint) }}
+}
+{{ bg.layoutV2(design.layout_v2, breakpoint, isBaseBreakpoint, '%%SELECTOR%%') }}
+{{ bg.fancyBackgroundCss('%%SELECTOR%%', design.background, breakpoint, false, true, true) }}
+{# Text Colors #}
+{% set t = design.text_colors %}
+{% if t %}
+%%SELECTOR%% {
+color: {{ color(t.text) }};
+--hw-color-brand: {{ color(t.brand) }};
+}
+{{ bg.textColorsHeadingsLinks(t, '%%SELECTOR%%') }}
+{% endif %}

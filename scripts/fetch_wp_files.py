@@ -14,12 +14,12 @@ Usage:
       --site https://ts.dccma.com
   Add --dry-run to preview without downloading or committing.
 """
+
 import argparse
 import csv
 import html
 import os
 import sys
-import time
 import uuid
 from pathlib import Path
 from urllib.parse import urlparse
@@ -30,7 +30,7 @@ from werkzeug.utils import secure_filename
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app import create_app
-from app.models import db, Meeting, MeetingFile, Library, Reading
+from app.models import Library, Meeting, MeetingFile, Reading, db
 
 SHARED_LIBRARY_NAME = "Imported Readings"
 DEFAULT_TIMEOUT = 30
@@ -124,9 +124,7 @@ def find_meeting_file(meeting, category, title):
     title = clean(title)
     if not title:
         return None
-    return (MeetingFile.query
-            .filter_by(meeting_id=meeting.id, category=category, title=title[:255])
-            .first())
+    return MeetingFile.query.filter_by(meeting_id=meeting.id, category=category, title=title[:255]).first()
 
 
 def find_reading(library, title):
@@ -153,8 +151,12 @@ def main():
     ap.add_argument("--user", default=os.environ.get("WP_USER"))
     ap.add_argument("--password", default=os.environ.get("WP_PASS"))
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--max-size-mb", type=int, default=200,
-                    help="Skip files larger than this (via Content-Length) (default 200)")
+    ap.add_argument(
+        "--max-size-mb",
+        type=int,
+        default=200,
+        help="Skip files larger than this (via Content-Length) (default 200)",
+    )
     args = ap.parse_args()
 
     if not args.user or not args.password:
@@ -207,8 +209,9 @@ def main():
                     continue
 
                 # Scripts (MeetingFile, category='scripts')
-                for idx, g in collect_indexed_groups(row, "meeting_scripts",
-                                                    ["script_file", "script_title", "script_file_type"]):
+                for idx, g in collect_indexed_groups(
+                    row, "meeting_scripts", ["script_file", "script_title", "script_file_type"]
+                ):
                     aid = g.get("script_file")
                     if not aid:
                         continue
@@ -223,8 +226,9 @@ def main():
                         attached += 1
 
                 # Literature (MeetingFile, category='documents')
-                for idx, g in collect_indexed_groups(row, "meeting_literature",
-                                                    ["literature_file", "literature_title", "literature_file_type"]):
+                for idx, g in collect_indexed_groups(
+                    row, "meeting_literature", ["literature_file", "literature_title", "literature_file_type"]
+                ):
                     aid = g.get("literature_file")
                     if not aid:
                         continue
@@ -240,8 +244,9 @@ def main():
 
                 # Readings (Reading in shared library)
                 if shared_library:
-                    for idx, g in collect_indexed_groups(row, "meeting_readings",
-                                                        ["reading_file", "reading_title", "file_type"]):
+                    for idx, g in collect_indexed_groups(
+                        row, "meeting_readings", ["reading_file", "reading_title", "file_type"]
+                    ):
                         aid = g.get("reading_file")
                         if not aid:
                             continue
@@ -256,8 +261,9 @@ def main():
                             attached += 1
 
                 # meeting_files (MeetingFile, category='documents') — different field names
-                for idx, g in collect_indexed_groups(row, "meeting_files",
-                                                    ["meeting_file_select", "meeting_file_name", "meeting_file_type"]):
+                for idx, g in collect_indexed_groups(
+                    row, "meeting_files", ["meeting_file_select", "meeting_file_name", "meeting_file_type"]
+                ):
                     aid = g.get("meeting_file_select")
                     if not aid:
                         continue
@@ -273,12 +279,16 @@ def main():
 
         if args.dry_run:
             db.session.rollback()
-            print(f"\nDRY RUN — would attach {attached} files, skipped {skipped}, "
-                  f"{len(id_to_stored)} unique attachment IDs resolved.")
+            print(
+                f"\nDRY RUN — would attach {attached} files, skipped {skipped}, "
+                f"{len(id_to_stored)} unique attachment IDs resolved."
+            )
         else:
             db.session.commit()
-            print(f"\nDone — downloaded {downloaded} files, attached to {attached} DB rows, "
-                  f"skipped {skipped} (no matching DB row).")
+            print(
+                f"\nDone — downloaded {downloaded} files, attached to {attached} DB rows, "
+                f"skipped {skipped} (no matching DB row)."
+            )
 
 
 if __name__ == "__main__":

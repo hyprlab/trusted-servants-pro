@@ -1,0 +1,140 @@
+/* ————————————————————————————————————————————
+   Flatout · the Hyprlab Flask design system
+   Inherited from Hyprfeed's "electric editorial".
+
+   Inter everywhere; the accent is spent only on
+   new-item markers and active states.
+
+   Rebranding: change --accent / --accent-ink / --accent-glow /
+   --wash (each theme) and the icon in static/img (see
+   templates/partials/mark.html). Nothing else hardcodes a brand color.
+   Light uses a slate accent, which reads on white where yellow
+   doesn't; dark keeps the yellow.
+
+   This file holds the fonts, tokens, base elements, icons and brand.
+   The admin's stylesheets load in this order, each one's rules after
+   the last one's (templates/partials/admin_styles.html): base,
+   controls, shell, dialogs, settings, auth, responsive, pages, site.
+   ———————————————————————————————————————————— */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../../fonts/inter/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../../fonts/inter/InterVariable-Italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  /* Light's accent; dark sets its own. */
+  --accent: #555577;
+  --accent-ink: #FFFFFF;        /* text on the accent */
+  --accent-glow: rgb(85 85 119 / .35);
+  --danger: #AC362E;
+  --font: "Inter", system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --topbar-h: 59px;             /* 12px padding + 34px controls + 1px rule */
+  --sidebar-w: 276px;
+  --shadow-1: 0 1px 2px rgb(16 16 16 / .04), 0 4px 16px rgb(16 16 16 / .05);
+  --shadow-2: 0 2px 6px rgb(16 16 16 / .07), 0 14px 34px rgb(16 16 16 / .10);
+}
+
+/* Surfaces, lines and text are true greys (equal red, green and blue) in both
+   themes; the accent is the only color. Each grey has the luminance of the
+   warm one it replaced, so every contrast ratio is where it was. */
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F6F6F6;
+  --panel: #EFEFEF;
+  --surface: #FFFFFF;
+  --field: #F3F3F3;
+  --ink: #191919;
+  --muted: #555555;
+  --faint: #616161;
+  --line: #E4E4E4;
+  --line-strong: #D3D3D3;
+  --wash: rgb(85 85 119 / .14);
+  /* The fill under a hovered or chosen control: neutral, as every surface
+     is. The accent border, bar or ring beside it marks the chosen one. */
+  --tint: rgb(0 0 0 / .055);
+  /* The chosen row (sidebar, settings, the editor's lists) and a row under
+     the pointer: grey a step darker than the panel, the accent bar alone
+     marking it. */
+  --selected: #E2E2E2;
+  --hover: #E8E8E8;
+  --pressed: rgb(0 0 0 / .08);  /* a control being pressed */
+  --plate: #E9E9E9;             /* behind the avatar */
+  --danger-wash: rgb(172 54 46 / .09);
+  --scrim: rgb(22 22 22 / .40);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --accent: #F7DF1E;
+  --accent-ink: #171300;        /* text on the accent */
+  --accent-glow: rgb(247 223 30 / .35);
+  /* Charcoal rather than black: lifted enough to read comfortably, with
+     every text color still at 5:1 or better on each surface. */
+  --bg: #202020;
+  --panel: #1A1A1A;
+  --surface: #292929;
+  --field: #222222;
+  --ink: #ECECEC;
+  --muted: #B0B0B0;
+  --faint: #9A9A9A;
+  --danger: #EC7A70;
+  --line: #373737;
+  --line-strong: #474747;
+  --wash: rgb(247 223 30 / .10);
+  --tint: rgb(255 255 255 / .07);
+  /* Grey here too, a step above the panel: the accent bar alone marks it. */
+  --selected: #2F2F2F;
+  --hover: #262626;
+  --pressed: rgb(255 255 255 / .10);
+  --plate: #363636;
+  --danger-wash: rgb(236 122 112 / .13);
+  --scrim: rgb(0 0 0 / .55);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / .35), 0 6px 20px rgb(0 0 0 / .30);
+  --shadow-2: 0 2px 8px rgb(0 0 0 / .45), 0 18px 44px rgb(0 0 0 / .45);
+}
+
+* { box-sizing: border-box; }
+/* The hidden attribute always hides, whatever display a component class sets. */
+[hidden] { display: none !important; }
+/* Reserve the scrollbar gutter so locking scroll for a dialog doesn't shift
+   the layout sideways. */
+html { height: 100%; scrollbar-gutter: stable; }
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.55;
+  font-optical-sizing: auto;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--accent); color: var(--accent-ink); }
+h1, h2, h3, h4, p, ul { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+img { max-width: 100%; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* ————— Icons & brand ————— */
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.mark { display: block; width: 26px; height: 26px; object-fit: contain; }
+.mark--xl { width: 56px; height: 56px; }
+.wordmark { font-size: 19px; font-weight: 800; letter-spacing: -0.03em; }
+.brand { display: inline-flex; align-items: center; gap: 9px; }

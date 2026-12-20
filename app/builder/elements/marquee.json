@@ -1,0 +1,57 @@
+{
+ "controls": {
+  "content": [
+   {"key": "content", "label": "Content", "type": "section", "layout": "vertical", "children": [
+    {"key": "items", "label": "Items", "type": "repeater", "layout": "vertical", "item_label": "{text}",
+     "default_title": "Item", "button_name": "Add Item", "fields": [
+      {"key": "type", "label": "Type", "type": "buttonbar", "layout": "vertical",
+       "options": [{"value": "text", "label": "Text"}, {"value": "image", "label": "Image"}]},
+      {"key": "text", "label": "Text", "type": "text", "layout": "vertical", "dynamic": "string",
+       "if": {"path": "%%CURRENTPATH%%.type", "op": "not_equals", "value": "image"}},
+      {"key": "image", "label": "Image", "type": "media", "layout": "vertical", "dynamic": "image_url",
+       "if": {"path": "%%CURRENTPATH%%.type", "op": "equals", "value": "image"}},
+      {"key": "link", "label": "Link", "type": "link", "layout": "vertical"}
+     ]}
+   ]},
+   {"key": "animation", "label": "Animation", "type": "section", "layout": "vertical", "children": [
+    {"key": "direction", "label": "Direction", "type": "buttonbar", "layout": "inline",
+     "options": [{"value": "to-left", "label": "To Left", "icon": "ArrowLeftIcon"},
+                 {"value": "to-right", "label": "To Right", "icon": "ArrowRightIcon"}]},
+    {"key": "animation_duration", "label": "Animation Duration", "type": "unit", "layout": "inline",
+     "min": 2, "max": 120, "step": 1, "units": ["s"], "default_unit": "s",
+     "help": "One loop. Stopped in the builder and for visitors who ask for less motion."},
+    {"key": "pause_on_hover", "label": "Pause On Hover", "type": "toggle", "layout": "inline"}
+   ]}
+  ],
+  "design": [
+   {"key": "list", "label": "List", "type": "section", "children": [
+    {"key": "between_items", "label": "Between Items", "type": "unit", "layout": "inline", "responsive": true,
+     "min": 0, "max": 200, "step": 1, "units": ["px", "em", "rem"], "default_unit": "px"},
+    {"key": "fade_edges", "label": "Fade Edges", "type": "toggle", "layout": "inline"},
+    {"key": "fade_width", "label": "Fade Width", "type": "unit", "layout": "inline", "responsive": true,
+     "min": 0, "max": 50, "step": 1, "units": ["%", "px"], "default_unit": "%",
+     "if": {"path": "design.list.fade_edges", "op": "set"}}
+   ]},
+   {"key": "text", "label": "Text", "type": "section", "ui": "popout", "preset": "typography_with_hoverable_color"},
+   {"key": "images", "label": "Images", "type": "section", "children": [
+    {"key": "height", "label": "Height", "type": "unit", "layout": "inline", "responsive": true,
+     "min": 0, "max": 200, "step": 1, "units": ["px", "em", "rem"], "default_unit": "px"},
+    {"key": "grayscale", "label": "Grayscale Until Hover", "type": "toggle", "layout": "inline"}
+   ]},
+   {"key": "spacing", "label": "Spacing", "type": "section", "ui": "popout", "preset": "spacing_margin_y"}
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {"items": [{"type": "text", "text": "Fast"}, {"type": "text", "text": "Simple"},
+                         {"type": "text", "text": "Yours"}, {"type": "text", "text": "Open source"}]},
+   "animation": {"direction": "to-left", "animation_duration": "30s", "pause_on_hover": true}
+  },
+  "design": {
+   "list": {"between_items": "48px", "fade_edges": true},
+   "text": {"typography": {"@base": {"size": "1.5rem", "weight": "700"}}},
+   "images": {"height": "40px"}
+  }
+ }
+}

@@ -1,0 +1,144 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "provider",
+      "label": "Map",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "google",
+        "label": "Google Maps"
+       },
+       {
+        "value": "osm",
+        "label": "OpenStreetMap"
+       }
+      ]
+     },
+     {
+      "key": "address",
+      "label": "Address",
+      "type": "text",
+      "layout": "vertical",
+      "multiline": true,
+      "dynamic": "string",
+      "if": {
+       "path": "content.content.provider",
+       "op": "not_equals",
+       "value": "osm"
+      }
+     },
+     {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "number",
+      "layout": "inline",
+      "step": 0.0001,
+      "if": {
+       "path": "content.content.provider",
+       "op": "equals",
+       "value": "osm"
+      },
+      "help": "Find it on openstreetmap.org: right-click the place and choose Show address."
+     },
+     {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "number",
+      "layout": "inline",
+      "step": 0.0001,
+      "if": {
+       "path": "content.content.provider",
+       "op": "equals",
+       "value": "osm"
+      }
+     },
+     {
+      "key": "marker",
+      "label": "Marker",
+      "type": "toggle",
+      "layout": "inline",
+      "if": {
+       "path": "content.content.provider",
+       "op": "equals",
+       "value": "osm"
+      }
+     },
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "text",
+      "layout": "inline"
+     },
+     {
+      "key": "zoom",
+      "label": "Zoom",
+      "type": "number",
+      "layout": "inline",
+      "min": 0,
+      "max": 21,
+      "step": 1
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "height",
+      "label": "Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "provider": "google",
+    "address": "Space Needle\nSeattle WA",
+    "zoom": 14
+   }
+  },
+  "design": {
+   "size": {
+    "width": {
+     "@base": "450px"
+    },
+    "height": {
+     "@base": "400px"
+    }
+   }
+  }
+ }
+}

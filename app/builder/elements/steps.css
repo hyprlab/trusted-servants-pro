@@ -1,0 +1,62 @@
+{% set l = design.layout %}
+{% set mk = design.marker %}
+{% set ln = design.line %}
+%%SELECTOR%% {
+width: {{ unit(l.width) }};
+--hw-steps-gap: {{ unit(l.space_between) }};
+--hw-steps-marker: {{ unit(mk.size) }};
+--hw-steps-line: {{ unit(ln.width) }};
+--hw-steps-line-color: {{ color(ln.color) }};
+--hw-steps-line-style: {{ ln.style }};
+{{ macros.spacing_margin_y(design.spacing.container) }}
+}
+%%SELECTOR%% .hw-steps__list {
+gap: {{ unit(l.space_between) }};
+}
+%%SELECTOR%% .hw-steps__item {
+gap: {{ unit(mk.space_after) }};
+}
+%%SELECTOR%% .hw-steps__marker {
+background: {{ color(mk.background) }};
+color: {{ color(mk.color) }};
+{{ macros.borders(mk.borders) }}
+{% if mk.type == 'number' or not mk.type %}{{ macros.typography(mk.typography) }}{% endif %}
+}
+%%SELECTOR%% .hw-steps__item:hover .hw-steps__marker {
+background: {{ color(mk.background_hover) }};
+color: {{ color(mk.color_hover) }};
+}
+{% if mk.type == 'icon' %}
+%%SELECTOR%% .hw-steps__marker .hw-ico {
+width: {{ unit(mk.icon_size) }};
+height: {{ unit(mk.icon_size) }};
+}
+{% endif %}
+%%SELECTOR%% .hw-steps__title {
+{{ macros.typography(design.typography.title) }}
+margin-bottom: {{ unit(design.spacing.below_title) }};
+}
+%%SELECTOR%% .hw-steps__text {
+{{ macros.typography(design.typography.text) }}
+}
+{% if l.stack == 'horizontal' and at_or_below(breakpoint, l.stack_vertical_at) %}
+%%SELECTOR%% .hw-steps__list {
+flex-direction: column;
+}
+%%SELECTOR%% .hw-steps__item {
+flex-direction: row;
+}
+%%SELECTOR%% .hw-steps__body {
+padding-top: calc(var(--hw-steps-marker, 44px) / 2 - .7em);
+}
+%%SELECTOR%% .hw-steps__item:not(:last-child)::after {
+left: calc(var(--hw-steps-marker, 44px) / 2 - var(--hw-steps-line, 2px) / 2);
+right: auto;
+top: var(--hw-steps-marker, 44px);
+bottom: calc(-1 * var(--hw-steps-gap, 32px));
+border-top-width: 0;
+width: 0;
+height: auto;
+border-left-width: var(--hw-steps-line, 2px);
+}
+{% endif %}

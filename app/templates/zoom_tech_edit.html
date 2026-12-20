@@ -51,7 +51,7 @@
    writing on the left, the settings on the right in a segmented
    control (fe_studio.js), and the yellow save bar (content_editor.js).
    The page is Markdown, each ## heading starting a section, or blocks
-   in sections (block_editor.js); the Format group converts between
+   in sections (block_editor/); the Format group converts between
    them or goes back to the kept version (app/zoom_tech_doc.py). #}
 <form id="zoom-tech-edit-form" class="form post-form" method="post"
       action="{{ url_for('main.zoom_tech_save') }}" data-content-editor>
@@ -358,7 +358,17 @@
 {% else %}
 <script src="{{ url_for('static', filename='js/vendor/Sortable.min.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/responsive.js', v=app_build_id) }}"></script>
-<script src="{{ url_for('static', filename='js/block_editor.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/block_editor/catalog.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/block_editor/controls.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/block_editor/fields.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/block_editor/image_browser.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/block_editor/icon_lottie_body.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/block_editor/officer_library_body.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/block_editor/listing_body.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/block_editor/hero_body.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/block_editor/container_body.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/block_editor/block_body.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/block_editor/mount.js', v=app_build_id) }}"></script>
 {# The block editor, its blocks written to the form before any save,
    and the Sections list from its section titles. #}
 <script>

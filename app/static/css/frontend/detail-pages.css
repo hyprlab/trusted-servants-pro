@@ -1,0 +1,644 @@
+/* ============================================================
+   PUBLIC MEETING DETAIL PAGE
+   ============================================================ */
+.fe-meeting-detail {
+  padding: 56px 0 80px;
+  background: var(--tpl-bg, var(--fe-color-surface, #fff));
+}
+.fe-meeting-detail-inner { max-width: 880px; margin: 0 auto; }
+.fe-meeting-detail-back {
+  display: inline-block; margin-bottom: 24px;
+  color: var(--fe-ink-muted); font-size: 0.9rem; text-decoration: none;
+}
+.fe-meeting-detail-back:hover { color: var(--fe-accent); text-decoration: none; }
+/* Header is a flex row: logo (when present) on the left, then a content
+   column with the type pill, h1, and description. When no logo is uploaded,
+   the logo column is omitted and the content column flows flush left
+   without any reserved gutter. */
+.fe-meeting-detail-head {
+  display: flex; align-items: flex-start; gap: 28px;
+  margin-bottom: 4rem;
+}
+.fe-meeting-detail-head-logo { flex: 0 0 auto; }
+.fe-meeting-detail-head-logo .fe-meeting-logo {
+  display: block; width: 240px; height: auto;
+  border-radius: var(--fe-card-radius, 12px);
+}
+.fe-meeting-detail-head-content { flex: 1 1 auto; min-width: 0; }
+.fe-meeting-detail-head .fe-meeting-type { margin-bottom: 16px; }
+.fe-meeting-detail-chips {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin-bottom: 16px;
+}
+.fe-meeting-detail-chips .fe-meeting-type { margin-bottom: 0; }
+.fe-meeting-detail-head h1 {
+  font-family: var(--tpl-heading-font, var(--fe-font-heading));
+  font-weight: 800;
+  font-size: var(--tpl-heading-size, clamp(2rem, 5vw, 3rem));
+  line-height: 1.1; margin: 0 0 16px;
+  letter-spacing: -0.02em;
+  color: var(--fe-color-text, var(--fe-ink));
+}
+.fe-meeting-detail-head-content .fe-meeting-detail-desc { margin-bottom: 0; }
+@media (max-width: 600px) {
+  .fe-meeting-detail-head { flex-direction: column; gap: 18px; }
+  .fe-meeting-detail-head-logo .fe-meeting-logo { width: 140px; }
+}
+.fe-meeting-detail-alert {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 16px 20px; margin: 0 0 28px; border-radius: 10px;
+  background: #fef3c7; color: #78350f;
+  border: 1px solid #f59e0b;
+  font-size: 0.95rem; line-height: 1.5;
+}
+.fe-meeting-detail-alert .icon { width: 20px; height: 20px; flex: 0 0 auto; margin-top: 2px; }
+.fe-meeting-detail-desc {
+  font-family: var(--tpl-body-font, var(--fe-font-body, inherit));
+  font-size: var(--tpl-body-size, 1.0625rem);
+  line-height: 1.65; color: var(--fe-color-text, var(--fe-ink));
+  margin-bottom: 32px;
+}
+.fe-meeting-detail-desc p { margin: 0 0 16px; }
+
+/* Description text on the meeting-detail page caps at three-quarters
+   of the container width on wide desktop viewports so the prose
+   reads as a column rather than stretching the full page width
+   (uncomfortable line length at typical desktop sizes). Below
+   1024 px (tablet and smaller — including landscape phones /
+   split-screen), the cap drops so the text uses the full available
+   width. Applied across all four meeting-detail templates (Classic,
+   Minimal, Card Stack, Magazine) so the layout reads consistently
+   regardless of which template the admin selected. */
+.fe-meeting-detail-desc,
+.fe-meeting-min-desc,
+.fe-meeting-stack-prose,
+.fe-meeting-mag-prose {
+  max-width: 75%;
+}
+@media (max-width: 1024px) {
+  .fe-meeting-detail-desc,
+  .fe-meeting-min-desc,
+  .fe-meeting-stack-prose,
+  .fe-meeting-mag-prose {
+    max-width: 100%;
+  }
+}
+.fe-meeting-detail-grid {
+  display: grid; gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+.fe-meeting-detail-card {
+  /* Surface + border match `.fe-meeting-extended-card`; hover lift
+     and timing match the homepage `.fe-meeting-card` so every meeting-
+     shaped card across the public site shares one hover language.
+     Dark-mode override further down keeps the deep-navy surface so
+     this only flips the light-mode appearance. */
+  padding: 24px; border-radius: 14px;
+  background: var(--fe-color-card-primary-bg, var(--fe-color-surface, #ffffff));
+  border: var(--fe-card-primary-border-width, 1px) solid var(--fe-color-card-primary-border, var(--fe-accent));
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+/* Hover-lift mirrors the homepage `.fe-meeting-card:hover`: 2 px rise
+   with a softer indigo drop-shadow at the same `200ms ease` tempo.
+   Applies to every detail-card in the Classic grid (Schedule /
+   Location / Zoom) AND the Files & Readings panel via the chained
+   selector. */
+.fe-meeting-detail-card:hover,
+.fe-meeting-detail-grid > .fe-meeting-resources:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.10);
+}
+.fe-meeting-detail-card h3 {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.875rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--fe-ink-muted);
+  margin: 0 0 16px;
+}
+.fe-meeting-detail-card h3 .icon { width: 18px; height: 18px; color: var(--fe-accent); }
+.fe-meeting-detail-sched { list-style: none; padding: 0; margin: 0;
+  display: flex; flex-direction: column; gap: 14px; }
+.fe-meeting-detail-sched li { display: flex; flex-direction: column; gap: 2px; }
+.fe-meeting-detail-day { font-weight: 700; color: var(--fe-ink); }
+.fe-meeting-detail-time { color: var(--fe-ink); font-variant-numeric: tabular-nums; }
+.fe-meeting-detail-location { font-size: 1rem; line-height: 1.55; margin: 0 0 16px; }
+
+/* Add-to-Calendar button — sits below the schedule list on the
+   meeting detail card. Inherits the .fe-btn-ghost neutral styling
+   and adds top spacing so it reads as a follow-on action rather
+   than visually merging with the last schedule row. */
+.fe-meeting-detail-ics {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 14px;
+}
+.fe-meeting-detail-ics .icon { width: 16px; height: 16px; }
+.fe-meeting-detail-ics-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 8px;
+}
+.fe-meeting-detail-ics-link .icon { width: 14px; height: 14px; }
+
+/* Add-to-Calendar pill on the meeting card — adopts the same
+   ghost-button chrome as Get Directions. The icon stays sized to
+   align with the existing pill icons (Join Zoom, Get Directions). */
+.fe-mlist-card-ics .icon { width: 14px; height: 14px; }
+
+/* Add-to-Calendar inline link inside the timeline meta-item. Sits on
+   a new line under the start/end time so it reads as an action on
+   the When row rather than a literal time fragment. */
+.fe-event-time-link-ics {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 4px;
+}
+.fe-event-time-link-ics .icon { width: 14px; height: 14px; }
+.fe-event-min-ics { margin-top: -4px; }
+
+/* Zoom credentials list — definition list with copy buttons. */
+.fe-meeting-detail-zoom .fe-btn { margin-bottom: 18px; }
+.fe-meeting-detail-creds { margin: 0; display: grid;
+  grid-template-columns: max-content 1fr; gap: 8px 16px; align-items: center; }
+.fe-meeting-detail-creds dt {
+  font-size: 0.8125rem; font-weight: 600; color: var(--fe-ink-muted);
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.fe-meeting-detail-creds dd { margin: 0; display: flex; align-items: center; gap: 8px; }
+.fe-meeting-detail-creds code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.95rem; padding: 4px 8px;
+  background: #fff; border: 1px solid var(--fe-border); border-radius: 6px;
+  color: var(--fe-ink);
+}
+.fe-copy-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; padding: 0;
+  background: transparent; border: 1px solid var(--fe-border);
+  border-radius: 6px; color: var(--fe-ink-muted); cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.fe-copy-btn:hover { color: var(--fe-accent); border-color: var(--fe-accent); }
+.fe-copy-btn .icon { width: 14px; height: 14px; }
+.fe-copy-btn.is-copied { background: #16a34a; color: #fff; border-color: #16a34a; }
+
+/* Public "Copy URL" pill that sits to the right of the category chips on
+   the event and meeting detail heads. Resets the base .fe-copy-btn's fixed
+   28×28 icon-button geometry into a pill matching the .fe-meeting-type
+   chip height, with a slight 1-px border. */
+.fe-copy-btn.fe-copy-url-pill {
+  width: auto; height: auto; align-self: flex-start;
+  gap: 6px; padding: 3px 12px; border-radius: 999px;
+  font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; line-height: 1.45;
+  color: var(--fe-ink-muted);
+  border: 1px solid var(--fe-border);
+}
+.fe-copy-btn.fe-copy-url-pill .icon { width: 13px; height: 13px; }
+.fe-copy-btn.fe-copy-url-pill:hover,
+.fe-copy-btn.fe-copy-url-pill:focus-visible {
+  color: var(--fe-accent); border-color: var(--fe-accent);
+}
+.fe-copy-btn.fe-copy-url-pill.is-copied {
+  background: #16a34a; color: #fff; border-color: #16a34a;
+}
+
+html[data-theme="dark"] .fe-meeting-detail { background: #0b1026; }
+html[data-theme="dark"] .fe-meeting-detail-head h1 { color: var(--fe-text-dark-active, #f1f5f9); }
+html[data-theme="dark"] .fe-meeting-detail-desc { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-meeting-detail-card,
+body.fe-frontend-force-dark .fe-meeting-detail-card {
+  background: var(--fe-color-card-primary-bg-dark, #131a33);
+  border-color: var(--fe-color-card-primary-border-dark, transparent);
+}
+/* Dark-mode hover border for the Schedule / Location / Zoom cards
+   AND the Files & Readings panel — same indigo tint the Pro Tips
+   accordion + meetings-list cards use, so every detail surface
+   shares one hover language in dark mode. */
+html[data-theme="dark"] .fe-meeting-detail-card:hover,
+body.fe-frontend-force-dark .fe-meeting-detail-card:hover,
+html[data-theme="dark"] .fe-meeting-detail-grid > .fe-meeting-resources:hover,
+body.fe-frontend-force-dark .fe-meeting-detail-grid > .fe-meeting-resources:hover {
+  border-color: var(--fe-dm-border-hover, rgba(122, 163, 255, 0.4));
+}
+html[data-theme="dark"] .fe-meeting-detail-day,
+html[data-theme="dark"] .fe-meeting-detail-time,
+html[data-theme="dark"] .fe-meeting-detail-location { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-meeting-detail-creds code {
+  background: #0f172a; color: var(--fe-text-dark-active, #e2e8f0); border-color: #334155;
+}
+html[data-theme="dark"] .fe-copy-btn { border-color: #334155; }
+html[data-theme="dark"] .fe-meeting-detail-alert {
+  background: #78350f; color: #fef3c7;
+  border-color: #f59e0b;
+}
+
+/* ============================================================
+   PUBLIC EVENT DETAIL PAGE
+   Mirrors the meeting-detail layout: max-width column, optional
+   cover image, header, summary, body, then a grid of cards (when,
+   location, zoom, website, contact).
+   ============================================================ */
+.fe-event-detail {
+  padding: 56px 0 80px;
+  background: var(--tpl-bg, var(--fe-color-surface, #fff));
+}
+.fe-event-detail-inner { max-width: 880px; margin: 0 auto; }
+.fe-event-detail-back {
+  display: inline-block;
+  color: var(--fe-ink-muted); font-size: 0.9rem; text-decoration: none;
+}
+.fe-event-detail-back:hover { color: var(--fe-accent); text-decoration: none; }
+
+/* Hero row: featured image on the left, chips/heading/summary on the
+   right. Below 860 px (≈ tablet portrait) the row collapses to a
+   single column so the cover stacks above the heading on phones. The
+   `has-cover` modifier is what enables the 2-col grid — when there's
+   no featured image the head spans the row by itself. */
+.fe-event-detail-hero {
+  display: grid; grid-template-columns: 1fr; gap: 24px;
+  margin: 0 0 4rem;
+  align-items: start;
+}
+@media (min-width: 860px) {
+  .fe-event-detail-hero.has-cover {
+    /* 33% / 66% split between the featured-image column and the body
+       column. Previously the cover was capped at a fixed 427px; now
+       it scales with the container so the image and body always
+       hold a 1:2 width ratio. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 32px;
+  }
+}
+
+/* Cover button — 4:3 frame at a fixed 320 px height on desktop so the
+   image always reads as a clean rectangle next to the heading. The
+   <img> covers the frame regardless of its native aspect ratio. The
+   button itself is styled to look like a card; on hover it lifts and
+   the inset zoom glyph fades in to advertise the lightbox. */
+.fe-event-detail-cover {
+  position: relative;
+  display: block; padding: 0; margin: 0;
+  width: 100%; aspect-ratio: 4 / 3;
+  border-radius: 16px; overflow: hidden;
+  background: var(--fe-color-surface-alt, #f8fafc);
+  border: 1px solid var(--fe-border);
+  cursor: zoom-in;
+  font: inherit; color: inherit;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+@media (min-width: 860px) {
+  /* Keep the 4:3 aspect ratio but drop the fixed pixel height — the
+     cover now sizes itself to the 33% grid column, so its height
+     should follow the column width (width * 3/4) instead of being
+     pinned to 320px regardless of how wide the page actually is. */
+  .fe-event-detail-cover { aspect-ratio: 4 / 3; }
+}
+
+/* Portrait covers (movie-poster / flyer art) opt out of the 4:3 crop:
+   the template stamps the image's own ratio as an inline
+   `aspect-ratio`, which beats both rules above, so the frame takes the
+   poster's shape and the whole image is visible. `contain` is the
+   backstop for the extreme case where `max-height` below clamps the
+   frame — a 1:4 sliver letterboxes inside the frame instead of losing
+   its ends to a crop. */
+.fe-event-detail-cover.is-portrait { max-height: 720px; }
+.fe-event-detail-cover.is-portrait img { object-fit: contain; }
+@media (max-width: 859px) {
+  /* Single-column hero — a full-bleed poster would tower over the copy
+     it's supposed to introduce, so cap the width and center it. */
+  .fe-event-detail-cover.is-portrait { max-width: 340px; margin-inline: auto; }
+}
+.fe-event-detail-cover:hover {
+  transform: translateY(-3px);
+  border-color: var(--fe-accent, var(--fe-border));
+  box-shadow: 0 10px 32px rgba(15,23,42,0.08);
+}
+.fe-event-detail-cover:focus-visible {
+  outline: 2px solid var(--fe-accent, currentColor);
+  outline-offset: 3px;
+}
+.fe-event-detail-cover img {
+  display: block; width: 100%; height: 100%; object-fit: cover;
+}
+.fe-event-detail-cover-zoom {
+  position: absolute; top: 12px; right: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 999px;
+  background: rgba(15, 23, 42, 0.55); color: #fff;
+  opacity: 0; transition: opacity 180ms ease;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.fe-event-detail-cover-zoom .icon { width: 18px; height: 18px; }
+.fe-event-detail-cover:hover .fe-event-detail-cover-zoom,
+.fe-event-detail-cover:focus-visible .fe-event-detail-cover-zoom { opacity: 1; }
+
+.fe-event-detail-chips {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+}
+.fe-event-detail-head h1 {
+  font-family: var(--tpl-heading-font, var(--fe-font-heading));
+  font-weight: 700;
+  font-size: var(--tpl-heading-size, clamp(2rem, 4vw, 2.75rem));
+  line-height: 1.15; letter-spacing: -0.02em;
+  margin: 0 0 12px; color: var(--fe-color-text, var(--fe-ink));
+}
+.fe-event-detail-summary {
+  font-size: 1.125rem; line-height: 1.55;
+  color: var(--fe-color-text-soft, var(--fe-ink-muted));
+  margin: 0 0 24px;
+}
+.fe-event-detail-desc {
+  font-family: var(--tpl-body-font, var(--fe-font-body, inherit));
+  font-size: var(--tpl-body-size, 1.0625rem);
+  line-height: 1.7; color: var(--fe-color-text, var(--fe-ink));
+  margin: 0 0 32px;
+}
+.fe-event-detail-desc p { margin: 0 0 16px; }
+.fe-event-detail-desc > :first-child { margin-top: 0; }
+.fe-event-detail-desc > :last-child { margin-bottom: 0; }
+.fe-event-detail-grid {
+  display: grid; gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+.fe-event-detail-card {
+  /* Surface + border read from the Primary card design tokens (same
+     as `.fe-meeting-detail-card`) so the announcement / event /
+     archive detail panels share the elevated meeting-card look. The
+     aggregator rules near the bottom of this file wire the hover
+     lift + shadow + transition through the matching Primary tokens
+     too — see the `.fe-event-detail-card` entry in the
+     `.fe-meeting-card,*-detail-card,*-extended-card,…` selectors. */
+  padding: 24px; border-radius: 14px;
+  background: var(--fe-color-card-primary-bg, var(--fe-color-surface, #ffffff));
+  border: var(--fe-card-primary-border-width, 1px) solid var(--fe-color-card-primary-border, var(--fe-accent));
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+/* The shared `.fe-meeting-card:hover, .fe-meeting-detail-card:hover,
+   …, .fe-card-primary:hover` aggregator below provides the lift +
+   accent-tinted shadow on hover via the Primary card tokens, so no
+   per-card hover rule is needed here. */
+.fe-event-detail-card h3 {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--fe-font-heading); font-weight: 700;
+  font-size: 1rem; margin: 0 0 12px; color: var(--fe-ink);
+}
+.fe-event-detail-card h3 .icon { width: 18px; height: 18px; color: var(--fe-accent); }
+.fe-event-detail-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ── "Submit an announcement or event" affordances ──────────────────
+   Two surfaces share the URL resolved by `app/frontend/views_events.py::_submission_link`
+   (admin override, else the built-in submission form while it's
+   enabled); both render nothing when that resolves empty.
+
+   1. `.fe-list-submit-row` — the pill on the events-list layouts that
+      have no omni bar to host it. Only the row wrapper is styled here;
+      the pill itself reuses the omni Archive/Submit pill classes so it
+      matches the omni layout exactly, dark mode included. */
+.fe-list-submit-row {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 22px;
+}
+/* 2. `.fe-detail-submit-cta` — the footer band under the detail cards
+      on the announcement / event / archive detail pages. Deliberately
+      NOT a `.fe-event-detail-card`: it's site chrome, not part of the
+      post, so it's just a dashed outline over whatever the page
+      background is — no fill, no elevation, no hover lift — which
+      keeps it clearly subordinate to the post's own filled cards. */
+.fe-detail-submit-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 28px;
+  padding: 20px 24px;
+  border-radius: 14px;
+  border: 1px dashed var(--fe-color-border, #dbe2ea);
+  background: transparent;
+}
+.fe-detail-submit-cta-copy { min-width: 0; }
+.fe-detail-submit-cta h3 {
+  font-family: var(--fe-font-heading); font-weight: 700;
+  font-size: 1rem; margin: 0; color: var(--fe-ink);
+}
+.fe-detail-submit-cta p {
+  margin: 4px 0 0; font-size: 0.92rem;
+  color: var(--fe-muted, #64748b);
+}
+.fe-detail-submit-cta-btn { flex: 0 0 auto; }
+.fe-detail-submit-cta-btn .icon { width: 16px; height: 16px; }
+@media (max-width: 560px) {
+  /* Stack the copy over a full-width button so the action stays an
+     easy tap target instead of squeezing beside the text. */
+  .fe-detail-submit-cta { flex-direction: column; align-items: stretch; }
+  .fe-detail-submit-cta-btn { justify-content: center; }
+}
+html[data-theme="dark"] .fe-detail-submit-cta,
+body.fe-frontend-force-dark .fe-detail-submit-cta {
+  border-color: var(--fe-dm-border);
+}
+html[data-theme="dark"] .fe-detail-submit-cta h3,
+body.fe-frontend-force-dark .fe-detail-submit-cta h3 { color: var(--fe-dm-text-strong); }
+html[data-theme="dark"] .fe-detail-submit-cta p,
+body.fe-frontend-force-dark .fe-detail-submit-cta p { color: var(--fe-dm-text-muted); }
+
+/* Public gallery — rendered in the same column / wrapper as the
+   featured image on each detail template so its width matches the
+   featured image visually. Grid is a fixed 3 columns of square
+   thumbnails; ``_lightbox.html`` handles click-to-zoom + keyboard
+   nav. The title has been removed in favour of the visual itself.
+   For templates without an inline featured image (poster, minimal)
+   the parent constraint is missing, so we cap the section's own
+   ``max-width`` to roughly match a typical featured-image render
+   width and centre it on the container. */
+.fe-post-gallery {
+  margin: 16px auto 28px;
+  max-width: 480px;
+}
+/* When the gallery is nested inside the classic template's cover
+   column or the timeline's main column, the parent already
+   constrains the width — strip the centred max-width override so
+   the grid fills its host. */
+.fe-event-detail-cover-col .fe-post-gallery,
+.fe-event-time-main .fe-post-gallery {
+  max-width: none;
+  margin: 16px 0 28px;
+}
+/* Classic — the cover button has its own bottom margin built into
+   the hero gap; let the gallery sit closer to it for a tighter
+   "image + thumbnails" stack. */
+.fe-event-detail-cover-col .fe-post-gallery {
+  margin-top: 12px;
+}
+.fe-post-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.fe-post-gallery-tile {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--fe-color-surface, var(--fe-panel));
+  transition: transform 160ms ease, box-shadow 160ms ease;
+  cursor: zoom-in;
+}
+.fe-post-gallery-tile:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.10);
+}
+.fe-event-detail-when {
+  margin: 0; display: flex; flex-direction: column; gap: 4px;
+}
+.fe-event-detail-day {
+  font-weight: 700; color: var(--fe-ink); font-size: 1rem;
+}
+.fe-event-detail-time {
+  color: var(--fe-ink); font-variant-numeric: tabular-nums;
+}
+.fe-event-detail-location-name {
+  font-weight: 700; color: var(--fe-ink); margin: 0 0 4px;
+}
+.fe-event-detail-location {
+  font-size: 1rem; line-height: 1.55; color: var(--fe-ink);
+  margin: 0 0 14px; white-space: pre-line;
+}
+.fe-event-detail-zoom .fe-btn { margin-bottom: 18px; }
+.fe-event-detail-creds { margin: 0; display: grid;
+  grid-template-columns: max-content minmax(0, 1fr); column-gap: 14px; row-gap: 8px;
+}
+.fe-event-detail-creds dt {
+  font-size: 0.8125rem; font-weight: 600; color: var(--fe-ink-muted);
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.fe-event-detail-creds dd { margin: 0; display: flex; align-items: center; gap: 8px;
+  min-width: 0; overflow-wrap: anywhere; }
+.fe-event-detail-creds code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.95rem; padding: 4px 8px;
+  background: #fff; border: 1px solid var(--fe-border); border-radius: 6px;
+  color: var(--fe-ink);
+}
+.fe-event-detail-creds a { color: var(--fe-accent); text-decoration: none; }
+.fe-event-detail-creds a:hover { text-decoration: underline; }
+
+html[data-theme="dark"] .fe-event-detail,
+body.fe-frontend-force-dark .fe-event-detail { background: var(--fe-dm-page-bg); }
+html[data-theme="dark"] .fe-event-detail-head h1,
+body.fe-frontend-force-dark .fe-event-detail-head h1 { color: var(--fe-dm-text-strong); }
+html[data-theme="dark"] .fe-event-detail-summary,
+body.fe-frontend-force-dark .fe-event-detail-summary { color: var(--fe-dm-text); }
+html[data-theme="dark"] .fe-event-detail-desc,
+body.fe-frontend-force-dark .fe-event-detail-desc { color: var(--fe-dm-text); }
+html[data-theme="dark"] .fe-event-detail-card,
+body.fe-frontend-force-dark .fe-event-detail-card {
+  background: var(--fe-color-card-secondary-bg-dark, var(--fe-dm-surface));
+  border-color: var(--fe-color-card-secondary-border-dark, var(--fe-dm-border));
+  color: var(--fe-dm-text);
+}
+/* Indigo edge-highlight on hover — same treatment as every other
+   detail card on the site (meetings list, meeting detail, FAQ, etc.). */
+html[data-theme="dark"] .fe-event-detail-card:hover,
+body.fe-frontend-force-dark .fe-event-detail-card:hover {
+  border-color: var(--fe-dm-border-hover);
+}
+/* Headings on the event detail cards — the light-mode rule sits at
+   `.fe-event-detail-card h3 { color: ... }`; in dark mode bump to the
+   strong text token so block titles ("When", "Location", "Zoom") read
+   bright against the elevated surface. */
+html[data-theme="dark"] .fe-event-detail-card h3,
+body.fe-frontend-force-dark .fe-event-detail-card h3 {
+  color: var(--fe-dm-text-strong);
+}
+html[data-theme="dark"] .fe-event-detail-day,
+html[data-theme="dark"] .fe-event-detail-time,
+html[data-theme="dark"] .fe-event-detail-location,
+html[data-theme="dark"] .fe-event-detail-location-name,
+body.fe-frontend-force-dark .fe-event-detail-day,
+body.fe-frontend-force-dark .fe-event-detail-time,
+body.fe-frontend-force-dark .fe-event-detail-location,
+body.fe-frontend-force-dark .fe-event-detail-location-name { color: var(--fe-dm-text); }
+html[data-theme="dark"] .fe-event-detail-creds code,
+body.fe-frontend-force-dark .fe-event-detail-creds code {
+  background: var(--fe-dm-code-bg);
+  color: var(--fe-dm-text);
+  border-color: transparent;
+}
+html[data-theme="dark"] .fe-event-detail-cover,
+body.fe-frontend-force-dark .fe-event-detail-cover {
+  background: var(--fe-dm-surface); border-color: var(--fe-dm-border);
+}
+/* Primary action button inside event detail cards (Join Zoom Meeting,
+   Visit Event Website) — adopts the same dark-mode recipe as the hero
+   CTA + nav primary buttons via the shared tokens, so every primary
+   button on the dark site tracks the admin's chosen primary colour
+   uniformly. */
+html[data-theme="dark"] .fe-event-detail-card .fe-btn-primary,
+body.fe-frontend-force-dark .fe-event-detail-card .fe-btn-primary {
+  background: var(--fe-dm-btn-primary-bg) !important;
+  color: var(--fe-dm-btn-primary-text) !important;
+  border-color: var(--fe-dm-btn-primary-bg) !important;
+  box-shadow: var(--fe-dm-btn-primary-shadow);
+}
+html[data-theme="dark"] .fe-event-detail-card .fe-btn-primary:hover,
+body.fe-frontend-force-dark .fe-event-detail-card .fe-btn-primary:hover {
+  background: var(--fe-dm-btn-primary-bg-hover) !important;
+  color: var(--fe-dm-btn-primary-text-hover) !important;
+  border-color: var(--fe-dm-btn-primary-bg-hover) !important;
+}
+
+/* ============================================================
+   PUBLIC IMAGE LIGHTBOX
+   Full-screen overlay used by the event-detail cover (and any other
+   public-page image opted in via [data-img-lightbox-src]). Hidden
+   by default; .is-open animates the backdrop + image in. The body
+   gets overflow:hidden while open so the page beneath doesn't scroll.
+   ============================================================ */
+.fe-img-lightbox {
+  position: fixed; inset: 0; z-index: 9999;
+  display: none;
+  align-items: center; justify-content: center;
+  padding: 24px;
+}
+.fe-img-lightbox.is-open { display: flex; }
+.fe-img-lightbox-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  cursor: zoom-out;
+  animation: fe-img-lightbox-fade 180ms ease;
+}
+.fe-img-lightbox-img {
+  position: relative; z-index: 1;
+  max-width: min(100%, 92vw); max-height: 92vh;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.4);
+  animation: fe-img-lightbox-zoom 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.fe-img-lightbox-close {
+  position: absolute; top: 16px; right: 20px; z-index: 2;
+  width: 40px; height: 40px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.12); color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px; cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+.fe-img-lightbox-close:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+.fe-img-lightbox-close .icon { width: 18px; height: 18px; }
+@keyframes fe-img-lightbox-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fe-img-lightbox-zoom {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+

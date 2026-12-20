@@ -1,0 +1,15 @@
+{%- set c = content.progress_bar or {} -%}
+{%- set an = design.animation or {} -%}
+{%- set pct = c.progress if (c.progress is number or c.progress) else '70' -%}
+<div {{ attrs() }}{% if an.animate_progress_on_scroll %} data-scroll-animate{% if an.animate_once %} data-once{% endif %}{% endif %}>
+<div class="hw-progress-bar__background" role="progressbar" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100">
+<div class="hw-progress-bar__progress-wrap">
+<div class="hw-progress-bar__progress">
+<div class="hw-progress-bar__title" data-hw-edit="content.progress_bar.title_text">{{ c.title_text }}</div>
+{%- if not c.hide_percentage %}
+<div class="hw-progress-bar__percent">{{ pct }}%</div>
+{%- endif %}
+</div>
+</div>
+</div>
+</div>

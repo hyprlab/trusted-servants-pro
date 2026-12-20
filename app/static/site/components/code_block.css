@@ -1,0 +1,3 @@
+/* Code Block: Breakdance's base rules, and the label that marks it in the builder only. */
+.hw-code-block { max-width: 100%; display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+.hw-code-block__label { width: 100%; padding: 20px; background: repeating-linear-gradient(145deg, #eff6ff, #eff6ff 10px, #d8e3f9 10px, #d8e3f9 20px); color: #000; font-weight: bold; }

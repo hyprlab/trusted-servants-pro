@@ -1,0 +1,622 @@
+[
+ {
+  "id": "cta-dark-centered",
+  "title": "Centered call to action",
+  "category": "Calls to action",
+  "description": "A short, centered prompt with two buttons on a dark background.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": "32px",
+      "background": {
+       "type": "color",
+       "color": "var(--hw-color-dark)"
+      },
+      "padding": {
+       "@base": {
+        "top": "112px",
+        "bottom": "112px"
+       },
+       "@phone_portrait": {
+        "top": "72px",
+        "bottom": "72px"
+       }
+      },
+      "_label": "Call to action"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "gap": "16px",
+        "max_width": "680px",
+        "align_items": "center",
+        "text_align": "center",
+        "align_self": "center",
+        "_label": "Heading"
+       },
+       "children": [
+        {
+         "type": "heading",
+         "props": {
+          "text": "Ready to move your practice online?",
+          "tag": "h2",
+          "text_wrap": "balance",
+          "typography": {
+           "color": "var(--hw-color-light)"
+          }
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "text",
+         "props": {
+          "text": "Setup takes an afternoon, and we will import your current client list for free.",
+          "_classes": [
+           "hw-text-lead"
+          ],
+          "typography": {
+           "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)"
+          }
+         },
+         "children": [],
+         "id": "e4"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "div",
+       "props": {
+        "direction": "row",
+        "gap": "12px",
+        "wrap": "wrap",
+        "align_items": "center",
+        "justify": "center",
+        "_label": "Buttons"
+       },
+       "children": [
+        {
+         "type": "button",
+         "props": {
+          "text": "Start a free trial",
+          "link": {
+           "type": "url",
+           "url": "#"
+          },
+          "size": "lg"
+         },
+         "children": [],
+         "id": "e6"
+        },
+        {
+         "type": "button",
+         "props": {
+          "text": "Talk to us",
+          "link": {
+           "type": "url",
+           "url": "#"
+          },
+          "style": "custom",
+          "size": "lg",
+          "button_background": {
+           "type": "color",
+           "color": "transparent"
+          },
+          "button_background:hover": {
+           "type": "color",
+           "color": "color-mix(in srgb, var(--hw-color-light) 12%, transparent)"
+          },
+          "text_color": "var(--hw-color-light)",
+          "text_color:hover": "var(--hw-color-light)",
+          "button_border": {
+           "top": "1.5px",
+           "right": "1.5px",
+           "bottom": "1.5px",
+           "left": "1.5px",
+           "style": "solid",
+           "color": "color-mix(in srgb, var(--hw-color-light) 55%, transparent)"
+          }
+         },
+         "children": [],
+         "id": "e7"
+        }
+       ],
+       "id": "e5"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "cta-gradient-card",
+  "title": "Gradient banner",
+  "category": "Calls to action",
+  "description": "A rounded banner in the brand colors with text on the left and buttons on the right.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "padding": {
+       "@base": {
+        "top": "64px",
+        "bottom": "64px"
+       },
+       "@phone_portrait": {
+        "top": "40px",
+        "bottom": "40px"
+       }
+      },
+      "_label": "Call to action"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "direction": {
+         "@base": "row",
+         "@tablet_portrait": "column"
+        },
+        "align_items": {
+         "@base": "center",
+         "@tablet_portrait": "flex-start"
+        },
+        "gap": "32px",
+        "wrap": "wrap",
+        "justify": "space-between",
+        "width": "100%",
+        "padding": {
+         "@base": {
+          "top": "64px",
+          "right": "64px",
+          "bottom": "64px",
+          "left": "64px"
+         },
+         "@tablet_portrait": {
+          "top": "48px",
+          "right": "40px",
+          "bottom": "48px",
+          "left": "40px"
+         },
+         "@phone_portrait": {
+          "top": "36px",
+          "right": "24px",
+          "bottom": "36px",
+          "left": "24px"
+         }
+        },
+        "radius": {
+         "tl": "28px",
+         "tr": "28px",
+         "br": "28px",
+         "bl": "28px"
+        },
+        "overflow": "hidden",
+        "background": {
+         "type": "gradient",
+         "gradient": "linear-gradient(120deg, var(--hw-color-primary) 0%, var(--hw-color-secondary) 100%)"
+        },
+        "_label": "Banner"
+       },
+       "children": [
+        {
+         "type": "div",
+         "props": {
+          "gap": "12px",
+          "max_width": "620px",
+          "_label": "Text"
+         },
+         "children": [
+          {
+           "type": "heading",
+           "props": {
+            "text": "Get a quote within two working days",
+            "tag": "h2",
+            "text_wrap": "balance",
+            "typography": {
+             "@base": {
+              "color": "var(--hw-color-light)",
+              "size": "36px"
+             },
+             "@phone_portrait": {
+              "size": "28px"
+             }
+            }
+           },
+           "children": [],
+           "id": "e4"
+          },
+          {
+           "type": "text",
+           "props": {
+            "text": "Send us your plans or a few photos, and we will come back with a fixed price.",
+            "typography": {
+             "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+             "size": "18px"
+            }
+           },
+           "children": [],
+           "id": "e5"
+          }
+         ],
+         "id": "e3"
+        },
+        {
+         "type": "div",
+         "props": {
+          "direction": "row",
+          "gap": "12px",
+          "wrap": "wrap",
+          "align_items": "center",
+          "_label": "Buttons"
+         },
+         "children": [
+          {
+           "type": "button",
+           "props": {
+            "text": "Request a quote",
+            "link": {
+             "type": "url",
+             "url": "#"
+            },
+            "style": "custom",
+            "size": "lg",
+            "button_background": {
+             "type": "color",
+             "color": "var(--hw-color-light)"
+            },
+            "button_background:hover": {
+             "type": "color",
+             "color": "var(--hw-color-alternate)"
+            },
+            "text_color": "var(--hw-color-heading)",
+            "text_color:hover": "var(--hw-color-heading)"
+           },
+           "children": [],
+           "id": "e7"
+          },
+          {
+           "type": "button",
+           "props": {
+            "text": "Call 555-0142",
+            "link": {
+             "type": "phone",
+             "url": "+1 555 0142"
+            },
+            "style": "custom",
+            "size": "lg",
+            "button_background": {
+             "type": "color",
+             "color": "transparent"
+            },
+            "button_background:hover": {
+             "type": "color",
+             "color": "color-mix(in srgb, var(--hw-color-light) 12%, transparent)"
+            },
+            "text_color": "var(--hw-color-light)",
+            "text_color:hover": "var(--hw-color-light)",
+            "button_border": {
+             "top": "1.5px",
+             "right": "1.5px",
+             "bottom": "1.5px",
+             "left": "1.5px",
+             "style": "solid",
+             "color": "color-mix(in srgb, var(--hw-color-light) 55%, transparent)"
+            }
+           },
+           "children": [],
+           "id": "e8"
+          }
+         ],
+         "id": "e6"
+        }
+       ],
+       "id": "e2"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "cta-image-split",
+  "title": "Call to action with image",
+  "category": "Calls to action",
+  "description": "An image on one side and a short pitch with a button on the other, on a tinted background.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "background": {
+       "type": "color",
+       "color": "color-mix(in srgb, var(--hw-color-primary) 8%, var(--hw-color-background))"
+      },
+      "_label": "Call to action"
+     },
+     "children": [
+      {
+       "type": "columns",
+       "props": {
+        "align_items": "center",
+        "gap": {
+         "@base": "64px",
+         "@tablet_landscape": "40px"
+        }
+       },
+       "children": [
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "50%",
+           "@tablet_portrait": "100%"
+          },
+          "_label": "Image"
+         },
+         "children": [
+          {
+           "type": "image",
+           "props": {
+            "image": {
+             "url": "",
+             "alt": ""
+            },
+            "width": "100%",
+            "aspect_ratio": "16 / 11",
+            "img_width": "100%",
+            "img_height": "100%",
+            "fit": "cover",
+            "background": {
+             "type": "gradient",
+             "gradient": "linear-gradient(135deg, color-mix(in srgb, var(--hw-color-primary) 22%, var(--hw-color-alternate)) 0%, var(--hw-color-alternate) 100%)"
+            },
+            "overflow": "hidden",
+            "radius": {
+             "tl": "20px",
+             "tr": "20px",
+             "br": "20px",
+             "bl": "20px"
+            },
+            "_label": "Image"
+           },
+           "children": [],
+           "id": "e4"
+          }
+         ],
+         "id": "e3"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "50%",
+           "@tablet_portrait": "100%"
+          },
+          "gap": "20px",
+          "justify": "center",
+          "_label": "Text"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "Open house",
+            "_classes": [
+             "hw-text-eyebrow"
+            ],
+            "_label": "Eyebrow"
+           },
+           "children": [],
+           "id": "e6"
+          },
+          {
+           "type": "heading",
+           "props": {
+            "text": "Come and see the new studio on Saturday",
+            "tag": "h2",
+            "text_wrap": "balance"
+           },
+           "children": [],
+           "id": "e7"
+          },
+          {
+           "type": "text",
+           "props": {
+            "text": "Tour the space, try a class for free and meet the instructors. Drop in any time between 10 am and 4 pm; no booking needed.",
+            "typography": {
+             "color": "var(--hw-color-muted)"
+            }
+           },
+           "children": [],
+           "id": "e8"
+          },
+          {
+           "type": "div",
+           "props": {
+            "direction": "row",
+            "gap": "12px",
+            "wrap": "wrap",
+            "align_items": "center",
+            "_label": "Buttons"
+           },
+           "children": [
+            {
+             "type": "button",
+             "props": {
+              "text": "Add to calendar",
+              "link": {
+               "type": "url",
+               "url": "#"
+              }
+             },
+             "children": [],
+             "id": "e10"
+            },
+            {
+             "type": "button",
+             "props": {
+              "text": "Get directions",
+              "link": {
+               "type": "url",
+               "url": "#"
+              },
+              "style": "outline"
+             },
+             "children": [],
+             "id": "e11"
+            }
+           ],
+           "id": "e9"
+          }
+         ],
+         "id": "e5"
+        }
+       ],
+       "id": "e2"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "cta-newsletter-strip",
+  "title": "Newsletter strip",
+  "category": "Calls to action",
+  "description": "A compact band with a line of text and an email signup form beside it.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "background": {
+       "type": "color",
+       "color": "var(--hw-color-alternate)"
+      },
+      "padding": {
+       "@base": {
+        "top": "56px",
+        "bottom": "56px"
+       },
+       "@phone_portrait": {
+        "top": "44px",
+        "bottom": "44px"
+       }
+      },
+      "_label": "Newsletter"
+     },
+     "children": [
+      {
+       "type": "columns",
+       "props": {
+        "align_items": "center",
+        "gap": {
+         "@base": "64px",
+         "@tablet_landscape": "32px"
+        }
+       },
+       "children": [
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "50%",
+           "@tablet_portrait": "100%"
+          },
+          "gap": "8px",
+          "justify": "center",
+          "_label": "Text"
+         },
+         "children": [
+          {
+           "type": "heading",
+           "props": {
+            "text": "Notes from the workshop",
+            "tag": "h3"
+           },
+           "children": [],
+           "id": "e4"
+          },
+          {
+           "type": "text",
+           "props": {
+            "text": "One email a month with new pieces, care tips and dates for open studio days.",
+            "typography": {
+             "color": "var(--hw-color-muted)"
+            }
+           },
+           "children": [],
+           "id": "e5"
+          }
+         ],
+         "id": "e3"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "50%",
+           "@tablet_portrait": "100%"
+          },
+          "justify": "center",
+          "_label": "Form"
+         },
+         "children": [
+          {
+           "type": "form",
+           "props": {
+            "form_name": "Newsletter",
+            "submit_text": "Sign up",
+            "submit_width": {
+             "@base": "",
+             "@phone_landscape": "full"
+            },
+            "success_message": "Thanks. You are on the list.",
+            "fields": [
+             {
+              "type": "email",
+              "label": "Email address",
+              "name": "email",
+              "placeholder": "you@example.com",
+              "required": true,
+              "width": "100"
+             }
+            ]
+           },
+           "children": [],
+           "id": "e7"
+          }
+         ],
+         "id": "e6"
+        }
+       ],
+       "id": "e2"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ }
+]

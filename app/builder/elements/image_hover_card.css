@@ -1,0 +1,20 @@
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+width: {{ unit(design.size.width) }};
+}
+%%SELECTOR%% .c4-izmir {
+{% if design.effects %}
+--transition-duration: {{ unit(design.effects.transition_duration, 'ms') }};
+--border-width: {{ unit(design.effects.border_width) }};
+--border-color: {{ color(design.effects.border_color) }};
+{% endif %}
+{% if design.overlay %}
+--image-opacity: {{ design.overlay.opacity }};
+{% endif %}
+}
+%%SELECTOR%% figure {
+{% if design.overlay %}{{ macros.backgroundColor(design.overlay.overlay_color) }}{% endif %}
+}
+%%SELECTOR%% figcaption .hw-imagehover__title {
+{{ macros.typography(design.typography) }}
+}

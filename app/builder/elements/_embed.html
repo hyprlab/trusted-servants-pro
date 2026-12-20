@@ -1,0 +1,10 @@
+{#- Third-party embeds (Facebook, Twitter, Instagram): the box the builder's
+    canvas shows in an embed's place until the network's script has drawn
+    it (static/site/components/social_embeds.js hides it then). Import it
+    with the template's names: {% import "_embed.html" as e with context %}. -#}
+
+{% macro placeholder(name, detail) %}
+{%- if ctx.builder -%}
+<div class="hw-embed-placeholder" aria-hidden="true"><strong class="hw-embed-placeholder__name">{{ name }}</strong><span class="hw-embed-placeholder__detail">{{ detail if detail else 'Shows here once the network’s script loads.' }}</span></div>
+{%- endif -%}
+{% endmacro %}

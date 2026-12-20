@@ -1,0 +1,6 @@
+{% import "_embed.html" as e with context %}
+{%- set t = content.tweet if content.tweet else {} -%}
+<div {{ attrs() }} data-hw-sdk="twitter" data-twitter-embed="tweet" data-conversation="{{ 'none' if t.hide_conversation else 'all' }}" data-cards="{{ 'hidden' if t.hide_media else 'visible' }}" data-theme="{{ 'dark' if design.style.theme == 'dark' else 'light' }}" data-url="{{ t.tweet_url or 'https://twitter.com/NASA/status/1488994801584414721' }}">
+<div class="hw-twitter-embed"></div>
+{{ e.placeholder('Twitter Embed Tweet') }}
+</div>

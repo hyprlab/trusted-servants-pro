@@ -1,0 +1,39 @@
+{% set c = content.content %}
+%%SELECTOR%% {
+width: {{ unit(design.image.width) }};
+height: {{ unit(design.image.height) }};
+{% if design.image and not empty(design.image.duration) %}
+--hw-scrolling-image-duration: {{ unit(design.image.duration, 'ms') }};
+{% endif %}
+{{ macros.borders(design.image.borders) }}
+{% if c.image and c.image.url %}
+background-image: url("{{ c.image.url }}");
+{% endif %}
+{{ macros.spacing_margin_y(design.spacing) }}
+}
+{% if c.icon and (c.icon.svg or c.icon.url) %}
+%%SELECTOR%% .hw-scrolling-image__icon {
+font-size: {{ unit(design.icon.size) }};
+color: {{ color(design.icon.color) }};
+}
+%%SELECTOR%%:hover .hw-scrolling-image__icon {
+{% if design.icon and not empty(design.icon.hover_offset) %}
+transform: translateY({{ unit(design.icon.hover_offset) }});
+{% endif %}
+}
+{% endif %}
+{% if c.caption %}
+%%SELECTOR%% .hw-scrolling-image__caption-wrap {
+align-content: {{ design.caption.position }};
+}
+%%SELECTOR%% .hw-scrolling-image__caption {
+{{ macros.spacing_all(design.caption.spacing) }}
+{{ macros.backgroundColor(design.caption.background) }}
+{% if design.caption.full_width %}
+width: 100%;
+{% endif %}
+}
+%%SELECTOR%% .hw-scrolling-image__caption span {
+{{ macros.typography(design.caption.typography) }}
+}
+{% endif %}

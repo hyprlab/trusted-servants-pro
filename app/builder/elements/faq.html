@@ -1,0 +1,32 @@
+{% import "_macros.html" as m with context %}
+{% import "_accordion.html" as a with context %}
+{%- set s = content.settings or {} -%}
+{#- "items" is Breakdance's key, and a dict's method in Jinja: read it by name. -#}
+{%- set qs = s['items'] if 'items' in s else [] -%}
+{%- set it = design.item or {} -%}
+{%- set ico = it.icon or {} -%}
+{%- set has_icon = ico.icon and (ico.icon.svg or ico.icon.url) -%}
+{%- set has_active = ico.active_icon and (ico.active_icon.svg or ico.active_icon.url) -%}
+{%- set tag = design.typography.title_tag if (design.typography and design.typography.title_tag in ['h1', 'h2', 'h3', 'h4', 'h5', 'h6']) else 'h3' -%}
+<div {{ attrs() }}{% if s.accordion %} data-accordion{% endif %}{% if s.first_tab_opened %} data-open-first{% endif %}>
+{%- for item in qs %}
+<div class="hw-faq__item">
+<{{ tag }} class="hw-faq__title-tag"><button type="button" id="hw-faq-{{ el.cls }}-button-{{ loop.index }}" aria-expanded="false" aria-controls="hw-faq-{{ el.cls }}-{{ loop.index }}" class="hw-faq__question js-faq-item"><span class="hw-faq__title">{{ item.question }}</span>
+{%- if not has_icon and not has_active -%}
+<div aria-hidden="true" class="hw-faq__icon hw-faq__icon--rotate"><svg fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 12"><path d="M0 1.5 1.5 0l6 6-6 6L0 10.5 4.5 6Z"/></svg></div>
+{%- elif has_icon and not has_active -%}
+<div aria-hidden="true" class="hw-faq__icon hw-faq__icon--rotate">{{ icon(ico.icon) }}</div>
+{%- elif has_icon and has_active -%}
+<div aria-hidden="true" class="hw-faq__icon hw-faq__icon--inactive">{{ icon(ico.icon) }}</div><div aria-hidden="true" class="hw-faq__icon hw-faq__icon--active">{{ icon(ico.active_icon) }}</div>
+{%- endif -%}
+</button></{{ tag }}>
+<div role="region" aria-labelledby="hw-faq-{{ el.cls }}-button-{{ loop.index }}" id="hw-faq-{{ el.cls }}-{{ loop.index }}" class="hw-faq__answer"><div class="hw-faq__answer-content"><div class="hw-prose">{{ rich(item.answer) }}</div>
+{%- if item.button and item.button.text %}{{ m.button(item.button.text, item.button.link, 'hw-faq__btn', it.button) }}{% endif -%}
+</div></div>
+</div>
+{%- endfor %}
+{%- if ctx.builder and not qs|length %}<div class="hw-placeholder">Add questions in the Items list.</div>{% endif -%}
+{%- if s.faq_schema and qs|length and not ctx.builder %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{% for item in qs %}{{ a.faqQuestion(item.question, item.answer) }}{% if not loop.last %},{% endif %}{% endfor %}]}</script>
+{%- endif %}
+</div>

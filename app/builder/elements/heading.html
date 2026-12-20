@@ -1,0 +1,8 @@
+{#- Breakdance's heading: the text in its tag. A link is kept from headings made before.
+    In TS Pro the site theme styles it as it styled the Heading block (block-heading), and it
+    carries the anchor the wiki sidebar links to (ctx.anchor) unless Settings gives an ID. -#}
+{%- set c = content.content -%}
+{%- set tag = c.tags if c.tags in ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span'] else 'h2' -%}
+{%- set href = link(c.link) -%}
+{%- set own_id = settings.advanced and settings.advanced.id and settings.advanced.id|trim -%}
+<{{ tag }} {{ attrs('block block-heading') }}{% if ctx.anchor and not own_id %} id="{{ ctx.anchor }}"{% endif %}>{% if href %}<a{{ link_attrs(c.link) }}>{{ rich(c.text) }}</a>{% else %}{{ rich(c.text) }}{% endif %}</{{ tag }}>

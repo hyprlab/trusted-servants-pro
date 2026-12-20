@@ -1,0 +1,236 @@
+{#- Users: the yellow save bar for the rows' and the Public Information
+   Chair's changes. -#}
+<script>
+(function initUsersSaveBar(){
+  // Per-row + PIC save bar. Drops the per-row Save button and
+  // surfaces the same yellow bar pattern the rest of Settings uses
+  // when any tracked input changes — including the per-user
+  // Self-reset toggle (which used to auto-post on click; it now
+  // queues a deferred POST that fires when Save is clicked alongside
+  // the dirty form data).
+  const bar = document.getElementById('users-save-bar');
+  const btn = document.getElementById('users-save-bar-btn');
+  const msg = document.getElementById('users-save-bar-msg');
+  if (!bar || !btn || !msg) return;
+
+  // Two parallel dirty sets. ``dirtyForms`` holds the row + PIC
+  // forms; ``dirtyToggles`` maps uid → desired allowed state for the
+  // standalone Self-reset toggles. The save click drains both in one
+  // batch.
+  const dirtyForms = new Set();
+  const dirtyToggles = new Map();
+  const dirtyMfaToggles = new Map();
+  const csrf = "{{ csrf_token() }}";
+  const toggleBaseUrl = "{{ url_for('auth.users_set_reset_allowed', uid=0) }}";
+  const mfaToggleBaseUrl = "{{ url_for('auth.users_set_mfa', uid=0) }}";
+
+  function rowEl(form){
+    return form.closest('[data-user-row]') || form;
+  }
+
+  function rowByUid(uid){
+    return document.querySelector('[data-user-row="' + uid + '"]');
+  }
+
+  function dirtyCount(){
+    return dirtyForms.size + dirtyToggles.size + dirtyMfaToggles.size;
+  }
+
+  function updateMsg(){
+    const n = dirtyCount();
+    if (n === 0) { msg.textContent = 'Unsaved changes'; return; }
+    msg.textContent = n === 1
+      ? 'Unsaved changes'
+      : 'Unsaved changes (' + n + ' pending)';
+  }
+
+  // Inside Settings the sidebar's save bar shows these changes and saves
+  // them (saveAll); this page's own bar is only for the page on its own.
+  // (Looked up when used: admin/controls.js, which defines it, loads after this.)
+  const NO_PANE = { attached: false, dirty() {} };
+  const pane = { get attached(){ return (window.tspSettingsPane || NO_PANE).attached; },
+                 dirty(...a){ (window.tspSettingsPane || NO_PANE).dirty(...a); } };
+  function show(){
+    pane.dirty('users', dirtyCount() > 0, saveAll);
+    if (pane.attached) return;
+    bar.hidden = false;
+    bar.classList.remove('is-leaving');
+    btn.disabled = false;
+    btn.textContent = 'Save';
+    updateMsg();
+  }
+
+  function hideAfterSave(){
+    msg.textContent = 'Saved';
+    bar.classList.add('is-leaving');
+    setTimeout(() => {
+      bar.hidden = true;
+      bar.classList.remove('is-leaving');
+      bar.style.width = '';
+      dirtyForms.clear();
+      dirtyToggles.clear();
+      dirtyMfaToggles.clear();
+      document.querySelectorAll('[data-user-row].is-dirty').forEach(el =>
+        el.classList.remove('is-dirty'));
+      document.querySelectorAll('form[data-savebar-row].is-dirty').forEach(el =>
+        el.classList.remove('is-dirty'));
+    }, 320);
+  }
+
+  function markFormDirty(form){
+    dirtyForms.add(form);
+    const r = rowEl(form);
+    r.classList.add('is-dirty');
+    if (form !== r) form.classList.add('is-dirty');
+    show();
+  }
+
+  // Field changes inside row + PIC forms.
+  document.querySelectorAll('form[data-savebar-row]').forEach(f => {
+    const onChange = () => markFormDirty(f);
+    f.addEventListener('input', onChange);
+    f.addEventListener('change', onChange);
+  });
+
+  // Self-reset toggle changes — queued, NOT auto-posted.
+  document.querySelectorAll('.js-reset-allow-toggle').forEach(input => {
+    const initial = input.checked;
+    input.addEventListener('change', () => {
+      const uid = input.dataset.uid;
+      if (input.checked === initial) {
+        // Toggled back to the persisted state — drop from dirty set.
+        dirtyToggles.delete(uid);
+      } else {
+        dirtyToggles.set(uid, input.checked);
+      }
+      const r = rowByUid(uid);
+      if (r) {
+        if (dirtyToggles.has(uid)) r.classList.add('is-dirty');
+        // Don't strip is-dirty just because the toggle reset — the
+        // form might still be dirty. Re-evaluate.
+        else if (![...dirtyForms].some(fm => rowEl(fm) === r)) {
+          r.classList.remove('is-dirty');
+        }
+      }
+      if (dirtyCount()) show();
+      else { bar.hidden = true; bar.classList.remove('is-leaving'); pane.dirty('users', false); }
+    });
+  });
+
+  // Two-factor toggle changes — queued, NOT auto-posted (same model as
+  // the self-reset toggle above).
+  document.querySelectorAll('.js-mfa-toggle').forEach(input => {
+    const initial = input.checked;
+    input.addEventListener('change', () => {
+      const uid = input.dataset.uid;
+      if (input.checked === initial) dirtyMfaToggles.delete(uid);
+      else dirtyMfaToggles.set(uid, input.checked);
+      const r = rowByUid(uid);
+      if (r) {
+        if (dirtyMfaToggles.has(uid)) r.classList.add('is-dirty');
+        else if (!dirtyToggles.has(uid) && ![...dirtyForms].some(fm => rowEl(fm) === r)) {
+          r.classList.remove('is-dirty');
+        }
+      }
+      if (dirtyCount()) show();
+      else { bar.hidden = true; bar.classList.remove('is-leaving'); pane.dirty('users', false); }
+    });
+  });
+
+  // Hide the lone leftover per-form Save button on the PIC form so
+  // the bar is the only commit path. (Per-row Save buttons were
+  // already removed in the template.)
+  document.querySelectorAll('form[data-savebar-row] .form-actions').forEach(el => {
+    el.style.display = 'none';
+  });
+
+  async function submitForm(form){
+    const fd = new FormData(form);
+    if (!fd.has('embed')) fd.append('embed', '1');
+    const r = await fetch(form.action, {
+      method: form.method || 'POST',
+      body: fd,
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'fetch' },
+    });
+    if (!r.ok && r.status >= 400 && r.status !== 302 && r.status !== 303) {
+      throw new Error('save failed: ' + r.status);
+    }
+  }
+
+  async function submitToggle(uid, allowed){
+    const url = toggleBaseUrl.replace(/\/0\/reset-allowed$/, '/' + uid + '/reset-allowed');
+    const fd = new FormData();
+    fd.append('csrf_token', csrf);
+    fd.append('allowed', allowed ? '1' : '0');
+    const r = await fetch(url, {
+      method: 'POST', body: fd, credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'fetch' },
+    });
+    if (!r.ok) throw new Error('toggle failed: ' + r.status);
+  }
+
+  async function submitMfaToggle(uid, required){
+    const url = mfaToggleBaseUrl.replace(/\/0\/mfa$/, '/' + uid + '/mfa');
+    const fd = new FormData();
+    fd.append('csrf_token', csrf);
+    fd.append('required', required ? '1' : '0');
+    const r = await fetch(url, {
+      method: 'POST', body: fd, credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'fetch' },
+    });
+    if (!r.ok) throw new Error('mfa toggle failed: ' + r.status);
+  }
+
+  // Saves every pending change; resolves with the number that failed.
+  // Inside Settings the sidebar's bar calls it (and needs it to throw on
+  // a failure); after a clean save the page reloads to show the saved
+  // values.
+  async function saveEach(){
+    const forms = [...dirtyForms];
+    const toggles = [...dirtyToggles.entries()];
+    const mfaToggles = [...dirtyMfaToggles.entries()];
+    let failed = 0;
+    for (const f of forms) {
+      try { await submitForm(f); dirtyForms.delete(f); } catch (_) { failed += 1; }
+    }
+    for (const [uid, allowed] of toggles) {
+      try { await submitToggle(uid, allowed); dirtyToggles.delete(uid); } catch (_) { failed += 1; }
+    }
+    for (const [uid, required] of mfaToggles) {
+      try { await submitMfaToggle(uid, required); dirtyMfaToggles.delete(uid); } catch (_) { failed += 1; }
+    }
+    return failed;
+  }
+  async function saveAll(){
+    const failed = await saveEach();
+    if (failed) throw new Error(failed + ' change(s) not saved');
+    setTimeout(() => window.location.reload(), 400);
+  }
+
+  btn.addEventListener('click', async () => {
+    if (!dirtyCount()) { bar.hidden = true; return; }
+    bar.style.width = bar.offsetWidth + 'px';
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    msg.textContent = 'Saving…';
+    const total = dirtyCount();
+    const failed = await saveEach();
+    if (!failed) {
+      hideAfterSave();
+      // Reload the iframe so server-side flashes + normalised values
+      // (role label, phone trim, etc.) re-render. The reload also
+      // refreshes the toggles' "initial" state to the new persisted
+      // values.
+      setTimeout(() => window.location.reload(), 250);
+    } else {
+      btn.disabled = false;
+      btn.textContent = 'Save';
+      msg.textContent = failed === total
+        ? 'Save failed — try again'
+        : 'Some changes failed — try again';
+      bar.style.width = '';
+    }
+  });
+})();
+</script>

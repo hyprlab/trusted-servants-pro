@@ -19,11 +19,7 @@ def _hex_to_rgb(h):
 
 
 def _rgb_to_hex(r, g, b):
-    return "#{:02x}{:02x}{:02x}".format(
-        max(0, min(255, int(round(r)))),
-        max(0, min(255, int(round(g)))),
-        max(0, min(255, int(round(b)))),
-    )
+    return f"#{max(0, min(255, int(round(r)))):02x}{max(0, min(255, int(round(g)))):02x}{max(0, min(255, int(round(b)))):02x}"
 
 
 def _rgb_to_hsl(r, g, b):
@@ -47,6 +43,7 @@ def _hsl_to_rgb(h, s, l):
     if s == 0:
         r = g = b = l
     else:
+
         def hue2rgb(p, q, t):
             if t < 0:
                 t += 1
@@ -59,6 +56,7 @@ def _hsl_to_rgb(h, s, l):
             if t < 2 / 3:
                 return p + (q - p) * (2 / 3 - t) * 6
             return p
+
         q = l * (1 + s) if l < 0.5 else l + s - l * s
         p = 2 * l - q
         r = hue2rgb(p, q, h + 1 / 3)
@@ -68,6 +66,7 @@ def _hsl_to_rgb(h, s, l):
 
 
 import re as _re
+
 
 def slugify(text):
     """Lowercase, replace any run of non-alphanumerics with a single hyphen,

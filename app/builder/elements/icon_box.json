@@ -1,0 +1,350 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "icon",
+      "label": "Icon",
+      "type": "icon",
+      "layout": "vertical"
+     },
+     {
+      "key": "rotate",
+      "label": "Rotate",
+      "type": "number",
+      "layout": "inline",
+      "min": 0,
+      "max": 360,
+      "step": 1
+     },
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "text",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "text",
+      "label": "Text",
+      "type": "text",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "button",
+      "label": "Button",
+      "type": "section",
+      "ui": "popout",
+      "layout": "vertical",
+      "preset": "AtomV1ButtonContent"
+     },
+     {
+      "key": "title_tag",
+      "label": "Title Tag",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "h1",
+        "label": "h1"
+       },
+       {
+        "value": "h2",
+        "label": "h2"
+       },
+       {
+        "value": "h3",
+        "label": "h3"
+       },
+       {
+        "value": "h4",
+        "label": "h4"
+       },
+       {
+        "value": "h5",
+        "label": "h5"
+       },
+       {
+        "value": "h6",
+        "label": "h6"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "container",
+    "label": "Container",
+    "type": "section",
+    "children": [
+     {
+      "key": "alignment",
+      "label": "Alignment",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "responsive": true,
+      "options": [
+       {
+        "value": "left",
+        "label": "Left"
+       },
+       {
+        "value": "center",
+        "label": "Center"
+       },
+       {
+        "value": "right",
+        "label": "Right"
+       }
+      ]
+     },
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "height",
+      "label": "Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline",
+      "gradient": true
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "spacing",
+      "layout": "vertical",
+      "responsive": true
+     }
+    ]
+   },
+   {
+    "key": "icon",
+    "label": "Icon",
+    "type": "section",
+    "children": [
+     {
+      "key": "style",
+      "label": "Style",
+      "type": "section",
+      "ui": "popout",
+      "preset": "AtomV1IconDesign"
+     },
+     {
+      "key": "position",
+      "label": "Position",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "top",
+        "label": "Top"
+       },
+       {
+        "value": "left",
+        "label": "Left"
+       },
+       {
+        "value": "right",
+        "label": "Right"
+       }
+      ]
+     },
+     {
+      "key": "top_at",
+      "label": "Top At",
+      "type": "breakpoint",
+      "layout": "inline",
+      "if": {
+       "path": "design.icon.position",
+       "op": "in",
+       "value": [
+        "left",
+        "right"
+       ]
+      }
+     },
+     {
+      "key": "vertical_alignment",
+      "label": "Vertical Alignment",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "if": {
+       "path": "design.icon.position",
+       "op": "in",
+       "value": [
+        "left",
+        "right"
+       ]
+      },
+      "options": [
+       {
+        "value": "top",
+        "label": "Top"
+       },
+       {
+        "value": "middle",
+        "label": "Middle"
+       },
+       {
+        "value": "bottom",
+        "label": "Bottom"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "children": [
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "text",
+      "label": "Text",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     }
+    ]
+   },
+   {
+    "key": "button",
+    "label": "Button",
+    "type": "section",
+    "ui": "popout",
+    "preset": "AtomV1ButtonDesign"
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "after_icon",
+      "label": "After Icon",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "below_title",
+      "label": "Below Title",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "above_button",
+      "label": "Above Button",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "container",
+      "label": "Container",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_margin_y"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "design": {
+   "container": {
+    "width": {
+     "@base": "500px"
+    },
+    "background": "#FFFFFFFF",
+    "borders": {
+     "radius": {
+      "@base": {
+       "all": "4px"
+      }
+     },
+     "shadow": {
+      "@base": [
+       {
+        "x": "0px",
+        "y": "0px",
+        "blur": "40px",
+        "spread": "0px",
+        "color": "#00000021"
+       }
+      ]
+     }
+    },
+    "alignment": {
+     "@base": "left"
+    }
+   },
+   "icon": {
+    "style": {
+     "style": "outline",
+     "padding": {
+      "@base": "18px"
+     },
+     "outline_width": {
+      "@base": "3px"
+     },
+     "corners": "custom",
+     "radius": "4px",
+     "size": {
+      "@base": "25px"
+     }
+    }
+   }
+  },
+  "content": {
+   "content": {
+    "title": "Performant & Powerful",
+    "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc in justo imperdiet, convallis velit ac, malesuada enim. Etiam vitae tempus enim. Cras hendrerit efficitur eros.",
+    "button": {
+     "text": "Learn More"
+    },
+    "icon": {
+     "svg": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>",
+     "kind": "stroke",
+     "name": "lucide:lightbulb"
+    },
+    "rotate": 0
+   }
+  }
+ }
+}

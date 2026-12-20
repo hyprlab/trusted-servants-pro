@@ -1,0 +1,163 @@
+{#- The Settings modal: its section list, its head, the Appearance and
+   About panes and the small ones, and an include for each larger pane. -#}
+{# Settings modal #}
+<div class="modal modal-lg" id="settings-modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    {# Sidebar navigation. On phones the nav and the panes are two
+       screens: the nav is the list, picking a section slides to its
+       pane, and the back button returns (admin/settings-dialog.js toggles
+       .settings-show-pane on the modal). #}
+    {% set _settings_nav = [
+      ('Account', [
+        ('appearance', 'Appearance', 'sun', True),
+        ('your-access', 'Your Access', 'key', True),
+        ('signature', 'Reply Signature', 'pencil', False),
+      ]),
+      ('Administration', [
+        ('users', 'Users', 'users', False),
+        ('locations', 'Global', 'globe', False),
+        ('branding', 'Branding', 'image', False),
+        ('login-screen', 'Login Screen', 'sparkles', False),
+        ('sidebar', 'Sidebar', 'panel-left', False),
+        ('modules', 'Modules', 'puzzle', False),
+        ('email', 'Domain / Email', 'mail', False),
+        ('timezone', 'Timezone', 'clock', False),
+        ('alert', 'Alert Bar', 'megaphone', False),
+        ('security', 'Security', 'shield', False),
+        ('data', 'Data', 'database', False),
+      ]),
+      ('', [
+        ('about', 'About', 'info', True),
+        ('help', 'Need help?', 'help-circle', True),
+      ]),
+    ] %}
+    <nav class="settings-nav" aria-label="Settings sections">
+      <div class="settings-nav-head">
+        <h2 id="settings-modal-title">Settings</h2>
+        <button type="button" class="icon-btn settings-nav-close" data-close aria-label="Close">{{ icon('x') }}</button>
+      </div>
+      <div class="settings-tabs" role="tablist" aria-orientation="vertical">
+        {% for group, items in _settings_nav %}
+        {% set _visible = items if current_user.is_admin() else items | selectattr(3) | list %}
+        {% if _visible %}
+        {% if group %}<div class="settings-nav-group" role="presentation">{{ group }}</div>{% else %}<div class="settings-nav-sep" role="presentation"></div>{% endif %}
+        {% for key, label, ic, _everyone in _visible %}
+        {% if key == 'help' %}
+        {# Not a pane: opens the Need help? dialog over Settings. #}
+        <button type="button" class="settings-tab" data-open-modal="pic-help-modal">
+        {% else %}
+        <button type="button" class="settings-tab{% if key == 'appearance' %} active{% endif %}" data-tab="{{ key }}" role="tab" aria-selected="{{ 'true' if key == 'appearance' else 'false' }}">
+        {% endif %}
+          <span class="settings-tab-icon" aria-hidden="true">{{ icon(ic) }}</span>
+          <span class="settings-tab-label">{{ label }}</span>
+          <span class="settings-tab-chev" aria-hidden="true">{{ icon('chevron-right') }}</span>
+        </button>
+        {% endfor %}
+        {% endif %}
+        {% endfor %}
+      </div>
+      {# Yellow save bar, at the foot of the section list: shown while any
+         pane has unsaved changes (the panes in iframes report theirs);
+         Save commits them all in the background. On a phone admin/settings-dialog.js moves
+         it to the foot of the open pane. #}
+      <div class="fe-save-bar settings-save-bar" id="settings-save-bar" hidden>
+        <span class="fe-save-bar-msg">Unsaved changes</span>
+        <button type="button" class="btn fe-save-bar-btn" id="settings-save-bar-btn">Save</button>
+      </div>
+    </nav>
+    <div class="settings-main">
+    <div class="modal-head settings-main-head">
+      <button type="button" class="icon-btn settings-back" aria-label="Back to settings">{{ icon('arrow-left') }}</button>
+      <h2 class="settings-pane-title">Appearance</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button>
+    </div>
+    <div class="settings-body">
+      <div class="settings-pane active" data-pane="appearance">
+
+        {# ── Light or dark (everyone, saved to their account) ─────── #}
+        <section class="card data-card">
+          <div class="data-card-head">
+            {{ icon('sun') }}
+            <span>Appearance {% call chip('Appearance') %}How TS Pro admin looks for your account, on any device you sign in from. Follow system matches your device's light or dark setting and switches with it. The sun and moon button in the sidebar's account card switches between light and dark.{% endcall %}</span>
+          </div>
+          <div class="ds-seg-btns theme-mode" role="radiogroup" aria-label="Light or dark">
+            <button type="button" role="radio" aria-checked="false" data-theme-pref-value="system">{{ icon('monitor') }}Follow system</button>
+            <button type="button" role="radio" aria-checked="false" data-theme-pref-value="light">{{ icon('sun') }}Light</button>
+            <button type="button" role="radio" aria-checked="false" data-theme-pref-value="dark">{{ icon('moon') }}Dark</button>
+          </div>
+        </section>
+      </div>
+      {% if current_user.is_admin() %}
+      {% include "base/_settings_branding.html" %}
+      {% include "base/_settings_login_screen.html" %}
+      {% endif %}
+      {% include "base/_settings_your_access.html" %}
+      {% if current_user.is_admin() %}
+      <div class="settings-pane" data-pane="users">
+        <iframe class="settings-frame" data-src="{{ url_for('auth.users') }}?embed=1"></iframe>
+      </div>
+      <div class="settings-pane" data-pane="locations">
+        <iframe class="settings-frame" data-src="{{ url_for('main.locations') }}?embed=1"></iframe>
+      </div>
+      {% include "base/_settings_sidebar.html" %}
+      {% include "base/_settings_modules.html" %}
+      {% include "base/_settings_email.html" %}
+      {% if current_user.is_admin() %}
+      <div class="settings-pane" data-pane="signature">
+        <section class="card data-card">
+          <div class="data-card-head">
+            {{ icon('pencil') }}
+            <span>Reply Signature {% call chip('Reply Signature') %}Yours alone: it fills in under your replies to Contact Form messages, where you can still change it before sending.{% endcall %}</span>
+          </div>
+          <form class="form" method="post" action="{{ url_for('main.reply_signature_save') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>Signature
+              <textarea name="reply_signature" rows="5" maxlength="2000"
+                        placeholder="{{ current_user.name or 'Your name' }}&#10;Public Information Chair">{{ current_user.reply_signature or '' }}</textarea>
+            </label>
+            <div class="data-card-actions"><button class="btn btn-primary">Save Signature</button></div>
+          </form>
+        </section>
+      </div>
+      {% endif %}
+
+      {% include "base/_settings_timezone.html" %}
+      {% include "base/_settings_alert.html" %}
+      {% include "base/_settings_security.html" %}
+      <div class="settings-pane" data-pane="data">
+
+        {% include "base/_settings_data_archive.html" %}
+
+        {% include "base/_settings_data_frontend.html" %}
+
+        {% include "base/_settings_data_backups.html" %}
+
+      </div>
+{% endif %}
+      <div class="settings-pane" data-pane="about">
+        <div class="about-pane">
+          <img class="about-logo" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
+          <p class="about-name">Trusted Servants Pro</p>
+          <p>Version {{ app_version }}</p>
+          <p>Free software under the
+            <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a>.
+            Built by <a href="https://hyprlab.co" target="_blank" rel="noopener">Hyprlab</a>.</p>
+          {% if current_user.is_admin() %}
+          <div class="about-row">
+            <button type="button" class="btn" id="update-check" data-url="{{ url_for('main.api_updates') }}">Check for updates</button>
+            <p id="update-status" role="status"></p>
+          </div>
+          <p id="update-how" hidden>Installs made with install.sh update themselves within a day. To update now, run <code>docker compose pull &amp;&amp; docker compose up -d</code> on the server.</p>
+          {% endif %}
+          <div class="about-row">
+            <a class="btn" href="{{ app_links.RELEASES_URL }}" target="_blank" rel="noopener">What's new in {{ app_version }}</a>
+            <a class="btn" href="{{ app_links.SOURCE_URL }}" target="_blank" rel="noopener">Source code</a>
+            <a class="btn" href="{{ app_links.ISSUES_URL }}" target="_blank" rel="noopener">Report an issue</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>

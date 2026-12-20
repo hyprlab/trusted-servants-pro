@@ -1,0 +1,273 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "label",
+    "label": "Label",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "label_left",
+      "label": "Label Left",
+      "type": "text",
+      "layout": "vertical"
+     },
+     {
+      "key": "label_right",
+      "label": "Label Right",
+      "type": "text",
+      "layout": "vertical"
+     },
+     {
+      "key": "add_content",
+      "label": "Add Content",
+      "type": "add_children",
+      "layout": "vertical",
+      "children_types": [
+       "content_toggle_panel"
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "layout",
+    "label": "Layout",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "fade_content",
+      "label": "Fade Content",
+      "type": "toggle",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "switch",
+    "label": "Switch",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 30,
+      "max": 300,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "height",
+      "label": "Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 1,
+      "max": 80,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "radius",
+      "label": "Radius",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "toggle",
+      "label": "Toggle",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "size",
+        "label": "Size",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true,
+        "min": 5,
+        "max": 100,
+        "step": 1,
+        "units": [
+         "px"
+        ],
+        "default_unit": "px"
+       },
+       {
+        "key": "radius",
+        "label": "Radius",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "units": [
+         "px"
+        ],
+        "default_unit": "px"
+       },
+       {
+        "key": "inactive",
+        "label": "Inactive",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "active",
+        "label": "Active",
+        "type": "color",
+        "layout": "inline"
+       }
+      ]
+     },
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "inactive",
+        "label": "Inactive",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "active",
+        "label": "Active",
+        "type": "color",
+        "layout": "inline"
+       }
+      ]
+     },
+     {
+      "key": "vertical_at",
+      "label": "Vertical at",
+      "type": "breakpoint",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "label",
+    "label": "Label",
+    "type": "section",
+    "children": [
+     {
+      "key": "typography",
+      "label": "Typography",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography"
+     },
+     {
+      "key": "active_color",
+      "label": "Active Color",
+      "type": "color",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "below_toggle",
+      "label": "Below Toggle",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px",
+       "em",
+       "rem",
+       "custom"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "after_labels",
+      "label": "After Labels",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px",
+       "em",
+       "rem",
+       "custom"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "wrapper",
+      "label": "Wrapper",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_margin_y"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "label": {
+    "label_left": "Monthly",
+    "label_right": "Yearly"
+   }
+  }
+ }
+}

@@ -1,0 +1,3 @@
+{% import "_background.html" as bg with context %}
+{%- set tag = settings.advanced.tag or 'div' -%}
+<{{ tag }} {{ attrs() }}{{ bg.lazyAttr(design.background) }}>{{ bg.fancyBackgroundHtml(design.background) }}{{ children }}</{{ tag }}>

@@ -2,7 +2,7 @@
 {% from "_help_chip.html" import chip, hrow %}
 {% block title %}Watchtower · Visitors{% endblock %}
 {% block heading %}Watchtower{% endblock %}
-{% block heading_help %}Anonymous traffic to the public web frontend. Signed-in users are excluded — these are real visitors.{% endblock %}
+{% block heading_help %}{% include "watchtower/_heading_help.html" %}{% endblock %}
 {% block top_actions %}
 {% include "_metric_toggle.html" %}
 <form method="get" action="{{ url_for('main.watchtower_visitors') }}" class="wt-window-form">
@@ -379,7 +379,7 @@
 <script>
 // Hour-of-day bar heights renormalise to the active mode's max so the
 // tallest hour always reaches 100%. Hooks into the same metric-toggle
-// the shared app.js IIFE listens to.
+// the shared IIFE in admin/watchtower.js listens to.
 (function () {
   const strip = document.querySelector('.wt-hourly[data-hr-views-max]');
   if (!strip) return;

@@ -1,0 +1,151 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "php_code",
+      "label": "HTML Code",
+      "type": "code",
+      "layout": "vertical",
+      "lang": "html",
+      "help": "Added to the page as it is. Only paste code from sources you trust."
+     },
+     {
+      "key": "css_code",
+      "label": "CSS Code",
+      "type": "code",
+      "layout": "vertical",
+      "lang": "css",
+      "help": "%%SELECTOR%% stands for this element."
+     },
+     {
+      "key": "javascript_code",
+      "label": "JavaScript Code",
+      "type": "code",
+      "layout": "vertical",
+      "lang": "javascript",
+      "help": "Runs on the published page. Execute JavaScript runs it in the builder."
+     },
+     {
+      "key": "execute_javascript",
+      "label": "Execute JavaScript",
+      "type": "action_button",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "true",
+        "label": "Execute",
+        "icon": "CodeIcon"
+       }
+      ],
+      "button_text": "Execute"
+     },
+     {
+      "key": "disable_builder_label",
+      "label": "Disable Builder Label",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "builder_label",
+      "label": "Builder Label",
+      "type": "text",
+      "layout": "vertical",
+      "if": {
+       "path": "content.content.disable_builder_label",
+       "op": "unset"
+      }
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "wrapper",
+    "label": "Wrapper",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline",
+      "gradient": true
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_padding_all"
+     }
+    ]
+   },
+   {
+    "key": "layout",
+    "label": "Layout",
+    "type": "section",
+    "ui": "popout",
+    "if": [
+     [
+      {
+       "path": "design.layout",
+       "op": "set"
+      }
+     ]
+    ],
+    "preset": "simpleLayout"
+   },
+   {
+    "key": "layout_v2",
+    "label": "Layout",
+    "type": "section",
+    "ui": "popout",
+    "if": [
+     [
+      {
+       "path": "design.layout",
+       "op": "unset"
+      }
+     ]
+    ],
+    "preset": "LayoutV2"
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "ui": "popout",
+    "preset": "typography_with_align"
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {}
+}

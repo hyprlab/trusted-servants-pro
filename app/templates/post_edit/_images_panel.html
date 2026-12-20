@@ -1,0 +1,46 @@
+{#- Announcement / event editor, Images tab: the featured image and the
+   gallery. -#}
+        {# ── Images: the featured image and the gallery. The JS hooks
+           ([data-post-featured-image] / [data-post-gallery]) are
+           attribute-based, so the wrappers can move freely. #}
+        {%- set _gallery = (_p.gallery_filenames if _p else []) -%}
+        {%- set _gallery_count = _gallery|length -%}
+        <div class="st-panel" data-studio-panel="images" hidden>
+          <div class="ds-group st-group-body">
+            {{ featured_image_field(url_for('public.post_featured_image', pid=_p.id) if (_p and _p.featured_image_filename) else '') }}
+          </div>
+          <div class="ds-group st-group-body">
+            <div data-post-gallery data-gallery-max="6" data-gallery-count="{{ _gallery_count }}">
+              <h3 class="ds-group-title">{{ icon('folder') }}Gallery <span class="post-gallery-count" data-gallery-count-label>({{ _gallery_count }} / 6)</span> {% call chip('Gallery') %}Up to six images, shown in a grid with a lightbox on the public page.{% endcall %}</h3>
+              <ul class="post-gallery-grid" data-gallery-list>
+                {% if _p %}
+                  {% for fname in _gallery %}
+                  {% set _idx = loop.index0 %}
+                  <li class="post-gallery-tile" data-gallery-tile>
+                    <img src="{{ url_for('public.post_gallery_image', pid=_p.id, idx=_idx, thumb=240) }}"
+                         alt="Gallery image {{ _idx + 1 }}" loading="lazy">
+                    <input type="hidden" name="gallery_existing" value="{{ fname }}">
+                    <button type="button" class="btn btn-sm btn-danger post-gallery-remove"
+                            data-gallery-remove
+                            title="Remove from gallery">{{ icon('x') }}</button>
+                  </li>
+                  {% endfor %}
+                {% endif %}
+              </ul>
+              <div class="post-gallery-actions">
+                <label class="post-gallery-upload-label">
+                  <span class="field-label-row">Upload images {% call chip('Upload images') %}PNG, JPG, WebP, or GIF. Multi-select supported — pick several files at once, up to the 6-image limit.{% endcall %}</span>
+                  <input type="file" name="gallery_upload" multiple
+                         accept="image/png,image/jpeg,image/webp,image/gif"
+                         data-gallery-upload>
+                </label>
+                <button type="button" class="btn" data-post-gallery-picker>
+                  {{ icon('folder') }} Choose from File Browser
+                </button>
+              </div>
+              {# Media-ID hidden inputs populated by the File Browser picker —
+                 the JS appends one per picked item below. #}
+              <div data-gallery-picks hidden></div>
+            </div>
+          </div>
+        </div>

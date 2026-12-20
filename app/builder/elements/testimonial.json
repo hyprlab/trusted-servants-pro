@@ -1,0 +1,604 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "image",
+      "label": "Image",
+      "type": "media",
+      "layout": "vertical",
+      "dynamic": "image_url"
+     },
+     {
+      "key": "image_options",
+      "label": "Image Options",
+      "type": "section",
+      "ui": "popout",
+      "layout": "vertical",
+      "if": {
+       "path": "content.content.image",
+       "op": "set"
+      },
+      "children": [
+       {
+        "key": "size",
+        "label": "Size",
+        "type": "media_size",
+        "layout": "vertical",
+        "image_path": "content.content.image"
+       },
+       {
+        "key": "alt",
+        "label": "Alt",
+        "type": "text",
+        "layout": "vertical"
+       }
+      ]
+     },
+     {
+      "key": "stars",
+      "label": "Stars",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "one",
+        "label": "1"
+       },
+       {
+        "value": "two",
+        "label": "2"
+       },
+       {
+        "value": "three",
+        "label": "3"
+       },
+       {
+        "value": "four",
+        "label": "4"
+       },
+       {
+        "value": "five",
+        "label": "5"
+       }
+      ]
+     },
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "text",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "testimonial",
+      "label": "Testimonial",
+      "type": "text",
+      "layout": "vertical",
+      "multiline": true,
+      "dynamic": "string"
+     },
+     {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "occupation",
+      "label": "Occupation",
+      "type": "text",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "button",
+      "label": "Button",
+      "type": "section",
+      "ui": "popout",
+      "layout": "vertical",
+      "preset": "AtomV1ButtonContent"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "layout",
+    "label": "Layout",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 240,
+      "max": 1080,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "stack_vertically_at",
+      "label": "Stack Vertically at",
+      "type": "breakpoint",
+      "layout": "inline"
+     },
+     {
+      "key": "content_position",
+      "label": "Content Position",
+      "type": "buttonbar",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "left",
+        "label": "Left",
+        "icon": "AlignLeftIcon"
+       },
+       {
+        "value": "center",
+        "label": "Center",
+        "icon": "AlignCenterIcon"
+       },
+       {
+        "value": "right",
+        "label": "Right",
+        "icon": "AlignRightIcon"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "wrapper",
+    "label": "Wrapper",
+    "type": "section",
+    "children": [
+     {
+      "key": "boxed",
+      "label": "Boxed",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline",
+      "if": {
+       "path": "design.wrapper.boxed",
+       "op": "set"
+      },
+      "gradient": true
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_padding_all"
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     }
+    ]
+   },
+   {
+    "key": "image",
+    "label": "Image",
+    "type": "section",
+    "children": [
+     {
+      "key": "disable",
+      "label": "Disable",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "position",
+      "label": "Position",
+      "type": "buttonbar",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "left",
+        "label": "Left"
+       },
+       {
+        "value": "right",
+        "label": "Right"
+       }
+      ]
+     },
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 1000,
+      "step": 1,
+      "units": [
+       "px",
+       "%"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "height",
+      "label": "Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 1000,
+      "step": 1,
+      "units": [
+       "px",
+       "%"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     }
+    ]
+   },
+   {
+    "key": "quotes",
+    "label": "Quotes",
+    "type": "section",
+    "children": [
+     {
+      "key": "icon",
+      "label": "Icon",
+      "type": "icon",
+      "layout": "vertical"
+     },
+     {
+      "key": "color",
+      "label": "Color",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "size",
+      "label": "Size",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 256,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     }
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "children": [
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects_and_align"
+     },
+     {
+      "key": "testimonial",
+      "label": "Testimonial",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects_and_align"
+     },
+     {
+      "key": "name",
+      "label": "Name",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects_and_align"
+     },
+     {
+      "key": "occupation",
+      "label": "Occupation",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects_and_align"
+     }
+    ]
+   },
+   {
+    "key": "stars",
+    "label": "Stars",
+    "type": "section",
+    "children": [
+     {
+      "key": "position",
+      "label": "Position",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "0",
+        "label": "First"
+       },
+       {
+        "value": "1",
+        "label": "Second"
+       },
+       {
+        "value": "3",
+        "label": "Third"
+       },
+       {
+        "value": "5",
+        "label": "Fourth"
+       },
+       {
+        "value": "6",
+        "label": "Fifth"
+       }
+      ]
+     },
+     {
+      "key": "color",
+      "label": "Color",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "size",
+      "label": "Size",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px",
+       "%",
+       "em",
+       "rem",
+       "custom"
+      ],
+      "default_unit": "px"
+     }
+    ]
+   },
+   {
+    "key": "button",
+    "label": "Button",
+    "type": "section",
+    "ui": "popout",
+    "preset": "AtomV1ButtonDesign"
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "after_image",
+      "label": "After Image",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px",
+       "em",
+       "rem",
+       "custom"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "below_title",
+      "label": "Below Title",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px",
+       "em",
+       "rem",
+       "custom"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "below_testimonial",
+      "label": "Below Testimonial",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px",
+       "em",
+       "rem",
+       "custom"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "below_stars",
+      "label": "Below Stars",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px",
+       "em",
+       "rem",
+       "custom"
+      ]
+     },
+     {
+      "key": "below_name",
+      "label": "Below Name",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px",
+       "em",
+       "rem",
+       "custom"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "below_occupation",
+      "label": "Below Occupation",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px",
+       "em",
+       "rem",
+       "custom"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "wrapper",
+      "label": "Wrapper",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_margin_y"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "title": "Customer Opinion",
+    "name": "Anita Naylor",
+    "occupation": "Web Designer",
+    "stars": "five",
+    "testimonial": "We moved our whole site over in an afternoon. Editing pages is quick, and the site is faster than it has ever been."
+   }
+  },
+  "design": {
+   "wrapper": {
+    "boxed": true,
+    "background": "#FFFFFFFF",
+    "padding": {
+     "padding": {
+      "@base": {
+       "left": "40px",
+       "right": "40px",
+       "top": "40px",
+       "bottom": "40px"
+      }
+     }
+    },
+    "borders": {
+     "radius": "8px",
+     "shadow": [
+      {
+       "x": "0px",
+       "y": "12px",
+       "blur": "28px",
+       "spread": "0px",
+       "color": "#00000008"
+      },
+      {
+       "x": "0px",
+       "y": "32px",
+       "blur": "40px",
+       "spread": "0px",
+       "color": "#0000000A"
+      },
+      {
+       "x": "0px",
+       "y": "108px",
+       "blur": "80px",
+       "spread": "0px",
+       "color": "#00000008"
+      }
+     ]
+    }
+   },
+   "image": {
+    "position": "left",
+    "borders": {
+     "radius": "8px",
+     "shadow": [
+      {
+       "x": "0px",
+       "y": "12px",
+       "blur": "32px",
+       "spread": "0px",
+       "color": "#00000040"
+      }
+     ]
+    }
+   },
+   "quotes": {
+    "color": "#DEDEDEFF",
+    "icon": {
+     "name": "quote-filled",
+     "kind": "fill",
+     "svg": "<path d=\"M0.5 15C0.5 7.25 6 4.25 10.75 3.5V6.1C9.25 6.85 5 8.35 4.5 10.1A5 5 0 1 1 0.5 15ZM13.5 15C13.5 7.25 19 4.25 23.75 3.5V6.1C22.25 6.85 18 8.35 17.5 10.1A5 5 0 1 1 13.5 15Z\"/>"
+    }
+   },
+   "stars": {
+    "position": "3"
+   },
+   "typography": {
+    "testimonial": {
+     "typography": {
+      "size": "44px"
+     }
+    }
+   }
+  }
+ }
+}

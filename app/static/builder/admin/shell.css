@@ -1,0 +1,198 @@
+/* ————————————————————————————————————————————
+   The frame every admin page sits in: the shell's columns, the
+   sidebar and its account card, the side panel and the topbar.
+   ———————————————————————————————————————————— */
+
+/* ————— Shell layout ————— */
+/* The third column is a page's side panel, if it has one; closed, it takes
+   no room. Clipped sideways, so the panel waiting off the right edge never
+   makes the page scroll. */
+.shell { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr) auto; min-height: 100dvh; overflow-x: clip; }
+
+.sidebar {
+  position: sticky; top: 0; height: 100dvh;
+  display: flex; flex-direction: column;
+  background: var(--panel); border-right: 1px solid var(--line);
+  padding: 18px 14px 14px;
+  overflow: hidden;
+  --bar-gap: 14px;              /* from the items to the window's edge */
+}
+/* Head and foot are pinned; only the middle scrolls, so the wordmark and the
+   account row never scroll out of reach on a long list. */
+.sidebar-head { display: flex; align-items: center; justify-content: space-between; flex: none; padding: 0 8px 16px; }
+.sidebar-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  /* Room for the active item's bar, which sits outside the item; the
+     scroller would clip it otherwise. The items stay where they were. */
+  margin-left: -10px; padding-left: 10px; }
+.sidebar-close { display: none; }
+
+.nav-primary { display: flex; flex-direction: column; gap: 2px; }
+.navitem {
+  position: relative;
+  display: flex; align-items: center; gap: 11px;
+  padding: 8px 10px; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 500; color: var(--muted);
+  transition: background .15s, color .15s;
+}
+.navitem svg { width: 18px; height: 18px; }
+.navitem:hover { color: var(--ink); background: var(--hover); }
+.navitem.is-active { color: var(--ink); font-weight: 650; background: var(--selected); }
+/* The active item's marker, in the sidebar and the settings window alike: a
+   short rounded bar outside the item, centered in the gap between the item
+   and the edge (--bar-gap). It sits on whole pixels and is never transformed,
+   so it is drawn the same width in both places (a half pixel smears it wider). */
+.navitem.is-active::before, .settings-navitem.is-active::before {
+  content: ""; position: absolute; left: round(calc(var(--bar-gap, 14px) / -2 - 2px), 1px); top: 22%; bottom: 22%;
+  border-left: 4px solid var(--accent); border-radius: 4px;
+}
+.navitem .count { margin-left: auto; }
+/* Content has edits not yet published: a pencil, in the row's own grey. */
+.navitem .unpublished { margin-left: auto; display: grid; place-items: center; color: var(--muted); }
+.navitem .unpublished svg { width: 15px; height: 15px; }
+.navitem.is-active .unpublished { color: var(--ink); }
+/* Site status in the sidebar: a row that opens its dialog. */
+.navitem--button { width: 100%; text-align: left; }
+/* The site's editors, folded away while the site is off (shell.html). */
+.nav-site-off > summary { cursor: pointer; list-style: none; }
+.nav-site-off > summary::-webkit-details-marker { display: none; }
+.nav-site-off > summary svg { transition: transform .15s; }
+.nav-site-off[open] > summary svg { transform: rotate(90deg); }
+.nav-site-off > .nav-primary { margin-top: 2px; padding-left: 12px; }
+.status-chip--off { background: transparent; color: var(--faint); border-style: dashed; }
+.status-chip {
+  margin-left: auto; padding: 1px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; letter-spacing: .02em; white-space: nowrap;
+  background: var(--field); color: var(--muted); border: 1px solid var(--line);
+}
+.status-chip--published { background: rgb(46 194 126 / .14); color: #1a7f52; border-color: transparent; }
+.status-chip--maintenance { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+:root[data-theme="dark"] .status-chip--published { color: #7fe0b2; }
+.tile-label .status-chip { text-transform: none; letter-spacing: .02em; }
+
+.sidebar-label {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 22px 0 6px; padding: 0 10px;
+  font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--faint);
+}
+.sidebar-label-action { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; color: var(--faint); }
+.sidebar-label-action:hover { background: var(--tint); color: var(--ink); }
+.sidebar-label-action svg { width: 15px; height: 15px; }
+.sidelist { list-style: none; margin: 0; padding: 0; }
+.sideitem {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 10px; border-radius: var(--radius-sm);
+  font-size: 13.5px; color: var(--muted);
+  transition: background .15s, color .15s;
+}
+.sideitem:hover { color: var(--ink); background: var(--tint); }
+.sideitem.is-active { color: var(--ink); font-weight: 600; background: var(--tint); box-shadow: inset 3px 0 0 var(--accent); }
+.sideitem-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.sidelist-empty { padding: 10px; font-size: 13px; color: var(--faint); }
+.count {
+  font-size: 11px; font-weight: 650; color: var(--faint);
+  min-width: 20px; text-align: center; padding: 1px 6px; border-radius: 99px;
+}
+.count--accent { background: var(--accent); color: var(--accent-ink); }
+
+/* Who is signed in, and what is theirs to set: a card, as in Tiles, 8px from
+   the sidebar's edges. The name opens Account settings. */
+.sidebar-foot {
+  display: flex; align-items: center; flex: none;
+  margin: 8px -6px -6px; padding: 8px 6px 8px 9px;
+  border: 1px solid var(--line-strong); border-radius: 16px; background: var(--bg);
+}
+.sidebar-foot .iconbtn { width: 30px; height: 32px; }
+.user {
+  display: flex; align-items: center; flex: 1; min-width: 0;
+  text-align: left; padding: 3px; margin: -3px 2px -3px -3px; border-radius: 12px;
+  transition: background .12s;
+}
+.user:hover { background: var(--tint); }
+.user-meta { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 0 4px 0 9px; line-height: 1.3; }
+.user-name { font-size: 14px; font-weight: 700; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-email { font-size: 12.5px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px;
+  font-size: 16px; font-weight: 700; color: var(--ink); background: var(--plate);
+}
+
+.scrim { position: fixed; inset: 0; z-index: 40; background: var(--scrim); backdrop-filter: blur(2px); }
+
+/* ————— Side panel ————— */
+/* Where one thing on the page is edited. It stands beside the page, never
+   over it, so the row being changed stays in view: closed, it waits past the
+   right edge (a negative margin as wide as itself), and opening it slides it
+   in while the page narrows. Its bar is the topbar's height, so the two rules
+   run on as one line. */
+.side-panel {
+  --panel-w: min(440px, 40vw);
+  position: sticky; top: 0; align-self: start; z-index: 35;
+  width: var(--panel-w); height: 100dvh; margin-right: calc(var(--panel-w) * -1);
+  display: flex; flex-direction: column;
+  background: var(--surface); border-left: 1px solid var(--line);
+  visibility: hidden;
+  transition: margin-right .28s cubic-bezier(.2, .8, .3, 1), visibility 0s .28s;
+}
+.side-panel.is-open { margin-right: 0; visibility: visible; transition: margin-right .28s cubic-bezier(.2, .8, .3, 1); }
+.side-panel:focus { outline: none; }
+.side-panel__head {
+  display: flex; align-items: center; gap: 2px; flex: none;
+  height: var(--topbar-h); padding: 0 12px 0 20px; border-bottom: 1px solid var(--line);
+}
+.side-panel__title { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; color: var(--faint); }
+.side-panel__form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.side-panel__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 20px 28px; }
+.side-panel__foot {
+  display: flex; align-items: center; gap: 8px; flex: none;
+  padding: 12px 20px; border-top: 1px solid var(--line); background: var(--surface);
+}
+/* Fields in a panel: a label on one line, with anything about the field
+   (a state, a link) at its right end; then the control, 38 px high. */
+.side-panel .field-label {
+  display: flex; align-items: baseline; gap: 8px; min-height: 18px;
+  font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink);
+}
+.side-panel .field input:not([type="color"]), .side-panel .field select { height: 38px; padding: 0 11px; }
+.side-panel .field textarea { min-height: 112px; padding: 10px 11px; line-height: 1.55; }
+.side-panel .hint { font-size: 12.5px; color: var(--faint); }
+@media (prefers-reduced-motion: reduce) { .side-panel, .side-panel.is-open { transition: none; } }
+
+/* ————— Topbar ————— */
+.content { min-width: 0; }
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px clamp(16px, 3.5vw, 36px);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-menu { display: none; }
+.context-title {
+  font-size: 17px; font-weight: 750; letter-spacing: -0.02em;
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.title-chip {
+  display: inline-block; margin-left: 9px; padding: 2px 9px;
+  border-radius: 99px; background: var(--tint);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  font-size: 11.5px; font-weight: 700; letter-spacing: .03em;
+  color: var(--muted); vertical-align: 2px;
+}
+.topbar-actions { display: flex; align-items: center; gap: 6px; }
+
+.viewswitch {
+  display: flex; gap: 2px; padding: 3px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-sm);
+}
+.viewswitch-btn {
+  display: grid; place-items: center; width: 32px; height: 28px;
+  border-radius: 7px; color: var(--faint); transition: background .15s, color .15s;
+}
+.viewswitch-btn svg { width: 17px; height: 17px; stroke-width: 1.6; }
+.viewswitch-btn:hover { color: var(--ink); }
+.viewswitch-btn.is-active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
+
+html[data-theme="light"] .icon-sun { display: none; }
+html[data-theme="dark"] .icon-moon { display: none; }

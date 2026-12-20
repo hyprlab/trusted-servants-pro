@@ -15,8 +15,10 @@ Two icon sources are supported:
    works for anonymous visitors). Uploaded SVGs keep their original fills; no
    ``currentColor`` rewriting is done.
 """
+
 import json
 from pathlib import Path
+
 from markupsafe import Markup, escape
 
 _CATALOG_PATH = Path(__file__).resolve().parent / "static" / "vendor" / "lucide" / "icons.json"
@@ -25,7 +27,7 @@ _SVG_ATTRS = (
     # width/height are intrinsic fallbacks — without them, browsers
     # stretch an `<svg>` with no dimension attributes to fill its
     # container before the `.icon { width: 1em; height: 1em }` rule
-    # in app.css loads, producing a visible FOUC inside iframes. CSS
+    # in admin/06-shell.css loads, producing a visible FOUC inside iframes. CSS
     # still overrides these once the stylesheet is parsed.
     'width="24" height="24" '
     'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
@@ -52,6 +54,7 @@ _PATHS = _load_catalog()
 def _render_custom(name, extra_class):
     """Render a ``custom:<id>`` reference as an <img> tag. Called from icon()."""
     from .models import CustomIcon, db
+
     try:
         cid = int(name.split(":", 1)[1])
     except (ValueError, IndexError):

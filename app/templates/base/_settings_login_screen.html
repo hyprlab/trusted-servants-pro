@@ -1,0 +1,206 @@
+{#- Settings > Login Screen pane (admins): how the sign-in page looks. -#}
+      <div class="settings-pane" data-pane="login-screen">
+
+        {# ── Login Screen ────────────────────────────────────────── #}
+        {# The left half of the sign-in screen. app/login_bg.py resolves
+           the settings (shared with templates/_login_hero.html, which
+           paints the real thing) and js/login_appearance.js drives this
+           panel and its live preview. The controls reuse the dynamic-
+           background picker's pieces: its cards, fieldsets, sliders and
+           colour rows. #}
+        {% set lb = login_bg(site) %}
+        {% macro _la_color_row(name, value, label, removable=True) -%}
+        <div class="dynbg-modal-color-row" data-la-color-row>
+          <span class="dynbg-modal-color-label" data-la-color-label>{{ label }}</span>
+          <span class="dynbg-modal-color-controls">
+            <input type="color" name="{{ name }}" value="{{ value }}" data-dt-no-caption data-la-color>
+            <input type="text" value="{{ value }}" maxlength="7" spellcheck="false" autocomplete="off"
+                   pattern="^#[0-9a-fA-F]{6}$" aria-label="{{ label }} hex" data-la-hex>
+            {% if removable %}<button type="button" class="btn btn-sm dynbg-modal-color-clear" data-la-remove>Remove</button>{% endif %}
+          </span>
+        </div>
+        {%- endmacro %}
+        {% macro _la_colors(kind, name, colors) -%}
+        <div class="dynbg-modal-colors" data-la-colors="{{ kind }}" data-la-name="{{ name }}">
+          <div class="la-color-actions">
+            <button type="button" class="btn btn-sm dynbg-modal-roll" data-la-roll>{{ icon('refresh') }} Roll colors</button>
+            <button type="button" class="btn btn-sm dynbg-modal-roll" data-la-add>{{ icon('plus') }} Add a color</button>
+          </div>
+          {% for c in colors %}{{ _la_color_row(name, c, 'Color ' ~ loop.index) }}{% endfor %}
+        </div>
+        {%- endmacro %}
+        {% macro _la_slider(name, label, value, lo, hi, step=1, unit='%', help=None, attrs='') -%}
+        <label class="dynbg-modal-tone-field" {{ attrs|safe }}>
+          <span class="dynbg-modal-tone-label"><b>{{ label }}</b>{% if help %}{% call chip(label) %}{{ help }}{% endcall %}{% endif %}</span>
+          <span class="dynbg-modal-tone-slider">
+            <input type="range" name="{{ name }}" min="{{ lo }}" max="{{ hi }}" step="{{ step }}" value="{{ value }}" data-la-range>
+            <output data-unit="{{ unit }}">{{ value }}{{ unit }}</output>
+          </span>
+        </label>
+        {%- endmacro %}
+        <section class="card data-card login-appearance">
+          <div class="data-card-head">
+            {{ icon('sparkles') }}
+            <span>Login Screen {% call chip('Login Screen') %}The left half of the sign-in screen: its background, the particles drawn over it, and the transition after signing in. The two-step verification screens show the same panel.{% endcall %}</span>
+          </div>
+          <form class="form login-appearance-form" id="login-appearance-form" method="post" action="{{ url_for('main.login_appearance_save') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="la-preview{% if lb.logo_adapt in ('light', 'both') %} logo-adapt-light{% endif %}{% if lb.logo_adapt in ('dark', 'both') %} logo-adapt-dark{% endif %}" id="la-preview" aria-hidden="true">
+              <div class="la-preview-bg" data-la-bg></div>
+              <div class="la-preview-dyn fe-dynbg-host" data-la-dyn></div>
+              <canvas class="la-preview-canvas" data-la-canvas></canvas>
+              {%- set _la_flogo = (site.footer_logo_filename if site else None) %}
+              {%- if _la_flogo %}
+              <div class="la-preview-inner">
+                <img src="{{ url_for('public.site_footer_logo') }}" alt="" class="login-hero-brand">
+              </div>
+              {%- endif %}
+              <div class="la-preview-foot">
+                <img src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
+                <span>Trusted Servants Pro</span>
+              </div>
+              <span class="la-preview-label">Preview</span>
+            </div>
+
+            <fieldset class="dynbg-modal-fieldset">
+              <legend>Background</legend>
+              <div class="fe-dynbg-picker la-type-grid" role="radiogroup" aria-label="Background type">
+                {% for v, name, desc in [
+                  ('wave', 'Wave', 'Soft bands of color'),
+                  ('gradient', 'Gradient', 'Linear, radial or conic'),
+                  ('solid', 'Solid', 'One color'),
+                  ('dynbg', 'Dynamic', 'The dynamic backgrounds'),
+                ] %}
+                <label class="fe-dynbg-picker-card{% if lb.mode == v %} active{% endif %}" data-la-type-card>
+                  <input type="radio" name="login_bg_mode" value="{{ v }}"{% if lb.mode == v %} checked{% endif %}>
+                  <span class="fe-dynbg-picker-thumb la-type-thumb la-type-thumb--{{ v }}"{% if v == 'dynbg' %} style="{{ dynbg_thumb_style('aurora-blobs') }}"{% endif %}>
+                    {%- if v == 'dynbg' %}{% with dynbg_key='aurora-blobs' %}{% include "frontend/_dynbg.html" %}{% endwith %}{% endif -%}
+                  </span>
+                  <span class="fe-dynbg-picker-info">
+                    <span class="fe-dynbg-picker-name-row"><span class="fe-dynbg-picker-name">{{ name }}</span></span>
+                    <span class="fe-dynbg-picker-desc muted small">{{ desc }}</span>
+                  </span>
+                </label>
+                {% endfor %}
+              </div>
+
+              <div class="la-panel" data-la-panel="wave"{% if lb.mode != 'wave' %} hidden{% endif %}>
+                {{ _la_colors('wave', 'login_wave_color', lb.wave_colors) }}
+              </div>
+
+              <div class="la-panel" data-la-panel="gradient"{% if lb.mode != 'gradient' %} hidden{% endif %}>
+                {% set g = lb.gradient %}
+                <div class="la-field">
+                  <span class="dynbg-modal-tone-label"><b>Form</b></span>
+                  <div class="ds-seg-btns la-seg" role="radiogroup" aria-label="Gradient form">
+                    {% for v, label in [('linear', 'Linear'), ('radial', 'Radial'), ('conic', 'Conic')] %}
+                    <label><input type="radio" name="login_grad_type" value="{{ v }}"{% if g.type == v %} checked{% endif %}>{{ label }}</label>
+                    {% endfor %}
+                  </div>
+                </div>
+                <div class="la-field" data-la-show="radial">
+                  <span class="dynbg-modal-tone-label"><b>Shape</b></span>
+                  <div class="ds-seg-btns la-seg" role="radiogroup" aria-label="Radial shape">
+                    {% for v, label in [('ellipse', 'Ellipse'), ('circle', 'Circle')] %}
+                    <label><input type="radio" name="login_grad_shape" value="{{ v }}"{% if g.shape == v %} checked{% endif %}>{{ label }}</label>
+                    {% endfor %}
+                  </div>
+                </div>
+                <div class="la-direction">
+                  <div class="la-field">
+                    <span class="dynbg-modal-tone-label"><b data-la-pad-label>Direction</b></span>
+                    <input type="hidden" name="login_grad_pos" value="{{ g.pos }}" data-la-pos>
+                    <div class="la-pad" role="group" aria-label="Direction or center">
+                      {% for pos, ang in [('top left', 315), ('top', 0), ('top right', 45), ('left', 270), ('center', None), ('right', 90), ('bottom left', 225), ('bottom', 180), ('bottom right', 135)] %}
+                      <button type="button" class="la-pad-btn" data-pos="{{ pos }}"{% if ang is not none %} data-angle="{{ ang }}" style="--la-rot: {{ ang }}deg"{% endif %} aria-label="{{ pos|capitalize }}" title="{{ pos|capitalize }}">
+                        <span class="la-pad-arrow">{{ icon('arrow-up') }}</span><span class="la-pad-dot"></span>
+                      </button>
+                      {% endfor %}
+                    </div>
+                  </div>
+                  <div class="la-direction-sliders">
+                    {{ _la_slider('login_grad_angle', 'Angle', g.angle, 0, 359, 1, '°', attrs='data-la-show="linear conic" data-la-angle-field') }}
+                    <label class="check la-check">
+                      <input type="checkbox" name="login_grad_repeat" value="1"{% if g.repeat %} checked{% endif %} data-la-repeat>
+                      <span><b>Repeat</b>{% call chip('Repeat') %}Repeats the colors as stripes, rings or rays.{% endcall %}</span>
+                    </label>
+                    {{ _la_slider('login_grad_band', 'Stripe width', g.band, 5, 100, 1, '%', attrs='data-la-band-field') }}
+                  </div>
+                </div>
+                {{ _la_colors('gradient', 'login_grad_color', g.colors) }}
+              </div>
+
+              <div class="la-panel" data-la-panel="solid"{% if lb.mode != 'solid' %} hidden{% endif %}>
+                <div class="dynbg-modal-colors">{{ _la_color_row('login_bg_color', lb.solid, 'Color', removable=False) }}</div>
+              </div>
+
+              <div class="la-panel" data-la-panel="dynbg"{% if lb.mode != 'dynbg' %} hidden{% endif %}>
+                {% from "_dynbg_picker.html" import dynbg_trigger with context %}
+                {{ dynbg_trigger(field_name='login_bg_dynamic_key', current=lb.dynbg_key,
+                                 config_field='login_bg_dynbg_config_json', config=lb.dynbg_config,
+                                 button_id='login-dynbg-trigger', label='Choose a dynamic background…') }}
+              </div>
+            </fieldset>
+
+            <fieldset class="dynbg-modal-fieldset">
+              <legend>Particles</legend>
+              <div class="fe-dynbg-picker la-effect-grid" role="radiogroup" aria-label="Particle effect">
+                {% for v, name, desc in [
+                  ('off', 'Off', 'Background only'),
+                  ('network', 'Network', 'Dots joined by lines'),
+                  ('stars', 'Starfield', 'Drifting stars'),
+                  ('fireflies', 'Fireflies', 'Soft glowing pulses'),
+                  ('bubbles', 'Bubbles', 'Rising spheres'),
+                  ('snow', 'Snow', 'A gentle fall'),
+                  ('waves', 'Waves', 'Flowing lines'),
+                  ('orbits', 'Orbits', 'Spiraling paths'),
+                  ('rain', 'Rain', 'Streaking drops'),
+                ] %}
+                <label class="fe-dynbg-picker-card{% if lb.effect == v %} active{% endif %}" data-la-effect-card>
+                  <input type="radio" name="login_particle_effect" value="{{ v }}"{% if lb.effect == v %} checked{% endif %}>
+                  <span class="fe-dynbg-picker-info">
+                    <span class="fe-dynbg-picker-name-row"><span class="fe-dynbg-picker-name">{{ name }}</span></span>
+                    <span class="fe-dynbg-picker-desc muted small">{{ desc }}</span>
+                  </span>
+                </label>
+                {% endfor %}
+              </div>
+              <div class="la-particle-opts" data-la-particle-opts{% if lb.effect == 'off' %} hidden{% endif %}>
+                <div class="dynbg-modal-colors">{{ _la_color_row('login_particle_color', lb.particle_color, 'Color', removable=False) }}</div>
+                <div class="la-slider-grid">
+                  {{ _la_slider('login_particle_opacity', 'Opacity', lb.particle_opacity, 0, 100) }}
+                  {{ _la_slider('login_particle_speed', 'Speed', lb.speed, 10, 300, 5) }}
+                  {{ _la_slider('login_particle_size', 'Size', lb.size, 25, 400, 5) }}
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="dynbg-modal-fieldset">
+              <legend>Fellowship logo</legend>
+              <div class="la-field">
+                <span class="dynbg-modal-tone-label"><b>Match the text color</b>{% call chip('Match the text color') %}Turns the logo white on a dark background and black on a light one, like the text, so it stays readable. Choose the theme modes it applies in; Never keeps the logo's own colors. The logo is the Sidebar Logo under Branding.{% endcall %}</span>
+                <div class="ds-seg-btns la-seg" role="radiogroup" aria-label="Match the text color">
+                  {% for v, label in [('off', 'Never'), ('light', 'Light mode'), ('dark', 'Dark mode'), ('both', 'Both')] %}
+                  <label><input type="radio" name="login_logo_adapt" value="{{ v }}"{% if lb.logo_adapt == v %} checked{% endif %}>{{ label }}</label>
+                  {% endfor %}
+                </div>
+                {% if not (site and site.footer_logo_filename) %}<span class="muted small">No logo uploaded yet: add one under Branding, Sidebar Logo.</span>{% endif %}
+              </div>
+            </fieldset>
+
+            <fieldset class="dynbg-modal-fieldset">
+              <legend>After signing in</legend>
+              <label class="check la-check">
+                <input type="checkbox" name="login_transition_enabled" value="1"{% if lb.transition %} checked{% endif %}>
+                <span><b>Login transition</b>{% call chip('Login transition') %}Plays a door-opening animation with a rainbow warp after a successful sign-in.{% endcall %}</span>
+              </label>
+            </fieldset>
+
+            <div class="data-card-actions"><button class="btn btn-primary">Save Login Appearance</button></div>
+          </form>
+        </section>
+
+        <script src="{{ url_for('static', filename='js/login_fx.js', v=app_build_id) }}"></script>
+        <script src="{{ url_for('static', filename='js/login_appearance.js', v=app_build_id) }}"></script>
+      </div>

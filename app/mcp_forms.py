@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Read the Web Frontend admin's HTML forms the way a browser does.
 
-The MCP server (``app/mcp.py``) changes the web frontend only by posting
+The MCP server (``app/mcp/``) changes the web frontend only by posting
 the admin's own forms, so an agent's change is exactly one a person could
 have made, and shows up in the same screens afterwards. This module turns
 a rendered admin screen into a description of its forms (fields, labels,
@@ -13,6 +13,7 @@ sends its selected option (else its first), disabled fields and anything
 inside a ``<template>`` are not sent, and a field with ``form="id"`` belongs
 to that form wherever it sits.
 """
+
 import json
 import re
 
@@ -42,7 +43,8 @@ def _heading_text(h):
         if isinstance(child, NavigableString):
             parts.append(str(child))
         elif isinstance(child, Tag) and not any(
-                "chip" in c or "help" in c for c in (child.get("class") or [])):
+            "chip" in c or "help" in c for c in (child.get("class") or [])
+        ):
             if child.name not in ("button", "template", "script", "svg"):
                 parts.append(child.get_text(" "))
     return _WS.sub(" ", " ".join(parts)).strip()[:120]
@@ -95,8 +97,7 @@ class Screen:
     def flashes(self):
         out = []
         for el in self.soup.select(".flashes .flash"):
-            cat = next((c[6:] for c in (el.get("class") or [])
-                        if c.startswith("flash-")), "info")
+            cat = next((c[6:] for c in (el.get("class") or []) if c.startswith("flash-")), "info")
             msg = _text(el, 400)
             if msg:
                 out.append({"category": cat, "message": msg})
@@ -107,8 +108,7 @@ class Screen:
         status lines an agent needs to see what exists."""
         main = self.main()
         frag = BeautifulSoup(str(main), "html.parser")
-        for bad in frag.find_all(["script", "style", "template", "svg",
-                                  "select", "textarea", "noscript"]):
+        for bad in frag.find_all(["script", "style", "template", "svg", "select", "textarea", "noscript"]):
             bad.decompose()
         for bad in frag.select(".fe-subnav, .help-chip, .chip-pop, [hidden]"):
             bad.decompose()
@@ -133,32 +133,6 @@ class Screen:
             seen.add(href)
             label = _text(a, 80) or a.get("title") or a.get("aria-label") or ""
             out.append({"path": href, "label": label})
-        return out
-
-    def megamenu_blocks(self):
-        """Mega-menu blocks on the Header screen: their inputs carry
-        ``data-block-field`` instead of a name (saved as JSON by the page),
-        so they are read here and edited with an action."""
-        out = []
-        for li in self.soup.select("[data-item-id][data-block-kind]"):
-            fields = {}
-            for el in li.select("[data-block-field]"):
-                key = el["data-block-field"]
-                if el.name == "input" and (el.get("type") or "").lower() == "checkbox":
-                    fields[key] = el.has_attr("checked")
-                elif el.name == "select":
-                    opt = el.find("option", selected=True) or el.find("option")
-                    fields[key] = opt.get("value", _text(opt)) if opt else ""
-                elif el.name == "textarea":
-                    fields[key] = el.get_text()
-                else:
-                    fields[key] = el.get("value", "")
-            col = li.find_parent("article", class_="nav-megacol")
-            col_id = col.get("data-item-id", "") if col else ""
-            out.append({"link_id": int(li["data-item-id"]) if li["data-item-id"].isdigit() else li["data-item-id"],
-                        "kind": li["data-block-kind"],
-                        "column_id": int(col_id) if col_id.isdigit() else None,
-                        "fields": fields})
         return out
 
     # ── Forms ──────────────────────────────────────────────────────────
@@ -245,8 +219,10 @@ class ScreenForm:
             parts = []
             for d in lab.descendants:
                 if isinstance(d, NavigableString) and not any(
-                        p.name in ("select", "option", "textarea", "script", "button")
-                        for p in d.parents if p is not lab and p in lab.descendants):
+                    p.name in ("select", "option", "textarea", "script", "button")
+                    for p in d.parents
+                    if p is not lab and p in lab.descendants
+                ):
                     parts.append(str(d))
             s = _WS.sub(" ", " ".join(parts)).strip()
             if s:
@@ -291,8 +267,10 @@ class ScreenForm:
             if isinstance(parent, Tag):
                 group = parent.find(attrs={"role": "radiogroup"})
             if group is not None:
-                opts = [{"value": b.get("data-value", ""), "label": _text(b, 60)}
-                        for b in group.find_all(attrs={"data-value": True})]
+                opts = [
+                    {"value": b.get("data-value", ""), "label": _text(b, 60)}
+                    for b in group.find_all(attrs={"data-value": True})
+                ]
                 if opts:
                     hints["choices"] = opts
         return hints
@@ -321,11 +299,18 @@ class ScreenForm:
             name = el["name"]
             if name == "csrf_token":
                 continue  # added on submit
-            t = (el.get("type") or ("textarea" if el.name == "textarea" else
-                                    "select" if el.name == "select" else "text")).lower()
+            t = (
+                el.get("type")
+                or ("textarea" if el.name == "textarea" else "select" if el.name == "select" else "text")
+            ).lower()
             if el.name == "button" or (el.name == "input" and t == "submit"):
-                buttons.append({"name": name, "value": el.get("value", ""),
-                                "label": _text(el, 80) or el.get("value", "")})
+                buttons.append(
+                    {
+                        "name": name,
+                        "value": el.get("value", ""),
+                        "label": _text(el, 80) or el.get("value", ""),
+                    }
+                )
                 continue
             if el.name == "select":
                 t = "select"
@@ -352,9 +337,10 @@ class ScreenForm:
             els = entry.pop("_els")
             t = entry["type"]
             if t == "radio":
-                entry["choices"] = [{"value": e.get("value", "on"),
-                                     "label": self._label(e) or e.get("value", "on")}
-                                    for e in els]
+                entry["choices"] = [
+                    {"value": e.get("value", "on"), "label": self._label(e) or e.get("value", "on")}
+                    for e in els
+                ]
                 entry.pop("label", None)
                 checked = [e.get("value", "on") for e in els if e.has_attr("checked")]
                 if include_values:
@@ -369,16 +355,16 @@ class ScreenForm:
                         entry["value"] = e.has_attr("checked")
                 else:
                     entry["type"] = "checkbox_group"
-                    entry["choices"] = [{"value": e.get("value", "on"),
-                                         "label": self._label(e) or e.get("value", "on")}
-                                        for e in els]
+                    entry["choices"] = [
+                        {"value": e.get("value", "on"), "label": self._label(e) or e.get("value", "on")}
+                        for e in els
+                    ]
                     if include_values:
                         entry["value"] = [e.get("value", "on") for e in els if e.has_attr("checked")]
             elif t == "select":
                 e = els[0]
                 opts = e.find_all("option")
-                entry["choices"] = [{"value": o.get("value", _text(o)), "label": _text(o, 80)}
-                                    for o in opts]
+                entry["choices"] = [{"value": o.get("value", _text(o)), "label": _text(o, 80)} for o in opts]
                 if e.has_attr("multiple"):
                     entry["multiple"] = True
                 if include_values:
@@ -408,8 +394,14 @@ class ScreenForm:
         named = {e["name"] for e in out}
         for name, val in (prefill or {}).items():
             if name not in named and include_values:
-                out.append({"name": name, "type": "hidden", "value": val,
-                            "note": "Drawn by the page's script; filled from saved settings."})
+                out.append(
+                    {
+                        "name": name,
+                        "type": "hidden",
+                        "value": val,
+                        "note": "Drawn by the page's script; filled from saved settings.",
+                    }
+                )
         d = {"form": self.key, "action": self.action, "method": self.method}
         if self.enctype == "multipart/form-data":
             d["accepts_files"] = True
@@ -427,8 +419,11 @@ class ScreenForm:
             name = el["name"]
             t = (el.get("type") or "").lower()
             if el.name == "button" or (el.name == "input" and t == "submit"):
-                if button is not None and name == button.get("name") and \
-                        el.get("value", "") == button.get("value", el.get("value", "")):
+                if (
+                    button is not None
+                    and name == button.get("name")
+                    and el.get("value", "") == button.get("value", el.get("value", ""))
+                ):
                     pairs.append((name, el.get("value", "")))
                 continue
             if el.name == "select":
@@ -516,12 +511,16 @@ def build_payload(sf, changes, remove=(), button=None, prefill=None):
         f = desc.get(name)
         t = f["type"] if f else None
         repeated = (f or {}).get("repeated") or (f is None and name.endswith("[]"))
-        if isinstance(value, dict) or (isinstance(value, list) and not repeated
-                                       and t in (None, "hidden", "text", "textarea")):
+        if isinstance(value, dict) or (
+            isinstance(value, list) and not repeated and t in (None, "hidden", "text", "textarea")
+        ):
             value = json.dumps(value)
         if t == "checkbox":
-            on = value if isinstance(value, bool) else str(value).lower() in (
-                "1", "true", "on", "yes", str(f.get("on_value", "on")).lower())
+            on = (
+                value
+                if isinstance(value, bool)
+                else str(value).lower() in ("1", "true", "on", "yes", str(f.get("on_value", "on")).lower())
+            )
             if value is None:
                 on = False
             _drop(name)

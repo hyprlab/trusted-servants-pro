@@ -1,0 +1,271 @@
+{#- Footer screen: the editors for the brand block, the link columns, the
+   social row and the secondary nav (each an fs_part row). -#}
+  {# ── Brand block ── only render when the active layout uses it. The
+     card's content still posts to the form when shown; when hidden the
+     stored brand values persist untouched in the JSON column so a later
+     layout switch reveals the editor with the saved values intact. #}
+  {% call fs_part('brand') %}
+    {{ fs_missing('brand') }}
+    <div class="ds-group st-group-body fe-footer-editor">
+      <div class="fe-footer-editor-body">
+        <input type="hidden" name="footer_brand_present" value="1">
+        <p class="muted smaller">The footer's brand block: a logo (or the site name when there is none) and a tagline under it.</p>
+
+        {# Logo source toggle — header (default) vs custom upload. The
+           toggle uses the standard `mode-toggle` switch styling. The
+           custom-logo upload + width slider always render so the admin
+           can prepare a custom logo even while header source is active. #}
+        {% set _b = _f.brand %}
+        {% set _custom_active = _b.logo_source == 'custom' %}
+        <div class="fe-footer-brand-source-row">
+          <span class="fe-footer-brand-source-label">The site logo</span>
+          <label class="mode-toggle fe-footer-brand-source-toggle">
+            <input type="hidden" name="footer_brand_logo_source" value="{{ 'custom' if _custom_active else 'header' }}" data-brand-logo-source-input>
+            <input type="checkbox" data-brand-logo-source-toggle {% if _custom_active %}checked{% endif %}>
+            <span class="mode-track"><span class="mode-thumb"></span></span>
+          </label>
+          <span class="fe-footer-brand-source-label">A footer logo</span>
+        </div>
+
+        {# Live preview of the active source's logo (header by default,
+           custom when the toggle is on). #}
+        <div class="fe-footer-brand-logo-preview" data-brand-logo-preview>
+          {% set _hdr = site and site.frontend_logo_filename %}
+          {% set _cus = site and site.frontend_brand_logo_filename %}
+          <div class="fe-footer-brand-preview-pane{% if _custom_active %} is-hidden{% endif %}" data-brand-preview-source="header">
+            {% if _hdr %}
+              <img src="{{ url_for('public.site_frontend_logo') }}" alt="" style="width: {{ _b.logo_width }}px;">
+            {% else %}
+              <p class="muted smaller">No header logo uploaded — set one on Branding. The brand block falls back to the site name text.</p>
+            {% endif %}
+          </div>
+          <div class="fe-footer-brand-preview-pane{% if not _custom_active %} is-hidden{% endif %}" data-brand-preview-source="custom">
+            {% if _cus %}
+              <img src="{{ url_for('public.site_frontend_brand_logo') }}" alt="" style="width: {{ _b.logo_width }}px;">
+            {% else %}
+              <p class="muted smaller">No footer logo yet. Choose a file below.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        {# Custom logo upload — only meaningful when source = custom but
+           always rendered so the admin can upload before flipping the
+           toggle. #}
+        <div class="fe-footer-brand-upload-row">
+          <label>Footer logo file
+            <input type="file" name="frontend_brand_logo" accept="image/*">
+          </label>
+          {% if site and site.frontend_brand_logo_filename %}
+          <label class="check">
+            <input type="checkbox" name="clear_brand_logo" value="1">
+            <span>Remove the footer logo</span>
+          </label>
+          {% endif %}
+        </div>
+
+        <label class="fe-footer-brand-width-label">Logo width
+          <span class="fe-footer-brand-width-row">
+            <input type="range" name="footer_brand_logo_width" min="40" max="600" step="10"
+                   value="{{ _b.logo_width }}" data-brand-width-slider>
+            <output data-brand-width-out>{{ _b.logo_width }}</output><span class="muted smaller">px</span>
+          </span>
+        </label>
+
+        <label>{% call hrow('Tagline') %}Left blank, the tagline from the homepage hero is used.{% endcall %}
+          <input type="text" name="footer_brand_tagline" value="{{ _b.tagline or '' }}"
+                 placeholder="{{ site.frontend_tagline or 'A recovery fellowship portal.' }}">
+        </label>
+      </div>
+    </div>
+  {% endcall %}{# /fs_part #}
+
+  {# ── Link columns ── #}
+  {% call fs_part('link_columns') %}
+    {{ fs_missing('link_columns') }}
+    <div class="ds-group st-group-body fe-footer-editor fe-footer-cols-editor"
+         data-footer-cols-editor data-cols-max="6" data-links-max="12">
+      <input type="hidden" name="footer_cols_section_present" value="1">
+      <div class="fe-footer-editor-body">
+        <p class="muted smaller">Up to six columns of links. Drag a column by its handle to reorder it, and a link by its handle to move it within its column.</p>
+
+    <div class="fe-footer-cols-list" data-footer-cols-list>
+      {% for col in _f.columns %}
+      {% set _ci = loop.index0 %}
+      <div class="fe-footer-col-card" data-footer-col data-col-index="{{ _ci }}">
+        <input type="hidden" name="footer_col_present" value="{{ _ci }}">
+        <div class="fe-footer-col-card-head">
+          <button type="button" class="fe-footer-col-handle" aria-hidden="true">{{ icon('grip-vertical') }}</button>
+          <input type="text" class="fe-footer-col-title-input" name="footer_col_{{ _ci }}_title"
+                 value="{{ col.title or '' }}" placeholder="Column heading (e.g. Resources)">
+          <button type="button" class="fe-footer-col-remove" data-footer-col-remove
+                  title="Remove column" aria-label="Remove column">{{ icon('trash-2') }}</button>
+        </div>
+        <ul class="fe-footer-link-rows" data-footer-link-list>
+          {% for l in col.links %}
+          {% set _li = loop.index0 %}
+          <li class="fe-footer-link-row" data-footer-link data-link-index="{{ _li }}">
+            <input type="hidden" name="footer_col_{{ _ci }}_link_present" value="{{ _li }}">
+            <button type="button" class="fe-footer-link-handle" aria-hidden="true">{{ icon('grip-vertical') }}</button>
+            <input type="text" name="footer_col_{{ _ci }}_link_{{ _li }}_label"
+                   value="{{ l.label or '' }}" placeholder="Label">
+            <input type="text" name="footer_col_{{ _ci }}_link_{{ _li }}_url"
+                   value="{{ l.url or '' }}" placeholder="URL">
+            <label class="fe-footer-link-newtab" title="Open in new tab">
+              <input type="checkbox" name="footer_col_{{ _ci }}_link_{{ _li }}_new_tab" value="1"
+                     {% if l.open_in_new_tab %}checked{% endif %}>
+              <span>New tab</span>
+            </label>
+            <button type="button" class="fe-footer-link-remove" data-footer-link-remove
+                    title="Remove link" aria-label="Remove link">{{ icon('x') }}</button>
+          </li>
+          {% endfor %}
+        </ul>
+        <button type="button" class="btn btn-sm fe-footer-link-add" data-footer-link-add>
+          {{ icon('plus') }} <span>Add link</span>
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="fe-footer-cols-actions">
+      <button type="button" class="btn btn-sm" data-footer-col-add>
+        {{ icon('plus') }} <span>Add column</span>
+      </button>
+      <span class="muted smaller fe-footer-cols-count" data-footer-cols-count></span>
+    </div>
+
+    <template data-footer-col-template>
+      <div class="fe-footer-col-card" data-footer-col data-col-index="__CIDX__">
+        <input type="hidden" name="footer_col_present" value="__CIDX__">
+        <div class="fe-footer-col-card-head">
+          <button type="button" class="fe-footer-col-handle" aria-hidden="true">{{ icon('grip-vertical') }}</button>
+          <input type="text" class="fe-footer-col-title-input" name="footer_col___CIDX___title"
+                 value="" placeholder="Column heading (e.g. Resources)">
+          <button type="button" class="fe-footer-col-remove" data-footer-col-remove
+                  title="Remove column" aria-label="Remove column">{{ icon('trash-2') }}</button>
+        </div>
+        <ul class="fe-footer-link-rows" data-footer-link-list></ul>
+        <button type="button" class="btn btn-sm fe-footer-link-add" data-footer-link-add>
+          {{ icon('plus') }} <span>Add link</span>
+        </button>
+      </div>
+    </template>
+
+    <template data-footer-link-template>
+      <li class="fe-footer-link-row" data-footer-link data-link-index="__LIDX__">
+        <input type="hidden" name="footer_col___CIDX___link_present" value="__LIDX__">
+        <button type="button" class="fe-footer-link-handle" aria-hidden="true">{{ icon('grip-vertical') }}</button>
+        <input type="text" name="footer_col___CIDX___link___LIDX___label" value="" placeholder="Label">
+        <input type="text" name="footer_col___CIDX___link___LIDX___url" value="" placeholder="URL">
+        <label class="fe-footer-link-newtab" title="Open in new tab">
+          <input type="checkbox" name="footer_col___CIDX___link___LIDX___new_tab" value="1">
+          <span>New tab</span>
+        </label>
+        <button type="button" class="fe-footer-link-remove" data-footer-link-remove
+                title="Remove link" aria-label="Remove link">{{ icon('x') }}</button>
+      </li>
+    </template>
+      </div>
+    </div>
+  {% endcall %}{# /fs_part #}
+
+  {# ── Social row ── #}
+  {% call fs_part('social_row') %}
+    {{ fs_missing('social_row') }}
+    <div class="ds-group st-group-body fe-footer-editor fe-footer-social-editor"
+         data-footer-social-editor data-social-max="10">
+      <input type="hidden" name="footer_social_section_present" value="1">
+      <div class="fe-footer-editor-body">
+        <p class="muted smaller">A row of small round icon links. Choose an icon, a label for screen readers (such as Instagram) and the address.</p>
+    <div class="fe-footer-social-list" data-footer-social-list>
+      {% for s in _f.social %}
+      {% set _si = loop.index0 %}
+      <div class="fe-footer-social-row" data-footer-social-row data-social-index="{{ _si }}">
+        <input type="hidden" name="footer_social_present" value="{{ _si }}">
+        <div class="fe-footer-loc-icon-cell" data-icon-field>
+          <button type="button" class="icon-picker-trigger fe-footer-loc-icon-trigger" data-open-icon-picker
+                  data-icon-target="#footer-social-{{ _si }}-icon" title="Choose icon">
+            <span class="icon-picker-preview" data-icon-preview>{% if s.icon %}{{ icon(s.icon) }}{% endif %}</span>
+            <span class="icon-picker-trigger-empty" data-icon-empty>{{ icon('image') }}<span>Icon</span></span>
+          </button>
+          <input type="hidden" id="footer-social-{{ _si }}-icon" name="footer_social_{{ _si }}_icon" value="{{ s.icon or '' }}">
+        </div>
+        <input type="text" name="footer_social_{{ _si }}_label" value="{{ s.label or '' }}"
+               placeholder="Accessible label (e.g. Instagram)">
+        <input type="text" name="footer_social_{{ _si }}_url" value="{{ s.url or '' }}"
+               placeholder="https://…">
+        <button type="button" class="fe-footer-social-remove" data-footer-social-remove
+                title="Remove" aria-label="Remove social link">{{ icon('x') }}</button>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn btn-sm" data-footer-social-add>
+      {{ icon('plus') }} <span>Add social link</span>
+    </button>
+    <template data-footer-social-template>
+      <div class="fe-footer-social-row" data-footer-social-row data-social-index="__SIDX__">
+        <input type="hidden" name="footer_social_present" value="__SIDX__">
+        <div class="fe-footer-loc-icon-cell" data-icon-field>
+          <button type="button" class="icon-picker-trigger fe-footer-loc-icon-trigger" data-open-icon-picker
+                  data-icon-target="#footer-social-__SIDX__-icon" title="Choose icon">
+            <span class="icon-picker-preview" data-icon-preview></span>
+            <span class="icon-picker-trigger-empty" data-icon-empty>{{ icon('image') }}<span>Icon</span></span>
+          </button>
+          <input type="hidden" id="footer-social-__SIDX__-icon" name="footer_social___SIDX___icon" value="">
+        </div>
+        <input type="text" name="footer_social___SIDX___label" value=""
+               placeholder="Accessible label (e.g. Instagram)">
+        <input type="text" name="footer_social___SIDX___url" value="" placeholder="https://…">
+        <button type="button" class="fe-footer-social-remove" data-footer-social-remove
+                title="Remove" aria-label="Remove social link">{{ icon('x') }}</button>
+      </div>
+    </template>
+      </div>
+    </div>
+  {% endcall %}{# /fs_part #}
+
+  {# ── Secondary nav ── #}
+  {% call fs_part('secondary_nav') %}
+    {{ fs_missing('secondary_nav') }}
+    <div class="ds-group st-group-body fe-footer-editor fe-footer-secnav-editor"
+         data-footer-secnav-editor data-secnav-max="8">
+      <input type="hidden" name="footer_secnav_section_present" value="1">
+      <div class="fe-footer-editor-body">
+        <p class="muted smaller">Small links beside the copyright, such as privacy and terms.</p>
+        <div class="fe-footer-secnav-list" data-footer-secnav-list>
+      {% for l in _f.secondary_nav %}
+      {% set _ni = loop.index0 %}
+      <div class="fe-footer-secnav-row" data-footer-secnav-row data-secnav-index="{{ _ni }}">
+        <input type="hidden" name="footer_nav_present" value="{{ _ni }}">
+        <input type="text" name="footer_nav_{{ _ni }}_label" value="{{ l.label or '' }}"
+               placeholder="Label">
+        <input type="text" name="footer_nav_{{ _ni }}_url" value="{{ l.url or '' }}"
+               placeholder="URL">
+        <label class="fe-footer-link-newtab" title="Open in a new tab">
+          <input type="checkbox" name="footer_nav_{{ _ni }}_new_tab" value="1" {% if l.open_in_new_tab %}checked{% endif %}>
+          <span>New tab</span>
+        </label>
+        <button type="button" class="fe-footer-secnav-remove" data-footer-secnav-remove
+                title="Remove" aria-label="Remove secondary nav link">{{ icon('x') }}</button>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn btn-sm" data-footer-secnav-add>
+      {{ icon('plus') }} <span>Add link</span>
+    </button>
+    <template data-footer-secnav-template>
+      <div class="fe-footer-secnav-row" data-footer-secnav-row data-secnav-index="__NIDX__">
+        <input type="hidden" name="footer_nav_present" value="__NIDX__">
+        <input type="text" name="footer_nav___NIDX___label" value="" placeholder="Label">
+        <input type="text" name="footer_nav___NIDX___url" value="" placeholder="URL">
+        <label class="fe-footer-link-newtab" title="Open in a new tab">
+          <input type="checkbox" name="footer_nav___NIDX___new_tab" value="1">
+          <span>New tab</span>
+        </label>
+        <button type="button" class="fe-footer-secnav-remove" data-footer-secnav-remove
+                title="Remove" aria-label="Remove secondary nav link">{{ icon('x') }}</button>
+      </div>
+    </template>
+      </div>
+    </div>
+  {% endcall %}{# /fs_part #}

@@ -1,0 +1,23 @@
+/* Video: Breakdance's base rules. A box whose top padding is the chosen ratio, the player
+   filling it. The "lightweight" cover is lite-youtube-embed's look (MIT, Paul Irish): a
+   play button (Hyprweb's own drawing) over the video's thumbnail until pressed. */
+.hw-video { width: 100%; max-width: 100%; position: relative; line-height: 0; overflow: hidden; }
+.hw-video__container { position: relative; width: 100%; padding-top: 56.25%; }
+.hw-video__media { position: absolute; top: 0; left: 0; bottom: 0; right: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+.hw-video__placeholder { position: absolute; inset: 0; display: grid; place-items: center; line-height: normal; }
+
+.hw-video__lite { display: block; background-position: center center; background-size: cover; cursor: pointer; contain: content; }
+.hw-video__lite::before { content: ""; position: absolute; top: 0; display: block; width: 100%; height: 100px; padding-bottom: 50px; background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAADGCAYAAAAT+OqFAAAAdklEQVQoz42QQQ7AIAgEF/T/D+kbq/RWAlnQyyazA4aoAB4FsBSA/bFjuF1EOL7VbrIrBuusmrt4ZZORfb6ehbWdnRHEIiITaEUKa5EJqUakRSaEYBJSCY2dEstQY7AuxahwXFrvZmWl2rh4JZ07z9dLtesfNj5q0FU3A5ObbwAAAABJRU5ErkJggg==); background-position: top; background-repeat: repeat-x; transition: all .2s cubic-bezier(0, 0, .2, 1); pointer-events: none; }
+.hw-video__lite--vimeo::before { display: none; }
+.hw-video__lite-top { position: relative; z-index: 1; display: flex; align-items: center; padding: 12px 0 0 10px; text-align: left; line-height: 1.3; }
+.hw-video__lite-logo { flex-shrink: 0; width: 40px; height: 40px; margin: 5px; border-radius: 50%; background: var(--hw-video-logo) no-repeat; background-size: cover; }
+.hw-video__lite-title { overflow: hidden; max-width: 100%; padding: 14px 10px 10px 5px; font-family: "YouTube Noto", Roboto, Arial, Helvetica, sans-serif; font-size: 18px; color: hsla(0, 0%, 100%, .9); text-shadow: 0 0 2px rgba(0, 0, 0, .5); white-space: nowrap; text-overflow: ellipsis; }
+.hw-video__lite:hover .hw-video__lite-title { color: #fff; }
+.hw-video__lite-play { position: absolute; top: 50%; left: 50%; z-index: 1; display: block; padding: 0; border: none; cursor: pointer; transform: translate3d(-50%, -50%, 0); }
+.hw-video__lite-play--youtube { width: 68px; height: 48px; background-color: transparent; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 48"><rect width="68" height="48" rx="13" fill="red"/><path d="M27 14.5v19L43.5 24z" fill="white"/></svg>'); transition: filter .1s cubic-bezier(0, 0, .2, 1); }
+.hw-video__lite-play--vimeo { width: 70px; height: 46px; border-radius: 10%; background-color: #212121; opacity: .8; transition: all .2s cubic-bezier(0, 0, .2, 1); }
+.hw-video__lite-play--vimeo::before { content: ""; position: absolute; top: 50%; left: 50%; border-style: solid; border-width: 11px 0 11px 19px; border-color: transparent transparent transparent #fff; transform: translate3d(-50%, -50%, 0); }
+.hw-video__lite:hover .hw-video__lite-play--vimeo { background-color: rgb(98, 175, 237); opacity: 1; }
+.hw-video__lite.is-playing { cursor: unset; }
+.hw-video__lite.is-playing::before, .hw-video__lite.is-playing > .hw-video__lite-top, .hw-video__lite.is-playing > .hw-video__lite-play { opacity: 0; pointer-events: none; }
+.hw-video__lite > iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }

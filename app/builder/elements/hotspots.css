@@ -1,0 +1,25 @@
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+{% if design.image %}width: {{ unit(design.image.width) }};{% endif %}
+}
+{% if design.image %}
+%%SELECTOR%% .hw-hotspots__image {
+{{ macros.borders(design.image.borders) }}
+}
+{% endif %}
+{{ macros.atomV1IconCss(design.marker, 'hw-hotspots__icon', '%%SELECTOR%% .hw-hotspots__point', true, isBaseBreakpoint) }}
+{% set t = design.tooltip %}
+{% if t %}
+%%SELECTOR%% .hw-hotspots__tooltip {
+width: {{ unit(t.width) }};
+{% if not empty(t.background) %}{{ macros.backgroundColor(t.background) }}{% endif %}
+{{ macros.spacing_padding_all(t.padding) }}
+{{ macros.borders(t.borders) }}
+}
+%%SELECTOR%% .hw-hotspots__title {
+{{ macros.typography(t.title_typography) }}
+}
+%%SELECTOR%% .hw-hotspots__text {
+{{ macros.typography(t.text_typography) }}
+}
+{% endif %}

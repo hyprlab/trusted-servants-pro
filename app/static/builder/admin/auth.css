@@ -1,0 +1,115 @@
+/* ————————————————————————————————————————————
+   Long-form copy and toasts, then the pages outside the shell:
+   sign-in, setup and errors.
+   ———————————————————————————————————————————— */
+
+/* ————— Long-form body copy ————— */
+.prose { font-size: 16.5px; line-height: 1.72; }
+.prose p { margin: 0 0 1.15em; }
+.prose a { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.prose a:hover { background: var(--tint); }
+.prose img { border-radius: var(--radius-sm); margin: 8px 0; height: auto; }
+.prose h3, .prose h4 { font-weight: 750; letter-spacing: -0.02em; margin: 1.6em 0 .5em; line-height: 1.25; }
+.prose h3 { font-size: 21px; }
+.prose h4 { font-size: 17.5px; }
+.prose blockquote {
+  margin: 1.2em 0; padding: 2px 0 2px 18px;
+  border-left: 3px solid var(--accent);
+  color: var(--muted); font-style: italic;
+}
+.prose ul, .prose ol { padding-left: 1.4em; margin: 0 0 1.15em; }
+.prose li { margin-bottom: .35em; }
+.prose pre {
+  background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 14px 16px; overflow-x: auto; font-size: 13.5px; line-height: 1.55;
+}
+.prose code { font-family: var(--mono); font-size: .92em; background: var(--field); padding: 1px 5px; border-radius: 5px; }
+.prose pre code { background: none; padding: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+.prose table { border-collapse: collapse; width: 100%; margin: 0 0 1.2em; font-size: 14px; display: block; overflow-x: auto; }
+.prose th, .prose td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; }
+.prose figure { margin: 1.2em 0; }
+.prose figcaption { font-size: 13px; color: var(--faint); margin-top: 6px; }
+
+/* ————— Toast ————— */
+/* Toasts sit just under the topbar: the sheet leaves through the top, so that
+   is where the eye already is when the message lands. */
+.toast {
+  position: fixed; left: 50%; top: calc(var(--topbar-h) + 12px); transform: translateX(-50%);
+  z-index: 100;
+  background: var(--ink); color: var(--bg);
+  font-size: 13.5px; font-weight: 600;
+  padding: 10px 18px; border-radius: 99px; box-shadow: var(--shadow-2);
+  animation: toast-in .25s ease both;
+}
+@keyframes toast-in { from { transform: translate(-50%, -10px); opacity: 0; } }
+.toast.is-leaving { animation: toast-out .25s ease forwards; }
+@keyframes toast-out { to { transform: translate(-50%, -16px); opacity: 0; } }
+.toast--error { background: var(--danger); color: #fff; }
+/* Dark: a raised charcoal pill with light text, where the light theme's is
+   dark on light; the accent Undo reads on both. */
+html[data-theme="dark"] .toast { background: #353535; color: var(--ink); box-shadow: var(--shadow-2), 0 0 0 1px var(--line-strong); }
+html[data-theme="dark"] .toast--error { background: #4E2320; color: #FFE1DD; box-shadow: var(--shadow-2), 0 0 0 1px #6E302B; }
+.toast-action {
+  margin-left: 12px; color: var(--accent); font-weight: 750; font-size: 13px;
+  text-transform: uppercase; letter-spacing: .05em;
+}
+
+/* ————— Auth, setup and error pages ————— */
+.auth-body { display: grid; grid-template-rows: 1fr auto; place-items: center; min-height: 100dvh; padding: 24px; }
+.auth-wrap { width: 100%; display: grid; place-items: center; }
+.auth-card {
+  width: min(400px, 100%);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+  box-shadow: var(--shadow-1);
+  padding: clamp(26px, 5vw, 40px);
+}
+.auth-mark { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 26px; text-align: center; }
+.auth-mark .mark { width: 64px; height: 64px; margin-bottom: 4px; }
+.auth-mark .wordmark { font-size: 26px; }
+.auth-form { display: flex; flex-direction: column; gap: 15px; }
+.auth-form .cf-turnstile { display: flex; justify-content: center; }
+.auth-alt { text-align: center; margin-top: 20px; font-size: 13.5px; color: var(--muted); }
+.auth-version { margin-top: 24px; font-size: 12.5px; color: var(--muted); }
+.auth-alt a { font-weight: 650; color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.flash {
+  font-size: 13.5px; font-weight: 550;
+  padding: 10px 14px; border-radius: var(--radius-sm); margin-bottom: 14px;
+}
+.flash--error { background: rgb(220 70 60 / .1); color: #C4443B; border: 1px solid rgb(220 70 60 / .25); }
+.flash--info { background: var(--tint); color: var(--ink); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+.error-code { font-size: 64px; font-weight: 850; letter-spacing: -0.05em; line-height: 1; color: var(--accent); text-align: center; }
+.error-text { text-align: center; color: var(--muted); margin: 12px 0 22px; }
+
+.wizard { width: min(460px, 100%); }
+.wizard .auth-mark { margin-bottom: 14px; }
+.wiz-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 24px; }
+.wiz-dot { width: 22px; height: 4px; border-radius: 99px; background: var(--line); transition: background .25s; }
+.wiz-dot.is-active { background: var(--accent); }
+.wiz-step { display: none; }
+.wiz-step.is-active { display: block; animation: wiz-in .25s ease both; }
+@keyframes wiz-in { from { opacity: 0; transform: translateX(10px); } }
+.wiz-title { font-size: 20px; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 8px; }
+.wiz-text { font-size: 14px; color: var(--muted); line-height: 1.55; margin-bottom: 16px; }
+.wiz-list { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.wiz-list li { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.wiz-list li::before {
+  content: ""; width: 7px; height: 7px; border-radius: 2px; flex: none;
+  background: var(--accent); box-shadow: 0 0 6px var(--accent-glow);
+}
+.wiz-nav { display: flex; gap: 10px; justify-content: space-between; margin-top: 22px; }
+.wiz-nav .btn--primary:only-child { width: 100%; }
+.wiz-nav .btn--primary:not(:only-child) { flex: 1; }
+.wiz-nav--stack { flex-direction: column; }
+.restore-progress { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.restore-progress[hidden] { display: none; }
+.restore-progress progress { width: 100%; accent-color: var(--accent); }
+.wizard .auth-form { gap: 13px; }
+.wizard .form-error { margin-top: 12px; }
+.wiz-added { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.wiz-added li { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 550; color: var(--ink); }
+.wiz-added li::before {
+  content: ""; width: 12px; height: 7px; flex: none;
+  border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
+  transform: rotate(-45deg) translateY(-2px);
+}

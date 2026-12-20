@@ -1,0 +1,52 @@
+{% set box = design.box %}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+{% if box and not empty(box.duration) %}
+--hw-flip-speed: {{ unit(box.duration, 'ms') }};
+{% endif %}
+}
+{% if box %}
+%%SELECTOR%% > .hw-flip-box__inner {
+height: {{ unit(box.height) }};
+}
+%%SELECTOR%% .hw-flip-box__face {
+{% if box.align == 'left' %}
+align-items: flex-start;
+text-align: left;
+{% elif box.align == 'center' %}
+align-items: center;
+text-align: center;
+{% elif box.align == 'right' %}
+align-items: flex-end;
+text-align: right;
+{% endif %}
+justify-content: {{ box.vertical_align }};
+gap: {{ unit(box.gap) }};
+{{ macros.spacing_padding_all(box.padding) }}
+{{ macros.borders(box.borders) }}
+}
+{% endif %}
+{% if design.front %}
+%%SELECTOR%% .hw-flip-box__front {
+{% if not empty(design.front.background) %}{{ macros.backgroundColor(design.front.background) }}{% endif %}
+}
+%%SELECTOR%% .hw-flip-box__front .hw-flip-box__title {
+{{ macros.typography(design.front.title_typography) }}
+}
+%%SELECTOR%% .hw-flip-box__front .hw-flip-box__text {
+{{ macros.typography(design.front.text_typography) }}
+}
+{{ macros.atomV1IconCss(design.front.icon, 'hw-flip-box__icon', '%%SELECTOR%%', false, isBaseBreakpoint) }}
+{% endif %}
+{% if design.back %}
+%%SELECTOR%% .hw-flip-box__back {
+{% if not empty(design.back.background) %}{{ macros.backgroundColor(design.back.background) }}{% endif %}
+}
+%%SELECTOR%% .hw-flip-box__back .hw-flip-box__title {
+{{ macros.typography(design.back.title_typography) }}
+}
+%%SELECTOR%% .hw-flip-box__back .hw-flip-box__text {
+{{ macros.typography(design.back.text_typography) }}
+}
+{% endif %}
+{{ macros.atomV1ButtonCss(design.button, 'hw-flip-box__button', '%%SELECTOR%%', breakpoint) }}

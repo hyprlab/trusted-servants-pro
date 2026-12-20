@@ -1,0 +1,4 @@
+%%SELECTOR%% {
+max-width: {{ unit(design.post.width) }};
+{{ macros.spacing_margin_y(design.spacing) }}
+}

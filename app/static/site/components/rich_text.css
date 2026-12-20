@@ -1,0 +1,7 @@
+/* Rich Text: Breakdance's base rules (with its WordPress image alignment classes); looks
+   come from the element's settings. */
+.hw-rich-text { max-width: 100%; }
+.hw-rich-text > :last-child li:last-child > p { margin-bottom: 0; }
+.hw-rich-text img.aligncenter { display: block; margin: auto; }
+.hw-rich-text img.alignleft { float: left; }
+.hw-rich-text img.alignright { float: right; }

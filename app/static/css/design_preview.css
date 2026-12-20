@@ -2,7 +2,7 @@
 /* Design page live preview. Loaded inside the preview's shadow root, so
    nothing here reaches the admin UI and no admin rule reaches in. Every
    --pv-* value is stamped on .pv by design_studio.js from the current
-   form state; the rules mirror how frontend.css consumes the matching
+   form state; the rules mirror how the frontend stylesheet consumes the matching
    --fe-* tokens. `.is-hover` pins an element in its hover state. */
 
 :host { display: block; }

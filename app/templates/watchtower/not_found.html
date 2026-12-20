@@ -2,7 +2,7 @@
 {% from "_help_chip.html" import chip, hrow %}
 {% block title %}Watchtower · 404s{% endblock %}
 {% block heading %}Watchtower{% endblock %}
-{% block heading_help %}Public-site URLs visitors hit that resolved to nothing — broken inbound links, mistyped addresses, and pages that moved without a redirect. Signed-in staff and admin (/tspro) paths are excluded.{% endblock %}
+{% block heading_help %}{% include "watchtower/_heading_help.html" %}{% endblock %}
 {% block top_actions %}
 <a class="btn" href="{{ url_for('main.frontend_redirects') }}"
    title="Open the full Redirects admin page (Web Frontend → Redirects)">
@@ -469,7 +469,7 @@
 
   /* ── IP-list expansion on Top missing URL rows ────────────────
      The `.wt-rank-row--ip-host` LI is a CSS grid (defined for
-     .wt-rank-row in app.css). The IPs panel is a 5th grid child
+     .wt-rank-row in admin/25-watchtower.css). The IPs panel is a 5th grid child
      that spans every column via grid-column 1/-1, so it pushes
      the row layout downward without breaking column alignment. */
   .wt-rank-row--ip-host .wt-rank-action {

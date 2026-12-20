@@ -21,9 +21,10 @@ Design notes / guard rails:
 * Nothing here mutates the mailbox (no flag/delete) — read-only access
   via ``EXAMINE`` keeps the inbox untouched for the next user.
 """
+
 import imaplib
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from email import message_from_bytes
 from email.header import decode_header, make_header
 from email.utils import parsedate_to_datetime
@@ -41,13 +42,28 @@ _CODE_RE = re.compile(r"\b(\d{6})\b")
 # strong hints cover wording variants across Zoom's sign-in / verification
 # templates.
 _CODE_HINTS_STRONG = (
-    "expire", "passcode", "pass code", "one-time", "one time",
-    "verification code", "verification", "security code", "otp",
+    "expire",
+    "passcode",
+    "pass code",
+    "one-time",
+    "one time",
+    "verification code",
+    "verification",
+    "security code",
+    "otp",
 )
 # Weaker contextual cues — accepted only when no strong-hinted code exists.
 _CODE_HINTS_WEAK = (
-    "code below", "enter the code", "the code", "code to sign", "your code",
-    "sign in to zoom", "signing in to zoom", "code is", "code:", "verify",
+    "code below",
+    "enter the code",
+    "the code",
+    "code to sign",
+    "your code",
+    "sign in to zoom",
+    "signing in to zoom",
+    "code is",
+    "code:",
+    "verify",
 )
 
 
@@ -99,12 +115,10 @@ def _body_text(msg):
         try:
             payload = msg.get_payload(decode=True) or b""
             charset = msg.get_content_charset() or "utf-8"
-            parts.append((msg.get_content_type(),
-                          payload.decode(charset, errors="replace")))
+            parts.append((msg.get_content_type(), payload.decode(charset, errors="replace")))
         except Exception:
             pass
-    return "\n".join(_html_to_text(raw) if ctype == "text/html" else raw
-                     for ctype, raw in parts)
+    return "\n".join(_html_to_text(raw) if ctype == "text/html" else raw for ctype, raw in parts)
 
 
 def _extract_code(subject, body):
@@ -129,7 +143,7 @@ def _extract_code(subject, body):
     low = text.lower()
     best = None  # (score, position, code)
     for m in _CODE_RE.finditer(text):
-        window = low[max(0, m.start() - 60):m.end() + 60]
+        window = low[max(0, m.start() - 60) : m.end() + 60]
         if any(h in window for h in _CODE_HINTS_STRONG):
             score = 2
         elif any(h in window for h in _CODE_HINTS_WEAK):
@@ -149,8 +163,8 @@ def _msg_datetime(msg, internaldate_bytes):
             dt = parsedate_to_datetime(raw)
             if dt is not None:
                 if dt.tzinfo is None:
-                    dt = dt.replace(tzinfo=timezone.utc)
-                return dt.astimezone(timezone.utc)
+                    dt = dt.replace(tzinfo=UTC)
+                return dt.astimezone(UTC)
         except Exception:
             pass
     if internaldate_bytes:
@@ -162,7 +176,8 @@ def _msg_datetime(msg, internaldate_bytes):
             tup = imaplib.Internaldate2tuple(internaldate_bytes)
             if tup:
                 import time as _time
-                return datetime.fromtimestamp(_time.mktime(tup), tz=timezone.utc)
+
+                return datetime.fromtimestamp(_time.mktime(tup), tz=UTC)
         except Exception:
             pass
     return None
@@ -183,9 +198,10 @@ def fetch_latest_code(otp, max_age_minutes=10):
 
     host = (otp.imap_host or "").strip()
     if not host:
-        return {"ok": False,
-                "error": "IMAP server is not configured. Add it under "
-                         "Settings → Security → Zoom OTP Email."}
+        return {
+            "ok": False,
+            "error": "IMAP server is not configured. Add it under Settings → Security → Zoom OTP Email.",
+        }
 
     username = (otp.imap_username or otp.email or "").strip()
     if not username:
@@ -203,7 +219,7 @@ def fetch_latest_code(otp, max_age_minutes=10):
     mailbox = (otp.imap_mailbox or "INBOX").strip() or "INBOX"
     use_ssl = otp.imap_ssl if otp.imap_ssl is not None else True
 
-    cutoff = datetime.now(timezone.utc) - timedelta(minutes=max_age_minutes)
+    cutoff = datetime.now(UTC) - timedelta(minutes=max_age_minutes)
 
     conn = None
     try:
@@ -221,10 +237,12 @@ def fetch_latest_code(otp, max_age_minutes=10):
                     conn.logout()
                 except Exception:
                     pass
-                return {"ok": False,
-                        "error": "The IMAP server refused STARTTLS — refusing to "
-                                 "send credentials over an unencrypted connection. "
-                                 "Enable SSL (port 993) or fix TLS on the server."}
+                return {
+                    "ok": False,
+                    "error": "The IMAP server refused STARTTLS — refusing to "
+                    "send credentials over an unencrypted connection. "
+                    "Enable SSL (port 993) or fix TLS on the server.",
+                }
         conn.login(username, password)
         # EXAMINE = read-only SELECT; never touches \Seen flags.
         typ, _ = conn.select(mailbox, readonly=True)
@@ -244,8 +262,7 @@ def fetch_latest_code(otp, max_age_minutes=10):
         if typ != "OK" or not data or not data[0]:
             # Retryable: the code email simply hasn't landed yet, so a
             # poller should keep checking rather than give up.
-            return {"ok": False, "retryable": True,
-                    "error": "No recent verification emails found yet."}
+            return {"ok": False, "retryable": True, "error": "No recent verification emails found yet."}
 
         ids = data[0].split()
         # Newest UIDs last; walk back from the end and stop once messages
@@ -295,19 +312,17 @@ def fetch_latest_code(otp, max_age_minutes=10):
 
         if not best:
             # Retryable: a fresh code may still be on its way.
-            return {"ok": False, "retryable": True,
-                    "error": "No verification code found yet."}
+            return {"ok": False, "retryable": True, "error": "No verification code found yet."}
 
         _, code, sent_at = best
-        age = int((datetime.now(timezone.utc) - sent_at).total_seconds())
+        age = int((datetime.now(UTC) - sent_at).total_seconds())
         return {"ok": True, "code": code, "sent_at": sent_at, "age_seconds": max(0, age)}
 
     except imaplib.IMAP4.error as e:
         return {"ok": False, "error": f"IMAP login failed: {e}"}
     except (OSError, TimeoutError) as e:
         # Transient connectivity blip — let the poller try again.
-        return {"ok": False, "retryable": True,
-                "error": f"Could not reach the mail server: {e}"}
+        return {"ok": False, "retryable": True, "error": f"Could not reach the mail server: {e}"}
     except Exception as e:  # last-resort guard — this backs a UI button
         return {"ok": False, "error": f"Unexpected error retrieving the code: {e}"}
     finally:

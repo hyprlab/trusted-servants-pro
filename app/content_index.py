@@ -20,11 +20,13 @@ Each builder returns ``[(group label, [item, ...]), ...]`` for
 The groups are the same as the editors' selector menus, so the index and
 the menu list things in one order.
 """
+
 from flask import url_for
 
 
 def page_groups(site):
     from .models import Page
+
     hp = site.homepage_page_id if site else None
 
     def item(p):
@@ -66,21 +68,24 @@ def page_groups(site):
 
 def popup_groups(site):
     from .models import Popup
+
     items = []
     for p in Popup.query.order_by(Popup.title.asc()).all():
-        items.append({
-            "href": url_for("main.frontend_popup_edit", popup_id=p.id),
-            "title": p.title or "Untitled",
-            "code": "#" + (p.name or ""),
-            "about": None,
-            "chips": [("On", "online")] if p.is_enabled else [("Off", "draft")],
-            "thumb": url_for("frontend.popup_preview", popup_id=p.id),
-            "overlays": "popups",
-            "view": None,
-            "off": not p.is_enabled,
-            "icon": "message-square",
-            "note": "No preview yet",
-        })
+        items.append(
+            {
+                "href": url_for("main.frontend_popup_edit", popup_id=p.id),
+                "title": p.title or "Untitled",
+                "code": "#" + (p.name or ""),
+                "about": None,
+                "chips": [("On", "online")] if p.is_enabled else [("Off", "draft")],
+                "thumb": url_for("frontend.popup_preview", popup_id=p.id),
+                "overlays": "popups",
+                "view": None,
+                "off": not p.is_enabled,
+                "icon": "message-square",
+                "note": "No preview yet",
+            }
+        )
     return [("", items)]
 
 
@@ -106,14 +111,17 @@ def form_groups(site):
         }
 
     rows = [r for r in form_rows(site) if r.get("settings_url")]
-    return [("Built in", [item(r) for r in rows if not r["custom"]]),
-            ("Your forms", [item(r) for r in rows if r["custom"]])]
+    return [
+        ("Built in", [item(r) for r in rows if not r["custom"]]),
+        ("Your forms", [item(r) for r in rows if r["custom"]]),
+    ]
 
 
 def template_groups(rail):
     """``rail`` is the Page templates route's list of
     ``(group, [{key, label, layout, off}])``."""
     from . import page_templates as PT
+
     out = []
     for group, items in rail:
         rows = []
@@ -123,18 +131,20 @@ def template_groups(rail):
             chips = [("Module off", "draft")] if it["off"] else []
             if it.get("layout"):
                 chips.append((it["layout"], "event"))
-            rows.append({
-                "href": url_for("main.frontend_templates", kind=it["key"]),
-                "title": it["label"],
-                "code": meta.get("path"),
-                "about": None if meta.get("path") else meta.get("about"),
-                "chips": chips,
-                "thumb": path,
-                "overlays": None,
-                "view": path,
-                "off": it["off"],
-                "icon": "copy",
-                "note": "Module off" if it["off"] else "Nothing to show yet",
-            })
+            rows.append(
+                {
+                    "href": url_for("main.frontend_templates", kind=it["key"]),
+                    "title": it["label"],
+                    "code": meta.get("path"),
+                    "about": None if meta.get("path") else meta.get("about"),
+                    "chips": chips,
+                    "thumb": path,
+                    "overlays": None,
+                    "view": path,
+                    "off": it["off"],
+                    "icon": "copy",
+                    "note": "Module off" if it["off"] else "Nothing to show yet",
+                }
+            )
         out.append((group, rows))
     return out

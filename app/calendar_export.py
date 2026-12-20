@@ -14,7 +14,8 @@ trade-off of recurring events without a full VTIMEZONE block) while
 working out of the box on Apple Calendar, Google Calendar, Outlook,
 and the rest of the modern client landscape.
 """
-from datetime import datetime, timedelta, timezone
+
+from datetime import UTC, datetime, timedelta
 
 from .timezone import site_timezone
 
@@ -24,17 +25,19 @@ def _escape(text):
     if text is None:
         return ""
     s = str(text)
-    return (s.replace("\\", "\\\\")
-             .replace(";", "\\;")
-             .replace(",", "\\,")
-             .replace("\r\n", "\\n")
-             .replace("\n", "\\n")
-             .replace("\r", "\\n"))
+    return (
+        s.replace("\\", "\\\\")
+        .replace(";", "\\;")
+        .replace(",", "\\,")
+        .replace("\r\n", "\\n")
+        .replace("\n", "\\n")
+        .replace("\r", "\\n")
+    )
 
 
 def _fmt_utc(dt):
     """RFC-5545 UTC timestamp: YYYYMMDDTHHMMSSZ."""
-    return dt.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    return dt.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
 
 
 def _fold(line):
@@ -60,8 +63,7 @@ def _next_occurrence(now_aware, day_of_week, hh, mm):
     If today's occurrence is in the past, advances to next week."""
     today_dow = now_aware.weekday()
     days_ahead = (day_of_week - today_dow) % 7
-    candidate = now_aware.replace(hour=hh, minute=mm, second=0, microsecond=0) \
-                          + timedelta(days=days_ahead)
+    candidate = now_aware.replace(hour=hh, minute=mm, second=0, microsecond=0) + timedelta(days=days_ahead)
     if days_ahead == 0 and candidate <= now_aware:
         candidate += timedelta(days=7)
     return candidate
@@ -84,7 +86,7 @@ def meeting_to_ics(meeting, site, base_url=""):
     """
     tz = site_timezone(site)
     now = datetime.now(tz=tz)
-    stamp = _fmt_utc(datetime.now(tz=timezone.utc))
+    stamp = _fmt_utc(datetime.now(tz=UTC))
 
     lines = [
         "BEGIN:VCALENDAR",
@@ -109,8 +111,7 @@ def meeting_to_ics(meeting, site, base_url=""):
         if meeting.zoom_passcode:
             desc_parts.append("Passcode: " + meeting.zoom_passcode)
     if base_url and getattr(meeting, "public_slug", None):
-        desc_parts.append("Details: " + base_url.rstrip("/")
-                          + "/meetings/" + meeting.public_slug)
+        desc_parts.append("Details: " + base_url.rstrip("/") + "/meetings/" + meeting.public_slug)
     description = "\n\n".join(desc_parts).strip()
 
     # LOCATION priority: full address from the linked Location row →
@@ -120,6 +121,7 @@ def meeting_to_ics(meeting, site, base_url=""):
         location = meeting.location
         # Try to enrich with the matched Location row's address.
         from .models import Location
+
         loc_norm = meeting.location.strip().lower()
         for _l in Location.query.all():
             if _l.name and _l.name.strip().lower() == loc_norm and _l.address:
@@ -130,7 +132,7 @@ def meeting_to_ics(meeting, site, base_url=""):
 
     summary = (meeting.name or "Meeting").strip()
 
-    for s in (meeting.schedules or []):
+    for s in meeting.schedules or []:
         st = (s.start_time or "").strip()
         if ":" not in st:
             continue
@@ -147,17 +149,19 @@ def meeting_to_ics(meeting, site, base_url=""):
 
         # Stable UID: includes meeting id + schedule id so each
         # weekly recurring event is its own calendar entry.
-        uid = "meeting-{}-sched-{}@tspro".format(meeting.id, s.id)
+        uid = f"meeting-{meeting.id}-sched-{s.id}@tspro"
 
-        lines.extend([
-            "BEGIN:VEVENT",
-            "UID:" + uid,
-            "DTSTAMP:" + stamp,
-            "DTSTART:" + _fmt_utc(first),
-            "DTEND:"   + _fmt_utc(last),
-            "RRULE:FREQ=WEEKLY;BYDAY=" + _ICAL_DAYS[dow],
-            "SUMMARY:" + _escape(summary),
-        ])
+        lines.extend(
+            [
+                "BEGIN:VEVENT",
+                "UID:" + uid,
+                "DTSTAMP:" + stamp,
+                "DTSTART:" + _fmt_utc(first),
+                "DTEND:" + _fmt_utc(last),
+                "RRULE:FREQ=WEEKLY;BYDAY=" + _ICAL_DAYS[dow],
+                "SUMMARY:" + _escape(summary),
+            ]
+        )
         if description:
             lines.append("DESCRIPTION:" + _escape(description))
         if location:
@@ -191,7 +195,7 @@ def event_to_ics(event, site, base_url=""):
     this is just defence-in-depth.
     """
     tz = site_timezone(site)
-    stamp = _fmt_utc(datetime.now(tz=timezone.utc))
+    stamp = _fmt_utc(datetime.now(tz=UTC))
 
     lines = [
         "BEGIN:VCALENDAR",
@@ -230,17 +234,19 @@ def event_to_ics(event, site, base_url=""):
             if event.zoom_passcode:
                 desc_parts.append("Passcode: " + event.zoom_passcode)
         contact_bits = []
-        if event.contact_name:  contact_bits.append(event.contact_name)
-        if event.contact_phone: contact_bits.append(event.contact_phone)
-        if event.contact_email: contact_bits.append(event.contact_email)
+        if event.contact_name:
+            contact_bits.append(event.contact_name)
+        if event.contact_phone:
+            contact_bits.append(event.contact_phone)
+        if event.contact_email:
+            contact_bits.append(event.contact_email)
         if contact_bits:
             desc_parts.append("Contact: " + " · ".join(contact_bits))
         if event.website_url:
             label = event.website_label or "Event website"
             desc_parts.append(label + ": " + event.website_url)
         if base_url and getattr(event, "public_slug", None):
-            desc_parts.append("Details: " + base_url.rstrip("/")
-                              + "/event/" + event.public_slug)
+            desc_parts.append("Details: " + base_url.rstrip("/") + "/event/" + event.public_slug)
         description = "\n\n".join(desc_parts).strip()
 
         # Location preference: explicit name + address → name → raw
@@ -255,17 +261,19 @@ def event_to_ics(event, site, base_url=""):
         elif event.is_online and event.zoom_url:
             location = "Online · " + event.zoom_url
 
-        uid = "event-{}@tspro".format(event.id)
+        uid = f"event-{event.id}@tspro"
         summary = (event.title or "Event").strip()
 
-        lines.extend([
-            "BEGIN:VEVENT",
-            "UID:" + uid,
-            "DTSTAMP:" + stamp,
-            "DTSTART:" + _fmt_utc(starts),
-            "DTEND:"   + _fmt_utc(ends),
-            "SUMMARY:" + _escape(summary),
-        ])
+        lines.extend(
+            [
+                "BEGIN:VEVENT",
+                "UID:" + uid,
+                "DTSTAMP:" + stamp,
+                "DTSTART:" + _fmt_utc(starts),
+                "DTEND:" + _fmt_utc(ends),
+                "SUMMARY:" + _escape(summary),
+            ]
+        )
         if description:
             lines.append("DESCRIPTION:" + _escape(description))
         if location:

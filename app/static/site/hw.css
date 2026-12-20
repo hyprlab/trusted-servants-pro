@@ -1,0 +1,117 @@
+/* The site's base stylesheet: layout primitives every page needs, and
+   nothing an owner can't see and change in the builder. Colors, type and
+   spacing come from Global styles (/hw/global.css) and each element's own
+   settings. Element-specific base rules live in static/site/components/. */
+
+/* In TS Pro these resets apply to the builder's own elements only (each
+   root carries .hw-el), never to the rest of the page: TS Pro's theme
+   styles its pages. :where() keeps them below any element's settings. */
+:where(.hw-el, .hw-el *, .hw-el *::before, .hw-el *::after) { box-sizing: border-box; }
+:where(.hw-el img, .hw-el video, .hw-el svg, .hw-el iframe, img.hw-el, video.hw-el, iframe.hw-el) { max-width: 100%; }
+:where(.hw-el img, .hw-el video, img.hw-el, video.hw-el) { height: auto; }
+:where(.hw-el h1, .hw-el h2, .hw-el h3, .hw-el h4, .hw-el h5, .hw-el h6, .hw-el p, .hw-el figure, .hw-el blockquote,
+  h1.hw-el, h2.hw-el, h3.hw-el, h4.hw-el, h5.hw-el, h6.hw-el, p.hw-el, figure.hw-el, blockquote.hw-el) { margin: 0; }
+:where(.hw-el button, .hw-el input, .hw-el select, .hw-el textarea) { font: inherit; color: inherit; }
+:where(.hw-el [hidden], [hidden].hw-el) { display: none !important; }
+
+/* Layout elements */
+a.hw-div { color: inherit; text-decoration: none; }
+
+/* Basic elements */
+.hw-button { display: flex; }
+/* The button atom: every element's buttons. Its look comes from variables
+   set by Global styles > Buttons (primary, secondary, sizes) and by each
+   element's Button > Custom settings. */
+.hw-btn { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; user-select: none; appearance: none; box-sizing: border-box; position: relative; margin: 0; border: 0; padding: 0; background-color: transparent; font-size: var(--hw-button-font-size); line-height: var(--hw-button-line-height); max-width: 100%; width: var(--hw-button-width); text-decoration: none; cursor: pointer; }
+.hw-btn--primary, .hw-btn--secondary, .hw-btn--custom { text-align: center; font-weight: var(--hw-button-font-weight); padding: var(--hw-button-padding-base); border-radius: var(--hw-button-border-radius); border-width: var(--hw-button-border-width); border-style: solid; border-color: transparent; transition-timing-function: ease-in-out; transition-property: all; transition-duration: var(--hw-transition-duration, .3s); overflow: hidden; }
+.hw-btn--primary { color: var(--hw-button-primary-text-color); background: var(--hw-button-primary-background-color); border-color: var(--hw-button-primary-border-color, transparent); }
+.hw-btn--primary:hover { color: var(--hw-button-primary-text-color-hover); background: var(--hw-button-primary-background-color-hover); border-color: var(--hw-button-primary-border-color-hover, transparent); }
+.hw-btn--secondary { color: var(--hw-button-secondary-text-color); background: var(--hw-button-secondary-background-color); border-color: var(--hw-button-secondary-border-color, transparent); }
+.hw-btn--secondary:hover { color: var(--hw-button-secondary-text-color-hover); background: var(--hw-button-secondary-background-color-hover); border-color: var(--hw-button-secondary-border-color-hover, transparent); }
+.hw-btn--custom { color: var(--hw-button-custom-text-color, var(--hw-button-primary-text-color)); background: var(--hw-button-custom-background-color, var(--hw-button-primary-background-color)); border-color: var(--hw-button-custom-border-color, transparent); }
+.hw-btn--custom:hover { color: var(--hw-button-custom-text-color-hover, var(--hw-button-primary-text-color-hover)); background: var(--hw-button-custom-background-color-hover, var(--hw-button-primary-background-color-hover)); border-color: var(--hw-button-custom-border-color-hover, transparent); }
+.hw-btn--text { color: var(--hw-button-text-text-color, var(--hw-color-links)); }
+.hw-btn--text:hover { color: var(--hw-button-text-text-color-hover, var(--hw-color-links-hover)); }
+.hw-btn:disabled, .hw-btn:hover:disabled { filter: grayscale(100%); opacity: .6; cursor: not-allowed; }
+.hw-btn--icon-before { flex-direction: row-reverse; }
+.hw-btn__icon { display: inline-flex; margin: 0 4px; font-size: .9em; transition: transform var(--hw-transition-duration, .3s) ease-in-out, color var(--hw-transition-duration, .3s) ease-in-out; }
+.hw-btn__icon .hw-ico { width: 1em; height: 1em; }
+.hw-btn__arrow { display: inline-flex; margin-left: var(--hw-arrow-space, 4px); }
+.hw-btn__arrow svg { width: 1em; height: 1em; font-size: inherit; }
+.hw-arrow-1 { width: 1.25em !important; height: 1.25em !important; position: relative; top: -1px; margin-left: .2em; stroke: currentColor; fill: none; transition: transform .3s ease; }
+.hw-arrow-1 .hw-arrow__circle { transition: stroke-dashoffset .3s ease; stroke-dasharray: 95; stroke-dashoffset: 95; }
+.hw-btn:hover .hw-arrow-1 .hw-arrow__circle { stroke-dashoffset: 0; }
+.hw-btn:hover .hw-arrow-1 { transform: translate3d(var(--hw-arrow-hover, 3px), 0, 0); }
+.hw-arrow-2, .hw-arrow-3 { position: relative; top: .06em; width: .7em !important; height: .7em !important; stroke-width: 2px; stroke: currentColor; fill: none; margin-left: .2em; }
+.hw-arrow-2 .hw-arrow__arrow, .hw-arrow-3 .hw-arrow__arrow { transition: transform .3s ease; }
+.hw-btn:hover .hw-arrow-2 .hw-arrow__arrow { transform: translateX(var(--hw-arrow-hover, 3px)); }
+.hw-arrow-3 .hw-arrow__line { opacity: 0; transition: opacity .3s ease; }
+.hw-btn:hover .hw-arrow-3 .hw-arrow__line { opacity: 1; }
+.hw-btn:hover .hw-arrow-3 .hw-arrow__arrow { transform: translateX(3px); }
+.hw-arrow-custom { margin-left: .2em; transition: transform .3s ease; }
+.hw-btn:hover .hw-arrow-custom { transform: translate3d(var(--hw-arrow-hover, 3px), 0, 0); }
+/* Text buttons' fancy underlines (Button > Text > Fancy Underline). */
+.hw-btn--underline { text-decoration: none; }
+.hw-btn--underline::before { content: ""; }
+.hw-btn--underline::before, .hw-btn--underline::after { position: absolute; width: 100%; height: .075em; background-color: var(--hw-underline-color, currentColor); top: 110%; left: 0; pointer-events: none; }
+.hw-underline-style-1::before { transform-origin: 100% 50%; transform: scale3d(0, 1, 1); transition-duration: .3s; transition-property: background-color, transform; }
+.hw-underline-style-1:hover::before { transform-origin: 0% 50%; transform: scale3d(1, 1, 1); }
+.hw-underline-style-2::before { transform-origin: 100% 50%; transform: scale3d(0, 1, 1); transition: transform .3s cubic-bezier(.7, 0, .2, 1); }
+.hw-underline-style-2::after { content: ""; top: calc(110% + .25em); transform-origin: 0% 50%; transform: scale3d(0, 1, 1); transition: transform .3s cubic-bezier(.7, 0, .2, 1); }
+.hw-underline-style-2:hover::before { transform-origin: 0% 50%; transform: scale3d(1, 1, 1); transition-timing-function: cubic-bezier(.4, 1, .8, 1); }
+.hw-underline-style-2:hover::after { transform-origin: 100% 50%; transform: scale3d(1, 1, 1); transition-timing-function: cubic-bezier(.4, 1, .8, 1); }
+.hw-underline-style-3 .hw-btn__text { display: inline-block; transition: transform .3s cubic-bezier(.2, 1, .8, 1); }
+.hw-underline-style-3::before { transform-origin: 50% 100%; transition: clip-path .3s, transform .3s cubic-bezier(.2, 1, .8, 1); clip-path: polygon(0% 0%, 0% 100%, 0 100%, 0 0, 100% 0, 100% 100%, 0 100%, 0 100%, 100% 100%, 100% 0%); }
+.hw-underline-style-3:hover .hw-btn__text { transform: translate3d(0, -2px, 0); }
+.hw-underline-style-3:hover::before { transform: translate3d(0, 2px, 0) scale3d(1.08, 3, 1); clip-path: polygon(0% 0%, 0% 100%, 50% 100%, 50% 0, 50% 0, 50% 100%, 50% 100%, 0 100%, 100% 100%, 100% 0%); }
+.hw-underline-style-4::before, .hw-underline-style-4::after { opacity: 0; transform-origin: 50% 0%; transform: translate3d(0, 3px, 0); transition-property: transform, opacity; transition-duration: .3s; transition-timing-function: cubic-bezier(.2, 1, .8, 1); }
+.hw-underline-style-4::before, .hw-underline-style-4:hover::after { transition-delay: .1s; }
+.hw-underline-style-4::after { content: ""; top: calc(110% + .3em); width: 70%; left: 15%; }
+.hw-underline-style-4:hover::before { transition-delay: 0s; }
+.hw-underline-style-4:hover::before, .hw-underline-style-4:hover::after { opacity: 1; transform: translate3d(0, 0, 0); transition-timing-function: cubic-bezier(.2, 0, .3, 1); }
+.hw-underline-style-5::before, .hw-underline-style-5::after { opacity: 0; top: -50%; left: 0; transition: all .3s ease 0s; }
+.hw-underline-style-5::after { content: ""; top: auto; bottom: -50%; }
+.hw-underline-style-5:hover::before { opacity: 1; top: 0; }
+.hw-underline-style-5:hover::after { opacity: 1; bottom: 0; }
+.hw-underline-style-6::after { content: ""; transform-origin: 0% 50%; transform: scale3d(0, 1, 1); transition-duration: .3s; transition-property: background-color, transform; }
+.hw-underline-style-6:hover::after { transform: scale3d(1, 1, 1); }
+.hw-underline-style-7::before { opacity: 0; transform-origin: 50% 0%; transform: translate3d(0, 3px, 0); transition-property: transform, opacity; transition-duration: .3s; transition-timing-function: cubic-bezier(.2, 1, .8, 1); transition-delay: .1s; }
+.hw-underline-style-7:hover::before { transition-delay: 0s; opacity: 1; transform: translate3d(0, 0, 0); transition-timing-function: cubic-bezier(.2, 0, .3, 1); }
+.hw-underline-style-8::before, .hw-underline-style-8::after { top: 100%; height: 3px; content: ""; transition: transform .3s; transform: scale(.85); }
+.hw-underline-style-8::after { opacity: 0; transition: top .3s, opacity .3s, transform .3s; }
+.hw-underline-style-8:hover::before, .hw-underline-style-8:hover::after { transform: scale(1); }
+.hw-underline-style-8:hover::after { top: 0%; opacity: 1; }
+.hw-ico { width: 1.15em; height: 1.15em; flex: none; display: inline-block; vertical-align: middle; }
+/* The icon atom: its size is the font size, its color the text color. */
+.hw-icon-atom { display: flex; font-size: 40px; color: var(--hw-color-brand, currentColor); box-sizing: content-box; transition: background .2s ease, color .2s ease, border-color .2s ease; }
+a.hw-icon-atom { text-decoration: none; }
+.hw-icon-atom > .hw-ico { width: 1em; height: 1em; transform: var(--hw-icon-rotate); }
+/* Long-form text keeps a reading rhythm: space after each block, more
+   before a heading. Element settings (paragraph spacing, typography) override. */
+.hw-prose :where(p, ul, ol, dl, blockquote, figure, pre, table, hr, .kg-card) { margin-block: 0 1.1em; }
+.hw-prose :where(h1, h2, h3, h4, h5, h6) { margin-block: 1.5em .5em; }
+.hw-prose :where(li) { margin-bottom: .35em; }
+.hw-prose > :first-child { margin-top: 0; }
+.hw-prose > :last-child { margin-bottom: 0; }
+.hw-prose img { max-width: 100%; height: auto; }
+
+/* Entrance animations (Settings > Animations): hidden until hw.js plays
+   them as they scroll into view; shown as they are without the script and
+   with reduced motion. The builder's canvas plays them as the site does. */
+.hw-js:not(.hw-reduced-motion) [data-hw-anim]:not(.is-animating):not(.is-animated) { visibility: hidden; }
+[data-hw-anim] { backface-visibility: hidden; }
+/* Sticky (Settings > Animations > Sticky) to the viewport or a selector. */
+.hw-sticky-on { z-index: var(--hw-z-index-sticky, 100); }
+/* Interactions' Show Element and Hide Element set display inline. */
+html.hw-no-scroll { overflow: hidden; }
+
+/* The lightbox, for images and galleries set to open larger. */
+.hw-lightbox { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; background: rgb(0 0 0 / .9); padding: 48px 56px; }
+.hw-lightbox img { max-width: 100%; max-height: calc(100vh - 96px); object-fit: contain; border-radius: 4px; }
+.hw-lightbox__caption { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; color: #eee; font: 14px/1.4 system-ui, sans-serif; }
+.hw-lightbox button { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: rgb(255 255 255 / .12); color: #fff; font-size: 22px; cursor: pointer; }
+.hw-lightbox__close { top: 12px; right: 12px; }
+.hw-lightbox__prev { left: 8px; top: 50%; transform: translateY(-50%); }
+.hw-lightbox__next { right: 8px; top: 50%; transform: translateY(-50%); }
+

@@ -1,0 +1,20 @@
+/* Steps: markers joined by a line. The marker's size and the line's width, style and color are
+   the element's settings, passed in as --hw-steps-* properties. */
+.hw-steps { max-width: 100%; }
+.hw-steps__list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.hw-steps__item { position: relative; display: flex; min-width: 0; }
+.hw-steps__marker { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; flex: none;
+  width: var(--hw-steps-marker, 44px); height: var(--hw-steps-marker, 44px); }
+.hw-steps__title { margin: 0; }
+.hw-steps__body { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.hw-steps--vertical .hw-steps__body { padding-top: calc(var(--hw-steps-marker, 44px) / 2 - .7em); }
+.hw-steps__item:not(:last-child)::after { content: ""; position: absolute; border: 0 var(--hw-steps-line-style, solid) var(--hw-steps-line-color, transparent); }
+.hw-steps--vertical .hw-steps__item:not(:last-child)::after {
+  left: calc(var(--hw-steps-marker, 44px) / 2 - var(--hw-steps-line, 2px) / 2); width: 0; border-left-width: var(--hw-steps-line, 2px);
+  top: var(--hw-steps-marker, 44px); bottom: calc(-1 * var(--hw-steps-gap, 32px)); }
+.hw-steps--horizontal .hw-steps__list { flex-direction: row; }
+.hw-steps--horizontal .hw-steps__item { flex: 1 1 0; flex-direction: column; }
+.hw-steps--horizontal .hw-steps__body { padding-top: 0; }
+.hw-steps--horizontal .hw-steps__item:not(:last-child)::after {
+  top: calc(var(--hw-steps-marker, 44px) / 2 - var(--hw-steps-line, 2px) / 2); height: 0; border-top-width: var(--hw-steps-line, 2px);
+  left: var(--hw-steps-marker, 44px); right: calc(-1 * var(--hw-steps-gap, 32px)); }

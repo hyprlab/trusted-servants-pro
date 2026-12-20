@@ -1,0 +1,8 @@
+{% import "_embed.html" as e with context %}
+{%- set t = content.timeline if content.timeline else {} -%}
+{%- set s = design.style if design.style else {} -%}
+{%- set chrome = ('noheader ' if s.no_header else '') ~ ('nofooter ' if s.no_footer else '') ~ ('noborders ' if s.no_border else '') ~ ('noscrollbar ' if s.no_scrollbar else '') ~ ('transparent' if s.no_background else '') -%}
+<div {{ attrs() }} data-hw-sdk="twitter" data-twitter-embed="timeline" data-chrome="{{ chrome|trim }}" data-theme="{{ 'dark' if s.theme == 'dark' else 'light' }}" data-width="{{ design.size.width or '' }}" data-height="{{ design.size.height or '' }}" data-limit="{{ (t.tweet_count or '') if t.limit_tweets else '' }}" data-username="{{ t.username or 'NASA' }}">
+<div class="hw-twitter-embed"></div>
+{{ e.placeholder('Twitter Timeline') }}
+</div>

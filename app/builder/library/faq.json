@@ -1,0 +1,614 @@
+[
+ {
+  "id": "faq-accordion",
+  "title": "FAQ accordion",
+  "category": "FAQ",
+  "description": "Common questions in a single centered accordion, marked up for search engines.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": {
+       "@base": "48px",
+       "@phone_portrait": "32px"
+      },
+      "_label": "FAQ"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "gap": "16px",
+        "max_width": "720px",
+        "align_items": "center",
+        "text_align": "center",
+        "align_self": "center",
+        "_label": "Heading"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": "FAQ",
+          "_classes": [
+           "hw-text-eyebrow"
+          ],
+          "_label": "Eyebrow"
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "heading",
+         "props": {
+          "text": "Questions we hear most often",
+          "tag": "h2",
+          "text_wrap": "balance"
+         },
+         "children": [],
+         "id": "e4"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "accordion",
+       "props": {
+        "faq_schema": true,
+        "max_width": "800px",
+        "align_self": "center",
+        "width": "100%",
+        "header_padding": {
+         "top": "22px",
+         "bottom": "22px"
+        },
+        "body_padding": {
+         "bottom": "22px"
+        }
+       },
+       "children": [
+        {
+         "type": "accordion_item",
+         "props": {
+          "title": "How long is the free trial?"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "Fourteen days with every feature turned on. We do not ask for a card until you choose a plan.",
+            "typography": {
+             "color": "var(--hw-color-muted)"
+            }
+           },
+           "children": [],
+           "id": "e7"
+          }
+         ],
+         "id": "e6"
+        },
+        {
+         "type": "accordion_item",
+         "props": {
+          "title": "Can I import my existing clients?"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "Yes. Upload a spreadsheet, or send us an export from your current system and we will import it for you at no charge.",
+            "typography": {
+             "color": "var(--hw-color-muted)"
+            }
+           },
+           "children": [],
+           "id": "e9"
+          }
+         ],
+         "id": "e8"
+        },
+        {
+         "type": "accordion_item",
+         "props": {
+          "title": "Do my clients need an account to book?"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "No. They choose a time, enter their name and contact details, and get a confirmation by email or text.",
+            "typography": {
+             "color": "var(--hw-color-muted)"
+            }
+           },
+           "children": [],
+           "id": "e11"
+          }
+         ],
+         "id": "e10"
+        },
+        {
+         "type": "accordion_item",
+         "props": {
+          "title": "Which payment methods do you accept?"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "All major credit and debit cards. Yearly plans can also be paid by bank transfer.",
+            "typography": {
+             "color": "var(--hw-color-muted)"
+            }
+           },
+           "children": [],
+           "id": "e13"
+          }
+         ],
+         "id": "e12"
+        },
+        {
+         "type": "accordion_item",
+         "props": {
+          "title": "Can I cancel at any time?"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "Yes. Cancel from your account settings and you will not be charged again. You can export all of your data first.",
+            "typography": {
+             "color": "var(--hw-color-muted)"
+            }
+           },
+           "children": [],
+           "id": "e15"
+          }
+         ],
+         "id": "e14"
+        },
+        {
+         "type": "accordion_item",
+         "props": {
+          "title": "Where is my data stored?"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "In data centers in the United States, encrypted at rest and backed up every night.",
+            "typography": {
+             "color": "var(--hw-color-muted)"
+            }
+           },
+           "children": [],
+           "id": "e17"
+          }
+         ],
+         "id": "e16"
+        }
+       ],
+       "id": "e5"
+      },
+      {
+       "type": "div",
+       "props": {
+        "direction": "row",
+        "gap": "8px",
+        "align_items": "center",
+        "justify": "center",
+        "wrap": "wrap",
+        "align_self": "center",
+        "_label": "Help"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": "Still have a question?",
+          "typography": {
+           "color": "var(--hw-color-muted)"
+          }
+         },
+         "children": [],
+         "id": "e19"
+        },
+        {
+         "type": "button",
+         "props": {
+          "text": "Contact support",
+          "link": {
+           "type": "url",
+           "url": "#"
+          },
+          "style": "text",
+          "icon": {
+           "name": "lucide:arrow-right",
+           "svg": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>",
+           "kind": "stroke"
+          }
+         },
+         "children": [],
+         "id": "e20"
+        }
+       ],
+       "id": "e18"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "faq-two-columns",
+  "title": "Two-column FAQ",
+  "category": "FAQ",
+  "description": "Eight questions split across two columns of boxed accordion items.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": {
+       "@base": "48px",
+       "@phone_portrait": "32px"
+      },
+      "background": {
+       "type": "color",
+       "color": "var(--hw-color-alternate)"
+      },
+      "_label": "FAQ"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "gap": "16px",
+        "max_width": "720px",
+        "align_items": "center",
+        "text_align": "center",
+        "align_self": "center",
+        "_label": "Heading"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": "FAQ",
+          "_classes": [
+           "hw-text-eyebrow"
+          ],
+          "_label": "Eyebrow"
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "heading",
+         "props": {
+          "text": "Before you sign up",
+          "tag": "h2",
+          "text_wrap": "balance"
+         },
+         "children": [],
+         "id": "e4"
+        },
+        {
+         "type": "text",
+         "props": {
+          "text": "Quick answers about trials, billing and data.",
+          "_classes": [
+           "hw-text-lead"
+          ],
+          "typography": {
+           "color": "var(--hw-color-muted)"
+          }
+         },
+         "children": [],
+         "id": "e5"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "columns",
+       "props": {
+        "gap": "24px",
+        "row_gap": "12px",
+        "align_items": "flex-start"
+       },
+       "children": [
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "50%",
+           "@tablet_portrait": "100%"
+          }
+         },
+         "children": [
+          {
+           "type": "accordion",
+           "props": {
+            "faq_schema": true,
+            "icon_style": "plus",
+            "item_gap": "12px",
+            "item_background": {
+             "type": "color",
+             "color": "var(--hw-color-background)"
+            },
+            "item_border": {
+             "top": "1px",
+             "right": "1px",
+             "bottom": "1px",
+             "left": "1px",
+             "style": "solid",
+             "color": "var(--hw-color-border)"
+            },
+            "item_radius": {
+             "tl": "12px",
+             "tr": "12px",
+             "br": "12px",
+             "bl": "12px"
+            },
+            "header_padding": {
+             "top": "18px",
+             "right": "22px",
+             "bottom": "18px",
+             "left": "22px"
+            },
+            "body_padding": {
+             "right": "22px",
+             "bottom": "20px",
+             "left": "22px"
+            },
+            "title_typography": {
+             "size": "17px",
+             "weight": "600",
+             "line_height": "1.4"
+            },
+            "open_first": false
+           },
+           "children": [
+            {
+             "type": "accordion_item",
+             "props": {
+              "title": "How long is the free trial?"
+             },
+             "children": [
+              {
+               "type": "text",
+               "props": {
+                "text": "Fourteen days with every feature turned on. We do not ask for a card until you choose a plan.",
+                "typography": {
+                 "color": "var(--hw-color-muted)"
+                }
+               },
+               "children": [],
+               "id": "e10"
+              }
+             ],
+             "id": "e9"
+            },
+            {
+             "type": "accordion_item",
+             "props": {
+              "title": "Can I import my existing clients?"
+             },
+             "children": [
+              {
+               "type": "text",
+               "props": {
+                "text": "Yes. Upload a spreadsheet, or send us an export from your current system and we will import it for you at no charge.",
+                "typography": {
+                 "color": "var(--hw-color-muted)"
+                }
+               },
+               "children": [],
+               "id": "e12"
+              }
+             ],
+             "id": "e11"
+            },
+            {
+             "type": "accordion_item",
+             "props": {
+              "title": "Do my clients need an account to book?"
+             },
+             "children": [
+              {
+               "type": "text",
+               "props": {
+                "text": "No. They choose a time, enter their name and contact details, and get a confirmation by email or text.",
+                "typography": {
+                 "color": "var(--hw-color-muted)"
+                }
+               },
+               "children": [],
+               "id": "e14"
+              }
+             ],
+             "id": "e13"
+            },
+            {
+             "type": "accordion_item",
+             "props": {
+              "title": "Which payment methods do you accept?"
+             },
+             "children": [
+              {
+               "type": "text",
+               "props": {
+                "text": "All major credit and debit cards. Yearly plans can also be paid by bank transfer.",
+                "typography": {
+                 "color": "var(--hw-color-muted)"
+                }
+               },
+               "children": [],
+               "id": "e16"
+              }
+             ],
+             "id": "e15"
+            }
+           ],
+           "id": "e8"
+          }
+         ],
+         "id": "e7"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "50%",
+           "@tablet_portrait": "100%"
+          }
+         },
+         "children": [
+          {
+           "type": "accordion",
+           "props": {
+            "faq_schema": true,
+            "icon_style": "plus",
+            "item_gap": "12px",
+            "item_background": {
+             "type": "color",
+             "color": "var(--hw-color-background)"
+            },
+            "item_border": {
+             "top": "1px",
+             "right": "1px",
+             "bottom": "1px",
+             "left": "1px",
+             "style": "solid",
+             "color": "var(--hw-color-border)"
+            },
+            "item_radius": {
+             "tl": "12px",
+             "tr": "12px",
+             "br": "12px",
+             "bl": "12px"
+            },
+            "header_padding": {
+             "top": "18px",
+             "right": "22px",
+             "bottom": "18px",
+             "left": "22px"
+            },
+            "body_padding": {
+             "right": "22px",
+             "bottom": "20px",
+             "left": "22px"
+            },
+            "title_typography": {
+             "size": "17px",
+             "weight": "600",
+             "line_height": "1.4"
+            },
+            "open_first": false
+           },
+           "children": [
+            {
+             "type": "accordion_item",
+             "props": {
+              "title": "Can I cancel at any time?"
+             },
+             "children": [
+              {
+               "type": "text",
+               "props": {
+                "text": "Yes. Cancel from your account settings and you will not be charged again. You can export all of your data first.",
+                "typography": {
+                 "color": "var(--hw-color-muted)"
+                }
+               },
+               "children": [],
+               "id": "e20"
+              }
+             ],
+             "id": "e19"
+            },
+            {
+             "type": "accordion_item",
+             "props": {
+              "title": "Where is my data stored?"
+             },
+             "children": [
+              {
+               "type": "text",
+               "props": {
+                "text": "In data centers in the United States, encrypted at rest and backed up every night.",
+                "typography": {
+                 "color": "var(--hw-color-muted)"
+                }
+               },
+               "children": [],
+               "id": "e22"
+              }
+             ],
+             "id": "e21"
+            },
+            {
+             "type": "accordion_item",
+             "props": {
+              "title": "Do you offer discounts for nonprofits?"
+             },
+             "children": [
+              {
+               "type": "text",
+               "props": {
+                "text": "Registered nonprofits get 30 percent off any plan. Write to us with your registration details.",
+                "typography": {
+                 "color": "var(--hw-color-muted)"
+                }
+               },
+               "children": [],
+               "id": "e24"
+              }
+             ],
+             "id": "e23"
+            },
+            {
+             "type": "accordion_item",
+             "props": {
+              "title": "Is there a contract?"
+             },
+             "children": [
+              {
+               "type": "text",
+               "props": {
+                "text": "No long-term contract. Monthly plans renew each month; yearly plans renew each year.",
+                "typography": {
+                 "color": "var(--hw-color-muted)"
+                }
+               },
+               "children": [],
+               "id": "e26"
+              }
+             ],
+             "id": "e25"
+            }
+           ],
+           "id": "e18"
+          }
+         ],
+         "id": "e17"
+        }
+       ],
+       "id": "e6"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ }
+]

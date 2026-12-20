@@ -1,0 +1,129 @@
+{% set sel = '%%SELECTOR%% .hw-advanced-slider__slide' %}
+{% set lay = design.layout %}
+{{ sel }} {
+{{ macros.spacing_padding_all(design.spacing) }}
+{{ macros.background(design.background) }}
+{% if lay.advanced.flex_direction %}
+flex-direction: {{ lay.advanced.flex_direction }};
+{% else %}
+{% if lay.align_children == 'left' %}
+align-items: flex-start;
+text-align: left;
+{% elif lay.align_children == 'center' %}
+align-items: center;
+text-align: center;
+{% elif lay.align_children == 'right' %}
+align-items: flex-end;
+text-align: right;
+{% endif %}
+{% if lay.vertical_align_children == 'top' %}
+justify-content: flex-start;
+{% elif lay.vertical_align_children == 'middle' %}
+justify-content: center;
+{% elif lay.vertical_align_children == 'bottom' %}
+justify-content: flex-end;
+{% endif %}
+{% endif %}
+align-items: {{ lay.advanced.align_items }};
+justify-content: {{ lay.advanced.justify_content }};
+flex-wrap: {{ lay.advanced.flex_wrap }};
+align-content: {{ lay.advanced.align_content }};
+gap: {{ unit(lay.advanced.gap) }};
+}
+{#- Breakdance's LayoutV2 preset (macros/LayoutV2.twig). -#}
+{% set l = design.layout_v2 %}
+{{ sel }} {
+{% if l.layout == 'vertical' %}
+{% if isBaseBreakpoint %}
+display: flex;
+flex-direction: column;
+{% endif %}
+align-items: {{ l.v_align }};
+justify-content: {{ l.v_vertical_align }};
+gap: {{ unit(l.v_gap) }};
+{% if l.v_align == 'flex-start' %}
+text-align: left;
+{% elif l.v_align == 'center' %}
+text-align: center;
+{% elif l.v_align == 'flex-end' %}
+text-align: right;
+{% endif %}
+{% elif l.layout == 'horizontal' %}
+{% if isBaseBreakpoint %}
+display: flex;
+flex-direction: row;
+flex-wrap: nowrap;
+{% endif %}
+justify-content: {{ l.h_align }};
+align-items: {{ l.h_vertical_align }};
+gap: {{ unit(l.h_gap) }};
+{% if at_or_below(breakpoint, l.h_vertical_at) %}
+flex-direction: column;
+flex-wrap: nowrap;
+justify-content: flex-start;
+align-items: {{ l.h_alignment_when_vertical }};
+{% endif %}
+{% endif %}
+}
+{% if l.layout == 'grid' %}
+{% if isBaseBreakpoint %}
+{{ sel }} {
+--hw-grid-gap: var(--hw-column-gap, 32px);
+display: grid;
+grid-template-columns: repeat(var(--hw-grid-items-per-row, 4), minmax(0, 1fr));
+gap: var(--hw-grid-gap);
+align-items: var(--hw-grid-align-items, stretch);
+justify-items: var(--hw-grid-justify-items, stretch);
+}
+{% if not l.advanced.use_original_item_dimensions %}
+{{ sel }} > * {
+width: auto !important;
+height: auto !important;
+}
+{% endif %}
+{% endif %}
+{{ sel }} {
+--hw-grid-items-per-row: {{ l.g_items_per_row }};
+--hw-grid-gap: {{ unit(l.g_space_between_items) }};
+--hw-grid-align-items: {{ l.advanced.item_vertical_alignment }};
+--hw-grid-justify-items: {{ l.advanced.item_horizontal_alignment }};
+}
+{% endif %}
+{% if l.layout == 'advanced' %}
+{{ sel }} {
+{% if l.a_display == 'flex' %}
+{% if isBaseBreakpoint %}
+display: flex;
+{% endif %}
+flex-direction: {{ l.a_f_flex_direction }};
+align-items: {{ l.a_f_align_items }};
+justify-content: {{ l.a_f_justify_content }};
+flex-wrap: {{ l.a_f_flex_wrap }};
+align-content: {{ l.a_f_align_content }};
+gap: {{ unit(l.a_f_gap) }};
+row-gap: {{ unit(l.a_f_row_gap) }};
+text-align: {{ l.a_f_text_align }};
+{% endif %}
+{% if l.a_display == 'grid' %}
+{% if isBaseBreakpoint %}
+display: grid;
+{% endif %}
+{% if l.a_g_grid %}
+grid: {{ l.a_g_grid|replace('<br>', ' ') }};
+{% endif %}
+{% if l.a_g_grid_template %}
+grid-template: {{ l.a_g_grid_template|replace('<br>', ' ') }};
+{% endif %}
+gap: {{ unit(l.a_g_gap) }};
+row-gap: {{ unit(l.a_g_row_gap) }};
+justify-items: {{ l.a_g_justify_items }};
+align-items: {{ l.a_g_align_items }};
+justify-content: {{ l.a_g_justify_content }};
+align-content: {{ l.a_g_align_content }};
+grid-auto-columns: {{ unit(l.a_g_grid_auto_columns) }};
+grid-auto-rows: {{ unit(l.a_g_grid_auto_rows) }};
+grid-auto-flow: {{ l.a_g_grid_auto_flow }};
+text-align: {{ l.a_g_text_align }};
+{% endif %}
+}
+{% endif %}

@@ -1,0 +1,425 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "before_text",
+      "label": "Before Text",
+      "type": "text",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "changing_text",
+      "label": "Changing Text",
+      "type": "repeater",
+      "layout": "vertical",
+      "if": {
+       "path": "design.effect.type",
+       "op": "not_equals",
+       "value": "annotation"
+      },
+      "item_label": "{text}",
+      "default_title": "Text",
+      "button_name": "Add Text",
+      "fields": [
+       {
+        "key": "text",
+        "label": "Text",
+        "type": "text",
+        "layout": "vertical"
+       }
+      ]
+     },
+     {
+      "key": "after_text",
+      "label": "After Text",
+      "type": "text",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "tag",
+      "label": "Tag",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "h1",
+        "label": "h1"
+       },
+       {
+        "value": "h2",
+        "label": "h2"
+       },
+       {
+        "value": "h3",
+        "label": "h3"
+       },
+       {
+        "value": "h4",
+        "label": "h4"
+       },
+       {
+        "value": "h5",
+        "label": "h5"
+       },
+       {
+        "value": "h6",
+        "label": "h6"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "effect",
+    "label": "Effect",
+    "type": "section",
+    "children": [
+     {
+      "key": "type",
+      "label": "Type",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "typing",
+        "label": "Typing"
+       },
+       {
+        "value": "rotating",
+        "label": "Rotating"
+       }
+      ]
+     },
+     {
+      "key": "typing",
+      "label": "Typing",
+      "type": "section",
+      "ui": "popout",
+      "if": {
+       "path": "design.effect.type",
+       "op": "equals",
+       "value": "typing"
+      },
+      "children": [
+       {
+        "key": "type_speed",
+        "label": "Type Speed",
+        "type": "unit",
+        "layout": "inline",
+        "units": [
+         "ms",
+         "s"
+        ]
+       },
+       {
+        "key": "start_delay",
+        "label": "Start Delay",
+        "type": "unit",
+        "layout": "inline",
+        "units": [
+         "ms",
+         "s"
+        ]
+       },
+       {
+        "key": "back_speed",
+        "label": "Back Speed",
+        "type": "unit",
+        "layout": "inline",
+        "units": [
+         "ms",
+         "s"
+        ]
+       },
+       {
+        "key": "back_delay",
+        "label": "Back Delay",
+        "type": "unit",
+        "layout": "inline",
+        "units": [
+         "ms",
+         "s"
+        ]
+       },
+       {
+        "key": "shuffle",
+        "label": "Shuffle",
+        "type": "toggle",
+        "layout": "inline"
+       },
+       {
+        "key": "disable_loop",
+        "label": "Disable Loop",
+        "type": "toggle",
+        "layout": "inline"
+       },
+       {
+        "key": "hide_cursor",
+        "label": "Hide Cursor",
+        "type": "toggle",
+        "layout": "inline"
+       },
+       {
+        "key": "cursor",
+        "label": "Cursor",
+        "type": "text",
+        "layout": "inline",
+        "if": {
+         "path": "design.effect.typing.hide_cursor",
+         "op": "unset"
+        }
+       },
+       {
+        "key": "cursor_style",
+        "label": "Cursor Style",
+        "type": "section",
+        "ui": "popout",
+        "preset": "typography"
+       },
+       {
+        "key": "typography",
+        "label": "Typography",
+        "type": "section",
+        "ui": "popout",
+        "preset": "typography_with_effects"
+       },
+       {
+        "key": "background",
+        "label": "Background",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "spacing",
+        "label": "Spacing",
+        "type": "section",
+        "ui": "popout",
+        "preset": "spacing_padding_all"
+       }
+      ]
+     },
+     {
+      "key": "rotating",
+      "label": "Rotating",
+      "type": "section",
+      "ui": "popout",
+      "if": {
+       "path": "design.effect.type",
+       "op": "equals",
+       "value": "rotating"
+      },
+      "children": [
+       {
+        "key": "duration",
+        "label": "Duration",
+        "type": "unit",
+        "layout": "inline",
+        "units": [
+         "ms",
+         "s"
+        ]
+       },
+       {
+        "key": "delay",
+        "label": "Delay",
+        "type": "unit",
+        "layout": "inline",
+        "units": [
+         "ms",
+         "s"
+        ]
+       },
+       {
+        "key": "easing_in",
+        "label": "Easing In",
+        "type": "select",
+        "layout": "inline",
+        "options": [
+         {
+          "value": "easeOutSine",
+          "label": "easeOutSine"
+         },
+         {
+          "value": "easeOutExpo",
+          "label": "easeOutExpo"
+         },
+         {
+          "value": "easeOutBack",
+          "label": "easeOutBack"
+         },
+         {
+          "value": "easeOutBounce",
+          "label": "easeOutBounce"
+         }
+        ],
+        "units": [
+         "custom"
+        ],
+        "default_unit": "px"
+       },
+       {
+        "key": "easing_out",
+        "label": "Easing Out",
+        "type": "select",
+        "layout": "inline",
+        "options": [
+         {
+          "value": "easeInSine",
+          "label": "easeInSine"
+         },
+         {
+          "value": "easeInExpo",
+          "label": "easeInExpo"
+         },
+         {
+          "value": "easeInBack",
+          "label": "easeInBack"
+         },
+         {
+          "value": "easeInBounce",
+          "label": "easeInBounce"
+         }
+        ]
+       },
+       {
+        "key": "transform_origin",
+        "label": "Transform origin",
+        "type": "focus_point",
+        "layout": "vertical"
+       },
+       {
+        "key": "effect",
+        "label": "Effect",
+        "type": "select",
+        "layout": "inline",
+        "if": {
+         "path": "design.effect.type",
+         "op": "equals",
+         "value": "rotating"
+        },
+        "options": [
+         {
+          "value": "slideDown",
+          "label": "Slide down"
+         },
+         {
+          "value": "slideRight",
+          "label": "Slide right"
+         },
+         {
+          "value": "slideUp",
+          "label": "Slide up"
+         },
+         {
+          "value": "slideLeft",
+          "label": "Slide left"
+         },
+         {
+          "value": "rotate",
+          "label": "Rotate"
+         },
+         {
+          "value": "flipX",
+          "label": "Flip x"
+         },
+         {
+          "value": "flipY",
+          "label": "Flip y"
+         },
+         {
+          "value": "zoomIn",
+          "label": "Zoom in"
+         },
+         {
+          "value": "zoomOut",
+          "label": "Zoom out"
+         }
+        ]
+       },
+       {
+        "key": "background",
+        "label": "Background",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "spacing",
+        "label": "Spacing",
+        "type": "section",
+        "ui": "popout",
+        "preset": "spacing_padding_all"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     }
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "ui": "popout",
+    "preset": "typography_with_effects_and_align"
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "before_text": "This is",
+    "after_text": "stuff.",
+    "changing_text": [
+     {
+      "text": "awesome"
+     },
+     {
+      "text": "great"
+     },
+     {
+      "text": "cool"
+     }
+    ]
+   }
+  },
+  "design": {
+   "effect": {
+    "type": "rotating",
+    "rotating": {
+     "effect": "flipX",
+     "background": "#FFB944FF"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{%- set c = content.content -%}
+{%- set href = link(c.link) -%}
+{%- set hasIcon = c.icon and (c.icon.svg or c.icon.url) -%}
+<div {{ attrs('' if img(c.image) else 'is-img-empty') }}{% if img(c.image) and alt(c.image) %} role="img" aria-label="{{ alt(c.image) }}"{% endif %}>
+{%- if href %}<a class="hw-scrolling-image__link"{{ link_attrs(c.link) }}>{% endif -%}
+{%- if hasIcon %}<div class="hw-scrolling-image__icon">{{ icon(c.icon) }}</div>{% endif -%}
+{%- if c.caption %}<div class="hw-scrolling-image__caption-wrap"><div class="hw-scrolling-image__caption"><span data-hw-edit="content.content.caption">{{ c.caption }}</span></div></div>{% endif -%}
+{%- if href %}</a>{% endif -%}
+</div>

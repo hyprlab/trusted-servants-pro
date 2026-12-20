@@ -22,6 +22,7 @@ def site_container_max(site):
     """The Design → Layout maximum width in px for ``site``."""
     try:
         from flask import g
+
         cached = getattr(g, "_site_container_max", None)
         if cached is not None:
             return cached
@@ -29,6 +30,7 @@ def site_container_max(site):
         g = None
     try:
         from .design import resolve_design
+
         val = int(resolve_design(site).get("container_max_px") or 1400)
     except Exception:  # noqa: BLE001 - a broken token must not 500 a page
         val = 1400
@@ -75,13 +77,19 @@ def width_usage(site):
     Design → Layout. Returns a list of ``{label, mode, px, href_key}``;
     Pages collapse to one row with counts."""
     from .models import Page
+
     rows = []
 
     def one(label, prefix, href_key):
         mode = normalize_width_mode(getattr(site, prefix + "_width_mode", None), "boxed")
-        rows.append({"label": label, "mode": mode,
-                     "px": getattr(site, prefix + "_max_width", None),
-                     "href_key": href_key})
+        rows.append(
+            {
+                "label": label,
+                "mode": mode,
+                "px": getattr(site, prefix + "_max_width", None),
+                "href_key": href_key,
+            }
+        )
 
     one("Header", "frontend_header", "header")
     one("Footer", "frontend_footer", "footer")

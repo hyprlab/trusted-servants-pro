@@ -2,10 +2,12 @@
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_row_menu.html" import row_menu %}
 {% from "_live_preview.html" import live_preview, LP_HEADER, LP_FOOTER, LP_MAIN, LP_FORM %}
+{% from "_site_part_builder.html" import open_button, launch, forms, mm_launch, mm_forms with context %}
 {% block heading %}Header{% endblock %}
 {% block heading_help %}What the public site's header holds: the menu with its mega menus, the utility bar and the alert bar. How it looks (colors, height, width, logo size) is on Design → Header, and the logo image is on Branding.{% endblock %}
 {% block top_actions %}
 <a class="btn" href="{{ url_for('main.frontend_design') }}#header">{{ icon('sliders') }} Header design</a>
+{{ open_button('megamenu' if mm_item else 'header') }}
 {% endblock %}
 {% block content %}
 <div class="fe-admin-layout">
@@ -18,10 +20,11 @@
   ('zap', 'Zap'), ('mail', 'Mail'), ('phone', 'Phone'), ('help-circle', 'Help'),
 ] %}
 {% set _hdr = (site.frontend_header_template if site else 'classic') or 'classic' %}
+{% if mm_item %}{{ mm_forms(mm_item) }}{% else %}{{ forms('header') }}{% endif %}
 
 <section class="card st-studio" data-studio="header" data-no-collapse>
   <div class="card-head">
-    <h2>Header {% call chip('Header') %}Changes show in the preview straight away and are saved with the yellow Save button. Adding, removing and reordering menu items and mega menu blocks saves at once.{% endcall %}</h2>
+    <h2>Header {% call chip('Header') %}Changes show in the preview straight away and are saved with the yellow Save button. Adding, removing and reordering menu items saves at once; a mega menu is made in the builder.{% endcall %}</h2>
   </div>
 
   <div class="st-body st-body--split">
@@ -29,6 +32,7 @@
       {{ live_preview((url_for('frontend.index') ~ ('?__mm=' ~ mm_item.id if mm_item else '')),
                       '#hdr-utility-form, #hdr-alert-form, .hdr-item-form', height=(420 if mm_item else 130),
                       title='Header preview', only=LP_HEADER, fit=True) }}
+      {% if mm_item %}{{ mm_launch(mm_item) }}{% else %}{{ launch('header') }}{% endif %}
     </div>
 
     <div class="st-controls">
@@ -46,27 +50,12 @@
           <div class="hdr-mm-head">
             <a class="ol-back" href="{{ url_for('main.frontend_header') }}#menu">{{ icon('arrow-left') }} Menu</a>
             <h3>{{ mm_item.label or ((mm_item.line1 or '') ~ ' ' ~ (mm_item.line2 or '')) or 'Untitled' }}: mega menu</h3>
-            <p class="muted small">Up to 3 columns side by side. Click a block to edit it. Text edits save with the yellow button; adding, removing and dragging save at once.</p>
+            <p class="muted small">Open builder to edit it; the preview keeps it open.</p>
           </div>
           {% if not mm_item.has_megamenu %}
           <p class="st-na">{{ icon('alert-triangle') }}This item's Mega menu switch is off, so the panel doesn't show on the site. Turn it on in the item's settings.</p>
           {% endif %}
-          <div id="megamenu-editor" class="nav-megamenu-editor file-list-sortable"
-               data-reorder-url="{{ url_for('main.frontend_nav_columns_reorder', nid=mm_item.id) }}"
-               data-reorder-toast="Column order"
-               data-bulk-save-url="{{ url_for('main.frontend_nav_megamenu_save_all', nid=mm_item.id) }}">
-            {% for col in mm_item.columns %}
-              {% include "_nav_megacol.html" %}
-            {% endfor %}
-          </div>
-          {% if not mm_item.columns %}<p class="muted hdr-empty">No columns yet. Add one to start.</p>{% endif %}
-          {% if mm_item.columns|length < 3 %}
-          <form method="post" action="{{ url_for('main.frontend_nav_column_new', nid=mm_item.id) }}"
-                class="hdr-mm-addcol" data-add-column-form data-target="#megamenu-editor" data-fe-skip-save-bar>
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button class="ol-add-wide">{{ icon('plus') }} Add a column</button>
-          </form>
-          {% endif %}
+          <p class="muted small hdr-foot">Colors, corners and text sizes: <a href="{{ url_for('main.frontend_design') }}#megamenu">Design → Mega menu</a>.</p>
         {% else %}
           <p class="st-panel-intro">The links across the header, in order. Click one to edit it; drag by the handle to reorder, which saves at once.</p>
           {% if nav_items %}
@@ -81,7 +70,7 @@
                   <span class="ol-glyph">{{ icon('layout-grid' if ni.has_megamenu else _shape_icon) }}</span>
                   <span class="ol-text">
                     <b data-ol-sum='[name="label"], [name="line1"], [name="line2"]' data-ol-empty="Untitled">{% if ni.style == 'two-line' %}{{ ni.line1 or '' }} {{ ni.line2 or '' }}{% else %}{{ ni.label or 'Untitled' }}{% endif %}</b>
-                    <small>{{ {'text': 'Text link', 'button': 'Button', 'button-rounded': 'Button', 'two-line': 'Two lines'}.get(ni.style, ni.style) }}{% if ni.has_megamenu %} · mega menu, {{ ni.columns|length }} column{{ '' if ni.columns|length == 1 else 's' }}{% elif ni.url %} · {{ ni.url }}{% endif %}{% if ni.form_trigger %} · opens a form{% endif %}</small>
+                    <small>{{ {'text': 'Text link', 'button': 'Button', 'button-rounded': 'Button', 'two-line': 'Two lines'}.get(ni.style, ni.style) }}{% if ni.has_megamenu %} · mega menu, {{ ni.megamenu_column_count }} column{{ '' if ni.megamenu_column_count == 1 else 's' }}{% elif ni.url %} · {{ ni.url }}{% endif %}{% if ni.form_trigger %} · opens a form{% endif %}</small>
                   </span>
                   <span class="ol-chev">{{ icon('chevron-down') }}</span>
                 </button>
@@ -93,7 +82,7 @@
                 </form>
                 <div class="ol-actions">
                   {% if ni.has_megamenu %}
-                  <a class="btn btn-sm btn-primary" href="{{ url_for('main.frontend_header', item=ni.id) }}#menu">{{ icon('layout-grid') }} Edit the mega menu</a>
+                  <a class="btn btn-primary" href="{{ url_for('main.frontend_header', item=ni.id) }}#menu">{{ icon('layout-grid') }} Edit the mega menu</a>
                   {% endif %}
                   <form method="post" action="{{ url_for('main.frontend_nav_item_delete', nid=ni.id) }}" data-fe-skip-save-bar
                         onsubmit="return confirm('Delete this menu item{% if ni.has_megamenu %} and its mega menu{% endif %}?');">
@@ -201,6 +190,7 @@
 <script src="{{ url_for('static', filename='js/fe_live_preview.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/fe_studio.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/fe_rows.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/page_builder_host.js', v=app_build_id) }}"></script>
 <script>
 (function () {
   // Menu item modal: Shape plus Corners write the one `style` field the
@@ -223,29 +213,6 @@
     });
     apply();
   });
-
-  // The live preview shows unsaved mega menu text too, and refreshes when
-  // columns or blocks are added, removed or moved.
-  var editor = document.getElementById('megamenu-editor');
-  if (editor && window.FeLivePreview) {
-    // app.js (which defines tspMegaCollect) loads after this script.
-    window.FeLivePreview.addSource(function () {
-      if (!window.tspMegaCollect) return null;
-      return { action: editor.getAttribute('data-bulk-save-url'),
-               json: { blocks: window.tspMegaCollect(editor) } };
-    });
-    var refresh = function () { document.dispatchEvent(new Event('lp:refresh')); };
-    editor.addEventListener('input', refresh);
-    editor.addEventListener('change', refresh);
-    // Only blocks and columns coming or going count, not summary text.
-    new MutationObserver(function (recs) {
-      var hit = recs.some(function (r) {
-        return Array.prototype.slice.call(r.addedNodes).concat(Array.prototype.slice.call(r.removedNodes))
-          .some(function (n) { return n.nodeType === 1 && n.matches('.nav-megalink, .nav-megacol'); });
-      });
-      if (hit) refresh();
-    }).observe(editor, { childList: true, subtree: true });
-  }
 })();
 </script>
 {% endblock %}

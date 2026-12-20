@@ -10,8 +10,9 @@
                               CSS rules pick up.
      footer_bg_style(bg, site) — inline `style="..."` for solid/gradient.
      footer_bg_data_attrs(bg) — extra `data-sinewave-colors` etc. attrs.
-     footer_bg_inner(bg)   — the markup that goes INSIDE the footer
-                              container (blobs / particle canvas).
+     footer_bg_inner(bg, site) — the markup that goes INSIDE the footer
+                              container (blobs / dynamic background /
+                              particle canvas).
 #}
 
 {%- macro footer_bg_class(bg) -%}
@@ -47,7 +48,22 @@ fe-footer-bg-{{ (bg.style or 'solid') }}
 {# Markup inserted INSIDE the footer container, before the regular
    footer content. Frosty blobs + particle canvas live here. Sinewave
    gets its background applied in JS via loginFxUtils — no extra DOM. #}
-{%- macro footer_bg_inner(bg) -%}
+{%- macro footer_bg_inner(bg, site=None) -%}
+  {% if bg.style == 'dynamic' and bg.dynamic_key %}
+  {#- Dynamic background. The host sits in a wrapper because dynbg.css
+      reads its dark variant from an ANCESTOR force-dark class; an
+      always-dark footer on a light page borrows the mega menu's one,
+      and paints the recipe's base on the footer's dark background color
+      instead of the light page's. -#}
+  {%- set _dcfg = dynbg_decode(bg.dynbg_config) -%}
+  {%- set _dvars = (dynbg_colors_css(dynbg_resolve_colors(_dcfg), _dcfg, bg.dynamic_key) ~ ' ' ~ dynbg_resolve_positions(_dcfg, bg.dynamic_key)) | trim -%}
+  {%- set _dark = site and (site.frontend_footer_bg_mode or 'dark') == 'dark' -%}
+  <div class="fe-footer-dynbg{% if _dark %} fe-megamenu-force-dark{% endif %}" aria-hidden="true">
+    <div class="fe-footer-dynbg-host fe-dynbg-host"{% if _dvars %} style="{{ _dvars }}"{% endif %}>
+      {% with dynbg_key=bg.dynamic_key, dynbg_config=bg.dynbg_config %}{% include "frontend/_dynbg_apply.html" %}{% endwith %}
+    </div>
+  </div>
+  {% endif %}
   {% if bg.style == 'frosty' %}
   <div class="fe-hero-bg fe-footer-bg-effects" aria-hidden="true" data-hero-blobs
        {% if bg.randomize %}data-randomize="1"{% endif %}

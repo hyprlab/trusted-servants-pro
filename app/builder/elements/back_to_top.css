@@ -1,0 +1,74 @@
+{% set ct = design.container or {} %}
+{% set bt = design.button or {} %}
+{% set ic = bt.icon or {} %}
+{% set pr = bt.progress or {} %}
+{% set bs = bt.button_styles or {} %}
+%%SELECTOR%% {
+--hw-back-to-top-width: {{ unit(bt.size) }};
+--hw-back-to-top-height: {{ unit(bt.size) }};
+--hw-back-to-top-animation-duration: {{ unit(ct.duration, 'ms') }};
+{% if ct.sticky %}
+{% if ct.vertical_align == 'top' %}
+top: 0;
+bottom: auto;
+{% elif ct.vertical_align == 'center' %}
+top: 50%;
+transform: translateY(-50%);
+{% elif ct.vertical_align == 'bottom' %}
+bottom: 0;
+top: auto;
+{% endif %}
+{% if ct.horizontal_align == 'left' %}
+left: 0;
+right: auto;
+{% elif ct.horizontal_align == 'center' %}
+left: 50%;
+transform: translateX(-50%);
+{% elif ct.horizontal_align == 'right' %}
+right: 0;
+left: auto;
+{% endif %}
+{% if ct.horizontal_align == 'center' and ct.vertical_align == 'center' %}
+transform: translateX(-50%) translateY(-50%);
+{% endif %}
+{% endif %}
+{{ macros.spacing_margin_all(design.spacing) }}
+}
+%%SELECTOR%% .hw-back-to-top__button {
+background-color: {{ color(bt.background) }};
+}
+%%SELECTOR%%.hw-back-to-top--icon .hw-back-to-top__button, %%SELECTOR%%.hw-back-to-top--text .hw-back-to-top__button {
+{{ macros.borders(bt.borders) }}
+}
+%%SELECTOR%%.hw-back-to-top--text .hw-back-to-top__button {
+gap: {{ unit(ic.space_after) }};
+}
+%%SELECTOR%% .hw-back-to-top__button:hover {
+background-color: {{ color(bt.background_hover) }};
+}
+%%SELECTOR%% .hw-back-to-top__icon-wrap {
+color: {{ color(ic.color) }};
+font-size: {{ unit(ic.size) }};
+}
+%%SELECTOR%% .hw-back-to-top__button:hover .hw-back-to-top__icon-wrap {
+color: {{ color(ic.color_hover) }};
+font-size: {{ unit(ic.size_hover) }};
+}
+%%SELECTOR%%.hw-back-to-top--text .hw-back-to-top__text {
+{{ macros.typography(bs.typography) }}
+}
+%%SELECTOR%%.hw-back-to-top--text .hw-back-to-top__button {
+{{ macros.spacing_padding_all(bs.padding) }}
+}
+%%SELECTOR%% .hw-back-to-top__progress-svg {
+padding: {{ unit(pr.padding) }};
+}
+%%SELECTOR%% .hw-back-to-top__progress-svg path {
+stroke-width: {{ pr.width }};
+}
+%%SELECTOR%% .hw-back-to-top__progress-svg path.tracker {
+stroke: {{ color(pr.tracker) }};
+}
+%%SELECTOR%% .hw-back-to-top__progress-svg path.background {
+stroke: {{ color(pr.background) }};
+}

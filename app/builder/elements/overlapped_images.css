@@ -1,0 +1,21 @@
+%%SELECTOR%% {
+{% if design.misc.allow_overflow %}
+overflow: visible;
+{% endif %}
+width: {{ unit(design.size.width) }};
+height: {{ unit(design.size.height) }};
+{{ macros.spacing_margin_y(design.spacing) }}
+}
+%%SELECTOR%% .hw-overlapped-image {
+width: {{ unit(design.misc.default_image_width) }};
+}
+{% for item in content.content.images %}
+%%SELECTOR%% .hw-overlapped-image:nth-child({{ loop.index }}) {
+{% if item.position == 'custom' and item.custom_position %}
+left: {{ (item.custom_position.x ~ '%') if not empty(item.custom_position.x) else '' }};
+top: {{ (item.custom_position.y ~ '%') if not empty(item.custom_position.y) else '' }};
+{% endif %}
+width: {{ unit(item.width) }};
+height: {{ unit(item.height) }};
+}
+{% endfor %}

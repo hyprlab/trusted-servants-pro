@@ -26,8 +26,10 @@ How it works
   the thread-local. A throttled janitor reclaims idle sessions.
 
 This module is inert unless :func:`configure` + :func:`install` are called, which
-``app/__init__.py`` only does when ``TSP_DEMO_MODE`` is truthy.
+``app/setup/config.py`` and ``app/__init__.py`` only do when ``TSP_DEMO_MODE`` is truthy.
 """
+
+import contextlib
 import os
 import shutil
 import sqlite3
@@ -39,10 +41,10 @@ from flask import Config, has_request_context, request, session
 from sqlalchemy.pool import NullPool
 
 # ── Module state (set by configure()) ──────────────────────────────────────
-GOLDEN_DB_PATH = None        # the seeded, read-at-runtime canonical DB
-GOLDEN_UPLOAD_DIR = None      # the seeded canonical uploads dir
-SESSIONS_DIR = None           # per-session DB files live here
-SESSION_UPLOADS_DIR = None    # per-session upload dirs live here
+GOLDEN_DB_PATH = None  # the seeded, read-at-runtime canonical DB
+GOLDEN_UPLOAD_DIR = None  # the seeded canonical uploads dir
+SESSIONS_DIR = None  # per-session DB files live here
+SESSION_UPLOADS_DIR = None  # per-session upload dirs live here
 DATA_DIR = None
 
 # Thread-local pointing at the SQLite file + uploads dir the current request
@@ -52,7 +54,7 @@ _local = threading.local()
 # A session is reclaimed by the janitor once its DB file goes untouched for
 # this long. Overridable via TSP_DEMO_SESSION_TTL_MIN.
 SESSION_TTL = 90 * 60
-_JANITOR_INTERVAL = 60.0      # at most one sweep per minute
+_JANITOR_INTERVAL = 60.0  # at most one sweep per minute
 _last_janitor = 0.0
 _janitor_lock = threading.Lock()
 
@@ -160,20 +162,16 @@ def _farm_uploads(up_dir):
         try:
             os.symlink(os.path.abspath(src), dst)
         except OSError:
-            try:
+            with contextlib.suppress(OSError):
                 shutil.copyfile(src, dst)
-            except OSError:
-                pass
 
 
 def _purge(sid):
     """Delete a session's DB (+ sidecar journals) and uploads dir."""
     db_path = _session_db_path(sid)
     for suffix in ("", "-wal", "-shm", "-journal"):
-        try:
+        with contextlib.suppress(OSError):
             os.remove(db_path + suffix)
-        except OSError:
-            pass
     shutil.rmtree(_session_upload_dir(sid), ignore_errors=True)
 
 
@@ -212,8 +210,11 @@ def _before_request():
         # marketing pages or the docs (neither touches the DB): serve those
         # from golden. Entering the demo at /demo (or any deeper app URL) is
         # what creates the private session.
-        if (path.startswith("/static/") or path.startswith("/docs")
-                or path in ("/", "/welcome", "/favicon.ico")):
+        if (
+            path.startswith("/static/")
+            or path.startswith("/docs")
+            or path in ("/", "/welcome", "/favicon.ico")
+        ):
             _local.db_path = GOLDEN_DB_PATH
             _local.upload_dir = GOLDEN_UPLOAD_DIR
             return None
@@ -227,10 +228,8 @@ def _before_request():
     else:
         up_dir = _session_upload_dir(sid)
         os.makedirs(up_dir, exist_ok=True)
-        try:
+        with contextlib.suppress(OSError):
             os.utime(db_path, None)  # keep the session alive against the TTL
-        except OSError:
-            pass
 
     _local.db_path = db_path
     _local.upload_dir = up_dir
@@ -283,8 +282,26 @@ def _wipe_session_state():
     if cleared:
         # Printed (not logged): under gunicorn --preload this runs in the master
         # before log handlers are attached, so app.logger would be silent.
-        print(f"[demo] cleared {cleared} stale per-session item(s) at boot",
-              flush=True)
+        print(f"[demo] cleared {cleared} stale per-session item(s) at boot", flush=True)
+
+
+def enabled():
+    """Whether TSP_DEMO_MODE is on. Off, nothing here runs."""
+    return os.environ.get("TSP_DEMO_MODE", "").lower() in ("1", "true", "yes")
+
+
+def seed(app):
+    """Fill the golden database, and regenerate its analytics at each boot
+    so Watchtower and the visitor metrics read as a live site."""
+    from .demo_seed import refresh_demo_metrics, seed_demo_data
+    from .models import db
+
+    seed_demo_data(app)
+    try:
+        refresh_demo_metrics(app)
+    except Exception:
+        app.logger.exception("demo metrics refresh failed")
+        db.session.rollback()
 
 
 # ── Wiring ─────────────────────────────────────────────────────────────────
@@ -332,7 +349,8 @@ def install(app):
     app.teardown_appcontext(_teardown)
     app.jinja_env.globals["demo_mode"] = True
     app.jinja_env.globals["demo_credentials"] = {
-        "username": "admin", "password": "admin",
+        "username": "admin",
+        "password": "admin",
     }
     # The live demo's "home" is /demo (the product marketing page owns "/").
     # The frontend header brand link falls back to this when set.

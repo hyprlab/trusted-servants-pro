@@ -1,0 +1,464 @@
+/* ===== Frontend template library picker ===== */
+.template-library-grid { display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--gap-2xl); margin: 8px 0 4px; }
+
+/* Segmented control: one look for every radio-style choice in the admin.
+   A squared track (9px) holds the options (6px); the chosen option is a
+   raised panel with a hairline ring. The tracks and options are listed by
+   class because several are built by script or keep their own markup;
+   component rules further down add layout only (width, wrap, flex).
+   .st-seg (a settings column's parts) keeps its own shape further down
+   but takes its colors from here. */
+.ds-seg-btns, .ds-kind, .nav-megalink-seg, .ar-view-tabs, .fe-mlist-link-type,
+.dynbg-modal-tabs, .pbe-segmented,
+.view-toggle, .fe-template-picker {
+  display: inline-flex; align-items: center; gap: var(--gap-3xs); padding: 3px; margin: 0;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px;
+}
+.ds-seg-btns > button, .ds-kind > button, .ds-seg-btns > label, .form .ds-seg-btns > label, .ds-seg-btns > a,
+.nav-megalink-seg-opt, .form .nav-megalink-seg-opt,
+.ar-view-tab, .fe-mlist-link-type-opt > span, .dynbg-modal-tab-wrap, .pbe-segmented-btn,
+.content-mode-seg-btn, .view-toggle > .btn, .fe-template-picker .btn {
+  display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: var(--gap-xs);
+  padding: 5px 10px; margin: 0; border: 0; border-radius: var(--r-sm); background: transparent;
+  font: inherit; font-size: var(--fs-sm); font-weight: 600; line-height: 1.2;
+  color: var(--muted); cursor: pointer; white-space: nowrap; text-decoration: none; box-shadow: none;
+  transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+.ds-seg-btns > button:hover, .ds-kind > button:hover, .ds-seg-btns > label:hover, .ds-seg-btns > a:hover,
+.nav-megalink-seg-opt:hover, .ar-view-tab:hover,
+.fe-mlist-link-type-opt:hover > span, .dynbg-modal-tab-wrap:hover, .pbe-segmented-btn:hover,
+.content-mode-seg-btn:hover, .view-toggle > .btn:hover, .st-seg button:hover, .st-seg > a:hover {
+  background: transparent; color: var(--text); text-decoration: none;
+}
+.ds-seg-btns > [aria-checked="true"], .ds-kind > [aria-checked="true"], .ds-seg-btns > label.is-active,
+.ds-seg-btns > [aria-current="page"],
+.ds-seg-btns > label:has(input:checked), .nav-megalink-seg-opt:has(input:checked), .ar-view-tab.is-active,
+.fe-mlist-link-type-opt input:checked + span, .dynbg-modal-tab-wrap.is-active,
+.pbe-segmented-btn.is-active, .content-mode-seg-btn.is-active,
+.view-toggle > .btn.active, .view-toggle > .btn.active:hover, .fe-template-picker .btn,
+.st-seg button[aria-selected="true"], .st-seg > a[aria-current="page"] {
+  background: var(--panel); color: var(--text);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12), 0 0 0 1px var(--border);
+}
+.ds-seg-btns .icon, .ds-kind .icon, .view-toggle .icon, .fe-mlist-link-type-opt .icon { width: 15px; height: 15px; }
+/* With the sliding highlight in js/admin/controls.js (the .st-seg-thumb shape, also used by
+   .st-seg) the chosen part drops its own chip and the shape behind it,
+   in the same chip look, slides from part to part. */
+.ds-seg-btns.has-thumb { position: relative; }
+.ds-seg-btns > .st-seg-thumb, .st-seg > .st-seg-thumb { background: var(--panel);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12), 0 0 0 1px var(--border); }
+.ds-seg-btns > .st-seg-thumb { border-radius: var(--r-sm); }
+.ds-seg-btns.has-thumb > :not(.st-seg-thumb) { position: relative; z-index: 1; }
+.ds-seg-btns.has-thumb > :is([aria-checked="true"], [aria-current="page"], label:has(input:checked), label.is-active) {
+  background: transparent; box-shadow: none; }
+.ds-seg-btns > label input, .nav-megalink-seg-opt input,
+.fe-mlist-link-type-opt input {
+  position: absolute; width: 0; height: 0; opacity: 0; margin: 0; pointer-events: none;
+}
+.ds-seg-btns > label:has(input:focus-visible), .nav-megalink-seg-opt:has(input:focus-visible), .fe-mlist-link-type-opt input:focus-visible + span,
+.ds-seg-btns > button:focus-visible, .ds-kind > button:focus-visible, .ar-view-tab:focus-visible, .ds-seg-btns > a:focus-visible,
+.dynbg-modal-tab-wrap:has(:focus-visible), .pbe-segmented-btn:focus-visible,
+.content-mode-seg-btn:focus-visible, .view-toggle > .btn:focus-visible, .fe-template-picker .btn:focus-visible {
+  outline: 2px solid var(--brand); outline-offset: 1px;
+}
+
+/* Compact template-picker pill (top-actions). Tracks the live template
+   name and opens the modal for choosing a different one. */
+.fe-template-picker { gap: var(--gap-sm); padding-left: 10px; font-size: var(--fs-sm); }
+.fe-template-picker-label { font-weight: 500; }
+.fe-template-picker-active { font-weight: 600; color: var(--text); }
+.fe-template-picker-modal .modal-panel { width: min(820px, 94vw); max-height: 86vh; }
+.fe-template-picker-modal .modal-body { overflow-y: auto; }
+/* The head, body, mode band and foot carry their own padding and dividers;
+   the generic 2rem .form gap only left empty strips between them. */
+.fe-template-picker-modal .modal-panel > .form { gap: 0; }
+.fe-layout-picker-modal .modal-panel { width: min(960px, 96vw); max-height: 88vh; }
+
+/* New-page modal: small gap below the title input before the layout
+   grid hint, so the two sections of the form read as distinct steps. */
+.fe-new-page-layout-hint { margin-top: 18px; }
+
+/* Block-stripe preview rendered inside layout cards (one stripe per
+   block in the layout's blocks_json). */
+.template-card-preview-blocks {
+  display: flex; flex-direction: column; gap: var(--gap-2xs); padding: 10px;
+  background: var(--panel-2);
+}
+
+.template-card-tag {
+  display: inline-block; margin-left: 6px; padding: 1px 6px;
+  border-radius: var(--r-xs); background: var(--panel-2);
+  font-size: var(--fs-3xs); text-transform: uppercase; letter-spacing: 0.06em;
+  vertical-align: middle;
+}
+.template-card-new {
+  border-style: dashed !important; background: transparent !important;
+  text-align: left; cursor: pointer;
+}
+.template-card-preview-new {
+  display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+/* ============================================================
+   DRAG-AND-DROP LAYOUT BUILDER
+   ============================================================ */
+.fe-layout-builder-modal .modal-panel,
+.fe-layout-builder-panel {
+  /* Both `width` AND `max-width` are set: the generic `.modal-panel`
+     rule at the bottom of this file pins `max-width: 680px`, and CSS
+     resolves the rendered width as min(width, max-width). Without an
+     explicit `max-width` override here, the builder panel would clamp
+     back to 680px even though `width` says 1100px. */
+  width: min(1100px, 96vw);
+  max-width: min(1100px, 96vw);
+  max-height: 92vh;
+}
+/* Footer builder needs more horizontal real estate so 4 column drop
+   zones fit comfortably on desktop. The modifier class is added by
+   feFooterLayoutBuilder() — only applied to footer-kind modals. */
+.fe-layout-builder-modal--wide .modal-panel,
+.fe-layout-builder-modal--wide .fe-layout-builder-panel {
+  width: min(1500px, 98vw);
+  max-width: min(1500px, 98vw);
+}
+.fe-layout-builder-body { overflow-y: auto; }
+.fe-layout-builder-grid {
+  display: grid; grid-template-columns: 280px minmax(0, 1fr);
+  gap: var(--gap-2xl); margin-top: 12px;
+}
+@media (max-width: 720px) {
+  .fe-layout-builder-grid { grid-template-columns: 1fr; }
+}
+.fe-layout-builder-library {
+  display: flex; flex-direction: column; gap: var(--gap-sm);
+  max-height: 56vh; overflow-y: auto; padding: 4px;
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+.fe-builder-block {
+  display: flex; align-items: center; gap: var(--gap-md);
+  padding: 10px 12px; border-radius: var(--r-md);
+  background: var(--panel); border: 1px solid var(--border);
+  cursor: grab; user-select: none;
+}
+.fe-builder-block:active { cursor: grabbing; }
+.fe-builder-block:hover { border-color: var(--access); }
+.fe-builder-block-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; flex: 0 0 32px;
+  background: var(--panel-2); border-radius: var(--r-sm); color: var(--muted);
+}
+.fe-builder-block-icon .icon { width: 16px; height: 16px; }
+.fe-builder-block-meta { flex: 1 1 auto; min-width: 0; }
+.fe-builder-block-name { font-weight: 600; font-size: var(--fs-sm); color: var(--text); }
+.fe-builder-block-desc { line-height: 1.35; }
+
+.fe-layout-builder-canvas-wrap label {
+  display: flex; flex-direction: column; gap: var(--gap-xs); margin-bottom: 12px;
+  font-size: var(--fs-sm); font-weight: 600; color: var(--text);
+}
+.fe-layout-builder-canvas-wrap input[type="text"] {
+  padding: 8px 12px; border-radius: var(--r-md);
+  border: 1px solid var(--border); background: var(--panel); color: var(--text);
+  font: inherit;
+}
+.fe-layout-builder-canvas {
+  min-height: 260px;
+  display: flex; flex-direction: column; gap: var(--gap-sm);
+  padding: 14px; border-radius: var(--r-lg);
+  border: 2px dashed var(--border); background: var(--panel-2);
+}
+.fe-layout-builder-canvas.is-drop-target {
+  border-color: var(--access); background: var(--brand-soft);
+}
+.fe-builder-empty {
+  text-align: center; padding: 32px 0; pointer-events: none;
+}
+.fe-builder-canvas-block {
+  display: flex; align-items: center; gap: var(--gap-md);
+  padding: 10px 12px; border-radius: var(--r-md);
+  background: var(--panel); border: 1px solid var(--border);
+  cursor: grab;
+}
+.fe-builder-canvas-block.dragging { opacity: 0.4; }
+.fe-builder-canvas-block .fe-builder-block-icon { background: var(--brand-soft); color: var(--brand); }
+.fe-builder-canvas-remove {
+  margin-left: auto; padding: 4px 8px; border: 0; background: transparent;
+  color: var(--muted); cursor: pointer; border-radius: var(--r-sm);
+  font-size: var(--fs-base); line-height: 1;
+}
+.fe-builder-canvas-remove:hover { background: var(--danger); color: #fff; }
+
+/* ---- Footer-builder canvas (rows + columns) ---- */
+.fe-footer-builder-canvas {
+  background: var(--panel-2);
+  padding: 12px;
+  gap: var(--gap-lg) !important;
+}
+.fe-footer-builder-add-row {
+  align-self: flex-start;
+  margin-top: 12px;
+}
+.fe-footer-builder-row {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 10px 12px 12px;
+  display: flex; flex-direction: column; gap: var(--gap-md);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.fe-footer-builder-row.is-dragging {
+  opacity: 0.65; box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+}
+.fe-footer-builder-row-head {
+  display: flex; align-items: center; gap: var(--gap-lg);
+  flex-wrap: wrap;
+}
+.fe-footer-builder-row-handle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px;
+  color: var(--muted); cursor: grab; touch-action: none;
+  font-size: var(--fs-sm); line-height: 1;
+}
+.fe-footer-builder-row-handle:active { cursor: grabbing; }
+.fe-footer-builder-row-label {
+  font-weight: 700; font-size: var(--fs-xs); letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--muted);
+}
+.fe-footer-builder-row-cols {
+  display: inline-flex; align-items: center; gap: var(--gap-xs);
+  font-size: var(--fs-sm); color: var(--muted);
+}
+.fe-footer-builder-row-cols select {
+  padding: 4px 8px; border-radius: var(--r-sm);
+  border: 1px solid var(--border); background: var(--panel-2);
+  color: var(--text); font: inherit;
+}
+.fe-footer-builder-row-remove {
+  margin-left: auto;
+  width: 28px; height: 28px; padding: 0; line-height: 1;
+  background: transparent; color: var(--muted);
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  cursor: pointer; font-size: var(--fs-base);
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.fe-footer-builder-row-remove:hover {
+  color: var(--danger, #b91c1c); border-color: var(--danger, #b91c1c);
+  background: rgba(185, 28, 28, 0.06);
+}
+.fe-footer-builder-row-cols-wrap {
+  display: grid; gap: var(--gap-md);
+}
+.fe-footer-builder-cols-1 { grid-template-columns: 1fr; }
+.fe-footer-builder-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fe-footer-builder-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fe-footer-builder-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 980px) {
+  .fe-footer-builder-cols-3,
+  .fe-footer-builder-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .fe-footer-builder-row-cols-wrap { grid-template-columns: 1fr !important; }
+}
+.fe-footer-builder-col {
+  display: flex; flex-direction: column; gap: var(--gap-2xs);
+  min-width: 0;
+}
+.fe-footer-builder-col-head {
+  font-weight: 600; letter-spacing: 0.04em;
+  text-transform: uppercase; font-size: var(--fs-2xs);
+}
+.fe-footer-builder-col-drop {
+  flex: 1 1 auto;
+  display: flex; flex-direction: column; gap: var(--gap-xs);
+  min-height: 80px; padding: 8px;
+  border: 1.5px dashed var(--border); border-radius: var(--r-md);
+  background: var(--panel-2);
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.fe-footer-builder-col-drop.is-dragover {
+  border-color: var(--brand, var(--access));
+  background: var(--brand-soft, var(--panel));
+}
+.fe-footer-builder-col-drop .fe-builder-empty {
+  padding: 18px 0; pointer-events: none;
+}
+.fe-footer-builder-col-drop .fe-builder-canvas-block {
+  cursor: grab;
+}
+.fe-footer-builder-col-drop .fe-builder-canvas-block.is-dragging { opacity: 0.4; }
+
+/* Two-panel split inside the builder canvas. */
+.fe-builder-split { flex-direction: column; padding: 0; gap: 0; cursor: default; }
+.fe-builder-split-head {
+  display: flex; align-items: center; gap: var(--gap-md);
+  padding: 10px 12px; border-bottom: 1px solid var(--border);
+}
+.fe-builder-split-cols {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-sm);
+  padding: 10px;
+}
+.fe-builder-split-col {
+  min-height: 80px;
+  display: flex; flex-direction: column; gap: var(--gap-xs);
+  padding: 10px; border-radius: var(--r-md);
+  background: var(--panel-2); border: 1px dashed var(--border);
+}
+.fe-builder-split-col.is-drop-target { border-color: var(--access); background: var(--brand-soft); }
+.fe-builder-split-col .fe-builder-canvas-block { background: var(--panel); }
+
+/* Container block in the builder canvas — same head + drop-zone
+   chrome shape as a split, but a single full-width drop area instead
+   of two side-by-side panels. The drop zone reuses the split-col
+   styling (dashed border, panel-2 bg, drop-target highlight). */
+.fe-builder-container { flex-direction: column; padding: 0; gap: 0; cursor: default; }
+.fe-builder-container-drop {
+  min-height: 80px;
+  display: flex; flex-direction: column; gap: var(--gap-xs);
+  padding: 10px; margin: 10px;
+  border-radius: var(--r-md);
+  background: var(--panel-2); border: 1px dashed var(--border);
+}
+.fe-builder-container-drop.is-drop-target {
+  border-color: var(--access); background: var(--brand-soft);
+}
+.fe-builder-container-drop .fe-builder-canvas-block { background: var(--panel); }
+
+/* Per-card visibility toggle pill in the head row. */
+.fe-block-vis { margin-left: auto; }
+
+/* Frontend Settings — fonts & icons. */
+.fe-font-row {
+  display: grid; grid-template-columns: 1fr 220px; gap: var(--gap-2xl) var(--gap-4xl);
+  align-items: center; padding: 16px 0;
+  border-top: 1px solid var(--border);
+}
+.fe-font-row:first-of-type { border-top: 0; padding-top: 8px; }
+.fe-font-row-info .u-name { font-weight: 600; color: var(--text); }
+.fe-font-row select { padding: 8px 10px; border-radius: var(--r-md);
+  border: 1px solid var(--border); background: var(--panel); color: var(--text);
+  font: inherit; }
+.fe-font-sample {
+  grid-column: 1 / -1; padding: 14px 16px; border-radius: var(--r-lg);
+  background: var(--panel-2); color: var(--text); font-size: var(--fs-lg);
+  border: 1px solid var(--border);
+}
+@media (max-width: 720px) {
+  .fe-font-row { grid-template-columns: 1fr; }
+}
+
+.fe-icon-library {
+  display: grid; gap: var(--gap-xl);
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  margin-top: 6px;
+}
+.fe-icon-library-tile {
+  position: relative; padding: 22px 12px 12px;
+  background: var(--panel-2); border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  display: flex; flex-direction: column; align-items: center; gap: var(--gap-sm);
+  overflow: visible;
+}
+.fe-icon-library-tile img {
+  width: 36px; height: 36px; object-fit: contain;
+}
+.fe-icon-library-name {
+  font-size: var(--fs-xs); color: var(--muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;
+}
+/* Delete button — always visible, sits in the top-right corner. Solid
+   red rectangle with rounded corners so it reads as a "close" action
+   without being obtrusive. Slightly translucent until hover. */
+.fe-icon-library-tile .fe-icon-library-del,
+.fe-icon-library-tile form > .fe-icon-library-del {
+  position: absolute; top: 6px; right: 6px; margin: 0;
+  min-width: 26px; height: 22px; padding: 0 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #dc2626; color: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: var(--r-sm);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  opacity: 0.9; transition: opacity 140ms ease, background 140ms ease, transform 140ms ease;
+  z-index: 2; cursor: pointer; line-height: 1;
+}
+.fe-icon-library-tile .fe-icon-library-del:hover { opacity: 1; background: #b91c1c; transform: translateY(-1px); }
+.fe-icon-library-tile .fe-icon-library-del:focus-visible { outline: 2px solid var(--access); outline-offset: 2px; }
+.fe-icon-library-tile .fe-icon-library-del .icon {
+  width: 14px; height: 14px; stroke: currentColor; color: #fff;
+}
+
+/* Frontend Settings — custom font library: two-column add panel + tiles. */
+.fe-font-add-grid {
+  display: grid; gap: var(--gap-xl); margin-top: 4px; margin-bottom: 14px;
+  grid-template-columns: 1fr 1fr;
+}
+@media (max-width: 720px) { .fe-font-add-grid { grid-template-columns: 1fr; } }
+.fe-font-add-form {
+  display: flex; flex-direction: column; gap: var(--gap-md);
+  padding: 16px; border-radius: var(--r-lg);
+  background: var(--panel-2); border: 1px solid var(--border);
+}
+.fe-font-add-head {
+  display: flex; align-items: center; gap: var(--gap-sm);
+  font-weight: 700; font-size: var(--fs-base); color: var(--text);
+}
+.fe-font-add-head .icon { width: 16px; height: 16px; }
+.fe-font-add-field { display: flex; flex-direction: column; gap: var(--gap-2xs); font-weight: 500; }
+.fe-font-add-field input { padding: 8px 10px; border-radius: var(--r-md);
+  border: 1px solid var(--border); background: var(--panel); color: var(--text);
+  font: inherit; }
+.fe-font-add-form .btn { align-self: flex-start; }
+.fe-font-add-blurb {
+  background: rgba(11, 92, 255, 0.06);
+  border: 1px solid rgba(11, 92, 255, 0.18);
+  border-radius: var(--r-md); padding: 8px 10px; margin: 0;
+  line-height: 1.45;
+}
+
+.fe-font-library {
+  display: grid; gap: var(--gap-lg); margin-top: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.fe-font-library-tile {
+  position: relative; padding: 14px;
+  background: var(--panel-2); border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  display: flex; align-items: center; gap: var(--gap-xl);
+}
+.fe-font-library-tile-sample {
+  flex: 0 0 auto; width: 56px; height: 56px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--fs-3xl); line-height: 1; color: var(--text);
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+.fe-font-library-tile-info { min-width: 0; flex: 1 1 auto; }
+.fe-font-library-tile-info .u-name { font-weight: 600; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fe-font-library-tile-info .smaller {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.fe-font-library-tile form {
+  position: absolute; top: 6px; right: 6px; margin: 0;
+}
+.fe-font-library-tile .fe-font-library-del {
+  min-width: 26px; height: 22px; padding: 0 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #dc2626; color: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: var(--r-sm);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  opacity: 0.9; transition: opacity 140ms ease, background 140ms ease, transform 140ms ease;
+  cursor: pointer; line-height: 1;
+}
+.fe-font-library-tile .fe-font-library-del:hover { opacity: 1; background: #b91c1c; transform: translateY(-1px); }
+.fe-font-library-tile .fe-font-library-del:focus-visible { outline: 2px solid var(--access); outline-offset: 2px; }
+.fe-font-library-tile .fe-font-library-del .icon {
+  width: 14px; height: 14px; stroke: currentColor; color: #fff;
+}
+

@@ -1,0 +1,159 @@
+{#- Page editor: the Page settings card's two tabs (Page, Sharing). The
+   page's width, spacing and background are set in the builder; their
+   fields are in _look_fields.html. -#}
+            <div class="st-panel" data-studio-panel="page">
+        <div class="fe-page-settings-section">
+          <div class="form-grid">
+            <label>Title
+              <input type="text" name="title" value="{{ page.title if page else '' }}" required>
+            </label>
+            <label>Address
+              <input type="text" name="slug" value="{{ page.slug if page else '' }}"
+                     placeholder="From the title">
+              <small class="muted">The page lives at <code>/&lt;address&gt;</code>: letters, numbers and hyphens. When a published page's address changes, the old one redirects to the new one.</small>
+            </label>
+            {% if page %}
+            {%- set _lname = namespace(v='Custom' if active_layout_key == 'custom' else active_layout_key) -%}
+            {%- for l in page_layouts if l.key == active_layout_key %}{% set _lname.v = l.name %}{% endfor -%}
+            <div class="pe-layout-field">
+              <span class="pe-layout-label">Layout</span>
+              <div class="pe-layout-row">
+                <span class="pe-layout-name">{{ icon('layout-grid') }}{{ _lname.v }}</span>
+                <button type="button" class="btn" data-open-modal="page-layout-modal">Change layout</button>
+              </div>
+              <small class="muted">The starting arrangement of the page's blocks. Picking another one rearranges them{% if page.is_published %}, in the draft until you publish{% endif %}. Custom leaves the arrangement to you.</small>
+            </div>
+            {% endif %}
+            {% if page %}
+            <div class="pe-layout-field">
+              <span class="pe-layout-label">Width, spacing and background</span>
+              <div class="pe-layout-row">
+                <button type="button" class="btn" data-pb-open="page">{{ icon('sliders') }} Open page settings</button>
+              </div>
+              <small class="muted">In the builder, where the page shows each change as you make it.</small>
+            </div>
+            {% endif %}
+            {%- set _form_status = 'draft' if (page is not none and not page.is_published)
+                                    else ('private' if (page is not none and page.is_private)
+                                    else 'published') -%}
+            {# Visibility is controlled by the status pills at the top of
+               the page (Draft / Publish / Private), which post directly
+               to /frontend/pages/<id>/status. The main Save form keeps a
+               hidden `status` field reflecting whatever the pills last
+               applied so a Save round-trip doesn't accidentally drop the
+               page back to Draft when this fieldset isn't on the form. #}
+            <input type="hidden" name="status" value="{{ _form_status }}">
+          </div>
+        </div>
+
+          {# Heading styles set on older versions of the editor still
+             render on the public page; they are shown here so they can
+             be seen and removed. #}
+          {% set _legacy = [] %}
+          {% if page %}
+            {% if page.heading_font %}{% set _ = _legacy.append('heading font ' ~ page.heading_font) %}{% endif %}
+            {% if page.subheading_font %}{% set _ = _legacy.append('subheading font ' ~ page.subheading_font) %}{% endif %}
+            {% if page.heading_color %}{% set _ = _legacy.append('heading color ' ~ page.heading_color) %}{% endif %}
+            {% if page.subheading_color %}{% set _ = _legacy.append('subheading color ' ~ page.subheading_color) %}{% endif %}
+            {% if page.heading_align and page.heading_align != 'auto' %}{% set _ = _legacy.append('headings aligned ' ~ page.heading_align) %}{% endif %}
+          {% endif %}
+          {% if _legacy %}
+          <div class="fe-page-settings-section" data-legacy-styles>
+            <h3 class="fe-page-settings-sub">Older heading styles</h3>
+            <p class="small">This page still carries heading styles from an earlier version of the editor: {{ _legacy|join(', ') }}. They apply to every heading on the page. Headings are now styled on each heading block.</p>
+            <button type="button" class="btn btn-sm" data-clear-legacy-styles>Remove them</button>
+            <p class="muted smaller" data-legacy-cleared hidden>They go when you save.</p>
+          </div>
+          {% endif %}
+            </div>
+            {% include "frontend_page_edit/_look_fields.html" %}
+            <div class="st-panel" data-studio-panel="sharing" hidden>
+        <div class="fe-page-settings-section fe-page-og-section">
+          <h3 class="fe-page-settings-sub">Search and link previews
+            <span class="muted smaller">The description shows under this page in search results as well as in link previews on chat apps and social media. Anything left blank uses the site's values from <b>Branding</b>.</span>
+          </h3>
+          <input type="hidden" name="og_present" value="1">
+          <div class="form-grid page-og-grid" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;">
+            <div class="page-og-fields">
+              <label>{% call hrow('Title') %}Falls back to the page title{% endcall %}
+                <input type="text" name="og_title" maxlength="200"
+                       value="{{ (page.og_title if page else '') or '' }}"
+                       placeholder="{{ (page.title if page else '') or 'Page title' }}">
+              </label>
+              <label>{% call hrow('Description') %}Search results and link previews. 120 to 200 characters works best.{% endcall %}
+                <textarea name="og_description" rows="3" maxlength="500"
+                          placeholder="One or two sentences describing the page.">{{ (page.og_description if page else '') or '' }}</textarea>
+              </label>
+              <label>Preview image
+                <input type="file" name="og_image" id="page-og-image-input"
+                       accept="image/png,image/jpeg,image/webp">
+              </label>
+              <div class="og-image-actions">
+                <button type="button" class="btn" data-page-og-picker>{{ icon('folder') }} Choose from File Browser</button>
+              </div>
+              {# Set by the File Browser picker; the server resolves it to
+                 the stored file. An upload on the same save wins over it. #}
+              <input type="hidden" name="og_image_media_id" value="" id="page-og-media-id">
+              <div class="og-image-picked muted small" id="page-og-picked" hidden></div>
+              {% if page and page.og_image_filename %}
+              <label class="checkbox-row">
+                <input type="checkbox" name="clear_og_image" value="1">
+                <span>Remove current image</span>
+              </label>
+              {% endif %}
+              <p class="muted smaller" style="margin-top:4px;">Recommended: 1200×630 px, JPG or PNG, under 5 MB.</p>
+            </div>
+            <div class="page-og-preview-wrap" style="display:flex;flex-direction:column;gap:6px;">
+              <div class="muted smaller">Preview image</div>
+              {% set _has_og_img = page and page.og_image_filename %}
+              <div class="og-preview-mock" style="border:1px solid var(--border);border-radius:8px;padding:10px;min-height:130px;display:flex;align-items:center;justify-content:center;background:var(--bg-soft, #f6f7fb);">
+                <img id="page-og-preview-img"
+                     src="{{ url_for('public.public_page_og_image', page_id=page.id) if _has_og_img else '' }}"
+                     alt=""
+                     style="max-width:100%; max-height:160px; border-radius:6px;{% if not _has_og_img %} display:none;{% endif %}">
+                <div class="og-preview-empty muted smaller" id="page-og-preview-empty"{% if _has_og_img %} hidden{% endif %}>
+                  Falls back to the site-wide OG image.
+                </div>
+              </div>
+              <p class="muted smaller">When unset, link previews use the frontend OG image set on Web Frontend → Branding.</p>
+            </div>
+          </div>
+          <script>
+          (function(){
+            const input = document.getElementById('page-og-image-input');
+            const preview = document.getElementById('page-og-preview-img');
+            const empty = document.getElementById('page-og-preview-empty');
+            const picked = document.getElementById('page-og-media-id');
+            const pickedLabel = document.getElementById('page-og-picked');
+            const clear = document.querySelector('input[name="clear_og_image"]');
+            if (!input || !preview) return;
+            function show(src) {
+              preview.src = src;
+              preview.style.display = '';
+              if (empty) empty.hidden = true;
+              if (clear) clear.checked = false;
+            }
+            input.addEventListener('change', () => {
+              const file = input.files && input.files[0];
+              if (!file) return;
+              show(URL.createObjectURL(file));
+              // An upload wins over an earlier File Browser pick.
+              if (picked) picked.value = '';
+              if (pickedLabel) { pickedLabel.hidden = true; pickedLabel.textContent = ''; }
+            });
+            // admin/frames.js hands the File Browser pick here.
+            window.tspPageOgPicked = function (item) {
+              if (!item || !picked) return;
+              picked.value = item.id;
+              input.value = '';
+              if (item.original_filename) show('/pub/' + encodeURIComponent(item.original_filename));
+              if (pickedLabel) {
+                pickedLabel.textContent = 'Selected from File Browser: ' + (item.original_filename || '');
+                pickedLabel.hidden = false;
+              }
+              picked.dispatchEvent(new Event('input', { bubbles: true }));
+            };
+          })();
+          </script>
+        </div>
+            </div>

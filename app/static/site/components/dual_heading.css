@@ -1,0 +1,5 @@
+/* Dual Heading: Breakdance's base layout (default.css), and the annotations' drawing layer. */
+.hw-dual-heading { max-width: 100%; margin: 0; line-height: 1.2; position: relative; }
+.hw-dual-heading[data-hw-dual-heading] { isolation: isolate; }
+.hw-dual-heading__annotation { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hw-dual-heading__annotation--under { z-index: -1; }

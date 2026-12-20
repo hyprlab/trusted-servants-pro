@@ -1,0 +1,17 @@
+{% import "_tabs" as tabs %}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing.wrapper) }}
+width: {{ unit(design.size.width) }};
+}
+%%SELECTOR%% .hw-tabs__panel, %%SELECTOR%% .hw-tab {
+min-height: {{ unit(design.size.min_height) }};
+}
+{{ tabs.atomV1TabsCss('%%SELECTOR%%', design.tabs, breakpoint) }}
+{% if isBaseBreakpoint %}
+{% set c = content.content or {} %}
+{% set n = (c.active_tab or 1)|int(1) %}
+{% set n = n if (n >= 1 and (n <= c.tabs|length or not c.tabs|length)) else 1 %}
+%%SELECTOR%%:not(.is-ready) > .hw-tabs-content-container > .hw-tab:nth-child({{ n }}) > .hw-tabs__panel {
+display: block;
+}
+{% endif %}

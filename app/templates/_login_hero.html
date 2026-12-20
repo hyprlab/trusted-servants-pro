@@ -9,7 +9,7 @@
 {%- set _dyn = lb.mode == 'dynbg' and lb.dynbg_key -%}
 {%- if _dyn -%}
   {%- set _dcfg = dynbg_decode(lb.dynbg_config) -%}
-  {%- set _dyn_style = (dynbg_colors_css(lb.dynbg_colors, _dcfg) ~ ' ' ~ dynbg_resolve_positions(_dcfg, lb.dynbg_key)) | trim -%}
+  {%- set _dyn_style = (dynbg_colors_css(lb.dynbg_colors, _dcfg, lb.dynbg_key) ~ ' ' ~ dynbg_resolve_positions(_dcfg, lb.dynbg_key)) | trim -%}
 {%- endif -%}
 {%- if lb.mode == 'solid' -%}{%- set _style = 'background: ' ~ lb.solid ~ ';' -%}
 {%- elif lb.mode == 'gradient' -%}{%- set _style = 'background: ' ~ lb.gradient.colors[0] ~ '; background-image: ' ~ lb.gradient_css ~ ';' -%}

@@ -1,0 +1,11 @@
+/* Grid: layout only, as Breakdance's default.css. Items Per Row and the gap
+   come from the element's settings through these variables. */
+.hw-grid {
+  --hw-grid-gap: var(--hw-column-gap, var(--hw-columns-gap, 32px));
+  display: grid; grid-template-columns: repeat(var(--hw-grid-items-per-row, 4), minmax(0, 1fr)); gap: var(--hw-grid-gap);
+  text-align: left; max-width: 100%; width: 100%; position: relative; background-size: cover;
+  align-items: var(--hw-grid-align-items, stretch); justify-items: var(--hw-grid-justify-items, stretch);
+}
+.hw-builder-canvas .hw-grid:empty {
+  --hw-grid-items-per-row: 1 !important; min-height: 80px; outline: 1px dashed rgb(120 130 150 / .55); outline-offset: -1px;
+}

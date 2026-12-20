@@ -1,6 +1,7 @@
 """One-off script to inject a Flask-WTF csrf_token hidden input into every
 POST form in the templates/ tree. Idempotent: skips forms that already have it.
 """
+
 import re
 from pathlib import Path
 
@@ -19,9 +20,9 @@ for path in sorted(templates.rglob("*.html")):
     last = 0
     changed = False
     for m in FORM_OPEN.finditer(src):
-        out.append(src[last:m.end()])
+        out.append(src[last : m.end()])
         # Look ahead up to ~200 chars to see if csrf_token is already present
-        tail = src[m.end():m.end() + 300]
+        tail = src[m.end() : m.end() + 300]
         if "csrf_token()" not in tail:
             out.append("\n" + CSRF_INPUT)
             changed = True

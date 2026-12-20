@@ -1,0 +1,11 @@
+{%- set c = content.content or {} -%}
+{%- set tag = c.tag or 'h1' -%}
+{%- set pa = design.primary and design.primary.annotate -%}
+{%- set sa = design.secondary and design.secondary.annotate -%}
+<{{ tag }} {{ attrs() }}{% if pa or sa %} data-hw-dual-heading="{{ json({'primary': (design.primary.effect if pa and design.primary.effect else {}), 'secondary': (design.secondary.effect if sa and design.secondary.effect else {})}) }}"{% endif %}>
+{%- for item in (c.words if c.words|length else []) -%}
+{%- set style = 'secondary' if item.secondary_style else 'primary' -%}
+{%- set annotate = (sa if item.secondary_style else pa) -%}
+{{ ' ' if not loop.first else '' }}<span data-style="{{ style }}" class="hw-dual-heading__{{ style }}{{ ' js-annotate' if annotate else '' }}">{{ rich(item.text) }}</span>
+{%- endfor -%}
+</{{ tag }}>

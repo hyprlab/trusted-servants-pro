@@ -11,11 +11,11 @@
    The SVG deliberately does NOT set preserveAspectRatio="none". These
    charts carry text, and a non-uniform scale stretches the glyphs with
    the plot — the reason the old charts had to stay wordless. The
-   uniform scale still enlarges text on a wide card, so app.js sets
+   uniform scale still enlarges text on a wide card, so admin/watchtower-charts.js sets
    `--wtc-k` to undo it and every label offset is in em, which keeps
    type and gaps at their set size at any width.
 
-   Styling lives in app.css (`.wtc-*`), the hover layer in app.js.
+   Styling lives in admin/25-watchtower.css (`.wtc-*`), the hover layer in admin/watchtower-charts.js.
 
    Usage:
      {% from "watchtower/_chart.html" import line_chart, bar_chart %}

@@ -1,0 +1,13 @@
+{% import "_imagery.html" as im with context %}
+{%- set c = content.content -%}
+<div {{ attrs() }}>
+{%- for item in c.images %}
+{%- set cls = 'hw-overlapped-image' ~ ((' hw-overlapped-image--' ~ item.position) if item.position and item.position != 'custom' else '') -%}
+{%- if img(item.image) -%}
+{{ im.image(item.image, item.alt, c.lazy_load, cls) }}
+{%- else -%}
+<span class="hw-image-object {{ cls }}{{ ' hw-placeholder' if ctx.builder else '' }}">{{ 'Choose an image' if ctx.builder else '' }}</span>
+{%- endif -%}
+{%- endfor %}
+{%- if ctx.builder and not c.images|length %}<span class="hw-placeholder hw-overlapped-images__empty">Add images</span>{% endif -%}
+</div>

@@ -1,0 +1,4 @@
+/* Circle Counter: Breakdance's base layout (default.css); looks come from the element's settings. */
+.hw-circle-counter__label { display: flex; flex-direction: row; gap: 0.1em; justify-content: center; align-items: center; font-size: 72px; font-weight: bold; line-height: 1; color: #5137c3; text-align: center; transform: translate(-50%, -50%); position: absolute; left: 50%; top: 50%; }
+.hw-circle-counter__wrap { position: relative; max-width: 240px; max-height: 240px; }
+.hw-circle-counter__canvas { width: 100%; height: 100%; }

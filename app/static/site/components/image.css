@@ -1,0 +1,4 @@
+/* Image: the element is the <img> (Breakdance has no base rules for it). Images made before
+   keep a figure around them for their caption or link. */
+img.hw-image { display: block; max-width: 100%; }
+.hw-image--legacy img { display: block; max-width: 100%; }

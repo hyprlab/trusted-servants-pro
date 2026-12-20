@@ -1,0 +1,11 @@
+{#- The canvas's overlay (outlines, labels, the drop line) and the site
+    runtime, which the builder runs on what it draws. Links don't leave
+    the canvas. -#}
+<div id="hw-ui" aria-hidden="true"></div>
+<script>window.HW_BUILDER = true;
+document.addEventListener("click", function (e) {
+  var a = e.target.closest && e.target.closest("a[href], form button, form input[type=submit]");
+  if (a) e.preventDefault();
+}, true);
+document.addEventListener("submit", function (e) { e.preventDefault(); }, true);</script>
+<script src="{{ builder_runtime_js }}"></script>

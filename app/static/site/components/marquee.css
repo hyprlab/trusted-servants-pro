@@ -1,0 +1,17 @@
+/* Marquee: a track of two identical groups moved by half its width, so the
+   loop has no seam. The script adds copies when one group is narrower than
+   the element. It takes its container's width: sized by its own track, it
+   would widen with every copy without end. */
+.hw-marquee { overflow: hidden; min-width: 0; width: 100%; }
+.hw-marquee__track { display: flex; width: max-content; animation: hw-marquee var(--hw-marquee-duration, 30s) linear infinite; }
+.hw-marquee--right .hw-marquee__track { animation-direction: reverse; }
+.hw-marquee--pause:hover .hw-marquee__track { animation-play-state: paused; }
+.hw-marquee__group { display: flex; flex: none; align-items: center; gap: var(--hw-marquee-gap, 48px); padding-right: var(--hw-marquee-gap, 48px); }
+.hw-marquee__item { display: inline-flex; align-items: center; flex: none; white-space: nowrap; text-decoration: none; }
+.hw-marquee__item img { display: block; width: auto; max-width: none; }
+.hw-marquee--fade { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--hw-marquee-fade, 8%), #000 calc(100% - var(--hw-marquee-fade, 8%)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--hw-marquee-fade, 8%), #000 calc(100% - var(--hw-marquee-fade, 8%)), transparent); }
+.hw-marquee--gray .hw-marquee__item img { filter: grayscale(1); opacity: .7; transition: filter .3s ease, opacity .3s ease; }
+.hw-marquee--gray .hw-marquee__item:hover img { filter: none; opacity: 1; }
+@keyframes hw-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .hw-marquee__track { animation: none; } }

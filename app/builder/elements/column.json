@@ -1,0 +1,137 @@
+{
+ "controls": {
+  "content": [],
+  "design": [
+   {
+    "key": "layout",
+    "label": "Layout",
+    "type": "section",
+    "ui": "popout",
+    "if": [
+     [
+      {
+       "path": "design.layout",
+       "op": "set"
+      }
+     ]
+    ],
+    "preset": "simpleLayout"
+   },
+   {
+    "key": "layout_v2",
+    "label": "Layout",
+    "type": "section",
+    "ui": "popout",
+    "if": [
+     [
+      {
+       "path": "design.layout",
+       "op": "unset"
+      }
+     ]
+    ],
+    "preset": "LayoutV2"
+   },
+   {
+    "key": "background",
+    "label": "Background",
+    "type": "section",
+    "ui": "popout",
+    "preset": "LessFancyBackground"
+   },
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "units": [
+       "%"
+      ]
+     },
+     {
+      "key": "min_height",
+      "label": "Min Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     }
+    ]
+   },
+   {
+    "key": "order",
+    "label": "Order",
+    "type": "section",
+    "children": [
+     {
+      "key": "order",
+      "label": "Order",
+      "type": "number",
+      "layout": "inline",
+      "responsive": true
+     }
+    ]
+   },
+   {
+    "key": "text_colors",
+    "label": "Text Colors",
+    "type": "section",
+    "if": [
+     [
+      {
+       "path": "design.text_colors",
+       "op": "set"
+      }
+     ]
+    ],
+    "children": [
+     {
+      "key": "headings",
+      "label": "Headings",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "text",
+      "label": "Text",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "link",
+      "label": "Link",
+      "type": "color",
+      "layout": "inline",
+      "hover": true
+     },
+     {
+      "key": "brand",
+      "label": "Brand",
+      "type": "color",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "borders",
+    "label": "Borders",
+    "type": "section",
+    "ui": "popout",
+    "preset": "borders"
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_padding_all"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {}
+}

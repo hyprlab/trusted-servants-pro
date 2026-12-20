@@ -1,0 +1,15 @@
+{#- The public site's stylesheets, in cascade order: the admin stylesheet (shared
+    modals and the like), the site's own parts, the dynamic backgrounds,
+    then the active theme. -#}
+{% include '_admin_styles.html' %}
+{% include "frontend/_frontend_css.html" %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dynbg.css', v=app_build_id) }}">
+{# Per-theme stylesheets, loaded for every theme but Recovery Blue, which
+   lives in the site's own parts. They are static/css/themes/<key>/*.css,
+   all scoped under body[data-fe-theme="<key>"]; every theme has the same
+   three parts, in this order, so one loop serves every theme. #}
+{%- set _head_theme = (site.frontend_theme if site else 'classic') or 'classic' -%}
+{% if _head_theme != 'recovery-blue' %}
+{% for _part in ['base', 'listings', 'stories-and-footer'] %}{% if not loop.first %}
+{% endif %}<link rel="stylesheet" href="{{ url_for('static', filename='css/themes/' ~ _head_theme ~ '/' ~ _part ~ '.css', v=app_build_id) }}">{% endfor %}
+{% endif %}

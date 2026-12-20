@@ -1,0 +1,13 @@
+{%- set lab = content.label or {} -%}
+{#- Toggles saved before kept their labels on each panel. -#}
+{%- set left = lab.label_left or (items[0].p.content.content.label if items|length > 0 else '') -%}
+{%- set right = lab.label_right or (items[1].p.content.content.label if items|length > 1 else '') -%}
+<div {{ attrs() }}>
+<div class="hw-content-toggle__switcher">
+<span class="hw-content-toggle__text js-content-toggle-label is-active">{{ left }}</span>
+<label class="hw-content-toggle__switch"><input type="checkbox" class="js-content-toggle-checkbox hw-content-toggle__checkbox" aria-label="{{ (left ~ ' / ' ~ right) if (left or right) else 'Toggle content' }}"><span class="hw-content-toggle__slider"></span></label>
+<span class="hw-content-toggle__text js-content-toggle-label">{{ right }}</span>
+</div>
+{{- children -}}
+{%- if ctx.builder and items|length < 2 %}<div class="hw-placeholder">Add two Content Toggle - Content children in Structure.</div>{% endif -%}
+</div>

@@ -17,6 +17,7 @@ Usage:
       --site https://ts.dccma.com
   Add --dry-run to preview without downloading or committing.
 """
+
 import argparse
 import csv
 import html
@@ -32,7 +33,7 @@ from werkzeug.utils import secure_filename
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app import create_app
-from app.models import db, Library, Reading
+from app.models import Library, Reading, db
 
 DEFAULT_TIMEOUT = 30
 
@@ -126,8 +127,10 @@ def main():
     args = ap.parse_args()
 
     if not args.dry_run and (not args.user or not args.password):
-        print("Missing credentials. Set WP_USER/WP_PASS or pass --user/--password "
-              "(or use --dry-run to preview without downloading).")
+        print(
+            "Missing credentials. Set WP_USER/WP_PASS or pass --user/--password "
+            "(or use --dry-run to preview without downloading)."
+        )
         sys.exit(2)
 
     app = create_app()
@@ -185,8 +188,7 @@ def main():
                 def add_reading(title, url=None, stored=None, original=None, thumb=None, body=None):
                     nonlocal pos, readings
                     title = clean(title) or clean(original) or "Untitled"
-                    existing = Reading.query.filter_by(
-                        library_id=lib.id, title=title[:255]).first()
+                    existing = Reading.query.filter_by(library_id=lib.id, title=title[:255]).first()
                     if existing:
                         # update file info if we now have it
                         if stored and not existing.stored_filename:
@@ -215,14 +217,13 @@ def main():
 
                 # File-based repeaters: (prefix, file-field, title-field)
                 file_groups = [
-                    ("library_readings",  "reading_file",   "reading_title",   "file_type"),
-                    ("library_literature","literature_file","literature_title","literature_file_type"),
-                    ("library_documents", "document_file",  "document_title",  "document_file_type"),
-                    ("library_files",     "file_select",    "file_name",       "file_type"),
+                    ("library_readings", "reading_file", "reading_title", "file_type"),
+                    ("library_literature", "literature_file", "literature_title", "literature_file_type"),
+                    ("library_documents", "document_file", "document_title", "document_file_type"),
+                    ("library_files", "file_select", "file_name", "file_type"),
                 ]
                 for prefix, ffield, tfield, typefield in file_groups:
-                    for _, g in collect_indexed_groups(
-                            row, prefix, [ffield, tfield, typefield]):
+                    for _, g in collect_indexed_groups(row, prefix, [ffield, tfield, typefield]):
                         aid = g.get(ffield)
                         ttl = g.get(tfield)
                         got = fetch_file(aid)
@@ -235,8 +236,8 @@ def main():
 
                 # External links
                 for _, g in collect_indexed_groups(
-                        row, "library_external_links",
-                        ["external_link_url", "external_link_title"]):
+                    row, "library_external_links", ["external_link_url", "external_link_title"]
+                ):
                     url = g.get("external_link_url")
                     if not url:
                         continue
@@ -244,8 +245,8 @@ def main():
 
                 # Video links (+ optional thumbnail attachment id)
                 for _, g in collect_indexed_groups(
-                        row, "library_video_links",
-                        ["video_url", "video_title", "video_thumbnail"]):
+                    row, "library_video_links", ["video_url", "video_title", "video_thumbnail"]
+                ):
                     url = g.get("video_url")
                     if not url:
                         continue
@@ -259,8 +260,10 @@ def main():
 
         if args.dry_run:
             db.session.rollback()
-            print(f"\nDRY RUN — would add {libraries} libraries, {readings} readings; "
-                  f"{len(id_cache)} unique attachment IDs resolved.")
+            print(
+                f"\nDRY RUN — would add {libraries} libraries, {readings} readings; "
+                f"{len(id_cache)} unique attachment IDs resolved."
+            )
         else:
             db.session.commit()
             print(f"\nDone — added {libraries} libraries, {readings} readings.")

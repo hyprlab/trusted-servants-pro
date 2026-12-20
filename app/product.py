@@ -16,9 +16,10 @@ The live demo keeps the app's real URLs (``/meetings``, ``/library``, ``/tspro``
 moved. The frontend header's brand link falls back to ``/demo`` via the
 ``home_url`` Jinja global (set in demo.install) so "home" stays inside the demo.
 """
+
 from datetime import datetime
 
-from flask import Blueprint, render_template, redirect, request
+from flask import Blueprint, redirect, render_template, request
 from flask_login import login_user
 
 from . import demo as _demo
@@ -42,6 +43,7 @@ def demo_home():
     """Front door to the live demo — the fellowship homepage. The demo
     before_request provisions this visitor's private session on first hit."""
     from .frontend import index as _frontend_index
+
     return _frontend_index()
 
 
@@ -72,4 +74,5 @@ def register(app):
     app.register_blueprint(bp)
     app.before_request(_splash)
     from . import docs as _docs
+
     _docs.register(app)

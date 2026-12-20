@@ -1,0 +1,59 @@
+/* Table Of Contents (Breakdance's Table Of Contents default.css with
+   tocbot's): the header, the nested list, the bar beside each link that
+   marks the section being read, folded sub-lists and the header's fold.
+   Its starting colors are Breakdance's; the element's design settings
+   override them. */
+.hw-table-of-contents { text-align: left; }
+.hw-table-of-contents__wrapper { width: 100%; overflow: hidden; }
+.hw-table-of-contents__title { margin: 0; font-size: 1.25em; font-weight: 500; }
+.hw-table-of-contents__header {
+  padding: 16px;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+.hw-table-of-contents__list { padding: 16px; position: relative; }
+.hw-table-of-contents .hw-toc { overflow-y: auto; }
+.hw-table-of-contents .hw-toc > .hw-toc-list { overflow: hidden; position: relative; }
+.hw-table-of-contents .hw-toc-list-item { line-height: 1.8; }
+.hw-table-of-contents .hw-toc-list {
+  margin: 0;
+  padding: 0;
+  padding-left: 16px;
+  list-style-position: inside;
+  list-style-type: none;
+}
+.hw-table-of-contents a.hw-toc-link, .hw-table-of-contents .hw-toc-list-item::marker {
+  height: 100%;
+  font-size: 16px;
+  line-height: 1.2;
+  text-decoration: none;
+  color: #6b7280;
+  display: inline-block;
+}
+.hw-table-of-contents a.hw-toc-link:hover, .hw-table-of-contents .hw-toc-list-item:hover::marker { color: #1f2937; }
+.hw-table-of-contents .is-collapsible { max-height: 1000px; overflow: hidden; transition: all var(--hw-transition-duration, 300ms) ease-in-out; }
+.hw-table-of-contents .is-collapsed { max-height: 0; }
+.hw-table-of-contents a.is-active-link, .hw-table-of-contents .is-active-li::marker { font-weight: 500; color: #1f2937; }
+.hw-table-of-contents .hw-toc-link::before {
+  background-color: #e5e7eb;
+  content: "";
+  display: block;
+  height: 120%;
+  margin-top: -1%;
+  left: 0;
+  position: absolute;
+  width: 3px;
+}
+.hw-table-of-contents .hw-toc-link.is-active-link::before { background-color: var(--hw-color-brand); }
+.hw-table-of-contents__icon > svg, .hw-table-of-contents__icon > img { font-size: inherit; width: 1em; height: 1em; }
+.hw-table-of-contents__button { width: 20px; height: 20px; display: none; }
+.hw-table-of-contents__icon { font-size: 20px; color: #9ca3af; display: flex; }
+.hw-table-of-contents__icon--active { display: none; }
+.hw-table-of-contents__header.js-toc-accordion { cursor: pointer; }
+.hw-table-of-contents__header.js-toc-accordion .hw-table-of-contents__button { display: block; }
+.hw-table-of-contents__header.js-toc-accordion + .hw-table-of-contents__list { display: none; }
+.hw-table-of-contents__header.is-on .hw-table-of-contents__icon--active { display: flex; }
+.hw-table-of-contents__header.is-on + .hw-table-of-contents__list { display: block; }
+.hw-table-of-contents__header.is-on .hw-table-of-contents__icon--inactive { display: none; }

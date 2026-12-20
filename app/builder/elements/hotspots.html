@@ -1,0 +1,20 @@
+{% import "_macros.html" as m with context %}
+{% import "_imagery.html" as im with context %}
+{%- set ci = content.image -%}
+{%- set s = content.settings -%}
+{%- set src = img(ci.image) -%}
+<div {{ attrs('hw-hotspots--' ~ (s.trigger or 'hover') ~ (' hw-hotspots--pulse' if s.pulse else '')) }}>
+{%- if src %}{{ im.image(ci.image, ci.alt, ci.lazy_load, 'hw-hotspots__image') }}
+{%- elif ctx.builder %}<span class="hw-placeholder hw-hotspots__image">Choose an image</span>{% endif -%}
+{%- for pt in content.hotspots.points %}
+{%- set x = pt.position.x if pt.position and (pt.position.x or pt.position.x == 0) else 50 -%}
+{%- set y = pt.position.y if pt.position and (pt.position.y or pt.position.y == 0) else 50 -%}
+<div class="hw-hotspots__point hw-hotspots__point--{{ s.placement or 'top' }}" style="left:{{ x }}%;top:{{ y }}%">
+<button type="button" class="hw-hotspots__marker" aria-expanded="false" aria-controls="{{ el.cls }}-h{{ loop.index }}" aria-label="{{ pt.title or ('Point ' ~ loop.index) }}">{% if s.icon and (s.icon.svg or s.icon.url) %}{{ m.iconAtom('hw-hotspots__icon', s.icon) }}{% else %}<span class="hw-hotspots__icon hw-icon-atom"></span>{% endif %}</button>
+<div class="hw-hotspots__tooltip" id="{{ el.cls }}-h{{ loop.index }}" role="tooltip">
+{%- if pt.title %}<div class="hw-hotspots__title">{{ pt.title }}</div>{% endif -%}
+{%- if pt.text %}<div class="hw-hotspots__text">{{ nl2br(pt.text) }}</div>{% endif -%}
+</div>
+</div>
+{%- endfor %}
+</div>

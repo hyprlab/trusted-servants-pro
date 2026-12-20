@@ -1,0 +1,18 @@
+{#- Breakdance's code block: the HTML as it is, its CSS in the element's styles (code_block.css)
+    and its JavaScript on the published page. In the builder a label marks it, and Execute
+    JavaScript runs the script there once per press (components/code_block.js). -#}
+{%- set c = content.content -%}
+{%- set tag = settings.advanced.tag if settings.advanced.tag in ['div', 'span', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'footer', 'nav', 'aside'] else 'div' -%}
+<{{ tag }} {{ attrs() }}>
+{%- if ctx.builder and not c.disable_builder_label -%}
+<div class="hw-code-block__label">{{ c.builder_label or 'Code Block' }}</div>
+{%- endif -%}
+{%- if c.php_code %}{{ rich(c.php_code) }}{% endif -%}
+{%- if c.javascript_code -%}
+{%- if not ctx.builder -%}
+<script>{{ rich(c.javascript_code) }}</script>
+{%- elif c.execute_javascript -%}
+<script type="text/hw-code-block" data-hw-run="{{ c.execute_javascript }}">{{ rich(c.javascript_code) }}</script>
+{%- endif -%}
+{%- endif -%}
+</{{ tag }}>

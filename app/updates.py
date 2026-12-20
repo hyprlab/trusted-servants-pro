@@ -4,6 +4,7 @@
 GitHub is asked only when an admin presses Check for updates in
 Settings > About, never in the background.
 """
+
 import re
 
 import requests

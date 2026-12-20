@@ -1,0 +1,12 @@
+{%- set tag = settings.advanced.tag if (settings.advanced and settings.advanced.tag in ['ul', 'ol']) else 'ul' -%}
+<{{ tag }} {{ attrs() }}>
+{%- set rows = content.content['items'] if content.content and content.content['items'] else [] -%}
+{%- for item in rows -%}
+{%- set href = link(item.link) -%}
+<li{% if href %} class="hw-basic-list__item-with-link"{% endif %} data-hw-edit="content.content.items[{{ loop.index0 }}].text">
+{%- if href %}<a{{ link_attrs(item.link) }}>{% endif -%}
+{{ rich(item.text) }}
+{%- if href %}</a>{% endif -%}
+</li>
+{%- endfor -%}
+</{{ tag }}>

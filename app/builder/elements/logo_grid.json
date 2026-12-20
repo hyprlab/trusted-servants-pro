@@ -1,0 +1,373 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "setting",
+    "label": "Setting",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "logos",
+      "label": "Logos",
+      "type": "repeater",
+      "layout": "vertical",
+      "item_label": "Logo Item",
+      "default_title": "Logo Item",
+      "button_name": "Add Logo",
+      "fields": [
+       {
+        "key": "image",
+        "label": "Image",
+        "type": "media",
+        "layout": "vertical",
+        "dynamic": "image_url"
+       },
+       {
+        "key": "size",
+        "label": "Size",
+        "type": "media_size",
+        "layout": "vertical"
+       },
+       {
+        "key": "link",
+        "label": "Link",
+        "type": "link",
+        "layout": "vertical"
+       }
+      ],
+      "dynamic": "gallery"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "list",
+    "label": "List",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 1200,
+      "step": 1,
+      "units": [
+       "px",
+       "em",
+       "rem",
+       "custom"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "type",
+      "label": "Type",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "animated",
+        "label": "Animated"
+       },
+       {
+        "value": "side-scroll",
+        "label": "Side Scroll"
+       },
+       {
+        "value": "show-all",
+        "label": "Show All"
+       }
+      ]
+     },
+     {
+      "key": "vertical_gap",
+      "label": "Vertical Gap",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": {
+       "path": "design.list.type",
+       "op": "equals",
+       "value": "show-all"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px",
+       "em"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "alignment",
+      "label": "Alignment",
+      "type": "buttonbar",
+      "layout": "inline",
+      "if": {
+       "path": "design.list.type",
+       "op": "equals",
+       "value": "show-all"
+      },
+      "options": [
+       {
+        "value": "flex-start",
+        "label": "Left",
+        "icon": "AlignLeftIcon"
+       },
+       {
+        "value": "center",
+        "label": "Center",
+        "icon": "AlignCenterIcon"
+       },
+       {
+        "value": "flex-end",
+        "label": "Right",
+        "icon": "AlignRightIcon"
+       }
+      ]
+     },
+     {
+      "key": "animation",
+      "label": "Animation",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "if": {
+       "path": "design.list.type",
+       "op": "equals",
+       "value": "animated"
+      },
+      "children": [
+       {
+        "key": "direction",
+        "label": "Direction",
+        "type": "buttonbar",
+        "layout": "inline",
+        "options": [
+         {
+          "value": "to-left",
+          "label": "To Left",
+          "icon": "ArrowLeftIcon"
+         },
+         {
+          "value": "to-right",
+          "label": "To Right",
+          "icon": "ArrowRightIcon"
+         }
+        ]
+       },
+       {
+        "key": "animation_type",
+        "label": "Animation Type",
+        "type": "select",
+        "layout": "inline",
+        "options": [
+         {
+          "value": "infinite",
+          "label": "Infinite"
+         },
+         {
+          "value": "start-on-hover",
+          "label": "Start on Hover"
+         },
+         {
+          "value": "stop-on-hover",
+          "label": "Stop on Hover"
+         }
+        ]
+       },
+       {
+        "key": "animation_duration",
+        "label": "Animation Duration",
+        "type": "unit",
+        "layout": "inline",
+        "min": 10,
+        "max": 50,
+        "step": 1,
+        "units": [
+         "s"
+        ],
+        "default_unit": "s"
+       }
+      ]
+     },
+     {
+      "key": "gradient_overlay",
+      "label": "Gradient Overlay",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "if": {
+       "path": "design.list.type",
+       "op": "in",
+       "value": [
+        "side-scroll",
+        "animated"
+       ]
+      },
+      "children": [
+       {
+        "key": "type",
+        "label": "Type",
+        "type": "buttonbar",
+        "layout": "vertical",
+        "options": [
+         {
+          "value": "left",
+          "label": "Left"
+         },
+         {
+          "value": "both",
+          "label": "Both"
+         },
+         {
+          "value": "right",
+          "label": "Right"
+         }
+        ]
+       },
+       {
+        "key": "color",
+        "label": "Color",
+        "type": "color",
+        "layout": "inline",
+        "if": {
+         "path": "design.list.gradient_overlay.type",
+         "op": "in",
+         "value": [
+          "left",
+          "both",
+          "right"
+         ]
+        }
+       },
+       {
+        "key": "width",
+        "label": "Width",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true,
+        "if": {
+         "path": "design.list.gradient_overlay.type",
+         "op": "set"
+        },
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "units": [
+         "px",
+         "em",
+         "rem",
+         "custom"
+        ],
+        "default_unit": "px"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "logo",
+    "label": "Logo",
+    "type": "section",
+    "children": [
+     {
+      "key": "height",
+      "label": "Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 150,
+      "step": 1,
+      "units": [
+       "px",
+       "em",
+       "rem",
+       "custom"
+      ],
+      "default_unit": "px"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "between_logos",
+      "label": "Between Logos",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px",
+       "em",
+       "rem",
+       "custom"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "container",
+      "label": "Container",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_margin_y"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "setting": {
+    "logos": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   }
+  },
+  "design": {
+   "list": {
+    "type": "animated",
+    "gradient_overlay": {
+     "type": "both",
+     "color": "#FFFFFFFF",
+     "width": {
+      "@base": "30px"
+     }
+    },
+    "animation": {
+     "animation_type": "stop-on-hover",
+     "animation_duration": "60s",
+     "direction": "to-left"
+    }
+   },
+   "logo": {
+    "height": {
+     "@base": "40px"
+    }
+   },
+   "spacing": {
+    "between_logos": {
+     "@base": "60px"
+    }
+   }
+  }
+ }
+}

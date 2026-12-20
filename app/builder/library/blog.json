@@ -1,0 +1,398 @@
+[
+ {
+  "id": "blog-grid",
+  "title": "Latest posts grid",
+  "category": "Blog",
+  "description": "The three newest posts as cards, under a heading with a link to the blog.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": {
+       "@base": "48px",
+       "@phone_portrait": "32px"
+      },
+      "_label": "Latest posts"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "direction": {
+         "@base": "row",
+         "@phone_landscape": "column"
+        },
+        "align_items": {
+         "@base": "flex-end",
+         "@phone_landscape": "flex-start"
+        },
+        "gap": "20px",
+        "wrap": "wrap",
+        "justify": "space-between",
+        "width": "100%",
+        "_label": "Heading row"
+       },
+       "children": [
+        {
+         "type": "div",
+         "props": {
+          "gap": "16px",
+          "max_width": "560px",
+          "_label": "Heading"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "From the blog",
+            "_classes": [
+             "hw-text-eyebrow"
+            ],
+            "_label": "Eyebrow"
+           },
+           "children": [],
+           "id": "e4"
+          },
+          {
+           "type": "heading",
+           "props": {
+            "text": "Latest articles",
+            "tag": "h2",
+            "text_wrap": "balance"
+           },
+           "children": [],
+           "id": "e5"
+          }
+         ],
+         "id": "e3"
+        },
+        {
+         "type": "button",
+         "props": {
+          "text": "All articles",
+          "link": {
+           "type": "url",
+           "url": "/blog"
+          },
+          "style": "outline",
+          "icon": {
+           "name": "lucide:arrow-right",
+           "svg": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>",
+           "kind": "stroke"
+          }
+         },
+         "children": [],
+         "id": "e6"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "post_loop",
+       "props": {
+        "count": 3,
+        "show_reading_time": true,
+        "show_author": false
+       },
+       "children": [],
+       "id": "e7"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "blog-list",
+  "title": "Post list",
+  "category": "Blog",
+  "description": "Posts in a single column with a small image beside each, and numbered pages.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": {
+       "@base": "48px",
+       "@phone_portrait": "32px"
+      },
+      "background": {
+       "type": "color",
+       "color": "var(--hw-color-alternate)"
+      },
+      "_label": "Post list"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "gap": "16px",
+        "max_width": "640px",
+        "align_items": "center",
+        "text_align": "center",
+        "align_self": "center",
+        "_label": "Heading"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": "Journal",
+          "_classes": [
+           "hw-text-eyebrow"
+          ],
+          "_label": "Eyebrow"
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "heading",
+         "props": {
+          "text": "Notes on running a small business",
+          "tag": "h2",
+          "text_wrap": "balance"
+         },
+         "children": [],
+         "id": "e4"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "div",
+       "props": {
+        "max_width": "920px",
+        "align_self": "center",
+        "width": "100%",
+        "align_items": "stretch",
+        "_label": "Posts"
+       },
+       "children": [
+        {
+         "type": "post_loop",
+         "props": {
+          "layout": "list",
+          "columns": {
+           "@base": 1
+          },
+          "count": 5,
+          "pagination": "numbers",
+          "list_image_width": {
+           "@base": "34%",
+           "@phone_landscape": "100%"
+          },
+          "show_button": true,
+          "button_text": "Read article",
+          "show_reading_time": true,
+          "loop_gap": "24px",
+          "card_padding": {
+           "top": "24px",
+           "right": "28px",
+           "bottom": "24px",
+           "left": "28px"
+          },
+          "image_ratio": "3 / 2",
+          "title_typography": {
+           "size": "23px",
+           "weight": "700",
+           "line_height": "1.3"
+          }
+         },
+         "children": [],
+         "id": "e6"
+        }
+       ],
+       "id": "e5"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "blog-featured",
+  "title": "Featured post with list",
+  "category": "Blog",
+  "description": "The newest post large on the left, the next four as a compact list on the right.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": "32px",
+      "_label": "Featured posts"
+     },
+     "children": [
+      {
+       "type": "heading",
+       "props": {
+        "text": "Latest news",
+        "tag": "h2"
+       },
+       "children": [],
+       "id": "e2"
+      },
+      {
+       "type": "columns",
+       "props": {
+        "gap": {
+         "@base": "48px",
+         "@tablet_landscape": "32px"
+        }
+       },
+       "children": [
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "58%",
+           "@tablet_portrait": "100%"
+          },
+          "_label": "Featured"
+         },
+         "children": [
+          {
+           "type": "post_loop",
+           "props": {
+            "count": 1,
+            "columns": {
+             "@base": 1
+            },
+            "image_ratio": "16 / 9",
+            "show_button": true,
+            "button_text": "Read the story",
+            "show_reading_time": true,
+            "card_padding": {
+             "top": "28px",
+             "right": "32px",
+             "bottom": "32px",
+             "left": "32px"
+            },
+            "title_tag": "h2",
+            "title_typography": {
+             "@base": {
+              "size": "32px",
+              "weight": "800",
+              "line_height": "1.2",
+              "letter_spacing": "-0.02em"
+             },
+             "@phone_portrait": {
+              "size": "24px"
+             }
+            },
+            "excerpt_typography": {
+             "size": "17px",
+             "line_height": "1.6"
+            }
+           },
+           "children": [],
+           "id": "e5"
+          }
+         ],
+         "id": "e4"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "42%",
+           "@tablet_portrait": "100%"
+          },
+          "gap": "8px",
+          "_label": "More"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "More stories",
+            "typography": {
+             "size": "13px",
+             "weight": "700",
+             "transform": "uppercase",
+             "letter_spacing": "0.1em",
+             "color": "var(--hw-color-muted)"
+            }
+           },
+           "children": [],
+           "id": "e7"
+          },
+          {
+           "type": "post_loop",
+           "props": {
+            "offset": 1,
+            "count": 4,
+            "layout": "list",
+            "columns": {
+             "@base": 1
+            },
+            "list_image_width": "112px",
+            "image_ratio": "1 / 1",
+            "show_excerpt": false,
+            "show_tags": false,
+            "show_author": false,
+            "loop_gap": "0px",
+            "card_background": {
+             "type": "color",
+             "color": "transparent"
+            },
+            "card_border": {
+             "bottom": "1px",
+             "style": "solid",
+             "color": "var(--hw-color-border)"
+            },
+            "card_radius": {
+             "tl": "0",
+             "tr": "0",
+             "br": "0",
+             "bl": "0"
+            },
+            "card_hover": "",
+            "card_shadow:hover": [],
+            "card_padding": {
+             "top": "18px",
+             "right": "0",
+             "bottom": "18px",
+             "left": "18px"
+            },
+            "image_radius": {
+             "tl": "10px",
+             "tr": "10px",
+             "br": "10px",
+             "bl": "10px"
+            },
+            "title_typography": {
+             "size": "17px",
+             "weight": "700",
+             "line_height": "1.35"
+            }
+           },
+           "children": [],
+           "id": "e8"
+          }
+         ],
+         "id": "e6"
+        }
+       ],
+       "id": "e3"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ }
+]

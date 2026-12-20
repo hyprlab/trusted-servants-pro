@@ -1,0 +1,160 @@
+{% set ct = design.container %}
+{% set ac = design.accent %}
+{% set ty = design.typography %}
+{% set sp = design.spacing %}
+{% set nu = design.price.nudge %}
+{% set fi = design.features.icons %}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(sp.wrapper) }}
+{{ macros.backgroundColor(ct.background) }}
+{{ macros.spacing_padding_all(ct.padding) }}
+{{ macros.borders(ct.borders) }}
+width: {{ unit(ct.width) }};
+{% if content.content.accent %}
+--hw-pt-featured-color: {{ color(ac.color) }};
+{% endif %}
+{% if ct.content_alignment == 'left' %}
+--hw-pt-text-align: left;
+--hw-pt-align-items: flex-start;
+{% elif ct.content_alignment == 'right' %}
+--hw-pt-text-align: right;
+--hw-pt-align-items: flex-end;
+{% elif ct.content_alignment == 'center' %}
+--hw-pt-text-align: center;
+--hw-pt-align-items: center;
+{% endif %}
+}
+{% if unit(ac.border_width) %}
+%%SELECTOR%% .hw-pricing-table__accent-label {
+--hw-pt-translate-y: calc(-50% - {{ unit(ac.border_width) }} / 2);
+transform: translate(-50%, var(--hw-pt-translate-y));
+}
+{% endif %}
+%%SELECTOR%% .hw-pricing-table__accent-label {
+background-color: {{ color(ac.color) }};
+{{ macros.border_radius(ac.label_radius) }}
+{{ macros.spacing_padding_all(ac.padding) }}
+}
+%%SELECTOR%% .hw-pricing-table__accent-label span {
+{{ macros.typography(ac.typography) }}
+}
+%%SELECTOR%%.hw-pricing-table--featured {
+border-color: {{ color(ac.color) }};
+border-width: {{ unit(ac.border_width) }};
+}
+%%SELECTOR%% .hw-pricing-table__icon svg {
+color: {{ color(design.icon.color) }};
+width: {{ unit(design.icon.size) }};
+height: {{ unit(design.icon.size) }};
+}
+%%SELECTOR%% .hw-pricing-table__icon {
+margin-bottom: {{ unit(sp.after_icon) }};
+}
+%%SELECTOR%% .hw-pricing-table__title {
+margin-bottom: {{ unit(sp.after_title) }};
+{{ macros.typography(ty.title) }}
+}
+%%SELECTOR%% .hw-pricing-table__price-area {
+margin-bottom: {{ unit(sp.after_price_area) }};
+{% if design.price.position == 'after-features' %}
+order: 45;
+{% endif %}
+}
+%%SELECTOR%% .hw-pricing-table__before-price {
+margin-bottom: {{ unit(sp.price_area.before_amount) }};
+{{ macros.typography(ty.price.before_price) }}
+}
+%%SELECTOR%% .hw-pricing-table__amount-and-period {
+{% if design.price.amount.period_position == 'horizontal' %}
+flex-direction: row;
+align-items: center;
+{% endif %}
+gap: {{ unit(sp.price_area.amount_period) }};
+}
+%%SELECTOR%% .hw-pricing-table__amount {
+{% if design.price.amount.currency_position == 'append' %}
+flex-direction: row-reverse;
+{% endif %}
+}
+%%SELECTOR%% .hw-pricing-table__currency {
+{{ macros.typography(ty.price.currency) }}
+{% if unit(nu.currency_x) or unit(nu.currency_y) %}
+transform: translate({{ unit(nu.currency_x) or '0px' }},{{ unit(nu.currency_y) or '0px' }});
+{% endif %}
+}
+%%SELECTOR%% .hw-pricing-table__number-main {
+{{ macros.typography(ty.price.price) }}
+}
+%%SELECTOR%% .hw-pricing-table__number-fractional {
+{{ macros.typography(ty.price.fractional_part) }}
+{% if unit(nu.fraction_x) or unit(nu.fraction_y) %}
+transform: translate({{ unit(nu.fraction_x) or '0px' }},{{ unit(nu.fraction_y) or '-50%' }});
+{% endif %}
+}
+%%SELECTOR%% .hw-pricing-table__period {
+{{ macros.typography(ty.price.period) }}
+{% if unit(nu.period_x) or unit(nu.period_y) %}
+transform: translate({{ unit(nu.period_x) or '0px' }},{{ unit(nu.period_y) or '0px' }});
+{% endif %}
+}
+%%SELECTOR%% .hw-pricing-table__badge {
+margin-top: {{ unit(sp.price_area.before_badge) }};
+{{ macros.spacing_padding_all(design.price.badge.padding) }}
+{{ macros.backgroundColor(design.price.badge.color) }}
+{{ macros.border_radius(design.price.badge.border_radius) }}
+}
+%%SELECTOR%% .hw-pricing-table__badge span {
+{{ macros.typography(design.price.badge.typography) }}
+}
+%%SELECTOR%% .hw-pricing-table__description {
+margin-bottom: {{ unit(sp.after_description) }};
+{{ macros.typography(ty.description) }}
+}
+%%SELECTOR%% .hw-pricing-table__features {
+margin-bottom: {{ unit(sp.after_features) }};
+{% if design.features.force_left_alignment %}
+align-items: flex-start;
+{% elif ct.content_alignment == 'right' %}
+align-items: flex-end;
+{% elif ct.content_alignment == 'left' %}
+align-items: flex-start;
+{% elif ct.content_alignment == 'center' %}
+align-items: center;
+{% endif %}
+}
+%%SELECTOR%% .hw-pricing-table__features-item {
+margin-bottom: {{ unit(design.features.space_between_items) }};
+}
+%%SELECTOR%% .hw-pricing-table__features-text {
+margin-left: {{ unit(design.features.text_indent) }};
+{{ macros.typography(ty.features) }}
+}
+%%SELECTOR%% .hw-pricing-table__features-icon {
+font-size: {{ unit(fi.icon_size) }};
+{% if unit(fi.nudge.icon_x_nudge) or unit(fi.nudge.icon_y_nudge) %}
+transform: translate({{ unit(fi.nudge.icon_x_nudge) or '0px' }},{{ unit(fi.nudge.icon_y_nudge) or '0px' }});
+{% endif %}
+}
+{% if fi.background %}
+%%SELECTOR%% .hw-pricing-table__features-icon {
+padding: {{ unit(fi.padding) or '5px' }};
+border-radius: {{ unit(fi.radius) or '4px' }};
+}
+{% endif %}
+%%SELECTOR%% .hw-pricing-table__features-item--included .hw-pricing-table__features-icon {
+{% if fi.background %}
+background-color: {{ color(fi.included_color) }};
+color: {{ color(fi.included_icon) or '#fff' }};
+{% else %}
+color: {{ color(fi.included_color) }};
+{% endif %}
+}
+%%SELECTOR%% .hw-pricing-table__features-item--not-included .hw-pricing-table__features-icon {
+{% if fi.background %}
+background-color: {{ color(fi.excluded_color) }};
+color: {{ color(fi.excluded_icon) or '#fff' }};
+{% else %}
+color: {{ color(fi.excluded_color) }};
+{% endif %}
+}
+{{ macros.atomV1ButtonCss(design.button, 'hw-pricing-table__cta-button', '%%SELECTOR%%', breakpoint) }}

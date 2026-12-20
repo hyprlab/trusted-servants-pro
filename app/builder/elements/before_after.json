@@ -1,0 +1,214 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "before",
+      "label": "Before",
+      "type": "media",
+      "layout": "vertical",
+      "dynamic": "image_url"
+     },
+     {
+      "key": "after",
+      "label": "After",
+      "type": "media",
+      "layout": "vertical",
+      "dynamic": "image_url"
+     },
+     {
+      "key": "labels",
+      "label": "Labels",
+      "type": "section",
+      "ui": "popout",
+      "layout": "vertical",
+      "children": [
+       {
+        "key": "before",
+        "label": "Before",
+        "type": "text",
+        "layout": "vertical",
+        "dynamic": "string"
+       },
+       {
+        "key": "after",
+        "label": "After",
+        "type": "text",
+        "layout": "vertical",
+        "dynamic": "string"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "settings",
+    "label": "Settings",
+    "type": "section",
+    "children": [
+     {
+      "key": "initial_position",
+      "label": "Initial Position",
+      "type": "number",
+      "layout": "inline",
+      "min": 0,
+      "max": 1,
+      "step": 0.1
+     },
+     {
+      "key": "start_on_hover",
+      "label": "Start On Hover",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "auto_animation",
+      "label": "Auto Animation",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "animation_speed",
+      "label": "Animation Speed",
+      "type": "number",
+      "layout": "inline",
+      "if": {
+       "path": "design.settings.auto_animation",
+       "op": "set"
+      },
+      "min": 1,
+      "max": 10,
+      "step": 1
+     },
+     {
+      "key": "vertical_mode",
+      "label": "Vertical Mode",
+      "type": "toggle",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "separator",
+    "label": "Separator",
+    "type": "section",
+    "ui": "popout",
+    "layout": "inline",
+    "children": [
+     {
+      "key": "hide",
+      "label": "Hide",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "color",
+      "label": "Color",
+      "type": "color",
+      "layout": "inline",
+      "if": {
+       "path": "design.separator.hide",
+       "op": "unset"
+      }
+     },
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "if": {
+       "path": "design.separator.hide",
+       "op": "unset"
+      },
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     }
+    ]
+   },
+   {
+    "key": "labels",
+    "label": "Labels",
+    "type": "section",
+    "ui": "popout",
+    "layout": "inline",
+    "children": [
+     {
+      "key": "hide",
+      "label": "Hide",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "position",
+      "label": "Position",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "if": {
+       "path": "design.labels.hide",
+       "op": "unset"
+      },
+      "options": [
+       {
+        "value": "start",
+        "label": "Start"
+       },
+       {
+        "value": "center",
+        "label": "Center"
+       },
+       {
+        "value": "end",
+        "label": "End"
+       }
+      ]
+     },
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline",
+      "if": {
+       "path": "design.labels.hide",
+       "op": "unset"
+      }
+     },
+     {
+      "key": "typography",
+      "label": "Typography",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography"
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_padding_all"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {}
+}

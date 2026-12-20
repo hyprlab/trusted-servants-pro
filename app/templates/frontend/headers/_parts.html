@@ -1,0 +1,211 @@
+{# The site header's parts, for each header layout ("variant"): Classic
+   (classic.html), Recovery Blue (recovery-blue.html) and Themed
+   (themed.html, the other themes'). The three header templates draw
+   themselves from these, and so do the page builder's header elements
+   (app/builder/elements/site_parts.py), so a header made in the builder
+   from the theme's parts looks exactly as the theme's does.
+
+   Import with context: they read site, nav_items, frontend_title and
+   current_user. `inner` is the HTML that goes inside. header_variant()
+   names the layout of a header template. #}
+
+{% macro header_variant(partial) -%}
+{{ 'recovery' if partial == 'frontend/headers/recovery-blue.html' else ('themed' if partial == 'frontend/headers/themed.html' else 'classic') }}
+{%- endmacro %}
+
+{% macro _row_style(variant) -%}
+{%- set _full = site and site.frontend_header_width_mode == 'full' -%}
+{%- set _dflt = 1240 if variant == 'themed' else 1160 -%}
+{%- set _max = width_px(site, site.frontend_header_width_mode if site else 'boxed', (site.frontend_header_max_width if site else _dflt) or _dflt) -%}
+{%- set _pct = (site.frontend_header_padding_pct if site else 5) or 0 -%}
+{%- set _h = header_height(variant) -%}
+{%- if _full %}style="padding-left: {{ _pct }}%; padding-right: {{ _pct }}%; min-height: {{ _h }}px;"{% else %}style="max-width: {{ _max }}px; min-height: {{ _h }}px;"{% endif -%}
+{%- endmacro %}
+
+{% macro header_height(variant) -%}
+{%- set _dflt = 76 if variant == 'themed' else 72 -%}
+{{ (site.frontend_header_height if site else _dflt) or _dflt }}
+{%- endmacro %}
+
+{# The <header> itself: sticky, holds everything else. #}
+{% macro header_shell(variant, inner) -%}
+{%- set _full = site and site.frontend_header_width_mode == 'full' -%}
+{%- if variant == 'recovery' -%}
+<header class="fe-header-recovery" id="fe-header"
+        style="--fe-header-h: {{ header_height(variant) }}px;">{{ inner }}</header>
+{%- elif variant == 'themed' -%}
+<header class="fe-header-themed{% if _full %} fe-header-themed-full{% endif %}" id="fe-header"
+        style="--fe-header-h: {{ header_height(variant) }}px;">{{ inner }}</header>
+{%- else -%}
+<header class="fe-header{% if _full %} fe-header-full{% endif %}" id="fe-header"
+        style="--fe-header-h: {{ header_height(variant) }}px;">{{ inner }}</header>
+{%- endif -%}
+{%- endmacro %}
+
+{# The main row: logo, menu and menu button, at the header's width. #}
+{% macro header_row(variant, inner) -%}
+{%- set _full = site and site.frontend_header_width_mode == 'full' -%}
+{%- if variant == 'recovery' -%}
+<div class="fe-recovery-main">
+    <div class="fe-recovery-main-inner{% if not _full %} fe-container{% endif %}"
+         {{ _row_style(variant) }}>{{ inner }}</div>
+  </div>
+{%- elif variant == 'themed' -%}
+<div class="fe-header-themed-inner{% if not _full %} fe-container{% endif %}"
+       {{ _row_style(variant) }}>{{ inner }}</div>
+{%- else -%}
+<div class="fe-header-inner{% if not _full %} fe-container{% endif %}"
+       {{ _row_style(variant) }}>{{ inner }}</div>
+{%- endif -%}
+{%- endmacro %}
+
+{# The logo, or the site's name, linking home. #}
+{% macro header_logo(variant) -%}
+{#- TSP demo overlay: home_url falls back to url_for when unset (non-demo) -#}
+{%- set _fe_logo = site and site.frontend_logo_filename -%}
+{%- set _fe_logo_w = (site.frontend_logo_width if site else 40) or 40 -%}
+{%- if variant == 'recovery' -%}
+<a class="fe-recovery-brand" href="{{ home_url or url_for('frontend.index') }}">
+        {% if _fe_logo %}
+        <img src="{{ url_for('public.site_frontend_logo') }}" alt="{{ frontend_title }}"
+             class="fe-recovery-logo" style="width: {{ _fe_logo_w }}px; height: auto;">
+        {% else %}
+        <img src="{{ url_for('static', filename='img/recovery-blue/logo.svg') }}"
+             alt="{{ frontend_title }}"
+             class="fe-recovery-logo fe-recovery-logo-default">
+        {% endif %}
+      </a>
+{%- elif variant == 'themed' -%}
+<a class="fe-th-brand" href="{{ home_url or url_for('frontend.index') }}">
+      {% if _fe_logo %}
+      <img src="{{ url_for('public.site_frontend_logo') }}" alt="{{ frontend_title }}"
+           class="fe-th-logo" style="width: {{ _fe_logo_w }}px; height: auto;">
+      {% else %}
+      <span class="fe-th-brand-name">{{ frontend_title }}</span>
+      {% endif %}
+    </a>
+{%- else -%}
+<a class="fe-brand" href="{{ home_url or url_for('frontend.index') }}">
+      {% if _fe_logo %}
+      <img src="{{ url_for('public.site_frontend_logo') }}" alt="{{ frontend_title }}"
+           class="fe-brand-logo" style="width: {{ _fe_logo_w }}px; height: auto;">
+      {% else %}
+      <span class="fe-brand-name">{{ frontend_title }}</span>
+      {% endif %}
+    </a>
+{%- endif -%}
+{%- endmacro %}
+
+{# The Header screen's menu (nav_items), with the mega menu wiring
+   (data-megamenu, .fe-megaparent). The fixed links show only while the
+   menu has no items. #}
+{% macro header_menu(variant) -%}
+{%- if variant == 'recovery' -%}
+<nav class="fe-recovery-nav" aria-label="Primary">
+        {% if nav_items %}
+          {% for ni in nav_items %}
+            {% set _has_mm = ni.shows_megamenu %}
+            {% set _href = ni.url or url_for('frontend.submission_form') if ni.form_trigger == 'submission' else (ni.url or '#') %}
+            {% set _tgt = ' target="_blank" rel="noopener"' if ni.open_in_new_tab else '' %}
+            {%- set _ft = ' data-fe-form-trigger="' ~ ni.form_trigger ~ '"' if ni.form_trigger else '' -%}
+            {% if ni.style == 'two-line' %}
+              <a href="{{ _href|safe_url }}"{{ _tgt|safe }}{{ _ft|safe }} class="fe-recovery-nav-link fe-recovery-nav-newcomer{% if _has_mm %} fe-megaparent{% endif %}"
+                 {% if _has_mm %}data-megamenu="{{ ni.id }}"{% endif %}>
+                <span class="fe-recovery-nav-newcomer-lead">{{ ni.line1 or '' }}</span>
+                <span class="fe-recovery-nav-newcomer-cta">{{ ni.line2 or '' }}{% if _has_mm %}<span class="fe-nav-caret">{{ icon('chevron-down') }}</span>{% endif %}</span>
+              </a>
+            {% elif ni.style == 'button' %}
+              <a href="{{ _href|safe_url }}"{{ _tgt|safe }}{{ _ft|safe }} class="fe-recovery-nav-link fe-recovery-nav-cta{% if _has_mm %} fe-megaparent{% endif %}"
+                 {% if _has_mm %}data-megamenu="{{ ni.id }}"{% endif %}>{{ ni.label or '' }}{% if _has_mm %}<span class="fe-nav-caret">{{ icon('chevron-down') }}</span>{% endif %}</a>
+            {% elif ni.style == 'button-rounded' %}
+              <a href="{{ _href|safe_url }}"{{ _tgt|safe }}{{ _ft|safe }} class="fe-recovery-nav-link fe-recovery-nav-btn-rounded{% if _has_mm %} fe-megaparent{% endif %}"
+                 {% if _has_mm %}data-megamenu="{{ ni.id }}"{% endif %}>{{ ni.label or '' }}{% if _has_mm %}<span class="fe-nav-caret">{{ icon('chevron-down') }}</span>{% endif %}</a>
+            {% else %}
+              <a href="{{ _href|safe_url }}"{{ _tgt|safe }}{{ _ft|safe }} class="fe-recovery-nav-link{% if _has_mm %} fe-megaparent{% endif %}"
+                 {% if _has_mm %}data-megamenu="{{ ni.id }}"{% endif %}>{{ ni.label or '' }}{% if _has_mm %}<span class="fe-nav-caret">{{ icon('chevron-down') }}</span>{% endif %}</a>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          {# Fallback: preserve the original links if no nav items configured yet #}
+          <a href="#meetings" class="fe-recovery-nav-link">Meetings</a>
+          <a href="#about" class="fe-recovery-nav-link">About</a>
+          <a href="#contact" class="fe-recovery-nav-link">Help</a>
+          {% if current_user.is_authenticated %}
+          <a href="{{ url_for('main.index') }}" class="fe-recovery-nav-link fe-recovery-nav-portal">Dashboard</a>
+          {% else %}
+          <a href="{{ url_for('auth.login') }}" class="fe-recovery-nav-link fe-recovery-nav-portal">Sign in</a>
+          {% endif %}
+        {% endif %}
+      </nav>
+{%- elif variant == 'themed' -%}
+<nav class="fe-th-nav" aria-label="Primary">
+      {% if nav_items %}
+        {% for ni in nav_items %}
+          {% set _has_mm = ni.shows_megamenu %}
+          {% set _href = ni.url or url_for('frontend.submission_form') if ni.form_trigger == 'submission' else (ni.url or '#') %}
+          {% set _tgt = ' target="_blank" rel="noopener"' if ni.open_in_new_tab else '' %}
+          {%- set _ft = ' data-fe-form-trigger="' ~ ni.form_trigger ~ '"' if ni.form_trigger else '' -%}
+          {% if ni.style == 'button' or ni.style == 'button-rounded' %}
+            <a href="{{ _href|safe_url }}"{{ _tgt|safe }}{{ _ft|safe }} class="fe-th-nav-link fe-th-nav-cta{% if _has_mm %} fe-megaparent{% endif %}"
+               {% if _has_mm %}data-megamenu="{{ ni.id }}"{% endif %}>{{ ni.label or '' }}{% if _has_mm %}<span class="fe-nav-caret">{{ icon('chevron-down') }}</span>{% endif %}</a>
+          {% elif ni.style == 'two-line' %}
+            <a href="{{ _href|safe_url }}"{{ _tgt|safe }}{{ _ft|safe }} class="fe-th-nav-link fe-th-nav-twoline{% if _has_mm %} fe-megaparent{% endif %}"
+               {% if _has_mm %}data-megamenu="{{ ni.id }}"{% endif %}>
+              <span class="fe-th-nav-twoline-lead">{{ ni.line1 or '' }}</span>
+              <span class="fe-th-nav-twoline-cta">{{ ni.line2 or '' }}{% if _has_mm %}<span class="fe-nav-caret">{{ icon('chevron-down') }}</span>{% endif %}</span>
+            </a>
+          {% else %}
+            <a href="{{ _href|safe_url }}"{{ _tgt|safe }}{{ _ft|safe }} class="fe-th-nav-link{% if _has_mm %} fe-megaparent{% endif %}"
+               {% if _has_mm %}data-megamenu="{{ ni.id }}"{% endif %}>{{ ni.label or '' }}{% if _has_mm %}<span class="fe-nav-caret">{{ icon('chevron-down') }}</span>{% endif %}</a>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+        <a href="{{ url_for('frontend.index') }}#meetings" class="fe-th-nav-link">Meetings</a>
+        <a href="{{ url_for('frontend.index') }}#about" class="fe-th-nav-link">About</a>
+        <a href="{{ url_for('frontend.index') }}#contact" class="fe-th-nav-link">Help</a>
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('main.index') }}" class="fe-th-nav-link fe-th-nav-cta">Dashboard</a>
+        {% else %}
+        <a href="{{ url_for('auth.login') }}" class="fe-th-nav-link fe-th-nav-cta">Sign in</a>
+        {% endif %}
+      {% endif %}
+    </nav>
+{%- else -%}
+<nav class="fe-nav" aria-label="Primary">
+      {% if nav_items %}
+        {% for ni in nav_items %}
+          {% set _has_mm = ni.shows_megamenu %}
+          {% set _href = ni.url or url_for('frontend.submission_form') if ni.form_trigger == 'submission' else (ni.url or '#') %}
+          {% set _tgt = ' target="_blank" rel="noopener"' if ni.open_in_new_tab else '' %}
+          {%- set _ft = ' data-fe-form-trigger="' ~ ni.form_trigger ~ '"' if ni.form_trigger else '' -%}
+          {% set _cls = 'fe-nav-cta' if ni.style in ('button', 'button-rounded') else ('fe-nav-twoline' if ni.style == 'two-line' else '') %}
+          <a href="{{ _href|safe_url }}"{{ _tgt|safe }}{{ _ft|safe }}
+             class="{{ _cls }}{% if _has_mm %} fe-megaparent{% endif %}"
+             {% if _has_mm %}data-megamenu="{{ ni.id }}"{% endif %}>
+            {%- if ni.style == 'two-line' -%}
+              <span class="fe-nav-twoline-lead">{{ ni.line1 or '' }}</span><span>{{ ni.line2 or '' }}</span>
+            {%- else -%}{{ ni.label or '' }}{%- endif -%}
+            {%- if _has_mm %}<span class="fe-nav-caret">{{ icon('chevron-down') }}</span>{% endif -%}
+          </a>
+        {% endfor %}
+      {% else %}
+      <a href="{{ url_for('frontend.index') }}#meetings">Meetings</a>
+      <a href="{{ url_for('frontend.index') }}#about">About</a>
+      <a href="{{ url_for('frontend.index') }}#contact">Help</a>
+      {% if current_user.is_authenticated %}
+      <a href="{{ url_for('main.index') }}" class="fe-nav-cta">Dashboard</a>
+      {% else %}
+      <a href="{{ url_for('auth.login') }}" class="fe-nav-cta">Sign in</a>
+      {% endif %}
+      {% endif %}
+    </nav>
+{%- endif -%}
+{%- endmacro %}
+
+{# The menu button: opens the menu on phones (frontend/base.html). #}
+{% macro header_menu_button(variant) -%}
+{%- set _cls = 'fe-recovery-menu-btn' if variant == 'recovery' else ('fe-th-menu-btn' if variant == 'themed' else 'fe-menu-btn') -%}
+<button type="button" class="{{ _cls }}" id="fe-menu-btn" aria-label="Toggle menu">
+        <span></span><span></span>
+      </button>
+{%- endmacro %}

@@ -9,7 +9,7 @@
         consumer routes each value through ``app.dynbg.normalize*``
         / ``normalize_color`` server-side to clamp tampered values.
      2. A button that opens the global dynbg modal (rendered once in
-        base.html). The modal reads the trigger's current values,
+        base/_dynbg_picker_modal.html). The modal reads the trigger's current values,
         lets the admin pick a different background / overlay / paint
         a custom palette, and writes the chosen values back to the
         hidden inputs on Save.
@@ -126,7 +126,7 @@
           {%- set _mb = _cfg.modes[_mode] -%}
           {%- set _mbits = [] -%}
           {%- if _mb.randomize_colors -%}{%- set _ = _mbits.append('random colors') -%}
-          {%- elif _mb.colors|length -%}{%- set _ = _mbits.append(_mb.colors|length ~ (' color' if _mb.colors|length == 1 else ' colors')) -%}{%- endif -%}
+          {%- elif _mb.colors|select|list|length -%}{%- set _n = _mb.colors|select|list|length -%}{%- set _ = _mbits.append(_n ~ (' color' if _n == 1 else ' colors')) -%}{%- endif -%}
           {%- if _mb.randomize_positions -%}{%- set _ = _mbits.append('random positions') -%}{%- endif -%}
           {%- if _mb.overlay -%}
             {%- set _ov_entry = dynbg_overlays() | selectattr('key', 'equalto', _mb.overlay) | list | first -%}
@@ -136,7 +136,7 @@
              block's REAL keys (see dynbg.normalize_mode) — an earlier
              `_mb.intensity` was a key that no longer exists, so every
              trigger on every page printed a bare "% intensity" with no
-             number. The JS painter in app.js (paintTrigger) builds the
+             number. The JS painter in admin/dynbg-modal.js (paintTrigger) builds the
              same line; keep the two in step. #}
           {%- if _mb.sat != 100 -%}{%- set _ = _mbits.append(_mb.sat ~ '% sat') -%}{%- endif -%}
           {%- if _mb.bright != 100 -%}{%- set _ = _mbits.append(_mb.bright ~ '% bright') -%}{%- endif -%}

@@ -102,12 +102,14 @@ markers and is a **no-op on a normal install**, so they're safe and easy to spot
 
 | File | Edit | Why it's harmless on `main` |
 |------|------|-----------------------------|
-| `app/__init__.py` | 4 blocks behind `if demo_mode` (engine config, install/register, seed + analytics-refresh call, skip backups) | All gated on `TSP_DEMO_MODE`; off by default |
+| `app/__init__.py` | one block: `demo.install()` and the product pages, before the request gates | Behind `demo.enabled()` (`TSP_DEMO_MODE`); off by default |
+| `pyproject.toml` | the overlay's files in the ruff and check-code exceptions | the overlay predates the checks |
+| `app/setup/config.py` | one block: `demo.configure()`, before `db.init_app` | same |
+| `app/setup/startup.py` | the seed and analytics refresh (`demo.seed()`), no snapshots, no backup scheduler | same |
 | `app/templates/base.html` | `{% include 'product/_demo_banner.html' ignore missing %}` | `ignore missing` → renders nothing without the partial |
 | `app/templates/frontend/base.html` | same include | same |
-| `app/templates/frontend/headers/classic.html` | `href="{{ home_url or url_for('frontend.index') }}"` | `home_url` is unset off-demo → falls back to `url_for` |
-| `app/templates/frontend/headers/recovery-blue.html` | same | same |
-| `app/static/css/frontend.css` | appended `.fe-pp .fe-hero` full-bleed rule (+ `overflow-x: clip`) so page-builder heroes span full width | Additive rule at EOF; only affects page-builder hero blocks. When `main` appends rules at the end too, the merge conflicts there: keep both, with the overlay block last |
+| `app/templates/frontend/headers/_parts.html` | `href="{{ home_url or url_for('frontend.index') }}"` on the three logos (`header_logo`) | `home_url` is unset off-demo → falls back to `url_for` |
+| `app/static/css/frontend/page-blocks.css` | appended `.fe-pp .fe-hero` full-bleed rule (+ `overflow-x: clip`) so page-builder heroes span full width | Additive rule at EOF; only affects page-builder hero blocks. When `main` appends rules at the end too, the merge conflicts there: keep both, with the overlay block last |
 
 ## The bugfix
 

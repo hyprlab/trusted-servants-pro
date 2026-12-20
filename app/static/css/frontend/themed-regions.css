@@ -1,0 +1,191 @@
+/* ========================================================================
+   THEMED REGIONS — shared structure for the alternate themes
+   (modern-dark, cyberpunk, sanctuary, terminal).
+   This block carries only LAYOUT + behaviour (sticky, responsive, the
+   hamburger → dropdown, the mega-menu grid). Each theme's *skin* (colours,
+   glass, glow, type) lives in static/css/themes/<key>/ scoped to
+   body[data-fe-theme="<key>"]. Colours here resolve through the design
+   tokens so an unskinned themed header still renders legibly.
+   ======================================================================== */
+.fe-header-themed {
+  position: sticky; top: 0; z-index: 40; width: 100%;
+  background: var(--fe-color-surface, #fff);
+  border-bottom: 1px solid var(--fe-color-border, #e2e8f0);
+  transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              background 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+.fe-header-themed.fe-header-hidden { transform: translateY(-100%); }
+.fe-header-themed-inner {
+  display: flex; align-items: center; gap: 24px;
+  margin: 0 auto; width: 100%;
+}
+.fe-th-brand { display: inline-flex; align-items: center; gap: 10px;
+  text-decoration: none; color: var(--fe-color-text, #0f172a);
+  margin-right: auto; flex: 0 0 auto; }
+.fe-th-logo { display: block; }
+.fe-th-brand-name { font-family: var(--fe-font-heading);
+  font-weight: 700; font-size: 1.35rem; letter-spacing: -0.01em;
+  color: inherit; }
+.fe-th-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.fe-th-nav-link {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 9px 14px; border-radius: 10px;
+  font-size: 0.975rem; font-weight: 600; text-decoration: none;
+  color: var(--fe-color-nav-link, #0f172a);
+  transition: color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+.fe-th-nav-link:hover, .fe-th-nav-link.mega-active {
+  color: var(--fe-color-nav-link-hover, var(--fe-color-brand));
+  text-decoration: none;
+}
+/* Dark mode: themed-header nav links default to the dark-mode text colour so
+   they don't render dark-on-dark — the --fe-color-nav-link token is tuned for
+   the theme's LIGHT header. The :not(.fe-th-nav-cta) guard preserves the CTA
+   pill's own colour; per-theme CSS can still override. */
+html[data-theme="dark"] .fe-th-nav-link:not(.fe-th-nav-cta) { color: var(--fe-dm-text, #e2e8f0); }
+.fe-th-nav-link .fe-nav-caret { display: inline-flex; transition: transform 160ms ease; }
+.fe-th-nav-link .fe-nav-caret .icon { width: 16px; height: 16px; }
+.fe-th-nav-link.mega-active .fe-nav-caret { transform: rotate(180deg); }
+.fe-th-nav-twoline { flex-direction: column; align-items: flex-start;
+  line-height: 1.1; gap: 1px; padding-top: 6px; padding-bottom: 6px; }
+.fe-th-nav-twoline-lead { font-size: 0.7rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; }
+.fe-th-nav-twoline-cta { display: inline-flex; align-items: center; gap: 4px; }
+/* CTA pill — follows the FULL primary-button token set (bg, border, radius,
+   weight, text-transform, drop-shadow, hover transform + glow) so it behaves
+   exactly like .fe-btn-primary; each theme can still re-skin it in its file. */
+.fe-th-nav-cta {
+  background: var(--fe-color-btn-primary-bg, var(--fe-color-brand));
+  color: var(--fe-color-btn-primary-text, #fff) !important;
+  border-width: var(--fe-btn-primary-border-width, 1px);
+  border-style: solid;
+  border-color: var(--fe-color-btn-primary-border, var(--fe-color-btn-primary-bg, transparent));
+  border-radius: var(--fe-btn-radius, 999px);
+  padding: 10px 20px; margin-left: 8px;
+  font-weight: var(--fe-btn-weight, 600);
+  text-transform: var(--fe-btn-text-transform, none);
+  box-shadow: var(--fe-btn-shadow, 0 8px 20px rgba(15, 23, 42, 0.18));
+  transition: transform 160ms ease, box-shadow 200ms ease,
+              background 160ms ease, border-color 160ms ease;
+}
+.fe-th-nav-cta:hover {
+  background: var(--fe-color-btn-primary-hover-bg,
+                  color-mix(in srgb, var(--fe-color-btn-primary-bg, var(--fe-color-brand)) 88%, black));
+  color: var(--fe-color-btn-primary-text, #fff) !important;
+  border-width: var(--fe-btn-primary-hover-border-width, var(--fe-btn-primary-border-width, 1px));
+  border-color: var(--fe-color-btn-primary-hover-border,
+                    var(--fe-color-btn-primary-border, var(--fe-color-btn-primary-bg, transparent)));
+  transform: var(--fe-btn-hover-transform, translateY(-1px));
+  box-shadow: var(--fe-btn-hover-glow, 0 10px 28px rgba(81, 100, 255, 0.32));
+}
+/* Hamburger — hidden on desktop. Two bars cross into an X when the mobile
+   dropdown is open (#fe-header.fe-nav-open, toggled by base.html JS). */
+.fe-th-menu-btn { display: none; flex: 0 0 auto;
+  width: 42px; height: 42px; border: 0; background: transparent;
+  cursor: pointer; position: relative; border-radius: 10px; }
+.fe-th-menu-btn span { position: absolute; left: 11px; right: 11px; height: 2px;
+  background: var(--fe-color-text, #0f172a); border-radius: 2px;
+  transition: transform 200ms ease, opacity 200ms ease; }
+.fe-th-menu-btn span:first-child { top: 17px; }
+.fe-th-menu-btn span:last-child  { bottom: 17px; }
+.fe-header-themed.fe-nav-open .fe-th-menu-btn span:first-child { transform: translateY(4px) rotate(45deg); }
+.fe-header-themed.fe-nav-open .fe-th-menu-btn span:last-child  { transform: translateY(-4px) rotate(-45deg); }
+
+@media (max-width: 880px) {
+  .fe-th-menu-btn { display: block; }
+  .fe-th-nav {
+    display: none; position: absolute; left: 0; right: 0;
+    /* Below the whole header: --fe-header-h leaves out the utility bar,
+       which sits inside .fe-header-themed. */
+    top: 100%;
+    flex-direction: column; align-items: stretch; gap: 2px;
+    padding: 12px 5vw 20px;
+    background: var(--fe-color-surface, #fff);
+    border-bottom: 1px solid var(--fe-color-border, #e2e8f0);
+    box-shadow: 0 24px 40px rgba(0,0,0,0.18);
+    max-height: calc(100vh - var(--fe-header-h, 76px));
+    overflow-y: auto;
+  }
+  .fe-header-themed.fe-nav-open .fe-th-nav { display: flex; }
+  .fe-th-nav-link { width: 100%; padding: 12px 14px; }
+  .fe-th-nav-twoline { align-items: flex-start; }
+  .fe-th-nav-cta { margin-left: 0; margin-top: 6px; justify-content: center; }
+}
+
+/* Themed mega-menu — inherits all positioning + open/close from the base
+   .fe-megamenu rules above; this only sets the panel grid behaviour and a
+   neutral skin. Each theme overrides the surface/border in its file. */
+.fe-megamenu-themed { --fe-mm-link-base: 1.05rem; --fe-mm-heading-base: 1.5rem;
+  background: var(--fe-color-surface-dark, #0b1026);
+  color: var(--fe-color-megamenu-link, #fff); }
+.fe-megamenu-themed .fe-megamenu-inner {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+@media (max-width: 880px) {
+  .fe-megamenu-themed { border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important; }
+  .fe-megamenu-themed .fe-megamenu-inner { grid-template-columns: 1fr; gap: 20px; }
+}
+
+/* Featured-image shadow on the DETAIL templates (announcement,
+   event, and archive detail pages — all three use the same four
+   `templates/frontend/events/` layouts). The cover takes the primary
+   card's shadow tokens, resting and hover, light and dark, so it
+   matches the info cards beside it and follows Design → Cards.
+   ──
+   Targeted classes:
+     `.fe-event-detail-cover` — Classic layout's lightbox-button
+                                wrapping the featured image.
+     `.fe-event-time-cover`   — Timeline layout's <div> wrapping
+                                the featured image. */
+.fe-event-detail-cover,
+.fe-event-time-cover {
+  /* Drop the 1px border `.fe-event-detail-cover` ships with so the
+     featured image sits as a clean tile, with the shadow doing the
+     edge work. `.fe-event-time-cover` doesn't carry a border but the
+     reset is harmless there. */
+  border: 0;
+  box-shadow: var(--fe-card-primary-shadow, none);
+  transition: box-shadow var(--fe-card-primary-transition, 200ms ease);
+}
+.fe-event-detail-cover:hover,
+.fe-event-time-cover:hover,
+.fe-event-detail-cover:focus-visible,
+.fe-event-time-cover:focus-within {
+  /* `.fe-event-detail-cover:hover` ships with a `translateY(-3px)`
+     lift earlier in this file; null it so the cover stays put. */
+  transform: none;
+  box-shadow: var(--fe-card-primary-hover-shadow, 0 8px 28px rgba(15, 23, 42, 0.10));
+}
+html[data-theme="dark"] .fe-event-detail-cover,
+html[data-theme="dark"] .fe-event-time-cover,
+body.fe-frontend-force-dark .fe-event-detail-cover,
+body.fe-frontend-force-dark .fe-event-time-cover {
+  box-shadow: var(--fe-card-primary-shadow-dark, var(--fe-card-primary-shadow, none));
+}
+html[data-theme="dark"] .fe-event-detail-cover:hover,
+html[data-theme="dark"] .fe-event-time-cover:hover,
+html[data-theme="dark"] .fe-event-detail-cover:focus-visible,
+html[data-theme="dark"] .fe-event-time-cover:focus-within,
+body.fe-frontend-force-dark .fe-event-detail-cover:hover,
+body.fe-frontend-force-dark .fe-event-time-cover:hover,
+body.fe-frontend-force-dark .fe-event-detail-cover:focus-visible,
+body.fe-frontend-force-dark .fe-event-time-cover:focus-within {
+  box-shadow: var(--fe-card-primary-hover-shadow-dark,
+                  var(--fe-card-primary-hover-shadow, 0 8px 28px rgba(15, 23, 42, 0.10)));
+}
+@media (prefers-reduced-motion: reduce) {
+  .fe-event-detail-cover,
+  .fe-event-time-cover { transition: none; }
+}
+
+/* Dark-mode colors for the utility and alert bars (Design → Header).
+   Only emitted when set; the themes that paint the utility bar
+   themselves are listed in frontend.UTILITY_BAR_COLOR_MODES and win on
+   specificity where they apply. The live-meeting state keeps its yellow. */
+html[data-theme="dark"] body[data-fe-theme="classic"] .fe-utility-bar[data-ub-dark]:not(.is-live),
+html[data-theme="dark"] body[data-fe-theme="recovery-blue"] .fe-utility-bar[data-ub-dark]:not(.is-live) {
+  background: var(--ub-bg-dark) !important; color: var(--ub-fg-dark) !important;
+}
+html[data-theme="dark"] .fe-alertbar[data-ab-dark] {
+  background: var(--ab-bg-dark) !important; color: var(--ab-fg-dark) !important;
+}

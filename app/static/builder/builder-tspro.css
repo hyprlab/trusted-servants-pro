@@ -1,0 +1,50 @@
+/* The builder in TS Pro (static/builder/js/host.js, controls-tspro.js):
+   its save controls, the edit screen it closes back to, and TS Pro's own
+   controls. Uses the builder's own tokens (admin/base.css). */
+
+.hb-top__cell--save { display: flex; align-items: center; gap: 8px; }
+.hb-savestate { font-size: 12px; color: var(--faint); white-space: nowrap; }
+.hb-savestate.is-unsaved { color: var(--ink); font-weight: 600; }
+.hb-exitbtn { display: inline-flex; gap: 6px; width: auto; padding: 0 12px; font-size: 13px; font-weight: 600; }
+.hb-docmenu__btn.is-static { cursor: default; }
+.hb-docmenu__btn.is-static:hover { background: none; }
+
+/* A TS Pro color: swatch, text, the design's colors; its dark-mode twin. */
+.hb-tscolor { display: flex; flex-direction: column; gap: 6px; }
+.hb-tscolor__row { display: flex; align-items: center; gap: 6px; }
+.hb-tscolor__row .hb-input { min-width: 0; flex: 1; }
+.hb-tscolor__tokens { flex: 0 0 96px !important; }
+.hb-tscolor__swatch { position: relative; flex: none; width: 28px; height: 28px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong);
+  background-image: linear-gradient(45deg, #ddd 25%, transparent 25%, transparent 75%, #ddd 75%), linear-gradient(45deg, #ddd 25%, transparent 25%, transparent 75%, #ddd 75%);
+  background-size: 10px 10px; background-position: 0 0, 5px 5px; overflow: hidden; cursor: pointer; }
+.hb-tscolor__swatch input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.hb-tscolor__dark { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hb-tscolor__dm { font-size: 12px; color: var(--faint); }
+.hb-tscolor__dark .hb-bar { flex: 1 0 auto; }
+.hb-tscolor__dark .hb-bar__btn { min-width: max-content; padding: 0 7px; }
+.hb-tscolor__auto { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.hb-tscolor__auto i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line-strong); }
+
+.hb-tsmedia { display: flex; flex-direction: column; gap: 6px; }
+.hb-tsmedia__thumb { all: unset; cursor: pointer; display: block; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden;
+  background: var(--wash); max-height: 140px; }
+.hb-tsmedia__thumb img { display: block; width: 100%; max-height: 140px; object-fit: contain; }
+.hb-tsmedia .hb-row { display: flex; gap: 6px; }
+.hb-tsmedia .hb-input { flex: 1; min-width: 0; }
+
+.hb-tsicon { display: flex; align-items: center; gap: 6px; }
+.hb-tsicon__btn { all: unset; flex: 1; display: flex; align-items: center; gap: 10px; padding: 6px 10px; cursor: pointer;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--field); }
+.hb-tsicon__btn:hover { border-color: var(--accent); }
+.hb-tsicon__glyph { display: inline-grid; place-items: center; width: 22px; height: 22px; color: var(--ink); }
+.hb-tsicon__glyph svg, .hb-tsicon__glyph img { width: 20px; height: 20px; }
+.hb-tsicon__name { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The Site menu's mega menus (TsMegamenusInput): one row each, as the icon field. */
+.hb-tsmm { display: flex; flex-direction: column; gap: 6px; }
+.hb-tsmm .hb-tsicon__name { flex: 1; color: var(--ink); }
+.hb-tsmm__edit { font-size: 12.5px; font-weight: 600; color: var(--accent); }
+
+.hb-tscolors { display: flex; flex-direction: column; gap: 6px; }
+.hb-tschecks { display: flex; flex-direction: column; gap: 4px; max-height: 240px; overflow-y: auto; }
+.hb-tschecks .hb-check { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.hb-tsdynbg { align-items: center; gap: 10px; }

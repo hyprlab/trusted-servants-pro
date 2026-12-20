@@ -1,0 +1,47 @@
+{% set ct = design.container %}
+{% set r = design.rows %}
+{% set t = design.typography %}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+width: {{ unit(ct.width) }};
+{{ macros.backgroundColor(ct.background) }}
+{# The container's own Shadow wins over Borders > Shadow, as it comes later in Breakdance's CSS. #}
+{{ macros.borders_without_shadows(ct.borders) }}
+{{ css.shadow(ct.shadow) if ct.shadow|length else css.shadow(ct.borders.shadow) }}
+{{ macros.spacing_padding_all(ct.padding) }}
+}
+%%SELECTOR%% .hw-business-hours__row {
+{{ macros.spacing_padding_all(r.padding) }}
+}
+%%SELECTOR%% .hw-business-hours__row:nth-child(odd) {
+{{ macros.backgroundColor(r.background_a) }}
+}
+%%SELECTOR%% .hw-business-hours__row:nth-child(even) {
+{{ macros.backgroundColor(r.background_b) }}
+}
+%%SELECTOR%% .hw-business-hours__row.hw-business-hours__row-accent {
+{{ macros.backgroundColor(r.background_accent) }}
+}
+{% if r.border %}
+%%SELECTOR%% .hw-business-hours__row:not(:last-child) {
+border-bottom: 1px solid {{ color(r.border_color) or 'black' }};
+}
+{% endif %}
+%%SELECTOR%% .hw-business-hours__day {
+{{ macros.typography(t.day) }}
+}
+%%SELECTOR%% .hw-business-hours__time {
+{{ macros.typography(t.time) }}
+}
+%%SELECTOR%% .hw-business-hours__row:nth-child(even) .hw-business-hours__day {
+color: {{ color(t.day_b) }};
+}
+%%SELECTOR%% .hw-business-hours__row:nth-child(even) .hw-business-hours__time {
+color: {{ color(t.time_b) }};
+}
+%%SELECTOR%% .hw-business-hours__row-accent .hw-business-hours__day {
+{{ macros.typography(t.day_accent) }}
+}
+%%SELECTOR%% .hw-business-hours__row-accent .hw-business-hours__time {
+{{ macros.typography(t.time_accent) }}
+}

@@ -1,0 +1,76 @@
+{% set sep = design.separator %}
+{% set lab = design.labels %}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+}
+{% if sep %}
+%%SELECTOR%% .hw-before-after__dragger {
+border-width: {{ unit(sep.width) }};
+border-color: {{ color(sep.color) }};
+}
+%%SELECTOR%% .hw-before-after__dragger::before,
+%%SELECTOR%% .hw-before-after__dragger::after {
+background-color: {{ color(sep.color) }};
+}
+%%SELECTOR%% .hw-before-after__wrapper--vertical .hw-before-after__dragger::before,
+%%SELECTOR%% .hw-before-after__wrapper--vertical .hw-before-after__dragger::after {
+height: {{ unit(sep.width) }};
+}
+%%SELECTOR%% .hw-before-after__wrapper--horizontal .hw-before-after__dragger::before,
+%%SELECTOR%% .hw-before-after__wrapper--horizontal .hw-before-after__dragger::after {
+width: {{ unit(sep.width) }};
+}
+%%SELECTOR%% .hw-before-after__arrow {
+border-color: {{ color(sep.color) }};
+}
+{% endif %}
+{% if lab %}
+%%SELECTOR%% .hw-before-after__label {
+background-color: {{ color(lab.background) }};
+{{ macros.spacing_padding_all(lab.padding) }}
+{{ macros.typography(lab.typography) }}
+}
+{% endif %}
+{% if lab.position == 'center' %}
+%%SELECTOR%% .hw-before-after__wrapper--horizontal .hw-before-after__label {
+top: 50%;
+transform: translateY(-50%);
+}
+%%SELECTOR%% .hw-before-after__wrapper--horizontal .label-after {
+border-radius: 5px 0 0 5px;
+}
+%%SELECTOR%% .hw-before-after__wrapper--horizontal .label-before {
+border-radius: 0 5px 5px 0;
+}
+%%SELECTOR%% .hw-before-after__wrapper--vertical .hw-before-after__label {
+left: 50%;
+transform: translateX(-50%);
+}
+%%SELECTOR%% .hw-before-after__wrapper--vertical .label-after {
+border-radius: 5px 5px 0 0;
+}
+%%SELECTOR%% .hw-before-after__wrapper--vertical .label-before {
+border-radius: 0 0 5px 5px;
+}
+{% elif lab.position == 'end' %}
+%%SELECTOR%% .hw-before-after__wrapper--horizontal .hw-before-after__label {
+top: auto;
+bottom: 0;
+}
+%%SELECTOR%% .hw-before-after__wrapper--horizontal .label-after {
+border-radius: 5px 0 0 0;
+}
+%%SELECTOR%% .hw-before-after__wrapper--horizontal .label-before {
+border-radius: 0 5px 0 0;
+}
+%%SELECTOR%% .hw-before-after__wrapper--vertical .hw-before-after__label {
+left: auto;
+right: 0;
+}
+%%SELECTOR%% .hw-before-after__wrapper--vertical .label-after {
+border-radius: 5px 0 0 0;
+}
+%%SELECTOR%% .hw-before-after__wrapper--vertical .label-before {
+border-radius: 0 0 0 5px;
+}
+{% endif %}

@@ -1,0 +1,44 @@
+{% import "_swiper" as sw %}
+%%SELECTOR%% {
+{% if design.size.height == 'custom' %}
+--hw-basic-slider-height: {{ unit(design.size.custom_height) }};
+{% endif %}
+{% if design.size.height == 'viewport' %}
+--hw-basic-slider-height: 100vh;
+{% endif %}
+width: {{ unit(design.size.width) }};
+{{ macros.spacing_margin_y(design.spacing.container) }}
+}
+%%SELECTOR%% .hw-basic-slider__slide {
+{{ macros.spacing_padding_all(design.slide.padding) }}
+{% if design.slide.align_children == 'left' %}
+justify-content: flex-start;
+text-align: left;
+{% elif design.slide.align_children == 'center' %}
+justify-content: center;
+text-align: center;
+{% elif design.slide.align_children == 'right' %}
+justify-content: flex-end;
+text-align: right;
+{% endif %}
+{% if design.slide.vertical_align_children == 'top' %}
+align-items: flex-start;
+{% elif design.slide.vertical_align_children == 'middle' %}
+align-items: center;
+{% elif design.slide.vertical_align_children == 'bottom' %}
+align-items: flex-end;
+{% endif %}
+}
+%%SELECTOR%% .hw-basic-slider__content {
+max-width: {{ unit(design.slide.content_width) }};
+}
+%%SELECTOR%% .hw-basic-slider__title {
+{{ macros.typography(design.typography.title) }}
+margin-bottom: {{ unit(design.spacing.after_title) }};
+}
+%%SELECTOR%% .hw-basic-slider__text {
+{{ macros.typography(design.typography.text) }}
+margin-bottom: {{ unit(design.spacing.after_text) }};
+}
+{{ sw.AtomV1SwiperCss(design.slider, '%%SELECTOR%%', isBaseBreakpoint) }}
+{{ macros.atomV1ButtonCss(design.button, 'hw-basic-slider__button', '%%SELECTOR%%', breakpoint) }}

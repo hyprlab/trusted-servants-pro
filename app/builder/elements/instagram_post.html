@@ -1,0 +1,6 @@
+{% import "_embed.html" as e with context %}
+{%- set po = content.post if content.post else {} -%}
+<div {{ attrs() }} data-hw-sdk="instagram">
+<div class="hw-instagram-post__wrapper"><blockquote class="instagram-media"{% if not design.post or not design.post.hide_caption %} data-instgrm-captioned{% endif %} data-instgrm-permalink="{{ po.post_url or 'https://www.instagram.com/p/CTVIfBvLRXX/' }}" data-instgrm-version="14"><a href="{{ po.post_url or 'https://www.instagram.com/p/CTVIfBvLRXX/' }}" target="_blank" rel="noopener">View this post on Instagram</a></blockquote></div>
+{{ e.placeholder('Instagram Post') }}
+</div>

@@ -1,0 +1,87 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "table",
+    "label": "Table",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {"key": "rows", "label": "Rows", "type": "textarea", "layout": "vertical",
+      "help": "One row per line, cells separated by |. Empty lines are skipped."},
+     {"key": "header", "label": "First Row Is Header", "type": "toggle", "layout": "inline"},
+     {"key": "caption", "label": "Caption", "type": "text", "layout": "vertical",
+      "help": "Describes the table. Shown above it."}
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "table",
+    "label": "Table",
+    "type": "section",
+    "children": [
+     {"key": "width", "label": "Width", "type": "unit", "layout": "inline", "responsive": true},
+     {"key": "min_width", "label": "Min Width", "type": "unit", "layout": "inline", "responsive": true,
+      "help": "Narrower screens scroll the table sideways."},
+     {"key": "borders", "label": "Borders", "type": "buttonbar", "layout": "inline",
+      "options": [{"value": "all", "label": "All"}, {"value": "rows", "label": "Rows"}, {"value": "none", "label": "None"}]},
+     {"key": "border_color", "label": "Border Color", "type": "color", "layout": "inline",
+      "if": {"path": "design.table.borders", "op": "in", "value": ["all", "rows"]}},
+     {"key": "border_width", "label": "Border Width", "type": "unit", "layout": "inline", "min": 0, "max": 10, "step": 1,
+      "if": {"path": "design.table.borders", "op": "in", "value": ["all", "rows"]}},
+     {"key": "striped", "label": "Striped", "type": "toggle", "layout": "inline"},
+     {"key": "stripe_color", "label": "Stripe Color", "type": "color", "layout": "inline",
+      "if": {"path": "design.table.striped", "op": "set"}},
+     {"key": "row_background", "label": "Row Background", "type": "color", "layout": "inline", "hover": true},
+     {"key": "outer_borders", "label": "Borders", "type": "section", "ui": "popout", "preset": "borders"}
+    ]
+   },
+   {
+    "key": "header",
+    "label": "Header",
+    "type": "section",
+    "children": [
+     {"key": "background", "label": "Background", "type": "color", "layout": "inline", "gradient": true},
+     {"key": "typography", "label": "Typography", "type": "section", "ui": "popout", "preset": "typography_with_align"}
+    ]
+   },
+   {
+    "key": "cells",
+    "label": "Cells",
+    "type": "section",
+    "children": [
+     {"key": "padding", "label": "Padding", "type": "section", "ui": "popout", "preset": "spacing_padding_all"},
+     {"key": "vertical_align", "label": "Vertical Align", "type": "buttonbar", "layout": "inline",
+      "options": [{"value": "top", "label": "Top"}, {"value": "middle", "label": "Middle"},
+                  {"value": "bottom", "label": "Bottom"}]},
+     {"key": "typography", "label": "Typography", "type": "section", "ui": "popout", "preset": "typography_with_align"}
+    ]
+   },
+   {
+    "key": "caption",
+    "label": "Caption",
+    "type": "section",
+    "if": {"path": "content.table.caption", "op": "set"},
+    "children": [
+     {"key": "typography", "label": "Typography", "type": "section", "ui": "popout", "preset": "typography_with_align"},
+     {"key": "space_after", "label": "Space After", "type": "unit", "layout": "inline", "min": 0, "max": 60, "step": 1}
+    ]
+   },
+   {"key": "spacing", "label": "Spacing", "type": "section", "ui": "popout", "preset": "spacing_margin_y"}
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {"table": {"rows": "Plan | Pages | Price\nStarter | 10 | $9\nStandard | Unlimited | $29\nBusiness | Unlimited | $79",
+                        "header": true}},
+  "design": {
+   "table": {"min_width": "480px", "borders": "rows", "border_color": "#e5e7eb", "border_width": "1px",
+             "striped": true, "stripe_color": "#f9fafb"},
+   "header": {"background": "#f3f4f6", "typography": {"typography": {"weight": "600"}}},
+   "cells": {"padding": {"padding": {"top": "12px", "right": "16px", "bottom": "12px", "left": "16px"}},
+             "typography": {"typography": {"size": "15px"}}},
+   "caption": {"space_after": "8px"}
+  }
+ }
+}

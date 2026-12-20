@@ -1,0 +1,6 @@
+/* Badge: as wide as its text. Its colors, padding and corners are the element's settings (with
+   Breakdance's look as their defaults). A badge made before may have an icon beside the text. */
+.hw-badge { width: fit-content; max-width: 100%; }
+a.hw-badge { text-decoration: none; }
+.hw-badge:has(> .hw-badge__icon) { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.hw-badge__icon { width: 14px; height: 14px; }

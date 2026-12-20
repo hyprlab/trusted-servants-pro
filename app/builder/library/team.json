@@ -1,0 +1,723 @@
+[
+ {
+  "id": "team-grid",
+  "title": "Team grid",
+  "category": "Team",
+  "description": "Four team members in cards with round photos, short bios and links.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": {
+       "@base": "56px",
+       "@phone_portrait": "40px"
+      },
+      "background": {
+       "type": "color",
+       "color": "var(--hw-color-alternate)"
+      },
+      "_label": "Team"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "gap": "16px",
+        "max_width": "720px",
+        "align_items": "center",
+        "text_align": "center",
+        "align_self": "center",
+        "_label": "Heading"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": "Our team",
+          "_classes": [
+           "hw-text-eyebrow"
+          ],
+          "_label": "Eyebrow"
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "heading",
+         "props": {
+          "text": "The people you will work with",
+          "tag": "h2",
+          "text_wrap": "balance"
+         },
+         "children": [],
+         "id": "e4"
+        },
+        {
+         "type": "text",
+         "props": {
+          "text": "A small team on purpose: you will talk to the same people from the first call to the final invoice.",
+          "_classes": [
+           "hw-text-lead"
+          ],
+          "typography": {
+           "color": "var(--hw-color-muted)"
+          }
+         },
+         "children": [],
+         "id": "e5"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "div",
+       "props": {
+        "display": "grid",
+        "grid_columns": {
+         "@base": 4,
+         "@tablet_landscape": 2,
+         "@phone_landscape": 1
+        },
+        "grid_column_gap": "24px",
+        "grid_row_gap": "24px",
+        "grid_align": "stretch",
+        "width": "100%"
+       },
+       "children": [
+        {
+         "type": "team_member",
+         "props": {
+          "name": "Ellen Park",
+          "role": "Founder and lead architect",
+          "bio": "Twenty years designing homes and small offices in the valley.",
+          "align": "center",
+          "photo_size": "120px",
+          "photo_ratio": "1 / 1",
+          "photo_radius": {
+           "tl": "50%",
+           "tr": "50%",
+           "br": "50%",
+           "bl": "50%"
+          },
+          "socials": [
+           {
+            "network": "linkedin",
+            "url": "https://www.linkedin.com/"
+           },
+           {
+            "network": "email",
+            "url": "hello@example.com"
+           }
+          ],
+          "padding": {
+           "top": "32px",
+           "right": "24px",
+           "bottom": "32px",
+           "left": "24px"
+          },
+          "radius": {
+           "tl": "16px",
+           "tr": "16px",
+           "br": "16px",
+           "bl": "16px"
+          },
+          "background": {
+           "type": "color",
+           "color": "var(--hw-color-background)"
+          },
+          "border": {
+           "top": "1px",
+           "right": "1px",
+           "bottom": "1px",
+           "left": "1px",
+           "style": "solid",
+           "color": "var(--hw-color-border)"
+          },
+          "height": "100%"
+         },
+         "children": [],
+         "id": "e7"
+        },
+        {
+         "type": "team_member",
+         "props": {
+          "name": "James Okafor",
+          "role": "Project manager",
+          "bio": "Keeps schedules, budgets and contractors on track.",
+          "align": "center",
+          "photo_size": "120px",
+          "photo_ratio": "1 / 1",
+          "photo_radius": {
+           "tl": "50%",
+           "tr": "50%",
+           "br": "50%",
+           "bl": "50%"
+          },
+          "socials": [
+           {
+            "network": "linkedin",
+            "url": "https://www.linkedin.com/"
+           },
+           {
+            "network": "email",
+            "url": "hello@example.com"
+           }
+          ],
+          "padding": {
+           "top": "32px",
+           "right": "24px",
+           "bottom": "32px",
+           "left": "24px"
+          },
+          "radius": {
+           "tl": "16px",
+           "tr": "16px",
+           "br": "16px",
+           "bl": "16px"
+          },
+          "background": {
+           "type": "color",
+           "color": "var(--hw-color-background)"
+          },
+          "border": {
+           "top": "1px",
+           "right": "1px",
+           "bottom": "1px",
+           "left": "1px",
+           "style": "solid",
+           "color": "var(--hw-color-border)"
+          },
+          "height": "100%"
+         },
+         "children": [],
+         "id": "e8"
+        },
+        {
+         "type": "team_member",
+         "props": {
+          "name": "Rosa Delgado",
+          "role": "Interior designer",
+          "bio": "Chooses materials, color and lighting with you.",
+          "align": "center",
+          "photo_size": "120px",
+          "photo_ratio": "1 / 1",
+          "photo_radius": {
+           "tl": "50%",
+           "tr": "50%",
+           "br": "50%",
+           "bl": "50%"
+          },
+          "socials": [
+           {
+            "network": "linkedin",
+            "url": "https://www.linkedin.com/"
+           },
+           {
+            "network": "email",
+            "url": "hello@example.com"
+           }
+          ],
+          "padding": {
+           "top": "32px",
+           "right": "24px",
+           "bottom": "32px",
+           "left": "24px"
+          },
+          "radius": {
+           "tl": "16px",
+           "tr": "16px",
+           "br": "16px",
+           "bl": "16px"
+          },
+          "background": {
+           "type": "color",
+           "color": "var(--hw-color-background)"
+          },
+          "border": {
+           "top": "1px",
+           "right": "1px",
+           "bottom": "1px",
+           "left": "1px",
+           "style": "solid",
+           "color": "var(--hw-color-border)"
+          },
+          "height": "100%"
+         },
+         "children": [],
+         "id": "e9"
+        },
+        {
+         "type": "team_member",
+         "props": {
+          "name": "Ben Holloway",
+          "role": "Site supervisor",
+          "bio": "On site every day, and the first to answer your call.",
+          "align": "center",
+          "photo_size": "120px",
+          "photo_ratio": "1 / 1",
+          "photo_radius": {
+           "tl": "50%",
+           "tr": "50%",
+           "br": "50%",
+           "bl": "50%"
+          },
+          "socials": [
+           {
+            "network": "linkedin",
+            "url": "https://www.linkedin.com/"
+           },
+           {
+            "network": "email",
+            "url": "hello@example.com"
+           }
+          ],
+          "padding": {
+           "top": "32px",
+           "right": "24px",
+           "bottom": "32px",
+           "left": "24px"
+          },
+          "radius": {
+           "tl": "16px",
+           "tr": "16px",
+           "br": "16px",
+           "bl": "16px"
+          },
+          "background": {
+           "type": "color",
+           "color": "var(--hw-color-background)"
+          },
+          "border": {
+           "top": "1px",
+           "right": "1px",
+           "bottom": "1px",
+           "left": "1px",
+           "style": "solid",
+           "color": "var(--hw-color-border)"
+          },
+          "height": "100%"
+         },
+         "children": [],
+         "id": "e10"
+        }
+       ],
+       "id": "e6"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "team-portraits",
+  "title": "Team with portraits",
+  "category": "Team",
+  "description": "Large portrait photos in a three-column grid, with names, roles and social links.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": {
+       "@base": "56px",
+       "@phone_portrait": "40px"
+      },
+      "_label": "Team"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "direction": {
+         "@base": "row",
+         "@tablet_portrait": "column"
+        },
+        "align_items": {
+         "@base": "flex-end",
+         "@phone_landscape": "flex-start"
+        },
+        "gap": "20px",
+        "wrap": "wrap",
+        "justify": "space-between",
+        "width": "100%",
+        "_label": "Heading row"
+       },
+       "children": [
+        {
+         "type": "div",
+         "props": {
+          "gap": "16px",
+          "max_width": "560px",
+          "_label": "Heading"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "Leadership",
+            "_classes": [
+             "hw-text-eyebrow"
+            ],
+            "_label": "Eyebrow"
+           },
+           "children": [],
+           "id": "e4"
+          },
+          {
+           "type": "heading",
+           "props": {
+            "text": "Meet the founders",
+            "tag": "h2",
+            "text_wrap": "balance"
+           },
+           "children": [],
+           "id": "e5"
+          }
+         ],
+         "id": "e3"
+        },
+        {
+         "type": "text",
+         "props": {
+          "text": "We started the company in 2016 after a decade of running restaurants ourselves.",
+          "typography": {
+           "color": "var(--hw-color-muted)"
+          },
+          "max_width": "420px"
+         },
+         "children": [],
+         "id": "e6"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "div",
+       "props": {
+        "display": "grid",
+        "grid_columns": {
+         "@base": 3,
+         "@tablet_portrait": 2,
+         "@phone_landscape": 1
+        },
+        "grid_column_gap": "32px",
+        "grid_row_gap": "48px",
+        "grid_align": "stretch",
+        "width": "100%"
+       },
+       "children": [
+        {
+         "type": "div",
+         "props": {
+          "gap": "16px",
+          "align_items": "flex-start",
+          "_label": "Person"
+         },
+         "children": [
+          {
+           "type": "image",
+           "props": {
+            "image": {
+             "url": "",
+             "alt": ""
+            },
+            "width": "100%",
+            "aspect_ratio": {
+             "@base": "4 / 5",
+             "@phone_landscape": "1 / 1"
+            },
+            "img_width": "100%",
+            "img_height": "100%",
+            "fit": "cover",
+            "background": {
+             "type": "gradient",
+             "gradient": "linear-gradient(135deg, color-mix(in srgb, var(--hw-color-primary) 22%, var(--hw-color-alternate)) 0%, var(--hw-color-alternate) 100%)"
+            },
+            "overflow": "hidden",
+            "radius": {
+             "tl": "18px",
+             "tr": "18px",
+             "br": "18px",
+             "bl": "18px"
+            },
+            "_label": "Photo"
+           },
+           "children": [],
+           "id": "e9"
+          },
+          {
+           "type": "div",
+           "props": {
+            "gap": "4px",
+            "_label": "Name"
+           },
+           "children": [
+            {
+             "type": "heading",
+             "props": {
+              "text": "Anna Lindqvist",
+              "tag": "h3",
+              "typography": {
+               "size": "21px"
+              }
+             },
+             "children": [],
+             "id": "e11"
+            },
+            {
+             "type": "text",
+             "props": {
+              "text": "Chief executive",
+              "typography": {
+               "color": "var(--hw-color-muted)",
+               "size": "15px"
+              }
+             },
+             "children": [],
+             "id": "e12"
+            }
+           ],
+           "id": "e10"
+          },
+          {
+           "type": "social_icons",
+           "props": {
+            "links": [
+             {
+              "network": "linkedin",
+              "url": "https://www.linkedin.com/"
+             },
+             {
+              "network": "x",
+              "url": "https://x.com/"
+             }
+            ],
+            "shape": "plain",
+            "colors": "custom",
+            "icon_color": "var(--hw-color-muted)",
+            "icon_color:hover": "var(--hw-color-primary)",
+            "icon_size": "18px",
+            "gap": "14px"
+           },
+           "children": [],
+           "id": "e13"
+          }
+         ],
+         "id": "e8"
+        },
+        {
+         "type": "div",
+         "props": {
+          "gap": "16px",
+          "align_items": "flex-start",
+          "_label": "Person"
+         },
+         "children": [
+          {
+           "type": "image",
+           "props": {
+            "image": {
+             "url": "",
+             "alt": ""
+            },
+            "width": "100%",
+            "aspect_ratio": {
+             "@base": "4 / 5",
+             "@phone_landscape": "1 / 1"
+            },
+            "img_width": "100%",
+            "img_height": "100%",
+            "fit": "cover",
+            "background": {
+             "type": "gradient",
+             "gradient": "linear-gradient(135deg, color-mix(in srgb, var(--hw-color-primary) 22%, var(--hw-color-alternate)) 0%, var(--hw-color-alternate) 100%)"
+            },
+            "overflow": "hidden",
+            "radius": {
+             "tl": "18px",
+             "tr": "18px",
+             "br": "18px",
+             "bl": "18px"
+            },
+            "_label": "Photo"
+           },
+           "children": [],
+           "id": "e15"
+          },
+          {
+           "type": "div",
+           "props": {
+            "gap": "4px",
+            "_label": "Name"
+           },
+           "children": [
+            {
+             "type": "heading",
+             "props": {
+              "text": "David Mensah",
+              "tag": "h3",
+              "typography": {
+               "size": "21px"
+              }
+             },
+             "children": [],
+             "id": "e17"
+            },
+            {
+             "type": "text",
+             "props": {
+              "text": "Head of product",
+              "typography": {
+               "color": "var(--hw-color-muted)",
+               "size": "15px"
+              }
+             },
+             "children": [],
+             "id": "e18"
+            }
+           ],
+           "id": "e16"
+          },
+          {
+           "type": "social_icons",
+           "props": {
+            "links": [
+             {
+              "network": "linkedin",
+              "url": "https://www.linkedin.com/"
+             },
+             {
+              "network": "x",
+              "url": "https://x.com/"
+             }
+            ],
+            "shape": "plain",
+            "colors": "custom",
+            "icon_color": "var(--hw-color-muted)",
+            "icon_color:hover": "var(--hw-color-primary)",
+            "icon_size": "18px",
+            "gap": "14px"
+           },
+           "children": [],
+           "id": "e19"
+          }
+         ],
+         "id": "e14"
+        },
+        {
+         "type": "div",
+         "props": {
+          "gap": "16px",
+          "align_items": "flex-start",
+          "_label": "Person"
+         },
+         "children": [
+          {
+           "type": "image",
+           "props": {
+            "image": {
+             "url": "",
+             "alt": ""
+            },
+            "width": "100%",
+            "aspect_ratio": {
+             "@base": "4 / 5",
+             "@phone_landscape": "1 / 1"
+            },
+            "img_width": "100%",
+            "img_height": "100%",
+            "fit": "cover",
+            "background": {
+             "type": "gradient",
+             "gradient": "linear-gradient(135deg, color-mix(in srgb, var(--hw-color-primary) 22%, var(--hw-color-alternate)) 0%, var(--hw-color-alternate) 100%)"
+            },
+            "overflow": "hidden",
+            "radius": {
+             "tl": "18px",
+             "tr": "18px",
+             "br": "18px",
+             "bl": "18px"
+            },
+            "_label": "Photo"
+           },
+           "children": [],
+           "id": "e21"
+          },
+          {
+           "type": "div",
+           "props": {
+            "gap": "4px",
+            "_label": "Name"
+           },
+           "children": [
+            {
+             "type": "heading",
+             "props": {
+              "text": "Chloe Martin",
+              "tag": "h3",
+              "typography": {
+               "size": "21px"
+              }
+             },
+             "children": [],
+             "id": "e23"
+            },
+            {
+             "type": "text",
+             "props": {
+              "text": "Head of customer care",
+              "typography": {
+               "color": "var(--hw-color-muted)",
+               "size": "15px"
+              }
+             },
+             "children": [],
+             "id": "e24"
+            }
+           ],
+           "id": "e22"
+          },
+          {
+           "type": "social_icons",
+           "props": {
+            "links": [
+             {
+              "network": "linkedin",
+              "url": "https://www.linkedin.com/"
+             },
+             {
+              "network": "x",
+              "url": "https://x.com/"
+             }
+            ],
+            "shape": "plain",
+            "colors": "custom",
+            "icon_color": "var(--hw-color-muted)",
+            "icon_color:hover": "var(--hw-color-primary)",
+            "icon_size": "18px",
+            "gap": "14px"
+           },
+           "children": [],
+           "id": "e25"
+          }
+         ],
+         "id": "e20"
+        }
+       ],
+       "id": "e7"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ }
+]

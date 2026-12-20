@@ -1,0 +1,52 @@
+{#- The page's width, spacing, background and particles (app/page_look.py), carried
+   out of sight: the builder's Page settings panel writes them here
+   (static/js/page_builder_host.js, setPage), so they save, publish and go
+   into drafts and History with the rest of the form. Real labels and
+   choices rather than hidden inputs, for the MCP tools that read the form
+   (app/mcp_forms.py). -#}
+{%- macro choice(name, label, options) -%}
+<label>{{ label }}
+  <select name="{{ name }}">
+    {% for value, text in options %}<option value="{{ value }}"{% if look[name] == value %} selected{% endif %}>{{ text }}</option>{% endfor %}
+  </select></label>
+{%- endmacro -%}
+{%- macro number(name, label) -%}
+<label>{{ label }}
+  <input type="range" name="{{ name }}" min="{{ look_ranges[name][0] }}" max="{{ look_ranges[name][1] }}" step="1" value="{{ look[name] }}"></label>
+{%- endmacro -%}
+{%- macro text(name, label) -%}
+<label>{{ label }} <input type="text" name="{{ name }}" value="{{ look[name] }}"></label>
+{%- endmacro -%}
+{%- set dark_modes = [('same', 'Same as light'), ('auto', 'Automatic'), ('manual', 'Custom')] -%}
+{%- set look_effects = [('', 'None')] + look_effects -%}
+<div data-page-look hidden>
+  <h3>Page width and spacing</h3>
+  {{ choice('width_mode', 'Page width', [('site', 'Site width'), ('boxed', 'Own width'), ('full', 'Full width')]) }}
+  {{ number('max_width', 'Maximum width in px (own width)') }}
+  {{ number('full_padding_pct', 'Side gutter in % (full width)') }}
+  {{ number('pad_top', 'Top padding in px') }}
+  {{ number('pad_bottom', 'Bottom padding in px') }}
+  {{ number('pad_x', 'Side padding in px') }}
+  {{ number('section_gap', 'Gap between sections in px') }}
+  {{ number('block_margin_y', 'Margin above and below each block in px') }}
+  <h3>Page background</h3>
+  {{ text('bg_dynamic_key', 'Dynamic background') }}
+  {{ text('bg_dynbg_config_json__modes', 'Dynamic background: light and dark settings (JSON)') }}
+  {{ text('bg_dynbg_config_json__animate_off', 'Dynamic background: 1 stops the motion') }}
+  {{ text('bg_dynbg_config_json__knobs', 'Dynamic background: options (JSON)') }}
+  <input type="hidden" name="bg_color_present" value="1">
+  {{ text('bg_color', 'Background color: a hex, or token: and a Design color') }}
+  {{ choice('bg_color_dark_mode', 'Background color in dark mode', dark_modes) }}
+  {{ text('bg_color_dark', 'Custom dark-mode background color') }}
+  {{ text('bg_image_media_id', 'Background image: a Media library id, "none" for no image, blank to keep it') }}
+  {{ choice('bg_mode', 'Background image fit', [('cover', 'Cover'), ('tile', 'Tile')]) }}
+  {{ number('bg_tile_scale', 'Tile scale in %') }}
+  <h3>Page particles</h3>
+  {{ choice('particle_effect', 'Particles behind the content', look_effects) }}
+  {{ number('particle_speed', 'Particle speed in %') }}
+  {{ number('particle_size', 'Particle size in %') }}
+  {{ number('particle_opacity', 'Particle opacity in %') }}
+  {{ text('particle_color', 'Particle color: a hex, or token: and a Design color; blank for the text color') }}
+  {{ choice('particle_color_dark_mode', 'Particle color in dark mode', dark_modes) }}
+  {{ text('particle_color_dark', 'Custom dark-mode particle color') }}
+</div>

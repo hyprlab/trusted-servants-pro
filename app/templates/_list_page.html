@@ -2,7 +2,7 @@
    with an .fb-side sidebar beside the list). Used by Meetings,
    Libraries, Announcements & Events, Stories and Blog.
 
-   The search is live: app.js (initLiveSearch) re-fetches the page as
+   The search is live: admin/controls.js (initLiveSearch) re-fetches the page as
    the box changes and swaps every [data-live] part, so the sidebar
    counts and the list follow the typing while the box keeps focus. #}
 
@@ -41,7 +41,7 @@
 {%- endmacro %}
 
 {# The bar that appears at the foot of the list once rows are ticked
-   (app.js initBulkSelect). The caller supplies the action buttons. #}
+   (admin/controls.js initBulkSelect). The caller supplies the action buttons. #}
 {% macro bulk_bar() -%}
 <div class="lst-bulkbar" data-bulk-bar hidden>
   <span class="lst-bulkbar-count" data-bulk-count>0 selected</span>

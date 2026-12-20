@@ -1,0 +1,637 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "video",
+    "label": "Video",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "video",
+      "label": "Video",
+      "type": "video",
+      "layout": "vertical",
+      "dynamic": "video",
+      "providers": [
+       "youtube",
+       "vimeo",
+       "dailymotion"
+      ]
+     },
+     {
+      "key": "ratio",
+      "label": "Ratio",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "56.25%",
+        "label": "16:9"
+       },
+       {
+        "value": "62.5%",
+        "label": "16:10"
+       },
+       {
+        "value": "75%",
+        "label": "4:3"
+       },
+       {
+        "value": "100%",
+        "label": "1:1"
+       },
+       {
+        "value": "42.85%",
+        "label": "21:9"
+       },
+       {
+        "value": "66.67%",
+        "label": "3:2"
+       },
+       {
+        "value": "custom",
+        "label": "Custom"
+       }
+      ]
+     },
+     {
+      "key": "custom_width",
+      "label": "Custom width",
+      "type": "number",
+      "layout": "inline",
+      "if": {
+       "path": "content.video.ratio",
+       "op": "equals",
+       "value": "custom"
+      }
+     },
+     {
+      "key": "custom_height",
+      "label": "Custom height",
+      "type": "number",
+      "layout": "inline",
+      "if": {
+       "path": "content.video.ratio",
+       "op": "equals",
+       "value": "custom"
+      }
+     },
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "text",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "video_options",
+    "label": "Video Options",
+    "type": "section",
+    "layout": "vertical",
+    "if": {
+     "path": "content.video.video.source",
+     "op": "not_in",
+     "value": [
+      "youtube",
+      "vimeo",
+      "dailymotion"
+     ]
+    },
+    "children": [
+     {
+      "key": "poster",
+      "label": "Poster",
+      "type": "media",
+      "layout": "vertical"
+     },
+     {
+      "key": "autoplay",
+      "label": "Autoplay",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "controls",
+      "label": "Controls",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "loop",
+      "label": "Loop",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "muted",
+      "label": "Muted",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "download_button",
+      "label": "Download Button",
+      "type": "toggle",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "youtube",
+    "label": "YouTube",
+    "type": "section",
+    "layout": "vertical",
+    "if": {
+     "path": "content.video.video.source",
+     "op": "not_in",
+     "value": [
+      "vimeo",
+      "dailymotion"
+     ]
+    },
+    "children": [
+     {
+      "key": "loading_method",
+      "label": "Load Method",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "lightweight",
+        "label": "Lightweight"
+       },
+       {
+        "value": "lazyload",
+        "label": "Lazy load"
+       },
+       {
+        "value": "embed",
+        "label": "Full Embed"
+       }
+      ]
+     },
+     {
+      "key": "background_image",
+      "label": "Background Image",
+      "type": "media",
+      "layout": "vertical",
+      "if": [
+       [
+        {
+         "path": "content.youtube.loading_method",
+         "op": "equals",
+         "value": "lightweight"
+        }
+       ]
+      ],
+      "dynamic": "image_url"
+     },
+     {
+      "key": "logo",
+      "label": "Logo",
+      "type": "media",
+      "layout": "vertical",
+      "if": [
+       [
+        {
+         "path": "content.youtube.loading_method",
+         "op": "equals",
+         "value": "lightweight"
+        }
+       ]
+      ],
+      "dynamic": "image_url"
+     },
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "text",
+      "layout": "vertical",
+      "if": [
+       [
+        {
+         "path": "content.youtube.loading_method",
+         "op": "equals",
+         "value": "lightweight"
+        }
+       ]
+      ],
+      "dynamic": "string"
+     },
+     {
+      "key": "autoplay",
+      "label": "Autoplay",
+      "type": "toggle",
+      "layout": "inline",
+      "if": {
+       "path": "content.youtube.loading_method",
+       "op": "not_in",
+       "value": [
+        "lightweight"
+       ]
+      }
+     },
+     {
+      "key": "loop",
+      "label": "Loop",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "mute",
+      "label": "Mute",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "modest_branding",
+      "label": "Modest Branding",
+      "type": "toggle",
+      "layout": "inline",
+      "if": {
+       "path": "content.youtube.hide_player_controls",
+       "op": "unset"
+      }
+     },
+     {
+      "key": "hide_player_controls",
+      "label": "Hide Player Controls",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "play_inline",
+      "label": "Play Inline",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "privacy_mode",
+      "label": "Privacy mode",
+      "type": "toggle",
+      "layout": "inline",
+      "if": {
+       "path": "content.youtube.loading_method",
+       "op": "not_equals",
+       "value": "lightweight"
+      }
+     },
+     {
+      "key": "start_time",
+      "label": "Start Time",
+      "type": "unit",
+      "layout": "inline",
+      "units": [
+       "s"
+      ],
+      "default_unit": "s"
+     },
+     {
+      "key": "end_time",
+      "label": "End Time",
+      "type": "unit",
+      "layout": "inline",
+      "units": [
+       "s"
+      ],
+      "default_unit": "s"
+     },
+     {
+      "key": "suggested_videos",
+      "label": "Suggested Videos",
+      "type": "select",
+      "layout": "inline",
+      "if": {
+       "path": "content.youtube.loop",
+       "op": "unset"
+      },
+      "options": [
+       {
+        "value": "same_channel",
+        "label": "From same channel"
+       },
+       {
+        "value": "recommendations",
+        "label": "Recommendations"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "vimeo",
+    "label": "Vimeo",
+    "type": "section",
+    "layout": "vertical",
+    "if": {
+     "path": "content.video.video.source",
+     "op": "not_in",
+     "value": [
+      "dailymotion",
+      "youtube"
+     ]
+    },
+    "children": [
+     {
+      "key": "loading_method",
+      "label": "Load Method",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "lightweight",
+        "label": "Lightweight"
+       },
+       {
+        "value": "lazyload",
+        "label": "Lazy Load"
+       },
+       {
+        "value": "embed",
+        "label": "Full embed"
+       }
+      ]
+     },
+     {
+      "key": "autoplay",
+      "label": "Autoplay",
+      "type": "toggle",
+      "layout": "inline",
+      "if": {
+       "path": "content.youtube.loading_method",
+       "op": "not_equals",
+       "value": "lightweight"
+      }
+     },
+     {
+      "key": "play_inline",
+      "label": "Play Inline",
+      "type": "toggle",
+      "layout": "inline",
+      "if": {
+       "path": "content.vimeo.loading_method",
+       "op": "not_equals",
+       "value": "lightweight"
+      }
+     },
+     {
+      "key": "loop",
+      "label": "Loop",
+      "type": "toggle",
+      "layout": "inline",
+      "if": {
+       "path": "content.vimeo.loading_method",
+       "op": "not_equals",
+       "value": "lightweight"
+      }
+     },
+     {
+      "key": "mute",
+      "label": "Mute",
+      "type": "toggle",
+      "layout": "inline",
+      "if": {
+       "path": "content.vimeo.loading_method",
+       "op": "not_equals",
+       "value": "lightweight"
+      }
+     },
+     {
+      "key": "hide_player_controls",
+      "label": "Hide Player Controls",
+      "type": "toggle",
+      "layout": "inline",
+      "if": {
+       "path": "content.vimeo.loading_method",
+       "op": "not_equals",
+       "value": "lightweight"
+      }
+     },
+     {
+      "key": "start_time",
+      "label": "Start Time",
+      "type": "unit",
+      "layout": "inline",
+      "units": [
+       "s"
+      ],
+      "default_unit": "s"
+     },
+     {
+      "key": "background_image",
+      "label": "Background Image",
+      "type": "media",
+      "layout": "vertical",
+      "if": [
+       [
+        {
+         "path": "content.vimeo.loading_method",
+         "op": "equals",
+         "value": "lightweight"
+        }
+       ]
+      ],
+      "dynamic": "image_url"
+     }
+    ]
+   },
+   {
+    "key": "dailymotion",
+    "label": "DailyMotion",
+    "type": "section",
+    "layout": "vertical",
+    "if": {
+     "path": "content.video.video.source",
+     "op": "not_in",
+     "value": [
+      "vimeo",
+      "youtube"
+     ]
+    },
+    "children": [
+     {
+      "key": "loading_method",
+      "label": "Load Method",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "lazyload",
+        "label": "Lazy load"
+       },
+       {
+        "value": "embed",
+        "label": "Full Embed"
+       }
+      ]
+     },
+     {
+      "key": "autoplay",
+      "label": "Autoplay",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "controls",
+      "label": "Controls",
+      "type": "section",
+      "ui": "popout",
+      "layout": "vertical",
+      "if": {
+       "path": "content.dailymotion.hide_player_controls",
+       "op": "unset"
+      },
+      "children": [
+       {
+        "key": "hide_all_controls",
+        "label": "Hide All Controls",
+        "type": "toggle",
+        "layout": "inline"
+       },
+       {
+        "key": "color",
+        "label": "Color",
+        "type": "color",
+        "layout": "inline",
+        "if": {
+         "path": "content.dailymotion.controls.hide_all_controls",
+         "op": "unset"
+        }
+       },
+       {
+        "key": "hide_logo",
+        "label": "Hide Logo",
+        "type": "toggle",
+        "layout": "inline",
+        "if": {
+         "path": "content.dailymotion.controls.hide_all_controls",
+         "op": "unset"
+        }
+       },
+       {
+        "key": "hide_video_info",
+        "label": "Hide Video Info",
+        "type": "toggle",
+        "layout": "inline",
+        "if": {
+         "path": "content.dailymotion.controls.hide_all_controls",
+         "op": "unset"
+        }
+       },
+       {
+        "key": "disable_sharing",
+        "label": "Disable Sharing",
+        "type": "toggle",
+        "layout": "inline",
+        "if": {
+         "path": "content.dailymotion.controls.hide_all_controls",
+         "op": "unset"
+        }
+       }
+      ]
+     },
+     {
+      "key": "mute",
+      "label": "Mute",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "start_time",
+      "label": "Start Time",
+      "type": "unit",
+      "layout": "inline",
+      "units": [
+       "s"
+      ],
+      "default_unit": "s"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "container",
+    "label": "Container",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "overlay",
+      "label": "Overlay",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     }
+    ]
+   },
+   {
+    "key": "lazy_load",
+    "label": "Lazy Load",
+    "type": "section",
+    "if": {
+     "path": "content.lazy_load.lazy_load",
+     "op": "set"
+    },
+    "children": [
+     {
+      "key": "icon_color",
+      "label": "Icon Color",
+      "type": "color",
+      "layout": "inline",
+      "hover": true
+     },
+     {
+      "key": "icon_size",
+      "label": "Icon Size",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "video": {
+    "video": {
+     "title": "Sample Videos / Dummy Videos For Demo Use",
+     "provider": "youtube",
+     "url": "https://www.youtube.com/watch?v=EngW7tLk6R8",
+     "embedUrl": "https://www.youtube.com/embed/EngW7tLk6R8?feature=oembed",
+     "thumbnail": "https://i.ytimg.com/vi/EngW7tLk6R8/hqdefault.jpg",
+     "format": "video",
+     "type": "oembed",
+     "videoId": "EngW7tLk6R8",
+     "source": "youtube"
+    }
+   },
+   "youtube": {
+    "loading_method": "lightweight"
+   }
+  }
+ }
+}

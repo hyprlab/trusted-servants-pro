@@ -2,7 +2,7 @@
 {% from "_help_chip.html" import chip, hrow %}
 {% block title %}Watchtower · Deletes{% endblock %}
 {% block heading %}Watchtower{% endblock %}
-{% block heading_help %}Recycle bin for soft-deleted files. Restorable for {{ retention_days }} days; then permanently purged on the next sweep.{% endblock %}
+{% block heading_help %}{% include "watchtower/_heading_help.html" %}{% endblock %}
 {% block content %}
 {% include "watchtower/_tabs.html" %}
 

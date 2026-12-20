@@ -1,0 +1,139 @@
+{# The site footer's parts. The footer templates (classic, mega, minimal,
+   stacked, _custom) draw themselves from these, and so do the page
+   builder's footer elements (app/builder/elements/site_parts.py), so a
+   footer made in the builder from them looks exactly as the template's.
+
+   A part may come in more than one form: each footer layout draws a few
+   pieces its own way (Mega's link columns have no wrapper, the custom
+   layouts' blocks carry fe-footer-block classes...). Import with context:
+   they read site and footer_content(site). `inner` is the HTML inside. #}
+{% from "frontend/footers/_footer_helpers.html" import footer_inner_attrs, footer_copyright_text, footer_link %}
+{% from "frontend/footers/_footer_bg.html" import footer_bg_class, footer_bg_style, footer_bg_data_attrs, footer_bg_inner %}
+
+{# The <footer>, its background and its inner, width-bound column. #}
+{% macro footer_shell(variant, inner) -%}
+{%- set _bg = footer_content(site).bg -%}
+{%- set _min_h = (site.frontend_footer_min_height_vh if site else 0) or 0 -%}
+{%- set _font_scale = (site.frontend_footer_font_scale if site else 100) or 100 -%}
+<footer class="fe-footer fe-footer-{{ variant }} {{ footer_bg_class(_bg) }}"
+        {% set _bgs = footer_bg_style(_bg, _min_h, _font_scale) %}{% if _bgs %}style="{{ _bgs }}"{% endif %}
+        {{ footer_bg_data_attrs(_bg) }}>
+  {{ footer_bg_inner(_bg, site) }}
+  <div {{ footer_inner_attrs(site) }}>{{ inner }}</div>
+</footer>
+{%- endmacro %}
+
+{# A group of parts, laid out as the footer layouts lay theirs. #}
+{% set FOOTER_GROUPS = {
+  'classic_grid': 'fe-footer-classic-grid',
+  'bottom': 'fe-footer-bottom',
+  'mega_grid': 'fe-footer-mega-grid',
+  'mega_brand': 'fe-footer-mega-brand',
+  'minimal_row': 'fe-footer-minimal-row',
+  'brand_center': 'fe-footer-brand--center',
+  'bottom_center': 'fe-footer-bottom fe-footer-bottom--center',
+  'stack': 'fe-footer-custom-stack',
+  'row': 'fe-footer-custom-row',
+  'column': 'fe-footer-custom-col',
+} %}
+{% macro footer_group(kind, inner, cols=1) -%}
+{%- set _cls = FOOTER_GROUPS.get(kind, 'fe-footer-custom-col') -%}
+{%- if kind == 'row' %}{% set _cls = _cls ~ ' fe-footer-custom-row--cols-' ~ cols %}{% endif -%}
+<div class="{{ _cls }}">{{ inner }}</div>
+{%- endmacro %}
+
+{# Link columns. "block": the custom layouts' block; "grid": Classic's;
+   "center": Stacked's; "bare": Mega's, each column on its own. #}
+{% macro footer_links(form='block') -%}
+{%- set _cols = footer_content(site).columns -%}
+{%- if form == 'block' -%}
+{% include "frontend/footers/blocks/_link_columns.html" %}
+{%- elif form == 'bare' -%}
+{% for col in _cols %}
+      <div class="fe-footer-col">
+        {% if col.title %}<div class="fe-footer-col-title">{{ col.title }}</div>{% endif %}
+        <ul class="fe-footer-link-list">
+          {% for l in col.links %}
+          <li>{{ footer_link(l) }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+{%- elif _cols -%}
+<div class="fe-footer-cols{% if form == 'center' %} fe-footer-cols--center{% endif %}">
+        {% for col in _cols %}
+        <div class="fe-footer-col">
+          {% if col.title %}<div class="fe-footer-col-title">{{ col.title }}</div>{% endif %}
+          <ul class="fe-footer-link-list">
+            {% for l in col.links %}
+            <li>{{ footer_link(l) }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endfor %}
+      </div>
+{%- endif -%}
+{%- endmacro %}
+
+{# The copyright line. "block": the custom layouts' (only when set);
+   "plain": the prebuilt layouts' (always drawn); "padded": Classic's. #}
+{% macro footer_copyright(form='block') -%}
+{%- if form == 'block' -%}
+{% include "frontend/footers/blocks/_copyright.html" %}
+{%- elif form == 'padded' -%}
+<div class="fe-footer-copy">
+        {{ footer_copyright_text(footer_content(site).copyright, site) | safe_html }}
+      </div>
+{%- else -%}
+<div class="fe-footer-copy">{{ footer_copyright_text(footer_content(site).copyright, site) | safe_html }}</div>
+{%- endif -%}
+{%- endmacro %}
+
+{# The secondary links. "block" or "plain", as the copyright. #}
+{% macro footer_secondary_nav(form='block') -%}
+{%- set _nav = footer_content(site).secondary_nav -%}
+{%- if form == 'block' -%}
+{% include "frontend/footers/blocks/_secondary_nav.html" %}
+{%- elif _nav -%}
+<ul class="fe-footer-secondary-nav">
+        {% for l in _nav %}
+        <li><a href="{{ l.url|safe_url }}"{% if l.open_in_new_tab %} target="_blank" rel="noopener"{% endif %}>{{ l.label or '' }}</a></li>
+        {% endfor %}
+      </ul>
+{%- endif -%}
+{%- endmacro %}
+
+{# The social icons. "block", "plain", or "center" (Stacked's). #}
+{% macro footer_social(form='block') -%}
+{%- set _social = footer_content(site).social -%}
+{%- if form == 'block' -%}
+{% include "frontend/footers/blocks/_social_row.html" %}
+{%- elif _social -%}
+<ul class="fe-footer-social{% if form == 'center' %} fe-footer-social--center{% endif %}">
+        {% for s in _social %}
+        <li><a href="{{ s.url|safe_url }}" aria-label="{{ s.label or s.icon or 'Social link' }}"
+               target="_blank" rel="noopener">{{ icon(s.icon or 'link') }}</a></li>
+        {% endfor %}
+      </ul>
+{%- endif -%}
+{%- endmacro %}
+
+{# Any other footer block, by its type (blocks/_<type>.html). #}
+{% set FOOTER_BLOCKS = ['brand', 'link_columns', 'social_row', 'secondary_nav', 'copyright',
+                        'meeting_locations', 'contact_section', 'divider', 'spacer', 'powered_by',
+                        'admin_login', 'privacy_links'] %}
+{% macro footer_block(type) -%}
+{%- if type == 'brand' %}{% include "frontend/footers/blocks/_brand.html" %}
+{%- elif type == 'link_columns' %}{% include "frontend/footers/blocks/_link_columns.html" %}
+{%- elif type == 'social_row' %}{% include "frontend/footers/blocks/_social_row.html" %}
+{%- elif type == 'secondary_nav' %}{% include "frontend/footers/blocks/_secondary_nav.html" %}
+{%- elif type == 'copyright' %}{% include "frontend/footers/blocks/_copyright.html" %}
+{%- elif type == 'meeting_locations' %}{% include "frontend/footers/blocks/_meeting_locations.html" %}
+{%- elif type == 'contact_section' %}{% include "frontend/footers/blocks/_contact_section.html" %}
+{%- elif type == 'divider' %}{% include "frontend/footers/blocks/_divider.html" %}
+{%- elif type == 'spacer' %}{% include "frontend/footers/blocks/_spacer.html" %}
+{%- elif type == 'powered_by' %}{% include "frontend/footers/blocks/_powered_by.html" %}
+{%- elif type == 'admin_login' %}{% include "frontend/footers/blocks/_admin_login.html" %}
+{%- elif type == 'privacy_links' %}{% include "frontend/footers/blocks/_privacy_links.html" %}
+{%- endif %}
+{%- endmacro %}

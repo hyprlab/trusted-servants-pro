@@ -1,0 +1,8 @@
+<div {{ attrs() }}>
+{%- for item in content.content.days or [] -%}
+<div class="hw-business-hours__row{% if item.accent_style %} hw-business-hours__row-accent{% endif %}">
+<div class="hw-business-hours__day" data-hw-edit="content.content.days[{{ loop.index0 }}].day">{{ rich(item.day) }}</div>
+<div class="hw-business-hours__time" data-hw-edit="content.content.days[{{ loop.index0 }}].time">{{ rich(item.time) }}</div>
+</div>
+{%- endfor -%}
+</div>

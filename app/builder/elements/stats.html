@@ -1,0 +1,27 @@
+{% import "_macros.html" as m with context %}
+{%- set rows = content.content['items'] if content.content and content.content['items'] else [] -%}
+<div {{ attrs() }}>
+{%- if not rows|length -%}
+{#- With no items Breakdance shows its sample grid. -#}
+{%- set demo = [
+  ['<path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"/><path d="M8 14v.5"/><path d="M16 14v.5"/><path d="M11.25 16.25h1.5L12 17l-.75-.75Z"/>', '530+', 'Animals Saved'],
+  ['<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>', '12', 'Restaurants Visited'],
+  ['<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>', '7', 'Countries'],
+  ['<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>', '1024', 'Songs Performed'],
+  ['<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>', '2036', 'Hours Spent'],
+  ['<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>', '72', 'Hollidays Missed'],
+  ['<path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>', '34', 'Buses Stoped'],
+  ['<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>', '8', 'Lectures Attended']
+] -%}
+{%- for d in demo -%}
+<div class="hw-stats__item"><div class="hw-stats__icon hw-icon-atom">{{ icon({'svg': d[0], 'kind': 'stroke'}) }}</div><h3 class="hw-stats__number">{{ d[1] }}</h3><p class="hw-stats__text">{{ d[2] }}</p></div>
+{%- endfor -%}
+{%- endif -%}
+{%- for item in rows -%}
+<div class="hw-stats__item">
+{%- if item.icon and (item.icon.svg or item.icon.url) %}{{ m.iconAtom('hw-stats__icon', item.icon, false, false) }}{% endif -%}
+<h3 class="hw-stats__number" data-hw-edit="content.content.items.{{ loop.index0 }}.number">{{ rich(item.number or '34') }}</h3>
+<p class="hw-stats__text" data-hw-edit="content.content.items.{{ loop.index0 }}.text">{{ rich(item.text or 'Buses Stoped') }}</p>
+</div>
+{%- endfor -%}
+</div>

@@ -22,7 +22,7 @@
     root.setAttribute('data-theme-pref', pref);
   })();
 </script>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v=app_build_id) }}">
+{% include '_admin_styles.html' %}
 </head>
 <body class="setup-body">
 <div class="setup-shell">
@@ -196,7 +196,7 @@
 </div>
 
 <script>
-  // Light or dark: saved to the account straight away (no app.js here).
+  // Light or dark: saved to the account straight away (no admin script here).
   (function(){
     var root = document.documentElement;
     function sync(){

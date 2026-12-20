@@ -1,0 +1,54 @@
+/* Simple Testimonial: Breakdance's default.css for it. The custom properties
+   are set from the element's settings; these are their starting values. */
+.hw-simple-testimonial {
+  --hw-st-image-size: 150px;
+  --hw-st-width: 100%;
+  --hw-st-quote-size: 0px;
+  --hw-st-quote-color: #999999;
+  --hw-st-outline-width: 4px;
+  --hw-st-outline-offset: 4px;
+  --hw-st-outline-offset-color: #ffffff;
+  --hw-st-border-width: 0px;
+  --hw-st-border-color: rgba(255, 255, 255, .1);
+  --hw-st-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 100%;
+  width: var(--hw-st-width);
+}
+.hw-simple-testimonial div:last-child { margin-bottom: 0; }
+.hw-simple-testimonial__image-outer-wrapper { display: flex; overflow: hidden; width: var(--hw-st-image-size);
+  height: var(--hw-st-image-size); margin-bottom: 25px; }
+.hw-simple-testimonial__image-inner-wrapper { overflow: hidden; width: 100%; height: 100%; }
+.hw-simple-testimonial__image-inner-wrapper img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hw-simple-testimonial__quote { position: relative; display: flex; align-items: center; margin-bottom: 25px; }
+.hw-simple-testimonial__quote > blockquote { order: 1; z-index: 1; margin: 0; padding: 0; border: 0;
+  font-size: 1.875em; line-height: 1.4; }
+.hw-simple-testimonial__author { margin-bottom: 8px; font-size: 1.125em; font-weight: 700; }
+.hw-simple-testimonial__author-info { margin-bottom: 0; font-size: .875em; }
+.hw-simple-testimonial__author,
+.hw-simple-testimonial__author-info,
+.hw-simple-testimonial__image-outer-wrapper { margin-left: var(--hw-st-quote-size); margin-right: var(--hw-st-quote-size); }
+/* Outlined circle */
+.hw-simple-testimonial__image-outer-wrapper.hw-simple-testimonial__outlined-circle-image { border-radius: 50%;
+  padding: var(--hw-st-outline-width); }
+.hw-simple-testimonial__outlined-circle-image > .hw-simple-testimonial__image-inner-wrapper {
+  padding: var(--hw-st-outline-offset); background-color: var(--hw-st-outline-offset-color); border-radius: 50%; }
+.hw-simple-testimonial__outlined-circle-image > .hw-simple-testimonial__image-inner-wrapper > img { border-radius: 50%; }
+/* Standard */
+.hw-simple-testimonial__image-outer-wrapper.hw-simple-testimonial__standard-image { border-radius: var(--hw-st-radius); }
+.hw-simple-testimonial__standard-image > .hw-simple-testimonial__image-inner-wrapper { position: relative; }
+.hw-simple-testimonial__standard-image > .hw-simple-testimonial__image-inner-wrapper::after { content: ""; display: block;
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: var(--hw-st-radius);
+  border: var(--hw-st-border-width) solid var(--hw-st-border-color); }
+.hw-simple-testimonial__standard-image > .hw-simple-testimonial__image-inner-wrapper > img { border-radius: var(--hw-st-radius); }
+/* Masked */
+.hw-simple-testimonial__image-inner-wrapper--mask { -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; }
+/* Quote marks */
+.hw-simple-testimonial__quote-mark { flex: 1 0 auto; width: var(--hw-st-quote-size); height: var(--hw-st-quote-size); }
+.hw-simple-testimonial__quote-mark path { fill: var(--hw-st-quote-color); }
+.hw-simple-testimonial__quote-mark.left-icon { margin-bottom: auto; }
+.hw-simple-testimonial__quote-mark.right-icon { order: 2; margin-top: auto; transform: scaleX(-1); }

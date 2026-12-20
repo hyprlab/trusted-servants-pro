@@ -1,0 +1,435 @@
+/* ── Guided Zoom launcher ──────────────────────────────────────────── */
+.zoom-guide-launch { margin: 4px 0 18px; }
+.zoom-guide-btn { font-size: var(--fs-md); padding: 11px 20px; display: flex; width: 100%;
+  align-items: center; justify-content: center; gap: var(--gap-sm); box-shadow: 0 6px 18px rgba(11,92,255,.22); }
+.zoom-guide-btn .icon { width: 1.15em; height: 1.15em; }
+.zoom-guide-hint { margin: 1rem 2px 0; }
+.zoom-guide-launch .zg-callout { margin-top: 1rem; }
+
+/* Otp/IMAP settings block in the Security tab */
+.otp-imap-divider { display: flex; align-items: center; gap: var(--gap-md); margin: 10px 0 2px;
+  font-size: var(--fs-xs); font-weight: 700; letter-spacing: .02em; text-transform: uppercase;
+  color: var(--muted); }
+.otp-imap-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.otp-imap-lead { margin: 0 0 4px; }
+.otp-imap-grid { display: grid; grid-template-columns: 2fr 1fr; gap: var(--gap-lg); }
+@media (max-width: 540px) { .otp-imap-grid { grid-template-columns: 1fr; } }
+
+/* Wider panel + internal layout */
+.zoom-guide-panel { max-width: 560px; }
+.zoom-guide-head { align-items: flex-start; }
+.zoom-guide-head h2 { display: flex; align-items: center; gap: var(--gap-sm); }
+.zoom-guide-head h2 .icon { color: var(--brand); width: 1.05em; height: 1.05em; }
+.zoom-guide-meeting-name { margin: 3px 0 0; color: var(--muted); font-size: var(--fs-sm); }
+
+/* Stepper rail */
+.zoom-guide-steps { display: flex; list-style: none; margin: 0; padding: 16px 22px 6px;
+  gap: var(--gap-xs); }
+.zg-step { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--gap-xs);
+  position: relative; color: var(--muted); font-size: var(--fs-2xs); font-weight: 600;
+  cursor: pointer; background: none; border: none; }
+.zg-step:hover .zg-step-num { border-color: var(--brand); color: var(--brand); }
+.zg-step:hover.is-active .zg-step-num { color: #fff; }
+.zg-step:focus-visible { outline: none; }
+.zg-step:focus-visible .zg-step-num { box-shadow: 0 0 0 4px var(--brand-soft); }
+.zg-step::before { content: ""; position: absolute; top: 14px; left: calc(-50% + 16px);
+  width: calc(100% - 32px); height: 2px; background: var(--border); z-index: 0; }
+.zg-step:first-child::before { display: none; }
+.zg-step.is-active::before, .zg-step.is-done::before { background: var(--brand); }
+.zg-step-num { position: relative; z-index: 1; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--panel-2); border: 2px solid var(--border);
+  font-weight: 700; font-size: var(--fs-sm); transition: all .18s ease; }
+.zg-step.is-active .zg-step-num { background: var(--brand); border-color: var(--brand); color: #fff;
+  box-shadow: 0 0 0 4px var(--brand-soft); }
+.zg-step.is-done .zg-step-num { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+.zg-step.is-active .zg-step-label, .zg-step.is-done .zg-step-label { color: var(--text); }
+
+.zoom-guide-body { gap: 0; }
+.zg-panel { display: none; flex-direction: column; gap: var(--gap-lg); }
+.zg-panel.is-active { display: flex; animation: zgFade .25s ease; }
+@keyframes zgFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.zg-title { font-size: var(--fs-lg); font-weight: 700; margin: 0; }
+.zg-lead { margin: 0; color: var(--muted); line-height: 1.5; }
+
+/* Callouts */
+.zg-callout { display: flex; gap: var(--gap-md); padding: 12px 14px; border-radius: var(--r-lg);
+  font-size: var(--fs-sm); line-height: 1.45; align-items: flex-start; }
+.zg-callout .icon { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; }
+.zg-callout-warn { background: color-mix(in srgb, var(--warning) 14%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--warning) 40%, var(--border)); }
+.zg-callout-warn .icon { color: var(--warning); }
+.zg-callout-info { background: var(--brand-soft);
+  border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--border)); }
+.zg-callout-info .icon { color: var(--brand); }
+
+/* Credential rows */
+.zg-creds { display: flex; flex-direction: column; gap: var(--gap-sm); background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: var(--r-lg); padding: 12px 14px; }
+.zg-cred-row { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-lg);
+  flex-wrap: wrap; }
+.zg-cred-label { display: inline-flex; align-items: center; gap: var(--gap-xs); font-size: var(--fs-sm);
+  font-weight: 600; color: var(--muted); }
+.zg-cred-label .icon { width: 16px; height: 16px; }
+.zg-pw { display: inline-flex; align-items: center; gap: var(--gap-sm); }
+
+/* Screenshots + figcaption */
+.zg-shot { margin: 2px 0 0; position: relative; cursor: zoom-in; }
+.zg-shot img { width: 100%; display: block; border-radius: var(--r-lg); border: 1px solid var(--border);
+  transition: filter .15s ease; }
+.zg-shot:hover img { filter: brightness(.96); }
+.zg-shot figcaption { position: absolute; right: 10px; bottom: 10px; display: inline-flex;
+  align-items: center; gap: var(--gap-2xs); font-size: var(--fs-2xs); font-weight: 600; color: #fff;
+  background: rgba(17,24,39,.72); padding: 4px 9px; border-radius: var(--r-pill);
+  backdrop-filter: blur(4px); }
+.zg-shot figcaption .icon { width: 14px; height: 14px; }
+
+/* OTP block */
+.zg-otp { display: flex; flex-direction: column; gap: var(--gap-md); padding: 14px;
+  border: 1px dashed var(--border); border-radius: var(--r-lg); }
+.zg-otp-instruction { margin: 0; font-size: var(--fs-sm); line-height: 1.5; }
+.zg-otp-instruction .icon { width: 16px; height: 16px; color: var(--muted);
+  vertical-align: -3px; margin-right: 5px; }
+.zg-otp-fetch { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--gap-sm); }
+.zg-otp-fetch.is-loading { opacity: .75; cursor: progress; }
+.zg-otp-result {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-xs);
+  padding: 14px;
+  background: var(--brand-soft);
+  border-radius: var(--r-lg);
+}
+.zg-otp-meta { margin: 0; }
+.zg-otp-error { margin: 0; color: var(--danger); font-size: var(--fs-sm); font-weight: 600; }
+/* Collapsible webmail fallback disclosure */
+.zg-webmail { margin-top: 2px; }
+.zg-webmail-toggle { display: flex; align-items: center; gap: var(--gap-xs); width: 100%;
+  background: none; border: none; padding: 4px 0; cursor: pointer; text-align: left;
+  color: var(--brand); font-size: var(--fs-xs); font-weight: 600; }
+.zg-webmail-toggle:hover { text-decoration: underline; }
+.zg-webmail-toggle > span { flex: 1; }
+.zg-webmail-caret { flex: 0 0 auto; width: 16px; height: 16px;
+  transition: transform .22s ease; }
+.zg-webmail.is-open .zg-webmail-caret { transform: rotate(180deg); }
+.zg-webmail-panel { overflow: hidden; max-height: 0; opacity: 0;
+  transition: max-height .28s ease, opacity .2s ease; }
+.zg-webmail.is-open .zg-webmail-panel { max-height: 360px; opacity: 1; }
+.zg-webmail-inner { display: flex; flex-direction: column; gap: var(--gap-sm); padding-top: 6px; }
+.zg-webmail-login { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--gap-sm); }
+.zg-webmail-creds { margin: 0; }
+.zg-skip-note { margin: 2px 0 0; }
+
+/* Launch step */
+.zg-launch-btn { align-self: stretch; justify-content: center; font-size: var(--fs-lg); padding: 13px;
+  display: inline-flex; align-items: center; gap: var(--gap-sm); }
+.zg-launch-btn .icon { width: 1.15em; height: 1.15em; }
+.zg-launch-details { background: var(--panel-2); }
+
+/* Footer */
+.zoom-guide-foot { justify-content: flex-start; align-items: center; }
+.zg-foot-spacer { flex: 1; }
+/* `.btn { display: inline-flex }` outranks the UA `[hidden]` rule (equal
+   specificity, later wins), so a `hidden` footer button would still show.
+   Force it closed with a higher-specificity selector. Same guard for the
+   step panels and OTP result, which also carry display rules. */
+.zoom-guide-foot .btn[hidden],
+.zoom-guide-modal [hidden] { display: none !important; }
+
+/* Lightbox */
+.zg-lightbox .modal-backdrop { background: rgba(8,11,18,.82); backdrop-filter: blur(8px); }
+.zg-lightbox-inner { position: relative; margin: 4vh auto; width: min(1100px, 94vw);
+  display: flex; flex-direction: column; align-items: center; gap: var(--gap-lg); }
+.zg-lightbox-img { max-width: 100%; max-height: 84vh; border-radius: var(--r-xl);
+  box-shadow: 0 24px 70px rgba(0,0,0,.5); }
+.zg-lightbox-caption { color: #e6e8f0; font-size: var(--fs-base); text-align: center; margin: 0;
+  text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.zg-lightbox-close { position: absolute; top: -6px; right: -6px; background: rgba(0,0,0,.55);
+  color: #fff; border-radius: 50%; width: 38px; height: 38px; z-index: 2; }
+.zg-lightbox-close:hover { background: rgba(0,0,0,.8); }
+
+.fieldset { border: 1px solid var(--border); border-radius: var(--r-lg); padding: 2rem; margin: 0;
+  display: flex; flex-direction: column; gap: var(--gap-5xl); }
+/* `display: flex` above overrides the user-agent `display: none`
+   that the HTML `hidden` attribute would normally apply, so a
+   `<fieldset class="fieldset" hidden>` would otherwise still render.
+   Re-assert the hide so toggled panels (library content-mode picker,
+   etc.) actually disappear. */
+.fieldset[hidden] { display: none; }
+.fieldset legend { font-size: var(--fs-base); font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .5px; padding: 0 6px; }
+.fieldset-inline { padding: 1rem 1.25rem; gap: var(--gap-lg); }
+
+.day-list { display: flex; flex-direction: column; gap: var(--gap-sm); }
+.day-row { display: grid;
+  grid-template-columns: minmax(120px, 140px) 120px 120px 120px; gap: var(--gap-sm); align-items: center; }
+.day-row > .day-check { grid-column: 1; }
+.day-row-head { align-items: end; padding-bottom: 2px; border-bottom: 1px solid var(--border);
+  margin-bottom: 4px; }
+.day-col-label { font-size: var(--fs-2xs); font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .5px; padding: 0 2px; }
+.day-row .day-field { padding: 7px 10px; border-radius: var(--r-md); border: 1px solid var(--border);
+  background: var(--panel-2); color: var(--text); font-size: var(--fs-xs); font-family: inherit; }
+.day-row .day-field:disabled { opacity: .45; }
+.day-row .day-check, .form .day-row .day-check { margin: 0; display: inline-flex;
+  flex-direction: row; align-items: center; gap: var(--gap-md); }
+.day-row .day-check .day-label { font-size: var(--fs-sm); }
+.day-row:not(.on) .day-check .day-label { color: var(--muted); }
+.chip-sm { padding: 1px 7px; font-size: var(--fs-2xs); margin-right: 3px; }
+.chip-archived { background: var(--panel-2); color: var(--muted); border: 1px solid var(--border); }
+.radio-row { display: flex; gap: var(--gap-md); flex-wrap: wrap; }
+.radio { display: flex; gap: var(--gap-sm); align-items: center; padding: 8px 12px;
+  border: 1px solid var(--border); border-radius: var(--r-md); background: var(--panel-2);
+  cursor: pointer; font-weight: 500; }
+.radio input { accent-color: var(--brand); }
+.row-inline { display: flex; gap: var(--gap-sm); align-items: center; margin-bottom: 10px; flex-direction: row; }
+.row-inline input { flex: 1; padding: 7px 10px; border: 1px solid var(--border);
+  border-radius: var(--r-md); background: var(--panel-2); color: var(--text); }
+.meeting-logo { max-height: 48px; max-width: 48px; border-radius: var(--r-md);
+  margin-right: 10px; vertical-align: middle; }
+.reading-thumb { width: 56px; height: 56px; object-fit: cover; border-radius: var(--r-md);
+  border: 1px solid var(--border); margin-right: 12px; flex: 0 0 auto; }
+.reading-hero { max-width: 320px; max-height: 220px; border-radius: var(--r-lg);
+  border: 1px solid var(--border); margin-bottom: 12px; display: block; }
+form.hide-zoom .zoom-only, form.hide-zoom .zoom-only-field { display: none; }
+/* Video-conferencing platform fieldsets: the enable toggle sits at the top;
+   when off the fields collapse so the fieldset is just the toggle row. */
+.conf-fields { margin-top: 10px; }
+.conf-fieldset.conf-off { padding-bottom: 12px; }
+
+/* Settings modal */
+.modal-lg .modal-panel { max-width: 1180px; }
+#settings-modal .modal-panel { height: calc(100vh - 10vh); max-width: 1280px; /* Settings modal layout: section nav on the left, the active pane on the right with its own head (pane title + close). Below 720px the two become separate screens, see the mobile block further down. */ flex-direction: row; }
+
+/* WordPress importer modal — same full-height treatment as the
+   settings modal so the iframe has a tall canvas to render the
+   wizard pages without scrolling the wrapper. */
+#wp-import-modal .modal-panel { height: calc(100vh - 10vh); max-width: 1180px; }
+#wp-import-frame { flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; border: 0; background: var(--panel); }
+
+/* Off-site backup wizard modal — mirrors the WP importer treatment so
+   the iframe has room to render the 5-step wizard without clipping. */
+#backup-wizard-modal .modal-panel { height: calc(100vh - 10vh); max-width: 1180px; }
+#backup-wizard-frame { flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; border: 0; background: var(--panel); }
+
+/* Off-site backups admin modal — hosts the list / runs / restore pages
+   in embed mode so the user can manage targets without leaving the
+   settings overlay. */
+#backups-modal .modal-panel { height: calc(100vh - 10vh); max-width: 1180px; }
+#backups-frame { flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; border: 0; background: var(--panel); }
+
+/* Email-list CSV-import wizard modal — same full-height treatment so
+   the multi-step wizard inside the iframe has room for the upload
+   form, the column-mapping table, the dry-run sample, and the done
+   screen without clipping. */
+#ts-import-wizard-modal .modal-panel { height: calc(100vh - 10vh); max-width: 1180px; }
+#ts-import-frame { flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; border: 0; background: var(--panel); }
+#settings-modal .settings-body { flex: 1 1 auto; height: auto; min-height: 0; }
+/* Same width, gutter and row padding as the main sidebar (.sidebar, .side-item). */
+.settings-nav { --side-gutter: 14px; flex: 0 0 var(--sidebar-w); display: flex; flex-direction: column; min-height: 0;
+  background: var(--panel-2); border-right: 1px solid var(--border); }
+.settings-nav-head { display: flex; align-items: center; justify-content: space-between;
+  gap: var(--gap-sm); flex-shrink: 0; min-height: 61px; padding: 14px calc(var(--side-gutter) + 12px); box-sizing: border-box; }
+.settings-nav-head h2 { font-size: var(--fs-lg); font-weight: 700; }
+.settings-nav-close { display: none; }
+.settings-tabs { display: flex; flex-direction: column; gap: var(--gap-3xs); flex: 1 1 auto;
+  min-height: 0; padding: 0 var(--side-gutter) 16px; overflow-y: auto; overflow-x: hidden; }
+.settings-nav-group { padding: 14px 12px 6px; font-size: var(--fs-2xs); font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.settings-nav-group:first-child { padding-top: 4px; }
+.settings-nav-sep { height: 1px; margin: 10px 12px; background: var(--border); }
+.settings-tab { display: flex; align-items: center; gap: var(--gap-md); width: 100%;
+  padding: 9px 12px; border: 0; border-radius: var(--r-md); background: none;
+  font: inherit; font-size: var(--fs-base); font-weight: 600; line-height: 1.3;
+  color: var(--muted); text-align: left; cursor: pointer;
+  /* Same as the main sidebar's current page: bold, with a bar on the left (inside the list's side padding, so its clip doesn't cut it). */
+  position: relative;
+}
+.settings-tab-icon { display: inline-flex; flex: 0 0 auto; }
+.settings-tab-icon .icon { width: 18px; height: 18px; }
+.settings-tab-label { flex: 1 1 auto; min-width: 0; }
+.settings-tab-chev { display: none; }
+@media (hover: hover) {
+  .settings-tab:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
+}
+.settings-tab:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.settings-tab.active { color: var(--access, var(--brand)); background: var(--brand-soft); font-weight: 700; }
+.settings-main { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex;
+  flex-direction: column; position: relative; }
+.settings-main-head { gap: var(--gap-sm); min-height: 61px; box-sizing: border-box; }
+.settings-pane-title { flex: 1 1 auto; min-width: 0; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.settings-back { display: none; }
+@media (max-width: 1000px) and (min-width: 721px) {
+  .settings-nav { flex-basis: 200px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #settings-modal .settings-nav,
+  #settings-modal .settings-main { transition: none; }
+}
+.settings-body { flex: 1 1 auto; min-height: 0; display: flex; height: 70vh; background: var(--panel); }
+.settings-pane { display: none; flex: 1 1 auto; min-height: 0; width: 100%; }
+/* Global Settings pane defaults — single source of truth so new tabs
+   inherit consistent spacing without per-pane CSS:
+     · 2rem padding around the outer container
+     · 1rem gap between top-level children (cards, forms, etc.)
+     · titles (.u-name) sized at 0.85rem
+     · toggle / row containers (.special-page-row) padded at 1rem
+   Per-pane overrides win on specificity (e.g. the Appearance pane
+   keeps its own internal padding since it scrolls a tall stack of
+   sub-sections). Iframe-hosting panes opt out of padding via the
+   :has() rule below so the iframe fills edge-to-edge. */
+.settings-pane.active {
+  display: flex; flex-direction: column;
+  padding: 2rem; gap: var(--gap-2xl);
+  overflow-y: auto; overflow-x: hidden; min-width: 0;
+}
+.settings-pane.active > * { max-width: 100%; min-width: 0; }
+/* Every section spaced like the page: --content-px around it and
+   --stack-gap between its cards (the section's gap alone). By ID, so it
+   outranks the per-pane paddings below. A pane holding a page in an
+   iframe has none; that page's own content padding matches. */
+#settings-modal .settings-pane.active:not(:has(> iframe.settings-frame)) { padding: var(--content-px); gap: var(--stack-gap); }
+#settings-modal .settings-pane .data-card,
+#settings-modal .settings-pane .data-card:last-child { margin-bottom: 0; }
+.settings-pane.active .u-name { font-size: var(--fs-base); font-weight: 700; line-height: 1.3; }
+.settings-pane.active .special-page-row { padding: 1rem; }
+.settings-pane.active:has(> iframe.settings-frame),
+.settings-pane.active:has(> .settings-frame) {
+  padding: 0; gap: 0;
+}
+.settings-frame { width: 100%; height: 100%; border: 0; background: var(--panel); }
+/* Appearance, Branding and Login Screen panes — single-column stack of
+   .data-card sections. Matches the Data pane's chrome (left-accent cards
+   on a 20×24 padded canvas) so the settings tabs read as one language. */
+.settings-pane:is([data-pane="appearance"], [data-pane="branding"], [data-pane="login-screen"]) {
+  flex-direction: column; padding: 20px 24px; gap: var(--gap-sm);
+  overflow-y: auto; overflow-x: hidden; min-width: 0;
+}
+/* Sidebar tab — flex column with comfortable padding so the form
+   doesn't get stretched horizontally and the Save button sits
+   naturally at the bottom-right of the form rather than full-height
+   on the right edge of the pane. */
+/* Sidebar pane — single-column stack of .data-card sections matching
+   Data / Appearance / Email / Users / Timezone / Security. The form
+   inside the card lays itself out as a normal flex column; the card's
+   own 2 rem padding owns the inset. */
+.settings-pane[data-pane="sidebar"] {
+  flex-direction: column; padding: 20px 24px; gap: var(--gap-sm);
+  overflow-y: auto; overflow-x: hidden; min-width: 0;
+}
+.settings-pane[data-pane="sidebar"] > * { max-width: 100%; min-width: 0; }
+.settings-pane[data-pane="sidebar"] .data-card > .form {
+  margin: 0; padding: 0; width: 100%; gap: var(--gap-xl);
+}
+.turnstile-form .form-actions { justify-content: flex-start; }
+.appearance-branding-form .u-name + p { margin: 0 0 8px; }
+.appearance-branding-form label { gap: var(--gap-xs); font-size: var(--fs-sm); }
+.appearance-branding-form label.check { flex-direction: row; align-items: center; gap: var(--gap-sm);
+  background: transparent; border: 0; padding: 0; font-weight: 400; }
+.appearance-branding-form label.check input { width: auto; margin: 0; }
+/* Forms inside Appearance cards: reset the global .form's 2rem gap to a
+   compact 10px since the card head + lead paragraph already establish
+   the visual spacing, and let the form fill the card body. */
+.settings-pane:is([data-pane="appearance"], [data-pane="branding"], [data-pane="login-screen"]) .data-card > .form {
+  margin: 0; padding: 0; width: 100%; gap: var(--gap-md);
+}
+@media (max-width: 1024px) { .settings-pane[data-pane="appearance"] .theme-picker { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 600px) { .settings-pane[data-pane="appearance"] .theme-picker { grid-template-columns: repeat(2, 1fr); } }
+/* Legacy separator — kept for other panes that still use it (Email).
+   Appearance no longer renders one; each .data-card owns its own
+   visual separation via the brand left accent + shadow. */
+.settings-sep { border: 0; border-top: 1px solid var(--border); margin: 0 24px; width: auto; }
+
+.data-snapshot-list {
+  list-style: none; padding: 0; margin: 8px 0 12px;
+  display: flex; flex-direction: column; gap: var(--gap-xs);
+}
+.data-snapshot-row {
+  display: flex; align-items: center; gap: var(--gap-lg);
+  padding: 8px 12px; border: 1px solid var(--border);
+  border-radius: var(--r-md); background: var(--panel-2);
+}
+.data-snapshot-row:hover { background: var(--panel); }
+.data-snapshot-name { flex: 1 1 auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.data-snapshot-name code { font-size: var(--fs-sm); }
+.data-snapshot-row .smaller { flex: 0 0 auto; }
+.data-snapshot-row .btn { flex: 0 0 auto; }
+.branding-row { display: flex; gap: var(--gap-2xl); align-items: stretch; margin-top: 8px; }
+.branding-preview-wrap { flex-shrink: 0; display: flex; flex-direction: column; gap: var(--gap-xs); width: 248px; max-width: 100%; }
+.width-slider-label { margin-top: 4px; }
+.branding-save-row { margin-top: auto; margin-bottom: 1rem; display: flex; justify-content: flex-start; }
+/* Branding > Sidebar Logo preview: the top of a sidebar, the logo where
+   .brand puts it. */
+/* Settings > Branding: the top of a sidebar, as the real one draws it
+   (.brand and the nav rows share its rules), fading out below. */
+.sidebar-logo-mock {
+  --side-gutter: 14px;
+  width: var(--sidebar-w); max-width: 100%; height: 260px; box-sizing: border-box; overflow: hidden;
+  padding: 18px var(--side-gutter) 0;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-md);
+  pointer-events: none; user-select: none;
+}
+.sidebar-logo-mock nav {
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+          mask-image: linear-gradient(to bottom, #000 45%, transparent);
+}
+.branding-fields { flex: 1; display: flex; flex-direction: column; gap: var(--gap-md); min-width: 0; }
+.width-slider-head { display: flex; justify-content: space-between; align-items: baseline; }
+.width-slider-head output { font-variant-numeric: tabular-nums; color: var(--muted); font-size: var(--fs-sm); }
+.width-slider-label input[type="range"] { width: 100%; }
+/* Settings > About: one plain column, the same as Hyprapp's. */
+.about-pane { display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap-xs);
+  font-size: var(--fs-sm); color: var(--muted); }
+.about-pane p { margin: 0; }
+.about-logo { height: 56px; width: auto; }
+.about-pane .about-name { margin-top: 8px; font-size: var(--fs-lg); font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
+.about-pane p a { color: var(--text); font-weight: 600; text-decoration: underline;
+  text-decoration-color: var(--brand); text-decoration-thickness: 2px; text-underline-offset: 2px; }
+/* The check's answer comes beside its button, so the button never moves. */
+.about-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm); margin-top: 14px; }
+
+body.embed { background: var(--panel); }
+body.embed .embed-content { padding: var(--content-px); }
+body.embed .card:last-child { margin-bottom: 0; }
+.embed-actions { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+.sort-select { display: inline-flex; align-items: center; gap: var(--gap-xs); }
+.sort-select select { padding: 5px 8px; border-radius: var(--r-md); border: 1px solid var(--border);
+  background: var(--panel-2); color: var(--text); font-size: var(--fs-xs); font-family: inherit; }
+
+.mtype-chip { display: inline-block; margin-left: 12px; padding: 4px 12px; border-radius: var(--r-pill); white-space: nowrap;
+  font-size: var(--fs-2xs); font-weight: 600; letter-spacing: .3px; vertical-align: middle; }
+.mtype-online { background: rgba(11, 92, 255, 0.16); color: #0b5cff; }
+.mtype-hybrid { background: rgba(172, 72, 255, 0.18); color: #8b36d9; }
+.mtype-in_person { background: rgba(56, 198, 76, 0.2); color: #1f9d3b; }
+
+.meeting-description { color: var(--text); }
+/* Zoom block promoted to its own data-card inside the right column.
+   `.card`'s default bottom margin would push it off-center; zero it so
+   the card centers cleanly. */
+.zoom-card { width: 100%; }
+/* When no guided-launch button precedes it, the "Zoom" section divider
+   becomes the card's first child — drop its top hairline/padding so it
+   doesn't double up with the card's own top edge. */
+.zoom-card > .detail-section-divider:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+/* Per-platform accent: a colored left border distinguishes the conferencing
+   cards at a glance — green for Google Meet, purple for Teams. The detail
+   page renders inside an embed iframe whose `body.embed .card.data-card`
+   rule paints a 4px --brand (blue) left border, so these are scoped to the
+   same depth to win, with a plain fallback for any non-embed context. */
+.data-card.gmeet-card,
+body.embed .card.data-card.gmeet-card { border-left: 4px solid #22c55e; }
+.data-card.teams-card,
+body.embed .card.data-card.teams-card { border-left: 4px solid #8157f6; }
+/* Divider line between sub-sections inside a detail-block (e.g. the
+   right column's Location → Zoom transition). Adds a hairline +
+   breathing room in one rule so the inline `margin-top` style on
+   the old markup can go away. */
+.detail-section-divider {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.detail-label { font-size: var(--fs-2xs); font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+  color: var(--muted); margin-bottom: 1rem; }
+

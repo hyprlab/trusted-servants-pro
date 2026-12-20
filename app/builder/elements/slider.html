@@ -1,0 +1,10 @@
+{% import "_swiper.html" as sw with context %}
+<div {{ attrs() }}>
+<div class="hw-swiper-wrapper" {{ sw.config(design.slider) }}>
+<div class="swiper">
+<div class="swiper-wrapper">{{ children }}</div>
+</div>
+{%- if ctx.builder and not items|length %}<div class="hw-placeholder">Add slides from the Content tab.</div>{% endif -%}
+{{ sw.arrowsAndPagination(design.slider) }}
+</div>
+</div>

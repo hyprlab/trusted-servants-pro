@@ -1,0 +1,520 @@
+/* ── Top of the sidebar (base.html). Under the logo, the tool dock: a card
+   like the account card at the foot, with Search, Notifications and
+   Watchtower as icon buttons, then Web Frontend as a pair (its admin, the
+   public site). Each button names itself in a tooltip. Below it, in the
+   scroll area, the Dashboard row, styled like the nav links (same size,
+   hover and current-page bar), with no rule between it and the nav. ── */
+.side-dock { flex: 0 0 auto; position: relative; z-index: 2; display: flex; align-items: center; gap: var(--gap-xs);
+  margin: 0 0 var(--gap-sm); }
+.icon-btn.side-dock-btn { position: relative; min-width: 0; padding: 0; border: 0; font-family: inherit; border-radius: var(--r-lg); transition: background 120ms ease, color 120ms ease; }
+.icon-btn.side-dock-btn .icon { width: 18px; height: 18px; display: block; }
+.icon-btn.side-dock-btn:hover, .icon-btn.side-dock-btn:focus-visible { background: var(--panel); color: var(--text); text-decoration: none;
+  box-shadow: 0 0 0 1px var(--border); }
+.icon-btn.side-dock-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.icon-btn.side-dock-btn.is-active { background: var(--brand-soft); color: var(--access, var(--brand)); box-shadow: none; }
+/* A count on a button's corner, ringed in the card's color. */
+.nav-badge.side-dock-pip { position: absolute; top: 1px; left: calc(50% + 2px); margin: 0; min-width: 16px; padding: 0 4px;
+  font-size: var(--fs-3xs); line-height: 15px; text-align: center; box-shadow: 0 0 0 2px var(--bg); }
+.nav-badge.side-dock-pip.nav-badge-muted { background: var(--muted); color: #fff; }
+.side-live-dot.side-dock-dot { position: absolute; top: 3px; left: calc(50% + 7px); width: 7px; height: 7px;
+  box-shadow: 0 0 0 2px var(--bg); }
+/* Every button is the same width: each takes one share of the row, the
+   pair two. A light divider stands between each two, in the gap. */
+.side-dock > * + *::before, .side-dock-pair > * + *::before { content: ""; position: absolute; top: 9px; bottom: 9px; width: 1px;
+  background: var(--border); pointer-events: none; }
+.side-dock > * + *::before { left: calc(var(--gap-xs) / -2 - 0.5px); }
+.side-dock-pair > * + *::before { left: -0.5px; }
+/* Web Frontend: its admin and the public site, joined. */
+.side-dock-pair { position: relative; flex: 2 1 0; min-width: 0; display: flex; border-radius: var(--r-lg); background: var(--panel);
+  box-shadow: 0 0 0 1px var(--border); }
+.side-dock-pair > .icon-btn.side-dock-btn { border-radius: 0; }
+.side-dock-pair > .icon-btn.side-dock-btn:first-child { border-radius: var(--r-lg) 0 0 var(--r-lg); }
+.side-dock-pair > .icon-btn.side-dock-btn:last-child { border-radius: 0 var(--r-lg) var(--r-lg) 0; }
+.side-dock-pair > .icon-btn.side-dock-btn:hover { box-shadow: none; background: var(--hover); }
+.side-dock-pair > .icon-btn.side-dock-btn.is-active { background: var(--brand-soft); }
+.side-dock-pair .side-dock-pip, .side-dock-pair .side-dock-dot { box-shadow: 0 0 0 2px var(--panel); }
+/* The tooltip (the help tooltip's look), shown at once on hover or focus. */
+.side-dock-tip { display: inline-flex; align-items: center; gap: var(--gap-xs); left: 50%; transform: translateX(-50%);
+  padding: 4px 8px; font-weight: 500; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 100ms ease; }
+/* The end buttons' tooltips line up with their outer edge, so the first
+   doesn't run off the left of the viewport nor the last off the right. */
+.side-dock > .side-dock-btn:first-child .side-dock-tip { left: 0; transform: none; }
+.side-dock-pair > .side-dock-btn:last-child .side-dock-tip, .side-dock > .side-dock-btn:last-child .side-dock-tip { left: auto; right: 0; transform: none; }
+.side-dock-btn:hover .side-dock-tip, .side-dock-btn:focus-visible .side-dock-tip { opacity: 1; }
+/* Watchtower's tooltip lists each kind on its own line under the name. */
+.side-dock-tip:has(.side-item-chips:not([hidden])) { flex-direction: column; align-items: flex-start; gap: var(--gap-2xs); padding: 6px 10px; }
+.side-dock-tip .side-item-chips { display: grid; grid-template-columns: auto auto; gap: var(--gap-2xs) var(--gap-xs); }
+.side-dock-tip .side-item-chips .nav-badge { justify-self: start; }
+.side-dock-tip-note { color: var(--muted); }
+.side-dock-tip-note[hidden] { display: none; }
+@media (hover: none) { .side-dock-btn:hover .side-dock-tip { opacity: 0; } }
+.side-top { flex: 0 0 auto; display: flex; flex-direction: column; gap: var(--gap-3xs);
+  margin: 2px 0 6px; padding-bottom: 10px; }
+.side-item { position: relative; display: flex; align-items: center; gap: var(--gap-md); width: 100%; min-width: 0;
+  padding: 9px 12px; border: 0; border-radius: var(--r-md); background: none; color: var(--text);
+  font: inherit; font-weight: 500; line-height: 1.3; text-align: left; text-decoration: none; cursor: pointer;
+  transition: background 120ms ease, color 120ms ease; }
+.side-item:hover { background: var(--hover); color: var(--text); text-decoration: none; }
+.side-item:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.side-item-icon { display: inline-flex; flex: 0 0 auto; color: var(--muted); transition: color 120ms ease; }
+.side-item-icon .icon { width: 18px; height: 18px; display: block; }
+.side-item:hover .side-item-icon { color: var(--text); }
+.side-item-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-item.is-active { background: var(--brand-soft); color: var(--access, var(--brand)); font-weight: 650; }
+.side-item.is-active .side-item-icon { color: var(--access, var(--brand)); }
+.side-item-kbd { flex: 0 0 auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--fs-2xs); color: var(--muted); background: var(--panel); border: 1px solid var(--border);
+  border-radius: 5px; padding: 0 5px; line-height: 1.6; }
+.side-item-chips .nav-badge { flex: 0 0 auto; margin: 0; padding: 1px 7px;
+  font-size: var(--fs-2xs); line-height: 1.3; min-width: 18px; text-align: center; }
+.nav-badge.sidebar-notif-chip { background: #f59e0b; color: #fff; }
+.sidebar-notif-chip[hidden], .side-item-chips[hidden] { display: none; }
+.side-item-chips { display: inline-flex; align-items: center; gap: var(--gap-2xs); flex: 0 0 auto; }
+/* The public site's state: green and pulsing when live, grey when off. */
+.side-live-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 28%, transparent); }
+.side-live-dot.is-live { position: relative; background: #10b981; }
+.side-live-dot.side-dock-dot.is-live { position: absolute; }
+@media (prefers-reduced-motion: reduce) { .side-live-dot.is-live::after { animation: none; opacity: 0; } }
+@media (max-width: 880px) {
+  .side-item-kbd { display: none; }
+  .search-modal .modal-panel { margin: 4vh 12px 0; }
+}
+
+/* Modal */
+.modal-panel-notifications { width: min(480px, 100%); }
+.notif-modal-body { max-height: min(60vh, 560px); overflow-y: auto; padding: 0; }
+.notif-head-actions { display: inline-flex; align-items: center; gap: var(--gap-sm); }
+
+/* List */
+.notif-list { list-style: none; margin: 0; padding: 6px; display: flex;
+  flex-direction: column; gap: var(--gap-3xs); }
+.notif-item { display: flex; align-items: stretch; gap: var(--gap-2xs); border-radius: var(--r-lg);
+  transition: background 120ms ease; }
+.notif-item:hover { background: var(--hover); }
+.notif-link { flex: 1 1 auto; min-width: 0; display: flex; gap: var(--gap-lg);
+  padding: 12px; text-decoration: none; color: inherit; border-radius: var(--r-lg); }
+.notif-link:hover { text-decoration: none; }
+.notif-icon { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 9px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
+  color: var(--brand); }
+.notif-icon .icon { width: 17px; height: 17px; }
+.notif-text { min-width: 0; display: flex; flex-direction: column; gap: var(--gap-3xs); }
+.notif-title { font-weight: 600; font-size: var(--fs-sm); line-height: 1.3; color: var(--text); }
+.notif-body { font-size: var(--fs-xs); color: var(--muted); line-height: 1.4;
+  overflow: hidden; text-overflow: ellipsis; display: -webkit-box;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.notif-meta { font-size: var(--fs-2xs); }
+.notif-clear { flex: 0 0 auto; align-self: center; width: 30px; height: 30px;
+  margin-right: 8px; display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: var(--r-pill); background: transparent; color: var(--muted);
+  cursor: pointer; transition: background 120ms ease, color 120ms ease; }
+.notif-clear:hover { background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger); }
+.notif-clear .icon { width: 16px; height: 16px; }
+.notif-clear:disabled { opacity: 0.4; cursor: default; }
+
+/* Empty / loading states */
+.notif-empty { text-align: center; padding: 40px 28px; }
+.notif-empty-icon { display: inline-flex; width: 48px; height: 48px; border-radius: var(--r-pill);
+  align-items: center; justify-content: center; margin-bottom: 12px;
+  background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success); }
+.notif-empty-icon .icon { width: 24px; height: 24px; }
+/* Last child of the empty state now that the explanatory line is gone —
+   no trailing margin, so the icon + line sit centred in the padding. */
+.notif-empty-title { font-weight: 600; color: var(--text); margin: 0; }
+.notif-loading { padding: 32px; text-align: center; }
+
+/* Permission-locked button: editor-tier user has the broad gate but
+   fails the per-row check. Renders dim + greyed; cursor flips to
+   not-allowed on hover so the disabled state is obvious; the native
+   ``title`` attribute still surfaces the explanation tooltip. Used
+   on Library detail row actions and the File Browser actions; viewers
+   continue to see no button at all (kept hidden upstream). */
+.btn-perm-disabled,
+.btn-perm-disabled:hover,
+.btn-perm-disabled:focus,
+.btn-perm-disabled:active {
+  opacity: 0.42;
+  cursor: not-allowed;
+  filter: grayscale(60%);
+  box-shadow: none;
+  transform: none;
+  /* Native ``disabled`` already blocks click handlers, but some
+     browsers also kill pointer-events which would suppress the
+     tooltip. Force pointer-events back on so hover shows the
+     not-allowed cursor + the title attribute renders. */
+  pointer-events: auto;
+}
+.btn-perm-disabled:hover { opacity: 0.42; }
+
+/* Delete Log (recycle bin) */
+.dlog-list { list-style: none; padding: 0; margin: 0;
+  display: flex; flex-direction: column; gap: var(--gap-lg); }
+.dlog-item { padding: 14px 16px; border: 1px solid var(--border);
+  border-radius: var(--r-xl); background: var(--panel-2); }
+.dlog-item-head { display: grid; gap: var(--gap-xl); align-items: center;
+  grid-template-columns: 36px 1fr auto; }
+.dlog-icon { width: 36px; height: 36px; border-radius: var(--r-pill);
+  background: color-mix(in srgb, #ef4444 12%, var(--panel)); color: #b91c1c;
+  border: 1px solid color-mix(in srgb, #ef4444 35%, var(--border));
+  display: grid; place-items: center; }
+.dlog-icon .icon { width: 18px; height: 18px; }
+[data-theme="dark"] .dlog-icon { color: #fecaca; }
+.dlog-item-main { min-width: 0; }
+.dlog-filename { font-weight: 700; font-size: var(--fs-base);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dlog-meta { margin-top: 2px; }
+.dlog-days-left { color: var(--muted); }
+.dlog-days-out  { color: #b91c1c; }
+.dlog-actions { display: flex; gap: var(--gap-sm); flex-wrap: wrap; }
+
+/* Nested tree showing where the file lived. Indent each level
+   slightly with a thin connector line so it reads as a hierarchy
+   rather than a flat list. */
+.dlog-tree { list-style: none; padding: 0; margin: 10px 0 0 8px;
+  display: flex; flex-direction: column; gap: var(--gap-3xs);
+  font-size: var(--fs-xs); }
+.dlog-tree-node { position: relative; padding: 4px 0 4px 22px; }
+.dlog-tree-node::before { content: ""; position: absolute; left: 6px;
+  top: 0; bottom: 0; width: 1px;
+  background: color-mix(in srgb, var(--border) 80%, transparent); }
+.dlog-tree-node:last-child::before { bottom: 50%; }
+.dlog-tree-node::after { content: ""; position: absolute; left: 6px;
+  top: 14px; width: 12px; height: 1px;
+  background: color-mix(in srgb, var(--border) 80%, transparent); }
+.dlog-tree-kind { display: inline-block; min-width: 88px; padding: 1px 8px;
+  margin-right: 8px; border-radius: var(--r-pill);
+  background: var(--panel); border: 1px solid var(--border);
+  font-size: var(--fs-2xs); font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--muted); }
+.dlog-tree-label { color: var(--text); font-weight: 500; }
+a.dlog-tree-label { color: var(--brand); text-decoration: none; }
+a.dlog-tree-label:hover { text-decoration: underline; }
+@media (max-width: 640px) {
+  .dlog-item-head { grid-template-columns: 36px 1fr; }
+  .dlog-actions { grid-column: 1 / -1; }
+}
+
+/* Recent password resets table on Access Requests */
+.ar-recent-resets-tbl { font-size: var(--fs-sm); }
+
+/* Split login screen */
+.login-split { position: relative; min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr;
+  background: var(--bg); perspective: 1400px; perspective-origin: 50% 50%; overflow: hidden; }
+.login-split .login-hero,
+.login-split .login-form-pane { position: relative; z-index: 2; will-change: transform;
+  transition: transform 1500ms cubic-bezier(0.7, 0, 0.3, 1); }
+.login-split .login-hero { transform-origin: left center; backface-visibility: hidden; }
+.login-split .login-form-pane { transform-origin: right center; backface-visibility: hidden; }
+.login-split.logging-in .login-hero { transform: rotateY(-105deg) translateX(-12%); }
+.login-split.logging-in .login-form-pane { transform: rotateY(105deg) translateX(12%); }
+
+.login-warp { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  transition: opacity 260ms ease-in; z-index: 0; background: #000; }
+.login-split.logging-in .login-warp { opacity: 1; }
+.login-warp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.login-warp-white { position: absolute; inset: 0; background: var(--bg); opacity: 0;
+  transition: opacity 400ms ease-in; z-index: 3; }
+.login-split.fading-white .login-warp-white { opacity: 1; }
+
+html.login-fade-in body { animation: login-page-fade-in 650ms ease-out both; }
+@keyframes login-page-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.login-warp-logo-wrap { position: absolute; inset: 0; display: flex; align-items: center;
+  justify-content: center; z-index: 2; pointer-events: none; }
+.login-warp-logo { width: 15vw; max-width: 320px; min-width: 140px; height: auto; display: block;
+  filter: brightness(0) invert(1); opacity: 0; transform: scale(0.92);
+  transition: opacity 600ms ease-out 200ms, transform 900ms ease-out 200ms; }
+.login-split.logging-in .login-warp-logo { opacity: 1; transform: scale(1); }
+/* Text on the sign-in panel and its Settings preview: white on a dark
+   background, near-black on a light one. app/login_bg.py (and the
+   preview script) add on-light, or on-light-lt / on-light-dk when a
+   dynamic background is light in only one theme mode. */
+.login-hero, .la-preview { --hero-ink: #fff; --hero-ink-inv: #0b1220; --hero-logo-filter: brightness(0) invert(1); }
+.login-hero.on-light, .la-preview.on-light,
+html:not([data-theme="dark"]) .login-hero.on-light-lt, html:not([data-theme="dark"]) .la-preview.on-light-lt,
+html[data-theme="dark"] .login-hero.on-light-dk, html[data-theme="dark"] .la-preview.on-light-dk {
+  --hero-ink: #0b1220; --hero-ink-inv: #fff; --hero-logo-filter: brightness(0); }
+/* Login Screen > Fellowship logo: recolor it with the text in the
+   chosen theme modes; otherwise it keeps its own colors. */
+html:not([data-theme="dark"]) :is(.login-hero, .la-preview).logo-adapt-light .login-hero-brand,
+html[data-theme="dark"] :is(.login-hero, .la-preview).logo-adapt-dark .login-hero-brand { filter: var(--hero-logo-filter); }
+.login-hero { position: relative; background: linear-gradient(135deg, #0a3eb5 0%, #1153e7 55%, #2e6bff 100%);
+  color: var(--hero-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 32px; overflow: hidden; }
+.login-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+/* dynbg.css makes a host's children position: relative; these two stay absolute. */
+.login-hero > .login-hero-bg, .login-hero > .login-hero-footer { position: absolute; }
+.login-hero-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: var(--gap-5xl); text-align: center; }
+.login-hero-logo { width: 32px; height: auto; display: block; flex: none; }
+.login-hero-title { color: var(--hero-ink); font-weight: 700; font-size: var(--fs-lg); white-space: nowrap; }
+.login-request-btn { background: var(--hero-ink); color: var(--hero-ink-inv); border: 0; border-radius: var(--r-pill);
+  padding: 10px 22px; font-size: var(--fs-base); font-weight: 600; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.18); transition: transform 120ms ease, background 120ms ease; }
+.login-request-btn:hover { background: color-mix(in srgb, var(--hero-ink) 90%, var(--hero-ink-inv)); transform: translateY(-1px); }
+.login-hero-footer { position: absolute; bottom: 32px; left: 0; right: 0; display: flex; align-items: center; justify-content: center; z-index: 1; }
+/* The app's icon and name are one link to gettspro.com, with no hover
+   decoration. */
+.login-hero-app { display: inline-flex; align-items: center; gap: var(--gap-sm); border-radius: var(--r-sm);
+  color: inherit; text-decoration: none; }
+.login-hero-app:hover { color: inherit; text-decoration: none; }
+.login-hero-app:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: 2px; }
+/* The fellowship logo, in its own colors: as wide as a wordmark, as tall as a square badge. */
+.login-hero-brand { width: auto; height: auto; max-width: min(195px, 70%); max-height: 90px; display: block; }
+
+.login-form-pane { position: relative; display: flex; align-items: center; justify-content: center; padding: 48px 32px; background: var(--panel); }
+.login-form { width: 100%; max-width: 300px; display: flex; flex-direction: column; gap: var(--gap-2xl); }
+.login-form .flashes:empty { display: none; }
+.login-form label { display: flex; flex-direction: column; gap: var(--gap-xs); font-size: var(--fs-base); color: var(--text); font-weight: 500; }
+.login-form label > span { font-weight: 500; }
+.login-form .req { color: var(--danger, #e11d48); }
+.login-form input[type="text"],
+.login-form input[type="password"] { padding: 9px 11px; border-radius: var(--r-sm); border: 2px solid var(--border); background: var(--panel); color: var(--text); font-size: var(--fs-lg); }
+.login-form input:focus { outline: none; border-color: var(--access); box-shadow: 0 0 0 3px var(--brand-soft); }
+.login-form label.check.login-remember { display: flex; flex-direction: row; align-items: center;
+  justify-content: flex-start; gap: var(--gap-sm); font-size: var(--fs-base); font-weight: 400; color: var(--muted);
+  background: transparent; padding: 0; border: 0; cursor: pointer; align-self: flex-start; }
+.login-form label.check.login-remember input { margin: 0; width: auto; accent-color: var(--access); }
+.login-submit { position: relative; background: var(--access); color: #fff; border: 0; border-radius: var(--r-pill);
+  padding: 10px 22px; font-size: var(--fs-base); font-weight: 600; cursor: pointer; box-shadow: none; }
+/* The spinner also fills any button marked .is-submitting while its form posts. */
+.login-submit.is-loading, .btn.is-submitting { position: relative; color: transparent; pointer-events: none; }
+.login-submit.is-loading::after, .btn.is-submitting::after {
+  content: ""; position: absolute; top: 50%; left: 50%; width: 18px; height: 18px;
+  margin: -9px 0 0 -9px; border-radius: 50%; box-sizing: border-box;
+  border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff;
+  animation: login-spin 0.7s linear infinite;
+}
+@keyframes login-spin { to { transform: rotate(360deg); } }
+.login-submit:hover { background: var(--access-hover); }
+.login-form input:-webkit-autofill,
+.login-form input:-webkit-autofill:focus { -webkit-text-fill-color: var(--text); box-shadow: 0 0 0 1000px var(--panel) inset; caret-color: var(--text); }
+.login-form-footer { position: absolute; bottom: 24px; left: 0; right: 0; display: flex; flex-direction: column;
+  align-items: center; gap: var(--gap-xs); }
+.login-version { font-size: var(--fs-xs); color: var(--muted); }
+@media (max-width: 800px) {
+  .login-split { grid-template-columns: 1fr; }
+  .login-hero { min-height: 280px; padding: 48px 24px 80px; }
+  .login-hero-footer { bottom: 16px; }
+  .login-form-pane { flex-direction: column; justify-content: flex-start; padding-bottom: 96px; }
+  .login-form-footer { position: absolute; bottom: 24px; left: 0; right: 0;
+    flex-direction: column; align-items: center; margin-top: 0; }
+}
+
+/* Request-access modal */
+.modal-panel.request-access-panel { max-width: 400px; width: calc(100% - 32px); margin: 5vh auto; position: relative;
+  background: var(--panel); border-radius: 18px; padding: 32px 36px 36px; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+  max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+.request-access-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px;
+  color: var(--access); font-size: var(--fs-xl); background: transparent; border: 0; border-radius: 0;
+  display: grid; place-items: center; cursor: pointer; }
+.request-access-close:hover { background: transparent; color: var(--access-hover); }
+.request-access-title { text-align: center; font-size: var(--fs-xl); font-weight: 700; color: var(--text);
+  margin: 4px 0 24px; line-height: 1.25; }
+.request-access-form { display: flex; flex-direction: column; gap: var(--gap-2xl);
+  flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  scrollbar-width: none; -ms-overflow-style: none; }
+.request-access-form::-webkit-scrollbar { display: none; }
+.request-access-form label { display: flex; flex-direction: column; gap: var(--gap-xs); font-size: var(--fs-base); color: var(--text); font-weight: 500; }
+.request-access-form .req { color: var(--danger, #e11d48); }
+.request-access-form input[type="text"],
+.request-access-form input[type="tel"],
+.request-access-form input[type="email"],
+.request-access-form textarea { padding: 12px 14px; border-radius: var(--r-md); border: 1px solid var(--border);
+  background: var(--panel); color: var(--text); font-size: var(--fs-base); }
+.request-access-form textarea { font-family: inherit; line-height: 1.45; resize: vertical; }
+.request-access-form input:focus, .request-access-form textarea:focus { outline: none; border-color: var(--access); box-shadow: 0 0 0 3px var(--brand-soft); }
+.request-access-roles { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--gap-md); }
+.request-access-roles legend { font-size: var(--fs-base); font-weight: 500; color: var(--text); padding: 0; margin-bottom: 8px; }
+.request-access-roles .check { display: flex; flex-direction: row; align-items: center; gap: var(--gap-md);
+  font-weight: 400; color: var(--text); font-size: var(--fs-base); }
+.request-access-roles .check input { width: 18px; height: 18px; accent-color: var(--access); }
+.request-access-meeting .center-label { text-align: center; display: block; color: var(--text); font-weight: 400; font-size: var(--fs-base); }
+.request-access-actions { margin-top: 4px; }
+.request-access-submit { background: var(--access); color: #fff; border: 0; border-radius: var(--r-pill); padding: 12px 28px;
+  font-size: var(--fs-base); font-weight: 600; cursor: pointer; }
+.request-access-submit:hover { background: var(--access-hover); }
+
+.btn-copy { font-size: var(--fs-2xs); padding: 3px 8px; }
+
+.badge { display: inline-block; padding: 2px 8px; border-radius: var(--r-pill); font-size: var(--fs-2xs);
+  font-weight: 600; letter-spacing: 0.02em; line-height: 1.4; text-transform: none;
+  background: var(--panel-2); color: var(--muted); border: 1px solid var(--border); }
+.badge-warning { background: #fef3c7; color: #78350f; border-color: #f59e0b; }
+.badge-muted { background: var(--panel-2); color: var(--muted); border-color: var(--border); }
+/* Variants come after .badge so their colors win (.badge-success sat
+   above it, so the green never showed in light mode). */
+.badge-success { background: #d1fae5; color: #065f46; border-color: #10b981; }
+[data-theme="dark"] .badge-success { background: #064e3b; color: #d1fae5; border-color: #059669; }
+[data-theme="dark"] .badge-warning { background: #78350f; color: #fef3c7; border-color: #d97706; }
+.user-locked-badge { margin-left: 8px; }
+
+.locked-accounts-list li { display: flex; align-items: center; gap: var(--gap-md);
+  padding: 6px 0; border-bottom: 1px solid var(--border); }
+.locked-accounts-list li:last-child { border-bottom: none; }
+.locked-accounts-name { font-weight: 500; }
+.locked-accounts-form { margin-left: auto; }
+/* .nav-badge-warn lives after the base .nav-badge (below) so its colour
+   wins by source order — same pattern as .nav-badge-danger. */
+
+.user-locked-row { background: color-mix(in srgb, #fef3c7 20%, transparent); }
+[data-theme="dark"] .user-locked-row { background: color-mix(in srgb, #78350f 25%, transparent); }
+
+/* Disabled accounts get a desaturated tint + slightly muted text so
+   they're visually distinct from active rows without screaming. The
+   inline role / self-reset controls stay fully readable so an admin
+   can still flip them on a disabled row. */
+.user-disabled-row { background: color-mix(in srgb, var(--muted) 8%, transparent); }
+.user-disabled-row .users-cell-text { color: var(--muted); text-decoration: line-through; }
+.user-disabled-badge { margin-left: 6px; }
+
+/* Static text inside the All Users table — same vertical rhythm as
+   the inputs they replaced so adjacent cells line up. */
+
+/* Edit user: the fields two to a row (one in a narrow dialog or page),
+   labeled and drawn like every .form's; the sign-in switches as full-width rows with the password row lined up
+   under their labels. */
+.user-edit-modal .modal-panel { max-width: 560px; }
+.user-edit-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-lg) var(--gap-2xl); }
+.user-edit-toggles { display: flex; flex-direction: column; gap: var(--gap-md); }
+.user-edit-toggle { display: flex; align-items: center; gap: var(--gap-lg);
+  cursor: pointer; padding: 6px 0; }
+.user-edit-toggle-label { display: flex; flex-direction: column; gap: var(--gap-3xs);
+  line-height: 1.35; }
+.user-edit-toggle input:disabled ~ .mode-track { opacity: 0.5; cursor: not-allowed; }
+.form label.user-edit-toggle { flex-direction: row; gap: var(--gap-lg); font-size: var(--fs-sm); font-weight: 400; }
+.user-edit-pw-row { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-lg); font-size: var(--fs-sm);
+  margin-left: calc(36px + var(--gap-lg)); padding-top: var(--gap-lg); border-top: 1px solid var(--border); }
+.user-edit-pw-row[hidden] { display: none; }
+.user-edit-pw-row .btn { flex: 0 0 auto; }
+.user-edit-self-warn { margin: 0; }
+@media (max-width: 560px) {
+  .user-edit-form-grid { grid-template-columns: 1fr; }
+}
+@container subpage (max-width: 520px) {
+  .user-edit-form-grid { grid-template-columns: 1fr; }
+}
+
+/* Row dirty highlight for the per-row save bar — applies to the
+   user-table <tr> and to the PIC <form> (it sets ``data-user-row``
+   on its own tag too). Soft yellow band that maps to the same
+   palette as the save bar. */
+[data-user-row].is-dirty,
+form[data-savebar-row].is-dirty {
+  background: color-mix(in srgb, #facc15 18%, transparent);
+  transition: background 200ms ease;
+}
+form[data-savebar-row].is-dirty {
+  border-radius: var(--r-md);
+  outline: 1px solid color-mix(in srgb, #facc15 45%, transparent);
+}
+[data-theme="dark"] [data-user-row].is-dirty, [data-theme="dark"] form[data-savebar-row].is-dirty {
+  background: color-mix(in srgb, #422006 35%, transparent);
+}
+
+/* Iframe-local save bar lives inside users.html which renders inside
+   the settings-frame iframe. Pin to bottom-left of the iframe
+   viewport so it stays anchored even as the user scrolls the long
+   users list. Use a compound selector that beats ``.settings-save-bar``
+   (which sets position: absolute later in this file) on specificity
+   without resorting to !important. */
+.fe-save-bar.users-save-bar {
+  position: fixed;
+  left: 16px;
+  right: auto;
+  bottom: 16px;
+  width: auto;
+  max-width: calc(100vw - 32px);
+  z-index: 60;
+}
+@media (max-width: 700px) {
+  .fe-save-bar.users-save-bar { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+}
+
+.nav-badge { display: inline-block; background: var(--brand, #0b5cff); color: #fff; border-radius: var(--r-pill);
+  font-size: var(--fs-2xs); font-weight: 700; padding: 1px 7px; margin-left: 6px; vertical-align: middle; }
+/* Live attention chips render in the DOM at all times (hidden at 0) so the
+   /_live/counts poller can reveal/hide them without a reload. The base
+   .nav-badge `display` outranks the UA [hidden] rule, so honour [hidden]
+   explicitly here — same pattern as .sidebar-notif-chip[hidden] above. */
+.nav-badge[hidden] { display: none; }
+.nav-badge-muted { background: color-mix(in srgb, var(--text) 20%, transparent); color: var(--muted); }
+/* Defined after the base .nav-badge so the colour wins by source order. */
+.nav-badge-danger { background: #dc2626; color: #fff; }
+.nav-badge-warn { background: #f59e0b; color: #fff; }
+
+/* Modal */
+.modal { position: fixed; inset: 0; z-index: 100; visibility: hidden; opacity: 0;
+  transition: opacity 180ms ease, visibility 0s linear 180ms; }
+.modal.open { visibility: visible; opacity: 1;
+  transition: opacity 180ms ease, visibility 0s linear 0s; }
+/* Global picker modals (body-rooted helpers that get opened FROM
+   inside another modal — e.g. clicking "Choose icon" / "Choose
+   media" / "Choose dynamic background" while editing a hero block,
+   a template, a nav link). Same-z-index modals stack by DOM order,
+   and these global pickers can end up earlier in the DOM than a
+   dynamically-appended trigger modal (the template-settings modal
+   is built and appended at runtime), which would otherwise leave
+   the picker rendered BEHIND the modal that opened it. Bumping
+   z-index here keeps them safely above content modals (100) and
+   below the sticky save bar (110). */
+.modal#dynbg-picker-modal,
+.modal#media-picker-modal,
+.modal#icon-picker-modal { z-index: 105; }
+.modal-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(17, 24, 39, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.modal-panel {
+  position: relative; margin: 5vh auto; max-width: 680px; width: calc(100% - 32px);
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-2xl);
+  box-shadow: 0 20px 60px rgba(0,0,0,.25); max-height: 90vh; display: flex; flex-direction: column;
+  overflow: hidden;
+  transform: translateY(28px);
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.modal.open .modal-panel { transform: translateY(0); }
+/* A dialog's head, body and foot share the page's side spacing, so their
+   contents line up with each other and follow the phone value. */
+.modal-head { display: flex; justify-content: space-between; align-items: center;
+  padding: 14px var(--content-px); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.modal-head h2 { font-size: var(--fs-lg); font-weight: 700; }
+
+.modal-head .icon-btn { flex: 0 0 auto; width: 32px; height: 32px; }
+.modal-panel > form { display: flex; flex-direction: column; min-height: 0; max-height: 90vh; }
+.modal-body { padding: var(--content-px); overflow-y: auto; overflow-x: hidden; display: flex;
+  flex-direction: column; gap: var(--gap-lg); flex: 1 1 auto; min-height: 0; }
+.modal-body > form.form { flex: 0 0 auto; }
+/* 20px vertical: the yellow save bar docks into this strip's left half
+   while a dialog is open, and less looked cramped against the edge. */
+.modal-foot { flex-shrink: 0; padding: 20px var(--content-px); border-top: 1px solid var(--border);
+  display: flex; justify-content: flex-end; gap: var(--gap-md); }
+
+/* Drawer: a dialog that slides in from the right edge and fills the
+   viewport's height, leaving the page beside it in view. Width comes
+   from --drawer-w; phones get the full-screen rule further down. */
+.modal--drawer > .modal-backdrop { background: rgba(17, 24, 39, 0.28);
+  backdrop-filter: none; -webkit-backdrop-filter: none; }
+.modal.modal--drawer > .modal-panel { position: absolute; top: 0; right: 0; bottom: 0; margin: 0;
+  width: min(var(--drawer-w, 560px), 100vw); max-width: none; height: 100dvh; max-height: none;
+  border: 0; border-left: 1px solid var(--border); border-radius: 0;
+  box-shadow: -20px 0 50px rgba(15, 23, 42, 0.16);
+  transform: translateX(100%); transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1); }
+.modal.modal--drawer.open > .modal-panel { transform: none; }
+/* The page builder's drawer cuts the live preview out of its backdrop
+   (page_navigator.js) so another block can be picked there; only the
+   backdrop and panel take the pointer, not the dialog box around them. */
+.modal.fe-block-drawer.open { pointer-events: none; }
+.modal.fe-block-drawer.open > * { pointer-events: auto; }
+.modal--drawer .modal-head { min-height: 61px; box-sizing: border-box; }
+@media (prefers-reduced-motion: reduce) { .modal.modal--drawer > .modal-panel { transition: none; } }
+/* A closed dialog is only visibility-hidden, so animations inside it
+   (the dynamic-background picker's blurred live thumbnails) kept
+   running on every admin page. They pause until it opens. */
+.modal:not(.open) * { animation-play-state: paused !important; }
+

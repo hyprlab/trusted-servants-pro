@@ -1,0 +1,10 @@
+{% set d = design.design or {} %}
+%%SELECTOR%%%%SELECTOR%% {
+{{ macros.typography(d.typography) }}
+{{ macros.layout_basic_flex(d.layout_basic_flex) }}
+{{ macros.background(d.background) }}
+{{ macros.spacing_all(d.spacing) }}
+}
+%%SELECTOR%%%%SELECTOR%%:hover {
+{{ macros.typographyHover(d.typography) }}
+}

@@ -81,7 +81,7 @@
         </label>
 
         {% if _blocks %}
-        {# Body, block builder (post_body_editor.js): the floating
+        {# Body, block builder (post_body_editor/): the floating
            "Add block" pill drops blocks onto the canvas, and a block's
            handle drags it into place. `body_blocks_json` carries the
            blocks to `blog_save`. #}
@@ -462,7 +462,11 @@
 </style>
 <script src="{{ url_for('static', filename='js/fe_studio.js', v=app_build_id) }}"></script>
 {% if _blocks %}
-<script src="{{ url_for('static', filename='js/post_body_editor.js', v=app_build_id) }}" defer></script>
+<script src="{{ url_for('static', filename='js/post_body_editor/state.js', v=app_build_id) }}" defer></script>
+<script src="{{ url_for('static', filename='js/post_body_editor/helpers.js', v=app_build_id) }}" defer></script>
+<script src="{{ url_for('static', filename='js/post_body_editor/image.js', v=app_build_id) }}" defer></script>
+<script src="{{ url_for('static', filename='js/post_body_editor/blocks.js', v=app_build_id) }}" defer></script>
+<script src="{{ url_for('static', filename='js/post_body_editor/canvas.js', v=app_build_id) }}" defer></script>
 {% include "_blog_convert_modal.html" %}
 {% endif %}
 {% if _p and _p.body_blocks_backup_json and not _blocks %}

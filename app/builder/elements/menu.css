@@ -1,0 +1,5 @@
+{% import "_menu" as mm %}
+{{ mm.menuCss('%%SELECTOR%%', design, breakpoint, isBaseBreakpoint) }}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+}

@@ -1,0 +1,35 @@
+{# Each type has its own background and accent (the border and icon) unless one is chosen. #}
+{% set kinds = {'info': ['#eef3ff', '#3b5bdb'], 'success': ['#ebfbee', '#2b8a3e'], 'warning': ['#fff8e1', '#d9480f'], 'error': ['#fff1f1', '#c92a2a']} %}
+{% set kind = content.content.type if content.content.type in kinds else 'info' %}
+{% set k = design.container %}
+%%SELECTOR%% {
+background: {{ color(k.background) or kinds[kind][0] }};
+border-color: {{ kinds[kind][1] }};
+{% if k %}
+width: {{ unit(k.width) }};
+gap: {{ unit(k.gap) }};
+{{ macros.spacing_padding_all(k.padding) }}
+{{ macros.borders(k.borders) }}
+{% endif %}
+{{ macros.spacing_margin_y(design.spacing) }}
+}
+%%SELECTOR%% .hw-alert__icon {
+color: {{ color(design.icon.color) or kinds[kind][1] }};
+font-size: {{ unit(design.icon.size) }};
+}
+%%SELECTOR%% .hw-alert__title {
+{{ macros.typography(design.typography.title) }}
+}
+%%SELECTOR%% .hw-alert__text {
+{{ macros.typography(design.typography.text) }}
+}
+%%SELECTOR%% .hw-alert__body {
+gap: {{ unit(design.typography.space_between) }};
+}
+%%SELECTOR%% .hw-alert__close {
+color: {{ color(design.close.color) }};
+font-size: {{ unit(design.close.size) }};
+}
+%%SELECTOR%% .hw-alert__close:hover {
+color: {{ color(design.close.color_hover) }};
+}

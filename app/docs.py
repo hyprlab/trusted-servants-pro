@@ -25,13 +25,14 @@ Routes:
   * ``/docs/<slug>``       → a single guide.
   * ``/docs/search.json``  → the search index consumed by ``docs.js``.
 """
+
+import logging
 import os
 import re
-import logging
 from datetime import datetime
 
 import markdown
-from flask import Blueprint, render_template, abort, jsonify
+from flask import Blueprint, abort, jsonify, render_template
 
 log = logging.getLogger(__name__)
 
@@ -54,6 +55,7 @@ bp = Blueprint("docs", __name__)
 def _inject_year():
     """Scoped to docs requests — the base template's footer uses `year`."""
     return {"year": datetime.utcnow().year}
+
 
 # Populated by _load() at import time: slug -> guide dict.
 _GUIDES = {}
@@ -82,7 +84,7 @@ def _parse_file(path):
     # Guides link to each other as files (`installation.md#section`), so
     # the links work on GitHub and tools/check-docs.py checks them; here
     # they become /docs/<slug>. `site:/path` links to a page of the site.
-    raw = _MD_LINK_RE.sub(lambda m: "](/docs/%s%s)" % (m.group(1), m.group(2) or ""), raw)
+    raw = _MD_LINK_RE.sub(lambda m: f"](/docs/{m.group(1)}{m.group(2) or ''})", raw)
     raw = raw.replace("](site:/", "](/")
 
     # A fresh converter per file keeps `toc_tokens` / `Meta` state isolated.
@@ -144,8 +146,7 @@ def _load():
     # Group by category, ordering categories by CATEGORY_ORDER (unknowns last),
     # and guides within a category by their Order then Title.
     def cat_key(cat):
-        return (CATEGORY_ORDER.index(cat) if cat in CATEGORY_ORDER
-                else len(CATEGORY_ORDER), cat)
+        return (CATEGORY_ORDER.index(cat) if cat in CATEGORY_ORDER else len(CATEGORY_ORDER), cat)
 
     by_cat = {}
     for g in _GUIDES.values():
@@ -168,16 +169,18 @@ def index():
 @bp.route("/docs/search.json")
 def search():
     """Flat index for the client-side search in docs.js."""
-    items = [{
-        "slug": g["slug"],
-        "title": g["title"],
-        "category": g["category"],
-        "summary": g["summary"],
-        "url": f"/docs/{g['slug']}",
-        "headings": [{"id": t["id"], "name": t["name"]}
-                     for t in g["toc"]],
-        "text": g["text"],
-    } for g in _GUIDES.values()]
+    items = [
+        {
+            "slug": g["slug"],
+            "title": g["title"],
+            "category": g["category"],
+            "summary": g["summary"],
+            "url": f"/docs/{g['slug']}",
+            "headings": [{"id": t["id"], "name": t["name"]} for t in g["toc"]],
+            "text": g["text"],
+        }
+        for g in _GUIDES.values()
+    ]
     return jsonify(items)
 
 
@@ -186,8 +189,7 @@ def article(slug):
     guide = _GUIDES.get(slug)
     if guide is None:
         abort(404)
-    return render_template("product/docs_article.html",
-                           nav=_nav(), guide=guide, current_slug=slug)
+    return render_template("product/docs_article.html", nav=_nav(), guide=guide, current_slug=slug)
 
 
 def register(app):

@@ -1,0 +1,250 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "days",
+      "label": "Days",
+      "type": "repeater",
+      "layout": "vertical",
+      "item_label": "{day}",
+      "default_title": "Day",
+      "button_name": "Add Day",
+      "fields": [
+       {
+        "key": "day",
+        "label": "Day",
+        "type": "text",
+        "layout": "vertical",
+        "dynamic": "string"
+       },
+       {
+        "key": "time",
+        "label": "Time",
+        "type": "text",
+        "layout": "vertical",
+        "dynamic": "string"
+       },
+       {
+        "key": "accent_style",
+        "label": "Accent Style",
+        "type": "toggle",
+        "layout": "vertical"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "rows",
+    "label": "Rows",
+    "type": "section",
+    "children": [
+     {
+      "key": "background_a",
+      "label": "Background A",
+      "type": "color",
+      "layout": "inline",
+      "gradient": true
+     },
+     {
+      "key": "background_b",
+      "label": "Background B",
+      "type": "color",
+      "layout": "inline",
+      "gradient": true
+     },
+     {
+      "key": "background_accent",
+      "label": "Background Accent",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_padding_all"
+     },
+     {
+      "key": "border",
+      "label": "Border",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "border_color",
+      "label": "Border Color",
+      "type": "color",
+      "layout": "inline",
+      "if": {
+       "path": "design.rows.border",
+       "op": "set"
+      }
+     }
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "children": [
+     {
+      "key": "day",
+      "label": "Day",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography"
+     },
+     {
+      "key": "time",
+      "label": "Time",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography"
+     },
+     {
+      "key": "day_b",
+      "label": "Day B",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "time_b",
+      "label": "Time B",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "day_accent",
+      "label": "Day Accent",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography"
+     },
+     {
+      "key": "time_accent",
+      "label": "Time Accent",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography"
+     }
+    ]
+   },
+   {
+    "key": "container",
+    "label": "Container",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline",
+      "gradient": true
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     },
+     {
+      "key": "shadow",
+      "label": "Shadow",
+      "type": "shadow",
+      "layout": "vertical"
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_padding_all"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "days": [
+     {
+      "day": "Monday",
+      "time": "11 AM - 2 PM"
+     },
+     {
+      "day": "Tuesday",
+      "time": "11 AM - 2 PM"
+     },
+     {
+      "day": "Wednesday",
+      "time": "11 AM - 2 PM"
+     },
+     {
+      "day": "Thursday",
+      "time": "11 AM - 9 PM"
+     },
+     {
+      "day": "Friday",
+      "time": "11 AM - 11 PM"
+     },
+     {
+      "day": "Saturday",
+      "time": "11 AM - 11 PM"
+     },
+     {
+      "day": "Sunday",
+      "time": "CLOSED",
+      "accent_style": true
+     }
+    ]
+   }
+  },
+  "design": {
+   "container": {
+    "width": "320px"
+   },
+   "rows": {
+    "background_a": "#F2F5F7FF"
+   },
+   "typography": {
+    "day_accent": {
+     "color": {
+      "@base": "#B51717FF"
+     }
+    },
+    "time_accent": {
+     "color": {
+      "@base": "#B51717FF"
+     }
+    }
+   }
+  }
+ }
+}

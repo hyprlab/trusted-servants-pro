@@ -1,0 +1,488 @@
+/* ════════════════════════════════════════════════════════════════
+   Watchtower — admin security + observability console.
+
+   Five tabs (Overview / Visitors / Access / Deletes / Requests) sit
+   under a single sidebar entry. The shared chrome lives here:
+     • .wt-tabs           — top-of-page tab strip
+     • .wt-kpi-grid       — six-up KPI tile row
+     • .wt-system-card    — 4 system-health tiles (CPU / mem / load / uptime)
+     • .wt-chart-card     — SVG chart wrapper (consumed by overview + visitors)
+     • .wt-anomalies      — banner row for critical / warning callouts
+     • .wt-ip-table       — suspicious-IP leaderboard
+     • .wt-rank-list      — bar-ranked label/count rows
+     • .wt-hourly         — hour-of-day distribution bars
+
+   Everything below scopes under `.wt-*` so it can't collide with
+   other admin pages. ============================================ */
+
+/* Tabs strip ───────────────────────────────────────────────────────
+   The shared segmented control (.st-seg): only its spacing and
+   the phone swipe live here. Phones: one row that
+   swipes sideways, with the fade mask driven by topActionsSwipeFade in
+   js/admin/ui-helpers.js. */
+.wt-tabs { margin: 0 0 var(--stack-gap); }
+.wt-tabs > .wt-tabs-track { margin: 0; }
+@media (max-width: 720px) {
+  .wt-tabs > .wt-tabs-track {
+    display: flex; flex-wrap: nowrap;
+    overflow-x: auto; overflow-y: hidden;
+    touch-action: pan-x; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; -ms-overflow-style: none;
+    --swipe-fade-l: 0px; --swipe-fade-r: 0px;
+    -webkit-mask-image: linear-gradient(to right,
+      transparent 0, #000 var(--swipe-fade-l),
+      #000 calc(100% - var(--swipe-fade-r)), transparent 100%);
+    mask-image: linear-gradient(to right,
+      transparent 0, #000 var(--swipe-fade-l),
+      #000 calc(100% - var(--swipe-fade-r)), transparent 100%);
+  }
+  .wt-tabs-track::-webkit-scrollbar { width: 0; height: 0; display: none; }
+  .wt-tabs > .wt-tabs-track > a { flex: 0 0 auto; }
+}
+/* Per-tab attention chip — reuses .nav-badge; just trims the default
+   left margin so it sits snug against the label inside the tab. */
+.wt-tabs .nav-badge { margin-left: 2px; }
+
+/* Needs-attention widget (Overview) ─────────────────────────────────
+   Mirrors the sidebar Watchtower chip and routes each item to the tab
+   that owns it. */
+.wt-attention-card { margin-bottom: 18px; }
+.wt-attention-card--clear .card-head h2 { color: var(--muted, #475569); }
+.wt-attention-empty { display: flex; align-items: center; gap: var(--gap-sm); margin: 4px 0 0; }
+.wt-attention-empty .icon { width: 18px; height: 18px; color: #16a34a; flex: 0 0 auto; }
+.wt-attention-list { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--gap-sm); }
+.wt-attention-link {
+  display: flex; align-items: center; gap: var(--gap-lg);
+  padding: 12px 14px;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: var(--r-lg);
+  text-decoration: none;
+  color: var(--text, #0f172a);
+  background: var(--bg, #fff);
+  transition: background-color 140ms ease, border-color 140ms ease, transform 80ms ease;
+}
+.wt-attention-link:hover { background: rgba(15, 23, 42, 0.03); border-color: rgba(15, 23, 42, 0.18); }
+.wt-attention-link:active { transform: translateY(1px); }
+.wt-attention-icon { display: inline-flex; flex: 0 0 auto; width: 34px; height: 34px;
+  align-items: center; justify-content: center; border-radius: 9px;
+  background: rgba(15, 23, 42, 0.06); color: var(--muted, #475569); }
+.wt-attention-icon .icon { width: 18px; height: 18px; }
+.wt-attention-icon--danger { background: rgba(220, 38, 38, 0.12); color: #dc2626; }
+.wt-attention-icon--warn { background: rgba(245, 158, 11, 0.15); color: #b45309; }
+.wt-attention-text { display: flex; flex-direction: column; gap: var(--gap-3xs); min-width: 0; flex: 1 1 auto; }
+.wt-attention-title { font-weight: 600; font-size: var(--fs-base); }
+.wt-attention-sub { line-height: 1.3; }
+.wt-attention-link .nav-badge { margin-left: 0; flex: 0 0 auto; }
+.wt-attention-go { display: inline-flex; flex: 0 0 auto; color: var(--muted, #94a3b8); }
+.wt-attention-go .icon { width: 18px; height: 18px; }
+
+[data-theme="dark"] .wt-attention-link { background: #0f172a; border-color: #1f2937; color: #e5e7eb; }
+[data-theme="dark"] .wt-attention-link:hover { background: rgba(255,255,255,0.04); border-color: #334155; }
+[data-theme="dark"] .wt-attention-icon { background: rgba(255,255,255,0.06); color: #94a3b8; }
+[data-theme="dark"] .wt-attention-icon--danger { background: rgba(220, 38, 38, 0.2); color: #f87171; }
+[data-theme="dark"] .wt-attention-icon--warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+/* Window selector on the visitors tab ───────────────────────────── */
+
+/* Anomaly banner row ────────────────────────────────────────────── */
+.wt-anomalies { display: flex; flex-direction: column; gap: var(--gap-md); margin: 0 0 18px; }
+.wt-anomaly {
+  display: flex; align-items: center; gap: var(--gap-lg);
+  padding: 12px 16px; border-radius: var(--r-lg);
+  border: 1px solid;
+}
+.wt-anomaly-icon { display: inline-flex; flex: none; }
+.wt-anomaly-icon svg { width: 22px; height: 22px; }
+.wt-anomaly-body { flex: 1; min-width: 0; }
+.wt-anomaly-body strong { display: inline-block; margin-right: 6px; }
+.wt-anomaly-action {
+  flex: none; font-weight: 600; font-size: var(--fs-sm); text-decoration: none;
+}
+.wt-anomaly--critical {
+  background: rgba(220, 38, 38, 0.08); border-color: rgba(220, 38, 38, 0.35);
+  color: #991b1b;
+}
+.wt-anomaly--critical .wt-anomaly-icon { color: #dc2626; }
+.wt-anomaly--critical .wt-anomaly-action { color: #991b1b; }
+.wt-anomaly--warn {
+  background: rgba(245, 158, 11, 0.10); border-color: rgba(245, 158, 11, 0.35);
+  color: #92400e;
+}
+.wt-anomaly--warn .wt-anomaly-icon { color: #d97706; }
+.wt-anomaly--warn .wt-anomaly-action { color: #92400e; }
+[data-theme="dark"] .wt-anomaly--critical { background: rgba(220,38,38,0.18); color: #fecaca; }
+[data-theme="dark"] .wt-anomaly--warn { background: rgba(245,158,11,0.18); color: #fde68a; }
+
+/* KPI tile grid ─────────────────────────────────────────────────── */
+.wt-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--gap-xl);
+  margin: 0 0 22px;
+}
+.wt-kpi-grid--four { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.wt-kpi {
+  padding: 14px 16px;
+  background: var(--bg, #ffffff);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow);
+  position: relative; overflow: hidden;
+}
+.wt-kpi-label { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.04em;
+  font-weight: 700; color: var(--muted, #64748b); margin-bottom: 8px; }
+.wt-kpi-value { font-size: var(--fs-2xl); font-weight: 800; line-height: 1; color: var(--text, #0f172a); }
+.wt-kpi-sub { margin-top: 6px; }
+.wt-kpi--accent { border-color: rgba(59, 130, 246, 0.45); }
+.wt-kpi--accent .wt-kpi-value { color: rgb(37, 99, 235); }
+.wt-kpi--warn {
+  background: linear-gradient(180deg, rgba(245,158,11,0.08), transparent);
+  border-color: rgba(245, 158, 11, 0.45);
+}
+.wt-kpi--warn .wt-kpi-value { color: #d97706; }
+.wt-kpi--crit {
+  background: linear-gradient(180deg, rgba(220,38,38,0.10), transparent);
+  border-color: rgba(220, 38, 38, 0.45);
+}
+.wt-kpi--crit .wt-kpi-value { color: #dc2626; }
+[data-theme="dark"] .wt-kpi { background: #1e293b; border-color: #334155; }
+[data-theme="dark"] .wt-kpi-value { color: #f1f5f9; }
+[data-theme="dark"] .wt-kpi-label { color: #94a3b8; }
+
+/* System metrics card ───────────────────────────────────────────── */
+.wt-sys-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--gap-xl);
+  padding: 8px 0;
+}
+.wt-sys-tile { padding: 4px 0; }
+.wt-sys-label { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.04em;
+  font-weight: 700; color: var(--muted, #64748b); }
+.wt-sys-value { font-size: var(--fs-2xl); font-weight: 800; line-height: 1.1; margin: 4px 0; }
+.wt-sys-unit { font-size: var(--fs-sm); font-weight: 600; color: var(--muted, #64748b); margin-left: 2px; }
+.wt-sys-bar {
+  height: 6px; border-radius: var(--r-pill); overflow: hidden;
+  background: rgba(148, 163, 184, 0.2);
+  margin: 6px 0;
+}
+.wt-sys-bar > span {
+  display: block; height: 100%;
+  background: linear-gradient(90deg, rgb(59,130,246), rgb(16,185,129));
+  transition: width 200ms ease;
+}
+.wt-sys-sub { margin-top: 2px; }
+
+/* Chart card ────────────────────────────────────────────────────── */
+.wt-chart-card { margin-bottom: 18px; }
+
+/* ── Watchtower charts (.wtc-*) ───────────────────────────────────────
+   Shared chrome for the charts rendered by templates/watchtower/_chart.html
+   off the geometry in app/charts.py. Grid and axes are recessive
+   hairlines; the data is the only saturated ink on the card. */
+.wtc { margin: 0; padding: 0; position: relative; }
+.wtc:focus { outline: none; }
+.wtc:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+  border-radius: var(--r-md);
+}
+.wtc-svg { width: 100%; height: auto; display: block; overflow: visible; }
+/* The viewBox scales with the card. --wtc-k (set in js/admin/watchtower-charts.js) is viewBox
+   units per screen pixel, so text sized by it, and strokes that don't
+   scale, look the same on a narrow card and a wide one. */
+.wtc-grid, .wtc-axis, .wtc-crosshair, .wtc-line, .wtc-focus-dot { vector-effect: non-scaling-stroke; }
+/* One shade off the surface — present enough to measure against, quiet
+   enough that the series reads first. */
+.wtc-grid { stroke: color-mix(in srgb, var(--text) 10%, transparent); stroke-width: 1; }
+.wtc-axis { stroke: color-mix(in srgb, var(--text) 22%, transparent); stroke-width: 1; }
+.wtc-tick {
+  fill: var(--muted);
+  font-size: calc(11px * var(--wtc-k, 1));
+  font-variant-numeric: tabular-nums;
+  font-family: inherit;
+}
+.wtc-axis-title {
+  fill: var(--muted);
+  font-size: calc(10px * var(--wtc-k, 1));
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.wtc-line { pointer-events: none; }
+.wtc-bar { transition: opacity 120ms ease; }
+.wtc-hit { cursor: crosshair; }
+.wtc.is-hovering .wtc-bar { opacity: 0.55; }
+.wtc.is-hovering .wtc-bar.is-active { opacity: 1; }
+.wtc-crosshair {
+  stroke: color-mix(in srgb, var(--text) 38%, transparent);
+  stroke-width: 1;
+  pointer-events: none;
+}
+/* The UA stylesheet doesn't hide SVG elements with `hidden`, so the idle
+   crosshair drew as a rule at the chart's left edge. */
+.wtc-crosshair[hidden], .wtc-focus-dots[hidden] { display: none; }
+/* 2px surface ring so a dot sitting on its own line stays legible. */
+.wtc-focus-dot {
+  stroke: var(--panel);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.wtc-tooltip {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  min-width: 118px;
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 20px rgba(17, 24, 39, 0.14);
+  font-size: var(--fs-sm);
+  transform: translate(-50%, -100%);
+}
+.wtc-tooltip[hidden] { display: none; }
+.wtc-tt-label {
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 5px;
+  white-space: nowrap;
+}
+.wtc-tt-row {
+  display: flex; align-items: baseline; gap: var(--gap-xs);
+  white-space: nowrap;
+}
+.wtc-tt-row + .wtc-tt-row { margin-top: 3px; }
+/* A short stroke of the series colour, not a filled box: at tooltip
+   density a swatch is data-weight ink doing a label's job. */
+.wtc-tt-key {
+  flex: 0 0 auto; width: 12px; height: 2px; border-radius: 2px;
+}
+/* Value leads, series name follows — the reader already knows which
+   series they're on and wants the number. */
+.wtc-tt-value {
+  font-weight: 700; color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.wtc-tt-name { color: var(--muted); font-size: var(--fs-xs); }
+
+.wtc-table { margin-top: 10px; }
+.wtc-table > summary {
+  cursor: pointer;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  padding: 4px 0;
+  user-select: none;
+}
+.wtc-table > summary:hover { color: var(--text); }
+.wtc-table-scroll { max-height: 260px; overflow: auto; margin-top: 6px; }
+.wtc-table-scroll .tbl { font-size: var(--fs-xs); }
+.wtc-num { font-variant-numeric: tabular-nums; }
+.wtc-legend {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-xl);
+  margin-top: 10px;
+  font-size: var(--fs-xs); color: var(--muted);
+}
+.wtc-legend-item { display: inline-flex; align-items: center; gap: var(--gap-xs); }
+.wtc-legend-key { width: 14px; height: 2px; border-radius: 2px; flex: 0 0 auto; }
+.wtc-legend-key--dashed {
+  height: 0; border-top: 2px dashed currentColor; background: none !important;
+}
+.wtc-empty { color: var(--muted); margin: 0; padding: 22px 0; text-align: center; }
+
+/* Two-column layout helper (suspicious IPs + recent activity, etc.) */
+.wt-two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: var(--gap-2xl);
+  margin-bottom: 18px;
+}
+
+/* Recovery Contacts · flagged update/removal requests panel ──────── */
+.wt-rc-abuse-card {
+  margin-bottom: 18px;
+  border-left: 4px solid #dc2626;
+  background: color-mix(in srgb, #dc2626 4%, var(--card, #fff));
+}
+.wt-rc-abuse-lead { margin: 0 0 12px; max-width: 70ch; }
+.wt-rc-abuse-table { width: 100%; }
+.wt-rc-abuse-table th {
+  text-align: left; font-size: var(--fs-xs);
+  text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--muted, #64748b);
+}
+.wt-rc-abuse-name { font-weight: 600; }
+.wt-rc-abuse-actcol { width: 1%; white-space: nowrap; }
+.wt-rc-abuse-actions { white-space: nowrap; }
+.wt-rc-abuse-actions form { display: inline; }
+.wt-rc-abuse-actions .btn { margin-left: 6px; }
+
+/* Suspicious-IP / blocklist / sessions tables ───────────────────── */
+.wt-ip-table-scroll { max-height: 420px; overflow-y: auto; }
+.wt-ip-table, .wt-block-table, .wt-session-table { width: 100%; }
+.wt-ip-table th, .wt-block-table th, .wt-session-table th {
+  text-align: left; font-size: var(--fs-xs);
+  text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--muted, #64748b);
+}
+.wt-ip-table td, .wt-block-table td, .wt-session-table td {
+  padding: 8px 10px;
+  border-top: 1px solid var(--border, #e5e7eb);
+}
+.wt-ip-actions { display: flex; gap: var(--gap-xs); align-items: center; }
+.wt-session-active td { background: rgba(16, 185, 129, 0.05); }
+[data-theme="dark"] .wt-session-active td { background: rgba(16, 185, 129, 0.10); }
+
+/* Manual ban form ───────────────────────────────────────────────── */
+.wt-ban-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--gap-lg); align-items: end;
+  padding: 12px 0 18px;
+  border-bottom: 1px solid var(--border, #e5e7eb);
+  margin-bottom: 18px;
+}
+.wt-ban-form label { display: flex; flex-direction: column; gap: var(--gap-2xs); font-size: var(--fs-sm);
+  color: var(--muted, #64748b); font-weight: 600; }
+.wt-ban-form input, .wt-ban-form select { padding: 8px 10px; }
+.wt-ban-form button { height: 38px; }
+
+.wt-picker-form { display: flex; gap: var(--gap-xl); align-items: end; }
+.wt-picker-form label { display: flex; flex-direction: column; gap: var(--gap-2xs);
+  font-size: var(--fs-sm); color: var(--muted, #64748b); font-weight: 600; }
+.wt-card-form { display: inline-flex; align-items: center; gap: var(--gap-sm); }
+
+/* Recent activity feed ──────────────────────────────────────────── */
+.wt-activity-feed { list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: var(--gap-md); }
+.wt-activity-item {
+  display: flex; gap: var(--gap-lg); padding: 8px 4px;
+  border-bottom: 1px solid var(--border, #e5e7eb);
+}
+.wt-activity-item:last-child { border-bottom: 0; }
+.wt-activity-dot {
+  flex: none; margin-top: 6px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgb(59, 130, 246);
+}
+.wt-activity-body { flex: 1; min-width: 0; }
+.wt-activity-line { font-size: var(--fs-base); }
+.wt-activity-sum { margin: 2px 0 2px; }
+
+/* Rank lists (top paths, referrers, devices) ─────────────────────── */
+.wt-rank-list { list-style: none; margin: 0; padding: 0; }
+.wt-rank-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px 80px;
+  align-items: center; gap: var(--gap-md);
+  padding: 6px 0; border-bottom: 1px dashed rgba(148, 163, 184, 0.2);
+}
+.wt-rank-row:last-child { border-bottom: 0; }
+.wt-rank-label { font-size: var(--fs-sm); min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wt-rank-bar { height: 6px; background: rgba(148, 163, 184, 0.18); border-radius: var(--r-pill); overflow: hidden; }
+.wt-rank-bar > span {
+  display: block; height: 100%;
+  background: linear-gradient(90deg, rgb(59,130,246), rgb(99,102,241));
+}
+.wt-rank-count { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; font-size: var(--fs-sm); }
+
+/* Expandable rank lists ─────────────────────────────────────────────
+   Server pre-renders the full pool; rows past the initial cap get
+   `wt-rank-row--hidden`. JS strips that class in batches and tags the
+   newly-revealed row with `--revealing` for one tick to drive the
+   keyframe. The expand button sits inside `.wt-expand-foot` below
+   the list. See the expander IIFE in js/admin/watchtower.js for the markup contract. */
+.wt-rank-row--hidden { display: none; }
+.wt-rank-row--revealing {
+  animation: wt-rank-row-reveal 220ms cubic-bezier(.22, .8, .36, 1) both;
+}
+@keyframes wt-rank-row-reveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wt-rank-row--revealing { animation: none; }
+}
+.wt-expand-foot {
+  display: flex; justify-content: center;
+  margin-top: 10px; padding-top: 10px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.2);
+}
+.wt-expand-foot .btn { display: inline-flex; align-items: center; gap: var(--gap-xs); }
+.wt-expand-foot .icon { width: 14px; height: 14px; }
+
+/* Metric-mode toggle ─────────────────────────────────────────────────
+   The shared segmented control (.ds-seg-btns.metric-toggle) on Watchtower
+   → Visitors flips every count between Unique visitors and Hits. The
+   show/hide is driven by an `html.metric-mode-*` class; js/admin/watchtower.js reads
+   localStorage and sets the class and each button's `aria-checked`. Each metric-bearing element wears either
+   `data-metric-mode="uniques"` or `data-metric-mode="views"` and the
+   rules below pair the visible side with the active mode. KPI tiles
+   that only need a single number swap can carry `data-uniques="..."`
+   and `data-views="..."` instead; JS swaps `textContent` in place. */
+/* Visibility rules: each metric-bearing element opts in by wearing
+   data-metric-mode="uniques" or "views". The opposite side is hidden
+   based on the html class. Default page state assumes uniques. */
+html:not(.metric-mode-views) [data-metric-mode="views"] { display: none !important; }
+html.metric-mode-views [data-metric-mode="uniques"] { display: none !important; }
+
+/* Transparent wrapper for grouping multiple metric-mode siblings
+   without disturbing the surrounding grid/flex layout (the wrapper
+   stops being a layout participant; its children remain direct
+   children of the parent grid). Hidden mode wins because the visibility
+   rule above carries `!important`. */
+.metric-mode-group { display: contents; }
+
+/* Hour-of-day bar strip ────────────────────────────────────────── */
+.wt-hourly {
+  /* `align-items: stretch` (the default) lets each column fill the
+     140px container height. With `flex-end` here the columns would
+     shrink to the height of their (tiny) tick label, collapsing the
+     flex:1 track inside them to 1px — and percentage bar heights
+     would have nothing to scale against. */
+  display: flex; align-items: stretch; gap: var(--gap-2xs);
+  height: 140px;
+  padding: 8px 0 6px;
+}
+.wt-hourly-col { flex: 1; display: flex; flex-direction: column; gap: var(--gap-2xs); align-items: stretch; min-width: 0; min-height: 0; }
+.wt-hourly-track { flex: 1; background: rgba(148, 163, 184, 0.08); border-radius: var(--r-xs);
+  display: flex; align-items: flex-end; min-height: 0; }
+.wt-hourly-bar {
+  width: 100%; background: linear-gradient(180deg, rgb(59,130,246), rgb(99,102,241));
+  border-radius: 4px 4px 2px 2px;
+  min-height: 1px;
+}
+.wt-hourly-tick { font-size: var(--fs-3xs); color: var(--muted, #64748b); text-align: center; }
+
+/* Badge variants used inside Watchtower tables ───────────────────── */
+.badge-danger { background: rgba(220, 38, 38, 0.12); color: #b91c1c; }
+.btn-ghost {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted, #64748b);
+}
+.btn-ghost:hover { background: rgba(148,163,184,0.10); color: var(--text, #0f172a); }
+[data-theme="dark"] .btn-ghost:hover { background: rgba(255,255,255,0.06); color: #f1f5f9; }
+
+/* ── Library item summary character counter ──────────────────────
+   Shown under the summary textarea. Counts down from 500 (the
+   textarea's maxlength) to 0. The JS in js/admin/forms.js flips the `is-empty`
+   class on when remaining hits 0 — counter reads in red so the
+   admin notices they've maxed the limit. Tabular-nums keeps the
+   number from jiggling as it ticks. */
+.summary-counter {
+  margin: 4px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--muted, #64748b);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.summary-counter.is-empty {
+  color: #dc2626;
+  font-weight: 600;
+}
+[data-theme="dark"] .summary-counter { color: #94a3b8; }
+[data-theme="dark"] .summary-counter.is-empty { color: #f87171; }
+

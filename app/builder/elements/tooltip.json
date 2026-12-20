@@ -1,0 +1,45 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "tooltip",
+    "label": "Tooltip",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "text",
+      "label": "Text",
+      "type": "richtext",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "in_builder_preview",
+      "label": "In-Builder Preview",
+      "type": "toggle",
+      "layout": "inline"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "tooltip",
+    "label": "Tooltip",
+    "type": "section",
+    "ui": "popout",
+    "preset": "tooltip"
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {}
+}

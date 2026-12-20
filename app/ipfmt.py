@@ -24,6 +24,7 @@ ban form keep using the raw stored string, so an unparseable value
 displays as-is rather than being silently normalised into something
 that no longer matches what is in the database.
 """
+
 import ipaddress
 
 # Compressed forms at or under this length fit the admin's IP column
@@ -76,26 +77,22 @@ def ip_display(value):
     # against an IPv4 blocklist entry. Keep the dotted tail.
     mapped = parsed.ipv4_mapped
     if mapped is not None:
-        return {"full": raw, "short": "::ffff:" + str(mapped),
-                "abbreviated": False, "is_v6": True}
+        return {"full": raw, "short": "::ffff:" + str(mapped), "abbreviated": False, "is_v6": True}
 
     compressed = parsed.compressed
     if len(compressed) <= _ABBREVIATE_OVER:
         # Already short — a link-local or a heavily-zero-compressed
         # address. Show it whole; an ellipsis here would hide
         # characters without buying any column width.
-        return {"full": raw, "short": compressed,
-                "abbreviated": False, "is_v6": True}
+        return {"full": raw, "short": compressed, "abbreviated": False, "is_v6": True}
 
     # Split on the compressed form so the elision lands on hextet
     # boundaries. A "::" run yields empty parts, which we keep as-is:
     # they only appear in the middle, which is what gets elided.
     parts = compressed.split(":")
     if len(parts) <= _KEEP_LEADING + _KEEP_TRAILING:
-        return {"full": raw, "short": compressed,
-                "abbreviated": False, "is_v6": True}
+        return {"full": raw, "short": compressed, "abbreviated": False, "is_v6": True}
 
     head = ":".join(parts[:_KEEP_LEADING])
     tail = ":".join(parts[-_KEEP_TRAILING:])
-    return {"full": raw, "short": head + "…" + tail,
-            "abbreviated": True, "is_v6": True}
+    return {"full": raw, "short": head + "…" + tail, "abbreviated": True, "is_v6": True}

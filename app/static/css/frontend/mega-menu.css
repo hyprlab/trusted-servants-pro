@@ -1,0 +1,472 @@
+/* ========================================================================
+   MEGA MENU
+   Full-width dropdown that slides down under the header. Header stays
+   crisp; page content blurs via a backdrop sibling with backdrop-filter.
+   ======================================================================== */
+.fe-megamenu {
+  position: fixed; left: 0;
+  /* ``--fe-mm-gutter`` is the inline scrollbar gutter width set on
+     the body when the menu opens — pulls the panel's right edge in
+     so it lines up with the body's content edge instead of extending
+     into the freed scrollbar gutter. Falls back to 0 (the previous
+     behaviour) when the var isn't set. */
+  right: var(--fe-mm-gutter, 0);
+  top: var(--fe-header-full-h, 108px);
+  z-index: 35;
+  padding: 40px 0 48px;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25),
+              0 4px 12px rgba(15, 23, 42, 0.12);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-12px);
+  /* No default transition — opt in via the .fe-megamenu-panel-fade
+     modifier (admin toggle in Design → Mega menu). When the modifier isn't present the panel snaps
+     in / out without a fade. */
+  /* Tall panels on small screens need internal scroll so the user can reach
+     every link. The panel is capped to the remaining viewport below the header
+     and scrolls its own overflow; a body-level lock below stops the page from
+     tug-of-warring with it. */
+  max-height: calc(100vh - var(--fe-header-full-h, 108px));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.fe-megamenu.open { pointer-events: auto; opacity: 1; transform: translateY(0); }
+/* Panel fade-in modifier — added by the public template when
+   `frontend_megamenu_panel_fade` is on. Duration drives off
+   `--fe-mm-fade-ms` (admin-controlled in Design → Mega menu;
+   default 180 ms). Independent of the staggered link reveal
+   below, so admins can mix-and-match (e.g. snappy panel + slow
+   link stagger). */
+.fe-megamenu-panel-fade {
+  transition: opacity var(--fe-mm-fade-ms, 180ms) ease,
+              transform var(--fe-mm-fade-ms, 180ms) cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+body.fe-megamenu-open { overflow: hidden; }
+/* Mega-menu dynamic background: clip the animated backdrop to the panel's
+   rounded corners. The .fe-dynbg-host base already paints content above the
+   .fe-dynbg layer; the host is the panel itself for recovery-blue/themed and
+   the inner card for classic. */
+.fe-megamenu.fe-megamenu-has-dynbg,
+.fe-megamenu-classic-card.fe-megamenu-has-dynbg { overflow: hidden; }
+/* Background ↔ dynamic blend: the dynbg layer is painted over the panel's
+   solid background colour at the admin-chosen opacity (0 = just the colour,
+   1 = just the dynbg). The dynbg's own animations still run; only its overall
+   strength scales. */
+.fe-megamenu-has-dynbg .fe-dynbg { opacity: var(--fe-mm-dynbg-blend, 1); }
+/* On mobile the mega menu covers the full viewport width edge-to-edge, so the
+   inline bottom-radius from the admin appearance controls looks out of place.
+   Flush the bottom corners; top corners are already 0 on DCCMA (flush to the
+   header) and are set on Classic's inner card below. */
+@media (max-width: 880px) {
+  .fe-megamenu-recovery-blue {
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+  .fe-megamenu-classic-card {
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+  /* Mega-menu panel drops down with the SAME easing as the hamburger
+     dropdown (feMobileMenuDrop) on mobile, regardless of the desktop
+     panel-fade toggle, so opening a mega menu on a phone always animates
+     in instead of snapping. Replays on each open via the .open class; the
+     .fe-megamenu-panel-fade transition (when enabled) still drives the
+     slide-up on close. */
+  .fe-megamenu.open {
+    animation: feMobileMenuDrop 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+/* Respect reduced-motion: skip the mobile drop entrance for both menus
+   (they still appear, just without the slide/fade). Placed after both
+   animation declarations above so it wins on equal specificity. */
+@media (prefers-reduced-motion: reduce) {
+  .fe-header-recovery.fe-nav-open .fe-recovery-nav,
+  .fe-megamenu.open { animation: none; }
+}
+.fe-megamenu-inner {
+  max-width: 1400px; margin: 0 auto; padding: 0 40px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px;
+}
+.fe-megamenu-heading {
+  font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif; font-weight: 600;
+  font-size: 1.25rem; margin: 0 0 16px; letter-spacing: -0.01em;
+  color: inherit; opacity: 0.95;
+}
+.fe-megamenu-links { list-style: none; padding: 0; margin: 0;
+  display: flex; flex-direction: column; gap: 2px; }
+.fe-megamenu-link {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 9px 14px 9px 10px; border-radius: 8px;
+  color: inherit; text-decoration: none;
+  font-size: calc(var(--fe-mm-link-base, 1.2rem) * var(--fe-mm-link-scale, 1));
+  font-weight: 500;
+  transition: background 140ms ease, transform 140ms ease, padding 140ms ease;
+}
+.fe-megamenu-link:hover {
+  background: rgba(255, 255, 255, 0.14);
+  padding-left: 18px;  /* slide right on hover */
+  text-decoration: none;
+}
+/* Per-link size override: the rendered <a> sets --fe-mm-link-scale
+   inline (when the admin's per-link "Override size" toggle is on),
+   and the calc() in .fe-megamenu-link multiplies the theme base by
+   that value. The cascaded value from the megamenu root is overridden
+   only for the link that opted in. The legacy small/large modifier
+   classes were retired in favour of this percent-based override. */
+/* Per-link color override. The template emits --link-color-light (the chosen
+   hex) and --link-color-dark (an auto-derived variant suitable for a dark
+   background). The dark-mode selector switches to the dark value so the link
+   stays readable in both themes. */
+.fe-megamenu-link-colored { color: var(--link-color-light); }
+html[data-theme="dark"] .fe-megamenu-link-colored { color: var(--link-color-dark); }
+.fe-megamenu-icon { display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 auto; opacity: 0.9; --icon-size: 16px; }
+.fe-megamenu-icon .icon { width: var(--icon-size); height: var(--icon-size); }
+.fe-megamenu-icon .icon-custom { object-fit: contain; }
+
+/* DCCMA mega-menu search widget — pill input that spans the column.
+   Sits on the blue panel, so a light fill + dark text gives contrast.
+   Non-functional for now; just renders the widget. */
+.fe-megamenu-search {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 10px 16px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95); color: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  margin: 6px 0;
+}
+.fe-megamenu-search-icon { display: inline-flex; flex: 0 0 auto; color: #64748b; }
+.fe-megamenu-search-icon .icon { width: 18px; height: 18px; }
+.fe-megamenu-search-input {
+  flex: 1 1 auto; min-width: 0;
+  border: 0; outline: 0; background: transparent; color: inherit;
+  font: inherit; font-size: 1rem; padding: 0;
+}
+.fe-megamenu-search-input::placeholder { color: #94a3b8; }
+.fe-megamenu-search-input::-webkit-search-cancel-button { cursor: pointer; }
+html[data-theme="dark"] .fe-megamenu-search {
+  background: #1e293b; color: var(--fe-text-dark-active, #e2e8f0); border-color: #334155;
+}
+html[data-theme="dark"] .fe-megamenu-search-icon { color: #94a3b8; }
+html[data-theme="dark"] .fe-megamenu-search-input::placeholder { color: #64748b; }
+/* Label shrinks to its text width so icon-after flows right after it with the
+   row gap, instead of being pushed to the far right edge by a stretched label. */
+.fe-megamenu-label { flex: 0 1 auto; min-width: 0;
+  white-space: normal; overflow-wrap: anywhere; }
+.fe-megamenu-chevron { display: inline-flex; align-items: center; flex: 0 0 auto;
+  margin-left: auto;       /* pin to the right edge */
+  /* Inherit text colour via currentColor on the SVG stroke and run
+     at full opacity so the chevron renders the same shade as the
+     surrounding link label. */
+  color: inherit;
+  opacity: 1;
+  transform: translateX(0);
+  transition: transform 140ms ease; }
+.fe-megamenu-chevron .icon { width: 20px; height: 20px; }
+.fe-megamenu-link:hover .fe-megamenu-chevron { transform: translateX(3px); }
+
+/* ---------- DCCMA mega menu blocks (title / button / section) ---------- */
+.fe-megamenu-blocks { display: flex; flex-direction: column; gap: 2px; }
+/* Recovery Blue theme bakes its baseline heading + link sizes as CSS
+   vars on the megamenu root so the percent-scale slider can multiply
+   them via calc(). When the slider rests at 100 % the scale var is
+   absent and calc() reduces to the base value (no override). */
+.fe-megamenu-recovery-blue { --fe-mm-heading-base: 2rem; --fe-mm-link-base: 1.2rem; }
+.fe-megamenu-block-title {
+  font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-weight: 600;
+  font-size: calc(var(--fe-mm-heading-base, 2rem) * var(--fe-mm-heading-scale, 1));
+  margin: 14px 10px 4px;
+  letter-spacing: -0.5px; color: #fff;
+}
+.fe-megamenu-blocks > .fe-megamenu-block-title:first-child { margin-top: 0; }
+.fe-megamenu-block-section { display: flex; align-items: center; gap: 10px;
+  margin: 14px 10px 8px; color: inherit; opacity: 0.75; }
+.fe-megamenu-block-section-line { flex: 1 1 auto; height: 1px;
+  background: currentColor; opacity: 0.32; }
+.fe-megamenu-block-section-label { font-size: 0.75rem; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.fe-megamenu-block-btn { display: inline-flex; align-items: center; gap: 8px;
+  margin: 6px 10px; padding: 9px 16px; font-weight: 600;
+  /* font-size honors the per-link "Override size" slider via the
+     same `--fe-mm-link-scale` variable the link kind consumes, so
+     admins can resize an admin_login (or future button-styled link)
+     from the same picker. Default scale of 1 preserves the
+     original 0.9375rem so existing buttons render identically. */
+  font-size: calc(0.9375rem * var(--fe-mm-link-scale, 1));
+  text-decoration: none; color: #fff; background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.28); align-self: flex-start;
+  transition: background 140ms ease, transform 140ms ease; }
+.fe-megamenu-block-btn:hover { background: rgba(255,255,255,0.28); text-decoration: none;
+  transform: translateY(-1px); }
+.fe-megamenu-block-btn-pill { border-radius: 999px; }
+.fe-megamenu-block-btn-rounded { border-radius: 1rem; }
+
+/* DCCMA-only: buttons inside a mega-menu column stretch to the column's
+   full width with the label + icons centered inside. */
+.fe-megamenu-recovery-blue .fe-megamenu-block-btn {
+  align-self: stretch;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Staggered reveal — when the admin toggles "Staggered reveal animation" on,
+   each direct child of a column's .fe-megamenu-blocks list animates in with
+   a short fade + slide-down + rotate as the panel opens. Each element sets
+   its own --i via inline style (row index within the column) so rows cascade
+   while columns run in parallel. The animation is keyed to the .open class
+   on the panel so it re-triggers every time the menu is hovered open. */
+@keyframes fe-mm-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) rotate(-5deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+}
+.fe-megamenu-recovery-blue.fe-megamenu-animate .fe-megamenu-blocks > * {
+  opacity: 0;
+  transform-origin: top left;
+  will-change: opacity, transform;
+}
+.fe-megamenu-recovery-blue.fe-megamenu-animate.open .fe-megamenu-blocks > * {
+  animation: fe-mm-reveal var(--fe-mm-reveal-ms, 320ms) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fe-megamenu-recovery-blue.fe-megamenu-animate .fe-megamenu-blocks > *,
+  .fe-megamenu-recovery-blue.fe-megamenu-animate.open .fe-megamenu-blocks > * {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
+
+/* ── Mobile-only overrides for mega-menu animation + fade ────────
+   The admin can tune the staggered link reveal and the panel fade
+   independently for small viewports via three SiteSetting fields:
+     • frontend_megamenu_animate_mobile      → toggle stagger
+     • frontend_megamenu_animate_mobile_ms   → stagger duration
+     • frontend_megamenu_panel_fade_mobile_ms → fade duration
+   The Jinja renderer stamps three CSS custom properties on the
+   panel root —
+     --fe-mm-fade-ms-mobile / --fe-mm-reveal-ms-mobile
+   plus a `.fe-megamenu-animate-mobile-off` class when the toggle
+   is off. The rules below re-bind `--fe-mm-fade-ms` /
+   `--fe-mm-reveal-ms` to the mobile values inside the breakpoint
+   so every consumer that already reads those vars (panel fade
+   transition, recovery-blue reveal keyframes) picks up the swap
+   automatically. The off-class kills the stagger by zeroing
+   opacity-on / removing the animation, matching what
+   prefers-reduced-motion already does for users who request it. */
+@media (max-width: 720px) {
+  .fe-megamenu {
+    --fe-mm-fade-ms: var(--fe-mm-fade-ms-mobile, var(--fe-mm-fade-ms, 180ms));
+    --fe-mm-reveal-ms: var(--fe-mm-reveal-ms-mobile, var(--fe-mm-reveal-ms, 320ms));
+  }
+  .fe-megamenu-recovery-blue.fe-megamenu-animate-mobile-off .fe-megamenu-blocks > *,
+  .fe-megamenu-recovery-blue.fe-megamenu-animate-mobile-off.open .fe-megamenu-blocks > * {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
+
+/* ---------- Mega menu, Classic style ---------- */
+.fe-megamenu-classic { padding: 12px 0 0;
+  background: transparent; box-shadow: none; }
+.fe-megamenu-classic-card {
+  max-width: 960px; margin: 0 auto; padding: 28px 32px;
+  background: #fff; color: #0f172a;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14),
+              0 2px 8px rgba(15, 23, 42, 0.06);
+}
+.fe-megamenu-classic-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0; align-items: start;
+}
+.fe-megamenu-classic-col { padding: 0 22px; min-width: 0; }
+.fe-megamenu-classic-col + .fe-megamenu-classic-col {
+  border-left: 1px solid rgba(15, 23, 42, 0.08); }
+.fe-megamenu-classic-heading {
+  font-family: var(--fe-font-heading); font-weight: 700;
+  font-size: 0.9375rem; letter-spacing: 0.04em; text-transform: uppercase;
+  margin: 0 0 14px; color: inherit; opacity: 0.72;
+}
+.fe-megamenu-classic-links { list-style: none; padding: 0; margin: 0;
+  display: flex; flex-direction: column; gap: 2px; }
+.fe-megamenu-classic-link {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 7px 10px; border-radius: 6px;
+  color: inherit; text-decoration: none;
+  font-size: calc(var(--fe-mm-link-base, 0.9375rem) * var(--fe-mm-link-scale, 1));
+  font-weight: 500;
+  transition: background 140ms ease, color 140ms ease;
+}
+.fe-megamenu-classic-link:hover {
+  background: rgba(81, 100, 255, 0.08); color: #0b5cff;
+  text-decoration: none;
+}
+/* Per-link size override (Classic theme) — see fe-megamenu-link
+   above. Inline --fe-mm-link-scale on the rendered <a> wins over the
+   cascaded megamenu-root value. Legacy small/large modifiers retired. */
+.fe-megamenu-classic-link-colored { color: var(--link-color-light); }
+.fe-megamenu-classic-link-colored:hover { color: var(--link-color-light); }
+html[data-theme="dark"] .fe-megamenu-classic-link-colored { color: var(--link-color-dark); }
+html[data-theme="dark"] .fe-megamenu-classic-link-colored:hover { color: var(--link-color-dark); }
+.fe-megamenu-classic-icon { display: inline-flex; flex: 0 0 auto; opacity: 0.7; --icon-size: 15px; }
+.fe-megamenu-classic-icon .icon { width: var(--icon-size); height: var(--icon-size); }
+.fe-megamenu-classic-icon .icon-custom { object-fit: contain; }
+
+/* Classic mega-menu search widget — pill input that spans the column.
+   Sits on the white card, so a subtle border + light fill reads cleanly. */
+.fe-megamenu-classic-search {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 10px 16px; border-radius: 999px;
+  background: #f1f5f9; color: #0f172a;
+  border: 1px solid #e2e8f0;
+  margin: 6px 0;
+}
+.fe-megamenu-classic-search-icon { display: inline-flex; flex: 0 0 auto; color: #64748b; }
+.fe-megamenu-classic-search-icon .icon { width: 18px; height: 18px; }
+.fe-megamenu-classic-search-input {
+  flex: 1 1 auto; min-width: 0;
+  border: 0; outline: 0; background: transparent; color: inherit;
+  font: inherit; font-size: 1rem; padding: 0;
+}
+.fe-megamenu-classic-search-input::placeholder { color: #94a3b8; }
+html[data-theme="dark"] .fe-megamenu-classic-search {
+  background: #1e293b; color: var(--fe-text-dark-active, #e2e8f0); border-color: #334155;
+}
+html[data-theme="dark"] .fe-megamenu-classic-search-icon { color: #94a3b8; }
+html[data-theme="dark"] .fe-megamenu-classic-search-input::placeholder { color: #64748b; }
+.fe-megamenu-classic-label { flex: 1 1 auto; min-width: 0;
+  white-space: normal; overflow-wrap: anywhere; }
+.fe-megamenu-classic-arrow {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center;
+  margin-left: auto;       /* pin to the right edge */
+  /* Match the link label's colour exactly: inherit via currentColor
+     and stay fully opaque. The hover slide is the only motion. */
+  color: inherit;
+  opacity: 1;
+  transform: translateX(0);
+  transition: transform 140ms ease;
+}
+.fe-megamenu-classic-arrow .icon { width: 20px; height: 20px; }
+.fe-megamenu-classic-link:hover .fe-megamenu-classic-arrow {
+  transform: translateX(3px);
+}
+
+/* ---------- Classic mega menu blocks (title / button / section) ---------- */
+.fe-megamenu-classic-blocks { display: flex; flex-direction: column; gap: 2px; }
+/* Classic theme baseline so the percent slider's scale multiplier
+   has the right number to multiply against. Same calc() pattern as
+   Recovery Blue. */
+.fe-megamenu-classic { --fe-mm-heading-base: 0.875rem; --fe-mm-link-base: 0.9375rem; }
+.fe-megamenu-classic-block-title {
+  font-family: var(--fe-font-heading); font-weight: 700;
+  font-size: calc(var(--fe-mm-heading-base, 0.875rem) * var(--fe-mm-heading-scale, 1));
+  margin: 14px 10px 4px;
+  letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.62;
+}
+.fe-megamenu-classic-blocks > .fe-megamenu-classic-block-title:first-child { margin-top: 0; }
+.fe-megamenu-classic-block-section { display: flex; align-items: center; gap: 10px;
+  margin: 14px 10px 8px; color: inherit; opacity: 0.6; }
+.fe-megamenu-classic-block-section-line { flex: 1 1 auto; height: 1px;
+  background: currentColor; opacity: 0.32; }
+.fe-megamenu-classic-block-section-label { font-size: 0.6875rem; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+.fe-megamenu-classic-block-btn { display: inline-flex; align-items: center; gap: 8px;
+  margin: 6px 10px; padding: 8px 16px; font-weight: 600;
+  /* Same scale recipe as `.fe-megamenu-block-btn` above — picks up
+     the per-link `--fe-mm-link-scale` set by the admin's size
+     slider so button-styled kinds (admin_login, future button)
+     resize alongside link-styled kinds. */
+  font-size: calc(0.875rem * var(--fe-mm-link-scale, 1));
+  text-decoration: none; color: #fff; background: var(--fe-recovery-blue, #0B5CFF);
+  border: 1px solid transparent; align-self: flex-start;
+  transition: background 140ms ease, transform 140ms ease; }
+.fe-megamenu-classic-block-btn:hover { background: var(--fe-recovery-blue-2, #3d6dff);
+  text-decoration: none; transform: translateY(-1px); }
+.fe-megamenu-classic-block-btn-pill { border-radius: 999px; }
+.fe-megamenu-classic-block-btn-rounded { border-radius: 1rem; }
+
+@media (max-width: 780px) {
+  .fe-megamenu-classic-grid { grid-template-columns: 1fr; }
+  .fe-megamenu-classic-col + .fe-megamenu-classic-col { border-left: 0;
+    border-top: 1px solid rgba(15,23,42,0.08); padding-top: 18px; margin-top: 18px; }
+}
+html[data-theme="dark"] .fe-megamenu-classic-card {
+  /* Dark-mode surface/text from the dedicated dark pickers; !important so they
+     beat the inline light base (which doubles as the blend base in dark too). */
+  background: var(--fe-mm-bg-dark, #131a33) !important; color: var(--fe-mega-fg-dark, #e2e8f0) !important;
+  border-color: rgba(255,255,255,0.08);
+  box-shadow: 0 20px 44px rgba(0,0,0,0.5), 0 2px 10px rgba(0,0,0,0.3);
+}
+html[data-theme="dark"] .fe-megamenu-classic-heading { opacity: 0.6; }
+html[data-theme="dark"] .fe-megamenu-classic-col + .fe-megamenu-classic-col {
+  border-left-color: rgba(255,255,255,0.08); }
+html[data-theme="dark"] .fe-megamenu-classic-link:hover {
+  background: rgba(81, 100, 255, 0.18); color: #7aa3ff;
+}
+
+/* DCCMA mega menu — dark mode. The admin's configured mega-menu colors
+   are applied as inline styles on the panel, so we use !important to swap
+   in a consistent deep-navy panel when the frontend is in dark mode. */
+html[data-theme="dark"] .fe-megamenu-recovery-blue {
+  /* Dark-mode panel surface + text come from the dedicated dark-mode colour
+     pickers (--fe-mm-bg-dark / --fe-mega-fg-dark). The solid surface doubles
+     as the blend base: when a dynamic background is set, its layer is drawn
+     over this colour at the chosen blend opacity. */
+  background: var(--fe-mm-bg-dark, #131a33) !important;
+  color: var(--fe-mega-fg-dark, #e2e8f0) !important;
+  box-shadow: 0 24px 48px rgba(0,0,0,0.55), 0 4px 12px rgba(0,0,0,0.3);
+}
+/* Recovery Blue mega menu: headings + buttons (including the admin "Back to TS
+   Pro dashboard" button) follow the configured Text colour in both modes — it
+   resolves to the dark-variant in dark mode via the panel `color` above. The
+   Logout pill keeps its distinct amber surface — excluded via :not(). */
+.fe-megamenu-recovery-blue .fe-megamenu-block-title { color: inherit; }
+.fe-megamenu-recovery-blue .fe-megamenu-block-btn:not(.fe-megamenu-block-btn--logout) {
+  color: inherit;
+  border-color: color-mix(in srgb, currentColor 45%, transparent);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.fe-megamenu-recovery-blue .fe-megamenu-block-btn:not(.fe-megamenu-block-btn--logout):hover {
+  background: color-mix(in srgb, currentColor 24%, transparent);
+}
+html[data-theme="dark"] .fe-megamenu-recovery-blue .fe-megamenu-block-section-line {
+  background: rgba(255,255,255,0.12);
+}
+/* "Render dark in light mode" (force-dark dynbg): switch text + links to the
+   dark-mode (lightened) variant too, so they stay legible over the dark dynbg
+   while the site itself is still in light mode. */
+.fe-megamenu-recovery-blue.fe-megamenu-force-dark { color: var(--fe-mega-fg-dark, #e2e8f0) !important; }
+.fe-megamenu-force-dark .fe-megamenu-link:not(.fe-megamenu-link-colored) { color: var(--fe-color-megamenu-link-dark, inherit); }
+.fe-megamenu-force-dark .fe-megamenu-link:hover:not(.fe-megamenu-link-colored) { color: var(--fe-color-megamenu-link-hover-dark, inherit); }
+
+/* Backdrop — blurs everything BELOW the header (main + footer). */
+.fe-megamenu-backdrop {
+  position: fixed; left: 0; bottom: 0;
+  right: var(--fe-mm-gutter, 0);
+  top: var(--fe-header-full-h, 108px);
+  background: rgba(10, 16, 38, 0.35);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  z-index: 30; opacity: 0; pointer-events: none;
+  transition: opacity 180ms ease;
+}
+.fe-megamenu-backdrop.open { opacity: 1; pointer-events: auto; }
+
+/* Let the active nav item know it's parent to an open panel. */
+.fe-recovery-nav-link.mega-active,
+.fe-megaparent.mega-active { color: var(--fe-recovery-blue); background: #eef3ff; }
+
+@media (max-width: 960px) {
+  .fe-megamenu-inner { grid-template-columns: 1fr; gap: 24px; padding: 0 20px; }
+  .fe-megamenu { padding: 28px 0 36px; }
+}
+

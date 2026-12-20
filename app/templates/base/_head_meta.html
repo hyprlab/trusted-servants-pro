@@ -1,0 +1,31 @@
+{#- The admin shell's <head> metadata: link-preview (Open Graph and
+   Twitter) tags, the favicon and the home-screen icon. -#}
+{% if site and site.og_enabled %}
+{% set _og_title = site.og_title or 'Trusted Servants Pro' %}
+<meta property="og:title" content="{{ _og_title }}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ request.url }}">
+<meta property="og:site_name" content="Trusted Servants Pro">
+{# Without an uploaded image, the bundled TS Pro card is the preview. #}
+{% set _og_img = url_for('public.site_og_image', _external=True) if site.og_image_filename else url_for('static', filename='img/og_tspro.jpg', _external=True) %}
+{% if site.og_description %}<meta property="og:description" content="{{ site.og_description }}">{% endif %}
+<meta property="og:image" content="{{ _og_img }}">
+{% if not site.og_image_filename %}<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">{% endif %}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ _og_title }}">
+{% if site.og_description %}<meta name="twitter:description" content="{{ site.og_description }}">{% endif %}
+<meta name="twitter:image" content="{{ _og_img }}">
+{% if site.og_description %}<meta name="description" content="{{ site.og_description }}">{% endif %}
+{% endif %}
+{% if site and site.favicon_filename %}
+<link rel="icon" href="{{ url_for('public.site_favicon') }}">
+{% else %}
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+{% endif %}
+{% if site and site.apple_touch_icon_filename %}
+<link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('public.site_apple_touch_icon', v=app_build_id) }}">
+{% else %}
+<link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='img/apple-touch-icon_tspro.png', v=app_build_id) }}">
+{% endif %}
+{% if site and site.apple_touch_icon_name %}<meta name="apple-mobile-web-app-title" content="{{ site.apple_touch_icon_name }}">{% endif %}

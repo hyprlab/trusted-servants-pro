@@ -1,0 +1,529 @@
+{
+ "controls": {
+  "content": [],
+  "design": [
+   {
+    "key": "background",
+    "label": "Background",
+    "type": "section",
+    "children": [
+     {
+      "key": "color",
+      "label": "Color",
+      "type": "color",
+      "layout": "inline",
+      "responsive": true,
+      "gradient": true
+     }
+    ]
+   },
+   {
+    "key": "borders",
+    "label": "Borders",
+    "type": "section",
+    "children": [
+     {
+      "key": "top",
+      "label": "Top",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "width",
+        "label": "Width",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true
+       },
+       {
+        "key": "fill",
+        "label": "Fill",
+        "type": "color",
+        "layout": "inline",
+        "responsive": true,
+        "gradient": true
+       }
+      ]
+     },
+     {
+      "key": "bottom",
+      "label": "Bottom",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "width",
+        "label": "Width",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true
+       },
+       {
+        "key": "fill",
+        "label": "Fill",
+        "type": "color",
+        "layout": "inline",
+        "responsive": true,
+        "gradient": true
+       }
+      ]
+     },
+     {
+      "key": "shadow",
+      "label": "Shadow",
+      "type": "shadow",
+      "layout": "vertical",
+      "responsive": true
+     }
+    ]
+   },
+   {
+    "key": "layout",
+    "label": "Layout",
+    "type": "section",
+    "children": [
+     {
+      "key": "stack_vertically_at",
+      "label": "Stack Vertically At",
+      "type": "breakpoint",
+      "layout": "inline"
+     },
+     {
+      "key": "gap",
+      "label": "Gap",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     }
+    ]
+   },
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "select",
+      "layout": "inline",
+      "responsive": true,
+      "options": [
+       {
+        "value": "contained",
+        "label": "Contained"
+       },
+       {
+        "value": "full",
+        "label": "Full"
+       },
+       {
+        "value": "custom",
+        "label": "Custom"
+       }
+      ]
+     },
+     {
+      "key": "custom_width",
+      "label": "Custom Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": {
+       "path": "design.size.width",
+       "op": "equals",
+       "value": "custom"
+      }
+     },
+     {
+      "key": "min_height",
+      "label": "Min Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "spacing",
+      "layout": "vertical",
+      "responsive": true
+     }
+    ]
+   },
+   {
+    "key": "sticky",
+    "label": "Sticky",
+    "type": "section",
+    "ui": "accordion",
+    "layout": "inline",
+    "children": [
+     {
+      "key": "enable",
+      "label": "Enable",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "position",
+      "label": "Position",
+      "type": "buttonbar",
+      "layout": "inline",
+      "if": [
+       [
+        {
+         "path": "design.sticky.enable",
+         "op": "set"
+        }
+       ]
+      ],
+      "options": [
+       {
+        "value": "top",
+        "label": "Top"
+       },
+       {
+        "value": "bottom",
+        "label": "Bottom"
+       }
+      ]
+     },
+     {
+      "key": "page_top_margin",
+      "label": "Page Top Margin",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": [
+       [
+        {
+         "path": "design.sticky.position",
+         "op": "unset"
+        },
+        {
+         "path": "design.sticky.enable",
+         "op": "set"
+        }
+       ],
+       [
+        {
+         "path": "design.sticky.position",
+         "op": "equals",
+         "value": "top"
+        },
+        {
+         "path": "design.sticky.enable",
+         "op": "set"
+        }
+       ]
+      ]
+     },
+     {
+      "key": "page_bottom_margin",
+      "label": "Page Bottom Margin",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": [
+       [
+        {
+         "path": "design.sticky.position",
+         "op": "equals",
+         "value": "bottom"
+        },
+        {
+         "path": "design.sticky.enable",
+         "op": "set"
+        }
+       ]
+      ]
+     },
+     {
+      "key": "offset",
+      "label": "Offset",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": [
+       [
+        {
+         "path": "design.sticky.enable",
+         "op": "set"
+        }
+       ]
+      ]
+     },
+     {
+      "key": "scroll_behavior",
+      "label": "Scroll Behavior",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "if": {
+       "path": "design.sticky.enable",
+       "op": "set"
+      },
+      "children": [
+       {
+        "key": "hide_after",
+        "label": "Hide After",
+        "type": "unit",
+        "layout": "inline",
+        "units": [
+         "px"
+        ]
+       },
+       {
+        "key": "hide_until_scroll",
+        "label": "Hide Until Scroll",
+        "type": "toggle",
+        "layout": "inline"
+       },
+       {
+        "key": "scroll_distance",
+        "label": "Scroll Distance",
+        "type": "unit",
+        "layout": "inline",
+        "if": {
+         "path": "design.sticky.scroll_behavior.hide_until_scroll",
+         "op": "set"
+        },
+        "units": [
+         "px"
+        ]
+       },
+       {
+        "key": "reveal_animation",
+        "label": "Reveal Animation",
+        "type": "select",
+        "layout": "inline",
+        "options": [
+         {
+          "value": "fade",
+          "label": "Fade"
+         },
+         {
+          "value": "slide",
+          "label": "Slide"
+         }
+        ]
+       },
+       {
+        "key": "duration",
+        "label": "Duration",
+        "type": "unit",
+        "layout": "inline",
+        "if": {
+         "path": "design.sticky.scroll_behavior.reveal_animation",
+         "op": "set"
+        },
+        "units": [
+         "ms"
+        ]
+       },
+       {
+        "key": "reveal_on_scroll_up",
+        "label": "Reveal On Scroll Up",
+        "type": "toggle",
+        "layout": "inline"
+       },
+       {
+        "key": "offset_after_scroll",
+        "label": "Offset After Scroll",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true,
+        "if": [
+         [
+          {
+           "path": "design.sticky.enable",
+           "op": "set"
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "key": "style",
+      "label": "Style",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "if": {
+       "path": "design.sticky.enable",
+       "op": "set"
+      },
+      "children": [
+       {
+        "key": "background",
+        "label": "Background",
+        "type": "color",
+        "layout": "inline",
+        "responsive": true,
+        "gradient": true
+       },
+       {
+        "key": "min_height",
+        "label": "Min Height",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true
+       },
+       {
+        "key": "borders",
+        "label": "Borders",
+        "type": "section",
+        "ui": "popout",
+        "children": [
+         {
+          "key": "top",
+          "label": "Top",
+          "type": "section",
+          "ui": "popout",
+          "layout": "inline",
+          "children": [
+           {
+            "key": "width",
+            "label": "Width",
+            "type": "unit",
+            "layout": "inline",
+            "responsive": true
+           },
+           {
+            "key": "fill",
+            "label": "Fill",
+            "type": "color",
+            "layout": "inline",
+            "responsive": true,
+            "gradient": true
+           }
+          ]
+         },
+         {
+          "key": "bottom",
+          "label": "Bottom",
+          "type": "section",
+          "ui": "popout",
+          "layout": "inline",
+          "children": [
+           {
+            "key": "width",
+            "label": "Width",
+            "type": "unit",
+            "layout": "inline",
+            "responsive": true
+           },
+           {
+            "key": "fill",
+            "label": "Fill",
+            "type": "color",
+            "layout": "inline",
+            "responsive": true,
+            "gradient": true
+           }
+          ]
+         },
+         {
+          "key": "shadow",
+          "label": "Shadow",
+          "type": "shadow",
+          "layout": "vertical",
+          "responsive": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "key": "disable_at",
+      "label": "Disable At",
+      "type": "breakpoint",
+      "layout": "inline",
+      "if": {
+       "path": "design.sticky.enable",
+       "op": "set"
+      }
+     },
+     {
+      "key": "z_index",
+      "label": "Z-Index",
+      "type": "number",
+      "layout": "inline",
+      "if": [
+       [
+        {
+         "path": "design.sticky.enable",
+         "op": "set"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "overlay",
+    "label": "Overlay",
+    "type": "section",
+    "ui": "popout",
+    "layout": "inline",
+    "children": [
+     {
+      "key": "enable",
+      "label": "Enable",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "keep_style",
+      "label": "Keep Style",
+      "type": "toggle",
+      "layout": "inline",
+      "if": {
+       "path": "design.overlay.enable",
+       "op": "set"
+      }
+     },
+     {
+      "key": "z_index",
+      "label": "Z-Index",
+      "type": "number",
+      "layout": "inline",
+      "if": [
+       [
+        {
+         "path": "design.overlay.enable",
+         "op": "set"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "advanced",
+    "label": "Advanced",
+    "type": "section",
+    "children": [
+     {
+      "key": "disable_builder_preview_mode",
+      "label": "Disable Builder Preview Mode",
+      "type": "toggle",
+      "layout": "vertical"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {}
+}

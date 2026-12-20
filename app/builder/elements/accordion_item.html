@@ -1,0 +1,6 @@
+{%- set c = content.content or {} -%}
+{%- set tag = c.title_tag if c.title_tag in ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] else 'h3' -%}
+<div {{ attrs() }}>
+<{{ tag }} class="hw-accordion__title-tag"><button type="button" class="hw-accordion__button" id="accordion-button-{{ el.cls }}" aria-controls="accordion-panel-{{ el.cls }}" aria-expanded="false"><span class="hw-accordion__title">{{ c.title if c.title is defined else 'New Tab' }}</span><span class="hw-accordion__icon hw-accordion__icon--default"></span><span class="hw-accordion__icon hw-accordion__icon--active"></span></button></{{ tag }}>
+<div role="region" class="hw-accordion__panel" id="accordion-panel-{{ el.cls }}" aria-labelledby="accordion-button-{{ el.cls }}"><div class="hw-accordion__panel-content">{{ children }}</div></div>
+</div>

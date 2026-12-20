@@ -10,17 +10,18 @@ The check is a couple of ``statvfs`` syscalls; results are cached briefly
 so the per-request context processor that calls it stays cheap, and the
 log warning is rate-limited so a full disk doesn't flood the log.
 """
+
+import logging
 import os
 import shutil
 import time
-import logging
 
 logger = logging.getLogger(__name__)
 
-WARN_THRESHOLD = 0.85          # fraction used at or above which we warn
-_CACHE_TTL = 300               # seconds a computed result is reused
-_LOG_INTERVAL = 3600           # min seconds between repeated log warnings
-_GIB = 1024 ** 3
+WARN_THRESHOLD = 0.85  # fraction used at or above which we warn
+_CACHE_TTL = 300  # seconds a computed result is reused
+_LOG_INTERVAL = 3600  # min seconds between repeated log warnings
+_GIB = 1024**3
 
 # Module-level cache. Each gunicorn worker keeps its own — fine; the cost
 # is at most one log line per worker per _LOG_INTERVAL.
@@ -88,6 +89,9 @@ def disk_warning(data_dir, threshold=WARN_THRESHOLD, _now=None):
         logger.warning(
             "disk space low: %s is %d%% full (%.1f GB free of %.1f GB) — "
             "free space before backups, uploads, or updates fail",
-            result["label"], result["percent"], result["free_gb"], result["total_gb"],
+            result["label"],
+            result["percent"],
+            result["free_gb"],
+            result["total_gb"],
         )
     return result

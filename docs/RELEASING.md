@@ -134,6 +134,6 @@ on every published tag stays.)
 
 `tools/publish-image.sh` builds from the tag with `git archive`, not from the
 working tree, so the image is exactly what was released. It pushes
-`hyprlab/tspro` for `linux/amd64` only; set
-`PLATFORMS=linux/amd64,linux/arm64` once the host's buildx has an arm64
-builder.
+`hyprlab/tspro` for `linux/amd64` only, built on this machine; arm64 is never
+built or emulated here, only on GitHub's ARM runners (a workflow like Tiles'
+`arm-image.yml`).

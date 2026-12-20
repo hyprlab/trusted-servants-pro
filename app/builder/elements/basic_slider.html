@@ -1,0 +1,28 @@
+{% import "_swiper.html" as sw with context %}
+{% import "_macros.html" as m with context %}
+{%- set tag = (content.content.title_html_tag or 'h3')|lower -%}
+<div {{ attrs() }}>
+<div class="hw-swiper-wrapper" {{ sw.config(design.slider) }}>
+<div class="swiper">
+<div class="swiper-wrapper">
+{%- for item in content.content.slides -%}
+{%- set bg = item.background -%}
+{%- set bgColor = bg.color.value or bg.color -%}
+{%- set overlay = bg.overlay.value or bg.overlay -%}
+<div class="swiper-slide">
+<div class="hw-basic-slider__slide"{% if bgColor %} style="background: {{ bgColor }};"{% endif %}>
+<div class="hw-basic-slider__content">
+{%- if item.title %}<{{ tag }} class="hw-basic-slider__title">{{ item.title }}</{{ tag }}>{% endif -%}
+{%- if item.text %}<div class="hw-basic-slider__text">{{ rich(item.text) }}</div>{% endif -%}
+{%- if item.button.text %}{{ m.button(item.button.text, item.button.link, 'hw-basic-slider__button', design.button, 'content.content.slides[' ~ loop.index0 ~ '].button.text') }}{% endif -%}
+</div>
+{%- if overlay %}<div class="hw-basic-slider__overlay" style="background: {{ overlay }};"></div>{% endif -%}
+{%- if img(bg.image) %}<img class="hw-basic-slider__image" src="{{ img(bg.image) }}" alt="{{ bg.alt or alt(bg.image) }}"{% if bg.image.width %} width="{{ bg.image.width }}"{% endif %}{% if bg.image.height %} height="{{ bg.image.height }}"{% endif %}{% if bg.lazy_load %} loading="lazy"{% endif %}>{% endif -%}
+</div>
+</div>
+{%- endfor -%}
+</div>
+</div>
+{{ sw.arrowsAndPagination(design.slider) }}
+</div>
+</div>

@@ -1,0 +1,57 @@
+{% set dt = design.table %}
+{% set cells = '%%SELECTOR%% th, %%SELECTOR%% td' %}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+{% if dt %}
+width: {{ unit(dt.width) }};
+{{ macros.borders(dt.outer_borders) }}
+{% endif %}
+}
+{% if dt %}
+%%SELECTOR%% table {
+min-width: {{ unit(dt.min_width) }};
+}
+{% if dt.borders == 'all' or dt.borders == 'rows' or not dt.borders %}
+{{ cells }} {
+border-color: {{ color(dt.border_color) }};
+{% if dt.border_width %}border-style: solid;{% endif %}
+}
+{% endif %}
+{% if dt.borders == 'all' %}
+{{ cells }} {
+border-width: {{ unit(dt.border_width) }};
+}
+{% elif dt.borders != 'none' %}
+{{ cells }} {
+border-bottom-width: {{ unit(dt.border_width) }};
+}
+{% endif %}
+{% if dt.striped %}
+%%SELECTOR%% tbody tr:nth-child(even) {
+background-color: {{ color(dt.stripe_color) }};
+}
+{% endif %}
+%%SELECTOR%% tbody tr {
+background-color: {{ color(dt.row_background) }};
+}
+%%SELECTOR%% tbody tr:hover {
+background-color: {{ color(dt.row_background_hover) }};
+}
+{% endif %}
+%%SELECTOR%% thead th {
+{% if design.header %}{{ macros.backgroundColor(design.header.background) }}{% endif %}
+{{ macros.typography(design.header.typography) }}
+}
+{% if design.cells %}
+{{ cells }} {
+{{ macros.spacing_padding_all(design.cells.padding) }}
+vertical-align: {{ design.cells.vertical_align }};
+}
+{% endif %}
+%%SELECTOR%% td {
+{{ macros.typography(design.cells.typography) }}
+}
+%%SELECTOR%% caption {
+{{ macros.typography(design.caption.typography) }}
+padding-bottom: {{ unit(design.caption.space_after) }};
+}

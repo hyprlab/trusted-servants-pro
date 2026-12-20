@@ -7,11 +7,11 @@ the widget (``templates/index.html``) in sync.
 The Markdown file is baked into the Docker image (see Dockerfile).
 The parser caches by mtime so dev edits show up without a restart.
 """
+
 import re
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import List
 
 import markdown as md_lib
 
@@ -25,11 +25,11 @@ _MD_EXT = ["extra", "nl2br", "sane_lists"]
 @dataclass
 class _Entry:
     version: str
-    date: str         # ISO YYYY-MM-DD as written in the source, "" if unparseable
-    date_label: str   # Friendly month-day-year for UI ("May 17, 2026"); "" when date is missing or unparseable
-    title: str        # The short headline after the date; "" when the header has none
-    is_latest: bool   # True when the source header carried "(latest)"
-    body_html: str    # Markdown body rendered to HTML
+    date: str  # ISO YYYY-MM-DD as written in the source, "" if unparseable
+    date_label: str  # Friendly month-day-year for UI ("May 17, 2026"); "" when date is missing or unparseable
+    title: str  # The short headline after the date; "" when the header has none
+    is_latest: bool  # True when the source header carried "(latest)"
+    body_html: str  # Markdown body rendered to HTML
 
 
 def _date_label(raw: str) -> str:
@@ -50,18 +50,18 @@ def _date_label(raw: str) -> str:
 
 
 # (mtime_ns, parsed entries) — recomputed when the file changes on disk.
-_release_cache: tuple[int, List[_Entry]] | None = None
+_release_cache: tuple[int, list[_Entry]] | None = None
 
 
-def _split_sections(text: str) -> List[str]:
+def _split_sections(text: str) -> list[str]:
     """Return every ``## ...`` section's full text (header line + body).
 
     The top-of-file H1 + intro paragraphs are discarded — only level-2
     sections survive. Each returned string starts with ``## `` and runs
     up to the line before the next ``## `` (or EOF).
     """
-    parts: List[str] = []
-    current: List[str] = []
+    parts: list[str] = []
+    current: list[str] = []
     in_section = False
     for line in text.splitlines():
         if line.startswith("## "):
@@ -88,9 +88,7 @@ _DASH = r"[—–\-]"
 # inside the version range would terminate the match prematurely and
 # the second half of the range would be parsed as the date.
 _VERSION = r"\d+(?:\.\d+)*(?:\s*[–\-]\s*\d+(?:\.\d+)*)?"
-_RN_HEADER = re.compile(
-    rf"^##\s+(?P<version>{_VERSION})\s+{_DASH}+\s+(?P<rest>.+)$"
-)
+_RN_HEADER = re.compile(rf"^##\s+(?P<version>{_VERSION})\s+{_DASH}+\s+(?P<rest>.+)$")
 
 _LATEST_FLAG = re.compile(r"\s*\(latest\)\s*", re.IGNORECASE)
 _ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -103,8 +101,8 @@ def _render(body: str) -> str:
     return md_lib.markdown(body, extensions=_MD_EXT)
 
 
-def _parse_release_notes(text: str) -> List[_Entry]:
-    out: List[_Entry] = []
+def _parse_release_notes(text: str) -> list[_Entry]:
+    out: list[_Entry] = []
     for section in _split_sections(text):
         header, _, body = section.partition("\n")
         m = _RN_HEADER.match(header)
@@ -121,18 +119,20 @@ def _parse_release_notes(text: str) -> List[_Entry]:
         parts = re.split(rf"\s+{_DASH}+\s+", rest, maxsplit=1)
         date_raw = parts[0].strip()
         title = parts[1].strip() if len(parts) == 2 else ""
-        out.append(_Entry(
-            version=version,
-            date=date_raw,
-            date_label=_date_label(date_raw),
-            title=title.strip(),
-            is_latest=is_latest,
-            body_html=_render(body),
-        ))
+        out.append(
+            _Entry(
+                version=version,
+                date=date_raw,
+                date_label=_date_label(date_raw),
+                title=title.strip(),
+                is_latest=is_latest,
+                body_html=_render(body),
+            )
+        )
     return out
 
 
-def load_release_notes() -> List[_Entry]:
+def load_release_notes() -> list[_Entry]:
     """Parsed entries from ``RELEASE_NOTES.md``, newest first."""
     global _release_cache
     try:

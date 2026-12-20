@@ -10,11 +10,12 @@ types:
   gradient  a CSS gradient: linear, radial or conic, any direction or
             position, optionally repeating
   solid     one color
-  dynbg     a dynamic background from the shared picker (app/dynbg.py)
+  dynbg     a dynamic background from the shared picker (app/dynbg/)
 
 Each type keeps its own settings, so switching type in the panel and
 back loses nothing.
 """
+
 import json
 import re
 
@@ -26,20 +27,66 @@ MIN_COLORS, MAX_COLORS = 2, 5
 GRADIENT_TYPES = ("linear", "radial", "conic")
 GRADIENT_SHAPES = ("ellipse", "circle")
 # Position keys for radial and conic gradients, as a 3x3 pad.
-POSITIONS = ("top left", "top", "top right",
-             "left", "center", "right",
-             "bottom left", "bottom", "bottom right")
+POSITIONS = (
+    "top left",
+    "top",
+    "top right",
+    "left",
+    "center",
+    "right",
+    "bottom left",
+    "bottom",
+    "bottom right",
+)
 DEFAULT_GRADIENT = {
-    "type": "linear", "angle": 135, "pos": "center", "shape": "ellipse",
-    "repeat": False, "band": 40,
+    "type": "linear",
+    "angle": 135,
+    "pos": "center",
+    "shape": "ellipse",
+    "repeat": False,
+    "band": 40,
     "colors": ["#0a3eb5", "#1153e7", "#7bb8ff"],
 }
 
 # Theme modes in which the fellowship logo is recolored with the text.
 LOGO_ADAPT = ("off", "light", "dark", "both")
 
-EFFECTS = ("off", "network", "stars", "fireflies", "bubbles", "snow",
-           "waves", "orbits", "rain")
+EFFECTS = ("off", "network", "stars", "fireflies", "bubbles", "snow", "waves", "orbits", "rain")
+
+# The sign-in screen of a new install, until an admin changes it: the
+# mesh-gradient dynamic background with a random pastel palette in light
+# mode and a muted one in dark, no particle layer, and the fellowship logo
+# recolored with the text in dark mode. The settings row's column defaults
+# read these (app/models/site_settings.py), so they apply to a row created from now on;
+# an install that already has one keeps what it shows today, including the
+# wave that a row with no saved type falls back to in resolve().
+NEW_INSTALL = {
+    "login_bg_mode": "dynbg",
+    "login_bg_dynamic_key": "mesh-gradient",
+    "login_bg_dynbg_config_json": json.dumps(
+        {
+            "modes": {
+                "light": {
+                    "colors": ["#fffde4", "#ecffcf", "#b4b6ff", "#ffbdc1", "#ffeef1", "#c2fffc"],
+                    "randomize_colors": True,
+                    "randomize_positions": True,
+                    "rnd_light": 95,
+                },
+                "dark": {
+                    "randomize_colors": True,
+                    "randomize_positions": True,
+                    "sat": 19,
+                    "bright": 120,
+                    "rnd_light": 33,
+                },
+            },
+            "v": 2,
+        }
+    ),
+    "login_particle_effect": "off",
+    "login_particle_speed": 30,
+    "login_logo_adapt": "dark",
+}
 
 _HEX = re.compile(r"#[0-9a-fA-F]{6}")
 
@@ -90,8 +137,7 @@ def gradient_css(g):
         colors.append(colors[0])  # close the circle without a seam
     n = len(colors)
     if g["repeat"]:
-        stops = ", ".join(f"{c} {round(g['band'] * i / (n - 1), 2)}%"
-                          for i, c in enumerate(colors))
+        stops = ", ".join(f"{c} {round(g['band'] * i / (n - 1), 2)}%" for i, c in enumerate(colors))
     else:
         stops = ", ".join(colors)
     if g["type"] == "linear":
@@ -125,7 +171,7 @@ def luminance(hex_color):
     """WCAG relative luminance of ``#rrggbb``."""
     out = []
     for i in (1, 3, 5):
-        c = int(hex_color[i:i + 2], 16) / 255
+        c = int(hex_color[i : i + 2], 16) / 255
         out.append(c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4)
     return 0.2126 * out[0] + 0.7152 * out[1] + 0.0722 * out[2]
 
@@ -173,6 +219,12 @@ def _json_list(v):
 
 def resolve(site):
     """Everything the panel needs to paint, with defaults filled in."""
+    if site is None:
+        # No settings row yet (the first pages of a new install): paint
+        # what the row will hold once it is created.
+        from types import SimpleNamespace
+
+        site = SimpleNamespace(**NEW_INSTALL)
     legacy_colors = _json_list(getattr(site, "login_bg_colors", None))
     solid = hex_or_none(getattr(site, "login_bg_color", None))
     mode = getattr(site, "login_bg_mode", None)
@@ -190,17 +242,22 @@ def resolve(site):
     dynbg_colors = None
     if mode == "dynbg" and dynbg_key:
         from . import dynbg as _dynbg
+
         cfg = _dynbg.decode_config(dynbg_config)
         # Resolved once here, so a random palette and the text colour
         # chosen for it come from the same roll.
         dynbg_colors = _dynbg.resolve_colors(cfg)
         blocks = cfg.get("modes") or {}
-        on_light = {m: dynbg_luminance(dynbg_key, blocks.get(m), dynbg_colors.get(m), m) > INK_SPLIT
-                    for m in ("light", "dark")}
+        on_light = {
+            m: dynbg_luminance(dynbg_key, blocks.get(m), dynbg_colors.get(m), m) > INK_SPLIT
+            for m in ("light", "dark")
+        }
     else:
-        lum = {"wave": lambda: mean_luminance(wave_colors),
-               "gradient": lambda: mean_luminance(gradient["colors"]),
-               "solid": lambda: luminance(solid or DEFAULT_SOLID)}.get(mode, lambda: None)()
+        lum = {
+            "wave": lambda: mean_luminance(wave_colors),
+            "gradient": lambda: mean_luminance(gradient["colors"]),
+            "solid": lambda: luminance(solid or DEFAULT_SOLID),
+        }.get(mode, lambda: None)()
         light = lum is not None and lum > INK_SPLIT
         on_light = {"light": light, "dark": light}
     return {

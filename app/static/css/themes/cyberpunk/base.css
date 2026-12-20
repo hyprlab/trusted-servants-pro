@@ -1,0 +1,727 @@
+/* ============================================================================
+   THEME · Cyberpunk ("Neon HUD")
+   Loaded only when SiteSetting.frontend_theme == "cyberpunk" (see base.html).
+   Every rule is scoped to body[data-fe-theme="cyberpunk"].
+
+   Direction: a cinematic heads-up display. Dark mode (the default) is a
+   near-black canvas with a faint perspective grid and very light scanlines;
+   neon cyan (the brand token) is the primary signal, hot magenta (the accent
+   token) the secondary, and warning yellow is kept for live / "now" states.
+   Light mode is a daylight HUD: pale cool blueprint paper, ink text, cyan and
+   magenta linework, same geometry. Orbitron sets the big display headlines,
+   Chakra Petch everything else. Panels use chamfered corners (clip-path) and
+   corner brackets instead of rounded cards. Glow appears on interaction, not
+   at rest. Long-form reading (stories, blog, announcements) gets calm text
+   color, a comfortable size and a 66-70ch measure.
+
+   Selector prefixes used below:
+     body[data-fe-theme="cyberpunk"]                       both modes
+     html[data-theme="dark"]  body[data-fe-theme=...]      dark only
+     html[data-theme="light"] body[data-fe-theme=...]      light only
+   Colors resolve through the design tokens (--fe-color-*) wherever a token
+   exists, so the admin's Design-page overrides still apply.
+   ========================================================================== */
+
+
+/* ===== 1. Tokens ========================================================= */
+
+/* Light mode (daylight HUD) and the mode-independent values. */
+body[data-fe-theme="cyberpunk"] {
+  --cy-display: 'Orbitron', var(--fe-font-heading);
+  --cy-cut: 14px;                 /* panel chamfer */
+  --cy-cut-sm: 9px;               /* button / chip chamfer */
+  --cy-bracket: 16px;             /* corner-bracket arm length */
+
+  --cy-canvas:      var(--fe-color-surface);
+  --cy-panel:       var(--fe-color-card-primary-bg);
+  --cy-panel-2:     var(--fe-color-card-secondary-bg);
+  --cy-ink:         var(--fe-color-text);
+  --cy-ink-strong:  color-mix(in srgb, var(--fe-color-text) 82%, #000);
+  --cy-muted:       var(--fe-color-text-soft);
+  --cy-edge:        var(--fe-color-card-primary-border);
+  --cy-edge-2:      var(--fe-color-card-secondary-border);
+  --cy-edge-hover:  var(--fe-color-card-primary-hover-border);
+  --cy-rule:        color-mix(in srgb, var(--fe-color-text) 14%, transparent);
+  /* Signal colors darkened enough to pass AA as text on pale paper. */
+  --cy-signal:      color-mix(in srgb, var(--fe-color-brand) 42%, #00131a);
+  --cy-hot:         color-mix(in srgb, var(--fe-color-accent) 66%, #2a0016);
+  --cy-warn:        #ffd60a;
+  --cy-warn-ink:    #0b0d12;
+  --cy-signal-tint: color-mix(in srgb, var(--cy-signal) 9%, transparent);
+  --cy-hot-tint:    color-mix(in srgb, var(--cy-hot) 9%, transparent);
+  --cy-field:       color-mix(in srgb, var(--fe-color-card-primary-bg) 70%, var(--fe-color-surface));
+  --cy-grid:        color-mix(in srgb, var(--fe-color-brand) 30%, transparent);
+  --cy-glow:        transparent;
+  --cy-header-bg:   color-mix(in srgb, var(--fe-color-surface) 90%, transparent);
+  /* Chrome bands (utility bar, footer) stay ink-dark in both modes. */
+  --cy-chrome:      #05070d;
+  --cy-chrome-ink:  #c9d6e6;
+  --cy-chrome-mute: #8c9ab0;
+
+  /* Legacy variables that the frontend stylesheet still reads (footer icons, the
+     Recovery Blue fallbacks, generic panels). */
+  --fe-accent: var(--cy-signal);
+  --fe-accent-2: var(--cy-hot);
+  --fe-accent-3: var(--cy-hot);
+  --fe-recovery-blue: var(--cy-signal);
+  --fe-recovery-blue-2: var(--cy-signal);
+  --fe-gradient: linear-gradient(90deg, var(--cy-signal), var(--cy-hot));
+  --fe-ink: var(--cy-ink);
+  --fe-ink-muted: var(--cy-muted);
+  --fe-ink-soft: var(--cy-muted);
+  --fe-border: var(--cy-rule);
+  --fe-panel: var(--cy-panel);
+  --fe-panel-soft: var(--cy-canvas);
+  --fe-color-muted: var(--cy-muted);
+  --fe-color-bg: var(--cy-panel);
+  --fe-font-display: var(--fe-font-heading);
+}
+
+/* Dark mode (the theme's default). The --fe-dm-* palette is defined on
+   <html> in frontend/dark-mode.css, where the per-theme tokens on <body> are not
+   visible, so it is re-resolved here on <body>. */
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] {
+  --cy-canvas:      var(--fe-color-surface-dark);
+  --cy-panel:       color-mix(in srgb, var(--fe-color-card-primary-bg-dark) 92%, transparent);
+  --cy-panel-2:     color-mix(in srgb, var(--fe-color-card-secondary-bg-dark) 92%, transparent);
+  --cy-ink:         var(--fe-color-text-dark);
+  --cy-ink-strong:  color-mix(in srgb, var(--fe-color-text-dark) 45%, #fff);
+  --cy-muted:       color-mix(in srgb, var(--fe-color-text-dark) 66%, var(--fe-color-surface-dark));
+  --cy-edge:        var(--fe-color-card-primary-border-dark);
+  --cy-edge-2:      var(--fe-color-card-secondary-border-dark);
+  --cy-rule:        color-mix(in srgb, var(--fe-color-text-dark) 13%, transparent);
+  --cy-signal:      var(--fe-color-brand);
+  --cy-hot:         var(--fe-color-accent);
+  --cy-signal-tint: color-mix(in srgb, var(--fe-color-brand) 9%, transparent);
+  --cy-hot-tint:    color-mix(in srgb, var(--fe-color-accent) 11%, transparent);
+  --cy-field:       color-mix(in srgb, var(--fe-color-surface-dark) 60%, var(--fe-color-card-primary-bg-dark));
+  --cy-grid:        color-mix(in srgb, var(--fe-color-brand) 26%, transparent);
+  --cy-glow:        color-mix(in srgb, var(--fe-color-brand) 38%, transparent);
+  --cy-header-bg:   color-mix(in srgb, var(--fe-color-surface-dark) 86%, transparent);
+
+  --fe-dm-page-bg:        var(--cy-canvas);
+  --fe-dm-surface:        var(--fe-color-card-primary-bg-dark);
+  --fe-dm-surface-soft:   var(--cy-signal-tint);
+  --fe-dm-border:         var(--fe-color-card-primary-border-dark);
+  --fe-dm-border-hover:   var(--fe-color-card-primary-hover-border);
+  --fe-dm-text-strong:    var(--cy-ink-strong);
+  --fe-dm-text:           var(--cy-ink);
+  --fe-dm-text-muted:     var(--cy-muted);
+  --fe-dm-link-hover:     var(--cy-signal);
+  --fe-dm-code-bg:        var(--cy-signal-tint);
+  --fe-dm-btn-primary-bg:         var(--fe-color-btn-primary-bg);
+  --fe-dm-btn-primary-bg-hover:   var(--fe-color-btn-primary-hover-bg);
+  --fe-dm-btn-primary-text:       var(--fe-color-btn-primary-text);
+  --fe-dm-btn-primary-text-hover: var(--fe-color-btn-primary-text);
+  --fe-dm-btn-primary-shadow:     none;
+  --fe-text-dark-active:  var(--cy-ink-strong);
+}
+
+
+/* ===== 2. Atmosphere ===================================================== */
+
+/* isolation makes <body> a stacking context, so the fixed grid layers
+   below (z-index -1 / -2) paint above the body background and under the
+   content. */
+body[data-fe-theme="cyberpunk"] { background: var(--cy-canvas); color: var(--cy-ink); isolation: isolate; }
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] {
+  background:
+    radial-gradient(90% 100% at 50% 0%, color-mix(in srgb, var(--fe-color-brand) 8%, transparent), transparent 70%) top / 100% 900px no-repeat,
+    var(--cy-canvas);
+}
+/* Dark: a perspective floor grid in the lower part of the viewport, fading
+   up toward a horizon. Fixed, so it reads as the room the page sits in. */
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"]::before {
+  content: ""; position: fixed; left: -50%; right: -50%; bottom: -10vh; height: 55vh;
+  z-index: -2; pointer-events: none;
+  background-image:
+    linear-gradient(var(--cy-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cy-grid) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(420px) rotateX(62deg);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(transparent 0%, #000 60%);
+          mask-image: linear-gradient(transparent 0%, #000 60%);
+  opacity: 0.5;
+}
+/* Dark: very light scanlines over everything. */
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"]::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,0.016) 0 1px, transparent 1px 4px);
+}
+/* Light: blueprint paper, a fine grid with a heavier rule every fifth line. */
+html[data-theme="light"] body[data-fe-theme="cyberpunk"]::before {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--fe-color-brand) 11%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--fe-color-brand) 11%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--fe-color-brand) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--fe-color-brand) 5%, transparent) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+}
+
+/* Page, sections and dynamic-background hosts sit on the canvas. The
+   admin's per-region dynamic backgrounds are replaced by the theme's own
+   atmosphere (their settings are kept, just not shown on this theme). */
+body[data-fe-theme="cyberpunk"] .fe-page,
+body[data-fe-theme="cyberpunk"] .fe-section,
+body[data-fe-theme="cyberpunk"] .fe-mlist,
+body[data-fe-theme="cyberpunk"] .fe-meeting-detail,
+body[data-fe-theme="cyberpunk"] .fe-event-detail,
+body[data-fe-theme="cyberpunk"] .fe-contact-section,
+body[data-fe-theme="cyberpunk"] .fe-rc-section,
+body[data-fe-theme="cyberpunk"] .fe-page-dynbg-host { background: transparent !important; }
+body[data-fe-theme="cyberpunk"] .fe-meeting-detail > .fe-dynbg,
+body[data-fe-theme="cyberpunk"] .fe-event-detail > .fe-dynbg,
+body[data-fe-theme="cyberpunk"] .fe-contact-section > .fe-dynbg,
+body[data-fe-theme="cyberpunk"] .fe-page-dynbg-host > .fe-dynbg,
+body[data-fe-theme="cyberpunk"] .fe-rc-section > .fe-dynbg,
+body[data-fe-theme="cyberpunk"] .fe-story-mag > .fe-dynbg { display: none !important; }
+
+/* Page-builder containers that carry an admin dark-mode background keep
+   it, but the stock navy default is mapped onto the theme's panel tone. */
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] [style*="--tsp-bg-dm: #0b1026"],
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] [style*="--tsp-bg-dm: #131a33"] {
+  background-color: color-mix(in srgb, var(--fe-color-surface-dark) 55%, var(--fe-color-card-secondary-bg-dark)) !important;
+}
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] [style*="--tsp-border-dm: #131a33"],
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] [style*="--tsp-border-dm: #0d121e"] {
+  border-color: var(--fe-color-card-secondary-border-dark) !important;
+}
+
+/* Stacked sections are divided by the theme's hairline, not the stock navy. */
+body[data-fe-theme="cyberpunk"] .fe-section + .fe-section,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-section + .fe-section { border-top-color: var(--cy-rule); }
+
+body[data-fe-theme="cyberpunk"] ::selection { background: var(--cy-hot); color: #fff; }
+
+
+/* ===== 3. Type =========================================================== */
+
+body[data-fe-theme="cyberpunk"] h1,
+body[data-fe-theme="cyberpunk"] h2,
+body[data-fe-theme="cyberpunk"] h3,
+body[data-fe-theme="cyberpunk"] h4 { color: var(--cy-ink-strong); }
+body[data-fe-theme="cyberpunk"] .muted { color: var(--cy-muted); }
+
+/* Section heads: a left-aligned HUD label. An index number (01, 02, ...)
+   sits above the title and a cyan tick-rule runs under it. */
+body[data-fe-theme="cyberpunk"] .fe-page { counter-reset: cy-sec; }
+body[data-fe-theme="cyberpunk"] .fe-section-head {
+  counter-increment: cy-sec;
+  text-align: left; max-width: none; margin-left: 0; margin-right: 0;
+  margin-bottom: 36px;
+}
+body[data-fe-theme="cyberpunk"] .fe-section-head::before {
+  content: counter(cy-sec, decimal-leading-zero) " //";
+  display: block; margin-bottom: 10px;
+  font-family: var(--fe-font-body); font-weight: 700; font-size: 0.72rem;
+  letter-spacing: 0.24em; color: var(--cy-hot);
+}
+body[data-fe-theme="cyberpunk"] .fe-section-head::after {
+  content: ""; display: block; height: 1px; margin-top: 18px;
+  background: linear-gradient(90deg, var(--cy-signal) 0 56px, var(--cy-rule) 56px);
+}
+body[data-fe-theme="cyberpunk"] .fe-section-head h2 {
+  font-family: var(--cy-display); font-weight: 800;
+  font-size: clamp(1.55rem, 1.1rem + 1.6vw, 2.35rem);
+  text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.12;
+  color: var(--cy-ink-strong); margin: 0 0 10px;
+}
+body[data-fe-theme="cyberpunk"] .fe-section-head p {
+  color: var(--cy-muted); margin: 0; max-width: 68ch; font-size: 1rem; line-height: 1.6;
+}
+
+/* Page titles on list and form pages share the display face. */
+body[data-fe-theme="cyberpunk"] .fe-mlist-head h1,
+body[data-fe-theme="cyberpunk"] .fe-submission-page-title,
+body[data-fe-theme="cyberpunk"] .fe-site-index-title,
+body[data-fe-theme="cyberpunk"] .fe-contact-title,
+body[data-fe-theme="cyberpunk"] .fe-rc-main-title,
+body[data-fe-theme="cyberpunk"] .fe-404-heading {
+  font-family: var(--cy-display); font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.12;
+  color: var(--cy-ink-strong);
+}
+/* Eyebrow tags above page titles. */
+body[data-fe-theme="cyberpunk"] .fe-contact-eyebrow {
+  border-radius: 0 !important; background: var(--cy-signal-tint) !important;
+  border: 1px solid color-mix(in srgb, var(--cy-signal) 45%, transparent);
+  color: var(--cy-signal) !important;
+  font-weight: 700; font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase;
+}
+/* Small HUD captions (eyebrows, data labels). */
+body[data-fe-theme="cyberpunk"] .fe-site-index-eyebrow,
+body[data-fe-theme="cyberpunk"] .fe-events-mag-hero-eyebrow,
+body[data-fe-theme="cyberpunk"] .fe-mlist-rail-section,
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-times-cell dt,
+body[data-fe-theme="cyberpunk"] .fe-mlist-card-zoom-creds dt {
+  font-family: var(--fe-font-body); font-weight: 700;
+  font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--cy-muted);
+}
+
+/* Links: light mode uses the link tokens as set. Those tokens are a single
+   color for both modes and are tuned for paper, so dark mode points them
+   at the brand (signal) and accent tokens instead. !important is needed to
+   override the token values written inline on <body>. */
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] {
+  --fe-color-link: var(--fe-color-brand) !important;
+  --fe-color-link-hover: var(--fe-color-accent) !important;
+}
+
+/* Focus: a solid yellow ring, offset so it clears chamfered edges. */
+body[data-fe-theme="cyberpunk"] a:focus-visible,
+body[data-fe-theme="cyberpunk"] button:focus-visible,
+body[data-fe-theme="cyberpunk"] input:focus-visible,
+body[data-fe-theme="cyberpunk"] select:focus-visible,
+body[data-fe-theme="cyberpunk"] textarea:focus-visible,
+body[data-fe-theme="cyberpunk"] summary:focus-visible,
+body[data-fe-theme="cyberpunk"] [tabindex]:focus-visible {
+  outline: 2px solid var(--cy-hot); outline-offset: 3px;
+}
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] a:focus-visible,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] button:focus-visible,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] input:focus-visible,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] select:focus-visible,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] textarea:focus-visible,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] [tabindex]:focus-visible { outline-color: var(--cy-warn); }
+
+
+/* ===== 4. Utility bar ==================================================== */
+/* An ink-dark status strip in both modes (the theme paints it, so it is not
+   listed in UTILITY_BAR_COLOR_MODES). Live state: warning yellow. */
+body[data-fe-theme="cyberpunk"] .fe-utility-bar:not(.is-live) {
+  background: var(--cy-chrome) !important; color: var(--cy-chrome-ink) !important;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--fe-color-brand) 22%, transparent);
+}
+body[data-fe-theme="cyberpunk"] .fe-utility-bar {
+  font-family: var(--fe-font-body); font-size: 0.8rem; letter-spacing: 0.04em;
+}
+body[data-fe-theme="cyberpunk"] .fe-utility-bar:not(.is-live) a { color: var(--cy-chrome-ink); }
+body[data-fe-theme="cyberpunk"] .fe-utility-bar:not(.is-live) a:hover { color: var(--fe-color-brand); }
+body[data-fe-theme="cyberpunk"] .fe-utility-btn,
+body[data-fe-theme="cyberpunk"] .fe-utility-live-cta,
+body[data-fe-theme="cyberpunk"] .fe-utility-container--collapsed,
+body[data-fe-theme="cyberpunk"] .fe-utility-overflow-btn,
+body[data-fe-theme="cyberpunk"] .fe-utility-bar .fe-theme-toggle,
+body[data-fe-theme="cyberpunk"] .fe-utility-search-btn {
+  border-radius: 0 !important;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+}
+body[data-fe-theme="cyberpunk"] .fe-utility-bar:not(.is-live) .fe-utility-btn,
+body[data-fe-theme="cyberpunk"] .fe-utility-bar:not(.is-live) .fe-theme-toggle,
+body[data-fe-theme="cyberpunk"] .fe-utility-bar:not(.is-live) .fe-utility-search-btn,
+body[data-fe-theme="cyberpunk"] .fe-utility-bar:not(.is-live) .fe-utility-overflow-btn {
+  background: color-mix(in srgb, var(--fe-color-brand) 12%, transparent);
+  color: var(--cy-chrome-ink);
+}
+body[data-fe-theme="cyberpunk"] .fe-utility-bar:not(.is-live) .fe-utility-btn:hover,
+body[data-fe-theme="cyberpunk"] .fe-utility-bar:not(.is-live) .fe-theme-toggle:hover,
+body[data-fe-theme="cyberpunk"] .fe-utility-bar:not(.is-live) .fe-utility-search-btn:hover {
+  background: color-mix(in srgb, var(--fe-color-brand) 24%, transparent); color: #fff;
+}
+/* Live: warning-yellow band with a hazard stripe at each end. */
+body[data-fe-theme="cyberpunk"] .fe-utility-bar.is-live,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-utility-bar.is-live {
+  background:
+    repeating-linear-gradient(-45deg, var(--cy-warn-ink) 0 6px, transparent 6px 12px) left / 28px 100% no-repeat,
+    repeating-linear-gradient(-45deg, var(--cy-warn-ink) 0 6px, transparent 6px 12px) right / 28px 100% no-repeat,
+    var(--cy-warn) !important;
+  color: var(--cy-warn-ink) !important;
+}
+body[data-fe-theme="cyberpunk"] .fe-utility-live-label {
+  font-family: var(--cy-display); font-weight: 800; letter-spacing: 0.14em;
+}
+body[data-fe-theme="cyberpunk"] .fe-utility-live-pulse { border-radius: 0; background: #d1002a; }
+body[data-fe-theme="cyberpunk"] .fe-utility-bar.is-live .fe-utility-live-cta,
+body[data-fe-theme="cyberpunk"] .fe-utility-bar.is-live .fe-utility-live-cta:hover {
+  background: var(--cy-warn-ink); color: var(--cy-warn);
+  text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.74rem;
+}
+body[data-fe-theme="cyberpunk"] .fe-utility-bar.is-live .fe-utility-live-cta:hover { color: #fff; }
+
+
+/* ===== 5. Header ========================================================= */
+
+body[data-fe-theme="cyberpunk"] .fe-header-themed {
+  background: var(--cy-header-bg);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+  border-bottom: 1px solid var(--cy-rule);
+  box-shadow: none;
+}
+/* A short signal segment under the brand: the HUD's "you are here". */
+body[data-fe-theme="cyberpunk"] .fe-header-themed-inner { position: relative; }
+body[data-fe-theme="cyberpunk"] .fe-header-themed-inner::after {
+  content: ""; position: absolute; left: var(--fe-container-pad-desktop, 0); bottom: -1px;
+  width: 120px; height: 2px;
+  background: linear-gradient(90deg, var(--cy-signal), var(--cy-hot));
+}
+body[data-fe-theme="cyberpunk"] .fe-th-brand,
+body[data-fe-theme="cyberpunk"] .fe-th-brand-name {
+  color: var(--cy-ink-strong); font-family: var(--cy-display); letter-spacing: 0.06em;
+}
+body[data-fe-theme="cyberpunk"] .fe-th-nav { gap: 2px; }
+body[data-fe-theme="cyberpunk"] .fe-th-nav-link:not(.fe-th-nav-cta) {
+  font-family: var(--fe-font-body); font-weight: 700; font-size: 0.8rem;
+  text-transform: uppercase; letter-spacing: 0.14em;
+  border-radius: 0; color: var(--cy-ink);
+  background: linear-gradient(var(--cy-signal), var(--cy-signal)) 14px calc(100% - 4px) / 0 2px no-repeat;
+  transition: color 140ms ease, background-size 200ms ease;
+}
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-th-nav-link:not(.fe-th-nav-cta) { color: var(--cy-ink); }
+body[data-fe-theme="cyberpunk"] .fe-th-nav-link:not(.fe-th-nav-cta):hover,
+body[data-fe-theme="cyberpunk"] .fe-th-nav-link:not(.fe-th-nav-cta).mega-active,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-th-nav-link:not(.fe-th-nav-cta):hover,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-th-nav-link:not(.fe-th-nav-cta).mega-active {
+  color: var(--cy-signal);
+  background-size: calc(100% - 28px) 2px;
+}
+body[data-fe-theme="cyberpunk"] .fe-th-nav-cta {
+  margin-left: 14px;
+  font-family: var(--fe-font-body); font-weight: 700; font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  clip-path: polygon(0 0, calc(100% - var(--cy-cut-sm)) 0, 100% var(--cy-cut-sm), 100% 100%, var(--cy-cut-sm) 100%, 0 calc(100% - var(--cy-cut-sm)));
+  box-shadow: none;
+}
+body[data-fe-theme="cyberpunk"] .fe-th-nav-cta:hover { box-shadow: inset 0 0 0 2px color-mix(in srgb, #fff 35%, transparent); }
+body[data-fe-theme="cyberpunk"] .fe-th-menu-btn { border-radius: 0; }
+body[data-fe-theme="cyberpunk"] .fe-th-menu-btn span { background: var(--cy-signal); border-radius: 0; }
+
+@media (max-width: 880px) {
+  body[data-fe-theme="cyberpunk"] .fe-th-nav {
+    background: var(--cy-canvas);
+    border-bottom: 1px solid var(--cy-rule);
+    box-shadow: 0 24px 40px rgba(0,0,0,0.3);
+  }
+  body[data-fe-theme="cyberpunk"] .fe-th-nav-link:not(.fe-th-nav-cta) {
+    border-left: 2px solid transparent; background: none;
+  }
+  body[data-fe-theme="cyberpunk"] .fe-th-nav-link:not(.fe-th-nav-cta):hover,
+  html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-th-nav-link:not(.fe-th-nav-cta):hover {
+    border-left-color: var(--cy-signal); background: var(--cy-signal-tint);
+  }
+  body[data-fe-theme="cyberpunk"] .fe-th-nav-cta { margin-left: 0; }
+  body[data-fe-theme="cyberpunk"] .fe-header-themed-inner::after { left: 5vw; width: 72px; }
+}
+
+
+/* ===== 6. Mega menu ====================================================== */
+/* A dark HUD panel in both modes, with a fine grid and corner brackets. */
+body[data-fe-theme="cyberpunk"] .fe-megamenu-themed:not(.fe-megamenu-has-dynbg) {
+  background:
+    linear-gradient(var(--fe-color-brand), var(--fe-color-brand)) left top / 22px 2px no-repeat,
+    linear-gradient(var(--fe-color-brand), var(--fe-color-brand)) left top / 2px 22px no-repeat,
+    linear-gradient(var(--fe-color-accent), var(--fe-color-accent)) right bottom / 22px 2px no-repeat,
+    linear-gradient(var(--fe-color-accent), var(--fe-color-accent)) right bottom / 2px 22px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--fe-color-brand) 7%, transparent) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, color-mix(in srgb, var(--fe-color-brand) 7%, transparent) 1px, transparent 1px) 0 0 / 32px 32px,
+    color-mix(in srgb, var(--fe-color-surface-dark) 96%, transparent);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+body[data-fe-theme="cyberpunk"] .fe-megamenu-themed {
+  color: var(--fe-color-megamenu-link-dark);
+  border-top: 1px solid color-mix(in srgb, var(--fe-color-brand) 30%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--fe-color-brand) 18%, transparent);
+  border-radius: 0 !important;  /* beats the inline radius the menu template writes */
+  box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6);
+}
+body[data-fe-theme="cyberpunk"] .fe-megamenu-themed .fe-megamenu-block-title,
+body[data-fe-theme="cyberpunk"] .fe-megamenu-themed .fe-megamenu-heading {
+  font-family: var(--fe-font-body) !important;  /* frontend/mega-menu.css hardcodes Inter here */
+  font-weight: 700; font-size: 0.72rem; letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--fe-color-accent);
+}
+body[data-fe-theme="cyberpunk"] .fe-megamenu-themed .fe-megamenu-link,
+body[data-fe-theme="cyberpunk"] .fe-megamenu-themed .fe-megamenu-block-btn,
+body[data-fe-theme="cyberpunk"] .fe-megamenu-themed .fe-megamenu-search-input {
+  font-family: var(--fe-font-body); border-radius: 0;
+}
+body[data-fe-theme="cyberpunk"] .fe-megamenu-themed .fe-megamenu-link {
+  border-left: 2px solid transparent;
+  transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+body[data-fe-theme="cyberpunk"] .fe-megamenu-themed .fe-megamenu-link:hover {
+  background: color-mix(in srgb, var(--fe-color-brand) 9%, transparent);
+  border-left-color: var(--fe-color-brand);
+}
+body[data-fe-theme="cyberpunk"] .fe-megamenu-themed .fe-megamenu-chevron { color: var(--fe-color-brand); }
+body[data-fe-theme="cyberpunk"] .fe-megamenu-themed .fe-megamenu-block-section-line {
+  background: color-mix(in srgb, var(--fe-color-brand) 35%, transparent);
+}
+body[data-fe-theme="cyberpunk"] .fe-megamenu-themed .fe-megamenu-block-section-label {
+  font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--cy-chrome-mute);
+}
+body[data-fe-theme="cyberpunk"] .fe-megamenu-themed .fe-megamenu-block-btn {
+  text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; font-size: 0.78rem;
+}
+body[data-fe-theme="cyberpunk"] .fe-megamenu-themed .fe-megamenu-search-input {
+  background: color-mix(in srgb, var(--fe-color-brand) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fe-color-brand) 30%, transparent);
+  color: #fff;
+}
+
+
+/* ===== 7. Buttons ======================================================== */
+/* Chamfered (top-right + bottom-left), uppercase, token colors. The
+   !important on colors beats the many dark-mode button rules in
+   the frontend stylesheet that repaint primary buttons navy. */
+body[data-fe-theme="cyberpunk"] .fe-btn,
+body[data-fe-theme="cyberpunk"] .btn.fe-submission-submit,
+body[data-fe-theme="cyberpunk"] .fe-submission-submit {
+  --cy-c: var(--cy-cut-sm);
+  border-radius: 0 !important;
+  clip-path: polygon(0 0, calc(100% - var(--cy-c)) 0, 100% var(--cy-c), 100% 100%, var(--cy-c) 100%, 0 calc(100% - var(--cy-c)));
+  font-family: var(--fe-font-body); font-weight: var(--fe-btn-weight, 700);
+  font-size: 0.82rem; letter-spacing: 0.14em;
+  text-transform: var(--fe-btn-text-transform, uppercase);
+  box-shadow: none !important;
+}
+body[data-fe-theme="cyberpunk"] .fe-btn-primary,
+body[data-fe-theme="cyberpunk"] .fe-btn-blue,
+body[data-fe-theme="cyberpunk"] .fe-submission-submit {
+  background: var(--fe-color-btn-primary-bg) !important;
+  color: var(--fe-color-btn-primary-text) !important;
+  border: var(--fe-btn-primary-border-width, 1px) solid var(--fe-color-btn-primary-border) !important;
+}
+body[data-fe-theme="cyberpunk"] .fe-btn-primary:hover,
+body[data-fe-theme="cyberpunk"] .fe-btn-blue:hover,
+body[data-fe-theme="cyberpunk"] .fe-submission-submit:hover {
+  background: var(--fe-color-btn-primary-hover-bg) !important;
+  border-color: var(--fe-color-btn-primary-hover-border) !important;
+  color: var(--fe-color-btn-primary-text) !important;
+  transform: var(--fe-btn-hover-transform, none);
+}
+/* Secondary / ghost: an outline. The two cut corners are edged with
+   diagonal background layers in the border color. Dark mode reads the
+   secondary-button tokens; light mode derives a darker signal outline
+   because those tokens are tuned for the dark canvas. */
+body[data-fe-theme="cyberpunk"] .fe-btn-ghost,
+body[data-fe-theme="cyberpunk"] .fe-btn-secondary {
+  --cy-be: var(--cy-signal);
+  --cy-bf: transparent;
+  color: var(--cy-signal) !important;
+  border: var(--fe-btn-secondary-border-width, 1px) solid var(--cy-be) !important;
+  background:
+    linear-gradient(to bottom left, transparent calc(50% - 0.5px), var(--cy-be) calc(50% - 0.5px) calc(50% + 1px), transparent calc(50% + 1px)) right top / var(--cy-c) var(--cy-c) no-repeat border-box,
+    linear-gradient(to top right, transparent calc(50% - 0.5px), var(--cy-be) calc(50% - 0.5px) calc(50% + 1px), transparent calc(50% + 1px)) left bottom / var(--cy-c) var(--cy-c) no-repeat border-box,
+    var(--cy-bf) !important;
+}
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-btn-ghost,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-btn-secondary {
+  --cy-be: var(--fe-color-btn-secondary-border);
+  --cy-bf: var(--fe-color-btn-secondary-bg);
+  color: var(--fe-color-btn-secondary-text) !important;
+}
+body[data-fe-theme="cyberpunk"] .fe-btn-ghost:hover,
+body[data-fe-theme="cyberpunk"] .fe-btn-secondary:hover {
+  --cy-be: var(--cy-hot);
+  --cy-bf: var(--cy-signal-tint);
+  color: var(--cy-ink-strong) !important;
+}
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-btn-ghost:hover,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-btn-secondary:hover {
+  --cy-be: var(--fe-color-btn-secondary-hover-border);
+  --cy-bf: var(--fe-color-btn-secondary-hover-bg);
+  color: var(--cy-ink-strong) !important;
+  box-shadow: inset 0 0 18px -6px var(--cy-glow) !important;
+}
+/* Color presets (yellow, green) and admin custom buttons keep their color
+   and take the theme's shape. */
+body[data-fe-theme="cyberpunk"] .fe-btn-yellow,
+body[data-fe-theme="cyberpunk"] .fe-btn-green,
+body[data-fe-theme="cyberpunk"] .fe-btn-custom { border-color: transparent; }
+/* The green preset ships white text at under 3:1; ink text keeps the
+   admin's green and reads at AA. */
+body[data-fe-theme="cyberpunk"] .fe-btn-green,
+body[data-fe-theme="cyberpunk"] .fe-btn-green:hover { color: #04140a !important; }
+body[data-fe-theme="cyberpunk"] .fe-btn:active { transform: translateY(1px); }
+/* Focus ring sits inside the clipped shape. */
+body[data-fe-theme="cyberpunk"] .fe-btn:focus-visible,
+body[data-fe-theme="cyberpunk"] .fe-th-nav-cta:focus-visible,
+body[data-fe-theme="cyberpunk"] .fe-submission-submit:focus-visible {
+  outline: 2px solid currentColor !important; outline-offset: -6px !important;
+}
+
+
+/* ===== 8. Forms ========================================================== */
+
+body[data-fe-theme="cyberpunk"] .fe-page input[type="text"],
+body[data-fe-theme="cyberpunk"] .fe-page input[type="email"],
+body[data-fe-theme="cyberpunk"] .fe-page input[type="tel"],
+body[data-fe-theme="cyberpunk"] .fe-page input[type="url"],
+body[data-fe-theme="cyberpunk"] .fe-page input[type="search"],
+body[data-fe-theme="cyberpunk"] .fe-page input[type="date"],
+body[data-fe-theme="cyberpunk"] .fe-page input[type="time"],
+body[data-fe-theme="cyberpunk"] .fe-page input[type="number"],
+body[data-fe-theme="cyberpunk"] .fe-page select,
+body[data-fe-theme="cyberpunk"] .fe-page textarea,
+body[data-fe-theme="cyberpunk"] .fe-submission-modal input:not([type="checkbox"]):not([type="radio"]),
+body[data-fe-theme="cyberpunk"] .fe-submission-modal select,
+body[data-fe-theme="cyberpunk"] .fe-submission-modal textarea {
+  border-radius: 0 !important;
+  background: var(--cy-field) !important;
+  border: 1px solid var(--cy-edge) !important;
+  border-bottom: 2px solid color-mix(in srgb, var(--cy-signal) 55%, var(--cy-edge)) !important;
+  color: var(--cy-ink-strong) !important;
+  font-family: var(--fe-font-body);
+  box-shadow: none !important;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+}
+body[data-fe-theme="cyberpunk"] .fe-page input::placeholder,
+body[data-fe-theme="cyberpunk"] .fe-page textarea::placeholder { color: var(--cy-muted); opacity: 0.85; }
+body[data-fe-theme="cyberpunk"] .fe-page input:not([type="checkbox"]):not([type="radio"]):focus,
+body[data-fe-theme="cyberpunk"] .fe-page select:focus,
+body[data-fe-theme="cyberpunk"] .fe-page textarea:focus,
+body[data-fe-theme="cyberpunk"] .fe-submission-modal input:focus,
+body[data-fe-theme="cyberpunk"] .fe-submission-modal textarea:focus {
+  outline: none;
+  border-color: var(--cy-signal) !important;
+  box-shadow: 0 0 0 1px var(--cy-signal), 0 0 22px -6px var(--cy-glow) !important;
+}
+body[data-fe-theme="cyberpunk"] .fe-page label,
+body[data-fe-theme="cyberpunk"] .fe-custom-form-label {
+  font-family: var(--fe-font-body); font-weight: 700; color: var(--cy-ink);
+}
+body[data-fe-theme="cyberpunk"] .fe-page input[type="checkbox"],
+body[data-fe-theme="cyberpunk"] .fe-page input[type="radio"] { accent-color: var(--cy-hot); }
+
+
+/* Square corners on the purpose-built page components (not page-builder
+   blocks, whose radii stay as the admin set them). */
+body[data-fe-theme="cyberpunk"] .fe-page :is(
+  [class*="fe-rc-"], [class*="fe-contact-"], [class*="fe-submission-"], [class*="fe-site-index-"],
+  [class*="fe-library-"], [class*="fe-fellowships-"], [class*="fe-archive-"], [class*="fe-events-"],
+  [class*="fe-event-"], [class*="fe-announcements-"], [class*="fe-meeting-"], [class*="fe-mlist-"],
+  [class*="fe-blog-"], [class*="fe-stories-"], [class*="fe-story-"], fieldset
+) { border-radius: 0 !important; }
+body[data-fe-theme="cyberpunk"] .fe-page input[type="file"]::file-selector-button {
+  border-radius: 0; border: 1px solid var(--cy-signal); background: var(--cy-signal-tint);
+  color: var(--cy-signal); font-family: var(--fe-font-body); font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.72rem; padding: 6px 12px; cursor: pointer;
+}
+
+
+/* ===== 9. Panels: shared chamfer + corner-bracket frame ================== */
+/* Primary panels: two chamfered corners (top-right, bottom-left), each cut
+   edged with a 1px diagonal, and signal-colored corner brackets on the
+   two square corners. The frame is drawn with background layers so it
+   follows the token colors; hover swaps the brackets to the accent and adds
+   an inner glow (dark mode only). */
+body[data-fe-theme="cyberpunk"] :is(
+  .fe-meeting-card, .fe-mlist-card, .fe-event-row, .fe-events-card,
+  .fe-events-tl-card, .fe-events-mag-hero, .fe-announcements-card,
+  .fe-library-item, .fe-fellowships-card, .fe-meeting-detail-card,
+  .fe-meeting-extended-card, .fe-meeting-resources, .fe-event-detail-card,
+  .fe-submission-card, .fe-rc-item-card, .fe-contact-card, .fe-blog-cards-card,
+  .fe-blog-cls-main, .fe-blog-cls-widget, .fe-stories-mag-hero, .fe-stories-mag-card,
+  .fe-site-index-group, .fe-rc-card, .fe-detail-submit-cta
+),
+/* The frontend stylesheet repaints this panel with a (0,3,1) dark-mode rule. */
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-meeting-detail-grid > .fe-meeting-resources {
+  --cy-e: var(--cy-edge);
+  --cy-b: var(--cy-signal);
+  --cy-p: var(--cy-panel);
+  border-radius: 0 !important;
+  border: var(--fe-card-primary-border-width, 1px) solid var(--cy-e);
+  clip-path: polygon(0 0, calc(100% - var(--cy-cut)) 0, 100% var(--cy-cut), 100% 100%, var(--cy-cut) 100%, 0 calc(100% - var(--cy-cut)));
+  background:
+    linear-gradient(var(--cy-b), var(--cy-b)) left top / var(--cy-bracket) 3px no-repeat border-box,
+    linear-gradient(var(--cy-b), var(--cy-b)) left top / 3px var(--cy-bracket) no-repeat border-box,
+    linear-gradient(var(--cy-b), var(--cy-b)) right bottom / var(--cy-bracket) 3px no-repeat border-box,
+    linear-gradient(var(--cy-b), var(--cy-b)) right bottom / 3px var(--cy-bracket) no-repeat border-box,
+    linear-gradient(to bottom left, transparent calc(50% - 0.5px), var(--cy-e) calc(50% - 0.5px) calc(50% + 1px), transparent calc(50% + 1px)) right top / var(--cy-cut) var(--cy-cut) no-repeat border-box,
+    linear-gradient(to top right, transparent calc(50% - 0.5px), var(--cy-e) calc(50% - 0.5px) calc(50% + 1px), transparent calc(50% + 1px)) left bottom / var(--cy-cut) var(--cy-cut) no-repeat border-box,
+    var(--cy-p);
+  box-shadow: none;
+}
+/* Interactive panels light up on hover. */
+body[data-fe-theme="cyberpunk"] :is(
+  .fe-meeting-card, .fe-mlist-card, .fe-event-row, .fe-events-card,
+  .fe-events-tl-card, .fe-events-mag-hero, .fe-announcements-card,
+  .fe-library-item, .fe-fellowships-card, .fe-blog-cards-card,
+  .fe-stories-mag-hero, .fe-stories-mag-card, .fe-rc-item-card
+):hover {
+  --cy-e: var(--cy-edge-hover);
+  --cy-b: var(--cy-hot);
+  box-shadow: inset 0 0 0 1px var(--cy-e), inset 0 0 48px -20px var(--cy-glow);
+}
+/* Reading and detail panels stay still. */
+body[data-fe-theme="cyberpunk"] :is(
+  .fe-meeting-detail-card, .fe-meeting-extended-card, .fe-meeting-resources,
+  .fe-event-detail-card, .fe-submission-card, .fe-contact-card,
+  .fe-blog-cls-main, .fe-blog-cls-widget, .fe-site-index-group, .fe-rc-card,
+  .fe-detail-submit-cta
+):hover {
+  --cy-e: var(--cy-edge); transform: none; box-shadow: none;
+}
+
+/* Secondary panels (features, FAQ rows): one small chamfer, no brackets. */
+body[data-fe-theme="cyberpunk"] :is(.fe-feature-card, .fe-faq-item, .fe-inclusion-card, .fe-quick-card) {
+  border-radius: 0 !important;
+  border: var(--fe-card-secondary-border-width, 1px) solid var(--cy-edge-2);
+  background:
+    linear-gradient(to bottom left, transparent calc(50% - 0.5px), var(--cy-edge-2) calc(50% - 0.5px) calc(50% + 1px), transparent calc(50% + 1px)) right top / var(--cy-cut) var(--cy-cut) no-repeat border-box,
+    var(--cy-panel-2);
+  clip-path: polygon(0 0, calc(100% - var(--cy-cut)) 0, 100% var(--cy-cut), 100% 100%, 0 100%);
+  box-shadow: none;
+}
+body[data-fe-theme="cyberpunk"] :is(.fe-feature-card, .fe-quick-card):hover {
+  border-color: var(--fe-color-card-secondary-hover-border);
+  box-shadow: inset 0 0 0 1px var(--fe-color-card-secondary-hover-border), inset 0 0 40px -18px var(--cy-glow);
+}
+
+/* Chips and tags: small labels with one cut corner, edged by a diagonal
+   layer in the chip's border color (--cy-ce). Chip fills are set with
+   background-color so the edge layer survives. */
+body[data-fe-theme="cyberpunk"] :is(
+  .fe-meeting-type, .fe-mlist-card-dur-chip, .fe-mlist-day-count, .fe-mlist-day-section-count,
+  .fe-blog-cards-cat-chip, .fe-blog-cls-cat, .fe-fellowships-card-chip, .fe-library-item-cat,
+  .fe-library-ftype, .fe-events-mag-hero-tag, .fe-events-cal-list-tag, .fe-rc-count,
+  .fe-event-detail-chips > *, .fe-meeting-detail-chips > *
+) {
+  --cy-ce: currentColor;
+  border-radius: 0 !important;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+  background-image: linear-gradient(to bottom left, transparent calc(50% - 0.5px), var(--cy-ce) calc(50% - 0.5px) calc(50% + 1px), transparent calc(50% + 1px)) !important;
+  background-position: right top !important;
+  background-size: 6px 6px !important;
+  background-repeat: no-repeat !important;
+  background-origin: border-box !important;
+}
+/* Meeting format badges: online = signal, in person = accent, hybrid = both. */
+body[data-fe-theme="cyberpunk"] .fe-meeting-type {
+  display: inline-flex; align-items: center; width: fit-content;
+  padding: 3px 10px; border: 1px solid currentColor;
+  font-family: var(--fe-font-body); font-weight: 700; font-size: 0.68rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+}
+body[data-fe-theme="cyberpunk"] .fe-meeting-type-online,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-meeting-type-online {
+  color: var(--cy-signal); background-color: var(--cy-signal-tint); border-color: currentColor;
+}
+body[data-fe-theme="cyberpunk"] .fe-meeting-type-in_person,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-meeting-type-in_person {
+  color: var(--cy-hot); background-color: var(--cy-hot-tint); border-color: currentColor;
+}
+/* Hybrid: signal on the left edge, accent on the right. */
+body[data-fe-theme="cyberpunk"] .fe-meeting-type-hybrid,
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] .fe-meeting-type-hybrid {
+  --cy-ce: var(--cy-hot);
+  color: var(--cy-ink-strong);
+  background-color: color-mix(in srgb, var(--cy-signal-tint), var(--cy-hot-tint));
+  border-color: var(--cy-hot); border-left: 3px solid var(--cy-signal);
+}
+
+/* Icon chips (features, FAQ, inclusion): square outline in the signal color. */
+body[data-fe-theme="cyberpunk"] :is(.fe-feature-icon, .fe-faq-summary-icon, .fe-inclusion-icon, .fe-protips-icon),
+html[data-theme="dark"] body[data-fe-theme="cyberpunk"] :is(.fe-feature-icon, .fe-faq-summary-icon, .fe-inclusion-icon, .fe-protips-icon) {
+  border-radius: 0 !important;
+  color: var(--cy-signal) !important;
+  background: var(--cy-signal-tint) !important;
+  border: 1px solid color-mix(in srgb, var(--cy-signal) 45%, transparent);
+  box-shadow: none;
+}
+
+

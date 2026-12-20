@@ -1,0 +1,462 @@
+{#- The menu's CSS (Breakdance's menu.twig: atomV1MenuCss and the dropdown,
+    column and link macros), shared by the Menu Builder and its dropdown
+    children. Import it as {% import "_menu" as mm %}.
+
+    The desktop and mobile styles are each wrapped in a media query for the
+    Menu Builder's "Show At" breakpoint, as Breakdance does, so neither
+    leaks into the other. Inside those raw blocks an empty custom property
+    would erase its fallback, so every variable goes through v(). -#}
+{% import "_macros" as macros %}
+
+{#- The widest width of a breakpoint, and one more: the edges of "Show At". -#}
+{% macro bpMax(bp) %}{% if bp == 'tablet_landscape' %}1119{% elif bp == 'tablet_portrait' %}1023{% elif bp == 'phone_landscape' %}767{% elif bp == 'phone_portrait' %}479{% endif %}{% endmacro %}
+{% macro bpMin(bp) %}{% if bp == 'tablet_landscape' %}1120{% elif bp == 'tablet_portrait' %}1024{% elif bp == 'phone_landscape' %}768{% elif bp == 'phone_portrait' %}480{% endif %}{% endmacro %}
+
+{#- A custom property, left out when there is no value. -#}
+{% macro v(name, value) %}{% if not empty(value) %}{{ name }}: {{ value }};
+{% endif %}{% endmacro %}
+
+{% macro radiusVar(name, r) %}
+{% if r is string or r is number %}{{ v(name, unit(r)) }}
+{% elif r and not empty(r.all) %}{{ v(name, unit(r.all)) }}
+{% elif r and (r.tl or r.tr or r.br or r.bl) %}{{ name }}: {{ unit(r.tl) or '0' }} {{ unit(r.tr) or '0' }} {{ unit(r.br) or '0' }} {{ unit(r.bl) or '0' }};
+{% endif %}
+{% endmacro %}
+
+{% macro paddingVar(name, p) %}
+{% if p and (p.top or p.right or p.bottom or p.left) %}{{ name }}: {{ unit(p.top) or '0' }} {{ unit(p.right) or '0' }} {{ unit(p.bottom) or '0' }} {{ unit(p.left) or '0' }};
+{% endif %}
+{% endmacro %}
+
+{#- An icon as a CSS image, for the arrows drawn with mask-image. -#}
+{% macro iconVar(name, ico) %}
+{% if ico and ico.svg %}{{ name }}: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"{% if ico.kind == 'fill' %} fill="black"{% else %} fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"{% endif %}>{{ ico.svg|replace('#', '%23')|replace("'", '"') }}</svg>');
+{% elif ico and ico.url %}{{ name }}: url("{{ ico.url }}");
+{% endif %}
+{% endmacro %}
+
+{#- ———— Dropdowns (atomV1MenuDropdownCss and the rest) ———— -#}
+
+{% macro dropdownCss(selector, dropdown) %}
+{% set w = dropdown.wrapper if dropdown and dropdown.wrapper else {} %}
+{{ selector }} .hw-nav-dropdown {
+{{ v('--dropdown-background-color', color(w.background)) }}
+{{ v('--dropdown-custom-width', unit(w.width)) }}
+{% if dropdown and dropdown.additional_section and dropdown.additional_section.stack_horizontally %}--dropdown-sections-stack: row;{% endif %}
+{{ paddingVar('--dropdown-section-padding', w.padding.padding if w.padding else '') }}
+}
+{{ selector }} .hw-nav-dropdown-body {
+{{ macros.borders(w.borders) }}
+}
+{% endmacro %}
+
+{% macro additionalSectionCss(selector, additional) %}
+{% if additional %}
+{% set className = selector ~ ' .hw-nav-dropdown-section--additional' %}
+{{ className }} {
+{{ v('--dropdown-section-dark-background', color(additional.background)) }}
+{% if additional.stack_horizontally %}{{ v('--dropdown-section-width', unit(additional.width)) }}{% endif %}
+{{ paddingVar('--dropdown-section-padding', additional.padding.padding if additional.padding else '') }}
+}
+{{ columnCss(className, additional.columns) }}
+{{ dropdownLinkCss(className, additional.links) }}
+{% endif %}
+{% endmacro %}
+
+{% macro columnCss(selector, column) %}
+{% if column %}
+{{ selector }} {
+{{ v('--dropdown-columns-gap', unit(column.gap_between_columns)) }}
+{{ v('--dropdown-column-title-spacing', unit(column.space_after_title)) }}
+{% if column.stack_vertically %}--dropdown-columns-stack: column;{% endif %}
+}
+{{ selector }} .hw-nav-dropdown-column__title {
+{{ macros.typography(column.title) }}
+}
+{% endif %}
+{% endmacro %}
+
+{% macro graphicVars(graphic) %}
+{% if graphic %}
+{{ v('--dropdown-link-icon-color', color(graphic.icon)) }}
+{{ v('--dropdown-link-icon-color-hover', color(graphic.icon_hover)) }}
+{{ v('--dropdown-link-icon-size', unit(graphic.size)) }}
+{{ v('--dropdown-link-icon-alignment', graphic.alignment) }}
+{{ v('--dropdown-link-icon-x', unit(graphic.translate.x) if graphic.translate else '') }}
+{{ v('--dropdown-link-icon-y', unit(graphic.translate.y) if graphic.translate else '') }}
+{{ v('--dropdown-link-icon-background', color(graphic.background)) }}
+{{ v('--dropdown-link-icon-background-hover', color(graphic.background_hover)) }}
+{{ v('--dropdown-link-img-opacity', graphic.image_opacity) }}
+{{ v('--dropdown-link-img-opacity-hover', graphic.image_opacity_hover) }}
+{{ radiusVar('--dropdown-link-icon-radius', graphic.radius) }}
+{{ paddingVar('--dropdown-link-icon-padding', graphic.padding.padding if graphic.padding else '') }}
+{% endif %}
+{% endmacro %}
+
+{% macro dropdownLinkCss(selector, link) %}
+{% if link %}
+{{ selector }} {
+{{ v('--dropdown-links-gap', unit(link.spacing.between_links) if link.spacing else '') }}
+{{ v('--dropdown-link-description-spacing', unit(link.spacing.before_description) if link.spacing else '') }}
+{{ v('--dropdown-link-background-color-hover', color(link.hover_background)) }}
+{{ v('--dropdown-link-icon-spacing', unit(link.spacing.after_graphic) if link.spacing else '') }}
+{{ graphicVars(link.graphic) }}
+}
+{{ selector }} .hw-nav-dropdown-link {
+{{ macros.spacing_padding_all(link.padding) }}
+{{ css.radius(link.radius) }}
+}
+{{ selector }} .hw-nav-dropdown-link__text {
+{{ macros.typography(link.title) }}
+}
+{{ selector }} .hw-nav-dropdown-link__description {
+{{ macros.typography(link.description) }}
+}
+{{ selector }} .hw-nav-dropdown-link:hover .hw-nav-dropdown-link__text {
+{{ macros.typographyHover(link.title) }}
+}
+{{ selector }} .hw-nav-dropdown-link:hover .hw-nav-dropdown-link__description {
+{{ macros.typographyHover(link.description) }}
+}
+{% endif %}
+{% endmacro %}
+
+{#- Each link's own graphic (Columns > Links > Advanced > Graphic). -#}
+{% macro linkGraphicsCss(selector, sections) %}
+{% for section in sections %}
+{% set sectionIndex = loop.index %}
+{% for column in section %}
+{% set columnIndex = loop.index %}
+{% for l in column.links %}
+{% if l.advanced and l.advanced.graphic %}
+{{ selector }} .hw-nav-dropdown-section:nth-child({{ sectionIndex }}) .hw-nav-dropdown-column:nth-child({{ columnIndex }}) .hw-nav-dropdown-item:nth-child({{ loop.index }}) {
+{{ graphicVars(l.advanced.graphic) }}
+}
+{% endif %}
+{% endfor %}
+{% endfor %}
+{% endfor %}
+{% endmacro %}
+
+{#- A dropdown child's desktop styles, which stop at its "Disable Desktop
+    Styles At" breakpoint (Tablet Landscape unless chosen). -#}
+{% macro desktopOpen(disableAt) %}{% if disableAt != 'base' and disableAt != 'never' %}@media (min-width: {{ bpMin(disableAt) }}px) {
+{% endif %}{% endmacro %}
+{% macro desktopClose(disableAt) %}{% if disableAt != 'base' and disableAt != 'never' %}
+}
+{% endif %}{% endmacro %}
+
+{#- A layout section (Breakdance's LayoutV2 preset). -#}
+{% macro layoutV2(l, breakpoint, isBaseBreakpoint, selector) %}
+{% if l %}
+{{ selector }} {
+{% if l.layout == 'vertical' %}
+{% if isBaseBreakpoint %}
+display: flex;
+flex-direction: column;
+{% endif %}
+align-items: {{ l.v_align }};
+justify-content: {{ l.v_vertical_align }};
+gap: {{ unit(l.v_gap) }};
+{% if l.v_align == 'flex-start' %}text-align: left;{% elif l.v_align == 'center' %}text-align: center;{% elif l.v_align == 'flex-end' %}text-align: right;{% endif %}
+{% elif l.layout == 'horizontal' %}
+{% if isBaseBreakpoint %}
+display: flex;
+flex-direction: row;
+flex-wrap: nowrap;
+{% endif %}
+justify-content: {{ l.h_align }};
+align-items: {{ l.h_vertical_align }};
+gap: {{ unit(l.h_gap) }};
+{% if at_or_below(breakpoint, l.h_vertical_at) %}
+flex-direction: column;
+flex-wrap: nowrap;
+justify-content: flex-start;
+align-items: {{ l.h_alignment_when_vertical }};
+{% endif %}
+{% elif l.layout == 'grid' %}
+{% if isBaseBreakpoint %}
+display: grid;
+grid-template-columns: repeat(var(--hw-grid-items-per-row, 4), minmax(0, 1fr));
+gap: var(--hw-grid-gap, var(--hw-columns-gap, 32px));
+align-items: var(--hw-grid-align-items, stretch);
+justify-items: var(--hw-grid-justify-items, stretch);
+{% endif %}
+{{ v('--hw-grid-items-per-row', l.g_items_per_row) }}
+{{ v('--hw-grid-gap', unit(l.g_space_between_items)) }}
+{{ v('--hw-grid-align-items', l.advanced.item_vertical_alignment if l.advanced else '') }}
+{{ v('--hw-grid-justify-items', l.advanced.item_horizontal_alignment if l.advanced else '') }}
+{% elif l.layout == 'advanced' and l.a_display == 'flex' %}
+{% if isBaseBreakpoint %}display: flex;{% endif %}
+flex-direction: {{ l.a_f_flex_direction }};
+align-items: {{ l.a_f_align_items }};
+justify-content: {{ l.a_f_justify_content }};
+flex-wrap: {{ l.a_f_flex_wrap }};
+align-content: {{ l.a_f_align_content }};
+gap: {{ unit(l.a_f_gap) }};
+row-gap: {{ unit(l.a_f_row_gap) }};
+text-align: {{ l.a_f_text_align }};
+{% elif l.layout == 'advanced' and l.a_display == 'grid' %}
+{% if isBaseBreakpoint %}display: grid;{% endif %}
+grid: {{ l.a_g_grid }};
+grid-template: {{ l.a_g_grid_template }};
+gap: {{ unit(l.a_g_gap) }};
+row-gap: {{ unit(l.a_g_row_gap) }};
+justify-items: {{ l.a_g_justify_items }};
+align-items: {{ l.a_g_align_items }};
+justify-content: {{ l.a_g_justify_content }};
+align-content: {{ l.a_g_align_content }};
+grid-auto-columns: {{ unit(l.a_g_grid_auto_columns) }};
+grid-auto-rows: {{ unit(l.a_g_grid_auto_rows) }};
+grid-auto-flow: {{ l.a_g_grid_auto_flow }};
+text-align: {{ l.a_g_text_align }};
+{% endif %}
+}
+{% if l.layout == 'grid' and isBaseBreakpoint and not (l.advanced and l.advanced.use_original_item_dimensions) %}
+{{ selector }} > * {
+width: auto !important;
+height: auto !important;
+}
+{% endif %}
+{% endif %}
+{% endmacro %}
+
+{#- ———— The Menu Builder (atomV1MenuCss) ———— -#}
+
+{% macro menuCss(selector, styles, bp, isBaseBp) %}
+{% set desktop = styles.desktop_menu or {} %}
+{% set mobile = styles.mobile_menu or {} %}
+{% set mobileBreakpoint = mobile.show_at or 'never' %}
+{% set parentSelector = selector ~ ' .hw-nav' %}
+{% set wrapMobile = mobileBreakpoint != 'base' and mobileBreakpoint != bp %}
+{% if mobileBreakpoint != 'never' %}
+{% if wrapMobile %}
+@media (max-width: {{ bpMax(mobileBreakpoint) }}px) {
+{% endif %}
+{{ responsiveCss(selector, mobile, mobileBreakpoint == bp) }}
+{% if wrapMobile %}
+}
+{% endif %}
+{% endif %}
+{% if mobileBreakpoint != 'base' and not at_or_below(bp, mobileBreakpoint) %}
+{% if mobileBreakpoint != 'never' %}
+@media (min-width: {{ bpMin(mobileBreakpoint) }}px) {
+{% endif %}
+{{ desktopCss(selector, desktop, isBaseBp) }}
+{% if mobileBreakpoint != 'never' %}
+}
+{% endif %}
+{% endif %}
+{% endmacro %}
+
+{% macro desktopCss(selector, desktop, isBaseBp) %}
+{% set parentSelector = selector ~ ' .hw-nav' %}
+{% set links = desktop.links or {} %}
+{% set effect = links.effect or {} %}
+{% set active = links.active or {} %}
+{% set arrows = links.dropdown_arrows or {} %}
+{% set dropdowns = desktop.dropdowns or {} %}
+{% set wrapper = dropdowns.wrapper or {} %}
+{% if desktop.vertical %}
+{{ selector }} {
+width: 100%;
+}
+{{ parentSelector }} {
+{{ v('--link-alignment', desktop.vertical_alignment) }}
+}
+{% endif %}
+{{ parentSelector }} {
+{{ v('--menu-duration', unit(desktop.transition_duration, 'ms')) }}
+--menu-hide-on-desktop: none;
+{{ v('--links-gap', unit(links.space_between)) }}
+{{ v('--link-color', color(links.typography.color) if links.typography else '') }}
+{{ v('--link-color-hover', color(links.typography.color_hover) if links.typography else '') }}
+{% if links.size and links.size.padding %}
+{{ v('--link-padding-top', unit(links.size.padding.top)) }}
+{{ v('--link-padding-right', unit(links.size.padding.right)) }}
+{{ v('--link-padding-bottom', unit(links.size.padding.bottom)) }}
+{{ v('--link-padding-left', unit(links.size.padding.left)) }}
+{% endif %}
+{{ v('--link-effect-color', color(effect.color)) }}
+{{ v('--link-effect-color-hover', color(effect.color)) }}
+{{ v('--link-effect-thickness', unit(effect.thickness)) }}
+{{ radiusVar('--link-effect-radius', effect.radius) }}
+{{ v('--link-arrow-color', color(arrows.color)) }}
+{{ v('--link-arrow-color-hover', color(arrows.color_hover)) }}
+{% if arrows.disable %}--link-arrow-display: none;{% endif %}
+{{ v('--link-arrow-offset-y', unit(arrows.offset)) }}
+{{ v('--link-arrow-close-rotation', unit(arrows.closed_rotation, 'deg')) }}
+{{ v('--link-arrow-open-rotation', unit(arrows.open_rotation, 'deg')) }}
+{{ v('--link-arrow-size', unit(arrows.size)) }}
+{{ v('--link-arrow-gap', unit(arrows.gap)) }}
+{{ iconVar('--arrow-icon', arrows.custom_arrow) }}
+{{ v('--dropdown-animation-duration', unit(wrapper.transition_duration, 'ms')) }}
+{% if wrapper.disable_caret %}--dropdown-caret-display: none;{% endif %}
+{{ v('--dropdown-caret-radius', unit(wrapper.caret_radius)) }}
+{{ v('--dropdown-background-color', color(wrapper.background)) }}
+{{ v('--dropdown-custom-offset-y', unit(wrapper.offset)) }}
+{% if wrapper.placement != 'full-width' and wrapper.placement != 'section-width' %}{{ v('--dropdown-custom-width', unit(wrapper.width)) }}{% endif %}
+{% if dropdowns.additional_section and dropdowns.additional_section.stack_horizontally %}--dropdown-sections-stack: row;{% endif %}
+{{ paddingVar('--dropdown-section-padding', wrapper.padding.padding if wrapper.padding else '') }}
+}
+{{ selector }} .hw-nav-link {
+{{ macros.typography(links.typography) }}
+}
+{{ selector }} .hw-nav-item:hover .hw-nav-link {
+{{ macros.typographyHover(links.typography) }}
+}
+{{ selector }} .hw-nav-item--active {
+{{ v('--link-effect-color', color(active.color)) }}
+{{ v('--link-effect-thickness', unit(active.thickness)) }}
+{{ v('--link-effect-text-color', color(active.text_color)) }}
+{{ v('--link-arrow-color', color(active.text_color)) }}
+{{ v('--link-arrow-color-hover', color(active.text_color)) }}
+{{ radiusVar('--link-effect-radius', active.radius) }}
+}
+{% if isBaseBp %}
+{{ selector }} .hw-nav-item--active .hw-nav-link {
+color: var(--link-effect-text-color, var(--link-color));
+}
+{{ selector }} .hw-nav-item--active:hover .hw-nav-link {
+color: var(--link-effect-text-color, var(--link-color-hover));
+}
+{% endif %}
+{{ selector }} .hw-nav-dropdown-body {
+{{ macros.borders(wrapper.borders) }}
+}
+{{ columnCss(parentSelector, dropdowns.columns) }}
+{{ dropdownLinkCss(parentSelector, dropdowns.links) }}
+{{ additionalSectionCss(selector, dropdowns.additional_section) }}
+{% endmacro %}
+
+{% macro responsiveCss(selector, mobile, outputBaseCss) %}
+{% set links = mobile.links or {} %}
+{% set toggle = mobile.toggle or {} %}
+{% set topbar = mobile.top_bar or {} %}
+{% set arrows = links.dropdown_arrows or {} %}
+{% set typo = links.typography or {} %}
+{% set pad = links.padding or {} %}
+{% set custom = toggle.custom_icon or {} %}
+{% set close = topbar.close_button or {} %}
+{{ selector }} .hw-nav {
+{{ v('--mobile-offset-y', unit(mobile.offset)) }}
+{{ v('--menu-background', color(mobile.background)) }}
+{{ v('--menu-duration', unit(mobile.transition_duration, 'ms')) }}
+--menu-hide-on-mobile: none;
+{% if (mobile.mode == 'fullscreen' or mobile.mode == 'offcanvas') and mobile.vertically_align_center %}--menu-alignment: center;{% endif %}
+{{ paddingVar('--toggle-padding', toggle.wrapper_padding.padding if toggle.wrapper_padding else '') }}
+{{ v('--toggle-radius', unit(toggle.wrapper_radius)) }}
+{{ v('--toggle-background-color', color(toggle.wrapper)) }}
+{{ v('--toggle-background-color-hover', color(toggle.wrapper_hover)) }}
+{{ v('--toggle-active-background-color', color(toggle.wrapper_open)) }}
+{{ v('--toggle-layer-width', unit(custom.bar_width)) }}
+{{ v('--toggle-layer-height', unit(custom.bar_height)) }}
+{{ v('--toggle-layer-spacing', unit(custom.bar_spacing)) }}
+{{ v('--toggle-layer-color', color(toggle.icon)) }}
+{{ v('--toggle-layer-color-active', color(toggle.icon_open)) }}
+{{ v('--toggle-layer-color-hover', color(toggle.icon_hover)) }}
+{{ v('--toggle-layer-border-radius', unit(custom.bar_radius)) }}
+{{ v('--mobile-offcanvas-width', unit(mobile.offcanvas_width)) }}
+{% if mobile.offcanvas_position == 'right' %}--mobile-offcanvas-x: 100%;{% endif %}
+{{ v('--mobile-topbar-padding', unit(topbar.padding)) }}
+{{ v('--mobile-topbar-logo-width', unit(topbar.logo_width)) }}
+{% if topbar.logo_on_right %}--mobile-topbar-logo-order: 2;{% endif %}
+{{ v('--mobile-topbar-close-button-size', unit(close.size)) }}
+{{ v('--mobile-topbar-close-button-color', color(close.color)) }}
+{{ v('--mobile-topbar-close-button-color-hover', color(close.color_hover)) }}
+{{ v('--mobile-topbar-close-button-bar-height', unit(close.bar_height)) }}
+{{ v('--link-color', color(typo.level_1.color) if typo.level_1 else '') }}
+{{ v('--link-background-color', color(links.background)) }}
+{{ v('--link-background-color-hover', color(links.background_hover)) }}
+{{ v('--link-border-color', color(links.border)) }}
+{% if links.no_border %}--link-border: none;{% endif %}
+{% if links.horizontally_center_links %}--link-alignment: center;{% endif %}
+{{ v('--link-color-active', color(links.active.color) if links.active else '') }}
+{{ v('--link-background-color-active', color(links.active.background) if links.active else '') }}
+{% for level in [['level_1', '--mobile-link'], ['level_2', '--mobile-link-level-2'], ['level_3', '--mobile-link-level-3']] %}
+{% set p = pad[level[0]] %}
+{% if p %}
+{{ v(level[1] ~ '-padding-top', unit(p.top)) }}
+{{ v(level[1] ~ '-padding-bottom', unit(p.bottom)) }}
+{{ v(level[1] ~ '-padding-left', unit(p.left)) }}
+{{ v(level[1] ~ '-padding-right', unit(p.right)) }}
+{% endif %}
+{% endfor %}
+{{ v('--link-arrow-color', color(arrows.color)) }}
+{{ v('--link-arrow-color-hover', color(arrows.color_hover)) }}
+{% if arrows.disable %}--link-arrow-display: none;{% endif %}
+{{ v('--link-arrow-offset-y', unit(arrows.offset)) }}
+{{ v('--link-arrow-close-rotation', unit(arrows.closed_rotation, 'deg')) }}
+{{ v('--link-arrow-open-rotation', unit(arrows.open_rotation, 'deg')) }}
+{{ v('--link-arrow-size', unit(arrows.size)) }}
+{{ v('--link-arrow-gap', unit(arrows.gap)) }}
+{{ iconVar('--arrow-icon', arrows.custom_arrow) }}
+}
+{{ selector }} .hw-nav-link {
+{{ macros.typography(typo.level_1) }}
+}
+{{ selector }} .hw-nav .hw-nav-dropdown-column__title {
+{{ macros.typography(typo.level_2) }}
+}
+{{ selector }} .hw-nav-dropdown-link {
+{{ macros.typography(typo.level_3) }}
+{% if links.dropdowns_like_desktop %}
+--link-border: none;
+--dropdown-link-icon-display: {{ 'none' if links.dropdowns and links.dropdowns.hide_link_graphic else 'block' }};
+--dropdown-link-description-display: {{ 'none' if links.dropdowns and links.dropdowns.hide_link_description else 'block' }};
+{% endif %}
+}
+{% if outputBaseCss %}
+{{ responsiveBase(selector) }}
+{% endif %}
+{% endmacro %}
+
+{#- The menu's mobile layout (Breakdance's awesome-menu responsive styles),
+    under the "Show At" breakpoint only. -#}
+{% macro responsiveBase(selector) %}
+{{ selector }} .hw-nav { --links-gap: 0; --dropdown-link-icon-display: none; --dropdown-link-description-display: none; --dropdown-links-gap: var(--gap-none); }
+{{ selector }} .hw-nav-list { align-items: stretch; background-color: var(--menu-background); display: none; flex-direction: column; left: var(--mobile-offset-x); max-height: var(--menu-max-height); overflow-y: auto; position: absolute; top: var(--mobile-offset-y, 100%); width: calc(100vw - var(--menu-scrollbar-width, 0px)); z-index: 1000; }
+{{ selector }} .hw-nav--enabled .hw-nav-list { display: flex; }
+{{ selector }} .hw-nav-responsive--bottom .hw-nav-list { bottom: var(--mobile-offset-y, 100%); top: auto; }
+{{ selector }} .hw-nav-responsive--open .hw-nav-list { opacity: 1 !important; pointer-events: auto !important; transform: none !important; }
+{{ selector }} .hw-nav-list > .hw-menu-button { border-top: var(--link-border); justify-content: var(--link-alignment); margin-left: 0; padding: 10px 15px; }
+{{ selector }} .hw-nav-list > .hw-menu-button .hw-btn { width: var(--hw-button-width, 100%); }
+{{ selector }} .hw-nav-list > :last-child { border-bottom: var(--link-border); }
+{{ selector }} .hw-nav--accordion .hw-nav-list:not(.is-visible):not(.is-collapsing), {{ selector }} .hw-nav--default .hw-nav-list:not(.is-visible):not(.is-collapsing) { height: 0; overflow: hidden; pointer-events: none; visibility: hidden; }
+{{ selector }} .hw-nav--accordion .hw-nav-list.is-collapsing, {{ selector }} .hw-nav--default .hw-nav-list.is-collapsing { height: 0; overflow: hidden; transition: var(--menu-duration) height ease-in-out, var(--menu-duration) visibility ease-in-out; }
+{{ selector }} .hw-nav .hw-nav-link { border-top: var(--link-border); outline-offset: -1px; padding: var(--mobile-link-padding-top) var(--mobile-link-padding-right) var(--mobile-link-padding-bottom) var(--mobile-link-padding-left); }
+{{ selector }} .hw-nav-link-arrow { border-top: var(--link-border); bottom: 0; position: absolute; right: 0; top: 0; }
+{{ selector }} .hw-nav--hide-arrows-desktop .hw-nav-link-arrow { display: block; }
+{{ selector }} .hw-nav--hide-arrows-mobile .hw-nav-link-arrow { display: none; }
+{{ selector }} .hw-nav-dropdown-floater { transform: none; visibility: visible; }
+{{ selector }} .hw-nav-dropdown--open .hw-nav-dropdown-floater { transform: none; }
+{{ selector }} .hw-nav-dropdown-caret { display: none; }
+{{ selector }} .hw-nav-dropdown-body { background-color: var(--link-background-color); border-radius: 0; border-top: var(--link-border); box-shadow: none; flex-direction: column; }
+{{ selector }} .hw-nav-dropdown--custom .hw-nav-dropdown-floater, {{ selector }} .hw-nav--custom-width .hw-nav-dropdown-floater { width: auto; }
+{{ selector }} .hw-nav--placement-section-width .hw-nav-dropdown-floater { width: 100%; }
+{{ selector }} .hw-nav-dropdown-section { --dropdown-section-padding: 0; --dropdown-section-gap: var(--gap-none); }
+{{ selector }} .hw-nav-dropdown-section--additional { background-color: transparent; border-top: var(--link-border); }
+{{ selector }} .hw-nav-dropdown-columns { --dropdown-columns-stack: column; --dropdown-columns-gap: var(--gap-none); }
+{{ selector }} .hw-nav-dropdown-column { gap: var(--gap-none); }
+{{ selector }} .hw-nav-dropdown-column + .hw-nav-dropdown-column { border-top: var(--link-border); }
+{{ selector }} .hw-nav--collapse .hw-nav-dropdown-column--collapsible { gap: var(--gap-none); }
+{{ selector }} .hw-nav--collapse .hw-nav-dropdown-column--collapsible .hw-nav-dropdown-item:first-child, {{ selector }} .hw-nav--collapse .hw-nav-dropdown-column--collapsible:not(:first-child) { border-top: var(--link-border); }
+{{ selector }} .hw-nav--collapse .hw-nav-dropdown-column--collapsible .hw-nav-dropdown-column__title { cursor: pointer; outline-offset: -1px; }
+{{ selector }} .hw-nav--collapse .hw-nav-dropdown-column--collapsible .hw-nav-dropdown-links:not(.is-visible):not(.is-collapsing) { height: 0; overflow: hidden; pointer-events: none; visibility: hidden; }
+{{ selector }} .hw-nav--collapse .hw-nav-dropdown-column--collapsible .hw-nav-dropdown-links.is-collapsing { height: 0; overflow: hidden; transition: var(--menu-duration) height ease-in-out, var(--menu-duration) visibility ease-in-out; }
+{{ selector }} .hw-nav-dropdown-column__title { font-weight: 500; justify-content: var(--link-alignment); padding: var(--mobile-link-level-2-padding-top) var(--mobile-link-level-2-padding-right) var(--mobile-link-level-2-padding-bottom) var(--mobile-link-level-2-padding-left); white-space: normal; }
+{{ selector }} .hw-nav--collapse .hw-nav-dropdown-column--collapsible .hw-nav-dropdown-column__title::after { display: block; }
+{{ selector }} .hw-nav-dropdown-item + .hw-nav-dropdown-item { border-top: var(--link-border); }
+{{ selector }} .hw-nav .hw-nav-dropdown-link { justify-content: var(--link-alignment); outline-offset: -1px; padding: var(--mobile-link-level-3-padding-top) var(--mobile-link-level-3-padding-right) var(--mobile-link-level-3-padding-bottom) var(--mobile-link-level-3-padding-left); white-space: normal; }
+{{ selector }} .hw-nav--no-titles .hw-nav-dropdown-column__title { display: none; }
+{{ selector }} .hw-nav-topbar { align-items: center; display: flex; }
+{{ selector }} .hw-nav--offcanvas .hw-nav-list { bottom: 0; height: 100vh !important; left: 0; max-height: none; max-width: 100%; opacity: 1; position: fixed; top: 0; transform: translate3d(-100%, 0, 0); transition: var(--menu-duration) transform ease, var(--menu-duration) visibility ease; visibility: hidden; width: var(--mobile-offcanvas-width); }
+{{ selector }} .hw-nav--offcanvas.hw-nav-responsive--open .hw-nav-list { visibility: visible; }
+{{ selector }} .hw-nav--offcanvas-right .hw-nav-list { left: auto; right: 0; transform: translate3d(100%, 0, 0); }
+{{ selector }} .hw-nav--fullscreen .hw-nav-list { height: 100vh !important; max-height: none !important; opacity: 0; pointer-events: none; position: fixed; top: 0; transition: var(--menu-duration) opacity ease, var(--menu-duration) visibility ease; visibility: hidden; }
+{{ selector }} .hw-nav--fullscreen.hw-nav-responsive--open .hw-nav-list { visibility: visible; }
+{{ selector }} .hw-nav-toggle { display: flex; }
+{{ selector }} .hw-nav--active-styles .hw-nav-item--active::before, {{ selector }} .hw-nav--effect .hw-nav-item::before { display: none; }
+{{ selector }} .hw-nav-item--active .hw-nav-link { background-color: var(--link-background-color-active); color: var(--link-color-active); }
+{{ selector }} .hw-menu-custom-area .hw-nav-link { border-top: var(--link-border); }
+{% endmacro %}

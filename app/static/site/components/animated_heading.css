@@ -1,0 +1,8 @@
+/* Animated Heading: Breakdance's base layout (default.css), the typing cursor's blink, and the first word shown without scripts. */
+.hw-animated-heading { max-width: 100%; margin: 0; line-height: 1.2; }
+.hw-animated-heading .hw-animated-heading__text { margin: 0; }
+.hw-animated-heading__noscript { display: none; }
+.hw-animated-heading__cursor { opacity: 1; }
+.hw-animated-heading__cursor--blink { animation: hw-typed-blink 0.7s infinite; }
+@keyframes hw-typed-blink { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 1; } }
+html:not(.hw-js) .hw-animated-heading__word:first-child { opacity: 1 !important; }

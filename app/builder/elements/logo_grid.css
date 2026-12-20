@@ -1,0 +1,43 @@
+{% set l = design.list %}
+%%SELECTOR%% {
+width: {{ unit(l.width) }};
+{% if l.gradient_overlay %}
+--hw-logo-fade-color: {{ color(l.gradient_overlay.color) }};
+{% endif %}
+{{ macros.spacing_margin_y(design.spacing.container) }}
+}
+%%SELECTOR%% .hw-logo-grid__marquee,
+%%SELECTOR%%.hw-logo-grid--show-all,
+%%SELECTOR%% .hw-logo-grid__scroller {
+column-gap: {{ unit(design.spacing.between_logos) }};
+}
+%%SELECTOR%%.hw-logo-grid--show-all {
+row-gap: {{ unit(l.vertical_gap) }};
+}
+{% if l.animation %}
+%%SELECTOR%%.hw-logo-grid--animated .hw-logo-grid__marquee {
+animation-duration: {{ unit(l.animation.animation_duration, 's') }};
+}
+{% endif %}
+{% if l.gradient_overlay %}
+%%SELECTOR%%.hw-logo-grid--fade-left::before,
+%%SELECTOR%%.hw-logo-grid--fade-both::before,
+%%SELECTOR%%.hw-logo-grid--fade-both::after,
+%%SELECTOR%%.hw-logo-grid--fade-right::after {
+width: {{ unit(l.gradient_overlay.width) }};
+}
+{% endif %}
+%%SELECTOR%% .hw-logo-grid__logo {
+height: {{ unit(design.logo.height) }};
+}
+{% if (l.type or 'show-all') == 'show-all' %}
+%%SELECTOR%%.hw-logo-grid--show-all {
+{% if l.alignment == 'flex-start' %}
+justify-content: flex-start;
+{% elif l.alignment == 'flex-end' %}
+justify-content: flex-end;
+{% else %}
+justify-content: center;
+{% endif %}
+}
+{% endif %}

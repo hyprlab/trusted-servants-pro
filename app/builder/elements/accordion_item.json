@@ -1,0 +1,154 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "children": [
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "text",
+      "layout": "vertical",
+      "multiline": true
+     },
+     {
+      "key": "title_tag",
+      "label": "Title Tag",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "h1",
+        "label": "h1"
+       },
+       {
+        "value": "h2",
+        "label": "h2"
+       },
+       {
+        "value": "h3",
+        "label": "h3"
+       },
+       {
+        "value": "h4",
+        "label": "h4"
+       },
+       {
+        "value": "h5",
+        "label": "h5"
+       },
+       {
+        "value": "h6",
+        "label": "h6"
+       }
+      ],
+      "placeholder": "h3"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "container",
+    "label": "Container",
+    "type": "section",
+    "children": [
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline",
+      "gradient": true
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_padding_all"
+     }
+    ]
+   },
+   {
+    "key": "layout",
+    "label": "Layout",
+    "type": "section",
+    "ui": "popout",
+    "if": [
+     [
+      {
+       "path": "design.layout",
+       "op": "set"
+      }
+     ]
+    ],
+    "preset": "simpleLayout"
+   },
+   {
+    "key": "layout_v2",
+    "label": "Layout",
+    "type": "section",
+    "ui": "popout",
+    "if": [
+     [
+      {
+       "path": "design.layout",
+       "op": "unset"
+      }
+     ]
+    ],
+    "preset": "LayoutV2"
+   },
+   {
+    "key": "text_colors",
+    "label": "Text Colors",
+    "type": "section",
+    "if": [
+     [
+      {
+       "path": "design.text_colors",
+       "op": "set"
+      }
+     ]
+    ],
+    "children": [
+     {
+      "key": "headings",
+      "label": "Headings",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "text",
+      "label": "Text",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "link",
+      "label": "Link",
+      "type": "color",
+      "layout": "inline",
+      "hover": true
+     },
+     {
+      "key": "brand",
+      "label": "Brand",
+      "type": "color",
+      "layout": "inline"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "title": "New Tab"
+   }
+  }
+ }
+}

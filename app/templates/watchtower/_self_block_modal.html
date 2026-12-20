@@ -1,6 +1,6 @@
 {# Self-block guard — the "don't lock yourself out" confirmation.
 
-   The IP block gate in create_app() is unconditional: it 403s every
+   The IP block gate in app/setup/request_hooks.py is unconditional: it 403s every
    inbound request from a blocked address ahead of routing, with no
    exemption for signed-in admins. So banning the IP you're currently
    browsing from locks you out of the whole portal, and the only way

@@ -1,0 +1,17 @@
+{% import "_macros.html" as m with context %}
+{%- set f = content.front -%}
+{%- set b = content.back -%}
+<div {{ attrs('hw-flip-box--' ~ (content.flip.direction or 'right') ~ (' is-preview' if ctx.builder else '')) }} tabindex="0">
+<div class="hw-flip-box__inner">
+<div class="hw-flip-box__face hw-flip-box__front">
+{%- if f.icon and (f.icon.svg or f.icon.url) %}{{ m.iconAtom('hw-flip-box__icon', f.icon) }}{% endif -%}
+{%- if f.title %}<div class="hw-flip-box__title" data-hw-edit="content.front.title">{{ f.title }}</div>{% endif -%}
+{%- if f.text %}<div class="hw-flip-box__text">{{ nl2br(f.text) }}</div>{% endif -%}
+</div>
+<div class="hw-flip-box__face hw-flip-box__back">
+{%- if b.title %}<div class="hw-flip-box__title">{{ b.title }}</div>{% endif -%}
+{%- if b.text %}<div class="hw-flip-box__text">{{ nl2br(b.text) }}</div>{% endif -%}
+{%- if b.button and b.button.text %}{{ m.button(b.button.text, b.button.link, 'hw-flip-box__button', design.button, '', 'primary') }}{% endif -%}
+</div>
+</div>
+</div>

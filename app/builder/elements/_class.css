@@ -1,0 +1,20 @@
+{#- A global class (Global Settings > Classes), rendered per breakpoint
+    with its properties as ``design``: the same sections as an element's
+    Wrapper, and Hover with the same again. -#}
+{% import "_macros" as macros %}
+%%SELECTOR%% {
+{{ macros.classOrSelectorProperties(design) }}
+{% set g = design.legacy_grid %}
+{% if g %}
+{% if g.columns %}grid-template-columns: repeat({{ g.columns }}, minmax(0, 1fr));{% endif %}
+row-gap: {{ unit(g.row_gap) }};
+column-gap: {{ unit(g.column_gap) }};
+grid-auto-flow: {{ g.auto_flow }};
+align-items: {{ g.align }};
+{% endif %}
+}
+{% if design.hover %}
+%%SELECTOR%%:hover {
+{{ macros.classOrSelectorProperties(design.hover) }}
+}
+{% endif %}

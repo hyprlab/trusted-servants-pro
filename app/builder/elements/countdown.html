@@ -1,0 +1,53 @@
+{%- macro flipCounter(unit, decimal) -%}
+<ul class="flip js-flip-{{ unit }}{{ decimal }}">
+{%- for i in [1, 2] -%}
+<li><div class="flip-item"><div class="up"><div class="shadow"></div><div class="inn">0</div></div><div class="down"><div class="shadow"></div><div class="inn">0</div></div></div></li>
+{%- endfor -%}
+</ul>
+{%- endmacro -%}
+{%- macro unitLabel(t, unit, singularDefault, extra) -%}
+<p class="hw-countdown__label{{ extra }}"><span class="plural">{{ t.plural if t.plural else unit }}</span><span class="singular">{{ t.singular if t.singular else singularDefault }}</span></p>
+{%- endmacro -%}
+{%- set tm = content.timer or {} -%}
+{%- set ex = content.expire or {} -%}
+{%- set dg = design.digits or {} -%}
+{%- set style = dg.style or 'none' -%}
+{%- set lpos = design.timer.labels.label_position -%}
+{%- set inside = not lpos or lpos == 'inside' -%}
+{%- set dtype = design.timer.divider.type -%}
+{%- set singulars = {'days': 'day', 'hours': 'hour', 'minutes': 'minute', 'seconds': 'second'} -%}
+<div {{ attrs() }} data-type="{{ tm.timer_type or 'fixed' }}" data-timezone="{{ tm.timezone or 'local' }}" data-year="{{ tm.year or '2023' }}" data-month="{{ tm.month or 'Jun' }}" data-days="{{ tm.days or 0 }}" data-hours="{{ tm.hours or 0 }}" data-minutes="{{ tm.minutes or 0 }}" data-seconds="{{ tm.seconds or 0 }}" data-expire="{{ ex.expire_type or 'redirect' }}"{% if ex.hide_timer_when_expired %} data-hide-timer{% endif %}{% if ex.show_message_preview %} data-preview{% endif %} data-redirect="{{ ex.redirect or '' }}" data-key="{{ el.cls }}">
+<div class="hw-countdown__time">
+<div class="hw-countdown__wrap hw-countdown__wrap--{{ style }}">
+{%- for unit in ['days', 'hours', 'minutes', 'seconds'] %}
+{%- set t = (tm.time_units and tm.time_units[unit]) or {} %}
+<div class="hw-countdown__digit-wrap js-{{ unit }}-wrap {{ 'is-hidden' if t.hide else 'is-visible' }}">
+{%- if style == 'donut' %}
+<div class="hw-countdown__digit-svg hw-countdown__{{ unit }}"><span class="hw-countdown__number js-{{ unit }}">00</span>
+{%- if inside %}{{ unitLabel(t, unit, singulars[unit], '') }}{% endif -%}
+<svg class="hw-countdown__donut js-donut-{{ unit }}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/></svg></div>
+{%- elif style == 'flip' %}
+<div class="hw-countdown__digit-flip">
+{%- if unit == 'days' %}{{ flipCounter(unit, '-hundreds') }}{% endif -%}
+{{ flipCounter(unit, '-tens') }}{{ flipCounter(unit, '') }}</div>
+{%- if inside %}{{ unitLabel(t, unit, singulars[unit], ' hw-countdown__label--outside') }}{% endif -%}
+{%- else %}
+<div class="hw-countdown__digit hw-countdown__{{ unit }} hw-countdown__digit--{{ dg.default.border or 'round' }}"><span class="hw-countdown__number js-{{ unit }}">00</span>
+{%- if inside %}{{ unitLabel(t, unit, singulars[unit], '') }}{% endif -%}
+</div>
+{%- endif %}
+{%- if lpos == 'outside' %}{{ unitLabel(t, unit, singulars[unit], ' hw-countdown__label--outside') }}{% endif %}
+</div>
+{%- if dtype and lpos != 'outside' and style != 'flip' %}
+<div class="hw-countdown__separator hw-countdown__separator--{{ dtype }}">{% if dtype == 'colon' %}<svg fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 88"><circle cx="17" cy="17" r="17" fill="#000000"/><circle cx="17" cy="71" r="17" fill="#000000"/></svg>{% endif %}</div>
+{%- endif %}
+{%- endfor %}
+</div>
+{%- if ex.expire_type == 'message' %}
+<div class="hw-countdown__message js-message{% if not (ctx.builder and ex.show_message_preview) %} is-hidden{% endif %}">{{ rich(ex.message) }}</div>
+{%- endif %}
+{%- if ex.expire_type == 'redirect' and ex.redirect %}
+<div class="hw-countdown__message js-redirect-message is-hidden"><p>You will be redirected shortly. Please <a href="{{ ex.redirect }}">click here</a> if your browser does not redirect you.</p></div>
+{%- endif %}
+</div>
+</div>

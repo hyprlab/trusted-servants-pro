@@ -1,0 +1,88 @@
+{#- Settings > Data pane (admins): off-site backups, the daily SQLite
+   snapshots and the WordPress importer. -#}
+        {# ── Off-site backups ──────────────────────────────────── #}
+        <section class="card data-card">
+          <div class="data-card-head">
+            {{ icon('cloud-upload') }}
+            <span>Off-site backups {% call chip('Off-site backups') %}Push the full app (database + uploads + encryption key) to a remote destination on a schedule you control. Local snapshots below protect against accidents — off-site backups protect against disasters that take the whole machine with them.{% endcall %}</span>
+          </div>
+          {% set _backup_targets = backup_targets() %}
+          {% if _backup_targets %}
+          <ul class="data-snapshot-list">
+            {% for t in _backup_targets %}
+            <li class="data-snapshot-row">
+              <span class="data-snapshot-name">
+                <span class="backup-status-pill backup-status-{{ t.last_status or 'never_run' }}">
+                  {% if t.last_status == 'ok' %}OK
+                  {% elif t.last_status == 'failed' %}Failed
+                  {% elif t.last_status == 'running' %}Running…
+                  {% else %}Never run{% endif %}
+                </span>
+                <strong>{{ t.name }}</strong>
+                <span class="muted smaller">· {{ t.kind|upper }}{% if not t.enabled %} · paused{% endif %}</span>
+              </span>
+              <span class="muted smaller">
+                {% if t.last_run_at %}last {{ t.last_run_at.strftime('%b %-d, %H:%M') }}{% else %}—{% endif %}
+              </span>
+              <button type="button" class="btn btn-sm" data-open-modal="backups-modal"
+                      data-modal-src="{{ url_for('main.backups_edit', target_id=t.id, embed=1) }}">Manage</button>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="muted">No off-site targets configured yet.</p>
+          {% endif %}
+          <div class="data-card-actions">
+            <button type="button" class="btn btn-primary"
+                    data-open-modal="backup-wizard-modal">
+              {{ icon('plus') }} {% if _backup_targets %}Add another backup{% else %}Set up off-site backup →{% endif %}
+            </button>
+            {% if _backup_targets %}
+            <button type="button" class="btn" data-open-modal="backups-modal">
+              {{ icon('cloud-upload') }} Manage backups
+            </button>
+            {% endif %}
+          </div>
+        </section>
+
+        {# ── Daily SQLite snapshots ────────────────────────────── #}
+        <section class="card data-card">
+          <div class="data-card-head">
+            {{ icon('save') }}
+            <span>Database snapshots {% call chip('Database snapshots') %}One snapshot of <code>tsp.db</code> is taken automatically each day at app start. The most recent 14 are kept; older ones are pruned. Use these to roll back from an accidental delete or a broken migration.{% endcall %}</span>
+          </div>
+          {% set _snaps = db_snapshots() %}
+          {% if _snaps %}
+          <ul class="data-snapshot-list">
+            {% for path, dt, size in _snaps %}
+            <li class="data-snapshot-row">
+              <span class="data-snapshot-name"><code>{{ path.name }}</code></span>
+              <span class="muted smaller">{{ dt.strftime('%b %-d, %Y') }} · {{ (size / 1024) | round(1) }} KB</span>
+              <a class="btn btn-sm" href="{{ url_for('main.data_snapshot_download', name=path.name) }}">Download</a>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="muted">No snapshots yet — one will be created on the next app start.</p>
+          {% endif %}
+          <div class="data-card-actions">
+            <form method="post" action="{{ url_for('main.data_snapshot_now') }}" style="display:inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn">Snapshot now</button>
+            </form>
+          </div>
+        </section>
+
+        {# ── WordPress importer wizard ─────────────────────────── #}
+        <section class="card data-card">
+          <div class="data-card-head">
+            {{ icon('globe') }}
+            <span>WordPress importer {% call chip('WordPress importer') %}Pull recovery stories, announcements, or events out of an existing WordPress site. Connect over the WP REST API or upload a posts CSV. The wizard previews exactly what will be created — including slug clashes and image downloads — before anything is saved. Maps each post (or every post in a category) onto <b>Stories</b>, <b>Announcements</b>, <b>Events</b>, or skip. Featured images are deduplicated by content hash on import.{% endcall %}</span>
+          </div>
+          <div class="data-card-actions">
+            <button type="button" class="btn btn-primary"
+                    data-open-modal="wp-import-modal">
+              Launch importer →
+            </button>
+          </div>
+        </section>

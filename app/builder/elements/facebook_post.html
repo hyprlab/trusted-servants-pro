@@ -1,0 +1,6 @@
+{% import "_embed.html" as e with context %}
+{%- set po = content.post if content.post else {} -%}
+<div {{ attrs() }} data-hw-sdk="facebook">
+<div class="fb-post" data-width="{{ design.size.width or '350px' }}" data-href="{{ po.post_url or 'https://www.facebook.com/20531316728/posts/10154009990506729/' }}" data-show-text="{{ 'true' if po.show_full_post else 'false' }}"></div>
+{{ e.placeholder('Facebook Post') }}
+</div>

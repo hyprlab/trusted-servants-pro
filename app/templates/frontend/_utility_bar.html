@@ -88,7 +88,7 @@
    the container's links behind an icon. We therefore emit BOTH the
    collapsed icon and the full expanded container; CSS shows the icon on
    desktop and the full container at ≤720px (the swipe breakpoint). See
-   `.fe-utility-container--live-expanded` in frontend.css. #}
+   `.fe-utility-container--live-expanded` in frontend/utility-bar.css. #}
 {% macro render_item(it, is_live=False) -%}
   {%- if it.kind == 'container' -%}
     {# Emit the collapsed-icon + expanded duo whenever the container has a

@@ -1,0 +1,3 @@
+/* Spacer: an empty block. Its height is the Height setting; one saved
+   before that setting kept no value and stood 48px tall. */
+.hw-spacer { display: block; height: 48px; flex: none; }

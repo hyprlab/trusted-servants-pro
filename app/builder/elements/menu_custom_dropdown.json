@@ -1,0 +1,157 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "text",
+      "label": "Text",
+      "type": "text",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "link",
+      "label": "Link",
+      "type": "link",
+      "layout": "vertical"
+     },
+     {
+      "key": "alert",
+      "label": "Alert",
+      "type": "alert",
+      "layout": "vertical",
+      "if": [
+       [
+        {
+         "path": "content.content.link",
+         "op": "set"
+        }
+       ]
+      ],
+      "text": "<p>A link on a dropdown's toggle works poorly on phones, where a tap has to both open the dropdown and follow the link. Leave the toggle without a link.</p>",
+      "style": "default"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "wrapper",
+    "label": "Wrapper",
+    "type": "section",
+    "ui": "popout",
+    "layout": "inline",
+    "children": [
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_padding_all"
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     },
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": [
+       [
+        {
+         "path": "design.desktop_menu.dropdowns.wrapper.placement",
+         "op": "not_equals",
+         "value": "full-width"
+        }
+       ]
+      ],
+      "min": 100,
+      "max": 1140,
+      "step": 50
+     }
+    ]
+   },
+   {
+    "key": "layout",
+    "label": "Layout",
+    "type": "section",
+    "ui": "popout",
+    "if": [
+     [
+      {
+       "path": "design.layout",
+       "op": "set"
+      }
+     ]
+    ],
+    "preset": "simpleLayout"
+   },
+   {
+    "key": "layout_v2",
+    "label": "Layout",
+    "type": "section",
+    "ui": "popout",
+    "if": [
+     [
+      {
+       "path": "design.layout",
+       "op": "unset"
+      }
+     ]
+    ],
+    "preset": "LayoutV2"
+   },
+   {
+    "key": "advanced",
+    "label": "Advanced",
+    "type": "section",
+    "children": [
+     {
+      "key": "disable_desktop_styles_at",
+      "label": "Disable Desktop Styles At",
+      "type": "breakpoint",
+      "layout": "vertical"
+     },
+     {
+      "key": "warning",
+      "label": "Warning",
+      "type": "alert",
+      "layout": "vertical",
+      "text": "<p>It's recommended to set the same breakpoint that the Menu Builder mobile menu is enabled for.</p>",
+      "style": "warning"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "text": "Custom Dropdown"
+   }
+  },
+  "design": {
+   "advanced": {
+    "disable_desktop_styles_at": "tablet_landscape"
+   }
+  }
+ }
+}

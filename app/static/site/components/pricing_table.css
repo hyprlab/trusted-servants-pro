@@ -1,0 +1,27 @@
+/* Pricing Table: Breakdance's base layout and look (default.css); the element's settings override each part. */
+.hw-pricing-table { --hw-pt-default-weight: 500; --hw-pt-text-color: var(--hw-color-text); --hw-pt-heading-color: var(--hw-color-headings); --hw-pt-featured-color: var(--hw-color-brand); --hw-pt-text-align: center; --hw-pt-align-items: center; position: relative; display: flex; flex-direction: column; text-align: var(--hw-pt-text-align); align-items: var(--hw-pt-align-items); border-radius: 16px; background-color: #fff; max-width: 100%; padding: 40px; height: 100%; box-sizing: border-box; }
+.hw-pricing-table--featured { border: 4px solid var(--hw-pt-featured-color); }
+.hw-pricing-table .hw-pricing-table__accent-label { position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); background-color: var(--hw-pt-featured-color); color: #fff; padding: .5em; line-height: 1; border-radius: 4px; font-size: .875em; font-weight: 800; text-transform: uppercase; white-space: nowrap; }
+.hw-pricing-table .hw-pricing-table__icon { margin-bottom: 24px; order: 0; }
+.hw-pricing-table .hw-pricing-table__icon svg, .hw-pricing-table .hw-pricing-table__icon img { display: block; font-size: inherit; width: 3em; height: 3em; color: var(--hw-color-brand); }
+.hw-pricing-table .hw-pricing-table__title { color: var(--hw-pt-heading-color); line-height: 1; font-weight: var(--hw-pt-default-weight); font-size: 22px; order: 10; margin-bottom: 36px; margin-top: 0; }
+.hw-pricing-table .hw-pricing-table__price-area { display: flex; flex-direction: column; align-items: var(--hw-pt-align-items); order: 20; margin-bottom: 36px; }
+.hw-pricing-table .hw-pricing-table__before-price { font-size: 1em; font-weight: var(--hw-pt-default-weight); color: var(--hw-pt-text-color); margin-bottom: 12px; }
+.hw-pricing-table .hw-pricing-table__amount-and-period { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 8px; }
+.hw-pricing-table .hw-pricing-table__amount { flex-wrap: nowrap; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; line-height: 1; gap: 4px; }
+.hw-pricing-table .hw-pricing-table__currency { font-size: 32px; font-weight: 700; color: var(--hw-pt-heading-color); }
+.hw-pricing-table .hw-pricing-table__number { color: var(--hw-pt-heading-color); font-weight: 800; font-size: 64px; white-space: nowrap; display: inline-flex; }
+.hw-pricing-table .hw-pricing-table__number .hw-pricing-table__number-fractional { display: inline-block; font-size: 60%; margin-top: .15em; }
+.hw-pricing-table .hw-pricing-table__period { color: var(--hw-pt-text-color); font-weight: var(--hw-pt-default-weight); font-size: 1em; }
+.hw-pricing-table .hw-pricing-table__badge { padding: .55em; line-height: 1; background-color: rgba(255, 165, 0, .2); color: var(--hw-pt-text-color); border-radius: 4px; font-size: .875em; font-weight: 800; text-transform: uppercase; display: inline-block; margin-top: 12px; letter-spacing: .15em; }
+.hw-pricing-table .hw-pricing-table__description { color: var(--hw-pt-text-color); line-height: 1.2; font-weight: var(--hw-pt-default-weight); font-size: 1em; overflow-wrap: break-word; order: 30; margin-bottom: 24px; }
+.hw-pricing-table .hw-pricing-table__features { display: flex; flex-direction: column; margin: 0; padding: 0; list-style-type: none; order: 40; margin-bottom: 36px; }
+.hw-pricing-table .hw-pricing-table__features-item { font-size: 1em; color: var(--hw-pt-text-color); position: relative; display: flex; flex-direction: row; margin-bottom: 16px; align-items: center; text-align: left; }
+.hw-pricing-table .hw-pricing-table__features-item:last-child { margin-bottom: 0 !important; }
+.hw-pricing-table .hw-pricing-table__features-text { margin-left: 12px; font-weight: var(--hw-pt-default-weight); line-height: 1.3; }
+.hw-pricing-table .hw-pricing-table__features-item--included .hw-pricing-table__features-text { color: var(--hw-pt-text-color); }
+.hw-pricing-table .hw-pricing-table__features-icon { display: flex; font-size: 1.125em; }
+.hw-pricing-table .hw-pricing-table__features-icon svg, .hw-pricing-table .hw-pricing-table__features-icon img { font-size: inherit; width: 1em; height: 1em; }
+.hw-pricing-table .hw-pricing-table__features-item--included .hw-pricing-table__features-icon { color: #0DA532FF; }
+.hw-pricing-table .hw-pricing-table__features-item--not-included .hw-pricing-table__features-icon { color: #D4351EFF; }
+.hw-pricing-table .hw-btn.hw-pricing-table__cta-button { order: 50; margin-top: auto; width: 100%; }

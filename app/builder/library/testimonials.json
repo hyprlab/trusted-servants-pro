@@ -1,0 +1,515 @@
+[
+ {
+  "id": "testimonial-single",
+  "title": "Single large testimonial",
+  "category": "Testimonials",
+  "description": "One centered quote in large type, with stars, a photo, a name and a role.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "background": {
+       "type": "color",
+       "color": "var(--hw-color-alternate)"
+      },
+      "_label": "Testimonial"
+     },
+     "children": [
+      {
+       "type": "testimonial",
+       "props": {
+        "layout": "centered",
+        "rating": 5,
+        "quote": "We used to spend Monday mornings on the phone confirming appointments. Now clients book and reschedule themselves, and no-shows are down by more than half.",
+        "name": "Priya Raman",
+        "role": "Practice manager, Eastside Physio",
+        "max_width": "880px",
+        "align_self": "center",
+        "star_size": "22px",
+        "content_gap": "28px",
+        "quote_typography": {
+         "@base": {
+          "size": "30px",
+          "line_height": "1.45",
+          "weight": "500",
+          "letter_spacing": "-0.01em",
+          "color": "var(--hw-color-heading)"
+         },
+         "@tablet_portrait": {
+          "size": "25px"
+         },
+         "@phone_portrait": {
+          "size": "21px"
+         }
+        },
+        "name_typography": {
+         "weight": "700",
+         "size": "17px",
+         "style": "normal",
+         "color": "var(--hw-color-heading)"
+        },
+        "avatar_size": "64px"
+       },
+       "children": [],
+       "id": "e2"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "testimonial-cards",
+  "title": "Three testimonial cards",
+  "category": "Testimonials",
+  "description": "A heading over three short quotes in cards.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": {
+       "@base": "56px",
+       "@phone_portrait": "40px"
+      },
+      "_label": "Testimonials"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "gap": "16px",
+        "max_width": "720px",
+        "align_items": "center",
+        "text_align": "center",
+        "align_self": "center",
+        "_label": "Heading"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": "Reviews",
+          "_classes": [
+           "hw-text-eyebrow"
+          ],
+          "_label": "Eyebrow"
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "heading",
+         "props": {
+          "text": "What owners say after the first year",
+          "tag": "h2",
+          "text_wrap": "balance"
+         },
+         "children": [],
+         "id": "e4"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "div",
+       "props": {
+        "display": "grid",
+        "grid_columns": {
+         "@base": 3,
+         "@tablet_portrait": 1
+        },
+        "grid_column_gap": "24px",
+        "grid_row_gap": "24px",
+        "grid_align": "stretch",
+        "width": "100%"
+       },
+       "children": [
+        {
+         "type": "testimonial",
+         "props": {
+          "layout": "card",
+          "rating": 5,
+          "quote": "Setup took one afternoon. The import tool brought over eight years of client records without a single missing phone number.",
+          "name": "Marcus Bell",
+          "role": "Owner, Bell Plumbing",
+          "height": "100%",
+          "quote_typography": {
+           "size": "17px",
+           "line_height": "1.65",
+           "color": "var(--hw-color-heading)"
+          }
+         },
+         "children": [],
+         "id": "e6"
+        },
+        {
+         "type": "testimonial",
+         "props": {
+          "layout": "card",
+          "rating": 5,
+          "quote": "Our front desk used to juggle three systems. Now it is one screen, and new staff learn it in a day.",
+          "name": "Hannah Ortiz",
+          "role": "Office lead, Ortiz Dental",
+          "height": "100%",
+          "quote_typography": {
+           "size": "17px",
+           "line_height": "1.65",
+           "color": "var(--hw-color-heading)"
+          }
+         },
+         "children": [],
+         "id": "e7"
+        },
+        {
+         "type": "testimonial",
+         "props": {
+          "layout": "card",
+          "rating": 5,
+          "quote": "Invoices go out the same day the job is done, and most are paid within a week. Cash flow has never been steadier.",
+          "name": "Tom Avery",
+          "role": "Director, Avery Electrical",
+          "height": "100%",
+          "quote_typography": {
+           "size": "17px",
+           "line_height": "1.65",
+           "color": "var(--hw-color-heading)"
+          }
+         },
+         "children": [],
+         "id": "e8"
+        }
+       ],
+       "id": "e5"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "testimonial-slider",
+  "title": "Testimonial slider",
+  "category": "Testimonials",
+  "description": "Quotes in a slider, two at a time on large screens and one on phones.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": {
+       "@base": "48px",
+       "@phone_portrait": "32px"
+      },
+      "background": {
+       "type": "color",
+       "color": "var(--hw-color-alternate)"
+      },
+      "_label": "Testimonials"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "direction": {
+         "@base": "row",
+         "@phone_landscape": "column"
+        },
+        "align_items": {
+         "@base": "flex-end",
+         "@phone_landscape": "flex-start"
+        },
+        "gap": "20px",
+        "wrap": "wrap",
+        "justify": "space-between",
+        "width": "100%",
+        "_label": "Heading row"
+       },
+       "children": [
+        {
+         "type": "div",
+         "props": {
+          "gap": "16px",
+          "max_width": "640px",
+          "_label": "Heading"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "Customer stories",
+            "_classes": [
+             "hw-text-eyebrow"
+            ],
+            "_label": "Eyebrow"
+           },
+           "children": [],
+           "id": "e4"
+          },
+          {
+           "type": "heading",
+           "props": {
+            "text": "Trusted by 4,000 small businesses",
+            "tag": "h2",
+            "text_wrap": "balance"
+           },
+           "children": [],
+           "id": "e5"
+          }
+         ],
+         "id": "e3"
+        },
+        {
+         "type": "star_rating",
+         "props": {
+          "rating": 4.9,
+          "label": "4.9 average from 1,200 reviews",
+          "star_size": "22px"
+         },
+         "children": [],
+         "id": "e6"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "slider",
+       "props": {
+        "per_view": {
+         "@base": 2,
+         "@tablet_portrait": 1
+        },
+        "slide_gap": "24px",
+        "slide_min_height": "0px",
+        "dots_align": "flex-start",
+        "arrow_offset": "-22px",
+        "aria_label": "Customer reviews",
+        "_custom_css": "@media (max-width: 767px) { %%SELECTOR%% .hw-slider__arrow { display: none; } }"
+       },
+       "children": [
+        {
+         "type": "slide",
+         "props": {
+          "background": {
+           "type": "color",
+           "color": "transparent"
+          },
+          "padding": {
+           "top": "0",
+           "right": "0",
+           "bottom": "0",
+           "left": "0"
+          },
+          "radius": {
+           "tl": "0",
+           "tr": "0",
+           "br": "0",
+           "bl": "0"
+          }
+         },
+         "children": [
+          {
+           "type": "testimonial",
+           "props": {
+            "layout": "card",
+            "rating": 5,
+            "quote": "The reminders alone paid for it. Missed appointments dropped from six a week to one.",
+            "name": "Grace Kim",
+            "role": "Owner, Kim Family Dentistry",
+            "height": "100%",
+            "card_shadow": [
+             {
+              "x": 0,
+              "y": 1,
+              "blur": 3,
+              "spread": 0,
+              "color": "rgba(17, 20, 24, 0.06)"
+             }
+            ],
+            "quote_typography": {
+             "size": "18px",
+             "line_height": "1.6",
+             "color": "var(--hw-color-heading)"
+            }
+           },
+           "children": [],
+           "id": "e9"
+          }
+         ],
+         "id": "e8"
+        },
+        {
+         "type": "slide",
+         "props": {
+          "background": {
+           "type": "color",
+           "color": "transparent"
+          },
+          "padding": {
+           "top": "0",
+           "right": "0",
+           "bottom": "0",
+           "left": "0"
+          },
+          "radius": {
+           "tl": "0",
+           "tr": "0",
+           "br": "0",
+           "bl": "0"
+          }
+         },
+         "children": [
+          {
+           "type": "testimonial",
+           "props": {
+            "layout": "card",
+            "rating": 5,
+            "quote": "I run the business from my phone between jobs. Quotes, invoices, schedules: all there.",
+            "name": "Luis Ferreira",
+            "role": "Ferreira Landscaping",
+            "height": "100%",
+            "card_shadow": [
+             {
+              "x": 0,
+              "y": 1,
+              "blur": 3,
+              "spread": 0,
+              "color": "rgba(17, 20, 24, 0.06)"
+             }
+            ],
+            "quote_typography": {
+             "size": "18px",
+             "line_height": "1.6",
+             "color": "var(--hw-color-heading)"
+            }
+           },
+           "children": [],
+           "id": "e11"
+          }
+         ],
+         "id": "e10"
+        },
+        {
+         "type": "slide",
+         "props": {
+          "background": {
+           "type": "color",
+           "color": "transparent"
+          },
+          "padding": {
+           "top": "0",
+           "right": "0",
+           "bottom": "0",
+           "left": "0"
+          },
+          "radius": {
+           "tl": "0",
+           "tr": "0",
+           "br": "0",
+           "bl": "0"
+          }
+         },
+         "children": [
+          {
+           "type": "testimonial",
+           "props": {
+            "layout": "card",
+            "rating": 5,
+            "quote": "Support answered every question within an hour, including one on a Sunday night.",
+            "name": "Nora Blake",
+            "role": "Manager, Blake & Daughters Florist",
+            "height": "100%",
+            "card_shadow": [
+             {
+              "x": 0,
+              "y": 1,
+              "blur": 3,
+              "spread": 0,
+              "color": "rgba(17, 20, 24, 0.06)"
+             }
+            ],
+            "quote_typography": {
+             "size": "18px",
+             "line_height": "1.6",
+             "color": "var(--hw-color-heading)"
+            }
+           },
+           "children": [],
+           "id": "e13"
+          }
+         ],
+         "id": "e12"
+        },
+        {
+         "type": "slide",
+         "props": {
+          "background": {
+           "type": "color",
+           "color": "transparent"
+          },
+          "padding": {
+           "top": "0",
+           "right": "0",
+           "bottom": "0",
+           "left": "0"
+          },
+          "radius": {
+           "tl": "0",
+           "tr": "0",
+           "br": "0",
+           "bl": "0"
+          }
+         },
+         "children": [
+          {
+           "type": "testimonial",
+           "props": {
+            "layout": "card",
+            "rating": 5,
+            "quote": "We replaced a spreadsheet, a paper diary and two apps. Everyone knows where to look now.",
+            "name": "Sam Whitaker",
+            "role": "Partner, Whitaker Vets",
+            "height": "100%",
+            "card_shadow": [
+             {
+              "x": 0,
+              "y": 1,
+              "blur": 3,
+              "spread": 0,
+              "color": "rgba(17, 20, 24, 0.06)"
+             }
+            ],
+            "quote_typography": {
+             "size": "18px",
+             "line_height": "1.6",
+             "color": "var(--hw-color-heading)"
+            }
+           },
+           "children": [],
+           "id": "e15"
+          }
+         ],
+         "id": "e14"
+        }
+       ],
+       "id": "e7"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ }
+]

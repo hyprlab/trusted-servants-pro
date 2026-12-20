@@ -5,7 +5,7 @@
    panel of the post's own content.
 
    Renders nothing when ``submit_url`` is empty — the resolver in
-   ``frontend.py::_submission_link`` returns "" when the built-in
+   ``frontend/views_events.py::_submission_link`` returns "" when the built-in
    submission form is disabled and no custom URL is set. #}
 {% if submit_url %}
 <section class="fe-detail-submit-cta">

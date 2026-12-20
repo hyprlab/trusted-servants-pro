@@ -5,6 +5,7 @@ Usage:
     python scripts/import_wp_meetings.py temp/Posts-Export-2026-April-14-2155.csv
     python scripts/import_wp_meetings.py <csv> --dry-run
 """
+
 import argparse
 import csv
 import html
@@ -16,23 +17,37 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app import create_app
 from app.models import (
-    db, Meeting, MeetingSchedule, MeetingFile, Library, Reading, MeetingLibrary,
+    Library,
+    Meeting,
+    MeetingFile,
+    MeetingLibrary,
+    MeetingSchedule,
+    Reading,
+    db,
 )
 
 SHARED_LIBRARY_NAME = "Imported Readings"
 
 DAY_TO_INDEX = {
-    "monday": 0, "mondays": 0,
-    "tuesday": 1, "tuesdays": 1,
-    "wednesday": 2, "wednesdays": 2,
-    "thursday": 3, "thursdays": 3,
-    "friday": 4, "fridays": 4,
-    "saturday": 5, "saturdays": 5,
-    "sunday": 6, "sundays": 6,
+    "monday": 0,
+    "mondays": 0,
+    "tuesday": 1,
+    "tuesdays": 1,
+    "wednesday": 2,
+    "wednesdays": 2,
+    "thursday": 3,
+    "thursdays": 3,
+    "friday": 4,
+    "fridays": 4,
+    "saturday": 5,
+    "saturdays": 5,
+    "sunday": 6,
+    "sundays": 6,
 }
 
 MEETING_TYPE_MAP = {
-    "in-person": "in_person", "in person": "in_person",
+    "in-person": "in_person",
+    "in person": "in_person",
     "online": "online",
     "hybrid": "hybrid",
 }
@@ -101,7 +116,7 @@ def nonempty(*vals):
 
 
 def collect_indexed_groups(row, prefix, fields):
-    """Yield dicts for groups like meeting_scripts_0_script_file, meeting_scripts_1_... """
+    """Yield dicts for groups like meeting_scripts_0_script_file, meeting_scripts_1_..."""
     i = 0
     while True:
         keys = {f: f"{prefix}_{i}_{f}" for f in fields}
@@ -147,40 +162,57 @@ def import_row(row, shared_library, dry_run=False):
     if days and start24:
         dur = duration_minutes(start24, end24)
         for d in days:
-            db.session.add(MeetingSchedule(
-                meeting_id=meeting.id,
-                day_of_week=d,
-                start_time=start24,
-                duration_minutes=dur,
-                opens_time=parse_time_to_24h(row.get("zoom_meeting_fellowship_open_time")),
-            ))
+            db.session.add(
+                MeetingSchedule(
+                    meeting_id=meeting.id,
+                    day_of_week=d,
+                    start_time=start24,
+                    duration_minutes=dur,
+                    opens_time=parse_time_to_24h(row.get("zoom_meeting_fellowship_open_time")),
+                )
+            )
 
     # Scripts -> MeetingFile(category='scripts')
-    for g in collect_indexed_groups(row, "meeting_scripts", ["script_title", "script_file", "script_file_type"]):
+    for g in collect_indexed_groups(
+        row, "meeting_scripts", ["script_title", "script_file", "script_file_type"]
+    ):
         ttl = g.get("script_title") or g.get("script_file") or "Script"
-        db.session.add(MeetingFile(
-            meeting_id=meeting.id, category="scripts",
-            title=ttl[:255],
-            description=g.get("script_file_type") or None,
-        ))
+        db.session.add(
+            MeetingFile(
+                meeting_id=meeting.id,
+                category="scripts",
+                title=ttl[:255],
+                description=g.get("script_file_type") or None,
+            )
+        )
 
     # Literature -> MeetingFile(category='documents')
-    for g in collect_indexed_groups(row, "meeting_literature", ["literature_title", "literature_file", "literature_file_type"]):
+    for g in collect_indexed_groups(
+        row, "meeting_literature", ["literature_title", "literature_file", "literature_file_type"]
+    ):
         ttl = g.get("literature_title") or g.get("literature_file") or "Document"
-        db.session.add(MeetingFile(
-            meeting_id=meeting.id, category="documents",
-            title=ttl[:255],
-            description=g.get("literature_file_type") or None,
-        ))
+        db.session.add(
+            MeetingFile(
+                meeting_id=meeting.id,
+                category="documents",
+                title=ttl[:255],
+                description=g.get("literature_file_type") or None,
+            )
+        )
 
     # External links -> MeetingFile(category='external_links') with URL
-    for g in collect_indexed_groups(row, "meeting_external_links", ["external_link_title", "external_link_url"]):
+    for g in collect_indexed_groups(
+        row, "meeting_external_links", ["external_link_title", "external_link_url"]
+    ):
         ttl = g.get("external_link_title") or g.get("external_link_url") or "Link"
-        db.session.add(MeetingFile(
-            meeting_id=meeting.id, category="external_links",
-            title=ttl[:255],
-            url=g.get("external_link_url") or None,
-        ))
+        db.session.add(
+            MeetingFile(
+                meeting_id=meeting.id,
+                category="external_links",
+                title=ttl[:255],
+                url=g.get("external_link_url") or None,
+            )
+        )
 
     # Readings -> shared Library; granular association
     reading_titles = []
@@ -217,8 +249,9 @@ def main():
     with app.app_context():
         shared_library = Library.query.filter_by(name=SHARED_LIBRARY_NAME).first()
         if not shared_library:
-            shared_library = Library(name=SHARED_LIBRARY_NAME,
-                                     description="Readings imported from WordPress.")
+            shared_library = Library(
+                name=SHARED_LIBRARY_NAME, description="Readings imported from WordPress."
+            )
             db.session.add(shared_library)
             db.session.flush()
 

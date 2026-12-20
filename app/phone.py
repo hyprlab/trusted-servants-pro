@@ -14,6 +14,7 @@ rendering. The display goals:
 Anything we can't confidently parse is returned exactly as entered, so an
 unusual or partial number is shown verbatim rather than mangled.
 """
+
 import re
 
 # Digits plus spaces and + ( ) - . with at least one digit. The HTML
@@ -40,12 +41,12 @@ def _format_intl(num):
     """Render a parsed libphonenumber object. NANP (country code 1) gets the
     hyphenated US/Canada style; everything else gets its international form."""
     import phonenumbers
+
     if num.country_code == 1:
         nat = str(num.national_number)
         if len(nat) == 10:
             return "1-" + _hyphenate_nanp(nat)
-    return phonenumbers.format_number(
-        num, phonenumbers.PhoneNumberFormat.INTERNATIONAL)
+    return phonenumbers.format_number(num, phonenumbers.PhoneNumberFormat.INTERNATIONAL)
 
 
 def format_phone(value):
@@ -63,6 +64,7 @@ def format_phone(value):
     if has_plus:
         try:
             import phonenumbers
+
             num = phonenumbers.parse(s, None)
             if phonenumbers.is_possible_number(num):
                 return _format_intl(num)
@@ -82,6 +84,7 @@ def format_phone(value):
     # still be detected; fall back to the raw text if it doesn't parse.
     try:
         import phonenumbers
+
         num = phonenumbers.parse("+" + digits, None)
         if phonenumbers.is_valid_number(num):
             return _format_intl(num)

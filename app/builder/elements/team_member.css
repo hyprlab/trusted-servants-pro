@@ -1,0 +1,99 @@
+{% set ct = design.container %}
+{% set ph = design.photo %}
+{% set si = design.social_icons %}
+{% set side = ph.position == 'left' or ph.position == 'right' %}
+%%SELECTOR%% {
+width: {{ unit(ct.width) }};
+{{ macros.backgroundColor(ct.background) }}
+{{ macros.borders(ct.borders) }}
+{{ macros.spacing_complex(ct.padding, 'padding') }}
+gap: {{ unit(design.spacing.after_photo) }};
+{% if side and not at_or_below(breakpoint, ph.top_at) %}
+flex-direction: {{ 'row' if ph.position == 'left' else 'row-reverse' }};
+{% if ph.vertical_alignment == 'middle' %}
+align-items: center;
+{% elif ph.vertical_alignment == 'bottom' %}
+align-items: flex-end;
+{% else %}
+align-items: flex-start;
+{% endif %}
+{% else %}
+{% if side %}
+flex-direction: column;
+{% endif %}
+{% if ct.alignment == 'left' %}
+align-items: flex-start;
+{% elif ct.alignment == 'center' %}
+align-items: center;
+{% elif ct.alignment == 'right' %}
+align-items: flex-end;
+{% elif side %}
+align-items: flex-start;
+{% endif %}
+{% endif %}
+{{ macros.spacing_margin_y(design.spacing.container) }}
+}
+%%SELECTOR%% .hw-team-member__content {
+{% if ct.alignment == 'left' %}
+align-items: flex-start;
+text-align: left;
+{% elif ct.alignment == 'center' %}
+align-items: center;
+text-align: center;
+{% elif ct.alignment == 'right' %}
+align-items: flex-end;
+text-align: right;
+{% endif %}
+}
+%%SELECTOR%% .hw-team-member__photo {
+width: {{ unit(ph.width) }};
+height: {{ unit(ph.height) }};
+aspect-ratio: {{ ph.aspect_ratio }};
+object-fit: {{ ph.object_fit }};
+{% if ph.object_fit %}
+object-position: {{ focus(ph.object_position) }};
+{% endif %}
+{{ macros.borders(ph.borders) }}
+{{ macros.filtersSection(ph.filter) }}
+}
+%%SELECTOR%%:hover .hw-team-member__photo {
+{{ macros.filtersSectionHover(ph.filter) }}
+}
+%%SELECTOR%% .hw-team-member__name {
+{{ macros.typography(design.typography.name) }}
+margin-bottom: {{ unit(design.spacing.below_name) }};
+}
+%%SELECTOR%% .hw-team-member__role {
+{{ macros.typography(design.typography.role) }}
+margin-bottom: {{ unit(design.spacing.below_role) }};
+}
+%%SELECTOR%% .hw-team-member__bio {
+{{ macros.typography(design.typography.bio) }}
+}
+%%SELECTOR%% .hw-team-member__social {
+margin-top: {{ unit(design.spacing.above_social) }};
+gap: {{ unit(si.space_between) }};
+{% if ct.alignment == 'left' %}
+justify-content: flex-start;
+{% elif ct.alignment == 'center' %}
+justify-content: center;
+{% elif ct.alignment == 'right' %}
+justify-content: flex-end;
+{% endif %}
+}
+%%SELECTOR%% .hw-team-member__social-link {
+color: {{ color(si.icon_color) }};
+background: {{ color(si.background) }};
+font-size: {{ unit(si.size) }};
+padding: {{ unit(si.padding) }};
+{% if si.shape == 'custom' %}
+border-radius: {{ unit(si.radius) }};
+{% elif si.shape %}
+border-radius: {{ si.shape }};
+{% endif %}
+transition-duration: {{ unit(si.transition_duration, 'ms') }};
+}
+%%SELECTOR%% .hw-team-member__social-link:hover {
+color: {{ color(si.icon_color_hover) }};
+background: {{ color(si.background_hover) }};
+}

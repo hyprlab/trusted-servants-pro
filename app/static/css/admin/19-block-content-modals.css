@@ -1,0 +1,610 @@
+/* ---- Per-block content-edit modals ----
+   Shared between footer and homepage block editors. Each block's
+   content-editor lives in its own modal; the modal-panel already
+   provides flex-column scroll-aware layout. Default size is the
+   global modal-panel max-width (680px); the --wide modifier bumps it
+   to 960px for editors with dense rows (link columns, locations,
+   features, etc.). Modals stay inside the page's save form so their
+   fields submit normally with the yellow save bar's POST. */
+.fe-page-edit-modal .modal-panel {
+  width: min(680px, calc(100vw - 32px));
+  max-width: min(680px, calc(100vw - 32px));
+}
+.fe-page-edit-modal--wide .modal-panel {
+  width: min(960px, calc(100vw - 32px));
+  max-width: min(960px, calc(100vw - 32px));
+}
+/* Per-page hero edit modal sits on its own width bump — the inline
+   live-preview + 3-column form (text / background / buttons) need
+   more room than the standard wide modal allows, especially with
+   the typography + background grid showing all eight panels
+   simultaneously. Scoped so other --wide modals stay at 960px. */
+#page-hero-edit-modal.fe-page-edit-modal--wide .modal-panel,
+#page-hero-edit-modal .modal-panel {
+  width: min(1280px, calc(100vw - 32px));
+  max-width: min(1280px, calc(100vw - 32px));
+}
+/* Sticky footer — the modal is tall (preview + Text / Background /
+   Buttons columns), so the Done button sat way down past the scroll
+   fold. Pinning the form-actions row to the bottom of the modal
+   panel's scroll viewport keeps the action button reachable from
+   any scroll position. `position: sticky` rides on the panel's own
+   `overflow-y: auto`. A frosted-glass background + top hairline +
+   slight upward shadow visually separates it from the form content
+   sliding behind. */
+#page-hero-edit-modal .hero-unified-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  /* The host `.card` carries a symmetric `padding: 2rem`. Negative
+     horizontal margins pull the footer through the padding so it
+     spans edge-to-edge of the panel; matching inner padding restores
+     the visual gutter the buttons sit in. The negative bottom margin
+     eats the card's `padding-bottom` so sticky pins to the panel's
+     true bottom edge (no empty strip below). */
+  margin: 24px -2rem -2rem;
+  /* 22px vertical (was 14) — the docked yellow save bar sits in this
+     strip's left half, and at 14px it pressed against the panel edge. */
+  padding: 22px 2rem;
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -6px 18px -10px rgba(15, 23, 42, 0.15);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--gap-md);
+}
+html[data-theme="dark"] #page-hero-edit-modal .hero-unified-actions {
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  box-shadow: 0 -6px 18px -10px rgba(0, 0, 0, 0.45);
+}
+
+/* Wrapper variant for the homepage admin: editor cards live inside a
+   modal panel as-is (the existing <section class="card"> becomes the
+   panel content). The panel itself scrolls when content overflows; the
+   nested card is flushed (no margin/border) so the card+panel reads as
+   one surface, not two. The X close button floats top-right inside the
+   panel. */
+.fe-page-edit-modal-panel {
+  padding: 0;
+  overflow-y: auto;
+  /* A scroll container's own scrollbar ignores border-radius and
+     squares off the two corners on its side. clip-path clips the
+     element's entire rendering — scrollbar included — so the 14px
+     radius holds on the right edge too. (Making the nested card the
+     scroller instead would fix the corners but insets the sticky head
+     / footer by the card's 2rem padding.) */
+  clip-path: inset(0 round 14px);
+  position: relative;
+  /* Flex column lets the close button align-self to the right edge as
+     a sticky child without wrapping it in extra markup. */
+  display: flex;
+  flex-direction: column;
+}
+.fe-page-edit-modal-panel > .card {
+  margin: 0;
+  border: 0;
+  border-radius: var(--r-2xl);
+  box-shadow: none;
+  /* Symmetric 2rem horizontal padding (inherited from .card) so the
+     form body is centered. The close button is a sticky sibling that
+     overlays the top-right; `.card-head` carries its own
+     `padding-right: 64px` to clear the toggle from under the button. */
+}
+/* Sticky title strip. Stays anchored to the top of the scrolling
+   panel as the form scrolls so the visitor always knows which block
+   they're editing. Side margin negation + matching inner padding
+   makes the head span the full panel width even though the card
+   itself carries 2rem horizontal padding. The right-padding on the
+   head covers the floating close button so the title text never
+   slides under it. */
+.fe-page-edit-modal-panel > .card > .card-head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--panel);
+  margin: 0 -2rem 12px;
+  padding: 16px 64px 14px 2rem;
+  border-bottom: 1px solid var(--border);
+}
+/* Close button: switched from `position: absolute` to `position:
+   sticky` so it stays pinned to the visible top-right of the panel
+   regardless of scroll. Negative margin-bottom pulls the card back
+   up so the button doesn't reserve a 44px empty strip above the
+   title. z-index 6 layers it above the sticky card-head (z-index 4)
+   so the title text passes harmlessly underneath. */
+.fe-page-edit-modal-close {
+  position: sticky;
+  top: 12px;
+  align-self: flex-end;
+  margin: 12px 12px -44px 0;
+  z-index: 6;
+  /* The base .icon-btn has `flex: 1`, which in this flex COLUMN makes
+     the button's height a share of leftover space — it squashed to a
+     sliver whenever the panel was tight. Take it out of the flex
+     sizing entirely and pin a 1:1 box. */
+  flex: 0 0 auto;
+  width: 32px; height: 32px;
+  min-width: 32px; min-height: 32px;
+  aspect-ratio: 1 / 1;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* Inclusion block admin editor — heading row pairs the icon trigger with
+   the heading input, then body / tags / CTA / alignment stack below. */
+.fe-inc-editor .fe-inc-head-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--gap-lg) var(--gap-2xl); align-items: end;
+  margin: 6px 0 12px;
+}
+.fe-inc-editor .fe-inc-icon-cell {
+  display: flex; flex-direction: column; gap: var(--gap-2xs); min-width: 0;
+}
+.fe-inc-editor .fe-inc-icon-trigger {
+  width: 64px; height: 64px;
+  display: inline-flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: var(--gap-2xs);
+  padding: 8px; border-radius: var(--r-xl);
+  background: var(--panel-2); color: var(--text);
+  border: 1px dashed var(--border); cursor: pointer;
+}
+.fe-inc-editor .fe-inc-icon-trigger:hover {
+  background: var(--panel); border-color: var(--brand, var(--border));
+}
+.fe-inc-editor .fe-inc-icon-trigger .icon-picker-preview { display: inline-flex; --icon-size: 26px; }
+.fe-inc-editor .fe-inc-icon-trigger .icon-picker-preview:empty { display: none; }
+.fe-inc-editor [data-icon-field].has-icon .icon-picker-trigger-empty { display: none; }
+.fe-inc-editor [data-icon-field].has-icon .fe-inc-icon-trigger { border-style: solid; }
+.fe-inc-editor .fe-inc-heading-cell { display: flex; flex-direction: column; gap: var(--gap-xs); }
+.fe-inc-editor .fe-inc-cta-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: var(--gap-lg) var(--gap-2xl); margin-top: 6px;
+}
+@media (max-width: 720px) {
+  .fe-inc-editor .fe-inc-head-row,
+  .fe-inc-editor .fe-inc-cta-row { grid-template-columns: 1fr; }
+}
+.fe-inc-editor .fe-inc-align-row {
+  display: flex; align-items: center; gap: var(--gap-xl); margin-top: 8px;
+}
+.fe-inc-editor .fe-inc-align-opt {
+  display: inline-flex; align-items: center; gap: var(--gap-xs); cursor: pointer;
+}
+.fe-inc-editor .fe-inc-align-opt input { margin: 0; }
+
+/* Inclusion icon controls — color toggle + swatch + size slider + reset.
+   Sits in a single flex row under the icon trigger / heading row, so the
+   admin can tweak appearance without re-opening the icon picker modal. */
+.fe-inc-editor .fe-inc-icon-controls {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: var(--gap-xl) var(--gap-2xl); margin: 0 0 14px;
+  padding: 10px 12px; background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+}
+.fe-inc-editor .fe-inc-icon-color-toggle {
+  display: inline-flex; align-items: center; gap: var(--gap-xs);
+  font-size: var(--fs-sm); cursor: pointer;
+}
+.fe-inc-editor .fe-inc-icon-color-toggle input { margin: 0; }
+.fe-inc-editor .fe-inc-icon-color-swatch {
+  width: 40px; height: 28px; padding: 0;
+  border: 1px solid var(--border); border-radius: var(--r-sm); cursor: pointer;
+  background: transparent;
+}
+.fe-inc-editor .fe-inc-icon-color-swatch[disabled] { opacity: 0.45; cursor: not-allowed; }
+.fe-inc-editor .fe-inc-icon-size-label {
+  display: inline-flex; align-items: center; gap: var(--gap-sm);
+  flex: 1 1 220px; min-width: 200px;
+}
+.fe-inc-editor .fe-inc-icon-size-label input[type="range"] {
+  flex: 1 1 auto; min-width: 120px; accent-color: var(--access, #4f46e5);
+}
+.fe-inc-editor .fe-inc-icon-size-label output { font-variant-numeric: tabular-nums; }
+.fe-inc-editor .fe-inc-icon-size-reset { white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .fe-feat-card {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "handle icon fields"
+      "remove remove remove";
+  }
+  .fe-feat-card-handle  { grid-area: handle; }
+  .fe-feat-card-icon    { grid-area: icon; }
+  .fe-feat-card-fields  { grid-area: fields; }
+  .fe-feat-card-remove  { grid-area: remove; justify-self: end; }
+}
+
+/* Submission form thumbnails. Each variant gets a distinct silhouette
+   so the admin can pick at a glance — classic shows a card with rows
+   inside; minimal shows a serif title + thin rule + flat lines;
+   split shows a two-column side/main grid. */
+.fe-tplgrid-thumb-submission-form { background: #f8fafc; }
+
+.fe-tplgrid-thumb-submission-form-minimal { background: #ffffff; }
+
+.fe-mlist-width-fieldset {
+  margin: 18px 0 4px;
+  display: flex; flex-direction: column; gap: var(--gap-md);
+}
+.fe-mlist-width-fieldset legend {
+  font-weight: 600; padding: 0 6px;
+}
+.fe-mlist-width-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--gap-md);
+}
+.fe-mlist-width-row .check {
+  align-items: flex-start; gap: var(--gap-md);
+  padding: 12px; border: 1px solid var(--border);
+  border-radius: var(--r-md); cursor: pointer;
+}
+.fe-mlist-width-row .check:hover { background: var(--hover); }
+.fe-mlist-width-row .check input { margin-top: 3px; }
+.fe-mlist-width-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--gap-lg);
+  margin-top: 4px;
+}
+.fe-mlist-width-pad {
+  display: flex; align-items: center; gap: var(--gap-lg);
+  font-size: var(--fs-base);
+}
+.fe-mlist-width-pad input {
+  width: 110px; padding: 6px 10px;
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  font-family: inherit; font-size: var(--fs-base);
+}
+
+.md-editor-preview > *:first-child { margin-top: 0; }
+.md-editor-preview > *:last-child { margin-bottom: 0; }
+.md-editor-preview p { margin: 0.4em 0; }
+.md-editor-preview h1,
+.md-editor-preview h2,
+.md-editor-preview h3 { margin: 0.6em 0 0.3em; line-height: 1.25; }
+.md-editor-preview pre {
+  padding: 10px 12px; border-radius: var(--r-sm);
+  background: rgba(15, 23, 42, 0.06);
+  overflow: auto;
+}
+@media (max-width: 720px) {
+  .md-editor { grid-template-columns: 1fr; }
+}
+
+/* Backend meeting-detail location block — multi-line address rendering
+   when the meeting points at a saved Location row. The name is
+   bolder; street + city/state/zip read as quieter follow-up lines. */
+.loc-block { line-height: 1.4; }
+/* Location name reads as a plain first line — the rest of the address
+   carries the same weight, only the value-text colour is muted to
+   suggest hierarchy without bolding. */
+.loc-name { font-weight: 400; }
+.loc-line { color: var(--muted); }
+.loc-notes {
+  margin-top: 6px;
+  padding-left: 10px;
+  border-left: 2px solid var(--border, #e2e8f0);
+  /* Preserve newlines from the textarea so each line of notes renders
+     on its own line without any HTML in the source. */
+  white-space: pre-line;
+}
+
+/* "Pro Tips" admin fieldset on the Templates page — laid out as a
+   responsive 2-up grid so heading + subheading sit side-by-side and
+   the icon/colour controls share a row beneath. The JSON textarea
+   for items lives in a collapsed <details> below since it's an
+   advanced override. */
+.fe-mlist-protips-fieldset {
+  margin-top: 14px;
+  display: flex; flex-direction: column; gap: var(--gap-md);
+}
+.fe-mlist-protips-fieldset legend { font-weight: 600; padding: 0 6px; }
+.fe-mlist-protips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--gap-md);
+}
+.fe-mlist-protips-grid label { display: flex; flex-direction: column; gap: var(--gap-2xs); font-size: var(--fs-base); }
+.fe-mlist-protips-grid input[type="text"] {
+  padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--r-sm);
+  font: inherit;
+}
+.fe-mlist-protips-grid input[type="color"] {
+  width: 80px; height: 36px; padding: 2px;
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+}
+/* Extended content in the meeting editor: each block is a card with
+   an optional title, a Markdown body and a remove button; "Add block"
+   appends one from the cloned <template>. */
+.fe-meeting-extended-editor {
+  display: flex; flex-direction: column; gap: var(--gap-md);
+  padding-top: 4px;
+}
+.fe-meeting-extended-list {
+  display: flex; flex-direction: column; gap: var(--gap-md);
+}
+.fe-meeting-extended-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px;
+  gap: var(--gap-lg);
+  padding: 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  align-items: start;
+}
+.fe-meeting-extended-card-fields { display: flex; flex-direction: column; gap: var(--gap-xs); min-width: 0; }
+.fe-meeting-extended-card-fields input[type="text"] {
+  padding: 8px 10px;
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  font: inherit; font-weight: 500;
+}
+.fe-meeting-extended-card-fields textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  font: inherit; font-size: var(--fs-base); line-height: 1.45;
+  resize: vertical;
+  min-height: 100px;
+}
+.fe-meeting-extended-card-remove {
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; border: 1px solid transparent;
+  border-radius: var(--r-sm); color: var(--muted);
+  cursor: pointer;
+}
+.fe-meeting-extended-card-remove:hover {
+  background: rgba(220, 38, 38, 0.08);
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.24);
+}
+.fe-meeting-extended-card-remove .icon { width: 16px; height: 16px; }
+@media (max-width: 600px) {
+  .fe-meeting-extended-card {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "fields"
+      "remove";
+  }
+  .fe-meeting-extended-card-fields { grid-area: fields; }
+  .fe-meeting-extended-card-remove { grid-area: remove; justify-self: end; }
+}
+
+/* Pro Tips item editor — vertical stack of per-item cards with an
+   icon-picker trigger on the left, fields in the middle, and a
+   trash button on the right. Mirrors the homepage FAQ editor's
+   geometry but skips the drag handle since reorder isn't wired up
+   yet. */
+.fe-protips-items-editor { margin-top: 4px; display: flex; flex-direction: column; gap: var(--gap-md); }
+.fe-protips-items-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: var(--gap-lg);
+}
+.fe-protips-items-label { font-weight: 600; }
+.fe-protips-items-list { display: flex; flex-direction: column; gap: var(--gap-md); }
+.fe-protips-item-card {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 32px;
+  gap: var(--gap-lg);
+  padding: 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  align-items: start;
+}
+.fe-protips-item-icon { display: flex; align-items: center; justify-content: center; }
+.fe-protips-icon-trigger {
+  width: 56px; height: 56px;
+  display: flex; align-items: center; justify-content: center;
+  background: #fff; border: 1px dashed var(--border); border-radius: var(--r-md);
+  cursor: pointer; color: var(--muted);
+  font: inherit;
+}
+.fe-protips-item-icon.has-icon .fe-protips-icon-trigger {
+  border-style: solid; color: var(--brand, #6366f1);
+}
+.fe-protips-item-icon.has-icon .icon-picker-trigger-empty { display: none; }
+/* The base .icon-picker-preview rule is `display: none`; flip it to
+   inline-flex once the wrapper carries .has-icon so the chosen icon
+   actually renders inside the trigger button. Without this the
+   trigger reads as an empty white box even after the admin picks an
+   icon. Mirrors the same pattern the homepage FAQ + nav-megalink
+   editors use. */
+.fe-protips-item-icon.has-icon .icon-picker-preview { display: inline-flex; }
+.fe-protips-icon-trigger .icon-picker-preview .icon { width: 28px; height: 28px; }
+
+/* Section-level icon field on the Pro Tips fieldset shares the same
+   trigger chrome but sits inside a label column so its dimensions
+   and `has-icon` selector live on the field wrapper, not the per-
+   tip wrapper. */
+.fe-protips-section-icon-field {
+  display: inline-flex;
+  margin-top: 4px;
+}
+.fe-protips-section-icon-trigger { width: 56px; height: 56px; }
+.fe-protips-section-icon-field.has-icon .fe-protips-section-icon-trigger {
+  border-style: solid; color: var(--brand, #6366f1);
+}
+.fe-protips-section-icon-field.has-icon .icon-picker-trigger-empty { display: none; }
+.fe-protips-section-icon-field.has-icon .icon-picker-preview { display: inline-flex; }
+.fe-protips-section-icon-field:not(.has-icon) .icon-picker-preview { display: none; }
+.fe-protips-icon-trigger .icon-picker-trigger-empty {
+  display: flex; flex-direction: column; align-items: center; gap: var(--gap-3xs);
+  font-size: var(--fs-2xs);
+}
+.fe-protips-item-fields { display: flex; flex-direction: column; gap: var(--gap-xs); min-width: 0; }
+.fe-protips-item-question {
+  padding: 8px 10px;
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  font: inherit; font-weight: 500;
+}
+.fe-protips-item-answer {
+  padding: 8px 10px;
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  font: inherit; font-size: var(--fs-base); line-height: 1.4;
+  resize: vertical;
+}
+.fe-protips-item-remove {
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; border: 1px solid transparent;
+  border-radius: var(--r-sm); color: var(--muted);
+  cursor: pointer;
+}
+.fe-protips-item-remove:hover { background: rgba(220, 38, 38, 0.08); color: #dc2626; border-color: rgba(220, 38, 38, 0.24); }
+.fe-protips-item-remove .icon { width: 16px; height: 16px; }
+@media (max-width: 600px) {
+  .fe-protips-item-card {
+    grid-template-columns: 56px minmax(0, 1fr);
+    grid-template-areas:
+      "icon fields"
+      "remove remove";
+  }
+  .fe-protips-item-icon { grid-area: icon; }
+  .fe-protips-item-fields { grid-area: fields; }
+  .fe-protips-item-remove { grid-area: remove; justify-self: end; }
+}
+
+/* ── Sidebar custom-links editor (Sidebar template only) ─────────── */
+.fe-mlist-links-fieldset {
+  border: 1px solid var(--border);
+  padding: 12px 14px; border-radius: var(--r-lg);
+  background: var(--panel);
+}
+.fe-mlist-links-fieldset legend { font-weight: 600; padding: 0 6px; }
+.fe-mlist-links-editor {
+  display: flex; flex-direction: column; gap: var(--gap-md);
+}
+.fe-mlist-links-list {
+  display: flex; flex-direction: column; gap: var(--gap-md);
+}
+.fe-mlist-link-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px;
+  gap: var(--gap-lg);
+  padding: 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  align-items: start;
+}
+.fe-mlist-link-fields {
+  display: flex; flex-direction: column; gap: var(--gap-sm); min-width: 0;
+}
+.fe-mlist-link-label,
+.fe-mlist-link-url {
+  padding: 8px 10px;
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  font: inherit;
+  background: var(--panel);
+  color: var(--text);
+}
+.fe-mlist-link-label { font-weight: 500; }
+.fe-mlist-link-url { font-size: var(--fs-base); }
+/* Type radio + new-tab checkbox sit on one row. The radios use
+   chip-style buttons so the icon (chevron / external) reads as part
+   of the label. Native radio bullet hidden; the chip border conveys
+   selection state. */
+.fe-mlist-link-options {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: var(--gap-lg);
+}
+.fe-mlist-link-type-opt { position: relative; display: inline-flex; }
+.fe-mlist-link-newtab {
+  display: inline-flex; align-items: center; gap: var(--gap-xs);
+  font-size: var(--fs-sm); color: var(--text); cursor: pointer;
+}
+.fe-mlist-link-remove {
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; border: 1px solid transparent;
+  border-radius: var(--r-sm); color: var(--muted);
+  cursor: pointer;
+}
+.fe-mlist-link-remove:hover {
+  background: rgba(220, 38, 38, 0.08); color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.24);
+}
+.fe-mlist-link-remove .icon { width: 16px; height: 16px; }
+@media (max-width: 600px) {
+  .fe-mlist-link-card {
+    grid-template-columns: 1fr;
+  }
+  .fe-mlist-link-remove { justify-self: end; }
+}
+
+/* ===== Forms admin index (/tspro/frontend/forms) =====
+   Each registered form renders as one row: icon chip on the left,
+   name + description + meta in the middle, Configure button +
+   enable toggle on the right. The .mode-toggle base style already
+   lives above; we only add a small inline label so the toggle
+   reads "On" / "Off" alongside its track. */
+.fe-forms-list { list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: var(--gap-sm); }
+.fe-forms-row {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: var(--gap-xl);
+  padding: 14px 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+}
+/* Custom-forms list rows carry a leading select checkbox, so they get an
+   extra column. The "Available forms" list above shares .fe-forms-row but
+   has no checkbox — it keeps the 3-column layout. */
+[data-forms-list] .fe-forms-row { grid-template-columns: auto 44px 1fr auto; }
+.fe-forms-row-check { display: grid; place-items: center; margin: 0; cursor: pointer; }
+.fe-forms-row-check input { width: 16px; height: 16px; cursor: pointer; }
+/* Multi-select bulk-delete bar above the custom forms list. */
+.fe-forms-bulkbar {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-lg);
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+}
+.fe-forms-bulk-all { display: flex; align-items: center; gap: var(--gap-xs); margin: 0; font-weight: 600; cursor: pointer; }
+.fe-forms-bulkbar [data-forms-bulk-delete] { margin-left: auto; }
+/* Breathing room above the "Add form" button below the custom forms list. */
+.fe-new-form-row { margin-top: 1rem; }
+.fe-forms-row-icon {
+  display: grid; place-items: center;
+  width: 44px; height: 44px;
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--brand, var(--access)) 12%, transparent);
+  color: var(--brand, var(--access));
+  flex-shrink: 0;
+}
+.fe-forms-row-icon .icon { width: 22px; height: 22px; }
+.fe-forms-row-text { min-width: 0; }
+.fe-forms-row-name { font-weight: 600; font-size: var(--fs-md); color: var(--text); margin: 0 0 2px; }
+.fe-forms-row-desc { margin: 0 0 4px; line-height: 1.45; }
+.fe-forms-row-meta { margin: 0; display: flex; flex-wrap: wrap; gap: var(--gap-2xs) var(--gap-sm); align-items: baseline; }
+.fe-forms-row-meta code { font-size: var(--fs-xs); padding: 1px 6px; background: var(--panel-2); border-radius: var(--r-xs); }
+.fe-forms-row-meta-sep { color: var(--muted); }
+.fe-forms-row-actions {
+  display: flex; align-items: center; gap: var(--gap-xl); flex-shrink: 0;
+}
+.fe-forms-row-toggle {
+  display: inline-flex; align-items: center; gap: var(--gap-xs); cursor: pointer;
+}
+.fe-forms-row-toggle .mode-toggle-label {
+  min-width: 22px; text-align: left; font-weight: 500;
+}
+@media (max-width: 640px) {
+  .fe-forms-row { grid-template-columns: 44px 1fr; }
+  .fe-forms-row-actions {
+    grid-column: 1 / -1; justify-content: space-between;
+    border-top: 1px solid var(--border); padding-top: 12px; margin-top: 4px;
+  }
+}
+

@@ -1,0 +1,20 @@
+{%- set a = content.animation -%}
+{%- set items = content.content.items -%}
+{%- set group -%}
+{%- for item in items %}
+{%- set isImage = item.type == 'image' -%}
+{%- set src = img(item.image) if isImage else '' -%}
+{%- if (isImage and src) or (not isImage and item.text) %}
+{%- if link(item.link) %}<a class="hw-marquee__item"{{ link_attrs(item.link) }}>{% else %}<span class="hw-marquee__item">{% endif -%}
+{%- if isImage %}<img src="{{ src }}" alt="{{ alt(item.image) }}" loading="lazy" decoding="async">{% else %}{{ item.text }}{% endif -%}
+{%- if link(item.link) %}</a>{% else %}</span>{% endif -%}
+{%- endif %}
+{%- endfor %}
+{%- endset -%}
+<div {{ attrs('hw-marquee--' ~ ('right' if a and a.direction == 'to-right' else 'left') ~ (' hw-marquee--pause' if a and a.pause_on_hover else '') ~ (' hw-marquee--fade' if design.list and design.list.fade_edges else '') ~ (' hw-marquee--gray' if design.images and design.images.grayscale else '')) }}>
+<div class="hw-marquee__track">
+<div class="hw-marquee__group">{{ group|safe }}</div>
+<div class="hw-marquee__group" aria-hidden="true">{{ group|safe }}</div>
+</div>
+{%- if ctx.builder and not items|length %}<div class="hw-placeholder">Add items.</div>{% endif -%}
+</div>

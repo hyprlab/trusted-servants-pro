@@ -1,6 +1,6 @@
 # Installing on a server
 
-The one-command installer for Ubuntu 26.04, upgrades, disk usage and uninstalling. For a local or hand-written Docker setup, the [README](../README.md#quick-start) has the compose file.
+The one-command installer for Ubuntu 26.04, upgrades, disk usage and uninstalling. For a hand-written Docker setup, see [Docker Compose without the installer](#docker-compose-without-the-installer).
 
 `install.sh` in this repo is a turnkey installer that provisions Docker, writes a hardened `docker-compose.yml`, generates a `TSP_SECRET_KEY`, configures Caddy for TLS (Let's Encrypt or self-signed), and installs Watchtower so TS Pro picks up new releases automatically. Follow these steps on a fresh Ubuntu 26.04 server:
 
@@ -140,3 +140,39 @@ Full teardown of everything the installer put on the server:
 ```bash
 sudo bash uninstall.sh --nuke --yes
 ```
+
+## Docker Compose without the installer
+
+To run the published image under your own reverse proxy, write a
+`docker-compose.yml` like this one next to a `.env` that defines
+`TSP_SECRET_KEY` and `TSP_ADMIN_PASSWORD`
+([Configuration](DOCUMENTATION.md#configuration)), then run
+`docker compose up -d`:
+
+```yaml
+services:
+  tsp:
+    image: hyprlab/tspro:latest
+    container_name: tspro
+    ports:
+      - "8090:8000"
+    volumes:
+      - ./data:/data
+    environment:
+      - TSP_SECRET_KEY=${TSP_SECRET_KEY:?TSP_SECRET_KEY must be set in .env}
+      - TSP_ADMIN_USERNAME=${TSP_ADMIN_USERNAME:-}
+      - TSP_ADMIN_PASSWORD=${TSP_ADMIN_PASSWORD:-}
+      - TSP_ADMIN_EMAIL=${TSP_ADMIN_EMAIL:-admin@example.com}
+      - TSP_DEBUG=${TSP_DEBUG:-0}
+    restart: unless-stopped
+    # Cap container logs so an unattended box can't fill its disk over
+    # time (the default json-file driver is unbounded).
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+```
+
+TS Pro is then on port 8090. Without `TSP_ADMIN_PASSWORD` the app refuses to
+boot on an empty database.

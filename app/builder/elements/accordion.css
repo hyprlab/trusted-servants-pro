@@ -1,0 +1,7 @@
+{% import "_accordion" as acc %}
+{{ acc.accordionDesign(design, '%%SELECTOR%%', isBaseBreakpoint) }}
+{% if isBaseBreakpoint and content.content and content.content.first_item_opened %}
+%%SELECTOR%%:not(.is-ready) > .hw-accordion-item:first-child > .hw-accordion__panel {
+display: block;
+}
+{% endif %}

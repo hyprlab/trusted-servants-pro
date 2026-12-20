@@ -1,0 +1,7 @@
+{%- set a = content.content.attributes if content.content else {} -%}
+{%- set src = img(a.src) if a else '' -%}
+{%- if src or not ctx.builder -%}
+<img {{ attrs() }} src="{{ src }}"{% if a.srcset %} srcset="{{ a.srcset }}"{% endif %}{% if a.sizes %} sizes="{{ a.sizes }}"{% endif %} alt="{{ a.alt or '' }}"{% if a.loading %} loading="{{ a.loading }}"{% endif %}{% if a.width %} width="{{ a.width }}"{% endif %}{% if a.height %} height="{{ a.height }}"{% endif %}>
+{%- else -%}
+<div {{ attrs('hw-placeholder') }}>Set the image's src</div>
+{%- endif -%}

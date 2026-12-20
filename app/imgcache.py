@@ -30,57 +30,74 @@ behaviour is one toggle in Web Frontend → Caching. The policy is read
 through a short-TTL process cache so the per-response / per-``url_for``
 lookups don't hammer SQLite.
 """
+
 import os
 import re
 import time
 
-from flask import current_app, request, g, has_request_context
+from flask import current_app, g, has_request_context, request
 
-from .models import db, SiteSetting
-
+from .models import SiteSetting, db
 
 # Endpoints that serve a single cacheable asset file keyed by a row id /
 # singleton (NOT by the stored filename — those are self-busting). These
 # get the media cache-bust token appended to their URLs and the configured
 # image cache policy applied. Keep in sync if new image routes are added.
-IMAGE_ENDPOINTS = frozenset({
-    "public.public_page_bg",
-    "public.public_page_og_image",
-    "public.site_footer_logo",
-    "public.public_custom_icon",
-    "public.frontend_404_image",
-    "public.site_frontend_logo",
-    "public.site_frontend_brand_logo",
-    "public.site_og_image",
-    "public.site_frontend_og_image",
-    "public.site_frontend_favicon",
-    "public.site_apple_touch_icon",
-    "public.site_frontend_apple_touch_icon",
-    "public.post_featured_image",
-    "public.post_gallery_image",
-    "public.story_featured_image",
-    "public.public_meeting_logo",
-    "public.blog_post_featured_image",
-    "main.meeting_logo",
-    "main.reading_thumbnail",
-})
+IMAGE_ENDPOINTS = frozenset(
+    {
+        "public.public_page_bg",
+        "public.public_page_og_image",
+        "public.site_footer_logo",
+        "public.public_custom_icon",
+        "public.frontend_404_image",
+        "public.site_frontend_logo",
+        "public.site_frontend_brand_logo",
+        "public.site_og_image",
+        "public.site_frontend_og_image",
+        "public.site_favicon",
+        "public.site_frontend_favicon",
+        "public.site_apple_touch_icon",
+        "public.site_frontend_apple_touch_icon",
+        "public.post_featured_image",
+        "public.post_gallery_image",
+        "public.story_featured_image",
+        "public.public_meeting_logo",
+        "public.blog_post_featured_image",
+        "main.meeting_logo",
+        "main.reading_thumbnail",
+    }
+)
 
 # Asset endpoints whose URL already embeds a unique (UUID) stored
 # filename, so they're self-busting — a replacement is a new URL. We still
 # want to cache them aggressively (currently they get no-store), but they
 # must NOT carry the image version token (which would needlessly refetch
 # fonts every time any image changes).
-FILEHASH_ASSET_ENDPOINTS = frozenset({
-    "public.site_custom_font_asset",
-})
+FILEHASH_ASSET_ENDPOINTS = frozenset(
+    {
+        "public.site_custom_font_asset",
+    }
+)
 
 # Extensions we treat as images for the purpose of auto-bumping the token
 # on upload. Anything else (PDFs, docs, scripts) flows through the same
 # upload helper but shouldn't churn the image cache.
-IMAGE_EXTENSIONS = frozenset({
-    ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".bmp",
-    ".ico", ".avif", ".apng", ".tif", ".tiff",
-})
+IMAGE_EXTENSIONS = frozenset(
+    {
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".gif",
+        ".webp",
+        ".svg",
+        ".bmp",
+        ".ico",
+        ".avif",
+        ".apng",
+        ".tif",
+        ".tiff",
+    }
+)
 
 # Generated thumbnails on disk follow `<base>_thumb_<size>.<ext>` (see
 # app/thumbnails.py). This matches them for the server-side thumb cache
@@ -152,8 +169,7 @@ def _live_version():
             return cached
     v = None
     try:
-        row = (SiteSetting.query
-               .with_entities(SiteSetting.media_cache_version).first())
+        row = SiteSetting.query.with_entities(SiteSetting.media_cache_version).first()
         if row is not None and row[0] is not None:
             v = int(row[0])
     except Exception:
@@ -171,6 +187,7 @@ def static_token():
     them automatically. Truncated to keep URLs short."""
     try:
         from .version import __build_id__
+
         return (__build_id__ or "0")[:12]
     except Exception:
         return "0"
@@ -226,8 +243,7 @@ def apply_cache_headers(response):
 
     if is_static:
         if pol["static_enabled"] and cacheable:
-            response.headers["Cache-Control"] = (
-                f"public, max-age={pol['static_max_age']}, immutable")
+            response.headers["Cache-Control"] = f"public, max-age={pol['static_max_age']}, immutable"
             response.headers.pop("Pragma", None)
             response.headers.pop("Expires", None)
         # When static caching is off we leave Flask's default handling in
@@ -283,6 +299,7 @@ def clear_cache():
     """Manual cache bust: advance the token, record the time, commit.
     Returns the new version (or ``None`` if there's no settings row)."""
     from datetime import datetime
+
     s = SiteSetting.query.first()
     if s is None:
         return None
@@ -319,8 +336,7 @@ def clear_thumbnails():
     names = []
     try:
         with os.scandir(folder) as it:
-            names = [e.name for e in it
-                     if e.is_file() and _THUMB_RE.search(e.name)]
+            names = [e.name for e in it if e.is_file() and _THUMB_RE.search(e.name)]
     except (OSError, TypeError):
         return 0
     removed = 0

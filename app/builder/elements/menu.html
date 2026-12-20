@@ -1,0 +1,70 @@
+{% import "_menu.html" as mm with context %}
+{%- set d = design.desktop_menu or {} -%}
+{%- set mob = design.mobile_menu or {} -%}
+{%- set links = d.links or {} -%}
+{%- set dd = d.dropdowns or {} -%}
+{%- set wrapper = dd.wrapper or {} -%}
+{%- set toggle = mob.toggle or {} -%}
+{%- set custom = toggle.custom_icon or {} -%}
+{%- set topbar = mob.top_bar or {} -%}
+{%- set mode = mob.mode or 'default' -%}
+{%- set placement = wrapper.placement or 'left' -%}
+{%- set effect = links.effect or {} -%}
+{%- set activeType = links.active.effect_type if links.active else '' -%}
+{%- set at = mob.show_at or '' -%}
+{%- set classes = 'hw-nav hw-nav--' ~ ('no-titles' if mob.links and mob.links.remove_column_titles else 'collapse') -%}
+{%- if d.vertical %}{% set classes = classes ~ ' hw-nav--vertical' %}{% endif -%}
+{%- if activeType %}{% set classes = classes ~ ' hw-nav--active-styles hw-nav--active-' ~ activeType %}{% endif -%}
+{%- if links.dropdown_arrows and links.dropdown_arrows.disable %}{% set classes = classes ~ ' hw-nav--hide-arrows-desktop' %}{% endif -%}
+{%- if mob.links and mob.links.dropdown_arrows and mob.links.dropdown_arrows.disable %}{% set classes = classes ~ ' hw-nav--hide-arrows-mobile' %}{% endif -%}
+{%- set classes = classes ~ ' hw-nav--placement-' ~ placement ~ ' hw-nav--' ~ mode -%}
+{%- if mode == 'offcanvas' %}{% set classes = classes ~ ' hw-nav--offcanvas-' ~ (mob.offcanvas_position or 'left') %}{% endif -%}
+{%- if placement == 'full-width' or (wrapper.width and placement != 'section-width') %}{% set classes = classes ~ ' hw-nav--custom-width' %}{% endif -%}
+{%- if effect.effect_type %}{% set classes = classes ~ ' hw-nav--effect hw-nav--effect-' ~ effect.effect_type ~ ' hw-nav--effect-' ~ (effect.effect_direction or 'none') %}{% endif -%}
+<div {{ attrs() }}>
+<nav class="{{ classes }}" data-hw-nav-at="{% if at == 'base' %}base{% elif at == 'tablet_landscape' %}1119{% elif at == 'tablet_portrait' %}1023{% elif at == 'phone_landscape' %}767{% elif at == 'phone_portrait' %}479{% endif %}" data-hw-nav-mode="{{ (d.vertical_mode or 'dropdown') if d.vertical else 'dropdown' }}" data-hw-nav-anim="{{ wrapper.animation or 'fade' }}" data-hw-nav-placement="{{ placement }}"{% if wrapper.width and placement != 'full-width' and placement != 'section-width' %} data-hw-nav-width="{{ wrapper.width }}"{% endif %}{% if dd.open_dropdowns_on_click %} data-hw-nav-click=""{% endif %}{% for a in content.content.accessibility.attributes %}{% if a.name %} {{ a.name|replace(' ', '-') }}="{{ a.value }}"{% endif %}{% endfor %}>
+<button class="hw-nav-toggle hw-nav-toggle--{{ toggle.animation or 'squeeze' }}" type="button" aria-label="Open Menu" aria-expanded="false" aria-controls="{{ el.cls }}-menu">
+{% if custom.open_icon and (custom.open_icon.svg or custom.open_icon.url) %}
+<span class="hw-nav-toggle__custom-open-icon">{{ icon(custom.open_icon) }}</span>
+{% if custom.close_icon and (custom.close_icon.svg or custom.close_icon.url) %}<span class="hw-nav-toggle__custom-close-icon">{{ icon(custom.close_icon) }}</span>{% endif %}
+{% else %}
+<span class="hw-nav-toggle-icon"><span class="hw-nav-toggle-lines"></span></span>
+{% endif %}
+</button>
+<ul class="hw-nav-list" id="{{ el.cls }}-menu">
+{% if mode != 'default' and ((topbar.logo and topbar.logo.url) or not (topbar.close_button and topbar.close_button.disable)) %}
+{%- set logoAlt = alt(topbar.logo) -%}
+{%- if topbar.logo_alt and topbar.logo_alt.alt == 'disable' %}{% set logoAlt = '' %}{% elif topbar.logo_alt and topbar.logo_alt.alt == 'custom' %}{% set logoAlt = topbar.logo_alt.custom_alt %}{% endif -%}
+<li class="hw-nav-topbar">
+{% if topbar.logo_url %}<a class="hw-nav-topbar-logo" href="{{ topbar.logo_url }}">{% else %}<span class="hw-nav-topbar-logo">{% endif %}
+{% if topbar.logo and topbar.logo.url %}<img src="{{ img(topbar.logo) }}" alt="{{ logoAlt }}">{% endif %}
+{% if topbar.logo_url %}</a>{% else %}</span>{% endif %}
+{% if not (topbar.close_button and topbar.close_button.disable) %}<button class="hw-nav-close-button" type="button">Close</button>{% endif %}
+</li>
+{% endif %}
+{% if children|length %}
+{{ children }}
+{% else %}
+{% for it in content.content.legacy_links %}
+{%- set lid = el.cls ~ '-l' ~ loop.index -%}
+{% if it.children|length or it.mega %}
+<li class="hw-menu-dropdown hw-nav-item">
+{{ mm.dropdownStart(it.mega, it.link, it.label, lid) }}
+{% if it.mega %}
+<div class="hw-nav-dropdown-custom-content">{% if legacy_mega and legacy_mega[loop.index0] %}{{ legacy_mega[loop.index0] }}{% elif ctx.builder %}<div class="hw-placeholder">Global block</div>{% endif %}</div>
+{% else %}
+<div class="hw-nav-dropdown-section"><div class="hw-nav-dropdown-columns"><div class="hw-nav-dropdown-column"><ul class="hw-nav-dropdown-links">
+{% for ch in it.children %}{{ mm.dropdownLink({'text': ch.label, 'url': ch.link, 'description': ch.description}) }}{% endfor %}
+</ul></div></div></div>
+{% endif %}
+{{ mm.dropdownEnd() }}
+</li>
+{% else %}
+<li class="hw-menu-link hw-nav-item{% if is_current and is_current(it.link) %} hw-nav-item--active{% endif %}"><a class="hw-nav-link"{% if link(it.link) %}{{ link_attrs(it.link) }}{% else %} href="#"{% endif %}>{{ it.label }}</a></li>
+{% endif %}
+{% endfor %}
+{% endif %}
+</ul>
+{% if mode == 'offcanvas' %}<span class="hw-nav-overlay"></span>{% endif %}
+</nav>
+</div>

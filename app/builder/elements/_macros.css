@@ -1,0 +1,463 @@
+{#- Shared CSS macros for element CSS templates, imported into each as
+    "macros". Jinja2 on the server, Nunjucks in the builder: stay inside
+    what both read alike (docs/BUILDER.md). Each macro takes the value of a
+    shared section (schema/presets.json) and prints declarations; empty
+    values print nothing. -#}
+
+{% macro typography(t, globalSettings) %}
+{% if t %}{{ css.typography(t) }}{% endif %}
+{% if t and t.effects %}{{ typographyEffects(t.effects) }}{% endif %}
+{% endmacro %}
+
+{% macro typographyHover(t) %}
+{% if t %}
+color: {{ color(t.color_hover) }};
+{% if t.typography_hover %}{{ css.typography(t.typography_hover) }}{% endif %}
+text-align: {{ t.text_align_hover }};
+{% if t.effects %}{{ typographyEffectsHover(t.effects) }}{% endif %}
+{% endif %}
+{% endmacro %}
+
+{% macro typographyEffects(e) %}
+{% if e %}
+{{ css.text_shadow(e.text_shadow) }}
+{% if e.fill %}
+background-clip: text;
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+{% endif %}
+{% if e.fill == 'image' and e.image %}
+background-image: url("{{ e.image.url }}");
+{% if e.image_size == 'custom' %}
+background-size: {{ unit(e.image_width) }} {{ unit(e.image_height) }};
+{% else %}
+background-size: {{ e.image_size }};
+{% endif %}
+background-repeat: {{ e.image_repeat }};
+{% if e.image_position == 'custom' %}
+background-position: {{ unit(e.image_left) }} {{ unit(e.image_top) }};
+{% else %}
+background-position: {{ e.image_position }};
+{% endif %}
+background-attachment: {{ e.image_attachment }};
+{% endif %}
+{% if e.fill == 'gradient' %}
+background-image: {{ color(e.gradient) }};
+{% endif %}
+-webkit-text-stroke-color: {{ color(e.stroke_color) }};
+-webkit-text-stroke-width: {{ unit(e.stroke_width) }};
+{% endif %}
+{% endmacro %}
+
+{% macro typographyEffectsHover(e) %}
+{% if e %}
+{{ css.text_shadow(e.text_shadow_hover) }}
+-webkit-text-stroke-color: {{ color(e.stroke_color_hover) }};
+-webkit-text-stroke-width: {{ unit(e.stroke_width_hover) }};
+{% if e.fill == 'image' and e.image_hover %}
+background-image: url("{{ e.image_hover.url }}");
+{% endif %}
+{% if e.fill == 'gradient' and e.gradient_hover %}
+background-image: {{ color(e.gradient_hover) }};
+{% endif %}
+{% endif %}
+{% endmacro %}
+
+{# ———— Spacing ———— #}
+
+{% macro spacing_complex(s, prop) %}{{ css.spacing(s, prop) }}{% endmacro %}
+
+{% macro spacing_all(s) %}{% if s %}{{ css.spacing(s.margin, 'margin') }}{{ css.spacing(s.padding, 'padding') }}{% endif %}{% endmacro %}
+
+{% macro spacing_padding_all(s) %}{% if s %}{{ css.spacing(s.padding, 'padding') }}{% endif %}{% endmacro %}
+
+{% macro spacing_margin_all(s) %}{% if s %}{{ css.spacing(s.margin, 'margin') }}{% endif %}{% endmacro %}
+
+{% macro spacing_margin_y(s) %}
+{% if s %}
+margin-top: {{ unit(s.margin_top) }};
+margin-bottom: {{ unit(s.margin_bottom) }};
+{% endif %}
+{% endmacro %}
+
+{% macro spacing_margin_x(s) %}
+{% if s %}
+margin-right: {{ unit(s.margin_right) }};
+margin-left: {{ unit(s.margin_left) }};
+{% endif %}
+{% endmacro %}
+
+{% macro spacing_padding_y(s) %}
+{% if s %}
+padding-top: {{ unit(s.padding_top) }};
+padding-bottom: {{ unit(s.padding_bottom) }};
+{% endif %}
+{% endmacro %}
+
+{% macro spacing_padding_x(s) %}
+{% if s %}
+padding-right: {{ unit(s.padding_right) }};
+padding-left: {{ unit(s.padding_left) }};
+{% endif %}
+{% endmacro %}
+
+{# ———— Borders ———— #}
+
+{% macro border_complex(b) %}{{ css.border(b) }}{% endmacro %}
+
+{% macro border_radius(r) %}{{ css.radius(r) }}{% endmacro %}
+
+{% macro borders(p) %}
+{% if p %}{{ css.border(p.border) }}{{ css.radius(p.radius) }}{{ css.shadow(p.shadow) }}{% endif %}
+{% endmacro %}
+
+{% macro bordersHover(p) %}
+{% if p %}{{ css.border(p.border_hover) }}{{ css.shadow(p.shadow_hover) }}{% endif %}
+{% endmacro %}
+
+{% macro borders_without_shadows(p) %}
+{% if p %}{{ css.border(p.border) }}{{ css.radius(p.radius) }}{% endif %}
+{% endmacro %}
+
+{# ———— Colors ———— #}
+
+{% macro backgroundColor(c) %}background: {{ color(c) }};{% endmacro %}
+
+{% macro textColor(c) %}
+{% if c and (c.value or '-gradient' in c) %}
+background: {{ color(c) }};
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+{% else %}
+color: {{ color(c) }};
+{% endif %}
+{% endmacro %}
+
+{% macro borderColor(c) %}
+{% if c and (c.value or '-gradient' in c) %}
+border-image: {{ color(c) }};
+border-image-slice: 1;
+{% else %}
+border-color: {{ color(c) }};
+{% endif %}
+{% endmacro %}
+
+{# ———— Background, size, layout, effects ———— #}
+
+{% macro background(b) %}
+{% if b %}
+background-color: {{ color(b.color) }};
+background-clip: {{ b.clip }};
+{{ css.background_layers(b.layers) }}
+{% endif %}
+{% endmacro %}
+
+{% macro size(s) %}
+{% if s %}
+width: {{ unit(s.width) }};
+min-width: {{ unit(s.min_width) }};
+max-width: {{ unit(s.max_width) }};
+height: {{ unit(s.height) }};
+min-height: {{ unit(s.min_height) }};
+max-height: {{ unit(s.max_height) }};
+{% endif %}
+{% endmacro %}
+
+{% macro layout(l) %}
+{% if l %}
+display: {{ l.display }};
+{% if l.display == 'flex' or l.display == 'inline-flex' %}
+flex-direction: {{ l.flex_direction }};
+align-items: {{ l.align_items }};
+justify-content: {{ l.justify_content }};
+flex-wrap: {{ l.flex_wrap }};
+align-content: {{ l.align_content }};
+gap: {{ unit(l.gap) }};
+{% endif %}
+{% if l.advanced %}
+{% set a = l.advanced %}
+overflow: {{ a.overflow }};
+z-index: {{ a.z_index }};
+{% if a.legacy %}
+float: {{ a.legacy.float }};
+clear: {{ a.legacy.clear }};
+visibility: {{ a.legacy.visibility }};
+{% endif %}
+{% if a.position and a.position.position %}
+position: {{ a.position.position }};
+top: {{ unit(a.position.top) }};
+left: {{ unit(a.position.left) }};
+right: {{ unit(a.position.right) }};
+bottom: {{ unit(a.position.bottom) }};
+{% endif %}
+{% if a.flex_child %}
+align-self: {{ a.flex_child.align_self }};
+order: {{ a.flex_child.order }};
+flex-grow: {{ a.flex_child.flex_grow }};
+flex-shrink: {{ a.flex_child.flex_shrink }};
+flex-basis: {{ unit(a.flex_child.flex_basis) }};
+{% endif %}
+{% if a.grid_child %}
+{% if a.grid_child.align_self %}align-self: {{ a.grid_child.align_self }};{% endif %}
+justify-self: {{ a.grid_child.justify_self }};
+grid-area: {{ a.grid_child.grid_area }};
+grid-column: {{ a.grid_child.grid_column }};
+grid-row: {{ a.grid_child.grid_row }};
+{% endif %}
+{% endif %}
+{% endif %}
+{% endmacro %}
+
+{% macro effects(e) %}
+{% if e %}
+opacity: {{ e.opacity }};
+{{ css.shadow(e.box_shadow) }}
+mix-blend-mode: {{ e.mix_blend_mode }};
+transition: {{ css.transition(e.transition) }};
+{% if e.transform %}
+transform: {{ css.transforms(e.transform.transforms) }};
+{% if e.transform.origin == 'custom' %}
+transform-origin: {{ focus(e.transform.origin_position) }};
+{% else %}
+transform-origin: {{ e.transform.origin }};
+{% endif %}
+perspective: {{ unit(e.transform.perspective) }};
+perspective-origin: {{ focus(e.transform.perspective_origin) }};
+transform-style: {{ e.transform.transform_style }};
+{% endif %}
+filter: {{ css.filters(e.filter) }};
+{% endif %}
+{% endmacro %}
+
+{% macro effectsHover(e) %}
+{% if e %}
+opacity: {{ e.opacity_hover }};
+{{ css.shadow(e.box_shadow_hover) }}
+mix-blend-mode: {{ e.mix_blend_mode_hover }};
+{% if e.transform %}
+transform: {{ css.transforms(e.transform.transforms_hover) }};
+{% endif %}
+filter: {{ css.filters(e.filter_hover) }};
+{% endif %}
+{% endmacro %}
+
+{% macro filtersSection(f) %}{% if f %}filter: {{ css.filters(f.filters) }};{% endif %}{% endmacro %}
+
+{% macro filtersSectionHover(f) %}{% if f %}filter: {{ css.filters(f.filters_hover) }};{% endif %}{% endmacro %}
+
+{% macro classOrSelectorProperties(w) %}
+{% if w %}
+{{ background(w.background) }}
+{{ layout(w.layout) }}
+{{ size(w.size) }}
+{{ typography(w.typography) }}
+{{ spacing_all(w.spacing) }}
+{{ borders_without_shadows(w.borders) }}
+{{ effects(w.effects) }}
+{% endif %}
+{% endmacro %}
+
+{# ———— Container layouts ———— #}
+
+{% macro simpleLayout(l, breakpoint) %}
+{% if l %}
+gap: {{ unit(l.gap) }};
+{% if l.horizontal and (l.horizontal.align or l.horizontal.vertical_align) %}
+flex-wrap: wrap;
+flex-direction: row;
+align-items: {{ l.horizontal.vertical_align }};
+justify-content: {{ l.horizontal.align }};
+{% else %}
+{% if l.align == 'left' %}
+align-items: flex-start;
+text-align: left;
+{% elif l.align == 'center' %}
+align-items: center;
+text-align: center;
+{% elif l.align == 'right' %}
+align-items: flex-end;
+text-align: right;
+{% endif %}
+justify-content: {{ l.vertical_align }};
+{% endif %}
+{% if l.horizontal and at_or_below(breakpoint, l.horizontal.vertical_at) %}
+flex-direction: column;
+{% endif %}
+{% endif %}
+{% endmacro %}
+
+{% macro layout_basic_flex(s) %}
+{% if s %}
+display: flex;
+{% if s.stack == 'horizontal' %}
+flex-direction: row;
+flex-wrap: wrap;
+{% if s.h_h_alignment == 'left' %}justify-content: flex-start;{% elif s.h_h_alignment == 'center' %}justify-content: center;{% elif s.h_h_alignment == 'right' %}justify-content: flex-end;{% elif s.h_h_alignment == 'space_around' %}justify-content: space-around;{% elif s.h_h_alignment == 'space_between' %}justify-content: space-between;{% endif %}
+{% if s.h_v_alignment == 'top' %}align-items: flex-start;{% elif s.h_v_alignment == 'middle' %}align-items: center;{% elif s.h_v_alignment == 'bottom' %}align-items: flex-end;{% endif %}
+{% else %}
+flex-direction: column;
+{% if s.alignment == 'left' %}align-items: flex-start;{% elif s.alignment == 'center' %}align-items: center;text-align: center;{% elif s.alignment == 'right' %}align-items: flex-end;{% endif %}
+{% endif %}
+{% endif %}
+{% endmacro %}
+
+{# ———— The button atom (Breakdance's AtomV1Button) ————
+   The markup is _macros.html "button"; static/site/hw.css styles .hw-btn
+   from the variables set here and in the global styles. #}
+
+{% macro atomV1ButtonCss(b, className, selectorPrefix, breakpoint) %}
+{% if b %}
+{% set sel = selectorPrefix ~ ' .' ~ className %}
+{% if b.style == 'text' %}
+{{ atomV1ButtonAsLinkCss(b.text, sel) }}
+{% elif b.style == 'custom' %}
+{{ atomV1ButtonButton(b.custom, sel, 'custom', breakpoint) }}
+{% endif %}
+{% endif %}
+{% endmacro %}
+
+{% macro atomV1ButtonButton(s, sel, variant, breakpoint) %}
+{% if s %}
+{{ sel }} {
+--hw-transition-duration: {{ unit(s.effects.transition_duration, 'ms') }};
+{% if s.outline %}
+--hw-button-{{ variant }}-border-color: {{ color(s.color) or 'var(--hw-color-brand)' }};
+--hw-button-{{ variant }}-border-color-hover: {{ color(s.color_hover) or color(s.color) or 'var(--hw-color-brand)' }};
+--hw-button-{{ variant }}-background-color: {{ color(s.background) or 'transparent' }};
+{% if s.no_fill_on_hover %}
+--hw-button-{{ variant }}-background-color-hover: transparent;
+--hw-button-{{ variant }}-text-color-hover: {{ color(s.typography.color_hover) or color(s.typography.color) or color(s.color_hover) or color(s.color) }};
+{% else %}
+--hw-button-{{ variant }}-background-color-hover: {{ color(s.background_hover) or color(s.background) or color(s.color_hover) or color(s.color) or 'var(--hw-color-brand)' }};
+--hw-button-{{ variant }}-text-color-hover: {{ color(s.typography.color_hover) or color(s.typography.color) or '#ffffff' }};
+{% endif %}
+--hw-button-{{ variant }}-text-color: {{ color(s.typography.color) or color(s.color) or 'var(--hw-color-brand)' }};
+{% elif s.background %}
+--hw-button-{{ variant }}-border-color: transparent;
+--hw-button-{{ variant }}-border-color-hover: transparent;
+--hw-button-{{ variant }}-text-color: {{ color(s.typography.color) or '#ffffff' }};
+--hw-button-{{ variant }}-text-color-hover: {{ color(s.typography.color_hover) or color(s.typography.color) or '#ffffff' }};
+--hw-button-{{ variant }}-background-color: {{ color(s.background) }};
+--hw-button-{{ variant }}-background-color-hover: {{ color(s.background_hover) or color(s.background) }};
+{% if s.background.value %}--hw-transition-duration: 0s;{% endif %}
+{% else %}
+--hw-button-{{ variant }}-text-color: {{ color(s.typography.color) }};
+--hw-button-{{ variant }}-text-color-hover: {{ color(s.typography.color_hover) or color(s.typography.color) }};
+{% endif %}
+{% if s.corners == 'square' %}border-radius: 0px;{% elif s.corners == 'round' %}border-radius: 9999px;{% endif %}
+{% if s.corners == 'custom' %}border-radius: {{ unit(s.corner_radius) }};{% endif %}
+{% if s.outline and s.width %}border-width: {{ unit(s.width) }};{% endif %}
+{% if s.background and s.background.value and not s.outline %}border-width: 0;{% endif %}
+{% if s.typography %}{{ css.typography(s.typography.typography) }}{% endif %}
+{% if s.effects %}{{ css.shadow(s.effects.shadow) }}{% endif %}
+{% if s.size %}
+{% if s.size.size == 'small' %}padding: var(--hw-button-padding-sm);
+{% elif s.size.size == 'default' %}padding: var(--hw-button-padding-base);
+{% elif s.size.size == 'large' %}padding: var(--hw-button-padding-lg);
+{% elif s.size.size == 'custom' %}{{ css.spacing(s.size.padding, 'padding') }}
+{% endif %}
+--hw-button-width: {{ unit(s.size.override_width) }};
+{% endif %}
+}
+{% if s.size and at_or_below(breakpoint, s.size.full_width_at) %}
+{{ sel }} {
+--hw-button-width: 100%;
+display: flex;
+}
+{% endif %}
+{{ sel }}:hover {
+{% if s.effects %}
+{% if s.effects.scale_on_hover or s.effects.scale_on_hover == 0 %}transform: scale({{ s.effects.scale_on_hover }});{% endif %}
+{{ css.shadow(s.effects.shadow_hover) }}
+{% endif %}
+}
+{% if s.icon %}
+{{ sel }} .hw-btn__icon {
+color: {{ color(s.icon.color) }};
+font-size: {{ unit(s.icon.size) }};
+margin-left: {{ unit(s.icon.space_before) }};
+margin-right: {{ unit(s.icon.space_after) }};
+}
+{{ sel }}:hover .hw-btn__icon {
+color: {{ color(s.icon.color_hover) }};
+{% if s.icon.hover_transform %}transform: translate({{ unit(s.icon.hover_transform) }}, 0px);{% endif %}
+}
+{% endif %}
+{% endif %}
+{% endmacro %}
+
+{% macro atomV1ButtonAsLinkCss(s, sel) %}
+{% if s %}
+{{ sel }} {
+{{ typography(s.typography) }}
+{{ spacing_padding_all(s.padding) }}
+text-decoration-color: {{ color(s.underline_color) }};
+--hw-underline-color: {{ color(s.underline_color) }};
+}
+{{ sel }}:hover {
+{{ typographyHover(s.typography) }}
+--hw-underline-color: {{ color(s.underline_color_hover) }};
+}
+{% if s.arrow %}
+{{ sel }} .hw-btn__arrow {
+--hw-arrow-space: {{ unit(s.arrow.space_before) }};
+--hw-arrow-hover: {{ unit(s.arrow.hover_transform) }};
+font-size: {{ unit(s.arrow.arrow_size) }};
+}
+{% endif %}
+{% endif %}
+{% endmacro %}
+
+{# The lightbox's colors (Lightbox design section). #}
+{% macro atomV1LightboxCss(l) %}
+{% if l %}
+%%SELECTOR%% {
+--hw-lightbox-background: {{ color(l.background) }};
+--hw-lightbox-controls: {{ color(l.controls) }};
+--hw-lightbox-controls-hover: {{ color(l.controls_hover) }};
+}
+{% endif %}
+{% endmacro %}
+
+{# ———— The icon atom (Breakdance's AtomV1Icon) ————
+   Markup: _macros.html "iconAtom". ``hoverOnParent`` styles the hover
+   state when the element (selectorPrefix) is hovered. #}
+
+{% macro atomV1IconCss(d, className, selectorPrefix, hoverOnParent, isBaseBreakpoint) %}
+{% if d %}
+{% set sel = selectorPrefix ~ ' .' ~ className ~ '.hw-icon-atom' %}
+{{ sel }} {
+font-size: {{ unit(d.size) }};
+{% if d.style == 'solid' or d.style == 'outline' %}
+{% if isBaseBreakpoint %}
+{% if not d.padding %}padding: 1em;{% endif %}
+{% if not d.background and d.style == 'solid' %}background: black;{% endif %}
+{% if not d.background and d.style == 'outline' %}background: white;{% endif %}
+{% if d.corners == 'round' %}border-radius: 999px;{% elif d.corners == 'custom' %}border-radius: 4px;{% endif %}
+{% if d.style == 'outline' %}border: 4px solid var(--hw-color-brand);{% endif %}
+{% endif %}
+padding: {{ unit(d.padding) }};
+{% if d.corners == 'custom' %}border-radius: {{ unit(d.radius) }};{% endif %}
+background: {{ color(d.background) }};
+{% if d.style == 'outline' %}
+border-width: {{ unit(d.outline_width) }};
+border-color: {{ color(d.border) }};
+{% endif %}
+{% endif %}
+color: {{ color(d.color) }};
+}
+{% if d.nudge and (d.nudge.x or d.nudge.y) %}
+{{ sel }} svg {
+transform: translate({{ unit(d.nudge.x) or '0px' }}, {{ unit(d.nudge.y) or '0px' }});
+}
+{% endif %}
+{% if hoverOnParent %}
+{{ selectorPrefix }}:hover .{{ className }}.hw-icon-atom {
+background: {{ color(d.background_hover) }};
+{% if d.style == 'outline' %}border-color: {{ color(d.border_hover) }};{% endif %}
+color: {{ color(d.color_hover) }};
+}
+{% endif %}
+{% endif %}
+{% endmacro %}

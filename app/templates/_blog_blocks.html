@@ -1,9 +1,9 @@
 {# Render the blog-body block list produced by the visual drag-and-drop
-   editor in admin (`templates/blog_edit.html` + `static/js/post_body_editor.js`).
+   editor in admin (`templates/blog_edit.html` + `static/js/post_body_editor/`).
    The schema is intentionally narrower than the page-builder `_blocks.html`
    primitives — a blog post body just needs the handful of widgets a
    long-form writer actually reaches for. Keep in sync with
-   `_BLOG_BLOCK_TYPES` in routes.py and the JS palette. #}
+   `_BLOG_BLOCK_TYPES` in routes/blog_blocks.py and the JS palette. #}
 
 {% macro _video_embed_url(url) -%}
   {# Map common YouTube / Vimeo share URLs onto the no-cookie embed

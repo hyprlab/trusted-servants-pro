@@ -1,0 +1,15 @@
+{% set c = content.content or {} %}
+{% set ov = design.overlay or {} %}
+{% set sp = design.spacing or {} %}
+%%SELECTOR%% {
+{% if c.hide_by != 'lines' %}
+--hw-content-reveal-height: {{ unit(c.max_height) }};
+{% endif %}
+--hw-content-reveal-gradient: {{ color(ov.gradient) }};
+--hw-content-reveal-duration: {{ unit(design.content.transition, 'ms') if design.content else '' }};
+--hw-content-reveal-button-space: {{ unit(sp.before_button) }};
+--hw-content-reveal-alignment: {{ ov.vertical_alignment }};
+{{ macros.spacing_margin_y(sp.container) }}
+max-width: {{ unit(design.content.max_width) if design.content else '' }};
+}
+{{ macros.atomV1ButtonCss(ov.button, 'hw-content-reveal__button', '%%SELECTOR%%', breakpoint) }}

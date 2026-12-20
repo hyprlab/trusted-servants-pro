@@ -1,0 +1,355 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "divider",
+    "label": "Divider",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "content",
+      "label": "Content",
+      "type": "buttonbar",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "icon",
+        "label": "Icon"
+       },
+       {
+        "value": "text",
+        "label": "Text"
+       }
+      ]
+     },
+     {
+      "key": "icon",
+      "label": "Icon",
+      "type": "icon",
+      "layout": "vertical",
+      "if": {
+       "path": "content.divider.content",
+       "op": "equals",
+       "value": "icon"
+      }
+     },
+     {
+      "key": "text",
+      "label": "Text",
+      "type": "text",
+      "layout": "vertical",
+      "if": {
+       "path": "content.divider.content",
+       "op": "equals",
+       "value": "text"
+      },
+      "html": true
+     },
+     {
+      "key": "image",
+      "label": "Image",
+      "type": "media",
+      "layout": "vertical",
+      "if": {
+       "path": "content.divider.content",
+       "op": "equals",
+       "value": "image"
+      }
+     },
+     {
+      "key": "tag",
+      "label": "Tag",
+      "type": "select",
+      "layout": "inline",
+      "if": [
+       [
+        {
+         "path": "content.divider.content",
+         "op": "equals",
+         "value": "text"
+        }
+       ]
+      ],
+      "options": [
+       {
+        "value": "h1",
+        "label": "h1"
+       },
+       {
+        "value": "h2",
+        "label": "h2"
+       },
+       {
+        "value": "h3",
+        "label": "h3"
+       },
+       {
+        "value": "h4",
+        "label": "h4"
+       },
+       {
+        "value": "h5",
+        "label": "h5"
+       },
+       {
+        "value": "h6",
+        "label": "h6"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "divider",
+    "label": "Divider",
+    "type": "section",
+    "children": [
+     {
+      "key": "style",
+      "label": "Style",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "dotted",
+        "label": "Dotted"
+       },
+       {
+        "value": "dashed",
+        "label": "Dashed"
+       },
+       {
+        "value": "solid",
+        "label": "Solid"
+       },
+       {
+        "value": "double",
+        "label": "Double"
+       },
+       {
+        "value": "waves",
+        "label": "Waves"
+       },
+       {
+        "value": "zigzag",
+        "label": "Zigzag"
+       },
+       {
+        "value": "pills",
+        "label": "Pills"
+       },
+       {
+        "value": "stars",
+        "label": "Stars"
+       },
+       {
+        "value": "stripes",
+        "label": "Stripes"
+       },
+       {
+        "value": "leaf",
+        "label": "Leafs"
+       },
+       {
+        "value": "smiley",
+        "label": "Smiley"
+       },
+       {
+        "value": "arrow",
+        "label": "Arrows"
+       },
+       {
+        "value": "plus",
+        "label": "Pluses"
+       },
+       {
+        "value": "triangle",
+        "label": "Triangles"
+       },
+       {
+        "value": "doodle",
+        "label": "Doodles"
+       },
+       {
+        "value": "dots",
+        "label": "Dots"
+       },
+       {
+        "value": "rectangles",
+        "label": "Rectangles"
+       },
+       {
+        "value": "half-circle",
+        "label": "Half Circle"
+       }
+      ]
+     },
+     {
+      "key": "pattern",
+      "label": "Pattern",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "color",
+        "label": "Color",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "size",
+        "label": "Size",
+        "type": "unit",
+        "layout": "inline",
+        "min": 1,
+        "max": 100,
+        "step": 1
+       },
+       {
+        "key": "amount",
+        "label": "Amount",
+        "type": "unit",
+        "layout": "inline",
+        "if": {
+         "path": "design.divider.style",
+         "op": "not_in",
+         "value": [
+          "dotted",
+          "dashed",
+          "solid",
+          "double"
+         ]
+        },
+        "min": 1,
+        "max": 100,
+        "step": 1
+       }
+      ]
+     },
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     }
+    ]
+   },
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "if": {
+     "path": "content.divider.content",
+     "op": "set"
+    },
+    "children": [
+     {
+      "key": "space_around",
+      "label": "Space Around",
+      "type": "unit",
+      "layout": "inline",
+      "min": 0,
+      "max": 200,
+      "step": 1
+     },
+     {
+      "key": "position",
+      "label": "Position",
+      "type": "buttonbar",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "flex-start",
+        "label": "left",
+        "icon": "FlexAlignLeftIcon"
+       },
+       {
+        "value": "center",
+        "label": "center",
+        "icon": "FlexAlignCenterHorizontalIcon"
+       },
+       {
+        "value": "flex-end",
+        "label": "Right",
+        "icon": "FlexAlignRightIcon"
+       }
+      ]
+     },
+     {
+      "key": "typography",
+      "label": "Typography",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography"
+     },
+     {
+      "key": "size",
+      "label": "Size",
+      "type": "unit",
+      "layout": "inline",
+      "if": {
+       "path": "content.divider.content",
+       "op": "equals",
+       "value": "icon"
+      }
+     },
+     {
+      "key": "color",
+      "label": "Color",
+      "type": "color",
+      "layout": "inline",
+      "if": {
+       "path": "content.divider.content",
+       "op": "equals",
+       "value": "icon"
+      }
+     },
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "if": {
+       "path": "content.divider.content",
+       "op": "equals",
+       "value": "image"
+      },
+      "min": 10,
+      "max": 400,
+      "step": 1
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "design": {
+   "divider": {
+    "style": "dotted",
+    "pattern": {
+     "size": "2px"
+    }
+   }
+  }
+ }
+}

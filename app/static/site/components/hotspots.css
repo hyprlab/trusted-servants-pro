@@ -1,0 +1,27 @@
+/* Hotspots: markers placed in percent over an image, each with a text box.
+   Looks come from the element's settings. */
+.hw-hotspots { position: relative; display: block; min-width: 0; }
+.hw-hotspots__image { display: block; width: 100%; height: auto; }
+.hw-hotspots__point { position: absolute; z-index: 1; width: 0; height: 0; }
+.hw-hotspots__point:hover, .hw-hotspots__point:focus-within, .hw-hotspots__point.is-open { z-index: 3; }
+.hw-hotspots__marker { position: absolute; left: 0; top: 0; display: grid; place-items: center; padding: 0; margin: 0; background: none; color: inherit; font: inherit;
+  border: 0; transform: translate(-50%, -50%); cursor: pointer; }
+.hw-hotspots__icon { position: relative; display: grid; place-items: center; }
+.hw-hotspots__icon .hw-ico { width: 1em; height: 1em; }
+.hw-hotspots__icon:empty { width: 1em; height: 1em; box-sizing: content-box; }
+.hw-hotspots--pulse .hw-hotspots__icon::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: inherit; animation: hw-hotspot-pulse 2s ease-out infinite; pointer-events: none; }
+@keyframes hw-hotspot-pulse { from { transform: scale(1); opacity: .6; } to { transform: scale(2.2); opacity: 0; } }
+.hw-hotspots__tooltip { position: absolute; max-width: min(80vw, 360px); opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .2s ease, visibility .2s ease; }
+.hw-hotspots__point--top .hw-hotspots__tooltip { bottom: 22px; left: 0; transform: translateX(-50%); }
+.hw-hotspots__point--bottom .hw-hotspots__tooltip { top: 22px; left: 0; transform: translateX(-50%); }
+.hw-hotspots__point--left .hw-hotspots__tooltip { right: 22px; top: 0; transform: translateY(-50%); }
+.hw-hotspots__point--right .hw-hotspots__tooltip { left: 22px; top: 0; transform: translateY(-50%); }
+.hw-hotspots--hover .hw-hotspots__point:hover .hw-hotspots__tooltip,
+.hw-hotspots__point:has(.hw-hotspots__marker:focus-visible) .hw-hotspots__tooltip,
+.hw-hotspots__point.is-open .hw-hotspots__tooltip { opacity: 1; visibility: visible; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .hw-hotspots--pulse .hw-hotspots__icon::before { animation: none; }
+  .hw-hotspots__tooltip { transition: none; }
+}

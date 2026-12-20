@@ -1,0 +1,417 @@
+/* ===== Home: hero =========================================================
+   The admin's dynamic background is kept and re-tinted (see Dynamic
+   backgrounds); the heading drops its slate gradient for flat olive ink,
+   or cream when the hero is flagged for light text over a dark image.
+   !important beats the frontend stylesheet's !important dark and dynamic-text rules. */
+body[data-fe-theme="sanctuary"] .fe-hero-heading {
+  background-image: none !important;
+  -webkit-text-fill-color: currentColor;
+  color: var(--sa-ink);
+  letter-spacing: -0.03em;
+}
+body[data-fe-theme="sanctuary"] .fe-hero:not(.fe-hero-text-light) .fe-hero-sub { color: var(--sa-ink-soft) !important; }
+body[data-fe-theme="sanctuary"] .fe-hero-text-light .fe-hero-heading { color: #fbf5e8; }
+body[data-fe-theme="sanctuary"] .fe-hero-sub em { font-family: var(--sa-read); font-size: 1.04em; }
+body[data-fe-theme="sanctuary"] .fe-hero-eyebrow {
+  background: var(--sa-sage-wash); color: var(--sa-link);
+  text-transform: none; letter-spacing: 0; font-family: var(--sa-read); font-style: italic;
+  font-weight: 400; font-size: 0.98rem;
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-hero .fe-hero-particles { display: none; }
+
+/* ===== Home: meeting cards and event rows ================================ */
+body[data-fe-theme="sanctuary"] .fe-meeting-card,
+body[data-fe-theme="sanctuary"] .fe-event-row { border-radius: var(--sa-radius); }
+body[data-fe-theme="sanctuary"] .fe-meeting-card h3 { font-weight: 500; font-size: 1.3rem; }
+body[data-fe-theme="sanctuary"] .fe-meeting-sched { color: var(--sa-ink-soft); }
+body[data-fe-theme="sanctuary"] .fe-meeting-day { color: var(--sa-ink); }
+body[data-fe-theme="sanctuary"] .fe-meeting-card-cta { color: var(--sa-link); font-weight: 600; }
+body[data-fe-theme="sanctuary"] .fe-event-date {
+  background: var(--sa-paper); border-color: var(--sa-line); border-radius: 14px;
+}
+body[data-fe-theme="sanctuary"] .fe-event-date-month {
+  color: var(--sa-clay); text-transform: none; letter-spacing: 0;
+  font-family: var(--sa-read); font-style: italic; font-weight: 500; font-size: 0.85rem;
+}
+body[data-fe-theme="sanctuary"] .fe-event-date-day { font-weight: 500; }
+body[data-fe-theme="sanctuary"] .fe-event-title { font-weight: 500; }
+body[data-fe-theme="sanctuary"] .fe-event-thumb { border-color: var(--sa-line); border-radius: 12px; }
+body[data-fe-theme="sanctuary"] .fe-event-attr-online { color: var(--sa-link); }
+
+/* Feature cards, FAQ and icon chips. */
+body[data-fe-theme="sanctuary"] .fe-feature-card { border-radius: var(--sa-radius); }
+body[data-fe-theme="sanctuary"] .fe-feature-card h3 { font-weight: 500; }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-feature-card :is(p, .fe-feature-body) { color: var(--sa-ink-soft); }
+body[data-fe-theme="sanctuary"] .fe-feature-icon,
+body[data-fe-theme="sanctuary"] .fe-faq-summary-icon,
+body[data-fe-theme="sanctuary"] .fe-inclusion-icon,
+body[data-fe-theme="sanctuary"] .fe-protips-icon {
+  background: var(--sa-sage-wash); color: var(--sa-sage); border-radius: 50% 50% 50% 14%;
+}
+body[data-fe-theme="sanctuary"] .fe-faq-item { border-radius: 14px; }
+body[data-fe-theme="sanctuary"] .fe-faq-item.is-open { border-color: color-mix(in srgb, var(--sa-sage) 45%, transparent); }
+body[data-fe-theme="sanctuary"] .fe-faq-summary { font-weight: 500; color: var(--sa-ink); }
+body[data-fe-theme="sanctuary"] .fe-faq-summary-chevron { color: var(--sa-ink-soft); }
+body[data-fe-theme="sanctuary"] .fe-faq-body-inner { color: var(--sa-ink-soft); }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-faq-summary,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-faq-body-inner { color: var(--sa-ink); }
+
+/* ===== List pages: shared rail and heads ==================================
+   Meetings, library, fellowships and archive share the sidebar rail: a Lora
+   title, a paper search field, and day/filter pills where the active one is
+   a filled sage leaf. */
+body[data-fe-theme="sanctuary"] .fe-mlist { padding-top: 48px; padding-bottom: 88px; }
+body[data-fe-theme="sanctuary"] .fe-mlist-head h1 {
+  font-weight: 500; letter-spacing: -0.02em; color: var(--sa-ink);
+}
+body[data-fe-theme="sanctuary"] .fe-mlist-sidebar .fe-mlist-rail > .fe-mlist-head h1 { font-size: 2.1rem; }
+body[data-fe-theme="sanctuary"] .fe-mlist-head p {
+  font-family: var(--sa-read); font-style: italic; font-size: 1rem; line-height: 1.5;
+  color: var(--sa-ink-soft);
+}
+body[data-fe-theme="sanctuary"] .fe-mlist-sidebar .fe-mlist-rail > .fe-mlist-head p { font-size: 0.98rem; }
+body[data-fe-theme="sanctuary"] .fe-mlist-rail-search input,
+body[data-fe-theme="sanctuary"] .fe-rc-search-input {
+  background: var(--sa-card); border: 1px solid var(--sa-line); border-radius: 12px;
+  color: var(--sa-ink);
+}
+body[data-fe-theme="sanctuary"] .fe-mlist-rail-search input:focus,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-mlist-rail-search input:focus {
+  background: var(--sa-card); border-color: var(--sa-sage); box-shadow: var(--sa-ring);
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-mlist-rail-search input { background: var(--sa-card); color: var(--sa-ink); }
+body[data-fe-theme="sanctuary"] .fe-mlist-search-kbd { background: var(--sa-chip); border-radius: 5px; }
+body[data-fe-theme="sanctuary"] .fe-mlist-rail-section {
+  text-transform: none; letter-spacing: 0; font-family: var(--sa-read); font-style: italic;
+  font-weight: 400; font-size: 0.92rem; color: var(--sa-ink-soft);
+  border-top-color: var(--sa-hair); padding-left: 12px;
+}
+body[data-fe-theme="sanctuary"] .fe-mlist-day-pill,
+body[data-fe-theme="sanctuary"] .fe-page .fe-mlist-rail-link { border-radius: 10px; color: var(--sa-ink); }
+body[data-fe-theme="sanctuary"] .fe-mlist-day-pill:hover,
+body[data-fe-theme="sanctuary"] .fe-page .fe-mlist-rail-link:hover { background: var(--sa-sage-wash); }
+body[data-fe-theme="sanctuary"] .fe-mlist-day-pill.is-active {
+  background: var(--fe-color-btn-primary-bg); color: var(--fe-color-btn-primary-text);
+  border-color: transparent; font-weight: 600;
+}
+body[data-fe-theme="sanctuary"] .fe-mlist-day-count { background: var(--sa-chip); color: var(--sa-ink-soft); }
+body[data-fe-theme="sanctuary"] .fe-mlist-day-pill.is-active .fe-mlist-day-count {
+  background: rgba(255, 252, 240, 0.22); color: inherit;
+}
+body[data-fe-theme="sanctuary"] .fe-mlist-link-list { border-top-color: var(--sa-hair); }
+body[data-fe-theme="sanctuary"] .fe-mlist-day-section-heading {
+  font-weight: 500; font-size: 1.6rem; border-bottom-color: var(--sa-hair); color: var(--sa-ink);
+}
+body[data-fe-theme="sanctuary"] .fe-mlist-day-section-count {
+  background: var(--sa-clay-wash); color: var(--sa-clay);
+  font-family: var(--fe-font-body);
+}
+
+/* ===== Meetings list ======================================================
+   The most used page. Each meeting is a paper leaf in three columns: logo,
+   the who/when, and what to do. Times are set large in Lora with lining
+   figures so a newcomer finds "when" first; labels are quiet italics. */
+body[data-fe-theme="sanctuary"] .fe-mlist-card { border-radius: var(--sa-radius); }
+@media (min-width: 901px) {
+  body[data-fe-theme="sanctuary"] .fe-mlist-card.is-3col { gap: 32px; padding: 26px 28px; }
+  body[data-fe-theme="sanctuary"] .fe-mlist-card.is-3col .fe-mlist-card-name { font-size: 1.7rem; line-height: 1.15; }
+}
+body[data-fe-theme="sanctuary"] .fe-mlist-card-col-logo,
+body[data-fe-theme="sanctuary"] .fe-mlist-card.is-3col:not(.has-logo) .fe-mlist-card-col-logo {
+  background: var(--sa-sand); border-radius: 14px;
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-mlist-card-col-logo { background: rgba(255, 240, 214, 0.05); }
+body[data-fe-theme="sanctuary"] .fe-mlist-card-name { font-weight: 500; letter-spacing: -0.015em; }
+body[data-fe-theme="sanctuary"] .fe-mlist-card-name a:hover { color: var(--sa-link); }
+body[data-fe-theme="sanctuary"] .fe-mlist-card-times { gap: 14px 32px; }
+body[data-fe-theme="sanctuary"] .fe-mlist-card-times-cell dt,
+body[data-fe-theme="sanctuary"] .fe-mlist-card-zoom-creds dt {
+  text-transform: none; letter-spacing: 0; font-family: var(--sa-read); font-style: italic;
+  font-weight: 400; font-size: 0.86rem; color: var(--sa-ink-soft);
+}
+body[data-fe-theme="sanctuary"] .fe-mlist-card-times-cell dd {
+  font-size: 1.32rem; font-weight: 600; letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums tabular-nums; word-spacing: -0.15em; color: var(--sa-ink);
+}
+/* "Starts" is the time people come for: give it the clay accent. */
+body[data-fe-theme="sanctuary"] .fe-mlist-card-times-cell:first-child dd { color: var(--sa-clay); }
+body[data-fe-theme="sanctuary"] .fe-mlist-card-dur-chip {
+  background: transparent; border: 1px solid var(--sa-line); color: var(--sa-ink-soft);
+  font-weight: 500;
+}
+body[data-fe-theme="sanctuary"] .fe-mlist-card-also { color: var(--sa-ink-soft); }
+body[data-fe-theme="sanctuary"] .fe-mlist-card-desc { color: var(--sa-ink-soft); }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-mlist-card .fe-mlist-card-desc { color: var(--sa-ink-soft); }
+body[data-fe-theme="sanctuary"] .fe-mlist-card.is-3col .fe-mlist-card-col-actions { border-left-color: var(--sa-hair); border-top-color: var(--sa-hair); }
+body[data-fe-theme="sanctuary"] .fe-mlist-card-conf-label { color: var(--sa-ink); }
+body[data-fe-theme="sanctuary"] .fe-mlist-card-zoom-creds code,
+body[data-fe-theme="sanctuary"] .fe-mlist-card-row-text code {
+  background: var(--sa-sand); color: var(--sa-ink); border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-mlist-card-zoom-creds code { background: rgba(255, 240, 214, 0.07); }
+body[data-fe-theme="sanctuary"] .fe-copy-btn.fe-mlist-copy:hover code { background: var(--sa-sage-wash); }
+body[data-fe-theme="sanctuary"] .fe-copy-btn.fe-mlist-copy.is-copied::after { background: var(--sa-sage); color: #fbf6ec; box-shadow: none; }
+body[data-fe-theme="sanctuary"] .fe-copy-btn.fe-mlist-copy.is-copied::before { border-top-color: var(--sa-sage); }
+body[data-fe-theme="sanctuary"] .fe-mlist-card-loc-name { font-weight: 600; }
+body[data-fe-theme="sanctuary"] .fe-mlist-card-loc-line { color: var(--sa-ink-soft); }
+body[data-fe-theme="sanctuary"] .fe-mlist-card-permalink { color: var(--sa-link); font-weight: 500; }
+body[data-fe-theme="sanctuary"] .fe-mlist-card-sched {
+  background: var(--sa-sage-wash); border-color: color-mix(in srgb, var(--sa-sage) 22%, transparent);
+}
+body[data-fe-theme="sanctuary"] .fe-mlist-card-alert {
+  background: color-mix(in srgb, #d9a53a 16%, var(--sa-card)); color: var(--sa-ink);
+  border-color: color-mix(in srgb, #d9a53a 60%, transparent); border-radius: 12px;
+}
+
+/* Pro Tips under the list. */
+body[data-fe-theme="sanctuary"] .fe-mlist-protips-head h2 { font-weight: 500; font-size: 1.9rem; }
+body[data-fe-theme="sanctuary"] .fe-mlist-protips-head p {
+  font-family: var(--sa-read); font-style: italic; font-size: 0.98rem; color: var(--sa-ink-soft);
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-mlist-protips-head h2 { color: var(--sa-ink); }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-mlist-protips-head p { color: var(--sa-ink-soft); }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-mlist-protips-inline .fe-protips-icon { background: var(--sa-sage-wash); color: var(--sa-sage); }
+body[data-fe-theme="sanctuary"] .fe-mlist-protips-inline .fe-faq-item.is-open { border-color: color-mix(in srgb, var(--sa-sage) 45%, transparent); }
+
+/* ===== Meeting, event and announcement detail =============================
+   One family: a Lora title over an italic summary, then small paper cards
+   whose heads read like chapter labels (icon in a leaf, sentence case). */
+body[data-fe-theme="sanctuary"] .fe-meeting-detail,
+body[data-fe-theme="sanctuary"] .fe-event-detail { background: var(--tpl-bg, transparent); }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-meeting-detail,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-event-detail { background: var(--tpl-bg-dark, transparent); }
+body[data-fe-theme="sanctuary"] .fe-meeting-detail-back,
+body[data-fe-theme="sanctuary"] .fe-event-detail-back,
+body[data-fe-theme="sanctuary"] .fe-blog-cls-back,
+body[data-fe-theme="sanctuary"] .fe-story-mag-back,
+body[data-fe-theme="sanctuary"] .fe-events-archive-back {
+  color: var(--sa-link); font-weight: 500; font-size: 0.92rem;
+}
+body[data-fe-theme="sanctuary"] .fe-meeting-detail-back:hover,
+body[data-fe-theme="sanctuary"] .fe-event-detail-back:hover,
+body[data-fe-theme="sanctuary"] .fe-blog-cls-back:hover,
+body[data-fe-theme="sanctuary"] .fe-story-mag-back:hover { color: var(--sa-clay); }
+body[data-fe-theme="sanctuary"] .fe-meeting-detail-head { align-items: center; margin-bottom: 3.5rem; }
+body[data-fe-theme="sanctuary"] .fe-meeting-detail-head-logo .fe-meeting-logo {
+  border-radius: 22px;
+  background: var(--sa-card); padding: 18px; box-shadow: var(--sa-shadow);
+  border: 1px solid var(--sa-line);
+}
+body[data-fe-theme="sanctuary"] .fe-meeting-detail-head h1,
+body[data-fe-theme="sanctuary"] .fe-event-detail-head h1 {
+  font-weight: 500; letter-spacing: -0.025em; line-height: 1.06;
+  font-size: var(--tpl-heading-size, clamp(2.4rem, 5vw, 3.6rem));
+  color: var(--sa-ink);
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-meeting-detail-head h1,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-event-detail-head h1 { color: var(--sa-ink); }
+body[data-fe-theme="sanctuary"] .fe-event-detail-summary {
+  font-family: var(--sa-read); font-style: italic; font-size: 1.22rem; line-height: 1.55;
+  color: var(--sa-ink-soft);
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-event-detail-summary { color: var(--sa-ink-soft); }
+body[data-fe-theme="sanctuary"] .fe-meeting-detail-desc,
+body[data-fe-theme="sanctuary"] .fe-event-detail-desc { max-width: 68ch; line-height: 1.75; }
+body[data-fe-theme="sanctuary"] .fe-copy-btn.fe-copy-url-pill {
+  text-transform: none; letter-spacing: 0.01em; font-size: 0.78rem; font-weight: 600;
+  padding: 3px 12px; color: var(--sa-ink-soft); border-color: var(--sa-line);
+}
+body[data-fe-theme="sanctuary"] .fe-copy-btn.fe-copy-url-pill:hover { color: var(--sa-link); border-color: var(--sa-sage); }
+body[data-fe-theme="sanctuary"] .fe-copy-btn.fe-copy-url-pill.is-copied { background: var(--sa-sage); border-color: var(--sa-sage); color: #fbf6ec; }
+body[data-fe-theme="sanctuary"] .fe-meeting-detail-card,
+body[data-fe-theme="sanctuary"] .fe-event-detail-card,
+body[data-fe-theme="sanctuary"] .fe-meeting-resources { border-radius: var(--sa-radius); padding: 26px; }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-event-detail-card { background: var(--sa-card); border-color: var(--sa-line); }
+body[data-fe-theme="sanctuary"] .fe-meeting-detail-card h3,
+body[data-fe-theme="sanctuary"] .fe-event-detail-card h3,
+body[data-fe-theme="sanctuary"] .fe-meeting-resources h3 {
+  gap: 12px; margin: 0 0 18px;
+  font-family: var(--fe-font-heading); font-weight: 500; font-size: 1.22rem;
+  text-transform: none; letter-spacing: -0.01em; color: var(--sa-ink);
+}
+body[data-fe-theme="sanctuary"] .fe-meeting-detail-card h3 .icon,
+body[data-fe-theme="sanctuary"] .fe-event-detail-card h3 .icon,
+body[data-fe-theme="sanctuary"] .fe-meeting-resources h3 .icon {
+  box-sizing: content-box; width: 16px; height: 16px; padding: 8px;
+  border-radius: 50% 50% 50% 12%; background: var(--sa-sage-wash); color: var(--sa-sage);
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-event-detail-card h3 { color: var(--sa-ink); }
+body[data-fe-theme="sanctuary"] .fe-meeting-resources-group h4 {
+  text-transform: none; letter-spacing: 0; font-family: var(--sa-read); font-style: italic;
+  font-weight: 400; font-size: 0.92rem; color: var(--sa-ink-soft);
+}
+body[data-fe-theme="sanctuary"] .fe-meeting-detail-day,
+body[data-fe-theme="sanctuary"] .fe-event-detail-day {
+  font-family: var(--fe-font-heading); font-weight: 600; font-size: 1.15rem; color: var(--sa-ink);
+}
+body[data-fe-theme="sanctuary"] .fe-meeting-detail-time,
+body[data-fe-theme="sanctuary"] .fe-event-detail-time {
+  font-size: 1.05rem; color: var(--sa-ink); font-variant-numeric: lining-nums tabular-nums;
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-meeting-detail-day,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-meeting-detail-time,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-meeting-detail-location,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-event-detail-day,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-event-detail-time,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-event-detail-location { color: var(--sa-ink); }
+body[data-fe-theme="sanctuary"] .fe-meeting-detail-creds dt,
+body[data-fe-theme="sanctuary"] .fe-event-detail-creds dt {
+  text-transform: none; letter-spacing: 0; font-family: var(--sa-read); font-style: italic;
+  font-weight: 400; font-size: 0.92rem; color: var(--sa-ink-soft);
+}
+body[data-fe-theme="sanctuary"] .fe-meeting-detail-creds code,
+body[data-fe-theme="sanctuary"] .fe-event-detail-creds code,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-meeting-detail-creds code,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-event-detail-creds code {
+  background: var(--sa-sand); border-color: transparent; color: var(--sa-ink); border-radius: 8px;
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-event-detail-card .fe-btn-primary {
+  background: var(--fe-color-btn-primary-bg) !important;   /* beats the frontend stylesheet's !important navy mix */
+  color: var(--fe-color-btn-primary-text) !important;
+  border-color: var(--fe-color-btn-primary-bg) !important;
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-event-detail-card .fe-btn-primary:hover {
+  background: var(--fe-color-btn-primary-hover-bg) !important;
+  border-color: var(--fe-color-btn-primary-hover-bg) !important;
+}
+body[data-fe-theme="sanctuary"] .fe-event-detail-cover {
+  border-radius: var(--sa-radius); border: 0;
+}
+body[data-fe-theme="sanctuary"] .fe-event-detail-cover-zoom { background: rgba(46, 49, 39, 0.6); }
+body[data-fe-theme="sanctuary"] .fe-detail-submit-cta {
+  border: 1px dashed color-mix(in srgb, var(--sa-clay) 45%, transparent);
+  background: var(--sa-clay-wash); border-radius: var(--sa-radius);
+}
+body[data-fe-theme="sanctuary"] .fe-detail-submit-cta h3 { font-weight: 500; font-size: 1.12rem; color: var(--sa-ink); }
+body[data-fe-theme="sanctuary"] .fe-detail-submit-cta p,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-detail-submit-cta p { color: var(--sa-ink-soft); }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-detail-submit-cta h3 { color: var(--sa-ink); }
+body[data-fe-theme="sanctuary"] .fe-meeting-detail-alert {
+  background: color-mix(in srgb, #d9a53a 16%, var(--sa-card)); color: var(--sa-ink);
+  border-color: color-mix(in srgb, #d9a53a 60%, transparent); border-radius: 12px;
+}
+
+/* ===== Events and announcements lists =====================================
+   The omni switcher is a sand track with a sage leaf for the active view.
+   Dates read like a book's running head: italic clay month over a Lora
+   numeral. Announcements keep a reading measure even on wide screens. */
+body[data-fe-theme="sanctuary"] .fe-events-list-omni .fe-mlist-head h1,
+body[data-fe-theme="sanctuary"] .fe-announcements-list .fe-mlist-head h1 { font-size: clamp(2.2rem, 1.6rem + 2vw, 3.2rem); }
+body[data-fe-theme="sanctuary"] .fe-events-list-omni .fe-mlist-head::after,
+body[data-fe-theme="sanctuary"] .fe-announcements-list .fe-mlist-head::after {
+  content: ""; display: block; width: 120px; height: 16px; margin: 16px auto 0;
+  background: var(--sa-leaf) center / contain no-repeat;
+}
+html body[data-fe-theme="sanctuary"] .fe-events-omni-tabs,
+html body[data-fe-theme="sanctuary"] a.fe-events-omni-archive {
+  background: var(--sa-sand); box-shadow: inset 0 0 0 1px var(--sa-hair);
+}
+body[data-fe-theme="sanctuary"] .fe-events-omni-tab,
+body[data-fe-theme="sanctuary"] a.fe-events-omni-archive { color: var(--sa-ink-soft); }
+body[data-fe-theme="sanctuary"] .fe-events-omni-tab:hover,
+body[data-fe-theme="sanctuary"] a.fe-events-omni-archive:hover { color: var(--sa-ink); background: var(--sa-chip); }
+html body[data-fe-theme="sanctuary"] .fe-events-omni-tab.is-active,
+html body[data-fe-theme="sanctuary"] .fe-events-omni-tab.is-active:hover {
+  background: var(--fe-color-btn-primary-bg); color: var(--fe-color-btn-primary-text);
+  box-shadow: 0 2px 8px -2px rgba(46, 49, 39, 0.35);
+}
+
+body[data-fe-theme="sanctuary"] .fe-events-mag-hero,
+body[data-fe-theme="sanctuary"] .fe-events-card,
+body[data-fe-theme="sanctuary"] .fe-announcements-card { border-radius: var(--sa-radius); }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-events-mag-hero,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-events-card,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-announcements-card { background: var(--sa-card); border-color: var(--sa-line); }
+body[data-fe-theme="sanctuary"] .fe-events-mag-hero-body { padding: 36px 40px; gap: 14px; }
+body[data-fe-theme="sanctuary"] .fe-events-mag-hero-eyebrow,
+body[data-fe-theme="sanctuary"] .fe-stories-mag-hero-eyebrow,
+body[data-fe-theme="sanctuary"] .fe-story-mag-eyebrow {
+  text-transform: none; letter-spacing: 0; font-family: var(--sa-read); font-style: italic;
+  font-weight: 500; font-size: 1rem; color: var(--sa-clay);
+}
+body[data-fe-theme="sanctuary"] .fe-events-mag-hero-day { font-size: 1.2rem; font-weight: 600; }
+body[data-fe-theme="sanctuary"] .fe-events-mag-hero-title { font-weight: 500; font-size: clamp(1.9rem, 1.5rem + 1vw, 2.5rem); letter-spacing: -0.02em; }
+body[data-fe-theme="sanctuary"] .fe-events-mag-hero-summary { color: var(--sa-ink-soft); line-height: 1.65; }
+body[data-fe-theme="sanctuary"] .fe-events-mag-hero-tag { background: var(--sa-sage-wash); color: var(--sa-link); }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-events-mag-hero .fe-btn-primary {
+  background: var(--fe-color-btn-primary-bg) !important;   /* beats the frontend stylesheet's !important navy mix */
+  border-color: var(--fe-color-btn-primary-bg) !important;
+  color: var(--fe-color-btn-primary-text) !important;
+}
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-events-mag-hero .fe-btn-primary:hover {
+  background: var(--fe-color-btn-primary-hover-bg) !important;
+  border-color: var(--fe-color-btn-primary-hover-bg) !important;
+}
+body[data-fe-theme="sanctuary"] .fe-events-mag-rest-head { font-weight: 500; font-size: 1.5rem; }
+body[data-fe-theme="sanctuary"] .fe-events-card-date,
+body[data-fe-theme="sanctuary"] .fe-events-tl-date {
+  background: var(--sa-paper); color: var(--sa-ink);
+  border: 1px solid var(--sa-line); box-shadow: none;
+}
+body[data-fe-theme="sanctuary"] .fe-events-card-date-month,
+body[data-fe-theme="sanctuary"] .fe-events-tl-month,
+body[data-fe-theme="sanctuary"] .fe-events-mag-grid .fe-events-card-date-month {
+  text-transform: none; letter-spacing: 0; font-family: var(--sa-read); font-style: italic;
+  font-weight: 500; color: var(--sa-clay);
+}
+body[data-fe-theme="sanctuary"] .fe-events-card-date-day { font-weight: 500; }
+body[data-fe-theme="sanctuary"] .fe-events-mag-grid .fe-events-card-date { border-radius: 999px; padding: 4px 12px; gap: 5px; }
+body[data-fe-theme="sanctuary"] .fe-events-mag-grid .fe-events-card-date-month { font-size: 0.86rem; }
+body[data-fe-theme="sanctuary"] .fe-events-mag-grid .fe-events-card-date-day { font-size: 0.86rem; font-weight: 600; }
+body[data-fe-theme="sanctuary"] .fe-events-mag-grid .fe-events-card-cover { border-radius: calc(var(--sa-radius) - 1px) calc(var(--sa-radius) - 1px) 0 0; }
+body[data-fe-theme="sanctuary"] .fe-events-card-title,
+body[data-fe-theme="sanctuary"] .fe-announcements-card-title { font-weight: 500; letter-spacing: -0.012em; }
+body[data-fe-theme="sanctuary"] .fe-events-card-title a:hover,
+body[data-fe-theme="sanctuary"] .fe-announcements-card-title a:hover { color: var(--sa-link); text-decoration: none; }
+body[data-fe-theme="sanctuary"] .fe-events-card-meta,
+body[data-fe-theme="sanctuary"] .fe-announcements-card-meta,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-announcements-card-meta { color: var(--sa-ink-soft); }
+body[data-fe-theme="sanctuary"] .fe-events-card-summary,
+body[data-fe-theme="sanctuary"] .fe-events-card-body-preview { color: var(--sa-ink-soft); }
+body[data-fe-theme="sanctuary"] .fe-card-read-more,
+body[data-fe-theme="sanctuary"] .fe-announcements-card-cta { color: var(--sa-link); }
+body[data-fe-theme="sanctuary"] .fe-card-read-more:hover { color: var(--sa-clay); }
+
+/* Calendar and timeline views (alternate layouts of the same lists). */
+body[data-fe-theme="sanctuary"] .fe-events-cal {
+  background: var(--sa-card); border-color: var(--sa-line); border-radius: var(--sa-radius);
+  box-shadow: var(--sa-shadow);
+}
+body[data-fe-theme="sanctuary"] .fe-events-cal-grid { background: var(--sa-line); }
+body[data-fe-theme="sanctuary"] .fe-events-cal-cell { background: var(--sa-card); }
+body[data-fe-theme="sanctuary"] .fe-events-cal-cell.is-out { background: var(--sa-paper); }
+body[data-fe-theme="sanctuary"] .fe-events-cal-cell.is-today .fe-events-cal-cell-num { background: var(--sa-clay); color: #fbf6ec; }
+body[data-fe-theme="sanctuary"] .fe-events-cal-chip { background: var(--sa-sage-wash); border-left-color: var(--sa-sage); }
+body[data-fe-theme="sanctuary"] .fe-events-cal-chip.is-online { background: var(--sa-clay-wash); border-left-color: var(--sa-clay); }
+body[data-fe-theme="sanctuary"] .fe-events-cal-list-day { color: var(--sa-clay); }
+body[data-fe-theme="sanctuary"] .fe-events-tl::before,
+body[data-fe-theme="sanctuary"] .fe-events-tl-row--left .fe-events-tl-card::after,
+body[data-fe-theme="sanctuary"] .fe-events-tl-row--right .fe-events-tl-card::after { background: var(--sa-line); }
+body[data-fe-theme="sanctuary"] .fe-events-tl-card { background: var(--sa-card); border-color: var(--sa-line); border-radius: var(--sa-radius); }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-events-cal,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-events-tl-card { background: var(--sa-card); border-color: var(--sa-line); }
+
+/* Announcements: cards hold full text, so they keep a reading width. */
+body[data-fe-theme="sanctuary"] .fe-announcements-stack { max-width: 900px; margin-left: auto; margin-right: auto; gap: 24px; }
+body[data-fe-theme="sanctuary"] .fe-announcements-card { padding: 30px 34px; }
+body[data-fe-theme="sanctuary"] .fe-announcements-card-title { font-size: 1.6rem; line-height: 1.2; }
+body[data-fe-theme="sanctuary"] .fe-announcements-card-fulltext { font-size: 1rem; line-height: 1.7; max-width: 68ch; overflow-wrap: anywhere; }
+body[data-fe-theme="sanctuary"] .fe-announcements-card-fulltext li::marker { color: var(--sa-sage); }
+body[data-fe-theme="sanctuary"] .fe-announcements-card-cover { border-radius: 12px; background: var(--sa-sand); }
+/* GSR summary: already a printed sheet; set it on the theme's paper. */
+body[data-fe-theme="sanctuary"] .fe-announcements-gsr-paper {
+  background: var(--sa-card); color: var(--sa-ink); border-radius: 6px;
+  box-shadow: var(--sa-shadow-lg); border: 1px solid var(--sa-line);
+  font-family: var(--sa-read);
+}
+body[data-fe-theme="sanctuary"] .fe-announcements-gsr-paper-head { border-bottom-color: var(--sa-line); }
+body[data-fe-theme="sanctuary"] .fe-announcements-gsr-paper-head h2,
+body[data-fe-theme="sanctuary"] .fe-announcements-gsr-title { font-family: var(--fe-font-heading); font-weight: 500; }
+body[data-fe-theme="sanctuary"] .fe-announcements-gsr-paper-head p,
+body[data-fe-theme="sanctuary"] .fe-announcements-gsr-summary { color: var(--sa-ink-soft); }
+body[data-fe-theme="sanctuary"] .fe-announcements-gsr-item::marker { color: var(--sa-clay); font-family: var(--fe-font-heading); }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-announcements-gsr-paper { background: var(--sa-card); color: var(--sa-ink); }
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-announcements-gsr-summary,
+html[data-theme="dark"] body[data-fe-theme="sanctuary"] .fe-announcements-gsr-paper-head p { color: var(--sa-ink-soft); }
+

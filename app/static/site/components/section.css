@@ -1,0 +1,42 @@
+/* Section, and the fancy background every layout element can have
+   (builder/elements/_background.*): layout only, as Breakdance's
+   default.css and fancy-background.css. Looks come from each element's
+   settings. */
+
+.hw-section { position: relative; display: block; width: 100%; padding: 0; background-position: center center; background-size: cover; }
+.hw-section > .hw-section__inner {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+  width: 100%; max-width: var(--hw-section-width, var(--hw-container, 1120px)); margin: 0 auto; background-size: cover;
+  padding: var(--hw-section-vertical-padding, var(--hw-section-py, 100px)) var(--hw-section-horizontal-padding, var(--hw-section-px, 20px));
+}
+
+/* Shape dividers */
+.hw-shape-divider { position: absolute; overflow: hidden; inset: 0; pointer-events: none; }
+.hw-shape-divider__shape svg { position: absolute; width: 100%; height: 320px; left: 0; right: 0; top: 0; }
+
+/* Fancy background: video, slideshow, overlay */
+.hw-bg-video { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background-size: cover; background-position: center; }
+.hw-bg-video__youtube, .hw-bg-video__vimeo {
+  aspect-ratio: 16 / 9; pointer-events: none; position: absolute; min-width: 100%; min-height: 100%;
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+}
+.hw-bg-video video, .hw-bg-video iframe { pointer-events: none; width: 100%; height: 100%; max-width: none; left: 0; top: 0; position: relative; border: 0; }
+.hw-bg-video > video { object-fit: cover; object-position: center center; }
+.hw-bg-overlay { position: absolute; inset: 0; }
+.hw-bg-slideshow { overflow: hidden; position: absolute; inset: 0; z-index: auto; padding: 0; }
+.hw-bg-slideshow__track { position: relative; height: 100%; z-index: 0; }
+.hw-bg-slideshow__slide { position: absolute; inset: 0; overflow: hidden; }
+.hw-bg-slideshow__item { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.hw-bg-slideshow--fade .hw-bg-slideshow__slide { opacity: 0; transition: opacity var(--hw-bg-speed, 300ms) ease; }
+.hw-bg-slideshow--fade .hw-bg-slideshow__slide.is-active { opacity: 1; }
+.hw-bg-slideshow--slide .hw-bg-slideshow__slide { transform: translateX(100%); transition: transform var(--hw-bg-speed, 300ms) ease; }
+.hw-bg-slideshow--slide.hw-bg-slideshow--vertical .hw-bg-slideshow__slide { transform: translateY(100%); }
+.hw-bg-slideshow--slide .hw-bg-slideshow__slide.is-leaving { transform: translateX(-100%); }
+.hw-bg-slideshow--slide.hw-bg-slideshow--vertical .hw-bg-slideshow__slide.is-leaving { transform: translateY(-100%); }
+.hw-bg-slideshow--slide .hw-bg-slideshow__slide.is-active { transform: none; }
+.hw-bg-slideshow .hw-bg-slideshow__slide.is-instant { transition: none; }
+
+[data-hw-lazy-bg="waiting"] { background-image: none !important; }
+
+@keyframes hw-bg-gradient-x { 0% { background-position: 0 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+@keyframes hw-bg-gradient-y { 0% { background-position: 60% 0; } 50% { background-position: 40% 100%; } 100% { background-position: 60% 0; } }

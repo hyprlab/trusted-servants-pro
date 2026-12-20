@@ -27,9 +27,10 @@ Three concerns:
 Privacy: no IP, UA, or country code is persisted by this module.
 Region detection runs per-request from request headers, never stored.
 """
-from datetime import datetime
+
 import json
 import uuid
+from datetime import datetime
 
 # ──────────────────────────────────────────────────────────────────────
 # Region inference
@@ -37,25 +38,72 @@ import uuid
 
 # ISO-3166-1 alpha-2 country codes that fall under GDPR / UK GDPR.
 # Source: EU member states + EEA (Iceland, Liechtenstein, Norway) + UK.
-_GDPR_COUNTRIES = frozenset({
-    "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR",
-    "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL",
-    "PL", "PT", "RO", "SK", "SI", "ES", "SE",
-    # EEA
-    "IS", "LI", "NO",
-    # UK (post-Brexit UK GDPR is functionally equivalent)
-    "GB",
-})
+_GDPR_COUNTRIES = frozenset(
+    {
+        "AT",
+        "BE",
+        "BG",
+        "HR",
+        "CY",
+        "CZ",
+        "DK",
+        "EE",
+        "FI",
+        "FR",
+        "DE",
+        "GR",
+        "HU",
+        "IE",
+        "IT",
+        "LV",
+        "LT",
+        "LU",
+        "MT",
+        "NL",
+        "PL",
+        "PT",
+        "RO",
+        "SK",
+        "SI",
+        "ES",
+        "SE",
+        # EEA
+        "IS",
+        "LI",
+        "NO",
+        # UK (post-Brexit UK GDPR is functionally equivalent)
+        "GB",
+    }
+)
 
 # Language tags that signal an EU/UK locale even when no country header
 # is present. Conservative — overlapping languages spoken outside the
 # EU (e.g. English, French, Spanish, Portuguese, German) require the
 # country header to escalate. The list below is languages that are
 # *near-exclusively* spoken in GDPR countries.
-_GDPR_LANGUAGES = frozenset({
-    "bg", "cs", "da", "et", "fi", "el", "hr", "hu", "is", "lv",
-    "lt", "mt", "nl", "no", "pl", "ro", "sk", "sl", "sv",
-})
+_GDPR_LANGUAGES = frozenset(
+    {
+        "bg",
+        "cs",
+        "da",
+        "et",
+        "fi",
+        "el",
+        "hr",
+        "hu",
+        "is",
+        "lv",
+        "lt",
+        "mt",
+        "nl",
+        "no",
+        "pl",
+        "ro",
+        "sk",
+        "sl",
+        "sv",
+    }
+)
 
 # California, where CCPA / CPRA applies. (Country-level we treat US as
 # "consent" since the strictest US state requirements de facto apply
@@ -78,11 +126,13 @@ def _country_from_headers(headers):
     in Flask's request.headers (Werkzeug EnvironHeaders), but be
     explicit anyway. Order matters: Cloudflare wins because it's the
     most common CDN this app ships behind."""
-    for name in ("CF-IPCountry",        # Cloudflare
-                 "X-Country-Code",      # Generic / Fastly default
-                 "X-Geo-Country",       # Some proxies
-                 "X-Vercel-IP-Country", # Vercel
-                 "Fastly-Geo-Country"): # Fastly explicit
+    for name in (
+        "CF-IPCountry",  # Cloudflare
+        "X-Country-Code",  # Generic / Fastly default
+        "X-Geo-Country",  # Some proxies
+        "X-Vercel-IP-Country",  # Vercel
+        "Fastly-Geo-Country",
+    ):  # Fastly explicit
         v = (headers.get(name) or "").strip().upper()
         if v and len(v) <= 3 and v != "XX":
             return v
@@ -158,7 +208,7 @@ REGION_PRESETS = {
         "label": "CCPA (California)",
         "description": (
             "Opt-in with a clear reject path. Mirrors CCPA/CPRA's \"Do Not Sell "
-            "or Share My Personal Information\" expectations: visitors can use "
+            'or Share My Personal Information" expectations: visitors can use '
             "the site freely either way, and rejecting is one click."
         ),
         "settings": {
@@ -210,6 +260,7 @@ def get_preset(key):
 # Starter privacy policy templates
 # ──────────────────────────────────────────────────────────────────────
 
+
 def _block(t, **data):
     """Build one block in the schema the page editor + _blocks.html
     macros expect: ``{id, type, data}``. Each id is a fresh uuid so
@@ -245,6 +296,7 @@ def _build_policy_blocks(intro_paragraphs, sections):
 # Admins can rename the page after generation — slug_seed is just a
 # starting point.
 
+
 def _policy_gdpr(site_name):
     name = site_name or "this site"
     blocks = _build_policy_blocks(
@@ -258,63 +310,84 @@ def _policy_gdpr(site_name):
             "(in **bold italics**) with details specific to your operation._",
         ],
         sections=[
-            ("Who we are", [
-                f"{name} is operated by ***[Your organisation name]***, "
-                "based in ***[country]***. You can reach the person "
-                "responsible for data protection at ***[contact email]***.",
-            ]),
-            ("What we collect", [
-                "**Essential cookies** — a session cookie so signed-in admins "
-                "stay signed in, and a one-year `tsp_cookie_consent` cookie "
-                "remembering your choice on this banner. These are required "
-                "for the site to function and don't track you.",
-                "**Aggregate visit metrics** — when you load a public page we "
-                "record the path you viewed, a coarse browser/device family, "
-                "and a daily-rotating one-way hash of your IP + browser used "
-                "to approximate unique-visitor counts. The hash rotates at "
-                "midnight UTC so it can't be linked back to you across days. "
-                "We don't store your IP address or User-Agent string.",
-                "**Form submissions** — when you submit a contact form, "
-                "story, or similar, we store what you typed plus your IP "
-                "and browser at submission time for abuse protection. "
-                "We retain submissions for ***[retention period — typically "
-                "12 months]*** unless you ask us to delete them sooner.",
-            ]),
-            ("Why we collect it", [
-                "We collect the above on the basis of **legitimate interest** "
-                "(operating the site and protecting it from abuse) and, where "
-                "you've consented via the cookie banner, your **explicit "
-                "consent**. You can withdraw consent at any time by clearing "
-                "the `tsp_cookie_consent` cookie in your browser.",
-            ]),
-            ("Your rights", [
-                "Under GDPR you have the right to: access the personal data "
-                "we hold about you; request correction or deletion; object "
-                "to processing; restrict processing; and request portability. "
-                "You also have the right to lodge a complaint with your "
-                "national supervisory authority.",
-                "To exercise any of these rights, email ***[contact email]***. "
-                "We'll respond within 30 days.",
-            ]),
-            ("Who we share it with", [
-                "We don't sell your data. We share it only with: our hosting "
-                "provider (***[provider name]***), and any sub-processor "
-                "you can see listed at ***[sub-processor URL or N/A]***. "
-                "All sub-processors are bound by GDPR-equivalent contracts.",
-            ]),
-            ("Cookies in detail", [
-                "| Cookie | Purpose | Lifetime |",
-                "|---|---|---|",
-                "| `session` | Keeps signed-in admins signed in | Session |",
-                "| `tsp_cookie_consent` | Remembers your choice on this banner | 1 year |",
-                "| ***[any analytics cookie if you add one]*** | ***[purpose]*** | ***[lifetime]*** |",
-            ]),
-            ("Changes to this policy", [
-                "We'll update the date at the top whenever the policy "
-                "changes. Material changes (new categories of data, new "
-                "sub-processors) will re-prompt the banner so you can "
-                "review your choice.",
-            ]),
+            (
+                "Who we are",
+                [
+                    f"{name} is operated by ***[Your organisation name]***, "
+                    "based in ***[country]***. You can reach the person "
+                    "responsible for data protection at ***[contact email]***.",
+                ],
+            ),
+            (
+                "What we collect",
+                [
+                    "**Essential cookies** — a session cookie so signed-in admins "
+                    "stay signed in, and a one-year `tsp_cookie_consent` cookie "
+                    "remembering your choice on this banner. These are required "
+                    "for the site to function and don't track you.",
+                    "**Aggregate visit metrics** — when you load a public page we "
+                    "record the path you viewed, a coarse browser/device family, "
+                    "and a daily-rotating one-way hash of your IP + browser used "
+                    "to approximate unique-visitor counts. The hash rotates at "
+                    "midnight UTC so it can't be linked back to you across days. "
+                    "We don't store your IP address or User-Agent string.",
+                    "**Form submissions** — when you submit a contact form, "
+                    "story, or similar, we store what you typed plus your IP "
+                    "and browser at submission time for abuse protection. "
+                    "We retain submissions for ***[retention period — typically "
+                    "12 months]*** unless you ask us to delete them sooner.",
+                ],
+            ),
+            (
+                "Why we collect it",
+                [
+                    "We collect the above on the basis of **legitimate interest** "
+                    "(operating the site and protecting it from abuse) and, where "
+                    "you've consented via the cookie banner, your **explicit "
+                    "consent**. You can withdraw consent at any time by clearing "
+                    "the `tsp_cookie_consent` cookie in your browser.",
+                ],
+            ),
+            (
+                "Your rights",
+                [
+                    "Under GDPR you have the right to: access the personal data "
+                    "we hold about you; request correction or deletion; object "
+                    "to processing; restrict processing; and request portability. "
+                    "You also have the right to lodge a complaint with your "
+                    "national supervisory authority.",
+                    "To exercise any of these rights, email ***[contact email]***. "
+                    "We'll respond within 30 days.",
+                ],
+            ),
+            (
+                "Who we share it with",
+                [
+                    "We don't sell your data. We share it only with: our hosting "
+                    "provider (***[provider name]***), and any sub-processor "
+                    "you can see listed at ***[sub-processor URL or N/A]***. "
+                    "All sub-processors are bound by GDPR-equivalent contracts.",
+                ],
+            ),
+            (
+                "Cookies in detail",
+                [
+                    "| Cookie | Purpose | Lifetime |",
+                    "|---|---|---|",
+                    "| `session` | Keeps signed-in admins signed in | Session |",
+                    "| `tsp_cookie_consent` | Remembers your choice on this banner | 1 year |",
+                    "| ***[any analytics cookie if you add one]*** | ***[purpose]*** | ***[lifetime]*** |",
+                ],
+            ),
+            (
+                "Changes to this policy",
+                [
+                    "We'll update the date at the top whenever the policy "
+                    "changes. Material changes (new categories of data, new "
+                    "sub-processors) will re-prompt the banner so you can "
+                    "review your choice.",
+                ],
+            ),
         ],
     )
     return "Privacy Policy", "privacy-policy", blocks
@@ -333,41 +406,56 @@ def _policy_ccpa(site_name):
             "details specific to your operation._",
         ],
         sections=[
-            ("Categories of information we collect", [
-                "**Identifiers** — when you submit a form, your name, email, "
-                "and any other fields you fill in. Plus the IP address you "
-                "submitted from (for abuse protection only — never sold).",
-                "**Internet activity** — coarse aggregate visit metrics "
-                "(pages viewed, browser family, device class). Tied only to "
-                "a daily-rotating one-way hash that resets every midnight UTC.",
-            ]),
-            ("How we use it", [
-                "Operating the site, responding to your messages, protecting "
-                "against abuse, and understanding aggregate traffic patterns.",
-                "We **do not sell or share** your personal information for "
-                "cross-context behavioural advertising. If that ever changes "
-                "we'll update this notice and re-prompt the cookie banner.",
-            ]),
-            ("Your rights as a California resident", [
-                "You have the right to: **know** what we've collected about "
-                "you; **delete** what we've collected; **correct** "
-                "inaccurate information; and **opt out** of any sale or "
-                "sharing. To exercise any of these, email "
-                "***[contact email]***. We'll respond within 45 days.",
-                "You can also designate an authorised agent to act on your "
-                "behalf — we'll require proof of authorisation.",
-            ]),
-            ("Retention", [
-                "Form submissions are kept for ***[retention period — "
-                "typically 12 months]***. Aggregate metrics are kept for "
-                "***[retention period — typically 24 months]***. After that "
-                "they're permanently deleted.",
-            ]),
-            ("Changes to this notice", [
-                "We'll update the date at the top whenever this notice "
-                "changes. Material changes will re-prompt the cookie "
-                "banner so you can review your choice.",
-            ]),
+            (
+                "Categories of information we collect",
+                [
+                    "**Identifiers** — when you submit a form, your name, email, "
+                    "and any other fields you fill in. Plus the IP address you "
+                    "submitted from (for abuse protection only — never sold).",
+                    "**Internet activity** — coarse aggregate visit metrics "
+                    "(pages viewed, browser family, device class). Tied only to "
+                    "a daily-rotating one-way hash that resets every midnight UTC.",
+                ],
+            ),
+            (
+                "How we use it",
+                [
+                    "Operating the site, responding to your messages, protecting "
+                    "against abuse, and understanding aggregate traffic patterns.",
+                    "We **do not sell or share** your personal information for "
+                    "cross-context behavioural advertising. If that ever changes "
+                    "we'll update this notice and re-prompt the cookie banner.",
+                ],
+            ),
+            (
+                "Your rights as a California resident",
+                [
+                    "You have the right to: **know** what we've collected about "
+                    "you; **delete** what we've collected; **correct** "
+                    "inaccurate information; and **opt out** of any sale or "
+                    "sharing. To exercise any of these, email "
+                    "***[contact email]***. We'll respond within 45 days.",
+                    "You can also designate an authorised agent to act on your "
+                    "behalf — we'll require proof of authorisation.",
+                ],
+            ),
+            (
+                "Retention",
+                [
+                    "Form submissions are kept for ***[retention period — "
+                    "typically 12 months]***. Aggregate metrics are kept for "
+                    "***[retention period — typically 24 months]***. After that "
+                    "they're permanently deleted.",
+                ],
+            ),
+            (
+                "Changes to this notice",
+                [
+                    "We'll update the date at the top whenever this notice "
+                    "changes. Material changes will re-prompt the cookie "
+                    "banner so you can review your choice.",
+                ],
+            ),
         ],
     )
     return "Privacy Notice", "privacy-notice", blocks
@@ -377,29 +465,37 @@ def _policy_generic(site_name):
     name = site_name or "this site"
     blocks = _build_policy_blocks(
         intro_paragraphs=[
-            f"This page explains what data {name} collects when you visit "
-            "and what we do with it.",
+            f"This page explains what data {name} collects when you visit and what we do with it.",
             f"_Last updated: {datetime.utcnow().strftime('%B %Y')}. "
             "Please replace placeholder text (in **bold italics**) with "
             "details specific to your operation._",
         ],
         sections=[
-            ("What we collect", [
-                "Just what's needed to run the site: a session cookie for "
-                "signed-in administrators, your choice on the cookie "
-                "banner, and aggregate page-view counts (no IP or browser "
-                "string stored — we use a daily-rotating one-way hash).",
-                "If you submit a form, we keep what you typed plus your IP "
-                "at submission time for abuse protection.",
-            ]),
-            ("What we don't do", [
-                "We don't run third-party advertising or tracking, we don't "
-                "share your data with marketers, and we don't build "
-                "profiles on you across sessions.",
-            ]),
-            ("Contact us", [
-                "Questions about this page? Email ***[contact email]***.",
-            ]),
+            (
+                "What we collect",
+                [
+                    "Just what's needed to run the site: a session cookie for "
+                    "signed-in administrators, your choice on the cookie "
+                    "banner, and aggregate page-view counts (no IP or browser "
+                    "string stored — we use a daily-rotating one-way hash).",
+                    "If you submit a form, we keep what you typed plus your IP "
+                    "at submission time for abuse protection.",
+                ],
+            ),
+            (
+                "What we don't do",
+                [
+                    "We don't run third-party advertising or tracking, we don't "
+                    "share your data with marketers, and we don't build "
+                    "profiles on you across sessions.",
+                ],
+            ),
+            (
+                "Contact us",
+                [
+                    "Questions about this page? Email ***[contact email]***.",
+                ],
+            ),
         ],
     )
     return "Privacy Policy", "privacy-policy", blocks

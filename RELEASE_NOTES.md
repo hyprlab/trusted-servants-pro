@@ -9,7 +9,122 @@ widget.
 
 ## Unreleased
 
-## 4.0.1 — 2026-12-13 (latest)
+## 5.1.1 — 2026-12-20 (latest)
+
+Fixes:
+
+- colors after a blank one in a dynamic background's palette moved up a place on the site
+- the builder not offering back unsaved work made after a save, if it closed or crashed
+
+## 5.1.0 — 2026-12-20
+
+New features:
+
+- Particles on any page, with eight effects and their speed, size, opacity and color
+- Page settings in the builder, for a page's width, spacing and background, shown on the page as you change them
+
+Changes:
+
+- A page's Width and Background tabs move from its edit screen to Page settings
+- Undo, redo and recovery of unsaved work cover a page's settings
+- A page's background image is chosen from the File Browser
+- The builder's animated backgrounds are named dynamic backgrounds
+
+Fixes:
+
+- a draft's new background or link-preview image lost on the next draft or on Publish
+- images missing after restoring an older version of a page
+- previews without a draft's or unsaved background image
+- the old link-preview image's file deleted by previewing a page with a new one
+- a page's background image deleted when a logo using the same file was replaced
+- the dynamic background chooser previewing a Pattern tile in the wrong colors
+- Pattern tiles fully saturated on the site instead of in the colors picked
+- a Pattern tile's fourth color, background and gradient end ignoring dark mode
+
+## 5.0.0 — 2026-12-17
+
+New features:
+
+- New page builder for pages and popups, with about a hundred new elements
+- Design library of ready-made sections
+- Entrance animations, custom classes, custom CSS and display conditions on any element
+- Click a block in a page's preview to open it in the builder
+- Make the site's header and footer in the builder, starting from an exact copy of the theme's
+- Menu Builder and Header Builder elements for the header and footer: dropdown menus, a phone menu, a sticky or hide-on-scroll header
+- Make mega menus in the builder, with their links, titles, buttons, section headings, search bar and sign-in buttons, and any other element
+- Open a mega menu from the Site menu in the header's builder
+
+Changes:
+
+- Existing pages and popups open in the new builder unchanged
+- Heading, Text, Image, Button, Icon, Video and Lottie blocks become the builder's own elements of those names, and look the same
+- Container, Divider, List and FAQ blocks become the builder's elements of those names, Callout becomes Alert and Code becomes Code Block; a Style choice keeps the site's look or switches to the builder's own
+- Builder colors offer the site's design colors and a dark-mode color: same, automatic or custom
+- New default home screen icon for TS Pro admin
+- Web Frontend is titled Web Frontend Admin in the sidebar button and at the top of its pages
+- The Footer screen's row and column editor is replaced by the builder; custom footer layouts keep showing as they are and open in the builder unchanged
+- Meeting, event and announcement pages show the same floating Edit button as pages and blog posts
+- The Header screen's mega menu editor is replaced by the builder; existing mega menus open in it unchanged
+- The Header screen's preview keeps the mega menu being edited open
+- Watchtower shows one description beside its heading on every tab
+- The builder shows animations, counters, sliders, marquees and moving backgrounds as they run on the site
+
+Fixes:
+
+- Video blocks with a YouTube or Vimeo link play in an embedded player
+- Opening a Pro Tip on the meetings page no longer moves the tips in the other column
+- The Header screen's mega menu preview opens with the site's animation and keeps the links' and buttons' hover effects
+
+## 4.2.1 — 2026-12-14
+
+Fixes:
+
+- printed meeting list and contact list PDFs fetching their logo from the address a visitor's browser named
+- reading PDFs failing when the text holds an image
+
+## 4.2.0 — 2026-12-13
+
+New features:
+
+- Dynamic background style for the footer
+
+## 4.1.1 — 2026-12-13
+
+Changes:
+
+- Settings top bar with the section name and close button
+
+## 4.1.0 — 2026-12-13
+
+New features:
+
+- Custom favicon for TS Pro admin, with a reset to the default
+
+Changes:
+
+- Default sidebar logo spaced as in TS Pro Backup
+
+Fixes:
+
+- sidebar tool dock's Search tooltip cut off at the left edge
+
+## 4.0.3 — 2026-12-13
+
+Fixes:
+
+- Web Frontend menu hover invisible in light mode
+
+## 4.0.2 — 2026-12-13
+
+New features:
+
+- new installs start with a dynamic background on the sign-in screen; existing installs keep theirs
+
+Changes:
+
+- backup, import and email-sending progress cards no longer dim or blur the page behind them
+
+## 4.0.1 — 2026-12-13
 
 Changes:
 

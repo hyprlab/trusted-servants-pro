@@ -1,0 +1,11 @@
+{#- Breakdance's badge: the text in a span, in the tag chosen under Settings. Badges made before
+    keep their icon and link (content.content.icon, .icon_position, .link). -#}
+{%- set c = content.content -%}
+{%- set href = link(c.link) -%}
+{%- set tag = 'a' if href else (settings.advanced.tag if settings.advanced.tag in ['span', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'] else 'div') -%}
+{%- set has_icon = c.icon and (c.icon.svg or c.icon.url) -%}
+<{{ tag }} {{ attrs() }}{% if href %}{{ link_attrs(c.link) }}{% endif %}>
+{%- if has_icon and c.icon_position != 'after' %}{{ icon(c.icon, 'hw-badge__icon') }}{% endif -%}
+<span class="hw-badge__text">{{ rich(c.text) }}</span>
+{%- if has_icon and c.icon_position == 'after' %}{{ icon(c.icon, 'hw-badge__icon') }}{% endif -%}
+</{{ tag }}>

@@ -1,0 +1,34 @@
+{# Pro Tips accordion items, shared by the centered section (_protips.html)
+   and the Sidebar layout (sidebar.html). Two `.fe-faq-col` stacks, first
+   half left, like the FAQ block's two-column mode, so opening a tip moves
+   only the tips below it in its own column. On phones the columns stack,
+   which keeps the original order. Expects `_pt` (list_protips). #}
+{%- set _pt_items = _pt['items'] | list -%}
+{%- set _pt_split = (_pt_items | length + 1) // 2 -%}
+{%- macro _pt_item(q) -%}
+<div class="fe-faq-item fe-card-primary" data-faq-item>
+  <button type="button" class="fe-faq-summary"
+          data-faq-toggle aria-expanded="false">
+    {% if q.icon %}
+    <span class="fe-faq-summary-icon"
+          {% if q.icon_size %}style="--icon-size: {{ q.icon_size }}px;"{% endif %}
+          aria-hidden="true">
+      {{ icon(q.icon) }}
+    </span>
+    {% endif %}
+    <span class="fe-faq-summary-q">{{ q.question | safe_html }}</span>
+    <span class="fe-faq-summary-chevron" aria-hidden="true">{{ icon('chevron-down') }}</span>
+  </button>
+  <div class="fe-faq-body">
+    <div class="fe-faq-body-inner">{{ q.answer | markdown_block }}</div>
+  </div>
+</div>
+{%- endmacro -%}
+<div class="fe-faq-list fe-protips-list" data-faq-list>
+  <div class="fe-faq-col">
+    {%- for q in _pt_items[:_pt_split] %}{{ _pt_item(q) }}{% endfor -%}
+  </div>
+  <div class="fe-faq-col">
+    {%- for q in _pt_items[_pt_split:] %}{{ _pt_item(q) }}{% endfor -%}
+  </div>
+</div>

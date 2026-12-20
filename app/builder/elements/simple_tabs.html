@@ -1,0 +1,15 @@
+{% import "_tabs.html" as t with context %}
+{%- set c = content.content or {} -%}
+{%- set count = c.tabs|length -%}
+{%- set active = (c.active_tab or 1)|int(1) -%}
+{%- set active = active if (active >= 1 and active <= count) else 1 -%}
+<div {{ attrs() }} data-active="{{ active }}"{% if c.open_on_hover %} data-hover{% endif %}{% if design.tabs and design.tabs.vertical %} data-horizontal-at="{{ design.tabs.horizontal_at or 'phone_landscape' }}"{% endif %}>
+{%- if count -%}
+{{ t.tabsHtml(el.cls, c.tabs, design.tabs, false, active) }}
+<div class="hw-tabs-content-container">
+{%- for item in c.tabs %}<div tabindex="0" role="tabpanel" class="hw-tabs__panel js-panel{% if loop.index == active %} is-active{% endif %}" id="tab-panel-{{ el.cls }}-{{ loop.index }}" aria-labelledby="tab-{{ el.cls }}-{{ loop.index }}"><div class="hw-tabs__panel-content hw-prose">{{ rich(item.content) }}</div></div>{% endfor -%}
+</div>
+{%- elif ctx.builder -%}
+<div class="hw-placeholder">Add tabs in the Tabs list.</div>
+{%- endif -%}
+</div>

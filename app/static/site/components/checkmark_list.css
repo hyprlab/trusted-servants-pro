@@ -1,0 +1,12 @@
+/* Checkmark List: Breakdance's base layout and its visible default colors (default.css). */
+.hw-checkmark-list { max-width: 100%; display: flex; text-align: left; }
+.hw-checkmark-list ul { width: 100%; display: flex; flex-wrap: wrap; flex-direction: column; justify-content: center; align-items: flex-start; list-style: none; padding: 0; margin: 0; gap: 30px; }
+.hw-checkmark-list .hw-checkmark-list__horizontal { flex-direction: row; }
+.hw-checkmark-list li { display: flex; align-items: center; font-weight: 500; font-size: 0.875em; }
+.hw-checkmark-list ul .hw-checkmark-list__icon { display: flex; font-size: 20px; margin-right: 8px; }
+.hw-checkmark-list .hw-checkmark-list__icon.hw-checkmark-list__icon--bg { color: white; padding: 6px; border-radius: 2px; }
+.hw-checkmark-list ul .hw-checkmark-list__icon > .hw-ico { font-size: inherit; width: 1em; height: 1em; }
+.hw-checkmark-list .hw-checkmark-list__icon_yes { color: #0DA532FF; }
+.hw-checkmark-list .hw-checkmark-list__icon_yes.hw-checkmark-list__icon--bg { background-color: #0DA532FF; }
+.hw-checkmark-list .hw-checkmark-list__icon_no { color: #D4351EFF; }
+.hw-checkmark-list .hw-checkmark-list__icon_no.hw-checkmark-list__icon--bg { background-color: #D4351EFF; }

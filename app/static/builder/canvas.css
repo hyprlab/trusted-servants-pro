@@ -1,0 +1,51 @@
+/* Inside the builder's canvas only: outlines, the drop line, room to drop
+   into empty containers, and text being typed in place. Never on the site. */
+
+#hw-ui { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; font: 600 11px/1 system-ui, sans-serif; }
+.hwb-box { position: absolute; left: 0; top: 0; display: none; box-sizing: border-box; }
+.hwb-hover { outline: 1px dashed #4c6ef5; outline-offset: -1px; }
+.hwb-hover .hwb-label { position: absolute; left: -1px; top: calc(-18px * var(--hwb-z, 1)); padding: 3px 6px; background: #4c6ef5; color: #fff; border-radius: 3px 3px 0 0; white-space: nowrap; }
+.hwb-selected { outline: 2px solid #3b5bdb; outline-offset: -1px; }
+.hwb-bar {
+  position: absolute; left: -2px; top: calc(-24px * var(--hwb-z, 1)); display: flex; align-items: center; height: 24px; pointer-events: auto;
+  background: #3b5bdb; color: #fff; border-radius: 4px 4px 0 0; white-space: nowrap; box-shadow: 0 2px 6px rgb(0 0 0 / .18);
+}
+.hwb-selected.is-low .hwb-bar { top: auto; bottom: calc(-24px * var(--hwb-z, 1)); border-radius: 0 0 4px 4px; }
+.hwb-bar button { all: unset; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 24px; height: 24px; cursor: pointer; font-size: 11.5px; }
+.hwb-bar button:hover { background: rgb(255 255 255 / .18); }
+.hwb-bar button:first-child { border-radius: 4px 0 0 0; }
+.hwb-bar button:last-child { border-radius: 0 4px 0 0; }
+.hwb-bar svg { display: block; width: 13px; height: 13px; flex: none; }
+.hwb-bar .hwb-drag { padding: 0 8px 0 7px; cursor: grab; }
+.hwb-name { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.hwb-bar, .hwb-hover .hwb-label { transform: scale(var(--hwb-z, 1)); transform-origin: left bottom; }
+.hwb-selected.is-low .hwb-bar { transform-origin: left top; }
+.hwb-selected { outline-width: calc(2px * var(--hwb-z, 1)); }
+.hwb-hover { outline-width: calc(1px * var(--hwb-z, 1)); }
+.hwb-drop-line { position: absolute; left: 0; top: 0; display: none; background: #f59f00; border-radius: 2px; box-shadow: 0 0 0 1px #fff; }
+.hwb-drop-box { position: absolute; left: 0; top: 0; display: none; background: rgb(245 159 0 / .12); outline: 2px dashed #f59f00; outline-offset: -2px; }
+
+/* Empty containers get room to drop into, here only. */
+.hw-builder-canvas [data-hw-id]:is(.hw-section, .hw-div, .hw-column, .hw-columns, .hw-tab-panel, .hw-slide, .hw-accordion-item__body) :is(.hw-section__inner):empty,
+.hw-builder-canvas :is(.hw-div, .hw-column, .hw-slide, .hw-tab, .hw-accordion-item, .hw-content-toggle-panel):empty,
+.hw-builder-canvas .hw-section__inner:empty {
+  min-height: 80px; outline: 1px dashed rgb(120 130 150 / .55); outline-offset: -1px;
+  background: repeating-linear-gradient(-45deg, transparent 0 8px, rgb(120 130 150 / .06) 8px 16px);
+}
+.hw-builder-canvas .hw-column:empty { min-height: 120px; }
+#hw-canvas-root.is-empty { min-height: 60vh; display: grid; place-items: center; }
+#hw-canvas-root.is-empty::after {
+  content: "Drag a section here from Add, or pick one from the Design library.";
+  font: 500 15px/1.4 system-ui, sans-serif; color: #868e96; padding: 40px; border: 2px dashed #ced4da; border-radius: 14px;
+}
+.hw-ssr-pending { min-height: 60px; display: grid; place-items: center; color: #868e96; font: 500 13px system-ui, sans-serif;
+  background: repeating-linear-gradient(-45deg, transparent 0 8px, rgb(120 130 150 / .08) 8px 16px); }
+.hw-placeholder { display: grid; place-items: center; min-height: 60px; padding: 16px; color: #868e96; font: 500 13px system-ui, sans-serif;
+  border: 1px dashed #ced4da; border-radius: 6px; background: rgb(120 130 150 / .05); }
+.hw-render-error { padding: 10px; color: #c92a2a; font: 500 12px system-ui, sans-serif; border: 1px dashed #c92a2a; }
+.hw-builder-hidden { display: none !important; }
+.hwb-editing { outline: 2px solid #f59f00 !important; outline-offset: 2px; cursor: text; }
+.hw-canvas-surround { position: relative; opacity: .55; pointer-events: none; }
+.hw-canvas-surround::after { content: ""; position: absolute; inset: 0; }
+.hw-canvas-popup { position: relative !important; inset: auto !important; min-height: 100vh; display: grid !important; opacity: 1 !important; visibility: visible !important; }
+.hw-builder-canvas a, .hw-builder-canvas button { cursor: default; }

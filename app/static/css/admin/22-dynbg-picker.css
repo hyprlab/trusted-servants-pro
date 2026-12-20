@@ -1,0 +1,648 @@
+/* ── Dynamic-background admin picker ─────────────────────────────
+   Renders alongside the existing color/image bg controls anywhere
+   the admin can configure a frontend background. Each card shows a
+   live thumbnail of the actual dynbg recipe (rendered by the
+   public partial frontend/_dynbg.html) at small scale, so the
+   admin sees exactly what the visitor will see.
+
+   The picker doesn't replace the colour / image fields — it stacks
+   alongside them. A site can use a colour OR a dynbg OR both
+   (dynbg paints over the colour). */
+.fe-dynbg-picker {
+  display: grid;
+  /* `auto-fit`, not `auto-fill`: both lay out the same number of
+     tracks, but auto-fit COLLAPSES the ones with no item in them, so
+     the `1fr` share is split across the cards that actually exist and
+     the row fills its width. With auto-fill the empty tracks kept their
+     share and a short row (the picker's four current presets) trailed
+     dead space on the right. */
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--gap-md);
+  margin: 8px 0;
+}
+.fe-dynbg-picker-card {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  overflow: hidden;
+  transition: border-color 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+}
+.fe-dynbg-picker-card:hover {
+  border-color: var(--access);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-hover);
+}
+.fe-dynbg-picker-card.active {
+  border-color: var(--access);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--access) 30%, transparent);
+}
+.fe-dynbg-picker-card input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.fe-dynbg-picker-thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 80px;
+  overflow: hidden;
+  background: var(--card-soft, #f1f5f9);
+}
+.fe-dynbg-picker-md .fe-dynbg-picker-thumb { height: 110px; }
+/* Compact variant for the per-mode texture strips: small square-ish
+   tiles, name only (description moves to a title tooltip). */
+.fe-dynbg-picker-sm { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: var(--gap-sm); }
+.fe-dynbg-picker-sm .fe-dynbg-picker-thumb { height: 52px; }
+.fe-dynbg-picker-sm .fe-dynbg-picker-info { padding: 6px 8px; }
+.fe-dynbg-picker-sm .fe-dynbg-picker-name { font-size: var(--fs-2xs); }
+.fe-dynbg-picker-sm .fe-dynbg-picker-desc { display: none; }
+/* The recipe layer fills the whole tile (it's `position:absolute;
+   inset:0` from the base .fe-dynbg rule). Earlier this tile scaled
+   the layer down with a transform, which — combined with the inner
+   spans' own `inset:0` — collapsed pattern recipes (dotted-grid,
+   diagonal-lines) into a thin band at the top. Letting the layer
+   fill naturally + clipping to the tile is correct for every recipe:
+   blob/mesh/band presets read as a cropped slice (fine for a swatch),
+   patterns tile edge-to-edge. `overflow:hidden` on the thumb (set
+   above) keeps oversized blurred blobs inside the tile. */
+.fe-dynbg-picker-thumb .fe-dynbg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.fe-dynbg-picker-thumb-none {
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(45deg,
+      color-mix(in srgb, var(--text) 6%, transparent) 0 6px,
+      transparent 6px 12px);
+}
+.fe-dynbg-picker-none-icon {
+  font-size: var(--fs-2xl); color: var(--muted); font-weight: 300;
+}
+.fe-dynbg-picker-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-3xs);
+  padding: 10px 12px;
+}
+.fe-dynbg-picker-name {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+/* Heading between the picker's two grids. It sits BETWEEN them rather
+   than inside one, so that each grid sizes its own columns and a short
+   row can stretch to full width. */
+.fe-dynbg-picker-divider {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  line-height: 1.45;
+}
+/* Name + optional badge share one row. */
+.fe-dynbg-picker-name-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  flex-wrap: wrap;
+}
+/* "Classic" marker on a legacy card's name row. */
+.fe-dynbg-picker-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+  background: var(--card-soft, #f1f5f9);
+  color: var(--muted);
+  font-size: var(--fs-3xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  vertical-align: 1px;
+}
+/* A preset on its way out reads warmer than a merely-older recipe. */
+.fe-dynbg-picker-badge--retiring {
+  border-color: color-mix(in srgb, var(--warn, #b45309) 35%, transparent);
+  background: color-mix(in srgb, var(--warn, #b45309) 10%, transparent);
+  color: var(--warn, #b45309);
+}
+.fe-dynbg-picker-desc {
+  line-height: 1.35;
+}
+
+/* ── Dynamic-background trigger button ──────────────────────────
+   Drop-in form control that opens the global dynbg picker modal.
+   Renders like a row-style "what's selected" control: a small
+   thumbnail tile + the preset's display name + a chevron. When no
+   preset is selected, the thumbnail is an empty hatched tile with
+   the ∅ glyph and the name reads "Choose…". */
+.fe-dynbg-trigger-wrap { display: block; margin: 8px 0; }
+.fe-dynbg-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xl);
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  transition: border-color 120ms ease, transform 120ms ease,
+              box-shadow 120ms ease, background-color 120ms ease;
+}
+.fe-dynbg-trigger:hover {
+  border-color: var(--access);
+  background: color-mix(in srgb, var(--access) 4%, var(--card));
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-hover);
+}
+.fe-dynbg-trigger:focus-visible {
+  outline: 2px solid var(--access);
+  outline-offset: 2px;
+}
+.fe-dynbg-trigger-thumb {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 44px;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--card-soft, #f1f5f9);
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+/* Render the recipe on a chip-sized canvas blown up 5.5x, then scale it
+   back down, so blurs and gradient geometry read at their true
+   proportions instead of being squeezed into a 64x44 box.
+;
+   Centring is `translate(-50%, -50%)`, NOT negative margins: a margin
+   percentage resolves against the containing block's WIDTH on BOTH
+   axes, so `margin-top: calc(-50% / 0.18)` pulled the layer up by half
+   the chip's WIDTH over the scale — about 61px too far. The recipe
+   ended up centred ~33px ABOVE the chip, and since the chip clips its
+   overflow, every trigger thumb painted as an empty pale box. A
+   translate percentage resolves against the element's own size on each
+   axis, which is what centring actually wants. */
+.fe-dynbg-trigger-thumb .fe-dynbg {
+  width: calc(100% / 0.18);
+  height: calc(100% / 0.18);
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  transform: translate(-50%, -50%) scale(0.18);
+  transform-origin: center center;
+}
+/* The pattern preset is drawn at chip size instead: it's a tiled mask
+   that decorateThumb() already fit-scales to ~26px repeats, and the
+   5.5x-render-then-shrink trick above would reduce those to under 5px
+   — a uniform grey smear. */
+.fe-dynbg-trigger-thumb .fe-dynbg-pattern-tile {
+  transform: none;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  margin: 0;
+}
+.fe-dynbg-trigger-thumb-none {
+  font-size: var(--fs-xl);
+  color: var(--muted);
+  font-weight: 300;
+}
+.fe-dynbg-trigger-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-3xs);
+}
+.fe-dynbg-trigger-name {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fe-dynbg-trigger-status { line-height: 1.3; }
+.fe-dynbg-trigger-caret {
+  flex: 0 0 auto;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+}
+.fe-dynbg-trigger-caret .icon { width: 16px; height: 16px; }
+
+/* Inside the picker modal — give the grid more breathing room than
+   the inline picker and let the modal scroll if the catalog grows. */
+#dynbg-picker-modal .modal-body {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.dynbg-modal-blurb { margin: 0 0 16px; }
+
+/* ── Dynbg modal — live preview (above the tabs) ─────────────────
+   A real .fe-dynbg-host surface the modal restamps on every change.
+   The dynbg recipes load in the admin via css/dynbg.css, so this
+   renders the genuine effect (not a static image). Fixed aspect so
+   the modal doesn't jump as presets with different intrinsic heights
+   swap in. */
+.dynbg-modal-preview {
+  /* A fixed band BETWEEN the title bar and the scrolling .modal-body
+     (it's a direct child of .modal-panel, a flex column, so it's a
+     non-shrinking sibling — flex-shrink:0 — that the body scrolls
+     beneath). This is why no objects ever appear above it: the scroll
+     viewport literally starts below this strip. Flush to the head with
+     a divider underneath. */
+  flex-shrink: 0;
+  padding: 14px 24px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+.dynbg-modal-preview--split {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-lg);
+}
+.dynbg-modal-preview-pane { min-width: 0; }
+/* Dark pane: paint the page-bg the recipes assume in dark mode so the
+   surface reads as a real dark-theme sample, not a light card. */
+.dynbg-modal-preview-surface--dark .dynbg-modal-preview-empty { color: rgba(255, 255, 255, 0.6); }
+.dynbg-modal-preview-surface.fe-dynbg-host > .dynbg-modal-preview-mode {
+  position: absolute; right: 10px; top: 8px; z-index: 2;
+  font-size: var(--fs-3xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: rgba(15, 23, 42, 0.55); pointer-events: none;
+}
+.dynbg-modal-preview-surface--dark.fe-dynbg-host > .dynbg-modal-preview-mode {
+  color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.dynbg-modal-preview-surface {
+  position: relative;
+  width: 100%;
+  height: 150px;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--card-soft, color-mix(in srgb, var(--text) 4%, var(--card)));
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+/* After the base rule, so the dark sample keeps its dark background. */
+.dynbg-modal-preview-surface--dark {
+  background: var(--fe-color-bg, #0b1220);
+  border-color: color-mix(in srgb, #fff 12%, transparent);
+}
+.dynbg-modal-preview-empty {
+  display: flex; flex-direction: column; align-items: center; gap: var(--gap-2xs);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  z-index: 1;
+}
+.dynbg-modal-preview-empty-icon { font-size: var(--fs-2xl); font-weight: 300; line-height: 1; }
+/* When a preset is active the host carries data-has-bg; hide the empty
+   placeholder so the recipe reads cleanly. */
+.dynbg-modal-preview-surface[data-has-bg] .dynbg-modal-preview-empty { display: none; }
+/* The soft recipes blur by 60-80px, tuned for hero-sized surfaces; in
+   a 150px preview that smears the whole palette into the page bg and
+   every setting reads as "pale". Scale the blur to the box so the
+   preview is representative of the full-size render. */
+.dynbg-modal-preview-surface .fe-dynbg-aurora-blobs .fe-dynbg-blob { filter: blur(22px); }
+.dynbg-modal-preview-surface .fe-dynbg-mesh-gradient .fe-dynbg-mesh { filter: blur(26px); }
+/* `.fe-dynbg-host > *` (dynbg.css) forces content to position:
+   relative so it stacks above the recipe; the badge + mode label must
+   out-specify that to stay pinned to the surface's corners. */
+.dynbg-modal-preview-surface.fe-dynbg-host > .dynbg-modal-preview-badge {
+  position: absolute;
+  left: 10px; bottom: 10px;
+  z-index: 2;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  color: #fff;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.dynbg-modal-preview-surface[data-has-bg] .dynbg-modal-preview-badge { opacity: 1; }
+
+/* ── Dynbg modal — Options-tab nested sub-groups ─────────────────
+   The Options tab folds the texture-overlay grid + its scope/noise
+   knobs into one fieldset; these sub-groups divide them visually. */
+.dynbg-modal-subgroup {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.dynbg-modal-subgroup[hidden] { display: none; }
+
+/* Per-preset knob sliders (dot size/gap, line angle/thickness, …),
+   rebuilt by the modal handler from the active preset's spec. Each
+   row mirrors the slider layout the noise knobs use. */
+.dynbg-modal-knobs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+}
+/* A picker fieldset hidden by the per-preset capability gate. The
+   `hidden` attribute alone is overridden by the fieldset's own
+   `display:flex`-ish rules elsewhere, so force it. */
+.dynbg-modal-fieldset[hidden],
+.dynbg-modal-randomize[hidden] { display: none !important; }
+
+/* ── Dynbg modal — tabs + colour controls ───────────────────────
+   The modal is two panels (Background / Options) with a tab bar at
+   the top. These rules style that bar and the colour-input fieldset. */
+/* The tab bar's own strip. Like .dynbg-modal-preview it is a direct,
+   non-shrinking child of the flex-column .modal-panel rather than part
+   of the scrolling .modal-body, so preview + tabs stay put and only the
+   panel content beneath them moves. */
+.dynbg-modal-tabbar {
+  flex-shrink: 0;
+  padding: 12px 24px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+/* The two halves share the bar's width. Each half is a wrapper holding
+   the tab <button> and, on Background, the help chip flush after it. */
+.dynbg-modal-tabs { display: flex; }
+.dynbg-modal-tab-wrap { flex: 1 1 0; min-width: 0; gap: var(--gap-3xs); }
+.dynbg-modal-tab {
+  padding: 0; background: transparent; border: 0;
+  font: inherit; color: inherit; cursor: pointer;
+}
+.dynbg-modal-tab-wrap .heading-help { margin-right: 6px; }
+.dynbg-modal-panel { display: none; }
+.dynbg-modal-panel.is-active { display: block; }
+
+.dynbg-modal-colors {
+  display: flex; flex-direction: column;
+  gap: var(--gap-lg);
+}
+/* Each row is [label | controls] on a fixed label track, and the
+   controls are themselves a fixed-track grid, so the swatch, 🎨,
+   hex chip and Clear line up in columns down the whole list instead
+   of drifting with the label length. */
+.dynbg-modal-color-row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--gap-lg);
+}
+/* The `display:flex` above overrides the native `hidden` attribute, so
+   a per-preset gated slot (e.g. Colour 3 on the 2-colour pattern
+   presets) would still render. Re-assert the hide. */
+.dynbg-modal-color-row[hidden] { display: none !important; }
+.dynbg-modal-color-label {
+  font-weight: 600;
+  font-size: var(--fs-base);
+  white-space: nowrap;
+}
+.dynbg-modal-color-controls {
+  /* `position: relative` anchors the ∅ overlay (below) over the
+     swatch. Explicit column placement (below) keeps every item in its
+     own track even when the token chip is hidden. */
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px 32px 9.5ch minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--gap-sm);
+}
+.dynbg-modal-color-controls input[type="color"]    { grid-column: 1; width: 44px; height: 44px; box-sizing: border-box; flex: 0 0 auto; padding: 0; border: 1px solid var(--border); border-radius: var(--r-md); cursor: pointer; background: var(--card); overflow: hidden; }
+.dynbg-modal-color-controls .dt-shared-token-btn  { grid-column: 2; justify-self: center; }
+.dynbg-modal-color-controls input[type="text"]     { grid-column: 3; /* The hex field is a compact editable chip (same look as the token picker's read-only caption, which these rows opt out of via data-dt-no-caption) — type or paste a hex straight into it. Flex `order` puts it right after the 🎨 button regardless of where the picker injects its elements: swatch → 🎨 → hex → token chip → Clear. */ width: 9.5ch; padding: 3px 8px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--panel-2, var(--panel)); color: var(--text); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; text-transform: lowercase; }
+.dynbg-modal-color-controls .dt-token-chip         { grid-column: 4; justify-self: start; margin-left: 0; }
+.dynbg-modal-color-controls .dynbg-modal-color-clear { grid-column: 5; }
+/* The native swatch is a padded square inside the input, so its
+   corners poke through the rounded frame. Collapse the wrapper padding
+   and round the swatch itself so it fills the tile edge to edge. */
+.dynbg-modal-color-controls input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.dynbg-modal-color-controls input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 7px; }
+.dynbg-modal-color-controls input[type="color"]::-moz-color-swatch { border: 0; border-radius: 7px; }
+/* ∅ "unset" overlay. A native <input type=color> can never be blank,
+   so when the slot is unset we paint a neutral hatched tile + ∅ glyph
+   directly over the swatch (which is always the first, left-edge item
+   in the row). Absolutely positioned so it does NOT wrap the input —
+   the shared design-token picker injects controls right after the
+   input and those must remain normal flex siblings. */
+.dynbg-modal-color-null {
+  position: absolute;
+  top: 0; left: 0;
+  width: 44px; height: 44px;
+  box-sizing: border-box;
+  display: none;
+  place-items: center;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-xl);
+  font-weight: 300;
+  pointer-events: none;       /* clicks still reach the swatch beneath */
+  background:
+    repeating-linear-gradient(45deg,
+      color-mix(in srgb, var(--text) 7%, transparent) 0 5px,
+      var(--card) 5px 10px);
+}
+.dynbg-modal-color-null.is-shown { display: grid; }
+.dynbg-modal-color-controls input[type="text"]::placeholder { color: var(--muted); text-transform: none; }
+.dynbg-modal-color-controls input[type="text"]:focus { outline: 2px solid color-mix(in srgb, var(--access) 40%, transparent); border-color: var(--access); }
+
+/* Overlay-tab thumbnails sit on a soft brand-tinted plate so the
+   overlay's translucent texture is visible in isolation. Without
+   this, a 3% noise overlay rendered against the white modal bg is
+   essentially invisible. */
+.fe-dynbg-overlay-thumb { position: relative; overflow: hidden; }
+.fe-dynbg-overlay-thumb-plate {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--access) 18%, var(--card)),
+    color-mix(in srgb, var(--access) 6%, var(--card)));
+}
+
+/* ── Dynbg modal — extra fieldsets (scope / sliders / randomize) */
+.dynbg-modal-fieldset {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 14px 16px;
+  margin: 16px 0 0;
+  display: flex; flex-direction: column;
+  gap: var(--gap-sm);
+}
+.dynbg-modal-fieldset legend {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  padding: 0 8px;
+  color: var(--text);
+}
+
+.dynbg-modal-scope-row {
+  display: flex; flex-direction: column;
+  gap: var(--gap-sm);
+}
+.dynbg-modal-scope-opt {
+  display: flex; align-items: flex-start;
+  gap: var(--gap-md);
+  cursor: pointer;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+.dynbg-modal-scope-opt:hover { border-color: var(--access); }
+.dynbg-modal-scope-opt input[type="radio"] {
+  margin-top: 4px;
+  accent-color: var(--access);
+}
+
+.dynbg-modal-slider-row {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  gap: var(--gap-lg);
+  align-items: center;
+}
+/* `display: grid` beats the `hidden` attribute's UA rule, so the motif
+   <select> hidden while "Randomize pattern" is on needs it re-asserted
+   (same reason as .dynbg-modal-tone-field[hidden] above). */
+.dynbg-modal-slider-row[hidden] { display: none !important; }
+/* A knob that owns a randomise state: checkbox, the pinned-value
+   control it gates, and the one action button for the current state. */
+.dynbg-modal-knob-group {
+  display: flex; flex-direction: column; gap: var(--gap-xs);
+}
+.dynbg-modal-knob-group .dynbg-modal-roll-row { margin: 0 0 0 2px; }
+.dynbg-modal-slider-label {
+  font-weight: 600;
+  font-size: var(--fs-base);
+}
+.dynbg-modal-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--access);
+}
+
+.dynbg-modal-randomize {
+  display: flex; align-items: flex-start;
+  gap: var(--gap-md);
+  cursor: pointer;
+}
+.dynbg-modal-randomize input[type="checkbox"] {
+  width: 18px; height: 18px;
+  margin-top: 2px;
+  accent-color: var(--access);
+  flex-shrink: 0;
+}
+
+/* ── Per-mode columns in the dynbg modal ─────────────────────────
+   Light mode on the left, dark mode on the right, each carrying its
+   own colours / tone / texture fieldsets. The dark column is tinted
+   so the two read as distinct surfaces at a glance; collapses to a
+   single column on narrow viewports. */
+.dynbg-modal-modes {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-2xl); align-items: start;
+  margin-top: 4px;
+}
+@media (max-width: 900px) { .dynbg-modal-modes { grid-template-columns: 1fr; } }
+.dynbg-modal-mode {
+  min-width: 0;
+  padding: 12px 14px 4px;
+  border: 1px solid var(--border); border-radius: var(--r-xl);
+  background: var(--card);
+}
+.dynbg-modal-mode--dark {
+  background: color-mix(in srgb, var(--text) 5%, var(--card));
+}
+.dynbg-modal-mode-title {
+  margin: 0 0 6px; font-size: var(--fs-sm); font-weight: 700;
+  letter-spacing: 0.02em; text-transform: uppercase; color: var(--muted);
+}
+.dynbg-modal-mode .dynbg-modal-fieldset { margin-left: 0; margin-right: 0; }
+/* While "random colours" is on the slot inputs are irrelevant — the
+   whole slot block hides (JS toggles [hidden]) so the column stays
+   focused on what actually applies. */
+.dynbg-modal-mode [data-dynbg-mode-color-slots][hidden] { display: none; }
+.dynbg-modal-roll { align-self: flex-start; margin-top: 6px; display: inline-flex; align-items: center; gap: var(--gap-xs); }
+/* The action row that sits under each "Randomize on every page load"
+   toggle. Wraps so the button + its one-line explanation stay together
+   in a narrow column. */
+.dynbg-modal-roll-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm);
+  margin: 2px 0 10px 2px;
+}
+.dynbg-modal-roll-row[hidden] { display: none; }
+.dynbg-modal-roll-row .dynbg-modal-roll { margin-top: 0; }
+.dynbg-modal-roll .icon { width: 1em; height: 1em; }
+
+/* Tone sliders: Saturation + Intensity, stacked inside a mode column. */
+.dynbg-modal-tone-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--gap-lg) var(--gap-4xl);
+}
+.dynbg-modal-tone-grid--stack { grid-template-columns: 1fr; gap: var(--gap-md); }
+
+/* Enumerated knobs (pattern motif, background fill) render as a select
+   inside the same slider-row layout the numeric knobs use. */
+.dynbg-modal-select-row select {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+}
+.dynbg-modal-tone-field {
+  display: flex; flex-direction: column; gap: var(--gap-xs); min-width: 0; cursor: pointer;
+}
+/* `display: flex` above beats the `hidden` attribute's UA rule, so
+   fields gated by JS (Colour fill on non-soft presets, Gradient
+   direction when the backdrop is solid) need the hide re-asserted. */
+.dynbg-modal-tone-field[hidden] { display: none !important; }
+.dynbg-modal-tone-slider {
+  display: flex; align-items: center; gap: var(--gap-md);
+}
+.dynbg-modal-tone-slider input[type="range"] {
+  flex: 1 1 auto; min-width: 0;
+  accent-color: var(--access);
+}
+.dynbg-modal-tone-slider output {
+  flex: 0 0 auto;
+  min-width: 3ch; text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600; color: var(--text);
+}
+/* "Shade lightness" is a tone-shaped control living in the Randomize
+   fieldset (it limits what the roller produces rather than restyling a
+   picked colour), so it borrows the tone-field layout and just needs
+   the spacing the tone grid would otherwise have given it. */
+.dynbg-modal-rndlight { margin: 2px 0 2px 2px; }
+/* Helper prose in this modal lives in `chip()` tooltips, so every label
+   is `<b>Name</b>` + the info mark. The chip is inline-flex with no
+   margin of its own; give it the space the old " — " used to provide. */
+.dynbg-modal-tone-label .field-help,
+.dynbg-modal-randomize .field-help,
+.dynbg-modal-fieldset > legend .field-help { margin-left: 5px; }
+/* Roll colours leads the Colours fieldset, so it needs a gap BELOW it
+   rather than the `margin-top` the shared .dynbg-modal-roll carries. */
+.dynbg-modal-roll--lead { margin-top: 0; margin-bottom: 8px; }
+/* Shade lightness leads the fieldset next to Roll colours, so it gets
+   its breathing room below rather than the tone grid's row gap. */
+.dynbg-modal-colors > .dynbg-modal-rndlight { margin: 0 0 12px 2px; }
+/* Backdrop controls re-homed under the Background / Gradient end chips. */
+.dynbg-modal-colors-bg { flex-direction: column; gap: var(--gap-md); margin: 4px 0 2px; }
+.dynbg-modal-colors-bg[hidden] { display: none !important; }
+/* The copy of Shade lightness that isn't the live control for the
+   current randomise state: still readable, not settable here. */
+.dynbg-modal-tone-field.is-disabled { opacity: 0.45; cursor: default; }
+.dynbg-modal-tone-field.is-disabled input[type="range"] { pointer-events: none; }
+

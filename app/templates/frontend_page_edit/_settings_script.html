@@ -1,0 +1,53 @@
+{#- Page editor: the Draft / Published / Private pills. -#}
+<script>
+// Status pills under the title banner. Clicking a pill selects the
+// matching `status` radio in the page-settings form and dispatches a
+// `change` event so the shared save-bar picks up the dirty state.
+// Nothing is committed until the admin hits Save — same round-trip
+// as flipping the radio directly. The pills' visual "active" state
+// reflects the in-form choice live so the admin sees what will be
+// saved.
+(function () {
+  const wrap = document.querySelector('[data-fe-page-status-actions]');
+  if (!wrap) return;
+  const form = document.getElementById('page-edit-form');
+  if (!form) return;
+  const pills = wrap.querySelectorAll('[data-fe-page-status]');
+  // Visibility is round-tripped through a single hidden input named
+  // `status` in the page-settings fieldset (older revisions used a radio
+  // group — the pill UI is the only surface now, so the form just keeps
+  // a hidden value that the pills write into). Querying by name (no type
+  // filter) keeps this resilient if the field ever flips back to a
+  // visible control.
+  const statusInput = form.querySelector('[name="status"]');
+  if (!statusInput) return;
+
+  function syncPills(activeKey) {
+    pills.forEach(p => {
+      const isActive = p.dataset.fePageStatus === activeKey;
+      p.classList.toggle('active', isActive);
+      p.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
+  }
+
+  pills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      const next = pill.dataset.fePageStatus;
+      if (!next || statusInput.value === next) {
+        // Already on this status — re-sync pill chrome but don't dirty
+        // the form (avoids an "Unsaved changes" bar for a no-op click).
+        syncPills(next || statusInput.value);
+        return;
+      }
+      statusInput.value = next;
+      // The save-bar IIFE wires `input` + `change` listeners on every
+      // trackable form; fire both so it lights up regardless of which
+      // handler attached first. Bubbling is required since the IIFE
+      // listens at the form level, not on this input.
+      statusInput.dispatchEvent(new Event('input', { bubbles: true }));
+      statusInput.dispatchEvent(new Event('change', { bubbles: true }));
+      syncPills(next);
+    });
+  });
+})();
+</script>

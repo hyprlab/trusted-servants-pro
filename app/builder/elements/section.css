@@ -1,0 +1,86 @@
+{% import "_background" as bg %}
+{% set inner = '%%SELECTOR%% > .hw-section__inner' %}
+{# Layout #}
+{{ inner }} {
+{{ macros.simpleLayout(design.layout, breakpoint) }}
+}
+{{ bg.layoutV2(design.layout_v2, breakpoint, isBaseBreakpoint, inner) }}
+{% if empty(design.layout) and empty(design.layout_v2) %}
+{# Sections from before Breakdance's layout stretched their children. #}
+{{ inner }} {
+align-items: stretch;
+}
+{% endif %}
+
+{{ bg.fancyBackgroundCss('%%SELECTOR%%', design.background, breakpoint, design.size.height, false, false) }}
+
+{# Text Colors #}
+{% set t = design.text_colors %}
+{% if t %}
+%%SELECTOR%% *:not(.hw-btn__text) {
+color: {{ color(t.text) }};
+--hw-color-brand: {{ color(t.brand) }};
+}
+{{ bg.textColorsHeadingsLinks(t, '%%SELECTOR%%') }}
+{% endif %}
+
+{# Buttons #}
+{{ macros.atomV1ButtonButton(design.buttons.primary, '%%SELECTOR%% .hw-btn--primary', 'primary', breakpoint) }}
+{{ macros.atomV1ButtonButton(design.buttons.secondary, '%%SELECTOR%% .hw-btn--secondary', 'secondary', breakpoint) }}
+
+{# Size #}
+{% set size = design.size %}
+{% if size %}
+{{ inner }} {
+{% if size.height == 'viewport' %}
+height: 100vh;
+{% elif size.height == 'custom' %}
+height: {{ unit(size.custom_height) }};
+min-height: {{ unit(size.min_height) }};
+{% endif %}
+{% if size.width == 'full' %}
+--hw-section-width: 100%;
+{% elif size.width == 'custom' %}
+--hw-section-width: {{ unit(size.container_width) }};
+{% endif %}
+}
+{% endif %}
+
+{# Spacing #}
+{% if design.spacing %}
+{{ inner }} {
+{{ macros.spacing_complex(design.spacing.padding, 'padding') }}
+}
+%%SELECTOR%% {
+margin-top: {{ unit(design.spacing.margin_top) }};
+margin-bottom: {{ unit(design.spacing.margin_bottom) }};
+}
+{% endif %}
+
+{# Borders #}
+%%SELECTOR%% {
+{{ macros.borders(design.borders) }}
+}
+
+{# Shape Dividers #}
+{% for divider in design.dividers.shape_dividers_section.dividers %}
+{% set shape = '%%SELECTOR%% > .hw-shape-divider--' ~ loop.index ~ ' .hw-shape-divider__shape' %}
+{{ shape }} svg {
+color: {{ color(divider.color) or '#000000' }};
+width: {{ unit(divider.width, '%') }};
+height: {{ unit(divider.height) }};
+{% if divider.position == 'bottom' %}
+bottom: 0;
+top: auto;
+transform: scaleY(1){{ ' scaleX(-1)' if divider.flip_horizontally == 'yes' else '' }};
+{% else %}
+transform: scaleY(-1){{ ' scaleX(-1)' if divider.flip_horizontally == 'yes' else '' }};
+{% endif %}
+{% if divider.bring_to_front %}
+z-index: 1;
+{% endif %}
+}
+{{ shape }} path, {{ shape }} rect, {{ shape }} ellipse, {{ shape }} polyline, {{ shape }} polygon {
+color: {{ color(divider.color) or '#000000' }};
+}
+{% endfor %}

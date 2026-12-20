@@ -1,0 +1,4 @@
+{#- Breakdance's text: the text in the tag chosen under Settings > Advanced. In TS Pro the site
+    theme styles it as it styled the Text block: prose on a page, a paragraph block in a popup. -#}
+{%- set tag = settings.advanced.tag if settings.advanced.tag in ['div', 'span', 'p', 'figcaption', 'blockquote', 'address', 'small'] else 'div' -%}
+<{{ tag }} {{ attrs('block block-paragraph' if ctx.surface == 'popup' else 'fe-pp-prose') }}>{{ rich(content.content.text) }}</{{ tag }}>

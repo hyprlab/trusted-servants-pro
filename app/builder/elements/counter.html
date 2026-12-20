@@ -1,0 +1,16 @@
+{%- set c = content.counter or {} -%}
+{%- set ntag = (c.html_tags and c.html_tags.number) or 'p' -%}
+{%- set ttag = (c.html_tags and c.html_tags.title) or 'div' -%}
+{%- set endv = c.end if (c.end is number or c.end) else 100 -%}
+<div {{ attrs() }} data-start="{{ c.start if (c.start is number or c.start) else 0 }}" data-end="{{ endv }}" data-duration="{{ c.duration or '2000ms' }}"{% if c.ease_count %} data-ease=""{% endif %}{% if c.format_number %} data-separator="{{ c.separator or 'none' }}"{% endif %}>
+<div class="hw-simple-counter__wrapper">
+<{{ ntag }} class="hw-simple-counter__number hw-h6">
+<span class="hw-simple-counter__prefix">{{ c.prefix }}</span>
+<span class="hw-simple-counter__digit">{{ endv }}</span>
+<span class="hw-simple-counter__suffix">{{ c.suffix }}</span>
+</{{ ntag }}>
+{%- if c.title %}
+<{{ ttag }} class="hw-simple-counter__title" data-hw-edit="content.counter.title">{{ c.title }}</{{ ttag }}>
+{%- endif %}
+</div>
+</div>

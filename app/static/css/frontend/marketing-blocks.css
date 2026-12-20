@@ -1,0 +1,370 @@
+/* ============================================================
+   MARKETING BLOCK SECTIONS
+   Used by the block-driven custom-layout renderer.
+   ============================================================ */
+.fe-features { background: #fff; }
+.fe-features-grid {
+  display: grid; gap: 28px; margin-top: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+.fe-feature-card {
+  display: flex; flex-direction: column;
+  padding: 28px 24px; border-radius: 18px;
+  background: var(--fe-color-card-secondary-bg, var(--fe-panel-soft));
+  border: var(--fe-card-secondary-border-width, 1px) solid var(--fe-color-card-secondary-border, var(--fe-border));
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+.fe-feature-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--fe-color-card-secondary-hover-border,
+                    var(--fe-accent, var(--fe-border)));
+  box-shadow: 0 10px 32px rgba(15,23,42,0.08);
+}
+/* Per-card CTA. Cards are always <article> now (the public template
+   doesn't wrap them in <a> any more) so the title + body never pick up
+   the global ``.fe-page a:hover`` underline. The link, when set, sits
+   inside the card as a real button using one of the two design-system
+   styles (Primary = ``.fe-btn-primary``, Secondary = ``.fe-btn-ghost``).
+   ``margin-top: auto`` on the actions row keeps the CTA aligned across
+   cards even when bodies differ in length. */
+.fe-feature-card-actions {
+  margin-top: auto; padding-top: 16px;
+  display: flex; flex-wrap: wrap; gap: 10px;
+}
+.fe-feature-card-cta { align-self: flex-start; }
+.fe-feature-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: 10px;
+  background: rgba(81, 100, 255, 0.12); color: var(--fe-accent);
+  margin-bottom: 14px;
+}
+.fe-feature-icon .icon { width: 22px; height: 22px; }
+.fe-feature-card h3 { font-family: var(--fe-font-heading); font-weight: 700;
+  font-size: 1.375rem; margin: 0 0 8px; }
+.fe-feature-card p { color: var(--fe-ink-muted); line-height: 1.55; }
+.fe-feature-body { color: var(--fe-ink-muted); line-height: 1.55; }
+.fe-feature-body > :first-child { margin-top: 0; }
+.fe-feature-body > :last-child { margin-bottom: 0; }
+.fe-feature-body p { margin: 0 0 0.6em; }
+.fe-feature-body ul, .fe-feature-body ol { margin: 0 0 0.6em 1.2em; padding: 0; }
+.fe-feature-body li { margin: 0.15em 0; }
+.fe-feature-body strong { color: var(--fe-ink); }
+html[data-theme="dark"] .fe-feature-body { color: #94a3b8; }
+html[data-theme="dark"] .fe-feature-body strong { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-features { background: #0b1026; }
+html[data-theme="dark"] .fe-feature-card {
+  background: var(--fe-color-card-secondary-bg-dark, #131a33);
+  border-color: var(--fe-color-card-secondary-border-dark, transparent);
+  color: var(--fe-text-dark-active, #e2e8f0);
+}
+html[data-theme="dark"] .fe-feature-card p { color: #94a3b8; }
+html[data-theme="dark"] .fe-feature-icon { background: rgba(81,100,255,0.18); color: #7aa3ff; }
+
+.fe-cta-block {
+  background: linear-gradient(135deg, #0a3eb5 0%, #1153e7 60%, #2e6bff 100%);
+  color: #fff; text-align: center;
+}
+.fe-cta-inner { max-width: 720px; margin: 0 auto; padding: 64px 0; }
+.fe-cta-block h2 {
+  font-family: var(--fe-font-heading); font-weight: 800;
+  font-size: clamp(2rem, 5vw, 3.25rem); margin: 0 0 16px; color: #fff;
+}
+.fe-cta-block p { font-size: 1.125rem; line-height: 1.55; margin: 0 0 28px;
+  color: rgba(255,255,255,0.86); }
+.fe-cta-actions { display: inline-flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.fe-cta-block .fe-btn-primary { background: #fff; color: #0a3eb5; }
+.fe-cta-block .fe-btn-primary:hover { background: #f1f5f9; color: #0a3eb5; }
+.fe-cta-block .fe-btn-ghost { color: #fff; border-color: rgba(255,255,255,0.6); }
+.fe-cta-block .fe-btn-ghost:hover { background: rgba(255,255,255,0.12); border-color: #fff; }
+
+.fe-stats-block { background: var(--fe-panel-soft); padding: 56px 0; }
+.fe-stats-grid {
+  display: grid; gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  text-align: center;
+}
+.fe-stat-num {
+  font-family: var(--fe-font-heading); font-weight: 800;
+  font-size: clamp(2.4rem, 5vw, 3.5rem); line-height: 1; color: var(--fe-ink);
+  letter-spacing: -0.02em;
+}
+.fe-stat-lbl { margin-top: 8px; color: var(--fe-ink-muted);
+  font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.06em; }
+html[data-theme="dark"] .fe-stats-block { background: #0b1026; }
+html[data-theme="dark"] .fe-stat-num { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-stat-lbl { color: #94a3b8; }
+
+.fe-testimonial-grid {
+  display: grid; gap: 20px; margin-top: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+.fe-testimonial {
+  background: var(--fe-panel-soft); border-radius: 14px;
+  padding: 28px 26px; margin: 0; border: 1px solid var(--fe-border);
+}
+.fe-testimonial p {
+  font-family: var(--fe-font-heading); font-style: italic;
+  font-size: 1.125rem; line-height: 1.55; color: var(--fe-ink);
+  margin: 0 0 14px;
+}
+.fe-testimonial cite { font-style: normal; font-size: 0.85rem;
+  color: var(--fe-ink-muted); }
+html[data-theme="dark"] .fe-testimonial { background: #131a33; border-color: transparent; }
+html[data-theme="dark"] .fe-testimonial p { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-testimonial cite { color: #94a3b8; }
+
+.fe-faq-list { display: flex; flex-direction: column; gap: 8px;
+  max-width: 760px; margin: 24px auto 0; }
+
+/* Full-width variant — page-builder knob `width_mode=full`. Drops the
+   760px column cap so the accordion bleeds to the parent container's
+   edge. Pairs naturally with the 2-column layout below; on a 1-column
+   FAQ inside a wide page it produces a single very-wide column. */
+.fe-faq-w-full .fe-faq-list { max-width: none; }
+
+/* Bare FAQ — page-builder rendering inside a container drops the
+   `.fe-section` + `.fe-container` chrome. The accordion fills the
+   parent container edge-to-edge and lets the container own width +
+   horizontal padding. Section-head margin still reads as a top
+   separator without inheriting the 80-px section padding. */
+.fe-faq--bare { padding: 0; }
+/* Keep the default top/bottom margins on the inner blocks so vertical
+   rhythm survives; only zero out horizontal margins (auto-centering
+   was previously clamping width). The parent container's padding
+   handles any left/right gutter. */
+.fe-faq--bare .fe-faq-list { max-width: none; margin-left: 0; margin-right: 0; }
+.fe-faq--bare .fe-section-head { margin-left: 0; margin-right: 0; max-width: none; }
+/* Self-padding floor — when the parent container has no horizontal
+   padding (common on full-bleed page-builder layouts), the bare FAQ
+   would otherwise sit flush against the viewport. Apply the site-wide
+   container padding tokens (Site → Design → Layout) at every width so
+   the accordion always has a visible gutter, separate from whatever
+   the parent container provides. Doesn't affect any parent background
+   — only the FAQ's own inner content is inset. */
+.fe-faq--bare {
+  padding-left: var(--fe-container-pad-desktop, 5vw);
+  padding-right: var(--fe-container-pad-desktop, 5vw);
+}
+@media (max-width: 768px) {
+  .fe-faq--bare {
+    padding-left: var(--fe-container-pad-mobile, 5vw);
+    padding-right: var(--fe-container-pad-mobile, 5vw);
+  }
+  /* Same mobile floor for the homepage Meetings + Events blocks.
+     Their inner `.fe-container` wrapper was dropped so the page-
+     builder container could control width + gutter — fine on
+     desktop where the admin sets a sensible padding, but the
+     homepage's full-bleed containers explicitly carry `0 0 0 0`
+     mobile padding so the blocks render flush. Self-padding on
+     mobile keeps the cards inset without forcing the parent's
+     edge-to-edge desktop layout to also gain a gutter. */
+  .fe-meetings,
+  .fe-events {
+    padding-left: var(--fe-container-pad-mobile, 5vw);
+    padding-right: var(--fe-container-pad-mobile, 5vw);
+  }
+}
+
+/* 2-column variant — page-builder knob `columns=2`. The template
+   renders two `.fe-faq-col` flex stacks (left + right) so each
+   column is its own independent stacking context. This is critical:
+   if both columns shared a CSS Grid row, items in the same row would
+   share that row's height — and the 56px stagger on the right
+   column's first item would inflate row 1, leaving a phantom gap
+   below the first left-column item. Separate stacks mean the right
+   column's heights cannot influence the left's.
+
+   The OUTER container is a flex row (not a grid) so we can use
+   `align-items: flex-start` to keep each column sized to its own
+   content rather than stretched to match its peer. Grid's default
+   `align-items: normal` resolves to `stretch` for auto-sized
+   tracks, which would stretch the shorter (right) column to the
+   row height and leave empty space below its last card — making
+   the cards visually appear to sit in the middle of the column.
+   Flex's `align-items: flex-start` keeps each column hugging its
+   content so cards always sit at the top of their column. */
+.fe-faq-cols-2 .fe-faq-list {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 1080px;
+}
+.fe-faq-w-full.fe-faq-cols-2 .fe-faq-list { max-width: none; }
+.fe-faq-cols-2 .fe-faq-col {
+  flex: 1 1 0;
+  display: flex; flex-direction: column;
+  justify-content: flex-start;
+  gap: 8px; min-width: 0;
+}
+
+/* Both columns sit flush against the top — the right column's
+   first card aligns with the left column's first card. The
+   `.fe-faq-col2-start` class is still emitted by the template
+   (in case a future stagger variant wants to hook onto it) but
+   carries no positioning rule by default. */
+.fe-faq-cols-2 .fe-faq-col2-start { margin-top: 0; }
+
+@media (max-width: 720px) {
+  /* Drop back to a single-column stack on phones. The flex row
+     wraps so the two columns flow vertically. */
+  .fe-faq-cols-2 .fe-faq-list {
+    flex-direction: column;
+    max-width: 760px;
+  }
+  .fe-faq-cols-2 .fe-faq-col { flex: 1 1 auto; }
+}
+.fe-faq-item {
+  background: var(--fe-color-card-secondary-bg, var(--fe-panel-soft));
+  border-radius: 12px;
+  padding: 0;
+  border: var(--fe-card-secondary-border-width, 1px) solid var(--fe-color-card-secondary-border, var(--fe-border));
+  overflow: hidden;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+.fe-faq-item:hover { border-color: var(--fe-accent, var(--fe-border)); }
+.fe-faq-item.is-open {
+  border-color: var(--fe-accent, var(--fe-border));
+  box-shadow: 0 6px 22px rgba(15,23,42,0.06);
+}
+.fe-faq-summary {
+  width: 100%; display: flex; align-items: center; gap: 14px;
+  padding: 18px 22px; background: transparent; border: 0;
+  font: inherit; font-weight: 600; font-size: 1rem; color: var(--fe-ink);
+  text-align: left; cursor: pointer;
+}
+.fe-faq-summary:focus-visible {
+  outline: 2px solid var(--fe-accent, currentColor); outline-offset: -3px;
+  border-radius: 12px;
+}
+.fe-faq-summary-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  --icon-size: 20px;
+  width: calc(var(--icon-size) + 16px); height: calc(var(--icon-size) + 16px);
+  flex: 0 0 auto;
+  border-radius: 8px;
+  background: rgba(81, 100, 255, 0.12); color: var(--fe-accent);
+}
+.fe-faq-summary-icon .icon { width: var(--icon-size); height: var(--icon-size); }
+.fe-faq-summary-q { flex: 1 1 auto; min-width: 0; }
+.fe-faq-summary-chevron {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 auto; color: var(--fe-ink-muted);
+  transition: transform 220ms ease, color 200ms ease;
+}
+.fe-faq-summary-chevron .icon { width: 18px; height: 18px; }
+.fe-faq-item.is-open .fe-faq-summary-chevron {
+  transform: rotate(180deg); color: var(--fe-accent);
+}
+/* Animated body — `display: grid` + `grid-template-rows: 0fr → 1fr` is
+   the modern accordion trick: the inner element's natural height drives
+   the row, and animating the track between zero-fraction and one-fraction
+   gives a smooth height transition without measuring scrollHeight in JS. */
+.fe-faq-body {
+  display: grid; grid-template-rows: 0fr;
+  transition: grid-template-rows 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.fe-faq-item.is-open .fe-faq-body { grid-template-rows: 1fr; }
+.fe-faq-body-inner {
+  min-height: 0; overflow: hidden;
+  padding: 0 22px;
+  color: var(--fe-ink-muted); line-height: 1.6;
+}
+.fe-faq-item.is-open .fe-faq-body-inner { padding: 4px 22px 18px; }
+.fe-faq-body-inner > :first-child { margin-top: 0; }
+.fe-faq-body-inner > :last-child { margin-bottom: 0; }
+.fe-faq-body-inner p { margin: 0 0 0.6em; }
+.fe-faq-body-inner ul, .fe-faq-body-inner ol { margin: 0 0 0.6em 1.2em; padding: 0; }
+.fe-faq-body-inner li { margin: 0.15em 0; }
+.fe-faq-body-inner a { color: var(--fe-color-link, var(--fe-accent)); }
+.fe-faq-body-inner strong { color: var(--fe-ink); }
+
+html[data-theme="dark"] .fe-faq-item {
+  background: var(--fe-color-card-secondary-bg-dark, #131a33);
+  border-color: var(--fe-color-card-secondary-border-dark, transparent);
+}
+/* Pro Tips cards adopt the Primary-card recipe via the
+   `fe-card-primary` opt-in class stamped on each `.fe-faq-item` in
+   the Pro Tips templates, so the canonical `.fe-card-primary` +
+   `[data-theme="dark"] .fe-card-primary` rules near the bottom of
+   this file (plus the shared primary-card hover aggregator) drive
+   bg / border / hover lift / shadow / dark-mode swap for them too.
+   No Pro-Tips-specific overrides needed. */
+html[data-theme="dark"] .fe-faq-item:hover,
+html[data-theme="dark"] .fe-faq-item.is-open {
+  border-color: var(--fe-dm-border-hover, rgba(122, 163, 255, 0.4));
+}
+html[data-theme="dark"] .fe-faq-summary { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-faq-summary-icon { background: rgba(81,100,255,0.18); color: #7aa3ff; }
+html[data-theme="dark"] .fe-faq-body-inner { color: #94a3b8; }
+html[data-theme="dark"] .fe-faq-body-inner strong { color: var(--fe-text-dark-active, #e2e8f0); }
+
+/* ---------- Inclusion block ---------- */
+.fe-inclusion { padding: 56px 0; }
+.fe-inclusion-card {
+  max-width: 760px; margin: 0 auto;
+  background: var(--fe-color-card-secondary-bg, var(--fe-panel-soft));
+  border: var(--fe-card-secondary-border-width, 1px) solid var(--fe-color-card-secondary-border, var(--fe-border));
+  border-radius: 18px; padding: 40px 32px;
+  display: flex; flex-direction: column; gap: 18px;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+.fe-inclusion-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--fe-accent, var(--fe-border));
+  box-shadow: 0 10px 32px rgba(15,23,42,0.08);
+}
+.fe-inclusion--center .fe-inclusion-card { align-items: center; text-align: center; }
+.fe-inclusion--left   .fe-inclusion-card { align-items: flex-start; text-align: left;  }
+.fe-inclusion--right  .fe-inclusion-card { align-items: flex-end;   text-align: right; }
+.fe-inclusion-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  /* Badge auto-grows around the icon glyph: glyph + 28px of total padding.
+     Base size of 28px keeps the legacy 56×56 footprint for content without
+     a custom size set. The admin can override --icon-size inline to scale. */
+  --icon-size: 28px;
+  width: calc(var(--icon-size) + 28px);
+  height: calc(var(--icon-size) + 28px);
+  border-radius: 14px;
+  background: rgba(81, 100, 255, 0.12); color: var(--fe-accent);
+  transition: color 200ms ease, background 200ms ease;
+}
+.fe-inclusion-icon .icon { width: var(--icon-size); height: var(--icon-size); }
+.fe-inclusion-heading {
+  font-family: var(--fe-font-heading); font-weight: 800;
+  font-size: clamp(1.6rem, 3.5vw, 2.25rem); margin: 0; color: var(--fe-ink);
+  letter-spacing: -0.01em;
+}
+.fe-inclusion-body {
+  font-size: 1.05rem; line-height: 1.65; color: var(--fe-ink-muted); margin: 0;
+}
+.fe-inclusion-body p { margin: 0 0 0.8em; }
+.fe-inclusion-body p:last-child { margin-bottom: 0; }
+.fe-inclusion-body strong { color: var(--fe-ink); }
+.fe-inclusion-tags {
+  list-style: none; padding: 0; margin: 4px 0 0;
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.fe-inclusion--center .fe-inclusion-tags { justify-content: center; }
+.fe-inclusion--right  .fe-inclusion-tags { justify-content: flex-end; }
+.fe-inclusion-tag {
+  display: inline-flex; align-items: center;
+  padding: 6px 12px; border-radius: 999px;
+  background: rgba(81, 100, 255, 0.10); color: var(--fe-accent);
+  font-size: 0.875rem; font-weight: 600; letter-spacing: 0.01em;
+  border: 1px solid rgba(81, 100, 255, 0.18);
+}
+.fe-inclusion-cta { margin-top: 8px; }
+html[data-theme="dark"] .fe-inclusion-card {
+  background: var(--fe-color-card-secondary-bg-dark, #131a33);
+  border-color: var(--fe-color-card-secondary-border-dark, transparent);
+}
+html[data-theme="dark"] .fe-inclusion-heading { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-inclusion-body { color: #94a3b8; }
+html[data-theme="dark"] .fe-inclusion-body strong { color: var(--fe-text-dark-active, #e2e8f0); }
+html[data-theme="dark"] .fe-inclusion-icon { background: rgba(81,100,255,0.18); color: #7aa3ff; }
+html[data-theme="dark"] .fe-inclusion-tag {
+  background: rgba(122, 163, 255, 0.14); color: #cbd9ff;
+  border-color: rgba(122, 163, 255, 0.26);
+}
+

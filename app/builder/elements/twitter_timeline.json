@@ -1,0 +1,146 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "timeline",
+    "label": "Timeline",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "username",
+      "label": "Username",
+      "type": "text",
+      "layout": "inline",
+      "placeholder": "without @",
+      "dynamic": "string"
+     },
+     {
+      "key": "limit_tweets",
+      "label": "Limit Tweets",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "tweet_count",
+      "label": "Tweet Count",
+      "type": "number",
+      "layout": "inline",
+      "if": {
+       "path": "content.timeline.limit_tweets",
+       "op": "set"
+      },
+      "min": 1,
+      "max": 100,
+      "step": 1
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "style",
+    "label": "Style",
+    "type": "section",
+    "children": [
+     {
+      "key": "theme",
+      "label": "Theme",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "light",
+        "label": "Light"
+       },
+       {
+        "value": "dark",
+        "label": "Dark"
+       }
+      ]
+     },
+     {
+      "key": "no_background",
+      "label": "No Background",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "no_header",
+      "label": "No Header",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "no_footer",
+      "label": "No Footer",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "no_border",
+      "label": "No Border",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "no_scrollbar",
+      "label": "No Scrollbar",
+      "type": "toggle",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "min": 180,
+      "max": 2000,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "height",
+      "label": "Height",
+      "type": "unit",
+      "layout": "inline",
+      "min": 300,
+      "max": 1600,
+      "step": 1,
+      "units": [
+       "px"
+      ]
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "design": {
+   "style": {
+    "theme": "light"
+   },
+   "size": {
+    "height": "800px"
+   }
+  }
+ }
+}

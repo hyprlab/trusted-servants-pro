@@ -1,0 +1,233 @@
+{#- Settings > Your Access pane (everyone): the account's role, what it
+   can reach, and two-factor sign-in. -#}
+      {# Your Access — visible to every signed-in user. Single source
+         of truth for "what can I do here?" The matrix below is keyed
+         on current_user.role and mirrors the gates in app/models/users.py
+         (User.can_*) plus the sidebar visibility rules. Intergroup
+         deletion notes match User.can_delete_reading. #}
+      <div class="settings-pane" data-pane="your-access">
+        {% set _role = current_user.role %}
+        {% set _role_label = {
+          'admin': 'Admin',
+          'editor': 'Editor',
+          'intergroup_member': 'Intergroup Member',
+          'viewer': 'Viewer',
+        }.get(_role, _role|capitalize) %}
+        {% set _badge_cls = {
+          'admin': 'perm-badge-admin',
+          'editor': 'perm-badge-editor',
+          'intergroup_member': 'perm-badge-ig',
+          'viewer': 'perm-badge-viewer',
+        }.get(_role, 'perm-badge-viewer') %}
+        <div class="your-access-head">
+          <div>
+            <div class="u-name">Signed in as <b>{{ current_user.username }}</b></div>
+            <p class="muted small">{{ current_user.email or '' }}</p>
+          </div>
+          <span class="perm-badge {{ _badge_cls }}">{{ _role_label }}</span>
+        </div>
+
+        {# ── Two-Factor Authentication (TOTP) — personal, any role ── #}
+        {% set _mfa_pending = current_user.mfa_required and not current_user.mfa_enabled %}
+        <section class="card data-card mfa-card"
+                 data-mfa-enabled="{{ '1' if current_user.mfa_enabled else '0' }}"
+                 data-mfa-required="{{ '1' if current_user.mfa_required else '0' }}"
+                 data-begin-url="{{ url_for('main.mfa_begin') }}"
+                 data-enable-url="{{ url_for('main.mfa_enable') }}"
+                 data-disable-url="{{ url_for('main.mfa_disable') }}"
+                 data-regen-url="{{ url_for('main.mfa_regenerate_recovery') }}">
+          <div class="data-card-head">
+            {{ icon('shield') }}
+            <span>Two-Factor Authentication {% call chip('Two-Factor Authentication') %}Add a one-time code from an authenticator app (2FAS, Google
+            Authenticator, Aegis, 1Password…) on top of your password for this
+            account.{% endcall %}</span>
+            <span class="mfa-status-pill {{ 'on' if current_user.mfa_enabled else ('warn' if _mfa_pending else 'off') }}">
+              {{ 'Enabled' if current_user.mfa_enabled else ('Setup required' if _mfa_pending else 'Off') }}
+            </span>
+          </div>
+
+          {# State: OFF / setup-pending — the enrol entry point #}
+          <div class="mfa-off" {% if current_user.mfa_enabled %}hidden{% endif %}>
+            <div class="mfa-required-note" {% if not _mfa_pending %}hidden{% endif %}>
+              {{ icon('shield') }}
+              <span>Two-factor authentication has been turned on for your account.
+              {% if current_user.is_admin() %}It's required for admin accounts — set it up below.{% else %}Set it up below, or turn it off if you'd rather not use it.{% endif %}</span>
+            </div>
+            <div class="mfa-off-actions">
+              <button type="button" class="btn btn-primary mfa-begin-btn">Set up two-factor authentication</button>
+              {% if not current_user.is_admin() %}
+              <button type="button" class="btn btn-danger mfa-disable-btn mfa-off-disable" {% if not _mfa_pending %}hidden{% endif %}>Turn off two-factor</button>
+              {% endif %}
+            </div>
+
+            {# Enrolment panel, revealed after /mfa/begin returns the QR #}
+            <div class="mfa-setup" hidden>
+              <div class="mfa-setup-grid">
+                <div class="mfa-qr-wrap"><img class="mfa-qr" alt="2FA setup QR code"></div>
+                <div class="mfa-setup-steps">
+                  <p class="mfa-step"><span class="mfa-step-n">1</span>
+                    Scan this QR code in your authenticator app — in 2FAS, tap
+                    <strong>＋ → Scan QR code</strong>.</p>
+                  <p class="muted smaller mfa-manual-lead">Can't scan? Enter this key manually (Time-based, SHA-1, 6 digits):</p>
+                  <code class="mfa-secret" tabindex="0"></code>
+                  <p class="mfa-step"><span class="mfa-step-n">2</span>
+                    Enter the 6-digit code the app shows to confirm:</p>
+                  <div class="mfa-confirm-row">
+                    <input type="text" class="mfa-code-input" inputmode="numeric"
+                           autocomplete="one-time-code" maxlength="6" placeholder="123456">
+                    <button type="button" class="btn btn-primary mfa-enable-btn">Verify &amp; enable</button>
+                    <button type="button" class="btn mfa-cancel-btn">Cancel</button>
+                  </div>
+                  <p class="mfa-error" role="alert" hidden></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {# State: ON — status + manage actions #}
+          <div class="mfa-on" {% if not current_user.mfa_enabled %}hidden{% endif %}>
+            <p class="mfa-on-lead">
+              {{ icon('check') }}
+              Two-factor authentication is protecting this account. You'll be
+              asked for a code from your authenticator each time you sign in.
+            </p>
+            <div class="mfa-manage-actions">
+              <button type="button" class="btn mfa-regen-btn">Regenerate recovery codes</button>
+              {% if not current_user.is_admin() %}
+              <button type="button" class="btn btn-danger mfa-disable-btn">Disable two-factor</button>
+              {% endif %}
+            </div>
+          </div>
+
+          {# Shared re-auth gate. JS sets data-action to 'disable' or 'regen'
+             before revealing it; works from either the off or on state. #}
+          <div class="mfa-pw-confirm" hidden data-action="">
+            <label class="mfa-pw-label"><span class="mfa-pw-prompt"></span>
+              <input type="password" class="mfa-pw-input" autocomplete="current-password" placeholder="Your account password">
+            </label>
+            <div class="mfa-confirm-row">
+              <button type="button" class="btn btn-primary mfa-pw-go">Confirm</button>
+              <button type="button" class="btn mfa-pw-cancel">Cancel</button>
+            </div>
+            <p class="mfa-error" role="alert" hidden></p>
+          </div>
+
+          {# Recovery codes — shown once after enable / regenerate #}
+          <div class="mfa-recovery" hidden>
+            <div class="mfa-recovery-head">{{ icon('key') }} <strong>Save your recovery codes</strong> {% call chip() %}Each code works once if you lose access to your authenticator.
+              Store them somewhere safe — they won't be shown again.{% endcall %}</div>
+            <ul class="mfa-recovery-list"></ul>
+            <div class="mfa-recovery-actions">
+              <button type="button" class="btn mfa-recovery-copy">Copy codes</button>
+              <button type="button" class="btn btn-primary mfa-recovery-done">Done</button>
+            </div>
+          </div>
+        </section>
+
+        {# Permission matrix — comparison table across every role. The
+           Admin column is shown only to admins (non-admin viewers
+           don't need the row aimed at people who outrank them). The
+           current user's column is highlighted so "what can I do?"
+           reads at a glance, and rows where the Editor role is
+           restricted to its own uploads are flagged with a footnote
+           marker. Cell values: 'yes' / 'no' / 'partial'. #}
+        {% set _matrix_roles = (['admin'] if current_user.is_admin() else []) + ['editor', 'intergroup_member', 'viewer'] %}
+        {% set _matrix = [
+            ('View meetings, libraries, files, calendar',
+             {'admin':'yes','editor':'yes','intergroup_member':'yes','viewer':'yes'}),
+            ('Customize dashboard widgets and order',
+             {'admin':'yes','editor':'yes','intergroup_member':'yes','viewer':'yes'}),
+            ('Edit existing meetings, locations, schedules, Zoom accounts',
+             {'admin':'yes','editor':'yes','intergroup_member':'yes','viewer':'no'}),
+            ('Create new meetings or delete meetings',
+             {'admin':'yes','editor':'no','intergroup_member':'yes','viewer':'no'}),
+            ('Create new libraries / edit library settings (name, description, alert)',
+             {'admin':'yes','editor':'no','intergroup_member':'yes','viewer':'no'}),
+            ('Upload files to existing libraries',
+             {'admin':'yes','editor':'yes','intergroup_member':'yes','viewer':'no'}),
+            ('Upload, edit, delete files attached to meetings (any uploader)',
+             {'admin':'yes','editor':'yes','intergroup_member':'yes','viewer':'no'}),
+            ('Edit / rename library files (any uploader)',
+             {'admin':'yes','editor':'partial','intergroup_member':'yes','viewer':'no'}),
+            ('Delete library files (any uploader)',
+             {'admin':'yes','editor':'partial','intergroup_member':'yes','viewer':'no'}),
+            ('Bulk-edit categories / bulk-delete files',
+             {'admin':'yes','editor':'partial','intergroup_member':'yes','viewer':'no'}),
+            ('Rename files in the File Browser',
+             {'admin':'yes','editor':'partial','intergroup_member':'yes','viewer':'no'}),
+            ('Edit Intergroup-flagged libraries',
+             {'admin':'yes','editor':'no','intergroup_member':'yes','viewer':'no'}),
+            ('Create new Intergroup libraries',
+             {'admin':'yes','editor':'no','intergroup_member':'no','viewer':'no'}),
+            ('View the Intergroup Email Accounts page',
+             {'admin':'yes','editor':'no','intergroup_member':'yes','viewer':'no'}),
+            ('Edit the Intergroup Email Accounts list',
+             {'admin':'yes','editor':'no','intergroup_member':'no','viewer':'no'}),
+            ('Manage submissions for a form an admin grants your role (inbox, archive, delete, CSV export)',
+             {'admin':'yes','editor':'grant','intergroup_member':'grant','viewer':'grant'}),
+            ('Create, edit, or delete the forms themselves',
+             {'admin':'yes','editor':'no','intergroup_member':'no','viewer':'no'}),
+            ('Edit the Web Frontend (theme, header, nav, footer)',
+             {'admin':'yes','editor':'no','intergroup_member':'no','viewer':'no'}),
+            ('Manage users, modules, email, security, data',
+             {'admin':'yes','editor':'no','intergroup_member':'no','viewer':'no'}),
+        ] %}
+        {% set _badge_for = {
+          'admin': 'perm-badge-admin',
+          'editor': 'perm-badge-editor',
+          'intergroup_member': 'perm-badge-ig',
+          'viewer': 'perm-badge-viewer',
+        } %}
+
+        <div class="u-name">Permission matrix {% call chip() %}Each role's capabilities at a glance. Your row is highlighted.{% endcall %}</div>
+        <div class="access-matrix-wrap">
+          <table class="access-matrix">
+            <thead>
+              <tr>
+                <th class="access-matrix-cap">Capability</th>
+                {% for r in _matrix_roles %}
+                <th class="access-matrix-role {% if r == _role %}is-current{% endif %}">
+                  <span class="perm-badge {{ _badge_for[r] }}">{{ _role_label if r == _role else {
+                    'admin':'Admin','editor':'Editor',
+                    'intergroup_member':'Intergroup Member','viewer':'Viewer'}[r] }}</span>
+                </th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for cap, cells in _matrix %}
+              <tr>
+                <td class="access-matrix-cap">{{ cap }}</td>
+                {% for r in _matrix_roles %}
+                {% set v = cells[r] %}
+                <td class="access-matrix-cell access-cell-{{ v }} {% if r == _role %}is-current{% endif %}"
+                    aria-label="{% if v == 'yes' %}Yes{% elif v == 'partial' %}Partial — own uploads only{% elif v == 'grant' %}When an admin grants it per-form{% else %}No{% endif %}">
+                  {% if v == 'yes' %}<span class="access-mark">✓</span>
+                  {% elif v == 'partial' %}<span class="access-mark">✓</span><sup class="access-foot-mark">*</sup>
+                  {% elif v == 'grant' %}<span class="access-mark">✓</span><sup class="access-foot-mark">†</sup>
+                  {% else %}<span class="access-mark access-mark-no">—</span>{% endif %}
+                </td>
+                {% endfor %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="access-matrix-footnote muted smaller">
+          <sup>*</sup> Editors can rename, edit, delete, or bulk-edit a <b>library</b>
+          file or a <b>File Browser</b> entry only when its uploader was another Editor.
+          Admin-, Intergroup-Member-, and legacy items are protected — an admin or
+          Intergroup Member must change them. Files attached to meetings are unaffected
+          and editable by every editor-tier role regardless of uploader.
+        </p>
+        <p class="access-matrix-footnote muted smaller">
+          <sup>†</sup> Granted per-form by an admin. When your role is given access to a
+          specific form, that form appears in the sidebar's <b>Forms</b> section with its
+          own inbox and archive — you can view, archive, delete, and export its entries,
+          but not edit the form itself.
+        </p>
+
+        <hr class="settings-sep">
+        <div class="u-name">Need a different role? {% call chip() %}Role assignments are managed by an admin. If your access needs to change, contact an admin via the
+          <a href="#" data-open-modal="pic-help-modal">Need Help?</a> popup.{% endcall %}</div>
+      </div>

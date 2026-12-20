@@ -1,0 +1,919 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "accent",
+      "label": "Accent",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "accent_text",
+      "label": "Accent Text",
+      "type": "text",
+      "layout": "vertical",
+      "if": {
+       "path": "content.content.accent",
+       "op": "set"
+      }
+     },
+     {
+      "key": "icon",
+      "label": "Icon",
+      "type": "icon",
+      "layout": "vertical"
+     },
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "text",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "price",
+      "label": "Price",
+      "type": "section",
+      "ui": "popout",
+      "layout": "vertical",
+      "children": [
+       {
+        "key": "before_price",
+        "label": "Before Price",
+        "type": "text",
+        "layout": "vertical",
+        "dynamic": "string"
+       },
+       {
+        "key": "amount",
+        "label": "Amount",
+        "type": "text",
+        "layout": "vertical",
+        "dynamic": "string"
+       },
+       {
+        "key": "per_period",
+        "label": "Per Period",
+        "type": "text",
+        "layout": "vertical",
+        "dynamic": "string"
+       },
+       {
+        "key": "currency_symbol",
+        "label": "Currency Symbol",
+        "type": "text",
+        "layout": "vertical",
+        "dynamic": "string"
+       },
+       {
+        "key": "fractional_amount",
+        "label": "Fractional Amount",
+        "type": "text",
+        "layout": "vertical",
+        "dynamic": "string"
+       },
+       {
+        "key": "badge",
+        "label": "Badge",
+        "type": "text",
+        "layout": "vertical",
+        "dynamic": "string"
+       }
+      ]
+     },
+     {
+      "key": "description",
+      "label": "Description",
+      "type": "text",
+      "layout": "vertical",
+      "multiline": true,
+      "dynamic": "string"
+     },
+     {
+      "key": "features",
+      "label": "Features",
+      "type": "repeater",
+      "layout": "vertical",
+      "item_label": "{text}",
+      "default_title": "Feature",
+      "button_name": "Add Feature",
+      "fields": [
+       {
+        "key": "text",
+        "label": "Text",
+        "type": "text",
+        "layout": "vertical",
+        "dynamic": "string"
+       },
+       {
+        "key": "not_included",
+        "label": "Not Included",
+        "type": "toggle",
+        "layout": "vertical"
+       }
+      ]
+     },
+     {
+      "key": "button",
+      "label": "Button",
+      "type": "section",
+      "ui": "popout",
+      "layout": "vertical",
+      "preset": "AtomV1ButtonContent"
+     },
+     {
+      "key": "html_tags",
+      "label": "HTML Tags",
+      "type": "section",
+      "ui": "popout",
+      "layout": "vertical",
+      "children": [
+       {
+        "key": "title",
+        "label": "Title",
+        "type": "select",
+        "layout": "vertical",
+        "options": [
+         {
+          "value": "div",
+          "label": "div"
+         },
+         {
+          "value": "h1",
+          "label": "h1"
+         },
+         {
+          "value": "h2",
+          "label": "h2"
+         },
+         {
+          "value": "h3",
+          "label": "h3"
+         },
+         {
+          "value": "h4",
+          "label": "h4"
+         },
+         {
+          "value": "h5",
+          "label": "h5"
+         },
+         {
+          "value": "h6",
+          "label": "h6"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "container",
+    "label": "Container",
+    "type": "section",
+    "children": [
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline",
+      "gradient": true
+     },
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "default_unit": "px"
+     },
+     {
+      "key": "content_alignment",
+      "label": "Content Alignment",
+      "type": "buttonbar",
+      "layout": "inline",
+      "responsive": true,
+      "options": [
+       {
+        "value": "left",
+        "label": "Left",
+        "icon": "AlignLeftIcon"
+       },
+       {
+        "value": "center",
+        "label": "Center",
+        "icon": "AlignCenterIcon"
+       },
+       {
+        "value": "right",
+        "label": "Right",
+        "icon": "AlignRightIcon"
+       }
+      ]
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_padding_all"
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     }
+    ]
+   },
+   {
+    "key": "accent",
+    "label": "Accent",
+    "type": "section",
+    "if": {
+     "path": "content.content.accent",
+     "op": "set"
+    },
+    "children": [
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_padding_all"
+     },
+     {
+      "key": "color",
+      "label": "Color",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "label_radius",
+      "label": "Label Radius",
+      "type": "radius",
+      "layout": "vertical"
+     },
+     {
+      "key": "border_width",
+      "label": "Border Width",
+      "type": "unit",
+      "layout": "inline",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "typography",
+      "label": "Typography",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     }
+    ]
+   },
+   {
+    "key": "icon",
+    "label": "Icon",
+    "type": "section",
+    "children": [
+     {
+      "key": "color",
+      "label": "Color",
+      "type": "color",
+      "layout": "inline",
+      "if": {
+       "path": "content.content.icon",
+       "op": "set"
+      }
+     },
+     {
+      "key": "size",
+      "label": "Size",
+      "type": "unit",
+      "layout": "inline",
+      "min": 16,
+      "max": 128,
+      "step": 1
+     }
+    ]
+   },
+   {
+    "key": "price",
+    "label": "Price",
+    "type": "section",
+    "children": [
+     {
+      "key": "position",
+      "label": "Position",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "after-title",
+        "label": "After Title"
+       },
+       {
+        "value": "after-features",
+        "label": "After Features"
+       }
+      ]
+     },
+     {
+      "key": "amount",
+      "label": "Amount",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "period_position",
+        "label": "Period Position",
+        "type": "buttonbar",
+        "layout": "vertical",
+        "options": [
+         {
+          "value": "vertical",
+          "label": "Vertical"
+         },
+         {
+          "value": "horizontal",
+          "label": "Horizontal"
+         }
+        ]
+       },
+       {
+        "key": "currency_position",
+        "label": "Currency Position",
+        "type": "buttonbar",
+        "layout": "vertical",
+        "options": [
+         {
+          "value": "preprend",
+          "label": "Prepend"
+         },
+         {
+          "value": "append",
+          "label": "Append"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "key": "badge",
+      "label": "Badge",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "padding",
+        "label": "Padding",
+        "type": "section",
+        "ui": "popout",
+        "preset": "spacing_padding_all"
+       },
+       {
+        "key": "color",
+        "label": "Color",
+        "type": "color",
+        "layout": "inline",
+        "gradient": true
+       },
+       {
+        "key": "border_radius",
+        "label": "Border Radius",
+        "type": "radius",
+        "layout": "inline"
+       },
+       {
+        "key": "typography",
+        "label": "Typography",
+        "type": "section",
+        "ui": "popout",
+        "preset": "typography_with_effects"
+       }
+      ]
+     },
+     {
+      "key": "nudge",
+      "label": "Nudge",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "currency_x",
+        "label": "Currency X",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true
+       },
+       {
+        "key": "currency_y",
+        "label": "Currency Y",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true
+       },
+       {
+        "key": "period_x",
+        "label": "Period X",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true
+       },
+       {
+        "key": "period_y",
+        "label": "Period Y",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true
+       },
+       {
+        "key": "fraction_x",
+        "label": "Fraction X",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true
+       },
+       {
+        "key": "fraction_y",
+        "label": "Fraction Y",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "features",
+    "label": "Features",
+    "type": "section",
+    "children": [
+     {
+      "key": "force_left_alignment",
+      "label": "Force Left Alignment",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "icons",
+      "label": "Icons",
+      "type": "section",
+      "ui": "popout",
+      "children": [
+       {
+        "key": "icon_size",
+        "label": "Icon Size",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true
+       },
+       {
+        "key": "included_color",
+        "label": "Included Color",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "excluded_color",
+        "label": "Excluded Color",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "background",
+        "label": "Background",
+        "type": "toggle",
+        "layout": "inline"
+       },
+       {
+        "key": "included_icon",
+        "label": "Included Icon",
+        "type": "color",
+        "layout": "inline",
+        "if": {
+         "path": "design.features.icons.background",
+         "op": "set"
+        }
+       },
+       {
+        "key": "excluded_icon",
+        "label": "Excluded Icon",
+        "type": "color",
+        "layout": "inline",
+        "if": {
+         "path": "design.features.icons.background",
+         "op": "set"
+        }
+       },
+       {
+        "key": "padding",
+        "label": "Padding",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true,
+        "if": {
+         "path": "%%CURRENTPATH%%.background",
+         "op": "set"
+        }
+       },
+       {
+        "key": "radius",
+        "label": "Radius",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true,
+        "if": {
+         "path": "%%CURRENTPATH%%.background",
+         "op": "set"
+        }
+       },
+       {
+        "key": "custom_icons",
+        "label": "Custom Icons",
+        "type": "section",
+        "ui": "popout",
+        "layout": "inline",
+        "children": [
+         {
+          "key": "included_icon",
+          "label": "Included Icon",
+          "type": "icon",
+          "layout": "vertical"
+         },
+         {
+          "key": "not_included_icon",
+          "label": "Not Included Icon",
+          "type": "icon",
+          "layout": "vertical"
+         }
+        ]
+       },
+       {
+        "key": "nudge",
+        "label": "Nudge",
+        "type": "section",
+        "ui": "popout",
+        "layout": "inline",
+        "children": [
+         {
+          "key": "icon_y_nudge",
+          "label": "Icon Y Nudge",
+          "type": "unit",
+          "layout": "inline",
+          "responsive": true,
+          "min": 1,
+          "max": 20,
+          "step": 1,
+          "units": [
+           "px"
+          ]
+         },
+         {
+          "key": "icon_x_nudge",
+          "label": "Icon X Nudge",
+          "type": "unit",
+          "layout": "inline",
+          "responsive": true,
+          "min": 1,
+          "max": 20,
+          "step": 1,
+          "units": [
+           "px"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "key": "text_indent",
+      "label": "Text Indent",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "space_between_items",
+      "label": "Space Between Items",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     }
+    ]
+   },
+   {
+    "key": "button",
+    "label": "Button",
+    "type": "section",
+    "ui": "popout",
+    "preset": "AtomV1ButtonDesign"
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "children": [
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "label",
+      "label": "Label",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "price",
+      "label": "Price",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "before_price",
+        "label": "Before Price",
+        "type": "section",
+        "ui": "popout",
+        "preset": "typography_with_effects"
+       },
+       {
+        "key": "price",
+        "label": "Price",
+        "type": "section",
+        "ui": "popout",
+        "preset": "typography_with_effects"
+       },
+       {
+        "key": "currency",
+        "label": "Currency",
+        "type": "section",
+        "ui": "popout",
+        "preset": "typography_with_effects"
+       },
+       {
+        "key": "fractional_part",
+        "label": "Fractional Part",
+        "type": "section",
+        "ui": "popout",
+        "preset": "typography_with_effects"
+       },
+       {
+        "key": "period",
+        "label": "Period",
+        "type": "section",
+        "ui": "popout",
+        "preset": "typography_with_effects"
+       }
+      ]
+     },
+     {
+      "key": "description",
+      "label": "Description",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "features",
+      "label": "Features",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "after_icon",
+      "label": "After Icon",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "after_title",
+      "label": "After Title",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "after_price_area",
+      "label": "After Price Area",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "after_description",
+      "label": "After Description",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "after_features",
+      "label": "After Features",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "price_area",
+      "label": "Price Area",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "before_amount",
+        "label": "Before Amount",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true
+       },
+       {
+        "key": "amount_period",
+        "label": "Amount / Period",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true
+       },
+       {
+        "key": "before_badge",
+        "label": "Before Badge",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true
+       }
+      ]
+     },
+     {
+      "key": "wrapper",
+      "label": "Wrapper",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_margin_y"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "title": "Pro",
+    "description": "Everything you need to succeed.",
+    "features": [
+     {
+      "text": "Use on unlimited websites",
+      "not_included": false
+     },
+     {
+      "text": "Priority support",
+      "not_included": false
+     },
+     {
+      "text": "Design library",
+      "not_included": false
+     },
+     {
+      "text": "No bloat",
+      "not_included": true
+     }
+    ],
+    "icon": {
+     "svg": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>",
+     "kind": "stroke",
+     "name": "lucide:pencil"
+    },
+    "button": {
+     "text": "Get started",
+     "link": {
+      "type": "url",
+      "url": "#"
+     }
+    },
+    "price": {
+     "before_price": "normally $349",
+     "amount": "149",
+     "currency_symbol": "$",
+     "per_period": "per year",
+     "badge": "limited time offer"
+    },
+    "accent": true,
+    "accent_text": "popular"
+   }
+  },
+  "design": {
+   "container": {
+    "width": {
+     "@base": "340px"
+    },
+    "content_alignment": {
+     "@base": "center"
+    },
+    "padding": {
+     "padding": {
+      "@base": {
+       "left": "40px",
+       "right": "40px",
+       "top": "40px",
+       "bottom": "40px"
+      }
+     }
+    },
+    "borders": {
+     "radius": {
+      "all": "12px"
+     },
+     "shadow": {
+      "@base": [
+       {
+        "x": "0px",
+        "y": "12px",
+        "blur": "42px",
+        "spread": "0px",
+        "color": "#00000040"
+       }
+      ]
+     }
+    }
+   },
+   "spacing": {
+    "after_icon": {
+     "@base": "12px"
+    },
+    "after_title": {
+     "@base": "35px"
+    },
+    "after_price_area": {
+     "@base": "35px"
+    },
+    "after_description": {
+     "@base": "25px"
+    },
+    "after_features": {
+     "@base": "40px"
+    },
+    "price_area": {
+     "before_amount": {
+      "@base": "10px"
+     },
+     "before_badge": {
+      "@base": "20px"
+     }
+    }
+   },
+   "features": {
+    "icons": {
+     "background": true,
+     "included_color": "#27A216FF",
+     "padding": {
+      "@base": "4px"
+     },
+     "icon_size": {
+      "@base": "10px"
+     },
+     "radius": {
+      "@base": "3px"
+     },
+     "excluded_color": "#000000FF"
+    }
+   },
+   "button": {
+    "style": "primary"
+   }
+  }
+ }
+}

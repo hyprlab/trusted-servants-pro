@@ -1,0 +1,155 @@
+{
+ "controls": {
+  "content": [],
+  "design": [
+   {
+    "key": "grid",
+    "label": "Grid",
+    "type": "section",
+    "children": [
+     {
+      "key": "items_per_row",
+      "label": "Items Per Row",
+      "type": "number",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "space_between_items",
+      "label": "Space Between Items",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "advanced",
+      "label": "Advanced",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "item_vertical_alignment",
+        "label": "Item Vertical Alignment",
+        "type": "buttonbar",
+        "layout": "vertical",
+        "responsive": true,
+        "options": [
+         {
+          "value": "stretch",
+          "label": "Stretch"
+         },
+         {
+          "value": "start",
+          "label": "Start"
+         },
+         {
+          "value": "center",
+          "label": "Center"
+         },
+         {
+          "value": "end",
+          "label": "End"
+         }
+        ]
+       },
+       {
+        "key": "item_horizontal_alignment",
+        "label": "Item Horizontal Alignment",
+        "type": "buttonbar",
+        "layout": "vertical",
+        "responsive": true,
+        "options": [
+         {
+          "value": "stretch",
+          "label": "Stretch"
+         },
+         {
+          "value": "start",
+          "label": "Start"
+         },
+         {
+          "value": "center",
+          "label": "Center"
+         },
+         {
+          "value": "end",
+          "label": "End"
+         }
+        ]
+       },
+       {
+        "key": "use_original_item_dimensions",
+        "label": "Use Original Item Dimensions",
+        "type": "toggle",
+        "layout": "inline"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "background",
+    "label": "Background",
+    "type": "section",
+    "ui": "popout",
+    "preset": "LessFancyBackground"
+   },
+   {
+    "key": "container",
+    "label": "Container",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "min_height",
+      "label": "Min Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_padding_all"
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "design": {
+   "grid": {
+    "items_per_row": {
+     "@base": 4,
+     "@tablet_landscape": 3,
+     "@tablet_portrait": 2,
+     "@phone_landscape": 1
+    }
+   }
+  }
+ }
+}

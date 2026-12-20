@@ -1,0 +1,5 @@
+%%SELECTOR%% {
+width: {{ unit(design.size.width) }};
+min-height: {{ unit(design.size.height) }};
+{{ macros.spacing_margin_y(design.spacing) }}
+}

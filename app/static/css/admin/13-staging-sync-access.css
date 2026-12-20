@@ -1,0 +1,528 @@
+/* ── Frontend staging sync wizard ──────────────────────────────
+   A role chooser + one-panel-at-a-time flow layered on the staging-
+   sync data-card. The stepper is built client-side from the chosen
+   role's step list (`[data-fe-sync-stepper]`); visual language mirrors
+   `.wp-wizard-stepper`. `.fe-sync-panel.is-active` is the only visible
+   step once JS sets `data-fe-sync-js` on the wizard. */
+.fe-sync-stepper { margin: .25rem 0 1.25rem; }
+.fe-sync-stepper:empty { display: none; }
+.fe-sync-stepper ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-sm);
+}
+.fe-sync-stepper li { flex: 1 1 0; min-width: 120px; }
+.fe-sync-stepper button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-md);
+  padding: .6rem .85rem;
+  background: var(--panel-2, var(--panel));
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  color: var(--muted, var(--text));
+  font: inherit;
+  font-size: var(--fs-base);
+  cursor: pointer;
+  text-align: left;
+  transition: background .12s, border-color .12s, color .12s;
+}
+.fe-sync-stepper button:hover { border-color: var(--brand); }
+.fe-sync-stepper li.is-active button {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--text);
+}
+.fe-sync-stepper li.is-done button { border-color: #1f9d55; color: #1f9d55; }
+.fe-sync-num {
+  flex: 0 0 auto;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--panel);
+  border: 1px solid currentColor;
+  display: inline-grid; place-items: center;
+  font-weight: 600;
+  font-size: var(--fs-xs);
+}
+.fe-sync-stepper li.is-active .fe-sync-num {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+.fe-sync-stepper li.is-done .fe-sync-num { background: #1f9d55; color: #fff; border-color: #1f9d55; }
+.fe-sync-step-label { font-weight: 500; }
+
+/* Panels — hidden until JS marks one active. Without JS (`data-fe-sync-js`
+   absent) every panel stays visible so the card degrades gracefully. */
+.fe-sync-wizard[data-fe-sync-js] .fe-sync-panel { display: none; }
+.fe-sync-wizard[data-fe-sync-js] .fe-sync-panel.is-active { display: block; }
+.fe-sync-panel { animation: fe-sync-fade .15s ease; }
+@keyframes fe-sync-fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+.fe-sync-nav { display: flex; gap: var(--gap-sm); flex-wrap: wrap; margin-top: 1rem; }
+.fe-sync-subhead { font-weight: 600; margin-bottom: .35rem; }
+.fe-sync-hint { margin-top: .75rem; }
+
+/* Role chooser — two stacked option cards. */
+.fe-sync-roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-lg);
+  margin: .25rem 0 .5rem;
+}
+.fe-sync-role-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-2xs);
+  text-align: left;
+  padding: .9rem 1rem;
+  background: var(--panel-2, var(--panel));
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  cursor: pointer;
+  font: inherit;
+  color: var(--text);
+  transition: border-color .12s, background .12s, box-shadow .12s;
+}
+.fe-sync-role-card:hover {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+.fe-sync-role-name { font-weight: 700; font-size: var(--fs-md); }
+.fe-sync-role-desc { color: var(--muted, var(--text)); font-size: var(--fs-sm); line-height: 1.4; }
+
+/* Force-Live gate shown when "Staging" is picked. */
+.fe-sync-gate {
+  margin-top: .85rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--brand);
+  border-radius: var(--r-lg);
+  background: var(--brand-soft);
+}
+.fe-sync-gate p { margin: 0 0 .6rem; }
+
+/* Token / address readout box with a Copy button. */
+.fe-sync-tokenbox {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  margin: .4rem 0 .6rem;
+}
+/* `display:flex` above would otherwise override the HTML `hidden` attribute
+   (UA `[hidden]{display:none}` loses on specificity), leaving an empty token
+   box visible before a token has been generated. */
+.fe-sync-tokenbox[hidden] { display: none; }
+.fe-sync-token-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: .45rem .6rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--fs-sm);
+  color: var(--brand);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+/* Live → Staging handoff rows on the "done" panel. */
+.fe-sync-handoff { margin: .5rem 0; }
+.fe-sync-handoff-row { margin-bottom: .6rem; }
+.fe-sync-handoff-label {
+  display: block;
+  font-size: var(--fs-2xs);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted, var(--text));
+  margin-bottom: .15rem;
+}
+
+@media (max-width: 560px) {
+  .fe-sync-roles { grid-template-columns: 1fr; }
+}
+
+/* Feature card chrome — `.data-card` layers a brand-colour left accent
+   on the standard `.card` (background, border, radius, padding,
+   shadow). Block flow only — no positioning pseudo-elements — so the
+   card height always grows naturally with its contents. The header
+   row uses a Lucide icon + label; sub-layouts (`.data-card-grid` for
+   two-column Import/Export, `.data-card-actions` for trailing CTA
+   rows) sit inside the card. Originally for the Data settings tab,
+   reused by the WordPress importer wizard. */
+.data-card {
+  margin-bottom: var(--stack-gap);
+}
+.data-card:last-child {
+  margin-bottom: 0;
+}
+.data-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-md);
+  font-weight: 650;
+  font-size: var(--fs-md);
+  line-height: 1.3;
+  color: var(--text);
+  margin: 0 0 14px;
+}
+
+/* The head's leading icon sits on a small tinted tile. */
+.data-card-head > .icon {
+  width: 30px; height: 30px; padding: 7px; border-radius: var(--r-md); box-sizing: border-box; flex-shrink: 0;
+  background: var(--brand-soft); color: var(--access, var(--brand)); }
+/* Icons inside buttons that sit in the card head should inherit the
+   button's foreground (white on .btn-primary, var(--text) on plain
+   .btn) rather than picking up the brand-blue tint reserved for the
+   leading title icon — otherwise the "+" on the New Location button
+   becomes invisible against the brand-blue background. */
+.data-card-head .btn .icon { color: currentColor; }
+/* Right-aligned action slot inside a data-card-head — used by sections
+   like Locations that want a primary "+ New" button sitting next to
+   the title rather than pushed below the card body. Resets font-weight
+   inherited from the head so the button's own typography (set on .btn)
+   wins. */
+.data-card-head-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  font-weight: 400;
+}
+.data-card-lead,
+.data-card-sub {
+  margin: 0 0 .9rem;
+  line-height: 1.55;
+}
+.data-card-actions {
+  margin-top: 1.1rem;
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: var(--gap-sm);
+}
+.data-card-actions .btn {
+  white-space: nowrap;
+}
+/* Two-column inner grid (Import / Export, etc.) inside a data-card.
+   Mirrors the legacy `.data-grid` shape with the spacing tuned to
+   sit inside the card's padding. Collapses to a single column on
+   narrow viewports. */
+.data-card-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  align-items: stretch;
+  width: 100%;
+}
+.data-card-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  min-width: 0;
+  padding: 0 24px;
+}
+.data-card-col:first-child {
+  padding-left: 0;
+  border-right: 1px solid var(--border);
+}
+.data-card-col:last-child {
+  padding-right: 0;
+}
+@media (max-width: 720px) {
+  .data-card-grid {
+    grid-template-columns: 1fr;
+    gap: var(--gap-3xl);
+  }
+  .data-card-col {
+    padding: 0;
+  }
+  .data-card-col:first-child {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+  }
+}
+.settings-pane[data-pane="data"] p { margin: 0 0 8px; max-width: 60ch; }
+.settings-pane[data-pane="data"] .settings-rule { border: 0; border-top: 1px solid var(--border); margin: 22px 0 18px; }
+.settings-pane[data-pane="data"] .form-actions { margin-top: 4px; margin-bottom: 4px; justify-content: flex-start; }
+.settings-pane[data-pane="data"] .settings-sep { margin: 16px 0; width: 100%; }
+.settings-pane[data-pane="data"] form.form { display: flex; flex-direction: column; gap: var(--gap-lg); max-width: 520px; }
+.settings-pane[data-pane="data"] form.form label { display: flex; flex-direction: column; gap: var(--gap-2xs); font-size: var(--fs-sm); }
+.settings-pane[data-pane="data"] form.form input[type="text"],
+.settings-pane[data-pane="data"] form.form input[type="file"] { padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--panel); color: var(--text); }
+
+.settings-pane[data-pane="web-frontend"] { flex-direction: column; padding: 2rem; gap: var(--gap-2xl);
+  overflow-y: auto; }
+
+.settings-pane[data-pane="modules"] { flex-direction: column; padding: 20px 24px;
+  overflow-y: auto; }
+
+.special-pages-list { list-style: none; margin: 0; padding: 0; display: flex;
+  flex-direction: column; gap: var(--gap-md); width: 100%; }
+.special-page-row { display: flex; align-items: center; justify-content: space-between;
+  gap: var(--gap-2xl); padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--panel, var(--bg)); flex-wrap: wrap; }
+.special-page-info { min-width: 0; flex: 1; }
+/* Switches sit on the left of every settings row, ahead of the caption,
+   the same order as a switch captioned inside its own label. */
+.special-page-row > .mode-toggle,
+.special-page-row > .special-page-toggle-form,
+.special-page-subrow > .mode-toggle,
+.special-page-subrow > .special-page-toggle-form,
+.post-toggle-row > .mode-toggle,
+.fe-og-toggle-row > .mode-toggle { order: -1; }
+
+/* Per-module role-permission picker — sits between the info column
+   and the toggle on each Modules-tab row. */
+.module-role-form { display: flex; align-items: center; flex: 0 0 auto; }
+.module-role-label { display: flex; flex-direction: column; gap: var(--gap-3xs); }
+.module-role-label > .smaller { letter-spacing: 0.04em; text-transform: uppercase;
+  font-weight: 600; font-size: var(--fs-3xs); }
+.module-role-form select {
+  padding: 7px 10px; border-radius: var(--r-md);
+  border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+  font: inherit; font-size: var(--fs-sm); min-width: 200px;
+}
+.module-role-form select:focus { outline: 2px solid var(--access); outline-offset: 1px; }
+@media (max-width: 720px) {
+  .module-role-form select { min-width: 0; width: 100%; }
+  .module-role-label { flex: 1 1 100%; }
+}
+/* `.u-name` truncates with an ellipsis by default — that's right for the
+   fixed-width sidebar user chip it was written for, but a settings/toggle
+   row's label is the row's whole point, and the help chip rides at the end
+   of it. In a narrow column (the Web Frontend Status widget below ~1030px)
+   nowrap silently ate both the tail of "Auto-hide app sidebar in Web
+   Frontend" and its chip. Let the label wrap instead. */
+.special-page-info .u-name {
+  margin-bottom: 2px; font-size: var(--fs-base);
+  white-space: normal; overflow: visible; text-overflow: clip;
+}
+.settings-pane[data-pane="modules"] .u-name { font-size: var(--fs-base); }
+.special-page-info p { margin: 0; }
+.special-page-toggle-form { margin: 0; display: flex; align-items: center; gap: var(--gap-sm);
+  flex-shrink: 0; }
+
+/* "Your Access" tab inside the Settings modal. Header row pairs the
+   user-identity block with their role pill on the right; the body
+   uses ya-yes / ya-no bullet rows with circular check / × glyphs so
+   the can / can't matrix is scannable at a glance. */
+.your-access-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: var(--gap-2xl); flex-wrap: wrap;
+}
+.your-access-head .u-name { margin-bottom: 2px; }
+.your-access-list {
+  list-style: none; margin: 8px 0 0; padding: 0;
+  display: flex; flex-direction: column; gap: var(--gap-xs);
+}
+.your-access-list li {
+  display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--gap-md);
+  align-items: start; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--panel-2); line-height: 1.45;
+}
+
+/* Permission matrix on the Your Access tab. Wrapping div allows
+   horizontal scroll on narrow viewports; the table itself uses
+   sticky-ish column widths so capability text wraps before the
+   role columns shrink. The viewer's own column is highlighted with
+   a brand-tinted background so the answer to "what can I do?" is
+   the first thing the eye lands on. */
+.access-matrix-wrap {
+  margin: 8px 0 0; overflow-x: auto;
+  border: 1px solid var(--border); border-radius: var(--r-xl);
+  background: var(--panel-2);
+  /* Don't let the column-flex pane shrink the wrapper below its
+     natural content height — when overflow-x is set the wrap becomes
+     a scroll container, whose min-height defaults to 0 in flex
+     layouts, so without this flex-shrink: 0 the table consumes the
+     whole pane and its inner overflow takes the scroll, hiding the
+     "Permission matrix" / "Need a different role?" headings. */
+  flex-shrink: 0;
+}
+.access-matrix {
+  width: 100%; border-collapse: collapse; font-size: var(--fs-sm);
+}
+.access-matrix th, .access-matrix td {
+  padding: 10px 12px; text-align: center; vertical-align: middle;
+  border-bottom: 1px solid var(--border);
+}
+.access-matrix tbody tr:last-child td { border-bottom: 0; }
+.access-matrix th.access-matrix-cap,
+.access-matrix td.access-matrix-cap {
+  text-align: left; min-width: 220px; max-width: 360px;
+  font-weight: 500; color: var(--text);
+}
+.access-matrix thead th { font-weight: 600; background: var(--panel); }
+.access-matrix thead th.access-matrix-cap {
+  font-weight: 600; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.04em; font-size: var(--fs-2xs);
+}
+.access-matrix .perm-badge { font-size: var(--fs-2xs); padding: 2px 8px; }
+.access-matrix .access-matrix-role { white-space: nowrap; }
+/* Highlight the viewer's own role column so they can scan their row
+   without re-reading the header. Subtle brand tint, not a hard fill,
+   so the column doesn't dominate the page. */
+.access-matrix .is-current { background: var(--brand-soft); }
+html[data-theme="dark"] .access-matrix .is-current { background: rgba(11, 92, 255, 0.10); }
+.access-matrix .access-mark { font-weight: 700; font-size: var(--fs-base); line-height: 1;
+  display: inline-block; }
+.access-matrix .access-cell-yes .access-mark { color: #16a34a; }
+.access-matrix .access-cell-partial .access-mark { color: #ca8a04; }
+.access-matrix .access-cell-grant .access-mark { color: #2563eb; }
+.access-matrix .access-cell-no .access-mark { color: var(--muted); font-weight: 500; }
+.access-matrix .access-foot-mark { color: #ca8a04; font-size: var(--fs-2xs); margin-left: 1px; }
+html[data-theme="dark"] .access-matrix .access-cell-yes .access-mark { color: #4ade80; }
+html[data-theme="dark"] .access-matrix .access-cell-partial .access-mark { color: #facc15; }
+html[data-theme="dark"] .access-matrix .access-cell-grant .access-mark { color: #60a5fa; }
+html[data-theme="dark"] .access-matrix .access-foot-mark { color: #facc15; }
+.access-matrix-footnote { margin: 8px 4px 0; line-height: 1.45; }
+
+/* Access Requests Active / Archived view tabs in the card head. Sit
+   to the right of the Requests heading, switch between the two views
+   via plain page navigation (no JS). Active tab carries the brand
+   accent + border; the count chip mirrors the other small badges. */
+.ar-card-head { display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: var(--gap-lg); }
+.ar-ip-action { margin-top: 4px; display: flex; gap: var(--gap-xs); align-items: center; }
+/* One role per line: side by side, a request with several roles made
+   the column the widest in the table. */
+.wt-req-roles { display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap-2xs); }
+.wt-req-roles .chip { white-space: nowrap; }
+/* The contact email breaks at its @ (a <wbr> in the template), never
+   mid-word: the shared mailto rule's `anywhere` let the table squeeze it
+   into four ragged lines. */
+.tbl.wt-req-table td a[href^="mailto:"] { overflow-wrap: break-word; }
+.ar-view-count {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 6px;
+  font-size: var(--fs-2xs); font-weight: 700; line-height: 1;
+  border-radius: var(--r-pill);
+  background: var(--border); color: var(--text);
+}
+.ar-view-tab.is-active .ar-view-count {
+  background: var(--brand); color: #fff;
+}
+
+/* Nested sub-rows for module sub-features (e.g. the Intergroup module's
+   Email Accounts toggle). The parent row keeps its existing flex layout;
+   the nested <ul> drops onto its own line via flex: 0 0 100% and is
+   indented to read as a child. Sub-rows reuse the same flex layout as
+   the top-level rows but with a softer background and a small connector
+   on the left so the parent-child relationship reads at a glance. */
+.special-page-row-with-children { align-items: flex-start; }
+.special-page-subrows {
+  list-style: none; margin: 12px 0 0 0; padding: 0;
+  flex: 0 0 100%; min-width: 0;
+  display: flex; flex-direction: column; gap: var(--gap-sm);
+  padding-left: 1.75rem; position: relative;
+}
+.special-page-subrows::before {
+  content: ""; position: absolute;
+  left: 0.6rem; top: 0; bottom: 0.5rem;
+  border-left: 2px solid var(--border);
+  border-bottom-left-radius: 8px;
+}
+.special-page-subrow {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--gap-2xl); padding: 12px 14px;
+  border: 1px solid var(--border); border-radius: var(--r-md);
+  background: var(--panel-2, var(--panel));
+  flex-wrap: wrap; position: relative;
+}
+.special-page-subrow::before {
+  content: ""; position: absolute;
+  left: -1.15rem; top: 50%; width: 1.15rem;
+  border-top: 2px solid var(--border);
+}
+.special-page-subrow .u-name { font-size: var(--fs-base); display: flex;
+  align-items: center; gap: var(--gap-sm); flex-wrap: wrap; }
+/* Inline "Admin-only" / permissions chip rendered next to a sub-row's
+   title. Carries the same red palette as the perm-badge-admin pill but
+   smaller, and surfaces a native-tooltip on hover via title=. */
+.perm-info-badge {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px; border-radius: var(--r-pill);
+  font-size: var(--fs-3xs); font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; line-height: 1.4;
+  border: 1px solid rgba(220, 38, 38, 0.32);
+  background: rgba(220, 38, 38, 0.10); color: #b91c1c;
+  cursor: help; white-space: nowrap;
+}
+.perm-info-badge:focus-visible {
+  outline: 2px solid var(--access); outline-offset: 1px;
+}
+html[data-theme="dark"] .perm-info-badge {
+  background: rgba(220, 38, 38, 0.20); color: #fca5a5;
+  border-color: rgba(220, 38, 38, 0.45);
+}
+@media (max-width: 720px) {
+  .special-page-subrows { padding-left: 1.25rem; }
+  .special-page-subrow::before { left: -0.65rem; width: 0.65rem; }
+  /* Modules tab: info / Access picker / toggle sit side-by-side on
+     desktop, but the 200px select crushes the info column at phone
+     widths — stack each row's pieces full-width instead. */
+  .settings-pane[data-pane="modules"] .special-page-row,
+  .settings-pane[data-pane="modules"] .special-page-subrow {
+    flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--gap-md);
+  }
+  /* In the stacked (column) direction the desktop `flex: 0 0 100%`
+     basis reads as height and wraps the subrows into a phantom second
+     column off-screen — let them size naturally instead. */
+  .settings-pane[data-pane="modules"] .special-page-subrows { flex: 0 0 auto; }
+  .settings-pane[data-pane="modules"] .module-role-form { width: 100%; }
+}
+/* Block rendering (public view) */
+.block-section { margin: 28px 0; }
+.block-section-title { margin: 0 0 12px; font-size: var(--fs-base); font-weight: 700;
+  line-height: 1.3; }
+h3.block-heading { font-size: var(--fs-base); font-weight: 700; margin: 16px 0 6px; }
+h4.block-heading { font-size: var(--fs-sm); font-weight: 600; margin: 14px 0 4px; }
+h5.block-heading { font-size: var(--fs-sm); font-weight: 600; margin: 12px 0 4px; }
+/* Vertical breathing room around `.block` elements (containers,
+   blog cards, etc.). Reads a CSS custom property so a per-page
+   override on `.fe-pp` can zero it out for true edge-to-edge
+   layouts. Fallback value preserves the historical 12px so
+   nothing changes outside content pages that opt in. */
+.block { margin: var(--fe-pp-block-margin-y, 12px) 0; }
+.block-image img, .block-video video {
+  max-width: 100%; height: auto; display: block;
+  /* Image-block corner roundness uses `--img-radius` set inline by
+     the renderer. Default of 6px keeps unedited blocks softly
+     rounded (pre-existing behaviour); the admin's slider value
+     overrides via the inline custom property when set. The mobile
+     halving lives in frontend/content-pages.css's media query so admin previews
+     and public renders behave the same. */
+  border-radius: var(--img-radius, 6px);
+}
+.block-image figcaption { color: var(--muted); font-size: var(--fs-sm); margin-top: 4px; }
+/* Lottie block — the figure is the layout slot (alignment / max-width
+   / bg ride inline styles from the renderer); the inner stage is what
+   lottie-web injects an SVG/Canvas into. The stage stretches to the
+   figure's width and uses an aspect-ratio of 1 by default so admins get
+   a square stage even before the animation has loaded its own intrinsic
+   ratio (lottie sizes itself to match once the JSON resolves, which
+   overrides the placeholder). */
+/* Intergroup member card — public render of the `intergroup_member`
+   block. Lightweight stack of fields (position / name / phone /
+   email); each field gets its own row so the renderer can drop any
+   subset based on the block's `show_*` toggles without leaving
+   visible gaps. Container layout / background lives on the parent
+   container block, so the card itself stays neutral by default. */
+.block-officer { margin: 12px 0; }
+.block-officer-card {
+  display: flex; flex-direction: column; gap: var(--gap-2xs);
+}
+.block-officer-role {
+  font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--muted);
+}
+.block-officer-name { font-size: var(--fs-lg); font-weight: 700; }
+.block-officer-phone, .block-officer-email { font-size: var(--fs-base); }
+

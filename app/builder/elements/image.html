@@ -1,0 +1,28 @@
+{#- Breakdance's image. In TS Pro it is drawn as the Image block was, so the site theme styles it
+    the same: a figure (fe-pp-figure on a page, block-image in a popup) holding the <img> and its
+    caption. Lazy loading follows the setting, else the page's way (lazy on a page, not in a
+    popup). A link or lightbox wraps the <img>. -#}
+{%- set c = content.image -%}
+{%- set placeholder = "data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='540' height='540' viewBox='0 0 140 140'%3e%3crect width='140' height='140' fill='%23e5e7eb'/%3e%3crect x='46' y='52' width='48' height='36' rx='4.5' fill='%23d1d5db'/%3e%3ccircle cx='57.5' cy='63' r='5' fill='%23e5e7eb'/%3e%3cpath d='M51 83 62 72l6 6 11-11 10 10v6z' fill='%23e5e7eb'/%3e%3c/svg%3e" -%}
+{%- set from_url = c.from == 'url' -%}
+{%- set sized = c.media.sizes[c.size].url if (not from_url and c.size and c.media and c.media.sizes and c.media.sizes[c.size]) else '' -%}
+{%- set src = ((c.url|trim) if from_url else (sized or img(c.media))) or (placeholder if ctx.builder else '') -%}
+{%- if from_url -%}
+{%- set alt_text = c.custom_alt_when_from_url if c.alt_when_from_url == 'custom' else '' -%}
+{%- elif c.alt == 'custom' -%}
+{%- set alt_text = c.custom_alt -%}
+{%- elif c.alt == 'decorative' -%}
+{%- set alt_text = '' -%}
+{%- else -%}
+{%- set alt_text = alt(c.media) -%}
+{%- endif -%}
+{%- set srcset = c.media.srcset if (not from_url and not c.disable_srcset_sizes and c.media and c.media.srcset) else '' -%}
+{%- set sizes = c.media.sizes_attr if (srcset and c.media.sizes_attr) else '' -%}
+{%- set lazy = c.lazy_load if (c.lazy_load is sameas true or c.lazy_load is sameas false) else ctx.surface != 'popup' -%}
+{%- set tag -%}
+<img src="{{ src }}" alt="{{ alt_text or '' }}"{% if lazy %} loading="lazy"{% endif %}{% if srcset %} srcset="{{ srcset }}"{% endif %}{% if sizes %} sizes="{{ sizes }}"{% endif %}{% if c.set_html_width_height and c.width %} width="{{ c.width }}"{% endif %}{% if c.set_html_width_height and c.height %} height="{{ c.height }}"{% endif %}>
+{%- endset -%}
+<figure {{ attrs('block block-image' if ctx.surface == 'popup' else 'fe-pp-figure') }}>
+{%- if link(c.link) %}<a{{ link_attrs(c.link) }}>{{ tag|safe }}</a>{% elif c.lightbox %}<a href="{{ src }}" data-hw-lightbox>{{ tag|safe }}</a>{% else %}{{ tag|safe }}{% endif -%}
+{%- if c.caption %}<figcaption>{{ c.caption }}</figcaption>{% endif -%}
+</figure>

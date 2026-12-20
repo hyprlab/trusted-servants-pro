@@ -7,13 +7,14 @@ often as useful as a patch.
 ## Setting up
 
 ```sh
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 git config core.hooksPath tools/git-hooks     # once per clone or worktree
 echo 'TSP_DEBUG=1' >> .env                    # local only: HTTP cookies, an admin seed with password admin
 .venv/bin/python run.py                       # http://localhost:8000
 ```
 
-The hooks enforce the commit rules below and run the documentation check.
+The hooks enforce the commit rules below and run ruff, the code checker and
+the documentation check; `tools/check.sh` runs everything CI runs.
 Without `core.hooksPath` they silently do nothing, so set it in every clone
 and every worktree.
 
@@ -144,8 +145,18 @@ version of both release records.
 
 - Match what is there: the `create_app` factory, the `auth` and `main`
   blueprints, the existing template partials and CSS tokens.
+- **Code shape** (`tools/check-code.py`, budgets in `pyproject.toml` under
+  `[tool.tspro.checks]`): no file over 1000 lines, no function over 50 lines
+  or complexity 10, no block of 6 lines repeated in two places, and every
+  JavaScript import names something its module exports. Python is formatted
+  and linted with ruff. Code that predates the checks is listed as an
+  exception; the list only shrinks: when a change touches one, bring it
+  within budget and drop its line. A file near its budget is split by
+  concern, never by line number.
 - **Schema changes:** a new column on a model also needs a matching entry in
-  `_migrate_sqlite()` in `app/__init__.py`, or existing installs break.
+  the startup migration, `_migrate_sqlite()` in `app/migrate_sqlite.py` (the
+  longest column lists are in `app/migrate_sqlite_columns.py`), or existing
+  installs break.
   `db.create_all()` only covers fresh installs. A change an older version
   can't read back is a MAJOR release.
 - Edit routes gate on `current_user.can_edit()`; user management on
@@ -194,24 +205,25 @@ handle not in `CONTRIBUTORS`.
 
 ## Issue replies
 
-Every reply to an issue or pull request written by an agent begins with
-`*Agentic reply:*` in italics, then a blank line, then the reply.
+The maintainer answers issues in their own words: what changed, a screenshot,
+which build it will be in. An agent only announces that a build carrying the
+change is out, once its image is pushed, with exactly this line after
+`*Bot reply:*` in italics and a blank line:
 
-- A reply saying something is done is one or two sentences: what changed from
-  the user's side, and which version carries it. How it was built is in the
-  commit and the changelog.
-- No thanks, no pleasantries, no em dashes. Plain, brief, human.
-- Anything the user has to do (send a log, try something, check a setting) is
-  a numbered list, one request per item.
-- Name the version and how to update. Reply once the image is pushed, not
-  before, then close the issue.
+- A release: `X.Y.Z stable has been released with this feature.` (or `with
+  this fix.`), then close the issue.
 
 ```
-*Agentic reply:*
+*Bot reply:*
 
-Fixed in 2.20.1: the meeting modal now keeps queued schedule changes when you save.
-
-Installs made with install.sh update themselves within a day. To update now, run `docker compose pull && docker compose up -d`.
+1.4.0 stable has been released with this fix.
 ```
 
-Only a reply that asks for something or explains a decline runs longer.
+Nothing else: no description of the change, no update command, no code
+block, no thanks, no em dash. An agent writes any other reply only when the
+maintainer asks for it, and then keeps it brief, with anything the user has to
+do as a numbered list.
+
+Every comment an agent posts, on an issue or a pull request, starts with
+`*Bot reply:*` in italics and a blank line, so it never reads as the
+maintainer's own words.

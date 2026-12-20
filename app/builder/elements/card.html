@@ -1,0 +1,33 @@
+{% import "_macros.html" as m with context %}
+{#- A card saved in version 1 without a change kept no props: it shows
+    version 1's defaults. -#}
+{%- set has = p.content is defined or p.design is defined -%}
+{%- set c = (content.content or {}) if has else {"eyebrow": "Guide", "title": "Plan your first site", "text": "Start with the pages visitors need most, then add the rest as you go.", "button": {"text": "Read the guide", "link": {"type": "url", "url": "#"} }, "title_tag": "h3", "image_options": {"lazy_load": true} } -%}
+{%- set d = design if has else {"image": {"position": "top"}, "button": {"style": "text"} } -%}
+{%- set lnk = c.button.link if c.button else '' -%}
+{%- set href = link(lnk) if lnk else '' -%}
+{%- set whole = true if (c.link_whole_card and href) else false -%}
+{%- set pos = (d.image.position if d.image else '') or 'top' -%}
+{%- set opts = c.image_options or {} -%}
+{%- set src = img(c.image) if c.image else '' -%}
+{%- if src and opts.size and c.image.sizes and c.image.sizes[opts.size] and c.image.sizes[opts.size].url -%}{%- set src = c.image.sizes[opts.size].url -%}{%- endif -%}
+{%- set btn_text = c.button.text if c.button else '' -%}
+<{{ 'a' if whole else 'div' }} {{ attrs('hw-card--' ~ pos ~ (' has-image' if src else '')) }}{% if whole %}{{ link_attrs(lnk) }}{% endif %}>
+{%- if src -%}
+<div class="hw-card__media"><img src="{{ src }}" alt="{{ opts.alt or alt(c.image) }}"{% if c.image.width %} width="{{ c.image.width }}" height="{{ c.image.height }}"{% endif %}{% if opts.lazy_load %} loading="lazy" decoding="async"{% endif %}></div>
+{%- elif ctx.builder and pos != 'background' -%}
+<div class="hw-card__media"><span class="hw-placeholder">Choose an image</span></div>
+{%- endif -%}
+<div class="hw-card__body">
+{%- if c.eyebrow %}<span class="hw-card__eyebrow">{{ c.eyebrow }}</span>{% endif -%}
+{%- if c.title %}<{{ c.title_tag or 'h3' }} class="hw-card__title">{% if href and not whole and not btn_text %}<a{{ link_attrs(lnk) }}>{{ rich(c.title) }}</a>{% else %}{{ rich(c.title) }}{% endif %}</{{ c.title_tag or 'h3' }}>{% endif -%}
+{%- if c.text %}<div class="hw-card__text">{{ rich(c.text) }}</div>{% endif -%}
+{%- if btn_text -%}
+{%- if whole -%}
+<span class="hw-card__actions"><span class="hw-btn hw-btn--{{ (d.button.style if d.button else '') or 'primary' }} hw-card__button"><span class="hw-btn__text">{{ btn_text }}</span></span></span>
+{%- else -%}
+<span class="hw-card__actions">{{ m.button(btn_text, lnk, 'hw-card__button', d.button, 'content.content.button.text', 'primary') }}</span>
+{%- endif -%}
+{%- endif -%}
+</div>
+</{{ 'a' if whole else 'div' }}>

@@ -1,0 +1,23 @@
+{% import "_imagery.html" as im with context %}
+{%- set ci = content.image -%}
+{%- set cap = content.captions -%}
+{%- set fx = design.effects -%}
+{%- set tag = cap.tag or 'h4' -%}
+{%- set href = link(content.link.link) -%}
+<div {{ attrs() }}>
+{%- if href %}<a class="hw-image-hover-card__link"{{ link_attrs(content.link.link) }}>{% endif -%}
+<figure class="hw-imagehover c4-izmir{{ (' ' ~ fx.border_effect) if fx.border_effect else '' }}{{ (' ' ~ fx.image_effect) if fx.image_effect else '' }}">
+{%- if img(ci.image) -%}
+{{ im.image(ci.image, ci.alt, ci.lazy_load) }}
+{%- else -%}
+<span class="hw-image-object hw-image-hover-card__empty{{ ' hw-placeholder' if ctx.builder else '' }}">{{ 'Choose an image' if ctx.builder else '' }}</span>
+{%- endif -%}
+<figcaption{% if cap.position %} class="{{ cap.position }}"{% endif %}>
+{%- for item in cap.captions -%}
+{%- set cls = ((item.effect ~ ' ') if item.effect else '') ~ (item.delay or '') -%}
+<div{% if cls|trim %} class="{{ cls|trim }}"{% endif %}><{{ tag }} class="hw-imagehover__title">{{ item.text }}</{{ tag }}></div>
+{%- endfor -%}
+</figcaption>
+</figure>
+{%- if href %}</a>{% endif -%}
+</div>

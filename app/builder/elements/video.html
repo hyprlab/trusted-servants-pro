@@ -1,0 +1,87 @@
+{#- Breakdance's video: a YouTube, Vimeo or Dailymotion player, or a video file, in a box of the
+    chosen ratio. The video is Breakdance's value ({url, provider, videoId, embedUrl, type}) or
+    an address; what isn't given is read from the address. YouTube's and Vimeo's "lightweight"
+    load method shows a cover with a play button until pressed (components/video.js). -#}
+{%- set v = content.video.video -%}
+{%- set u = ((v.url or v.embedUrl or '') if v.url or v.embedUrl else (v if v is string else ''))|trim -%}
+{%- if v.provider -%}
+{%- set provider = v.provider -%}
+{%- elif 'youtube.com' in u or 'youtu.be' in u or 'youtube-nocookie.com' in u -%}
+{%- set provider = 'youtube' -%}
+{%- elif 'vimeo.com' in u -%}
+{%- set provider = 'vimeo' -%}
+{%- elif 'dailymotion.com' in u or 'dai.ly' in u -%}
+{%- set provider = 'dailymotion' -%}
+{%- else -%}
+{%- set provider = '' -%}
+{%- endif -%}
+{%- set kind = 'video' if (v.type == 'video' or (u and not provider)) else 'oembed' -%}
+{%- if v.videoId -%}
+{%- set vid = v.videoId -%}
+{%- elif provider == 'youtube' -%}
+{%- set vid = ((u.split('v=')[1]) if 'v=' in u else ((u.split('youtu.be/')[1]) if 'youtu.be/' in u else ((u.split('/embed/')[1]) if '/embed/' in u else ((u.split('/shorts/')[1]) if '/shorts/' in u else ((u.split('/live/')[1]) if '/live/' in u else ''))))).split('&')[0].split('?')[0].split('#')[0].split('/')[0] -%}
+{%- elif provider == 'vimeo' -%}
+{%- set vid = ((u.split('/video/')[1]) if '/video/' in u else ((u.split('vimeo.com/')[1]) if 'vimeo.com/' in u else '')).split('?')[0].split('#')[0].split('/')[0] -%}
+{%- elif provider == 'dailymotion' -%}
+{%- set vid = ((u.split('/video/')[1]) if '/video/' in u else ((u.split('dai.ly/')[1]) if 'dai.ly/' in u else '')).split('?')[0].split('#')[0].split('_')[0].split('/')[0] -%}
+{%- else -%}
+{%- set vid = '' -%}
+{%- endif -%}
+{%- set lazy = not ctx.builder -%}
+{%- if not provider or not vid -%}
+{#- TS Pro: a video file (or none yet) is drawn as the Video block drew it, so the site theme
+    styles it the same: the browser's own player, its options from Video Options. -#}
+{%- set o = content.video_options or {} -%}
+<div {{ attrs('block block-video') }}>
+<video{% if o.controls is not sameas false %} controls{% endif %}{% if img(o.poster) %} poster="{{ img(o.poster) }}"{% endif %}{% if o.autoplay and not ctx.builder %} autoplay{% endif %}{% if o.loop %} loop{% endif %}{% if o.muted %} muted{% endif %}{% if o.download_button is sameas false %} controlslist="nodownload"{% endif %}>
+<source src="{{ v.embedUrl or u }}">
+</video>
+</div>
+{%- else -%}
+{%- set title = content.video.title or '' -%}
+<div {{ attrs("hw-el hw-video") }}>
+<div class="hw-video__container">
+{%- if kind == 'video' and u -%}
+{%- set o = content.video_options -%}
+<video class="hw-video__media" src="{{ v.embedUrl or u }}"{% if o.autoplay and not ctx.builder %} autoplay{% endif %}{% if o.controls %} controls{% endif %}{% if img(o.poster) %} poster="{{ img(o.poster) }}"{% endif %}{% if o.loop %} loop{% endif %}{% if o.muted %} muted{% endif %}{% if not o.download_button %} controlslist="nodownload"{% endif %} playsinline></video>
+{%- elif provider == 'youtube' and vid -%}
+{%- set y = content.youtube -%}
+{%- set st = ((y.start_time ~ '')|replace('s', '')|trim) if y.start_time else '' -%}
+{%- set et = ((y.end_time ~ '')|replace('s', '')|trim) if y.end_time else '' -%}
+{%- set params = ('&controls=0' if y.hide_player_controls else '') ~ ('&mute=1' if y.mute else '') ~ ('&playsinline=0' if not y.play_inline else '') ~ ('&modestbranding=1' if y.modest_branding else '') ~ ('&start=' ~ st if st else '') ~ ('&end=' ~ et if et else '') ~ ('' if y.suggested_videos == 'recommendations' else '&rel=0') ~ ('&playlist=' ~ vid ~ '&loop=1' if y.loop else '') ~ '&enablejsapi=1' -%}
+{%- if y.loading_method == 'lightweight' -%}
+{%- set cover = img(y.background_image) or ('https://i.ytimg.com/vi/' ~ vid ~ '/maxresdefault.jpg') -%}
+<div class="hw-video__media hw-video__lite" data-hw-video-src="https://www.youtube-nocookie.com/embed/{{ vid }}?autoplay=1{{ params }}" data-hw-video-title="{{ y.title or title or 'Video' }}" style="background-image: url('{{ cover }}');{% if img(y.logo) %} --hw-video-logo: url('{{ img(y.logo) }}');{% endif %}">
+{%- if img(y.logo) or y.title -%}
+<div class="hw-video__lite-top">{% if img(y.logo) %}<span class="hw-video__lite-logo"></span>{% endif %}{% if y.title %}<span class="hw-video__lite-title">{{ y.title }}</span>{% endif %}</div>
+{%- endif -%}
+<button type="button" class="hw-video__lite-play hw-video__lite-play--youtube" aria-label="Play{{ ': ' ~ (y.title or title) if (y.title or title) else '' }}"></button>
+</div>
+{%- else -%}
+{%- set host = 'https://www.youtube-nocookie.com' if y.privacy_mode else 'https://www.youtube.com' -%}
+<iframe class="hw-video__media" title="{{ title or 'Video' }}" src="{{ host }}/embed/{{ vid }}?feature=oembed{{ params }}{{ '&autoplay=1' if y.autoplay and not ctx.builder else '' }}"{% if lazy and y.loading_method != 'embed' %} loading="lazy"{% endif %} frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+{%- endif -%}
+{%- elif provider == 'vimeo' and vid -%}
+{%- set vm = content.vimeo -%}
+{%- set st = ((vm.start_time ~ '')|replace('s', '')|trim) if vm.start_time else '' -%}
+{%- set params = ('&controls=0' if vm.hide_player_controls else '&controls=1') ~ ('&loop=1' if vm.loop else '') ~ ('&muted=1' if vm.mute else '') ~ ('&playsinline=0' if not vm.play_inline else '') -%}
+{%- set hash = ('#t=' ~ st) if st else '' -%}
+{%- if vm.loading_method == 'lightweight' -%}
+<div class="hw-video__media hw-video__lite hw-video__lite--vimeo" data-hw-video-src="https://player.vimeo.com/video/{{ vid }}?dnt=1&autoplay=1{{ params }}{{ hash }}" data-hw-video-title="{{ title or 'Video' }}"{% if img(vm.background_image) or v.thumbnail %} style="background-image: url('{{ img(vm.background_image) or v.thumbnail }}');"{% endif %}>
+<button type="button" class="hw-video__lite-play hw-video__lite-play--vimeo" aria-label="Play{{ ': ' ~ title if title else '' }}"></button>
+</div>
+{%- else -%}
+<iframe class="hw-video__media" title="{{ title or 'Video' }}" src="https://player.vimeo.com/video/{{ vid }}?dnt=1{{ '&autoplay=1' if vm.autoplay and not ctx.builder else '' }}{{ params }}{{ hash }}"{% if lazy and vm.loading_method != 'embed' %} loading="lazy"{% endif %} width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+{%- endif -%}
+{%- elif provider == 'dailymotion' and vid -%}
+{%- set dm = content.dailymotion -%}
+{%- set dc = dm.controls or {} -%}
+{%- set st = ((dm.start_time ~ '')|replace('s', '')|trim) if dm.start_time else '' -%}
+<iframe class="hw-video__media" title="{{ title or 'Video' }}" src="https://www.dailymotion.com/embed/video/{{ vid }}?queue-autoplay-next=0{{ '&autoplay=1' if dm.autoplay and not ctx.builder else '' }}{{ '&controls=0' if dc.hide_all_controls else '&controls=1' }}{{ ('&ui-highlight=' ~ (dc.color|replace('#', ''))) if dc.color and not dc.hide_all_controls else '' }}{{ '&ui-logo=0' if dc.hide_logo and not dc.hide_all_controls else '' }}{{ '&ui-start-screen-info=0' if dc.hide_video_info and not dc.hide_all_controls else '' }}{{ '&sharing-enable=0' if dc.disable_sharing and not dc.hide_all_controls else '' }}{{ '&mute=1' if dm.mute else '' }}{{ ('&start=' ~ st) if st else '' }}"{% if lazy and dm.loading_method != 'embed' %} loading="lazy"{% endif %} width="100%" height="100%" frameborder="0" allowfullscreen allow="autoplay; fullscreen; picture-in-picture"></iframe>
+{%- elif ctx.builder -%}
+<span class="hw-placeholder hw-video__placeholder">Add a video address</span>
+{%- endif -%}
+{%- if design.container.overlay %}<div class="hw-video__overlay"></div>{% endif -%}
+</div>
+</div>
+{%- endif -%}

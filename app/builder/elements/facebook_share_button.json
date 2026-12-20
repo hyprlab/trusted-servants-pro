@@ -1,0 +1,125 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "button",
+    "label": "Button",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "facebook_app",
+      "label": "Facebook App",
+      "type": "alert",
+      "layout": "vertical",
+      "text": "<p>Facebook's plugins work without an App ID. To use one, add <code>&lt;meta property=\"fb:app_id\" content=\"…\"&gt;</code> to the code at the end of the head, in Settings &gt; SEO.</p>",
+      "style": "info"
+     },
+     {
+      "key": "url_to_like",
+      "label": "URL to Like",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "page",
+        "label": "Current Page"
+       },
+       {
+        "value": "custom_url",
+        "label": "Custom URL"
+       }
+      ]
+     },
+     {
+      "key": "custom_url",
+      "label": "Custom URL",
+      "type": "url",
+      "layout": "vertical",
+      "if": {
+       "path": "content.button.url_to_like",
+       "op": "equals",
+       "value": "custom_url"
+      },
+      "dynamic": "url"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "style",
+    "label": "Style",
+    "type": "section",
+    "children": [
+     {
+      "key": "layout",
+      "label": "Layout",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "box_count",
+        "label": "Box Count"
+       },
+       {
+        "value": "button_count",
+        "label": "Button Count"
+       },
+       {
+        "value": "button",
+        "label": "Button"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "section",
+    "children": [
+     {
+      "key": "size",
+      "label": "Size",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "small",
+        "label": "Small"
+       },
+       {
+        "value": "large",
+        "label": "Large"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "button": {
+    "url_to_like": "page"
+   }
+  },
+  "design": {
+   "style": {
+    "layout": "button"
+   },
+   "size": {
+    "size": "small"
+   }
+  }
+ }
+}

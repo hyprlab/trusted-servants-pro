@@ -1,0 +1,21 @@
+{% import "_menu.html" as mm with context %}
+{%- set c = content.content or {} -%}
+{%- set href = link(c.link) -%}
+{%- set hide = design.visibility.hide_in if design.visibility else '' -%}
+{%- set extra = 'hw-nav-item' ~ (' hw-menu-custom-area--hide-in-desktop-menu' if hide == 'desktop_menu' else '') ~ (' hw-menu-custom-area--hide-in-mobile-menu' if hide == 'mobile_menu' else '') -%}
+<li {{ attrs(extra) }}>
+{% if c.enable_dropdown %}
+<div class="hw-nav-dropdown{% if (design.dropdown and design.dropdown.wrapper and design.dropdown.wrapper.width) %} hw-nav-dropdown--custom{% endif %}">
+<div class="hw-nav-dropdown-toggle">
+{% if href %}<a class="hw-custom-area-link hw-nav-link"{{ link_attrs(c.link) }}>{% else %}<div class="hw-custom-area-link hw-nav-link">{% endif %}{{ children }}{% if href %}</a>{% else %}</div>{% endif %}
+<button class="hw-nav-link-arrow" type="button" aria-expanded="false" aria-controls="{{ el.cls }}-dropdown" aria-label="Submenu"></button>
+</div>
+<div class="hw-nav-dropdown-floater" aria-hidden="true" id="{{ el.cls }}-dropdown">
+<div class="hw-nav-dropdown-body">
+{{ mm.section(c.columns, '') }}
+{% if c.show_another_section %}{{ mm.section(c.columns_2, 'additional') }}{% endif %}
+{{ mm.dropdownEnd() }}
+{% else %}
+{% if href %}<a class="hw-custom-area-link hw-nav-link"{{ link_attrs(c.link) }}>{% else %}<div class="hw-custom-area-link hw-nav-link">{% endif %}{{ children }}{% if href %}</a>{% else %}</div>{% endif %}
+{% endif %}
+</li>

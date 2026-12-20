@@ -1,0 +1,24 @@
+{#- The figure's alignment (centered unless set otherwise), width and background, as the Lottie
+    block's were. -#}
+{% set w = design.wrapper or {} %}
+%%SELECTOR%% {
+{{ macros.borders(design.borders) }}
+{{ macros.spacing_margin_y(design.spacing) }}
+{% if w.align == 'left' %}
+margin-left: 0;
+margin-right: auto;
+{% elif w.align == 'right' %}
+margin-left: auto;
+margin-right: 0;
+{% else %}
+margin-left: auto;
+margin-right: auto;
+{% endif %}
+{% if w.width %}
+width: {{ unit(w.width) }};
+max-width: 100%;
+{% else %}
+max-width: {{ unit(w.max_width, '%') }};
+{% endif %}
+background-color: {{ color(w.background_color) }};
+}

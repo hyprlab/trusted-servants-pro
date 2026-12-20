@@ -1,0 +1,637 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "image",
+      "label": "Image",
+      "type": "media",
+      "layout": "vertical",
+      "dynamic": "image_url"
+     },
+     {
+      "key": "image_options",
+      "label": "Image Options",
+      "type": "section",
+      "ui": "popout",
+      "layout": "vertical",
+      "if": {
+       "path": "content.content.image",
+       "op": "set"
+      },
+      "children": [
+       {
+        "key": "size",
+        "label": "Size",
+        "type": "media_size",
+        "layout": "vertical",
+        "image_path": "content.content.image"
+       },
+       {
+        "key": "alt",
+        "label": "Alt",
+        "type": "text",
+        "layout": "vertical"
+       },
+       {
+        "key": "lazy_load",
+        "label": "Lazy Load",
+        "type": "toggle",
+        "layout": "inline"
+       }
+      ]
+     },
+     {
+      "key": "author",
+      "label": "Author",
+      "type": "text",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "author_info",
+      "label": "Author Info",
+      "type": "text",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "testimonial",
+      "label": "Testimonial",
+      "type": "text",
+      "layout": "vertical",
+      "multiline": true,
+      "dynamic": "string"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "layout",
+    "label": "Layout",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 300,
+      "max": 1200,
+      "step": 1,
+      "units": [
+       "px",
+       "em"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "alignment",
+      "label": "Alignment",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "responsive": true,
+      "options": [
+       {
+        "value": "left",
+        "label": "Left"
+       },
+       {
+        "value": "center",
+        "label": "Center"
+       },
+       {
+        "value": "right",
+        "label": "Right"
+       }
+      ]
+     },
+     {
+      "key": "image_position",
+      "label": "Image Position",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "top",
+        "label": "Top"
+       },
+       {
+        "value": "author",
+        "label": "Author"
+       },
+       {
+        "value": "bottom",
+        "label": "Bottom"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "image",
+    "label": "Image",
+    "type": "section",
+    "children": [
+     {
+      "key": "size",
+      "label": "Size",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 30,
+      "max": 200,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "style",
+      "label": "Style",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "standard",
+        "label": "Standard"
+       },
+       {
+        "value": "outlined-circle",
+        "label": "Outlined Circle"
+       },
+       {
+        "value": "masked",
+        "label": "Masked"
+       }
+      ]
+     },
+     {
+      "key": "shape_outline",
+      "label": "Shape & Outline",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "if": {
+       "path": "design.image.style",
+       "op": "equals",
+       "value": "standard"
+      },
+      "children": [
+       {
+        "key": "shape",
+        "label": "Shape",
+        "type": "select",
+        "layout": "inline",
+        "if": {
+         "path": "design.image.style",
+         "op": "equals",
+         "value": "standard"
+        },
+        "options": [
+         {
+          "value": "circle",
+          "label": "Circle"
+         },
+         {
+          "value": "square",
+          "label": "Square"
+         },
+         {
+          "value": "rounded",
+          "label": "Rounded"
+         }
+        ]
+       },
+       {
+        "key": "border_radius",
+        "label": "Border Radius",
+        "type": "unit",
+        "layout": "inline",
+        "if": {
+         "path": "design.image.shape_outline.shape",
+         "op": "equals",
+         "value": "rounded"
+        },
+        "min": 1,
+        "max": 100,
+        "step": 1
+       },
+       {
+        "key": "border_width",
+        "label": "Border Width",
+        "type": "unit",
+        "layout": "inline"
+       },
+       {
+        "key": "border_color",
+        "label": "Border Color",
+        "type": "color",
+        "layout": "inline"
+       }
+      ]
+     },
+     {
+      "key": "mask",
+      "label": "Mask",
+      "type": "select",
+      "layout": "inline",
+      "if": {
+       "path": "design.image.style",
+       "op": "equals",
+       "value": "masked"
+      },
+      "options": [
+       {
+        "value": "donut",
+        "label": "Donut"
+       },
+       {
+        "value": "tv",
+        "label": "Tv"
+       },
+       {
+        "value": "blob",
+        "label": "Blob"
+       },
+       {
+        "value": "star1",
+        "label": "Star 1"
+       },
+       {
+        "value": "star2",
+        "label": "Star 2"
+       },
+       {
+        "value": "star3",
+        "label": "Star 3"
+       },
+       {
+        "value": "star4",
+        "label": "Star 4"
+       },
+       {
+        "value": "blob2",
+        "label": "Blob 2"
+       },
+       {
+        "value": "blob3",
+        "label": "Blob 3"
+       },
+       {
+        "value": "blob",
+        "label": "Blob"
+       },
+       {
+        "value": "blob4",
+        "label": "Blob 4"
+       },
+       {
+        "value": "blob5",
+        "label": "Blob 5"
+       },
+       {
+        "value": "blob6",
+        "label": "Blob 6"
+       },
+       {
+        "value": "blob7",
+        "label": "Blob 7"
+       },
+       {
+        "value": "blob8",
+        "label": "Blob 8"
+       }
+      ]
+     },
+     {
+      "key": "outline",
+      "label": "Outline",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "if": {
+       "path": "design.image.style",
+       "op": "equals",
+       "value": "outlined-circle"
+      },
+      "children": [
+       {
+        "key": "width",
+        "label": "Width",
+        "type": "unit",
+        "layout": "inline",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "units": [
+         "px"
+        ]
+       },
+       {
+        "key": "color",
+        "label": "Color",
+        "type": "color",
+        "layout": "inline",
+        "gradient": true
+       },
+       {
+        "key": "offset_width",
+        "label": "Offset Width",
+        "type": "unit",
+        "layout": "inline",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "units": [
+         "px"
+        ]
+       },
+       {
+        "key": "offset_color",
+        "label": "Offset Color",
+        "type": "color",
+        "layout": "inline"
+       }
+      ]
+     },
+     {
+      "key": "shadow",
+      "label": "Shadow",
+      "type": "shadow",
+      "layout": "vertical",
+      "if": {
+       "path": "design.image.style",
+       "op": "not_equals",
+       "value": "masked"
+      }
+     },
+     {
+      "key": "black_white",
+      "label": "Black & White",
+      "type": "toggle",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "quotes",
+    "label": "Quotes",
+    "type": "section",
+    "children": [
+     {
+      "key": "style",
+      "label": "Style",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "quotes-1",
+        "label": "Quotes 1"
+       },
+       {
+        "value": "quotes-2",
+        "label": "Quotes 2"
+       },
+       {
+        "value": "quotes-3",
+        "label": "Quotes 3"
+       },
+       {
+        "value": "quotes-4",
+        "label": "Quotes 4"
+       },
+       {
+        "value": "quotes-5",
+        "label": "Quotes 5"
+       }
+      ]
+     },
+     {
+      "key": "color",
+      "label": "Color",
+      "type": "color",
+      "layout": "inline",
+      "if": {
+       "path": "design.quotes.style",
+       "op": "set"
+      }
+     },
+     {
+      "key": "size",
+      "label": "Size",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": {
+       "path": "design.quotes.style",
+       "op": "set"
+      },
+      "min": 20,
+      "max": 100,
+      "step": 1
+     },
+     {
+      "key": "horizontal_offset",
+      "label": "Horizontal Offset",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": {
+       "path": "design.quotes.style",
+       "op": "set"
+      },
+      "min": -30,
+      "max": 80,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "vertical_offset",
+      "label": "Vertical Offset",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": {
+       "path": "design.quotes.style",
+       "op": "set"
+      },
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "hide_below",
+      "label": "Hide Below",
+      "type": "breakpoint",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "children": [
+     {
+      "key": "testimonial",
+      "label": "Testimonial",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "author",
+      "label": "Author",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "author_info",
+      "label": "Author Info",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "below_image",
+      "label": "Below Image",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px",
+       "em",
+       "rem"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "below_testimonial",
+      "label": "Below Testimonial",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px",
+       "em",
+       "rem"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "below_author",
+      "label": "Below Author",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px",
+       "em",
+       "rem"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "below_author_info",
+      "label": "Below Author Info",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px",
+       "em",
+       "rem"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "wrapper",
+      "label": "Wrapper",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_margin_y"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "design": {
+   "layout": {
+    "width": {
+     "@base": "520px"
+    }
+   },
+   "image": {
+    "style": "outlined-circle",
+    "size": {
+     "@base": "140px"
+    }
+   },
+   "quotes": {
+    "style": "quotes-5",
+    "color": "#F5E9FFFF",
+    "size": {
+     "@base": "36px"
+    },
+    "horizontal_offset": "0px",
+    "vertical_offset": "5px"
+   },
+   "spacing": {
+    "below_author": {
+     "@base": "15px"
+    },
+    "below_testimonial": {
+     "@base": "25px"
+    },
+    "below_image": {
+     "@base": "25px"
+    }
+   }
+  },
+  "content": {
+   "content": {
+    "testimonial": "Flexible, powerful, and easy to use. It's everything I need to build a website.",
+    "author": "Dana Whitfield",
+    "author_info": "Owner, Whitfield Bakery"
+   }
+  }
+ }
+}

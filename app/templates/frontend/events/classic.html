@@ -2,7 +2,7 @@
 {% block title %}{{ event.title }} · {{ frontend_title }}{% endblock %}
 {% block content %}
 <section class="fe-section fe-event-detail fe-event-classic{% if tpl_dynbg_key or tpl_dynbg_overlay %} fe-dynbg-host{% endif %}" id="event"
-         style="{{ tpl_style or '' }}{% if tpl_dynbg_config %}; {{ dynbg_colors_css(dynbg_resolve_colors(tpl_dynbg_config), tpl_dynbg_config) }} {{ dynbg_resolve_positions(tpl_dynbg_config, tpl_dynbg_key) }}{% endif %}">
+         style="{{ tpl_style or '' }}{% if tpl_dynbg_config %}; {{ dynbg_colors_css(dynbg_resolve_colors(tpl_dynbg_config), tpl_dynbg_config, tpl_dynbg_key) }} {{ dynbg_resolve_positions(tpl_dynbg_config, tpl_dynbg_key) }}{% endif %}">
   {% if tpl_dynbg_key or tpl_dynbg_overlay %}{% with dynbg_key=tpl_dynbg_key, dynbg_config=tpl_dynbg_config %}{% include "frontend/_dynbg_apply.html" %}{% endwith %}{% endif %}
   <div class="fe-container fe-event-detail-inner">
     <div class="fe-edit-bar">
@@ -23,11 +23,6 @@
         {% endif %}
       {% endif %}
       </div>
-      {% if current_user.is_authenticated and current_user.can_edit() %}
-      <a class="fe-edit-shortcut" href="{{ url_for('main.post_edit', pid=event.id) }}">
-        {{ icon('edit-3') }} <span>Edit event</span>
-      </a>
-      {% endif %}
     </div>
 
     {# Hero row: featured image on the LEFT (320 px tall × 4:3 wide on
@@ -251,4 +246,11 @@
 </script>
 
 {% include "frontend/events/_copy_script.html" %}
+{% if current_user.is_authenticated and current_user.can_edit() %}
+  {% set _what = 'announcement' if event.is_announcement and not event.is_event else 'event' %}
+  {% set edit_fab_url = url_for('main.post_edit', pid=event.id) %}
+  {% set edit_fab_label = 'Edit ' ~ _what %}
+  {% set edit_fab_title = 'Edit this ' ~ _what ~ ' in the admin' %}
+  {% include "frontend/_edit_fab.html" %}
+{% endif %}
 {% endblock %}

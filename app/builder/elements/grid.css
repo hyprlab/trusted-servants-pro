@@ -1,0 +1,27 @@
+{% import "_background" as bg %}
+{% set g = design.grid %}
+%%SELECTOR%% {
+{% set c = design.container %}
+{% if c %}
+width: {{ unit(c.width) }};
+min-height: {{ unit(c.min_height) }};
+{{ macros.spacing_padding_all(c.padding) }}
+{{ macros.borders(c.borders) }}
+{% endif %}
+{% if g %}
+--hw-grid-items-per-row: {{ g.items_per_row }};
+{% if g.advanced %}
+--hw-grid-align-items: {{ g.advanced.item_vertical_alignment }};
+--hw-grid-justify-items: {{ g.advanced.item_horizontal_alignment }};
+{% endif %}
+--hw-grid-gap: {{ unit(g.space_between_items) }};
+{% endif %}
+{{ macros.spacing_margin_y(design.spacing) }}
+}
+{{ bg.fancyBackgroundCss('%%SELECTOR%%', design.background, breakpoint, false, true, true) }}
+{% if isBaseBreakpoint and not (g and g.advanced and g.advanced.use_original_item_dimensions) %}
+%%SELECTOR%% > * {
+width: auto !important;
+height: auto !important;
+}
+{% endif %}

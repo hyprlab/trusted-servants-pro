@@ -1,0 +1,371 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "settings",
+    "label": "Settings",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "items",
+      "label": "Items",
+      "type": "repeater",
+      "layout": "vertical",
+      "item_label": "{question}",
+      "default_title": "Question",
+      "button_name": "Add Question",
+      "fields": [
+       {
+        "key": "question",
+        "label": "Question",
+        "type": "text",
+        "layout": "vertical",
+        "multiline": true,
+        "dynamic": "string"
+       },
+       {
+        "key": "answer",
+        "label": "Answer",
+        "type": "richtext",
+        "layout": "vertical",
+        "dynamic": "string"
+       },
+       {
+        "key": "button",
+        "label": "Button",
+        "type": "section",
+        "ui": "popout",
+        "layout": "vertical",
+        "preset": "AtomV1ButtonContent"
+       }
+      ]
+     },
+     {
+      "key": "accordion",
+      "label": "Accordion",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "first_tab_opened",
+      "label": "First tab opened",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "faq_schema",
+      "label": "FAQ Schema",
+      "type": "toggle",
+      "layout": "inline",
+      "help": "Tells search engines the items are questions and answers (FAQPage). Use it on one accordion or FAQ per page."
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "wrapper",
+    "label": "Wrapper",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "item",
+    "label": "Item",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "horizontal_padding",
+      "label": "Horizontal Padding",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "vertical_padding",
+      "label": "Vertical Padding",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "button",
+      "label": "Button",
+      "type": "section",
+      "ui": "popout",
+      "preset": "AtomV1ButtonDesign"
+     },
+     {
+      "key": "icon",
+      "label": "Icon",
+      "type": "section",
+      "ui": "popout",
+      "children": [
+       {
+        "key": "icon",
+        "label": "Icon",
+        "type": "icon",
+        "layout": "vertical"
+       },
+       {
+        "key": "active_icon",
+        "label": "Active Icon",
+        "type": "icon",
+        "layout": "vertical"
+       },
+       {
+        "key": "size",
+        "label": "Size",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true,
+        "min": 4,
+        "max": 100,
+        "step": 1,
+        "units": [
+         "px"
+        ]
+       },
+       {
+        "key": "color",
+        "label": "Color",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "active_color",
+        "label": "Active Color",
+        "type": "color",
+        "layout": "inline"
+       }
+      ]
+     },
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "active_background",
+      "label": "Active Background",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "below_title",
+      "label": "Below Title",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "above_button",
+      "label": "Above Button",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "after_item",
+      "label": "After Item",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "transition_duration",
+      "label": "Transition Duration",
+      "type": "unit",
+      "layout": "inline",
+      "units": [
+       "s",
+       "ms"
+      ]
+     }
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "title_tag",
+      "label": "Title Tag",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "h1",
+        "label": "H1"
+       },
+       {
+        "value": "h2",
+        "label": "H2"
+       },
+       {
+        "value": "h3",
+        "label": "H3"
+       },
+       {
+        "value": "h4",
+        "label": "H4"
+       },
+       {
+        "value": "h5",
+        "label": "H5"
+       },
+       {
+        "value": "h6",
+        "label": "H6"
+       }
+      ]
+     },
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_align"
+     },
+     {
+      "key": "active_title",
+      "label": "Active Title",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "content",
+      "label": "Content",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_align"
+     }
+    ]
+   },
+   {
+    "key": "borders",
+    "label": "Borders",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "below_only",
+      "label": "Below Only",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "border_color",
+      "label": "Border Color",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "border_width",
+      "label": "Border Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "border_radius",
+      "label": "Border Radius",
+      "type": "unit",
+      "layout": "inline",
+      "if": {
+       "path": "design.borders.below_only",
+       "op": "unset"
+      }
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "settings": {
+    "items": [
+     {
+      "question": "Where can I subscribe to your newsletter?",
+      "answer": "<p>We often send out our newsletter with news and great offers. We will never disclose your data to third parties and you can unsubscribe from the newsletter at any time.</p>"
+     },
+     {
+      "question": "Can I order a free copy of magazine to sample?",
+      "answer": "<p>Unfortunately, we’re unable to offer free samples. As a retailer, we buy all magazines from their publishers at the regular trade price. However, you could contact the magazine’s publisher directly to ask if they can send you a free copy.</p>"
+     },
+     {
+      "question": "Where on your website can I open a customer account?",
+      "answer": "<p>You can create a new account at the end of the order process or on the following page. You can view all of your orders and subscriptions in your customer account. You can also change your addresses and your password.</p>"
+     },
+     {
+      "question": "Do I need to create an account to make an order?",
+      "answer": "<p>No, you don’t have to create an account. But there are a few advantages if you create an account.</p><ul><li><p>You never have to enter your billing and shipping address again</p></li><li><p>Find all of your orders, subscriptions and addresses in your account</p></li><li><p>Download invoices of your orders</p></li></ul>"
+     },
+     {
+      "question": "Do you also have a physical store?",
+      "answer": "<p>No, we don’t have a physical store location at the moment. We accept only orders through our online shop.</p>"
+     }
+    ],
+    "accordion": false,
+    "first_tab_opened": false
+   }
+  },
+  "design": {
+   "wrapper": {
+    "width": {
+     "@base": "600px"
+    }
+   },
+   "item": {
+    "icon": {
+     "icon": {
+      "name": "lucide:plus",
+      "svg": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>",
+      "kind": "stroke"
+     },
+     "active_icon": {
+      "name": "lucide:minus",
+      "svg": "<path d=\"M5 12h14\"/>",
+      "kind": "stroke"
+     }
+    },
+    "horizontal_padding": "16px",
+    "vertical_padding": "16px"
+   },
+   "borders": {
+    "border_color": "#1B1B1B",
+    "border_width": {
+     "@base": "2px"
+    }
+   }
+  }
+ }
+}

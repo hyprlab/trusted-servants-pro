@@ -1,0 +1,37 @@
+/* Fancy Divider: Breakdance's base rules. The line is a top border, or a pattern
+   (static/site/patterns/) used as a mask colored with the line's color. */
+.hw-divider {
+  max-width: 100%; width: 100%; display: flex;
+  --hw-fancy-divider-border-style: dotted;
+  --hw-fancy-divider-border-size: 2px;
+  --hw-fancy-divider-border-color: currentColor;
+  --hw-fancy-divider-pattern-height: 12px;
+  --hw-fancy-divider-pattern-size: 40px;
+  --hw-fancy-divider-pattern-url: none;
+}
+.hw-divider__wrapper { display: flex; width: 100%; }
+.hw-divider__separator { width: 100%; border-top: var(--hw-fancy-divider-border-size) var(--hw-fancy-divider-border-style) var(--hw-fancy-divider-border-color); }
+.hw-divider__separator.has-content { border-top: 0; display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: center; }
+.hw-divider__separator.has-content::before,
+.hw-divider__separator.has-content::after { content: ""; width: 100%; display: block; border-top: var(--hw-fancy-divider-border-size) var(--hw-fancy-divider-border-style) var(--hw-fancy-divider-border-color); }
+.hw-divider__separator.has-content-flex-end::after,
+.hw-divider__separator.has-content-flex-start::before { display: none; }
+.hw-divider__content { margin-right: 16px; margin-left: 16px; flex-shrink: 0; }
+.hw-divider__separator.has-content-flex-start .hw-divider__content { margin-left: 0 !important; }
+.hw-divider__separator.has-content-flex-end .hw-divider__content { margin-right: 0 !important; }
+.hw-divider__content--icon { display: flex; font-size: 32px; }
+.hw-divider__content--icon > .hw-ico { width: 1em; height: 1em; }
+.hw-divider__content--image { width: 200px; }
+.hw-divider__content--image img { display: block; max-width: 100%; }
+.hw-divider__separator.has-pattern:not(.has-content),
+.hw-divider__separator.has-pattern.has-content::before,
+.hw-divider__separator.has-pattern.has-content::after {
+  min-height: var(--hw-fancy-divider-pattern-height);
+  -webkit-mask-size: var(--hw-fancy-divider-pattern-size) 100%;
+  mask-size: var(--hw-fancy-divider-pattern-size) 100%;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  background-color: var(--hw-fancy-divider-border-color);
+  -webkit-mask-image: var(--hw-fancy-divider-pattern-url);
+  mask-image: var(--hw-fancy-divider-pattern-url);
+}

@@ -1,0 +1,4 @@
+/* Audio: the player takes the element's width. */
+.hw-audio { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
+.hw-audio__title { margin: 0; }
+.hw-audio audio { display: block; width: 100%; }

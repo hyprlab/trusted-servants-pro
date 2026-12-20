@@ -1,0 +1,7 @@
+{% import "_embed.html" as e with context %}
+{%- set pg = content.page if content.page else {} -%}
+{%- set tabs = 'timeline' ~ (',messages' if pg.messages else '') ~ (',events' if pg.events else '') -%}
+<div {{ attrs() }} data-hw-sdk="facebook">
+<div class="fb-page" data-href="{{ pg.page_url or 'https://www.facebook.com/Meta' }}" data-tabs="{{ tabs }}" data-width="{{ design.size.width or '340' }}" data-height="{{ design.size.height or '500' }}" data-small-header="{{ 'true' if pg.small_header else 'false' }}" data-adapt-container-width="true" data-hide-cover="{{ 'true' if pg.hide_cover_photo else 'false' }}" data-show-facepile="{{ 'true' if pg.profile_photos else 'false' }}" data-hide-cta="{{ 'true' if pg.cta_button else 'false' }}"></div>
+{{ e.placeholder('Facebook Page Plugin') }}
+</div>

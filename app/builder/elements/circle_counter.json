@@ -1,0 +1,250 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "counter",
+    "label": "Counter",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "value",
+      "label": "Value",
+      "type": "number",
+      "layout": "inline"
+     },
+     {
+      "key": "max_value",
+      "label": "Max Value",
+      "type": "number",
+      "layout": "inline"
+     },
+     {
+      "key": "prefix",
+      "label": "Prefix",
+      "type": "text",
+      "layout": "inline"
+     },
+     {
+      "key": "suffix",
+      "label": "Suffix",
+      "type": "text",
+      "layout": "inline"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "section",
+    "children": [
+     {
+      "key": "size",
+      "label": "Size",
+      "type": "number",
+      "layout": "inline",
+      "min": 200,
+      "max": 960,
+      "step": 1
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "layout": "inline",
+      "min": 0,
+      "max": 120,
+      "step": 1
+     },
+     {
+      "key": "progress_bar",
+      "label": "Progress Bar",
+      "type": "number",
+      "layout": "inline",
+      "min": 1,
+      "max": 200,
+      "step": 1
+     },
+     {
+      "key": "background_bar",
+      "label": "Background Bar",
+      "type": "number",
+      "layout": "inline",
+      "min": 1,
+      "max": 200,
+      "step": 1
+     }
+    ]
+   },
+   {
+    "key": "style",
+    "label": "Style",
+    "type": "section",
+    "children": [
+     {
+      "key": "value_position",
+      "label": "Value Position",
+      "type": "buttonbar",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "inside",
+        "label": "Inside"
+       },
+       {
+        "value": "outside",
+        "label": "Outside"
+       }
+      ]
+     },
+     {
+      "key": "space_above",
+      "label": "Space Above",
+      "type": "unit",
+      "layout": "inline",
+      "if": {
+       "path": "design.style.value_position",
+       "op": "equals",
+       "value": "outside"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px"
+      ]
+     },
+     {
+      "key": "line_cap",
+      "label": "Line Cap",
+      "type": "buttonbar",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "round",
+        "label": "Round"
+       },
+       {
+        "value": "butt",
+        "label": "Flat"
+       }
+      ]
+     },
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "background_bar",
+      "label": "Background Bar",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "bar_style",
+      "label": "Bar Style",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "color",
+        "label": "Color"
+       },
+       {
+        "value": "gradient",
+        "label": "Gradient"
+       }
+      ]
+     },
+     {
+      "key": "gradient",
+      "label": "Gradient",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "if": {
+       "path": "design.style.bar_style",
+       "op": "equals",
+       "value": "gradient"
+      },
+      "children": [
+       {
+        "key": "start",
+        "label": "Start",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "end",
+        "label": "End",
+        "type": "color",
+        "layout": "inline"
+       }
+      ]
+     },
+     {
+      "key": "color",
+      "label": "Color",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "if": {
+       "path": "design.style.bar_style",
+       "op": "equals",
+       "value": "color"
+      },
+      "children": [
+       {
+        "key": "progress_bar",
+        "label": "Progress Bar",
+        "type": "color",
+        "layout": "inline"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "children": [
+     {
+      "key": "value",
+      "label": "Value",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography"
+     },
+     {
+      "key": "prefix",
+      "label": "Prefix",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography"
+     },
+     {
+      "key": "suffix",
+      "label": "Suffix",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {}
+}

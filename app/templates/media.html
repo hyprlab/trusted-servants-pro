@@ -91,7 +91,7 @@
   <label class="btn btn-primary fb-side-upload" for="media-upload-input">{{ icon('upload') }} {{ 'Upload a file' if picker else 'Upload files' }}</label>
   <input type="file" id="media-upload-input" hidden{% if not picker %} multiple{% endif %}>
   {% endif %}
-  {# Swapped by a live search (app.js initLiveSearch), counts and all. #}
+  {# Swapped by a live search (admin/controls.js initLiveSearch), counts and all. #}
   <div class="lst-side-live" data-live="side">
   <nav class="fb-side-group" aria-label="Kind of file">
     <h3 class="fb-side-title">Kind</h3>
@@ -218,7 +218,7 @@
   {% endif %}
 </section>
 {# Multi-select picker bar, only when the caller opened the picker with
-   ``multi=1``: app.js turns Select into a toggle, and this bar keeps
+   ``multi=1``: admin/files.js turns Select into a toggle, and this bar keeps
    the running count and a Done button that posts one
    ``media-selected-batch`` message back. Hidden until something is
    picked; at the foot of the files, it sticks to the bottom. #}

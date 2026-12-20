@@ -1,0 +1,370 @@
+[
+ {
+  "id": "stats-counters",
+  "title": "Animated counters",
+  "category": "Stats",
+  "description": "Four numbers that count up when scrolled into view, on the brand color.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": {
+       "@base": "56px",
+       "@phone_portrait": "40px"
+      },
+      "background": {
+       "type": "gradient",
+       "gradient": "linear-gradient(135deg, var(--hw-color-primary) 0%, var(--hw-color-secondary) 100%)"
+      },
+      "_label": "Counters"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "gap": "16px",
+        "max_width": "640px",
+        "align_items": "center",
+        "text_align": "center",
+        "align_self": "center",
+        "_label": "Heading"
+       },
+       "children": [
+        {
+         "type": "heading",
+         "props": {
+          "text": "A decade of keeping small offices running",
+          "tag": "h2",
+          "text_wrap": "balance",
+          "typography": {
+           "color": "var(--hw-color-light)"
+          }
+         },
+         "children": [],
+         "id": "e3"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "div",
+       "props": {
+        "display": "grid",
+        "grid_columns": {
+         "@base": 4,
+         "@tablet_portrait": 2
+        },
+        "grid_column_gap": "32px",
+        "grid_row_gap": "40px",
+        "grid_align": "stretch",
+        "width": "100%"
+       },
+       "children": [
+        {
+         "type": "counter",
+         "props": {
+          "end": 2400,
+          "label": "Businesses on the platform",
+          "suffix": "+",
+          "prefix": "",
+          "decimals": 0,
+          "number_typography": {
+           "@base": {
+            "size": "56px",
+            "weight": "800",
+            "line_height": "1.05",
+            "letter_spacing": "-0.03em",
+            "color": "var(--hw-color-light)"
+           },
+           "@phone_portrait": {
+            "size": "42px"
+           }
+          },
+          "label_typography": {
+           "size": "16px",
+           "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)"
+          }
+         },
+         "children": [],
+         "id": "e5"
+        },
+        {
+         "type": "counter",
+         "props": {
+          "end": 18,
+          "label": "Countries",
+          "suffix": "",
+          "prefix": "",
+          "decimals": 0,
+          "number_typography": {
+           "@base": {
+            "size": "56px",
+            "weight": "800",
+            "line_height": "1.05",
+            "letter_spacing": "-0.03em",
+            "color": "var(--hw-color-light)"
+           },
+           "@phone_portrait": {
+            "size": "42px"
+           }
+          },
+          "label_typography": {
+           "size": "16px",
+           "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)"
+          }
+         },
+         "children": [],
+         "id": "e6"
+        },
+        {
+         "type": "counter",
+         "props": {
+          "end": 99.98,
+          "label": "Uptime in 2025",
+          "suffix": "%",
+          "prefix": "",
+          "decimals": 2,
+          "number_typography": {
+           "@base": {
+            "size": "56px",
+            "weight": "800",
+            "line_height": "1.05",
+            "letter_spacing": "-0.03em",
+            "color": "var(--hw-color-light)"
+           },
+           "@phone_portrait": {
+            "size": "42px"
+           }
+          },
+          "label_typography": {
+           "size": "16px",
+           "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)"
+          }
+         },
+         "children": [],
+         "id": "e7"
+        },
+        {
+         "type": "counter",
+         "props": {
+          "end": 4,
+          "label": "Average support reply",
+          "suffix": " min",
+          "prefix": "",
+          "decimals": 0,
+          "number_typography": {
+           "@base": {
+            "size": "56px",
+            "weight": "800",
+            "line_height": "1.05",
+            "letter_spacing": "-0.03em",
+            "color": "var(--hw-color-light)"
+           },
+           "@phone_portrait": {
+            "size": "42px"
+           }
+          },
+          "label_typography": {
+           "size": "16px",
+           "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)"
+          }
+         },
+         "children": [],
+         "id": "e8"
+        }
+       ],
+       "id": "e4"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "stats-split",
+  "title": "Stats beside text",
+  "category": "Stats",
+  "description": "A heading and paragraph on one side, a two-by-two block of figures on the other.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "background": {
+       "type": "color",
+       "color": "var(--hw-color-alternate)"
+      },
+      "_label": "Stats"
+     },
+     "children": [
+      {
+       "type": "columns",
+       "props": {
+        "align_items": "center",
+        "gap": {
+         "@base": "64px",
+         "@tablet_landscape": "40px"
+        }
+       },
+       "children": [
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "45%",
+           "@tablet_portrait": "100%"
+          },
+          "gap": "18px",
+          "justify": "center",
+          "_label": "Text"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "By the numbers",
+            "_classes": [
+             "hw-text-eyebrow"
+            ],
+            "_label": "Eyebrow"
+           },
+           "children": [],
+           "id": "e4"
+          },
+          {
+           "type": "heading",
+           "props": {
+            "text": "Results our clients see in the first year",
+            "tag": "h2",
+            "text_wrap": "balance"
+           },
+           "children": [],
+           "id": "e5"
+          },
+          {
+           "type": "text",
+           "props": {
+            "text": "Figures from a survey of 600 clients in 2025, compared with the year before they joined.",
+            "typography": {
+             "color": "var(--hw-color-muted)"
+            }
+           },
+           "children": [],
+           "id": "e6"
+          },
+          {
+           "type": "button",
+           "props": {
+            "text": "Read the full report",
+            "link": {
+             "type": "url",
+             "url": "#"
+            },
+            "style": "text",
+            "icon": {
+             "name": "lucide:arrow-right",
+             "svg": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>",
+             "kind": "stroke"
+            }
+           },
+           "children": [],
+           "id": "e7"
+          }
+         ],
+         "id": "e3"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "55%",
+           "@tablet_portrait": "100%"
+          },
+          "justify": "center",
+          "_label": "Stats"
+         },
+         "children": [
+          {
+           "type": "stats",
+           "props": {
+            "stats": [
+             {
+              "number": "31%",
+              "label": "More repeat bookings"
+             },
+             {
+              "number": "6 hrs",
+              "label": "Saved on admin each week"
+             },
+             {
+              "number": "2.4x",
+              "label": "Faster invoice payments"
+             },
+             {
+              "number": "48%",
+              "label": "Fewer missed appointments"
+             }
+            ],
+            "columns": {
+             "@base": 2
+            },
+            "align": "left",
+            "row_gap": "40px",
+            "column_gap": "40px",
+            "padding": {
+             "@base": {
+              "top": "40px",
+              "right": "40px",
+              "bottom": "40px",
+              "left": "40px"
+             },
+             "@phone_portrait": {
+              "top": "28px",
+              "right": "24px",
+              "bottom": "28px",
+              "left": "24px"
+             }
+            },
+            "background": {
+             "type": "color",
+             "color": "var(--hw-color-background)"
+            },
+            "radius": {
+             "tl": "20px",
+             "tr": "20px",
+             "br": "20px",
+             "bl": "20px"
+            },
+            "border": {
+             "top": "1px",
+             "right": "1px",
+             "bottom": "1px",
+             "left": "1px",
+             "style": "solid",
+             "color": "var(--hw-color-border)"
+            }
+           },
+           "children": [],
+           "id": "e9"
+          }
+         ],
+         "id": "e8"
+        }
+       ],
+       "id": "e2"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ }
+]

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_dash_widget.html" import dash_widget with context %}
-{% block heading %}Web Frontend{% endblock %}
+{% block heading %}Web Frontend Admin{% endblock %}
 {% block heading_help %}Manage the public-facing website served at the root URL. TS Pro admin lives at <code>/tspro</code>.{% endblock %}
 {% block top_actions %}
 <button type="button" class="btn" data-open-modal="fe-overview-customize-modal">Customize</button>
@@ -61,7 +61,7 @@
 
     {# ── Staging sync, in the same card: one-click Pull/Push to the
        paired Live site, only on a Staging install with a token and Live
-       URL configured. Reuses the AJAX frontend-sync routes (see app.js). #}
+       URL configured. Reuses the AJAX frontend-sync routes (see admin/fe-sync.js). #}
     {% if _sync_on %}
     <div class="fe-status-sync dash-sync" data-dash-sync
          data-ping-url="{{ url_for('main.frontend_sync_test') }}"
@@ -244,7 +244,7 @@
               {% for ni in nav_items %}
                 <li><a href="{{ url_for('main.frontend_header') }}#menu">
                   <span>{{ ni.label or ((ni.line1 or '') ~ ' ' ~ (ni.line2 or '')) }}</span>
-                  <span class="muted">{% if ni.has_megamenu and ni.columns %}Mega menu, {{ ni.columns|length }} column{{ '' if ni.columns|length == 1 else 's' }}{% else %}{{ ni.url or '' }}{% endif %}</span>
+                  <span class="muted">{% if ni.shows_megamenu %}Mega menu, {{ ni.megamenu_column_count }} column{{ '' if ni.megamenu_column_count == 1 else 's' }}{% else %}{{ ni.url or '' }}{% endif %}</span>
                 </a></li>
               {% endfor %}
             </ul>
@@ -312,6 +312,6 @@
     </form>
   </div>
 </div>
-{# The rollback-snapshots modal is shared chrome in base.html (also
+{# The rollback-snapshots modal is shared chrome in base/_shared_modals.html (also
    opened from Settings → Data). #}
 {% endblock %}

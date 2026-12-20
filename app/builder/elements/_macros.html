@@ -1,0 +1,52 @@
+{#- Shared HTML macros for element templates. Import them with the
+    template's names: {% import "_macros.html" as m with context %}.
+    Jinja2 on the server, Nunjucks in the builder (docs/BUILDER.md). -#}
+
+{#- An arrow after a Text-style button's text (Button > Text > Arrow). -#}
+{% macro buttonArrow(arrow) %}
+{%- if arrow and arrow.arrow -%}
+<span class="hw-btn__arrow" aria-hidden="true">
+{%- if arrow.arrow == 'arrow-1' -%}
+<svg class="hw-arrow-1" viewBox="0 0 32 32"><g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle class="hw-arrow__circle" cx="16" cy="16" r="15"></circle><path class="hw-arrow__arrow" d="M16 10l6 6-6 6M9 16h13"></path></g></svg>
+{%- elif arrow.arrow == 'arrow-2' -%}
+<svg class="hw-arrow-2" viewBox="0 0 10 10"><g stroke-linecap="round" stroke-linejoin="round"><path class="hw-arrow__arrow" d="M1.5 1.5 5 5 1.5 8.5"></path></g></svg>
+{%- elif arrow.arrow == 'arrow-3' -%}
+<svg class="hw-arrow-3" viewBox="0 0 10 10"><g stroke-linecap="round" stroke-linejoin="round"><path class="hw-arrow__line" d="M.5 5h6.5"></path><path class="hw-arrow__arrow" d="M1.5 1.5 5 5 1.5 8.5"></path></g></svg>
+{%- elif arrow.arrow == 'custom' -%}
+{{ icon(arrow.custom_arrow, 'hw-arrow-custom') }}
+{%- endif -%}
+</span>
+{%- endif -%}
+{% endmacro %}
+
+{#- A button (Breakdance's button atom): ``design`` is a Button design
+    section (style, custom, text); ``fallback`` the style when none is
+    chosen. A link makes it an <a>, no link a <button>. -#}
+{% macro button(text, lnk, cls, design, editPath, fallback, submit) %}
+{%- set d = design or {} -%}
+{%- set style = d.style or fallback or 'primary' -%}
+{%- set href = link(lnk) -%}
+{%- set classes = 'hw-btn hw-btn--' ~ style ~ (' ' ~ cls if cls else '') -%}
+{%- if style == 'text' and d.text and d.text.fancy_underline -%}{%- set classes = classes ~ ' hw-btn--underline hw-underline-' ~ d.text.fancy_underline -%}{%- endif -%}
+{%- if style == 'custom' and d.custom and d.custom.icon and d.custom.icon.position == 'before' -%}{%- set classes = classes ~ ' hw-btn--icon-before' -%}{%- endif -%}
+{%- set inner -%}
+<span class="hw-btn__text"{% if editPath %} data-hw-edit="{{ editPath }}"{% endif %}>{{ text if text else 'Click Here' }}</span>
+{%- if style == 'custom' and d.custom and d.custom.icon and d.custom.icon.icon -%}<span class="hw-btn__icon" aria-hidden="true">{{ icon(d.custom.icon.icon) }}</span>{%- endif -%}
+{%- if style == 'text' and d.text -%}{{ buttonArrow(d.text.arrow) }}{%- endif -%}
+{%- endset -%}
+{%- if href -%}
+<a class="{{ classes }}"{{ link_attrs(lnk) }}>{{ inner|safe }}</a>
+{%- else -%}
+<button type="{{ 'submit' if submit else 'button' }}" class="{{ classes }}">{{ inner|safe }}</button>
+{%- endif -%}
+{% endmacro %}
+
+{#- The icon atom: an icon in a box that the Icon design section styles
+    (_macros.css atomV1IconCss). With a link it is an <a>. -#}
+{% macro iconAtom(cls, ico, rotate, lnk) %}
+{%- set href = link(lnk) if lnk else '' -%}
+{%- set style = (' style="--hw-icon-rotate: rotate(' ~ rotate ~ 'deg)"') if rotate else '' -%}
+{%- if href -%}<a class="{{ cls }} hw-icon-atom"{{ link_attrs(lnk) }}{{ style|safe }}>{%- else -%}<div class="{{ cls }} hw-icon-atom"{{ style|safe }}>{%- endif -%}
+{%- if ico -%}{{ icon(ico) }}{%- else -%}<svg class="hw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 3.5a8.5 8.5 0 1 0 9 9"/><path d="M15 3h6v6"/><path d="M21 3l-9 9"/></svg>{%- endif -%}
+{%- if href -%}</a>{%- else -%}</div>{%- endif -%}
+{% endmacro %}

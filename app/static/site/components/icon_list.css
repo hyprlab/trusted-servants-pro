@@ -1,0 +1,7 @@
+/* Icon List: Breakdance's base layout (default.css); looks come from the element's settings. */
+.hw-icon-list { max-width: 100%; display: flex; text-align: left; }
+.hw-icon-list ul { width: 100%; display: flex; flex-direction: column; list-style: none; padding: 0; margin: 0; gap: 16px; }
+.hw-icon-list li .hw-icon-list__item-wrapper { display: flex; align-items: center; text-decoration: none; gap: 8px; }
+.hw-icon-list ul .hw-icon-list__icon { display: flex; font-size: 20px; }
+.hw-icon-list--background ul .hw-icon-list__icon { padding: 14px; border-radius: 0px; background-color: #DBE5FFFF; }
+.hw-icon-list ul .hw-icon-list__icon > .hw-ico { font-size: inherit; width: 1em; height: 1em; }

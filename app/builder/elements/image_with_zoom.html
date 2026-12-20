@@ -1,0 +1,10 @@
+{% import "_imagery.html" as im with context %}
+{%- set c = content.controls -%}
+{%- set src = img(c.image) -%}
+<div {{ attrs() }}{% if src %} style="background-image: url('{{ src }}')"{% endif %}>
+{%- if src -%}
+{{ im.image(c.image, c.alt, c.lazy_load) }}
+{%- elif ctx.builder -%}
+<span class="hw-placeholder">Choose an image</span>
+{%- endif -%}
+</div>

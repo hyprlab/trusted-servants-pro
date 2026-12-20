@@ -10,8 +10,8 @@ the fellowship's wall clock instead of the host machine's locale.
 Helpers below are deliberately small and importable from anywhere
 without dragging in Flask request context.
 """
-from datetime import datetime, timezone
 
+from datetime import UTC, datetime
 
 _ZONE_NAMES_CACHE = None
 
@@ -22,6 +22,7 @@ def available_timezone_names():
     if _ZONE_NAMES_CACHE is None:
         try:
             from zoneinfo import available_timezones
+
             _ZONE_NAMES_CACHE = sorted(available_timezones())
         except ImportError:
             _ZONE_NAMES_CACHE = ["UTC"]
@@ -31,9 +32,10 @@ def available_timezone_names():
 def _zone(name):
     try:
         from zoneinfo import ZoneInfo
+
         return ZoneInfo(name)
     except (ImportError, Exception):  # noqa: BLE001
-        return timezone.utc
+        return UTC
 
 
 def site_timezone(site):

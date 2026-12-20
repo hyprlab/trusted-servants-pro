@@ -1,0 +1,30 @@
+{%- set l = design.list -%}
+{%- set kind = l.type or 'show-all' -%}
+{%- set logos = content.setting.logos -%}
+{%- set classes = 'hw-logo-grid--' ~ kind -%}
+{%- if l.gradient_overlay and l.gradient_overlay.type and kind != 'show-all' -%}{%- set classes = classes ~ ' hw-logo-grid--fade-' ~ l.gradient_overlay.type -%}{%- endif -%}
+{%- if kind == 'animated' and l.animation and l.animation.direction == 'to-right' -%}{%- set classes = classes ~ ' hw-logo-grid--to-right' -%}{%- endif -%}
+{%- macro logo(item, hidden) -%}
+{%- set src = img(item.image) -%}
+{%- if src or ctx.builder -%}
+{%- if link(item.link) %}<a class="hw-logo-grid__logo"{{ link_attrs(item.link) }}{% if hidden %} aria-hidden="true" tabindex="-1"{% endif %}>{% else %}<div class="hw-logo-grid__logo"{% if hidden %} aria-hidden="true"{% endif %}>{% endif -%}
+{%- if src %}<img class="hw-image-object" src="{{ src }}"{% if item.image.width and item.image.height %} width="{{ item.image.width }}" height="{{ item.image.height }}"{% endif %} alt="{{ '' if hidden else alt(item.image) }}">{% else %}<span class="hw-placeholder">Logo</span>{% endif -%}
+{%- if link(item.link) %}</a>{% else %}</div>{% endif -%}
+{%- endif -%}
+{%- endmacro -%}
+<div {{ attrs(classes) }}>
+{%- if kind == 'animated' -%}
+<div class="hw-logo-grid__marquee hw-logo-grid__marquee--{{ (l.animation.animation_type if l.animation and l.animation.animation_type else 'infinite') }}">
+{%- for repeat in [1, 2, 3, 4, 5, 6] -%}
+{%- for item in logos -%}{{ logo(item, repeat > 1) }}{%- endfor -%}
+{%- endfor -%}
+</div>
+{%- elif kind == 'side-scroll' -%}
+<div class="hw-logo-grid__scroller">
+{%- for item in logos -%}{{ logo(item, false) }}{%- endfor -%}
+</div>
+{%- else -%}
+{%- for item in logos -%}{{ logo(item, false) }}{%- endfor -%}
+{%- endif -%}
+{%- if ctx.builder and not logos|length %}<span class="hw-placeholder hw-logo-grid__empty">Add logos</span>{% endif -%}
+</div>

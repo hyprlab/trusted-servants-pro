@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Settings > Login Screen (templates/base.html). Drives the
+// Settings > Login Screen (templates/base/_settings_login_screen.html). Drives the
 // background type cards, the per-type controls and the live preview.
 // The preview paints what templates/_login_hero.html paints on the real
 // sign-in screen; gradientCss() mirrors app/login_bg.py gradient_css().
@@ -151,7 +151,7 @@
   });
 
   // ── Dynamic background: copy the picker trigger's own thumbnail ─────
-  // The trigger chip is painted by app.js (paintTrigger) with the chosen
+  // The trigger chip is painted by admin/dynbg-modal.js (paintTrigger) with the chosen
   // recipe and its colour vars, so the preview mirrors it.
   const dynThumb = form.querySelector('#login-dynbg-trigger [data-dynbg-trigger-thumb]');
   function paintDyn() {

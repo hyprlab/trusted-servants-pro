@@ -3,19 +3,14 @@
 {% block content %}
 {% set _has_cover = event.featured_image_filename %}
 <section class="fe-event-poster{% if _has_cover %} has-cover{% endif %}{% if tpl_dynbg_key or tpl_dynbg_overlay %} fe-dynbg-host{% endif %}" id="event"
-         style="{{ tpl_style or '' }}{% if tpl_dynbg_config %}; {{ dynbg_colors_css(dynbg_resolve_colors(tpl_dynbg_config), tpl_dynbg_config) }} {{ dynbg_resolve_positions(tpl_dynbg_config, tpl_dynbg_key) }}{% endif %}">
+         style="{{ tpl_style or '' }}{% if tpl_dynbg_config %}; {{ dynbg_colors_css(dynbg_resolve_colors(tpl_dynbg_config), tpl_dynbg_config, tpl_dynbg_key) }} {{ dynbg_resolve_positions(tpl_dynbg_config, tpl_dynbg_key) }}{% endif %}">
   {% if tpl_dynbg_key or tpl_dynbg_overlay %}{% with dynbg_key=tpl_dynbg_key, dynbg_config=tpl_dynbg_config %}{% include "frontend/_dynbg_apply.html" %}{% endwith %}{% endif %}
   <div class="fe-event-poster-hero"
        {% if _has_cover %}style="background-image: url('{{ url_for('public.post_featured_image', pid=event.id) }}');"{% endif %}>
     <div class="fe-event-poster-hero-shade" aria-hidden="true"></div>
     <div class="fe-container fe-event-poster-hero-inner">
-      <div class="fe-edit-bar fe-edit-bar-on-dark">
+      <div class="fe-edit-bar">
         <a class="fe-event-poster-back" href="{{ url_for('frontend.index') }}#events">← Back</a>
-        {% if current_user.is_authenticated and current_user.can_edit() %}
-        <a class="fe-edit-shortcut" href="{{ url_for('main.post_edit', pid=event.id) }}">
-          {{ icon('edit-3') }} <span>Edit event</span>
-        </a>
-        {% endif %}
       </div>
       <div class="fe-event-poster-chips">
         {% if event.is_event %}<span>Event</span>{% endif %}
@@ -151,4 +146,11 @@
 </section>
 
 {% include "frontend/events/_copy_script.html" %}
+{% if current_user.is_authenticated and current_user.can_edit() %}
+  {% set _what = 'announcement' if event.is_announcement and not event.is_event else 'event' %}
+  {% set edit_fab_url = url_for('main.post_edit', pid=event.id) %}
+  {% set edit_fab_label = 'Edit ' ~ _what %}
+  {% set edit_fab_title = 'Edit this ' ~ _what ~ ' in the admin' %}
+  {% include "frontend/_edit_fab.html" %}
+{% endif %}
 {% endblock %}

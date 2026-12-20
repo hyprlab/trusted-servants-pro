@@ -1,0 +1,49 @@
+{% import "_background" as bg %}
+{% set c = design.container %}
+%%SELECTOR%% {
+{% if c %}
+width: {{ unit(c.width) }};
+min-height: {{ unit(c.min_height) }};
+{{ macros.borders(c.borders) }}
+{% endif %}
+{{ macros.spacing_margin_y(design.spacing) }}
+{% if c %}
+{{ macros.spacing_padding_all(c.padding) }}
+{% endif %}
+{{ macros.simpleLayout(design.layout, breakpoint) }}
+{% if c and c.hover %}
+transition-duration: {{ unit(c.hover.transition_duration, 'ms') }};
+{% endif %}
+}
+{{ bg.layoutV2(design.layout_v2, breakpoint, isBaseBreakpoint, '%%SELECTOR%%') }}
+{{ bg.fancyBackgroundCss('%%SELECTOR%%', design.background, breakpoint, false, true, true) }}
+{% if c and c.hover %}
+%%SELECTOR%%:hover {
+background: {{ color(c.hover.background) }};
+border-color: {{ color(c.hover.border_color) }};
+box-shadow: {{ css.shadow_value(c.hover.shadow) }};
+}
+{% endif %}
+{# Text Colors #}
+{% set t = design.text_colors %}
+{% if t %}
+%%SELECTOR%% {
+color: {{ color(t.text) }};
+--hw-color-brand: {{ color(t.brand) }};
+}
+%%SELECTOR%%:hover {
+color: {{ color(t.text_hover) }};
+--hw-color-brand: {{ color(t.brand_hover) }};
+}
+{% if t.headings %}
+%%SELECTOR%% h1, %%SELECTOR%% h2, %%SELECTOR%% h3, %%SELECTOR%% h4, %%SELECTOR%% h5, %%SELECTOR%% h6 {
+color: {{ color(t.headings) }};
+{% if c and c.hover %}
+transition-duration: {{ unit(c.hover.transition_duration, 'ms') }};
+{% endif %}
+}
+%%SELECTOR%%:hover h1, %%SELECTOR%%:hover h2, %%SELECTOR%%:hover h3, %%SELECTOR%%:hover h4, %%SELECTOR%%:hover h5, %%SELECTOR%%:hover h6 {
+color: {{ color(t.headings_hover) }};
+}
+{% endif %}
+{% endif %}

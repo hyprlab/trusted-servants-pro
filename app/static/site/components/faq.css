@@ -1,0 +1,55 @@
+/* Frequently Asked Questions (Breakdance's FAQ default.css): the items'
+   shared border, the question buttons, the answers' open and closing
+   states and the icons. The starting border and paddings are the
+   element's defaults; its design settings override them. */
+.hw-faq {
+  display: flex;
+  text-align: left;
+  flex-direction: column;
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  --faqBorderColor: #000;
+  --faqBorderWidth: 2px;
+  --faqItemHorizontalPadding: 16px;
+  --faqItemVerticalPadding: 16px;
+}
+.hw-faq .hw-faq__item { border-style: solid; border-color: var(--faqBorderColor); border-width: var(--faqBorderWidth); }
+.hw-faq .hw-faq__item:not(:first-child) { margin-top: calc(var(--faqBorderWidth) * -1); }
+.hw-faq__answer-content { padding: var(--faqItemVerticalPadding) var(--faqItemHorizontalPadding); padding-top: 0px; }
+.hw-faq__title-tag { font-size: 1.25em; font-weight: 500; margin: 0; padding: 0; text-align: left; }
+.hw-faq__title { text-align: left; }
+.hw-faq__icon > svg, .hw-faq__icon > img { font-size: inherit; width: 1em; height: 1em; }
+.hw-faq__icon > svg[viewBox="0 0 8 12"] { fill: currentColor; }
+.hw-faq__icon { display: flex; align-items: center; font-size: 1em; transition: transform 0.3s ease; }
+.hw-faq__question {
+  border: none;
+  margin: 0;
+  width: 100%;
+  overflow: visible;
+  background: transparent;
+  font: inherit;
+  line-height: normal;
+  -webkit-appearance: none;
+  appearance: none;
+  padding: var(--faqItemVerticalPadding) var(--faqItemHorizontalPadding);
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  cursor: pointer;
+  color: inherit;
+}
+.hw-faq__btn { margin-top: 16px; }
+.hw-faq__item.is-collapsing .hw-faq__answer {
+  height: 0;
+  overflow: hidden;
+  transition: height var(--hw-transition-duration, 300ms) ease;
+}
+.hw-faq__item:not(.is-active, .is-collapsing) .hw-faq__answer { display: none; }
+.hw-faq__question[aria-expanded="true"] .hw-faq__icon--rotate { transform: rotateZ(90deg); }
+.hw-faq__icon--inactive, .hw-faq__question[aria-expanded="true"] .hw-faq__icon--active { display: flex; }
+.hw-faq__icon--active, .hw-faq__question[aria-expanded="true"] .hw-faq__icon--inactive { display: none; }

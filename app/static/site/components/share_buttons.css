@@ -1,0 +1,43 @@
+/* Social Share Buttons: layout, and each network's brand color (the Network
+   chosen for the button); the element's Colors win over it. Below 480px the
+   buttons fold into one Share button that shows them. */
+.hw-share-buttons { display: flex; flex-wrap: wrap; --hw-shbtn-icon-size: 1.125em; --hw-shbtn-padding: .9375em;
+  --hw-shbtn-padding-calc: calc(var(--hw-shbtn-icon-size) / 3); }
+.hw-share-buttons__button { font: inherit; font-size: .875em; line-height: 1; cursor: pointer; display: flex;
+  justify-content: center; align-items: center; margin: 0; padding: 0; border: 0 solid; transition: all ease .2s;
+  -webkit-appearance: none; appearance: none; }
+.hw-share-buttons__button:hover { filter: brightness(120%); }
+.hw-share-buttons__icon { display: flex; box-sizing: content-box; width: var(--hw-shbtn-icon-size);
+  height: var(--hw-shbtn-icon-size); color: #fff; transition: all ease .2s; justify-content: center;
+  padding: var(--hw-shbtn-padding); padding-inline-end: var(--hw-shbtn-padding-calc); }
+.hw-share-buttons__icon .hw-ico { width: 100%; height: 100%; }
+.hw-share-buttons__text { border: 0 solid #eee; border-color: inherit; color: #fff; flex: 1; display: flex; height: 100%;
+  align-items: center; padding: var(--hw-shbtn-padding); padding-inline-start: 0; }
+.hw-share-buttons__button.is-done { opacity: .75; }
+
+.hw-share-buttons__button--facebook { background: #4267B2; border-color: #4267B2; }
+.hw-share-buttons__button--twitter { background: #000; border-color: #000; }
+.hw-share-buttons__button--pinterest { background: #e60023; border-color: #e60023; }
+.hw-share-buttons__button--linkedin { background: #0077b5; border-color: #0077b5; }
+.hw-share-buttons__button--vk { background: #45668e; border-color: #45668e; }
+.hw-share-buttons__button--tumblr { background: #35465c; border-color: #35465c; }
+.hw-share-buttons__button--reddit { background: #ff4500; border-color: #ff4500; }
+.hw-share-buttons__button--digg { background: #005be2; border-color: #005be2; }
+.hw-share-buttons__button--stumbleupon { background: #eb4924; border-color: #eb4924; }
+.hw-share-buttons__button--pocket { background: #ef4056; border-color: #ef4056; }
+.hw-share-buttons__button--whatsapp { background: #075e54; border-color: #075e54; }
+.hw-share-buttons__button--xing { background: #026466; border-color: #026466; }
+.hw-share-buttons__button--telegram { background: #0088cc; border-color: #0088cc; }
+.hw-share-buttons__button--skype { background: #00aff0; border-color: #00aff0; }
+.hw-share-buttons__button--print { background: #555; border-color: #555; }
+.hw-share-buttons__button--email { background: #f26522; border-color: #f26522; }
+.hw-share-buttons__button--bluesky { background: #1185fe; border-color: #1185fe; }
+.hw-share-buttons__button--threads { background: #000; border-color: #000; }
+.hw-share-buttons__button--copy { background: #555; border-color: #555; }
+
+.hw-share-buttons__button--mobile { background: #333; border-color: #333; display: none; }
+
+@media (max-width: 479px) {
+  .hw-share-buttons__button { display: none; }
+  .hw-share-buttons__button--mobile, .hw-share-buttons__button.is-visible { display: flex; }
+}

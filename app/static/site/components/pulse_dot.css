@@ -1,0 +1,31 @@
+/* Pulse Dot (Breakdance's Pulse Dot default.css): the dot and the ring
+   that pulses out of it, sized and colored by the element's design. */
+.hw-pulse-dot {
+  position: relative;
+  display: inline-flex;
+  width: var(--hw-pulse-dot-size, 12px);
+  height: var(--hw-pulse-dot-size, 12px);
+}
+.hw-pulse-dot__ping {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--hw-pulse-dot-radius, 50%);
+  background-color: var(--hw-pulse-dot-color, var(--hw-color-brand));
+  opacity: 0.75;
+  animation: hw-pulse-dot-ping var(--hw-pulse-dot-duration, 2s) infinite;
+}
+.hw-pulse-dot__core {
+  position: relative;
+  width: 100%;
+  border-radius: var(--hw-pulse-dot-radius, 50%);
+  background-color: var(--hw-pulse-dot-color, var(--hw-color-brand));
+  z-index: 1;
+}
+@keyframes hw-pulse-dot-ping {
+  0% { transform: scale(1); opacity: 0.75; }
+  75%, 100% { transform: scale(var(--hw-pulse-dot-scale, 2)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hw-pulse-dot__ping { animation: none; opacity: 0; }
+}

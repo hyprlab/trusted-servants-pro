@@ -1,0 +1,404 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "button",
+    "label": "Button",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "type",
+      "label": "Type",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "progress",
+        "label": "Scroll Progress"
+       },
+       {
+        "value": "icon",
+        "label": "Icon"
+       },
+       {
+        "value": "text",
+        "label": "Icon + Text"
+       }
+      ]
+     },
+     {
+      "key": "icon",
+      "label": "Icon",
+      "type": "icon",
+      "layout": "vertical"
+     },
+     {
+      "key": "text",
+      "label": "Text",
+      "type": "text",
+      "layout": "vertical",
+      "if": {
+       "path": "content.button.type",
+       "op": "equals",
+       "value": "text"
+      }
+     },
+     {
+      "key": "advanced",
+      "label": "Advanced",
+      "type": "section",
+      "ui": "popout",
+      "layout": "vertical",
+      "children": [
+       {
+        "key": "scroll_offset",
+        "label": "Scroll Offset",
+        "type": "number",
+        "layout": "inline"
+       },
+       {
+        "key": "scroll_to_selector",
+        "label": "Scroll To Selector",
+        "type": "text",
+        "layout": "inline",
+        "placeholder": "#element_id, .awesome_class"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "container",
+    "label": "Container",
+    "type": "section",
+    "children": [
+     {
+      "key": "sticky",
+      "label": "Sticky",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "vertical_align",
+      "label": "Vertical Align",
+      "type": "buttonbar",
+      "layout": "inline",
+      "if": {
+       "path": "design.container.sticky",
+       "op": "set"
+      },
+      "options": [
+       {
+        "value": "top",
+        "label": "Top",
+        "icon": "FlexAlignTopIcon"
+       },
+       {
+        "value": "center",
+        "label": "Center",
+        "icon": "FlexAlignCenterVerticalIcon"
+       },
+       {
+        "value": "bottom",
+        "label": "Bottom",
+        "icon": "FlexAlignBottomIcon"
+       }
+      ]
+     },
+     {
+      "key": "horizontal_align",
+      "label": "Horizontal Align",
+      "type": "buttonbar",
+      "layout": "inline",
+      "responsive": true,
+      "if": {
+       "path": "design.container.sticky",
+       "op": "set"
+      },
+      "options": [
+       {
+        "value": "left",
+        "label": "Left",
+        "icon": "FlexAlignLeftIcon"
+       },
+       {
+        "value": "center",
+        "label": "Center",
+        "icon": "FlexAlignCenterHorizontalIcon"
+       },
+       {
+        "value": "right",
+        "label": "Right",
+        "icon": "FlexAlignRightIcon"
+       }
+      ]
+     },
+     {
+      "key": "hide_at_the_top",
+      "label": "Hide At The Top",
+      "type": "toggle",
+      "layout": "inline",
+      "if": {
+       "path": "design.container.sticky",
+       "op": "set"
+      }
+     },
+     {
+      "key": "show",
+      "label": "Show",
+      "type": "select",
+      "layout": "inline",
+      "if": {
+       "path": "design.container.sticky",
+       "op": "set"
+      },
+      "options": [
+       {
+        "value": "always",
+        "label": "Always"
+       },
+       {
+        "value": "half",
+        "label": "Half Way"
+       },
+       {
+        "value": "near",
+        "label": "Near Bottom"
+       }
+      ]
+     },
+     {
+      "key": "animation",
+      "label": "Animation",
+      "type": "select",
+      "layout": "inline",
+      "if": {
+       "path": "design.container.show",
+       "op": "in",
+       "value": [
+        "half",
+        "near"
+       ]
+      },
+      "options": [
+       {
+        "value": "fade",
+        "label": "Fade In"
+       },
+       {
+        "value": "zoom",
+        "label": "Zoom"
+       },
+       {
+        "value": "slide-up",
+        "label": "Slide up"
+       },
+       {
+        "value": "slide-right",
+        "label": "Slide Right"
+       },
+       {
+        "value": "slide-left",
+        "label": "Slide Left"
+       }
+      ]
+     },
+     {
+      "key": "duration",
+      "label": "Duration",
+      "type": "unit",
+      "layout": "inline",
+      "if": {
+       "path": "design.container.show",
+       "op": "in",
+       "value": [
+        "near",
+        "half"
+       ]
+      },
+      "units": [
+       "ms"
+      ],
+      "default_unit": "ms"
+     }
+    ]
+   },
+   {
+    "key": "button",
+    "label": "Button",
+    "type": "section",
+    "children": [
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline",
+      "hover": true
+     },
+     {
+      "key": "size",
+      "label": "Size",
+      "type": "unit",
+      "layout": "inline",
+      "if": {
+       "path": "content.button.type",
+       "op": "not_equals",
+       "value": "text"
+      },
+      "min": 20,
+      "max": 100,
+      "step": 1
+     },
+     {
+      "key": "button_styles",
+      "label": "Button Styles",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "if": {
+       "path": "content.button.type",
+       "op": "equals",
+       "value": "text"
+      },
+      "children": [
+       {
+        "key": "typography",
+        "label": "Typography",
+        "type": "section",
+        "ui": "popout",
+        "preset": "typography"
+       },
+       {
+        "key": "padding",
+        "label": "Padding",
+        "type": "section",
+        "ui": "popout",
+        "preset": "spacing_padding_all"
+       }
+      ]
+     },
+     {
+      "key": "icon",
+      "label": "Icon",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "color",
+        "label": "Color",
+        "type": "color",
+        "layout": "inline",
+        "hover": true
+       },
+       {
+        "key": "size",
+        "label": "Size",
+        "type": "unit",
+        "layout": "inline",
+        "hover": true
+       },
+       {
+        "key": "space_after",
+        "label": "Space After",
+        "type": "unit",
+        "layout": "inline",
+        "if": {
+         "path": "content.button.type",
+         "op": "equals",
+         "value": "text"
+        },
+        "min": 1,
+        "max": 32,
+        "step": 0
+       }
+      ]
+     },
+     {
+      "key": "progress",
+      "label": "Progress",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "if": {
+       "path": "content.button.type",
+       "op": "not_in",
+       "value": [
+        "text",
+        "icon"
+       ]
+      },
+      "children": [
+       {
+        "key": "tracker",
+        "label": "Tracker",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "background",
+        "label": "Background",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "width",
+        "label": "Width",
+        "type": "number",
+        "layout": "inline",
+        "min": 0,
+        "max": 30,
+        "step": 1
+       },
+       {
+        "key": "padding",
+        "label": "Padding",
+        "type": "unit",
+        "layout": "inline",
+        "if": {
+         "path": "content.button.type",
+         "op": "not_equals",
+         "value": "text"
+        },
+        "min": 0,
+        "max": 40,
+        "step": 1
+       }
+      ]
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_all"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "button": {
+    "type": "progress"
+   }
+  },
+  "design": {
+   "container": {
+    "sticky": true,
+    "hide_at_the_top": false
+   }
+  }
+ }
+}

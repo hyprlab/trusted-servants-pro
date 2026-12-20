@@ -1,0 +1,135 @@
+{% set d = design %}
+{% set c = content.content %}
+{% set position = d.layout.image_position %}
+{% set offset = unit(d.quotes.vertical_offset) %}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(d.spacing.wrapper) }}
+--hw-st-width: {{ unit(d.layout.width) }};
+--hw-st-image-size: {{ unit(d.image.size) }};
+{% if d.quotes.style %}
+--hw-st-quote-size: {{ unit(d.quotes.size) or '40px' }};
+{% endif %}
+--hw-st-quote-color: {{ color(d.quotes.color) }};
+{% if d.image.style == 'outlined-circle' %}
+--hw-st-outline-width: {{ unit(d.image.outline.width) }};
+--hw-st-outline-offset: {{ unit(d.image.outline.offset_width) }};
+--hw-st-outline-offset-color: {{ color(d.image.outline.offset_color) }};
+{% else %}
+--hw-st-border-width: {{ unit(d.image.shape_outline.border_width) }};
+--hw-st-border-color: {{ color(d.image.shape_outline.border_color) }};
+{% endif %}
+{% if d.image.shape_outline.shape == 'rounded' %}
+--hw-st-radius: {{ unit(d.image.shape_outline.border_radius) or '8px' }};
+{% elif d.image.shape_outline.shape == 'square' %}
+--hw-st-radius: 0px;
+{% elif d.image.shape_outline.shape == 'circle' %}
+--hw-st-radius: 50%;
+{% endif %}
+{% if d.layout.alignment == 'left' %}
+align-items: flex-start;
+text-align: left;
+{% elif d.layout.alignment == 'right' %}
+align-items: flex-end;
+text-align: right;
+{% elif d.layout.alignment == 'center' %}
+align-items: center;
+text-align: center;
+{% endif %}
+}
+{% if d.image.style == 'outlined-circle' %}
+%%SELECTOR%% .hw-simple-testimonial__image-outer-wrapper.hw-simple-testimonial__outlined-circle-image {
+{% if not color(d.image.outline.color) %}
+background-image: linear-gradient(-45deg, rgba(74, 43, 198, 1) 0%, rgba(185, 25, 229, 1) 100%);
+{% endif %}
+{{ macros.backgroundColor(d.image.outline.color) }}
+}
+{% endif %}
+%%SELECTOR%% .hw-simple-testimonial__image-outer-wrapper {
+margin-bottom: {{ unit(d.spacing.below_image) }};
+{% if d.image.style != 'masked' %}
+{{ css.shadow(d.image.shadow) }}
+{% endif %}
+}
+{% if position == 'bottom' %}
+{% if not unit(d.spacing.below_author_info) %}
+%%SELECTOR%% .hw-simple-testimonial__image-outer-wrapper {
+margin-top: 12px;
+}
+{% endif %}
+{% elif position == 'top' %}
+{% if offset %}
+%%SELECTOR%% .hw-simple-testimonial__quote-mark.left-icon {
+margin-top: -{{ offset }};
+}
+{% endif %}
+{% if not c.author and not c.author_info %}
+%%SELECTOR%% blockquote {
+margin-bottom: {{ offset }};
+}
+{% elif offset %}
+%%SELECTOR%% .hw-simple-testimonial__quote-mark.right-icon {
+margin-bottom: -{{ offset }};
+}
+{% endif %}
+{% endif %}
+{% if position == 'author' or position == 'bottom' %}
+%%SELECTOR%% blockquote {
+margin-top: {{ offset }};
+}
+{% if offset %}
+%%SELECTOR%% .hw-simple-testimonial__quote-mark.right-icon {
+margin-bottom: -{{ offset }};
+}
+{% endif %}
+{% endif %}
+{% if not position %}
+{% if offset %}
+%%SELECTOR%% .hw-simple-testimonial__quote-mark.left-icon {
+margin-top: -{{ offset }};
+}
+{% endif %}
+{% if not c.author and not c.author_info %}
+%%SELECTOR%% blockquote {
+margin-bottom: {{ offset }};
+}
+{% elif offset %}
+%%SELECTOR%% .hw-simple-testimonial__quote-mark.right-icon {
+margin-bottom: -{{ offset }};
+}
+{% endif %}
+{% endif %}
+{% if d.image.black_white %}
+%%SELECTOR%% .hw-simple-testimonial__image-outer-wrapper > .hw-simple-testimonial__image-inner-wrapper > img {
+filter: grayscale(100%);
+}
+{% endif %}
+%%SELECTOR%% .hw-simple-testimonial__quote {
+margin-bottom: {{ unit(d.spacing.below_testimonial) }};
+}
+%%SELECTOR%% .hw-simple-testimonial__quote > blockquote {
+{{ macros.typography(d.typography.testimonial) }}
+}
+%%SELECTOR%% .hw-simple-testimonial__author {
+{{ macros.typography(d.typography.author) }}
+margin-bottom: {{ unit(d.spacing.below_author) }};
+}
+%%SELECTOR%% .hw-simple-testimonial__author-info {
+{{ macros.typography(d.typography.author_info) }}
+margin-bottom: {{ unit(d.spacing.below_author_info) }};
+}
+%%SELECTOR%% .hw-simple-testimonial__quote-mark.left-icon {
+margin-right: {{ unit(d.quotes.horizontal_offset) }};
+}
+%%SELECTOR%% .hw-simple-testimonial__quote-mark path {
+fill: {{ color(d.quotes.color) }};
+}
+%%SELECTOR%% .hw-simple-testimonial__quote-mark.right-icon {
+margin-left: {{ unit(d.quotes.horizontal_offset) }};
+}
+{#- Breakdance hides the whole quote here; Hyprweb hides only its marks,
+    as the setting's place under Quotes says. -#}
+{% if at_or_below(breakpoint, d.quotes.hide_below) %}
+%%SELECTOR%% .hw-simple-testimonial__quote-mark {
+display: none;
+}
+{% endif %}

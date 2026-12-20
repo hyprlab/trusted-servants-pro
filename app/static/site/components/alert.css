@@ -1,0 +1,10 @@
+/* Alert: layout only; each type's colors, the padding, borders and type come from the
+   element's settings. Icons are 1em of their font size. */
+.hw-alert { display: flex; align-items: flex-start; min-width: 0; max-width: 100%; }
+.hw-alert__icon { display: inline-flex; flex: none; line-height: 0; }
+.hw-alert__icon .hw-ico, .hw-alert__close .hw-ico { width: 1em; height: 1em; }
+.hw-alert__body { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.hw-alert__title { margin: 0; }
+.hw-alert__text > :first-child { margin-top: 0; }
+.hw-alert__text > :last-child { margin-bottom: 0; }
+.hw-alert__close { display: inline-flex; flex: none; margin: -4px -6px 0 0; padding: 4px; border: 0; background: none; color: inherit; line-height: 0; cursor: pointer; }

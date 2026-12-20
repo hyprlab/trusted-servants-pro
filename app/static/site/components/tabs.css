@@ -1,0 +1,175 @@
+/* Tabs and Advanced Tabs (Breakdance's custom-tabs.css): the tab list in its
+   three styles (Tabs, Pills, Bar), the panels, the small-screen dropdown and
+   vertical tabs. Each style's starting colors are those of the Style the
+   element's design chooses; its settings override them. */
+.hw-tabs, .hw-simple-tabs {
+  --tabs-bg: var(--hw-color-background, #fff);
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  --activeColor: var(--hw-color-brand);
+  --hoverColor: var(--hw-color-brand);
+  --activeUnderlineColor: var(--hw-color-brand);
+  --hoverUnderlineColor: var(--hw-color-brand);
+  --inactiveColor: var(--hw-color-text, #6b7280);
+  --separatorColor: #e5e7eb;
+  --separatorWidth: 1px;
+  --activeUnderlineSize: 2px;
+  --activeUnderlineRadius: 0;
+  --hw-tabs-space-after: 24px;
+}
+.hw-tabs__tabslist--tabs, .hw-tabs__tabslist--default {
+  --activeBgColor: transparent;
+  --hoverBgColor: transparent;
+  --inactiveBgColor: transparent;
+}
+.hw-tabs__tabslist--pills {
+  --activeBgColor: #e0e7ff;
+  --hoverBgColor: transparent;
+  --inactiveBgColor: transparent;
+  --separatorColor: transparent;
+}
+.hw-tabs__tabslist--bar {
+  --activeBgColor: #ffffff;
+  --hoverBgColor: #f9fafb;
+  --inactiveBgColor: #ffffff;
+}
+.hw-tabs__panel { display: none; }
+.hw-tabs__panel.is-active { display: block; }
+.hw-tabs__panel:focus { outline: none; }
+.hw-tabs__panel:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.hw-tabs__tabslist {
+  --transitionTime: 100ms;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: center;
+  width: 100%;
+  gap: 32px;
+}
+.hw-tabs__tab {
+  padding: 16px 8px;
+  margin: 0;
+  display: inline-flex;
+  border: 0;
+  background: none;
+  font: inherit;
+  align-items: center;
+  flex-shrink: 0;
+  position: relative;
+  transition: all var(--transitionTime) ease;
+  cursor: pointer;
+  appearance: none;
+}
+.hw-tabs__tab-title {
+  transition: all var(--transitionTime) ease;
+  font-weight: 600;
+  width: 100%;
+  text-align: center;
+}
+.hw-tabs__tab-icon { display: flex; margin-right: 8px; transform: translate(0, 0); }
+.hw-tabs__tab-icon > svg, .hw-tabs__tab-icon > img {
+  font-size: inherit;
+  width: 1em;
+  height: 1em;
+  transition: all var(--transitionTime) ease;
+}
+.hw-tabs__select {
+  display: none;
+  width: 100%;
+  border-radius: 6px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' d='m7 10 5 5 5-5'/%3e%3c/svg%3e");
+  background-position: right 0.5rem center;
+  background-repeat: no-repeat;
+  background-size: 1.5em 1.5em;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  margin-bottom: var(--hw-tabs-space-after);
+  font: inherit;
+}
+/* Tabs */
+.hw-tabs__tabslist--tabs, .hw-tabs__tabslist--default { border-bottom: var(--separatorWidth) solid var(--separatorColor); }
+.hw-tabs__tabslist--tabs .hw-tabs__tab.is-active .hw-tabs__tab-title,
+.hw-tabs__tabslist--default .hw-tabs__tab.is-active .hw-tabs__tab-title { color: var(--activeColor); }
+.hw-tabs__tabslist--tabs .hw-tabs__tab::after, .hw-tabs__tabslist--default .hw-tabs__tab::after,
+.hw-tabs__tabslist--bar .hw-tabs__tab::after {
+  content: "";
+  width: 100%;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: var(--activeUnderlineSize);
+  transition: background-color var(--transitionTime) ease;
+  border-radius: var(--activeUnderlineRadius);
+}
+.hw-tabs__tabslist--tabs .hw-tabs__tab:hover::after, .hw-tabs__tabslist--default .hw-tabs__tab:hover::after,
+.hw-tabs__tabslist--bar .hw-tabs__tab:hover::after { background-color: var(--hoverUnderlineColor); }
+.hw-tabs__tabslist--tabs .hw-tabs__tab.is-active::after, .hw-tabs__tabslist--default .hw-tabs__tab.is-active::after,
+.hw-tabs__tabslist--bar .hw-tabs__tab.is-active::after { background-color: var(--activeUnderlineColor); }
+.hw-tabs__tab .hw-tabs__tab-title, .hw-tabs__tab .hw-tabs__tab-icon > svg { color: var(--inactiveColor); }
+.hw-tabs__tabslist--tabs .hw-tabs__tab.is-active .hw-tabs__tab-icon > svg,
+.hw-tabs__tabslist--default .hw-tabs__tab.is-active .hw-tabs__tab-icon > svg { color: var(--activeColor); }
+.hw-tabs__tabslist--tabs .hw-tabs__tab:hover .hw-tabs__tab-icon > svg,
+.hw-tabs__tabslist--default .hw-tabs__tab:hover .hw-tabs__tab-icon > svg,
+.hw-tabs__tabslist--tabs .hw-tabs__tab:hover .hw-tabs__tab-title,
+.hw-tabs__tabslist--default .hw-tabs__tab:hover .hw-tabs__tab-title { color: var(--activeColor); }
+/* Pills */
+.hw-tabs__tabslist--pills { gap: 24px; }
+.hw-tabs__tabslist--pills .hw-tabs__tab { padding: 8px 16px; border-radius: 4px; }
+/* Bar */
+.hw-tabs__tabslist--bar {
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  gap: 0 !important;
+  border-radius: 8px;
+  display: inline-flex;
+  width: fit-content;
+  justify-content: unset;
+  overflow: hidden;
+}
+.hw-tabs__tabslist--bar .hw-tabs__tab { padding: 16px 40px; border-right: 1px solid var(--separatorColor); }
+.hw-tabs__tabslist--bar .hw-tabs__tab:last-child { border-right: none; }
+.hw-tabs__tabslist--bar .hw-tabs__tab:not(.is-active):hover::after { display: none; }
+.hw-tabs__tabslist-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  margin-bottom: var(--hw-tabs-space-after);
+}
+.hw-tabs-content-container { width: 100%; }
+/* Scrollable on small screens */
+.hw-tabs__tabslist-container--scrollable .hw-tabs__tabslist { scrollbar-width: none; }
+.hw-tabs__tabslist-container--scrollable .hw-tabs__tabslist::-webkit-scrollbar { display: none; }
+.hw-tabs__tabslist-container--scrollable::after {
+  content: "";
+  display: none;
+  width: 20px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  right: 0;
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, var(--tabs-bg) 100%);
+}
+/* Vertical */
+.hw-tabs__tabslist-container.is-vertical { flex-shrink: 0; }
+.hw-tabs__tabslist-container.is-vertical .hw-tabs__tabslist { flex-direction: column; gap: 8px; }
+.hw-tabs__tabslist-container.is-vertical .hw-tabs__tabslist--tabs,
+.hw-tabs__tabslist-container.is-vertical .hw-tabs__tabslist--default {
+  border-bottom: 0;
+  border-left: var(--separatorWidth) solid var(--separatorColor);
+}
+.hw-tabs__tabslist-container.is-vertical .hw-tabs__tab { padding: 14px 18px; }
+.hw-tabs__tabslist-container.is-vertical .hw-tabs__tabslist--tabs .hw-tabs__tab::after,
+.hw-tabs__tabslist-container.is-vertical .hw-tabs__tabslist--default .hw-tabs__tab::after,
+.hw-tabs__tabslist-container.is-vertical .hw-tabs__tabslist--bar .hw-tabs__tab::after {
+  width: var(--activeUnderlineSize);
+  height: 100%;
+}
+.hw-tabs__tabslist-container.is-vertical .hw-tabs__tabslist--bar .hw-tabs__tab {
+  border-right: 0;
+  border-bottom: 1px solid var(--separatorColor);
+}
+.hw-tab { text-align: left; width: 100%; max-width: 100%; }
+.hw-tab-link { cursor: pointer; }

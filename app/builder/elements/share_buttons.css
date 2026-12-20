@@ -1,0 +1,137 @@
+{% set st = design.style %}
+{% set b = design.button %}
+%%SELECTOR%% {
+{% if design.spacing %}{{ macros.spacing_margin_y(design.spacing.container) }}{% endif %}
+justify-content: {{ design.position.alignment or 'flex-start' }};
+gap: {{ unit(design.spacing.between_buttons) }};
+--hw-shbtn-icon-size: {{ unit(b.icon_size) }};
+--hw-shbtn-padding: {{ unit(b.padding) }};
+}
+{% if design.position.placement == 'floating' %}
+%%SELECTOR%% {
+position: fixed;
+z-index: 100;
+}
+{% if design.position.floating_position == 'left' %}
+%%SELECTOR%% {
+top: 0;
+left: 0;
+transform: translate(0, calc(50vh - 50%));
+width: auto;
+height: 100%;
+flex-direction: column;
+}
+{% elif design.position.floating_position == 'right' %}
+%%SELECTOR%% {
+top: 0;
+right: 0;
+transform: translate(0, calc(50vh - 50%));
+width: auto;
+height: 100%;
+flex-direction: column;
+}
+{% elif design.position.floating_position == 'top' %}
+%%SELECTOR%% {
+top: 0;
+left: 0;
+transform: translate(calc(50vw - 50%));
+}
+{% else %}
+%%SELECTOR%% {
+bottom: 0;
+left: 0;
+transform: translate(calc(50vw - 50%));
+}
+{% endif %}
+{% endif %}
+{% if st.style == 'outline' %}
+%%SELECTOR%% .hw-share-buttons__text {
+border-width: 2px;
+{% if st.display == 'icon-text' %}
+border-left: 0;
+{% endif %}
+background: #fff;
+color: #222;
+padding-inline-start: var(--hw-shbtn-padding);
+}
+{% elif st.style == 'minimal' %}
+%%SELECTOR%% .hw-share-buttons__text {
+background: #fff;
+color: #222;
+padding-inline-start: var(--hw-shbtn-padding);
+}
+{% elif st.style == 'box' %}
+%%SELECTOR%% .hw-share-buttons__text {
+background-color: rgba(0, 0, 0, 0.15);
+padding-inline-start: var(--hw-shbtn-padding);
+}
+{% elif not st.style and st.display == 'text' %}
+%%SELECTOR%% .hw-share-buttons__text {
+padding-inline-start: var(--hw-shbtn-padding);
+}
+{% elif st.style == 'flat' and st.display == 'text' %}
+%%SELECTOR%% .hw-share-buttons__text {
+padding-inline-start: var(--hw-shbtn-padding);
+}
+{% endif %}
+{% if st.display == 'icon' or st.style == 'minimal' or st.style == 'box' %}
+%%SELECTOR%% .hw-share-buttons__icon {
+padding-inline-end: var(--hw-shbtn-padding);
+}
+{% endif %}
+{% set bs = b.border.style if b.border else '' %}
+{% if bs == 'circle' %}
+%%SELECTOR%% .hw-share-buttons__button {
+border-radius: 300px;
+}
+{% if st.display == 'icon-text' and st.style != 'minimal' %}
+%%SELECTOR%% .hw-share-buttons__icon {
+border-radius: 21px 0 0 21px;
+}
+%%SELECTOR%% .hw-share-buttons__text {
+border-radius: 0 21px 21px 0;
+}
+{% else %}
+%%SELECTOR%% .hw-share-buttons__icon, %%SELECTOR%% .hw-share-buttons__text {
+border-radius: 21px;
+}
+{% endif %}
+{% elif bs == 'custom' %}
+%%SELECTOR%% .hw-share-buttons__button {
+{{ macros.border_radius(b.border.radius) }}
+}
+{% if st.display == 'icon-text' and st.style != 'minimal' %}
+%%SELECTOR%% .hw-share-buttons__icon {
+{{ macros.border_radius(b.border.radius) }}
+border-top-right-radius: 0;
+border-bottom-right-radius: 0;
+}
+%%SELECTOR%% .hw-share-buttons__text {
+{{ macros.border_radius(b.border.radius) }}
+border-top-left-radius: 0;
+border-bottom-left-radius: 0;
+}
+{% else %}
+%%SELECTOR%% .hw-share-buttons__icon, %%SELECTOR%% .hw-share-buttons__text {
+border-radius: 21px;
+}
+{% endif %}
+{% endif %}
+{% set c = b.colors %}
+%%SELECTOR%% .hw-share-buttons__button {
+background-color: {{ color(c.background) }};
+border-color: {{ color(c.border) }};
+}
+%%SELECTOR%% .hw-share-buttons__icon {
+color: {{ color(c.icon) }};
+}
+%%SELECTOR%% .hw-share-buttons__text {
+{% if design.typography %}{{ macros.typography(design.typography.text) }}{% endif %}
+}
+%%SELECTOR%% .hw-share-buttons__button:hover {
+background-color: {{ color(c.background_hover) }};
+border-color: {{ color(c.border_hover) }};
+}
+%%SELECTOR%% .hw-share-buttons__button:hover .hw-share-buttons__icon {
+color: {{ color(c.icon_hover) }};
+}

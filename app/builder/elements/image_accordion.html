@@ -1,0 +1,17 @@
+{% import "_imagery.html" as im with context %}
+<div {{ attrs() }}>
+{%- for item in content.content.images %}
+<div class="hw-image-accordion__item hw-image-accordion__item-{{ loop.index }}">
+{%- if link(item.link) %}<a class="hw-image-accordion__link"{{ link_attrs(item.link) }} aria-label="{{ item.title }}"></a>{% endif -%}
+{%- if item.icon and (item.icon.svg or item.icon.url) %}<div class="hw-image-accordion__content-item hw-image-accordion__icon">{{ icon(item.icon) }}</div>{% endif -%}
+{%- if item.title %}<div class="hw-image-accordion__content-item hw-image-accordion__title">{{ item.title }}</div>{% endif -%}
+{%- if item.text %}<div class="hw-image-accordion__content-item hw-image-accordion__desc">{{ nl2br(item.text) }}</div>{% endif -%}
+{%- if img(item.image) -%}
+{{ im.image(item.image, item.image_options.alt if item.image_options else '', item.image_options.lazy_load if item.image_options else false) }}
+{%- else -%}
+<span class="hw-image-object hw-image-accordion__empty"></span>
+{%- endif -%}
+</div>
+{%- endfor %}
+{%- if ctx.builder and not content.content.images|length %}<span class="hw-placeholder hw-image-accordion__none">Add images</span>{% endif -%}
+</div>

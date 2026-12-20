@@ -1,0 +1,161 @@
+{#- Users: the Add user modal and the scripts that open it (from the
+   list's button, or for an access request). -#}
+{# ---- Add user ---------------------------------------------------- #}
+<div class="modal" id="user-new-modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="user-new-title">
+    <div class="modal-head">
+      <h2 id="user-new-title">Add user</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button>
+    </div>
+    <form method="post" action="{{ url_for('auth.users_create') }}" class="form" id="user-new-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if embed %}<input type="hidden" name="embed" value="1">{% endif %}
+      {% if _prefill_rid %}<input type="hidden" name="access_request_id" value="{{ _prefill_rid }}">{% endif %}
+      <div class="modal-body">
+        <section class="card data-card dlg-section">
+          <div class="dlg-section-intro">
+            <div class="data-card-head">{{ icon('user') }}<span>Profile</span></div>
+            <p>Who this is and how to reach them. They sign in with the username, which is their email unless you change it.</p>
+          </div>
+          <div class="dlg-section-fields">
+            <div class="dlg-fields-2">
+              <label>Email<input name="email" type="email" value="{{ _prefill_email }}" required maxlength="255" autocomplete="off"></label>
+              {# Usernames are email addresses: this one follows Email until
+                 it's typed into (script below). #}
+              <label>Username<input name="username" type="email" value="{{ _prefill_username }}" required maxlength="255"
+                                    placeholder="Their email address" autocomplete="off" data-username-follows-email></label>
+              <label>Name<input name="name" value="{{ _prefill_name }}" placeholder="(optional)"></label>
+              <label>Phone<input name="phone" type="tel" value="{{ _prefill_phone }}" placeholder="(optional)"></label>
+            </div>
+          </div>
+        </section>
+        <section class="card data-card dlg-section">
+          <div class="dlg-section-intro">
+            <div class="data-card-head">{{ icon('key') }}<span>Password</span></div>
+            <p>Generate one, or type your own. It has to meet every rule in the list.</p>
+          </div>
+          {# Password generator. "Generate" asks the server for a random
+             password (auth._generate_password: CSPRNG, no look-alike
+             characters, redrawn until it passes the policy for the
+             username and email typed above) and reveals it so it can be
+             copied. Typing your own works too; the checklist mirrors
+             validate_password_policy and blocks submit until it passes. #}
+          <div class="dlg-section-fields pwgen" data-pwgen>
+            <label class="pwgen-label" for="new-user-password">Password</label>
+            <div class="pwgen-row">
+              <input id="new-user-password" name="password" type="password" required
+                     minlength="{{ pw_min_length }}" autocomplete="new-password"
+                     spellcheck="false" autocapitalize="off" data-pwgen-input>
+              <button type="button" class="btn btn-sm" data-pwgen-show aria-pressed="false"
+                      aria-controls="new-user-password">Show</button>
+              <button type="button" class="btn btn-sm" data-pwgen-copy
+                      title="Copy the password to the clipboard">Copy</button>
+            </div>
+            <div class="pwgen-controls">
+              <button type="button" class="btn btn-sm btn-secondary" data-pwgen-generate>
+                {{ icon('refresh') }}<span>Generate</span></button>
+              <label class="pwgen-length">Length
+                <select data-pwgen-length aria-label="Generated password length">
+                  {% for n in pw_gen_lengths %}<option value="{{ n }}"{% if n == pw_gen_default %} selected{% endif %}>{{ n }}</option>{% endfor %}
+                </select>
+              </label>
+            </div>
+            <div class="pwreset-strength" aria-live="polite">
+              <div class="pwreset-strength-bar"><span data-pwgen-fill></span></div>
+              <div class="pwreset-strength-label" data-pwgen-label>Generate a password or type one</div>
+            </div>
+            <ul class="pwreset-policy" aria-label="Password requirements">
+              <li data-rule="length">At least {{ pw_min_length }} characters</li>
+              <li data-rule="lower">A lowercase letter</li>
+              <li data-rule="upper">An uppercase letter</li>
+              <li data-rule="digit">A digit</li>
+              <li data-rule="symbol">A symbol ({{ pw_symbols|list|join(' ') }})</li>
+              <li data-rule="personal">Not the username or email</li>
+            </ul>
+          </div>
+        </section>
+        <section class="card data-card dlg-section">
+          <div class="dlg-section-intro">
+            <div class="data-card-head">{{ icon('award') }}<span>Role</span></div>
+            <p>Decides what they can see and change. New accounts start as Viewer, so one made in a hurry never begins with admin rights. A new admin sets up two-factor at first sign-in.</p>
+          </div>
+          <div class="dlg-section-fields">
+            {{ role_choices(_prefill_role if _prefill_role in roles else 'viewer') }}
+          </div>
+        </section>
+        <section class="card data-card dlg-section">
+          <div class="dlg-section-intro">
+            <div class="data-card-head">{{ icon('mail') }}<span>Welcome</span></div>
+            <p>What happens once the account exists.</p>
+          </div>
+          <div class="dlg-section-fields user-edit-toggles">
+            <label class="mode-toggle user-edit-toggle">
+              <input type="checkbox" name="add_to_email_list" value="1" checked>
+              <span class="mode-track"><span class="mode-thumb"></span></span>
+              <span class="user-edit-toggle-label">
+                <b>Add to the Email List</b>
+                <span class="muted smaller">Their name, email and phone join the Trusted Servants Email List, for updates sent to everyone on it.</span>
+              </span>
+            </label>
+            <label class="mode-toggle user-edit-toggle">
+              <input type="checkbox" name="send_welcome_email" value="1" checked>
+              <span class="mode-track"><span class="mode-thumb"></span></span>
+              <span class="user-edit-toggle-label">
+                <b>Email login details to them</b>
+                <span class="muted smaller">Sends the username, password, and a summary of what their role can do. Needs email set up in Settings, Domain / Email.</span>
+              </span>
+            </label>
+          </div>
+        </section>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary" data-create-user-submit>Create user</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+(function () {
+  // Create shows a spinner until the reloaded page brings its toasts;
+  // it clears if the page comes back from the back/forward cache.
+  var create = document.querySelector('[data-create-user-submit]');
+  if (create) {
+    create.form.addEventListener('submit', function () {
+      create.classList.add('is-submitting');
+      create.setAttribute('aria-busy', 'true');
+    });
+    window.addEventListener('pageshow', function () {
+      create.classList.remove('is-submitting');
+      create.removeAttribute('aria-busy');
+    });
+  }
+  // The username follows the email until the admin types a different one.
+  var user = document.querySelector('[data-username-follows-email]');
+  var email = user && user.form.elements.email;
+  if (!email) return;
+  var follows = !user.value || user.value === email.value;
+  user.addEventListener('input', function () { follows = !user.value || user.value === email.value; });
+  email.addEventListener('input', function () {
+    if (follows) { user.value = email.value; user.dispatchEvent(new Event('input')); follows = true; }
+  });
+})();
+</script>
+{% if _open_new %}
+{# Opened for an access request, or again after a create that failed:
+   once admin/page-swap.js has bound the button, open the page and put the cursor in
+   the first field still empty. #}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var btn = document.querySelector('[data-user-new-open]');
+    if (!btn) return;
+    btn.click();
+    setTimeout(function () {
+      var form = document.getElementById('user-new-form');
+      var f = form && (form.querySelector('.dlg-fields-2 input:invalid') || form.elements.password);
+      if (f) f.focus({ preventScroll: true });
+    }, 450);
+  });
+</script>
+{% endif %}

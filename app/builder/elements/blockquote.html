@@ -1,0 +1,17 @@
+{#- Breakdance's blockquote: the quote, a quote icon inline with it or above it, and the author. -#}
+{%- set c = content.content -%}
+{%- set q = design.quotes -%}
+{%- set text -%}<span class="hw-blockquote__text">{{ rich(c.text) if c.text else 'It is not the strongest of the species that survives, nor the most intelligent, but the one most responsive to change.' }}</span>{%- endset -%}
+<div {{ attrs() }}>
+{%- if q.icon and (q.icon.svg or q.icon.url) -%}
+{%- if q.icon_position == 'above' -%}
+<p class="hw-blockquote__above"><span class="hw-blockquote__icon">{{ icon(q.icon) }}</span></p>
+<p>{{ text|safe }}</p>
+{%- else -%}
+<p class="hw-blockquote__inline"><span class="hw-blockquote__icon">{{ icon(q.icon) }}</span>{{ text|safe }}</p>
+{%- endif -%}
+{%- else -%}
+<p>{{ text|safe }}</p>
+{%- endif -%}
+{%- if c.author %}<cite class="hw-blockquote__author">{{ rich(c.author) }}</cite>{% endif -%}
+</div>

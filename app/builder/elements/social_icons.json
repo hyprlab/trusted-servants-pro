@@ -1,0 +1,379 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "social_networks",
+      "label": "Social Networks",
+      "type": "repeater",
+      "layout": "vertical",
+      "item_label": "Social Network",
+      "button_name": "Add Icon",
+      "fields": [
+       {
+        "key": "link",
+        "label": "Link",
+        "type": "link",
+        "layout": "vertical"
+       },
+       {
+        "key": "type",
+        "label": "Type",
+        "type": "select",
+        "layout": "vertical",
+        "options": [
+         {
+          "value": "custom",
+          "label": "Custom"
+         },
+         {
+          "value": "facebook",
+          "label": "Facebook"
+         },
+         {
+          "value": "twitter",
+          "label": "Twitter"
+         },
+         {
+          "value": "instagram",
+          "label": "Instagram"
+         },
+         {
+          "value": "youtube",
+          "label": "YouTube"
+         },
+         {
+          "value": "dribbble",
+          "label": "Dribbble"
+         },
+         {
+          "value": "behance",
+          "label": "Behance"
+         },
+         {
+          "value": "github",
+          "label": "GitHub"
+         },
+         {
+          "value": "linkedin",
+          "label": "LinkedIn"
+         },
+         {
+          "value": "vimeo",
+          "label": "Vimeo"
+         }
+        ]
+       },
+       {
+        "key": "icon",
+        "label": "Icon",
+        "type": "icon",
+        "layout": "vertical",
+        "if": {
+         "path": "%%CURRENTPATH%%.type",
+         "op": "equals",
+         "value": "custom"
+        }
+       },
+       {
+        "key": "icon_color",
+        "label": "Icon Color",
+        "type": "color",
+        "layout": "inline",
+        "hover": true,
+        "if": {
+         "path": "%%CURRENTPATH%%.type",
+         "op": "equals",
+         "value": "custom"
+        }
+       },
+       {
+        "key": "background",
+        "label": "Background",
+        "type": "color",
+        "layout": "inline",
+        "hover": true,
+        "if": {
+         "path": "%%CURRENTPATH%%.type",
+         "op": "equals",
+         "value": "custom"
+        }
+       },
+       {
+        "key": "aria_label",
+        "label": "Aria Label",
+        "type": "text",
+        "layout": "inline"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "icons",
+    "label": "Icons",
+    "type": "section",
+    "children": [
+     {
+      "key": "icon_color",
+      "label": "Icon Color",
+      "type": "color",
+      "layout": "inline",
+      "hover": true
+     },
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline",
+      "hover": true
+     },
+     {
+      "key": "size",
+      "label": "Size",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 8,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "shape",
+      "label": "Shape",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "100%",
+        "label": "Circle"
+       },
+       {
+        "value": "0",
+        "label": "Square"
+       },
+       {
+        "value": "custom",
+        "label": "Custom"
+       }
+      ]
+     },
+     {
+      "key": "radius",
+      "label": "Radius",
+      "type": "unit",
+      "layout": "inline",
+      "if": {
+       "path": "design.icons.shape",
+       "op": "equals",
+       "value": "custom"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "units": [
+       "px",
+       "%"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "border",
+      "label": "Border",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "border",
+        "label": "Border",
+        "type": "border",
+        "layout": "vertical"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "layout",
+    "label": "Layout",
+    "type": "section",
+    "children": [
+     {
+      "key": "direction",
+      "label": "Direction",
+      "type": "buttonbar",
+      "layout": "inline",
+      "responsive": true,
+      "options": [
+       {
+        "value": "row",
+        "label": "Horizontal",
+        "icon": "EllipsisIcon"
+       },
+       {
+        "value": "column",
+        "label": "Vertical",
+        "icon": "EllipsisVerticalIcon"
+       }
+      ]
+     },
+     {
+      "key": "space_between",
+      "label": "Space Between",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 128,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     }
+    ]
+   },
+   {
+    "key": "effect",
+    "label": "Effect",
+    "type": "section",
+    "children": [
+     {
+      "key": "transition_duration",
+      "label": "Transition Duration",
+      "type": "unit",
+      "layout": "inline",
+      "min": 0,
+      "max": 1000,
+      "step": 1,
+      "units": [
+       "ms"
+      ],
+      "default_unit": "ms"
+     },
+     {
+      "key": "scale_on_hover",
+      "label": "Scale On Hover",
+      "type": "number",
+      "layout": "inline",
+      "min": 1,
+      "max": 2,
+      "step": 0.1
+     },
+     {
+      "key": "opacity",
+      "label": "Opacity",
+      "type": "number",
+      "layout": "inline",
+      "hover": true,
+      "min": 0,
+      "max": 1,
+      "step": 0.1
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "social_networks": [
+     {
+      "link": {
+       "type": "url",
+       "url": "https://www.facebook.com/"
+      },
+      "type": "facebook"
+     },
+     {
+      "link": {
+       "type": "url",
+       "url": "https://twitter.com/"
+      },
+      "type": "twitter"
+     },
+     {
+      "link": {
+       "type": "url",
+       "url": "https://www.instagram.com/"
+      },
+      "type": "instagram"
+     },
+     {
+      "link": {
+       "type": "url",
+       "url": "http://linkedin.com/"
+      },
+      "type": "linkedin"
+     },
+     {
+      "link": {
+       "type": "url",
+       "url": "https://www.youtube.com/"
+      },
+      "type": "youtube"
+     }
+    ]
+   }
+  },
+  "design": {
+   "icons": {
+    "icon_color": "#FFFFFF",
+    "size": {
+     "@base": "24px"
+    },
+    "padding": {
+     "@base": "10px"
+    },
+    "shape": "0"
+   },
+   "layout": {
+    "direction": {
+     "@base": "row"
+    },
+    "space_between": {
+     "@base": "12px"
+    }
+   },
+   "effect": {
+    "opacity": 1,
+    "opacity_hover": 0.8,
+    "scale_on_hover": 1.1
+   }
+  }
+ }
+}

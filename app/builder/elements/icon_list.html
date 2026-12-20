@@ -1,0 +1,16 @@
+{%- set c = content.content or {} -%}
+<div {{ attrs('hw-icon-list--background' if (design.icon and design.icon.background) else '') }}>
+<ul>
+{%- for item in c.list or [] -%}
+{%- set href = link(item.link) -%}
+<li>
+{%- if href %}<a class="hw-icon-list__item-wrapper"{{ link_attrs(item.link) }}>{% else %}<div class="hw-icon-list__item-wrapper">{% endif -%}
+<span class="hw-icon-list__icon">
+{%- if item.icon and (item.icon.svg or item.icon.url) %}{{ icon(item.icon) }}{% else %}<svg class="hw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>{% endif -%}
+</span>
+<span class="hw-icon-list__text" data-hw-edit="content.content.list[{{ loop.index0 }}].text">{{ rich(item.text) }}</span>
+{%- if href %}</a>{% else %}</div>{% endif -%}
+</li>
+{%- endfor -%}
+</ul>
+</div>

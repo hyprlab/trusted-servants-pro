@@ -1,0 +1,181 @@
+{#- Settings > Modules pane (admins): each module on or off, and which
+   roles may use it. -#}
+      <div class="settings-pane" data-pane="modules">
+        {# Per-module role-permission picker — sits between the info
+           column and the on/off toggle on each row. The dropdown
+           submits on change so the admin doesn't have to click Save.
+           A single endpoint handles all four modules; the hidden
+           `module` field tells it which row was changed. #}
+        {% macro module_role_picker(module_key, current_role) %}
+        <form method="post" action="{{ url_for('main.module_role_save') }}"
+              class="module-role-form" data-module-role-form
+              data-refresh-sidebar="1">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="module" value="{{ module_key }}">
+          <label class="module-role-label">
+            <span class="muted smaller">Access</span>
+            <select name="required_role" onchange="this.form.submit()"
+                    title="Who can access this module">
+              {% for k, lbl in role_tiers %}
+              <option value="{{ k }}" {% if current_role == k %}selected{% endif %}>{{ lbl }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <noscript><button class="btn btn-sm">Save</button></noscript>
+        </form>
+        {% endmacro %}
+        <ul class="special-pages-list">
+          {% set _ig_perm_tooltip = "Visibility and editing for Email Accounts are hard-gated to admins and the Intergroup Member role — the per-module role setting can't loosen this. Editing the account list itself stays admin-only. Intergroup-flagged libraries are editable by admins + Intergroup Members; regular Editors can't edit them." %}
+          <li class="special-page-row special-page-row-with-children">
+            <div class="special-page-info">
+              <div class="u-name">Intergroup module {% call chip('Intergroup module') %}Show or hide the <b>Intergroup</b> sidebar subsection. When on, the section surfaces the Email Accounts page (toggled separately below) plus shortcuts to the <i>Intergroup Minutes</i> and <i>Intergroup Documents</i> libraries (when those libraries exist). Editing Documents &amp; Minutes is gated to admins and the new <b>Intergroup Member</b> role; Email Accounts stays admin-only.{% endcall %}</div>
+            </div>
+            {{ module_role_picker('intergroup_module', site.intergroup_module_required_role if site else 'viewer') }}
+            <form method="post" action="{{ url_for('main.intergroup_module_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <label class="mode-toggle" title="Enable Intergroup module">
+                <input type="checkbox" name="intergroup_module_enabled" value="1"
+                       onchange="this.form.submit()"
+                       {% if site and site.intergroup_module_enabled %}checked{% endif %}>
+                <span class="mode-track"><span class="mode-thumb"></span></span>
+              </label>
+              <noscript><button class="btn btn-sm btn-primary">Save</button></noscript>
+            </form>
+            <ul class="special-page-subrows">
+              <li class="special-page-subrow" title="{{ _ig_perm_tooltip }}">
+                <div class="special-page-info">
+                  <div class="u-name">
+                    Email Accounts {% call chip('Email Accounts') %}Show or hide the Email Accounts entry inside the Intergroup subsection. Turn this off to keep Minutes &amp; Documents visible while hiding the Email page. <b>The Email Accounts page itself is hard-gated to admins and Intergroup Members</b> regardless of the role setting below; editing the account list stays admin-only.{% endcall %}
+                    <span class="perm-info-badge" tabindex="0"
+                          title="{{ _ig_perm_tooltip }}"
+                          aria-label="{{ _ig_perm_tooltip }}">Admin &amp; Intergroup Member only</span>
+                  </div>
+                </div>
+                {{ module_role_picker('intergroup', site.intergroup_required_role if site else 'viewer') }}
+                <form method="post" action="{{ url_for('main.intergroup_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <label class="mode-toggle" title="Show Email Accounts in the Intergroup section">
+                    <input type="checkbox" name="intergroup_enabled" value="1"
+                           onchange="this.form.submit()"
+                           {% if site and site.intergroup_enabled %}checked{% endif %}>
+                    <span class="mode-track"><span class="mode-thumb"></span></span>
+                  </label>
+                  <noscript><button class="btn btn-sm btn-primary">Save</button></noscript>
+                </form>
+              </li>
+            </ul>
+          </li>
+          <li class="special-page-row">
+            <div class="special-page-info">
+              <div class="u-name">{{ site.zoom_tech_title or 'Zoom Tech Training' }} {% call chip() %}Show or hide the Zoom Tech Training page from the sidebar.{% endcall %}</div>
+            </div>
+            {{ module_role_picker('zoom_tech', site.zoom_tech_required_role if site else 'viewer') }}
+            <form method="post" action="{{ url_for('main.zoom_tech_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <label class="mode-toggle" title="Enable Zoom Tech Training page">
+                <input type="checkbox" name="zoom_tech_enabled" value="1"
+                       onchange="this.form.submit()"
+                       {% if site and site.zoom_tech_enabled %}checked{% endif %}>
+                <span class="mode-track"><span class="mode-thumb"></span></span>
+              </label>
+              <noscript><button class="btn btn-sm btn-primary">Save</button></noscript>
+            </form>
+          </li>
+          <li class="special-page-row">
+            <div class="special-page-info">
+              <div class="u-name">Announcements &amp; Events {% call chip('Announcements & Events') %}Show or hide the Announcements &amp; Events module. When off, the sidebar entry disappears and the routes return 404; existing posts are kept and reappear when re-enabled.{% endcall %}</div>
+            </div>
+            {{ module_role_picker('posts', site.posts_required_role if site else 'admin') }}
+            <form method="post" action="{{ url_for('main.posts_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <label class="mode-toggle" title="Enable Announcements &amp; Events">
+                <input type="checkbox" name="posts_enabled" value="1"
+                       onchange="this.form.submit()"
+                       {% if site and site.posts_enabled %}checked{% endif %}>
+                <span class="mode-track"><span class="mode-thumb"></span></span>
+              </label>
+              <noscript><button class="btn btn-sm btn-primary">Save</button></noscript>
+            </form>
+          </li>
+          <li class="special-page-row">
+            <div class="special-page-info">
+              <div class="u-name">Stories {% call chip('Stories') %}Recovery stories — long-form first-person posts at <code>/stories</code> and <code>/stories/&lt;slug&gt;</code>. Each story has an author byline, an optional sobriety / story date, a featured image, and a Markdown body. When off, the sidebar entry disappears and the public + admin routes return 404; existing stories are kept and reappear when re-enabled.{% endcall %}</div>
+            </div>
+            {{ module_role_picker('stories', site.stories_required_role if site else 'admin') }}
+            <form method="post" action="{{ url_for('main.stories_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <label class="mode-toggle" title="Enable Stories">
+                <input type="checkbox" name="stories_enabled" value="1"
+                       onchange="this.form.submit()"
+                       {% if site and site.stories_enabled %}checked{% endif %}>
+                <span class="mode-track"><span class="mode-thumb"></span></span>
+              </label>
+              <noscript><button class="btn btn-sm btn-primary">Save</button></noscript>
+            </form>
+          </li>
+          <li class="special-page-row">
+            <div class="special-page-info">
+              <div class="u-name">Trusted Servants Email List {% call chip('Trusted Servants Email List') %}A contact list of trusted servants and the updates sent to it. New TS Pro users join it when they're created; others are added on the Email List page, where updates are written and sent. The access setting decides who can see the list and send updates.{% endcall %}</div>
+            </div>
+            {{ module_role_picker('trusted_servants', site.trusted_servants_required_role if site else 'admin') }}
+            <form method="post" action="{{ url_for('main.trusted_servants_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <label class="mode-toggle" title="Enable Trusted Servants Email List">
+                <input type="checkbox" name="trusted_servants_enabled" value="1"
+                       onchange="this.form.submit()"
+                       {% if site and site.trusted_servants_enabled %}checked{% endif %}>
+                <span class="mode-track"><span class="mode-thumb"></span></span>
+              </label>
+              <noscript><button class="btn btn-sm btn-primary">Save</button></noscript>
+            </form>
+          </li>
+          <li class="special-page-row">
+            <div class="special-page-info">
+              <div class="u-name">Recovery Contacts {% call chip('Recovery Contacts') %}Public directory at <code>/contactlist</code> where visitors submit their name, phone, and email. Submissions stay hidden until an admin approves them from the <b>Recovery Contacts</b> sidebar section, where each entry has per-field toggles to show the phone, the email, or both. Bot submissions are blocked by a hidden honeypot plus Cloudflare Turnstile (when configured). The role gate below decides who can review and approve entries.{% endcall %}</div>
+            </div>
+            {{ module_role_picker('recovery_contacts', site.recovery_contacts_required_role if site else 'admin') }}
+            <form method="post" action="{{ url_for('main.recovery_contacts_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <label class="mode-toggle" title="Enable Recovery Contacts">
+                <input type="checkbox" name="recovery_contacts_enabled" value="1"
+                       onchange="this.form.submit()"
+                       {% if site and site.recovery_contacts_enabled %}checked{% endif %}>
+                <span class="mode-track"><span class="mode-thumb"></span></span>
+              </label>
+              <noscript><button class="btn btn-sm btn-primary">Save</button></noscript>
+            </form>
+          </li>
+          <li class="special-page-row">
+            <div class="special-page-info">
+              <div class="u-name">Blog {% call chip('Blog') %}Long-form editorial blog at <code>/blog</code> and <code>/blog/&lt;slug&gt;</code>, with categories, tags, featured images, author bylines, and Markdown body. Page block can scope a list to a single category or tag — host multiple committee / group blogs from a single Posts table. When off, the sidebar entry disappears and the public + admin routes return 404; existing posts are kept and reappear when re-enabled.{% endcall %}</div>
+            </div>
+            {{ module_role_picker('blog', site.blog_required_role if site else 'admin') }}
+            <form method="post" action="{{ url_for('main.blog_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <label class="mode-toggle" title="Enable Blog">
+                <input type="checkbox" name="blog_enabled" value="1"
+                       onchange="this.form.submit()"
+                       {% if site and site.blog_enabled %}checked{% endif %}>
+                <span class="mode-track"><span class="mode-thumb"></span></span>
+              </label>
+              <noscript><button class="btn btn-sm btn-primary">Save</button></noscript>
+            </form>
+          </li>
+          <li class="special-page-row">
+            <div class="special-page-info">
+              <div class="u-name">Web Frontend module {% call chip('Web Frontend module') %}Turn the entire Web Frontend module on or off. When off, the <b>Web Frontend</b> entry disappears from the sidebar, the editor routes are blocked, and the public homepage won't serve. The role gate here only hides/shows the sidebar entry — the underlying editor routes always require <b>admin</b> authority.{% endcall %}</div>
+            </div>
+            {{ module_role_picker('frontend_module', site.frontend_module_required_role if site else 'admin') }}
+            <form method="post" action="{{ url_for('main.frontend_module_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1" data-reload-on-save="1">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <label class="mode-toggle" title="Toggle Web Frontend module">
+                <input type="checkbox" name="frontend_module_enabled" value="1"
+                       onchange="this.form.submit()"
+                       {% if site and site.frontend_module_enabled %}checked{% endif %}>
+                <span class="mode-track"><span class="mode-thumb"></span></span>
+              </label>
+              <noscript><button class="btn btn-sm btn-primary">Save</button></noscript>
+            </form>
+          </li>
+        </ul>
+      </div>

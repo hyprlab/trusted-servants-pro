@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Frontend staging sync — outbound client.
 
-The inbound side (the API a peer calls) lives in ``routes.py`` on the
+The inbound side (the API a peer calls) lives in ``app/routes/frontend_sync_api.py`` on the
 ``frontend_sync_bp`` blueprint. This module is the *driving* half: when an
 admin clicks **Pull from peer** or **Push to peer**, these helpers reach
 across to the configured sibling install's API and move the scoped
@@ -9,15 +9,16 @@ frontend bundle (presentation + page-builder Pages + assets — never
 Stories, users, meetings, or libraries).
 
 Pairing is a single shared secret stored on ``FrontendSyncPeer`` (see
-``models.py``); the same token lives on both installs and authenticates
+``app/models/backups.py``); the same token lives on both installs and authenticates
 traffic in both directions. We send it in the ``X-Frontend-Sync-Token``
 header, mirroring the remote-restore client style in
-``backup_backends.py``.
+``backup_backends/tspro_backup.py``.
 
 All functions run inside an app context (they read config, hit the DB, and
 write files) and raise :class:`FrontendSyncError` with a friendly message
 on any failure so the admin routes can flash it directly.
 """
+
 import os
 import tempfile
 import time
@@ -57,8 +58,7 @@ def _headers(peer):
         raise FrontendSyncError("No shared sync token configured.")
     # Identify ourselves properly: a peer behind a CDN/WAF is far more
     # likely to challenge a bare ``python-requests`` user agent.
-    return {_TOKEN_HEADER: token,
-            "User-Agent": f"trusted-servants-pro/{__version__} (frontend-sync)"}
+    return {_TOKEN_HEADER: token, "User-Agent": f"trusted-servants-pro/{__version__} (frontend-sync)"}
 
 
 def _never_delivered(exc):
@@ -109,8 +109,7 @@ def _request(method, url, **kw):
             if attempt > _RETRIES or not _never_delivered(exc):
                 raise
             try:
-                current_app.logger.info(
-                    "frontend-sync: retrying %s %s after %r", method, url, exc)
+                current_app.logger.info("frontend-sync: retrying %s %s after %r", method, url, exc)
             except Exception:  # noqa: BLE001
                 pass
             # A retried upload must re-read its body from the start.
@@ -153,7 +152,10 @@ def _error_from_response(resp):
     except ValueError:
         pass
     if resp.status_code == 401:
-        return detail or "Peer rejected the token (check it matches, and that the peer has inbound sync enabled)."
+        return (
+            detail
+            or "Peer rejected the token (check it matches, and that the peer has inbound sync enabled)."
+        )
     if resp.status_code == 429:
         # Ignore the peer's terse "too many attempts" — out of context it
         # reads like a lockout on this side rather than the peer's limiter.
@@ -186,8 +188,9 @@ def pull_from_peer(peer):
     Snapshots our current frontend first (rollback point). Returns
     ``(summary, snapshot_name)``."""
     from datetime import datetime
-    from .routes import _import_frontend_bundle_zip, _frontend_sync_snapshot
+
     from .models import db
+    from .routes import _frontend_sync_snapshot, _import_frontend_bundle_zip
 
     upload_dir = current_app.config["UPLOAD_FOLDER"]
     data_dir = os.path.dirname(upload_dir.rstrip("/"))
@@ -195,8 +198,9 @@ def pull_from_peer(peer):
     os.close(fd)
     try:
         try:
-            with _request("GET", _endpoint(peer, "pull"), headers=_headers(peer),
-                          timeout=_TIMEOUT, stream=True) as resp:
+            with _request(
+                "GET", _endpoint(peer, "pull"), headers=_headers(peer), timeout=_TIMEOUT, stream=True
+            ) as resp:
                 if resp.status_code != 200:
                     raise FrontendSyncError(_error_from_response(resp))
                 with open(zip_path, "wb") as out:
@@ -215,8 +219,10 @@ def pull_from_peer(peer):
         db.session.commit()
         return result, snapshot
     finally:
-        try: os.unlink(zip_path)
-        except OSError: pass
+        try:
+            os.unlink(zip_path)
+        except OSError:
+            pass
 
 
 def push_to_peer(peer):
@@ -224,8 +230,9 @@ def push_to_peer(peer):
     snapshots + applies it. Returns the peer's applied-summary dict (with a
     ``snapshot`` key naming the rollback bundle it saved)."""
     from datetime import datetime
-    from .routes import _write_frontend_bundle_zip
+
     from .models import db
+    from .routes import _write_frontend_bundle_zip
 
     upload_dir = current_app.config["UPLOAD_FOLDER"]
     data_dir = os.path.dirname(upload_dir.rstrip("/"))
@@ -236,9 +243,12 @@ def push_to_peer(peer):
         try:
             with open(zip_path, "rb") as fh:
                 resp = _request(
-                    "POST", _endpoint(peer, "push"), headers=_headers(peer),
+                    "POST",
+                    _endpoint(peer, "push"),
+                    headers=_headers(peer),
                     files={"archive": ("frontend-sync.zip", fh, "application/zip")},
-                    timeout=_TIMEOUT)
+                    timeout=_TIMEOUT,
+                )
         except requests.exceptions.RequestException as exc:
             raise FrontendSyncError(_friendly_request_error(exc))
         if resp.status_code != 200:
@@ -255,5 +265,7 @@ def push_to_peer(peer):
         result["snapshot"] = data.get("snapshot")
         return result
     finally:
-        try: os.unlink(zip_path)
-        except OSError: pass
+        try:
+            os.unlink(zip_path)
+        except OSError:
+            pass

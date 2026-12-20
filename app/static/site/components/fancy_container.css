@@ -1,0 +1,3 @@
+/* Fancy Container: layout only, as Breakdance's default.css. */
+.hw-fancy-container { display: flex; flex-direction: column; align-items: flex-start; text-align: left; max-width: 100%; position: relative; }
+.hw-builder-canvas .hw-fancy-container:empty { min-height: 80px; outline: 1px dashed rgb(120 130 150 / .55); outline-offset: -1px; }

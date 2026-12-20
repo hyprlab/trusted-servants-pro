@@ -590,7 +590,7 @@
     V['btn-lift'] = val('btn_hover_transform') === 'off' ? 'none' : 'translateY(-1px)';
     V['btn-glow'] = val('btn_hover_glow') === 'off' ? 'none' : '0 10px 28px rgba(81, 100, 255, 0.32)';
     if (dark) {
-      // What frontend.css does in dark mode: themed-header links take
+      // What the frontend stylesheet does in dark mode: themed-header links take
       // the dark body text, mega-menu links a brightened variant, and
       // button colors are fixed (only shape and effects follow tokens).
       V.nav = V['nav-hover'] = text;

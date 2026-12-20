@@ -1,0 +1,79 @@
+{% set d = design %}
+{#- Breakdance stacks from its first smaller breakpoint unless told. -#}
+{% set stacked = at_or_below(breakpoint, d.layout.stack_vertically_at or 'tablet_landscape') %}
+%%SELECTOR%% {
+width: {{ unit(d.layout.width) }};
+{{ macros.spacing_margin_y(d.spacing.wrapper) }}
+gap: {{ unit(d.spacing.after_image) }};
+{% if d.wrapper.boxed %}
+{{ macros.backgroundColor(d.wrapper.background) }}
+{{ macros.spacing_padding_all(d.wrapper.padding) }}
+{{ macros.borders(d.wrapper.borders) }}
+{% endif %}
+{% if stacked %}
+flex-direction: column;
+{% elif d.image.position == 'left' %}
+flex-direction: row;
+{% elif d.image.position == 'right' %}
+flex-direction: row-reverse;
+{% endif %}
+}
+%%SELECTOR%% .hw-testimonial__content {
+{% if stacked %}
+width: 100%;
+{% elif unit(d.image.width) %}
+width: calc(100% - {{ unit(d.image.width) }} - {{ unit(d.spacing.after_image) or '40px' }});
+{% endif %}
+text-align: {{ d.layout.content_position }};
+{% if d.layout.content_position == 'left' %}
+align-items: flex-start;
+{% elif d.layout.content_position == 'center' %}
+align-items: center;
+{% elif d.layout.content_position == 'right' %}
+align-items: flex-end;
+{% endif %}
+}
+%%SELECTOR%% .hw-testimonial__title {
+{{ macros.typography(d.typography.title) }}
+margin-bottom: {{ unit(d.spacing.below_title) }};
+}
+%%SELECTOR%% .hw-testimonial__text .hw-testimonial__text-text {
+{{ macros.typography(d.typography.testimonial) }}
+margin-bottom: {{ unit(d.spacing.below_testimonial) }};
+}
+%%SELECTOR%% .hw-testimonial__name {
+{{ macros.typography(d.typography.name) }}
+margin-bottom: {{ unit(d.spacing.below_name) }};
+}
+%%SELECTOR%% .hw-testimonial__occupation {
+{{ macros.typography(d.typography.occupation) }}
+margin-bottom: {{ unit(d.spacing.below_occupation) }};
+}
+%%SELECTOR%% .hw-testimonial__image {
+width: {{ '100%' if stacked else unit(d.image.width) }};
+}
+%%SELECTOR%% .hw-testimonial__image img {
+{% if stacked %}
+width: {{ unit(d.image.width) }};
+{% endif %}
+height: {{ unit(d.image.height) }};
+{{ macros.borders(d.image.borders) }}
+}
+%%SELECTOR%% .hw-testimonial__quote:nth-child(n) {
+color: {{ color(d.quotes.color) }};
+font-size: {{ unit(d.quotes.size) }};
+}
+%%SELECTOR%% .hw-testimonial__rate {
+margin-bottom: {{ unit(d.spacing.below_stars) }};
+order: {{ d.stars.position }};
+}
+%%SELECTOR%% .hw-testimonial__rate svg {
+width: {{ unit(d.stars.size) }};
+fill: {{ color(d.stars.color) }};
+}
+{% if stacked %}
+%%SELECTOR%% .hw-testimonial__quote:nth-child(1) {
+left: 0px;
+}
+{% endif %}
+{{ macros.atomV1ButtonCss(d.button, 'hw-testimonial__button', '%%SELECTOR%%', breakpoint) }}

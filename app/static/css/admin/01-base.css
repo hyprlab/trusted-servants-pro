@@ -1,0 +1,365 @@
+/* Self-hosted Inter variable font. No external font calls. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../../fonts/inter/InterVariable.woff2") format("woff2-variations"),
+       url("../../fonts/inter/InterVariable.woff2") format("woff2");
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../../fonts/inter/InterVariable-Italic.woff2") format("woff2-variations"),
+       url("../../fonts/inter/InterVariable-Italic.woff2") format("woff2");
+}
+/* Self-hosted Fraunces variable font (SIL OFL). Two unicode-range subsets so
+   the latin file is fetched first and latin-ext only loads when needed. */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("../../fonts/fraunces/Fraunces-Variable-latin.woff2") format("woff2-variations"),
+       url("../../fonts/fraunces/Fraunces-Variable-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("../../fonts/fraunces/Fraunces-Variable-latin-ext.woff2") format("woff2-variations"),
+       url("../../fonts/fraunces/Fraunces-Variable-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Self-hosted Orbitron (variable, SIL OFL) — geometric sci-fi display used
+   by the Cyberpunk theme for big headings. Latin subset only; lazy (the
+   browser fetches it only when a page actually uses the family). */
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("../../fonts/orbitron/Orbitron-Variable.woff2") format("woff2-variations"),
+       url("../../fonts/orbitron/Orbitron-Variable.woff2") format("woff2");
+}
+/* Self-hosted Chakra Petch (SIL OFL) — squared techno UI face used by the
+   Cyberpunk theme for nav, mega menu, and card titles. Latin subset. */
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../../fonts/chakra-petch/ChakraPetch-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../../fonts/chakra-petch/ChakraPetch-700.woff2") format("woff2");
+}
+/* Self-hosted Lora (variable, SIL OFL) — warm humanist serif used by the
+   Sanctuary theme for headings. Latin subset; lazy. */
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../../fonts/lora/Lora-Variable.woff2") format("woff2-variations"),
+       url("../../fonts/lora/Lora-Variable.woff2") format("woff2");
+}
+/* Self-hosted Archivo Black (SIL OFL) — heavy grotesque display used by the
+   Neobrutal theme for chunky headings / nav / buttons. Single weight, split
+   into latin and latin-ext subsets like Fraunces. */
+@font-face {
+  font-family: 'Archivo Black';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../fonts/archivo-black/ArchivoBlack-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Archivo Black';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../fonts/archivo-black/ArchivoBlack-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Self-hosted JetBrains Mono (variable, SIL OFL) — the Terminal theme's
+   monospace, so every visitor sees the same face instead of whatever mono
+   their OS ships. Upright + italic, latin and latin-ext subsets. */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: italic;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("../../fonts/jetbrains-mono/JetBrainsMono-Variable-Italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: italic;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("../../fonts/jetbrains-mono/JetBrainsMono-Variable-Italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("../../fonts/jetbrains-mono/JetBrainsMono-Variable-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("../../fonts/jetbrains-mono/JetBrainsMono-Variable-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Self-hosted Space Grotesk (variable, SIL OFL) — the Neobrutal theme's
+   body and UI face. Latin and latin-ext subsets. */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("../../fonts/space-grotesk/SpaceGrotesk-Variable-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("../../fonts/space-grotesk/SpaceGrotesk-Variable-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ── Type scale ───────────────────────────────────────────────────
+   Ten steps, and nothing in between: every `font-size` in the admin
+   resolves to one of these tokens so a new rule can't quietly invent a
+   13.2px that sits half a pixel off its neighbours. Sizes are rem at a
+   16px root.
+
+     --fs-3xs   9.2px  micro caps — metric labels, eyebrows, tiny badges
+     --fs-2xs  10.4px  small caps + compact pills (.btn-sm, chips, tabs)
+     --fs-xs   12.0px  captions and row meta (.smaller)
+     --fs-sm   13.2px  buttons, secondary copy, dense controls
+     --fs-base 14.4px  body, inputs, table cells, nav
+     --fs-md   15.2px  card and widget titles (.data-card-head)
+     --fs-lg   16.8px  app title, modal and section headings
+     --fs-xl   20.8px  page headings, large stat values
+     --fs-2xl  27.2px  display numerals
+     --fs-3xl  33.6px  hero numerals
+
+   Two decorative glyphs opt out with literal sizes (the 2.4rem drag
+   affordance and the 100px file-picker hit target); they render a shape,
+   not text. `em`-based sizes are left alone — they scale with whatever
+   they sit in, which is the point. */
+:root {
+  --fs-3xs: 0.575rem;
+  --fs-2xs: 0.65rem;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.825rem;
+  --fs-base: 0.9rem;
+  --fs-md: 0.95rem;
+  --fs-lg: 1.05rem;
+  --fs-xl: 1.3rem;
+  --fs-2xl: 1.7rem;
+  --fs-3xl: 2.1rem;
+}
+
+:root {
+  --bg: #f2f3f8;
+  --panel: #ffffff;
+  --panel-2: #fafbff;
+  /* Behind whatever the pointer is over: rows, menu items, tabs. */
+  --hover: #f2f3f8;
+  --text: #1a1d29;
+  --muted: #6b7280;
+  --border: #e6e8ef;
+  --brand: #0b5cff;
+  --brand-2: #4a85ff;
+  --brand-soft: #dce8ff;
+  --access: #0b5cff;
+  --access-hover: #0a4ddc;
+  --danger: #e5484d;
+  --success: #30a46c;
+  --warning: #f5a524;
+  /* Every card at rest (the Dashboard widgets' shadow), and lifted on hover. */
+  --shadow: 0 1px 2px rgba(15,23,42,.04);
+  --shadow-hover: 0 4px 12px rgba(15,23,42,.08);
+  /* Corner sizes. Every rounded corner in the admin uses one of these
+     (or 50% for a circle), so a size changes everywhere at once. */
+  --r-xs: 4px; --r-sm: 6px; --r-md: 8px; --r-lg: 10px; --r-xl: 12px; --r-2xl: 14px; --r-pill: 999px;
+  --radius: var(--r-xl);
+  --sidebar-w: 248px;
+  /* Web Frontend admin's secondary sidebar. Narrower than the main app
+     sidebar — its links are short section names, not a full nav — so the
+     content column beside it gets the difference back. */
+  --fe-subnav-w: 198px;
+}
+[data-theme="dark"] {
+  --bg: #0f1117;
+  --panel: #171923;
+  --panel-2: #1c1f2b;
+  --hover: #1c1f2b;
+  --text: #e6e8f0;
+  --muted: #8b90a4;
+  --border: #262a38;
+  --brand: #3d7dff;
+  --brand-2: #78a3ff;
+  --brand-soft: #1a2a55;
+  --access: #3d7dff;
+  --access-hover: #0b5cff;
+  --shadow: 0 1px 2px rgba(0,0,0,.3);
+  --shadow-hover: 0 4px 14px rgba(0,0,0,.4);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+}
+a { color: var(--access); text-decoration: none; font-weight: 500; }
+a:hover { text-decoration: underline; }
+h1,h2,h3 { margin: 0; }
+p { margin: .25rem 0; }
+
+/* Native colour inputs paint a square swatch — with its own 1px UA
+   border — inside whatever radius the control declares, so every
+   rounded colour chip in the admin had its corners overdrawn and read
+   as a broken outline. Round the swatch to the chip's own radius and
+   drop the UA border; the chip's `padding` (0 or 2px, per control) is
+   what insets it, so the wrapper contributes none of its own.
+   Declared here, before the two chips that already tuned their swatch
+   (`.be-hero-button-color-swatch`, the dynbg modal's), so those keep
+   their explicit values on equal specificity. */
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type="color"]::-webkit-color-swatch { border: 0; border-radius: inherit; }
+input[type="color"]::-moz-color-swatch { border: 0; border-radius: inherit; }
+
+.layout { display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: 100vh; }
+
+.sidebar {
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  --side-gutter: 14px;
+  padding: 18px var(--side-gutter);
+  /* Pinned to the viewport (not sticky) so an overscroll/rubber-band
+     bounce at the end of the page can't drag the sidebar with it — it
+     stays welded to the left edge. The grid still reserves its column
+     (``--sidebar-w`` is a fixed track), but a fixed element drops out of
+     grid auto-placement, so ``.content`` is explicitly pinned to column
+     2 below (and reset to column 1 in the single-column mobile / autohide
+     states where the sidebar goes off-canvas). */
+  position: fixed; top: 0; left: 0; width: var(--sidebar-w); height: 100vh; z-index: 25;
+  /* Three zones: the brand pinned at the top, everything between it
+     and the footer (the rows at the top, the nav) scrolling together in
+     .sidebar-scroll, and the footer pinned at the bottom. min-height: 0 on the scroll area lets the
+     flex child shrink below its content height (without it overflow-y
+     has nothing to clip against). */
+}
+.sidebar > .brand { flex: 0 0 auto; }
+/* Hide the scrollbar visually but keep the scroll functionality. The
+   sidebar's middle still scrolls via mouse wheel / trackpad / keyboard;
+   we just suppress the gutter so the nav reads as a clean column. */
+.sidebar > .sidebar-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  /* Lock horizontal axis. Without an explicit `overflow-x`, the CSS
+     spec promotes it to `auto` once the Y axis is non-visible —
+     letting any inner element that exceeds the sidebar's width turn
+     the nav into a horizontally swipable strip on mobile. Pair with
+     `touch-action: pan-y` so iOS Safari can't initiate a horizontal
+     pan even if some descendant manages to overflow. */
+  overflow-x: hidden; touch-action: pan-y;
+  scrollbar-width: none; -ms-overflow-style: none;
+  /* The scroll area clips sideways, so it reaches across the sidebar's side padding to hold the current page's bar (and the rows' edges) while the rows stay where they were. */
+  margin: 0 calc(-1 * var(--side-gutter)); padding: 0 var(--side-gutter);
+}
+.sidebar > .sidebar-scroll::-webkit-scrollbar { width: 0; height: 0; display: none; }
+/* Rows fade out at both edges of the scroll area: above the account
+   card always, and under the brand once the list has scrolled off the
+   top. js/admin/ui-helpers.js sets --sidebar-fade-top to the scroll offset, capped at
+   40px, on every scroll, so the top fade grows and shrinks with the list
+   and is gone the moment it reaches the top. The fades are a mask, eased
+   so most of the drop is at the edge; the bottom padding lets the last
+   row scroll clear. */
+@property --sidebar-fade-top { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.sidebar > .sidebar-scroll {
+  --sidebar-fade: 40px;
+  padding-bottom: 28px;
+  -webkit-mask-image: linear-gradient(to bottom,
+    transparent 0, rgba(0, 0, 0, 0.15) calc(var(--sidebar-fade-top) * 0.15),
+    rgba(0, 0, 0, 0.45) calc(var(--sidebar-fade-top) * 0.4), rgba(0, 0, 0, 0.82) calc(var(--sidebar-fade-top) * 0.7),
+    #000 var(--sidebar-fade-top), #000 calc(100% - var(--sidebar-fade)),
+    rgba(0, 0, 0, 0.82) calc(100% - var(--sidebar-fade) * 0.7), rgba(0, 0, 0, 0.45) calc(100% - var(--sidebar-fade) * 0.4),
+    rgba(0, 0, 0, 0.15) calc(100% - var(--sidebar-fade) * 0.15), transparent 100%);
+  mask-image: linear-gradient(to bottom,
+    transparent 0, rgba(0, 0, 0, 0.15) calc(var(--sidebar-fade-top) * 0.15),
+    rgba(0, 0, 0, 0.45) calc(var(--sidebar-fade-top) * 0.4), rgba(0, 0, 0, 0.82) calc(var(--sidebar-fade-top) * 0.7),
+    #000 var(--sidebar-fade-top), #000 calc(100% - var(--sidebar-fade)),
+    rgba(0, 0, 0, 0.82) calc(100% - var(--sidebar-fade) * 0.7), rgba(0, 0, 0, 0.45) calc(100% - var(--sidebar-fade) * 0.4),
+    rgba(0, 0, 0, 0.15) calc(100% - var(--sidebar-fade) * 0.15), transparent 100%);
+}
+.brand { display: flex; align-items: center; gap: var(--gap-3xs); padding: 4px 6px 18px; }
+/* The default logo, sized and spaced as in TS Pro Backup's sidebar. */
+.brand-app { display: flex; align-items: center; gap: var(--gap-md); }
+.brand-fellowship { display: block; min-width: 0; max-width: 100%; }
+.brand-fellowship img { max-width: 100%; height: auto; display: block; }
+.brand-app[hidden], .brand-fellowship[hidden] { display: none; }
+.brand-logo { width: 36px; height: 36px; display: block; flex: none; object-fit: contain; }
+.brand-name { font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.03em; color: var(--text); white-space: nowrap; position: relative; top: -1px; }
+:is(.sidebar, .sidebar-logo-mock) nav { display: flex; flex-direction: column; gap: var(--gap-3xs); margin-top: 8px; }
+:is(.sidebar, .sidebar-logo-mock) nav a {
+  color: var(--text);
+  padding: 9px 12px;
+  border-radius: var(--r-md);
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  /* The active page as in the Web Frontend menu: bold, with a bar on its left (held by .sidebar-scroll's side padding). Each link is a row like the ones above the nav: icon, label, then any count at the end. */
+  position: relative; display: flex; align-items: center; gap: var(--gap-md);
+}
+.sidebar nav a:hover { background: var(--hover); text-decoration: none; }
+:is(.sidebar, .sidebar-logo-mock) nav a.active { background: var(--brand-soft); color: var(--access); font-weight: 650; }
+:is(.sidebar, .sidebar-logo-mock) nav a .nav-icon { display: inline-flex; flex: 0 0 auto; color: var(--muted); transition: color 120ms ease; }
+:is(.sidebar, .sidebar-logo-mock) nav a .nav-icon .icon { width: 18px; height: 18px; display: block; }
+.sidebar nav a:hover .nav-icon { color: var(--text); }
+:is(.sidebar, .sidebar-logo-mock) nav a.active .nav-icon { color: var(--access, var(--brand)); }
+:is(.sidebar, .sidebar-logo-mock) nav a .nav-label { flex: 1 1 auto; min-width: 0; }
+.sidebar nav a .nav-badge { flex: 0 0 auto; margin-left: 0; }
+/* The bar beside the current row, in every sidebar: halfway between the
+   row and the edge of the window, dialog or card it sits in. Each sidebar
+   says how far that is (--side-gutter), and pads its rows by the same. */
+:is(.sidebar, .sidebar-logo-mock) nav a.active::before, .side-item.is-active::before, .settings-tab.active::before,
+.fb-side-link[aria-current="true"]::before, .fe-subnav-link.active::before {
+  content: ""; position: absolute; left: calc((var(--side-gutter) + 4px) / -2); top: 8px; bottom: 8px;
+  width: 4px; border-radius: 2px; background: var(--brand); }
+/* Action rows (e.g. "+ Add Library" under the Intergroup subsection)
+   sit at the bottom of their section as creation entry points. They're
+   visually de-emphasised so they don't compete with content rows above. */
+.sidebar nav a.sidebar-action { color: var(--muted); font-size: var(--fs-sm); font-weight: 500; }
+.sidebar nav a.sidebar-action:hover { color: var(--text); }
+
+/* Bulletproof: [hidden] should always hide, even on flex/grid children. */
+[data-header-panel][hidden] { display: none !important; }
+

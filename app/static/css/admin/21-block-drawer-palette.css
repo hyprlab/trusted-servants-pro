@@ -1,0 +1,681 @@
+/* ── Block drawer (page and popup editors) ─────────────────────────
+   One width whether it shows one block or the whole layout, so it
+   never resizes. In focus the editor renders the clicked block
+   alone (BlockEditor focus()); its head (drag, type, remove) is
+   redundant there, and its settings start at the drawer's top. */
+.fe-block-drawer { --drawer-w: 540px; }
+.be-root--focus > .be-add-section { display: none; }
+.be-root--focus .be-block-focused { border: 0; padding: 0; background: transparent; }
+.be-root--focus .be-block-focused > .be-block-head { display: none; }
+.be-root--focus .be-block-focused > .be-body { padding: 0; gap: var(--gap-lg); }
+.be-root--focus .be-block-focused > .be-body > .be-container-panel:first-child { border-top: 0; }
+.be-root--focus .be-block-focused > .be-body > .be-container-panel:first-child > summary { padding-top: 0; }
+
+/* Settings groups: flat sections divided by a hairline, a chevron
+   for open/closed, instead of boxed cards. */
+.be-root .be-container-panel { border: 0; border-top: 1px solid var(--border); border-radius: 0;
+  background: transparent; }
+.be-root .be-container-panel > summary { display: flex; align-items: center; justify-content: space-between;
+  gap: var(--gap-sm); padding: 14px 0; list-style: none; font-size: var(--fs-sm); font-weight: 650; }
+.be-root .be-container-panel > summary::-webkit-details-marker { display: none; }
+.be-root .be-container-panel > summary::after { content: ""; width: 7px; height: 7px; margin-right: 4px;
+  border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg); transition: transform 160ms ease; }
+.be-root .be-container-panel[open] > summary::after { transform: rotate(45deg); }
+.be-root .be-container-panel[open] > summary { border-bottom: 0; }
+.be-root .be-container-panel-body { padding: 0 0 18px; gap: var(--gap-md); }
+.be-root .be-container-row { grid-template-columns: 112px minmax(0, 1fr); align-items: start; }
+.be-root .be-container-row-lbl { padding-top: 7px; font-size: var(--fs-sm); font-weight: 500; color: var(--muted); }
+.be-root .be-container-row > .be-seg,
+.be-root .be-container-row > .mode-toggle { justify-self: start; }
+.be-root .be-container-row > .mode-toggle { min-height: 32px; }
+
+/* Fields: a label over its control. .be-field holds controls that
+   must not sit inside a <label> (a click on the text would press the
+   first button of a segmented control). */
+.be-body .be-field { display: flex; flex-direction: column; gap: var(--gap-2xs); font-size: var(--fs-sm);
+  color: var(--muted); }
+.be-body .be-field > .be-seg, .be-body .be-field > .view-toggle { align-self: flex-start; }
+.be-body label.mode-toggle { flex-direction: row; align-items: center; align-self: flex-start;
+  gap: var(--gap-sm); color: var(--text); font-size: var(--fs-sm); font-weight: 500; }
+.be-body input[type=text], .be-body input[type=number], .be-body select { min-height: 32px; }
+.be-seg { flex-wrap: wrap; max-width: 100%; }
+.be-seg.be-seg-sm > .btn { padding: 3px 8px; font-size: var(--fs-xs); }
+/* Phones: a row's label sits over its control, so segmented controls
+   get the full width instead of wrapping inside their track. */
+@media (max-width: 560px) {
+  .be-root .be-container-row { grid-template-columns: minmax(0, 1fr); gap: var(--gap-xs); }
+  .be-root .be-container-row-lbl { padding-top: 0; }
+}
+
+/* Colour field: swatch, value, theme colour, clear. */
+.be-color { display: flex; align-items: center; gap: var(--gap-xs); min-width: 0; }
+/* [hidden] wins over the editor's display rules (.be-body label is flex). */
+.be-root [hidden] { display: none !important; }
+.be-color-swatch { position: relative; flex: 0 0 auto; display: block; width: 32px; height: 32px;
+  box-sizing: border-box; padding: 3px; border: 1px solid var(--border); border-radius: var(--r-sm);
+  background: var(--panel); cursor: pointer; }
+.be-color-chip { display: block; width: 100%; height: 100%; border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08); }
+.be-color.is-empty .be-color-chip { background:
+  linear-gradient(135deg, transparent calc(50% - 1px), var(--danger) calc(50% - 1px), var(--danger) calc(50% + 1px), transparent calc(50% + 1px)),
+  var(--panel); opacity: 0.55; }
+.be-color-swatch input[type="color"] { position: absolute; inset: 0; width: 100%; height: 100%;
+  margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.be-body input.be-color-value { flex: 1 1 auto; width: auto; min-width: 0;
+  font-family: ui-monospace, Menlo, monospace; font-size: var(--fs-sm); }
+.be-body input.be-color-value.is-token { font-family: inherit; font-weight: 600; cursor: text; }
+.be-body input.be-color-value.is-invalid { border-color: var(--danger); color: var(--danger); }
+.be-body input.be-color-value::placeholder { font-family: var(--font, inherit); }
+.be-root .be-color-btn { flex: 0 0 auto; color: var(--muted); }
+.be-root .be-color-btn:hover { color: var(--text); }
+.be-root .be-color-btn[hidden] { display: none; }
+.be-color-btn .icon { width: 15px; height: 15px; }
+.be-color-dm { display: flex; flex-direction: column; gap: var(--gap-sm); min-width: 0; }
+.be-color-dm-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--gap-sm); }
+.be-color-dm-label { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs);
+  font-weight: 500; color: var(--muted); }
+.be-color-dm-label .icon { width: 13px; height: 13px; }
+.be-color-dm-auto { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs);
+  color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+.be-color-dm-auto[hidden] { display: none; }
+.be-color-dm-auto-swatch { display: inline-block; width: 14px; height: 14px; border-radius: var(--r-xs);
+  border: 1px solid var(--border); }
+
+/* Icon block — visual preview card. The visual box renders the
+   actual SVG (or <img> for custom icons) at the chosen `font-size`
+   so `.icon { width: 1em; height: 1em }` scales it up. A meta row
+   below shows the icon ref + size + colour so the admin can reach
+   the exact stored values without inspecting the JSON. The card
+   uses a checkered background so transparent / tinted icons stay
+   visible against the panel. */
+.be-icon-picker-trigger { width: auto; align-self: flex-start; }
+.be-icon-preview-card {
+  display: flex; flex-direction: column; align-items: stretch;
+  gap: var(--gap-md);
+  padding: 14px;
+  border-radius: var(--r-lg);
+  background: var(--panel-2); border: 1px solid var(--border);
+}
+.be-icon-visual {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 96px;
+  padding: 16px;
+  border-radius: var(--r-md);
+  background: var(--panel);
+  background-image:
+    linear-gradient(45deg, var(--border) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--border) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--border) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--border) 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0px;
+  color: var(--text);
+  /* SVG inherits font-size from its parent's inline `font-size` (set
+     by the editor's renderVisualPreview), and `.icon { 1em }` does
+     the rest. Cap height generously so icons up to 256px can render
+     without the card growing absurdly tall on small viewports. */
+  overflow: hidden;
+  max-height: 320px;
+}
+.be-icon-visual.is-empty {
+  font-style: italic; color: var(--muted);
+  background-image: none;
+  font-size: var(--fs-sm);
+}
+.be-icon-visual .icon { display: block; }
+.be-icon-visual img.icon-custom { max-width: 100%; max-height: 100%; }
+.be-icon-visual-meta {
+  font-family: ui-monospace, Menlo, monospace;
+  text-align: center;
+}
+
+/* Image block — Browse / Upload row + live preview. Buttons sit
+   inline so the admin sees both options without scrolling. */
+.be-image-source-row {
+  display: flex; gap: var(--gap-sm); flex-wrap: wrap;
+  margin-top: 4px;
+}
+.be-image-source-row .btn { flex: 0 0 auto; }
+.be-preview { display: block; max-width: 220px; max-height: 160px;
+  border-radius: var(--r-md); margin-top: 6px;
+  background: var(--panel-2); border: 1px solid var(--border); }
+
+/* Intergroup member block — admin preview card. Same styling as the
+   public render but boxed and tinted so admins can see the result
+   inside the editor without it blending into surrounding controls. */
+.be-officer-body { gap: var(--gap-lg); }
+.be-officer-select { width: 100%; }
+.be-officer-fields {
+  display: flex; flex-direction: column; gap: var(--gap-2xs);
+  padding: 8px 10px;
+  background: var(--panel-2, var(--panel));
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+.be-officer-fields-label { margin-bottom: 2px; }
+.be-officer-preview-wrap {
+  display: flex; flex-direction: column; gap: var(--gap-xs);
+}
+.be-officer-preview {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--panel-2, var(--panel));
+  min-height: 40px;
+}
+.be-officer-preview.is-empty {
+  font-style: italic; color: var(--muted);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+.be-officer-preview-card {
+  display: flex; flex-direction: column; gap: var(--gap-2xs);
+}
+.be-officer-preview-card .be-officer-role {
+  font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--muted);
+}
+.be-officer-preview-card .be-officer-name {
+  font-size: var(--fs-lg); font-weight: 700;
+}
+.be-officer-preview-card .be-officer-phone,
+.be-officer-preview-card .be-officer-email {
+  font-size: var(--fs-base); color: var(--text);
+}
+
+/* Officer roster preview — mirrors the public-side card chrome so
+   admins see the same shadow + rounded corners they'll get on the
+   live page. The grid template / gap ride inline styles set by JS. */
+.be-officer-roster-preview {
+  display: grid;
+  padding: 4px;
+}
+.be-officer-roster-card {
+  display: flex; flex-direction: column; gap: var(--gap-2xs);
+  padding: 1rem 1.25rem;
+  background: var(--panel, #fff);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow);
+}
+.be-officer-roster-card.is-empty {
+  font-style: italic; color: var(--muted);
+  text-align: center;
+  padding: 1rem;
+}
+.be-officer-roster-card .be-officer-role {
+  font-size: var(--fs-2xs); font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--muted);
+}
+.be-officer-roster-card .be-officer-name {
+  font-size: var(--fs-base); font-weight: 700;
+}
+.be-officer-roster-card .be-officer-phone,
+.be-officer-roster-card .be-officer-email {
+  font-size: var(--fs-xs); color: var(--text);
+}
+
+/* Lottie block — preview card mirrors the icon block's checkered
+   stage so admins can see the animation against a non-solid backdrop
+   (most lottie files are transparent). The stage is fixed-height so
+   tall animations don't push the modal layout around; the SVG
+   lottie-web injects scales itself to fit. */
+.be-lottie-preview-card {
+  display: flex; flex-direction: column; align-items: stretch;
+  gap: var(--gap-md);
+  padding: 14px;
+  border-radius: var(--r-lg);
+  background: var(--panel-2); border: 1px solid var(--border);
+}
+.be-lottie-stage {
+  /* Aspect ratio mirrors the public stage — set after the editor
+     preview's animation finishes loading. The fallback is 16/9 (a
+     reasonable mid-shape for unknown content) which is overridden as
+     soon as the JSON resolves. `max-height` clamps tall animations so
+     the modal doesn't grow unwieldy; the SVG inside scales itself
+     proportionally via lottie-web's preserveAspectRatio. */
+  width: 100%;
+  aspect-ratio: var(--lottie-ratio, 16 / 9);
+  max-height: 280px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-md);
+  background: var(--panel);
+  background-image:
+    linear-gradient(45deg, var(--border) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--border) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--border) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--border) 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0px;
+  overflow: hidden;
+}
+.be-lottie-stage.is-empty {
+  font-style: italic; color: var(--muted);
+  background-image: none;
+  font-size: var(--fs-sm);
+}
+.be-lottie-stage > svg,
+.be-lottie-stage > canvas {
+  display: block;
+  width: 100%; height: 100%; max-height: 240px;
+}
+.be-lottie-meta {
+  font-family: ui-monospace, Menlo, monospace;
+  text-align: center;
+  word-break: break-all;
+}
+
+/* Image library picker modal — thumbnail grid + drop-zone uploader.
+   Sized wide so a generous grid fits on desktop; falls back to a
+   single column on mobile. */
+.fe-image-picker-modal .modal-panel {
+  width: min(960px, calc(100vw - 32px));
+  max-width: min(960px, calc(100vw - 32px));
+  max-height: 90vh;
+  display: flex; flex-direction: column;
+}
+.fe-image-picker-modal .modal-head {
+  display: flex; align-items: center; gap: var(--gap-lg);
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+}
+.fe-image-picker-modal .modal-head h2 { margin: 0; flex: 0 0 auto; }
+.be-image-picker-search {
+  flex: 1 1 0; min-width: 0; padding: 6px 10px;
+  border: 1px solid var(--border); border-radius: var(--r-md);
+  background: var(--panel); color: var(--text);
+}
+.fe-image-picker-modal .modal-body {
+  padding: 16px 18px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: var(--gap-xl);
+}
+.be-image-picker-uploader {
+  display: flex; flex-direction: column; gap: var(--gap-xs);
+}
+.be-image-picker-drop {
+  display: block; border: 2px dashed var(--border); border-radius: var(--r-xl);
+  padding: 22px 16px; text-align: center; cursor: pointer;
+  background: var(--panel-2); color: var(--muted);
+  transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+}
+.be-image-picker-drop:hover,
+.be-image-picker-drop.is-drop-target {
+  border-color: var(--brand, var(--access));
+  background: var(--brand-soft);
+  color: var(--text);
+}
+.be-image-picker-drop input[type=file] { display: none; }
+.be-image-picker-drop-label b { color: var(--text); }
+.be-image-picker-status { min-height: 1em; }
+
+.be-image-picker-grid {
+  display: grid; gap: var(--gap-lg);
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+.be-image-picker-tile {
+  display: flex; flex-direction: column; gap: var(--gap-xs);
+  padding: 8px; border-radius: var(--r-lg);
+  background: var(--panel); border: 1px solid var(--border);
+  cursor: pointer; text-align: left; font: inherit; color: var(--text);
+  transition: border-color 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+}
+.be-image-picker-tile:hover {
+  border-color: var(--brand, var(--access));
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+}
+.be-image-picker-thumb {
+  display: block; aspect-ratio: 4 / 3;
+  background: var(--panel-2); border-radius: var(--r-sm); overflow: hidden;
+}
+.be-image-picker-thumb img {
+  display: block; width: 100%; height: 100%; object-fit: contain;
+}
+.be-image-picker-name {
+  font-size: var(--fs-xs); color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.be-image-picker-empty { text-align: center; padding: 24px 0; }
+
+/* Per-block typography panel (heading / paragraph / list). Reuses the
+   container-panel chrome so the visual rhythm of "click block →
+   collapsible settings panel below the body" stays consistent. */
+.be-typo-panel { margin-top: 4px; }
+.be-typo-align { flex-wrap: wrap; }
+
+/* Range slider in the image block ("Width  100%") — inline output
+   uses the same muted style the bg-scale slider does. */
+.be-body label > output { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ── Hover preview popover ──────────────────────────────────────
+   Floating card shown when the admin hovers a structure-card pill /
+   orphan-bin pill. Body content is JS-rendered from each pill's
+   `data-preview` JSON. Pinned to viewport via fixed positioning so
+   sticky / scrolled sections don't clip it. */
+.fe-pill-preview {
+  position: fixed; z-index: 1000;
+  max-width: 320px; min-width: 180px;
+  background: var(--panel); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  padding: 12px 14px;
+  font-size: var(--fs-sm); line-height: 1.45;
+  pointer-events: none;
+  opacity: 0; transform: translateY(-4px);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+.fe-pill-preview.is-visible { opacity: 1; transform: translateY(0); }
+.fe-pill-preview-label {
+  font-weight: 700; font-size: var(--fs-2xs); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted);
+  margin-bottom: 6px;
+}
+.fe-pill-preview-text {
+  white-space: pre-wrap; word-break: break-word;
+  display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.fe-pill-preview-sub { margin-top: 6px; }
+.fe-pill-preview-img {
+  display: block; max-width: 100%; max-height: 120px;
+  border-radius: var(--r-sm); margin-bottom: 8px;
+  background: var(--panel-2);
+}
+
+/* ── Block palette (floating) ───────────────────────────────────
+   Anchored to the lower-right corner of the page-edit screen as a
+   collapsible floating panel. Two states:
+     • Collapsed → only the FAB pill is visible.
+     • Expanded → the full panel slides up from the FAB with a scale
+       + fade animation; the FAB tucks away.
+   The wrapper itself is `position: fixed`, sitting above page content
+   but below modal overlays (z-index 1000 vs the page-edit-modal's
+   higher stack). Drag-drop wiring keys off `[data-be-palette]` on
+   the inner grid, so positioning is purely cosmetic — palette tiles
+   stay HTML5-draggable to anywhere a Sortable zone exists. */
+.fe-page-palette-floating {
+  position: fixed;
+  right: clamp(16px, 2vw, 28px);
+  bottom: clamp(16px, 2vw, 28px);
+  z-index: 1000;
+  /* Reserve space so the FAB has somewhere to sit when the panel
+     animates out of the way; height is dictated by whichever child
+     is showing. The wrapper itself never has a backdrop. */
+  pointer-events: none;
+}
+.fe-page-palette-floating > * { pointer-events: auto; }
+/* While any modal is up, the palette has to sit *under* its backdrop
+   (modals are z-index 100) so it's blurred and faded with the rest of
+   the page rather than floating crisp and clickable over the dialog.
+   Clicks in that area then land on the backdrop like anywhere else. */
+body:has(.modal.open) .fe-page-palette-floating { z-index: 90; }
+body:has(.modal.open) .fe-page-palette-floating > * { pointer-events: none; }
+
+/* ── FAB (collapsed state) ─────────────────────────────────────
+   A pill-shaped button that reads "+ Add block" — visible whenever
+   the panel is closed. Hovers lift slightly for affordance, and on
+   the wrapper's `is-open` state the FAB tucks down + fades to clear
+   the panel's stage. */
+.fe-page-palette-fab {
+  display: inline-flex; align-items: center; gap: var(--gap-sm);
+  height: 48px;
+  padding: 0 20px 0 16px;
+  border-radius: var(--r-pill);
+  border: 0;
+  background: var(--brand, var(--access));
+  color: #fff;
+  font-weight: 600; font-size: var(--fs-base);
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18),
+              0 2px 6px rgba(15, 23, 42, 0.08);
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              opacity 200ms ease,
+              box-shadow 240ms ease;
+}
+.fe-page-palette-fab:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22),
+              0 4px 8px rgba(15, 23, 42, 0.1);
+}
+.fe-page-palette-fab:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--brand, var(--access)) 35%, transparent);
+  outline-offset: 3px;
+}
+.fe-page-palette-fab .fe-page-palette-fab-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+}
+.fe-page-palette-fab .fe-page-palette-fab-icon .icon {
+  width: 14px; height: 14px;
+}
+.fe-page-palette-floating.is-open .fe-page-palette-fab {
+  transform: translateY(12px) scale(0.85);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── Panel (expanded state) ────────────────────────────────────
+   Rounded card with header + grid. Anchored to the wrapper's
+   bottom-right corner (same origin as the FAB) so the open/close
+   animation reads as the panel growing OUT of the FAB. The grid
+   inside scrolls when the catalog overflows, but the head / hint
+   stay pinned at the top. */
+.fe-page-palette-panel {
+  position: absolute;
+  right: 0; bottom: 0;
+  width: min(420px, calc(100vw - 32px));
+  max-height: min(560px, calc(100vh - 64px));
+  display: flex; flex-direction: column; gap: var(--gap-md);
+  padding: 16px 16px 18px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.20),
+              0 6px 14px rgba(15, 23, 42, 0.10);
+  transform-origin: bottom right;
+  transform: translateY(8px) scale(0.94);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              opacity 220ms ease;
+}
+.fe-page-palette-floating.is-open .fe-page-palette-panel {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+.fe-page-palette-panel-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--gap-sm);
+}
+.fe-page-palette-panel-title {
+  display: flex; align-items: center; gap: var(--gap-sm);
+}
+.fe-page-palette-panel-title h3 {
+  margin: 0; font-size: var(--fs-base); font-weight: 700;
+}
+.fe-page-palette-panel-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px;
+  background: var(--brand-soft, var(--panel-2));
+  color: var(--brand, var(--access));
+  border-radius: var(--r-md);
+}
+.fe-page-palette-panel-icon .icon { width: 14px; height: 14px; }
+.fe-page-palette-close { flex: 0 0 auto; }
+.fe-page-palette-hint { margin: 0; }
+
+/* Grid stretches to fill the remaining vertical space and scrolls
+   when the catalog grows beyond the panel's max-height. The
+   auto-fill column rule keeps tiles tidy whether there are 6 or 16. */
+.fe-page-palette-grid {
+  display: grid; gap: var(--gap-sm);
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  overflow-y: auto;
+  padding: 2px;  /* breathing room so focus rings aren't clipped */
+}
+.fe-page-palette-tile {
+  display: flex; align-items: center; gap: var(--gap-md);
+  padding: 10px 12px; border-radius: var(--r-lg);
+  background: var(--panel-2); border: 1px solid var(--border);
+  color: var(--text); cursor: grab; user-select: none;
+  transition: border-color 120ms ease, transform 120ms ease, background 120ms ease;
+}
+.fe-page-palette-tile:hover {
+  border-color: var(--brand, var(--access));
+  transform: translateY(-1px);
+  background: var(--panel);
+}
+.fe-page-palette-tile:active,
+.fe-page-palette-tile.is-dragging { cursor: grabbing; opacity: 0.55; }
+.fe-page-palette-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; flex: 0 0 30px;
+  background: var(--brand-soft, var(--panel)); border-radius: var(--r-sm);
+  color: var(--brand, var(--access));
+}
+.fe-page-palette-icon .icon { width: 16px; height: 16px; }
+.fe-page-palette-name { font-weight: 600; font-size: var(--fs-sm); }
+
+/* ── Drag-drop affordances ──────────────────────────────────────
+   While dragging, the source pill / palette tile dims, the hovered
+   zone gets a brand-tinted outline, and the Sortable ghost shows the
+   intended drop position. */
+
+/* Empty-state placeholder — visible only when the active layout has
+   no rows at all. JS removes it on the first drop. */
+.fe-page-structure-root-empty {
+  border: 1px dashed var(--border);
+  border-radius: var(--r-xl);
+  padding: 28px 20px;
+  text-align: center;
+  background: var(--panel-2);
+}
+
+/* Layout-picker — "Custom" radio preview blocks. Three small dashed
+   tiles to differentiate from the prebuilt previews (which are typed
+   block colour-blocks). */
+.template-card-preview-custom {
+  display: flex; align-items: center; justify-content: center;
+  gap: var(--gap-sm); padding: 16px;
+}
+
+/* Build-a-template tools strip — sits below the picker grid as a
+   secondary action. Lower visual weight than the radio cards so
+   "Custom" reads as the default free-form path. */
+.fe-layout-picker-template-tools {
+  display: flex; align-items: center; gap: var(--gap-lg); flex-wrap: wrap;
+  margin-top: 14px; padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.fe-layout-picker-template-tools .btn .icon { width: 14px; height: 14px; }
+.fe-page-structure-row--single { display: flex; align-items: stretch; gap: var(--gap-sm); }
+.fe-page-structure-row--single > .fe-page-structure-cols { flex: 1 1 auto; min-width: 0; }
+.fe-page-structure-row-label { cursor: grab; }
+.fe-page-structure-row-label:active { cursor: grabbing; }
+
+/* Row drag visual states — a row being moved fades; the gap where
+   it'll land gets a brand-tinted hint. */
+.fe-page-structure-row.is-row-dragging { opacity: 0.55; }
+.fe-page-structure-row.is-row-ghost {
+  outline: 2px dashed var(--brand, var(--access));
+  outline-offset: 4px;
+  background: color-mix(in srgb, var(--brand, var(--access)) 8%, var(--panel-2));
+}
+.fe-page-structure-row.is-row-chosen {
+  box-shadow: 0 0 0 2px var(--brand, var(--access));
+}
+.fe-page-structure-block.is-draggable { cursor: grab; }
+.fe-page-structure-block.is-draggable:active,
+.fe-page-structure-block.is-dragging { cursor: grabbing; opacity: 0.55; }
+
+/* × delete button — small, subtle by default, danger on hover.
+   Pinned to the right edge of pills via auto margin so the existing
+   "Edit" hint stays visible. Keyboard-focusable for accessibility. */
+.fe-page-structure-block { position: relative; }
+.fe-page-structure-block .fe-page-structure-block-remove {
+  flex: 0 0 auto;
+  width: 22px; height: 22px; padding: 0;
+  border: 0; border-radius: 50%;
+  background: transparent; color: var(--muted);
+  font-size: var(--fs-base); line-height: 1; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-left: 4px;
+  opacity: 0; transition: opacity 120ms ease, background 120ms ease, color 120ms ease;
+}
+.fe-page-structure-block .fe-page-structure-block-remove { font-size: var(--fs-base); }
+.fe-page-structure-block:hover .fe-page-structure-block-remove,
+.fe-page-structure-block:focus-within .fe-page-structure-block-remove {
+  opacity: 1;
+}
+.fe-page-structure-block-remove:hover {
+  background: var(--danger);
+  color: #fff;
+}
+.fe-page-structure-block-remove:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--brand, var(--access));
+  outline-offset: 1px;
+}
+/* When hovering the × so the pill turns brand-tinted, keep it
+   readable against the tinted background. */
+.fe-page-structure-block.is-clickable:hover .fe-page-structure-block-remove {
+  color: rgba(255, 255, 255, 0.85);
+}
+.fe-page-structure-block.is-clickable:hover .fe-page-structure-block-remove:hover {
+  background: var(--danger); color: #fff;
+}
+
+/* Hover-expand: when a clickable pill sits inside a narrow nested
+   container cell, the "Edit" hint chip + × remove button at the right
+   edge can overflow or get clipped against the cell border, making
+   them unreachable. On hover (or keyboard focus-within), grow the
+   pill to its natural content width and lift it over neighbouring
+   cells so every control is visible and clickable. Cells aren't
+   `overflow: hidden`, so the pill simply paints beyond its column
+   without disturbing the layout of anything else. */
+.fe-page-structure .fe-page-structure-block.is-clickable:hover,
+.fe-page-structure .fe-page-structure-block.is-clickable:focus-within {
+  position: relative;
+  z-index: 5;
+  min-width: max-content;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+/* Row × button — sits in the row label gutter alongside the Settings
+   button. Always visible (admin needs explicit affordance for
+   destructive action). */
+.fe-page-structure-row-remove { color: var(--danger); }
+.fe-page-structure-row-remove:hover {
+  background: var(--danger); color: #fff;
+  border-color: var(--danger);
+}
+.fe-page-structure-row-remove .icon { width: 14px; height: 14px; }
+
+/* Merged Page-settings card — three subsections (Title/URL/publish,
+   Page width, Background) live inside one `.fe-page-settings-card`,
+   separated by hairlines + sub-headings. The sub-heading row pairs
+   the title with a muted helper line so the section's purpose stays
+   inline with the section break. */
+.fe-page-settings-card .fe-page-settings-section {
+  padding-top: 18px;
+  margin-top: 18px;
+  border-top: 1px solid var(--border);
+}
+.fe-page-settings-card .fe-page-settings-section:first-of-type {
+  padding-top: 0; margin-top: 0; border-top: 0;
+}
+.fe-page-settings-sub {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--gap-md);
+  font-size: var(--fs-base); font-weight: 700;
+  margin: 0 0 12px;
+  color: var(--text);
+}
+.fe-page-settings-sub .muted {
+  font-weight: 400; flex: 1 1 auto; min-width: 0;
+}
+

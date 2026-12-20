@@ -1,0 +1,407 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "images",
+      "label": "Images",
+      "type": "repeater",
+      "layout": "vertical",
+      "item_label": "{title}",
+      "default_title": "Image",
+      "button_name": "Add Image",
+      "fields": [
+       {
+        "key": "image",
+        "label": "Image",
+        "type": "media",
+        "layout": "vertical",
+        "dynamic": "image_url"
+       },
+       {
+        "key": "image_options",
+        "label": "Image options",
+        "type": "section",
+        "ui": "popout",
+        "layout": "vertical",
+        "if": {
+         "path": "content.content.images",
+         "op": "set"
+        },
+        "children": [
+         {
+          "key": "size",
+          "label": "Size",
+          "type": "media_size",
+          "layout": "vertical",
+          "image_path": "content.content.images[].image"
+         },
+         {
+          "key": "alt",
+          "label": "Alt",
+          "type": "text",
+          "layout": "vertical"
+         },
+         {
+          "key": "lazy_load",
+          "label": "Lazy load",
+          "type": "toggle",
+          "layout": "inline"
+         }
+        ]
+       },
+       {
+        "key": "icon",
+        "label": "Icon",
+        "type": "icon",
+        "layout": "vertical"
+       },
+       {
+        "key": "title",
+        "label": "Title",
+        "type": "text",
+        "layout": "vertical",
+        "dynamic": "string"
+       },
+       {
+        "key": "text",
+        "label": "Text",
+        "type": "text",
+        "layout": "vertical",
+        "multiline": true,
+        "dynamic": "string"
+       },
+       {
+        "key": "link",
+        "label": "Link",
+        "type": "link",
+        "layout": "vertical"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "layout",
+    "label": "Layout",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "height",
+      "label": "Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "orientation",
+      "label": "Orientation",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "horizontal",
+        "label": "Horizontal"
+       },
+       {
+        "value": "vertical",
+        "label": "Vertical"
+       }
+      ]
+     },
+     {
+      "key": "vertical_at",
+      "label": "Vertical At",
+      "type": "breakpoint",
+      "layout": "inline",
+      "if": {
+       "path": "design.layout.orientation",
+       "op": "not_equals",
+       "value": "vertical"
+      }
+     }
+    ]
+   },
+   {
+    "key": "image",
+    "label": "Image",
+    "type": "section",
+    "children": [
+     {
+      "key": "expand_on_hover",
+      "label": "Expand On Hover",
+      "type": "unit",
+      "layout": "inline",
+      "min": 100,
+      "max": 500,
+      "step": 1,
+      "units": [
+       "%"
+      ],
+      "default_unit": "%"
+     },
+     {
+      "key": "scale_on_hover",
+      "label": "Scale On Hover",
+      "type": "number",
+      "layout": "inline",
+      "min": 1,
+      "max": 2,
+      "step": 0.01
+     },
+     {
+      "key": "overlay",
+      "label": "Overlay",
+      "type": "color",
+      "layout": "inline",
+      "hover": true,
+      "gradient": true
+     },
+     {
+      "key": "overlay_opacity",
+      "label": "Overlay Opacity",
+      "type": "number",
+      "layout": "inline",
+      "hover": true,
+      "min": 0,
+      "max": 1,
+      "step": 0.1
+     },
+     {
+      "key": "shadow",
+      "label": "Shadow",
+      "type": "shadow",
+      "layout": "vertical",
+      "hover": true
+     },
+     {
+      "key": "transition_duration",
+      "label": "Transition Duration",
+      "type": "unit",
+      "layout": "inline",
+      "units": [
+       "ms"
+      ],
+      "default_unit": "ms"
+     },
+     {
+      "key": "border_radius",
+      "label": "Border Radius",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 1,
+      "max": 1000,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     }
+    ]
+   },
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "children": [
+     {
+      "key": "hide_until_hover",
+      "label": "Hide Until Hover",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "hover_effect",
+      "label": "Hover Effect",
+      "type": "select",
+      "layout": "inline",
+      "if": {
+       "path": "design.content.hide_until_hover",
+       "op": "set"
+      },
+      "options": [
+       {
+        "value": "fade",
+        "label": "Fade"
+       },
+       {
+        "value": "slide-up",
+        "label": "Slide Up"
+       }
+      ]
+     },
+     {
+      "key": "icon_color",
+      "label": "Icon Color",
+      "type": "color",
+      "layout": "inline"
+     },
+     {
+      "key": "icon_size",
+      "label": "Icon Size",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "title_typography",
+      "label": "Title Typography",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "text_typography",
+      "label": "Text Typography",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "between_images",
+      "label": "Between Images",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 50,
+      "step": 1
+     },
+     {
+      "key": "below_icon",
+      "label": "Below Icon",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1
+     },
+     {
+      "key": "below_title",
+      "label": "Below Title",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 100,
+      "step": 1
+     },
+     {
+      "key": "wrapper",
+      "label": "Wrapper",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_margin_y"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "images": [
+     {
+      "title": "Spa Day",
+      "text": "Massages and more.",
+      "link": {
+       "type": "url",
+       "url": "/"
+      },
+      "icon": {
+       "name": "house",
+       "kind": "stroke",
+       "svg": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>"
+      }
+     },
+     {
+      "title": "Watersports",
+      "text": "Rent surfboards, kayaks, and jet skis.",
+      "link": {
+       "type": "url",
+       "url": "/"
+      },
+      "icon": {
+       "name": "waves",
+       "kind": "stroke",
+       "svg": "<path d=\"M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/><path d=\"M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/><path d=\"M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/>"
+      }
+     },
+     {
+      "title": "Excursions",
+      "text": "Walking, bike, and jeep tours.",
+      "link": {
+       "type": "url",
+       "url": "/"
+      },
+      "icon": {
+       "name": "car",
+       "kind": "stroke",
+       "svg": "<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\"/><circle cx=\"7\" cy=\"17\" r=\"2\"/><path d=\"M9 17h6\"/><circle cx=\"17\" cy=\"17\" r=\"2\"/>"
+      }
+     }
+    ]
+   }
+  },
+  "design": {
+   "layout": {
+    "vertical_at": "tablet_portrait",
+    "orientation": "horizontal",
+    "height": {
+     "@base": "450px",
+     "@tablet_portrait": "650px"
+    }
+   },
+   "content": {
+    "hide_until_hover": true,
+    "hover_effect": "fade",
+    "icon_color": "#FFFFFFFF",
+    "icon_size": {
+     "@base": "30px"
+    }
+   },
+   "image": {
+    "expand_on_hover": "150%",
+    "transition_duration": "500ms",
+    "overlay": {
+     "value": "linear-gradient(0deg,rgba(24, 111, 142, 1) 0%,rgba(0, 0, 0, 1) 100%)"
+    },
+    "overlay_opacity": 0.2,
+    "overlay_opacity_hover": 0.6
+   },
+   "spacing": {
+    "between_images": "20px",
+    "below_icon": {
+     "@base": "10px"
+    },
+    "below_title": {
+     "@base": "10px"
+    }
+   }
+  }
+ }
+}

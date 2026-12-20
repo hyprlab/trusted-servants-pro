@@ -9,7 +9,7 @@
    `randomize_colors` / `randomize_positions` admin toggles do
    nothing — the apply partial only emits the dynbg children, not
    the host vars they consume. Same pattern as meetings_list.html. #}
-{%- set _dynbg_color_vars = dynbg_colors_css(dynbg_resolve_colors(tpl_dynbg_config), tpl_dynbg_config) if _dynbg_active else '' -%}
+{%- set _dynbg_color_vars = dynbg_colors_css(dynbg_resolve_colors(tpl_dynbg_config), tpl_dynbg_config, tpl_dynbg_key) if _dynbg_active else '' -%}
 {%- set _dynbg_pos_vars = dynbg_resolve_positions(tpl_dynbg_config, tpl_dynbg_key) if _dynbg_active else '' -%}
 {%- set _dynbg_inline = (_dynbg_color_vars ~ ' ' ~ _dynbg_pos_vars) | trim -%}
 {%- set _host_style = ((tpl_style or '') ~ ' ' ~ _dynbg_inline) | trim -%}
@@ -165,7 +165,7 @@
      behind everything via `.fe-dynbg-host`. Stamp the article
      transparent in that case so the canvas shows through — the
      card inside still has its own solid surface. The existing
-     `fe-dynbg-host > .fe-section/section` rule in frontend.css
+     `fe-dynbg-host > .fe-section/section` rule in dynbg.css
      doesn't catch this template because the host's child is an
      `<article>`, not a section. */
   .fe-page-dynbg-host.fe-dynbg-host > .fe-blog-post-classic {
@@ -185,7 +185,7 @@
   .fe-blog-cls-grid--solo { grid-template-columns: minmax(0, 1fr); }
   @media (max-width: 880px) { .fe-blog-cls-grid { grid-template-columns: 1fr; } }
   /* Card chrome (bg / border / radius / shadow / hover) comes from
-     the `.fe-card-primary` token aggregator in frontend.css. We
+     the `.fe-card-primary` token aggregator in frontend/cards-and-blog-body.css. We
      keep only the layout-specific bits here so this rule doesn't
      override the design-token surface.
 

@@ -1,0 +1,21 @@
+{%- set c = content.content or {} -%}
+{%- set tag = c.tag or 'h2' -%}
+{%- set eff = design.effect or {} -%}
+{%- set kind = eff.type or 'rotating' -%}
+{%- set words = c.changing_text if (c.changing_text and c.changing_text|length) else [] -%}
+{%- set ty = eff.typing or {} -%}
+{%- set ro = eff.rotating or {} -%}
+<div {{ attrs() }} data-effect-type="{{ kind }}"{% if kind == 'typing' %} data-type-speed="{{ ty.type_speed or '' }}" data-start-delay="{{ ty.start_delay or '' }}" data-back-speed="{{ ty.back_speed or '' }}" data-back-delay="{{ ty.back_delay or '' }}"{% if ty.shuffle %} data-shuffle{% endif %}{% if ty.disable_loop %} data-no-loop{% endif %}{% if ty.hide_cursor %} data-no-cursor{% endif %} data-cursor="{{ ty.cursor if ty.cursor else '|' }}"{% else %} data-duration="{{ ro.duration or '' }}" data-delay="{{ ro.delay or '' }}" data-easing-in="{{ ro.easing_in or 'easeOutSine' }}" data-easing-out="{{ ro.easing_out or 'easeInExpo' }}" data-effect="{{ ro.effect or 'flipX' }}"{% endif %}>
+<{{ tag }} class="hw-animated-heading__text">
+{%- if c.before_text %}<span>{{ c.before_text }}</span> {% endif -%}
+{%- if kind == 'typing' -%}
+<span class="hw-animated-heading__typed" data-words="{{ json(words) }}">{% if words|length %}{{ words[0].text }}{% endif %}</span>
+{%- else -%}
+<span class="hw-animated-heading__wrapper">{% for w in words %}{% if w.text %}<span class="hw-animated-heading__word">{{ w.text|trim }}</span>{% endif %}{% endfor %}</span>
+{%- endif -%}
+{%- if c.after_text %} <span>{{ c.after_text }}</span>{% endif -%}
+</{{ tag }}>
+{%- if words|length %}
+<noscript>{% for w in words %}<{{ tag }} class="hw-animated-heading__noscript"><span>{{ c.before_text }}</span> {{ w.text }} <span>{{ c.after_text }}</span></{{ tag }}>{% endfor %}</noscript>
+{%- endif %}
+</div>

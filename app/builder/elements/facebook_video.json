@@ -1,0 +1,94 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "video",
+    "label": "Video",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "facebook_app",
+      "label": "Facebook App",
+      "type": "alert",
+      "layout": "vertical",
+      "text": "<p>Facebook's plugins work without an App ID. To use one, add <code>&lt;meta property=\"fb:app_id\" content=\"…\"&gt;</code> to the code at the end of the head, in Settings &gt; SEO.</p>",
+      "style": "info"
+     },
+     {
+      "key": "video_url",
+      "label": "Video URL",
+      "type": "url",
+      "layout": "vertical"
+     },
+     {
+      "key": "show_full_post",
+      "label": "Show Full Post",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "allow_fullscreen",
+      "label": "Allow Fullscreen",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "autoplay",
+      "label": "Autoplay",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "captions",
+      "label": "Captions",
+      "type": "toggle",
+      "layout": "inline"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "min": 300,
+      "max": 1000,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "video": {
+    "video_url": "https://www.facebook.com/facebook/videos/10153231379946729/"
+   }
+  },
+  "design": {
+   "size": {
+    "width": "500px"
+   }
+  }
+ }
+}

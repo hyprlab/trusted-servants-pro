@@ -1,0 +1,10 @@
+{#- Audio: a title and the browser's audio player. -#}
+{%- set a = content.audio -%}
+<div {{ attrs() }}>
+{%- if a.title %}<p class="hw-audio__title">{{ a.title }}</p>{% endif -%}
+{%- if a.url -%}
+<audio src="{{ a.url }}"{% if a.controls %} controls{% endif %}{% if a.autoplay and not ctx.builder %} autoplay{% endif %}{% if a.loop %} loop{% endif %}{% if a.muted %} muted{% endif %}{% if a.controls and not a.download_button %} controlslist="nodownload"{% endif %} preload="{{ a.preload if a.preload in ['metadata', 'auto', 'none'] else 'metadata' }}"{% if a.title %} aria-label="{{ a.title }}"{% endif %}></audio>
+{%- elif ctx.builder -%}
+<span class="hw-placeholder">Add an audio file address</span>
+{%- endif -%}
+</div>

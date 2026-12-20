@@ -2,573 +2,6 @@
 {% from "_blocks.html" import render_sections, render_toc, render_block, render_block_inner %}
 {% block title %}{% if page %}{{ page.title }} · {% endif %}{{ frontend_title }}{% endblock %}
 
-{# Shadow lookup mirrors `_BLOCK_CONT_SHADOW` in _blocks.html. Kept here
-   so pp_container_styles can resolve the same five presets without
-   pulling the macro from the other module. #}
-{%- set _PP_CONT_SHADOW = {
-  'none': 'none',
-  'sm':   '0 2px 6px rgba(15,23,42,0.08)',
-  'md':   '0 8px 24px rgba(15,23,42,0.10)',
-  'lg':   '0 14px 40px rgba(15,23,42,0.14)',
-  'xl':   '0 24px 60px rgba(15,23,42,0.18)',
-} -%}
-
-{# Normalise a per-side padding value into a CSS-ready string. The
-   editor now stores per-side fields as full CSS-value strings ("16px",
-   "2rem", "5%"). Legacy saves carried bare integers interpreted as px;
-   handle both forms so existing containers keep their look. #}
-{%- macro pad_side(v) -%}
-  {%- if v in (none, '') -%}0
-  {%- elif v is number -%}{{ v }}px
-  {%- else -%}
-    {%- set _vs = v | string | trim -%}
-    {%- if _vs.lstrip('-').replace('.', '', 1).isdigit() -%}{{ _vs }}px
-    {%- else -%}{{ _vs }}
-    {%- endif -%}
-  {%- endif -%}
-{%- endmacro -%}
-
-{%- macro pp_container_styles(d) -%}
-  {%- set _styles = [] -%}
-  {%- set _disp = d.display or 'flex' -%}
-  {%- set _ = _styles.append('display: ' ~ _disp) -%}
-  {%- if _disp == 'grid' -%}
-    {# Grid columns ride on a CSS custom property so the mobile media
-       query in frontend.css can collapse the container to a single
-       column on phones without fighting inline-style specificity.
-       Default (two columns) is also encoded as the var() fallback in
-       CSS so containers without an explicit grid_columns value still
-       degrade correctly on small viewports. #}
-    {%- set _ = _styles.append('--block-cont-grid-cols: ' ~ (d.grid_columns or 'repeat(2, 1fr)')) -%}
-  {%- else -%}
-    {# Flex direction ditto — the same mobile breakpoint flips row-
-       direction containers to stack vertically. Wrap stays inline as
-       a per-instance opt-in. `mobile_direction` (when set to one of
-       row / column / row-reverse / column-reverse) layers a second
-       var the mobile media query prefers over the default column
-       collapse, so admins can keep a row, reverse it, or surface the
-       bottom child first on phones. #}
-    {%- set _ = _styles.append('--block-cont-flex-dir: ' ~ (d.direction or 'column')) -%}
-    {%- set _mdir = (d.get('mobile_direction') or '') | string | trim -%}
-    {%- if _mdir in ('row', 'row-reverse', 'column', 'column-reverse') -%}
-      {%- set _ = _styles.append('--block-cont-flex-dir-mobile: ' ~ _mdir) -%}
-    {%- endif -%}
-    {%- if d.wrap %}{%- set _ = _styles.append('flex-wrap: wrap') -%}{%- endif -%}
-  {%- endif -%}
-  {%- set _ = _styles.append('justify-content: ' ~ (d.justify or 'flex-start')) -%}
-  {%- set _ = _styles.append('align-items: ' ~ (d.align or 'stretch')) -%}
-  {%- set _ = _styles.append('gap: ' ~ (d.gap or '1rem')) -%}
-  {# Padding emitted as a CSS var (not a direct `padding:` declaration)
-     so the mobile media query can override it without an inline-style
-     specificity war. Per-side fields (`padding_top` / `_right` / `_bottom`
-     / `_left`) take precedence when any is non-empty; legacy
-     `d.padding` shorthand still applies as a fallback for containers
-     saved before the per-side editor split. `padding_mobile`
-     (per-side `padding_mobile_top` etc., or legacy shorthand)
-     overrides at ≤720 px. #}
-  {%- set _pt = d.get('padding_top') -%}
-  {%- set _pr = d.get('padding_right') -%}
-  {%- set _pb = d.get('padding_bottom') -%}
-  {%- set _pl = d.get('padding_left') -%}
-  {%- set _per_side_any =
-        (_pt not in (none, '')) or (_pr not in (none, ''))
-     or (_pb not in (none, '')) or (_pl not in (none, '')) -%}
-  {%- if _per_side_any -%}
-    {# Per-side values: full CSS-value strings ("16px", "2rem", "5%"
-       — what the editor saves now). Legacy fields carried bare ints
-       (px); the `_pad_side` helper macro at the top of this template
-       normalises both forms. #}
-    {%- set _ptv = pad_side(_pt) -%}
-    {%- set _prv = pad_side(_pr) -%}
-    {%- set _pbv = pad_side(_pb) -%}
-    {%- set _plv = pad_side(_pl) -%}
-    {%- set _ = _styles.append('--block-cont-padding: ' ~ _ptv ~ ' ' ~ _prv ~ ' ' ~ _pbv ~ ' ' ~ _plv) -%}
-  {%- else -%}
-    {%- set _ = _styles.append('--block-cont-padding: ' ~ (d.padding or '1rem')) -%}
-  {%- endif -%}
-  {%- set _pmt = d.get('padding_mobile_top') -%}
-  {%- set _pmr = d.get('padding_mobile_right') -%}
-  {%- set _pmb = d.get('padding_mobile_bottom') -%}
-  {%- set _pml = d.get('padding_mobile_left') -%}
-  {%- set _per_side_mob_any =
-        (_pmt not in (none, '')) or (_pmr not in (none, ''))
-     or (_pmb not in (none, '')) or (_pml not in (none, '')) -%}
-  {%- if _per_side_mob_any -%}
-    {%- set _ = _styles.append('--block-cont-padding-mobile: ' ~ pad_side(_pmt) ~ ' ' ~ pad_side(_pmr) ~ ' ' ~ pad_side(_pmb) ~ ' ' ~ pad_side(_pml)) -%}
-  {%- else -%}
-    {%- set _padm = (d.get('padding_mobile') or '') | string | trim -%}
-    {%- if _padm -%}{%- set _ = _styles.append('--block-cont-padding-mobile: ' ~ _padm) -%}{%- endif -%}
-  {%- endif -%}
-  {# Background / border-color / shadow are emitted as INLINE CSS
-     VARIABLES, not direct properties. A global `.block-container`
-     rule in frontend.css reads the variables for the rest state.
-     Direct properties would have inline specificity (1,0,0,0) and
-     defeat the `:hover` rules; the variable-driven approach lets
-     `.block-container--hover-bg:hover { background-color: ... }`
-     win when the admin configured hover overrides. #}
-  {%- if d.bg_color %}{%- set _ = _styles.append('--block-cont-bg: ' ~ (d.bg_color|css_color)) -%}{%- endif -%}
-  {%- if d.get('bg_color_dark') %}{%- set _ = _styles.append('--tsp-bg-dm: ' ~ (d.get('bg_color_dark')|css_color)) -%}{%- endif -%}
-  {# Border — per-side widths fall back to uniform `border_width` when
-     the override field is empty. Width + style stay inline as direct
-     properties (no hover override for those); colour goes into the
-     `--block-cont-border-color` variable so hover can swap it. #}
-  {%- set _bw = (d.border_width if d.border_width is not none else 0) | int -%}
-  {%- if (d.border_style or 'solid') != 'none' -%}
-    {%- set _bwt_raw = d.get('border_w_top') -%}
-    {%- set _bwr_raw = d.get('border_w_right') -%}
-    {%- set _bwb_raw = d.get('border_w_bottom') -%}
-    {%- set _bwl_raw = d.get('border_w_left') -%}
-    {%- set _bwt = (_bwt_raw if _bwt_raw not in (none, '') else _bw) | int -%}
-    {%- set _bwr = (_bwr_raw if _bwr_raw not in (none, '') else _bw) | int -%}
-    {%- set _bwb = (_bwb_raw if _bwb_raw not in (none, '') else _bw) | int -%}
-    {%- set _bwl = (_bwl_raw if _bwl_raw not in (none, '') else _bw) | int -%}
-    {%- set _bmax = [_bwt, _bwr, _bwb, _bwl] | max -%}
-    {# Emit border-style + border-width even when all rest-state widths
-       are 0, as long as a hover override is set — otherwise the hover
-       rule swaps `border-width` but there's no `border-style` to paint
-       (default `border-style: none` makes a 1px border invisible). #}
-    {%- set _has_hover_bw = d.get('hover_border_width') not in (none, '') -%}
-    {%- if _bmax or _has_hover_bw -%}
-      {%- set _bstyle = d.border_style or 'solid' -%}
-      {%- set _ = _styles.append('border-style: ' ~ _bstyle) -%}
-      {# border-width emits as a VARIABLE, not a direct property —
-         inline `border-width:` has specificity 1,0,0,0 and would
-         defeat the `:hover` rule that swaps it (which has 0,0,2,0).
-         The `.block-container` rule in frontend.css reads the var. #}
-      {%- set _ = _styles.append('--block-cont-border-width: ' ~ _bwt ~ 'px ' ~ _bwr ~ 'px ' ~ _bwb ~ 'px ' ~ _bwl ~ 'px') -%}
-      {%- if d.border_color -%}
-        {%- set _ = _styles.append('--block-cont-border-color: ' ~ (d.border_color|css_color)) -%}
-      {%- endif -%}
-    {%- endif -%}
-  {%- endif -%}
-  {%- if d.get('border_color_dark') %}{%- set _ = _styles.append('--tsp-border-dm: ' ~ (d.get('border_color_dark')|css_color)) -%}{%- endif -%}
-  {%- set _br = (d.border_radius if d.border_radius is not none else 0) | int -%}
-  {%- if _br %}{%- set _ = _styles.append('border-radius: ' ~ _br ~ 'px') -%}{%- endif -%}
-  {%- if (d.width_mode or 'boxed') == 'boxed' -%}
-    {%- set _mw = (d.max_width or 0) | int -%}
-    {%- if _mw > 0 -%}
-      {%- set _ = _styles.append('max-width: ' ~ _mw ~ 'px') -%}
-      {%- set _ = _styles.append('margin-left: auto; margin-right: auto') -%}
-    {%- endif -%}
-  {%- endif -%}
-  {# Height + min-height — only emitted when the admin filled the field
-     in. `height: 100%` is the common pattern for letting a container
-     fill its grid cell so flex children can space-between to the
-     bottom. Blank = auto-size to content. #}
-  {%- set _h = (d.get('height') or '') | string | trim -%}
-  {%- if _h -%}{%- set _ = _styles.append('height: ' ~ _h) -%}{%- endif -%}
-  {%- set _mh = (d.get('min_height') or '') | string | trim -%}
-  {%- if _mh -%}{%- set _ = _styles.append('min-height: ' ~ _mh) -%}{%- endif -%}
-  {%- set _shadow = _PP_CONT_SHADOW.get(d.shadow or 'none', 'none') -%}
-  {%- if _shadow != 'none' -%}
-    {%- set _ = _styles.append('--block-cont-shadow: ' ~ _shadow) -%}
-  {%- endif -%}
-  {%- if d.hover_bg_color %}{%- set _ = _styles.append('--block-cont-hover-bg: ' ~ d.hover_bg_color) -%}{%- endif -%}
-  {%- if d.hover_border_color %}{%- set _ = _styles.append('--block-cont-hover-border: ' ~ d.hover_border_color) -%}{%- endif -%}
-  {%- set _hbw_raw = d.get('hover_border_width') -%}
-  {%- if _hbw_raw not in (none, '') -%}
-    {%- set _ = _styles.append('--block-cont-hover-border-width: ' ~ (_hbw_raw | int) ~ 'px') -%}
-  {%- endif -%}
-  {%- if d.hover_shadow -%}
-    {%- set _hs = _PP_CONT_SHADOW.get(d.hover_shadow, '') -%}
-    {%- if _hs %}{%- set _ = _styles.append('--block-cont-hover-shadow: ' ~ _hs) -%}{%- endif -%}
-  {%- endif -%}
-  {%- if d.hover_lift %}{%- set _ = _styles.append('--block-cont-hover-transform: translateY(-2px)') -%}{%- endif -%}
-  {{ _styles | join('; ') }}
-{%- endmacro -%}
-
-{# Per-block typography → inline style. Same shape as the macro in
-   _blocks.html — duplicated here so both renderers stay symmetric.
-   `--tsp-color-dm` rides along when the admin set a dark-mode colour;
-   a global rule swaps it in under `html[data-theme="dark"]`. #}
-{%- macro pp_typo_style(d) -%}
-  {%- set _s = [] -%}
-  {%- if d.font_family %}{%- set _ = _s.append('font-family: ' ~ d.font_family) -%}{%- endif -%}
-  {%- if d.font_size %}{%- set _ = _s.append('font-size: ' ~ d.font_size) -%}{%- endif -%}
-  {%- if d.font_weight %}{%- set _ = _s.append('font-weight: ' ~ d.font_weight) -%}{%- endif -%}
-  {%- if d.color %}{%- set _ = _s.append('color: ' ~ (d.color|css_color)) -%}{%- endif -%}
-  {%- if d.get('color_dark') %}{%- set _ = _s.append('--tsp-color-dm: ' ~ (d.get('color_dark')|css_color)) -%}{%- endif -%}
-  {%- if d.align %}{%- set _ = _s.append('text-align: ' ~ d.align) -%}{%- endif -%}
-  {%- if d.line_height %}{%- set _ = _s.append('line-height: ' ~ d.line_height) -%}{%- endif -%}
-  {{ _s | join('; ') }}
-{%- endmacro -%}
-
-{# In the editor's preview each block is bracketed by <!--pb:ID--> and
-   <!--/pb--> so a click on it opens that block's settings
-   (static/js/page_navigator.js). Comments change no layout or selector
-   match, and the public page never has them. #}
-{# Per-device settings (data.responsive, app/responsive.py): a block
-   with any is rendered again with each device's values and the inline
-   styles that change become media-query CSS. While an ancestor is
-   being compared, each block brackets its output with <!--rs:ID-->
-   and <!--/rs--> so the comparison skips it; a stub (a child in those
-   extra renders) is just the brackets. #}
-{%- macro pp_block(b) -%}
-  {%- if b.type == rs_stub_type -%}<!--rs:{{ b.id }}--><!--/rs-->
-  {%- else -%}
-  {%- set _rs = rs_plan(b, preview_mode) -%}
-  {%- if rs_marking() %}<!--rs:{{ b.id }}-->{% endif -%}
-  {%- if _rs -%}
-    {%- set _ = rs_enter() -%}
-    {%- set _deep = pp_block_inner(b) -%}
-    {%- set _vars = [] -%}
-    {%- for v in _rs.variants -%}{%- set _ = _vars.append(pp_block_inner(v)) -%}{%- endfor -%}
-    {%- set _singles = [] -%}
-    {%- for s in _rs.get('singles') or [] -%}{%- set _ = _singles.append(pp_block_inner(s[2])) -%}{%- endfor -%}
-    {%- set _ = rs_leave() -%}
-    {{- rs_apply(b, _rs, _deep, _vars, _singles, preview_mode) -}}
-  {%- else -%}
-    {{- pp_block_inner(b) -}}
-  {%- endif -%}
-  {%- if rs_marking() %}<!--/rs-->{% endif -%}
-  {%- endif -%}
-{%- endmacro -%}
-
-{%- macro pp_block_inner(b) -%}
-  {%- if preview_mode and b.id -%}<!--pb:{{ b.id }}-->{%- endif -%}
-  {%- set t = b.type -%}{%- set d = b.data or {} -%}
-  {%- if t == 'paragraph' -%}
-    {%- set _st = pp_typo_style(d) -%}
-    <div class="fe-pp-prose"{% if _st %} style="{{ _st }}"{% endif %}>{{ (d.md or '') | string | markdown_block }}</div>
-  {%- elif t == 'toc_sidebar' -%}
-    {# Wiki sidebar — sticky list of jump-links built from every
-       heading block on the page (collected by `_collect_page_headings`
-       in frontend.py so it walks containers too). Filtered to
-       headings <= max_level. #}
-    {%- set _max_lvl = (d.max_level if d.max_level else 3) | int -%}
-    {%- set _items = (toc_items or []) | selectattr('level', 'le', _max_lvl) | list -%}
-    {%- set _sticky_off = (d.sticky_offset if d.sticky_offset is not none else 96) | int -%}
-    {%- set _sticky_classes = ' is-sticky' if d.sticky else '' -%}
-    {%- set _sticky_style = ('top: ' ~ _sticky_off ~ 'px;') if d.sticky else '' -%}
-    <aside class="fe-pp-toc{{ _sticky_classes }}"{% if _sticky_style %} style="{{ _sticky_style }}"{% endif %}>
-      {%- if d.title %}<div class="fe-pp-toc-title">{{ d.title }}</div>{%- endif %}
-      {%- if _items %}
-      <ul class="fe-pp-toc-list">
-        {%- for it in _items %}
-        <li class="fe-pp-toc-item fe-pp-toc-l{{ it.level }}">
-          <a href="#{{ it.anchor }}">{{ it.text }}</a>
-        </li>
-        {%- endfor %}
-      </ul>
-      {%- else %}
-      <p class="fe-pp-toc-empty muted small">Add Heading blocks to populate this sidebar.</p>
-      {%- endif %}
-    </aside>
-  {%- elif t == 'image' -%}
-    {# Image renders unstyled by default — no alignment override, no
-       max-width constraint beyond the parent (max_width_pct=100).
-       Inline styles ONLY emit when the admin explicitly chose them
-       via the block settings; otherwise the figure inherits whatever
-       the surrounding container layout provides. Legacy blocks may
-       lack the newer typography/sizing fields, so dict.get() with
-       fallbacks keeps them rendering through StrictUndefined. #}
-    {%- set _w = d.get('max_width_pct', 100) or 100 -%}
-    {%- set _align = d.get('align', '') -%}
-    {%- set _cap_color = d.get('caption_color', '') -%}
-    {%- set _cap_size = d.get('caption_size', '') -%}
-    {%- set _radius = d.get('border_radius', 0) or 0 -%}
-    {%- set _shadow_key = d.get('shadow', '') or '' -%}
-    {# Shadow recipes — kept in sync with block_editor.js's
-       SHADOW_RECIPES + the same map in `_blocks.html` so every page
-       surface that renders an image block paints the same shadow. #}
-    {%- set _img_shadow_recipes = {
-        'sm': '0 1px 2px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.10)',
-        'md': '0 4px 6px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.06)',
-        'lg': '0 10px 15px rgba(0, 0, 0, 0.10), 0 4px 6px rgba(0, 0, 0, 0.08)',
-        'xl': '0 20px 25px rgba(0, 0, 0, 0.15), 0 10px 10px rgba(0, 0, 0, 0.06)',
-    } -%}
-    {%- set _fig_styles = [] -%}
-    {%- if _align == 'left' -%}
-      {%- set _ = _fig_styles.extend(['text-align: left', 'margin-left: 0', 'margin-right: auto']) -%}
-    {%- elif _align == 'right' -%}
-      {%- set _ = _fig_styles.extend(['text-align: right', 'margin-left: auto', 'margin-right: 0']) -%}
-    {%- elif _align == 'center' -%}
-      {%- set _ = _fig_styles.extend(['text-align: center', 'margin-left: auto', 'margin-right: auto']) -%}
-    {%- endif -%}
-    {#- `width` (any CSS length) sets the image's width, up to its
-        column; without it the older `max_width_pct` caps it. -#}
-    {%- set _wlen = d.get('width', '') | css_length -%}
-    {%- if _wlen -%}
-      {%- set _ = _fig_styles.extend(['width: ' ~ _wlen, 'max-width: 100%']) -%}
-    {%- elif (_w | int) != 100 -%}
-      {%- set _ = _fig_styles.append('max-width: ' ~ _w ~ '%') -%}
-    {%- endif -%}
-    {%- set _img_styles = ['max-width: 100%'] -%}
-    {# SVGs sourced via <img src="…svg"> are vectors — admins expect
-       them to scale to the chosen width regardless of the source
-       file's intrinsic dimensions. We treat SVG specially in two
-       places:
-       1. The figure gets an explicit `width: <pct>%` (not just
-          max-width) so a flex/grid parent with `align-items: center`
-          doesn't shrink the figure down to the SVG's intrinsic size.
-          Without this, an SVG with `width="452"` placed inside a
-          centered flex container stops at 452px even though the
-          admin set max_width_pct=100.
-       2. The img gets `width: 100%; height: auto` so it fills the
-          figure (driven by max_width_pct) and the viewBox aspect
-          ratio carries the height.
-       Lowercased and query/fragment-stripped so cache-busted URLs
-       (`logo.svg?v=2`) still match. Raster images keep the legacy
-       `max-width` semantics so a small image in a wide figure
-       doesn't get upscaled. #}
-    {%- set _src_lower = (d.src or '')|lower -%}
-    {%- set _src_path  = _src_lower.split('?')[0].split('#')[0] -%}
-    {%- if _wlen -%}
-      {%- set _ = _img_styles.append('width: 100%') -%}
-      {%- set _ = _img_styles.append('height: auto') -%}
-    {%- elif _src_path.endswith('.svg') -%}
-      {%- set _ = _fig_styles.append('width: ' ~ _w ~ '%') -%}
-      {%- set _ = _img_styles.append('width: 100%') -%}
-      {%- set _ = _img_styles.append('height: auto') -%}
-    {%- endif -%}
-    {# Emit border-radius as a custom property `--img-radius` (not as
-       a direct `border-radius` declaration) so a CSS media query can
-       halve it on narrow viewports. Stylesheet reads the var via
-       `border-radius: var(--img-radius, 0)`. #}
-    {%- if (_radius | int) > 0 -%}{%- set _ = _img_styles.append('--img-radius: ' ~ _radius ~ 'px') -%}{%- endif -%}
-    {%- if _img_shadow_recipes.get(_shadow_key) -%}{%- set _ = _img_styles.append('box-shadow: ' ~ _img_shadow_recipes[_shadow_key]) -%}{%- endif -%}
-    {%- set _cap_styles = [] -%}
-    {%- if _cap_color %}{%- set _ = _cap_styles.append('color: ' ~ (_cap_color|css_color)) -%}{%- endif -%}
-    {%- if _cap_size %}{%- set _ = _cap_styles.append('font-size: ' ~ _cap_size) -%}{%- endif -%}
-    <figure class="fe-pp-figure"{% if _fig_styles %} style="{{ _fig_styles | join('; ') }}"{% endif %}>
-      <img src="{{ d.src }}" alt="{{ d.alt or '' }}" loading="lazy" style="{{ _img_styles | join('; ') }}">
-      {%- if d.caption %}<figcaption{% if _cap_styles %} style="{{ _cap_styles | join('; ') }}"{% endif %}>{{ d.caption }}</figcaption>{%- endif %}
-    </figure>
-  {%- elif t == 'heading' -%}
-    {%- set lvl = d.level or 3 -%}
-    {%- set _st = pp_typo_style(d) -%}
-    <h{{ lvl }} class="block block-heading"{% if d._anchor %} id="{{ d._anchor }}"{% endif %}{% if _st %} style="{{ _st }}"{% endif %}>{{ d.text }}</h{{ lvl }}>
-  {%- elif t == 'list' -%}
-    {%- set _st = pp_typo_style(d) -%}
-    {%- set _ds = d.get('display_style', '') -%}
-    {%- if _ds == 'cards' -%}
-      {# Card-style overrides — `.fe-pp-steps` carries the gap; each
-         `.fe-pp-step` carries bg / border / radius / padding / shadow
-         + CSS custom properties for hover behaviour and the dark-mode
-         color twins. CSS rules read these vars with `var(... , default)`
-         fallbacks so unedited cards keep the meeting-card recipe. #}
-      {%- set _wrap_styles = [] -%}
-      {%- if d.get('card_gap') %}{%- set _ = _wrap_styles.append('gap: ' ~ d.get('card_gap')) -%}{%- endif -%}
-      {%- set _card_styles = [] -%}
-      {%- if d.get('card_bg') %}{%- set _ = _card_styles.append('background-color: ' ~ (d.get('card_bg')|css_color)) -%}{%- endif -%}
-      {%- if d.get('card_bg_dark') %}{%- set _ = _card_styles.append('--tsp-bg-dm: ' ~ (d.get('card_bg_dark')|css_color)) -%}{%- endif -%}
-      {%- if d.get('card_border_color') %}{%- set _ = _card_styles.append('border-color: ' ~ (d.get('card_border_color')|css_color)) -%}{%- endif -%}
-      {%- if d.get('card_border_color_dark') %}{%- set _ = _card_styles.append('--tsp-border-dm: ' ~ (d.get('card_border_color_dark')|css_color)) -%}{%- endif -%}
-      {%- if d.get('card_border_radius') %}{%- set _ = _card_styles.append('border-radius: ' ~ d.get('card_border_radius')) -%}{%- endif -%}
-      {%- if d.get('card_padding') %}{%- set _ = _card_styles.append('padding: ' ~ d.get('card_padding')) -%}{%- endif -%}
-      {%- set _shadow_v = _PP_CONT_SHADOW.get(d.get('card_shadow') or '', '') -%}
-      {%- if _shadow_v %}{%- set _ = _card_styles.append('box-shadow: ' ~ _shadow_v) -%}{%- endif -%}
-      {%- set _hover_lift = d.get('card_hover_lift') -%}
-      {%- if _hover_lift is sameas false -%}
-        {%- set _ = _card_styles.append('--fe-pp-step-hover-lift: 0') -%}
-        {%- set _ = _card_styles.append('--fe-pp-step-hover-shadow: none') -%}
-      {%- endif -%}
-      {%- set _num_styles = [] -%}
-      {%- if d.get('card_num_bg') %}{%- set _ = _num_styles.append('background-color: ' ~ (d.get('card_num_bg')|css_color)) -%}{%- endif -%}
-      {%- if d.get('card_num_bg_dark') %}{%- set _ = _num_styles.append('--tsp-bg-dm: ' ~ (d.get('card_num_bg_dark')|css_color)) -%}{%- endif -%}
-      {%- if d.get('card_num_color') %}{%- set _ = _num_styles.append('color: ' ~ (d.get('card_num_color')|css_color)) -%}{%- endif -%}
-      {%- if d.get('card_num_color_dark') %}{%- set _ = _num_styles.append('--tsp-color-dm: ' ~ (d.get('card_num_color_dark')|css_color)) -%}{%- endif -%}
-      {%- set _wrap_attr = (_st ~ '; ' if _st else '') ~ (_wrap_styles | join('; ')) -%}
-      {%- set _card_attr = _card_styles | join('; ') -%}
-      {%- set _num_attr = _num_styles | join('; ') -%}
-      <ol class="fe-pp-steps fe-pp-list-cards"{% if _wrap_attr %} style="{{ _wrap_attr }}"{% endif %}>
-        {%- for item in d.get('items', []) -%}
-        <li class="fe-pp-step"{% if _card_attr %} style="{{ _card_attr }}"{% endif %}>
-          <span class="fe-pp-step-num" aria-hidden="true"{% if _num_attr %} style="{{ _num_attr }}"{% endif %}>{{ loop.index }}</span>
-          <span class="fe-pp-step-body">{{ item|markdown_inline }}</span>
-        </li>
-        {%- endfor -%}
-      </ol>
-    {%- elif _ds == 'checklist' -%}
-      <ul class="block block-list fe-pp-list-checklist"{% if _st %} style="{{ _st }}"{% endif %}>
-        {%- for item in d.get('items', []) -%}
-        <li><span class="fe-pp-list-mark" aria-hidden="true">✓</span><span class="fe-pp-list-text">{{ item|markdown_inline }}</span></li>
-        {%- endfor -%}
-      </ul>
-    {%- elif _ds == 'arrows' -%}
-      <ul class="block block-list fe-pp-list-arrows"{% if _st %} style="{{ _st }}"{% endif %}>
-        {%- for item in d.get('items', []) -%}
-        <li><span class="fe-pp-list-mark" aria-hidden="true">→</span><span class="fe-pp-list-text">{{ item|markdown_inline }}</span></li>
-        {%- endfor -%}
-      </ul>
-    {%- elif _ds == 'pills' -%}
-      <ul class="block block-list fe-pp-list-pills"{% if _st %} style="{{ _st }}"{% endif %}>
-        {%- for item in d.get('items', []) -%}
-        <li>{{ item|markdown_inline }}</li>
-        {%- endfor -%}
-      </ul>
-    {%- else -%}
-      {%- if d.bullet_style -%}{%- set _st = (_st ~ '; ' if _st else '') ~ 'list-style-type: ' ~ d.bullet_style -%}{%- endif -%}
-      {%- if d.ordered -%}<ol class="block block-list"{% if _st %} style="{{ _st }}"{% endif %}>{%- else -%}<ul class="block block-list"{% if _st %} style="{{ _st }}"{% endif %}>{%- endif -%}
-        {%- for item in d.get('items', []) -%}<li>{{ item|markdown_inline }}</li>{%- endfor -%}
-      {%- if d.ordered -%}</ol>{%- else -%}</ul>{%- endif -%}
-    {%- endif -%}
-  {%- elif t == 'icon' -%}
-    {# Icon block — wrapper carries `font-size` (which the `.icon` em-sized
-       SVG inherits) plus the colour + dark-mode colour CSS custom property.
-       Alignment uses a per-class flex block; centre-by-default since a
-       lone icon usually wants to anchor to the centre of its column. #}
-    {%- set _icon_styles = [] -%}
-    {%- if d.get('size') %}{%- set _ = _icon_styles.append('font-size: ' ~ d.get('size') ~ 'px') -%}{%- endif -%}
-    {%- if d.get('color') %}{%- set _ = _icon_styles.append('color: ' ~ (d.get('color')|css_color)) -%}{%- endif -%}
-    {%- if d.get('color_dark') %}{%- set _ = _icon_styles.append('--tsp-color-dm: ' ~ (d.get('color_dark')|css_color)) -%}{%- endif -%}
-    {%- set _icon_align = d.get('align') or 'center' -%}
-    <div class="block block-icon block-icon--{{ _icon_align }}"{% if _icon_styles %} style="{{ _icon_styles | join('; ') }}"{% endif %}>
-      {%- if d.get('url') %}<a href="{{ d.get('url')|safe_url }}"{% if d.get('new_tab') %} target="_blank" rel="noopener"{% endif %}>{%- endif %}
-      {%- if d.get('name') %}{{ icon(d.get('name')) }}{%- endif %}
-      {%- if d.get('url') %}</a>{%- endif %}
-    </div>
-  {%- elif t == 'hero' -%}
-    {# Per-page hero — content + background + buttons all come from
-       the block's own `data`. The partial reuses the site hero's
-       `.fe-hero` CSS recipe so the block looks like part of the same
-       design family without any new stylesheet, but it ignores
-       SiteSetting entirely (the homepage still uses _hero.html for
-       its site-wide hero). #}
-    {%- include "frontend/blocks/hero_block.html" -%}
-  {%- elif t == 'meetings' -%}
-    {# Live meetings list. The shared homepage partial reads its
-       config from `block_content._meetings` and its rows from
-       `meetings_groups`; the page route pre-resolved both per
-       block.id in `pp_meetings_groups_by_id`. The `with` scope
-       handed the partial just those two vars so multiple meetings
-       blocks on the same page each get their own filtered list. #}
-    {%- with block_content = {'_meetings': d},
-             meetings_groups = (pp_meetings_groups_by_id or {}).get(b.id, []) -%}
-      {%- include "frontend/blocks/meetings.html" -%}
-    {%- endwith -%}
-  {%- elif t == 'events' -%}
-    {# Live upcoming-events list — same pattern as the meetings
-       block. Page route hydrates `pp_events_list_by_id` so each
-       instance can carry its own max_count / display toggles. #}
-    {%- with block_content = {'_events': d},
-             events_list = (pp_events_list_by_id or {}).get(b.id, []) -%}
-      {%- include "frontend/blocks/events.html" -%}
-    {%- endwith -%}
-  {%- elif t == 'features' -%}
-    {# Features cards grid. The homepage's shared partial reads its
-       config from `block_content.features`; we re-shape the per-page
-       block's data into that same dict so the public render is
-       byte-for-byte identical to the homepage section (same heading
-       chrome, same .fe-features-grid, same on-brand icon colour). #}
-    {%- with block_content = {'features': d} -%}
-      {%- include "frontend/blocks/features.html" -%}
-    {%- endwith -%}
-  {%- elif t == 'faq' -%}
-    {# FAQ accordion. The shared partial reads `block_content.faq` as
-       the flat list of items; we re-shape `block.data.items` into
-       that key. Per-page heading + subheading flow through the
-       optional `faq_heading` / `faq_subheading` keys; the partial
-       falls back to the homepage's hardcoded strings when these are
-       empty, so cleared values still produce a valid section-head.
-       The accordion toggle handler in frontend/base.html is
-       document-level — works on any FAQ block, homepage or per-page,
-       without extra wiring. #}
-    {%- with block_content = {
-              'faq': d.get('items') or [],
-              'faq_heading': d.get('heading'),
-              'faq_subheading': d.get('subheading'),
-              'faq_columns': d.get('columns'),
-              'faq_width_mode': d.get('width_mode'),
-              'faq_pad_x': d.get('pad_x'),
-              'faq_no_chrome': True,
-            } -%}
-      {%- include "frontend/blocks/faq.html" -%}
-    {%- endwith -%}
-  {%- elif t == 'container' -%}
-    {# Nested container — recursive render. Children flow through
-       pp_block again so the styling stays consistent with the rest
-       of the page. Hover gating uses per-property classes (matches
-       _blocks.html) so untouched hover values don't revert to
-       `initial`. #}
-    {%- set _hover_classes = [] -%}
-    {%- if d.hover_bg_color %}{%- set _ = _hover_classes.append('block-container--hover-bg') -%}{%- endif -%}
-    {%- if d.hover_border_color %}{%- set _ = _hover_classes.append('block-container--hover-border') -%}{%- endif -%}
-    {%- if d.get('hover_border_width') not in (none, '') %}{%- set _ = _hover_classes.append('block-container--hover-border-width') -%}{%- endif -%}
-    {%- if d.hover_shadow and _PP_CONT_SHADOW.get(d.hover_shadow, '') %}{%- set _ = _hover_classes.append('block-container--hover-shadow') -%}{%- endif -%}
-    {%- if d.hover_lift %}{%- set _ = _hover_classes.append('block-container--hover-lift') -%}{%- endif -%}
-    {%- set _ppc_active = d.get('bg_dynamic_key') or d.get('bg_dynbg_overlay') -%}
-    {# `knobs` + `animate` are NOT optional here. This dict IS the config
-         the renderer decodes (decode_config reads the top-level `knobs` and
-         `animate` keys), so a key omitted from it is a setting the block
-         silently loses: without `knobs` the pattern preset re-rolled its
-         motif on every page load no matter which one the admin pinned, and
-         scale / weight / rotation / dot size / motion speed all fell back
-         to the recipe defaults; without `animate`, "Freeze movement" never
-         applied. Keep this list in step with the per-surface builders in
-         frontend/*_list.html. #}
-    {%- set _ppc_pseudo_cfg = {'overlay': d.get('bg_dynbg_overlay'),
-                                'colors': d.get('bg_dynbg_colors') or [],
-                                'overlay_scope': d.get('bg_dynbg_overlay_scope'),
-                                'overlay_size': d.get('bg_dynbg_overlay_size'),
-                                'overlay_intensity': d.get('bg_dynbg_overlay_intensity'),
-                                'randomize_colors': d.get('bg_dynbg_randomize_colors') or d.get('bg_dynbg_randomize'),
-                                'randomize_positions': d.get('bg_dynbg_randomize_positions') or d.get('bg_dynbg_randomize'),
-                                'animate': d.get('bg_dynbg_animate', True),
-                                'knobs': d.get('bg_dynbg_knobs', {}),
-                              'v': d.get('bg_dynbg_v'), 'pastel_light': d.get('bg_dynbg_pastel_light'), 'modes': d.get('bg_dynbg_modes')} -%}
-    {%- set _ppc_color_vars = dynbg_colors_css(dynbg_resolve_colors(_ppc_pseudo_cfg), _ppc_pseudo_cfg) -%}
-    {%- set _ppc_pos_vars = dynbg_resolve_positions(_ppc_pseudo_cfg, d.get('bg_dynamic_key')) -%}
-    {%- set _ppc_style = pp_container_styles(d) | trim -%}
-    {%- if _ppc_active and _ppc_color_vars -%}
-      {%- set _ppc_style = _ppc_style ~ '; ' ~ _ppc_color_vars -%}
-    {%- endif -%}
-    {%- if _ppc_active and _ppc_pos_vars -%}
-      {%- set _ppc_style = _ppc_style ~ '; ' ~ _ppc_pos_vars -%}
-    {%- endif -%}
-    <div class="block block-container block-container--{{ d.display or 'flex' }} fe-pp-container{% if _ppc_active %} fe-dynbg-host{% endif %}{% if _hover_classes %} {{ _hover_classes | join(' ') }}{% endif %}"
-         style="{{ _ppc_style }}">
-      {%- if _ppc_active -%}
-      {% with dynbg_key=d.get('bg_dynamic_key'),
-               dynbg_config=_ppc_pseudo_cfg %}
-        {% include "frontend/_dynbg_apply.html" %}
-      {% endwith %}
-      {%- endif -%}
-      {%- set _cl = d.get('cell_lengths') -%}
-      {%- set _children = d.get('blocks', []) or [] -%}
-      {%- if (d.display == 'grid') and _cl and (_cl | length) > 1 and (_cl | sum) == (_children | length) -%}
-        {# Cell-aware grid layout — children are stored concatenated by
-           cell with `cell_lengths` carrying the per-cell counts. CSS
-           grid's `auto-flow: row` can't express unequal columns (e.g.
-           2 left + 3 right), so each cell becomes a flex-column sub-
-           wrapper carrying `grid-column: N`. The wrapper inherits the
-           container's chosen gap for inside-cell stacking. #}
-        {%- set _cell_gap = d.gap or '1rem' -%}
-        {%- set _cursor = namespace(i=0) -%}
-        {%- for _len in _cl -%}
-          <div class="fe-pp-grid-cell" style="grid-column: {{ loop.index }}; display: flex; flex-direction: column; gap: {{ _cell_gap }}; min-width: 0;">
-            {%- for child in _children[_cursor.i:_cursor.i + _len] -%}{{ pp_block(child) }}{%- endfor -%}
-          </div>
-          {%- set _cursor.i = _cursor.i + _len -%}
-        {%- endfor -%}
-      {%- else -%}
-        {%- for child in _children -%}{{ pp_block(child) }}{%- endfor -%}
-      {%- endif -%}
-    </div>
-  {%- else -%}
-    {{ render_block_inner(b) }}
-  {%- endif -%}
-  {%- if preview_mode and b.id -%}<!--/pb-->{%- endif -%}
-{%- endmacro -%}
-
-{# Section renderer — renders ONLY what the admin placed in the layout.
-   No auto-injected page title, no auto-split-into-hero magic, no
-   auto-promoted lead paragraph. Every visible element traces back to a
-   block in the section's `blocks` list, in order. The optional section
-   title (`sec.title`) is the only soft-injected element, and it only
-   appears when the admin actually set one — empty titles render as a
-   bare blocks-only section. #}
-{%- macro pp_section(sec) -%}
-  {# Orphan sections (`_orphans: true`) are admin-only — they hold
-     blocks displaced by a layout switch until the admin drags them
-     back in. They never render publicly. #}
-  {%- if sec._orphans -%}{%- else -%}
-  <section class="fe-pp-section">
-    {%- if sec.title %}<h2 class="fe-pp-section-title">{{ sec.title }}</h2>{%- endif %}
-    {%- for b in sec.blocks or [] -%}{{ pp_block(b) }}{%- endfor -%}
-  </section>
-  {%- endif -%}
-{%- endmacro -%}
 
 {# Inline style on the article gathers everything the page can override:
    background image (cover or tile @ scale) plus the per-page hero
@@ -641,7 +74,7 @@
   {%- endif -%}
 {%- endif -%}
 {%- if page.bg_image_filename -%}
-  {%- set _bg_url = url_for('public.public_page_bg', page_id=page.id, v=(page.updated_at.timestamp()|int) if page.updated_at else 0) -%}
+  {%- set _bg_url = page_bg_url(page) -%}
   {%- if page.bg_mode == 'tile' -%}
     {%- set _tile_px = ((page.bg_tile_scale or 100) * 1.2)|int -%}
     {%- set _ = _style_parts.append("background-image: url('" ~ _bg_url ~ "')") -%}
@@ -721,8 +154,8 @@
   @media (prefers-reduced-motion: reduce) { .fe-preview-banner-dot { animation: none; } }
 </style>
 {# Live-update poller. The preview window pings its opener (the page-
-   edit screen) for the current value of the hidden `#page-blocks-json`
-   input, and when it changes, silently POSTs that JSON to its OWN URL,
+   edit screen) for its current content and look (`tspPagePreviewFields`),
+   and when either changes, silently POSTs them to its OWN URL,
    gets the fresh HTML back, and swaps the body content in place. No
    new window, no full navigation, no focus-steal — just an AJAX swap.
    Scroll position is snapshotted across the swap so the admin stays
@@ -749,11 +182,11 @@
   }
   var url = window.location.pathname;
 
-  function readOpenerBlocks() {
+  // The opener's unsaved fields as JSON, to compare and then to send.
+  function readOpenerFields() {
     try {
-      if (!window.opener || window.opener.closed) return null;
-      var hidden = window.opener.document.getElementById('page-blocks-json');
-      return hidden ? hidden.value : null;
+      if (!window.opener || window.opener.closed || !window.opener.tspPagePreviewFields) return null;
+      return JSON.stringify(window.opener.tspPagePreviewFields());
     } catch (_) { return null; }
   }
 
@@ -791,14 +224,14 @@
 
   function poll() {
     if (S.inflight) return;
-    var blocks = readOpenerBlocks();
-    if (blocks === null) return;  // opener gone / cross-origin / not editor
-    if (blocks === S.lastSeen) return;
-    S.lastSeen = blocks;
-    var csrf = readOpenerCsrf();
+    var json = readOpenerFields();
+    if (json === null) return;  // opener gone / cross-origin / not editor
+    if (json === S.lastSeen) return;
+    S.lastSeen = json;
+    var fields = JSON.parse(json);
     var fd = new FormData();
-    fd.append('csrf_token', csrf);
-    fd.append('blocks_json', blocks);
+    fd.append('csrf_token', readOpenerCsrf());
+    Object.keys(fields).forEach(function (name) { fd.append(name, fields[name]); });
     S.inflight = true;
     fetch(url, { method: 'POST', body: fd, credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.text() : null; })
@@ -807,7 +240,7 @@
       .finally(function () {
         S.inflight = false;
         // Immediate re-poll: any keystrokes that landed during the
-        // fetch are sitting in `#page-blocks-json` now. Without this,
+        // fetch are sitting in the opener's form now. Without this,
         // they'd wait for the next 700ms tick — and if the user kept
         // typing through that tick, the preview could trail multiple
         // edits behind. setTimeout(0) yields so the body-swap settles
@@ -823,7 +256,7 @@
   // the previous fetch set (= what was actually rendered), so any
   // newer typing in the opener registers as a real change.
   if (!S.seeded) {
-    S.lastSeen = readOpenerBlocks();
+    S.lastSeen = readOpenerFields();
     S.seeded = true;
   }
   // 500ms tick — short enough that mid-sentence partial updates are
@@ -885,21 +318,27 @@
 {%- endif -%}
 {%- set _pp_cfg = dynbg_decode(page.bg_dynbg_config_json) -%}
 {%- set _pp_dynbg_active = page.bg_dynamic_key or _pp_cfg.overlay -%}
-{%- set _pp_color_vars = dynbg_colors_css(dynbg_resolve_colors(_pp_cfg), _pp_cfg) -%}
+{%- set _pp_color_vars = dynbg_colors_css(dynbg_resolve_colors(_pp_cfg), _pp_cfg, page.bg_dynamic_key) -%}
 {%- set _pp_pos_vars = dynbg_resolve_positions(_pp_cfg, page.bg_dynamic_key) -%}
 {%- set _pp_dynbg_inline = (_pp_color_vars ~ " " ~ _pp_pos_vars) | trim -%}
-<article class="fe-section fe-pp fe-pp-w-{{ _width_mode }}{% if page.bg_image_filename %} fe-pp-has-bg fe-pp-bg-{{ page.bg_mode }}{% endif %}{% if _pp_dynbg_active %} fe-dynbg-host{% endif %} fe-pp-halign-{{ _heading_align }}"
+<article class="fe-section fe-pp fe-pp-w-{{ _width_mode }}{% if page.bg_image_filename %} fe-pp-has-bg fe-pp-bg-{{ page.bg_mode }}{% endif %}{% if _pp_dynbg_active or page.particle_effect %} fe-dynbg-host{% endif %} fe-pp-halign-{{ _heading_align }}"
          {% if _bg_style or _pp_dynbg_inline %}style="{{ _bg_style }}{% if _pp_dynbg_inline %} {{ _pp_dynbg_inline }}{% endif %}"{% endif %}>
   {%- if _pp_dynbg_active -%}
     {% with dynbg_key=page.bg_dynamic_key, dynbg_config=page.bg_dynbg_config_json %}
       {% include "frontend/_dynbg_apply.html" %}
     {% endwith %}
   {%- endif -%}
-  <div class="fe-pp-shell" style="{{ _shell_style }}">
-    {% for sec in sections %}{{ pp_section(sec) }}{% endfor %}
+  {%- if page.particle_effect -%}
+  {%- set _ink, _ink_dark = page_particle_inks(page, site) -%}
+  <div class="fe-pp-particles" aria-hidden="true"><div><canvas data-hero-particles
+       data-effect="{{ page.particle_effect }}" data-speed="{{ page.particle_speed }}" data-size="{{ page.particle_size }}"
+       data-opacity="{{ page.particle_opacity }}" data-color="{{ _ink }}" data-color-dark="{{ _ink_dark }}"></canvas></div></div>
+  {%- endif -%}
+  <div class="fe-pp-shell"{% if builder_canvas %} id="hw-canvas-root"{% endif %} style="{{ _shell_style }}">
+    {{ render_page_view(page_view, page.id) }}
   </div>
 </article>
-{% if not preview_mode and current_user.is_authenticated and current_user.can_edit_frontend() %}
+{% if not preview_mode and not builder_canvas and current_user.is_authenticated and current_user.can_edit_frontend() %}
   {% set edit_fab_url = url_for('main.frontend_page_edit', page_id=page.id) %}
   {% set edit_fab_label = 'Edit page' %}
   {% set edit_fab_title = 'Edit this page in the admin' %}

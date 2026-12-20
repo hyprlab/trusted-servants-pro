@@ -1,0 +1,9 @@
+/* Facebook, X (Twitter) and Instagram embeds: the box the builder's canvas
+   shows in an embed's place until the network has drawn it (it is never on
+   the public site). */
+.hw-embed-placeholder { display: flex; flex-direction: column; justify-content: center; gap: 4px; box-sizing: border-box;
+  min-height: 64px; width: 100%; padding: 12px 16px; border: 1px dashed rgba(127, 127, 127, .6); border-radius: 6px;
+  background: rgba(127, 127, 127, .08); color: inherit; font: 13px/1.4 system-ui, sans-serif; text-align: left; }
+.hw-embed-placeholder__name { font-weight: 600; }
+.hw-embed-placeholder__detail { opacity: .7; }
+.is-embedded > .hw-embed-placeholder { display: none; }

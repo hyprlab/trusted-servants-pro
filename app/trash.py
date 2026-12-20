@@ -13,13 +13,14 @@ A 30-day default retention is applied at delete time. The exposed
 ``RETENTION_DAYS`` constant lets the Delete Log UI label the
 auto-purge window.
 """
-import os
-import json
-from datetime import datetime, timedelta
-from flask import current_app
-from .models import (db, DeletedFile, LibraryItem, MeetingFile, MediaItem,
-                     LibraryCategory, Library, Meeting)
 
+import json
+import os
+from datetime import datetime, timedelta
+
+from flask import current_app
+
+from .models import DeletedFile, Library, LibraryCategory, LibraryItem, MediaItem, Meeting, MeetingFile, db
 
 RETENTION_DAYS = 30
 
@@ -33,6 +34,7 @@ def _expiry():
 
 
 # ---- Snapshot creation ------------------------------------------------------
+
 
 def soft_delete_library_item(reading, deleted_by_id):
     """Snapshot a LibraryItem row + its category bindings, then delete the
@@ -54,7 +56,7 @@ def soft_delete_library_item(reading, deleted_by_id):
         # Category bindings: capture by id (fast restore when library +
         # categories are intact) AND by name (fallback when an admin
         # later renames or drops a category).
-        "category_ids":   [c.id for c in reading.categories],
+        "category_ids": [c.id for c in reading.categories],
         "category_names": [c.name for c in reading.categories],
     }
     row = DeletedFile(
@@ -152,6 +154,7 @@ def soft_delete_media(media, deleted_by_id):
 
 # ---- Restore ---------------------------------------------------------------
 
+
 def restore(deleted_id):
     """Rebuild the original row from a snapshot. Returns ``(ok, msg)``.
     On success the DeletedFile row is dropped — restoration moves the
@@ -186,18 +189,16 @@ def restore(deleted_id):
         # under any name are dropped silently.
         original_ids = snap.get("category_ids") or []
         if original_ids:
-            cats = (LibraryCategory.query
-                    .filter(LibraryCategory.id.in_(original_ids),
-                            LibraryCategory.library_id == library.id)
-                    .all())
+            cats = LibraryCategory.query.filter(
+                LibraryCategory.id.in_(original_ids), LibraryCategory.library_id == library.id
+            ).all()
             r.categories = cats
         else:
             names = snap.get("category_names") or []
             if names:
-                cats = (LibraryCategory.query
-                        .filter(LibraryCategory.library_id == library.id,
-                                LibraryCategory.name.in_(names))
-                        .all())
+                cats = LibraryCategory.query.filter(
+                    LibraryCategory.library_id == library.id, LibraryCategory.name.in_(names)
+                ).all()
                 r.categories = cats
         db.session.delete(row)
         db.session.commit()
@@ -245,6 +246,7 @@ def restore(deleted_id):
 
 # ---- Purge -----------------------------------------------------------------
 
+
 def _live_references(stored):
     """Count live (non-trashed) rows that still reference a stored
     filename. Used by purge to decide whether the on-disk file is
@@ -253,17 +255,25 @@ def _live_references(stored):
     if not stored:
         return 0
     from .models import Meeting, Post, SiteSetting
-    n = (MeetingFile.query.filter_by(stored_filename=stored).count()
-         + LibraryItem.query.filter_by(stored_filename=stored).count()
-         + LibraryItem.query.filter_by(thumbnail_filename=stored).count()
-         + Meeting.query.filter_by(logo_filename=stored).count()
-         + Post.query.filter_by(featured_image_filename=stored).count()
-         + MediaItem.query.filter_by(stored_filename=stored).count())
+
+    n = (
+        MeetingFile.query.filter_by(stored_filename=stored).count()
+        + LibraryItem.query.filter_by(stored_filename=stored).count()
+        + LibraryItem.query.filter_by(thumbnail_filename=stored).count()
+        + Meeting.query.filter_by(logo_filename=stored).count()
+        + Post.query.filter_by(featured_image_filename=stored).count()
+        + MediaItem.query.filter_by(stored_filename=stored).count()
+    )
     s = SiteSetting.query.first()
-    if s and stored in (s.footer_logo_filename, s.frontend_logo_filename,
-                        s.og_image_filename, s.frontend_og_image_filename,
-                        s.frontend_favicon_filename,
-                        s.frontend_404_image_filename):
+    if s and stored in (
+        s.footer_logo_filename,
+        s.frontend_logo_filename,
+        s.og_image_filename,
+        s.frontend_og_image_filename,
+        s.favicon_filename,
+        s.frontend_favicon_filename,
+        s.frontend_404_image_filename,
+    ):
         n += 1
     # Also: another DeletedFile may still want this file (the same
     # stored_filename can appear across multiple snapshots for dedup'd
@@ -327,7 +337,6 @@ def expire_old():
         except Exception:
             db.session.rollback()
             try:
-                current_app.logger.warning(
-                    "Failed to purge expired DeletedFile id=%s", row.id)
+                current_app.logger.warning("Failed to purge expired DeletedFile id=%s", row.id)
             except Exception:
                 pass

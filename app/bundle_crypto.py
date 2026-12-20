@@ -32,14 +32,15 @@ materialise the whole bundle in memory — both encrypt and decrypt walk
 the input in 1 MiB blocks via ``cryptography``'s low-level Cipher
 update / finalize API, so a multi-GB bundle costs O(1) memory.
 """
+
 from __future__ import annotations
 
 import os
+
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
-
 
 MAGIC = b"TSPENC01"
 EXT = ".enc"
@@ -154,7 +155,6 @@ def decrypt_file(src_path: str, dst_path: str, passphrase: str) -> None:
                 # wrong or any byte was modified in transit.
                 dst.write(dec.finalize())
     except InvalidTag as exc:
-        raise BundleDecryptError(
-            "decryption failed — wrong passphrase or corrupted bundle") from exc
+        raise BundleDecryptError("decryption failed — wrong passphrase or corrupted bundle") from exc
     except OSError as exc:
         raise BundleDecryptError(f"could not read encrypted bundle: {exc}") from exc

@@ -1,92 +1,138 @@
-<img src="app/static/img/logo_tspro.svg" alt="Trusted Servants Pro icon" width="96" height="96">
+<p align="center">
+  <img src="app/static/img/logo_tspro.svg" width="120" alt="Trusted Servants Pro logo">
+</p>
 
-# Trusted Servants Pro
+<h1 align="center">Trusted Servants Pro</h1>
 
-A self-hosted web app for recovery-fellowship trusted servants and members: run your public website, organize meetings, share readings and files, manage Zoom host accounts and collect access requests, all from one admin, with no command line required.
+<p align="center">
+  A self-hosted web app for recovery-fellowship trusted servants and members.
+</p>
 
-Flask + SQLAlchemy + SQLite, packaged to run in a single Docker container with a persistent volume.
+<p align="center">
+  <a href="https://gettspro.com">Website</a> ·
+  <a href="docs/FEATURES.md">Features</a> ·
+  <a href="docs/DOCUMENTATION.md">Documentation</a> ·
+  <a href="https://github.com/hyprlab/trusted-servants-pro/releases">Releases</a> ·
+  <a href="https://hub.docker.com/r/hyprlab/tspro">Docker Hub</a>
+  <br>
+  <img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-blue">
+</p>
 
-![The Trusted Servants Pro admin dashboard](app/static/img/screenshot_dashboard.png)
+<p align="center">
+  <img src="app/static/img/screenshot_dashboard.png" width="900" alt="The Trusted Servants Pro admin dashboard">
+</p>
 
-## Highlights
+---
 
-- **Public website.** A themeable public site with a page builder, header and footer studios, mega menus, forms and popups, each edited beside a live preview. Build it on a Staging copy and push it to Live over the network, or let an AI agent edit it over MCP, with every change logged and editable by hand.
-- **Meetings.** In-person, online and hybrid meetings with schedules, Zoom details, libraries and files. The public schedule marks meetings happening now.
-- **Libraries.** Readings, scripts and service documents as files, links or text, public or members only, with categories and drag-to-order.
-- **File Browser.** Every upload in one place, with a view of each file beside its details and everywhere it's used. Public links read `/pub/<filename>`, with no hashes or tokens.
-- **Announcements, events, stories and blog.** Written in Markdown with a formatting toolbar and live preview. Visitors can submit events and stories for review.
-- **Watchtower.** Visitor metrics, missing pages, failed sign-ins, IP blocking, access requests and the Delete Log in one place.
-- **Access requests.** Visitors ask for an account from the sign-in page or a popup on the public site. New accounts start as Viewer and join the trusted servants email list. An email that already has an account is sent its username and sign-in and reset links instead.
-- **Roles and security.** Admin, editor and viewer roles with per-module access and two-factor sign-in. Zoom, email and backup credentials are encrypted.
-- **Zoom accounts.** Host credentials assigned to meetings, with a weekly calendar showing each account's free time and overlaps. Online meeting pages give members what they need to fetch one-time passcodes.
-- **Backups.** Daily snapshots, scheduled off-site backups (end-to-end and post-quantum encrypted to TS Pro Backup, or SFTP, FTP or Dropbox) and a one-screen restore. A full export and import moves a TS Pro install between servers.
-- **Email List.** Send Markdown updates to trusted servants by group, with a delivery record for every copy.
-- **Alert bar.** Admins post a message to everyone signed in, on the dashboard, above the top bar or in the sidebar.
-- **Lists.** Every list has live search, filters with counts, sort, list or grid views and bulk actions. On a phone the filters fold away.
-- **Dashboard.** Widgets you can switch on and drag into order, with a server overview for admins.
-- **Appearance.** Light, dark or follow-system for each user, and a branded sign-in screen: wave, gradient, solid or dynamic background, with particle effects.
-- **Settings.** Users, locations and officers, modules, email, timezone, security and data in one window with one save bar.
+Trusted Servants Pro runs a fellowship's public website, organizes its
+meetings, shares readings and files, manages Zoom host accounts and collects
+access requests, all from one admin, with no command line required. It is a
+Flask app with SQLite, packaged to run in a single Docker container with a
+persistent volume.
 
-## Quick start
+## Features
+
+- A themeable public website with a page builder, header and footer studios,
+  menus, forms and popups, built on a Staging copy and pushed to Live.
+- In-person, online and hybrid meetings with schedules, Zoom details,
+  libraries and files, and a public schedule that marks meetings happening now.
+- Libraries of readings, scripts and service documents as files, links or
+  text, public or members only.
+- A File Browser with every upload in one place and everywhere each file is
+  used. Public links read `/pub/<filename>`.
+- Announcements, events, stories and a blog written in Markdown. Visitors can
+  submit events and stories for review.
+- Watchtower brings visitor metrics, missing pages, failed sign-ins, IP
+  blocking and access requests together.
+- Admin, editor and viewer roles with per-module access and two-factor
+  sign-in. Stored credentials are encrypted.
+- Zoom host accounts assigned to meetings, with a weekly calendar of each
+  account's free time and overlaps.
+- Daily snapshots, scheduled off-site backups and a one-screen restore. A full
+  export and import moves an install between servers.
+- An Email List for Markdown updates to trusted servants by group, with a
+  delivery record for every copy.
+- Light, dark or follow-system appearance for each user, and a branded
+  sign-in screen.
+
+**[All features →](docs/FEATURES.md)**
+
+## Installing
+
+On a fresh Ubuntu 26.04 server, the installer sets up Docker, TLS through
+Caddy and automatic updates through Watchtower, then starts TS Pro and prints
+its address and the admin password:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hyprlab/trusted-servants-pro/main/install.sh | sudo bash
+```
+
+To run it from a clone of this repository instead, set `TSP_SECRET_KEY` and
+`TSP_ADMIN_PASSWORD` in `.env` (copy `.env.example`), then:
 
 ```bash
 docker compose up -d --build
 ```
 
-Open http://localhost:8090 and sign in with the admin account seeded on first boot. Set `TSP_ADMIN_PASSWORD` in `.env` before first run: without it the app refuses to boot on an empty database. For local development, set `TSP_DEBUG=1` in `.env` instead: that serves over plain HTTP (no Secure cookie flag) and falls back to seeding an admin with the username `admin@example.com` (or your `TSP_ADMIN_EMAIL`) and the password `admin`. Never run production with `TSP_DEBUG=1`.
+Open http://localhost:8090 and sign in with the admin account seeded on first
+boot. Without `TSP_ADMIN_PASSWORD` the app refuses to boot on an empty
+database.
 
-### docker-compose.yml
-
-```yaml
-services:
-  tsp:
-    image: hyprlab/tspro:latest
-    container_name: tspro
-    ports:
-      - "8090:8000"
-    volumes:
-      - ./data:/data
-    environment:
-      - TSP_SECRET_KEY=${TSP_SECRET_KEY:?TSP_SECRET_KEY must be set in .env}
-      - TSP_ADMIN_USERNAME=${TSP_ADMIN_USERNAME:-}
-      - TSP_ADMIN_PASSWORD=${TSP_ADMIN_PASSWORD:-}
-      - TSP_ADMIN_EMAIL=${TSP_ADMIN_EMAIL:-admin@example.com}
-      - TSP_DEBUG=${TSP_DEBUG:-0}
-    restart: unless-stopped
-    # Cap container logs so an unattended box can't fill its disk over
-    # time (the default json-file driver is unbounded).
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-```
+DNS, non-interactive installs, upgrading, uninstalling and a hand-written
+compose file are in [docs/INSTALL.md](docs/INSTALL.md). Local development and
+`TSP_DEBUG` are in [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md#local-development).
 
 ## Documentation
 
-- [Installing on a server](docs/INSTALL.md): the one-command Ubuntu installer, upgrades, disk usage, uninstalling.
-- [Documentation](docs/DOCUMENTATION.md): configuration, security, local development, backups, project layout.
-- [Contributing](docs/CONTRIBUTING.md) and [Releasing](docs/RELEASING.md): conventions and the release procedure.
-- [Release notes](RELEASE_NOTES.md) and the technical [changelog](CHANGELOG.md).
+| | |
+| --- | --- |
+| [Features](docs/FEATURES.md) | The full feature list |
+| [Documentation](docs/DOCUMENTATION.md) | Configuration, security, agent access, local development, backups, project layout |
+| [Installing](docs/INSTALL.md) | The Ubuntu installer, upgrades, disk usage, uninstalling and plain Docker Compose |
+| [Contributing](docs/CONTRIBUTING.md) · [Releasing](docs/RELEASING.md) | Conventions, and how a release is made |
+| [Security](docs/SECURITY.md) · [Credits](docs/CREDITS.md) | Reporting a vulnerability, contributors and third-party work |
+| [Release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md) | What changed in each release, for users and technically |
+
+## Privacy
+
+Everything TS Pro stores stays in its `data` directory on your server, and it
+sends no telemetry. Visitor metrics are kept in its own database for admins
+to see. GitHub is asked for a newer release only when an admin presses Check
+for updates, and other outside services (an email relay or SMTP server,
+off-site backups, Cloudflare Turnstile) are reached only once an admin sets
+them up. An admin can let an outside AI agent edit the public website over
+MCP; that is off unless turned on, and reaches only the Web Frontend admin.
 
 ## AI notice
 
-Trusted Servants Pro is built by a human maintainer who uses generative AI as a development tool. The maintainer decides what gets built, reviews the results, tests every release and signs off on everything that ships. The app itself contains no AI and makes no requests to AI services. An admin can let an outside AI agent edit the public website over MCP; that is off unless turned on, and reaches only the Web Frontend admin.
+Trusted Servants Pro is built by a human maintainer who uses generative AI as
+a development tool. The maintainer decides what gets built, reviews the
+results, tests every release and signs off on everything that ships. The app
+itself contains no AI and makes no requests to AI services.
 
-Bug reports and pull requests are welcome whether or not AI tools were involved, and everything merged is reviewed by a person.
+Bug reports and pull requests are welcome whether or not AI tools were
+involved, and everything merged is reviewed by a person.
+
+## Contributing
+
+Trusted Servants Pro is maintained by Hyprlab with the help of the open
+source community. Bug reports, feature requests, design feedback and code are
+all welcome, and a clear bug report is often as useful as a patch.
+**[How to contribute →](docs/CONTRIBUTING.md)**
+
+## Contact & support
+
+- Website: [gettspro.com](https://gettspro.com)
+- Issues: [github.com/hyprlab/trusted-servants-pro/issues](https://github.com/hyprlab/trusted-servants-pro/issues)
+- Email: [hyprlab@proton.me](mailto:hyprlab@proton.me)
+- Security issues: see [SECURITY.md](docs/SECURITY.md)
+- [Buy me a coffee](https://buymeacoffee.com/hyprlab)
 
 ## License
 
-Trusted Servants Pro is released under the [GNU Affero General Public License v3.0](LICENSE) (AGPLv3).
+Trusted Servants Pro is free software, licensed under the **GNU Affero General
+Public License v3.0 or later** ([AGPL-3.0-or-later](LICENSE)). The fonts,
+patterns, icons and libraries it bundles are listed in
+[docs/CREDITS.md](docs/CREDITS.md#third-party-work).
 
-You're free to run, copy, modify, and redistribute TS Pro. If you host a modified version for other users to interact with over a network, you must make the corresponding source code available to those users under the same license. See the `LICENSE` file for the full text.
-
-© Hyprlab. Open-source contributions welcome.
-
-## Third-party assets
-
-- **Pattern Monster:** the "Pattern tile" dynamic background's 330 seamless
-  SVG patterns are vendored from [pattern.monster](https://pattern.monster)
-  ([source](https://github.com/catchspider2002/svelte-svg-patterns)), MIT
-  licensed. Licence text: `app/dynbg_patterns.LICENSE.md`. Refresh with
-  `python scripts/import_pattern_monster.py`.
+© 2026 Hyprlab

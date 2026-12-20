@@ -6,6 +6,135 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [5.1.1] — 2026-12-20
+
+### Fixed
+
+- `normalize_mode()`, `resolve_colors()` and `colors_to_css_vars()` dropped a dynamic background's blank color slots, so the colors after one moved up a slot on the site, and a page's edit screen saved them that way. A blank slot now keeps its place and takes the recipe's own color, as in the picker's preview.
+- The builder kept unsaved work under the save time it was loaded with, so work done after a save in the same session was thrown away on the next visit. It now asks for the new time after each save (`GET /tspro/frontend/builder/<kind>/<id>/saved`, `noteSaved()` in `host.js`).
+
+## [5.1.0] — 2026-12-20
+
+### Added
+
+- Particles on a page (`page.particle_effect` and its speed, size, opacity and color columns, with `_migrate_sqlite()` entries), edited in the Particles section of the builder's Page settings panel and carried by drafts, History, previews, the MCP form fields and the site export. `page.html` draws them with the hero's canvas effects in a layer one screen tall that stays in view (`.fe-pp-particles`), and `initLoginFX` takes a `host` whose pointer they follow. With no color they take the site's text colors (`page_look.particle_inks`).
+
+### Changed
+
+- A page's width, spacing and background are edited in the builder's Page settings panel (`static/builder/js/page-settings.js`, data in `page-look.js`), opened from the top bar, the "..." menu or the edit screen's Page part (`data-pb-open="page"`). The Width and Background tabs are gone; their fields stay in the form out of sight, with labels for the MCP tools (`frontend_page_edit/_look_fields.html`), and `tspBuilderHost.setPage` writes them. The canvas and the preview tab draw unsaved values (`POST /tspro/frontend/builder/page/<id>/look`, `/_preview/page/<id>`), the canvas starts from a page's draft, and the undo history and the browser's recovery copy hold the look beside the tree (`recovery.js`).
+- `app/page_look.py` names a page's look fields, reads them from a form and lays a draft or unsaved values over a page without touching the row (`PageView`). `frontend_page_save` is split into a function per concern, with one set of values for a draft and a publish.
+- `bg_image_media_id` sets a page's background image from the Media library (`none` removes it, blank keeps it). `bg_image` uploads and `clear_bg` are still accepted.
+- The builder's labels say "Dynamic background" instead of "Animated" (Page settings, Container, Hero).
+- A page's entry in the site export and import has its own function (`_page_entry`, `_page_from_bundle`).
+
+### Fixed
+
+- A draft recorded a new background or link-preview image only on the save that changed it, and Publish never read it back, so it was lost; restoring a revision lost its images the same way. Both now carry over (`_drafted_image` in `page_save.py`), unless the file is gone.
+- A draft's or an unpublished page's background image was asked for at the public address, which serves only what is live. The builder and the previews use `/tspro/frontend/builder/page/<id>/bg/<file>` (`page_look.bg_image_url`).
+- `_cleanup_retired_asset()` ran during staged previews, where the database change is rolled back but the deleted file is not, and it didn't count `Page.bg_image_filename` as a use.
+- The dynamic background picker tinted the Pattern tile preview with the Saturation, Brightness and Pastel values of the preset selected before it, and saved them. Presets with `tone: False` now preview their colors as picked (`usesTone()` in `dynbg-controls.js`) and the picker leaves the hidden tone out of the config (`readTone()` in `dynbg-preview.js`). The stray tone leaves a surface's config the next time it is saved through the picker.
+- `dynbg.css` swapped only color slots 1 to 3 between light and dark, so a Pattern tile's fourth ink, background and gradient end kept the light colors in dark mode. Slots 4 to 6 now swap too.
+- `colors_to_css_vars()` forced a Pattern tile's first three inks to full saturation. It now takes the preset key, passed by every template, and stamps the colors of a `tone: False` preset as picked.
+
+## [5.0.0] — 2026-12-17
+
+### Added
+
+- The page builder from Hyprweb replaces the old one for pages and popups: a Vue app (`app/static/builder/`) over the edit screen in a frame (`templates/builder/builder.html`, `app/builder_routes.py`, blueprint `builder` at `/tspro/frontend/builder`), with Hyprweb's element framework in `app/builder/` (registry, control trees, renderer, CSS compiler, design presets, display conditions) and its basic, blocks and advanced elements (about 90). Its post loops, dynamic data, forms and global blocks are left out, as TS Pro has its own; its Menu Builder and Header Builder are offered in the site header's and footer's builder only. It edits on the canvas, the public page itself (`builder_routes.canvas`, `frontend/base.html` and `page.html` in `builder_canvas` mode), and saves through the edit screen's form and yellow save bar (`static/js/page_builder_host.js`, `static/builder/js/host.js`), so drafts, publishing and History are unchanged.
+- TS Pro's 22 block types are builder elements (`ts_<type>`, `app/builder/ts_schema.py`, `app/builder/elements/tspro.py`). A control's key is the block field it edits, so a block converts to an element and back without loss (`app/builder/legacy.py`); fields no control names ride in `props.legacy`. They render through the page's own macros, moved from `frontend/page.html` to `frontend/_pp_blocks.html` (popups: `_blocks.html`), with a `<!--tc:ID-->` marker in each child's place and the children rendered on their own (`app/builder/ts_render.py`); the output is byte for byte what it was. A grid container's `cell_lengths` become `ts_cell` elements, sections that held one untitled block become that block at the top of the tree (rendered in a section of its own as before), and per-device values map to the builder's breakpoints and back to `data.responsive` and the phone-only fields.
+- Builder breakpoints are TS Pro's devices: Tablet at 1024px and Phone at 720px (`app/builder/breakpoints.py`); Hyprweb's five ids in element defaults and library sections read as these (`breakpoints.normalize`).
+- Colors can carry a dark-mode twin, `{"value", "dark", "dark_mode"}`: `csstpl.color` marks it and `css.Sheet.add` splits the declaration into the light rule and the same selector under `html[data-theme="dark"]`, in `compiler.js` and `csstpl.js` alike; borders, shadows, backgrounds, typography and a twin printed straight from a CSS template all go through it. The builder's color input sets it (Same, Auto from the old builder's `deriveDark`, Custom) and offers the site's design colors as `var(--fe-<key>)`, with their current values (`builder_routes._pick_lists`).
+- TS Pro controls in the builder (`static/builder/js/controls-tspro.js`): design-token colors with the dark-mode twin (same, auto, custom), media from the File Browser (`/tspro/frontend/builder/media`), the admin's own icon and dynamic background pickers (opened on the edit screen by the host), library item choice, and line lists.
+- Display conditions (`app/builder/condition_rules.py`): signed-in status, role, URL parameter, cookie, browser, operating system, day, time, date, month and referrer, in the site's timezone.
+- The site header and footer in the builder (Open builder in the Header and Footer screens' top actions and under their previews, as on a page's edit screen, `_site_part_builder.html`; documents `header` and `footer` with `doc_id` 0, `/tspro/frontend/builder/<kind>/0`). `app/builder/elements/site_parts.py` adds server-drawn `theme` elements for the parts: `site_header`, `site_header_row`, `site_logo`, `site_menu`, `site_menu_button`, `site_utility_bar`, and `site_footer`, `site_footer_group` (its `kind` the wrapper each layout draws) and twelve `site_footer_*` blocks with a `form` for each layout's way of drawing them, each shown only in its own document (`builder_routes.hidden_types`). The header and footer templates are rewritten onto shared macros (`frontend/headers/_parts.html`, `frontend/footers/_parts.html`) that the elements call too; the templates' output is byte for byte what it was. `app/builder/site_convert.py` turns the theme's header and the chosen footer layout, prebuilt or custom, into a tree, and `render_site_part` draws a saved one in `frontend/base.html`; for every theme, width, logo, footer layout and background, the converted tree renders the same HTML as the template. Saving (`POST /tspro/frontend/builder/<kind>/save`, through `page_builder_host.js` in direct mode) stores `SiteSetting.frontend_header_tree_json` / `frontend_footer_tree_json` and turns on `frontend_header_builder` / `frontend_footer_builder`; `/use` switches between the two and `/reset` deletes the tree. Migration in `_migrate_sqlite()`.
+- Hyprweb's Menu Builder (`menu`, `menu_link`, `menu_dropdown`, `menu_custom_dropdown`, `menu_custom_area`, `menu_button`) and Header Builder (`header_builder`, sticky, overlay and hide-on-scroll) with their runtime (`static/site/components/menu.*`, `header_builder.*`), in the header's and footer's builders only (category "Menu builder"; `builder_routes.MENU_TYPES`). A new menu starts with Home, Meetings, Events and Announcements. Custom Area dropdowns drop Hyprweb's global-block source (TS Pro has none; `_menu.global_block` returns nothing). With a Header Builder in place of the theme's header, its runtime sets `--fe-header-full-h` from it, as `frontend/base.html` does from `#fe-header`.
+- A menu item's mega menu in the builder: document kind `megamenu` with the item's id (`/tspro/frontend/builder/megamenu/<id>`, `/save`, `/reset`; `builder_routes.MEGAMENU`). `app/builder/elements/megamenu_parts.py` adds `mm_column` (top level only: `parent: ["root"]`, which `store.canContain` now allows) and `mm_link`, `mm_title`, `mm_button`, `mm_section`, `mm_search`, `mm_login` (in a column), their values under `content.mm` as `FrontendNavLink` names them and held to what the old editor could save (hex or token colors, sizes, pill or rounded, a form key). The three mega menu templates are rewritten onto macros (`mm_panel`, `mm_col`, `mm_block`) the elements call too, with output unchanged. `app/builder/megamenu.py` converts an item's columns (the first three) and blocks to a tree, renders a saved one inside the panel (`render_megamenu`) and leaves the panel's inner box to the canvas (`mm_canvas`, `#hw-canvas-root`); for all three templates, light and dark, desktop and phone, signed in and out, the converted tree renders the same HTML and pixels as the columns. `FrontendNavItem.megamenu_tree_json` (migration in `_migrate_sqlite()`), `megamenu_tree`, `shows_megamenu` and `megamenu_column_count`; the frontend export and import carry the tree. MCP: `read_screen` on an item's Header screen returns `mega_menu_tree`; actions `builder/megamenu/<id>/save` and `/reset`. The builder's select controls take `options_from: "forms"` (forms with a popup). In the header's builder the Site menu lists the mega menus (control `ts_megamenus`, boot `tspro.megamenus`, `builder_routes._megamenus`); **Edit** opens one in the same frame (`tspBuilderHost.openDocument` in `page_builder_host.js`, which keeps the documents it came from and returns to them on Exit).
+- `SiteSetting.builder_settings_json` holds the builder's design presets and global styles (`app/builder/host.py`); migration in `_migrate_sqlite()`.
+- Pages using the builder's own elements, animations or custom CSS get its global styles and their compiled CSS in the head, and the site runtime (`/_builder/runtime.css`, `/_builder/runtime.js`) when an element needs it (`ts_render.builder_assets`, moved up to the `<!--hw-head-->` mark in `frontend/base.html` by `ts_render.move_styles_to_head` after the page renders); others get nothing extra and come out byte for byte as before. The runtime's resets apply only under `.hw-el`, and its global stylesheet sets `--hw-*` variables (defaulting to the theme's `--fe-*`) and builder classes, never `body`, headings or links.
+
+### Changed
+
+- `Page.blocks_json` and `Popup.blocks_json` hold the old list of sections or the builder's tree; `frontend._render_page`, the popups partial, `_page_is_customized`, layout switching, `Popup.sections()` and the MCP tools read either through `legacy.load` / `legacy.View`. The edit forms carry the content as the list (`legacy.dump_sections`), where builder elements are `hw:<type>` blocks the MCP block check passes through; the builder saves the tree. An export holding a tree can't be imported by an older version.
+- The builder screen sends its own Content-Security-Policy with `'unsafe-eval'` (Vue and Nunjucks compile templates in the browser); every other response keeps the app's policy. Its modules are served under the build id (`/tspro/frontend/builder/js/<build>/`).
+
+- Heading, Text, Image, Button, Icon, Video and Lottie are the builder's own elements of those names: a block of those types converts on load (`app/builder/theme_convert.py`, from `legacy.node_from_block` and for stored `ts_` nodes in `legacy.load`), its responsive values, colors and their dark twins, design tokens, image radius and shadow presets, button styles and link carried over. These elements are flagged `theme` (`render.is_theme`): drawn with the block's own markup and classes so the site theme styles them, without `hw-el` or `hw-<type>`, their CSS raised to ID specificity (`:not(#_)`) as the blocks' inline styles were, and no web fonts loaded. Text, Heading and Button hold HTML (markdown is rendered once), cleaned by `safe_rich_html` on output. The `ts_` versions stay registered, hidden, and the popup palette offers the builder's elements in their place, Lottie left out as before. Heading anchors for the wiki sidebar and search read the new elements (`frontend._collect_page_headings`, `search._blocks_text`, which no longer reads element design values).
+
+- Container, Divider, List, Callout, Code and FAQ blocks are the builder's Container, Divider, List, Alert, Code Block and FAQ elements (types `div`, `divider`, `basic_list`, `alert`, `code_block`, `faq`; `app/builder/merged.py`), Hyprweb's Div, Fancy Divider, Basic List and Frequently Asked Questions renamed. Each of these elements has a Style choice at `content.site.style`: `site` holds the block's fields, with its content and design sections renamed `ts_<section>` and its leftover fields in `content.site.legacy`, and renders through the hidden `ts_<type>` element, so the markup and inline styles are unchanged (`render.render_element`, `legacy.View`); the other choice shows the element's own controls. Blocks convert on load (`legacy.node_from_block`, `legacy._convert_nodes`), new elements start on the site style, and grid cells (`ts_cell`) sit under a Container. The choices are Site and Custom; Code Block's are Show code (the block) and Run code (the element). FAQ stays out of the popup palette, as FAQ blocks were.
+
+- `static/img/apple-touch-icon_tspro.png`, TS Pro admin's default home screen icon, is redrawn flat (180x180 as before).
+- Web Frontend is titled Web Frontend Admin, to tell it from the public site: the sidebar dock button's tooltip and accessible name (`base.html`), the section menu's title (`_frontend_subnav.html`) and the overview's heading (`frontend_dashboard.html`).
+
+- Meeting and event/announcement detail pages, in every template, open their admin screen from the floating Edit button (`frontend/_edit_fab.html`, "Edit meeting", "Edit event" or "Edit announcement" for an announcement that isn't an event) instead of the inline `.fe-edit-shortcut` chip, as pages and blog posts do; the chip's CSS is removed and `.fe-edit-bar` holds only the back link.
+- The Footer screen no longer edits a custom layout's rows: the Layout tab keeps the layout choice, and a part the footer doesn't show offers **Add it in the builder**. Its Shown and Not shown marks read the builder's footer when it is on.
+- The Header screen's mega menu view shows the description and Open builder (`_site_part_builder.html` `mm_launch`, `mm_forms`) instead of the column and block editor; Open builder in the top actions opens the mega menu there. Its preview (`?__mm=<id>`) and the mega menu's canvas keep that panel open: `initMegaMenu` in `frontend/base.html` ignores closing and other items while `data-fe-open-megamenu` is set. Text made in a mega menu's builder takes the panel's text color unless its own is set (`frontend.css`).
+- The builder's canvas runs what moves on the site (`HW.builder` in `static/site/hw.js` and its components): entrance animations (played again on a redraw only when the element's `data-hw-anim*` attributes changed), scrolling animations, sticky elements and headers, hover and scroll interactions (click and key triggers stay off), animated and dual headings, counters, circle counters, progress bars, marquees, the logo grid's marquee, hotspot pulses, Lottie, before/after autoplay, gallery and slider autoplay (a slider pauses under the pointer and doesn't loop in the canvas), background videos and background slideshows. The canvas rules that held entrance animations at their end state are removed (`hw.css`, `builder/canvas.css`). The hero's and footer's frosty blobs, video, particles and sinewave gradients start from `initBackgrounds(root)` in `frontend/base.html`, which the canvas calls for a redrawn element (`window.tspBuilderCanvasRefresh`); a particle layer a redraw removes stops its loop.
+- The six tabbed Watchtower screens share one heading description (`watchtower/_heading_help.html`) instead of one per tab.
+- The builder's canvas wraps top-level elements in a section on pages and popups only; the header's, footer's and mega menu's are drawn as the public site draws them. Structure names a mega menu block by its text.
+- The builder's canvas caches a server-drawn element under its id as well as its content, so two alike elements each keep their own id; it drops elements into the header's and footer's containers; Structure names a footer group by its layout; closing or previewing without changes no longer hands the content to the edit screen.
+
+- The code is split by concern to fit the shape budgets in `pyproject.toml` `[tool.tspro.checks]` (1000 lines a file; 50-line functions, complexity 10 and no 6-line repeats for new code, older code listed as exceptions), checked by `tools/check-code.py` in the pre-commit hook and CI, with ruff for formatting and lint. `app/routes.py`, `models.py`, `auth.py`, `frontend.py`, `blocks.py`, `design.py`, `dynbg.py` and `mcp.py` are packages; `create_app` runs the steps in `app/setup/`, and `_migrate_sqlite()` is in `app/migrate_sqlite.py`. `app.css`, `frontend.css`, each theme's stylesheet, `app.js`, `block_editor.js` and `post_body_editor.js` are folders of files loaded in order (`_admin_styles.html`, `frontend/_styles.html`, `_admin_scripts.html`). Pages render the same apart from the stylesheet and script tags.
+
+### Fixed
+
+- A mega menu held open (the Header screen's preview, `?__mm=`, and now the mega menu's builder) lost its hover transitions and opening animation: `body.fe-mm-instant` zeroed every transition and animation inside the panel. It is removed; the panel opens with its fade, drop and link reveal, and in the builder's canvas `fe-mm-revealed` (set once those finish) keeps a redrawn block from revealing again (`frontend/base.html`, `canvas-tspro.css`).
+- A Video block with a YouTube or Vimeo address plays in the embedded player; it was drawn as a `<video>` the browser could not play.
+- Opening a Pro Tip on the meetings page moved the tips beside it in the other column: the two columns were one CSS grid with shared rows. The tips are now two stacks, first half left, as in the FAQ block's two-column mode (`frontend/meetings_list/_protips_list.html`, shared by the centered and Sidebar layouts); phones show one list in the same order as before.
+
+### Removed
+
+- The old full-screen builder and structure navigator (`page_builder.js`, `page_navigator.js`, `_page_builder.html`, `_frontend_structure_card.html`) and the per-block hero, meetings, events, features and FAQ dialogs (`page_*_modal.js`, `_page_*_modal.html`, their route proxies). `block_editor.js` stays for the Zoom Tech and meeting editors and the MCP block reference.
+- The mega menu column and block editor: `_nav_megacol.html`, `_nav_megalink.html`, the column and link routes (`/frontend/nav-item/<id>/column/new`, `/columns/reorder`, `/frontend/nav-column/<id>/...`, `/frontend/nav-link/<id>/...`, `/frontend/nav/<id>/megamenu/save-all`), their script and CSS in `app.js` and `app.css`, and the MCP column and block actions and `mega_menu_blocks`. `FrontendNavColumn` and `FrontendNavLink` rows stay, for mega menus not yet opened in the builder and for Start over.
+- The footer row and column editor (`footer_builder.js`, `POST /tspro/frontend/footer/customize`, the `footer_layout_json` field, `FOOTER_PREBUILT_ROWS`, `FOOTER_BLOCK_CATALOG`); custom layouts still render through `footers/_custom.html`.
+
+## [4.2.1] — 2026-12-14
+
+### Fixed
+
+- `/printlist.pdf` and `/contactlist.pdf` render with `base_url=request.url_root`, which follows the request's `Host` or `X-Forwarded-Host`, and used WeasyPrint's default fetcher, so a forged host made the server GET `http://<host>/site-branding/frontend-logo` and follow redirects. All three PDF renders now use `pdf_fetch.PdfUrlFetcher`, which never goes over the network: it answers `data:` URIs, `/pub/<name>` uploads and `/site-branding/frontend-logo` from the uploads folder and refuses everything else.
+- The reading PDF (`main.reading_pdf`) returned a 500 whenever the body held an image: its fetcher was a plain function returning a dict, which WeasyPrint 70 no longer accepts. `PdfUrlFetcher` subclasses `weasyprint.urls.URLFetcher` and returns `URLFetcherResponse`.
+
+## [4.2.0] — 2026-12-13
+
+### Added
+
+- Design > Footer offers a Dynamic background style beside Frosty, Solid, Gradient and Sinewave, using the shared dynbg picker (`footer-dynbg-trigger`). The key and config are stored in the footer JSON's `bg` dict (`dynamic_key`, `dynbg_config`, normalized in `blocks._normalize_footer_bg`, filled by `routes._save_footer_appearance`), so no schema change. `footer_bg_inner(bg, site)` renders it as a full-bleed `.fe-footer-dynbg` layer under the content and particles; an always-dark footer adds `fe-megamenu-force-dark` to that wrapper so the dark variant applies on a light page, with `--fe-color-bg` set to the footer's dark background.
+
+## [4.1.1] — 2026-12-13
+
+### Changed
+
+- On a desktop the Settings modal's section head is a top bar styled like Hyprapp's settings header (`.settings-main-head`, 61px, level with `.settings-nav-head`): the section's name on the left (`--fs-lg`, weight 750), on the sections' `--bg` over a bottom rule, and a 34px close button with no face until hovered, then the section rows' hover tint (`color-mix(in srgb, var(--text) 6%, transparent)`) with `--text`. Sections no longer pad their tops to clear a floating close button, pages slid in over a section start below the bar, and the embed script's `.in-settings-float-close` class and its rules are gone. Phones are unchanged.
+
+## [4.1.0] — 2026-12-13
+
+### Added
+
+- `SiteSetting.favicon_filename` (migrated in `_migrate_sqlite`): an uploaded favicon for TS Pro admin and the sign-in screen, set from Settings > Branding > Favicon (`main.favicon_save`, admin only) and served publicly from `/site-branding/favicon` (`public.site_favicon`, in `imgcache.IMAGE_ENDPOINTS` for cache-busting). Removing it deletes the file and `base.html` falls back to `static/img/favicon.png`. The file counts as an interface asset in `_cleanup_retired_asset`, `_interface_stored_filenames` and the trash reference count. The public site's favicon is unchanged and separate.
+
+### Changed
+
+- The default sidebar logo (`.brand-app`, shown without a fellowship logo) matches TS Pro Backup's: a 36px icon box (`object-fit: contain`, no longer `height: auto`) and a `--gap-md` (10px) gap before the name, up from 2px.
+
+### Fixed
+
+- The first `.side-dock` button's `.side-dock-tip` was centered under it (`left: 50%; translateX(-50%)`), so the Search tooltip ran past the left edge of the viewport. It now aligns to the button's left edge, as the last button's already aligns to its right.
+
+## [4.0.3] — 2026-12-13
+
+### Fixed
+
+- `.fe-subnav-link:hover` painted `--hover`, which in light mode equals `--bg` (`#f2f3f8`), so the Web Frontend subnav's hover pill was invisible. It now shares the forms sidebar's `color-mix(in srgb, var(--text) 6%, transparent)` tint.
+
+## [4.0.2] — 2026-12-13
+
+### Added
+
+- `login_bg.NEW_INSTALL`: the sign-in screen a new install starts with. It is the mesh-gradient dynamic background (random pastel palette in light mode, muted in dark, random positions), no particle layer, particle speed 30 and the fellowship logo recolored with the text in dark mode. The `SiteSetting` column defaults read it, and `login_bg.resolve(None)` paints it before the settings row exists. An install that already has a settings row is unchanged: `_migrate_sqlite` keeps its own column defaults, and a row with no saved background type still resolves to the wave.
+
+### Changed
+
+- `.backup-busy`, the cover shown while a backup run, a bundle import or an email-list send is in progress, has no background tint and no `backdrop-filter`. It still spans the frame, so nothing under it can be clicked twice; only the card is drawn. Used by `backups_list.html`, `backups_wizard_step5.html`, the Import card in `base.html` and `trusted_servants_blast.html`.
+
 ## [4.0.1] — 2026-12-13
 
 ### Changed

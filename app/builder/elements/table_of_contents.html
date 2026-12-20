@@ -1,0 +1,27 @@
+{%- set tb = content.table or {} -%}
+{%- set inc = tb.included_headings or {} -%}
+{%- set adv = tb.advanced or {} -%}
+{%- set hd = design.header or {} -%}
+{%- set ls = design.list or {} -%}
+{%- set tag = tb.title_tag if tb.title_tag in ['div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'] else 'h3' -%}
+{%- set levels -%}{% for h in ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] %}{% if inc[h] %}{{ h }} {% endif %}{% endfor %}{%- endset -%}
+<div {{ attrs() }} data-levels="{{ levels|trim }}" data-container="{{ adv.container_selector or '' }}" data-ignore="{{ adv.ignore_selectors or '.toc-ignore' }}" data-scroll-offset="{{ ls.scroll_offset or '' }}" data-heading-offset="{{ ls.heading_offset or '' }}"{% if ls.collapse %} data-collapse{% endif %}>
+<div class="hw-table-of-contents__wrapper">
+<header class="hw-table-of-contents__header{% if hd.accordion %} js-toc-accordion{% endif %}">
+{%- if tb.title %}<{{ tag }} class="hw-table-of-contents__title toc-ignore">{{ tb.title }}</{{ tag }}>{% endif -%}
+{%- if hd.accordion -%}
+<div class="hw-table-of-contents__button">
+{%- if hd.icon and hd.icon.active_icon and (hd.icon.active_icon.svg or hd.icon.active_icon.url) %}<div class="hw-table-of-contents__icon hw-table-of-contents__icon--active">{{ icon(hd.icon.active_icon) }}</div>{% endif -%}
+{%- if hd.icon and hd.icon.icon and (hd.icon.icon.svg or hd.icon.icon.url) %}<div class="hw-table-of-contents__icon hw-table-of-contents__icon--inactive">{{ icon(hd.icon.icon) }}</div>{% endif -%}
+</div>
+{%- endif -%}
+</header>
+<div class="hw-table-of-contents__list"><nav class="hw-toc" aria-label="{{ tb.title or 'Table of contents' }}">
+{%- if ctx.builder -%}
+<ol class="hw-toc-list"><li class="hw-toc-list-item is-active-li"><a class="hw-toc-link is-active-link" href="#">The first heading</a><ol class="hw-toc-list"><li class="hw-toc-list-item"><a class="hw-toc-link" href="#">A heading under it</a></li></ol></li><li class="hw-toc-list-item"><a class="hw-toc-link" href="#">The second heading</a></li><li class="hw-toc-list-item"><a class="hw-toc-link" href="#">The third heading</a></li></ol>
+{%- else -%}
+There are no headings in this document.
+{%- endif -%}
+</nav></div>
+</div>
+</div>

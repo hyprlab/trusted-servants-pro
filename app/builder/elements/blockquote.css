@@ -1,0 +1,31 @@
+{% set k = design.container %}
+%%SELECTOR%% {
+{% if k %}
+width: {{ unit(k.width) }};
+min-height: {{ unit(k.min_height) }};
+{% endif %}
+{{ macros.typography(design.typography.text) }}
+{% if k %}
+{{ macros.backgroundColor(k.background) }}
+{{ macros.borders(k.borders) }}
+{% endif %}
+{{ macros.spacing_margin_y(design.spacing.wrapper) }}
+{% if k %}{{ macros.spacing_padding_all(k.padding) }}{% endif %}
+}
+%%SELECTOR%% cite {
+margin-top: {{ unit(design.spacing.before_author) }};
+{{ macros.typography(design.typography.author) }}
+}
+%%SELECTOR%% .hw-blockquote__icon {
+color: {{ color(design.quotes.color) }};
+font-size: {{ unit(design.quotes.size) }};
+}
+%%SELECTOR%% .hw-blockquote__inline .hw-blockquote__icon {
+margin-right: {{ unit(design.spacing.after_quote) }};
+}
+%%SELECTOR%% .hw-blockquote__above .hw-blockquote__icon {
+margin-bottom: {{ unit(design.spacing.after_quote) }};
+}
+%%SELECTOR%% .hw-blockquote__above {
+text-align: {{ design.quotes.alignment }};
+}

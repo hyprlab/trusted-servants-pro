@@ -1,0 +1,73 @@
+/* Content Toggle (Breakdance's Content Toggle default.css): the switch
+   between the two labels, and which of the two panels shows. The switch's
+   starting size and colors are Breakdance's; the element's design settings
+   override them. */
+.hw-content-toggle {
+  width: 100%;
+  max-width: 100%;
+  --switchWidth: 60px;
+  --switchHeight: 30px;
+  --toggleSize: 30px;
+  --switchPadding: 6px;
+  --switchBorderRadius: 9999px;
+}
+.hw-content-toggle__switcher {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 36px;
+  gap: 20px;
+}
+.hw-content-toggle__text { cursor: pointer; font-weight: 500; color: #9ca3af; }
+.hw-content-toggle__text.is-active { color: var(--hw-color-headings, #111827); }
+.hw-content-toggle__switch {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: calc(var(--switchWidth) + 2 * var(--switchPadding));
+  height: calc(var(--switchHeight) + 2 * var(--switchPadding));
+}
+.hw-content-toggle__switch input { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; }
+.hw-content-toggle__switch input:focus-visible + .hw-content-toggle__slider { outline: 2px solid currentColor; outline-offset: 2px; }
+.hw-content-toggle__slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--hw-color-brand);
+  transition: var(--hw-transition-duration, 300ms);
+  border-radius: var(--switchBorderRadius);
+}
+.hw-content-toggle__slider:before {
+  position: absolute;
+  content: "";
+  width: var(--toggleSize);
+  height: var(--toggleSize);
+  top: 50%;
+  transform: translateY(-50%);
+  left: var(--switchPadding);
+  border-radius: var(--switchBorderRadius);
+  background-color: white;
+  transition: var(--hw-transition-duration, 300ms);
+}
+.hw-content-toggle input:checked + .hw-content-toggle__slider:before {
+  transform: translateY(-50%) translateX(calc(var(--switchWidth) - var(--toggleSize)));
+}
+.hw-content-toggle .hw-content-toggle-panel { display: none; }
+.hw-content-toggle .hw-content-toggle-panel.is-active { display: flex; }
+.hw-content-toggle-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  text-align: left;
+  align-items: flex-start;
+}
+.hw-content-toggle-panel:empty { min-height: 80px; }
+@keyframes hw-content-toggle-fade {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}

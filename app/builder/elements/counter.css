@@ -1,0 +1,25 @@
+{% set w = design.wrapper %}
+%%SELECTOR%% {
+text-align: {{ w.content_alignment }};
+width: {{ unit(w.width) }};
+{{ macros.spacing_padding_all(w.padding) }}
+{{ macros.borders(w.borders) }}
+{{ macros.backgroundColor(w.background) }}
+{{ macros.spacing_margin_y(design.spacing.wrapper) }}
+}
+%%SELECTOR%% .hw-simple-counter__number {
+margin-bottom: {{ unit(design.spacing.below_number) }};
+gap: {{ unit(design.spacing.around_number) }};
+}
+%%SELECTOR%% .hw-simple-counter__number, %%SELECTOR%% .hw-simple-counter__prefix, %%SELECTOR%% .hw-simple-counter__digit, %%SELECTOR%% .hw-simple-counter__suffix {
+{{ macros.typography(design.typography.number) }}
+}
+%%SELECTOR%% .hw-simple-counter__prefix {
+{{ macros.typography(design.typography.prefix) }}
+}
+%%SELECTOR%% .hw-simple-counter__suffix {
+{{ macros.typography(design.typography.suffix) }}
+}
+%%SELECTOR%% .hw-simple-counter__title {
+{{ macros.typography(design.typography.title) }}
+}

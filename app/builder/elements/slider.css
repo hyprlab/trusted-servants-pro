@@ -1,0 +1,12 @@
+{% import "_swiper" as sw %}
+%%SELECTOR%% {
+{% if design.container.height == 'custom' %}
+--hw-advanced-slider-height: {{ unit(design.container.custom_height) }};
+{% endif %}
+{% if design.container.height == 'viewport' %}
+--hw-advanced-slider-height: 100vh;
+{% endif %}
+max-width: {{ unit(design.container.width) }};
+{{ macros.spacing_margin_y(design.spacing) }}
+}
+{{ sw.AtomV1SwiperCss(design.slider, '%%SELECTOR%%', isBaseBreakpoint) }}

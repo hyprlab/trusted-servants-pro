@@ -1,0 +1,19 @@
+/* Social Icons: layout, and each network's brand color behind its icon (the
+   Type chosen for it); the element's Background and Icon Color win over it. */
+.hw-social-icons { max-width: 100%; width: max-content; display: flex; flex-direction: row; justify-content: flex-start;
+  align-items: flex-start; flex-wrap: wrap; }
+.hw-social-icons__icon-wrapper { display: flex; justify-content: center; align-items: center; line-height: 0;
+  text-decoration: none; transition-property: background-color, transform, opacity;
+  transition-duration: var(--hw-transition-duration, .2s); transition-timing-function: ease; }
+.hw-social-icons__icon-wrapper .hw-ico { transition-property: color; transition-duration: var(--hw-transition-duration, .2s);
+  transition-timing-function: ease; }
+.hw-social-icons__icon-facebook { background-color: #4267B2; }
+.hw-social-icons__icon-instagram { background-color: #E1306C; }
+.hw-social-icons__icon-twitter { background-color: #000; }
+.hw-social-icons__icon-youtube { background-color: #FF0000; }
+.hw-social-icons__icon-dribbble { background-color: #Ea4c89; }
+.hw-social-icons__icon-behance { background-color: #053eff; }
+.hw-social-icons__icon-github { background-color: #24292e; }
+.hw-social-icons__icon-linkedin { background-color: #0077b5; }
+.hw-social-icons__icon-vimeo { background-color: #19B7EA; }
+.hw-social-icons__icon-custom { background-color: var(--hw-color-brand); }

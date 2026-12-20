@@ -1,18 +1,13 @@
 {% extends "frontend/base.html" %}
 {% block title %}{{ meeting.name }} · {{ frontend_title }}{% endblock %}
 {% block content %}
-<section class="fe-meeting-stack{% if tpl_dynbg_key or tpl_dynbg_overlay %} fe-dynbg-host{% endif %}" id="meeting" style="{{ tpl_style or '' }}{% if tpl_dynbg_config %}; {{ dynbg_colors_css(dynbg_resolve_colors(tpl_dynbg_config), tpl_dynbg_config) }} {{ dynbg_resolve_positions(tpl_dynbg_config, tpl_dynbg_key) }}{% endif %}">
+<section class="fe-meeting-stack{% if tpl_dynbg_key or tpl_dynbg_overlay %} fe-dynbg-host{% endif %}" id="meeting" style="{{ tpl_style or '' }}{% if tpl_dynbg_config %}; {{ dynbg_colors_css(dynbg_resolve_colors(tpl_dynbg_config), tpl_dynbg_config, tpl_dynbg_key) }} {{ dynbg_resolve_positions(tpl_dynbg_config, tpl_dynbg_key) }}{% endif %}">
   {% if tpl_dynbg_key or tpl_dynbg_overlay %}{% with dynbg_key=tpl_dynbg_key, dynbg_config=tpl_dynbg_config %}{% include "frontend/_dynbg_apply.html" %}{% endwith %}{% endif %}
   <div class="fe-meeting-stack-hero">
     <div class="fe-meeting-stack-hero-glow" aria-hidden="true"></div>
     <div class="fe-container fe-meeting-stack-hero-inner">
       <div class="fe-edit-bar">
         <a class="fe-meeting-stack-back" href="{{ url_for('frontend.meetings_list') }}">← All meetings</a>
-        {% if current_user.is_authenticated and current_user.can_edit() %}
-        <a class="fe-edit-shortcut" href="{{ url_for('main.meeting_detail', slug=meeting.public_slug) }}">
-          {{ icon('edit-3') }} <span>Edit meeting</span>
-        </a>
-        {% endif %}
       </div>
       {% if meeting.logo_filename %}
       <img class="fe-meeting-logo" src="{{ url_for('public.public_meeting_logo', mid=meeting.id) }}" alt="">
@@ -143,4 +138,10 @@
 </section>
 
 {% include "frontend/meetings/_copy_script.html" %}
+{% if current_user.is_authenticated and current_user.can_edit() %}
+  {% set edit_fab_url = url_for('main.meeting_detail', slug=meeting.public_slug) %}
+  {% set edit_fab_label = 'Edit meeting' %}
+  {% set edit_fab_title = 'Edit this meeting in the admin' %}
+  {% include "frontend/_edit_fab.html" %}
+{% endif %}
 {% endblock %}

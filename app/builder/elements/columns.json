@@ -1,0 +1,120 @@
+{
+ "controls": {
+  "content": [],
+  "design": [
+   {
+    "key": "layout",
+    "label": "Layout",
+    "type": "section",
+    "ui": "accordion",
+    "children": [
+     {
+      "key": "add_column",
+      "label": "Add Column",
+      "type": "add_children",
+      "layout": "vertical",
+      "children_types": [
+       "column"
+      ]
+     },
+     {
+      "key": "stack_vertically",
+      "label": "Stack Vertically",
+      "type": "breakpoint"
+     },
+     {
+      "key": "slug_cant_start_with_number_50_width",
+      "label": "50% Width",
+      "type": "breakpoint"
+     },
+     {
+      "key": "reverse_order",
+      "label": "Reverse Order",
+      "type": "breakpoint"
+     }
+    ]
+   },
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "section",
+    "ui": "accordion",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "responsive": true
+     },
+     {
+      "key": "height",
+      "label": "Height",
+      "type": "select",
+      "responsive": true,
+      "options": [
+       {
+        "value": "fit",
+        "label": "Fit To Content"
+       },
+       {
+        "value": "full",
+        "label": "Expand To Fill"
+       },
+       {
+        "value": "custom",
+        "label": "Custom"
+       }
+      ]
+     },
+     {
+      "key": "min_height",
+      "label": "Min Height",
+      "type": "unit",
+      "layout": "inline",
+      "if": {
+       "path": "design.size.height",
+       "op": "equals",
+       "value": "custom"
+      }
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "column_gap",
+      "label": "Column Gap",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "column_padding",
+      "label": "Column Padding",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "container",
+      "label": "Container",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_margin_y"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "design": {
+   "layout": {
+    "stack_vertically": "tablet_landscape"
+   }
+  }
+ }
+}

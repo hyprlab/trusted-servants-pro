@@ -1,0 +1,929 @@
+[
+ {
+  "id": "footer-columns",
+  "title": "Footer with link columns",
+  "category": "Footers",
+  "description": "Logo, a short description and social links, three columns of links and a bottom bar.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "tag": "footer",
+      "gap": "56px",
+      "background": {
+       "type": "color",
+       "color": "var(--hw-color-dark)"
+      },
+      "padding": {
+       "@base": {
+        "top": "80px",
+        "bottom": "32px"
+       },
+       "@phone_portrait": {
+        "top": "56px",
+        "bottom": "24px"
+       }
+      },
+      "_label": "Footer"
+     },
+     "children": [
+      {
+       "type": "columns",
+       "props": {
+        "justify": "space-between",
+        "gap": "32px",
+        "row_gap": "40px",
+        "_label": "Columns"
+       },
+       "children": [
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "36%",
+           "@tablet_portrait": "100%"
+          },
+          "gap": "20px",
+          "_label": "About"
+         },
+         "children": [
+          {
+           "type": "site_logo",
+           "props": {
+            "source": "text",
+            "name_color": "var(--hw-color-light)"
+           },
+           "children": [],
+           "id": "e4"
+          },
+          {
+           "type": "text",
+           "props": {
+            "text": "Scheduling, invoices and client records for small service businesses. Made in Portland since 2016.",
+            "typography": {
+             "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+             "size": "15px"
+            },
+            "max_width": "360px"
+           },
+           "children": [],
+           "id": "e5"
+          },
+          {
+           "type": "social_icons",
+           "props": {
+            "links": [
+             {
+              "network": "facebook",
+              "url": "https://www.facebook.com/"
+             },
+             {
+              "network": "instagram",
+              "url": "https://www.instagram.com/"
+             },
+             {
+              "network": "linkedin",
+              "url": "https://www.linkedin.com/"
+             },
+             {
+              "network": "youtube",
+              "url": "https://www.youtube.com/"
+             }
+            ],
+            "shape": "circle",
+            "colors": "custom",
+            "icon_color": "var(--hw-color-light)",
+            "icon_background": "color-mix(in srgb, var(--hw-color-light) 14%, transparent)",
+            "icon_background:hover": "var(--hw-color-primary)",
+            "icon_color:hover": "#ffffff",
+            "icon_size": "16px",
+            "gap": "10px"
+           },
+           "children": [],
+           "id": "e6"
+          }
+         ],
+         "id": "e3"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "16%",
+           "@tablet_portrait": "33.33%",
+           "@phone_landscape": "50%"
+          },
+          "gap": "16px",
+          "_label": "Product"
+         },
+         "children": [
+          {
+           "type": "heading",
+           "props": {
+            "text": "Product",
+            "tag": "h6",
+            "typography": {
+             "color": "var(--hw-color-light)",
+             "size": "13px"
+            }
+           },
+           "children": [],
+           "id": "e8"
+          },
+          {
+           "type": "icon_list",
+           "props": {
+            "entries": [
+             {
+              "text": "Features",
+              "link": {
+               "type": "url",
+               "url": "/features"
+              }
+             },
+             {
+              "text": "Pricing",
+              "link": {
+               "type": "url",
+               "url": "/pricing"
+              }
+             },
+             {
+              "text": "Integrations",
+              "link": {
+               "type": "url",
+               "url": "/integrations"
+              }
+             },
+             {
+              "text": "Changelog",
+              "link": {
+               "type": "url",
+               "url": "/changelog"
+              }
+             }
+            ],
+            "default_icon": "",
+            "text_color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+            "text_color:hover": "var(--hw-color-light)",
+            "gap": "10px",
+            "text_typography": {
+             "size": "15px"
+            }
+           },
+           "children": [],
+           "id": "e9"
+          }
+         ],
+         "id": "e7"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "16%",
+           "@tablet_portrait": "33.33%",
+           "@phone_landscape": "50%"
+          },
+          "gap": "16px",
+          "_label": "Company"
+         },
+         "children": [
+          {
+           "type": "heading",
+           "props": {
+            "text": "Company",
+            "tag": "h6",
+            "typography": {
+             "color": "var(--hw-color-light)",
+             "size": "13px"
+            }
+           },
+           "children": [],
+           "id": "e11"
+          },
+          {
+           "type": "icon_list",
+           "props": {
+            "entries": [
+             {
+              "text": "About",
+              "link": {
+               "type": "url",
+               "url": "/about"
+              }
+             },
+             {
+              "text": "Careers",
+              "link": {
+               "type": "url",
+               "url": "/careers"
+              }
+             },
+             {
+              "text": "Blog",
+              "link": {
+               "type": "url",
+               "url": "/blog"
+              }
+             },
+             {
+              "text": "Press",
+              "link": {
+               "type": "url",
+               "url": "/press"
+              }
+             }
+            ],
+            "default_icon": "",
+            "text_color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+            "text_color:hover": "var(--hw-color-light)",
+            "gap": "10px",
+            "text_typography": {
+             "size": "15px"
+            }
+           },
+           "children": [],
+           "id": "e12"
+          }
+         ],
+         "id": "e10"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "16%",
+           "@tablet_portrait": "33.33%",
+           "@phone_landscape": "50%"
+          },
+          "gap": "16px",
+          "_label": "Support"
+         },
+         "children": [
+          {
+           "type": "heading",
+           "props": {
+            "text": "Support",
+            "tag": "h6",
+            "typography": {
+             "color": "var(--hw-color-light)",
+             "size": "13px"
+            }
+           },
+           "children": [],
+           "id": "e14"
+          },
+          {
+           "type": "icon_list",
+           "props": {
+            "entries": [
+             {
+              "text": "Help center",
+              "link": {
+               "type": "url",
+               "url": "/help"
+              }
+             },
+             {
+              "text": "Contact",
+              "link": {
+               "type": "url",
+               "url": "/contact"
+              }
+             },
+             {
+              "text": "Status",
+              "link": {
+               "type": "url",
+               "url": "/status"
+              }
+             },
+             {
+              "text": "Security",
+              "link": {
+               "type": "url",
+               "url": "/security"
+              }
+             }
+            ],
+            "default_icon": "",
+            "text_color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+            "text_color:hover": "var(--hw-color-light)",
+            "gap": "10px",
+            "text_typography": {
+             "size": "15px"
+            }
+           },
+           "children": [],
+           "id": "e15"
+          }
+         ],
+         "id": "e13"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "div",
+       "props": {
+        "direction": {
+         "@base": "row",
+         "@phone_landscape": "column"
+        },
+        "align_items": {
+         "@base": "center",
+         "@phone_landscape": "flex-start"
+        },
+        "gap": "12px",
+        "wrap": "wrap",
+        "justify": "space-between",
+        "width": "100%",
+        "padding": {
+         "top": "28px"
+        },
+        "border": {
+         "top": "1px",
+         "style": "solid",
+         "color": "color-mix(in srgb, var(--hw-color-light) 14%, transparent)"
+        },
+        "_label": "Bottom bar"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": {
+           "$dyn": "site.name",
+           "fallback": "Company name",
+           "before": "© 2026 ",
+           "after": ". All rights reserved."
+          },
+          "typography": {
+           "size": "14px",
+           "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)"
+          }
+         },
+         "children": [],
+         "id": "e17"
+        },
+        {
+         "type": "icon_list",
+         "props": {
+          "entries": [
+           {
+            "text": "Privacy",
+            "link": {
+             "type": "url",
+             "url": "/privacy"
+            }
+           },
+           {
+            "text": "Terms",
+            "link": {
+             "type": "url",
+             "url": "/terms"
+            }
+           },
+           {
+            "text": "Cookies",
+            "link": {
+             "type": "url",
+             "url": "/cookies"
+            }
+           }
+          ],
+          "default_icon": "",
+          "text_color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+          "text_color:hover": "var(--hw-color-light)",
+          "gap": "24px",
+          "text_typography": {
+           "size": "14px"
+          },
+          "layout": "inline"
+         },
+         "children": [],
+         "id": "e18"
+        }
+       ],
+       "id": "e16"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "footer-simple",
+  "title": "Simple footer",
+  "category": "Footers",
+  "description": "One row with the copyright, a few links and social icons.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "tag": "footer",
+      "padding": {
+       "top": "32px",
+       "bottom": "32px"
+      },
+      "background": {
+       "type": "color",
+       "color": "var(--hw-color-background)"
+      },
+      "border": {
+       "top": "1px",
+       "style": "solid",
+       "color": "var(--hw-color-border)"
+      },
+      "_label": "Footer"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "direction": {
+         "@base": "row",
+         "@phone_landscape": "column"
+        },
+        "align_items": {
+         "@base": "center",
+         "@phone_landscape": "flex-start"
+        },
+        "gap": "16px",
+        "wrap": "wrap",
+        "justify": "space-between",
+        "width": "100%",
+        "_label": "Footer row"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": {
+           "$dyn": "site.name",
+           "fallback": "Company name",
+           "before": "© 2026 "
+          },
+          "typography": {
+           "size": "14px",
+           "color": "var(--hw-color-muted)"
+          }
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "icon_list",
+         "props": {
+          "entries": [
+           {
+            "text": "About",
+            "link": {
+             "type": "url",
+             "url": "/about"
+            }
+           },
+           {
+            "text": "Blog",
+            "link": {
+             "type": "url",
+             "url": "/blog"
+            }
+           },
+           {
+            "text": "Contact",
+            "link": {
+             "type": "url",
+             "url": "/contact"
+            }
+           },
+           {
+            "text": "Privacy",
+            "link": {
+             "type": "url",
+             "url": "/privacy"
+            }
+           }
+          ],
+          "default_icon": "",
+          "text_color": "var(--hw-color-text)",
+          "text_color:hover": "var(--hw-color-primary)",
+          "gap": "24px",
+          "text_typography": {
+           "size": "14px"
+          },
+          "layout": "inline"
+         },
+         "children": [],
+         "id": "e4"
+        },
+        {
+         "type": "social_icons",
+         "props": {
+          "links": [
+           {
+            "network": "instagram",
+            "url": "https://www.instagram.com/"
+           },
+           {
+            "network": "linkedin",
+            "url": "https://www.linkedin.com/"
+           },
+           {
+            "network": "github",
+            "url": "https://github.com/"
+           }
+          ],
+          "shape": "plain",
+          "colors": "custom",
+          "icon_color": "var(--hw-color-muted)",
+          "icon_color:hover": "var(--hw-color-heading)",
+          "icon_size": "18px",
+          "gap": "16px"
+         },
+         "children": [],
+         "id": "e5"
+        }
+       ],
+       "id": "e2"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "footer-cta",
+  "title": "Footer with large call to action",
+  "category": "Footers",
+  "description": "A large closing headline and button, then contact details and links, on the brand color.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "tag": "footer",
+      "gap": "56px",
+      "background": {
+       "type": "gradient",
+       "gradient": "linear-gradient(160deg, var(--hw-color-primary) 0%, color-mix(in srgb, var(--hw-color-primary) 55%, var(--hw-color-dark)) 100%)"
+      },
+      "padding": {
+       "@base": {
+        "top": "112px",
+        "bottom": "32px"
+       },
+       "@phone_portrait": {
+        "top": "72px",
+        "bottom": "24px"
+       }
+      },
+      "_label": "Footer"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "direction": {
+         "@base": "row",
+         "@tablet_portrait": "column"
+        },
+        "align_items": {
+         "@base": "flex-end",
+         "@tablet_portrait": "flex-start"
+        },
+        "gap": "32px",
+        "wrap": "wrap",
+        "justify": "space-between",
+        "width": "100%",
+        "_label": "Call to action"
+       },
+       "children": [
+        {
+         "type": "heading",
+         "props": {
+          "text": "Have a project in mind? Let's talk.",
+          "tag": "h2",
+          "text_wrap": "balance",
+          "max_width": "760px",
+          "typography": {
+           "@base": {
+            "size": "64px",
+            "line_height": "1.05",
+            "letter_spacing": "-0.035em",
+            "color": "var(--hw-color-light)"
+           },
+           "@tablet_portrait": {
+            "size": "48px"
+           },
+           "@phone_portrait": {
+            "size": "36px"
+           }
+          }
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "button",
+         "props": {
+          "text": "Start a project",
+          "link": {
+           "type": "url",
+           "url": "/contact"
+          },
+          "style": "custom",
+          "size": "lg",
+          "icon": {
+           "name": "lucide:arrow-right",
+           "svg": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>",
+           "kind": "stroke"
+          },
+          "button_background": {
+           "type": "color",
+           "color": "var(--hw-color-light)"
+          },
+          "button_background:hover": {
+           "type": "color",
+           "color": "var(--hw-color-alternate)"
+          },
+          "text_color": "var(--hw-color-heading)",
+          "text_color:hover": "var(--hw-color-heading)"
+         },
+         "children": [],
+         "id": "e4"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "columns",
+       "props": {
+        "gap": "32px",
+        "padding": {
+         "top": "48px"
+        },
+        "border": {
+         "top": "1px",
+         "style": "solid",
+         "color": "color-mix(in srgb, var(--hw-color-light) 14%, transparent)"
+        },
+        "_label": "Details"
+       },
+       "children": [
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "33.33%",
+           "@tablet_portrait": "50%",
+           "@phone_landscape": "100%"
+          },
+          "gap": "10px",
+          "_label": "Email"
+         },
+         "children": [
+          {
+           "type": "heading",
+           "props": {
+            "text": "Email",
+            "tag": "h6",
+            "typography": {
+             "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+             "size": "13px"
+            }
+           },
+           "children": [],
+           "id": "e7"
+          },
+          {
+           "type": "text",
+           "props": {
+            "text": "<a href=\"mailto:studio@example.com\">studio@example.com</a>",
+            "typography": {
+             "color": "var(--hw-color-light)",
+             "size": "20px",
+             "weight": "600"
+            },
+            "link_color": "var(--hw-color-light)",
+            "link_color:hover": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)"
+           },
+           "children": [],
+           "id": "e8"
+          }
+         ],
+         "id": "e6"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "33.33%",
+           "@tablet_portrait": "50%",
+           "@phone_landscape": "100%"
+          },
+          "gap": "10px",
+          "_label": "Address"
+         },
+         "children": [
+          {
+           "type": "heading",
+           "props": {
+            "text": "Studio",
+            "tag": "h6",
+            "typography": {
+             "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+             "size": "13px"
+            }
+           },
+           "children": [],
+           "id": "e10"
+          },
+          {
+           "type": "text",
+           "props": {
+            "text": "210 Pearl Street, Suite 4<br>Boulder, CO 80302",
+            "typography": {
+             "color": "var(--hw-color-light)",
+             "size": "17px"
+            }
+           },
+           "children": [],
+           "id": "e11"
+          }
+         ],
+         "id": "e9"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "33.33%",
+           "@tablet_portrait": "100%"
+          },
+          "gap": "10px",
+          "_label": "Social"
+         },
+         "children": [
+          {
+           "type": "heading",
+           "props": {
+            "text": "Follow",
+            "tag": "h6",
+            "typography": {
+             "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+             "size": "13px"
+            }
+           },
+           "children": [],
+           "id": "e13"
+          },
+          {
+           "type": "icon_list",
+           "props": {
+            "entries": [
+             {
+              "text": "Instagram",
+              "link": {
+               "type": "url",
+               "url": "https://www.instagram.com/"
+              }
+             },
+             {
+              "text": "LinkedIn",
+              "link": {
+               "type": "url",
+               "url": "https://www.linkedin.com/"
+              }
+             },
+             {
+              "text": "Dribbble",
+              "link": {
+               "type": "url",
+               "url": "https://dribbble.com/"
+              }
+             }
+            ],
+            "default_icon": "",
+            "text_color": "var(--hw-color-light)",
+            "text_color:hover": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+            "gap": "24px",
+            "text_typography": {
+             "size": "17px"
+            },
+            "layout": "inline"
+           },
+           "children": [],
+           "id": "e14"
+          }
+         ],
+         "id": "e12"
+        }
+       ],
+       "id": "e5"
+      },
+      {
+       "type": "div",
+       "props": {
+        "direction": {
+         "@base": "row",
+         "@phone_landscape": "column"
+        },
+        "align_items": {
+         "@base": "center",
+         "@phone_landscape": "flex-start"
+        },
+        "gap": "12px",
+        "wrap": "wrap",
+        "justify": "space-between",
+        "width": "100%",
+        "padding": {
+         "top": "28px"
+        },
+        "border": {
+         "top": "1px",
+         "style": "solid",
+         "color": "color-mix(in srgb, var(--hw-color-light) 14%, transparent)"
+        },
+        "_label": "Bottom bar"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": {
+           "$dyn": "site.name",
+           "fallback": "Company name",
+           "before": "© 2026 ",
+           "after": ". All rights reserved."
+          },
+          "typography": {
+           "size": "14px",
+           "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)"
+          }
+         },
+         "children": [],
+         "id": "e16"
+        },
+        {
+         "type": "icon_list",
+         "props": {
+          "entries": [
+           {
+            "text": "Privacy",
+            "link": {
+             "type": "url",
+             "url": "/privacy"
+            }
+           },
+           {
+            "text": "Terms",
+            "link": {
+             "type": "url",
+             "url": "/terms"
+            }
+           },
+           {
+            "text": "Cookies",
+            "link": {
+             "type": "url",
+             "url": "/cookies"
+            }
+           }
+          ],
+          "default_icon": "",
+          "text_color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+          "text_color:hover": "var(--hw-color-light)",
+          "gap": "24px",
+          "text_typography": {
+           "size": "14px"
+          },
+          "layout": "inline"
+         },
+         "children": [],
+         "id": "e17"
+        }
+       ],
+       "id": "e15"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ }
+]

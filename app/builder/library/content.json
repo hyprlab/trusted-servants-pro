@@ -1,0 +1,538 @@
+[
+ {
+  "id": "content-text-image",
+  "title": "Text with image",
+  "category": "Content",
+  "description": "Two paragraphs and a link beside an image with a caption.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "_label": "Text and image"
+     },
+     "children": [
+      {
+       "type": "columns",
+       "props": {
+        "align_items": "center",
+        "gap": {
+         "@base": "72px",
+         "@tablet_landscape": "48px"
+        }
+       },
+       "children": [
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "46%",
+           "@tablet_portrait": "100%"
+          },
+          "gap": "20px",
+          "justify": "center",
+          "_label": "Text"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "Our story",
+            "_classes": [
+             "hw-text-eyebrow"
+            ],
+            "_label": "Eyebrow"
+           },
+           "children": [],
+           "id": "e4"
+          },
+          {
+           "type": "heading",
+           "props": {
+            "text": "A small team that has built houses here for three generations",
+            "tag": "h2",
+            "text_wrap": "balance"
+           },
+           "children": [],
+           "id": "e5"
+          },
+          {
+           "type": "rich_text",
+           "props": {
+            "html": "<p>Harlow &amp; Sons started in 1961 with one truck and a contract to frame six houses on Birch Road. Most of them are still standing, and two are still owned by the families who bought them.</p><p>Today we are twelve carpenters, two site managers and an office of four. We take on about ten projects a year, so the people who quote your job are the people who build it.</p>",
+            "typography": {
+             "color": "var(--hw-color-muted)"
+            }
+           },
+           "children": [],
+           "id": "e6"
+          },
+          {
+           "type": "button",
+           "props": {
+            "text": "Meet the team",
+            "link": {
+             "type": "url",
+             "url": "#"
+            },
+            "style": "text",
+            "icon": {
+             "name": "lucide:arrow-right",
+             "svg": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>",
+             "kind": "stroke"
+            }
+           },
+           "children": [],
+           "id": "e7"
+          }
+         ],
+         "id": "e3"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "54%",
+           "@tablet_portrait": "100%"
+          },
+          "gap": "12px",
+          "_label": "Image"
+         },
+         "children": [
+          {
+           "type": "image",
+           "props": {
+            "image": {
+             "url": "",
+             "alt": ""
+            },
+            "width": "100%",
+            "aspect_ratio": "3 / 2",
+            "img_width": "100%",
+            "img_height": "100%",
+            "fit": "cover",
+            "background": {
+             "type": "gradient",
+             "gradient": "linear-gradient(135deg, color-mix(in srgb, var(--hw-color-primary) 22%, var(--hw-color-alternate)) 0%, var(--hw-color-alternate) 100%)"
+            },
+            "overflow": "hidden",
+            "radius": {
+             "tl": "20px",
+             "tr": "20px",
+             "br": "20px",
+             "bl": "20px"
+            },
+            "_label": "Image"
+           },
+           "children": [],
+           "id": "e9"
+          },
+          {
+           "type": "text",
+           "props": {
+            "text": "The crew on site in Millbrook, 2024.",
+            "_classes": [
+             "hw-text-small"
+            ],
+            "typography": {
+             "color": "var(--hw-color-muted)"
+            }
+           },
+           "children": [],
+           "id": "e10"
+          }
+         ],
+         "id": "e8"
+        }
+       ],
+       "id": "e2"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "content-quote",
+  "title": "Large quote",
+  "category": "Content",
+  "description": "A single centered quotation in large type, with its source.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "background": {
+       "type": "color",
+       "color": "color-mix(in srgb, var(--hw-color-primary) 8%, var(--hw-color-background))"
+      },
+      "_label": "Quote"
+     },
+     "children": [
+      {
+       "type": "blockquote",
+       "props": {
+        "quote": "Good design is as little design as possible. Less, but better, because it concentrates on the essential aspects.",
+        "cite": "Dieter Rams",
+        "quote_style": "mark",
+        "align": "center",
+        "mark_size": "96px",
+        "part_gap": "20px",
+        "max_width": "900px",
+        "align_self": "center",
+        "padding": {
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0"
+        },
+        "quote_typography": {
+         "@base": {
+          "size": "34px",
+          "line_height": "1.4",
+          "weight": "500",
+          "letter_spacing": "-0.01em",
+          "color": "var(--hw-color-heading)"
+         },
+         "@tablet_portrait": {
+          "size": "28px"
+         },
+         "@phone_portrait": {
+          "size": "23px"
+         }
+        },
+        "cite_typography": {
+         "size": "15px",
+         "weight": "700",
+         "transform": "uppercase",
+         "letter_spacing": "0.1em",
+         "color": "var(--hw-color-primary)"
+        }
+       },
+       "children": [],
+       "id": "e2"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "content-long-intro",
+  "title": "Long-form introduction",
+  "category": "Content",
+  "description": "A narrow reading column with a title, a lead paragraph and formatted body text.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "_label": "Long-form text"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "gap": "20px",
+        "max_width": "740px",
+        "align_self": "center",
+        "width": "100%",
+        "align_items": "stretch",
+        "_label": "Article"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": "Guide",
+          "_classes": [
+           "hw-text-eyebrow"
+          ],
+          "_label": "Eyebrow"
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "heading",
+         "props": {
+          "text": "How to choose a contractor for a home renovation",
+          "tag": "h1",
+          "text_wrap": "balance",
+          "typography": {
+           "@base": {
+            "size": "48px"
+           },
+           "@tablet_portrait": {
+            "size": "40px"
+           },
+           "@phone_portrait": {
+            "size": "32px"
+           }
+          }
+         },
+         "children": [],
+         "id": "e4"
+        },
+        {
+         "type": "text",
+         "props": {
+          "text": "A renovation is often the largest purchase after the house itself. These are the questions we would ask before signing anything, from licenses to payment schedules.",
+          "_classes": [
+           "hw-text-lead"
+          ],
+          "typography": {
+           "color": "var(--hw-color-muted)"
+          }
+         },
+         "children": [],
+         "id": "e5"
+        },
+        {
+         "type": "post_meta",
+         "props": {
+          "show_date": true,
+          "date": "Updated March 2026",
+          "show_author": true,
+          "author": "Maria Chen",
+          "author_link": "",
+          "show_reading_time": true,
+          "reading_time": "8 min read"
+         },
+         "children": [],
+         "id": "e6"
+        },
+        {
+         "type": "divider",
+         "props": {
+          "line_color": "var(--hw-color-border)",
+          "margin": {
+           "top": "8px",
+           "bottom": "8px"
+          }
+         },
+         "children": [],
+         "id": "e7"
+        },
+        {
+         "type": "rich_text",
+         "props": {
+          "html": "<p>Start with three quotes. Fewer makes it hard to judge a fair price; more takes time that is better spent checking references. Ask each contractor to price the same written scope, so the numbers can be compared line by line.</p><h2>Check the paperwork</h2><p>Every contractor should be able to show you, without delay:</p><ul><li>A current state license for the work involved</li><li>Liability insurance and workers' compensation certificates</li><li>Two or three recent clients you can call</li></ul><h2>Agree how you will pay</h2><p>A deposit of ten to fifteen percent is common. After that, payments should follow finished stages of work, not dates on a calendar. Keep the final payment until the punch list is done.</p>",
+          "heading_typography": {
+           "size": "26px",
+           "line_height": "1.25"
+          },
+          "paragraph_spacing": "1.1em"
+         },
+         "children": [],
+         "id": "e8"
+        },
+        {
+         "type": "blockquote",
+         "props": {
+          "quote": "If a contractor asks for most of the price up front, keep looking.",
+          "cite": "",
+          "margin": {
+           "top": "8px",
+           "bottom": "8px"
+          }
+         },
+         "children": [],
+         "id": "e9"
+        },
+        {
+         "type": "rich_text",
+         "props": {
+          "html": "<p>Finally, put everything in a written contract: the scope, the price, the schedule, who pulls permits and what happens if something changes along the way.</p>"
+         },
+         "children": [],
+         "id": "e10"
+        }
+       ],
+       "id": "e2"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "content-two-column-text",
+  "title": "Two-column text",
+  "category": "Content",
+  "description": "A heading over two columns of running text, separated from the heading by a rule.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "_label": "Two-column text"
+     },
+     "children": [
+      {
+       "type": "columns",
+       "props": {
+        "gap": {
+         "@base": "64px",
+         "@tablet_landscape": "40px"
+        }
+       },
+       "children": [
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "40%",
+           "@tablet_portrait": "100%"
+          },
+          "gap": "16px",
+          "_label": "Heading"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "About the clinic",
+            "_classes": [
+             "hw-text-eyebrow"
+            ],
+            "_label": "Eyebrow"
+           },
+           "children": [],
+           "id": "e4"
+          },
+          {
+           "type": "heading",
+           "props": {
+            "text": "Care that starts with listening",
+            "tag": "h2",
+            "text_wrap": "balance"
+           },
+           "children": [],
+           "id": "e5"
+          }
+         ],
+         "id": "e3"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "60%",
+           "@tablet_portrait": "100%"
+          },
+          "gap": "24px",
+          "padding": {
+           "@base": {
+            "top": "28px"
+           },
+           "@tablet_portrait": {
+            "top": "24px"
+           }
+          },
+          "border": {
+           "top": "1px",
+           "style": "solid",
+           "color": "var(--hw-color-border)"
+          },
+          "_label": "Text"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "We are a family practice of six doctors and four nurses, serving the east side of the city since 2003.",
+            "_classes": [
+             "hw-text-lead"
+            ],
+            "typography": {
+             "color": "var(--hw-color-heading)"
+            }
+           },
+           "children": [],
+           "id": "e7"
+          },
+          {
+           "type": "columns",
+           "props": {
+            "gap": "32px",
+            "_label": "Text columns"
+           },
+           "children": [
+            {
+             "type": "column",
+             "props": {
+              "col_width": {
+               "@base": "50%",
+               "@phone_landscape": "100%"
+              }
+             },
+             "children": [
+              {
+               "type": "rich_text",
+               "props": {
+                "html": "<p>Appointments are 20 minutes, not 10, so there is time to talk through what is going on and agree on next steps together.</p><p>Same-day slots open every morning at 8 for anything that cannot wait.</p>",
+                "typography": {
+                 "color": "var(--hw-color-muted)"
+                }
+               },
+               "children": [],
+               "id": "e10"
+              }
+             ],
+             "id": "e9"
+            },
+            {
+             "type": "column",
+             "props": {
+              "col_width": {
+               "@base": "50%",
+               "@phone_landscape": "100%"
+              }
+             },
+             "children": [
+              {
+               "type": "rich_text",
+               "props": {
+                "html": "<p>Most tests are done here, including blood work, ECGs and minor procedures, so you rarely need a second trip.</p><p>We accept most insurance plans. Call the front desk to check yours before your first visit.</p>",
+                "typography": {
+                 "color": "var(--hw-color-muted)"
+                }
+               },
+               "children": [],
+               "id": "e12"
+              }
+             ],
+             "id": "e11"
+            }
+           ],
+           "id": "e8"
+          }
+         ],
+         "id": "e6"
+        }
+       ],
+       "id": "e2"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ }
+]

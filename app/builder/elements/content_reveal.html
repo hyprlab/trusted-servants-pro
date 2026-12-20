@@ -1,0 +1,11 @@
+{% import "_macros.html" as m with context %}
+{%- set c = content.content or {} -%}
+{%- set labels = c.labels or {} -%}
+{%- set more = labels.reveal_label or 'Read More' -%}
+{%- set less = labels.hide_label or 'Read Less' -%}
+<div {{ attrs() }} data-hide-by="{{ 'lines' if c.hide_by == 'lines' else 'height' }}" data-max-lines="{{ (c.max_lines or 10)|int(10) }}"{% if c.scroll_to_top_when_closed %} data-scroll-top{% endif %}>
+<div class="hw-content-reveal__container is-hidden" data-i18n-more="{{ more }}" data-i18n-less="{{ less }}">
+<div class="hw-content-reveal__content">{{ children }}</div>
+{{ m.button(more, none, 'hw-content-reveal__button', design.overlay.button if design.overlay else none, 'content.content.labels.reveal_label') }}
+</div>
+</div>

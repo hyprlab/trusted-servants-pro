@@ -1,0 +1,4 @@
+{#- Breakdance's text link: the element is the link; a Tag puts the text in a heading inside it. -#}
+{%- set c = content.content -%}
+{%- set tag = c.tag if c.tag in ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] else 'span' -%}
+<a {{ attrs() }}{% if link(c.link) %}{{ link_attrs(c.link) }}{% else %} href="#"{% endif %}><{{ tag }} class="hw-text-link__text">{{ rich(c.text) if c.text else 'Text Link' }}</{{ tag }}></a>

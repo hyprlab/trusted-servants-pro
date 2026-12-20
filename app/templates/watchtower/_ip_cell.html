@@ -5,7 +5,7 @@
    row — so rendering one verbatim blows the column out. `ip_display()`
    (app/ipfmt.py) compresses to RFC 5952 form and elides the middle
    hextets past a length threshold; the button swaps in the untouched
-   stored value on click, handled by the delegated listener in app.js.
+   stored value on click, handled by the delegated listener in admin/ui-helpers.js.
 
    IPv4, short IPv6 (fe80::1), and anything unparseable come back
    abbreviated=False and render exactly as they did before.

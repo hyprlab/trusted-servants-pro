@@ -1,0 +1,2203 @@
+[
+ {
+  "id": "features-icon-columns",
+  "title": "Three icon boxes",
+  "category": "Features",
+  "description": "A centered heading over three feature cards, each with an icon, title, text and link.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": {
+       "@base": "56px",
+       "@phone_portrait": "40px"
+      },
+      "background": {
+       "type": "color",
+       "color": "var(--hw-color-alternate)"
+      },
+      "_label": "Features"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "gap": "16px",
+        "max_width": "720px",
+        "align_items": "center",
+        "text_align": "center",
+        "align_self": "center",
+        "_label": "Heading"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": "Why clients stay",
+          "_classes": [
+           "hw-text-eyebrow"
+          ],
+          "_label": "Eyebrow"
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "heading",
+         "props": {
+          "text": "Everything a small office needs, nothing it doesn't",
+          "tag": "h2",
+          "text_wrap": "balance"
+         },
+         "children": [],
+         "id": "e4"
+        },
+        {
+         "type": "text",
+         "props": {
+          "text": "Three tools that work together, so your team spends less time on paperwork.",
+          "_classes": [
+           "hw-text-lead"
+          ],
+          "typography": {
+           "color": "var(--hw-color-muted)"
+          }
+         },
+         "children": [],
+         "id": "e5"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "columns",
+       "props": {
+        "gap": "24px",
+        "_label": "Features"
+       },
+       "children": [
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "33.33%",
+           "@tablet_portrait": "100%"
+          }
+         },
+         "children": [
+          {
+           "type": "icon_box",
+           "props": {
+            "icon": {
+             "name": "lucide:calendar-check",
+             "svg": "<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"m9 16 2 2 4-4\"/>",
+             "kind": "stroke"
+            },
+            "title": "Online booking",
+            "text": "Clients pick a time that suits them. You get a confirmation and a reminder the day before.",
+            "background": {
+             "type": "color",
+             "color": "var(--hw-color-background)"
+            },
+            "border": {
+             "top": "1px",
+             "right": "1px",
+             "bottom": "1px",
+             "left": "1px",
+             "style": "solid",
+             "color": "var(--hw-color-border)"
+            },
+            "radius": {
+             "tl": "16px",
+             "tr": "16px",
+             "br": "16px",
+             "bl": "16px"
+            },
+            "padding": {
+             "@base": {
+              "top": "32px",
+              "right": "32px",
+              "bottom": "32px",
+              "left": "32px"
+             },
+             "@phone_portrait": {
+              "top": "24px",
+              "right": "24px",
+              "bottom": "24px",
+              "left": "24px"
+             }
+            },
+            "shadow": [
+             {
+              "x": 0,
+              "y": 1,
+              "blur": 3,
+              "spread": 0,
+              "color": "rgba(17, 20, 24, 0.06)"
+             }
+            ],
+            "icon_accent": "color-mix(in srgb, var(--hw-color-primary) 14%, var(--hw-color-background))",
+            "link": {
+             "type": "url",
+             "url": "#"
+            },
+            "button_text": "Learn more",
+            "button_style": "text",
+            "body_gap": "10px"
+           },
+           "children": [],
+           "id": "e8"
+          }
+         ],
+         "id": "e7"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "33.33%",
+           "@tablet_portrait": "100%"
+          }
+         },
+         "children": [
+          {
+           "type": "icon_box",
+           "props": {
+            "icon": {
+             "name": "lucide:receipt",
+             "svg": "<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\"/><path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\"/><path d=\"M12 17.5v-11\"/>",
+             "kind": "stroke"
+            },
+            "title": "Simple invoices",
+            "text": "Send an invoice when the job is done and take card payments from the same link.",
+            "background": {
+             "type": "color",
+             "color": "var(--hw-color-background)"
+            },
+            "border": {
+             "top": "1px",
+             "right": "1px",
+             "bottom": "1px",
+             "left": "1px",
+             "style": "solid",
+             "color": "var(--hw-color-border)"
+            },
+            "radius": {
+             "tl": "16px",
+             "tr": "16px",
+             "br": "16px",
+             "bl": "16px"
+            },
+            "padding": {
+             "@base": {
+              "top": "32px",
+              "right": "32px",
+              "bottom": "32px",
+              "left": "32px"
+             },
+             "@phone_portrait": {
+              "top": "24px",
+              "right": "24px",
+              "bottom": "24px",
+              "left": "24px"
+             }
+            },
+            "shadow": [
+             {
+              "x": 0,
+              "y": 1,
+              "blur": 3,
+              "spread": 0,
+              "color": "rgba(17, 20, 24, 0.06)"
+             }
+            ],
+            "icon_accent": "color-mix(in srgb, var(--hw-color-primary) 14%, var(--hw-color-background))",
+            "link": {
+             "type": "url",
+             "url": "#"
+            },
+            "button_text": "Learn more",
+            "button_style": "text",
+            "body_gap": "10px"
+           },
+           "children": [],
+           "id": "e10"
+          }
+         ],
+         "id": "e9"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "33.33%",
+           "@tablet_portrait": "100%"
+          }
+         },
+         "children": [
+          {
+           "type": "icon_box",
+           "props": {
+            "icon": {
+             "name": "lucide:users",
+             "svg": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>",
+             "kind": "stroke"
+            },
+            "title": "Shared client records",
+            "text": "Notes, history and files for every client, visible to everyone on your team.",
+            "background": {
+             "type": "color",
+             "color": "var(--hw-color-background)"
+            },
+            "border": {
+             "top": "1px",
+             "right": "1px",
+             "bottom": "1px",
+             "left": "1px",
+             "style": "solid",
+             "color": "var(--hw-color-border)"
+            },
+            "radius": {
+             "tl": "16px",
+             "tr": "16px",
+             "br": "16px",
+             "bl": "16px"
+            },
+            "padding": {
+             "@base": {
+              "top": "32px",
+              "right": "32px",
+              "bottom": "32px",
+              "left": "32px"
+             },
+             "@phone_portrait": {
+              "top": "24px",
+              "right": "24px",
+              "bottom": "24px",
+              "left": "24px"
+             }
+            },
+            "shadow": [
+             {
+              "x": 0,
+              "y": 1,
+              "blur": 3,
+              "spread": 0,
+              "color": "rgba(17, 20, 24, 0.06)"
+             }
+            ],
+            "icon_accent": "color-mix(in srgb, var(--hw-color-primary) 14%, var(--hw-color-background))",
+            "link": {
+             "type": "url",
+             "url": "#"
+            },
+            "button_text": "Learn more",
+            "button_style": "text",
+            "body_gap": "10px"
+           },
+           "children": [],
+           "id": "e12"
+          }
+         ],
+         "id": "e11"
+        }
+       ],
+       "id": "e6"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "features-list-image",
+  "title": "Checklist beside an image",
+  "category": "Features",
+  "description": "An image on one side; a heading, text and a checklist on the other.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "_label": "Features"
+     },
+     "children": [
+      {
+       "type": "columns",
+       "props": {
+        "align_items": "center",
+        "gap": {
+         "@base": "72px",
+         "@tablet_landscape": "48px"
+        }
+       },
+       "children": [
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "50%",
+           "@tablet_portrait": "100%"
+          },
+          "_label": "Image"
+         },
+         "children": [
+          {
+           "type": "image",
+           "props": {
+            "image": {
+             "url": "",
+             "alt": ""
+            },
+            "width": "100%",
+            "aspect_ratio": {
+             "@base": "1 / 1",
+             "@tablet_portrait": "16 / 10"
+            },
+            "img_width": "100%",
+            "img_height": "100%",
+            "fit": "cover",
+            "background": {
+             "type": "gradient",
+             "gradient": "linear-gradient(135deg, color-mix(in srgb, var(--hw-color-primary) 22%, var(--hw-color-alternate)) 0%, var(--hw-color-alternate) 100%)"
+            },
+            "overflow": "hidden",
+            "radius": {
+             "tl": "24px",
+             "tr": "24px",
+             "br": "24px",
+             "bl": "24px"
+            },
+            "_label": "Image"
+           },
+           "children": [],
+           "id": "e4"
+          }
+         ],
+         "id": "e3"
+        },
+        {
+         "type": "column",
+         "props": {
+          "col_width": {
+           "@base": "50%",
+           "@tablet_portrait": "100%"
+          },
+          "gap": "20px",
+          "justify": "center",
+          "_label": "Text"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "What is included",
+            "_classes": [
+             "hw-text-eyebrow"
+            ],
+            "_label": "Eyebrow"
+           },
+           "children": [],
+           "id": "e6"
+          },
+          {
+           "type": "heading",
+           "props": {
+            "text": "A complete bookkeeping service for one monthly fee",
+            "tag": "h2",
+            "text_wrap": "balance"
+           },
+           "children": [],
+           "id": "e7"
+          },
+          {
+           "type": "text",
+           "props": {
+            "text": "We keep your books current, file your returns on time and answer questions by phone or email within one working day.",
+            "typography": {
+             "color": "var(--hw-color-muted)"
+            }
+           },
+           "children": [],
+           "id": "e8"
+          },
+          {
+           "type": "icon_list",
+           "props": {
+            "entries": [
+             {
+              "text": "Monthly reconciliation of every account"
+             },
+             {
+              "text": "Quarterly sales tax and payroll filings"
+             },
+             {
+              "text": "Year-end accounts and tax return"
+             },
+             {
+              "text": "A named accountant who knows your business"
+             },
+             {
+              "text": "Read-only access for your bank or lender"
+             }
+            ],
+            "default_icon": {
+             "name": "lucide:circle-check",
+             "svg": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>",
+             "kind": "stroke"
+            },
+            "gap": "14px",
+            "icon_size": "22px",
+            "text_typography": {
+             "weight": "500"
+            },
+            "text_color": "var(--hw-color-heading)"
+           },
+           "children": [],
+           "id": "e9"
+          },
+          {
+           "type": "button",
+           "props": {
+            "text": "See pricing",
+            "link": {
+             "type": "url",
+             "url": "#"
+            },
+            "margin": {
+             "top": "8px"
+            }
+           },
+           "children": [],
+           "id": "e10"
+          }
+         ],
+         "id": "e5"
+        }
+       ],
+       "id": "e2"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "features-alternating",
+  "title": "Alternating image and text rows",
+  "category": "Features",
+  "description": "Three rows of image and text that swap sides, for walking through a product or service.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": {
+       "@base": "72px",
+       "@phone_portrait": "48px"
+      },
+      "_label": "Features"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "gap": "16px",
+        "max_width": "720px",
+        "align_items": "center",
+        "text_align": "center",
+        "align_self": "center",
+        "_label": "Heading"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": "How it works",
+          "_classes": [
+           "hw-text-eyebrow"
+          ],
+          "_label": "Eyebrow"
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "heading",
+         "props": {
+          "text": "From first sketch to finished kitchen",
+          "tag": "h2",
+          "text_wrap": "balance"
+         },
+         "children": [],
+         "id": "e4"
+        },
+        {
+         "type": "text",
+         "props": {
+          "text": "Every project follows the same three stages, with a fixed price agreed before work starts.",
+          "_classes": [
+           "hw-text-lead"
+          ],
+          "typography": {
+           "color": "var(--hw-color-muted)"
+          }
+         },
+         "children": [],
+         "id": "e5"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "div",
+       "props": {
+        "gap": {
+         "@base": "96px",
+         "@tablet_portrait": "72px",
+         "@phone_portrait": "56px"
+        },
+        "align_items": "stretch",
+        "width": "100%",
+        "_label": "Rows"
+       },
+       "children": [
+        {
+         "type": "columns",
+         "props": {
+          "align_items": "center",
+          "gap": {
+           "@base": "72px",
+           "@tablet_landscape": "48px"
+          },
+          "_label": "Row"
+         },
+         "children": [
+          {
+           "type": "column",
+           "props": {
+            "col_width": {
+             "@base": "50%",
+             "@tablet_portrait": "100%"
+            },
+            "_label": "Image"
+           },
+           "children": [
+            {
+             "type": "image",
+             "props": {
+              "image": {
+               "url": "",
+               "alt": ""
+              },
+              "width": "100%",
+              "aspect_ratio": "4 / 3",
+              "img_width": "100%",
+              "img_height": "100%",
+              "fit": "cover",
+              "background": {
+               "type": "gradient",
+               "gradient": "linear-gradient(135deg, color-mix(in srgb, var(--hw-color-primary) 22%, var(--hw-color-alternate)) 0%, var(--hw-color-alternate) 100%)"
+              },
+              "overflow": "hidden",
+              "radius": {
+               "tl": "20px",
+               "tr": "20px",
+               "br": "20px",
+               "bl": "20px"
+              },
+              "_label": "Image"
+             },
+             "children": [],
+             "id": "e9"
+            }
+           ],
+           "id": "e8"
+          },
+          {
+           "type": "column",
+           "props": {
+            "col_width": {
+             "@base": "50%",
+             "@tablet_portrait": "100%"
+            },
+            "gap": "16px",
+            "justify": "center",
+            "_label": "Text"
+           },
+           "children": [
+            {
+             "type": "text",
+             "props": {
+              "text": "01",
+              "typography": {
+               "size": "15px",
+               "weight": "700",
+               "color": "var(--hw-color-primary)",
+               "letter_spacing": "0.08em"
+              }
+             },
+             "children": [],
+             "id": "e11"
+            },
+            {
+             "type": "heading",
+             "props": {
+              "text": "Measure and design",
+              "tag": "h3",
+              "text_wrap": "balance"
+             },
+             "children": [],
+             "id": "e12"
+            },
+            {
+             "type": "text",
+             "props": {
+              "text": "We visit, measure the room and draw two or three layouts with you. You see the plan in 3D before choosing materials.",
+              "typography": {
+               "color": "var(--hw-color-muted)"
+              }
+             },
+             "children": [],
+             "id": "e13"
+            },
+            {
+             "type": "icon_list",
+             "props": {
+              "entries": [
+               {
+                "text": "One visit, about an hour"
+               },
+               {
+                "text": "Drawings within a week"
+               }
+              ],
+              "gap": "10px",
+              "text_typography": {
+               "size": "16px"
+              }
+             },
+             "children": [],
+             "id": "e14"
+            }
+           ],
+           "id": "e10"
+          }
+         ],
+         "id": "e7"
+        },
+        {
+         "type": "columns",
+         "props": {
+          "align_items": "center",
+          "gap": {
+           "@base": "72px",
+           "@tablet_landscape": "48px"
+          },
+          "_label": "Row"
+         },
+         "children": [
+          {
+           "type": "column",
+           "props": {
+            "col_width": {
+             "@base": "50%",
+             "@tablet_portrait": "100%"
+            },
+            "order_col": {
+             "@base": 2,
+             "@tablet_portrait": 0
+            },
+            "_label": "Image"
+           },
+           "children": [
+            {
+             "type": "image",
+             "props": {
+              "image": {
+               "url": "",
+               "alt": ""
+              },
+              "width": "100%",
+              "aspect_ratio": "4 / 3",
+              "img_width": "100%",
+              "img_height": "100%",
+              "fit": "cover",
+              "background": {
+               "type": "gradient",
+               "gradient": "linear-gradient(135deg, color-mix(in srgb, var(--hw-color-primary) 22%, var(--hw-color-alternate)) 0%, var(--hw-color-alternate) 100%)"
+              },
+              "overflow": "hidden",
+              "radius": {
+               "tl": "20px",
+               "tr": "20px",
+               "br": "20px",
+               "bl": "20px"
+              },
+              "_label": "Image"
+             },
+             "children": [],
+             "id": "e17"
+            }
+           ],
+           "id": "e16"
+          },
+          {
+           "type": "column",
+           "props": {
+            "col_width": {
+             "@base": "50%",
+             "@tablet_portrait": "100%"
+            },
+            "gap": "16px",
+            "justify": "center",
+            "_label": "Text"
+           },
+           "children": [
+            {
+             "type": "text",
+             "props": {
+              "text": "02",
+              "typography": {
+               "size": "15px",
+               "weight": "700",
+               "color": "var(--hw-color-primary)",
+               "letter_spacing": "0.08em"
+              }
+             },
+             "children": [],
+             "id": "e19"
+            },
+            {
+             "type": "heading",
+             "props": {
+              "text": "Choose materials",
+              "tag": "h3",
+              "text_wrap": "balance"
+             },
+             "children": [],
+             "id": "e20"
+            },
+            {
+             "type": "text",
+             "props": {
+              "text": "Pick cabinets, counters and fittings from samples in our showroom, with prices shown next to each option.",
+              "typography": {
+               "color": "var(--hw-color-muted)"
+              }
+             },
+             "children": [],
+             "id": "e21"
+            },
+            {
+             "type": "icon_list",
+             "props": {
+              "entries": [
+               {
+                "text": "Samples to take home"
+               },
+               {
+                "text": "Itemized quote"
+               }
+              ],
+              "gap": "10px",
+              "text_typography": {
+               "size": "16px"
+              }
+             },
+             "children": [],
+             "id": "e22"
+            }
+           ],
+           "id": "e18"
+          }
+         ],
+         "id": "e15"
+        },
+        {
+         "type": "columns",
+         "props": {
+          "align_items": "center",
+          "gap": {
+           "@base": "72px",
+           "@tablet_landscape": "48px"
+          },
+          "_label": "Row"
+         },
+         "children": [
+          {
+           "type": "column",
+           "props": {
+            "col_width": {
+             "@base": "50%",
+             "@tablet_portrait": "100%"
+            },
+            "_label": "Image"
+           },
+           "children": [
+            {
+             "type": "image",
+             "props": {
+              "image": {
+               "url": "",
+               "alt": ""
+              },
+              "width": "100%",
+              "aspect_ratio": "4 / 3",
+              "img_width": "100%",
+              "img_height": "100%",
+              "fit": "cover",
+              "background": {
+               "type": "gradient",
+               "gradient": "linear-gradient(135deg, color-mix(in srgb, var(--hw-color-primary) 22%, var(--hw-color-alternate)) 0%, var(--hw-color-alternate) 100%)"
+              },
+              "overflow": "hidden",
+              "radius": {
+               "tl": "20px",
+               "tr": "20px",
+               "br": "20px",
+               "bl": "20px"
+              },
+              "_label": "Image"
+             },
+             "children": [],
+             "id": "e25"
+            }
+           ],
+           "id": "e24"
+          },
+          {
+           "type": "column",
+           "props": {
+            "col_width": {
+             "@base": "50%",
+             "@tablet_portrait": "100%"
+            },
+            "gap": "16px",
+            "justify": "center",
+            "_label": "Text"
+           },
+           "children": [
+            {
+             "type": "text",
+             "props": {
+              "text": "03",
+              "typography": {
+               "size": "15px",
+               "weight": "700",
+               "color": "var(--hw-color-primary)",
+               "letter_spacing": "0.08em"
+              }
+             },
+             "children": [],
+             "id": "e27"
+            },
+            {
+             "type": "heading",
+             "props": {
+              "text": "Build and fit",
+              "tag": "h3",
+              "text_wrap": "balance"
+             },
+             "children": [],
+             "id": "e28"
+            },
+            {
+             "type": "text",
+             "props": {
+              "text": "Our own crew builds and installs everything, usually within two weeks, and cleans up each day.",
+              "typography": {
+               "color": "var(--hw-color-muted)"
+              }
+             },
+             "children": [],
+             "id": "e29"
+            },
+            {
+             "type": "icon_list",
+             "props": {
+              "entries": [
+               {
+                "text": "Fixed start date"
+               },
+               {
+                "text": "Five-year workmanship guarantee"
+               }
+              ],
+              "gap": "10px",
+              "text_typography": {
+               "size": "16px"
+              }
+             },
+             "children": [],
+             "id": "e30"
+            }
+           ],
+           "id": "e26"
+          }
+         ],
+         "id": "e23"
+        }
+       ],
+       "id": "e6"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "features-grid-six",
+  "title": "Grid of six features",
+  "category": "Features",
+  "description": "Six feature cards in a three-column grid on a dark background.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": {
+       "@base": "56px",
+       "@phone_portrait": "40px"
+      },
+      "background": {
+       "type": "color",
+       "color": "var(--hw-color-dark)"
+      },
+      "_label": "Features"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "direction": {
+         "@base": "row",
+         "@phone_landscape": "column"
+        },
+        "align_items": {
+         "@base": "flex-end",
+         "@phone_landscape": "flex-start"
+        },
+        "gap": "24px",
+        "wrap": "wrap",
+        "justify": "space-between",
+        "width": "100%",
+        "_label": "Heading row"
+       },
+       "children": [
+        {
+         "type": "div",
+         "props": {
+          "gap": "16px",
+          "max_width": "620px",
+          "_label": "Heading"
+         },
+         "children": [
+          {
+           "type": "text",
+           "props": {
+            "text": "Features",
+            "_classes": [
+             "hw-text-eyebrow"
+            ],
+            "typography": {
+             "color": "var(--hw-color-accent)"
+            },
+            "_label": "Eyebrow"
+           },
+           "children": [],
+           "id": "e4"
+          },
+          {
+           "type": "heading",
+           "props": {
+            "text": "Built for teams that work on the road",
+            "tag": "h2",
+            "text_wrap": "balance",
+            "typography": {
+             "color": "var(--hw-color-light)"
+            }
+           },
+           "children": [],
+           "id": "e5"
+          }
+         ],
+         "id": "e3"
+        },
+        {
+         "type": "button",
+         "props": {
+          "text": "All features",
+          "link": {
+           "type": "url",
+           "url": "#"
+          },
+          "style": "custom",
+          "icon": {
+           "name": "lucide:arrow-right",
+           "svg": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>",
+           "kind": "stroke"
+          },
+          "button_background": {
+           "type": "color",
+           "color": "transparent"
+          },
+          "button_background:hover": {
+           "type": "color",
+           "color": "color-mix(in srgb, var(--hw-color-light) 12%, transparent)"
+          },
+          "text_color": "var(--hw-color-light)",
+          "text_color:hover": "var(--hw-color-light)",
+          "button_border": {
+           "top": "1.5px",
+           "right": "1.5px",
+           "bottom": "1.5px",
+           "left": "1.5px",
+           "style": "solid",
+           "color": "color-mix(in srgb, var(--hw-color-light) 55%, transparent)"
+          }
+         },
+         "children": [],
+         "id": "e6"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "div",
+       "props": {
+        "display": "grid",
+        "grid_columns": {
+         "@base": 3,
+         "@tablet_portrait": 2,
+         "@phone_landscape": 1
+        },
+        "grid_column_gap": "20px",
+        "grid_row_gap": "20px",
+        "grid_align": "stretch",
+        "width": "100%"
+       },
+       "children": [
+        {
+         "type": "icon_box",
+         "props": {
+          "icon": {
+           "name": "lucide:smartphone",
+           "svg": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>",
+           "kind": "stroke"
+          },
+          "title": "Works on any phone",
+          "text": "Field staff see their day, take photos and collect signatures from the browser on their phone.",
+          "icon_style": "filled",
+          "icon_color": "var(--hw-color-accent)",
+          "icon_accent": "color-mix(in srgb, var(--hw-color-light) 14%, transparent)",
+          "title_typography": {
+           "size": "20px",
+           "line_height": "1.3",
+           "color": "var(--hw-color-light)"
+          },
+          "text_typography": {
+           "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+           "size": "16px"
+          },
+          "padding": {
+           "top": "28px",
+           "right": "28px",
+           "bottom": "28px",
+           "left": "28px"
+          },
+          "radius": {
+           "tl": "16px",
+           "tr": "16px",
+           "br": "16px",
+           "bl": "16px"
+          },
+          "background": {
+           "type": "color",
+           "color": "color-mix(in srgb, var(--hw-color-light) 5%, transparent)"
+          },
+          "border": {
+           "top": "1px",
+           "right": "1px",
+           "bottom": "1px",
+           "left": "1px",
+           "style": "solid",
+           "color": "color-mix(in srgb, var(--hw-color-light) 10%, transparent)"
+          }
+         },
+         "children": [],
+         "id": "e8"
+        },
+        {
+         "type": "icon_box",
+         "props": {
+          "icon": {
+           "name": "lucide:wifi-off",
+           "svg": "<path d=\"M12 20h.01\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/><path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\"/><path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\"/><path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\"/><path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\"/><path d=\"m2 2 20 20\"/>",
+           "kind": "stroke"
+          },
+          "title": "Offline first",
+          "text": "Jobs and notes save on the device and sync once there is a signal again.",
+          "icon_style": "filled",
+          "icon_color": "var(--hw-color-accent)",
+          "icon_accent": "color-mix(in srgb, var(--hw-color-light) 14%, transparent)",
+          "title_typography": {
+           "size": "20px",
+           "line_height": "1.3",
+           "color": "var(--hw-color-light)"
+          },
+          "text_typography": {
+           "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+           "size": "16px"
+          },
+          "padding": {
+           "top": "28px",
+           "right": "28px",
+           "bottom": "28px",
+           "left": "28px"
+          },
+          "radius": {
+           "tl": "16px",
+           "tr": "16px",
+           "br": "16px",
+           "bl": "16px"
+          },
+          "background": {
+           "type": "color",
+           "color": "color-mix(in srgb, var(--hw-color-light) 5%, transparent)"
+          },
+          "border": {
+           "top": "1px",
+           "right": "1px",
+           "bottom": "1px",
+           "left": "1px",
+           "style": "solid",
+           "color": "color-mix(in srgb, var(--hw-color-light) 10%, transparent)"
+          }
+         },
+         "children": [],
+         "id": "e9"
+        },
+        {
+         "type": "icon_box",
+         "props": {
+          "icon": {
+           "name": "lucide:map",
+           "svg": "<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/>",
+           "kind": "stroke"
+          },
+          "title": "Route planning",
+          "text": "Visits are ordered by distance, with travel time added to each booking.",
+          "icon_style": "filled",
+          "icon_color": "var(--hw-color-accent)",
+          "icon_accent": "color-mix(in srgb, var(--hw-color-light) 14%, transparent)",
+          "title_typography": {
+           "size": "20px",
+           "line_height": "1.3",
+           "color": "var(--hw-color-light)"
+          },
+          "text_typography": {
+           "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+           "size": "16px"
+          },
+          "padding": {
+           "top": "28px",
+           "right": "28px",
+           "bottom": "28px",
+           "left": "28px"
+          },
+          "radius": {
+           "tl": "16px",
+           "tr": "16px",
+           "br": "16px",
+           "bl": "16px"
+          },
+          "background": {
+           "type": "color",
+           "color": "color-mix(in srgb, var(--hw-color-light) 5%, transparent)"
+          },
+          "border": {
+           "top": "1px",
+           "right": "1px",
+           "bottom": "1px",
+           "left": "1px",
+           "style": "solid",
+           "color": "color-mix(in srgb, var(--hw-color-light) 10%, transparent)"
+          }
+         },
+         "children": [],
+         "id": "e10"
+        },
+        {
+         "type": "icon_box",
+         "props": {
+          "icon": {
+           "name": "lucide:file-text",
+           "svg": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>",
+           "kind": "stroke"
+          },
+          "title": "Job sheets",
+          "text": "Checklists and forms for each type of job, filled in on site and sent to the office.",
+          "icon_style": "filled",
+          "icon_color": "var(--hw-color-accent)",
+          "icon_accent": "color-mix(in srgb, var(--hw-color-light) 14%, transparent)",
+          "title_typography": {
+           "size": "20px",
+           "line_height": "1.3",
+           "color": "var(--hw-color-light)"
+          },
+          "text_typography": {
+           "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+           "size": "16px"
+          },
+          "padding": {
+           "top": "28px",
+           "right": "28px",
+           "bottom": "28px",
+           "left": "28px"
+          },
+          "radius": {
+           "tl": "16px",
+           "tr": "16px",
+           "br": "16px",
+           "bl": "16px"
+          },
+          "background": {
+           "type": "color",
+           "color": "color-mix(in srgb, var(--hw-color-light) 5%, transparent)"
+          },
+          "border": {
+           "top": "1px",
+           "right": "1px",
+           "bottom": "1px",
+           "left": "1px",
+           "style": "solid",
+           "color": "color-mix(in srgb, var(--hw-color-light) 10%, transparent)"
+          }
+         },
+         "children": [],
+         "id": "e11"
+        },
+        {
+         "type": "icon_box",
+         "props": {
+          "icon": {
+           "name": "lucide:bell",
+           "svg": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>",
+           "kind": "stroke"
+          },
+          "title": "Client updates",
+          "text": "Clients get a text when the technician is on the way, with an arrival window.",
+          "icon_style": "filled",
+          "icon_color": "var(--hw-color-accent)",
+          "icon_accent": "color-mix(in srgb, var(--hw-color-light) 14%, transparent)",
+          "title_typography": {
+           "size": "20px",
+           "line_height": "1.3",
+           "color": "var(--hw-color-light)"
+          },
+          "text_typography": {
+           "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+           "size": "16px"
+          },
+          "padding": {
+           "top": "28px",
+           "right": "28px",
+           "bottom": "28px",
+           "left": "28px"
+          },
+          "radius": {
+           "tl": "16px",
+           "tr": "16px",
+           "br": "16px",
+           "bl": "16px"
+          },
+          "background": {
+           "type": "color",
+           "color": "color-mix(in srgb, var(--hw-color-light) 5%, transparent)"
+          },
+          "border": {
+           "top": "1px",
+           "right": "1px",
+           "bottom": "1px",
+           "left": "1px",
+           "style": "solid",
+           "color": "color-mix(in srgb, var(--hw-color-light) 10%, transparent)"
+          }
+         },
+         "children": [],
+         "id": "e12"
+        },
+        {
+         "type": "icon_box",
+         "props": {
+          "icon": {
+           "name": "lucide:chart-column",
+           "svg": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>",
+           "kind": "stroke"
+          },
+          "title": "Daily reports",
+          "text": "See jobs done, hours worked and materials used, by person and by week.",
+          "icon_style": "filled",
+          "icon_color": "var(--hw-color-accent)",
+          "icon_accent": "color-mix(in srgb, var(--hw-color-light) 14%, transparent)",
+          "title_typography": {
+           "size": "20px",
+           "line_height": "1.3",
+           "color": "var(--hw-color-light)"
+          },
+          "text_typography": {
+           "color": "color-mix(in srgb, var(--hw-color-light) 72%, transparent)",
+           "size": "16px"
+          },
+          "padding": {
+           "top": "28px",
+           "right": "28px",
+           "bottom": "28px",
+           "left": "28px"
+          },
+          "radius": {
+           "tl": "16px",
+           "tr": "16px",
+           "br": "16px",
+           "bl": "16px"
+          },
+          "background": {
+           "type": "color",
+           "color": "color-mix(in srgb, var(--hw-color-light) 5%, transparent)"
+          },
+          "border": {
+           "top": "1px",
+           "right": "1px",
+           "bottom": "1px",
+           "left": "1px",
+           "style": "solid",
+           "color": "color-mix(in srgb, var(--hw-color-light) 10%, transparent)"
+          }
+         },
+         "children": [],
+         "id": "e13"
+        }
+       ],
+       "id": "e7"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "features-tabs",
+  "title": "Feature tabs",
+  "category": "Features",
+  "description": "Pill-shaped tabs that switch between three features, each with text and an image.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": {
+       "@base": "48px",
+       "@phone_portrait": "32px"
+      },
+      "background": {
+       "type": "color",
+       "color": "var(--hw-color-alternate)"
+      },
+      "_label": "Features"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "gap": "16px",
+        "max_width": "720px",
+        "align_items": "center",
+        "text_align": "center",
+        "align_self": "center",
+        "_label": "Heading"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": "One app, three jobs",
+          "_classes": [
+           "hw-text-eyebrow"
+          ],
+          "_label": "Eyebrow"
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "heading",
+         "props": {
+          "text": "Run the front desk, the stockroom and the books",
+          "tag": "h2",
+          "text_wrap": "balance"
+         },
+         "children": [],
+         "id": "e4"
+        },
+        {
+         "type": "text",
+         "props": {
+          "text": "Switch between the parts of the app below to see what each one does.",
+          "_classes": [
+           "hw-text-lead"
+          ],
+          "typography": {
+           "color": "var(--hw-color-muted)"
+          }
+         },
+         "children": [],
+         "id": "e5"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "tabs",
+       "props": {
+        "tab_align": {
+         "@base": "center",
+         "@phone_landscape": "stretch"
+        },
+        "tab_spacing": "8px",
+        "tab_radius": {
+         "tl": "999px",
+         "tr": "999px",
+         "br": "999px",
+         "bl": "999px"
+        },
+        "tab_border": {
+         "bottom": "0"
+        },
+        "nav_border": {
+         "bottom": "0"
+        },
+        "tab_background": {
+         "type": "color",
+         "color": "var(--hw-color-background)"
+        },
+        "active_background": {
+         "type": "color",
+         "color": "var(--hw-color-primary)"
+        },
+        "active_color": "#ffffff",
+        "tab_color": "var(--hw-color-heading)",
+        "tab_padding": {
+         "top": "12px",
+         "right": "22px",
+         "bottom": "12px",
+         "left": "22px"
+        },
+        "panel_spacing": "32px"
+       },
+       "children": [
+        {
+         "type": "tab",
+         "props": {
+          "title": "Front desk",
+          "icon": {
+           "name": "lucide:store",
+           "svg": "<path d=\"m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/><path d=\"M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4\"/><path d=\"M2 7h20\"/><path d=\"M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7\"/>",
+           "kind": "stroke"
+          }
+         },
+         "children": [
+          {
+           "type": "columns",
+           "props": {
+            "align_items": "center",
+            "gap": {
+             "@base": "64px",
+             "@tablet_landscape": "40px"
+            },
+            "padding": {
+             "@base": {
+              "top": "40px",
+              "right": "40px",
+              "bottom": "40px",
+              "left": "40px"
+             },
+             "@phone_portrait": {
+              "top": "24px",
+              "right": "20px",
+              "bottom": "24px",
+              "left": "20px"
+             }
+            },
+            "background": {
+             "type": "color",
+             "color": "var(--hw-color-background)"
+            },
+            "radius": {
+             "tl": "24px",
+             "tr": "24px",
+             "br": "24px",
+             "bl": "24px"
+            },
+            "border": {
+             "top": "1px",
+             "right": "1px",
+             "bottom": "1px",
+             "left": "1px",
+             "style": "solid",
+             "color": "var(--hw-color-border)"
+            }
+           },
+           "children": [
+            {
+             "type": "column",
+             "props": {
+              "col_width": {
+               "@base": "50%",
+               "@tablet_portrait": "100%"
+              },
+              "gap": "18px",
+              "justify": "center",
+              "_label": "Text"
+             },
+             "children": [
+              {
+               "type": "heading",
+               "props": {
+                "text": "Check people in without a queue",
+                "tag": "h3",
+                "text_wrap": "balance"
+               },
+               "children": [],
+               "id": "e10"
+              },
+              {
+               "type": "text",
+               "props": {
+                "text": "Guests check in from their phone or at a tablet by the door. Staff see who has arrived and who is running late.",
+                "typography": {
+                 "color": "var(--hw-color-muted)"
+                }
+               },
+               "children": [],
+               "id": "e11"
+              },
+              {
+               "type": "icon_list",
+               "props": {
+                "entries": [
+                 {
+                  "text": "Self check-in by QR code"
+                 },
+                 {
+                  "text": "Waiting list with text alerts"
+                 },
+                 {
+                  "text": "Daily guest list to print"
+                 }
+                ],
+                "gap": "12px"
+               },
+               "children": [],
+               "id": "e12"
+              },
+              {
+               "type": "button",
+               "props": {
+                "text": "Learn more",
+                "link": {
+                 "type": "url",
+                 "url": "#"
+                },
+                "style": "text",
+                "icon": {
+                 "name": "lucide:arrow-right",
+                 "svg": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>",
+                 "kind": "stroke"
+                }
+               },
+               "children": [],
+               "id": "e13"
+              }
+             ],
+             "id": "e9"
+            },
+            {
+             "type": "column",
+             "props": {
+              "col_width": {
+               "@base": "50%",
+               "@tablet_portrait": "100%"
+              },
+              "_label": "Image"
+             },
+             "children": [
+              {
+               "type": "image",
+               "props": {
+                "image": {
+                 "url": "",
+                 "alt": ""
+                },
+                "width": "100%",
+                "aspect_ratio": "4 / 3",
+                "img_width": "100%",
+                "img_height": "100%",
+                "fit": "cover",
+                "background": {
+                 "type": "gradient",
+                 "gradient": "linear-gradient(135deg, color-mix(in srgb, var(--hw-color-primary) 22%, var(--hw-color-alternate)) 0%, var(--hw-color-alternate) 100%)"
+                },
+                "overflow": "hidden",
+                "radius": {
+                 "tl": "20px",
+                 "tr": "20px",
+                 "br": "20px",
+                 "bl": "20px"
+                },
+                "_label": "Image"
+               },
+               "children": [],
+               "id": "e15"
+              }
+             ],
+             "id": "e14"
+            }
+           ],
+           "id": "e8"
+          }
+         ],
+         "id": "e7"
+        },
+        {
+         "type": "tab",
+         "props": {
+          "title": "Stock",
+          "icon": {
+           "name": "lucide:package",
+           "svg": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><path d=\"m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7\"/><path d=\"m7.5 4.27 9 5.15\"/>",
+           "kind": "stroke"
+          }
+         },
+         "children": [
+          {
+           "type": "columns",
+           "props": {
+            "align_items": "center",
+            "gap": {
+             "@base": "64px",
+             "@tablet_landscape": "40px"
+            },
+            "padding": {
+             "@base": {
+              "top": "40px",
+              "right": "40px",
+              "bottom": "40px",
+              "left": "40px"
+             },
+             "@phone_portrait": {
+              "top": "24px",
+              "right": "20px",
+              "bottom": "24px",
+              "left": "20px"
+             }
+            },
+            "background": {
+             "type": "color",
+             "color": "var(--hw-color-background)"
+            },
+            "radius": {
+             "tl": "24px",
+             "tr": "24px",
+             "br": "24px",
+             "bl": "24px"
+            },
+            "border": {
+             "top": "1px",
+             "right": "1px",
+             "bottom": "1px",
+             "left": "1px",
+             "style": "solid",
+             "color": "var(--hw-color-border)"
+            }
+           },
+           "children": [
+            {
+             "type": "column",
+             "props": {
+              "col_width": {
+               "@base": "50%",
+               "@tablet_portrait": "100%"
+              },
+              "gap": "18px",
+              "justify": "center",
+              "_label": "Text"
+             },
+             "children": [
+              {
+               "type": "heading",
+               "props": {
+                "text": "Know what is on the shelf",
+                "tag": "h3",
+                "text_wrap": "balance"
+               },
+               "children": [],
+               "id": "e19"
+              },
+              {
+               "type": "text",
+               "props": {
+                "text": "Counts update with every sale and delivery, and you get a list of items to reorder each Monday.",
+                "typography": {
+                 "color": "var(--hw-color-muted)"
+                }
+               },
+               "children": [],
+               "id": "e20"
+              },
+              {
+               "type": "icon_list",
+               "props": {
+                "entries": [
+                 {
+                  "text": "Barcode scanning with any phone"
+                 },
+                 {
+                  "text": "Low-stock alerts"
+                 },
+                 {
+                  "text": "Supplier price history"
+                 }
+                ],
+                "gap": "12px"
+               },
+               "children": [],
+               "id": "e21"
+              },
+              {
+               "type": "button",
+               "props": {
+                "text": "Learn more",
+                "link": {
+                 "type": "url",
+                 "url": "#"
+                },
+                "style": "text",
+                "icon": {
+                 "name": "lucide:arrow-right",
+                 "svg": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>",
+                 "kind": "stroke"
+                }
+               },
+               "children": [],
+               "id": "e22"
+              }
+             ],
+             "id": "e18"
+            },
+            {
+             "type": "column",
+             "props": {
+              "col_width": {
+               "@base": "50%",
+               "@tablet_portrait": "100%"
+              },
+              "_label": "Image"
+             },
+             "children": [
+              {
+               "type": "image",
+               "props": {
+                "image": {
+                 "url": "",
+                 "alt": ""
+                },
+                "width": "100%",
+                "aspect_ratio": "4 / 3",
+                "img_width": "100%",
+                "img_height": "100%",
+                "fit": "cover",
+                "background": {
+                 "type": "gradient",
+                 "gradient": "linear-gradient(135deg, color-mix(in srgb, var(--hw-color-primary) 22%, var(--hw-color-alternate)) 0%, var(--hw-color-alternate) 100%)"
+                },
+                "overflow": "hidden",
+                "radius": {
+                 "tl": "20px",
+                 "tr": "20px",
+                 "br": "20px",
+                 "bl": "20px"
+                },
+                "_label": "Image"
+               },
+               "children": [],
+               "id": "e24"
+              }
+             ],
+             "id": "e23"
+            }
+           ],
+           "id": "e17"
+          }
+         ],
+         "id": "e16"
+        },
+        {
+         "type": "tab",
+         "props": {
+          "title": "Accounts",
+          "icon": {
+           "name": "lucide:wallet",
+           "svg": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>",
+           "kind": "stroke"
+          }
+         },
+         "children": [
+          {
+           "type": "columns",
+           "props": {
+            "align_items": "center",
+            "gap": {
+             "@base": "64px",
+             "@tablet_landscape": "40px"
+            },
+            "padding": {
+             "@base": {
+              "top": "40px",
+              "right": "40px",
+              "bottom": "40px",
+              "left": "40px"
+             },
+             "@phone_portrait": {
+              "top": "24px",
+              "right": "20px",
+              "bottom": "24px",
+              "left": "20px"
+             }
+            },
+            "background": {
+             "type": "color",
+             "color": "var(--hw-color-background)"
+            },
+            "radius": {
+             "tl": "24px",
+             "tr": "24px",
+             "br": "24px",
+             "bl": "24px"
+            },
+            "border": {
+             "top": "1px",
+             "right": "1px",
+             "bottom": "1px",
+             "left": "1px",
+             "style": "solid",
+             "color": "var(--hw-color-border)"
+            }
+           },
+           "children": [
+            {
+             "type": "column",
+             "props": {
+              "col_width": {
+               "@base": "50%",
+               "@tablet_portrait": "100%"
+              },
+              "gap": "18px",
+              "justify": "center",
+              "_label": "Text"
+             },
+             "children": [
+              {
+               "type": "heading",
+               "props": {
+                "text": "Close the month in an hour",
+                "tag": "h3",
+                "text_wrap": "balance"
+               },
+               "children": [],
+               "id": "e28"
+              },
+              {
+               "type": "text",
+               "props": {
+                "text": "Sales, refunds and fees are matched to your bank feed, ready for your accountant.",
+                "typography": {
+                 "color": "var(--hw-color-muted)"
+                }
+               },
+               "children": [],
+               "id": "e29"
+              },
+              {
+               "type": "icon_list",
+               "props": {
+                "entries": [
+                 {
+                  "text": "Bank feeds from 300 banks"
+                 },
+                 {
+                  "text": "Sales tax summaries"
+                 },
+                 {
+                  "text": "Export to common accounting tools"
+                 }
+                ],
+                "gap": "12px"
+               },
+               "children": [],
+               "id": "e30"
+              },
+              {
+               "type": "button",
+               "props": {
+                "text": "Learn more",
+                "link": {
+                 "type": "url",
+                 "url": "#"
+                },
+                "style": "text",
+                "icon": {
+                 "name": "lucide:arrow-right",
+                 "svg": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>",
+                 "kind": "stroke"
+                }
+               },
+               "children": [],
+               "id": "e31"
+              }
+             ],
+             "id": "e27"
+            },
+            {
+             "type": "column",
+             "props": {
+              "col_width": {
+               "@base": "50%",
+               "@tablet_portrait": "100%"
+              },
+              "_label": "Image"
+             },
+             "children": [
+              {
+               "type": "image",
+               "props": {
+                "image": {
+                 "url": "",
+                 "alt": ""
+                },
+                "width": "100%",
+                "aspect_ratio": "4 / 3",
+                "img_width": "100%",
+                "img_height": "100%",
+                "fit": "cover",
+                "background": {
+                 "type": "gradient",
+                 "gradient": "linear-gradient(135deg, color-mix(in srgb, var(--hw-color-primary) 22%, var(--hw-color-alternate)) 0%, var(--hw-color-alternate) 100%)"
+                },
+                "overflow": "hidden",
+                "radius": {
+                 "tl": "20px",
+                 "tr": "20px",
+                 "br": "20px",
+                 "bl": "20px"
+                },
+                "_label": "Image"
+               },
+               "children": [],
+               "id": "e33"
+              }
+             ],
+             "id": "e32"
+            }
+           ],
+           "id": "e26"
+          }
+         ],
+         "id": "e25"
+        }
+       ],
+       "id": "e6"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ },
+ {
+  "id": "features-steps",
+  "title": "Numbered steps",
+  "category": "Features",
+  "description": "Four numbered steps in a row, joined by a line; stacked on phones.",
+  "tree": {
+   "type": "root",
+   "props": {},
+   "children": [
+    {
+     "type": "section",
+     "props": {
+      "gap": {
+       "@base": "56px",
+       "@phone_portrait": "40px"
+      },
+      "_label": "Steps"
+     },
+     "children": [
+      {
+       "type": "div",
+       "props": {
+        "gap": "16px",
+        "max_width": "720px",
+        "align_items": "center",
+        "text_align": "center",
+        "align_self": "center",
+        "_label": "Heading"
+       },
+       "children": [
+        {
+         "type": "text",
+         "props": {
+          "text": "Getting started",
+          "_classes": [
+           "hw-text-eyebrow"
+          ],
+          "_label": "Eyebrow"
+         },
+         "children": [],
+         "id": "e3"
+        },
+        {
+         "type": "heading",
+         "props": {
+          "text": "Up and running in four steps",
+          "tag": "h2",
+          "text_wrap": "balance"
+         },
+         "children": [],
+         "id": "e4"
+        },
+        {
+         "type": "text",
+         "props": {
+          "text": "Most teams finish setup on their first day. We help with every step if you want us to.",
+          "_classes": [
+           "hw-text-lead"
+          ],
+          "typography": {
+           "color": "var(--hw-color-muted)"
+          }
+         },
+         "children": [],
+         "id": "e5"
+        }
+       ],
+       "id": "e2"
+      },
+      {
+       "type": "steps",
+       "props": {
+        "layout": "horizontal",
+        "steps": [
+         {
+          "title": "Create your account",
+          "text": "Sign up with your work email and name your workspace."
+         },
+         {
+          "title": "Import your clients",
+          "text": "Upload a spreadsheet or connect your current system."
+         },
+         {
+          "title": "Invite your team",
+          "text": "Add staff and choose what each person can see and change."
+         },
+         {
+          "title": "Go live",
+          "text": "Share your booking link and take your first appointment."
+         }
+        ],
+        "marker_size": "52px",
+        "marker_background": "color-mix(in srgb, var(--hw-color-primary) 14%, var(--hw-color-background))",
+        "marker_color": "var(--hw-color-primary)",
+        "marker_typography": {
+         "size": "18px",
+         "weight": "800",
+         "line_height": "1"
+        },
+        "step_gap": "32px",
+        "line_color": "var(--hw-color-border)"
+       },
+       "children": [],
+       "id": "e6"
+      },
+      {
+       "type": "div",
+       "props": {
+        "direction": "row",
+        "gap": "20px",
+        "wrap": "wrap",
+        "align_items": "center",
+        "justify": "center",
+        "_label": "Buttons"
+       },
+       "children": [
+        {
+         "type": "button",
+         "props": {
+          "text": "Start setup",
+          "link": {
+           "type": "url",
+           "url": "#"
+          }
+         },
+         "children": [],
+         "id": "e8"
+        },
+        {
+         "type": "button",
+         "props": {
+          "text": "Book a guided setup",
+          "link": {
+           "type": "url",
+           "url": "#"
+          },
+          "style": "text",
+          "icon": {
+           "name": "lucide:arrow-right",
+           "svg": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>",
+           "kind": "stroke"
+          }
+         },
+         "children": [],
+         "id": "e9"
+        }
+       ],
+       "id": "e7"
+      }
+     ],
+     "id": "e1"
+    }
+   ],
+   "id": "root"
+  }
+ }
+]

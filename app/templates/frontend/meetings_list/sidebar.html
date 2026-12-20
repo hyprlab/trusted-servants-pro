@@ -152,27 +152,7 @@
           </div>
         </aside>
         <div class="fe-mlist-main">
-          <div class="fe-faq-list" data-faq-list>
-            {% for q in _pt['items'] %}
-            <div class="fe-faq-item fe-card-primary" data-faq-item>
-              <button type="button" class="fe-faq-summary"
-                      data-faq-toggle aria-expanded="false">
-                {% if q.icon %}
-                <span class="fe-faq-summary-icon"
-                      {% if q.icon_size %}style="--icon-size: {{ q.icon_size }}px;"{% endif %}
-                      aria-hidden="true">
-                  {{ icon(q.icon) }}
-                </span>
-                {% endif %}
-                <span class="fe-faq-summary-q">{{ q.question | safe_html }}</span>
-                <span class="fe-faq-summary-chevron" aria-hidden="true">{{ icon('chevron-down') }}</span>
-              </button>
-              <div class="fe-faq-body">
-                <div class="fe-faq-body-inner">{{ q.answer | markdown_block }}</div>
-              </div>
-            </div>
-            {% endfor %}
-          </div>
+          {% include "frontend/meetings_list/_protips_list.html" %}
         </div>
       </div>
     </section>

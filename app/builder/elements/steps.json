@@ -1,0 +1,189 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "steps",
+      "label": "Steps",
+      "type": "repeater",
+      "layout": "vertical",
+      "item_label": "{title}",
+      "default_title": "Step",
+      "button_name": "Add Step",
+      "fields": [
+       {"key": "title", "label": "Title", "type": "text", "layout": "vertical", "dynamic": "string"},
+       {"key": "text", "label": "Text", "type": "text", "layout": "vertical", "multiline": true, "dynamic": "string"},
+       {"key": "icon", "label": "Icon", "type": "icon", "layout": "vertical"}
+      ]
+     },
+     {
+      "key": "icon",
+      "label": "Default Icon",
+      "type": "icon",
+      "layout": "vertical",
+      "if": {"path": "design.marker.type", "op": "equals", "value": "icon"}
+     },
+     {
+      "key": "title_tag",
+      "label": "Title Tag",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {"value": "h1", "label": "h1"}, {"value": "h2", "label": "h2"}, {"value": "h3", "label": "h3"},
+       {"value": "h4", "label": "h4"}, {"value": "h5", "label": "h5"}, {"value": "h6", "label": "h6"},
+       {"value": "p", "label": "p"}, {"value": "div", "label": "div"}
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "layout",
+    "label": "Layout",
+    "type": "section",
+    "children": [
+     {"key": "width", "label": "Width", "type": "unit", "layout": "inline", "responsive": true},
+     {
+      "key": "stack",
+      "label": "Stack",
+      "type": "buttonbar",
+      "layout": "inline",
+      "options": [{"value": "vertical", "label": "Vertical"}, {"value": "horizontal", "label": "Horizontal"}]
+     },
+     {
+      "key": "stack_vertical_at",
+      "label": "Stack Vertical At",
+      "type": "breakpoint",
+      "layout": "inline",
+      "if": {"path": "design.layout.stack", "op": "equals", "value": "horizontal"}
+     },
+     {
+      "key": "space_between",
+      "label": "Space Between",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 120,
+      "units": ["px", "em", "rem"]
+     }
+    ]
+   },
+   {
+    "key": "marker",
+    "label": "Marker",
+    "type": "section",
+    "children": [
+     {
+      "key": "type",
+      "label": "Type",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "options": [{"value": "number", "label": "Number"}, {"value": "icon", "label": "Icon"}, {"value": "dot", "label": "Dot"}]
+     },
+     {"key": "size", "label": "Size", "type": "unit", "layout": "inline", "responsive": true, "min": 4, "max": 120, "units": ["px", "em", "rem"]},
+     {
+      "key": "icon_size",
+      "label": "Icon Size",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 6,
+      "max": 80,
+      "units": ["px", "em"],
+      "if": {"path": "design.marker.type", "op": "equals", "value": "icon"}
+     },
+     {"key": "background", "label": "Background", "type": "color", "layout": "inline", "gradient": true, "hover": true},
+     {
+      "key": "color",
+      "label": "Color",
+      "type": "color",
+      "layout": "inline",
+      "hover": true,
+      "if": {"path": "design.marker.type", "op": "not_equals", "value": "dot"}
+     },
+     {"key": "borders", "label": "Borders", "type": "section", "ui": "popout", "preset": "borders"},
+     {
+      "key": "typography",
+      "label": "Typography",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography",
+      "if": [[{"path": "design.marker.type", "op": "equals", "value": "number"}], [{"path": "design.marker.type", "op": "unset"}]]
+     },
+     {"key": "space_after", "label": "Space After", "type": "unit", "layout": "inline", "responsive": true, "min": 0, "max": 80, "units": ["px", "em", "rem"]}
+    ]
+   },
+   {
+    "key": "line",
+    "label": "Line",
+    "type": "section",
+    "children": [
+     {"key": "color", "label": "Color", "type": "color", "layout": "inline"},
+     {"key": "width", "label": "Width", "type": "unit", "layout": "inline", "min": 0, "max": 20, "units": ["px"]},
+     {
+      "key": "style",
+      "label": "Style",
+      "type": "select",
+      "layout": "inline",
+      "options": [{"value": "solid", "label": "Solid"}, {"value": "dashed", "label": "Dashed"}, {"value": "dotted", "label": "Dotted"}]
+     }
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "children": [
+     {"key": "title", "label": "Title", "type": "section", "ui": "popout", "preset": "typography_with_effects"},
+     {"key": "text", "label": "Text", "type": "section", "ui": "popout", "preset": "typography_with_effects"}
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {"key": "below_title", "label": "Below Title", "type": "unit", "layout": "inline", "responsive": true},
+     {"key": "container", "label": "Container", "type": "section", "ui": "popout", "preset": "spacing_margin_y"}
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "steps": [
+     {"title": "Tell us what you need", "text": "A short call to understand your business and goals."},
+     {"title": "We draft the site", "text": "Pages, copy and images, ready for you to review."},
+     {"title": "You go live", "text": "We connect your domain and hand over the keys."}
+    ],
+    "icon": {"name": "lucide:check", "kind": "stroke", "svg": "<path d=\"M20 6 9 17l-5-5\"/>"},
+    "title_tag": "h3"
+   }
+  },
+  "design": {
+   "layout": {"stack": "vertical", "space_between": "32px"},
+   "marker": {
+    "type": "number",
+    "size": "44px",
+    "icon_size": "20px",
+    "background": "var(--hw-color-brand)",
+    "color": "#FFFFFF",
+    "borders": {"radius": {"all": "50%"}},
+    "typography": {"typography": {"size": "17px", "weight": "700", "line_height": "1"}},
+    "space_after": "20px"
+   },
+   "line": {"color": "#DDDDDD", "width": "2px", "style": "solid"},
+   "typography": {"title": {"typography": {"size": "19px", "line_height": "1.35"}}},
+   "spacing": {"below_title": "6px"}
+  }
+ }
+}

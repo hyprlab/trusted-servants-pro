@@ -1,0 +1,314 @@
+{
+ "controls": {
+  "content": [],
+  "design": [
+   {
+    "key": "background",
+    "label": "Background",
+    "type": "section",
+    "ui": "popout",
+    "preset": "background"
+   },
+   {
+    "key": "layout",
+    "label": "Layout",
+    "type": "section",
+    "if": [
+     [
+      {
+       "path": "design.layout",
+       "op": "set"
+      }
+     ]
+    ],
+    "children": [
+     {
+      "key": "advanced",
+      "label": "Advanced",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "flex_direction",
+        "label": "Flex Direction",
+        "type": "select",
+        "layout": "inline",
+        "responsive": true,
+        "options": [
+         {
+          "value": "column",
+          "label": "column"
+         },
+         {
+          "value": "row",
+          "label": "row"
+         },
+         {
+          "value": null,
+          "label": "column-reverse"
+         },
+         {
+          "value": "row-reverse",
+          "label": "row-reverse"
+         }
+        ]
+       },
+       {
+        "key": "align_items",
+        "label": "Align Items",
+        "type": "select",
+        "layout": "inline",
+        "responsive": true,
+        "if": {
+         "path": "design.layout.advanced.flex_direction",
+         "op": "set"
+        },
+        "options": [
+         {
+          "value": "flex-start",
+          "label": "flex-start"
+         },
+         {
+          "value": "center",
+          "label": "center"
+         },
+         {
+          "value": "flex-end",
+          "label": "flex-end"
+         },
+         {
+          "value": "stretch",
+          "label": "stretch"
+         },
+         {
+          "value": "baseline",
+          "label": "baseline"
+         }
+        ]
+       },
+       {
+        "key": "justify_content",
+        "label": "Justify Content",
+        "type": "select",
+        "layout": "inline",
+        "responsive": true,
+        "if": {
+         "path": "design.layout.advanced.flex_direction",
+         "op": "set"
+        },
+        "options": [
+         {
+          "value": "flex-start",
+          "label": "flex-start"
+         },
+         {
+          "value": "center",
+          "label": "center"
+         },
+         {
+          "value": "flex-end",
+          "label": "flex-end"
+         },
+         {
+          "value": "space-between",
+          "label": "space-between"
+         },
+         {
+          "value": "space-around",
+          "label": "space-around"
+         },
+         {
+          "value": "space-evenly",
+          "label": "space-evenly"
+         }
+        ]
+       },
+       {
+        "key": "flex_wrap",
+        "label": "Flex Wrap",
+        "type": "select",
+        "layout": "inline",
+        "responsive": true,
+        "if": {
+         "path": "design.layout.advanced.flex_direction",
+         "op": "set"
+        },
+        "options": [
+         {
+          "value": "wrap",
+          "label": "wrap"
+         },
+         {
+          "value": "nowrap",
+          "label": "nowrap"
+         },
+         {
+          "value": "wrap-reverse",
+          "label": "wrap-reverse"
+         }
+        ]
+       },
+       {
+        "key": "align_content",
+        "label": "Align Content",
+        "type": "select",
+        "layout": "inline",
+        "responsive": true,
+        "if": {
+         "path": "design.layout.advanced.flex_direction",
+         "op": "set"
+        },
+        "options": [
+         {
+          "value": "flex-start",
+          "label": "flex-start"
+         },
+         {
+          "value": "center",
+          "label": "center"
+         },
+         {
+          "value": "flex-end",
+          "label": "flex-end"
+         },
+         {
+          "value": "space-around",
+          "label": "space-around"
+         },
+         {
+          "value": "stretch",
+          "label": "stretch"
+         },
+         {
+          "value": "space-evenly",
+          "label": "space-evenly"
+         }
+        ]
+       },
+       {
+        "key": "gap",
+        "label": "Gap",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true,
+        "if": {
+         "path": "design.layout.advanced.flex_direction",
+         "op": "set"
+        }
+       }
+      ]
+     },
+     {
+      "key": "align_children",
+      "label": "Align Children",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "responsive": true,
+      "if": {
+       "path": "design.layout.advanced.flex_direction",
+       "op": "unset"
+      },
+      "options": [
+       {
+        "value": "left",
+        "label": "Left"
+       },
+       {
+        "value": "center",
+        "label": "Center"
+       },
+       {
+        "value": "right",
+        "label": "Right"
+       }
+      ]
+     },
+     {
+      "key": "vertical_align_children",
+      "label": "Vertical Align Children",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "responsive": true,
+      "if": {
+       "path": "design.layout.advanced.flex_direction",
+       "op": "unset"
+      },
+      "options": [
+       {
+        "value": "top",
+        "label": "Top"
+       },
+       {
+        "value": "middle",
+        "label": "Middle"
+       },
+       {
+        "value": "bottom",
+        "label": "Bottom"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "layout_v2",
+    "label": "Layout",
+    "type": "section",
+    "ui": "popout",
+    "if": [
+     [
+      {
+       "path": "design.layout",
+       "op": "unset"
+      }
+     ]
+    ],
+    "preset": "LayoutV2"
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_padding_all"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "design": {
+   "background": {
+    "layers": {
+     "@base": [
+      {
+       "type": "gradient",
+       "gradient": {
+        "points": [
+         {
+          "red": 71,
+          "blue": 255,
+          "green": 188,
+          "alpha": 1,
+          "left": 0
+         },
+         {
+          "red": 255,
+          "blue": 255,
+          "green": 255,
+          "alpha": 1,
+          "left": 73
+         }
+        ],
+        "type": "linear",
+        "degree": 211,
+        "svgValue": "<linearGradient x1=\"0.8\" y1=\"0\" x2=\"0.2\" y2=\"1\" id=\"%%GRADIENTID%%\"><stop stop-opacity=\"1\" stop-color=\"#47bcff\" offset=\"0\"></stop><stop stop-opacity=\"1\" stop-color=\"#ffffff\" offset=\"0.73\"></stop></linearGradient>",
+        "value": "linear-gradient(211deg,rgba(71, 188, 255, 1) 0%,rgba(255, 255, 255, 1) 73%)"
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}

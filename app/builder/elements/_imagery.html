@@ -1,0 +1,42 @@
+{#- Media markup the media blocks share (Breakdance's media.twig): an image
+    from a media value, a video from a video value. Import with the
+    template's names: {% import "_imagery.html" as im with context %}. -#}
+
+{#- An image: ``media`` is {url, alt, width, height}; ``altText`` replaces
+    its alternative text when given; ``lazy`` adds loading="lazy". -#}
+{% macro image(media, altText, lazy, cls) %}
+{%- set src = img(media) -%}
+{%- if src -%}
+<img class="hw-image-object{{ (' ' ~ cls) if cls else '' }}" src="{{ src }}"{% if media.width and media.height %} width="{{ media.width }}" height="{{ media.height }}"{% endif %} alt="{{ altText if altText else alt(media) }}"{% if lazy %} loading="lazy"{% endif %}>
+{%- endif -%}
+{% endmacro %}
+
+{#- A video: a file plays in <video>, a YouTube or Vimeo address in an
+    embedded player. -#}
+{% macro video(v, lazy) %}
+{%- set url = (v.url if v and v.url else '')|trim -%}
+{%- set yt = '' -%}
+{%- if 'youtube.com/watch?v=' in url -%}{%- set yt = url.split('v=')[1].split('&')[0] -%}
+{%- elif 'youtu.be/' in url -%}{%- set yt = url.split('youtu.be/')[1].split('?')[0] -%}
+{%- elif 'youtube.com/embed/' in url -%}{%- set yt = url.split('embed/')[1].split('?')[0] -%}{%- endif -%}
+{%- set vm = url.split('vimeo.com/')[1].split('?')[0].split('/')[0] if 'vimeo.com/' in url and 'player.vimeo.com' not in url else '' -%}
+{%- if yt -%}
+<iframe src="https://www.youtube-nocookie.com/embed/{{ yt }}" title="{{ v.title or 'Video' }}"{% if lazy %} loading="lazy"{% endif %} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+{%- elif vm -%}
+<iframe src="https://player.vimeo.com/video/{{ vm }}" title="{{ v.title or 'Video' }}"{% if lazy %} loading="lazy"{% endif %} allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+{%- elif 'player.vimeo.com' in url -%}
+<iframe src="{{ url }}" title="{{ v.title or 'Video' }}"{% if lazy %} loading="lazy"{% endif %} allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+{%- elif url -%}
+<video src="{{ url }}" playsinline preload="metadata"></video>
+{%- endif -%}
+{% endmacro %}
+
+{#- The lightbox's address for a video value: the embed for YouTube and
+    Vimeo, the file otherwise. -#}
+{% macro videoHref(v) %}
+{%- set url = (v.url if v and v.url else '')|trim -%}
+{%- if 'youtube.com/watch?v=' in url -%}https://www.youtube-nocookie.com/embed/{{ url.split('v=')[1].split('&')[0] }}
+{%- elif 'youtu.be/' in url -%}https://www.youtube-nocookie.com/embed/{{ url.split('youtu.be/')[1].split('?')[0] }}
+{%- elif 'vimeo.com/' in url and 'player.vimeo.com' not in url -%}https://player.vimeo.com/video/{{ url.split('vimeo.com/')[1].split('?')[0].split('/')[0] }}
+{%- else -%}{{ url }}{%- endif -%}
+{% endmacro %}

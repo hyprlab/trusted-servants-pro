@@ -1,0 +1,1 @@
+{"type": "module", "private": true, "description": "Lets Node load the builder modules for tests/parity.mjs"}

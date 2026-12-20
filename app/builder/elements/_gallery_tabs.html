@@ -1,0 +1,26 @@
+{#- The Gallery's filter bar: Breakdance's tabs atom (atomV1TabsHtml), one
+    tab per gallery and an optional "All". Styled by _gallery_tabs.css.
+    {% import "_gallery_tabs.html" as gt with context %} -#}
+{% macro tabsHtml(id, tabs, design, allEnabled, allLabel) %}
+{%- set d = design or {} -%}
+{%- set orientation = 'vertical' if d.vertical else 'horizontal' -%}
+{%- set hasDropdown = d.responsive and d.responsive.show_as_dropdown -%}
+{%- if hasDropdown -%}
+<select aria-label="Filter" class="hw-gtabs__select js-tab-select">
+{%- if allEnabled %}<option value="all" data-value="all">{{ allLabel or 'All' }}</option>{% endif -%}
+{%- for item in tabs %}<option value="tab-{{ id }}-{{ loop.index }}" data-value="{{ loop.index }}">{{ item.title }}</option>{% endfor -%}
+</select>
+{%- endif -%}
+<div class="hw-gtabs__tabslist-container hw-gtabs__tabslist-container--{{ 'dropdown' if hasDropdown else 'scrollable' }} is-{{ orientation }}">
+<div class="hw-gtabs__tabslist hw-gtabs__tabslist--{{ d.style or 'default' }}" role="tablist" aria-label="Filter" aria-orientation="{{ orientation }}">
+{%- if allEnabled -%}
+<button type="button" role="tab" aria-selected="false" class="hw-gtabs__tab js-tab" id="tab-{{ id }}-all" data-value="all"><span class="hw-gtabs__tab-title">{{ allLabel or 'All' }}</span></button>
+{%- endif -%}
+{%- for item in tabs -%}
+<button type="button" role="tab" aria-selected="false" class="hw-gtabs__tab js-tab" id="tab-{{ id }}-{{ loop.index }}" data-value="{{ loop.index }}">
+{%- if item.icon and (item.icon.svg or item.icon.url) %}<span class="hw-gtabs__tab-icon">{{ icon(item.icon) }}</span>{% endif -%}
+<span class="hw-gtabs__tab-title">{{ item.title or 'New Tab' }}</span></button>
+{%- endfor -%}
+</div>
+</div>
+{% endmacro %}

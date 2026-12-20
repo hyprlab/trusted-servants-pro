@@ -3,7 +3,7 @@
    fresh on each open from main.notifications_list; clearing a single
    item or all items posts to the clear endpoints and updates the sidebar
    chip(s) live from the count the endpoint returns. Self-contained:
-   markup + JS here, styles in app.css. #}
+   markup + JS here, styles in admin/10-sidebar-login-modals.css. #}
 <div class="modal" id="notifications-modal" aria-hidden="true"
      data-notif-list-url="{{ url_for('main.notifications_list') }}"
      data-notif-clear-url="{{ url_for('main.notifications_clear') }}"

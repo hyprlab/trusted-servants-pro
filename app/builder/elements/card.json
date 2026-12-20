@@ -1,0 +1,160 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {"key": "image", "label": "Image", "type": "media", "layout": "vertical", "dynamic": "image_url"},
+     {
+      "key": "image_options", "label": "Image Options", "type": "section", "ui": "popout", "layout": "vertical",
+      "if": {"path": "content.content.image", "op": "set"},
+      "children": [
+       {"key": "size", "label": "Size", "type": "media_size", "layout": "vertical"},
+       {"key": "alt", "label": "Alt", "type": "text", "layout": "vertical"},
+       {"key": "lazy_load", "label": "Lazy Load", "type": "toggle", "layout": "inline"}
+      ]
+     },
+     {"key": "eyebrow", "label": "Eyebrow", "type": "text", "layout": "vertical", "dynamic": "string"},
+     {"key": "title", "label": "Title", "type": "text", "layout": "vertical", "dynamic": "string"},
+     {"key": "text", "label": "Text", "type": "richtext", "layout": "vertical", "dynamic": "string"},
+     {"key": "button", "label": "Button", "type": "section", "ui": "popout", "layout": "vertical",
+      "preset": "AtomV1ButtonContent"},
+     {"key": "link_whole_card", "label": "Link Whole Card", "type": "toggle", "layout": "inline"},
+     {
+      "key": "title_tag", "label": "Title Tag", "type": "select", "layout": "inline",
+      "options": [
+       {"value": "h1", "label": "H1"}, {"value": "h2", "label": "H2"}, {"value": "h3", "label": "H3"},
+       {"value": "h4", "label": "H4"}, {"value": "h5", "label": "H5"}, {"value": "h6", "label": "H6"}
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "container",
+    "label": "Container",
+    "type": "section",
+    "children": [
+     {
+      "key": "content_position", "label": "Content Position", "type": "buttonbar", "layout": "inline",
+      "responsive": true,
+      "options": [
+       {"value": "left", "label": "Left", "icon": "align-left"},
+       {"value": "center", "label": "Center", "icon": "align-center"},
+       {"value": "right", "label": "Right", "icon": "align-right"}
+      ]
+     },
+     {
+      "key": "vertical_alignment", "label": "Vertical Alignment", "type": "buttonbar", "layout": "vertical",
+      "options": [
+       {"value": "top", "label": "Top"}, {"value": "middle", "label": "Middle"}, {"value": "bottom", "label": "Bottom"}
+      ]
+     },
+     {"key": "width", "label": "Width", "type": "unit", "layout": "inline", "responsive": true},
+     {"key": "height", "label": "Height", "type": "unit", "layout": "inline", "responsive": true},
+     {"key": "background", "label": "Background", "type": "color", "layout": "inline", "gradient": true, "hover": true},
+     {"key": "borders", "label": "Borders", "type": "section", "ui": "popout", "preset": "borders"},
+     {"key": "padding", "label": "Padding", "type": "spacing", "layout": "vertical", "responsive": true},
+     {"key": "lift_on_hover", "label": "Lift On Hover", "type": "toggle", "layout": "inline"},
+     {"key": "transition_duration", "label": "Transition Duration", "type": "unit", "layout": "inline",
+      "units": ["ms"], "min": 0, "max": 2000, "step": 10}
+    ]
+   },
+   {
+    "key": "image",
+    "label": "Image",
+    "type": "section",
+    "children": [
+     {
+      "key": "position", "label": "Position", "type": "buttonbar", "layout": "vertical",
+      "options": [
+       {"value": "top", "label": "Top"}, {"value": "left", "label": "Left"},
+       {"value": "background", "label": "Background"}
+      ]
+     },
+     {"key": "top_at", "label": "Top At", "type": "breakpoint", "layout": "inline",
+      "if": {"path": "design.image.position", "op": "equals", "value": "left"}},
+     {"key": "aspect_ratio", "label": "Aspect Ratio", "type": "text", "layout": "inline", "responsive": true,
+      "placeholder": "16 / 10", "if": {"path": "design.image.position", "op": "not_in", "value": ["left", "background"]}},
+     {"key": "width", "label": "Width", "type": "unit", "layout": "inline", "responsive": true,
+      "if": {"path": "design.image.position", "op": "equals", "value": "left"}},
+     {"key": "object_position", "label": "Object Position", "type": "focus_point", "layout": "vertical",
+      "responsive": true},
+     {"key": "overlay", "label": "Overlay", "type": "color", "layout": "inline", "gradient": true, "hover": true,
+      "if": {"path": "design.image.position", "op": "equals", "value": "background"}},
+     {"key": "text_color", "label": "Text Color", "type": "color", "layout": "inline",
+      "if": {"path": "design.image.position", "op": "equals", "value": "background"}},
+     {"key": "zoom_on_hover", "label": "Zoom On Hover", "type": "toggle", "layout": "inline"},
+     {"key": "radius", "label": "Radius", "type": "radius", "layout": "vertical", "responsive": true,
+      "if": {"path": "design.image.position", "op": "not_equals", "value": "background"}}
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "children": [
+     {"key": "eyebrow", "label": "Eyebrow", "type": "section", "ui": "popout", "preset": "typography_with_hoverable_color"},
+     {"key": "title", "label": "Title", "type": "section", "ui": "popout", "preset": "typography_with_effects"},
+     {"key": "text", "label": "Text", "type": "section", "ui": "popout", "preset": "typography_with_effects"}
+    ]
+   },
+   {"key": "button", "label": "Button", "type": "section", "ui": "popout", "preset": "AtomV1ButtonDesign"},
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {"key": "after_image", "label": "After Image", "type": "unit", "layout": "inline", "responsive": true},
+     {"key": "between", "label": "Between Items", "type": "unit", "layout": "inline", "responsive": true},
+     {"key": "container", "label": "Container", "type": "section", "ui": "popout", "preset": "spacing_margin_y"}
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "eyebrow": "Guide",
+    "title": "Plan your first site",
+    "text": "Start with the pages visitors need most, then add the rest as you go.",
+    "button": {"text": "Read the guide", "link": {"type": "url", "url": "#"}},
+    "title_tag": "h3",
+    "image_options": {"lazy_load": true}
+   }
+  },
+  "design": {
+   "container": {
+    "background": "var(--hw-color-background)",
+    "borders": {
+     "radius": "14px",
+     "border": {"all": {"width": "1px", "style": "solid", "color": "var(--hw-color-border)"}},
+     "shadow": [{"x": 0, "y": 1, "blur": 3, "spread": 0, "color": "rgba(17, 20, 24, 0.06)"}]
+    },
+    "padding": {"top": "24px", "right": "24px", "bottom": "28px", "left": "24px"},
+    "lift_on_hover": true
+   },
+   "image": {"position": "top", "top_at": "phone_landscape", "aspect_ratio": "16 / 10", "width": "40%",
+             "overlay": "rgba(17, 20, 24, 0.55)", "text_color": "#ffffff"},
+   "typography": {
+    "eyebrow": {"color": "var(--hw-color-brand)",
+                "typography": {"size": "13px", "weight": "700", "transform": "uppercase", "letter_spacing": "0.1em"}},
+    "title": {"typography": {"size": "22px", "line_height": "1.3"}}
+   },
+   "button": {"style": "text"},
+   "spacing": {"between": "10px"}
+  },
+  "settings": {
+   "advanced": {
+    "wrapper": {"layout": {"advanced": {"overflow": "hidden"}}},
+    "wrapper_hover": {"effects": {"box_shadow": [{"x": 0, "y": 14, "blur": 32, "spread": -8,
+                                                  "color": "rgba(17, 20, 24, 0.18)"}]}}
+   }
+  }
+ }
+}

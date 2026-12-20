@@ -1,0 +1,21 @@
+{#- Breakdance's fancy divider: a line (or a repeated pattern), with an icon or text on it. -#}
+{%- set c = content.divider -%}
+{%- set kind = c.content if c.content in ['icon', 'text', 'image'] else '' -%}
+{%- set style = design.divider.style -%}
+{%- set classes = 'hw-divider__separator' ~ (' has-content' if kind else '') ~ (' has-content-' ~ design.content.position if (kind and design.content.position) else '') ~ (' has-pattern' if (style and style not in ['dotted', 'dashed', 'solid', 'double']) else '') -%}
+<div {{ attrs() }} role="separator">
+<div class="hw-divider__wrapper">
+<div class="{{ classes }}">
+{%- if kind == 'image' -%}
+<div class="hw-divider__content hw-divider__content--image">{% if img(c.image) %}<img src="{{ img(c.image) }}" alt="{{ alt(c.image) }}" loading="lazy">{% endif %}</div>
+{%- elif kind == 'icon' -%}
+<div class="hw-divider__content hw-divider__content--icon">
+{%- if c.icon and (c.icon.svg or c.icon.url) -%}{{ icon(c.icon) }}{%- else -%}<svg class="hw-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 27 24" fill="currentColor" aria-hidden="true"><path d="M12.79 1.38Q13.5 -0.05 14.21 1.38L17.35 7.75L24.38 8.77Q25.96 9 24.81 10.12L19.73 15.07L20.93 22.07Q21.2 23.65 19.78 22.9L13.5 19.6L7.22 22.9Q5.8 23.65 6.07 22.07L7.27 15.07L2.19 10.12Q1.04 9 2.62 8.77L9.65 7.75Z"/></svg>{%- endif -%}
+</div>
+{%- elif kind == 'text' -%}
+{%- set tag = c.tag if c.tag in ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] else 'div' -%}
+<{{ tag }} class="hw-divider__content hw-divider__content--text">{{ rich(c.text) if c.text else 'Divider Text' }}</{{ tag }}>
+{%- endif -%}
+</div>
+</div>
+</div>

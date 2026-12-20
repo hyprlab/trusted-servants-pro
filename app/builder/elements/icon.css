@@ -1,0 +1,14 @@
+{% set d = design.icon or {} %}
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+font-size: {{ unit(d.size) }};
+color: {{ color(d.color) }};
+}
+%%SELECTOR%%:hover {
+color: {{ color(d.color_hover) }};
+}
+{% if d.rotate %}
+%%SELECTOR%% .icon {
+transform: rotate({{ d.rotate }}deg);
+}
+{% endif %}

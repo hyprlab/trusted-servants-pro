@@ -1,0 +1,793 @@
+/* ========== Footer admin editor ========== */
+
+/* Container width: radio cards. */
+.fe-footer-width-grid {
+  display: grid; gap: var(--gap-lg);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  margin: 6px 0 14px;
+}
+.fe-footer-width-opt {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: var(--gap-xl); row-gap: var(--gap-2xs);
+  padding: 14px 16px; border-radius: var(--r-xl);
+  background: var(--panel); border: 1.5px solid var(--border);
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.fe-footer-width-opt:hover { border-color: var(--brand-soft, var(--border)); }
+.fe-footer-width-opt.is-active {
+  border-color: var(--brand, var(--access));
+  background: var(--brand-soft, var(--panel-2));
+}
+.fe-footer-width-opt input[type="radio"] {
+  position: absolute; left: -9999px; opacity: 0;
+}
+.fe-footer-width-icon {
+  grid-row: 1 / span 2;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: var(--r-lg);
+  background: var(--panel-2); color: var(--text);
+}
+.fe-footer-width-opt.is-active .fe-footer-width-icon {
+  background: var(--brand, var(--access)); color: #fff;
+}
+.fe-footer-width-icon .icon { width: 22px; height: 22px; }
+.fe-footer-width-name { font-weight: 600; align-self: end; }
+.fe-footer-width-desc { line-height: 1.35; }
+.fe-footer-width-numbers {
+  display: grid; gap: var(--gap-lg) var(--gap-2xl);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.fe-footer-width-numbers label { display: flex; flex-direction: column; gap: var(--gap-xs); }
+
+/* Background-mode radio cards — same shape as the width selector. */
+.fe-footer-bg-grid {
+  display: grid; gap: var(--gap-lg);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  margin-top: 14px;
+}
+.fe-footer-bg-opt {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: var(--gap-xl); row-gap: var(--gap-2xs);
+  padding: 14px 16px; border-radius: var(--r-xl);
+  background: var(--panel); border: 1.5px solid var(--border);
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.fe-footer-bg-opt:hover { border-color: var(--brand-soft, var(--border)); }
+.fe-footer-bg-opt.is-active {
+  border-color: var(--brand, var(--access));
+  background: var(--brand-soft, var(--panel-2));
+}
+.fe-footer-bg-opt input[type="radio"] {
+  position: absolute; left: -9999px; opacity: 0;
+}
+.fe-footer-bg-icon {
+  grid-row: 1 / span 2;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: var(--r-lg);
+  background: var(--panel-2); color: var(--text);
+}
+.fe-footer-bg-opt.is-active .fe-footer-bg-icon {
+  background: var(--brand, var(--access)); color: #fff;
+}
+.fe-footer-bg-icon .icon { width: 22px; height: 22px; }
+.fe-footer-bg-name { font-weight: 600; align-self: end; }
+.fe-footer-bg-desc { line-height: 1.35; }
+
+/* Min-height slider row inside Container width card. */
+.fe-footer-minh-row {
+  display: flex; align-items: center; gap: var(--gap-md);
+}
+.fe-footer-minh-row input[type="range"] {
+  flex: 1 1 auto; min-width: 120px; accent-color: var(--access, #4f46e5);
+}
+.fe-footer-minh-row output {
+  font-variant-numeric: tabular-nums; font-weight: 600;
+  min-width: 3ch; text-align: right;
+}
+/* Inline footer-bg admin section — live preview clip + segmented style
+   picker + per-style panels + particle overlay row. Mirrors the hero
+   admin's pattern; reuses .hero-bg-panel / .hero-bg-grid for the panel
+   internals so per-style controls look identical. */
+.fe-footer-bg-section .fe-footer-preview-clip {
+  position: relative;
+  height: 220px;
+  margin: 6px 0 18px;
+  border: 1px dashed var(--border); border-radius: var(--r-xl);
+  background: var(--panel-2);
+  overflow: hidden;
+}
+.fe-footer-preview-label {
+  position: absolute; top: 8px; left: 12px; z-index: 2;
+  margin: 0; padding: 2px 8px; border-radius: var(--r-xs);
+  background: color-mix(in srgb, var(--panel) 85%, transparent);
+  font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+}
+/* Preview wrapper fills the clip 1:1; the inner footer renders edge to
+   edge so the bg (solid / gradient / blobs / sinewave) spans the full
+   preview width. */
+.fe-footer-preview {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  user-select: none;
+  background: transparent;
+}
+.fe-footer-preview .fe-footer {
+  width: 100%; height: 100%;
+  padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0;
+}
+.fe-footer-preview-content {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; gap: var(--gap-xs);
+  text-align: center;
+}
+.fe-footer-preview-brand {
+  font-weight: 700; font-size: var(--fs-lg);
+  color: color-mix(in srgb, currentColor 92%, transparent);
+}
+.fe-footer-preview-copy { font-size: var(--fs-xs); }
+/* Dark-mode preview wrapper — mirrors the public footer's
+   `body.fe-footer-force-dark` rule so the preview matches what users
+   will actually see when "Dark (always)" is selected. */
+.fe-footer-preview.fe-footer-force-dark .fe-footer {
+  background: #0b1026; color: #cbd5e1;
+}
+
+.fe-footer-bg-style-row { margin: 6px 0 4px; }
+
+.fe-footer-bg-panels { margin-top: 4px; }
+
+/* Sinewave action button row — Random palette / Random wave / Reset. */
+.fe-footer-sw-actions {
+  display: flex; flex-wrap: wrap; gap: var(--gap-sm);
+  margin-top: 12px;
+}
+.fe-footer-sw-actions .icon { width: 14px; height: 14px; }
+
+.fe-footer-bg-particles {
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--r-lg);
+  display: flex; flex-direction: column; gap: var(--gap-md);
+}
+.fe-footer-bg-particles-fields {
+  display: grid; gap: var(--gap-md) var(--gap-xl);
+  grid-template-columns: 1fr auto auto;
+}
+.fe-footer-bg-particles-fields label { display: flex; flex-direction: column; gap: var(--gap-2xs); }
+@media (max-width: 540px) {
+  .fe-footer-bg-particles-fields { grid-template-columns: 1fr; }
+}
+
+/* Brand block toggles. */
+.fe-footer-brand-row {
+  display: flex; flex-wrap: wrap; gap: var(--gap-2xl);
+  margin: 4px 0 10px;
+}
+
+/* Brand modal — logo source toggle + preview + upload + width slider. */
+.fe-footer-brand-source-row {
+  display: flex; align-items: center; gap: var(--gap-lg);
+  padding: 10px 14px; border-radius: var(--r-lg);
+  background: var(--panel-2); border: 1px solid var(--border);
+  margin: 6px 0 14px;
+}
+.fe-footer-brand-source-label {
+  font-size: var(--fs-sm); font-weight: 600; color: var(--muted);
+  white-space: nowrap;
+}
+.fe-footer-brand-source-toggle { margin: 0; }
+.fe-footer-brand-logo-preview {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 80px; padding: 16px;
+  border: 1px dashed var(--border); border-radius: var(--r-lg);
+  background: var(--panel);
+  margin-bottom: 14px;
+}
+.fe-footer-brand-logo-preview img { max-width: 100%; height: auto; }
+.fe-footer-brand-preview-pane.is-hidden { display: none; }
+.fe-footer-brand-upload-row {
+  display: flex; flex-direction: column; gap: var(--gap-sm);
+  padding: 10px 0; border-top: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+.fe-footer-brand-width-label {
+  display: flex; flex-direction: column; gap: var(--gap-xs); margin-bottom: 8px;
+}
+.fe-footer-brand-width-row {
+  display: flex; align-items: center; gap: var(--gap-md);
+}
+.fe-footer-brand-width-row input[type="range"] {
+  flex: 1 1 auto; min-width: 140px; accent-color: var(--access, #4f46e5);
+}
+.fe-footer-brand-width-row output {
+  font-variant-numeric: tabular-nums; font-weight: 600;
+  min-width: 3ch; text-align: right;
+}
+
+/* Link columns editor — list of column cards; each card holds a list
+   of link rows. Drag handles on the column header + each link. */
+.fe-footer-cols-list {
+  display: flex; flex-direction: column; gap: var(--gap-lg);
+  margin-top: 4px;
+}
+.fe-footer-cols-list:empty {
+  border: 1px dashed var(--border); border-radius: var(--r-lg);
+  padding: 24px; text-align: center; color: var(--muted);
+  background: var(--panel-2);
+}
+.fe-footer-cols-list:empty::before {
+  content: "No columns yet — click \201CAdd column\201D below.";
+  font-style: italic;
+}
+.fe-footer-col-card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--r-xl); padding: 12px;
+  display: flex; flex-direction: column; gap: var(--gap-md);
+  transition: box-shadow 140ms ease, border-color 140ms ease;
+}
+.fe-footer-col-card.is-dragging { opacity: 0.65; box-shadow: 0 12px 28px rgba(0,0,0,0.18); }
+.fe-footer-col-card-head {
+  display: grid; grid-template-columns: auto 1fr auto; gap: var(--gap-sm);
+  align-items: center;
+}
+.fe-footer-col-handle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; padding: 0;
+  background: transparent; border: 0; color: var(--muted);
+  cursor: grab; touch-action: none;
+}
+.fe-footer-col-handle:active { cursor: grabbing; }
+.fe-footer-col-title-input {
+  font-weight: 600; font-size: var(--fs-base);
+}
+.fe-footer-col-remove,
+.fe-footer-link-remove,
+.fe-footer-social-remove,
+.fe-footer-secnav-remove {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; padding: 0;
+  background: transparent; color: var(--muted);
+  border: 1px solid var(--border); border-radius: var(--r-sm); cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.fe-footer-col-remove:hover,
+.fe-footer-link-remove:hover,
+.fe-footer-social-remove:hover,
+.fe-footer-secnav-remove:hover {
+  color: var(--danger, #b91c1c); border-color: var(--danger, #b91c1c);
+  background: rgba(185, 28, 28, 0.06);
+}
+.fe-footer-col-remove .icon,
+.fe-footer-link-remove .icon,
+.fe-footer-social-remove .icon,
+.fe-footer-secnav-remove .icon { width: 14px; height: 14px; }
+
+.fe-footer-link-rows {
+  list-style: none; padding: 0; margin: 0;
+  display: flex; flex-direction: column; gap: var(--gap-xs);
+}
+.fe-footer-link-row {
+  display: grid;
+  grid-template-columns: auto minmax(120px, 1fr) minmax(140px, 1.2fr) auto auto;
+  gap: var(--gap-sm); align-items: center;
+}
+.fe-footer-link-row.is-dragging { opacity: 0.6; }
+.fe-footer-link-handle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; padding: 0;
+  background: transparent; border: 0; color: var(--muted);
+  cursor: grab; touch-action: none;
+}
+.fe-footer-link-handle:active { cursor: grabbing; }
+.fe-footer-link-newtab {
+  display: inline-flex; align-items: center; gap: var(--gap-xs);
+  font-size: var(--fs-xs); color: var(--muted); white-space: nowrap;
+}
+.fe-footer-link-newtab input { margin: 0; }
+.fe-footer-link-add { align-self: flex-start; }
+.fe-footer-cols-actions {
+  display: flex; align-items: center; gap: var(--gap-lg); margin-top: 12px;
+}
+.fe-footer-cols-actions .btn[disabled],
+.fe-footer-cols-actions .btn.is-disabled { opacity: 0.5; cursor: not-allowed; }
+
+@media (max-width: 720px) {
+  .fe-footer-link-row {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "handle label  remove"
+                          "url    url    url"
+                          "newtab newtab newtab";
+  }
+  .fe-footer-link-row > .fe-footer-link-handle { grid-area: handle; }
+  .fe-footer-link-row > input[type="text"]:nth-of-type(1) { grid-area: label; }
+  .fe-footer-link-row > input[type="text"]:nth-of-type(2) { grid-area: url; }
+  .fe-footer-link-row > .fe-footer-link-newtab { grid-area: newtab; }
+  .fe-footer-link-row > .fe-footer-link-remove { grid-area: remove; }
+}
+
+/* Social icons editor */
+.fe-footer-social-list {
+  display: flex; flex-direction: column; gap: var(--gap-sm); margin-top: 4px;
+}
+.fe-footer-social-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(140px, 1fr) minmax(180px, 1.5fr) auto;
+  gap: var(--gap-sm); align-items: center;
+}
+@media (max-width: 720px) {
+  .fe-footer-social-row { grid-template-columns: 1fr 1fr auto; }
+  .fe-footer-social-row > input:nth-of-type(3) { grid-column: 1 / -2; }
+}
+
+/* Secondary nav editor */
+.fe-footer-secnav-list {
+  display: flex; flex-direction: column; gap: var(--gap-sm); margin-top: 4px;
+}
+.fe-footer-secnav-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(180px, 1.5fr) auto;
+  gap: var(--gap-sm); align-items: center;
+}
+
+/* ---- Predefined Locations checklist (top of meeting_locations
+   modal). Shows a card-list of every in-person Location from
+   Settings; the admin ticks the ones to include. Each row links out
+   to Settings → Meeting Locations for editing the source data. */
+.fe-footer-loc-predefined {
+  margin: 14px 0; padding: 12px 14px;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--r-lg);
+}
+.fe-footer-loc-predefined-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--gap-md); margin-bottom: 6px;
+}
+.fe-footer-loc-predefined-head .u-name { font-weight: 600; }
+.fe-footer-loc-predefined-head .icon { width: 14px; height: 14px; }
+.fe-footer-loc-predefined-list {
+  list-style: none; padding: 0; margin: 8px 0 0;
+  display: flex; flex-direction: column; gap: var(--gap-xs);
+}
+.fe-footer-loc-predefined-row {
+  display: flex;
+  gap: var(--gap-md);
+  padding: 6px 8px;
+  border-radius: var(--r-md);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  align-items: flex-start;
+}
+.fe-footer-loc-predefined-check {
+  display: flex; align-items: center; gap: var(--gap-sm);
+  flex: 1; min-width: 0; cursor: pointer; margin: 0;
+}
+.fe-footer-loc-predefined-check input[type="checkbox"] {
+  margin: 0; flex: 0 0 auto;
+}
+.fe-footer-loc-predefined-name { font-weight: 600; }
+.fe-footer-loc-predefined-addr { margin-left: 4px; }
+.fe-footer-loc-predefined-edit { flex: 0 0 auto; }
+.fe-footer-loc-predefined-edit .icon { width: 14px; height: 14px; }
+.fe-footer-loc-section-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--gap-md);
+  margin: 18px 0 6px; padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.fe-footer-loc-section-head .u-name { font-weight: 600; }
+
+/* ---- Meeting locations editor ----
+   Card layout: each location is its own panel with an icon picker +
+   name on top, address textarea, dual URL fields (card link + maps),
+   and a Markdown editor with side-by-side preview for the note. */
+.fe-footer-loc-list {
+  display: flex; flex-direction: column; gap: var(--gap-lg);
+  margin: 6px 0 10px;
+}
+.fe-footer-loc-card {
+  display: flex; flex-direction: column; gap: var(--gap-md);
+  padding: 14px 16px; border-radius: var(--r-lg);
+  background: var(--panel-2); border: 1px solid var(--border);
+}
+.fe-footer-loc-card-head {
+  display: flex; align-items: flex-end; gap: var(--gap-md);
+}
+.fe-footer-loc-icon-cell { flex: 0 0 auto; }
+.fe-footer-loc-icon-trigger {
+  width: 44px; height: 44px;
+}
+/* The Name input is wrapped in a `<label>` so it gets the standard
+   text-above-input form treatment; the wrapper grows to fill the row
+   while the icon picker + remove button hold their fixed sizes. */
+.fe-footer-loc-field-grow { flex: 1; min-width: 0; }
+.fe-footer-loc-card .fe-footer-loc-name { font-weight: 600; }
+.fe-footer-loc-card textarea { resize: vertical; min-height: 56px; }
+.fe-footer-loc-urls {
+  display: grid; gap: var(--gap-sm) var(--gap-lg);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.fe-footer-loc-url-cell {
+  display: flex; flex-direction: column; gap: var(--gap-2xs);
+}
+.fe-footer-loc-note-label { display: block; }
+.fe-footer-loc-note-md { margin-top: 0; }
+.fe-footer-loc-remove {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; padding: 0; flex: 0 0 auto;
+  background: transparent; color: var(--muted);
+  border: 1px solid var(--border); border-radius: var(--r-sm); cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.fe-footer-loc-remove:hover {
+  color: var(--danger, #b91c1c); border-color: var(--danger, #b91c1c);
+  background: rgba(185, 28, 28, 0.06);
+}
+.fe-footer-loc-remove .icon { width: 14px; height: 14px; }
+
+/* ---- Contact section editor ---- */
+.fe-footer-contact-list {
+  display: flex; flex-direction: column; gap: var(--gap-sm);
+  margin: 6px 0 10px;
+}
+.fe-footer-contact-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(280px, 2.5fr) auto;
+  gap: var(--gap-sm); align-items: start;
+}
+.fe-footer-contact-row textarea { resize: vertical; min-height: 72px; }
+.fe-footer-contact-remove {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; padding: 0;
+  background: transparent; color: var(--muted);
+  border: 1px solid var(--border); border-radius: var(--r-sm); cursor: pointer;
+  align-self: start; margin-top: 2px;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.fe-footer-contact-remove:hover {
+  color: var(--danger, #b91c1c); border-color: var(--danger, #b91c1c);
+  background: rgba(185, 28, 28, 0.06);
+}
+.fe-footer-contact-remove .icon { width: 14px; height: 14px; }
+@media (max-width: 720px) {
+  .fe-footer-contact-row { grid-template-columns: 1fr auto; }
+  .fe-footer-contact-row > textarea { grid-column: 1 / -2; }
+}
+
+/* ---- Active layout structure visualisation ----
+   Shared between every frontend admin page that opts into the
+   structure-card pattern (footer, homepage, future pages). The footer
+   uses the rows × columns shape; the homepage uses a vertical
+   sequence with optional 2-panel splits. Both share the same row /
+   column / pill styling. Two-column desktop layout per row: a fixed-
+   width label gutter on the left (Row #, column count) + the actual
+   columns grid on the right. Stacks to label-on-top on narrow
+   viewports. */
+.fe-page-structure .fe-page-structure-rows {
+  display: flex; flex-direction: column; gap: var(--gap-xl); margin-top: 6px;
+}
+.fe-page-structure .fe-page-structure-row {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--gap-md);
+}
+@media (min-width: 720px) {
+  .fe-page-structure .fe-page-structure-row {
+    grid-template-columns: 130px 1fr;
+    gap: var(--gap-2xl);
+    align-items: start;
+  }
+}
+.fe-page-structure .fe-page-structure-row-label {
+  display: flex; flex-direction: column; gap: var(--gap-2xs);
+}
+.fe-page-structure .fe-page-structure-row-num {
+  font-weight: 700; font-size: var(--fs-xs); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted);
+}
+/* Single-block rows (homepage non-split entries) drop the label gutter
+   and let the pill span the whole width, since "Row 1 / 1 column" is
+   noise when every row is one block. */
+@media (min-width: 720px) {
+  .fe-page-structure .fe-page-structure-row--single {
+    grid-template-columns: 1fr;
+    padding: 10px 14px;
+  }
+  .fe-page-structure .fe-page-structure-row--single .fe-page-structure-col {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+  .fe-page-structure .fe-page-structure-row--single .fe-page-structure-col-label {
+    display: none;
+  }
+}
+/* Per-row action buttons (e.g. "Settings" on the homepage's split rows)
+   pin to the bottom of the label gutter on desktop; on mobile they
+   wrap below the label text. */
+.fe-page-structure .fe-page-structure-row-action {
+  display: inline-flex; align-items: center; gap: var(--gap-xs);
+  margin-top: 4px; align-self: flex-start;
+}
+.fe-page-structure .fe-page-structure-row-action .icon { width: 14px; height: 14px; }
+
+/* The columns grid honors the row's column count on desktop so the
+   admin sees the same shape the public site renders. Below 600 px the
+   columns stack to one. */
+.fe-page-structure .fe-page-structure-cols {
+  display: grid; gap: var(--gap-md);
+  align-items: stretch;
+}
+.fe-page-structure .fe-page-structure-cols--1 { grid-template-columns: 1fr; }
+.fe-page-structure .fe-page-structure-cols--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fe-page-structure .fe-page-structure-cols--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fe-page-structure .fe-page-structure-cols--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 980px) {
+  .fe-page-structure .fe-page-structure-cols--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .fe-page-structure .fe-page-structure-cols { grid-template-columns: 1fr !important; }
+}
+
+.fe-page-structure .fe-page-structure-col {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 10px 12px 12px;
+  display: flex; flex-direction: column; gap: var(--gap-sm);
+  min-width: 0;
+}
+.fe-page-structure .fe-page-structure-col-label {
+  font-weight: 700; font-size: var(--fs-3xs);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted);
+}
+.fe-page-structure .fe-page-structure-block-list {
+  list-style: none; padding: 0; margin: 0;
+  display: flex; flex-direction: column; gap: var(--gap-xs);
+}
+.fe-page-structure .fe-page-structure-block {
+  display: flex; align-items: center; gap: var(--gap-sm);
+  padding: 8px 10px; border-radius: var(--r-md);
+  background: var(--brand-soft, var(--panel-2));
+  color: var(--text); font-size: var(--fs-sm); font-weight: 500;
+  border: 1px solid var(--border);
+  text-align: left; font-family: inherit;
+  min-width: 0;
+  /* Block pills: the Edit hint and the duplicate / remove buttons float over the right end on hover instead of reserving room, so the name keeps the pill's full width in narrow columns. */
+  padding-right: 10px;
+}
+/* Clickable variant — buttons that open the matching content-edit modal.
+   Cursor + brand-tint hover affordance + a small "Edit" hint that fades
+   in on hover so first-time admins know the pill is a button. */
+.fe-page-structure .fe-page-structure-block.is-clickable {
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+.fe-page-structure .fe-page-structure-block.is-clickable:hover {
+  background: var(--brand, var(--access));
+  border-color: var(--brand, var(--access));
+  color: #fff;
+}
+.fe-page-structure .fe-page-structure-block.is-clickable:hover .fe-page-structure-block-icon { color: #fff; }
+.fe-page-structure .fe-page-structure-block.is-clickable:focus-visible {
+  outline: 2px solid var(--brand, var(--access));
+  outline-offset: 2px;
+}
+.fe-page-structure-block-edit-hint {
+  margin-left: auto;
+  padding: 2px 8px; border-radius: var(--r-pill);
+  font-size: var(--fs-3xs); font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.18); color: inherit;
+  opacity: 0; transition: opacity 140ms ease;
+}
+.fe-page-structure .fe-page-structure-block.is-clickable:hover .fe-page-structure-block-edit-hint { opacity: 1; }
+/* Flat row of pills for prebuilt layouts (no rows × cols structure). */
+.fe-page-structure-flat {
+  display: flex; flex-wrap: wrap; gap: var(--gap-sm);
+  padding-top: 4px;
+}
+
+/* "(Customized)" tag in the structure card heading — shown when the
+   page has structurally edited away from its prebuilt layout's stamp.
+   Subtle accent so it reads as a status, not a warning. */
+.fe-page-customized-tag {
+  display: inline-flex; align-items: center;
+  margin-left: 4px; padding: 1px 8px;
+  font-size: var(--fs-2xs); font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--brand, var(--access));
+  background: var(--brand-soft, var(--panel-2));
+  border: 1px solid var(--brand-soft, var(--border));
+  border-radius: var(--r-pill);
+  cursor: help;
+}
+
+/* "Change layout" shortcut button on the structure card head — opens
+   the picker modal so the admin can swap to a different layout (or
+   Custom for free-form). Only rendered for layouts that have an
+   active key. */
+.fe-page-structure-edit-btn {
+  display: inline-flex; align-items: center; gap: var(--gap-xs);
+  margin-left: auto;
+}
+.fe-page-structure-edit-btn .icon { width: 14px; height: 14px; }
+.fe-page-structure .fe-page-structure-block-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--brand, var(--access));
+  flex: 0 0 auto;
+}
+.fe-page-structure .fe-page-structure-block-icon .icon { width: 14px; height: 14px; }
+.fe-page-structure .fe-page-structure-empty {
+  padding: 12px 0; font-style: italic; text-align: center; color: var(--muted);
+}
+
+/* Nested container rows — any row sitting inside another container's
+   column cell. The top-level rows pick up a 130 px label gutter at
+   ≥720 px so the row-num / chip / Settings / Remove buttons sit to
+   the LEFT of the columns grid. That layout doesn't survive nesting:
+   each level of nesting carves another ~130 px off the inner row's
+   available width, and three deep the drop zone collapses to nothing
+   at typical admin viewports.
+   Override: nested rows always stack the label + action buttons
+   ABOVE their columns grid, and lay the label out as a single
+   horizontal strip (input + chip + Settings + Remove) so the gutter
+   stays compact. The full-width drop zone underneath remains usable
+   no matter how deep the nest goes. */
+.fe-page-structure .fe-page-structure-col .fe-page-structure-row {
+  grid-template-columns: 1fr;
+  padding: 10px 12px;
+  gap: var(--gap-sm);
+}
+.fe-page-structure .fe-page-structure-col .fe-page-structure-row-label {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-sm);
+}
+.fe-page-structure .fe-page-structure-col .fe-page-structure-row-action {
+  margin-top: 0;
+  align-self: auto;
+}
+
+/* Page-edit screen title banner — sits above the first card so the
+   admin always knows which page they're editing. Uses the same panel
+   tokens as a card but with reduced padding and no shadow so it reads
+   as a header strip rather than a content card. */
+.fe-page-edit-title-banner {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  display: flex; flex-direction: column; gap: var(--gap-2xs);
+}
+.fe-page-edit-title-banner-eyebrow {
+  font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.fe-page-edit-title-banner-title {
+  font-size: var(--fs-xl); font-weight: 700; margin: 0; line-height: 1.2;
+  color: var(--text);
+}
+.fe-page-edit-title-banner-meta {
+  display: flex; align-items: center; gap: var(--gap-xs); flex-wrap: wrap;
+}
+.fe-page-edit-title-banner-meta code {
+  background: var(--panel-2); padding: 1px 8px; border-radius: var(--r-sm);
+  font-size: var(--fs-xs);
+}
+
+/* Pending-draft banner — surfaces when the edit screen is loaded
+   against a stashed `draft_json`. Amber chrome distinguishes it from
+   the page-title banner without competing for attention. The Discard
+   form sits inline on the right so the admin can bail out in one
+   click without scrolling. */
+.fe-page-draft-banner {
+  display: flex; align-items: center; gap: var(--gap-xl);
+  padding: 12px 16px; margin-bottom: 12px;
+  background: #fef3c7; color: #78350f;
+  border: 1px solid #fcd34d; border-left: 4px solid #f59e0b;
+  border-radius: var(--radius);
+  font-size: var(--fs-base); line-height: 1.4;
+}
+html[data-theme="dark"] .fe-page-draft-banner {
+  background: rgba(245, 158, 11, 0.12);
+  color: #fde68a; border-color: rgba(245, 158, 11, 0.45);
+  border-left-color: #f59e0b;
+}
+.fe-page-draft-banner-icon { flex: 0 0 auto; display: inline-flex; }
+.fe-page-draft-banner-icon .icon { width: 20px; height: 20px; }
+.fe-page-draft-banner-text { flex: 1 1 auto; min-width: 0; }
+.fe-page-draft-banner-text strong { margin-right: 6px; }
+.fe-page-draft-banner-text code {
+  background: rgba(0,0,0,.08); padding: 0 6px; border-radius: var(--r-xs);
+  font-size: 0.85em;
+}
+html[data-theme="dark"] .fe-page-draft-banner-text code {
+  background: rgba(255,255,255,.10);
+}
+.fe-page-draft-banner-discard { flex: 0 0 auto; margin: 0; }
+
+/* Edit history modal — chronological list of saves with a Restore
+   action per row. The first (newest) row is the page's current state
+   and has its Restore button hidden ("you're already here"). Chips
+   color-code Draft vs Published entries so admins can scan the
+   timeline at a glance. */
+.fe-page-history-list {
+  list-style: none; padding: 0; margin: 0;
+  display: flex; flex-direction: column; gap: var(--gap-sm);
+}
+.fe-page-history-row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--gap-lg);
+  padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--panel);
+}
+.fe-page-history-row.is-current {
+  background: var(--panel-2); border-style: dashed;
+}
+.fe-page-history-meta {
+  display: flex; align-items: center; gap: var(--gap-md); flex-wrap: wrap;
+  min-width: 0;
+}
+.fe-page-history-when { font-weight: 600; font-size: var(--fs-base); }
+.fe-page-history-who { white-space: nowrap; }
+.fe-page-history-current-tag {
+  font-style: italic;
+}
+.fe-page-history-chip {
+  display: inline-flex; align-items: center;
+  padding: 2px 10px; border-radius: var(--r-pill);
+  font-size: var(--fs-2xs); font-weight: 700;
+  letter-spacing: 0.05em; text-transform: uppercase;
+}
+.fe-page-history-chip-publish {
+  background: rgba(20, 184, 166, 0.15); color: #0f766e;
+  border: 1px solid rgba(20, 184, 166, 0.4);
+}
+.fe-page-history-chip-draft {
+  background: rgba(245, 158, 11, 0.18); color: #92400e;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+html[data-theme="dark"] .fe-page-history-chip-publish {
+  background: rgba(20, 184, 166, 0.22); color: #5eead4;
+  border-color: rgba(20, 184, 166, 0.5);
+}
+html[data-theme="dark"] .fe-page-history-chip-draft {
+  background: rgba(245, 158, 11, 0.22); color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.5);
+}
+/* Rename revisions — a live write like Publish, but a metadata-only
+   one, so it reads as violet rather than the teal "content went out". */
+.fe-page-history-chip-rename {
+  background: rgba(139, 92, 246, 0.16); color: #6d28d9;
+  border: 1px solid rgba(139, 92, 246, 0.42);
+}
+html[data-theme="dark"] .fe-page-history-chip-rename {
+  background: rgba(139, 92, 246, 0.24); color: #c4b5fd;
+  border-color: rgba(139, 92, 246, 0.5);
+}
+/* Rename modal's redirect offer. Qualified with `.form label` so the
+   selector outweighs `.form label { flex-direction: column }`, which
+   would otherwise stack the checkbox above its own caption — same
+   trick as `.form label.mode-toggle` above. */
+.form label.fe-rename-redirect { flex-direction: row; align-items: flex-start;
+  gap: var(--gap-sm); font-weight: 400; }
+.form label.fe-rename-redirect input[type=checkbox] { flex: 0 0 auto;
+  margin-top: 3px; }
+.form label.fe-rename-redirect > span { font-size: var(--fs-sm); }
+.form label.fe-rename-redirect code { font-weight: 600; }
+.fe-page-history-restore { margin: 0; flex: 0 0 auto; }
+.fe-page-history-loading { padding: 24px 0; text-align: center; }
+

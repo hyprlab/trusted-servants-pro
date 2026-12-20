@@ -1,0 +1,95 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "tweet",
+    "label": "Tweet",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "tweet_url",
+      "label": "Tweet URL",
+      "type": "text",
+      "layout": "vertical"
+     },
+     {
+      "key": "hide_conversation",
+      "label": "Hide Conversation",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "hide_media",
+      "label": "Hide Media",
+      "type": "toggle",
+      "layout": "inline"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "style",
+    "label": "Style",
+    "type": "section",
+    "children": [
+     {
+      "key": "theme",
+      "label": "Theme",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "light",
+        "label": "Light"
+       },
+       {
+        "value": "dark",
+        "label": "Dark"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "min": 300,
+      "max": 550,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "design": {
+   "style": {
+    "theme": "light"
+   },
+   "size": {
+    "width": "550px"
+   }
+  }
+ }
+}

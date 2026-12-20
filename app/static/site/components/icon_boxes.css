@@ -1,0 +1,9 @@
+/* Icon Boxes: Breakdance's base layout (icon-boxes.default.css); looks come from the element's settings. */
+.hw-icon-boxes { display: grid; grid-template-columns: repeat(3, 1fr); grid-gap: 2em; width: 100%; }
+.hw-icon-boxes__box { display: flex; flex-direction: column; align-items: flex-start; }
+.hw-icon-boxes__icon-wrapper { display: flex; align-items: center; justify-content: center; }
+.hw-icon-boxes__icon { display: flex; font-size: 24px; }
+.hw-icon-boxes__icon > .hw-ico { font-size: inherit; width: 1em; height: 1em; }
+.hw-icon-boxes__content { display: flex; flex-direction: column; }
+.hw-icon-boxes__title { font-size: 24px; }
+.hw-icon-boxes__text { font-size: 16px; }

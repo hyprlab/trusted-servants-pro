@@ -1,0 +1,220 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "items",
+      "label": "Items",
+      "type": "repeater",
+      "layout": "vertical",
+      "item_label": "{text}",
+      "default_title": "List Item",
+      "fields": [
+       {
+        "key": "text",
+        "label": "Text",
+        "type": "text",
+        "layout": "vertical",
+        "multiline": true,
+        "dynamic": "string"
+       },
+       {
+        "key": "link",
+        "label": "Link",
+        "type": "link",
+        "layout": "vertical"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "list",
+    "label": "List",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline"
+     },
+     {
+      "key": "marker_type",
+      "label": "Marker Type",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "none",
+        "label": "None"
+       },
+       {
+        "value": "disc",
+        "label": "Disc"
+       },
+       {
+        "value": "square",
+        "label": "Square"
+       },
+       {
+        "value": "emoji",
+        "label": "Emoji"
+       },
+       {
+        "value": "custom",
+        "label": "Custom"
+       }
+      ]
+     },
+     {
+      "key": "emoji",
+      "label": "Emoji",
+      "type": "text",
+      "layout": "inline",
+      "if": {
+       "path": "design.list.marker_type",
+       "op": "equals",
+       "value": "emoji"
+      }
+     },
+     {
+      "key": "custom_hint",
+      "label": "Custom Hint",
+      "type": "alert",
+      "layout": "vertical",
+      "text": "<p><strong>Marker Type - Custom<br></strong>Use any value supported by the <em>list-style-type</em> CSS property.</p>",
+      "style": "info"
+     },
+     {
+      "key": "custom",
+      "label": "Custom",
+      "type": "text",
+      "layout": "inline",
+      "if": {
+       "path": "design.list.marker_type",
+       "op": "equals",
+       "value": "custom"
+      }
+     },
+     {
+      "key": "marker_color",
+      "label": "Marker Color",
+      "type": "color",
+      "layout": "inline",
+      "hover": true,
+      "if": {
+       "path": "design.list.marker_type",
+       "op": "not_equals",
+       "value": "emoji"
+      }
+     },
+     {
+      "key": "below_item",
+      "label": "Below Item",
+      "type": "unit",
+      "layout": "inline",
+      "min": 1,
+      "max": 30,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "padding_inline_start",
+      "label": "Padding",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "list",
+        "label": "List",
+        "type": "unit",
+        "layout": "inline"
+       },
+       {
+        "key": "item",
+        "label": "Item",
+        "type": "unit",
+        "layout": "inline"
+       }
+      ]
+     },
+     {
+      "key": "marker_position",
+      "label": "Marker Position",
+      "type": "buttonbar",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "inside",
+        "label": "Inside"
+       },
+       {
+        "value": "outside",
+        "label": "Outside"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "ui": "popout",
+    "preset": "typography_with_effects_and_align_with_hoverable_color_and_effects"
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "items": [
+     {
+      "text": "This is a list element."
+     },
+     {
+      "text": "Spice it up with an emoji bullet point."
+     },
+     {
+      "text": "Control spacing between the items."
+     },
+     {
+      "text": "Or clear the styles and get a basic HTML list."
+     }
+    ]
+   }
+  },
+  "design": {
+   "list": {
+    "marker_type": "emoji",
+    "emoji": "👉",
+    "below_item": "15px",
+    "marker_position": "outside",
+    "padding_inline_start": {
+     "list": "20px",
+     "item": "15px"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,8 @@
+{% import "_background.html" as bg with context %}
+{%- set lnk = content.link.link if content.link else '' -%}
+{%- if lnk and link(lnk) -%}
+<a {{ attrs() }}{{ link_attrs(lnk) }}{{ bg.lazyAttr(design.background) }}>{{ bg.fancyBackgroundHtml(design.background) }}{{ children }}</a>
+{%- else -%}
+{%- set tag = settings.advanced.tag or 'div' -%}
+<{{ tag }} {{ attrs() }}{{ bg.lazyAttr(design.background) }}>{{ bg.fancyBackgroundHtml(design.background) }}{{ children }}</{{ tag }}>
+{%- endif -%}

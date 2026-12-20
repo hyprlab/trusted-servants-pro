@@ -1,0 +1,8 @@
+%%SELECTOR%% {
+{{ macros.spacing_margin_y(design.spacing) }}
+width: {{ unit(design.container.width) }};
+}
+%%SELECTOR%% iframe {
+height: {{ unit(design.container.height) }};
+{{ macros.borders(design.container.borders) }}
+}

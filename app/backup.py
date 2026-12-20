@@ -15,7 +15,7 @@ boots in a single day don't pile up duplicates. Any error is swallowed
 so a backup failure never blocks the app from coming up — the failure
 is logged and the next boot will retry.
 """
-import io
+
 import json
 import logging
 import os
@@ -75,8 +75,9 @@ def daily_snapshot(app, retain_days=RETAIN_DAYS):
         src_conn = sqlite3.connect(db_path)
         dst_conn = sqlite3.connect(str(target))
         src_conn.backup(dst_conn)
-        logger.info("daily_snapshot: wrote %s (%d bytes)",
-                    target, target.stat().st_size if target.exists() else 0)
+        logger.info(
+            "daily_snapshot: wrote %s (%d bytes)", target, target.stat().st_size if target.exists() else 0
+        )
     except Exception as e:  # noqa: BLE001
         logger.error("daily_snapshot: backup failed: %s", e, exc_info=True)
         # Don't leave a partial / corrupt file behind
@@ -88,11 +89,15 @@ def daily_snapshot(app, retain_days=RETAIN_DAYS):
         return None
     finally:
         if dst_conn is not None:
-            try: dst_conn.close()
-            except Exception: pass
+            try:
+                dst_conn.close()
+            except Exception:
+                pass
         if src_conn is not None:
-            try: src_conn.close()
-            except Exception: pass
+            try:
+                src_conn.close()
+            except Exception:
+                pass
 
     _prune(backups, retain_days)
     return target
@@ -105,7 +110,7 @@ def _prune(backups, retain_days):
     cutoff = (datetime.utcnow() - timedelta(days=retain_days)).strftime("%Y%m%d")
     for f in backups.glob(f"{SNAPSHOT_PREFIX}*{SNAPSHOT_SUFFIX}"):
         # Pull the YYYYMMDD chunk between prefix and suffix.
-        stem = f.name[len(SNAPSHOT_PREFIX):-len(SNAPSHOT_SUFFIX)]
+        stem = f.name[len(SNAPSHOT_PREFIX) : -len(SNAPSHOT_SUFFIX)]
         if not stem.isdigit() or len(stem) != 8:
             continue
         if stem < cutoff:
@@ -199,8 +204,7 @@ def sweep_orphan_temp_files(app, min_age_seconds=ORPHAN_MIN_AGE_SECONDS):
         except OSError as e:
             logger.warning("sweep_orphan_temp_files: could not remove %s: %s", name, e)
     if reclaimed:
-        logger.info("sweep_orphan_temp_files: reclaimed %d bytes from %s",
-                    reclaimed, scratch)
+        logger.info("sweep_orphan_temp_files: reclaimed %d bytes from %s", reclaimed, scratch)
     return reclaimed
 
 
@@ -238,6 +242,7 @@ def build_export_archive(app):
     scratch_dir = _temp_dir(app)
 
     from .models import db as _db
+
     tmp_db = tempfile.NamedTemporaryFile(prefix="tsp-export-", suffix=".db", dir=scratch_dir, delete=False)
     tmp_db.close()
     os.unlink(tmp_db.name)
@@ -256,13 +261,16 @@ def build_export_archive(app):
     # it None and the importer treats missing as "host unknown → scrub".
     src_host = None
     try:
-        from flask import request as _req, has_request_context
+        from flask import has_request_context
+        from flask import request as _req
+
         if has_request_context():
             src_host = _req.host
     except Exception:  # noqa: BLE001 — manifest field is best-effort context
         src_host = None
     try:
         from .models import SiteSetting as _SS
+
         _ss = _SS.query.first()
         _turnstile_was_on = bool(_ss and _ss.turnstile_enabled)
     except Exception:  # noqa: BLE001 — same; missing manifest hint is fine
@@ -324,9 +332,11 @@ _ENC_SCRYPT_LOG_N = 17
 
 def _archive_key(passphrase: str, salt: bytes, log_n: int) -> bytes:
     import hashlib
+
     n = 1 << log_n
-    return hashlib.scrypt(passphrase.encode(), salt=salt, n=n, r=8, p=1,
-                          maxmem=128 * n * 8 + (1 << 20), dklen=32)
+    return hashlib.scrypt(
+        passphrase.encode(), salt=salt, n=n, r=8, p=1, maxmem=128 * n * 8 + (1 << 20), dklen=32
+    )
 
 
 def _archive_nonce(counter: int, last: bool) -> bytes:
@@ -392,6 +402,7 @@ def decrypt_archive_file(src_path: str, passphrase: str) -> str:
     written out only after its tag has verified."""
     import base64
     import struct
+
     from cryptography.exceptions import InvalidTag
     from cryptography.fernet import Fernet, InvalidToken
     from cryptography.hazmat.primitives import hashes
@@ -424,8 +435,7 @@ def decrypt_archive_file(src_path: str, passphrase: str) -> str:
         else:
             raise ValueError(f"unsupported archive version {version!r}")
 
-        tmp = tempfile.NamedTemporaryFile(prefix="tsp-restore-", suffix=".zip",
-                                          dir=scratch_dir, delete=False)
+        tmp = tempfile.NamedTemporaryFile(prefix="tsp-restore-", suffix=".zip", dir=scratch_dir, delete=False)
         try:
             if version == bytes([3]):
                 sealed = _ENC_CHUNK + _ENC_TAG
@@ -476,7 +486,7 @@ def list_snapshots(app):
     backups = _backup_dir(app)
     out = []
     for f in backups.glob(f"{SNAPSHOT_PREFIX}*{SNAPSHOT_SUFFIX}"):
-        stem = f.name[len(SNAPSHOT_PREFIX):-len(SNAPSHOT_SUFFIX)]
+        stem = f.name[len(SNAPSHOT_PREFIX) : -len(SNAPSHOT_SUFFIX)]
         if not stem.isdigit() or len(stem) != 8:
             continue
         try:

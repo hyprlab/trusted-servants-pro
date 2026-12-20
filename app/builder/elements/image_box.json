@@ -1,0 +1,420 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "image",
+      "label": "Image",
+      "type": "media",
+      "layout": "vertical",
+      "dynamic": "image_url"
+     },
+     {
+      "key": "image_options",
+      "label": "Image Options",
+      "type": "section",
+      "ui": "popout",
+      "layout": "vertical",
+      "if": {
+       "path": "content.content.image",
+       "op": "set"
+      },
+      "children": [
+       {
+        "key": "size",
+        "label": "Size",
+        "type": "media_size",
+        "layout": "vertical",
+        "image_path": "content.content.image"
+       },
+       {
+        "key": "alt",
+        "label": "Alt",
+        "type": "text",
+        "layout": "vertical"
+       },
+       {
+        "key": "lazy_load",
+        "label": "Lazy Load",
+        "type": "toggle",
+        "layout": "inline"
+       }
+      ]
+     },
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "text",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "text",
+      "label": "Text",
+      "type": "text",
+      "layout": "vertical",
+      "dynamic": "string"
+     },
+     {
+      "key": "button",
+      "label": "Button",
+      "type": "section",
+      "ui": "popout",
+      "layout": "vertical",
+      "preset": "AtomV1ButtonContent"
+     },
+     {
+      "key": "title_tag",
+      "label": "Title Tag",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "h1",
+        "label": "h1"
+       },
+       {
+        "value": "h2",
+        "label": "h2"
+       },
+       {
+        "value": "h3",
+        "label": "h3"
+       },
+       {
+        "value": "h4",
+        "label": "h4"
+       },
+       {
+        "value": "h5",
+        "label": "h5"
+       },
+       {
+        "value": "h6",
+        "label": "h6"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "container",
+    "label": "Container",
+    "type": "section",
+    "children": [
+     {
+      "key": "content_position",
+      "label": "Content Position",
+      "type": "buttonbar",
+      "layout": "inline",
+      "responsive": true,
+      "options": [
+       {
+        "value": "left",
+        "label": "Left",
+        "icon": "AlignLeftIcon"
+       },
+       {
+        "value": "center",
+        "label": "Center",
+        "icon": "AlignCenterIcon"
+       },
+       {
+        "value": "right",
+        "label": "Right",
+        "icon": "AlignRightIcon"
+       }
+      ]
+     },
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "height",
+      "label": "Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "color",
+      "layout": "inline",
+      "gradient": true
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "spacing",
+      "layout": "vertical",
+      "responsive": true
+     },
+     {
+      "key": "content_padding_only",
+      "label": "Content Padding Only",
+      "type": "toggle",
+      "layout": "inline"
+     }
+    ]
+   },
+   {
+    "key": "image",
+    "label": "Image",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "default_unit": "%"
+     },
+     {
+      "key": "height",
+      "label": "Height",
+      "type": "unit",
+      "responsive": true
+     },
+     {
+      "key": "object_fit",
+      "label": "Object Fit",
+      "type": "select",
+      "layout": "inline",
+      "responsive": true,
+      "options": [
+       {
+        "value": "cover",
+        "label": "Cover"
+       },
+       {
+        "value": "contain",
+        "label": "Contain"
+       },
+       {
+        "value": "fill",
+        "label": "Fill"
+       }
+      ]
+     },
+     {
+      "key": "object_position",
+      "label": "Object Position",
+      "type": "focus_point",
+      "layout": "vertical",
+      "responsive": true,
+      "if": [
+       [
+        {
+         "path": "design.image.object_fit",
+         "op": "set"
+        }
+       ]
+      ],
+      "grid_mode": true
+     },
+     {
+      "key": "borders",
+      "label": "Borders",
+      "type": "section",
+      "ui": "popout",
+      "preset": "borders"
+     },
+     {
+      "key": "position",
+      "label": "Position",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "top",
+        "label": "Top"
+       },
+       {
+        "value": "left",
+        "label": "Left"
+       },
+       {
+        "value": "right",
+        "label": "Right"
+       }
+      ]
+     },
+     {
+      "key": "top_at",
+      "label": "Top At",
+      "type": "breakpoint",
+      "layout": "inline",
+      "if": {
+       "path": "design.image.position",
+       "op": "in",
+       "value": [
+        "left",
+        "right"
+       ]
+      }
+     },
+     {
+      "key": "vertical_alignment",
+      "label": "Vertical Alignment",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "if": {
+       "path": "design.image.position",
+       "op": "in",
+       "value": [
+        "left",
+        "right"
+       ]
+      },
+      "options": [
+       {
+        "value": "top",
+        "label": "Top"
+       },
+       {
+        "value": "middle",
+        "label": "Middle"
+       },
+       {
+        "value": "bottom",
+        "label": "Bottom"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "children": [
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "text",
+      "label": "Text",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     }
+    ]
+   },
+   {
+    "key": "button",
+    "label": "Button",
+    "type": "section",
+    "ui": "popout",
+    "preset": "AtomV1ButtonDesign"
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "after_image",
+      "label": "After Image",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "below_title",
+      "label": "Below Title",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "above_button",
+      "label": "Above Button",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "container",
+      "label": "Container",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_margin_y"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. ",
+    "title": "The #1 Visual Builder",
+    "button": {
+     "text": "Learn More"
+    }
+   }
+  },
+  "design": {
+   "container": {
+    "width": {
+     "@base": "500px"
+    },
+    "background": "#FFFFFFFF",
+    "borders": {
+     "radius": {
+      "@base": {
+       "all": "4px"
+      }
+     },
+     "shadow": {
+      "@base": [
+       {
+        "x": "0px",
+        "y": "0px",
+        "blur": "40px",
+        "spread": "0px",
+        "color": "#0000001C"
+       }
+      ]
+     }
+    },
+    "padding": {
+     "@base": {
+      "left": "30px",
+      "right": "30px",
+      "top": "30px",
+      "bottom": "30px"
+     }
+    },
+    "content_position": {
+     "@base": "left"
+    }
+   }
+  }
+ }
+}

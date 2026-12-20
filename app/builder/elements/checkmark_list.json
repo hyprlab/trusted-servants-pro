@@ -1,0 +1,361 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "list",
+      "label": "List",
+      "type": "repeater",
+      "layout": "vertical",
+      "item_label": "{text}",
+      "default_title": "List Item",
+      "fields": [
+       {
+        "key": "text",
+        "label": "Text",
+        "type": "text",
+        "layout": "vertical",
+        "multiline": true,
+        "dynamic": "string"
+       },
+       {
+        "key": "icon",
+        "label": "Icon",
+        "type": "buttonbar",
+        "layout": "vertical",
+        "options": [
+         {
+          "value": "yes",
+          "label": "Positive"
+         },
+         {
+          "value": "no",
+          "label": "Negative"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "key": "positive_icon",
+      "label": "Positive Icon",
+      "type": "icon",
+      "layout": "vertical"
+     },
+     {
+      "key": "negative_icon",
+      "label": "Negative Icon",
+      "type": "icon",
+      "layout": "vertical"
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "icon",
+    "label": "Icon",
+    "type": "section",
+    "children": [
+     {
+      "key": "size",
+      "label": "Size",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 8,
+      "max": 50,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "positive_color",
+      "label": "Positive Color",
+      "type": "color",
+      "layout": "inline",
+      "if": {
+       "path": "design.icon.background.enable",
+       "op": "unset"
+      }
+     },
+     {
+      "key": "negative_color",
+      "label": "Negative Color",
+      "type": "color",
+      "layout": "inline",
+      "if": {
+       "path": "design.icon.background.enable",
+       "op": "unset"
+      }
+     },
+     {
+      "key": "background",
+      "label": "Background",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "icon_color",
+      "label": "Icon Color",
+      "type": "color",
+      "layout": "inline",
+      "if": {
+       "path": "design.icon.background",
+       "op": "set"
+      }
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": {
+       "path": "design.icon.background",
+       "op": "set"
+      },
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "radius",
+      "label": "Radius",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": {
+       "path": "design.icon.background",
+       "op": "set"
+      },
+      "min": 0,
+      "max": 40,
+      "step": 1
+     },
+     {
+      "key": "advanced",
+      "label": "Advanced",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "positive_nudge",
+        "label": "Positive Nudge",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true
+       },
+       {
+        "key": "negative_nudge",
+        "label": "Negative Nudge",
+        "type": "unit",
+        "layout": "inline",
+        "responsive": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "layout",
+    "label": "Layout",
+    "type": "section",
+    "ui": "accordion",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "text_indent",
+      "label": "Text Indent",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 1,
+      "max": 30,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "space_between_items",
+      "label": "Space Between Items",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "min": 0,
+      "max": 75,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "alignment_when_vertical",
+      "label": "Alignment When Vertical",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "if": {
+       "path": "design.layout.stacking",
+       "op": "not_equals",
+       "value": "horizontal"
+      },
+      "options": [
+       {
+        "value": "left",
+        "label": "Left",
+        "icon": "AlignLeftIcon"
+       },
+       {
+        "value": "center",
+        "label": "Center",
+        "icon": "AlignCenterIcon"
+       },
+       {
+        "value": "right",
+        "label": "Right",
+        "icon": "AlignRightIcon"
+       }
+      ]
+     },
+     {
+      "key": "horizontal",
+      "label": "Horizontal",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "alignment",
+      "label": "Alignment",
+      "type": "select",
+      "layout": "inline",
+      "if": {
+       "path": "design.layout.horizontal",
+       "op": "set"
+      },
+      "options": [
+       {
+        "value": "space-between",
+        "label": "Between"
+       },
+       {
+        "value": "space-around",
+        "label": "Around"
+       },
+       {
+        "value": "center",
+        "label": "Center"
+       },
+       {
+        "value": "flex-start",
+        "label": "Start"
+       },
+       {
+        "value": "flex-end",
+        "label": "End"
+       }
+      ]
+     },
+     {
+      "key": "force_vertical_stacking",
+      "label": "Force Vertical Stacking",
+      "type": "breakpoint",
+      "layout": "inline",
+      "if": {
+       "path": "design.layout.horizontal",
+       "op": "set"
+      }
+     }
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "ui": "popout",
+    "preset": "typography_with_effects_and_align"
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "list": [
+     {
+      "icon": "yes",
+      "text": "Lifetime unlimited license"
+     },
+     {
+      "icon": "yes",
+      "text": "Everything you need and more"
+     },
+     {
+      "icon": "yes",
+      "text": "All the features you want"
+     },
+     {
+      "text": "Gutenberg integration",
+      "icon": "no"
+     },
+     {
+      "icon": "no",
+      "text": "Composite elements"
+     }
+    ]
+   }
+  },
+  "design": {
+   "icon": {
+    "background": true,
+    "size": {
+     "@base": "20px"
+    },
+    "radius": {
+     "@base": "2px"
+    },
+    "padding": {
+     "@base": "6px"
+    },
+    "positive_color": "#0DA532",
+    "negative_color": "#D4351E"
+   },
+   "layout": {
+    "alignment_when_vertical": "left",
+    "text_indent": {
+     "@base": "12px"
+    },
+    "space_between_items": {
+     "@base": "28px"
+    }
+   }
+  }
+ }
+}

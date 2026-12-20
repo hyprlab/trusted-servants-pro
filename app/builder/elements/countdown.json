@@ -1,0 +1,1497 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "timer",
+    "label": "Timer",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "timer_type",
+      "label": "Timer Type",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "fixed",
+        "label": "Fixed"
+       },
+       {
+        "value": "evergreen",
+        "label": "Evergreen"
+       }
+      ]
+     },
+     {
+      "key": "timezone",
+      "label": "Timezone",
+      "type": "select",
+      "layout": "inline",
+      "if": {
+       "path": "content.timer.timer_type",
+       "op": "not_equals",
+       "value": "evergreen"
+      },
+      "options": [
+       {
+        "value": "local",
+        "label": "User Local"
+       },
+       {
+        "value": "Pacific/Midway",
+        "label": "(UTC-11:00) Midway Island"
+       },
+       {
+        "value": "Pacific/Samoa",
+        "label": "(UTC-11:00) Samoa"
+       },
+       {
+        "value": "Pacific/Honolulu",
+        "label": "(UTC-10:00) Hawaii"
+       },
+       {
+        "value": "US/Alaska",
+        "label": "(UTC-09:00) Alaska"
+       },
+       {
+        "value": "America/Los_Angeles",
+        "label": "(UTC-08:00) Pacific Time (US & Canada)"
+       },
+       {
+        "value": "America/Tijuana",
+        "label": "(UTC-08:00) Tijuana"
+       },
+       {
+        "value": "US/Arizona",
+        "label": "(UTC-07:00) Arizona"
+       },
+       {
+        "value": "America/Chihuahua",
+        "label": "(UTC-07:00) Chihuahua"
+       },
+       {
+        "value": "America/Chihuahua",
+        "label": "(UTC-07:00) La Paz"
+       },
+       {
+        "value": "America/Mazatlan",
+        "label": "(UTC-07:00) Mazatlan"
+       },
+       {
+        "value": "US/Mountain",
+        "label": "(UTC-07:00) Mountain Time (US & Canada)"
+       },
+       {
+        "value": "America/Managua",
+        "label": "(UTC-06:00) Central America"
+       },
+       {
+        "value": "US/Central",
+        "label": "(UTC-06:00) Central Time (US & Canada)"
+       },
+       {
+        "value": "America/Mexico_City",
+        "label": "UTC-06:00) Guadalajara"
+       },
+       {
+        "value": "America/Mexico_City",
+        "label": "(UTC-06:00) Mexico City"
+       },
+       {
+        "value": "America/Monterrey",
+        "label": "(UTC-06:00) Monterrey"
+       },
+       {
+        "value": "Canada/Saskatchewan",
+        "label": "(UTC-06:00) Saskatchewan"
+       },
+       {
+        "value": "America/Bogota",
+        "label": "(UTC-05:00) Bogota"
+       },
+       {
+        "value": "US/Eastern",
+        "label": "(UTC-05:00) Eastern Time (US & Canada)"
+       },
+       {
+        "value": "US/East-Indiana",
+        "label": "(UTC-05:00) Indiana (East)"
+       },
+       {
+        "value": "America/Lima",
+        "label": "(UTC-05:00) Lima"
+       },
+       {
+        "value": "America/Bogota",
+        "label": "(UTC-05:00) Quito"
+       },
+       {
+        "value": "Canada/Atlantic",
+        "label": "(UTC-04:00) Atlantic Time (Canada)"
+       },
+       {
+        "value": "America/Caracas",
+        "label": "(UTC-04:30) Caracas"
+       },
+       {
+        "value": "America/La_Paz",
+        "label": "(UTC-04:00) La Paz"
+       },
+       {
+        "value": "America/Santiago",
+        "label": "(UTC-04:00) Santiago"
+       },
+       {
+        "value": "Canada/Newfoundland",
+        "label": "(UTC-03:30) Newfoundland"
+       },
+       {
+        "value": "America/Sao_Paulo",
+        "label": "(UTC-03:00) Brasilia"
+       },
+       {
+        "value": "America/Argentina/Buenos_Aires",
+        "label": "(UTC-03:00) Buenos Aires"
+       },
+       {
+        "value": "America/Argentina/Buenos_Aires",
+        "label": "UTC-03:00) Georgetown"
+       },
+       {
+        "value": "America/Godthab",
+        "label": "(UTC-03:00) Greenland"
+       },
+       {
+        "value": "America/Noronha",
+        "label": "(UTC-02:00) Mid-Atlantic"
+       },
+       {
+        "value": "Atlantic/Azores",
+        "label": "(UTC-01:00) Azores"
+       },
+       {
+        "value": "Atlantic/Cape_Verde",
+        "label": "(UTC-01:00) Cape Verde Is."
+       },
+       {
+        "value": "Africa/Casablanca",
+        "label": "(UTC+00:00) Casablanca"
+       },
+       {
+        "value": "Europe/London",
+        "label": "(UTC+00:00) Edinburgh"
+       },
+       {
+        "value": "Etc/Greenwich",
+        "label": "(UTC+00:00) Greenwich Mean Time : Dublin"
+       },
+       {
+        "value": "Europe/Lisbon",
+        "label": "(UTC+00:00) Lisbon"
+       },
+       {
+        "value": "Europe/London",
+        "label": "(UTC+00:00) London"
+       },
+       {
+        "value": "Africa/Monrovia",
+        "label": "UTC+00:00) Monrovia"
+       },
+       {
+        "value": "UTC",
+        "label": "UTC "
+       },
+       {
+        "value": "Europe/Amsterdam",
+        "label": "(UTC+01:00) Amsterdam"
+       },
+       {
+        "value": "Europe/Belgrade",
+        "label": "(UTC+01:00) Belgrade"
+       },
+       {
+        "value": "Europe/Berlin",
+        "label": "(UTC+01:00) Berlin"
+       },
+       {
+        "value": "Europe/Berlin",
+        "label": "(UTC+01:00) Bern"
+       },
+       {
+        "value": "Europe/Bratislava",
+        "label": "(UTC+01:00) Bratislava"
+       },
+       {
+        "value": "Europe/Brussels",
+        "label": "(UTC+01:00) Brussels"
+       },
+       {
+        "value": "Europe/Budapest",
+        "label": "(UTC+01:00) Budapest"
+       },
+       {
+        "value": "Europe/Copenhagen",
+        "label": "(UTC+01:00) Copenhagen"
+       },
+       {
+        "value": "Europe/Ljubljana",
+        "label": "(UTC+01:00) Ljubljana"
+       },
+       {
+        "value": "Europe/Madrid",
+        "label": "(UTC+01:00) Madrid"
+       },
+       {
+        "value": "Europe/Paris",
+        "label": "(UTC+01:00) Paris"
+       },
+       {
+        "value": "Europe/Prague",
+        "label": "(UTC+01:00) Prague"
+       },
+       {
+        "value": "Europe/Rome",
+        "label": "(UTC+01:00) Rome"
+       },
+       {
+        "value": "Europe/Sarajevo",
+        "label": "UTC+01:00) Sarajevo"
+       },
+       {
+        "value": "Europe/Skopje",
+        "label": "(UTC+01:00) Skopje"
+       },
+       {
+        "value": "Europe/Stockholm",
+        "label": "(UTC+01:00) Stockholm"
+       },
+       {
+        "value": "Europe/Vienna",
+        "label": "UTC+01:00) Vienna"
+       },
+       {
+        "value": "Europe/Warsaw",
+        "label": "(UTC+01:00) Warsaw"
+       },
+       {
+        "value": "Africa/Lagos",
+        "label": "(UTC+01:00) West Central Africa"
+       },
+       {
+        "value": "Europe/Zagreb",
+        "label": "(UTC+01:00) Zagreb"
+       },
+       {
+        "value": "Europe/Athens",
+        "label": "(UTC+02:00) Athens"
+       },
+       {
+        "value": "Europe/Bucharest",
+        "label": "(UTC+02:00) Bucharest"
+       },
+       {
+        "value": "Africa/Cairo",
+        "label": "(UTC+02:00) Cairo"
+       },
+       {
+        "value": "Africa/Harare",
+        "label": "(UTC+02:00) Harare"
+       },
+       {
+        "value": "Europe/Helsinki",
+        "label": "(UTC+02:00) Helsinki"
+       },
+       {
+        "value": "Europe/Istanbul",
+        "label": "(UTC+02:00) Istanbul"
+       },
+       {
+        "value": "Asia/Jerusalem",
+        "label": "(UTC+02:00) Jerusalem"
+       },
+       {
+        "value": "Europe/Helsinki",
+        "label": "(UTC+02:00) Kyiv"
+       },
+       {
+        "value": "Africa/Johannesburg",
+        "label": "(UTC+02:00) Pretoria"
+       },
+       {
+        "value": "Europe/Riga",
+        "label": "(UTC+02:00) Riga"
+       },
+       {
+        "value": "Europe/Sofia",
+        "label": "UTC+02:00) Sofia"
+       },
+       {
+        "value": "Europe/Tallinn",
+        "label": "(UTC+02:00) Tallinn"
+       },
+       {
+        "value": "Europe/Vilnius",
+        "label": "(UTC+02:00) Vilnius"
+       },
+       {
+        "value": "Asia/Baghdad",
+        "label": "(UTC+03:00) Baghdad"
+       },
+       {
+        "value": "Asia/Kuwait",
+        "label": "(UTC+03:00) Kuwait"
+       },
+       {
+        "value": "Europe/Minsk",
+        "label": "(UTC+03:00) Minsk"
+       },
+       {
+        "value": "Africa/Nairobi",
+        "label": "(UTC+03:00) Nairobi"
+       },
+       {
+        "value": "Asia/Riyadh",
+        "label": "(UTC+03:00) Riyadh"
+       },
+       {
+        "value": "Europe/Volgograd",
+        "label": "(UTC+03:00) Volgograd"
+       },
+       {
+        "value": "Asia/Tehran",
+        "label": "(UTC+03:30) Tehran"
+       },
+       {
+        "value": "Asia/Muscat",
+        "label": "(UTC+04:00) Abu Dhabi"
+       },
+       {
+        "value": "Asia/Baku",
+        "label": "(UTC+04:00) Baku"
+       },
+       {
+        "value": "Europe/Moscow",
+        "label": "UTC+04:00) Moscow"
+       },
+       {
+        "value": "Asia/Muscat",
+        "label": "UTC+04:00) Muscat"
+       },
+       {
+        "value": "Europe/Moscow",
+        "label": "(UTC+04:00) St. Petersburg"
+       },
+       {
+        "value": "Asia/Tbilisi",
+        "label": "(UTC+04:00) Tbilisi"
+       },
+       {
+        "value": "Asia/Yerevan",
+        "label": "(UTC+04:00) Yerevan"
+       },
+       {
+        "value": "Asia/Kabul",
+        "label": "(UTC+04:30) Kabul"
+       },
+       {
+        "value": "Asia/Karachi",
+        "label": "(UTC+05:00) Islamabad"
+       },
+       {
+        "value": "Asia/Karachi",
+        "label": "UTC+05:00) Karachi"
+       },
+       {
+        "value": "Asia/Tashkent",
+        "label": "(UTC+05:00) Tashkent"
+       },
+       {
+        "value": "Asia/Calcutta",
+        "label": "(UTC+05:30) Chennai"
+       },
+       {
+        "value": "Asia/Kolkata",
+        "label": "(UTC+05:30) Kolkata"
+       },
+       {
+        "value": "Asia/Calcutta",
+        "label": "(UTC+05:30) Mumbai"
+       },
+       {
+        "value": "Asia/Calcutta",
+        "label": "(UTC+05:30) New Delhi"
+       },
+       {
+        "value": "Asia/Calcutta",
+        "label": "(UTC+05:30) Sri Jayawardenepura"
+       },
+       {
+        "value": "Asia/Katmandu",
+        "label": "(UTC+05:45) Kathmandu"
+       },
+       {
+        "value": "Asia/Almaty",
+        "label": "(UTC+06:00) Almaty"
+       },
+       {
+        "value": "Asia/Dhaka",
+        "label": "(UTC+06:00) Astana"
+       },
+       {
+        "value": "Asia/Dhaka",
+        "label": "(UTC+06:00) Dhaka"
+       },
+       {
+        "value": "Asia/Yekaterinburg",
+        "label": "(UTC+06:00) Ekaterinburg"
+       },
+       {
+        "value": "Asia/Rangoon",
+        "label": "(UTC+06:30) Rangoon"
+       },
+       {
+        "value": "Asia/Bangkok",
+        "label": "(UTC+07:00) Bangkok"
+       },
+       {
+        "value": "Asia/Bangkok",
+        "label": "UTC+07:00) Hanoi"
+       },
+       {
+        "value": "Asia/Jakarta",
+        "label": "(UTC+07:00) Jakarta"
+       },
+       {
+        "value": "Asia/Novosibirsk",
+        "label": "(UTC+07:00) Novosibirsk"
+       },
+       {
+        "value": "Asia/Hong_Kong",
+        "label": "(UTC+08:00) Beijing"
+       },
+       {
+        "value": "Asia/Chongqing",
+        "label": "(UTC+08:00) Chongqing"
+       },
+       {
+        "value": "Asia/Hong_Kong",
+        "label": "(UTC+08:00) Hong Kong"
+       },
+       {
+        "value": "Asia/Krasnoyarsk",
+        "label": "(UTC+08:00) Krasnoyarsk"
+       },
+       {
+        "value": "Asia/Kuala_Lumpur",
+        "label": "(UTC+08:00) Kuala Lumpur"
+       },
+       {
+        "value": "Australia/Perth",
+        "label": "(UTC+08:00) Perth"
+       },
+       {
+        "value": "Asia/Singapore",
+        "label": "(UTC+08:00) Singapore"
+       },
+       {
+        "value": "Asia/Taipei",
+        "label": "(UTC+08:00) Taipei"
+       },
+       {
+        "value": "Asia/Ulan_Bator",
+        "label": "(UTC+08:00) Ulaan Bataar"
+       },
+       {
+        "value": "Asia/Urumqi",
+        "label": "(UTC+08:00) Urumqi"
+       },
+       {
+        "value": "Asia/Irkutsk",
+        "label": "(UTC+09:00) Irkutsk"
+       },
+       {
+        "value": "Asia/Tokyo",
+        "label": "(UTC+09:00) Osaka"
+       },
+       {
+        "value": "Asia/Tokyo",
+        "label": "UTC+09:00) Sapporo"
+       },
+       {
+        "value": "Asia/Seoul",
+        "label": "(UTC+09:00) Seoul"
+       },
+       {
+        "value": "Asia/Tokyo",
+        "label": "(UTC+09:00) Tokyo"
+       },
+       {
+        "value": "Australia/Adelaide",
+        "label": "(UTC+09:30) Adelaide"
+       },
+       {
+        "value": "Australia/Darwin",
+        "label": "(UTC+09:30) Darwin"
+       },
+       {
+        "value": "Australia/Brisbane",
+        "label": "(UTC+10:00) Brisbane"
+       },
+       {
+        "value": "Australia/Canberra",
+        "label": "(UTC+10:00) Canberra"
+       },
+       {
+        "value": "Pacific/Guam",
+        "label": "(UTC+10:00) Guam"
+       },
+       {
+        "value": "Australia/Hobart",
+        "label": "(UTC+10:00) Hobart"
+       },
+       {
+        "value": "Australia/Melbourne",
+        "label": "(UTC+10:00) Melbourne"
+       },
+       {
+        "value": "Pacific/Port_Moresby",
+        "label": "(UTC+10:00) Port Moresby"
+       },
+       {
+        "value": "Australia/Sydney",
+        "label": "(UTC+10:00) Sydney"
+       },
+       {
+        "value": "Asia/Yakutsk",
+        "label": "(UTC+10:00) Yakutsk"
+       },
+       {
+        "value": "Asia/Vladivostok",
+        "label": "(UTC+11:00) Vladivostok"
+       },
+       {
+        "value": "Pacific/Auckland",
+        "label": "(UTC+12:00) Auckland"
+       },
+       {
+        "value": "Pacific/Fiji",
+        "label": "(UTC+12:00) Fiji"
+       },
+       {
+        "value": "Pacific/Kwajalein",
+        "label": "UTC+12:00) International Date Line West"
+       },
+       {
+        "value": "Asia/Kamchatka",
+        "label": "(UTC+12:00) Kamchatka"
+       },
+       {
+        "value": "Asia/Magadan",
+        "label": "(UTC+12:00) Magadan"
+       },
+       {
+        "value": "Pacific/Fiji",
+        "label": "(UTC+12:00) Marshall Is."
+       },
+       {
+        "value": "Asia/Magadan",
+        "label": "(UTC+12:00) New Caledonia"
+       },
+       {
+        "value": "Asia/Magadan",
+        "label": "(UTC+12:00) Solomon Is."
+       },
+       {
+        "value": "Pacific/Auckland",
+        "label": "UTC+12:00) Wellington"
+       },
+       {
+        "value": "Pacific/Tongatapu",
+        "label": "(UTC+13:00) Nukualofa"
+       }
+      ]
+     },
+     {
+      "key": "year",
+      "label": "Year",
+      "type": "select",
+      "layout": "inline",
+      "if": {
+       "path": "content.timer.timer_type",
+       "op": "not_in",
+       "value": [
+        "evergreen"
+       ]
+      },
+      "options": [
+       {
+        "value": "2021",
+        "label": "2021"
+       },
+       {
+        "value": "2022",
+        "label": "2022"
+       },
+       {
+        "value": "2023",
+        "label": "2023"
+       },
+       {
+        "value": "2024",
+        "label": "2024"
+       },
+       {
+        "value": "2025",
+        "label": "2025"
+       },
+       {
+        "value": "2026",
+        "label": "2026"
+       },
+       {
+        "value": "2027",
+        "label": "2027"
+       },
+       {
+        "value": "2028",
+        "label": "2028"
+       },
+       {
+        "value": "2029",
+        "label": "2029"
+       },
+       {
+        "value": "2030",
+        "label": "2030"
+       },
+       {
+        "value": "2031",
+        "label": "2031"
+       },
+       {
+        "value": "2032",
+        "label": "2032"
+       },
+       {
+        "value": "2033",
+        "label": "2033"
+       },
+       {
+        "value": "2034",
+        "label": "2034"
+       },
+       {
+        "value": "2035",
+        "label": "2035"
+       },
+       {
+        "value": "2036",
+        "label": "2036"
+       },
+       {
+        "value": "2037",
+        "label": "2037"
+       },
+       {
+        "value": "2038",
+        "label": "2038"
+       },
+       {
+        "value": "2039",
+        "label": "2039"
+       },
+       {
+        "value": "2040",
+        "label": "2040"
+       }
+      ]
+     },
+     {
+      "key": "month",
+      "label": "Month",
+      "type": "select",
+      "layout": "inline",
+      "if": {
+       "path": "content.timer.timer_type",
+       "op": "not_in",
+       "value": [
+        "evergreen"
+       ]
+      },
+      "options": [
+       {
+        "value": "Jan",
+        "label": "Jan"
+       },
+       {
+        "value": "Feb",
+        "label": "Feb"
+       },
+       {
+        "value": "Mar",
+        "label": "Mar"
+       },
+       {
+        "value": "Apr",
+        "label": "Apr"
+       },
+       {
+        "value": "May",
+        "label": "May"
+       },
+       {
+        "value": "Jun",
+        "label": "Jun"
+       },
+       {
+        "value": "Jul",
+        "label": "Jul"
+       },
+       {
+        "value": "Aug",
+        "label": "Aug"
+       },
+       {
+        "value": "Sep",
+        "label": "Sep"
+       },
+       {
+        "value": "Oct",
+        "label": "Oct"
+       },
+       {
+        "value": "Nov",
+        "label": "Nov"
+       },
+       {
+        "value": "Dec",
+        "label": "Dec"
+       }
+      ]
+     },
+     {
+      "key": "days",
+      "label": "Days",
+      "type": "number",
+      "layout": "inline",
+      "min": 0,
+      "max": 31,
+      "step": 1
+     },
+     {
+      "key": "hours",
+      "label": "Hours",
+      "type": "number",
+      "layout": "inline",
+      "min": 0,
+      "max": 23,
+      "step": 1
+     },
+     {
+      "key": "minutes",
+      "label": "Minutes",
+      "type": "number",
+      "layout": "inline",
+      "min": 0,
+      "max": 59,
+      "step": 1
+     },
+     {
+      "key": "seconds",
+      "label": "Seconds",
+      "type": "number",
+      "layout": "inline",
+      "min": 0,
+      "max": 59,
+      "step": 1
+     },
+     {
+      "key": "time_units",
+      "label": "Time Units",
+      "type": "section",
+      "ui": "popout",
+      "layout": "vertical",
+      "children": [
+       {
+        "key": "days",
+        "label": "Days",
+        "type": "section",
+        "ui": "popout",
+        "layout": "vertical",
+        "children": [
+         {
+          "key": "hide",
+          "label": "Hide",
+          "type": "toggle",
+          "layout": "vertical"
+         },
+         {
+          "key": "singular",
+          "label": "Singular",
+          "type": "text",
+          "layout": "vertical"
+         },
+         {
+          "key": "plural",
+          "label": "Plural",
+          "type": "text",
+          "layout": "vertical"
+         }
+        ]
+       },
+       {
+        "key": "hours",
+        "label": "Hours",
+        "type": "section",
+        "ui": "popout",
+        "layout": "vertical",
+        "children": [
+         {
+          "key": "hide",
+          "label": "Hide",
+          "type": "toggle",
+          "layout": "vertical"
+         },
+         {
+          "key": "singular",
+          "label": "Singular",
+          "type": "text",
+          "layout": "vertical"
+         },
+         {
+          "key": "plural",
+          "label": "Plural",
+          "type": "text",
+          "layout": "vertical"
+         }
+        ]
+       },
+       {
+        "key": "minutes",
+        "label": "Minutes",
+        "type": "section",
+        "ui": "popout",
+        "layout": "vertical",
+        "children": [
+         {
+          "key": "hide",
+          "label": "Hide",
+          "type": "toggle",
+          "layout": "vertical"
+         },
+         {
+          "key": "singular",
+          "label": "Singular",
+          "type": "text",
+          "layout": "vertical"
+         },
+         {
+          "key": "plural",
+          "label": "Plural",
+          "type": "text",
+          "layout": "vertical"
+         }
+        ]
+       },
+       {
+        "key": "seconds",
+        "label": "Seconds",
+        "type": "section",
+        "ui": "popout",
+        "layout": "vertical",
+        "children": [
+         {
+          "key": "hide",
+          "label": "Hide",
+          "type": "toggle",
+          "layout": "vertical"
+         },
+         {
+          "key": "singular",
+          "label": "Singular",
+          "type": "text",
+          "layout": "vertical"
+         },
+         {
+          "key": "plural",
+          "label": "Plural",
+          "type": "text",
+          "layout": "vertical"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "expire",
+    "label": "Expire",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "expire_type",
+      "label": "Expire Type",
+      "type": "select",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "message",
+        "label": "Show Message"
+       },
+       {
+        "value": "redirect",
+        "label": "Redirect"
+       }
+      ]
+     },
+     {
+      "key": "hide_timer_when_expired",
+      "label": "Hide timer when expired",
+      "type": "toggle",
+      "layout": "inline",
+      "if": {
+       "path": "content.expire.expire_type",
+       "op": "equals",
+       "value": "message"
+      }
+     },
+     {
+      "key": "message",
+      "label": "Message",
+      "type": "richtext",
+      "layout": "vertical",
+      "if": {
+       "path": "content.expire.expire_type",
+       "op": "equals",
+       "value": "message"
+      }
+     },
+     {
+      "key": "redirect",
+      "label": "Redirect",
+      "type": "url",
+      "layout": "vertical",
+      "if": {
+       "path": "content.expire.expire_type",
+       "op": "equals",
+       "value": "redirect"
+      }
+     },
+     {
+      "key": "show_message_preview",
+      "label": "Show Message Preview",
+      "type": "toggle",
+      "layout": "vertical",
+      "if": {
+       "path": "content.expire.expire_type",
+       "op": "equals",
+       "value": "message"
+      }
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "timer",
+    "label": "Timer",
+    "type": "section",
+    "children": [
+     {
+      "key": "align",
+      "label": "Align",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "options": [
+       {
+        "value": "flex-start",
+        "label": "Left"
+       },
+       {
+        "value": "center",
+        "label": "Center"
+       },
+       {
+        "value": "flex-end",
+        "label": "Right"
+       }
+      ]
+     },
+     {
+      "key": "divider_width",
+      "label": "Divider Width",
+      "type": "unit",
+      "layout": "inline",
+      "if": {
+       "path": "design.timer.divider_type",
+       "op": "equals",
+       "value": "line"
+      },
+      "min": 1,
+      "max": 48,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "labels",
+      "label": "Labels",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "children": [
+       {
+        "key": "label_position",
+        "label": "Label Position",
+        "type": "buttonbar",
+        "layout": "vertical",
+        "if": {
+         "path": "design.digits.animation",
+         "op": "not_in",
+         "value": [
+          "flip"
+         ]
+        },
+        "options": [
+         {
+          "value": "inside",
+          "label": "Inside"
+         },
+         {
+          "value": "outside",
+          "label": "Outside"
+         }
+        ]
+       },
+       {
+        "key": "above_label",
+        "label": "Above Label",
+        "type": "unit",
+        "layout": "inline",
+        "min": 0,
+        "max": 128,
+        "step": 1,
+        "units": [
+         "px"
+        ],
+        "default_unit": "px"
+       }
+      ]
+     },
+     {
+      "key": "divider",
+      "label": "Divider",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "if": {
+       "path": "design.timer.labels.label_position",
+       "op": "not_equals",
+       "value": "outside"
+      },
+      "children": [
+       {
+        "key": "type",
+        "label": "Type",
+        "type": "buttonbar",
+        "layout": "inline",
+        "options": [
+         {
+          "value": "line",
+          "label": "Line"
+         },
+         {
+          "value": "colon",
+          "label": "Colon"
+         }
+        ]
+       },
+       {
+        "key": "color",
+        "label": "Color",
+        "type": "color",
+        "layout": "inline",
+        "if": {
+         "path": "design.timer.divider_type",
+         "op": "not_equals",
+         "value": "none"
+        }
+       },
+       {
+        "key": "width",
+        "label": "Width",
+        "type": "unit",
+        "layout": "inline",
+        "if": {
+         "path": "design.timer.divider.type",
+         "op": "equals",
+         "value": "line"
+        },
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "units": [
+         "px"
+        ],
+        "default_unit": "px"
+       },
+       {
+        "key": "size",
+        "label": "Size",
+        "type": "unit",
+        "layout": "inline",
+        "if": {
+         "path": "design.timer.divider.type",
+         "op": "equals",
+         "value": "colon"
+        },
+        "min": 6,
+        "max": 20,
+        "step": 1,
+        "units": [
+         "px"
+        ],
+        "default_unit": "px"
+       },
+       {
+        "key": "height",
+        "label": "Height",
+        "type": "unit",
+        "layout": "inline",
+        "if": {
+         "path": "design.timer.divider.type",
+         "op": "equals",
+         "value": "line"
+        },
+        "min": 5,
+        "max": 100,
+        "step": 5,
+        "units": [
+         "%"
+        ],
+        "default_unit": "%"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "digits",
+    "label": "Digits",
+    "type": "section",
+    "children": [
+     {
+      "key": "space_between",
+      "label": "Space Between",
+      "type": "unit",
+      "layout": "inline",
+      "min": 0,
+      "max": 128,
+      "step": 1,
+      "units": [
+       "px"
+      ],
+      "default_unit": "px"
+     },
+     {
+      "key": "style",
+      "label": "Style",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": null,
+        "label": "Default"
+       },
+       {
+        "value": "donut",
+        "label": "Donut"
+       },
+       {
+        "value": "flip",
+        "label": "Flip"
+       }
+      ]
+     },
+     {
+      "key": "default",
+      "label": "Default",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "if": {
+       "path": "design.digits.style",
+       "op": "not_in",
+       "value": [
+        "flip",
+        "donut"
+       ]
+      },
+      "children": [
+       {
+        "key": "background",
+        "label": "Background",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "border",
+        "label": "Border",
+        "type": "buttonbar",
+        "layout": "vertical",
+        "options": [
+         {
+          "value": "circle",
+          "label": "Circle"
+         },
+         {
+          "value": "round",
+          "label": "Round"
+         },
+         {
+          "value": "custom",
+          "label": "Custom"
+         }
+        ]
+       },
+       {
+        "key": "padding",
+        "label": "Padding",
+        "type": "unit",
+        "layout": "inline",
+        "if": {
+         "path": "design.digits.default.border",
+         "op": "not_in",
+         "value": [
+          "circle"
+         ]
+        },
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "units": [
+         "px"
+        ]
+       },
+       {
+        "key": "radius",
+        "label": "Radius",
+        "type": "unit",
+        "layout": "inline",
+        "if": {
+         "path": "design.digits.default.border",
+         "op": "equals",
+         "value": "custom"
+        },
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "units": [
+         "px"
+        ]
+       },
+       {
+        "key": "size",
+        "label": "Size",
+        "type": "unit",
+        "layout": "inline",
+        "if": {
+         "path": "design.digits.default.border",
+         "op": "equals",
+         "value": "circle"
+        },
+        "min": 0,
+        "max": 300,
+        "step": 1,
+        "units": [
+         "px",
+         "em"
+        ]
+       }
+      ]
+     },
+     {
+      "key": "donut",
+      "label": "Donut",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "if": {
+       "path": "design.digits.style",
+       "op": "equals",
+       "value": "donut"
+      },
+      "children": [
+       {
+        "key": "size",
+        "label": "Size",
+        "type": "unit",
+        "layout": "inline",
+        "min": 0,
+        "max": 300,
+        "step": 1,
+        "units": [
+         "px",
+         "em"
+        ]
+       },
+       {
+        "key": "background",
+        "label": "Background",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "line",
+        "label": "Line",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "line_width",
+        "label": "Line Width",
+        "type": "unit",
+        "layout": "inline",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "units": [
+         "px"
+        ],
+        "default_unit": "px"
+       },
+       {
+        "key": "line_cap",
+        "label": "Line Cap",
+        "type": "buttonbar",
+        "layout": "vertical",
+        "options": [
+         {
+          "value": "square",
+          "label": "Square"
+         },
+         {
+          "value": "round",
+          "label": "Round"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "key": "flip",
+      "label": "Flip",
+      "type": "section",
+      "ui": "popout",
+      "layout": "inline",
+      "if": {
+       "path": "design.digits.style",
+       "op": "equals",
+       "value": "flip"
+      },
+      "children": [
+       {
+        "key": "size",
+        "label": "Size",
+        "type": "unit",
+        "layout": "inline",
+        "min": 5,
+        "max": 50,
+        "step": 5,
+        "units": [
+         "px"
+        ],
+        "default_unit": "px"
+       },
+       {
+        "key": "background",
+        "label": "Background",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "shadow",
+        "label": "Shadow",
+        "type": "shadow",
+        "layout": "vertical"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "children": [
+     {
+      "key": "digits",
+      "label": "Digits",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography"
+     },
+     {
+      "key": "labels",
+      "label": "Labels",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography"
+     },
+     {
+      "key": "expired_message",
+      "label": "Expired Message",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography"
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "container",
+      "label": "Container",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_margin_y"
+     },
+     {
+      "key": "expired_message",
+      "label": "Expired Message",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_padding_all"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "timer": {
+    "timer_type": "fixed",
+    "timezone": "local",
+    "year": "2030",
+    "month": "Jan",
+    "days": 1,
+    "hours": 0,
+    "minutes": 0,
+    "seconds": 0
+   },
+   "expire": {
+    "expire_type": "message",
+    "message": "Offer Expired"
+   }
+  }
+ }
+}

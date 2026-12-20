@@ -1,0 +1,100 @@
+{% import "_gallery_tabs" as gt %}
+{% import "_gallery_slider" as gs %}
+{% set lay = design.layout or {} %}
+{% set kind = lay.type or 'grid' %}
+{% set imgs = design.images or {} %}
+{% set caps = design.captions or {} %}
+%%SELECTOR%% {
+--width: {{ unit(lay.width) }};
+--columns: {{ lay.columns if ((lay.columns or 0)|int(0)) > 0 else '' }};
+--column-gap: {{ unit(lay.gap) }};
+--ratio: {{ lay.aspect_ratio if lay.aspect_ratio != 'custom' else '' }};
+--ratioSlider: {{ lay.slider_images.aspect_ratio if lay.slider_images and lay.slider_images.aspect_ratio != '0' else '' }};
+--ratio-custom-height: {{ unit(lay.custom_height) }};
+--justified-row-height: {{ unit(lay.row_height) }};
+--hover-duration: {{ unit(imgs.duration, 'ms') }};
+--caption-duration: {{ unit(caps.duration, 'ms') }};
+--opacity: {{ imgs.opacity }};
+{% if design.spacing and (not empty(design.spacing.margin_top) or not empty(design.spacing.margin_bottom)) %}
+{{ macros.spacing_margin_y(design.spacing) }}
+{% elif design.spacing %}
+{{ macros.spacing_margin_y(design.spacing.container) }}
+{% endif %}
+}
+{% if kind != 'slider' and at_or_below(breakpoint, lay.vertical_at) %}
+%%SELECTOR%% {
+--columns: 1;
+}
+{% endif %}
+%%SELECTOR%% .hw-gallery__item {
+{% if kind != 'slider' %}{{ css.shadow(imgs.shadow) }}{% endif %}
+{% if kind != 'slider' and at_or_below(breakpoint, lay.vertical_at) %}
+width: 100% !important;
+{% endif %}
+{% if kind == 'grid' and lay.aspect_ratio == 'custom' %}
+height: var(--ratio-custom-height);
+{% endif %}
+{{ macros.borders(imgs.borders) }}
+{% if not empty(imgs.background) %}{{ macros.backgroundColor(imgs.background) }}{% endif %}
+}
+%%SELECTOR%% .hw-gallery__item:hover {
+--opacity: {{ imgs.opacity_hover }};
+{% if kind != 'slider' %}{{ css.shadow(imgs.shadow_hover) }}{% endif %}
+{% if not empty(imgs.background_hover) %}{{ macros.backgroundColor(imgs.background_hover) }}{% endif %}
+}
+{% if imgs.filters %}
+%%SELECTOR%% .hw-gallery__figure img,
+%%SELECTOR%% .hw-gallery__figure video,
+%%SELECTOR%% .hw-gallery__figure iframe {
+{{ macros.filtersSection(imgs.filters) }}
+}
+%%SELECTOR%% .hw-gallery__item:hover .hw-gallery__figure img,
+%%SELECTOR%% .hw-gallery__item:hover .hw-gallery__figure video,
+%%SELECTOR%% .hw-gallery__item:hover .hw-gallery__figure iframe {
+{{ macros.filtersSectionHover(imgs.filters) }}
+}
+{% endif %}
+%%SELECTOR%% .hw-gallery__caption {
+{% if not empty(caps.background) %}{{ macros.backgroundColor(caps.background) }}{% endif %}
+{{ macros.typography(caps.typography) }}
+{{ macros.spacing_padding_all(caps.padding) }}
+{% if at_or_below(breakpoint, caps.hide_below) %}
+opacity: 0 !important;
+pointer-events: none;
+{% endif %}
+}
+{% if lay.slider_images %}
+%%SELECTOR%% .swiper-wrapper {
+align-items: {{ lay.slider_images.vertical_align }};
+}
+%%SELECTOR%% .hw-gallery__swiper,
+%%SELECTOR%% .hw-gallery--slider.hw-gallery--custom .swiper-slide,
+%%SELECTOR%% .hw-gallery--slider.hw-gallery--custom .hw-gallery__figure img,
+%%SELECTOR%% .hw-gallery--slider.hw-gallery--custom .hw-gallery__figure video,
+%%SELECTOR%% .hw-gallery--slider.hw-gallery--custom .hw-gallery__figure iframe {
+height: {{ unit(lay.slider_images.height) }};
+}
+{% if not empty(lay.slider_images.width) %}
+%%SELECTOR%% .hw-gallery__swiper {
+width: {{ unit(lay.slider_images.width, '%') }};
+margin-left: auto;
+margin-right: auto;
+{% if lay.slider and lay.slider.arrows and lay.slider.arrows.overlay %}
+position: relative;
+{% endif %}
+}
+{% endif %}
+{% endif %}
+{% if content.content.type == 'multiple' %}
+{{ gt.tabsCss('%%SELECTOR%%', design.filter_bar, breakpoint, macros) }}
+{% endif %}
+{% if design.lightbox %}
+{{ macros.atomV1LightboxCss(design.lightbox) }}
+%%SELECTOR%% {
+--hw-lightbox-thumbnail: {{ color(design.lightbox.thumbnail) }};
+--hw-lightbox-thumbnail-active: {{ color(design.lightbox.thumbnail_active) }};
+}
+{% endif %}
+{% if kind == 'slider' %}
+{{ gs.swiperCss(lay.slider, '%%SELECTOR%%', macros) }}
+{% endif %}

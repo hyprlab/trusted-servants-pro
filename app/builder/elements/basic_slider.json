@@ -1,0 +1,382 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "slides",
+      "label": "Slides",
+      "type": "repeater",
+      "layout": "vertical",
+      "item_label": "{title}",
+      "default_title": "Slide",
+      "button_name": "Add Slide",
+      "fields": [
+       {
+        "key": "background",
+        "label": "Background",
+        "type": "section",
+        "ui": "popout",
+        "layout": "vertical",
+        "children": [
+         {
+          "key": "image",
+          "label": "Image",
+          "type": "media",
+          "layout": "vertical",
+          "dynamic": "image_url"
+         },
+         {
+          "key": "lazy_load",
+          "label": "Lazy Load",
+          "type": "toggle",
+          "layout": "inline"
+         },
+         {
+          "key": "size",
+          "label": "Size",
+          "type": "media_size",
+          "layout": "vertical",
+          "if": {
+           "path": "%%CURRENTPATH%%.image",
+           "op": "set"
+          },
+          "image_path": "content.content.slides[].background.image"
+         },
+         {
+          "key": "alt",
+          "label": "Alt",
+          "type": "text",
+          "layout": "vertical"
+         },
+         {
+          "key": "overlay",
+          "label": "Overlay",
+          "type": "color",
+          "layout": "inline",
+          "gradient": true
+         },
+         {
+          "key": "color",
+          "label": "Color",
+          "type": "color",
+          "layout": "inline",
+          "gradient": true
+         }
+        ]
+       },
+       {
+        "key": "title",
+        "label": "Title",
+        "type": "text",
+        "layout": "vertical",
+        "dynamic": "string"
+       },
+       {
+        "key": "text",
+        "label": "Text",
+        "type": "richtext",
+        "layout": "vertical",
+        "multiline": true,
+        "dynamic": "string"
+       },
+       {
+        "key": "button",
+        "label": "Button",
+        "type": "section",
+        "ui": "popout",
+        "layout": "vertical",
+        "preset": "AtomV1ButtonContent"
+       }
+      ]
+     },
+     {
+      "key": "title_html_tag",
+      "label": "Title HTML Tag",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "div",
+        "label": "Div"
+       },
+       {
+        "value": "p",
+        "label": "P"
+       },
+       {
+        "value": "H1",
+        "label": "H1"
+       },
+       {
+        "value": "h2",
+        "label": "H2"
+       },
+       {
+        "value": "h3",
+        "label": "H3"
+       },
+       {
+        "value": "h4",
+        "label": "H4"
+       },
+       {
+        "value": "h5",
+        "label": "H5"
+       },
+       {
+        "value": "h6",
+        "label": "H6"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "height",
+      "label": "Height",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "fit-content",
+        "label": "Fit Content"
+       },
+       {
+        "value": "viewport",
+        "label": "Viewport"
+       },
+       {
+        "value": "custom",
+        "label": "Custom"
+       }
+      ]
+     },
+     {
+      "key": "custom_height",
+      "label": "Custom Height",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "if": [
+       [
+        {
+         "path": "design.size.height",
+         "op": "equals",
+         "value": "custom"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "slider",
+    "label": "Slider",
+    "type": "section",
+    "ui": "popout",
+    "preset": "AtomV1SwiperSettings"
+   },
+   {
+    "key": "slide",
+    "label": "Slide",
+    "type": "section",
+    "children": [
+     {
+      "key": "align_children",
+      "label": "Align Children",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "responsive": true,
+      "if": {
+       "path": "design.layout.advanced.flex_direction",
+       "op": "unset"
+      },
+      "options": [
+       {
+        "value": "left",
+        "label": "Left"
+       },
+       {
+        "value": "center",
+        "label": "Center"
+       },
+       {
+        "value": "right",
+        "label": "Right"
+       }
+      ]
+     },
+     {
+      "key": "vertical_align_children",
+      "label": "Vertical Align Children",
+      "type": "buttonbar",
+      "layout": "vertical",
+      "responsive": true,
+      "if": {
+       "path": "design.layout.advanced.flex_direction",
+       "op": "unset"
+      },
+      "options": [
+       {
+        "value": "top",
+        "label": "Top"
+       },
+       {
+        "value": "middle",
+        "label": "Middle"
+       },
+       {
+        "value": "bottom",
+        "label": "Bottom"
+       }
+      ]
+     },
+     {
+      "key": "padding",
+      "label": "Padding",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_padding_all"
+     },
+     {
+      "key": "content_width",
+      "label": "Content Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     }
+    ]
+   },
+   {
+    "key": "typography",
+    "label": "Typography",
+    "type": "section",
+    "children": [
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects_and_align"
+     },
+     {
+      "key": "text",
+      "label": "Text",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects_and_align"
+     }
+    ]
+   },
+   {
+    "key": "button",
+    "label": "Button",
+    "type": "section",
+    "ui": "popout",
+    "preset": "AtomV1ButtonDesign"
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "children": [
+     {
+      "key": "after_title",
+      "label": "After Title",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "after_text",
+      "label": "After Text",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true
+     },
+     {
+      "key": "container",
+      "label": "Container",
+      "type": "section",
+      "ui": "popout",
+      "preset": "spacing_margin_y"
+     }
+    ]
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "title_html_tag": "h3",
+    "slides": [
+     {
+      "title": "Slide 1",
+      "text": "<p>The quick, brown, classic rose, and bossanova fox jumped over the lazy dog.</p>",
+      "background": {
+       "color": "#fcbc8f",
+       "lazy_load": true
+      }
+     },
+     {
+      "title": "Slide 2",
+      "text": "<p>The quick, brown, bizarre, and thunderbird fox jumped over the lazy dog.</p>",
+      "background": {
+       "color": "#f0d9db",
+       "lazy_load": true
+      }
+     },
+     {
+      "text": "<p>The quick, brown, charlotte, and red fox jumped over the lazy dog.</p>",
+      "title": "Slide 3",
+      "background": {
+       "color": "#c0faf9",
+       "lazy_load": true
+      }
+     }
+    ]
+   }
+  },
+  "design": {
+   "slider": {
+    "arrows": {
+     "overlay": true,
+     "color": "#000000FF"
+    },
+    "pagination": {
+     "type": "bullets",
+     "bullets": {
+      "color": "#000000"
+     },
+     "overlay": true
+    }
+   },
+   "size": {
+    "height": "custom",
+    "custom_height": {
+     "@base": "500px"
+    }
+   }
+  }
+ }
+}

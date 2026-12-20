@@ -1,0 +1,403 @@
+{
+ "controls": {
+  "content": [
+   {
+    "key": "content",
+    "label": "Content",
+    "type": "section",
+    "layout": "vertical",
+    "children": [
+     {
+      "key": "words",
+      "label": "Words",
+      "type": "repeater",
+      "layout": "vertical",
+      "item_label": "{text}",
+      "button_name": "Add Words",
+      "fields": [
+       {
+        "key": "text",
+        "label": "Text",
+        "type": "text",
+        "layout": "vertical",
+        "dynamic": "string"
+       },
+       {
+        "key": "secondary_style",
+        "label": "Secondary Style",
+        "type": "toggle",
+        "layout": "inline"
+       }
+      ]
+     },
+     {
+      "key": "tag",
+      "label": "Tag",
+      "type": "select",
+      "layout": "inline",
+      "options": [
+       {
+        "value": "h1",
+        "label": "h1"
+       },
+       {
+        "value": "h2",
+        "label": "h2"
+       },
+       {
+        "value": "h3",
+        "label": "h3"
+       },
+       {
+        "value": "h4",
+        "label": "h4"
+       },
+       {
+        "value": "h5",
+        "label": "h5"
+       },
+       {
+        "value": "h6",
+        "label": "h6"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "design": [
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "section",
+    "children": [
+     {
+      "key": "width",
+      "label": "Width",
+      "type": "unit",
+      "layout": "inline",
+      "responsive": true,
+      "units": [
+       "px",
+       "em",
+       "rem",
+       "%",
+       "vw",
+       "calc",
+       "custom"
+      ]
+     }
+    ]
+   },
+   {
+    "key": "both",
+    "label": "Both",
+    "type": "section",
+    "ui": "popout",
+    "preset": "typography_with_effects_and_align"
+   },
+   {
+    "key": "primary",
+    "label": "Primary",
+    "type": "section",
+    "children": [
+     {
+      "key": "typography",
+      "label": "Typography",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "annotate",
+      "label": "Annotate",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "effect",
+      "label": "Effect",
+      "type": "section",
+      "ui": "popout",
+      "if": {
+       "path": "design.primary.annotate",
+       "op": "set"
+      },
+      "children": [
+       {
+        "key": "type",
+        "label": "Type",
+        "type": "select",
+        "layout": "inline",
+        "options": [
+         {
+          "value": "underline",
+          "label": "underline"
+         },
+         {
+          "value": "box",
+          "label": "box"
+         },
+         {
+          "value": "circle",
+          "label": "circle"
+         },
+         {
+          "value": "strike-through",
+          "label": "strike-through"
+         },
+         {
+          "value": "crossed-off",
+          "label": "crossed-off"
+         },
+         {
+          "value": "bracket",
+          "label": "bracket"
+         }
+        ]
+       },
+       {
+        "key": "color",
+        "label": "Color",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "duration",
+        "label": "Duration",
+        "type": "number",
+        "layout": "inline"
+       },
+       {
+        "key": "stroke_width",
+        "label": "Stroke Width",
+        "type": "number",
+        "layout": "inline"
+       },
+       {
+        "key": "multiline",
+        "label": "Multiline",
+        "type": "toggle",
+        "layout": "inline"
+       },
+       {
+        "key": "iterations",
+        "label": "Iterations",
+        "type": "number",
+        "layout": "inline"
+       },
+       {
+        "key": "rtl",
+        "label": "RTL",
+        "type": "toggle",
+        "layout": "inline"
+       },
+       {
+        "key": "brackets",
+        "label": "Brackets",
+        "type": "section",
+        "layout": "inline",
+        "if": {
+         "path": "design.primary.effect.type",
+         "op": "equals",
+         "value": "bracket"
+        },
+        "children": [
+         {
+          "key": "left",
+          "label": "Left",
+          "type": "toggle",
+          "layout": "inline"
+         },
+         {
+          "key": "right",
+          "label": "Right",
+          "type": "toggle",
+          "layout": "inline"
+         },
+         {
+          "key": "top",
+          "label": "Top",
+          "type": "toggle",
+          "layout": "inline"
+         },
+         {
+          "key": "bottom",
+          "label": "Bottom",
+          "type": "toggle",
+          "layout": "inline"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "secondary",
+    "label": "Secondary",
+    "type": "section",
+    "children": [
+     {
+      "key": "typography",
+      "label": "Typography",
+      "type": "section",
+      "ui": "popout",
+      "preset": "typography_with_effects"
+     },
+     {
+      "key": "annotate",
+      "label": "Annotate",
+      "type": "toggle",
+      "layout": "inline"
+     },
+     {
+      "key": "effect",
+      "label": "Effect",
+      "type": "section",
+      "ui": "popout",
+      "if": {
+       "path": "design.secondary.annotate",
+       "op": "set"
+      },
+      "children": [
+       {
+        "key": "type",
+        "label": "Type",
+        "type": "select",
+        "layout": "inline",
+        "options": [
+         {
+          "value": "underline",
+          "label": "underline"
+         },
+         {
+          "value": "box",
+          "label": "box"
+         },
+         {
+          "value": "circle",
+          "label": "circle"
+         },
+         {
+          "value": "strike-through",
+          "label": "strike-through"
+         },
+         {
+          "value": "crossed-off",
+          "label": "crossed-off"
+         },
+         {
+          "value": "bracket",
+          "label": "bracket"
+         }
+        ]
+       },
+       {
+        "key": "color",
+        "label": "Color",
+        "type": "color",
+        "layout": "inline"
+       },
+       {
+        "key": "duration",
+        "label": "Duration",
+        "type": "number",
+        "layout": "inline"
+       },
+       {
+        "key": "stroke_width",
+        "label": "Stroke Width",
+        "type": "number",
+        "layout": "inline"
+       },
+       {
+        "key": "multiline",
+        "label": "Multiline",
+        "type": "toggle",
+        "layout": "inline"
+       },
+       {
+        "key": "iterations",
+        "label": "Iterations",
+        "type": "number",
+        "layout": "inline"
+       },
+       {
+        "key": "rtl",
+        "label": "RTL",
+        "type": "toggle",
+        "layout": "inline"
+       },
+       {
+        "key": "brackets",
+        "label": "Brackets",
+        "type": "section",
+        "layout": "inline",
+        "if": {
+         "path": "design.secondary.effect.type",
+         "op": "equals",
+         "value": "bracket"
+        },
+        "children": [
+         {
+          "key": "left",
+          "label": "Left",
+          "type": "toggle",
+          "layout": "inline"
+         },
+         {
+          "key": "right",
+          "label": "Right",
+          "type": "toggle",
+          "layout": "inline"
+         },
+         {
+          "key": "top",
+          "label": "Top",
+          "type": "toggle",
+          "layout": "inline"
+         },
+         {
+          "key": "bottom",
+          "label": "Bottom",
+          "type": "toggle",
+          "layout": "inline"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "spacing",
+    "label": "Spacing",
+    "type": "section",
+    "ui": "popout",
+    "preset": "spacing_margin_y"
+   }
+  ],
+  "settings": []
+ },
+ "defaults": {
+  "content": {
+   "content": {
+    "words": [
+     {
+      "text": "This is"
+     },
+     {
+      "text": "amazing!",
+      "secondary_style": true
+     }
+    ]
+   }
+  },
+  "design": {
+   "secondary": {
+    "annotate": true
+   }
+  }
+ }
+}

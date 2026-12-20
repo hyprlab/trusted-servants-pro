@@ -1,0 +1,6 @@
+{% import "_embed.html" as e with context %}
+{%- set c = content.comments if content.comments else {} -%}
+<div {{ attrs() }} data-hw-sdk="facebook">
+<div class="fb-comments" data-href="{{ c.custom_url if (c.comment_on == 'custom_url' and c.custom_url) else '' }}" data-width="100%" data-numposts="{{ c.count or 5 }}" data-order-by="{{ c.sort_by or 'reverse_time' }}"></div>
+{{ e.placeholder('Facebook Comments') }}
+</div>

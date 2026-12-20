@@ -1,0 +1,3 @@
+/* Text: Breakdance's base rules; its looks come from the element's settings. The color is
+   inherited (the body has the global text color), so text in a colored section follows it. */
+.hw-text { max-width: 100%; margin: 0; }
