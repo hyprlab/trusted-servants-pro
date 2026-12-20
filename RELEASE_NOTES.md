@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 5.1.0 — 2026-12-20 (latest)
+
 New features:
 
 - Particles on any page, with eight effects and their speed, size, opacity and color
@@ -32,7 +34,7 @@ Fixes:
 - Pattern tiles fully saturated on the site instead of in the colors picked
 - a Pattern tile's fourth color, background and gradient end ignoring dark mode
 
-## 5.0.0 — 2026-12-17 (latest)
+## 5.0.0 — 2026-12-17
 
 New features:
 

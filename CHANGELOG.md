@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [5.1.0] — 2026-12-20
+
 ### Added
 
 - Particles on a page (`page.particle_effect` and its speed, size, opacity and color columns, with `_migrate_sqlite()` entries), edited in the Particles section of the builder's Page settings panel and carried by drafts, History, previews, the MCP form fields and the site export. `page.html` draws them with the hero's canvas effects in a layer one screen tall that stays in view (`.fe-pp-particles`), and `initLoginFX` takes a `host` whose pointer they follow. With no color they take the site's text colors (`page_look.particle_inks`).
