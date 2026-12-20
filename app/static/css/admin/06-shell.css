@@ -437,12 +437,12 @@ button.sidebar-section-toggle[aria-expanded="false"] .sidebar-section-chevron {
   text-transform: none; letter-spacing: normal; text-align: left; white-space: normal;
 }
 .heading-help.open .help-tooltip { display: block; }
-/* Floating (js/admin/shell.js): out of a box that would clip it, above modals. */
+/* Floating (js/admin/help-tips.js): out of a box that would clip it, above modals. */
 .help-tooltip.is-floating { display: block; position: fixed; z-index: 1100; max-width: min(360px, calc(100vw - 16px)); }
 /* Inline field chip — the same control shrunk to sit beside a form
    label, a card <h2>, or a toggle title instead of the page heading.
    Every helper paragraph on a form collapses into one of these, so a
-   long form reads as labels and inputs with the prose one click away.
+   long form reads as labels and inputs with the prose a hover away.
    `.field-label-row` is the inline wrapper the chip needs inside
    `.form label`, which is a column flex container — without it the
    chip would drop onto its own line above the input. */
