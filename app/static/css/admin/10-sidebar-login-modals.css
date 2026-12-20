@@ -251,7 +251,7 @@ html[data-theme="dark"] :is(.login-hero, .la-preview).logo-adapt-dark .login-her
 .login-hero-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: var(--gap-5xl); text-align: center; }
 .login-hero-logo { width: 32px; height: auto; display: block; flex: none; }
 .login-hero-title { color: var(--hero-ink); font-weight: 700; font-size: var(--fs-lg); white-space: nowrap; }
-.login-request-btn { background: var(--hero-ink); color: var(--hero-ink-inv); border: 0; border-radius: var(--r-pill);
+.login-request-btn { background: var(--hero-ink); color: var(--hero-ink-inv); border: 0; border-radius: var(--r-btn);
   padding: 10px 22px; font-size: var(--fs-base); font-weight: 600; cursor: pointer;
   box-shadow: 0 4px 14px rgba(0,0,0,0.18); transition: transform 120ms ease, background 120ms ease; }
 .login-request-btn:hover { background: color-mix(in srgb, var(--hero-ink) 90%, var(--hero-ink-inv)); transform: translateY(-1px); }
@@ -278,7 +278,7 @@ html[data-theme="dark"] :is(.login-hero, .la-preview).logo-adapt-dark .login-her
   justify-content: flex-start; gap: var(--gap-sm); font-size: var(--fs-base); font-weight: 400; color: var(--muted);
   background: transparent; padding: 0; border: 0; cursor: pointer; align-self: flex-start; }
 .login-form label.check.login-remember input { margin: 0; width: auto; accent-color: var(--access); }
-.login-submit { position: relative; background: var(--access); color: #fff; border: 0; border-radius: var(--r-pill);
+.login-submit { position: relative; background: var(--access); color: #fff; border: 0; border-radius: var(--r-btn);
   padding: 10px 22px; font-size: var(--fs-base); font-weight: 600; cursor: pointer; box-shadow: none; }
 /* The spinner also fills any button marked .is-submitting while its form posts. */
 .login-submit.is-loading, .btn.is-submitting { position: relative; color: transparent; pointer-events: none; }
@@ -334,7 +334,7 @@ html[data-theme="dark"] :is(.login-hero, .la-preview).logo-adapt-dark .login-her
 .request-access-roles .check input { width: 18px; height: 18px; accent-color: var(--access); }
 .request-access-meeting .center-label { text-align: center; display: block; color: var(--text); font-weight: 400; font-size: var(--fs-base); }
 .request-access-actions { margin-top: 4px; }
-.request-access-submit { background: var(--access); color: #fff; border: 0; border-radius: var(--r-pill); padding: 12px 28px;
+.request-access-submit { background: var(--access); color: #fff; border: 0; border-radius: var(--r-btn); padding: 12px 28px;
   font-size: var(--fs-base); font-weight: 600; cursor: pointer; }
 .request-access-submit:hover { background: var(--access-hover); }
 

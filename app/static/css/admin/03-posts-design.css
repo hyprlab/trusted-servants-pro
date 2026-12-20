@@ -77,11 +77,11 @@ html[data-theme="dark"] .perm-badge-viewer { background: rgba(100, 116, 139, 0.2
 .sidebar-order-link-url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-xs); color: var(--muted); }
 .sidebar-order-link-url:hover { color: var(--access); }
 .sidebar-order-act-form { display: contents; }
-.icon-btn.sidebar-order-act { flex: none; width: 30px; height: 30px; border-color: transparent; background: transparent; color: var(--muted); }
+.icon-btn.sidebar-order-act { flex: none; width: 30px; height: 30px; border-color: transparent; background: transparent; box-shadow: none; color: var(--muted); }
 .icon-btn.sidebar-order-act:hover { background: var(--hover); color: var(--text); }
 .icon-btn.sidebar-order-act--danger:hover { color: var(--danger, #e11d48); background: color-mix(in srgb, var(--danger, #e11d48) 10%, transparent); }
 .sidebar-order-add { display: flex; align-items: center; justify-content: center; gap: var(--gap-xs); width: 100%; min-height: 40px; margin-top: var(--gap-2xs);
-  border: 1.5px dashed var(--border); border-radius: var(--r-md); background: transparent; color: var(--muted);
+  border: 1.5px dashed var(--border); border-radius: var(--r-btn); background: transparent; color: var(--muted);
   font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; transition: color 120ms ease, border-color 120ms ease, background 120ms ease; }
 .sidebar-order-add:hover { color: var(--access); border-color: color-mix(in srgb, var(--access) 50%, var(--border));
   background: color-mix(in srgb, var(--access) 5%, transparent); }

@@ -272,8 +272,8 @@ a.dash-stat--link .dash-stat-value { color: var(--access, var(--brand)); }
   #settings-modal .settings-main-head .settings-pane-title { font-size: var(--fs-lg); font-weight: 750;
     letter-spacing: -0.02em; }
   /* Hyprapp's icon button: no face until hovered, then the section rows' hover tint. */
-  #settings-modal .settings-main-head [data-close] { width: 34px; height: 34px; border-color: transparent;
-    border-radius: var(--r-lg); background: transparent; color: var(--muted);
+  #settings-modal .settings-main-head [data-close] { width: 34px; height: 34px; border-color: transparent; box-shadow: none;
+    border-radius: var(--r-btn); background: transparent; color: var(--muted);
     transition: background 150ms, color 150ms; }
   #settings-modal .settings-main-head [data-close]:hover { background: color-mix(in srgb, var(--text) 6%, transparent);
     color: var(--text); }

@@ -143,7 +143,7 @@
   box-shadow: 0 24px 70px rgba(0,0,0,.5); }
 .zg-lightbox-caption { color: #e6e8f0; font-size: var(--fs-base); text-align: center; margin: 0;
   text-shadow: 0 1px 4px rgba(0,0,0,.6); }
-.zg-lightbox-close { position: absolute; top: -6px; right: -6px; background: rgba(0,0,0,.55);
+.zg-lightbox-close { position: absolute; top: -6px; right: -6px; background: rgba(0,0,0,.55); box-shadow: none;
   color: #fff; border-radius: 50%; width: 38px; height: 38px; z-index: 2; }
 .zg-lightbox-close:hover { background: rgba(0,0,0,.8); }
 

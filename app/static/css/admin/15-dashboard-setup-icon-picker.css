@@ -62,6 +62,8 @@
     flex-wrap: nowrap;
     overflow-x: auto; overflow-y: hidden;
     gap: var(--gap-sm); justify-content: flex-start;
+    /* Room for the buttons' shadows, which the strip would cut off. */
+    padding-block: 2px 4px; margin-block: -2px -4px;
     /* horizontal pan, momentum scroll, and a hidden scrollbar gutter
        so the bar reads clean — same treatment as the sidebar nav */
     touch-action: pan-x; -webkit-overflow-scrolling: touch;
@@ -398,7 +400,7 @@ body.setup-body { margin: 0; min-height: 100vh; background: var(--bg);
 .setup-logo-preview img { max-height: 80px; height: auto; border-radius: var(--r-sm); }
 
 .setup-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--gap-md); margin-top: 6px; }
-.setup-skip { background: transparent; border-color: transparent; color: var(--muted); }
+.setup-skip { background: transparent; border-color: transparent; box-shadow: none; color: var(--muted); }
 .setup-skip:hover { background: var(--hover); color: var(--text); }
 .setup-next { padding: 10px 22px; font-size: var(--fs-base); }
 
@@ -452,11 +454,11 @@ body.setup-body { margin: 0; min-height: 100vh; background: var(--bg);
 .icon-picker-trigger {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--gap-sm);
   min-width: 72px; height: 36px; padding: 0 12px;
-  background: var(--panel-2);
-  border: 1px solid var(--border); border-radius: var(--r-md);
+  background: var(--btn-bg); box-shadow: var(--shadow-btn); transition: var(--btn-ease);
+  border: 1px solid; border-color: var(--btn-edge); border-radius: var(--r-btn);
   color: var(--text); font: inherit; cursor: pointer;
 }
-.icon-picker-trigger:hover { background: var(--brand-soft); }
+.icon-picker-trigger:hover { background: var(--btn-bg-hover); border-color: var(--btn-edge-hover); }
 .icon-picker-preview {
   display: none; align-items: center; justify-content: center;
   --icon-size: 20px;
@@ -471,7 +473,7 @@ body.setup-body { margin: 0; min-height: 100vh; background: var(--bg);
   display: none; align-items: center; justify-content: center;
   flex: 0 0 auto; width: 32px; height: 36px; border: 1px solid transparent;
   background: transparent; color: var(--muted);
-  border-radius: var(--r-md); cursor: pointer;
+  border-radius: var(--r-btn); cursor: pointer;
 }
 
 .icon-picker-clear:hover {

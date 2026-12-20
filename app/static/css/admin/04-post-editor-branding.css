@@ -514,7 +514,7 @@ html[data-theme="dark"] .post-featured-clear input:checked + span {
   min-width: 26px; height: 22px; padding: 0 6px;
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--panel); color: var(--text);
-  border: 1px solid var(--border); border-radius: var(--r-sm);
+  border: 1px solid var(--border); border-radius: var(--r-btn);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   cursor: pointer; line-height: 1;
   transition: background 140ms ease, color 140ms ease, transform 140ms ease;

@@ -255,7 +255,7 @@
   display: inline-flex; align-items: center; justify-content: center;
   width: 28px; height: 28px; padding: 0;
   background: transparent; color: var(--muted);
-  border: 1px solid var(--border); border-radius: var(--r-sm); cursor: pointer;
+  border: 1px solid var(--border); border-radius: var(--r-btn); cursor: pointer;
   transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 .fe-footer-col-remove:hover,
@@ -421,7 +421,7 @@
   display: inline-flex; align-items: center; justify-content: center;
   width: 28px; height: 28px; padding: 0; flex: 0 0 auto;
   background: transparent; color: var(--muted);
-  border: 1px solid var(--border); border-radius: var(--r-sm); cursor: pointer;
+  border: 1px solid var(--border); border-radius: var(--r-btn); cursor: pointer;
   transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 .fe-footer-loc-remove:hover {
@@ -445,7 +445,7 @@
   display: inline-flex; align-items: center; justify-content: center;
   width: 28px; height: 28px; padding: 0;
   background: transparent; color: var(--muted);
-  border: 1px solid var(--border); border-radius: var(--r-sm); cursor: pointer;
+  border: 1px solid var(--border); border-radius: var(--r-btn); cursor: pointer;
   align-self: start; margin-top: 2px;
   transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
 }
