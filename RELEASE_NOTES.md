@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 5.2.0 — 2026-12-20 (latest)
+
 New features:
 
 - A page's edit screen shows how the page looks as a Google search result
@@ -25,7 +27,7 @@ Fixes:
 
 - the site's name twice in the browser tab and search results, on a page with the same name
 
-## 5.1.2 — 2026-12-20 (latest)
+## 5.1.2 — 2026-12-20
 
 Changes:
 

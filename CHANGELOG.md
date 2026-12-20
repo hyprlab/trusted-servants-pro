@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [5.2.0] — 2026-12-20
+
 ### Added
 
 - A live search result preview on a page's Featured image and sharing tab, from the title and description the public page sends. Branding's search result uses the same macro (`_search_result.html`).
