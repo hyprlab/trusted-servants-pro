@@ -9,6 +9,29 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- Particles on any page, with eight effects and their speed, size, opacity and color
+- Page settings in the builder, for a page's width, spacing and background, shown on the page as you change them
+
+Changes:
+
+- A page's Width and Background tabs move from its edit screen to Page settings
+- Undo, redo and recovery of unsaved work cover a page's settings
+- A page's background image is chosen from the File Browser
+- The builder's animated backgrounds are named dynamic backgrounds
+
+Fixes:
+
+- a draft's new background or link-preview image lost on the next draft or on Publish
+- images missing after restoring an older version of a page
+- previews without a draft's or unsaved background image
+- the old link-preview image's file deleted by previewing a page with a new one
+- a page's background image deleted when a logo using the same file was replaced
+- the dynamic background chooser previewing a Pattern tile in the wrong colors
+- Pattern tiles fully saturated on the site instead of in the colors picked
+- a Pattern tile's fourth color, background and gradient end ignoring dark mode
+
 ## 5.0.0 — 2026-12-17 (latest)
 
 New features:

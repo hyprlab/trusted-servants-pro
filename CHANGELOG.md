@@ -6,6 +6,27 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- Particles on a page (`page.particle_effect` and its speed, size, opacity and color columns, with `_migrate_sqlite()` entries), edited in the Particles section of the builder's Page settings panel and carried by drafts, History, previews, the MCP form fields and the site export. `page.html` draws them with the hero's canvas effects in a layer one screen tall that stays in view (`.fe-pp-particles`), and `initLoginFX` takes a `host` whose pointer they follow. With no color they take the site's text colors (`page_look.particle_inks`).
+
+### Changed
+
+- A page's width, spacing and background are edited in the builder's Page settings panel (`static/builder/js/page-settings.js`, data in `page-look.js`), opened from the top bar, the "..." menu or the edit screen's Page part (`data-pb-open="page"`). The Width and Background tabs are gone; their fields stay in the form out of sight, with labels for the MCP tools (`frontend_page_edit/_look_fields.html`), and `tspBuilderHost.setPage` writes them. The canvas and the preview tab draw unsaved values (`POST /tspro/frontend/builder/page/<id>/look`, `/_preview/page/<id>`), the canvas starts from a page's draft, and the undo history and the browser's recovery copy hold the look beside the tree (`recovery.js`).
+- `app/page_look.py` names a page's look fields, reads them from a form and lays a draft or unsaved values over a page without touching the row (`PageView`). `frontend_page_save` is split into a function per concern, with one set of values for a draft and a publish.
+- `bg_image_media_id` sets a page's background image from the Media library (`none` removes it, blank keeps it). `bg_image` uploads and `clear_bg` are still accepted.
+- The builder's labels say "Dynamic background" instead of "Animated" (Page settings, Container, Hero).
+- A page's entry in the site export and import has its own function (`_page_entry`, `_page_from_bundle`).
+
+### Fixed
+
+- A draft recorded a new background or link-preview image only on the save that changed it, and Publish never read it back, so it was lost; restoring a revision lost its images the same way. Both now carry over (`_drafted_image` in `page_save.py`), unless the file is gone.
+- A draft's or an unpublished page's background image was asked for at the public address, which serves only what is live. The builder and the previews use `/tspro/frontend/builder/page/<id>/bg/<file>` (`page_look.bg_image_url`).
+- `_cleanup_retired_asset()` ran during staged previews, where the database change is rolled back but the deleted file is not, and it didn't count `Page.bg_image_filename` as a use.
+- The dynamic background picker tinted the Pattern tile preview with the Saturation, Brightness and Pastel values of the preset selected before it, and saved them. Presets with `tone: False` now preview their colors as picked (`usesTone()` in `dynbg-controls.js`) and the picker leaves the hidden tone out of the config (`readTone()` in `dynbg-preview.js`). The stray tone leaves a surface's config the next time it is saved through the picker.
+- `dynbg.css` swapped only color slots 1 to 3 between light and dark, so a Pattern tile's fourth ink, background and gradient end kept the light colors in dark mode. Slots 4 to 6 now swap too.
+- `colors_to_css_vars()` forced a Pattern tile's first three inks to full saturation. It now takes the preset key, passed by every template, and stamps the colors of a `tone: False` preset as picked.
+
 ## [5.0.0] — 2026-12-17
 
 ### Added
