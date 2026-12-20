@@ -6,6 +6,14 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Changed
+
+- The builder's design colors open in a searchable popover with each color's swatch, name and hex, under the Design screen's groups (`design-colors.js`). It replaces the plain menus in `TsSwatch` and in `ColorInput`'s dark-mode color.
+
+### Fixed
+
+- Pattern tile backgrounds no longer stall the browser. Each ink was a masked layer on a square of twice the surface's longer edge, so a long page had up to four layers of 10,000px and more a side. The motif is now one inline SVG the size of its box (`pattern_svg` in `app/dynbg/patterns.py`, `previewPatternSvg` in the picker), rotated and scaled in the `<pattern>` itself. It costs about what a page without a background does.
+
 ## [5.2.0] — 2026-12-20
 
 ### Added
