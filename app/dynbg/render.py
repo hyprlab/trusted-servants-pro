@@ -68,14 +68,15 @@ def _toned(color, block):
 
 def _slot_vars(per, modes, tone):
     """The palette: each slot's canonical var (the light pick) and its
-    per-mode companions, for every slot either mode fills. ``tone`` off
-    leaves the colours as picked."""
+    per-mode companions, up to the last slot either mode fills. A blank
+    one in between takes the recipe's own color. ``tone`` off leaves the
+    colours as picked."""
     parts = []
     for i in range(max(len(per[m]) for m in MODES)):
         if i < len(per["light"]):
-            parts.append(f"--fe-dynbg-c{i + 1}: {per['light'][i]};")
+            parts.append(f"--fe-dynbg-c{i + 1}: {per['light'][i] or 'initial'};")
         for mode in MODES:
-            v = per[mode][i] if i < len(per[mode]) else "initial"
+            v = (per[mode][i] if i < len(per[mode]) else None) or "initial"
             if tone and v != "initial":
                 v = _toned(v, modes[mode])
             parts.append(f"--fe-dynbg-c{i + 1}-{mode}: {v};")
@@ -135,11 +136,11 @@ def colors_to_css_vars(colors, cfg=None, key=None):
     if not (isinstance(modes, dict) and all(isinstance(modes.get(m), dict) for m in MODES)):
         modes = normalize_modes(modes, legacy=cfg)
     by_mode = colors if isinstance(colors, dict) else dict.fromkeys(MODES, colors)
-    per = {m: [c for c in (by_mode.get(m) or []) if c] for m in MODES}
+    per = {m: list(by_mode.get(m) or []) for m in MODES}
     tone = PRESET_CAPS.get(key, {}).get("tone", True)
     parts = _slot_vars(per, modes, tone)
     for mode in MODES:
-        if tone and not per[mode]:
+        if tone and not any(per[mode]):
             parts.extend(_pastel_fallback_vars(mode, modes[mode]))
     for mode in MODES:
         parts.append(f"--fe-dynbg-fill-{mode}: {modes[mode].get('fill', FILL_DEFAULT) / 100.0:g};")
@@ -232,7 +233,7 @@ def thumb_style(dynbg_key):
 
 def resolve_colors(cfg):
     """Return the per-mode palettes to stamp on a surface's dynbg-host
-    as ``{"light": [...], "dark": [...]}``. A mode with
+    as ``{"light": [...], "dark": [...]}``, a blank slot as None. A mode with
     ``randomize_colors`` on ignores its saved colours and takes a fresh
     random palette for this render (one roll shared by both modes when
     both randomise, so the light/dark switch keeps the same hues —
@@ -259,7 +260,7 @@ def resolve_colors(cfg):
                 lt = tone_default("rnd_light", mode)
             out[mode] = random_colors(MAX_COLOR_SLOTS, lt, seed)
         else:
-            out[mode] = [c for c in (block.get("colors") or []) if c]
+            out[mode] = list(block.get("colors") or [])
     return out
 
 

@@ -95,9 +95,8 @@ def normalize_mode(raw, fill_defaults=True, mode="light"):
     cols = normalize_colors(raw.get("colors") or [])
     while cols and cols[-1] is None:
         cols.pop()
-    if fill_defaults:
-        out["colors"] = [c for c in cols if c]
-    elif cols:
+    # A slot left blank keeps its place: each one is a part of the recipe.
+    if fill_defaults or cols:
         out["colors"] = cols
     rc = bool(raw.get("randomize_colors"))
     if fill_defaults or rc:
