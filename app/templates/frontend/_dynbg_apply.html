@@ -15,7 +15,7 @@
    pattern:
 
      {%- set _cfg = dynbg_decode(page.bg_dynbg_config_json) -%}
-     {%- set _vars = dynbg_colors_css(dynbg_resolve_colors(_cfg), _cfg) -%}
+     {%- set _vars = dynbg_colors_css(dynbg_resolve_colors(_cfg), _cfg, page.bg_dynamic_key) -%}
      <article class="… fe-dynbg-host" style="{{ _vars }} …">
        {% with dynbg_key=page.bg_dynamic_key,
                 dynbg_config=page.bg_dynbg_config_json %}

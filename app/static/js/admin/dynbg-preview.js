@@ -10,7 +10,7 @@
     syncOptionVisibility, selectedKey, presetFamily, capFor, tonedHex, $$, selectedOverlay,
     patVarParts, knobVarParts, entryByKey, getAnimateOff, overlayNameByKey, m$$, m$,
     overlayKnobSpec, syncColorSlotsVisibility, TONE_KEYS, toneDefault, patVal, MODES,
-    setToneVal, setPatVal, setSelectedOverlay, toneMax,
+    setToneVal, setPatVal, setSelectedOverlay, toneMax, usesTone,
   } = dyn;
 
   // JS port of dynbg.random_color_seed — the mode-independent half of
@@ -597,6 +597,31 @@
   // (`modes`), mirroring dynbg.normalize_modes(fill_defaults=False):
   // only non-default keys are present, empty mode blocks are dropped,
   // '' when nothing at all is configured.
+  function readTone (mode) {
+    const out = {};
+    // Hidden sliders are left out, so one preset's tone isn't saved onto
+    // another that can't show it. `rnd_light` shapes the roll, not the
+    // display, and stays.
+    const keys = usesTone() ? TONE_KEYS : ['rnd_light'];
+    keys.forEach(k => { const v = toneVal(mode, k); if (v !== toneDefault(k, mode)) out[k] = v; });
+    return out;
+  }
+  function readPattern (mode) {
+    const out = {};
+    if (patVal(mode, 'opacity') !== 100) out.pat_opacity = patVal(mode, 'opacity');
+    if (patVal(mode, 'bg') === 'gradient') out.pat_bg = 'gradient';
+    if (patVal(mode, 'bg_angle') !== 135) out.pat_bg_angle = patVal(mode, 'bg_angle');
+    return out;
+  }
+  function readOverlay (mode) {
+    const ov = selectedOverlay(mode);
+    if (!ov) return {};
+    const out = { overlay: ov };
+    if (getSelectedScope(mode) === 'bg') out.overlay_scope = 'bg';
+    const sz = getNoiseSize(mode); if (sz !== '') out.overlay_size = parseFloat(sz);
+    const it = getNoiseIntensity(mode); if (it !== '') out.overlay_intensity = parseFloat(it);
+    return out;
+  }
   function readMode (mode) {
     const out = {};
     const cols = getColors(mode);
@@ -606,18 +631,7 @@
     if (getRandomizePositions(mode)) out.randomize_positions = true;
     const kept = getKeptPositions(mode);
     if (kept) out.positions = kept;
-    TONE_KEYS.forEach(k => { const v = toneVal(mode, k); if (v !== toneDefault(k, mode)) out[k] = v; });
-    if (patVal(mode, 'opacity') !== 100) out.pat_opacity = patVal(mode, 'opacity');
-    if (patVal(mode, 'bg') === 'gradient') out.pat_bg = 'gradient';
-    if (patVal(mode, 'bg_angle') !== 135) out.pat_bg_angle = patVal(mode, 'bg_angle');
-    const ov = selectedOverlay(mode);
-    if (ov) {
-      out.overlay = ov;
-      if (getSelectedScope(mode) === 'bg') out.overlay_scope = 'bg';
-      const sz = getNoiseSize(mode); if (sz !== '') out.overlay_size = parseFloat(sz);
-      const it = getNoiseIntensity(mode); if (it !== '') out.overlay_intensity = parseFloat(it);
-    }
-    return out;
+    return Object.assign(out, readTone(mode), readPattern(mode), readOverlay(mode));
   }
   function getModesStr () {
     const out = {};

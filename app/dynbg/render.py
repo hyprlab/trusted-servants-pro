@@ -6,6 +6,7 @@ CSS variables, random palettes, and the picker's thumbnails.
 from .catalog import VALID_KEYS
 from .colors import _PASTEL_HEX_RE, MAX_COLOR_SLOTS, PASTEL_FALLBACKS, pastelize
 from .config import decode_config
+from .knobs import PRESET_CAPS
 from .modes import (
     BRIGHT_DEFAULT,
     FILL_DEFAULT,
@@ -54,21 +55,77 @@ def saturate_hex(hex_str, sat, bright=BRIGHT_DEFAULT):
     return f"#{int(round(nr * 255)):02x}{int(round(ng * 255)):02x}{int(round(nb * 255)):02x}"
 
 
-def colors_to_css_vars(colors, cfg=None):
+def _toned(color, block):
+    """A picked colour as its mode displays it. Pastel first, then
+    saturation / brightness: the wash is what the colour WAS in the old
+    build, and sat/bright are the current sliders acting on it."""
+    ps = block.get("pastel", PASTEL_DEFAULT)
+    if ps:
+        color = pastelize(color, ps) or color
+    sat, bright = block.get("sat", TONE_DEFAULT), block.get("bright", BRIGHT_DEFAULT)
+    return saturate_hex(color, sat, bright) or color
+
+
+def _slot_vars(per, modes, tone):
+    """The palette: each slot's canonical var (the light pick) and its
+    per-mode companions, for every slot either mode fills. ``tone`` off
+    leaves the colours as picked."""
+    parts = []
+    for i in range(max(len(per[m]) for m in MODES)):
+        if i < len(per["light"]):
+            parts.append(f"--fe-dynbg-c{i + 1}: {per['light'][i]};")
+        for mode in MODES:
+            v = per[mode][i] if i < len(per[mode]) else "initial"
+            if tone and v != "initial":
+                v = _toned(v, modes[mode])
+            parts.append(f"--fe-dynbg-c{i + 1}-{mode}: {v};")
+    return parts
+
+
+def _pastel_fallback_vars(mode, block):
+    """Neutral tints for a pastel mode that never picked colours. It would
+    otherwise fall through to the recipe's brand defaults, which don't
+    read the palette vars at all, and the wash would mean nothing."""
+    ps = block.get("pastel", PASTEL_DEFAULT)
+    if not ps:
+        return []
+    return [
+        f"--fe-dynbg-c{i}-{mode}: {pastelize(pale, ps) or pale};"
+        for i, pale in enumerate(PASTEL_FALLBACKS, start=1)
+    ]
+
+
+def _pattern_vars(mode, block):
+    """Pattern-tile per-mode settings, only when they differ from the
+    recipe's own fallbacks (which ARE the defaults), so a surface on
+    another preset carries nothing extra."""
+    pat = []
+    if block.get("pat_opacity", 100) != 100:
+        pat.append(f"--fe-dynbg-pat-opacity-{mode}: {block['pat_opacity'] / 100.0:g};")
+    if block.get("pat_bg", "solid") == "gradient":
+        pat.append(f"--fe-dynbg-pat-bg2-{mode}: var(--fe-dynbg-c6, var(--fe-dynbg-c5, #e2e8f0));")
+    if block.get("pat_bg_angle", 135) != 135:
+        pat.append(f"--fe-dynbg-pat-bg-angle-{mode}: {block['pat_bg_angle']}deg;")
+    # The marker is what the swap rules key off.
+    return [f"--fe-dynbg-pat-{mode}: 1;", *pat] if pat else []
+
+
+def colors_to_css_vars(colors, cfg=None, key=None):
     """Stamp a surface's dynbg custom properties for inline ``style`` use.
 
     ``colors`` is the result of ``resolve_colors(cfg)`` — a
     ``{"light": [...], "dark": [...]}`` dict (a plain list is also
     accepted and used for both modes). For each palette slot present
     in EITHER mode we emit ``--fe-dynbg-cN-light`` / ``-dark`` carrying
-    that mode's colour re-saturated by its ``sat``; a mode that leaves
-    the slot empty gets ``initial`` so the swap rule in dynbg.css
-    resets the canonical ``--fe-dynbg-cN`` and the recipe falls back
-    to its brand default in that mode. ``--fe-dynbg-c1..3`` (canonical)
-    are ALSO stamped with the light palette for consumers that read
-    them before the swap applies. The per-mode base colour-fill amount
-    goes out as ``--fe-dynbg-fill-light`` / ``-dark``, emitted even with
-    an empty palette so it still applies to brand-fallback paints.
+    that mode's colour with its tone applied, or as picked when the
+    preset ``key`` opts out of tone (``tone: False``); a mode that leaves the slot empty gets
+    ``initial`` so the swap rule in dynbg.css resets the canonical
+    ``--fe-dynbg-cN`` and the recipe falls back to its brand default in
+    that mode. The canonical vars are ALSO stamped with the light palette
+    for consumers that read them before the swap applies. The per-mode
+    base colour-fill amount goes out as ``--fe-dynbg-fill-light`` /
+    ``-dark``, emitted even with an empty palette so it still applies to
+    brand-fallback paints.
 
     Returns a string like ``--fe-dynbg-c1: #abc; …`` (no trailing
     semicolon trick — caller concatenates as needed).
@@ -77,61 +134,16 @@ def colors_to_css_vars(colors, cfg=None):
     modes = cfg.get("modes")
     if not (isinstance(modes, dict) and all(isinstance(modes.get(m), dict) for m in MODES)):
         modes = normalize_modes(modes, legacy=cfg)
-    if isinstance(colors, dict):
-        per = {m: [c for c in (colors.get(m) or []) if c] for m in MODES}
-    else:
-        lst = [c for c in (colors or []) if c]
-        per = {m: list(lst) for m in MODES}
-    parts = []
-    n_slots = max(len(per["light"]), len(per["dark"]))
-    for i in range(n_slots):
-        base = per["light"][i] if i < len(per["light"]) else None
-        if base:
-            parts.append(f"--fe-dynbg-c{i + 1}: {base};")
-        for mode in MODES:
-            c = per[mode][i] if i < len(per[mode]) else None
-            if c:
-                # Pastel first, then saturation / brightness: the wash is
-                # what the colour WAS in the old build, and sat/bright
-                # are the current sliders acting on it.
-                ps = modes[mode].get("pastel", PASTEL_DEFAULT)
-                if ps:
-                    c = pastelize(c, ps) or c
-                v = (
-                    saturate_hex(
-                        c, modes[mode].get("sat", TONE_DEFAULT), modes[mode].get("bright", BRIGHT_DEFAULT)
-                    )
-                    or c
-                )
-                parts.append(f"--fe-dynbg-c{i + 1}-{mode}: {v};")
-            else:
-                parts.append(f"--fe-dynbg-c{i + 1}-{mode}: initial;")
+    by_mode = colors if isinstance(colors, dict) else dict.fromkeys(MODES, colors)
+    per = {m: [c for c in (by_mode.get(m) or []) if c] for m in MODES}
+    tone = PRESET_CAPS.get(key, {}).get("tone", True)
+    parts = _slot_vars(per, modes, tone)
     for mode in MODES:
-        # A pastel mode that never picked colours would otherwise fall
-        # through to the recipe's brand defaults, which don't read the
-        # palette vars at all — stamp the neutral tints so the wash
-        # still means something (this is what the old build did).
-        ps = modes[mode].get("pastel", PASTEL_DEFAULT)
-        if ps and not per[mode]:
-            for i, pale in enumerate(PASTEL_FALLBACKS, start=1):
-                parts.append(f"--fe-dynbg-c{i}-{mode}: {pastelize(pale, ps) or pale};")
+        if tone and not per[mode]:
+            parts.extend(_pastel_fallback_vars(mode, modes[mode]))
     for mode in MODES:
-        fl = modes[mode].get("fill", FILL_DEFAULT)
-        parts.append(f"--fe-dynbg-fill-{mode}: {fl / 100.0:g};")
-        # Pattern-tile per-mode settings, only when they differ from
-        # the recipe's own fallbacks (which ARE the defaults), so a
-        # surface on another preset carries nothing extra.
-        m = modes[mode]
-        pat = []
-        if m.get("pat_opacity", 100) != 100:
-            pat.append(f"--fe-dynbg-pat-opacity-{mode}: {m['pat_opacity'] / 100.0:g};")
-        if m.get("pat_bg", "solid") == "gradient":
-            pat.append(f"--fe-dynbg-pat-bg2-{mode}: var(--fe-dynbg-c6, var(--fe-dynbg-c5, #e2e8f0));")
-        if m.get("pat_bg_angle", 135) != 135:
-            pat.append(f"--fe-dynbg-pat-bg-angle-{mode}: {m['pat_bg_angle']}deg;")
-        if pat:
-            parts.append(f"--fe-dynbg-pat-{mode}: 1;")  # marker the swap rules key off
-            parts.extend(pat)
+        parts.append(f"--fe-dynbg-fill-{mode}: {modes[mode].get('fill', FILL_DEFAULT) / 100.0:g};")
+        parts.extend(_pattern_vars(mode, modes[mode]))
     return " ".join(parts)
 
 

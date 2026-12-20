@@ -56,7 +56,7 @@ fe-footer-bg-{{ (bg.style or 'solid') }}
       and paints the recipe's base on the footer's dark background color
       instead of the light page's. -#}
   {%- set _dcfg = dynbg_decode(bg.dynbg_config) -%}
-  {%- set _dvars = (dynbg_colors_css(dynbg_resolve_colors(_dcfg), _dcfg) ~ ' ' ~ dynbg_resolve_positions(_dcfg, bg.dynamic_key)) | trim -%}
+  {%- set _dvars = (dynbg_colors_css(dynbg_resolve_colors(_dcfg), _dcfg, bg.dynamic_key) ~ ' ' ~ dynbg_resolve_positions(_dcfg, bg.dynamic_key)) | trim -%}
   {%- set _dark = site and (site.frontend_footer_bg_mode or 'dark') == 'dark' -%}
   <div class="fe-footer-dynbg{% if _dark %} fe-megamenu-force-dark{% endif %}" aria-hidden="true">
     <div class="fe-footer-dynbg-host fe-dynbg-host"{% if _dvars %} style="{{ _dvars }}"{% endif %}>

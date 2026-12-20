@@ -651,7 +651,12 @@
       .map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
     return '#' + out;
   }
+  // A preset that opts out of tone (`tone: false`, the pattern preset)
+  // shows its colours as picked: its sliders are hidden, so whatever they
+  // still hold belongs to the preset chosen before it.
+  function usesTone () { return capFor(selectedKey()).tone !== false; }
   function tonedHex (mode, hex) {
+    if (!usesTone()) return hex;
     const ps = toneVal(mode, 'pastel');
     const base = ps ? (pastelizeHex(hex, ps) || hex) : hex;
     return saturateHex(base, toneVal(mode, 'sat'), toneVal(mode, 'bright')) || base;
@@ -784,7 +789,7 @@
     knobVarParts, knobVarNames, getKnobs, resetKnobs, syncOptionVisibility,
     syncColorSlotsVisibility, syncPosRowActions, setAnimateOff, getAnimateOff,
     RND_LIGHT_DEFAULTS, RND_LIGHT_MIN, RND_LIGHT_SPREAD, RND_LIGHT_MAX_L, TONE_KEYS,
-    toneDefault, toneMax, toneSliders, toneVal, setToneVal, tonedHex, patVal, setPatVal,
+    toneDefault, toneMax, toneSliders, toneVal, setToneVal, usesTone, tonedHex, patVal, setPatVal,
     syncPatOuts, patVarParts, syncToneOuts, setSelectedOverlay, overlayNameByKey,
   });
 })();

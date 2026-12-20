@@ -35,7 +35,7 @@
 {%- set _mm_cfg = dynbg_decode(site.frontend_mega_bg_dynbg_config_json if site else None) -%}
 {%- set _mm_dynbg_active = _mm_key or _mm_cfg.overlay -%}
 {%- set _mm_force_dark = _mm_dynbg_active and site and site.frontend_mega_bg_dynbg_dark -%}
-{%- set _mm_dynbg_vars = (dynbg_colors_css(dynbg_resolve_colors(_mm_cfg), _mm_cfg) ~ ' ' ~ dynbg_resolve_positions(_mm_cfg, _mm_key)) | trim -%}
+{%- set _mm_dynbg_vars = (dynbg_colors_css(dynbg_resolve_colors(_mm_cfg), _mm_cfg, _mm_key) ~ ' ' ~ dynbg_resolve_positions(_mm_cfg, _mm_key)) | trim -%}
 <div class="fe-megamenu fe-megamenu-classic{% if _panel_fade %} fe-megamenu-panel-fade{% endif %}" data-megamenu-panel="{{ ni.id }}" aria-hidden="true"
      style="--fe-mm-fade-ms: {{ _panel_fade_ms }}ms;
             --fe-mm-fade-ms-mobile: {{ _panel_fade_mobile_ms }}ms;">

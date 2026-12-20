@@ -804,6 +804,9 @@ body.fe-frontend-force-dark .fe-dynbg-overlay-dot-weave,
 html:not([data-theme="dark"]) [style*="--fe-dynbg-c1-light"] { --fe-dynbg-c1: var(--fe-dynbg-c1-light) !important; }
 html:not([data-theme="dark"]) [style*="--fe-dynbg-c2-light"] { --fe-dynbg-c2: var(--fe-dynbg-c2-light) !important; }
 html:not([data-theme="dark"]) [style*="--fe-dynbg-c3-light"] { --fe-dynbg-c3: var(--fe-dynbg-c3-light) !important; }
+html:not([data-theme="dark"]) [style*="--fe-dynbg-c4-light"] { --fe-dynbg-c4: var(--fe-dynbg-c4-light) !important; }
+html:not([data-theme="dark"]) [style*="--fe-dynbg-c5-light"] { --fe-dynbg-c5: var(--fe-dynbg-c5-light) !important; }
+html:not([data-theme="dark"]) [style*="--fe-dynbg-c6-light"] { --fe-dynbg-c6: var(--fe-dynbg-c6-light) !important; }
 html:not([data-theme="dark"]) [style*="--fe-dynbg-fill-light"] { --fe-dynbg-fill: var(--fe-dynbg-fill-light); }
 /* Pattern-tile per-mode settings (opacity / backdrop / direction). The
    -light / -dark vars are only stamped when they differ from the
@@ -824,6 +827,15 @@ html .fe-megamenu-force-dark [style*="--fe-dynbg-c2-dark"] { --fe-dynbg-c2: var(
 html[data-theme="dark"] [style*="--fe-dynbg-c3-dark"],
 body.fe-frontend-force-dark [style*="--fe-dynbg-c3-dark"],
 html .fe-megamenu-force-dark [style*="--fe-dynbg-c3-dark"] { --fe-dynbg-c3: var(--fe-dynbg-c3-dark) !important; }
+html[data-theme="dark"] [style*="--fe-dynbg-c4-dark"],
+body.fe-frontend-force-dark [style*="--fe-dynbg-c4-dark"],
+html .fe-megamenu-force-dark [style*="--fe-dynbg-c4-dark"] { --fe-dynbg-c4: var(--fe-dynbg-c4-dark) !important; }
+html[data-theme="dark"] [style*="--fe-dynbg-c5-dark"],
+body.fe-frontend-force-dark [style*="--fe-dynbg-c5-dark"],
+html .fe-megamenu-force-dark [style*="--fe-dynbg-c5-dark"] { --fe-dynbg-c5: var(--fe-dynbg-c5-dark) !important; }
+html[data-theme="dark"] [style*="--fe-dynbg-c6-dark"],
+body.fe-frontend-force-dark [style*="--fe-dynbg-c6-dark"],
+html .fe-megamenu-force-dark [style*="--fe-dynbg-c6-dark"] { --fe-dynbg-c6: var(--fe-dynbg-c6-dark) !important; }
 html[data-theme="dark"] [style*="--fe-dynbg-fill-dark"],
 body.fe-frontend-force-dark [style*="--fe-dynbg-fill-dark"],
 html .fe-megamenu-force-dark [style*="--fe-dynbg-fill-dark"] { --fe-dynbg-fill: var(--fe-dynbg-fill-dark); }
