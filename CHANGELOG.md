@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [5.2.1] — 2026-12-20
+
 ### Changed
 
 - The builder's design colors open in a searchable popover with each color's swatch, name and hex, under the Design screen's groups (`design-colors.js`). It replaces the plain menus in `TsSwatch` and in `ColorInput`'s dark-mode color.
