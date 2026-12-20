@@ -9,7 +9,17 @@ widget.
 
 ## Unreleased
 
-## 5.2.0 — 2026-12-20 (latest)
+## 5.2.1 — 2026-12-20 (latest)
+
+Changes:
+
+- The builder's Design color menu is now a popover that shows every design color
+
+Fixes:
+
+- pattern backgrounds slowing down or freezing the browser, most of all on long pages
+
+## 5.2.0 — 2026-12-20
 
 New features:
 

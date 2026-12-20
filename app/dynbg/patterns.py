@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The pattern-tile motif library (vendored from Pattern Monster) and the
-mask layers a pattern background renders with.
+inline SVG a pattern background renders with.
 """
 
 import json as _json_patterns
 from pathlib import Path as _Path
+from secrets import token_hex as _token_hex
+
+from markupsafe import Markup as _Markup
 
 from .catalog import normalize_float
 
@@ -18,11 +21,9 @@ from .catalog import normalize_float
 #   mode 'stroke'      → path is stroked at the admin's line weight
 #   mode 'stroke-join' → stroked, with round caps and joins
 #
-# The paths are used as a CSS `mask-image`, so they carry GEOMETRY
-# ONLY — the ink colour comes from the surface's palette var and
-# therefore follows the light/dark swap for free. A motif only needs
-# re-encoding when the pattern or its weight changes; scale is applied
-# with `mask-size`, so the scale slider never touches the URL.
+# The paths carry GEOMETRY ONLY: each is drawn in `currentColor`, which
+# the ink group around it sets from the surface's palette var, so the
+# colors follow the light/dark swap for free.
 
 with open(_Path(__file__).resolve().parent.parent / "dynbg_patterns.json", encoding="utf-8") as _fh:
     _PATTERN_DATA = _json_patterns.load(_fh)
@@ -70,12 +71,12 @@ for _slug, _fix in PATTERN_TILE_FIXES.items():
 # viewBox is clipped by the SVG viewport, so spare copies cost nothing.
 PATTERN_WRAP_REPS = 2
 # Attributes injected into each raw path per render mode. `{w}` is the
-# line-weight knob. Mask colour is always black: only alpha matters.
+# line-weight knob; the ink group around the path sets the color.
 PATTERN_MODE_ATTRS = {
-    "fill": " fill='#000' stroke='none'",
-    "stroke": " fill='none' stroke='#000' stroke-width='{w}'",
+    "fill": " fill='currentColor' stroke='none'",
+    "stroke": " fill='none' stroke='currentColor' stroke-width='{w}'",
     "stroke-join": (
-        " fill='none' stroke='#000' stroke-width='{w}' stroke-linecap='round' stroke-linejoin='round'"
+        " fill='none' stroke='currentColor' stroke-width='{w}' stroke-linecap='round' stroke-linejoin='round'"
     ),
 }
 
@@ -95,30 +96,35 @@ def normalize_pattern(key):
     return key if key in PATTERN_BY_KEY or key == "random" else "random"
 
 
-def pattern_mask_layers(pattern_key, weight=2, scale=1, rng=None):
-    """Resolve a motif to ``(key, [mask_url, ...], width, height)`` — one
-    URL per ink layer, ready for `mask-image`, plus the motif's native
-    tile size (informational; the mask sizes itself, see below).
+def _wrapped(node, wrap_x, wrap_y):
+    """A motif whose tile was corrected (PATTERN_TILE_FIXES) is shorter
+    than it was drawn for: one copy per wrap step, so what leaves one edge
+    re-enters the other. The tile clips the rest."""
+    if not (wrap_x or wrap_y):
+        return node
+    return "".join(
+        f"<g transform='translate({k * wrap_x:g},{k * wrap_y:g})'>{node}</g>"
+        for k in range(-PATTERN_WRAP_REPS, PATTERN_WRAP_REPS + 1)
+    )
+
+
+def pattern_svg(pattern_key, weight=2, scale=1, angle=0, rng=None):
+    """The motif as one inline ``<svg>`` that fills its surface: a
+    ``<pattern>`` holding every ink layer, painted over a single rect.
 
     ``pattern_key`` may be 'random', in which case a motif is chosen
-    fresh (per render on the server, per repaint in the picker). The
-    render mode decides which attributes the raw path gets, mirroring
-    the generator at pattern.monster; line weight is baked in for the
-    stroked modes. Layer N is painted with palette slot N, so a
-    four-ink tile reads as four colours without the SVG carrying any.
+    fresh per render. Layer N is drawn in ``--_db-inkN`` (dynbg.css), so
+    the markup carries no color of its own. js/admin/dynbg-preview.js
+    (previewPatternSvg) builds the same markup for the picker.
 
-    EACH URL IS A FULL-SIZE MASK THAT TILES ITSELF, via an SVG
-    ``<pattern>`` filling a 100%-by-100% rect — it is not a single tile
-    for CSS `mask-repeat` to stamp out. That was the earlier shape, and
-    it put a hairline through the pattern: a tile whose size in CSS
-    pixels is fractional (26.55 x 25 at scale 2.5 is 66.375 x 62.5)
-    never lands on whole device pixels, so the compositor's per-tile
-    quads leave a seam wherever the rounding error accumulates — a line
-    that moves as the scale knob changes the fractional part. An SVG
-    pattern is one paint with a tiling shader: no per-tile edges, so
-    there is nothing to seam. It also means ``scale`` has to be known
-    HERE (it rides in `patternTransform`) rather than being applied by
-    the stylesheet.
+    KEEP THIS ONE ELEMENT THE SIZE OF ITS BOX. It replaced a CSS mask per
+    ink layer, each on a square of twice the surface's longer edge (so a
+    rotated motif still covered it). On a long page that was up to four
+    masked layers of 10,000px and more a side, and browsers froze drawing
+    them. Here the rotation is in the tile's own transform, which needs no
+    spare area, and the browser draws the tile once and repeats it. It
+    must not go back to CSS tiles either (`background-repeat`): a tile of
+    a fractional size leaves hairlines between copies.
     """
     key = normalize_pattern(pattern_key)
     if key == "random":
@@ -126,48 +132,21 @@ def pattern_mask_layers(pattern_key, weight=2, scale=1, rng=None):
 
         key = (rng or _random).choice(PATTERN_KEYS)
     entry = PATTERN_BY_KEY[key]
-    w = normalize_float(weight, 0.5, 14, 2)
-    w = int(w) if float(w).is_integer() else round(w, 2)
-    # Same bounds as the Scale knob declares, so a tampered value can't
-    # blow the tile up.
+    # The knobs' own bounds, so a tampered value can't blow the tile up.
+    attrs = PATTERN_MODE_ATTRS[entry["mode"]].replace("{w}", f"{normalize_float(weight, 0.5, 14, 2):g}")
     sc = normalize_float(scale, 0.25, 8, 1)
-    attrs = PATTERN_MODE_ATTRS[entry["mode"]].replace("{w}", str(w))
-    tw, th = entry["w"], entry["h"]
-    # A corrected tile (see PATTERN_TILE_FIXES) is SHORTER than the
-    # motif was drawn for, so geometry now crosses the boundary. Emit
-    # the layer once per wrap step so what leaves one edge re-enters the
-    # other; the SVG viewport clips the rest.
-    wrap_x, wrap_y = entry.get("wrap_x", 0), entry.get("wrap_y", 0)
-    urls = []
-    for body in entry["layers"]:
-        # Attributes go on the path BEFORE it is copied, so every copy
-        # carries the same ink / weight (the replace is first-match).
-        node = body.replace("/>", attrs + "/>", 1)
-        if wrap_x or wrap_y:
-            node = "".join(
-                f"<g transform='translate({k * wrap_x:g},{k * wrap_y:g})'>{node}</g>"
-                for k in range(-PATTERN_WRAP_REPS, PATTERN_WRAP_REPS + 1)
-            )
-        # The SVG carries no viewBox and sizes at 100%, so with
-        # `mask-size: 100% 100%` one user unit is one CSS pixel and the
-        # <pattern> tiles in the motif's own units.
-        svg = (
-            "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'>"
-            "<defs><pattern id='p' patternUnits='userSpaceOnUse' "
-            f"width='{tw}' height='{th}' patternTransform='scale({sc:g})'>" + node + "</pattern></defs>"
-            "<rect width='100%' height='100%' fill='url(#p)'/>"
-            "</svg>"
-        )
-        # Percent-encode the characters that would break out of
-        # url('...') or confuse a data-URL parser. Matches
-        # noise_grain_data_url's approach so the two read alike.
-        enc = (
-            svg.replace("%", "%25")
-            .replace("#", "%23")
-            .replace("<", "%3C")
-            .replace(">", "%3E")
-            .replace('"', "%22")
-            .replace("'", "%27")
-        )
-        urls.append("data:image/svg+xml;utf8," + enc)
-    return key, urls, tw, th
+    deg = normalize_float(angle, 0, 360, 0)
+    inks = "".join(
+        f"<g class='fe-dynbg-ink fe-dynbg-ink-{n}'>"
+        + _wrapped(body.replace("/>", attrs + "/>", 1), entry.get("wrap_x", 0), entry.get("wrap_y", 0))
+        + "</g>"
+        for n, body in enumerate(entry["layers"], start=1)
+    )
+    # Several surfaces can share a page, and url(#id) finds the first.
+    uid = "dbp-" + _token_hex(4)
+    return _Markup(  # noqa: S704 - the library's own paths and clamped numbers
+        "<svg class='fe-dynbg-pattern' aria-hidden='true' focusable='false'>"
+        f"<defs><pattern id='{uid}' patternUnits='userSpaceOnUse' width='{entry['w']}' height='{entry['h']}'"
+        f" patternTransform='rotate({deg:g}) scale({sc:g})'>{inks}</pattern></defs>"
+        f"<rect width='100%' height='100%' fill='url(#{uid})'/></svg>"
+    )

@@ -331,7 +331,6 @@ sh = 1000
 "app/dynbg/config.py:encode_config" = "predates the checks; split by concern when next changed"
 "app/dynbg/modes.py:normalize_mode" = "predates the checks; split by concern when next changed"
 "app/dynbg/modes.py:normalize_modes" = "predates the checks; split by concern when next changed"
-"app/dynbg/patterns.py:pattern_mask_layers" = "predates the checks; split by concern when next changed"
 "app/dynbg/render.py:colors_to_css_vars" = "predates the checks; split by concern when next changed"
 "app/dynbg/render.py:duplicates" = "predates the checks; repeats inside it or with others are removed when next changed"
 "app/forms_overview.py:form_rows" = "predates the checks; split by concern when next changed"

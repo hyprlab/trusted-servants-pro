@@ -141,10 +141,9 @@ def _dynbg_options(app):
     # Per-preset knob CSS-vars (dot size/gap, line angle/thickness, …)
     # stamped on a surface's dynbg-host so the recipe reads them.
     app.jinja_env.globals["dynbg_knobs_css"] = _dynbg.knobs_to_css_vars
-    # Pattern-tile: the chosen motif is encoded into a mask data-URL at
-    # render time (with the line-weight knob baked in), so "random"
-    # spawns a different motif on every page load.
-    app.jinja_env.globals["dynbg_pattern_layers"] = _dynbg.pattern_mask_layers
+    # Pattern-tile: the chosen motif as inline SVG, built per render, so
+    # "random" spawns a different motif on every page load.
+    app.jinja_env.globals["dynbg_pattern_svg"] = _dynbg.pattern_svg
     # Per-preset capability spec (which Options controls + knobs apply
     # to each background) — the modal stamps this as JSON to drive
     # show/hide + slider rendering. Also the overlay Size/Intensity

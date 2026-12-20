@@ -100,10 +100,8 @@ PRESET_CAPS = {
             },
             # Scale is a multiplier on the tile's native size (as on
             # pattern.monster), since tiles aren't square.
-            # No `css_var`: the scale is baked into the mask image's
-            # <pattern> (see pattern_mask_layers) rather than applied
-            # with `mask-size`, because the CSS tiling it used to drive
-            # is what produced the hairline seams.
+            # No `css_var` here, on the weight or on the rotation: the
+            # three are built into the SVG (see patterns.pattern_svg).
             {
                 "key": "scale",
                 "label": "Scale",
@@ -130,7 +128,6 @@ PRESET_CAPS = {
                 "step": 5,
                 "default": 0,
                 "unit": "deg",
-                "css_var": "--fe-dynbg-pat-angle",
             },
             # Opacity, backdrop mode and gradient direction are PER MODE
             # (see normalize_mode / the picker's mode columns), not here.
@@ -334,14 +331,14 @@ def knobs_to_css_vars(preset_key, knobs):
         unit = spec.get("unit", "")
         val = knobs[k]
         # Not every knob feeds CSS — the pattern line weight is baked
-        # into the mask URL instead, so it declares no css_var.
+        # into the SVG instead, so it declares no css_var.
         if not spec.get("css_var") and spec.get("kind") != "select":
             continue
         if spec.get("kind") == "select":
             # A select only stamps CSS when the chosen option declares
             # some (e.g. "gradient" supplies the second gradient stop);
             # otherwise the value is consumed elsewhere, like the
-            # pattern choice that drives the mask URL.
+            # pattern choice that drives the SVG.
             opt = next((o for o in spec.get("options", []) if o["value"] == val), None)
             if opt and opt.get("css") and spec.get("css_var"):
                 parts.append(f"{spec['css_var']}: {opt['css']};")

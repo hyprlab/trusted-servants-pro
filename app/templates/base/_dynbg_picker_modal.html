@@ -166,7 +166,7 @@
       <section class="dynbg-modal-panel" data-dynbg-modal-panel="options"
                data-dynbg-preset-caps='{{ dynbg_preset_caps() | tojson }}'
                data-dynbg-overlay-knobs='{{ dynbg_overlay_knobs() | tojson }}'
-               data-dynbg-patterns-url="{{ url_for('main.dynbg_patterns_json') }}">
+               data-dynbg-patterns-url="{{ url_for('main.dynbg_patterns_json', v=app_build_id) }}">
         <p class="muted small dynbg-modal-blurb">Fine-tune the selected background, then style light mode and dark mode independently — palette, tone and texture per mode. The split preview above updates as you go.</p>
 
         {# "Disable animation" gate. Visible only when the active

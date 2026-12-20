@@ -28,7 +28,7 @@ each render, so a new preset shows up everywhere the picker is
 embedded the moment the CSS is wired up.
 
   catalog.py    presets, overlays, key lookups and the small normalizers
-  patterns.py   the pattern-tile motif library and its mask layers
+  patterns.py   the pattern-tile motif library and its inline SVG
   knobs.py      preset capabilities, preset and overlay knobs, noise grain
   colors.py     stored-color validation and the pastel wash
   positions.py  randomized layer positions
@@ -63,7 +63,7 @@ from .knobs import (
     noise_grain_data_url,
 )
 from .modes import normalize_modes, tone_default
-from .patterns import PATTERN_MODE_ATTRS, PATTERNS, PATTERNS_SOURCE, pattern_mask_layers
+from .patterns import PATTERN_MODE_ATTRS, PATTERNS, PATTERNS_SOURCE, pattern_svg
 from .render import colors_to_css_vars, resolve_colors, resolve_positions_css, thumb_style
 
 __all__ = [
@@ -93,7 +93,7 @@ __all__ = [
     "normalize_modes",
     "normalize_overlay",
     "normalize_scope",
-    "pattern_mask_layers",
+    "pattern_svg",
     "render_key",
     "resolve_colors",
     "resolve_positions_css",

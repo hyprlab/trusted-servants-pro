@@ -15,7 +15,7 @@
     applyShade, syncToneOuts, syncPatOuts, setSelectedKey, capFor, setRandomizeColors,
     setRandomizePositions, setSelectedOverlay, $$, setActiveTab, resetKnobs, setAnimateOff,
     setModes, saturateHex, legacyToModes, modesFromConfig, renderKeyFor, CONFIG_VERSION,
-    patterns, previewPatternLayers,
+    patterns, previewPatternSvg,
   } = dyn;
 
   // The trigger currently bound to the modal. Reset on close.
@@ -61,32 +61,19 @@
     const kn = knobsObj || {};
     const token = (thumbEl.__dynbgThumbToken = (thumbEl.__dynbgThumbToken || 0) + 1);
     // Chip-fit: show roughly two repeats of the tile whatever its native
-    // size, so the motif is recognisable at 64x44. This is a scale, and
-    // scale now lives inside the mask image, so the tile is resolved
-    // first (a 'random' pick isn't known until then) and the layers are
-    // rebuilt at the fitting scale — two string builds, no network.
-    const wgt = kn.weight != null ? kn.weight : 2;
-    window.dynbgPatternLayers(kn.pattern || 'random', wgt, 1)
+    // size, so the motif is recognisable at 64x44. The scale is built into
+    // the SVG, so the tile is resolved first (a 'random' pick isn't known
+    // until then) and drawn again at the fitting scale.
+    const draw = (pattern, scale) => window.dynbgPatternSvg(pattern, { weight: kn.weight, angle: kn.angle, scale });
+    draw(kn.pattern || 'random', 1)
       .then(probe => {
         const fit = probe.w ? Math.min(1, 26 / Math.max(probe.w, probe.h)) : 1;
-        return fit === 1 ? probe
-          : window.dynbgPatternLayers(probe.key || kn.pattern || 'random', wgt, fit);
+        return fit === 1 ? probe : draw(probe.key, fit);
       })
       .then(pat => {
-      if (thumbEl.__dynbgThumbToken !== token || !rec.isConnected) return;  // superseded
-      rec.innerHTML = '';
-      if (pat.w) {
-        rec.style.setProperty('--fe-dynbg-pat-w', pat.w + 'px');
-        rec.style.setProperty('--fe-dynbg-pat-h', pat.h + 'px');
-      }
-      pat.urls.forEach((u, i) => {
-        const sp = document.createElement('span');
-        sp.className = 'fe-dynbg-pattern';
-        sp.style.setProperty('--_db-pat-url', "url('" + u + "')");
-        sp.style.setProperty('--_db-pat-ink', 'var(--_db-ink' + (i + 1) + ')');
-        rec.appendChild(sp);
+        if (thumbEl.__dynbgThumbToken !== token || !rec.isConnected) return;  // superseded
+        rec.innerHTML = pat.svg;
       });
-    });
   }
 
   // ── Trigger sync ───────────────────────────────────────────────
@@ -510,13 +497,13 @@
     const lib = dyn._patterns || [];
     return lib.find(p => p.key === patternKey) || null;
   };
-  window.dynbgPatternLayers = function (patternKey, weight, scale) {
+  window.dynbgPatternSvg = function (patternKey, knobs) {
     const build = () => {
       const lib = patterns();
       let entry = lib.find(p => p.key === patternKey) || null;
       if (!entry && lib.length) entry = lib[Math.floor(Math.random() * lib.length)];
-      if (!entry) return { urls: [], w: 0, h: 0 };
-      return previewPatternLayers(entry.key, weight, scale);
+      if (!entry) return { svg: '', w: 0, h: 0 };
+      return previewPatternSvg(entry.key, knobs);
     };
     if (dyn._patterns) return Promise.resolve(build());
     patterns();  // kicks off the fetch
