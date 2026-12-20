@@ -2,6 +2,7 @@
    scripts, run in this order: shell.js starts window.tspAdmin, which later
    files read helpers from, and each dynbg-* part builds on the one before. #}
 <script src="{{ url_for('static', filename='js/admin/shell.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/help-tips.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/admin/page-swap.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/admin/forms.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/admin/settings-dialog.js', v=app_build_id) }}"></script>

@@ -9,7 +9,20 @@ widget.
 
 ## Unreleased
 
-## 5.1.1 — 2026-12-20 (latest)
+## 5.1.2 — 2026-12-20 (latest)
+
+Changes:
+
+- Info icons show their help when you point at them
+- The Sharing tab of a page's edit screen and of Branding is now Search and link previews
+
+Fixes:
+
+- crowded fields and too much help text on a page's edit screen
+- the Page URL named Address on its edit screen
+- help text running off the side of a phone's screen
+
+## 5.1.1 — 2026-12-20
 
 Fixes:
 

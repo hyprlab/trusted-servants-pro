@@ -372,7 +372,6 @@ a.fe-ss-item:hover { background: var(--hover); text-decoration: none; }
 .st-controls .fe-page-settings-section { padding: 14px var(--card-pad-x); border-bottom: 1px solid var(--border); margin: 0; }
 .st-controls .fe-page-settings-section:last-child { border-bottom: 0; }
 .st-controls .fe-page-settings-section .form-grid { grid-template-columns: minmax(0, 1fr); }
-.st-controls .page-og-grid { grid-template-columns: minmax(0, 1fr) !important; }
 
 /* ── Caching: a master switch per card greys what depends on it ── */
 .cache-group { display: flex; flex-direction: column; gap: var(--gap-lg); }

@@ -1,16 +1,15 @@
-{#- Page editor: the Page settings card's two tabs (Page, Sharing). The
-   page's width, spacing and background are set in the builder; their
-   fields are in _look_fields.html. -#}
+{#- Page editor: the Page settings card's two tabs (Page, Search and
+   link previews). The page's width, spacing and background are set in
+   the builder; their fields are in _look_fields.html. -#}
             <div class="st-panel" data-studio-panel="page">
         <div class="fe-page-settings-section">
           <div class="form-grid">
             <label>Title
               <input type="text" name="title" value="{{ page.title if page else '' }}" required>
             </label>
-            <label>Address
+            <label>{% call hrow('Page URL') %}The page lives at <code>/&lt;url&gt;</code>: letters, numbers and hyphens. When a published page's URL changes, the old one redirects to the new one.{% endcall %}
               <input type="text" name="slug" value="{{ page.slug if page else '' }}"
                      placeholder="From the title">
-              <small class="muted">The page lives at <code>/&lt;address&gt;</code>: letters, numbers and hyphens. When a published page's address changes, the old one redirects to the new one.</small>
             </label>
             {% if page %}
             {%- set _lname = namespace(v='Custom' if active_layout_key == 'custom' else active_layout_key) -%}
@@ -21,7 +20,6 @@
                 <span class="pe-layout-name">{{ icon('layout-grid') }}{{ _lname.v }}</span>
                 <button type="button" class="btn" data-open-modal="page-layout-modal">Change layout</button>
               </div>
-              <small class="muted">The starting arrangement of the page's blocks. Picking another one rearranges them{% if page.is_published %}, in the draft until you publish{% endif %}. Custom leaves the arrangement to you.</small>
             </div>
             {% endif %}
             {% if page %}
@@ -30,7 +28,6 @@
               <div class="pe-layout-row">
                 <button type="button" class="btn" data-pb-open="page">{{ icon('sliders') }} Open page settings</button>
               </div>
-              <small class="muted">In the builder, where the page shows each change as you make it.</small>
             </div>
             {% endif %}
             {%- set _form_status = 'draft' if (page is not none and not page.is_published)
@@ -68,23 +65,20 @@
             </div>
             {% include "frontend_page_edit/_look_fields.html" %}
             <div class="st-panel" data-studio-panel="sharing" hidden>
-        <div class="fe-page-settings-section fe-page-og-section">
-          <h3 class="fe-page-settings-sub">Search and link previews
-            <span class="muted smaller">The description shows under this page in search results as well as in link previews on chat apps and social media. Anything left blank uses the site's values from <b>Branding</b>.</span>
-          </h3>
+        <div class="fe-page-settings-section">
           <input type="hidden" name="og_present" value="1">
-          <div class="form-grid page-og-grid" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;">
-            <div class="page-og-fields">
-              <label>{% call hrow('Title') %}Falls back to the page title{% endcall %}
-                <input type="text" name="og_title" maxlength="200"
-                       value="{{ (page.og_title if page else '') or '' }}"
-                       placeholder="{{ (page.title if page else '') or 'Page title' }}">
-              </label>
-              <label>{% call hrow('Description') %}Search results and link previews. 120 to 200 characters works best.{% endcall %}
-                <textarea name="og_description" rows="3" maxlength="500"
-                          placeholder="One or two sentences describing the page.">{{ (page.og_description if page else '') or '' }}</textarea>
-              </label>
-              <label>Preview image
+          <div class="form-grid">
+            <label>{% call hrow('Title') %}Shown as the title of link previews. Blank uses the page title.{% endcall %}
+              <input type="text" name="og_title" maxlength="200"
+                     value="{{ (page.og_title if page else '') or '' }}"
+                     placeholder="{{ (page.title if page else '') or 'Page title' }}">
+            </label>
+            <label>{% call hrow('Description') %}Shown in search results and link previews. 120 to 200 characters works best. Blank uses the site's description from Branding.{% endcall %}
+              <textarea name="og_description" rows="3" maxlength="500"
+                        placeholder="One or two sentences describing the page.">{{ (page.og_description if page else '') or '' }}</textarea>
+            </label>
+            <div class="pe-og-image">
+              <label>{% call hrow('Preview image') %}JPG, PNG or WebP under 5 MB; 1200×630 px works best. Without one, link previews use the site's image from Branding.{% endcall %}
                 <input type="file" name="og_image" id="page-og-image-input"
                        accept="image/png,image/jpeg,image/webp">
               </label>
@@ -95,27 +89,19 @@
                  the stored file. An upload on the same save wins over it. #}
               <input type="hidden" name="og_image_media_id" value="" id="page-og-media-id">
               <div class="og-image-picked muted small" id="page-og-picked" hidden></div>
-              {% if page and page.og_image_filename %}
+              {% set _has_og_img = page and page.og_image_filename %}
+              {% if _has_og_img %}
               <label class="checkbox-row">
                 <input type="checkbox" name="clear_og_image" value="1">
                 <span>Remove current image</span>
               </label>
               {% endif %}
-              <p class="muted smaller" style="margin-top:4px;">Recommended: 1200×630 px, JPG or PNG, under 5 MB.</p>
-            </div>
-            <div class="page-og-preview-wrap" style="display:flex;flex-direction:column;gap:6px;">
-              <div class="muted smaller">Preview image</div>
-              {% set _has_og_img = page and page.og_image_filename %}
-              <div class="og-preview-mock" style="border:1px solid var(--border);border-radius:8px;padding:10px;min-height:130px;display:flex;align-items:center;justify-content:center;background:var(--bg-soft, #f6f7fb);">
+              <div class="pe-og-preview">
                 <img id="page-og-preview-img"
                      src="{{ url_for('public.public_page_og_image', page_id=page.id) if _has_og_img else '' }}"
-                     alt=""
-                     style="max-width:100%; max-height:160px; border-radius:6px;{% if not _has_og_img %} display:none;{% endif %}">
-                <div class="og-preview-empty muted smaller" id="page-og-preview-empty"{% if _has_og_img %} hidden{% endif %}>
-                  Falls back to the site-wide OG image.
-                </div>
+                     alt=""{% if not _has_og_img %} style="display:none;"{% endif %}>
+                <div class="muted smaller" id="page-og-preview-empty"{% if _has_og_img %} hidden{% endif %}>The site's image from Branding is used.</div>
               </div>
-              <p class="muted smaller">When unset, link previews use the frontend OG image set on Web Frontend → Branding.</p>
             </div>
           </div>
           <script>

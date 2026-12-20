@@ -149,8 +149,9 @@
     return true;
   };
 
-  // Page editor, Sharing tab: preview image from the File Browser. The
-  // page's own script (window.tspPageOgPicked) takes the pick.
+  // Page editor, Search and link previews tab: preview image from the
+  // File Browser. The page's own script (window.tspPageOgPicked) takes
+  // the pick.
   document.querySelectorAll("[data-page-og-picker]").forEach(btn => {
     btn.addEventListener("click", () => {
       currentMediaTarget = null;

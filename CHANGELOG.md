@@ -6,6 +6,18 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [5.1.2] — 2026-12-20
+
+### Changed
+
+- The info icons beside labels and headings show their help on hover with a mouse; a click or a tap keeps it open. The code moved from `shell.js` to `js/admin/help-tips.js`.
+- The Sharing tab of a page's edit screen and of Branding is named Search and link previews. Its panel key stays `sharing`, so `#sharing` links work.
+
+### Fixed
+
+- Both tabs of a page's edit screen had their fields with nothing between them: the `.form-grid` in each is now a grid with a `--gap-5xl` row gap. The help under Layout and under Width, spacing and background is gone, and Address is named Page URL, with its help behind the info icon. The preview image's fields sit together under one label.
+- On a phone an info icon's help could run off the screen: an overflowing tooltip widens `window.innerWidth`, so `help-tips.js` measures `documentElement.clientWidth`.
+
 ## [5.1.1] — 2026-12-20
 
 ### Fixed

@@ -417,8 +417,15 @@
 /* Studio cards: a rule between the heading and the preview and settings. */
 .fe-admin-main .card.st-studio > .card-head { border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 0; }
 
-/* Page editor → Page: the layout field. */
-.pe-layout-field { display: flex; flex-direction: column; gap: var(--gap-xs); margin-top: 8px; }
+/* Page editor: each tab's fields set well apart; the preview image and
+   the layout field keep their own parts together. */
+.fe-page-settings-card .st-controls .form-grid { display: grid; row-gap: var(--gap-5xl); }
+.pe-og-image { display: flex; flex-direction: column; gap: var(--gap-md); }
+.pe-og-image .og-image-actions { margin: 0; }
+.pe-og-preview { display: flex; align-items: center; justify-content: center; min-height: 130px; padding: 10px;
+  border: 1px solid var(--border); border-radius: var(--r-md); background: var(--panel); }
+.pe-og-preview img { max-width: 100%; max-height: 160px; border-radius: var(--r-sm); }
+.pe-layout-field { display: flex; flex-direction: column; gap: var(--gap-xs); }
 .pe-layout-row .btn { padding: 0 12px; min-height: 32px; display: inline-flex; align-items: center; }
 .pe-layout-label { font-size: var(--fs-base); font-weight: 600; }
 .pe-layout-row { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-md); padding: 8px 8px 8px 12px;
