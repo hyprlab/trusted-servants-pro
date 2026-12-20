@@ -4,7 +4,7 @@ This branch is **`main` + a thin demo overlay**. It exists only on the `demo`
 branch — `main` stays clean. Keep it in sync by merging `main` in:
 
 ```bash
-cd /home/jason/tspro-demo      # the demo worktree (branch: demo)
+cd /home/jason/Dev/tspro-demo      # the demo worktree (branch: demo)
 git fetch
 git merge main                 # pull every main change into the demo
 ```
@@ -119,7 +119,7 @@ branches no longer differ there.
 ## Running the demo
 
 ```bash
-cd /home/jason/tspro-demo
+cd /home/jason/Dev/tspro-demo
 bash demo/run-demo.sh           # → http://localhost:8090  (product page; /demo = live demo)
 ```
 
