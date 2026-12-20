@@ -7,7 +7,12 @@ and add a new column's migration at the end of the step for its table."""
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
-from .migrate_sqlite_columns import SITE_SETTING_COLUMNS, SITE_SETTING_LATER_COLUMNS, USER_COLUMNS
+from .migrate_sqlite_columns import (
+    PAGE_PARTICLE_COLUMNS,
+    SITE_SETTING_COLUMNS,
+    SITE_SETTING_LATER_COLUMNS,
+    USER_COLUMNS,
+)
 from .models import db
 
 
@@ -424,6 +429,7 @@ def _page_and_other_columns(add):
         ("bg_color", "VARCHAR(16)"),
         ("bg_color_dark", "VARCHAR(16)"),
         ("bg_color_dark_mode", "VARCHAR(16) NOT NULL DEFAULT 'same'"),
+        *PAGE_PARTICLE_COLUMNS,
         ("is_private", "BOOLEAN NOT NULL DEFAULT 0"),
         ("og_title", "VARCHAR(200)"),
         ("og_description", "TEXT"),

@@ -8,7 +8,7 @@ import re
 import re as _re
 import uuid
 
-from flask import abort, current_app, request
+from flask import abort, current_app, g, request
 from flask_login import current_user
 from werkzeug.utils import secure_filename
 
@@ -479,26 +479,10 @@ def _picked_image_filename(field):
     return m.stored_filename if ext in imgcache.IMAGE_EXTENSIONS else None
 
 
-def _cleanup_retired_asset(stored):
-    """Delete a file from disk and its MediaItem row, but only if nothing
-    else in the system still references it. References checked:
-
-      - SiteSetting branding columns (logos, OG, favicon, 404)
-      - MeetingFile.stored_filename
-      - LibraryItem.stored_filename + thumbnail_filename
-      - Meeting.logo_filename
-      - Post / Story.featured_image_filename
-      - Page.og_image_filename, live or in a draft
-      - INLINE references inside Post / Story / BlogPost / Page body
-        HTML (``/pub/<original_filename>`` tokens). The body scan
-        protects inline screenshots a WP import (or block editor)
-        pasted into one post that another post still embeds.
-
-    Safe to call with None or a filename that's already gone."""
-    if not stored:
-        return
+def _in_branding(stored):
+    """Whether one of the site's logos, icons or preview images uses it."""
     s = SiteSetting.query.first()
-    if s and stored in (
+    return bool(s) and stored in (
         s.footer_logo_filename,
         s.frontend_logo_filename,
         s.og_image_filename,
@@ -506,51 +490,61 @@ def _cleanup_retired_asset(stored):
         s.favicon_filename,
         s.frontend_favicon_filename,
         s.frontend_404_image_filename,
-    ):
-        return  # still referenced by another interface asset
-    refs = (
-        MeetingFile.query.filter_by(stored_filename=stored).count()
-        + LibraryItem.query.filter_by(stored_filename=stored).count()
-        + LibraryItem.query.filter_by(thumbnail_filename=stored).count()
-        + Meeting.query.filter_by(logo_filename=stored).count()
-        + Post.query.filter_by(featured_image_filename=stored).count()
-        + Story.query.filter_by(featured_image_filename=stored).count()
-        # Page preview images, live or in a saved draft.
-        + Page.query.filter_by(og_image_filename=stored).count()
-        + Page.query.filter(Page.draft_json.contains('"' + stored + '"')).count()
     )
-    if refs > 0:
+
+
+def _in_column(stored):
+    """Whether a row names the file: in a column of its own, or inside a
+    post's gallery or a page's draft (JSON, so it is looked for in quotes;
+    a longer name holding this one then doesn't count)."""
+    columns = (
+        MeetingFile.stored_filename,
+        LibraryItem.stored_filename,
+        LibraryItem.thumbnail_filename,
+        Meeting.logo_filename,
+        Post.featured_image_filename,
+        Story.featured_image_filename,
+        Page.og_image_filename,
+        Page.bg_image_filename,
+    )
+    token = '"' + stored.replace('"', '\\"') + '"'
+    tests = [(c.class_, c == stored) for c in columns]
+    tests += [(Page, Page.draft_json.contains(token)), (Post, Post.gallery_json.contains(token))]
+    return any(model.query.filter(test).first() is not None for model, test in tests)
+
+
+def _in_body(stored):
+    """Whether a post, story or blog text still shows the file as
+    ``/pub/<original name>``, the address the public route resolves."""
+    item = MediaItem.query.filter_by(stored_filename=stored).first()
+    if not item or not item.original_filename:
+        return False
+    token = "/pub/" + item.original_filename
+    # Blog blocks too: builder posts, and the block version kept when a
+    # post is converted to Markdown.
+    bodies = (
+        Post.body,
+        Story.body,
+        BlogPost.body,
+        BlogPost.body_blocks_json,
+        BlogPost.body_blocks_backup_json,
+    )
+    return any(c.class_.query.filter(c.contains(token)).first() is not None for c in bodies)
+
+
+def _cleanup_retired_asset(stored):
+    """Delete a file from disk and its MediaItem row, unless something else
+    in the system still uses it: the site's branding, a column of another
+    row (meeting and library files, featured images, a page's preview or
+    background image, live or in its draft) or the text of a post.
+
+    Safe to call with None or a filename that's already gone. Does
+    nothing in a staged preview: its changes are rolled back, and a
+    deleted file would not come back."""
+    if not stored or g.get("staged_preview"):
         return
-    # Post gallery references — the column stores a JSON list of
-    # stored filenames so a straight equality query doesn't work.
-    # LIKE-scan against the JSON blob; this is rare enough (only
-    # triggered on retire) that the table-scan cost doesn't show
-    # up in latency budgets. Wrap the needle in quotes so a longer
-    # filename that *contains* the stored name as a substring
-    # doesn't generate a false positive.
-    gallery_token = '"' + stored.replace('"', '\\"') + '"'
-    gallery_refs = Post.query.filter(Post.gallery_json.contains(gallery_token)).count()
-    if gallery_refs > 0:
+    if _in_branding(stored) or _in_column(stored) or _in_body(stored):
         return
-    # Inline body image survival — if any post / story / blog body
-    # still embeds /pub/<original_filename> pointing at this stored
-    # file, keep it alive. Resolve stored -> original through the
-    # MediaItem catalog so the body LIKE-scan matches the URL shape
-    # the public /pub route resolves on render.
-    m_item = MediaItem.query.filter_by(stored_filename=stored).first()
-    if m_item and m_item.original_filename:
-        token = "/pub/" + m_item.original_filename
-        body_refs = (
-            Post.query.filter(Post.body.contains(token)).count()
-            + Story.query.filter(Story.body.contains(token)).count()
-            + BlogPost.query.filter(BlogPost.body.contains(token)).count()
-            # Block-builder posts, and the block version kept
-            # when a post is converted to Markdown.
-            + BlogPost.query.filter(BlogPost.body_blocks_json.contains(token)).count()
-            + BlogPost.query.filter(BlogPost.body_blocks_backup_json.contains(token)).count()
-        )
-        if body_refs > 0:
-            return
     # Drop any cached thumbnails generated from this source so they
     # don't linger as orphans in the uploads dir.
     try:

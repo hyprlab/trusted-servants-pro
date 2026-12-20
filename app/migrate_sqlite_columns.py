@@ -484,3 +484,14 @@ SITE_SETTING_LATER_COLUMNS = (
     ("media_cache_version", "INTEGER NOT NULL DEFAULT 1"),
     ("media_cache_cleared_at", "DATETIME"),
 )
+
+# A page's particles (app/page_look.py).
+PAGE_PARTICLE_COLUMNS = (
+    ("particle_effect", "VARCHAR(32)"),
+    ("particle_speed", "INTEGER NOT NULL DEFAULT 100"),
+    ("particle_size", "INTEGER NOT NULL DEFAULT 100"),
+    ("particle_opacity", "INTEGER NOT NULL DEFAULT 100"),
+    ("particle_color", "VARCHAR(64)"),
+    ("particle_color_dark", "VARCHAR(64)"),
+    ("particle_color_dark_mode", "VARCHAR(16) NOT NULL DEFAULT 'same'"),
+)

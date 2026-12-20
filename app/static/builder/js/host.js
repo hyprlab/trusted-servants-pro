@@ -5,6 +5,7 @@
    module is the builder's side of it. Opened on its own (no edit screen
    around it), the builder still works but can't save. */
 import { boot, state, toast } from "./store.js";
+import { lookFields } from "./page-look.js";
 
 const { reactive, watch } = window.Vue;
 
@@ -24,18 +25,21 @@ export const host = reactive({
 export const urls = (boot.tspro && boot.tspro.urls) || {};
 
 let pushTimer = null;
-let lastSent = null;
+// What the edit screen's form holds: at first, what both started from.
+const sent = { tree: JSON.stringify(state.tree), look: JSON.stringify(state.look) };
 
-/* The content, to the edit screen's form, a moment after each change. */
+/* The content and the page's look, to the edit screen's form, a moment
+   after each change. */
 export function pushContent(now = false) {
   const api = hostApi();
   if (!api) return;
   clearTimeout(pushTimer);
   const send = () => {
-    const json = JSON.stringify(state.tree);
-    if (json === lastSent) return;
-    lastSent = json;
-    api.setContent(json);
+    const tree = JSON.stringify(state.tree);
+    const look = JSON.stringify(state.look);
+    if (tree !== sent.tree) api.setContent(tree);
+    if (look !== sent.look) api.setPage(lookFields());
+    Object.assign(sent, { tree, look });
   };
   if (now) send();
   else pushTimer = setTimeout(send, 250);
@@ -71,7 +75,6 @@ export function openPreview() {
 export function attachHost() {
   const api = hostApi();
   if (!api) return;
-  lastSent = null;
   api.onStatus((s) => {
     const wasSaving = host.saving;
     host.dirty = !!s.dirty;
@@ -88,10 +91,12 @@ export function attachHost() {
     }
   });
   watch(() => state.version, () => { if (state.dirty) pushContent(); });
-  // Selecting an element from the edit screen's preview.
+  // The edit screen opens it at an element (a click in its preview) or at
+  // the page's settings.
   window.addEventListener("message", (e) => {
-    if (e.source !== window.parent || !e.data || e.data.type !== "tsp-builder-select") return;
-    state.selectedId = e.data.id || null;
+    if (e.source !== window.parent || !e.data || e.data.type !== "tsp-builder-show") return;
+    if (e.data.panel === "page" && state.look) { state.panel = "page"; return; }
+    state.selectedId = e.data.select || null;
     if (state.selectedId) state.panel = "props";
   });
 }

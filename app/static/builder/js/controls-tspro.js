@@ -8,7 +8,7 @@
                own icon picker
    ts_lines    a list of short texts, one per line
    ts_colors   a short list of colors (a hero's sine waves)
-   ts_dynbg    an animated background, from the admin's own picker
+   ts_dynbg    a dynamic background, from the admin's own picker
    ts_library_items  the items a Library block shows
    ts_hidden   a field another control edits
 
@@ -244,7 +244,7 @@ export const TsColorsInput = defineComponent({
   </div>`,
 });
 
-/* An animated background (app/dynbg.py), from the admin's own picker. A
+/* A dynamic background (app/dynbg.py), from the admin's own picker. A
    container keeps it in bg_dynbg_* fields beside its key; a hero keeps
    it as JSON in one field (ctl.config). Written as the old builder wrote
    them (static/js/block_editor/). */

@@ -63,6 +63,11 @@ def _render_helpers(app):
     from ..widths import width_px as _width_px
 
     app.jinja_env.globals["width_px"] = _width_px
+    from ..page_look import bg_image_url as _page_bg_url
+    from ..page_look import particle_inks as _particle_inks
+
+    app.jinja_env.globals["page_bg_url"] = _page_bg_url
+    app.jinja_env.globals["page_particle_inks"] = _particle_inks
     from ..form_specs import field_map as _field_map
     from ..form_specs import resolve_fields as _resolve_fields
 

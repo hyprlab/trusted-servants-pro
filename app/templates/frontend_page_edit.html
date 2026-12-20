@@ -3,7 +3,6 @@
 {% from "_item_picker.html" import item_picker %}
 {% from "_frontend_template_picker.html" import template_picker %}
 {% from "_frontend_layout_picker.html" import layout_picker %}
-{% from "_width_control.html" import width_control %}
 {% from "_live_preview.html" import live_preview, LP_HEADER, LP_FOOTER, LP_MAIN, LP_FORM %}
 {% set _active_theme = (site.frontend_theme if site else 'classic') or 'classic' %}
 {% block heading %}{{ 'Edit page' if page else 'New page' }}{% endblock %}
@@ -102,11 +101,8 @@
          route. The builder writes its tree of elements here on edits. #}
       <input type="hidden" name="blocks_json" id="page-blocks-json" value="{{ blocks_json|e }}">
 
-      {# Single "Page settings" card — title / URL / publish toggle,
-         then page-width controls, then background. Three subsections
-         separated by hairline dividers + sub-headings so the form
-         stays scannable while collapsing three previously-separate
-         cards into one. #}
+      {# The "Page settings" card: the page itself and how it is shared.
+         Its width, spacing and background are set in the builder. #}
       <section class="card st-studio fe-page-settings-card" data-studio="page-settings" data-no-collapse>
         {# The page being edited and every other one to jump to
            (_item_picker.html), with its status beside it. #}
@@ -142,8 +138,6 @@
             <div class="st-seg-scroll" data-seg-scroll>
               <nav class="st-seg" role="tablist" aria-label="Page settings">
                 <button type="button" role="tab" data-studio-tab="page">{{ icon('file-text') }}<span>Page</span></button>
-                <button type="button" role="tab" data-studio-tab="layout">{{ icon('maximize') }}<span>Width</span></button>
-                <button type="button" role="tab" data-studio-tab="background">{{ icon('droplet') }}<span>Background</span></button>
                 <button type="button" role="tab" data-studio-tab="sharing">{{ icon('share') }}<span>Sharing</span></button>
               </nav>
             </div>
@@ -308,11 +302,15 @@
   var WIN_NAME = 'tsp-page-preview-' + pageId;
   var previewWin = null;
 
+  // What the preview draws with: the content, and the width, spacing and
+  // background (frontend_page_edit/_look_fields.html).
+  window.tspPagePreviewFields = function () {
+    var out = { blocks_json: (document.getElementById('page-blocks-json') || {}).value || '[]' };
+    form.querySelectorAll('[data-page-look] [name]').forEach(function (el) { out[el.name] = el.value; });
+    return out;
+  };
+
   function submitToPreview() {
-    var fd;
-    try { fd = new FormData(form); } catch (_) { fd = null; }
-    var blocks = (fd && fd.get('blocks_json'))
-      || (document.getElementById('page-blocks-json') || {}).value || '[]';
     var csrf = (form.querySelector('[name="csrf_token"]') || {}).value || '';
     var tmp = document.createElement('form');
     tmp.method = 'POST';
@@ -320,8 +318,8 @@
     tmp.target = WIN_NAME;
     // NB: deliberately NOT setting rel="noopener" — the preview window
     // needs `window.opener` set so its live-update poller can read the
-    // current `#page-blocks-json` value from this editor window. Same
-    // origin, so this is safe.
+    // current content and look from this editor window
+    // (`tspPagePreviewFields`). Same origin, so this is safe.
     tmp.style.display = 'none';
     function add(name, value) {
       var i = document.createElement('input');
@@ -329,7 +327,8 @@
       tmp.appendChild(i);
     }
     add('csrf_token', csrf);
-    add('blocks_json', blocks);
+    var fields = window.tspPagePreviewFields();
+    Object.keys(fields).forEach(function (name) { add(name, fields[name]); });
     document.body.appendChild(tmp);
     tmp.submit();
     tmp.remove();

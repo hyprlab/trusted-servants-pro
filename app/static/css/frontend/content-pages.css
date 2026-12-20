@@ -15,6 +15,12 @@
   padding-left: 0;
   padding-right: 0;
 }
+/* The page's particles, over its background and behind its content (the
+   article is a .fe-dynbg-host). The canvas is one screen tall and stays
+   in view as the page scrolls, so a long page is as full as a short one. */
+.fe-dynbg-host > .fe-pp-particles { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.fe-pp-particles > div { position: sticky; top: 0; height: 100vh; max-height: 100%; overflow: hidden; }
+.fe-pp-particles canvas { position: absolute; top: 0; left: 0; }
 /* Shell width is now driven by inline style on the element (boxed
    uses page.max_width, full uses no max-width with viewport-%
    padding) so each page can pick its own page-wide width formatting

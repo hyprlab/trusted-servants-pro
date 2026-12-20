@@ -295,6 +295,17 @@ class Page(db.Model):
     #   {"overlay": "<key>", "colors": ["#hex", "#hex", "#hex"]}
     # Empty / omitted keys mean "fall through to brand defaults".
     bg_dynbg_config_json = db.Column(db.Text)
+    # Particles over the background and behind the content: one of
+    # page_look.PARTICLE_EFFECTS (None = none), with its speed, size and
+    # opacity in percent. No color means the site's text colors; the dark
+    # one is chosen as bg_color's is.
+    particle_effect = db.Column(db.String(32))
+    particle_speed = db.Column(db.Integer, nullable=False, default=100)
+    particle_size = db.Column(db.Integer, nullable=False, default=100)
+    particle_opacity = db.Column(db.Integer, nullable=False, default=100)
+    particle_color = db.Column(db.String(64))
+    particle_color_dark = db.Column(db.String(64))
+    particle_color_dark_mode = db.Column(db.String(16), nullable=False, default="same")
     # Page-wide width formatting. `width_mode` is 'boxed' (centered with
     # max_width) or 'full' (viewport-spanning with full_padding_pct as
     # left/right gutter). `max_width` only matters in boxed mode;

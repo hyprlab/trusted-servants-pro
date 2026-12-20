@@ -8,6 +8,7 @@ import re
 
 from flask import current_app
 
+from .. import page_look
 from ..models import FrontendNavItem
 from .core import _get_site_setting, admin_required, bp
 
@@ -91,6 +92,52 @@ def _collect_asset_refs(value):
         return set()
     text = value if isinstance(value, str) else json.dumps(value)
     return set(_ASSET_REF_RE.findall(text))
+
+
+def _page_entry(p):
+    """One content page (/<slug>) as the bundle carries it: everything
+    that shapes how it renders, and who can see it."""
+    return {
+        "slug": p.slug,
+        "title": p.title,
+        "blocks_json": p.blocks_json,
+        "template": p.template,
+        "is_published": bool(p.is_published),
+        "is_private": bool(p.is_private),
+        "layout_key": p.layout_key,
+        "bg_image_filename": p.bg_image_filename,
+        "bg_mode": p.bg_mode,
+        "bg_tile_scale": p.bg_tile_scale,
+        "bg_color": p.bg_color,
+        "bg_color_dark": p.bg_color_dark,
+        "bg_color_dark_mode": p.bg_color_dark_mode,
+        "bg_dynamic_key": p.bg_dynamic_key,
+        "bg_dynbg_config_json": p.bg_dynbg_config_json,
+        **{name: getattr(p, name) for name in page_look.PARTICLE_FIELDS},
+        "width_mode": p.width_mode,
+        "max_width": p.max_width,
+        "full_padding_pct": p.full_padding_pct,
+        "heading_color": p.heading_color,
+        "heading_align": p.heading_align,
+        "heading_font": p.heading_font,
+        "subheading_color": p.subheading_color,
+        "subheading_font": p.subheading_font,
+        # Per-page spacing controls (added during the page-builder
+        # cycle). Each defaults to a sensible value at the model
+        # level, so older v3 bundles round-trip without these keys.
+        "pad_top": p.pad_top,
+        "pad_bottom": p.pad_bottom,
+        "pad_x": p.pad_x,
+        "section_gap": p.section_gap,
+        "block_margin_y": p.block_margin_y,
+        # Per-page Open Graph overrides (social-share card). Empty
+        # values fall back to the site-wide frontend_og_* defaults
+        # at render time. og_image_filename is also collected as an
+        # asset below so the image ships with the bundle.
+        "og_title": p.og_title,
+        "og_description": p.og_description,
+        "og_image_filename": p.og_image_filename,
+    }
 
 
 def _frontend_export_payload(include_stories=True):
@@ -297,56 +344,7 @@ def _frontend_export_payload(include_stories=True):
         for ci in CustomIcon.query.all()
     ]
 
-    # ---- pages -------------------------------------------------------
-    # Admin-authored content pages (/<slug>). Carries everything that
-    # shapes how the page renders: blocks_json, layout key, page
-    # background (colour + image + dynbg), width formatting, hero
-    # typography overrides, visibility flags. Created/updated_at fields
-    # are preserved so import-side ordering reflects the source.
-    pages = []
-    for p in Page.query.order_by(Page.id).all():
-        pages.append(
-            {
-                "slug": p.slug,
-                "title": p.title,
-                "blocks_json": p.blocks_json,
-                "template": p.template,
-                "is_published": bool(p.is_published),
-                "is_private": bool(p.is_private),
-                "layout_key": p.layout_key,
-                "bg_image_filename": p.bg_image_filename,
-                "bg_mode": p.bg_mode,
-                "bg_tile_scale": p.bg_tile_scale,
-                "bg_color": p.bg_color,
-                "bg_color_dark": p.bg_color_dark,
-                "bg_color_dark_mode": p.bg_color_dark_mode,
-                "bg_dynamic_key": p.bg_dynamic_key,
-                "bg_dynbg_config_json": p.bg_dynbg_config_json,
-                "width_mode": p.width_mode,
-                "max_width": p.max_width,
-                "full_padding_pct": p.full_padding_pct,
-                "heading_color": p.heading_color,
-                "heading_align": p.heading_align,
-                "heading_font": p.heading_font,
-                "subheading_color": p.subheading_color,
-                "subheading_font": p.subheading_font,
-                # Per-page spacing controls (added during the page-builder
-                # cycle). Each defaults to a sensible value at the model
-                # level, so older v3 bundles round-trip without these keys.
-                "pad_top": p.pad_top,
-                "pad_bottom": p.pad_bottom,
-                "pad_x": p.pad_x,
-                "section_gap": p.section_gap,
-                "block_margin_y": p.block_margin_y,
-                # Per-page Open Graph overrides (social-share card). Empty
-                # values fall back to the site-wide frontend_og_* defaults
-                # at render time. og_image_filename is also collected as an
-                # asset below so the image ships with the bundle.
-                "og_title": p.og_title,
-                "og_description": p.og_description,
-                "og_image_filename": p.og_image_filename,
-            }
-        )
+    pages = [_page_entry(p) for p in Page.query.order_by(Page.id)]
 
     # ---- intergroup_officers ----------------------------------------
     # Public-facing roster pulled by intergroup_member / officer_roster

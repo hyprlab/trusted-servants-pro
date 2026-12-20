@@ -134,7 +134,7 @@ element(
             "Background",
             [
                 *color("bg_color", "Color"),
-                C("bg_dynamic_key", "Animated background", "ts_dynbg", prefix="bg_dynbg_"),
+                C("bg_dynamic_key", "Dynamic background", "ts_dynbg", prefix="bg_dynbg_"),
             ],
         ),
         S(
@@ -232,7 +232,7 @@ BG_STYLES = opts(
     ("image", "Image"),
     ("sinewave", "Sine waves"),
     ("video", "Video"),
-    ("dynamic", "Animated"),
+    ("dynamic", "Dynamic"),
 )
 PARTICLES = opts(
     ("network", "Network"),
@@ -353,7 +353,7 @@ element(
                 C("bg_video_speed", "Speed (%)", "number", min=25, max=400, step=5, if_=bg_is("video")),
                 C(
                     "bg_dynamic_key",
-                    "Animated background",
+                    "Dynamic background",
                     "ts_dynbg",
                     config="bg_dynbg_config_json",
                     if_=bg_is("dynamic"),

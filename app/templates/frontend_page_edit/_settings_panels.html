@@ -1,6 +1,6 @@
-{#- Page editor: the Page settings card's four tabs (Page, Width,
-   Background, Sharing); frontend_page_edit/_settings_script.html
-   drives them. -#}
+{#- Page editor: the Page settings card's two tabs (Page, Sharing). The
+   page's width, spacing and background are set in the builder; their
+   fields are in _look_fields.html. -#}
             <div class="st-panel" data-studio-panel="page">
         <div class="fe-page-settings-section">
           <div class="form-grid">
@@ -22,6 +22,15 @@
                 <button type="button" class="btn" data-open-modal="page-layout-modal">Change layout</button>
               </div>
               <small class="muted">The starting arrangement of the page's blocks. Picking another one rearranges them{% if page.is_published %}, in the draft until you publish{% endif %}. Custom leaves the arrangement to you.</small>
+            </div>
+            {% endif %}
+            {% if page %}
+            <div class="pe-layout-field">
+              <span class="pe-layout-label">Width, spacing and background</span>
+              <div class="pe-layout-row">
+                <button type="button" class="btn" data-pb-open="page">{{ icon('sliders') }} Open page settings</button>
+              </div>
+              <small class="muted">In the builder, where the page shows each change as you make it.</small>
             </div>
             {% endif %}
             {%- set _form_status = 'draft' if (page is not none and not page.is_published)
@@ -57,224 +66,7 @@
           </div>
           {% endif %}
             </div>
-            <div class="st-panel" data-studio-panel="layout" hidden>
-        <div class="fe-page-settings-section">
-          {% set _wm = (page.width_mode if page and page.width_mode else 'site') %}
-          {{ width_control('width_mode', _wm, 'max_width', (page.max_width if page and page.max_width else 1160),
-                           'full_padding_pct', (page.full_padding_pct if page and page.full_padding_pct is not none else 4),
-                           site_px, label='Page width') }}
-        </div>
-        <div class="fe-page-settings-section">
-          <h3 class="fe-page-settings-sub">Page spacing
-            <span class="muted smaller">Top / bottom / side padding on the page article + gap between sections. Set any to 0 for a flush layout (e.g. a hero pinned to the header). Reset to 80 / 96 / 16 / 32 restores the defaults.</span>
-            <button type="button" class="btn btn-sm" id="page-spacing-flush" style="margin-left: auto;">Flush (all 0)</button>
-          </h3>
-          {%- set _pt = page.pad_top if page and page.pad_top is not none else 80 -%}
-          {%- set _pb = page.pad_bottom if page and page.pad_bottom is not none else 96 -%}
-          {%- set _px = page.pad_x if page and page.pad_x is not none else 16 -%}
-          {%- set _sg = page.section_gap if page and page.section_gap is not none else 32 -%}
-          <div class="form-grid page-width-grid">
-            <label class="page-width-num">
-              <span>Top padding <output id="page-pad-top-out">{{ _pt }}px</output></span>
-              <input type="range" name="pad_top" id="page-pad-top"
-                     min="0" max="400" step="4" value="{{ _pt }}">
-              <small class="muted">Space above the first section. 0 = first block sits flush against the header.</small>
-            </label>
-            <label class="page-width-num">
-              <span>Bottom padding <output id="page-pad-bottom-out">{{ _pb }}px</output></span>
-              <input type="range" name="pad_bottom" id="page-pad-bottom"
-                     min="0" max="400" step="4" value="{{ _pb }}">
-              <small class="muted">Space below the last section. 0 = last block sits flush against the footer.</small>
-            </label>
-            <label class="page-width-num">
-              <span>Side gutter <output id="page-pad-x-out">{{ _px }}px</output></span>
-              <input type="range" name="pad_x" id="page-pad-x"
-                     min="0" max="200" step="2" value="{{ _px }}">
-              <small class="muted">Horizontal padding inside the page shell. 0 = blocks bleed edge-to-edge in boxed mode.</small>
-            </label>
-            <label class="page-width-num">
-              <span>Section gap <output id="page-section-gap-out">{{ _sg }}px</output></span>
-              <input type="range" name="section_gap" id="page-section-gap"
-                     min="0" max="200" step="2" value="{{ _sg }}">
-              <small class="muted">Vertical gap between sections. 0 = sections stack flush.</small>
-            </label>
-            {%- set _bm = page.block_margin_y if page and page.block_margin_y is not none else 12 -%}
-            <label class="page-width-num">
-              <span>Block margin <output id="page-block-margin-out">{{ _bm }}px</output></span>
-              <input type="range" name="block_margin_y" id="page-block-margin"
-                     min="0" max="80" step="1" value="{{ _bm }}">
-              <small class="muted">Vertical margin around every <code>.block</code> element (containers, blog cards, …). 0 = blocks sit truly flush.</small>
-            </label>
-          </div>
-        </div>
-
-            </div>
-            <div class="st-panel" data-studio-panel="background" hidden>
-        <div class="fe-page-settings-section">
-          <h3 class="fe-page-settings-sub">Dynamic background
-            <span class="muted smaller">CSS-driven backdrop layered behind the page. Pairs cleanly with a color or uploaded image (the dynamic background paints on top of those). Each preset is dark-mode aware.</span>
-          </h3>
-          {% from "_dynbg_picker.html" import dynbg_trigger with context %}
-          {{ dynbg_trigger(field_name='bg_dynamic_key',
-                       current=(page.bg_dynamic_key if page else None),
-                       config_field='bg_dynbg_config_json',
-                       config=(page.bg_dynbg_config_json if page else None),
-                       button_id='page-bg-dynamic-trigger') }}
-        </div>
-
-        <div class="fe-page-settings-section">
-          <h3 class="fe-page-settings-sub">Background color
-            <span class="muted smaller">One color under the page, behind any dynamic background or image. Pick a Light-mode hex, then choose how Dark-mode handles it: stay the same, auto-derive a dark variant, or set a custom dark hex.</span>
-          </h3>
-          <input type="hidden" name="bg_color_present" value="1">
-          {# Build the design-token roster once for the popover. Each
-             entry has the token key, label, and current resolved hex
-             — clicking a swatch writes `token:<key>` into the text
-             input and the swatch preview shows the resolved colour
-             at that moment. When the token's value changes globally
-             in Settings → Design, every page using the token gets
-             the new colour automatically because the public renderer
-             emits `var(--fe-color-<key>)` instead of a frozen hex. #}
-          {%- set _design_resolved = resolve_design(site) -%}
-          {%- set _color_tokens = [] -%}
-          {%- for f in design_fields if f.kind == 'color' -%}
-            {%- set _ = _color_tokens.append({'key': f.key,
-                                              'label': f.label,
-                                              'group': f.group,
-                                              'hex': _design_resolved.get(f.key)}) -%}
-          {%- endfor -%}
-          <div class="fe-page-bg-color-row">
-            <label class="fe-page-bg-color-label">Light mode
-              <span class="fe-page-bg-color-pair" data-token-pair="light">
-                <input type="color" id="page-bg-color-swatch"
-                       value="{{ page.bg_color or '#ffffff' }}"
-                       aria-label="Light-mode background color">
-                <input type="text" name="bg_color" id="page-bg-color-text"
-                       value="{{ page.bg_color or '' }}"
-                       placeholder="hex (e.g. #f8fafc) or token:color_brand"
-                       maxlength="64" spellcheck="false" autocomplete="off">
-                <button type="button" class="btn btn-sm" id="page-bg-color-tokens"
-                        data-token-target="page-bg-color-text"
-                        data-token-swatch="page-bg-color-swatch"
-                        title="Pick a design token">{{ icon('palette') }}</button>
-                <button type="button" class="btn btn-sm" id="page-bg-color-clear">Clear</button>
-              </span>
-            </label>
-            <label class="fe-page-bg-color-label">Dark mode
-              {% set _bg_dm = page.bg_color_dark_mode or 'same' %}
-              <select name="bg_color_dark_mode" id="page-bg-color-dm-mode">
-                <option value="same"   {% if _bg_dm == 'same' %}selected{% endif %}>Same as light</option>
-                <option value="auto"   {% if _bg_dm == 'auto' %}selected{% endif %}>Auto-derive dark variant</option>
-                <option value="manual" {% if _bg_dm == 'manual' %}selected{% endif %}>Manual (set custom hex or token)</option>
-              </select>
-            </label>
-            <label class="fe-page-bg-color-label" id="page-bg-color-dm-label"
-                   {% if _bg_dm != 'manual' %}hidden{% endif %}>
-              <span>Dark-mode value</span>
-              <span class="fe-page-bg-color-pair" data-token-pair="dark">
-                <input type="color" id="page-bg-color-dark-swatch"
-                       value="{{ page.bg_color_dark or '#1a1a2e' }}"
-                       aria-label="Dark-mode background color">
-                <input type="text" name="bg_color_dark" id="page-bg-color-dark-text"
-                       value="{{ page.bg_color_dark or '' }}"
-                       placeholder="hex or token:color_surface (blank → auto-derive)"
-                       maxlength="64" spellcheck="false" autocomplete="off">
-                <button type="button" class="btn btn-sm" id="page-bg-color-dark-tokens"
-                        data-token-target="page-bg-color-dark-text"
-                        data-token-swatch="page-bg-color-dark-swatch"
-                        title="Pick a design token">{{ icon('palette') }}</button>
-                <button type="button" class="btn btn-sm" id="page-bg-color-dark-clear">Clear</button>
-              </span>
-            </label>
-          </div>
-          {# Token popover — single instance shared by both pickers.
-             Anchored next to whichever button opened it. The grid lists
-             every color token from Settings → Design with a swatch
-             showing its current resolved value; clicking writes
-             `token:<key>` to the linked text input, which the renderer
-             translates to `var(--fe-color-<key>)` so the page picks up
-             token edits live. #}
-          <div class="fe-page-bg-token-popover" id="page-bg-token-popover" hidden
-               role="dialog" aria-label="Design token picker">
-            <div class="fe-page-bg-token-popover-head">
-              <h4>Design tokens</h4>
-              <button type="button" class="icon-btn" data-token-popover-close
-                      aria-label="Close">{{ icon('x') }}</button>
-            </div>
-            <p class="muted smaller">Pick a color token. Updating it under <b>Web Frontend → Design</b> propagates to every page that uses it.</p>
-            <div class="fe-page-bg-token-grid">
-              {% for tok in _color_tokens %}
-              <button type="button" class="fe-page-bg-token-tile"
-                      data-token-key="{{ tok.key }}"
-                      title="{{ tok.label }} · {{ tok.hex }}">
-                <span class="fe-page-bg-token-swatch"
-                      style="background: {{ tok.hex }};"></span>
-                <span class="fe-page-bg-token-meta">
-                  <span class="fe-page-bg-token-label">{{ tok.label }}</span>
-                  <span class="fe-page-bg-token-hex muted smaller">{{ tok.hex }}</span>
-                </span>
-              </button>
-              {% endfor %}
-            </div>
-          </div>
-          {# Token-key → resolved-hex map, surfaced for the JS so the
-             swatch input next to a token-bound text field shows the
-             token's current colour even when the text reads
-             `token:color_brand`. #}
-          <script>
-            window.tspDesignColorTokens = {
-              {%- for tok in _color_tokens %}
-              {{ tok.key|tojson }}: {{ tok.hex|tojson }}{% if not loop.last %},{% endif %}
-              {%- endfor %}
-            };
-          </script>
-        </div>
-
-        <div class="fe-page-settings-section">
-          <h3 class="fe-page-settings-sub">Background image
-            <span class="muted smaller">Optional image painted behind the page content. PNG, JPG, WEBP, GIF, and SVG accepted. <b>Cover</b> stretches the image; <b>Tile</b> repeats it at the chosen scale.</span>
-          </h3>
-          <div class="form-grid page-bg-grid">
-            <div class="page-bg-controls">
-              <label>Image
-                <input type="file" name="bg_image" id="page-bg-file"
-                       accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,.svg">
-              </label>
-              {% if page and page.bg_image_filename %}
-              <label class="checkbox-row">
-                <input type="checkbox" name="clear_bg" value="1" id="page-bg-clear">
-                <span>Remove current background</span>
-              </label>
-              <p class="muted small">Currently set: <code>{{ page.bg_image_filename }}</code></p>
-              {% endif %}
-              <div class="template-toggle-row">
-                <div class="template-toggle-label">Mode</div>
-                <div class="view-toggle" id="page-bg-mode-toggle">
-                  <input type="hidden" name="bg_mode" id="page-bg-mode-value"
-                         value="{{ (page.bg_mode if page else 'cover') or 'cover' }}">
-                  <button type="button" class="btn btn-sm {% if (page.bg_mode if page else 'cover') != 'tile' %}active{% endif %}" data-bg-mode="cover">Cover</button>
-                  <button type="button" class="btn btn-sm {% if page and page.bg_mode == 'tile' %}active{% endif %}" data-bg-mode="tile">Tile</button>
-                </div>
-              </div>
-              <label id="page-bg-scale-label" class="page-bg-scale">
-                <span>Tile scale <output id="page-bg-scale-out">{{ page.bg_tile_scale if page else 100 }}%</output></span>
-                <input type="range" name="bg_tile_scale" id="page-bg-scale"
-                       min="25" max="400" step="5"
-                       value="{{ page.bg_tile_scale if page else 100 }}">
-                <small class="muted">Tiles are sized off a 120px base, scaled by this slider. Drag to taste — the preview reflects the live size.</small>
-              </label>
-            </div>
-            <div class="page-bg-preview-wrap">
-              <div class="page-bg-preview-label">Preview</div>
-              <div class="page-bg-preview" id="page-bg-preview"
-                   data-current-url="{% if page and page.bg_image_filename %}{{ url_for('public.public_page_bg', page_id=page.id, v=page.updated_at.timestamp()|int if page.updated_at else 0) }}{% endif %}">
-                <span class="page-bg-preview-empty muted">No background</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-            </div>
+            {% include "frontend_page_edit/_look_fields.html" %}
             <div class="st-panel" data-studio-panel="sharing" hidden>
         <div class="fe-page-settings-section fe-page-og-section">
           <h3 class="fe-page-settings-sub">Search and link previews

@@ -5,10 +5,72 @@ import os
 
 from flask import current_app, flash, redirect, request, url_for
 
-from ..models import FrontendHeroButton, FrontendNavColumn, FrontendNavItem, FrontendNavLink, MediaItem, db
+from .. import page_look
+from ..models import (
+    FrontendHeroButton,
+    FrontendNavColumn,
+    FrontendNavItem,
+    FrontendNavLink,
+    MediaItem,
+    Page,
+    db,
+)
 from .core import _get_site_setting, _safe_referrer, admin_required, bp
 from .frontend_export import _frontend_setting_keys
 from .icons_fonts import _NAV_LINK_SIZES, _sanitize_icon_color, _sanitize_icon_size
+
+
+def _opt_int(entry, key, default):
+    """A whole number from a bundle entry: an explicit 0 is kept (a
+    full-bleed page sets one), and only a missing or non-numeric value
+    gets the default."""
+    value = entry.get(key)
+    try:
+        return default if value is None else int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _page_from_bundle(p, slug):
+    """A content page from its entry in a bundle (frontend_export.py's
+    ``_page_entry``); what an older bundle lacks gets its default."""
+    return Page(
+        slug=slug[:120],
+        title=(p.get("title") or slug)[:200],
+        blocks_json=p.get("blocks_json"),
+        template=(p.get("template") or "standard")[:16],
+        is_published=bool(p.get("is_published", True)),
+        is_private=bool(p.get("is_private", False)),
+        layout_key=(p.get("layout_key") or "custom")[:64],
+        bg_image_filename=p.get("bg_image_filename"),
+        bg_mode=(p.get("bg_mode") or "cover")[:16],
+        bg_tile_scale=_opt_int(p, "bg_tile_scale", 100),
+        bg_color=p.get("bg_color"),
+        bg_color_dark=p.get("bg_color_dark"),
+        bg_color_dark_mode=(p.get("bg_color_dark_mode") or "same")[:16],
+        bg_dynamic_key=(p.get("bg_dynamic_key") or None),
+        bg_dynbg_config_json=p.get("bg_dynbg_config_json"),
+        **page_look.particle_values(p),
+        width_mode=(p.get("width_mode") or "boxed")[:16],
+        max_width=_opt_int(p, "max_width", 1160),
+        full_padding_pct=_opt_int(p, "full_padding_pct", 4),
+        heading_color=p.get("heading_color"),
+        heading_align=(p.get("heading_align") or "auto")[:16],
+        heading_font=p.get("heading_font"),
+        subheading_color=p.get("subheading_color"),
+        subheading_font=p.get("subheading_font"),
+        pad_top=_opt_int(p, "pad_top", 80),
+        pad_bottom=_opt_int(p, "pad_bottom", 96),
+        pad_x=_opt_int(p, "pad_x", 16),
+        section_gap=_opt_int(p, "section_gap", 32),
+        block_margin_y=_opt_int(p, "block_margin_y", 12),
+        # Per-page Open Graph overrides (v5+ bundles). Absent
+        # in older bundles → None, which falls back to the
+        # site-wide frontend_og_* defaults at render time.
+        og_title=(p.get("og_title") or None),
+        og_description=(p.get("og_description") or None),
+        og_image_filename=(p.get("og_image_filename") or None),
+    )
 
 
 def _import_frontend_bundle_zip(zip_path):
@@ -279,7 +341,7 @@ def _import_frontend_bundle_zip(zip_path):
         # the source's slug becomes the destination's. Existing rows
         # with the same slug are dropped first so the import is a
         # clean overlay rather than a partial merge.
-        from ..models import EntitySlugHistory, IntergroupOfficer, Page, Post, Story
+        from ..models import EntitySlugHistory, IntergroupOfficer, Post, Story
 
         page_payload = payload.get("pages") or []
         if page_payload:
@@ -291,62 +353,7 @@ def _import_frontend_bundle_zip(zip_path):
                 slug = (p.get("slug") or "").strip()
                 if not slug:
                     continue
-
-                # `_opt_int` preserves explicit 0 values (the bare
-                # `int(p.get(key) or default)` pattern silently rewrote
-                # 0 → default because `0 or default` is `default` —
-                # which broke full-bleed pages that explicitly set
-                # `full_padding_pct: 0`, `pad_x: 0`, etc.). Falls back
-                # to the Page model's default only when the key is
-                # missing (v3 bundle) or non-numeric. Used for every
-                # int column on Page so the round-trip is verbatim.
-                def _opt_int(key, default):
-                    v = p.get(key)
-                    if v is None:
-                        return default
-                    try:
-                        return int(v)
-                    except (TypeError, ValueError):
-                        return default
-
-                db.session.add(
-                    Page(
-                        slug=slug[:120],
-                        title=(p.get("title") or slug)[:200],
-                        blocks_json=p.get("blocks_json"),
-                        template=(p.get("template") or "standard")[:16],
-                        is_published=bool(p.get("is_published", True)),
-                        is_private=bool(p.get("is_private", False)),
-                        layout_key=(p.get("layout_key") or "custom")[:64],
-                        bg_image_filename=p.get("bg_image_filename"),
-                        bg_mode=(p.get("bg_mode") or "cover")[:16],
-                        bg_tile_scale=_opt_int("bg_tile_scale", 100),
-                        bg_color=p.get("bg_color"),
-                        bg_color_dark=p.get("bg_color_dark"),
-                        bg_color_dark_mode=(p.get("bg_color_dark_mode") or "same")[:16],
-                        bg_dynamic_key=(p.get("bg_dynamic_key") or None),
-                        bg_dynbg_config_json=p.get("bg_dynbg_config_json"),
-                        width_mode=(p.get("width_mode") or "boxed")[:16],
-                        max_width=_opt_int("max_width", 1160),
-                        full_padding_pct=_opt_int("full_padding_pct", 4),
-                        heading_color=p.get("heading_color"),
-                        heading_align=(p.get("heading_align") or "auto")[:16],
-                        heading_font=p.get("heading_font"),
-                        subheading_color=p.get("subheading_color"),
-                        subheading_font=p.get("subheading_font"),
-                        pad_top=_opt_int("pad_top", 80),
-                        pad_bottom=_opt_int("pad_bottom", 96),
-                        pad_x=_opt_int("pad_x", 16),
-                        section_gap=_opt_int("section_gap", 32),
-                        block_margin_y=_opt_int("block_margin_y", 12),
-                        # Per-page Open Graph overrides (v5+ bundles). Absent
-                        # in older bundles → None, which falls back to the
-                        # site-wide frontend_og_* defaults at render time.
-                        og_title=(p.get("og_title") or None),
-                        og_description=(p.get("og_description") or None),
-                        og_image_filename=(p.get("og_image_filename") or None),
-                    )
-                )
+                db.session.add(_page_from_bundle(p, slug))
             # Flush so the freshly-inserted pages have ids before we
             # look them up by slug for the homepage assignment below.
             db.session.flush()

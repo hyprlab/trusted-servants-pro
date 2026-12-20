@@ -11,17 +11,20 @@ import { BreakpointMenu, DocMenu, ExportImportModal, KeysModal, MoreMenu, attach
   toggleHidden, ui } from "./chrome.js";
 import { Renderer } from "./render.js";
 import { PopoutLayer, closePopouts, popouts, popoutBack } from "./props.js";
-import { api, boot, copy, copyStyle, def, duplicate, find, initHistory, paste, pasteStyle, parentOf, pushHistory, redo, reindex, remove,
+import { api, boot, copy, copyStyle, def, duplicate, find, initHistory, paste, pasteStyle, parentOf, redo, reindex, remove,
   state, toast, undo, moveBy, selected, newElement, insert } from "./store.js";
+import { PageSettingsPanel } from "./page-settings.js";
+import { useRecovery } from "./recovery.js";
 import { attachHost, exitBuilder, host, openPreview, publishDraft, saveVia, urls } from "./host.js";
 
 const { createApp, computed, ref, onMounted, watch } = window.Vue;
 
 // The Add panel holds the design library as its second tab ("library").
-// TS Pro: a page's settings and its saved versions (History) are on its
-// edit screen, and its look follows Design; the builder edits content.
+// TS Pro: a page's title, address, sharing and saved versions (History) are
+// on its edit screen; its width, spacing and background are here (page).
 const PANELS = {
   add: ["Add", AddPanel], library: ["Add", AddPanel], props: ["Properties", PropsPanel], history: ["History", HistoryPanel],
+  page: ["Page settings", PageSettingsPanel],
 };
 void StylesPanel; void DocPanel; void RevisionsPanel;
 
@@ -123,38 +126,10 @@ const App = {
       const d = frameDoc();
       if (d) canvasTheme.value = d.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
       if (location.hash === "#styles") state.panel = "styles";
-      if (!state.tree.children.length) state.panel = location.hash === "#styles" ? "styles" : "library";
+      if (!state.tree.children.length && state.panel === "add") state.panel = location.hash === "#styles" ? "styles" : "library";
     });
 
-    /* Unsaved work is kept in this browser until it is saved, and offered
-       back if the builder is closed or crashes before that. */
-    const DRAFT_KEY = "hw-builder-draft-" + state.doc.id;
-    const recovered = ref(null);
-    try {
-      const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
-      if (d && d.basedOn === state.savedAt && JSON.stringify(d.tree) !== JSON.stringify(state.tree)) recovered.value = d;
-      else localStorage.removeItem(DRAFT_KEY);
-    } catch (_) { /* storage unavailable */ }
-    let draftTimer = null;
-    watch(() => state.version, () => {
-      clearTimeout(draftTimer);
-      draftTimer = setTimeout(() => {
-        try {
-          if (state.dirty) localStorage.setItem(DRAFT_KEY, JSON.stringify({ tree: state.tree, basedOn: state.savedAt, time: Date.now() }));
-          else localStorage.removeItem(DRAFT_KEY);
-        } catch (_) { /* full or unavailable */ }
-      }, 1500);
-    });
-    watch(() => state.dirty, (d) => { if (!d) { try { localStorage.removeItem(DRAFT_KEY); } catch (_) { /* */ } } });
-    const restoreDraft = () => {
-      state.tree = recovered.value.tree;
-      reindex();
-      pushHistory("Restored unsaved changes");
-      state.dirty = true;
-      redrawAll();
-      recovered.value = null;
-    };
-    const dropDraft = () => { try { localStorage.removeItem(DRAFT_KEY); } catch (_) { /* */ } recovered.value = null; };
+    const { recovered, restoreDraft, dropDraft } = useRecovery();
 
     // TS Pro pages have no dynamic data (app/builder/dynamic.py).
     async function loadDynamic() { state.dynamic = {}; }
@@ -241,7 +216,8 @@ const App = {
       <div class="hb-top__cell hb-top__cell--add">
         <button type="button" class="hb-addbtn" :class="{ 'is-on': state.panel === 'add' || state.panel === 'library' }" @click="togglePanel('add')" title="Add elements">Add</button></div>
       <div class="hb-top__cell">
-        <button type="button" class="hb-topbtn" :class="{ 'is-on': state.panel === 'props' }" @click="editPanel" :disabled="!state.selectedId" title="Edit the selected element"><HbIcon name="square-pen" :size="19"/></button></div>
+        <button type="button" class="hb-topbtn" :class="{ 'is-on': state.panel === 'props' }" @click="editPanel" :disabled="!state.selectedId" title="Edit the selected element"><HbIcon name="square-pen" :size="19"/></button>
+        <button v-if="state.look" type="button" class="hb-topbtn" :class="{ 'is-on': state.panel === 'page' }" @click="togglePanel('page')" title="Page settings: width, spacing and background"><HbIcon name="sliders-horizontal" :size="19"/></button></div>
       <div class="hb-top__fill"></div>
       <div class="hb-top__cell hb-top__cell--doc"><DocMenu/></div>
       <div class="hb-top__cell"><BreakpointMenu/></div>

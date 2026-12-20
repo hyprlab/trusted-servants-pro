@@ -33,10 +33,12 @@ from flask import (
 from flask_login import current_user
 from markupsafe import Markup
 
+from . import page_look
 from .builder import conditions, presets, registry, styles, ts_render
 from .builder import legacy as L
 from .builder import render as R
 from .builder.breakpoints import BREAKPOINTS
+from .imgcache import IMAGE_EXTENSIONS
 from .models import MediaItem, Page, Popup, db
 
 bp = Blueprint("builder", __name__, url_prefix="/tspro/frontend/builder")
@@ -149,13 +151,8 @@ def _script_json(value) -> Markup:
 def _content(kind: str, obj) -> str:
     """What the edit screen starts from: a published page's pending draft
     when it has one."""
-    if kind == "page" and obj.draft_json and obj.is_published:
-        try:
-            draft = json.loads(obj.draft_json)
-        except ValueError:
-            draft = {}
-        if isinstance(draft, dict) and draft.get("blocks_json"):
-            return draft["blocks_json"]
+    if kind == "page":
+        return page_look.draft_view(obj).blocks_json or "[]"
     return obj.blocks_json or "[]"
 
 
@@ -250,24 +247,68 @@ def _popups() -> list[dict]:
 # ———— The builder ————
 
 
-@bp.route("/<kind>/<int:doc_id>")
-def builder(kind, doc_id):
-    obj = _doc(kind, doc_id)
-    part = kind in SITE_PARTS or kind == MEGAMENU
+KIND_LABELS = {
+    "page": ("Page", "Pages"),
+    "popup": ("Popup", "Popups"),
+    "header": ("Header", "Headers"),
+    "footer": ("Footer", "Footers"),
+    MEGAMENU: ("Mega menu", "Mega menus"),
+}
+
+
+def _tree_and_title(kind: str, obj) -> tuple[dict, str]:
     if kind == MEGAMENU:
         from .builder.megamenu import tree_for
 
-        tree = tree_for(obj)
-        title = f"Mega menu: {obj.label or ' '.join(x for x in (obj.line1, obj.line2) if x) or 'Untitled'}"
-    else:
-        tree = site_part_tree(kind, obj) if part else L.load(_content(kind, obj))
-        title = SITE_PARTS[kind] if part else obj.title
-    key = doc_key(kind, obj)
-    urls = {
+        name = obj.label or " ".join(x for x in (obj.line1, obj.line2) if x) or "Untitled"
+        return tree_for(obj), f"Mega menu: {name}"
+    if kind in SITE_PARTS:
+        return site_part_tree(kind, obj), SITE_PARTS[kind]
+    return L.load(_content(kind, obj)), obj.title
+
+
+def _page_look(kind: str, obj) -> dict | None:
+    """What the Page settings panel edits (app/page_look.py), as the edit
+    screen's form holds it, and what it needs to show it. Pages only."""
+    if kind != "page":
+        return None
+    from .design import resolve_design
+    from .frontend import _site
+    from .widths import site_container_max
+
+    page = page_look.draft_view(obj)
+    return {
+        "values": page_look.form_values(page),
+        "ranges": page_look.RANGES,
+        "image": page_look.bg_image_url(page) if page.bg_image_filename else "",
+        "sitePx": site_container_max(_site()),
+        "effects": page_look.PARTICLE_EFFECTS,
+        "textColor": resolve_design(_site()).get("color_text", ""),
+    }
+
+
+def _document(kind: str, obj, tree: dict, title: str) -> dict:
+    part = kind in SITE_PARTS or kind == MEGAMENU
+    return {
+        "id": doc_key(kind, obj),
+        "db_id": 0 if part else obj.id,
+        "kind": kind,
+        "title": title,
+        "tree": tree,
+        "settings": {},
+        "look": _page_look(kind, obj),
+        "updated_at": "" if part or not obj.updated_at else obj.updated_at.isoformat(),
+        "url": "/" if part else ("/" + obj.slug) if kind == "page" else "",
+    }
+
+
+def _builder_urls(kind: str, doc_id: int) -> dict:
+    return {
         "elements": url_for("builder.elements_json"),
         "canvas": url_for("builder.canvas", kind=kind, doc_id=doc_id),
         "ssr": url_for("builder.ssr", kind=kind, doc_id=doc_id),
         "media": url_for("builder.media"),
+        "look": url_for("builder.page_look_preview", doc_id=doc_id),
         "presets": url_for("builder.save_presets"),
         "styles": url_for("builder.styles_preview"),
         "library": url_for("builder.library_item", item_id="ITEM").replace("ITEM", ""),
@@ -275,17 +316,28 @@ def builder(kind, doc_id):
         "icons": url_for("static", filename="vendor/lucide/icons.json"),
         "static": url_for("static", filename=""),
     }
-    boot = {
-        "document": {
-            "id": key,
-            "db_id": 0 if part else obj.id,
-            "kind": kind,
-            "title": title,
-            "tree": tree,
-            "settings": {},
-            "updated_at": "" if part or not obj.updated_at else obj.updated_at.isoformat(),
-            "url": "/" if part else ("/" + obj.slug) if kind == "page" else "",
-        },
+
+
+# What Hyprweb's builder has and TS Pro doesn't: there, and empty.
+_UNUSED = {
+    "blocks": [],
+    "headers": [],
+    "footers": [],
+    "dynamic": [],
+    "previews": {"posts": [], "entries": []},
+    "locations": [],
+    "templateTypes": [],
+    "collections": [],
+    "tags": [],
+    "authors": [],
+}
+
+
+def _boot(kind: str, doc_id: int, document: dict) -> dict:
+    """What the builder starts with, in the page as JSON."""
+    return {
+        **_UNUSED,
+        "document": document,
         "breakpoints": BREAKPOINTS,
         "styles": styles.get(),
         "styleDefaults": styles.DEFAULTS,
@@ -294,31 +346,9 @@ def builder(kind, doc_id):
         "presets": presets.get(),
         "pages": _pages(),
         "popups": _popups(),
-        "blocks": [],
-        "headers": [],
-        "footers": [],
-        "dynamic": [],
-        "previews": {"posts": [], "entries": []},
-        "locations": [],
         "conditionTypes": conditions.catalog(kind),
-        "templateTypes": [],
-        "collections": [],
-        "tags": [],
-        "authors": [],
-        "kinds": {
-            "page": "Page",
-            "popup": "Popup",
-            "header": "Header",
-            "footer": "Footer",
-            MEGAMENU: "Mega menu",
-        },
-        "kindPlurals": {
-            "page": "Pages",
-            "popup": "Popups",
-            "header": "Headers",
-            "footer": "Footers",
-            MEGAMENU: "Mega menus",
-        },
+        "kinds": {k: one for k, (one, _many) in KIND_LABELS.items()},
+        "kindPlurals": {k: many for k, (_one, many) in KIND_LABELS.items()},
         "site": {"name": "", "url": request.host_url.rstrip("/"), "blog": "", "homepage_id": None},
         "user": {
             "name": getattr(current_user, "display_name", "") or current_user.username,
@@ -327,25 +357,35 @@ def builder(kind, doc_id):
         },
         "library": library_index(),
         "tspro": {
-            "urls": urls,
+            "urls": _builder_urls(kind, doc_id),
             "flavor": kind,
             "hiddenTypes": hidden_types(kind),
             "megamenus": _megamenus() if kind == "header" else [],
             **_pick_lists(),
         },
     }
+
+
+# The admin's policy, plus 'unsafe-eval': Vue compiles the builder's
+# templates in the browser, and Nunjucks the elements' (there is no build
+# step). This screen is for admins only.
+_BUILDER_CSP = (
+    "default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob:; "
+    "font-src 'self' https://fonts.gstatic.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval'; worker-src 'none'; frame-src 'self'; connect-src 'self'; "
+    "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+)
+
+
+@bp.route("/<kind>/<int:doc_id>")
+def builder(kind, doc_id):
+    obj = _doc(kind, doc_id)
+    tree, title = _tree_and_title(kind, obj)
+    boot = _boot(kind, doc_id, _document(kind, obj, tree, title))
     resp = make_response(
         render_template("builder/builder.html", boot=_script_json(boot), title=title, kind=kind)
     )
-    # The admin's policy, plus 'unsafe-eval': Vue compiles the builder's
-    # templates in the browser, and Nunjucks the elements' (there is no
-    # build step). This screen is for admins only.
-    resp.headers["Content-Security-Policy"] = (
-        "default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob:; "
-        "font-src 'self' https://fonts.gstatic.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; worker-src 'none'; frame-src 'self'; connect-src 'self'; "
-        "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
-    )
+    resp.headers["Content-Security-Policy"] = _BUILDER_CSP
     return resp
 
 
@@ -388,6 +428,34 @@ def elements_json():
 # ———— The canvas ————
 
 
+def _canvas_vars(kind: str) -> dict:
+    return {
+        "builder_canvas": True,
+        "builder_kind": kind,
+        "builder_global_css": Markup(styles.css(styles.get()).replace("</", "<\\/")),
+        "builder_runtime_css": url_for("builder.runtime", ext="css", v=runtime_version()),
+        "builder_runtime_js": url_for("builder.runtime", ext="js", v=runtime_version()),
+        "builder_canvas_css": url_for("static", filename="builder/canvas.css"),
+        "builder_canvas_ts_css": url_for("static", filename="builder/canvas-tspro.css"),
+    }
+
+
+def _page_canvas(page, common: dict, ctx: dict) -> str:
+    return render_template(
+        "frontend/page.html",
+        page=page,
+        sections=[],
+        page_view=L.View(L.load("[]")),
+        toc_items=[],
+        has_lottie=True,
+        pp_meetings_groups_by_id={},
+        pp_events_list_by_id={},
+        preview_mode=False,
+        **common,
+        **ctx,
+    )
+
+
 @bp.route("/<kind>/<int:doc_id>/canvas")
 def canvas(kind, doc_id):
     """The public page (or a neutral page with the popup open) with an
@@ -395,18 +463,8 @@ def canvas(kind, doc_id):
     from .frontend import _frontend_context, _site
 
     obj = _doc(kind, doc_id)
-    site = _site()
-    ctx = _frontend_context(site)
-    globals_css = styles.css(styles.get())
-    common = {
-        "builder_canvas": True,
-        "builder_kind": kind,
-        "builder_global_css": Markup(globals_css.replace("</", "<\\/")),
-        "builder_runtime_css": url_for("builder.runtime", ext="css", v=runtime_version()),
-        "builder_runtime_js": url_for("builder.runtime", ext="js", v=runtime_version()),
-        "builder_canvas_css": url_for("static", filename="builder/canvas.css"),
-        "builder_canvas_ts_css": url_for("static", filename="builder/canvas-tspro.css"),
-    }
+    ctx = _frontend_context(_site())
+    common = _canvas_vars(kind)
     if kind == "popup":
         ctx["popups"] = [obj]
         return render_template(
@@ -418,20 +476,34 @@ def canvas(kind, doc_id):
         # The site's page with this item's mega menu held open, its panel
         # left for the builder to draw into (megamenus/*.html, mm_canvas).
         return render_template("builder/site_part_canvas.html", builder_doc_id=obj.id, **common, **ctx)
-    empty = L.View(L.load("[]"))
-    return render_template(
-        "frontend/page.html",
-        page=obj,
-        sections=[],
-        page_view=empty,
-        toc_items=[],
-        has_lottie=True,
-        pp_meetings_groups_by_id={},
-        pp_events_list_by_id={},
-        preview_mode=False,
-        **common,
-        **ctx,
-    )
+    return _page_canvas(page_look.draft_view(obj), common, ctx)
+
+
+@bp.route("/page/<int:doc_id>/look", methods=["POST"])
+def page_look_preview(doc_id):
+    """The canvas page under look settings that aren't saved yet:
+    {"look": {field: value}} -> {"html"}. The builder takes the page's own
+    element from it (static/builder/js/page-settings.js)."""
+    from .frontend import _frontend_context, _site
+
+    data = request.get_json(silent=True) or {}
+    fields = data.get("look") if isinstance(data.get("look"), dict) else {}
+    page = page_look.unsaved_view(_doc("page", doc_id), {k: str(v) for k, v in fields.items()})
+    return jsonify(html=_page_canvas(page, _canvas_vars("page"), _frontend_context(_site())))
+
+
+@bp.route("/page/<int:doc_id>/bg/<stored>")
+def page_bg(doc_id, stored):
+    """A page's background image as the builder and the previews show it:
+    its own, its draft's, or one just chosen from the Media library."""
+    page = _doc("page", doc_id)
+    own = {page.bg_image_filename, page_look.draft_values(page).get("bg_image_filename")}
+    if stored not in own and not (
+        Path(stored).suffix.lower() in IMAGE_EXTENSIONS
+        and MediaItem.query.filter_by(stored_filename=stored).first()
+    ):
+        abort(404)
+    return send_from_directory(current_app.config["UPLOAD_FOLDER"], stored)
 
 
 @bp.route("/<kind>/<int:doc_id>/ssr", methods=["POST"])

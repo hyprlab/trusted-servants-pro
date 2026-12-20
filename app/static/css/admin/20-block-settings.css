@@ -21,35 +21,6 @@
   font-size: var(--fs-sm); font-weight: 500;
 }
 
-/* Page background colour — three labelled rows (light / mode /
-   dark hex). The dark-hex row hides when mode != 'manual'. Swatch
-   + hex text + Clear sit on a single line for tight horizontal
-   composition. */
-.fe-page-bg-color-row {
-  display: flex; flex-direction: column; gap: var(--gap-lg);
-}
-.fe-page-bg-color-label {
-  display: flex; flex-direction: column; gap: var(--gap-xs);
-  font-size: var(--fs-sm); font-weight: 500;
-}
-.fe-page-bg-color-pair {
-  display: flex; gap: var(--gap-sm); align-items: center;
-}
-.fe-page-bg-color-pair input[type="color"] {
-  width: 44px; height: 36px; padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: transparent;
-  cursor: pointer;
-}
-.fe-page-bg-color-pair input[type="text"] {
-  flex: 1 1 auto;
-  font-family: ui-monospace, Menlo, monospace;
-}
-/* Tokens trigger button — Lucide palette icon, sized to match the
-   adjacent Clear button so the row reads as a tight pill cluster. */
-.fe-page-bg-color-pair .icon { width: 16px; height: 16px; }
-
 /* Token popover — anchored under whichever Tokens trigger fired
    it. Uses `position: fixed` so its top/left are simple viewport
    coords (matches what `getBoundingClientRect()` returns), avoiding
@@ -118,43 +89,6 @@
   font-family: ui-monospace, Menlo, monospace;
   font-size: var(--fs-2xs);
 }
-
-/* ===== Pages admin: background editor preview ===== */
-.page-bg-grid {
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 1fr);
-  gap: var(--gap-4xl);
-  align-items: start;
-}
-@media (max-width: 720px) {
-  .page-bg-grid { grid-template-columns: 1fr; }
-}
-.page-bg-controls { display: flex; flex-direction: column; gap: var(--gap-2xl); }
-.page-bg-scale { display: flex; flex-direction: column; gap: var(--gap-xs); }
-.page-bg-scale > span { display: flex; justify-content: space-between; align-items: baseline; gap: var(--gap-lg); font-weight: 600; }
-.page-bg-scale > span output { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
-.page-bg-preview-wrap { display: flex; flex-direction: column; gap: var(--gap-sm); }
-.page-bg-preview-label { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
-.page-bg-preview {
-  position: relative;
-  min-height: 240px;
-  border: 1px dashed var(--border);
-  border-radius: var(--r-xl);
-  background-color: var(--panel-2);
-  background-image:
-    linear-gradient(45deg, rgba(15,23,42,0.05) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(15,23,42,0.05) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(15,23,42,0.05) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(15,23,42,0.05) 75%);
-  background-size: 16px 16px;
-  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-.page-bg-preview.has-bg { background-color: transparent; }
-.page-bg-preview.has-bg .page-bg-preview-empty { display: none; }
-.page-bg-preview-empty { padding: 20px; text-align: center; }
 
 /* ===== Pages admin: typography editor ===== */
 .page-typo-grid {

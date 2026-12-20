@@ -5,6 +5,7 @@ slugs and revisions."""
 from flask import flash, redirect, render_template, request, session, url_for
 from flask_login import current_user
 
+from .. import page_look
 from ..models import db
 from .core import _get_site_setting, admin_required, bp
 from .form_studio import _picker_pages
@@ -125,48 +126,29 @@ def frontend_page_create():
 @bp.route("/frontend/pages/<int:page_id>/edit")
 @admin_required
 def frontend_page_edit(page_id):
-    import json as _json
-
+    from ..builder.legacy import dump_sections
     from ..models import Page
 
     s = _get_site_setting()
-    page = Page.query.get_or_404(page_id)
+    row = Page.query.get_or_404(page_id)
     layouts = _page_layouts_for_picker()
-    # Pending-draft overlay — when the page has a stashed `draft_json`,
-    # the edit screen loads from it instead of the published columns so
-    # the admin picks up their in-progress changes. The page object is
-    # detached from the session before applying overrides so autoflushes
-    # during the rest of this view (e.g. layout lookups) can't
-    # accidentally persist the draft values to the live row.
-    draft_active = False
-    draft_saved_at = None
-    if page.draft_json and page.is_published:
-        try:
-            draft_data = _json.loads(page.draft_json)
-        except (ValueError, TypeError):
-            draft_data = None
-        if isinstance(draft_data, dict):
-            draft_saved_at = page.draft_saved_at
-            db.session.expunge(page)
-            for key, val in draft_data.items():
-                if hasattr(page, key):
-                    try:
-                        setattr(page, key, val)
-                    except Exception:
-                        pass
-            draft_active = True
+    # A published page's pending draft is what the screen shows, laid over
+    # the row so the live values can't be changed by looking at it.
+    page = page_look.draft_view(row)
+    draft_active = bool(page_look.draft_values(row))
     active_layout = _page_active_layout(page, layouts)
-    if page and page.id != s.homepage_page_id:
-        session["fe_last_page"] = page.id
-    from ..builder.legacy import dump_sections
-
+    if row.id != s.homepage_page_id:
+        session["fe_last_page"] = row.id
     # The content as a list of sections (app/builder/legacy.py): what the
     # MCP tools read and write; the builder writes its tree here instead.
     return render_template(
         "frontend_page_edit.html",
         site=s,
         page=page,
-        picker_groups=_picker_pages(page.id if page else None),
+        look=page_look.form_values(page),
+        look_ranges=page_look.RANGES,
+        look_effects=[(e, e.capitalize()) for e in page_look.PARTICLE_EFFECTS],
+        picker_groups=_picker_pages(row.id),
         blocks_json=dump_sections(page.blocks_json or "[]"),
         page_layouts=layouts,
         active_layout=active_layout,
@@ -174,15 +156,8 @@ def frontend_page_edit(page_id):
         active_layout_customized=_page_is_customized(page, active_layout),
         page_block_catalog=_PAGE_BLOCK_CATALOG,
         draft_active=draft_active,
-        draft_saved_at=draft_saved_at,
-        site_px=_site_px(s),
+        draft_saved_at=row.draft_saved_at if draft_active else None,
     )
-
-
-def _site_px(s):
-    from ..widths import site_container_max
-
-    return site_container_max(s)
 
 
 @bp.route("/frontend/pages/<int:page_id>/layout", methods=["POST"])
@@ -394,6 +369,7 @@ _PAGE_SNAPSHOT_FIELDS = (
     "bg_color_dark",
     "bg_color_dark_mode",
     "bg_image_filename",
+    *page_look.PARTICLE_FIELDS,
     "width_mode",
     "max_width",
     "full_padding_pct",

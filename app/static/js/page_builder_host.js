@@ -38,7 +38,7 @@
   var frame = null;
   var isOpen = false;
   var statusListeners = [];
-  var pendingSelect = null;
+  var pending = null;
 
   function bar() { return document.getElementById('fe-save-bar'); }
   function press(id) {
@@ -62,13 +62,14 @@
     document.body.appendChild(layer);
   }
 
-  function open(selectId) {
+  // what: {select: a block's id} or {panel: 'page'}, shown on opening.
+  function open(what) {
     if (!layer) build();
     layer.hidden = false;
     isOpen = true;
     // The save bar saves in place (no reload) while the builder is open.
     document.body.classList.add('pb-on', 'tsp-builder-open');
-    if (selectId) select(selectId);
+    if (what) show(what);
     try { frame.focus(); } catch (_) {}
   }
 
@@ -76,7 +77,7 @@
     if (!layer) return;
     if (saveUrl && direct.dirty && !window.confirm('Leave the builder? Your unsaved changes will be lost.')) return;
     // Back to the document this one was opened from.
-    if (stack.length) { show(stack.pop()); return; }
+    if (stack.length) { load(stack.pop()); return; }
     layer.hidden = true;
     isOpen = false;
     // The screen shows what was saved (the header or footer now in use).
@@ -87,7 +88,7 @@
   }
 
   // ── Another document in the same frame ───────────────────────────
-  function show(d) {
+  function load(d) {
     url = d.url; saveUrl = d.saveUrl; previewUrl = d.previewUrl; kind = d.kind;
     hidden.value = '';
     direct.dirty = false; direct.saving = false; direct.failed = false;
@@ -99,12 +100,27 @@
     if (!saveUrl || !frame || !doc || !doc.builder || !doc.save) return;
     if (direct.dirty && !window.confirm('Leave the ' + (kind || 'builder') + '? Your unsaved changes will be lost.')) return;
     stack.push({ url: url, saveUrl: saveUrl, previewUrl: previewUrl, kind: kind });
-    show({ url: doc.builder, saveUrl: doc.save, previewUrl: doc.preview || previewUrl, kind: doc.kind || kind });
+    load({ url: doc.builder, saveUrl: doc.save, previewUrl: doc.preview || previewUrl, kind: doc.kind || kind });
   }
 
-  function select(id) {
-    pendingSelect = id;
-    try { frame.contentWindow.postMessage({ type: 'tsp-builder-select', id: id }, location.origin); } catch (_) {}
+  function show(what) {
+    pending = what;
+    try { frame.contentWindow.postMessage({ type: 'tsp-builder-show', select: what.select, panel: what.panel }, location.origin); } catch (_) {}
+  }
+
+  // The form changed from the builder: what typing in it would set off.
+  function touched() {
+    try { hidden.dispatchEvent(new Event('input', { bubbles: true })); } catch (_) {}
+    if (form) { try { form.dispatchEvent(new Event('input', { bubbles: true })); } catch (_) {} }
+    setTimeout(function () {
+      var b = bar();
+      if (b && b.hidden) {
+        b.hidden = false;
+        var m = b.querySelector('.fe-save-bar-msg');
+        if (m) m.textContent = 'Unsaved changes';
+      }
+      notify();
+    }, 0);
   }
 
   // ── Status: what the save bar says ───────────────────────────────
@@ -264,17 +280,17 @@
       if (hidden.value === json) return;
       if (saveUrl) { hidden.value = json; direct.dirty = true; direct.failed = false; notify(); return; }
       hidden.value = json;
-      try { hidden.dispatchEvent(new Event('input', { bubbles: true })); } catch (_) {}
-      if (form) { try { form.dispatchEvent(new Event('input', { bubbles: true })); } catch (_) {} }
-      setTimeout(function () {
-        var b = bar();
-        if (b && b.hidden) {
-          b.hidden = false;
-          var m = b.querySelector('.fe-save-bar-msg');
-          if (m) m.textContent = 'Unsaved changes';
-        }
-        notify();
-      }, 0);
+      touched();
+    },
+    // The page's width, spacing and background, by field name
+    // (frontend_page_edit/_look_fields.html).
+    setPage: function (fields) {
+      var box = form && form.querySelector('[data-page-look]');
+      if (!box) return;
+      box.querySelectorAll('[name]').forEach(function (el) {
+        if (fields[el.name] !== undefined) el.value = fields[el.name];
+      });
+      touched();
     },
     save: function (action) {
       if (saveUrl) { saveDirect(); return; }
@@ -301,7 +317,7 @@
     onStatus: function (fn) {
       statusListeners.push(fn);
       fn(status());
-      if (pendingSelect) select(pendingSelect);
+      if (pending) show(pending);
     },
     openDocument: openDocument,
     pickIcon: pickIcon,
@@ -316,7 +332,10 @@
   // ── Opening ──────────────────────────────────────────────────────
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-pb-open]');
-    if (b) { e.preventDefault(); open(); }
+    if (!b) return;
+    e.preventDefault();
+    var panel = b.getAttribute('data-pb-open');
+    open(panel ? { panel: panel } : null);
   });
   if (form) form.addEventListener('submit', function () {
     if (isOpen) { try { sessionStorage.setItem(REOPEN_KEY, location.pathname); } catch (_) {} }
@@ -357,7 +376,7 @@
       if (!el) return;
       e.preventDefault();
       e.stopPropagation();
-      open(el.getAttribute('data-pb-id'));
+      open({ select: el.getAttribute('data-pb-id') });
     }, true);
   }
   document.addEventListener('lp:load', function (e) {

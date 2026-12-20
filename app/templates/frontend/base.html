@@ -347,6 +347,7 @@
             effect, speed, size,
             color: inkFor(canvas),
             opacity: opacityFor(canvas),
+            host: canvas.closest('.fe-pp-particles')?.parentElement,
           });
           if (fx) fxLive.push({ canvas, fx });
         });
@@ -401,20 +402,24 @@
       }
     }
 
+    const tune = ({ canvas, fx }) => {
+      fx.setInk(inkFor(canvas));
+      fx.setOpacity(opacityFor(canvas));
+      fx.setSpeed(parseInt(canvas.dataset.speed, 10) || 100);
+      fx.setSize(parseInt(canvas.dataset.size, 10) || 100);
+    };
+
     initBackgrounds(document);
     // Re-tint in place when the visitor flips theme: particles keep their
     // positions, only the ink changes; sinewaves repaint.
     new MutationObserver(records => {
       if (!records.some(r => r.attributeName === 'data-theme')) return;
       prune();
-      fxLive.forEach(it => {
-        try { it.fx.setInk && it.fx.setInk(inkFor(it.canvas)); } catch (_) {}
-        try { it.fx.setOpacity && it.fx.setOpacity(opacityFor(it.canvas)); } catch (_) {}
-      });
+      fxLive.forEach(tune);
       painters.forEach(p => p.paint());
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     {% if builder_canvas %}
-    window.tspBuilderCanvasRefresh = root => { prune(); initBackgrounds(root); };
+    window.tspBuilderCanvasRefresh = root => { prune(); fxLive.forEach(tune); initBackgrounds(root); };
     {% endif %}
 
     // Mega menu: show the matching panel on hover, hide on mouseleave, close on ESC.

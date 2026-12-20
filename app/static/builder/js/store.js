@@ -15,6 +15,7 @@ export const boot = BOOT;
 export const state = reactive({
   doc: BOOT.document,
   tree: BOOT.document.tree,
+  look: null,                 // a page's width, spacing and background (page-look.js)
   defs: {},
   categories: [],
   selectedId: null,
@@ -48,7 +49,7 @@ export const state = reactive({
 });
 
 // The canvas registers itself here so the store can ask it to redraw.
-export const hooks = { redraw: () => {}, redrawAll: () => {}, restyle: () => {}, select: () => {} };
+export const hooks = { redraw: () => {}, redrawAll: () => {}, restyle: () => {}, select: () => {}, relook: () => {} };
 
 /* ———— Index ———— */
 let index = new Map();    // id -> {node, parent}
@@ -138,17 +139,18 @@ function build(spec) {
 const HISTORY_MAX = 120;
 let lastPush = { key: "", time: 0 };
 
+const snapshot = () => ({ tree: JSON.stringify(state.tree), look: JSON.stringify(state.look), selectedId: state.selectedId });
+
 export function pushHistory(label, coalesceKey = "") {
   const now = Date.now();
   if (coalesceKey && lastPush.key === coalesceKey && now - lastPush.time < 900 && state.historyIndex === state.history.length - 1) {
-    state.history[state.historyIndex].tree = JSON.stringify(state.tree);
-    state.history[state.historyIndex].selectedId = state.selectedId;
+    Object.assign(state.history[state.historyIndex], snapshot());
     lastPush.time = now;
     return;
   }
   lastPush = { key: coalesceKey, time: now };
   state.history.splice(state.historyIndex + 1);
-  state.history.push(markRaw({ label, tree: JSON.stringify(state.tree), selectedId: state.selectedId, time: now }));
+  state.history.push(markRaw({ label, ...snapshot(), time: now }));
   if (state.history.length > HISTORY_MAX) state.history.shift();
   state.historyIndex = state.history.length - 1;
 }
@@ -164,6 +166,10 @@ export function goHistory(i) {
   state.historyIndex = i;
   const h = state.history[i];
   state.tree = JSON.parse(h.tree);
+  if (h.look !== JSON.stringify(state.look)) {
+    state.look = JSON.parse(h.look);
+    hooks.relook();
+  }
   reindex();
   if (state.selectedId && !find(state.selectedId)) state.selectedId = null;
   lastPush = { key: "", time: 0 };

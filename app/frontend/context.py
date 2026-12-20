@@ -353,7 +353,8 @@ def _render_page(page, site, *, sections=None, preview=False, unsaved=False):
     ``blocks_json`` is parsed; the preview route passes its own
     ``sections`` (the unsaved editor blocks) and ``preview=True`` so the
     template shows the preview banner. Page-level settings (background,
-    layout, SEO) always come from the saved row.
+    layout, SEO) come from ``page``, which the preview may hand over with
+    unsaved ones laid over it (``app/page_look.py``).
     """
     from ..builder.legacy import View
     from ..builder.legacy import load as _load_tree

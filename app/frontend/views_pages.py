@@ -381,10 +381,10 @@ def page_preview(page_id):
     Differs from the public ``page_detail`` in two ways:
       • Visible to signed-in frontend editors ONLY (never the public), so
         DRAFT / unpublished pages can be previewed before publishing.
-      • On POST, renders the ``blocks_json`` posted from the structure
-        editor — the current, UNSAVED edits — instead of the saved
-        content, so changes can be seen before hitting Save. Page-level
-        settings (background, layout, SEO) come from the saved row.
+      • On POST, renders the ``blocks_json`` and the look fields
+        (app/page_look.py: width, spacing, background) posted from the
+        edit screen — the current, UNSAVED edits — instead of the saved
+        ones, so changes can be seen before hitting Save.
     """
     from ..models import Page
 
@@ -393,8 +393,14 @@ def page_preview(page_id):
     site = _site()
     if not site or not site.frontend_module_enabled:
         abort(404)
+    from ..page_look import PageView, unsaved_view
+
     page = Page.query.get_or_404(page_id)
     sections = None
+    if request.method == "POST" and "width_mode" in request.form:
+        page = unsaved_view(page, request.form)
+    else:
+        page = PageView(page)
     if request.method == "POST":
         raw = request.form.get("blocks_json")
         if raw:

@@ -20,6 +20,8 @@
 .hb-tscolor__swatch input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .hb-tscolor__dark { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .hb-tscolor__dm { font-size: 12px; color: var(--faint); }
+.hb-tscolor__dark .hb-bar { flex: 1 0 auto; }
+.hb-tscolor__dark .hb-bar__btn { min-width: max-content; padding: 0 7px; }
 .hb-tscolor__auto { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .hb-tscolor__auto i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line-strong); }
 

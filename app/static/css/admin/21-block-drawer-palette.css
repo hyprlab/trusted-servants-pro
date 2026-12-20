@@ -679,15 +679,3 @@ body:has(.modal.open) .fe-page-palette-floating > * { pointer-events: none; }
   font-weight: 400; flex: 1 1 auto; min-width: 0;
 }
 
-/* Page-width card layout — toggle row on top, range labels stacked
-   underneath. Matches `page-bg-grid` rhythm. */
-.page-width-grid { display: flex; flex-direction: column; gap: var(--gap-xl); }
-.page-width-num { display: flex; flex-direction: column; gap: var(--gap-xs); }
-.page-width-num > span {
-  display: flex; justify-content: space-between; align-items: baseline;
-  gap: var(--gap-lg); font-weight: 600;
-}
-.page-width-num > span output {
-  color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums;
-}
-

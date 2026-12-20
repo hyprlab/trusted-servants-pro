@@ -74,7 +74,7 @@
   {%- endif -%}
 {%- endif -%}
 {%- if page.bg_image_filename -%}
-  {%- set _bg_url = url_for('public.public_page_bg', page_id=page.id, v=(page.updated_at.timestamp()|int) if page.updated_at else 0) -%}
+  {%- set _bg_url = page_bg_url(page) -%}
   {%- if page.bg_mode == 'tile' -%}
     {%- set _tile_px = ((page.bg_tile_scale or 100) * 1.2)|int -%}
     {%- set _ = _style_parts.append("background-image: url('" ~ _bg_url ~ "')") -%}
@@ -154,8 +154,8 @@
   @media (prefers-reduced-motion: reduce) { .fe-preview-banner-dot { animation: none; } }
 </style>
 {# Live-update poller. The preview window pings its opener (the page-
-   edit screen) for the current value of the hidden `#page-blocks-json`
-   input, and when it changes, silently POSTs that JSON to its OWN URL,
+   edit screen) for its current content and look (`tspPagePreviewFields`),
+   and when either changes, silently POSTs them to its OWN URL,
    gets the fresh HTML back, and swaps the body content in place. No
    new window, no full navigation, no focus-steal — just an AJAX swap.
    Scroll position is snapshotted across the swap so the admin stays
@@ -182,11 +182,11 @@
   }
   var url = window.location.pathname;
 
-  function readOpenerBlocks() {
+  // The opener's unsaved fields as JSON, to compare and then to send.
+  function readOpenerFields() {
     try {
-      if (!window.opener || window.opener.closed) return null;
-      var hidden = window.opener.document.getElementById('page-blocks-json');
-      return hidden ? hidden.value : null;
+      if (!window.opener || window.opener.closed || !window.opener.tspPagePreviewFields) return null;
+      return JSON.stringify(window.opener.tspPagePreviewFields());
     } catch (_) { return null; }
   }
 
@@ -224,14 +224,14 @@
 
   function poll() {
     if (S.inflight) return;
-    var blocks = readOpenerBlocks();
-    if (blocks === null) return;  // opener gone / cross-origin / not editor
-    if (blocks === S.lastSeen) return;
-    S.lastSeen = blocks;
-    var csrf = readOpenerCsrf();
+    var json = readOpenerFields();
+    if (json === null) return;  // opener gone / cross-origin / not editor
+    if (json === S.lastSeen) return;
+    S.lastSeen = json;
+    var fields = JSON.parse(json);
     var fd = new FormData();
-    fd.append('csrf_token', csrf);
-    fd.append('blocks_json', blocks);
+    fd.append('csrf_token', readOpenerCsrf());
+    Object.keys(fields).forEach(function (name) { fd.append(name, fields[name]); });
     S.inflight = true;
     fetch(url, { method: 'POST', body: fd, credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.text() : null; })
@@ -240,7 +240,7 @@
       .finally(function () {
         S.inflight = false;
         // Immediate re-poll: any keystrokes that landed during the
-        // fetch are sitting in `#page-blocks-json` now. Without this,
+        // fetch are sitting in the opener's form now. Without this,
         // they'd wait for the next 700ms tick — and if the user kept
         // typing through that tick, the preview could trail multiple
         // edits behind. setTimeout(0) yields so the body-swap settles
@@ -256,7 +256,7 @@
   // the previous fetch set (= what was actually rendered), so any
   // newer typing in the opener registers as a real change.
   if (!S.seeded) {
-    S.lastSeen = readOpenerBlocks();
+    S.lastSeen = readOpenerFields();
     S.seeded = true;
   }
   // 500ms tick — short enough that mid-sentence partial updates are
@@ -318,15 +318,21 @@
 {%- endif -%}
 {%- set _pp_cfg = dynbg_decode(page.bg_dynbg_config_json) -%}
 {%- set _pp_dynbg_active = page.bg_dynamic_key or _pp_cfg.overlay -%}
-{%- set _pp_color_vars = dynbg_colors_css(dynbg_resolve_colors(_pp_cfg), _pp_cfg) -%}
+{%- set _pp_color_vars = dynbg_colors_css(dynbg_resolve_colors(_pp_cfg), _pp_cfg, page.bg_dynamic_key) -%}
 {%- set _pp_pos_vars = dynbg_resolve_positions(_pp_cfg, page.bg_dynamic_key) -%}
 {%- set _pp_dynbg_inline = (_pp_color_vars ~ " " ~ _pp_pos_vars) | trim -%}
-<article class="fe-section fe-pp fe-pp-w-{{ _width_mode }}{% if page.bg_image_filename %} fe-pp-has-bg fe-pp-bg-{{ page.bg_mode }}{% endif %}{% if _pp_dynbg_active %} fe-dynbg-host{% endif %} fe-pp-halign-{{ _heading_align }}"
+<article class="fe-section fe-pp fe-pp-w-{{ _width_mode }}{% if page.bg_image_filename %} fe-pp-has-bg fe-pp-bg-{{ page.bg_mode }}{% endif %}{% if _pp_dynbg_active or page.particle_effect %} fe-dynbg-host{% endif %} fe-pp-halign-{{ _heading_align }}"
          {% if _bg_style or _pp_dynbg_inline %}style="{{ _bg_style }}{% if _pp_dynbg_inline %} {{ _pp_dynbg_inline }}{% endif %}"{% endif %}>
   {%- if _pp_dynbg_active -%}
     {% with dynbg_key=page.bg_dynamic_key, dynbg_config=page.bg_dynbg_config_json %}
       {% include "frontend/_dynbg_apply.html" %}
     {% endwith %}
+  {%- endif -%}
+  {%- if page.particle_effect -%}
+  {%- set _ink, _ink_dark = page_particle_inks(page, site) -%}
+  <div class="fe-pp-particles" aria-hidden="true"><div><canvas data-hero-particles
+       data-effect="{{ page.particle_effect }}" data-speed="{{ page.particle_speed }}" data-size="{{ page.particle_size }}"
+       data-opacity="{{ page.particle_opacity }}" data-color="{{ _ink }}" data-color-dark="{{ _ink_dark }}"></canvas></div></div>
   {%- endif -%}
   <div class="fe-pp-shell"{% if builder_canvas %} id="hw-canvas-root"{% endif %} style="{{ _shell_style }}">
     {{ render_page_view(page_view, page.id) }}

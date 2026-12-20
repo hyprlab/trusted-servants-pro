@@ -277,12 +277,13 @@ export const MoreMenu = defineComponent({
     const kindLabel = ((boot.kinds || {})[state.doc.kind] || "Document");
     const go = (panel) => { state.panel = panel; ui.menu = null; };
     const modal = (type) => { state.modal = { type }; ui.menu = null; };
-    return { open, kindLabel, go, modal, close: closeMenus, toggle: () => toggleMenu("more") };
+    return { open, kindLabel, go, modal, hasLook: !!state.look, close: closeMenus, toggle: () => toggleMenu("more") };
   },
   template: `<div class="hb-moremenu" @click.stop>
     <button type="button" class="hb-topbtn" :class="{ 'is-open': open }" @click="toggle" aria-haspopup="menu" :aria-expanded="open" title="More"><HbIcon name="ellipsis" :size="20"/></button>
     <div v-if="open" class="menupop hb-dropdown hb-moremenu__pop" role="menu">
       <button type="button" class="menuopt" role="menuitem" @click="go('library')"><HbIcon name="layout-template" :size="16"/><span>Design library</span></button>
+      <button v-if="hasLook" type="button" class="menuopt" role="menuitem" @click="go('page')"><HbIcon name="sliders-horizontal" :size="16"/><span>Page settings</span></button>
       <button type="button" class="menuopt" role="menuitem" @click="go('history')"><HbIcon name="history" :size="16"/><span>Undo history</span></button>
       <div class="hb-dropdown__sep"></div>
       <button type="button" class="menuopt" role="menuitem" @click="modal('export')"><HbIcon name="download" :size="16"/><span>Export</span></button>
