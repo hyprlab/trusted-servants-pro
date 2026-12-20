@@ -1,0 +1,18 @@
+{# A page as a Google-style search result: the edit screen's Featured image
+   and sharing tab, and Branding. It stays white in the dark theme, like the
+   results it stands for. The screen's script keeps the parts up to date
+   through their data-serp-* hooks. #}
+{% macro search_result(title, description, path='') %}
+{%- set _host = ((site.site_url if site else '') or request.host_url).split('//')[-1].rstrip('/') -%}
+<div class="serp">
+  <div class="serp-site">
+    <span class="serp-icon"><img data-serp-icon src="{{ url_for('public.site_frontend_favicon') if site and site.frontend_favicon_filename else url_for('static', filename='img/favicon.png') }}" alt=""></span>
+    <span class="serp-where">
+      <span data-serp-name>{{ (site.frontend_title if site else '') or 'Site name' }}</span>
+      <small>https://{{ _host }}<span data-serp-path>{% if path %} › {{ path }}{% endif %}</span></small>
+    </span>
+  </div>
+  <b data-serp-title>{{ title }}</b>
+  <p data-serp-desc>{{ description }}</p>
+</div>
+{% endmacro %}

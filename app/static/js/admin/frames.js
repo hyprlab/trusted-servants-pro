@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Embedded frames talking to the page: the wizards' close messages, the
 // sidebar's custom links, and the File Browser picker with what it fills
-// in (featured image, gallery, page preview image, Markdown image).
+// in (featured image, gallery, page featured image, Markdown image).
 // Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 (function () {
   const { closeModal, openModal } = window.tspAdmin;
@@ -149,7 +149,7 @@
     return true;
   };
 
-  // Page editor, Search and link previews tab: preview image from the
+  // Page editor, Featured image and sharing tab: the image from the
   // File Browser. The page's own script (window.tspPageOgPicked) takes
   // the pick.
   document.querySelectorAll("[data-page-og-picker]").forEach(btn => {

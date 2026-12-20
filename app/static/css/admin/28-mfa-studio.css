@@ -265,10 +265,20 @@ a.fe-ss-item:hover { background: var(--hover); text-decoration: none; }
 .br-app img, .br-app i { width: 60px; height: 60px; border-radius: var(--r-2xl); object-fit: cover; background: rgba(255,255,255,.35); }
 .br-app span { font-size: 11px; color: #fff; max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .br-app--ghost span { width: 40px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.5); }
-.br-serp { display: flex; flex-direction: column; gap: var(--gap-3xs); padding: 14px 16px; background: #fff; color: #202124;
+/* A Google-style search result (_search_result.html), in Google's own
+   colors and type in both themes. */
+.serp { max-width: 600px; padding: 14px 16px 16px; background: #fff; color: #202124; text-align: left;
   border: 1px solid var(--border); border-radius: var(--r-lg); font-family: Arial, sans-serif; }
-.br-serp b { color: #1a0dab; font-size: 18px; font-weight: 400; }
-.br-serp span:last-child { font-size: 13px; color: #4d5156; }
+.serp-site { display: flex; align-items: center; gap: var(--gap-md); min-width: 0; }
+.serp-icon { flex: 0 0 auto; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+  background: #f1f3f4; border: 1px solid #ecedef; border-radius: 50%; }
+.serp-icon img { width: 18px; height: 18px; object-fit: contain; }
+.serp-where { display: flex; flex-direction: column; min-width: 0; font-size: 14px; line-height: 20px; }
+.serp-where > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.serp-where small { color: #4d5156; font-size: 12px; line-height: 18px; }
+.serp b, .serp p { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.serp b { -webkit-line-clamp: 2; margin: 6px 0 3px; color: #1a0dab; font-size: 20px; font-weight: 400; line-height: 26px; }
+.serp p { -webkit-line-clamp: 3; margin: 0; color: #4d5156; font-size: 14px; line-height: 22px; }
 .br-serp-host { font-size: 12px; color: #4d5156; }
 .br-card { display: flex; flex-direction: column; max-width: 420px; overflow: hidden; background: #fff; color: #0f172a;
   border: 1px solid var(--border); border-left: 4px solid #cbd5e1; border-radius: var(--r-md); }

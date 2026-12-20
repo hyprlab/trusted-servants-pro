@@ -1,5 +1,5 @@
-{#- Page editor: the Page settings card's two tabs (Page, Search and
-   link previews). The page's width, spacing and background are set in
+{#- Page editor: the Page settings card's two tabs (Page, Featured
+   image and sharing). The page's width, spacing and background are set in
    the builder; their fields are in _look_fields.html. -#}
             <div class="st-panel" data-studio-panel="page">
         <div class="fe-page-settings-section">
@@ -68,17 +68,8 @@
         <div class="fe-page-settings-section">
           <input type="hidden" name="og_present" value="1">
           <div class="form-grid">
-            <label>{% call hrow('Title') %}Shown as the title of link previews. Blank uses the page title.{% endcall %}
-              <input type="text" name="og_title" maxlength="200"
-                     value="{{ (page.og_title if page else '') or '' }}"
-                     placeholder="{{ (page.title if page else '') or 'Page title' }}">
-            </label>
-            <label>{% call hrow('Description') %}Shown in search results and link previews. 120 to 200 characters works best. Blank uses the site's description from Branding.{% endcall %}
-              <textarea name="og_description" rows="3" maxlength="500"
-                        placeholder="One or two sentences describing the page.">{{ (page.og_description if page else '') or '' }}</textarea>
-            </label>
             <div class="pe-og-image">
-              <label>{% call hrow('Preview image') %}JPG, PNG or WebP under 5 MB; 1200×630 px works best. Without one, link previews use the site's image from Branding.{% endcall %}
+              <label>{% call hrow('Featured image') %}JPG, PNG or WebP under 5 MB; 1200×630 px works best. Without one, link previews use the site's image from Branding.{% endcall %}
                 <input type="file" name="og_image" id="page-og-image-input"
                        accept="image/png,image/jpeg,image/webp">
               </label>
@@ -102,6 +93,23 @@
                      alt=""{% if not _has_og_img %} style="display:none;"{% endif %}>
                 <div class="muted smaller" id="page-og-preview-empty"{% if _has_og_img %} hidden{% endif %}>The site's image from Branding is used.</div>
               </div>
+            </div>
+            <label>{% call hrow('Title') %}Shown as the title of link previews. Blank uses the page title.{% endcall %}
+              <input type="text" name="og_title" maxlength="200"
+                     value="{{ (page.og_title if page else '') or '' }}"
+                     placeholder="{{ (page.title if page else '') or 'Page title' }}">
+            </label>
+            <label>{% call hrow('Description') %}Shown in search results and link previews. 120 to 200 characters works best. Blank uses the site's description from Branding.{% endcall %}
+              <textarea name="og_description" rows="3" maxlength="500"
+                        placeholder="One or two sentences describing the page.">{{ (page.og_description if page else '') or '' }}</textarea>
+            </label>
+            {# What the public page sends: frontend/page.html's <title>, and
+               frontend/base.html's description with its fallbacks. #}
+            {% set _site_name = (site.frontend_title if site else '') or 'Trusted Servants' %}
+            {% set _site_desc = (site.frontend_og_description if site else '') or (site.frontend_tagline if site else '') or 'A recovery fellowship portal.' %}
+            <div class="pe-layout-field" data-page-serp data-site-name="{{ _site_name }}" data-site-desc="{{ _site_desc }}"{% if _is_homepage %} data-home{% endif %}>
+              <span class="pe-layout-label">{% call hrow('Search result') %}About how the page looks on Google, which can pick its own wording. The heading is the page's title and the site's name; the Title above is for link previews only.{% endcall %}</span>
+              {{ search_result(_site_name if page and page.title|trim|lower == _site_name|trim|lower else (page.title if page else 'Page title') ~ ' · ' ~ _site_name, (page.og_description if page else '') or _site_desc, '' if _is_homepage else (page.slug if page else '')) }}
             </div>
           </div>
           <script>
@@ -139,6 +147,24 @@
               }
               picked.dispatchEvent(new Event('input', { bubbles: true }));
             };
+          })();
+          </script>
+          <script>
+          // The search result follows the fields as they are typed in.
+          (function () {
+            const box = document.querySelector('[data-page-serp]');
+            if (!box) return;
+            const field = (name) => box.closest('form').elements[name];
+            const value = (name) => field(name).value.trim();
+            const put = (part, text) => { box.querySelector('[data-serp-' + part + ']').textContent = text; };
+            function sync() {
+              const title = value('title') || 'Page title', site = box.dataset.siteName;
+              const same = title.toLowerCase() === site.trim().toLowerCase();
+              put('title', same ? site : title + ' · ' + site);
+              put('desc', value('og_description') || box.dataset.siteDesc);
+              put('path', 'home' in box.dataset || !value('slug') ? '' : ' › ' + value('slug'));
+            }
+            ['title', 'slug', 'og_description'].forEach((name) => field(name).addEventListener('input', sync));
           })();
           </script>
         </div>
