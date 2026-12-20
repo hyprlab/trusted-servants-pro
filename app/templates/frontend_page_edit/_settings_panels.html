@@ -7,10 +7,10 @@
             <label>Title
               <input type="text" name="title" value="{{ page.title if page else '' }}" required>
             </label>
-            <label>Address
+            <label>URL
               <input type="text" name="slug" value="{{ page.slug if page else '' }}"
                      placeholder="From the title">
-              <small class="muted">The page lives at <code>/&lt;address&gt;</code>: letters, numbers and hyphens. When a published page's address changes, the old one redirects to the new one.</small>
+              <small class="muted">The page lives at <code>/&lt;url&gt;</code>: letters, numbers and hyphens. When a published page's URL changes, the old one redirects to the new one.</small>
             </label>
             {% if page %}
             {%- set _lname = namespace(v='Custom' if active_layout_key == 'custom' else active_layout_key) -%}
@@ -21,7 +21,6 @@
                 <span class="pe-layout-name">{{ icon('layout-grid') }}{{ _lname.v }}</span>
                 <button type="button" class="btn" data-open-modal="page-layout-modal">Change layout</button>
               </div>
-              <small class="muted">The starting arrangement of the page's blocks. Picking another one rearranges them{% if page.is_published %}, in the draft until you publish{% endif %}. Custom leaves the arrangement to you.</small>
             </div>
             {% endif %}
             {% if page %}
@@ -30,7 +29,6 @@
               <div class="pe-layout-row">
                 <button type="button" class="btn" data-pb-open="page">{{ icon('sliders') }} Open page settings</button>
               </div>
-              <small class="muted">In the builder, where the page shows each change as you make it.</small>
             </div>
             {% endif %}
             {%- set _form_status = 'draft' if (page is not none and not page.is_published)

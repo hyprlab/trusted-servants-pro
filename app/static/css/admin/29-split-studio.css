@@ -417,8 +417,10 @@
 /* Studio cards: a rule between the heading and the preview and settings. */
 .fe-admin-main .card.st-studio > .card-head { border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 0; }
 
-/* Page editor → Page: the layout field. */
-.pe-layout-field { display: flex; flex-direction: column; gap: var(--gap-xs); margin-top: 8px; }
+/* Page editor → Page: its fields set well apart, and the layout field. */
+.fe-page-settings-card [data-studio-panel="page"] .form-grid { display: grid; row-gap: var(--gap-5xl); }
+.fe-page-settings-card [data-studio-panel="page"] label small { font-weight: 400; }
+.pe-layout-field { display: flex; flex-direction: column; gap: var(--gap-xs); }
 .pe-layout-row .btn { padding: 0 12px; min-height: 32px; display: inline-flex; align-items: center; }
 .pe-layout-label { font-size: var(--fs-base); font-weight: 600; }
 .pe-layout-row { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-md); padding: 8px 8px 8px 12px;
