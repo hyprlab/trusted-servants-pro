@@ -1,9 +1,10 @@
 /* Color: the color input (the global palette, a custom color and its
    opacity, gradients) and the gradient editor it opens. */
 import { isPlainObject } from "./compiler.js";
-import { boot, globalPalette } from "./store.js";
+import { globalPalette } from "./store.js";
 import { closeOnOutside, emit } from "./controls-base.js";
 import { deriveDark } from "./controls-tspro.js";
+import { DesignColors, TOKENS } from "./design-colors.js";
 
 const { defineComponent, computed, ref, watch } = window.Vue;
 
@@ -21,8 +22,8 @@ const colorText = (v) => (isPlainObject(v) ? String(v.value || "") : (v === null
 
 /* TS Pro: the site's design colors (Frontend > Design), written as the
    variables its theme defines, var(--fe-<key>). */
-const SITE_COLORS = ((boot.tspro || {}).color_tokens || []).filter((t) => t && t.id)
-  .map((t) => ({ name: t.name, value: t.value, css: `var(--fe-${t.id.slice(6).replace(/_/g, "-")})` }));
+const siteCss = (t) => `var(--fe-${t.id.slice(6).replace(/_/g, "-")})`;
+const SITE_COLORS = TOKENS.map((t) => ({ id: t.id, name: t.name, value: t.value, css: siteCss(t) }));
 const siteColor = (v) => SITE_COLORS.find((t) => t.css === v);
 /* A color as a hex for the automatic dark twin: a site color's own. */
 const plainHex = (v) => { const t = siteColor(v); return t ? t.value : v; };
@@ -117,7 +118,8 @@ export const ColorInput = defineComponent({
       if (/^#[0-9a-f]{3}$/i.test(v)) return "#" + v.slice(1).split("").map((c) => c + c).join("");
       return "#000000";
     });
-    const darkLabel = computed(() => (siteColor(darkValue.value) || {}).name || "");
+    const darkSite = computed(() => siteColor(darkValue.value) || {});
+    const darkLabel = computed(() => darkSite.value.name || "");
     const clear = () => emit(ctx, "");
     const setMode = (m) => {
       mode.value = m;
@@ -127,7 +129,7 @@ export const ColorInput = defineComponent({
       }
     };
     return { root, open, palette, swatch, label, alpha, hex, value, mode, canGradient, setHex, setAlpha, pickVar, setMode, isGradient,
-      canDark, twin, darkMode, darkValue, darkSwatch, darkHex, darkLabel, autoDark, setLight, setDarkMode, setDark, pickSite, clear,
+      canDark, twin, darkMode, darkValue, darkSwatch, darkHex, darkSite, darkLabel, siteCss, autoDark, setLight, setDarkMode, setDark, pickSite, clear,
       SITE_COLORS, DARK_MODES };
   },
   template: `<div class="hb-color" ref="root">
@@ -177,11 +179,8 @@ export const ColorInput = defineComponent({
         <div v-else-if="darkMode === 'manual'" class="hb-color__custom">
           <input type="color" :value="darkHex" @input="setDark($event.target.value)" aria-label="Dark-mode color">
           <input class="hb-input" type="text" :value="darkLabel ? '' : darkValue" :placeholder="darkLabel || 'Dark-mode color'" spellcheck="false" @change="setDark($event.target.value)">
+          <DesignColors :current="darkSite.id" label="Design colors for dark mode" @pick="setDark(siteCss($event))"/>
         </div>
-        <select v-if="darkMode === 'manual' && SITE_COLORS.length" class="hb-input hb-select" :value="darkLabel ? darkValue : ''"
-          @change="$event.target.value && setDark($event.target.value)" aria-label="A design color for dark mode">
-          <option value="">Design color…</option>
-          <option v-for="t in SITE_COLORS" :key="t.css" :value="t.css">{{ t.name }}</option></select>
       </template>
     </div>
   </div>`,
@@ -296,5 +295,5 @@ export const GradientInput = defineComponent({
 });
 const GradientEditor = GradientInput;
 
-ColorInput.components = { GradientEditor };
+ColorInput.components = { GradientEditor, DesignColors };
 GradientInput.components = { ColorInput };

@@ -17,12 +17,12 @@
    own, at the same breakpoint. */
 import { boot, getPath, state, toast } from "./store.js";
 import { emit, pickMedia } from "./controls-base.js";
+import { DesignColors, TOKENS } from "./design-colors.js";
 import { urls } from "./host.js";
 
 const { defineComponent, computed, ref, reactive, onMounted } = window.Vue;
 
 const TS = boot.tspro || {};
-const TOKENS = TS.color_tokens || [];
 const HEX_RE = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
 function hostApi() {
@@ -91,6 +91,7 @@ const hex6 = (v) => {
 /* One color: swatch, text and the design's colors. */
 const TsSwatch = defineComponent({
   props: ["value", "placeholder"], emits: ["set"],
+  components: { DesignColors },
   setup(props, ctx) {
     const sw = computed(() => swatchOf(props.value) || swatchOf(props.placeholder) || "transparent");
     const tokenName = computed(() => {
@@ -98,15 +99,13 @@ const TsSwatch = defineComponent({
       return t ? t.name : "";
     });
     const set = (v) => ctx.emit("set", (v || "").trim());
-    return { sw, tokenName, set, TOKENS, hex6 };
+    return { sw, tokenName, set, hex6 };
   },
   template: `<div class="hb-tscolor__row">
     <label class="hb-tscolor__swatch" :style="{ background: sw }" title="Pick a color">
       <input type="color" :value="hex6(value || placeholder)" @input="set($event.target.value)"></label>
     <input class="hb-input" :value="tokenName ? '' : (value || '')" :placeholder="tokenName || placeholder || 'Default'" @change="set($event.target.value)">
-    <select v-if="TOKENS.length" class="hb-input hb-select hb-tscolor__tokens" :value="tokenName ? value : ''" @change="set($event.target.value)" title="A color from Design">
-      <option value="">Design…</option>
-      <option v-for="t in TOKENS" :key="t.id" :value="t.id">{{ t.name }}</option></select>
+    <DesignColors :current="tokenName ? value : ''" @pick="set($event.id)"/>
     <button v-if="value" type="button" class="hb-mini" @click="set('')" title="Clear">✕</button>
   </div>`,
 });
