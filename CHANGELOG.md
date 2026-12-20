@@ -6,6 +6,11 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Fixed
+
+- `normalize_mode()`, `resolve_colors()` and `colors_to_css_vars()` dropped a dynamic background's blank color slots, so the colors after one moved up a slot on the site, and a page's edit screen saved them that way. A blank slot now keeps its place and takes the recipe's own color, as in the picker's preview.
+- The builder kept unsaved work under the save time it was loaded with, so work done after a save in the same session was thrown away on the next visit. It now asks for the new time after each save (`GET /tspro/frontend/builder/<kind>/<id>/saved`, `noteSaved()` in `host.js`).
+
 ## [5.1.0] — 2026-12-20
 
 ### Added

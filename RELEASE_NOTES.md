@@ -9,6 +9,11 @@ widget.
 
 ## Unreleased
 
+Fixes:
+
+- colors after a blank one in a dynamic background's palette moved up a place on the site
+- the builder not offering back unsaved work made after a save, if it closed or crashed
+
 ## 5.1.0 — 2026-12-20 (latest)
 
 New features:
