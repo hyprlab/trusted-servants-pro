@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [5.1.2] — 2026-12-20
+
 ### Changed
 
 - The info icons beside labels and headings show their help on hover with a mouse; a click or a tap keeps it open. The code moved from `shell.js` to `js/admin/help-tips.js`.
