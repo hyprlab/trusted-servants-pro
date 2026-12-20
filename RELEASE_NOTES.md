@@ -9,6 +9,22 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- A page's edit screen shows how the page looks as a Google search result
+
+Changes:
+
+- The Search and link previews tab is now Featured image and sharing on a page's edit screen, and Image and sharing on Branding
+- The preview image on both is now called the featured image, and comes first on a page's edit screen
+- Plain buttons in the TS Pro admin are white with a slight shadow, and turn light gray instead of blue when you point at them
+- All buttons in the TS Pro admin, its sign-in page and the builder have the same corners
+- No title above the Web Frontend menu
+
+Fixes:
+
+- the site's name twice in the browser tab and search results, on a page with the same name
+
 ## 5.1.2 — 2026-12-20 (latest)
 
 Changes:

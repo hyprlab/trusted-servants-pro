@@ -6,6 +6,22 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- A live search result preview on a page's Featured image and sharing tab, from the title and description the public page sends. Branding's search result uses the same macro (`_search_result.html`).
+
+### Changed
+
+- The Search and link previews tab is named Featured image and sharing on a page's edit screen, with the `image` icon, and Image and sharing on Branding, where the longer name didn't fit and Icons already has that icon, so it has `share`. Their Preview image field is named Featured image, and on a page's edit screen it sits above Title and Description. The panel key is still `sharing`.
+- Plain admin buttons (`.btn`, `.icon-btn`, the icon picker's and the library block's Show more) are raised: `--btn-bg`, white in the light theme, with the `--btn-edge` border and `--shadow-btn`. On hover they tint to `--btn-bg-hover` with a darker edge in place of the blue fill. Primary and danger buttons and the flat ones (row menus, the sidebar dock) have no shadow. A segmented control's chosen part draws the same shadow through `--shadow-chip`.
+- Admin buttons have 7px corners, from a new `--r-btn` token; they ranged from 6px to pills. The builder's buttons match (`builder-tspro.css`). Segmented controls, the sidebar dock and round buttons keep their own.
+- The sidebar's Dashboard row uses the nav link styles; its own `.side-item` rules are gone.
+- The Web Frontend menu no longer repeats the title "Web Frontend Admin" (`.fe-subnav-title` is gone).
+
+### Fixed
+
+- A page named like the site (a homepage, usually) has the name once in its `<title>`, not "Name · Name".
+
 ## [5.1.2] — 2026-12-20
 
 ### Changed
