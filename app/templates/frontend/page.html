@@ -1,6 +1,7 @@
 {% extends "frontend/base.html" %}
 {% from "_blocks.html" import render_sections, render_toc, render_block, render_block_inner %}
-{% block title %}{% if page %}{{ page.title }} · {% endif %}{{ frontend_title }}{% endblock %}
+{# The site's name once, when the page has the same one (a homepage). #}
+{% block title %}{% if page and page.title|trim|lower != frontend_title|trim|lower %}{{ page.title }} · {% endif %}{{ frontend_title }}{% endblock %}
 
 
 {# Inline style on the article gathers everything the page can override:
