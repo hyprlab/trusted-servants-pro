@@ -104,14 +104,14 @@
     {# Between the dock and the footer, everything scrolls together: the
        Dashboard row and the nav (admin/ui-helpers.js remembers the offset per tab). #}
     <div class="sidebar-scroll" id="sidebar-scroll">
-    <div class="side-top" role="group" aria-label="TS Pro admin">
-      <a class="side-item{% if _ep == 'main.index' %} is-active{% endif %}" href="{{ url_for('main.index') }}"
+    <nav class="side-top" aria-label="Dashboard">
+      <a class="{% if _ep == 'main.index' %}active{% endif %}" href="{{ url_for('main.index') }}"
          {% if _ep == 'main.index' %}aria-current="page"{% endif %}>
-        <span class="side-item-icon" aria-hidden="true">{{ icon('home') }}</span>
-        <span class="side-item-label">Dashboard</span>
+        <span class="nav-icon" aria-hidden="true">{{ icon('home') }}</span>
+        <span class="nav-label">Dashboard</span>
       </a>
-    </div>
-    <nav id="sidebar-nav">
+    </nav>
+    <nav id="sidebar-nav" aria-label="TS Pro admin">
       {% include "_sidebar_nav.html" %}
     </nav>
     </div>

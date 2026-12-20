@@ -356,7 +356,7 @@ input[type="color"]::-moz-color-swatch { border: 0; border-radius: inherit; }
   line-height: 1.3;
   overflow-wrap: anywhere;
   hyphens: auto;
-  /* The active page as in the Web Frontend menu: bold, with a bar on its left (held by .sidebar-scroll's side padding). Each link is a row like the ones above the nav: icon, label, then any count at the end. */
+  /* The active page as in the Web Frontend menu: bold, with a bar on its left (held by .sidebar-scroll's side padding). Each link is a row: icon, label, then any count at the end. */
   position: relative; display: flex; align-items: center; gap: var(--gap-md);
 }
 .sidebar nav a:hover { background: var(--hover); text-decoration: none; }
@@ -370,7 +370,7 @@ input[type="color"]::-moz-color-swatch { border: 0; border-radius: inherit; }
 /* The bar beside the current row, in every sidebar: halfway between the
    row and the edge of the window, dialog or card it sits in. Each sidebar
    says how far that is (--side-gutter), and pads its rows by the same. */
-:is(.sidebar, .sidebar-logo-mock) nav a.active::before, .side-item.is-active::before, .settings-tab.active::before,
+:is(.sidebar, .sidebar-logo-mock) nav a.active::before, .settings-tab.active::before,
 .fb-side-link[aria-current="true"]::before, .fe-subnav-link.active::before {
   content: ""; position: absolute; left: calc((var(--side-gutter) + 4px) / -2); top: 8px; bottom: 8px;
   width: 4px; border-radius: 2px; background: var(--brand); }

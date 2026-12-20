@@ -164,9 +164,7 @@ body #footer-save-bar.is-in-modal .fe-save-bar-btn.btn { flex: 0 0 auto; padding
 body.has-fe-save-bar .fe-admin-main .form-actions { display: none; }
 .fe-subnav-head { padding: 2px 4px 16px; border-bottom: 1px solid var(--border);
   margin-bottom: 12px; }
-.fe-subnav-title { font-size: var(--fs-lg); font-weight: 700; color: var(--text);
-  letter-spacing: -0.01em; line-height: 1.2; }
-.fe-subnav-sub { font-size: var(--fs-xs); color: var(--muted); margin-top: 4px; }
+.fe-subnav-sub { font-size: var(--fs-xs); color: var(--muted); }
 .fe-subnav-status { font-weight: 600; }
 .fe-subnav-status.on { color: #16a34a; }
 .fe-subnav-status.off { color: var(--muted); }

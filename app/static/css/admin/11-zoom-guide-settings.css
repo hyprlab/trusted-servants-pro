@@ -224,7 +224,7 @@ form.hide-zoom .zoom-only, form.hide-zoom .zoom-only-field { display: none; }
 #ts-import-wizard-modal .modal-panel { height: calc(100vh - 10vh); max-width: 1180px; }
 #ts-import-frame { flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; border: 0; background: var(--panel); }
 #settings-modal .settings-body { flex: 1 1 auto; height: auto; min-height: 0; }
-/* Same width, gutter and row padding as the main sidebar (.sidebar, .side-item). */
+/* Same width, gutter and row padding as the main sidebar (.sidebar nav a). */
 .settings-nav { --side-gutter: 14px; flex: 0 0 var(--sidebar-w); display: flex; flex-direction: column; min-height: 0;
   background: var(--panel-2); border-right: 1px solid var(--border); }
 .settings-nav-head { display: flex; align-items: center; justify-content: space-between;
