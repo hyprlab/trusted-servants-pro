@@ -1,16 +1,21 @@
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--gap-xs);
-  padding: 8px 14px; border-radius: var(--r-md); border: 1px solid var(--border);
-  background: var(--panel-2); color: var(--text); cursor: pointer;
+  padding: 8px 14px; border-radius: var(--r-btn); border: 1px solid; border-color: var(--btn-edge);
+  background: var(--btn-bg); color: var(--text); cursor: pointer;
   font-weight: 600; font-size: var(--fs-sm); line-height: 1.25; text-decoration: none;
   box-sizing: border-box; font-family: inherit;
+  box-shadow: var(--shadow-btn); transition: var(--btn-ease);
 }
 /* ``.btn`` sets ``display: inline-flex``, which (equal specificity, later
    in the cascade) outranks the UA ``[hidden] { display: none }`` rule — so
    a button toggled hidden via the ``hidden`` attribute (e.g. the bulk
    "Delete selected" / "Archive" actions) would still show. Force it shut. */
 .btn[hidden] { display: none !important; }
-.btn:hover { background: var(--brand-soft); text-decoration: none; }
+.btn:hover { text-decoration: none; }
+/* :where() adds no weight, so a button with its own color keeps it. */
+:is(.btn, .icon-btn):where(:hover:not(:disabled, .btn-perm-disabled)) { background: var(--btn-bg-hover); border-color: var(--btn-edge-hover); }
+:is(.btn, .icon-btn):where(:active:not(:disabled, .btn-perm-disabled)) { background: var(--btn-bg-press); }
+.btn-primary, .btn-danger { box-shadow: none; }
 .btn-primary { background: var(--access); color: white; border-color: transparent; }
 .btn-primary:hover { background: var(--access-hover); color: white; }
 .btn-danger { background: var(--danger); color: white; border-color: transparent; }
@@ -20,7 +25,7 @@
    standard blue button. Two rules, not one list: a browser that doesn't
    know one of the pseudo-elements would drop the whole rule. */
 input[type="file"]::file-selector-button {
-  margin: 0 10px 0 0; padding: 6px 14px; border: 1px solid transparent; border-radius: var(--r-md);
+  margin: 0 10px 0 0; padding: 6px 14px; border: 1px solid transparent; border-radius: var(--r-btn);
   background: var(--access); color: #fff; cursor: pointer;
   font: inherit; font-weight: 600; font-size: var(--fs-sm); line-height: 1.25;
   transition: background .12s ease;

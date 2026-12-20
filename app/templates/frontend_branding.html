@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_search_result.html" import search_result with context %}
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_live_preview.html" import live_preview, LP_HEADER %}
 {% block heading %}Branding{% endblock %}
@@ -48,7 +49,7 @@
         <nav class="st-seg" role="tablist" aria-label="Branding">
           <button type="button" role="tab" data-studio-tab="identity">{{ icon('star') }}<span>Name and logo</span></button>
           <button type="button" role="tab" data-studio-tab="icons">{{ icon('image') }}<span>Icons</span></button>
-          <button type="button" role="tab" data-studio-tab="sharing">{{ icon('search') }}<span>Search and link previews</span></button>
+          <button type="button" role="tab" data-studio-tab="sharing">{{ icon('share') }}<span>Image and sharing</span></button>
         </nav>
       </div>
 
@@ -103,7 +104,7 @@
           <label class="st-field"><span>Preview title</span>
             <input type="text" name="og_title" value="{{ (site.frontend_og_title if site else '') or '' }}" maxlength="200" placeholder="{{ _name or 'Site name' }}" data-br-og-title>
           </label>
-          {{ file_row('og_image', 'Preview image', 'image/png,image/jpeg,image/webp', _has_og, 'clear_og_image', 'Remove the image', '1200×630 works everywhere.') }}
+          {{ file_row('og_image', 'Featured image', 'image/png,image/jpeg,image/webp', _has_og, 'clear_og_image', 'Remove the image', '1200×630 works everywhere.') }}
           <p class="muted smaller br-hint">Links in previews use {% if site and site.site_url %}the site address set in Settings: <b>{{ site.site_url }}</b>{% else %}the address the page was opened at. Set the site address under Settings → Email if the site sits behind a proxy{% endif %}.</p>
         </div>
       </div>
@@ -129,11 +130,7 @@
       </div>
       <div class="br-pv" data-br-pv="sharing" data-studio-pane="sharing" hidden>
         <div class="lp-title">Search result</div>
-        <div class="br-serp">
-          <span class="br-serp-host">{{ _host }}</span>
-          <b data-br-serp-title>{{ _name or 'Site name' }}</b>
-          <span data-br-serp-desc>{{ (site.frontend_og_description if site else '') or 'No description yet.' }}</span>
-        </div>
+        {{ search_result(_name or 'Site name', (site.frontend_og_description if site else '') or 'No description yet.') }}
         <div class="lp-title">Link preview in a chat</div>
         <div class="br-card" data-br-card>
           <img data-br-og-img src="{{ url_for('public.site_frontend_og_image') if _has_og else '' }}" alt=""{% if not _has_og %} hidden{% endif %}>
@@ -164,10 +161,10 @@
   function sync() {
     var n = name.value.trim() || 'Site name';
     text('[data-br-tabname]', n);
-    text('[data-br-serp-title]', n);
+    text('[data-serp-title], [data-serp-name]', n);
     text('[data-br-card-title]', ogTitle.value.trim() || n);
     text('[data-br-ati-label]', atiName.value.trim() || n);
-    text('[data-br-serp-desc]', desc.value.trim() || 'No description yet.');
+    text('[data-serp-desc]', desc.value.trim() || 'No description yet.');
     text('[data-br-card-desc]', desc.value.trim());
     var on = og.checked;
     $('[data-br-card]').classList.toggle('is-off', !on);
@@ -178,7 +175,7 @@
   // A chosen file shows in its preview at once; "Remove" hides it. The
   // header preview is the real page: it is told whether a logo is chosen
   // or removed, and the chosen image is put into it as it loads.
-  var targets = { frontend_favicon: '[data-br-fav]',
+  var targets = { frontend_favicon: '[data-br-fav], [data-serp-icon]',
                   frontend_apple_touch_icon: '[data-br-ati]', og_image: '[data-br-og-img]' };
   var logoInput = $('[data-br-input="frontend_logo"]'), logoClear = $('[data-br-clear="frontend_logo"]');
   var logoMark = $('[data-br-preview-logo]'), logoUrl = null;
@@ -199,9 +196,10 @@
   });
   form.querySelectorAll('[data-br-input]').forEach(function (inp) {
     inp.addEventListener('change', function () {
-      var f = inp.files && inp.files[0], img = $(targets[inp.name]);
-      if (!f || !img) return;
-      img.src = URL.createObjectURL(f); img.hidden = false;
+      var f = inp.files && inp.files[0], sel = targets[inp.name];
+      if (!f || !sel) return;
+      var src = URL.createObjectURL(f);
+      form.querySelectorAll(sel).forEach(function (img) { img.src = src; img.hidden = false; });
     });
   });
   form.querySelectorAll('[data-br-clear]').forEach(function (cb) {

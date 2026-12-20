@@ -459,7 +459,7 @@ html.metric-mode-views [data-metric-mode="uniques"] { display: none !important; 
 /* Badge variants used inside Watchtower tables ───────────────────── */
 .badge-danger { background: rgba(220, 38, 38, 0.12); color: #b91c1c; }
 .btn-ghost {
-  background: transparent;
+  background: transparent; box-shadow: none;
   border: 1px solid transparent;
   color: var(--muted, #64748b);
 }

@@ -133,7 +133,7 @@ body #footer-save-bar.is-in-modal .fe-save-bar-btn.btn { flex: 0 0 auto; padding
   flex: 1 1 auto; min-width: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.fe-save-bar-btn.btn { background: #422006; color: #facc15;
+.fe-save-bar-btn.btn { background: #422006; color: #facc15; box-shadow: none;
   border-color: #422006; padding: 6px 14px;
   flex: 0 0 auto; white-space: nowrap;
   /* Reserve enough width for the widest label this button cycles through
@@ -164,9 +164,7 @@ body #footer-save-bar.is-in-modal .fe-save-bar-btn.btn { flex: 0 0 auto; padding
 body.has-fe-save-bar .fe-admin-main .form-actions { display: none; }
 .fe-subnav-head { padding: 2px 4px 16px; border-bottom: 1px solid var(--border);
   margin-bottom: 12px; }
-.fe-subnav-title { font-size: var(--fs-lg); font-weight: 700; color: var(--text);
-  letter-spacing: -0.01em; line-height: 1.2; }
-.fe-subnav-sub { font-size: var(--fs-xs); color: var(--muted); margin-top: 4px; }
+.fe-subnav-sub { font-size: var(--fs-xs); color: var(--muted); }
 .fe-subnav-status { font-weight: 600; }
 .fe-subnav-status.on { color: #16a34a; }
 .fe-subnav-status.off { color: var(--muted); }
@@ -328,7 +326,7 @@ button.sidebar-section-toggle[aria-expanded="false"] .sidebar-section-chevron {
 .user-card-name { font-size: var(--fs-sm); font-weight: 600; }
 .user-card-email { font-size: var(--fs-xs); color: var(--muted); }
 .icon-btn.user-card-btn { flex: 0 0 auto; width: 28px; height: 30px; font-size: var(--fs-lg); }
-.icon-btn.user-card-btn, .icon-btn.side-dock-btn { border-color: transparent; background: transparent; color: var(--muted); }
+.icon-btn.user-card-btn, .icon-btn.side-dock-btn { border-color: transparent; background: transparent; box-shadow: none; color: var(--muted); }
 .icon-btn.user-card-btn:hover { background: var(--hover); color: var(--text); }
 /* The light or dark button shows the mode it switches to. */
 .theme-icon-light, .theme-icon-dark { display: none; }
@@ -344,11 +342,11 @@ button.sidebar-section-toggle[aria-expanded="false"] .sidebar-section-chevron {
 .link .icon { margin-left: 4px; font-size: 0.95em; }
 .icon-btn {
   flex: 1; height: 34px; display: grid; place-items: center;
-  border: 1px solid var(--border); border-radius: var(--r-md);
-  background: var(--panel-2); color: var(--text); cursor: pointer;
+  border: 1px solid; border-color: var(--btn-edge); border-radius: var(--r-btn);
+  background: var(--btn-bg); color: var(--text); cursor: pointer;
   text-decoration: none; font-size: var(--fs-sm);
+  box-shadow: var(--shadow-btn); transition: var(--btn-ease);
 }
-.icon-btn:hover { background: var(--brand-soft); }
 
 /* Spacing, set once for every screen. --content-px is the space around
    the page's content and between laid-out columns (--layout-gap: a list's
@@ -493,7 +491,7 @@ button.sidebar-section-toggle[aria-expanded="false"] .sidebar-section-chevron {
 .topbar .top-actions .modal .btn.btn-sm { font-size: var(--fs-2xs); padding: 5px 10px; }
 .menu-btn {
   display: none; background: transparent; border: 0; padding: 0;
-  color: var(--text); width: 38px; height: 38px; border-radius: var(--r-md); cursor: pointer;
+  color: var(--text); width: 38px; height: 38px; border-radius: var(--r-btn); cursor: pointer;
   align-items: center; justify-content: center;
 }
 .menu-btn:hover { background: var(--brand-soft); }

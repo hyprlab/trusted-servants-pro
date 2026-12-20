@@ -2,6 +2,9 @@
    its save controls, the edit screen it closes back to, and TS Pro's own
    controls. Uses the builder's own tokens (admin/base.css). */
 
+/* Buttons have the corners of the rest of the TS Pro admin (--r-btn there). */
+.btn, .iconbtn, .hb-addbtn, .hb-topbtn, .hb-poprow__btn, .hb-link-btn, .hb-iconin__btn { border-radius: 7px; }
+
 .hb-top__cell--save { display: flex; align-items: center; gap: 8px; }
 .hb-savestate { font-size: 12px; color: var(--faint); white-space: nowrap; }
 .hb-savestate.is-unsaved { color: var(--ink); font-weight: 600; }

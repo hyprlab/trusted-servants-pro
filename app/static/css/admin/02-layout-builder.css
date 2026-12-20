@@ -40,7 +40,7 @@
 .view-toggle > .btn.active, .view-toggle > .btn.active:hover, .fe-template-picker .btn,
 .st-seg button[aria-selected="true"], .st-seg > a[aria-current="page"] {
   background: var(--panel); color: var(--text);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12), 0 0 0 1px var(--border);
+  box-shadow: var(--shadow-chip);
 }
 .ds-seg-btns .icon, .ds-kind .icon, .view-toggle .icon, .fe-mlist-link-type-opt .icon { width: 15px; height: 15px; }
 /* With the sliding highlight in js/admin/controls.js (the .st-seg-thumb shape, also used by
@@ -48,7 +48,7 @@
    in the same chip look, slides from part to part. */
 .ds-seg-btns.has-thumb { position: relative; }
 .ds-seg-btns > .st-seg-thumb, .st-seg > .st-seg-thumb { background: var(--panel);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12), 0 0 0 1px var(--border); }
+  box-shadow: var(--shadow-chip); }
 .ds-seg-btns > .st-seg-thumb { border-radius: var(--r-sm); }
 .ds-seg-btns.has-thumb > :not(.st-seg-thumb) { position: relative; z-index: 1; }
 .ds-seg-btns.has-thumb > :is([aria-checked="true"], [aria-current="page"], label:has(input:checked), label.is-active) {
@@ -66,6 +66,7 @@
 
 /* Compact template-picker pill (top-actions). Tracks the live template
    name and opens the modal for choosing a different one. */
+.fe-template-picker .btn { border-radius: var(--r-btn); }
 .fe-template-picker { gap: var(--gap-sm); padding-left: 10px; font-size: var(--fs-sm); }
 .fe-template-picker-label { font-weight: 500; }
 .fe-template-picker-active { font-weight: 600; color: var(--text); }
@@ -381,7 +382,7 @@
   display: inline-flex; align-items: center; justify-content: center;
   background: #dc2626; color: #fff;
   border: 1px solid rgba(0, 0, 0, 0.18);
-  border-radius: var(--r-sm);
+  border-radius: var(--r-btn);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
   opacity: 0.9; transition: opacity 140ms ease, background 140ms ease, transform 140ms ease;
   z-index: 2; cursor: pointer; line-height: 1;

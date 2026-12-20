@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_search_result.html" import search_result with context %}
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_item_picker.html" import item_picker %}
 {% from "_frontend_template_picker.html" import template_picker %}
@@ -138,7 +139,7 @@
             <div class="st-seg-scroll" data-seg-scroll>
               <nav class="st-seg" role="tablist" aria-label="Page settings">
                 <button type="button" role="tab" data-studio-tab="page">{{ icon('file-text') }}<span>Page</span></button>
-                <button type="button" role="tab" data-studio-tab="sharing">{{ icon('search') }}<span>Search and link previews</span></button>
+                <button type="button" role="tab" data-studio-tab="sharing">{{ icon('image') }}<span>Featured image and sharing</span></button>
               </nav>
             </div>
             {% include "frontend_page_edit/_settings_panels.html" %}

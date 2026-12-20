@@ -60,7 +60,7 @@
 .fb-card .fb-name:hover { color: var(--access, var(--brand)); text-decoration: none; }
 .fb-card-pick { display: flex; gap: var(--gap-xs); padding: 0 12px 12px; }
 .fb-card-pick .btn { flex: 1 1 0; justify-content: center; }
-.row-menu--compact .row-menu-btn { width: 30px; height: 30px; padding: 0; justify-content: center; border-color: transparent; background: none; }
+.row-menu--compact .row-menu-btn { width: 30px; height: 30px; padding: 0; justify-content: center; border-color: transparent; background: none; box-shadow: none; }
 .row-menu--compact .row-menu-btn:hover, .row-menu--compact.is-open .row-menu-btn { background: var(--hover); border-color: var(--border); }
 .row-menu--compact .row-menu-btn .icon { width: 18px; height: 18px; }
 

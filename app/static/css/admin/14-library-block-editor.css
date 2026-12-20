@@ -169,19 +169,16 @@
 .block-library-more-btn {
   display: inline-flex; align-items: center; gap: var(--gap-sm);
   padding: 8px 18px;
-  border: 1px solid var(--border);
-  background: var(--panel-2, var(--panel));
+  border: 1px solid; border-color: var(--btn-edge);
+  background: var(--btn-bg); box-shadow: var(--shadow-btn);
   color: var(--text);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-btn);
   font-size: var(--fs-sm);
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
+  transition: var(--btn-ease), transform 120ms ease;
 }
-.block-library-more-btn:hover {
-  background: color-mix(in srgb, var(--brand, var(--access)) 10%, var(--panel-2, var(--panel)));
-  border-color: var(--brand, var(--access));
-}
+.block-library-more-btn:hover { background: var(--btn-bg-hover); border-color: var(--btn-edge-hover); }
 .block-library-more-btn:active { transform: translateY(1px); }
 .block-library-more-count {
   font-weight: 500; font-size: var(--fs-xs); color: var(--muted);

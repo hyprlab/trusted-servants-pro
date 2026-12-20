@@ -115,7 +115,7 @@
   width: 28px; height: 28px;
   display: inline-flex; align-items: center; justify-content: center;
   border-radius: var(--r-sm); border: 1px solid transparent;
-  background: transparent; color: var(--muted);
+  background: transparent; box-shadow: none; color: var(--muted);
   font-size: var(--fs-base); line-height: 1;
   cursor: pointer; transition: background 120ms, color 120ms, border-color 120ms;
 }
