@@ -6,6 +6,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Fixed
+
+- The Page tab of a page's edit screen spaced its fields with nothing between them: its `.form-grid` is now a grid with a `--gap-5xl` row gap. The help under Layout and under Width, spacing and background is gone, and Address is named URL.
+
 ## [5.1.1] — 2026-12-20
 
 ### Fixed

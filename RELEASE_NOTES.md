@@ -9,6 +9,11 @@ widget.
 
 ## Unreleased
 
+Fixes:
+
+- crowded fields and repeated help text on the Page tab of a page's edit screen
+- a page's URL named Address on its edit screen
+
 ## 5.1.1 — 2026-12-20 (latest)
 
 Fixes:
