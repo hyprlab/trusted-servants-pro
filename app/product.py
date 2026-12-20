@@ -42,7 +42,7 @@ def welcome():
 def demo_home():
     """Front door to the live demo — the fellowship homepage. The demo
     before_request provisions this visitor's private session on first hit."""
-    from .frontend import index as _frontend_index
+    from .frontend.views_meetings import index as _frontend_index
 
     return _frontend_index()
 
