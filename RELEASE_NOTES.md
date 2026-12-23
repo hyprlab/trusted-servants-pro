@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 5.3.0 — 2026-12-23 (latest)
+
 New features:
 
 - a warning on the backups page when a server is too small for large backups
@@ -18,7 +20,7 @@ Fixes:
 - backups to TS Pro Backup using up the memory of a small server
 - an interrupted backup restarting over and over
 
-## 5.2.1 — 2026-12-20 (latest)
+## 5.2.1 — 2026-12-20
 
 Changes:
 

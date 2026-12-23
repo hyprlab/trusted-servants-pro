@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [5.3.0] — 2026-12-23
+
 ### Added
 
 - The backups page and the first step of the backup setup warn when the server has less than 1.5 GB of memory and swap together, and recommend a swap file or 2 GB of memory (`low_memory` in `app/metrics.py`). The installation guide shows how to add a swap file.
