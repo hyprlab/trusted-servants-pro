@@ -9,11 +9,13 @@ widget.
 
 ## Unreleased
 
+## 5.3.1 — 2026-12-23 (latest)
+
 Fixes:
 
 - the page builder using more memory than it needs
 
-## 5.3.0 — 2026-12-23 (latest)
+## 5.3.0 — 2026-12-23
 
 New features:
 

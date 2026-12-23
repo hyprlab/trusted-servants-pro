@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [5.3.1] — 2026-12-23
+
 ### Fixed
 
 - Each worker uses about 30 MB less memory once it has drawn a page. The builder's elements repeat the same controls, and `definitions()` in `app/builder/registry.py` now keeps one copy of each equal part (`_shared`) in place of 736,000 parts of which 21,000 differ. The definitions sent to the builder are unchanged.
