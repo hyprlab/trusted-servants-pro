@@ -15,6 +15,8 @@
     </button>
   </div>
 
+  {% include "_backups_memory_warning.html" %}
+
   {% if not targets %}
   <section class="card backup-empty">
     <div class="card-head"><h2>{{ icon('cloud-upload') }} No backup targets yet</h2></div>

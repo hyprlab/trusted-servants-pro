@@ -7,6 +7,7 @@ from datetime import UTC
 from flask import abort, current_app, flash, redirect, render_template, request, url_for
 
 from ..crypto import decrypt, encrypt
+from ..metrics import low_memory
 from ..models import BACKUP_KINDS, BackupRun, BackupTarget, db
 from .core import _get_site_setting, admin_required, bp
 
@@ -109,7 +110,13 @@ def _exchange_dropbox_auth_code(app_key, app_secret, auth_code):
 def backups_list():
     targets = BackupTarget.query.order_by(BackupTarget.created_at.desc()).all()
     recent = BackupRun.query.order_by(BackupRun.started_at.desc()).limit(20).all()
-    return render_template("backups_list.html", targets=targets, recent_runs=recent, embed=_backup_embed())
+    return render_template(
+        "backups_list.html",
+        targets=targets,
+        recent_runs=recent,
+        low_memory=low_memory(),
+        embed=_backup_embed(),
+    )
 
 
 @bp.route("/settings/backups/new")
@@ -118,7 +125,9 @@ def backups_new():
     """Step 1 — pick a backend kind. Creates a stub BackupTarget so the
     wizard has somewhere to write each step's data; the stub is left
     disabled until the wizard completes."""
-    return render_template("backups_wizard_step1.html", kinds=BACKUP_KINDS, embed=_backup_embed())
+    return render_template(
+        "backups_wizard_step1.html", kinds=BACKUP_KINDS, low_memory=low_memory(), embed=_backup_embed()
+    )
 
 
 @bp.route("/settings/backups/new", methods=["POST"])

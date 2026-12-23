@@ -1,0 +1,14 @@
+{# Shown while metrics.low_memory() finds a server that a large backup could
+   run out of memory; gone once swap is added or the server is upgraded. #}
+{% if low_memory %}
+<div class="zg-callout zg-callout-warn" role="note">
+  {{ icon('alert-triangle') }}
+  <div>
+    <strong>This server may be too small for large backups.</strong>
+    It has {{ low_memory.ram_gb }}&nbsp;GB of memory and
+    {% if low_memory.swap_gb %}{{ low_memory.swap_gb }}&nbsp;GB of swap{% else %}no swap{% endif %}.
+    A large backup can use all of it, which slows the site down or stops it.
+    Set up a swap file, or upgrade the server to 2&nbsp;GB of memory or more.
+  </div>
+</div>
+{% endif %}

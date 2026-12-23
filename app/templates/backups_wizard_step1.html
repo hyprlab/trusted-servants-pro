@@ -11,6 +11,7 @@
 
   <section class="card backup-step-card">
     <div class="card-head"><h2>{{ icon('cloud-upload') }} Where should backups go?</h2></div>
+    {% include "_backups_memory_warning.html" %}
 
     <label>Target name (just for you)
       <input type="text" name="name" placeholder="e.g. Off-site FTP" required maxlength="128">

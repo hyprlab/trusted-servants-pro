@@ -21,6 +21,8 @@ body.embed .backups-wrap {
 @media (max-width: 720px) {
   body.embed .backups-wrap { padding: 1rem; }
 }
+.backups-wrap > .zg-callout,
+.backup-step-card > .zg-callout { margin-bottom: 1rem; }
 .backups-toolbar {
   display: flex;
   gap: var(--gap-sm);
