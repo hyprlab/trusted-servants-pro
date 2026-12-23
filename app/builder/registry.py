@@ -109,12 +109,30 @@ def _complete_raw(el: dict) -> dict:
     return el
 
 
+def _shared(value, parts: dict):
+    """``value`` with every part equal to one in ``parts`` replaced by it.
+
+    Elements repeat the same controls: 736,000 parts between them, of which
+    21,000 differ. Kept once each, they save every worker about 30 MB. So a
+    definition's controls must never be changed in place."""
+    if isinstance(value, dict):
+        value = {k: _shared(v, parts) for k, v in value.items()}
+        key = (dict, *((k, id(v)) for k, v in value.items()))
+    elif isinstance(value, list):
+        value = [_shared(v, parts) for v in value]
+        key = (list, *map(id, value))
+    else:
+        key = (type(value), value)
+    return parts.setdefault(key, value)
+
+
 _renderers: dict = {}
 
 
 @lru_cache(maxsize=1)
 def definitions() -> dict[str, dict]:
     out = {}
+    parts: dict = {}
     pkg = __name__.rpartition(".")[0] + ".elements"
     for info in pkgutil.iter_modules([str(ELEMENTS_DIR)]):
         if info.name.startswith("_"):
@@ -122,7 +140,8 @@ def definitions() -> dict[str, dict]:
         mod = importlib.import_module(f"{pkg}.{info.name}")
         found = getattr(mod, "ELEMENTS", None) or [mod.ELEMENT]
         for el in found:
-            out[el["type"]] = _complete(el)
+            defn = out[el["type"]] = _complete(el)
+            defn["tabs"] = _shared(defn["tabs"], parts)
         # An element the server renders itself (it reads the database) gives
         # RENDER(node, p, doc_id, ctx) -> Markup, or RENDERERS {type: fn}.
         if getattr(mod, "RENDER", None):
