@@ -5,6 +5,7 @@
 import os
 
 from .common import BackendError, RemoteFile
+from .multipart import MultipartFile
 
 # ─────────────────────────────────────────────────────────────────────
 # TS Pro Backup (off-site, end-to-end encrypted HTTP destination)
@@ -182,16 +183,22 @@ class TSProBackupBackend:
                 except OSError:
                     pass
 
+    def _post_part(self, path, fields, name, filename, fh, start, length):
+        """POST ``fields`` and one stretch of an open file, streamed from
+        disk so that memory use doesn't depend on its size."""
+        body = MultipartFile(fields, name, filename, fh, start, length)
+        return self._sess.post(
+            self._url(path),
+            headers={**self._headers(), "Content-Type": body.content_type},
+            data=body,
+            timeout=None,  # large archives; no read timeout
+        )
+
     def _put_single(self, enc_path, upload_name):
         try:
             with open(enc_path, "rb") as fh:
-                r = self._sess.post(
-                    self._url("/backups"),
-                    headers=self._headers(),
-                    data={"scope": self.scope},
-                    files={"file": (upload_name, fh, "application/octet-stream")},
-                    timeout=None,  # large archives; no read timeout
-                )
+                size = os.path.getsize(enc_path)
+                r = self._post_part("/backups", {"scope": self.scope}, "file", upload_name, fh, 0, size)
         except Exception as e:  # noqa: BLE001
             raise BackendError(f"TS Pro Backup upload failed: {e}") from e
         self._check(r, "upload")
@@ -209,15 +216,15 @@ class TSProBackupBackend:
         try:
             with open(enc_path, "rb") as fh:
                 for index in range(n):
-                    blob = fh.read(chunk_bytes)
-                    if not blob:
-                        break
-                    r = self._sess.post(
-                        self._url("/backups/chunk"),
-                        headers=self._headers(),
-                        data={"upload_id": upload_id, "chunk_index": index, "total_chunks": n},
-                        files={"chunk": (f"{index:08d}.bin", blob, "application/octet-stream")},
-                        timeout=None,
+                    start = index * chunk_bytes
+                    r = self._post_part(
+                        "/backups/chunk",
+                        {"upload_id": upload_id, "chunk_index": str(index), "total_chunks": str(n)},
+                        "chunk",
+                        f"{index:08d}.bin",
+                        fh,
+                        start,
+                        min(chunk_bytes, total - start),
                     )
                     self._check(r, f"chunk {index + 1}/{n}")
             r = self._sess.post(
@@ -258,16 +265,19 @@ class TSProBackupBackend:
         out.sort(key=lambda rf: rf.name, reverse=True)
         return out
 
+    def _backup_id(self, remote_name):
+        if remote_name not in self._ids:
+            # Refresh the map once, for a call without a list() before it.
+            self.list()
+        bid = self._ids.get(remote_name)
+        if bid is None:
+            raise BackendError(f"TS Pro Backup: no stored backup named {remote_name!r}")
+        return bid
+
     def delete(self, remote_name):
         import requests
 
-        bid = self._ids.get(remote_name)
-        if bid is None:
-            # Refresh the map once in case delete was called without a prior list.
-            self.list()
-            bid = self._ids.get(remote_name)
-        if bid is None:
-            raise BackendError(f"TS Pro Backup: no stored backup named {remote_name!r}")
+        bid = self._backup_id(remote_name)
         try:
             r = self._sess.delete(self._url(f"/backups/{bid}"), headers=self._headers(), timeout=self.timeout)
         except requests.RequestException as e:
@@ -279,12 +289,7 @@ class TSProBackupBackend:
         decrypts it with the operator's private key."""
         import requests
 
-        bid = self._ids.get(remote_name)
-        if bid is None:
-            self.list()
-            bid = self._ids.get(remote_name)
-        if bid is None:
-            raise BackendError(f"TS Pro Backup: no stored backup named {remote_name!r}")
+        bid = self._backup_id(remote_name)
         try:
             with self._sess.get(
                 self._url(f"/backups/{bid}/download"), headers=self._headers(), stream=True, timeout=None

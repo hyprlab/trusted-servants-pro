@@ -6,6 +6,23 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [5.3.1] — 2026-12-23
+
+### Fixed
+
+- Each worker uses about 30 MB less memory once it has drawn a page. The builder's elements repeat the same controls, and `definitions()` in `app/builder/registry.py` now keeps one copy of each equal part (`_shared`) in place of 736,000 parts of which 21,000 differ. The definitions sent to the builder are unchanged.
+
+## [5.3.0] — 2026-12-23
+
+### Added
+
+- The backups page and the first step of the backup setup warn when the server has less than 1.5 GB of memory and swap together, and recommend a swap file or 2 GB of memory (`low_memory` in `app/metrics.py`). The installation guide shows how to add a swap file.
+
+### Fixed
+
+- Uploads to TS Pro Backup are read from disk as they are sent (`app/backup_backends/multipart.py`). A 90 MB part used to be held in memory three times over, which could get the worker killed on a 1 GB server. A 350 MB archive now adds about 10 MB instead of 276 MB.
+- A scheduled backup whose process was killed no longer starts again at once, over and over. It gives up its slot when it starts, gets one retry after 10 minutes, and after a second interruption in a row waits for its schedule.
+
 ## [5.2.1] — 2026-12-20
 
 ### Changed

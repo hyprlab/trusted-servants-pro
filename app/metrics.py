@@ -6,6 +6,9 @@ import time
 
 import psutil
 
+_GIB = 1024**3
+_LOW_MEMORY_GB = 1.5  # RAM and swap together
+
 _HOST_PROC = os.environ.get("TSP_HOST_PROC")
 _HOST_ETC = os.environ.get("TSP_HOST_ETC")
 _HOST_MODE = bool(_HOST_PROC and os.path.isdir(_HOST_PROC))
@@ -105,6 +108,18 @@ def snapshot(disk_path=None):
         "uptime_seconds": int(time.time() - psutil.boot_time()),
         **_disk(disk_path),
     }
+
+
+def low_memory():
+    """RAM and swap in GB when a large backup could use them up, else None.
+
+    The line is between a 1 GB server, which a backup has frozen, and either
+    a 2 GB one (it reports about 1.9) or 1 GB with a swap file."""
+    ram = psutil.virtual_memory().total / _GIB
+    swap = psutil.swap_memory().total / _GIB
+    if ram + swap >= _LOW_MEMORY_GB:
+        return None
+    return {"ram_gb": round(ram, 1), "swap_gb": round(swap, 1)}
 
 
 def prime():

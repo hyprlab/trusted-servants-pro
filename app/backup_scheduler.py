@@ -28,6 +28,7 @@ of run_target. The scheduler itself logs and continues — one busted
 target can't stop the others.
 """
 
+import contextlib
 import errno
 import logging
 import os
@@ -42,10 +43,12 @@ logger = logging.getLogger(__name__)
 # expressions; shorter would burn CPU for no benefit.
 TICK_SECONDS = 60
 
-# Re-entrant attempt cooldown after a failed run — don't retry the same
-# target immediately, give a 10-minute window for transient network /
-# remote-auth issues to clear.
+# Shortest wait before a target whose run failed or was cut short is tried
+# again, for whatever stopped it to clear.
 RETRY_COOLDOWN_SECONDS = 10 * 60
+
+# Stored on a run whose process died; two in a row stop the retries.
+INTERRUPTED = "Interrupted — the server restarted while this backup was in progress."
 
 
 def _lock_path(app):
@@ -153,12 +156,122 @@ def _send_failure_email(app, target, error):
         logger.exception("failure-email path errored")
 
 
+def _start_run(target, triggered_by):
+    """Record a run as started, and commit it.
+
+    A scheduled run gives up its slot here, before the work. A worker killed
+    partway (out of memory, a redeploy) records nothing more, and a target
+    still due would be started again by the next worker at once, and be
+    killed again, for as long as the cause lasts."""
+    from .models import BackupRun, db
+
+    run = BackupRun(
+        target_id=target.id,
+        started_at=datetime.utcnow(),
+        status="running",
+        triggered_by=triggered_by,
+    )
+    db.session.add(run)
+    target.last_status = "running"
+    if triggered_by == "schedule":
+        target.next_run_at = compute_next_run(target.schedule_cron)
+    db.session.commit()
+    return run
+
+
+def _upload(target, local_path, remote_name):
+    from .backup_backends import BackendError, make_backend
+
+    backend = make_backend(target)
+    backend.open()
+    try:
+        backend.put(local_path, remote_name)
+        # Prune remote retention only after a successful put so
+        # a botched upload can't take out the prior good copy.
+        remotes = backend.list()
+        for rf in remotes[target.retain_count :] if target.retain_count else []:
+            try:
+                backend.delete(rf.name)
+            except BackendError as e:
+                logger.warning("prune failed for %s: %s", rf.name, e)
+    finally:
+        backend.close()
+
+
+def _build_and_upload(app, target):
+    """Build the archive, encrypt it if the target asks, upload it and
+    remove the local copies. Returns ``(archive name, bytes uploaded)``."""
+    from .backup import build_export_archive, encrypt_archive_file
+    from .crypto import decrypt
+
+    local = []
+    try:
+        path, archive_name, _size = build_export_archive(app)
+        local.append(path)
+        # TS Pro Backup encrypts to the site's public key inside the
+        # backend's put(), so never apply the passphrase layer on top of
+        # it — that would double-wrap and the server expects the
+        # public-key (TSPEPK02) envelope as the outermost layer.
+        if target.encrypt_archive and target.archive_passphrase_enc and target.kind != "tspro_backup":
+            passphrase = decrypt(target.archive_passphrase_enc)
+            if not passphrase:
+                raise RuntimeError("archive encryption configured but passphrase is unreadable")
+            path = encrypt_archive_file(path, passphrase)
+            local.append(path)
+            archive_name = archive_name + ".enc"
+        _upload(target, path, archive_name)
+        return archive_name, os.path.getsize(path)
+    finally:
+        for p in local:
+            with contextlib.suppress(OSError):
+                os.unlink(p)
+
+
+def _finish_ok(run, target, archive_name, size):
+    from .models import db
+
+    run.status = "ok"
+    run.archive_name = archive_name
+    run.bytes_uploaded = size
+    run.finished_at = datetime.utcnow()
+    target.last_status = "ok"
+    target.last_error = None
+    target.last_run_at = run.finished_at
+    target.next_run_at = compute_next_run(target.schedule_cron, run.finished_at)
+    db.session.commit()
+    logger.info("backup target %d (%s) ok: %s (%d bytes)", target.id, target.name, archive_name, size)
+
+
+def _finish_failed(run_id, target_id, triggered_by, error):
+    """Write the failure in a clean session. Returns ``(run, target)``."""
+    from .models import BackupRun, BackupTarget, db
+
+    db.session.rollback()
+    target = db.session.get(BackupTarget, target_id)
+    run = db.session.get(BackupRun, run_id)
+    if run is None:
+        run = BackupRun(target_id=target_id, started_at=datetime.utcnow(), triggered_by=triggered_by)
+        db.session.add(run)
+    run.status = "failed"
+    run.error_message = str(error)
+    run.finished_at = datetime.utcnow()
+    target.last_status = "failed"
+    target.last_error = str(error)
+    target.last_run_at = run.finished_at
+    # Push next attempt out so we don't tight-loop on a broken target.
+    target.next_run_at = max(
+        compute_next_run(target.schedule_cron),
+        datetime.utcnow() + timedelta(seconds=RETRY_COOLDOWN_SECONDS),
+    )
+    db.session.commit()
+    logger.error("backup target %d (%s) failed: %s", target.id, target.name, error)
+    return run, target
+
+
 def run_target(app, target_id, triggered_by="schedule"):
     """Execute one backup. Returns the BackupRun row (committed)."""
-    from .backup import build_export_archive, encrypt_archive_file, sweep_orphan_temp_files
-    from .backup_backends import BackendError, make_backend
-    from .crypto import decrypt
-    from .models import BackupRun, BackupTarget, db
+    from .backup import sweep_orphan_temp_files
+    from .models import BackupTarget, db
 
     with app.app_context():
         target = db.session.get(BackupTarget, target_id)
@@ -173,107 +286,15 @@ def run_target(app, target_id, triggered_by="schedule"):
         except Exception:  # noqa: BLE001 — cleanup must never block a backup
             logger.exception("run_target: orphan sweep failed (continuing)")
 
-        run = BackupRun(
-            target_id=target.id,
-            started_at=datetime.utcnow(),
-            status="running",
-            triggered_by=triggered_by,
-        )
-        db.session.add(run)
         previous_status = target.last_status
-        target.last_status = "running"
-        db.session.commit()
-
-        archive_path = None
-        encrypted_path = None
+        run = _start_run(target, triggered_by)
+        run_id = run.id
         try:
-            archive_path, archive_name, _size = build_export_archive(app)
-
-            upload_path = archive_path
-            # TS Pro Backup encrypts to the site's public key inside the
-            # backend's put(), so never apply the passphrase layer on top of
-            # it — that would double-wrap and the server expects the
-            # public-key (TSPEPK02) envelope as the outermost layer.
-            if target.encrypt_archive and target.archive_passphrase_enc and target.kind != "tspro_backup":
-                passphrase = decrypt(target.archive_passphrase_enc)
-                if not passphrase:
-                    raise RuntimeError("archive encryption configured but passphrase is unreadable")
-                encrypted_path = encrypt_archive_file(archive_path, passphrase)
-                upload_path = encrypted_path
-                archive_name = archive_name + ".enc"
-
-            backend = make_backend(target)
-            backend.open()
-            try:
-                backend.put(upload_path, archive_name)
-                # Prune remote retention only after a successful put so
-                # a botched upload can't take out the prior good copy.
-                remotes = backend.list()
-                if target.retain_count and len(remotes) > target.retain_count:
-                    for rf in remotes[target.retain_count :]:
-                        try:
-                            backend.delete(rf.name)
-                        except BackendError as e:
-                            logger.warning("prune failed for %s: %s", rf.name, e)
-            finally:
-                backend.close()
-
-            run.status = "ok"
-            run.archive_name = archive_name
-            run.bytes_uploaded = os.path.getsize(upload_path)
-            run.finished_at = datetime.utcnow()
-            target.last_status = "ok"
-            target.last_error = None
-            target.last_run_at = run.finished_at
-            target.next_run_at = compute_next_run(target.schedule_cron, run.finished_at)
-            db.session.commit()
-            logger.info(
-                "backup target %d (%s) ok: %s (%d bytes)",
-                target.id,
-                target.name,
-                archive_name,
-                run.bytes_uploaded or 0,
-            )
+            _finish_ok(run, target, *_build_and_upload(app, target))
         except Exception as e:  # noqa: BLE001
-            db.session.rollback()
-            # Re-fetch target after the rollback so we can write the
-            # failure row in a clean session state.
-            target = db.session.get(BackupTarget, target_id)
-            run = db.session.get(BackupRun, run.id) if run.id else None
-            if run is None:
-                run = BackupRun(
-                    target_id=target.id,
-                    started_at=datetime.utcnow(),
-                    status="failed",
-                    triggered_by=triggered_by,
-                    error_message=str(e),
-                    finished_at=datetime.utcnow(),
-                )
-                db.session.add(run)
-            else:
-                run.status = "failed"
-                run.error_message = str(e)
-                run.finished_at = datetime.utcnow()
-            target.last_status = "failed"
-            target.last_error = str(e)
-            target.last_run_at = run.finished_at
-            # Push next attempt out so we don't tight-loop on a broken
-            # target; the scheduled cron still wins if it fires sooner.
-            target.next_run_at = max(
-                compute_next_run(target.schedule_cron),
-                datetime.utcnow() + timedelta(seconds=RETRY_COOLDOWN_SECONDS),
-            )
-            db.session.commit()
-            logger.error("backup target %d (%s) failed: %s", target.id, target.name, e)
+            run, target = _finish_failed(run_id, target_id, triggered_by, e)
             if previous_status == "ok":
                 _send_failure_email(app, target, e)
-        finally:
-            for p in (archive_path, encrypted_path):
-                if p and os.path.exists(p):
-                    try:
-                        os.unlink(p)
-                    except OSError:
-                        pass
 
         # Detach the row with its columns loaded before this app context
         # (and its session) tears down on ``with`` exit. Otherwise the
@@ -282,13 +303,34 @@ def run_target(app, target_id, triggered_by="schedule"):
         # expired by commit, raising DetachedInstanceError → a 500 that
         # masks the real outcome. refresh() repopulates, expunge() keeps
         # those values readable after detach.
-        if run is not None:
-            try:
-                db.session.refresh(run)
-            except Exception:  # noqa: BLE001 — never let cleanup mask the result
-                pass
-            db.session.expunge(run)
+        try:
+            db.session.refresh(run)
+        except Exception:  # noqa: BLE001 — never let cleanup mask the result
+            pass
+        db.session.expunge(run)
         return run
+
+
+def _retry_interrupted(run, now):
+    """Give a scheduled run that was cut short one more try, after the
+    cooldown. If the run before it was cut short too, the cause is not a
+    passing one: leave the target to its schedule."""
+    from .models import BackupRun
+
+    target = run.target
+    if run.triggered_by != "schedule" or target is None or not target.enabled:
+        return
+    before = (
+        BackupRun.query.filter(BackupRun.target_id == run.target_id, BackupRun.id < run.id)
+        .order_by(BackupRun.id.desc())
+        .first()
+    )
+    if before is not None and before.error_message == INTERRUPTED:
+        logger.warning("backup target %d interrupted twice in a row; waiting for its schedule", target.id)
+        # Already so, unless an older version started the run and left it due.
+        target.next_run_at = compute_next_run(target.schedule_cron, now)
+        return
+    target.next_run_at = now + timedelta(seconds=RETRY_COOLDOWN_SECONDS)
 
 
 def _reconcile_orphaned_runs(app):
@@ -302,19 +344,21 @@ def _reconcile_orphaned_runs(app):
     stay 'running' indefinitely and the pill reads "Running…" forever.
 
     Nothing survives a process restart, so any 'running' row we see at boot
-    is necessarily dead. Mark those runs failed-interrupted and resync each
-    affected target's status mirror to its most recent resolved run.
+    is necessarily dead. Mark those runs failed-interrupted, plan the retry
+    (``_retry_interrupted``) and resync each affected target's status mirror
+    to its most recent resolved run.
     """
     from .models import BackupRun, BackupTarget, db
 
     with app.app_context():
         now = datetime.utcnow()
-        orphans = BackupRun.query.filter_by(status="running").all()
+        orphans = BackupRun.query.filter_by(status="running").order_by(BackupRun.id).all()
         for r in orphans:
             r.status = "failed"
             r.finished_at = r.finished_at or now
             if not r.error_message:
-                r.error_message = "Interrupted — the server restarted while this backup was in progress."
+                r.error_message = INTERRUPTED
+            _retry_interrupted(r, now)
         stuck_targets = BackupTarget.query.filter_by(last_status="running").all()
         for t in stuck_targets:
             last_done = (
