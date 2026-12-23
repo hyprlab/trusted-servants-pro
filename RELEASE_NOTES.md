@@ -9,6 +9,15 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- a warning on the backups page when the server has too little memory for large backups
+
+Fixes:
+
+- backups to TS Pro Backup using up the memory of a small server
+- a backup that was cut short starting again at once over and over: it now gets one more try after 10 minutes then waits for its schedule
+
 ## 5.2.1 — 2026-12-20 (latest)
 
 Changes:

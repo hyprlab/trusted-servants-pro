@@ -8,6 +8,18 @@ The one-command installer for Ubuntu 26.04, upgrades, disk usage and uninstallin
 
 Spin up an Ubuntu 26.04 LTS instance on whatever provider you like (DigitalOcean, Hetzner, AWS Lightsail, bare metal, etc.). You'll need root or sudo access. TS Pro is happy on 1 vCPU / 1 GB RAM for small groups.
 
+A large off-site backup can use up the memory of a 1 GB server, which slows the site down or stops it. Choose 2 GB if you plan to use off-site backups with many uploads, or add a swap file:
+
+```bash
+sudo fallocate -l 2G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+```
+
+The backups page shows a warning while the server has less than 1.5 GB of memory and swap together.
+
 ## 2. Point DNS at the server (required for Let's Encrypt)
 
 If you want a real TLS certificate, the domain's DNS **must resolve to this server's public IP before you run the installer**. Let's Encrypt performs an HTTP-01 challenge on port 80 during issuance. If the hostname resolves anywhere else, the challenge fails and TS Pro is left unreachable over HTTPS.
