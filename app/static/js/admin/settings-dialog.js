@@ -208,6 +208,18 @@
       };
     })();
 
+    // The two websites (Fellowship, Marathon) turn each other off. Once one
+    // is saved as on, its row takes the access picker they share and the
+    // other's switch goes off. Returns whether the other one was on.
+    function websiteTurnedOn(f) {
+      const mine = f.querySelector("[data-site-switch]:checked");
+      if (!mine) return false;
+      f.before(settingsModal.querySelector('.module-role-form [value="frontend_module"]').form);
+      const other = Array.from(settingsModal.querySelectorAll("[data-site-switch]:checked")).find(x => x !== mine);
+      if (other) other.checked = false;
+      return !!other;
+    }
+
     settingsModal.querySelectorAll("form").forEach(f => {
       if (f.closest(".settings-frame")) return;
       if (f.dataset.noAjax === "1") return;
@@ -239,7 +251,8 @@
             }
           }
           const data = await submitSettingsForm(f);
-          // A module turned off: its pages are gone, so the page behind
+          // A module turned off (or one website switched for the other):
+          // its pages are gone, so the page behind
           // Settings becomes the Dashboard, which is always on (fetched
           // afresh if it is already there, so its widgets follow).
           // Settings stays open.
@@ -249,7 +262,7 @@
           // status is 200 — matches the pattern used by email-test,
           // where an SMTP failure isn't an HTTP failure.
           const moduleOff = f.matches(".special-page-toggle-form") &&
-            !f.querySelector('input[type="checkbox"]:checked');
+            (websiteTurnedOn(f) || !f.querySelector('input[type="checkbox"]:checked'));
           if (moduleOff || (data && data.pageGone)) {
             showSettingsToast("Saved");
             swapPage("/tspro/").catch(() => { window.location.href = "/tspro/"; });
@@ -304,12 +317,6 @@
     settingsModal.addEventListener("settings:saved", e => {
       const f = e.target;
       if (!f || !(f instanceof HTMLFormElement)) return;
-      // Turning on one of the two websites turns the other off and changes
-      // the admin around it, so go to the overview of the new one.
-      if (f.dataset.goWhenOn && f.querySelector("input:checked")) {
-        window.location.href = f.dataset.goWhenOn;
-        return;
-      }
       if (f.dataset.refreshSidebar !== "1") return;
       if (_sidebarRefreshing) return;
       _sidebarRefreshing = true;

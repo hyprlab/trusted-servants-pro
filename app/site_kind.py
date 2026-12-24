@@ -17,12 +17,25 @@ def overview_endpoint(site):
     return "main.marathon_dashboard" if site and site.is_marathon else "main.frontend_dashboard"
 
 
+def is_live(site, kind):
+    """Whether ``kind`` is live, or would be once it is turned on."""
+    if not site or site.site_kind == kind:
+        return bool(site and site.frontend_enabled)
+    return bool(_remembered(site)[1].get(kind))
+
+
+def _remembered(site):
+    """The Marathon website's settings, and in them which site was live."""
+    settings = load_settings(site.marathon_settings_json)
+    live = settings.get("live")
+    return settings, live if isinstance(live, dict) else {}
+
+
 def turn_on(site, kind):
     """Make ``kind`` the website that is on. The one turned off keeps its
     pages, settings and whether it was live, and gets them back when it is
     turned on again; one never used before starts off the air."""
-    settings = load_settings(site.marathon_settings_json)
-    live = settings.get("live") if isinstance(settings.get("live"), dict) else {}
+    settings, live = _remembered(site)
     if site.site_kind != kind:
         live[site.site_kind] = bool(site.frontend_enabled)
         site.site_kind = kind

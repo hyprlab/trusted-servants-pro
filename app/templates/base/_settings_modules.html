@@ -163,23 +163,22 @@
           </li>
           {# The two websites share one switch in the database (SiteSetting.site_kind),
              so turning one on always turns the other off. #}
-          {% for kind, name, overview, about in [
-            ('fellowship', 'Fellowship website', 'main.frontend_dashboard', 'The public website of one fellowship: its meetings, events, stories, library and pages.'),
-            ('marathon', 'Marathon website', 'main.marathon_dashboard', 'A public website that lists marathon meetings from many fellowships, with search, a calendar and a page for each marathon. Fellowships sign up, you approve them, and they post their own marathons without using TS Pro admin.'),
+          {% for kind, name, about in [
+            ('fellowship', 'Fellowship website', 'The public website of one fellowship: its meetings, events, stories, library and pages.'),
+            ('marathon', 'Marathon website', 'A public website that lists marathon meetings from many fellowships, with search, a calendar and a page for each marathon. Fellowships sign up, you approve them, and they post their own marathons without using TS Pro admin.'),
           ] %}
           {% set _on = site and site.frontend_module_enabled and site.site_kind == kind %}
-          {% set _other_live = site and site.frontend_module_enabled and site.site_kind != kind and site.frontend_enabled %}
           <li class="special-page-row">
             <div class="special-page-info">
               <div class="u-name">{{ name }} {% call chip(name) %}{{ about }} Only one website can be on at a time. The one you turn off keeps its pages and settings, and gets them back when you turn it on again.{% endcall %}</div>
             </div>
-            {% if _on %}{{ module_role_picker('frontend_module', site.frontend_module_required_role) }}{% endif %}
-            <form method="post" action="{{ url_for('main.frontend_module_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1" data-go-when-on="{{ url_for(overview) }}">
+            {% if site and site.site_kind == kind %}{{ module_role_picker('frontend_module', site.frontend_module_required_role) }}{% endif %}
+            <form method="post" action="{{ url_for('main.frontend_module_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <input type="hidden" name="kind" value="{{ kind }}">
-              <label class="mode-toggle" title="{{ 'Turn off' if _on else 'Turn on' }} the {{ name }}">
-                <input type="checkbox" name="frontend_module_enabled" value="1" id="{{ kind }}-switch" data-site-switch
-                       onchange="{% if _other_live %}if (this.checked && document.querySelector('[data-site-switch]:not(#{{ kind }}-switch)').checked && !confirm('Your live website goes off the air when you turn this one on. Its pages and settings are kept.')) { this.checked = false; return; } {% endif %}this.form.submit()"
+              <label class="mode-toggle" title="Enable {{ name }}">
+                <input type="checkbox" name="frontend_module_enabled" value="1" id="{{ kind }}-switch" data-site-switch{% if website_live(site, kind) %} data-live{% endif %}
+                       onchange="if (this.checked && document.querySelector('[data-site-switch][data-live]:checked:not(#{{ kind }}-switch)') && !confirm('Your live website goes off the air when you turn this one on. Its pages and settings are kept.')) { this.checked = false; return; } this.form.submit()"
                        {% if _on %}checked{% endif %}>
                 <span class="mode-track"><span class="mode-thumb"></span></span>
               </label>
