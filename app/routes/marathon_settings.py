@@ -1,0 +1,117 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The Marathon website's Design & branding and Menu & footer screens."""
+
+from flask import flash, g, redirect, render_template, request, url_for
+
+from ..fonts import all_fonts
+from ..marathons import artwork
+from ..marathons import settings as marathon_settings
+from ..marathons.context import art_url
+from ..marathons.times import is_zone, zone_choices
+from ..models import Page, db
+from .core import _get_site_setting, admin_required, bp
+
+# The fonts whose files the Marathon website loads (marathons/base.html).
+FONTS = ("bricolage", "figtree", "mono")
+TEXT = {"name": 120, "tagline": 300}
+FOOTER_TEXT = {"footer_text": 400, "contact_email": 254, "notify": 254, "signup_intro": 600}
+
+
+def _fonts():
+    return [f for f in all_fonts() if f["key"] in FONTS or f["key"].startswith("custom:")]
+
+
+@bp.route("/marathons/design")
+@admin_required
+def marathon_design():
+    s = _get_site_setting()
+    return render_template(
+        "marathon_admin/design.html", site=s, mx=marathon_settings.get(s), fonts=_fonts(), mx_art=art_url
+    )
+
+
+def _pictures(now):
+    """The logo and share picture from the form, and the files they replace.
+    A live preview writes no files, so it keeps the saved ones."""
+    changed, old = {}, []
+    if getattr(g, "staged_preview", False):
+        return changed, old
+    for name, side in (("logo", 1000), ("share_image", 1600)):
+        upload = request.files.get(name)
+        if upload and upload.filename:
+            changed[name] = artwork.store(upload, max_side=side)
+        elif request.form.get(f"remove_{name}") == "1":
+            changed[name] = ""
+        if name in changed and now[name]:
+            old.append(now[name])
+    return changed, old
+
+
+@bp.route("/marathons/design/save", methods=["POST"])
+@admin_required
+def marathon_design_save():
+    s, form = _get_site_setting(), request.form
+    now = marathon_settings.get(s)
+    values = {k: form.get(k, "").strip()[:size] for k, size in TEXT.items() if k in form}
+    values["name"] = values.get("name") or marathon_settings.DEFAULTS["name"]
+    for key in ("brand", "accent"):
+        if marathon_settings.HEX_RE.match(form.get(key, "")):
+            values[key] = form[key].lower()
+    keys = {f["key"] for f in _fonts()}
+    values.update({k: form[k] for k in ("heading_font", "body_font") if form.get(k) in keys})
+    if form.get("mode") in marathon_settings.MODES:
+        values["mode"] = form["mode"]
+    if form.get("logo_height", "").isdigit():
+        values["logo_height"] = max(16, min(64, int(form["logo_height"])))
+    try:
+        pictures, old = _pictures(now)
+    except artwork.ArtworkError as e:
+        flash(str(e), "danger")
+        return redirect(url_for("main.marathon_design"))
+    marathon_settings.save(s, {**values, **pictures})
+    db.session.commit()
+    for stored in old:
+        artwork.discard(stored)
+    flash("Design saved", "success")
+    return redirect(url_for("main.marathon_design"))
+
+
+@bp.route("/marathons/menu")
+@admin_required
+def marathon_menu():
+    s = _get_site_setting()
+    zone = marathon_settings.get(s)["timezone"]
+    common, rest = zone_choices(zone)
+    built_in = [("Marathons", "/marathons"), ("Calendar", "/calendar"), ("Fellowships", "/fellowships")]
+    pages = [
+        (p.title, f"/{p.slug}") for p in Page.for_site(s).filter_by(is_published=True).order_by(Page.title)
+    ]
+    return render_template(
+        "marathon_admin/menu.html",
+        site=s,
+        mx=marathon_settings.get(s),
+        addresses=built_in + pages,
+        zones=common,
+        more_zones=rest,
+    )
+
+
+def _links(form, name):
+    """The rows of a link list, the empty ones dropped."""
+    rows = zip(form.getlist(f"{name}_label"), form.getlist(f"{name}_url"), strict=False)
+    out = [{"label": label.strip()[:60], "url": url.strip()[:500]} for label, url in rows]
+    return [r for r in out if r["label"] and r["url"]][:12]
+
+
+@bp.route("/marathons/menu/save", methods=["POST"])
+@admin_required
+def marathon_menu_save():
+    s, form = _get_site_setting(), request.form
+    values = {k: form.get(k, "").replace("\r\n", "\n").strip()[:size] for k, size in FOOTER_TEXT.items()}
+    values["menu"], values["footer_links"] = _links(form, "menu"), _links(form, "footer")
+    values["signup_open"] = form.get("signup_open") == "1"
+    values["timezone"] = form.get("timezone") if is_zone(form.get("timezone", "")) else ""
+    marathon_settings.save(s, values)
+    db.session.commit()
+    flash("Menu and footer saved", "success")
+    return redirect(url_for("main.marathon_menu"))

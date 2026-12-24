@@ -483,10 +483,10 @@
   .form .row { grid-template-columns: 1fr; }
 }
 
-/* Web Frontend admin auto-hide. Applies the same sidebar treatment the
+/* Website admin auto-hide. Applies the same sidebar treatment the
    <900px breakpoint already uses (hamburger toggle + slide-in sidebar)
    at every viewport width when the user is inside /frontend/… AND has
-   the User.fe_admin_autohide_sidebar pref on. The Web Frontend has its
+   the User.fe_admin_autohide_sidebar pref on. The website has its
    own .fe-admin-subnav so the outer sidebar otherwise competes for
    width with the editing canvas on laptops. Mirrors the @media block
    above; the existing menu-toggle JS handler already drives .sidebar

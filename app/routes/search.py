@@ -19,6 +19,7 @@ from ..models import (
     User,
 )
 from .core import _get_site_setting, bp
+from .search_website import website_section
 
 # Friendly labels for the most common navigation endpoints so the
 # live "currently online" widget can show readable destinations
@@ -56,7 +57,7 @@ _ENDPOINT_LABELS = {
     "main.watchtower_deletes": "Watchtower · Deletes",
     "main.watchtower_requests": "Watchtower · Requests",
     "main.watchtower_not_found": "Watchtower · 404s",
-    "main.frontend_dashboard": "Web Frontend",
+    "main.frontend_dashboard": "Website",
     "auth.users": "Settings → Users",
 }
 
@@ -65,7 +66,7 @@ def _endpoint_label(endpoint, path):
     if endpoint and endpoint in _ENDPOINT_LABELS:
         return _ENDPOINT_LABELS[endpoint]
     if endpoint and endpoint.startswith("main.frontend_"):
-        return "Web Frontend"
+        return "Website"
     if not path:
         return "—"
     # Strip the /tspro prefix and trim trailing slashes for a tidier
@@ -483,7 +484,8 @@ def _search_sections(tokens, per_section):
     # --- Frontend pages (page builder) — frontend editors only -------------
     if current_user.can_edit_frontend():
         pages = (
-            Page.query.filter(_match([Page.title, Page.slug]))
+            Page.for_site(_get_site_setting())
+            .filter(_match([Page.title, Page.slug]))
             .order_by(Page.updated_at.desc())
             .limit(PER_SECTION)
             .all()
@@ -514,22 +516,14 @@ def _search_sections(tokens, per_section):
                 }
             )
 
-    # === Navigation: jump straight to a settings tab or a Web Frontend
-    # section. Role-gated so a non-admin never sees an admin-only
+    # === Navigation: jump straight to a settings tab or a website
+    # screen. Role-gated so a non-admin never sees an admin-only
     # destination. These trail the content sections so search stays
     # content-first; they turn the modal into a lightweight command
     # palette ("settings data", "branding", …). ----------------------------
-    from werkzeug.routing import BuildError as _BuildError
-
     def _nav_match(*texts):
         hay = " ".join(t for t in texts if t).lower()
         return all(tok.lower() in hay for tok in tokens)
-
-    def _safe_url(endpoint, **kw):
-        try:
-            return url_for(endpoint, **kw)
-        except _BuildError:
-            return None
 
     _is_admin = current_user.is_admin()
 
@@ -580,56 +574,9 @@ def _search_sections(tokens, per_section):
             }
         )
 
-    # Web Frontend module sections — frontend editors only.
-    if current_user.can_edit_frontend():
-        _fe_sections = [
-            ("main.frontend_dashboard", "Overview", "web frontend dashboard status staging sync pull push"),
-            ("main.frontend_branding", "Branding", "logo brand name seo favicon og meta search sharing"),
-            ("main.frontend_fonts_icons", "Font & icon library", "custom fonts icons typography upload"),
-            ("main.frontend_design", "Design", "theme colors design palette fonts width header footer"),
-            ("main.frontend_caching", "Caching", "cache performance speed"),
-            (
-                "main.frontend_cookie_compliance",
-                "Privacy & cookies",
-                "cookie banner consent gdpr privacy policy",
-            ),
-            (
-                "main.frontend_header",
-                "Header",
-                "header editor utility bar alert top menu nav mega menu links navigation",
-            ),
-            ("main.frontend_footer", "Footer", "footer editor bottom"),
-            ("main.frontend_templates", "Page templates", "page templates layouts"),
-            ("main.frontend_forms", "Forms", "submission contact forms public"),
-            ("main.frontend_redirects", "Redirects", "url redirects 301 moved"),
-            ("main.frontend_pages", "Pages", "page builder pages list"),
-            ("main.frontend_popups", "Popups", "popups modals"),
-            ("main.frontend_404", "404 page", "404 not found missing page"),
-        ]
-        fe_items = []
-        for endpoint, label, kw in _fe_sections:
-            if not _nav_match("web frontend", label, kw):
-                continue
-            u = _safe_url(endpoint)
-            if u:
-                fe_items.append(
-                    {
-                        "label": "Web Frontend · " + label,
-                        "snippet": "Open Web Frontend → " + label,
-                        "url": u,
-                        "icon": "layout-grid",
-                        "_ts": 0.0,
-                    }
-                )
-        if fe_items:
-            sections.append(
-                {
-                    "type": "frontend_section",
-                    "label": "Web Frontend",
-                    "icon": "layout-grid",
-                    "items": fe_items[:PER_SECTION],
-                }
-            )
+    website = website_section(_nav_match, PER_SECTION)
+    if website:
+        sections.append(website)
 
     # Snippets are sliced from raw stored text, which for some rows
     # (meeting/library descriptions, post bodies) carries inline HTML.

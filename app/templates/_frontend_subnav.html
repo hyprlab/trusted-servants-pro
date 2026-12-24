@@ -1,6 +1,6 @@
-{# Secondary sidebar for the Web Frontend admin area. Used inside every
+{# Secondary sidebar for the website admin area. Used inside every
    /tspro/frontend/* page to give the GitHub-style grouped settings layout. #}
-<aside class="fe-subnav" aria-label="Web Frontend sections">
+<aside class="fe-subnav" aria-label="Website sections">
   <div class="fe-subnav-head">
     <div class="fe-subnav-sub">
       {% if site and site.frontend_enabled %}
@@ -12,7 +12,7 @@
     {# Folds the main app sidebar away so these pages get the whole
        window. The same per-user pref as the overview's Customize modal;
        admin/shell.js flips it in place and saves it in the background. #}
-    <label class="mode-toggle fe-subnav-wide" title="Hide the main sidebar while in Web Frontend">
+    <label class="mode-toggle fe-subnav-wide" title="Hide the main sidebar on these pages">
       <input type="checkbox" data-fe-wide="{{ url_for('main.frontend_autohide_sidebar_save') }}"
              {% if current_user.fe_admin_autohide_sidebar %}checked{% endif %}>
       <span class="mode-track"><span class="mode-thumb"></span></span>
@@ -44,7 +44,7 @@
       {% for it in items %}
       <a href="{{ it.href }}" class="fe-subnav-link{% if it.active %} active{% endif %}"
          {% if it.active %}aria-current="page"{% endif %}>
-        {{ icon(it.icon) }}<span>{{ it.label }}</span>{% if it.external %}<span class="fe-subnav-ext" title="Opens in Watchtower">{{ icon('external-link') }}</span>{% endif %}
+        {{ icon(it.icon) }}<span>{{ it.label }}</span>{% if it.key == 'accounts' %}<span class="fe-subnav-ext"><span class="nav-badge nav-badge-warn" data-live-chip="pending_marathon_accounts" title="Accounts to approve" {% if not pending_marathon_accounts_count %}hidden{% endif %}>{{ pending_marathon_accounts_count or 0 }}</span></span>{% endif %}{% if it.external %}<span class="fe-subnav-ext" title="Opens in Watchtower">{{ icon('external-link') }}</span>{% endif %}
       </a>
       {% endfor %}
       {% if group %}</div>{% endif %}

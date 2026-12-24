@@ -86,7 +86,7 @@ window.tspAdmin = {};
   const menu = document.getElementById("menu-toggle");
   const side = document.querySelector(".sidebar");
 
-  // Hide main sidebar switch in the Web Frontend subnav: hides or shows the
+  // Hide main sidebar switch in the website subnav: hides or shows the
   // main app sidebar at once, then saves the per-user pref. A failed
   // save puts the switch and the layout back.
   document.addEventListener("change", e => {
@@ -127,7 +127,7 @@ window.tspAdmin = {};
     side.querySelectorAll("nav a").forEach(a =>
       a.addEventListener("click", () => {
         // Auto-hide context (body.fe-admin-autohide): when the click
-        // is leaving the Web Frontend admin entirely (i.e. the link
+        // is leaving the website admin entirely (i.e. the link
         // does not go to another /frontend/… page), keep the sidebar
         // open through the navigation. The destination page won't
         // carry the auto-hide body class so its own sidebar will be

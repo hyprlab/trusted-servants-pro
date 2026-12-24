@@ -1,0 +1,48 @@
+{#- The filter bar of the list and the calendar: `f` (queries.Filters),
+    `action`, the lists of views.filter_lists(). It is a plain GET form and
+    plain links, so it works without scripts; site.js swaps the results in
+    place. -#}
+<form class="mx-filters" action="{{ action }}" method="get" data-mx-filters role="search">
+  {% for k, v in f.extra.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  {% for t in f.types %}<input type="hidden" name="type" value="{{ t }}">{% endfor %}
+  {% if f.group %}<input type="hidden" name="group" value="{{ f.group }}">{% endif %}
+  <div class="mx-search">
+    {{ icon('search') }}
+    <input type="search" name="q" value="{{ f.q }}" placeholder="Marathon, fellowship, city or speaker" aria-label="Search marathons">
+    <button class="mx-btn mx-btn--accent">Search</button>
+  </div>
+  <div class="mx-chips" role="group" aria-label="Fellowship type">
+    <a class="mx-chip{% if not f.types %} is-on{% endif %}" href="?{{ f.query(types=()) }}"{% if not f.types %} aria-current="true"{% endif %}>All fellowships</a>
+    {% for p in programs %}{% set n = program_counts.get(p.id, 0) %}{% if n or p.slug in f.types %}
+    <a class="mx-chip{% if p.slug in f.types %} is-on{% endif %}" style="--c: {{ p.color }}; --ci: {{ mx_ink_on(p.color) }}" title="{{ p.name }}"
+       href="?{{ f.query(type=p.slug) }}"{% if p.slug in f.types %} aria-current="true"{% endif %}>{{ p.code }}{% if n %}<small>{{ n }}</small>{% endif %}</a>
+    {% endif %}{% endfor %}
+  </div>
+  <div class="mx-filter-row">
+    <div class="mx-seg" role="group" aria-label="Online or in person">
+      {% for v, label in [('', 'All'), ('online', 'Online'), ('in_person', 'In person')] %}
+      <label><input type="radio" name="format" value="{{ v }}"{% if f.format == v %} checked{% endif %}><span>{{ label }}</span></label>
+      {% endfor %}
+    </div>
+    {% if not hide_when|default(false) %}
+    <label class="mx-select"><span class="mx-sr">When</span>
+      <select name="when">{% for v, label in when_choices %}<option value="{{ v if v != 'upcoming' else '' }}"{% if f.when == v and not (f.start or f.end) %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    {% endif %}
+    <label class="mx-select"><span class="mx-sr">Occasion</span>
+      <select name="occasion"><option value="">Any occasion</option>{% for v, label in occasions %}<option value="{{ v }}"{% if f.occasion == v %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    {% if regions %}
+    <label class="mx-select"><span class="mx-sr">Place</span>
+      <select name="region"><option value="">Any place</option>{% for v in regions %}<option{% if f.region|lower == v|lower %} selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+    {% endif %}
+    {% if languages %}
+    <label class="mx-select"><span class="mx-sr">Language</span>
+      <select name="language"><option value="">Any language</option>{% for v in languages %}<option{% if f.language|lower == v|lower %} selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+    {% endif %}
+    {% if not hide_when|default(false) %}
+    <details class="mx-dates"{% if f.start or f.end %} open{% endif %}><summary>{{ icon('calendar') }}Dates</summary>
+      <div><label>From <input type="date" name="from" value="{{ f.start or '' }}"></label><label>To <input type="date" name="to" value="{{ f.end or '' }}"></label></div></details>
+    {% endif %}
+    {% if f.count or f.q %}<a class="mx-link" href="?{{ f.extra|urlencode }}">Clear all</a>{% endif %}
+    <noscript><button class="mx-btn mx-btn--brand">Apply</button></noscript>
+  </div>
+</form>

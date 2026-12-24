@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The Web Frontend admin's section menu.
+"""The website admin's section menu, one for each website.
 
 One list drives both the desktop subnav and the phone ``<select>`` in
 ``_frontend_subnav.html``, so a new page is added here once. Each entry
@@ -99,7 +99,45 @@ _SECTIONS = [
     ),
 ]
 
-# Entries that leave the Web Frontend area get an outward arrow.
+_ROWS = {row[0]: row for _, items in _SECTIONS for row in items}
+_SHARED = ("homepage", "pages", "redirects", "caching", "cookies", "library", "metrics")
+
+# The Marathon website's menu: its own screens, and the ones both share.
+_MARATHON_SECTIONS = [
+    (
+        None,
+        [("overview", "Overview", "layout-grid", "main.marathon_dashboard", ("main.marathon_dashboard",))],
+    ),
+    (
+        "Marathons",
+        [
+            ("marathons", "Marathons", "calendar", "main.marathon_list", ("main.marathon_list",)),
+            (
+                "accounts",
+                "Accounts",
+                "users",
+                "main.marathon_accounts",
+                ("main.marathon_accounts", "main.marathon_account_view"),
+            ),
+            ("programs", "Fellowship types", "tag", "main.marathon_programs", ("main.marathon_programs",)),
+        ],
+    ),
+    (
+        "Look",
+        [
+            ("design", "Design & branding", "sliders", "main.marathon_design", ("main.marathon_design",)),
+            ("menu", "Menu & footer", "panel-top", "main.marathon_menu", ("main.marathon_menu",)),
+        ],
+    ),
+    ("Content", [_ROWS[key] for key in _SHARED[:2]]),
+    ("Site", [_ROWS[key] for key in _SHARED[2:]]),
+]
+
+# Screens that only shape the Fellowship website. While the Marathon website is
+# on they lead to its overview (routes/hooks.py).
+FELLOWSHIP_ONLY = {name for key, row in _ROWS.items() if key not in _SHARED for name in row[4]}
+
+# Entries that leave the website area get an outward arrow.
 _EXTERNAL = {"metrics"}
 
 
@@ -108,10 +146,10 @@ def fe_subnav(site):
     Each item is a dict with key, label, icon, href, active and external."""
     ep = request.endpoint or ""
     view_args = request.view_args or {}
-    hp_id = getattr(site, "homepage_page_id", None) if site else None
+    hp_id = site.current_homepage_id if site else None
     on_hp = ep == "main.frontend_page_edit" and hp_id and view_args.get("page_id") == hp_id
     out = []
-    for group, items in _SECTIONS:
+    for group, items in _MARATHON_SECTIONS if site and site.is_marathon else _SECTIONS:
         rows = []
         for key, label, ico, endpoint, active_eps in items:
             if key == "homepage":

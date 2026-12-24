@@ -171,7 +171,7 @@ def site_frontend_logo():
 
 @public_bp.route("/site-branding/frontend-logo.png")
 def site_frontend_logo_png():
-    """Raster (PNG) version of the header logo (Web Frontend → Branding) for
+    """Raster (PNG) version of the header logo (Website → Branding) for
     HTML emails — email clients don't render SVG. Serves the original when
     it's already a raster, otherwise a same-stem ``.png`` twin. The twin is
     auto-generated on upload (see ``_save_upload``); we also rasterize it
@@ -219,7 +219,7 @@ def site_og_image():
 
 @public_bp.route("/site-branding/frontend-og-image")
 def site_frontend_og_image():
-    """Serves the frontend-specific OG image (set on the Web Frontend's
+    """Serves the frontend-specific OG image (set on the website's
     Branding page). Distinct from /site-branding/og-image which
     serves the backend OG image used on /tspro pages."""
     s = _get_site_setting()
@@ -271,7 +271,7 @@ def site_apple_touch_icon():
 
 @public_bp.route("/site-branding/frontend-apple-touch-icon")
 def site_frontend_apple_touch_icon():
-    """Serves the public web frontend home-screen icon when one was
+    """Serves the public website home-screen icon when one was
     uploaded. Falls back to the bundled static asset otherwise."""
     s = _get_site_setting()
     if not s.frontend_apple_touch_icon_filename:
@@ -310,7 +310,7 @@ def _public_image_visible(obj):
 
 @public_bp.route("/post-image/<int:pid>")
 def post_featured_image(pid):
-    """Serve a post's featured image. Public so the public web frontend
+    """Serve a post's featured image. Public so the public website
     can render link previews even before a visitor signs in."""
     p = db.session.get(Post, pid)
     if not p or not p.featured_image_filename or not _public_image_visible(p):
@@ -357,7 +357,7 @@ def post_gallery_image(pid, idx):
 
 @public_bp.route("/story-image/<int:sid>")
 def story_featured_image(sid):
-    """Serve a story's featured image. Public so the public web frontend
+    """Serve a story's featured image. Public so the public website
     can render the image on /stories and /stories/<slug> without auth.
 
     Optional ``?thumb=<size>`` query param (sizes in

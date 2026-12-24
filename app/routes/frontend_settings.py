@@ -122,7 +122,7 @@ def frontend_design_reset():
     return redirect(url_for("main.frontend_design"))
 
 
-# ── Web Frontend → Caching ────────────────────────────────────────────
+# ── Website → Caching ────────────────────────────────────────────
 # Cache-lifetime presets offered in the panel (label, seconds). Custom
 # values from a tampered POST are clamped, not trusted.
 _CACHE_TTL_PRESETS = (
@@ -330,9 +330,8 @@ def frontend_cookie_compliance():
 
     _linked = s.cookie_compliance_policy_page_id or 0
     pages = (
-        Page.query.filter(
-            _or(_and(Page.is_published.is_(True), Page.is_private.is_(False)), Page.id == _linked)
-        )
+        Page.for_site(s)
+        .filter(_or(_and(Page.is_published.is_(True), Page.is_private.is_(False)), Page.id == _linked))
         .order_by(Page.title.asc())
         .all()
     )
@@ -429,6 +428,7 @@ def frontend_cookie_compliance_generate_policy():
     page = Page(
         slug=slug,
         title=title,
+        site_kind=s.site_kind,
         blocks_json=blocks_json,
         # A draft: the starter text has placeholders to fill in first.
         # The banner links it once it is published.

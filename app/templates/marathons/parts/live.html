@@ -1,0 +1,14 @@
+{% from "marathons/parts/_head.html" import section_head with context %}
+{% if rows %}
+<section class="mx-sec"{% if v.heading %} aria-labelledby="{{ part_id }}"{% endif %}>
+  {{ section_head(v, part_id) }}
+  <div class="mx-nowline">
+    {% for r in rows %}{% set m = r.marathon %}
+    <a class="mx-nowcard" style="--c: {{ r.color }}; --ci: {{ r.ink }}" href="{{ url_for('marathons.marathon_page', slug=m.slug) }}#m{{ r.meeting.id }}">
+      <b>{{ m.program.code if m.program else '24' }}</b>
+      <span>{% if r.live %}<span class="is-live"><i></i>On now, until {{ r.at }}</span>{% else %}<span><time datetime="{{ r.meeting.starts_at.isoformat() }}Z" data-mx-until>{{ r.day ~ ', ' if r.day != 'Today' }}{{ r.at }}</time></span>{% endif %}
+        <strong>{{ r.meeting.title or 'Meeting' }}</strong><span>{{ m.title }}</span></span></a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

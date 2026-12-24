@@ -1,0 +1,59 @@
+{#- Form fields: a label, the input, a line of help, and what is wrong with
+    it. Each takes `values` and `problems` from the page. -#}
+{%- macro _after(name, help, problem) -%}
+{% if problem %}<p class="ac-problem" id="{{ name }}-problem">{{ problem }}</p>{% endif %}
+{% if help %}<p class="ac-help" id="{{ name }}-help">{{ help }}</p>{% endif %}
+{%- endmacro %}
+
+{%- macro _described(name, help, problem) -%}
+{% if help or problem %} aria-describedby="{% if problem %}{{ name }}-problem {% endif %}{% if help %}{{ name }}-help{% endif %}"{% endif %}{% if problem %} aria-invalid="true"{% endif %}
+{%- endmacro %}
+
+{%- macro text(name, label, help='', type='text', cls='', attrs='') -%}
+{% set problem = problems.get(name) %}
+<div class="ac-field {{ cls }}{% if problem %} has-problem{% endif %}"><label for="f-{{ name }}">{{ label }}</label>
+  <input id="f-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ values.get(name) or '' if type != 'password' else '' }}"{{ _described(name, help, problem) }} {{ attrs|safe }}>{{ _after(name, help, problem) }}</div>
+{%- endmacro %}
+
+{%- macro area(name, label, help='', rows=4, attrs='') -%}
+{% set problem = problems.get(name) %}
+<div class="ac-field ac-wide{% if problem %} has-problem{% endif %}"><label for="f-{{ name }}">{{ label }}</label>
+  <textarea id="f-{{ name }}" name="{{ name }}" rows="{{ rows }}"{{ _described(name, help, problem) }} {{ attrs|safe }}>{{ values.get(name) or '' }}</textarea>{{ _after(name, help, problem) }}</div>
+{%- endmacro %}
+
+{%- macro choose(name, label, options, blank='', help='', cls='') -%}
+{% set problem = problems.get(name) %}{% set now = (values.get(name) or '')|string %}
+<div class="ac-field {{ cls }}{% if problem %} has-problem{% endif %}"><label for="f-{{ name }}">{{ label }}</label>
+  <select id="f-{{ name }}" name="{{ name }}"{{ _described(name, help, problem) }}>{% if blank %}<option value="">{{ blank }}</option>{% endif %}
+    {% for v, text in options %}<option value="{{ v }}"{% if v|string == now %} selected{% endif %}>{{ text }}</option>{% endfor %}</select>{{ _after(name, help, problem) }}</div>
+{%- endmacro %}
+
+{%- macro program_field(label='Fellowship') -%}
+{% set found = [] %}{% for p in programs %}{% set _ = found.append((p.id, p.code ~ ': ' ~ p.name if p.name != p.code else p.name)) %}{% endfor %}
+{{ choose('program_id', label, found, 'Choose one') }}
+{%- endmacro %}
+
+{%- macro zone_field(label='Time zone', help='') -%}
+{% set now = values.get('timezone') or '' %}{% set problem = problems.get('timezone') %}
+<div class="ac-field{% if problem %} has-problem{% endif %}"><label for="f-timezone">{{ label }}</label>
+  <select id="f-timezone" name="timezone"{{ _described('timezone', help, problem) }}>
+    <optgroup label="Common">{% for v, text in zones %}<option value="{{ v }}"{% if v == now %} selected{% endif %}>{{ text }}</option>{% endfor %}</optgroup>
+    <optgroup label="Every time zone">{% for v, text in more_zones %}<option value="{{ v }}"{% if v == now %} selected{% endif %}>{{ text }}</option>{% endfor %}</optgroup></select>{{ _after('timezone', help, problem) }}</div>
+{%- endmacro %}
+
+{#- A day and a time of day as one field. -#}
+{%- macro moment(name, label, help='') -%}
+{% set problem = problems.get(name ~ '_date') %}
+<div class="ac-field{% if problem %} has-problem{% endif %}"><label for="f-{{ name }}_date">{{ label }}</label>
+  <div class="ac-moment"><input id="f-{{ name }}_date" type="date" name="{{ name }}_date" value="{{ values.get(name ~ '_date') or '' }}"{{ _described(name ~ '_date', help, problem) }}>
+    <input type="time" name="{{ name }}_time" value="{{ values.get(name ~ '_time') or '' }}" aria-label="{{ label }}, time"></div>{{ _after(name ~ '_date', help, problem) }}</div>
+{%- endmacro %}
+
+{%- macro format_field(label='How will people take part?') -%}
+<fieldset class="ac-field ac-wide ac-choice" data-format><legend>{{ label }}</legend><div>
+  {% for v, text, about, name in [('online', 'Online', 'On Zoom or by phone', 'video'), ('in_person', 'In person', 'At a place people come to', 'map-pin'), ('hybrid', 'Both', 'In a room and online', 'users')] %}
+  <label><input type="radio" name="format" value="{{ v }}"{% if values.get('format') == v %} checked{% endif %}><span>{{ icon(name) }}<b>{{ text }}</b><small>{{ about }}</small></span></label>
+  {% endfor %}</div></fieldset>
+{%- endmacro %}
+
+{%- macro token() -%}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{%- endmacro %}

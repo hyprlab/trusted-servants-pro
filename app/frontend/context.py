@@ -19,6 +19,10 @@ def _site():
 
 def _frontend_context(site):
     """Shared context values for every frontend page."""
+    if site is not None and site.is_marathon:
+        from ..marathons.page_templates import page_context
+
+        return page_context(site)
     header_tpl = _template_meta(
         HEADER_TEMPLATES,
         (site.frontend_header_template if site else None) or "classic",
@@ -147,7 +151,7 @@ def _inject_cookie_compliance():
         policy_url = None
         if getattr(site, "cookie_compliance_policy_page_id", None):
             page = Page.query.get(site.cookie_compliance_policy_page_id)
-            if page and page.is_published and not page.is_private:
+            if page and page.site_kind == site.site_kind and page.is_published and not page.is_private:
                 policy_url = "/" + page.slug
         if not policy_url and getattr(site, "cookie_compliance_policy_external_url", None):
             policy_url = site.cookie_compliance_policy_external_url
@@ -364,7 +368,8 @@ def _render_page(page, site, *, sections=None, preview=False, unsaved=False):
     # way `sections` is the old list, which the heading anchors, the
     # meetings and events data and the Lottie check below walk, and
     # `page_view` renders it (app/builder/ts_render.py).
-    page_view = View(_load_tree(page.blocks_json if sections is None else sections))
+    tree = _load_tree(page.blocks_json if sections is None else sections)
+    page_view = View(tree)
     sections = page_view.sections
     toc_items = _collect_page_headings(sections)
     has_lottie = _sections_have_block_type(sections, "lottie")
@@ -414,8 +419,16 @@ def _render_page(page, site, *, sections=None, preview=False, unsaved=False):
         preview_mode=preview,
         preview_unsaved=unsaved,
         **og,
-        **_frontend_context(site),
+        **_page_context(site, tree),
     )
+
+
+def _page_context(site, tree):
+    if site is not None and site.is_marathon:
+        from ..marathons.page_templates import page_context
+
+        return page_context(site, tree)
+    return _frontend_context(site)
 
 
 def _client_ip():

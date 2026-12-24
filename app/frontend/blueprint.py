@@ -9,6 +9,14 @@ bp = Blueprint("frontend", __name__)
 
 
 @bp.before_request
+def _which_website():
+    """The Marathon website answers these addresses while it is on."""
+    from ..marathons.dispatch import before_fellowship
+
+    return before_fellowship()
+
+
+@bp.before_request
 def _record_visitor_event():
     """Anonymous visitor-metrics tap. Logs one VisitorEvent row per
     real human page view; logged-in users, bots, asset requests, and

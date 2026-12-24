@@ -1,0 +1,21 @@
+{%- set places = [(4, 16, 104, -14, 0), (84, 12, 118, 12, 0), (12, 56, 74, 11, 3), (79, 58, 86, -11, 2), (19, 24, 50, 22, 6), (76, 36, 54, -20, 5), (1, 74, 66, 17, 7), (93, 70, 60, -8, 7)] -%}
+<section class="mx-hero"{% if color %} style="--mx-hero: {{ color }}; --mx-hero-ink: {{ mx_ink_on(color) }}"{% endif %}>
+  {% if tiles %}<div class="mx-tiles" aria-hidden="true">
+    {% for p in tiles %}{% set x, y, s, r, b = places[loop.index0] %}
+    {% set same = p.color|lower == (color or mx.brand)|lower %}
+    <span class="mx-tile" style="--c: {{ '#ffffff' if same else p.color }}; --ci: {{ p.color if same else mx_ink_on(p.color) }}; --x: {{ x }}%; --y: {{ y }}%; --s: {{ s }}px; --r: {{ r }}deg; --b: {{ b }}px; --t: {{ 7 + loop.index }}s; --k: {{ [0.36, 1.4 / (p.code|length)]|min }}">{{ p.code }}</span>
+    {% endfor %}</div>{% endif %}
+  <div class="mx-hero-in">
+    {% if v.eyebrow %}<p class="mx-eyebrow">{{ v.eyebrow }}</p>{% endif %}
+    <{{ heading_tag }}{% if heading_tag == 'h2' %} class="mx-hero-title"{% endif %}>{{ v.heading }}{% if v.faded %} <em>{{ v.faded }}</em>{% endif %}</{{ heading_tag }}>
+    {% if v.text %}<p class="mx-lead">{{ v.text }}</p>{% endif %}
+    {% if v.search %}
+    <form class="mx-search" action="{{ url_for('marathons.browse') }}" method="get" role="search">{{ icon('search') }}
+      <input type="search" name="q" placeholder="Marathon, fellowship or city" aria-label="Search marathons"><button class="mx-btn mx-btn--accent">Search</button></form>
+    {% endif %}
+    {% if types %}<div class="mx-hero-links">{% for p in types %}<a class="mx-btn mx-btn--glass" href="{{ url_for('marathons.browse', type=p.slug) }}" title="{{ p.name }}">{{ p.code }}</a>{% endfor %}</div>{% endif %}
+    {% if (v.button and v.url) or (v.button2 and v.url2) %}<div class="mx-hero-links">
+      {% if v.button and v.url %}<a class="mx-btn mx-btn--accent mx-btn--big" href="{{ v.url|safe_url }}">{{ v.button }}</a>{% endif %}
+      {% if v.button2 and v.url2 %}<a class="mx-btn mx-btn--glass mx-btn--big" href="{{ v.url2|safe_url }}">{{ v.button2 }}</a>{% endif %}</div>{% endif %}
+  </div>
+</section>

@@ -177,7 +177,7 @@ class CustomIcon(db.Model):
 
 class CustomFont(db.Model):
     """Admin-added font available alongside the vendored Inter/Fraunces in the
-    Web Frontend font pickers. Source is either an uploaded font file
+    Website font pickers. Source is either an uploaded font file
     (TTF/OTF/WOFF/WOFF2 served from /pub/font/<id>) or a Google Fonts CSS
     URL — in the Google case we fetch the CSS, download every referenced
     woff2 file locally, rewrite the URLs, and store the rewritten CSS so
@@ -244,6 +244,15 @@ class Page(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     slug = db.Column(db.String(120), unique=True, nullable=False, index=True)
     title = db.Column(db.String(200), nullable=False)
+    # Which website it belongs to (SiteSetting.site_kind). Slugs stay unique
+    # across both, so switching websites never makes two pages share one.
+    site_kind = db.Column(db.String(16), nullable=False, default="fellowship")
+
+    @classmethod
+    def for_site(cls, site):
+        """The pages of the website that is on (SiteSetting.site_kind)."""
+        return cls.query.filter(cls.site_kind == (site.site_kind if site else "fellowship"))
+
     blocks_json = db.Column(db.Text)
     template = db.Column(db.String(16), nullable=False, default="standard")  # standard | wiki
     is_published = db.Column(db.Boolean, nullable=False, default=True)

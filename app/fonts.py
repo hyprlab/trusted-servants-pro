@@ -91,6 +91,22 @@ FONTS = [
         "stack": "'Space Grotesk', 'Inter', system-ui, sans-serif",
         "kind": "sans",
     },
+    {
+        # Self-hosted variable grotesque with a hand-cut feel (@font-face in
+        # marathons/css/base.css). The Marathon website's heading face.
+        "key": "bricolage",
+        "name": "Bricolage Grotesque",
+        "stack": "'Bricolage Grotesque', 'Inter', system-ui, sans-serif",
+        "kind": "display",
+    },
+    {
+        # Self-hosted friendly geometric (@font-face in marathons/css/base.css).
+        # The Marathon website's body face.
+        "key": "figtree",
+        "name": "Figtree",
+        "stack": "'Figtree', 'Inter', system-ui, sans-serif",
+        "kind": "sans",
+    },
 ]
 FONTS_BY_KEY = {f["key"]: f for f in FONTS}
 
@@ -209,6 +225,10 @@ def resolve_fonts(site):
 
     Unknown overrides (font deleted while still referenced) silently fall
     back to the theme default for that role rather than 500ing the page."""
+    if site and site.is_marathon:
+        from .marathons import settings as marathon_settings
+
+        return marathon_settings.fonts(site)
     theme = (site.frontend_theme if site else None) or "classic"
     base = dict(THEME_DEFAULTS.get(theme) or THEME_DEFAULTS["classic"])
     raw = (site.frontend_fonts_json if site else None) or ""

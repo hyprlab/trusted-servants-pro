@@ -200,11 +200,15 @@ def _colors_and_version(app):
 def _content_helpers(app):
     app.jinja_env.globals["slug_history_rows"] = _slug_history_rows
     # Make THEMES available to every template so the global theme picker
-    # in the Web Frontend admin top bar always has its option list without
+    # in the website admin top bar always has its option list without
     # threading it through every render_template call.
     from ..frontend import THEMES as _THEMES
 
     app.jinja_env.globals["frontend_themes"] = _THEMES
+    from .. import site_kind
+
+    app.jinja_env.globals["website_label"] = site_kind.label
+    app.jinja_env.globals["website_overview"] = site_kind.overview_endpoint
 
     # Canonical post URL — picks /archive/<slug> for archived posts and
     # the live /event/<slug> or /announcement/<slug> URL otherwise. Cards

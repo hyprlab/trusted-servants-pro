@@ -1,0 +1,9 @@
+{% extends "marathons/base.html" %}
+{% from "marathons/_macros.html" import page_top with context %}
+{% block title %}Page not found · {{ mx.name }}{% endblock %}
+{% block content %}
+{% call page_top('This page is not here', 'The address may have changed, or the marathon was taken down.') %}
+<div class="mx-event-actions"><a class="mx-btn mx-btn--accent" href="{{ url_for('marathons.browse') }}">Find a marathon</a><a class="mx-btn mx-btn--glass" href="/">Go to the homepage</a></div>
+{% endcall %}
+<div class="mx-notfound"></div>
+{% endblock %}

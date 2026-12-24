@@ -6,6 +6,13 @@ things up.
 
 ## Public website
 
+- One of two websites at a time: the Fellowship website, for one fellowship,
+  or the Marathon website, for the marathons of many. Settings → Modules
+  switches between them, and each keeps its pages and settings while the
+  other is on.
+
+## Fellowship website
+
 - A themeable public site with a page builder, header and footer studios, mega
   menus, forms and popups, each edited beside a live preview.
 - The page builder (pages and popups) edits on the page itself: drag
@@ -27,6 +34,32 @@ things up.
 - Build the site on a Staging copy and push it to Live over the network.
 - An AI agent can edit the site over MCP when an admin turns it on, with every
   change logged and editable by hand ([Agent access](DOCUMENTATION.md#agent-access-mcp)).
+
+## Marathon website
+
+- A public listing of marathon meetings: dates, times, locations, Zoom links
+  and artwork, in the visitor's own time zone or any other.
+- Search, and filters for fellowship type (AA, NA, CMA and more), online, in
+  person or hybrid, one fellowship, and time. A filtered list has its own
+  address to share.
+- A calendar with day, week and month views.
+- A page for each marathon at a short address
+  (`/marathons/new-years-marathon`), with the join details, the full schedule
+  by day and part of day, a mark on the meeting happening now, a copy button
+  for the link and a calendar file.
+- A page for each fellowship with all of its marathons.
+- Fellowship accounts: a fellowship signs up, an admin approves it, and from
+  then on it posts and updates its own marathons on simple pages that have
+  nothing to do with TS Pro admin.
+- The schedule editor fills a whole day in one step (a meeting every hour,
+  for example), reads a schedule pasted from a document or spreadsheet, and
+  copies a past marathon to new dates.
+- Artwork upload for each marathon. A marathon without any gets a drawn cover
+  in the color of its fellowship type.
+- Pages of its own made in the page builder, the homepage included, with
+  elements for the search, the calendar, fellowship types and marathons.
+- Admins choose the name, logo, colors, fonts, light or dark appearance, menu
+  and footer, and can add, edit, hide or remove any marathon or account.
 
 ## Meetings
 

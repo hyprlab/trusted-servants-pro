@@ -1,0 +1,492 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The Marathon website's elements: its hero, what is on now, featured
+marathons, a filterable list, a calendar, the fellowship types, and the text
+sections its page templates are made of.
+
+Each is drawn by templates/marathons/parts/<name>.html with the site's own
+styles (static/marathons/css), so a page of them alone loads nothing of the
+other website's. They are offered only while the Marathon website is on
+(builder_routes.hidden_types)."""
+
+from __future__ import annotations
+
+import re
+from datetime import timedelta
+
+from flask import current_app
+from markupsafe import Markup
+
+from .site_parts import _finish, _notice
+
+GROUP = "mx"
+MAX_CARDS = 24
+
+
+# ———— Values ————
+
+
+def _values(node) -> dict:
+    mx = ((node.get("props") or {}).get("content") or {}).get(GROUP)
+    return {**DEFAULTS.get(node.get("type"), {}), **(mx if isinstance(mx, dict) else {})}
+
+
+def _text(v, key):
+    value = v.get(key)
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _number(v, key, low, high, default):
+    try:
+        return max(low, min(high, int(v.get(key) or default)))
+    except (TypeError, ValueError):
+        return default
+
+
+def _color(value, site):
+    """A color control's value as a hex: its own, or the design's."""
+    from ...design import resolve_design
+
+    value = str(value or "")
+    if value.startswith("token:"):
+        value = str(resolve_design(site).get(value[6:]) or "")
+    return value if re.fullmatch(r"#[0-9a-fA-F]{6}", value) else ""
+
+
+def _program(v):
+    from ...models import MarathonProgram, db
+
+    raw = str(v.get("program_id") or "")
+    return db.session.get(MarathonProgram, int(raw)) if raw.isdigit() else None
+
+
+def _filters(v):
+    """The marathons an element is limited to."""
+    from ...marathons.queries import Filters
+    from ...marathons.vocab import OCCASION_NAMES
+
+    program, occasion, fmt = _program(v), v.get("occasion"), v.get("format")
+    return Filters(
+        types=(program.slug,) if program else (),
+        occasion=occasion if occasion in OCCASION_NAMES else "",
+        format=fmt if fmt in ("online", "in_person") else "",
+        when=v.get("when") if v.get("when") in ("live", "week", "month", "past") else "upcoming",
+    )
+
+
+# ———— What each one shows ————
+
+
+def _tiles():
+    """The fellowship types that float around the hero, busiest first."""
+    from ...marathons import queries
+
+    counts = queries.upcoming_counts()
+    return sorted(queries.programs(), key=lambda p: -counts.get(p.id, 0))[:8]
+
+
+def _hero(v, mx):
+    from ...marathons import queries
+
+    counts = queries.upcoming_counts() if v.get("types") else {}
+    return {
+        "tiles": _tiles() if v.get("tiles") else [],
+        "types": [p for p in queries.programs() if counts.get(p.id)][:10] if v.get("types") else [],
+        "color": _color(v.get("color"), mx["site"]),
+    }
+
+
+def _live(v, mx):
+    """The meetings on now, then the ones starting within a day."""
+    from ...marathons import context, queries, times
+
+    now, limit = times.utcnow(), _number(v, "limit", 2, 12, 6)
+    soon = queries.overlapping(queries.scoped(queries.public(), _filters(v)), now, now + timedelta(hours=24))
+    marathons = [m for m in soon.limit(60) if m.status == "published"]
+    rows = []
+    for m in marathons:
+        current, following = queries.now_and_next([m])[m.id]
+        meeting = current or following
+        if meeting is None or meeting.starts_at > now + timedelta(hours=24):
+            continue
+        clock = times.display_zone(m, mx["mx_zone"])
+        at = times.to_local(meeting.ends_at if current else meeting.starts_at, clock)
+        rows.append(
+            {
+                "marathon": m,
+                "meeting": meeting,
+                "live": current is not None,
+                "at": times.clock(at),
+                "day": times.day_name(at, times.to_local(now, clock).date()),
+                "sort": (current is None, meeting.starts_at),
+                "color": m.color,
+                "ink": context.ink_on(m.color),
+            }
+        )
+    rows.sort(key=lambda r: r["sort"])
+    return {"rows": rows[:limit], "any_live": any(r["live"] for r in rows)}
+
+
+def _featured(v, mx):
+    """The ones the admin featured, filled up with the soonest."""
+    from ...marathons import queries
+    from ...marathons.context import cards
+    from ...models import Marathon
+
+    limit = _number(v, "limit", 1, 7, 5)
+    f = _filters(v)
+    ahead = queries.scoped(queries.public(), f).filter(
+        Marathon.ends_at > queries.times.utcnow(), Marathon.status == "published"
+    )
+    found = ahead.order_by(Marathon.is_featured.desc(), Marathon.starts_at, Marathon.id).limit(limit)
+    return {"cards": cards(found.all(), mx["mx_zone"])}
+
+
+def _list(v, mx):
+    from ...marathons import queries
+    from ...marathons.context import cards
+    from ...marathons.views import filter_lists
+
+    f = _filters(v)
+    found, total = queries.find(f, mx["mx_zone"], limit=_number(v, "limit", 1, MAX_CARDS, 6))
+    return {
+        "f": f,
+        "cards": cards(found, mx["mx_zone"]),
+        "total": total,
+        **(filter_lists() if v.get("filters") else {}),
+    }
+
+
+def _calendar(v, mx):
+    from ...marathons import times
+    from ...marathons.views import calendar_data
+
+    f = _filters(v)
+    today = times.to_local(times.utcnow(), mx["mx_zone"]).date()
+    view = v.get("view") if v.get("view") in ("month", "week", "day") else "month"
+    return {"f": f, "cal": calendar_data(f, view, today, mx["mx_zone"])}
+
+
+def _fellowships(v, mx):
+    from ...marathons import queries
+
+    counts = queries.upcoming_counts()
+    programs = [p for p in queries.programs() if counts.get(p.id) or not v.get("hide_quiet")]
+    return {"programs": programs, "program_counts": counts}
+
+
+def _rich(v, mx):
+    from ...setup.filters import safe_rich_html
+
+    return {"html": safe_rich_html(v.get("html"))}
+
+
+def _items(v, mx):
+    from ...setup.filters import safe_rich_html as clean
+
+    items = [i for i in v.get("items") or [] if isinstance(i, dict)]
+    return {"items": [{"title": str(i.get("title") or ""), "html": clean(i.get("text"))} for i in items]}
+
+
+def _cta(v, mx):
+    from ...marathons.context import ink_on
+
+    color = _color(v.get("color"), mx["site"]) or mx["mx"]["brand"]
+    return {"color": color, "ink": ink_on(color)}
+
+
+# ———— Drawing ————
+
+
+def _context(ctx) -> dict:
+    """The site's variables, worked out once for a page."""
+    found = getattr(ctx, "marathon_vars", None)
+    if found is None:
+        from ...marathons.context import site_context
+
+        found = ctx.marathon_vars = site_context()
+    return found
+
+
+def render(node, p, doc_id, ctx) -> Markup:
+    kind = node.get("type") or ""
+    name, fill = PARTS[kind]
+    mx = _context(ctx)
+    v = _values(node)
+    data = fill(v, mx) if fill else {}
+    first = not getattr(ctx, "marathon_h1", False)
+    if kind in ("mx_hero", "mx_title"):
+        ctx.marathon_h1 = True
+    template = current_app.jinja_env.get_template(f"marathons/parts/{name}.html")
+    html = template.render(
+        v={k: _text(v, k) if isinstance(val, str) else val for k, val in v.items()},
+        heading_tag="h1" if first else "h2",
+        part_id=f"mx-{doc_id}-{node.get('id')}",
+        **mx,
+        **data,
+    )
+    return _finish(node, p, html.strip(), doc_id, ctx, LABELS[kind])
+
+
+PARTS = {
+    "mx_hero": ("hero", _hero),
+    "mx_title": ("title", None),
+    "mx_live": ("live", _live),
+    "mx_featured": ("featured", _featured),
+    "mx_list": ("list", _list),
+    "mx_calendar": ("calendar", _calendar),
+    "mx_fellowships": ("fellowships", _fellowships),
+    "mx_text": ("text", _rich),
+    "mx_steps": ("steps", _items),
+    "mx_faq": ("faq", _items),
+    "mx_cta": ("cta", _cta),
+}
+TYPES = tuple(PARTS)
+
+# TS Pro blocks that show the Fellowship website's own content.
+FELLOWSHIP_BLOCKS = (
+    "ts_meetings",
+    "ts_events",
+    "ts_library",
+    "ts_blog_list",
+    "ts_intergroup_member",
+    "ts_intergroup_member_roster",
+)
+
+
+# ———— Definitions ————
+
+
+def _c(key, label, type_="text", **more):
+    return {"key": key, "label": label, "type": type_, "layout": "vertical", "responsive": False, **more}
+
+
+def _pairs(pairs):
+    return [{"value": value, "label": label} for value, label in pairs]
+
+
+def _switch(key, label, **more):
+    return _c(key, label, "toggle", **{"layout": "inline", **more})
+
+
+def _buttons():
+    return [
+        _c("button", "Button text"),
+        _c("url", "Button link", help="A page on this site such as /calendar, or a full address."),
+    ]
+
+
+def _heading(text="Text"):
+    return [_c("heading", "Heading"), _c("text", text, multiline=True)]
+
+
+def _scope(*, when=False):
+    from ...marathons.vocab import OCCASIONS
+
+    out = [
+        _c("program_id", "Fellowship type", "select", options_from="marathon_programs"),
+        _c("occasion", "Occasion", "select", options=_pairs([("", "Any occasion"), *OCCASIONS])),
+        _c(
+            "format",
+            "Online or in person",
+            "select",
+            options=_pairs([("", "Both"), ("online", "Online"), ("in_person", "In person")]),
+        ),
+    ]
+    choices = [
+        ("", "Coming up"),
+        ("live", "Happening now"),
+        ("week", "Next 7 days"),
+        ("month", "Next 30 days"),
+    ]
+    if when:
+        out.append(_c("when", "When", "select", options=_pairs([*choices, ("past", "Past")])))
+    return out
+
+
+def _repeater(label, button, title, text):
+    return _c(
+        "items",
+        label,
+        "repeater",
+        item_label="{title}",
+        default_title=title,
+        button_name=button,
+        fields=[_c("title", title), _c("text", text, "richtext")],
+    )
+
+
+def _el(type_, label, icon, controls, defaults, about=""):
+    children = ([_notice(about)] if about else []) + controls
+    section = {
+        "key": GROUP,
+        "label": "Content",
+        "type": "section",
+        "layout": "vertical",
+        "children": children,
+    }
+    return {
+        "type": type_,
+        "v": 2,
+        "label": label,
+        "icon": icon,
+        "category": "marathons",
+        "order": TYPES.index(type_) + 1,
+        "ssr": True,
+        "container": False,
+        "theme": True,
+        "controls": {"content": [section], "design": []},
+        "defaults": {"content": {GROUP: defaults}},
+    }
+
+
+ELEMENTS = [
+    _el(
+        "mx_hero",
+        "Marathon hero",
+        "sparkles",
+        [
+            _c("eyebrow", "Small line above"),
+            _c("heading", "Heading"),
+            _c("faded", "Last words, slanted"),
+            _c("text", "Text", multiline=True),
+            _switch("search", "Search box"),
+            _switch("types", "Fellowship types to choose"),
+            _switch("tiles", "Floating tiles", help="Your fellowship types, busiest first."),
+            *_buttons(),
+            _c("button2", "Second button text"),
+            _c("url2", "Second button link"),
+            _c("color", "Color", "ts_color", help="Leave empty for the brand color."),
+        ],
+        {
+            "eyebrow": "",
+            "heading": "Recovery, around the",
+            "faded": "clock",
+            "text": "Find a marathon meeting for the holidays, online or near you.",
+            "search": True,
+            "types": True,
+            "tiles": True,
+            "button": "",
+            "url": "",
+            "button2": "",
+            "url2": "",
+        },
+    ),
+    _el(
+        "mx_title",
+        "Page title",
+        "heading",
+        _heading(),
+        {"heading": "Page title", "text": ""},
+    ),
+    _el(
+        "mx_live",
+        "On now and up next",
+        "radio",
+        [*_heading(), *_scope(), _c("limit", "How many", "number", min=2, max=12)],
+        {"heading": "On now and up next", "text": "", "limit": 6},
+        "The meetings on right now, then the ones in the next 24 hours. With none, visitors see nothing here.",
+    ),
+    _el(
+        "mx_featured",
+        "Featured marathons",
+        "star",
+        [*_heading(), *_scope(), _c("limit", "How many", "number", min=1, max=7), *_buttons()],
+        {"heading": "Coming up", "text": "", "limit": 5, "button": "See all marathons", "url": "/marathons"},
+        "The marathons you feature on the Marathons screen come first, then the soonest ones.",
+    ),
+    _el(
+        "mx_list",
+        "Marathon list",
+        "list",
+        [
+            *_heading(),
+            *_scope(when=True),
+            _c("layout", "Layout", "select", options=_pairs([("cards", "Cards"), ("list", "List")])),
+            _c("limit", "How many", "number", min=1, max=MAX_CARDS),
+            _switch("filters", "Filter bar", help="Searching opens the full list."),
+        ],
+        {"heading": "Marathons", "text": "", "layout": "list", "limit": 6, "filters": False},
+    ),
+    _el(
+        "mx_calendar",
+        "Marathon calendar",
+        "calendar",
+        [
+            *_heading(),
+            _c(
+                "view",
+                "View",
+                "select",
+                options=_pairs([("month", "Month"), ("week", "Week"), ("day", "Day")]),
+            ),
+            *_scope(),
+        ],
+        {"heading": "", "text": "", "view": "month"},
+    ),
+    _el(
+        "mx_fellowships",
+        "Fellowship types",
+        "users",
+        [*_heading(), _switch("hide_quiet", "Only types with something coming up")],
+        {"heading": "Choose your fellowship", "text": "", "hide_quiet": False},
+    ),
+    _el(
+        "mx_text",
+        "Text section",
+        "type",
+        [_c("heading", "Heading"), _c("html", "Text", "richtext"), *_buttons()],
+        {"heading": "", "html": "<p>Write something here.</p>", "button": "", "url": ""},
+    ),
+    _el(
+        "mx_steps",
+        "Numbered steps",
+        "list-ordered",
+        [*_heading(), _repeater("Steps", "Add step", "Step", "Text")],
+        {
+            "heading": "How it works",
+            "text": "",
+            "items": [
+                {
+                    "title": "Create an account",
+                    "text": "<p>Tell us your group's name and how to reach you.</p>",
+                },
+                {"title": "Get approved", "text": "<p>We check each account once, usually within a day.</p>"},
+                {
+                    "title": "Post your marathon",
+                    "text": "<p>Add the schedule, the Zoom link and your artwork.</p>",
+                },
+            ],
+        },
+    ),
+    _el(
+        "mx_faq",
+        "Questions and answers",
+        "circle-help",
+        [*_heading(), _repeater("Questions", "Add question", "Question", "Answer")],
+        {
+            "heading": "Questions",
+            "text": "",
+            "items": [
+                {
+                    "title": "What is a marathon meeting?",
+                    "text": "<p>Meetings back to back, often all day and night over a holiday.</p>",
+                }
+            ],
+        },
+    ),
+    _el(
+        "mx_cta",
+        "Call to action",
+        "megaphone",
+        [*_heading(), *_buttons(), _c("color", "Color", "ts_color", help="Leave empty for the brand color.")],
+        {
+            "heading": "Is your group hosting one?",
+            "text": "Post it here so people can find it. It takes a few minutes, and you can change it any time.",
+            "button": "Post a marathon",
+            "url": "/account/join",
+        },
+    ),
+]
+DEFAULTS = {el["type"]: el["defaults"]["content"][GROUP] for el in ELEMENTS}
+LABELS = {el["type"]: el["label"] for el in ELEMENTS}
+RENDERERS = dict.fromkeys(TYPES, render)

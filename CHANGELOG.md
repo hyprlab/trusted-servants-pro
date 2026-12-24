@@ -6,6 +6,18 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- Marathon website (`app/marathons/`, `app/routes/marathon_admin.py`, `marathon_settings.py`): a second public website beside the fellowship one, with its own templates, styles, page templates and builder elements (`app/builder/elements/marathon_parts.py`). Public addresses are `/marathons`, `/calendar`, `/fellowships` and `/account`.
+- Tables for fellowship types, fellowship accounts, marathons and their meetings (`app/models/marathons.py`). Accounts are separate from `User` and have their own session, sign-in limits and one-use password links.
+- `SiteSetting.site_kind` holds which website is on, and `app/site_kind.py` switches it. `Page.site_kind` keeps the pages of the two apart; existing pages belong to the fellowship website.
+- Bricolage Grotesque and Figtree fonts, self-hosted.
+
+### Changed
+
+- "Web Frontend" is "Fellowship website" on every screen. Addresses and setting names are the same as before.
+- The counts behind the sidebar badges moved to `app/attention.py`, and the website part of the admin search to `app/routes/search_website.py`.
+
 ## [5.3.1] — 2026-12-23
 
 ### Fixed

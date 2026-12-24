@@ -63,6 +63,6 @@ def page_url(page_id) -> str:
     if page is None:
         return ""
     site = _site()
-    if site is not None and (site.homepage_page_id or 0) == page.id:
+    if site is not None and (site.current_homepage_id or 0) == page.id:
         return "/"
     return "/" + page.slug

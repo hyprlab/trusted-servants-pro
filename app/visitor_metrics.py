@@ -296,7 +296,7 @@ def record_visit():
         # Belt-and-suspenders: the hook is mounted on the frontend
         # blueprint only, but guard anyway so a future cross-blueprint
         # wire-up can't accidentally start recording admin traffic.
-        if endpoint and not endpoint.startswith("frontend."):
+        if endpoint and not endpoint.startswith(("frontend.", "marathons.")):
             return
         device, browser, os_name = _parse_ua(ua)
         if device == "bot":

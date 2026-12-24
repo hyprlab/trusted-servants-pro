@@ -1,6 +1,6 @@
 /* ── Top of the sidebar (base.html). Under the logo, the tool dock: a card
    like the account card at the foot, with Search, Notifications and
-   Watchtower as icon buttons, then Web Frontend as a pair (its admin, the
+   Watchtower as icon buttons, then Website as a pair (its admin, the
    public site). Each button names itself in a tooltip. Below it, in the
    scroll area, the Dashboard row, styled like the nav links (same size,
    hover and current-page bar), with no rule between it and the nav. ── */
@@ -24,7 +24,7 @@
   background: var(--border); pointer-events: none; }
 .side-dock > * + *::before { left: calc(var(--gap-xs) / -2 - 0.5px); }
 .side-dock-pair > * + *::before { left: -0.5px; }
-/* Web Frontend: its admin and the public site, joined. */
+/* Website: its admin and the public site, joined. */
 .side-dock-pair { position: relative; flex: 2 1 0; min-width: 0; display: flex; border-radius: var(--r-lg); background: var(--panel);
   box-shadow: 0 0 0 1px var(--border); }
 .side-dock-pair > .icon-btn.side-dock-btn { border-radius: 0; }

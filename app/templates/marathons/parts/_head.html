@@ -1,0 +1,8 @@
+{#- A section's heading, its text and an optional link to more. -#}
+{%- macro section_head(v, id, link=false) -%}
+{% if v.heading or v.text or (link and v.button and v.url) %}
+<div class="mx-sec-head">{% if v.heading %}<h2 id="{{ id }}">{{ v.heading }}</h2>{% endif %}
+  {% if v.text %}<p>{{ v.text }}</p>{% endif %}
+  {% if link and v.button and v.url %}<a href="{{ v.url|safe_url }}">{{ v.button }} {{ icon('arrow-right') }}</a>{% endif %}</div>
+{% endif %}
+{%- endmacro %}

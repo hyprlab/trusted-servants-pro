@@ -1,4 +1,4 @@
-// Tabs for the Web Frontend studio pages (Header, Footer, Page templates,
+// Tabs for the website studio pages (Header, Footer, Page templates,
 // Forms, Pages). Same look as the Design page's tabs, without its token
 // machinery.
 //

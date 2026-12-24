@@ -9,6 +9,19 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- a Marathon website module: a public site that lists marathon meetings from many fellowships
+- search, filters and a day, week and month calendar for marathons
+- a page with its own short address for each marathon, with the full schedule
+- fellowship accounts: sign up, get approved once, then post and update marathons without an admin
+- artwork uploads for marathons
+
+Changes:
+
+- The Web Frontend module is now called Fellowship website
+- Only one website can be on at a time, Fellowship or Marathon
+
 ## 5.3.1 — 2026-12-23 (latest)
 
 Fixes:

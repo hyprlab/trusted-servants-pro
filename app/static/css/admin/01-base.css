@@ -219,7 +219,7 @@
   --r-btn: 7px;  /* every button */
   --radius: var(--r-xl);
   --sidebar-w: 248px;
-  /* Web Frontend admin's secondary sidebar. Narrower than the main app
+  /* Website admin's secondary sidebar. Narrower than the main app
      sidebar — its links are short section names, not a full nav — so the
      content column beside it gets the difference back. */
   --fe-subnav-w: 198px;
@@ -356,7 +356,7 @@ input[type="color"]::-moz-color-swatch { border: 0; border-radius: inherit; }
   line-height: 1.3;
   overflow-wrap: anywhere;
   hyphens: auto;
-  /* The active page as in the Web Frontend menu: bold, with a bar on its left (held by .sidebar-scroll's side padding). Each link is a row: icon, label, then any count at the end. */
+  /* The active page as in the website menu: bold, with a bar on its left (held by .sidebar-scroll's side padding). Each link is a row: icon, label, then any count at the end. */
   position: relative; display: flex; align-items: center; gap: var(--gap-md);
 }
 .sidebar nav a:hover { background: var(--hover); text-decoration: none; }

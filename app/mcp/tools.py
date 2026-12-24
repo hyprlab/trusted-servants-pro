@@ -30,7 +30,7 @@ def tool_list_screens(sess, args):
     from ..models import CustomForm, FrontendNavItem, Page, Popup
 
     s = _site()
-    hp = s.homepage_page_id if s else None
+    hp = s.current_homepage_id if s else None
     sections = []
     for group, items in _SECTIONS:
         for key, label, _icon, endpoint, _act in items:
@@ -52,7 +52,7 @@ def tool_list_screens(sess, args):
             "draft_pending": bool(p.draft_json),
             "path": f"/tspro/frontend/pages/{p.id}/edit",
         }
-        for p in Page.query.order_by(Page.title).all()
+        for p in Page.for_site(SiteSetting.query.first()).order_by(Page.title)
     ]
     popups = [
         {
@@ -171,7 +171,7 @@ def _require(sess, action):
     if is_delete(action) and not sess.token.can_delete():
         raise ToolError(
             "This token may not delete. An admin can make a token with delete "
-            "access under Web Frontend → Agent access."
+            "access under Website → Agent access."
         )
 
 
@@ -395,9 +395,9 @@ _OBJ = {"type": "object"}
 TOOLS = [
     {
         "name": "list_screens",
-        "title": "List the Web Frontend screens",
+        "title": "List the website screens",
         "description": (
-            "Lists every Web Frontend admin screen, page, popup, menu item, page "
+            "Lists every website admin screen, page, popup, menu item, page "
             "template and custom form, with the path to read it. Start here."
         ),
         "inputSchema": {"type": "object", "properties": {}},
@@ -408,7 +408,7 @@ TOOLS = [
         "name": "read_screen",
         "title": "Read an admin screen",
         "description": (
-            "Opens a Web Frontend admin screen (a path under /tspro/frontend) as the "
+            "Opens a website admin screen (a path under /tspro/frontend) as the "
             "token's admin and returns its forms: each field's name, label, type, "
             "choices and current value, plus the screen's visible text and links. "
             "Pass form to read one large form."
@@ -429,7 +429,7 @@ TOOLS = [
         "name": "submit_form",
         "title": "Change a screen's settings",
         "description": (
-            "Submits one form on a Web Frontend screen with the fields in set "
+            "Submits one form on a website screen with the fields in set "
             "changed and every other field left as it is, exactly as the admin "
             "saving that form would. Checkboxes take true or false; selects and "
             "radios must use one of the screen's choices; JSON fields take objects "
@@ -473,7 +473,7 @@ TOOLS = [
         "name": "call_action",
         "title": "Send one admin request",
         "description": (
-            "Posts one request from list_actions (or any Web Frontend admin route) as "
+            "Posts one request from list_actions (or any website admin route) as "
             "the token's admin: fields for a form post, or json for a JSON post."
         ),
         "inputSchema": {
@@ -534,10 +534,10 @@ TOOLS = [
 _TOOLS_BY_NAME = {t["name"]: t for t in TOOLS}
 
 INSTRUCTIONS = (
-    "Trusted Servants Pro: change the public web frontend (design, branding, header and menu, "
+    "Trusted Servants Pro: change the public website (design, branding, header and menu, "
     "footer, page templates, pages, popups, forms, 404 page, redirects, caching, cookie notice, "
     "fonts and icons). Changes go through the admin's own forms as the token's admin, so they "
-    "show in the Web Frontend admin at once and a person can review or undo them there; each "
+    "show in the website admin at once and a person can review or undo them there; each "
     "one is logged with this token's name. Start with list_screens, read_screen the screen, then "
     "submit_form naming only the fields to change. For a published page, prefer "
     "save_action 'draft' unless asked to publish."

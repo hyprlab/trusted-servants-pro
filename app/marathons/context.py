@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""What every page of the Marathon website renders with, and the pieces its
+templates and builder elements share."""
+
+from flask import request, url_for
+
+from ..login_bg import luminance
+from ..models import SiteSetting
+from . import accounts, queries, schedule, settings, times
+from .vocab import FORMAT_NAMES, OCCASION_NAMES
+
+
+def base_url(site):
+    """The address links are copied with: Site URL when it is set."""
+    return ((site.site_url if site else "") or request.url_root).rstrip("/")
+
+
+def ink_on(color):
+    """Text that reads on a color: white, or near black on a light one."""
+    return "#0b1020" if luminance(color) > 0.26 else "#ffffff"
+
+
+def card(marathon, visitor, counts=None, live=None):
+    """A marathon as the cards and lists show it."""
+    now = times.utcnow()
+    tz_name = times.display_zone(marathon, visitor)
+    start, end = times.to_local(marathon.starts_at, tz_name), times.to_local(marathon.ends_at, tz_name)
+    today = times.to_local(now, tz_name).date()
+    current, following = (live or {}).get(marathon.id, (None, None))
+    return {
+        "marathon": marathon,
+        "url": url_for("marathons.marathon_page", slug=marathon.slug),
+        "color": marathon.color,
+        "ink": ink_on(marathon.color),
+        "code": marathon.program.code if marathon.program else "",
+        "dates": times.date_range(start, end),
+        "start": start,
+        "end": end,
+        "day": times.day_name(start, today),
+        "hours": f"{times.short_clock(start)} to {times.short_clock(end)}",
+        "length": times.duration(start, end),
+        "zone": times.zone_label(tz_name, marathon.starts_at),
+        "count": (counts or {}).get(marathon.id, 0),
+        "live": marathon.starts_at <= now < marathon.ends_at and marathon.status == "published",
+        "over": marathon.ends_at <= now,
+        "canceled": marathon.status == "canceled",
+        "now": current,
+        "next": following,
+        "next_time": times.clock(times.to_local(following.starts_at, tz_name)) if following else "",
+        "format": FORMAT_NAMES.get(marathon.format, ""),
+        "occasion": OCCASION_NAMES.get(marathon.occasion, ""),
+    }
+
+
+def cards(marathons, visitor):
+    counts, live = queries.meeting_counts(marathons), queries.now_and_next(marathons)
+    return [card(m, visitor, counts, live) for m in marathons]
+
+
+def art_url(stored, thumb=None):
+    if not stored:
+        return ""
+    return url_for("marathons.artwork_file", stored=stored, **({"thumb": thumb} if thumb else {}))
+
+
+def site_context(site=None):
+    """The variables of marathons/base.html."""
+    from ..frontend.context import _inject_cookie_compliance
+
+    site = site or SiteSetting.query.first()
+    s = settings.get(site)
+    visitor = times.visitor_zone(site)
+    return {
+        "site": site,
+        "mx": s,
+        "mx_ink": ink_on(s["brand"]),
+        "mx_accent_ink": ink_on(s["accent"]),
+        "mx_account": accounts.current(),
+        "mx_by_admin": accounts.opened_by_admin(),
+        "mx_zone": visitor,
+        "mx_zone_label": times.zone_label(visitor),
+        "mx_base_url": base_url(site),
+        "mx_logo": art_url(s["logo"]),
+        "mx_art": art_url,
+        "mx_ink_on": ink_on,
+        "schedule_parts": schedule.PARTS,
+        **_inject_cookie_compliance(),
+        "frontend_title": s["name"],
+        "frontend_tagline": s["tagline"],
+    }

@@ -1,0 +1,151 @@
+{% extends "marathons/base.html" %}
+{% from "marathons/_macros.html" import marathon_card, copy, state_badge, format_chip, zone_picker with context %}
+{% set m = marathon %}
+{% set page_og_title = m.title %}
+{% set page_og_description = m.summary or (c.dates ~ '. Hosted by ' ~ m.account.group_name ~ '.') %}
+{% set page_og_image_url = (mx_base_url ~ mx_art(m.artwork_filename, 1080)) if m.artwork_filename else None %}
+{% block title %}{{ m.title }} · {{ mx.name }}{% endblock %}
+{% block content %}
+{% macro join(url, zid, code) %}
+  {% if url %}<a class="mx-btn mx-btn--accent mx-btn--big" href="{{ url|safe_url }}" target="_blank" rel="noopener">{{ icon('video') }}Join on Zoom</a>{% endif %}
+  <dl class="mx-keys">
+    {% if zid %}<div><dt>Meeting ID</dt><dd>{{ copy(zid, 'Copy meeting ID', 'mx-key', zid) }}</dd></div>{% endif %}
+    {% if code %}<div><dt>Passcode</dt><dd>{{ copy(code, 'Copy passcode', 'mx-key', code) }}</dd></div>{% endif %}
+  </dl>
+{% endmacro %}
+<div class="mx-event" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
+<section class="mx-event-top">
+  <div class="mx-wrap mx-event-head{% if m.artwork_filename %} has-art{% endif %}">
+    <div>
+      <p class="mx-event-tags">{% if m.program %}<a class="mx-tag" href="{{ url_for('marathons.browse', type=m.program.slug) }}">{{ m.program.name }}</a>{% endif %}
+        {{ format_chip(m) }}{% if c.occasion %}<span class="mx-tag">{{ c.occasion }}</span>{% endif %}{{ state_badge(c) }}</p>
+      <h1>{{ m.title }}</h1>
+      <p class="mx-event-when">{{ c.dates }}<span>{{ c.hours }}, {{ clock_label }}</span></p>
+      <p class="mx-event-who">Hosted by <a href="{{ url_for('marathons.fellowship_page', slug=m.account.slug) }}">{{ m.account.group_name }}</a></p>
+      <div class="mx-event-actions">
+        {{ copy(link, 'Copy link', 'mx-btn mx-btn--solid') }}
+        <details class="mx-menu"><summary class="mx-btn mx-btn--glass">{{ icon('calendar-check') }}Add to calendar</summary>
+          <div><a href="{{ url_for('marathons.marathon_ics', slug=m.slug) }}">As one entry</a>
+          {% if facts.count %}<a href="{{ url_for('marathons.marathon_ics', slug=m.slug, every=1) }}">All {{ facts.count }} meetings</a>{% endif %}</div></details>
+        <button type="button" class="mx-btn mx-btn--glass" data-mx-share="{{ link }}" data-title="{{ m.title }}" hidden>{{ icon('share') }}Share</button>
+      </div>
+      <p class="mx-event-link">{{ link|replace('https://', '')|replace('http://', '') }}</p>
+    </div>
+    {% if m.artwork_filename %}
+    <a class="mx-event-art" href="{{ mx_art(m.artwork_filename) }}" target="_blank" rel="noopener" aria-label="See the artwork full size"><img src="{{ mx_art(m.artwork_filename, 1080) }}" alt="{{ m.artwork_alt or 'Artwork for ' ~ m.title }}"></a>
+    {% else %}<span class="mx-event-code" aria-hidden="true">{{ c.code or '24' }}</span>{% endif %}
+  </div>
+</section>
+
+<div class="mx-wrap">
+  {% if not m.is_public %}<p class="mx-note mx-note--warn">Visitors can't see this page yet. It is {{ 'a draft' if m.status == 'draft' else 'hidden' }}.</p>{% endif %}
+  {% if c.canceled %}<p class="mx-note mx-note--warn"><b>This marathon is canceled.</b> {{ m.status_note or '' }}</p>
+  {% elif m.status_note %}<p class="mx-note"><b>Update.</b> {{ m.status_note }}</p>{% endif %}
+
+  {% if not c.canceled and (now_meeting or next_meeting) and not c.over %}
+  <section class="mx-live" aria-label="Now and next">
+    {% if now_meeting %}<div class="mx-live-now"><p><span class="mx-badge mx-badge--live"><i></i>On now</span> until {{ clock(now_meeting.ends_at) }}</p>
+      <h2><a href="#m{{ now_meeting.id }}">{{ now_meeting.title or 'Meeting' }}</a></h2>{% if now_meeting.speaker %}<p>{{ now_meeting.speaker }}</p>{% endif %}
+      {% set url = now_meeting.zoom_url or m.zoom_url %}{% if m.is_online and url %}<a class="mx-btn mx-btn--accent" href="{{ url|safe_url }}" target="_blank" rel="noopener">{{ icon('video') }}Join now</a>{% endif %}</div>{% endif %}
+    {% if next_meeting %}<div class="mx-live-next"><p>{{ 'Up next' if now_meeting or c.live else 'First meeting' if next_meeting.id == m.meetings[0].id else 'Next meeting' }}</p>
+      <h2><a href="#m{{ next_meeting.id }}">{{ next_meeting.title or 'Meeting' }}</a></h2><p><time datetime="{{ next_meeting.starts_at.isoformat() }}Z" data-mx-until>{{ clock(next_meeting.starts_at) }}</time>{% if next_meeting.speaker %}, {{ next_meeting.speaker }}{% endif %}</p></div>{% endif %}
+  </section>
+  {% endif %}
+
+  <div class="mx-event-cols">
+    <div class="mx-event-main">
+      <section aria-labelledby="schedule" data-mx-schedule>
+        <div class="mx-sched-head">
+          <h2 id="schedule">Schedule</h2>
+          {% if facts.count %}<p>{{ facts.count }} meeting{{ '' if facts.count == 1 else 's' }} over {{ facts.hours }} hour{{ '' if facts.hours == 1 else 's' }}{% if facts.nonstop %}, around the clock{% endif %}</p>{% endif %}
+        </div>
+        {% if days %}
+        <div class="mx-sched-tools">
+          {% if m.format != 'in_person' and not same_clock %}
+          <div class="mx-seg" role="group" aria-label="Clock">
+            <a href="?"{% if not event_clock %} aria-current="true"{% endif %}>My time</a>
+            <a href="?clock=event"{% if event_clock %} aria-current="true"{% endif %}>{{ event_label }}</a>
+          </div>
+          {% endif %}
+          {% if facts.count > 8 %}
+          <label class="mx-search mx-search--s">{{ icon('search') }}<input type="search" data-mx-find placeholder="Find a meeting or speaker" aria-label="Find a meeting"></label>
+          {% if kinds|length > 1 %}<label class="mx-select"><span class="mx-sr">Kind of meeting</span><select data-mx-kind><option value="">Every kind</option>{% for k in kinds %}<option>{{ k }}</option>{% endfor %}</select></label>{% endif %}
+          {% endif %}
+          <span class="mx-sched-clock">{{ icon('clock') }}{% if m.format == 'in_person' %}Local time, {% endif %}{{ clock_label }}</span>
+        </div>
+        {% if days|length > 1 %}
+        <div class="mx-days" role="tablist" aria-label="Days">
+          {% for d in days %}
+          <button type="button" role="tab" id="tab-{{ d.key }}" aria-controls="day-{{ d.key }}" aria-selected="{{ 'true' if d.key == open_day else 'false' }}"{% if d.key != open_day %} tabindex="-1"{% endif %} class="{{ 'is-past' if d.state == 'past' }}">
+            <span>{{ 'Today' if d.is_today else d.date.strftime('%a') }}</span><b>{{ d.date.strftime('%b %-d') }}</b><small data-mx-count>{{ d.rows|length }} meeting{{ '' if d.rows|length == 1 else 's' }}</small></button>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% for d in days %}
+        <div class="mx-daypanel" id="day-{{ d.key }}"{% if days|length > 1 %} role="tabpanel" aria-labelledby="tab-{{ d.key }}"{% endif %}{% if d.key != open_day %} data-shut{% endif %}>
+          <div class="mx-strip" aria-hidden="true">
+            {% for r in d.rows %}<a href="#m{{ r.id }}" class="is-{{ r.state }}" tabindex="-1" style="left: {{ r.left }}%; width: {{ r.width }}%" title="{{ r.time }} {{ r.meeting.title }}"></a>{% endfor %}
+            <span>12 AM</span><span>6 AM</span><span>Noon</span><span>6 PM</span><span>12 AM</span>
+          </div>
+          {% for part in d.parts %}
+          <section class="mx-part"><h3>{{ icon(part.icon) }}{{ part.label }}<small>{{ part.rows|length }}</small></h3>
+            <ol>
+              {% for r in part.rows %}{% set mt = r.meeting %}
+              <li class="mx-mt is-{{ r.state }}" id="m{{ r.id }}" data-kind="{{ mt.kind }}" data-find="{{ [r.time, mt.title, mt.kind, mt.speaker or '', mt.host or '', mt.language or '', mt.room or '', mt.notes or '']|join(' ')|lower }}">
+                <div class="mx-mt-time"><time datetime="{{ mt.starts_at.isoformat() }}Z">{{ r.time }}</time><span>{{ r.duration }}</span></div>
+                <div class="mx-mt-main">
+                  <h4>{{ mt.title or mt.kind or 'Meeting' }}{% if r.state == 'now' %} <span class="mx-badge mx-badge--live"><i></i>On now</span>{% endif %}</h4>
+                  {% if mt.speaker %}<p class="mx-mt-who">{{ icon('mic') }}{{ mt.speaker }}</p>{% endif %}
+                  {% if mt.host %}<p class="mx-mt-host">Hosted by {{ mt.host }}</p>{% endif %}
+                  {% if mt.notes %}<p class="mx-mt-notes">{{ mt.notes }}</p>{% endif %}
+                  {% if mt.zoom_url or mt.zoom_id %}<p class="mx-mt-zoom">Own Zoom room{% if mt.zoom_url %}: <a href="{{ mt.zoom_url|safe_url }}" target="_blank" rel="noopener">join</a>{% endif %}{% if mt.zoom_id %}, ID {{ mt.zoom_id }}{% endif %}{% if mt.zoom_passcode %}, passcode {{ mt.zoom_passcode }}{% endif %}</p>{% endif %}
+                </div>
+                <div class="mx-mt-side">{% if mt.kind and mt.title %}<span class="mx-tag">{{ mt.kind }}</span>{% endif %}{% if mt.language %}<span class="mx-tag">{{ mt.language }}</span>{% endif %}{% if mt.room %}<span class="mx-tag">{{ mt.room }}</span>{% endif %}
+                  <span class="mx-mt-tools">{{ copy(link ~ '#m' ~ r.id, 'Copy link to this meeting', 'mx-icon-btn') }}<a class="mx-icon-btn" href="{{ url_for('marathons.marathon_ics', slug=m.slug, meeting=r.id) }}" aria-label="Add this meeting to a calendar">{{ icon('calendar') }}</a></span></div>
+              </li>
+              {% endfor %}
+            </ol></section>
+          {% endfor %}
+        </div>
+        {% endfor %}
+        <p class="mx-empty-line" data-mx-none hidden>No meeting matches that search.</p>
+        {% else %}
+        <p class="mx-empty-line">The meeting schedule isn't posted yet. Check back closer to the day.</p>
+        {% endif %}
+      </section>
+      {% if m.description %}<section class="mx-about"><h2>About this marathon</h2><div class="mx-prose">{{ m.description|markdown_plain }}</div></section>{% endif %}
+    </div>
+
+    <aside class="mx-event-side">
+      {% if m.is_online and (m.zoom_url or m.zoom_id or m.zoom_phone or m.online_notes) %}
+      <section class="mx-panel mx-panel--color"><h2>{{ icon('video') }}Online</h2>
+        {{ join(m.zoom_url, m.zoom_id, m.zoom_passcode) }}
+        {% if m.zoom_phone %}<p><b>By phone</b><br>{{ m.zoom_phone }}</p>{% endif %}
+        {% if m.zoom_url %}{{ copy(m.zoom_url, 'Copy Zoom link', 'mx-link') }}{% endif %}
+        {% if m.online_notes %}<p><span class="mx-lines">{{ m.online_notes }}</span></p>{% endif %}</section>
+      {% endif %}
+      {% if m.is_in_person and (m.venue_name or m.address) %}
+      <section class="mx-panel"><h2>{{ icon('map-pin') }}In person</h2>
+        <address>{% if m.venue_name %}<b>{{ m.venue_name }}</b><br>{% endif %}<span class="mx-lines">{{ (m.address or '') }}</span></address>
+        <div class="mx-panel-row"><a class="mx-btn mx-btn--quiet" href="{{ (m.map_url or 'https://www.google.com/maps/search/?api=1&query=' ~ ((m.venue_name or '') ~ ' ' ~ (m.address or ''))|trim|urlencode)|safe_url }}" target="_blank" rel="noopener">{{ icon('map') }}Open map</a>
+        {% if m.address %}{{ copy((m.venue_name ~ ', ' if m.venue_name else '') ~ m.address|replace('\n', ', '), 'Copy address') }}{% endif %}</div>
+        {% if m.location_notes %}<p><span class="mx-lines">{{ m.location_notes }}</span></p>{% endif %}</section>
+      {% endif %}
+      <section class="mx-panel"><h2>{{ icon('users') }}Host</h2>
+        <p class="mx-host">{% if m.account.logo_filename %}<img src="{{ mx_art(m.account.logo_filename, 240) }}" alt="">{% endif %}<a href="{{ url_for('marathons.fellowship_page', slug=m.account.slug) }}"><b>{{ m.account.group_name }}</b></a></p>
+        <ul class="mx-contact">
+          {% if m.contact_name %}<li>{{ icon('user') }}{{ m.contact_name }}</li>{% endif %}
+          {% if m.contact_email %}<li>{{ icon('mail') }}<a href="mailto:{{ m.contact_email }}">{{ m.contact_email }}</a></li>{% endif %}
+          {% if m.contact_phone %}<li>{{ icon('phone') }}<a href="tel:{{ m.contact_phone|replace(' ', '') }}">{{ m.contact_phone }}</a></li>{% endif %}
+          {% if m.website %}<li>{{ icon('globe') }}<a href="{{ m.website|safe_url }}" target="_blank" rel="noopener">{{ m.website|replace('https://', '')|replace('http://', '')|trim('/') }}</a></li>{% endif %}
+          {% if m.language %}<li>{{ icon('message-circle') }}{{ m.language }}</li>{% endif %}
+        </ul></section>
+      {% if m.format != 'in_person' %}{{ zone_picker(mx_zone, mx_zone_label) }}{% endif %}
+    </aside>
+  </div>
+
+  {% if more %}<section class="mx-more"><h2>More from {{ m.account.group_name }}</h2><div class="mx-grid">{% for x in more %}{{ marathon_card(x) }}{% endfor %}</div></section>{% endif %}
+</div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='marathons/js/schedule.js', v=app_build_id) }}" type="module"></script>{% endblock %}

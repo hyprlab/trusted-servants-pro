@@ -1,0 +1,20 @@
+{% extends "marathons/base.html" %}
+{% from "marathons/_macros.html" import page_top, empty with context %}
+{% block title %}Fellowships · {{ mx.name }}{% endblock %}
+{% block content %}
+{{ page_top('Fellowships', 'Choose a type to see its marathons, or a group to see everything it hosts.') }}
+<div class="mx-wrap">
+  {% include "marathons/_types.html" %}
+  <section class="mx-groups"><h2>Groups that post here</h2>
+    {% if groups %}<div class="mx-group-grid">
+      {% for g in groups %}{% set n = upcoming.get(g.id, 0) %}
+      <a class="mx-group" href="{{ url_for('marathons.fellowship_page', slug=g.slug) }}" style="--c: {{ g.program.color if g.program else mx.brand }}; --ci: {{ mx_ink_on(g.program.color if g.program else mx.brand) }}">
+        {% if g.logo_filename %}<img src="{{ mx_art(g.logo_filename, 120) }}" alt="">{% else %}<span class="mx-group-code" style="--n: {{ (g.program.code if g.program else '')|length or 2 }}">{{ g.program.code if g.program else g.group_name[:2] }}</span>{% endif %}
+        <span><b>{{ g.group_name }}</b><small>{{ g.region or (g.program.name if g.program else '') }}</small></span>
+        {% if n %}<em>{{ n }} coming up</em>{% endif %}
+      </a>
+      {% endfor %}</div>
+    {% else %}{{ empty('No groups yet', 'Groups appear here once their accounts are approved.') }}{% endif %}
+  </section>
+</div>
+{% endblock %}

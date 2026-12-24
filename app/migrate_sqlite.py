@@ -48,6 +48,7 @@ def _migrate_sqlite(app):
         _later_site_setting_columns(add)
         _recovery_contact_and_nav_link_columns(add)
         _page_and_other_columns(add)
+        _event_sync_and_blast_columns(add)
         _site_setting_backfills(conn, newly_added)
         _seed_utility_bar(app, conn)
 
@@ -162,9 +163,9 @@ def _meeting_and_library_columns(conn, add, newly_added):
 
 def _rename_retired_roles(conn):
     # The frontend_editor role was retired in favor of admin-only
-    # Web Frontend access. Demote any pre-existing frontend_editor
+    # Website access. Demote any pre-existing frontend_editor
     # user to editor (they keep their broad editor authority — the
-    # only thing they lose is the Web Frontend module, which is now
+    # only thing they lose is the website module, which is now
     # admin-only). Run on every boot rather than guarded on a column
     # add: there's no schema flag indicating "FE users have been
     # migrated", so we let the UPDATE be a cheap no-op when the
@@ -436,9 +437,13 @@ def _page_and_other_columns(add):
         ("og_image_filename", "VARCHAR(500)"),
         ("draft_json", "TEXT"),
         ("draft_saved_at", "DATETIME"),
+        # Which website the page belongs to (SiteSetting.site_kind).
+        ("site_kind", "VARCHAR(16) NOT NULL DEFAULT 'fellowship'"),
     ):
         add("page", col, ddl)
 
+
+def _event_sync_and_blast_columns(add):
     # NotFoundEvent — added in 2.8.1. Captures the source IP on
     # public 404s so the Watchtower 404s tab can show "who's hitting
     # this URL" and offer a one-click block. Existing rows get NULL

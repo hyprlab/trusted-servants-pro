@@ -1,0 +1,17 @@
+{% extends "marathons/account/tab.html" %}
+{% from "marathons/account/_fields.html" import text, area, choose, program_field, zone_field, moment, format_field, token with context %}
+{% from "marathons/_macros.html" import marathon_card with context %}
+{% block tab %}
+<div class="ac-two"><div class="ac-panel">
+  <h2>Artwork</h2><p class="ac-lead">Your flyer or banner. Any shape works; a wide one fills its card best. JPG, PNG, WebP or GIF, up to 20 MB.</p>
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('marathons.upload_artwork', marathon_id=marathon.id) }}" class="ac-drop" data-drop>{{ token() }}
+    {% if marathon.artwork_filename %}<img src="{{ mx_art(marathon.artwork_filename, 720) }}" alt="Your artwork">{% else %}{{ icon('image', 'ac-big') }}{% endif %}
+    <label class="mx-btn mx-btn--brand" for="art">{{ icon('upload') }}<span data-says>{{ 'Replace it' if marathon.artwork_filename else 'Choose a picture' }}</span></label><p class="ac-help">or drop it here</p>
+    <input id="art" type="file" name="artwork" accept="image/jpeg,image/png,image/webp,image/gif"><noscript><button class="mx-btn mx-btn--quiet">Upload</button></noscript></form>
+  {% if marathon.artwork_filename %}<form method="post" action="{{ url_for('marathons.upload_artwork', marathon_id=marathon.id) }}">{{ token() }}<button class="mx-link" name="remove" value="1">Remove the artwork</button></form>{% endif %}
+  <form method="post" data-guard novalidate>{{ token() }}
+    <div class="ac-grid">{% if marathon.artwork_filename %}{{ text('artwork_alt', 'Describe the artwork', 'For people who can\'t see it: what it shows and says.', cls='ac-wide') }}{% endif %}
+      <div class="ac-field ac-wide"><span class="ac-label">Color</span><div class="ac-color"><label class="ac-check"><input type="checkbox" name="own_color" value="1"{% if values.own_color %} checked{% endif %} data-own-color> Use our own color</label><input type="color" name="accent_color" value="{{ values.accent_color or c.color }}" aria-label="Color" data-color></div><p class="ac-help">Otherwise it takes your fellowship's color.</p></div></div>
+    {% include "marathons/account/_save.html" %}</form></div>
+  <div class="ac-aside"><h2>How it looks in the list</h2><div inert data-card>{{ marathon_card(c) }}</div></div></div>
+{% endblock %}

@@ -1,0 +1,2 @@
+{% from "marathons/parts/_head.html" import section_head with context %}
+<section class="mx-sec"{% if v.heading %} aria-labelledby="{{ part_id }}"{% endif %}>{{ section_head(v, part_id) }}{% include "marathons/_types.html" %}</section>

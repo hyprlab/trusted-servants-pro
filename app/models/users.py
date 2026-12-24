@@ -61,8 +61,8 @@ class User(UserMixin, db.Model):
     dash_show_trusted_servants = db.Column(db.Boolean, nullable=False, default=True)
     dash_show_release_notes = db.Column(db.Boolean, nullable=False, default=True)
     # When True, the main app sidebar auto-collapses to a hamburger
-    # menu while the user is inside the Web Frontend admin (/frontend/…).
-    # The Web Frontend has its own sub-nav (fe-admin-subnav) so the
+    # menu while the user is inside the website admin (/frontend/…).
+    # The website has its own sub-nav (fe-admin-subnav) so the
     # outer sidebar competes with editing canvas width on laptops; the
     # auto-collapse trades it for the existing mobile sidebar UX so
     # admins get the full content area back. Default on per the user
@@ -70,7 +70,7 @@ class User(UserMixin, db.Model):
     fe_admin_autohide_sidebar = db.Column(db.Boolean, nullable=False, default=True)
     dash_order_json = db.Column(db.Text)
 
-    # Web Frontend overview widget toggles + order. Mirrors the main
+    # Website overview widget toggles + order. Mirrors the main
     # dashboard's dash_show_* / dash_order_json pair so the overview tab
     # at /tspro/frontend/ has the same per-user customise + drag-reorder
     # UX as the home dashboard.
@@ -139,7 +139,7 @@ class User(UserMixin, db.Model):
         return self.role in ("admin", "editor", "intergroup_member")
 
     def can_edit_frontend(self):
-        """Authorized to edit the Web Frontend module and preview it
+        """Authorized to edit the website module and preview it
         while the public toggle is off. Admins only — the dedicated
         ``frontend_editor`` role was retired."""
         return self.role == "admin"
@@ -452,7 +452,7 @@ class McpToken(db.Model):
     """An access token for the built-in MCP server (``app/mcp/``).
 
     Each token belongs to one admin and acts as that admin: an agent's
-    change is posted through the same Web Frontend forms the admin would
+    change is posted through the same website forms the admin would
     use, and is logged under their name with the token's label. Only the
     SHA-256 of the token is stored; the token itself is shown once, when
     it is made. ``access`` is ``read`` (look only), ``write`` (change, but

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_help_chip.html" import chip, hrow %}
+{% from "_row_menu.html" import row_menu %}
+{% from "marathon_admin/_parts.html" import type_chip, state, marathon_table, account_table, tabs with context %}
+{% block heading %}Fellowship types{% endblock %}
+{% block heading_help %}The fellowships visitors can filter by, in this order. Each marathon takes its fellowship's color unless its group picked one.{% endblock %}
+{% block top_actions %}<button type="button" class="btn btn-primary" data-open-modal="type-new">{{ icon('plus') }} Add a type</button>{% endblock %}
+{% block content %}
+{% macro type_modal(id, p) %}<div class="modal" id="{{ id }}" aria-hidden="true"><div class="modal-backdrop" data-close></div><div class="modal-panel" role="dialog" aria-modal="true"><form class="form" method="post" action="{{ url_for('main.marathon_program_save') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="program_id" value="{{ p.id if p }}">
+  <div class="modal-head"><h2>{{ 'Edit ' ~ p.code if p else 'Add a type' }}</h2><button type="button" class="icon-btn" data-close>{{ icon('x') }}</button></div>
+  <div class="modal-body"><label class="st-field"><span>Short name</span><input type="text" name="code" value="{{ p.code if p }}" required maxlength="24" placeholder="AA"></label><label class="st-field"><span>Full name</span><input type="text" name="name" value="{{ p.name if p }}" maxlength="160" placeholder="Alcoholics Anonymous"></label>
+    <div class="st-field"><span>Color</span><div class="mxa-color"><input type="color" name="color" value="{{ p.color if p else mx.brand }}" aria-label="Color"></div></div><label class="check"><input type="checkbox" name="is_active" value="1"{% if not p or p.is_active %} checked{% endif %}><span>Show it to visitors and in the sign-up form</span></label></div>
+  <div class="modal-foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Save</button></div></form></div></div>{% endmacro %}
+<div class="fe-admin-layout">
+  {% include "_frontend_subnav.html" %}
+  <div class="fe-admin-main">
+    <section class="card" data-no-collapse><div class="fe-tbl-scroll"><table class="tbl"><thead><tr><th>Type</th><th>Full name</th><th class="hide-sm">Marathons</th><th>Order</th><th class="th-actions">Actions</th></tr></thead><tbody>
+      {% for p in programs %}<tr><td>{{ type_chip(p) }}{% if not p.is_active %} <span class="chip">Hidden</span>{% endif %}</td><td>{{ p.name }}</td><td class="hide-sm">{{ used.get(p.id, 0) }}</td>
+        <td><form method="post" class="mxa-move" action="{{ url_for('main.marathon_program_move', program_id=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-btn" name="way" value="up" aria-label="Move {{ p.code }} up"{% if loop.first %} disabled{% endif %}>{{ icon('arrow-up') }}</button><button class="icon-btn" name="way" value="down" aria-label="Move {{ p.code }} down"{% if loop.last %} disabled{% endif %}>{{ icon('arrow-down') }}</button></form></td>
+        <td class="row-actions">{% call row_menu() %}<button type="button" class="row-menu-item" data-open-modal="type-{{ p.id }}">{{ icon('pencil') }}<span>Edit</span></button><div class="row-menu-sep" role="separator"></div><form method="post" action="{{ url_for('main.marathon_program_delete', program_id=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="row-menu-item row-menu-item-danger">{{ icon('trash') }}<span>Delete</span></button></form>{% endcall %}</td></tr>{% endfor %}</tbody></table></div></section>
+  </div></div>
+{{ type_modal('type-new', none) }}{% for p in programs %}{{ type_modal('type-' ~ p.id, p) }}{% endfor %}
+{% endblock %}

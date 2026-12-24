@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The emails of the Marathon website. Each returns whether it was sent; a
+site with no mail set up sends none, and the admin passes the news on."""
+
+from ..frontend.branded_email import _render_branded_email
+from ..mail import send_mail
+from ..routes.site_settings import _public_url_for
+from . import settings
+
+
+def _send(site, to, subject, intro, *, link="", label="", note="", rows=None):
+    if not to or not site or not site.mail_ready():
+        return False
+    name = settings.get(site)["name"]
+    lines = [intro, *[f"{r['label']}: {r['value']}" for r in rows or []]]
+    lines += [f"{label}: {link}"] if link else []
+    lines += [note] if note else []
+    html = _render_branded_email(
+        site,
+        title=subject,
+        intro=intro,
+        fields=rows,
+        cta_url=link or None,
+        cta_label=label or None,
+        meta_text=note or None,
+    )
+    ok, _err = send_mail(site, to, f"{subject} | {name}", "\n\n".join(lines), body_html=html)
+    return bool(ok)
+
+
+def new_account(site, account):
+    """Tells the admin there is an account to approve."""
+    to = settings.get(site)["notify"] or site.access_request_to or ""
+    rows = [
+        {"label": "Fellowship", "value": account.group_name},
+        {"label": "Type", "value": account.program.name if account.program else ""},
+        {"label": "Contact", "value": account.contact_name},
+        {"label": "Email", "value": account.email, "type": "email"},
+        {"label": "Phone", "value": account.phone, "type": "phone"},
+        {"label": "Website", "value": account.website, "type": "url"},
+        {"label": "Message", "value": account.signup_note},
+    ]
+    return _send(
+        site,
+        to,
+        "New fellowship account to approve",
+        f"{account.group_name} asked for an account to post marathons.",
+        link=_public_url_for("main.marathon_account_view", account_id=account.id),
+        label="Review the account",
+        rows=[r for r in rows if r["value"]],
+    )
+
+
+def approved(site, account):
+    return _send(
+        site,
+        account.email,
+        "Your account is approved",
+        f"{account.group_name} can now post marathons. Sign in to add your first one. "
+        "You can change it whenever you like, and nothing needs our approval.",
+        link=_public_url_for("marathons.sign_in"),
+        label="Sign in",
+    )
+
+
+def declined(site, account):
+    note = f"\n\n{account.status_note}" if account.status_note else ""
+    contact = settings.get(site)["contact_email"]
+    return _send(
+        site,
+        account.email,
+        "About your account request",
+        f"We couldn't approve an account for {account.group_name}.{note}",
+        note=f"Questions? Write to {contact}." if contact else "",
+    )
+
+
+def reset(site, account, token):
+    return _send(
+        site,
+        account.email,
+        "Choose a new password",
+        f"Someone asked for a new password for {account.group_name}. The link works once, for two hours.",
+        link=_public_url_for("marathons.reset_password", token=token),
+        label="Choose a password",
+        note="If it wasn't you, ignore this email and your password stays the same.",
+    )
+
+
+def invited(site, account, token):
+    return _send(
+        site,
+        account.email,
+        "Your account is ready",
+        f"An account was made for {account.group_name} to post marathons. Choose a password to start. "
+        "The link works once, for seven days.",
+        link=_public_url_for("marathons.reset_password", token=token),
+        label="Choose a password",
+    )

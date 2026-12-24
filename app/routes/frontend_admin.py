@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The web frontend admin hub: its dashboard, preview, thumbnails, on and
+"""The website admin hub: its dashboard, preview, thumbnails, on and
 off switches, the Branding, Fonts and icons and Forms pages, and visitor
 metrics."""
 
@@ -7,6 +7,7 @@ from flask import flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user
 
 from ..models import CustomFont, CustomIcon, FrontendNavItem, Page, UrlRedirect, db
+from ..site_kind import overview_endpoint
 from .core import _get_site_setting, _safe_referrer, admin_required, bp
 from .dashboard import FE_DASHBOARD_WIDGET_KEYS, _fe_dashboard_order
 
@@ -15,7 +16,7 @@ from .dashboard import FE_DASHBOARD_WIDGET_KEYS, _fe_dashboard_order
 @admin_required
 def frontend_staged_preview():
     """Render a public page with unsaved settings applied, for the live
-    previews on the Web Frontend pages. JSON body:
+    previews on the website pages. JSON body:
     ``{"path": "/meetings", "forms": [{"action": url, "fields": [[k, v]]}]}``.
     Nothing is saved: see ``app/staged_preview.py``."""
     from ..staged_preview import render_staged
@@ -67,8 +68,8 @@ def frontend_toggle():
     s = _get_site_setting()
     s.frontend_enabled = request.form.get("frontend_enabled") == "1"
     db.session.commit()
-    flash("Public frontend enabled" if s.frontend_enabled else "Public frontend disabled", "success")
-    return redirect(url_for("main.frontend_dashboard"))
+    flash("The website is live" if s.frontend_enabled else "The website is off", "success")
+    return redirect(url_for(overview_endpoint(s)))
 
 
 @bp.route("/frontend/autohide-sidebar-save", methods=["POST"])
@@ -76,11 +77,11 @@ def frontend_toggle():
 def frontend_autohide_sidebar_save():
     """Per-user pref — collapse the outer app sidebar to a hamburger
     while the user is inside /frontend/… Saves to User.fe_admin_autohide_sidebar
-    (default True). Body.fe-admin-autohide on every Web Frontend page
+    (default True). Body.fe-admin-autohide on every website page
     drives the existing mobile-hide CSS at all viewport widths when on."""
     current_user.fe_admin_autohide_sidebar = request.form.get("fe_admin_autohide_sidebar") == "1"
     db.session.commit()
-    # The Hide main sidebar switch in the Web Frontend subnav flips the layout
+    # The Hide main sidebar switch in the website subnav flips the layout
     # in place and saves in the background: no flash, no redirect.
     if request.headers.get("X-Requested-With") == "fetch":
         return jsonify(ok=True, on=current_user.fe_admin_autohide_sidebar)
@@ -94,27 +95,35 @@ def frontend_autohide_sidebar_save():
 @bp.route("/frontend/module-toggle", methods=["POST"])
 @admin_required
 def frontend_module_toggle():
-    """Enable or disable the Web Frontend module entirely. When disabled the
-    sidebar entry is hidden, the admin editor routes are blocked, and the
-    public homepage stops serving regardless of the public-visibility toggle."""
+    """Turn the Fellowship or the Marathon website (``kind``) on or off.
+    Only one can be on: turning one on turns the other off (app/site_kind.py).
+    With both off the sidebar entry is hidden, the admin's routes are blocked
+    and the public address leads to the sign-in page."""
+    from .. import site_kind
+
     s = _get_site_setting()
-    s.frontend_module_enabled = request.form.get("frontend_module_enabled") == "1"
+    kind = request.form.get("kind") if request.form.get("kind") in site_kind.LABELS else s.site_kind
+    name = site_kind.LABELS[kind]
+    if request.form.get("frontend_module_enabled") != "1":
+        if s.site_kind == kind:
+            s.frontend_module_enabled = False
+            db.session.commit()
+        flash(f"{name} turned off", "success")
+        return redirect(_safe_referrer() or url_for("main.index"))
+    site_kind.turn_on(s, kind)
+    if s.is_marathon:
+        from ..marathons.seed import ensure_site
+
+        ensure_site(s)
     db.session.commit()
-    flash(
-        "Web Frontend module enabled" if s.frontend_module_enabled else "Web Frontend module disabled",
-        "success",
-    )
-    # When disabling from the settings modal we stay on the current page;
-    # when enabling, jump into the dashboard so the admin can keep going.
-    if s.frontend_module_enabled:
-        return redirect(url_for("main.frontend_dashboard"))
-    return redirect(_safe_referrer() or url_for("main.index"))
+    flash(f"{name} turned on", "success")
+    return redirect(url_for(site_kind.overview_endpoint(s)))
 
 
 @bp.route("/frontend/")
 @admin_required
 def frontend_dashboard():
-    """Web Frontend overview tab. Same dashboard-widget pattern as the
+    """Website overview tab. Same dashboard-widget pattern as the
     home dashboard: a draggable grid of section widgets, each gated by
     a ``fe_dash_show_<slug>`` user pref. Per-user order persisted in
     ``fe_dash_order_json`` and drained back into ``_fe_dashboard_order``.
@@ -142,12 +151,12 @@ def frontend_dashboard():
     theme_key = s.frontend_theme or "classic"
     theme = next((t for t in THEMES if t["key"] == theme_key), {"name": theme_key})
     page_counts = {
-        "published": Page.query.filter(Page.is_published.is_(True), Page.is_private.is_(False)).count(),
-        "private": Page.query.filter(Page.is_private.is_(True)).count(),
-        "draft": Page.query.filter(Page.is_published.is_(False), Page.is_private.is_(False)).count(),
-        "unpublished_changes": Page.query.filter(Page.draft_json.isnot(None)).count(),
+        "published": Page.for_site(s).filter(Page.is_published.is_(True), Page.is_private.is_(False)).count(),
+        "private": Page.for_site(s).filter(Page.is_private.is_(True)).count(),
+        "draft": Page.for_site(s).filter(Page.is_published.is_(False), Page.is_private.is_(False)).count(),
+        "unpublished_changes": Page.for_site(s).filter(Page.draft_json.isnot(None)).count(),
     }
-    recent_pages = Page.query.order_by(Page.updated_at.desc()).limit(6).all()
+    recent_pages = Page.for_site(s).order_by(Page.updated_at.desc()).limit(6).all()
     try:
         missing = _wt.top_missing_paths(days=30, limit=5)
         missing_total = (_wt.not_found_summary(days=30) or {}).get("total_window", 0)
@@ -166,7 +175,7 @@ def frontend_dashboard():
         theme_name=theme.get("name") or theme_key,
         recent_pages=recent_pages,
         page_counts=page_counts,
-        pages_count=Page.query.count(),
+        pages_count=Page.for_site(s).count(),
         redirects_count=UrlRedirect.query.count(),
         recent_redirects=(UrlRedirect.query.order_by(UrlRedirect.created_at.desc()).limit(5).all()),
         missing_paths=missing,
@@ -179,7 +188,7 @@ def frontend_dashboard():
 @bp.route("/frontend/customize", methods=["POST"])
 @admin_required
 def fe_dashboard_customize():
-    """Save the per-user Web Frontend widget visibility toggles. Same
+    """Save the per-user website widget visibility toggles. Same
     shape as ``dashboard_customize`` — each checkbox value=1 → True,
     missing → False."""
     for slug in FE_DASHBOARD_WIDGET_KEYS:
@@ -187,7 +196,7 @@ def fe_dashboard_customize():
         setattr(current_user, col, request.form.get(col) == "1")
     current_user.fe_admin_autohide_sidebar = request.form.get("fe_admin_autohide_sidebar") == "1"
     db.session.commit()
-    flash("Web Frontend overview updated", "success")
+    flash("Website overview updated", "success")
     return redirect(url_for("main.frontend_dashboard"))
 
 
@@ -265,7 +274,7 @@ def _resolve_metrics_window(arg):
 @bp.route("/frontend/metrics")
 @admin_required
 def visitor_metrics_page():
-    """Legacy redirect — the standalone Web Frontend Visitor Metrics
+    """Legacy redirect — the standalone website Visitor Metrics
     page was folded into the Watchtower Visitors tab so all traffic
     insight lives in one place. The query string carries through so
     bookmarked `?window=...` links keep working."""

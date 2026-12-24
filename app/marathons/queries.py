@@ -1,0 +1,248 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Which marathons a visitor asked for. The filters live in the address, so
+every view of the site can be linked, bookmarked and shared."""
+
+from dataclasses import dataclass, field, replace
+from datetime import date, timedelta
+from urllib.parse import urlencode
+
+from sqlalchemy import func, or_
+from sqlalchemy.orm import joinedload
+
+from ..models import Marathon, MarathonAccount, MarathonMeeting, MarathonProgram, db
+from . import times
+from .vocab import OCCASION_NAMES
+
+WHEN = [
+    ("upcoming", "Upcoming"),
+    ("live", "Happening now"),
+    ("today", "Today"),
+    ("week", "Next 7 days"),
+    ("month", "Next 30 days"),
+    ("past", "Past"),
+]
+FORMATS = ("online", "in_person")
+
+
+@dataclass(frozen=True)
+class Filters:
+    q: str = ""
+    types: tuple = ()
+    format: str = ""
+    when: str = "upcoming"
+    start: date | None = None
+    end: date | None = None
+    occasion: str = ""
+    region: str = ""
+    language: str = ""
+    group: str = ""
+    extra: dict = field(default_factory=dict)
+
+    @property
+    def params(self):
+        """The filters that differ from "everything upcoming", for a link."""
+        out = [(k, getattr(self, k)) for k in ("q", "format", "occasion", "region", "language", "group")]
+        out = [(k, v) for k, v in out if v]
+        out += [("type", t) for t in self.types]
+        if self.start:
+            out.append(("from", self.start.isoformat()))
+        if self.end:
+            out.append(("to", self.end.isoformat()))
+        if self.when != "upcoming" and not (self.start or self.end):
+            out.append(("when", self.when))
+        return out
+
+    @property
+    def count(self):
+        """How many filters are on, the search aside."""
+        dates = 1 if (self.start or self.end) else 0
+        return len([p for p in self.params if p[0] not in ("q", "from", "to")]) + dates
+
+    def query(self, **changes):
+        """The query string with some filters changed (``type`` toggles)."""
+        toggled = changes.pop("type", None)
+        new = replace(self, **{k: v for k, v in changes.items() if k in self.__dataclass_fields__})
+        if toggled:
+            kept = tuple(t for t in new.types if t != toggled)
+            new = replace(new, types=kept if toggled in new.types else (*new.types, toggled))
+        return urlencode(new.params + list(new.extra.items()))
+
+
+def parse_date(raw):
+    try:
+        return date.fromisoformat((raw or "").strip()[:10])
+    except ValueError:
+        return None
+
+
+def from_args(args, extra=None):
+    """Filters from a request's arguments; anything unknown is ignored."""
+    when = args.get("when", "")
+    fmt = args.get("format", "")
+    occasion = args.get("occasion", "")
+    return Filters(
+        q=" ".join(args.get("q", "").split())[:120],
+        types=tuple(dict.fromkeys(t[:60] for t in args.getlist("type") if t))[:30],
+        format=fmt if fmt in FORMATS else "",
+        when=when if when in dict(WHEN) else "upcoming",
+        start=parse_date(args.get("from")),
+        end=parse_date(args.get("to")),
+        occasion=occasion if occasion in OCCASION_NAMES else "",
+        region=args.get("region", "").strip()[:160],
+        language=args.get("language", "").strip()[:60],
+        group=args.get("group", "").strip()[:120],
+        extra=extra or {},
+    )
+
+
+def _open():
+    """Every marathon a visitor may open (Marathon.is_public as SQL)."""
+    return Marathon.query.join(MarathonAccount).filter(
+        Marathon.status.in_(("published", "canceled")),
+        Marathon.is_hidden.is_(False),
+        MarathonAccount.status == "approved",
+    )
+
+
+def public():
+    """The same, with what a card shows loaded in one go."""
+    return _open().options(joinedload(Marathon.account), joinedload(Marathon.program))
+
+
+def _search(query, text):
+    """Every word must appear somewhere: the marathon, who holds it, its
+    fellowship, or one of its meetings."""
+    for word in text.split()[:8]:
+        like = "%" + word.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+
+        def has(*cols, like=like):
+            return or_(*[c.ilike(like, escape="\\") for c in cols])
+
+        meetings = db.session.query(MarathonMeeting.marathon_id).filter(
+            has(MarathonMeeting.title, MarathonMeeting.speaker, MarathonMeeting.kind, MarathonMeeting.host)
+        )
+        types = db.session.query(MarathonProgram.id).filter(has(MarathonProgram.code, MarathonProgram.name))
+        query = query.filter(
+            or_(
+                has(Marathon.title, Marathon.summary, Marathon.description, Marathon.occasion),
+                has(Marathon.venue_name, Marathon.address, Marathon.region, MarathonAccount.group_name),
+                Marathon.id.in_(meetings),
+                Marathon.program_id.in_(types),
+            )
+        )
+    return query
+
+
+def scoped(query, f):
+    """Every filter but the dates."""
+    if f.q:
+        query = _search(query, f.q)
+    if f.types:
+        ids = db.session.query(MarathonProgram.id).filter(MarathonProgram.slug.in_(f.types))
+        query = query.filter(Marathon.program_id.in_(ids))
+    if f.format:
+        query = query.filter(Marathon.format.in_((f.format, "hybrid")))
+    if f.occasion:
+        query = query.filter(Marathon.occasion == f.occasion)
+    if f.region:
+        query = query.filter(func.lower(Marathon.region) == f.region.lower())
+    if f.language:
+        query = query.filter(func.lower(Marathon.language) == f.language.lower())
+    if f.group:
+        query = query.filter(MarathonAccount.slug == f.group)
+    return query
+
+
+def overlapping(query, start, end):
+    """Marathons on at any point between two naive UTC times."""
+    return query.filter(Marathon.starts_at < end, Marathon.ends_at > start)
+
+
+def _dated(query, f, visitor):
+    now = times.utcnow()
+    today = times.to_local(now, visitor).date()
+    if f.start or f.end:
+        first = f.start or date(2000, 1, 1)
+        last = max(f.end or date(2100, 1, 1), first)
+        return overlapping(query, times.day_bounds(first, visitor)[0], times.day_bounds(last, visitor)[1])
+    if f.when == "past":
+        return query.filter(Marathon.ends_at <= now)
+    if f.when == "live":
+        return query.filter(Marathon.starts_at <= now, Marathon.ends_at > now)
+    if f.when in ("today", "week", "month"):
+        days = {"today": 0, "week": 6, "month": 29}[f.when]
+        return overlapping(query, now, times.day_bounds(today + timedelta(days=days), visitor)[1])
+    return query.filter(Marathon.ends_at > now)
+
+
+def find(f, visitor, *, limit=None, offset=0):
+    """``(marathons, how many there are in all)`` for the filters, soonest
+    first; past ones newest first."""
+    query = _dated(scoped(public(), f), f, visitor)
+    total = query.order_by(None).count()
+    order = Marathon.starts_at.desc() if f.when == "past" and not (f.start or f.end) else Marathon.starts_at
+    query = query.order_by(order, Marathon.id)
+    if limit:
+        query = query.limit(limit).offset(offset)
+    return query.all(), total
+
+
+def programs(active_only=True):
+    query = MarathonProgram.query
+    if active_only:
+        query = query.filter_by(is_active=True)
+    return query.order_by(MarathonProgram.position, MarathonProgram.code).all()
+
+
+def upcoming_counts():
+    """``{program id: how many marathons are live or coming up}``."""
+    rows = (
+        _open()
+        .filter(Marathon.ends_at > times.utcnow())
+        .with_entities(Marathon.program_id, func.count(Marathon.id))
+        .group_by(Marathon.program_id)
+    )
+    return dict(rows.all())
+
+
+def distinct_values(column):
+    """The regions or languages in use, for the filter lists."""
+    rows = _open().with_entities(column).filter(column.isnot(None), column != "").distinct().order_by(column)
+    seen = {}
+    for (value,) in rows:
+        seen.setdefault(value.lower(), value)
+    return list(seen.values())
+
+
+def meeting_counts(marathons):
+    """``{marathon id: how many meetings}`` in one query."""
+    ids = [m.id for m in marathons]
+    rows = (
+        db.session.query(MarathonMeeting.marathon_id, func.count(MarathonMeeting.id))
+        .filter(MarathonMeeting.marathon_id.in_(ids))
+        .group_by(MarathonMeeting.marathon_id)
+    )
+    return dict(rows.all()) if ids else {}
+
+
+def meetings_between(marathons, start, end):
+    """``{marathon id: [meeting, ...]}`` for those that touch the window."""
+    out = {m.id: [] for m in marathons}
+    if not out:
+        return out
+    rows = MarathonMeeting.query.filter(
+        MarathonMeeting.marathon_id.in_(out), MarathonMeeting.starts_at < end, MarathonMeeting.ends_at > start
+    ).order_by(MarathonMeeting.starts_at, MarathonMeeting.id)
+    for row in rows:
+        out[row.marathon_id].append(row)
+    return out
+
+
+def now_and_next(marathons):
+    """``{marathon id: (the meeting on now or None, the next one or None)}``."""
+    now = times.utcnow()
+    out = {}
+    for mid, rows in meetings_between(marathons, now, now + timedelta(days=400)).items():
+        current = next((r for r in rows if r.starts_at <= now), None)
+        out[mid] = (current, next((r for r in rows if r.starts_at > now), None))
+    return out

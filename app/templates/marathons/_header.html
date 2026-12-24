@@ -1,0 +1,28 @@
+{% from "marathons/_mark.html" import mark %}
+<header class="mx-header" data-mx-header>
+  <div class="mx-wrap mx-header-in">
+    <a class="mx-logo" href="/">
+      {% if mx_logo %}<img src="{{ mx_logo }}" alt="{{ mx.name }}" style="height: {{ mx.logo_height|int }}px">
+      {% else %}{{ mark() }}<span>{{ mx.name }}</span>{% endif %}
+    </a>
+    <nav class="mx-nav" id="mx-nav" aria-label="Main">
+      {% for item in mx.menu %}
+      <a href="{{ item.url|safe_url }}"{% if item.url == request.path %} aria-current="page"{% endif %}>{{ item.label }}</a>
+      {% endfor %}
+    </nav>
+    <div class="mx-header-side">
+      <button type="button" class="mx-icon-btn" data-mx-theme aria-label="Switch between light and dark">
+        <span class="mx-when-light">{{ icon('moon') }}</span><span class="mx-when-dark">{{ icon('sun') }}</span>
+      </button>
+      {% if mx_account %}
+      <a class="mx-btn mx-btn--glass" href="{{ url_for('marathons.account_home') }}" aria-label="My marathons">{{ icon('user') }}<span class="mx-hide-xs">My marathons</span></a>
+      {% else %}
+      <a class="mx-btn mx-btn--glass mx-hide-s" href="{{ url_for('marathons.sign_in') }}">Sign in</a>
+      {% if mx.signup_open %}<a class="mx-btn mx-btn--accent mx-hide-xs" href="{{ url_for('marathons.join') }}">Post a marathon</a>{% endif %}
+      {% endif %}
+      <button type="button" class="mx-icon-btn mx-nav-toggle" data-mx-nav aria-controls="mx-nav" aria-expanded="false" aria-label="Menu">
+        <span class="mx-when-shut">{{ icon('menu') }}</span><span class="mx-when-open">{{ icon('x') }}</span>
+      </button>
+    </div>
+  </div>
+</header>

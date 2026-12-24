@@ -37,6 +37,7 @@ CATEGORIES = [
     {"id": "ts_layout", "label": "Layout"},
     {"id": "ts_content", "label": "Content"},
     {"id": "ts_site", "label": "From the site"},
+    {"id": "marathons", "label": "Marathons"},
     {"id": "basic", "label": "Basic"},
     {"id": "blocks", "label": "Blocks"},
     {"id": "site", "label": "Site"},

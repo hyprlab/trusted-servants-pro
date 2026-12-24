@@ -551,7 +551,7 @@ def _pages_source(site):
     from .models import Page
 
     items = []
-    rows = Page.query.filter_by(is_published=True, is_private=False).order_by(Page.title.asc()).all()
+    rows = Page.for_site(site).filter_by(is_published=True, is_private=False).order_by(Page.title.asc()).all()
     for p in rows:
         items.append(
             {

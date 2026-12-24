@@ -74,15 +74,45 @@ To move off-site backups to post-quantum keys, see **Post-quantum encryption** a
 
 ## Agent access (MCP)
 
-TS Pro has a built-in [MCP](https://modelcontextprotocol.io) server, so an AI agent such as Claude Code can change the public website. It is off until an admin turns it on under **Web Frontend → Agent access**, which also makes and revokes tokens and lists every change agents made.
+TS Pro has a built-in [MCP](https://modelcontextprotocol.io) server, so an AI agent such as Claude Code can change the public website. It is off until an admin turns it on under **Fellowship website → Agent access**, which also makes and revokes tokens and lists every change agents made.
 
 - **Address:** `https://<your site>/tspro/mcp`, Streamable HTTP. The agent sends its token as `Authorization: Bearer <token>`. The Agent access screen shows the `claude mcp add` command and a JSON block for other agents when a token is made.
 - **Tokens** belong to the admin who makes them and act as that admin. Access is read only, read and change, or read, change and delete. Only a hash is stored; the token is shown once. A token stops working when it is revoked, when the server is turned off, or when its admin is no longer an admin.
-- **How changes are made.** An agent reads a Web Frontend screen's forms and saves one with some fields changed. The save is posted to the admin's own route inside the app, so it is validated, stored and redirected exactly as a click would be, and shows on that screen at once. Drag-and-drop and toggle requests (menu order, mega menus, themes, layouts, page status and revisions, popups, form switches, icons) go through the same routes. New page and popup blocks are checked against the block editor's types and given the editor's default fields.
+- **How changes are made.** An agent reads a website screen's forms and saves one with some fields changed. The save is posted to the admin's own route inside the app, so it is validated, stored and redirected exactly as a click would be, and shows on that screen at once. Drag-and-drop and toggle requests (menu order, mega menus, themes, layouts, page status and revisions, popups, form switches, icons) go through the same routes. New page and popup blocks are checked against the block editor's types and given the editor's default fields.
 - **Review.** Each change is in the activity log under the admin's name with the token's label, on the Agent access screen and in Watchtower's user log. Page saves are kept in the page's History; an agent can save a published page as a draft for someone to publish.
 - **Limits.** Agents reach only `/tspro/frontend`. They cannot read form submissions, make tokens, turn the module off, or change one admin's own preferences.
 
 Tools: `list_screens`, `read_screen`, `submit_form`, `list_actions`, `call_action`, `block_reference`, `view_public_page`, `recent_changes`.
+
+## The Marathon website
+
+TS Pro's public side is either the Fellowship website or the Marathon website. Turn one on under **Settings → Modules**; the other goes off and keeps its pages, its settings and whether it was live.
+
+**Setting it up**
+
+1. Turn on **Marathon website**. TS Pro adds a homepage, two starter pages and a list of fellowship types. The site stays off the air, and only admins see it, until you turn it on from its Overview.
+2. Under **Design & branding**, set the name, logo, colors and fonts. The site's usual time zone is under **Menu & footer**.
+3. Under **Fellowship types**, keep the types you want to list and add your own.
+4. Set up email under **Settings → Domain / Email** so that fellowships hear when they are approved and can reset a password.
+5. Turn the site on from **Overview**.
+
+**Fellowship accounts**
+
+- A fellowship signs up at `/account/join` and waits for an admin. Accounts to review show as a badge in the sidebar, in notifications and by email. Approve or decline them under **Accounts**.
+- An approved fellowship signs in at `/account/sign-in` and posts without further review. An admin can still hide or delete any marathon, put an account on hold, make a one-use password link, or open an account to edit it on the fellowship's behalf.
+- These accounts are separate from TS Pro users. They have no role and can't open TS Pro admin. Passwords need at least 10 characters, and sign-in is limited to 8 tries for an account and 20 for an address in 15 minutes.
+- Artwork can be JPG, PNG, WebP or GIF, up to 20 MB. It is saved again as WebP, which removes hidden data such as where a photo was taken.
+
+**Addresses**
+
+| Address | What it shows |
+| --- | --- |
+| `/marathons` | Every upcoming marathon, with search and filters |
+| `/marathons/<name>` | One marathon and its schedule |
+| `/marathons/<name>.ics` | The same as a calendar file |
+| `/calendar` | The calendar, by day, week or month |
+| `/fellowships`, `/fellowships/<name>` | All fellowships, and one with its marathons |
+| `/account` | A fellowship's own marathons |
 
 ## The page builder
 
@@ -216,6 +246,7 @@ app/
   models/          # SQLAlchemy models, one module per domain (users, meetings, libraries, ...)
   routes/          # main and public blueprints, one module per concern (core.py holds the blueprints)
   builder/         # the page builder's elements, renderer and CSS compiler
+  marathons/       # the Marathon website: public pages, fellowship accounts, schedules, artwork
   builder_routes.py  # the builder screen, its canvas and what it asks the server for
   static/          # CSS, JS, images, login_fx engine
   templates/       # Jinja templates (base + per-feature)

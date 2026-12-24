@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_help_chip.html" import chip, hrow %}
+{% from "_live_preview.html" import live_preview %}
+{% block heading %}Design &amp; branding{% endblock %}
+{% block heading_help %}The Marathon website's name, logo, colors and fonts. The preview follows your edits before you save. What the homepage shows is edited under Homepage.{% endblock %}
+{% block top_actions %}<a class="btn" href="/" target="_blank" rel="noopener">View website ↗</a>{% endblock %}
+{% block content %}
+<div class="fe-admin-layout">
+  {% include "_frontend_subnav.html" %}
+  <div class="fe-admin-main">
+<form class="form br-form" method="post" action="{{ url_for('main.marathon_design_save') }}" enctype="multipart/form-data" id="mx-design"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% macro picture(name, label, hint) %}<div class="br-file"><label class="st-field"><span>{{ label }}</span><input type="file" name="{{ name }}" accept="image/png,image/jpeg,image/webp"></label><p class="muted smaller br-hint">{{ hint }}</p>{% if mx[name] %}<img class="mxa-pic" src="{{ mx_art(mx[name]) }}" alt=""><label class="check br-clear"><input type="checkbox" name="remove_{{ name }}" value="1"><span>Remove it</span></label>{% endif %}</div>{% endmacro %}
+<section class="card st-studio" data-no-collapse><div class="st-body st-body--split"><div class="st-controls"><div class="st-panel">
+  <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('star') }}Name and logo</h3>
+    <label class="st-field"><span>Website name</span><input type="text" name="name" value="{{ mx.name }}" maxlength="120"></label>
+    <label class="st-field"><span>Description</span><textarea name="tagline" rows="2" maxlength="300">{{ mx.tagline }}</textarea></label><p class="muted smaller br-hint">For search results and shared links.</p>
+    {{ picture('logo', 'Logo', 'Takes the place of the name in the header. It sits on the brand color, so use a light or white one there.') }}
+    <label class="st-field"><span>Logo height (px)</span><input type="number" name="logo_height" value="{{ mx.logo_height }}" min="16" max="64"></label></div>
+  <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('droplet') }}Colors</h3>
+    <div class="st-field"><span>Brand</span><div class="mxa-color"><input type="color" name="brand" value="{{ mx.brand }}" aria-label="Brand"></div></div><p class="muted smaller br-hint">The header, the top of every page and the main buttons.</p>
+    <div class="st-field"><span>Accent</span><div class="mxa-color"><input type="color" name="accent" value="{{ mx.accent }}" aria-label="Accent"></div></div><p class="muted smaller br-hint">The buttons that stand out, such as Search and Join on Zoom.</p>
+    <label class="st-field"><span>Light or dark</span><select name="mode">{% for v, t in [('system', "Follow the visitor's device"), ('light', 'Start light'), ('dark', 'Start dark')] %}<option value="{{ v }}"{% if mx.mode == v %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label></div>
+  <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('type') }}Fonts</h3>
+    {% for name, label in [('heading_font', 'Headings'), ('body_font', 'Text')] %}<label class="st-field"><span>{{ label }}</span><select name="{{ name }}">{% for f in fonts %}<option value="{{ f.key }}"{% if mx[name] == f.key %} selected{% endif %}>{{ f.name }}</option>{% endfor %}</select></label>{% endfor %}<p class="muted smaller br-hint">Fonts you add under Fonts &amp; icons are offered here.</p></div>
+  <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('share') }}Shared links</h3>{{ picture('share_image', 'Picture', 'For links to pages with no artwork of their own. 1200 by 630 works everywhere.') }}</div>
+</div></div><div class="st-preview">{{ live_preview('/', '#mx-design', height=640, title='Website') }}</div></div></section>
+<div class="form-actions"><button class="btn btn-primary">Save</button></div></form>
+  </div></div>
+<script src="{{ url_for('static', filename='js/fe_live_preview.js', v=app_build_id) }}"></script>
+{% endblock %}

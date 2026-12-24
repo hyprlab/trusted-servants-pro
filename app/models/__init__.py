@@ -44,6 +44,15 @@ from .logs import (
     NotificationDismissal,
     VisitorEvent,
 )
+from .marathons import (
+    ACCOUNT_STATUSES,
+    MARATHON_FORMATS,
+    MARATHON_STATUSES,
+    Marathon,
+    MarathonAccount,
+    MarathonMeeting,
+    MarathonProgram,
+)
 from .meetings import (
     DAYS_OF_WEEK,
     FILE_CATEGORIES,
@@ -107,6 +116,7 @@ from .zoom import (
 )
 
 __all__ = [
+    "ACCOUNT_STATUSES",
     "AccessRequest",
     "ActivityLog",
     "BACKUP_KINDS",
@@ -143,6 +153,12 @@ __all__ = [
     "Location",
     "LoginFailure",
     "LoginSession",
+    "MARATHON_FORMATS",
+    "MARATHON_STATUSES",
+    "Marathon",
+    "MarathonAccount",
+    "MarathonMeeting",
+    "MarathonProgram",
     "McpToken",
     "MediaItem",
     "Meeting",

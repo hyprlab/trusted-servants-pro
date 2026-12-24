@@ -231,7 +231,7 @@
   });
 
   // Yellow save-bar wireup for any data-reorder-manual + data-reorder-savebar
-  // sortable list. Matches the Web Frontend admin's save-bar pattern: drag a
+  // sortable list. Matches the website admin's save-bar pattern: drag a
   // row, the bar fades in at the bottom-left of the viewport, click Save to
   // commit the order and reload so the rendered list matches the saved one.
   // Used on the library detail page so admins reorder readings without

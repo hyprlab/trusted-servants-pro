@@ -2,7 +2,7 @@
 {% from "_help_chip.html" import chip %}
 {% from "_row_menu.html" import row_menu %}
 {% block heading %}Agent access{% endblock %}
-{% block heading_help %}Lets an AI agent change the web frontend through MCP (Model Context Protocol). An agent saves the same forms you use here, as the admin who made its token, so every change shows on these screens at once and can be changed back by hand.{% endblock %}
+{% block heading_help %}Lets an AI agent change the website through MCP (Model Context Protocol). An agent saves the same forms you use here, as the admin who made its token, so every change shows on these screens at once and can be changed back by hand.{% endblock %}
 {% block content %}
 <div class="fe-admin-layout">
   {% include "_frontend_subnav.html" %}
@@ -12,7 +12,7 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <section class="card">
       <div class="card-head">
-        <h2>MCP server {% call chip('MCP server') %}Agents can change design, branding, header and menu, footer, page templates, pages, popups, forms, the 404 page, redirects, caching, the cookie notice, and fonts and icons. They can't open anything outside Web Frontend, read form submissions, make tokens, or turn the module off.{% endcall %}</h2>
+        <h2>MCP server {% call chip('MCP server') %}Agents can change design, branding, header and menu, footer, page templates, pages, popups, forms, the 404 page, redirects, caching, the cookie notice, and fonts and icons. They can't open anything outside Website, read form submissions, make tokens, or turn the module off.{% endcall %}</h2>
       </div>
       <label class="mode-toggle pop-switch">
         <input type="checkbox" name="mcp_enabled" value="1" {% if site.mcp_enabled %}checked{% endif %} onchange="this.form.submit()">

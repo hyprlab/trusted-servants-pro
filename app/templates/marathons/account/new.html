@@ -1,0 +1,12 @@
+{% extends "marathons/account/base.html" %}
+{% from "marathons/account/_fields.html" import text, area, choose, program_field, zone_field, moment, format_field, token with context %}
+{% block page_title %}Post a marathon{% endblock %}{% block page_class %} ac-medium{% endblock %}
+{% block page %}
+<form class="ac-panel" method="post" novalidate data-new>{{ token() }}
+  <h1>Post a marathon</h1><p class="ac-lead">Start with the basics. Nobody sees it until you publish it.</p>
+  {% if problems %}<p class="mx-note ac-bad" role="alert">Something needs another look. See the notes below.</p>{% endif %}
+  <div class="ac-grid">{{ text('title', 'Name of the marathon', 'For example: Christmas Eve Alkathon', cls='ac-wide', attrs='maxlength="200" autofocus') }}
+    {{ moment('start', 'First meeting starts') }}{{ moment('end', 'Last meeting ends', 'A rough time is fine. The schedule sets it later.') }}
+    {{ zone_field() }}{{ choose('occasion', 'Occasion', occasions, 'None') }}{{ format_field() }}</div>
+  <div class="ac-save ac-save--still"><a class="mx-btn mx-btn--quiet" href="{{ url_for('marathons.account_home') }}">Cancel</a><button class="mx-btn mx-btn--brand mx-btn--big">Continue{{ icon('arrow-right') }}</button></div></form>
+{% endblock %}

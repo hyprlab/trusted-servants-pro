@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Built-in MCP server: lets an AI agent change the web frontend.
+"""Built-in MCP server: lets an AI agent change the website.
 
 Endpoint ``/tspro/mcp`` speaks the Model Context Protocol's Streamable
 HTTP transport (JSON-RPC 2.0 over POST, plain JSON replies, no stream).
-An agent signs in with a token made under Web Frontend → Agent access,
+An agent signs in with a token made under Website → Agent access,
 and acts as the admin who made it.
 
 The rule this module keeps: an agent changes nothing a person couldn't
@@ -116,8 +116,8 @@ def _handle(msg, tok, user):
         args = params.get("arguments") or {}
         s = _site()
         try:
-            if s is not None and not s.frontend_module_enabled:
-                raise ToolError("The Web Frontend module is turned off (Settings → Web Frontend).")
+            if s is not None and (not s.frontend_module_enabled or s.is_marathon):
+                raise ToolError("The Fellowship website is turned off (Settings → Modules).")
             sess = AdminSession(tok, user)
             result = tool["fn"](sess, args)
             text, is_error = json.dumps(result, indent=1, default=str), False

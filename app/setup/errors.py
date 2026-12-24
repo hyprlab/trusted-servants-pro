@@ -63,6 +63,10 @@ def _handle_404(_err):
         # template defaults to Classic when those keys aren't set).
         from ..frontend import _frontend_context
 
+        if s.is_marathon:
+            from ..marathons.context import site_context
+
+            return render_template("marathons/404.html", **site_context(s)), 404
         return render_template("frontend/404.html", **_frontend_context(s)), 404
     # Module off: redirect anonymous visitors to login, render the
     # admin 404 for anyone already authenticated.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Helpers the web frontend admin screens share: the dynamic background
+"""Helpers the website admin screens share: the dynamic background
 form fields, hero option sets and width modes."""
 
 

@@ -53,7 +53,7 @@
   <div class="fe-admin-main">
 
     {%- set _page_status = ('draft' if not page.is_published else ('private' if page.is_private else 'published')) if page else 'draft' -%}
-    {%- set _is_homepage = page and site and site.homepage_page_id == page.id -%}
+    {%- set _is_homepage = page and site and site.current_homepage_id == page.id -%}
 
     {# ── Pending-draft banner ───────────────────────────────────────
        Surfaces when the page has a stashed `draft_json` and the edit

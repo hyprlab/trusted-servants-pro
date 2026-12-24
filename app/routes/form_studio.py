@@ -212,7 +212,7 @@ def _picker_pages(current_id):
     """Every page for the page editor's selector: the homepage, then
     published, private and draft pages (_item_picker.html)."""
     s = _get_site_setting()
-    hp = s.homepage_page_id
+    hp = s.current_homepage_id
 
     def item(p):
         return {
@@ -223,7 +223,7 @@ def _picker_pages(current_id):
             "off": False,
         }
 
-    pages = Page.query.order_by(Page.title.asc()).all()
+    pages = Page.for_site(s).order_by(Page.title.asc()).all()
     rest = [p for p in pages if p.id != hp]
     return [
         ("Homepage", [item(p) for p in pages if p.id == hp]),

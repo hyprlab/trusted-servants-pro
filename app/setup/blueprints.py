@@ -29,6 +29,11 @@ def register_blueprints(app):
 
     app.register_blueprint(builder_bp)
     app.register_blueprint(builder_runtime_bp)
+    # The Marathon website (app/marathons/), which takes the public side's
+    # place when it is the one turned on.
+    from ..marathons.blueprint import bp as marathons_bp
+
+    app.register_blueprint(marathons_bp)
     from ..mcp import bp as mcp_bp
 
     app.register_blueprint(mcp_bp)

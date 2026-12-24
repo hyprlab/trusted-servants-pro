@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Design page (Web Frontend → Design): tabbed token controls beside a
+// Design page (Website → Design): tabbed token controls beside a
 // live preview.
 //
 // Each token is a `.ds-ctl[data-key]` in frontend_design.html. The named

@@ -49,7 +49,7 @@ DASHBOARD_WIDGET_KEYS = (
 # Forms widget that surfaces every form on the site.)
 _DASHBOARD_WIDGET_ALIASES = {"contact-form": "forms"}
 
-# Web Frontend overview tab widget keys. Same shape as the main
+# Website overview tab widget keys. Same shape as the main
 # dashboard — kebab-case slugs that map to ``fe_dash_show_<snake>``
 # columns on User and feed the per-user draggable widget grid on
 # /tspro/frontend/. Default order is the order an operator would
@@ -261,7 +261,7 @@ def _forms_widget_data():
 
 
 def _fe_dashboard_order(user):
-    """Per-user order of widgets on the Web Frontend overview tab.
+    """Per-user order of widgets on the website overview tab.
     Same shape as ``_dashboard_order`` — saved keys (from
     ``fe_dash_order_json``) first, then any widgets the user hasn't
     explicitly placed yet (newly-added widgets, or first-visit users)

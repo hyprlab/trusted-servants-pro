@@ -1,0 +1,233 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The Marathon website's public pages: the list, the calendar, a marathon,
+the fellowships, and calendar downloads. The homepage and any other page are
+builder pages (frontend/views_pages.py)."""
+
+import os
+from datetime import timedelta
+
+from flask import (
+    abort,
+    current_app,
+    make_response,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+    url_for,
+)
+
+from ..colors import slugify
+from ..models import Marathon, MarathonAccount, MarathonMeeting, SiteSetting
+from ..thumbnails import ALLOWED_SIZES, ensure_thumb
+from . import accounts, artwork, calendar, drafting, ics, queries, schedule, times
+from .blueprint import bp
+from .context import base_url, card, cards, site_context
+from .vocab import OCCASIONS
+
+PER_PAGE = 24
+
+
+def filter_lists():
+    """What the filter bar offers."""
+    return {
+        "programs": queries.programs(),
+        "program_counts": queries.upcoming_counts(),
+        "occasions": OCCASIONS,
+        "regions": queries.distinct_values(Marathon.region),
+        "languages": queries.distinct_values(Marathon.language),
+        "when_choices": queries.WHEN,
+    }
+
+
+def _page_number():
+    raw = request.args.get("page", "")
+    return max(1, min(500, int(raw))) if raw.isdigit() else 1
+
+
+@bp.route("/marathons")
+def browse():
+    ctx = site_context()
+    layout = "list" if request.args.get("view") == "list" else "cards"
+    f = queries.from_args(request.args, {"view": "list"} if layout == "list" else {})
+    page = _page_number()
+    found, total = queries.find(f, ctx["mx_zone"], limit=PER_PAGE, offset=(page - 1) * PER_PAGE)
+    return render_template(
+        "marathons/browse.html",
+        f=f,
+        cards=cards(found, ctx["mx_zone"]),
+        total=total,
+        page_number=page,
+        pages=max(1, -(-total // PER_PAGE)),
+        layout=layout,
+        action=url_for("marathons.browse"),
+        **filter_lists(),
+        **ctx,
+    )
+
+
+def calendar_data(f, view, day, visitor):
+    """One view of the calendar, for the page and the builder's element."""
+    now = times.utcnow()
+    today = times.to_local(now, visitor).date()
+    start, end = calendar.window(view, day)
+    found = queries.overlapping(queries.scoped(queries.public(), f), start, end)
+    marathons = found.order_by(Marathon.starts_at, Marathon.id).all()
+    data = {
+        "view": view,
+        "day": day,
+        "today": today,
+        "title": calendar.title(view, day),
+        "previous": calendar.step(view, day, -1),
+        "following": calendar.step(view, day, 1),
+        "now_mark": calendar.now_mark(view, day, visitor),
+        "agenda": calendar.agenda(marathons, view, day, visitor, today) if view != "day" else [],
+        "cards": {m.id: card(m, visitor) for m in marathons},
+    }
+    if view == "month":
+        data["weeks"] = calendar.month(marathons, day, visitor, today)
+        return data
+    meetings = queries.meetings_between(marathons, start, end)
+    data["lines"] = calendar.lines(marathons, meetings, view, day, visitor)
+    first = calendar.span(view, day)[0]
+    data["days"] = [first + timedelta(days=i) for i in range(7 if view == "week" else 1)]
+    return data
+
+
+@bp.route("/calendar")
+def calendar_page():
+    ctx = site_context()
+    view = request.args.get("view", "month")
+    view = view if view in calendar.VIEWS else "month"
+    today = times.to_local(times.utcnow(), ctx["mx_zone"]).date()
+    day = queries.parse_date(request.args.get("date")) or today
+    # A month's arrows need room on both sides of the calendar's own limits.
+    day = max(today.replace(year=2000, month=1, day=1), min(today.replace(year=2100, month=1, day=1), day))
+    f = queries.from_args(request.args, {"view": view, "date": day.isoformat()})
+    return render_template(
+        "marathons/calendar.html",
+        f=f,
+        cal=calendar_data(f, view, day, ctx["mx_zone"]),
+        action=url_for("marathons.calendar_page"),
+        hide_when=True,
+        **filter_lists(),
+        **ctx,
+    )
+
+
+def _visible(marathon):
+    """Whether this visitor may open it: the public ones, and drafts for the
+    fellowship they belong to and for admins."""
+    if marathon is None:
+        return False
+    owner = accounts.current()
+    if marathon.is_public or (owner is not None and owner.id == marathon.account_id):
+        return True
+    from flask_login import current_user
+
+    return current_user.is_authenticated and current_user.can_edit_frontend()
+
+
+def _marathon_or_404(slug):
+    marathon = Marathon.query.filter_by(slug=slug).first()
+    if not _visible(marathon):
+        abort(404)
+    return marathon
+
+
+@bp.route("/marathons/<slug>")
+def marathon_page(slug):
+    if Marathon.query.filter_by(slug=slug).first() is None:
+        moved = drafting.moved_from(slug)
+        if moved is not None and _visible(moved):
+            return redirect(url_for("marathons.marathon_page", slug=moved.slug), code=301)
+    marathon = _marathon_or_404(slug)
+    ctx = site_context()
+    event_clock = request.args.get("clock") == "event"
+    tz_name = marathon.timezone if event_clock else times.display_zone(marathon, ctx["mx_zone"])
+    days = schedule.days(marathon, tz_name)
+    more, _total = queries.find(queries.Filters(group=marathon.account.slug), ctx["mx_zone"], limit=4)
+    now, upcoming = queries.now_and_next([marathon])[marathon.id]
+    return render_template(
+        "marathons/marathon.html",
+        marathon=marathon,
+        c=card(marathon, tz_name if event_clock else ctx["mx_zone"], {marathon.id: len(marathon.meetings)}),
+        days=days,
+        open_day=schedule.current_day(days),
+        facts=schedule.facts(marathon),
+        now_meeting=now,
+        next_meeting=upcoming,
+        clock=lambda utc: times.clock(times.to_local(utc, tz_name)),
+        same_clock=times.to_local(marathon.starts_at, marathon.timezone).utcoffset()
+        == times.to_local(marathon.starts_at, ctx["mx_zone"]).utcoffset(),
+        event_clock=event_clock,
+        clock_label=times.zone_label(tz_name, marathon.starts_at),
+        event_label=times.zone_label(marathon.timezone, marathon.starts_at),
+        link=f"{base_url(ctx['site'])}{url_for('marathons.marathon_page', slug=marathon.slug)}",
+        more=cards([m for m in more if m.id != marathon.id][:3], ctx["mx_zone"]),
+        kinds=sorted({m.kind for m in marathon.meetings if m.kind}),
+        **ctx,
+    )
+
+
+@bp.route("/marathons/<slug>.ics")
+def marathon_ics(slug):
+    marathon = _marathon_or_404(slug)
+    raw, meeting = request.args.get("meeting", ""), None
+    if raw.isdigit():
+        meeting = MarathonMeeting.query.filter_by(id=int(raw), marathon_id=marathon.id).first_or_404()
+    url = f"{base_url(SiteSetting.query.first())}{url_for('marathons.marathon_page', slug=marathon.slug)}"
+    body = ics.calendar(marathon, url, meeting=meeting, every=request.args.get("every") == "1")
+    resp = make_response(body)
+    resp.headers["Content-Type"] = "text/calendar; charset=utf-8"
+    name = slugify(meeting.title) if meeting is not None and meeting.title else marathon.slug
+    resp.headers["Content-Disposition"] = f'attachment; filename="{name}.ics"'
+    return resp
+
+
+@bp.route("/fellowships")
+def fellowships():
+    ctx = site_context()
+    groups = MarathonAccount.query.filter_by(status="approved").order_by(MarathonAccount.group_name).all()
+    upcoming = {}
+    for m in queries.public().filter(Marathon.ends_at > times.utcnow()):
+        upcoming[m.account_id] = upcoming.get(m.account_id, 0) + 1
+    return render_template(
+        "marathons/fellowships.html",
+        groups=groups,
+        upcoming=upcoming,
+        programs=queries.programs(),
+        program_counts=queries.upcoming_counts(),
+        **ctx,
+    )
+
+
+@bp.route("/fellowships/<slug>")
+def fellowship_page(slug):
+    group = MarathonAccount.query.filter_by(slug=slug, status="approved").first_or_404()
+    ctx = site_context()
+    f = queries.Filters(group=slug)
+    ahead, _n = queries.find(f, ctx["mx_zone"], limit=60)
+    past, _n = queries.find(queries.Filters(group=slug, when="past"), ctx["mx_zone"], limit=12)
+    return render_template(
+        "marathons/fellowship.html",
+        group=group,
+        upcoming=cards(ahead, ctx["mx_zone"]),
+        past=cards(past, ctx["mx_zone"]),
+        **ctx,
+    )
+
+
+@bp.route("/pub/marathon-art/<stored>")
+def artwork_file(stored):
+    if not artwork.is_ours(stored):
+        abort(404)
+    folder = current_app.config["UPLOAD_FOLDER"]
+    size = request.args.get("thumb", "")
+    if size.isdigit() and int(size) in ALLOWED_SIZES:
+        stored = ensure_thumb(stored, int(size)) or stored
+    if not os.path.isfile(os.path.join(folder, stored)):
+        abort(404)
+    resp = send_from_directory(folder, stored)
+    resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    return resp

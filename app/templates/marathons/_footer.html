@@ -1,0 +1,32 @@
+{% from "marathons/_mark.html" import mark %}
+{% from "marathons/_macros.html" import zone_picker with context %}
+<footer class="mx-footer">
+  <div class="mx-wrap mx-footer-in">
+    <div class="mx-footer-brand">
+      <a class="mx-logo" href="/">{% if mx_logo %}<img src="{{ mx_logo }}" alt="{{ mx.name }}" style="height: {{ mx.logo_height|int }}px">{% else %}{{ mark(26) }}<span>{{ mx.name }}</span>{% endif %}</a>
+      {% if mx.footer_text %}<p>{{ mx.footer_text }}</p>{% endif %}
+      {{ zone_picker(mx_zone, mx_zone_label) }}
+    </div>
+    <nav aria-label="Browse">
+      <h2>Browse</h2>
+      {% for item in mx.menu %}<a href="{{ item.url|safe_url }}">{{ item.label }}</a>{% endfor %}
+    </nav>
+    <nav aria-label="For fellowships">
+      <h2>For fellowships</h2>
+      {% if mx_account %}
+      <a href="{{ url_for('marathons.account_home') }}">My marathons</a>
+      {% else %}
+      {% if mx.signup_open %}<a href="{{ url_for('marathons.join') }}">Create an account</a>{% endif %}
+      <a href="{{ url_for('marathons.sign_in') }}">Sign in</a>
+      {% endif %}
+      {% if mx.contact_email %}<a href="mailto:{{ mx.contact_email }}">Contact us</a>{% endif %}
+    </nav>
+    {% if mx.footer_links or (cookie_compliance and cookie_compliance.policy_url) %}
+    <nav aria-label="More">
+      <h2>More</h2>
+      {% for item in mx.footer_links %}<a href="{{ item.url|safe_url }}">{{ item.label }}</a>{% endfor %}
+      {% if cookie_compliance and cookie_compliance.policy_url %}<a href="{{ cookie_compliance.policy_url|safe_url }}">Privacy</a>{% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</footer>

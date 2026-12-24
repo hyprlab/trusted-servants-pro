@@ -42,7 +42,7 @@ def index():
     gate = _frontend_gate(site)
     if gate is not None:
         return gate
-    page_id = site.homepage_page_id if site else None
+    page_id = site.current_homepage_id if site else None
     page = Page.query.get(page_id) if page_id else None
     if page is None:
         # No homepage configured (the seed hasn't run yet, the admin

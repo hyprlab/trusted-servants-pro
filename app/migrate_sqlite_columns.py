@@ -150,6 +150,9 @@ SITE_SETTING_COLUMNS = (
     ("frontend_404_cta_url", "VARCHAR(500)"),
     ("frontend_404_image_filename", "VARCHAR(500)"),
     ("frontend_module_enabled", "BOOLEAN NOT NULL DEFAULT 1"),
+    ("site_kind", "VARCHAR(16) NOT NULL DEFAULT 'fellowship'"),
+    ("marathon_settings_json", "TEXT"),
+    ("marathon_homepage_page_id", "INTEGER"),
     ("mcp_enabled", "BOOLEAN NOT NULL DEFAULT 0"),
     ("frontend_enabled", "BOOLEAN NOT NULL DEFAULT 0"),
     # Cookie & privacy compliance — see app/cookie_compliance.py
@@ -386,7 +389,7 @@ USER_COLUMNS = (
     ("dash_show_release_notes", "BOOLEAN NOT NULL DEFAULT 1"),
     ("fe_admin_autohide_sidebar", "BOOLEAN NOT NULL DEFAULT 1"),
     ("dash_order_json", "TEXT"),
-    # Web Frontend overview widget toggles + order.
+    # Website overview widget toggles + order.
     ("fe_dash_show_status", "BOOLEAN NOT NULL DEFAULT 1"),
     ("fe_dash_show_visitor_metrics", "BOOLEAN NOT NULL DEFAULT 1"),
     ("fe_dash_show_pages", "BOOLEAN NOT NULL DEFAULT 1"),
@@ -474,7 +477,7 @@ SITE_SETTING_LATER_COLUMNS = (
     ("frontend_site_index_show_library", "BOOLEAN NOT NULL DEFAULT 1"),
     ("frontend_site_index_bg_dynamic_key", "VARCHAR(64)"),
     ("frontend_site_index_bg_dynbg_config_json", "TEXT"),
-    # Frontend asset caching (Web Frontend → Caching).
+    # Frontend asset caching (Website → Caching).
     ("media_cache_enabled", "BOOLEAN NOT NULL DEFAULT 1"),
     ("media_cache_max_age", "INTEGER NOT NULL DEFAULT 604800"),
     ("media_cache_immutable", "BOOLEAN NOT NULL DEFAULT 1"),

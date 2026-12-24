@@ -257,7 +257,7 @@
 .st-studio textarea { font-family: inherit; }
 .lp-stage iframe:not([srcdoc]) { visibility: hidden; }
 
-/* Web Frontend: section card headings one step larger. */
+/* Website: section card headings one step larger. */
 .fe-admin-main .card-head h2 { font-size: var(--fs-lg); }
 
 /* Footer parts open in place: the editor fills the row. */

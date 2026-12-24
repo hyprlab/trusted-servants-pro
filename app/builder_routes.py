@@ -71,6 +71,15 @@ def popup_hidden() -> list[str]:
 MENU_TYPES = ("menu", "menu_link", "menu_dropdown", "menu_custom_dropdown", "menu_custom_area", "menu_button")
 
 
+def _other_site_types() -> list[str]:
+    """The elements that show the other website's content."""
+    from .builder.elements.marathon_parts import FELLOWSHIP_BLOCKS, TYPES
+    from .models import SiteSetting
+
+    site = SiteSetting.query.first()
+    return list(FELLOWSHIP_BLOCKS if site is not None and site.is_marathon else TYPES)
+
+
 def hidden_types(kind: str) -> list[str]:
     """Elements the Add panel leaves out for a kind of document: the site
     header's parts (and the Header Builder) outside the header, the
@@ -82,6 +91,7 @@ def hidden_types(kind: str) -> list[str]:
     from .builder.elements.site_parts import FOOTER_TYPES, HEADER_TYPES
 
     out = popup_hidden() if kind == "popup" else []
+    out += _other_site_types()
     if kind != "header":
         out += list(HEADER_TYPES) + ["header_builder"]
     if kind != "footer":
@@ -159,6 +169,15 @@ def _content(kind: str, obj) -> str:
 # ———— Lists the controls choose from ————
 
 
+def _marathon_programs() -> list[dict]:
+    from .marathons.queries import programs
+
+    rows = [
+        {"id": str(p.id), "name": f"{p.code}: {p.name}" if p.name != p.code else p.code} for p in programs()
+    ]
+    return [{"id": "", "name": "Every fellowship"}] + rows
+
+
 def _pick_lists() -> dict:
     g = current_app.jinja_env.globals
     from .design import DESIGN_FIELDS
@@ -209,6 +228,7 @@ def _pick_lists() -> dict:
         "officers": officers,
         "libraries": libraries,
         "forms": forms,
+        "marathon_programs": _marathon_programs(),
         "blog_categories": [{"id": 0, "name": "Any category"}] + cats,
         "blog_tags": [{"id": 0, "name": "Any tag"}] + tags,
         "color_tokens": tokens,
@@ -236,8 +256,10 @@ def _megamenus() -> list[dict]:
 
 def _pages() -> list[dict]:
     from .builder.host import page_url
+    from .models import SiteSetting
 
-    return [{"id": p.id, "title": p.title, "url": page_url(p.id)} for p in Page.query.order_by(Page.title)]
+    pages = Page.for_site(SiteSetting.query.first()).order_by(Page.title)
+    return [{"id": p.id, "title": p.title, "url": page_url(p.id)} for p in pages]
 
 
 def _popups() -> list[dict]:

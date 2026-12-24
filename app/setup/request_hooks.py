@@ -181,7 +181,7 @@ def _block_known_probes():
 def _url_redirect_handler():
     """Look up the incoming path in the `UrlRedirect` table and 301
     to the target if a row matches. Lets admins manage arbitrary
-    path → URL mappings centrally from Web Frontend → Structure →
+    path → URL mappings centrally from Website → Structure →
     Redirects (covers legacy WordPress URLs, renamed pages,
     external short-links, etc.).
 
@@ -231,7 +231,7 @@ def _url_redirect_handler():
 
 def _security_headers(response):
     # Asset caching is centralized in imgcache: it stamps image/static
-    # responses with the admin-configured Cache-Control (Web Frontend →
+    # responses with the admin-configured Cache-Control (Website →
     # Caching) and returns True when it owns the header. Anything it
     # doesn't own falls through to the no-store rule below.
     path = request.path or ""

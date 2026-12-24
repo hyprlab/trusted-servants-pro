@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_help_chip.html" import chip, hrow %}
+{% from "_row_menu.html" import row_menu %}
+{% from "marathon_admin/_parts.html" import type_chip, state, marathon_table, account_table, tabs with context %}
+{% block heading %}Marathon website{% endblock %}
+{% block heading_help %}The public website that lists marathon meetings. Fellowships post their own from an account you approve.{% endblock %}
+{% block top_actions %}<a class="btn" href="/" target="_blank" rel="noopener">View website ↗</a>{% endblock %}
+{% block content %}
+<div class="fe-admin-layout">
+  {% include "_frontend_subnav.html" %}
+  <div class="fe-admin-main">
+    <section class="card fe-status-card" data-no-collapse aria-label="Website status"><div class="fe-status-strip">
+      <div class="fe-ss-item fe-ss-public"><form method="post" action="{{ url_for('main.frontend_toggle') }}" data-fe-auto-submit><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="mode-toggle" title="Show or hide the website"><input type="checkbox" name="frontend_enabled" value="1" onchange="this.form.submit()"{% if site.frontend_enabled %} checked{% endif %}><span class="mode-track"><span class="mode-thumb"></span></span></label><noscript><button class="btn btn-sm btn-primary">Save</button></noscript></form>
+        <div><div class="fe-ss-label">Public website {% call chip('Public website') %}On: everyone can see it, and groups can sign up. Off: only signed-in admins can.{% endcall %}</div><div class="fe-ss-value">{% if site.frontend_enabled %}<span class="fe-status-pill on">● Live</span>{% else %}<span class="fe-status-pill off">● Off</span>{% endif %}</div></div></div>
+      {% for ico, label, value, href in [('calendar', 'Coming up', upcoming_count ~ ' marathon' ~ ('' if upcoming_count == 1 else 's') ~ (', ' ~ live_count ~ ' live now' if live_count else ''), url_for('main.marathon_list')), ('users', 'Fellowship accounts', account_count ~ ' approved', url_for('main.marathon_accounts', show='approved')), ('pencil', 'Drafts', draft_count, url_for('main.marathon_list', show='draft'))] %}
+      <a class="fe-ss-item" href="{{ href }}"><span class="fe-ss-icon">{{ icon(ico) }}</span><div><div class="fe-ss-label">{{ label }}</div><div class="fe-ss-value">{{ value }}</div></div></a>{% endfor %}
+    </div></section>
+    {% if waiting %}<section class="card" data-no-collapse><div class="card-head"><h2>Accounts to approve</h2>{% if waiting_count > waiting|length %}<a href="{{ url_for('main.marathon_accounts', show='pending') }}">All {{ waiting_count }}</a>{% endif %}</div>{{ account_table(waiting) }}</section>{% endif %}
+    <section class="card" data-no-collapse><div class="card-head"><h2>Coming up</h2>{% if upcoming_count > upcoming|length %}<a href="{{ url_for('main.marathon_list') }}">All {{ upcoming_count }}</a>{% endif %}</div>
+      {% if upcoming %}{{ marathon_table(upcoming, 'upcoming') }}{% else %}<p class="muted">No marathons yet. Send your groups the sign-up link below, or <a href="{{ url_for('main.marathon_accounts') }}">add an account yourself</a> and post in it.</p>{% endif %}</section>
+    <section class="card" data-no-collapse><div class="card-head"><h2>Invite fellowships</h2></div>
+      {% if mx.signup_open %}<p>Groups ask for an account here. You approve each one, and after that they post on their own.</p><div class="mxa-link"><code>{{ join_url }}</code><button type="button" class="btn btn-sm" data-copy-text="{{ join_url }}">{{ icon('copy') }} Copy</button></div>
+      {% else %}<p class="muted">Sign-up is closed. Open it under <a href="{{ url_for('main.marathon_menu') }}#sign-up">Menu &amp; footer</a>.</p>{% endif %}
+      {% if not mail_ready %}<p class="muted small">Email isn't set up, so nobody is told by mail about new or approved accounts. New ones show here and in the sidebar.</p>{% endif %}</section>
+  </div></div>
+{% endblock %}

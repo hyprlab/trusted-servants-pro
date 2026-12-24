@@ -288,7 +288,10 @@
     settingsModal.querySelectorAll(
       'input[onchange*="this.form.submit()"], select[onchange*="this.form.submit()"]'
     ).forEach(el => {
-      el.setAttribute("onchange", "this.form.requestSubmit()");
+      el.setAttribute(
+        "onchange",
+        el.getAttribute("onchange").replace("this.form.submit()", "this.form.requestSubmit()")
+      );
     });
 
     // Live sidebar refresh — forms tagged with data-refresh-sidebar
@@ -301,6 +304,12 @@
     settingsModal.addEventListener("settings:saved", e => {
       const f = e.target;
       if (!f || !(f instanceof HTMLFormElement)) return;
+      // Turning on one of the two websites turns the other off and changes
+      // the admin around it, so go to the overview of the new one.
+      if (f.dataset.goWhenOn && f.querySelector("input:checked")) {
+        window.location.href = f.dataset.goWhenOn;
+        return;
+      }
       if (f.dataset.refreshSidebar !== "1") return;
       if (_sidebarRefreshing) return;
       _sidebarRefreshing = true;

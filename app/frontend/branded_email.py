@@ -52,7 +52,7 @@ def _render_branded_email(
     try:
         return render_template(
             "email/branded.html",
-            site_name=(getattr(site, "frontend_title", None) if site else None) or "Notification",
+            site_name=_email_site_name(site),
             site_logo_url=_email_site_logo_url(site),
             tspro_logo_url=_email_tspro_logo_url(site),
             site_home_url=(
@@ -143,14 +143,24 @@ def _email_logo_png_ready(site, filename):
     return _os.path.isfile(png_path)
 
 
+def _email_site_name(site):
+    if site and site.is_marathon:
+        from ..marathons import settings as marathon_settings
+
+        return marathon_settings.get(site)["name"]
+    return (getattr(site, "frontend_title", None) if site else None) or "Notification"
+
+
 def _email_site_logo_url(site):
     """Absolute URL to a RASTER site logo for emails, or None (which makes
     the email fall back to the site name as text).
 
-    Prefers a PNG version of the **header** logo (Web Frontend → Header),
+    Prefers a PNG version of the **header** logo (Website → Header),
     falling back to the footer logo. Email clients can't render SVG, so an
     SVG logo resolves to the same-stem ``.png`` twin made on upload (and
     rasterized on demand by the ``*_logo.png`` routes if it's missing)."""
+    if site and site.is_marathon:
+        return None  # its name as text; the Fellowship website's logo isn't its own
     if _email_logo_png_ready(site, getattr(site, "frontend_logo_filename", None)):
         return _email_asset_url(site, "public.site_frontend_logo_png")
     if _email_logo_png_ready(site, getattr(site, "footer_logo_filename", None)):

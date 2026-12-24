@@ -296,7 +296,7 @@
 /* `.u-name` truncates with an ellipsis by default — that's right for the
    fixed-width sidebar user chip it was written for, but a settings/toggle
    row's label is the row's whole point, and the help chip rides at the end
-   of it. In a narrow column (the Web Frontend Status widget below ~1030px)
+   of it. In a narrow column (the website Status widget below ~1030px)
    nowrap silently ate both the tail of "Auto-hide app sidebar in Web
    Frontend" and its chip. Let the label wrap instead. */
 .special-page-info .u-name {

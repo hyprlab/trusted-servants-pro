@@ -6,6 +6,7 @@ from flask import flash, redirect, render_template, request, session, url_for
 from flask_login import current_user
 
 from .. import page_look
+from ..marathons import page_templates
 from ..models import db
 from .core import _get_site_setting, admin_required, bp
 from .form_studio import _picker_pages
@@ -111,12 +112,15 @@ def frontend_page_create():
     page = Page(
         title=title,
         slug=slug,
+        site_kind=_get_site_setting().site_kind,
         layout_key=raw_key,
         blocks_json=blocks_payload,
         template="standard",
         is_published=is_published,
         is_private=is_private,
     )
+    if page.site_kind == "marathon":
+        page_templates.fill(page, raw_key)
     db.session.add(page)
     db.session.commit()
     # A new page opens in the builder, where its blocks are made.
@@ -137,7 +141,7 @@ def frontend_page_edit(page_id):
     page = page_look.draft_view(row)
     draft_active = bool(page_look.draft_values(row))
     active_layout = _page_active_layout(page, layouts)
-    if row.id != s.homepage_page_id:
+    if row.id != s.current_homepage_id:
         session["fe_last_page"] = row.id
     # The content as a list of sections (app/builder/legacy.py): what the
     # MCP tools read and write; the builder writes its tree here instead.
@@ -182,6 +186,8 @@ def frontend_page_layout_save(page_id):
     if raw_key not in valid_keys:
         flash(f"Unknown page layout '{raw_key}'", "danger")
         return redirect(url_for("main.frontend_page_edit", page_id=page.id))
+    if _get_site_setting().is_marathon:
+        return _apply_marathon_template(page, raw_key)
     page.layout_key = raw_key
     if raw_key != "custom":
         # Apply preset, idempotently AND non-destructively:
@@ -294,6 +300,33 @@ def frontend_page_layout_save(page_id):
     return redirect(url_for("main.frontend_page_edit", page_id=page.id))
 
 
+def _apply_marathon_template(page, key):
+    """Replace a Marathon website page with a template. What it held goes
+    to its history first, from where it can be put back."""
+    import json as _json
+    from datetime import datetime as _dt
+
+    if key != "custom":
+        before = _page_snapshot_from_row(page)
+        before.update(_json.loads(page.draft_json) if page.draft_json else {})
+        _record_page_revision(page, "draft", before)
+        if page.is_published:
+            draft = {**before, **page_templates.LOOK, "layout_key": key}
+            draft["blocks_json"] = page_templates.tree_json(page_templates.BY_KEY[key], page.title)
+            page.draft_json, page.draft_saved_at = _json.dumps(draft), _dt.utcnow()
+        else:
+            page_templates.fill(page, key)
+    page.layout_key = key
+    db.session.commit()
+    staged = (
+        " to the draft. The live page changes when you publish"
+        if page.is_published and key != "custom"
+        else ""
+    )
+    flash(f"Layout applied{staged}. The earlier content is in the page's history.", "success")
+    return redirect(url_for("main.frontend_page_edit", page_id=page.id))
+
+
 # Slugs that would collide with existing public frontend routes. The
 # catch-all `/<slug>` page route must never shadow these, so every path
 # that mints or changes a Page.slug resolves through
@@ -320,6 +353,8 @@ _RESERVED_PAGE_SLUGS = {
     "contact",
     "siteindex",
 }
+# Also taken on the Marathon website (app/marathons/views.py).
+_RESERVED_MARATHON_SLUGS = {"marathons", "calendar", "fellowships", "account"}
 
 
 def _unique_page_slug(slug, exclude_id=None):
@@ -333,12 +368,15 @@ def _unique_page_slug(slug, exclude_id=None):
     """
     from ..models import Page
 
+    reserved = _RESERVED_PAGE_SLUGS
+    if _get_site_setting().is_marathon:
+        reserved = reserved | _RESERVED_MARATHON_SLUGS
     base = slug
     n = 2
     with db.session.no_autoflush:
         while True:
             clash = Page.query.filter(Page.slug == slug, Page.id != (exclude_id or -1)).first()
-            if not clash and slug not in _RESERVED_PAGE_SLUGS:
+            if not clash and slug not in reserved:
                 return slug
             slug = f"{base}-{n}"
             n += 1

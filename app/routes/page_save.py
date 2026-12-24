@@ -39,7 +39,7 @@ def _posted_status(page_id):
     posts draft, published or private; older callers post the two flags."""
     # The homepage renders at / whatever its status, so it is always
     # public; the editor locks the control and this keeps it so.
-    if page_id.isdigit() and (_get_site_setting().homepage_page_id or 0) == int(page_id):
+    if page_id.isdigit() and (_get_site_setting().current_homepage_id or 0) == int(page_id):
         return True, False
     status = (request.form.get("status") or "").strip().lower()
     if status in ("draft", "published", "private"):
@@ -166,7 +166,7 @@ def _redirect_old_address(page, old_slug):
     the new one. The homepage lives at / and needs neither."""
     if not old_slug or old_slug == page.slug or not page.is_published:
         return
-    if (_get_site_setting().homepage_page_id or 0) == page.id:
+    if (_get_site_setting().current_homepage_id or 0) == page.id:
         return
     new_path, old_path = f"/{page.slug}", f"/{old_slug}"
     for row in UrlRedirect.query.filter(UrlRedirect.source_path.in_([new_path, new_path + "/"])).all():
@@ -217,7 +217,7 @@ def frontend_page_save():
     title = (request.form.get("title") or "").strip()
     if not title:
         return _back("Title is required")
-    page = Page.query.get_or_404(int(page_id)) if page_id else Page()
+    page = Page.query.get_or_404(int(page_id)) if page_id else Page(site_kind=_get_site_setting().site_kind)
     is_published, is_private = _posted_status(page_id)
     try:
         values = {
@@ -330,7 +330,7 @@ def frontend_page_discard_draft(page_id):
 def frontend_page_delete(page_id):
     page = Page.query.get_or_404(page_id)
     s = _get_site_setting()
-    if s.homepage_page_id == page.id:
+    if s.current_homepage_id == page.id:
         flash("The homepage can't be deleted. Make another page the homepage first.", "danger")
         return redirect(url_for("main.frontend_pages"))
     title = page.title
@@ -368,7 +368,7 @@ def frontend_page_status(page_id):
     requiring a full form round-trip through ``frontend_page_save``."""
     page = Page.query.get_or_404(page_id)
     status = (request.form.get("status") or "").strip().lower()
-    if _get_site_setting().homepage_page_id == page.id and status != "published":
+    if _get_site_setting().current_homepage_id == page.id and status != "published":
         flash("The homepage is always public.", "danger")
         return redirect(_safe_referrer() or url_for("main.frontend_page_edit", page_id=page.id))
     if not _apply_page_status(page, status):
@@ -396,7 +396,7 @@ def frontend_page_set_homepage(page_id):
         page.is_published = True
         page.is_private = False
     s = _get_site_setting()
-    s.homepage_page_id = page.id
+    s.current_homepage_id = page.id
     db.session.commit()
     flash(f"“{page.title}” is now the homepage", "success")
     return redirect(_safe_referrer() or url_for("main.frontend_page_edit", page_id=page.id))

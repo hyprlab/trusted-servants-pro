@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Web Frontend admin screens: collapsible cards, the template picker's
+// Website admin screens: collapsible cards, the template picker's
 // highlight, and the save bar with its place beside an open dialog.
 // Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
-// ── COLLAPSIBLE CARDS (Web Frontend admin) ─────────────────────────────────
+// ── COLLAPSIBLE CARDS (Website admin) ─────────────────────────────────
 // Adds a chevron toggle to every .card inside .fe-admin-main. Clicking the
 // chevron OR anywhere on the .card-head (excluding nested buttons / links /
 // inputs) toggles the .is-collapsed class. State is remembered per-page in

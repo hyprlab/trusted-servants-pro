@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_help_chip.html" import chip, hrow %}
+{% from "_row_menu.html" import row_menu %}
+{% from "_list_page.html" import search_form with context %}
+{% from "marathon_admin/_parts.html" import type_chip, state, marathon_table, account_table, tabs with context %}
+{% block heading %}Fellowship accounts{% endblock %}
+{% block heading_help %}The groups that post marathons. You approve each account once; after that a group publishes and changes its marathons without you. These accounts can't sign in to TS Pro admin.{% endblock %}
+{% block top_actions %}<button type="button" class="btn btn-primary" data-open-modal="account-modal">{{ icon('plus') }} Add an account</button>{% endblock %}
+{% block content %}
+<div class="fe-admin-layout">
+  {% include "_frontend_subnav.html" %}
+  <div class="fe-admin-main">
+    <section class="card" data-no-collapse><div class="card-head">{{ tabs(tab_items, show, 'main.marathon_accounts', counts) }}
+      {{ search_form(url_for(request.endpoint), {'show': show}, q, 'Group or email', 'Find an account') }}</div>
+      <div data-live="list">{% if rows %}{{ account_table(rows) }}{% else %}<p class="muted">{{ 'Nothing matches that search.' if q else 'Nobody is waiting.' if show == 'pending' else 'None.' }}</p>{% endif %}</div></section>
+  </div></div>
+<div class="modal" id="account-modal" aria-hidden="true"><div class="modal-backdrop" data-close></div><div class="modal-panel" role="dialog" aria-modal="true">
+  <form class="form" method="post" action="{{ url_for('main.marathon_account_add') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="modal-head"><h2>Add an account</h2><button type="button" class="icon-btn" data-close>{{ icon('x') }}</button></div>
+    <div class="modal-body"><p class="muted small">It is approved right away. The group gets a link to choose its password.</p>
+      <label class="st-field"><span>Group name</span><input type="text" name="group_name" required maxlength="160"></label>
+      <label class="st-field"><span>Fellowship type</span><select name="program_id"><option value="">Choose one</option>{% for p in programs %}<option value="{{ p.id }}">{{ p.code }}{% if p.name != p.code %}: {{ p.name }}{% endif %}</option>{% endfor %}</select></label>
+      <label class="st-field"><span>Contact name</span><input type="text" name="contact_name" maxlength="120"></label>
+      <label class="st-field"><span>Email</span><input type="email" name="email" required maxlength="254"></label></div>
+    <div class="modal-foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Add</button></div></form></div></div>
+{% endblock %}

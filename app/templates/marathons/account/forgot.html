@@ -1,0 +1,10 @@
+{% extends "marathons/account/base.html" %}
+{% block page_title %}Forgot password{% endblock %}{% block page_class %} ac-narrow{% endblock %}
+{% block page %}
+{% if not can_mail %}<div class="ac-panel"><h1>Forgot your password?</h1><p class="ac-lead">This site can't send email yet, so we have to help you by hand.{% if mx.contact_email %} Write to <a href="mailto:{{ mx.contact_email }}">{{ mx.contact_email }}</a> and we'll send you a link.{% else %} Ask the person who runs this site for a link to choose a new one.{% endif %}</p></div>
+{% elif sent %}<div class="ac-panel">{{ icon('mail', 'ac-big') }}<h1>Check your email</h1><p class="ac-lead">If that address has an account, a link to choose a new password is on its way. It works for two hours.</p></div>
+{% else %}<form class="ac-panel" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h1>Forgot your password?</h1><p class="ac-lead">Enter your email and we'll send you a link to choose a new one.</p>
+  <div class="ac-field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required autofocus></div>
+  <button class="mx-btn mx-btn--brand mx-btn--big">Send the link</button></form>{% endif %}
+{% endblock %}

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_dash_widget.html" import dash_widget with context %}
-{% block heading %}Web Frontend Admin{% endblock %}
+{% block heading %}Fellowship website{% endblock %}
 {% block heading_help %}Manage the public-facing website served at the root URL. TS Pro admin lives at <code>/tspro</code>.{% endblock %}
 {% block top_actions %}
 <button type="button" class="btn" data-open-modal="fe-overview-customize-modal">Customize</button>
@@ -296,9 +296,9 @@
         <ul class="special-pages-list">
           <li class="special-page-row">
             <div class="special-page-info">
-              <div class="u-name">Hide the app sidebar in Web Frontend {% call chip() %}The main app sidebar folds into the menu button at the top left while you are in Web Frontend, so its pages get the full width.{% endcall %}</div>
+              <div class="u-name">Hide the app sidebar on website pages {% call chip() %}The main app sidebar folds into the menu button at the top left while you are on website pages, so its pages get the full width.{% endcall %}</div>
             </div>
-            <label class="mode-toggle" title="Hide the app sidebar in Web Frontend">
+            <label class="mode-toggle" title="Hide the app sidebar on website pages">
               <input type="checkbox" name="fe_admin_autohide_sidebar" value="1" {% if current_user.fe_admin_autohide_sidebar %}checked{% endif %}>
               <span class="mode-track"><span class="mode-thumb"></span></span>
             </label>

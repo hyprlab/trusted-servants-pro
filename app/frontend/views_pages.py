@@ -184,7 +184,9 @@ def _site_index_groups(site):
     # Custom Pages — every admin-authored row that's published.
     if getattr(site, "frontend_site_index_show_pages", True):
         items = []
-        for p in Page.query.filter_by(is_published=True, is_private=False).order_by(Page.title.asc()).all():
+        for p in (
+            Page.for_site(site).filter_by(is_published=True, is_private=False).order_by(Page.title.asc())
+        ):
             items.append(
                 {
                     "title": p.title,
@@ -320,6 +322,26 @@ def _site_index_groups(site):
     return groups
 
 
+def _module_form(site, slug):
+    """The view of the built-in form an admin gave this address, if any.
+
+    Looked at before the pages and custom forms, so a slug such as
+    ``/submit-an-event`` opens the real form. The forms' own paths
+    (``/submissionform``, ``/storyform``, ``/contact``) keep working through
+    their dedicated routes. The Marathon website has none of them."""
+    wanted = (slug or "").strip().lower()
+    if not wanted or not site or site.is_marathon:
+        return None
+    for chosen, view in (
+        (site.submission_form_slug, submission_form),
+        (site.story_form_slug, story_submission_form),
+        (site.contact_form_slug, contact),
+    ):
+        if wanted == (chosen or "").strip().lower():
+            return view
+    return None
+
+
 @bp.route("/<slug>")
 def page_detail(slug):
     """Public catch-all for admin-authored content pages.
@@ -334,24 +356,10 @@ def page_detail(slug):
     gate = _frontend_gate(site)
     if gate is not None:
         return gate
-    # Module-form slug aliases — admins can pick a friendly URL for
-    # each of the three built-in module forms on the form's settings
-    # page. We resolve those here BEFORE the Page / CustomForm
-    # lookups so a custom slug like ``/submit-an-event`` lands on
-    # the real submission form rather than 404'ing through the
-    # Page catalog. The canonical paths
-    # (``/submissionform``, ``/storyform``, ``/contact``) keep
-    # working via their dedicated routes so existing bookmarks
-    # don't break.
-    if site:
-        slug_lower = (slug or "").strip().lower()
-        if slug_lower and slug_lower == (site.submission_form_slug or "").strip().lower():
-            return submission_form()
-        if slug_lower and slug_lower == (site.story_form_slug or "").strip().lower():
-            return story_submission_form()
-        if slug_lower and slug_lower == (site.contact_form_slug or "").strip().lower():
-            return contact()
-    q = Page.query.filter_by(slug=slug, is_published=True)
+    form = _module_form(site, slug)
+    if form is not None:
+        return form()
+    q = Page.for_site(site).filter_by(slug=slug, is_published=True)
     # Private pages are visible only to signed-in editors / admins; anon
     # visitors get the same 404 they'd see for an unpublished slug so the
     # page's existence isn't leaked.
@@ -364,6 +372,8 @@ def page_detail(slug):
         # slugs (and the reserved-routes set), so this two-tier lookup
         # is unambiguous: either a Page owns the slug or a CustomForm
         # does, never both.
+        if site and site.is_marathon:
+            abort(404)
         from ..models import CustomForm as _CF
 
         cf = _CF.query.filter_by(slug=slug, enabled=True).first()

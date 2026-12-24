@@ -21,12 +21,25 @@ Each source is gated by role so a user only ever sees notifications for
 sections they can act on.
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
-from flask import url_for
+from flask import current_app, url_for
 from sqlalchemy import func
 
-from .models import ContactSubmission, NotificationDismissal, Post, RecoveryContact, SiteSetting, Story, db
+from . import attention
+from .diskcheck import disk_warning
+from .models import (
+    ContactSubmission,
+    CustomForm,
+    FormSubmission,
+    MarathonAccount,
+    NotificationDismissal,
+    Post,
+    RecoveryContact,
+    SiteSetting,
+    Story,
+    db,
+)
 
 
 def _site():
@@ -57,180 +70,173 @@ def _submission_preview(fs):
     return " · ".join(parts)[:140]
 
 
+def _note(key, category, icon, title, body, url, ts=None):
+    return {
+        "key": key,
+        "category": category,
+        "icon": icon,
+        "title": title,
+        "body": body,
+        "url": url,
+        "ts": ts,
+    }
+
+
+# ———— Sources: each yields what ``user`` can act on ————
+# Watchtower items (access requests, locked accounts) are left out: the
+# sidebar's Watchtower button already carries their chips.
+
+
+def _contact_messages(user, site):
+    if not user.is_admin():
+        return
+    unread = ContactSubmission.query.filter_by(is_read=False, is_archived=False)
+    for c in unread.order_by(ContactSubmission.created_at.desc()):
+        body = (c.subject or c.message or "").strip()[:140]
+        url = url_for("main.contact_message", cid=c.id)
+        yield _note(
+            f"contact_msg:{c.id}",
+            "Contact messages",
+            "mail",
+            f"New message from {c.name}",
+            body,
+            url,
+            c.created_at,
+        )
+
+
+def _low_disk(user, site):
+    """The admin banner's source (app/diskcheck.py). The key is stable, so a
+    dismissal sticks until the condition clears."""
+    if not user.is_admin():
+        return
+    dw = disk_warning(current_app.config.get("DATA_DIR"))
+    if dw:
+        yield _note(
+            "disk_space:low",
+            "System",
+            "hard-drive",
+            f"Low disk space — {dw['label']} {dw['percent']}% full",
+            f"{dw['free_gb']} GB free of {dw['total_gb']} GB. Free space before backups, uploads, or updates fail.",
+            url_for("main.backups_list"),
+        )
+
+
+def _waiting(model):
+    asked = func.coalesce(model.submitted_at, model.created_at)
+    return model.query.filter(model.is_pending_review.is_(True), model.is_archived.is_(False)).order_by(
+        asked.desc()
+    )
+
+
+def _submissions(user, site):
+    """Announcements, events and stories in the holding tank."""
+    if not user.can_edit() or not site:
+        return
+    if site.posts_enabled:
+        for p in _waiting(Post):
+            title, body = f"Submission awaiting review: {p.title}", (p.summary or "").strip()[:140]
+            url = url_for("main.posts", show="pending")
+            yield _note(
+                f"pending_post:{p.id}",
+                "Submissions",
+                "send",
+                title,
+                body,
+                url,
+                p.submitted_at or p.created_at,
+            )
+    if site.stories_enabled:
+        for s in _waiting(Story):
+            title, body = (
+                f"Story awaiting review: {s.title}",
+                (s.author_name or s.summary or "").strip()[:140],
+            )
+            url = url_for("main.stories", show="pending")
+            asked = s.submitted_at or s.created_at
+            yield _note(f"pending_story:{s.id}", "Submissions", "book-open", title, body, url, asked)
+
+
+def _recovery_contacts(user, site):
+    """New listings, and the updates and removals people ask for themselves."""
+    if not attention.may_review_contacts(user, site):
+        return
+    for rc in RecoveryContact.query.filter_by(approved=False).order_by(RecoveryContact.created_at.desc()):
+        if rc.wants_removal:
+            verb, icon = "Removal request", "trash"
+        elif rc.wants_update:
+            verb, icon = "Update request", "rotate-cw"
+        else:
+            verb, icon = "New listing awaiting review", "user-plus"
+        body = " · ".join(p for p in (rc.email, rc.phone) if p)
+        url = url_for("main.recovery_contacts")
+        yield _note(
+            f"recovery_contact:{rc.id}",
+            "Recovery Contacts",
+            icon,
+            f"{verb}: {rc.name}",
+            body,
+            url,
+            rc.created_at,
+        )
+
+
+def _marathon_accounts(user, site):
+    if not attention.may_review_marathons(user, site):
+        return
+    waiting = MarathonAccount.query.filter_by(status="pending").order_by(MarathonAccount.created_at.desc())
+    for a in waiting:
+        title, body = f"Account to approve: {a.group_name}", f"{a.contact_name} · {a.email}"
+        url = url_for("main.marathon_account_view", account_id=a.id)
+        yield _note(
+            f"marathon_account:{a.id}", "Marathon website", "user-plus", title, body, url, a.created_at
+        )
+
+
+def _form_submissions(user, site):
+    """What the custom forms received in the last two weeks, for the roles
+    each form names. Archiving or opening one clears it."""
+    titles = {
+        f.id: f.title or f.slug
+        for f in CustomForm.query.all()
+        if user.is_admin() or user.role in f.submission_role_set()
+    }
+    if not titles:
+        return
+    found = FormSubmission.query.filter(
+        FormSubmission.form_id.in_(titles),
+        FormSubmission.is_archived.is_(False),
+        FormSubmission.is_seen.is_(False),
+        FormSubmission.created_at >= datetime.utcnow() - timedelta(days=14),
+    )
+    for fs in found.order_by(FormSubmission.created_at.desc()).limit(100):
+        title, body = f"New submission to {titles.get(fs.form_id, 'a form')}", _submission_preview(fs)
+        url = url_for("main.frontend_form_submission_detail", sub_id=fs.id)
+        yield _note(f"form_submission:{fs.id}", "Form submissions", "inbox", title, body, url, fs.created_at)
+
+
+SOURCES = (
+    _contact_messages,
+    _low_disk,
+    _submissions,
+    _recovery_contacts,
+    _marathon_accounts,
+    _form_submissions,
+)
+
+
 def _items(user):
     """Every notification the user can currently see, before dismissal
-    filtering. Returns a list of dicts: ``{key, category, icon, title,
-    body, url, ts}`` (``ts`` may be None). Role-gated per source."""
-    out = []
+    filtering, as ``{key, category, icon, title, body, url, ts}`` (``ts`` may
+    be None). A source that fails is left out: the feed never breaks a page."""
     if not user or not getattr(user, "is_authenticated", False):
-        return out
-    is_admin = user.is_admin()
-    can_edit = user.can_edit()
-    site = _site()
-
-    # Watchtower items (access requests, locked accounts) are left out:
-    # the sidebar's Watchtower button already carries their chips.
-    if is_admin:
-        for c in (
-            ContactSubmission.query.filter_by(is_read=False, is_archived=False)
-            .order_by(ContactSubmission.created_at.desc())
-            .all()
-        ):
-            out.append(
-                {
-                    "key": f"contact_msg:{c.id}",
-                    "category": "Contact messages",
-                    "icon": "mail",
-                    "title": f"New message from {c.name}",
-                    "body": (c.subject or c.message or "").strip()[:140],
-                    "url": url_for("main.contact_message", cid=c.id),
-                    "ts": c.created_at,
-                }
-            )
-        # Low disk space — same derived source as the admin banner
-        # (app/diskcheck.py). Stable key so a dismissal sticks until the
-        # condition clears; the body re-derives each render so the figures
-        # stay live. None below threshold → no notification.
+        return []
+    site, out = _site(), []
+    for source in SOURCES:
         try:
-            from flask import current_app
-
-            from .diskcheck import disk_warning as _disk_warning
-
-            dw = _disk_warning(current_app.config.get("DATA_DIR"))
-        except Exception:  # noqa: BLE001 — never let a stat error break the feed
-            dw = None
-        if dw:
-            out.append(
-                {
-                    "key": "disk_space:low",
-                    "category": "System",
-                    "icon": "hard-drive",
-                    "title": f"Low disk space — {dw['label']} {dw['percent']}% full",
-                    "body": (
-                        f"{dw['free_gb']} GB free of {dw['total_gb']} GB. "
-                        "Free space before backups, uploads, or updates fail."
-                    ),
-                    "url": url_for("main.backups_list"),
-                    "ts": None,
-                }
-            )
-
-    # Submissions awaiting review — visible to anyone who can act on the
-    # holding tank (editors and up), matching the sidebar's pending chips.
-    if can_edit and site and getattr(site, "posts_enabled", False):
-        for p in (
-            Post.query.filter(Post.is_pending_review.is_(True), Post.is_archived.is_(False))
-            .order_by(func.coalesce(Post.submitted_at, Post.created_at).desc())
-            .all()
-        ):
-            out.append(
-                {
-                    "key": f"pending_post:{p.id}",
-                    "category": "Submissions",
-                    "icon": "send",
-                    "title": f"Submission awaiting review: {p.title}",
-                    "body": (p.summary or "").strip()[:140],
-                    "url": url_for("main.posts", show="pending"),
-                    "ts": p.submitted_at or p.created_at,
-                }
-            )
-    if can_edit and site and getattr(site, "stories_enabled", False):
-        for s in (
-            Story.query.filter(Story.is_pending_review.is_(True), Story.is_archived.is_(False))
-            .order_by(func.coalesce(Story.submitted_at, Story.created_at).desc())
-            .all()
-        ):
-            out.append(
-                {
-                    "key": f"pending_story:{s.id}",
-                    "category": "Submissions",
-                    "icon": "book-open",
-                    "title": f"Story awaiting review: {s.title}",
-                    "body": (s.author_name or s.summary or "").strip()[:140],
-                    "url": url_for("main.stories", show="pending"),
-                    "ts": s.submitted_at or s.created_at,
-                }
-            )
-    # Pending Recovery Contacts submissions — same source + role gate as the
-    # sidebar's pending chip (routes/hooks.py builds counts["pending_recovery_contacts"]
-    # the same way). Unapproved rows include new listings plus self-service
-    # update/removal requests; the verb in the title reflects which.
-    if site and getattr(site, "recovery_contacts_enabled", False):
-        try:
-            from .permissions import user_meets_role
-
-            allowed = user_meets_role(
-                user, getattr(site, "recovery_contacts_required_role", "admin") or "admin"
-            )
+            out.extend(source(user, site))
         except Exception:  # noqa: BLE001
-            allowed = False
-        if allowed:
-            for rc in (
-                RecoveryContact.query.filter_by(approved=False)
-                .order_by(RecoveryContact.created_at.desc())
-                .all()
-            ):
-                if rc.wants_removal:
-                    verb, icon = "Removal request", "trash"
-                elif rc.wants_update:
-                    verb, icon = "Update request", "rotate-cw"
-                else:
-                    verb, icon = "New listing awaiting review", "user-plus"
-                out.append(
-                    {
-                        "key": f"recovery_contact:{rc.id}",
-                        "category": "Recovery Contacts",
-                        "icon": icon,
-                        "title": f"{verb}: {rc.name}",
-                        "body": " · ".join(p for p in (rc.email, rc.phone) if p),
-                        "url": url_for("main.recovery_contacts"),
-                        "ts": rc.created_at,
-                    }
-                )
-    # New custom-form submissions — role-gated per form exactly like the
-    # sidebar "Forms" section + the inbox access gate: admins see every
-    # form; other roles only forms whose ``submission_roles_csv`` grants
-    # them. Recent + non-archived counts as "new"; archiving the
-    # submission (or dismissing the notification) clears it. Each links
-    # straight to that submission's detail page.
-    try:
-        import datetime as _dt
-
-        from .models import CustomForm, FormSubmission
-
-        forms = CustomForm.query.all()
-        titles = {
-            cf.id: (cf.title or cf.slug)
-            for cf in forms
-            if is_admin or (user.role in cf.submission_role_set())
-        }
-        if titles:
-            cutoff = _dt.datetime.utcnow() - _dt.timedelta(days=14)
-            subs = (
-                FormSubmission.query.filter(
-                    FormSubmission.form_id.in_(list(titles.keys())),
-                    FormSubmission.is_archived.is_(False),
-                    FormSubmission.is_seen.is_(False),
-                    FormSubmission.created_at >= cutoff,
-                )
-                .order_by(FormSubmission.created_at.desc())
-                .limit(100)
-                .all()
-            )
-            for fs in subs:
-                out.append(
-                    {
-                        "key": f"form_submission:{fs.id}",
-                        "category": "Form submissions",
-                        "icon": "inbox",
-                        "title": f"New submission to {titles.get(fs.form_id, 'a form')}",
-                        "body": _submission_preview(fs),
-                        "url": url_for("main.frontend_form_submission_detail", sub_id=fs.id),
-                        "ts": fs.created_at,
-                    }
-                )
-    except Exception:  # noqa: BLE001 — never let the feed break on a query error
-        pass
+            current_app.logger.exception("Notifications: %s failed", source.__name__)
     return out
 
 

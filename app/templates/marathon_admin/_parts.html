@@ -1,0 +1,36 @@
+{#- Pieces the Marathon website's admin screens share. -#}
+{% macro type_chip(p) %}{% if p %}<span class="chip mxa-type" style="background: {{ p.color }}; color: {{ mx_ink_on(p.color) }}">{{ p.code }}</span>{% endif %}{% endmacro %}
+
+{% macro state(m, c) %}{% if m.status == 'draft' %}<span class="chip">Draft</span>{% elif m.is_hidden %}<span class="chip">Hidden</span>{% elif c.canceled %}<span class="chip">Canceled</span>{% elif c.live %}<span class="fe-status-pill on">● Live now</span>{% elif c.over %}<span class="chip">Past</span>{% else %}<span class="chip">Published</span>{% endif %}{% if m.is_featured %} <span class="chip">Featured</span>{% endif %}{% endmacro %}
+
+{#- A table of marathons; `show` returns to the same tab after an action. -#}
+{% macro marathon_table(cards, show='', group=true) %}
+<div class="fe-tbl-scroll"><table class="tbl">
+  <thead><tr><th>Marathon</th>{% if group %}<th>Posted by</th>{% endif %}<th>When</th><th class="hide-sm">Meetings</th><th>State</th><th class="th-actions">Actions</th></tr></thead>
+  <tbody>{% for c in cards %}{% set m = c.marathon %}
+  <tr><td>{{ type_chip(m.program) }} <a href="{{ c.url }}" target="_blank" rel="noopener"><b>{{ m.title }}</b></a></td>
+    {% if group %}<td><a href="{{ url_for('main.marathon_account_view', account_id=m.account_id) }}">{{ m.account.group_name }}</a></td>{% endif %}
+    <td>{{ c.dates }}<div class="muted small">{{ c.hours }}, {{ c.zone }}</div></td><td class="hide-sm">{{ c.count or 'None yet' }}</td><td>{{ state(m, c) }}</td>
+    <td class="row-actions">{% call row_menu() %}
+      <a class="row-menu-item" href="{{ c.url }}" target="_blank" rel="noopener">{{ icon('external-link') }}<span>See the page</span></a>
+      <form method="post" action="{{ url_for('main.marathon_account_open', account_id=m.account_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="marathon" value="{{ m.id }}"><button class="row-menu-item">{{ icon('pencil') }}<span>Edit</span></button></form>
+      {% for flag, on, text, ico in [('featured', m.is_featured, ('Stop featuring' if m.is_featured else 'Feature'), 'star'), ('hidden', m.is_hidden, ('Show again' if m.is_hidden else 'Hide from visitors'), 'eye' if m.is_hidden else 'eye-off')] %}
+      <form method="post" action="{{ url_for('main.marathon_flag', marathon_id=m.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="show" value="{{ show }}"><input type="hidden" name="flag" value="{{ flag }}"><button class="row-menu-item" name="on" value="{{ '0' if on else '1' }}">{{ icon(ico) }}<span>{{ text }}</span></button></form>{% endfor %}
+      <div class="row-menu-sep" role="separator"></div>
+      <form method="post" action="{{ url_for('main.marathon_delete', marathon_id=m.id) }}" onsubmit="return confirm('Delete this marathon, its schedule and its artwork? This can\'t be undone.');"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="show" value="{{ show }}"><button class="row-menu-item row-menu-item-danger">{{ icon('trash') }}<span>Delete</span></button></form>
+    {% endcall %}</td></tr>{% endfor %}</tbody></table></div>
+{% endmacro %}
+
+{% macro account_table(rows) %}
+<div class="fe-tbl-scroll"><table class="tbl">
+  <thead><tr><th>Group</th><th>Contact</th><th class="hide-sm">Asked</th><th class="hide-sm">Marathons</th><th class="th-actions">Actions</th></tr></thead>
+  <tbody>{% for a in rows %}
+  <tr><td>{{ type_chip(a.program) }} <a href="{{ url_for('main.marathon_account_view', account_id=a.id) }}"><b>{{ a.group_name }}</b></a>{% if a.region %}<div class="muted small">{{ a.region }}</div>{% endif %}</td>
+    <td>{{ a.contact_name }}<div class="muted small">{{ a.email }}</div></td><td class="hide-sm muted small">{{ a.created_at.strftime('%b %-d, %Y') }}</td><td class="hide-sm">{{ a.marathons|length }}</td>
+    <td class="row-actions">{% if a.status == 'pending' %}<form method="post" action="{{ url_for('main.marathon_account_status', account_id=a.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-primary" name="status" value="approved">Approve</button></form>{% endif %}
+      <a class="btn btn-sm" href="{{ url_for('main.marathon_account_view', account_id=a.id) }}">Open</a></td></tr>{% endfor %}</tbody></table></div>
+{% endmacro %}
+
+{% macro tabs(items, show, endpoint, counts=none) %}
+<div class="ds-seg-btns mxa-tabs" role="group" aria-label="Show">{% for key, label in items %}<a href="{{ url_for(endpoint, show=key) }}"{% if key == show %} aria-current="page"{% endif %}>{{ label }}{% if counts and counts.get(key) %} <span class="muted">{{ counts[key] }}</span>{% endif %}</a>{% endfor %}</div>
+{% endmacro %}

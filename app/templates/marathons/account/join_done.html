@@ -1,0 +1,6 @@
+{% extends "marathons/account/base.html" %}
+{% block page_title %}Request sent{% endblock %}{% block page_class %} ac-narrow{% endblock %}
+{% block page %}<div class="ac-panel">{{ icon('check-circle', 'ac-big') }}<h1>Your request is in</h1>
+  <p class="ac-lead">We look at each new account before it can post. {% if site.mail_ready() %}You'll get an email when yours is approved.{% else %}Sign in later to see whether yours is approved.{% endif %}</p>
+  <p>If you already had an account with that email address, it still has the same password. <a href="{{ url_for('marathons.sign_in') }}">Sign in</a>{% if mx.contact_email %} or write to <a href="mailto:{{ mx.contact_email }}">{{ mx.contact_email }}</a>{% endif %}.</p>
+  <a class="mx-btn mx-btn--brand" href="/">Back to the site</a></div>{% endblock %}

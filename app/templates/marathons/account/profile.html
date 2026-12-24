@@ -1,0 +1,21 @@
+{% extends "marathons/account/base.html" %}
+{% from "marathons/account/_fields.html" import text, area, choose, program_field, zone_field, moment, format_field, token with context %}
+{% block page_title %}Group profile{% endblock %}{% block page_class %} ac-medium{% endblock %}
+{% block page %}
+<div class="ac-head"><h1>Group profile</h1>{% if mx_account %}<a class="mx-btn mx-btn--quiet" href="{{ url_for('marathons.fellowship_page', slug=account.slug) }}" target="_blank">{{ icon('external-link') }}See your page</a>{% endif %}</div>
+<form class="ac-panel" method="post" enctype="multipart/form-data" data-guard novalidate>{{ token() }}
+  <div class="ac-grid">{{ text('group_name', 'Group or committee name', cls='ac-wide') }}{{ program_field() }}{{ text('region', 'City or area') }}
+    {{ text('website', 'Website', attrs='inputmode="url"') }}{{ zone_field('Your time zone', 'New marathons start with this one.') }}
+    {{ area('about', 'About your group', 'A few lines for your page on this site.') }}
+    <div class="ac-field ac-wide{% if problems.logo %} has-problem{% endif %}"><label for="logo">Logo</label><div class="ac-logo">{% if account.logo_filename %}<img src="{{ mx_art(account.logo_filename, 240) }}" alt="Your logo">{% endif %}<input id="logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div>
+      {% if problems.logo %}<p class="ac-problem">{{ problems.logo }}</p>{% endif %}
+      {% if account.logo_filename %}<label class="ac-check"><input type="checkbox" name="remove_logo" value="1"> Remove the logo</label>{% endif %}</div>
+    {{ text('contact_name', 'Contact name', 'Only we see this.') }}{{ text('phone', 'Phone', 'Only we see this.', 'tel') }}</div>
+  <div class="ac-save"><button class="mx-btn mx-btn--brand mx-btn--big">Save</button></div></form>
+<form class="ac-panel" id="sign-in" method="post" action="{{ url_for('marathons.account_sign_in_details') }}">{{ token() }}
+  <h2>Email and password</h2>
+  <div class="ac-grid"><div class="ac-field"><label for="si-email">Email</label><input id="si-email" name="email" type="email" value="{{ account.email }}" autocomplete="username" required></div>
+    <div class="ac-field"><label for="si-new">New password</label><input id="si-new" name="password" type="password" autocomplete="new-password"><p class="ac-help">Leave empty to keep the one you have.</p></div>
+    {% if not mx_by_admin %}<div class="ac-field"><label for="si-current">Your current password</label><input id="si-current" name="current" type="password" autocomplete="current-password" required></div>{% endif %}</div>
+  <div class="ac-save ac-save--still"><button class="mx-btn mx-btn--quiet">Change sign-in details</button></div></form>
+{% endblock %}

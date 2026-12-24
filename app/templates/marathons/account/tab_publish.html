@@ -1,0 +1,22 @@
+{% extends "marathons/account/tab.html" %}
+{% from "marathons/account/_fields.html" import text, area, choose, program_field, zone_field, moment, format_field, token with context %}
+{% block tab %}
+{% macro status(value, label, cls) %}<form method="post" action="{{ url_for('marathons.marathon_status', marathon_id=marathon.id) }}">{{ token() }}<button class="mx-btn {{ cls }}" name="status" value="{{ value }}"{% if value == 'published' and not can_publish %} disabled{% endif %}>{{ label }}</button></form>{% endmacro %}
+<div class="ac-panel">
+  {% if marathon.status == 'draft' %}
+  <h2>{{ 'Ready to publish' if can_publish else 'Almost there' }}</h2>
+  <ul class="ac-checks">{% for i in checks %}<li class="{{ 'is-done' if i.done else 'is-needed' if i.needed }}">{{ icon('check-circle' if i.done else 'circle') }}<a href="{{ url_for('marathons.edit_marathon', marathon_id=marathon.id, tab=i.tab) }}">{{ i.label }}</a>{% if not i.done %}<small>{{ 'Needed' if i.needed else 'You can add it later' }}</small>{% endif %}</li>{% endfor %}</ul>
+  {{ status('published', 'Publish', 'mx-btn--accent mx-btn--big') }}
+  {% else %}
+  <h2>{{ 'This marathon is canceled' if marathon.status == 'canceled' else 'Your marathon is published' }}</h2>
+  <p class="ac-lead">{% if marathon.status == 'canceled' %}Its page stays up and says so.{% else %}What you save on the other tabs shows right away.{% endif %}</p>
+  {% endif %}
+  <h3>Its link</h3>
+  <div class="ac-link"><code>{{ link }}</code>{{ copy(link, 'Copy link', 'mx-btn mx-btn--brand') }}</div>
+  <details class="ac-more"><summary>Change the link</summary><form method="post">{{ token() }}<div class="ac-field"><label for="slug">The last part of the address</label><input id="slug" name="slug" value="{{ marathon.slug }}" maxlength="100"><p class="ac-help">Letters, numbers and dashes. The old link keeps working.</p></div><button class="mx-btn mx-btn--quiet">Change it</button></form></details>
+</div>
+{% if marathon.status != 'draft' %}
+<form class="ac-panel" method="post" data-guard>{{ token() }}<h2>A note at the top of the page</h2>{{ text('status_note', 'Tell visitors about a change', 'For example: the passcode changed at noon. Empty it to take the note down.', attrs='maxlength="300"') }}<div class="ac-save ac-save--still"><button class="mx-btn mx-btn--brand">Save the note</button></div></form>
+<div class="ac-panel"><h2>Take it down</h2><p class="ac-lead">If it isn't happening, mark it as canceled so people who have the link find out.</p><div class="ac-actions ac-left">{% if marathon.status == 'canceled' %}{{ status('published', 'It is on again', 'mx-btn--brand') }}{% else %}{{ status('canceled', 'Mark as canceled', 'mx-btn--quiet') }}{% endif %}{{ status('draft', 'Make it a draft', 'mx-btn--quiet') }}</div></div>
+{% endif %}
+{% endblock %}

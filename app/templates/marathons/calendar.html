@@ -1,0 +1,12 @@
+{% extends "marathons/base.html" %}
+{% from "marathons/_macros.html" import zone_picker, page_top with context %}
+{% block title %}Calendar · {{ mx.name }}{% endblock %}
+{% block content %}
+{{ page_top('Calendar', 'See marathons side by side by month, week or hour.') }}
+<div class="mx-wrap" data-mx-swap="results">
+  {% include "marathons/_filters.html" %}
+  <div class="mx-bar mx-bar--end">{{ zone_picker(mx_zone, mx_zone_label) }}</div>
+  {% set cal_url = url_for('marathons.calendar_page') %}
+  {% include "marathons/_calendar.html" %}
+</div>
+{% endblock %}

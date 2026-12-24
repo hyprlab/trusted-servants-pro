@@ -1,4 +1,4 @@
-/* ===== Web Frontend admin area — secondary sidebar layout ===== */
+/* ===== Website admin area — secondary sidebar layout ===== */
 .fe-admin-layout { display: grid;
   grid-template-columns: var(--fe-subnav-w, 198px) minmax(0, 1fr);
   gap: var(--gap-5xl); align-items: start; }
@@ -47,7 +47,7 @@
   box-shadow: 0 8px 22px rgba(202, 138, 4, 0.28);
   animation: fe-save-appear 220ms ease-out both;
 }
-/* The Web Frontend admin's own bars (#fe-save-bar from the subnav
+/* The website admin's own bars (#fe-save-bar from the subnav
    partial, #footer-save-bar on the Footer page) sit in the frontend
    subnav column, which is only --fe-subnav-w wide — the generic 248px
    above is the *main* sidebar's width and spills 50px into the content.
@@ -206,12 +206,12 @@ body.has-fe-save-bar .fe-admin-main .form-actions { display: none; }
    tap on a phone vs. scanning a wrap-flex of 14 pills, and the group
    labels stay meaningful (Setup / Structure / Content). */
 .fe-subnav-select-wrap { display: none; }
-/* Web Frontend admin shell. Collapses the --fe-subnav-w subnav column
+/* Website admin shell. Collapses the --fe-subnav-w subnav column
    (plus its 32px gap) into the stacked "Jump to:" select. Raised from 900px to
    1000px: between those two the sidebar was still claiming 280px of a
    viewport that didn't have it to spare, which squeezed the content
    column hard enough that the list tables spilled past their cards.
-   Every Web Frontend page gains that width in the band, not just Pages. */
+   Every website page gains that width in the band, not just Pages. */
 @media (max-width: 1000px) {
   .fe-admin-layout { grid-template-columns: 1fr; gap: var(--gap-2xl); }
   .fe-subnav { position: static; }
@@ -542,7 +542,7 @@ html.in-settings .flashes { top: 72px; }
 .card-head h2 { font-size: var(--fs-base); font-weight: 700; }
 .card-head-actions { display: flex; align-items: center; gap: var(--gap-sm); }
 
-/* Collapsible cards (Web Frontend admin only). The JS adds a chevron
+/* Collapsible cards (Website admin only). The JS adds a chevron
    button to each .card-head, makes the head clickable, and toggles
    .is-collapsed on the parent .card. CSS hides everything below the head
    and shrinks padding so the collapsed cards stack tightly. */

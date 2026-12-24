@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Importing a web frontend zip bundle."""
+"""Importing a website zip bundle."""
 
 import os
 
@@ -71,6 +71,14 @@ def _page_from_bundle(p, slug):
         og_description=(p.get("og_description") or None),
         og_image_filename=(p.get("og_image_filename") or None),
     )
+
+
+def _clear_of_marathon(slug):
+    """``slug``, or another when a page of the Marathon website has it:
+    a bundle holds the Fellowship website and leaves the other one alone."""
+    slug = (slug or "").strip()
+    taken = slug and Page.query.filter_by(slug=slug, site_kind="marathon").first()
+    return f"{slug}-fellowship"[:120] if taken else slug
 
 
 def _import_frontend_bundle_zip(zip_path):
@@ -345,12 +353,12 @@ def _import_frontend_bundle_zip(zip_path):
 
         page_payload = payload.get("pages") or []
         if page_payload:
-            slugs_to_replace = {p.get("slug") for p in page_payload if p.get("slug")}
+            slugs_to_replace = {_clear_of_marathon(p.get("slug")) for p in page_payload if p.get("slug")}
             if slugs_to_replace:
                 Page.query.filter(Page.slug.in_(slugs_to_replace)).delete(synchronize_session=False)
                 db.session.flush()
             for p in page_payload:
-                slug = (p.get("slug") or "").strip()
+                slug = _clear_of_marathon(p.get("slug"))
                 if not slug:
                     continue
                 db.session.add(_page_from_bundle(p, slug))
@@ -367,7 +375,7 @@ def _import_frontend_bundle_zip(zip_path):
         # stays 200 either way.
         _hp_slug = (payload.get("settings") or {}).get("homepage_page_slug")
         if _hp_slug:
-            _hp_page = Page.query.filter_by(slug=_hp_slug).first()
+            _hp_page = Page.query.filter_by(slug=_clear_of_marathon(_hp_slug)).first()
             if _hp_page is not None:
                 s.homepage_page_id = _hp_page.id
 

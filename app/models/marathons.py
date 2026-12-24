@@ -1,0 +1,182 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The Marathon website: fellowship types (AA, NA...), the fellowship
+accounts that post marathons, the marathons and their meetings.
+
+``Fellowship`` (intergroup.py) is the Fellowships index of the other site
+and has nothing to do with these. Every time is stored in UTC; a
+marathon's ``timezone`` says which clock its schedule was written in."""
+
+import json
+from datetime import datetime
+
+from .base import db
+
+ACCOUNT_STATUSES = ("pending", "approved", "declined", "suspended")
+MARATHON_FORMATS = ("online", "in_person", "hybrid")
+MARATHON_STATUSES = ("draft", "published", "canceled")
+
+
+class MarathonProgram(db.Model):
+    """A fellowship type marathons are filed under: AA, NA, CMA..."""
+
+    __tablename__ = "marathon_program"
+    id = db.Column(db.Integer, primary_key=True)
+    code = db.Column(db.String(24), nullable=False)
+    name = db.Column(db.String(160), nullable=False)
+    slug = db.Column(db.String(60), nullable=False, unique=True, index=True)
+    color = db.Column(db.String(9), nullable=False, default="#005bff")
+    position = db.Column(db.Integer, nullable=False, default=0)
+    is_active = db.Column(db.Boolean, nullable=False, default=True)
+
+
+class MarathonAccount(db.Model):
+    """A fellowship's own account on the Marathon website. It is separate
+    from ``User``: it never signs in to TS Pro admin."""
+
+    __tablename__ = "marathon_account"
+    id = db.Column(db.Integer, primary_key=True)
+    group_name = db.Column(db.String(160), nullable=False)
+    slug = db.Column(db.String(120), nullable=False, unique=True, index=True)
+    program_id = db.Column(db.Integer, db.ForeignKey("marathon_program.id", ondelete="SET NULL"))
+    contact_name = db.Column(db.String(120), nullable=False, default="")
+    email = db.Column(db.String(254), nullable=False, unique=True, index=True)
+    password_hash = db.Column(db.String(255))
+    website = db.Column(db.String(500))
+    phone = db.Column(db.String(60))
+    region = db.Column(db.String(160))
+    about = db.Column(db.Text)
+    logo_filename = db.Column(db.String(500))
+    timezone = db.Column(db.String(64), nullable=False, default="America/New_York")
+    status = db.Column(db.String(16), nullable=False, default="pending", index=True)
+    status_note = db.Column(db.Text)
+    signup_note = db.Column(db.Text)
+    # Rises when the password changes, so every other session signs out.
+    session_version = db.Column(db.Integer, nullable=False, default=1)
+    reset_token_hash = db.Column(db.String(128), index=True)
+    reset_expires_at = db.Column(db.DateTime)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    reviewed_at = db.Column(db.DateTime)
+    last_login_at = db.Column(db.DateTime)
+
+    program = db.relationship("MarathonProgram")
+    marathons = db.relationship("Marathon", back_populates="account", cascade="all, delete-orphan")
+
+    @property
+    def is_approved(self):
+        return self.status == "approved"
+
+
+class Marathon(db.Model):
+    __tablename__ = "marathon"
+    id = db.Column(db.Integer, primary_key=True)
+    account_id = db.Column(
+        db.Integer, db.ForeignKey("marathon_account.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    program_id = db.Column(db.Integer, db.ForeignKey("marathon_program.id", ondelete="SET NULL"), index=True)
+    title = db.Column(db.String(200), nullable=False)
+    slug = db.Column(db.String(120), nullable=False, unique=True, index=True)
+    # The holiday or event it is held for, a key of marathons.vocab.OCCASIONS.
+    occasion = db.Column(db.String(40), nullable=False, default="")
+    summary = db.Column(db.String(300))
+    description = db.Column(db.Text)
+    format = db.Column(db.String(16), nullable=False, default="online")
+    timezone = db.Column(db.String(64), nullable=False, default="America/New_York")
+    starts_at = db.Column(db.DateTime, nullable=False, index=True)
+    ends_at = db.Column(db.DateTime, nullable=False, index=True)
+    language = db.Column(db.String(60))
+    artwork_filename = db.Column(db.String(500))
+    artwork_alt = db.Column(db.String(300))
+    accent_color = db.Column(db.String(9))
+
+    venue_name = db.Column(db.String(200))
+    address = db.Column(db.String(400))
+    region = db.Column(db.String(160))
+    location_notes = db.Column(db.Text)
+    map_url = db.Column(db.String(1000))
+
+    zoom_url = db.Column(db.String(1000))
+    zoom_id = db.Column(db.String(60))
+    zoom_passcode = db.Column(db.String(120))
+    zoom_phone = db.Column(db.String(300))
+    online_notes = db.Column(db.Text)
+
+    contact_name = db.Column(db.String(120))
+    contact_email = db.Column(db.String(254))
+    contact_phone = db.Column(db.String(60))
+    website = db.Column(db.String(500))
+
+    status = db.Column(db.String(16), nullable=False, default="draft", index=True)
+    status_note = db.Column(db.String(300))
+    # The admin's own switches; the fellowship can't change them.
+    is_hidden = db.Column(db.Boolean, nullable=False, default=False)
+    is_featured = db.Column(db.Boolean, nullable=False, default=False)
+    published_at = db.Column(db.DateTime)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    account = db.relationship("MarathonAccount", back_populates="marathons")
+    program = db.relationship("MarathonProgram")
+    meetings = db.relationship(
+        "MarathonMeeting",
+        back_populates="marathon",
+        cascade="all, delete-orphan",
+        order_by="MarathonMeeting.starts_at, MarathonMeeting.id",
+    )
+
+    @property
+    def is_online(self):
+        return self.format in ("online", "hybrid")
+
+    @property
+    def is_in_person(self):
+        return self.format in ("in_person", "hybrid")
+
+    @property
+    def is_public(self):
+        """Whether visitors can open it: published or canceled, not hidden,
+        from an account in good standing."""
+        return bool(
+            self.status in ("published", "canceled")
+            and not self.is_hidden
+            and self.account is not None
+            and self.account.is_approved
+        )
+
+    @property
+    def color(self):
+        own = self.accent_color or ""
+        return own or (self.program.color if self.program else "") or "#005bff"
+
+
+class MarathonMeeting(db.Model):
+    """One meeting of a marathon. A marathon may hold hundreds."""
+
+    __tablename__ = "marathon_meeting"
+    id = db.Column(db.Integer, primary_key=True)
+    marathon_id = db.Column(
+        db.Integer, db.ForeignKey("marathon.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    starts_at = db.Column(db.DateTime, nullable=False, index=True)
+    ends_at = db.Column(db.DateTime, nullable=False)
+    title = db.Column(db.String(200), nullable=False, default="")
+    kind = db.Column(db.String(40), nullable=False, default="")
+    speaker = db.Column(db.String(200))
+    host = db.Column(db.String(200))
+    language = db.Column(db.String(60))
+    room = db.Column(db.String(120))
+    notes = db.Column(db.String(500))
+    # A meeting held in another Zoom room than the marathon's.
+    zoom_url = db.Column(db.String(1000))
+    zoom_id = db.Column(db.String(60))
+    zoom_passcode = db.Column(db.String(120))
+
+    marathon = db.relationship("Marathon", back_populates="meetings")
+
+
+def load_settings(raw):
+    """``SiteSetting.marathon_settings_json`` as a dict, {} when unreadable."""
+    try:
+        data = json.loads(raw) if raw else {}
+    except (ValueError, TypeError):
+        return {}
+    return data if isinstance(data, dict) else {}

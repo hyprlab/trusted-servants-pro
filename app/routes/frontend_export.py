@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Exporting the web frontend: its settings, pages and assets as a JSON
+"""Exporting the website: its settings, pages and assets as a JSON
 payload and as a zip bundle."""
 
 import json
@@ -344,7 +344,7 @@ def _frontend_export_payload(include_stories=True):
         for ci in CustomIcon.query.all()
     ]
 
-    pages = [_page_entry(p) for p in Page.query.order_by(Page.id)]
+    pages = [_page_entry(p) for p in Page.query.filter_by(site_kind="fellowship").order_by(Page.id)]
 
     # ---- intergroup_officers ----------------------------------------
     # Public-facing roster pulled by intergroup_member / officer_roster

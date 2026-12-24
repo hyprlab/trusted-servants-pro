@@ -26,7 +26,7 @@ Two problems this module solves:
    redeploy invalidates them without any admin action.
 
 Everything is gated by ``SiteSetting.media_cache_enabled`` so the whole
-behaviour is one toggle in Web Frontend → Caching. The policy is read
+behaviour is one toggle in Website → Caching. The policy is read
 through a short-TTL process cache so the per-response / per-``url_for``
 lookups don't hammer SQLite.
 """

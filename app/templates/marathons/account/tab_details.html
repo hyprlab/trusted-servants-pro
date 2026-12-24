@@ -1,0 +1,13 @@
+{% extends "marathons/account/tab.html" %}
+{% from "marathons/account/_fields.html" import text, area, choose, program_field, zone_field, moment, format_field, token with context %}
+{% block tab %}
+<form class="ac-panel" method="post" data-guard novalidate>{{ token() }}
+  <div class="ac-grid">{{ text('title', 'Name of the marathon', cls='ac-wide', attrs='maxlength="200"') }}
+    {% if marathon.meetings %}{{ moment('start', 'First meeting starts', 'Changing this moves the whole schedule with it.') }}{% else %}{{ moment('start', 'First meeting starts') }}{{ moment('end', 'Last meeting ends') }}{% endif %}
+    {{ zone_field(help='The clock your schedule is written in. Visitors see it in their own.') }}{{ program_field() }}{{ choose('occasion', 'Occasion', occasions, 'None') }}{{ text('language', 'Language', 'Leave empty for English.') }}
+    {{ text('summary', 'Short summary', 'One sentence for search results and shared links.', cls='ac-wide', attrs='maxlength="300"') }}
+    {{ area('description', 'About this marathon', 'Anything people should know. A line starting with - makes a list.', rows=7) }}</div>
+  <h2>Contact for visitors</h2><p class="ac-lead">Shown on the marathon's page. Leave out what you don't want public.</p>
+  <div class="ac-grid">{{ text('contact_name', 'Name') }}{{ text('contact_email', 'Email', type='email') }}{{ text('contact_phone', 'Phone', type='tel') }}{{ text('website', 'Website', attrs='inputmode="url"') }}</div>
+  {% include "marathons/account/_save.html" %}</form>
+{% endblock %}

@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The Marathon website: marathon meetings from many fellowships, posted by
+the fellowships themselves.
+
+  vocab.py          occasions, meeting kinds, formats and the default types
+  settings.py       the site's settings, one JSON object on SiteSetting
+  times.py          time zones: UTC in the database, a clock on the page
+  queries.py        which marathons and meetings a visitor asked for
+  schedule.py       a marathon's meetings grouped by day and part of day
+  calendar.py       the month, week and day calendars
+  schedule_edit.py  filling, pasting and saving a schedule
+  artwork.py        uploaded artwork and logos
+  accounts.py       fellowship accounts: sessions, sign-in limits, passwords
+  drafting.py       saving, copying and publishing a marathon
+  mail.py           the emails accounts and the admin get
+  ics.py            calendar downloads
+  seed.py           the fellowship types and pages a new site starts with
+  context.py        what every page of the site renders with
+  dispatch.py       which website answers a public address
+  views.py          the public pages
+  account_views.py  the fellowships' own pages, under /account
+  account_editor.py the marathon editor, under /account/marathons
+
+The admin's screens are in app/routes/marathon_admin.py, the page builder's
+elements in app/builder/elements/marathon_parts.py. ``SiteSetting.site_kind``
+says whether this website is on (app/site_kind.py).
+"""

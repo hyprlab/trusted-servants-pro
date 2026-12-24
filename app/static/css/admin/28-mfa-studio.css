@@ -184,7 +184,7 @@
 .st-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--gap-lg); }
 .st-group-body { display: flex; flex-direction: column; gap: var(--gap-lg); }
 
-/* ── Web Frontend overview: site status strip and widget details ──── */
+/* ── Website overview: site status strip and widget details ──── */
 .fe-admin-main .fe-status-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 0; padding: 0; overflow: hidden; }
 .fe-ss-item { display: flex; align-items: center; gap: var(--gap-lg); padding: 16px 18px; min-width: 0;

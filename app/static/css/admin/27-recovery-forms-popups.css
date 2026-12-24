@@ -537,7 +537,7 @@
   margin: .75rem 0;
 }
 
-/* ── Popups admin (Web Frontend → Popups) ───────────────────────────
+/* ── Popups admin (Website → Popups) ───────────────────────────
    Helper styles for the popup list + editor settings form. */
 .fe-popup-handle-field {
   display: inline-flex;

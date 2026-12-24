@@ -127,7 +127,14 @@ _PAGE_BLOCK_CATALOG = [
 
 def _page_layouts_for_picker():
     """Return all page layout rows ordered presets-first-then-custom,
-    matching the homepage / footer pickers' sort order."""
+    matching the homepage / footer pickers' sort order. The Marathon
+    website has its own templates (app/marathons/page_templates.py)."""
+    from ..marathons.page_templates import TEMPLATES
+    from ..models import SiteSetting
+
+    site = SiteSetting.query.first()
+    if site is not None and site.is_marathon:
+        return TEMPLATES
     return (
         CustomLayout.query.filter_by(kind="page")
         .order_by(CustomLayout.is_prebuilt.desc(), CustomLayout.created_at)
@@ -192,6 +199,10 @@ def _page_is_customized(page, active_layout):
     that haven't been re-placed yet."""
     if not active_layout:
         return False
+    if not isinstance(active_layout, CustomLayout):
+        from ..marathons.page_templates import is_changed
+
+        return is_changed(page)
     if not page or not page.layout_key or page.layout_key == "custom":
         return False
     import json as _json

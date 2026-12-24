@@ -404,7 +404,7 @@
 })();
 
 /* ── Frontend rollback snapshots modal ─────────────────────────
-   Shared by the Settings → Data staging-sync card and the Web Frontend
+   Shared by the Settings → Data staging-sync card and the website
    overview Status card. Any [data-fe-snap-open] button opens the shared
    #fe-sync-snapshots-modal (page-swap.js handles the open via data-open-modal)
    and (re)loads the bundle list on each click so it's current after a

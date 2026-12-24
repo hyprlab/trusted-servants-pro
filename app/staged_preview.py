@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Live previews of unsaved Web Frontend settings.
+"""Live previews of unsaved website settings.
 
 An admin page posts its unsaved forms and the public path to preview.
 Each form runs through its own save route inside one database
@@ -56,6 +56,7 @@ PREVIEWABLE = {
     "main.frontend_popup_save",
     "main.frontend_cookie_compliance_save",
     "main.frontend_nav_item_edit",
+    "main.marathon_design_save",
 }
 
 # Fields that would delete a stored file if a save ran with them.
