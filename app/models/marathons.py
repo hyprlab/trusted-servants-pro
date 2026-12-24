@@ -29,6 +29,10 @@ class MarathonProgram(db.Model):
     is_active = db.Column(db.Boolean, nullable=False, default=True)
 
 
+# The end of a made-up address: ".invalid" can never be a real one.
+STAND_IN = "@no-email.invalid"
+
+
 class MarathonAccount(db.Model):
     """A fellowship's own account on the Marathon website. It is separate
     from ``User``: it never signs in to TS Pro admin."""
@@ -64,6 +68,12 @@ class MarathonAccount(db.Model):
     @property
     def is_approved(self):
         return self.status == "approved"
+
+    @property
+    def reach(self):
+        """Its email address, or "" for a group only the admins post for:
+        it has a stand-in (accounts.made_by_admin) that no mail goes to."""
+        return "" if self.email.endswith(STAND_IN) else self.email
 
 
 class Marathon(db.Model):

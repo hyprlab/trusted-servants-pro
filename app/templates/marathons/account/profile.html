@@ -14,7 +14,7 @@
   <div class="ac-save"><button class="mx-btn mx-btn--brand mx-btn--big">Save</button></div></form>
 <form class="ac-panel" id="sign-in" method="post" action="{{ url_for('marathons.account_sign_in_details') }}">{{ token() }}
   <h2>Email and password</h2>
-  <div class="ac-grid"><div class="ac-field"><label for="si-email">Email</label><input id="si-email" name="email" type="email" value="{{ account.email }}" autocomplete="username" required></div>
+  <div class="ac-grid"><div class="ac-field"><label for="si-email">Email</label><input id="si-email" name="email" type="email" value="{{ account.reach }}" autocomplete="username" required></div>
     <div class="ac-field"><label for="si-new">New password</label><input id="si-new" name="password" type="password" autocomplete="new-password"><p class="ac-help">Leave empty to keep the one you have.</p></div>
     {% if not mx_by_admin %}<div class="ac-field"><label for="si-current">Your current password</label><input id="si-current" name="current" type="password" autocomplete="current-password" required></div>{% endif %}</div>
   <div class="ac-save ac-save--still"><button class="mx-btn mx-btn--quiet">Change sign-in details</button></div></form>

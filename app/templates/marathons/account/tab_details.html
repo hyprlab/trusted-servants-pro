@@ -1,8 +1,9 @@
 {% extends "marathons/account/tab.html" %}
 {% from "marathons/account/_fields.html" import text, area, choose, program_field, zone_field, moment, format_field, token with context %}
 {% block tab %}
+{% set group_choices = groups if desk.is_admin and (marathon.account_id, marathon.account.group_name) in groups else [(marathon.account_id, marathon.account.group_name)] + (groups or []) %}
 <form class="ac-panel" method="post" data-guard novalidate>{{ token() }}
-  <div class="ac-grid">{{ text('title', 'Name of the marathon', cls='ac-wide', attrs='maxlength="200"') }}
+  <div class="ac-grid">{% if desk.is_admin %}{{ choose('account_id', 'Posted by', group_choices, help='The group shown on its page. It can edit the marathon from its account.', cls='ac-wide') }}{% endif %}{{ text('title', 'Name of the marathon', cls='ac-wide', attrs='maxlength="200"') }}
     {% if marathon.meetings %}{{ moment('start', 'First meeting starts', 'Changing this moves the whole schedule with it.') }}{% else %}{{ moment('start', 'First meeting starts') }}{{ moment('end', 'Last meeting ends') }}{% endif %}
     {{ zone_field(help='The clock your schedule is written in. Visitors see it in their own.') }}{{ program_field() }}{{ choose('occasion', 'Occasion', occasions, 'None') }}{{ text('language', 'Language', 'Leave empty for English.') }}
     {{ text('summary', 'Short summary', 'One sentence for search results and shared links.', cls='ac-wide', attrs='maxlength="300"') }}

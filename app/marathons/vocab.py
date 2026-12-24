@@ -49,7 +49,7 @@ MEETING_KINDS = [
 
 # (code, name, color). Seeded once; the admin edits them afterwards.
 PROGRAMS = [
-    ("AA", "Alcoholics Anonymous", "#005bff"),
+    ("AA", "Alcoholics Anonymous", "#2b4c9b"),
     ("NA", "Narcotics Anonymous", "#0b8062"),
     ("CMA", "Crystal Meth Anonymous", "#d6249f"),
     ("CA", "Cocaine Anonymous", "#7a3ff2"),

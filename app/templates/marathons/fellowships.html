@@ -4,7 +4,7 @@
 {% block content %}
 {{ page_top('Fellowships', 'Choose a type to see its marathons, or a group to see everything it hosts.') }}
 <div class="mx-wrap">
-  {% include "marathons/_types.html" %}
+  {% if programs %}{% include "marathons/_types.html" %}{% endif %}
   <section class="mx-groups"><h2>Groups that post here</h2>
     {% if groups %}<div class="mx-group-grid">
       {% for g in groups %}{% set n = upcoming.get(g.id, 0) %}

@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_live_preview.html" import live_preview %}
+{% from "_frontend_template_picker.html" import template_picker with context %}
 {% block heading %}Design &amp; branding{% endblock %}
-{% block heading_help %}The Marathon website's name, logo, colors and fonts. The preview follows your edits before you save. What the homepage shows is edited under Homepage.{% endblock %}
-{% block top_actions %}<a class="btn" href="/" target="_blank" rel="noopener">View website ↗</a>{% endblock %}
+{% block heading_help %}The Marathon website's theme, name, logo, colors and fonts. A theme changes how every page is laid out, and keeps its own colors and fonts. The preview follows your edits before you save. What the homepage shows is edited under Homepage.{% endblock %}
+{% block top_actions %}{{ template_picker(themes, mx.theme, "marathon_theme", url_for("main.marathon_theme_save"), "mx-theme-modal", "theme", "Website theme", label="Theme") }}<a class="btn" href="/" target="_blank" rel="noopener">View website ↗</a>{% endblock %}
 {% block content %}
 <div class="fe-admin-layout">
   {% include "_frontend_subnav.html" %}
@@ -14,14 +15,14 @@
   <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('star') }}Name and logo</h3>
     <label class="st-field"><span>Website name</span><input type="text" name="name" value="{{ mx.name }}" maxlength="120"></label>
     <label class="st-field"><span>Description</span><textarea name="tagline" rows="2" maxlength="300">{{ mx.tagline }}</textarea></label><p class="muted smaller br-hint">For search results and shared links.</p>
-    {{ picture('logo', 'Logo', 'Takes the place of the name in the header. It sits on the brand color, so use a light or white one there.') }}
+    {{ picture('logo', 'Logo', 'Takes the place of the name in the header. The header takes the color of what is under it on each page, so use a logo that reads on light and dark.') }}
     <label class="st-field"><span>Logo height (px)</span><input type="number" name="logo_height" value="{{ mx.logo_height }}" min="16" max="64"></label></div>
   <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('droplet') }}Colors</h3>
-    <div class="st-field"><span>Brand</span><div class="mxa-color"><input type="color" name="brand" value="{{ mx.brand }}" aria-label="Brand"></div></div><p class="muted smaller br-hint">The header, the top of every page and the main buttons.</p>
+    <div class="st-field"><span>Brand</span><div class="mxa-color"><input type="color" name="brand" value="{{ mx.brand }}" aria-label="Brand"></div></div><p class="muted smaller br-hint">The tops of pages, the main buttons, and a tint in the page's own background.</p>
     <div class="st-field"><span>Accent</span><div class="mxa-color"><input type="color" name="accent" value="{{ mx.accent }}" aria-label="Accent"></div></div><p class="muted smaller br-hint">The buttons that stand out, such as Search and Join on Zoom.</p>
     <label class="st-field"><span>Light or dark</span><select name="mode">{% for v, t in [('system', "Follow the visitor's device"), ('light', 'Start light'), ('dark', 'Start dark')] %}<option value="{{ v }}"{% if mx.mode == v %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label></div>
   <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('type') }}Fonts</h3>
-    {% for name, label in [('heading_font', 'Headings'), ('body_font', 'Text')] %}<label class="st-field"><span>{{ label }}</span><select name="{{ name }}">{% for f in fonts %}<option value="{{ f.key }}"{% if mx[name] == f.key %} selected{% endif %}>{{ f.name }}</option>{% endfor %}</select></label>{% endfor %}<p class="muted smaller br-hint">Fonts you add under Fonts &amp; icons are offered here.</p></div>
+    {% for name, label in [('heading_font', 'Large headings'), ('body_font', 'Everything else')] %}<label class="st-field"><span>{{ label }}</span><select name="{{ name }}">{% for f in fonts %}<option value="{{ f.key }}"{% if mx[name] == f.key %} selected{% endif %}>{{ f.name }}</option>{% endfor %}</select></label>{% endfor %}<p class="muted smaller br-hint">Fonts you add under Fonts &amp; icons are offered here.</p></div>
   <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('share') }}Shared links</h3>{{ picture('share_image', 'Picture', 'For links to pages with no artwork of their own. 1200 by 630 works everywhere.') }}</div>
 </div></div><div class="st-preview">{{ live_preview('/', '#mx-design', height=640, title='Website') }}</div></div></section>
 <div class="form-actions"><button class="btn btn-primary">Save</button></div></form>

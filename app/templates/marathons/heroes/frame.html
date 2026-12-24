@@ -1,0 +1,11 @@
+{#- Evergreen: a framed panel, the words on one side and the next marathon on
+    the other. With none coming up, a wreath of 24 hours. -#}
+{% from "marathons/heroes/_parts.html" import title, lead, search, type_links, buttons with context %}
+<section class="mx-hero mx-hero--frame"{{ look }}><div class="mx-frame">
+  <div class="mx-hero-in">{{ title() }}{{ lead() }}{{ search() }}{{ type_links() }}{{ buttons() }}</div>
+  {% if next_card %}{% set c = next_card %}{% set m = c.marathon %}
+  <a class="mx-frame-next" href="{{ c.url }}" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
+    <span class="mx-frame-art">{% if m.artwork_filename %}<img src="{{ mx_art(m.artwork_filename, 1080) }}" alt="">{% else %}<b aria-hidden="true">{{ c.code or '24' }}</b>{% endif %}</span>
+    <span class="mx-frame-text"><small>{{ 'On now' if c.live else 'Next marathon' }}</small><strong>{{ m.title }}</strong><span>{{ c.dates }}, {{ m.account.group_name }}</span></span></a>
+  {% else %}<svg class="mx-wreath" viewBox="-110 -110 220 220" aria-hidden="true">{% for h in range(24) %}<g transform="rotate({{ h * 15 }})"><path d="M0 -92c11 7 13 19 3 31-12-9-14-21-3-31Z"/><path d="M4 -66c10-3 17 1 20 10-10 4-17 0-20-10Z" opacity=".6"/>{% if h % 6 == 0 %}<circle cx="-7" cy="-62" r="4.4" class="mx-berry"/>{% endif %}</g>{% endfor %}</svg>{% endif %}
+</div></section>

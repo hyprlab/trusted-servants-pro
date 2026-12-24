@@ -11,11 +11,15 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - Marathon website (`app/marathons/`, `app/routes/marathon_admin.py`, `marathon_settings.py`): a second public website beside the fellowship one, with its own templates, styles, page templates and builder elements (`app/builder/elements/marathon_parts.py`). Public addresses are `/marathons`, `/calendar`, `/fellowships` and `/account`.
 - Tables for fellowship types, fellowship accounts, marathons and their meetings (`app/models/marathons.py`). Accounts are separate from `User` and have their own session, sign-in limits and one-use password links.
 - `SiteSetting.site_kind` holds which website is on, and `app/site_kind.py` switches it. `Page.site_kind` keeps the pages of the two apart; existing pages belong to the fellowship website.
-- Bricolage Grotesque and Figtree fonts, self-hosted.
+- Themes for the Marathon website (`app/marathons/themes.py`, `static/marathons/css/themes/`, templates `heroes/` and `cards/`): Daybreak, Transit, Playbill, Evergreen and Night Shift. `marathon_settings_json` stores only what differs from the theme, and the changes to each theme under `looks`.
+- Design panels for the `mx_*` builder elements (`app/builder/elements/_marathon_design.py`, `_marathon.css`).
+- The marathon editor (`app/marathons/editor.py`) is open at two desks (`desk.py`): a fellowship's account, and TS Pro admin (`app/routes/marathon_editor.py`). An account made for a group with no email address gets a stand-in address ending in `@no-email.invalid`, which no mail goes to.
+- Bricolage Grotesque font, self-hosted.
 
 ### Changed
 
 - "Web Frontend" is "Fellowship website" on every screen. Addresses and setting names are the same as before.
+- The admin and the Marathon website share one stylesheet of `@font-face` rules, `css/admin/00-fonts.css`.
 - The counts behind the sidebar badges moved to `app/attention.py`, and the website part of the admin search to `app/routes/search_website.py`.
 
 ## [5.3.1] — 2026-12-23

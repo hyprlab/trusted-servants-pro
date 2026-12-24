@@ -6,7 +6,7 @@ from flask import request, url_for
 
 from ..login_bg import luminance
 from ..models import SiteSetting
-from . import accounts, queries, schedule, settings, times
+from . import accounts, queries, schedule, settings, themes, times
 from .vocab import FORMAT_NAMES, OCCASION_NAMES
 
 
@@ -17,7 +17,7 @@ def base_url(site):
 
 def ink_on(color):
     """Text that reads on a color: white, or near black on a light one."""
-    return "#0b1020" if luminance(color) > 0.26 else "#ffffff"
+    return "#17131a" if luminance(color) > 0.26 else "#ffffff"
 
 
 def card(marathon, visitor, counts=None, live=None):
@@ -36,6 +36,8 @@ def card(marathon, visitor, counts=None, live=None):
         "dates": times.date_range(start, end),
         "start": start,
         "end": end,
+        "start_clock": times.short_clock(start),
+        "end_clock": times.short_clock(end),
         "day": times.day_name(start, today),
         "hours": f"{times.short_clock(start)} to {times.short_clock(end)}",
         "length": times.duration(start, end),
@@ -73,6 +75,7 @@ def site_context(site=None):
     return {
         "site": site,
         "mx": s,
+        "mx_theme": themes.find(s["theme"]),
         "mx_ink": ink_on(s["brand"]),
         "mx_accent_ink": ink_on(s["accent"]),
         "mx_account": accounts.current(),

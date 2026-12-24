@@ -20,21 +20,21 @@
 <meta name="theme-color" content="{{ mx.brand }}">
 <link rel="icon" href="data:image/svg+xml,{{ ('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"9\" fill=\"' ~ mx.brand ~ '\"/><circle cx=\"16\" cy=\"16\" r=\"9\" fill=\"none\" stroke=\"' ~ mx_ink ~ '\" stroke-opacity=\".45\" stroke-width=\"3.4\" stroke-dasharray=\"1.5 .856\"/><path d=\"M16 7a9 9 0 0 1 7.8 13.5\" fill=\"none\" stroke=\"' ~ mx.accent ~ '\" stroke-width=\"3.4\" stroke-linecap=\"round\"/></svg>')|urlencode }}">
 {% if site_css|default(false) %}{% include "frontend/_styles.html" %}{% endif %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/34-marathon-fonts.css', v=app_build_id) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/00-fonts.css', v=app_build_id) }}">
 {% for f in custom_fonts() if f.key in (mx.heading_font, mx.body_font) %}
 {% if f.source == 'google' %}<link rel="stylesheet" href="{{ url_for('public.public_custom_font', fid=f.id) }}">
 {% else %}<style>@font-face { font-family: '{{ f.family }}'; src: url('{{ url_for('public.public_custom_font', fid=f.id) }}'); font-display: swap; }</style>{% endif %}
 {% endfor %}
-{% for part in ['base', 'cards', 'browse', 'calendar', 'marathon', 'home'] %}
+{% for part in ['base', 'header', 'cards', 'browse', 'calendar', 'marathon', 'home', 'themes/' ~ mx.theme] %}
 <link rel="stylesheet" href="{{ url_for('static', filename='marathons/css/' ~ part ~ '.css', v=app_build_id) }}">
 {% endfor %}
-{% block styles %}{% endblock %}
 <style>:root { --mx-brand: {{ mx.brand }}; --mx-on-brand: {{ mx_ink }}; --mx-accent: {{ mx.accent }}; --mx-on-accent: {{ mx_accent_ink }}; --mx-head-font: {{ font_stack(mx.heading_font)|safe }}; --mx-body-font: {{ font_stack(mx.body_font)|safe }}; }</style>
+{% block styles %}{% endblock %}
 <script src="{{ url_for('static', filename='marathons/js/head.js', v=app_build_id) }}"></script>
 {#- Static files are cached for a month, so the shared module needs its version too. #}
 <script type="importmap">{"imports": {"{{ url_for('static', filename='marathons/js/dom.js').split('?')[0] }}": "{{ url_for('static', filename='marathons/js/dom.js', v=app_build_id) }}"}}</script>
 {% if builder_canvas %}{% include "builder/_canvas_head.html" %}{% endif %}<!--hw-head--></head>
-<body class="mx-body{% if builder_canvas %} hw-builder-canvas hw-canvas--{{ builder_kind }}{% endif %}{% block body_class %}{% endblock %}"{% if site_css|default(false) %} style="{{ font_css_vars(site) }} {{ design_css_vars(site) }}"{% endif %}{% if builder_canvas %} data-hw-canvas{% endif %}>
+<body class="mx-body mx-t-{{ mx.theme }}{% if builder_canvas %} hw-builder-canvas hw-canvas--{{ builder_kind }}{% endif %}{% block body_class %}{% endblock %}" style="{{ font_css_vars(site) }} {{ design_css_vars(site) }}"{% if builder_canvas %} data-hw-canvas{% endif %}>
 <a class="mx-skip" href="#mx-main">Skip to content</a>
 {% if site and not site.frontend_enabled and current_user.is_authenticated and current_user.can_edit_frontend() %}
 <div class="mx-preview-bar" role="status"><b>Preview.</b> Only admins can see this website until you turn it on.
@@ -44,6 +44,7 @@
 <main id="mx-main">
 {% block content %}{% endblock %}
 </main>
+<script src="{{ url_for('static', filename='marathons/js/header.js', v=app_build_id) }}"></script>
 {% block footer %}{% include "marathons/_footer.html" %}{% endblock %}
 <div class="mx-toast" data-mx-toast role="status" aria-live="polite"></div>
 {% include "frontend/_cookie_consent.html" %}

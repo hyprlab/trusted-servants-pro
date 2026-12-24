@@ -194,6 +194,12 @@ def programs(active_only=True):
     return query.order_by(MarathonProgram.position, MarathonProgram.code).all()
 
 
+def listed_programs():
+    """The types visitors see: those with a marathon on the website."""
+    used = {pid for (pid,) in _open().with_entities(Marathon.program_id).distinct()}
+    return [p for p in programs() if p.id in used]
+
+
 def upcoming_counts():
     """``{program id: how many marathons are live or coming up}``."""
     rows = (

@@ -1,28 +1,28 @@
 {% extends "marathons/account/tab.html" %}
 {% from "marathons/account/_fields.html" import text, area, choose, program_field, zone_field, moment, format_field, token with context %}
 {% block tab %}
-<div class="ac-panel ac-sched" data-schedule data-save="{{ url_for('marathons.save_schedule', marathon_id=marathon.id) }}" data-fill="{{ url_for('marathons.fill_schedule', marathon_id=marathon.id) }}" data-read="{{ url_for('marathons.read_schedule', marathon_id=marathon.id) }}"
-     data-csrf="{{ csrf_token() }}" data-first="{{ values.start_date }}" data-time="{{ values.start_time }}" data-last="{{ values.end_date }}" data-until="{{ values.end_time }}"{% if marathon.status == 'draft' %} data-next="{{ url_for('marathons.edit_marathon', marathon_id=marathon.id, tab='artwork') }}"{% endif %}>
+<div class="ac-panel ac-sched" data-schedule data-save="{{ desk.url('save_schedule', marathon_id=marathon.id) }}" data-fill="{{ desk.url('fill_schedule', marathon_id=marathon.id) }}" data-read="{{ desk.url('read_schedule', marathon_id=marathon.id) }}"
+     data-csrf="{{ csrf_token() }}" data-first="{{ values.start_date }}" data-time="{{ values.start_time }}" data-last="{{ values.end_date }}" data-until="{{ values.end_time }}"{% if marathon.status == 'draft' %} data-next="{{ desk.url('edit_marathon', marathon_id=marathon.id, tab='artwork') }}"{% endif %}>
   <script type="application/json" data-rows>{{ rows|tojson }}</script>
   <div class="ac-sched-head"><div><h2 data-count>Schedule</h2><p>Times are in {{ zone_name }}.</p></div>
-    <div class="ac-tools"><button type="button" class="mx-btn mx-btn--quiet" data-open="fill">{{ icon('clock') }}Fill the hours</button><button type="button" class="mx-btn mx-btn--quiet" data-open="paste">{{ icon('clipboard') }}Paste a list</button><button type="button" class="mx-btn mx-btn--quiet" data-add>{{ icon('plus') }}Add a meeting</button></div></div>
+    <div class="ac-tools"><button type="button" class="{{ desk.look.quiet }}" data-open="fill">{{ icon('clock') }}Fill the hours</button><button type="button" class="{{ desk.look.quiet }}" data-open="paste">{{ icon('clipboard') }}Paste a list</button><button type="button" class="{{ desk.look.quiet }}" data-add>{{ icon('plus') }}Add a meeting</button></div></div>
   <div class="ac-start" data-start hidden>
     <button type="button" data-open="fill">{{ icon('clock') }}<b>Fill the hours</b><span>Back-to-back meetings from start to finish. Then type in the topics and speakers.</span></button>
     <button type="button" data-open="paste">{{ icon('clipboard') }}<b>Paste a list</b><span>Copy your schedule from an email, a document or a spreadsheet.</span></button>
     <button type="button" data-add>{{ icon('plus') }}<b>Add one by one</b><span>Each new meeting starts where the last one ends.</span></button></div>
   <div data-days></div>
-  <div class="ac-save"><span class="ac-dirty" data-dirty role="status"></span><button type="button" class="mx-btn mx-btn--quiet" data-undo hidden>{{ icon('undo') }}Undo</button><button type="button" class="mx-btn mx-btn--brand mx-btn--big" data-save-now>Save schedule</button></div>
+  <div class="ac-save"><span class="ac-dirty" data-dirty role="status"></span><button type="button" class="{{ desk.look.quiet }}" data-undo hidden>{{ icon('undo') }}Undo</button><button type="button" class="{{ desk.look.big }}" data-save-now>Save schedule</button></div>
   <template data-row><div class="ac-row">
       <label class="ac-c-time"><span>Starts</span><input type="time" data-k="start" required></label>
       <label class="ac-c-len"><span>Minutes</span><input type="number" data-k="minutes" min="1" max="1440" step="5" inputmode="numeric" required></label>
       <label class="ac-c-title"><span>Meeting</span><input data-k="title" maxlength="200" placeholder="Name or topic"></label>
       <label class="ac-c-who"><span>Speaker or chair</span><input data-k="speaker" maxlength="200"></label>
       <label class="ac-c-kind"><span>Kind</span><input data-k="kind" maxlength="40" list="kinds"></label>
-      <div class="ac-c-end"><button type="button" class="mx-icon-btn" data-more aria-expanded="false" aria-label="More about this meeting">{{ icon('more-horizontal') }}</button><button type="button" class="mx-icon-btn" data-remove aria-label="Remove this meeting">{{ icon('x') }}</button></div>
+      <div class="ac-c-end"><button type="button" class="{{ desk.look.icon }}" data-more aria-expanded="false" aria-label="More about this meeting">{{ icon('more-horizontal') }}</button><button type="button" class="{{ desk.look.icon }}" data-remove aria-label="Remove this meeting">{{ icon('x') }}</button></div>
       <p class="ac-row-sum" hidden></p>
       <div class="ac-row-more" hidden><label><span>Day</span><input type="date" data-k="date" required></label><label><span>Hosted by</span><input data-k="host" maxlength="200" placeholder="Home group"></label><label><span>Language</span><input data-k="language" maxlength="60"></label><label><span>Room</span><input data-k="room" maxlength="120"></label>
         <label class="ac-wide"><span>Notes</span><input data-k="notes" maxlength="500"></label><label class="ac-wide"><span>Its own Zoom link, if it isn't the marathon's</span><input data-k="zoom_url" inputmode="url" maxlength="1000"></label><label><span>Its Meeting ID</span><input data-k="zoom_id" maxlength="60"></label><label><span>Its passcode</span><input data-k="zoom_passcode" maxlength="120"></label>
-        <div class="ac-wide"><button type="button" class="mx-link" data-double>Add one like it after this</button></div></div>
+        <div class="ac-wide"><button type="button" class="{{ desk.look.link }}" data-double>Add one like it after this</button></div></div>
       <p class="ac-problem" hidden></p></div></template>
   <datalist id="kinds">{% for k in kinds %}<option value="{{ k }}">{% endfor %}</datalist>
   <dialog id="fill" class="ac-dialog ac-dialog--wide"><form data-fill-form><h2>Fill the hours</h2>
@@ -32,13 +32,13 @@
       <div class="ac-field ac-wide"><label for="fn">Call each one</label><input id="fn" name="title" placeholder="Meeting {n}"><p class="ac-help">{n} becomes its number. Leave empty to name them yourself.</p></div></div>
     <p class="ac-problem" data-problem hidden></p>
     <label class="ac-check" data-replace><input type="checkbox" name="replace" value="1"> Replace the meetings already here</label>
-    <div class="ac-actions"><button type="button" class="mx-btn mx-btn--quiet" data-close>Cancel</button><button class="mx-btn mx-btn--brand">Fill</button></div></form></dialog>
+    <div class="ac-actions"><button type="button" class="{{ desk.look.quiet }}" data-close>Cancel</button><button class="{{ desk.look.main }}">Fill</button></div></form></dialog>
   <dialog id="paste" class="ac-dialog ac-dialog--wide"><form data-read-form><h2>Paste a list</h2><p>One meeting on a line, starting with its time. Put the day on a line of its own. A spreadsheet works too, with a first row such as Date, Start, End, Title, Speaker.</p>
     <div class="ac-field"><label for="pt" class="mx-sr">Your schedule</label><textarea id="pt" name="text" rows="11" placeholder="Thursday, December 24&#10;6:00 PM Opening meeting - Maria S.&#10;7:00 PM Gratitude&#10;8:00 PM - 9:30 PM Speaker meeting - John D." required></textarea></div>
     <div class="ac-field"><label for="pm">Minutes for a meeting with no end time</label><input id="pm" type="number" name="minutes" value="60" min="5" max="600" step="5"></div>
     <p class="ac-problem" data-problem hidden></p>
     <label class="ac-check" data-replace><input type="checkbox" name="replace" value="1"> Replace the meetings already here</label>
-    <div class="ac-actions"><button type="button" class="mx-btn mx-btn--quiet" data-close>Cancel</button><button class="mx-btn mx-btn--brand">Add to the schedule</button></div></form></dialog>
+    <div class="ac-actions"><button type="button" class="{{ desk.look.quiet }}" data-close>Cancel</button><button class="{{ desk.look.main }}">Add to the schedule</button></div></form></dialog>
 </div>
 {% endblock %}
 {% block scripts %}{{ super() }}<script src="{{ url_for('static', filename='marathons/js/editor.js', v=app_build_id) }}" type="module"></script>{% endblock %}

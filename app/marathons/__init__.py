@@ -19,7 +19,8 @@ the fellowships themselves.
   dispatch.py       which website answers a public address
   views.py          the public pages
   account_views.py  the fellowships' own pages, under /account
-  account_editor.py the marathon editor, under /account/marathons
+  editor.py         the marathon editor, open at a desk (desk.py): a
+                    fellowship's account or TS Pro admin
 
 The admin's screens are in app/routes/marathon_admin.py, the page builder's
 elements in app/builder/elements/marathon_parts.py. ``SiteSetting.site_kind``

@@ -1,0 +1,18 @@
+{#- What every theme's hero is made of: `v` (the element's values),
+    `heading_tag`, `types`. -#}
+{% macro title() %}{% if v.eyebrow %}<p class="mx-eyebrow">{{ v.eyebrow }}</p>{% endif %}
+<{{ heading_tag }} class="mx-hero-title">{{ v.heading }}{% if v.faded %} <em>{{ v.faded }}</em>{% endif %}</{{ heading_tag }}>{% endmacro %}
+
+{% macro lead() %}{% if v.text %}<p class="mx-lead">{{ v.text }}</p>{% endif %}{% endmacro %}
+
+{% macro search() %}{% if v.search %}
+<form class="mx-search" action="{{ url_for('marathons.browse') }}" method="get" role="search">{{ icon('search') }}
+  <input type="search" name="q" placeholder="Marathon, fellowship or city" aria-label="Search marathons"><button class="mx-btn mx-btn--accent">Search</button></form>
+{% endif %}{% endmacro %}
+
+{% macro type_links() %}{% if types %}<nav class="mx-hero-types" aria-label="Fellowship types">
+  {% for p in types %}<a href="{{ url_for('marathons.browse', type=p.slug) }}" title="{{ p.name }}" style="--c: {{ p.color }}; --ci: {{ mx_ink_on(p.color) }}">{{ p.code }}</a>{% endfor %}</nav>{% endif %}{% endmacro %}
+
+{% macro buttons() %}{% if (v.button and v.url) or (v.button2 and v.url2) %}<div class="mx-hero-links">
+  {% if v.button and v.url %}<a class="mx-btn mx-btn--accent mx-btn--big" href="{{ v.url|safe_url }}">{{ v.button }}</a>{% endif %}
+  {% if v.button2 and v.url2 %}<a class="mx-btn mx-btn--glass mx-btn--big" href="{{ v.url2|safe_url }}">{{ v.button2 }}</a>{% endif %}</div>{% endif %}{% endmacro %}

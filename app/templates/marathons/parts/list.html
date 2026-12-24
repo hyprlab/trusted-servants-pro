@@ -1,6 +1,6 @@
 {% from "marathons/parts/_head.html" import section_head with context %}
 {% from "marathons/_macros.html" import marathon_card, marathon_row, empty with context %}
-<section class="mx-sec"{% if v.heading %} aria-labelledby="{{ part_id }}"{% endif %}>
+<section class="mx-sec mx-listsec"{{ look }}{% if v.heading %} aria-labelledby="{{ part_id }}"{% endif %}>
   {{ section_head(v, part_id) }}
   {% if v.filters %}{% set action = url_for('marathons.browse') %}{% include "marathons/_filters.html" %}<div class="mx-bar"></div>{% endif %}
   {% if not cards %}{{ empty('Nothing here right now', 'Look at everything coming up instead.', url_for('marathons.browse'), 'Show all marathons') }}

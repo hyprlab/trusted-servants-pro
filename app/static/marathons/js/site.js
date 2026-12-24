@@ -11,9 +11,6 @@ function openNav(open) {
   toggle.setAttribute("aria-expanded", String(open));
 }
 if (header) {
-  const stuck = () => header.classList.toggle("is-stuck", scrollY > 8);
-  addEventListener("scroll", stuck, { passive: true });
-  stuck();
   toggle.addEventListener("click", () => openNav(!header.classList.contains("is-open")));
   document.addEventListener("keydown", e => { if (e.key === "Escape") openNav(false); });
 }
@@ -45,6 +42,7 @@ function changeTheme() {
   const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
   root.setAttribute("data-theme", next);
   try { localStorage.setItem("fe-theme", next); } catch { /* not kept, still changed */ }
+  dispatchEvent(new Event("mx:theme"));
 }
 
 document.addEventListener("click", e => {

@@ -1,0 +1,14 @@
+{#- A dark card with the marathon's hours as a run around the clock.
+    `c`, `m`, `size`, `tag` (_macros.html). -#}
+{% from "marathons/_macros.html" import state_badge with context %}{% from "marathons/_dial.html" import run_dial %}
+<article class="mx-card mx-card--dial{% if size %} mx-card--{{ size }}{% endif %}{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
+  <div class="mx-card-face">{{ run_dial(c) }}<span><b>{{ c.length }}</b></span></div>
+  <div class="mx-card-body">
+    <p class="mx-card-top">{% if c.code %}<span class="mx-card-type">{{ c.code }}</span>{% endif %}{{ state_badge(c) }}</p>
+    <{{ tag }} class="mx-card-title"><a href="{{ c.url }}">{{ m.title }}</a></{{ tag }}>
+    <p class="mx-card-who">{{ m.account.group_name }}</p>
+    {% if c.now and c.live %}<p class="mx-card-now"><b>Now</b> {{ c.now.title or 'Meeting' }}{% if c.now.speaker %}, {{ c.now.speaker }}{% endif %}</p>{% endif %}
+    <p class="mx-card-line"><b>{{ c.dates }}</b><span>{{ c.hours }}</span><span>{{ c.format }}{% if m.is_in_person and m.region %}, {{ m.region }}{% endif %}{% if c.count %}, {{ c.count }} meeting{{ '' if c.count == 1 else 's' }}{% endif %}</span></p>
+  </div>
+  {% if m.artwork_filename %}<div class="mx-card-art"><img src="{{ mx_art(m.artwork_filename, 720) }}" alt="" loading="lazy"></div>{% endif %}
+</article>

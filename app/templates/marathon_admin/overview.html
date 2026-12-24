@@ -3,8 +3,8 @@
 {% from "_row_menu.html" import row_menu %}
 {% from "marathon_admin/_parts.html" import type_chip, state, marathon_table, account_table, tabs with context %}
 {% block heading %}Marathon website{% endblock %}
-{% block heading_help %}The public website that lists marathon meetings. Fellowships post their own from an account you approve.{% endblock %}
-{% block top_actions %}<a class="btn" href="/" target="_blank" rel="noopener">View website ↗</a>{% endblock %}
+{% block heading_help %}The public website that lists marathon meetings. Fellowships post their own from an account you approve, and you can add and edit any of them here.{% endblock %}
+{% block top_actions %}<a class="btn btn-primary" href="{{ url_for('main.marathon_desk_new_marathon') }}">{{ icon('plus') }} New marathon</a><a class="btn" href="/" target="_blank" rel="noopener">View website ↗</a>{% endblock %}
 {% block content %}
 <div class="fe-admin-layout">
   {% include "_frontend_subnav.html" %}
@@ -18,7 +18,7 @@
     </div></section>
     {% if waiting %}<section class="card" data-no-collapse><div class="card-head"><h2>Accounts to approve</h2>{% if waiting_count > waiting|length %}<a href="{{ url_for('main.marathon_accounts', show='pending') }}">All {{ waiting_count }}</a>{% endif %}</div>{{ account_table(waiting) }}</section>{% endif %}
     <section class="card" data-no-collapse><div class="card-head"><h2>Coming up</h2>{% if upcoming_count > upcoming|length %}<a href="{{ url_for('main.marathon_list') }}">All {{ upcoming_count }}</a>{% endif %}</div>
-      {% if upcoming %}{{ marathon_table(upcoming, 'upcoming') }}{% else %}<p class="muted">No marathons yet. Send your groups the sign-up link below, or <a href="{{ url_for('main.marathon_accounts') }}">add an account yourself</a> and post in it.</p>{% endif %}</section>
+      {% if upcoming %}{{ marathon_table(upcoming, 'upcoming') }}{% else %}<p class="muted">No marathons yet. <a href="{{ url_for('main.marathon_desk_new_marathon') }}">Add one yourself</a>, or send your groups the sign-up link below so they post their own.</p>{% endif %}</section>
     <section class="card" data-no-collapse><div class="card-head"><h2>Invite fellowships</h2></div>
       {% if mx.signup_open %}<p>Groups ask for an account here. You approve each one, and after that they post on their own.</p><div class="mxa-link"><code>{{ join_url }}</code><button type="button" class="btn btn-sm" data-copy-text="{{ join_url }}">{{ icon('copy') }} Copy</button></div>
       {% else %}<p class="muted">Sign-up is closed. Open it under <a href="{{ url_for('main.marathon_menu') }}#sign-up">Menu &amp; footer</a>.</p>{% endif %}

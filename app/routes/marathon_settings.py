@@ -4,21 +4,15 @@
 from flask import flash, g, redirect, render_template, request, url_for
 
 from ..fonts import all_fonts
-from ..marathons import artwork
+from ..marathons import artwork, themes
 from ..marathons import settings as marathon_settings
 from ..marathons.context import art_url
 from ..marathons.times import is_zone, zone_choices
 from ..models import Page, db
 from .core import _get_site_setting, admin_required, bp
 
-# The fonts whose files the Marathon website loads (marathons/base.html).
-FONTS = ("bricolage", "figtree", "mono")
 TEXT = {"name": 120, "tagline": 300}
 FOOTER_TEXT = {"footer_text": 400, "contact_email": 254, "notify": 254, "signup_intro": 600}
-
-
-def _fonts():
-    return [f for f in all_fonts() if f["key"] in FONTS or f["key"].startswith("custom:")]
 
 
 @bp.route("/marathons/design")
@@ -26,7 +20,12 @@ def _fonts():
 def marathon_design():
     s = _get_site_setting()
     return render_template(
-        "marathon_admin/design.html", site=s, mx=marathon_settings.get(s), fonts=_fonts(), mx_art=art_url
+        "marathon_admin/design.html",
+        site=s,
+        mx=marathon_settings.get(s),
+        fonts=all_fonts(),
+        themes=themes.THEMES,
+        mx_art=art_url,
     )
 
 
@@ -57,7 +56,7 @@ def marathon_design_save():
     for key in ("brand", "accent"):
         if marathon_settings.HEX_RE.match(form.get(key, "")):
             values[key] = form[key].lower()
-    keys = {f["key"] for f in _fonts()}
+    keys = {f["key"] for f in all_fonts()}
     values.update({k: form[k] for k in ("heading_font", "body_font") if form.get(k) in keys})
     if form.get("mode") in marathon_settings.MODES:
         values["mode"] = form["mode"]
@@ -73,6 +72,21 @@ def marathon_design_save():
     for stored in old:
         artwork.discard(stored)
     flash("Design saved", "success")
+    return redirect(url_for("main.marathon_design"))
+
+
+@bp.route("/marathons/design/theme", methods=["POST"])
+@admin_required
+def marathon_theme_save():
+    """Change the theme: with the colors and fonts it was last used with, or
+    with its own."""
+    s, key = _get_site_setting(), request.form.get("marathon_theme")
+    if key not in themes.BY_KEY:
+        flash("Choose a theme first", "danger")
+        return redirect(url_for("main.marathon_design"))
+    marathon_settings.use_theme(s, key, restore=request.form.get("restore_mode") != "default")
+    db.session.commit()
+    flash(f"The website now uses {themes.find(key).name}", "success")
     return redirect(url_for("main.marathon_design"))
 
 

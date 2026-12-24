@@ -1,28 +1,28 @@
 /* The search box, the filter bar and what sits over the results. */
-.mx-filters { position: relative; padding: 20px; border-radius: 28px; background: var(--mx-surface); box-shadow: var(--mx-lift); }
-.mx-search { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 20px; border-radius: 99px; background: var(--mx-sunk); }
+.mx-filters { position: relative; padding: 20px; }
+.mx-search { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 20px; border-radius: var(--mx-r-btn); background: var(--mx-sunk); }
 .mx-search input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: none; color: var(--mx-ink); font-size: 1.08rem; }
 .mx-search input:focus { outline: 0; }
 .mx-search:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--mx-brand) 45%, transparent); }
 .mx-search input::placeholder { color: var(--mx-soft); opacity: 1; }
 .mx-search > .icon { color: var(--mx-soft); }
-.mx-search--s { padding: 0 16px; border-radius: 99px; }
+.mx-search--s { padding: 0 16px; border-radius: var(--mx-r-btn); }
 .mx-search--s input { min-height: 42px; font-size: 1rem; }
 .mx-chips { display: flex; gap: 8px; margin: 16px -20px 0; padding: 2px 20px; overflow-x: auto; scrollbar-width: none; }
-.mx-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 16px; border-radius: 99px; background: var(--mx-sunk); color: var(--mx-ink); font-weight: 650; text-decoration: none; transition: background .2s, color .2s; }
+.mx-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 16px; border-radius: var(--mx-r-btn); background: var(--mx-sunk); color: var(--mx-ink); font-weight: 650; text-decoration: none; transition: background .2s, color .2s; }
 .mx-chip small { color: var(--mx-soft); font-size: .82rem; font-weight: 600; }
 .mx-chip:hover { background: color-mix(in srgb, var(--c, var(--mx-brand)) 18%, var(--mx-surface)); }
 .mx-chip.is-on { background: var(--c, var(--mx-brand)); color: var(--ci, var(--mx-on-brand)); }
 .mx-chip.is-on small { color: inherit; opacity: .85; }
 .mx-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
-.mx-seg { display: inline-flex; padding: 4px; border-radius: 99px; background: var(--mx-sunk); }
-.mx-seg a, .mx-seg label span { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 5px 15px; border-radius: 99px; color: var(--mx-soft); font-weight: 650; font-size: .97rem; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.mx-seg { display: inline-flex; padding: 4px; border-radius: var(--mx-r-btn); background: var(--mx-sunk); }
+.mx-seg a, .mx-seg label span { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 5px 15px; border-radius: var(--mx-r-btn); color: var(--mx-soft); font-weight: 650; font-size: .97rem; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .mx-seg input { position: absolute; opacity: 0; pointer-events: none; }
 .mx-seg [aria-current], .mx-seg input:checked + span { background: var(--mx-surface); color: var(--mx-ink); box-shadow: 0 1px 4px rgb(16 32 80 / 18%); }
 html[data-theme="dark"] :is(.mx-seg [aria-current], .mx-seg input:checked + span) { background: color-mix(in oklab, var(--mx-soft) 38%, var(--mx-sunk)); }
 .mx-seg input:focus-visible + span { outline: 3px solid var(--mx-accent); }
 .mx-select select, .mx-dates summary, .mx-dates input {
-  min-height: 44px; border: 0; border-radius: 99px; background-color: var(--mx-sunk); color: var(--mx-ink); font-weight: 600; font-size: .97rem; cursor: pointer;
+  min-height: 44px; border: 0; border-radius: var(--mx-r-btn); background-color: var(--mx-sunk); color: var(--mx-ink); font-weight: 600; font-size: .97rem; cursor: pointer;
 }
 .mx-select select { appearance: none; max-width: 210px; padding: 6px 36px 6px 17px; background-image: linear-gradient(45deg, transparent 50%, currentcolor 50%), linear-gradient(-45deg, transparent 50%, currentcolor 50%); background-position: right 20px center, right 15px center; background-size: 5px 5px; background-repeat: no-repeat; text-overflow: ellipsis; }
 .mx-select option { background: var(--mx-surface); color: var(--mx-ink); }
@@ -38,7 +38,7 @@ html[data-theme="dark"] :is(.mx-seg [aria-current], .mx-seg input:checked + span
 .mx-pager { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 34px; color: var(--mx-soft); }
 [data-mx-swap].is-loading > :not(.mx-filters) { opacity: .5; transition: opacity .15s .12s; }
 @media (max-width: 640px) {
-  .mx-filters { padding: 14px; border-radius: 24px; }
+  .mx-filters { padding: 14px; border-radius: var(--mx-r); }
   .mx-chips { margin-inline: -14px; padding-inline: 14px; }
   .mx-search .mx-btn { padding-inline: 16px; }
   .mx-filters > .mx-search > .icon { display: none; }

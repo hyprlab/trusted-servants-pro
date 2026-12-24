@@ -1,6 +1,6 @@
 {% from "marathons/parts/_head.html" import section_head with context %}
 {% if rows %}
-<section class="mx-sec"{% if v.heading %} aria-labelledby="{{ part_id }}"{% endif %}>
+<section class="mx-sec mx-livesec"{{ look }}{% if v.heading %} aria-labelledby="{{ part_id }}"{% endif %}>
   {{ section_head(v, part_id) }}
   <div class="mx-nowline">
     {% for r in rows %}{% set m = r.marathon %}

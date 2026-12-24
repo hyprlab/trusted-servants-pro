@@ -1,0 +1,19 @@
+{#- A 24-hour clock face, midnight at the top. `hours` is how many meetings
+    are on in each hour; `at` the present as an hour with its fraction. -#}
+{%- macro day_dial(hours, at=none, labels=true) -%}
+{%- set most = [hours|max, 1]|max -%}
+<svg class="mx-dial" viewBox="-200 -200 400 400" aria-hidden="true">
+  {% for n in hours %}{% set long = 16 + (24 * n / most)|round(1) if n else 13 %}
+  <g transform="rotate({{ loop.index0 * 15 + 7.5 }})"><rect x="-6.5" y="{{ -154 - long }}" width="13" height="{{ long }}" rx="3" class="{{ 'is-on' if n }}" style="--i: {{ loop.index0 }}"/></g>{% endfor %}
+  {% if at is not none %}<g transform="rotate({{ (at * 15)|round(2) }})"><path d="M0 -152V-134" class="mx-dial-hand"/><circle cy="-134" r="4.5" class="mx-dial-now"/></g>{% endif %}
+  {% if labels %}{% for x, y, text in [(0, -114, '12 AM'), (124, 5, '6 AM'), (0, 124, 'Noon'), (-124, 5, '6 PM')] %}<text x="{{ x }}" y="{{ y }}" text-anchor="middle">{{ text }}</text>{% endfor %}{% endif %}
+</svg>
+{%- endmacro -%}
+
+{#- A marathon's own hours on a small ring: from where it starts, once
+    around at most. -#}
+{%- macro run_dial(c) -%}
+{%- set from = c.start.hour + c.start.minute / 60 -%}{%- set hours = [(c.end - c.start).total_seconds() / 3600, 24]|min -%}
+<svg class="mx-run" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="40" class="mx-run-day" pathLength="96"/>
+  <circle r="40" class="mx-run-on" pathLength="24" stroke-dasharray="{{ hours|round(2) }} 24" transform="rotate({{ (from * 15 - 90)|round(1) }})"/></svg>
+{%- endmacro -%}

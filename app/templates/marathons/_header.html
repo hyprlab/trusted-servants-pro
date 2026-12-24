@@ -1,6 +1,6 @@
 {% from "marathons/_mark.html" import mark %}
 <header class="mx-header" data-mx-header>
-  <div class="mx-wrap mx-header-in">
+  <div class="mx-header-bar"><div class="mx-wrap mx-header-in">
     <a class="mx-logo" href="/">
       {% if mx_logo %}<img src="{{ mx_logo }}" alt="{{ mx.name }}" style="height: {{ mx.logo_height|int }}px">
       {% else %}{{ mark() }}<span>{{ mx.name }}</span>{% endif %}
@@ -24,5 +24,5 @@
         <span class="mx-when-shut">{{ icon('menu') }}</span><span class="mx-when-open">{{ icon('x') }}</span>
       </button>
     </div>
-  </div>
+  </div></div>
 </header>

@@ -35,7 +35,7 @@ def new_account(site, account):
         {"label": "Fellowship", "value": account.group_name},
         {"label": "Type", "value": account.program.name if account.program else ""},
         {"label": "Contact", "value": account.contact_name},
-        {"label": "Email", "value": account.email, "type": "email"},
+        {"label": "Email", "value": account.reach, "type": "email"},
         {"label": "Phone", "value": account.phone, "type": "phone"},
         {"label": "Website", "value": account.website, "type": "url"},
         {"label": "Message", "value": account.signup_note},
@@ -54,7 +54,7 @@ def new_account(site, account):
 def approved(site, account):
     return _send(
         site,
-        account.email,
+        account.reach,
         "Your account is approved",
         f"{account.group_name} can now post marathons. Sign in to add your first one. "
         "You can change it whenever you like, and nothing needs our approval.",
@@ -68,7 +68,7 @@ def declined(site, account):
     contact = settings.get(site)["contact_email"]
     return _send(
         site,
-        account.email,
+        account.reach,
         "About your account request",
         f"We couldn't approve an account for {account.group_name}.{note}",
         note=f"Questions? Write to {contact}." if contact else "",
@@ -78,7 +78,7 @@ def declined(site, account):
 def reset(site, account, token):
     return _send(
         site,
-        account.email,
+        account.reach,
         "Choose a new password",
         f"Someone asked for a new password for {account.group_name}. The link works once, for two hours.",
         link=_public_url_for("marathons.reset_password", token=token),
@@ -90,7 +90,7 @@ def reset(site, account, token):
 def invited(site, account, token):
     return _send(
         site,
-        account.email,
+        account.reach,
         "Your account is ready",
         f"An account was made for {account.group_name} to post marathons. Choose a password to start. "
         "The link works once, for seven days.",

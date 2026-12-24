@@ -1,6 +1,6 @@
 {% from "marathons/parts/_head.html" import section_head with context %}
 {% from "marathons/_macros.html" import marathon_card, empty with context %}
-<section class="mx-sec"{% if v.heading %} aria-labelledby="{{ part_id }}"{% endif %}>
+<section class="mx-sec mx-featured"{{ look }}{% if v.heading %} aria-labelledby="{{ part_id }}"{% endif %}>
   {{ section_head(v, part_id, link=true) }}
   {% if cards %}<div class="mx-bento{% if cards|length == 2 %} is-pair{% endif %}">{% for c in cards %}{{ marathon_card(c, 'wide' if cards|length != 2 and (loop.first or (loop.last and cards|length % 3 == 2)) else '') }}{% endfor %}</div>
   {% else %}{{ empty('No marathons are listed yet', 'Fellowships post them here as they are planned.') }}{% endif %}

@@ -1,2 +1,2 @@
-<section class="mx-sec mx-textsec">{% if v.heading %}<h2>{{ v.heading }}</h2>{% endif %}<div class="mx-prose">{{ html }}</div>
+<section class="mx-sec mx-textsec"{{ look }}>{% if v.heading %}<h2>{{ v.heading }}</h2>{% endif %}<div class="mx-prose">{{ html }}</div>
   {% if v.button and v.url %}<a class="mx-btn mx-btn--brand" href="{{ v.url|safe_url }}">{{ v.button }}</a>{% endif %}</section>

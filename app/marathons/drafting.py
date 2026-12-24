@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Saving, copying and publishing a marathon, for its fellowship's editor."""
+"""Saving, copying and publishing a marathon, for the marathon editor."""
 
 import re
 from datetime import datetime, timedelta
@@ -126,9 +126,11 @@ def read_times(form, *, need_end=True):
     return start, end, tz_name
 
 
-def create(account, form):
-    """A new draft from the short form: name, days, clock and format."""
-    values, problems = _texts(form)
+def create(account, form, problems=None):
+    """A new draft from the short form: name, days, clock and format.
+    ``problems`` holds what is wrong with the account, if anything."""
+    values, wrong = _texts(form)
+    problems = {**(problems or {}), **wrong}
     values.setdefault("title", "")
     if not values["title"]:
         problems["title"] = "Give the marathon a name."
@@ -149,7 +151,8 @@ def create(account, form):
         contact_name=account.contact_name,
         contact_email="",
     )
-    for name, value in {**values, **_choices(form)}.items():
+    chosen = {name: value for name, value in _choices(form).items() if value is not None}
+    for name, value in {**values, **chosen}.items():
         setattr(marathon, name, value)
     marathon.slug = unique_slug(Marathon, _slug_text(marathon.title, start))
     db.session.add(marathon)
@@ -173,10 +176,13 @@ def _apply_times(marathon, form):
     marathon.starts_at, marathon.ends_at = times.to_utc(start, tz_name), times.to_utc(end, tz_name)
 
 
-def update(marathon, form):
-    """Save whichever fields the form has. Nothing changes on a Problem."""
+def update(marathon, form, more=None):
+    """Save whichever fields the form has, and what ``more(marathon, form)``
+    takes from it. Nothing changes on a Problem."""
     values, problems = _texts(form)
     try:
+        if more:
+            more(marathon, form)
         if "start_date" in form:
             _apply_times(marathon, form)
     except Problems as e:

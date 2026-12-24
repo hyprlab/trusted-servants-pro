@@ -1,0 +1,16 @@
+{#- Transit: a line for each fellowship, coming in on the right and running
+    along the foot of the hero past the 24 hours of the day. -#}
+{% from "marathons/heroes/_parts.html" import title, lead, search, type_links, buttons with context %}
+{%- set lines = tiles[:6] if tiles else [] -%}
+{%- set colors = lines|map(attribute='color')|list or [mx.accent, '#8a8f98', '#5a5f68'] -%}
+<section class="mx-hero mx-hero--lines"{{ look }}>
+  <svg class="mx-lines-map" viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    {% for color in colors %}{% set d = loop.index0 * 17 %}{% set n = colors|length * 17 %}
+    <path d="M {{ 1424 - n + d }} -20 V {{ 360 + (d * 0.414)|round(1) }} L {{ (1424 - n - 375 + d * 0.414)|round(1) }} {{ 735 + d }} H -20" fill="none" stroke="{{ color }}" stroke-width="13" stroke-linejoin="round"/>
+    {% endfor %}
+    {% set n = colors|length * 17 %}
+    {% for label in ['12 AM', '', '4 AM', '', '8 AM', '', 'Noon', '', '4 PM', '', '8 PM', ''] %}{% set x = 44 + loop.index0 * 72 %}
+    <rect x="{{ x }}" y="727" width="15" height="{{ n - 1 }}" rx="7.5" class="mx-stop"/>{% if label %}<text x="{{ x - 4 }}" y="{{ 757 + n }}">{{ label }}</text>{% endif %}{% endfor %}
+  </svg>
+  <div class="mx-wrap"><div class="mx-hero-in">{{ title() }}{{ lead() }}{{ search() }}{{ type_links() }}{{ buttons() }}</div></div>
+</section>

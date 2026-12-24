@@ -25,6 +25,14 @@ function showParts() {
 $("[data-format]")?.addEventListener("change", showParts);
 showParts();
 
+// ———— A field that goes with one choice of another: data-when="name=value" ————
+all("[data-when]").forEach(part => {
+  const [name, value] = part.dataset.when.split("="), field = $(`[name="${name}"]`);
+  const show = () => { part.hidden = field.value !== value; };
+  field.addEventListener("change", show);
+  show();
+});
+
 // A new marathon that starts on a day most likely ends the next one.
 const start = $("[data-new] [name=start_date]"), end = $("[data-new] [name=end_date]");
 start?.addEventListener("change", () => { if (!end.value) end.value = plusDays(start.value, 1); });

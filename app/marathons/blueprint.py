@@ -41,4 +41,4 @@ def _count_visit():
 
 
 # The view modules register their routes on ``bp`` as they load.
-from . import account_editor, account_views, views  # noqa: E402, F401
+from . import account_views, editor, views  # noqa: E402, F401

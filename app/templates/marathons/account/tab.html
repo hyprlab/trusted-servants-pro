@@ -1,14 +1,14 @@
 {#- The editor's frame: the marathon's name and state, its tabs, and one tab's
     page. A tab saves on its own; a draft moves on to the next one. -#}
-{% extends "marathons/account/base.html" %}
+{% extends desk.layout %}
 {% from "marathons/_macros.html" import copy with context %}
 {% block page_title %}{{ marathon.title }}{% endblock %}
 {% block page %}
-<div class="ac-head"><div><p class="ac-state">{% if marathon.status == 'draft' %}<span class="mx-tag">Draft</span>{% elif marathon.is_hidden %}<span class="mx-tag">Hidden by the site's admin</span>{% elif marathon.status == 'canceled' %}<span class="mx-tag">Canceled</span>{% else %}<span class="mx-tag ac-on">Published</span>{% endif %}<span>{{ c.dates }}, {{ c.hours }}</span></p>
-    <h1>{{ marathon.title }}</h1></div>
-  <a class="mx-btn mx-btn--quiet" href="{{ c.url }}" target="_blank">{{ icon('external-link') }}{{ 'Preview' if marathon.status == 'draft' else 'See the page' }}</a></div>
-<nav class="ac-tabs" aria-label="Parts of your marathon">{% for key, label, done in tabs %}
-  <a href="{{ url_for('marathons.edit_marathon', marathon_id=marathon.id, tab=key) }}"{% if key == tab %} aria-current="page"{% endif %}><i>{% if key != 'publish' and done %}{{ icon('check') }}{% else %}{{ loop.index }}{% endif %}</i>{{ label }}</a>{% endfor %}</nav>
-{% if problems %}<p class="mx-note ac-bad" role="alert">Nothing was saved yet. See the notes below.</p>{% endif %}
+<div class="ac-head"><div><p class="ac-state">{% if marathon.status == 'draft' %}<span class="{{ desk.look.tag }}">Draft</span>{% elif marathon.is_hidden %}<span class="{{ desk.look.tag }}">Hidden by the site's admin</span>{% elif marathon.status == 'canceled' %}<span class="{{ desk.look.tag }}">Canceled</span>{% else %}<span class="{{ desk.look.tag }} ac-on">Published</span>{% endif %}<span>{{ c.dates }}, {{ c.hours }}</span></p>
+    {% if not desk.is_admin %}<h1>{{ marathon.title }}</h1>{% endif %}</div>
+  <a class="{{ desk.look.quiet }}" href="{{ c.url }}" target="_blank">{{ icon('external-link') }}{{ 'Preview' if marathon.status == 'draft' else 'See the page' }}</a></div>
+<nav class="ac-tabs" aria-label="Parts of the marathon">{% for key, label, done in tabs %}
+  <a href="{{ desk.url('edit_marathon', marathon_id=marathon.id, tab=key) }}"{% if key == tab %} aria-current="page"{% endif %}><i>{% if key != 'publish' and done %}{{ icon('check') }}{% else %}{{ loop.index }}{% endif %}</i>{{ label }}</a>{% endfor %}</nav>
+{% if problems %}<p class="{{ desk.look.note }} ac-bad" role="alert">Nothing was saved yet. See the notes below.</p>{% endif %}
 {% block tab %}{% endblock %}
 {% endblock %}

@@ -12,10 +12,33 @@
 .mxa-facts dd { margin: 0; overflow-wrap: anywhere; }
 .mxa-lines { white-space: pre-line; }
 .mxa-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-md); }
-.mxa-move { display: flex; }
+.mxa-grip { width: 34px; }
+.mxa-grip .drag-handle { display: block; line-height: 1; }
 .mxa-pic { max-width: 220px; max-height: 90px; padding: 8px; border-radius: var(--r-md); background: var(--brand); object-fit: contain; }
 .mxa-sub { margin: var(--stack-gap) 0 6px; font-weight: 600; }
 .mxa-linkrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto auto; gap: var(--gap-sm); margin-bottom: var(--gap-sm); }
+
+/* The marathon editor (marathon_admin/editor.html) comes from the fellowship
+   accounts with its own stylesheet, marathons/css/account.css. Here its
+   variables take the admin's colors, corners and spacing. */
+.mx-account.mxa-editor {
+  --mx-surface: var(--panel); --mx-bg: var(--panel); --mx-sunk: var(--bg); --mx-ink: var(--text); --mx-soft: var(--muted); --mx-line: var(--border);
+  --mx-brand: var(--access); --mx-on-brand: #fff; --mx-accent: var(--access); --mx-link: var(--access); --mx-live: var(--danger);
+  --mx-r: var(--radius); --mx-r-s: var(--r-md); --mx-r-btn: var(--r-btn); --mx-lift: var(--shadow); --mx-body-font: inherit; --mx-ease: ease; --mx-head-min: 0px;
+  --ac-pad: var(--card-pad-x); --ac-field-h: 38px;
+}
+.mxa-editor [hidden] { display: none !important; }
+.mxa-editor :is(input, select, textarea) { font: inherit; }
+.mxa-editor :is(.ac-help, .ac-problem, .ac-field > label, .ac-field > legend, .ac-label, .ac-choice small) { font-size: var(--fs-sm); }
+.mxa-editor .ac-panel { margin: 0; border: 1px solid var(--border); }
+.mxa-editor :is(.ac-head, .ac-tabs) { margin: 0; }
+.mxa-editor :is(h2, .ac-start b) { margin: 0; font-size: var(--fs-lg); }
+.mxa-editor :is(p, ul) { margin: 0; }
+.mxa-editor ul { padding: 0; }
+.mxa-editor .chip { cursor: default; }
+.mxa-problem { padding: 10px 14px; border-radius: var(--r-md); background: color-mix(in srgb, var(--danger) 12%, var(--panel)); }
+.mx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
 /* The Marathon website's elements in a layout's miniature (_layout_thumb.html). */
 .lt-mx-top { display: grid; justify-items: center; gap: var(--gap-xs); margin: -12px -16px 0; padding: 20px 14px 22px; background: linear-gradient(var(--brand) 60%, transparent); }
 .lt-mx-top--slim { justify-items: start; padding: 12px 16px 16px; }
@@ -27,3 +50,42 @@
 .lt-mx-grid i { height: 11px; border-radius: 2px; background: var(--lt-line); }
 .lt-mx-grid--tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .lt-mx-grid--tiles i { height: 14px; border-radius: 4px; background: color-mix(in srgb, var(--brand) 40%, var(--panel)); }
+
+/* ———— The Marathon website's themes (app/marathons/themes.py) ———— */
+.theme-thumb-daybreak { background: radial-gradient(80% 16px at 50% calc(100% - 26px), #fbf4f4 96%, transparent), linear-gradient(#3c1329, #8a1f4b 45%, #ff8a6c 80%, #fbf4f4 80%); }
+.theme-thumb-daybreak .tt-title { color: #fff; font-family: 'Bricolage Grotesque', sans-serif; }
+.theme-thumb-daybreak :is(.tt-logo, .tt-copy, .tt-nav span), .theme-thumb-transit :is(.tt-logo, .tt-copy, .tt-nav span), .theme-thumb-playbill :is(.tt-logo, .tt-copy, .tt-nav span), .theme-thumb-night-shift :is(.tt-logo, .tt-copy, .tt-nav span) { background: #fff; }
+.theme-thumb-daybreak .tt-btn { background: #ff6f4e; }
+.theme-thumb-daybreak .tt-cards span { border: 0; border-radius: 4px; background: #0b8062; }
+.theme-thumb-daybreak .tt-cards span:first-child { background: #7a3ff2; }
+.theme-thumb-daybreak .tt-cards span:last-child { background: #cc4213; }
+.theme-thumb-transit { background: linear-gradient(#17181b 72%, #fff 72%); }
+.theme-thumb-transit .tt-hero { align-items: flex-start; padding: 0 12px; }
+.theme-thumb-transit .tt-hero::after { content: ""; position: absolute; inset: auto 0 2px; height: 9px; background: linear-gradient(#0b8062 3px, #d6249f 3px 6px, #cc4213 6px); }
+.theme-thumb-transit .tt-title { color: #fff; font-weight: 800; letter-spacing: -.05em; }
+.theme-thumb-transit .tt-btn { background: #e4362a; border-radius: 1px; }
+.theme-thumb-transit .tt-cards span { border: 1px solid #d6d6d2; border-top: 4px solid #0b8062; border-radius: 1px; }
+.theme-thumb-transit .tt-cards span:nth-child(2) { border-top-color: #d6249f; }
+.theme-thumb-transit .tt-cards span:last-child { border-top-color: #cc4213; }
+.theme-thumb-playbill { background: #df3b1f; }
+.theme-thumb-playbill .tt-hero { align-items: flex-start; padding: 0 10px; }
+.theme-thumb-playbill .tt-title { color: #fff; font: 400 23px/.86 'Archivo Black', sans-serif; letter-spacing: -.05em; text-transform: uppercase; white-space: normal; }
+.theme-thumb-playbill .tt-btn, .theme-thumb-playbill .tt-copy { display: none; }
+.theme-thumb-playbill .tt-cards { gap: 0; padding: 0; }
+.theme-thumb-playbill .tt-cards span { height: 24px; border: 0; border-radius: 0; background: #0b8062; }
+.theme-thumb-playbill .tt-cards span:first-child { background: #c3b2ff; }
+.theme-thumb-playbill .tt-cards span:last-child { background: #d6249f; }
+.theme-thumb-evergreen { background: #e4e9e3; }
+.theme-thumb-evergreen .tt-head { justify-content: center; gap: 10px; }
+.theme-thumb-evergreen .tt-logo { background: #1f4a38; }
+.theme-thumb-evergreen .tt-hero { align-items: flex-start; margin: 0 7px; padding: 0 42% 0 10px; border-radius: 4px; background: linear-gradient(90deg, #1f4a38 60%, #b02e47 60%); }
+.theme-thumb-evergreen .tt-title { color: #fff; font: 500 14px/1.05 'Fraunces', serif; }
+.theme-thumb-evergreen .tt-copy { background: #fff; }
+.theme-thumb-evergreen .tt-btn { background: #b02e47; }
+.theme-thumb-evergreen .tt-cards { padding-top: 7px; }
+.theme-thumb-evergreen .tt-cards span { height: 12px; border: 0; border-top: 1px solid #a9b8ac; border-radius: 0; background: none; }
+.theme-thumb-night-shift { background: #071d1f; }
+.theme-thumb-night-shift .tt-hero::before { content: ""; position: absolute; top: 50%; left: 50%; width: 92px; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(#ff9377 0 7deg, transparent 7deg 15deg); mask: radial-gradient(closest-side, transparent 84%, #000 85%); transform: translate(-50%, -44%); }
+.theme-thumb-night-shift .tt-title { color: #eef6f5; font: 600 11px/1.05 'Space Grotesk', sans-serif; }
+.theme-thumb-night-shift .tt-btn { background: #ff9377; }
+.theme-thumb-night-shift .tt-cards { visibility: hidden; }

@@ -1,0 +1,14 @@
+{#- A picture with the words under it, as in a book of listings.
+    `c`, `m`, `size`, `tag` (_macros.html). -#}
+{% from "marathons/_macros.html" import state_badge with context %}
+<article class="mx-card mx-card--story{% if size %} mx-card--{{ size }}{% endif %}{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
+  <div class="mx-card-art{% if not m.artwork_filename %} mx-card-art--plain{% endif %}">{% if m.artwork_filename %}<img src="{{ mx_art(m.artwork_filename, 720) }}" alt="" loading="lazy">{% else %}<b aria-hidden="true" style="--n: {{ [c.code|length, 2]|max }}">{{ c.code or '24' }}</b>{% endif %}</div>
+  <div class="mx-card-body">
+    <p class="mx-card-top"><span>{{ c.dates }}</span>{{ state_badge(c) }}</p>
+    <{{ tag }} class="mx-card-title"><a href="{{ c.url }}">{{ m.title }}</a></{{ tag }}>
+    {% if size and m.summary %}<p class="mx-card-sum">{{ m.summary }}</p>{% endif %}
+    {% if c.now and c.live %}<p class="mx-card-now"><b>Now</b> {{ c.now.title or 'Meeting' }}{% if c.now.speaker %}, {{ c.now.speaker }}{% endif %}</p>{% endif %}
+    <p class="mx-card-who">{% if c.code %}<b>{{ c.code }}</b> {% endif %}{{ m.account.group_name }}</p>
+    <p class="mx-card-line">{{ c.hours }}. {{ c.format }}{% if m.is_in_person and m.region %}, {{ m.region }}{% endif %}.{% if c.count %} {{ c.count }} meeting{{ '' if c.count == 1 else 's' }}.{% endif %}</p>
+  </div>
+</article>

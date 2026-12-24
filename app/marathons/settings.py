@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The Marathon website's settings: one JSON object in
-``SiteSetting.marathon_settings_json``, laid over these defaults."""
+``SiteSetting.marathon_settings_json``, laid over these defaults and the
+theme's own (themes.py)."""
 
 import json
 import re
 
 from ..models.marathons import load_settings
+from . import themes
 
 DEFAULTS = {
     "name": "Marathon Meetings",
@@ -13,11 +15,7 @@ DEFAULTS = {
     "logo": "",
     "logo_height": 34,
     "share_image": "",
-    "brand": "#005bff",
-    "accent": "#fec11e",
-    "heading_font": "bricolage",
-    "body_font": "figtree",
-    "mode": "system",
+    "theme": themes.DEFAULT.key,
     "menu": [
         {"label": "Marathons", "url": "/marathons"},
         {"label": "Calendar", "url": "/calendar"},
@@ -36,16 +34,43 @@ MODES = ("system", "light", "dark")
 HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
+def _theme_look(theme):
+    return {k: getattr(theme, k) for k in themes.LOOK}
+
+
 def get(site):
-    """The settings with the defaults under them."""
+    """The settings, over the theme's look, over the defaults."""
     stored = load_settings(site.marathon_settings_json if site else None)
-    return {k: stored.get(k, v) for k, v in DEFAULTS.items()}
+    theme = themes.find(stored.get("theme"))
+    values = {**DEFAULTS, **_theme_look(theme)}
+    return {**{k: stored.get(k, v) for k, v in values.items()}, "theme": theme.key}
 
 
 def save(site, values):
-    """Store the given settings; the ones left out keep their value."""
+    """Store the given settings; the ones left out keep their value. A color
+    or font that is the theme's own isn't stored, so it follows the theme."""
     stored = load_settings(site.marathon_settings_json)
-    stored.update({k: v for k, v in values.items() if k in DEFAULTS})
+    look = _theme_look(themes.find(stored.get("theme")))
+    for key, value in values.items():
+        if key in look and value == look[key]:
+            stored.pop(key, None)
+        elif key in DEFAULTS or key in look:
+            stored[key] = value
+    site.marathon_settings_json = json.dumps(stored)
+
+
+def use_theme(site, key, *, restore=True):
+    """Change the theme, keeping the colors and fonts chosen in the one left.
+    The new one comes back as it was last used, or with ``restore`` off as it
+    was made."""
+    stored = load_settings(site.marathon_settings_json)
+    looks = stored.get("looks") if isinstance(stored.get("looks"), dict) else {}
+    own = {k: stored.pop(k) for k in themes.LOOK if k in stored}
+    looks[themes.find(stored.get("theme")).key] = own
+    stored["theme"] = themes.find(key).key
+    back = looks.pop(stored["theme"], {})
+    stored.update({k: v for k, v in back.items() if restore and k in themes.LOOK})
+    stored["looks"] = looks
     site.marathon_settings_json = json.dumps(stored)
 
 
@@ -57,23 +82,23 @@ def default_zone(site):
 def design_tokens(site):
     """This site's colors by the page builder's token names, so its color
     lists and the blocks on a page follow Design & branding."""
-    from ..colors import hex_lightness
+    from .context import ink_on
 
     s = get(site)
-    ink_on = "#0b1020" if (hex_lightness(s["brand"]) or 0) > 0.62 else "#ffffff"
+    theme = themes.find(s["theme"])
     tokens = dict.fromkeys(("color_brand", "color_link", "color_btn_primary_bg"), s["brand"])
     tokens.update(dict.fromkeys(("color_btn_primary_border", "color_nav_link_hover"), s["brand"]))
     tokens.update(
         color_accent=s["accent"],
-        color_btn_primary_text=ink_on,
-        color_text="#0b1020",
-        color_text_soft="#55607a",
+        color_btn_primary_text=ink_on(s["brand"]),
+        color_text="#1b171a",
+        color_text_soft="#625c62",
         color_surface="#ffffff",
-        color_surface_alt="#f1f5fd",
-        color_surface_dark="#0a0e1a",
-        color_border="#dfe6f3",
-        card_radius="lg",
-        btn_radius="pill",
+        color_surface_alt="#f4f2f3",
+        color_surface_dark="#141115",
+        color_border="#e2dee1",
+        card_radius=theme.corners[0],
+        btn_radius=theme.corners[1],
         container_max_px=1160,
     )
     return tokens

@@ -1,0 +1,109 @@
+{#- What the Marathon website's elements share in their Design panels
+    (_marathon_design.py). Import as {% import "_marathon" as mx %}. Jinja2
+    on the server, Nunjucks in the builder: stay inside what both read alike
+    (docs/BUILDER.md). -#}
+{% import "_macros" as macros %}
+
+{#- A background of the admin's own in place of the theme's.
+    --mx-own-layers tells the header to look at the picture or gradient
+    (static/marathons/js/header.js). -#}
+{% macro ground(b) %}
+{% if b and (b.color or b.layers) %}
+background-image: none;
+{{ macros.background(b) }}
+{% if b.layers %}
+--mx-own-layers: 1;
+{% endif %}
+{% endif %}
+{% endmacro %}
+
+{% macro palette(c) %}
+{% if c %}
+color: {{ color(c.text) }};
+--mx-ink: {{ color(c.text) }};
+--mx-soft: {{ color(c.text) }};
+--mx-accent: {{ color(c.accent) }};
+--mx-on-accent: {{ color(c.accent_text) }};
+--mx-link: {{ color(c.link) }};
+{% endif %}
+{% endmacro %}
+
+{% macro spacing(s) %}
+{% if s %}
+padding-top: {{ unit(s.padding_top) }};
+padding-bottom: {{ unit(s.padding_bottom) }};
+margin-top: {{ unit(s.margin_top) }};
+margin-bottom: {{ unit(s.margin_bottom) }};
+{% endif %}
+{% endmacro %}
+
+{% macro buttons(b, sel) %}
+{% if b %}
+{{ sel }} .mx-btn {
+border-radius: {{ unit(b.radius) }};
+{{ macros.typography(b.typography) }}
+}
+{{ sel }} :is(.mx-btn--accent, .mx-btn--brand) {
+background: {{ color(b.background) }};
+color: {{ color(b.text) }};
+}
+{{ sel }} .mx-btn--glass {
+background: {{ color(b.background2) }};
+color: {{ color(b.text2) }};
+}
+{% endif %}
+{% endmacro %}
+
+{#- A section of a page: its ground, width, heading and text. -#}
+{% macro section(design, sel) %}
+{% set b = design.background %}
+{{ sel }} {
+{% if b and (b.color or b.layers) %}
+padding-top: 64px;
+padding-bottom: 64px;
+{% endif %}
+{{ ground(b) }}
+{{ palette(design.colors) }}
+--mx-wide: {{ unit(design.size.width) }};
+{{ spacing(design.spacing) }}
+}
+{{ sel }} .mx-sec-head h2, {{ sel }} > h2 {
+flex-basis: {{ '100%' if design.heading and design.heading.text_align else '' }};
+{{ macros.typography(design.heading) }}
+text-align: {{ design.heading.text_align }};
+}
+{{ sel }} .mx-sec-head p, {{ sel }} > .mx-prose {
+max-width: {{ 'none' if design.text and design.text.text_align else '' }};
+{{ macros.typography(design.text) }}
+text-align: {{ design.text.text_align }};
+}
+{% endmacro %}
+
+{#- What a section holds: `grid` is their row's selector, `box` one of them,
+    `title` its name. -#}
+{% macro boxes(c, sel, grid, box, title) %}
+{% if c %}
+{{ sel }} {{ grid }} {
+gap: {{ unit(c.gap) }};
+{% if c.columns %}
+grid-template-columns: repeat({{ c.columns }}, minmax(0, 1fr));
+{% endif %}
+}
+{% if c.columns %}
+{{ sel }} {{ grid }} > * {
+grid-column: auto;
+}
+{% endif %}
+{{ sel }} {{ box }} {
+{% if c.background %}
+background: {{ color(c.background) }};
+{% endif %}
+color: {{ color(c.text) }};
+padding: {{ unit(c.padding) }};
+{{ macros.borders(c.borders) }}
+}
+{{ sel }} {{ title }} {
+{{ macros.typography(c.title) }}
+}
+{% endif %}
+{% endmacro %}

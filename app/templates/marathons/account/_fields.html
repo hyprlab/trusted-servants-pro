@@ -56,4 +56,11 @@
   {% endfor %}</div></fieldset>
 {%- endmacro %}
 
+{#- Whose marathon it is, for an admin: a group on file or a new one. -#}
+{%- macro group_field() -%}
+{{ choose('account_id', 'Group', groups + [('new', 'A group not listed here')], 'Choose one', 'The group that holds it. Its name shows on the page.') }}
+<div class="ac-new-group" data-when="account_id=new">{{ text('group_name', 'Name of the new group', 'You can add an email address later, so it can sign in and take over.', attrs='maxlength="160"') }}</div>
+{{ program_field('Fellowship type') }}
+{%- endmacro %}
+
 {%- macro token() -%}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{%- endmacro %}

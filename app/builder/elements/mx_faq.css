@@ -1,0 +1,3 @@
+{% import "_marathon" as mx %}
+{{ mx.section(design, '%%SELECTOR%%') }}
+{{ mx.boxes(design.cards, '%%SELECTOR%%', '.mx-faq', '.mx-faq details', '.mx-faq summary') }}

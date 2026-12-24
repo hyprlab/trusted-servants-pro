@@ -16,6 +16,9 @@ New features:
 - a page with its own short address for each marathon, with the full schedule
 - fellowship accounts: sign up, get approved once, then post and update marathons without an admin
 - artwork uploads for marathons
+- adding and editing any marathon in TS Pro admin, for groups with or without an account
+- five themes for the Marathon website
+- Design panels for the marathon elements in the page builder
 
 Changes:
 

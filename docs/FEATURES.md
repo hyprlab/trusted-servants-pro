@@ -57,9 +57,17 @@ things up.
 - Artwork upload for each marathon. A marathon without any gets a drawn cover
   in the color of its fellowship type.
 - Pages of its own made in the page builder, the homepage included, with
-  elements for the search, the calendar, fellowship types and marathons.
-- Admins choose the name, logo, colors, fonts, light or dark appearance, menu
-  and footer, and can add, edit, hide or remove any marathon or account.
+  elements for the search, the calendar, fellowship types and marathons. Each
+  element has a Design panel for its background, colors, text, buttons and
+  spacing.
+- Five themes (Daybreak, Transit, Playbill, Evergreen and Night Shift), each
+  with its own hero, marathon cards and section layouts. Every theme keeps the
+  changes made to it.
+- A header that shrinks on scroll and takes the color of what is under it, on
+  every page.
+- Admins choose the name, logo, theme, colors, fonts, light or dark
+  appearance, menu and footer. They can add a marathon for any group, whether
+  or not it has an account, and edit, hide or remove any marathon.
 
 ## Meetings
 

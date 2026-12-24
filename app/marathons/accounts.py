@@ -14,6 +14,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from ..auth.policy import _WEAK_PASSWORDS, _timing_equalizer_hash, is_email_username
 from ..colors import slugify
 from ..models import LoginFailure, MarathonAccount, db
+from ..models.marathons import STAND_IN
 from . import times
 
 SESSION_KEY = "mx_account"
@@ -175,4 +176,14 @@ def unique_slug(model, text, *, own_id=None, reserved=()):
 
 
 def valid_email(value):
-    return is_email_username(clean_email(value))
+    value = clean_email(value)
+    return is_email_username(value) and not value.endswith(STAND_IN)
+
+
+def made_by_admin(name, *, email="", **values):
+    """A new account, approved from the start. With no ``email`` the group
+    can't sign in: the admins post for it until they add one."""
+    account = MarathonAccount(group_name=name, status="approved", reviewed_at=times.utcnow(), **values)
+    account.slug = unique_slug(MarathonAccount, name)
+    account.email = email or f"{secrets.token_hex(8)}{STAND_IN}"
+    return account

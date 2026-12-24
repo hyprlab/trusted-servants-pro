@@ -15,6 +15,9 @@
 #}
 {% macro template_picker(templates, active, radio_name, action_url, modal_id, preview_kind, title, label='Template') -%}
   {#- A plain `set` inside the loop would not leave it; a namespace does. -#}
+  {#- A website's theme (Fellowship or Marathon) has a drawing of its own and
+      a choice of how it comes back; a layout has neither. -#}
+  {%- set is_theme = radio_name in ('frontend_theme', 'marathon_theme') -%}
   {%- set _ns = namespace(active_name=active) -%}
   {%- for t in templates if t.key == active %}{% set _ns.active_name = t.name %}{% endfor -%}
   <div class="fe-template-picker">
@@ -33,7 +36,7 @@
           <button type="button" class="icon-btn" data-close>{{ icon('x') }}</button>
         </div>
         <div class="modal-body">
-          {% if radio_name == 'frontend_theme' %}
+          {% if is_theme %}
           <p class="muted small">Pick a theme. Switching <strong>auto-saves</strong> the current theme's look and <strong>restores</strong> the new theme's last saved state, so returning to a theme brings it back exactly how you left it. Your pages, blocks, and footer content are never changed.</p>
           {% else %}
           <p class="muted small">Pick a layout. Settings and content are shared across templates.</p>
@@ -43,7 +46,7 @@
             <label class="template-card{% if active == t.key %} active{% endif %}">
               <input type="radio" name="{{ radio_name }}" value="{{ t.key }}"
                      {% if active == t.key %}checked{% endif %}>
-              {% if radio_name == 'frontend_theme' %}
+              {% if is_theme %}
               {# A miniature homepage in the theme's own palette, type and
                  card shape; styled per key by .theme-thumb-<key> in admin/05-theme-thumbs-menus.css. #}
               <div class="template-card-preview theme-thumb theme-thumb-{{ t.key }}" aria-hidden="true">
@@ -100,7 +103,7 @@
         {# Theme picker only: the "when applying" mode chooser is pulled OUT of
            the scrolling body and pinned above the footer, so it (and the Apply
            button below it) stay visible no matter how far the card list scrolls. #}
-        {% if radio_name == 'frontend_theme' %}
+        {% if is_theme %}
         <div class="fe-theme-mode">
           <span class="fe-theme-mode-label muted small" id="{{ modal_id }}-mode-label">Apply as</span>
           <div class="ds-seg-btns" role="radiogroup" aria-labelledby="{{ modal_id }}-mode-label">
@@ -119,7 +122,7 @@
         {% endif %}
         <div class="modal-foot">
           <button type="button" class="btn" data-close>Cancel</button>
-          <button type="submit" class="btn btn-primary">{% if radio_name == 'frontend_theme' %}Apply theme{% else %}Use this {{ label|lower }}{% endif %}</button>
+          <button type="submit" class="btn btn-primary">{% if is_theme %}Apply theme{% else %}Use this {{ label|lower }}{% endif %}</button>
         </div>
       </form>
     </div>

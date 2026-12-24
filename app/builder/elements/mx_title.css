@@ -1,0 +1,16 @@
+{% import "_marathon" as mx %}
+%%SELECTOR%% {
+{{ mx.ground(design.background) }}
+{{ mx.palette(design.colors) }}
+--mx-wide: {{ unit(design.size.width) }};
+{{ mx.spacing(design.spacing) }}
+}
+%%SELECTOR%% .mx-title {
+{{ macros.typography(design.heading) }}
+text-align: {{ design.heading.text_align }};
+}
+%%SELECTOR%% .mx-lead {
+max-width: {{ 'none' if design.text and design.text.text_align else '' }};
+{{ macros.typography(design.text) }}
+text-align: {{ design.text.text_align }};
+}

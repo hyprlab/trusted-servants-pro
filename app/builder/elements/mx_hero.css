@@ -1,0 +1,76 @@
+{% import "_marathon" as mx %}
+{% set l = design.layout or {} %}
+{% set s = design.search or {} %}
+{% set t = design.types or {} %}
+%%SELECTOR%% {
+{{ mx.ground(design.background) }}
+{{ mx.palette(design.colors) }}
+min-height: {{ unit(l.height) }};
+{% if l.place %}
+display: flex;
+flex-direction: column;
+justify-content: {{ l.place }};
+{% endif %}
+--mx-side: {{ l.align }};
+text-align: {{ l.align }};
+{{ mx.spacing(design.spacing) }}
+}
+%%SELECTOR%% .mx-hero-in {
+width: {{ unit(l.width) }};
+max-width: {{ 'none' if l.width else '' }};
+justify-items: {{ l.align }};
+{% if l.align == 'center' %}
+margin-left: auto;
+margin-right: auto;
+{% endif %}
+}
+{% if l.align %}
+%%SELECTOR%% :is(.mx-hero-types, .mx-hero-links) {
+justify-content: {{ l.align }};
+}
+%%SELECTOR%% :is(.mx-lead, .mx-search) {
+margin-left: {{ '0' if l.align == 'left' else 'auto' }};
+margin-right: {{ '0' if l.align == 'right' else 'auto' }};
+}
+{% endif %}
+%%SELECTOR%% .mx-hero-title {
+{{ macros.typography(design.heading) }}
+text-align: {{ design.heading.text_align }};
+}
+%%SELECTOR%% .mx-hero-title em {
+color: {{ color(design.faded.color) }};
+opacity: {{ design.faded.opacity }};
+}
+%%SELECTOR%% .mx-eyebrow {
+{{ macros.typography(design.eyebrow) }}
+}
+%%SELECTOR%% .mx-lead {
+{{ macros.typography(design.text) }}
+text-align: {{ design.text.text_align }};
+}
+%%SELECTOR%% .mx-search {
+background: {{ color(s.background) }};
+color: {{ color(s.text) }};
+border-radius: {{ unit(s.radius) }};
+width: {{ unit(s.width) }};
+max-width: {{ '100%' if s.width else '' }};
+}
+%%SELECTOR%% .mx-search :is(input, .icon) {
+color: {{ color(s.text) }};
+}
+{{ mx.buttons(design.buttons, '%%SELECTOR%%') }}
+%%SELECTOR%% .mx-search .mx-btn {
+background: {{ color(s.button) }};
+color: {{ color(s.button_text) }};
+}
+%%SELECTOR%% :is(.mx-hero-types, .mx-bill-blocks) a {
+background: {{ color(t.background) }};
+color: {{ color(t.text) }};
+border-radius: {{ unit(t.radius) }};
+}
+%%SELECTOR%% .mx-tile {
+border-radius: {{ unit(design.tiles.radius) }};
+}
+%%SELECTOR%% :is(.mx-tiles, .mx-lines-map, .mx-dial, .mx-wreath) {
+opacity: {{ design.tiles.opacity }};
+}

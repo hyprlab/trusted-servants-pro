@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """A fellowship's own account: signing up and in, choosing a password, the
 list of its marathons and its profile. The marathon editor is in
-account_editor.py."""
+editor.py."""
 
 from functools import wraps
 

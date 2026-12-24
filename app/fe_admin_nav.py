@@ -111,7 +111,13 @@ _MARATHON_SECTIONS = [
     (
         "Marathons",
         [
-            ("marathons", "Marathons", "calendar", "main.marathon_list", ("main.marathon_list",)),
+            (
+                "marathons",
+                "Marathons",
+                "calendar",
+                "main.marathon_list",
+                ("main.marathon_list", "main.marathon_desk_new_marathon", "main.marathon_desk_edit_marathon"),
+            ),
             (
                 "accounts",
                 "Accounts",

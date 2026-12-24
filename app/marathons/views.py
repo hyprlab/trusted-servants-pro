@@ -31,7 +31,7 @@ PER_PAGE = 24
 def filter_lists():
     """What the filter bar offers."""
     return {
-        "programs": queries.programs(),
+        "programs": queries.listed_programs(),
         "program_counts": queries.upcoming_counts(),
         "occasions": OCCASIONS,
         "regions": queries.distinct_values(Marathon.region),
@@ -196,7 +196,7 @@ def fellowships():
         "marathons/fellowships.html",
         groups=groups,
         upcoming=upcoming,
-        programs=queries.programs(),
+        programs=queries.listed_programs(),
         program_counts=queries.upcoming_counts(),
         **ctx,
     )

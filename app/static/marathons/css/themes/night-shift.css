@@ -1,0 +1,122 @@
+/* Night Shift: the site at 3 AM. A dark page, a 24-hour dial, and every
+   marathon with its own run around the clock. In light mode the page turns
+   light and the tops of pages stay night. */
+:root {
+  --night: color-mix(in oklab, var(--mx-brand) 44%, #03080a);
+  --mx-bg: color-mix(in oklab, var(--mx-brand) 7%, #f7faf9);
+  --mx-surface: #fff;
+  --mx-sunk: color-mix(in oklab, var(--mx-brand) 11%, #f0f5f4);
+  --mx-line: color-mix(in oklab, var(--mx-brand) 18%, #e2e9e8);
+  --mx-top: var(--night);
+  --mx-top-ink: #eef6f5;
+  --mx-r: 16px; --mx-r-s: 8px; --mx-r-btn: 6px; --mx-r-tag: 5px;
+  --mx-lift: 0 0 0 1px var(--mx-line);
+  --mx-after: 64px;
+  --mx-head-weight: 600; --mx-head-track: -.045em;
+  --mx-tail: 0px;
+}
+html[data-theme="dark"] {
+  --mx-bg: var(--night);
+  --mx-after: 28px;
+  --mx-surface: color-mix(in oklab, var(--mx-brand) 62%, #050c0e);
+  --mx-sunk: color-mix(in oklab, var(--mx-brand) 82%, #0a1416);
+  --mx-ink: #eef6f5; --mx-soft: #9fb5b4;
+  --mx-line: color-mix(in oklab, var(--mx-brand) 74%, #46605f);
+  --mx-link: color-mix(in oklab, var(--mx-accent) 86%, #fff);
+}
+.mx-btn--brand { background: var(--mx-accent); color: var(--mx-on-accent); }
+.mx-nav a:hover, .mx-nav a[aria-current] { background: none; color: color-mix(in oklab, currentcolor 20%, var(--mx-accent)); }
+
+/* ———— Hero ———— */
+.mx-hero--dial { align-items: center; gap: 16px; padding-block: calc(var(--mx-head) - 14px) 34px; text-align: center; }
+.mx-dial-box { position: relative; display: grid; place-items: center; width: min(94vw, 700px, 62svh); min-width: min(94vw, 460px); aspect-ratio: 1; }
+.mx-dial { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.mx-dial rect { fill: color-mix(in srgb, currentcolor 17%, transparent); }
+.mx-dial rect.is-on { fill: var(--mx-accent); transform-box: fill-box; transform-origin: 50% 100%; animation: mx-tick .7s var(--mx-ease) calc(var(--i) * 28ms) backwards; }
+@keyframes mx-tick { from { transform: scaleY(.12); opacity: .2; } }
+.mx-dial text { fill: currentcolor; font: 500 10px/1 var(--mx-body-font); opacity: .62; }
+.mx-dial-hand { stroke: currentcolor; stroke-width: 2.4; }
+.mx-dial-now { fill: currentcolor; }
+.mx-dial-box .mx-hero-in { width: 54%; }
+.mx-dial-box .mx-hero-title { font-size: clamp(1.8rem, min(5.4vw, 6.2svh), 3.7rem); line-height: .98; }
+.mx-hero--dial em { font-style: normal; opacity: 1; color: var(--mx-accent); }
+.mx-dial-box .mx-lead { margin: 14px auto 0; font-size: clamp(.95rem, 1.7svh, 1.1rem); }
+.mx-dial-foot { width: min(640px, 100% - 32px); }
+.mx-dial-says { opacity: .82; }
+.mx-dial-foot .mx-search { margin-top: 12px; background: color-mix(in oklab, currentcolor 9%, var(--mx-top)); color: inherit; }
+.mx-dial-foot .mx-search :is(input, .icon), .mx-dial-foot .mx-search input::placeholder { color: inherit; }
+.mx-dial-foot .mx-search .icon, .mx-dial-foot .mx-search input::placeholder { opacity: .7; }
+.mx-dial-foot :is(.mx-hero-types, .mx-hero-links) { justify-content: center; }
+.mx-dial-foot .mx-hero-types a { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentcolor 34%, transparent); }
+
+/* ———— The tops of pages: part of the dial ———— */
+.mx-top, .mx-event-top { overflow: hidden; padding-bottom: 52px; margin-bottom: 34px; background-color: var(--mx-top); color: var(--mx-top-ink); }
+.mx-top::after { content: ""; position: absolute; right: max(20px, (100% - 1160px) / 2); top: 100%; width: 400px; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(from 4deg, color-mix(in srgb, currentcolor 16%, transparent) 0 7deg, transparent 7deg 15deg); mask: radial-gradient(closest-side, transparent 82%, #000 83%); transform: translateY(-38%); pointer-events: none; }
+.mx-top .mx-wrap { position: relative; z-index: 1; }
+.mx-event-art { transform: none; }
+.mx-event-art img, .mx-group-logo { border-radius: var(--mx-r); }
+.mx-event-code { position: relative; display: grid; place-items: center; width: clamp(190px, 26vw, 330px); aspect-ratio: 1; font-size: clamp(2.8rem, 6vw, 5.2rem); line-height: 1; opacity: 1; transform: none; }
+.mx-event-code::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(from 4deg, color-mix(in oklab, var(--c) 84%, #fff) 0 7deg, transparent 7deg 15deg); mask: radial-gradient(closest-side, transparent 82%, #000 83%); }
+.mx-event-top + .mx-wrap > .mx-more:first-child > h2 { color: inherit; }
+.mx-event-tags .mx-tag:first-child { background: var(--c); color: var(--ci); }
+.mx-panel--color { background: var(--mx-surface); color: var(--mx-ink); box-shadow: inset 0 3px 0 var(--c), var(--mx-lift); }
+
+/* ———— On now: a line through the hours ———— */
+.mx-nowline { display: block; overflow: visible; padding: 0; }
+.mx-nowcard { grid-template-columns: minmax(0, 1fr) auto; margin-left: 6px; padding: 14px 4px 14px 32px; border-left: 2px solid var(--mx-line); border-radius: 0; background: none; box-shadow: none; }
+.mx-nowcard::before { content: ""; position: absolute; left: -8px; top: 50%; width: 14px; height: 14px; border: 3px solid var(--c); border-radius: 50%; background: var(--mx-bg); transform: translateY(-50%); }
+.mx-nowcard:has(.is-live)::before { background: var(--c); }
+.mx-nowcard:hover { transform: none; background: color-mix(in srgb, var(--mx-accent) 9%, transparent); }
+.mx-nowcard > b { order: 2; min-width: 0; height: auto; padding: 6px 10px; border-radius: var(--mx-r-tag); background: color-mix(in oklab, var(--c) 86%, #fff); }
+.mx-nowcard > span { display: grid; grid-template-columns: 200px minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 2px 20px; }
+
+.mx-grid, .mx-bento, .mx-bento.is-pair { grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr)); gap: 18px; }
+.mx-bento .mx-card--wide, .mx-bento .mx-card:last-child:nth-child(3n) { grid-column: auto; min-height: 0; }
+.mx-bento .mx-card:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+.mx-card, .mx-card--wide { display: grid; grid-template-columns: 148px minmax(0, 1fr); align-items: center; align-content: start; min-height: 0; background: var(--mx-surface); color: var(--mx-ink); box-shadow: var(--mx-lift); }
+.mx-card:hover { transform: none; box-shadow: 0 0 0 2px color-mix(in oklab, var(--c) 80%, #fff); }
+.mx-card-art { grid-column: 1 / -1; order: -1; align-self: start; aspect-ratio: 5 / 2 !important; margin: 0 !important; border-radius: 0; }
+@media (min-width: 900px) {
+  .mx-bento .mx-card:first-child:nth-last-child(odd):has(.mx-card-art) { grid-template-columns: 148px minmax(0, 1fr) 46%; }
+  .mx-bento .mx-card:first-child:nth-last-child(odd) .mx-card-art { grid-column: 3; order: 0; align-self: stretch; aspect-ratio: auto !important; min-height: 300px; }
+}
+.mx-card-face { position: relative; display: grid; place-items: center; align-self: start; margin: 22px 0 22px 22px; }
+.mx-card-face span { position: absolute; font-size: .95rem; }
+.mx-run { width: 122px; }
+.mx-run circle { fill: none; stroke-width: 10; }
+.mx-run-day { stroke: var(--mx-sunk); stroke-dasharray: 2.6 1.4; }
+.mx-run-on { stroke: color-mix(in oklab, var(--c) 84%, #fff); }
+html:not([data-theme="dark"]) .mx-run-on { stroke: var(--c); }
+.mx-card-body, .mx-card--wide .mx-card-body { padding: 22px 24px 22px 20px; }
+.mx-card-type { background: color-mix(in oklab, var(--c) 88%, #fff); color: var(--ci); }
+.mx-card-title, .mx-card--wide .mx-card-title { max-width: none; font-size: 1.36rem; font-weight: 650; line-height: 1.14; letter-spacing: -.025em; }
+.mx-card-who { color: var(--mx-soft); }
+.mx-card-line { display: grid; margin-top: 12px; color: var(--mx-soft); font-size: .95rem; }
+.mx-card-line b { color: var(--mx-ink); }
+.mx-row-date { background: none; box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--c) 84%, #fff); color: inherit; }
+.mx-types { display: flex; flex-wrap: wrap; gap: 10px; }
+.mx-type { grid-template-columns: auto auto; align-items: baseline; gap: 0 10px; min-height: 0; padding: 12px 18px 13px; border-radius: var(--mx-r-s); background: none; box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--c) 78%, var(--mx-soft)); color: var(--mx-ink); }
+.mx-type:hover { transform: none; background: color-mix(in oklab, var(--c) 26%, transparent); }
+.mx-type b { font-size: 1.12rem; }
+.mx-type small { margin: 0; grid-column: 1 / -1; color: var(--mx-soft); font-weight: 500; }
+.mx-type.is-quiet { background: none; box-shadow: inset 0 0 0 1px var(--mx-line); }
+
+.mx-steps li::before { display: grid; place-items: center; width: 76px; height: 76px; margin-bottom: 18px; border-radius: 50%; background: radial-gradient(closest-side, var(--mx-bg) 78%, transparent 80%), conic-gradient(var(--mx-accent) 120deg, var(--mx-line) 0); color: var(--mx-ink); font: 650 1.6rem/1 var(--mx-body-font); }
+.mx-steps li:nth-child(2)::before { background: radial-gradient(closest-side, var(--mx-bg) 78%, transparent 80%), conic-gradient(var(--mx-accent) 240deg, var(--mx-line) 0); }
+.mx-steps li:nth-child(n + 3)::before { background: radial-gradient(closest-side, var(--mx-bg) 78%, transparent 80%), conic-gradient(var(--mx-accent) 360deg, var(--mx-line) 0); }
+.mx-faq { max-width: none; }
+.mx-cta { background-color: var(--mx-top); color: var(--mx-top-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentcolor 20%, transparent); }
+.mx-cta .mx-mark { right: -60px; bottom: -120px; opacity: .55; }
+@media (max-width: 760px) {
+  .mx-event-code, .mx-ctasec .mx-mark { display: none; }
+  .mx-nowcard > span { grid-template-columns: minmax(0, 1fr); }
+  .mx-dial-box .mx-hero-in { width: 57%; }
+  .mx-dial text { font-size: 12px; }
+  .mx-top::after { right: -230px; }
+}
+@media (max-width: 480px) {
+  .mx-card, .mx-card--wide { grid-template-columns: 112px minmax(0, 1fr); }
+  .mx-run { width: 90px; }
+  .mx-card-face { margin-left: 16px; }
+  .mx-card-face span { font-size: .8rem; }
+}

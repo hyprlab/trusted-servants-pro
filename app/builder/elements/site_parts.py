@@ -172,7 +172,7 @@ def _finish(node, p, html: str, doc_id, ctx, label: str) -> Markup:
     from ..ts_render import _inject, _settings_used
 
     t = node.get("type") or ""
-    used = _settings_used(p)
+    used = _settings_used(p) or _settings_used({"settings": p.get("design")})
     if used:
         R.style(t, p, R.element_class(doc_id, node["id"]), ctx)
     if not (ctx.builder or used):

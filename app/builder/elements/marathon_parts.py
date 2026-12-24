@@ -16,6 +16,7 @@ from datetime import timedelta
 from flask import current_app
 from markupsafe import Markup
 
+from ._marathon_design import DESIGN
 from .site_parts import _finish, _notice
 
 GROUP = "mx"
@@ -42,16 +43,6 @@ def _number(v, key, low, high, default):
         return default
 
 
-def _color(value, site):
-    """A color control's value as a hex: its own, or the design's."""
-    from ...design import resolve_design
-
-    value = str(value or "")
-    if value.startswith("token:"):
-        value = str(resolve_design(site).get(value[6:]) or "")
-    return value if re.fullmatch(r"#[0-9a-fA-F]{6}", value) else ""
-
-
 def _program(v):
     from ...models import MarathonProgram, db
 
@@ -76,22 +67,49 @@ def _filters(v):
 # ———— What each one shows ————
 
 
-def _tiles():
-    """The fellowship types that float around the hero, busiest first."""
-    from ...marathons import queries
+def _hours(mx):
+    """How many meetings are on in each hour of the visitor's next day,
+    and where on the clock that is."""
+    from ...marathons import queries, times
 
-    counts = queries.upcoming_counts()
-    return sorted(queries.programs(), key=lambda p: -counts.get(p.id, 0))[:8]
+    now = times.utcnow()
+    until = now + timedelta(hours=24)
+    marathons = [m for m in queries.overlapping(queries.public(), now, until) if m.status == "published"]
+    hours, ahead = [0] * 24, 0
+    for rows in queries.meetings_between(marathons, now, until).values():
+        ahead += len(rows)
+        for row in rows:
+            at, end = max(row.starts_at, now), min(row.ends_at, until)
+            seen = set()
+            while at < end:
+                seen.add(times.to_local(at, mx["mx_zone"]).hour)
+                at += timedelta(minutes=30)
+            for hour in seen:
+                hours[hour] += 1
+    here = times.to_local(now, mx["mx_zone"])
+    return {"hours": hours, "ahead": ahead, "hour_now": here.hour + here.minute / 60}
+
+
+def _next_card(mx):
+    """The marathon the framed hero shows: the first featured one, else the
+    soonest."""
+    found = _featured({"limit": 1}, mx)["cards"]
+    return {"next_card": found[0] if found else None}
 
 
 def _hero(v, mx):
+    """The types with a marathon, busiest first, and what the theme's form
+    of the hero draws."""
     from ...marathons import queries
 
-    counts = queries.upcoming_counts() if v.get("types") else {}
+    counts = queries.upcoming_counts()
+    listed = queries.listed_programs()
+    busiest = sorted(listed, key=lambda p: -counts.get(p.id, 0))
+    more = {"dial": _hours, "frame": _next_card}.get(mx["mx_theme"].hero)
     return {
-        "tiles": _tiles() if v.get("tiles") else [],
-        "types": [p for p in queries.programs() if counts.get(p.id)][:10] if v.get("types") else [],
-        "color": _color(v.get("color"), mx["site"]),
+        "tiles": busiest if v.get("tiles") else [],
+        "types": [p for p in listed if counts.get(p.id)][:10] if v.get("types") else [],
+        **(more(mx) if more else {}),
     }
 
 
@@ -170,7 +188,7 @@ def _fellowships(v, mx):
     from ...marathons import queries
 
     counts = queries.upcoming_counts()
-    programs = [p for p in queries.programs() if counts.get(p.id) or not v.get("hide_quiet")]
+    programs = [p for p in queries.listed_programs() if counts.get(p.id) or not v.get("hide_quiet")]
     return {"programs": programs, "program_counts": counts}
 
 
@@ -187,13 +205,6 @@ def _items(v, mx):
     return {"items": [{"title": str(i.get("title") or ""), "html": clean(i.get("text"))} for i in items]}
 
 
-def _cta(v, mx):
-    from ...marathons.context import ink_on
-
-    color = _color(v.get("color"), mx["site"]) or mx["mx"]["brand"]
-    return {"color": color, "ink": ink_on(color)}
-
-
 # ———— Drawing ————
 
 
@@ -205,6 +216,36 @@ def _context(ctx) -> dict:
 
         found = ctx.marathon_vars = site_context()
     return found
+
+
+def _picked(value):
+    """A Design panel's color as a hex: its own, the design color it names,
+    or a gradient's first; "" for anything else."""
+    from ...design import resolve_design
+    from ...models import SiteSetting
+
+    if isinstance(value, dict):
+        value = value.get("@base") or value.get("value")
+    if isinstance(value, dict):
+        return _picked(value)
+    named = re.match(r"var\(--fe-([a-z0-9-]+)", str(value or ""))
+    if named:
+        value = resolve_design(SiteSetting.query.first()).get(named[1].replace("-", "_"))
+    found = re.search(r"#[0-9a-fA-F]{6}\b", str(value or ""))
+    return found[0] if found else ""
+
+
+def _ink(p):
+    """Text that reads on a background color picked in the Design panel, as
+    the root's style, until a text color is picked too."""
+    from ...marathons.context import ink_on
+
+    design = p.get("design") or {}
+    color = _picked((design.get("background") or {}).get("color"))
+    if not color or _picked((design.get("colors") or {}).get("text")):
+        return ""
+    ink = ink_on(color)
+    return Markup(' style="--mx-ink: {0}; --mx-top-ink: {0}; --mx-soft: {0}; color: {0}"').format(ink)
 
 
 def render(node, p, doc_id, ctx) -> Markup:
@@ -221,6 +262,7 @@ def render(node, p, doc_id, ctx) -> Markup:
         v={k: _text(v, k) if isinstance(val, str) else val for k, val in v.items()},
         heading_tag="h1" if first else "h2",
         part_id=f"mx-{doc_id}-{node.get('id')}",
+        look=_ink(p),
         **mx,
         **data,
     )
@@ -238,7 +280,7 @@ PARTS = {
     "mx_text": ("text", _rich),
     "mx_steps": ("steps", _items),
     "mx_faq": ("faq", _items),
-    "mx_cta": ("cta", _cta),
+    "mx_cta": ("cta", None),
 }
 TYPES = tuple(PARTS)
 
@@ -334,7 +376,7 @@ def _el(type_, label, icon, controls, defaults, about=""):
         "ssr": True,
         "container": False,
         "theme": True,
-        "controls": {"content": [section], "design": []},
+        "controls": {"content": [section], "design": DESIGN[type_]},
         "defaults": {"content": {GROUP: defaults}},
     }
 
@@ -351,11 +393,12 @@ ELEMENTS = [
             _c("text", "Text", multiline=True),
             _switch("search", "Search box"),
             _switch("types", "Fellowship types to choose"),
-            _switch("tiles", "Floating tiles", help="Your fellowship types, busiest first."),
+            _switch(
+                "tiles", "Fellowships in the picture", help="The tiles, lines or blocks around the words."
+            ),
             *_buttons(),
             _c("button2", "Second button text"),
             _c("url2", "Second button link"),
-            _c("color", "Color", "ts_color", help="Leave empty for the brand color."),
         ],
         {
             "eyebrow": "",
@@ -478,7 +521,7 @@ ELEMENTS = [
         "mx_cta",
         "Call to action",
         "megaphone",
-        [*_heading(), *_buttons(), _c("color", "Color", "ts_color", help="Leave empty for the brand color.")],
+        [*_heading(), *_buttons()],
         {
             "heading": "Is your group hosting one?",
             "text": "Post it here so people can find it. It takes a few minutes, and you can change it any time.",

@@ -2,9 +2,9 @@
 """The Marathon website in TS Pro admin: its overview, the marathons, the
 fellowship accounts that post them, and the fellowship types. Its look and
 menu are in marathon_settings.py. The accounts' own pages are in
-app/marathons/ (account_views.py, account_editor.py)."""
+app/marathons/ (account_views.py, marathon editor is shared: marathon_editor.py)."""
 
-from flask import flash, redirect, render_template, request, url_for
+from flask import flash, jsonify, redirect, render_template, request, url_for
 
 from ..marathons import accounts as fellowship_accounts
 from ..marathons import artwork, drafting, mail, queries, times
@@ -26,10 +26,10 @@ def pending_accounts():
     return MarathonAccount.query.filter_by(status="pending").count()
 
 
-def _render(name, **more):
+def _render(name, folder="marathon_admin", **more):
     s = _get_site_setting()
     return render_template(
-        f"marathon_admin/{name}.html",
+        f"{folder}/{name}.html",
         site=s,
         mx=marathon_settings.get(s),
         mx_art=art_url,
@@ -223,16 +223,13 @@ def marathon_account_add():
         flash("That email address has an account already", "warning")
         return _to_account(existing)
     raw = request.form.get("program_id", "")
-    account = MarathonAccount(
-        group_name=name,
+    account = fellowship_accounts.made_by_admin(
+        name,
         email=email,
         contact_name=request.form.get("contact_name", "").strip()[:120],
         program_id=int(raw) if raw.isdigit() and db.session.get(MarathonProgram, int(raw)) else None,
         timezone=marathon_settings.default_zone(s),
-        status="approved",
-        reviewed_at=times.utcnow(),
     )
-    account.slug = fellowship_accounts.unique_slug(MarathonAccount, name)
     db.session.add(account)
     db.session.commit()
     return _password_link(s, account)
@@ -251,7 +248,18 @@ def _password_link(s, account):
 @bp.route("/marathons/accounts/<int:account_id>/password-link", methods=["POST"])
 @admin_required
 def marathon_account_password(account_id):
-    return _password_link(_get_site_setting(), db.get_or_404(MarathonAccount, account_id))
+    account = db.get_or_404(MarathonAccount, account_id)
+    if not account.reach:  # a group the admins posted for gets its own sign-in
+        email = fellowship_accounts.clean_email(request.form.get("email"))
+        if not fellowship_accounts.valid_email(email):
+            flash("Enter the group's email address", "danger")
+            return _to_account(account)
+        if fellowship_accounts.by_email(email) is not None:
+            flash("Another account uses that email address", "danger")
+            return _to_account(account)
+        account.email = email
+        db.session.commit()
+    return _password_link(_get_site_setting(), account)
 
 
 @bp.route("/marathons/accounts/<int:account_id>/open", methods=["POST"])
@@ -260,9 +268,6 @@ def marathon_account_open(account_id):
     """Work in the account as its group does."""
     account = db.get_or_404(MarathonAccount, account_id)
     fellowship_accounts.sign_in(account, by_admin=True)
-    raw = request.form.get("marathon", "")
-    if raw.isdigit():
-        return redirect(url_for("marathons.edit_marathon", marathon_id=int(raw)))
     return redirect(url_for("marathons.account_home"))
 
 
@@ -313,18 +318,18 @@ def marathon_program_save():
     return redirect(url_for("main.marathon_programs"))
 
 
-@bp.route("/marathons/types/<int:program_id>/move", methods=["POST"])
+@bp.route("/marathons/types/reorder", methods=["POST"])
 @admin_required
-def marathon_program_move(program_id):
+def marathon_program_reorder():
+    """The order the rows were dragged into (static/js/admin/lists.js)."""
+    data = request.get_json(silent=True)
+    order = [str(i) for i in data.get("order") or []] if isinstance(data, dict) else []
     rows = queries.programs(active_only=False)
-    at = next((i for i, p in enumerate(rows) if p.id == program_id), None)
-    to = None if at is None else at + (-1 if request.form.get("way") == "up" else 1)
-    if to is not None and 0 <= to < len(rows):
-        rows.insert(to, rows.pop(at))
-        for i, row in enumerate(rows):
-            row.position = i
-        db.session.commit()
-    return redirect(url_for("main.marathon_programs"))
+    rows.sort(key=lambda p: order.index(str(p.id)) if str(p.id) in order else len(order))
+    for i, row in enumerate(rows):
+        row.position = i
+    db.session.commit()
+    return jsonify(ok=True)
 
 
 @bp.route("/marathons/types/<int:program_id>/delete", methods=["POST"])
