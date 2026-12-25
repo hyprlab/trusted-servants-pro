@@ -77,7 +77,7 @@ THEMES = (
         "Dark from the start: a 24-hour dial shows which hours have a meeting, and every marathon wears its own.",
         brand="#0d3b3e",
         accent="#ff9377",
-        heading_font="space-grotesk",
+        heading_font="inter",
         hero="dial",
         card="dial",
         mode="dark",

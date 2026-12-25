@@ -21,7 +21,7 @@
 .ac-bad { background: color-mix(in srgb, var(--mx-live) 16%, var(--mx-surface)); }
 .ac-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 24px; }
 .ac-panel { display: grid; gap: 20px; margin-bottom: 24px; padding: var(--ac-pad); border-radius: var(--mx-r); background: var(--mx-surface); box-shadow: var(--mx-lift); }
-.ac-panel > .mx-btn, .ac-panel > form > .mx-btn { justify-self: start; }
+.ac-panel > .mx-btn, .ac-panel > form:not(.ac-drop) > .mx-btn { justify-self: start; }
 .ac-panel > .mx-note { margin: 0; }
 .ac-panel h2 + .ac-lead, .ac-panel h1 + .ac-lead { margin-top: -12px; }
 .ac-panel form { display: grid; gap: 16px; }
@@ -100,6 +100,7 @@ html[data-theme="dark"] .ac-delete { color: #2b0610; }
 .ac-drop { position: relative; display: grid; justify-items: center; gap: 12px !important; padding: 28px 20px; border: 2px dashed var(--mx-line); border-radius: var(--mx-r); text-align: center; transition: border-color .2s, background .2s; }
 .ac-drop.is-over { border-color: var(--mx-brand); background: color-mix(in srgb, var(--mx-brand) 8%, transparent); }
 .ac-drop img { max-height: 320px; border-radius: var(--mx-r-s); }
+.ac-panel--logo .ac-drop img { max-height: 170px; background: #fff; }
 .ac-drop input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .ac-drop input:focus-visible ~ label, .ac-drop:focus-within label { outline: 3px solid var(--mx-accent); outline-offset: 2px; }
 .ac-color { display: flex; align-items: center; gap: 16px; }

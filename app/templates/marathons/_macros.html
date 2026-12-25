@@ -61,6 +61,12 @@
 </article>
 {%- endmacro %}
 
+{#- Beside the title: the group's logo, or the fellowship's letters. -#}
+{%- macro crest(group, code) -%}
+{% if group.logo_filename %}<span class="mx-crest"><img class="mx-group-logo" src="{{ mx_art(group.logo_filename, 400) }}" alt=""></span>
+{%- else %}<span class="mx-event-code" aria-hidden="true">{{ code or '24' }}</span>{% endif %}
+{%- endmacro %}
+
 {%- macro empty(title, text='', url='', label='') -%}
 <div class="mx-empty">{{ icon('calendar-clock') }}<h3>{{ title }}</h3>{% if text %}<p>{{ text }}</p>{% endif %}{% if url %}<a class="mx-btn mx-btn--brand" href="{{ url }}">{{ label }}</a>{% endif %}</div>
 {%- endmacro %}

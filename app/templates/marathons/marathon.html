@@ -1,5 +1,5 @@
 {% extends "marathons/base.html" %}
-{% from "marathons/_macros.html" import marathon_card, copy, state_badge, format_chip, zone_picker with context %}
+{% from "marathons/_macros.html" import marathon_card, copy, state_badge, format_chip, zone_picker, crest with context %}
 {% set m = marathon %}
 {% set page_og_title = m.title %}
 {% set page_og_description = m.summary or (c.dates ~ '. Hosted by ' ~ m.account.group_name ~ '.') %}
@@ -13,7 +13,7 @@
     {% if code %}<div><dt>Passcode</dt><dd>{{ copy(code, 'Copy passcode', 'mx-key', code) }}</dd></div>{% endif %}
   </dl>
 {% endmacro %}
-<div class="mx-event" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
+<div class="mx-event" style="--c: {{ c.color }}; --ci: {{ c.ink }}" data-mx-swap="clock">
 <section class="mx-event-top">
   <div class="mx-wrap mx-event-head{% if m.artwork_filename %} has-art{% endif %}">
     <div>
@@ -33,7 +33,7 @@
     </div>
     {% if m.artwork_filename %}
     <a class="mx-event-art" href="{{ mx_art(m.artwork_filename) }}" target="_blank" rel="noopener" aria-label="See the artwork full size"><img src="{{ mx_art(m.artwork_filename, 1080) }}" alt="{{ m.artwork_alt or 'Artwork for ' ~ m.title }}"></a>
-    {% else %}<span class="mx-event-code" aria-hidden="true">{{ c.code or '24' }}</span>{% endif %}
+    {% else %}{{ crest(m.account, c.code) }}{% endif %}
   </div>
 </section>
 

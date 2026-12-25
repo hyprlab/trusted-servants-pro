@@ -1,4 +1,5 @@
-{#- A dark card with the marathon's hours as a run around the clock.
+{#- A card with the marathon's hours as a run around the clock, under its
+    artwork or a dial in its color.
     `c`, `m`, `size`, `tag` (_macros.html). -#}
 {% from "marathons/_macros.html" import state_badge, card_name, card_now, card_rows with context %}{% from "marathons/_dial.html" import run_dial %}
 <article class="mx-card mx-card--dial{% if size %} mx-card--{{ size }}{% endif %}{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
@@ -9,5 +10,5 @@
     {{ card_now(c) }}
     {{ card_rows(c) }}
   </div>
-  {% if m.artwork_filename %}<div class="mx-card-art"><img src="{{ mx_art(m.artwork_filename, 720) }}" alt="" loading="lazy"></div>{% endif %}
+  <div class="mx-card-art{% if not m.artwork_filename %} mx-card-art--dial{% endif %}">{% if m.artwork_filename %}<img src="{{ mx_art(m.artwork_filename, 720) }}" alt="" loading="lazy">{% else %}<b aria-hidden="true" style="--n: {{ [c.code|length, 2]|max }}">{{ c.code or '24' }}</b>{% endif %}</div>
 </article>

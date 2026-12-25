@@ -8,9 +8,11 @@
   --mx-sunk: color-mix(in oklab, var(--mx-brand) 11%, #f0f5f4);
   --mx-line: color-mix(in oklab, var(--mx-brand) 18%, #e2e9e8);
   --mx-top: var(--night);
+  --close: var(--night);
   --mx-top-ink: #eef6f5;
   --mx-r: 16px; --mx-r-s: 8px; --mx-r-btn: 6px; --mx-r-tag: 5px;
-  --mx-lift: 0 0 0 1px var(--mx-line);
+  --mx-lift: 0 1px 2px rgb(6 34 36 / 5%), 0 10px 26px -12px rgb(6 34 36 / 20%);
+  --mx-lift-up: 0 2px 4px rgb(6 34 36 / 5%), 0 30px 58px -16px rgb(6 34 36 / 34%);
   --mx-after: 64px;
   --mx-head-weight: 600; --mx-head-track: -.045em;
   --mx-tail: 0px;
@@ -18,11 +20,14 @@
 html[data-theme="dark"] {
   --mx-bg: var(--night);
   --mx-after: 28px;
+  --close: var(--mx-surface);
   --mx-surface: color-mix(in oklab, var(--mx-brand) 62%, #050c0e);
   --mx-sunk: color-mix(in oklab, var(--mx-brand) 82%, #0a1416);
   --mx-ink: #eef6f5; --mx-soft: #9fb5b4;
   --mx-line: color-mix(in oklab, var(--mx-brand) 74%, #46605f);
   --mx-link: color-mix(in oklab, var(--mx-accent) 86%, #fff);
+  --mx-lift: 0 1px 2px rgb(0 0 0 / 22%), 0 12px 28px -12px rgb(0 0 0 / 55%);
+  --mx-lift-up: 0 2px 5px rgb(0 0 0 / 26%), 0 32px 60px -14px rgb(0 0 0 / 85%);
 }
 .mx-btn--brand { background: var(--mx-accent); color: var(--mx-on-accent); }
 .mx-nav a:hover, .mx-nav a[aria-current] { background: none; color: color-mix(in oklab, currentcolor 20%, var(--mx-accent)); }
@@ -58,11 +63,13 @@ html[data-theme="dark"] {
 .mx-top .mx-wrap { position: relative; z-index: 1; }
 .mx-event-art { transform: none; }
 .mx-event-art img, .mx-group-logo { border-radius: var(--mx-r); }
-.mx-event-code { position: relative; display: grid; place-items: center; width: clamp(190px, 26vw, 330px); aspect-ratio: 1; font-size: clamp(2.8rem, 6vw, 5.2rem); line-height: 1; opacity: 1; transform: none; }
-.mx-event-code::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(from 4deg, color-mix(in oklab, var(--c) 84%, #fff) 0 7deg, transparent 7deg 15deg); mask: radial-gradient(closest-side, transparent 82%, #000 83%); }
+.mx-event-code, .mx-crest { position: relative; display: grid; place-items: center; width: clamp(190px, 26vw, 330px); aspect-ratio: 1; }
+.mx-event-code { font-size: clamp(2.8rem, 6vw, 5.2rem); line-height: 1; letter-spacing: -.05em; opacity: 1; transform: none; }
+.mx-crest .mx-group-logo { width: 72%; height: 72%; border-radius: 50%; box-shadow: none; }
+.mx-event-code::before, .mx-crest::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(from 4deg, color-mix(in oklab, var(--c) 84%, #fff) 0 7deg, transparent 7deg 15deg); mask: radial-gradient(closest-side, transparent 82%, #000 83%); }
 .mx-event-top + .mx-wrap > .mx-more:first-child > h2 { color: inherit; }
 .mx-event-tags .mx-tag:first-child { background: var(--c); color: var(--ci); }
-.mx-panel--color { background: var(--mx-surface); color: var(--mx-ink); box-shadow: inset 0 3px 0 var(--c), var(--mx-lift); }
+.mx-panel--color { background: var(--mx-surface); color: var(--mx-ink); }
 
 /* ———— On now: a line through the hours ———— */
 .mx-nowline { display: block; overflow: visible; padding: 0; }
@@ -79,9 +86,14 @@ html[data-theme="dark"] {
 .mx-bento .mx-card:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
 @media (min-width: 1000px) { .mx-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1720px) { .mx-bento:where(.is-5) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.mx-card, .mx-card--wide { display: grid; grid-template-columns: 148px minmax(0, 1fr); align-items: center; align-content: start; min-height: 0; background: var(--mx-surface); color: var(--mx-ink); box-shadow: var(--mx-lift); }
-.mx-card:hover { transform: none; box-shadow: 0 0 0 2px color-mix(in oklab, var(--c) 80%, #fff); }
+.mx-card, .mx-card--wide { display: grid; grid-template-columns: 148px minmax(0, 1fr); align-items: center; align-content: start; min-height: 0; background: var(--mx-surface); color: var(--mx-ink); box-shadow: var(--mx-lift); transition: box-shadow .6s var(--mx-ease); }
+.mx-card:hover { transform: none; box-shadow: var(--mx-lift-up); }
 .mx-card-art { grid-column: 1 / -1; order: -1; align-self: start; aspect-ratio: 5 / 2 !important; margin: 0 !important; border-radius: 0; }
+/* No artwork: a dial in the marathon's color, its fellowship type inside. */
+.mx-card-art--dial { position: relative; display: grid; place-items: center; container-type: size; background: radial-gradient(90% 130% at 50% 118%, color-mix(in oklab, var(--c) 78%, #fff), transparent 72%), color-mix(in oklab, var(--c) 82%, var(--night)); color: #fff; }
+.mx-card-art--dial::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(150cqh, 74cqw); aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(from 4deg, rgb(255 255 255 / 26%) 0 7deg, transparent 7deg 15deg); mask: radial-gradient(closest-side, transparent 80%, #000 81%); translate: -50% -50%; transition: rotate 1.4s var(--mx-ease); }
+.mx-card:hover .mx-card-art--dial::before { rotate: 30deg; }
+.mx-card-art--dial b { position: relative; font: var(--mx-head-weight) min(46cqh, calc(76cqw / var(--n)))/1 var(--mx-head-font); letter-spacing: -.045em; white-space: nowrap; }
 @media (min-width: 900px) {
   .mx-bento .mx-card:first-child:nth-last-child(odd):has(.mx-card-art) { grid-template-columns: 148px minmax(0, 1fr) 46%; }
   .mx-bento .mx-card:first-child:nth-last-child(odd) .mx-card-art { grid-column: 3; order: 0; align-self: stretch; aspect-ratio: auto !important; min-height: 340px; max-height: 440px; }
@@ -113,9 +125,20 @@ html:not([data-theme="dark"]) .mx-run-on { stroke: var(--c); }
 .mx-steps li:nth-child(2)::before { background: radial-gradient(closest-side, var(--mx-bg) 78%, transparent 80%), conic-gradient(var(--mx-accent) 240deg, var(--mx-line) 0); }
 .mx-steps li:nth-child(n + 3)::before { background: radial-gradient(closest-side, var(--mx-bg) 78%, transparent 80%), conic-gradient(var(--mx-accent) 360deg, var(--mx-line) 0); }
 .mx-faq { max-width: none; }
-.mx-cta { background-color: var(--mx-top); color: var(--mx-top-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentcolor 20%, transparent); }
+.mx-cta { background-color: var(--close); color: var(--mx-top-ink); }
 .mx-cta .mx-mark { right: -60px; bottom: -120px; opacity: .55; }
+/* The steps right before the last word share its card. */
+.fe-pp-section:has(> .mx-stepsec):has(+ .fe-pp-section > .mx-ctasec) + .fe-pp-section { margin-top: 0; }
+:where(.fe-pp-section:has(> .mx-stepsec):has(+ .fe-pp-section > .mx-ctasec)) .mx-stepsec {
+  --in: clamp(26px, 5vw, 76px); --side: max(var(--mx-gutter), (100% - var(--mx-wide, var(--mx-page))) / 2);
+  --mx-bg: var(--close); --mx-ink: var(--mx-top-ink); --mx-line: color-mix(in srgb, var(--mx-top-ink) 20%, var(--close)); --mx-soft: color-mix(in srgb, var(--mx-top-ink) 72%, var(--close));
+  isolation: isolate; padding: var(--in) calc(var(--side) + var(--in)) clamp(34px, 3.4vw, 60px); color: var(--mx-top-ink);
+}
+:where(.fe-pp-section:has(> .mx-stepsec):has(+ .fe-pp-section > .mx-ctasec)) .mx-stepsec::before { content: ""; position: absolute; inset: 0 var(--side) -1px; z-index: -1; border-radius: var(--mx-r) var(--mx-r) 0 0; background: var(--close); }
+:where(.fe-pp-section:has(> .mx-stepsec):has(+ .fe-pp-section > .mx-ctasec) + .fe-pp-section) .mx-cta { --in: clamp(26px, 5vw, 76px); padding: clamp(34px, 3.4vw, 60px) var(--in) var(--in); border-radius: 0 0 var(--mx-r) var(--mx-r); }
+:where(.fe-pp-section:has(> .mx-stepsec):has(+ .fe-pp-section > .mx-ctasec) + .fe-pp-section) .mx-cta::before { content: ""; position: absolute; inset: 0 var(--in) auto; height: 1px; background: color-mix(in srgb, currentcolor 18%, transparent); }
 @media (max-width: 760px) {
+  .mx-crest { order: -1; width: 124px; }
   .mx-event-code, .mx-ctasec .mx-mark { display: none; }
   .mx-nowcard > span { grid-template-columns: minmax(0, 1fr); }
   .mx-dial-box .mx-hero-in { width: 57%; }

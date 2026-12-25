@@ -44,15 +44,14 @@ function plusDays(day, n) {
 }
 
 // ———— Artwork ————
-const drop = $("[data-drop]");
-if (drop) {
+all("[data-drop]").forEach(drop => {
   const input = $("input[type=file]", drop);
   const send = () => { if (input.files.length) { $("[data-says]", drop).textContent = "Uploading"; drop.submit(); } };
   input.addEventListener("change", send);
   for (const type of ["dragenter", "dragover"]) drop.addEventListener(type, e => { e.preventDefault(); drop.classList.add("is-over"); });
   for (const type of ["dragleave", "drop"]) drop.addEventListener(type, () => drop.classList.remove("is-over"));
   drop.addEventListener("drop", e => { e.preventDefault(); input.files = e.dataTransfer.files; send(); });
-}
+});
 const color = $("[data-color]");
 color?.addEventListener("input", () => {
   $("[data-own-color]").checked = true;

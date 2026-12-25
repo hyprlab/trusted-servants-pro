@@ -1,5 +1,5 @@
 {% extends "marathons/base.html" %}
-{% from "marathons/_macros.html" import marathon_card, marathon_row, copy, empty with context %}
+{% from "marathons/_macros.html" import marathon_card, marathon_row, copy, empty, crest with context %}
 {% block title %}{{ group.group_name }} · {{ mx.name }}{% endblock %}
 {% block content %}
 {% set color = group.program.color if group.program else mx.brand %}
@@ -12,7 +12,7 @@
     <div class="mx-event-actions">{{ copy(mx_base_url ~ request.path, 'Copy link', 'mx-btn mx-btn--solid') }}
       {% if group.website %}<a class="mx-btn mx-btn--glass" href="{{ group.website|safe_url }}" target="_blank" rel="noopener">{{ icon('globe') }}Website</a>{% endif %}</div>
   </div>
-  {% if group.logo_filename %}<img class="mx-group-logo" src="{{ mx_art(group.logo_filename, 400) }}" alt="">{% else %}<span class="mx-event-code" aria-hidden="true">{{ group.program.code if group.program else '24' }}</span>{% endif %}
+  {{ crest(group, group.program.code if group.program else '') }}
 </div></section>
 <div class="mx-wrap">
   <section class="mx-more"><h2>Coming up</h2>

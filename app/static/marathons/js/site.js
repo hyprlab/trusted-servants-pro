@@ -2,6 +2,7 @@
    change the results in place, the calendar's guide and the schedule. Every
    page also works without it. */
 import { $, all, say } from "./dom.js";
+import { startSegments } from "./segments.js";
 
 // ———— Header ————
 const header = $("[data-mx-header]");
@@ -53,7 +54,11 @@ document.addEventListener("click", e => {
   if (share) navigator.share({ title: share.dataset.title, url: share.dataset.mxShare }).catch(() => {});
   all("details.mx-menu[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; });
 });
-if (navigator.share) all("[data-mx-share]").forEach(b => { b.hidden = false; });
+function offerShare(root) {
+  if (navigator.share) all("[data-mx-share]", root).forEach(b => { b.hidden = false; });
+}
+offerShare(document);
+startSegments(document);
 
 // ———— Time zone ————
 function fillZones(select) {
@@ -74,6 +79,25 @@ document.addEventListener("change", e => {
 
 // ———— Filters: the results change without leaving the page ————
 let asked = 0;
+let shown = location.pathname + location.search;
+/** Put the new results in, and keep what the visitor was doing. */
+function renew(area, fresh) {
+  const at = document.activeElement;
+  const typing = at?.name === "q" ? at.value : null;
+  const control = at?.closest(".mx-seg")?.getAttribute("aria-label");
+  const chips = $(".mx-chips", area)?.scrollLeft || 0;
+  area.replaceChildren(...fresh.childNodes);
+  area.classList.remove("is-loading");
+  const row = $(".mx-chips", area);
+  if (row) row.scrollLeft = chips;
+  if (typing !== null) { const q = $("[name=q]", area); q.focus(); q.value = typing; }
+  if (control) $(`.mx-seg[aria-label="${control}"] :is(input:checked, [aria-current])`, area)?.focus({ preventScroll: true });
+  startSegments(area);
+  startGuide(area);
+  offerShare(area);
+  countdown();
+  dispatchEvent(new Event("mx:swap"));
+}
 async function swap(url, push) {
   const area = $("[data-mx-swap]");
   const mine = ++asked;
@@ -83,15 +107,9 @@ async function swap(url, push) {
     if (mine !== asked) return;
     const fresh = $("[data-mx-swap]", new DOMParser().parseFromString(page, "text/html"));
     if (!fresh) throw new Error("no results in the answer");
-    const typing = document.activeElement?.name === "q" ? document.activeElement.value : null;
-    const chips = $(".mx-chips", area)?.scrollLeft || 0;
-    area.replaceChildren(...fresh.childNodes);
-    area.classList.remove("is-loading");
     if (push) history.pushState({ mx: 1 }, "", url);
-    const row = $(".mx-chips", area);
-    if (row) row.scrollLeft = chips;
-    if (typing !== null) { const q = $("[name=q]", area); q.focus(); q.value = typing; }
-    startGuide(area);
+    shown = location.pathname + location.search;
+    renew(area, fresh);
   } catch {
     location.assign(url);
   }
@@ -113,11 +131,12 @@ if ($("[data-mx-swap]")) {
   });
   document.addEventListener("click", e => {
     const a = e.target.closest("[data-mx-swap] a[href]");
-    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.pathname !== location.pathname) return;
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.pathname !== location.pathname || a.getAttribute("href").startsWith("#")) return;
     e.preventDefault();
     swap(a.href, true);
   });
-  addEventListener("popstate", () => swap(location.href, false));
+  // Following a link to one meeting is a "popstate" too, on the same page.
+  addEventListener("popstate", () => { if (location.pathname + location.search !== shown) swap(location.href, false); });
 }
 
 // ———— The day guide opens at the present, or at its first meeting ————

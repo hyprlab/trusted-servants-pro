@@ -16,7 +16,7 @@
 .mx-event-art:hover { transform: none; }
 .mx-event-art img { display: block; max-height: 540px; border-radius: var(--mx-r); box-shadow: 0 40px 60px -34px rgb(0 0 0 / 65%); }
 .mx-event-code { font: var(--mx-head-weight) clamp(8rem, 21vw, 17rem)/.8 var(--mx-head-font); letter-spacing: -.08em; opacity: .15; transform: rotate(-8deg); }
-.mx-group-logo { width: 190px; height: 190px; border-radius: var(--mx-r); object-fit: cover; box-shadow: 0 34px 50px -30px rgb(0 0 0 / 60%); }
+.mx-group-logo { width: 190px; height: 190px; border-radius: var(--mx-r); object-fit: contain; background: #fff; box-shadow: 0 34px 50px -30px rgb(0 0 0 / 60%); }
 .mx-event-top + .mx-wrap > .mx-more:first-child { margin-top: 0; }
 .mx-event-top + .mx-wrap > .mx-more:first-child > h2 { color: var(--ci); }
 .mx-menu { position: relative; }
@@ -70,12 +70,16 @@
 .mx-sched-tools .mx-search { flex: 1 1 220px; }
 .mx-sched-clock { display: inline-flex; align-items: center; gap: 7px; color: var(--mx-soft); font-size: .93rem; }
 .mx-days { display: flex; gap: 8px; margin: 20px -28px 0; padding: 2px 28px; overflow-x: auto; scrollbar-width: none; }
-.mx-days button { flex: 1 0 112px; max-width: 190px; display: grid; gap: 1px; padding: 11px 14px 12px; border: 0; border-radius: var(--mx-r-s); background: var(--mx-sunk); color: var(--mx-ink); text-align: left; cursor: pointer; transition: background .2s, color .2s; }
+.mx-days button { flex: 1 0 112px; max-width: 190px; display: grid; gap: 1px; padding: 11px 14px 12px; border: 0; border-radius: var(--mx-r-s); background: var(--mx-sunk); color: var(--mx-ink); text-align: left; cursor: pointer; transition: color .35s; }
 .mx-days b { font: 750 1.2rem/1.2 var(--mx-body-font); }
 .mx-days span, .mx-days small { font-size: .88rem; }
 .mx-days small { color: var(--mx-soft); }
-.mx-days .is-past { opacity: .72; }
-.mx-days [aria-selected="true"] { background: var(--c); color: var(--ci); opacity: 1; }
+.mx-days .is-past > * { opacity: .72; }
+.mx-days [aria-selected="true"] { background: var(--c); color: var(--ci); }
+.mx-days [aria-selected="true"] > * { opacity: 1; }
+.mx-days.has-thumb [aria-selected="true"] { background: var(--mx-sunk); }
+.mx-days .mx-thumb { z-index: 0; border-radius: var(--mx-r-s); background: var(--c); }
+.mx-days button > * { position: relative; z-index: 1; }
 .mx-days [aria-selected="true"] small { color: inherit; }
 .mx-has-js .mx-daypanel[data-shut] { display: none; }
 .mx-strip { position: relative; display: flex; justify-content: space-between; margin: 22px 0 4px; padding-top: 34px; color: var(--mx-soft); font-size: .8rem; }
@@ -102,8 +106,11 @@
 .mx-mt:hover .mx-mt-tools, .mx-mt-tools:focus-within { opacity: 1; }
 .mx-mt-tools .mx-icon-btn { width: 36px; height: 36px; color: var(--mx-soft); }
 .mx-mt.is-past { opacity: .7; }
-.mx-mt.is-now { background: color-mix(in oklab, var(--c) 14%, var(--mx-surface)); box-shadow: inset 4px 0 0 var(--mx-live); }
+.mx-mt.is-now { background: color-mix(in oklab, var(--c) 14%, var(--mx-surface)); }
+.mx-mt.is-now h4 .mx-badge { background: #fff; }
 .mx-mt:target { background: color-mix(in srgb, var(--mx-accent) 30%, var(--mx-surface)); opacity: 1; }
+/* No line along the edge of a filled row. */
+.mx-mt:is(.is-now, :target)::before, .mx-mt:is(.is-now, :target) + .mx-mt::before { display: none; }
 
 /* Room for two columns: each part of the day reads down the first, then the
    second. */

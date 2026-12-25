@@ -15,7 +15,7 @@ New features:
 - search, filters and a day, week and month calendar for marathons
 - a page with its own short address for each marathon, with the full schedule
 - fellowship accounts: sign up, get approved once, then post and update marathons without an admin
-- artwork uploads for marathons
+- artwork and group logo uploads for marathons
 - adding and editing any marathon in TS Pro admin, for groups with or without an account
 - ten themes for the Marathon website, each with a moving hero that follows the mouse
 - pages that use the full width of the window on the Marathon website

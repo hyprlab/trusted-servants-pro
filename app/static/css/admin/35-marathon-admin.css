@@ -31,6 +31,7 @@
 .mxa-editor :is(input, select, textarea) { font: inherit; }
 .mxa-editor :is(.ac-help, .ac-problem, .ac-field > label, .ac-field > legend, .ac-label, .ac-choice small) { font-size: var(--fs-sm); }
 .mxa-editor .ac-panel { margin: 0; border: 1px solid var(--border); }
+.mxa-editor .ac-stack { display: grid; gap: var(--stack-gap); }
 .mxa-editor :is(.ac-head, .ac-tabs) { margin: 0; }
 .mxa-editor :is(h2, .ac-start b) { margin: 0; font-size: var(--fs-lg); }
 .mxa-editor :is(p, ul) { margin: 0; }
@@ -86,7 +87,7 @@
 .theme-thumb-evergreen .tt-cards span { height: 12px; border: 0; border-top: 1px solid #a9b8ac; border-radius: 0; background: none; }
 .theme-thumb-night-shift { background: #071d1f; }
 .theme-thumb-night-shift .tt-hero::before { content: ""; position: absolute; top: 50%; left: 50%; width: 92px; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(#ff9377 0 7deg, transparent 7deg 15deg); mask: radial-gradient(closest-side, transparent 84%, #000 85%); transform: translate(-50%, -44%); }
-.theme-thumb-night-shift .tt-title { color: #eef6f5; font: 600 11px/1.05 'Space Grotesk', sans-serif; }
+.theme-thumb-night-shift .tt-title { color: #eef6f5; font: 600 11px/1.05 Inter, sans-serif; }
 .theme-thumb-night-shift .tt-btn { background: #ff9377; }
 .theme-thumb-night-shift .tt-cards { visibility: hidden; }
 :is(.theme-thumb-noticeboard, .theme-thumb-accordion, .theme-thumb-lights-on) :is(.tt-logo, .tt-copy, .tt-nav span) { background: #1e1b19; }

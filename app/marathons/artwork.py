@@ -16,6 +16,7 @@ from . import settings
 MAX_BYTES = 20 * 1024 * 1024
 MAX_PIXELS = 60_000_000
 MAX_SIDE = 2400
+LOGO_SIDE = 800
 KINDS = {"JPEG", "PNG", "WEBP", "GIF"}
 PREFIX = "marathon-"
 

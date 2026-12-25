@@ -2,11 +2,7 @@
    them, and links that open at one meeting. */
 import { $, all } from "./dom.js";
 
-const box = $("[data-mx-schedule]");
-const tabs = all("[role=tab]", box);
-const panels = all(".mx-daypanel", box);
-const find = $("[data-mx-find]", box);
-const kind = $("[data-mx-kind]", box);
+let box, tabs, panels, find, kind;
 const tabOf = el => tabs.find(t => t.getAttribute("aria-controls") === el.closest(".mx-daypanel")?.id);
 
 function show(tab, focus) {
@@ -56,16 +52,36 @@ function filter() {
   if (next) show(next);
 }
 
-box.addEventListener("click", e => {
-  const tab = e.target.closest("[role=tab]");
+function start() {
+  box = $("[data-mx-schedule]");
+  tabs = all("[role=tab]", box);
+  panels = all(".mx-daypanel", box);
+  find = $("[data-mx-find]", box);
+  kind = $("[data-mx-kind]", box);
+  box.addEventListener("click", e => {
+    const tab = e.target.closest("[role=tab]");
+    if (tab) show(tab);
+  });
+  box.addEventListener("keydown", e => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step || !e.target.matches("[role=tab]")) return;
+    show(tabs[(tabs.indexOf(e.target) + step + tabs.length) % tabs.length], true);
+  });
+  find?.addEventListener("input", filter);
+  kind?.addEventListener("change", filter);
+}
+
+// The other clock brings a new schedule: same day, same search.
+addEventListener("mx:swap", () => {
+  const day = tabs.find(t => t.getAttribute("aria-selected") === "true")?.id;
+  const [words, wanted] = [find?.value, kind?.value];
+  start();
+  const tab = tabs.find(t => t.id === day);
   if (tab) show(tab);
+  if (words) find.value = words;
+  if (wanted) kind.value = wanted;
+  if (words || wanted) filter();
 });
-box.addEventListener("keydown", e => {
-  const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-  if (!step || !e.target.matches("[role=tab]")) return;
-  show(tabs[(tabs.indexOf(e.target) + step + tabs.length) % tabs.length], true);
-});
-find?.addEventListener("input", filter);
-kind?.addEventListener("change", filter);
 addEventListener("hashchange", openTarget);
+start();
 openTarget();

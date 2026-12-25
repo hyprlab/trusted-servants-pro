@@ -205,22 +205,34 @@ def read_schedule(desk, marathon_id):
 # ———— Artwork ————
 
 
-def upload_artwork(desk, marathon_id):
-    marathon, upload = desk.find(marathon_id), request.files.get("artwork")
-    old = marathon.artwork_filename
+def _change_picture(holder, field, max_side):
+    """Store or remove the picture a form sent, in ``holder.field``."""
+    upload, old = request.files.get("picture"), getattr(holder, field)
     if request.form.get("remove") == "1":
-        marathon.artwork_filename = None
+        setattr(holder, field, None)
     elif upload and upload.filename:
         try:
-            marathon.artwork_filename = artwork.store(upload)
+            setattr(holder, field, artwork.store(upload, max_side))
         except artwork.ArtworkError as e:
             flash(str(e), "danger")
-            return _to_tab(desk, marathon, "artwork")
+            return
     else:
         flash("Choose a picture first.", "danger")
-        return _to_tab(desk, marathon, "artwork")
+        return
     db.session.commit()
     artwork.discard(old)
+
+
+def upload_artwork(desk, marathon_id):
+    marathon = desk.find(marathon_id)
+    _change_picture(marathon, "artwork_filename", artwork.MAX_SIDE)
+    return _to_tab(desk, marathon, "artwork")
+
+
+def upload_logo(desk, marathon_id):
+    """The group's logo, the same one as in its profile."""
+    marathon = desk.find(marathon_id)
+    _change_picture(marathon.account, "logo_filename", artwork.LOGO_SIDE)
     return _to_tab(desk, marathon, "artwork")
 
 
@@ -282,6 +294,7 @@ ROUTES = [
     (fill_schedule, f"{_ONE}/schedule/fill", ["POST"], None),
     (read_schedule, f"{_ONE}/schedule/read", ["POST"], None),
     (upload_artwork, f"{_ONE}/artwork/upload", ["POST"], None),
+    (upload_logo, f"{_ONE}/artwork/logo", ["POST"], None),
     (marathon_status, f"{_ONE}/status", ["POST"], None),
     (copy_marathon, f"{_ONE}/copy", ["POST"], None),
     (delete_marathon, f"{_ONE}/delete", ["POST"], None),
