@@ -2,6 +2,7 @@
    change the results in place, the calendar's guide and the schedule. Every
    page also works without it. */
 import { $, all, say } from "./dom.js";
+import { morph } from "./morph.js";
 import { startSegments } from "./segments.js";
 
 // ———— Header ————
@@ -80,17 +81,17 @@ document.addEventListener("change", e => {
 // ———— Filters: the results change without leaving the page ————
 let asked = 0;
 let shown = location.pathname + location.search;
-/** Put the new results in, and keep what the visitor was doing. */
+const LESS = matchMedia("(prefers-reduced-motion: reduce)");
+/** Put the new results in. The filter bar stays, and moves to its new state. */
 function renew(area, fresh) {
-  const at = document.activeElement;
-  const typing = at?.name === "q" ? at.value : null;
-  const control = at?.closest(".mx-seg")?.getAttribute("aria-label");
-  const chips = $(".mx-chips", area)?.scrollLeft || 0;
-  area.replaceChildren(...fresh.childNodes);
+  const control = document.activeElement?.closest(".mx-seg")?.getAttribute("aria-label");
+  const [bar, next] = [area, fresh].map(el => $(":scope > [data-mx-filters]", el));
+  if (bar && next) { morph(bar, next); next.remove(); }
+  all(":scope > *", area).forEach(el => { if (el !== bar) el.remove(); });
+  const results = [...fresh.children];
+  area.append(...results);
   area.classList.remove("is-loading");
-  const row = $(".mx-chips", area);
-  if (row) row.scrollLeft = chips;
-  if (typing !== null) { const q = $("[name=q]", area); q.focus(); q.value = typing; }
+  if (bar && !LESS.matches) results.forEach(el => el.animate({ opacity: [.35, 1] }, { duration: 380, easing: "ease-out" }));
   if (control) $(`.mx-seg[aria-label="${control}"] :is(input:checked, [aria-current])`, area)?.focus({ preventScroll: true });
   startSegments(area);
   startGuide(area);
@@ -98,7 +99,8 @@ function renew(area, fresh) {
   countdown();
   dispatchEvent(new Event("mx:swap"));
 }
-async function swap(url, push) {
+/** `how` the address changes: "push", "replace", or "" when it already has. */
+async function swap(url, how) {
   const area = $("[data-mx-swap]");
   const mine = ++asked;
   area.classList.add("is-loading");
@@ -107,7 +109,7 @@ async function swap(url, push) {
     if (mine !== asked) return;
     const fresh = $("[data-mx-swap]", new DOMParser().parseFromString(page, "text/html"));
     if (!fresh) throw new Error("no results in the answer");
-    if (push) history.pushState({ mx: 1 }, "", url);
+    if (how) history[`${how}State`]({ mx: 1 }, "", url);
     shown = location.pathname + location.search;
     renew(area, fresh);
   } catch {
@@ -116,27 +118,59 @@ async function swap(url, push) {
 }
 function formUrl(form) {
   const data = new URLSearchParams();
-  new FormData(form).forEach((v, k) => { if (String(v).trim()) data.append(k, v); });
+  const dated = form.elements.when?.value === "dates";
+  new FormData(form).forEach((v, k) => {
+    const idle = (k === "when" && v === "upcoming") || (!dated && ["from", "to"].includes(k));
+    if (String(v).trim() && !idle) data.append(k, v);
+  });
   return form.getAttribute("action") + (data.size ? "?" + data : "");
 }
+
+function openFilters(form, open) {
+  form.classList.toggle("is-open", open);
+  $("[data-mx-more]", form).setAttribute("aria-expanded", String(open));
+}
+document.addEventListener("click", e => {
+  const button = e.target.closest("[data-mx-more]");
+  if (button) openFilters(button.form, !button.form.classList.contains("is-open"));
+});
+document.addEventListener("keydown", e => {
+  const form = e.key === "Escape" && e.target.closest?.("[data-mx-filters].is-open");
+  if (!form || e.target.closest("select, [name=q]")) return; // theirs to handle
+  openFilters(form, false);
+  $("[data-mx-more]", form).focus();
+});
+let typing;
+/** Show what the form asks for: here, or on the page that has the results. */
+function ask(form, how) {
+  clearTimeout(typing);
+  if ($("[data-mx-swap]")) swap(formUrl(form), how);
+  else location.assign(formUrl(form));
+}
+document.addEventListener("submit", e => {
+  if (!e.target.matches("[data-mx-filters]")) return;
+  e.preventDefault();
+  ask(e.target, "push");
+});
+document.addEventListener("change", e => {
+  const form = e.target.closest("[data-mx-filters]");
+  if (form && e.target.name !== "q") ask(form, "push");
+});
 if ($("[data-mx-swap]")) {
-  document.addEventListener("submit", e => {
-    if (!e.target.matches("[data-mx-filters]")) return;
-    e.preventDefault();
-    swap(formUrl(e.target), true);
-  });
-  document.addEventListener("change", e => {
-    const form = e.target.closest("[data-mx-filters]");
-    if (form && e.target.name !== "q") swap(formUrl(form), true);
+  document.addEventListener("input", e => {
+    const form = e.target.name === "q" && e.target.closest("[data-mx-filters]");
+    if (!form) return;
+    clearTimeout(typing);
+    typing = setTimeout(ask, 320, form, "replace");
   });
   document.addEventListener("click", e => {
     const a = e.target.closest("[data-mx-swap] a[href]");
     if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.pathname !== location.pathname || a.getAttribute("href").startsWith("#")) return;
     e.preventDefault();
-    swap(a.href, true);
+    swap(a.href, "push");
   });
   // Following a link to one meeting is a "popstate" too, on the same page.
-  addEventListener("popstate", () => { if (location.pathname + location.search !== shown) swap(location.href, false); });
+  addEventListener("popstate", () => { if (location.pathname + location.search !== shown) swap(location.href, ""); });
 }
 
 // ———— The day guide opens at the present, or at its first meeting ————

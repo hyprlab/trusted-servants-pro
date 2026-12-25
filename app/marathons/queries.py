@@ -20,6 +20,7 @@ WHEN = [
     ("week", "Next 7 days"),
     ("month", "Next 30 days"),
     ("past", "Past"),
+    ("dates", "Choose dates"),
 ]
 FORMATS = ("online", "in_person")
 
@@ -56,7 +57,41 @@ class Filters:
     def count(self):
         """How many filters are on, the search aside."""
         dates = 1 if (self.start or self.end) else 0
-        return len([p for p in self.params if p[0] not in ("q", "from", "to")]) + dates
+        return (
+            len([p for p in self.params if p[0] not in ("q", "from", "to") and p != ("when", "dates")])
+            + dates
+        )
+
+    def applied(self, programs, dated=True):
+        """The filters chosen beside the search and the format, each with the
+        query that takes it off: ``[{key, label, url}]``."""
+        codes = {p.slug: p.code for p in programs}
+        out = [(f"type-{t}", codes.get(t, t), {"type": t}) for t in self.types]
+        if dated and self.dates_label:
+            out.append(("when", self.dates_label, {"when": "upcoming", "start": None, "end": None}))
+        out.append(("occasion", OCCASION_NAMES.get(self.occasion), {"occasion": ""}))
+        out += [(name, getattr(self, name), {name: ""}) for name in ("region", "language")]
+        if self.group:
+            account = MarathonAccount.query.filter_by(slug=self.group).first()
+            out.append(("group", account.group_name if account else self.group, {"group": ""}))
+        return [
+            {"key": key, "label": label, "url": self.query(**without)} for key, label, without in out if label
+        ]
+
+    @property
+    def dates_label(self):
+        """The days asked for, or "" for everything upcoming."""
+        first, last = (d.strftime("%b %-d, %Y") if d else "" for d in (self.start, self.end))
+        if first and last:
+            return first if first == last else f"{first} to {last}"
+        if first or last:
+            return f"From {first}" if first else f"Until {last}"
+        return "" if self.when in ("upcoming", "dates") else dict(WHEN)[self.when]
+
+    @property
+    def cleared(self):
+        """The query with every filter off and the search kept."""
+        return Filters(q=self.q, extra=self.extra).query()
 
     def query(self, **changes):
         """The query string with some filters changed (``type`` toggles)."""
@@ -80,13 +115,18 @@ def from_args(args, extra=None):
     when = args.get("when", "")
     fmt = args.get("format", "")
     occasion = args.get("occasion", "")
+    start, end = parse_date(args.get("from")), parse_date(args.get("to"))
+    if "when" in args and when != "dates":
+        start = end = None
+    elif start or end:
+        when = "dates"
     return Filters(
         q=" ".join(args.get("q", "").split())[:120],
         types=tuple(dict.fromkeys(t[:60] for t in args.getlist("type") if t))[:30],
         format=fmt if fmt in FORMATS else "",
         when=when if when in dict(WHEN) else "upcoming",
-        start=parse_date(args.get("from")),
-        end=parse_date(args.get("to")),
+        start=start,
+        end=end,
         occasion=occasion if occasion in OCCASION_NAMES else "",
         region=args.get("region", "").strip()[:160],
         language=args.get("language", "").strip()[:60],
