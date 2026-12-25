@@ -72,13 +72,14 @@
   .mx-row > p b { color: inherit; font-weight: inherit; }
   .mx-row > p b:not(:last-child)::after { content: ", "; }
 }
-/* On a phone the facts take the full width under the boxes and the name. */
+/* On a phone the artwork stands under the date, all the text beside them. */
 @media (max-width: 560px) {
-  .mx-rows { --box-w: 50px; --box-h: 47px; }
-  .mx-row-date, .mx-row-art { grid-row: 1; }
-  .mx-row-title { font-size: 1.1rem; }
-  .mx-row > p { grid-column: 1 / -1; padding-left: 0; }
-  .mx-row-main + p { margin-top: 9px; }
+  .mx-rows { --box-w: 58px; --box-h: 54px; }
+  .mx-row { grid-template: auto auto 1fr / var(--box-w) minmax(0, 1fr); align-items: start; gap: 0 10px; }
+  .mx-row-date, .mx-row-art { grid-area: 1 / 1 / span 3; }
+  .mx-row-art { margin-top: calc(var(--box-h) + 6px); }
+  .mx-row-main, .mx-row > p { grid-column: 2; }
+  .mx-row-main + p { margin-top: 5px; }
 }
 
 /* --mid and --many are how many columns leave the fullest last row (_types.html). */
