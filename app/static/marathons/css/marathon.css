@@ -62,9 +62,13 @@
 .mx-ring-ticks svg { stroke: currentcolor; animation: mx-ring-turn 60s linear infinite; }
 @keyframes mx-ring-turn { from { rotate: 0deg; } to { rotate: 360deg; } }
 /* 3.1416 is a 24th of the circle; the round ends reach .7 past the line. */
-.mx-ring-done { stroke: var(--mx-accent); stroke-linecap: round; stroke-dasharray: max(.01px, calc((var(--at) - 1.76) * 3.1416px)) 100px; stroke-dashoffset: -2.765px; transform: rotate(-90deg); transform-origin: 16px 16px; }
+.mx-ring-done { stroke: var(--done, var(--mx-accent)); stroke-linecap: round; stroke-dasharray: max(.01px, calc((var(--at) - 1.76) * 3.1416px)) 100px; stroke-dashoffset: -2.765px; transform: rotate(-90deg); transform-origin: 16px 16px; }
 /* A pale accent gets deep enough to tell from the ticks on a light card. */
-html:not([data-theme="dark"]) .mx-ring-done { stroke: oklch(from var(--mx-accent) min(l, .775) max(c, .14) h); }
+html:not([data-theme="dark"]) .mx-ring-done { stroke: var(--done, oklch(from var(--mx-accent) min(l, .775) max(c, .14) h)); }
+/* Not begun: only ticks, all the way around, at rest. */
+.mx-ring.is-early .mx-ring-done { display: none; }
+.mx-ring.is-early .mx-ring-ticks { mask: none; }
+.mx-ring.is-early svg { animation-play-state: paused; }
 .mx-live-left { display: none; position: absolute; right: clamp(18px, 5vw, 28px); top: 50%; width: var(--dial); justify-items: center; gap: 8px; font-size: 1rem; font-weight: 650; line-height: 1.2; translate: 0 -50%; }
 .mx-has-js .mx-live-left { display: grid; }
 .mx-live-left .mx-ring { width: 100%; height: auto; aspect-ratio: 1; }

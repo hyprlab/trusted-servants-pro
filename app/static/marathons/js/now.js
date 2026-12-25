@@ -16,29 +16,51 @@ function clockOf(seconds) {
   return h ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
 }
 
+/** The time a whole marathon has left, as times.py's `about`. */
+const about = minutes => (minutes < 90 ? `${minutes} min` : `${Math.round(minutes / 60)} hr`);
+const spanOf = ring => ring.dataset.mxRing.split("/").map(t => new Date(t).getTime());
+
 function turn(ring, now) {
   if (!ring.firstChild) {
     ring.innerHTML = FACE;
     ring.setAttribute("role", "img");
     void ring.offsetWidth; // drawn empty first, so that it fills up
   }
-  const [from, to] = ring.dataset.mxRing.split("/").map(t => new Date(t).getTime());
+  const [from, to] = spanOf(ring);
+  ring.classList.toggle("is-early", now < from);
+  const left = Math.max(0, Math.round((to - now) / 1000)), says = $("[data-mx-left]", ring.parentElement);
+  if (now < from) return;
   const gone = Math.max(0, Math.min(1, (now - from) / (to - from)));
   ring.style.setProperty("--at", Math.max(DOT, Math.floor(gone * RING + .001)));
-  const left = Math.max(0, Math.round((to - now) / 1000));
   const minutes = Math.ceil(left / 60);
-  ring.ariaLabel = `${minutes} minute${minutes === 1 ? "" : "s"} left`;
-  $("[data-mx-left]", ring.parentElement).textContent = `${clockOf(left)} left`;
+  if (says?.dataset.mxLeft === "about") says.textContent = about(minutes);
+  else {
+    ring.ariaLabel = `${minutes} minute${minutes === 1 ? "" : "s"} left`;
+    if (says) says.textContent = `${clockOf(left)} left`;
+  }
 }
 
 // ———— A meeting starts or ends ————
 const startOf = row => new Date($("time", row).dateTime).getTime();
 const endOf = row => new Date(row.dataset.ends).getTime();
 const isOld = (row, now) => (row.matches(".is-now") ? endOf(row) : startOf(row)) <= now;
+const isStale = (part, now) => {
+  const [from, to] = spanOf($("[data-mx-ring]", part));
+  return (part.matches(".is-now") ? to : from) <= now;
+};
+/** Whether the page still says what was true a little while ago. */
+function changed(now) {
+  return all(".mx-mt.is-now, .mx-mt.is-next").some(row => isOld(row, now)) || all(".mx-nowcard").some(part => isStale(part, now))
+    || all("[data-mx-ends]").some(el => new Date(el.dataset.mxEnds) <= now);
+}
 
 function renew(page) {
   const fresh = all("[data-mx-renew]", page);
-  all("[data-mx-renew]").forEach((el, i) => { if (fresh[i]) el.replaceWith(fresh[i]); });
+  all("[data-mx-renew]").forEach(el => {
+    const next = fresh.find(part => part.dataset.mxRenew === el.dataset.mxRenew);
+    if (next) el.replaceWith(next.cloneNode(true));
+    else (el.closest(".mx-livesec") ?? el).remove(); // nothing is on, and nothing soon
+  });
   all(".mx-mt").forEach(row => {
     const next = page.getElementById(row.id);
     if (!next || next.className === row.className) return;
@@ -62,7 +84,7 @@ function renew(page) {
 const LATE = 500 + Math.random() * 3500;
 let rest = 0;
 async function keepUp(now) {
-  if (now < rest || !all(".mx-mt.is-now, .mx-mt.is-next").some(row => isOld(row, now - LATE))) return;
+  if (now < rest || $(".hw-builder-canvas") || !changed(now - LATE)) return;
   rest = now + 10000; // the clock here may be ahead of the server's
   try {
     const answer = await fetch(location.href, { cache: "no-store" });
@@ -74,6 +96,10 @@ function tick() {
   if (document.hidden) return;
   const now = Date.now();
   all("[data-mx-ring]").forEach(ring => turn(ring, now));
+  all("[data-mx-ends]").forEach(el => {
+    const left = Math.round((new Date(el.dataset.mxEnds) - now) / 1000);
+    el.textContent = `${clockOf(Math.max(0, left))} left`;
+  });
   keepUp(now);
 }
 /** On the second, so that the time left never skips one. */

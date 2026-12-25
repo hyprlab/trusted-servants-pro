@@ -17,7 +17,7 @@
 <section class="mx-event-top">
   <div class="mx-wrap mx-event-head{% if m.artwork_filename %} has-art{% endif %}">
     <div>
-      <p class="mx-event-tags" data-mx-renew>{{ tags(c) }}</p>
+      <p class="mx-event-tags" data-mx-renew="tags">{{ tags(c) }}</p>
       <h1>{{ m.title }}</h1>
       <p class="mx-event-when">{{ c.dates }}<span>{{ c.hours }}, {{ clock_label }}</span></p>
       <p class="mx-event-who">Hosted by <a href="{{ url_for('marathons.fellowship_page', slug=m.account.slug) }}">{{ m.account.group_name }}</a></p>
@@ -41,7 +41,7 @@
   {% if c.canceled %}<p class="mx-note mx-note--warn"><b>This marathon is canceled.</b> {{ m.status_note or '' }}</p>
   {% elif m.status_note %}<p class="mx-note"><b>Update.</b> {{ m.status_note }}</p>{% endif %}
 
-  <div data-mx-renew>
+  <div data-mx-renew="live">
   {% if not c.canceled and (now_meeting or next_meeting) and not c.over %}
   <section class="mx-live" aria-label="Now and next">
     {% if now_meeting %}<div class="mx-live-now"><div class="mx-live-left">{{ dial(now_meeting) }}<span data-mx-left aria-hidden="true"></span></div><p><span class="mx-badge mx-badge--live"><i></i>On now</span> until {{ clock(now_meeting.ends_at) }}</p>

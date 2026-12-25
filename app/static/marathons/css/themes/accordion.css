@@ -67,11 +67,13 @@ html[data-theme="dark"] main :not(.mx-cta) > .mx-btn--accent { --mx-btn-hover: b
 .fe-pp-section:has(.mx-hero) + .fe-pp-section .mx-livesec { border-top: 0; }
 .mx-livesec { background-color: var(--mx-accent); color: var(--mx-on-accent); padding-bottom: 0; border-block: var(--rule); --mx-soft: color-mix(in oklab, var(--mx-on-accent) 78%, var(--mx-accent)); --mx-live: #a30f34; }
 .mx-nowline { display: block; margin-inline: calc(var(--mx-edge) * -1); padding: 0; overflow: visible; }
-.mx-nowcard { grid-template-columns: 150px minmax(0, 1fr); padding: 13px var(--mx-edge); border-top: var(--rule); background: none; box-shadow: none; color: inherit; transition: background var(--mx-hover), padding var(--slow); }
+.mx-nowcard { grid-template-columns: 150px minmax(0, 1fr) 124px; padding: 13px var(--mx-edge); border-top: var(--rule); background: none; box-shadow: none; color: inherit; transition: background var(--mx-hover), padding var(--slow); }
 .mx-nowcard > b { height: 44px; justify-self: start; }
-.mx-nowcard > span { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) 210px; align-items: center; gap: 2px 28px; }
-.mx-nowcard > span > strong { order: -1; }
-.mx-nowcard > span > :first-child { order: 2; justify-self: end; font-weight: 650; }
+.mx-nowcard { --done: currentcolor; }
+.mx-now-text { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) 210px; align-items: center; gap: 2px 28px; }
+.mx-now-text > strong { order: -1; margin: 0; }
+.mx-nowcard .mx-enter { grid-column: 3; justify-self: end; margin: 0; }
+.mx-now-time { order: 2; justify-self: end; font-weight: 650; }
 .mx-nowcard strong { overflow: hidden; font-size: clamp(1.5rem, 2.7vw, 3.4rem); line-height: 1.08; font-stretch: 66%; font-weight: 750; letter-spacing: -.005em; text-overflow: ellipsis; white-space: nowrap; transition: font-stretch var(--slow); }
 .mx-nowcard:hover { transform: none; padding-block: 24px; background: var(--c); color: var(--ci); --mx-soft: currentcolor; --mx-live: currentcolor; }
 .mx-nowcard:hover > b { background: var(--ci); color: var(--c); }
@@ -158,8 +160,9 @@ html[data-theme="dark"] main :not(.mx-cta) > .mx-btn--accent { --mx-btn-hover: b
 .mx-footer :is(p, nav a, nav a:hover) { color: inherit; opacity: .84; }
 @media (max-width: 1000px) {
   .mx-nowcard { grid-template-columns: 78px minmax(0, 1fr); }
-  .mx-nowcard > span { grid-template-columns: minmax(0, 1fr); }
-  .mx-nowcard > span > :first-child { justify-self: start; }
+  .mx-nowcard .mx-enter { grid-column: 2; justify-self: start; margin-top: 8px; }
+  .mx-now-text { grid-template-columns: minmax(0, 1fr); }
+  .mx-now-time { order: 0; justify-self: start; }
   .mx-nowcard strong { white-space: normal; }
 }
 @media (max-width: 760px) {

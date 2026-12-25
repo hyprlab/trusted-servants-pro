@@ -10,11 +10,3 @@
   {% if labels %}{% for x, y, text in [(0, -114, '12 AM'), (124, 5, '6 AM'), (0, 124, 'Noon'), (-124, 5, '6 PM')] %}<text aria-hidden="true" x="{{ x }}" y="{{ y }}" text-anchor="middle">{{ text }}</text>{% endfor %}{% endif %}
 </svg>
 {%- endmacro -%}
-
-{#- A marathon's own hours on a small ring: from where it starts, once
-    around at most. -#}
-{%- macro run_dial(c) -%}
-{%- set from = c.start.hour + c.start.minute / 60 -%}{%- set hours = [(c.end - c.start).total_seconds() / 3600, 24]|min -%}
-<svg class="mx-run" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="40" class="mx-run-day" pathLength="96"/>
-  <circle r="40" class="mx-run-on" pathLength="24" stroke-dasharray="{{ hours|round(2) }} 24" transform="rotate({{ (from * 15 - 90)|round(1) }})"/></svg>
-{%- endmacro -%}

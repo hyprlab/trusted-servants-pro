@@ -70,9 +70,11 @@ html[data-theme="dark"] :is(.mx-top, .mx-event-top) { background-image: linear-g
 .mx-nowline { gap: 16px; }
 @media (min-width: 1700px) { .mx-nowline { grid-template-columns: repeat(auto-fit, minmax(15%, 1fr)); } }
 .mx-nowcard { align-content: space-between; grid-template-columns: minmax(0, 1fr); gap: 30px; min-height: 236px; padding: 15px 18px 20px; border: 9px solid var(--house-2); border-radius: 0; background: linear-gradient(var(--house-2) 0 0) 50% 0 / 6px 66px no-repeat, linear-gradient(var(--house-2) 0 0) 0 66px / 100% 6px no-repeat, var(--pane); box-shadow: none; color: #ffeee2; }
-.mx-nowcard:has(.is-live) { background: linear-gradient(var(--house-2) 0 0) 50% 0 / 6px 66px no-repeat, linear-gradient(var(--house-2) 0 0) 0 66px / 100% 6px no-repeat, radial-gradient(120% 90% at 50% 0, #fff6e0, var(--glow)); box-shadow: 0 0 46px -8px color-mix(in srgb, var(--glow) 75%, transparent); color: #2c0f1e; --mx-soft: #6d3a40; --mx-live: #a3123a; }
+.mx-nowcard.is-now { background: linear-gradient(var(--house-2) 0 0) 50% 0 / 6px 66px no-repeat, linear-gradient(var(--house-2) 0 0) 0 66px / 100% 6px no-repeat, radial-gradient(120% 90% at 50% 0, #fff6e0, var(--glow)); box-shadow: 0 0 46px -8px color-mix(in srgb, var(--glow) 75%, transparent); color: #2c0f1e; --mx-soft: #6d3a40; --mx-live: #a3123a; }
 .mx-nowcard:hover { transform: none; box-shadow: 0 0 70px -4px var(--glow); }
 .mx-nowcard > b { justify-self: start; min-width: 0; height: auto; padding: 7px 10px; border-radius: 2px; font-size: .92rem; }
+.mx-nowcard .mx-btn--quiet { background: color-mix(in srgb, currentcolor 13%, transparent); color: inherit; }
+.mx-nowcard .mx-enter { grid-column: 1; margin: -14px 0 0; }
 .mx-nowcard strong { font-size: 1.36rem; line-height: 1.1; }
 
 /* ———— Marathons: houses in a row, on one pavement ———— */

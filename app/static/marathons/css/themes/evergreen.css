@@ -82,6 +82,7 @@ html[data-theme="dark"] .mx-event-code { color: color-mix(in oklab, var(--c) 60%
 .mx-nowcard:hover { transform: none; }
 .mx-nowcard:hover strong { text-decoration: underline; text-underline-offset: 4px; }
 .mx-nowcard > b { justify-self: start; min-width: 0; height: auto; padding: 4px 8px; border-radius: var(--mx-r-tag); font-size: .82rem; }
+.mx-nowcard .mx-enter { grid-column: 1; }
 .mx-nowcard strong { font: 500 1.3rem/1.2 var(--mx-head-font); }
 
 .mx-card { min-height: 0; overflow: visible; border-radius: 0; background: none; color: var(--mx-ink); box-shadow: none; }

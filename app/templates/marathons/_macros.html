@@ -34,6 +34,14 @@
 <span class="mx-ring" data-mx-ring="{{ meeting.starts_at.isoformat() }}Z/{{ meeting.ends_at.isoformat() }}Z"></span>
 {%- endmacro %}
 
+{#- The way in: straight to the meeting that is on, or its line in the
+    marathon's schedule. -#}
+{%- macro enter(meeting, name, url, live=true) -%}
+{%- set join = meeting.join_url if live -%}
+{% if join %}<a class="mx-btn mx-btn--accent mx-enter" href="{{ join|safe_url }}" target="_blank" rel="noopener" aria-label="Join {{ name }} on Zoom">{{ icon('video') }}Join</a>
+{% else %}<a class="mx-btn mx-btn--quiet mx-enter" href="{{ url }}" aria-label="Details of {{ name }}">Details</a>{% endif %}
+{%- endmacro %}
+
 {#- What the cards have in common: the name and its group, the meeting that is
     on, and the facts in a sentence or in rows. -#}
 {%- macro card_name(c, tag, code=false) -%}

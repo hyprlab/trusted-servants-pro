@@ -59,7 +59,9 @@ html[data-theme="dark"] .mx-hero--quilt em { color: var(--mx-accent); }
 .mx-sec-head a { order: 2; }
 .mx-nowline { gap: 12px; }
 .mx-nowcard { min-height: 128px; padding: 22px 26px; border-radius: 3px; background: linear-gradient(135deg, var(--c) 0 72%, color-mix(in oklab, var(--c) 78%, #fff) 72.2%); box-shadow: var(--mx-lift); color: var(--ci); outline: 1.5px dashed color-mix(in srgb, var(--ci) 55%, transparent); outline-offset: -9px; }
-.mx-nowcard span span:not(.is-live), .mx-nowcard .is-live { color: inherit; }
+.mx-now-of, .mx-nowcard .mx-now-time { color: inherit; }
+.mx-nowcard { --done: currentcolor; }
+.mx-nowcard .mx-enter { background: var(--cloth); color: var(--mx-ink); }
 .mx-nowcard > b { border-radius: 0; background: var(--cloth); color: var(--mx-ink); }
 .mx-nowcard strong { font-size: 1.24rem; }
 

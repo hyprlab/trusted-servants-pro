@@ -134,6 +134,12 @@ def date_range(start, end):
     return f"{start.strftime('%b %-d, %Y')} to {last.strftime('%b %-d, %Y')}"
 
 
+def about(delta):
+    """A time still to go, roughly: "22 hr", "45 min"."""
+    minutes = max(0, -(-int(delta.total_seconds()) // 60))
+    return f"{minutes} min" if minutes < 90 else f"{int(minutes / 60 + 0.5)} hr"
+
+
 def duration(start, end):
     minutes = max(0, int((end - start).total_seconds() // 60))
     hours, rest = divmod(minutes, 60)

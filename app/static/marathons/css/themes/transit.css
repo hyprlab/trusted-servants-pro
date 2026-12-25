@@ -53,16 +53,19 @@ html[data-theme="dark"] {
 /* ———— On now: a departure board ———— */
 .mx-livesec .mx-sec-head { margin-bottom: 0; }
 .mx-nowline { display: block; gap: 0; padding: 0 0 6px; background: #0b0c0d; color: #f4f4f2; overflow: visible; }
-.mx-nowcard { grid-template-columns: 46px minmax(0, 1fr); padding: 13px 20px; border-top: 1px solid #2b2d31; border-radius: 0; background: none; box-shadow: none; color: inherit; }
+.mx-nowcard { grid-template-columns: 46px minmax(0, 1fr) auto; padding: 13px 20px; border-top: 1px solid #2b2d31; border-radius: 0; background: none; box-shadow: none; color: inherit; }
 @media (min-width: 1400px) {
   .mx-nowline { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mx-nowcard:nth-child(even) { border-left: 1px solid #2b2d31; }
 }
 .mx-nowcard:hover { background: #1a1c1f; transform: none; }
 .mx-nowcard > b { min-width: 0; width: 42px; height: 42px; padding: 0; border-radius: 50%; font-size: .8rem; }
-.mx-nowcard > span { display: grid; grid-template-columns: 210px minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 2px 20px; }
-.mx-nowcard span span:not(.is-live) { color: #b7bac0; font-variant-numeric: tabular-nums; }
-.mx-nowcard .is-live { color: #ff7a6e; font-size: .94rem; }
+.mx-now-text { display: grid; grid-template-columns: 170px minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 2px 20px; }
+.mx-nowcard strong { margin: 0; }
+.mx-now-of, .mx-now-time { color: #b7bac0; }
+.mx-nowcard .mx-enter { grid-column: 3; margin: 0; }
+.mx-nowcard .mx-btn--quiet { background: #2b2d31; color: inherit; }
+.is-now .mx-now-time { color: #ff7a6e; font-size: .94rem; }
 
 /* ———— Routes ———— */
 .mx-bento, .mx-grid { gap: 20px; }
@@ -141,7 +144,7 @@ html[data-theme="dark"] {
 @media (max-width: 760px) {
   .mx-hero--lines { padding-bottom: 210px; }
   .mx-lines-map { inset: auto auto 0 0; width: 1000px; height: 625px; }
-  .mx-nowcard > span { grid-template-columns: minmax(0, 1fr); }
+  .mx-now-text { grid-template-columns: minmax(0, 1fr); }
   .mx-steps { padding: 0 0 0 58px; }
   .mx-steps::before { inset: 0 auto 0 14px; width: 12px; height: auto; }
   .mx-steps li::before { top: 0; left: -58px; }

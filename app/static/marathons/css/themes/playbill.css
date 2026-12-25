@@ -58,7 +58,7 @@ html[data-theme="dark"] {
 .mx-nowline { gap: 2px; padding: 2px 2px 14px; }
 .mx-nowcard { box-shadow: 0 0 0 2px var(--mx-line); }
 .mx-nowcard:hover { background: var(--mx-accent); color: var(--mx-on-accent); transform: none; }
-.mx-nowcard:hover span span { color: inherit; }
+.mx-nowcard:hover :is(.mx-now-of, .mx-now-time) { color: inherit; }
 .mx-bento, .mx-grid, .mx-types { gap: 0; }
 .mx-card { min-height: 340px; background: var(--c); box-shadow: none; }
 .mx-card:hover { transform: none; box-shadow: inset 0 0 0 8px var(--ci); }

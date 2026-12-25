@@ -40,6 +40,7 @@ def card(marathon, visitor, counts=None, live=None):
         "end_clock": times.short_clock(end),
         "day": times.day_name(start, today),
         "hours": f"{times.short_clock(start)} to {times.short_clock(end)}",
+        "left": times.about(marathon.ends_at - now),
         "length": times.duration(start, end),
         "zone": times.zone_label(tz_name, marathon.starts_at),
         "count": (counts or {}).get(marathon.id, 0),

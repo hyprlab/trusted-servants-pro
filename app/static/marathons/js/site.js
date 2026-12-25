@@ -3,6 +3,7 @@
    page also works without it. */
 import { $, all, say } from "./dom.js";
 import { morph } from "./morph.js";
+import { startNow } from "./now.js";
 import { startSegments } from "./segments.js";
 
 // ———— Header ————
@@ -210,4 +211,5 @@ function countdown() {
 }
 countdown();
 setInterval(countdown, 30000);
+startNow();
 addEventListener("mx:renew", countdown);
