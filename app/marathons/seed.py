@@ -14,7 +14,7 @@ from .vocab import PROGRAMS
 # (template, title, address)
 PAGES = [
     ("mx-home", "Home", "marathon-home"),
-    ("mx-host", "For fellowships", "for-fellowships"),
+    ("mx-host", "Post a marathon", "post-a-marathon"),
     ("mx-about", "About", "about-marathons"),
 ]
 
@@ -57,13 +57,6 @@ def ensure_site(site):
         if db.session.get(Page, site.marathon_homepage_page_id or 0) is None:
             site.marathon_homepage_page_id = made["mx-home"].id
         stored["seeded"] = True
-        stored["menu"] = _menu(made)
         site.marathon_settings_json = json.dumps(stored)
     elif db.session.get(Page, site.marathon_homepage_page_id or 0) is None:
         site.marathon_homepage_page_id = _new_page("mx-home", "Home", "marathon-home").id
-
-
-def _menu(made):
-    from .settings import DEFAULTS
-
-    return [*DEFAULTS["menu"], {"label": "Host a marathon", "url": f"/{made['mx-host'].slug}"}]

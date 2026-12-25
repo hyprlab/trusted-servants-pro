@@ -29,6 +29,10 @@ def before_fellowship():
         return None
     if request.path == "/fellowships":  # both websites have a page there
         return current_app.view_functions["marathons.fellowships"]()
+    if request.method == "POST":  # the sign-up form is all a page here sends
+        from .joining import sent_to_page
+
+        return sent_to_page()
     return _page_at(request.path)
 
 

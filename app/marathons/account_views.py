@@ -1,30 +1,18 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""A fellowship's own account: signing up and in, choosing a password, the
-list of its marathons and its profile. The marathon editor is in
-editor.py."""
+"""A fellowship's own account: signing in, choosing a password, the list of
+its marathons and its profile. Signing up is in joining.py, the marathon
+editor in editor.py."""
 
 from functools import wraps
 
-from flask import flash, redirect, render_template, request, session, url_for
+from flask import flash, redirect, request, session, url_for
 
-from ..models import MarathonAccount, MarathonProgram, SiteSetting, db
-from . import accounts, artwork, drafting, mail, queries, settings, times
+from ..models import SiteSetting, db
+from . import accounts, artwork, mail, queries, times
 from .blueprint import bp
-from .context import cards, site_context
-
-TEXT = {
-    "group_name": 160,
-    "contact_name": 120,
-    "phone": 60,
-    "region": 160,
-    "website": 500,
-    "about": 1200,
-    "signup_note": 1200,
-}
-
-
-def page(name, **more):
-    return render_template(f"marathons/account/{name}.html", **more, **site_context())
+from .context import account_page as page
+from .context import cards
+from .profile import TEXT, profile_values
 
 
 def signed_in(view):
@@ -89,83 +77,7 @@ def sign_out():
     return redirect("/")
 
 
-# ———— Signing up ————
-
-
-def _profile_values(form):
-    """The profile fields of a form, and what is wrong with them."""
-    values = {k: form.get(k, "").replace("\r\n", "\n").strip()[:n] for k, n in TEXT.items() if k in form}
-    problems = {}
-    if not values.get("group_name"):
-        problems["group_name"] = "Enter your group's name."
-    if not values.get("contact_name"):
-        problems["contact_name"] = "Enter the name of someone we can reach."
-    website = drafting.web_address(values.get("website"))
-    if website is None:
-        problems["website"] = "The website address should look like https://example.org."
-    else:
-        values["website"] = website
-    raw = form.get("program_id", "")
-    program = db.session.get(MarathonProgram, int(raw)) if raw.isdigit() else None
-    if program is None and queries.programs():
-        problems["program_id"] = "Choose the fellowship your group belongs to."
-    values["program_id"] = program.id if program else None
-    if times.is_zone(form.get("timezone", "")):
-        values["timezone"] = form["timezone"]
-    return values, problems
-
-
-def _join_problems(form, email):
-    values, problems = _profile_values(form)
-    if not accounts.valid_email(email):
-        problems["email"] = "That email address doesn't look right."
-    weak = accounts.password_problem(form.get("password"), email)
-    if weak:
-        problems["password"] = weak
-    site = SiteSetting.query.first()
-    if site.turnstile_enabled and not problems:
-        from ..auth import _verify_turnstile
-
-        ok, _err = _verify_turnstile(site, form.get("cf-turnstile-response", ""), request.remote_addr)
-        if not ok:
-            problems["check"] = "The security check failed. Please try again."
-    return values, problems
-
-
-def _join_form(form=None, problems=None, status=200):
-    common, rest = times.zone_choices()
-    lists = {"programs": queries.programs(), "zones": common, "more_zones": rest}
-    zone = times.visitor_zone(SiteSetting.query.first())
-    return page("join", values=form or {"timezone": zone}, problems=problems or {}, **lists), status
-
-
-@bp.route("/account/join", methods=["GET", "POST"])
-def join():
-    site = SiteSetting.query.first()
-    if not settings.get(site)["signup_open"]:
-        return page("join_closed")
-    if request.method == "GET":
-        return _join_form()
-    form, email, ip = request.form, accounts.clean_email(request.form.get("email")), request.remote_addr or ""
-    if form.get("company", "").strip():
-        return page("join_done")  # a bot filled the hidden field
-    if accounts.limited("mx_join", ip):
-        return _join_form(
-            form, {"check": "Too many accounts were asked for from here. Try again later."}, 429
-        )
-    values, problems = _join_problems(form, email)
-    if problems:
-        return _join_form(form, problems, 400)
-    accounts.count_try(mx_join=ip)
-    # The same answer whether or not the address has an account already.
-    if accounts.by_email(email) is None:
-        account = MarathonAccount(email=email, status="pending", **values)
-        account.slug = accounts.unique_slug(MarathonAccount, account.group_name)
-        accounts.set_password(account, form["password"])
-        db.session.add(account)
-        db.session.commit()
-        mail.new_account(site, account)
-    return page("join_done")
+# ———— The profile ————
 
 
 # ———— Passwords ————
@@ -243,7 +155,7 @@ def account_profile():
     account, problems = accounts.current(), {}
     values = {k: getattr(account, k) or "" for k in (*TEXT, "program_id", "timezone", "email")}
     if request.method == "POST":
-        changed, problems = _profile_values(request.form)
+        changed, problems = profile_values(request.form)
         old_logo = ""
         try:
             old_logo = _save_logo(account) if not problems else ""

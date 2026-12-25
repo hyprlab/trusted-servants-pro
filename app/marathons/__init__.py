@@ -19,6 +19,8 @@ the fellowships themselves.
   dispatch.py       which website answers a public address
   views.py          the public pages
   account_views.py  the fellowships' own pages, under /account
+  profile.py        what a group says about itself: checked and trimmed
+  joining.py        the sign-up form and the accounts it asks for
   editor.py         the marathon editor, open at a desk (desk.py): a
                     fellowship's account or TS Pro admin
 

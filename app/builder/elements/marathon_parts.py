@@ -231,6 +231,12 @@ def _items(v, mx):
     return {"items": [{"title": str(i.get("title") or ""), "html": clean(i.get("text"))} for i in items]}
 
 
+def _join(v, mx):
+    from ...marathons.joining import form_vars
+
+    return form_vars()
+
+
 # ———— Drawing ————
 
 
@@ -307,6 +313,7 @@ PARTS = {
     "mx_steps": ("steps", _items),
     "mx_faq": ("faq", _items),
     "mx_cta": ("cta", None),
+    "mx_join": ("join", _join),
 }
 TYPES = tuple(PARTS)
 
@@ -561,6 +568,15 @@ ELEMENTS = [
             "button": "Post a marathon",
             "url": "/account/join",
         },
+    ),
+    _el(
+        "mx_join",
+        "Sign-up form",
+        "user-plus",
+        _heading(),
+        {"heading": "Create an account", "text": ""},
+        "Groups ask for an account here, and every link to sign up leads to the page that holds it. Without "
+        "a text of its own it shows the one under Menu and footer.",
     ),
 ]
 DEFAULTS = {el["type"]: el["defaults"]["content"][GROUP] for el in ELEMENTS}

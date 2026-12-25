@@ -155,7 +155,7 @@ html[data-theme="dark"] .mx-event-code { color: color-mix(in oklab, var(--c) 60%
 .mx-steps li::before { color: var(--mx-accent); font: italic 400 2.6rem/1 var(--mx-head-font); letter-spacing: -.03em; }
 html[data-theme="dark"] .mx-steps li::before { color: var(--mx-link); }
 .mx-steps h3 { margin-top: 14px; font-size: 1.6rem; }
-@media (min-width: 1240px) { :is(.mx-stepsec, .mx-faqsec) > .mx-sec-head { border: 0; } }
+@media (min-width: 1240px) { :is(.mx-stepsec, .mx-faqsec, .mx-joinsec) > .mx-sec-head { border: 0; } }
 .mx-faq { max-width: none; gap: 0; }
 .mx-faq details { border-bottom: 1px solid var(--mx-line); border-radius: 0; background: none; box-shadow: none; }
 .mx-faq summary, .mx-faq .mx-prose { padding-inline: 0; }

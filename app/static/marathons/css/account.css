@@ -1,5 +1,5 @@
-/* The pages of a fellowship's account: forms, the list of marathons, the
-   editor's tabs and the schedule editor. */
+/* The pages of a fellowship's account: the list of marathons, the editor's
+   tabs and the schedule editor. Panels and fields are in form.css. */
 /* Forms read best at a moderate width. */
 .ac-bar .mx-wrap, .mx-wrap.ac-page { --mx-page: 1160px; }
 .ac-bar { background: var(--mx-surface); }
@@ -11,36 +11,16 @@
 .ac-bar form, .mx-preview-bar form { display: inline; }
 .ac-bar .mx-link { color: var(--mx-soft); text-decoration: none; }
 .mx-preview-bar .mx-link { color: inherit; }
-.mx-account { --mx-head: 76px; --ac-pad: clamp(20px, 4vw, 36px); }
+.mx-account { --mx-head: 76px; }
 .ac-page { padding: 40px 0 20px; }
 .ac-narrow { max-width: 500px; }
 .ac-medium { max-width: 840px; }
 .ac-page h1 { font-size: clamp(1.75rem, 4vw, 2.4rem); }
 .ac-page h2 { font-size: 1.35rem; }
-.ac-lead { color: var(--mx-soft); }
-.ac-bad { background: color-mix(in srgb, var(--mx-live) 16%, var(--mx-surface)); }
 .ac-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 24px; }
-.ac-panel { display: grid; gap: 20px; margin-bottom: 24px; padding: var(--ac-pad); border-radius: var(--mx-r); background: var(--mx-surface); box-shadow: var(--mx-lift); }
-.ac-panel > .mx-btn, .ac-panel > form:not(.ac-drop) > .mx-btn { justify-self: start; }
-.ac-panel > .mx-note { margin: 0; }
-.ac-panel h2 + .ac-lead, .ac-panel h1 + .ac-lead { margin-top: -12px; }
-.ac-panel form { display: grid; gap: 16px; }
 .icon.ac-big { width: 46px; height: 46px; color: var(--mx-link); }
-.ac-trap { position: absolute; left: -9999px; }
 
-/* ———— Fields ———— */
-.ac-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
-.ac-wide { grid-column: 1 / -1; }
-.ac-field { min-width: 0; margin: 0; padding: 0; border: 0; }
-.ac-field > label, .ac-field > legend, .ac-label { display: block; margin-bottom: 6px; padding: 0; font-weight: 650; }
-.mx-account :is(.ac-field, .ac-row) :is(input, select, textarea):not([type="radio"], [type="checkbox"], [type="color"], [type="file"]) {
-  width: 100%; min-height: var(--ac-field-h, 48px); padding: 9px 14px; border: 1.5px solid var(--mx-line); border-radius: var(--mx-r-s); background: var(--mx-bg); color: var(--mx-ink);
-}
-.mx-account .ac-field textarea { line-height: 1.5; resize: vertical; }
-.mx-account :is(.ac-field, .ac-row) :is(input, select, textarea):focus { border-color: var(--mx-brand); outline: 3px solid color-mix(in srgb, var(--mx-brand) 26%, transparent); }
-.mx-account .has-problem :is(input, select, textarea) { border-color: var(--mx-live); }
-.ac-help { margin-top: 5px !important; color: var(--mx-soft); font-size: .93rem; line-height: 1.4; }
-.ac-problem { margin-top: 6px !important; color: var(--mx-live); font-size: .96rem; font-weight: 600; }
+/* ———— More fields ———— */
 .ac-moment { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; }
 .ac-check { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; cursor: pointer; }
 .ac-check input { width: 20px; height: 20px; accent-color: var(--mx-brand); }

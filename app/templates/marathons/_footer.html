@@ -16,7 +16,7 @@
       {% if mx_account %}
       <a href="{{ url_for('marathons.account_home') }}">My marathons</a>
       {% else %}
-      {% if mx.signup_open %}<a href="{{ url_for('marathons.join') }}">Create an account</a>{% endif %}
+      {% if mx.signup_open %}<a href="{{ mx_join_url }}">Post a marathon</a>{% endif %}
       <a href="{{ url_for('marathons.sign_in') }}">Sign in</a>
       {% endif %}
       {% if mx.contact_email %}<a href="mailto:{{ mx.contact_email }}">Contact us</a>{% endif %}

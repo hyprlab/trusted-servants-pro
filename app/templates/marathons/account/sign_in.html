@@ -9,6 +9,6 @@
   <div class="ac-field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
   <button class="mx-btn mx-btn--brand mx-btn--big">Sign in</button>
   <p><a href="{{ url_for('marathons.forgot_password') }}">Forgot your password?</a></p>
-  {% if mx.signup_open %}<p>No account yet? <a href="{{ url_for('marathons.join') }}">Create one for your group</a></p>{% endif %}
+  {% if mx.signup_open %}<p>No account yet? <a href="{{ mx_join_url }}">Create one for your group</a></p>{% endif %}
 </form>
 {% endblock %}

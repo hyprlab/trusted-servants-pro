@@ -116,24 +116,18 @@ TEMPLATES = [
     ),
     PageTemplate(
         "mx-host",
-        "For fellowships",
-        "Explains how groups post their marathons, with steps, questions and a sign-up button.",
+        "Post a marathon",
+        "Where groups sign up: the account form, how posting works, and questions.",
         (
             (
-                "mx_hero",
+                "mx_title",
                 {
-                    "eyebrow": "For fellowships",
-                    "heading": "Put your marathon on the",
-                    "faded": "map",
-                    "text": "A free listing with your schedule, Zoom link and artwork, on a link easy to share.",
-                    "search": False,
-                    "types": False,
-                    "button": "Create an account",
-                    "url": "/account/join",
-                    "button2": "Sign in",
-                    "url2": "/account/sign-in",
+                    "heading": "Post a marathon",
+                    "text": "A free listing with your schedule, Zoom link and artwork, on a link that's easy to "
+                    "share.",
                 },
             ),
+            ("mx_join", {}),
             ("mx_steps", {"items": _POST_STEPS}),
             ("mx_faq", {"items": _POST_FAQ}),
         ),

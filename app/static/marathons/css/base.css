@@ -142,6 +142,8 @@ a.mx-tag:hover, a:hover > .mx-badge { filter: brightness(.9); }
   :root { --mx-gutter: 16px; }
   .mx-hide-s { display: none; }
 }
+@media (min-width: 641px) { .mx-nav .mx-only-s { display: none; } }
+@media (min-width: 461px) { .mx-nav .mx-only-xs { display: none; } }
 @media (max-width: 460px) { .mx-hide-xs { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

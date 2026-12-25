@@ -9,6 +9,8 @@
       {% for item in mx.menu %}
       <a href="{{ item.url|safe_url }}"{% if item.url == request.path %} aria-current="page"{% endif %}>{{ item.label }}</a>
       {% endfor %}
+      {% if not mx_account %}<a class="mx-only-s" href="{{ url_for('marathons.sign_in') }}">Sign in</a>
+      {% if mx.signup_open %}<a class="mx-only-xs" href="{{ mx_join_url }}">Post a marathon</a>{% endif %}{% endif %}
     </nav>
     <div class="mx-header-side">
       <button type="button" class="mx-icon-btn" data-mx-theme aria-label="Switch between light and dark">
@@ -18,7 +20,7 @@
       <a class="mx-btn mx-btn--glass" href="{{ url_for('marathons.account_home') }}" aria-label="My marathons">{{ icon('user') }}<span class="mx-hide-xs">My marathons</span></a>
       {% else %}
       <a class="mx-btn mx-btn--glass mx-hide-s" href="{{ url_for('marathons.sign_in') }}">Sign in</a>
-      {% if mx.signup_open %}<a class="mx-btn mx-btn--accent mx-hide-xs" href="{{ url_for('marathons.join') }}">Post a marathon</a>{% endif %}
+      {% if mx.signup_open %}<a class="mx-btn mx-btn--accent mx-hide-xs" href="{{ mx_join_url }}">Post a marathon</a>{% endif %}
       {% endif %}
       <button type="button" class="mx-icon-btn mx-nav-toggle" data-mx-nav aria-controls="mx-nav" aria-expanded="false" aria-label="Menu">
         <span class="mx-when-shut">{{ icon('menu') }}</span><span class="mx-when-open">{{ icon('x') }}</span>

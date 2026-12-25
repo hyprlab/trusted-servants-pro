@@ -9,7 +9,7 @@ from flask import flash, jsonify, redirect, render_template, request, url_for
 from ..marathons import accounts as fellowship_accounts
 from ..marathons import artwork, drafting, mail, queries, times
 from ..marathons import settings as marathon_settings
-from ..marathons.context import art_url, base_url, cards, ink_on
+from ..marathons.context import art_url, base_url, cards, ink_on, join_url
 from ..models import Marathon, MarathonAccount, MarathonProgram, db
 from .core import _get_site_setting, admin_required, bp
 
@@ -58,7 +58,7 @@ def marathon_dashboard():
         account_count=MarathonAccount.query.filter_by(status="approved").count(),
         waiting=waiting.limit(6).all(),
         waiting_count=waiting.count(),
-        join_url=f"{base_url(s)}{url_for('marathons.join')}",
+        join_url=f"{base_url(s)}{join_url()}",
         mail_ready=s.mail_ready(),
     )
 

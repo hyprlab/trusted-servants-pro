@@ -2,10 +2,10 @@
 """What every page of the Marathon website renders with, and the pieces its
 templates and builder elements share."""
 
-from flask import request, url_for
+from flask import render_template, request, url_for
 
 from ..login_bg import luminance
-from ..models import SiteSetting
+from ..models import Page, SiteSetting
 from . import accounts, queries, schedule, settings, themes, times
 from .vocab import FORMAT_NAMES, OCCASION_NAMES
 
@@ -13,6 +13,15 @@ from .vocab import FORMAT_NAMES, OCCASION_NAMES
 def base_url(site):
     """The address links are copied with: Site URL when it is set."""
     return ((site.site_url if site else "") or request.url_root).rstrip("/")
+
+
+def join_url():
+    """Where a group asks for an account: the page that holds the sign-up
+    form (the builder's ``mx_join``), or the form's own page without one."""
+    found = Page.query.filter_by(site_kind="marathon", is_published=True, is_private=False)
+    row = found.filter(Page.blocks_json.contains('"mx_join"')).order_by(Page.id).with_entities(Page.slug)
+    slug = row.limit(1).scalar()
+    return f"/{slug}" if slug else url_for("marathons.join")
 
 
 def ink_on(color):
@@ -84,6 +93,7 @@ def site_context(site=None):
         "mx_zone": visitor,
         "mx_zone_label": times.zone_label(visitor),
         "mx_base_url": base_url(site),
+        "mx_join_url": join_url(),
         "mx_logo": art_url(s["logo"]),
         "mx_art": art_url,
         "mx_ink_on": ink_on,
@@ -92,3 +102,8 @@ def site_context(site=None):
         "frontend_title": s["name"],
         "frontend_tagline": s["tagline"],
     }
+
+
+def account_page(name, **more):
+    """A page under /account."""
+    return render_template(f"marathons/account/{name}.html", **more, **site_context())

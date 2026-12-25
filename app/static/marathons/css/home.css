@@ -9,6 +9,8 @@
 .mx-body .fe-pp-section { margin-top: var(--fe-pp-section-gap, 32px); }
 .mx-body .fe-pp-section:first-of-type { margin-top: 0; }
 .mx-body .fe-pp-section:has(.mx-hero, .mx-top) + .fe-pp-section { margin-top: 0; }
+/* Words stay clear of the color that runs out below a title. */
+.mx-body .fe-pp-section:has(.mx-top) + .fe-pp-section:has(.mx-sec-head, .mx-textsec) { margin-top: var(--mx-tail); }
 .mx-body .fe-pp-section:has(.mx-hero) + .fe-pp-section { margin-top: var(--mx-after, 0); }
 /* As wide as the page, its content held to --mx-wide: a background picked in
    the page builder runs edge to edge. */
@@ -93,8 +95,8 @@
 
 /* ———— Wide windows: a heading stands beside what it is about ———— */
 @media (min-width: 1240px) {
-  :is(.mx-stepsec, .mx-faqsec):has(> .mx-sec-head) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); align-items: start; gap: 0 48px; }
-  :is(.mx-stepsec, .mx-faqsec) > .mx-sec-head { margin: 0; text-wrap: balance; }
+  :is(.mx-stepsec, .mx-faqsec, .mx-joinsec):has(> .mx-sec-head) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); align-items: start; gap: 0 48px; }
+  :is(.mx-stepsec, .mx-faqsec, .mx-joinsec) > .mx-sec-head { margin: 0; text-wrap: balance; }
   .mx-faq { max-width: none; }
   .mx-steps h3 { font-size: 1.6rem; }
   .mx-steps .mx-prose { max-width: 44ch; font-size: 1.12rem; }

@@ -1,0 +1,16 @@
+{% from "marathons/parts/_head.html" import section_head with context %}
+<section class="mx-sec mx-joinsec"{{ look }}><link rel="stylesheet" href="{{ url_for('static', filename='marathons/css/form.css', v=app_build_id) }}">
+  {% if mx_account %}
+  <div class="ac-panel"><h2>You're signed in</h2>
+    {% if mx_account.is_approved %}<p class="ac-lead">Post and update marathons as {{ mx_account.group_name }}.</p>
+    <div class="ac-join-end"><a class="mx-btn mx-btn--brand mx-btn--big" href="{{ url_for('marathons.new_marathon') }}">New marathon</a><p><a href="{{ url_for('marathons.account_home') }}">My marathons</a></p></div>
+    {% else %}<p class="ac-lead">The account of {{ mx_account.group_name }} can post once it's approved.</p>
+    <div class="ac-join-end"><a class="mx-btn mx-btn--brand mx-btn--big" href="{{ url_for('marathons.account_home') }}">See where it stands</a></div>{% endif %}</div>
+  {% elif mx.signup_open %}
+  {{ section_head({'heading': v.heading, 'text': v.text or mx.signup_intro}, part_id) }}
+  {% set part = 'h3' %}{% include "marathons/account/_join_form.html" %}
+  {% else %}
+  <div class="ac-panel"><h2>New accounts are closed</h2><p class="ac-lead">We aren't taking new accounts right now.{% if mx.contact_email %} Questions? Write to <a href="mailto:{{ mx.contact_email }}">{{ mx.contact_email }}</a>.{% endif %}</p>
+    <p>Already have one? <a href="{{ url_for('marathons.sign_in') }}">Sign in</a></p></div>
+  {% endif %}
+</section>

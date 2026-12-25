@@ -1,22 +1,7 @@
+{#- The sign-up form when no page of the site holds it. -#}
 {% extends "marathons/account/base.html" %}
-{% from "marathons/account/_fields.html" import text, area, choose, program_field, zone_field, moment, format_field, token with context %}
 {% block page_title %}Create an account{% endblock %}{% block page_class %} ac-medium{% endblock %}
 {% block page %}
-<form class="ac-panel" method="post" novalidate>
-  {{ token() }}
-  <h1>Create an account for your group</h1><p class="ac-lead">{{ mx.signup_intro }}</p>
-  {% if problems.check %}<p class="mx-note ac-bad" role="alert">{{ problems.check }}</p>{% elif problems %}<p class="mx-note ac-bad" role="alert">Something needs another look. See the notes below.</p>{% endif %}
-  <h2>Your group</h2>
-  <div class="ac-grid">{{ text('group_name', 'Group or committee name', 'As visitors should see it.', cls='ac-wide') }}
-    {{ program_field() }}{{ text('region', 'City or area', 'Leave empty if you meet online only.') }}
-    {{ text('website', 'Website', 'If you have one.', attrs='inputmode="url"') }}{{ zone_field('Your time zone') }}</div>
-  <h2>You</h2>
-  <div class="ac-grid">{{ text('contact_name', 'Your name', 'Only we see this. First name and last initial is fine.') }}{{ text('phone', 'Phone', 'Only we see this. Not required.', 'tel') }}
-    {{ text('email', 'Email', 'You sign in with this.', 'email', attrs='autocomplete="username"') }}{{ text('password', 'Password', 'At least 10 characters.', 'password', attrs='autocomplete="new-password"') }}
-    {{ area('signup_note', 'Anything that helps us recognize your group', rows=3) }}</div>
-  <div class="ac-trap" aria-hidden="true"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></div>
-  {% if site.turnstile_enabled and site.turnstile_site_key %}<div class="cf-turnstile" data-sitekey="{{ site.turnstile_site_key }}" data-theme="auto"></div><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>{% endif %}
-  <button class="mx-btn mx-btn--brand mx-btn--big">Ask for an account</button>
-  <p>Already have one? <a href="{{ url_for('marathons.sign_in') }}">Sign in</a></p>
-</form>
+<div class="ac-head"><h1>Create an account for your group</h1><p class="ac-lead">{{ mx.signup_intro }}</p></div>
+{% set part = 'h2' %}{% include "marathons/account/_join_form.html" %}
 {% endblock %}

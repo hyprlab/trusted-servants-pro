@@ -149,4 +149,5 @@ DESIGN = {
     "mx_steps": [*_SECTION, _boxes("Steps", columns=True), SPACING],
     "mx_faq": [*_SECTION, _boxes("Questions", columns=True), SPACING],
     "mx_cta": [BACKGROUND, WIDTH, COLORS, HEADING, TEXT, BUTTONS, _boxes("Panel"), SPACING],
+    "mx_join": [*_SECTION, BUTTONS, _boxes("Panel"), SPACING],
 }
