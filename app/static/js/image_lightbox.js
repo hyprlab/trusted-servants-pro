@@ -3,7 +3,9 @@
 //
 // 1. The photo lightbox. Every <img> inside a [data-lightbox-scope]
 //    (other than one inside a link) opens full screen on click, with
-//    the scope's other photos a step away (Zoom Tech Training).
+//    the scope's other photos a step away (Zoom Tech Training). A link
+//    marked [data-lightbox] opens the picture it leads to the same way
+//    (a marathon's artwork); without scripts it's still a link.
 // 2. In place: an image in a [data-zoom-stage] zooms where it is (a
 //    File Browser file's own view), with the stage's [data-zoom]
 //    buttons. The stage may come in with a page swapped in place
@@ -245,10 +247,15 @@
     var fc = fig && fig.querySelector('figcaption');
     return (fc && fc.textContent.trim()) || (img.getAttribute('alt') || '').trim();
   }
+  // The picture to show: the full one a link leads to, or the photo's own.
+  function sourceOf(img) {
+    var link = img.closest('a[data-lightbox]');
+    return link ? link.href : img.currentSrc || img.getAttribute('src');
+  }
   function show(i) {
     var list = lb.list;
     lb.index = (i + list.length) % list.length;
-    var src = list[lb.index].currentSrc || list[lb.index].getAttribute('src');
+    var src = sourceOf(list[lb.index]);
     lb.view.classList.remove('is-ready');
     lb.view.onload = function () {
       lb.z.load();
@@ -265,12 +272,13 @@
     // Load the neighbours ahead.
     [lb.index - 1, lb.index + 1].forEach(function (j) {
       var n = list[(j + list.length) % list.length];
-      if (n) { var pre = new Image(); pre.src = n.currentSrc || n.getAttribute('src'); }
+      if (n) { var pre = new Image(); pre.src = sourceOf(n); }
     });
   }
   function open(img) {
+    var scope = img.closest('[data-lightbox-scope]');
     lightbox();
-    lb.list = photos(img.closest('[data-lightbox-scope]'));
+    lb.list = scope ? photos(scope) : [img];
     lb.lastFocus = document.activeElement;
     lb.box.hidden = false;
     document.documentElement.classList.add('ilb-open');
@@ -288,6 +296,8 @@
   function lbOpen() { return lb && !lb.box.hidden; }
 
   document.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('a[data-lightbox]');
+    if (link && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); open(link.querySelector('img')); return; }
     var img = e.target.closest && e.target.closest('.ilb-zoomable');
     if (img && !(lb && lb.box.contains(img))) { e.preventDefault(); open(img); }
   });
