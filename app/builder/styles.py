@@ -23,7 +23,7 @@ from pathlib import Path
 from urllib.parse import quote_plus
 
 from . import csstpl, tree
-from .breakpoints import IDS, at, is_responsive
+from .breakpoints import IDS, at, is_responsive, normalize
 from .css import Sheet
 from .host import json_setting, set_json_setting
 
@@ -558,7 +558,13 @@ DEFAULTS = _convert(OLD_DEFAULTS)
 def resolve(raw) -> dict:
     """Settings as stored (or sent by the builder), upgraded and over the
     defaults."""
-    return merge(DEFAULTS, upgrade(raw if isinstance(raw, dict) else {}))
+    out = merge(DEFAULTS, upgrade(raw if isinstance(raw, dict) else {}))
+    # Hyprweb's breakpoint ids, in the defaults and in styles saved from them,
+    # write no media query: a section kept its desktop padding on every device.
+    containers = out.get("containers")
+    if isinstance(containers, dict) and "sections" in containers:
+        out["containers"] = {**containers, "sections": normalize(containers["sections"])}
+    return out
 
 
 def get() -> dict:
