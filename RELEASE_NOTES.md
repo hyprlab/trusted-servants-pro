@@ -18,6 +18,8 @@ New features:
 - artwork and group logo uploads for marathons
 - adding and editing any marathon in TS Pro admin, for groups with or without an account
 - ten themes for the Marathon website, each with a moving hero that follows the mouse
+- the meeting that is on, with a Join button and a live ring of the time left, on a marathon's page
+- marathon artwork that opens full screen, with zoom and pan
 - pages that use the full width of the window on the Marathon website
 - Design panels for the marathon elements in the page builder
 

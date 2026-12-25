@@ -1,6 +1,7 @@
 /* A marathon's schedule on its page: a tab for each day, a search over all of
    them, and links that open at one meeting. */
 import { $, all } from "./dom.js";
+import { startNow } from "./now.js";
 import { peek } from "./peek.js";
 
 let box, tabs, panels, find, kind;
@@ -87,3 +88,4 @@ addEventListener("mx:swap", () => {
 addEventListener("hashchange", openTarget);
 start();
 openTarget();
+startNow();

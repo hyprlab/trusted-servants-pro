@@ -210,3 +210,4 @@ function countdown() {
 }
 countdown();
 setInterval(countdown, 30000);
+addEventListener("mx:renew", countdown);

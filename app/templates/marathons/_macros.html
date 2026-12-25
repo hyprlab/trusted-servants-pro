@@ -19,6 +19,11 @@
 {% elif c.over %}<span class="mx-badge mx-badge--off">Ended</span>{% endif %}
 {%- endmacro %}
 
+{#- How far along a meeting is: now.js draws it and keeps it going. -#}
+{%- macro dial(meeting) -%}
+<span class="mx-ring" data-mx-ring="{{ meeting.starts_at.isoformat() }}Z/{{ meeting.ends_at.isoformat() }}Z"></span>
+{%- endmacro %}
+
 {#- What the cards have in common: the name and its group, the meeting that is
     on, and the facts in a sentence or in rows. -#}
 {%- macro card_name(c, tag, code=false) -%}

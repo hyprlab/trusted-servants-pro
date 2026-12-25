@@ -13,7 +13,7 @@ function part(tag, name, ...inside) {
 }
 
 function fill(card, link, row) {
-  const live = $(".mx-badge--live", row)?.cloneNode(true);
+  const live = row.matches(".is-now") && part("span", "mx-badge mx-badge--live", part("i", ""), "On now");
   card.replaceChildren(
     part("p", "mx-peek-time", link.dataset.span, ...(live ? [live] : [])),
     part("b", "", $("h4", row).firstChild.textContent.trim()),

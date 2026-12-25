@@ -14,6 +14,11 @@
 .mx-event-link { margin-top: 14px !important; font-size: .96rem; overflow-wrap: anywhere; opacity: .9; }
 .mx-event-art { display: block; justify-self: end; transition: transform .7s var(--mx-ease); transform: rotate(1.6deg); }
 .mx-event-art:hover { transform: none; }
+.mx-event-art[data-lightbox] { cursor: zoom-in; }
+/* The artwork's lightbox (css/image_lightbox.css), in the theme's shape. */
+.ilb { --r-xs: var(--mx-r-s); --r-md: var(--mx-r-s); --r-lg: var(--mx-r-btn); --fs-sm: .95rem; --gap-2xs: 6px; --gap-lg: 16px; font-family: var(--mx-body-font); }
+.ilb .ilb-img { transition: opacity .2s; }
+.ilb :is(.ilb-btn, .ilb-zoom) { transition: background var(--mx-hover); }
 .mx-event-art img { display: block; max-height: 540px; border-radius: var(--mx-r); box-shadow: 0 40px 60px -34px rgb(0 0 0 / 65%); }
 .mx-event-code { font: var(--mx-head-weight) clamp(8rem, 21vw, 17rem)/.8 var(--mx-head-font); letter-spacing: -.08em; opacity: .15; transform: rotate(-8deg); }
 .mx-group-logo { width: 190px; height: 190px; border-radius: var(--mx-r); object-fit: contain; background: #fff; box-shadow: 0 34px 50px -30px rgb(0 0 0 / 60%); }
@@ -28,14 +33,30 @@
 .mx-menu > div button { display: block; width: 100%; padding: 11px 14px; border: 0; border-radius: var(--mx-r-s); background: none; color: var(--mx-ink); font-weight: 600; text-align: left; cursor: pointer; transition: background var(--mx-hover); }
 .mx-menu > div button:hover { background: var(--mx-sunk); }
 
-.mx-live { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 2px; margin-bottom: 30px; overflow: hidden; border-radius: var(--mx-r); background: var(--mx-surface); box-shadow: var(--mx-lift); }
+.mx-live { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 2px; margin-bottom: 30px; border-radius: var(--mx-r); background: var(--mx-surface); box-shadow: var(--mx-lift); }
 .mx-live > div { padding: 24px 28px 26px; }
 .mx-live > div > p { color: var(--mx-soft); }
 .mx-live h2 { margin: 8px 0 4px; font-size: clamp(1.35rem, 2.7vw, 1.8rem); }
 .mx-live h2 a { color: inherit; text-decoration: none; }
 .mx-live h2 a:hover { text-decoration: underline; }
 .mx-live .mx-btn { margin-top: 14px; }
-.mx-live .mx-live-now { background: color-mix(in oklab, var(--c) 14%, var(--mx-surface)); }
+.mx-live .mx-live-now { --dial: clamp(72px, 19vw, 124px); position: relative; border-radius: inherit; background: color-mix(in oklab, var(--c) 14%, var(--mx-surface)); }
+.mx-live-now > p:has(.mx-badge) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; }
+.mx-has-js .mx-live-now { padding-right: calc(var(--dial) + clamp(30px, 8vw, 50px)); }
+/* Straight where the next meeting joins it: below, or beside it in two columns. */
+.mx-live .mx-live-now:not(:last-child) { border-radius: var(--mx-r) var(--mx-r) 0 0; }
+@media (min-width: 645px) and (max-width: 900px) { .mx-live .mx-live-now { --dial: 76px; } }
+@media (min-width: 645px) { .mx-live .mx-live-now:not(:last-child) { border-radius: var(--mx-r) 0 0 var(--mx-r); } }
+/* The ring of the site's mark as a clock: solid for what has gone by, ticks for the rest. */
+.mx-ring { position: relative; display: none; flex: none; width: 24px; height: 24px; border-radius: 50%; color: var(--mx-ink); cursor: default; }
+.mx-has-js .mx-ring { display: inline-block; }
+.mx-has-js .mx-ring + i { display: none; }
+.mx-ring svg { display: block; width: 100%; height: 100%; }
+.mx-ring-left { stroke: currentcolor; stroke-opacity: .4; }
+.mx-ring-done { stroke: var(--mx-accent); stroke-linecap: round; }
+/* A pale accent gets deep enough to tell from the ticks on a light card. */
+html:not([data-theme="dark"]) .mx-ring-done { stroke: oklch(from var(--mx-accent) min(l, .775) max(c, .14) h); }
+.mx-live-now .mx-ring { position: absolute; right: clamp(18px, 5vw, 28px); top: 50%; width: var(--dial); height: auto; aspect-ratio: 1; translate: 0 -50%; }
 
 .mx-event-cols { display: grid; grid-template-columns: minmax(0, 1fr) clamp(330px, 26%, 460px); align-items: start; gap: 40px; position: relative; }
 .mx-event-main { container: main / inline-size; }
@@ -97,6 +118,9 @@ html[data-theme="dark"] .mx-peek { --paper: color-mix(in oklab, var(--mx-ink) 13
 .mx-peek.is-on { opacity: 1; visibility: visible; transition: opacity .12s, translate .25s var(--mx-ease); }
 .mx-peek::after { content: ""; position: absolute; left: var(--at, 50%); bottom: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 2px; background: var(--paper); rotate: 45deg; }
 .mx-peek.is-below::after { top: -6px; bottom: auto; }
+.mx-ring .mx-peek { left: 50%; bottom: calc(100% + 11px); max-width: none; padding: 9px 14px 10px; white-space: nowrap; --x: -50%; }
+.mx-ring .mx-peek.is-below { top: calc(100% + 11px); bottom: auto; }
+.mx-ring:is(:hover, :focus-visible) .mx-peek { opacity: 1; visibility: visible; }
 .mx-peek > b { font-size: 1.04rem; font-weight: 650; line-height: 1.3; }
 .mx-peek p { color: var(--mx-soft); overflow-wrap: anywhere; }
 .mx-peek .mx-peek-time { display: flex; align-items: center; gap: 16px; font-variant-numeric: tabular-nums; }
@@ -113,6 +137,8 @@ html[data-theme="dark"] .mx-peek { --paper: color-mix(in oklab, var(--mx-ink) 13
 .mx-mt { position: relative; display: grid; grid-template-columns: 84px minmax(0, 1fr) 118px; align-content: start; gap: 0 16px; padding: 12px 16px 13px; border-radius: var(--mx-r-s); scroll-margin-top: 130px; transition: background var(--mx-hover), opacity var(--mx-hover); }
 .mx-mt > time { font-weight: 500; line-height: 1.46; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mx-mt h4 { font: 650 1.08rem/1.35 var(--mx-body-font); letter-spacing: 0; }
+.mx-has-js .mx-mt h4 .mx-badge:has(.mx-ring) { position: relative; padding-left: 43px; }
+.mx-mt h4 .mx-ring { position: absolute; left: 12px; top: 50%; translate: 0 -50%; }
 .mx-mt h4 .mx-badge { padding: 0 0 0 12px; background: none; color: var(--mx-live); }
 .mx-mt-main p { margin-top: 3px; color: var(--mx-soft); font-size: .96rem; line-height: 1.45; overflow-wrap: anywhere; }
 .mx-mt-main p:empty { display: none; }

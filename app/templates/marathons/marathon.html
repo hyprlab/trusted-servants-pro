@@ -1,5 +1,5 @@
 {% extends "marathons/base.html" %}
-{% from "marathons/_macros.html" import marathon_card, copy, state_badge, format_chip, zone_picker, crest with context %}
+{% from "marathons/_macros.html" import marathon_card, copy, state_badge, format_chip, zone_picker, crest, dial with context %}
 {% set m = marathon %}
 {% set page_og_title = m.title %}
 {% set page_og_description = m.summary or (c.dates ~ '. Hosted by ' ~ m.account.group_name ~ '.') %}
@@ -17,7 +17,7 @@
 <section class="mx-event-top">
   <div class="mx-wrap mx-event-head{% if m.artwork_filename %} has-art{% endif %}">
     <div>
-      <p class="mx-event-tags">{% if m.program %}<a class="mx-tag" href="{{ url_for('marathons.browse', type=m.program.slug) }}">{{ m.program.name }}</a>{% endif %}
+      <p class="mx-event-tags" data-mx-renew>{% if m.program %}<a class="mx-tag" href="{{ url_for('marathons.browse', type=m.program.slug) }}">{{ m.program.name }}</a>{% endif %}
         {{ format_chip(m) }}{% if c.occasion %}<span class="mx-tag">{{ c.occasion }}</span>{% endif %}{{ state_badge(c) }}</p>
       <h1>{{ m.title }}</h1>
       <p class="mx-event-when">{{ c.dates }}<span>{{ c.hours }}, {{ clock_label }}</span></p>
@@ -32,7 +32,7 @@
       <p class="mx-event-link">{{ link|replace('https://', '')|replace('http://', '') }}</p>
     </div>
     {% if m.artwork_filename %}
-    <a class="mx-event-art" href="{{ mx_art(m.artwork_filename) }}" target="_blank" rel="noopener" aria-label="See the artwork full size"><img src="{{ mx_art(m.artwork_filename, 1080) }}" alt="{{ m.artwork_alt or 'Artwork for ' ~ m.title }}"></a>
+    <a class="mx-event-art" data-lightbox href="{{ mx_art(m.artwork_filename) }}" target="_blank" rel="noopener" aria-label="See the artwork full size"><img src="{{ mx_art(m.artwork_filename, 1080) }}" alt="{{ m.artwork_alt or 'Artwork for ' ~ m.title }}"></a>
     {% else %}{{ crest(m.account, c.code) }}{% endif %}
   </div>
 </section>
@@ -42,15 +42,17 @@
   {% if c.canceled %}<p class="mx-note mx-note--warn"><b>This marathon is canceled.</b> {{ m.status_note or '' }}</p>
   {% elif m.status_note %}<p class="mx-note"><b>Update.</b> {{ m.status_note }}</p>{% endif %}
 
+  <div data-mx-renew>
   {% if not c.canceled and (now_meeting or next_meeting) and not c.over %}
   <section class="mx-live" aria-label="Now and next">
-    {% if now_meeting %}<div class="mx-live-now"><p><span class="mx-badge mx-badge--live"><i></i>On now</span> until {{ clock(now_meeting.ends_at) }}</p>
+    {% if now_meeting %}<div class="mx-live-now">{{ dial(now_meeting) }}<p><span class="mx-badge mx-badge--live"><i></i>On now</span> until {{ clock(now_meeting.ends_at) }}</p>
       <h2><a href="#m{{ now_meeting.id }}">{{ now_meeting.title or 'Meeting' }}</a></h2>{% if now_meeting.speaker %}<p>{{ now_meeting.speaker }}</p>{% endif %}
       {% if now_meeting.join_url %}<a class="mx-btn mx-btn--accent" href="{{ now_meeting.join_url|safe_url }}" target="_blank" rel="noopener">{{ icon('video') }}Join now</a>{% endif %}</div>{% endif %}
     {% if next_meeting %}<div class="mx-live-next"><p>{{ 'Up next' if now_meeting or c.live else 'First meeting' if next_meeting.id == m.meetings[0].id else 'Next meeting' }}</p>
       <h2><a href="#m{{ next_meeting.id }}">{{ next_meeting.title or 'Meeting' }}</a></h2><p><time datetime="{{ next_meeting.starts_at.isoformat() }}Z" data-mx-until>{{ clock(next_meeting.starts_at) }}</time>{% if next_meeting.speaker %}, {{ next_meeting.speaker }}{% endif %}</p></div>{% endif %}
   </section>
   {% endif %}
+  </div>
 
   <div class="mx-event-cols">
     <div class="mx-event-main">
@@ -91,10 +93,10 @@
           <section class="mx-part"><h3>{{ icon(part.icon) }}{{ part.label }}</h3>
             <ol>
               {% for r in part.rows %}{% set mt = r.meeting %}{% set kind = mt.kind if mt.title and mt.title|lower != mt.kind|default('', true)|lower else '' %}{% set join = mt.join_url if r.state == 'now' and not c.canceled else none %}
-              <li class="mx-mt is-{{ r.state }}{{ ' has-join' if join }}" id="m{{ r.id }}" data-kind="{{ mt.kind }}" data-find="{{ [r.time, mt.title, mt.kind, mt.speaker or '', mt.host or '', mt.language or '', mt.room or '', mt.notes or '']|join(' ')|lower }}">
+              <li class="mx-mt is-{{ r.state }}{{ ' has-join' if join }}" id="m{{ r.id }}" data-ends="{{ mt.ends_at.isoformat() }}Z" data-kind="{{ mt.kind }}" data-find="{{ [r.time, mt.title, mt.kind, mt.speaker or '', mt.host or '', mt.language or '', mt.room or '', mt.notes or '']|join(' ')|lower }}">
                 <time datetime="{{ mt.starts_at.isoformat() }}Z">{{ r.time }}</time>
                 <div class="mx-mt-main">
-                  <h4>{{ mt.title or mt.kind or 'Meeting' }}{% if r.state == 'now' %} <span class="mx-badge mx-badge--live"><i></i>On now</span>{% endif %}</h4>
+                  <h4>{{ mt.title or mt.kind or 'Meeting' }}{% if r.state == 'now' %} <span class="mx-badge mx-badge--live">{{ dial(mt) }}<i></i>On now</span>{% endif %}</h4>
                   <p class="mx-mt-meta">
                     {%- if kind %}<span class="mx-mt-kind">{{ kind }}</span>{% endif %}
                     {%- if mt.speaker %}<span><b>{{ mt.speaker }}</b></span>{% endif %}
@@ -156,4 +158,6 @@
 </div>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='marathons/js/schedule.js', v=app_build_id) }}" type="module"></script>{% endblock %}
+{% block styles %}{% if marathon.artwork_filename %}<link rel="stylesheet" href="{{ url_for('static', filename='css/image_lightbox.css', v=app_build_id) }}">{% endif %}{% endblock %}
+{% block scripts %}{% if marathon.artwork_filename %}<script src="{{ url_for('static', filename='js/image_lightbox.js', v=app_build_id) }}"></script>{% endif %}
+<script src="{{ url_for('static', filename='marathons/js/schedule.js', v=app_build_id) }}" type="module"></script>{% endblock %}
