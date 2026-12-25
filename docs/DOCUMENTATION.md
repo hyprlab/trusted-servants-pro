@@ -99,9 +99,16 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 **Fellowship accounts**
 
 - A fellowship signs up on the **Post a marathon** page (`/post-a-marathon`) and waits for an admin. The form is the **Sign-up form** element of the page builder, so you can move it to another page: every sign-up link follows it. Accounts to review show as a badge in the sidebar, in notifications and by email. Approve or decline them under **Accounts**.
+- On the form a fellowship checks how it meets: online, in person or both. In person asks for a country, a city and, where the country uses them, a postal code, which goes by its local name and format (ZIP code, Postcode, Eircode, PIN code). It can change these on its **Group profile**, and a new marathon starts with them.
 - An approved fellowship signs in at `/account/sign-in` and posts without further review. An admin can still hide or delete any marathon, put an account on hold, make a one-use password link, or work in an account on the fellowship's behalf.
 - These accounts are separate from TS Pro users. They have no role and can't open TS Pro admin. Passwords need at least 10 characters, and sign-in is limited to 8 tries for an account and 20 for an address in 15 minutes.
 - Artwork can be JPG, PNG, WebP or GIF, up to 20 MB. It is saved again as WebP, which removes hidden data such as where a photo was taken.
+
+**Searching by place**
+
+- The search finds a marathon or a group by its city, county, state or province, postal code and country, in full or short ("MD"), in several languages ("Bayern", "東京"), and by areas such as "New England" or "Scandinavia".
+- A misspelled word is taken for the closest one in use, and the results say so. A word that is a real place with nothing listed finds nothing.
+- The place names come with TS Pro (`app/marathons/places.db`), so no search or address leaves your server. `scripts/build_places.py` rebuilds the file from newer GeoNames data.
 
 **Adding and editing marathons yourself**
 

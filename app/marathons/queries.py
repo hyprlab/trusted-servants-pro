@@ -6,11 +6,11 @@ from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from urllib.parse import urlencode
 
-from sqlalchemy import func, or_
+from sqlalchemy import func
 from sqlalchemy.orm import contains_eager, joinedload
 
 from ..models import Marathon, MarathonAccount, MarathonMeeting, MarathonProgram, db
-from . import times
+from . import search, times
 from .vocab import OCCASION_NAMES
 
 WHEN = [
@@ -165,34 +165,8 @@ def public():
     return _open().options(joinedload(Marathon.account), joinedload(Marathon.program))
 
 
-def _search(query, text):
-    """Every word must appear somewhere: the marathon, who holds it, its
-    fellowship, or one of its meetings."""
-    for word in text.split()[:8]:
-        like = "%" + word.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-
-        def has(*cols, like=like):
-            return or_(*[c.ilike(like, escape="\\") for c in cols])
-
-        meetings = db.session.query(MarathonMeeting.marathon_id).filter(
-            has(MarathonMeeting.title, MarathonMeeting.speaker, MarathonMeeting.kind, MarathonMeeting.host)
-        )
-        types = db.session.query(MarathonProgram.id).filter(has(MarathonProgram.code, MarathonProgram.name))
-        query = query.filter(
-            or_(
-                has(Marathon.title, Marathon.summary, Marathon.description, Marathon.occasion),
-                has(Marathon.venue_name, Marathon.address, Marathon.region, MarathonAccount.group_name),
-                Marathon.id.in_(meetings),
-                Marathon.program_id.in_(types),
-            )
-        )
-    return query
-
-
 def scoped(query, f):
     """Every filter but the dates."""
-    if f.q:
-        query = _search(query, f.q)
     if f.types:
         ids = db.session.query(MarathonProgram.id).filter(MarathonProgram.slug.in_(f.types))
         query = query.filter(Marathon.program_id.in_(ids))
@@ -206,7 +180,7 @@ def scoped(query, f):
         query = query.filter(func.lower(Marathon.language) == f.language.lower())
     if f.group:
         query = query.filter(MarathonAccount.slug == f.group)
-    return query
+    return search.marathons(query, f.q) if f.q else query
 
 
 def overlapping(query, start, end):
@@ -269,20 +243,13 @@ def listed_programs():
 
 
 def groups(f):
-    """The approved groups of the types, with every word of the search in
-    their name, place or fellowship."""
+    """The approved groups of the types that match the search."""
     query = MarathonAccount.query.filter_by(status="approved").outerjoin(MarathonAccount.program)
     query = query.options(contains_eager(MarathonAccount.program))
     if f.types:
         query = query.filter(MarathonProgram.slug.in_(f.types))
-    for word in f.q.split()[:8]:
-        columns = (
-            MarathonAccount.group_name,
-            MarathonAccount.region,
-            MarathonProgram.code,
-            MarathonProgram.name,
-        )
-        query = query.filter(or_(*[c.icontains(word, autoescape=True) for c in columns]))
+    if f.q:
+        query = search.groups(query, f.q)
     return query.order_by(func.lower(MarathonAccount.group_name)).all()
 
 

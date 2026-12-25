@@ -89,7 +89,9 @@ def _seed_homepage_page(app):
 
 
 def _seed_marathon_site(app):
-    """While the Marathon website is on, make sure it has its homepage."""
+    """While the Marathon website is on, make sure it has its homepage and
+    knows where its groups are."""
+    from ..marathons import places
     from ..marathons.seed import ensure_site
     from ..models import SiteSetting
 
@@ -97,6 +99,7 @@ def _seed_marathon_site(app):
     if s is not None and s.is_marathon:
         ensure_site(s)
         db.session.commit()
+        places.fill()
 
 
 def _seed_admin(app):

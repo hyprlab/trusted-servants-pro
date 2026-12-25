@@ -21,7 +21,7 @@ from datetime import datetime, timedelta
 import marathon_demo_data as data
 
 from app import create_app
-from app.marathons import accounts, artwork, times
+from app.marathons import accounts, artwork, places, times
 from app.models import Marathon, MarathonAccount, MarathonMeeting, MarathonProgram, db
 from app.models.marathons import STAND_IN
 
@@ -52,7 +52,8 @@ def account(name, code, region, zone, **more):
         slug=slug,
         email=f"{MARK}{slug}{STAND_IN}",
         program=MarathonProgram.query.filter_by(code=code).first(),
-        region=region,
+        meets_in_person=bool(region),
+        **places.fields(**places.from_text(region)),
         timezone=zone,
         **more,
     )
@@ -110,7 +111,8 @@ def place(entry, group, dice):
     out = {}
     if entry.get("format", "online") != "online":
         hall, address, notes = data.HALLS[entry["group"]]
-        out.update(venue_name=hall, address=address, location_notes=notes, region=group.region)
+        out.update(venue_name=hall, address=address, location_notes=notes)
+        out.update({name: getattr(group, name) for name in places.KEPT})
     if entry.get("format", "online") != "in_person":
         number = f"{dice.randint(810, 899)} {dice.randint(1000, 9999)} {dice.randint(1000, 9999)}"
         # An example address, so nobody ends up in a stranger's meeting.

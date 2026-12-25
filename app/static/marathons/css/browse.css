@@ -84,6 +84,8 @@ html[data-theme="dark"] .mx-seg { --chip: color-mix(in oklab, var(--mx-soft) 38%
 .mx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 26px 2px 18px; }
 .mx-bar--end { justify-content: flex-end; margin: 14px 2px; }
 .mx-count { flex: 1; font-size: 1.1rem; white-space: nowrap; }
+.mx-meant { display: block; color: var(--mx-soft); font-size: .95rem; white-space: normal; }
+.mx-meant b { color: var(--mx-ink); }
 .mx-pager { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 34px; color: var(--mx-soft); }
 /* The next part of a long list: a dial turns while it is on its way. */
 .mx-grow-dial { display: none; width: 34px; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(currentcolor 0 14deg, transparent 14deg 30deg); mask: radial-gradient(closest-side, transparent 64%, #000 66%); animation: mx-grow 1.6s linear infinite; }

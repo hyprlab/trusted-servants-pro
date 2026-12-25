@@ -136,6 +136,11 @@
 {% if more %}<p class="mx-pager mx-grow" data-mx-grow data-after="{{ more.after }}" data-total="{{ more.total }}"><a class="mx-btn mx-btn--quiet" href="?{{ base }}{{ '&' if base }}show={{ more.show }}">Show more</a><span class="mx-grow-dial" aria-hidden="true"></span></p>{% endif %}
 {%- endmacro %}
 
+{#- A search with a misspelled word, as it was understood (search.py). -#}
+{%- macro meant_as(text) -%}
+{% if text %}<span class="mx-meant">Showing results for <b>{{ text }}</b></span>{% endif %}
+{%- endmacro %}
+
 {%- macro page_top(title, text='', eyebrow='') -%}
 <section class="mx-top">
   <div class="mx-wrap">

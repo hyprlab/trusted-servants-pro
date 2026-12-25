@@ -49,6 +49,7 @@ def _migrate_sqlite(app):
         _recovery_contact_and_nav_link_columns(add)
         _page_and_other_columns(add)
         _event_sync_and_blast_columns(add)
+        _marathon_columns(add)
         _site_setting_backfills(conn, newly_added)
         _seed_utility_bar(app, conn)
 
@@ -459,6 +460,17 @@ def _event_sync_and_blast_columns(add):
     # audience and each recipient's result.
     for col in ("body_html", "audience_json", "recipients_json"):
         add("trusted_servant_blast", col, "TEXT")
+
+
+def _marathon_columns(add):
+    # Where groups and marathons are, and how groups meet (models Placed).
+    for table in ("marathon_account", "marathon"):
+        add(table, "country", "VARCHAR(2)")
+        add(table, "city", "VARCHAR(120)")
+        add(table, "postal_code", "VARCHAR(20)")
+        add(table, "place_terms", "TEXT")
+    add("marathon_account", "meets_online", "BOOLEAN NOT NULL DEFAULT 1")
+    add("marathon_account", "meets_in_person", "BOOLEAN NOT NULL DEFAULT 0")
 
 
 def _site_setting_backfills(conn, newly_added):

@@ -29,7 +29,7 @@
 }
 .mxa-editor [hidden] { display: none !important; }
 .mxa-editor :is(input, select, textarea) { font: inherit; }
-.mxa-editor :is(.ac-help, .ac-problem, .ac-field > label, .ac-field > legend, .ac-label, .ac-choice small) { font-size: var(--fs-sm); }
+.mxa-editor :is(.ac-help, .ac-problem, .ac-field > label, .ac-field > legend, .ac-label, .ac-tiles small) { font-size: var(--fs-sm); }
 .mxa-editor .ac-panel { margin: 0; border: 1px solid var(--border); }
 .mxa-editor .ac-stack { display: grid; gap: var(--stack-gap); }
 .mxa-editor :is(.ac-head, .ac-tabs) { margin: 0; }

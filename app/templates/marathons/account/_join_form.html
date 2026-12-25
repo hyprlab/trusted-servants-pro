@@ -1,7 +1,7 @@
 {#- The sign-up form: on its own page (join.html) and in the builder's
     element (parts/join.html), each with joining.form_vars(). `part` is the
     level of its headings. -#}
-{% from "marathons/account/_fields.html" import text, area, program_field, zone_field, token with context %}
+{% from "marathons/account/_fields.html" import text, area, program_field, zone_field, meets_field, token with context %}
 <form class="ac-panel ac-join" id="sign-up" method="post" action="{{ mx_join_url }}#sign-up" novalidate>
   {{ token() }}
   {% if problems.check %}<p class="mx-note ac-bad" role="alert">{{ problems.check }}</p>{% elif problems %}<p class="mx-note ac-bad" role="alert">Something needs another look. See the notes below.</p>{% endif %}
@@ -9,7 +9,7 @@
     <div><{{ part }}>Your group</{{ part }}>
       {{ text('group_name', 'Group or committee name', 'As visitors should see it.') }}
       {{ program_field() }}
-      {{ text('region', 'City or area', 'Leave empty if you meet online only.') }}
+      {{ meets_field('How do you meet?') }}
       {{ text('website', 'Website', 'If you have one.', attrs='inputmode="url"') }}
       {{ zone_field('Your time zone') }}</div>
     <div><{{ part }}>You</{{ part }}>

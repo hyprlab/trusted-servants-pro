@@ -9,7 +9,7 @@ from datetime import datetime
 from flask import abort, flash, jsonify, redirect, request, url_for
 
 from ..models import Marathon, SiteSetting, db
-from . import accounts, artwork, drafting, queries, schedule_edit, times
+from . import accounts, artwork, drafting, places, queries, schedule_edit, times
 from .account_views import approved, page
 from .blueprint import bp
 from .context import base_url, card
@@ -49,7 +49,12 @@ class AccountDesk(Desk):
 
     def start_values(self):
         account = accounts.current()
-        return {"timezone": account.timezone, "format": "online", "program_id": account.program_id}
+        kind = "hybrid" if account.meets_online else "in_person"
+        return {
+            "timezone": account.timezone,
+            "format": kind if account.meets_in_person else "online",
+            "program_id": account.program_id,
+        }
 
 
 def _to_tab(desk, marathon, tab):
@@ -62,6 +67,7 @@ def _choices(desk, current_zone):
         "programs": queries.programs(),
         "occasions": OCCASIONS,
         "formats": FORMATS,
+        "countries": places.countries(),
         "zones": common,
         "more_zones": rest,
         **desk.choices(),
@@ -92,6 +98,7 @@ def _values(marathon):
     """The marathon's fields as its forms show them."""
     names = [
         *drafting.TEXT,
+        *places.TYPED,
         "account_id",
         "format",
         "occasion",
@@ -101,6 +108,7 @@ def _values(marathon):
         "slug",
     ]
     values = {name: getattr(marathon, name) if getattr(marathon, name) is not None else "" for name in names}
+    values["country"] = values["country"] or places.country_of(marathon.timezone)
     values["own_color"] = "1" if marathon.accent_color else ""
     for name, moment in (("start", marathon.starts_at), ("end", marathon.ends_at)):
         local = times.to_local(moment, marathon.timezone)

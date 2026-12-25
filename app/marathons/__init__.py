@@ -6,6 +6,9 @@ the fellowships themselves.
   settings.py       the site's settings, one JSON object on SiteSetting
   times.py          time zones: UTC in the database, a clock on the page
   queries.py        which marathons and meetings a visitor asked for
+  search.py         finding them by words, places and near misses
+  fold.py           text the way the search compares it
+  places.py         countries, cities and postal codes, from places.db
   paging.py         long lists that grow on scrolling
   schedule.py       a marathon's meetings grouped by day and part of day
   calendar.py       the month, week and day calendars

@@ -16,6 +16,17 @@ MARATHON_FORMATS = ("online", "in_person", "hybrid")
 MARATHON_STATUSES = ("draft", "published", "canceled")
 
 
+class Placed:
+    """Where a group or a marathon is (marathons/places.py): what was typed,
+    ``region``, the way it's shown, and the names it's searched by."""
+
+    country = db.Column(db.String(2))
+    city = db.Column(db.String(120))
+    postal_code = db.Column(db.String(20))
+    region = db.Column(db.String(200))
+    place_terms = db.Column(db.Text)
+
+
 class MarathonProgram(db.Model):
     """A fellowship type marathons are filed under: AA, NA, CMA..."""
 
@@ -33,7 +44,7 @@ class MarathonProgram(db.Model):
 STAND_IN = "@no-email.invalid"
 
 
-class MarathonAccount(db.Model):
+class MarathonAccount(Placed, db.Model):
     """A fellowship's own account on the Marathon website. It is separate
     from ``User``: it never signs in to TS Pro admin."""
 
@@ -47,7 +58,9 @@ class MarathonAccount(db.Model):
     password_hash = db.Column(db.String(255))
     website = db.Column(db.String(500))
     phone = db.Column(db.String(60))
-    region = db.Column(db.String(160))
+    # How the group meets; one that meets in person has a place.
+    meets_online = db.Column(db.Boolean, nullable=False, default=True)
+    meets_in_person = db.Column(db.Boolean, nullable=False, default=False)
     about = db.Column(db.Text)
     logo_filename = db.Column(db.String(500))
     timezone = db.Column(db.String(64), nullable=False, default="America/New_York")
@@ -76,7 +89,7 @@ class MarathonAccount(db.Model):
         return "" if self.email.endswith(STAND_IN) else self.email
 
 
-class Marathon(db.Model):
+class Marathon(Placed, db.Model):
     __tablename__ = "marathon"
     id = db.Column(db.Integer, primary_key=True)
     account_id = db.Column(
@@ -100,7 +113,6 @@ class Marathon(db.Model):
 
     venue_name = db.Column(db.String(200))
     address = db.Column(db.String(400))
-    region = db.Column(db.String(160))
     location_notes = db.Column(db.Text)
     map_url = db.Column(db.String(1000))
 

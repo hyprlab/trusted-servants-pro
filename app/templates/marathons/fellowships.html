@@ -1,7 +1,7 @@
 {#- The groups that post here, found by name, place or fellowship. The bar is
     the marathon list's (_filters.html, site.js), its types always in view. -#}
 {% extends "marathons/base.html" %}
-{% from "marathons/_macros.html" import page_top, program_pill, dial, empty, grow with context %}
+{% from "marathons/_macros.html" import page_top, program_pill, dial, empty, grow, meant_as with context %}
 {% block title %}Fellowships · {{ mx.name }}{% endblock %}
 {% block content %}
 {{ page_top('Fellowships', 'Find a group, and see everything it hosts.') }}
@@ -9,7 +9,7 @@
 <div class="mx-wrap" data-mx-swap="results">
   <form class="mx-filters" action="{{ action }}" method="get" data-mx-filters role="search">
     <div class="mx-filter-bar"><div class="mx-search">{{ icon('search') }}
-      <input type="search" name="q" value="{{ f.q }}" placeholder="Group, city or fellowship" aria-label="Search groups">
+      <input type="search" name="q" value="{{ f.q }}" placeholder="Group, place or fellowship" aria-label="Search groups">
       <button class="mx-sr" tabindex="-1">Search</button></div></div>
     {% if programs|length > 1 %}<div class="mx-chips" role="group" aria-label="Fellowship">{% for p in programs %}
       <label class="mx-chip" style="--c: {{ p.color }}; --ci: {{ mx_ink_on(p.color) }}" title="{{ p.name }}"><input type="checkbox" name="type" value="{{ p.slug }}"{% if p.slug in f.types %} checked{% endif %}><span>{{ p.code }}</span></label>{% endfor %}
@@ -17,7 +17,7 @@
     <noscript><button class="mx-btn mx-btn--brand">Apply</button></noscript>
   </form>
   <div class="mx-bar">
-    <p class="mx-count" role="status"><b>{{ total }}</b> group{{ '' if total == 1 else 's' }}</p>
+    <p class="mx-count" role="status"><b>{{ total }}</b> group{{ '' if total == 1 else 's' }}{{ meant_as(search_meant()) }}</p>
     {% if f.types|length == 1 %}{% for p in programs if p.slug in f.types %}{% set n = program_counts.get(p.id, 0) %}
     <a class="mx-link" href="{{ url_for('marathons.browse', type=p.slug, when=none if n else 'past') }}">{{ ('See the ' ~ n ~ ' ' ~ p.code ~ ' marathon' ~ ('' if n == 1 else 's')) if n else 'Past ' ~ p.code ~ ' marathons' }}{{ icon('arrow-right') }}</a>{% endfor %}{% endif %}
   </div>

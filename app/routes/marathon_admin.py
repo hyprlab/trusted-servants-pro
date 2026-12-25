@@ -7,7 +7,7 @@ app/marathons/ (account_views.py, marathon editor is shared: marathon_editor.py)
 from flask import flash, jsonify, redirect, render_template, request, url_for
 
 from ..marathons import accounts as fellowship_accounts
-from ..marathons import artwork, drafting, mail, queries, times
+from ..marathons import artwork, drafting, mail, queries, search, times
 from ..marathons import settings as marathon_settings
 from ..marathons.context import art_url, base_url, cards, ink_on, join_url
 from ..models import Marathon, MarathonAccount, MarathonProgram, db
@@ -79,11 +79,7 @@ def _listed(show, text):
         )
     else:
         query = query.order_by(Marathon.starts_at.desc())
-    for word in text.split()[:6]:
-        query = query.filter(
-            db.or_(Marathon.title.icontains(word), MarathonAccount.group_name.icontains(word))
-        )
-    return query
+    return search.marathons(query, text) if text else query
 
 
 @bp.route("/marathons/list")
@@ -149,10 +145,8 @@ def marathon_accounts():
         show = "pending" if counts.get("pending") else "approved"
     text = request.args.get("q", "").strip()[:120]
     rows = MarathonAccount.query.filter_by(status=show)
-    for word in text.split()[:6]:
-        rows = rows.filter(
-            db.or_(*[c.icontains(word) for c in (MarathonAccount.group_name, MarathonAccount.email)])
-        )
+    if text:
+        rows = search.groups(rows, text, MarathonAccount.email, MarathonAccount.contact_name)
     order = MarathonAccount.created_at if show == "pending" else MarathonAccount.group_name
     return _render(
         "accounts",

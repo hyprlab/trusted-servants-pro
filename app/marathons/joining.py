@@ -6,7 +6,7 @@ page it has one of its own at /account/join."""
 from flask import abort, g, make_response, redirect, request, url_for
 
 from ..models import MarathonAccount, SiteSetting, db
-from . import accounts, mail, queries, settings, times
+from . import accounts, mail, places, queries, settings, times
 from .blueprint import bp
 from .context import account_page as page
 from .context import join_url
@@ -18,10 +18,12 @@ def form_vars():
     that didn't go through, what was typed and what is wrong with it."""
     common, rest = times.zone_choices()
     values, problems, _status = _tried()
+    zone = times.visitor_zone(SiteSetting.query.first())
     return {
-        "values": values or {"timezone": times.visitor_zone(SiteSetting.query.first())},
+        "values": values or {"timezone": zone, "country": places.country_of(zone)},
         "problems": problems,
         "programs": queries.programs(),
+        "countries": places.countries(),
         "zones": common,
         "more_zones": rest,
     }

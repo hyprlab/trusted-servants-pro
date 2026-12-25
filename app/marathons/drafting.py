@@ -5,7 +5,7 @@ import re
 from datetime import datetime, timedelta
 
 from ..models import EntitySlugHistory, Marathon, MarathonMeeting, MarathonProgram, db
-from . import schedule_edit, times
+from . import places, schedule_edit, times
 from .accounts import clean_email, unique_slug, valid_email
 from .vocab import FORMAT_NAMES, OCCASION_NAMES
 
@@ -16,7 +16,6 @@ TEXT = {
     "language": 60,
     "venue_name": 200,
     "address": 400,
-    "region": 160,
     "location_notes": 2000,
     "map_url": 1000,
     "zoom_url": 1000,
@@ -146,7 +145,7 @@ def create(account, form, problems=None):
         timezone=tz_name,
         starts_at=times.to_utc(start, tz_name),
         ends_at=times.to_utc(end, tz_name),
-        region=account.region,
+        **{name: getattr(account, name) for name in places.KEPT},
         website=account.website,
         contact_name=account.contact_name,
         contact_email="",
@@ -180,6 +179,10 @@ def update(marathon, form, more=None):
     """Save whichever fields the form has, and what ``more(marathon, form)``
     takes from it. Nothing changes on a Problem."""
     values, problems = _texts(form)
+    if "city" in form and form.get("format") != "online":
+        place, wrong = places.check(form)
+        values.update(place)
+        problems.update(wrong)
     try:
         if more:
             more(marathon, form)
@@ -225,6 +228,7 @@ _COPIED = [c for c in TEXT if c != "status_note"] + [
     "format",
     "timezone",
     "accent_color",
+    *places.KEPT,
 ]
 _COPIED += ["artwork_filename"]
 
@@ -257,7 +261,14 @@ def checklist(marathon):
         own = bool(marathon.meetings) and all(m.zoom_url or m.zoom_id for m in marathon.meetings)
         out.append(("where", "How to join online", has_link or own, True))
     if in_person:
-        out.append(("where", "Where it is held", bool(marathon.address or marathon.venue_name), True))
+        out.append(
+            (
+                "where",
+                "Where it is held",
+                bool(marathon.city and (marathon.address or marathon.venue_name)),
+                True,
+            )
+        )
     out.append(("schedule", "The meeting schedule", bool(marathon.meetings), False))
     out.append(("artwork", "Artwork", bool(marathon.artwork_filename), False))
     out.append(("details", "A short summary", bool(marathon.summary), False))

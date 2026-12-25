@@ -8,11 +8,11 @@ from functools import wraps
 from flask import flash, redirect, request, session, url_for
 
 from ..models import SiteSetting, db
-from . import accounts, artwork, mail, queries, times
+from . import accounts, artwork, mail, places, queries, times
 from .blueprint import bp
 from .context import account_page as page
 from .context import cards
-from .profile import TEXT, profile_values
+from .profile import MEETS, TEXT, profile_values
 
 
 def signed_in(view):
@@ -153,7 +153,11 @@ def _save_logo(account):
 @approved
 def account_profile():
     account, problems = accounts.current(), {}
-    values = {k: getattr(account, k) or "" for k in (*TEXT, "program_id", "timezone", "email")}
+    values = {
+        k: getattr(account, k) or ""
+        for k in (*TEXT, *MEETS, *places.TYPED, "program_id", "timezone", "email")
+    }
+    values["country"] = values["country"] or places.country_of(account.timezone)
     if request.method == "POST":
         changed, problems = profile_values(request.form)
         old_logo = ""
@@ -169,9 +173,10 @@ def account_profile():
             flash("Your group's profile is saved.", "success")
             return redirect(url_for("marathons.account_profile"))
         db.session.rollback()
-        values.update(request.form.to_dict())
+        values.update({name: "" for name in MEETS} | request.form.to_dict())
     common, rest = times.zone_choices(account.timezone)
-    lists = {"programs": queries.programs(), "zones": common, "more_zones": rest}
+    lists = {"programs": queries.programs(), "countries": places.countries()}
+    lists.update(zones=common, more_zones=rest)
     return page("profile", account=account, values=values, problems=problems, sign_in_problem="", **lists)
 
 

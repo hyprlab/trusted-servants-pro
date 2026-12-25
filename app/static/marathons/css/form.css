@@ -19,9 +19,33 @@
 }
 :is(.mx-account, .mx-joinsec) .ac-field textarea { line-height: 1.5; resize: vertical; }
 :is(.mx-account, .mx-joinsec) :is(.ac-field, .ac-row) :is(input, select, textarea):focus { border-color: var(--mx-brand); outline: 3px solid color-mix(in srgb, var(--mx-brand) 26%, transparent); }
-:is(.mx-account, .mx-joinsec) .has-problem :is(input, select, textarea) { border-color: var(--mx-live); }
+:is(.mx-account, .mx-joinsec) .has-problem:not(.ac-meets) :is(input, select, textarea) { border-color: var(--mx-live); }
 .ac-help { margin-top: 5px !important; color: var(--mx-soft); font-size: .93rem; line-height: 1.4; }
 .ac-problem { margin-top: 6px !important; color: var(--mx-live); font-size: .96rem; font-weight: 600; }
+
+/* One of a few, or some of them, as tiles. */
+.ac-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px; }
+.ac-tiles input { position: absolute; opacity: 0; }
+.ac-tiles span { display: grid; gap: 2px; height: 100%; align-content: start; padding: 15px 17px; border: 2px solid var(--mx-line); border-radius: var(--mx-r-s); cursor: pointer; transition: border-color .2s, background var(--mx-hover); }
+.ac-tiles .icon { width: 24px; height: 24px; margin-bottom: 5px; color: var(--mx-link); }
+.ac-tiles small { color: var(--mx-soft); font-size: .92rem; }
+.ac-tiles input:checked + span { border-color: var(--mx-link); background: color-mix(in srgb, var(--mx-link) 9%, var(--mx-surface)); }
+.ac-tiles input:focus-visible + span { outline: 3px solid var(--mx-accent); outline-offset: 2px; }
+.ac-meets .ac-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.ac-meets .ac-tiles span { position: relative; padding-right: 50px; }
+.ac-meets i { position: absolute; top: 15px; right: 15px; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--mx-soft); border-radius: 6px; transition: background .2s, border-color .2s; }
+.ac-meets i .icon { width: 16px; height: 16px; margin: 0; color: var(--mx-surface); opacity: 0; transform: scale(.5); transition: opacity .2s, transform .2s; }
+.ac-meets input:checked + span i { border-color: var(--mx-link); background: var(--mx-link); }
+.ac-meets input:checked + span i .icon { opacity: 1; transform: none; }
+.ac-meets.has-problem > .ac-tiles:not(:has(:checked)) span { border-color: var(--mx-live); }
+.ac-meets > .ac-tiles:has(:checked) ~ .ac-problem { display: none; }
+
+/* Where, once In person is checked. */
+.ac-reveal { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .4s var(--mx-ease), opacity .3s, visibility .4s; }
+.ac-reveal > div { min-height: 0; overflow: clip; overflow-clip-margin: 4px; }
+.ac-reveal .ac-grid { padding-top: 18px; }
+.ac-meets:has([name="meets_in_person"]:checked) .ac-reveal { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .ac-reveal { transition: none; } }
 
 /* ———— Signing up ———— */
 .ac-join { gap: 26px; scroll-margin-top: calc(var(--mx-head) + 20px); }

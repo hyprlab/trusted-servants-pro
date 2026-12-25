@@ -1,11 +1,12 @@
 {% extends "marathons/account/base.html" %}
-{% from "marathons/account/_fields.html" import text, area, choose, program_field, zone_field, moment, format_field, token with context %}
+{% from "marathons/account/_fields.html" import text, area, choose, program_field, zone_field, moment, format_field, meets_field, token with context %}
 {% block page_title %}Group profile{% endblock %}{% block page_class %} ac-medium{% endblock %}
 {% block page %}
 <div class="ac-head"><h1>Group profile</h1>{% if mx_account %}<a class="mx-btn mx-btn--quiet" href="{{ url_for('marathons.fellowship_page', slug=account.slug) }}" target="_blank">{{ icon('external-link') }}See your page</a>{% endif %}</div>
 <form class="ac-panel" method="post" enctype="multipart/form-data" data-guard novalidate>{{ token() }}
-  <div class="ac-grid">{{ text('group_name', 'Group or committee name', cls='ac-wide') }}{{ program_field() }}{{ text('region', 'City or area') }}
-    {{ text('website', 'Website', attrs='inputmode="url"') }}{{ zone_field('Your time zone', 'New marathons start with this one.') }}
+  <div class="ac-grid">{{ text('group_name', 'Group or committee name', cls='ac-wide') }}{{ program_field() }}{{ text('website', 'Website', attrs='inputmode="url"') }}
+    {{ meets_field('How does your group meet?') }}
+    {{ zone_field('Your time zone', 'New marathons start with this one.') }}
     {{ area('about', 'About your group', 'A few lines for your page on this site.') }}
     <div class="ac-field ac-wide{% if problems.logo %} has-problem{% endif %}"><label for="logo">Logo</label><div class="ac-logo">{% if account.logo_filename %}<img src="{{ mx_art(account.logo_filename, 240) }}" alt="Your logo">{% endif %}<input id="logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div>
       {% if problems.logo %}<p class="ac-problem">{{ problems.logo }}</p>{% endif %}
