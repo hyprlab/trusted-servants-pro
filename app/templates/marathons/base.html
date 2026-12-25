@@ -31,8 +31,8 @@
 <style>:root { --mx-brand: {{ mx.brand }}; --mx-on-brand: {{ mx_ink }}; --mx-accent: {{ mx.accent }}; --mx-on-accent: {{ mx_accent_ink }}; --mx-head-font: {{ font_stack(mx.heading_font)|safe }}; --mx-body-font: {{ font_stack(mx.body_font)|safe }}; }</style>
 {% block styles %}{% endblock %}
 <script src="{{ url_for('static', filename='marathons/js/head.js', v=app_build_id) }}"></script>
-{#- Static files are cached for a month, so the shared module needs its version too. #}
-<script type="importmap">{"imports": {"{{ url_for('static', filename='marathons/js/dom.js').split('?')[0] }}": "{{ url_for('static', filename='marathons/js/dom.js', v=app_build_id) }}"}}</script>
+{#- Static files are cached for a month, so the shared modules need their version too. #}
+<script type="importmap">{"imports": { {%- for file in ['dom', 'heroes/stage'] %}{% set file = 'marathons/js/' ~ file ~ '.js' %}"{{ url_for('static', filename=file).split('?')[0] }}": "{{ url_for('static', filename=file, v=app_build_id) }}"{{ ', ' if not loop.last }}{% endfor -%} }}</script>
 {% if builder_canvas %}{% include "builder/_canvas_head.html" %}{% endif %}<!--hw-head--></head>
 <body class="mx-body mx-t-{{ mx.theme }}{% if builder_canvas %} hw-builder-canvas hw-canvas--{{ builder_kind }}{% endif %}{% block body_class %}{% endblock %}" style="{{ font_css_vars(site) }} {{ design_css_vars(site) }}"{% if builder_canvas %} data-hw-canvas{% endif %}>
 <a class="mx-skip" href="#mx-main">Skip to content</a>

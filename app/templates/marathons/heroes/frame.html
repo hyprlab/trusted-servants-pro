@@ -1,7 +1,7 @@
 {#- Evergreen: a framed panel, the words on one side and the next marathon on
     the other. With none coming up, a wreath of 24 hours. -#}
-{% from "marathons/heroes/_parts.html" import title, lead, search, type_links, buttons with context %}
-<section class="mx-hero mx-hero--frame"{{ look }}><div class="mx-frame">
+{% from "marathons/heroes/_parts.html" import motion, title, lead, search, type_links, buttons with context %}
+<section class="mx-hero mx-hero--frame"{{ look }}{{ motion() }}><div class="mx-frame">
   <div class="mx-hero-in">{{ title() }}{{ lead() }}{{ search() }}{{ type_links() }}{{ buttons() }}</div>
   {% if next_card %}{% set c = next_card %}{% set m = c.marathon %}
   <a class="mx-frame-next" href="{{ c.url }}" style="--c: {{ c.color }}; --ci: {{ c.ink }}">

@@ -14,6 +14,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - Themes for the Marathon website (`app/marathons/themes.py`, `static/marathons/css/themes/`, templates `heroes/` and `cards/`): Daybreak, Transit, Playbill, Evergreen and Night Shift. `marathon_settings_json` stores only what differs from the theme, and the changes to each theme under `looks`.
 - Design panels for the `mx_*` builder elements (`app/builder/elements/_marathon_design.py`, `_marathon.css`).
 - The marathon editor (`app/marathons/editor.py`) is open at two desks (`desk.py`): a fellowship's account, and TS Pro admin (`app/routes/marathon_editor.py`). An account made for a group with no email address gets a stand-in address ending in `@no-email.invalid`, which no mail goes to.
+- Each theme's hero moves and follows the pointer (`static/marathons/js/heroes/`, one module per hero, loaded by `site.js` only where there is a hero). It runs only while the hero is in view, never for visitors who ask for less motion, and the hero's "Keep the picture still" switch turns it off.
+- `scripts/marathon_demo.py` fills a development install with made-up groups and marathons, and takes them out again.
 - Bricolage Grotesque font, self-hosted.
 
 ### Changed
@@ -21,6 +23,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - "Web Frontend" is "Fellowship website" on every screen. Addresses and setting names are the same as before.
 - The admin and the Marathon website share one stylesheet of `@font-face` rules, `css/admin/00-fonts.css`.
 - The counts behind the sidebar badges moved to `app/attention.py`, and the website part of the admin search to `app/routes/search_website.py`.
+
+### Fixed
+
+- Thumbnails are written under a passing name and moved into place (`_save_thumb` in `app/thumbnails.py`). A second request could be sent a half-written file, which browsers then kept for a month.
 
 ## [5.3.1] — 2026-12-23
 

@@ -29,19 +29,22 @@ html[data-theme="dark"] {
 
 /* ———— Hero ———— */
 .mx-hero--dial { align-items: center; gap: 16px; padding-block: calc(var(--mx-head) - 14px) 34px; text-align: center; }
-.mx-dial-box { position: relative; display: grid; place-items: center; width: min(94vw, 700px, 62svh); min-width: min(94vw, 460px); aspect-ratio: 1; }
+.mx-dial-box { position: relative; z-index: 1; display: grid; place-items: center; width: min(94vw, 700px, 62svh); min-width: min(94vw, 460px); aspect-ratio: 1; }
 .mx-dial { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .mx-dial rect { fill: color-mix(in srgb, currentcolor 17%, transparent); }
-.mx-dial rect.is-on { fill: var(--mx-accent); transform-box: fill-box; transform-origin: 50% 100%; animation: mx-tick .7s var(--mx-ease) calc(var(--i) * 28ms) backwards; }
+.mx-dial rect { transform-box: fill-box; transform-origin: 50% 100%; }
+.mx-dial-seek { stroke: var(--mx-accent); stroke-width: 2; stroke-linecap: round; opacity: 0; }
+.mx-rings { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; }
+.mx-dial rect.is-on { fill: var(--mx-accent); animation: mx-tick .7s var(--mx-ease) calc(var(--i) * 28ms) backwards; }
 @keyframes mx-tick { from { transform: scaleY(.12); opacity: .2; } }
 .mx-dial text { fill: currentcolor; font: 500 10px/1 var(--mx-body-font); opacity: .62; }
 .mx-dial-hand { stroke: currentcolor; stroke-width: 2.4; }
 .mx-dial-now { fill: currentcolor; }
-.mx-dial-box .mx-hero-in { width: 54%; }
+.mx-dial-box .mx-hero-in { width: 49%; }
 .mx-dial-box .mx-hero-title { font-size: clamp(1.8rem, min(5.4vw, 6.2svh), 3.7rem); line-height: .98; }
 .mx-hero--dial em { font-style: normal; opacity: 1; color: var(--mx-accent); }
 .mx-dial-box .mx-lead { margin: 14px auto 0; font-size: clamp(.95rem, 1.7svh, 1.1rem); }
-.mx-dial-foot { width: min(640px, 100% - 32px); }
+.mx-dial-foot { position: relative; z-index: 2; width: min(640px, 100% - 32px); }
 .mx-dial-says { opacity: .82; }
 .mx-dial-foot .mx-search { margin-top: 12px; background: color-mix(in oklab, currentcolor 9%, var(--mx-top)); color: inherit; }
 .mx-dial-foot .mx-search :is(input, .icon), .mx-dial-foot .mx-search input::placeholder { color: inherit; }

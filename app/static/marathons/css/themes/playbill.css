@@ -27,14 +27,21 @@ html[data-theme="dark"] {
 .mx-hero--bill .mx-hero-in { width: 100%; margin: auto 0; padding: 0 clamp(18px, 3.4vw, 56px) 44px; }
 .mx-hero--bill .mx-hero-title { max-width: 11ch; font-size: clamp(2.9rem, 12vw, min(11.5rem, 21svh)); line-height: .84; letter-spacing: -.055em; }
 .mx-hero--bill em { padding: 0; font-style: normal; opacity: 1; color: var(--mx-accent); }
+/* The light that follows the mouse: 200 pixels across, scaled by bill.js. */
+.mx-light { position: absolute; left: -100px; top: -100px; z-index: 0; width: 200px; height: 200px; border-radius: 50%; background: var(--mx-accent); pointer-events: none; }
+.mx-hero--bill [data-mx-lit] { position: relative; }
+.mx-lit, .mx-unlit { display: block; }
+.mx-lit { position: absolute; inset: 0; clip-path: circle(0); color: var(--mx-on-accent); pointer-events: none; user-select: none; }
+.mx-hero--bill .mx-lit em { color: var(--mx-brand); }
 .mx-bill-foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 620px); align-items: end; gap: 24px 50px; margin-top: 34px; }
 .mx-bill-foot .mx-lead { max-width: 34ch; margin: 0; font-weight: 550; }
 .mx-hero--bill .mx-search { margin: 0; padding: 0 0 0 20px; }
 .mx-hero--bill .mx-search .mx-btn { align-self: stretch; padding-inline: 28px; background: var(--mx-ink); color: var(--mx-bg); }
 .mx-hero--bill .mx-search input { min-height: 64px; }
-.mx-bill-blocks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-.mx-bill-blocks a { display: grid; align-items: end; height: clamp(84px, 13svh, 132px); padding: 12px 14px; container-type: inline-size; background: var(--c); color: var(--ci); text-decoration: none; transition: transform .35s var(--mx-ease); }
-.mx-bill-blocks a:hover { transform: translateY(-12px); }
+.mx-bill-blocks { position: relative; z-index: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.mx-bill-blocks a { position: relative; display: grid; align-items: end; height: clamp(84px, 13svh, 132px); padding: 12px 14px; container-type: inline-size; background: var(--c); color: var(--ci); text-decoration: none; transition: transform .35s var(--mx-ease); }
+.mx-bill-blocks a::after { content: ""; position: absolute; inset: 100% 0 auto; height: 110px; background: inherit; }
+.mx-hero:not([data-mx-motion]) .mx-bill-blocks a:hover { transform: translateY(-12px); }
 .mx-bill-blocks b { font: 400 min(3.2rem, calc(125cqw / var(--n)))/.9 var(--mx-head-font); letter-spacing: -.05em; white-space: nowrap; }
 
 .mx-top { padding-bottom: 44px; margin-bottom: 40px; }

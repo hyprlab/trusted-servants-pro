@@ -1,5 +1,9 @@
 {#- What every theme's hero is made of: `v` (the element's values),
     `heading_tag`, `types`. -#}
+{#- The movement of the picture (static/marathons/js/heroes/), unless the
+    element says to keep it still. -#}
+{% macro motion() %}{% if not v.still %} data-mx-motion="{{ url_for('static', filename='marathons/js/heroes/' ~ mx_theme.hero ~ '.js', v=app_build_id) }}"{% endif %}{% endmacro %}
+
 {% macro title() %}{% if v.eyebrow %}<p class="mx-eyebrow">{{ v.eyebrow }}</p>{% endif %}
 <{{ heading_tag }} class="mx-hero-title">{{ v.heading }}{% if v.faded %} <em>{{ v.faded }}</em>{% endif %}</{{ heading_tag }}>{% endmacro %}
 

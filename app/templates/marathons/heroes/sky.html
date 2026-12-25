@@ -1,8 +1,8 @@
 {#- Daybreak: the night sky down to the first light, the fellowship types
     floating in it. -#}
-{% from "marathons/heroes/_parts.html" import title, lead, search, type_links, buttons with context %}
+{% from "marathons/heroes/_parts.html" import motion, title, lead, search, type_links, buttons with context %}
 {%- set places = [(5, 20, 108, -13, 0), (84, 16, 122, 11, 0), (11, 57, 78, 11, 2), (80, 56, 92, -11, 1), (20, 30, 52, 20, 5), (75, 36, 56, -18, 5), (2, 76, 68, 15, 6), (93, 72, 62, -8, 6)] -%}
-<section class="mx-hero mx-hero--sky"{{ look }}>
+<section class="mx-hero mx-hero--sky"{{ look }}{{ motion() }}>
   {% if tiles %}<div class="mx-tiles" aria-hidden="true">{% for p in tiles[:8] %}{% set x, y, s, r, b = places[loop.index0] %}
     <span class="mx-tile" style="--c: {{ p.color }}; --ci: {{ mx_ink_on(p.color) }}; --x: {{ x }}%; --y: {{ y }}%; --s: {{ s }}px; --r: {{ r }}deg; --b: {{ b }}px; --t: {{ 7 + loop.index }}s; --k: {{ [0.36, 1.4 / (p.code|length)]|min }}">{{ p.code }}</span>{% endfor %}</div>{% endif %}
   <div class="mx-hero-in">{{ title() }}{{ lead() }}{{ search() }}{{ type_links() }}{{ buttons() }}</div>

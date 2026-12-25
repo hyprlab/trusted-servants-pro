@@ -63,6 +63,10 @@ things up.
 - Five themes (Daybreak, Transit, Playbill, Evergreen and Night Shift), each
   with its own hero, marathon cards and section layouts. Every theme keeps the
   changes made to it.
+- Each hero moves and follows the mouse: a sun that rises where you point, train
+  lines you can pluck, a stage light, fir boughs in the wind, or a dial that
+  tells how many meetings each hour has. A switch keeps it still, and it stays
+  still for visitors whose device asks for less motion.
 - A header that shrinks on scroll and takes the color of what is under it, on
   every page.
 - Admins choose the name, logo, theme, colors, fonts, light or dark

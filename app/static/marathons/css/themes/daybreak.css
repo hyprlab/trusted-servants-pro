@@ -27,6 +27,9 @@
   font: 750 calc(var(--s) * var(--k, .32))/1 var(--mx-body-font); letter-spacing: -.04em;
   filter: blur(var(--b, 0)); transform: rotate(var(--r)); animation: mx-float var(--t, 9s) ease-in-out infinite alternate;
 }
+.mx-hero:not([data-mx-motion]) .mx-tile { animation: none; }
+.mx-hero[data-mx-moving] .mx-tile { will-change: translate, rotate, transform; }
+.mx-stars { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; }
 @keyframes mx-float { to { transform: translateY(-20px) rotate(calc(var(--r) + 6deg)); } }
 
 .mx-top { background-image: linear-gradient(in oklab, var(--night), var(--dusk) 40%, var(--dawn) calc(100% - 130px), color-mix(in oklab, var(--mx-accent) 45%, var(--mx-bg)) calc(100% - 50px), var(--mx-bg)); }

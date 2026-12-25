@@ -132,6 +132,20 @@ function startGuide(root) {
 }
 startGuide(document);
 
+// ———— The hero's movement: its theme's own script, only where there is one ————
+function startHeroes() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  all("[data-mx-motion]:not([data-mx-moving])").forEach(async hero => {
+    hero.dataset.mxMoving = "";
+    (await import(hero.dataset.mxMotion)).default(hero);
+  });
+}
+startHeroes();
+// The page builder draws the hero again after every change.
+if (document.body.hasAttribute("data-hw-canvas")) {
+  new MutationObserver(startHeroes).observe(document.body, { childList: true, subtree: true });
+}
+
 // "in 25 min" beside the next meeting's time.
 function countdown() {
   all("[data-mx-until]").forEach(el => {

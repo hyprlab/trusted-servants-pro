@@ -396,6 +396,12 @@ ELEMENTS = [
             _switch(
                 "tiles", "Fellowships in the picture", help="The tiles, lines or blocks around the words."
             ),
+            _switch(
+                "still",
+                "Keep the picture still",
+                help="Otherwise it moves and follows the mouse, except for visitors whose device asks for "
+                "less motion.",
+            ),
             *_buttons(),
             _c("button2", "Second button text"),
             _c("url2", "Second button link"),
@@ -408,6 +414,7 @@ ELEMENTS = [
             "search": True,
             "types": True,
             "tiles": True,
+            "still": False,
             "button": "",
             "url": "",
             "button2": "",

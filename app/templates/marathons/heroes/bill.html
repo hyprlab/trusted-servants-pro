@@ -1,7 +1,7 @@
 {#- Playbill: a poster. The heading across the page, then a strip of flat
     blocks, one per fellowship. -#}
-{% from "marathons/heroes/_parts.html" import title, lead, search, buttons with context %}
-<section class="mx-hero mx-hero--bill"{{ look }}>
+{% from "marathons/heroes/_parts.html" import motion, title, lead, search, buttons with context %}
+<section class="mx-hero mx-hero--bill"{{ look }}{{ motion() }}>
   <div class="mx-hero-in">{{ title() }}
     <div class="mx-bill-foot">{{ lead() }}<div>{{ search() }}{{ buttons() }}</div></div></div>
   {% if types or tiles %}<nav class="mx-bill-blocks" aria-label="Fellowship types">

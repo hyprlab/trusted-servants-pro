@@ -71,6 +71,6 @@ border-radius: {{ unit(t.radius) }};
 %%SELECTOR%% .mx-tile {
 border-radius: {{ unit(design.tiles.radius) }};
 }
-%%SELECTOR%% :is(.mx-tiles, .mx-lines-map, .mx-dial, .mx-wreath) {
+%%SELECTOR%% :is(.mx-tiles, .mx-stars, .mx-lines-map, .mx-light, .mx-boughs, .mx-rings, .mx-dial, .mx-wreath) {
 opacity: {{ design.tiles.opacity }};
 }

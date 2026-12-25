@@ -17,13 +17,17 @@ New features:
 - fellowship accounts: sign up, get approved once, then post and update marathons without an admin
 - artwork uploads for marathons
 - adding and editing any marathon in TS Pro admin, for groups with or without an account
-- five themes for the Marathon website
+- five themes for the Marathon website, each with a moving hero that follows the mouse
 - Design panels for the marathon elements in the page builder
 
 Changes:
 
 - The Web Frontend module is now called Fellowship website
 - Only one website can be on at a time, Fellowship or Marathon
+
+Fixes:
+
+- a new picture sometimes showing as broken to the first visitors
 
 ## 5.3.1 — 2026-12-23 (latest)
 
