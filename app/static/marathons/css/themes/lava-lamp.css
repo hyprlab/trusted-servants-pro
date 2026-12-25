@@ -129,8 +129,8 @@ html[data-theme="dark"] {
 .mx-faq details { transition: border-radius .5s var(--mx-ease); }
 .mx-faq summary { font-size: 1.22rem; }
 .mx-rows { border-radius: 34px; }
-.mx-row-date { padding: 12px 0 13px; border-radius: var(--drop-2); }
-.mx-row:nth-child(2n) .mx-row-date { border-radius: var(--drop-1); }
+.mx-row-date, .mx-row:nth-child(2n) .mx-row-art { border-radius: var(--drop-2); }
+.mx-row-art, .mx-row:nth-child(2n) .mx-row-date { border-radius: var(--drop-1); }
 .mx-group img, .mx-group-code { border-radius: var(--drop-2); }
 .mx-ctasec { padding-block: 0; background-color: var(--glass); }
 .mx-ctasec::before { content: ""; position: absolute; z-index: 1; inset: -1px 0 auto; height: 128px; background: var(--mx-bg); mask: var(--drips) 30% 0 repeat-x; }

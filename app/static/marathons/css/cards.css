@@ -39,25 +39,46 @@
 }
 @media (max-width: 759px) { .mx-card--wide { grid-column: auto; } }
 
-.mx-rows { overflow: hidden; border-radius: var(--mx-r); background: var(--mx-surface); box-shadow: var(--mx-lift); }
-.mx-row { position: relative; display: grid; grid-template-columns: 62px minmax(0, 1.6fr) minmax(210px, 1fr) 240px; align-items: center; gap: 18px; padding: 16px 22px 16px 18px; transition: background .2s; }
-.mx-row + .mx-row { border-top: 1px solid var(--mx-line); }
-.mx-row:hover { background: color-mix(in srgb, var(--c) 7%, var(--mx-surface)); }
-.mx-row-date { display: grid; justify-items: center; padding: 8px 0 9px; border-radius: var(--mx-r-s); background: var(--c); color: var(--ci); font: 700 .85rem/1.15 var(--mx-body-font); }
+/* A line in a list. The date and the artwork are boxes of one size, --box-w by
+   --box-h; space sets the lines apart. */
+.mx-rows { --box-w: 66px; --box-h: 62px; display: grid; gap: 4px; padding: 10px; border-radius: var(--mx-r); background: var(--mx-surface); box-shadow: var(--mx-lift); }
+.mx-row { position: relative; display: grid; grid-template-columns: var(--box-w) var(--box-w) minmax(0, 1.9fr) minmax(0, 1fr) minmax(0, .8fr); align-items: center; gap: 0 10px; padding: 10px; border-radius: var(--mx-r-s); transition: background .35s var(--mx-ease); }
+.mx-row:hover { background: color-mix(in srgb, var(--c) 9%, var(--mx-surface)); }
+:where(html[data-theme="dark"]) .mx-row:hover { background: color-mix(in oklab, var(--c) 24%, var(--mx-surface)); }
+.mx-row-date, .mx-row-art { display: grid; place-items: center; align-content: center; overflow: hidden; width: var(--box-w); height: var(--box-h); border-radius: var(--mx-r-s); background: var(--c); color: var(--ci); }
+.mx-row-date { font: 700 .82rem/1.15 var(--mx-body-font); }
 .mx-row-date b { font: 800 1.55rem/1 var(--mx-body-font); }
-.mx-row-title { font-size: 1.16rem; line-height: 1.25; }
-.mx-row-title a { color: inherit; text-decoration: none; }
+.mx-row-art { grid-template: 100% / 100%; }
+.mx-row-art img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .8s var(--mx-ease); }
+.mx-row:hover .mx-row-art img { scale: 1.07; }
+.mx-row-art b { font: 800 min(1.3rem, calc(var(--box-w) * 1.05 / var(--n)))/1 var(--mx-body-font); letter-spacing: -.04em; white-space: nowrap; }
+.mx-row-main { padding-inline: 12px 20px; }
+.mx-row-title { font-size: 1.16rem; line-height: 1.3; }
+.mx-row-title a { margin-right: 10px; color: inherit; text-decoration: none; }
 .mx-row-title a::after { content: ""; position: absolute; inset: 0; }
-.mx-row-title .mx-badge--live { background: #fde3e8; }
-.mx-row-main p, .mx-row-when span { color: var(--mx-soft); font-size: .96rem; }
-.mx-row-when { display: grid; font-size: .98rem; }
-.mx-row-when b { font-weight: 650; }
-.mx-row-side { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.mx-row-title .mx-badge { padding: 0; background: none; }
+.mx-row-title .mx-badge--live { color: var(--mx-live); }
+.mx-row-title .mx-badge--off { color: var(--mx-soft); }
+.mx-row > p, .mx-row-main p { color: var(--mx-soft); font-size: .96rem; line-height: 1.5; }
+.mx-row > p { display: grid; }
+.mx-row > p b { color: var(--mx-ink); font-weight: 550; }
 @media (max-width: 900px) {
-  .mx-row { grid-template-columns: 58px minmax(0, 1fr); gap: 2px 14px; padding: 15px 16px; }
-  .mx-row-date { grid-row: span 3; align-self: start; }
-  .mx-row-when, .mx-row-side { grid-column: 2; justify-content: flex-start; }
-  .mx-row-side { margin-top: 6px; }
+  .mx-rows { --box-w: 54px; --box-h: 51px; padding: 6px; }
+  .mx-row { grid-template-columns: var(--box-w) var(--box-w) minmax(0, 1fr); gap: 0 8px; padding: 12px 10px; }
+  .mx-row-date, .mx-row-art { grid-row: 1 / span 3; align-self: start; }
+  .mx-row-date b { font-size: 1.3rem; }
+  .mx-row-main { padding-inline: 6px 0; }
+  .mx-row > p { display: block; grid-column: 3; padding-left: 6px; font-size: .92rem; }
+  .mx-row > p b { color: inherit; font-weight: inherit; }
+  .mx-row > p b:not(:last-child)::after { content: ", "; }
+}
+/* On a phone the facts take the full width under the boxes and the name. */
+@media (max-width: 560px) {
+  .mx-rows { --box-w: 50px; --box-h: 47px; }
+  .mx-row-date, .mx-row-art { grid-row: 1; }
+  .mx-row-title { font-size: 1.1rem; }
+  .mx-row > p { grid-column: 1 / -1; padding-left: 0; }
+  .mx-row-main + p { margin-top: 9px; }
 }
 
 /* --mid and --many are how many columns leave the fullest last row (_types.html). */

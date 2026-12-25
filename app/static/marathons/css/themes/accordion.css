@@ -143,10 +143,8 @@ html[data-theme="dark"] main :not(.mx-cta) > .mx-btn--accent { background: var(-
 .mx-faq summary:hover, .mx-faq [open] summary { font-stretch: 100%; }
 .mx-faq .mx-prose { max-width: 76ch; padding: 0 0 26px; font-size: 1.15rem; }
 .mx-rows { border-block: var(--rule); background: none; box-shadow: none; }
-.mx-row { padding-inline: 14px; }
-.mx-row + .mx-row { border-top-width: 2px; }
 .mx-row:hover { background: var(--c); color: var(--ci); }
-.mx-row:hover :is(.mx-row-main p, .mx-row-when span) { color: inherit; }
+.mx-row:hover :is(p, p b, .mx-badge) { color: inherit; }
 .mx-ctasec { padding: 0; }
 .mx-cta { gap: 22px; padding: clamp(50px, 6vw, 120px) var(--mx-edge); background-color: var(--mx-accent); color: var(--mx-on-accent); border-top: var(--rule); }
 .mx-ctasec .mx-cta h2 { max-width: none; font-size: clamp(3rem, 10.4vw, 15rem); line-height: .82; letter-spacing: -.045em; }

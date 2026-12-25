@@ -125,8 +125,8 @@ html[data-theme="dark"] .mx-event-code { color: color-mix(in oklab, var(--c) 60%
   .mx-bento.is-7 .mx-card:first-child { grid-row: 1 / span 3; }
 }
 
-.mx-rows { border-radius: 0; background: none; box-shadow: none; }
-.mx-row { padding: 20px 0; }
+.mx-rows { padding-inline: 0; border-radius: 0; background: none; box-shadow: none; }
+.mx-row { padding: 16px 0; }
 .mx-row:hover { background: none; }
 .mx-row:hover .mx-row-title a { text-decoration: underline; text-underline-offset: 4px; }
 .mx-row-date { background: none; color: var(--mx-soft); }

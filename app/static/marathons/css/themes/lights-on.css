@@ -132,7 +132,8 @@ html[data-theme="dark"] :is(.mx-top, .mx-event-top) { background-image: linear-g
 .mx-steps li::before { color: var(--glow); font: 400 4rem/1 var(--mx-head-font); }
 .mx-steps .mx-prose { color: #dcb9ba; }
 .mx-rows { border-block: 1px solid var(--mx-line); box-shadow: none; }
-.mx-row-date { border-radius: 26px 26px 0 0; padding-top: 14px; }
+.mx-row-date, .mx-row-art { border-radius: 26px 26px 0 0; }
+.mx-row-date, .mx-row-art b { padding-top: 8px; }
 .mx-faq { gap: 0; }
 .mx-faq details { border-top: 1px solid var(--mx-line); box-shadow: none; background: none; }
 .mx-faq summary, .mx-faq .mx-prose { padding-inline: 2px; }

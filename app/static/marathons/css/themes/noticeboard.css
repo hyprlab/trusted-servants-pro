@@ -147,7 +147,7 @@ html[data-theme="dark"] .mx-card { --paper: color-mix(in oklab, var(--c) 34%, #c
 .mx-steps li::before { color: var(--mx-accent); font: 400 5rem/1 var(--mx-head-font); }
 .mx-steps h3 { font-size: 2rem; line-height: 1.04; }
 .mx-steps .mx-prose { color: inherit; }
-.mx-row-date { border-radius: 0; }
+.mx-row-date, .mx-row-art { border-radius: 0; }
 .mx-faq { gap: 14px; }
 .mx-faq details { border-radius: 0; }
 .mx-ctasec { padding-block: 26px 40px; }

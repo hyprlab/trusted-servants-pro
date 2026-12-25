@@ -47,17 +47,19 @@
 {% set m = c.marathon %}{% include "marathons/cards/" ~ mx_theme.card ~ ".html" %}
 {%- endmacro %}
 
-{#- The same as a line in a list. -#}
+{#- The same as a line in a list: its first day, its artwork at the same size
+    (or the fellowship's letters), then columns of two lines each. -#}
 {%- macro marathon_row(c, tag='h3') -%}
 {% set m = c.marathon %}
 <article class="mx-row{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
   <div class="mx-row-date" aria-hidden="true"><span>{{ c.start.strftime('%b') }}</span><b>{{ c.start.day }}</b></div>
+  <div class="mx-row-art" aria-hidden="true">{% if m.artwork_filename %}<img src="{{ mx_art(m.artwork_filename, 400) }}" alt="" loading="lazy">{% else %}<b style="--n: {{ [c.code|length, 2]|max }}">{{ c.code or '24' }}</b>{% endif %}</div>
   <div class="mx-row-main">
     <{{ tag }} class="mx-row-title"><a href="{{ c.url }}">{{ m.title }}</a> {{ state_badge(c) }}</{{ tag }}>
     <p>{% if c.code %}<b>{{ c.code }}</b> {% endif %}{{ m.account.group_name }}</p>
   </div>
-  <div class="mx-row-when"><b>{{ c.dates }}</b><span>{{ c.hours }}</span></div>
-  <div class="mx-row-side">{{ format_chip(m) }}{% if c.count %}<span class="mx-tag">{{ c.count }} meeting{{ '' if c.count == 1 else 's' }}</span>{% endif %}</div>
+  <p class="mx-row-when"><b>{{ c.dates }}</b><span>{{ c.hours }}</span></p>
+  <p class="mx-row-side"><b>{{ c.format }}</b>{% if c.count %}<span>{{ c.count }} meeting{{ '' if c.count == 1 else 's' }}</span>{% endif %}</p>
 </article>
 {%- endmacro %}
 

@@ -107,8 +107,7 @@ html[data-theme="dark"] .mx-featured :is(.mx-card, .mx-empty) { --mx-soft: #d5b0
 .mx-steps li::before { display: grid; place-items: center; width: 92px; height: 92px; margin-bottom: 20px; background: linear-gradient(var(--mx-brand) 0 0) 50% / 50% 50% no-repeat, conic-gradient(var(--rust) 45deg, #fff6f0 0 90deg, var(--rust) 0 135deg, #fff6f0 0 180deg, var(--rust) 0 225deg, #fff6f0 0 270deg, var(--rust) 0 315deg, #fff6f0 0); color: var(--mx-on-brand); font: 400 1.7rem/1 var(--mx-head-font); }
 .mx-steps .mx-prose { color: inherit; }
 .mx-rows, .mx-filters, .mx-panel, .mx-cal, .mx-event-main > section, .mx-faq details { outline: 1.5px dashed var(--mx-line); outline-offset: -7px; }
-.mx-rows { overflow: visible; }
-.mx-row-date { border-radius: 0; }
+.mx-row-date, .mx-row-art { border-radius: 0; }
 .mx-faq summary { padding: 22px 28px; }
 .mx-faq .mx-prose { padding: 0 28px 24px; }
 .mx-ctasec { padding-block: 0; padding-inline: 0; }
