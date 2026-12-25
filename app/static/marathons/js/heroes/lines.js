@@ -1,6 +1,6 @@
 /* Transit: trains run on the lines, and the mouse plucks the lines like
    strings. Pointing at one names its fellowship; a click opens it. */
-import { clamp, near, stage } from "./stage.js";
+import { clamp, near, pointer, stage } from "./stage.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const STEP = 1 / 120, POINTS = 190;
@@ -74,32 +74,16 @@ function stops(svg, lines) {
   });
 }
 
-/** The sign beside the mouse, while it is on a line. */
+/** Names the line the mouse is on. */
 function sign(hero, lines) {
-  const el = Object.assign(document.createElement("span"), { className: "mx-line-sign" });
-  el.setAttribute("aria-hidden", "true");
-  hero.append(el);
-  const editing = document.body.hasAttribute("data-hw-canvas");
-  let on = null;
-  hero.addEventListener("click", e => {
-    if (on && !editing && !e.target.closest("a, button, input, form")) location.assign(on.path.dataset.url);
-  });
+  const things = new Map(lines.filter(l => l.path.dataset.url).map(l => {
+    const { name, url, ink } = l.path.dataset;
+    return [l, { name, url, ink, color: l.path.getAttribute("stroke") }];
+  }));
+  const say = pointer(hero, on => things.forEach((thing, line) => line.path.classList.toggle("is-on", thing === on)));
   return (p, q) => {
     const close = p.over ? lines.map(line => ({ line, far: line.distance(q) })).sort((a, b) => a.far - b.far)[0] : null;
-    const next = close && close.far < 12 && close.line.path.dataset.url ? close.line : null;
-    if (next !== on) {
-      on = next;
-      lines.forEach(l => l.path.classList.toggle("is-on", l === on));
-      hero.style.cursor = on ? "pointer" : "";
-      el.classList.toggle("is-on", Boolean(on));
-      if (on) {
-        el.textContent = on.path.dataset.name;
-        el.style.setProperty("--c", on.path.getAttribute("stroke"));
-        el.style.setProperty("--ci", on.path.dataset.ink);
-      }
-    }
-    const left = clamp(p.x, el.offsetWidth / 2 + 10, hero.clientWidth - el.offsetWidth / 2 - 10);
-    if (on) el.style.translate = `${left}px ${p.y}px`;
+    say(p, close && close.far < 12 ? things.get(close.line) || null : null);
   };
 }
 

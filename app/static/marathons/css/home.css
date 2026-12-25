@@ -27,6 +27,9 @@
 .mx-eyebrow { display: inline-block; margin-bottom: 16px !important; font-weight: 600; font-size: 1.02rem; opacity: .85; }
 .mx-hero .mx-search { max-width: 620px; margin-top: 34px; padding: 7px 7px 7px 20px; background: var(--mx-surface); color: var(--mx-ink); }
 .mx-hero .mx-search input { min-height: 50px; }
+/* The name of what the mouse points at (js/heroes/stage.js). */
+.mx-line-sign { position: absolute; left: 0; top: 0; z-index: 3; padding: 8px 13px; margin: -52px 0 0; border-radius: var(--mx-r-s); background: var(--c); color: var(--ci); font-weight: 700; line-height: 1.2; white-space: nowrap; opacity: 0; transform: translateX(-50%); transition: opacity .15s; pointer-events: none; }
+.mx-line-sign.is-on { opacity: 1; }
 .mx-hero-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 .mx-hero-types { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .mx-hero-types a { padding: 7px 13px; border-radius: var(--mx-r-tag); background: color-mix(in srgb, currentcolor 15%, transparent); color: inherit; font-weight: 600; font-size: .96rem; text-decoration: none; transition: background .2s; }

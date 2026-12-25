@@ -1,0 +1,7 @@
+{#- Accordion: the heading alone, as large as the window. stretch.js sets it
+    in lines that always fill the width. -#}
+{% from "marathons/heroes/_parts.html" import motion, title, lead, search, type_links, buttons with context %}
+<section class="mx-hero mx-hero--stretch"{{ look }}{{ motion() }}>
+  <div class="mx-hero-in">{{ title() }}
+    <div class="mx-stretch-foot"><div>{{ lead() }}{{ buttons() }}</div><div>{{ search() }}{{ type_links() }}</div></div></div>
+</section>

@@ -162,3 +162,16 @@
   font-display: swap;
   src: url("../../fonts/bricolage-grotesque/bricolage-grotesque-latin.woff2") format("woff2");
 }
+/* Self-hosted headings of the Marathon website's themes, all SIL OFL:
+   Anybody (variable in weight and width) for Accordion, Anton for Noticeboard,
+   Bevan for Patchwork, Shrikhand for Lava Lamp, Young Serif for Lights On. */
+@font-face { font-family: 'Anybody'; font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; src: url("../../fonts/anybody/anybody-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Anybody'; font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; src: url("../../fonts/anybody/anybody-latin.woff2") format("woff2"); }
+@font-face { font-family: 'Anton'; font-weight: 400; font-display: swap; src: url("../../fonts/anton/anton-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Anton'; font-weight: 400; font-display: swap; src: url("../../fonts/anton/anton-latin.woff2") format("woff2"); }
+@font-face { font-family: 'Bevan'; font-weight: 400; font-display: swap; src: url("../../fonts/bevan/bevan-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Bevan'; font-weight: 400; font-display: swap; src: url("../../fonts/bevan/bevan-latin.woff2") format("woff2"); }
+@font-face { font-family: 'Shrikhand'; font-weight: 400; font-display: swap; src: url("../../fonts/shrikhand/shrikhand-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Shrikhand'; font-weight: 400; font-display: swap; src: url("../../fonts/shrikhand/shrikhand-latin.woff2") format("woff2"); }
+@font-face { font-family: 'Young Serif'; font-weight: 400; font-display: swap; src: url("../../fonts/young-serif/young-serif-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Young Serif'; font-weight: 400; font-display: swap; src: url("../../fonts/young-serif/young-serif-latin.woff2") format("woff2"); }

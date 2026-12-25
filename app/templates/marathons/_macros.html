@@ -19,6 +19,28 @@
 {% elif c.over %}<span class="mx-badge mx-badge--off">Ended</span>{% endif %}
 {%- endmacro %}
 
+{#- What the cards have in common: the name and its group, the meeting that is
+    on, and the facts in a sentence or in rows. -#}
+{%- macro card_name(c, tag, code=false) -%}
+{%- set m = c.marathon -%}
+<{{ tag }} class="mx-card-title"><a href="{{ c.url }}">{{ m.title }}</a></{{ tag }}>
+<p class="mx-card-who">{% if code and c.code %}<b>{{ c.code }}</b> {% endif %}{{ m.account.group_name }}</p>
+{%- endmacro %}
+
+{%- macro card_now(c) -%}
+{% if c.now and c.live %}<p class="mx-card-now"><b>Now</b> {{ c.now.title or 'Meeting' }}{% if c.now.speaker %}, {{ c.now.speaker }}{% endif %}</p>{% endif %}
+{%- endmacro %}
+
+{%- macro card_line(c) -%}
+{%- set m = c.marathon -%}
+<p class="mx-card-line">{{ c.hours }}. {{ c.format }}{% if m.is_in_person and m.region %}, {{ m.region }}{% endif %}.{% if c.count %} {{ c.count }} meeting{{ '' if c.count == 1 else 's' }}.{% endif %}</p>
+{%- endmacro %}
+
+{%- macro card_rows(c) -%}
+{%- set m = c.marathon -%}
+<p class="mx-card-line"><b>{{ c.dates }}</b><span>{{ c.hours }}</span><span>{{ c.format }}{% if m.is_in_person and m.region %}, {{ m.region }}{% endif %}{% if c.count %}, {{ c.count }} meeting{{ '' if c.count == 1 else 's' }}{% endif %}</span></p>
+{%- endmacro %}
+
 {#- A marathon as a card, in the theme's form (cards/, themes.py).
     size: "" | "wide". -#}
 {%- macro marathon_card(c, size='', tag='h3') -%}

@@ -1,0 +1,20 @@
+{#- Noticeboard: the flyers of the next marathons on pins around a large
+    sheet with the words. Where there are few, sheets nobody took down. -#}
+{% from "marathons/heroes/_parts.html" import motion, title, lead, search, type_links, buttons with context %}
+{#- Left and top in % of the wall, width, tilt, and whether it hangs over the sheet. -#}
+{%- set places = [(2.5, 15, 300, -4, 1), (74, 13, 330, 3, 1), (3.5, 58, 250, 5, 0), (81, 57, 290, -5, 1), (18.5, 67, 270, -3, 0), (68, 63, 260, 4, 0), (20.5, 11, 230, 6, 0)] -%}
+{%- set old = ["Coffee's on", 'Grab a chair', 'Doors are open', 'Cups by the sink', 'Mind the step'] -%}
+{%- set shown = flyers if tiles else [] -%}
+<section class="mx-hero mx-hero--wall"{{ look }}{{ motion() }}>
+  <div class="mx-flyers">
+    {% for c in shown %}{% set m = c.marathon %}{% set x, y, w, r, over = places[loop.index0] %}
+    <a class="mx-flyer{{ ' mx-flyer--art' if m.artwork_filename }}{{ ' is-over-sheet' if over }}" href="{{ c.url }}" draggable="false" style="--c: {{ c.color }}; --ci: {{ c.ink }}; --x: {{ x }}%; --y: {{ y }}%; --w: {{ w }}; --r: {{ r }}deg">
+      {% if m.artwork_filename %}<img src="{{ mx_art(m.artwork_filename, 720) }}" alt="" draggable="false">{% else %}<small>{{ c.code or '24 hours' }}</small>{% endif %}
+      <strong>{{ m.title }}</strong><span>{{ c.dates }}</span>
+      {% if not m.artwork_filename %}<i class="mx-tabs" aria-hidden="true">{% for n in range(8) %}<b{% if n == (m.id * 5) % 8 %} class="is-gone"{% endif %}>{{ c.start.strftime('%b %-d') }}</b>{% endfor %}</i>{% endif %}</a>
+    {% endfor %}
+    {% if tiles %}{% for text in old[:[5 - shown|length, 0]|max] %}{% set x, y, w, r, over = places[loop.index0 + shown|length] %}
+    <span class="mx-flyer mx-flyer--old" aria-hidden="true" style="--c: {{ mx.accent }}; --x: {{ x }}%; --y: {{ y }}%; --w: {{ w }}; --r: {{ r }}deg"><strong>{{ text }}</strong></span>{% endfor %}{% endif %}
+  </div>
+  <div class="mx-hero-in">{{ title() }}{{ lead() }}{{ search() }}{{ type_links() }}{{ buttons() }}</div>
+</section>

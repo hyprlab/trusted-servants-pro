@@ -67,27 +67,50 @@ def _filters(v):
 # ———— What each one shows ————
 
 
-def _hours(mx):
-    """How many meetings are on in each hour of the visitor's next day,
-    and where on the clock that is."""
+def _next_day(mx):
+    """The published marathons of the next 24 hours, each with the hours of
+    the visitor's clock it has a meeting in, once for every meeting."""
     from ...marathons import queries, times
 
     now = times.utcnow()
     until = now + timedelta(hours=24)
     marathons = [m for m in queries.overlapping(queries.public(), now, until) if m.status == "published"]
-    hours, ahead = [0] * 24, 0
-    for rows in queries.meetings_between(marathons, now, until).values():
-        ahead += len(rows)
-        for row in rows:
-            at, end = max(row.starts_at, now), min(row.ends_at, until)
-            seen = set()
-            while at < end:
-                seen.add(times.to_local(at, mx["mx_zone"]).hour)
-                at += timedelta(minutes=30)
-            for hour in seen:
-                hours[hour] += 1
+    meetings = queries.meetings_between(marathons, now, until)
     here = times.to_local(now, mx["mx_zone"])
-    return {"hours": hours, "ahead": ahead, "hour_now": here.hour + here.minute / 60}
+
+    def hours(row):
+        at, end = max(row.starts_at, now), min(row.ends_at, until)
+        halves = range(max(0, -(-(end - at) // timedelta(minutes=30))))
+        return {times.to_local(at + timedelta(minutes=30) * n, mx["mx_zone"]).hour for n in halves}
+
+    found = [(m, [hours(row) for row in meetings.get(m.id, [])]) for m in marathons]
+    return found, here.hour + here.minute / 60
+
+
+def _busy(found):
+    """How many meetings are on in each hour, and how many there are."""
+    rows = [hours for _, meetings in found for hours in meetings]
+    return {"hours": [sum(h in r for r in rows) for h in range(24)], "ahead": len(rows)}
+
+
+def _dial(mx):
+    """The hours of the next day, and where on the clock it is now."""
+    found, at = _next_day(mx)
+    return {**_busy(found), "hour_now": at}
+
+
+def _street(mx):
+    """The same, with the marathons as buildings, busiest first: which of
+    the 24 hours each has a meeting in."""
+    found, at = _next_day(mx)
+    lit = [{"marathon": m, "hours": set().union(*meetings)} for m, meetings in found if meetings]
+    lit.sort(key=lambda b: -len(b["hours"]))
+    return {**_busy(found), "hour_now": at, "buildings": lit[:10]}
+
+
+def _flyers(mx):
+    """The marathons whose flyers hang on the wall."""
+    return {"flyers": _featured({"limit": 7}, mx)["cards"]}
 
 
 def _next_card(mx):
@@ -95,6 +118,10 @@ def _next_card(mx):
     soonest."""
     found = _featured({"limit": 1}, mx)["cards"]
     return {"next_card": found[0] if found else None}
+
+
+# What a theme's form of the hero draws beside its words.
+FORMS = {"dial": _dial, "frame": _next_card, "street": _street, "wall": _flyers}
 
 
 def _hero(v, mx):
@@ -105,7 +132,7 @@ def _hero(v, mx):
     counts = queries.upcoming_counts()
     listed = queries.listed_programs()
     busiest = sorted(listed, key=lambda p: -counts.get(p.id, 0))
-    more = {"dial": _hours, "frame": _next_card}.get(mx["mx_theme"].hero)
+    more = FORMS.get(mx["mx_theme"].hero)
     return {
         "tiles": busiest if v.get("tiles") else [],
         "types": [p for p in listed if counts.get(p.id)][:10] if v.get("types") else [],

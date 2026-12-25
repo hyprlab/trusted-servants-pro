@@ -99,6 +99,45 @@ FONTS = [
         "stack": "'Bricolage Grotesque', 'Inter', system-ui, sans-serif",
         "kind": "display",
     },
+    {
+        # Self-hosted grotesque that stretches from half to one and a half times
+        # its width. The Marathon website's Accordion headings.
+        "key": "anybody",
+        "name": "Anybody",
+        "stack": "'Anybody', 'Archivo Black', system-ui, sans-serif",
+        "kind": "display",
+    },
+    {
+        # Self-hosted tall condensed poster face. The Marathon website's
+        # Noticeboard headings.
+        "key": "anton",
+        "name": "Anton",
+        "stack": "'Anton', Impact, 'Arial Narrow', sans-serif",
+        "kind": "display",
+    },
+    {
+        # Self-hosted wood type slab. The Marathon website's Patchwork headings.
+        "key": "bevan",
+        "name": "Bevan",
+        "stack": "'Bevan', Rockwell, Georgia, serif",
+        "kind": "display",
+    },
+    {
+        # Self-hosted round slanted display. The Marathon website's Lava Lamp
+        # headings.
+        "key": "shrikhand",
+        "name": "Shrikhand",
+        "stack": "'Shrikhand', 'Cooper Black', Georgia, serif",
+        "kind": "display",
+    },
+    {
+        # Self-hosted heavy old-style serif. The Marathon website's Lights On
+        # headings.
+        "key": "young-serif",
+        "name": "Young Serif",
+        "stack": "'Young Serif', Georgia, serif",
+        "kind": "serif",
+    },
 ]
 FONTS_BY_KEY = {f["key"]: f for f in FONTS}
 

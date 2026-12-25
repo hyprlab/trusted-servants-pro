@@ -1,0 +1,12 @@
+{#- A patch of the quilt: the artwork or a quilt block in the fellowship's
+    color, sewn down. `c`, `m`, `size`, `tag` (_macros.html). -#}
+{% from "marathons/_macros.html" import state_badge, card_name, card_now, card_rows with context %}
+<article class="mx-card mx-card--patch{% if size %} mx-card--{{ size }}{% endif %}{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
+  <div class="mx-card-art{{ ' mx-block mx-block--%d'|format(m.id % 3) if not m.artwork_filename }}">{% if m.artwork_filename %}<img src="{{ mx_art(m.artwork_filename, 720) }}" alt="" loading="lazy">{% else %}<b aria-hidden="true" style="--n: {{ [c.code|length, 2]|max }}">{{ c.code or '24' }}</b>{% endif %}</div>
+  <div class="mx-card-body">
+    <p class="mx-card-top">{% if c.code %}<span class="mx-card-type">{{ c.code }}</span>{% endif %}{{ state_badge(c) }}</p>
+    {{ card_name(c, tag) }}
+    {{ card_now(c) }}
+    {{ card_rows(c) }}
+  </div>
+</article>

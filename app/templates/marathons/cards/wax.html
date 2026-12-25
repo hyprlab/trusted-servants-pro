@@ -1,0 +1,12 @@
+{#- A drop of wax that holds the picture, the words under it.
+    `c`, `m`, `size`, `tag` (_macros.html). -#}
+{% from "marathons/_macros.html" import state_badge, card_name, card_now, card_line with context %}
+<article class="mx-card mx-card--wax{% if size %} mx-card--{{ size }}{% endif %}{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
+  <div class="mx-card-art">{% if m.artwork_filename %}<img src="{{ mx_art(m.artwork_filename, 720) }}" alt="" loading="lazy">{% else %}<b aria-hidden="true" style="--n: {{ [c.code|length, 2]|max }}">{{ c.code or '24' }}</b>{% endif %}</div>
+  <div class="mx-card-body">
+    <p class="mx-card-top"><span>{% if c.code %}{{ c.code }}, {% endif %}{{ c.dates }}</span>{{ state_badge(c) }}</p>
+    {{ card_name(c, tag) }}
+    {{ card_now(c) }}
+    {{ card_line(c) }}
+  </div>
+</article>

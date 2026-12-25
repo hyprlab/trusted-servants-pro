@@ -83,6 +83,66 @@ THEMES = (
         mode="dark",
         corners=("lg", "sm"),
     ),
+    Theme(
+        "patchwork",
+        "Patchwork",
+        "A quilt: cotton prints cut into triangles that turn and settle into another pattern, and stitches around "
+        "everything.",
+        brand="#4b2618",
+        accent="#ef9fb8",
+        heading_font="bevan",
+        hero="quilt",
+        card="patch",
+        corners=("sm", "sm"),
+    ),
+    Theme(
+        "noticeboard",
+        "Noticeboard",
+        "The wall of a church basement: real flyers on pins that swing as you pass, tape, key tags and tear-off "
+        "strips.",
+        brand="#93cdb3",
+        accent="#d8323c",
+        heading_font="anton",
+        hero="wall",
+        card="flyer",
+        corners=("none", "none"),
+    ),
+    Theme(
+        "lava-lamp",
+        "Lava Lamp",
+        "Warm wax rising in the dark. It gathers under the mouse, drips off the edges of sections and holds the "
+        "pictures.",
+        brand="#4a0d1e",
+        accent="#ff7038",
+        heading_font="shrikhand",
+        hero="lamp",
+        card="wax",
+        corners=("lg", "lg"),
+    ),
+    Theme(
+        "accordion",
+        "Accordion",
+        "Nothing but type, as wide as the window: the letters and cards you point at stretch and the others make "
+        "room.",
+        brand="#27b765",
+        accent="#ffb3dc",
+        heading_font="anybody",
+        hero="stretch",
+        card="slat",
+        corners=("none", "none"),
+    ),
+    Theme(
+        "lights-on",
+        "Lights On",
+        "A street at dusk. Every building is a marathon and every lit window an hour with a meeting; the sun you "
+        "move tells the time.",
+        brand="#eeb19d",
+        accent="#ffd0a0",
+        heading_font="young-serif",
+        hero="street",
+        card="house",
+        corners=("none", "sm"),
+    ),
 )
 BY_KEY = {t.key: t for t in THEMES}
 DEFAULT = THEMES[0]

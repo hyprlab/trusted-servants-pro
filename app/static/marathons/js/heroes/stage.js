@@ -96,3 +96,28 @@ export function rgbOf(el, color) {
   probe.remove();
   return pen.getImageData(0, 0, 1, 1).data.slice(0, 3).join(", ");
 }
+
+/** A sign beside the mouse that names what it points at: call the result with
+    the pointer and `{ name, url, color, ink }`, or null. A click opens it. */
+export function pointer(hero, changed = () => {}) {
+  const el = Object.assign(document.createElement("span"), { className: "mx-line-sign" });
+  el.setAttribute("aria-hidden", "true");
+  hero.append(el);
+  const editing = document.body.hasAttribute("data-hw-canvas");
+  let on = null;
+  hero.addEventListener("click", e => {
+    if (on && !editing && !e.target.closest("a, button, input, form")) location.assign(on.url);
+  });
+  return (p, thing) => {
+    if (thing?.url !== on?.url) {
+      on = thing;
+      changed(on);
+      hero.style.cursor = on ? "pointer" : "";
+      el.classList.toggle("is-on", Boolean(on));
+      if (on) el.textContent = on.name;
+      if (on) el.style.cssText = `--c: ${on.color}; --ci: ${on.ink}`;
+    }
+    const left = clamp(p.x, el.offsetWidth / 2 + 10, hero.clientWidth - el.offsetWidth / 2 - 10);
+    if (on) el.style.translate = `${left}px ${p.y}px`;
+  };
+}

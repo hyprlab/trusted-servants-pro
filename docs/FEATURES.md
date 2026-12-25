@@ -60,13 +60,16 @@ things up.
   elements for the search, the calendar, fellowship types and marathons. Each
   element has a Design panel for its background, colors, text, buttons and
   spacing.
-- Five themes (Daybreak, Transit, Playbill, Evergreen and Night Shift), each
-  with its own hero, marathon cards and section layouts. Every theme keeps the
-  changes made to it.
+- Ten themes (Daybreak, Transit, Playbill, Evergreen, Night Shift, Patchwork,
+  Noticeboard, Lava Lamp, Accordion and Lights On), each with its own hero,
+  marathon cards and section layouts. Every theme keeps the changes made to it.
 - Each hero moves and follows the mouse: a sun that rises where you point, train
-  lines you can pluck, a stage light, fir boughs in the wind, or a dial that
-  tells how many meetings each hour has. A switch keeps it still, and it stays
-  still for visitors whose device asks for less motion.
+  lines you can pluck, a stage light, fir boughs in the wind, a dial that tells
+  how many meetings each hour has, a quilt whose pieces turn, flyers that swing
+  on their pins, wax that gathers under the mouse, letters that stretch, or a
+  street where each building is a marathon and its lit windows are the hours
+  with a meeting. A switch keeps it still, and it stays still for visitors whose
+  device asks for less motion.
 - A header that shrinks on scroll and takes the color of what is under it, on
   every page.
 - Admins choose the name, logo, theme, colors, fonts, light or dark

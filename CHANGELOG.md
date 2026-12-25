@@ -11,13 +11,13 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - Marathon website (`app/marathons/`, `app/routes/marathon_admin.py`, `marathon_settings.py`): a second public website beside the fellowship one, with its own templates, styles, page templates and builder elements (`app/builder/elements/marathon_parts.py`). Public addresses are `/marathons`, `/calendar`, `/fellowships` and `/account`.
 - Tables for fellowship types, fellowship accounts, marathons and their meetings (`app/models/marathons.py`). Accounts are separate from `User` and have their own session, sign-in limits and one-use password links.
 - `SiteSetting.site_kind` holds which website is on, and `app/site_kind.py` switches it. `Page.site_kind` keeps the pages of the two apart; existing pages belong to the fellowship website.
-- Themes for the Marathon website (`app/marathons/themes.py`, `static/marathons/css/themes/`, templates `heroes/` and `cards/`): Daybreak, Transit, Playbill, Evergreen and Night Shift. `marathon_settings_json` stores only what differs from the theme, and the changes to each theme under `looks`.
+- Themes for the Marathon website (`app/marathons/themes.py`, `static/marathons/css/themes/`, templates `heroes/` and `cards/`): Daybreak, Transit, Playbill, Evergreen, Night Shift, Patchwork, Noticeboard, Lava Lamp, Accordion and Lights On. `marathon_settings_json` stores only what differs from the theme, and the changes to each theme under `looks`.
 - Design panels for the `mx_*` builder elements (`app/builder/elements/_marathon_design.py`, `_marathon.css`).
 - The marathon editor (`app/marathons/editor.py`) is open at two desks (`desk.py`): a fellowship's account, and TS Pro admin (`app/routes/marathon_editor.py`). An account made for a group with no email address gets a stand-in address ending in `@no-email.invalid`, which no mail goes to.
 - Each theme's hero moves and follows the pointer (`static/marathons/js/heroes/`, one module per hero, loaded by `site.js` only where there is a hero). It runs only while the hero is in view, never for visitors who ask for less motion, and the hero's "Keep the picture still" switch turns it off.
 - Marathon pages fill the window up to 2400px (`--mx-page` in `static/marathons/css/base.css`), with more columns as there is room. Builder sections take that width through `--site-section-width` and `--site-section-gutter`, unless Global styles set their own.
 - `scripts/marathon_demo.py` fills a development install with made-up groups and marathons, and takes them out again.
-- Bricolage Grotesque font, self-hosted.
+- Bricolage Grotesque, Anton, Anybody, Bevan, Shrikhand and Young Serif fonts, self-hosted.
 
 ### Changed
 
