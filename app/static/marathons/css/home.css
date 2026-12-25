@@ -4,20 +4,22 @@
 .mx-body .fe-pp { padding: var(--fe-pp-pad-top, 0) 0 var(--fe-pp-pad-bottom, 0); }
 .mx-body .fe-pp-shell { margin-inline: auto; padding-inline: var(--fe-pp-pad-x, 16px); }
 .mx-body .fe-pp-w-full .fe-pp-shell { padding-inline: var(--fe-pp-pad-x-full, 0); }
+/* A block outside a section stops at the gutter, as the sections' content does. */
+.mx-body .fe-pp-w-full .fe-pp-section:not(:has(> :is(.hw-section, .mx-sec, .mx-hero, .mx-top))) { padding-inline: var(--mx-edge); }
 .mx-body .fe-pp-section { margin-top: var(--fe-pp-section-gap, 32px); }
 .mx-body .fe-pp-section:first-of-type { margin-top: 0; }
 .mx-body .fe-pp-section:has(.mx-hero, .mx-top) + .fe-pp-section { margin-top: 0; }
 .mx-body .fe-pp-section:has(.mx-hero) + .fe-pp-section { margin-top: var(--mx-after, 0); }
 /* As wide as the page, its content held to --mx-wide: a background picked in
    the page builder runs edge to edge. */
-.mx-sec { position: relative; padding-inline: max(20px, (100% - var(--mx-wide, 1160px)) / 2); }
+.mx-sec { position: relative; padding-inline: max(var(--mx-gutter), (100% - var(--mx-wide, var(--mx-page))) / 2); }
 .mx-sec-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 26px; margin-bottom: 24px; }
-.mx-sec-head h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); font-weight: 700; letter-spacing: -.032em; }
+.mx-sec-head h2 { font-size: clamp(1.7rem, 2.6vw, 3rem); font-weight: 700; letter-spacing: -.032em; }
 .mx-sec-head p { flex-basis: 100%; order: 3; max-width: 62ch; color: var(--mx-soft); }
 .mx-sec-head a { display: inline-flex; align-items: center; gap: 7px; padding: 6px 0; font-weight: 600; }
 
 /* ———— Hero: nearly the whole window, the header over its top ———— */
-.mx-hero { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: center; overflow: hidden; min-height: clamp(620px, 100svh, 1080px); padding: calc(var(--mx-head) + 20px) 0 60px; background-color: var(--mx-top); color: var(--mx-top-ink); }
+.mx-hero { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: center; overflow: hidden; min-height: clamp(620px, 100svh, 1300px); padding: calc(var(--mx-head) + 20px) 0 60px; background-color: var(--mx-top); color: var(--mx-top-ink); }
 .mx-hero-in { position: relative; z-index: 2; width: min(820px, 100% - 40px); }
 .mx-hero-title { font-size: clamp(3rem, 8.2vw, 6.4rem); line-height: .95; }
 .mx-hero-title em { padding-right: .06em; font-style: italic; opacity: .7; }
@@ -30,13 +32,15 @@
 .mx-hero-types a { padding: 7px 13px; border-radius: var(--mx-r-tag); background: color-mix(in srgb, currentcolor 15%, transparent); color: inherit; font-weight: 600; font-size: .96rem; text-decoration: none; transition: background .2s; }
 .mx-hero-types a:hover { background: color-mix(in srgb, currentcolor 28%, transparent); }
 @media (max-width: 640px) {
-  .mx-sec { padding-inline: 16px; }
   .mx-hero-in { width: calc(100% - 32px); }
   .mx-hero .mx-search { padding-left: 14px; }
   .mx-hero .mx-search .mx-btn { padding-inline: 16px; }
 }
 
 .mx-nowline { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(290px, 1fr); gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 2px 22px; scrollbar-width: thin; }
+@media (min-width: 1000px) {
+  .mx-nowline { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(30%, 1fr)); padding-bottom: 4px; overflow: visible; }
+}
 .mx-nowcard { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 16px; padding: 18px 20px; border-radius: var(--mx-r); background: var(--mx-surface); box-shadow: var(--mx-lift); color: var(--mx-ink); scroll-snap-align: start; text-decoration: none; transition: transform .4s var(--mx-ease); }
 .mx-nowcard:hover { transform: translateY(-3px); }
 .mx-nowcard > b { display: grid; place-items: center; min-width: 58px; height: 58px; padding: 0 10px; border-radius: var(--mx-r-s); background: var(--c); color: var(--ci); font: 800 1rem/1 var(--mx-body-font); }
@@ -45,11 +49,15 @@
 .mx-nowcard .is-live { display: inline-flex; align-items: center; gap: 7px; color: var(--mx-live); font-size: .86rem; font-weight: 700; }
 .mx-nowcard .is-live i { width: 8px; height: 8px; border-radius: 50%; background: currentcolor; animation: mx-beat 1.8s infinite; }
 
-.mx-bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
-.mx-bento .mx-card--wide { grid-column: span 3; min-height: 380px; }
-.mx-bento.is-pair .mx-card { grid-column: auto; }
-.mx-bento .mx-card:last-child:nth-child(3n) { grid-column: span 2; }
-@media (max-width: 980px) { .mx-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mx-bento .mx-card--wide { grid-column: span 2; } .mx-bento .mx-card:last-child:nth-child(3n) { grid-column: auto; } }
+/* Featured marathons. The template makes the first one wide, and as many of the
+   others as fill the last row, of two columns or of four. */
+.mx-bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.mx-bento .mx-card--wide { min-height: 380px; }
+.mx-bento > :only-child { grid-column: 1 / -1; }
+@media (min-width: 1240px) {
+  .mx-bento:where(:not(.is-pair)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mx-bento :where(.mx-card--wide) .mx-card-title { font-size: clamp(1.9rem, 2.4vw, 2.9rem); }
+}
 @media (max-width: 680px) { .mx-bento { grid-template-columns: minmax(0, 1fr); } .mx-bento .mx-card--wide { grid-column: auto; min-height: 320px; } }
 
 .mx-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 34px; list-style: none; counter-reset: step; }
@@ -73,3 +81,17 @@
 .mx-faq summary .icon { transition: transform .3s var(--mx-ease); }
 .mx-faq [open] summary .icon { transform: rotate(180deg); }
 .mx-faq .mx-prose { padding: 0 24px 20px; }
+
+/* ———— Wide windows: a heading stands beside what it is about ———— */
+@media (min-width: 1240px) {
+  :is(.mx-stepsec, .mx-faqsec):has(> .mx-sec-head) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); align-items: start; gap: 0 48px; }
+  :is(.mx-stepsec, .mx-faqsec) > .mx-sec-head { margin: 0; text-wrap: balance; }
+  .mx-faq { max-width: none; }
+  .mx-steps h3 { font-size: 1.6rem; }
+  .mx-steps .mx-prose { max-width: 44ch; font-size: 1.12rem; }
+  .mx-textsec:has(> h2) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); align-items: start; gap: 0 48px; }
+  .mx-textsec > :is(.mx-prose, .mx-btn) { grid-column: 2; justify-self: start; }
+  .mx-textsec .mx-prose { max-width: 78ch; font-size: 1.2rem; }
+  .mx-cta { padding-block: clamp(68px, 5.4vw, 108px); }
+  .mx-cta h2 { font-size: clamp(3.2rem, 3.6vw, 4.6rem); }
+}

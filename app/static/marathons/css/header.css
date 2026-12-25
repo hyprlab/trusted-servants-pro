@@ -45,7 +45,13 @@ html[data-theme="dark"] .mx-when-dark { display: block; }
 .mx-footer nav a { padding: 4px 0; color: var(--mx-soft); text-decoration: none; }
 .mx-footer nav a:hover { color: var(--mx-ink); text-decoration: underline; }
 
-@media (max-width: 900px) {
+@media (min-width: 1081px) and (max-width: 1240px) {
+  .mx-header-in { gap: 10px; }
+  .mx-nav { margin-left: 28px; }
+  .mx-nav a { padding-inline: 8px; }
+  .mx-header .mx-btn { padding-inline: 14px; }
+}
+@media (max-width: 1080px) {
   :root { --mx-head: 84px; --mx-head-min: 60px; }
   .mx-icon-btn.mx-nav-toggle { display: inline-grid; }
   .mx-header .mx-nav { position: absolute; inset: calc(var(--mx-head) - (var(--mx-head) - var(--mx-head-min)) * var(--p)) 0 auto; display: grid; gap: 0; margin: 0; padding: 8px 20px 22px; background: var(--mx-head-bg, var(--mx-top)); box-shadow: 0 30px 40px -24px rgb(0 0 0 / 45%); pointer-events: auto; visibility: hidden; opacity: 0; transform: translateY(-8px); transition: opacity .2s, transform .3s var(--mx-ease), visibility .2s; }

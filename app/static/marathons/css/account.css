@@ -1,5 +1,7 @@
 /* The pages of a fellowship's account: forms, the list of marathons, the
    editor's tabs and the schedule editor. */
+/* Forms read best at a moderate width. */
+.ac-bar .mx-wrap, .mx-wrap.ac-page { --mx-page: 1160px; }
 .ac-bar { background: var(--mx-surface); }
 .ac-bar > div, .ac-bar nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; }
 .ac-bar > div { justify-content: space-between; min-height: 56px; }

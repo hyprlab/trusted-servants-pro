@@ -54,8 +54,12 @@ html[data-theme="dark"] {
 
 /* ———— On now: a departure board ———— */
 .mx-livesec .mx-sec-head { margin-bottom: 0; }
-.mx-nowline { display: block; padding: 0 0 6px; background: #0b0c0d; color: #f4f4f2; overflow: visible; }
+.mx-nowline { display: block; gap: 0; padding: 0 0 6px; background: #0b0c0d; color: #f4f4f2; overflow: visible; }
 .mx-nowcard { grid-template-columns: 46px minmax(0, 1fr); padding: 13px 20px; border-top: 1px solid #2b2d31; border-radius: 0; background: none; box-shadow: none; color: inherit; }
+@media (min-width: 1400px) {
+  .mx-nowline { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mx-nowcard:nth-child(even) { border-left: 1px solid #2b2d31; }
+}
 .mx-nowcard:hover { background: #1a1c1f; transform: none; }
 .mx-nowcard > b { min-width: 0; width: 42px; height: 42px; padding: 0; border-radius: 50%; font-size: .8rem; }
 .mx-nowcard > span { display: grid; grid-template-columns: 210px minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 2px 20px; }
@@ -64,12 +68,27 @@ html[data-theme="dark"] {
 
 /* ———— Routes ———— */
 .mx-bento, .mx-grid { gap: 20px; }
-.mx-bento .mx-card--wide, .mx-bento .mx-card:last-child:nth-child(3n) { grid-column: auto; min-height: 0; }
-.mx-bento.is-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mx-bento .mx-card--wide { grid-column: auto; min-height: 0; }
+.mx-bento:where(:not(.is-pair, .is-1)) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+@media (min-width: 1000px) {
+  .mx-bento:where(.is-3, .is-6) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mx-bento:where(.is-4, .is-7) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1720px) { .mx-bento:where(.is-5) { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 1000px) and (max-width: 1719px) {
+  .mx-bento:where(.is-5) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .mx-bento.is-5 .mx-card { grid-column: span 2; }
+  .mx-bento.is-5 .mx-card:nth-child(n + 4) { grid-column: span 3; }
+}
 .mx-card { min-height: 0; border: 1px solid var(--mx-line); border-top: 10px solid var(--c); background: var(--mx-surface); color: var(--mx-ink); box-shadow: none; }
 .mx-card:hover { box-shadow: 0 0 0 2px var(--c); transform: none; }
 .mx-card--wide { flex-direction: column !important; }
 .mx-card-art { flex: none !important; margin: 0 !important; aspect-ratio: 5 / 2 !important; border-radius: 0; }
+@media (min-width: 1000px) {
+  .mx-bento:where(.is-1) { grid-template-columns: minmax(0, 1fr); }
+  .is-1 > .mx-card--wide { flex-direction: row !important; }
+  .is-1 > .mx-card--wide .mx-card-art { width: 46%; }
+}
 .mx-card-body, .mx-card--wide .mx-card-body { padding: 20px 22px 18px; }
 .mx-card-top { align-items: center; margin-bottom: 14px; }
 .mx-bullet { min-width: 52px; height: 52px; padding: 0 5px; border-radius: 26px; font-size: max(.8rem, calc(2.1rem / var(--n))); }
@@ -106,6 +125,11 @@ html[data-theme="dark"] {
 .mx-steps::before { content: ""; position: absolute; inset: 14px 0 auto; height: 12px; background: var(--mx-accent); }
 .mx-steps li { position: relative; }
 .mx-steps li::before { position: absolute; top: -52px; left: 0; display: grid; place-items: center; width: 40px; height: 40px; border: 5px solid var(--mx-ink); border-radius: 50%; background: var(--mx-bg); color: var(--mx-ink); font: 750 1.05rem/1 var(--mx-body-font); letter-spacing: 0; }
+@media (min-width: 1240px) {
+  :is(.mx-stepsec, .mx-faqsec):has(> .mx-sec-head) { display: block; }
+  :is(.mx-stepsec, .mx-faqsec) > .mx-sec-head { margin-bottom: 24px; }
+  .mx-faq { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; align-items: start; }
+}
 .mx-faq { max-width: none; gap: 0; border-top: 5px solid var(--mx-ink); }
 .mx-faq details { border-bottom: 1px solid var(--mx-line); border-radius: 0; box-shadow: none; background: none; }
 .mx-faq summary, .mx-faq .mx-prose { padding-inline: 4px; }

@@ -18,6 +18,7 @@ New features:
 - artwork uploads for marathons
 - adding and editing any marathon in TS Pro admin, for groups with or without an account
 - five themes for the Marathon website, each with a moving hero that follows the mouse
+- pages that use the full width of the window on the Marathon website
 - Design panels for the marathon elements in the page builder
 
 Changes:

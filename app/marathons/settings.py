@@ -99,7 +99,10 @@ def design_tokens(site):
         color_border="#e2dee1",
         card_radius=theme.corners[0],
         btn_radius=theme.corners[1],
-        container_max_px=1160,
+        # As wide as .mx-wrap in base.css: --mx-page and a gutter on each side.
+        container_max_px=2592,
+        container_pad_desktop="var(--mx-gutter)",
+        container_pad_mobile="var(--mx-gutter)",
     )
     return tokens
 

@@ -7,6 +7,7 @@
 .mx-month { overflow: hidden; border: 1px solid var(--mx-line); border-radius: var(--mx-r); }
 .mx-month-names { display: grid; grid-template-columns: repeat(7, 1fr); padding: 10px 0; color: var(--mx-soft); font-size: .88rem; font-weight: 650; text-align: center; }
 .mx-week { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 38px repeat(var(--lanes), 28px) minmax(24px, 1fr); row-gap: 3px; min-height: 118px; border-top: 1px solid var(--mx-line); }
+@media (min-width: 1400px) { .mx-week { min-height: 148px; } .mx-guide { --name: 290px; } }
 .mx-day { position: relative; grid-row: 1 / -1; padding: 6px 8px; color: var(--mx-ink); text-decoration: none; transition: background .2s; }
 .mx-day + .mx-day { border-left: 1px solid var(--mx-line); }
 .mx-day:hover { background: color-mix(in srgb, var(--mx-brand) 6%, transparent); }

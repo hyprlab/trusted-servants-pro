@@ -54,7 +54,7 @@ html[data-theme="dark"] {
 
 /* ———— The tops of pages: part of the dial ———— */
 .mx-top, .mx-event-top { overflow: hidden; padding-bottom: 52px; margin-bottom: 34px; background-color: var(--mx-top); color: var(--mx-top-ink); }
-.mx-top::after { content: ""; position: absolute; right: max(20px, (100% - 1160px) / 2); top: 100%; width: 400px; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(from 4deg, color-mix(in srgb, currentcolor 16%, transparent) 0 7deg, transparent 7deg 15deg); mask: radial-gradient(closest-side, transparent 82%, #000 83%); transform: translateY(-38%); pointer-events: none; }
+.mx-top::after { content: ""; position: absolute; right: max(var(--mx-gutter), (100% - var(--mx-page)) / 2); top: 100%; width: 400px; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(from 4deg, color-mix(in srgb, currentcolor 16%, transparent) 0 7deg, transparent 7deg 15deg); mask: radial-gradient(closest-side, transparent 82%, #000 83%); transform: translateY(-38%); pointer-events: none; }
 .mx-top .mx-wrap { position: relative; z-index: 1; }
 .mx-event-art { transform: none; }
 .mx-event-art img, .mx-group-logo { border-radius: var(--mx-r); }
@@ -66,6 +66,7 @@ html[data-theme="dark"] {
 
 /* ———— On now: a line through the hours ———— */
 .mx-nowline { display: block; overflow: visible; padding: 0; }
+@media (min-width: 1700px) { .mx-nowline { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; } }
 .mx-nowcard { grid-template-columns: minmax(0, 1fr) auto; margin-left: 6px; padding: 14px 4px 14px 32px; border-left: 2px solid var(--mx-line); border-radius: 0; background: none; box-shadow: none; }
 .mx-nowcard::before { content: ""; position: absolute; left: -8px; top: 50%; width: 14px; height: 14px; border: 3px solid var(--c); border-radius: 50%; background: var(--mx-bg); transform: translateY(-50%); }
 .mx-nowcard:has(.is-live)::before { background: var(--c); }
@@ -73,15 +74,19 @@ html[data-theme="dark"] {
 .mx-nowcard > b { order: 2; min-width: 0; height: auto; padding: 6px 10px; border-radius: var(--mx-r-tag); background: color-mix(in oklab, var(--c) 86%, #fff); }
 .mx-nowcard > span { display: grid; grid-template-columns: 200px minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 2px 20px; }
 
-.mx-grid, .mx-bento, .mx-bento.is-pair { grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr)); gap: 18px; }
-.mx-bento .mx-card--wide, .mx-bento .mx-card:last-child:nth-child(3n) { grid-column: auto; min-height: 0; }
+.mx-grid, .mx-bento, .mx-bento:where(:not(.is-pair)) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr)); gap: 18px; }
+.mx-bento .mx-card--wide { grid-column: auto; min-height: 0; }
 .mx-bento .mx-card:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 1000px) { .mx-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1720px) { .mx-bento:where(.is-5) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .mx-card, .mx-card--wide { display: grid; grid-template-columns: 148px minmax(0, 1fr); align-items: center; align-content: start; min-height: 0; background: var(--mx-surface); color: var(--mx-ink); box-shadow: var(--mx-lift); }
 .mx-card:hover { transform: none; box-shadow: 0 0 0 2px color-mix(in oklab, var(--c) 80%, #fff); }
 .mx-card-art { grid-column: 1 / -1; order: -1; align-self: start; aspect-ratio: 5 / 2 !important; margin: 0 !important; border-radius: 0; }
 @media (min-width: 900px) {
   .mx-bento .mx-card:first-child:nth-last-child(odd):has(.mx-card-art) { grid-template-columns: 148px minmax(0, 1fr) 46%; }
-  .mx-bento .mx-card:first-child:nth-last-child(odd) .mx-card-art { grid-column: 3; order: 0; align-self: stretch; aspect-ratio: auto !important; min-height: 300px; }
+  .mx-bento .mx-card:first-child:nth-last-child(odd) .mx-card-art { grid-column: 3; order: 0; align-self: stretch; aspect-ratio: auto !important; min-height: 340px; max-height: 440px; }
+  .mx-bento .mx-card:first-child:nth-last-child(odd) .mx-card-body { align-self: start; }
+  .mx-bento .mx-card:first-child:nth-last-child(odd) .mx-card-title { font-size: clamp(1.7rem, 2.4vw, 2.8rem); letter-spacing: -.035em; }
 }
 .mx-card-face { position: relative; display: grid; place-items: center; align-self: start; margin: 22px 0 22px 22px; }
 .mx-card-face span { position: absolute; font-size: .95rem; }
