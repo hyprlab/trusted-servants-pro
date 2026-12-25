@@ -85,6 +85,12 @@ html[data-theme="dark"] .mx-seg { --chip: color-mix(in oklab, var(--mx-soft) 38%
 .mx-bar--end { justify-content: flex-end; margin: 14px 2px; }
 .mx-count { flex: 1; font-size: 1.1rem; white-space: nowrap; }
 .mx-pager { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 34px; color: var(--mx-soft); }
+/* The next part of a long list: a dial turns while it is on its way. */
+.mx-grow-dial { display: none; width: 34px; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(currentcolor 0 14deg, transparent 14deg 30deg); mask: radial-gradient(closest-side, transparent 64%, #000 66%); animation: mx-grow 1.6s linear infinite; }
+.mx-has-js .mx-grow:not(.has-failed) { min-height: 48px; }
+.mx-has-js .mx-grow:not(.has-failed) a { position: absolute; opacity: 0; pointer-events: none; }
+.mx-has-js .mx-grow:not(.has-failed) .mx-grow-dial { display: block; }
+@keyframes mx-grow { to { rotate: 1turn; } }
 [data-mx-swap="results"].is-loading > :not(.mx-filters) { opacity: .5; transition: opacity .15s .12s; }
 @media (max-width: 760px) {
   .mx-filter-bar { flex-wrap: wrap; }

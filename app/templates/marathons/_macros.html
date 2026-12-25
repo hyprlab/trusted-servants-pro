@@ -130,6 +130,12 @@
   <select data-mx-zone aria-label="Time zone"><option value="{{ current }}" selected>{{ label }}</option></select></label>
 {%- endmacro %}
 
+{#- The end of a long list with more to come (paging.py): `more` is None at
+    its last entry, `base` the query the list was asked for with. -#}
+{%- macro grow(more, base='') -%}
+{% if more %}<p class="mx-pager mx-grow" data-mx-grow data-after="{{ more.after }}" data-total="{{ more.total }}"><a class="mx-btn mx-btn--quiet" href="?{{ base }}{{ '&' if base }}show={{ more.show }}">Show more</a><span class="mx-grow-dial" aria-hidden="true"></span></p>{% endif %}
+{%- endmacro %}
+
 {%- macro page_top(title, text='', eyebrow='') -%}
 <section class="mx-top">
   <div class="mx-wrap">

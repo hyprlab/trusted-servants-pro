@@ -2,6 +2,7 @@
    change the results in place, the calendar's guide and the schedule. Every
    page also works without it. */
 import { $, all, say } from "./dom.js";
+import { startGrow } from "./grow.js";
 import { morph } from "./morph.js";
 import { startNow } from "./now.js";
 import { startSegments } from "./segments.js";
@@ -96,10 +97,16 @@ function renew(area, fresh) {
   if (control) $(`.mx-seg[aria-label="${control}"] :is(input:checked, [aria-current])`, area)?.focus({ preventScroll: true });
   startSegments(area);
   startGuide(area);
-  offerShare(area);
-  countdown();
+  settle(area);
   dispatchEvent(new Event("mx:swap"));
 }
+/** What new marathons on the page need. */
+function settle(area) {
+  shown = location.pathname + location.search;
+  offerShare(area);
+  countdown();
+}
+startGrow(settle);
 /** `how` the address changes: "push", "replace", or "" when it already has. */
 async function swap(url, how) {
   const area = $("[data-mx-swap]");

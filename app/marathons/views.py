@@ -20,12 +20,10 @@ from flask import (
 from ..colors import slugify
 from ..models import Marathon, MarathonAccount, MarathonMeeting, SiteSetting
 from ..thumbnails import ALLOWED_SIZES, ensure_thumb
-from . import accounts, artwork, calendar, drafting, hours, ics, queries, schedule, times
+from . import accounts, artwork, calendar, drafting, hours, ics, paging, queries, schedule, times
 from .blueprint import bp
 from .context import base_url, card, cards, site_context
 from .vocab import OCCASIONS
-
-PER_PAGE = 24
 
 
 def filter_lists():
@@ -41,32 +39,25 @@ def filter_lists():
     }
 
 
-def _page_number():
-    raw = request.args.get("page", "")
-    return max(1, min(500, int(raw))) if raw.isdigit() else 1
-
-
 @bp.route("/marathons")
 def browse():
     ctx = site_context()
     layout = "list" if request.args.get("view") == "list" else "cards"
     f = queries.from_args(request.args, {"view": "list"} if layout == "list" else {})
-    page = _page_number()
-    first = (page - 1) * PER_PAGE
+    after, count = paging.part()
     if f.hour:
-        rows = hours.meetings(f, ctx["mx_zone"])
-        total, rows, found = len(rows), hours.by_day(rows[first : first + PER_PAGE]), []
+        rows, found = hours.meetings(f, ctx["mx_zone"]), []
+        total, rows = len(rows), rows[after : after + count]
     else:
-        found, total = queries.find(f, ctx["mx_zone"], limit=PER_PAGE, offset=first)
+        found, total = queries.find(f, ctx["mx_zone"], limit=count, offset=after)
         rows = []
     return render_template(
         "marathons/browse.html",
         f=f,
         cards=cards(found, ctx["mx_zone"]),
-        rows=rows,
+        rows=hours.by_day(rows),
         total=total,
-        page_number=page,
-        pages=max(1, -(-total // PER_PAGE)),
+        more=paging.following(after, len(rows or found), total),
         layout=layout,
         action=url_for("marathons.browse"),
         **filter_lists(),
@@ -201,14 +192,17 @@ def marathon_ics(slug):
 def fellowships():
     ctx = site_context()
     f = queries.from_args(request.args)
-    ahead = {}
+    groups, (after, count) = queries.groups(f), paging.part()
+    shown, ahead = groups[after : after + count], {}
     coming = queries.public().filter(Marathon.ends_at > times.utcnow(), Marathon.status == "published")
     for m in coming.order_by(Marathon.starts_at, Marathon.id):
         ahead.setdefault(m.account_id, []).append(m)
     return render_template(
         "marathons/fellowships.html",
         f=f,
-        groups=queries.groups(f),
+        groups=shown,
+        total=len(groups),
+        more=paging.following(after, len(shown), len(groups)),
         ahead={gid: {"count": len(ms), "next": card(ms[0], ctx["mx_zone"])} for gid, ms in ahead.items()},
         programs=queries.group_programs(),
         program_counts=queries.upcoming_counts(),
@@ -221,8 +215,11 @@ def fellowship_page(slug):
     group = MarathonAccount.query.filter_by(slug=slug, status="approved").first_or_404()
     ctx = site_context()
     f = queries.Filters(group=slug)
-    ahead, _n = queries.find(f, ctx["mx_zone"], limit=60)
-    past, _n = queries.find(queries.Filters(group=slug, when="past"), ctx["mx_zone"], limit=12)
+    ahead, _n = queries.find(f, ctx["mx_zone"])
+    after, count = paging.part()
+    past, past_total = queries.find(
+        queries.Filters(group=slug, when="past"), ctx["mx_zone"], limit=count, offset=after
+    )
     return render_template(
         "marathons/fellowship.html",
         group=group,
@@ -230,6 +227,8 @@ def fellowship_page(slug):
         in [r.lower() for r in queries.distinct_values(Marathon.region)],
         upcoming=cards(ahead, ctx["mx_zone"]),
         past=cards(past, ctx["mx_zone"]),
+        past_total=past_total,
+        more=paging.following(after, len(past), past_total),
         **ctx,
     )
 

@@ -1,7 +1,7 @@
 {#- The groups that post here, found by name, place or fellowship. The bar is
     the marathon list's (_filters.html, site.js), its types always in view. -#}
 {% extends "marathons/base.html" %}
-{% from "marathons/_macros.html" import page_top, program_pill, dial, empty with context %}
+{% from "marathons/_macros.html" import page_top, program_pill, dial, empty, grow with context %}
 {% block title %}Fellowships · {{ mx.name }}{% endblock %}
 {% block content %}
 {{ page_top('Fellowships', 'Find a group, and see everything it hosts.') }}
@@ -17,12 +17,12 @@
     <noscript><button class="mx-btn mx-btn--brand">Apply</button></noscript>
   </form>
   <div class="mx-bar">
-    <p class="mx-count" role="status"><b>{{ groups|length }}</b> group{{ '' if groups|length == 1 else 's' }}</p>
+    <p class="mx-count" role="status"><b>{{ total }}</b> group{{ '' if total == 1 else 's' }}</p>
     {% if f.types|length == 1 %}{% for p in programs if p.slug in f.types %}{% set n = program_counts.get(p.id, 0) %}
     <a class="mx-link" href="{{ url_for('marathons.browse', type=p.slug, when=none if n else 'past') }}">{{ ('See the ' ~ n ~ ' ' ~ p.code ~ ' marathon' ~ ('' if n == 1 else 's')) if n else 'Past ' ~ p.code ~ ' marathons' }}{{ icon('arrow-right') }}</a>{% endfor %}{% endif %}
   </div>
   {% if groups %}
-  <div class="mx-group-grid">
+  <div class="mx-group-grid" data-mx-list data-total="{{ total }}">
     {% for g in groups %}{% set p = g.program %}{% set color = p.color if p else mx.brand %}{% set here = ahead.get(g.id) %}
     <a class="mx-group" href="{{ url_for('marathons.fellowship_page', slug=g.slug) }}" style="--c: {{ color }}; --ci: {{ mx_ink_on(color) }}">
       {% if g.logo_filename %}<img src="{{ mx_art(g.logo_filename, 240) }}" alt="" loading="lazy">{% else %}<span class="mx-group-code" style="--n: {{ [(p.code if p else '')|length, 2]|max }}">{{ p.code if p else g.group_name[:2] }}</span>{% endif %}
@@ -34,7 +34,7 @@
         {% else %}<span class="mx-group-next"><span>Nothing coming up right now</span></span>{% endif %}
       </span></a>
     {% endfor %}
-  </div>
+  </div>{{ grow(more, f.query()) }}
   {% elif f.q or f.types %}{{ empty('No group matches', 'Try fewer words, or another fellowship.', action, 'Show every group') }}
   {% else %}{{ empty('No groups yet', 'Groups appear here once their accounts are approved.') }}{% endif %}
 </div>

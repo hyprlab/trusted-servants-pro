@@ -1,5 +1,5 @@
 {% extends "marathons/base.html" %}
-{% from "marathons/_macros.html" import marathon_card, marathon_row, copy, empty, crest, tag with context %}
+{% from "marathons/_macros.html" import marathon_card, marathon_row, copy, empty, crest, tag, grow with context %}
 {% block title %}{{ group.group_name }} · {{ mx.name }}{% endblock %}
 {% block content %}
 {% set color = group.program.color if group.program else mx.brand %}
@@ -18,6 +18,6 @@
   <section class="mx-more"><h2>Coming up</h2>
     {% if upcoming %}<div class="mx-grid">{% for c in upcoming %}{{ marathon_card(c) }}{% endfor %}</div>
     {% else %}{{ empty('Nothing coming up', 'This group has no marathon listed right now.') }}{% endif %}</section>
-  {% if past %}<section class="mx-more"><h2>Past marathons</h2><div class="mx-rows">{% for c in past %}{{ marathon_row(c) }}{% endfor %}</div></section>{% endif %}
+  {% if past %}<section class="mx-more"><h2>Past marathons</h2><div class="mx-rows" data-mx-list data-total="{{ past_total }}">{% for c in past %}{{ marathon_row(c) }}{% endfor %}</div>{{ grow(more) }}</section>{% endif %}
 </div></div>
 {% endblock %}
