@@ -58,6 +58,7 @@
 .mx-row-title a::after { content: ""; position: absolute; inset: 0; }
 .mx-row-title .mx-badge { padding: 0; background: none; }
 .mx-row-title .mx-badge--live { color: var(--mx-live); }
+.mx-row-title .mx-badge:has(.mx-ring) { margin-left: -10px; pointer-events: none; }
 .mx-row-title .mx-badge--off { color: var(--mx-soft); }
 .mx-row > p, .mx-row-main p { color: var(--mx-soft); font-size: .96rem; line-height: 1.5; }
 .mx-row > p { display: grid; }

@@ -44,6 +44,7 @@ def _row(marathon, meeting, visitor, now):
         "until": times.clock(times.to_local(meeting.ends_at, tz_name)),
         "day": times.day_name(start, times.to_local(now, tz_name).date()),
         "zone": times.zone_label(tz_name, meeting.starts_at) if tz_name != visitor else "",
+        "over": meeting.ends_at <= now,
         "live": meeting.starts_at <= now < meeting.ends_at,
     }
 

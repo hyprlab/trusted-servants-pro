@@ -34,6 +34,11 @@
 <span class="mx-ring" data-mx-ring="{{ meeting.starts_at.isoformat() }}Z/{{ meeting.ends_at.isoformat() }}Z"></span>
 {%- endmacro %}
 
+{#- Beside a meeting's name: its ring and the time left. -#}
+{%- macro on_now(meeting) -%}
+<span class="mx-badge mx-badge--live">{{ dial(meeting) }}<i></i><span data-mx-left>On now</span></span>
+{%- endmacro %}
+
 {#- The way in: straight to the meeting that is on, or its line in the
     marathon's schedule. -#}
 {%- macro enter(meeting, name, url, live=true) -%}
@@ -101,11 +106,11 @@
     artwork, then columns of two lines each. -#}
 {%- macro meeting_row(r) -%}
 {% set m = r.marathon %}{% set mt = r.meeting %}{% set name = mt.title or mt.kind or 'Meeting' %}{% set join = mt.join_url if r.live %}
-<article class="mx-row mx-row--meeting{% if join %} has-join{% endif %}" style="--c: {{ m.color }}; --ci: {{ mx_ink_on(m.color) }}">
+<article class="mx-row mx-row--meeting {{ 'is-now' if r.live else 'is-next' if not r.over }}" data-ends="{{ mt.ends_at.isoformat() }}Z" style="--c: {{ m.color }}; --ci: {{ mx_ink_on(m.color) }}">
   <time class="mx-row-date" datetime="{{ mt.starts_at.isoformat() }}Z"><b>{{ r.start.strftime('%-I:%M') }}</b><span>{{ r.start.strftime('%p') }}</span></time>
   {{ row_art(m) }}
   <div class="mx-row-main">
-    <h3 class="mx-row-title"><a href="{{ url_for('marathons.marathon_page', slug=m.slug) }}#m{{ mt.id }}">{{ name }}</a>{% if r.live %} <span class="mx-badge mx-badge--live"><i></i>On now</span>{% endif %}</h3>
+    <h3 class="mx-row-title"><a href="{{ url_for('marathons.marathon_page', slug=m.slug) }}#m{{ mt.id }}">{{ name }}</a>{% if r.live %} {{ on_now(mt) }}{% endif %}</h3>
     <p>{% if mt.speaker %}{{ mt.speaker }}{% elif mt.kind and mt.kind|lower != name|lower %}{{ mt.kind }}{% else %}Until {{ r.until }}{% endif %}</p>
   </div>
   <p class="mx-row-when"><b>{{ m.title }}</b><span>{% if m.program %}{{ m.program.code }} {% endif %}{{ m.account.group_name }}</span></p>

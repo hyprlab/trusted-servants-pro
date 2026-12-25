@@ -1,5 +1,5 @@
 {% extends "marathons/base.html" %}
-{% from "marathons/_macros.html" import marathon_card, copy, tags, zone_picker, crest, dial with context %}
+{% from "marathons/_macros.html" import marathon_card, copy, tags, zone_picker, crest, dial, on_now with context %}
 {% set m = marathon %}
 {% set page_og_title = m.title %}
 {% set page_og_description = m.summary or (c.dates ~ '. Hosted by ' ~ m.account.group_name ~ '.') %}
@@ -95,7 +95,7 @@
               <li class="mx-mt is-{{ r.state }}{{ ' has-join' if join }}" id="m{{ r.id }}" data-ends="{{ mt.ends_at.isoformat() }}Z" data-kind="{{ mt.kind }}" data-find="{{ [r.time, mt.title, mt.kind, mt.speaker or '', mt.host or '', mt.language or '', mt.room or '', mt.notes or '']|join(' ')|lower }}">
                 <time datetime="{{ mt.starts_at.isoformat() }}Z">{{ r.time }}</time>
                 <div class="mx-mt-main">
-                  <h4>{{ mt.title or mt.kind or 'Meeting' }}{% if r.state == 'now' %} <span class="mx-badge mx-badge--live">{{ dial(mt) }}<i></i><span data-mx-left>On now</span></span>{% endif %}</h4>
+                  <h4>{{ mt.title or mt.kind or 'Meeting' }}{% if r.state == 'now' %} {{ on_now(mt) }}{% endif %}</h4>
                   <p class="mx-mt-meta">
                     {%- if kind %}<span class="mx-mt-kind">{{ kind }}</span>{% endif %}
                     {%- if mt.speaker %}<span><b>{{ mt.speaker }}</b></span>{% endif %}

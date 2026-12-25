@@ -6,7 +6,7 @@
 <div class="mx-wrap" data-mx-swap="results">
   {% include "marathons/_filters.html" %}
   <div class="mx-bar">
-    <p class="mx-count" role="status"><b>{{ total }}</b> {{ 'meeting' if f.hour else 'marathon' }}{{ '' if total == 1 else 's' }}{% if f.hour %} at {{ f.hour_label }}{% endif %}</p>
+    <p class="mx-count" role="status" data-mx-renew="count"><b>{{ total }}</b> {{ 'meeting' if f.hour else 'marathon' }}{{ '' if total == 1 else 's' }}{% if f.hour %} at {{ f.hour_label }}{% endif %}</p>
     {{ zone_picker(mx_zone, mx_zone_label) }}
     {% if not f.hour %}<div class="mx-seg" role="group" aria-label="Layout">
       {% set q = f.params|urlencode %}
@@ -14,14 +14,13 @@
       <a href="?{{ q }}{{ '&' if q }}view=list"{% if layout == 'list' %} aria-current="true"{% endif %}>{{ icon('list') }}<span class="mx-hide-xs">List</span></a>
     </div>{% endif %}
   </div>
-  {% if rows %}
-  {% for day, of_day in rows %}
+  {% if f.hour %}<div data-mx-renew="hour">
+  {% if rows %}{% for day, of_day in rows %}
   <section class="mx-hour-day"><h2>{{ day }}</h2>
     <div class="mx-rows">{% for r in of_day %}{{ meeting_row(r) }}{% endfor %}</div></section>
   {% endfor %}
-  {% elif f.hour %}
-    {% if f.dates_label %}{{ empty('No meetings at ' ~ f.hour_label, 'Another day may have one.', '?' ~ f.query(when='upcoming', start=none, end=none), 'Look at every day') }}
-    {% else %}{{ empty('No meetings at ' ~ f.hour_label, 'Try another hour, or fewer filters.', '?' ~ f.query(hour=''), 'Show every hour') }}{% endif %}
+  {% elif f.dates_label %}{{ empty('No meetings at ' ~ f.hour_label, 'Another day may have one.', '?' ~ f.query(when='upcoming', start=none, end=none), 'Look at every day') }}
+  {% else %}{{ empty('No meetings at ' ~ f.hour_label, 'Try another hour, or fewer filters.', '?' ~ f.query(hour=''), 'Show every hour') }}{% endif %}</div>
   {% elif not cards %}
     {% if f.count or f.q %}{{ empty('Nothing matches those filters', 'Try fewer filters, or look at everything coming up.', url_for('marathons.browse'), 'Show all marathons') }}
     {% else %}{{ empty('No marathons are listed yet', 'Fellowships post them here as they are planned.') }}{% endif %}

@@ -150,8 +150,8 @@ html[data-theme="dark"] .mx-peek { --paper: color-mix(in oklab, var(--mx-ink) 13
 .mx-mt { position: relative; display: grid; grid-template-columns: 84px minmax(0, 1fr) 118px; align-content: start; gap: 0 16px; padding: 12px 16px 13px; border-radius: var(--mx-r-s); scroll-margin-top: 130px; transition: background var(--mx-hover), opacity var(--mx-hover); }
 .mx-mt > time { font-weight: 500; line-height: 1.46; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mx-mt h4 { font: 650 1.08rem/1.35 var(--mx-body-font); letter-spacing: 0; }
-.mx-has-js .mx-mt h4 .mx-badge:has(.mx-ring) { position: relative; padding-left: 43px; }
-.mx-mt h4 .mx-ring { position: absolute; left: 12px; top: 50%; translate: 0 -50%; }
+.mx-has-js :is(.mx-mt h4, .mx-row-title) .mx-badge:has(.mx-ring) { position: relative; padding-left: 43px; }
+:is(.mx-mt h4, .mx-row-title) .mx-ring { position: absolute; left: 12px; top: 50%; translate: 0 -50%; }
 .mx-mt h4 .mx-badge { padding: 0 0 0 12px; background: none; color: var(--mx-live); }
 .mx-mt-main p { margin-top: 3px; color: var(--mx-soft); font-size: .96rem; line-height: 1.45; overflow-wrap: anywhere; }
 .mx-mt-main p:empty { display: none; }

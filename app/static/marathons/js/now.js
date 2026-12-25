@@ -50,7 +50,7 @@ const isStale = (part, now) => {
 };
 /** Whether the page still says what was true a little while ago. */
 function changed(now) {
-  return all(".mx-mt.is-now, .mx-mt.is-next").some(row => isOld(row, now)) || all(".mx-nowcard").some(part => isStale(part, now))
+  return all(":is(.mx-mt, .mx-row--meeting):is(.is-now, .is-next)").some(row => isOld(row, now)) || all(".mx-nowcard").some(part => isStale(part, now))
     || all("[data-mx-ends]").some(el => new Date(el.dataset.mxEnds) <= now);
 }
 
