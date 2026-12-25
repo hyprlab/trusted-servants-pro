@@ -308,6 +308,7 @@ body.pb-on #fe-save-bar { display: none !important; }
 .pb-why-pop[data-side="above"]::before { --turn: 225deg; left: var(--at); top: calc(100% + 1px); }
 .pb-why-text { max-height: var(--room, 80dvh); overflow-y: auto; padding: var(--card-pad); }
 .pb-why-text h3 { margin: var(--gap-lg) 0 4px; font-size: var(--fs-md); }
+.pb-why-text h3:first-child { margin-top: 0; }
 .pb-why-text p { margin: 0 0 var(--gap-xs); }
 .pb-why-text ul { display: grid; gap: 4px; margin: 0; padding-left: 1.2em; }
 
