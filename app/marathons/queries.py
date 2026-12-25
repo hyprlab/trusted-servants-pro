@@ -3,7 +3,7 @@
 every view of the site can be linked, bookmarked and shared."""
 
 from dataclasses import dataclass, field, replace
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from urllib.parse import urlencode
 
 from sqlalchemy import func, or_
@@ -17,12 +17,15 @@ WHEN = [
     ("upcoming", "Upcoming"),
     ("live", "Happening now"),
     ("today", "Today"),
+    ("day", "Next 24 hours"),
     ("week", "Next 7 days"),
     ("month", "Next 30 days"),
     ("past", "Past"),
     ("dates", "Choose dates"),
 ]
-FORMATS = ("online", "in_person")
+FORMATS = ("online", "in_person", "hybrid")
+HOURS = [(str(h), f"{h % 12 or 12} {'AM' if h < 12 else 'PM'}") for h in range(24)]
+EARLIEST, LATEST = datetime(2000, 1, 1), datetime(2100, 1, 1)
 
 
 @dataclass(frozen=True)
@@ -33,6 +36,7 @@ class Filters:
     when: str = "upcoming"
     start: date | None = None
     end: date | None = None
+    hour: str = ""
     occasion: str = ""
     region: str = ""
     language: str = ""
@@ -42,7 +46,9 @@ class Filters:
     @property
     def params(self):
         """The filters that differ from "everything upcoming", for a link."""
-        out = [(k, getattr(self, k)) for k in ("q", "format", "occasion", "region", "language", "group")]
+        out = [
+            (k, getattr(self, k)) for k in ("q", "format", "hour", "occasion", "region", "language", "group")
+        ]
         out = [(k, v) for k, v in out if v]
         out += [("type", t) for t in self.types]
         if self.start:
@@ -69,6 +75,7 @@ class Filters:
         out = [(f"type-{t}", codes.get(t, t), {"type": t}) for t in self.types]
         if dated and self.dates_label:
             out.append(("when", self.dates_label, {"when": "upcoming", "start": None, "end": None}))
+        out.append(("hour", self.hour_label, {"hour": ""}))
         out.append(("occasion", OCCASION_NAMES.get(self.occasion), {"occasion": ""}))
         out += [(name, getattr(self, name), {name: ""}) for name in ("region", "language")]
         if self.group:
@@ -87,6 +94,14 @@ class Filters:
         if first or last:
             return f"From {first}" if first else f"Until {last}"
         return "" if self.when in ("upcoming", "dates") else dict(WHEN)[self.when]
+
+    @property
+    def hour_label(self):
+        return dict(HOURS).get(self.hour, "")
+
+    @property
+    def is_past(self):
+        return self.when == "past" and not (self.start or self.end)
 
     @property
     def cleared(self):
@@ -114,7 +129,7 @@ def from_args(args, extra=None):
     """Filters from a request's arguments; anything unknown is ignored."""
     when = args.get("when", "")
     fmt = args.get("format", "")
-    occasion = args.get("occasion", "")
+    occasion, hour = args.get("occasion", ""), args.get("hour", "")
     start, end = parse_date(args.get("from")), parse_date(args.get("to"))
     if "when" in args and when != "dates":
         start = end = None
@@ -127,6 +142,7 @@ def from_args(args, extra=None):
         when=when if when in dict(WHEN) else "upcoming",
         start=start,
         end=end,
+        hour=hour if hour in dict(HOURS) else "",
         occasion=occasion if occasion in OCCASION_NAMES else "",
         region=args.get("region", "").strip()[:160],
         language=args.get("language", "").strip()[:60],
@@ -181,7 +197,7 @@ def scoped(query, f):
         ids = db.session.query(MarathonProgram.id).filter(MarathonProgram.slug.in_(f.types))
         query = query.filter(Marathon.program_id.in_(ids))
     if f.format:
-        query = query.filter(Marathon.format.in_((f.format, "hybrid")))
+        query = query.filter(Marathon.format.in_({f.format, "hybrid"}))
     if f.occasion:
         query = query.filter(Marathon.occasion == f.occasion)
     if f.region:
@@ -198,29 +214,41 @@ def overlapping(query, start, end):
     return query.filter(Marathon.starts_at < end, Marathon.ends_at > start)
 
 
-def _dated(query, f, visitor):
+def window(f, visitor):
+    """The naive UTC start and end of the time asked about; None where it is
+    open."""
     now = times.utcnow()
-    today = times.to_local(now, visitor).date()
     if f.start or f.end:
-        first = f.start or date(2000, 1, 1)
-        last = max(f.end or date(2100, 1, 1), first)
-        return overlapping(query, times.day_bounds(first, visitor)[0], times.day_bounds(last, visitor)[1])
+        first = f.start or EARLIEST.date()
+        last = max(f.end or LATEST.date(), first)
+        return times.day_bounds(first, visitor)[0], times.day_bounds(last, visitor)[1]
     if f.when == "past":
-        return query.filter(Marathon.ends_at <= now)
-    if f.when == "live":
-        return query.filter(Marathon.starts_at <= now, Marathon.ends_at > now)
+        return None, now
+    if f.when == "day":
+        return now, now + timedelta(hours=24)
     if f.when in ("today", "week", "month"):
         days = {"today": 0, "week": 6, "month": 29}[f.when]
-        return overlapping(query, now, times.day_bounds(today + timedelta(days=days), visitor)[1])
-    return query.filter(Marathon.ends_at > now)
+        today = times.to_local(now, visitor).date()
+        return now, times.day_bounds(today + timedelta(days=days), visitor)[1]
+    return now, None
+
+
+def dated(query, f, visitor):
+    """The marathons on in that time; past ones are over altogether."""
+    start, end = window(f, visitor)
+    if f.is_past:
+        return query.filter(Marathon.ends_at <= end)
+    if f.when == "live":
+        return query.filter(Marathon.starts_at <= start, Marathon.ends_at > start)
+    return overlapping(query, start, end or LATEST)
 
 
 def find(f, visitor, *, limit=None, offset=0):
     """``(marathons, how many there are in all)`` for the filters, soonest
     first; past ones newest first."""
-    query = _dated(scoped(public(), f), f, visitor)
+    query = dated(scoped(public(), f), f, visitor)
     total = query.order_by(None).count()
-    order = Marathon.starts_at.desc() if f.when == "past" and not (f.start or f.end) else Marathon.starts_at
+    order = Marathon.starts_at.desc() if f.is_past else Marathon.starts_at
     query = query.order_by(order, Marathon.id)
     if limit:
         query = query.limit(limit).offset(offset)

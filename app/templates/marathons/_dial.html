@@ -1,12 +1,13 @@
 {#- A 24-hour clock face, midnight at the top. `hours` is how many meetings
-    are on in each hour; `at` the present as an hour with its fraction. -#}
+    are on in each hour; `at` the present as an hour with its fraction. An
+    hour leads to its meetings in the next 24 hours. -#}
 {%- macro day_dial(hours, at=none, labels=true) -%}
 {%- set most = [hours|max, 1]|max -%}
-<svg class="mx-dial" viewBox="-200 -200 400 400" aria-hidden="true">
+<svg class="mx-dial" viewBox="-200 -200 400 400" role="group" aria-label="Meetings by the hour, next 24 hours">
   {% for n in hours %}{% set long = 16 + (24 * n / most)|round(1) if n else 13 %}
-  <g transform="rotate({{ loop.index0 * 15 + 7.5 }})"><rect x="-6.5" y="{{ -154 - long }}" width="13" height="{{ long }}" rx="3" class="{{ 'is-on' if n }}" style="--i: {{ loop.index0 }}" data-n="{{ n }}"/></g>{% endfor %}
-  {% if at is not none %}<g transform="rotate({{ (at * 15)|round(2) }})"><path d="M0 -152V-134" class="mx-dial-hand"/><circle cy="-134" r="4.5" class="mx-dial-now"/></g>{% endif %}
-  {% if labels %}{% for x, y, text in [(0, -114, '12 AM'), (124, 5, '6 AM'), (0, 124, 'Noon'), (-124, 5, '6 PM')] %}<text x="{{ x }}" y="{{ y }}" text-anchor="middle">{{ text }}</text>{% endfor %}{% endif %}
+  <a href="{{ url_for('marathons.browse', when='day', hour=loop.index0) }}" transform="rotate({{ loop.index0 * 15 + 7.5 }})" aria-label="{{ loop.index0 % 12 or 12 }} {{ 'AM' if loop.index0 < 12 else 'PM' }}, {{ n }} meeting{{ '' if n == 1 else 's' }}"><path d="M-12.9 -98L-30 -228A230 230 0 0 1 30 -228L12.9 -98Z"/><rect x="-6.5" y="{{ -154 - long }}" width="13" height="{{ long }}" rx="3" class="{{ 'is-on' if n }}" style="--i: {{ loop.index0 }}" data-n="{{ n }}"/></a>{% endfor %}
+  {% if at is not none %}<g aria-hidden="true" transform="rotate({{ (at * 15)|round(2) }})"><path d="M0 -152V-134" class="mx-dial-hand"/><circle cy="-134" r="4.5" class="mx-dial-now"/></g>{% endif %}
+  {% if labels %}{% for x, y, text in [(0, -114, '12 AM'), (124, 5, '6 AM'), (0, 124, 'Noon'), (-124, 5, '6 PM')] %}<text aria-hidden="true" x="{{ x }}" y="{{ y }}" text-anchor="middle">{{ text }}</text>{% endfor %}{% endif %}
 </svg>
 {%- endmacro -%}
 

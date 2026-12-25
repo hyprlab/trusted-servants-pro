@@ -69,8 +69,8 @@ def _filters(v):
 
 def _next_day(mx):
     """The published marathons of the next 24 hours, each with the hours of
-    the visitor's clock it has a meeting in, once for every meeting."""
-    from ...marathons import queries, times
+    the day it has a meeting in, once for every meeting."""
+    from ...marathons import hours, queries, times
 
     now = times.utcnow()
     until = now + timedelta(hours=24)
@@ -78,12 +78,11 @@ def _next_day(mx):
     meetings = queries.meetings_between(marathons, now, until)
     here = times.to_local(now, mx["mx_zone"])
 
-    def hours(row):
-        at, end = max(row.starts_at, now), min(row.ends_at, until)
-        halves = range(max(0, -(-(end - at) // timedelta(minutes=30))))
-        return {times.to_local(at + timedelta(minutes=30) * n, mx["mx_zone"]).hour for n in halves}
+    def on(m, row):
+        clock = times.display_zone(m, mx["mx_zone"])
+        return hours.of(max(row.starts_at, now), min(row.ends_at, until), clock)
 
-    found = [(m, [hours(row) for row in meetings.get(m.id, [])]) for m in marathons]
+    found = [(m, [on(m, row) for row in meetings.get(m.id, [])]) for m in marathons]
     return found, here.hour + here.minute / 60
 
 

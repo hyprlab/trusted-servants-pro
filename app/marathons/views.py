@@ -20,7 +20,7 @@ from flask import (
 from ..colors import slugify
 from ..models import Marathon, MarathonAccount, MarathonMeeting, SiteSetting
 from ..thumbnails import ALLOWED_SIZES, ensure_thumb
-from . import accounts, artwork, calendar, drafting, ics, queries, schedule, times
+from . import accounts, artwork, calendar, drafting, hours, ics, queries, schedule, times
 from .blueprint import bp
 from .context import base_url, card, cards, site_context
 from .vocab import OCCASIONS
@@ -37,6 +37,7 @@ def filter_lists():
         "regions": queries.distinct_values(Marathon.region),
         "languages": queries.distinct_values(Marathon.language),
         "when_choices": queries.WHEN,
+        "hour_choices": queries.HOURS,
     }
 
 
@@ -51,11 +52,18 @@ def browse():
     layout = "list" if request.args.get("view") == "list" else "cards"
     f = queries.from_args(request.args, {"view": "list"} if layout == "list" else {})
     page = _page_number()
-    found, total = queries.find(f, ctx["mx_zone"], limit=PER_PAGE, offset=(page - 1) * PER_PAGE)
+    first = (page - 1) * PER_PAGE
+    if f.hour:
+        rows = hours.meetings(f, ctx["mx_zone"])
+        total, rows, found = len(rows), hours.by_day(rows[first : first + PER_PAGE]), []
+    else:
+        found, total = queries.find(f, ctx["mx_zone"], limit=PER_PAGE, offset=first)
+        rows = []
     return render_template(
         "marathons/browse.html",
         f=f,
         cards=cards(found, ctx["mx_zone"]),
+        rows=rows,
         total=total,
         page_number=page,
         pages=max(1, -(-total // PER_PAGE)),
@@ -73,6 +81,10 @@ def calendar_data(f, view, day, visitor):
     start, end = calendar.window(view, day)
     found = queries.overlapping(queries.scoped(queries.public(), f), start, end)
     marathons = found.order_by(Marathon.starts_at, Marathon.id).all()
+    meetings = queries.meetings_between(marathons, start, end) if f.hour or view != "month" else {}
+    if f.hour:
+        meetings = hours.keep(meetings, marathons, f.hour, visitor)
+        marathons = [m for m in marathons if meetings[m.id]]
     data = {
         "view": view,
         "day": day,
@@ -87,7 +99,6 @@ def calendar_data(f, view, day, visitor):
     if view == "month":
         data["weeks"] = calendar.month(marathons, day, visitor, today)
         return data
-    meetings = queries.meetings_between(marathons, start, end)
     data["lines"] = calendar.lines(marathons, meetings, view, day, visitor)
     first = calendar.span(view, day)[0]
     data["days"] = [first + timedelta(days=i) for i in range(7 if view == "week" else 1)]
@@ -213,6 +224,8 @@ def fellowship_page(slug):
     return render_template(
         "marathons/fellowship.html",
         group=group,
+        region_used=(group.region or "").lower()
+        in [r.lower() for r in queries.distinct_values(Marathon.region)],
         upcoming=cards(ahead, ctx["mx_zone"]),
         past=cards(past, ctx["mx_zone"]),
         **ctx,

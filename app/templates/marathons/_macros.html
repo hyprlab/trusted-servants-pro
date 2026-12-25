@@ -1,7 +1,17 @@
 {#- The pieces the Marathon website's pages and builder elements share. -#}
 
-{%- macro format_chip(m) -%}
-<span class="mx-tag">{% if m.format == 'online' %}{{ icon('video') }}Online{% elif m.format == 'in_person' %}{{ icon('map-pin') }}In person{% else %}{{ icon('video') }}{{ icon('map-pin') }}Online and in person{% endif %}</span>
+{#- One of a marathon's tags: the way to everything else it is true of. Of
+    one that is over that is the past ones, itself among them. -#}
+{%- macro tag(label, over=false, icons=()) -%}
+<a class="mx-tag" href="{{ url_for('marathons.browse', when='past' if over else none, **kwargs) }}">{% for i in icons %}{{ icon(i) }}{% endfor %}{{ label }}</a>
+{%- endmacro %}
+
+{%- macro tags(c) -%}
+{%- set m = c.marathon -%}
+{% if m.program %}{{ tag(m.program.name, c.over, type=m.program.slug) }}{% endif %}
+{{ tag(c.format, c.over, {'online': ['video'], 'in_person': ['map-pin']}.get(m.format, ['video', 'map-pin']), format=m.format) }}
+{% if c.occasion %}{{ tag(c.occasion, c.over, occasion=m.occasion) }}{% endif %}
+{% if c.canceled %}{{ state_badge(c) }}{% elif c.live or c.over %}<a href="{{ url_for('marathons.browse', when='live' if c.live else 'past') }}">{{ state_badge(c) }}</a>{% endif %}
 {%- endmacro %}
 
 {%- macro program_pill(p) -%}
@@ -52,13 +62,18 @@
 {% set m = c.marathon %}{% include "marathons/cards/" ~ mx_theme.card ~ ".html" %}
 {%- endmacro %}
 
+{%- macro row_art(m) -%}
+{%- set code = m.program.code if m.program else '24' -%}
+<div class="mx-row-art" aria-hidden="true">{% if m.artwork_filename %}<img src="{{ mx_art(m.artwork_filename, 400) }}" alt="" loading="lazy">{% else %}<b style="--n: {{ [code|length, 2]|max }}">{{ code }}</b>{% endif %}</div>
+{%- endmacro %}
+
 {#- The same as a line in a list: its first day, its artwork at the same size
     (or the fellowship's letters), then columns of two lines each. -#}
 {%- macro marathon_row(c, tag='h3') -%}
 {% set m = c.marathon %}
 <article class="mx-row{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
   <div class="mx-row-date" aria-hidden="true"><span>{{ c.start.strftime('%b') }}</span><b>{{ c.start.day }}</b></div>
-  <div class="mx-row-art" aria-hidden="true">{% if m.artwork_filename %}<img src="{{ mx_art(m.artwork_filename, 400) }}" alt="" loading="lazy">{% else %}<b style="--n: {{ [c.code|length, 2]|max }}">{{ c.code or '24' }}</b>{% endif %}</div>
+  {{ row_art(m) }}
   <div class="mx-row-main">
     <{{ tag }} class="mx-row-title"><a href="{{ c.url }}">{{ m.title }}</a> {{ state_badge(c) }}</{{ tag }}>
     <p>{% if c.code %}<b>{{ c.code }}</b> {% endif %}{{ m.account.group_name }}</p>
@@ -72,6 +87,23 @@
 {%- macro crest(group, code) -%}
 {% if group.logo_filename %}<span class="mx-crest"><img class="mx-group-logo" src="{{ mx_art(group.logo_filename, 400) }}" alt=""></span>
 {%- else %}<span class="mx-event-code" aria-hidden="true">{{ code or '24' }}</span>{% endif %}
+{%- endmacro %}
+
+{#- A meeting in a list of an hour's meetings: when it starts, the marathon's
+    artwork, then columns of two lines each. -#}
+{%- macro meeting_row(r) -%}
+{% set m = r.marathon %}{% set mt = r.meeting %}{% set name = mt.title or mt.kind or 'Meeting' %}{% set join = mt.join_url if r.live %}
+<article class="mx-row mx-row--meeting{% if join %} has-join{% endif %}" style="--c: {{ m.color }}; --ci: {{ mx_ink_on(m.color) }}">
+  <time class="mx-row-date" datetime="{{ mt.starts_at.isoformat() }}Z"><b>{{ r.start.strftime('%-I:%M') }}</b><span>{{ r.start.strftime('%p') }}</span></time>
+  {{ row_art(m) }}
+  <div class="mx-row-main">
+    <h3 class="mx-row-title"><a href="{{ url_for('marathons.marathon_page', slug=m.slug) }}#m{{ mt.id }}">{{ name }}</a>{% if r.live %} <span class="mx-badge mx-badge--live"><i></i>On now</span>{% endif %}</h3>
+    <p>{% if mt.speaker %}{{ mt.speaker }}{% elif mt.kind and mt.kind|lower != name|lower %}{{ mt.kind }}{% else %}Until {{ r.until }}{% endif %}</p>
+  </div>
+  <p class="mx-row-when"><b>{{ m.title }}</b><span>{% if m.program %}{{ m.program.code }} {% endif %}{{ m.account.group_name }}</span></p>
+  {% if join %}<a class="mx-btn mx-btn--accent mx-row-join" href="{{ join|safe_url }}" target="_blank" rel="noopener" aria-label="Join {{ name }} on Zoom">{{ icon('video') }}Join</a>
+  {% else %}<p class="mx-row-side"><b>{{ {'online': 'Online', 'in_person': 'In person'}.get(m.format, 'Online and in person') }}</b>{% set where = [m.region if m.is_in_person, r.zone]|select|join(', ') %}{% if where %}<span>{{ where }}</span>{% endif %}</p>{% endif %}
+</article>
 {%- endmacro %}
 
 {%- macro empty(title, text='', url='', label='') -%}

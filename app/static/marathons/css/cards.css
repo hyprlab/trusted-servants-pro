@@ -82,6 +82,13 @@
   .mx-row-main + p { margin-top: 5px; }
 }
 
+/* The meetings of an hour, day by day. */
+.mx-hour-day + .mx-hour-day { margin-top: 34px; }
+.mx-hour-day h2 { margin: 0 2px 12px; font-size: 1.36rem; letter-spacing: -.02em; }
+.mx-row--meeting .mx-row-date b { font-size: 1.14rem; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.mx-row-join { position: relative; justify-self: start; min-height: 40px; padding: 7px 17px; }
+@media (max-width: 900px) { .mx-row-join { grid-column: -2; margin: 9px 0 2px 6px; } }
+
 /* --mid and --many are how many columns leave the fullest last row (_types.html). */
 .mx-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 14px; }
 @media (min-width: 1000px) { .mx-types { grid-template-columns: repeat(var(--mid), minmax(0, 1fr)); } }

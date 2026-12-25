@@ -4,6 +4,8 @@
 .mx-event-head { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 30px 54px; }
 .mx-event-head.has-art { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
 .mx-event-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px !important; }
+.mx-event-tags a { text-decoration: none; }
+.mx-event-tags a > .mx-badge { transition: filter var(--mx-hover); }
 .mx-event-tags .mx-tag { background: color-mix(in srgb, currentcolor 17%, transparent); color: inherit; }
 .mx-event h1 { font-size: clamp(2.3rem, 5vw, 5.4rem); line-height: 1; overflow-wrap: break-word; }
 .mx-event-when { margin-top: 20px !important; font: 700 1.4rem/1.3 var(--mx-body-font); }

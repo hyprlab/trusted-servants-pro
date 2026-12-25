@@ -1,5 +1,5 @@
 {% extends "marathons/base.html" %}
-{% from "marathons/_macros.html" import marathon_card, copy, state_badge, format_chip, zone_picker, crest, dial with context %}
+{% from "marathons/_macros.html" import marathon_card, copy, tags, zone_picker, crest, dial with context %}
 {% set m = marathon %}
 {% set page_og_title = m.title %}
 {% set page_og_description = m.summary or (c.dates ~ '. Hosted by ' ~ m.account.group_name ~ '.') %}
@@ -17,8 +17,7 @@
 <section class="mx-event-top">
   <div class="mx-wrap mx-event-head{% if m.artwork_filename %} has-art{% endif %}">
     <div>
-      <p class="mx-event-tags" data-mx-renew>{% if m.program %}<a class="mx-tag" href="{{ url_for('marathons.browse', type=m.program.slug) }}">{{ m.program.name }}</a>{% endif %}
-        {{ format_chip(m) }}{% if c.occasion %}<span class="mx-tag">{{ c.occasion }}</span>{% endif %}{{ state_badge(c) }}</p>
+      <p class="mx-event-tags" data-mx-renew>{{ tags(c) }}</p>
       <h1>{{ m.title }}</h1>
       <p class="mx-event-when">{{ c.dates }}<span>{{ c.hours }}, {{ clock_label }}</span></p>
       <p class="mx-event-who">Hosted by <a href="{{ url_for('marathons.fellowship_page', slug=m.account.slug) }}">{{ m.account.group_name }}</a></p>
@@ -148,7 +147,7 @@
           {% if m.contact_email %}<li>{{ icon('mail') }}<a href="mailto:{{ m.contact_email }}">{{ m.contact_email }}</a></li>{% endif %}
           {% if m.contact_phone %}<li>{{ icon('phone') }}<a href="tel:{{ m.contact_phone|replace(' ', '') }}">{{ m.contact_phone }}</a></li>{% endif %}
           {% if m.website %}<li>{{ icon('globe') }}<a href="{{ m.website|safe_url }}" target="_blank" rel="noopener">{{ m.website|replace('https://', '')|replace('http://', '')|trim('/') }}</a></li>{% endif %}
-          {% if m.language %}<li>{{ icon('message-circle') }}{{ m.language }}</li>{% endif %}
+          {% if m.language %}<li>{{ icon('message-circle') }}<a href="{{ url_for('marathons.browse', language=m.language, when='past' if c.over else none) }}">{{ m.language }}</a></li>{% endif %}
         </ul></section>
       {% if m.format != 'in_person' %}{{ zone_picker(mx_zone, mx_zone_label) }}{% endif %}
     </aside>

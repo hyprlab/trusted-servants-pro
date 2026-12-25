@@ -1,20 +1,28 @@
 {% extends "marathons/base.html" %}
-{% from "marathons/_macros.html" import marathon_card, marathon_row, empty, zone_picker, page_top with context %}
+{% from "marathons/_macros.html" import marathon_card, marathon_row, meeting_row, empty, zone_picker, page_top with context %}
 {% block title %}Marathons · {{ mx.name }}{% endblock %}
 {% block content %}
 {{ page_top('Find a marathon', 'Search every listing, or narrow it down by fellowship, date and place.') }}
 <div class="mx-wrap" data-mx-swap="results">
   {% include "marathons/_filters.html" %}
   <div class="mx-bar">
-    <p class="mx-count" role="status"><b>{{ total }}</b> marathon{{ '' if total == 1 else 's' }}</p>
+    <p class="mx-count" role="status"><b>{{ total }}</b> {{ 'meeting' if f.hour else 'marathon' }}{{ '' if total == 1 else 's' }}{% if f.hour %} at {{ f.hour_label }}{% endif %}</p>
     {{ zone_picker(mx_zone, mx_zone_label) }}
-    <div class="mx-seg" role="group" aria-label="Layout">
+    {% if not f.hour %}<div class="mx-seg" role="group" aria-label="Layout">
       {% set q = f.params|urlencode %}
       <a href="?{{ q }}"{% if layout == 'cards' %} aria-current="true"{% endif %}>{{ icon('layout-grid') }}<span class="mx-hide-xs">Cards</span></a>
       <a href="?{{ q }}{{ '&' if q }}view=list"{% if layout == 'list' %} aria-current="true"{% endif %}>{{ icon('list') }}<span class="mx-hide-xs">List</span></a>
-    </div>
+    </div>{% endif %}
   </div>
-  {% if not cards %}
+  {% if rows %}
+  {% for day, of_day in rows %}
+  <section class="mx-hour-day"><h2>{{ day }}</h2>
+    <div class="mx-rows">{% for r in of_day %}{{ meeting_row(r) }}{% endfor %}</div></section>
+  {% endfor %}
+  {% elif f.hour %}
+    {% if f.dates_label %}{{ empty('No meetings at ' ~ f.hour_label, 'Another day may have one.', '?' ~ f.query(when='upcoming', start=none, end=none), 'Look at every day') }}
+    {% else %}{{ empty('No meetings at ' ~ f.hour_label, 'Try another hour, or fewer filters.', '?' ~ f.query(hour=''), 'Show every hour') }}{% endif %}
+  {% elif not cards %}
     {% if f.count or f.q %}{{ empty('Nothing matches those filters', 'Try fewer filters, or look at everything coming up.', url_for('marathons.browse'), 'Show all marathons') }}
     {% else %}{{ empty('No marathons are listed yet', 'Fellowships post them here as they are planned.') }}{% endif %}
   {% elif layout == 'list' %}

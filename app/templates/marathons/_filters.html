@@ -16,7 +16,7 @@
       <input type="search" name="q" value="{{ f.q }}" placeholder="Marathon, fellowship, city or speaker" aria-label="Search marathons">
       <button class="mx-sr" tabindex="-1">Search</button></div>
     <div class="mx-seg" role="group" aria-label="Online or in person">
-      {% for v, label in [('', 'All'), ('online', 'Online'), ('in_person', 'In person')] %}
+      {% for v, label in [('', 'All'), ('online', 'Online'), ('in_person', 'In person')] + ([('hybrid', 'Both')] if f.format == 'hybrid' else []) %}
       <label><input type="radio" name="format" value="{{ v }}"{% if f.format == v %} checked{% endif %}><span>{{ label }}</span></label>
       {% endfor %}
     </div>
@@ -33,6 +33,7 @@
       </div></fieldset>
     <div class="mx-fields">
       {% if dated %}{{ field('When', 'when', when_choices, f.when) }}{% endif %}
+      {{ field('Hour', 'hour', hour_choices, f.hour) }}
       {{ field('Occasion', 'occasion', occasions, f.occasion) }}
       {% if regions %}{{ field('Place', 'region', regions, f.region) }}{% endif %}
       {% if languages %}{{ field('Language', 'language', languages, f.language) }}{% endif %}

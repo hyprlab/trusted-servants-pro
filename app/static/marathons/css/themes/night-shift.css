@@ -36,9 +36,14 @@ html[data-theme="dark"] {
 .mx-hero--dial { align-items: center; gap: 16px; padding-block: calc(var(--mx-head) - 14px) 34px; text-align: center; }
 .mx-dial-box { position: relative; z-index: 1; display: grid; place-items: center; width: min(94vw, 700px, 62svh); min-width: min(94vw, 460px); aspect-ratio: 1; }
 .mx-dial { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.mx-dial rect { fill: color-mix(in srgb, currentcolor 17%, transparent); }
+.mx-dial rect { fill: color-mix(in srgb, currentcolor 17%, transparent); transition: fill var(--mx-hover); }
+.mx-dial a, .mx-dial a:focus-visible { outline: 0; }
+.mx-dial a path { fill: transparent; }
+.mx-dial a:is(:hover, :focus-visible) rect:not(.is-on) { fill: color-mix(in srgb, currentcolor 48%, transparent); }
+.mx-dial a:focus-visible path { fill: color-mix(in srgb, var(--mx-accent) 26%, transparent); }
+.mx-dial :is(text, g) { pointer-events: none; }
 .mx-dial rect { transform-box: fill-box; transform-origin: 50% 100%; }
-.mx-dial-seek { stroke: var(--mx-accent); stroke-width: 2; stroke-linecap: round; opacity: 0; }
+.mx-dial-seek { stroke: var(--mx-accent); stroke-width: 2; stroke-linecap: round; opacity: 0; pointer-events: none; }
 .mx-rings { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; }
 .mx-dial rect.is-on { fill: var(--mx-accent); animation: mx-tick .7s var(--mx-ease) calc(var(--i) * 28ms) backwards; }
 @keyframes mx-tick { from { transform: scaleY(.12); opacity: .2; } }

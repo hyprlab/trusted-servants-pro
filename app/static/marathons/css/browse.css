@@ -78,6 +78,7 @@ html[data-theme="dark"] .mx-seg { --chip: color-mix(in oklab, var(--mx-soft) 38%
 .mx-chip input:checked + span { background: var(--c); color: var(--ci); }
 .mx-chip input:focus-visible + span { outline: 3px solid var(--mx-accent); }
 .mx-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 12px; padding-top: 20px; }
+@media (min-width: 1000px) { .mx-fields:has(> :nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .mx-fields :is(select, input) { width: 100%; max-width: none; }
 .mx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 26px 2px 18px; }
 .mx-bar--end { justify-content: flex-end; margin: 14px 2px; }

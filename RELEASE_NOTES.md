@@ -13,6 +13,7 @@ New features:
 
 - a Marathon website module: a public site that lists marathon meetings from many fellowships
 - search, filters and a day, week and month calendar for marathons
+- marathon meetings by the hour: pick one in the filters, or click it on the Night Shift clock
 - a page with its own short address for each marathon, with the full schedule
 - fellowship accounts: sign up, get approved once, then post and update marathons without an admin
 - artwork and group logo uploads for marathons

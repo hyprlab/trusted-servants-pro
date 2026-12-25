@@ -1,5 +1,5 @@
 /* Night Shift: the hours swell as the mouse passes them, and say how many
-   meetings they hold. Rings of marks turn around the dial like a clockwork. */
+   meetings they hold. Each leads to its meetings (_dial.html). Rings of marks turn around the dial like a clockwork. */
 import { canvas, clamp, ease, near, rgbOf, stage } from "./stage.js";
 
 const TURN = Math.PI * 2;
@@ -10,20 +10,38 @@ const RINGS = [[1.36, 60, .5, 16], [1.72, 48, -.36, 34], [2.16, 120, .26, 12], [
 const apart = (a, b) => Math.abs(((a - b) % TURN + TURN * 1.5) % TURN - Math.PI);
 const hourName = h => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;
 
+/** One stop for the Tab key; the arrow keys go around. */
+function oneStop(links) {
+  const now = new Date().getHours();
+  links.forEach((a, i) => a.setAttribute("tabindex", i === now ? 0 : -1));
+  links[0].parentNode.addEventListener("keydown", e => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], at = links.indexOf(document.activeElement);
+    if (!step || at < 0) return;
+    e.preventDefault();
+    const next = links[(at + step + 24) % 24];
+    links[at].setAttribute("tabindex", -1);
+    next.setAttribute("tabindex", 0);
+    next.focus();
+  });
+}
+
 function hours(svg, says) {
   const marks = [...svg.querySelectorAll("rect")].map((el, i) => ({ el, at: (i + .5) / 24 * TURN, size: 1 }));
-  const whole = says?.innerHTML;
-  let shown = null;
-  function say(hour) {
-    if (!says || hour === shown) return;
-    shown = hour;
-    if (hour === null) { says.innerHTML = whole; return; }
+  const links = marks.map(m => m.el.parentNode), whole = says?.innerHTML;
+  function say(e) {
+    const hour = links.indexOf(e?.target.closest("a"));
+    if (!says) return;
+    if (hour < 0) { says.innerHTML = whole; return; }
     const n = Number(marks[hour].el.dataset.n);
     const count = Object.assign(document.createElement("b"), { textContent: n || "No" });
     says.replaceChildren(count, ` meeting${n === 1 ? "" : "s"} at ${hourName(hour)}`);
   }
+  svg.addEventListener("pointerover", say);
+  svg.addEventListener("pointerleave", () => say());
+  svg.addEventListener("focusin", say);
+  svg.addEventListener("focusout", () => say());
+  oneStop(links);
   return {
-    say,
     move(time, dt, angle, pull) {
       for (const m of marks) {
         const wave = .09 * Math.sin(m.at * 3 - time * 1.6);
@@ -96,7 +114,6 @@ export default function dial(hero) {
       const pull = p.on * clamp(far / (radius * .4) - .4, 0, 1) * (1 - clamp((far - radius * 1.25) / (radius * 1.6), 0, .75));
       ticks.move(time, dt, angle, pull);
       seek(angle, far < radius * 1.2 ? pull : pull * .35);
-      ticks.say(p.over && far < radius * 1.2 && pull > .3 ? Math.floor(((angle / TURN + 1) % 1) * 24) : null);
       tilt.x = ease(tilt.x, clamp(-dy / hero.clientHeight, -.5, .5) * 13 * p.on, 4, dt);
       tilt.y = ease(tilt.y, clamp(dx / hero.clientWidth, -.5, .5) * 17 * p.on, 4, dt);
       box.style.transform = `perspective(1100px) rotateX(${tilt.x.toFixed(2)}deg) rotateY(${tilt.y.toFixed(2)}deg)`;

@@ -114,6 +114,8 @@ html { visibility: visible; scroll-behavior: smooth; scroll-padding-top: calc(va
 
 /* ———— Small parts ———— */
 .mx-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: var(--mx-r-tag); background: var(--mx-sunk); color: var(--mx-soft); font-size: .875rem; font-weight: 600; line-height: 1.4; text-decoration: none; white-space: nowrap; }
+a.mx-tag { transition: filter var(--mx-hover); }
+a.mx-tag:hover, a:hover > .mx-badge { filter: brightness(.9); }
 .mx-pill { display: inline-block; padding: 3px 10px; border-radius: var(--mx-r-tag); background: var(--c); color: var(--ci); font-size: .82rem; font-weight: 700; }
 .mx-badge { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: var(--mx-r-tag); font: 700 .82rem/1.35 var(--mx-body-font); letter-spacing: 0; white-space: nowrap; }
 .mx-badge--live { background: #fff; color: #b3132f; }
