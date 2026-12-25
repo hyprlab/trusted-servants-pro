@@ -89,7 +89,7 @@
           </div>
           {% for part in d.parts %}
           <section class="mx-part"><h3>{{ icon(part.icon) }}{{ part.label }}</h3>
-            <ol style="--half: {{ (part.rows|length + 1) // 2 }}">
+            <ol>
               {% for r in part.rows %}{% set mt = r.meeting %}{% set kind = mt.kind if mt.title and mt.title|lower != mt.kind|default('', true)|lower else '' %}
               <li class="mx-mt is-{{ r.state }}" id="m{{ r.id }}" data-kind="{{ mt.kind }}" data-find="{{ [r.time, mt.title, mt.kind, mt.speaker or '', mt.host or '', mt.language or '', mt.room or '', mt.notes or '']|join(' ')|lower }}">
                 <time datetime="{{ mt.starts_at.isoformat() }}Z">{{ r.time }}</time>
