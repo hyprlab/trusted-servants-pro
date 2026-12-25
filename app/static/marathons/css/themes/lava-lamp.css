@@ -30,7 +30,7 @@ html[data-theme="dark"] {
   --mx-bg: #21060f; --mx-surface: #380f1d; --mx-sunk: #4c1827; --mx-ink: #ffeadd; --mx-soft: #dba79f; --mx-line: #5f2432;
   --mx-link: color-mix(in oklab, var(--mx-accent) 78%, #fff);
 }
-.mx-body :is(.mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-card-title, .mx-groups > h2, .mx-more > h2, .mx-textsec > h2, .mx-type b, .mx-row-date b, .mx-nowcard strong) { font-family: var(--mx-head-font); font-weight: 400; letter-spacing: -.005em; }
+.mx-body :is(.mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-card-title, .mx-more > h2, .mx-textsec > h2, .mx-type b, .mx-row-date b, .mx-nowcard strong) { font-family: var(--mx-head-font); font-weight: 400; letter-spacing: -.005em; }
 .mx-btn { border-radius: var(--soft-btn); }
 .mx-sec-head h2 { font-size: clamp(2.1rem, 3.5vw, 4.2rem); line-height: 1; }
 

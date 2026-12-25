@@ -23,7 +23,7 @@ html[data-theme="dark"] {
   --mx-line: color-mix(in oklab, var(--mx-brand) 40%, #2b332c);
   --mx-link: color-mix(in oklab, var(--mx-accent) 45%, #fff);
 }
-.mx-body :is(.mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-card-title, .mx-groups > h2, .mx-more > h2, .mx-textsec > h2, .mx-row-title, .mx-type span, .mx-faq summary, .mx-row-date b) { font-family: var(--mx-head-font); font-weight: 500; letter-spacing: -.02em; }
+.mx-body :is(.mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-card-title, .mx-more > h2, .mx-textsec > h2, .mx-row-title, .mx-type span, .mx-faq summary, .mx-row-date b) { font-family: var(--mx-head-font); font-weight: 500; letter-spacing: -.02em; }
 
 /* ———— Header: the name in the middle ———— */
 @media (min-width: 1081px) {

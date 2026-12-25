@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta
 from urllib.parse import urlencode
 
 from sqlalchemy import func, or_
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import contains_eager, joinedload
 
 from ..models import Marathon, MarathonAccount, MarathonMeeting, MarathonProgram, db
 from . import times
@@ -266,6 +266,30 @@ def listed_programs():
     """The types visitors see: those with a marathon on the website."""
     used = {pid for (pid,) in _open().with_entities(Marathon.program_id).distinct()}
     return [p for p in programs() if p.id in used]
+
+
+def groups(f):
+    """The approved groups of the types, with every word of the search in
+    their name, place or fellowship."""
+    query = MarathonAccount.query.filter_by(status="approved").outerjoin(MarathonAccount.program)
+    query = query.options(contains_eager(MarathonAccount.program))
+    if f.types:
+        query = query.filter(MarathonProgram.slug.in_(f.types))
+    for word in f.q.split()[:8]:
+        columns = (
+            MarathonAccount.group_name,
+            MarathonAccount.region,
+            MarathonProgram.code,
+            MarathonProgram.name,
+        )
+        query = query.filter(or_(*[c.icontains(word, autoescape=True) for c in columns]))
+    return query.order_by(func.lower(MarathonAccount.group_name)).all()
+
+
+def group_programs():
+    """The types that approved groups are of."""
+    used = db.session.query(MarathonAccount.program_id).filter_by(status="approved")
+    return [p for p in programs() if p.id in {pid for (pid,) in used}]
 
 
 def upcoming_counts():

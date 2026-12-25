@@ -21,7 +21,7 @@ html[data-theme="dark"] {
   --mx-top: color-mix(in oklab, var(--mx-brand) 36%, #2f0f22); --mx-top-ink: #ffeee2;
   --house: #10040a; --house-2: #1e0a14; --pane: #38192a;
 }
-.mx-body :is(.mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-card-title, .mx-groups > h2, .mx-more > h2, .mx-textsec > h2, .mx-faq summary, .mx-nowcard strong) { font-family: var(--mx-head-font); font-weight: 400; letter-spacing: -.02em; }
+.mx-body :is(.mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-card-title, .mx-more > h2, .mx-textsec > h2, .mx-faq summary, .mx-nowcard strong) { font-family: var(--mx-head-font); font-weight: 400; letter-spacing: -.02em; }
 .mx-btn--accent, .mx-btn--brand { background: #a42b4b; color: #fff4ec; }
 .mx-nav a:hover, .mx-nav a[aria-current] { background: none; box-shadow: inset 0 -3px 0 currentcolor; border-radius: 0; }
 

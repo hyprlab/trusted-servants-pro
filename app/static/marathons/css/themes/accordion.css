@@ -20,7 +20,7 @@ html[data-theme="dark"] {
   --mx-line: color-mix(in oklab, var(--mx-brand) 56%, #07190d);
   --mx-link: var(--mx-accent);
 }
-.mx-body :is(h1, .mx-hero-title, .mx-title, .mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-card-title, .mx-groups > h2, .mx-more > h2, .mx-textsec > h2, .mx-type b, .mx-row-date b, .mx-nowcard strong, .mx-faq summary) { font-family: var(--mx-head-font); font-weight: 900; letter-spacing: -.02em; text-transform: uppercase; }
+.mx-body :is(h1, .mx-hero-title, .mx-title, .mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-card-title, .mx-more > h2, .mx-textsec > h2, .mx-type b, .mx-row-date b, .mx-nowcard strong, .mx-faq summary) { font-family: var(--mx-head-font); font-weight: 900; letter-spacing: -.02em; text-transform: uppercase; }
 .mx-btn { font-weight: 700; }
 /* Too dark to get darker: these get lighter under the mouse. */
 .mx-btn--accent, .mx-btn--brand { --mx-btn-hover: brightness(1.6); background: #07210f; color: #fff6fb; }

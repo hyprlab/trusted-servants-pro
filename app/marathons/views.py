@@ -200,15 +200,17 @@ def marathon_ics(slug):
 @bp.route("/fellowships")
 def fellowships():
     ctx = site_context()
-    groups = MarathonAccount.query.filter_by(status="approved").order_by(MarathonAccount.group_name).all()
-    upcoming = {}
-    for m in queries.public().filter(Marathon.ends_at > times.utcnow()):
-        upcoming[m.account_id] = upcoming.get(m.account_id, 0) + 1
+    f = queries.from_args(request.args)
+    ahead = {}
+    coming = queries.public().filter(Marathon.ends_at > times.utcnow(), Marathon.status == "published")
+    for m in coming.order_by(Marathon.starts_at, Marathon.id):
+        ahead.setdefault(m.account_id, []).append(m)
     return render_template(
         "marathons/fellowships.html",
-        groups=groups,
-        upcoming=upcoming,
-        programs=queries.listed_programs(),
+        f=f,
+        groups=queries.groups(f),
+        ahead={gid: {"count": len(ms), "next": card(ms[0], ctx["mx_zone"])} for gid, ms in ahead.items()},
+        programs=queries.group_programs(),
         program_counts=queries.upcoming_counts(),
         **ctx,
     )

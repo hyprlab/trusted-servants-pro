@@ -16,7 +16,7 @@
 html[data-theme="dark"] {
   --mx-bg: #180f1c; --mx-surface: #231829; --mx-sunk: #33253b; --mx-ink: #f8f3ff; --mx-soft: #bcaec6; --mx-line: #59466a;
 }
-.mx-body :is(h1, .mx-hero-title, .mx-title, .mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-card-title, .mx-groups > h2, .mx-more > h2) { font-family: var(--mx-head-font); font-weight: 400; text-transform: uppercase; letter-spacing: -.035em; }
+.mx-body :is(h1, .mx-hero-title, .mx-title, .mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-card-title, .mx-more > h2) { font-family: var(--mx-head-font); font-weight: 400; text-transform: uppercase; letter-spacing: -.035em; }
 .mx-btn { min-height: 48px; font-weight: 750; }
 .mx-nav a, .mx-logo { font-weight: 750; }
 .mx-nav a:hover, .mx-nav a[aria-current] { background: var(--mx-head-ink, currentcolor); color: var(--mx-head-bg, var(--mx-top)); }
@@ -75,7 +75,7 @@ html[data-theme="dark"] {
 .mx-type:hover { transform: none; box-shadow: inset 0 0 0 7px var(--ci); }
 .mx-type b { font: 400 min(4.4rem, calc(108cqw / var(--n)))/.86 var(--mx-head-font); letter-spacing: -.06em; white-space: nowrap; }
 .mx-type.is-quiet { background: var(--mx-surface); box-shadow: none; }
-.mx-groups .mx-group-grid { gap: 2px; }
+.mx-group-grid { gap: 2px; }
 .mx-steps { gap: 0; }
 .mx-steps li { padding: 26px 28px 34px; background: var(--mx-ink); color: var(--mx-bg); }
 .mx-steps li:nth-child(3n + 2) { background: var(--mx-accent); color: var(--mx-on-accent); }

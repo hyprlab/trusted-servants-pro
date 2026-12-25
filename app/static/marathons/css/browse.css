@@ -70,6 +70,7 @@ html[data-theme="dark"] .mx-seg { --chip: color-mix(in oklab, var(--mx-soft) 38%
 .mx-more-in fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .mx-more-in legend, .mx-fields .mx-select > span { display: block; margin-bottom: 8px; padding: 0; color: var(--mx-soft); font-size: .88rem; font-weight: 500; }
 .mx-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.mx-filters > .mx-chips { padding: 9px 5px 5px; }
 .mx-chip { position: relative; }
 .mx-chip input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .mx-chip span { display: block; padding: 7px 14px; border-radius: var(--mx-r-btn); background: var(--mx-sunk); font-size: .95rem; font-weight: 600; line-height: 1.4; transition: background var(--mx-hover), color .3s, transform .4s var(--mx-ease); }

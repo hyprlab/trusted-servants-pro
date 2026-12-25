@@ -8,6 +8,6 @@
 <div class="mx-types" style="--mid: {{ columns([5, 6, 4]) }}; --many: {{ columns([7, 8, 6]) }}">
   {% for p in programs %}{% set n = program_counts.get(p.id, 0) %}
   <a class="mx-type{% if not n %} is-quiet{% endif %}" href="{{ url_for('marathons.browse', type=p.slug) }}{{ '' if n else '&when=past' }}" style="--c: {{ p.color }}; --ci: {{ mx_ink_on(p.color) }}; --n: {{ [p.code|length, 2]|max }}">
-    <b>{{ p.code }}</b><span>{% if p.name != p.code %}{{ p.name }}{% endif %}</span><small>{{ n ~ ' coming up' if n else 'Past marathons' }}</small></a>
+    <b>{{ p.code }}</b><span data-name="{{ p.name }}">{% if p.name != p.code %}{{ p.name }}{% endif %}</span><small>{{ n ~ ' coming up' if n else 'Past marathons' }}</small></a>
   {% endfor %}
 </div>
