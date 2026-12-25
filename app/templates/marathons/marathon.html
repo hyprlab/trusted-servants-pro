@@ -45,7 +45,7 @@
   <div data-mx-renew>
   {% if not c.canceled and (now_meeting or next_meeting) and not c.over %}
   <section class="mx-live" aria-label="Now and next">
-    {% if now_meeting %}<div class="mx-live-now">{{ dial(now_meeting) }}<p><span class="mx-badge mx-badge--live"><i></i>On now</span> until {{ clock(now_meeting.ends_at) }}</p>
+    {% if now_meeting %}<div class="mx-live-now"><div class="mx-live-left">{{ dial(now_meeting) }}<span data-mx-left aria-hidden="true"></span></div><p><span class="mx-badge mx-badge--live"><i></i>On now</span> until {{ clock(now_meeting.ends_at) }}</p>
       <h2><a href="#m{{ now_meeting.id }}">{{ now_meeting.title or 'Meeting' }}</a></h2>{% if now_meeting.speaker %}<p>{{ now_meeting.speaker }}</p>{% endif %}
       {% if now_meeting.join_url %}<a class="mx-btn mx-btn--accent" href="{{ now_meeting.join_url|safe_url }}" target="_blank" rel="noopener">{{ icon('video') }}Join now</a>{% endif %}</div>{% endif %}
     {% if next_meeting %}<div class="mx-live-next"><p>{{ 'Up next' if now_meeting or c.live else 'First meeting' if next_meeting.id == m.meetings[0].id else 'Next meeting' }}</p>
@@ -96,7 +96,7 @@
               <li class="mx-mt is-{{ r.state }}{{ ' has-join' if join }}" id="m{{ r.id }}" data-ends="{{ mt.ends_at.isoformat() }}Z" data-kind="{{ mt.kind }}" data-find="{{ [r.time, mt.title, mt.kind, mt.speaker or '', mt.host or '', mt.language or '', mt.room or '', mt.notes or '']|join(' ')|lower }}">
                 <time datetime="{{ mt.starts_at.isoformat() }}Z">{{ r.time }}</time>
                 <div class="mx-mt-main">
-                  <h4>{{ mt.title or mt.kind or 'Meeting' }}{% if r.state == 'now' %} <span class="mx-badge mx-badge--live">{{ dial(mt) }}<i></i>On now</span>{% endif %}</h4>
+                  <h4>{{ mt.title or mt.kind or 'Meeting' }}{% if r.state == 'now' %} <span class="mx-badge mx-badge--live">{{ dial(mt) }}<i></i><span data-mx-left>On now</span></span>{% endif %}</h4>
                   <p class="mx-mt-meta">
                     {%- if kind %}<span class="mx-mt-kind">{{ kind }}</span>{% endif %}
                     {%- if mt.speaker %}<span><b>{{ mt.speaker }}</b></span>{% endif %}
