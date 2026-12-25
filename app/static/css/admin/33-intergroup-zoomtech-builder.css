@@ -294,11 +294,20 @@ body.pb-on .fe-admin-layout { display: none; }
 body.pb-on #fe-save-bar { display: none !important; }
 /* The "Open builder" row on the page and popup edit screens. */
 .pb-launch { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm) var(--gap-md); margin-top: var(--gap-md); }
-/* What "(alpha)" means (frontend_builder_about.html). */
-.pb-about > :is(p, ul) { max-width: 75ch; margin: 0; }
-.pb-about > ul { display: grid; gap: var(--gap-sm); padding-left: 1.2em; }
-.pb-about > * + :is(p, ul) { margin-top: var(--gap-md); }
-.pb-about > .card-head + * { margin-top: 0; }
+/* What "(alpha)" means (_builder_alpha.html). A browser that can't place it
+   beside the button shows it in the middle of the window. */
+.pb-why { anchor-name: --pb-why; padding: 0; border: 0; background: none; color: var(--access); font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.pb-why:hover { text-decoration: underline; }
+.pb-why-pop { width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; padding: var(--card-pad); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--panel); color: var(--text); box-shadow: 0 4px 16px rgba(0,0,0,.18); font-size: var(--fs-sm); line-height: 1.5; }
+.pb-why-pop h3 { margin: var(--gap-lg) 0 4px; font-size: var(--fs-md); }
+.pb-why-pop h3:first-child { margin-top: 0; }
+.pb-why-pop p { margin: 0 0 var(--gap-xs); }
+.pb-why-pop ul { display: grid; gap: 4px; margin: 0; padding-left: 1.2em; }
+@supports (position-area: right) {
+  @media (min-width: 700px) {
+    .pb-why-pop { position-anchor: --pb-why; position-area: right span-all; position-try-fallbacks: flip-inline; max-height: calc(100% - 24px); margin: 12px; }
+  }
+}
 
 /* Per-device settings (static/js/responsive.js). In the page builder
    the device switch sets which device a settings form edits, so the

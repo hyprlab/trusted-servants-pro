@@ -24,7 +24,7 @@ New features:
 Changes:
 
 - The Web Frontend module is now called Fellowship website
-- The page builder is labeled (alpha), with a screen in the website's menu that explains why
+- The page builder is labeled (alpha), and "Why alpha?" beside its button explains why
 - Only one website can be on at a time, Fellowship or Marathon
 
 Fixes:

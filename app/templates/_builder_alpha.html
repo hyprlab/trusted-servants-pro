@@ -1,0 +1,25 @@
+{#- What "(alpha)" after the page builder's name means: the text of the
+    popover on the edit screens (why_alpha in _site_part_builder.html) and in
+    the builder's top bar (_boot in builder_routes.py). -#}
+<h3>Why it is in alpha</h3>
+<p>The page builder is in heavy development. You can build a site with it today, but it is less settled than the rest of TS Pro.</p>
+<ul>
+  <li><b>It is new.</b> It arrived in version 5.0, in December 2026, and replaced the older editors.</li>
+  <li><b>It is large.</b> It has about a hundred elements, each with its own settings for desktop, tablet and phone, in light and dark mode. Not every combination has been tried.</li>
+  <li><b>It still changes.</b> Elements and settings are being added, renamed, merged and fixed.</li>
+</ul>
+<h3>What to expect</h3>
+<ul>
+  <li>After an update, a setting may have moved, have a new name or work differently.</li>
+  <li>A page may look a little different on the site than in the builder, or on another screen size.</li>
+  <li>An older version of TS Pro can't read a page saved in a newer one, so going back a version may need a backup.</li>
+  <li>{% if site.is_marathon %}The marathon list, the calendar, each marathon's page and the fellowship accounts don't depend on it.{% else %}Meetings, events, stories and forms don't depend on it.{% endif %}</li>
+</ul>
+<h3>Working with it safely</h3>
+<ul>
+  <li>Open <b>Preview</b> before you publish, and look at the page on a phone too.</li>
+  <li>To undo a change to a page, open <b>History</b> on its edit screen and restore an earlier save.{% if not site.is_marathon %} Popups, the header, the footer and mega menus have no History.{% endif %}</li>
+  {% if not site.is_marathon %}<li>The header and footer can go back to the theme's own at any time, from their screens. What you built is kept.</li>{% endif %}
+  <li><a href="{{ url_for('main.backups_list') }}" target="_blank" rel="noopener">Make a backup</a> before you update TS Pro.</li>
+  <li>If something breaks, <a href="{{ builder_issues_url }}" target="_blank" rel="noopener">report it on GitHub</a>. Say which element it was and at which screen size.</li>
+</ul>

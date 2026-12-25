@@ -20,7 +20,6 @@ WORDS = {
     "templates": "page templates layouts",
     "forms": "submission contact forms public",
     "redirects": "url redirects 301 moved",
-    "builder": "page builder alpha beta development editor elements report a problem",
     "homepage": "home front page builder",
     "pages": "page builder pages list",
     "popups": "popups modals",

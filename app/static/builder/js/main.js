@@ -7,7 +7,7 @@ import { attach, setRenderer, endInline, inlineCommand, clearSsr, redrawAll, fra
 import { HbIcon, loadIcons, loadFonts, segDirective } from "./controls.js";
 import { AddPanel, StructurePanel, PropsPanel, StylesPanel, DocPanel, HistoryPanel, RevisionsPanel,
   MediaModal, IconModal, DynamicModal, ContextMenu } from "./panels.js";
-import { BreakpointMenu, DocMenu, ExportImportModal, KeysModal, MoreMenu, attachPresets, closeMenus, loadHidden, startRename,
+import { AlphaMenu, BreakpointMenu, DocMenu, ExportImportModal, KeysModal, MoreMenu, attachPresets, closeMenus, loadHidden, startRename,
   toggleHidden, ui } from "./chrome.js";
 import { Renderer } from "./render.js";
 import { PopoutLayer, closePopouts, popouts, popoutBack } from "./props.js";
@@ -58,7 +58,7 @@ function addPanelRows(defs) {
 
 const App = {
   components: { HbIcon, StructurePanel, MediaModal, IconModal, DynamicModal, ContextMenu, PopoutLayer, DocMenu, BreakpointMenu,
-    MoreMenu, ExportImportModal, KeysModal },
+    AlphaMenu, MoreMenu, ExportImportModal, KeysModal },
   setup() {
     const frame = ref(null);
     const ready = ref(false);
@@ -218,7 +218,7 @@ const App = {
       <div class="hb-top__cell">
         <button type="button" class="hb-topbtn" :class="{ 'is-on': state.panel === 'props' }" @click="editPanel" :disabled="!state.selectedId" title="Edit the selected element"><HbIcon name="square-pen" :size="19"/></button>
         <button v-if="state.look" type="button" class="hb-topbtn" :class="{ 'is-on': state.panel === 'page' }" @click="togglePanel('page')" title="Page settings: width, spacing and background"><HbIcon name="sliders-horizontal" :size="19"/></button></div>
-      <a class="hb-alpha" :href="boot.tspro.about" target="_blank" rel="noopener" title="Why it is in alpha">{{ boot.tspro.title }}</a>
+      <AlphaMenu/>
       <div class="hb-top__fill"></div>
       <div class="hb-top__cell hb-top__cell--doc"><DocMenu/></div>
       <div class="hb-top__cell"><BreakpointMenu/></div>

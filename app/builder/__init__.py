@@ -8,7 +8,6 @@ tests/test_builder_parity.py keeps the two in step. docs/BUILDER.md
 describes how an element is made.
 """
 
-# What screens call it. The screen that explains the "(alpha)" is
-# templates/frontend_builder_about.html, in the menu of both websites.
+# What screens call it. templates/_builder_alpha.html explains the "(alpha)".
 NAME = "page builder (alpha)"
 TITLE = "Page builder (alpha)"

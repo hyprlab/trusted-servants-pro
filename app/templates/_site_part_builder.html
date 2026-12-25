@@ -13,9 +13,11 @@
 {{ "the theme's header" if part == 'header' else ('the ' ~ layout_name ~ ' layout') }}
 {%- endmacro %}
 
-{# To the screen that says what "(alpha)" means. -#}
-{% macro why_alpha() -%}
-<a class="small" href="{{ url_for('main.frontend_builder_about') }}">Why alpha?</a>
+{# Opens what "(alpha)" means (_builder_alpha.html) in a popover. `part`
+   keeps two on one screen apart. -#}
+{% macro why_alpha(part) -%}
+<button type="button" class="pb-why" popovertarget="why-alpha-{{ part }}">Why alpha?</button>
+<div class="pb-why-pop" id="why-alpha-{{ part }}" popover>{% include "_builder_alpha.html" %}</div>
 {%- endmacro %}
 
 {% macro open_button(part) -%}
@@ -41,7 +43,7 @@
     The public site shows {{ _theirs(part, layout_name) }}. The {{ builder_name }} starts from an exact copy of it.
     {%- endif -%}
   </span>
-  {{ why_alpha() }}
+  {{ why_alpha(part) }}
 </div>
 {%- endmacro %}
 
@@ -71,7 +73,7 @@
   {% if _kept %}
   <button type="submit" class="btn" form="mm-reset">{{ icon('rotate-ccw') }} Start over</button>
   {% endif %}
-  {{ why_alpha() }}
+  {{ why_alpha('megamenu') }}
 </div>
 {%- endmacro %}
 

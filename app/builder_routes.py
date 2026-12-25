@@ -388,7 +388,7 @@ def _boot(kind: str, doc_id: int, document: dict) -> dict:
         "library": library_index(),
         "tspro": {
             "title": page_builder.TITLE,
-            "about": url_for("main.frontend_builder_about"),
+            "about": render_template("_builder_alpha.html"),
             "urls": _builder_urls(kind, doc_id),
             "flavor": kind,
             "hiddenTypes": hidden_types(kind),

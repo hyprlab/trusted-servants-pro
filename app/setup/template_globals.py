@@ -51,8 +51,13 @@ def _admin_helpers(app):
 
     app.jinja_env.globals["fe_subnav"] = _fe_subnav
     from .. import builder as _builder
+    from ..updates import SOURCE_URL as _SOURCE_URL
 
-    app.jinja_env.globals.update(builder_name=_builder.NAME, builder_title=_builder.TITLE)
+    app.jinja_env.globals.update(
+        builder_name=_builder.NAME,
+        builder_title=_builder.TITLE,
+        builder_issues_url=f"{_SOURCE_URL}/issues",
+    )
 
 
 def _render_helpers(app):

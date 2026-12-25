@@ -124,8 +124,8 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 
 The builder is in heavy development, so screens call it "page builder
 (alpha)". Settings and elements may move, change their name or work
-differently after an update. Its screen in the menu of either website
-explains this and how to work with it safely. The name is set once, in
+differently after an update. **Why alpha?** beside the button that
+opens it explains this and how to work with it safely. The name is set once, in
 `app/builder/__init__.py`.
 
 Pages and popups are made in the builder (**Open page builder (alpha)** on their edit

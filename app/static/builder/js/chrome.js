@@ -221,6 +221,19 @@ export const DocMenu = defineComponent({
   </div>`,
 });
 
+/* ———— The builder's name, and what its "(alpha)" means ————
+   The text is TS Pro's own (templates/_builder_alpha.html). */
+export const AlphaMenu = defineComponent({
+  name: "AlphaMenu",
+  setup() {
+    return { open: computed(() => ui.menu === "alpha"), title: boot.tspro.title, about: boot.tspro.about, toggle: () => toggleMenu("alpha") };
+  },
+  template: `<div class="hb-alpha" @click.stop>
+    <button type="button" class="hb-alpha__name" @click="toggle" aria-haspopup="dialog" :aria-expanded="open" title="Why it is in alpha">{{ title }}</button>
+    <div v-if="open" class="menupop hb-dropdown hb-alpha__pop" role="dialog" aria-label="Why it is in alpha" v-html="about"></div>
+  </div>`,
+});
+
 /* ———— The breakpoint switcher, with a width of one's own ———— */
 export const BreakpointMenu = defineComponent({
   name: "BreakpointMenu",
@@ -277,7 +290,7 @@ export const MoreMenu = defineComponent({
     const kindLabel = ((boot.kinds || {})[state.doc.kind] || "Document");
     const go = (panel) => { state.panel = panel; ui.menu = null; };
     const modal = (type) => { state.modal = { type }; ui.menu = null; };
-    return { open, kindLabel, go, modal, about: boot.tspro.about, hasLook: !!state.look, close: closeMenus, toggle: () => toggleMenu("more") };
+    return { open, kindLabel, go, modal, why: () => { ui.menu = "alpha"; }, hasLook: !!state.look, close: closeMenus, toggle: () => toggleMenu("more") };
   },
   template: `<div class="hb-moremenu" @click.stop>
     <button type="button" class="hb-topbtn" :class="{ 'is-open': open }" @click="toggle" aria-haspopup="menu" :aria-expanded="open" title="More"><HbIcon name="ellipsis" :size="20"/></button>
@@ -289,7 +302,7 @@ export const MoreMenu = defineComponent({
       <button type="button" class="menuopt" role="menuitem" @click="modal('export')"><HbIcon name="download" :size="16"/><span>Export</span></button>
       <button type="button" class="menuopt" role="menuitem" @click="modal('import')"><HbIcon name="upload" :size="16"/><span>Import</span></button>
       <button type="button" class="menuopt" role="menuitem" @click="modal('keys')"><HbIcon name="keyboard" :size="16"/><span>Keyboard shortcuts</span><kbd>?</kbd></button>
-      <a class="menuopt" role="menuitem" :href="about" target="_blank" rel="noopener" @click="close"><HbIcon name="info" :size="16"/><span>Why it is in alpha</span></a>
+      <button type="button" class="menuopt" role="menuitem" @click="why"><HbIcon name="info" :size="16"/><span>Why it is in alpha</span></button>
       <template v-if="viewUrl"><div class="hb-dropdown__sep"></div>
         <a class="menuopt" role="menuitem" :href="viewUrl" target="_blank" rel="noopener" @click="close"><HbIcon name="external-link" :size="16"/><span>View the page</span></a></template>
     </div>
