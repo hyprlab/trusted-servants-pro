@@ -229,8 +229,8 @@ export const AlphaMenu = defineComponent({
     return { open: computed(() => ui.menu === "alpha"), title: boot.tspro.title, about: boot.tspro.about, toggle: () => toggleMenu("alpha") };
   },
   template: `<div class="hb-alpha" @click.stop>
-    <button type="button" class="hb-alpha__name" @click="toggle" aria-haspopup="dialog" :aria-expanded="open" title="Why it is in alpha">{{ title }}</button>
-    <div v-if="open" class="menupop hb-dropdown hb-alpha__pop" role="dialog" aria-label="Why it is in alpha" v-html="about"></div>
+    <button type="button" class="hb-alpha__name" @click="toggle" aria-haspopup="dialog" :aria-expanded="open" title="Why it's in alpha">{{ title }}</button>
+    <div v-if="open" class="menupop hb-dropdown hb-alpha__pop" role="dialog" aria-label="Why it's in alpha"><div class="hb-alpha__text" v-html="about"></div></div>
   </div>`,
 });
 
@@ -302,7 +302,7 @@ export const MoreMenu = defineComponent({
       <button type="button" class="menuopt" role="menuitem" @click="modal('export')"><HbIcon name="download" :size="16"/><span>Export</span></button>
       <button type="button" class="menuopt" role="menuitem" @click="modal('import')"><HbIcon name="upload" :size="16"/><span>Import</span></button>
       <button type="button" class="menuopt" role="menuitem" @click="modal('keys')"><HbIcon name="keyboard" :size="16"/><span>Keyboard shortcuts</span><kbd>?</kbd></button>
-      <button type="button" class="menuopt" role="menuitem" @click="why"><HbIcon name="info" :size="16"/><span>Why it is in alpha</span></button>
+      <button type="button" class="menuopt" role="menuitem" @click="why"><HbIcon name="info" :size="16"/><span>Why it's in alpha</span></button>
       <template v-if="viewUrl"><div class="hb-dropdown__sep"></div>
         <a class="menuopt" role="menuitem" :href="viewUrl" target="_blank" rel="noopener" @click="close"><HbIcon name="external-link" :size="16"/><span>View the page</span></a></template>
     </div>

@@ -17,7 +17,7 @@
    keeps two on one screen apart. -#}
 {% macro why_alpha(part) -%}
 <button type="button" class="pb-why" popovertarget="why-alpha-{{ part }}">Why alpha?</button>
-<div class="pb-why-pop" id="why-alpha-{{ part }}" popover>{% include "_builder_alpha.html" %}</div>
+<div class="pb-why-pop" id="why-alpha-{{ part }}" popover><div class="pb-why-text">{% include "_builder_alpha.html" %}</div></div>
 {%- endmacro %}
 
 {% macro open_button(part) -%}
