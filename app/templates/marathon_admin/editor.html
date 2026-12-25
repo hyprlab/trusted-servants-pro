@@ -5,6 +5,7 @@
 {% block heading %}{% block page_title %}{% endblock %}{% endblock %}
 {% block top_actions %}<a class="btn" href="{{ desk.home() }}">All marathons</a>{% endblock %}
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='marathons/css/form.css', v=app_build_id) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='marathons/css/account.css', v=app_build_id) }}">
 <div class="fe-admin-layout">
   {% include "_frontend_subnav.html" %}
