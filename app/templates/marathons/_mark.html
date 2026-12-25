@@ -1,9 +1,9 @@
-{# The site's mark: a clock face of 24 ticks, part of it lit,
-   around a triangle. #}
+{# The site's mark: a clock face of 24 ticks around a triangle. The lit part
+   takes the place of 10 ticks and keeps their gap at both ends. #}
 {% macro mark(size=30) -%}
 <svg class="mx-mark" width="{{ size }}" height="{{ size }}" viewBox="0 0 32 32" aria-hidden="true">
-  <circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="4.4" stroke-dasharray="2 1.1416"/>
-  <path d="M16 4a12 12 0 0 1 10.4 18" fill="none" stroke="var(--mx-accent)" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M23.804 25.116A12 12 0 1 1 12.689 4.466" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="4.4" stroke-dasharray="2 1.1416"/>
+  <path d="M16 4A12 12 0 0 1 26.016 22.609" fill="none" stroke="var(--mx-accent)" stroke-width="4.4" stroke-linecap="round"/>
   <path d="M16 10.4 20.85 18.8H11.15z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
 </svg>
 {%- endmacro %}
