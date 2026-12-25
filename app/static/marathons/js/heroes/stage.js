@@ -42,11 +42,11 @@ function follow(hero) {
     height)` first and whenever the hero changes size. */
 export function stage(hero, { frame, size = () => {} }) {
   const pointer = follow(hero);
-  let seen = false, running = 0, before = 0, clock = 0;
+  let seen = false, room = false, running = 0, before = 0, clock = 0;
 
   function tick(now) {
     running = 0;
-    if (!hero.isConnected || !seen || document.hidden || LESS.matches) return;
+    if (!hero.isConnected || !seen || !room || document.hidden || LESS.matches) return;
     const dt = Math.min(.05, (now - before) / 1000);
     before = now;
     clock += dt;
@@ -61,11 +61,17 @@ export function stage(hero, { frame, size = () => {} }) {
     before = performance.now();
     running = requestAnimationFrame(tick);
   }
-  new ResizeObserver(() => size(hero.clientWidth, hero.clientHeight)).observe(hero);
+  // Without a size, as while the builder's canvas opens, nothing can be drawn.
+  function measure() {
+    room = hero.clientWidth > 0 && hero.clientHeight > 0;
+    size(hero.clientWidth, hero.clientHeight);
+    if (room) wake();
+  }
+  new ResizeObserver(measure).observe(hero);
   new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; if (seen) wake(); }).observe(hero);
   document.addEventListener("visibilitychange", wake);
   LESS.addEventListener("change", wake);
-  size(hero.clientWidth, hero.clientHeight);
+  measure();
 }
 
 /** A canvas behind the hero's words, as sharp as the screen up to twice. */
