@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_search_result.html" import search_result with context %}
 {% from "_help_chip.html" import chip, hrow %}
+{% from "_site_part_builder.html" import why_alpha with context %}
 {% from "_item_picker.html" import item_picker %}
 {% from "_frontend_template_picker.html" import template_picker %}
 {% from "_frontend_layout_picker.html" import layout_picker %}
@@ -32,7 +33,7 @@
 {% endif %}
 <a class="btn" href="{{ url_for('frontend.page_detail', slug=page.slug) }}" target="_blank" rel="noopener" title="Open the live published page">View ↗</a>
 <button type="button" class="btn btn-primary" data-pb-open
-        title="Edit the page's blocks full screen">{{ icon('mouse-pointer-click') }} Open builder</button>
+        title="Edit the page's blocks full screen">{{ icon('mouse-pointer-click') }} Open {{ builder_name }}</button>
 {% endif %}
 {% endblock %}
 
@@ -151,7 +152,8 @@
             {# The blocks are edited only in the builder; this preview is
                for looking. #}
             <div class="pb-launch">
-              <button type="button" class="btn btn-primary" data-pb-open>{{ icon('mouse-pointer-click') }} Open builder</button>
+              <button type="button" class="btn btn-primary" data-pb-open>{{ icon('mouse-pointer-click') }} Open {{ builder_name }}</button>
+              {{ why_alpha() }}
             </div>
             {% else %}
             <p class="muted small">The preview appears once the page is saved.</p>

@@ -294,6 +294,11 @@ body.pb-on .fe-admin-layout { display: none; }
 body.pb-on #fe-save-bar { display: none !important; }
 /* The "Open builder" row on the page and popup edit screens. */
 .pb-launch { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm) var(--gap-md); margin-top: var(--gap-md); }
+/* What "(alpha)" means (frontend_builder_about.html). */
+.pb-about > :is(p, ul) { max-width: 75ch; margin: 0; }
+.pb-about > ul { display: grid; gap: var(--gap-sm); padding-left: 1.2em; }
+.pb-about > * + :is(p, ul) { margin-top: var(--gap-md); }
+.pb-about > .card-head + * { margin-top: 0; }
 
 /* Per-device settings (static/js/responsive.js). In the page builder
    the device switch sets which device a settings form edits, so the

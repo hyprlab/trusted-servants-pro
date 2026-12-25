@@ -45,7 +45,7 @@ ROLE_PERMISSIONS = {
         "Create, edit, reorder, and delete meetings, locations, schedules, and Zoom accounts.",
         "Create, edit, reorder, and delete libraries and the readings inside them — any uploader, any library.",
         "Upload media and manage file attachments on meetings.",
-        "Edit the website module: header, footer, homepage builder, navigation, mega menus, alert bars, theme/design tokens.",
+        "Edit the website module: header, footer, page builder (alpha), navigation, mega menus, alert bars, theme/design tokens.",
         "Toggle public visibility of the website.",
         "Edit the Intergroup Documents and Intergroup Minutes libraries.",
         "Read and edit the Intergroup Email Accounts page.",

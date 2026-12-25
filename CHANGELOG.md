@@ -24,6 +24,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Changed
 
+- The page builder is called "page builder (alpha)" on every screen (`NAME` and `TITLE` in `app/builder/__init__.py`, `builder_name` and `builder_title` in templates). `/tspro/frontend/page-builder` (`frontend_builder_about.html`), in the menu of both websites, says why and how to work with it safely.
 - "Web Frontend" is "Fellowship website" on every screen. Addresses and setting names are the same as before.
 - The admin and the Marathon website share one stylesheet of `@font-face` rules, `css/admin/00-fonts.css`.
 - The counts behind the sidebar badges moved to `app/attention.py`, and the website part of the admin search to `app/routes/search_website.py`.

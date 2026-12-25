@@ -50,6 +50,9 @@ def _admin_helpers(app):
     from ..fe_admin_nav import fe_subnav as _fe_subnav
 
     app.jinja_env.globals["fe_subnav"] = _fe_subnav
+    from .. import builder as _builder
+
+    app.jinja_env.globals.update(builder_name=_builder.NAME, builder_title=_builder.TITLE)
 
 
 def _render_helpers(app):

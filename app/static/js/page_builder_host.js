@@ -53,10 +53,10 @@
     layer.className = 'tsp-builder-layer';
     layer.setAttribute('role', 'dialog');
     layer.setAttribute('aria-modal', 'true');
-    layer.setAttribute('aria-label', 'Builder');
+    layer.setAttribute('aria-label', 'Page builder (alpha)');
     frame = document.createElement('iframe');
     frame.className = 'tsp-builder-frame';
-    frame.title = 'Builder';
+    frame.title = 'Page builder (alpha)';
     frame.src = url;
     layer.appendChild(frame);
     document.body.appendChild(layer);

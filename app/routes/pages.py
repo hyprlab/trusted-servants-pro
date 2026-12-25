@@ -22,6 +22,16 @@ from .page_blocks import (
 )
 
 
+@bp.route("/frontend/page-builder")
+@admin_required
+def frontend_builder_about():
+    """What the "(alpha)" after the page builder's name means. Both websites
+    have it in their menu."""
+    from ..updates import SOURCE_URL
+
+    return render_template("frontend_builder_about.html", issues_url=f"{SOURCE_URL}/issues")
+
+
 @bp.route("/frontend/pages")
 @admin_required
 def frontend_pages():

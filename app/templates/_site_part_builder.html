@@ -13,9 +13,14 @@
 {{ "the theme's header" if part == 'header' else ('the ' ~ layout_name ~ ' layout') }}
 {%- endmacro %}
 
+{# To the screen that says what "(alpha)" means. -#}
+{% macro why_alpha() -%}
+<a class="small" href="{{ url_for('main.frontend_builder_about') }}">Why alpha?</a>
+{%- endmacro %}
+
 {% macro open_button(part) -%}
 <button type="button" class="btn btn-primary" data-pb-open
-        title="Edit the {{ 'mega menu' if part == 'megamenu' else part }} full screen">{{ icon('mouse-pointer-click') }} Open builder</button>
+        title="Edit the {{ 'mega menu' if part == 'megamenu' else part }} full screen">{{ icon('mouse-pointer-click') }} Open {{ builder_name }}</button>
 {%- endmacro %}
 
 {% macro launch(part, layout_name='') -%}
@@ -24,18 +29,19 @@
 <div class="pb-launch">
   {{ open_button(part) }}
   {% if _kept %}
-  <button type="submit" class="btn" form="sp-use-{{ part }}">{{ ("Use the theme's header" if part == 'header' else 'Use a layout') if _on else ('Use the builder’s ' ~ part) }}</button>
+  <button type="submit" class="btn" form="sp-use-{{ part }}">{{ ("Use the theme's header" if part == 'header' else 'Use a layout') if _on else ('Use the ' ~ builder_name ~ ' ' ~ part) }}</button>
   <button type="submit" class="btn" form="sp-reset-{{ part }}">{{ icon('rotate-ccw') }} Start over</button>
   {% endif %}
   <span class="muted small">
     {%- if _on -%}
-    The public site shows the {{ part }} made in the builder.
+    The public site shows the {{ part }} made in the {{ builder_name }}.
     {%- elif _kept -%}
-    The public site shows {{ _theirs(part, layout_name) }}. The {{ part }} made in the builder is kept.
+    The public site shows {{ _theirs(part, layout_name) }}. The {{ part }} made in the {{ builder_name }} is kept.
     {%- else -%}
-    The public site shows {{ _theirs(part, layout_name) }}. The builder starts from an exact copy of it.
+    The public site shows {{ _theirs(part, layout_name) }}. The {{ builder_name }} starts from an exact copy of it.
     {%- endif -%}
   </span>
+  {{ why_alpha() }}
 </div>
 {%- endmacro %}
 
@@ -46,7 +52,7 @@
   <input type="hidden" name="on" value="{{ '0' if _on else '1' }}">
 </form>
 <form id="sp-reset-{{ part }}" method="post" action="{{ url_for('builder.reset_site_part', kind=part) }}" hidden
-      data-confirm="The {{ part }} made in the builder is deleted, and the public site shows {{ _theirs(part, layout_name) }}."
+      data-confirm="The {{ part }} made in the {{ builder_name }} is deleted, and the public site shows {{ _theirs(part, layout_name) }}."
       data-confirm-title="Start over?" data-confirm-label="Start over">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 </form>
@@ -65,12 +71,13 @@
   {% if _kept %}
   <button type="submit" class="btn" form="mm-reset">{{ icon('rotate-ccw') }} Start over</button>
   {% endif %}
+  {{ why_alpha() }}
 </div>
 {%- endmacro %}
 
 {% macro mm_forms(item) -%}
 <form id="mm-reset" method="post" action="{{ url_for('builder.reset_megamenu', doc_id=item.id) }}" hidden
-      data-confirm="The mega menu made in the builder is deleted{{ ', and the public site shows the one it was made from' if item.columns else '' }}."
+      data-confirm="The mega menu made in the {{ builder_name }} is deleted{{ ', and the public site shows the one it was made from' if item.columns else '' }}."
       data-confirm-title="Start over?" data-confirm-label="Start over">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 </form>

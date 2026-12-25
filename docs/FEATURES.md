@@ -13,9 +13,9 @@ things up.
 
 ## Fellowship website
 
-- A themeable public site with a page builder, header and footer studios, mega
+- A themeable public site with a page builder (alpha), header and footer studios, mega
   menus, forms and popups, each edited beside a live preview.
-- The page builder (pages and popups) edits on the page itself: drag
+- The page builder (alpha), for pages and popups, edits on the page itself: drag
   elements from Add, arrange them in Structure, and set each one's content,
   design and settings, per device where it can differ. Beside TS Pro's own
   blocks (meetings, events, hero, library, officers and the rest) it offers
@@ -56,7 +56,7 @@ things up.
   copies a past marathon to new dates.
 - Artwork upload for each marathon. A marathon without any gets a drawn cover
   in the color of its fellowship type.
-- Pages of its own made in the page builder, the homepage included, with
+- Pages of its own made in the page builder (alpha), the homepage included, with
   elements for the search, the calendar, fellowship types and marathons. Each
   element has a Design panel for its background, colors, text, buttons and
   spacing.

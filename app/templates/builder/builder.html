@@ -8,7 +8,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf" content="{{ csrf_token() }}">
-  <title>{{ title }} · Builder</title>
+  <title>{{ title }} · {{ builder_title }}</title>
   {#- Hyprweb's admin stylesheets, in its order (the builder's look). -#}
   {% for name in ["base", "controls", "shell", "dialogs", "settings", "auth", "responsive", "pages", "site"] %}
   <link rel="stylesheet" href="{{ url_for('static', filename='builder/admin/' ~ name ~ '.css', v=app_build_id) }}">
@@ -25,7 +25,7 @@
   </script>
 </head>
 <body class="hb-body">
-  <div id="builder" class="hb-loading"><div class="hb-boot"><span class="spinner"></span> Loading the builder…</div></div>
+  <div id="builder" class="hb-loading"><div class="hb-boot"><span class="spinner"></span> Loading the {{ builder_name }}…</div></div>
   <script type="application/json" id="hb-boot">{{ boot }}</script>
   <script src="{{ url_for('static', filename='vendor/vue-3.5.13/vue.global.prod.js') }}"></script>
   <script src="{{ url_for('static', filename='vendor/nunjucks-3.2.4/nunjucks.min.js') }}"></script>

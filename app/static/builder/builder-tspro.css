@@ -9,6 +9,10 @@
 .hb-savestate { font-size: 12px; color: var(--faint); white-space: nowrap; }
 .hb-savestate.is-unsaved { color: var(--ink); font-weight: 600; }
 .hb-exitbtn { display: inline-flex; gap: 6px; width: auto; padding: 0 12px; font-size: 13px; font-weight: 600; }
+/* The name, and the way to what "(alpha)" means. More has it too. */
+.hb-alpha { align-self: center; margin-inline: 12px; color: var(--faint); font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.hb-alpha:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1300px) { .hb-alpha { display: none; } }
 .hb-docmenu__btn.is-static { cursor: default; }
 .hb-docmenu__btn.is-static:hover { background: none; }
 

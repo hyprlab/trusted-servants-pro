@@ -60,8 +60,8 @@
   {% macro fs_missing(key) -%}
     {% if key not in used_types %}
     <div class="st-na fs-missing" data-fs-missing="{{ key }}">
-      {{ icon('alert-triangle') }}<span>{{ ('The footer made in the builder' if site and site.frontend_footer_builder else 'The layout “' ~ active_name ~ '”') }} doesn't show {{ _fs_names[key]|lower }} yet. What you enter here is kept.</span>
-      <button type="button" class="btn btn-sm" data-pb-open>{{ icon('mouse-pointer-click') }} Add it in the builder</button>
+      {{ icon('alert-triangle') }}<span>{{ ('The footer made in the ' ~ builder_name if site and site.frontend_footer_builder else 'The layout “' ~ active_name ~ '”') }} doesn't show {{ _fs_names[key]|lower }} yet. What you enter here is kept.</span>
+      <button type="button" class="btn btn-sm" data-pb-open>{{ icon('mouse-pointer-click') }} Add it in the {{ builder_name }}</button>
     </div>
     {% endif %}
   {%- endmacro %}
@@ -94,7 +94,7 @@
           </div>
           <p class="muted smaller fe-flayout-note" data-flayout-note hidden>Save to switch layouts; the preview already shows the new one.</p>
           {% if site and site.frontend_footer_builder %}
-          <p class="muted smaller">The public site shows the footer made in the builder. The layout chosen here shows instead when you use a layout again.</p>
+          <p class="muted smaller">The public site shows the footer made in the {{ builder_name }}. The layout chosen here shows instead when you use a layout again.</p>
           {% endif %}
         </div>
 

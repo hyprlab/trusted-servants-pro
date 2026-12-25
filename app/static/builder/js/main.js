@@ -218,6 +218,7 @@ const App = {
       <div class="hb-top__cell">
         <button type="button" class="hb-topbtn" :class="{ 'is-on': state.panel === 'props' }" @click="editPanel" :disabled="!state.selectedId" title="Edit the selected element"><HbIcon name="square-pen" :size="19"/></button>
         <button v-if="state.look" type="button" class="hb-topbtn" :class="{ 'is-on': state.panel === 'page' }" @click="togglePanel('page')" title="Page settings: width, spacing and background"><HbIcon name="sliders-horizontal" :size="19"/></button></div>
+      <a class="hb-alpha" :href="boot.tspro.about" target="_blank" rel="noopener" title="Why it is in alpha">{{ boot.tspro.title }}</a>
       <div class="hb-top__fill"></div>
       <div class="hb-top__cell hb-top__cell--doc"><DocMenu/></div>
       <div class="hb-top__cell"><BreakpointMenu/></div>

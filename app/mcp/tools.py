@@ -293,7 +293,7 @@ def tool_block_reference(sess, args):
             '"data": {...}}. A container holds child blocks in data.blocks, and is how '
             "blocks are grouped and laid out in columns (display flex or grid). "
             "Leave section titles empty. Missing ids are filled in. Elements made in "
-            'the page builder appear as blocks of type "hw:<element>" (or a container '
+            'the page builder (alpha) appear as blocks of type "hw:<element>" (or a container '
             'whose data has "hw"): keep them as they are. Heading, paragraph, image, '
             "button, icon, video and lottie blocks become the builder's own elements when "
             "saved and read back as hw:heading, hw:text, hw:image and so on: to change one, "

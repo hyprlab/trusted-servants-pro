@@ -120,9 +120,15 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 | `/fellowships`, `/fellowships/<name>` | All fellowships, and one with its marathons |
 | `/account` | A fellowship's own marathons |
 
-## The page builder
+## The page builder (alpha)
 
-Pages and popups are made in the builder (**Open builder** on their edit
+The builder is in heavy development, so screens call it "page builder
+(alpha)". Settings and elements may move, change their name or work
+differently after an update. Its screen in the menu of either website
+explains this and how to work with it safely. The name is set once, in
+`app/builder/__init__.py`.
+
+Pages and popups are made in the builder (**Open page builder (alpha)** on their edit
 screens), and so, optionally, are the site's header and footer. It opens full screen over the edit screen and saves through it,
 so drafts, publishing and History work as before.
 
@@ -161,7 +167,7 @@ so drafts, publishing and History work as before.
   narrower), as before. A TS Pro block's per-device values are stored as
   they always were (`data.responsive`, the phone-only fields).
 - **The site's header and footer** open in the builder from **Open
-  builder** on the Header and Footer screens, as a page does. The builder starts from an exact copy of the theme's header or the
+  page builder (alpha)** on the Header and Footer screens, as a page does. The builder starts from an exact copy of the theme's header or the
   chosen footer layout, built from elements for their parts
   (`app/builder/elements/site_parts.py`: site header, header row, logo,
   menu, menu button, utility bar; the footer's groups and its twelve parts).
@@ -181,7 +187,7 @@ so drafts, publishing and History work as before.
   when the theme changes: Classic draws the utility bar above the header,
   the other themes inside it.
 - **A menu item's mega menu** is made in the builder too: on the Header
-  screen, **Edit the mega menu** on an item, then **Open builder**, or
+  screen, **Edit the mega menu** on an item, then **Open page builder (alpha)**, or
   from the header's builder: select the Site menu and click **Edit** beside
   a mega menu; **Exit** returns to the header. The preview and the builder
   keep the panel open, after it opens with the site's animation. The builder

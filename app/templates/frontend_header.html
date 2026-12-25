@@ -24,7 +24,7 @@
 
 <section class="card st-studio" data-studio="header" data-no-collapse>
   <div class="card-head">
-    <h2>Header {% call chip('Header') %}Changes show in the preview straight away and are saved with the yellow Save button. Adding, removing and reordering menu items saves at once; a mega menu is made in the builder.{% endcall %}</h2>
+    <h2>Header {% call chip('Header') %}Changes show in the preview straight away and are saved with the yellow Save button. Adding, removing and reordering menu items saves at once; a mega menu is made in the {{ builder_name }}.{% endcall %}</h2>
   </div>
 
   <div class="st-body st-body--split">
@@ -50,7 +50,7 @@
           <div class="hdr-mm-head">
             <a class="ol-back" href="{{ url_for('main.frontend_header') }}#menu">{{ icon('arrow-left') }} Menu</a>
             <h3>{{ mm_item.label or ((mm_item.line1 or '') ~ ' ' ~ (mm_item.line2 or '')) or 'Untitled' }}: mega menu</h3>
-            <p class="muted small">Open builder to edit it; the preview keeps it open.</p>
+            <p class="muted small">Open the {{ builder_name }} to edit it; the preview keeps it open.</p>
           </div>
           {% if not mm_item.has_megamenu %}
           <p class="st-na">{{ icon('alert-triangle') }}This item's Mega menu switch is off, so the panel doesn't show on the site. Turn it on in the item's settings.</p>

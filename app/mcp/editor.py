@@ -268,14 +268,14 @@ ACTIONS = [
         "body": "form",
         "screen": "/tspro/frontend/<header|footer>",
         "params": {"on": "1 | 0"},
-        "does": "Shows the header or footer made in the builder (1) or the theme's or layout's (0).",
+        "does": "Shows the header or footer made in the page builder (alpha) (1) or the theme's or layout's (0).",
     },
     {
         "path": "/tspro/frontend/builder/<header|footer>/reset",
         "body": "form",
         "screen": "/tspro/frontend/<header|footer>",
         "params": {},
-        "does": "Deletes the header or footer made in the builder; the theme's or layout's shows.",
+        "does": "Deletes the header or footer made in the page builder (alpha); the theme's or layout's shows.",
     },
     {
         "path": "/tspro/frontend/builder/megamenu/<item_id>/save",

@@ -33,6 +33,7 @@ from flask import (
 from flask_login import current_user
 from markupsafe import Markup
 
+from . import builder as page_builder
 from . import page_look
 from .builder import conditions, presets, registry, styles, ts_render
 from .builder import legacy as L
@@ -386,6 +387,8 @@ def _boot(kind: str, doc_id: int, document: dict) -> dict:
         },
         "library": library_index(),
         "tspro": {
+            "title": page_builder.TITLE,
+            "about": url_for("main.frontend_builder_about"),
             "urls": _builder_urls(kind, doc_id),
             "flavor": kind,
             "hiddenTypes": hidden_types(kind),
@@ -620,7 +623,7 @@ def reset_megamenu(doc_id):
     obj = _doc(MEGAMENU, doc_id)
     obj.megamenu_tree_json = None
     db.session.commit()
-    flash("Started over: the mega menu made in the builder is deleted.", "success")
+    flash(f"Started over: the mega menu made in the {page_builder.NAME} is deleted.", "success")
     return redirect(url_for("main.frontend_header", item=obj.id) + "#menu")
 
 
@@ -663,7 +666,7 @@ def use_site_part(kind):
     setattr(site, f"frontend_{kind}_builder", on)
     db.session.commit()
     flash(
-        f"The public site shows the {kind} made in the builder."
+        f"The public site shows the {kind} made in the {page_builder.NAME}."
         if on
         else f"The public site shows the {'theme' if kind == 'header' else 'layout'}'s {kind}.",
         "success",
@@ -683,7 +686,7 @@ def reset_site_part(kind):
     setattr(site, f"frontend_{kind}_tree_json", None)
     setattr(site, f"frontend_{kind}_builder", False)
     db.session.commit()
-    flash(f"Started over: the {kind} made in the builder is deleted.", "success")
+    flash(f"Started over: the {kind} made in the {page_builder.NAME} is deleted.", "success")
     return _site_part_screen(kind)
 
 

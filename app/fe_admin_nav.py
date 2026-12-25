@@ -10,6 +10,8 @@ is open in the editor.
 
 from flask import request, url_for
 
+from .builder import TITLE as BUILDER_TITLE
+
 # (group label or None, [(key, label, icon, endpoint, active endpoints), ...])
 _SECTIONS = [
     (
@@ -58,6 +60,13 @@ _SECTIONS = [
                 ("main.frontend_popups", "main.frontend_popup_edit"),
             ),
             (
+                "builder",
+                BUILDER_TITLE,
+                "mouse-pointer-click",
+                "main.frontend_builder_about",
+                ("main.frontend_builder_about",),
+            ),
+            (
                 "forms",
                 "Forms",
                 "send",
@@ -100,7 +109,7 @@ _SECTIONS = [
 ]
 
 _ROWS = {row[0]: row for _, items in _SECTIONS for row in items}
-_SHARED = ("homepage", "pages", "redirects", "caching", "cookies", "library", "metrics")
+_SHARED = ("homepage", "pages", "builder", "redirects", "caching", "cookies", "library", "metrics")
 
 # The Marathon website's menu: its own screens, and the ones both share.
 _MARATHON_SECTIONS = [
@@ -135,8 +144,8 @@ _MARATHON_SECTIONS = [
             ("menu", "Menu & footer", "panel-top", "main.marathon_menu", ("main.marathon_menu",)),
         ],
     ),
-    ("Content", [_ROWS[key] for key in _SHARED[:2]]),
-    ("Site", [_ROWS[key] for key in _SHARED[2:]]),
+    ("Content", [_ROWS[key] for key in _SHARED[:3]]),
+    ("Site", [_ROWS[key] for key in _SHARED[3:]]),
 ]
 
 # Screens that only shape the Fellowship website. While the Marathon website is

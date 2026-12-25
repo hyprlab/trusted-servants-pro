@@ -35,7 +35,7 @@
                  data-has-url="{{ '1' if _fs_has_url else '0' }}">
           <div class="data-card-head">
             {{ icon('layout-grid') }}
-            <span>Frontend staging sync {% call chip('Frontend staging sync') %}Build your public website on a separate <strong>Staging</strong> copy, then move it to your <strong>Live</strong> site over the network — no bundle to download and re-upload. This wizard pairs the two installs. Only the frontend travels (presentation, navigation, page-builder Pages, and the assets they use); recovery <em>Stories</em>, users, meetings, and libraries are never touched, and the receiving side auto-saves a rollback snapshot first.{% endcall %}</span>
+            <span>Frontend staging sync {% call chip('Frontend staging sync') %}Build your public website on a separate <strong>Staging</strong> copy, then move it to your <strong>Live</strong> site over the network — no bundle to download and re-upload. This wizard pairs the two installs. Only the frontend travels (presentation, navigation, pages made in the {{ builder_name }}, and the assets they use); recovery <em>Stories</em>, users, meetings, and libraries are never touched, and the receiving side auto-saves a rollback snapshot first.{% endcall %}</span>
           </div>
           {% if _fs_has_token %}
           <div class="fe-sync-snap-row">
