@@ -2,6 +2,7 @@
 """A marathon's meetings as a visitor reads them: by day, then by part of
 the day, with the one on now marked. 24 or more a day stay easy to scan."""
 
+from collections import Counter
 from datetime import timedelta
 
 from . import times
@@ -94,3 +95,17 @@ def facts(marathon):
             latest = r.ends_at
     hours = round(covered / 3600)
     return {"count": len(rows), "hours": hours, "nonstop": not gap and hours >= 12}
+
+
+def _usual(values):
+    """The value at least half of them share, or ""."""
+    value, times_seen = Counter(values).most_common(1)[0] if values else ("", 0)
+    return value if times_seen * 2 >= len(values) else ""
+
+
+def usual(marathon, day_list):
+    """The length and language most meetings have. The schedule says these
+    once, and a meeting only says what is different about it."""
+    rows = [r for day in day_list for r in day["rows"]]
+    spoken = [r["meeting"].language or marathon.language or "" for r in rows]
+    return {"duration": _usual([r["duration"] for r in rows]), "language": _usual(spoken)}

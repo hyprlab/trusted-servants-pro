@@ -80,8 +80,6 @@ html[data-theme="dark"] .ac-delete { color: #2b0610; }
 .ac-on { background: color-mix(in srgb, #11a36a 20%, var(--mx-surface)); color: color-mix(in srgb, #11a36a 60%, var(--mx-ink)); }
 .ac-line-side { display: flex; gap: 8px; }
 .ac-line .mx-menu > div { right: 0; left: auto; }
-.mx-menu > div button { display: block; width: 100%; padding: 11px 14px; border: 0; border-radius: var(--mx-r-s); background: none; color: var(--mx-ink); font-weight: 600; text-align: left; cursor: pointer; }
-.mx-menu > div button:hover { background: var(--mx-sunk); }
 .mx-menu > div .ac-danger { color: var(--mx-live); }
 .ac-dialog { width: min(500px, 100vw - 32px); padding: 28px; border: 0; border-radius: var(--mx-r); background: var(--mx-surface); color: var(--mx-ink); box-shadow: 0 40px 90px -20px rgb(0 0 0 / 55%); }
 .ac-dialog--wide { width: min(680px, 100vw - 32px); }

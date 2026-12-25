@@ -57,7 +57,7 @@
       <section aria-labelledby="schedule" data-mx-schedule>
         <div class="mx-sched-head">
           <h2 id="schedule">Schedule</h2>
-          {% if facts.count %}<p>{{ facts.count }} meeting{{ '' if facts.count == 1 else 's' }} over {{ facts.hours }} hour{{ '' if facts.hours == 1 else 's' }}{% if facts.nonstop %}, around the clock{% endif %}</p>{% endif %}
+          {% if facts.count %}<p>{{ facts.count }} meeting{{ '' if facts.count == 1 else 's' }} over {{ facts.hours }} hour{{ '' if facts.hours == 1 else 's' }}{% if facts.nonstop %}, around the clock{% endif %}{% if usual.duration or usual.language %}, {% if usual.duration %}{{ usual.duration }} each{% if usual.language %}, in {{ usual.language }}{% endif %}{% else %}in {{ usual.language }}{% endif %} unless noted{% endif %}</p>{% endif %}
         </div>
         {% if days %}
         <div class="mx-sched-tools">
@@ -88,20 +88,27 @@
             <span>12 AM</span><span>6 AM</span><span>Noon</span><span>6 PM</span><span>12 AM</span>
           </div>
           {% for part in d.parts %}
-          <section class="mx-part"><h3>{{ icon(part.icon) }}{{ part.label }}<small>{{ part.rows|length }}</small></h3>
-            <ol>
-              {% for r in part.rows %}{% set mt = r.meeting %}
+          <section class="mx-part"><h3>{{ icon(part.icon) }}{{ part.label }}</h3>
+            <ol style="--half: {{ (part.rows|length + 1) // 2 }}">
+              {% for r in part.rows %}{% set mt = r.meeting %}{% set kind = mt.kind if mt.title and mt.title|lower != mt.kind|default('', true)|lower else '' %}
               <li class="mx-mt is-{{ r.state }}" id="m{{ r.id }}" data-kind="{{ mt.kind }}" data-find="{{ [r.time, mt.title, mt.kind, mt.speaker or '', mt.host or '', mt.language or '', mt.room or '', mt.notes or '']|join(' ')|lower }}">
-                <div class="mx-mt-time"><time datetime="{{ mt.starts_at.isoformat() }}Z">{{ r.time }}</time><span>{{ r.duration }}</span></div>
+                <time datetime="{{ mt.starts_at.isoformat() }}Z">{{ r.time }}</time>
                 <div class="mx-mt-main">
                   <h4>{{ mt.title or mt.kind or 'Meeting' }}{% if r.state == 'now' %} <span class="mx-badge mx-badge--live"><i></i>On now</span>{% endif %}</h4>
-                  {% if mt.speaker %}<p class="mx-mt-who">{{ icon('mic') }}{{ mt.speaker }}</p>{% endif %}
-                  {% if mt.host %}<p class="mx-mt-host">Hosted by {{ mt.host }}</p>{% endif %}
-                  {% if mt.notes %}<p class="mx-mt-notes">{{ mt.notes }}</p>{% endif %}
-                  {% if mt.zoom_url or mt.zoom_id %}<p class="mx-mt-zoom">Own Zoom room{% if mt.zoom_url %}: <a href="{{ mt.zoom_url|safe_url }}" target="_blank" rel="noopener">join</a>{% endif %}{% if mt.zoom_id %}, ID {{ mt.zoom_id }}{% endif %}{% if mt.zoom_passcode %}, passcode {{ mt.zoom_passcode }}{% endif %}</p>{% endif %}
+                  <p class="mx-mt-meta">
+                    {%- if kind %}<span class="mx-mt-kind">{{ kind }}</span>{% endif %}
+                    {%- if mt.speaker %}<span><b>{{ mt.speaker }}</b></span>{% endif %}
+                    {%- if mt.host %}<span>Hosted by {{ mt.host }}</span>{% endif %}
+                    {%- if mt.room %}<span>{{ mt.room }}</span>{% endif %}
+                    {%- if mt.language and mt.language != usual.language %}<span>{{ mt.language }}</span>{% endif %}
+                    {%- if r.duration != usual.duration %}<span>{{ r.duration }}</span>{% endif -%}
+                  </p>
+                  {% if mt.notes %}<p>{{ mt.notes }}</p>{% endif %}
+                  {% if mt.zoom_url or mt.zoom_id %}<p>Own Zoom room{% if mt.zoom_url %}: <a href="{{ mt.zoom_url|safe_url }}" target="_blank" rel="noopener">join</a>{% endif %}{% if mt.zoom_id %}, ID {{ mt.zoom_id }}{% endif %}{% if mt.zoom_passcode %}, passcode {{ mt.zoom_passcode }}{% endif %}</p>{% endif %}
                 </div>
-                <div class="mx-mt-side">{% if mt.kind and mt.title %}<span class="mx-tag">{{ mt.kind }}</span>{% endif %}{% if mt.language %}<span class="mx-tag">{{ mt.language }}</span>{% endif %}{% if mt.room %}<span class="mx-tag">{{ mt.room }}</span>{% endif %}
-                  <span class="mx-mt-tools">{{ copy(link ~ '#m' ~ r.id, 'Copy link to this meeting', 'mx-icon-btn') }}<a class="mx-icon-btn" href="{{ url_for('marathons.marathon_ics', slug=m.slug, meeting=r.id) }}" aria-label="Add this meeting to a calendar">{{ icon('calendar') }}</a></span></div>
+                <span class="mx-mt-side">{{ kind }}</span>
+                <details class="mx-menu mx-mt-more"><summary class="mx-icon-btn" aria-label="More for {{ r.time }}">{{ icon('more-horizontal') }}</summary>
+                  <div>{{ copy(link ~ '#m' ~ r.id, 'Copy link', '') }}<a href="{{ url_for('marathons.marathon_ics', slug=m.slug, meeting=r.id) }}">{{ icon('calendar') }}Add to calendar</a></div></details>
               </li>
               {% endfor %}
             </ol></section>

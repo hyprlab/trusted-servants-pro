@@ -155,6 +155,7 @@ def marathon_page(slug):
         days=days,
         open_day=schedule.current_day(days),
         facts=schedule.facts(marathon),
+        usual=schedule.usual(marathon, days),
         now_meeting=now,
         next_meeting=upcoming,
         clock=lambda utc: times.clock(times.to_local(utc, tz_name)),
