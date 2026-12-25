@@ -163,8 +163,9 @@ def describe(country, city, code, state=None):
     if not region:
         of_region = _region(of_city[0])
     codes = f"{fold(code)}|{postal(code).lower()}" if code else ""
-    county_name = fold(_county(county or of_city[1])).removesuffix(" county")
-    names = [fold(city), of_city[2], county_name, of_region[3], at.terms, land.terms, codes]
+    # The file has several names for some, as "Bronx|New York City|NYC".
+    of_county = [fold(n).removesuffix(" county") for n in _county(county or of_city[1]).split("|")]
+    names = [fold(city), of_city[2], *of_county, of_region[3], at.terms, land.terms, codes]
     return _written(city, at, of_region[2]), _join(*names)
 
 
@@ -181,24 +182,27 @@ def fields(country="", city="", code="", *, state=None, label=None):
     }
 
 
-def check(form):
-    """The columns for the place in a form, and what is wrong with it."""
+def check(form, *, needed=True):
+    """The columns for the place in a form, and what is wrong with it. One
+    that isn't ``needed`` may be left empty, or go without a postal code."""
     problems, land = {}, countries().get(form.get("country", ""))
-    city = " ".join(form.get("city", "").split())[:120]
+    city, typed = " ".join(form.get("city", "").split())[:120], form.get("postal_code", "")
+    if not needed and not city and not postal(typed):
+        return fields(), {}
     if land is None:
         problems["country"] = "Choose a country."
     if not city:
         problems["city"] = "Enter the city or town."
-    code, wrong = _postal_code(land, form.get("postal_code", "")) if land and land.label else ("", "")
+    code, wrong = _postal_code(land, typed, needed) if land and land.label else ("", "")
     if wrong:
         problems["postal_code"] = wrong
     return {} if problems else fields(land.code, city, code), problems
 
 
-def _postal_code(land, typed):
+def _postal_code(land, typed, needed):
     """``(the code as it's written there, what is wrong with it)``."""
     if not postal(typed):
-        return "", f"Enter the {land.called}." if land.required else ""
+        return "", f"Enter the {land.called}." if needed and land.required else ""
     code = land.read(typed)
     if code:
         return land.written(code), ""

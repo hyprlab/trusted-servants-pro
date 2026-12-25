@@ -58,24 +58,27 @@
 
 {#- Where in the world: a country, a city and the postal code as it is called
     there. places.js follows the country. -#}
-{%- macro place_fields() -%}
+{%- macro place_fields(needed=true) -%}
 {% set land = countries.get(values.get('country') or '') %}{% set problem = problems.get('country') %}
 <div class="ac-grid" data-place><div class="ac-field ac-wide{% if problem %} has-problem{% endif %}"><label for="f-country">Country</label>
   <select id="f-country" name="country" autocomplete="country"{{ _described('country', '', problem) }}><option value="">Choose one</option>
     {% for code, c in countries.items() %}<option value="{{ code }}" data-label="{{ c.label }}" data-like="{{ c.example }}"{% if c.required %} data-needed{% endif %}{% if land and code == land.code %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>{{ _after('country', '', problem) }}</div>
   {{ text('city', 'City or town', attrs='autocomplete="address-level2" maxlength="120"') }}
-  <div data-postal{% if land and not land.label %} hidden{% endif %}>{{ text('postal_code', land.label if land else 'Postal code', ('' if not land or land.required else 'If you know it. ') ~ ('For example ' ~ land.example if land and land.example else ''), attrs='autocomplete="postal-code" maxlength="20"') }}</div>
+  <div data-postal{% if land and not land.label %} hidden{% endif %}>{{ text('postal_code', land.label if land else 'Postal code', ('' if not land or (land.required and needed) else 'Not required. ') ~ ('For example ' ~ land.example if land and land.example else ''), attrs='autocomplete="postal-code" maxlength="20"') }}</div>
   <script src="{{ url_for('static', filename='marathons/js/places.js', v=app_build_id) }}" type="module"></script></div>
 {%- endmacro %}
 
-{#- How a group meets. In person asks where, below its box. -#}
+{#- How a group meets, and below that where: asked of one that meets in
+    person, up to one that is online only. -#}
 {%- macro meets_field(label) -%}
 {% set problem = problems.get('meets') %}
 <fieldset class="ac-field ac-wide ac-meets{% if problem %} has-problem{% endif %}"{{ _described('meets', '', problem) }}><legend>{{ label }}</legend><div class="ac-tiles">
   {% for name, text, about in [('meets_online', 'Online', 'On Zoom or by phone'), ('meets_in_person', 'In person', 'At a place people come to')] %}
   <label><input type="checkbox" name="{{ name }}" value="1"{% if values.get(name) %} checked{% endif %}><span><i>{{ icon('check') }}</i><b>{{ text }}</b><small>{{ about }}</small></span></label>
   {% endfor %}</div>{{ _after('meets', '', problem) }}
-  <div class="ac-reveal"><div>{{ place_fields() }}</div></div></fieldset>
+  <div class="ac-reveal"><div>
+    <div class="ac-based"><div><p class="ac-label">Is your group based somewhere?</p><p class="ac-help">Helps people nearby find you. Leave this empty if you're not tied to a place.</p></div></div>
+    {{ place_fields(values.get('meets_in_person')) }}</div></div></fieldset>
 {%- endmacro %}
 
 {#- Whose marathon it is, for an admin: a group on file or a new one. -#}

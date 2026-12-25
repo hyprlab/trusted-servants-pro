@@ -6,7 +6,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from urllib.parse import urlencode
 
-from sqlalchemy import func
+from sqlalchemy import case, func
 from sqlalchemy.orm import contains_eager, joinedload
 
 from ..models import Marathon, MarathonAccount, MarathonMeeting, MarathonProgram, db
@@ -24,6 +24,9 @@ WHEN = [
     ("dates", "Choose dates"),
 ]
 FORMATS = ("online", "in_person", "hybrid")
+# Where a marathon counts as being: an online one has no room of its own, only
+# the place its group is based.
+PLACE = case((Marathon.format == "online", MarathonAccount.region), else_=Marathon.region)
 HOURS = [(str(h), f"{h % 12 or 12} {'AM' if h < 12 else 'PM'}") for h in range(24)]
 EARLIEST, LATEST = datetime(2000, 1, 1), datetime(2100, 1, 1)
 
@@ -175,7 +178,7 @@ def scoped(query, f):
     if f.occasion:
         query = query.filter(Marathon.occasion == f.occasion)
     if f.region:
-        query = query.filter(func.lower(Marathon.region) == f.region.lower())
+        query = query.filter(func.lower(PLACE) == f.region.lower())
     if f.language:
         query = query.filter(func.lower(Marathon.language) == f.language.lower())
     if f.group:

@@ -6,7 +6,7 @@
 <div class="mx-event" style="--c: {{ color }}; --ci: {{ mx_ink_on(color) }}">
 <section class="mx-event-top"><div class="mx-wrap mx-event-head">
   <div>
-    <p class="mx-event-tags">{% if group.program %}{{ tag(group.program.name, type=group.program.slug) }}{% endif %}{% if region_used %}{{ tag(group.region, icons=['map-pin'], region=group.region) }}{% elif group.region %}<span class="mx-tag">{{ icon('map-pin') }}{{ group.region }}</span>{% endif %}</p>
+    <p class="mx-event-tags">{% if group.program %}{{ tag(group.program.name, type=group.program.slug) }}{% endif %}{% if region_used %}{{ tag(group.place, icons=['map-pin'], region=group.region) }}{% elif group.region %}<span class="mx-tag">{{ icon('map-pin') }}{{ group.place }}</span>{% endif %}</p>
     <h1>{{ group.group_name }}</h1>
     {% if group.about %}<p class="mx-event-who"><span class="mx-lines">{{ group.about }}</span></p>{% endif %}
     <div class="mx-event-actions">{{ copy(mx_base_url ~ request.path, 'Copy link', 'mx-btn mx-btn--solid') }}

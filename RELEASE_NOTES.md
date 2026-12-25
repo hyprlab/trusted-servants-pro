@@ -15,7 +15,7 @@ New features:
 - search, filters and a day, week and month calendar for marathons
 - marathon lists that keep loading as you scroll
 - a marathon search that knows places worldwide: city, region, postal code or country, with misspellings forgiven
-- online and in-person checkboxes on the marathon sign-up form, with city, postal code and country for groups that meet in person
+- online and in-person checkboxes on the marathon sign-up form, with city, postal code and country for groups that meet in person, and a home area for those that don't
 - marathon meetings by the hour: pick one in the filters, or click it on the Night Shift clock
 - a page with its own short address for each marathon, with the full schedule
 - fellowship accounts: sign up, get approved once, then post and update marathons without an admin

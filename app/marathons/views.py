@@ -32,7 +32,7 @@ def filter_lists():
         "programs": queries.listed_programs(),
         "program_counts": queries.upcoming_counts(),
         "occasions": OCCASIONS,
-        "regions": queries.distinct_values(Marathon.region),
+        "regions": queries.distinct_values(queries.PLACE),
         "languages": queries.distinct_values(Marathon.language),
         "when_choices": queries.WHEN,
         "hour_choices": queries.HOURS,
@@ -224,7 +224,7 @@ def fellowship_page(slug):
         "marathons/fellowship.html",
         group=group,
         region_used=(group.region or "").lower()
-        in [r.lower() for r in queries.distinct_values(Marathon.region)],
+        in [r.lower() for r in queries.distinct_values(queries.PLACE)],
         upcoming=cards(ahead, ctx["mx_zone"]),
         past=cards(past, ctx["mx_zone"]),
         past_total=past_total,

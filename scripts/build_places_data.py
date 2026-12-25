@@ -156,8 +156,18 @@ PARTS_OF = {"US": ["PR", "VI", "GU", "AS", "MP"], "FR": ["RE", "GP", "MQ", "GF",
 
 # Whose counties or provinces are worth telling apart by postal code.
 COUNTIES = {"US", "GB", "IT", "ES", "FR", "BE"}
-# Counties better known by another name.
-BOROUGHS = {("NY", "New York"): "Manhattan", ("NY", "Kings"): "Brooklyn", ("NY", "Richmond"): "Staten Island"}
+# The counties that are New York City's boroughs, which GeoNames doesn't tie
+# to the city, by the names people use.
+BOROUGHS = {
+    ("NY", county): f"{name}|New York City|NYC"
+    for county, name in {
+        "Bronx": "Bronx",
+        "Kings": "Brooklyn",
+        "New York": "Manhattan",
+        "Queens": "Queens",
+        "Richmond": "Staten Island",
+    }.items()
+}
 
 ABBREVIATIONS = {
     "CA": {

@@ -1,5 +1,6 @@
 /* The fields of a place (_fields.html): the postal code goes by the name it
-   has in the chosen country, and isn't asked for where there is none. */
+   has in the chosen country, and isn't asked for where there is none. A group
+   that only meets online may leave it out. */
 import { $, all } from "./dom.js";
 
 function follow(place) {
@@ -7,7 +8,8 @@ function follow(place) {
   const input = $("input", part), label = land.label ?? "Postal code";
   part.hidden = !label;
   $("label", part).textContent = label;
-  const help = [land.needed === undefined && land.label && "If you know it.", land.like && `For example ${land.like}`].filter(Boolean).join(" ");
+  const inPerson = $("[name=meets_in_person]")?.checked ?? true;
+  const help = [!(inPerson && land.needed !== undefined) && land.label && "Not required.", land.like && `For example ${land.like}`].filter(Boolean).join(" ");
   let line = $(".ac-help", part);
   if (!line) {
     line = document.createElement("p");
@@ -24,5 +26,6 @@ all("[data-place]").forEach(place => {
     $("[data-postal] .ac-problem", place)?.remove();
     follow(place);
   });
+  $("[name=meets_in_person]")?.addEventListener("change", () => follow(place));
   follow(place);
 });

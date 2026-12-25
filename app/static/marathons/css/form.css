@@ -40,12 +40,16 @@
 .ac-meets.has-problem > .ac-tiles:not(:has(:checked)) span { border-color: var(--mx-live); }
 .ac-meets > .ac-tiles:has(:checked) ~ .ac-problem { display: none; }
 
-/* Where, once In person is checked. */
+/* Where, once either is checked; the question only for online alone. */
 .ac-reveal { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .4s var(--mx-ease), opacity .3s, visibility .4s; }
 .ac-reveal > div { min-height: 0; overflow: clip; overflow-clip-margin: 4px; }
 .ac-reveal .ac-grid { padding-top: 18px; }
-.ac-meets:has([name="meets_in_person"]:checked) .ac-reveal { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
-@media (prefers-reduced-motion: reduce) { .ac-reveal { transition: none; } }
+.ac-meets:has(> .ac-tiles :checked) .ac-reveal { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
+.ac-based { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .4s var(--mx-ease), opacity .3s, visibility .4s; }
+.ac-based > div { min-height: 0; overflow: hidden; }
+.ac-based .ac-label { margin: 0; padding-top: 18px; }
+.ac-meets:has([name="meets_in_person"]:checked) .ac-based { grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { :is(.ac-reveal, .ac-based) { transition: none; } }
 
 /* ———— Signing up ———— */
 .ac-join { gap: 26px; scroll-margin-top: calc(var(--mx-head) + 20px); }

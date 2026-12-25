@@ -83,6 +83,12 @@ class MarathonAccount(Placed, db.Model):
         return self.status == "approved"
 
     @property
+    def place(self):
+        """Its place as visitors read it: no room to go to when the group
+        only meets online."""
+        return self.region if self.meets_in_person or not self.region else f"Based in {self.region}"
+
+    @property
     def reach(self):
         """Its email address, or "" for a group only the admins post for:
         it has a stand-in (accounts.made_by_admin) that no mail goes to."""

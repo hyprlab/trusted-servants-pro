@@ -85,7 +85,10 @@ def read_places(folder):
     regions = {
         f[0]: {"id": f[3], "country": f[0][:2], "name": f[1]} for f in rows(folder, "admin1CodesASCII.txt")
     }
-    counties = {f[0]: f[1] for f in rows(folder, "admin2Codes.txt")}
+    counties = {
+        f[0]: data.BOROUGHS.get((f[0].split(".")[1], f[1].removesuffix(" County")), f[1])
+        for f in rows(folder, "admin2Codes.txt")
+    }
     cities = [
         {
             "id": f[0],
@@ -163,7 +166,7 @@ def read_postal(folder, countries, regions):
         for _code, name, number, _county, at in found:
             states[name, number].append(at)
         for code, name, number, county, at in found:
-            county = data.BOROUGHS.get((number, county), county)
+            county = data.BOROUGHS.get((number, county.removesuffix(" County")), county)
             if name or number:
                 region = regions.of(country, name, number, states[name, number])
             else:

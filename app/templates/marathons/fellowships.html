@@ -28,7 +28,7 @@
       {% if g.logo_filename %}<img src="{{ mx_art(g.logo_filename, 240) }}" alt="" loading="lazy">{% else %}<span class="mx-group-code" style="--n: {{ [(p.code if p else '')|length, 2]|max }}">{{ p.code if p else g.group_name[:2] }}</span>{% endif %}
       <span class="mx-group-text">
         <b>{{ g.group_name }}</b>
-        <small>{% if g.region %}{{ p.code ~ ' in ' if p }}{{ g.region }}{% elif p %}{{ p.name }}{% endif %}</small>
+        <small>{% if g.region %}{% if g.meets_in_person %}{{ p.code ~ ' in ' if p }}{{ g.region }}{% else %}{{ p.code ~ ', based in ' if p else 'Based in ' }}{{ g.region }}{% endif %}{% elif p %}{{ p.name }}{% endif %}</small>
         {% if here %}{% set c = here.next %}
         <span class="mx-group-next">{% if c.live %}<em>{{ dial(c.marathon) }}<i></i><span><span data-mx-left="about">{{ c.left }}</span> left</span></em>{% else %}<em>{{ c.start.strftime('%b %-d') }}</em>{% endif %}<span>{{ c.marathon.title }}</span></span>
         {% else %}<span class="mx-group-next"><span>Nothing coming up right now</span></span>{% endif %}

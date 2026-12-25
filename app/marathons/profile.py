@@ -16,11 +16,12 @@ MEETS = ("meets_online", "meets_in_person")
 
 
 def _how_it_meets(form):
-    """Online, in person or both, and the place it meets in person."""
+    """Online, in person or both, and where: a group that meets online only
+    may say where it's based."""
     values = {name: form.get(name) == "1" for name in MEETS}
     if not any(values.values()):
         return values, {"meets": "Choose online, in person or both."}
-    place, problems = places.check(form) if values["meets_in_person"] else (places.fields(), {})
+    place, problems = places.check(form, needed=values["meets_in_person"])
     return {**values, **place}, problems
 
 
