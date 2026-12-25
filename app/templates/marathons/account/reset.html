@@ -1,11 +1,10 @@
-{% extends "marathons/account/base.html" %}
-{% block page_title %}Choose a password{% endblock %}{% block page_class %} ac-narrow{% endblock %}
-{% block page %}
-{% if not account %}<div class="ac-panel"><h1>This link no longer works</h1><p class="ac-lead">It was used already, or it is too old.</p><a class="mx-btn mx-btn--brand" href="{{ url_for('marathons.forgot_password') }}">Get a new link</a></div>
-{% else %}<form class="ac-panel" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <h1>Choose a password</h1><p class="ac-lead">For {{ account.group_name }}. You sign in with {{ account.email }}.</p>
+{% extends "marathons/account/door.html" %}
+{% block page_title %}Choose a password{% endblock %}
+{% block words %}
+{% if not account %}<h1>This link no longer works</h1><p class="mx-lead">It was used already, or it is too old.</p><a class="mx-btn mx-btn--accent mx-btn--big" href="{{ url_for('marathons.forgot_password') }}">Get a new link</a>
+{% else %}<h1>Choose a password</h1><p class="mx-lead">For {{ account.group_name }}. You sign in with {{ account.email }}.</p>{% endif %}{% endblock %}
+{% block door %}{% if account %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {% if error %}<p class="mx-note ac-bad" role="alert">{{ error }}</p>{% endif %}
   <input type="hidden" name="username" value="{{ account.email }}" autocomplete="username">
   <div class="ac-field"><label for="password">New password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="10" required autofocus><p class="ac-help">At least 10 characters. A few unrelated words work well.</p></div>
-  <button class="mx-btn mx-btn--brand mx-btn--big">Save and sign in</button></form>{% endif %}
-{% endblock %}
+  <div class="ac-door-end"><button class="mx-btn mx-btn--brand mx-btn--big">Save and sign in</button></div></form>{% endif %}{% endblock %}

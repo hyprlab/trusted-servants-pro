@@ -127,6 +127,7 @@ html[data-theme="dark"] .mx-event-code { color: color-mix(in oklab, var(--c) 60%
 }
 
 .mx-rows { padding-inline: 0; border-radius: 0; background: none; box-shadow: none; }
+.ac-section .mx-card-art { max-height: 420px; }
 .mx-row { padding: 16px 0; }
 .mx-row:hover { background: none; }
 .mx-row:hover .mx-row-title a { text-decoration: underline; text-underline-offset: 4px; }

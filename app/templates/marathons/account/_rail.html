@@ -1,0 +1,14 @@
+{#- Beside the editor: how far along the marathon is, and its parts. A draft's
+    ring counts what is done, a published one's its time (now.js). -#}
+{% from "marathons/_macros.html" import dial with context %}
+{% set done = tabs|selectattr('done')|list|length %}
+<div class="ac-rail">
+  {% if marathon %}{% set over = c.over or c.canceled %}
+  <div class="ac-rail-state">{% if marathon.status == 'draft' or over %}<span class="ac-dial" style="--of: {{ 0 if over else done / (tabs|length - 1) }}" aria-hidden="true"></span>{% else %}{{ dial(marathon) }}{% endif %}
+    <p><b>{{ 'Draft' if marathon.status == 'draft' else 'Hidden' if marathon.is_hidden else 'Canceled' if c.canceled else 'Ended' if c.over else 'On now' if c.live else 'Published' }}</b>
+      <small>{% if marathon.status == 'draft' %}{{ done }} of {{ tabs|length - 1 }} parts done{% elif marathon.is_hidden %}By the site's admin{% elif c.live %}<span data-mx-left="about">{{ c.left }}</span> left{% else %}{{ c.start.strftime('%b %-d, %Y') }}{% endif %}</small></p></div>
+  {% endif %}
+  <nav class="ac-tabs" aria-label="Parts of the marathon">{% for t in tabs %}{% set look %}<i>{% if t.done %}{{ icon('check') }}{% else %}{{ loop.index }}{% endif %}</i><span>{{ t.label }}<small>{{ t.about }}</small></span>{% endset %}
+    {% if marathon %}<a href="{{ desk.url('edit_marathon', marathon_id=marathon.id, tab=t.key) }}"{% if t.key == tab %} aria-current="page"{% endif %}{% if t.done %} class="is-done"{% endif %}>{{ look }}</a>
+    {% else %}<span{% if loop.first %} aria-current="page"{% endif %}>{{ look }}</span>{% endif %}{% endfor %}</nav>
+</div>

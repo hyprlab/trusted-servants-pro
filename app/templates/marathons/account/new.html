@@ -1,12 +1,17 @@
 {% extends desk.layout %}
-{% from "marathons/account/_fields.html" import text, area, choose, program_field, zone_field, moment, format_field, group_field, token with context %}
-{% block page_title %}{{ 'New marathon' if desk.is_admin else 'Post a marathon' }}{% endblock %}{% block page_class %} ac-medium{% endblock %}
+{% from "marathons/account/_fields.html" import text, choose, program_field, zone_field, moment, format_field, group_field, token with context %}
+{% block page_title %}{{ 'New marathon' if desk.is_admin else 'Post a marathon' }}{% endblock %}
+{% block top %}<section class="mx-top ac-top"><div class="mx-wrap"><div><a class="ac-back" href="{{ desk.home() }}">{{ icon('arrow-left') }}My marathons</a>
+  <h1>Post a marathon</h1><p class="mx-lead">Start with the basics. Nobody sees it until you publish it.</p></div></div></section>{% endblock %}
 {% block page %}
-<form class="ac-panel" method="post" novalidate data-new>{{ token() }}
-  {% if not desk.is_admin %}<h1>Post a marathon</h1>{% endif %}<p class="ac-lead">Start with the basics. Nobody sees it until you publish it.</p>
+<div class="ac-edit">{% if not desk.is_admin %}{% include "marathons/account/_rail.html" %}{% endif %}
+<form class="ac-form" method="post" novalidate data-new>{{ token() }}
+  {% if desk.is_admin %}<p class="ac-lead">Start with the basics. Nobody sees it until you publish it.</p>{% endif %}
   {% if problems %}<p class="{{ desk.look.note }} ac-bad" role="alert">Something needs another look. See the notes below.</p>{% endif %}
-  <div class="ac-grid">{% if desk.is_admin %}{{ group_field() }}{% endif %}{{ text('title', 'Name of the marathon', 'For example: Christmas Eve Alkathon', cls='ac-wide', attrs='maxlength="200" autofocus') }}
-    {{ moment('start', 'First meeting starts') }}{{ moment('end', 'Last meeting ends', 'A rough time is fine. The schedule sets it later.') }}
-    {{ zone_field() }}{{ choose('occasion', 'Occasion', occasions, 'None') }}{{ format_field() }}</div>
-  <div class="ac-save ac-save--still"><a class="{{ desk.look.quiet }}" href="{{ desk.home() }}">Cancel</a><button class="{{ desk.look.big }}">Continue{{ icon('arrow-right') }}</button></div></form>
+  <div class="ac-parts">
+    <div class="ac-panel"><h2>The basics</h2><div class="ac-grid">{% if desk.is_admin %}{{ group_field() }}{% endif %}{{ text('title', 'Name of the marathon', 'For example: Christmas Eve Alkathon', cls='ac-wide', attrs='maxlength="200" autofocus') }}
+      {{ choose('occasion', 'Occasion', occasions, 'None') }}{{ zone_field() }}</div></div>
+    <div class="ac-panel"><h2>When</h2><div class="ac-grid">{{ moment('start', 'First meeting starts') }}{{ moment('end', 'Last meeting ends', 'A rough time is fine. The schedule sets it later.') }}</div></div>
+    <div class="ac-panel">{{ format_field() }}</div></div>
+  <div class="ac-save"><a class="{{ desk.look.quiet }}" href="{{ desk.home() }}">Cancel</a><button class="{{ desk.look.big }}">Continue{{ icon('arrow-right') }}</button></div></form></div>
 {% endblock %}

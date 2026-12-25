@@ -1,7 +1,6 @@
 {#- The sign-up form when no page of the site holds it. -#}
 {% extends "marathons/account/base.html" %}
-{% block page_title %}Create an account{% endblock %}{% block page_class %} ac-medium{% endblock %}
-{% block page %}
-<div class="ac-head"><h1>Create an account for your group</h1><p class="ac-lead">{{ mx.signup_intro }}</p></div>
-{% set part = 'h2' %}{% include "marathons/account/_join_form.html" %}
-{% endblock %}
+{% from "marathons/_macros.html" import page_top with context %}
+{% block page_title %}Create an account{% endblock %}
+{% block top %}{{ page_top('Create an account for your group', mx.signup_intro) }}{% endblock %}
+{% block page %}{% set part = 'h2' %}{% include "marathons/account/_join_form.html" %}{% endblock %}

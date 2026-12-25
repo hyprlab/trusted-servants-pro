@@ -87,6 +87,7 @@ function draw() {
   });
   $("[data-start]", box).hidden = rows.length > 0;
   $(".ac-tools", box).hidden = rows.length === 0;
+  $(".ac-save", box).hidden = rows.length === 0 && !dirty;
   $("[data-count]", box).textContent = rows.length ? `${rows.length} meeting${rows.length === 1 ? "" : "s"}` : "Schedule";
   all("[data-replace]", box).forEach(x => { x.hidden = rows.length === 0; });
 }

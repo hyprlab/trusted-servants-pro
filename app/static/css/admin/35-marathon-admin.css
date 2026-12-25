@@ -21,19 +21,21 @@
 /* The marathon editor (marathon_admin/editor.html) comes from the fellowship
    accounts with its own stylesheet, marathons/css/account.css. Here its
    variables take the admin's colors, corners and spacing. */
-.mx-account.mxa-editor {
+html body .mx-account.mxa-editor {
   --mx-surface: var(--panel); --mx-bg: var(--panel); --mx-sunk: var(--bg); --mx-ink: var(--text); --mx-soft: var(--muted); --mx-line: var(--border);
   --mx-brand: var(--access); --mx-on-brand: #fff; --mx-accent: var(--access); --mx-link: var(--access); --mx-live: var(--danger);
   --mx-r: var(--radius); --mx-r-s: var(--r-md); --mx-r-btn: var(--r-btn); --mx-lift: var(--shadow); --mx-body-font: inherit; --mx-ease: ease; --mx-head-min: 0px;
-  --ac-pad: var(--card-pad-x); --ac-field-h: 38px;
+  --ac-pad: var(--card-pad-x); --ac-field-h: 38px; --ac-fill: var(--panel); --ac-edge: var(--border); --ac-pick: 16%;
 }
 .mxa-editor [hidden] { display: none !important; }
 .mxa-editor :is(input, select, textarea) { font: inherit; }
 .mxa-editor :is(.ac-help, .ac-problem, .ac-field > label, .ac-field > legend, .ac-label, .ac-tiles small) { font-size: var(--fs-sm); }
 .mxa-editor .ac-panel { margin: 0; border: 1px solid var(--border); }
-.mxa-editor .ac-stack { display: grid; gap: var(--stack-gap); }
+.mxa-editor :is(.ac-stack, .ac-form, .ac-parts) { gap: var(--stack-gap); }
 .mxa-editor :is(.ac-head, .ac-tabs) { margin: 0; }
+.mxa-editor :is(.ac-tiles span, .ac-drop, .ac-link, .ac-start button) { box-shadow: inset 0 0 0 1px var(--border); }
 .mxa-editor :is(h2, .ac-start b) { margin: 0; font-size: var(--fs-lg); }
+.mxa-editor .ac-panel > fieldset:only-child > legend { font-size: var(--fs-lg); letter-spacing: 0; }
 .mxa-editor :is(p, ul) { margin: 0; }
 .mxa-editor ul { padding: 0; }
 .mxa-editor .chip { cursor: default; }

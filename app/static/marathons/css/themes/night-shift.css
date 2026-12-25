@@ -66,6 +66,11 @@ html[data-theme="dark"] {
 .mx-top, .mx-event-top { overflow: hidden; padding-bottom: 52px; margin-bottom: 34px; background-color: var(--mx-top); color: var(--mx-top-ink); }
 .mx-top::after { content: ""; position: absolute; right: max(var(--mx-gutter), (100% - var(--mx-page)) / 2); top: 100%; width: 400px; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(from 4deg, color-mix(in srgb, currentcolor 16%, transparent) 0 7deg, transparent 7deg 15deg); mask: radial-gradient(closest-side, transparent 82%, #000 83%); transform: translateY(-38%); pointer-events: none; }
 .mx-top .mx-wrap { position: relative; z-index: 1; }
+/* An account's pages: the marathon's own ring is enough, and signing in
+   stands in the middle of a dial. */
+.ac-top { padding-bottom: 30px; }
+.ac-top:has(.ac-tools)::after { display: none; }
+.ac-door::after { right: calc(max(var(--mx-gutter), (100% - var(--mx-page)) / 2) + 235px); top: 50%; width: min(780px, 100svh - 60px); transform: translate(50%, -50%); background: repeating-conic-gradient(from 4deg, color-mix(in srgb, currentcolor 9%, transparent) 0 7deg, transparent 7deg 15deg); animation: mx-ring-turn 240s linear infinite; }
 .mx-event-art { transform: none; }
 .mx-event-art img, .mx-group-logo { border-radius: var(--mx-r); }
 .mx-event-code, .mx-crest { position: relative; display: grid; place-items: center; width: clamp(190px, 26vw, 330px); aspect-ratio: 1; }
@@ -187,6 +192,8 @@ html[data-theme="dark"] .mx-row-date { background: color-mix(in oklab, var(--c) 
   .mx-dial-box .mx-hero-in { width: 57%; }
   .mx-dial text { font-size: 12px; }
   .mx-top::after { right: -230px; }
+  :is(.ac-top, .ac-door)::after { display: none; }
+  .ac-top, .ac-group { padding-bottom: 8px; }
 }
 @media (max-width: 480px) {
   .mx-card, .mx-card--wide { grid-template-columns: 112px minmax(0, 1fr); }

@@ -1,14 +1,11 @@
-{% extends "marathons/account/base.html" %}
-{% block page_title %}Sign in{% endblock %}{% block page_class %} ac-narrow{% endblock %}
-{% block page %}
-<form class="ac-panel" method="post">
+{% extends "marathons/account/door.html" %}
+{% block page_title %}Sign in{% endblock %}
+{% block words %}<h1>Sign in</h1><p class="mx-lead">To post and update your group's marathons.</p>
+{% if mx.signup_open %}<p class="ac-door-more">No account yet? <a href="{{ mx_join_url }}">Create one for your group</a></p>{% endif %}{% endblock %}
+{% block door %}<form method="post">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <h1>Sign in</h1><p class="ac-lead">To post and update your group's marathons.</p>
   {% if error %}<p class="mx-note ac-bad" role="alert">{{ error }}</p>{% endif %}
   <div class="ac-field"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ email }}" autocomplete="username" required autofocus></div>
   <div class="ac-field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
-  <button class="mx-btn mx-btn--brand mx-btn--big">Sign in</button>
-  <p><a href="{{ url_for('marathons.forgot_password') }}">Forgot your password?</a></p>
-  {% if mx.signup_open %}<p>No account yet? <a href="{{ mx_join_url }}">Create one for your group</a></p>{% endif %}
-</form>
-{% endblock %}
+  <div class="ac-door-end"><button class="mx-btn mx-btn--brand mx-btn--big">Sign in</button><a href="{{ url_for('marathons.forgot_password') }}">Forgot your password?</a></div>
+</form>{% endblock %}

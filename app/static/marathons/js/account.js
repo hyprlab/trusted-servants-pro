@@ -12,7 +12,11 @@ document.addEventListener("click", e => {
 // ———— Leaving with changes that aren't saved ————
 let dirty = false;
 all("form[data-guard]").forEach(form => {
-  form.addEventListener("input", () => { dirty = true; });
+  form.addEventListener("input", () => {
+    dirty = true;
+    const says = $("[data-dirty]", form);
+    if (says) says.textContent = "Not saved yet";
+  });
   form.addEventListener("submit", () => { dirty = false; });
 });
 addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
@@ -44,6 +48,14 @@ function plusDays(day, n) {
 }
 
 // ———— Artwork ————
+const logo = $("[data-logo] input[type=file]");
+logo?.addEventListener("change", () => {
+  const file = logo.files[0], box = $("[data-logo]");
+  if (!file) return;
+  const picture = Object.assign(new Image(), { src: URL.createObjectURL(file), alt: "The logo you chose" });
+  $(".ac-logo > :first-child", box).replaceWith(picture);
+  $("[data-says]", box).textContent = `${file.name}. Save to keep it.`;
+});
 all("[data-drop]").forEach(drop => {
   const input = $("input[type=file]", drop);
   const send = () => { if (input.files.length) { $("[data-says]", drop).textContent = "Uploading"; drop.submit(); } };

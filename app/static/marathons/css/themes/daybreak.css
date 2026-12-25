@@ -34,6 +34,8 @@
 
 .mx-top { background-image: linear-gradient(in oklab, var(--night), var(--dusk) 40%, var(--dawn) calc(100% - 130px), color-mix(in oklab, var(--mx-accent) 45%, var(--mx-bg)) calc(100% - 50px), var(--mx-bg)); }
 .mx-event-top { background-image: linear-gradient(in oklab, var(--c) calc(100% - 210px), color-mix(in oklab, var(--c) 42%, var(--mx-bg)) calc(100% - 80px), var(--mx-bg)); }
+/* An account's shorter bands need the room for the sky to turn too. */
+.mx-t-daybreak.mx-account { --mx-tail: 104px; }
 html[data-theme="dark"] .mx-event-top { --c-deep: color-mix(in oklab, var(--c) 82%, #08030c); background-color: var(--c-deep); background-image: linear-gradient(in oklab, var(--c-deep) calc(100% - 210px), var(--mx-bg)); }
 
 .mx-cta { padding-bottom: clamp(90px, 11vw, 150px); background-color: var(--night); color: #fff; background-image: radial-gradient(70% 70px at 50% 100%, var(--mx-bg) 98%, transparent 100%), linear-gradient(in oklab, var(--night), var(--dusk) 45%, var(--dawn) 78%, var(--mx-accent)); }

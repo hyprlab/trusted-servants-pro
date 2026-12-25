@@ -1,0 +1,3 @@
+{% for category, message in get_flashed_messages(with_categories=true) %}
+<p class="mx-note{% if category == 'danger' %} ac-bad{% endif %}" role="{{ 'alert' if category == 'danger' else 'status' }}">{{ message }}</p>
+{% endfor %}

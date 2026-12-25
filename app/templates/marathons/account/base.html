@@ -1,25 +1,23 @@
-{#- The pages of a fellowship's account: the site's header, a line of the
-    account's own links, and room for one task at a time. -#}
+{#- The pages of a fellowship's account, made of the site's own parts: a band
+    at the top (`top`), then the page. group.html is the account itself,
+    tab.html one marathon, door.html the pages before signing in. -#}
 {% extends "marathons/base.html" %}
 {% block title %}{% block page_title %}My marathons{% endblock %} · {{ mx.name }}{% endblock %}
 {% block styles %}<meta name="robots" content="noindex"><link rel="stylesheet" href="{{ url_for('static', filename='marathons/css/form.css', v=app_build_id) }}"><link rel="stylesheet" href="{{ url_for('static', filename='marathons/css/account.css', v=app_build_id) }}">{% endblock %}
 {% block body_class %} mx-account{% endblock %}
 {% block content %}
-{% if mx_account %}
-{% if mx_by_admin %}<div class="mx-preview-bar">You are working in the account of <b>{{ mx_account.group_name }}</b> as an admin.
-  <form method="post" action="{{ url_for('marathons.sign_out') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="mx-link">Leave this account</button></form></div>{% endif %}
-<div class="ac-bar"><div class="mx-wrap">
-  <b>{{ mx_account.group_name }}</b>
-  <nav aria-label="Account">{% if mx_account.is_approved %}<a href="{{ url_for('marathons.account_home') }}"{% if request.endpoint == 'marathons.account_home' %} aria-current="page"{% endif %}>My marathons</a>
-    <a href="{{ url_for('marathons.account_profile') }}"{% if request.endpoint == 'marathons.account_profile' %} aria-current="page"{% endif %}>Group profile</a>{% endif %}
-    {% if not mx_by_admin %}<form method="post" action="{{ url_for('marathons.sign_out') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="mx-link">Sign out</button></form>{% endif %}</nav>
-</div></div>
-{% endif %}
-<div class="mx-wrap ac-page{% block page_class %}{% endblock %}">
-  {% for category, message in get_flashed_messages(with_categories=true) %}
-  <p class="mx-note{% if category == 'danger' %} ac-bad{% endif %}" role="{{ 'alert' if category == 'danger' else 'status' }}">{{ message }}</p>
-  {% endfor %}
+{% set color = mx_account.program.color if mx_account and mx_account.program else mx.brand %}
+<div class="mx-event" style="--c: {{ color }}; --ci: {{ mx_ink_on(color) }}">
+{% block top %}{% endblock %}
+{% block under %}
+<div class="mx-wrap ac-page">
+  {% if mx_by_admin %}<div class="mx-note ac-as-admin"><p>You're working in the account of <b>{{ mx_account.group_name }}</b> as an admin.</p>
+    <form method="post" action="{{ url_for('marathons.sign_out') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="mx-link">Leave this account</button></form></div>{% endif %}
+  {% block nav %}{% endblock %}
+  {% include "marathons/account/_said.html" %}
   {% block page %}{% endblock %}
+</div>
+{% endblock %}
 </div>
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='marathons/js/account.js', v=app_build_id) }}" type="module"></script>{% endblock %}

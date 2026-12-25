@@ -55,6 +55,7 @@
 .mx-row-main { padding-inline: 12px 20px; }
 .mx-row-title { font-size: 1.16rem; line-height: 1.3; }
 .mx-row-title a { margin-right: 10px; color: inherit; text-decoration: none; }
+.mx-row-title a:only-child { margin-right: 0; }
 .mx-row-title a::after { content: ""; position: absolute; inset: 0; }
 .mx-row-title .mx-badge { padding: 0; background: none; }
 .mx-row-title .mx-badge--live { color: var(--mx-live); }

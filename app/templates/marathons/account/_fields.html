@@ -23,7 +23,7 @@
 
 {%- macro choose(name, label, options, blank='', help='', cls='') -%}
 {% set problem = problems.get(name) %}{% set now = (values.get(name) or '')|string %}
-<div class="ac-field {{ cls }}{% if problem %} has-problem{% endif %}"><label for="f-{{ name }}">{{ label }}</label>
+<div class="ac-field mx-select {{ cls }}{% if problem %} has-problem{% endif %}"><label for="f-{{ name }}">{{ label }}</label>
   <select id="f-{{ name }}" name="{{ name }}"{{ _described(name, help, problem) }}>{% if blank %}<option value="">{{ blank }}</option>{% endif %}
     {% for v, text in options %}<option value="{{ v }}"{% if v|string == now %} selected{% endif %}>{{ text }}</option>{% endfor %}</select>{{ _after(name, help, problem) }}</div>
 {%- endmacro %}
@@ -35,7 +35,7 @@
 
 {%- macro zone_field(label='Time zone', help='') -%}
 {% set now = values.get('timezone') or '' %}{% set problem = problems.get('timezone') %}
-<div class="ac-field{% if problem %} has-problem{% endif %}"><label for="f-timezone">{{ label }}</label>
+<div class="ac-field mx-select{% if problem %} has-problem{% endif %}"><label for="f-timezone">{{ label }}</label>
   <select id="f-timezone" name="timezone"{{ _described('timezone', help, problem) }}>
     <optgroup label="Common">{% for v, text in zones %}<option value="{{ v }}"{% if v == now %} selected{% endif %}>{{ text }}</option>{% endfor %}</optgroup>
     <optgroup label="Every time zone">{% for v, text in more_zones %}<option value="{{ v }}"{% if v == now %} selected{% endif %}>{{ text }}</option>{% endfor %}</optgroup></select>{{ _after('timezone', help, problem) }}</div>
@@ -60,7 +60,7 @@
     there. places.js follows the country. -#}
 {%- macro place_fields(needed=true) -%}
 {% set land = countries.get(values.get('country') or '') %}{% set problem = problems.get('country') %}
-<div class="ac-grid" data-place><div class="ac-field ac-wide{% if problem %} has-problem{% endif %}"><label for="f-country">Country</label>
+<div class="ac-grid" data-place><div class="ac-field mx-select ac-wide{% if problem %} has-problem{% endif %}"><label for="f-country">Country</label>
   <select id="f-country" name="country" autocomplete="country"{{ _described('country', '', problem) }}><option value="">Choose one</option>
     {% for code, c in countries.items() %}<option value="{{ code }}" data-label="{{ c.label }}" data-like="{{ c.example }}"{% if c.required %} data-needed{% endif %}{% if land and code == land.code %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>{{ _after('country', '', problem) }}</div>
   {{ text('city', 'City or town', attrs='autocomplete="address-level2" maxlength="120"') }}

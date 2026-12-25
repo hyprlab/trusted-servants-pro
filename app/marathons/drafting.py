@@ -275,6 +275,15 @@ def checklist(marathon):
     return [{"tab": t, "label": label, "done": done, "needed": needed} for t, label, done, needed in out]
 
 
+def parts(marathon):
+    """The parts of a marathon an account fills in, each ``(key, done)``."""
+    items = checklist(marathon)
+    return [
+        (key, all(i["done"] for i in items if i["tab"] == key and (i["needed"] or key != "details")))
+        for key in ("details", "where", "schedule", "artwork")
+    ]
+
+
 def can_publish(marathon):
     return all(item["done"] for item in checklist(marathon) if item["needed"])
 

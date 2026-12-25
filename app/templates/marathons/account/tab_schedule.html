@@ -1,16 +1,16 @@
 {% extends "marathons/account/tab.html" %}
 {% from "marathons/account/_fields.html" import text, area, choose, program_field, zone_field, moment, format_field, token with context %}
 {% block tab %}
-<div class="ac-panel ac-sched" data-schedule data-save="{{ desk.url('save_schedule', marathon_id=marathon.id) }}" data-fill="{{ desk.url('fill_schedule', marathon_id=marathon.id) }}" data-read="{{ desk.url('read_schedule', marathon_id=marathon.id) }}"
+<div class="ac-form ac-sched" data-schedule data-save="{{ desk.url('save_schedule', marathon_id=marathon.id) }}" data-fill="{{ desk.url('fill_schedule', marathon_id=marathon.id) }}" data-read="{{ desk.url('read_schedule', marathon_id=marathon.id) }}"
      data-csrf="{{ csrf_token() }}" data-first="{{ values.start_date }}" data-time="{{ values.start_time }}" data-last="{{ values.end_date }}" data-until="{{ values.end_time }}"{% if marathon.status == 'draft' %} data-next="{{ desk.url('edit_marathon', marathon_id=marathon.id, tab='artwork') }}"{% endif %}>
   <script type="application/json" data-rows>{{ rows|tojson }}</script>
-  <div class="ac-sched-head"><div><h2 data-count>Schedule</h2><p>Times are in {{ zone_name }}.</p></div>
+  <div class="ac-panel"><div class="ac-sched-head"><div><h2 data-count>Schedule</h2><p>Times are in {{ zone_name }}.</p></div>
     <div class="ac-tools"><button type="button" class="{{ desk.look.quiet }}" data-open="fill">{{ icon('clock') }}Fill the hours</button><button type="button" class="{{ desk.look.quiet }}" data-open="paste">{{ icon('clipboard') }}Paste a list</button><button type="button" class="{{ desk.look.quiet }}" data-add>{{ icon('plus') }}Add a meeting</button></div></div>
   <div class="ac-start" data-start hidden>
     <button type="button" data-open="fill">{{ icon('clock') }}<b>Fill the hours</b><span>Back-to-back meetings from start to finish. Then type in the topics and speakers.</span></button>
     <button type="button" data-open="paste">{{ icon('clipboard') }}<b>Paste a list</b><span>Copy your schedule from an email, a document or a spreadsheet.</span></button>
     <button type="button" data-add>{{ icon('plus') }}<b>Add one by one</b><span>Each new meeting starts where the last one ends.</span></button></div>
-  <div data-days></div>
+  <div data-days></div></div>
   <div class="ac-save"><span class="ac-dirty" data-dirty role="status"></span><button type="button" class="{{ desk.look.quiet }}" data-undo hidden>{{ icon('undo') }}Undo</button><button type="button" class="{{ desk.look.big }}" data-save-now>Save schedule</button></div>
   <template data-row><div class="ac-row">
       <label class="ac-c-time"><span>Starts</span><input type="time" data-k="start" required></label>

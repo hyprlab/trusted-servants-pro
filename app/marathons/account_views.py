@@ -8,7 +8,7 @@ from functools import wraps
 from flask import flash, redirect, request, session, url_for
 
 from ..models import SiteSetting, db
-from . import accounts, artwork, mail, places, queries, times
+from . import accounts, artwork, drafting, mail, places, queries, times
 from .blueprint import bp
 from .context import account_page as page
 from .context import cards
@@ -77,9 +77,6 @@ def sign_out():
     return redirect("/")
 
 
-# ———— The profile ————
-
-
 # ———— Passwords ————
 
 
@@ -119,14 +116,39 @@ def reset_password(token):
 
 
 def _grouped(marathons):
-    """Coming up first, then drafts, then what is over."""
+    """What is on or up next by itself (``first``), then the rest of what is
+    coming up, the drafts, and what is over."""
     now = times.utcnow()
     out = {"upcoming": [], "drafts": [], "past": []}
     for m in sorted(marathons, key=lambda m: m.starts_at):
         key = "drafts" if m.status == "draft" else "past" if m.ends_at <= now else "upcoming"
         out[key].append(m)
     out["past"].reverse()
-    return {key: cards(rows, accounts.current().timezone) for key, rows in out.items()}
+    groups = {key: cards(rows, accounts.current().timezone) for key, rows in out.items()}
+    first = next((c for c in groups["upcoming"] if c["marathon"].is_public and not c["canceled"]), None)
+    groups["upcoming"] = [c for c in groups["upcoming"] if c is not first]
+    return {"first": first, **groups}
+
+
+def _in_words(marathons):
+    """How many marathons are on, coming up and so on, in a line."""
+    now, counts = times.utcnow(), {}
+    for m in marathons:
+        on = m.starts_at <= now < m.ends_at
+        key = (
+            "draft"
+            if m.status == "draft"
+            else "past"
+            if m.ends_at <= now
+            else "on now"
+            if on
+            else "coming up"
+        )
+        counts[key] = counts.get(key, 0) + 1
+    names = {"draft": "drafts"}
+    found = [k for k in ("on now", "coming up", "draft", "past") if k in counts]
+    said = [f"{counts[k]} {names.get(k, k) if counts[k] > 1 else k}" for k in found]
+    return " and ".join(filter(None, [", ".join(said[:-1]), said[-1]])) + "." if said else ""
 
 
 @bp.route("/account")
@@ -135,7 +157,9 @@ def account_home():
     account = accounts.current()
     if not account.is_approved:
         return page("waiting", account=account)
-    return page("home", account=account, groups=_grouped(account.marathons))
+    mine = account.marathons
+    steps = {m.id: drafting.parts(m) for m in mine if m.status == "draft"}
+    return page("home", account=account, groups=_grouped(mine), steps=steps, says=_in_words(mine))
 
 
 def _save_logo(account):

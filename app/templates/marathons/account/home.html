@@ -1,32 +1,18 @@
-{% extends "marathons/account/base.html" %}
-{% from "marathons/_macros.html" import copy, state_badge with context %}
-{% macro line(c) %}{% set m = c.marathon %}
-<li class="ac-line{% if c.over %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
-  <a class="ac-thumb" href="{{ url_for('marathons.edit_marathon', marathon_id=m.id) }}" tabindex="-1" aria-hidden="true">{% if m.artwork_filename %}<img src="{{ mx_art(m.artwork_filename, 240) }}" alt="">{% else %}<span>{{ c.code or '24' }}</span>{% endif %}</a>
-  <div class="ac-line-main"><h3><a href="{{ url_for('marathons.edit_marathon', marathon_id=m.id) }}">{{ m.title }}</a></h3>
-    <p>{{ c.dates }}, {{ c.hours }}</p>
-    <p class="ac-state">{% if m.status == 'draft' %}<span class="mx-tag">Draft</span>{% elif m.is_hidden %}<span class="mx-tag">Hidden by the site's admin</span>{% elif c.canceled %}<span class="mx-tag">Canceled</span>{% elif c.live %}<span class="mx-tag ac-on">Live now</span>{% elif not c.over %}<span class="mx-tag ac-on">Published</span>{% endif %}
-      <span>{{ c.count or 'No' }} meeting{{ '' if c.count == 1 else 's' }}</span></p></div>
-  <div class="ac-line-side"><a class="mx-btn mx-btn--brand" href="{{ url_for('marathons.edit_marathon', marathon_id=m.id) }}">{{ icon('edit') }}Edit</a>
-    <details class="mx-menu"><summary class="mx-btn mx-btn--quiet">More</summary><div>
-      <a href="{{ c.url }}" target="_blank">See the page</a>
-      {% if m.status != 'draft' %}<button type="button" data-mx-copy="{{ mx_base_url }}{{ c.url }}">Copy the link</button>{% endif %}
-      <button type="button" data-open="copy-{{ m.id }}">Copy to new dates</button>
-      <button type="button" class="ac-danger" data-open="delete-{{ m.id }}">Delete</button></div></details></div>
-  <dialog id="copy-{{ m.id }}" class="ac-dialog"><form method="post" action="{{ url_for('marathons.copy_marathon', marathon_id=m.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <h2>Copy to new dates</h2><p>Makes a draft with the same schedule, details and artwork.</p>
-    <div class="ac-field"><label for="d-{{ m.id }}">First day</label><input id="d-{{ m.id }}" type="date" name="first_day" required></div>
-    <div class="ac-actions"><button type="button" class="mx-btn mx-btn--quiet" data-close>Cancel</button><button class="mx-btn mx-btn--brand">Make a copy</button></div></form></dialog>
-  <dialog id="delete-{{ m.id }}" class="ac-dialog"><form method="post" action="{{ url_for('marathons.delete_marathon', marathon_id=m.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <h2>Delete {{ m.title }}?</h2><p>This removes its page, its schedule and its artwork for good.{% if m.status == 'published' and not c.over %} If it isn't happening, mark it as canceled on the Publish tab instead, so people find out.{% endif %}</p>
-    <div class="ac-actions"><button type="button" class="mx-btn mx-btn--quiet" data-close>Keep it</button><button class="mx-btn ac-delete">Delete</button></div></form></dialog>
-</li>{% endmacro %}
+{% extends "marathons/account/group.html" %}
+{% from "marathons/_macros.html" import marathon_card, empty with context %}
+{% from "marathons/account/_mine.html" import line, more, dialogs with context %}
+{% set first = groups.first %}
+{% block about %}{% if says %}<p class="mx-event-who">{{ says }}</p>{% endif %}{% endblock %}
 {% block page %}
-<div class="ac-head"><h1>My marathons</h1><a class="mx-btn mx-btn--accent mx-btn--big" href="{{ url_for('marathons.new_marathon') }}">{{ icon('plus') }}Post a marathon</a></div>
-{% if not (groups.upcoming or groups.drafts or groups.past) %}
-<div class="mx-empty">{{ icon('calendar-clock') }}<h3>Post your first marathon</h3><p>Start with its name and dates. Then add the Zoom link or address, the schedule and your artwork.</p><a class="mx-btn mx-btn--brand" href="{{ url_for('marathons.new_marathon') }}">Start</a></div>
+{% if not (first or groups.upcoming or groups.drafts or groups.past) %}
+{{ empty('Post your first marathon', 'Start with its name and dates. Then add the Zoom link or address, the schedule and your artwork.', url_for('marathons.new_marathon'), 'Start') }}
 {% endif %}
-{% for key, title in [('upcoming', 'Published'), ('drafts', 'Drafts'), ('past', 'Past')] %}{% if groups[key] %}
-<section class="ac-section"><h2>{{ title }}</h2><ul class="ac-lines">{% for c in groups[key] %}{{ line(c) }}{% endfor %}</ul></section>
+{% if first %}{% set id = first.marathon.id %}
+<section class="ac-section"><div class="ac-head"><h2>{{ 'On now' if first.live else 'Up next' }}</h2>
+    <div class="ac-tools"><a class="mx-btn mx-btn--accent" href="{{ url_for('marathons.edit_marathon', marathon_id=id) }}">{{ icon('edit') }}Edit</a><a class="mx-btn mx-btn--quiet" href="{{ url_for('marathons.edit_marathon', marathon_id=id, tab='schedule') }}">Schedule</a>{{ more(first, false) }}</div></div>
+  <div class="mx-bento">{{ marathon_card(first, 'wide') }}</div>{{ dialogs(first) }}</section>
+{% endif %}
+{% for key, title in [('upcoming', 'Coming up'), ('drafts', 'Drafts'), ('past', 'Past')] %}{% if groups[key] %}
+<section class="ac-section"><h2>{{ title }}</h2><div class="mx-rows">{% for c in groups[key] %}{{ line(c, steps.get(c.marathon.id)) }}{% endfor %}</div></section>
 {% endif %}{% endfor %}
 {% endblock %}

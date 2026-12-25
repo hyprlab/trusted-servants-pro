@@ -9,15 +9,17 @@
   {% if stored %}<form method="post" action="{{ desk.url(view, marathon_id=marathon.id) }}">{{ token() }}<button class="{{ desk.look.link }}" name="remove" value="1">Remove the {{ name }}</button></form>{% endif %}
 {% endmacro %}
 {% block tab %}
-<div class="{{ 'ac-two' if not desk.is_admin }}"><div class="ac-stack"><div class="ac-panel">
+<div class="{{ 'ac-cols' if not desk.is_admin }}"><div class="ac-stack"><div class="ac-panel">
   <h2>Artwork</h2><p class="ac-lead">A flyer or banner. Any shape works; a wide one fills its card best. JPG, PNG, WebP or GIF, up to 20 MB.</p>
   {{ picture('upload_artwork', marathon.artwork_filename, 'artwork', 720) }}
-  <form method="post" data-guard novalidate>{{ token() }}
-    <div class="ac-grid">{% if marathon.artwork_filename %}{{ text('artwork_alt', 'Describe the artwork', 'For people who can\'t see it: what it shows and says.', cls='ac-wide') }}{% endif %}
-      <div class="ac-field ac-wide"><span class="ac-label">Color</span><div class="ac-color"><label class="ac-check"><input type="checkbox" name="own_color" value="1"{% if values.own_color %} checked{% endif %} data-own-color> Use its own color</label><input type="color" name="accent_color" value="{{ values.accent_color or c.color }}" aria-label="Color" data-color></div><p class="ac-help">Otherwise it takes the fellowship's color.</p></div></div>
+  </div>
+  <form class="ac-form" method="post" data-guard novalidate>{{ token() }}
+    <div class="ac-panel"><h2>{{ 'Its words and color' if marathon.artwork_filename else 'Color' }}</h2><div class="ac-grid">{% if marathon.artwork_filename %}{{ text('artwork_alt', 'Describe the artwork', 'For people who can\'t see it: what it shows and says.', cls='ac-wide') }}{% endif %}
+      <div class="ac-field ac-wide"><div class="ac-color"><label class="ac-check"><input type="checkbox" name="own_color" value="1"{% if values.own_color %} checked{% endif %} data-own-color> Use its own color</label><input type="color" name="accent_color" value="{{ values.accent_color or c.color }}" aria-label="Color" data-color></div><p class="ac-help">Otherwise it takes the fellowship's color.</p></div></div></div>
     {% include "marathons/account/_save.html" %}</form></div>
+  <div class="ac-stack">{% if not desk.is_admin %}<div class="ac-panel ac-panel--card"><h2>How it looks in the list</h2><div inert data-card>{{ marathon_card(c) }}</div></div>{% endif %}
   <div class="ac-panel ac-panel--logo"><h2>Group logo</h2>
     <p class="ac-lead">Shown on {{ marathon.account.group_name }}'s page and on every marathon it hosts. A marathon without artwork has it at the top. A square one fits best.</p>
     {{ picture('upload_logo', marathon.account.logo_filename, 'logo', 400) }}</div></div>
-  {% if not desk.is_admin %}<div class="ac-aside"><h2>How it looks in the list</h2><div inert data-card>{{ marathon_card(c) }}</div></div>{% endif %}</div>
+</div>
 {% endblock %}

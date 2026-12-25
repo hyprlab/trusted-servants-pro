@@ -17,13 +17,13 @@ from .desk import Desk, attach
 from .vocab import FORMATS, MEETING_KINDS, OCCASIONS
 
 TABS = [
-    ("details", "Details"),
-    ("where", "Where"),
-    ("schedule", "Schedule"),
-    ("artwork", "Artwork"),
-    ("publish", "Publish"),
+    ("details", "Details", "Name, dates and contact"),
+    ("where", "Where", "Zoom link or address"),
+    ("schedule", "Schedule", "Every meeting and speaker"),
+    ("artwork", "Artwork", "Flyer, color and logo"),
+    ("publish", "Publish", "Its link and its state"),
 ]
-TAB_KEYS = [key for key, _label in TABS]
+TAB_KEYS = [key for key, *_rest in TABS]
 
 
 class AccountDesk(Desk):
@@ -77,6 +77,12 @@ def _choices(desk, current_zone):
 # ———— Starting ————
 
 
+def _tabs(marathon=None):
+    """The tabs as the editor lists them, with what is done."""
+    done = dict(drafting.parts(marathon), publish=marathon.status != "draft") if marathon else {}
+    return [{"key": k, "label": label, "about": about, "done": done.get(k)} for k, label, about in TABS]
+
+
 def new_marathon(desk):
     problems, values = {}, desk.start_values()
     zone = values["timezone"]
@@ -88,7 +94,8 @@ def new_marathon(desk):
         except drafting.Problems as e:
             problems, values = e.fields, request.form
     status = 400 if problems else 200
-    return desk.render("new", desk=desk, values=values, problems=problems, **_choices(desk, zone)), status
+    more = {"tabs": _tabs(), "values": values, "problems": problems, **_choices(desk, zone)}
+    return desk.render("new", desk=desk, **more), status
 
 
 # ———— The tabs ————
@@ -124,14 +131,7 @@ def _editor(desk, marathon, tab, problems=None, values=None):
         marathon=marathon,
         c=card(marathon, marathon.timezone, {marathon.id: len(marathon.meetings)}),
         tab=tab,
-        tabs=[
-            (
-                key,
-                label,
-                all(i["done"] for i in checks if i["tab"] == key and (i["needed"] or key != "details")),
-            )
-            for key, label in TABS
-        ],
+        tabs=_tabs(marathon),
         next_tab=(TAB_KEYS + [""])[TAB_KEYS.index(tab) + 1],
         checks=checks,
         can_publish=drafting.can_publish(marathon),
