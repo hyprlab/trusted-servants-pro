@@ -23,7 +23,6 @@ html[data-theme="dark"] {
 }
 .mx-body :is(.mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-card-title, .mx-groups > h2, .mx-more > h2, .mx-textsec > h2, .mx-faq summary, .mx-nowcard strong) { font-family: var(--mx-head-font); font-weight: 400; letter-spacing: -.02em; }
 .mx-btn--accent, .mx-btn--brand { background: #a42b4b; color: #fff4ec; }
-.mx-btn--accent:hover { box-shadow: 0 0 0 4px color-mix(in srgb, var(--glow) 80%, transparent); }
 .mx-nav a:hover, .mx-nav a[aria-current] { background: none; box-shadow: inset 0 -3px 0 currentcolor; border-radius: 0; }
 
 /* ———— Hero ———— */

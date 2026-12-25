@@ -27,7 +27,6 @@ html[data-theme="dark"] {
 .mx-btn { position: relative; }
 .mx-btn::after { content: ""; position: absolute; inset: 4px; border: var(--stitch); border-radius: 2px; pointer-events: none; }
 .mx-btn--accent { background: var(--rust); color: #fff6f0; }
-.mx-btn--accent:hover { box-shadow: 0 5px 0 color-mix(in oklab, var(--rust) 62%, #000); }
 .mx-header .mx-btn--accent { background: var(--mx-accent); color: var(--mx-on-accent); }
 
 /* ———— Hero ———— */

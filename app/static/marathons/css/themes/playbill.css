@@ -18,7 +18,6 @@ html[data-theme="dark"] {
 }
 .mx-body :is(h1, .mx-hero-title, .mx-title, .mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-card-title, .mx-groups > h2, .mx-more > h2) { font-family: var(--mx-head-font); font-weight: 400; text-transform: uppercase; letter-spacing: -.035em; }
 .mx-btn { min-height: 48px; font-weight: 750; }
-.mx-btn:hover { transform: none; box-shadow: inset 0 0 0 3px currentcolor; }
 .mx-nav a, .mx-logo { font-weight: 750; }
 .mx-nav a:hover, .mx-nav a[aria-current] { background: var(--mx-head-ink, currentcolor); color: var(--mx-head-bg, var(--mx-top)); }
 
@@ -35,7 +34,7 @@ html[data-theme="dark"] {
 .mx-bill-foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 620px); align-items: end; gap: 24px 50px; margin-top: 34px; }
 .mx-bill-foot .mx-lead { max-width: 34ch; margin: 0; font-weight: 550; }
 .mx-hero--bill .mx-search { margin: 0; padding: 0 0 0 20px; }
-.mx-hero--bill .mx-search .mx-btn { align-self: stretch; padding-inline: 28px; background: var(--mx-ink); color: var(--mx-bg); }
+.mx-hero--bill .mx-search .mx-btn { --mx-btn-hover: brightness(1.6); align-self: stretch; padding-inline: 28px; background: var(--mx-ink); color: var(--mx-bg); }
 .mx-hero--bill .mx-search input { min-height: 64px; }
 .mx-bill-blocks { position: relative; z-index: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .mx-bill-blocks a { position: relative; display: grid; align-items: end; height: clamp(84px, 13svh, 132px); padding: 12px 14px; container-type: inline-size; background: var(--c); color: var(--ci); text-decoration: none; transition: transform .35s var(--mx-ease); }

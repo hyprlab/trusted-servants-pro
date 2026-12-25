@@ -8,7 +8,7 @@
 .mx-month-names { display: grid; grid-template-columns: repeat(7, 1fr); padding: 10px 0; color: var(--mx-soft); font-size: .88rem; font-weight: 650; text-align: center; }
 .mx-week { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 38px repeat(var(--lanes), 28px) minmax(24px, 1fr); row-gap: 3px; min-height: 118px; border-top: 1px solid var(--mx-line); }
 @media (min-width: 1400px) { .mx-week { min-height: 148px; } .mx-guide { --name: 290px; } }
-.mx-day { position: relative; grid-row: 1 / -1; padding: 6px 8px; color: var(--mx-ink); text-decoration: none; transition: background .2s; }
+.mx-day { position: relative; grid-row: 1 / -1; padding: 6px 8px; color: var(--mx-ink); text-decoration: none; transition: background var(--mx-hover); }
 .mx-day + .mx-day { border-left: 1px solid var(--mx-line); }
 .mx-day:hover { background: color-mix(in srgb, var(--mx-brand) 6%, transparent); }
 .mx-day b { display: inline-grid; place-items: center; min-width: 28px; height: 28px; font-weight: 650; font-size: .98rem; }
@@ -17,7 +17,7 @@
 .mx-day.is-today b { padding-inline: 6px; border-radius: var(--mx-r-btn); background: var(--mx-brand); color: var(--mx-on-brand); }
 .mx-day small { position: absolute; left: 10px; bottom: 5px; color: var(--mx-link); font-size: .82rem; font-weight: 650; }
 .mx-dots { display: none; }
-.mx-ribbon { z-index: 1; display: flex; align-items: center; gap: 7px; min-width: 0; height: 27px; padding: 0 9px; overflow: hidden; background: var(--c); color: var(--ci); font-size: .88rem; font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap; transition: filter .2s; }
+.mx-ribbon { z-index: 1; display: flex; align-items: center; gap: 7px; min-width: 0; height: 27px; padding: 0 9px; overflow: hidden; background: var(--c); color: var(--ci); font-size: .88rem; font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap; transition: filter var(--mx-hover); }
 .mx-ribbon.is-start { margin-left: 5px; border-radius: var(--mx-r-tag) 0 0 var(--mx-r-tag); }
 .mx-ribbon.is-end { margin-right: 5px; border-radius: 0 var(--mx-r-tag) var(--mx-r-tag) 0; }
 .mx-ribbon.is-start.is-end { border-radius: var(--mx-r-s); }
@@ -44,7 +44,7 @@
 .mx-line-name .mx-badge--live { margin-top: 3px; background: #fde3e8; }
 .mx-line-track { position: relative; min-height: calc(76px + (var(--lanes) - 1) * 62px); background: repeating-linear-gradient(90deg, var(--mx-line) 0 1px, transparent 1px calc(100% / 24)); }
 .mx-guide--week .mx-line-track { background: repeating-linear-gradient(90deg, var(--mx-line) 0 1px, transparent 1px calc(100% / 7)); }
-.mx-slot { position: absolute; top: calc(8px + var(--lane, 0) * 62px); display: grid; align-content: center; height: 58px; padding: 4px 10px; overflow: hidden; border-radius: var(--mx-r-s); border-right: 3px solid var(--mx-surface); background: color-mix(in oklab, var(--c) 17%, var(--mx-surface)); color: var(--mx-ink); font-size: .88rem; line-height: 1.22; text-decoration: none; transition: background .2s; }
+.mx-slot { position: absolute; top: calc(8px + var(--lane, 0) * 62px); display: grid; align-content: center; height: 58px; padding: 4px 10px; overflow: hidden; border-radius: var(--mx-r-s); border-right: 3px solid var(--mx-surface); background: color-mix(in oklab, var(--c) 17%, var(--mx-surface)); color: var(--mx-ink); font-size: .88rem; line-height: 1.22; text-decoration: none; transition: background var(--mx-hover); }
 .mx-slot b { font-size: .8rem; font-weight: 650; color: var(--mx-soft); white-space: nowrap; }
 .mx-slot span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: 600; }
 .mx-slot:hover { background: color-mix(in oklab, var(--c) 32%, var(--mx-surface)); }

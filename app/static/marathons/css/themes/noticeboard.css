@@ -31,7 +31,6 @@ html[data-theme="dark"] {
 .mx-body { background-image: linear-gradient(color-mix(in srgb, var(--mx-bg) 48%, transparent) 0 0), var(--block); }
 .mx-body :is(.mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-card-title, .mx-groups > h2, .mx-more > h2, .mx-textsec > h2, .mx-type b, .mx-hero-title, .mx-top h1, .mx-event h1) { font-family: var(--mx-head-font); font-weight: 400; text-transform: uppercase; letter-spacing: -.008em; }
 .mx-btn { font-weight: 700; }
-.mx-btn:hover { transform: rotate(-1.5deg); }
 .mx-nav a:hover, .mx-nav a[aria-current] { background: none; text-decoration: underline; text-decoration-thickness: 4px; text-decoration-color: var(--mx-accent); text-underline-offset: 6px; }
 
 /* ———— Hero ———— */

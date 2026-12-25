@@ -46,7 +46,7 @@
   <section class="mx-live" aria-label="Now and next">
     {% if now_meeting %}<div class="mx-live-now"><p><span class="mx-badge mx-badge--live"><i></i>On now</span> until {{ clock(now_meeting.ends_at) }}</p>
       <h2><a href="#m{{ now_meeting.id }}">{{ now_meeting.title or 'Meeting' }}</a></h2>{% if now_meeting.speaker %}<p>{{ now_meeting.speaker }}</p>{% endif %}
-      {% set url = now_meeting.zoom_url or m.zoom_url %}{% if m.is_online and url %}<a class="mx-btn mx-btn--accent" href="{{ url|safe_url }}" target="_blank" rel="noopener">{{ icon('video') }}Join now</a>{% endif %}</div>{% endif %}
+      {% if now_meeting.join_url %}<a class="mx-btn mx-btn--accent" href="{{ now_meeting.join_url|safe_url }}" target="_blank" rel="noopener">{{ icon('video') }}Join now</a>{% endif %}</div>{% endif %}
     {% if next_meeting %}<div class="mx-live-next"><p>{{ 'Up next' if now_meeting or c.live else 'First meeting' if next_meeting.id == m.meetings[0].id else 'Next meeting' }}</p>
       <h2><a href="#m{{ next_meeting.id }}">{{ next_meeting.title or 'Meeting' }}</a></h2><p><time datetime="{{ next_meeting.starts_at.isoformat() }}Z" data-mx-until>{{ clock(next_meeting.starts_at) }}</time>{% if next_meeting.speaker %}, {{ next_meeting.speaker }}{% endif %}</p></div>{% endif %}
   </section>
@@ -90,8 +90,8 @@
           {% for part in d.parts %}
           <section class="mx-part"><h3>{{ icon(part.icon) }}{{ part.label }}</h3>
             <ol>
-              {% for r in part.rows %}{% set mt = r.meeting %}{% set kind = mt.kind if mt.title and mt.title|lower != mt.kind|default('', true)|lower else '' %}
-              <li class="mx-mt is-{{ r.state }}" id="m{{ r.id }}" data-kind="{{ mt.kind }}" data-find="{{ [r.time, mt.title, mt.kind, mt.speaker or '', mt.host or '', mt.language or '', mt.room or '', mt.notes or '']|join(' ')|lower }}">
+              {% for r in part.rows %}{% set mt = r.meeting %}{% set kind = mt.kind if mt.title and mt.title|lower != mt.kind|default('', true)|lower else '' %}{% set join = mt.join_url if r.state == 'now' and not c.canceled else none %}
+              <li class="mx-mt is-{{ r.state }}{{ ' has-join' if join }}" id="m{{ r.id }}" data-kind="{{ mt.kind }}" data-find="{{ [r.time, mt.title, mt.kind, mt.speaker or '', mt.host or '', mt.language or '', mt.room or '', mt.notes or '']|join(' ')|lower }}">
                 <time datetime="{{ mt.starts_at.isoformat() }}Z">{{ r.time }}</time>
                 <div class="mx-mt-main">
                   <h4>{{ mt.title or mt.kind or 'Meeting' }}{% if r.state == 'now' %} <span class="mx-badge mx-badge--live"><i></i>On now</span>{% endif %}</h4>
@@ -104,9 +104,10 @@
                     {%- if r.duration != usual.duration %}<span>{{ r.duration }}</span>{% endif -%}
                   </p>
                   {% if mt.notes %}<p>{{ mt.notes }}</p>{% endif %}
-                  {% if mt.zoom_url or mt.zoom_id %}<p>Own Zoom room{% if mt.zoom_url %}: <a href="{{ mt.zoom_url|safe_url }}" target="_blank" rel="noopener">join</a>{% endif %}{% if mt.zoom_id %}, ID {{ mt.zoom_id }}{% endif %}{% if mt.zoom_passcode %}, passcode {{ mt.zoom_passcode }}{% endif %}</p>{% endif %}
+                  {% if mt.zoom_url or mt.zoom_id %}<p>Own Zoom room{% if mt.zoom_url and not join %}: <a href="{{ mt.zoom_url|safe_url }}" target="_blank" rel="noopener">join</a>{% endif %}{% if mt.zoom_id %}, ID {{ mt.zoom_id }}{% endif %}{% if mt.zoom_passcode %}, passcode {{ mt.zoom_passcode }}{% endif %}</p>{% endif %}
                 </div>
-                <span class="mx-mt-side">{{ kind }}</span>
+                {% if join %}<a class="mx-btn mx-btn--accent mx-mt-join" href="{{ join|safe_url }}" target="_blank" rel="noopener" aria-label="Join {{ mt.title or mt.kind or 'the meeting' }} on Zoom">{{ icon('video') }}Join</a>
+                {% else %}<span class="mx-mt-side">{{ kind }}</span>{% endif %}
                 <details class="mx-menu mx-mt-more"><summary class="mx-icon-btn" aria-label="More for {{ r.time }}">{{ icon('more-horizontal') }}</summary>
                   <div>{{ copy(link ~ '#m' ~ r.id, 'Copy link', '') }}<a href="{{ url_for('marathons.marathon_ics', slug=m.slug, meeting=r.id) }}">{{ icon('calendar') }}Add to calendar</a></div></details>
               </li>

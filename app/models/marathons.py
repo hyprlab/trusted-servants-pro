@@ -182,6 +182,14 @@ class MarathonMeeting(db.Model):
 
     marathon = db.relationship("Marathon", back_populates="meetings")
 
+    @property
+    def join_url(self):
+        """The Zoom link to this meeting: its own room's, else the marathon's.
+        None when it has a room of its own that's known by its ID alone."""
+        if not self.marathon.is_online:
+            return None
+        return self.zoom_url or (None if self.zoom_id else self.marathon.zoom_url)
+
 
 def load_settings(raw):
     """``SiteSetting.marathon_settings_json`` as a dict, {} when unreadable."""

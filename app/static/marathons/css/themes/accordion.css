@@ -22,9 +22,9 @@ html[data-theme="dark"] {
 }
 .mx-body :is(h1, .mx-hero-title, .mx-title, .mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-card-title, .mx-groups > h2, .mx-more > h2, .mx-textsec > h2, .mx-type b, .mx-row-date b, .mx-nowcard strong, .mx-faq summary) { font-family: var(--mx-head-font); font-weight: 900; letter-spacing: -.02em; text-transform: uppercase; }
 .mx-btn { font-weight: 700; }
-.mx-btn--accent, .mx-btn--brand { background: #07210f; color: #fff6fb; }
-.mx-btn--accent:hover, .mx-btn--brand:hover { transform: none; box-shadow: inset 0 0 0 3px var(--mx-accent); }
-html[data-theme="dark"] main :not(.mx-cta) > .mx-btn--accent { background: var(--mx-accent); color: var(--mx-on-accent); }
+/* Too dark to get darker: these get lighter under the mouse. */
+.mx-btn--accent, .mx-btn--brand { --mx-btn-hover: brightness(1.6); background: #07210f; color: #fff6fb; }
+html[data-theme="dark"] main :not(.mx-cta) > .mx-btn--accent { --mx-btn-hover: brightness(.9); background: var(--mx-accent); color: var(--mx-on-accent); }
 .mx-nav a:hover, .mx-nav a[aria-current] { background: none; box-shadow: inset 0 -4px 0 currentcolor; }
 
 /* ———— Hero: the heading and nothing else ———— */
@@ -67,7 +67,7 @@ html[data-theme="dark"] main :not(.mx-cta) > .mx-btn--accent { background: var(-
 .fe-pp-section:has(.mx-hero) + .fe-pp-section .mx-livesec { border-top: 0; }
 .mx-livesec { background-color: var(--mx-accent); color: var(--mx-on-accent); padding-bottom: 0; border-block: var(--rule); --mx-soft: color-mix(in oklab, var(--mx-on-accent) 78%, var(--mx-accent)); --mx-live: #a30f34; }
 .mx-nowline { display: block; margin-inline: calc(var(--mx-edge) * -1); padding: 0; overflow: visible; }
-.mx-nowcard { grid-template-columns: 150px minmax(0, 1fr); padding: 13px var(--mx-edge); border-top: var(--rule); background: none; box-shadow: none; color: inherit; transition: background .2s, padding var(--slow); }
+.mx-nowcard { grid-template-columns: 150px minmax(0, 1fr); padding: 13px var(--mx-edge); border-top: var(--rule); background: none; box-shadow: none; color: inherit; transition: background var(--mx-hover), padding var(--slow); }
 .mx-nowcard > b { height: 44px; justify-self: start; }
 .mx-nowcard > span { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) 210px; align-items: center; gap: 2px 28px; }
 .mx-nowcard > span > strong { order: -1; }
@@ -128,7 +128,7 @@ html[data-theme="dark"] main :not(.mx-cta) > .mx-btn--accent { background: var(-
 .mx-stepsec.mx-stepsec:has(> .mx-sec-head) { display: block; }
 .mx-stepsec > .mx-sec-head { margin-bottom: clamp(18px, 2vw, 38px); }
 .mx-steps { display: flex; flex-wrap: wrap; gap: 0; margin-inline: calc(var(--mx-edge) * -1); border-top: 3px solid currentcolor; }
-.mx-steps li { flex: 1 1 280px; min-width: 0; padding: 22px clamp(20px, 2.4vw, 46px) 40px; transition: flex-grow var(--slow), background .3s; }
+.mx-steps li { flex: 1 1 280px; min-width: 0; padding: 22px clamp(20px, 2.4vw, 46px) 40px; transition: flex-grow var(--slow), background var(--mx-hover); }
 .mx-steps li + li { box-shadow: -3px 0 0 currentcolor; }
 .mx-steps li:hover { flex-grow: 1.9; background: var(--mx-accent); color: var(--mx-on-accent); }
 .mx-steps li::before { color: inherit; font: 900 clamp(9rem, 17vw, 22rem)/.8 var(--mx-head-font); font-stretch: 50%; letter-spacing: -.06em; transition: font-stretch var(--slow); }

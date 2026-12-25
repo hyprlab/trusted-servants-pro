@@ -32,7 +32,7 @@
 .mx-line-sign.is-on { opacity: 1; }
 .mx-hero-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 .mx-hero-types { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-.mx-hero-types a { padding: 7px 13px; border-radius: var(--mx-r-tag); background: color-mix(in srgb, currentcolor 15%, transparent); color: inherit; font-weight: 600; font-size: .96rem; text-decoration: none; transition: background .2s; }
+.mx-hero-types a { padding: 7px 13px; border-radius: var(--mx-r-tag); background: color-mix(in srgb, currentcolor 15%, transparent); color: inherit; font-weight: 600; font-size: .96rem; text-decoration: none; transition: background var(--mx-hover); }
 .mx-hero-types a:hover { background: color-mix(in srgb, currentcolor 28%, transparent); }
 @media (max-width: 640px) {
   .mx-hero-in { width: calc(100% - 32px); }
@@ -44,7 +44,7 @@
 @media (min-width: 1000px) {
   .mx-nowline { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(30%, 1fr)); padding-bottom: 4px; overflow: visible; }
 }
-.mx-nowcard { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 16px; padding: 18px 20px; border-radius: var(--mx-r); background: var(--mx-surface); box-shadow: var(--mx-lift); color: var(--mx-ink); scroll-snap-align: start; text-decoration: none; transition: transform .4s var(--mx-ease); }
+.mx-nowcard { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 16px; padding: 18px 20px; border-radius: var(--mx-r); background: var(--mx-surface); box-shadow: var(--mx-lift); color: var(--mx-ink); scroll-snap-align: start; text-decoration: none; transition: transform .4s var(--mx-ease), background var(--mx-hover), color var(--mx-hover), box-shadow .4s var(--mx-ease); }
 .mx-nowcard:hover { transform: translateY(-3px); }
 .mx-nowcard > b { display: grid; place-items: center; min-width: 58px; height: 58px; padding: 0 10px; border-radius: var(--mx-r-s); background: var(--c); color: var(--ci); font: 800 1rem/1 var(--mx-body-font); }
 .mx-nowcard strong { display: block; font: 700 1.12rem/1.22 var(--mx-body-font); }

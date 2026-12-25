@@ -31,8 +31,7 @@ html[data-theme="dark"] {
   --mx-link: color-mix(in oklab, var(--mx-accent) 78%, #fff);
 }
 .mx-body :is(.mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-card-title, .mx-groups > h2, .mx-more > h2, .mx-textsec > h2, .mx-type b, .mx-row-date b, .mx-nowcard strong) { font-family: var(--mx-head-font); font-weight: 400; letter-spacing: -.005em; }
-.mx-btn { border-radius: var(--soft-btn); transition: transform .3s var(--mx-ease), border-radius .5s var(--mx-ease), box-shadow .3s; }
-.mx-btn:hover { border-radius: 22px 14px 20px 15px / 14px 21px 15px 20px; }
+.mx-btn { border-radius: var(--soft-btn); }
 .mx-sec-head h2 { font-size: clamp(2.1rem, 3.5vw, 4.2rem); line-height: 1; }
 
 /* ———— Hero ———— */
