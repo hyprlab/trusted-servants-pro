@@ -100,7 +100,7 @@ html { visibility: visible; scroll-behavior: smooth; scroll-padding-top: calc(va
 .mx-btn--accent { background: var(--mx-accent); color: var(--mx-on-accent); }
 .mx-btn--brand { background: var(--mx-brand); color: var(--mx-on-brand); }
 .mx-btn--glass { background: color-mix(in srgb, currentcolor 17%, transparent); color: inherit; }
-.mx-btn--glass:hover { background: color-mix(in srgb, #000 20%, transparent); filter: none; }
+.mx-btn--glass:hover { background: color-mix(in srgb, #000 10%, color-mix(in srgb, currentcolor 17%, transparent)); filter: none; }
 .mx-btn--solid { background: var(--ci, #fff); color: color-mix(in oklab, var(--c, var(--mx-brand)) 90%, #000); }
 .mx-btn--quiet { background: var(--mx-sunk); color: var(--mx-ink); }
 .mx-icon-btn {
