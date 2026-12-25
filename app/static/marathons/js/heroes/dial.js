@@ -37,7 +37,7 @@ function oneStop(links) {
 }
 
 function hours(svg, says) {
-  const marks = [...svg.querySelectorAll("rect")].map((el, i) => ({ el, fringes: fringes(el), at: (i + .5) / 24 * TURN, size: 1, tint: el.matches(".is-on") ? 1 : .4 }));
+  const marks = [...svg.querySelectorAll("rect")].map((el, i) => ({ el, fringes: fringes(el), at: (i + .5) / 24 * TURN, size: 1, tint: el.matches(".is-on") ? .5 : .25 }));
   const links = marks.map(m => m.el.parentNode), whole = says?.innerHTML;
   function say(e) {
     const hour = links.indexOf(e?.target.closest("a"));
