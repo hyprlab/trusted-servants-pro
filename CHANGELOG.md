@@ -28,7 +28,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 ### Fixed
 
 - Thumbnails are written under a passing name and moved into place (`_save_thumb` in `app/thumbnails.py`). A second request could be sent a half-written file, which browsers then kept for a month.
-- Global styles' section padding applies on tablets and phones again (`resolve` in `app/builder/styles.py`). Its defaults, and styles saved from them, used Hyprweb's breakpoint ids, which wrote no media query. Sections with no padding of their own go from 96px to 72px on tablets and 56px on phones, top and bottom, and from 32px to 20px at the sides on phones.
+- Global styles' tablet and phone values apply again (`resolve` in `app/builder/styles.py`). Its defaults, and styles saved from them, used Hyprweb's breakpoint ids, which wrote no media query. Where nothing else is set, section padding goes from 96px to 72px on tablets and 56px on phones, and on phones the sides from 32px to 20px, the gap between columns from 32px to 24px, and Icon Box and Image Box titles from 28px to 23px. The `hw-h1` to `hw-h4` and `hw-text-lead` sizes follow too.
 
 ## [5.3.1] — 2026-12-23
 

@@ -558,13 +558,9 @@ DEFAULTS = _convert(OLD_DEFAULTS)
 def resolve(raw) -> dict:
     """Settings as stored (or sent by the builder), upgraded and over the
     defaults."""
-    out = merge(DEFAULTS, upgrade(raw if isinstance(raw, dict) else {}))
     # Hyprweb's breakpoint ids, in the defaults and in styles saved from them,
-    # write no media query: a section kept its desktop padding on every device.
-    containers = out.get("containers")
-    if isinstance(containers, dict) and "sections" in containers:
-        out["containers"] = {**containers, "sections": normalize(containers["sections"])}
-    return out
+    # write no media query, so they are read as TS Pro's.
+    return normalize(merge(DEFAULTS, upgrade(raw if isinstance(raw, dict) else {})))
 
 
 def get() -> dict:

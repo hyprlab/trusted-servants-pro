@@ -29,7 +29,7 @@ Changes:
 Fixes:
 
 - a new picture sometimes showing as broken to the first visitors
-- page builder sections keeping their desktop padding on tablets and phones
+- page builder sections, titles and column gaps keeping their desktop sizes on tablets and phones
 
 ## 5.3.1 — 2026-12-23 (latest)
 
