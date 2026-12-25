@@ -93,12 +93,12 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 1. Turn on **Marathon website**. TS Pro adds a homepage, the Post a marathon and About pages, and a list of fellowship types. The site stays off the air, and only admins see it, until you turn it on from its Overview.
 2. Under **Design & branding**, pick a theme and set the name, logo, colors and fonts. A theme changes the layout as well as the colors, and keeps your changes when you switch away and back. The site's usual time zone is under **Menu & footer**.
 3. Under **Fellowship types**, keep the types you want to offer, add your own and drag them into order. The public site shows a type once a published marathon has it.
-4. Set up email under **Settings → Domain / Email** so that fellowships hear when they are approved and can reset a password.
+4. Set up email under **Settings → Domain / Email** so that fellowships get the link to choose a password when they are approved, and can reset it later.
 5. Turn the site on from **Overview**.
 
 **Fellowship accounts**
 
-- A fellowship signs up on the **Post a marathon** page (`/post-a-marathon`) and waits for an admin. The form is the **Sign-up form** element of the page builder, so you can move it to another page: every sign-up link follows it. Accounts to review show as a badge in the sidebar, in notifications and by email. Approve or decline them under **Accounts**.
+- A fellowship signs up on the **Post a marathon** page (`/post-a-marathon`) and waits for an admin. The form is the **Sign-up form** element of the page builder, so you can move it to another page: every sign-up link follows it. Accounts to review show as a badge in the sidebar, in notifications and by email. Approve or decline them under **Accounts**. The form asks for no password: approving an account emails the fellowship a link to choose one, which works once, for seven days. If email isn't set up or the message can't be sent, the link shows on the account's page for you to pass on.
 - On the form a fellowship checks how it meets: online, in person or both. In person asks for a country, a city and, where the country uses them, a postal code, which goes by its local name and format (ZIP code, Postcode, Eircode, PIN code). A fellowship that is online only may say where it's based, so people nearby find it: its page then says "Based in", and its marathons still say online. It can change these on its **Group profile**, and a new marathon starts with them.
 - An approved fellowship signs in at `/account/sign-in` and posts without further review. An admin can still hide or delete any marathon, put an account on hold, make a one-use password link, or work in an account on the fellowship's behalf.
 - These accounts are separate from TS Pro users. They have no role and can't open TS Pro admin. Passwords need at least 10 characters, and sign-in is limited to 8 tries for an account and 20 for an address in 15 minutes.

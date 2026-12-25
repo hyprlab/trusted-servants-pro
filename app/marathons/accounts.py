@@ -20,6 +20,7 @@ from . import times
 SESSION_KEY = "mx_account"
 MIN_PASSWORD = 10
 RESET_HOURS = 2
+INVITE_HOURS = 24 * 7  # the link a new account chooses its first password with
 # How many tries each address gets, by what is being tried (LoginFailure.kind).
 WINDOW = timedelta(minutes=15)
 LIMITS = {"mx_user": 8, "mx_ip": 20, "mx_reset": 5, "mx_join": 5}

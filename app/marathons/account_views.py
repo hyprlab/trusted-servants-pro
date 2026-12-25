@@ -90,7 +90,8 @@ def forgot_password():
         accounts.count_try(mx_reset=ip)
         accounts.count_try(mx_reset=email)
         account = accounts.by_email(email)
-        if account is not None:
+        # One that has never had a password gets its first link on approval.
+        if account is not None and (account.password_hash or account.is_approved):
             mail.reset(site, account, accounts.new_reset_token(account))
     return page("forgot", sent=True, can_mail=site.mail_ready())
 

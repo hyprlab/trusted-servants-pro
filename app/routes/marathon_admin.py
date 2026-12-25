@@ -180,6 +180,18 @@ def _to_account(account, **more):
     return redirect(url_for("main.marathon_account_view", account_id=account.id, **more))
 
 
+def _tell(account, first_answer):
+    """Email a group what became of its account: ``(sent, token)``. The
+    token is for the link an approved one chooses its first password with."""
+    s, token = _get_site_setting(), ""
+    if account.is_approved and account.reach and not account.password_hash:
+        token = fellowship_accounts.new_reset_token(account, hours=fellowship_accounts.INVITE_HOURS)
+        return mail.approved(s, account, token), token
+    if first_answer and account.status in ("approved", "declined"):
+        return getattr(mail, account.status)(s, account), token
+    return False, token
+
+
 @bp.route("/marathons/accounts/<int:account_id>/status", methods=["POST"])
 @admin_required
 def marathon_account_status(account_id):
@@ -190,12 +202,13 @@ def marathon_account_status(account_id):
     account.status, account.reviewed_at = status, times.utcnow()
     account.status_note = request.form.get("note", "").strip()[:1200] or None
     db.session.commit()
-    sent = False
-    if first_answer and status in ("approved", "declined"):
-        sent = getattr(mail, status)(_get_site_setting(), account)
+    sent, token = _tell(account, first_answer)
     said = {"approved": "can post marathons", "declined": "is declined", "suspended": "is on hold"}
     news = f". An email went to {account.email}" if sent else ""
     flash(f"{account.group_name} {said.get(status, 'is waiting again')}{news}", "success")
+    if token and not sent:
+        flash("No email went out. Copy the link below and send it to the group", "warning")
+        return _to_account(account, link=token)
     if first_answer and pending_accounts():
         return redirect(url_for("main.marathon_accounts", show="pending"))
     return _to_account(account)
@@ -231,7 +244,7 @@ def marathon_account_add():
 
 def _password_link(s, account):
     """Send a link that sets the password, or show it to pass on."""
-    token = fellowship_accounts.new_reset_token(account, hours=24 * 7)
+    token = fellowship_accounts.new_reset_token(account, hours=fellowship_accounts.INVITE_HOURS)
     if mail.invited(s, account, token):
         flash(f"A link to choose a password went to {account.email}", "success")
         return _to_account(account)

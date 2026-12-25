@@ -45,7 +45,10 @@ _POST_STEPS = [
         "title": "Create an account",
         "text": "<p>One account per group. Tell us who you are and how to reach you.</p>",
     },
-    {"title": "Get approved once", "text": "<p>We look at each new account before it can post.</p>"},
+    {
+        "title": "Get approved once",
+        "text": "<p>We look at each new account, then send you a link to choose a password.</p>",
+    },
     {
         "title": "Post and update",
         "text": "<p>Add your marathon, its schedule and artwork. Change it any time.</p>",

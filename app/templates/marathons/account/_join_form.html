@@ -15,8 +15,7 @@
     <div><{{ part }}>You</{{ part }}>
       {{ text('contact_name', 'Your name', 'Only we see this. First name and last initial is fine.') }}
       {{ text('phone', 'Phone', 'Only we see this. Not required.', 'tel') }}
-      {{ text('email', 'Email', 'You sign in with this.', 'email', attrs='autocomplete="username"') }}
-      {{ text('password', 'Password', 'At least 10 characters.', 'password', attrs='autocomplete="new-password"') }}
+      {{ text('email', 'Email', 'You sign in with this. Once your account is approved, we send a link here to choose your password.', 'email', attrs='autocomplete="email"') }}
       {{ area('signup_note', 'Anything that helps us recognize your group', rows=3) }}</div>
   </div>
   <div class="ac-trap" aria-hidden="true"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></div>

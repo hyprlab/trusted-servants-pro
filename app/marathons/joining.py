@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Signing up for a fellowship account. The form is an element of the page
 builder (``mx_join``), so it is sent to the page that holds it; without such a
-page it has one of its own at /account/join."""
+page it has one of its own at /account/join. It asks for no password: the
+group chooses one through a link it gets once an admin approves it."""
 
 from flask import abort, g, make_response, redirect, request, url_for
 
@@ -41,9 +42,6 @@ def _problems(site, form, email):
     values, problems = profile_values(form)
     if not accounts.valid_email(email):
         problems["email"] = "That email address doesn't look right."
-    weak = accounts.password_problem(form.get("password"), email)
-    if weak:
-        problems["password"] = weak
     if site.turnstile_enabled and not problems:
         from ..auth import _verify_turnstile
 
@@ -72,7 +70,6 @@ def _take(site):
     if accounts.by_email(email) is None:
         account = MarathonAccount(email=email, status="pending", **values)
         account.slug = accounts.unique_slug(MarathonAccount, account.group_name)
-        accounts.set_password(account, form["password"])
         db.session.add(account)
         db.session.commit()
         mail.new_account(site, account)

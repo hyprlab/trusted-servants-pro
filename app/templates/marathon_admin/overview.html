@@ -22,6 +22,6 @@
     <section class="card" data-no-collapse><div class="card-head"><h2>Invite fellowships</h2></div>
       {% if mx.signup_open %}<p>Groups ask for an account here. You approve each one, and after that they post on their own.</p><div class="mxa-link"><code>{{ join_url }}</code><button type="button" class="btn btn-sm" data-copy-text="{{ join_url }}">{{ icon('copy') }} Copy</button></div>
       {% else %}<p class="muted">Sign-up is closed. Open it under <a href="{{ url_for('main.marathon_menu') }}#sign-up">Menu &amp; footer</a>.</p>{% endif %}
-      {% if not mail_ready %}<p class="muted small">Email isn't set up, so nobody is told by mail about new or approved accounts. New ones show here and in the sidebar.</p>{% endif %}</section>
+      {% if not mail_ready %}<p class="muted small">Email isn't set up, so nobody is told by mail about new or approved accounts. New ones show here and in the sidebar, and approving one gives you a link to send so the group can choose its password.</p>{% endif %}</section>
   </div></div>
 {% endblock %}

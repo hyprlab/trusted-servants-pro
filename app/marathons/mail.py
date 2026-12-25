@@ -51,7 +51,19 @@ def new_account(site, account):
     )
 
 
-def approved(site, account):
+def approved(site, account, token=""):
+    """With a ``token`` for an account that has yet to choose its password."""
+    if token:
+        return _send(
+            site,
+            account.reach,
+            "Your account is approved",
+            f"{account.group_name} can now post marathons. Choose a password to start. After that you sign in "
+            f"with {account.reach}, and nothing you post needs our approval.",
+            link=_public_url_for("marathons.reset_password", token=token),
+            label="Choose a password",
+            note="The link works once, for seven days.",
+        )
     return _send(
         site,
         account.reach,
