@@ -10,17 +10,6 @@ const RINGS = [[1.36, 60, .5, 16], [1.72, 48, -.36, 34], [2.16, 120, .26, 12], [
 const apart = (a, b) => Math.abs(((a - b) % TURN + TURN * 1.5) % TURN - Math.PI);
 const hourName = h => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;
 
-/** A red and a cyan copy of a mark behind it, for the split of its colors
-    under the mouse. */
-function fringes(el) {
-  return ["red", "cyan"].map(name => {
-    const copy = el.cloneNode();
-    copy.setAttribute("class", `mx-fringe mx-fringe--${name}`);
-    el.before(copy);
-    return copy;
-  });
-}
-
 /** One stop for the Tab key; the arrow keys go around. */
 function oneStop(links) {
   const now = new Date().getHours();
@@ -37,7 +26,7 @@ function oneStop(links) {
 }
 
 function hours(svg, says) {
-  const marks = [...svg.querySelectorAll("rect")].map((el, i) => ({ el, fringes: fringes(el), at: (i + .5) / 24 * TURN, size: 1, tint: el.matches(".is-on") ? .5 : .25 }));
+  const marks = [...svg.querySelectorAll("rect")].map((el, i) => ({ el, at: (i + .5) / 24 * TURN, size: 1 }));
   const links = marks.map(m => m.el.parentNode), whole = says?.innerHTML;
   function say(e) {
     const hour = links.indexOf(e?.target.closest("a"));
@@ -53,17 +42,11 @@ function hours(svg, says) {
   svg.addEventListener("focusout", () => say());
   oneStop(links);
   return {
-    move(time, dt, angle, pull, split) {
+    move(time, dt, angle, pull) {
       for (const m of marks) {
         const wave = .09 * Math.sin(m.at * 3 - time * 1.6);
         m.size = ease(m.size, 1 + wave + near(apart(m.at, angle), .3) * 1.05 * pull, 12, dt);
-        const scale = m.el.style.scale = `${(1 + (m.size - 1) * .22).toFixed(3)} ${m.size.toFixed(3)}`;
-        const apartBy = split * (.6 + 1.7 * near(apart(m.at, angle), .42));
-        m.fringes.forEach((copy, i) => {
-          copy.style.scale = scale;
-          copy.style.translate = `${((i ? 1 : -1) * apartBy).toFixed(2)}px 0`;
-          copy.style.opacity = (Math.min(1, split * 1.4) * m.tint).toFixed(2);
-        });
+        m.el.style.scale = `${(1 + (m.size - 1) * .22).toFixed(3)} ${m.size.toFixed(3)}`;
       }
     },
   };
@@ -113,7 +96,7 @@ export default function dial(hero) {
   const colors = { ink: rgbOf(hero, "currentcolor"), accent: rgbOf(hero, "var(--mx-accent)") };
   const foot = hero.querySelector(".mx-dial-foot"), view = { middle: { x: 0, y: 0 }, radius: 0, words: {} };
   const { middle } = view, tilt = { x: 0, y: 0 };
-  let radius = 0, angle = 0, split = 0;
+  let radius = 0, angle = 0;
 
   stage(hero, {
     size(w, h) {
@@ -129,8 +112,7 @@ export default function dial(hero) {
       const dx = p.x - middle.x, dy = p.y - middle.y, far = Math.hypot(dx, dy);
       if (p.moved) angle = Math.atan2(dx, -dy);
       const pull = p.on * clamp(far / (radius * .4) - .4, 0, 1) * (1 - clamp((far - radius * 1.25) / (radius * 1.6), 0, .75));
-      split = ease(split, p.over && far < radius * 1.12 ? 1 : 0, 7, dt);
-      ticks.move(time, dt, angle, pull, split);
+      ticks.move(time, dt, angle, pull);
       seek(angle, far < radius * 1.2 ? pull : pull * .35);
       tilt.x = ease(tilt.x, clamp(-dy / hero.clientHeight, -.5, .5) * 13 * p.on, 4, dt);
       tilt.y = ease(tilt.y, clamp(dx / hero.clientWidth, -.5, .5) * 17 * p.on, 4, dt);
