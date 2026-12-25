@@ -1,6 +1,7 @@
 /* A marathon's schedule on its page: a tab for each day, a search over all of
    them, and links that open at one meeting. */
 import { $, all } from "./dom.js";
+import { peek } from "./peek.js";
 
 let box, tabs, panels, find, kind;
 const tabOf = el => tabs.find(t => t.getAttribute("aria-controls") === el.closest(".mx-daypanel")?.id);
@@ -69,6 +70,7 @@ function start() {
   });
   find?.addEventListener("input", filter);
   kind?.addEventListener("change", filter);
+  peek(box);
 }
 
 // The other clock brings a new schedule: same day, same search.

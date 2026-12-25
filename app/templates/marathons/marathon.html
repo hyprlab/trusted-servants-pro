@@ -84,7 +84,7 @@
         {% for d in days %}
         <div class="mx-daypanel" id="day-{{ d.key }}"{% if days|length > 1 %} role="tabpanel" aria-labelledby="tab-{{ d.key }}"{% endif %}{% if d.key != open_day %} data-shut{% endif %}>
           <div class="mx-strip" aria-hidden="true">
-            {% for r in d.rows %}<a href="#m{{ r.id }}" class="is-{{ r.state }}" tabindex="-1" style="left: {{ r.left }}%; width: {{ r.width }}%" title="{{ r.time }} {{ r.meeting.title }}"></a>{% endfor %}
+            {% for r in d.rows %}<a href="#m{{ r.id }}" class="is-{{ r.state }}" tabindex="-1" style="left: {{ r.left }}%; width: {{ r.width }}%" title="{{ r.time }} {{ r.meeting.title }}" data-span="{{ r.time }} to {{ r.until }}"></a>{% endfor %}
             <span>12 AM</span><span>6 AM</span><span>Noon</span><span>6 PM</span><span>12 AM</span>
           </div>
           {% for part in d.parts %}
@@ -103,7 +103,7 @@
                     {%- if mt.language and mt.language != usual.language %}<span>{{ mt.language }}</span>{% endif %}
                     {%- if r.duration != usual.duration %}<span>{{ r.duration }}</span>{% endif -%}
                   </p>
-                  {% if mt.notes %}<p>{{ mt.notes }}</p>{% endif %}
+                  {% if mt.notes %}<p class="mx-mt-note">{{ mt.notes }}</p>{% endif %}
                   {% if mt.zoom_url or mt.zoom_id %}<p>Own Zoom room{% if mt.zoom_url and not join %}: <a href="{{ mt.zoom_url|safe_url }}" target="_blank" rel="noopener">join</a>{% endif %}{% if mt.zoom_id %}, ID {{ mt.zoom_id }}{% endif %}{% if mt.zoom_passcode %}, passcode {{ mt.zoom_passcode }}{% endif %}</p>{% endif %}
                 </div>
                 {% if join %}<a class="mx-btn mx-btn--accent mx-mt-join" href="{{ join|safe_url }}" target="_blank" rel="noopener" aria-label="Join {{ mt.title or mt.kind or 'the meeting' }} on Zoom">{{ icon('video') }}Join</a>
