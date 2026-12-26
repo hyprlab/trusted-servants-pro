@@ -347,6 +347,8 @@ class SiteSetting(db.Model):
     # one of them can ever be on; frontend_module_enabled turns it on or off.
     site_kind = db.Column(db.String(16), nullable=False, default="fellowship")
     marathon_settings_json = db.Column(db.Text)
+    # What its Header and Footer screens hold (app/marathons/parts.py).
+    marathon_parts_json = db.Column(db.Text)
     marathon_homepage_page_id = db.Column(db.Integer)
     # Built-in MCP server (Website → Agent access): off until an admin
     # turns it on. Not a frontend_* column, so frontend sync never copies it.

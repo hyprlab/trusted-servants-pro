@@ -202,9 +202,20 @@ def is_changed(page):
 def needs_site_css(tree):
     """Whether a page holds elements the marathon styles don't cover."""
     from ..builder import render as R
-    from ..builder.elements.marathon_parts import TYPES
+    from ..builder.elements import marathon_parts, marathon_site, megamenu_parts, site_parts
 
-    return any(n.get("type") not in TYPES for n in R.walk(tree) if n.get("type") != "root")
+    own = {"root", *marathon_parts.TYPES, *marathon_site.TYPES, *megamenu_parts.TYPES, *site_parts.TYPES}
+    return any(n.get("type") not in own for n in R.walk(tree))
+
+
+def parts_need_site_css(site, nav_items):
+    """Whether the header, the footer or a mega menu made in the page builder
+    does."""
+    from ..builder.site_convert import stored
+
+    trees = [stored(site, "header"), stored(site, "footer")]
+    trees += [ni.megamenu_tree for ni in nav_items if ni.has_megamenu]
+    return any(needs_site_css(tree) for tree in trees if tree)
 
 
 def page_context(site, tree=None):

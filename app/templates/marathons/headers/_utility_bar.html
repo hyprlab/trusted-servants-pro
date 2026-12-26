@@ -1,0 +1,19 @@
+{#- The slim row above the header (Header > Utility bar). -#}
+{% macro leaf(it) -%}
+{%- set tip = it.tooltip or (it.label if it.kind == 'icon' else '') -%}
+{% if it.kind == 'search_trigger' %}<a class="mx-util-icon" href="{{ url_for('marathons.browse') }}" aria-label="Find a marathon">{{ icon('search') }}</a>
+{% elif it.kind == 'theme_toggle' %}
+{% else %}{% set tag = 'a' if it.url and it.kind != 'text' else 'span' %}<{{ tag }} class="mx-util-{{ it.kind }}"{% if tag == 'a' %} href="{{ it.url|safe_url }}"{% if it.open_in_new_tab %} target="_blank" rel="noopener"{% endif %}{% endif %}{% if tip %} title="{{ tip }}"{% if it.kind == 'icon' %} aria-label="{{ tip }}"{% endif %}{% endif %}>
+  {%- if it.icon %}{{ icon(it.icon) }}{% endif %}{% if it.kind != 'icon' %}<span>{{ it.label }}</span>{% endif -%}
+</{{ tag }}>{% endif %}
+{%- endmacro %}
+{% macro side(items, name) -%}
+<div class="mx-util-side" data-mx-util="{{ name }}">{% for it in items %}
+  <div class="mx-util-group" data-mx-util="{{ name }}:{{ loop.index0 }}">{% if it.kind == 'container' %}{% for inner in it['items'] or [] %}{{ leaf(inner) }}{% endfor %}{% else %}{{ leaf(it) }}{% endif %}</div>{% endfor %}
+</div>
+{%- endmacro %}
+{% if utility_bar.enabled and not utility_bar.empty %}
+<div class="mx-util" role="region" aria-label="Quick links" data-mx-util-start="{{ utility_bar.mobile_default }}" style="{% if utility_bar.bg_color %}--mx-util-bg: {{ utility_bar.bg_color }}; --mx-util-ink: {{ utility_bar.text_color or mx_ink_on(utility_bar.bg_color) }}{% endif %}">
+  <div class="mx-wrap mx-util-in">{{ side(utility_bar.left, 'left') }}{{ side(utility_bar.right, 'right') }}</div>
+</div>
+{% endif %}

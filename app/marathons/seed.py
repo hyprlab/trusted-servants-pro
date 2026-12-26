@@ -5,10 +5,12 @@ afterwards is left alone."""
 
 import json
 
+from sqlalchemy import update
+
 from ..colors import slugify
-from ..models import MarathonProgram, Page, db
+from ..models import MarathonNavItem, MarathonProgram, Page, SiteSetting, db
 from ..models.marathons import load_settings
-from . import page_templates
+from . import page_templates, parts
 from .vocab import PROGRAMS
 
 # (template, title, address)
@@ -46,10 +48,46 @@ def _new_page(key, title, slug):
     return page
 
 
+MENU = [("Marathons", "/marathons"), ("Calendar", "/calendar"), ("Fellowships", "/fellowships")]
+
+
+def _claim(site, stored):
+    """Mark the menu as made, for whichever of two workers starting at once
+    gets there first."""
+    kept = {k: v for k, v in stored.items() if k not in ("menu", "footer_links")}
+    column = SiteSetting.marathon_settings_json
+    made = db.session.execute(
+        update(SiteSetting)
+        .where(SiteSetting.id == site.id, column == site.marathon_settings_json)
+        .values(marathon_settings_json=json.dumps({**kept, "menu_made": True}))
+        .execution_options(synchronize_session=False)
+    )
+    db.session.refresh(site, ["marathon_settings_json"])
+    return made.rowcount == 1
+
+
+def _seed_header_and_footer(site, stored):
+    """The menu as menu items, and the links an early version kept for the
+    footer as a column of links."""
+    rows = stored.get("menu")
+    menu = [(r["label"], r["url"]) for r in rows] if isinstance(rows, list) else MENU
+    for i, (label, url) in enumerate(menu):
+        db.session.add(MarathonNavItem(position=i, label=label, url=url))
+    links = [{"label": r["label"], "url": r["url"]} for r in stored.get("footer_links") or []]
+    if links:
+        parts.of(site).frontend_footer_blocks_json = json.dumps(
+            {"columns": [{"title": "More", "links": links}]}
+        )
+
+
 def ensure_site(site):
     """Seed once, and always leave the site with a homepage. The caller
     commits."""
     stored = load_settings(site.marathon_settings_json)
+    if not stored.get("menu_made"):
+        if _claim(site, stored):
+            _seed_header_and_footer(site, stored)
+        stored = load_settings(site.marathon_settings_json)
     if not stored.get("seeded"):
         if MarathonProgram.query.first() is None:
             _seed_programs()

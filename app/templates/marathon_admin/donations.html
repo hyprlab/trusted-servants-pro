@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "_help_chip.html" import chip %}
+{% from "_live_preview.html" import live_preview %}
+{% from "_branding_parts.html" import switch %}
+{% block heading %}Donations{% endblock %}
+{% block heading_help %}A section in the footer that says what the website costs in a year, how much of it has been given, and where the money goes once the costs are covered. Its button leads to the service that takes your donations, such as Buy Me a Coffee. TS Pro takes no payments itself.{% endblock %}
+{% block top_actions %}<a class="btn" href="/" target="_blank" rel="noopener">View website ↗</a>{% endblock %}
+{% block content %}
+{# The rows of a list: each has a remove button, and a template makes the
+   next one. #}
+{% macro remove() %}<button type="button" class="icon-btn" data-mxa-remove aria-label="Remove" title="Remove">{{ icon('x') }}</button>{% endmacro %}
+{% macro cost(c={}) %}<div class="mxa-row mxa-row--cost">
+  <input type="text" name="costs_name" value="{{ c.name }}" maxlength="80" placeholder="Hosting" aria-label="What it is">
+  <input type="text" name="costs_amount" value="{{ plain(c.amount or 0) }}" inputmode="decimal" placeholder="0" aria-label="Amount">
+  <select name="costs_per" aria-label="How often">{% for v, t in [('month', 'a month'), ('year', 'a year')] %}<option value="{{ v }}"{% if c.per == v %} selected{% endif %}>{{ t }}</option>{% endfor %}</select>{{ remove() }}</div>{% endmacro %}
+{% macro given(r={}) %}<div class="mxa-row mxa-row--received">
+  <input type="date" name="received_on" value="{{ r.on or today }}" aria-label="Date">
+  <input type="text" name="received_amount" value="{{ plain(r.amount or 0) }}" inputmode="decimal" placeholder="0" aria-label="Amount">
+  <input type="text" name="received_note" value="{{ r.note }}" maxlength="120" placeholder="Note, only shown here" aria-label="Note">{{ remove() }}</div>{% endmacro %}
+{% macro org(o={}) %}<div class="mxa-row">
+  <input type="text" name="extra_to_name" value="{{ o.name }}" maxlength="120" placeholder="Name" aria-label="Name">
+  <input type="text" name="extra_to_url" value="{{ o.url }}" maxlength="500" inputmode="url" placeholder="example.org" aria-label="Website">{{ remove() }}</div>{% endmacro %}
+
+<div class="fe-admin-layout">
+  {% include "_frontend_subnav.html" %}
+  <div class="fe-admin-main">
+<form class="form" method="post" action="{{ url_for('main.marathon_donations_save') }}" id="donations-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<section class="card st-studio" data-studio="donations" data-no-collapse>
+  <div class="card-head"><h2>Donations</h2></div>
+  <div class="st-body st-body--split">
+    <div class="st-preview">
+      {{ live_preview(url_for('frontend.index'), '#donations-form', height=420, title='Footer preview', only='footer.mx-footer', fit=True) }}
+      {% if not in_footer %}<p class="st-na">{{ icon('alert-triangle') }}<span>The footer made in the {{ builder_name }} has no Donations element. Add it on the <a href="{{ url_for('main.frontend_footer') }}">Footer</a> screen, or on a page.</span></p>{% endif %}
+    </div>
+    <div class="st-controls">
+      <div class="st-seg-scroll" data-seg-scroll><nav class="st-seg" role="tablist" aria-label="Donations">
+        {% for key, sign, label in [('ask', 'heart', 'Text'), ('costs', 'wallet', 'Costs'), ('received', 'coins', 'Given'), ('extra', 'gift', 'Extra')] %}
+        <button type="button" role="tab" data-studio-tab="{{ key }}">{{ icon(sign) }}<span>{{ label }}</span></button>
+        {% endfor %}</nav></div>
+
+      <div class="st-panel" data-studio-panel="ask"><div class="ds-group st-group-body">
+        {{ switch('on', 'Show donations on the website', d.on) }}
+        <label class="st-field"><span>Donation link</span><input type="text" name="url" value="{{ d.url }}" maxlength="500" inputmode="url" placeholder="buymeacoffee.com/your-page"></label>
+        <p class="muted smaller br-hint">Your page on Buy Me a Coffee, Ko-fi, PayPal, Open Collective or any other service.</p>
+        <label class="st-field"><span>Button</span><input type="text" name="button" value="{{ d.button }}" maxlength="40"></label>
+        <label class="st-field"><span>Heading</span><input type="text" name="title" value="{{ d.title }}" maxlength="120"></label>
+        <label class="st-field"><span>Text</span><textarea name="text" rows="4" maxlength="600">{{ d.text }}</textarea></label>
+      </div></div>
+
+      <div class="st-panel" data-studio-panel="costs" hidden><div class="ds-group st-group-body">
+        <h3 class="ds-group-title">{{ icon('wallet') }}What it costs {% call chip('What it costs') %}Together these are the goal for the year. A cost without an amount isn't shown.{% endcall %}</h3>
+        <div data-mxa-rows>{% for c in d.costs %}{{ cost(c) }}{% endfor %}<template>{{ cost() }}</template><button type="button" class="btn btn-sm" data-mxa-add>{{ icon('plus') }} Add a cost</button></div></div>
+        <div class="ds-group st-group-body"><div class="st-grid2">
+        <label class="st-field"><span>Currency</span><select name="currency">{% for code, name, sign, after in currencies %}<option value="{{ code }}"{% if code == d.currency %} selected{% endif %}>{{ name }} ({{ code }})</option>{% endfor %}</select></label>
+        <label class="st-field"><span>The year starts in</span><select name="year_from">{% for m in months %}<option value="{{ loop.index }}"{% if loop.index == d.year_from %} selected{% endif %}>{{ m }}</option>{% endfor %}</select></label>
+        </div></div></div>
+
+      <div class="st-panel" data-studio-panel="received" hidden><div class="ds-group st-group-body">
+        <h3 class="ds-group-title">{{ icon('coins') }}What came in {% call chip('What came in') %}Add what your donation service has paid you, one by one or as a total now and then. The website shows the sum for this year and the date of the latest, never the notes.{% endcall %}</h3>
+        <div data-mxa-rows="top"><button type="button" class="btn btn-sm mxa-add-top" data-mxa-add>{{ icon('plus') }} Add a donation</button><template>{{ given() }}</template>{% for r in d.received %}{{ given(r) }}{% endfor %}</div>
+      </div></div>
+
+      <div class="st-panel" data-studio-panel="extra" hidden><div class="ds-group st-group-body">
+        <label class="st-field"><span>Heading</span><input type="text" name="extra_title" value="{{ d.extra_title }}" maxlength="120"></label>
+        <label class="st-field"><span>What happens with it</span><textarea name="extra_text" rows="4" maxlength="800" placeholder="Everything over the yearly costs goes to these organizations at the end of the year.">{{ d.extra_text }}</textarea></label></div>
+        <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('gift') }}Who gets it</h3>
+        <div data-mxa-rows>{% for o in d.extra_to %}{{ org(o) }}{% endfor %}<template>{{ org() }}</template><button type="button" class="btn btn-sm" data-mxa-add>{{ icon('plus') }} Add an organization</button></div>
+      </div></div>
+    </div>
+  </div>
+</section></form>
+  </div></div>
+<script src="{{ url_for('static', filename='js/fe_live_preview.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/fe_studio.js', v=app_build_id) }}"></script>
+<script>
+document.querySelectorAll('[data-mxa-rows]').forEach(function (box) {
+  var blank = box.querySelector('template');
+  function changed() { box.dispatchEvent(new Event('change', { bubbles: true })); }
+  box.addEventListener('click', function (e) {
+    if (e.target.closest('[data-mxa-add]')) {
+      var row = blank.content.cloneNode(true).querySelector('.mxa-row');
+      if (box.dataset.mxaRows === 'top') blank.after(row); else blank.before(row);
+      (row.querySelector('[name$="_amount"][value=""]:not([name^="costs"])') || row.querySelector('input')).focus();
+    }
+    var gone = e.target.closest('[data-mxa-remove]');
+    if (gone) { gone.closest('.mxa-row').remove(); changed(); }
+  });
+});
+</script>
+{% endblock %}

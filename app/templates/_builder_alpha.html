@@ -18,8 +18,8 @@
 <h3>Working with it safely</h3>
 <ul>
   <li>Open <b>Preview</b> before you publish, and look at the page on a phone too.</li>
-  <li>To undo a change to a page, open <b>History</b> on its edit screen and restore an earlier save.{% if not site.is_marathon %} Popups, the header, the footer and mega menus have no History.{% endif %}</li>
-  {% if not site.is_marathon %}<li>The header and footer can go back to the theme's own at any time, from their screens. What you built is kept.</li>{% endif %}
+  <li>To undo a change to a page, open <b>History</b> on its edit screen and restore an earlier save.{% if site.is_marathon %} The header, the footer and mega menus have no History.{% else %} Popups, the header, the footer and mega menus have no History.{% endif %}</li>
+  <li>The header and footer can go back to the theme's own at any time, from their screens. What you built is kept.</li>
   <li><a href="{{ url_for('main.backups_list') }}" target="_blank" rel="noopener">Make a backup</a> before you update TS Pro.</li>
   <li>If something breaks, <a href="{{ builder_issues_url }}" target="_blank" rel="noopener">report it on GitHub</a>. Say which element it was and at which screen size.</li>
 </ul>

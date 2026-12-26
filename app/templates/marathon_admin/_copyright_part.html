@@ -1,0 +1,9 @@
+{#- Footer screen: the Marathon website's copyright line. -#}
+{% call fs_part('copyright') %}
+  {{ fs_missing('copyright') }}
+  <div class="ds-group st-group-body">
+    <input type="hidden" name="footer_copyright_present" value="1">
+    <label class="st-field"><span>Copyright line {% call chip('Copyright line') %}{year} becomes this year and {site_name} the website's name. Bold, italic and links are allowed as HTML.{% endcall %}</span>
+      <input type="text" name="footer_copyright" value="{{ _f.copyright }}" maxlength="400" placeholder="© {year} {site_name}"></label>
+  </div>
+{% endcall %}

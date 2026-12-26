@@ -3,21 +3,10 @@
    page also works without it. */
 import { $, all, say } from "./dom.js";
 import { startGrow } from "./grow.js";
+import { startHeader } from "./menu.js";
 import { morph } from "./morph.js";
 import { startNow } from "./now.js";
 import { startSegments } from "./segments.js";
-
-// ———— Header ————
-const header = $("[data-mx-header]");
-const toggle = $("[data-mx-nav]");
-function openNav(open) {
-  header.classList.toggle("is-open", open);
-  toggle.setAttribute("aria-expanded", String(open));
-}
-if (header) {
-  toggle.addEventListener("click", () => openNav(!header.classList.contains("is-open")));
-  document.addEventListener("keydown", e => { if (e.key === "Escape") openNav(false); });
-}
 
 // ———— Copying and the message that says so ————
 // Clipboard access needs https; an install on plain http copies the old way.
@@ -61,6 +50,7 @@ function offerShare(root) {
 }
 offerShare(document);
 startSegments(document);
+startHeader();
 
 // ———— Time zone ————
 function fillZones(select) {

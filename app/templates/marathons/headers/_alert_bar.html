@@ -1,0 +1,7 @@
+{#- A line across the top of every page (Header > Alert bar). -#}
+{% set a = mx_parts %}
+{% if a.header_alert_enabled and a.header_alert_message %}
+<div class="mx-alert" role="status"{% if a.header_alert_bg_color %} style="--mx-alert-bg: {{ a.header_alert_bg_color }}; --mx-alert-ink: {{ a.header_alert_text_color or mx_ink_on(a.header_alert_bg_color) }}"{% endif %}>
+  <div class="mx-wrap mx-alert-in">{% if a.header_alert_icon and a.header_alert_icon_position != 'after' %}{{ icon(a.header_alert_icon) }}{% endif %}<span>{{ a.header_alert_message }}</span>{% if a.header_alert_icon and a.header_alert_icon_position == 'after' %}{{ icon(a.header_alert_icon) }}{% endif %}</div>
+</div>
+{% endif %}

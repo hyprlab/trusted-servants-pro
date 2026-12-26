@@ -6,7 +6,7 @@ from flask import render_template, request, url_for
 
 from ..login_bg import luminance
 from ..models import Page, SiteSetting
-from . import accounts, logos, queries, schedule, search, settings, themes, times
+from . import accounts, footer, logos, parts, queries, schedule, search, settings, themes, times
 from .vocab import FORMAT_NAMES, OCCASION_NAMES
 
 
@@ -75,6 +75,26 @@ def art_url(stored, thumb=None):
     return url_for("marathons.artwork_file", stored=stored, **({"thumb": thumb} if thumb else {}))
 
 
+def _header_and_footer(site):
+    """What the header and footer are drawn with, and where from. The names
+    are the Fellowship website's (frontend/context.py), whose parts and page
+    builder draw these too."""
+    from .page_templates import parts_need_site_css
+
+    here, menu = parts.of(site), parts.nav_model(site).in_order()
+    return {
+        "mx_parts": here,
+        "mx_parts_css": parts_need_site_css(site, menu),
+        "mx_footer": footer.content(site),
+        "nav_items": menu,
+        "utility_bar": parts.utility_bar(site),
+        "utility_bar_partial": "marathons/headers/_utility_bar.html",
+        "site_parts_folder": "marathons",
+        "megamenu_template_partial": "marathons/headers/_megamenu.html",
+        "footer_template_key": here.frontend_footer_template,
+    }
+
+
 def site_context(site=None):
     """The variables of marathons/base.html."""
     from ..frontend.context import _inject_cookie_compliance
@@ -100,6 +120,7 @@ def site_context(site=None):
         "search_meant": search.meant,
         "schedule_parts": schedule.PARTS,
         **_inject_cookie_compliance(),
+        **_header_and_footer(site),
         "frontend_title": s["name"],
         "frontend_tagline": s["tagline"],
     }

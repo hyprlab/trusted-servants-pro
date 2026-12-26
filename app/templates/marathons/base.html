@@ -26,13 +26,13 @@
 {% endfor %}{% endif %}
 <link rel="apple-touch-icon" sizes="180x180" href="{{ mx_art(mx.home_icon) or url_for('static', filename='marathons/img/apple-touch-icon.png', v=app_build_id) }}">
 <meta name="apple-mobile-web-app-title" content="{{ mx.home_name or mx.name }}">
-{% if site_css|default(false) %}{% include "frontend/_styles.html" %}{% endif %}
+{% if site_css|default(false) or mx_parts_css %}{% include "frontend/_styles.html" %}{% endif %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/00-fonts.css', v=app_build_id) }}">
 {% for f in custom_fonts() if f.key in (mx.heading_font, mx.body_font) %}
 {% if f.source == 'google' %}<link rel="stylesheet" href="{{ url_for('public.public_custom_font', fid=f.id) }}">
 {% else %}<style>@font-face { font-family: '{{ f.family }}'; src: url('{{ url_for('public.public_custom_font', fid=f.id) }}'); font-display: swap; }</style>{% endif %}
 {% endfor %}
-{% for part in ['base', 'header', 'cards', 'browse', 'calendar', 'marathon', 'home', 'themes/' ~ mx.theme] %}
+{% for part in ['base', 'header', 'parts', 'cards', 'browse', 'calendar', 'marathon', 'home', 'themes/' ~ mx.theme] %}
 <link rel="stylesheet" href="{{ url_for('static', filename='marathons/css/' ~ part ~ '.css', v=app_build_id) }}">
 {% endfor %}
 <style>:root { --mx-brand: {{ mx.brand }}; --mx-on-brand: {{ mx_ink }}; --mx-accent: {{ mx.accent }}; --mx-on-accent: {{ mx_accent_ink }}; --mx-head-font: {{ font_stack(mx.heading_font)|safe }}; --mx-body-font: {{ font_stack(mx.body_font)|safe }}; }</style>
@@ -46,12 +46,13 @@
 <div class="mx-preview-bar" role="status"><b>Preview.</b> Only admins can see this website until you turn it on.
   <a href="{{ url_for('main.marathon_dashboard') }}">Open the admin</a></div>
 {% endif %}
-{% block header %}{% include "marathons/_header.html" %}{% endblock %}
+{% block header %}{% include "marathons/headers/_alert_bar.html" %}
+{% if builder_canvas and builder_kind == 'header' %}<div id="hw-canvas-root" class="hw-site-part-root"></div>{% else %}{{ render_site_part('header') }}{% endif %}{% endblock %}
 <main id="mx-main">
 {% block content %}{% endblock %}
 </main>
 <script src="{{ url_for('static', filename='marathons/js/header.js', v=app_build_id) }}"></script>
-{% block footer %}{% include "marathons/_footer.html" %}{% endblock %}
+{% block footer %}{% if builder_canvas and builder_kind == 'footer' %}<div id="hw-canvas-root" class="hw-site-part-root"></div>{% else %}{{ render_site_part('footer') }}{% endif %}{% endblock %}
 <script>window.mxMatchLogos?.()</script>
 <div class="mx-toast" data-mx-toast role="status" aria-live="polite"></div>
 {% include "frontend/_cookie_consent.html" %}

@@ -103,7 +103,7 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 **Setting it up**
 
 1. Turn on **Marathon website**. TS Pro adds a homepage, the Post a marathon and About pages, and a list of fellowship types. The site stays off the air, and only admins see it, until you turn it on from its Overview.
-2. Under **Design & branding**, pick a theme and set the name, logo, colors and fonts. A theme changes the layout as well as the colors, and keeps your changes when you switch away and back. Upload one logo for light backgrounds and one for dark: the header and the footer each show the one that stands out on the color behind it. Under **Style** you choose whether the site is light, dark or the same as the visitor's device, and whether visitors can switch. The **Icons** tab has the browser tab icon and the iPhone and iPad home screen icon, and **Sharing** has the description, title and image for search results and link previews. The site's usual time zone is under **Menu & footer**.
+2. Under **Design & branding**, pick a theme and set the name, logo, colors and fonts. A theme changes the layout as well as the colors, and keeps your changes when you switch away and back. Upload one logo for light backgrounds and one for dark: the header and the footer each show the one that stands out on the color behind it. Under **Style** you choose whether the site is light, dark or the same as the visitor's device, and whether visitors can switch. The **Icons** tab has the browser tab icon and the iPhone and iPad home screen icon, and **Sharing** has the description, title and image for search results and link previews. What the header and the footer hold is under **Header** and **Footer**, the site's usual time zone with it (**Footer → Options → Time zone**).
 3. Under **Fellowship types**, keep the types you want to offer, add your own and drag them into order. The public site shows a type once a published marathon has it.
 4. Set up email under **Settings → Domain / Email** so that fellowships get the link to choose a password when they sign up, and can reset it later.
 5. Turn the site on from **Overview**.
@@ -141,6 +141,22 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 - Click a marathon's name in the list to edit it: details, where it is held, schedule, artwork and publishing. **Posted by** on the Details tab moves it to another group.
 - The Schedule tab has the start, the end, the time zone and the length of a time slot, and lists every slot in between. When a slot is shorter than an hour, **Meetings start** sets whether each one starts as the last one ends, or by the clock with a break after it: 50-minute meetings can start every hour, with a 10-minute break. Type in a slot to make it a meeting. Slots left open aren't saved, and visitors don't see them. A new start day moves every meeting with it.
 - **Paste or import** on the same tab brings in a schedule you already have. Paste it the way it is, from an email, a web page or a flyer: every meeting needs a time, and the order of the rest doesn't matter. Or choose a CSV file of up to 100 KB, saved from Excel, Numbers or Google Sheets, and check what each of its columns holds. Times in another US time zone are changed to the marathon's. You see every meeting that was found, and the lines left out, before you add them, and nothing is saved until you save the schedule.
+
+**The header and the footer**
+
+- **Header** has the menu with its mega menus, a utility bar for short text, links and buttons, and an alert bar for a one-line message at the top of every page. The two bars take the theme's colors, or their own.
+- **Footer** has four layouts, and under **Options** the content of each part: the logo's text, the links from the menu, the links for groups, your own link columns, social icons, small links, contact details and a copyright line.
+- Both open in the page builder, where you can rearrange the parts and add others. **Use the theme's header**, **Use a layout** and **Start over** take you back.
+- They are the Marathon website's own. The Fellowship website keeps its header and footer.
+
+**Donations**
+
+- **Donations** adds a section to the footer that says what the website costs in a year, how much of it has been given, how much is still missing, and what happens with anything over that. It's off until you turn it on.
+- **Text** has the link to your page on Buy Me a Coffee or any other donation service, and the words around it.
+- **Costs** lists what you pay for, by the month or by the year. Together they are the goal for the year, which can start in any month.
+- **Given** is where you add what came in. TS Pro takes no payments and doesn't ask the service for numbers. The website shows the sum and the date of the latest donation, never your notes.
+- **Extra** says who gets the money that is left over, with links to those organizations.
+- In the page builder it is the **Donations** element, which a page can hold too. A footer made in the builder shows the section only if it has that element.
 
 **Addresses**
 

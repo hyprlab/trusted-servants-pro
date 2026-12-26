@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The Marathon website's Design & branding and Menu & footer screens, and
-who may sign up for an account (a dialog on the Accounts screen)."""
+"""The Marathon website's Design & branding screen, and who may sign up for an
+account (a dialog on the Accounts screen)."""
 
 from flask import flash, g, redirect, render_template, request, url_for
 
@@ -8,8 +8,7 @@ from ..fonts import all_fonts
 from ..marathons import artwork, icons, logos, themes
 from ..marathons import settings as marathon_settings
 from ..marathons.context import art_url
-from ..marathons.times import is_zone, zone_choices
-from ..models import Page, db
+from ..models import db
 from .core import _get_site_setting, admin_required, bp
 
 TEXT = {"name": 120, "tagline": 300, "home_name": 100, "og_title": 200}
@@ -20,7 +19,6 @@ STORES = {
     "home_icon": icons.store_home,
     "share_image": lambda upload: artwork.store(upload, max_side=1600),
 }
-FOOTER_TEXT = {"footer_text": 400, "contact_email": 254}
 SIGNUP_TEXT = {"notify": 254, "signup_intro": 600}
 
 
@@ -123,41 +121,8 @@ def marathon_theme_save():
 @bp.route("/marathons/menu")
 @admin_required
 def marathon_menu():
-    s = _get_site_setting()
-    zone = marathon_settings.get(s)["timezone"]
-    common, rest = zone_choices(zone)
-    built_in = [("Marathons", "/marathons"), ("Calendar", "/calendar"), ("Fellowships", "/fellowships")]
-    pages = [
-        (p.title, f"/{p.slug}") for p in Page.for_site(s).filter_by(is_published=True).order_by(Page.title)
-    ]
-    return render_template(
-        "marathon_admin/menu.html",
-        site=s,
-        mx=marathon_settings.get(s),
-        addresses=built_in + pages,
-        zones=common,
-        more_zones=rest,
-    )
-
-
-def _links(form, name):
-    """The rows of a link list, the empty ones dropped."""
-    rows = zip(form.getlist(f"{name}_label"), form.getlist(f"{name}_url"), strict=False)
-    out = [{"label": label.strip()[:60], "url": url.strip()[:500]} for label, url in rows]
-    return [r for r in out if r["label"] and r["url"]][:12]
-
-
-@bp.route("/marathons/menu/save", methods=["POST"])
-@admin_required
-def marathon_menu_save():
-    s, form = _get_site_setting(), request.form
-    values = {k: form.get(k, "").replace("\r\n", "\n").strip()[:size] for k, size in FOOTER_TEXT.items()}
-    values["menu"], values["footer_links"] = _links(form, "menu"), _links(form, "footer")
-    values["timezone"] = form.get("timezone") if is_zone(form.get("timezone", "")) else ""
-    marathon_settings.save(s, values)
-    db.session.commit()
-    flash("Menu and footer saved", "success")
-    return redirect(url_for("main.marathon_menu"))
+    """The menu and the footer have screens of their own now."""
+    return redirect(url_for("main.frontend_header"))
 
 
 @bp.route("/marathons/sign-up/save", methods=["POST"])

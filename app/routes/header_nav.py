@@ -8,7 +8,8 @@ import re as _re
 
 from flask import abort, flash, g, jsonify, redirect, render_template, request, url_for
 
-from ..models import FrontendNavItem, db
+from ..marathons import parts
+from ..models import db
 from .core import _get_site_setting, _safe_referrer, admin_required, bp
 from .frontend_helpers import _dynbg_config_from_form
 from .uploads import _cleanup_retired_asset, _save_upload
@@ -27,85 +28,59 @@ ALERT_ICONS = {
     "phone",
     "help-circle",
 }
-HEX_RE = None
+_HEX = _re.compile(r"#[0-9a-fA-F]{6}")
+
+
+def _apply_bar_colors(s, form, bar):
+    """A bar's own colors, where the form has them: the Fellowship website's
+    are on Design → Header. An empty one is the theme's."""
+    for name in (f"{bar}_bg_color", f"{bar}_text_color"):
+        if name in form:
+            typed = form[name].strip()
+            setattr(s, name, typed if _HEX.fullmatch(typed) else None)
 
 
 def _apply_alert_form(s, form, prefix):
     """Save one alert-bar (top or header) from a POST form. prefix is 'top' or 'header'."""
-    import re
-
-    global HEX_RE
-    if HEX_RE is None:
-        HEX_RE = re.compile(r"#[0-9a-fA-F]{6}")
     setattr(s, f"{prefix}_alert_enabled", form.get(f"{prefix}_alert_enabled") == "1")
     setattr(s, f"{prefix}_alert_message", (form.get(f"{prefix}_alert_message") or "").strip() or None)
-    # Colors are set on Design → Header now; only write them when this
-    # post carries them.
-    for color_col in ("bg_color", "text_color"):
-        if f"{prefix}_alert_{color_col}" not in form:
-            continue
-        val = (form.get(f"{prefix}_alert_{color_col}") or "").strip()
-        setattr(s, f"{prefix}_alert_{color_col}", val if HEX_RE.fullmatch(val) else None)
+    _apply_bar_colors(s, form, f"{prefix}_alert")
     icon = (form.get(f"{prefix}_alert_icon") or "").strip()
     setattr(s, f"{prefix}_alert_icon", icon if icon in ALERT_ICONS and icon else None)
     pos = (form.get(f"{prefix}_alert_icon_position") or "before").strip()
     setattr(s, f"{prefix}_alert_icon_position", pos if pos in ("before", "after") else "before")
 
 
+def _mobile_default(typed, sides):
+    """Where the bar starts on a phone: a side ("left"), or an item of one
+    ("left:2"). Empty when that isn't there any more."""
+    side, _, index = typed.strip().lower().partition(":")
+    items = sides.get(side)
+    if not items or (index and not (index.isdecimal() and int(index) < len(items))):
+        return None
+    return f"{side}:{int(index)}" if index else side
+
+
 @bp.route("/frontend/utility-bar-save", methods=["POST"])
 @admin_required
 def frontend_utility_bar_save():
-    """Persist the utility-bar config: enable toggle, palette, left/right
-    item lists (parsed out of repeating ``utility_<side>_*[]`` arrays),
-    and the live-meeting-bar toggle."""
-    import re
-
+    """Persist the utility-bar config: enable toggle, colors, left/right
+    item lists and the live-meeting-bar toggle. The items come as a JSON
+    payload, which can hold groups; without JavaScript they come as repeating
+    ``utility_<side>_*[]`` fields."""
     from ..utility_bar import parse_form_items, parse_form_payload, serialise_items
 
-    s = _get_site_setting()
-    s.utility_bar_enabled = request.form.get("utility_bar_enabled") == "1"
-    s.utility_bar_live_meetings = request.form.get("utility_bar_live_meetings") == "1"
-    hex_re = re.compile(r"#[0-9a-fA-F]{6}")
-    # Colors are set on Design → Header; only write them when posted.
-    for color_col in ("bg_color", "text_color"):
-        if f"utility_bar_{color_col}" not in request.form:
-            continue
-        val = (request.form.get(f"utility_bar_{color_col}") or "").strip()
-        setattr(s, f"utility_bar_{color_col}", val if hex_re.fullmatch(val) else None)
-    # JSON-payload submission (new shape, supports containers) takes
-    # priority. When it's missing — older browsers, JS disabled, or a
-    # programmatic POST — fall back to the legacy parallel-arrays
-    # parser. The legacy parser doesn't know about containers; it
-    # returns the flat item list it always has.
-    left = parse_form_payload(request.form, "left")
-    right = parse_form_payload(request.form, "right")
-    if left is None:
-        left = parse_form_items(request.form, "left")
-    if right is None:
-        right = parse_form_items(request.form, "right")
-    s.utility_bar_left_json = serialise_items(left)
-    s.utility_bar_right_json = serialise_items(right)
-    # Mobile-default selector — validate the posted value against the
-    # items the admin just saved so a stale selector (e.g. they removed
-    # the row that used to be the default) doesn't survive. Accepts
-    # per-item ("left:N" / "right:N") or whole-side ("left" / "right").
-    raw_default = (request.form.get("utility_bar_mobile_default") or "").strip().lower()
-    chosen = ""
-    if raw_default == "left" and left:
-        chosen = "left"
-    elif raw_default == "right" and right:
-        chosen = "right"
-    elif ":" in raw_default:
-        side, _, idx = raw_default.partition(":")
-        try:
-            i = int(idx)
-        except (TypeError, ValueError):
-            i = -1
-        if side == "left" and 0 <= i < len(left):
-            chosen = f"left:{i}"
-        if side == "right" and 0 <= i < len(right):
-            chosen = f"right:{i}"
-    s.utility_bar_mobile_default = chosen or None
+    s, form = parts.of(_get_site_setting()), request.form
+    s.utility_bar_enabled = form.get("utility_bar_enabled") == "1"
+    s.utility_bar_live_meetings = form.get("utility_bar_live_meetings") == "1"
+    _apply_bar_colors(s, form, "utility_bar")
+    sides = {}
+    for side in ("left", "right"):
+        payload = parse_form_payload(form, side)
+        sides[side] = parse_form_items(form, side) if payload is None else payload
+    s.utility_bar_left_json = serialise_items(sides["left"])
+    s.utility_bar_right_json = serialise_items(sides["right"])
+    s.utility_bar_mobile_default = _mobile_default(form.get("utility_bar_mobile_default") or "", sides)
     db.session.commit()
     flash("Utility bar saved", "success")
     return redirect(url_for("main.frontend_header") + "#utility")
@@ -114,7 +89,7 @@ def frontend_utility_bar_save():
 @bp.route("/frontend/header-alert-save", methods=["POST"])
 @admin_required
 def frontend_header_alert_save():
-    s = _get_site_setting()
+    s = parts.of(_get_site_setting())
     _apply_alert_form(s, request.form, "header")
     db.session.commit()
     flash("Alert bar saved", "success")
@@ -124,8 +99,6 @@ def frontend_header_alert_save():
 # ------------------------------------------------------------------
 # Navigation CRUD (top-level items, mega-menu columns, mega-menu links)
 # ------------------------------------------------------------------
-
-_HEX = _re.compile(r"#[0-9a-fA-F]{6}")
 
 
 def _all_fonts_list():
@@ -311,11 +284,21 @@ def _apply_nav_item_form(item, form):
         item.line1 = item.line2 = None
 
 
+def _nav_items():
+    """The menu items of the website that is on."""
+    return parts.nav_model(_get_site_setting())
+
+
+def _nav_item(nid):
+    return db.session.get(_nav_items(), nid) or abort(404)
+
+
 @bp.route("/frontend/nav-item/new", methods=["POST"])
 @admin_required
 def frontend_nav_item_new():
-    max_pos = db.session.query(db.func.max(FrontendNavItem.position)).scalar() or 0
-    item = FrontendNavItem(position=max_pos + 1)
+    model = _nav_items()
+    max_pos = db.session.query(db.func.max(model.position)).scalar() or 0
+    item = model(position=max_pos + 1)
     _apply_nav_item_form(item, request.form)
     db.session.add(item)
     db.session.commit()
@@ -328,7 +311,7 @@ def frontend_nav_item_new():
 @bp.route("/frontend/nav-item/<int:nid>/edit", methods=["POST"])
 @admin_required
 def frontend_nav_item_edit(nid):
-    item = db.session.get(FrontendNavItem, nid) or abort(404)
+    item = _nav_item(nid)
     _apply_nav_item_form(item, request.form)
     db.session.commit()
     flash("Menu item updated", "success")
@@ -338,7 +321,7 @@ def frontend_nav_item_edit(nid):
 @bp.route("/frontend/nav-item/<int:nid>/delete", methods=["POST"])
 @admin_required
 def frontend_nav_item_delete(nid):
-    item = db.session.get(FrontendNavItem, nid) or abort(404)
+    item = _nav_item(nid)
     db.session.delete(item)
     db.session.commit()
     flash("Menu item deleted", "success")
@@ -348,9 +331,10 @@ def frontend_nav_item_delete(nid):
 @bp.route("/frontend/nav-items/reorder", methods=["POST"])
 @admin_required
 def frontend_nav_item_reorder():
+    model = _nav_items()
     payload = request.get_json(silent=True) or {}
     for pos, iid in enumerate(payload.get("order") or []):
-        row = db.session.get(FrontendNavItem, int(iid)) if str(iid).isdigit() else None
+        row = db.session.get(model, int(iid)) if str(iid).isdigit() else None
         if row:
             row.position = pos
     db.session.commit()
@@ -361,7 +345,7 @@ def frontend_nav_item_reorder():
 @admin_required
 def frontend_nav_megamenu(nid):
     """Each item's mega menu is edited on the Header page's Menu tab."""
-    item = db.session.get(FrontendNavItem, nid) or abort(404)
+    item = _nav_item(nid)
     return redirect(url_for("main.frontend_header", item=item.id) + "#menu")
 
 
@@ -457,18 +441,24 @@ def frontend_branding_save():
 def frontend_header():
     """The Header page: the menu (top-level items and their mega menus),
     the utility bar and the alert bar, above a live preview of the real
-    header. How they look is on Design → Header. ``?item=<id>`` opens that
-    item's mega menu editor on the Menu tab."""
+    header. How they look is on Design → Header, or for the Marathon website
+    on Design & branding. ``?item=<id>`` opens that item's mega menu editor on
+    the Menu tab."""
     from ..forms_registry import all_forms
 
-    s = _get_site_setting()
-    nav_items = FrontendNavItem.query.order_by(FrontendNavItem.position, FrontendNavItem.id).all()
+    s = parts.of(_get_site_setting())
+    nav_items = parts.nav_model(s).in_order()
     mm_item = None
     raw = (request.args.get("item") or "").strip()
     if raw.isdigit():
         mm_item = next((n for n in nav_items if n.id == int(raw)), None)
     return render_template(
-        "frontend_header.html", site=s, nav_items=nav_items, mm_item=mm_item, form_registry_all=all_forms()
+        "frontend_header.html",
+        site=s,
+        nav_items=nav_items,
+        mm_item=mm_item,
+        # A menu item opens a form in place only on the Fellowship website.
+        form_registry_all=[] if s.is_marathon else all_forms(),
     )
 
 

@@ -115,9 +115,9 @@ def _macros(ctx, which: str):
     if cache is None:
         cache = ctx.site_macros = {}
     if which not in cache:
-        cache[which] = current_app.jinja_env.get_template(f"frontend/{which}/_parts.html").make_module(
-            _vars(ctx)
-        )
+        v = _vars(ctx)
+        folder = v.get("site_parts_folder") or "frontend"
+        cache[which] = current_app.jinja_env.get_template(f"{folder}/{which}/_parts.html").make_module(v)
     return cache[which]
 
 
@@ -193,47 +193,52 @@ def _c(p: dict, key: str, default=""):
     return default if v in (None, "") else v
 
 
-def render(node, p, doc_id, ctx) -> Markup:
-    t = node.get("type") or ""
+def _utility_bar(ctx) -> str:
     v = _vars(ctx)
-    label = LABELS.get(t, t)
-    if t in HEADER_TYPES:
-        m = _macros(ctx, "headers")
-        variant = header_variant(v)
-        if t == "site_header":
-            html = m.header_shell(variant, _inner(node, doc_id, ctx))
-        elif t == "site_header_row":
-            html = m.header_row(variant, _inner(node, doc_id, ctx))
-        elif t == "site_logo":
-            html = m.header_logo(variant)
-        elif t == "site_menu":
-            html = m.header_menu(variant)
-        elif t == "site_menu_button":
-            html = m.header_menu_button(variant)
-        else:
-            html = current_app.jinja_env.get_template("frontend/_utility_bar.html").render(v)
-        return _finish(node, p, str(html), doc_id, ctx, label)
+    name = v.get("utility_bar_partial") or "frontend/_utility_bar.html"
+    return current_app.jinja_env.get_template(name).render(v)
+
+
+def _header_part(node, doc_id, ctx) -> str:
+    t = node["type"]
+    if t == "site_utility_bar":
+        return _utility_bar(ctx)
+    m, variant = _macros(ctx, "headers"), header_variant(_vars(ctx))
+    holds = {"site_header": "header_shell", "site_header_row": "header_row"}
+    if t in holds:
+        return getattr(m, holds[t])(variant, _inner(node, doc_id, ctx))
+    draws = {"site_logo": "header_logo", "site_menu": "header_menu", "site_menu_button": "header_menu_button"}
+    return getattr(m, draws[t])(variant)
+
+
+def _footer_group(node, p, doc_id, ctx) -> str:
+    inner = _inner(node, doc_id, ctx)
+    if _c(p, "hide_empty", False) and not getattr(ctx, "keep_markers", False) and not str(inner).strip():
+        return ""
+    return _macros(ctx, "footers").footer_group(_c(p, "kind", "column"), inner, _c(p, "cols", 1))
+
+
+def _footer_part(node, p, doc_id, ctx) -> str:
+    t = node["type"]
+    if t == "site_footer_group":
+        return _footer_group(node, p, doc_id, ctx)
     m = _macros(ctx, "footers")
     if t == "site_footer":
-        html = m.footer_shell(_c(p, "variant", "custom"), _inner(node, doc_id, ctx))
-    elif t == "site_footer_group":
-        inner = _inner(node, doc_id, ctx)
-        if _c(p, "hide_empty", False) and not getattr(ctx, "keep_markers", False) and not str(inner).strip():
-            html = ""
-        else:
-            html = m.footer_group(_c(p, "kind", "column"), inner, _c(p, "cols", 1))
-    elif t in FORMS:
-        form = _c(p, "form", "block")
-        fn = {
-            "site_footer_links": m.footer_links,
-            "site_footer_copyright": m.footer_copyright,
-            "site_footer_secondary_nav": m.footer_secondary_nav,
-            "site_footer_social": m.footer_social,
-        }[t]
-        html = fn(form)
-    else:
-        html = m.footer_block(FOOTER_BLOCKS[t][0])
-    return _finish(node, p, str(html).strip(), doc_id, ctx, label)
+        return m.footer_shell(_c(p, "variant", "custom"), _inner(node, doc_id, ctx))
+    formed = {
+        "site_footer_links": m.footer_links,
+        "site_footer_copyright": m.footer_copyright,
+        "site_footer_secondary_nav": m.footer_secondary_nav,
+        "site_footer_social": m.footer_social,
+    }
+    return formed[t](_c(p, "form", "block")) if t in formed else m.footer_block(FOOTER_BLOCKS[t][0])
+
+
+def render(node, p, doc_id, ctx) -> Markup:
+    t = node.get("type") or ""
+    in_header = t in HEADER_TYPES
+    html = str(_header_part(node, doc_id, ctx) if in_header else _footer_part(node, p, doc_id, ctx))
+    return _finish(node, p, html if in_header else html.strip(), doc_id, ctx, LABELS.get(t, t))
 
 
 # ———— Definitions ————
@@ -269,10 +274,10 @@ def _select(key: str, label: str, options: list, **extra) -> dict:
 
 
 THEME_NOTE = (
-    "Drawn as the site theme draws it. Its size and width are set in Design &gt; Header, "
+    "Drawn as the site theme draws it. Its size and width are set on the Design screen, "
     "and the menu on the Header screen."
 )
-FOOTER_NOTE = "Its content is set on the Footer screen; its background in Design &gt; Footer."
+FOOTER_NOTE = "Its content is set on the Footer screen; how it looks on the Design screen."
 
 
 def _el(
@@ -330,7 +335,7 @@ ELEMENTS = [
         "image",
         "site_header",
         3,
-        [_notice("The logo from Branding, or the site's name, linking to the home page.")],
+        [_notice("The website's logo, or its name, linking to the home page.")],
     ),
     _el(
         "site_menu",

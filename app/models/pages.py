@@ -15,11 +15,13 @@ class UrlRedirect(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
-class FrontendNavItem(db.Model):
-    """Top-level navigation item on the public header."""
+class NavItemFields:
+    """An item of a website's header menu, with or without a mega menu."""
 
-    __tablename__ = "frontend_nav_item"
-    id = db.Column(db.Integer, primary_key=True)
+    # The columns the first mega menu editor made; only the Fellowship
+    # website has any.
+    columns = ()
+
     position = db.Column(db.Integer, nullable=False, default=0)
     style = db.Column(db.String(16), nullable=False, default="text")  # text | button | two-line
     label = db.Column(db.String(160))
@@ -37,12 +39,10 @@ class FrontendNavItem(db.Model):
     # whose top holds its columns. While unset the panel draws ``columns``.
     megamenu_tree_json = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    columns = db.relationship(
-        "FrontendNavColumn",
-        cascade="all, delete-orphan",
-        order_by="FrontendNavColumn.position, FrontendNavColumn.id",
-        backref="nav_item",
-    )
+
+    @classmethod
+    def in_order(cls):
+        return cls.query.order_by(cls.position, cls.id).all()
 
     @property
     def megamenu_tree(self):
@@ -65,6 +65,26 @@ class FrontendNavItem(db.Model):
         if tree is not None:
             return sum(1 for c in tree["children"] if isinstance(c, dict) and c.get("type") == "mm_column")
         return min(len(self.columns), 3)
+
+
+class FrontendNavItem(NavItemFields, db.Model):
+    """The Fellowship website's menu."""
+
+    __tablename__ = "frontend_nav_item"
+    id = db.Column(db.Integer, primary_key=True)
+    columns = db.relationship(
+        "FrontendNavColumn",
+        cascade="all, delete-orphan",
+        order_by="FrontendNavColumn.position, FrontendNavColumn.id",
+        backref="nav_item",
+    )
+
+
+class MarathonNavItem(NavItemFields, db.Model):
+    """The Marathon website's menu."""
+
+    __tablename__ = "marathon_nav_item"
+    id = db.Column(db.Integer, primary_key=True)
 
 
 class FrontendNavColumn(db.Model):

@@ -1,0 +1,18 @@
+{# The colors of a bar on the Header screen while the Marathon website is on:
+   the theme's, which post as empty, or its own. `bar` starts the names of its
+   settings. #}
+{% macro bar_colors(bar) %}
+{% set _bg, _text = site[bar ~ '_bg_color'], site[bar ~ '_text_color'] %}
+<div class="st-field" data-bar-colors><span>Colors</span>
+  <div class="ds-seg-btns" role="radiogroup" aria-label="Colors">
+    <label><input type="radio" name="_{{ bar }}_colors" value="" data-bar-own{% if not _bg %} checked{% endif %}><span>The theme's</span></label>
+    <label><input type="radio" name="_{{ bar }}_colors" value="1" data-bar-own{% if _bg %} checked{% endif %}><span>Its own</span></label>
+  </div>
+  <input type="hidden" name="{{ bar }}_bg_color" value="" data-bar-none>
+  <input type="hidden" name="{{ bar }}_text_color" value="" data-bar-none>
+  <div data-bar-picks>
+    <div class="st-field"><span>Background</span><div class="mxa-color"><input type="color" name="{{ bar }}_bg_color" value="{{ _bg or '#1b1b22' }}" aria-label="Background"></div></div>
+    <div class="st-field"><span>Text</span><div class="mxa-color"><input type="color" name="{{ bar }}_text_color" value="{{ _text or '#ffffff' }}" aria-label="Text"></div></div>
+  </div>
+</div>
+{% endmacro %}

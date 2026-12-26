@@ -1,0 +1,31 @@
+{#- What the site costs, how much of it has been given, the way to give, and
+    where the rest goes (app/marathons/donations.py): the Donations element of
+    the page builder, in the footer or on a page. `d` is the summary. -#}
+{% macro ring(at) -%}
+{%- set circle = '<circle cx="16" cy="16" r="12" fill="none" stroke-width="4.4" ' -%}
+<span class="mx-ring mx-give-ring{% if not at %} is-early{% elif at > 24 %} is-full{% endif %}" style="--at: {{ at }}" aria-hidden="true"><span class="mx-ring-ticks"><svg viewBox="0 0 32 32">{{ circle|safe }}pathLength="24" stroke-dasharray=".64 .36" stroke-dashoffset="-.18"/></svg></span><svg viewBox="0 0 32 32">{{ circle|safe }}class="mx-ring-done"/></svg></span>
+{%- endmacro %}
+<section class="mx-give" aria-label="{{ d.title or 'Donations' }}">
+  <div class="mx-give-ask">
+    {% if d.title %}<h2>{{ d.title }}</h2>{% endif %}
+    {% if d.text %}<p class="mx-lines">{{ d.text }}</p>{% endif %}
+    {% if d.url %}<a class="mx-btn mx-btn--accent" href="{{ d.url|safe_url }}" target="_blank" rel="noopener">{{ icon('heart') }}{{ d.button }}</a>{% endif %}
+  </div>
+  {% if d.goal %}
+  <div class="mx-give-goal">{{ ring(d.at) }}
+    <div><strong>{{ 'Goal met' if d.met else d.left ~ ' to go' }}</strong>
+      <span>{{ d.raised }} of {{ d.goal }} for {{ d.year }}{% if d.over %}, {{ d.over }} over{% endif %}</span>
+      {% if d.latest %}<small>As of {{ d.latest }}</small>{% endif %}</div>
+  </div>
+  <div class="mx-give-costs">
+    <h3>What it costs</h3>
+    <table>{% for c in d.costs %}<tr><th scope="row">{{ c.name }}{% if c.monthly %} <small>{{ c.monthly }}</small>{% endif %}</th><td>{{ c.year }}</td></tr>{% endfor %}
+      <tr class="mx-give-sum"><th scope="row">Total for the year</th><td>{{ d.goal }}</td></tr></table>
+  </div>
+  {% endif %}
+  {% if d.extra_text or d.extra_to %}
+  <div class="mx-give-extra">{% if d.extra_title %}<h3>{{ d.extra_title }}</h3>{% endif %}
+    {% if d.extra_text %}<p class="mx-lines">{{ d.extra_text }}</p>{% endif %}
+    {% if d.extra_to %}<ul>{% for o in d.extra_to %}<li>{% if o.url %}<a href="{{ o.url|safe_url }}" target="_blank" rel="noopener">{{ o.name }}{{ icon('external-link') }}</a>{% else %}{{ o.name }}{% endif %}</li>{% endfor %}</ul>{% endif %}</div>
+  {% endif %}
+</section>

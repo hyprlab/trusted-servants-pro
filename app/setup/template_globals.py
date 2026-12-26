@@ -241,9 +241,9 @@ def _content_helpers(app):
 
 
 def _site_parts(app):
-    from ..utility_bar import utility_bar_context as _utility_bar_context
+    from ..marathons.parts import utility_bar as _utility_bar
 
-    app.jinja_env.globals["utility_bar_admin"] = _utility_bar_context
+    app.jinja_env.globals["utility_bar_admin"] = _utility_bar
     app.jinja_env.globals["utility_bar_icon_choices"] = lambda: [
         ("", "No icon"),
         ("phone", "Phone"),

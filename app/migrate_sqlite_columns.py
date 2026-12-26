@@ -152,6 +152,7 @@ SITE_SETTING_COLUMNS = (
     ("frontend_module_enabled", "BOOLEAN NOT NULL DEFAULT 1"),
     ("site_kind", "VARCHAR(16) NOT NULL DEFAULT 'fellowship'"),
     ("marathon_settings_json", "TEXT"),
+    ("marathon_parts_json", "TEXT"),
     ("marathon_homepage_page_id", "INTEGER"),
     ("mcp_enabled", "BOOLEAN NOT NULL DEFAULT 0"),
     ("frontend_enabled", "BOOLEAN NOT NULL DEFAULT 0"),

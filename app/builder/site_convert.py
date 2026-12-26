@@ -19,6 +19,7 @@ from flask import g
 from jinja2 import pass_context
 from markupsafe import Markup
 
+from ..marathons import parts as marathon_parts
 from . import render as R
 from .elements.site_parts import BLOCK_ELEMENT
 
@@ -138,6 +139,7 @@ def footer_tree(vars_: dict) -> dict:
 def stored(site, kind: str) -> dict | None:
     """The builder's tree for the header or footer when it is switched on,
     else None (the theme's or the layout's is drawn)."""
+    site = marathon_parts.of(site)
     if not site or not getattr(site, f"frontend_{kind}_builder", False):
         return None
     raw = getattr(site, f"frontend_{kind}_tree_json", None)
@@ -152,16 +154,20 @@ def stored(site, kind: str) -> dict | None:
 
 def footer_block_types(tree: dict) -> set:
     """The footer's parts a builder tree shows, as the Footer screen names
-    them (brand, link_columns, ...)."""
+    them (brand, link_columns, ...). The Marathon website's own go by their
+    element (mx_donations, ...)."""
+    from .elements.marathon_site import TYPES
     from .elements.site_parts import FOOTER_BLOCKS
+
+    names = {t: t for t in TYPES} | {t: block[0] for t, block in FOOTER_BLOCKS.items()}
 
     out = set()
 
     def walk(node):
         if not isinstance(node, dict):
             return
-        if node.get("type") in FOOTER_BLOCKS:
-            out.add(FOOTER_BLOCKS[node["type"]][0])
+        if node.get("type") in names:
+            out.add(names[node["type"]])
         for child in node.get("children") or []:
             walk(child)
 
@@ -170,6 +176,11 @@ def footer_block_types(tree: dict) -> set:
 
 
 def convert(kind: str, vars_: dict) -> dict:
+    if vars_["site"] is not None and vars_["site"].is_marathon:
+        from .marathon_convert import footer_tree as marathon_footer
+        from .marathon_convert import header_tree as marathon_header
+
+        return marathon_header() if kind == "header" else marathon_footer(vars_["footer_template_key"])
     return header_tree(vars_) if kind == "header" else footer_tree(vars_)
 
 
@@ -201,9 +212,12 @@ def render_tree(kind: str, tree: dict, vars_: dict, builder: bool = False, keep_
 @pass_context
 def render_site_part(context, kind: str):
     """The builder's header or footer on a public page (frontend/base.html),
-    or "" when the theme's or the layout's is drawn."""
+    or "" when the theme's or the layout's is drawn. The Marathon website's
+    own header and footer are trees too (marathon_convert.py)."""
     site = context.get("site")
     tree = stored(site, kind)
+    if tree is None and site is not None and site.is_marathon:
+        tree = convert(kind, context.get_all())
     if tree is None:
         return Markup("")
     cache = getattr(g, "_site_parts", None)

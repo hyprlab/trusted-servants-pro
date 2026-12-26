@@ -4,7 +4,8 @@
    <main>, so all of it is right the first time the page is drawn. */
 "use strict";
 {
-  const header = document.querySelector("[data-mx-header]");
+  const find = () => document.querySelector("[data-mx-header]");
+  let header = find();
   const main = document.querySelector("main");
   const SHRUNK_AT = 140;
   const COLOR = /rgba?\([^)]*\)|(?:oklab|oklch|lab|lch|color)\([^)]*\)/g;
@@ -121,7 +122,7 @@
   /** The logos outside the header, on the nearest background behind them. */
   async function matchLogos() {
     for (const logo of document.querySelectorAll("[data-mx-logo]")) {
-      if (header.contains(logo)) continue;
+      if (header?.contains(logo)) continue;
       let spot = null;
       for (let el = logo.parentElement; el && !spot; el = el.parentElement) spot = ground(el);
       const color = spot ? colorOf(spot) : [255, 255, 255];
@@ -131,6 +132,7 @@
   window.mxMatchLogos = matchLogos;
 
   async function match() {
+    if (!header) return;
     const mine = ++asked;
     const top = main.getBoundingClientRect().top + scrollY;
     const over = parseFloat(getComputedStyle(main).marginTop) < 0;
@@ -146,12 +148,13 @@
   }
   const matchAll = () => { match(); matchLogos(); };
 
-  const shrink = () => header.style.setProperty("--p", Math.min(1, Math.max(0, scrollY / SHRUNK_AT)).toFixed(3));
+  const shrink = () => header?.style.setProperty("--p", Math.min(1, Math.max(0, scrollY / SHRUNK_AT)).toFixed(3));
   addEventListener("scroll", shrink, { passive: true });
   addEventListener("resize", match);
   new MutationObserver(matchAll).observe(document.documentElement, { attributeFilter: ["data-theme"] });
   shrink();
   match();
-  // In the page builder the first element can change at any moment.
-  if (document.body.hasAttribute("data-hw-canvas")) setInterval(matchAll, 900);
+  // In the page builder the first element and the header can change at any
+  // moment.
+  if (document.body.hasAttribute("data-hw-canvas")) setInterval(() => { header = find(); matchAll(); }, 900);
 }

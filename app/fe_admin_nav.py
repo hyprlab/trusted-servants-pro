@@ -101,7 +101,11 @@ _SECTIONS = [
 ]
 
 _ROWS = {row[0]: row for _, items in _SECTIONS for row in items}
-_SHARED = ("homepage", "pages", "redirects", "caching", "cookies", "library", "metrics")
+_LOOK = ("emails",)
+_STRUCTURE = ("header", "footer")
+_CONTENT = ("homepage", "pages")
+_SITE = ("redirects", "caching", "cookies", "library", "metrics")
+_SHARED = {*_LOOK, *_STRUCTURE, *_CONTENT, *_SITE}
 
 # The Marathon website's menu: its own screens, and the ones both share.
 _MARATHON_SECTIONS = [
@@ -140,17 +144,29 @@ _MARATHON_SECTIONS = [
         "Look",
         [
             ("design", "Design & branding", "sliders", "main.marathon_design", ("main.marathon_design",)),
-            ("menu", "Menu & footer", "panel-top", "main.marathon_menu", ("main.marathon_menu",)),
-            _ROWS["emails"],
+            *(_ROWS[key] for key in _LOOK),
         ],
     ),
-    ("Content", [_ROWS[key] for key in _SHARED[:2]]),
-    ("Site", [_ROWS[key] for key in _SHARED[2:]]),
+    (
+        "Structure",
+        [
+            *(_ROWS[key] for key in _STRUCTURE),
+            (
+                "donations",
+                "Donations",
+                "hand-coins",
+                "main.marathon_donations",
+                ("main.marathon_donations",),
+            ),
+        ],
+    ),
+    ("Content", [_ROWS[key] for key in _CONTENT]),
+    ("Site", [_ROWS[key] for key in _SITE]),
 ]
 
 # Screens that only shape the Fellowship website. While the Marathon website is
 # on they lead to its overview (routes/hooks.py).
-FELLOWSHIP_ONLY = {name for key, row in _ROWS.items() if key not in (*_SHARED, "emails") for name in row[4]}
+FELLOWSHIP_ONLY = {name for key, row in _ROWS.items() if key not in _SHARED for name in row[4]}
 
 # Entries that leave the website area get an outward arrow.
 _EXTERNAL = {"metrics"}

@@ -57,6 +57,7 @@ PREVIEWABLE = {
     "main.frontend_cookie_compliance_save",
     "main.frontend_nav_item_edit",
     "main.marathon_design_save",
+    "main.marathon_donations_save",
 }
 
 # Fields that would delete a stored file if a save ran with them.

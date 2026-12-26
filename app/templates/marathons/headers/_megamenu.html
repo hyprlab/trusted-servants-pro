@@ -1,0 +1,27 @@
+{#- A menu item's mega menu, made in the page builder: the panel under the
+    header, and the macros its elements draw themselves with
+    (app/builder/elements/megamenu_parts.py). Imported for those, without
+    `ni`, it draws nothing. -#}
+{% macro mark(name, color, size) -%}
+{% if name %}<i class="mx-mega-icon"{% if color or size %} style="{% if color %}color: {{ color }};{% endif %}{% if size %}font-size: {{ size }}px{% endif %}"{% endif %}>{{ icon(name) }}</i>{% endif %}
+{%- endmacro %}
+{% macro mm_col(inner) -%}<div class="mx-mega-col">{{ inner }}</div>{%- endmacro %}
+{% macro mm_block(link, _i=0) -%}
+{%- set scale = 'font-size: ' ~ (link.link_size_pct / 100)|round(2) ~ 'em;' if link.link_size_pct else '' -%}
+{%- set look = scale ~ ('color: ' ~ link.custom_color if link.override_color else '') -%}
+{%- set to = ' target="_blank" rel="noopener"'|safe if link.open_in_new_tab else '' -%}
+{% if link.kind == 'title' %}<h2 class="mx-mega-title">{{ link.label }}</h2>
+{% elif link.kind == 'section' %}<h3 class="mx-mega-section">{{ link.label }}</h3>
+{% elif link.kind == 'search' %}<form class="mx-mega-search" action="{{ url_for('marathons.browse') }}" role="search">{{ icon('search') }}<input type="search" name="q" placeholder="{{ link.label }}" aria-label="{{ link.label or 'Find a marathon' }}"></form>
+{% elif link.kind == 'admin_login' %}<div class="mx-mega-row">
+  {% if mx_account %}<a class="mx-btn mx-btn--brand" href="{{ url_for('marathons.account_home') }}">{{ icon(link.icon_before or 'user') }}My marathons</a>
+  {% else %}<a class="mx-btn mx-btn--quiet" href="{{ url_for('marathons.sign_in') }}">{{ icon(link.icon_before or 'log-in') }}Sign in</a>{% if mx.signup_open %}<a class="mx-btn mx-btn--accent" href="{{ mx_join_url }}">Post a marathon</a>{% endif %}{% endif %}</div>
+{% else %}<a class="{{ 'mx-btn mx-btn--brand' if link.kind == 'button' else 'mx-mega-link' }}" href="{{ link.url|safe_url }}"{{ to }}{% if look %} style="{{ look }}"{% endif %}>{{ mark(link.icon_before, link.icon_before_color, link.icon_before_size) }}<span>{{ link.label }}</span>{{ mark(link.icon_after, link.icon_after_color, link.icon_after_size) }}</a>
+{% endif %}
+{%- endmacro %}
+{% if ni is defined %}
+<div class="mx-mega{% if mm_canvas(ni) %} is-open{% endif %}" id="mx-mega-{{ ni.id }}" data-mx-mega-panel="{{ ni.id }}">
+  <button type="button" class="mx-mega-back" data-mx-mega-back>{{ icon('chevron-left') }}{{ ni.label or ni.line2 or 'Menu' }}</button>
+  <div class="mx-mega-in"{% if mm_canvas(ni) %} id="hw-canvas-root"{% endif %}>{% if not mm_canvas(ni) %}{{ render_megamenu(ni, ni.megamenu_tree) }}{% endif %}</div>
+</div>
+{% endif %}

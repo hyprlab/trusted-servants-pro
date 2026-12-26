@@ -1,0 +1,54 @@
+{#- Footer screen: the Fellowship website's copyright line. -#}
+  {# ── Copyright ── #}
+  {% call fs_part('copyright') %}
+    {{ fs_missing('copyright') }}
+    {% set _site_name = (site.frontend_title if site else '') or 'Trusted Servants' %}
+    <div class="ds-group st-group-body fe-footer-editor cr-builder" data-cr-builder
+         data-site-name="{{ _site_name }}" data-year="{{ now_year() if now_year is defined else 2026 }}">
+      <input type="hidden" name="footer_copyright_present" value="1">
+      <div class="cr-preview" aria-live="polite"><span class="muted smaller">Shows as</span><p data-cr-preview></p></div>
+
+      <div class="cr-parts" data-cr-parts>
+        <label class="mode-toggle pop-switch"><input type="checkbox" data-cr-symbol checked><span class="mode-track"><span class="mode-thumb"></span></span><span>Start with the © sign</span></label>
+
+        <div class="st-field"><span>Year</span>
+          <div class="ds-seg-btns cr-seg" role="radiogroup" aria-label="Year">
+            <label><input type="radio" name="_cr_year" value="now" data-cr-year checked><span>This year</span></label>
+            <label><input type="radio" name="_cr_year" value="range" data-cr-year><span>From a year to now</span></label>
+            <label><input type="radio" name="_cr_year" value="none" data-cr-year><span>No year</span></label>
+          </div>
+          <label class="cr-inline" data-cr-range hidden>Starting in
+            <input type="number" min="1900" max="2100" step="1" data-cr-start placeholder="2019">
+          </label>
+          <small class="muted">This year updates by itself every January.</small>
+        </div>
+
+        <div class="st-field"><span>Name</span>
+          <div class="ds-seg-btns cr-seg" role="radiogroup" aria-label="Name">
+            <label><input type="radio" name="_cr_name" value="site" data-cr-namemode checked><span>The site name</span></label>
+            <label><input type="radio" name="_cr_name" value="custom" data-cr-namemode><span>Another name</span></label>
+          </div>
+          <small class="muted" data-cr-sitename-note>{{ _site_name }}, from <a href="{{ url_for('main.frontend_branding') }}">Branding</a>.</small>
+          <input type="text" data-cr-name placeholder="Our intergroup's full name" hidden>
+        </div>
+
+        <label class="st-field"><span>After the name</span>
+          <input type="text" data-cr-ending list="cr-endings" placeholder="All rights reserved.">
+          <datalist id="cr-endings">
+            <option value="All rights reserved."></option>
+            <option value="Some rights reserved."></option>
+          </datalist>
+          <small class="muted">Optional. Leave it empty to end with the name.</small>
+        </label>
+      </div>
+
+      <details class="cr-own" data-cr-own>
+        <summary>Write the whole line myself</summary>
+        <label class="st-field"><span>Copyright line</span>
+          <input type="text" name="footer_copyright" value="{{ _f.copyright or '' }}" data-cr-raw
+                 placeholder="© {year} {site_name}. All rights reserved.">
+          <small class="muted"><code>{year}</code> becomes this year and <code>{site_name}</code> the site name. Left empty, the footer uses © {year} {site_name}. All rights reserved. Bold, italic and links are allowed as HTML.</small>
+        </label>
+      </details>
+    </div>
+  {% endcall %}{# /fs_part #}

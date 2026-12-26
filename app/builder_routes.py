@@ -40,6 +40,7 @@ from .builder import legacy as L
 from .builder import render as R
 from .builder.breakpoints import BREAKPOINTS
 from .imgcache import IMAGE_EXTENSIONS
+from .marathons import parts as marathon_parts
 from .models import MediaItem, Page, Popup, db
 
 bp = Blueprint("builder", __name__, url_prefix="/tspro/frontend/builder")
@@ -74,11 +75,14 @@ MENU_TYPES = ("menu", "menu_link", "menu_dropdown", "menu_custom_dropdown", "men
 
 def _other_site_types() -> list[str]:
     """The elements that show the other website's content."""
-    from .builder.elements.marathon_parts import FELLOWSHIP_BLOCKS, TYPES
+    from .builder.elements import marathon_parts as mx_elements
+    from .builder.elements import marathon_site
     from .models import SiteSetting
 
     site = SiteSetting.query.first()
-    return list(FELLOWSHIP_BLOCKS if site is not None and site.is_marathon else TYPES)
+    if site is not None and site.is_marathon:
+        return [*mx_elements.FELLOWSHIP_BLOCKS, "site_footer_meeting_locations"]
+    return [*mx_elements.TYPES, *marathon_site.TYPES]
 
 
 def hidden_types(kind: str) -> list[str]:
@@ -88,15 +92,16 @@ def hidden_types(kind: str) -> list[str]:
     menu's columns and blocks outside its builder, and in those three the
     page's own blocks (the wiki sidebar reads a page's
     headings; Lottie plays through the page's player)."""
+    from .builder.elements import marathon_site
     from .builder.elements.megamenu_parts import TYPES as MEGAMENU_TYPES
     from .builder.elements.site_parts import FOOTER_TYPES, HEADER_TYPES
 
     out = popup_hidden() if kind == "popup" else []
     out += _other_site_types()
     if kind != "header":
-        out += list(HEADER_TYPES) + ["header_builder"]
+        out += [*HEADER_TYPES, *marathon_site.HEADER_TYPES, "header_builder"]
     if kind != "footer":
-        out += list(FOOTER_TYPES)
+        out += [*FOOTER_TYPES, *marathon_site.FOOTER_TYPES]
     if kind not in SITE_PARTS:
         out += list(MENU_TYPES)
     if kind != MEGAMENU:
@@ -113,15 +118,19 @@ def _admins_only():
         abort(403)
 
 
+def _part_site():
+    """The settings the header and footer of the website that is on are kept
+    in."""
+    from .frontend import _site
+
+    return marathon_parts.of(_site()) or abort(404)
+
+
 def _doc(kind: str, doc_id: int):
     if kind in SITE_PARTS:
-        from .frontend import _site
-
-        return _site() or abort(404)
+        return _part_site()
     if kind == MEGAMENU:
-        from .models import FrontendNavItem
-
-        return db.session.get(FrontendNavItem, doc_id) or abort(404)
+        return db.session.get(marathon_parts.nav_model(_part_site()), doc_id) or abort(404)
     model = KINDS.get(kind) or abort(404)
     return db.session.get(model, doc_id) or abort(404)
 
@@ -239,10 +248,10 @@ def _pick_lists() -> dict:
 def _megamenus() -> list[dict]:
     """The menu items with a mega menu, each with its builder's addresses,
     for the header's Site menu (controls-tspro.js TsMegamenusInput)."""
-    from .models import FrontendNavItem
-
     out = []
-    for ni in FrontendNavItem.query.filter_by(has_megamenu=True).order_by(FrontendNavItem.position):
+    for ni in marathon_parts.nav_model(_part_site()).in_order():
+        if not ni.has_megamenu:
+            continue
         out.append(
             {
                 "id": ni.id,
@@ -633,9 +642,7 @@ def save_site_part(kind):
     switched to it."""
     if kind not in SITE_PARTS:
         abort(404)
-    from .frontend import _site
-
-    site = _site() or abort(404)
+    site = _part_site()
     data = request.get_json(silent=True) or {}
     tree = data.get("tree")
     if not isinstance(tree, dict) or tree.get("type") != "root":
@@ -657,9 +664,7 @@ def use_site_part(kind):
     the theme's (the chosen layout's). The builder's is kept either way."""
     if kind not in SITE_PARTS:
         abort(404)
-    from .frontend import _site
-
-    site = _site() or abort(404)
+    site = _part_site()
     on = request.form.get("on") == "1"
     if on and not getattr(site, f"frontend_{kind}_tree_json", None):
         on = False
@@ -680,9 +685,7 @@ def reset_site_part(kind):
     theme's (the chosen layout's), and the builder starts from it again."""
     if kind not in SITE_PARTS:
         abort(404)
-    from .frontend import _site
-
-    site = _site() or abort(404)
+    site = _part_site()
     setattr(site, f"frontend_{kind}_tree_json", None)
     setattr(site, f"frontend_{kind}_builder", False)
     db.session.commit()
