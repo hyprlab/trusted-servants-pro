@@ -8,7 +8,7 @@ from functools import wraps
 from flask import flash, redirect, request, session, url_for
 
 from ..models import SiteSetting, db
-from . import accounts, artwork, drafting, links, mail, places, queries, times
+from . import accounts, artwork, drafting, links, mail, places, queries, second_factor, times
 from .blueprint import bp
 from .context import account_page as page
 from .context import cards
@@ -45,11 +45,6 @@ def approved(view):
 # ———— Signing in ————
 
 
-def _after_sign_in():
-    after = session.pop("mx_next", "")
-    return after if after.startswith("/account") else url_for("marathons.account_home")
-
-
 @bp.route("/account/sign-in", methods=["GET", "POST"])
 def sign_in():
     if request.method == "GET":
@@ -63,9 +58,8 @@ def sign_in():
     if not accounts.check_password(account, request.form.get("password")):
         accounts.count_try(mx_user=email, mx_ip=ip)
         return page("sign_in", email=email, error="That email and password don't match. Try again."), 401
-    accounts.clear_tries(email)
-    accounts.sign_in(account)
-    return redirect(_after_sign_in())
+    accounts.clear_tries(email, "mx_user")  # wrong codes count until a right one
+    return second_factor.carry_on(account)
 
 
 @bp.route("/account/sign-out", methods=["POST"])
@@ -107,9 +101,8 @@ def reset_password(token):
         if not error:
             accounts.set_password(account, request.form["password"])
             db.session.commit()
-            accounts.clear_tries(account.email)
-            accounts.sign_in(account)
-            return redirect(url_for("marathons.account_home"))
+            accounts.clear_tries(account.email, "mx_user")
+            return second_factor.carry_on(account)
     return page("reset", account=account, error=error)
 
 

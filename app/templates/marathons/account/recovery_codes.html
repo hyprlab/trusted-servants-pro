@@ -1,0 +1,9 @@
+{#- The recovery codes, shown this once. -#}
+{% extends "marathons/account/door.html" %}
+{% block page_title %}Your recovery codes{% endblock %}
+{% block words %}<h1>Save your recovery codes</h1><p class="mx-lead">{{ 'The old ones no longer work.' if new else 'Two-factor sign-in is on.' }} If you lose your phone, each of these signs you in once.</p>{% endblock %}
+{% block door %}
+<ul class="ac-codes">{% for code in codes %}<li>{{ code }}</li>{% endfor %}</ul>
+<p class="ac-help">Keep them somewhere safe. They aren't shown again.</p>
+<div class="ac-door-end"><a class="mx-btn mx-btn--brand mx-btn--big" href="{{ after }}">I saved them</a><button type="button" class="mx-btn mx-btn--quiet" data-mx-copy="{{ codes|join('\n') }}">{{ icon('copy') }}Copy</button></div>
+{% endblock %}

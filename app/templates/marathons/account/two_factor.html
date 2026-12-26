@@ -1,0 +1,16 @@
+{#- Setting up two-factor sign-in, half signed in or from the profile. -#}
+{% extends "marathons/account/door.html" %}
+{% block page_title %}Set up two-factor sign-in{% endblock %}
+{% block words %}<h1>Set up two-factor sign-in</h1><p class="mx-lead">After your password, you'll type a code from an app on your phone.</p>{% endblock %}
+{% block door %}
+<ol class="ac-steps">
+  <li><b>Scan this picture</b><p class="ac-help">Use an authenticator app such as 2FAS, Google Authenticator, Aegis or 1Password.</p>
+    <img class="ac-qr" src="{{ qr }}" width="190" height="190" alt="QR code for your authenticator app">
+    <details class="ac-key"><summary>Can't scan it?</summary><p class="ac-help">Type this key into the app instead:</p><code>{{ secret }}</code></details></li>
+  <li><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="ac-field"><label for="code">Type the code the app shows</label><input class="ac-code" id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>{% if error %}<p class="ac-problem" role="alert">{{ error }}</p>{% endif %}</div>
+    <button class="mx-btn mx-btn--brand mx-btn--big">Turn it on</button></form></li>
+</ol>
+{% if signed_in %}<a class="ac-later" href="{{ url_for('marathons.account_profile') }}#two-factor">Cancel</a>
+{% else %}<form class="ac-later" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="mx-link" name="action" value="skip">Skip for now</button></form>{% endif %}
+{% endblock %}

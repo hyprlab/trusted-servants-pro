@@ -23,4 +23,5 @@
     <div class="ac-field"><label for="si-new">New password</label><input id="si-new" name="password" type="password" autocomplete="new-password"><p class="ac-help">Leave empty to keep the one you have.</p></div>
     {% if not mx_by_admin %}<div class="ac-field"><label for="si-current">Your current password</label><input id="si-current" name="current" type="password" autocomplete="current-password" required></div>{% endif %}</div>
   <button class="mx-btn mx-btn--quiet">Change sign-in details</button></form>
+{% include "marathons/account/_two_factor.html" %}
 {% endblock %}

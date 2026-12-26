@@ -23,7 +23,7 @@ RESET_HOURS = 2
 INVITE_HOURS = 24 * 7  # the link a new account chooses its first password with
 # How many tries each address gets, by what is being tried (LoginFailure.kind).
 WINDOW = timedelta(minutes=15)
-LIMITS = {"mx_user": 8, "mx_ip": 20, "mx_reset": 5, "mx_join": 5}
+LIMITS = {"mx_user": 8, "mx_code": 8, "mx_ip": 20, "mx_reset": 5, "mx_join": 5}
 
 
 def clean_email(value):
@@ -109,14 +109,16 @@ def count_try(**keys):
 
 
 def is_locked(account):
-    """Whether too many wrong passwords keep the group out for now."""
-    return bool(account.reach) and limited("mx_user", clean_email(account.email))
+    """Whether too many wrong passwords or codes keep the group out for now."""
+    email = clean_email(account.email)
+    return bool(account.reach) and (limited("mx_user", email) or limited("mx_code", email))
 
 
-def clear_tries(email):
-    LoginFailure.query.filter_by(kind="mx_user", key=clean_email(email)[:255]).delete(
-        synchronize_session=False
-    )
+def clear_tries(email, *kinds):
+    """Forget the wrong passwords and codes, or only those of ``kinds``."""
+    LoginFailure.query.filter(
+        LoginFailure.kind.in_(kinds or ("mx_user", "mx_code")), LoginFailure.key == clean_email(email)[:255]
+    ).delete(synchronize_session=False)
     db.session.commit()
 
 

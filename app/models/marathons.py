@@ -10,6 +10,7 @@ import json
 from datetime import datetime
 
 from .base import db
+from .second_factor import SecondFactor
 
 ACCOUNT_STATUSES = ("pending", "approved", "declined", "suspended")
 MARATHON_FORMATS = ("online", "in_person", "hybrid")
@@ -44,7 +45,7 @@ class MarathonProgram(db.Model):
 STAND_IN = "@no-email.invalid"
 
 
-class MarathonAccount(Placed, db.Model):
+class MarathonAccount(Placed, SecondFactor, db.Model):
     """A fellowship's own account on the Marathon website. It is separate
     from ``User``: it never signs in to TS Pro admin."""
 

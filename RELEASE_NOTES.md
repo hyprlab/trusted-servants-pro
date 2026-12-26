@@ -19,7 +19,8 @@ New features:
 - marathon meetings by the hour: pick one in the filters, or click it on the Night Shift clock
 - a page with its own short address for each marathon, with the full schedule
 - fellowship accounts: sign up, get approved once, then post and update marathons without an admin
-- password reset, unlock and editing of fellowship accounts by an admin, as for TS Pro users
+- password reset, unlock, editing and bulk delete of fellowship accounts by an admin, as for TS Pro users
+- two-factor sign-in for fellowship accounts, turned on by the group or required by an admin
 - a marathon schedule with every time slot laid out from the start to the end, ready to fill in
 - artwork and group logo uploads for marathons
 - adding and editing any marathon in TS Pro admin, for groups with or without an account
@@ -38,6 +39,7 @@ Changes:
 Fixes:
 
 - a new picture sometimes showing as broken to the first visitors
+- the bar for selected rows on list pages stacking its buttons instead of showing them in a line
 - page builder sections, titles and column gaps keeping their desktop sizes on tablets and phones
 
 ## 5.3.1 — 2026-12-23 (latest)

@@ -21,6 +21,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - Marathon search by place (`app/marathons/search.py`, `places.py`, `fold.py`): names of regions, counties and countries from `places.db`, built from GeoNames files by `scripts/build_places.py`. Groups and marathons store `country`, `city`, `postal_code` and `place_terms` (`models/marathons.py`, `Placed`), and `region` is the label made from them. Places typed before are worked out at boot (`places.fill`).
 - The marathon schedule editor saves the start, end, time zone and slot length (`marathon.slot_minutes`) with the meetings, and lists the open slots between them (`static/marathons/js/span.js`). Open slots aren't stored.
 - Admin tools for fellowship accounts (`app/routes/marathon_accounts.py`): edit, reset password, unlock and `marathon_account.password_reset_allowed`. They share the Reset password dialog (`_pwreset_modal.html`, `pwreset_action`) and the password generator (`users/_pwgen_fields.html`) with the Users screen, and are in the activity log.
+- Two-factor sign-in for fellowship accounts (`app/marathons/second_factor.py`). The columns and methods are a mixin shared with `User` (`app/models/second_factor.py`), and wrong codes have their own limit (`mx_code`).
+- `POST /tspro/marathons/accounts/bulk` deletes the accounts checked in the list, through the shared bulk selection of `admin/controls.js`.
 - Web addresses in marathon forms are completed and checked in the browser and on the server (`app/marathons/links.py`, `static/marathons/js/links.js`).
 - `marathon_account.meets_online` and `meets_in_person`, set by the sign-up form and the group's profile.
 - Each theme's hero moves and follows the pointer (`static/marathons/js/heroes/`, one module per hero, loaded by `site.js` only where there is a hero). It runs only while the hero is in view, never for visitors who ask for less motion, and the hero's "Keep the picture still" switch turns it off.
@@ -39,6 +41,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 ### Fixed
 
 - Thumbnails are written under a passing name and moved into place (`_save_thumb` in `app/thumbnails.py`). A second request could be sent a half-written file, which browsers then kept for a month.
+- `.lst-bulkbar` is a flex row again: its `display` was missing.
 - Global styles' tablet and phone values apply again (`resolve` in `app/builder/styles.py`). Its defaults, and styles saved from them, used Hyprweb's breakpoint ids, which wrote no media query. Where nothing else is set, section padding goes from 96px to 72px on tablets and 56px on phones, and on phones the sides from 32px to 20px, the gap between columns from 32px to 24px, and Icon Box and Image Box titles from 28px to 23px. The `hw-h1` to `hw-h4` and `hw-text-lead` sizes follow too.
 
 ## [5.3.1] — 2026-12-23

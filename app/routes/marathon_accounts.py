@@ -198,6 +198,15 @@ def marathon_account_add():
     return _to_account(account)
 
 
+def _set_two_factor(account, required):
+    """On, the group sets it up at its next sign-in; off clears what it set
+    up, which also helps one that lost its phone and its recovery codes."""
+    if required:
+        account.mfa_required = True
+    elif account.mfa_required or account.mfa_enabled:
+        account.clear_mfa()
+
+
 @bp.route("/marathons/accounts/<int:account_id>/edit", methods=["POST"])
 @admin_required
 def marathon_account_edit(account_id):
@@ -209,6 +218,8 @@ def marathon_account_edit(account_id):
     for name, value in values.items():
         setattr(account, name, value)
     account.password_reset_allowed = request.form.get("password_reset_allowed") == "1"
+    was_required = account.mfa_required
+    _set_two_factor(account, request.form.get("mfa_required") == "1")
     moved = bool(email) and email != account.email
     if moved:
         account.email = email
@@ -217,6 +228,9 @@ def marathon_account_edit(account_id):
         account.reset_token_hash = account.reset_expires_at = None
     db.session.commit()
     _log("marathon_account.update", account, f"Edited the fellowship account {account.group_name}")
+    if account.mfa_required != was_required:
+        turned = "Required" if account.mfa_required else "Turned off"
+        _log("marathon_account.mfa", account, f"{turned} two-factor sign-in for {account.group_name}")
     flash(f"{account.group_name} saved", "success")
     return _back(account)
 
@@ -299,16 +313,46 @@ def marathon_account_open(account_id):
     return redirect(url_for("marathons.account_home"))
 
 
-@bp.route("/marathons/accounts/<int:account_id>/delete", methods=["POST"])
-@admin_required
-def marathon_account_delete(account_id):
-    account = db.get_or_404(MarathonAccount, account_id)
-    name, logo = account.group_name, account.logo_filename
+# ———— Deleting ————
+
+
+def _delete(account):
+    """The account with its marathons, their artwork and its logo."""
+    name, logo, account_id = account.group_name, account.logo_filename, account.id
     for marathon in list(account.marathons):
         drafting.delete(marathon)
     db.session.delete(account)
     db.session.commit()
     artwork.discard(logo)
-    activity.log("marathon_account.delete", entity_type="marathon_account", summary=f"Deleted {name}")
+    activity.log(
+        "marathon_account.delete",
+        entity_type="marathon_account",
+        entity_id=account_id,
+        summary=f"Deleted the fellowship account {name}",
+    )
+    return name
+
+
+@bp.route("/marathons/accounts/<int:account_id>/delete", methods=["POST"])
+@admin_required
+def marathon_account_delete(account_id):
+    name = _delete(db.get_or_404(MarathonAccount, account_id))
     flash(f"{name} and its marathons deleted", "success")
     return redirect(url_for("main.marathon_accounts"))
+
+
+@bp.route("/marathons/accounts/bulk", methods=["POST"])
+@admin_required
+def marathon_accounts_bulk():
+    """Delete the accounts ticked in the list, and stay on its tab."""
+    ids = {int(raw) for raw in request.form.getlist("ids") if raw.isdigit()}
+    rows = MarathonAccount.query.filter(MarathonAccount.id.in_(ids)).all() if ids else []
+    names = [_delete(account) for account in rows] if request.form.get("action") == "delete" else []
+    if len(names) == 1:
+        flash(f"{names[0]} and its marathons deleted", "success")
+    elif names:
+        flash(f"{len(names)} accounts and their marathons deleted", "success")
+    else:
+        flash("No accounts were selected", "info")
+    show = request.form.get("show", "")
+    return redirect(url_for("main.marathon_accounts", show=show if show in dict(ACCOUNT_TABS) else None))

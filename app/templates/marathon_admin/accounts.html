@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_row_menu.html" import row_menu %}
-{% from "_list_page.html" import search_form with context %}
+{% from "_list_page.html" import search_form, bulk_bar with context %}
 {% from "marathon_admin/_parts.html" import type_chip, state, marathon_table, account_table, tabs with context %}
 {% block heading %}Fellowship accounts{% endblock %}
 {% block heading_help %}The groups that post marathons. You approve each account once; after that a group publishes and changes its marathons without you. These accounts can't sign in to TS Pro admin.{% endblock %}
@@ -10,9 +10,11 @@
 <div class="fe-admin-layout">
   {% include "_frontend_subnav.html" %}
   <div class="fe-admin-main">
+    <form id="accounts-bulk" method="post" action="{{ url_for('main.marathon_accounts_bulk') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="show" value="{{ show }}"><input type="hidden" name="action" value="" data-bulk-action-field></form>
     <section class="card" data-no-collapse><div class="card-head">{{ tabs(tab_items, show, 'main.marathon_accounts', counts) }}
       {{ search_form(url_for(request.endpoint), {'show': show}, q, 'Group or email', 'Find an account') }}</div>
-      <div data-live="list">{% if rows %}{{ account_table(rows) }}{% else %}<p class="muted">{{ 'Nothing matches that search.' if q else 'Nobody is waiting.' if show == 'pending' else 'None.' }}</p>{% endif %}</div></section>
+      <div data-live="list" data-bulk-scope="accounts-bulk">{% if rows %}{{ account_table(rows) }}
+        {% call bulk_bar() %}<button type="button" class="btn btn-sm btn-danger" data-bulk="delete" data-bulk-noun="account" data-bulk-confirm="Their marathons, schedules and artwork are deleted too. This can't be undone.">Delete</button>{% endcall %}{% else %}<p class="muted">{{ 'Nothing matches that search.' if q else 'Nobody is waiting.' if show == 'pending' else 'None.' }}</p>{% endif %}</div></section>
   </div></div>
 {% include "marathon_admin/_account_dialogs.html" %}
 <div class="modal" id="account-modal" aria-hidden="true"><div class="modal-backdrop" data-close></div><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="account-new-title">

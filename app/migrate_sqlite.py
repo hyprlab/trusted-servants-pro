@@ -472,6 +472,10 @@ def _marathon_columns(add):
     add("marathon_account", "meets_online", "BOOLEAN NOT NULL DEFAULT 1")
     add("marathon_account", "meets_in_person", "BOOLEAN NOT NULL DEFAULT 0")
     add("marathon_account", "password_reset_allowed", "BOOLEAN NOT NULL DEFAULT 1")
+    add("marathon_account", "mfa_required", "BOOLEAN NOT NULL DEFAULT 0")
+    add("marathon_account", "mfa_enabled", "BOOLEAN NOT NULL DEFAULT 0")
+    add("marathon_account", "mfa_secret_enc", "BLOB")
+    add("marathon_account", "mfa_recovery_codes_json", "TEXT")
     add("marathon", "slot_minutes", "INTEGER NOT NULL DEFAULT 60")
 
 

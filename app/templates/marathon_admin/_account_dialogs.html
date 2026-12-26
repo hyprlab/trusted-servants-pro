@@ -12,6 +12,8 @@
         <div class="dlg-section-fields user-edit-toggles"><label>Email<input name="email" type="email" maxlength="254" placeholder="Without one, only admins post for the group"></label>
           <label class="mode-toggle user-edit-toggle"><input type="checkbox" name="password_reset_allowed" value="1"><span class="mode-track"><span class="mode-thumb"></span></span>
             <span class="user-edit-toggle-label"><b>Self-reset password</b><span class="muted smaller">The group may use Forgot your password on the website.</span></span></label>
+          <label class="mode-toggle user-edit-toggle" title="Turning it off clears what the group set up. Do that when it lost its phone and its recovery codes."><input type="checkbox" name="mfa_required" value="1"><span class="mode-track"><span class="mode-thumb"></span></span>
+            <span class="user-edit-toggle-label"><b>Require two-factor (2FA)</b><span class="muted smaller">The group sets it up at its next sign-in.</span></span></label>
           <div class="user-edit-pw-row" data-account-password><span class="user-edit-toggle-label"><b>Password</b><span class="muted smaller">Set a new one and email it to the group.</span></span>
             <button type="button" class="btn btn-sm js-pwreset-open">{{ icon('key') }} Reset password</button></div></div></section></div>
     <div class="modal-foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Save changes</button></div></form></div></div>
@@ -28,7 +30,7 @@
     form.action = ACTION.replace(/\/0\/edit$/, '/' + account.id + '/edit');
     for (const name of ['group_name', 'contact_name', 'phone', 'email', 'program_id']) form.elements[name].value = account[name] ?? '';
     form.elements.email.required = !!account.email;
-    form.elements.password_reset_allowed.checked = account.password_reset_allowed;
+    for (const name of ['password_reset_allowed', 'mfa_required']) form.elements[name].checked = account[name];
     const row = form.querySelector('[data-account-password]'), reset = row.querySelector('button');
     row.hidden = !account.email;
     Object.assign(reset.dataset, { uid: account.id, username: account.group_name, email: account.email });

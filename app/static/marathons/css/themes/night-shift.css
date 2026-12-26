@@ -70,7 +70,7 @@ html[data-theme="dark"] {
    stands in the middle of a dial. */
 .ac-top { padding-bottom: 30px; }
 .ac-top:has(.ac-tools)::after { display: none; }
-.ac-door::after { right: 50%; top: 50%; width: 1060px; transform: translate(50%, -50%); background: repeating-conic-gradient(from 4deg, color-mix(in srgb, currentcolor 9%, transparent) 0 7deg, transparent 7deg 15deg); animation: mx-ring-turn 240s linear infinite; }
+.ac-door::after { right: 50%; top: 50%; width: 1060px; transform: translate(50%, -50%); background: repeating-conic-gradient(from 4deg, color-mix(in srgb, currentcolor 9%, transparent) 0 7deg, transparent 7deg 15deg); }
 .mx-event-art { transform: none; }
 .mx-event-art img, .mx-group-logo { border-radius: var(--mx-r); }
 .mx-event-code, .mx-crest { position: relative; display: grid; place-items: center; width: clamp(190px, 26vw, 330px); aspect-ratio: 1; }

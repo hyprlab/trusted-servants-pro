@@ -23,6 +23,7 @@ the fellowships themselves.
   dispatch.py       which website answers a public address
   views.py          the public pages
   account_views.py  the fellowships' own pages, under /account
+  second_factor.py  their two-factor sign-in: the code, and setting it up
   profile.py        what a group says about itself: checked and trimmed
   links.py          the web addresses people type in
   joining.py        the sign-up form and the accounts it asks for

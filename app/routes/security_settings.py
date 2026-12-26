@@ -2,7 +2,6 @@
 """Sign-in and mail settings: the login page, Turnstile, two-factor
 sign-in, email, reply signature, time zone, alerts and the mail tests."""
 
-import json
 from datetime import datetime
 
 from flask import flash, jsonify, redirect, request, session, url_for
@@ -179,16 +178,13 @@ def mfa_regenerate_recovery():
     Password-gated, mirroring disable."""
     from werkzeug.security import check_password_hash
 
-    from .. import totp
-
     user = db.session.get(User, current_user.id)
     if not user.mfa_enabled:
         return jsonify(ok=False, error="Two-factor authentication isn't enabled."), 400
     password = request.form.get("password") or ""
     if not check_password_hash(user.password_hash, password):
         return jsonify(ok=False, error="Password incorrect."), 400
-    recovery = totp.generate_recovery_codes()
-    user.mfa_recovery_codes_json = json.dumps(totp.hash_recovery_codes(recovery))
+    recovery = user.new_recovery_codes()
     db.session.commit()
     from .. import activity
 

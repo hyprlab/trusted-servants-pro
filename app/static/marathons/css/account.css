@@ -45,6 +45,14 @@
 .ac-door-text > :is(.mx-btn, form) { order: 2; }
 .ac-door .ac-panel { width: min(470px, 100%); margin: 12px 0; color: var(--mx-ink); text-align: start; }
 .ac-door-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 6px; }
+.ac-steps { display: grid; gap: 24px; margin: 0; padding: 0; list-style: none; }
+.ac-qr { display: block; width: 190px; height: 190px; margin: 14px auto 10px; border-radius: var(--mx-r-s); background: #fff; image-rendering: pixelated; }
+.ac-key summary { width: fit-content; margin-inline: auto; color: var(--mx-link); font-size: .93rem; font-weight: 600; cursor: pointer; }
+.ac-key code { display: block; margin-top: 8px; padding: 12px 14px; border-radius: var(--mx-r-s); background: var(--ac-fill); overflow-wrap: anywhere; user-select: all; }
+.ac-code { font-variant-numeric: tabular-nums; letter-spacing: .12em; }
+.ac-later { justify-self: center; font-weight: 600; }
+.ac-codes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ac-codes li { padding: 9px 6px; border-radius: var(--mx-r-s); background: var(--ac-fill); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: .03em; text-align: center; user-select: all; }
 
 /* ———— More fields ———— */
 .ac-moment { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; }

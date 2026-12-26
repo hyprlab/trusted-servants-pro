@@ -22,19 +22,22 @@
 {% endmacro %}
 
 {#- What the Edit dialog (_account_dialogs.html) is filled with. -#}
-{% macro edit_data(a) %}data-account-edit="{{ {'id': a.id, 'group_name': a.group_name, 'contact_name': a.contact_name, 'phone': a.phone, 'email': a.reach, 'program_id': a.program_id, 'password_reset_allowed': a.password_reset_allowed}|tojson|forceescape }}"{% endmacro %}
+{% macro edit_data(a) %}data-account-edit="{{ {'id': a.id, 'group_name': a.group_name, 'contact_name': a.contact_name, 'phone': a.phone, 'email': a.reach, 'program_id': a.program_id, 'password_reset_allowed': a.password_reset_allowed, 'mfa_required': a.mfa_required}|tojson|forceescape }}"{% endmacro %}
 {% macro reset_data(a) %}data-uid="{{ a.id }}" data-username="{{ a.group_name }}" data-email="{{ a.reach }}"{% endmacro %}
 
 {#- One button that posts to a view about an account. -#}
 {% macro account_post(a, endpoint, ico, label, name='', value='', cls='row-menu-item', ask='') %}<form method="post" action="{{ url_for(endpoint, account_id=a.id) }}"{% if ask %} onsubmit="return confirm('{{ ask }}');"{% endif %}><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="{{ cls }}"{% if name %} name="{{ name }}" value="{{ value }}"{% endif %}>{{ icon(ico) }}<span>{{ label }}</span></button></form>{% endmacro %}
 {% set DELETE_ASK = "Delete this account and all its marathons? This can\\'t be undone." %}
 
-{#- With `menu`, the page includes _account_dialogs.html. -#}
+{% macro two_factor_badge(a) %}{% if a.mfa_active() %} <span class="badge badge-success" title="Two-factor sign-in is set up">2FA</span>{% elif a.mfa_required %} <span class="badge badge-warning" title="Two-factor is required; the group sets it up at its next sign-in">2FA pending</span>{% endif %}{% endmacro %}
+
+{#- With `menu`, the page includes _account_dialogs.html and has the form
+    #accounts-bulk around which the rows are ticked (controls.js). -#}
 {% macro account_table(rows, menu=true) %}
 <div class="fe-tbl-scroll"><table class="tbl">
-  <thead><tr><th>Group</th><th>Contact</th><th class="hide-sm">Last signed in</th><th class="hide-sm">Marathons</th><th class="th-actions">Actions</th></tr></thead>
+  <thead><tr>{% if menu %}<th class="lst-check-col"><label class="lst-check" title="Select all"><input type="checkbox" data-bulk-all aria-label="Select all"></label></th>{% endif %}<th>Group</th><th>Contact</th><th class="hide-sm">Last signed in</th><th class="hide-sm">Marathons</th><th class="th-actions">Actions</th></tr></thead>
   <tbody>{% for a in rows %}{% set locked = is_locked and is_locked(a) %}
-  <tr><td>{{ type_chip(a.program) }} <a href="{{ url_for('main.marathon_account_view', account_id=a.id) }}"><b>{{ a.group_name }}</b></a>{% if locked %} <span class="badge badge-warning" title="Too many wrong passwords. Unlocks by itself within 15 minutes">Locked</span>{% endif %}{% if a.is_approved and a.reach and not a.password_hash %} <span class="badge badge-muted" title="The group hasn't chosen its password yet">No password yet</span>{% endif %}{% if a.region %}<div class="muted small">{{ a.region }}</div>{% endif %}</td>
+  <tr>{% if menu %}<td class="lst-check-col"><label class="lst-check"><input type="checkbox" name="ids" value="{{ a.id }}" form="accounts-bulk" data-bulk-check aria-label="Select {{ a.group_name }}"></label></td>{% endif %}<td>{{ type_chip(a.program) }} <a href="{{ url_for('main.marathon_account_view', account_id=a.id) }}"><b>{{ a.group_name }}</b></a>{% if locked %} <span class="badge badge-warning" title="Too many wrong passwords. Unlocks by itself within 15 minutes">Locked</span>{% endif %}{% if a.is_approved and a.reach and not a.password_hash %} <span class="badge badge-muted" title="The group hasn't chosen its password yet">No password yet</span>{% endif %}{{ two_factor_badge(a) }}{% if a.region %}<div class="muted small">{{ a.region }}</div>{% endif %}</td>
     <td>{{ a.contact_name }}<div class="muted small">{{ a.reach or 'No email' }}</div></td><td class="hide-sm muted small">{% if a.status == 'pending' %}Asked {{ a.created_at.strftime('%b %-d, %Y') }}{% else %}{{ a.last_login_at.strftime('%b %-d, %Y') if a.last_login_at else 'Never' }}{% endif %}</td><td class="hide-sm">{{ a.marathons|length }}</td>
     <td class="row-actions">{% if a.status == 'pending' %}{{ account_post(a, 'main.marathon_account_status', 'check', 'Approve', 'status', 'approved', 'btn btn-sm btn-primary') }}{% endif %}
       {% if not menu %}<a class="btn btn-sm" href="{{ url_for('main.marathon_account_view', account_id=a.id) }}">Open</a>{% else %}{% call row_menu() %}
