@@ -75,6 +75,7 @@ Fixes:
 - a new picture sometimes showing as broken to the first visitors
 - the yellow save bar of the website screens staying away after a save, and text typed during a save getting lost
 - Reload now on the update notice doing nothing; it now also asks first when there are unsaved changes, in the page builder too
+- the live meeting bar dropping a meeting at midnight that was still going
 - the bar for selected rows on list pages stacking its buttons instead of showing them in a line
 - page builder sections, titles and column gaps keeping their desktop sizes on tablets and phones
 
