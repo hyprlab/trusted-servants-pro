@@ -25,6 +25,7 @@ New features:
 - a Groups screen in TS Pro admin with the marathons of one group or fellowship at a time
 - a Marathon website overview with visitor numbers and widgets you can pick and reorder
 - a marathon schedule with every time slot laid out from the start to the end, ready to fill in
+- online marathons on Zoom, Google Meet, Microsoft Teams, Discord, Room or any other link
 - marathon schedules read from pasted text in any shape, or from a CSV file with a step to match its columns
 - breaks between marathon meetings, such as 50-minute meetings that start every hour
 - artwork and group logo uploads for marathons
@@ -36,7 +37,7 @@ New features:
 - a favicon, home screen icon and link previews for the Marathon website, under Design & branding
 - Marathon website logos for light and for dark backgrounds, the one that stands out picked on its own, in emails too
 - a switch that keeps the Marathon website light or dark for every visitor
-- Header and Footer screens for the Marathon website, with mega menus, a utility bar, an alert bar, footer layouts and the page builder
+- Header and Footer screens for the Marathon website, with a Powered by link, mega menus, a utility bar, an alert bar, footer layouts and the page builder
 - a donations section for the Marathon website: yearly costs, what has been given, what is still missing and who gets anything extra
 - an About page for the Marathon website, with Points and Person elements in the page builder: what the site does, who makes it, their links and a donation button
 - Design panels for the marathon elements in the page builder

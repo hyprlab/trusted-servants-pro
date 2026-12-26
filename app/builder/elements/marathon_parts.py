@@ -552,7 +552,7 @@ ELEMENTS = [
                 },
                 {
                     "title": "Post your marathon",
-                    "text": "<p>Add the schedule, the Zoom link and your artwork.</p>",
+                    "text": "<p>Add the schedule, the meeting link and your artwork.</p>",
                 },
             ],
         },

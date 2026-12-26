@@ -5,7 +5,7 @@
 {% block about %}{% if says %}<p class="mx-event-who">{{ says }}</p>{% endif %}{% endblock %}
 {% block page %}
 {% if not (first or groups.upcoming or groups.drafts or groups.past) %}
-{{ empty('Post your first marathon', 'Start with its name and dates. Then add the Zoom link or address, the schedule and your artwork.', url_for('marathons.new_marathon'), 'Start') }}
+{{ empty('Post your first marathon', 'Start with its name and dates. Then add the meeting link or address, the schedule and your artwork.', url_for('marathons.new_marathon'), 'Start') }}
 {% endif %}
 {% if first %}{% set id = first.marathon.id %}
 <section class="ac-section"><div class="ac-head"><h2>{{ 'On now' if first.live else 'Up next' }}</h2>

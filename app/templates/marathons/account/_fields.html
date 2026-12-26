@@ -1,5 +1,6 @@
 {#- Form fields: a label, the input, a line of help, and what is wrong with
     it. Each takes `values` and `problems` from the page. -#}
+{%- from "marathons/_platform.html" import sign with context -%}
 {%- macro _after(name, help, problem) -%}
 {% if problem %}<p class="ac-problem" id="{{ name }}-problem">{{ problem }}</p>{% endif %}
 {% if help %}<p class="ac-help" id="{{ name }}-help">{{ help }}</p>{% endif %}
@@ -16,8 +17,8 @@
 {%- endmacro %}
 
 {#- A web address. links.js completes and checks it on leaving the field. -#}
-{%- macro link(name, label, help='', cls='', attrs='') -%}
-{{ text(name, label, help, cls=cls, attrs='inputmode="url" autocapitalize="none" spellcheck="false" data-link="' ~ link_problem(name) ~ '" ' ~ attrs) }}
+{%- macro link(name, label, help='', cls='', attrs='', like=none) -%}
+{{ text(name, label, help, cls=cls, attrs='inputmode="url" autocapitalize="none" spellcheck="false" data-link="' ~ (link_problem(like) if like else link_problem()) ~ '" ' ~ attrs) }}
 <script src="{{ url_for('static', filename='marathons/js/links.js', v=app_build_id) }}" type="module"></script>
 {%- endmacro %}
 
@@ -57,9 +58,22 @@
 
 {%- macro format_field(label='How will people take part?') -%}
 <fieldset class="ac-field ac-wide" data-format><legend>{{ label }}</legend><div class="ac-tiles">
-  {% for v, text, about, name in [('online', 'Online', 'On Zoom or by phone', 'video'), ('in_person', 'In person', 'At a place people come to', 'map-pin'), ('hybrid', 'Both', 'In a room and online', 'users')] %}
+  {% for v, text, about, name in [('online', 'Online', 'By video or phone', 'video'), ('in_person', 'In person', 'At a place people come to', 'map-pin'), ('hybrid', 'Both', 'In a room and online', 'users')] %}
   <label><input type="radio" name="format" value="{{ v }}"{% if values.get('format') == v %} checked{% endif %}><span>{{ icon(name) }}<b>{{ text }}</b><small>{{ about }}</small></span></label>
   {% endfor %}</div></fieldset>
+{%- endmacro %}
+
+{#- What an online marathon is held on, its link and what goes with that.
+    online.js picks the platform as the link is pasted. -#}
+{%- macro online_fields() -%}
+{% set keys = platforms|map(attribute='key')|list %}{% set now = values.get('platform') if values.get('platform') in keys else keys[0] %}{% set p = platforms[keys.index(now)] %}
+<fieldset class="ac-field ac-wide ac-platforms"><legend>Where do you meet online?</legend><div class="ac-tiles">
+  {% for x in platforms %}<label><input type="radio" name="platform" value="{{ x.key }}"{% if x == p %} checked{% endif %} data-about="{{ dict(x.matching, link=x.link, like=x.example, fields=x.fields, help=x.help, wrong=link_problem(x.example))|tojson|forceescape }}"><span>{{ sign(x, true) }}<b>{{ x.name or 'Something else' }}</b></span></label>
+  {% endfor %}</div></fieldset>
+{{ link('online_url', p.link, p.help, cls='ac-wide', attrs='placeholder="' ~ p.example ~ '"', like=p.example) }}
+{% for extra, label, help, cls in [('id', 'Meeting ID', '', ''), ('passcode', 'Passcode', '', ''), ('phone', 'Phone numbers', 'For people who dial in.', 'ac-wide')] %}
+<div class="{{ cls }}" data-with="{{ extra }}"{% if extra not in p.fields %} hidden{% endif %}>{{ text('online_' ~ extra, label, help) }}</div>{% endfor %}
+<script src="{{ url_for('static', filename='marathons/js/online.js', v=app_build_id) }}" type="module"></script>
 {%- endmacro %}
 
 {#- Where in the world: a country, a city and the postal code as it is called
@@ -79,7 +93,7 @@
 {%- macro meets_field(label) -%}
 {% set problem = problems.get('meets') %}
 <fieldset class="ac-field ac-wide ac-meets{% if problem %} has-problem{% endif %}"{{ _described('meets', '', problem) }}><legend>{{ label }}</legend><div class="ac-tiles">
-  {% for name, text, about in [('meets_online', 'Online', 'On Zoom or by phone'), ('meets_in_person', 'In person', 'At a place people come to')] %}
+  {% for name, text, about in [('meets_online', 'Online', 'By video or phone'), ('meets_in_person', 'In person', 'At a place people come to')] %}
   <label><input type="checkbox" name="{{ name }}" value="1"{% if values.get(name) %} checked{% endif %}><span><i>{{ icon('check') }}</i><b>{{ text }}</b><small>{{ about }}</small></span></label>
   {% endfor %}</div>{{ _after('meets', '', problem) }}
   <div class="ac-reveal"><div>

@@ -147,10 +147,12 @@ class Marathon(Placed, db.Model):
     location_notes = db.Column(db.Text)
     map_url = db.Column(db.String(1000))
 
-    zoom_url = db.Column(db.String(1000))
-    zoom_id = db.Column(db.String(60))
-    zoom_passcode = db.Column(db.String(120))
-    zoom_phone = db.Column(db.String(300))
+    # What it is held on, by its key in marathons/platforms.py.
+    platform = db.Column(db.String(16))
+    online_url = db.Column(db.String(1000))
+    online_id = db.Column(db.String(60))
+    online_passcode = db.Column(db.String(120))
+    online_phone = db.Column(db.String(300))
     online_notes = db.Column(db.Text)
 
     contact_name = db.Column(db.String(120))
@@ -183,6 +185,13 @@ class Marathon(Placed, db.Model):
     @property
     def is_in_person(self):
         return self.format in ("in_person", "hybrid")
+
+    @property
+    def held_on(self):
+        """The platform it is online on (marathons/platforms.py)."""
+        from ..marathons import platforms
+
+        return platforms.of(self.online_url, self.platform)
 
     @property
     def is_public(self):
@@ -218,20 +227,26 @@ class MarathonMeeting(db.Model):
     language = db.Column(db.String(60))
     room = db.Column(db.String(120))
     notes = db.Column(db.String(500))
-    # A meeting held in another Zoom room than the marathon's.
-    zoom_url = db.Column(db.String(1000))
-    zoom_id = db.Column(db.String(60))
-    zoom_passcode = db.Column(db.String(120))
+    # A meeting held in another online room than the marathon's.
+    online_url = db.Column(db.String(1000))
+    online_id = db.Column(db.String(60))
+    online_passcode = db.Column(db.String(120))
 
     marathon = db.relationship("Marathon", back_populates="meetings")
 
     @property
     def join_url(self):
-        """The Zoom link to this meeting: its own room's, else the marathon's.
+        """The link to join this meeting: its own room's, else the marathon's.
         None when it has a room of its own that's known by its ID alone."""
         if not self.marathon.is_online:
             return None
-        return self.zoom_url or (None if self.zoom_id else self.marathon.zoom_url)
+        return self.online_url or (None if self.online_id else self.marathon.online_url)
+
+    @property
+    def held_on(self):
+        from ..marathons import platforms
+
+        return platforms.of_meeting(self)
 
 
 def load_settings(raw):

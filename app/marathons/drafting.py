@@ -5,7 +5,7 @@ import re
 from datetime import datetime, timedelta
 
 from ..models import EntitySlugHistory, Marathon, MarathonMeeting, MarathonProgram, db
-from . import links, places, schedule_edit, times
+from . import links, places, platforms, schedule_edit, times
 from .accounts import clean_email, unique_slug, valid_email
 from .vocab import FORMAT_NAMES, OCCASION_NAMES
 
@@ -18,10 +18,10 @@ TEXT = {
     "address": 400,
     "location_notes": 2000,
     "map_url": 1000,
-    "zoom_url": 1000,
-    "zoom_id": 60,
-    "zoom_passcode": 120,
-    "zoom_phone": 300,
+    "online_url": 1000,
+    "online_id": 60,
+    "online_passcode": 120,
+    "online_phone": 300,
     "online_notes": 2000,
     "contact_name": 120,
     "contact_email": 254,
@@ -30,7 +30,7 @@ TEXT = {
     "artwork_alt": 300,
     "status_note": 300,
 }
-LINKS = ("zoom_url", "map_url", "website")
+LINKS = ("online_url", "map_url", "website")
 COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 MAX_DAYS = 45
 SLOT_MIN = 10
@@ -55,7 +55,10 @@ def _texts(form):
         if name in values:
             checked = links.tidy(values[name])
             if checked is None:
-                problems[name] = links.problem(name)
+                example = (
+                    platforms.of("", form.get("platform")).example if name == "online_url" else links.EXAMPLE
+                )
+                problems[name] = links.problem(example)
             else:
                 values[name] = checked
     if "title" in values and not values["title"]:
@@ -64,6 +67,7 @@ def _texts(form):
         problems["contact_email"] = "That email address doesn't look right."
     if values.get("contact_email"):
         values["contact_email"] = clean_email(values["contact_email"])
+    platforms.settle(values, form)
     return values, problems
 
 
@@ -213,6 +217,7 @@ _COPIED = [c for c in TEXT if c != "status_note"] + [
     "program_id",
     "occasion",
     "format",
+    "platform",
     "timezone",
     "slot_minutes",
     "slot_every",
@@ -246,8 +251,8 @@ def checklist(marathon):
     online, in_person = marathon.is_online, marathon.is_in_person
     out = [("details", "Its name", bool(marathon.title), True)]
     if online:
-        has_link = bool(marathon.zoom_url or marathon.zoom_id or marathon.zoom_phone)
-        own = bool(marathon.meetings) and all(m.zoom_url or m.zoom_id for m in marathon.meetings)
+        has_link = bool(marathon.online_url or marathon.online_id or marathon.online_phone)
+        own = bool(marathon.meetings) and all(m.online_url or m.online_id for m in marathon.meetings)
         out.append(("where", "How to join online", has_link or own, True))
     if in_person:
         out.append(

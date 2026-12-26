@@ -26,9 +26,9 @@ FIELDS = [
     ("language", "Language"),
     ("room", "Room"),
     ("notes", "Notes"),
-    ("zoom_url", "Zoom link"),
-    ("zoom_id", "Meeting ID"),
-    ("zoom_passcode", "Passcode"),
+    ("online_url", "Meeting link"),
+    ("online_id", "Meeting ID"),
+    ("online_passcode", "Passcode"),
 ]
 _SAID = {
     "date": "date|day|when|fecha|start date|meeting date|event date",
@@ -42,9 +42,11 @@ _SAID = {
     "language": "language|idioma",
     "room": "room|location|place|where|venue|sala",
     "notes": "notes|note|description|details|comments|info|remarks",
-    "zoom_url": "zoom link|link|url|zoom|join link|zoom url|meeting link|join url",
-    "zoom_id": "meeting id|zoom id|id|zoom meeting id",
-    "zoom_passcode": "passcode|password|pwd|zoom password|zoom passcode|meeting password|meeting passcode",
+    "online_url": "zoom link|link|url|zoom|join link|zoom url|meeting link|join url|google meet|"
+    "meet link|google meet link|teams|teams link|microsoft teams|discord|discord link|invite|invite link|room link|"
+    "online link|video link",
+    "online_id": "meeting id|zoom id|id|zoom meeting id",
+    "online_passcode": "passcode|password|pwd|zoom password|zoom passcode|meeting password|meeting passcode",
 }
 _NAMES = {name: field for field, names in _SAID.items() for name in names.split("|")}
 
@@ -168,8 +170,8 @@ class Table:
             return bool(cells) and sum(1 for c in cells if test(c)) >= len(cells) * 0.6
 
         tests = [
-            ("zoom_url", lambda c: re.search(r"https?://|zoom\.us/", c)),
-            ("zoom_id", lambda c: re.fullmatch(r"\d{3}[ -]?\d{3,4}[ -]?\d{3,4}", c)),
+            ("online_url", lambda c: words.LINK.search(c)),
+            ("online_id", lambda c: re.fullmatch(r"\d{3}[ -]?\d{3,4}[ -]?\d{3,4}(?:[ -]?\d{1,4}){0,2}", c)),
             ("start", lambda c: (f := clock.find(c)) and f.begin == 0),
             ("date", lambda c: only_a_day(days.lead(c)[2]) and days.lead(c)[0]),
             ("minutes", lambda c: 10 <= clock.cell_minutes(c) <= 240),
@@ -294,12 +296,12 @@ class _Rows:
 
 
 def _details(held):
-    """The cells as a row has them: a title may name its speaker, and a Zoom
+    """The cells as a row has them: a title may name its speaker, and a link's
     cell hold the whole invitation."""
     if held.get("title") and not held.get("speaker"):
         held |= words.read(held["title"])
-    if zoom := held.pop("zoom_url", ""):
-        said = {k: v for k, v in words.read(zoom).items() if k.startswith("zoom_")}
+    if zoom := held.pop("online_url", ""):
+        said = {k: v for k, v in words.read(zoom).items() if k.startswith("online_")}
         held = {**said, **held}
         if not said:
             held["notes"] = " ".join(filter(None, [held.get("notes"), zoom]))

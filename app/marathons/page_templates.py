@@ -124,7 +124,7 @@ TEMPLATES = [
                 "mx_title",
                 {
                     "heading": "Post a marathon",
-                    "text": "A free listing with your schedule, Zoom link and artwork, on a link that's easy to "
+                    "text": "A free listing with your schedule, meeting link and artwork, on a page that's easy to "
                     "share.",
                 },
             ),

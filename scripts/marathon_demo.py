@@ -107,7 +107,7 @@ def meetings(entry, zone, dice):
 
 
 def place(entry, group, dice):
-    """Where it is held: the hall, the Zoom room, or both."""
+    """Where it is held: the hall, online, or both."""
     out = {}
     if entry.get("format", "online") != "online":
         hall, address, notes = data.HALLS[entry["group"]]
@@ -118,7 +118,10 @@ def place(entry, group, dice):
         # An example address, so nobody ends up in a stranger's meeting.
         url = f"https://zoom.example.org/j/{number.replace(' ', '')}"
         out.update(
-            zoom_url=url, zoom_id=number, zoom_passcode=dice.choice(["serenity", "oneday", "keepcoming"])
+            platform="zoom",
+            online_url=url,
+            online_id=number,
+            online_passcode=dice.choice(["serenity", "oneday", "keepcoming"]),
         )
     return out
 

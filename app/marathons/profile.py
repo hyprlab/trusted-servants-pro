@@ -36,7 +36,7 @@ def profile_values(form):
         problems["contact_name"] = "Enter the name of someone we can reach."
     website = links.tidy(values.get("website"))
     if website is None:
-        problems["website"] = links.problem("website")
+        problems["website"] = links.problem()
     else:
         values["website"] = website
     raw = form.get("program_id", "")

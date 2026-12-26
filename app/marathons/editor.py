@@ -7,7 +7,7 @@ app/routes/marathon_editor.py."""
 from flask import abort, flash, jsonify, redirect, request, url_for
 
 from ..models import Marathon, SiteSetting, db
-from . import accounts, artwork, drafting, importing, links, places, queries, schedule_edit, times
+from . import accounts, artwork, drafting, importing, links, places, platforms, queries, schedule_edit, times
 from .account_views import approved, page
 from .blueprint import bp
 from .context import base_url, card
@@ -16,7 +16,7 @@ from .vocab import FORMATS, MEETING_KINDS, OCCASIONS
 
 TABS = [
     ("details", "Details", "Name, summary and contact"),
-    ("where", "Where", "Zoom link or address"),
+    ("where", "Where", "Meeting link or address"),
     ("schedule", "Schedule", "Dates, times and meetings"),
     ("artwork", "Artwork", "Flyer, color and logo"),
     ("publish", "Publish", "Its link and its state"),
@@ -67,6 +67,7 @@ def _choices(desk, current_zone):
         "formats": FORMATS,
         "countries": places.countries(),
         "link_problem": links.problem,
+        "platforms": platforms.PLATFORMS,
         "zones": common,
         "more_zones": rest,
         **desk.choices(),
@@ -117,6 +118,7 @@ def _values(marathon):
     ]
     values = {name: getattr(marathon, name) if getattr(marathon, name) is not None else "" for name in names}
     values["country"] = values["country"] or places.country_of(marathon.timezone)
+    values["platform"] = marathon.platform or (marathon.held_on.key if marathon.online_url else "")
     values["own_color"] = "1" if marathon.accent_color else ""
     for name, moment in (("start", marathon.starts_at), ("end", marathon.ends_at)):
         local = times.to_local(moment, marathon.timezone)

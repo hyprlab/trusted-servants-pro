@@ -13,14 +13,18 @@ def _utc(value):
 
 def _place(marathon):
     parts = [marathon.venue_name, marathon.address] if marathon.is_in_person else []
-    return ", ".join(p for p in parts if p) or marathon.zoom_url or ""
+    return ", ".join(p for p in parts if p) or marathon.online_url or ""
 
 
 def _join_lines(marathon, meeting=None):
     if not marathon.is_online:
         return []
-    own = meeting if meeting is not None and (meeting.zoom_url or meeting.zoom_id) else marathon
-    pairs = [("Zoom", own.zoom_url), ("Meeting ID", own.zoom_id), ("Passcode", own.zoom_passcode)]
+    own = meeting if meeting is not None and (meeting.online_url or meeting.online_id) else marathon
+    pairs = [
+        (own.held_on.name or "Join", own.online_url),
+        ("Meeting ID", own.online_id),
+        ("Passcode", own.online_passcode),
+    ]
     return [f"{label}: {value}" for label, value in pairs if value]
 
 

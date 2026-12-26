@@ -39,6 +39,7 @@ html[data-theme="dark"] :is(.mx-account, .mx-joinsec) { --ac-fill: var(--mx-sunk
 .ac-tiles input:checked + span { background: color-mix(in oklab, var(--mx-soft) var(--ac-pick), var(--ac-fill)); }
 .ac-tiles input:checked + span small { color: inherit; opacity: .8; }
 .ac-tiles input:focus-visible + span { outline: 3px solid var(--mx-accent); outline-offset: 2px; }
+.ac-platforms .ac-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr)); }
 .ac-meets .ac-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
 .ac-meets .ac-tiles span { position: relative; padding-right: 50px; }
 .ac-meets i { position: absolute; top: 15px; right: 15px; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--mx-soft); border-radius: 6px; transition: background .2s, border-color .2s; }

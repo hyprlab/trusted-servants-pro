@@ -9,7 +9,7 @@ import { visit } from "./tabs.js";
 import { touch, unsaved } from "./unsaved.js";
 
 let box;
-const FIELDS = ["date", "start", "minutes", "title", "kind", "speaker", "host", "language", "room", "notes", "zoom_url", "zoom_id", "zoom_passcode"];
+const FIELDS = ["date", "start", "minutes", "title", "kind", "speaker", "host", "language", "room", "notes", "online_url", "online_id", "online_passcode"];
 const SAID = FIELDS.slice(3); // what is typed in, as against when it is
 let nextKey = 1;
 const keyed = list => list.map(r => ({ ...r, key: String(nextKey++) }));
@@ -62,7 +62,7 @@ function rowElement(row, before) {
 }
 // What a shut row holds, so nothing filled in is out of sight.
 function summarize(el, row) {
-  const parts = [row.host && `Hosted by ${row.host}`, row.language, row.room, row.notes, (row.zoom_url || row.zoom_id) && "Its own Zoom room"].filter(Boolean);
+  const parts = [row.host && `Hosted by ${row.host}`, row.language, row.room, row.notes, (row.online_url || row.online_id) && "Its own link"].filter(Boolean);
   const line = $(".ac-row-sum", el);
   line.textContent = parts.join(" · ");
   line.hidden = !parts.length || !$(".ac-row-more", el).hidden;
@@ -234,7 +234,7 @@ async function save(button) {
     return;
   }
   if (reply.when) { told(reply.when); $("[data-dirty]", box).textContent = "Not saved. See the times above."; return; }
-  rows.forEach((r, i) => { r.problem = reply.problems?.[i]; if (r.problem?.includes("Zoom")) r.open = true; });
+  rows.forEach((r, i) => { r.problem = reply.problems?.[i]; if (r.problem?.includes("link")) r.open = true; });
   draw();
   const wrong = rows.find(r => r.problem);
   if (wrong) elementOf(wrong).scrollIntoView({ block: "center" });

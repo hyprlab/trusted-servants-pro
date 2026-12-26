@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """What a line says besides its time: the title, and whatever names itself or
-is easy to tell, such as a speaker ("Maria S."), a kind or a Zoom link."""
+is easy to tell, such as a speaker ("Maria S."), a kind or a meeting link."""
 
 import re
 
+from .. import platforms
 from ..vocab import MEETING_KINDS
 
 LABELS = {
@@ -14,13 +15,29 @@ LABELS = {
     "language": "language",
     "room": "room location place where",
     "notes": "notes note details description info",
-    "zoom_url": "zoom link url join website",
-    "zoom_id": "id",
-    "zoom_passcode": "passcode password pwd pw code",
+    "online_url": "zoom link url join website",
+    "online_id": "id",
+    "online_passcode": "passcode password pwd pw code",
 }
 _FIELD = {word: field for field, words in LABELS.items() for word in words.split()}
-_FIELD |= {"home group": "host", "meeting id": "zoom_id", "zoom id": "zoom_id", "zoom link": "zoom_url"}
+_FIELD |= {"home group": "host", "meeting id": "online_id", "zoom id": "online_id", "zoom link": "online_url"}
 _FIELD |= {"meeting name": "title", "meeting type": "kind", "guest speaker": "speaker"}
+_FIELD |= {
+    f"{name}{more}": "online_url"
+    for name in (
+        "google meet",
+        "meet",
+        "teams",
+        "microsoft teams",
+        "ms teams",
+        "discord",
+        "invite",
+        "room",
+        "meeting",
+    )
+    for more in ("", " link", " url", " invite")
+    if name not in ("room", "meeting", "meet") or more
+}
 _BY = {"hosted": "host", "sponsored": "host", "led": "speaker", "chaired": "speaker", "shared": "speaker"}
 _NAMES = "|".join(re.escape(w) for w in sorted(_FIELD, key=len, reverse=True))
 _LABEL = re.compile(
@@ -28,8 +45,18 @@ _LABEL = re.compile(
     rf"|(?:^|(?<=[\s(]))(?P<by>{'|'.join(_BY)})\s+by\s*:?\s+",
     re.I,
 )
-_URL = re.compile(r"(?:https?://|www\.)[^\s<>]+|\b(?:[\w-]+\.)*zoom\.us/[^\s<>]+", re.I)
-_ID = re.compile(r"(?:\b(?:zoom|meeting)\s+)*\bid\b\s*(?:no\.?|number)?\s*[:#=]?\s*(\d[\d -]{7,14}\d)", re.I)
+LINK = re.compile(rf"(?:https?://|www\.)[^\s<>]+|{platforms.BARE}", re.I)
+# "on Google Meet" or "Link:", left when the link beside it has gone into its field.
+_PLATFORM = re.compile(
+    r"\s*\b(?:(?:join(?: us)?|on|via)\s+)*(?:zoom|google meet|(?:microsoft |ms )?teams|discord|room(?= link| invite))"
+    r"(?:\s+(?:link|meeting|room|invite|server|channel))?\s*[:\-–—]?\s*$"
+    r"|(?:^|\s)(?:invite|link|url|join)(?:\s+(?:link|url))?\s*[:=]\s*$",
+    re.I,
+)
+_ID = re.compile(
+    r"(?:\b(?:zoom|teams|room|meeting)\s+)*\bid\b\s*(?:no\.?|number)?\s*[:#=]?\s*(\d[\d -]{7,20}\d)(?![\d:])",
+    re.I,
+)
 _PASS = re.compile(r"\b(?:pass\s?code|password|pwd|pw)\b\s*[:#=]?\s*([^\s,;|)]+)", re.I)
 _SPOKEN = (
     "english spanish español french français german deutsch italian portuguese português russian polish "
@@ -65,7 +92,9 @@ def _tidy(text):
 
 
 def _put(out, field, value):
-    value = value.strip() if field == "zoom_url" else _tidy(value) if not is_person(value) else value.strip()
+    value = (
+        value.strip() if field == "online_url" else _tidy(value) if not is_person(value) else value.strip()
+    )
     if value and not out.get(field):
         out[field] = value
 
@@ -76,7 +105,10 @@ def _pull(out, field, pattern, text):
     if not m:
         return text
     _put(out, field, (m[1] if m.re.groups else m[0]).rstrip(".,;)"))
-    return f"{text[: m.start()]} {text[m.end() :]}".strip()
+    before = text[: m.start()]
+    if field == "online_url":
+        before = _PLATFORM.sub("", before)
+    return f"{before} {text[m.end() :]}".strip()
 
 
 def _labeled(out, text):
@@ -123,9 +155,9 @@ def _parts(out, text):
 def read(text):
     """The fields a line fills in, by the names a row has."""
     out = {}
-    text = _pull(out, "zoom_url", _URL, text)
-    text = _pull(out, "zoom_id", _ID, text)
-    text = _pull(out, "zoom_passcode", _PASS, text)
+    text = _pull(out, "online_url", LINK, text)
+    text = _pull(out, "online_id", _ID, text)
+    text = _pull(out, "online_passcode", _PASS, text)
     title = _parts(out, _asides(out, _labeled(out, text)))
     m = _THEN_PERSON.search(title)
     if m and not out.get("speaker"):

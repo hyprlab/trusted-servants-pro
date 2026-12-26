@@ -1,4 +1,5 @@
 {#- The pieces the Marathon website's pages and builder elements share. -#}
+{%- from "marathons/_platform.html" import sign with context -%}
 
 {#- One of a marathon's tags: the way to everything else it is true of. Of
     one that is over that is the past ones, itself among them. -#}
@@ -43,7 +44,7 @@
     marathon's schedule. -#}
 {%- macro enter(meeting, name, url, live=true) -%}
 {%- set join = meeting.join_url if live -%}
-{% if join %}<a class="mx-btn mx-btn--accent mx-enter" href="{{ join|safe_url }}" target="_blank" rel="noopener" aria-label="Join {{ name }} on Zoom">{{ icon('video') }}Join</a>
+{% if join %}<a class="mx-btn mx-btn--accent mx-enter" href="{{ join|safe_url }}" target="_blank" rel="noopener" aria-label="Join {{ name }}{{ meeting.held_on.on }}">{{ sign(meeting.held_on) }}Join</a>
 {% else %}<a class="mx-btn mx-btn--quiet mx-enter" href="{{ url }}" aria-label="Details of {{ name }}">Details</a>{% endif %}
 {%- endmacro %}
 
@@ -114,7 +115,7 @@
     <p>{% if mt.speaker %}{{ mt.speaker }}{% elif mt.kind and mt.kind|lower != name|lower %}{{ mt.kind }}{% else %}Until {{ r.until }}{% endif %}</p>
   </div>
   <p class="mx-row-when"><b>{{ m.title }}</b><span>{% if m.program %}{{ m.program.code }} {% endif %}{{ m.account.group_name }}</span></p>
-  {% if join %}<a class="mx-btn mx-btn--accent mx-row-join" href="{{ join|safe_url }}" target="_blank" rel="noopener" aria-label="Join {{ name }} on Zoom">{{ icon('video') }}Join</a>
+  {% if join %}<a class="mx-btn mx-btn--accent mx-row-join" href="{{ join|safe_url }}" target="_blank" rel="noopener" aria-label="Join {{ name }}{{ mt.held_on.on }}">{{ sign(mt.held_on) }}Join</a>
   {% else %}<p class="mx-row-side"><b>{{ {'online': 'Online', 'in_person': 'In person'}.get(m.format, 'Online and in person') }}</b>{% set where = [m.region if m.is_in_person, r.zone]|select|join(', ') %}{% if where %}<span>{{ where }}</span>{% endif %}</p>{% endif %}
 </article>
 {%- endmacro %}

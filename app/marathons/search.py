@@ -9,6 +9,7 @@ import re
 from flask import g
 
 from ..models import Marathon, MarathonAccount, MarathonMeeting, MarathonProgram, db
+from . import platforms
 from .fold import fold
 from .places import is_known, is_wide
 from .vocab import FORMAT_NAMES, OCCASION_NAMES
@@ -176,17 +177,29 @@ def _marathon_entries(query):
     m, group, program = Marathon, MarathonAccount, MarathonProgram
     said = (m.title, m.summary, m.description, m.venue_name, m.address, m.language)
     query = query.with_entities(
-        m.id, m.format, m.occasion, m.place_terms, group.place_terms, *said, group.group_name
+        m.id,
+        m.format,
+        m.occasion,
+        m.place_terms,
+        group.place_terms,
+        m.online_url,
+        m.platform,
+        *said,
+        group.group_name,
     )
     rows = query.order_by(None).all()
     meetings = _of_meetings([row[0] for row in rows])
     kinds = dict(
         db.session.query(m.id, program.code + " " + program.name).join(program, m.program_id == program.id)
     )
-    for number, kind, occasion, own, of_group, *words in rows:
+    for number, kind, occasion, own, of_group, link, chosen, *words in rows:
         # A room in another state than the group's own counts as there only.
         places = [own] if kind == "in_person" and own else [own if kind == "hybrid" else "", of_group]
-        words += [FORMAT_NAMES[kind], "Zoom" if kind != "in_person" else "", OCCASION_NAMES.get(occasion)]
+        words += [
+            FORMAT_NAMES[kind],
+            platforms.of(link, chosen).name if kind != "in_person" else "",
+            OCCASION_NAMES.get(occasion),
+        ]
         yield Entry(number, [*words, kinds.get(number), *meetings.get(number, ())], places)
 
 

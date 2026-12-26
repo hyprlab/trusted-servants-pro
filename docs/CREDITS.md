@@ -25,5 +25,9 @@ No outside contributions yet.
   [GeoNames](https://www.geonames.org), under
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cut down and
   rearranged by `scripts/build_places.py`.
+- The Google Meet, Microsoft Teams and Discord signs in
+  `app/templates/marathons/_platform.html` are from
+  [Simple Icons](https://simpleicons.org), CC0 1.0. The names and signs are
+  trademarks of their owners.
 - [Lucide](https://lucide.dev) icons (`app/static/vendor/lucide/`) and
   [lottie-web](https://github.com/airbnb/lottie-web) (`app/static/vendor/lottie/`).

@@ -146,7 +146,7 @@ function notes(rows) {
 function line(row) {
   const el = document.createElement("li"), time = document.createElement("span"), what = document.createElement("div");
   time.append(hour(row.start), Object.assign(document.createElement("small"), { textContent: `${row.minutes} min` }));
-  const more = [row.title && row.speaker, row.kind, row.host && `Hosted by ${row.host}`, row.language, row.room, row.notes, (row.zoom_url || row.zoom_id) && "Its own Zoom room"].filter(Boolean);
+  const more = [row.title && row.speaker, row.kind, row.host && `Hosted by ${row.host}`, row.language, row.room, row.notes, (row.online_url || row.online_id) && "Its own link"].filter(Boolean);
   what.append(Object.assign(document.createElement("b"), { textContent: row.title || row.speaker || row.kind || "No name yet" }));
   if (more.length) what.append(Object.assign(document.createElement("small"), { textContent: more.join(" · ") }));
   el.append(time, what);

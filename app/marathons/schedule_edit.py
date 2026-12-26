@@ -4,7 +4,7 @@ meetings. Reading a schedule from elsewhere is in importing/.
 
 A row travels as plain text, on the marathon's own clock:
 ``{id, date: "2026-12-24", start: "18:00", minutes: 60, title, kind, speaker,
-host, language, room, notes, zoom_url, zoom_id, zoom_passcode}``."""
+host, language, room, notes, online_url, online_id, online_passcode}``."""
 
 from datetime import datetime, timedelta
 
@@ -21,9 +21,9 @@ TEXT = {
     "language": 60,
     "room": 120,
     "notes": 500,
-    "zoom_url": 1000,
-    "zoom_id": 60,
-    "zoom_passcode": 120,
+    "online_url": 1000,
+    "online_id": 60,
+    "online_passcode": 120,
 }
 
 
@@ -60,10 +60,10 @@ def save(marathon, rows):
     for i, row in enumerate(rows):
         row = row if isinstance(row, dict) else {}
         values = {k: str(row.get(k) or "").strip()[:size] for k, size in TEXT.items()}
-        zoom = links.tidy(values["zoom_url"])
-        if zoom is None:
-            problems[i] = f"The meeting's own Zoom link should look like {links.EXAMPLES['zoom_url']}"
-        values["zoom_url"] = zoom or ""
+        link = links.tidy(values["online_url"])
+        if link is None:
+            problems[i] = f"The meeting's own link should look like {marathon.held_on.example}"
+        values["online_url"] = link or ""
         try:
             values["starts_at"], values["ends_at"] = _times_of(row, marathon.timezone)
         except (ValueError, TypeError, OverflowError):
