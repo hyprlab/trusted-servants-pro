@@ -55,9 +55,9 @@
   // ———— Which forms, and when they change ————
 
   /** Forms in dialogs have buttons of their own, unless they ask for the bar
-      with [data-fe-savebar]. */
+      with [data-fe-savebar]; so do those in a [data-fe-skip-save-bar]. */
   function trackable(form) {
-    if (form.method?.toLowerCase() !== "post" || form.matches("[data-fe-skip-save-bar], [data-fe-auto-submit]")) return false;
+    if (form.method?.toLowerCase() !== "post" || form.closest("[data-fe-skip-save-bar], [data-fe-auto-submit]")) return false;
     return !form.closest(".modal") || form.matches("[data-fe-savebar]");
   }
   const holdsField = n => n.nodeType === 1 && (n.matches(FIELDS) || n.querySelector(FIELDS));
