@@ -99,33 +99,6 @@ def overview_kpis():
 
 
 # ─── Time-series helpers ─────────────────────────────────────────
-def daily_visits(days=30):
-    """Per-day visit + unique counts for the overview chart. Mirrors
-    visitor_metrics.daily_series but kept local so Watchtower can
-    evolve its bucketing (e.g. add 4xx/5xx columns) without
-    distorting the public-facing visitor page."""
-    today = datetime.utcnow().date()
-    start = today - timedelta(days=days - 1)
-    rows = (
-        db.session.query(
-            VisitorEvent.day,
-            func.count(VisitorEvent.id),
-            func.count(func.distinct(VisitorEvent.visitor_hash)),
-        )
-        .filter(VisitorEvent.day >= start.strftime("%Y-%m-%d"))
-        .group_by(VisitorEvent.day)
-        .all()
-    )
-    by_day = {r[0]: (int(r[1] or 0), int(r[2] or 0)) for r in rows}
-    out = []
-    for i in range(days):
-        d = start + timedelta(days=i)
-        ds = d.strftime("%Y-%m-%d")
-        views, uniques = by_day.get(ds, (0, 0))
-        out.append({"day": ds, "views": views, "uniques": uniques})
-    return out
-
-
 def hourly_failed_logins(hours=24, site=None):
     """Hourly bucket of failed-login attempts. Returns a list ``[{hour,
     count}, …]`` covering the last ``hours`` hours, oldest first. The

@@ -119,6 +119,16 @@ class VisitorEvent(db.Model):
     )
 
 
+class VisitorDay(db.Model):
+    """The totals of a day whose visits are no longer kept one by one
+    (app/visitor_history.py)."""
+
+    __tablename__ = "visitor_day"
+    day = db.Column(db.String(10), primary_key=True)  # YYYY-MM-DD, UTC
+    views = db.Column(db.Integer, nullable=False, default=0)
+    uniques = db.Column(db.Integer, nullable=False, default=0)
+
+
 class NotFoundEvent(db.Model):
     """One row per public-frontend 404 — a URL a visitor requested that
     resolved to nothing (an unmatched route or a handler that aborted

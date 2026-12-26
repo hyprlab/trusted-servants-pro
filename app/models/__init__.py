@@ -42,6 +42,7 @@ from .logs import (
     ActivityLog,
     NotFoundEvent,
     NotificationDismissal,
+    VisitorDay,
     VisitorEvent,
 )
 from .marathons import (
@@ -188,6 +189,7 @@ __all__ = [
     "TrustedServantSubscriber",
     "UrlRedirect",
     "User",
+    "VisitorDay",
     "VisitorEvent",
     "WpFieldMapping",
     "ZoomAccount",

@@ -377,12 +377,28 @@ def _reconcile_orphaned_runs(app):
             )
 
 
+def _tidy_visits(app):
+    """Once a day, and at the first tick: old visits become daily totals."""
+    from . import visitor_history
+
+    today = datetime.utcnow().date()
+    if app.config.get("_VISITS_TIDIED") == today:
+        return
+    app.config["_VISITS_TIDIED"] = today
+    try:
+        with app.app_context():
+            visitor_history.tidy()
+    except Exception:
+        logger.exception("scheduler: could not tidy the visits")
+
+
 def _scheduler_loop(app, lock_handle):
     """Tick loop. Hold the lock for the life of the loop."""
     from .models import BackupTarget
 
     logger.info("backup scheduler started (pid=%d)", os.getpid())
     while True:
+        _tidy_visits(app)
         try:
             with app.app_context():
                 now = datetime.utcnow()

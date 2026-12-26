@@ -41,26 +41,13 @@ def _user_log_event_dict(ev, label_for):
 # Watchtower.
 
 
-@bp.route("/watchtower")
-@admin_required
-def watchtower():
-    """Overview tab — KPI tiles, system metrics, anomaly callouts, the
-    last 30 days of visitor traffic, the last 24 hours of failed-login
-    attempts, top suspicious IPs, and recent admin activity. Polls
-    nothing — every panel renders from a fresh DB read so a refresh
-    always shows current state."""
+def _visits_chart(daily):
+    """Hits is the filled headline series; uniques rides as a dashed line
+    on the SAME axis — never a second y-scale, which would let the two
+    series be scaled into any relationship you like."""
     from .. import charts
-    from .. import watchtower as wt
-    from ..timezone import site_tz_label
 
-    site = SiteSetting.query.first()
-    daily = wt.daily_visits(days=30)
-    hourly_fail = wt.hourly_failed_logins(hours=24, site=site)
-
-    # Hits is the filled headline series; uniques rides as a dashed line
-    # on the SAME axis — never a second y-scale, which would let the two
-    # series be scaled into any relationship you like.
-    visits_chart = charts.time_chart(
+    return charts.time_chart(
         daily,
         [
             {"key": "views", "name": "Hits", "color": "rgb(59,130,246)", "fill": True},
@@ -72,16 +59,21 @@ def watchtower():
         height=240,
     )
 
-    # Severity colouring lives with the chart, not the template: grey is
-    # ordinary noise, amber a cluster, red a run worth acting on.
-    def _fail_color(v):
-        if v > 10:
-            return "rgb(220,38,38)"
-        if v > 3:
-            return "rgb(245,158,11)"
-        return "rgb(148,163,184)"
 
-    fail_chart = charts.bar_chart(
+def _fail_color(v):
+    """Severity colouring lives with the chart, not the template: grey is
+    ordinary noise, amber a cluster, red a run worth acting on."""
+    if v > 10:
+        return "rgb(220,38,38)"
+    if v > 3:
+        return "rgb(245,158,11)"
+    return "rgb(148,163,184)"
+
+
+def _failures_chart(hourly_fail):
+    from .. import charts
+
+    return charts.bar_chart(
         hourly_fail,
         value_key="count",
         label_key="hour",
@@ -92,14 +84,30 @@ def watchtower():
         height=200,
     )
 
+
+@bp.route("/watchtower")
+@admin_required
+def watchtower():
+    """Overview tab — KPI tiles, system metrics, anomaly callouts, the
+    last 30 days of visitor traffic, the last 24 hours of failed-login
+    attempts, top suspicious IPs, and recent admin activity. Polls
+    nothing — every panel renders from a fresh DB read so a refresh
+    always shows current state."""
+    from .. import visitor_metrics
+    from .. import watchtower as wt
+    from ..timezone import site_tz_label
+
+    site = SiteSetting.query.first()
+    daily = visitor_metrics.daily_series(days=30)
+    hourly_fail = wt.hourly_failed_logins(hours=24, site=site)
     return render_template(
         "watchtower/overview.html",
         active_tab="overview",
         kpis=wt.overview_kpis(),
         daily=daily,
-        visits_chart=visits_chart,
+        visits_chart=_visits_chart(daily),
         visits_peak=max([d["views"] for d in daily], default=0),
-        fail_chart=fail_chart,
+        fail_chart=_failures_chart(hourly_fail),
         total_fail_24h=sum(h["count"] for h in hourly_fail),
         tz_label=site_tz_label(site),
         hourly_fail=hourly_fail,
