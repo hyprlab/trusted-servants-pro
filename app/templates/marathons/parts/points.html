@@ -1,0 +1,2 @@
+{% from "marathons/parts/_head.html" import section_head with context %}
+<section class="mx-sec mx-pointsec"{{ look }}>{{ section_head(v, part_id) }}<ul class="mx-points">{% for i in items %}<li><h3>{{ i.title }}</h3><div class="mx-prose">{{ i.html }}</div></li>{% endfor %}</ul></section>

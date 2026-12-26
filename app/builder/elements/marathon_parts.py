@@ -231,6 +231,17 @@ def _items(v, mx):
     return {"items": [{"title": str(i.get("title") or ""), "html": clean(i.get("text"))} for i in items]}
 
 
+def _person(v, mx):
+    """The person's photo, words and links, and the way to give while the
+    donations are on (the Donations screen)."""
+    from ...marathons.donations import summary
+
+    photo = v.get("photo") if isinstance(v.get("photo"), dict) else {}
+    given = summary(mx["site"]) if v.get("donate") else None
+    links = [i for i in v.get("links") or [] if isinstance(i, dict) and i.get("label") and i.get("url")]
+    return {**_rich(v, mx), "photo": photo, "links": links, "give": given if given and given["url"] else None}
+
+
 def _join(v, mx):
     from ...marathons.joining import form_vars
 
@@ -311,7 +322,9 @@ PARTS = {
     "mx_fellowships": ("fellowships", _fellowships),
     "mx_text": ("text", _rich),
     "mx_steps": ("steps", _items),
+    "mx_points": ("points", _items),
     "mx_faq": ("faq", _items),
+    "mx_person": ("person", _person),
     "mx_cta": ("cta", None),
     "mx_join": ("join", _join),
 }
@@ -542,6 +555,36 @@ ELEMENTS = [
         },
     ),
     _el(
+        "mx_points",
+        "Points",
+        "layout-list",
+        [*_heading(), _repeater("Points", "Add point", "Point", "Text")],
+        {
+            "heading": "What we do",
+            "text": "",
+            "items": [
+                {
+                    "title": "One place to look",
+                    "text": "<p>Marathons from every fellowship that posts here, online and in person, in one "
+                    "list and one calendar.</p>",
+                },
+                {
+                    "title": "A page for each marathon",
+                    "text": "<p>The full schedule, how to join, and a short link to share. Times show in your "
+                    "own time zone.</p>",
+                },
+                {
+                    "title": "Kept by the groups",
+                    "text": "<p>Each group has an account and changes its own schedule, links and artwork.</p>",
+                },
+                {
+                    "title": "Free to use",
+                    "text": "<p>Finding a meeting costs nothing, and neither does posting a marathon.</p>",
+                },
+            ],
+        },
+    ),
+    _el(
         "mx_faq",
         "Questions and answers",
         "circle-help",
@@ -555,6 +598,37 @@ ELEMENTS = [
                     "text": "<p>Meetings back to back, often all day and night over a holiday.</p>",
                 }
             ],
+        },
+    ),
+    _el(
+        "mx_person",
+        "Person",
+        "circle-user-round",
+        [
+            _c("photo", "Photo", "media"),
+            _c("heading", "Heading"),
+            _c("html", "Text", "richtext"),
+            _c(
+                "links",
+                "Links",
+                "repeater",
+                item_label="{label}",
+                default_title="Link",
+                button_name="Add link",
+                fields=[_c("label", "Label"), _c("url", "Address")],
+            ),
+            _switch(
+                "donate",
+                "Donation button",
+                help="The link and wording from the Donations screen, while donations are on.",
+            ),
+        ],
+        {
+            "photo": {},
+            "heading": "Who makes this",
+            "html": "<p>Write something here.</p>",
+            "links": [],
+            "donate": False,
         },
     ),
     _el(

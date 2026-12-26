@@ -36,9 +36,7 @@ class PageTemplate:
 
 _ABOUT = (
     "<p>A marathon is a run of recovery meetings back to back, often all day and all night over a holiday. "
-    "Fellowships host them so nobody has to spend a hard day alone.</p>"
-    "<p>This site lists marathons from many fellowships. Each one keeps its own listing up to date, so check a "
-    "marathon's page for its latest schedule.</p>"
+    "Groups host them so nobody has to spend a hard day alone.</p>"
 )
 _POST_STEPS = [
     {
@@ -138,11 +136,12 @@ TEMPLATES = [
     PageTemplate(
         "mx-about",
         "About",
-        "A title, a text section, questions and answers, and a closing call to action.",
+        "What a marathon is, what the site does, and a closing call to action. Add the Person element to say "
+        "who runs it.",
         (
             ("mx_title", {"heading": "About this site", "text": ""}),
-            ("mx_text", {"heading": "", "html": _ABOUT}),
-            ("mx_faq", {}),
+            ("mx_text", {"heading": "What a marathon is", "html": _ABOUT}),
+            ("mx_points", {}),
             ("mx_cta", {}),
         ),
     ),

@@ -158,6 +158,12 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 - **Extra** says who gets the money that is left over, with links to those organizations.
 - In the page builder it is the **Donations** element, which a page can hold too. A footer made in the builder shows the section only if it has that element.
 
+**The About page**
+
+- The website starts with an **About** page at `/about`, linked in the menu. It says what a marathon is and what the site does. Edit it under **Pages**.
+- To say who runs the site, add the **Person** element in the page builder: a photo, a few lines and links. Its **Donation button** takes the link and wording from the Donations screen, and shows while donations are on.
+- The **Points** element is the list under What we do. Add, change or reorder the points as you like.
+
 **Addresses**
 
 | Address | What it shows |

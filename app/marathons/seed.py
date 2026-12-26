@@ -17,7 +17,7 @@ from .vocab import PROGRAMS
 PAGES = [
     ("mx-home", "Home", "marathon-home"),
     ("mx-host", "Post a marathon", "post-a-marathon"),
-    ("mx-about", "About", "about-marathons"),
+    ("mx-about", "About", "about"),
 ]
 
 
@@ -80,6 +80,11 @@ def _seed_header_and_footer(site, stored):
         )
 
 
+def _add_to_menu(page):
+    after = MarathonNavItem.query.count()
+    db.session.add(MarathonNavItem(position=after, label=page.title, url=f"/{page.slug}"))
+
+
 def ensure_site(site):
     """Seed once, and always leave the site with a homepage. The caller
     commits."""
@@ -94,6 +99,7 @@ def ensure_site(site):
         made = {key: _new_page(key, title, slug) for key, title, slug in PAGES}
         if db.session.get(Page, site.marathon_homepage_page_id or 0) is None:
             site.marathon_homepage_page_id = made["mx-home"].id
+        _add_to_menu(made["mx-about"])
         stored["seeded"] = True
         site.marathon_settings_json = json.dumps(stored)
     elif db.session.get(Page, site.marathon_homepage_page_id or 0) is None:

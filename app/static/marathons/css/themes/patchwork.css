@@ -23,7 +23,7 @@ html[data-theme="dark"] {
   --mx-bg: #1f110b; --mx-sunk: #4b2e23; --mx-ink: #ffece2; --mx-soft: #d5b0a1; --mx-line: #5b392c;
   --mx-link: color-mix(in oklab, var(--mx-accent) 90%, #fff);
 }
-.mx-body :is(.mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-card-title, .mx-more > h2, .mx-textsec > h2, .mx-type b, .mx-row-date b) { font-family: var(--mx-head-font); font-weight: 400; letter-spacing: -.025em; }
+.mx-body :is(.mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-points h3, .mx-person h2, .mx-card-title, .mx-more > h2, .mx-textsec > h2, .mx-type b, .mx-row-date b) { font-family: var(--mx-head-font); font-weight: 400; letter-spacing: -.025em; }
 .mx-btn { position: relative; }
 .mx-btn::after { content: ""; position: absolute; inset: 4px; border: var(--stitch); border-radius: 2px; pointer-events: none; }
 .mx-btn--accent { background: var(--rust); color: #fff6f0; }

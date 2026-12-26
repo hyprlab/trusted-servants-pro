@@ -21,7 +21,7 @@
     <span class="lt-mx-grid{{ ' lt-mx-grid--tiles' if t == 'mx_fellowships' }}">{% for _ in range(14 if t == 'mx_calendar' else 10) %}<i></i>{% endfor %}</span>
   {%- elif t in ('mx_list', 'mx_faq', 'mx_join') -%}
     <span class="lt-list">{% for w in [70, 60, 76] %}<i><b></b><s style="width: {{ w }}%"></s></i>{% endfor %}</span>
-  {%- elif t == 'mx_steps' -%}
+  {%- elif t in ('mx_steps', 'mx_points') -%}
     <span class="lt-cols lt-cols--top" style="grid-template-columns: repeat(3, minmax(0, 1fr))">{% for _ in range(3) %}<span class="lt-col"><span class="lt-h2"></span>{{ _lines(2) }}</span>{% endfor %}</span>
   {%- elif t == 'mx_cta' -%}
     <span class="lt-hero lt-hero--slim"><span class="lt-h2"></span><span class="lt-btn"></span></span>

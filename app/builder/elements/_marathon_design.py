@@ -147,6 +147,13 @@ DESIGN = {
     "mx_fellowships": [*_SECTION, _boxes("Types", columns=True), SPACING],
     "mx_text": [*_SECTION, BUTTONS, SPACING],
     "mx_steps": [*_SECTION, _boxes("Steps", columns=True), SPACING],
+    "mx_points": [*_SECTION, _boxes("Points", columns=True), SPACING],
+    "mx_person": [
+        *_SECTION,
+        _section("photo", "Photo", [_control("size", "Size"), _color("ring", "Ring")]),
+        BUTTONS,
+        SPACING,
+    ],
     "mx_faq": [*_SECTION, _boxes("Questions", columns=True), SPACING],
     "mx_cta": [BACKGROUND, WIDTH, COLORS, HEADING, TEXT, BUTTONS, _boxes("Panel"), SPACING],
     "mx_join": [*_SECTION, BUTTONS, _boxes("Panel"), SPACING],
