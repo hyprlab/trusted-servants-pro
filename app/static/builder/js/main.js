@@ -3,7 +3,8 @@
    right, placed as Breakdance places them. Starts the app, loads the
    elements and wires up the keyboard. */
 import { BREAKPOINTS } from "./compiler.js";
-import { attach, setRenderer, endInline, inlineCommand, clearSsr, redrawAll, frameDoc } from "./canvas.js";
+import { attach, setRenderer, endInline, inlineCommand, redrawAll, frameDoc } from "./canvas.js";
+import { clearSsr } from "./ssr.js";
 import { HbIcon, loadIcons, loadFonts, segDirective } from "./controls.js";
 import { AddPanel, StructurePanel, PropsPanel, StylesPanel, DocPanel, HistoryPanel, RevisionsPanel,
   MediaModal, IconModal, DynamicModal, ContextMenu } from "./panels.js";

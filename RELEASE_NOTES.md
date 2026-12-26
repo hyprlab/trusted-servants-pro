@@ -55,6 +55,7 @@ Changes:
 
 Fixes:
 
+- The page builder no longer flashes a placeholder while you type or change a setting; the page updates as you go
 - a new picture sometimes showing as broken to the first visitors
 - the yellow save bar of the website screens staying away after a save, and text typed during a save getting lost
 - Reload now on the update notice doing nothing on a page with unsaved changes; it now asks first

@@ -558,7 +558,6 @@ sh = 1000
 "app/static/builder/js/canvas.js:bindEvents" = "predates the checks; split by concern when next changed"
 "app/static/builder/js/canvas.js:computeDrop" = "predates the checks; split by concern when next changed"
 "app/static/builder/js/canvas.js:labelOf" = "predates the checks; split by concern when next changed"
-"app/static/builder/js/canvas.js:runSsr" = "predates the checks; split by concern when next changed"
 "app/static/builder/js/canvas.js:startDrag" = "predates the checks; split by concern when next changed"
 "app/static/builder/js/canvas.js:startInline" = "predates the checks; split by concern when next changed"
 "app/static/builder/js/chrome.js:(arrow)" = "predates the checks; split by concern when next changed"

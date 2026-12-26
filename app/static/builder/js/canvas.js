@@ -6,11 +6,11 @@
    builder renders each element into it and keeps one <style> per element, so
    a change redraws only what changed. Outlines, labels and the drop line are
    drawn in a layer of their own (#hw-ui) over the page. */
-import { elementClass, Renderer } from "./render.js";
+import { Renderer } from "./render.js";
 import { icons } from "./controls.js";
 import { find, parentOf, def, state, hooks, canContain, insert, move, newElement, api, writeProp, getPath,
   pushHistory, changed, ancestors, toast } from "./store.js";
-import { urls } from "./host.js";
+import { askServer, ssrHtml, updateInPlace, useCanvas } from "./ssr.js";
 
 /* TS Pro: every element at the top of a page sits in a section of its own,
    as each block at the top always did (app/builder/ts_render.py). The
@@ -28,9 +28,6 @@ let doc = null;
 let win = null;
 let renderer = null;
 let ui = null;
-let ssrCache = new Map();
-let ssrPending = new Set();
-let ssrTimer = null;
 let rafId = 0;
 
 export function setRenderer(r) {
@@ -74,6 +71,13 @@ function rstate() {
   };
 }
 
+useCanvas({
+  doc: () => doc,
+  // An element with the server's HTML for it, its children put in.
+  render: (node, html) => renderer.renderElement(node, { ...rstate(), ssr: (n) => (n === node ? html : ssrHtml(n)) }),
+  styleFor, loadFonts, afterDraw, redrawAll,
+});
+
 /* ———— Drawing ———— */
 
 function styleFor(id) {
@@ -112,14 +116,18 @@ export function redrawAll() {
   afterDraw(root);
 }
 
+// A grid column is drawn by the container it is in.
+function drawnBy(node) {
+  while (node && node.type === "ts_cell") node = parentOf(node.id);
+  return node;
+}
+
 export function redraw(id) {
   if (!doc) return;
-  let node = find(id);
-  if (!node) return redrawAll();
-  // A grid column is drawn by the container it is in.
-  while (node && node.type === "ts_cell") node = parentOf(node.id);
+  const node = drawnBy(find(id));
   if (!node || node.type === "root") return redrawAll();
   id = node.id;
+  if (updateInPlace(node)) return;
   // TS Pro blocks that read the whole page (the wiki sidebar lists its
   // headings) are drawn again with it.
   if (/^ts_(heading|toc_sidebar)$/.test(node.type)) return redrawAll();
@@ -156,7 +164,7 @@ function afterDraw(rootEl) {
     const el = doc.querySelector(`[data-hw-id="${id}"]`);
     if (el && state.hiddenInBuilder[id]) el.classList.add("hw-builder-hidden");
   }
-  doc.querySelectorAll(".hw-ssr-pending").forEach((el) => scheduleSsr(el.getAttribute("data-hw-id")));
+  askServer();
   if (win && win.HW && win.HW.init) {
     try { win.HW.init(rootEl === doc.getElementById("hw-canvas-root") ? rootEl : rootEl); } catch (err) { console.error(err); }
   }
@@ -185,91 +193,6 @@ export function loadFonts(families) {
     link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fam).replace(/%20/g, "+")}:wght@${w}&display=swap`;
     doc.head.appendChild(link);
   }
-}
-
-/* ———— Elements the server renders ———— */
-
-/* What a server-drawn element's HTML depends on: its own props and, for
-   one that holds others, which children it has where (it draws a marker in
-   each child's place, render.js puts them in). Headings and the wiki
-   sidebar depend on every heading on the page. */
-function shape(node) {
-  return { t: node.type, p: node.props, c: (node.children || []).map((c) => (c.type === "ts_cell" ? shape(c) : c.id)) };
-}
-function headings() {
-  const out = [];
-  const walk = (n) => { if (n.type === "ts_heading") out.push(n.props); (n.children || []).forEach(walk); };
-  walk(state.tree);
-  return out;
-}
-function ssrKey(node) {
-  const ctxPart = /^ts_(heading|toc_sidebar)$/.test(node.type) ? headings() : null;
-  // Its id too: the server's HTML carries it, so two alike elements are
-  // drawn each with its own.
-  return JSON.stringify([node.id, shape(node), ctxPart]);
-}
-
-function ssrHtml(node) {
-  const key = ssrKey(node);
-  if (ssrCache.has(key)) {
-    const style = styleFor("ssr-" + node.id);
-    if (style.textContent !== ssrCache.get(key).css) style.textContent = ssrCache.get(key).css;
-    return ssrCache.get(key).html;
-  }
-  ssrPending.add(node.id);
-  const d = def(node.type);
-  // While it loads, a container's children show inside the placeholder.
-  const kids = d && d.container ? (node.children || []).flatMap((c) => (c.type === "ts_cell" ? c.children || [] : [c]))
-    .map((c) => `<!--tc:${c.id}-->`).join("") : "";
-  return `<div class="hw-ssr-pending hw-${node.type.replace(/_/g, "-")} ${elementClass(state.doc.id, node.id)}" data-hw-id="${node.id}"><span>${d ? d.label : node.type}…</span>${kids}</div>`;
-}
-
-function scheduleSsr(id) {
-  if (id) ssrPending.add(id);
-  clearTimeout(ssrTimer);
-  ssrTimer = setTimeout(runSsr, 120);
-}
-
-/* Every element waiting for the server, in one request with the whole
-   content (the server draws each in the page's context). */
-async function runSsr() {
-  const ids = [...ssrPending].filter((id) => find(id));
-  ssrPending.clear();
-  if (!ids.length) return;
-  const keys = Object.fromEntries(ids.map((id) => [id, ssrKey(find(id))]));
-  let data;
-  try {
-    data = await api("POST", urls.ssr, { tree: state.tree, ids });
-  } catch (err) {
-    console.error(err);
-    return;
-  }
-  for (const id of ids) {
-    const item = data.items && data.items[id];
-    if (!item) continue;
-    ssrCache.set(keys[id], item);
-    if (ssrCache.size > 600) ssrCache.delete(ssrCache.keys().next().value);
-  }
-  // Drawn again from the top, outermost first: an element's children
-  // are drawn inside it.
-  for (const id of ids) {
-    const node = find(id);
-    if (!node || !ssrCache.has(ssrKey(node)) || ssrKey(node) !== keys[id]) continue;
-    const item = ssrCache.get(keys[id]);
-    styleFor("ssr-" + id).textContent = item.css;
-    if (item.fonts) loadFonts(item.fonts);
-    const el = doc.querySelector(`[data-hw-id="${id}"].hw-ssr-pending`);
-    if (!el) continue;
-    const html = renderer.renderElement(node, rstate());
-    const tmp = doc.createElement("template");
-    tmp.innerHTML = html;
-    el.replaceWith(tmp.content);
-    afterDraw(doc.querySelector(`[data-hw-id="${id}"]`));
-  }
-}
-
-export function clearSsr() {
-  ssrCache = new Map();
 }
 
 /* ———— The UI layer ———— */

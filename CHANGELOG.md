@@ -62,6 +62,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Fixed
 
+- Page builder: an element the server draws stays as it was until the new HTML arrives, and then only what differs changes (`ssr.js`, `patch.js`). It used to be a placeholder until typing paused, which also moved everything below it.
 - Thumbnails are written under a passing name and moved into place (`_save_thumb` in `app/thumbnails.py`). A second request could be sent a half-written file, which browsers then kept for a month.
 - The website admin's save bar (`static/js/admin/save-bar.js`, out of `fe-admin.js`) comes back for an edit made after a save whose reload was called off; it stayed faded out with its button disabled. An edit made while a save runs keeps the page from reloading over it, and the browser no longer puts unsaved text back into the fields on Back.
 - The "Update available" banner (now `static/js/admin/update-banner.js`, out of `dashboard.js`) asks about unsaved edits in a dialog of its own before it reloads. The `beforeunload` guard in `fe_studio.js` called the reload off, and the button looked dead. The dashboard's polls no longer stop when a page is about to unload but stays.
