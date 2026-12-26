@@ -170,6 +170,16 @@ function showLeft({ left, left_count: count }) {
   $("summary", part).textContent = `${plural(count, "line")} left out`;
   $("ul", part).replaceChildren(...[...left, ...(extra ? [`and ${extra} more`] : [])].map(text => Object.assign(document.createElement("li"), { textContent: text })));
 }
+/** How to join the whole marathon, when the list says. On its own it only
+    fills a gap: what the marathon has already stays unless it is ticked. */
+function offerOnline({ online }) {
+  const part = $("[data-online]", review);
+  part.hidden = !online;
+  review.elements.online.checked = !!online && !online.instead;
+  if (!online) return;
+  $("b", part).textContent = online.instead ? "Use this to join the marathon, in place of what it has now" : "Use this to join the marathon";
+  $("small", part).replaceChildren(...online.says.flatMap(text => [document.createElement("br"), text]).slice(1));
+}
 function toReview(reply) {
   found = reply;
   const n = found.rows.length, open = found.rows.filter(r => r.open).length, far = away(found.rows);
@@ -181,6 +191,7 @@ function toReview(reply) {
   review.elements.shift.checked = !!far;
   $("[data-shift]", review).hidden = !far;
   if (far) $("[data-shift] span", review).textContent = `Move them to this marathon's dates. The list starts on ${long(found.rows[0].date)}, ${found.rows[0].date.slice(0, 4)}.`;
+  offerOnline(found);
   showLeft(found);
   draw();
   goTo("review");
@@ -209,17 +220,17 @@ function listen(add) {
   match.addEventListener("change", changeColumn);
   match.addEventListener("submit", matched);
   $("[data-as-list]", match).addEventListener("click", asList);
-  review.addEventListener("input", e => { if (e.target.name !== "replace") draw(); });
+  review.addEventListener("input", e => { if (!["replace", "online"].includes(e.target.name)) draw(); });
   review.addEventListener("submit", e => {
     e.preventDefault();
-    add(ready(), review.elements.replace.checked);
+    add(ready(), review.elements.replace.checked, review.elements.online.checked ? found.online : null);
     box.close();
     clear();
   });
 }
 
-/** Set up the page's import panel. It calls `add(rows, replace)` with the
-    meetings once they are looked over. */
+/** Set up the page's import panel. It calls `add(rows, replace, online)`
+    with the meetings, and how to join the marathon if that was wanted. */
 export function importing(add) {
   box = $("[data-import]");
   forms = Object.fromEntries(all("[data-step]", box).map(form => [form.dataset.step, form]));

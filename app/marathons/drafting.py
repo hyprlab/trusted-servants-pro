@@ -71,6 +71,25 @@ def _texts(form):
     return values, problems
 
 
+JOINING = ("online_url", "online_id", "online_passcode")
+
+
+def joining(marathon):
+    """How people join the whole marathon, as an imported list has it."""
+    return {name: getattr(marathon, name) or "" for name in JOINING}
+
+
+def set_joining(marathon, given):
+    """Change it to what came with an imported list, all of it at once: an ID
+    doesn't go with another meeting's link. Problems when the link is wrong."""
+    form = {name: str(given.get(name) or "") for name in (*JOINING, "platform")}
+    values, problems = _texts(form)
+    if problems:
+        raise Problems(problems)
+    for name, value in values.items():
+        setattr(marathon, name, value)
+
+
 def _choices(form):
     values = {}
     if form.get("format") in FORMAT_NAMES:

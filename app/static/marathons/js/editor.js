@@ -16,6 +16,7 @@ const keyed = list => list.map(r => ({ ...r, key: String(nextKey++) }));
 let rows = [];
 let shown = [];
 let history = [];
+let online = null; // how to join the marathon, when an import brought it
 
 const minutesOf = r => minuteOf(r.date, r.start);
 const lastOf = r => minutesOf(r) + Number(r.minutes);
@@ -27,7 +28,7 @@ const plural = n => `${n} meeting${n === 1 ? "" : "s"}`;
 
 const changed = () => touch(box);
 function remember() {
-  history.push(JSON.stringify({ rows, span }));
+  history.push(JSON.stringify({ rows, span, online }));
   $("[data-undo]", box).hidden = false;
 }
 
@@ -185,7 +186,7 @@ function pressed(e) {
   if (twin) { const row = find(twin); add({ ...row, ...clockOf(nextStart(lastOf(row))), id: undefined, slot: false, open: true }); }
   if (e.target.closest("[data-undo]")) {
     const past = JSON.parse(history.pop());
-    rows = past.rows;
+    ({ rows, online } = past);
     Object.assign(span, past.span);
     $("[data-undo]", box).hidden = history.length === 0;
     changed();
@@ -196,13 +197,14 @@ function pressed(e) {
 }
 
 // A list or a file adds rows; nothing is stored until Save.
-function bring(found, replace) {
+function bring(found, replace, joining) {
   remember();
+  online = joining || online;
   const made = keyed(found);
   rows = replace ? made : rows.concat(made);
   changed();
   draw();
-  say(`${plural(made.length)} added. Save to keep ${made.length === 1 ? "it" : "them"}.`);
+  say(`${plural(made.length)}${joining ? " and how to join" : ""} added. Save to keep ${made.length === 1 && !joining ? "it" : "them"}.`);
 }
 
 // Another start, end, slot length or break. A new day moves every meeting; a new
@@ -221,13 +223,13 @@ async function save(button) {
   buttons.forEach(b => { b.disabled = true; });
   rows = sorted().filter(r => !isFree(r));
   const sent = rows.map(r => ({ id: r.id, ...Object.fromEntries(FIELDS.map(k => [k, r[k] ?? ""])) }));
-  const reply = await ask(box.dataset.save, box.dataset.csrf, { when: asTyped(), rows: sent });
+  const reply = await ask(box.dataset.save, box.dataset.csrf, { when: asTyped(), rows: sent, online });
   if (box !== here || !box.isConnected) return; // another tab by now
   buttons.forEach(b => { b.disabled = false; });
   if (reply.ok) {
     const open = rows.map(r => r.open);
     rows = keyed(reply.rows.map((r, i) => ({ ...r, open: open[i] })));
-    unsaved.in = null;
+    unsaved.in = online = null;
     $("[data-dirty]", box).textContent = "Saved";
     if ("saveOn" in button.dataset) { visit(new URL(box.dataset.next, location.href).href); return; }
     draw();
@@ -245,6 +247,7 @@ export function startSchedule() {
   box = $("[data-schedule]");
   rows = keyed(JSON.parse($("[data-rows]", box).textContent));
   history = [];
+  online = null;
   startSpan();
   for (const [type, answer] of Object.entries({ input: typed, change: moved, click: pressed })) box.addEventListener(type, answer);
   importing(bring);

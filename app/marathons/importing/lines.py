@@ -23,6 +23,7 @@ _CHAT = re.compile(
     r"|join us|we look forward|questions\b|love (?:and|&))",
     re.I,
 )
+AHEAD = 12  # lines looked at for the next time after a bare number
 WIDEST = 600  # characters of a line that are read
 _HALVES = re.compile(r"\d\s*[ap]\.?m?\b", re.I)
 
@@ -46,12 +47,38 @@ class Line:
 
 class _Lines:
     def __init__(self, clue, text, loose):
-        self.last, self.new_day = None, False
+        self.last, self.new_day, self.following = None, False, []
         self.zone, self.loose, self.days = clue.zone, loose, Days(clue.start.date(), text)
+
+    def _next(self, following):
+        """The next time in the lines that follow, or None when a day or the
+        end comes first."""
+        for line in following:
+            text = _BULLET.sub("", line)
+            found = clock.find(text)
+            if found or clock.opening_hour(text) is not None:
+                return found.minute if found else clock.opening_hour(text)
+            if text and self.days.lead(text)[0]:
+                return None
+        return None
+
+    def _fits(self, text, following):
+        """Whether a bare number after a gap, such as the first hour of the
+        morning, is one: it opens a name and comes before the next time."""
+        hour = clock.opening_hour(text)
+        if hour is None or self.last is None:
+            return False
+        until = self._next(following)
+        return (
+            0
+            < (hour - self.last) % clock.HALF
+            < (clock.HALF if until is None else (until - self.last) % clock.HALF or clock.HALF)
+        )
 
     def _timed(self, raw, text, day=None):
         """The line with its time taken out, or None when it has none."""
-        found = clock.find(text, loose=self.loose or self._runs_on(text), zone=self.zone)
+        bare = self.loose or self._runs_on(text) or self._fits(text, self.following)
+        found = clock.find(text, loose=bare, zone=self.zone)
         if not found:
             return None
         self.last = found.minute
@@ -83,8 +110,8 @@ class _Lines:
         # "Sunday Morning Meditation 6 AM" is a name, not a day.
         return line if line and (sure or line.time.begin == 0) else None
 
-    def read(self, raw):
-        raw = raw.strip()
+    def read(self, raw, following):
+        raw, self.following = raw.strip(), following
         text = _BULLET.sub("", re.sub(r"\*\*|__|`", "", raw))
         if not text:
             return Line("")
@@ -158,7 +185,8 @@ def read(text, clue):
     whole = text.replace("\r\n", "\n").replace("\r", "\n").replace("\xa0", " ").split("\n")
     raw = [piece for line in whole for piece in _unrolled(line, clue.zone)]
     strict, loose = _Lines(clue, text, False), _Lines(clue, text, True)
-    lines, bare = [strict.read(line) for line in raw], [loose.read(line) for line in raw]
+    after = [raw[i + 1 : i + 1 + AHEAD] for i in range(len(raw))]
+    lines, bare = [list(map(reader.read, raw, after)) for reader in (strict, loose)]
     if _timed(bare) > 2 * _timed(lines):
         lines = bare
     placer = Placer(clue, _by_24(text, lines), zones.of_text(text))

@@ -38,6 +38,12 @@ _LENGTH_ASIDE = re.compile(
 )
 # "8 PM - 12 Steps" has no end, and "Step 4 - 7 PM" starts at 7.
 _COUNTED = re.compile(r"\s*(?:steps?|traditions?|concepts?|promises|min|hours?|hrs?|days?)\b", re.I)
+# "2 Speakers" or "12 Main Street" is no hour, however far down a list it is.
+_AMOUNT = re.compile(
+    r"(?:speakers|people|rooms|tracks|topics|guests|volunteers|meetings|groups|parts|years|chips)\b"
+    r"|.*\b(?:street|st|avenue|ave|road|rd|boulevard|blvd|drive|dr|lane|ln|highway|suite|floor)\b",
+    re.I,
+)
 # A bare number that opens a line and could be its hour, as in "6 Opening".
 _BARE = re.compile(r"\d{1,2}(?:\s*[-–—:]\s+|\s+)(?=[^\W\d])")
 _OPENS = re.compile(r"(?:^|[,:;(|\t@–—-]|\b(?:from|at|between))\s*$", re.I)
@@ -100,6 +106,16 @@ def _length(start, end):
 def _is_bare(line):
     m = _BARE.match(line)
     return line.strip().isdigit() or bool(m and not _COUNTED.match(line, m.end()))
+
+
+def opening_hour(line):
+    """The hour, as minutes, of a line such as "6 Sunrise Meditation" whose
+    bare number opens a name; None when it counts something."""
+    m = _BARE.match(line)
+    if not m or not line[m.end()].isupper() or _AMOUNT.match(line, m.end()) or not _is_bare(line):
+        return None
+    hour = int(line[:2])
+    return hour * 60 if 1 <= hour <= 24 else None
 
 
 def _settle(line, m, loose):

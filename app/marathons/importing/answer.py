@@ -25,11 +25,11 @@ def _text(form, upload):
     return text
 
 
-def _clue(form, start, tz_name):
+def _clue(form, start, tz_name, online):
     """The start typed in the editor goes before the saved one."""
     with suppress(ValueError):
         start = datetime.strptime(form.get("start", ""), "%Y-%m-%dT%H:%M")
-    return Clue(start, tz_name)
+    return Clue(start, tz_name, online)
 
 
 def _chosen(form):
@@ -51,10 +51,11 @@ def _found(result):
     return result
 
 
-def answer(form, upload, start, tz_name):
+def answer(form, upload, start, tz_name, online=True):
     """The columns of a table, for the group to match, or the meetings read.
-    ``start`` is the marathon's own, on its own clock. Raises ReadError."""
-    text, clue, fields = _text(form, upload), _clue(form, start, tz_name), _chosen(form)
+    ``start`` is the marathon's own, on its own clock, and ``online`` whether
+    people can join it that way. Raises ReadError."""
+    text, clue, fields = _text(form, upload), _clue(form, start, tz_name, online), _chosen(form)
     header = {"1": True, "0": False}.get(form.get("header", ""))
     sheet = table.Table(text, clue, header=header)
     if fields is not None:

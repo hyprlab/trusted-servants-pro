@@ -7,6 +7,7 @@ nothing is saved: what was read goes back for the group to look over.
   days.py     dates, weekdays and holidays, as headings or beside a time
   zones.py    a list in another time zone than the marathon's
   words.py    what else a line says: title, speaker, kind, Zoom
+  online.py   how to join the whole marathon, said above or below the list
   placing.py  which day and which half of it a time falls on
   lines.py    a pasted list, line by line
   answer.py   what the import dialog asks for, step by step

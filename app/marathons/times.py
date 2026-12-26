@@ -90,6 +90,11 @@ def zone_label(tz_name, at=None):
     return name if not abbr or abbr == name or abbr[0] in "+-" else f"{name} ({abbr})"
 
 
+def zone_name(tz_name):
+    """The short name of one of the common zones: "Eastern"."""
+    return _COMMON.get(tz_name, tz_name)
+
+
 def zone_choices(current=""):
     """``[(value, label), ...]``: the common zones, then every other."""
     from ..timezone import available_timezone_names

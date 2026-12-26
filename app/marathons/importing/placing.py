@@ -6,15 +6,18 @@ from dataclasses import dataclass
 from datetime import datetime, time, timedelta
 from functools import cached_property
 
+from .. import times
 from ..schedule_edit import MAX_ROWS, TEXT
-from . import zones
+from . import online, zones
 from .clock import DAY, HALF
 
 LEFT_SHOWN = 60
 # What a list says of an hour nobody has taken yet.
+_WHO = r"(?:chair(?:person)?|speaker|leader|host|volunteer|someone)s?"
 _FREE = re.compile(
-    r"\W*(?:(?:open|available|free|empty|unfilled)(?: slot| spot)?"
-    r"|tb[ad]|(?:(?:chair|speaker|host|volunteer)s? )?needed)?\W*",
+    r"\W*(?:(?:still )?(?:open|available|free|empty|unfilled)(?: slot| spot)?"
+    rf"|tb[ad]|(?:{_WHO} )?(?:needed|wanted)"
+    rf"|(?:still )?(?:needs?|seeking|looking for) (?:an? )?{_WHO})?\W*",
     re.I,
 )
 BACK = 360  # a step back of more than six hours is the next day
@@ -26,11 +29,12 @@ class ReadError(ValueError):
 
 @dataclass
 class Clue:
-    """What is known of the marathon: its start on its own clock, and its
-    time zone."""
+    """What is known of the marathon: its start on its own clock, its time
+    zone, and whether people can join it online."""
 
     start: datetime
     tz: str
+    online: bool = True
 
     @cached_property
     def zone(self):
@@ -50,7 +54,7 @@ class Placer:
         self.clue, self.by_24, self.zone = clue, by_24, zone
         self.carried = ""
         self.day, self.last, self.overnight = clue.start.date(), None, False
-        self.rows, self.left = [], []
+        self.rows, self.left, self.said = [], [], []
 
     def on(self, day):
         """A heading: the rows from here on are on this day."""
@@ -96,12 +100,23 @@ class Placer:
         self.rows.append({**row, "at": self._on_our_clock(starts, zone), "minutes": length})
 
     def leave(self, line):
-        if line.strip():
-            self.left.append(" ".join(line.split())[:140])
+        """A line of no meeting. One with a meeting link or ID is about the
+        whole marathon."""
+        if said := self.clue.online and online.read(line):
+            self.said.append((line, said))
+        if line.strip() and (not said or online.says_more(line)):
+            self._leave(line)
+
+    def _leave(self, line):
+        self.left.append(" ".join(line.split())[:140])
 
     def result(self):
-        """``{rows, left, free, carried}`` as the browser gets it. ``free``
-        counts the hours nobody has taken: they are open slots."""
+        """``{rows, left, free, carried, online}`` as the browser gets it.
+        ``free`` counts the hours nobody has taken: they are open slots."""
+        joining, others = online.together(self.said)
+        for line in others:
+            if not online.says_more(line):
+                self._leave(line)
         starts = sorted({row["at"] for row in self.rows})
         after = dict(zip(starts, starts[1:], strict=False))
         taken = [row for row in self.rows if not _is_free(row)] or self.rows
@@ -124,7 +139,8 @@ class Placer:
             "left": self.left[:LEFT_SHOWN],
             "left_count": len(self.left),
             "free": len(self.rows) - len(taken),
-            "carried": zones.ZONES.get(self.carried, ""),
+            "carried": times.zone_name(zones.ZONES.get(self.carried, "")),
+            "online": joining,
         }
 
 

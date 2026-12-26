@@ -189,6 +189,11 @@ html[data-theme="dark"] .ac-delete { color: #2b0610; }
 .ac-match b { overflow-wrap: anywhere; }
 .ac-match.is-out > div:first-child { opacity: .6; }
 .ac-length { cursor: default; }
+.ac-joining { align-items: start; padding: 12px 16px; border-radius: var(--mx-r-s); background: var(--ac-sheet, var(--ac-fill)); line-height: 1.4; }
+.ac-joining input { flex: none; margin: 1px 0 0; }
+.ac-joining span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.ac-joining b { font-weight: 600; }
+.ac-joining small { color: var(--mx-soft); font-size: .93rem; }
 .mx-account .ac-length input { width: 84px; height: 40px; padding: 5px 10px; border: 1.5px solid var(--ac-edge); border-radius: var(--mx-r-s); background: var(--ac-fill); color: var(--mx-ink); }
 .ac-found { padding: 4px 16px 12px; border-radius: var(--mx-r-s); background: var(--ac-sheet, var(--ac-fill)); }
 .ac-found h3 { padding: 14px 0 6px; background: inherit; font-size: 1.02rem; }

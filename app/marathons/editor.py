@@ -185,6 +185,12 @@ def save_schedule(desk, marathon_id):
     if problems:
         db.session.rollback()
         return jsonify(ok=False, problems={str(k): v for k, v in problems.items()}), 400
+    if isinstance(data.get("online"), dict):
+        try:
+            drafting.set_joining(marathon, data["online"])
+        except drafting.Problems as e:
+            db.session.rollback()
+            return jsonify(ok=False, error=str(e)), 400
     db.session.commit()
     db.session.refresh(marathon)
     return jsonify(ok=True, rows=[schedule_edit.as_row(m, marathon.timezone) for m in marathon.meetings])
@@ -197,9 +203,24 @@ def read_schedule(desk, marathon_id):
     zone = request.form.get("timezone", "")
     zone = zone if times.is_zone(zone) else marathon.timezone
     try:
-        return jsonify(ok=True, **importing.answer(request.form, request.files.get("file"), start, zone))
+        found = importing.answer(request.form, request.files.get("file"), start, zone, marathon.is_online)
     except importing.ReadError as e:
         return jsonify(ok=False, error=str(e)), 400
+    if found.get("online"):
+        found["online"] = _offer(marathon, found["online"])
+    return jsonify(ok=True, **found)
+
+
+def _offer(marathon, online):
+    """What a list says of joining the marathon, with how to put it. None when
+    the marathon has it already."""
+    now, platform = drafting.joining(marathon), platforms.BY_KEY[online["platform"]]
+    if all(now[name] == online[name] for name in now):
+        return None
+    number = f"{platform.name} meeting ID" if platform.name else "Meeting ID"
+    names = {"online_url": platform.link, "online_id": number, "online_passcode": "Passcode"}
+    says = [f"{label} {online[name]}" for name, label in names.items() if online[name]]
+    return {**online, "says": says, "instead": any(now.values())}
 
 
 # ———— Artwork ————
