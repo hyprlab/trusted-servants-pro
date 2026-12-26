@@ -3,7 +3,7 @@
    right, placed as Breakdance places them. Starts the app, loads the
    elements and wires up the keyboard. */
 import { BREAKPOINTS } from "./compiler.js";
-import { attach, setRenderer, endInline, inlineCommand, redrawAll, frameDoc } from "./canvas.js";
+import { attach, setRenderer, endInline, inlineCommand, inlineHref, redrawAll, frameDoc } from "./canvas.js";
 import { clearSsr } from "./ssr.js";
 import { HbIcon, loadIcons, loadFonts, segDirective } from "./controls.js";
 import { AddPanel, StructurePanel, PropsPanel, StylesPanel, DocPanel, HistoryPanel, RevisionsPanel,
@@ -207,7 +207,7 @@ const App = {
     const forceSave = () => { state.modal = null; saveVia("publish"); };
     const back = () => exitBuilder();
     const canSave = computed(() => host.connected && (host.dirty || state.dirty) && !host.saving);
-    const inlineLink = () => { const url = window.prompt("Link address", "https://"); if (url) inlineCommand("createLink", url); };
+    const inlineLink = () => { const url = window.prompt("Link address", inlineHref() || "https://"); if (url) inlineCommand("createLink", url); };
     return { recovered, restoreDraft, dropDraft, inlineLink, state, boot, frame, ready, panelTitle, panelComp, panelKey, shownPanel, stage, stageStyle,
       frameStyle, frameWidth, scale, undo, redo, kind, viewUrl, canvasUrl, previews, inlineOn, inlineMode, inlineCommand, endInline,
       forceSave, back, togglePanel, editPanel, host, saveVia, publishDraft, openPreview, canSave, canvasTheme, setTheme };

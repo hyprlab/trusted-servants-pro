@@ -51,7 +51,7 @@ function editableLink(v) {
 
 /* Search for the link chooser: pages, posts, entries and this page's
    anchors (#id). */
-const LinkChooser = defineComponent({
+export const LinkChooser = defineComponent({
   emits: ["pick", "close"],
   setup(_, ctx) {
     const q = ref("");

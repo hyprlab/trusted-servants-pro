@@ -10,7 +10,8 @@ import { ConditionsInput, InteractionsInput } from "./conditions.js";
 import { QueryInput } from "./query-input.js";
 import { DynValue, DynamicModal, newDyn } from "./dynui.js";
 import { HbCollapse, HbIcon, emit, pickDynamic } from "./controls-base.js";
-import { ButtonbarInput, ChecklistInput, CodeInput, DateInput, MultiselectInput, NumberInput, RichInput, SecretInput,
+import { RichInput } from "./controls-rich.js";
+import { ButtonbarInput, ChecklistInput, CodeInput, DateInput, MultiselectInput, NumberInput, SecretInput,
   SelectInput, SliderInput, TextInput, TextareaInput, TimeInput, ToggleInput, UnitInput, UrlInput } from "./controls-basic.js";
 import { ColorInput, GradientInput } from "./controls-color.js";
 import { FontInput, TypographyInput } from "./controls-typography.js";

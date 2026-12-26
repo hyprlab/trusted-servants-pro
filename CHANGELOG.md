@@ -62,6 +62,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Fixed
 
+- Page builder: the rich text input (now `controls-rich.js`) styles links and shows the one at the caret in a bar with its address, a page chooser, Open in new tab and Remove. The link button opened a prompt that ignored a link already there. Typed domains get `https://`, email addresses `mailto:`.
 - Page builder: an element the server draws stays as it was until the new HTML arrives, and then only what differs changes (`ssr.js`, `patch.js`). It used to be a placeholder until typing paused, which also moved everything below it.
 - Thumbnails are written under a passing name and moved into place (`_save_thumb` in `app/thumbnails.py`). A second request could be sent a half-written file, which browsers then kept for a month.
 - The website admin's save bar (`static/js/admin/save-bar.js`, out of `fe-admin.js`) comes back for an edit made after a save whose reload was called off; it stayed faded out with its button disabled. An edit made while a save runs keeps the page from reloading over it, and the browser no longer puts unsaved text back into the fields on Back.

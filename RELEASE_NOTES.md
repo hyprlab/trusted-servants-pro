@@ -55,6 +55,7 @@ Changes:
 
 Fixes:
 
+- Links in the page builder's text editor now look like links; click one to change its address, open it in a new tab or remove it
 - The page builder no longer flashes a placeholder while you type or change a setting; the page updates as you go
 - a new picture sometimes showing as broken to the first visitors
 - the yellow save bar of the website screens staying away after a save, and text typed during a save getting lost

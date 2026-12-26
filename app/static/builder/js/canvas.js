@@ -463,6 +463,13 @@ export function inlineCommand(cmd, value) {
   inline.onInput();
 }
 
+/* The address of the link the caret stands in, or "". */
+export function inlineHref() {
+  const at = inline && win.getSelection().anchorNode;
+  const a = at && (at.nodeType === 1 ? at : at.parentElement).closest("a[href]");
+  return a && inline.el.contains(a) ? a.getAttribute("href") : "";
+}
+
 export function endInline() {
   if (!inline) return;
   const { id, el, key, before } = inline;
