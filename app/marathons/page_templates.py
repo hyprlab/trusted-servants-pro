@@ -124,14 +124,7 @@ TEMPLATES = [
         "Post a marathon",
         "Where groups sign up: the account form, how posting works, and questions.",
         (
-            (
-                "mx_title",
-                {
-                    "heading": "Post a marathon",
-                    "text": "A free listing with your schedule, meeting link and artwork, on a page that's easy to "
-                    "share.",
-                },
-            ),
+            ("mx_title", {"heading": "Post a marathon"}),
             ("mx_join", {}),
             ("mx_steps", _POST_STEPS),
             ("mx_faq", {"items": _POST_FAQ}),
