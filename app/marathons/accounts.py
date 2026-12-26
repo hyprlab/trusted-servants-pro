@@ -108,6 +108,11 @@ def count_try(**keys):
     db.session.commit()
 
 
+def is_locked(account):
+    """Whether too many wrong passwords keep the group out for now."""
+    return bool(account.reach) and limited("mx_user", clean_email(account.email))
+
+
 def clear_tries(email):
     LoginFailure.query.filter_by(kind="mx_user", key=clean_email(email)[:255]).delete(
         synchronize_session=False

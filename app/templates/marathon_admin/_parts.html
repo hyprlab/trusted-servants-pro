@@ -21,14 +21,30 @@
     {% endcall %}</td></tr>{% endfor %}</tbody></table></div>
 {% endmacro %}
 
-{% macro account_table(rows) %}
+{#- What the Edit dialog (_account_dialogs.html) is filled with. -#}
+{% macro edit_data(a) %}data-account-edit="{{ {'id': a.id, 'group_name': a.group_name, 'contact_name': a.contact_name, 'phone': a.phone, 'email': a.reach, 'program_id': a.program_id, 'password_reset_allowed': a.password_reset_allowed}|tojson|forceescape }}"{% endmacro %}
+{% macro reset_data(a) %}data-uid="{{ a.id }}" data-username="{{ a.group_name }}" data-email="{{ a.reach }}"{% endmacro %}
+
+{#- One button that posts to a view about an account. -#}
+{% macro account_post(a, endpoint, ico, label, name='', value='', cls='row-menu-item', ask='') %}<form method="post" action="{{ url_for(endpoint, account_id=a.id) }}"{% if ask %} onsubmit="return confirm('{{ ask }}');"{% endif %}><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="{{ cls }}"{% if name %} name="{{ name }}" value="{{ value }}"{% endif %}>{{ icon(ico) }}<span>{{ label }}</span></button></form>{% endmacro %}
+{% set DELETE_ASK = "Delete this account and all its marathons? This can\\'t be undone." %}
+
+{#- With `menu`, the page includes _account_dialogs.html. -#}
+{% macro account_table(rows, menu=true) %}
 <div class="fe-tbl-scroll"><table class="tbl">
-  <thead><tr><th>Group</th><th>Contact</th><th class="hide-sm">Asked</th><th class="hide-sm">Marathons</th><th class="th-actions">Actions</th></tr></thead>
-  <tbody>{% for a in rows %}
-  <tr><td>{{ type_chip(a.program) }} <a href="{{ url_for('main.marathon_account_view', account_id=a.id) }}"><b>{{ a.group_name }}</b></a>{% if a.region %}<div class="muted small">{{ a.region }}</div>{% endif %}</td>
-    <td>{{ a.contact_name }}<div class="muted small">{{ a.reach or 'No email' }}</div></td><td class="hide-sm muted small">{{ a.created_at.strftime('%b %-d, %Y') }}</td><td class="hide-sm">{{ a.marathons|length }}</td>
-    <td class="row-actions">{% if a.status == 'pending' %}<form method="post" action="{{ url_for('main.marathon_account_status', account_id=a.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-primary" name="status" value="approved">Approve</button></form>{% endif %}
-      <a class="btn btn-sm" href="{{ url_for('main.marathon_account_view', account_id=a.id) }}">Open</a></td></tr>{% endfor %}</tbody></table></div>
+  <thead><tr><th>Group</th><th>Contact</th><th class="hide-sm">Last signed in</th><th class="hide-sm">Marathons</th><th class="th-actions">Actions</th></tr></thead>
+  <tbody>{% for a in rows %}{% set locked = is_locked and is_locked(a) %}
+  <tr><td>{{ type_chip(a.program) }} <a href="{{ url_for('main.marathon_account_view', account_id=a.id) }}"><b>{{ a.group_name }}</b></a>{% if locked %} <span class="badge badge-warning" title="Too many wrong passwords. Unlocks by itself within 15 minutes">Locked</span>{% endif %}{% if a.is_approved and a.reach and not a.password_hash %} <span class="badge badge-muted" title="The group hasn't chosen its password yet">No password yet</span>{% endif %}{% if a.region %}<div class="muted small">{{ a.region }}</div>{% endif %}</td>
+    <td>{{ a.contact_name }}<div class="muted small">{{ a.reach or 'No email' }}</div></td><td class="hide-sm muted small">{% if a.status == 'pending' %}Asked {{ a.created_at.strftime('%b %-d, %Y') }}{% else %}{{ a.last_login_at.strftime('%b %-d, %Y') if a.last_login_at else 'Never' }}{% endif %}</td><td class="hide-sm">{{ a.marathons|length }}</td>
+    <td class="row-actions">{% if a.status == 'pending' %}{{ account_post(a, 'main.marathon_account_status', 'check', 'Approve', 'status', 'approved', 'btn btn-sm btn-primary') }}{% endif %}
+      {% if not menu %}<a class="btn btn-sm" href="{{ url_for('main.marathon_account_view', account_id=a.id) }}">Open</a>{% else %}{% call row_menu() %}
+      <a class="row-menu-item" href="{{ url_for('main.marathon_account_view', account_id=a.id) }}">{{ icon('eye') }}<span>Open</span></a>
+      <button type="button" class="row-menu-item" {{ edit_data(a) }}>{{ icon('pencil') }}<span>Edit</span></button>
+      {% if a.reach %}<button type="button" class="row-menu-item js-pwreset-open" {{ reset_data(a) }}>{{ icon('key') }}<span>Reset password</span></button>{% endif %}
+      {% if locked %}{{ account_post(a, 'main.marathon_account_unlock', 'unlock', 'Unlock') }}{% endif %}
+      {% if a.is_approved %}{{ account_post(a, 'main.marathon_account_open', 'user', 'Work in this account') }}{{ account_post(a, 'main.marathon_account_status', 'lock', 'Put on hold', 'status', 'suspended') }}{% elif a.status != 'pending' %}{{ account_post(a, 'main.marathon_account_status', 'check', 'Approve', 'status', 'approved') }}{% endif %}
+      <div class="row-menu-sep" role="separator"></div>{{ account_post(a, 'main.marathon_account_delete', 'trash', 'Delete', cls='row-menu-item row-menu-item-danger', ask=DELETE_ASK) }}
+      {% endcall %}{% endif %}</td></tr>{% endfor %}</tbody></table></div>
 {% endmacro %}
 
 {% macro tabs(items, show, endpoint, counts=none) %}

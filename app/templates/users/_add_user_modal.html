@@ -41,39 +41,7 @@
              username and email typed above) and reveals it so it can be
              copied. Typing your own works too; the checklist mirrors
              validate_password_policy and blocks submit until it passes. #}
-          <div class="dlg-section-fields pwgen" data-pwgen>
-            <label class="pwgen-label" for="new-user-password">Password</label>
-            <div class="pwgen-row">
-              <input id="new-user-password" name="password" type="password" required
-                     minlength="{{ pw_min_length }}" autocomplete="new-password"
-                     spellcheck="false" autocapitalize="off" data-pwgen-input>
-              <button type="button" class="btn btn-sm" data-pwgen-show aria-pressed="false"
-                      aria-controls="new-user-password">Show</button>
-              <button type="button" class="btn btn-sm" data-pwgen-copy
-                      title="Copy the password to the clipboard">Copy</button>
-            </div>
-            <div class="pwgen-controls">
-              <button type="button" class="btn btn-sm btn-secondary" data-pwgen-generate>
-                {{ icon('refresh') }}<span>Generate</span></button>
-              <label class="pwgen-length">Length
-                <select data-pwgen-length aria-label="Generated password length">
-                  {% for n in pw_gen_lengths %}<option value="{{ n }}"{% if n == pw_gen_default %} selected{% endif %}>{{ n }}</option>{% endfor %}
-                </select>
-              </label>
-            </div>
-            <div class="pwreset-strength" aria-live="polite">
-              <div class="pwreset-strength-bar"><span data-pwgen-fill></span></div>
-              <div class="pwreset-strength-label" data-pwgen-label>Generate a password or type one</div>
-            </div>
-            <ul class="pwreset-policy" aria-label="Password requirements">
-              <li data-rule="length">At least {{ pw_min_length }} characters</li>
-              <li data-rule="lower">A lowercase letter</li>
-              <li data-rule="upper">An uppercase letter</li>
-              <li data-rule="digit">A digit</li>
-              <li data-rule="symbol">A symbol ({{ pw_symbols|list|join(' ') }})</li>
-              <li data-rule="personal">Not the username or email</li>
-            </ul>
-          </div>
+          <div class="dlg-section-fields pwgen" data-pwgen>{% include "users/_pwgen_fields.html" %}</div>
         </section>
         <section class="card data-card dlg-section">
           <div class="dlg-section-intro">

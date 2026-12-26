@@ -10,7 +10,7 @@ from ..marathons import settings as marathon_settings
 from ..marathons.desk import ADMIN_LOOK, Desk, attach
 from ..models import Marathon, MarathonAccount, MarathonProgram, db
 from .core import _get_site_setting, admin_required, bp
-from .marathon_admin import _render
+from .marathon_admin import render
 
 NEW_GROUP = "new"
 
@@ -39,7 +39,7 @@ class AdminDesk(Desk):
         return db.get_or_404(Marathon, marathon_id)
 
     def render(self, name, **more):
-        return _render(name, "marathons/account", **more)
+        return render(name, "marathons/account", **more)
 
     def choices(self):
         return {"groups": [(a.id, a.group_name) for a in _approved()]}

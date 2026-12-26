@@ -19,6 +19,8 @@ New features:
 - marathon meetings by the hour: pick one in the filters, or click it on the Night Shift clock
 - a page with its own short address for each marathon, with the full schedule
 - fellowship accounts: sign up, get approved once, then post and update marathons without an admin
+- password reset, unlock and editing of fellowship accounts by an admin, as for TS Pro users
+- a marathon schedule with every time slot laid out from the start to the end, ready to fill in
 - artwork and group logo uploads for marathons
 - adding and editing any marathon in TS Pro admin, for groups with or without an account
 - ten themes for the Marathon website, each with a moving hero that follows the mouse

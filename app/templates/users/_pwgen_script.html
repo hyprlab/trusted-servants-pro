@@ -34,7 +34,7 @@
   function evaluate(){
     const v = input.value || '';
     const low = v.toLowerCase();
-    const user = (form.elements.username.value || '').trim().toLowerCase();
+    const user = (form.elements.username?.value || '').trim().toLowerCase();
     const local = (form.elements.email.value || '').trim().toLowerCase().split('@')[0];
     const checks = {
       length: v.length >= MIN,
@@ -64,7 +64,7 @@
     const fd = new FormData();
     fd.append('csrf_token', {{ csrf_token()|tojson }});
     fd.append('length', lengthSel.value);
-    fd.append('username', form.elements.username.value || '');
+    fd.append('username', form.elements.username?.value || '');
     fd.append('email', form.elements.email.value || '');
     genBtn.disabled = true;
     try {
@@ -102,7 +102,7 @@
     setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
   });
   input.addEventListener('input', evaluate);
-  form.elements.username.addEventListener('input', evaluate);
+  form.elements.username?.addEventListener('input', evaluate);
   form.elements.email.addEventListener('input', evaluate);
   evaluate();
 })();

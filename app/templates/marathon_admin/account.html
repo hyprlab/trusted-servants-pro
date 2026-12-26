@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_row_menu.html" import row_menu %}
-{% from "marathon_admin/_parts.html" import type_chip, state, marathon_table, account_table, tabs with context %}
+{% from "marathon_admin/_parts.html" import type_chip, state, marathon_table, account_table, tabs, edit_data, reset_data, account_post, DELETE_ASK with context %}
 {% block heading %}{{ account.group_name }}{% endblock %}
-{% block top_actions %}{% if account.status == 'approved' %}<a class="btn btn-primary" href="{{ url_for('main.marathon_desk_new_marathon', group=account.id) }}">{{ icon('plus') }} New marathon</a><form method="post" action="{{ url_for('main.marathon_account_open', account_id=account.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn">{{ icon('edit') }} Work in this account</button></form>{% endif %}<a class="btn" href="{{ url_for('main.marathon_accounts', show=account.status) }}">All accounts</a>{% endblock %}
+{% block top_actions %}{% if account.status == 'approved' %}<a class="btn btn-primary" href="{{ url_for('main.marathon_desk_new_marathon', group=account.id) }}">{{ icon('plus') }} New marathon</a><form method="post" action="{{ url_for('main.marathon_account_open', account_id=account.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn">{{ icon('edit') }} Work in this account</button></form>{% endif %}<button type="button" class="btn" {{ edit_data(account) }}>{{ icon('pencil') }} Edit account</button><a class="btn" href="{{ url_for('main.marathon_accounts', show=account.status) }}">All accounts</a>{% endblock %}
 {% block content %}
 {% macro answer(status, label, cls='') %}<button class="btn {{ cls }}" name="status" value="{{ status }}">{{ label }}</button>{% endmacro %}
 <div class="fe-admin-layout">
@@ -18,8 +18,14 @@
         <label class="st-field mxa-note"><span>Note to the group</span><textarea name="note" rows="2" maxlength="1200" placeholder="Shown to them if you decline the account or put it on hold">{{ account.status_note or '' }}</textarea></label>
         <div class="mxa-actions">{% if account.status == 'pending' %}{{ answer('approved', 'Approve', 'btn-primary') }}{{ answer('declined', 'Decline') }}{% if account.reach and not account.password_hash %}<span class="muted small">Approving {{ 'emails' if mail_ready else 'makes' }} a link to choose a password.</span>{% endif %}{% elif account.status == 'approved' %}{{ answer('suspended', 'Put on hold') }}<span class="muted small">Hides its marathons and stops it from posting until you approve it again.</span>{% else %}{{ answer('approved', 'Approve', 'btn-primary') }}{% endif %}</div></form></section>
     <section class="card" data-no-collapse><div class="card-head"><h2>Marathons</h2><span class="muted small">{{ cards|length }}</span></div>{% if cards %}{{ marathon_table(cards, 'all', group=false) }}{% else %}<p class="muted">None yet.</p>{% endif %}</section>
-    <section class="card" data-no-collapse><div class="card-head"><h2>Sign-in</h2></div>{% if not account.reach %}<p>This group has no email address, so only admins post for it. Add one and it can sign in and take over.</p>{% endif %}<div class="mxa-actions">
-      {% if account.status in ('approved', 'suspended') %}<form class="form mxa-actions" method="post" action="{{ url_for('main.marathon_account_password', account_id=account.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% if not account.reach %}<input type="email" name="email" required maxlength="254" placeholder="Email address" aria-label="Email address">{% endif %}<button class="btn">{{ icon('key') }} {{ 'Email a link to choose a password' if mail_ready else 'Make a link to choose a password' }}</button></form>{% endif %}
-      <form method="post" action="{{ url_for('main.marathon_account_delete', account_id=account.id) }}" onsubmit="return confirm('Delete this account and all its marathons? This can\'t be undone.');"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger">{{ icon('trash') }} Delete the account</button></form></div></section>
+    {% set locked = is_locked(account) %}
+    <section class="card" data-no-collapse><div class="card-head"><h2>Sign-in</h2>{% if locked %}<span class="badge badge-warning">Locked</span>{% endif %}</div>
+      {% if not account.reach %}<p>This group has no email address, so only admins post for it. Add one with Edit account, and it can sign in and take over.</p>
+      {% else %}<dl class="mxa-facts">{% for label, value in [('Password', 'Set' if account.password_hash else 'Not chosen yet'), ('Forgot password', 'The group can reset it itself' if account.password_reset_allowed else 'Only an admin can reset it'), ('Sign-in', 'Locked after too many wrong passwords. Unlocks by itself within 15 minutes' if locked else '')] %}{% if value %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endif %}{% endfor %}</dl>{% endif %}
+      <div class="mxa-actions">{% if account.reach %}<button type="button" class="btn js-pwreset-open" {{ reset_data(account) }}>{{ icon('key') }} {{ 'Reset password' if account.password_hash else 'Set a password' }}</button>
+        {% if account.status in ('approved', 'suspended') %}{{ account_post(account, 'main.marathon_account_password', 'mail', 'Email a link to choose one' if mail_ready else 'Make a link to choose one', cls='btn') }}{% endif %}
+        {% if locked %}{{ account_post(account, 'main.marathon_account_unlock', 'unlock', 'Unlock', cls='btn') }}{% endif %}{% endif %}
+        {{ account_post(account, 'main.marathon_account_delete', 'trash', 'Delete the account', cls='btn btn-danger', ask=DELETE_ASK) }}</div></section>
   </div></div>
+{% include "marathon_admin/_account_dialogs.html" %}
 {% endblock %}

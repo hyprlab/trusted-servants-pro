@@ -100,8 +100,10 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 
 - A fellowship signs up on the **Post a marathon** page (`/post-a-marathon`) and waits for an admin. The form is the **Sign-up form** element of the page builder, so you can move it to another page: every sign-up link follows it. Accounts to review show as a badge in the sidebar, in notifications and by email. Approve or decline them under **Accounts**. The form asks for no password: approving an account emails the fellowship a link to choose one, which works once, for seven days. If email isn't set up or the message can't be sent, the link shows on the account's page for you to pass on.
 - On the form a fellowship checks how it meets: online, in person or both. In person asks for a country, a city and, where the country uses them, a postal code, which goes by its local name and format (ZIP code, Postcode, Eircode, PIN code). A fellowship that is online only may say where it's based, so people nearby find it: its page then says "Based in", and its marathons still say online. It can change these on its **Group profile**, and a new marathon starts with them.
-- An approved fellowship signs in at `/account/sign-in` and posts without further review. An admin can still hide or delete any marathon, put an account on hold, make a one-use password link, or work in an account on the fellowship's behalf.
+- An approved fellowship signs in at `/account/sign-in` and posts without further review. An admin can still hide or delete any marathon, put an account on hold, or work in an account on the fellowship's behalf.
+- Under **Accounts**, an admin can edit an account's name, contact and email address, reset its password, email it a one-use link to choose one, unlock it after too many wrong passwords, and turn off **Self-reset password** so that only an admin can reset it. **Add an account** can set the password too. A password set by an admin follows the same rules as a TS Pro user's, and is emailed unless you choose **Save without emailing**.
 - These accounts are separate from TS Pro users. They have no role and can't open TS Pro admin. Passwords need at least 10 characters, and sign-in is limited to 8 tries for an account and 20 for an address in 15 minutes.
+- A web address can be typed without `https://`, which is added. One that can't be right is refused.
 - Artwork can be JPG, PNG, WebP or GIF, up to 20 MB. It is saved again as WebP, which removes hidden data such as where a photo was taken.
 
 **Searching by place**
@@ -113,8 +115,9 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 **Adding and editing marathons yourself**
 
 - **New marathon** on the Overview and Marathons screens adds one for any group. Choose a group that has an account, or choose **A group not listed here** and type its name.
-- A group added this way has no email address and can't sign in. To hand its marathons over, open it under **Accounts**, enter its email address and send the link to choose a password.
+- A group added this way has no email address and can't sign in. To hand its marathons over, open it under **Accounts**, add its email address with **Edit account**, then send it a password or a link to choose one.
 - Click a marathon's name in the list to edit it: details, where it is held, schedule, artwork and publishing. **Posted by** on the Details tab moves it to another group.
+- The Schedule tab has the start, the end, the time zone and the length of a time slot, and lists every slot in between. Type in a slot to make it a meeting. Slots left open aren't saved, and visitors don't see them. A new start day moves every meeting with it. **Paste a list** reads a schedule from an email or a spreadsheet.
 
 **Addresses**
 

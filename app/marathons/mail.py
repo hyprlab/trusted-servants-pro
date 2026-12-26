@@ -75,6 +75,23 @@ def approved(site, account, token=""):
     )
 
 
+def new_password(site, account, password, *, created=False):
+    """The password an admin chose for a group, with where to sign in."""
+    said = "An account was made for" if created else "An admin set a new password for"
+    return _send(
+        site,
+        account.reach,
+        "Your sign-in details" if created else "Your password has been reset",
+        f"{said} {account.group_name}. Sign in with the details below, then change the password on your profile.",
+        rows=[
+            {"label": "Email", "value": account.reach, "type": "email"},
+            {"label": "Password", "value": password, "type": "code"},
+        ],
+        link=_public_url_for("marathons.sign_in"),
+        label="Sign in",
+    )
+
+
 def declined(site, account):
     note = f"\n\n{account.status_note}" if account.status_note else ""
     contact = settings.get(site)["contact_email"]
