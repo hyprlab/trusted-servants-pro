@@ -9,6 +9,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf" content="{{ csrf_token() }}">
   <title>{{ title }} · {{ builder_title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/00-fonts.css', v=app_build_id) }}">
   {#- Hyprweb's admin stylesheets, in its order (the builder's look). -#}
   {% for name in ["base", "controls", "shell", "dialogs", "settings", "auth", "responsive", "pages", "site"] %}
   <link rel="stylesheet" href="{{ url_for('static', filename='builder/admin/' ~ name ~ '.css', v=app_build_id) }}">

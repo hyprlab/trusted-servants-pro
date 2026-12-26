@@ -71,6 +71,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - `gunicorn.conf.py` holds the server's settings. It starts two workers for each processor, one for each 400 MB of memory at most, from 2 to 8, or what `TSP_WORKERS` says. It was always 2.
 - Visits past 366 days or 500,000 rows become daily totals in the new table `visitor_day` (`app/visitor_history.py`), once a day by the backup scheduler's thread. `summary` and `daily_series` count both.
 - An open marathon page asks for what changed within 30 seconds of a meeting's start, not 4, and this and the next part of a long list no longer count as visits.
+- Inter comes in one file for each alphabet (`scripts/subset_inter.py`, rules in `css/admin/00-fonts.css`), and a browser loads only what a page uses: 107 KB for English instead of 352 KB. No character was dropped. The page builder uses the same rules.
 
 ### Fixed
 
