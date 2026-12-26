@@ -23,7 +23,7 @@ function add(list, fresh) {
 }
 
 async function read(url) {
-  const answer = await fetch(url, { headers: { "X-Requested-With": "fetch" } });
+  const answer = await fetch(url, { headers: { "X-Requested-With": "part" } });
   if (!answer.ok) throw new Error(answer.status);
   return new DOMParser().parseFromString(await answer.text(), "text/html");
 }

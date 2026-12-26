@@ -80,14 +80,14 @@ function renew(page) {
   dispatchEvent(new Event("mx:renew"));
 }
 
-// Everyone's page turns at the same minute, so each asks a little later.
-const LATE = 500 + Math.random() * 3500;
+// Everyone's page turns at the same minute, so each asks some time later.
+const LATE = 500 + Math.random() * 29500;
 let rest = 0;
 async function keepUp(now) {
   if (now < rest || $(".hw-builder-canvas") || !changed(now - LATE)) return;
   rest = now + 10000; // the clock here may be ahead of the server's
   try {
-    const answer = await fetch(location.href, { cache: "no-store" });
+    const answer = await fetch(location.href, { cache: "no-store", headers: { "X-Requested-With": "part" } });
     if (answer.ok) renew(new DOMParser().parseFromString(await answer.text(), "text/html"));
   } catch { /* offline: asked again soon */ }
 }
