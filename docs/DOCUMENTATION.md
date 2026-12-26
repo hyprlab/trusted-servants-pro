@@ -122,7 +122,8 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 
 **Adding and editing marathons yourself**
 
-- **Marathons** lists every marathon. **Fellowships** lists the fellowships: choose one to see only its marathons, or one of its groups to see only what that group posted.
+- **Marathons** lists every marathon. **Groups** lists the groups that post them, each with its fellowship type: choose a group to see only its marathons, or a type to see those of all its groups.
+- The **Overview** has the visitor numbers, the marathons coming up, the sign-up link for groups, the pages and the redirects. **Customize** picks which of them you see, and you can drag them into another order. Both are yours alone.
 - **New marathon** on the Overview and Marathons screens adds one for any group. Choose a group that has an account, or choose **A group not listed here** and type its name.
 - A group added this way has no email address and can't sign in. To hand its marathons over, open it under **Accounts**, add its email address with **Edit account**, then send it a password or a link to choose one.
 - Click a marathon's name in the list to edit it: details, where it is held, schedule, artwork and publishing. **Posted by** on the Details tab moves it to another group.

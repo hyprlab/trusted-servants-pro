@@ -22,7 +22,8 @@ New features:
 - sign-up settings for fellowship accounts: open to everyone, with approval or off, with a Cloudflare Turnstile check of its own
 - password reset, unlock, editing and bulk delete of fellowship accounts by an admin, as for TS Pro users
 - two-factor sign-in for fellowship accounts, turned on by the group or required by an admin for one account or all
-- a Fellowships screen in TS Pro admin with the marathons of one fellowship at a time
+- a Groups screen in TS Pro admin with the marathons of one group or fellowship at a time
+- a Marathon website overview with visitor numbers and widgets you can pick and reorder
 - a marathon schedule with every time slot laid out from the start to the end, ready to fill in
 - marathon schedules read from pasted text in any shape, or from a CSV file with a step to match its columns
 - breaks between marathon meetings, such as 50-minute meetings that start every hour
@@ -40,6 +41,7 @@ Changes:
 - The Web Frontend module is now called Fellowship website
 - The page builder is labeled (alpha), and "Why alpha?" beside its button explains why
 - Only one website can be on at a time, Fellowship or Marathon
+- The Fellowship website's Customize panel opens as a drawer
 - Emails name Trusted Servants Pro beside its icon in the footer
 
 Fixes:

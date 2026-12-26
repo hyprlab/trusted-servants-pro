@@ -399,6 +399,7 @@ USER_COLUMNS = (
     ("fe_dash_show_branding", "BOOLEAN NOT NULL DEFAULT 1"),
     ("fe_dash_show_header_footer", "BOOLEAN NOT NULL DEFAULT 1"),
     ("fe_dash_order_json", "TEXT"),
+    ("marathon_dash_json", "TEXT"),
     ("last_seen_at", "DATETIME"),
     ("name", "VARCHAR(120)"),
     ("phone", "VARCHAR(64)"),

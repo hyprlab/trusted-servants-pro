@@ -119,11 +119,11 @@ _MARATHON_SECTIONS = [
                 ("main.marathon_list", "main.marathon_desk_new_marathon", "main.marathon_desk_edit_marathon"),
             ),
             (
-                "fellowships",
-                "Fellowships",
+                "groups",
+                "Groups",
                 "heart",
-                "main.marathon_fellowships",
-                ("main.marathon_fellowships", "main.marathon_fellowship"),
+                "main.marathon_groups",
+                ("main.marathon_groups", "main.marathon_group", "main.marathon_fellowship"),
             ),
             (
                 "accounts",

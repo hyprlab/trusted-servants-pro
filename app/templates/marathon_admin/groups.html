@@ -1,0 +1,19 @@
+{#- The groups that post marathons, each with its fellowship type. A group
+    opens the list of its marathons (marathons.html), a type that of all its
+    groups. -#}
+{% extends "base.html" %}
+{% from "_help_chip.html" import chip, hrow %}
+{% from "_list_page.html" import search_form with context %}
+{% from "marathon_admin/_parts.html" import type_chip with context %}
+{% block heading %}Groups{% endblock %}
+{% block heading_help %}Choose a group to see only its marathons, or a fellowship type to see those of all its groups.{% endblock %}
+{% block content %}
+<div class="fe-admin-layout">
+  {% include "_frontend_subnav.html" %}
+  <div class="fe-admin-main">
+    <section class="card" data-no-collapse><div class="card-head">{{ search_form(url_for('main.marathon_groups'), {}, q, 'Group, fellowship or place', 'Find a group') }}</div>
+      <div data-live="list">{% if groups %}<div class="fe-tbl-scroll"><table class="tbl"><thead><tr><th>Group</th><th>Fellowship type</th><th>Coming up</th><th class="hide-sm">All marathons</th></tr></thead><tbody>
+      {% for g in groups %}<tr><td><a href="{{ url_for('main.marathon_group', slug=g.slug) }}"><b>{{ g.group_name }}</b></a></td><td>{% if g.program %}{{ type_chip(g.program) }} <a class="hide-sm" href="{{ url_for('main.marathon_fellowship', slug=g.program.slug) }}">{{ g.program.name }}</a>{% endif %}</td><td>{{ ahead.get(g.id) or 'None' }}</td><td class="hide-sm">{% if total.get(g.id) %}<a href="{{ url_for('main.marathon_group', slug=g.slug, show='all') }}">{{ total[g.id] }}</a>{% else %}None{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+      {% else %}<p class="muted">{{ 'Nothing matches that search.' if q else 'No groups yet. One shows here once its account is approved.' }}</p>{% endif %}</div></section>
+  </div></div>
+{% endblock %}

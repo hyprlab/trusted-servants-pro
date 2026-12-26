@@ -1,0 +1,159 @@
+{#- What the overviews of the two websites share: the widgets both have, and
+    the drawer that picks an overview's widgets. The numbers come from
+    app/website_overview.py. Import with context. -#}
+{% from "_help_chip.html" import chip %}
+{% from "_dash_widget.html" import dash_widget with context %}
+
+{#- The same line of numbers as Watchtower's full page, led by unique visitors. -#}
+{% macro visitors_widget(key) %}
+{% call dash_widget(key=key, title='Visitors, last ' ~ vm_window ~ ' days',
+                     head_icon='bar-chart',
+                     view_all_url=url_for('main.watchtower_visitors'),
+                     view_all_label='Full metrics',
+                     wide=True) %}
+  {% if vm_summary %}
+    <div class="vm-tiles">
+      <div class="vm-tile vm-tile-accent">
+        <div class="vm-tile-label">Unique visitors · {{ vm_window }}d</div>
+        <div class="vm-tile-value">{{ '{:,}'.format(vm_summary.uniques_window) }}</div>
+        <div class="vm-tile-sub muted smaller">
+          <span class="vm-spark-inline" data-points="{% for d in vm_daily %}{{ d.uniques }}{% if not loop.last %},{% endif %}{% endfor %}" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="vm-tile">
+        <div class="vm-tile-label">Hits · {{ vm_window }}d</div>
+        <div class="vm-tile-value">{{ '{:,}'.format(vm_summary.views_window) }}</div>
+        <div class="vm-tile-sub muted smaller">
+          {% if vm_summary.uniques_window and vm_summary.views_window %}
+            {{ '%.1f'|format(vm_summary.views_window / vm_summary.uniques_window) }} hits per visitor
+          {% else %}No visits yet{% endif %}
+        </div>
+      </div>
+      <div class="vm-tile">
+        <div class="vm-tile-label">Visitors today</div>
+        <div class="vm-tile-value">{{ '{:,}'.format(vm_summary.uniques_today) }}</div>
+        <div class="vm-tile-sub muted smaller">{{ vm_summary.views_today }} hit{{ '' if vm_summary.views_today == 1 else 's' }} today</div>
+      </div>
+      <div class="vm-tile">
+        <div class="vm-tile-label">Hits yesterday</div>
+        <div class="vm-tile-value">{{ '{:,}'.format(vm_summary.views_yesterday) }}</div>
+        <div class="vm-tile-sub muted smaller">Full day, UTC</div>
+      </div>
+      <div class="vm-tile">
+        <div class="vm-tile-label">Visitors · 7d</div>
+        <div class="vm-tile-value">{{ '{:,}'.format(vm_summary.uniques_7d) }}</div>
+        <div class="vm-tile-sub muted smaller">{{ '{:,}'.format(vm_summary.views_7d) }} hit{{ '' if vm_summary.views_7d == 1 else 's' }}</div>
+      </div>
+    </div>
+  {% else %}
+    <p class="muted">No visitor data yet. The numbers appear once a visitor opens the public site.</p>
+  {% endif %}
+{% endcall %}
+{% endmacro %}
+
+{#- Status counts, then the latest edits. -#}
+{% macro pages_widget(key) %}
+{% call dash_widget(key=key, title='Pages',
+                     head_icon='file-text',
+                     view_all_url=url_for('main.frontend_pages'), view_all_label='Open Pages',
+                     badge_count=page_counts.unpublished_changes,
+                     badge_title='Pages with unpublished changes') %}
+  <p class="fe-dw-counts muted small">
+    {{ page_counts.published }} published · {{ page_counts.draft }} draft · {{ page_counts.private }} private
+    {% if page_counts.unpublished_changes %} · <b>{{ page_counts.unpublished_changes }} with unpublished changes</b>{% endif %}
+  </p>
+  {% if recent_pages %}
+    <ul class="list">
+      {% for p in recent_pages %}
+        <li><a href="{{ url_for('main.frontend_page_edit', page_id=p.id) }}">
+          <span>{{ p.title }}{% if p.draft_json %} <span class="fe-dw-tag">changes</span>{% endif %}</span>
+          <span class="muted">{{ p.updated_at.strftime('%b %d') }}</span>
+        </a></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">No pages yet.</p>
+  {% endif %}
+{% endcall %}
+{% endmacro %}
+
+{#- Redirects, with the dead links visitors hit most. -#}
+{% macro redirects_widget(key) %}
+{% call dash_widget(key=key, title='Redirects and missing pages',
+                     head_icon='link',
+                     view_all_url=url_for('main.frontend_redirects'),
+                     badge_count=redirects_count, badge_title='Redirects') %}
+  {% if missing_paths %}
+    <p class="fe-dw-sub">Most-hit missing pages, 30 days ({{ missing_total }} hits)</p>
+    <ul class="list">
+      {% for m in missing_paths %}
+        <li><a href="{{ url_for('main.watchtower_not_found') }}">
+          <span>{{ m.label }}</span><span class="muted">{{ m.count }} hit{{ '' if m.count == 1 else 's' }}</span>
+        </a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  <p class="fe-dw-sub">Latest redirects</p>
+  {% if recent_redirects %}
+    <ul class="list">
+      {% for r in recent_redirects %}
+        <li><a href="{{ url_for('main.frontend_redirects') }}">
+          <span>{{ r.source_path }}</span>
+          <span class="muted">→ {{ r.target_path }}</span>
+        </a></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">No redirects yet.</p>
+  {% endif %}
+{% endcall %}
+{% endmacro %}
+
+{#- Which widgets show, plus this admin's own view setting. `widgets` is a list
+    of (field name, label, help, on). -#}
+{% macro customize_drawer(action, widgets) %}
+<div class="modal modal--drawer" id="fe-overview-customize-modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="fe-overview-customize-title">
+    <form method="post" action="{{ action }}" class="form" data-no-ajax="1">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-head">
+        <h2 id="fe-overview-customize-title">Customize the overview</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted small">Choose the widgets under the site status. Drag a widget to reorder it. These settings are yours alone.</p>
+        <ul class="special-pages-list">
+          {% for name, label, desc, on in widgets %}
+          <li class="special-page-row">
+            <div class="special-page-info">
+              <div class="u-name">{{ label }} {% call chip() %}{{ desc }}{% endcall %}</div>
+            </div>
+            <label class="mode-toggle" title="Show {{ label }}">
+              <input type="checkbox" name="{{ name }}" value="1" {% if on %}checked{% endif %}>
+              <span class="mode-track"><span class="mode-thumb"></span></span>
+            </label>
+          </li>
+          {% endfor %}
+        </ul>
+        <h3 class="fe-cust-sub">Your view</h3>
+        <ul class="special-pages-list">
+          <li class="special-page-row">
+            <div class="special-page-info">
+              <div class="u-name">Hide the app sidebar on website pages {% call chip() %}The main app sidebar folds into the menu button at the top left while you are on website pages, so its pages get the full width.{% endcall %}</div>
+            </div>
+            <label class="mode-toggle" title="Hide the app sidebar on website pages">
+              <input type="checkbox" name="fe_admin_autohide_sidebar" value="1" {% if current_user.fe_admin_autohide_sidebar %}checked{% endif %}>
+              <span class="mode-track"><span class="mode-thumb"></span></span>
+            </label>
+          </li>
+        </ul>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endmacro %}

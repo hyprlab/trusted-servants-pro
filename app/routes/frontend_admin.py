@@ -6,7 +6,8 @@ metrics."""
 from flask import flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user
 
-from ..models import CustomFont, CustomIcon, FrontendNavItem, Page, UrlRedirect, db
+from .. import website_overview
+from ..models import CustomFont, CustomIcon, FrontendNavItem, db
 from ..site_kind import overview_endpoint
 from .core import _get_site_setting, _safe_referrer, admin_required, bp
 from .dashboard import FE_DASHBOARD_WIDGET_KEYS, _fe_dashboard_order
@@ -127,61 +128,23 @@ def frontend_dashboard():
     home dashboard: a draggable grid of section widgets, each gated by
     a ``fe_dash_show_<slug>`` user pref. Per-user order persisted in
     ``fe_dash_order_json`` and drained back into ``_fe_dashboard_order``.
-    Visitor-metrics widget reuses the summary aggregator that backs the
-    full /tspro/frontend/metrics page so the numbers match."""
-    from .. import visitor_metrics as _vm
-    from .. import watchtower as _wt
+    The numbers come from ``app/website_overview.py``."""
     from ..forms_overview import form_rows
     from ..frontend import THEMES
 
     s = _get_site_setting()
-    fe_order = _fe_dashboard_order(current_user)
-
-    # Visitor metrics use the same 30-day window as the full metrics page
-    # so the numbers match. Best-effort: an empty table or a DB hiccup
-    # must not 500 the overview.
-    vm_window = 30
-    try:
-        vm_summary = _vm.summary(days=vm_window)
-        vm_daily = _vm.daily_series(days=vm_window)
-    except Exception:  # noqa: BLE001
-        vm_summary = None
-        vm_daily = []
-
     theme_key = s.frontend_theme or "classic"
     theme = next((t for t in THEMES if t["key"] == theme_key), {"name": theme_key})
-    page_counts = {
-        "published": Page.for_site(s).filter(Page.is_published.is_(True), Page.is_private.is_(False)).count(),
-        "private": Page.for_site(s).filter(Page.is_private.is_(True)).count(),
-        "draft": Page.for_site(s).filter(Page.is_published.is_(False), Page.is_private.is_(False)).count(),
-        "unpublished_changes": Page.for_site(s).filter(Page.draft_json.isnot(None)).count(),
-    }
-    recent_pages = Page.for_site(s).order_by(Page.updated_at.desc()).limit(6).all()
-    try:
-        missing = _wt.top_missing_paths(days=30, limit=5)
-        missing_total = (_wt.not_found_summary(days=30) or {}).get("total_window", 0)
-    except Exception:  # noqa: BLE001
-        missing, missing_total = [], 0
-    nav_items = FrontendNavItem.query.order_by(FrontendNavItem.position).all()
-
     return render_template(
         "frontend_dashboard.html",
         site=s,
-        fe_dashboard_order=fe_order,
-        fe_widget_keys=FE_DASHBOARD_WIDGET_KEYS,
-        vm_window=vm_window,
-        vm_summary=vm_summary,
-        vm_daily=vm_daily,
+        fe_dashboard_order=_fe_dashboard_order(current_user),
         theme_name=theme.get("name") or theme_key,
-        recent_pages=recent_pages,
-        page_counts=page_counts,
-        pages_count=Page.for_site(s).count(),
-        redirects_count=UrlRedirect.query.count(),
-        recent_redirects=(UrlRedirect.query.order_by(UrlRedirect.created_at.desc()).limit(5).all()),
-        missing_paths=missing,
-        missing_total=missing_total,
-        nav_items=nav_items,
+        nav_items=FrontendNavItem.query.order_by(FrontendNavItem.position).all(),
         form_rows=form_rows(s),
+        **website_overview.visitors(),
+        **website_overview.pages(s),
+        **website_overview.redirects(),
     )
 
 
