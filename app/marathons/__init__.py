@@ -20,6 +20,7 @@ the fellowships themselves.
   ics.py            calendar downloads
   seed.py           the fellowship types and pages a new site starts with
   context.py        what every page of the site renders with
+  modules.py        the versions of the site's scripts, for the browser
   dispatch.py       which website answers a public address
   views.py          the public pages
   account_views.py  the fellowships' own pages, under /account

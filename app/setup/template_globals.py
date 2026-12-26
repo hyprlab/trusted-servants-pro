@@ -198,11 +198,13 @@ def _colors_and_version(app):
     app.jinja_env.filters["avg_lightness"] = _avg_lightness
     app.jinja_env.filters["slugify"] = _slugify
 
+    from ..marathons.modules import import_map as _mx_import_map
     from ..version import __build_id__ as _app_build_id
     from ..version import __version__ as _app_version
 
     app.jinja_env.globals["app_version"] = _app_version
     app.jinja_env.globals["app_build_id"] = _app_build_id
+    app.jinja_env.globals["mx_import_map"] = _mx_import_map
 
 
 def _content_helpers(app):
