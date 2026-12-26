@@ -203,7 +203,7 @@ def _shades(d, dark):
         "page": d["color_surface_alt"] if plain else d["color_surface"],
         "card": d["color_card_primary_bg"],
         "head": d["color_card_primary_bg"] if plain else d["color_surface"],
-        "foot": d["color_surface_alt"],
+        "foot": d["color_card_primary_bg"],
         "ink": d["color_text"],
         "soft": d["color_text_soft"],
         "line": d["color_border"],
@@ -268,7 +268,8 @@ def _marathon(site, key):
         "bar": accent,
         "head": read("--mx-top"),
         "head_ink": read("--mx-top-ink"),
-        "foot": read("--mx-sunk"),
+        # A tint at the foot of a light card would run into the page around it.
+        "foot": read("--mx-sunk") if dark else card,
         "ink": read("--mx-ink"),
         "soft": read("--mx-soft"),
         "line": line,
