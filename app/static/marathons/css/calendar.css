@@ -42,7 +42,7 @@
 .mx-line-name a:hover { text-decoration: underline; }
 .mx-line-name span:not(.mx-badge) { color: var(--mx-soft); font-size: .87rem; line-height: 1.3; }
 .mx-line-name .mx-badge--live { margin-top: 3px; background: #fde3e8; }
-.mx-line-track { position: relative; min-height: 76px; background: repeating-linear-gradient(90deg, var(--mx-line) 0 1px, transparent 1px calc(100% / 7)); }
+.mx-line-track { position: relative; min-height: 76px; background: linear-gradient(90deg, var(--mx-line) 1px, transparent 1px) 0 0 / calc(100% / 7) 100%; }
 .mx-span { position: absolute; top: 50%; display: flex; align-items: center; height: 40px; padding: 0 9px; overflow: hidden; background: var(--c); color: var(--ci); font-size: .85rem; font-weight: 650; text-decoration: none; white-space: nowrap; transform: translateY(-50%); }
 .mx-span span { overflow: hidden; text-overflow: ellipsis; }
 .mx-span.is-start { border-top-left-radius: var(--mx-r-tag); border-bottom-left-radius: var(--mx-r-tag); }
@@ -63,7 +63,7 @@
 .mx-daygrid-hours { display: grid; grid-auto-rows: 1fr; color: var(--mx-soft); font-size: .86rem; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
 .mx-daygrid-hours i { padding: 7px 10px 0 0; border-top: 1px solid var(--mx-line); font-style: normal; line-height: 1; white-space: nowrap; }
 .mx-daygrid-hours i:first-child { border-top: 0; }
-.mx-daycol { position: relative; background: repeating-linear-gradient(var(--mx-line) 0 1px, transparent 1px var(--hour)); }
+.mx-daycol { position: relative; background: linear-gradient(var(--mx-line) 1px, transparent 1px) 0 0 / 100% var(--hour); }
 .mx-slot { position: absolute; left: calc(100% / var(--lanes) * var(--lane, 0)); width: calc(100% / var(--lanes)); min-height: 24px; padding: 8px 11px; overflow: clip; border: solid transparent; border-width: 7px 6px 6px; border-radius: calc(var(--mx-r-s) + 6px); background: color-mix(in oklab, var(--c) 17%, var(--mx-surface)) padding-box; color: var(--mx-ink); font-size: .9rem; line-height: 1.24; text-decoration: none; transition: background-color var(--mx-hover); }
 .mx-slot p { position: sticky; top: calc(var(--under, 90px) + 8px); display: grid; gap: 1px; }
 .mx-slot :is(b, small) { overflow: hidden; color: var(--mx-soft); font-size: .8rem; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
