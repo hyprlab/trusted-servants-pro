@@ -2,8 +2,8 @@
 """The calendar's three views, laid out on the server.
 
 Month: each week is a row of days with the marathons as ribbons over the days
-they cover. Week: one line per marathon along seven days. Day: a programme
-guide, one line per marathon along the hours with every meeting in it."""
+they cover. Week: one line per marathon along seven days. Day: the hours from
+top to bottom, and one column per marathon with every meeting in it."""
 
 from datetime import date, datetime, timedelta
 
@@ -174,6 +174,8 @@ def lines(marathons, meetings, view, day, visitor):
                 state = "past" if r.ends_at <= now else "now" if r.starts_at <= now else "next"
                 rows.append({"meeting": r, "time": times.clock(start), "state": state, **place})
         out.append({"marathon": m, "tz": tz_name, "bar": bar, "rows": rows, "lanes": _stack(rows)})
+    if view == "day":  # what has ended stands after what is still to come
+        out.sort(key=lambda line: line["marathon"].ends_at <= now)
     return out
 
 

@@ -1,0 +1,27 @@
+{#- The calendar's day: the hours down the side and a column per marathon,
+    with `cal`, `state_badge` and the day's lines (calendar.lines). It scrolls
+    in its own box, which site.js opens at the present. A slot's place is in
+    percent of the day. -#}
+<div class="mx-daygrid" data-mx-guide{% if cal.now_mark is not none %} data-now="{{ cal.now_mark }}"{% endif %} tabindex="0" role="region" aria-label="{{ cal.title }}" style="--wide: {{ cal.lines|sum(attribute='lanes') }}">
+  <div class="mx-daygrid-in">
+    <div class="mx-daygrid-head"><span></span>
+      {% for line in cal.lines %}{% set c = cal.cards[line.marathon.id] %}
+      <div class="mx-line-name" style="--c: {{ c.color }}; --lanes: {{ line.lanes }}"><a href="{{ c.url }}">{{ line.marathon.title }}</a>
+        <span>{% if c.code %}<b>{{ c.code }}</b> {% endif %}{{ line.marathon.account.group_name }}{% if line.tz != mx_zone %} · {{ c.zone }}{% endif %}</span>{{ state_badge(c) }}</div>
+      {% endfor %}
+    </div>
+    <div class="mx-daygrid-body">
+      <div class="mx-daygrid-hours" aria-hidden="true">{% for h in range(24) %}<i>{{ (h % 12) or 12 }} {{ 'AM' if h < 12 else 'PM' }}</i>{% endfor %}</div>
+      {% for line in cal.lines %}{% set c = cal.cards[line.marathon.id] %}
+      <div class="mx-daycol{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}; --lanes: {{ line.lanes }}">
+        {% if not line.rows %}<a class="mx-slot mx-slot--all" href="{{ c.url }}" style="top: {{ line.bar.left }}%; height: {{ line.bar.width }}%"><p><b>{{ c.hours }}</b><span>See the marathon's page</span></p></a>{% endif %}
+        {% for r in line.rows %}{% set minutes = r.width * 14.4 %}
+        <a class="mx-slot is-{{ r.state }}{{ ' is-tiny' if minutes < 25 else ' is-short' if minutes < 50 }}" href="{{ c.url }}#m{{ r.meeting.id }}" style="top: {{ r.left }}%; height: {{ r.width }}%; --lane: {{ r.lane }}"
+           title="{{ r.time }}, {{ r.meeting.title or 'Meeting' }}{% if r.meeting.speaker %}, {{ r.meeting.speaker }}{% endif %}"><p><b>{{ r.time }}</b><span>{{ r.meeting.title or 'Meeting' }}</span>{% if r.meeting.speaker %}<small>{{ r.meeting.speaker }}</small>{% endif %}</p></a>
+        {% endfor %}
+      </div>
+      {% endfor %}
+      {% if cal.now_mark is not none %}<i class="mx-daygrid-now" style="top: {{ cal.now_mark }}%" aria-hidden="true"></i>{% endif %}
+    </div>
+  </div>
+</div>

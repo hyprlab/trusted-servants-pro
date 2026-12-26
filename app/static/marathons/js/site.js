@@ -155,14 +155,14 @@ if ($("[data-mx-swap]")) {
   addEventListener("popstate", () => { if (location.pathname + location.search !== shown) swap(location.href, ""); });
 }
 
-// ———— The day guide opens at the present, or at its first meeting ————
+// ———— The calendar's day opens at the present, or at its first meeting ————
 function startGuide(root) {
-  all(".mx-guide--day", root).forEach(guide => {
-    const inner = guide.firstElementChild;
-    const name = parseFloat(getComputedStyle(guide).getPropertyValue("--name")) || 0;
-    const lefts = all(".mx-slot", guide).map(s => parseFloat(s.style.left));
-    const at = guide.dataset.now ? Number(guide.dataset.now) : Math.min(...lefts, 100);
-    if (at < 100) guide.scrollLeft = (inner.scrollWidth - name) * at / 100 - 90;
+  all("[data-mx-guide]", root).forEach(guide => {
+    const head = $(".mx-daygrid-head", guide).offsetHeight, { now } = guide.dataset;
+    // The words in a long slot stay in sight under the marathons' names.
+    guide.style.setProperty("--under", `${head}px`);
+    const at = Number(now ?? Math.min(...all(".mx-slot", guide).map(s => parseFloat(s.style.top))));
+    guide.scrollTop = $(".mx-daygrid-body", guide).offsetHeight * at / 100 - (now ? (guide.clientHeight - head) / 4 : 12);
   });
 }
 startGuide(document);

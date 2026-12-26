@@ -38,28 +38,19 @@
     {% endfor %}
   </div>
   {% else %}
-  {% set is_day = cal.view == 'day' %}
-  {% if cal.lines %}
-  <div class="mx-guide mx-guide--{{ cal.view }}" data-mx-guide{% if cal.now_mark is not none %} data-now="{{ cal.now_mark }}"{% endif %} tabindex="0" role="region" aria-label="{{ cal.title }}">
+  {% if cal.lines and cal.view == 'day' %}{% include "marathons/_calendar_day.html" %}
+  {% elif cal.lines %}
+  <div class="mx-guide" tabindex="0" role="region" aria-label="{{ cal.title }}">
     <div class="mx-guide-in">
       <div class="mx-guide-scale" aria-hidden="true"><span></span><div>
-        {% if is_day %}{% for h in range(24) %}<i>{{ '12 AM' if h == 0 else (h ~ ' AM') if h < 12 else '12 PM' if h == 12 else (h - 12) ~ ' PM' }}</i>{% endfor %}
-        {% else %}{% for d in cal.days %}<a href="{{ go('day', d) }}"{% if d == cal.today %} class="is-today"{% endif %}>{{ d.strftime('%a') }} <b>{{ d.day }}</b></a>{% endfor %}{% endif %}
+        {% for d in cal.days %}<a href="{{ go('day', d) }}"{% if d == cal.today %} class="is-today"{% endif %}>{{ d.strftime('%a') }} <b>{{ d.day }}</b></a>{% endfor %}
       </div></div>
       {% for line in cal.lines %}{% set c = cal.cards[line.marathon.id] %}
-      <div class="mx-line{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}; --lanes: {{ line.lanes if is_day else 1 }}">
+      <div class="mx-line{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
         <div class="mx-line-name"><a href="{{ c.url }}">{{ line.marathon.title }}</a>
           <span>{% if c.code %}<b>{{ c.code }}</b> {% endif %}{{ line.marathon.account.group_name }}{% if line.tz != mx_zone %} · {{ c.zone }}{% endif %}</span>{{ state_badge(c) }}</div>
         <div class="mx-line-track">
-          {% if is_day %}
-          {% if not line.rows %}<a class="mx-slot mx-slot--all" href="{{ c.url }}" style="left: {{ line.bar.left }}%; width: {{ line.bar.width }}%"><b>{{ c.hours }}</b><span>See the marathon's page</span></a>{% endif %}
-          {% for r in line.rows %}
-          <a class="mx-slot is-{{ r.state }}" href="{{ c.url }}#m{{ r.meeting.id }}" style="left: {{ r.left }}%; width: {{ r.width }}%; --lane: {{ r.lane }}"
-             title="{{ r.time }}, {{ r.meeting.title or 'Meeting' }}{% if r.meeting.speaker %}, {{ r.meeting.speaker }}{% endif %}"><b>{{ r.time }}</b><span>{{ r.meeting.title or 'Meeting' }}</span></a>
-          {% endfor %}
-          {% else %}
           <a class="mx-span{% if line.bar.starts %} is-start{% endif %}{% if line.bar.ends %} is-end{% endif %}" href="{{ c.url }}" style="left: {{ line.bar.left }}%; width: {{ line.bar.width }}%" title="{{ line.marathon.title }}: {{ c.dates }}, {{ c.hours }}"><span>{{ c.hours }}</span></a>
-          {% endif %}
         </div>
       </div>
       {% endfor %}
@@ -67,7 +58,7 @@
     </div>
   </div>
   {% else %}
-  <div class="mx-empty">{{ icon('calendar') }}<h3>No marathons on {{ 'this day' if is_day else 'these days' }}</h3><p>Use the arrows to look at another {{ cal.view }}.</p></div>
+  <div class="mx-empty">{{ icon('calendar') }}<h3>No marathons on {{ 'this day' if cal.view == 'day' else 'these days' }}</h3><p>Use the arrows to look at another {{ cal.view }}.</p></div>
   {% endif %}
   {% endif %}
 
