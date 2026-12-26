@@ -77,8 +77,8 @@ TEMPLATES = [
             ("mx_live", {}),
             ("mx_featured", {}),
             ("mx_fellowships", {}),
-            ("mx_steps", {"heading": "Three steps to post yours", "items": _POST_STEPS}),
             ("mx_cta", {}),
+            ("mx_steps", {"heading": "Three steps to post yours", "items": _POST_STEPS}),
         ),
     ),
     PageTemplate(

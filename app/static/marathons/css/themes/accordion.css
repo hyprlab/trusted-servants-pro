@@ -154,9 +154,10 @@ html[data-theme="dark"] main :not(.mx-cta) > .mx-btn--accent { --mx-btn-hover: b
 .mx-cta p { font-size: clamp(1.15rem, 1.5vw, 1.6rem); font-weight: 600; opacity: 1; }
 .mx-cta .mx-btn { background: #07210f; color: #fff6fb; }
 .mx-ctasec .mx-mark { display: none; }
-.fe-pp-section:last-of-type:has(.mx-ctasec) { margin-bottom: -96px; }
+.fe-pp-section:last-of-type:has(.mx-ctasec, .mx-stepsec) { margin-bottom: -96px; }
 /* Two bands of color meet at the line between them. */
-.mx-body .fe-pp-section:has(.mx-stepsec) + .fe-pp-section:has(.mx-ctasec) { margin-top: 0; }
+.mx-body .fe-pp-section:has(.mx-stepsec) + .fe-pp-section:has(.mx-ctasec),
+.mx-body .fe-pp-section:has(.mx-ctasec) + .fe-pp-section:has(.mx-stepsec) { margin-top: 0; }
 .mx-footer { border-top: 0; background: #07210f; color: #ffe6f4; }
 .mx-footer :is(p, nav a, nav a:hover) { color: inherit; opacity: .84; }
 @media (max-width: 1000px) {

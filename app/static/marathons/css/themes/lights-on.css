@@ -144,7 +144,8 @@ html[data-theme="dark"] :is(.mx-top, .mx-event-top) { background-image: linear-g
 .mx-cta { justify-items: center; padding-block: clamp(90px, 10vw, 180px); background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 62%, transparent), transparent) 50% 118% / min(1100px, 130%) 130% no-repeat; color: #ffeee2; text-align: center; }
 .mx-cta .mx-btn--accent { background: var(--glow); color: #2c0f1e; }
 .mx-ctasec .mx-mark { display: none; }
-.fe-pp-section:last-of-type:has(.mx-ctasec) { margin-bottom: -96px; }
+.fe-pp-section:last-of-type:has(.mx-ctasec, .mx-stepsec) { margin-bottom: -96px; }
+.fe-pp-section:last-of-type .mx-stepsec { padding-bottom: 0; }
 .mx-footer { border: 0; background: color-mix(in oklab, var(--house) 78%, #000); color: #ffeee2; }
 .mx-footer :is(p, nav a, nav a:hover) { color: inherit; opacity: .8; }
 @media (max-width: 900px) {
