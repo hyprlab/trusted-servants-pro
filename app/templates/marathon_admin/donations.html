@@ -30,6 +30,8 @@
   <div class="st-body st-body--split">
     <div class="st-preview">
       {{ live_preview(url_for('frontend.index'), '#donations-form', height=420, title='Footer preview', only='footer.mx-footer', fit=True) }}
+      <p class="st-na" data-give-missing="url" hidden>{{ icon('alert-triangle') }}<span>There's no donation link yet, so the section has no button. Add it under Text.</span></p>
+      <p class="st-na" data-give-missing="costs" hidden>{{ icon('alert-triangle') }}<span>No cost has an amount yet, so the section has no goal. Add them under Costs.</span></p>
       {% if not in_footer %}<p class="st-na">{{ icon('alert-triangle') }}<span>The footer made in the {{ builder_name }} has no Donations element. Add it on the <a href="{{ url_for('main.frontend_footer') }}">Footer</a> screen, or on a page.</span></p>{% endif %}
     </div>
     <div class="st-controls">
@@ -73,6 +75,22 @@
 <script src="{{ url_for('static', filename='js/fe_live_preview.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/fe_studio.js', v=app_build_id) }}"></script>
 <script>
+(function () {
+  // Say what the section still lacks, as the form is filled in.
+  var form = document.getElementById('donations-form');
+  function check() {
+    var some = {
+      url: form.elements.url.value.trim(),
+      costs: Array.from(form.querySelectorAll('[name="costs_amount"]')).some(function (i) { return /[1-9]/.test(i.value); })
+    };
+    form.querySelectorAll('[data-give-missing]').forEach(function (note) {
+      note.hidden = !form.elements.on.checked || Boolean(some[note.dataset.giveMissing]);
+    });
+  }
+  form.addEventListener('input', check);
+  form.addEventListener('change', check);
+  check();
+})();
 document.querySelectorAll('[data-mxa-rows]').forEach(function (box) {
   var blank = box.querySelector('template');
   function changed() { box.dispatchEvent(new Event('change', { bubbles: true })); }

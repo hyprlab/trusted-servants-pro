@@ -92,6 +92,7 @@
   display: grid; grid-template-columns: minmax(0, 1.25fr) auto minmax(0, 1.1fr); gap: 34px clamp(32px, 5vw, 88px); align-items: start;
   padding: clamp(24px, 3vw, 40px); border-radius: var(--mx-r); background: var(--mx-surface); color: var(--mx-ink); box-shadow: var(--mx-lift);
 }
+.mx-give:not(:has(.mx-give-goal)) { grid-template-columns: minmax(0, 1fr); }
 .mx-give :is(h2, h3) { margin: 0; font-size: 1.12rem; }
 .mx-give .mx-give-ask h2 { font-size: clamp(1.5rem, 2.2vw, 2rem); line-height: 1.1; }
 .mx-give :is(p, small, .mx-give-goal span) { color: var(--mx-soft); opacity: 1; }

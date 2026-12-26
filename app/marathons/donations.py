@@ -140,11 +140,11 @@ def _costs(d):
 
 
 def summary(site):
-    """Everything the section says, or None while it is off or has nothing
-    to say yet."""
+    """Everything the section says, or None while it is off. Without a link it
+    has no button, and without costs no goal."""
     d = get(site)
     goal = sum(yearly(c) for c in d["costs"])
-    if not d["on"] or not (goal or d["url"]):
+    if not d["on"]:
         return None
     today = times.to_local(times.utcnow(), settings.default_zone(site)).date()
     began, ends, called = year(d["year_from"], today)
