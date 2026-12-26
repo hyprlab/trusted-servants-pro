@@ -132,7 +132,7 @@ html:not([data-theme="dark"]) .mx-ring-done { stroke: var(--done, oklch(from var
 html[data-theme="dark"] .mx-peek { --paper: color-mix(in oklab, var(--mx-ink) 13%, var(--mx-surface)); }
 .mx-peek.is-below { top: 40px; bottom: auto; }
 .mx-peek.is-on { opacity: 1; visibility: visible; transition: opacity .12s, translate .25s var(--mx-ease); }
-.mx-peek::after { content: ""; position: absolute; left: var(--at, 50%); bottom: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 2px; background: var(--paper); rotate: 45deg; }
+.mx-peek::after { content: ""; position: absolute; left: var(--tip, 50%); bottom: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 2px; background: var(--paper); rotate: 45deg; }
 .mx-peek.is-below::after { top: -6px; bottom: auto; }
 .mx-peek > b { font-size: 1.04rem; font-weight: 650; line-height: 1.3; }
 .mx-peek p { color: var(--mx-soft); overflow-wrap: anywhere; }

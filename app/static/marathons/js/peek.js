@@ -29,7 +29,7 @@ function place(card, link, strip) {
   const below = strip.getBoundingClientRect().top - card.offsetHeight - GAP < head + 4;
   card.classList.toggle("is-below", below);
   card.style.setProperty("--x", `${left}px`);
-  card.style.setProperty("--at", `${Math.max(CORNER, Math.min(middle - left, card.offsetWidth - CORNER))}px`);
+  card.style.setProperty("--tip", `${Math.max(CORNER, Math.min(middle - left, card.offsetWidth - CORNER))}px`);
 }
 
 function peekOn(strip, box) {

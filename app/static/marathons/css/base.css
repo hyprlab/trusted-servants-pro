@@ -52,7 +52,10 @@ html[data-theme="dark"] {
   --mx-lift: 0 1px 2px rgb(0 0 0 / 40%), 0 18px 40px -20px rgb(0 0 0 / 80%);
   color-scheme: dark;
 }
-html { visibility: visible; scroll-behavior: smooth; scroll-padding-top: calc(var(--mx-head-min) + 22px); -webkit-text-size-adjust: 100%; }
+/* The height and background undo the TS Pro admin's, whose styles some page
+   builder elements need. */
+html, .mx-body { height: auto; }
+html { background: none; visibility: visible; scroll-behavior: smooth; scroll-padding-top: calc(var(--mx-head-min) + 22px); -webkit-text-size-adjust: 100%; }
 .mx-body {
   margin: 0;
   background: var(--mx-bg);
