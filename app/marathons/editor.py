@@ -236,16 +236,12 @@ def upload_logo(desk, marathon_id):
 
 # ———— Publishing, copying, deleting ————
 
-_STATUS_SAID = {
-    "published": "It is published. Copy its link below and share it.",
-    "draft": "It is a draft again. Visitors can't see it.",
-    "canceled": "It is marked as canceled. Its page stays up so people find out.",
-}
+_STATUSES = ("published", "draft", "canceled")
 
 
 def marathon_status(desk, marathon_id):
     marathon, status = desk.find(marathon_id), request.form.get("status", "")
-    if status not in _STATUS_SAID:
+    if status not in _STATUSES:
         abort(400)
     if status == "published" and not drafting.can_publish(marathon):
         flash("Finish the items marked as needed first.", "danger")
@@ -253,7 +249,8 @@ def marathon_status(desk, marathon_id):
     if "status_note" in request.form:
         marathon.status_note = request.form["status_note"].strip()[: drafting.TEXT["status_note"]]
     drafting.set_status(marathon, status)
-    flash(_STATUS_SAID[status], "success")
+    if status == "draft":  # the tab itself says the others
+        flash("It's a draft again. Visitors can't see it.", "success")
     return _to_tab(desk, marathon, "publish")
 
 
