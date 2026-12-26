@@ -91,6 +91,7 @@ The emails TS Pro sends take their colors, fonts and corners from the website th
 - **Email style**, under Look in the menu of the Fellowship website and of the Marathon website, has a style for each theme of that website, with a preview.
 - **Match the website** is the default: emails follow the theme and what you change under Design. A site that starts dark sends dark emails.
 - The website's logo is at the top, or its name without one. With a logo for light and one for dark backgrounds, the Marathon website's emails show the one that stands out.
+- The logos are inside the email, so they show in mail apps that block remote pictures. When TS Pro sends through TS Pro Relay, this needs relay 2.2.0 or later; with an earlier one, mail apps load the logos from the site's address.
 - **Standard** is the plain white and blue style. It is also what every email uses while both websites are off.
 - Mail apps that load web fonts, such as Apple Mail, show the theme's own. Others, such as Gmail and Outlook, show a similar one.
 

@@ -54,6 +54,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - The footer of `email/branded.html` says Trusted Servants Pro beside the icon, not only when there is no icon.
 - `/static/fonts/` and `css/admin/00-fonts.css` are open to other origins, so that mail apps can load the fonts of an email.
 - The test email in Settings has an HTML part in the site's email style.
+- `send_mail` puts the logos of a branded email inside it (`app/mail_pictures.py`): as related parts with a content ID over SMTP, and as `inline_images` in the relay's payload, which TS Pro Relay reads from 2.2.0. An earlier relay ignores the field and the logos stay links to the site.
 - The page builder is called "page builder (alpha)" on every screen (`NAME` and `TITLE` in `app/builder/__init__.py`, `builder_name` and `builder_title` in templates). A popover (`_builder_alpha.html`), opened by "Why alpha?" on the edit screens and by the name in the builder's top bar, says why and how to work with it safely.
 - "Web Frontend" is "Fellowship website" on every screen. Addresses and setting names are the same as before.
 - The admin and the Marathon website share one stylesheet of `@font-face` rules, `css/admin/00-fonts.css`.

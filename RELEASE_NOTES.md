@@ -52,6 +52,7 @@ Changes:
 - Customize on the Dashboard and the Fellowship website's overview opens as a drawer
 - Emails name Trusted Servants Pro beside its icon in the footer
 - Emails take the colors and fonts of the website that is on, unless another style is picked
+- The logos in emails are inside the email, so they show in mail apps that block remote pictures; through TS Pro Relay this needs version 2.2.0
 
 Fixes:
 

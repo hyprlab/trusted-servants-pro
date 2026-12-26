@@ -89,7 +89,7 @@ def on_color(settings, color):
 
 
 @lru_cache(maxsize=8)
-def _small_png(path):
+def small_png(path):
     from PIL import Image
 
     with Image.open(path) as im:
@@ -104,6 +104,6 @@ def email_png(settings, made_for):
     """The logo for light or dark backgrounds as mail apps get it, or None."""
     stored = next((settings[name] for name, side in MADE_FOR.items() if side == made_for), "")
     try:
-        return _small_png(path_of(stored)) if stored else None
+        return small_png(path_of(stored)) if stored else None
     except OSError:
         return None
