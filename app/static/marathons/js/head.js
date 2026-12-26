@@ -7,8 +7,9 @@
   // Storage or the zone can be blocked: the site's own mode and zone stay.
   const quietly = work => { try { work(); } catch { /* see above */ } };
 
+  // What a visitor chose counts only while the site lets them choose.
   const useTheme = () => {
-    const saved = localStorage.getItem("fe-theme");
+    const saved = "mxFixed" in root.dataset ? "" : localStorage.getItem("fe-theme");
     const dark = root.dataset.mxMode === "system" && matchMedia("(prefers-color-scheme: dark)").matches;
     if (["dark", "light"].includes(saved)) root.dataset.theme = saved;
     else if (dark) root.dataset.theme = "dark";

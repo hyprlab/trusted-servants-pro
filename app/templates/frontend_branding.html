@@ -24,7 +24,7 @@
 <form class="form br-form" method="post" action="{{ url_for('main.frontend_branding_save') }}" enctype="multipart/form-data" id="br-form">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {# Read only by the live preview: "new" or "none" when a logo is chosen or removed. #}
-  <input type="hidden" name="preview_logo" value="" data-br-preview-logo data-path="{{ url_for('public.site_frontend_logo').split('?')[0] }}">
+  <input type="hidden" name="preview_logo" value="" data-br-preview-logo="frontend_logo" data-path="{{ url_for('public.site_frontend_logo').split('?')[0] }}">
 
 <section class="card st-studio" data-studio="branding" data-no-collapse>
   <div class="card-head">

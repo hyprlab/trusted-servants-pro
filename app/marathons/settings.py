@@ -13,7 +13,10 @@ DEFAULTS = {
     "name": "Marathon Meetings",
     "tagline": "Around-the-clock recovery meetings, all in one place.",
     "logo": "",
+    "logo_dark": "",
     "logo_height": 34,
+    "logo_name": False,
+    "mode_switch": True,
     "tab_icon": "",
     "home_icon": "",
     "home_name": "",
@@ -38,7 +41,7 @@ DEFAULTS = {
     "timezone": "",
     "email_style": "",
 }
-PICTURES = ("logo", "tab_icon", "home_icon", "share_image")
+PICTURES = ("logo", "logo_dark", "tab_icon", "home_icon", "share_image")
 MODES = ("system", "light", "dark")
 # Who gets an account, and the text over the sign-up form when it has none of
 # its own: anyone who confirms an email address, those an admin approves, or

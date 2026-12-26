@@ -46,7 +46,6 @@ function changeTheme() {
   const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
   root.setAttribute("data-theme", next);
   try { localStorage.setItem("fe-theme", next); } catch { /* not kept, still changed */ }
-  dispatchEvent(new Event("mx:theme"));
 }
 
 document.addEventListener("click", e => {

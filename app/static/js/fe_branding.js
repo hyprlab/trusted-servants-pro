@@ -56,7 +56,8 @@ function followFile(row) {
 
 // The header preview is the real page: it is told whether a logo is chosen
 // or removed, and the chosen one is put into it as it loads.
-function followLogo(row, mark) {
+function followLogo(row) {
+  const mark = $(`[data-br-preview-logo="${row.querySelector('[data-br-input]').name}"]`);
   let url = '';
   row.addEventListener('change', () => {
     if (url) URL.revokeObjectURL(url);
@@ -73,7 +74,7 @@ function followLogo(row, mark) {
 }
 
 each('[data-br-file]', followFile);
-followLogo($('[data-br-file="logo"]'), $('[data-br-preview-logo]'));
+each('[data-br-file="logo"]', followLogo);
 form.addEventListener('input', sync);
 form.addEventListener('change', sync);
 sync();

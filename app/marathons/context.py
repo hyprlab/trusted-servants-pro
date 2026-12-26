@@ -6,7 +6,7 @@ from flask import render_template, request, url_for
 
 from ..login_bg import luminance
 from ..models import Page, SiteSetting
-from . import accounts, queries, schedule, search, settings, themes, times
+from . import accounts, logos, queries, schedule, search, settings, themes, times
 from .vocab import FORMAT_NAMES, OCCASION_NAMES
 
 
@@ -94,7 +94,7 @@ def site_context(site=None):
         "mx_zone_label": times.zone_label(visitor),
         "mx_base_url": base_url(site),
         "mx_join_url": join_url(),
-        "mx_logo": art_url(s["logo"]),
+        "mx_logos": logos.versions(s),
         "mx_art": art_url,
         "mx_ink_on": ink_on,
         "search_meant": search.meant,

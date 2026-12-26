@@ -1,0 +1,9 @@
+{#- The website's logo in the header and the footer, or its mark and name.
+    With two versions js/header.js shows the one that reads on what is behind it. -#}
+{% from "marathons/_mark.html" import mark %}
+{% macro site_logo(size=30) %}
+<a class="mx-logo" href="/" data-mx-logo>
+  {%- for v in mx_logos %}<img src="{{ mx_art(v.stored) }}" alt="{{ '' if mx.logo_name else mx.name }}" style="height: {{ mx.logo_height|int }}px" data-made-for="{{ v.made_for }}" data-tones="{{ v.tones }}"{% if not loop.first %} hidden{% endif %}>{% else %}{{ mark(size) }}{% endfor %}
+  {%- if mx.logo_name or not mx_logos %}<span>{{ mx.name }}</span>{% endif -%}
+</a>
+{% endmacro %}

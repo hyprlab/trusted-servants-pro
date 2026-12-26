@@ -18,6 +18,7 @@ main:has(.fe-pp-section:first-of-type :is(.mx-hero, .mx-top)) { margin-top: calc
 .mx-logo { display: inline-flex; align-items: center; gap: 11px; color: inherit; text-decoration: none; font: 700 1.24rem/1.1 var(--mx-body-font); letter-spacing: -.025em; }
 .mx-header .mx-logo { transform: scale(calc(1.12 - .12 * var(--p))); transform-origin: left center; }
 .mx-logo img { display: block; width: auto; }
+.mx-logo img[hidden] { display: none; }
 .mx-nav { display: flex; gap: 2px; margin-left: 18px; }
 .mx-nav a { padding: 9px 13px; white-space: nowrap; border-radius: var(--mx-r-btn); color: inherit; text-decoration: none; font-weight: 550; font-size: 1rem; opacity: .84; transition: background var(--mx-hover), color var(--mx-hover), opacity var(--mx-hover), box-shadow var(--mx-hover); }
 .mx-nav a:hover, .mx-nav a[aria-current] { opacity: 1; background: color-mix(in srgb, currentcolor 13%, transparent); }

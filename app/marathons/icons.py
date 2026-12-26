@@ -11,15 +11,15 @@ TAB_SIDE = 256
 HOME_SIDE = 180
 
 
-def _drawing(data):
-    """An SVG as a picture, so no visitor gets the file itself. CairoSVG
-    fetches nothing the drawing points to: neither addresses nor files."""
+def drawing(data, **size):
+    """An SVG as a picture of the given ``output_width`` or ``output_height``,
+    so no visitor gets the file itself. CairoSVG fetches nothing the drawing points to: neither addresses nor files."""
     import cairosvg
 
     from ..routes.uploads import _sanitize_svg
 
     try:
-        return cairosvg.svg2png(bytestring=_sanitize_svg(data), output_width=TAB_SIDE, output_height=TAB_SIDE)
+        return cairosvg.svg2png(bytestring=_sanitize_svg(data), **size)
     except Exception:  # noqa: BLE001 — any drawing the library can't read
         raise artwork.ArtworkError("That SVG couldn't be read. Use a PNG.") from None
 
@@ -53,7 +53,7 @@ def _square(im, side, back):
 def store_tab(upload):
     data = artwork.read(upload)
     if upload.filename.lower().endswith(".svg"):
-        data = _drawing(data)
+        data = drawing(data, output_width=TAB_SIDE, output_height=TAB_SIDE)
     im = artwork.opened(data, artwork.KINDS | {"ICO"})
     return _same_ico(data) if data.startswith(b"\0\0\1\0") else _square(im, TAB_SIDE, (0, 0, 0, 0))
 

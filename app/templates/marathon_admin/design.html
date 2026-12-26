@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_live_preview.html" import live_preview %}
-{% from "_branding_parts.html" import file_row, og_switch, tab_preview, home_preview, sharing_preview with context %}
+{% from "_branding_parts.html" import file_row, switch, og_switch, tab_preview, home_preview, sharing_preview with context %}
 {% from "_frontend_template_picker.html" import template_picker with context %}
 {% block heading %}Design &amp; branding{% endblock %}
 {% block heading_help %}The Marathon website's theme, name, logo, colors, fonts and icons, and how it appears in search results and shared links. A theme changes how every page is laid out, and keeps its own colors and fonts. The previews follow your edits before you save. What the homepage shows is edited under Homepage.{% endblock %}
@@ -16,7 +16,8 @@
 <form class="form br-form" method="post" action="{{ url_for('main.marathon_design_save') }}" enctype="multipart/form-data" id="mx-design">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {# Read only by the live preview: "new" or "none" when a logo is chosen or removed. #}
-  <input type="hidden" name="preview_logo" value="" data-br-preview-logo data-path="{{ mx_art(mx.logo or 'marathon-preview') }}">
+  {% for name in ('logo', 'logo_dark') %}<input type="hidden" name="preview_{{ name }}" value="" data-br-preview-logo="{{ name }}" data-path="{{ mx_art(preview_name(name)) }}">
+  {% endfor %}
 <section class="card st-studio" data-studio="marathon-design" data-no-collapse><div class="st-body st-body--split">
   <div class="st-controls">
     <div class="st-seg-scroll" data-seg-scroll>
@@ -29,15 +30,23 @@
 
     <div class="st-panel" data-studio-panel="identity"><div class="ds-group st-group-body">
       <label class="st-field"><span>Website name</span><input type="text" name="name" value="{{ mx.name }}" maxlength="120" data-br-name></label>
-      {{ file_row('logo', 'Logo', _photo, mx.logo, 'remove_logo', 'Remove the logo', 'Takes the place of the name in the header. The header takes the color of what is under it on each page, so use a logo that reads on light and dark.', shows='logo') }}
+      </div>
+      <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('image') }}Logo</h3>
+      {{ file_row('logo', 'For light backgrounds', _photo ~ ',image/svg+xml', mx.logo, 'remove_logo', 'Remove this logo', shows='logo') }}
+      {{ file_row('logo_dark', 'For dark backgrounds', _photo ~ ',image/svg+xml', mx.logo_dark, 'remove_logo_dark', 'Remove this logo', shows='logo') }}
+      <p class="muted smaller br-hint">SVG, or a PNG with a transparent background. The header and the footer each show the one that stands out on the color behind it. With only one, it shows everywhere.</p>
       <label class="st-field"><span>Logo height (px)</span><input type="number" name="logo_height" value="{{ mx.logo_height }}" min="16" max="64"></label>
+      {{ switch('logo_name', "Show the website's name beside the logo", mx.logo_name) }}
     </div></div>
 
     <div class="st-panel" data-studio-panel="look" hidden>
       <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('droplet') }}Colors</h3>
         <div class="st-field"><span>Brand</span><div class="mxa-color"><input type="color" name="brand" value="{{ mx.brand }}" aria-label="Brand"></div></div><p class="muted smaller br-hint">The tops of pages, the main buttons, and a tint in the page's own background.</p>
         <div class="st-field"><span>Accent</span><div class="mxa-color"><input type="color" name="accent" value="{{ mx.accent }}" aria-label="Accent"></div></div><p class="muted smaller br-hint">The buttons that stand out, such as Search and Join on Zoom.</p>
-        <label class="st-field"><span>Light or dark</span><select name="mode">{% for v, t in [('system', "Follow the visitor's device"), ('light', 'Start light'), ('dark', 'Start dark')] %}<option value="{{ v }}"{% if mx.mode == v %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label></div>
+      </div>
+      <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('moon') }}Light and dark</h3>
+        <label class="st-field"><span>The website is</span><select name="mode">{% for v, t in [('system', "Same as the visitor's device"), ('light', 'Light'), ('dark', 'Dark')] %}<option value="{{ v }}"{% if mx.mode == v %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+        {{ switch('mode_switch', 'Visitors can switch between light and dark', mx.mode_switch) }}</div>
       <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('type') }}Fonts</h3>
         {% for name, label in [('heading_font', 'Large headings'), ('body_font', 'Everything else')] %}<label class="st-field"><span>{{ label }}</span><select name="{{ name }}">{% for f in fonts %}<option value="{{ f.key }}"{% if mx[name] == f.key %} selected{% endif %}>{{ f.name }}</option>{% endfor %}</select></label>{% endfor %}<p class="muted smaller br-hint">Fonts you add under Fonts &amp; icons are offered here.</p></div>
     </div>

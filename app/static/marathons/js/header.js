@@ -1,6 +1,7 @@
 /* The header takes the color of whatever it lies on at the top of the page,
-   and shrinks over the first stretch of scrolling. Loaded right after <main>,
-   so the color is right the first time the page is drawn. */
+   and shrinks over the first stretch of scrolling. The logo there and in the
+   footer is the version that reads best on its background. Loaded right after
+   <main>, so all of it is right the first time the page is drawn. */
 "use strict";
 {
   const header = document.querySelector("[data-mx-header]");
@@ -93,6 +94,42 @@
     const [x, y, z] = [r, g, b].map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
     return .2126 * x + .7152 * y + .0722 * z;
   };
+
+  // ———— The logo's version for light or for dark backgrounds ————
+
+  const WHITE_TEXT_UNTIL = .3;
+  /** How well the parts of a logo that are hardest to see stand out: 1 is not
+      at all, and past 4.5 more makes no difference. */
+  function reads(img, ground) {
+    const ratios = img.dataset.tones.split(" ")
+      .map(tone => (Math.max(tone, ground) + .05) / (Math.min(tone, ground) + .05)).sort((a, b) => a - b);
+    return Math.min(4.5, (ratios[0] + ratios[1]) / 2);
+  }
+  /** The version made for this kind of background, unless the other one reads
+      clearly better on it. */
+  function showLogo(logo, color) {
+    const both = [...logo.querySelectorAll("[data-made-for]")];
+    if (both.length < 2) return;
+    const ground = light(color);
+    const side = ground > WHITE_TEXT_UNTIL ? "light" : "dark";
+    const made = both.find(img => img.dataset.madeFor === side), other = both.find(img => img !== made);
+    const swap = made.dataset.tones && other.dataset.tones && reads(other, ground) > 1.25 * reads(made, ground);
+    made.hidden = Boolean(swap);
+    other.hidden = !swap;
+  }
+  const colorOf = spot => spot.color || layered(spot.style);
+  /** The logos outside the header, on the nearest background behind them. */
+  async function matchLogos() {
+    for (const logo of document.querySelectorAll("[data-mx-logo]")) {
+      if (header.contains(logo)) continue;
+      let spot = null;
+      for (let el = logo.parentElement; el && !spot; el = el.parentElement) spot = ground(el);
+      const color = spot ? colorOf(spot) : [255, 255, 255];
+      showLogo(logo, color instanceof Promise ? await color : color);
+    }
+  }
+  window.mxMatchLogos = matchLogos;
+
   async function match() {
     const mine = ++asked;
     const top = main.getBoundingClientRect().top + scrollY;
@@ -104,15 +141,17 @@
     const color = !spot ? page : spot.color || await layered(spot.style);
     if (mine !== asked) return;
     header.style.setProperty("--mx-head-bg", `rgb(${color.slice(0, 3)})`);
-    header.style.setProperty("--mx-head-ink", light(color) > .3 ? "#17131a" : "#fff");
+    header.style.setProperty("--mx-head-ink", light(color) > WHITE_TEXT_UNTIL ? "#17131a" : "#fff");
+    header.querySelectorAll("[data-mx-logo]").forEach(logo => showLogo(logo, color));
   }
+  const matchAll = () => { match(); matchLogos(); };
 
   const shrink = () => header.style.setProperty("--p", Math.min(1, Math.max(0, scrollY / SHRUNK_AT)).toFixed(3));
   addEventListener("scroll", shrink, { passive: true });
   addEventListener("resize", match);
-  addEventListener("mx:theme", match);
+  new MutationObserver(matchAll).observe(document.documentElement, { attributeFilter: ["data-theme"] });
   shrink();
   match();
   // In the page builder the first element can change at any moment.
-  if (document.body.hasAttribute("data-hw-canvas")) setInterval(match, 900);
+  if (document.body.hasAttribute("data-hw-canvas")) setInterval(matchAll, 900);
 }

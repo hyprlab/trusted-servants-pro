@@ -16,12 +16,16 @@
 </div>
 {% endmacro %}
 
-{% macro og_switch(on) %}
+{% macro switch(name, label, on, mark='') %}
 <label class="mode-toggle br-switch">
-  <input type="checkbox" name="og_enabled" value="1" {% if on %}checked{% endif %} data-br-og>
+  <input type="checkbox" name="{{ name }}" value="1"{% if on %} checked{% endif %} {{ mark }}>
   <span class="mode-track"><span class="mode-thumb"></span></span>
-  <span>Send link preview details</span>
+  <span>{{ label }}</span>
 </label>
+{% endmacro %}
+
+{% macro og_switch(on) %}
+{{ switch('og_enabled', 'Send link preview details', on, 'data-br-og') }}
 <p class="muted smaller br-hint">Off: chat apps and social sites build their own preview from the page. The description above is still used by search engines.</p>
 {% endmacro %}
 

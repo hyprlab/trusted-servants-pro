@@ -14,7 +14,8 @@ the fellowships themselves.
   calendar.py       the month, week and day calendars
   schedule_edit.py  saving a schedule
   importing/        reading one from a pasted list or a CSV file
-  artwork.py        uploaded artwork and logos
+  artwork.py        uploaded artwork and logos of groups
+  logos.py          the website's own logo, for light and dark backgrounds
   accounts.py       fellowship accounts: sessions, sign-in limits, passwords
   drafting.py       saving, copying and publishing a marathon
   mail.py           the emails accounts and the admin get

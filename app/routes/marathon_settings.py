@@ -5,7 +5,7 @@ who may sign up for an account (a dialog on the Accounts screen)."""
 from flask import flash, g, redirect, render_template, request, url_for
 
 from ..fonts import all_fonts
-from ..marathons import artwork, icons, themes
+from ..marathons import artwork, icons, logos, themes
 from ..marathons import settings as marathon_settings
 from ..marathons.context import art_url
 from ..marathons.times import is_zone, zone_choices
@@ -14,7 +14,8 @@ from .core import _get_site_setting, admin_required, bp
 
 TEXT = {"name": 120, "tagline": 300, "home_name": 100, "og_title": 200}
 STORES = {
-    "logo": lambda upload: artwork.store(upload, max_side=1000),
+    "logo": logos.store,
+    "logo_dark": logos.store,
     "tab_icon": icons.store_tab,
     "home_icon": icons.store_home,
     "share_image": lambda upload: artwork.store(upload, max_side=1600),
@@ -35,22 +36,25 @@ def marathon_design():
         fonts=all_fonts(),
         themes=themes.THEMES,
         mx_art=art_url,
+        preview_name=_preview_name,
     )
 
 
-def _preview_logo(now):
-    """A live preview gets no files and writes none. It is told whether a logo
-    was chosen or removed, and the page puts the chosen one in."""
-    said = request.form.get("preview_logo")
-    if said == "none":
-        return {"logo": ""}
-    return {"logo": now["logo"] or f"{artwork.PREFIX}preview"} if said == "new" else {}
+def _preview_name(field):
+    return f"{artwork.PREFIX}preview-{field}"
 
 
-def _pictures(now):
+def _preview_logos():
+    """A live preview gets no files and writes none. It is told which logos
+    were chosen or removed, and the page puts the chosen ones in."""
+    said = {name: request.form.get(f"preview_{name}") for name in logos.MADE_FOR}
+    return {name: _preview_name(name) if v == "new" else "" for name, v in said.items() if v}
+
+
+def _pictures():
     """The pictures chosen and removed on the form."""
     if g.get("staged_preview"):
-        return _preview_logo(now)
+        return _preview_logos()
     changed = {}
     try:
         for name, store in STORES.items():
@@ -69,7 +73,7 @@ def _pictures(now):
 def _design_values(form):
     values = {k: form.get(k, "").strip()[:size] for k, size in TEXT.items() if k in form}
     values["name"] = values.get("name") or marathon_settings.DEFAULTS["name"]
-    values["og_enabled"] = form.get("og_enabled") == "1"
+    values.update({k: form.get(k) == "1" for k in ("og_enabled", "logo_name", "mode_switch")})
     for key in ("brand", "accent"):
         if marathon_settings.HEX_RE.match(form.get(key, "")):
             values[key] = form[key].lower()
@@ -88,7 +92,7 @@ def marathon_design_save():
     s = _get_site_setting()
     now = marathon_settings.get(s)
     try:
-        pictures = _pictures(now)
+        pictures = _pictures()
     except artwork.ArtworkError as e:
         flash(str(e), "danger")
         return redirect(url_for("main.marathon_design"))

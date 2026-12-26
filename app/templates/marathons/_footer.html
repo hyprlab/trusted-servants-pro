@@ -1,9 +1,9 @@
-{% from "marathons/_mark.html" import mark %}
+{% from "marathons/_logo.html" import site_logo with context %}
 {% from "marathons/_macros.html" import zone_picker with context %}
 <footer class="mx-footer">
   <div class="mx-wrap mx-footer-in">
     <div class="mx-footer-brand">
-      <a class="mx-logo" href="/">{% if mx_logo %}<img src="{{ mx_logo }}" alt="{{ mx.name }}" style="height: {{ mx.logo_height|int }}px">{% else %}{{ mark(26) }}<span>{{ mx.name }}</span>{% endif %}</a>
+      {{ site_logo(26) }}
       {% if mx.footer_text %}<p>{{ mx.footer_text }}</p>{% endif %}
       {{ zone_picker(mx_zone, mx_zone_label) }}
     </div>
