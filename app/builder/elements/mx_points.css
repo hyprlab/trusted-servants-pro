@@ -1,3 +1,11 @@
 {% import "_marathon" as mx %}
 {{ mx.section(design, '%%SELECTOR%%') }}
 {{ mx.boxes(design.cards, '%%SELECTOR%%', '.mx-points', '.mx-points > li', '.mx-points h3') }}
+{% if design.icons %}
+%%SELECTOR%% .mx-point-icon {
+color: {{ color(design.icons.color) }};
+background: {{ color(design.icons.background) }};
+border-radius: {{ unit(design.icons.radius) }};
+--mx-point-icon: {{ unit(design.icons.size) }};
+}
+{% endif %}

@@ -83,6 +83,16 @@ SEARCH = _section(
         _control("width", "Width"),
     ],
 )
+ICONS = _section(
+    "icons",
+    "Icons",
+    [
+        _color("color", "Color"),
+        _color("background", "Background"),
+        _control("size", "Size"),
+        _control("radius", "Corners"),
+    ],
+)
 WIDTH = _section("size", "Size", [_control("width", "Content width")])
 
 
@@ -147,7 +157,7 @@ DESIGN = {
     "mx_fellowships": [*_SECTION, _boxes("Types", columns=True), SPACING],
     "mx_text": [*_SECTION, BUTTONS, SPACING],
     "mx_steps": [*_SECTION, _boxes("Steps", columns=True), SPACING],
-    "mx_points": [*_SECTION, _boxes("Points", columns=True), SPACING],
+    "mx_points": [*_SECTION, _boxes("Points", columns=True), ICONS, SPACING],
     "mx_person": [
         *_SECTION,
         _section("photo", "Photo", [_control("size", "Size"), _color("ring", "Ring")]),

@@ -17,6 +17,7 @@ from flask import current_app
 from markupsafe import Markup
 
 from ._marathon_design import DESIGN
+from .menu import lucide
 from .site_parts import _finish, _notice
 
 GROUP = "mx"
@@ -231,6 +232,14 @@ def _items(v, mx):
     return {"items": [{"title": str(i.get("title") or ""), "html": clean(i.get("text"))} for i in items]}
 
 
+def _points(v, mx):
+    from ..render import icon_svg
+
+    out = _items(v, mx)["items"]
+    icons = [i.get("icon") for i in v.get("items") or [] if isinstance(i, dict)]
+    return {"items": [{**item, "icon": icon_svg(icon)} for item, icon in zip(out, icons, strict=True)]}
+
+
 def _person(v, mx):
     """The person's photo, words and links, and the way to give while the
     donations are on (the Donations screen)."""
@@ -322,7 +331,7 @@ PARTS = {
     "mx_fellowships": ("fellowships", _fellowships),
     "mx_text": ("text", _rich),
     "mx_steps": ("steps", _items),
-    "mx_points": ("points", _items),
+    "mx_points": ("points", _points),
     "mx_faq": ("faq", _items),
     "mx_person": ("person", _person),
     "mx_cta": ("cta", None),
@@ -391,7 +400,7 @@ def _scope(*, when=False):
     return out
 
 
-def _repeater(label, button, title, text):
+def _repeater(label, button, title, text, *more):
     return _c(
         "items",
         label,
@@ -399,7 +408,7 @@ def _repeater(label, button, title, text):
         item_label="{title}",
         default_title=title,
         button_name=button,
-        fields=[_c("title", title), _c("text", text, "richtext")],
+        fields=[*more, _c("title", title), _c("text", text, "richtext")],
     )
 
 
@@ -566,26 +575,30 @@ ELEMENTS = [
         "mx_points",
         "Points",
         "layout-list",
-        [*_heading(), _repeater("Points", "Add point", "Point", "Text")],
+        [*_heading(), _repeater("Points", "Add point", "Point", "Text", _c("icon", "Icon", "icon"))],
         {
             "heading": "What we do",
             "text": "",
             "items": [
                 {
+                    "icon": lucide("calendar-search"),
                     "title": "One place to look",
                     "text": "<p>Marathons from every fellowship that posts here, online and in person, in one "
                     "list and one calendar.</p>",
                 },
                 {
+                    "icon": lucide("link"),
                     "title": "A page for each marathon",
                     "text": "<p>The full schedule, how to join, and a short link to share. Times show in your "
                     "own time zone.</p>",
                 },
                 {
+                    "icon": lucide("users-round"),
                     "title": "Kept by the groups",
                     "text": "<p>Each group has an account and changes its own schedule, links and artwork.</p>",
                 },
                 {
+                    "icon": lucide("hand-heart"),
                     "title": "Free to use",
                     "text": "<p>Finding a meeting costs nothing, and neither does posting a marathon.</p>",
                 },
