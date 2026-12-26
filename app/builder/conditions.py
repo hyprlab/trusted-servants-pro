@@ -9,6 +9,7 @@ element is hidden rather than shown to visitors it wasn't meant for.
 
 from __future__ import annotations
 
+from .. import page_cache
 from . import condition_rules as rules
 
 
@@ -18,6 +19,7 @@ def check(cond, dyn_ctx=None) -> bool:
     groups = [grp for grp in cond if isinstance(grp, list) and len(grp)]
     if not groups:
         return True
+    page_cache.personal()  # its browser, its cookies, where it comes from
     return any(all(rules.holds(r) for r in grp) for grp in groups)
 
 

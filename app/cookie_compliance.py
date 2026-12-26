@@ -174,6 +174,12 @@ def infer_visitor_mode(headers, configured_mode="notice"):
     return _strongest(inferred, configured_mode)
 
 
+def modes_for(headers):
+    """The mode a visitor gets for each mode an admin may have set: all that
+    a page takes from these headers."""
+    return tuple(infer_visitor_mode(headers, mode) for mode in _MODE_PRIORITY)
+
+
 # ──────────────────────────────────────────────────────────────────────
 # Region presets
 # ──────────────────────────────────────────────────────────────────────
