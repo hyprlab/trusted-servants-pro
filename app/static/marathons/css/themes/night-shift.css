@@ -179,14 +179,19 @@ html[data-theme="dark"] .mx-row-date { background: color-mix(in oklab, var(--c) 
 /* The steps right after a call to action share its card. */
 .fe-pp-section:has(> .mx-ctasec) + .fe-pp-section:has(> .mx-stepsec) { margin-top: 0; }
 :where(.fe-pp-section:has(> .mx-ctasec):has(+ .fe-pp-section > .mx-stepsec)) .mx-cta { --in: clamp(26px, 5vw, 76px); padding: var(--in) var(--in) clamp(38px, 3.8vw, 66px); border-radius: var(--mx-r) var(--mx-r) 0 0; }
-:where(.fe-pp-section:has(> .mx-ctasec):has(+ .fe-pp-section > .mx-stepsec)) .mx-mark { top: -64px; bottom: auto; }
+/* The mark rises from the line between them, as a sun does. */
+@media (min-width: 761px) {
+  :where(.fe-pp-section:has(> .mx-ctasec):has(+ .fe-pp-section > .mx-stepsec)) .mx-cta { --mark: clamp(230px, 40vw - 110px, 560px); --off: clamp(22px, 15vw - 90px, 200px); }
+  :where(.fe-pp-section:has(> .mx-ctasec):has(+ .fe-pp-section > .mx-stepsec)) .mx-cta .mx-mark { right: var(--off); bottom: calc(var(--mark) * -.425); width: var(--mark); height: var(--mark); }
+  :where(.fe-pp-section:has(> .mx-ctasec):has(+ .fe-pp-section > .mx-stepsec)) .mx-cta p { max-width: min(50ch, 100% - var(--mark)); }
+}
 :where(.fe-pp-section:has(> .mx-ctasec) + .fe-pp-section) .mx-stepsec {
   --in: clamp(26px, 5vw, 76px); --side: max(var(--mx-gutter), (100% - var(--mx-wide, var(--mx-page))) / 2);
   --mx-bg: var(--close); --mx-ink: var(--mx-top-ink); --mx-line: color-mix(in srgb, var(--mx-top-ink) 20%, var(--close)); --mx-soft: color-mix(in srgb, var(--mx-top-ink) 72%, var(--close));
   isolation: isolate; padding: clamp(34px, 3.4vw, 60px) calc(var(--side) + var(--in)) var(--in); color: var(--mx-top-ink);
 }
 :where(.fe-pp-section:has(> .mx-ctasec) + .fe-pp-section) .mx-stepsec::before { content: ""; position: absolute; inset: -1px var(--side) 0; z-index: -1; border-radius: 0 0 var(--mx-r) var(--mx-r); background: var(--close); }
-:where(.fe-pp-section:has(> .mx-ctasec) + .fe-pp-section) .mx-stepsec::after { content: ""; position: absolute; inset: 0 calc(var(--side) + var(--in)) auto; height: 1px; background: color-mix(in srgb, currentcolor 18%, transparent); }
+:where(.fe-pp-section:has(> .mx-ctasec) + .fe-pp-section) .mx-stepsec::after { content: ""; position: absolute; inset: -1px calc(var(--side) + var(--in)) auto; height: 1px; background: color-mix(in srgb, currentcolor 18%, transparent); }
 @media (max-width: 760px) {
   .mx-crest { order: -1; width: 124px; }
   .mx-event-code, .mx-ctasec .mx-mark { display: none; }
