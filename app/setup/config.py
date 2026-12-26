@@ -13,6 +13,7 @@ from flask_wtf.csrf import CSRFProtect
 from itsdangerous import Signer as _ItsdangerousSigner
 
 from ..models import User, db
+from . import database
 
 login_manager = LoginManager()
 
@@ -135,6 +136,7 @@ def configure(app):
         SECRET_KEY=secret_key,
         SQLALCHEMY_DATABASE_URI=f"sqlite:///{db_path}",
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
+        SQLALCHEMY_ENGINE_OPTIONS={"connect_args": {"timeout": database.WAIT}},
         DATA_DIR=data_dir,
         DB_PATH=db_path,
         UPLOAD_FOLDER=upload_dir,
@@ -161,5 +163,7 @@ def configure(app):
     _ItsdangerousSigner.default_digest_method = staticmethod(hashlib.sha512)
 
     db.init_app(app)
+    with app.app_context():
+        database.set_up(app, db.engine)
     login_manager.init_app(app)
     csrf.init_app(app)
