@@ -48,7 +48,7 @@ def _new_page(key, title, slug):
     return page
 
 
-MENU = [("Marathons", "/marathons"), ("Calendar", "/calendar"), ("Fellowships", "/fellowships")]
+MENU = [("Marathons", "/marathons"), ("Fellowships", "/fellowships")]
 
 
 def _claim(site, stored):

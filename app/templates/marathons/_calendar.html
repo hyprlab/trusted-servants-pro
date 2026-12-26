@@ -1,7 +1,6 @@
-{#- One view of the calendar: `cal` (views.calendar_data), `f` for links.
-    `cal_url` is the calendar page, `cal_nav` whether its arrows show. -#}
+{#- One view of the calendar: `cal` (views.calendar_data), `f` for links. -#}
 {% from "marathons/_macros.html" import state_badge with context %}
-{% macro go(view, date) %}{{ cal_url }}?{{ f.query(extra={'view': view, 'date': date.isoformat()}) }}{% endmacro %}
+{% macro go(view, date) %}{{ url_for('marathons.browse') }}?{{ f.query(extra={'view': 'calendar', 'span': view, 'date': date.isoformat()}) }}{% endmacro %}
 <div class="mx-cal mx-cal--{{ cal.view }}">
   <div class="mx-cal-head">
     <h2>{{ cal.title }}</h2>

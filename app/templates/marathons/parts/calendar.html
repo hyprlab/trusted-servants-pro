@@ -3,6 +3,5 @@
 <section class="mx-sec mx-calsec"{{ look }}{% if v.heading %} aria-labelledby="{{ part_id }}"{% endif %}>
   {{ section_head(v, part_id) }}
   <div class="mx-bar mx-bar--end">{{ zone_button() }}</div>
-  {% set cal_url = url_for('marathons.calendar_page') %}
   {% include "marathons/_calendar.html" %}
 </section>

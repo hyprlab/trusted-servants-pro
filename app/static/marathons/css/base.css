@@ -140,6 +140,7 @@ a.mx-tag:hover, a:hover > .mx-badge { filter: brightness(.9); }
 .mx-zone button { padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentcolor 35%, transparent); text-underline-offset: 4px; cursor: pointer; transition: text-decoration-color var(--mx-hover); }
 .mx-zone button:is(:hover, [aria-expanded="true"]) { text-decoration-color: currentcolor; }
 /* The same as a button, beside results and in the hero. */
+.mx-zone-btn i { font-style: normal; }
 .mx-zone-btn .icon:last-child { width: .95em; height: .95em; margin-right: -4px; opacity: .6; transition: rotate .35s var(--mx-ease); }
 .mx-zone-btn[aria-expanded="true"] .icon:last-child { rotate: 180deg; }
 html:not(.mx-has-js) :is(.mx-zone button, .mx-zone-btn) { display: none; }

@@ -6,15 +6,19 @@
 <div class="mx-wrap" data-mx-swap="results">
   {% include "marathons/_filters.html" %}
   <div class="mx-bar">
-    <p class="mx-count" role="status" data-mx-renew="count"><b>{{ total }}</b> {{ 'meeting' if f.hour else 'marathon' }}{{ '' if total == 1 else 's' }}{% if f.hour %} at {{ f.hour_label }}{% endif %}{{ meant_as(search_meant()) }}</p>
+    {% if layout == 'calendar' %}<p class="mx-count" role="status">{{ meant_as(search_meant())|trim }}</p>
+    {% else %}<p class="mx-count" role="status" data-mx-renew="count"><b>{{ total }}</b> {{ 'meeting' if f.hour else 'marathon' }}{{ '' if total == 1 else 's' }}{% if f.hour %} at {{ f.hour_label }}{% endif %}{{ meant_as(search_meant()) }}</p>{% endif %}
     {{ zone_button() }}
-    {% if not f.hour %}<div class="mx-seg" role="group" aria-label="Layout">
-      {% set q = f.params|urlencode %}
-      <a href="?{{ q }}"{% if layout == 'cards' %} aria-current="true"{% endif %}>{{ icon('layout-grid') }}<span class="mx-hide-xs">Cards</span></a>
-      <a href="?{{ q }}{{ '&' if q }}view=list"{% if layout == 'list' %} aria-current="true"{% endif %}>{{ icon('list') }}<span class="mx-hide-xs">List</span></a>
-    </div>{% endif %}
+    {#- An hour's meetings are always a list. -#}
+    <div class="mx-seg" role="group" aria-label="Layout">
+      {% set q = f.params|urlencode %}{% set now = 'list' if f.hour and layout == 'cards' else layout %}
+      {% for view, name, sign in [('cards', 'Cards', 'layout-grid'), ('list', 'List', 'list'), ('calendar', 'Calendar', 'calendar')] if view != 'cards' or not f.hour %}
+      <a href="?{{ [q, 'view=' ~ view if view != 'cards']|select|join('&') }}"{% if now == view %} aria-current="true"{% endif %} aria-label="{{ name }}">{{ icon(sign) }}<span class="mx-hide-xs">{{ name }}</span></a>
+      {% endfor %}
+    </div>
   </div>
-  {% if f.hour %}<div data-mx-renew="hour">
+  {% if layout == 'calendar' %}{% include "marathons/_calendar.html" %}
+    {% elif f.hour %}<div data-mx-renew="hour">
   {% if rows %}<div data-mx-list data-total="{{ total }}">{% for day, of_day in rows %}
   <section class="mx-hour-day"><h2>{{ day }}</h2>
     <div class="mx-rows">{% for r in of_day %}{{ meeting_row(r) }}{% endfor %}</div></section>

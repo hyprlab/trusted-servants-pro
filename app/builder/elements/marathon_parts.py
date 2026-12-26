@@ -368,7 +368,7 @@ def _switch(key, label, **more):
 def _buttons():
     return [
         _c("button", "Button text"),
-        _c("url", "Button link", help="A page on this site such as /calendar, or a full address."),
+        _c("url", "Button link", help="A page on this site such as /marathons, or a full address."),
     ]
 
 

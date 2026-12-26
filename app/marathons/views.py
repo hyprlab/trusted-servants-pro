@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The Marathon website's public pages: the list, the calendar, a marathon,
+"""The Marathon website's public pages: the list with its calendar, a marathon,
 the fellowships, and calendar downloads. The homepage and any other page are
 builder pages (frontend/views_pages.py)."""
 
 import os
 from datetime import timedelta
+from urllib.parse import urlencode
 
 from flask import (
     abort,
@@ -52,10 +53,28 @@ def filter_lists():
     }
 
 
+LAYOUTS = ("cards", "list", "calendar")
+
+
 @bp.route("/marathons")
 def browse():
+    """The marathons in one of three layouts: cards, a list or a calendar."""
     ctx = site_context()
-    layout = "list" if request.args.get("view") == "list" else "cards"
+    layout = request.args.get("view")
+    layout = layout if layout in LAYOUTS else "cards"
+    shown = _on_calendar(ctx) if layout == "calendar" else _listed(ctx, layout)
+    return render_template(
+        "marathons/browse.html",
+        layout=layout,
+        action=url_for("marathons.browse"),
+        **shown,
+        **filter_lists(),
+        **ctx,
+    )
+
+
+def _listed(ctx, layout):
+    """The cards or the list, a part at a time."""
     f = queries.from_args(request.args, {"view": "list"} if layout == "list" else {})
     after, count = paging.part()
     if f.hour:
@@ -64,18 +83,33 @@ def browse():
     else:
         found, total = queries.find(f, ctx["mx_zone"], limit=count, offset=after)
         rows = []
-    return render_template(
-        "marathons/browse.html",
-        f=f,
-        cards=cards(found, ctx["mx_zone"]),
-        rows=hours.by_day(rows),
-        total=total,
-        more=paging.following(after, len(rows or found), total),
-        layout=layout,
-        action=url_for("marathons.browse"),
-        **filter_lists(),
-        **ctx,
-    )
+    return {
+        "f": f,
+        "cards": cards(found, ctx["mx_zone"]),
+        "rows": hours.by_day(rows),
+        "total": total,
+        "more": paging.following(after, len(rows or found), total),
+    }
+
+
+def _on_calendar(ctx):
+    """A month, a week or a day of the calendar."""
+    span = request.args.get("span")
+    span = span if span in calendar.VIEWS else "month"
+    today = times.to_local(times.utcnow(), ctx["mx_zone"]).date()
+    day = queries.parse_date(request.args.get("date")) or today
+    # A month's arrows need room on both sides of the calendar's own limits.
+    day = max(today.replace(year=2000, month=1, day=1), min(today.replace(year=2100, month=1, day=1), day))
+    f = queries.from_args(request.args, {"view": "calendar", "span": span, "date": day.isoformat()})
+    return {"f": f, "cal": calendar_data(f, span, day, ctx["mx_zone"]), "hide_when": True}
+
+
+@bp.route("/calendar")
+def calendar_page():
+    """The calendar's old address: it is a layout of the list."""
+    args = [("view", "calendar")]
+    args += [("span" if k == "view" else k, v) for k, v in request.args.items(multi=True)]
+    return redirect(f"{url_for('marathons.browse')}?{urlencode(args)}", code=301)
 
 
 def calendar_data(f, view, day, visitor):
@@ -107,27 +141,6 @@ def calendar_data(f, view, day, visitor):
     first = calendar.span(view, day)[0]
     data["days"] = [first + timedelta(days=i) for i in range(7 if view == "week" else 1)]
     return data
-
-
-@bp.route("/calendar")
-def calendar_page():
-    ctx = site_context()
-    view = request.args.get("view", "month")
-    view = view if view in calendar.VIEWS else "month"
-    today = times.to_local(times.utcnow(), ctx["mx_zone"]).date()
-    day = queries.parse_date(request.args.get("date")) or today
-    # A month's arrows need room on both sides of the calendar's own limits.
-    day = max(today.replace(year=2000, month=1, day=1), min(today.replace(year=2100, month=1, day=1), day))
-    f = queries.from_args(request.args, {"view": view, "date": day.isoformat()})
-    return render_template(
-        "marathons/calendar.html",
-        f=f,
-        cal=calendar_data(f, view, day, ctx["mx_zone"]),
-        action=url_for("marathons.calendar_page"),
-        hide_when=True,
-        **filter_lists(),
-        **ctx,
-    )
 
 
 def _visible(marathon):

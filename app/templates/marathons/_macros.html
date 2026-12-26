@@ -134,7 +134,7 @@
   <button{{ _zone_list(current) }} aria-label="Change the time zone">Change</button></div>
 {%- endmacro %}
 {%- macro zone_button(look='mx-btn--quiet') -%}
-<button class="mx-btn mx-zone-btn {{ look }}"{{ _zone_list(mx_zone) }} title="Change the time zone">{{ icon('globe') }}<span>Times in {{ mx_zone_label }}</span>{{ icon('chevron-down') }}</button>
+<button class="mx-btn mx-zone-btn {{ look }}"{{ _zone_list(mx_zone) }} title="Change the time zone">{{ icon('globe') }}<span><i>Times in </i>{{ mx_zone_label }}</span>{{ icon('chevron-down') }}</button>
 {%- endmacro %}
 
 {#- The end of a long list with more to come (paging.py): `more` is None at

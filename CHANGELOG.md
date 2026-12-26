@@ -8,7 +8,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Added
 
-- Marathon website (`app/marathons/`, `app/routes/marathon_admin.py`, `marathon_settings.py`): a second public website beside the fellowship one, with its own templates, styles, page templates and builder elements (`app/builder/elements/marathon_parts.py`). Public addresses are `/marathons`, `/calendar`, `/fellowships` and `/account`.
+- Marathon website (`app/marathons/`, `app/routes/marathon_admin.py`, `marathon_settings.py`): a second public website beside the fellowship one, with its own templates, styles, page templates and builder elements (`app/builder/elements/marathon_parts.py`). Public addresses are `/marathons`, `/fellowships` and `/account`.
 - Tables for fellowship types, fellowship accounts, marathons and their meetings (`app/models/marathons.py`). Accounts are separate from `User` and have their own session, sign-in limits and one-use password links.
 - `SiteSetting.site_kind` holds which website is on, and `app/site_kind.py` switches it. `Page.site_kind` keeps the pages of the two apart; existing pages belong to the fellowship website.
 - Themes for the Marathon website (`app/marathons/themes.py`, `static/marathons/css/themes/`, templates `heroes/` and `cards/`): Daybreak, Transit, Playbill, Evergreen, Night Shift, Patchwork, Noticeboard, Lava Lamp, Accordion and Lights On. `marathon_settings_json` stores only what differs from the theme, and the changes to each theme under `looks`.

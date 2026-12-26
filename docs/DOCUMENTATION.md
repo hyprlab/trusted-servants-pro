@@ -176,10 +176,9 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 
 | Address | What it shows |
 | --- | --- |
-| `/marathons` | Every upcoming marathon, with search and filters |
+| `/marathons` | Every upcoming marathon as cards, a list or a calendar by day, week or month, with search and filters |
 | `/marathons/<name>` | One marathon and its schedule |
 | `/marathons/<name>.ics` | The same as a calendar file |
-| `/calendar` | The calendar, by day, week or month |
 | `/fellowships`, `/fellowships/<name>` | All fellowships, and one with its marathons |
 | `/account` | A fellowship's own marathons |
 

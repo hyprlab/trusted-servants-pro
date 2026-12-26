@@ -47,7 +47,7 @@
 
 <label>{% call hrow('Link') %}Leave blank when the item only opens a mega menu.{% endcall %}
   <input type="text" name="url" maxlength="500"
-         value="{{ (_it.url if _it else '') or '' }}" placeholder="{{ '/calendar' if site.is_marathon else '/meetings' }} or https://…">
+         value="{{ (_it.url if _it else '') or '' }}" placeholder="{{ '/marathons' if site.is_marathon else '/meetings' }} or https://…">
 </label>
 
 <div class="nav-item-switches">
