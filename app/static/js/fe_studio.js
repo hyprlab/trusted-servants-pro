@@ -97,7 +97,7 @@
     document.addEventListener('submit', function () { submitting = true; }, true);
     window.addEventListener('beforeunload', function (e) {
       var bar = document.getElementById('fe-save-bar');
-      if (!submitting && bar && !bar.hidden && !bar.classList.contains('is-leaving')) {
+      if (!submitting && !window.tspLeaving && bar && !bar.hidden && !bar.classList.contains('is-leaving')) {
         e.preventDefault();
         e.returnValue = '';
       }

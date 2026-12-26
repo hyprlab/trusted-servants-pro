@@ -62,6 +62,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 - Thumbnails are written under a passing name and moved into place (`_save_thumb` in `app/thumbnails.py`). A second request could be sent a half-written file, which browsers then kept for a month.
 - The website admin's save bar (`static/js/admin/save-bar.js`, out of `fe-admin.js`) comes back for an edit made after a save whose reload was called off; it stayed faded out with its button disabled. An edit made while a save runs keeps the page from reloading over it, and the browser no longer puts unsaved text back into the fields on Back.
+- The "Update available" banner (now `static/js/admin/update-banner.js`, out of `dashboard.js`) asks about unsaved edits in a dialog of its own before it reloads. The `beforeunload` guard in `fe_studio.js` called the reload off, and the button looked dead. The dashboard's polls no longer stop when a page is about to unload but stays.
 - `.lst-bulkbar` is a flex row again: its `display` was missing.
 - Global styles' tablet and phone values apply again (`resolve` in `app/builder/styles.py`). Its defaults, and styles saved from them, used Hyprweb's breakpoint ids, which wrote no media query. Where nothing else is set, section padding goes from 96px to 72px on tablets and 56px on phones, and on phones the sides from 32px to 20px, the gap between columns from 32px to 24px, and Icon Box and Image Box titles from 28px to 23px. The `hw-h1` to `hw-h4` and `hw-text-lead` sizes follow too.
 

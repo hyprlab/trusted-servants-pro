@@ -673,7 +673,6 @@ sh = 1000
 "app/static/js/admin/controls.js:settingsSubpages" = "predates the checks; split by concern when next changed"
 "app/static/js/admin/dashboard.js:(anonymous)" = "predates the checks; split by concern when next changed"
 "app/static/js/admin/dashboard.js:(arrow)" = "predates the checks; split by concern when next changed"
-"app/static/js/admin/dashboard.js:check" = "predates the checks; split by concern when next changed"
 "app/static/js/admin/dashboard.js:initDashboardMasonry" = "predates the checks; split by concern when next changed"
 "app/static/js/admin/dashboard.js:initDashboardReorder" = "predates the checks; split by concern when next changed"
 "app/static/js/admin/dashboard.js:initServerMetrics" = "predates the checks; split by concern when next changed"
