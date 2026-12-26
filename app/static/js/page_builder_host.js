@@ -275,6 +275,11 @@
   // ── The builder's side ───────────────────────────────────────────
   window.tspBuilderHost = {
     get kind() { return kind; },
+    get unsaved() { return status().dirty; },
+    // The next load of this screen opens the builder again, if it is open now.
+    reopenNext: function () {
+      if (isOpen) { try { sessionStorage.setItem(REOPEN_KEY, location.pathname); } catch (_) {} }
+    },
     getContent: function () { return hidden.value; },
     setContent: function (json) {
       if (hidden.value === json) return;
@@ -337,9 +342,7 @@
     var panel = b.getAttribute('data-pb-open');
     open(panel ? { panel: panel } : null);
   });
-  if (form) form.addEventListener('submit', function () {
-    if (isOpen) { try { sessionStorage.setItem(REOPEN_KEY, location.pathname); } catch (_) {} }
-  });
+  if (form) form.addEventListener('submit', window.tspBuilderHost.reopenNext);
   var reopen = false;
   try {
     reopen = sessionStorage.getItem(REOPEN_KEY) === location.pathname;

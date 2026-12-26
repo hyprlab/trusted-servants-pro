@@ -6,37 +6,46 @@
 "use strict";
 {
   const CHECK_MS = 60 * 1000, FIRST_CHECK_MS = 10 * 1000, ASK_AGAIN_MS = 10 * 60 * 1000;
-  const RELOAD_WAIT_MS = 8000; // still here after this: the button works again
+  const PARAM = "reloaded"; // makes the reload link's address a new one
   const meta = document.querySelector('meta[name="app-version"]');
   const served = { version: meta?.content.trim(), build: meta?.dataset.buildId?.trim() };
   let shown = false;
 
-  /** A save bar on the page or in a dialog says there are unsaved edits. */
-  const unsaved = () => [...document.querySelectorAll(".fe-save-bar")].some(bar =>
-    !bar.classList.contains("is-leaving") && bar.checkVisibility({ visibilityProperty: true }));
+  /** A save bar on the page or in a dialog, or the page builder, says there
+      are unsaved edits. */
+  const unsaved = () => Boolean(window.tspBuilderHost?.unsaved) ||
+    [...document.querySelectorAll(".fe-save-bar")].some(bar =>
+      !bar.classList.contains("is-leaving") && bar.checkVisibility({ visibilityProperty: true }));
 
-  /** Reload, over unsaved edits only after asking. The question is ours: the
-      browser's own can be missed or switched off, and the button then does
-      nothing. `tspLeaving` tells the page's guard (fe_studio.js) it was asked. */
-  async function reload(banner, button) {
-    if (unsaved()) {
-      banner.hidden = true; // it would lie over the question
-      const yes = await window.tspConfirm({
-        title: "Reload without saving?", tone: "neutral", confirmLabel: "Reload",
-        message: "This page has unsaved changes. Reloading drops them.",
-      });
-      banner.hidden = false;
-      if (!yes) return;
+  /** This page's address, with a mark so the browser loads it anew even
+      when it ends in a #tab. */
+  function freshAddress() {
+    const url = new URL(location.href);
+    url.searchParams.set(PARAM, Date.now().toString(36));
+    return url.href;
+  }
+  function tidyAddress() {
+    const url = new URL(location.href);
+    if (!url.searchParams.has(PARAM)) return;
+    url.searchParams.delete(PARAM);
+    history.replaceState(history.state, "", url);
+  }
+
+  /** Reload now is a link the browser follows by itself: location.reload()
+      was seen to do nothing. Over unsaved edits the first click asks, in the
+      banner, where nothing can cover the question. */
+  function onReload(e, banner) {
+    if (unsaved() && !banner.dataset.asked) {
+      e.preventDefault();
+      banner.dataset.asked = "1";
+      banner.querySelector(".version-update-banner-title").textContent = "Unsaved changes will be lost";
+      banner.querySelector("[data-version-dismiss]").textContent = "Cancel";
+      e.currentTarget.textContent = "Reload anyway";
+      return;
     }
-    button.disabled = true;
-    button.textContent = "Reloading…";
-    window.tspLeaving = true;
-    location.reload();
-    setTimeout(() => {
-      window.tspLeaving = false;
-      button.disabled = false;
-      button.textContent = "Reload now";
-    }, RELOAD_WAIT_MS);
+    e.currentTarget.href = freshAddress();
+    window.tspBuilderHost?.reopenNext();
+    window.tspLeaving = true; // the page's own guard (fe_studio.js) needn't ask again
   }
   function show(version) {
     shown = true;
@@ -48,14 +57,17 @@
       <div class="version-update-banner-title">Update available <span class="version-update-banner-ver"></span></div>
       <div class="version-update-banner-actions">
         <button type="button" class="btn btn-sm" data-version-dismiss>Later</button>
-        <button type="button" class="btn btn-sm btn-primary" data-version-reload>Reload now</button>
+        <a class="btn btn-sm btn-primary" data-version-reload>Reload now</a>
       </div>`;
     banner.querySelector(".version-update-banner-ver").textContent = `v${version}`;
+    const link = banner.querySelector("[data-version-reload]");
+    link.href = freshAddress();
+    link.addEventListener("click", e => onReload(e, banner));
     banner.querySelector("[data-version-dismiss]").addEventListener("click", () => {
       banner.remove();
+      if (banner.dataset.asked) { show(version); return; }
       setTimeout(() => { shown = false; check(); }, ASK_AGAIN_MS);
     });
-    banner.querySelector("[data-version-reload]").addEventListener("click", e => reload(banner, e.currentTarget));
     document.body.append(banner);
   }
   /** Another version, or the same one with other code. */
@@ -71,6 +83,7 @@
     } catch { /* offline: the next check tries again */ }
   }
 
+  tidyAddress();
   if (served.version) {
     setTimeout(check, FIRST_CHECK_MS);
     setInterval(check, CHECK_MS);
