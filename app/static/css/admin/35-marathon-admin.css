@@ -15,6 +15,10 @@
 .mxa-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-md); }
 .mxa-password { display: grid; gap: var(--gap-lg); margin: 0; padding: 0; border: 0; }
 .mxa-password[hidden] { display: none; }
+.mxa-signup > .ds-seg-btns { align-self: start; width: fit-content; }
+#signup-modal textarea { font-family: inherit; }
+.mxa-signup > p { margin: 0; }
+.mxa-signup:not(:has([value="open"]:checked)) > [data-for="open"], .mxa-signup:not(:has([value="approval"]:checked)) > [data-for="approval"], .mxa-signup:not(:has([value="closed"]:checked)) > [data-for="closed"] { display: none; }
 .mxa-grip { width: 34px; }
 .mxa-grip .drag-handle { display: block; line-height: 1; }
 .mxa-pic { max-width: 220px; max-height: 90px; padding: 8px; border-radius: var(--r-md); background: var(--brand); object-fit: contain; }

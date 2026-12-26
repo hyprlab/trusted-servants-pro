@@ -17,10 +17,6 @@
     <label class="st-field"><span>Text</span><textarea name="footer_text" rows="2" maxlength="400">{{ mx.footer_text }}</textarea></label>
     <label class="st-field"><span>Contact email for visitors</span><input type="email" name="contact_email" value="{{ mx.contact_email }}" maxlength="254"></label>
     <p class="mxa-sub">More links</p>{{ links('footer', mx.footer_links) }}</section>
-  <section class="card mxa-fields" id="sign-up" data-no-collapse><div class="card-head"><h2>Sign-up</h2></div>
-    <label class="check"><input type="checkbox" name="signup_open" value="1"{% if mx.signup_open %} checked{% endif %}><span>Groups can ask for an account on the website</span></label>
-    <label class="st-field"><span>Text over the sign-up form</span><textarea name="signup_intro" rows="2" maxlength="600">{{ mx.signup_intro }}</textarea></label>
-    <label class="st-field"><span>Email new requests to</span><input type="email" name="notify" value="{{ mx.notify }}" maxlength="254" placeholder="{{ site.access_request_to or '' }}"></label></section>
   <section class="card" data-no-collapse><div class="card-head"><h2>Time zone {% call chip('Time zone') %}Online marathons are shown in each visitor's own time zone. This one is used when their browser doesn't say, and in TS Pro admin.{% endcall %}</h2></div>
     <label class="st-field"><span>Usual time zone</span><select name="timezone"><option value="">The one in Settings</option>{% for v, t in zones + more_zones %}<option value="{{ v }}"{% if v == mx.timezone %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label></section>
   <div class="form-actions"><button class="btn btn-primary">Save</button></div></form>

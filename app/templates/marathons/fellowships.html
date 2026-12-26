@@ -36,6 +36,6 @@
     {% endfor %}
   </div>{{ grow(more, f.query()) }}
   {% elif f.q or f.types %}{{ empty('No group matches', 'Try fewer words, or another fellowship.', action, 'Show every group') }}
-  {% else %}{{ empty('No groups yet', 'Groups appear here once their accounts are approved.') }}{% endif %}
+  {% else %}{{ empty('No groups yet', 'Groups appear here once they have an account.') }}{% endif %}
 </div>
 {% endblock %}

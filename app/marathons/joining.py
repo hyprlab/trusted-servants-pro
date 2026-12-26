@@ -2,9 +2,12 @@
 """Signing up for a fellowship account. The form is an element of the page
 builder (``mx_join``), so it is sent to the page that holds it; without such a
 page it has one of its own at /account/join. It asks for no password: the
-group chooses one through a link it gets once an admin approves it."""
+group chooses one through a link in its email, which also shows that the
+address is its own. The link goes out at once, or when an admin approves the
+account (``signup_mode`` in settings.py)."""
 
 from flask import abort, g, make_response, redirect, request, url_for
+from sqlalchemy.exc import IntegrityError
 
 from ..models import MarathonAccount, SiteSetting, db
 from . import accounts, links, mail, places, queries, settings, times
@@ -39,11 +42,11 @@ def _again(form, problems, status):
     g.mx_join = (form, problems, status)
 
 
-def _problems(site, form, email):
+def _problems(site, form, email, check):
     values, problems = profile_values(form)
     if not accounts.valid_email(email):
         problems["email"] = "That email address doesn't look right."
-    if site.turnstile_enabled and not problems:
+    if check and not problems:
         from ..auth import _verify_turnstile
 
         ok, _err = _verify_turnstile(site, form.get("cf-turnstile-response", ""), request.remote_addr)
@@ -52,10 +55,61 @@ def _problems(site, form, email):
     return values, problems
 
 
+def _ask(site, email, values, is_open):
+    """Make the account, or bring one nobody confirmed up to date, and send
+    the email that takes it further."""
+    accounts.drop_unconfirmed()
+    account = accounts.by_email(email)
+    if account is not None and account.status != "unconfirmed":
+        if is_open and account.is_approved:
+            mail.has_account(site, account)
+        return
+    if account is None:
+        account = MarathonAccount(email=email)
+        db.session.add(account)
+    for name, value in values.items():
+        setattr(account, name, value)
+    account.slug = accounts.unique_slug(MarathonAccount, account.group_name, own_id=account.id)
+    account.status = "unconfirmed" if is_open else "pending"
+    try:
+        db.session.commit()
+    except IntegrityError:  # the same form, sent twice at once
+        db.session.rollback()
+        return
+    if is_open and (accounts.has_new_link(account) or send_link(site, account)):
+        return
+    account.status = "pending"  # no email went out, so an admin takes over
+    db.session.commit()
+    mail.new_account(site, account)
+
+
+def send_link(site, account):
+    """The link that confirms an address and chooses the first password."""
+    return mail.confirm(site, account, accounts.new_reset_token(account, hours=accounts.INVITE_HOURS))
+
+
+def confirm(account):
+    """The link was followed, so the address is the group's. It can post now,
+    unless accounts have come to need approval since."""
+    if account.status != "unconfirmed":
+        return
+    site = SiteSetting.query.first()
+    s = settings.get(site)
+    is_open = s["signup_mode"] == "open"
+    account.status = "approved" if is_open else "pending"
+    account.reviewed_at = times.utcnow() if is_open else None
+    db.session.commit()
+    if not is_open:
+        mail.new_account(site, account)
+    elif s["signup_tell"]:
+        mail.joined(site, account)
+
+
 def _take(site):
     """Take a sent form. A redirect once it is in; None when the form is to
     be shown again."""
-    if not settings.get(site)["signup_open"]:
+    s = settings.get(site)
+    if not s["signup_open"]:
         return None
     form, email, ip = request.form, accounts.clean_email(request.form.get("email")), request.remote_addr or ""
     done = redirect(url_for("marathons.join_done"))
@@ -63,17 +117,15 @@ def _take(site):
         return done  # a bot filled the hidden field
     if accounts.limited("mx_join", ip):
         return _again(form, {"check": "Too many accounts were asked for from here. Try again later."}, 429)
-    values, problems = _problems(site, form, email)
+    values, problems = _problems(site, form, email, bool(s["check_key"]))
     if problems:
         return _again(form, problems, 400)
     accounts.count_try(mx_join=ip)
-    # The same answer whether or not the address has an account already.
-    if accounts.by_email(email) is None:
-        account = MarathonAccount(email=email, status="pending", **values)
-        account.slug = accounts.unique_slug(MarathonAccount, account.group_name)
-        db.session.add(account)
-        db.session.commit()
-        mail.new_account(site, account)
+    # The same answer whether or not the address has an account already, or
+    # has had too many of these emails.
+    if not accounts.limited("mx_join", email):
+        accounts.count_try(mx_join=email)
+        _ask(site, email, values, s["signup_mode"] == "open")
     return done
 
 

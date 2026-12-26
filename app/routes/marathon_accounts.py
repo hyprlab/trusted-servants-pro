@@ -25,10 +25,12 @@ from .marathon_admin import render
 
 ACCOUNT_TABS = [
     ("pending", "Waiting"),
+    ("unconfirmed", "Not confirmed"),
     ("approved", "Approved"),
     ("suspended", "On hold"),
     ("declined", "Declined"),
 ]
+ANSWERS = ("pending", "approved", "suspended", "declined")  # what an admin can set
 
 
 def pending_accounts():
@@ -71,7 +73,8 @@ def marathon_accounts():
         counts=counts,
         show=show,
         q=text,
-        tab_items=ACCOUNT_TABS,
+        tab_items=[t for t in ACCOUNT_TABS if t[0] != "unconfirmed" or t[0] == show or counts.get(t[0])],
+        signup_texts=marathon_settings.SIGNUPS,
         **_dialogs(),
     )
 
@@ -118,7 +121,7 @@ def _tell(account, first_answer):
 @admin_required
 def marathon_account_status(account_id):
     account, status = db.get_or_404(MarathonAccount, account_id), request.form.get("status")
-    if status not in dict(ACCOUNT_TABS):
+    if status not in ANSWERS:
         return _to_account(account)
     first_answer = account.status == "pending"
     account.status, account.reviewed_at = status, times.utcnow()

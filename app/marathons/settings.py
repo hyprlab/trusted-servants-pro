@@ -24,13 +24,24 @@ DEFAULTS = {
     "footer_text": "Listings are posted by the fellowships that host them.",
     "footer_links": [],
     "contact_email": "",
-    "signup_open": True,
-    "signup_intro": "Tell us who you are. Once your account is approved, you can post and update your "
-    "marathons whenever you like.",
+    "signup": "open",
+    "signup_check": True,
+    "signup_tell": True,
+    "signup_intro": "",
     "notify": "",
     "timezone": "",
 }
 MODES = ("system", "light", "dark")
+# Who gets an account, and the text over the sign-up form when it has none of
+# its own: anyone who confirms an email address, those an admin approves, or
+# nobody.
+SIGNUPS = {
+    "open": "Tell us who you are. We'll email you a link to choose a password, and then you can post and "
+    "update your marathons whenever you like.",
+    "approval": "Tell us who you are. Once your account is approved, you can post and update your marathons "
+    "whenever you like.",
+    "closed": "",
+}
 HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
@@ -38,12 +49,30 @@ def _theme_look(theme):
     return {k: getattr(theme, k) for k in themes.LOOK}
 
 
+def _signup(site, s):
+    """What the sign-up settings come to. Open sign-up needs email to confirm
+    an address with, so without it new accounts wait for an admin; the check
+    needs the Turnstile keys under Settings > Security."""
+    mode = s["signup"] if s["signup"] in SIGNUPS else "approval"
+    if mode == "open" and not (site and site.mail_ready()):
+        mode = "approval"
+    keys = bool(site and site.turnstile_site_key and site.turnstile_secret_key_enc)
+    return {
+        "signup_mode": mode,
+        "signup_open": mode != "closed",
+        "signup_text": s["signup_intro"] or SIGNUPS[mode],
+        "check_key": site.turnstile_site_key if keys and s["signup_check"] else "",
+    }
+
+
 def get(site):
-    """The settings, over the theme's look, over the defaults."""
+    """The settings, over the theme's look, over the defaults, and what the
+    sign-up ones come to on this site."""
     stored = load_settings(site.marathon_settings_json if site else None)
     theme = themes.find(stored.get("theme"))
     values = {**DEFAULTS, **_theme_look(theme)}
-    return {**{k: stored.get(k, v) for k, v in values.items()}, "theme": theme.key}
+    s = {**{k: stored.get(k, v) for k, v in values.items()}, "theme": theme.key}
+    return {**s, **_signup(site, s)}
 
 
 def save(site, values):

@@ -7,7 +7,7 @@
     {% else %}<p class="ac-lead">The account of {{ mx_account.group_name }} can post once it's approved.</p>
     <div class="ac-join-end"><a class="mx-btn mx-btn--brand mx-btn--big" href="{{ url_for('marathons.account_home') }}">See where it stands</a></div>{% endif %}</div>
   {% elif mx.signup_open %}
-  {{ section_head({'heading': v.heading, 'text': v.text or mx.signup_intro}, part_id) }}
+  {{ section_head({'heading': v.heading, 'text': v.text or mx.signup_text}, part_id) }}
   {% set part = 'h3' %}{% include "marathons/account/_join_form.html" %}
   {% else %}
   <div class="ac-panel"><h2>New accounts are closed</h2><p class="ac-lead">We aren't taking new accounts right now.{% if mx.contact_email %} Questions? Write to <a href="mailto:{{ mx.contact_email }}">{{ mx.contact_email }}</a>.{% endif %}</p>

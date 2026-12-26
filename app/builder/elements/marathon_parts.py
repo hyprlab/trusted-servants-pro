@@ -533,7 +533,7 @@ ELEMENTS = [
                     "title": "Create an account",
                     "text": "<p>Tell us your group's name and how to reach you.</p>",
                 },
-                {"title": "Get approved", "text": "<p>We check each account once, usually within a day.</p>"},
+                {"title": "Choose a password", "text": "<p>We email you a link to choose one.</p>"},
                 {
                     "title": "Post your marathon",
                     "text": "<p>Add the schedule, the Zoom link and your artwork.</p>",
@@ -575,8 +575,8 @@ ELEMENTS = [
         "user-plus",
         _heading(),
         {"heading": "Create an account", "text": ""},
-        "Groups ask for an account here, and every link to sign up leads to the page that holds it. Without "
-        "a text of its own it shows the one under Menu and footer.",
+        "Groups create their account here, and every link to sign up leads to the page that holds it. Who can "
+        "sign up, and the text it shows without one of its own, are under Accounts.",
     ),
 ]
 DEFAULTS = {el["type"]: el["defaults"]["content"][GROUP] for el in ELEMENTS}

@@ -46,8 +46,8 @@ _POST_STEPS = [
         "text": "<p>One account per group. Tell us who you are and how to reach you.</p>",
     },
     {
-        "title": "Get approved once",
-        "text": "<p>We look at each new account, then send you a link to choose a password.</p>",
+        "title": "Choose a password",
+        "text": "<p>We email you a link to choose one.</p>",
     },
     {
         "title": "Post and update",
@@ -57,7 +57,7 @@ _POST_STEPS = [
 _POST_FAQ = [
     {
         "title": "Do my changes need approval?",
-        "text": "<p>No. Once your account is approved, what you save on a published marathon shows right away.</p>",
+        "text": "<p>No. What you save on a published marathon shows right away.</p>",
     },
     {
         "title": "Do I have to type in every meeting?",

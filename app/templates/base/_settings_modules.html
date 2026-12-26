@@ -165,7 +165,7 @@
              so turning one on always turns the other off. #}
           {% for kind, name, about in [
             ('fellowship', 'Fellowship website', 'The public website of one fellowship: its meetings, events, stories, library and pages.'),
-            ('marathon', 'Marathon website', 'A public website that lists marathon meetings from many fellowships, with search, a calendar and a page for each marathon. Fellowships sign up, you approve them, and they post their own marathons without using TS Pro admin.'),
+            ('marathon', 'Marathon website', 'A public website that lists marathon meetings from many fellowships, with search, a calendar and a page for each marathon. Fellowships sign up and post their own marathons without using TS Pro admin. You decide whether new accounts need your approval.'),
           ] %}
           {% set _on = site and site.frontend_module_enabled and site.site_kind == kind %}
           <li class="special-page-row">

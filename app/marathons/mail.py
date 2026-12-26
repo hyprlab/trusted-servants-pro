@@ -28,8 +28,7 @@ def _send(site, to, subject, intro, *, link="", label="", note="", rows=None):
     return bool(ok)
 
 
-def new_account(site, account):
-    """Tells the admin there is an account to approve."""
+def _tell_admin(site, account, subject, intro, label):
     to = settings.get(site)["notify"] or site.access_request_to or ""
     rows = [
         {"label": "Fellowship", "value": account.group_name},
@@ -43,11 +42,54 @@ def new_account(site, account):
     return _send(
         site,
         to,
-        "New fellowship account to approve",
-        f"{account.group_name} asked for an account to post marathons.",
+        subject,
+        intro,
         link=_public_url_for("main.marathon_account_view", account_id=account.id),
-        label="Review the account",
+        label=label,
         rows=[r for r in rows if r["value"]],
+    )
+
+
+def new_account(site, account):
+    """Tells the admin there is an account to approve."""
+    said = f"{account.group_name} asked for an account to post marathons."
+    return _tell_admin(site, account, "New fellowship account to approve", said, "Review the account")
+
+
+def joined(site, account):
+    """Tells the admin that a group made itself an account."""
+    said = (
+        f"{account.group_name} confirmed its email address and can post marathons. There is nothing to approve. "
+        "If it doesn't belong here, put the account on hold: that hides its marathons too."
+    )
+    return _tell_admin(site, account, "New fellowship account", said, "See the account")
+
+
+def confirm(site, account, token):
+    """The link that opens a new account, for the group that signed up."""
+    return _send(
+        site,
+        account.reach,
+        "Confirm your email address",
+        f"One more step for {account.group_name}: choose a password. That confirms this address is yours, and "
+        "then you can post your marathons.",
+        link=_public_url_for("marathons.reset_password", token=token),
+        label="Choose a password",
+        note="The link works once, for seven days. If you didn't sign up, ignore this email and nothing happens.",
+    )
+
+
+def has_account(site, account):
+    """For someone who signed up with an address that has an account."""
+    return _send(
+        site,
+        account.reach,
+        "You already have an account",
+        f"Someone signed up with this address, but {account.group_name} already has an account here. Sign in to "
+        "post your marathons. If you don't know the password, choose Forgot your password.",
+        link=_public_url_for("marathons.sign_in"),
+        label="Sign in",
+        note="If it wasn't you, ignore this email. Your account is unchanged.",
     )
 
 

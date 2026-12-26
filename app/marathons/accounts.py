@@ -21,6 +21,8 @@ SESSION_KEY = "mx_account"
 MIN_PASSWORD = 10
 RESET_HOURS = 2
 INVITE_HOURS = 24 * 7  # the link a new account chooses its first password with
+JUST_SENT = timedelta(minutes=2)  # a form sent twice doesn't make a second link
+UNCONFIRMED_DAYS = 14  # how long past its link an unconfirmed account is kept
 # How many tries each address gets, by what is being tried (LoginFailure.kind).
 WINDOW = timedelta(minutes=15)
 LIMITS = {"mx_user": 8, "mx_code": 8, "mx_ip": 20, "mx_reset": 5, "mx_join": 5}
@@ -161,6 +163,21 @@ def new_reset_token(account, hours=RESET_HOURS):
     account.reset_expires_at = times.utcnow() + timedelta(hours=hours)
     db.session.commit()
     return token
+
+
+def has_new_link(account):
+    """Whether its first link went out a moment ago."""
+    left = account.reset_expires_at and account.reset_expires_at - times.utcnow()
+    return bool(left) and left > timedelta(hours=INVITE_HOURS) - JUST_SENT
+
+
+def drop_unconfirmed():
+    """Forget the accounts whose email address nobody confirmed."""
+    MarathonAccount.query.filter(
+        MarathonAccount.status == "unconfirmed",
+        MarathonAccount.reset_expires_at < times.utcnow() - timedelta(days=UNCONFIRMED_DAYS),
+    ).delete(synchronize_session=False)
+    db.session.commit()
 
 
 def by_reset_token(token):

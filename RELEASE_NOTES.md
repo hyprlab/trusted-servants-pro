@@ -18,7 +18,8 @@ New features:
 - online and in-person checkboxes on the marathon sign-up form, with city, postal code and country for groups that meet in person, and a home area for those that don't
 - marathon meetings by the hour: pick one in the filters, or click it on the Night Shift clock
 - a page with its own short address for each marathon, with the full schedule
-- fellowship accounts: sign up, get approved once, then post and update marathons without an admin
+- fellowship accounts: sign up, confirm the email address, then post and update marathons without an admin
+- sign-up settings for fellowship accounts: open to everyone, with approval or off, with a Cloudflare Turnstile check of its own
 - password reset, unlock, editing and bulk delete of fellowship accounts by an admin, as for TS Pro users
 - two-factor sign-in for fellowship accounts, turned on by the group or required by an admin
 - a marathon schedule with every time slot laid out from the start to the end, ready to fill in

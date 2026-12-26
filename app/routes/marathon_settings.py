@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The Marathon website's Design & branding and Menu & footer screens."""
+"""The Marathon website's Design & branding and Menu & footer screens, and
+who may sign up for an account (a dialog on the Accounts screen)."""
 
 from flask import flash, g, redirect, render_template, request, url_for
 
@@ -12,7 +13,8 @@ from ..models import Page, db
 from .core import _get_site_setting, admin_required, bp
 
 TEXT = {"name": 120, "tagline": 300}
-FOOTER_TEXT = {"footer_text": 400, "contact_email": 254, "notify": 254, "signup_intro": 600}
+FOOTER_TEXT = {"footer_text": 400, "contact_email": 254}
+SIGNUP_TEXT = {"notify": 254, "signup_intro": 600}
 
 
 @bp.route("/marathons/design")
@@ -123,9 +125,22 @@ def marathon_menu_save():
     s, form = _get_site_setting(), request.form
     values = {k: form.get(k, "").replace("\r\n", "\n").strip()[:size] for k, size in FOOTER_TEXT.items()}
     values["menu"], values["footer_links"] = _links(form, "menu"), _links(form, "footer")
-    values["signup_open"] = form.get("signup_open") == "1"
     values["timezone"] = form.get("timezone") if is_zone(form.get("timezone", "")) else ""
     marathon_settings.save(s, values)
     db.session.commit()
     flash("Menu and footer saved", "success")
     return redirect(url_for("main.marathon_menu"))
+
+
+@bp.route("/marathons/sign-up/save", methods=["POST"])
+@admin_required
+def marathon_signup_save():
+    s, form = _get_site_setting(), request.form
+    values = {k: form.get(k, "").replace("\r\n", "\n").strip()[:size] for k, size in SIGNUP_TEXT.items()}
+    if form.get("signup") in marathon_settings.SIGNUPS:
+        values["signup"] = form["signup"]
+    values.update({k: form.get(k) == "1" for k in ("signup_check", "signup_tell")})
+    marathon_settings.save(s, values)
+    db.session.commit()
+    flash("Sign-up settings saved", "success")
+    return redirect(url_for("main.marathon_accounts"))

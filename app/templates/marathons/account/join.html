@@ -2,5 +2,5 @@
 {% extends "marathons/account/base.html" %}
 {% from "marathons/_macros.html" import page_top with context %}
 {% block page_title %}Create an account{% endblock %}
-{% block top %}{{ page_top('Create an account for your group', mx.signup_intro) }}{% endblock %}
+{% block top %}{{ page_top('Create an account for your group', mx.signup_text) }}{% endblock %}
 {% block page %}{% set part = 'h2' %}{% include "marathons/account/_join_form.html" %}{% endblock %}

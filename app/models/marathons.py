@@ -12,7 +12,9 @@ from datetime import datetime
 from .base import db
 from .second_factor import SecondFactor
 
-ACCOUNT_STATUSES = ("pending", "approved", "declined", "suspended")
+# "unconfirmed" has yet to follow the link in its email, "pending" waits for an
+# admin's answer.
+ACCOUNT_STATUSES = ("unconfirmed", "pending", "approved", "declined", "suspended")
 MARATHON_FORMATS = ("online", "in_person", "hybrid")
 MARATHON_STATUSES = ("draft", "published", "canceled")
 
