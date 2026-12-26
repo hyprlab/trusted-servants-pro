@@ -1,1 +1,3 @@
-<div class="ac-save"><span class="ac-dirty" data-dirty role="status"></span>{% if marathon.status == 'draft' and next_tab %}<button class="{{ desk.look.quiet }}">Save</button><button class="{{ desk.look.big }}" name="after" value="{{ next_tab }}">Save and continue{{ icon('arrow-right') }}</button>{% else %}<button class="{{ desk.look.big }}">Save</button>{% endif %}</div>
+{#- ``save_form``: the id of the form it saves, where the bar isn't in it. -#}
+{% set of = ' form="' ~ save_form ~ '"' if save_form else '' %}
+<div class="ac-save"><span class="ac-dirty" data-dirty="{{ save_form }}" role="status"></span>{% if marathon.status == 'draft' and next_tab %}<button class="{{ desk.look.quiet }}"{{ of|safe }}>Save</button><button class="{{ desk.look.big }}"{{ of|safe }} name="after" value="{{ next_tab }}">Save and continue{{ icon('arrow-right') }}</button>{% else %}<button class="{{ desk.look.big }}"{{ of|safe }}>Save</button>{% endif %}</div>

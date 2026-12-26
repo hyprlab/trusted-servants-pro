@@ -15,7 +15,7 @@ let dirty = false;
 all("form[data-guard]").forEach(form => {
   form.addEventListener("input", () => {
     dirty = true;
-    const says = $("[data-dirty]", form);
+    const says = $("[data-dirty]", form) ?? $(`[data-dirty="${form.id}"]`);
     if (says) says.textContent = "Not saved yet";
   });
   form.addEventListener("submit", () => { dirty = false; });
