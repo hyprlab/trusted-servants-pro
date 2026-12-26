@@ -29,6 +29,7 @@ html[data-theme="dark"] {
 @media (min-width: 1081px) {
   .mx-header-in { display: grid; grid-template-columns: 1fr auto 1fr; gap: 22px; }
   .mx-header .mx-nav { order: -1; margin-left: -13px; }
+  .mx-header .mx-header-side { margin-left: auto; }
   .mx-header .mx-logo { transform-origin: center; }
 }
 .mx-logo { font: 500 1.4rem/1.1 var(--mx-head-font); }
