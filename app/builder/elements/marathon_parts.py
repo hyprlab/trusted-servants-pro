@@ -658,7 +658,7 @@ ELEMENTS = [
         "megaphone",
         [*_heading(), *_buttons()],
         {
-            "heading": "Is your group hosting one?",
+            "heading": "Hosting a marathon?",
             "text": "Post it here so people can find it. It takes a few minutes, and you can change it any time.",
             "button": "Post a marathon",
             "url": "/account/join",
