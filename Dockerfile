@@ -12,7 +12,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
-COPY run.py .
+COPY run.py gunicorn.conf.py ./
 # Read by app/release_notes.py for the dashboard's What's new widget.
 COPY RELEASE_NOTES.md ./
 
@@ -25,4 +25,5 @@ RUN mkdir -p /data/uploads
 
 EXPOSE 8000
 
-CMD ["gunicorn", "-b", "0.0.0.0:8000", "-w", "2", "--timeout", "120", "--access-logfile", "-", "run:app"]
+# Its settings are in gunicorn.conf.py.
+CMD ["gunicorn", "run:app"]

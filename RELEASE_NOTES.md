@@ -58,6 +58,10 @@ Changes:
 - a staging sync updates pages in place, so they keep their history
 - a staging sync moves only the website that is on, and leaves the other one alone
 - the link preview on the branding screen no longer has a thick gray edge
+- the database reads and saves at the same time, so busy sites answer faster
+- marathon pages many visitors ask for at once are sent from memory, and still change the moment something is saved
+- TS Pro starts as many workers as the server has room for; `TSP_WORKERS` sets the number by hand
+- visits older than a year, or beyond the newest 500,000, are kept as daily totals
 
 Fixes:
 

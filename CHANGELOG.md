@@ -65,6 +65,12 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - The website export, import and staging sync moved from `app/routes/frontend_export.py` and `frontend_import.py` to the package `app/bundle/` (format 6). Bundles of older versions still import, and older versions can still sync the Fellowship website with this one.
 - An import updates pages with the same address in place, updates fonts and icons by their file, and keeps those the other website uses. A Fellowship bundle leaves `frontend_enabled` and `frontend_module_enabled` alone while the Marathon website is on.
 - `.br-card`, the link preview on the branding screens, has the same thin border on every side.
+- SQLite runs with a write-ahead log and `synchronous=NORMAL` (`app/setup/database.py`), except where the data folder is on a network or shared file system. A save waits up to 15 seconds for the one before it.
+- Workers do their start-up work on the database one after the other (`one_at_a_time`).
+- Finished pages of the Marathon website are kept for up to 30 seconds in each worker (`app/page_cache.py`), for visitors who aren't signed in. A kept page ends at the next full minute and at any save of something a page shows.
+- `gunicorn.conf.py` holds the server's settings. It starts two workers for each processor, one for each 400 MB of memory at most, from 2 to 8, or what `TSP_WORKERS` says. It was always 2.
+- Visits past 366 days or 500,000 rows become daily totals in the new table `visitor_day` (`app/visitor_history.py`), once a day by the backup scheduler's thread. `summary` and `daily_series` count both.
+- An open marathon page asks for what changed within 30 seconds of a meeting's start, not 4, and this and the next part of a long list no longer count as visits.
 
 ### Fixed
 

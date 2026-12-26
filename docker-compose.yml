@@ -24,6 +24,8 @@ services:
       # unset in production: it drops SESSION_COOKIE_SECURE and enables
       # the admin/admin seed fallback.
       - TSP_DEBUG=${TSP_DEBUG:-0}
+      # How many requests to work on at once; empty fits the server.
+      - TSP_WORKERS=${TSP_WORKERS:-}
       - TSP_HOST_PROC=/host/proc
       - TSP_HOST_ETC=/host/etc
     restart: unless-stopped

@@ -36,6 +36,7 @@ Other environment variables (all with sensible defaults):
 | `TSP_SESSION_DAYS` | `180` | Login session + remember-me cookie lifetime in days. Lower it (e.g. `7`) for a tighter idle-timeout posture. |
 | `TSP_TRUSTED_PROXIES` | `1` | Number of trusted reverse-proxy hops for `X-Forwarded-For`. Set to `0` for a direct-bind deploy with no proxy in front (so spoofable headers are never trusted). |
 | `TSP_TRUST_CF_HEADER` | `1` (on) | Honor Cloudflare's `CF-Connecting-IP` to recover the real visitor IP. Only accepted when the request peer is a verified Cloudflare edge IP, so it's safe to leave on even without Cloudflare. Set to `0` to disable. |
+| `TSP_WORKERS` | _fits the server_ | How many requests the app works on at once. By default two for each processor, as many as the memory has room for (one for each 400 MB), from 2 to 8. |
 | `TSP_MAX_UPLOAD_MB` | `4096` | Largest upload in MB, high so backup bundles restore whole. |
 | `TSP_DEBUG` | `0` | Local development only: plain HTTP cookies, a fallback secret key, and a seeded admin (`TSP_ADMIN_EMAIL`, password `admin`) without two-factor. Never in production. |
 | `TSP_IMPORTER_ALLOW_PRIVATE` | _unset_ | Set to `1` to let the WordPress importer fetch from private/LAN addresses (SSRF guard bypass for local dev imports). |
@@ -68,7 +69,7 @@ Three things happen once, at the first start of 4.0, with nothing to do by hand:
 - Session cookies are signed a new way, so each browser signs in once more. A browser with "remember me" does it without asking.
 - New passphrase-encrypted archives are written in the new format. Archives, exports and database snapshots made by 3.x all still restore.
 
-A 3.x version cannot read the re-encrypted credentials. To go back to 3.x, stop the container, replace `data/tsp.db` with `data/backups/tsp-before-4.0.db`, and start the older image; anything changed since the upgrade is lost. Delete that copy once you are settled on 4.0.
+A 3.x version cannot read the re-encrypted credentials. To go back to 3.x, stop the container, delete `data/tsp.db-wal` and `data/tsp.db-shm` if they are there, replace `data/tsp.db` with `data/backups/tsp-before-4.0.db`, and start the older image; anything changed since the upgrade is lost. Delete that copy once you are settled on 4.0.
 
 To move off-site backups to post-quantum keys, see **Post-quantum encryption** above: update TS Pro Backup to 2.0, rotate each site's keypair there, then press **Test connection** on the target here.
 
@@ -356,9 +357,21 @@ If you prefer the command line:
 ```bash
 docker compose down
 cp -r ./data ./data.bak
+rm -f ./data/tsp.db-wal ./data/tsp.db-shm
 # copy the export zip contents (tsp.db, uploads/, zoom.key) into ./data/
 docker compose up -d
 ```
+
+Stop the container before you copy `data/` by hand. While TS Pro runs, the last changes are in `tsp.db-wal` and not yet in `tsp.db`, so a copy of `tsp.db` alone can be damaged. Exports, daily snapshots and off-site backups take care of this themselves.
+
+## Busy sites
+
+TS Pro keeps everything in one SQLite database, which suits a site that is read far more than it is changed.
+
+- **Reading and saving at once.** The database uses a write-ahead log, so visitors never wait for a save. Saves go one after the other and take a few thousandths of a second each. The data folder has to be on a disk of the server itself: on a network share SQLite can't do this, and TS Pro uses its slower, older way there.
+- **Kept pages.** The Marathon website sends visitors who aren't signed in a page it made up to 30 seconds ago, until the next full minute at most. Anything saved shows at once. Groups and admins who are signed in always get a new page.
+- **Workers.** TS Pro starts as many as the server has processors and memory for. `TSP_WORKERS` sets another number.
+- **Visits.** Watchtower keeps each visit for a year, and at most 500,000 of them. Older days keep their totals, so the charts and the count of all visits stay whole.
 
 ## Project layout
 
