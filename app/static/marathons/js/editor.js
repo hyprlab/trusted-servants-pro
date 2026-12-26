@@ -1,17 +1,19 @@
 /* The schedule editor of a fellowship's marathon: every meeting in rows by
    day, and between them the time slots still open. Typing in a slot makes it
-   a meeting; the ones left empty aren't sent. Nothing is stored until Save. */
+   a meeting; the ones left empty aren't sent. Nothing is stored until Save.
+   account.js starts it on each page that has a schedule. */
 import { $, all, ask, say } from "./dom.js";
 import { importing } from "./importer.js";
-import { asTyped, clockOf, holds, minuteOf, nextStart, show, slots, span, told, watch } from "./span.js";
+import { asTyped, clockOf, holds, minuteOf, nextStart, show, slots, span, startSpan, told, watch } from "./span.js";
+import { visit } from "./tabs.js";
+import { touch, unsaved } from "./unsaved.js";
 
-const box = $("[data-schedule]");
-let dirty = false;
+let box;
 const FIELDS = ["date", "start", "minutes", "title", "kind", "speaker", "host", "language", "room", "notes", "zoom_url", "zoom_id", "zoom_passcode"];
 const SAID = FIELDS.slice(3); // what is typed in, as against when it is
 let nextKey = 1;
 const keyed = list => list.map(r => ({ ...r, key: String(nextKey++) }));
-let rows = keyed(JSON.parse($("[data-rows]", box).textContent));
+let rows = [];
 let shown = [];
 let history = [];
 
@@ -23,10 +25,7 @@ const inOrder = list => list.sort((a, b) => (complete(a) && complete(b) ? minute
 const sorted = () => inOrder(rows);
 const plural = n => `${n} meeting${n === 1 ? "" : "s"}`;
 
-function changed() {
-  dirty = true;
-  $("[data-dirty]", box).textContent = "Not saved yet";
-}
+const changed = () => touch(box);
 function remember() {
   history.push(JSON.stringify({ rows, span }));
   $("[data-undo]", box).hidden = false;
@@ -134,7 +133,7 @@ function take(row, el) {
   rows.push(row);
 }
 
-box.addEventListener("input", e => {
+function typed(e) {
   const key = e.target.dataset.k;
   if (!key) return;
   const row = find(e.target), el = e.target.closest(".ac-row");
@@ -147,9 +146,9 @@ box.addEventListener("input", e => {
   $(".ac-problem", el).hidden = true;
   count();
   changed();
-});
+}
 // A new time or day moves the row to its place once the field is left.
-box.addEventListener("change", e => {
+function moved(e) {
   if (!["start", "date", "minutes"].includes(e.target.dataset.k)) return;
   const row = find(e.target), key = e.target.dataset.k;
   row.open = !$(".ac-row-more", elementOf(row)).hidden;
@@ -162,9 +161,9 @@ box.addEventListener("change", e => {
     if (back && at.key) $(`[data-k=${at.key}]`, back).focus();
     else if (now === document.body) $(`[data-k=${key}]`, elementOf(row)).focus();
   }, 0);
-});
+}
 
-box.addEventListener("click", e => {
+function pressed(e) {
   if (e.target.closest("[data-add]")) add({ ...clockOf(nextStart(span.to)), minutes: span.slot });
   const more = e.target.closest("[data-more]");
   if (more) {
@@ -194,17 +193,17 @@ box.addEventListener("click", e => {
   }
   const button = e.target.closest("[data-save-now], [data-save-on]");
   if (button) save(button);
-});
+}
 
 // A list or a file adds rows; nothing is stored until Save.
-importing((found, replace) => {
+function bring(found, replace) {
   remember();
   const made = keyed(found);
   rows = replace ? made : rows.concat(made);
   changed();
   draw();
   say(`${plural(made.length)} added. Save to keep ${made.length === 1 ? "it" : "them"}.`);
-});
+}
 
 // Another start, end, slot length or break. A new day moves every meeting; a new
 // time adds or takes open slots, and stops at a meeting.
@@ -216,21 +215,21 @@ function retime({ from, to, slot, every, days }) {
   draw();
   if (span.from !== from || span.to !== to) say("There are meetings then. Move or remove them first.");
 }
-watch(retime, changed);
 
 async function save(button) {
-  const buttons = all("[data-save-now], [data-save-on]", box);
+  const here = box, buttons = all("[data-save-now], [data-save-on]", box);
   buttons.forEach(b => { b.disabled = true; });
   rows = sorted().filter(r => !isFree(r));
   const sent = rows.map(r => ({ id: r.id, ...Object.fromEntries(FIELDS.map(k => [k, r[k] ?? ""])) }));
   const reply = await ask(box.dataset.save, box.dataset.csrf, { when: asTyped(), rows: sent });
+  if (box !== here || !box.isConnected) return; // another tab by now
   buttons.forEach(b => { b.disabled = false; });
   if (reply.ok) {
     const open = rows.map(r => r.open);
     rows = keyed(reply.rows.map((r, i) => ({ ...r, open: open[i] })));
-    dirty = false;
+    unsaved.in = null;
     $("[data-dirty]", box).textContent = "Saved";
-    if ("saveOn" in button.dataset) { location.assign(box.dataset.next); return; }
+    if ("saveOn" in button.dataset) { visit(new URL(box.dataset.next, location.href).href); return; }
     draw();
     return;
   }
@@ -242,5 +241,13 @@ async function save(button) {
   $("[data-dirty]", box).textContent = reply.error || (wrong ? "Not saved. Fix the meetings marked in red." : "Not saved.");
 }
 
-draw();
-addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
+export function startSchedule() {
+  box = $("[data-schedule]");
+  rows = keyed(JSON.parse($("[data-rows]", box).textContent));
+  history = [];
+  startSpan();
+  for (const [type, answer] of Object.entries({ input: typed, change: moved, click: pressed })) box.addEventListener(type, answer);
+  importing(bring);
+  watch(retime, changed);
+  draw();
+}

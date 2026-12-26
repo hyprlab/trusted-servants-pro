@@ -14,7 +14,7 @@
   {% if mx_by_admin %}<div class="mx-note ac-as-admin"><p>You're working in the account of <b>{{ mx_account.group_name }}</b> as an admin.</p>
     <form method="post" action="{{ url_for('marathons.sign_out') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="mx-link">Leave this account</button></form></div>{% endif %}
   {% block nav %}{% endblock %}
-  {% include "marathons/account/_said.html" %}
+  <div class="ac-said" data-part="said">{% include "marathons/account/_said.html" %}</div>
   {% block page %}{% endblock %}
 </div>
 {% endblock %}

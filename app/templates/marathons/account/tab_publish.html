@@ -6,7 +6,7 @@
 <div class="ac-panel">
   {% if marathon.status == 'draft' %}
   <h2>{{ 'Ready to publish' if can_publish else 'Almost there' }}</h2>
-  <ul class="ac-checks">{% for i in checks %}<li class="{{ 'is-done' if i.done else 'is-needed' if i.needed }}">{{ icon('check-circle' if i.done else 'circle') }}<a href="{{ desk.url('edit_marathon', marathon_id=marathon.id, tab=i.tab) }}">{{ i.label }}</a>{% if not i.done %}<small>{{ 'Needed' if i.needed else 'You can add it later' }}</small>{% endif %}</li>{% endfor %}</ul>
+  <ul class="ac-checks">{% for i in checks %}<li class="{{ 'is-done' if i.done else 'is-needed' if i.needed }}">{{ icon('check-circle' if i.done else 'circle') }}<a href="{{ desk.url('edit_marathon', marathon_id=marathon.id, tab=i.tab) }}" data-tab>{{ i.label }}</a>{% if not i.done %}<small>{{ 'Needed' if i.needed else 'You can add it later' }}</small>{% endif %}</li>{% endfor %}</ul>
   {{ status('published', 'Publish', desk.look.publish) }}
   {% else %}
   <h2>{{ 'This marathon is canceled' if marathon.status == 'canceled' else 'This marathon is published' }}</h2>
@@ -21,7 +21,7 @@
 <div class="ac-panel"><h2>{{ 'Bring it back' if marathon.status == 'canceled' else 'Take it down' }}</h2><p class="ac-lead">{% if marathon.status == 'canceled' %}Or make it a draft, so only you see it.{% else %}If it isn't happening, mark it as canceled so people who have the link find out.{% endif %}</p><div class="ac-actions ac-left">{% if marathon.status == 'canceled' %}{{ status('published', 'It is on again', desk.look.main) }}{% else %}{{ status('canceled', 'Mark as canceled', desk.look.quiet) }}{% endif %}{{ status('draft', 'Make it a draft', desk.look.quiet) }}</div></div>
 {% endif %}
 {% if desk.is_admin %}
-<form class="ac-panel" method="post" action="{{ desk.url('copy_marathon', marathon_id=marathon.id) }}">{{ token() }}<h2>Copy to new dates</h2><p class="ac-lead">Makes a draft with the same schedule, details and artwork.</p><div class="ac-actions ac-left"><div class="ac-field"><input type="date" name="first_day" aria-label="First day" required></div><button class="{{ desk.look.quiet }}">Make a copy</button></div></form>
+<form class="ac-panel" method="post" data-leaves action="{{ desk.url('copy_marathon', marathon_id=marathon.id) }}">{{ token() }}<h2>Copy to new dates</h2><p class="ac-lead">Makes a draft with the same schedule, details and artwork.</p><div class="ac-actions ac-left"><div class="ac-field"><input type="date" name="first_day" aria-label="First day" required></div><button class="{{ desk.look.quiet }}">Make a copy</button></div></form>
 {% endif %}
 </div>
 {% endblock %}

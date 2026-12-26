@@ -4,7 +4,7 @@ import { $, all, complain, settle } from "./dom.js";
 
 const DAY = 1440, SHORTEST = 10, MOST_DAYS = 45, MOST_SLOTS = 1000;
 const RHYTHMS = [[15, "Every 15 min"], [30, "Every 30 min"], [60, "Every hour"]]; // as drafting.SLOT_EVERY
-const box = $("[data-span]");
+let box, wait;
 const field = name => $(`[name=${name}]`, box);
 
 /** Minutes since 1970 of a day and a time of day, or NaN. */
@@ -15,7 +15,13 @@ export function clockOf(minute) {
 }
 const typed = name => minuteOf(field(`${name}_date`).value, field(`${name}_time`).value);
 
-export const span = { from: typed("start"), to: typed("end"), slot: Number(field("slot_minutes").value) || 60, every: Number(field("slot_every").value) };
+export const span = {};
+/** Take the times of the page's schedule. */
+export function startSpan() {
+  clearTimeout(wait);
+  box = $("[data-span]");
+  Object.assign(span, { from: typed("start"), to: typed("end"), slot: Number(field("slot_minutes").value) || 60, every: Number(field("slot_every").value) });
+}
 
 /** Meetings shorter than an hour can start by the clock, with a break after
     each, and not only as the last one ends. */
@@ -58,7 +64,6 @@ function read() {
   settle(field("end_date"));
   return now;
 }
-let wait;
 export function watch(moved, touched) {
   const go = () => { clearTimeout(wait); const now = read(); if (now) moved(now); };
   box.addEventListener("input", e => { if (e.target.name !== "timezone" && e.target.name !== "end_date") settle(e.target); touched(); clearTimeout(wait); wait = setTimeout(go, 700); });

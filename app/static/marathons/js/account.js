@@ -1,7 +1,13 @@
 /* The fellowship account's pages: dialogs, the unsaved-changes guard, the
-   online and in-person parts of a form, and artwork. */
+   online and in-person parts of a form, and artwork. The editor brings its
+   parts in one by one (tabs.js), so each is set up as it comes. */
 import { $, all } from "./dom.js";
 import { dropZone } from "./drop.js";
+import "./links.js";
+import { startPlaces } from "./places.js";
+import { startSegments } from "./segments.js";
+import { onPart } from "./tabs.js";
+import { touch, unsaved } from "./unsaved.js";
 
 // ———— Dialogs ————
 document.addEventListener("click", e => {
@@ -11,32 +17,27 @@ document.addEventListener("click", e => {
 });
 
 // ———— Leaving with changes that aren't saved ————
-let dirty = false;
-all("form[data-guard]").forEach(form => {
-  form.addEventListener("input", () => {
-    dirty = true;
-    const says = $("[data-dirty]", form) ?? $(`[data-dirty="${form.id}"]`);
-    if (says) says.textContent = "Not saved yet";
-  });
-  form.addEventListener("submit", () => { dirty = false; });
+document.addEventListener("input", e => {
+  const form = e.target.form;
+  if (form?.matches("form[data-guard]")) touch(form);
 });
-addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
+// One the editor sends itself (tabs.js) isn't saved until the site says so.
+addEventListener("submit", e => { if (!e.defaultPrevented && unsaved.in === e.target) unsaved.in = null; });
 
 // ———— Online, in person or both ————
 function showParts() {
   const picked = $("[data-format] input:checked")?.value;
   all("[data-for]").forEach(part => { part.hidden = !part.dataset.for.split(" ").includes(picked); });
 }
-$("[data-format]")?.addEventListener("change", showParts);
-showParts();
+document.addEventListener("change", e => { if (e.target.closest("[data-format]")) showParts(); });
 
 // ———— A field that goes with one choice of another: data-when="name=value" ————
-all("[data-when]").forEach(part => {
+function showWhen(part) {
   const [name, value] = part.dataset.when.split("="), field = $(`[name="${name}"]`);
   const show = () => { part.hidden = field.value !== value; };
   field.addEventListener("change", show);
   show();
-});
+}
 
 // A new marathon that starts on a day most likely ends the next one.
 const start = $("[data-new] [name=start_date]"), end = $("[data-new] [name=end_date]");
@@ -49,17 +50,26 @@ function plusDays(day, n) {
 }
 
 // ———— Artwork ————
-const logo = $("[data-logo] input[type=file]");
-logo?.addEventListener("change", () => {
-  const file = logo.files[0], box = $("[data-logo]");
+function pickLogo(input) {
+  const file = input.files[0], box = input.closest("[data-logo]");
   if (!file) return;
   const picture = Object.assign(new Image(), { src: URL.createObjectURL(file), alt: "The logo you chose" });
   $(".ac-logo > :first-child", box).replaceWith(picture);
   $("[data-says]", box).textContent = `${file.name}. Save to keep it.`;
-});
-all("[data-drop]").forEach(drop => dropZone(drop, () => { $("[data-says]", drop).textContent = "Uploading"; drop.submit(); }));
-const color = $("[data-color]");
-color?.addEventListener("input", () => {
+}
+document.addEventListener("change", e => { if (e.target.matches("[data-logo] input[type=file]")) pickLogo(e.target); });
+document.addEventListener("input", e => {
+  if (!e.target.matches("[data-color]")) return;
   $("[data-own-color]").checked = true;
-  $("[data-card] .mx-card")?.style.setProperty("--c", color.value);
+  $("[data-card] .mx-card")?.style.setProperty("--c", e.target.value);
 });
+
+function startPart(root) {
+  showParts();
+  startPlaces();
+  all("[data-when]", root).forEach(showWhen);
+  all("[data-drop]", root).forEach(drop => dropZone(drop, () => drop.requestSubmit()));
+  if ($("[data-schedule]", root)) import("./editor.js").then(editor => editor.startSchedule());
+}
+startPart(document);
+onPart(root => { startSegments(root); startPart(root); });

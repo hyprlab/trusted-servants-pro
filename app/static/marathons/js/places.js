@@ -21,11 +21,15 @@ function follow(place) {
   line.textContent = help;
 }
 
-all("[data-place]").forEach(place => {
-  $("[name=country]", place).addEventListener("change", () => {
+document.addEventListener("change", e => {
+  const place = e.target.name === "country" && e.target.closest("[data-place]");
+  if (place) {
     $("[data-postal] .ac-problem", place)?.remove();
     follow(place);
-  });
-  $("[name=meets_in_person]")?.addEventListener("change", () => follow(place));
-  follow(place);
+  }
+  if (e.target.name === "meets_in_person") startPlaces();
 });
+
+/** Say what each place on the page asks for. */
+export function startPlaces() { all("[data-place]").forEach(follow); }
+startPlaces();

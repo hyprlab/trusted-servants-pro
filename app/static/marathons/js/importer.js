@@ -8,9 +8,7 @@ import { clockOf, minuteOf, span } from "./span.js";
 
 const DAY = 1440, MOST = 100 * 1024, MANY = 3;
 const TOO_LARGE = "That file is larger than 100 KB. Take out what isn't the schedule, or split it.";
-const box = $("[data-import]");
-const forms = Object.fromEntries(all("[data-step]", box).map(form => [form.dataset.step, form]));
-const { give, match, review } = forms;
+let box, forms, give, match, review; // the panel and its steps
 const plural = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
 const at = row => minuteOf(row.date, row.start);
 const long = day => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
@@ -72,13 +70,11 @@ function start(e) {
   if (!fromFile() && !give.elements.text.value.trim()) { complain(give, "Paste your schedule first."); return; }
   given();
 }
-give.addEventListener("submit", start);
-give.addEventListener("change", e => {
+function changeSource(e) {
   if (e.target.name !== "from") return;
   complain(give);
   all("[data-from]", give).forEach(part => { part.hidden = part.dataset.from !== e.target.value; });
-});
-dropZone($("[data-file]", give), choose);
+}
 
 // ———— 2. What each column holds ————
 function listColumns({ columns, header, count }) {
@@ -106,23 +102,23 @@ function checkColumns() {
   if (twice.length) return `Two columns are set to ${twice[0].selectedOptions[0].text}. Change one of them.`;
   return values.includes("start") || values.includes("date") ? "" : "Choose the column with the start times.";
 }
-match.addEventListener("change", async e => {
+async function changeColumn(e) {
   if (e.target.name !== "header") { complain(match, checkColumns()); return; }
   const reply = await read(match, { header: Number(e.target.checked) });
   if (reply?.columns) listColumns(reply);
-});
-match.addEventListener("submit", async e => {
+}
+async function matched(e) {
   e.preventDefault();
   const problem = checkColumns();
   if (problem) { complain(match, problem); return; }
   const columns = JSON.stringify(all("select", match).map(x => x.value));
   const reply = await read(match, { columns, header: Number(match.elements.header.checked) });
   if (reply) toReview(reply);
-});
-$("[data-as-list]", match).addEventListener("click", async () => {
+}
+async function asList() {
   const reply = await read(match, { as: "list" });
   if (reply) { path = ["give"]; toReview(reply); }
-});
+}
 
 // ———— 3. The meetings ————
 /** The days to move the list by when none of it is near the marathon, as with
@@ -189,13 +185,11 @@ function toReview(reply) {
   draw();
   goTo("review");
 }
-review.addEventListener("input", e => { if (e.target.name !== "replace") draw(); });
-
-box.addEventListener("click", e => {
+function back(e) {
   if (!e.target.closest("[data-back]")) return;
   path.pop();
   show(path.at(-1));
-});
+}
 
 function clear() {
   file = found = null;
@@ -207,12 +201,30 @@ function clear() {
   show("give");
 }
 
-/** Calls `add(rows, replace)` with the meetings once they are looked over. */
-export function importing(add) {
+function listen(add) {
+  box.addEventListener("click", back);
+  give.addEventListener("submit", start);
+  give.addEventListener("change", changeSource);
+  dropZone($("[data-file]", give), choose);
+  match.addEventListener("change", changeColumn);
+  match.addEventListener("submit", matched);
+  $("[data-as-list]", match).addEventListener("click", asList);
+  review.addEventListener("input", e => { if (e.target.name !== "replace") draw(); });
   review.addEventListener("submit", e => {
     e.preventDefault();
     add(ready(), review.elements.replace.checked);
     box.close();
     clear();
   });
+}
+
+/** Set up the page's import panel. It calls `add(rows, replace)` with the
+    meetings once they are looked over. */
+export function importing(add) {
+  box = $("[data-import]");
+  forms = Object.fromEntries(all("[data-step]", box).map(form => [form.dataset.step, form]));
+  ({ give, match, review } = forms);
+  file = found = null;
+  path = ["give"];
+  listen(add);
 }

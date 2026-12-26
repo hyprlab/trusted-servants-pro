@@ -4,6 +4,8 @@
    classes. TS Pro admin uses the editor's part of this too. */
 .mx-account { --mx-tail: 0px; }
 .ac-page { padding: 4px 0 20px; }
+.ac-said { display: contents; }
+[data-part="body"].is-loading { opacity: .5; transition: opacity .15s .12s; }
 .ac-form, .ac-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .ac-form .ac-panel, .ac-stack .ac-panel, .ac-stack .mx-note { margin-bottom: 0; }
 /* Panels stand side by side where there is room for the fields in them. */
@@ -114,9 +116,9 @@ html[data-theme="dark"] .ac-delete { color: #2b0610; }
 .ac-tabs a:hover { background: color-mix(in srgb, var(--mx-ink) 5%, transparent); color: var(--mx-ink); }
 .ac-tabs [aria-current] { background: var(--ac-fill); color: var(--mx-ink); }
 .ac-tabs [aria-current] i { background: var(--mx-accent); color: var(--mx-on-accent); }
-.ac-drop { position: relative; display: grid; justify-items: center; gap: 12px !important; padding: 28px 20px; border-radius: var(--mx-r-s); background: var(--ac-fill); text-align: center; transition: box-shadow var(--mx-hover), background var(--mx-hover); }
+.ac-drop { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px !important; padding: 28px 20px; border-radius: var(--mx-r-s); background: var(--ac-fill); text-align: center; transition: box-shadow var(--mx-hover), background var(--mx-hover); }
 .ac-drop.is-over { background: color-mix(in srgb, var(--mx-link) 16%, var(--mx-sunk)); box-shadow: inset 0 0 0 2px var(--mx-link); }
-.ac-drop img { max-height: 380px; border-radius: var(--mx-r-s); }
+.ac-drop img { max-width: 100%; max-height: 380px; border-radius: var(--mx-r-s); }
 .ac-panel--logo .ac-drop img { max-height: 170px; background: #fff; }
 .ac-drop input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .ac-drop:focus-within label { outline: 3px solid var(--mx-accent); outline-offset: 2px; }
