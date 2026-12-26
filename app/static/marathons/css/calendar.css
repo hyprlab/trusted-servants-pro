@@ -52,7 +52,7 @@
 .mx-now i::before { content: ""; position: absolute; top: -4px; left: -4px; width: 10px; height: 10px; border-radius: 50%; background: inherit; }
 
 /* ———— The day: hours down the side, a column per marathon ———— */
-.mx-daygrid { --side: 74px; --col: 168px; --hour: 84px; position: relative; max-height: clamp(440px, 100svh - var(--mx-head-min) - 60px, 940px); overflow: auto; border: 1px solid var(--mx-line); border-radius: var(--mx-r); scrollbar-width: thin; }
+.mx-daygrid { --side: 74px; --col: 184px; --hour: 104px; position: relative; max-height: clamp(440px, 100svh - var(--mx-head-min) - 60px, 940px); overflow: auto; border: 1px solid var(--mx-line); border-radius: var(--mx-r); scrollbar-width: thin; }
 .mx-daygrid-in { min-width: calc(var(--side) + var(--col) * var(--wide)); }
 .mx-daygrid-head, .mx-daygrid-body { display: flex; }
 .mx-daygrid-head { position: sticky; top: 0; z-index: 4; background: var(--mx-surface); box-shadow: 0 1px 0 var(--mx-line); }
@@ -64,15 +64,15 @@
 .mx-daygrid-hours i { padding: 7px 10px 0 0; border-top: 1px solid var(--mx-line); font-style: normal; line-height: 1; white-space: nowrap; }
 .mx-daygrid-hours i:first-child { border-top: 0; }
 .mx-daycol { position: relative; background: repeating-linear-gradient(var(--mx-line) 0 1px, transparent 1px var(--hour)); }
-.mx-slot { position: absolute; left: calc(100% / var(--lanes) * var(--lane, 0)); width: calc(100% / var(--lanes)); min-height: 21px; padding: 7px 10px; overflow: clip; border: solid transparent; border-width: 2px 3px; border-radius: calc(var(--mx-r-s) + 2px); background: color-mix(in oklab, var(--c) 17%, var(--mx-surface)) padding-box; color: var(--mx-ink); font-size: .9rem; line-height: 1.24; text-decoration: none; transition: background-color var(--mx-hover); }
+.mx-slot { position: absolute; left: calc(100% / var(--lanes) * var(--lane, 0)); width: calc(100% / var(--lanes)); min-height: 24px; padding: 8px 11px; overflow: clip; border: solid transparent; border-width: 7px 6px 6px; border-radius: calc(var(--mx-r-s) + 6px); background: color-mix(in oklab, var(--c) 17%, var(--mx-surface)) padding-box; color: var(--mx-ink); font-size: .9rem; line-height: 1.24; text-decoration: none; transition: background-color var(--mx-hover); }
 .mx-slot p { position: sticky; top: calc(var(--under, 90px) + 8px); display: grid; gap: 1px; }
 .mx-slot :is(b, small) { overflow: hidden; color: var(--mx-soft); font-size: .8rem; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .mx-slot small { font-weight: 500; }
 .mx-slot span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: 600; overflow-wrap: anywhere; }
-.mx-slot.is-short { padding-block: 2px; }
+.mx-slot.is-short { padding-block: 4px; border-block-width: 5px 4px; }
 .mx-slot:is(.is-short, .is-tiny) span { -webkit-line-clamp: 1; }
 .mx-slot:is(.is-short, .is-tiny) small { display: none; }
-.mx-slot.is-tiny { padding-block: 0; font-size: .8rem; }
+.mx-slot.is-tiny { padding-block: 1px; border-block-width: 3px 2px; font-size: .8rem; }
 .mx-slot.is-tiny p { grid-template-columns: auto minmax(0, 1fr); gap: 6px; }
 .mx-slot:hover { background-color: color-mix(in oklab, var(--c) 32%, var(--mx-surface)); }
 .mx-slot.is-now, .mx-slot--all { background-color: var(--c); color: var(--ci); }
@@ -101,9 +101,9 @@
   .mx-dots { display: flex; gap: 3px; }
   .mx-dots i { width: 7px; height: 7px; border-radius: 50%; }
   .mx-agenda { display: block; }
-  .mx-daygrid { --side: 54px; --col: 142px; }
+  .mx-daygrid { --side: 54px; --col: 148px; }
   .mx-daygrid-hours { font-size: .78rem; }
   .mx-daygrid-hours i { padding-right: 7px; }
   .mx-daygrid-head .mx-line-name { padding: 10px 9px; font-size: .94rem; }
-  .mx-slot { padding-inline: 8px; }
+  .mx-slot { padding-inline: 8px; border-inline-width: 4px; }
 }
