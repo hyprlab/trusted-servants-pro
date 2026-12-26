@@ -429,13 +429,13 @@
 {% endfor %}
 </div>
 
-<div class="modal" id="dashboard-customize-modal" aria-hidden="true">
+<div class="modal modal--drawer" id="dashboard-customize-modal" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
-  <div class="modal-panel" role="dialog" aria-modal="true">
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="dashboard-customize-title">
     <form method="post" action="{{ url_for('main.dashboard_customize') }}" class="form">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="modal-head">
-        <h2>Customize Dashboard</h2>
+        <h2 id="dashboard-customize-title">Customize Dashboard</h2>
         <button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button>
       </div>
       <div class="modal-body">
