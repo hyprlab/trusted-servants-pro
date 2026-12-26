@@ -57,6 +57,7 @@ Changes:
 - The logos in emails are inside the email, so they show in mail apps that block remote pictures; through TS Pro Relay this needs version 2.2.0
 - a staging sync updates pages in place, so they keep their history
 - a staging sync moves only the website that is on, and leaves the other one alone
+- the link preview on the branding screen no longer has a thick gray edge
 
 Fixes:
 

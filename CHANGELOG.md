@@ -64,6 +64,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - The counts behind the sidebar badges moved to `app/attention.py`, and the website part of the admin search to `app/routes/search_website.py`.
 - The website export, import and staging sync moved from `app/routes/frontend_export.py` and `frontend_import.py` to the package `app/bundle/` (format 6). Bundles of older versions still import, and older versions can still sync the Fellowship website with this one.
 - An import updates pages with the same address in place, updates fonts and icons by their file, and keeps those the other website uses. A Fellowship bundle leaves `frontend_enabled` and `frontend_module_enabled` alone while the Marathon website is on.
+- `.br-card`, the link preview on the branding screens, has the same thin border on every side.
 
 ### Fixed
 

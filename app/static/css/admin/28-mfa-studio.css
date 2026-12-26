@@ -283,7 +283,7 @@ a.fe-ss-item:hover { background: var(--hover); text-decoration: none; }
 .serp p { -webkit-line-clamp: 3; margin: 0; color: #4d5156; font-size: 14px; line-height: 22px; }
 .br-serp-host { font-size: 12px; color: #4d5156; }
 .br-card { display: flex; flex-direction: column; max-width: 420px; overflow: hidden; background: #fff; color: #0f172a;
-  border: 1px solid var(--border); border-left: 4px solid #cbd5e1; border-radius: var(--r-md); }
+  border: 1px solid var(--border); border-radius: var(--r-md); }
 .br-card img { width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; }
 .br-card-body { display: flex; flex-direction: column; gap: var(--gap-3xs); padding: 10px 12px; font-size: 13px; }
 .br-card-body b { font-size: 14px; }
