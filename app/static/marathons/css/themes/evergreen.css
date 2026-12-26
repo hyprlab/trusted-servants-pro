@@ -23,7 +23,7 @@ html[data-theme="dark"] {
   --mx-line: color-mix(in oklab, var(--mx-brand) 40%, #2b332c);
   --mx-link: color-mix(in oklab, var(--mx-accent) 45%, #fff);
 }
-.mx-body :is(.mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-points h3, .mx-person h2, .mx-card-title, .mx-more > h2, .mx-textsec > h2, .mx-row-title, .mx-type span, .mx-faq summary, .mx-row-date b) { font-family: var(--mx-head-font); font-weight: 500; letter-spacing: -.02em; }
+.mx-body :is(.mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-points h3, .mx-card-title, .mx-more > h2, .mx-textsec > h2, .mx-row-title, .mx-type span, .mx-faq summary, .mx-row-date b) { font-family: var(--mx-head-font); font-weight: 500; letter-spacing: -.02em; }
 
 /* ———— Header: the name in the middle ———— */
 @media (min-width: 1081px) {
@@ -157,7 +157,7 @@ html[data-theme="dark"] .mx-event-code { color: color-mix(in oklab, var(--c) 60%
 .mx-steps li::before { color: var(--mx-accent); font: italic 400 2.6rem/1 var(--mx-head-font); letter-spacing: -.03em; }
 html[data-theme="dark"] .mx-steps li::before { color: var(--mx-link); }
 .mx-steps h3 { margin-top: 14px; font-size: 1.6rem; }
-@media (min-width: 1240px) { :is(.mx-stepsec, .mx-pointsec, .mx-faqsec, .mx-joinsec) > .mx-sec-head { border: 0; } }
+@media (min-width: 1240px) { :is(.mx-stepsec, .mx-faqsec, .mx-joinsec) > .mx-sec-head { border: 0; } }
 .mx-faq { max-width: none; gap: 0; }
 .mx-faq details { border-bottom: 1px solid var(--mx-line); border-radius: 0; background: none; box-shadow: none; }
 .mx-faq summary, .mx-faq .mx-prose { padding-inline: 0; }

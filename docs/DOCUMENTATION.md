@@ -164,8 +164,9 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 **The About page**
 
 - The website starts with an **About** page at `/about`, linked in the menu. It says what a marathon is and what the site does. Edit it under **Pages**.
-- To say who runs the site, add the **Person** element in the page builder: a photo, a few lines and links. Its **Donation button** takes the link and wording from the Donations screen, and shows while donations are on.
-- The **Points** element is the list under What we do. Add, change or reorder the points as you like.
+- To say who runs the site, add the **Person** element in the page builder: a few small lines and links, with a photo if you like. Its **Donation link** takes the link and wording from the Donations screen, and shows while donations are on.
+- **Large first paragraph** on the **Text section** element sets how the text opens.
+- The **Points** element is the cards under What we do. Add, change or reorder the points as you like.
 
 **Addresses**
 

@@ -530,8 +530,13 @@ ELEMENTS = [
         "mx_text",
         "Text section",
         "type",
-        [_c("heading", "Heading"), _c("html", "Text", "richtext"), *_buttons()],
-        {"heading": "", "html": "<p>Write something here.</p>", "button": "", "url": ""},
+        [
+            _c("heading", "Heading"),
+            _c("html", "Text", "richtext"),
+            _switch("lead", "Large first paragraph"),
+            *_buttons(),
+        ],
+        {"heading": "", "html": "<p>Write something here.</p>", "lead": False, "button": "", "url": ""},
     ),
     _el(
         "mx_steps",
@@ -622,7 +627,7 @@ ELEMENTS = [
             ),
             _switch(
                 "donate",
-                "Donation button",
+                "Donation link",
                 help="The link and wording from the Donations screen, while donations are on.",
             ),
         ],

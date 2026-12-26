@@ -140,7 +140,7 @@ TEMPLATES = [
         "who runs it.",
         (
             ("mx_title", {"heading": "About this site", "text": ""}),
-            ("mx_text", {"heading": "What a marathon is", "html": _ABOUT}),
+            ("mx_text", {"heading": "What a marathon is", "html": _ABOUT, "lead": True}),
             ("mx_points", {}),
             ("mx_cta", {}),
         ),

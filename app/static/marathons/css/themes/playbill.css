@@ -16,7 +16,7 @@
 html[data-theme="dark"] {
   --mx-bg: #180f1c; --mx-surface: #231829; --mx-sunk: #33253b; --mx-ink: #f8f3ff; --mx-soft: #bcaec6; --mx-line: #59466a;
 }
-.mx-body :is(h1, .mx-hero-title, .mx-title, .mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-points h3, .mx-person h2, .mx-card-title, .mx-more > h2) { font-family: var(--mx-head-font); font-weight: 400; text-transform: uppercase; letter-spacing: -.035em; }
+.mx-body :is(h1, .mx-hero-title, .mx-title, .mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-points h3, .mx-card-title, .mx-more > h2) { font-family: var(--mx-head-font); font-weight: 400; text-transform: uppercase; letter-spacing: -.035em; }
 .mx-btn { min-height: 48px; font-weight: 750; }
 .mx-nav a, .mx-logo { font-weight: 750; }
 .mx-nav a:hover, .mx-nav a[aria-current] { background: var(--mx-head-ink, currentcolor); color: var(--mx-head-bg, var(--mx-top)); }
@@ -84,8 +84,8 @@ html[data-theme="dark"] {
 .mx-steps h3 { margin-top: 20px; font-size: 1.6rem; line-height: 1; }
 .mx-steps .mx-prose { color: inherit; }
 @media (min-width: 1240px) {
-  :is(.mx-stepsec, .mx-pointsec, .mx-faqsec, .mx-joinsec):has(> .mx-sec-head) { display: block; }
-  :is(.mx-stepsec, .mx-pointsec, .mx-faqsec, .mx-joinsec) > .mx-sec-head { margin-bottom: 24px; }
+  :is(.mx-stepsec, .mx-faqsec, .mx-joinsec):has(> .mx-sec-head) { display: block; }
+  :is(.mx-stepsec, .mx-faqsec, .mx-joinsec) > .mx-sec-head { margin-bottom: 24px; }
   .mx-steps .mx-prose { font-size: 1.2rem; }
   .mx-steps h3 { font-size: 2.2rem; }
 }

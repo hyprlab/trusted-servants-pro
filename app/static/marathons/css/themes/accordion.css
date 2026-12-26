@@ -20,7 +20,7 @@ html[data-theme="dark"] {
   --mx-line: color-mix(in oklab, var(--mx-brand) 56%, #07190d);
   --mx-link: var(--mx-accent);
 }
-.mx-body :is(h1, .mx-hero-title, .mx-title, .mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-points h3, .mx-person h2, .mx-card-title, .mx-more > h2, .mx-textsec > h2, .mx-type b, .mx-row-date b, .mx-nowcard strong, .mx-faq summary) { font-family: var(--mx-head-font); font-weight: 900; letter-spacing: -.02em; text-transform: uppercase; }
+.mx-body :is(h1, .mx-hero-title, .mx-title, .mx-sec-head h2, .mx-cta h2, .mx-steps h3, .mx-points h3, .mx-card-title, .mx-more > h2, .mx-textsec > h2, .mx-type b, .mx-row-date b, .mx-nowcard strong, .mx-faq summary) { font-family: var(--mx-head-font); font-weight: 900; letter-spacing: -.02em; text-transform: uppercase; }
 .mx-btn { font-weight: 700; }
 /* Too dark to get darker: these get lighter under the mouse. */
 .mx-btn--accent, .mx-btn--brand { --mx-btn-hover: brightness(1.6); background: #07210f; color: #fff6fb; }
@@ -137,8 +137,8 @@ html[data-theme="dark"] main :not(.mx-cta) > .mx-btn--accent { --mx-btn-hover: b
 .mx-steps li:hover::before { font-stretch: 150%; }
 .mx-steps h3 { margin-top: 26px; font-size: clamp(1.5rem, 1.9vw, 2.4rem); line-height: .95; }
 .mx-steps .mx-prose { color: inherit; }
-:is(.mx-pointsec, .mx-faqsec, .mx-joinsec):has(> .mx-sec-head):has(> .mx-sec-head) { display: block; }
-:is(.mx-pointsec, .mx-faqsec, .mx-joinsec) > .mx-sec-head { margin-bottom: clamp(18px, 2vw, 38px); }
+:is(.mx-faqsec, .mx-joinsec):has(> .mx-sec-head):has(> .mx-sec-head) { display: block; }
+:is(.mx-faqsec, .mx-joinsec) > .mx-sec-head { margin-bottom: clamp(18px, 2vw, 38px); }
 .mx-faq { gap: 0; max-width: none; border-bottom: var(--rule); }
 .mx-faq details { border-top: var(--rule); background: none; box-shadow: none; }
 .mx-faq summary { padding: 16px 0; font-size: clamp(1.3rem, 2.3vw, 2.9rem); line-height: 1.05; font-stretch: 66%; font-weight: 750; letter-spacing: -.005em; transition: font-stretch var(--slow); }

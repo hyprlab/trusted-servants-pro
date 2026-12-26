@@ -151,7 +151,6 @@ DESIGN = {
     "mx_person": [
         *_SECTION,
         _section("photo", "Photo", [_control("size", "Size"), _color("ring", "Ring")]),
-        BUTTONS,
         SPACING,
     ],
     "mx_faq": [*_SECTION, _boxes("Questions", columns=True), SPACING],
