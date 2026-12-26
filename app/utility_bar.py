@@ -22,11 +22,10 @@ resolved values via ``utility_bar`` / ``live_meeting``.
 
 import json
 
+from . import schedule_times
 from .timezone import now_in
 
 DAY = 24 * 3600  # seconds
-DAY_MINUTES = 24 * 60
-LONGEST_WAIT = 3 * 60  # minutes a room opens before midnight for a meeting after it
 
 _LEAF_KINDS = {"link", "button", "text", "icon"}
 _CONTAINER_KIND = "container"
@@ -349,33 +348,9 @@ def _resolve_mobile_default(raw, left, right):
 
 
 # ── Live meeting resolver ──────────────────────────────────────────────
-def _hhmm_to_min(s):
-    if not s or ":" not in s:
-        return None
-    try:
-        h, m = s.split(":", 1)
-        return int(h) * 60 + int(m)
-    except (ValueError, TypeError):
-        return None
-
-
 def _seconds_today(site):
     now = now_in(site)
     return now.hour * 3600 + now.minute * 60 + now.second + now.microsecond / 1e6
-
-
-def _opens_and_ends(sch):
-    """A schedule's opens and end time, in minutes since midnight of its own
-    day. One that starts soon after midnight can open the evening before."""
-    start = _hhmm_to_min(sch.start_time)
-    if start is None:
-        return None
-    opens = _hhmm_to_min(sch.opens_time)
-    if opens is None:
-        opens = start
-    elif start < opens - DAY_MINUTES + LONGEST_WAIT:
-        opens -= DAY_MINUTES
-    return opens, start + int(sch.duration_minutes or 60)
 
 
 def _spans(site):
@@ -385,7 +360,7 @@ def _spans(site):
     from .models import Meeting, MeetingSchedule
 
     today = now_in(site).weekday()
-    offsets = {(today + days) % 7: days * DAY_MINUTES for days in (-1, 0, 1)}
+    offsets = {(today + days) % 7: days * schedule_times.DAY for days in (-1, 0, 1)}
     rows = (
         MeetingSchedule.query.join(Meeting, Meeting.id == MeetingSchedule.meeting_id)
         .filter(Meeting.archived_at.is_(None))
@@ -394,7 +369,7 @@ def _spans(site):
         .all()
     )
     for sch in rows:
-        span = _opens_and_ends(sch)
+        span = schedule_times.opens_and_ends(sch)
         if span is not None:
             offset = offsets[sch.day_of_week]
             yield sch, span[0] + offset, span[1] + offset
@@ -430,7 +405,7 @@ def current_live_meeting(site):
     """
     now_min = int(_seconds_today(site) // 60)
     best = None
-    best_opens = -DAY_MINUTES
+    best_opens = -schedule_times.DAY
     for sch, opens, end in _spans(site):
         if opens <= now_min < end and opens > best_opens:
             best = sch

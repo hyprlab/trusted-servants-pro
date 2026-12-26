@@ -2,11 +2,14 @@
 """Meeting schedules: parsing the schedule form, conflict checks, and the
 dated schedule changes and alerts a meeting carries."""
 
+import json
 from datetime import datetime
+from itertools import combinations, product
 
 from flask import abort, jsonify, request
 from flask_login import current_user
 
+from .. import schedule_times
 from ..models import DAYS_OF_WEEK, Meeting, MeetingSchedule, MeetingScheduleChange, ZoomAccount, db
 from .core import _get_site_setting, bp, editor_required
 
@@ -55,43 +58,61 @@ def _parse_schedule_form(form, meeting_id=None):
     return out, err
 
 
+def _booked(entry):
+    """An entry of the schedule form as (day, from, to), in minutes."""
+    start = schedule_times.to_minutes(entry["start_time"])
+    return entry["day"], start, start + entry["duration"]
+
+
 def _check_schedule_conflicts(entries, exclude_meeting_id=None):
-    existing = MeetingSchedule.query.filter(MeetingSchedule.zoom_account_id.isnot(None))
-    if exclude_meeting_id is not None:
-        existing = existing.filter(MeetingSchedule.meeting_id != exclude_meeting_id)
-    existing = existing.all()
-    for e in entries:
-        if not e["zoom_account_id"]:
-            continue
-        h, m = e["start_time"].split(":")
-        start = int(h) * 60 + int(m)
-        end = start + int(e["duration"])
-        for s in existing:
-            if s.zoom_account_id != e["zoom_account_id"]:
-                continue
-            if s.day_of_week != e["day"]:
-                continue
-            if s.start_minutes() < end and s.end_minutes() > start:
-                acct = db.session.get(ZoomAccount, s.zoom_account_id)
-                return (
-                    f"Zoom account '{acct.name if acct else '?'}' is already booked on "
-                    f"{DAYS_OF_WEEK[s.day_of_week]} {s.start_time} "
-                    f"({s.meeting.name})."
-                )
-        # also check within the submitted batch
-        for f in entries:
-            if f is e:
-                continue
-            if f["zoom_account_id"] != e["zoom_account_id"]:
-                continue
-            if f["day"] != e["day"]:
-                continue
-            fh, fm = f["start_time"].split(":")
-            fstart = int(fh) * 60 + int(fm)
-            fend = fstart + int(f["duration"])
-            if fstart < end and fend > start:
-                return "Two schedule entries use the same Zoom account at overlapping times."
+    """What to tell someone who books a Zoom account twice for the same time,
+    or None. All entries of a form use the same account."""
+    entries = [e for e in entries if e["zoom_account_id"]]
+    if not entries:
+        return None
+    account = db.session.get(ZoomAccount, entries[0]["zoom_account_id"])
+    others = MeetingSchedule.query.filter(
+        MeetingSchedule.zoom_account_id == entries[0]["zoom_account_id"],
+        MeetingSchedule.meeting_id != (exclude_meeting_id or 0),
+    ).all()
+    times = [_booked(e) for e in entries]
+    for time, s in product(times, others):
+        if schedule_times.overlap(time, (s.day_of_week, s.start_minutes(), s.end_minutes())):
+            return (
+                f"Zoom account '{account.name if account else '?'}' is already booked on "
+                f"{DAYS_OF_WEEK[s.day_of_week]} {s.start_time} "
+                f"({s.meeting.name})."
+            )
+    if any(schedule_times.overlap(a, b) for a, b in combinations(times, 2)):
+        return "Two schedule entries use the same Zoom account at overlapping times."
     return None
+
+
+def _save_or_leave():
+    """Save what a sweep did; the next request tries again if that fails."""
+    try:
+        db.session.commit()
+    except Exception:  # noqa: BLE001
+        db.session.rollback()
+
+
+def _new_schedules(change):
+    """The rows a dated schedule change brings, from its stored JSON."""
+    try:
+        entries = json.loads(change.schedules_json or "[]")
+    except (ValueError, TypeError):
+        return
+    for e in entries:
+        start_time = (e.get("start_time") or "").strip() if isinstance(e, dict) else ""
+        if start_time and e.get("day") is not None:
+            yield MeetingSchedule(
+                meeting_id=change.meeting.id,
+                day_of_week=int(e["day"]),
+                start_time=start_time,
+                duration_minutes=int(e.get("duration") or 60),
+                opens_time=e.get("opens_time") or None,
+                zoom_account_id=e.get("zoom_account_id") or None,
+            )
 
 
 def _apply_meeting_schedule_changes():
@@ -112,59 +133,21 @@ def _apply_meeting_schedule_changes():
 
     Safe to call on every meeting-related request; the query is a
     cheap index lookup and exits without writes when nothing's due."""
-    import json as _json
-
     from ..timezone import now_local_naive
 
     today = now_local_naive(_get_site_setting()).date()
     due = MeetingScheduleChange.query.filter(MeetingScheduleChange.effective_date <= today).all()
-    if not due:
-        return
-    changed = False
-    for chg in due:
-        m = chg.meeting
-        if m is None:
-            # Orphaned (parent meeting was deleted before activation).
-            db.session.delete(chg)
-            changed = True
-            continue
-        try:
-            entries = _json.loads(chg.schedules_json or "[]")
-        except (ValueError, TypeError):
-            entries = []
-        # Wipe the current schedule set and rebuild from the stored
-        # change payload. Loaded as MeetingSchedule rows (not raw SQL
-        # delete) so SQLAlchemy's cascade + identity-map stays
-        # consistent for any code still holding references.
-        for s in list(m.schedules):
-            db.session.delete(s)
-        for e in entries:
-            if not isinstance(e, dict):
-                continue
-            day = e.get("day")
-            start_time = (e.get("start_time") or "").strip()
-            if day is None or not start_time:
-                continue
-            duration = e.get("duration") or 60
-            opens_time = e.get("opens_time") or None
-            zacct = e.get("zoom_account_id")
-            db.session.add(
-                MeetingSchedule(
-                    meeting_id=m.id,
-                    day_of_week=int(day),
-                    start_time=start_time,
-                    duration_minutes=int(duration),
-                    opens_time=opens_time,
-                    zoom_account_id=zacct if zacct else None,
-                )
-            )
-        db.session.delete(chg)
-        changed = True
-    if changed:
-        try:
-            db.session.commit()
-        except Exception:  # noqa: BLE001
-            db.session.rollback()
+    for change in due:
+        if change.meeting is not None:  # else its meeting was deleted before
+            # Loaded as MeetingSchedule rows (not raw SQL delete) so
+            # SQLAlchemy's cascade + identity-map stays consistent for any
+            # code still holding references.
+            for s in list(change.meeting.schedules):
+                db.session.delete(s)
+            db.session.add_all(_new_schedules(change))
+        db.session.delete(change)
+    if due:
+        _save_or_leave()
 
 
 def _expire_meeting_alerts():
@@ -186,10 +169,7 @@ def _expire_meeting_alerts():
         m.public_alert_expires_at = None
         changed = True
     if changed:
-        try:
-            db.session.commit()
-        except Exception:  # noqa: BLE001
-            db.session.rollback()
+        _save_or_leave()
 
 
 @bp.app_template_filter("serialize_schedule_change")

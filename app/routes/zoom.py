@@ -3,10 +3,12 @@
 Zoom tech page."""
 
 import json
+from itertools import combinations
 
 from flask import abort, current_app, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
+from .. import schedule_times
 from ..crypto import decrypt, encrypt
 from ..models import Meeting, MeetingSchedule, ZoomAccount, ZoomOtpEmail, db
 from .core import _get_site_setting, _require_module_role, _safe_referrer, admin_required, bp
@@ -26,35 +28,26 @@ def _get_otp_email():
 
 
 def _zoom_busy(s):
-    """When a meeting time holds its Zoom account, in minutes from
-    midnight: from when the room opens (``opens_time``, else the start)
-    to the end, cut at midnight."""
-    start = s.start_minutes()
-    if s.opens_time:
-        try:
-            h, m = s.opens_time.split(":")
-            start = min(start, int(h) * 60 + int(m))
-        except ValueError:
-            pass
-    return start, min(s.end_minutes(), 24 * 60)
+    """When a meeting time holds its Zoom account, in minutes from midnight
+    of its day: from when the room opens (``opens_time``, else the start) to
+    the end. Below 0 is the evening before, past 24 hours the day after."""
+    opens, ends = schedule_times.opens_and_ends(s)
+    return min(opens, s.start_minutes()), ends
 
 
 def _zoom_conflicts(schedules):
     """Ids of the meeting times that overlap another on the same account
-    and day (counting from when the room opens), and the accounts that
-    have any."""
+    (counting from when the room opens), and the accounts that have any."""
     by = {}
     for s in schedules:
         if s.zoom_account_id:
-            by.setdefault((s.zoom_account_id, s.day_of_week), []).append(s)
+            by.setdefault(s.zoom_account_id, []).append((s.id, (s.day_of_week, *_zoom_busy(s))))
     ids, accts = set(), set()
-    for (acct, _day), slots in by.items():
-        for i in range(len(slots)):
-            for j in range(i + 1, len(slots)):
-                (a0, a1), (b0, b1) = _zoom_busy(slots[i]), _zoom_busy(slots[j])
-                if a0 < b1 and b0 < a1:
-                    ids.update((slots[i].id, slots[j].id))
-                    accts.add(acct)
+    for acct, times in by.items():
+        for (a, when), (b, other) in combinations(times, 2):
+            if schedule_times.overlap(when, other):
+                ids.update((a, b))
+                accts.add(acct)
     return ids, accts
 
 
@@ -75,75 +68,77 @@ def _short_range(a, b):
 ZOOM_COLORS = 6
 
 
+def _zoom_pieces(schedules):
+    """Each meeting time as (day, from, to, schedule), one for every day it is
+    on, so one that runs past midnight goes on in the next day."""
+    for s in schedules:
+        opens, ends = _zoom_busy(s)
+        for days in (-1, 0, 1):
+            midnight = days * schedule_times.DAY
+            start, end = max(opens, midnight), min(ends, midnight + schedule_times.DAY)
+            if start < end:
+                yield (s.day_of_week + days) % 7, start - midnight, end - midnight, s
+
+
+def _side_by_side(pieces):
+    """One account's pieces on one day, as (from, to, schedule, column,
+    columns): those that overlap share the lane, each in the first free
+    column of its cluster."""
+    placed, cluster, taken = [], [], []
+    for start, end, s in sorted(pieces, key=lambda piece: piece[:2]):
+        if cluster and start >= max(taken):
+            placed += [(*piece, len(taken)) for piece in cluster]
+            cluster, taken = [], []
+        col = next((i for i, until in enumerate(taken) if until <= start), len(taken))
+        taken[col : col + 1] = [end]
+        cluster.append((start, end, s, col))
+    return placed + [(*piece, len(taken)) for piece in cluster]
+
+
+def _zoom_hours(pieces):
+    """The part of the day the calendar shows, in minutes, on whole hours."""
+    lo = min((start for _, start, _, _ in pieces), default=8 * 60)
+    hi = max((end for _, _, end, _ in pieces), default=20 * 60)
+    return min(6 * 60, lo // 60 * 60), max(22 * 60, -(-hi // 60) * 60)
+
+
 def _zoom_week(accounts, schedules, all_accounts):
     """The week grid: for each day (Sunday first) the blocks to place,
     each with its account's lane and color and its spot in time; plus
     the hours shown. Each account is a lane across every day; times
     that overlap on one account split that lane."""
-    shown = [a.id for a in accounts]
-    lane_of = {aid: i for i, aid in enumerate(shown)}
-    color_of = {
-        a.id: i % ZOOM_COLORS for i, a in enumerate(sorted(all_accounts, key=lambda a: a.name.lower()))
-    }
-    mine = [s for s in schedules if s.zoom_account_id in lane_of]
-    if mine:
-        lo = min(_zoom_busy(s)[0] for s in mine)
-        hi = max(_zoom_busy(s)[1] for s in mine)
-    else:
-        lo, hi = 8 * 60, 20 * 60
-    start = min(6 * 60, (lo // 60) * 60)
-    end = min(24 * 60, max(22 * 60, -(-hi // 60) * 60))
-    span = end - start
-    days = []
-    for d in (6, 0, 1, 2, 3, 4, 5):
-        blocks = []
-        for aid in shown:
-            slots = sorted(
-                (s for s in mine if s.zoom_account_id == aid and s.day_of_week == d),
-                key=lambda s: _zoom_busy(s),
-            )
-            # Overlapping times share the lane side by side: each takes
-            # the first free column of its cluster.
-            cluster, cols_end = [], []
+    by_name = sorted(all_accounts, key=lambda a: a.name.lower())
+    color_of = {a.id: i % ZOOM_COLORS for i, a in enumerate(by_name)}
+    shown = {a.id for a in accounts}
+    pieces = list(_zoom_pieces(s for s in schedules if s.zoom_account_id in shown))
+    start, end = _zoom_hours(pieces)
 
-            def flush():
-                for blk in cluster:
-                    blk["cols"] = len(cols_end)
-                blocks.extend(cluster)
+    def block(lane, b0, b1, s, col, cols):
+        opens, ends = _zoom_busy(s)
+        return {
+            "s": s,
+            "lane": lane,
+            "color": color_of.get(s.zoom_account_id, 0),
+            "col": col,
+            "cols": cols,
+            "opens": opens,
+            "ends": ends,
+            "label": _short_range(opens, ends),
+            "top": (b0 - start) / (end - start) * 100,
+            "height": max(b1 - b0, 15) / (end - start) * 100,
+        }
 
-            for s in slots:
-                b0, b1 = _zoom_busy(s)
-                if cluster and b0 >= max(c for c in cols_end):
-                    flush()
-                    cluster, cols_end = [], []
-                col = next((i for i, e in enumerate(cols_end) if e <= b0), None)
-                if col is None:
-                    col = len(cols_end)
-                    cols_end.append(b1)
-                else:
-                    cols_end[col] = b1
-                cluster.append(
-                    {
-                        "s": s,
-                        "lane": lane_of[aid],
-                        "color": color_of.get(aid, 0),
-                        "col": col,
-                        "start": b0,
-                        "end": b1,
-                        "label": _short_range(b0, b1),
-                        "top": (b0 - start) / span * 100,
-                        "height": max(b1 - b0, 15) / span * 100,
-                    }
-                )
-            if cluster:
-                flush()
-        days.append({"day": d, "blocks": blocks})
+    def blocks(day):
+        for lane, a in enumerate(accounts):
+            mine = [(b0, b1, s) for d, b0, b1, s in pieces if d == day and s.zoom_account_id == a.id]
+            yield from (block(lane, *placed) for placed in _side_by_side(mine))
+
     return {
-        "days": days,
+        "days": [{"day": d, "blocks": list(blocks(d))} for d in (6, 0, 1, 2, 3, 4, 5)],
         "start": start,
         "end": end,
         "hours": list(range(start // 60, end // 60)),
-        "lanes": max(len(shown), 1),
+        "lanes": max(len(accounts), 1),
         "color_of": color_of,
     }
 
