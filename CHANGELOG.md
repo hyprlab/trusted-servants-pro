@@ -26,6 +26,9 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - `marathon.slot_every`: the minutes from one slot's start to the next one's, for a break between them; 0 for none. Offered for slots shorter than an hour.
 - Admin tools for fellowship accounts (`app/routes/marathon_accounts.py`): edit, reset password, unlock and `marathon_account.password_reset_allowed`. They share the Reset password dialog (`_pwreset_modal.html`, `pwreset_action`) and the password generator (`users/_pwgen_fields.html`) with the Users screen, and are in the activity log.
 - Two-factor sign-in for fellowship accounts (`app/marathons/second_factor.py`). The columns and methods are a mixin shared with `User` (`app/models/second_factor.py`), and wrong codes have their own limit (`mx_code`).
+- `require_2fa` in the Marathon website's settings asks every fellowship account for two-factor sign-in. While it is on, setup can't be skipped and a group can't turn it off.
+- `/tspro/marathons/fellowships` lists the fellowship types with their groups and marathons, and `/tspro/marathons/fellowships/<slug>` the marathons of one.
+- Dialogs on the Marathon website's admin screens are drawers (`.modal--drawer`). Those it shares with other screens become drawers there (`admin/page-swap.js`, `data-drawers` on the section menu).
 - `POST /tspro/marathons/accounts/bulk` deletes the accounts checked in the list, through the shared bulk selection of `admin/controls.js`.
 - Web addresses in marathon forms are completed and checked in the browser and on the server (`app/marathons/links.py`, `static/marathons/js/links.js`).
 - `marathon_account.meets_online` and `meets_in_person`, set by the sign-up form and the group's profile.

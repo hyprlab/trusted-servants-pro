@@ -1,12 +1,12 @@
 {#- Bringing in a schedule someone already has: give it, match the columns of
     a table, look it over. js/importer.js runs the steps, app/marathons/importing/
     reads. Nothing is saved until the schedule is. -#}
-{% macro step(title) %}<h2 tabindex="-1"><span data-title>{{ title }}</span><small data-at></small></h2>{% endmacro %}
-<dialog id="paste" class="ac-dialog ac-dialog--wide ac-import" data-import data-read="{{ desk.url('read_schedule', marathon_id=marathon.id) }}" data-csrf="{{ csrf_token() }}" aria-label="Import a schedule">
+{% macro step(title) %}<header><h2 tabindex="-1"><span data-title>{{ title }}</span><small data-at></small></h2><button type="button" class="{{ desk.look.icon }}" data-close aria-label="Close">{{ icon('x') }}</button></header>{% endmacro %}
+<dialog id="paste" class="ac-dialog ac-import" data-import data-read="{{ desk.url('read_schedule', marathon_id=marathon.id) }}" data-csrf="{{ csrf_token() }}" aria-label="Import a schedule">
   <form data-step="give" novalidate>{{ step('Import a schedule') }}
     <div class="{{ 'ds-seg-btns' if desk.is_admin else 'mx-seg' }}" role="group" aria-label="What you have">
       <label><input type="radio" name="from" value="text" checked{% if desk.is_admin %} class="mx-sr"{% endif %}><span>Paste text</span></label><label><input type="radio" name="from" value="file"{% if desk.is_admin %} class="mx-sr"{% endif %}><span>CSV file</span></label></div>
-    <div class="ac-field" data-from="text"><label for="pt" class="mx-sr">Your schedule</label><textarea id="pt" name="text" rows="11" aria-describedby="h-pt" placeholder="Thursday, December 24&#10;6 PM Opening meeting - Maria S.&#10;7:00-7:50 Gratitude, John D.&#10;Speaker meeting at 8pm (90 min)"></textarea>
+    <div class="ac-field" data-from="text"><label for="pt" class="mx-sr">Your schedule</label><textarea id="pt" name="text" rows="11" autofocus aria-describedby="h-pt" placeholder="Thursday, December 24&#10;6 PM Opening meeting - Maria S.&#10;7:00-7:50 Gratitude, John D.&#10;Speaker meeting at 8pm (90 min)"></textarea>
       <p class="ac-help" id="h-pt">Paste it the way it is, from an email, a web page or a flyer. Every meeting needs a time; the order of the rest doesn't matter.</p></div>
     <div class="ac-drop" data-from="file" data-file hidden>{{ icon('file-text', 'ac-big') }}
       <label class="{{ desk.look.main }}" for="pf">{{ icon('upload') }}<span data-says>Choose a CSV file</span></label><p class="ac-help">or drop it here. Up to 100 KB. Excel, Numbers and Google Sheets can save a sheet as CSV.</p>

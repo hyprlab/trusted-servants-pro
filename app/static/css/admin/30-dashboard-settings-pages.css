@@ -114,7 +114,7 @@
 .confirm-modal { z-index: 200; }
 /* By ID: a small card at every width, not the full-screen sheet other
    admin dialogs become on a phone. */
-#tsp-confirm .modal-panel { width: min(440px, calc(100% - 32px)); max-width: 440px; height: auto; max-height: 90vh;
+#tsp-confirm:not(.modal--drawer) .modal-panel { width: min(440px, calc(100% - 32px)); max-width: 440px; height: auto; max-height: 90vh;
   margin: 18vh auto 0; border: 1px solid var(--border); border-radius: var(--r-2xl); }
 .confirm-body { flex-direction: row; gap: var(--gap-xl); align-items: flex-start; padding: 22px 22px 18px; }
 .confirm-icon { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;

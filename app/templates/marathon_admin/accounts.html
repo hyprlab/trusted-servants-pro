@@ -18,7 +18,7 @@
         {% call bulk_bar() %}<button type="button" class="btn btn-sm btn-danger" data-bulk="delete" data-bulk-noun="account" data-bulk-confirm="Their marathons, schedules and artwork are deleted too. This can't be undone.">Delete</button>{% endcall %}{% else %}<p class="muted">{{ 'Nothing matches that search.' if q else 'Nobody is waiting.' if show == 'pending' else 'None.' }}</p>{% endif %}</div></section>
   </div></div>
 {% include "marathon_admin/_account_dialogs.html" %}
-<div class="modal" id="account-modal" aria-hidden="true"><div class="modal-backdrop" data-close></div><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="account-new-title">
+<div class="modal modal--drawer" id="account-modal" aria-hidden="true"><div class="modal-backdrop" data-close></div><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="account-new-title">
   <div class="modal-head"><h2 id="account-new-title">Add an account</h2><button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button></div>
   <form class="form" method="post" action="{{ url_for('main.marathon_account_add') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="modal-body">

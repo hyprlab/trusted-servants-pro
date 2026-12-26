@@ -21,7 +21,8 @@ New features:
 - fellowship accounts: sign up, confirm the email address, then post and update marathons without an admin
 - sign-up settings for fellowship accounts: open to everyone, with approval or off, with a Cloudflare Turnstile check of its own
 - password reset, unlock, editing and bulk delete of fellowship accounts by an admin, as for TS Pro users
-- two-factor sign-in for fellowship accounts, turned on by the group or required by an admin
+- two-factor sign-in for fellowship accounts, turned on by the group or required by an admin for one account or all
+- a Fellowships screen in TS Pro admin with the marathons of one fellowship at a time
 - a marathon schedule with every time slot laid out from the start to the end, ready to fill in
 - marathon schedules read from pasted text in any shape, or from a CSV file with a step to match its columns
 - breaks between marathon meetings, such as 50-minute meetings that start every hour

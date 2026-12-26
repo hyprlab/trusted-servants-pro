@@ -1,7 +1,7 @@
-{#- The dialogs for fellowship accounts: Edit, filled from the button that
+{#- The drawers for fellowship accounts: Edit, filled from the button that
     opened it, and the Reset password one of TS Pro's own users. -#}
 {% set _here = request.script_root ~ request.path ~ ('?show=' ~ show if show is defined else '') %}
-<div class="modal" id="account-edit-modal" aria-hidden="true"><div class="modal-backdrop" data-close></div><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="account-edit-title">
+<div class="modal modal--drawer" id="account-edit-modal" aria-hidden="true"><div class="modal-backdrop" data-close></div><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="account-edit-title">
   <div class="modal-head"><h2 id="account-edit-title">Edit account</h2><button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button></div>
   <form class="form" method="post" action="" data-account-form><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="return_url" value="{{ _here }}">
     <div class="modal-body">
@@ -13,12 +13,12 @@
           <label class="mode-toggle user-edit-toggle"><input type="checkbox" name="password_reset_allowed" value="1"><span class="mode-track"><span class="mode-thumb"></span></span>
             <span class="user-edit-toggle-label"><b>Self-reset password</b><span class="muted smaller">The group may use Forgot your password on the website.</span></span></label>
           <label class="mode-toggle user-edit-toggle" title="Turning it off clears what the group set up. Do that when it lost its phone and its recovery codes."><input type="checkbox" name="mfa_required" value="1"><span class="mode-track"><span class="mode-thumb"></span></span>
-            <span class="user-edit-toggle-label"><b>Require two-factor (2FA)</b><span class="muted smaller">The group sets it up at its next sign-in.</span></span></label>
+            <span class="user-edit-toggle-label"><b>Require two-factor (2FA)</b><span class="muted smaller">{{ 'Every account has to use it. Turning this off clears what this group set up, so it can start over.' if mx.require_2fa else 'The group sets it up at its next sign-in.' }}</span></span></label>
           <div class="user-edit-pw-row" data-account-password><span class="user-edit-toggle-label"><b>Password</b><span class="muted smaller">Set a new one and email it to the group.</span></span>
             <button type="button" class="btn btn-sm js-pwreset-open">{{ icon('key') }} Reset password</button></div></div></section></div>
     <div class="modal-foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Save changes</button></div></form></div></div>
 <button type="button" hidden data-open-modal="account-edit-modal" data-account-opener></button>
-{% with return_url = _here, pwreset_action = url_for('main.marathon_account_reset', account_id=0) %}{% include "_pwreset_modal.html" %}{% endwith %}
+{% with drawer = true, return_url = _here, pwreset_action = url_for('main.marathon_account_reset', account_id=0) %}{% include "_pwreset_modal.html" %}{% endwith %}
 <script>
 (function () {
   const form = document.querySelector('[data-account-form]');

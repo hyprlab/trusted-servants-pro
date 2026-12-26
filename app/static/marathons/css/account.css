@@ -89,10 +89,20 @@ html[data-theme="dark"] .ac-delete { color: #2b0610; }
 .ac-mine .mx-row-title .mx-badge { vertical-align: .1em; }
 .ac-state { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--mx-soft); font-size: .97rem; }
 .ac-on { background: color-mix(in srgb, #11a36a 20%, var(--mx-surface)); color: color-mix(in srgb, #11a36a 60%, var(--mx-ink)); }
-.ac-dialog { width: min(500px, 100vw - 32px); padding: 28px; border: 0; border-radius: var(--mx-r); background: var(--mx-surface); color: var(--mx-ink); box-shadow: 0 40px 90px -20px rgb(0 0 0 / 55%); }
-.ac-dialog--wide { width: min(680px, 100vw - 32px); }
-.ac-dialog::backdrop { background: rgb(4 12 14 / 60%); }
-.ac-dialog form { display: grid; gap: 16px; }
+/* A drawer: a dialog that slides in from the right edge, as tall as the window. */
+.ac-dialog { position: fixed; inset: 0 0 0 auto; width: min(560px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; overflow: auto; overscroll-behavior: contain; border: 0; background: var(--mx-surface); color: var(--mx-ink); box-shadow: -20px 0 60px rgb(0 0 0 / 30%); translate: 100% 0; transition: translate .28s cubic-bezier(.32, .72, 0, 1), overlay .28s allow-discrete, display .28s allow-discrete; }
+.ac-dialog[open] { translate: 0 0; }
+.ac-dialog::backdrop { background: rgb(4 12 14 / 55%); opacity: 0; transition: opacity .28s ease, overlay .28s allow-discrete, display .28s allow-discrete; }
+.ac-dialog[open]::backdrop { opacity: 1; }
+@starting-style {
+  .ac-dialog[open] { translate: 100% 0; }
+  .ac-dialog[open]::backdrop { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ac-dialog, .ac-dialog::backdrop { transition: none; } }
+.ac-dialog form { display: flex; flex-direction: column; gap: 16px; min-height: 100%; padding: 0 26px; }
+.ac-dialog form > header { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 -26px 6px; padding: 14px 14px 14px 26px; background: var(--mx-surface); }
+.ac-dialog form > header > button { flex: none; width: auto; min-width: 0; }
+.ac-dialog form > .ac-actions { position: sticky; bottom: 0; z-index: 3; margin: auto -26px 0; padding: 16px 26px; background: var(--mx-surface); }
 
 /* ———— The editor ———— */
 /* Its parts stand beside the page, under the marathon's ring. In TS Pro
@@ -165,7 +175,7 @@ html[data-theme="dark"] .ac-delete { color: #2b0610; }
 .ac-row.is-gap::before { content: attr(data-gap); grid-column: 1 / -1; color: var(--mx-soft); font-size: .9rem; }
 
 /* ———— Importing a schedule (_import.html) ———— */
-.ac-import h2 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; outline: 0; }
+.ac-import h2 { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; outline: 0; }
 .ac-import h2 small { color: var(--mx-soft); font-size: .93rem; font-weight: 600; letter-spacing: 0; }
 .ac-import > form[hidden], .ac-import form > [hidden], .ac-import [data-notes]:empty { display: none; }
 .ac-import > form > :is(.mx-seg, .ds-seg-btns) { justify-self: start; }
@@ -180,8 +190,8 @@ html[data-theme="dark"] .ac-delete { color: #2b0610; }
 .ac-match.is-out > div:first-child { opacity: .6; }
 .ac-length { cursor: default; }
 .mx-account .ac-length input { width: 84px; height: 40px; padding: 5px 10px; border: 1.5px solid var(--ac-edge); border-radius: var(--mx-r-s); background: var(--ac-fill); color: var(--mx-ink); }
-.ac-found { max-height: min(400px, 42svh); overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px 12px; border-radius: var(--mx-r-s); background: var(--ac-sheet, var(--ac-fill)); }
-.ac-found h3 { position: sticky; top: -4px; padding: 14px 0 6px; background: inherit; font-size: 1.02rem; }
+.ac-found { padding: 4px 16px 12px; border-radius: var(--mx-r-s); background: var(--ac-sheet, var(--ac-fill)); }
+.ac-found h3 { padding: 14px 0 6px; background: inherit; font-size: 1.02rem; }
 .ac-found section { background: inherit; }
 .ac-found ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .ac-found li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; line-height: 1.35; }
@@ -189,7 +199,6 @@ html[data-theme="dark"] .ac-delete { color: #2b0610; }
 .ac-found b { font-weight: 600; overflow-wrap: anywhere; }
 .ac-left-out { max-height: 130px; margin: 8px 0 0; padding: 0; overflow-y: auto; color: var(--mx-soft); font-size: .95rem; list-style: none; overflow-wrap: anywhere; }
 @media (max-width: 560px) {
-  .ac-dialog.ac-import { padding: 20px; }
   .ac-match { grid-template-columns: minmax(0, 1fr); padding-block: 10px; }
 }
 

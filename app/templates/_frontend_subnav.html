@@ -1,6 +1,6 @@
 {# Secondary sidebar for the website admin area. Used inside every
    /tspro/frontend/* page to give the GitHub-style grouped settings layout. #}
-<aside class="fe-subnav" aria-label="Website sections">
+<aside class="fe-subnav" aria-label="Website sections"{% if site and site.is_marathon %} data-drawers{% endif %}>
   <div class="fe-subnav-head">
     <div class="fe-subnav-sub">
       {% if site and site.frontend_enabled %}
