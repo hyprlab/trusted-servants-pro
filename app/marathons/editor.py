@@ -7,7 +7,7 @@ app/routes/marathon_editor.py."""
 from flask import abort, flash, jsonify, redirect, request, url_for
 
 from ..models import Marathon, SiteSetting, db
-from . import accounts, artwork, drafting, links, places, queries, schedule_edit, times
+from . import accounts, artwork, drafting, importing, links, places, queries, schedule_edit, times
 from .account_views import approved, page
 from .blueprint import bp
 from .context import base_url, card
@@ -143,6 +143,7 @@ def _editor(desk, marathon, tab, problems=None, values=None):
         if tab == "schedule"
         else [],
         kinds=MEETING_KINDS,
+        import_fields=importing.table.FIELDS,
         **_choices(desk, marathon.timezone),
     )
 
@@ -188,17 +189,15 @@ def save_schedule(desk, marathon_id):
 
 
 def read_schedule(desk, marathon_id):
-    """Rows from a pasted list. Nothing is saved until Save."""
-    marathon, data = desk.find(marathon_id), _body()
-    kept = times.to_local(marathon.starts_at, marathon.timezone).date()
-    first = queries.parse_date(str(data.get("first_day") or "")) or kept
-    raw = str(data.get("minutes") or "")
-    minutes = max(5, min(600, int(raw))) if raw.isdigit() else 60
-    rows, skipped = schedule_edit.parse(str(data.get("text") or "")[:100_000], first, minutes)
-    if not rows:
-        error = "No meeting times were found. Put each meeting on its own line, starting with a time such as 6:00 PM."
-        return jsonify(ok=False, error=error), 400
-    return jsonify(ok=True, rows=rows, skipped=skipped[:20])
+    """A pasted list or a CSV file, read. Nothing is saved until Save."""
+    marathon = desk.find(marathon_id)
+    start = times.to_local(marathon.starts_at, marathon.timezone).replace(tzinfo=None)
+    zone = request.form.get("timezone", "")
+    zone = zone if times.is_zone(zone) else marathon.timezone
+    try:
+        return jsonify(ok=True, **importing.answer(request.form, request.files.get("file"), start, zone))
+    except importing.ReadError as e:
+        return jsonify(ok=False, error=str(e)), 400
 
 
 # ———— Artwork ————

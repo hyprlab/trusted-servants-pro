@@ -1,6 +1,7 @@
 /* The fellowship account's pages: dialogs, the unsaved-changes guard, the
    online and in-person parts of a form, and artwork. */
 import { $, all } from "./dom.js";
+import { dropZone } from "./drop.js";
 
 // ———— Dialogs ————
 document.addEventListener("click", e => {
@@ -56,14 +57,7 @@ logo?.addEventListener("change", () => {
   $(".ac-logo > :first-child", box).replaceWith(picture);
   $("[data-says]", box).textContent = `${file.name}. Save to keep it.`;
 });
-all("[data-drop]").forEach(drop => {
-  const input = $("input[type=file]", drop);
-  const send = () => { if (input.files.length) { $("[data-says]", drop).textContent = "Uploading"; drop.submit(); } };
-  input.addEventListener("change", send);
-  for (const type of ["dragenter", "dragover"]) drop.addEventListener(type, e => { e.preventDefault(); drop.classList.add("is-over"); });
-  for (const type of ["dragleave", "drop"]) drop.addEventListener(type, () => drop.classList.remove("is-over"));
-  drop.addEventListener("drop", e => { e.preventDefault(); input.files = e.dataTransfer.files; send(); });
-});
+all("[data-drop]").forEach(drop => dropZone(drop, () => { $("[data-says]", drop).textContent = "Uploading"; drop.submit(); }));
 const color = $("[data-color]");
 color?.addEventListener("input", () => {
   $("[data-own-color]").checked = true;

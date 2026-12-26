@@ -52,8 +52,8 @@ things up.
   then on it posts and updates its own marathons on simple pages that have
   nothing to do with TS Pro admin.
 - The schedule editor fills a whole day in one step (a meeting every hour,
-  for example), reads a schedule pasted from a document or spreadsheet, and
-  copies a past marathon to new dates.
+  for example), reads a schedule pasted in any shape or a CSV file, and copies
+  a past marathon to new dates.
 - Artwork upload for each marathon. A marathon without any gets a drawn cover
   in the color of its fellowship type.
 - Pages of its own made in the page builder (alpha), the homepage included, with

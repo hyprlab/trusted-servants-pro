@@ -28,7 +28,7 @@ html body .mx-account.mxa-editor {
   --mx-surface: var(--panel); --mx-bg: var(--panel); --mx-sunk: var(--bg); --mx-ink: var(--text); --mx-soft: var(--muted); --mx-line: var(--border);
   --mx-brand: var(--access); --mx-on-brand: #fff; --mx-accent: var(--access); --mx-link: var(--access); --mx-live: var(--danger);
   --mx-r: var(--radius); --mx-r-s: var(--r-md); --mx-r-btn: var(--r-btn); --mx-lift: var(--shadow); --mx-body-font: inherit; --mx-ease: ease; --mx-head-min: 0px;
-  --ac-pad: var(--card-pad-x); --ac-field-h: 38px; --ac-fill: var(--panel); --ac-edge: var(--border); --ac-pick: 16%;
+  --ac-pad: var(--card-pad-x); --ac-field-h: 38px; --ac-fill: var(--panel); --ac-edge: var(--border); --ac-pick: 16%; --ac-sheet: var(--bg);
 }
 .mxa-editor [hidden] { display: none !important; }
 .mxa-editor :is(input, select, textarea) { font: inherit; }

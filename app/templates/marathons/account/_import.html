@@ -1,0 +1,34 @@
+{#- Bringing in a schedule someone already has: give it, match the columns of
+    a table, look it over. js/importer.js runs the steps, app/marathons/importing/
+    reads. Nothing is saved until the schedule is. -#}
+{% macro step(title) %}<h2 tabindex="-1"><span data-title>{{ title }}</span><small data-at></small></h2>{% endmacro %}
+<dialog id="paste" class="ac-dialog ac-dialog--wide ac-import" data-import data-read="{{ desk.url('read_schedule', marathon_id=marathon.id) }}" data-csrf="{{ csrf_token() }}" aria-label="Import a schedule">
+  <form data-step="give" novalidate>{{ step('Import a schedule') }}
+    <div class="{{ 'ds-seg-btns' if desk.is_admin else 'mx-seg' }}" role="group" aria-label="What you have">
+      <label><input type="radio" name="from" value="text" checked{% if desk.is_admin %} class="mx-sr"{% endif %}><span>Paste text</span></label><label><input type="radio" name="from" value="file"{% if desk.is_admin %} class="mx-sr"{% endif %}><span>CSV file</span></label></div>
+    <div class="ac-field" data-from="text"><label for="pt" class="mx-sr">Your schedule</label><textarea id="pt" name="text" rows="11" aria-describedby="h-pt" placeholder="Thursday, December 24&#10;6 PM Opening meeting - Maria S.&#10;7:00-7:50 Gratitude, John D.&#10;Speaker meeting at 8pm (90 min)"></textarea>
+      <p class="ac-help" id="h-pt">Paste it the way it is, from an email, a web page or a flyer. Every meeting needs a time; the order of the rest doesn't matter.</p></div>
+    <div class="ac-drop" data-from="file" data-file hidden>{{ icon('file-text', 'ac-big') }}
+      <label class="{{ desk.look.main }}" for="pf">{{ icon('upload') }}<span data-says>Choose a CSV file</span></label><p class="ac-help">or drop it here. Up to 100 KB. Excel, Numbers and Google Sheets can save a sheet as CSV.</p>
+      <input id="pf" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"></div>
+    <p class="ac-problem" data-problem role="alert" hidden></p>
+    <div class="ac-actions"><button type="button" class="{{ desk.look.quiet }}" data-close>Cancel</button><button class="{{ desk.look.main }}" data-go>Continue</button></div></form>
+
+  <form data-step="match" novalidate hidden>{{ step('Match the columns') }}
+    <p class="ac-lead" data-about></p>
+    <label class="ac-check"><input type="checkbox" name="header"> The first row has the names of the columns</label>
+    <div class="ac-matches" data-columns></div>
+    <p class="ac-problem" data-problem role="alert" hidden></p>
+    <div class="ac-actions"><button type="button" class="{{ desk.look.link }}" data-as-list>It isn't a table</button><button type="button" class="{{ desk.look.quiet }}" data-back>Back</button><button class="{{ desk.look.main }}" data-go>Continue</button></div></form>
+
+  <form data-step="review" novalidate hidden>{{ step('Look it over') }}
+    <div class="ac-lead" data-notes></div>
+    <label class="ac-check" data-shift hidden><input type="checkbox" name="shift" checked> <span></span></label>
+    <label class="ac-check ac-length" data-length hidden><span></span><input type="number" name="minutes" min="5" max="600" step="5" inputmode="numeric"></label>
+    <div class="ac-found" data-found tabindex="0" role="group" aria-label="The meetings found"></div>
+    <details class="ac-more" data-left hidden><summary></summary><ul class="ac-left-out"></ul></details>
+    <label class="ac-check" data-replace><input type="checkbox" name="replace"> Replace the meetings already here</label>
+    <div class="ac-actions"><button type="button" class="{{ desk.look.quiet }}" data-back>Back</button><button class="{{ desk.look.main }}" data-go></button></div></form>
+
+  <template data-column><div class="ac-match"><div><b></b><small></small></div><div class="ac-field mx-select"><select><option value="">Leave it out</option>{% for key, label in import_fields %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></div></div></template>
+</dialog>

@@ -1,7 +1,8 @@
 /* The schedule editor of a fellowship's marathon: every meeting in rows by
    day, and between them the time slots still open. Typing in a slot makes it
    a meeting; the ones left empty aren't sent. Nothing is stored until Save. */
-import { $, all, say } from "./dom.js";
+import { $, all, ask, say } from "./dom.js";
+import { importing } from "./importer.js";
 import { asTyped, clockOf, holds, minuteOf, nextStart, show, slots, span, told, watch } from "./span.js";
 
 const box = $("[data-schedule]");
@@ -194,52 +195,21 @@ box.addEventListener("click", e => {
   if (e.target.closest("[data-save-now]")) save();
 });
 
-async function post(url, body) {
-  let reply = null;
-  try {
-    const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": box.dataset.csrf }, body: JSON.stringify(body) });
-    reply = await response.json();
-  } catch { /* told below */ }
-  return reply || { ok: false, error: "That didn't reach the site. Check your connection and try again. Your changes are still here." };
-}
-
-// A pasted list adds rows; nothing is stored until Save.
-function pasting(form) {
-  form.addEventListener("submit", async e => {
-    e.preventDefault();
-    const data = Object.fromEntries(new FormData(form));
-    const problem = $("[data-problem]", form);
-    problem.hidden = true;
-    const reply = await post(box.dataset.read, { ...data, first_day: clockOf(span.from).date });
-    if (!reply.ok) { problem.textContent = reply.error; problem.hidden = false; return; }
-    remember();
-    const made = keyed(reply.rows);
-    rows = data.replace ? made : rows.concat(made);
-    changed();
-    draw();
-    form.closest("dialog").close();
-    const lost = reply.skipped?.length || 0;
-    showSkipped(reply.skipped || []);
-    say(`${plural(made.length)} added${lost ? `, ${lost} line${lost === 1 ? "" : "s"} skipped` : ""}`);
-  });
-}
-function showSkipped(lines) {
-  $("[data-skipped]", box)?.remove();
-  if (!lines.length) return;
-  const note = document.createElement("p");
-  note.className = "mx-note mx-note--warn mx-lines";
-  note.dataset.skipped = "";
-  note.textContent = `These lines had no time we could read, so they were left out:\n${lines.join("\n")}`;
-  $("[data-days]", box).before(note);
-}
-pasting($("[data-read-form]", box));
+// A list or a file adds rows; nothing is stored until Save.
+importing((found, replace) => {
+  remember();
+  const made = keyed(found);
+  rows = replace ? made : rows.concat(made);
+  changed();
+  draw();
+  say(`${plural(made.length)} added. Save to keep ${made.length === 1 ? "it" : "them"}.`);
+});
 
 // Another start, end, slot length or break. A new day moves every meeting; a new
 // time adds or takes open slots, and stops at a meeting.
 function retime({ from, to, slot, every, days }) {
   remember();
   Object.assign(span, { from, to, slot, every });
-  $("#pm").value = Math.min(slot, 600);
   if (days) rows.filter(r => r.date).forEach(r => { r.date = clockOf(minuteOf(r.date, "00:00") + days * 1440).date; });
   changed();
   draw();
@@ -252,7 +222,7 @@ async function save() {
   button.disabled = true;
   rows = sorted().filter(r => !isFree(r));
   const sent = rows.map(r => ({ id: r.id, ...Object.fromEntries(FIELDS.map(k => [k, r[k] ?? ""])) }));
-  const reply = await post(box.dataset.save, { when: asTyped(), rows: sent });
+  const reply = await ask(box.dataset.save, box.dataset.csrf, { when: asTyped(), rows: sent });
   button.disabled = false;
   if (reply.ok) {
     const open = rows.map(r => r.open);

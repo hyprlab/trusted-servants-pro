@@ -14,6 +14,17 @@ export function say(text) {
   toastTimer = setTimeout(() => box.classList.remove("is-on"), 2200);
 }
 
+/** Post JSON, or a form's data, and get the site's answer. */
+export async function ask(url, csrf, body) {
+  const form = body instanceof FormData, headers = { "X-CSRFToken": csrf };
+  if (!form) headers["Content-Type"] = "application/json";
+  try {
+    return await (await fetch(url, { method: "POST", headers, body: form ? body : JSON.stringify(body) })).json();
+  } catch {
+    return { ok: false, error: "That didn't reach the site. Check your connection and try again. Your changes are still here." };
+  }
+}
+
 /** Say what is wrong with a field, under it. */
 export function complain(input, text) {
   settle(input);

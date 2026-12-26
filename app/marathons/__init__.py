@@ -12,7 +12,8 @@ the fellowships themselves.
   paging.py         long lists that grow on scrolling
   schedule.py       a marathon's meetings grouped by day and part of day
   calendar.py       the month, week and day calendars
-  schedule_edit.py  pasting and saving a schedule
+  schedule_edit.py  saving a schedule
+  importing/        reading one from a pasted list or a CSV file
   artwork.py        uploaded artwork and logos
   accounts.py       fellowship accounts: sessions, sign-in limits, passwords
   drafting.py       saving, copying and publishing a marathon
