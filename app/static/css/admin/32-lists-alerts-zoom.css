@@ -108,7 +108,7 @@ html.is-live-loading [data-live="main"] { opacity: .65; transition: opacity 120m
 
 .lst-thumb--photo img { object-fit: cover; }
 .lst-thumb--post { background: var(--brand-soft); color: var(--access, var(--brand)); }
-.lst-tbl .lst-check-col { width: 28px; padding-right: 0; }
+:is(.tbl, .lst-tbl) .lst-check-col { width: 28px; padding-right: 0; }
 .lst-check { display: inline-flex; align-items: center; justify-content: center; padding: 4px; cursor: pointer; }
 .lst-check input { margin: 0; cursor: pointer; }
 .lst-tbl tbody tr.is-selected, .lst-tbl tbody tr.is-selected:hover { background: color-mix(in srgb, var(--brand) 8%, transparent); }
@@ -137,6 +137,7 @@ html.is-live-loading [data-live="main"] { opacity: .65; transition: opacity 120m
   position: sticky;
   bottom: 0;
   z-index: 3;
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--gap-sm) var(--gap-lg);
