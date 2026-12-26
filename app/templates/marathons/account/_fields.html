@@ -93,8 +93,8 @@
 {%- macro meets_field(label) -%}
 {% set problem = problems.get('meets') %}
 <fieldset class="ac-field ac-wide ac-meets{% if problem %} has-problem{% endif %}"{{ _described('meets', '', problem) }}><legend>{{ label }}</legend><div class="ac-tiles">
-  {% for name, text, about in [('meets_online', 'Online', 'By video or phone'), ('meets_in_person', 'In person', 'At a place people come to')] %}
-  <label><input type="checkbox" name="{{ name }}" value="1"{% if values.get(name) %} checked{% endif %}><span><i>{{ icon('check') }}</i><b>{{ text }}</b><small>{{ about }}</small></span></label>
+  {% for name, text in [('meets_online', 'Online'), ('meets_in_person', 'In person')] %}
+  <label><input type="checkbox" name="{{ name }}" value="1"{% if values.get(name) %} checked{% endif %}><span><i>{{ icon('check') }}</i><b>{{ text }}</b></span></label>
   {% endfor %}</div>{{ _after('meets', '', problem) }}
   <div class="ac-reveal"><div>
     <div class="ac-based"><div><p class="ac-label">Is your group based somewhere?</p><p class="ac-help">Helps people nearby find you. Leave this empty if you're not tied to a place.</p></div></div>

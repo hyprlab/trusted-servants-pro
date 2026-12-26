@@ -41,8 +41,8 @@ html[data-theme="dark"] :is(.mx-account, .mx-joinsec) { --ac-fill: var(--mx-sunk
 .ac-tiles input:focus-visible + span { outline: 3px solid var(--mx-accent); outline-offset: 2px; }
 .ac-platforms .ac-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr)); }
 .ac-meets .ac-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
-.ac-meets .ac-tiles span { position: relative; padding-right: 50px; }
-.ac-meets i { position: absolute; top: 15px; right: 15px; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--mx-soft); border-radius: 6px; transition: background .2s, border-color .2s; }
+.ac-meets .ac-tiles span { position: relative; align-content: center; padding-right: 50px; }
+.ac-meets i { position: absolute; top: calc(50% - 12px); right: 15px; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--mx-soft); border-radius: 6px; transition: background .2s, border-color .2s; }
 .ac-meets i .icon { width: 16px; height: 16px; margin: 0; color: var(--mx-surface); opacity: 0; transform: scale(.5); transition: opacity .2s, transform .2s; }
 .ac-meets input:checked + span i { border-color: var(--mx-link); background: var(--mx-link); }
 .ac-meets input:checked + span i .icon { opacity: 1; transform: none; }
