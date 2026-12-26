@@ -38,32 +38,23 @@ _ABOUT = (
     "<p>A marathon is a run of recovery meetings back to back, often all day and all night over a holiday. "
     "Groups host them so nobody has to spend a hard day alone.</p>"
 )
-_ACCOUNT_STEP = {
-    "title": "Create an account",
-    "text": "<p>One account per group. Tell us who you are and how to reach you.</p>",
+_POST_STEPS = {
+    "heading": "Three easy steps",
+    "items": [
+        {
+            "title": "Create an account",
+            "text": "<p>One account per group. Tell us who you are and how to reach you.</p>",
+        },
+        {
+            "title": "Post your marathon",
+            "text": "<p>Easily upload your marathon to the site. Changes and updates happen instantly.</p>",
+        },
+        {
+            "title": "Share it",
+            "text": "<p>Share the unique marathon URL with your fellows so they can easily find it.</p>",
+        },
+    ],
 }
-_HOME_STEPS = [
-    _ACCOUNT_STEP,
-    {
-        "title": "Post your marathon",
-        "text": "<p>Easily upload your marathon to the site. Changes and updates happen instantly.</p>",
-    },
-    {
-        "title": "Share it",
-        "text": "<p>Share the unique marathon URL with your fellows so they can easily find it.</p>",
-    },
-]
-_POST_STEPS = [
-    _ACCOUNT_STEP,
-    {
-        "title": "Confirm your email",
-        "text": "<p>We send you a code to type in. Then you choose a password.</p>",
-    },
-    {
-        "title": "Post and update",
-        "text": "<p>Add your marathon, its schedule and artwork. Change it any time.</p>",
-    },
-]
 _POST_FAQ = [
     {
         "title": "Do my changes need approval?",
@@ -90,7 +81,7 @@ TEMPLATES = [
             ("mx_featured", {}),
             ("mx_fellowships", {}),
             ("mx_cta", {}),
-            ("mx_steps", {"heading": "Three easy steps", "items": _HOME_STEPS}),
+            ("mx_steps", _POST_STEPS),
         ),
     ),
     PageTemplate(
@@ -141,7 +132,7 @@ TEMPLATES = [
                 },
             ),
             ("mx_join", {}),
-            ("mx_steps", {"items": _POST_STEPS}),
+            ("mx_steps", _POST_STEPS),
             ("mx_faq", {"items": _POST_FAQ}),
         ),
     ),
