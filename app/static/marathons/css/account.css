@@ -222,6 +222,11 @@ html[data-theme="dark"] .ac-delete { color: #2b0610; }
   .ac-grid { grid-template-columns: minmax(0, 1fr); }
   .ac-save { bottom: 10px; }
   .ac-save .mx-btn--big { min-height: 48px; padding: 10px 20px; font-size: 1rem; }
+  /* With two ways to save, what the bar says and Undo are a line above them. */
+  .ac-save:has([data-save-on], [name="after"]) { flex-wrap: wrap; justify-content: end; max-width: 330px; }
+  .ac-save:has([data-save-on], [name="after"]) .ac-dirty { flex: 1 0 100%; }
+  .ac-save:has([data-undo]:not([hidden])) .ac-dirty { flex-basis: calc(100% - 130px) !important; }
+  .ac-save button { white-space: nowrap; }
 }
 @media (max-width: 480px) {
   .ac-out { padding-inline: 12px; }

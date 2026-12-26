@@ -192,7 +192,8 @@ box.addEventListener("click", e => {
     changed();
     draw();
   }
-  if (e.target.closest("[data-save-now]")) save();
+  const button = e.target.closest("[data-save-now], [data-save-on]");
+  if (button) save(button);
 });
 
 // A list or a file adds rows; nothing is stored until Save.
@@ -217,19 +218,19 @@ function retime({ from, to, slot, every, days }) {
 }
 watch(retime, changed);
 
-async function save() {
-  const button = $("[data-save-now]", box);
-  button.disabled = true;
+async function save(button) {
+  const buttons = all("[data-save-now], [data-save-on]", box);
+  buttons.forEach(b => { b.disabled = true; });
   rows = sorted().filter(r => !isFree(r));
   const sent = rows.map(r => ({ id: r.id, ...Object.fromEntries(FIELDS.map(k => [k, r[k] ?? ""])) }));
   const reply = await ask(box.dataset.save, box.dataset.csrf, { when: asTyped(), rows: sent });
-  button.disabled = false;
+  buttons.forEach(b => { b.disabled = false; });
   if (reply.ok) {
     const open = rows.map(r => r.open);
     rows = keyed(reply.rows.map((r, i) => ({ ...r, open: open[i] })));
     dirty = false;
     $("[data-dirty]", box).textContent = "Saved";
-    if (box.dataset.next && rows.length) { location.assign(box.dataset.next); return; }
+    if ("saveOn" in button.dataset) { location.assign(box.dataset.next); return; }
     draw();
     return;
   }

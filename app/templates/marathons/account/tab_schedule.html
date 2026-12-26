@@ -11,7 +11,7 @@
   <div class="ac-panel"><div class="ac-sched-head"><div><h2 data-count>Schedule</h2><p>Fill in the slots you have a meeting for. Visitors don't see the open ones.</p></div>
     <div class="ac-tools"><button type="button" class="{{ desk.look.quiet }}" data-open="paste">{{ icon('upload') }}Paste or import</button><button type="button" class="{{ desk.look.quiet }}" data-add>{{ icon('plus') }}Add a meeting</button></div></div>
   <div data-days></div></div>
-  <div class="ac-save"><span class="ac-dirty" data-dirty role="status"></span><button type="button" class="{{ desk.look.quiet }}" data-undo hidden>{{ icon('undo') }}Undo</button><button type="button" class="{{ desk.look.big }}" data-save-now>Save schedule</button></div>
+  <div class="ac-save"><span class="ac-dirty" data-dirty role="status"></span><button type="button" class="{{ desk.look.quiet }}" data-undo hidden>{{ icon('undo') }}Undo</button>{% if marathon.status == 'draft' %}<button type="button" class="{{ desk.look.quiet }}" data-save-now>Save</button><button type="button" class="{{ desk.look.big }}" data-save-on>Save and continue{{ icon('arrow-right') }}</button>{% else %}<button type="button" class="{{ desk.look.big }}" data-save-now>Save</button>{% endif %}</div>
   <template data-row><div class="ac-row">
       <label class="ac-c-time"><span>Starts</span><input type="time" data-k="start" required></label>
       <label class="ac-c-len"><span>Minutes</span><input type="number" data-k="minutes" min="1" max="1440" step="5" inputmode="numeric" required></label>
