@@ -47,7 +47,8 @@ _POST_STEPS = {
         },
         {
             "title": "Post your marathon",
-            "text": "<p>Easily upload your marathon to the site. Changes and updates happen instantly.</p>",
+            "text": "<p>Easily upload your marathon to the site. You're in control so any changes and updates are "
+            "made instantly.</p>",
         },
         {
             "title": "Share it",
