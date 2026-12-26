@@ -70,7 +70,14 @@
 .mx-footer nav.mx-footer-small { display: flex; flex-wrap: wrap; gap: 4px 20px; min-width: 0; }
 .mx-footer .mx-footer-copy { color: var(--mx-soft); }
 .mx-footer-copy a { color: inherit; }
-.mx-footer-powered { padding-top: 22px; border-top: 1px solid color-mix(in srgb, currentcolor 12%, transparent); color: var(--mx-soft); font-size: .88rem; text-align: center; }
+/* At the end of the left side; the very last thing on a phone. */
+.mx-footer .mx-footer-powered { margin: -22px 0 0; color: var(--mx-soft); font-size: .88rem; }
+.mx-footer--stacked .mx-footer-powered { text-align: center; }
+.mx-footer .mx-footer-brand .mx-footer-powered { margin-top: 20px; }
+@media (max-width: 720px) {
+  .mx-footer-rows:has(.mx-footer-brand .mx-footer-powered) { position: relative; padding-bottom: 56px; }
+  .mx-footer .mx-footer-brand .mx-footer-powered { position: absolute; bottom: 0; left: 0; margin: 0; }
+}
 .mx-footer-powered a { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
 .mx-footer-powered a:hover b { text-decoration: underline; }
 .mx-footer-powered img { display: block; }
