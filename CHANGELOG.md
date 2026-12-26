@@ -73,6 +73,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - An open marathon page asks for what changed within 3 seconds of a meeting's start or end. This and the next part of a long list no longer count as visits.
 - Inter comes in one file for each alphabet (`scripts/subset_inter.py`, rules in `css/admin/00-fonts.css`), and a browser loads only what a page uses: 107 KB for English instead of 352 KB. No character was dropped. The page builder uses the same rules.
 - Browsers may show a public marathon page again as it was left when the visitor goes back (`Cache-Control: private, no-cache` instead of `no-store`). `js/back.js` loads it again when a meeting on it started or ended, the calendar's present line moved, a setting of the visitor changed, or its `data-mx-sign` (`app/marathons/freshness.py`) is not the site's any more. Pages for people who are signed in, pages with forms and the Fellowship website stay `no-store`.
+- The live meeting bar's script is `js/site/live-bar.js`. It gets the seconds until a meeting opens or ends (`live_turn` in `app/utility_bar.py`, `turn` in `/api/live-meeting`) and asks again within 2 seconds of that. It used to notice within 30 seconds.
 - The first visit to the Marathon website loads the page a second time only when the visitor's time zone differs from the one used, and counts as one visit.
 
 ### Fixed

@@ -580,17 +580,17 @@ def api_live_meeting():
     Public — meeting names already show on the public site. Gated on the
     admin's live-badge toggle (``show_live``): returns ``{"live": false}``
     when the badge is disabled or no online/hybrid meeting is live right
-    now. The response is small and uncached (the global after-request hook
+    now. ``turn`` is the number of seconds until that may change.
+    The response is small and uncached (the global after-request hook
     already stamps non-asset paths ``no-store``)."""
     from flask import jsonify
 
-    from ..utility_bar import current_live_meeting, utility_bar_context
+    from ..utility_bar import current_live_meeting, live_turn, utility_bar_context
 
     site = _site()
-    ub = utility_bar_context(site)
-    if not ub.get("show_live"):
+    if not utility_bar_context(site).get("show_live"):
         return jsonify(live=False)
-    lm = current_live_meeting(site)
-    if not lm or not lm.get("meeting"):
-        return jsonify(live=False)
-    return jsonify(live=True, name=lm["meeting"].name, join_url=lm.get("join_url") or None)
+    live, turn = current_live_meeting(site), live_turn(site)
+    if live is None:
+        return jsonify(live=False, turn=turn)
+    return jsonify(live=True, name=live["meeting"].name, join_url=live["join_url"], turn=turn)
