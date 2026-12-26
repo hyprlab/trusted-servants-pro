@@ -21,6 +21,8 @@
       <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('shield') }}<span>Security check</span></div><p>Cloudflare Turnstile keeps bots from signing up.</p></div>
         <div class="dlg-section-fields user-edit-toggles">{{ toggle('signup_check', 'Turnstile on the sign-up form') }}
           {% if not keys %}<p class="mxa-problem small">There are no Turnstile keys yet, so the form has no check. Add them under {{ settings_link('security', 'Settings, Security') }}.</p>{% endif %}</div></section>
+      <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('key') }}<span>Two-factor sign-in</span></div></div>
+        <div class="dlg-section-fields user-edit-toggles">{{ toggle('require_2fa', 'Require two-factor (2FA) for every account') }}</div></section>
       <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('mail') }}<span>Text and email</span></div></div>
         <div class="dlg-section-fields"><label>Text over the form<textarea name="signup_intro" rows="3" maxlength="600" placeholder="{{ signup_texts[mx.signup_mode] }}">{{ mx.signup_intro }}</textarea></label>
           <label>Email new accounts to<input type="email" name="notify" value="{{ mx.notify }}" maxlength="254" placeholder="{{ site.access_request_to or 'Nobody' }}"></label>

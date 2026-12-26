@@ -139,7 +139,7 @@ def marathon_signup_save():
     values = {k: form.get(k, "").replace("\r\n", "\n").strip()[:size] for k, size in SIGNUP_TEXT.items()}
     if form.get("signup") in marathon_settings.SIGNUPS:
         values["signup"] = form["signup"]
-    values.update({k: form.get(k) == "1" for k in ("signup_check", "signup_tell")})
+    values.update({k: form.get(k) == "1" for k in ("signup_check", "signup_tell", "require_2fa")})
     marathon_settings.save(s, values)
     db.session.commit()
     flash("Sign-up settings saved", "success")

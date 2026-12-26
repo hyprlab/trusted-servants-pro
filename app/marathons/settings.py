@@ -28,6 +28,7 @@ DEFAULTS = {
     "signup_check": True,
     "signup_tell": True,
     "signup_intro": "",
+    "require_2fa": False,
     "notify": "",
     "timezone": "",
 }

@@ -17,10 +17,19 @@ SECRET_KEY = "mx_new_secret"
 HALF_SECONDS = 600
 
 
+def required_of_all():
+    """Whether every account has to use it, whatever is set on its own."""
+    return bool(settings.get(SiteSetting.query.first())["require_2fa"])
+
+
+def _to_set_up(account):
+    return account.mfa_setup_pending() or (required_of_all() and not account.mfa_active())
+
+
 def carry_on(account):
     """Where someone goes who has shown they know the password: into the
     account, or on to the second step."""
-    if not (account.mfa_active() or account.mfa_setup_pending()):
+    if not (account.mfa_active() or _to_set_up(account)):
         return _let_in(account)
     session.pop(SECRET_KEY, None)
     session[HALF_KEY] = {
@@ -113,7 +122,8 @@ def two_factor():
         return _to_profile() if inside else _start_over()
     if account.mfa_active():
         return _start_over() if half else _to_profile()
-    if half and (request.form.get("action") == "skip" or not account.mfa_setup_pending()):
+    skips = request.form.get("action") == "skip" and not required_of_all()
+    if half and (skips or not _to_set_up(account)):
         return _let_in(account)
     code, secret = request.form.get("code", "").strip(), session.get(SECRET_KEY, "")
     if request.method == "GET" or not secret:
@@ -163,7 +173,7 @@ def change_two_factor():
         db.session.commit()
         after = url_for("marathons.account_profile") + "#two-factor"
         return page("recovery_codes", codes=codes, after=after, new=True)
-    if action == "off" and account.mfa_active():
+    if action == "off" and account.mfa_active() and not required_of_all():
         account.clear_mfa()
         db.session.commit()
         flash("Two-factor sign-in is off.", "success")

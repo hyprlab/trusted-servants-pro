@@ -12,5 +12,5 @@
     <button class="mx-btn mx-btn--brand mx-btn--big">Turn it on</button></form></li>
 </ol>
 {% if signed_in %}<a class="ac-later" href="{{ url_for('marathons.account_profile') }}#two-factor">Cancel</a>
-{% else %}<form class="ac-later" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="mx-link" name="action" value="skip">Skip for now</button></form>{% endif %}
+{% elif not mx.require_2fa %}<form class="ac-later" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="mx-link" name="action" value="skip">Skip for now</button></form>{% endif %}
 {% endblock %}
