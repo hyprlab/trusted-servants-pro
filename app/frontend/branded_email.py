@@ -3,6 +3,7 @@
 field helpers it is built from.
 """
 
+import os
 from datetime import UTC
 
 from flask import current_app, g, render_template, url_for
@@ -53,7 +54,7 @@ def _render_branded_email(
         sections = [s for s in sections if s["rows"]]
     try:
         look = _email_look(site, style)
-        logo_url, logo_file = _email_site_logo(site)
+        logo_url, logo_file = _email_site_logo(site, look)
         return render_template(
             "email/branded.html",
             look=look,
@@ -61,7 +62,8 @@ def _render_branded_email(
             font_faces=[(name, _email_asset_url(site, to, **v)) for name, to, v in look["font_faces"]],
             site_name=_email_site_name(site),
             site_logo_url=logo_url,
-            logo_ground=_email_logo_ground(logo_file, look),
+            name_beside_logo=_email_name_beside_logo(site),
+            logo_ground=_email_logo_ground(site, logo_file, look),
             tspro_logo_url=_email_tspro_logo_url(site),
             site_home_url=(
                 (getattr(site, "site_url", None) or "").strip().rstrip("/") + "/"
@@ -135,8 +137,7 @@ def _email_tspro_logo_url(site):
 def _email_logo_file(filename):
     """The path of a RASTER version of ``filename`` to serve in an email —
     the file itself when it's already a raster, else its same-stem ``.png``
-    twin. Email clients can't render SVG, so an SVG
-    logo needs the twin; if it's missing we rasterize it on the spot
+    twin. Email clients can't render SVG, so an SVG logo needs the twin; if it's missing we rasterize it on the spot
     (older uploads predate the auto-twin on upload, and the per-route
     on-demand generator never runs unless its URL is actually emitted —
     which is exactly the decision this gate makes). Returns "" (→ the
@@ -166,14 +167,15 @@ def _email_logo_file(filename):
     return png_path if _os.path.isfile(png_path) else ""
 
 
-def _email_logo_ground(path, look):
+def _email_logo_ground(site, path, look):
     """The color to put behind the logo, or "". A logo made for a white page
-    can vanish on the dark top of a themed email."""
+    can vanish on the dark top of a themed email. A Marathon website with a
+    logo for light and one for dark backgrounds has the right one there."""
     from PIL import Image
 
     from .. import email_styles
 
-    if not path or not look["themed"]:
+    if not path or not _email_may_lose_logo(site, look):
         return ""
     try:
         with Image.open(path) as picture:
@@ -182,9 +184,16 @@ def _email_logo_ground(path, look):
             seen = [f"#{r:02x}{g:02x}{b:02x}" for r, g, b, a in picture.getdata() if a > 127]
     except OSError:
         return ""
-    if not email_styles.hard_to_see(seen, look["head"]):
-        return ""
-    return "#ffffff" if look["dark"] else "#17131a"
+    return email_styles.plate(seen, look["head"] or look["card"])
+
+
+def _email_may_lose_logo(site, look):
+    if not site.is_marathon:
+        return look["themed"]
+    from ..marathons import settings as marathon_settings
+
+    now = marathon_settings.get(site)
+    return not (now["logo"] and now["logo_dark"])
 
 
 def _email_site_name(site):
@@ -195,7 +204,29 @@ def _email_site_name(site):
     return (getattr(site, "frontend_title", None) if site else None) or "Notification"
 
 
-def _email_site_logo(site):
+def _email_name_beside_logo(site):
+    if not (site and site.is_marathon):
+        return False
+    from ..marathons import settings as marathon_settings
+
+    return marathon_settings.get(site)["logo_name"]
+
+
+def _email_marathon_logo(site, look):
+    """The version of the Marathon website's logo that reads on the top of the
+    email. ``v`` changes with the picture, past what mail apps have kept."""
+    from ..marathons import logos
+    from ..marathons import settings as marathon_settings
+
+    found = logos.on_color(marathon_settings.get(site), look["head"] or look["card"])
+    path = logos.path_of(found["stored"]) if found else ""
+    if not os.path.isfile(path):
+        return "", ""
+    v = found["stored"].removeprefix("marathon-")[:8]
+    return _email_asset_url(site, "marathons.email_logo", made_for=found["made_for"], v=v), path
+
+
+def _email_site_logo(site, look):
     """``(absolute URL, path)`` of a RASTER site logo for emails, or two empty
     strings (which makes the email fall back to the site name as text).
 
@@ -203,8 +234,10 @@ def _email_site_logo(site):
     falling back to the footer logo. Email clients can't render SVG, so an
     SVG logo resolves to the same-stem ``.png`` twin made on upload (and
     rasterized on demand by the ``*_logo.png`` routes if it's missing)."""
-    if not site or site.is_marathon:
-        return "", ""  # its name as text; the Fellowship website's logo isn't its own
+    if not site:
+        return "", ""
+    if site.is_marathon:
+        return _email_marathon_logo(site, look)
     for filename, endpoint in (
         (site.frontend_logo_filename, "public.site_frontend_logo_png"),
         (site.footer_logo_filename, "public.site_footer_logo_png"),

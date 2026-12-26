@@ -14,7 +14,7 @@ bp.context_processor(_inject_popups)
 bp.context_processor(_inject_cookie_compliance)
 
 # Served whatever the site's state: a picture has no page to gate.
-_OPEN = {"marathons.artwork_file"}
+_OPEN = {"marathons.artwork_file", "marathons.email_logo"}
 
 
 @bp.before_request

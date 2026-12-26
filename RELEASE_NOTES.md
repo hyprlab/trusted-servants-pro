@@ -34,7 +34,7 @@ New features:
 - marathon artwork that opens full screen, with zoom and pan
 - pages that use the full width of the window on the Marathon website
 - a favicon, home screen icon and link previews for the Marathon website, under Design & branding
-- Marathon website logos for light and for dark backgrounds, the one that stands out picked on its own
+- Marathon website logos for light and for dark backgrounds, the one that stands out picked on its own, in emails too
 - a switch that keeps the Marathon website light or dark for every visitor
 - Design panels for the marathon elements in the page builder
 - email styles that match every theme of the Fellowship and Marathon websites, under Email style

@@ -20,7 +20,20 @@ from flask import (
 from ..colors import slugify
 from ..models import Marathon, MarathonAccount, MarathonMeeting, SiteSetting
 from ..thumbnails import ALLOWED_SIZES, ensure_thumb
-from . import accounts, artwork, calendar, drafting, hours, ics, paging, queries, schedule, times
+from . import (
+    accounts,
+    artwork,
+    calendar,
+    drafting,
+    hours,
+    ics,
+    logos,
+    paging,
+    queries,
+    schedule,
+    settings,
+    times,
+)
 from .blueprint import bp
 from .context import base_url, card, cards, site_context
 from .vocab import OCCASIONS
@@ -245,4 +258,16 @@ def artwork_file(stored):
         abort(404)
     resp = send_from_directory(folder, stored)
     resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    return resp
+
+
+@bp.route("/pub/marathon-logo/<any(light, dark):made_for>.png")
+def email_logo(made_for):
+    """The website's logo in the emails. The address stays the same when the
+    logo changes, so the emails already sent keep one."""
+    data = logos.email_png(settings.get(SiteSetting.query.first()), made_for)
+    if data is None:
+        abort(404)
+    resp = make_response(data)
+    resp.headers.update({"Content-Type": "image/png", "Cache-Control": "public, max-age=86400"})
     return resp

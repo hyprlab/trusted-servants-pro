@@ -10,6 +10,7 @@
      look         — its colors, fonts and corners (app/email_styles.py)
      font_sheets, font_faces — where the fonts of a themed look are
      logo_ground  — a color behind the logo, when it would not be seen without
+     name_beside_logo — the site name shows next to its logo
      site_name, site_logo_url, tspro_logo_url — branding
      site_home_url — optional public site URL the header logo links to
      title        — headline (form / subject title)
@@ -62,7 +63,12 @@
           <tr>
             <td align="center" style="padding:28px 32px; {% if look.head %}background:{{ look.head }}; {% endif %}border-bottom:1px solid {{ look.line }}; text-align:center;">
               {% if site_home_url %}<a href="{{ site_home_url }}" target="_blank" style="color:{{ look.head_ink }}; text-decoration:none;">{% endif %}
-              {% if site_logo_url %}
+              {% if site_logo_url and name_beside_logo %}
+              <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr>
+                <td valign="middle"><img src="{{ site_logo_url }}" alt="" height="32" style="height:32px; width:auto; max-width:160px; display:block; border:0;{% if logo_ground %} padding:6px; background:{{ logo_ground }}; border-radius:6px;{% endif %}"></td>
+                <td valign="middle" style="padding-left:10px; font-size:16px; font-weight:700; {{ look.heading }}color:{{ look.head_ink }};">{{ site_name }}</td>
+              </tr></table>
+              {% elif site_logo_url %}
               <img src="{{ site_logo_url }}" alt="{{ site_name }}" height="32" style="height:32px; width:auto; max-width:220px; display:block; margin:0 auto; border:0;{% if logo_ground %} padding:8px 12px; background:{{ logo_ground }}; border-radius:6px;{% endif %}">
               {% else %}
               <div style="font-size:16px; font-weight:700; {{ look.heading }}color:{{ look.head_ink }};">{{ site_name }}</div>

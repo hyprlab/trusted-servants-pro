@@ -67,10 +67,16 @@ def contrast(a, b):
     return (light + 0.05) / (dark + 0.05)
 
 
-def hard_to_see(pixels, ground):
-    """Whether much of a picture (``#rrggbb`` colors) fades into ``ground``."""
-    faint = sum(contrast(p, ground) < 1.6 for p in pixels)
-    return bool(pixels) and faint > len(pixels) / 4
+def faded(pixels, ground):
+    """How much of a picture (``#rrggbb`` colors) fades into ``ground``: 0 to 1."""
+    return sum(contrast(p, ground) < 1.6 for p in pixels) / len(pixels) if pixels else 0
+
+
+def plate(pixels, ground):
+    """The color to put behind a picture that would be lost on ``ground``, or ""."""
+    if faded(pixels, ground) <= 0.25:
+        return ""
+    return min("#ffffff", "#17131a", key=lambda color: faded(pixels, color))
 
 
 def _long(color):
