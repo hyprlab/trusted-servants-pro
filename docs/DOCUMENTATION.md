@@ -146,7 +146,7 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 **The header and the footer**
 
 - **Header** has the menu with its mega menus, a utility bar for short text, links and buttons, and an alert bar for a one-line message at the top of every page. The two bars take the theme's colors, or their own.
-- **Footer** has four layouts, and under **Options** the content of each part: the logo's text, the links from the menu, the links for groups, your own link columns, social icons, small links, contact details and a copyright line.
+- **Footer** has four layouts, and under **Options** the content of each part: the logo's text, the links from the menu, the links for groups, your own link columns, social icons, small links, contact details, a copyright line and the "Powered by Trusted Servants Pro" link, which has a switch.
 - Both open in the page builder, where you can rearrange the parts and add others. **Use the theme's header**, **Use a layout** and **Start over** take you back.
 - They are the Marathon website's own. The Fellowship website keeps its header and footer.
 

@@ -56,4 +56,12 @@ LAYOUTS = {"classic": _classic, "mega": _mega, "stacked": _stacked, "minimal": _
 
 def footer_tree(key: str) -> dict:
     key = key if key in LAYOUTS else "classic"
-    return _root([_node("site_footer", [_node("mx_donations"), *LAYOUTS[key]()], variant=key)])
+    return _root(
+        [
+            _node(
+                "site_footer",
+                [_node("mx_donations"), *LAYOUTS[key](), _node("site_footer_powered_by")],
+                variant=key,
+            )
+        ]
+    )

@@ -30,6 +30,7 @@ DEFAULTS = {
     "footer_account": True,
     "footer_account_title": "For fellowships",
     "footer_zone": True,
+    "footer_powered": True,
     "contact_email": "",
     "donations": {},
     "signup": "open",

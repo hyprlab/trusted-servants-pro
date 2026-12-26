@@ -44,3 +44,10 @@
       <select name="timezone"><option value="">The one in Settings</option>{% for v, t in zones + more_zones %}<option value="{{ v }}"{% if v == mx.timezone %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
   </div>
 {% endcall %}
+
+{% call fs_part('powered_by') %}
+  {{ fs_missing('powered_by') }}
+  <div class="ds-group st-group-body">
+    {{ switch('footer_powered', 'Show the link to Trusted Servants Pro', mx.footer_powered) }}
+  </div>
+{% endcall %}

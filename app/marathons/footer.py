@@ -15,7 +15,7 @@ from .times import is_zone
 # examples.
 EMPTY = {"columns": [], "social": [], "secondary_nav": [], "contact_section": {"panes": []}}
 TEXT = {"footer_text": 400, "contact_email": 254, "footer_menu_title": 60, "footer_account_title": 60}
-SWITCHES = ("footer_menu", "footer_account", "footer_zone")
+SWITCHES = ("footer_menu", "footer_account", "footer_zone", "footer_powered")
 
 
 def content(site):
@@ -33,6 +33,7 @@ def off(site):
         "footer_menu": "mx_site_menu",
         "footer_account": "mx_site_account_links",
         "footer_zone": "mx_site_zone",
+        "footer_powered": "powered_by",
     }
     out = {name for switch, name in parts_of.items() if not now[switch]}
     return out if summary(site) else out | {"mx_donations"}
