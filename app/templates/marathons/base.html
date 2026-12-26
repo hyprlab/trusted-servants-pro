@@ -2,7 +2,7 @@
 {#- Every page of the Marathon website (app/marathons/context.py gives the
     mx_* variables). Builder pages extend it through frontend/page.html. -#}
 {%- set _mode = mx.mode if mx.mode in ('light', 'dark') else 'system' -%}
-<html lang="en" data-theme="{{ 'dark' if _mode == 'dark' else 'light' }}" data-mx-mode="{{ _mode }}" data-mx-clock="{{ mx_zone }}" data-mx-sign="{{ mx_sign }}"{% if not mx.mode_switch %} data-mx-fixed{% endif %}>
+<html lang="en" data-theme="{{ 'dark' if _mode == 'dark' else 'light' }}" data-mx-mode="{{ _mode }}" data-mx-clock="{{ mx_zone }}" data-page-sign="{{ mx_sign }}"{% if not mx.mode_switch %} data-mx-fixed{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

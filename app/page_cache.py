@@ -95,7 +95,7 @@ def _not_saved(session, _previous):
 
 def personal():
     """This page depends on who asks for it: don't keep it."""
-    g.page_key = None
+    g.page_key, g.page_is_personal = None, True
 
 
 def _key():
@@ -137,9 +137,9 @@ def _is_for_all(response):
     return site is not None and site.is_marathon
 
 
-def _may_come_back(response):
+def may_come_back(response):
     """Let the browser show this page again when the visitor goes back to it.
-    marathons/js/back.js checks then whether it is still right."""
+    static/js/site/back.js checks then whether it is still right."""
     response.headers["Cache-Control"] = "private, no-cache"
     for name in ("Pragma", "Expires"):
         response.headers.pop(name, None)
@@ -149,7 +149,7 @@ def _may_come_back(response):
 def keep(response):
     """After a request: keep the page when it is the same for everyone."""
     if g.get("page_is_kept"):
-        return _may_come_back(response)
+        return may_come_back(response)
     key = g.get("page_key")
     if key is None or not _is_for_all(response):
         return response
@@ -161,4 +161,4 @@ def keep(response):
         size = sum(len(page[2]) for page in _pages.values())
         while size > MOST:
             size -= len(_pages.popitem(last=False)[1][2])
-    return _may_come_back(response)
+    return may_come_back(response)

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """When a page stops being right. Browsers can show a page again as they left
 it, when a visitor goes back. Each page carries a sign of what it was made
-from, and js/back.js trusts it only while a new page has the same one."""
+from, and static/js/site/back.js trusts it only while a new page has the same one."""
 
 import calendar
 from datetime import timedelta

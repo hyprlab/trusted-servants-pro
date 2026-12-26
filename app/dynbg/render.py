@@ -3,6 +3,7 @@
 CSS variables, random palettes, and the picker's thumbnails.
 """
 
+from ..chance import chance
 from .catalog import VALID_KEYS
 from .colors import _PASTEL_HEX_RE, MAX_COLOR_SLOTS, PASTEL_FALLBACKS, pastelize
 from .config import decode_config
@@ -158,7 +159,7 @@ def random_color_seed(n=3):
     share one roll — same hues, same relative shading — while each
     lands the palette in its own lightness band.
     """
-    import random as _random
+    _random = chance()
 
     return [
         (

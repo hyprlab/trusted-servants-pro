@@ -5,10 +5,10 @@ inline SVG a pattern background renders with.
 
 import json as _json_patterns
 from pathlib import Path as _Path
-from secrets import token_hex as _token_hex
 
 from markupsafe import Markup as _Markup
 
+from ..chance import chance
 from .catalog import normalize_float
 
 # ── Pattern-tile motif library ──────────────────────────────────
@@ -128,9 +128,7 @@ def pattern_svg(pattern_key, weight=2, scale=1, angle=0, rng=None):
     """
     key = normalize_pattern(pattern_key)
     if key == "random":
-        import random as _random
-
-        key = (rng or _random).choice(PATTERN_KEYS)
+        key = (rng or chance()).choice(PATTERN_KEYS)
     entry = PATTERN_BY_KEY[key]
     # The knobs' own bounds, so a tampered value can't blow the tile up.
     attrs = PATTERN_MODE_ATTRS[entry["mode"]].replace("{w}", f"{normalize_float(weight, 0.5, 14, 2):g}")
@@ -143,7 +141,7 @@ def pattern_svg(pattern_key, weight=2, scale=1, angle=0, rng=None):
         for n, body in enumerate(entry["layers"], start=1)
     )
     # Several surfaces can share a page, and url(#id) finds the first.
-    uid = "dbp-" + _token_hex(4)
+    uid = f"dbp-{chance().getrandbits(32):08x}"
     return _Markup(  # noqa: S704 - the library's own paths and clamped numbers
         "<svg class='fe-dynbg-pattern' aria-hidden='true' focusable='false'>"
         f"<defs><pattern id='{uid}' patternUnits='userSpaceOnUse' width='{entry['w']}' height='{entry['h']}'"

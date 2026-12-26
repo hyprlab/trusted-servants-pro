@@ -2,7 +2,7 @@
    change the results in place, the calendar's guide and the schedule. Every
    page also works without it. */
 import { $, all, say } from "./dom.js";
-import { startBack } from "./back.js";
+import { startBack } from "../../js/site/back.js";
 import { startGrow } from "./grow.js";
 import { startHeader } from "./menu.js";
 import { morph } from "./morph.js";

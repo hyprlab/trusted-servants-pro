@@ -71,9 +71,11 @@ def _render_helpers(app):
     from ..widths import width_px as _width_px
 
     app.jinja_env.globals["width_px"] = _width_px
+    from ..chance import seed as _page_seed
     from ..utility_bar import live_turn as _live_turn
 
     app.jinja_env.globals["live_turn"] = _live_turn
+    app.jinja_env.globals["page_seed"] = _page_seed
     from ..page_look import bg_image_url as _page_bg_url
     from ..page_look import particle_inks as _particle_inks
 

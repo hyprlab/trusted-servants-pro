@@ -9,7 +9,7 @@
      consult prefers-color-scheme. #}
 {%- set _fe_default_mode = (site.frontend_default_theme if site else 'system') or 'system' -%}
 {%- set _fe_initial_theme = 'dark' if _fe_default_mode == 'dark' else 'light' -%}
-<html lang="en" data-theme="{{ _fe_initial_theme }}" data-fe-default-mode="{{ _fe_default_mode }}">
+<html lang="en" data-theme="{{ _fe_initial_theme }}" data-fe-default-mode="{{ _fe_default_mode }}" data-page-seed="{{ page_seed() }}"{% if request.method == 'GET' %} data-page-sign=""{% endif %}>{# app/chance.py, app/page_sign.py #}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -986,5 +986,10 @@
   });
 })();
 </script>
-{{ builder_assets() }}{% if builder_canvas %}{% include "builder/_canvas_foot.html" %}{% endif %}</body>
+{% if not builder_canvas %}<script type="module">
+import { startBack, tidyOnLeave } from "{{ url_for('static', filename='js/site/back.js', v=app_build_id) }}";
+startBack();
+tidyOnLeave();
+</script>
+{% endif %}{{ builder_assets() }}{% if builder_canvas %}{% include "builder/_canvas_foot.html" %}{% endif %}</body>
 </html>

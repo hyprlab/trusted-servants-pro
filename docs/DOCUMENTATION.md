@@ -370,7 +370,7 @@ TS Pro keeps everything in one SQLite database, which suits a site that is read 
 
 - **Reading and saving at once.** The database uses a write-ahead log, so visitors never wait for a save. Saves go one after the other and take a few thousandths of a second each. The data folder has to be on a disk of the server itself: on a network share SQLite can't do this, and TS Pro uses its slower, older way there.
 - **Kept pages.** The Marathon website sends visitors who aren't signed in a page it made up to 30 seconds ago, until the next full minute at most. Anything saved shows at once. Groups and admins who are signed in always get a new page.
-- **Going back.** Browsers can show a page of the Marathon website again at once when a visitor goes back to it. The page first checks that no meeting on it started or ended and that nothing was saved since, and loads again if so.
+- **Going back.** Browsers can show a public page again at once when a visitor goes back to it. The page then checks whether anything on it changed since, such as a meeting that started or ended, and loads again if so. Pages with forms and pages for people who are signed in always load again.
 - **Workers.** TS Pro starts as many as the server has processors and memory for. `TSP_WORKERS` sets another number.
 - **Visits.** Watchtower keeps each visit for a year, and at most 500,000 of them. Older days keep their totals, so the charts and the count of all visits stay whole.
 

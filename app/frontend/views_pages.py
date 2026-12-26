@@ -6,6 +6,7 @@ the site-search index API.
 from flask import abort, g, render_template, request, url_for
 from flask_login import current_user
 
+from .. import page_cache
 from .blueprint import _PUBLIC_SECTIONS, bp
 from .context import (
     _frontend_context,
@@ -358,6 +359,7 @@ def page_detail(slug):
         return gate
     form = _module_form(site, slug)
     if form is not None:
+        page_cache.personal()  # what someone typed doesn't come back
         return form()
     q = Page.for_site(site).filter_by(slug=slug, is_published=True)
     # Private pages are visible only to signed-in editors / admins; anon
@@ -378,6 +380,7 @@ def page_detail(slug):
 
         cf = _CF.query.filter_by(slug=slug, enabled=True).first()
         if cf is not None:
+            page_cache.personal()
             return _render_custom_form(cf, ctx=_frontend_context(site))
         abort(404)
     return _render_page(page, site)

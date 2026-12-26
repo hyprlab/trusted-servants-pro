@@ -10,11 +10,13 @@ from pathlib import Path
 from flask import url_for
 
 STATIC = Path(__file__).resolve().parent.parent / "static"
+SHARED = "js/site/back.js"  # the Fellowship website has it too
 
 
 @lru_cache(maxsize=1)
 def _files():
-    return [p.relative_to(STATIC).as_posix() for p in sorted((STATIC / "marathons/js").rglob("*.js"))]
+    files = [*(STATIC / "marathons/js").rglob("*.js"), STATIC / SHARED]
+    return [p.relative_to(STATIC).as_posix() for p in sorted(files)]
 
 
 def import_map(build):

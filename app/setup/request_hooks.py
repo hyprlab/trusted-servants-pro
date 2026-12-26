@@ -8,7 +8,7 @@ from datetime import datetime
 from flask import current_app, redirect, request
 from werkzeug.wsgi import ClosingIterator
 
-from .. import imgcache, maintenance, page_cache
+from .. import imgcache, maintenance, page_cache, page_sign
 from ..models import UrlRedirect, db
 
 # Common attacker probe paths (env files, git internals, server config
@@ -330,8 +330,9 @@ def _finish_downloads(response):
 def register_request_gates(app):
     """Run the banned-IP gate, the probe block, the kept pages, the URL
     redirects and the maintenance page, in that order, before each request."""
-    # The last to see a response, once it is as the visitor gets it.
+    # The last two to see a response, once it is as the visitor gets it.
     app.after_request(page_cache.keep)
+    app.after_request(page_sign.put)
     app.before_request(_ip_block_gate)
     app.before_request(_block_known_probes)
     app.before_request(page_cache.answer)

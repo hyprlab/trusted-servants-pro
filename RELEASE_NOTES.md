@@ -61,6 +61,7 @@ Changes:
 - the database reads and saves at the same time, so busy sites answer faster
 - marathon pages many visitors ask for at once are sent from memory, and still change the moment something is saved
 - TS Pro starts as many workers as the server has room for; `TSP_WORKERS` sets the number by hand
+- going back to a page of the public website shows it at once; it loads again if anything on it changed
 - the live meeting bar changes within 2 seconds of a meeting opening or ending, not 30
 - pages load faster the first time: the Inter font is less than a third of its size, with every alphabet still there when a page needs it
 - visits older than a year, or beyond the newest 500,000, are kept as daily totals
