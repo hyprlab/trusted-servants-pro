@@ -1,0 +1,17 @@
+{#- The fellowships that have marathons or groups. Each opens the list of its
+    marathons (marathons.html); a group opens its account, which has its own. -#}
+{% extends "base.html" %}
+{% from "_help_chip.html" import chip, hrow %}
+{% from "marathon_admin/_parts.html" import type_chip with context %}
+{% block heading %}Fellowships{% endblock %}
+{% block heading_help %}Choose a fellowship to see only its marathons, or a group to see only what it posted.{% endblock %}
+{% block content %}
+<div class="fe-admin-layout">
+  {% include "_frontend_subnav.html" %}
+  <div class="fe-admin-main">
+    <section class="card" data-no-collapse>{% if rows %}<div class="fe-tbl-scroll"><table class="tbl"><thead><tr><th>Fellowship</th><th>Coming up</th><th class="hide-sm">All marathons</th><th>Groups</th></tr></thead><tbody>
+      {% for r in rows %}<tr><td>{{ type_chip(r.program) }} <a href="{{ url_for('main.marathon_fellowship', slug=r.program.slug) }}"><b>{{ r.program.name }}</b></a></td><td>{{ r.ahead or 'None' }}</td><td class="hide-sm"><a href="{{ url_for('main.marathon_fellowship', slug=r.program.slug, show='all') }}">{{ r.total }}</a></td>
+        <td>{% for a in r.groups %}<a href="{{ url_for('main.marathon_account_view', account_id=a.id) }}">{{ a.group_name }}</a>{% if not loop.last %}, {% endif %}{% else %}<span class="muted">None</span>{% endfor %}</td></tr>{% endfor %}</tbody></table></div>
+      {% else %}<p class="muted">Nothing here yet. A fellowship shows once it has a group or a marathon.</p>{% endif %}</section>
+  </div></div>
+{% endblock %}

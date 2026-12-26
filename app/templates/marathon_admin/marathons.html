@@ -3,16 +3,16 @@
 {% from "_row_menu.html" import row_menu %}
 {% from "_list_page.html" import search_form with context %}
 {% from "marathon_admin/_parts.html" import type_chip, state, marathon_table, account_table, tabs with context %}
-{% block heading %}Marathons{% endblock %}
-{% block heading_help %}Every marathon the fellowships posted. Feature one to put it first on the homepage, or hide one that shouldn't be there. You can add and edit marathons here for any group.{% endblock %}
-{% block top_actions %}<a class="btn btn-primary" href="{{ url_for('main.marathon_desk_new_marathon') }}">{{ icon('plus') }} New marathon</a><a class="btn" href="/" target="_blank" rel="noopener">View website ↗</a>{% endblock %}
+{% block heading %}{{ fellowship.name if fellowship else 'Marathons' }}{% endblock %}
+{% block heading_help %}{{ 'The marathons of one fellowship.' if fellowship else 'Every marathon the fellowships posted.' }} Feature one to put it first on the homepage, or hide one that shouldn't be there. You can add and edit marathons here for any group.{% endblock %}
+{% block top_actions %}<a class="btn btn-primary" href="{{ url_for('main.marathon_desk_new_marathon') }}">{{ icon('plus') }} New marathon</a>{% if fellowship %}<a class="btn" href="{{ url_for('main.marathon_fellowships') }}">All fellowships</a>{% else %}<a class="btn" href="/" target="_blank" rel="noopener">View website ↗</a>{% endif %}{% endblock %}
 {% block content %}
 <div class="fe-admin-layout">
   {% include "_frontend_subnav.html" %}
   <div class="fe-admin-main">
-    <section class="card" data-no-collapse><div class="card-head">{{ tabs(tab_items, show, 'main.marathon_list') }}
-      {{ search_form(url_for(request.endpoint), {'show': show}, q, 'Name or group', 'Find a marathon') }}</div>
-      <div data-live="list">{% if cards %}{{ marathon_table(cards, show) }}{% if total > cards|length %}<p class="muted small">Showing the first {{ cards|length }} of {{ total }}. Search to narrow it down.</p>{% endif %}
+    <section class="card" data-no-collapse><div class="card-head">{{ tabs(tab_items, show, request.endpoint, args=request.view_args) }}
+      {{ search_form(url_for(request.endpoint, **request.view_args), {'show': show}, q, 'Name or group', 'Find a marathon') }}</div>
+      <div data-live="list">{% if cards %}{{ marathon_table(cards, show, fellowship=fellowship.slug if fellowship) }}{% if total > cards|length %}<p class="muted small">Showing the first {{ cards|length }} of {{ total }}. Search to narrow it down.</p>{% endif %}
       {% else %}<p class="muted">{{ 'Nothing matches that search.' if q else 'Nothing here yet.' }}</p>{% endif %}</div></section>
   </div></div>
 {% endblock %}

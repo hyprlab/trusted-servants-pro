@@ -71,12 +71,13 @@ def _listed(show, text):
     return search.marathons(query, text) if text else query
 
 
-@bp.route("/marathons/list")
-@admin_required
-def marathon_list():
+def _list_page(fellowship=None):
+    """The marathons in tabs with a search: all of them, or one fellowship's."""
     show = request.args.get("show") if request.args.get("show") in dict(LIST_TABS) else "upcoming"
     text = request.args.get("q", "").strip()[:120]
     found = _listed(show, text)
+    if fellowship:
+        found = found.filter(Marathon.program_id == fellowship.id)
     zone = marathon_settings.default_zone(_get_site_setting())
     return render(
         "marathons",
@@ -85,11 +86,54 @@ def marathon_list():
         show=show,
         q=text,
         tab_items=LIST_TABS,
+        fellowship=fellowship,
     )
 
 
+@bp.route("/marathons/list")
+@admin_required
+def marathon_list():
+    return _list_page()
+
+
+def _counts(*where):
+    """How many marathons each fellowship type has."""
+    rows = db.session.query(Marathon.program_id, db.func.count(Marathon.id)).filter(*where)
+    return dict(rows.group_by(Marathon.program_id))
+
+
+@bp.route("/marathons/fellowships")
+@admin_required
+def marathon_fellowships():
+    total = _counts()
+    ahead = _counts(Marathon.status != "draft", Marathon.ends_at > times.utcnow())
+    groups = {}
+    for account in MarathonAccount.query.filter_by(status="approved").order_by(MarathonAccount.group_name):
+        groups.setdefault(account.program_id, []).append(account)
+    rows = [
+        {
+            "program": p,
+            "total": total.get(p.id, 0),
+            "ahead": ahead.get(p.id, 0),
+            "groups": groups.get(p.id, []),
+        }
+        for p in queries.programs(active_only=False)
+        if p.id in total or p.id in groups
+    ]
+    return render("fellowships", rows=rows)
+
+
+@bp.route("/marathons/fellowships/<slug>")
+@admin_required
+def marathon_fellowship(slug):
+    return _list_page(MarathonProgram.query.filter_by(slug=slug).first_or_404())
+
+
 def _back_to_list():
-    return redirect(url_for("main.marathon_list", show=request.form.get("show") or None))
+    show, slug = request.form.get("show") or None, request.form.get("fellowship")
+    if slug:
+        return redirect(url_for("main.marathon_fellowship", slug=slug, show=show))
+    return redirect(url_for("main.marathon_list", show=show))
 
 
 @bp.route("/marathons/<int:marathon_id>/flag", methods=["POST"])
@@ -124,8 +168,7 @@ def marathon_delete(marathon_id):
 @bp.route("/marathons/types")
 @admin_required
 def marathon_programs():
-    used = db.session.query(Marathon.program_id, db.func.count(Marathon.id)).group_by(Marathon.program_id)
-    return render("programs", programs=queries.programs(active_only=False), used=dict(used))
+    return render("programs", programs=queries.programs(active_only=False), used=_counts())
 
 
 @bp.route("/marathons/types/save", methods=["POST"])
