@@ -1,0 +1,44 @@
+{#- The look of the emails while a website is on (app/email_styles.py): a card
+    for each style, and an example email in the one picked. -#}
+{% extends "base.html" %}
+{% from "_help_chip.html" import chip %}
+{% block heading %}Email style{% endblock %}
+{% block heading_help %}The colors, fonts and corners of the emails TS Pro sends while this website is on. Match the website follows its theme, with the colors and fonts set under Design. With no website on, emails have the standard style.{% endblock %}
+{% block content %}
+<div class="fe-admin-layout">
+  {% include "_frontend_subnav.html" %}
+  <div class="fe-admin-main">
+<form class="form" method="post" action="{{ url_for('main.frontend_email_style_save') }}" data-email-style>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <section class="card st-studio" data-no-collapse><div class="st-body st-body--split">
+    <div class="st-controls"><div class="template-library-grid es-grid">
+      {% for key, name, look in styles %}
+      <label class="template-card{% if key == chosen %} active{% endif %}">
+        <input type="radio" name="email_style" value="{{ key }}"{% if key == chosen %} checked{% endif %}>
+        <span class="template-card-preview es-mail" style="background:{{ look.page }}" aria-hidden="true">
+          <span style="background:{{ look.card }}; {% if look.border %}border:{{ look.border }}; {% endif %}border-radius:min({{ look.corner }}, 9px)">
+            <i style="background:{{ look.bar }}"></i>
+            <b style="background:{{ look.head or look.card }}; border-color:{{ look.line }}"><u style="background:{{ look.head_ink }}"></u></b>
+            <u style="background:{{ look.ink }}"></u><u style="background:{{ look.soft }}"></u>
+            <em style="background:{{ look.button }}; border-radius:min({{ look.button_corner }}, 5px)"></em>
+          </span>
+        </span>
+        <span>{{ name }}</span>
+      </label>
+      {% endfor %}
+    </div></div>
+    <div class="st-preview">
+      <div class="lp">
+        <div class="lp-bar"><span class="lp-title">Preview</span>
+          <div class="lp-tools"><div class="ds-seg-btns" role="radiogroup" aria-label="Example">
+            <button type="button" role="radio" data-sample="message" aria-checked="true">Message</button>
+            <button type="button" role="radio" data-sample="entry" aria-checked="false">Form entry</button></div></div></div>
+        <div class="lp-stage es-stage" data-stage><iframe title="Example email" sandbox="allow-same-origin" srcdoc="" data-src="{{ url_for('main.frontend_email_style_preview') }}"></iframe></div>
+      </div>
+    </div>
+  </div></section>
+  <div class="form-actions"><button class="btn btn-primary">Save</button></div>
+</form>
+  </div></div>
+<script type="module" src="{{ url_for('static', filename='js/fe_email_style.js', v=app_build_id) }}"></script>
+{% endblock %}

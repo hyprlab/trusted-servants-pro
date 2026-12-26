@@ -36,6 +36,7 @@ DEFAULTS = {
     "require_2fa": False,
     "notify": "",
     "timezone": "",
+    "email_style": "",
 }
 PICTURES = ("logo", "tab_icon", "home_icon", "share_image")
 MODES = ("system", "light", "dark")

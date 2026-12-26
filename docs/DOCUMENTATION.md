@@ -84,6 +84,17 @@ TS Pro has a built-in [MCP](https://modelcontextprotocol.io) server, so an AI ag
 
 Tools: `list_screens`, `read_screen`, `submit_form`, `list_actions`, `call_action`, `block_reference`, `view_public_page`, `recent_changes`.
 
+## Email style
+
+The emails TS Pro sends take their colors, fonts and corners from the website that is on. Their layout is always the same.
+
+- **Email style**, under Look in the menu of the Fellowship website and of the Marathon website, has a style for each theme of that website, with a preview.
+- **Match the website** is the default: emails follow the theme and what you change under Design. A site that starts dark sends dark emails.
+- **Standard** is the plain white and blue style. It is also what every email uses while both websites are off.
+- Mail apps that load web fonts, such as Apple Mail, show the theme's own. Others, such as Gmail and Outlook, show a similar one.
+
+**Send test email** under **Settings → Domain / Email** sends a message in the style you saved.
+
 ## The Marathon website
 
 TS Pro's public side is either the Fellowship website or the Marathon website. Turn one on under **Settings → Modules**; the other goes off and keeps its pages, its settings and whether it was live.

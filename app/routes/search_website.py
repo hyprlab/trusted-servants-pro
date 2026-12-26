@@ -11,6 +11,7 @@ from .core import _get_site_setting
 WORDS = {
     "overview": "website dashboard status live staging sync pull push",
     "branding": "logo brand name seo favicon og meta search sharing",
+    "emails": "email mail template look theme colors style",
     "library": "custom fonts icons typography upload",
     "design": "theme colors design palette fonts width logo name sharing preview",
     "caching": "cache performance speed",

@@ -5,7 +5,7 @@ field helpers it is built from.
 
 from datetime import UTC
 
-from flask import current_app, render_template, url_for
+from flask import current_app, g, render_template, url_for
 
 
 def _branded_field(label, value, ftype=None):
@@ -35,12 +35,14 @@ def _render_branded_email(
     meta_text=None,
     meta_url=None,
     meta_url_label=None,
+    style=None,
 ):
     """Render the shared branded notification email (``email/branded.html``)
     and return the HTML string, or None on any failure so a render error can
     never block the underlying notification. Accepts either pre-built
     ``sections`` (list of {heading, rows}) or a flat ``fields`` list (wrapped
-    into a single unheaded section). Rows with a falsy value are dropped."""
+    into a single unheaded section). Rows with a falsy value are dropped.
+    ``style`` shows it in another look than the one chosen (app/email_styles.py)."""
     if sections is None:
         rows = [f for f in (fields or []) if f]
         sections = [{"heading": None, "rows": rows}] if rows else []
@@ -50,10 +52,16 @@ def _render_branded_email(
         ]
         sections = [s for s in sections if s["rows"]]
     try:
+        look = _email_look(site, style)
+        logo_url, logo_file = _email_site_logo(site)
         return render_template(
             "email/branded.html",
+            look=look,
+            font_sheets=[_email_asset_url(site, endpoint, **v) for endpoint, v in look["font_sheets"]],
+            font_faces=[(name, _email_asset_url(site, to, **v)) for name, to, v in look["font_faces"]],
             site_name=_email_site_name(site),
-            site_logo_url=_email_site_logo_url(site),
+            site_logo_url=logo_url,
+            logo_ground=_email_logo_ground(logo_file, look),
             tspro_logo_url=_email_tspro_logo_url(site),
             site_home_url=(
                 (getattr(site, "site_url", None) or "").strip().rstrip("/") + "/"
@@ -74,6 +82,18 @@ def _render_branded_email(
         )
     except Exception:  # noqa: BLE001 — HTML is a nicety; never block the send
         return None
+
+
+def _email_look(site, style):
+    """The look to send with; a theme that can't be worked out never holds an
+    email back."""
+    from .. import email_styles
+
+    try:
+        return email_styles.look(site, style)
+    except Exception:  # noqa: BLE001
+        current_app.logger.exception("email style failed; using the standard one")
+        return email_styles.STANDARD_LOOK
 
 
 def _email_submission_local(site, dt):
@@ -100,6 +120,8 @@ def _email_asset_url(site, endpoint, **values):
     Falls back to Flask's request-context external URL when ``site_url``
     isn't set. The cache-bust ``?v=`` token (if any) is preserved."""
     base = (getattr(site, "site_url", None) or "").strip().rstrip("/")
+    if g.get("email_preview"):  # shown on this server, whatever its address
+        return url_for(endpoint, **values)
     if base:
         return base + url_for(endpoint, **values)
     return url_for(endpoint, _external=True, **values)
@@ -110,37 +132,59 @@ def _email_tspro_logo_url(site):
     return _email_asset_url(site, "static", filename="img/logo_tspro_email.png")
 
 
-def _email_logo_png_ready(site, filename):
-    """True when a RASTER version of ``filename`` is available to serve in
-    an email — the file itself when it's already a raster, else its
-    same-stem ``.png`` twin. Email clients can't render SVG, so an SVG
+def _email_logo_file(filename):
+    """The path of a RASTER version of ``filename`` to serve in an email —
+    the file itself when it's already a raster, else its same-stem ``.png``
+    twin. Email clients can't render SVG, so an SVG
     logo needs the twin; if it's missing we rasterize it on the spot
     (older uploads predate the auto-twin on upload, and the per-route
     on-demand generator never runs unless its URL is actually emitted —
-    which is exactly the decision this gate makes). Returns False (→ the
+    which is exactly the decision this gate makes). Returns "" (→ the
     email falls back to text) only when there's no raster and none can be
     produced."""
     import os as _os
 
     if not filename:
-        return False
+        return ""
     folder = current_app.config["UPLOAD_FOLDER"]
     ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
     if ext in ("png", "jpg", "jpeg", "gif", "webp"):
-        return _os.path.isfile(_os.path.join(folder, filename))
+        path = _os.path.join(folder, filename)
+        return path if _os.path.isfile(path) else ""
     if ext != "svg":
-        return False
+        return ""
     stem = filename.rsplit(".", 1)[0] if "." in filename else filename
     png_path = _os.path.join(folder, stem + ".png")
     if _os.path.isfile(png_path):
-        return True
+        return png_path
     svg_path = _os.path.join(folder, filename)
     if not _os.path.isfile(svg_path):
-        return False
+        return ""
     from ..svg_raster import svg_file_to_png
 
     svg_file_to_png(svg_path, png_path, output_width=640)
-    return _os.path.isfile(png_path)
+    return png_path if _os.path.isfile(png_path) else ""
+
+
+def _email_logo_ground(path, look):
+    """The color to put behind the logo, or "". A logo made for a white page
+    can vanish on the dark top of a themed email."""
+    from PIL import Image
+
+    from .. import email_styles
+
+    if not path or not look["themed"]:
+        return ""
+    try:
+        with Image.open(path) as picture:
+            picture = picture.convert("RGBA")
+            picture.thumbnail((48, 48))
+            seen = [f"#{r:02x}{g:02x}{b:02x}" for r, g, b, a in picture.getdata() if a > 127]
+    except OSError:
+        return ""
+    if not email_styles.hard_to_see(seen, look["head"]):
+        return ""
+    return "#ffffff" if look["dark"] else "#17131a"
 
 
 def _email_site_name(site):
@@ -151,21 +195,24 @@ def _email_site_name(site):
     return (getattr(site, "frontend_title", None) if site else None) or "Notification"
 
 
-def _email_site_logo_url(site):
-    """Absolute URL to a RASTER site logo for emails, or None (which makes
-    the email fall back to the site name as text).
+def _email_site_logo(site):
+    """``(absolute URL, path)`` of a RASTER site logo for emails, or two empty
+    strings (which makes the email fall back to the site name as text).
 
     Prefers a PNG version of the **header** logo (Website → Header),
     falling back to the footer logo. Email clients can't render SVG, so an
     SVG logo resolves to the same-stem ``.png`` twin made on upload (and
     rasterized on demand by the ``*_logo.png`` routes if it's missing)."""
-    if site and site.is_marathon:
-        return None  # its name as text; the Fellowship website's logo isn't its own
-    if _email_logo_png_ready(site, getattr(site, "frontend_logo_filename", None)):
-        return _email_asset_url(site, "public.site_frontend_logo_png")
-    if _email_logo_png_ready(site, getattr(site, "footer_logo_filename", None)):
-        return _email_asset_url(site, "public.site_footer_logo_png")
-    return None
+    if not site or site.is_marathon:
+        return "", ""  # its name as text; the Fellowship website's logo isn't its own
+    for filename, endpoint in (
+        (site.frontend_logo_filename, "public.site_frontend_logo_png"),
+        (site.footer_logo_filename, "public.site_footer_logo_png"),
+    ):
+        path = _email_logo_file(filename)
+        if path:
+            return _email_asset_url(site, endpoint), path
+    return "", ""
 
 
 def _email_submission_fields(blocks, payload):

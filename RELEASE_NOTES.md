@@ -35,6 +35,7 @@ New features:
 - pages that use the full width of the window on the Marathon website
 - a favicon, home screen icon and link previews for the Marathon website, under Design & branding
 - Design panels for the marathon elements in the page builder
+- email styles that match every theme of the Fellowship and Marathon websites, under Email style
 
 Changes:
 
@@ -43,6 +44,7 @@ Changes:
 - Only one website can be on at a time, Fellowship or Marathon
 - Customize on the Dashboard and the Fellowship website's overview opens as a drawer
 - Emails name Trusted Servants Pro beside its icon in the footer
+- Emails take the colors and fonts of the website that is on, unless another style is picked
 
 Fixes:
 

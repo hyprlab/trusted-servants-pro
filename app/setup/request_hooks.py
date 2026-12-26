@@ -258,6 +258,12 @@ def _security_headers(response):
             "default-src 'none'; style-src 'unsafe-inline'; img-src data:"
         )
 
+    # The fonts are free and public, and mail apps load them for the themed
+    # emails (app/email_styles.py) from another origin.
+    if path.startswith("/static/fonts/") or path == "/static/css/admin/00-fonts.css":
+        response.headers["Access-Control-Allow-Origin"] = "*"
+        response.headers["Cross-Origin-Resource-Policy"] = "cross-origin"
+
     # Common security headers, applied to every response.
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")

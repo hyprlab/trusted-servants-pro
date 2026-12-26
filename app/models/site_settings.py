@@ -722,6 +722,9 @@ class SiteSetting(db.Model):
     # or 'system' (follows the visitor's OS preference). A returning
     # visitor's localStorage choice always wins over this default.
     frontend_default_theme = db.Column(db.String(16), nullable=False, default="system")
+    # The look of the emails while the Fellowship website is on: a theme key,
+    # "standard", or empty to follow the theme (app/email_styles.py).
+    frontend_email_style = db.Column(db.String(64))
     # Footer container dimensions — mirrors header_width_mode pattern.
     frontend_footer_width_mode = db.Column(
         db.String(16), nullable=False, default="site"

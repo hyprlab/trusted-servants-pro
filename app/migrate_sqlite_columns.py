@@ -265,6 +265,7 @@ SITE_SETTING_COLUMNS = (
     ("frontend_theme", "VARCHAR(64) NOT NULL DEFAULT 'classic'"),
     ("frontend_theme_states_json", "TEXT"),
     ("frontend_default_theme", "VARCHAR(16) NOT NULL DEFAULT 'system'"),
+    ("frontend_email_style", "VARCHAR(64)"),
     ("frontend_footer_width_mode", "VARCHAR(16) NOT NULL DEFAULT 'boxed'"),
     ("frontend_footer_max_width", "INTEGER NOT NULL DEFAULT 1160"),
     ("frontend_footer_padding_pct", "INTEGER NOT NULL DEFAULT 5"),

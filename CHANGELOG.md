@@ -37,12 +37,16 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - Each theme's hero moves and follows the pointer (`static/marathons/js/heroes/`, one module per hero, loaded by `site.js` only where there is a hero). It runs only while the hero is in view, never for visitors who ask for less motion, and the hero's "Keep the picture still" switch turns it off.
 - Marathon pages fill the window up to 2400px (`--mx-page` in `static/marathons/css/base.css`), with more columns as there is room. Builder sections take that width through `--site-section-width` and `--site-section-gutter`, unless Global styles set their own.
 - `scripts/marathon_demo.py` fills a development install with made-up groups and marathons, and takes them out again.
+- Email styles (`app/email_styles.py`): a look for `email/branded.html` made from each theme of the website that is on, plus `standard`, today's look. The choice is `site_setting.frontend_email_style` or `email_style` in the Marathon website's settings, empty to follow the website's theme. The screen is `/tspro/frontend/email-style` (`app/routes/email_style.py`). With no website on, emails keep the standard look.
+- `app/marathons/theme_css.py` reads the colors, fonts and corners of a Marathon theme from its stylesheet, with `var()` and `color-mix()` worked out.
 - Bricolage Grotesque, Anton, Anybody, Bevan, Shrikhand and Young Serif fonts, self-hosted.
 
 ### Changed
 
 - The Customize panels of the Dashboard (`#dashboard-customize-modal`) and of the Fellowship website's overview are drawers (`.modal--drawer`).
 - The footer of `email/branded.html` says Trusted Servants Pro beside the icon, not only when there is no icon.
+- `/static/fonts/` and `css/admin/00-fonts.css` are open to other origins, so that mail apps can load the fonts of an email.
+- The test email in Settings has an HTML part in the site's email style.
 - The page builder is called "page builder (alpha)" on every screen (`NAME` and `TITLE` in `app/builder/__init__.py`, `builder_name` and `builder_title` in templates). A popover (`_builder_alpha.html`), opened by "Why alpha?" on the edit screens and by the name in the builder's top bar, says why and how to work with it safely.
 - "Web Frontend" is "Fellowship website" on every screen. Addresses and setting names are the same as before.
 - The admin and the Marathon website share one stylesheet of `@font-face` rules, `css/admin/00-fonts.css`.

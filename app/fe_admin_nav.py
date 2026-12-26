@@ -23,6 +23,7 @@ _SECTIONS = [
         [
             ("design", "Design", "sliders", "main.frontend_design", ("main.frontend_design",)),
             ("branding", "Branding", "star", "main.frontend_branding", ("main.frontend_branding",)),
+            ("emails", "Email style", "mail", "main.frontend_email_style", ("main.frontend_email_style",)),
         ],
     ),
     (
@@ -140,6 +141,7 @@ _MARATHON_SECTIONS = [
         [
             ("design", "Design & branding", "sliders", "main.marathon_design", ("main.marathon_design",)),
             ("menu", "Menu & footer", "panel-top", "main.marathon_menu", ("main.marathon_menu",)),
+            _ROWS["emails"],
         ],
     ),
     ("Content", [_ROWS[key] for key in _SHARED[:2]]),
@@ -148,7 +150,7 @@ _MARATHON_SECTIONS = [
 
 # Screens that only shape the Fellowship website. While the Marathon website is
 # on they lead to its overview (routes/hooks.py).
-FELLOWSHIP_ONLY = {name for key, row in _ROWS.items() if key not in _SHARED for name in row[4]}
+FELLOWSHIP_ONLY = {name for key, row in _ROWS.items() if key not in (*_SHARED, "emails") for name in row[4]}
 
 # Entries that leave the website area get an outward arrow.
 _EXTERNAL = {"metrics"}

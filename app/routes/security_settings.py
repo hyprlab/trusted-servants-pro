@@ -346,6 +346,7 @@ def email_test():
     Falls back to the legacy flash + redirect flow for non-XHR
     callers (e.g. a no-JS submit) so the page always communicates
     the outcome somehow."""
+    from ..frontend import _render_branded_email
     from ..mail import _recipients, send_mail
 
     s = _get_site_setting()
@@ -374,12 +375,13 @@ def email_test():
         flash(msg, "danger")
         return redirect(_safe_referrer() or url_for("main.index"))
     transport_label = "the API relay" if relay_mode else "SMTP"
-    ok, err = send_mail(
-        s,
-        recipients,
-        "Trusted Servants Pro test email",
+    subject = "Trusted Servants Pro test email"
+    text = (
         f"This is a test message from Trusted Servants Pro. "
-        f"Outgoing email via {transport_label} is configured correctly.",
+        f"Outgoing email via {transport_label} is configured correctly."
+    )
+    ok, err = send_mail(
+        s, recipients, subject, text, body_html=_render_branded_email(s, title=subject, intro=text)
     )
     if ok:
         msg = f"Test email sent to {', '.join(recipients)}"
