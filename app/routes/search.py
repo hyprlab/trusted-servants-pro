@@ -547,7 +547,7 @@ def _search_sections(tokens, per_section):
         ("email", "Domain / Email", "smtp email domain notifications relay sending", False),
         ("timezone", "Timezone", "server timezone clock", False),
         ("security", "Security", "login security sessions turnstile captcha lockout", False),
-        ("data", "Data", "export import backup restore frontend bundle staging sync snapshots", False),
+        ("data", "Data", "export import backup restore website bundle staging sync snapshots", False),
         ("about", "About", "version release notes updates", True),
     ]
     settings_items = []

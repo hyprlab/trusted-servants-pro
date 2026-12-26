@@ -190,7 +190,7 @@ class FrontendSyncPeer(db.Model):
     a high-value secret — it gates writes to the public site. The config
     lives in its own table rather than on ``SiteSetting`` on purpose: a
     ``frontend_*`` column would be swept into the synced bundle itself by
-    ``_frontend_setting_keys()`` and leak the token to the peer.
+    ``app.bundle.fellowship.setting_keys()`` and leak the token to the peer.
 
     ``allow_inbound`` gates whether this install will serve a pull or
     accept a push *from* the peer; off by default so a destructive inbound

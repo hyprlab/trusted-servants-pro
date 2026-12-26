@@ -117,6 +117,38 @@ the Fellowship website and the Marathon website, in the look of their theme.
 TS Pro sends the page itself, so it can't show while the container is stopped.
 Visitors who already have the page open keep it until the site answers again.
 
+## Staging sync
+
+Build the public website on a separate staging install of TS Pro and move it
+to the live one over the network. Settings > Data > Staging sync pairs the two:
+start on the live install, which creates a shared token, then enter the token
+and the live address on the staging install. After that, Pull from Live and
+Push to Live are on the website overview of the staging install.
+
+A sync moves the website that is on at the staging install, the Fellowship
+website or the Marathon website, and replaces it on the other side. The other
+website there stays as it is, and so does which of the two is on.
+
+| Website | What moves | What stays with each install |
+| --- | --- | --- |
+| Fellowship | settings, design, menu, layouts, pages, officers, fonts, icons and files | stories, posts, who gets the forms' mail |
+| Marathon | design, settings, header, footer, menu, donation settings, fellowship types, pages, fonts, icons and files | marathons, accounts, sign-up settings, received donations |
+
+- Pages are matched by address. A page the staging install doesn't have stays
+  on the live one, and so does a fellowship type.
+- If a page of the other website already has the address, the incoming one gets
+  its website's name at the end, such as `/about-marathon`, and the links to it
+  follow.
+- The maintenance page and its switch don't move.
+- The receiving side saves a rollback snapshot of both websites first and keeps
+  the 10 newest. Rollback snapshots, next to the sync buttons, lists them; import
+  one again under Settings > Data > Website bundle.
+- Both installs need a version with the Marathon website to sync it. The
+  Fellowship website also syncs with version 5.3.1 and earlier.
+
+A website bundle, on the same screen, is the same content as a file, for both
+websites and with the stories.
+
 ## The Marathon website
 
 TS Pro's public side is either the Fellowship website or the Marathon website. Turn one on under **Settings → Modules**; the other goes off and keeps its pages, its settings and whether it was live.

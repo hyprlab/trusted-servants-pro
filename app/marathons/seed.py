@@ -49,6 +49,8 @@ def _new_page(key, title, slug):
 
 
 MENU = [("Marathons", "/marathons"), ("Fellowships", "/fellowships")]
+# What the settings of a website that has all this hold.
+DONE = {"menu_made": True, "seeded": True}
 
 
 def _claim(site, stored):

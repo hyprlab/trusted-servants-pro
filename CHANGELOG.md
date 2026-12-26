@@ -47,6 +47,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - `app/marathons/theme_css.py` reads the colors, fonts and corners of a Marathon theme from its stylesheet, with `var()` and `color-mix()` worked out.
 - Bricolage Grotesque, Anton, Anybody, Bevan, Shrikhand and Young Serif fonts, self-hosted.
 - Maintenance page (`app/maintenance.py`, `SiteSetting.maintenance_on` and `maintenance_json`, Site > Maintenance): every public address of the website that is on answers 503 with `Retry-After` and a page in the look of its theme. Signed-in admins and website editors still see the site, and files, `/tspro` and the API stay open. The page asks every minute whether the site is back.
+- Staging sync for the Marathon website: `app/bundle/marathon.py` carries its settings, header, footer, menu, fellowship types and pages with the fonts, icons and files they use. Marathons, accounts, sign-up settings and received donations stay with each install. `ping` answers with the website that is on, `pull` takes `?site=marathon`, and a sync to a version that doesn't know the Marathon website is refused before anything is sent.
 
 ### Changed
 
@@ -61,9 +62,13 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - The admin and the Marathon website share one stylesheet of `@font-face` rules, `css/admin/00-fonts.css`.
 - `image_lightbox.js` also opens the picture behind a link marked `[data-lightbox]`, and its styles are in `css/image_lightbox.css`, for both TS Pro admin and the Marathon website. Its buttons stay on the right when there's one photo.
 - The counts behind the sidebar badges moved to `app/attention.py`, and the website part of the admin search to `app/routes/search_website.py`.
+- The website export, import and staging sync moved from `app/routes/frontend_export.py` and `frontend_import.py` to the package `app/bundle/` (format 6). Bundles of older versions still import, and older versions can still sync the Fellowship website with this one.
+- An import updates pages with the same address in place, updates fonts and icons by their file, and keeps those the other website uses. A Fellowship bundle leaves `frontend_enabled` and `frontend_module_enabled` alone while the Marathon website is on.
 
 ### Fixed
 
+- References to custom fonts and icons (`custom:<id>`) are corrected on import when the ids differ between two installs.
+- `call_on_close` functions run for files Werkzeug passes through (`_finish_downloads` in `app/setup/request_hooks.py`), so temporary exports, decrypted backups and sync bundles are deleted after the download.
 - Page builder: the rich text input (now `controls-rich.js`) styles links and shows the one at the caret in a bar with its address, a page chooser, Open in new tab and Remove. The link button opened a prompt that ignored a link already there. Typed domains get `https://`, email addresses `mailto:`.
 - Page builder: an element the server draws stays as it was until the new HTML arrives, and then only what differs changes (`ssr.js`, `patch.js`). It used to be a placeholder until typing paused, which also moved everything below it.
 - Thumbnails are written under a passing name and moved into place (`_save_thumb` in `app/thumbnails.py`). A second request could be sent a half-written file, which browsers then kept for a month.

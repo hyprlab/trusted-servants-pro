@@ -3,14 +3,13 @@
 rollback snapshots list."""
 
 import os
-from datetime import datetime
 
 from flask import abort, flash, jsonify, redirect, request, send_from_directory, url_for
-from werkzeug.utils import secure_filename
 
+from .. import frontend_sync as fs
+from ..bundle import snapshots
 from ..models import db
 from .core import _safe_referrer, admin_required, bp
-from .frontend_sync_api import _frontend_sync_snapshot_dir
 
 
 # ─── Frontend staging sync — admin (outbound) routes ────────────────
@@ -24,23 +23,6 @@ def _get_frontend_sync_peer(create=False):
         peer = FrontendSyncPeer()
         db.session.add(peer)
     return peer
-
-
-def _fe_sync_summary_msg(applied):
-    """Human one-liner from an apply-summary dict for the flash."""
-    parts = []
-    for key, label in (
-        ("pages", "pages"),
-        ("nav_items", "nav items"),
-        ("custom_layouts", "layouts"),
-        ("custom_fonts", "fonts"),
-        ("custom_icons", "icons"),
-        ("assets", "assets"),
-    ):
-        n = applied.get(key)
-        if n:
-            parts.append(f"{n} {label}")
-    return ", ".join(parts) if parts else "settings only"
 
 
 def _fe_sync_wants_json():
@@ -113,107 +95,60 @@ def frontend_sync_save():
     return redirect(_safe_referrer() or url_for("main.index"))
 
 
+def _answer(ok, message, **more):
+    """Say how it went, on the open dialog or, without JavaScript, on the page
+    the form was on."""
+    if _fe_sync_wants_json():
+        return jsonify(ok=ok, message=message, **more)
+    flash(message, "success" if ok else "danger")
+    return redirect(_safe_referrer() or url_for("main.index"))
+
+
+def _with_peer(failed, act):
+    """``act`` on the paired install; ``failed`` begins the message when that
+    doesn't work."""
+    peer = _get_frontend_sync_peer()
+    if peer is None or not peer.base_url:
+        return _answer(False, "Enter your Live site's address and token first.")
+    try:
+        message, more = act(peer)
+    except fs.FrontendSyncError as exc:
+        return _answer(False, f"{failed}: {exc}")
+    return _answer(True, message, **more)
+
+
 @bp.route("/settings/frontend-sync/test", methods=["POST"])
 @admin_required
 def frontend_sync_test():
-    from .. import frontend_sync as fs
+    def test(peer):
+        there = fs.ping(peer)
+        return f"Connected to “{there.get('name')}” (v{there.get('version')}).", {}
 
-    peer = _get_frontend_sync_peer()
-    if peer is None or not peer.base_url:
-        msg = "Enter your Live site's address and token first."
-        if _fe_sync_wants_json():
-            return jsonify(ok=False, message=msg)
-        flash(msg, "danger")
-        return redirect(_safe_referrer() or url_for("main.index"))
-    try:
-        info = fs.ping(peer)
-    except fs.FrontendSyncError as exc:
-        if _fe_sync_wants_json():
-            return jsonify(ok=False, message=f"Connection test failed: {exc}")
-        flash(f"Connection test failed: {exc}", "danger")
-        return redirect(_safe_referrer() or url_for("main.index"))
-    msg = f"Connected to “{info.get('name')}” (v{info.get('version')})."
-    if _fe_sync_wants_json():
-        return jsonify(ok=True, message=msg)
-    flash(msg, "success")
-    return redirect(_safe_referrer() or url_for("main.index"))
+    return _with_peer("Connection test failed", test)
 
 
 @bp.route("/settings/frontend-sync/pull", methods=["POST"])
 @admin_required
 def frontend_sync_pull():
-    from .. import frontend_sync as fs
+    def pull(peer):
+        said = fs.report("Pulled", fs.pull_from_peer(peer), peer)
+        return said, {"last_pulled_at": f"{peer.last_pulled_at:%Y-%m-%d %H:%M}"}
 
     if request.form.get("confirm") != "REPLACE":
-        msg = "Type REPLACE to confirm overwriting this install's frontend."
-        if _fe_sync_wants_json():
-            return jsonify(ok=False, message=msg)
-        flash(msg, "danger")
-        return redirect(_safe_referrer() or url_for("main.index"))
-    peer = _get_frontend_sync_peer()
-    if peer is None or not peer.base_url:
-        msg = "Enter your Live site's address and token first."
-        if _fe_sync_wants_json():
-            return jsonify(ok=False, message=msg)
-        flash(msg, "danger")
-        return redirect(_safe_referrer() or url_for("main.index"))
-    try:
-        applied, snapshot = fs.pull_from_peer(peer)
-    except fs.FrontendSyncError as exc:
-        if _fe_sync_wants_json():
-            return jsonify(ok=False, message=f"Pull failed: {exc}")
-        flash(f"Pull failed: {exc}", "danger")
-        return redirect(_safe_referrer() or url_for("main.index"))
-    msg = (
-        f"Pulled frontend from peer ({_fe_sync_summary_msg(applied)}). Rollback snapshot saved as {snapshot}."
-    )
-    if _fe_sync_wants_json():
-        return jsonify(
-            ok=True,
-            message=msg,
-            last_pulled_at=peer.last_pulled_at.strftime("%Y-%m-%d %H:%M") if peer.last_pulled_at else None,
-        )
-    flash(msg, "success")
-    return redirect(_safe_referrer() or url_for("main.frontend_dashboard"))
+        return _answer(False, "Type REPLACE to confirm overwriting this install's website.")
+    return _with_peer("Pull failed", pull)
 
 
 @bp.route("/settings/frontend-sync/push", methods=["POST"])
 @admin_required
 def frontend_sync_push():
-    from .. import frontend_sync as fs
+    def push(peer):
+        said = fs.report("Pushed", fs.push_to_peer(peer), peer)
+        return said, {"last_pushed_at": f"{peer.last_pushed_at:%Y-%m-%d %H:%M}"}
 
     if request.form.get("confirm") != "REPLACE":
-        msg = "Type REPLACE to confirm overwriting the peer's frontend."
-        if _fe_sync_wants_json():
-            return jsonify(ok=False, message=msg)
-        flash(msg, "danger")
-        return redirect(_safe_referrer() or url_for("main.index"))
-    peer = _get_frontend_sync_peer()
-    if peer is None or not peer.base_url:
-        msg = "Enter your Live site's address and token first."
-        if _fe_sync_wants_json():
-            return jsonify(ok=False, message=msg)
-        flash(msg, "danger")
-        return redirect(_safe_referrer() or url_for("main.index"))
-    try:
-        applied = fs.push_to_peer(peer)
-    except fs.FrontendSyncError as exc:
-        if _fe_sync_wants_json():
-            return jsonify(ok=False, message=f"Push failed: {exc}")
-        flash(f"Push failed: {exc}", "danger")
-        return redirect(_safe_referrer() or url_for("main.index"))
-    snap = applied.get("snapshot")
-    msg = f"Pushed frontend to peer ({_fe_sync_summary_msg(applied)})." + (
-        f" Peer saved rollback snapshot {snap}." if snap else ""
-    )
-    if _fe_sync_wants_json():
-        return jsonify(
-            ok=True,
-            message=msg,
-            last_pushed_at=peer.last_pushed_at.strftime("%Y-%m-%d %H:%M") if peer.last_pushed_at else None,
-        )
-    flash(msg, "success")
-    return redirect(_safe_referrer() or url_for("main.index"))
+        return _answer(False, "Type REPLACE to confirm overwriting the other install's website.")
+    return _with_peer("Push failed", push)
 
 
 def _fe_snapshot_human_size(n):
@@ -228,44 +163,24 @@ def _fe_snapshot_human_size(n):
 @bp.route("/settings/frontend-sync/snapshots")
 @admin_required
 def frontend_sync_snapshots():
-    """JSON list of the pre-sync rollback bundles, newest first, for the
-    dashboard snapshots modal. Each entry carries a download URL."""
-    root = _frontend_sync_snapshot_dir()
-    try:
-        names = [n for n in os.listdir(root) if n.startswith("frontend-pre-sync-") and n.endswith(".zip")]
-    except OSError:
-        names = []
-    items = []
-    for n in sorted(names, reverse=True):
-        try:
-            size = os.path.getsize(os.path.join(root, n))
-        except OSError:
-            continue
-        stamp = n[len("frontend-pre-sync-") : -len(".zip")]
-        try:
-            date = datetime.strptime(stamp, "%Y%m%d-%H%M%S").strftime("%Y-%m-%d %H:%M UTC")
-        except ValueError:
-            date = ""
-        items.append(
-            {
-                "name": n,
-                "size": _fe_snapshot_human_size(size),
-                "date": date,
-                "url": url_for("main.frontend_sync_snapshot_download", name=n),
-            }
-        )
-    return jsonify(ok=True, snapshots=items)
+    """The rollback snapshots for their dialog, newest first."""
+
+    def shown(name):
+        when = snapshots.taken(name)
+        return {
+            "name": name,
+            "size": _fe_snapshot_human_size(os.path.getsize(os.path.join(snapshots.folder(), name))),
+            "date": f"{when:%Y-%m-%d %H:%M} UTC" if when else "",
+            "url": url_for("main.frontend_sync_snapshot_download", name=name),
+        }
+
+    return jsonify(ok=True, snapshots=[shown(name) for name in snapshots.names()])
 
 
 @bp.route("/settings/frontend-sync/snapshots/<name>")
 @admin_required
 def frontend_sync_snapshot_download(name):
-    """Download one rollback bundle. Filename is validated against the
-    snapshot naming pattern so this can't read arbitrary files."""
-    safe = secure_filename(name)
-    if not (safe.startswith("frontend-pre-sync-") and safe.endswith(".zip")):
+    """One snapshot, to keep or to import again."""
+    if name not in snapshots.names():
         abort(404)
-    root = _frontend_sync_snapshot_dir()
-    if not os.path.isfile(os.path.join(root, safe)):
-        abort(404)
-    return send_from_directory(root, safe, as_attachment=True, download_name=safe, mimetype="application/zip")
+    return send_from_directory(snapshots.folder(), name, as_attachment=True, mimetype="application/zip")

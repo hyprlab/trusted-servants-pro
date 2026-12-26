@@ -74,14 +74,14 @@
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" role="dialog" aria-modal="true">
     <div class="modal-head">
-      <h2>Frontend rollback snapshots</h2>
+      <h2>Rollback snapshots</h2>
       <button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button>
     </div>
     <div class="modal-body">
       <section class="card data-card dlg-section">
         <div class="dlg-section-intro">
           <div class="data-card-head">{{ icon('history') }}<span>Snapshots</span></div>
-          <p>Before every sync overwrites this site's frontend, a complete rollback bundle, including recovery Stories, is saved. The 10 most recent are kept.</p>
+          <p>Before a sync overwrites a website here, a bundle of the public websites as they are, stories included, is saved. The 10 most recent are kept.</p>
         </div>
         <div class="dlg-section-fields">
           <ul class="fe-snap-list" data-fe-snap-list>
@@ -92,13 +92,13 @@
       <section class="card data-card dlg-section">
         <div class="dlg-section-intro">
           <div class="data-card-head">{{ icon('rotate-ccw') }}<span>Restoring one</span></div>
-          <p>A snapshot replaces the frontend only. Users, meetings, and libraries are left untouched.</p>
+          <p>A snapshot replaces the public websites only. Users, meetings, libraries, marathons and fellowship accounts stay as they are.</p>
         </div>
         <div class="dlg-section-fields">
         <ol class="fe-snap-howto-steps">
           <li>Download the snapshot you want (a <code>.zip</code> bundle).</li>
-          <li>Open <strong>Settings → Data → Frontend bundle → Import frontend</strong>.</li>
-          <li>Choose the downloaded <code>.zip</code> and click <strong>Import frontend bundle</strong>. It replaces the frontend settings, navigation, layouts, fonts, icons, assets, and Pages with the snapshot.</li>
+          <li>Open <strong>Settings → Data → Website bundle</strong>.</li>
+          <li>Choose the downloaded <code>.zip</code> and click <strong>Import website bundle</strong>. It replaces the settings, menu, layouts, pages, fonts, icons and files with the snapshot.</li>
         </ol>
         </div>
       </section>

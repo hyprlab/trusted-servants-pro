@@ -1,0 +1,42 @@
+{#- The staging sync in the status card of a website's overview: one-click
+    pull and push to the paired Live site, only on a Staging install with a
+    token and an address. static/js/admin/fe-sync.js works it. -#}
+{% if fe_sync_peer and fe_sync_peer.self_role == 'staging' and fe_sync_peer.token_enc and fe_sync_peer.base_url %}
+{% set _website = 'Marathon website' if site.is_marathon else 'Fellowship website' %}
+<div class="fe-status-sync dash-sync" data-dash-sync
+     data-ping-url="{{ url_for('main.frontend_sync_test') }}"
+     data-pull-url="{{ url_for('main.frontend_sync_pull') }}"
+     data-push-url="{{ url_for('main.frontend_sync_push') }}"
+     data-last-pulled="{{ fe_sync_peer.last_pulled_at.strftime('%Y-%m-%d %H:%M') if fe_sync_peer.last_pulled_at else '' }}"
+     data-last-pushed="{{ fe_sync_peer.last_pushed_at.strftime('%Y-%m-%d %H:%M') if fe_sync_peer.last_pushed_at else '' }}">
+  <input type="hidden" data-dash-sync-csrf value="{{ csrf_token() }}">
+  <div class="fe-status-sync-head">Staging sync</div>
+  <div class="dash-sync-status">
+    <span class="backup-status-pill backup-status-never_run" data-dash-sync-pill>Checking…</span>
+    <span class="dash-sync-peer">
+      <strong>{{ fe_sync_peer.label or 'Live site' }}</strong>
+      <span class="muted small">{{ fe_sync_peer.base_url }}</span>
+    </span>
+  </div>
+  <div class="dash-sync-actions">
+    <button type="button" class="btn dash-sync-btn" data-dash-sync-action="pull"
+            data-idle-label="Pull from Live" data-arm-label="Confirm: overwrite this site"
+            data-busy-label="Pulling…" title="Replace this {{ _website }} with the Live site's">
+      {{ icon('download') }} <span class="dash-sync-label">Pull from Live</span>
+    </button>
+    <button type="button" class="btn dash-sync-btn" data-dash-sync-action="push"
+            data-idle-label="Push to Live" data-arm-label="Confirm: overwrite Live"
+            data-busy-label="Pushing…" title="Replace the Live site's {{ _website }} with this one">
+      {{ icon('upload') }} <span class="dash-sync-label">Push to Live</span>
+    </button>
+    <button type="button" class="btn dash-sync-btn" data-open-modal="fe-sync-snapshots-modal" data-fe-snap-open>
+      {{ icon('history') }} Rollback snapshots
+    </button>
+  </div>
+  <p class="muted small dash-sync-when" data-dash-sync-when>
+    {% if fe_sync_peer.last_pulled_at %}Pulled {{ fe_sync_peer.last_pulled_at.strftime('%Y-%m-%d %H:%M') }} UTC. {% endif %}
+    {% if fe_sync_peer.last_pushed_at %}Pushed {{ fe_sync_peer.last_pushed_at.strftime('%Y-%m-%d %H:%M') }} UTC.{% endif %}
+  </p>
+  <p class="dash-sync-msg" data-dash-sync-msg hidden></p>
+</div>
+{% endif %}

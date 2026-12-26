@@ -43,6 +43,7 @@ New features:
 - Design panels for the marathon elements in the page builder
 - email styles that match every theme of the Fellowship and Marathon websites, under Email style
 - a maintenance page that covers the public website while you work on it, with your own words and the time you expect to be back
+- staging sync, website bundles and rollback snapshots for the Marathon website
 
 Changes:
 
@@ -54,9 +55,13 @@ Changes:
 - Emails name Trusted Servants Pro beside its icon in the footer
 - Emails take the colors and fonts of the website that is on, unless another style is picked
 - The logos in emails are inside the email, so they show in mail apps that block remote pictures; through TS Pro Relay this needs version 2.2.0
+- a staging sync updates pages in place, so they keep their history
+- a staging sync moves only the website that is on, and leaves the other one alone
 
 Fixes:
 
+- custom icons and fonts could show another one, or nothing, after a staging sync or a website import
+- temporary files of exports, decrypted backups and staging syncs stayed on the disk after the download
 - Links in the page builder's text editor now look like links; click one to change its address, open it in a new tab or remove it
 - The page builder no longer flashes a placeholder while you type or change a setting; the page updates as you go
 - a new picture sometimes showing as broken to the first visitors
