@@ -6,7 +6,7 @@ metrics."""
 from flask import flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user
 
-from .. import website_overview
+from .. import maintenance, website_overview
 from ..models import CustomFont, CustomIcon, FrontendNavItem, db
 from ..site_kind import overview_endpoint
 from .core import _get_site_setting, _safe_referrer, admin_required, bp
@@ -71,6 +71,38 @@ def frontend_toggle():
     db.session.commit()
     flash("The website is live" if s.frontend_enabled else "The website is off", "success")
     return redirect(url_for(overview_endpoint(s)))
+
+
+@bp.route("/frontend/maintenance")
+@admin_required
+def frontend_maintenance():
+    """The page that covers the public site (app/maintenance.py)."""
+    s = _get_site_setting()
+    return render_template("frontend_maintenance.html", site=s, now=maintenance.get(s), says=maintenance)
+
+
+@bp.route("/frontend/maintenance/save", methods=["POST"])
+@admin_required
+def frontend_maintenance_save():
+    if maintenance.save(_get_site_setting(), request.form):
+        db.session.commit()
+        flash("Maintenance page saved", "success")
+    else:
+        flash("Enter the time as a date and a time", "danger")
+    return redirect(url_for("main.frontend_maintenance"))
+
+
+@bp.route("/frontend/maintenance/toggle", methods=["POST"])
+@admin_required
+def frontend_maintenance_toggle():
+    s = _get_site_setting()
+    s.maintenance_on = request.form.get("maintenance_on") == "1"
+    db.session.commit()
+    flash(
+        "Visitors see the maintenance page" if s.maintenance_on else "Visitors see the website again",
+        "success",
+    )
+    return redirect(url_for("main.frontend_maintenance"))
 
 
 @bp.route("/frontend/autohide-sidebar-save", methods=["POST"])

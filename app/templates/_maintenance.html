@@ -1,0 +1,28 @@
+{#- What the maintenance pages of both websites share (app/maintenance.py). -#}
+{#- When the site is expected back: on the site's clock, and on the visitor's
+    own once the script has run. -#}
+{% macro back_at(back) -%}
+We expect to be back <time datetime="{{ back.isoformat() }}" data-back>{{ back.strftime('%A, %B %-d') }} at {{ back.strftime('%-I:%M %p') }} {{ back.tzname() }}</time>.
+{%- endmacro %}
+
+{#- The page asks every minute whether the site is back, and opens it. It
+    waits through a restart too, when nothing answers. -#}
+{% macro waits() %}
+<script>
+(function () {
+  var at = document.querySelector("[data-back]");
+  if (at) {
+    var when = new Date(at.dateTime), day = { weekday: "long", month: "long", day: "numeric" };
+    at.textContent = when.toLocaleDateString("en-US", day) + " at " +
+      when.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  }
+  if (location.pathname === "/preview-maintenance" || location.protocol === "about:") return;
+  function look() {
+    if (document.hidden) return;
+    fetch(location.href, { method: "HEAD", cache: "no-store" }).then(function (r) { if (r.status < 500) location.reload(); }, function () {});
+  }
+  setInterval(look, 60000);
+  document.addEventListener("visibilitychange", look);
+})();
+</script>
+{% endmacro %}

@@ -97,6 +97,26 @@ The emails TS Pro sends take their colors, fonts and corners from the website th
 
 **Send test email** under **Settings → Domain / Email** sends a message in the style you saved.
 
+## The maintenance page
+
+Maintenance, under Site in the website section of TS Pro admin, has a switch
+that covers the public website with one page while you work on it. It works for
+the Fellowship website and the Marathon website, in the look of their theme.
+
+- Every public address shows the page, forms and account pages included. It is
+  sent with status 503, which tells search engines to keep the pages they know
+  and come back later.
+- Signed-in admins and website editors still see the site, with a bar that says
+  maintenance is on. TS Pro admin, uploaded files and the API work as always.
+- You can set the heading, a message and the time you expect to be back.
+  Visitors see the time on their own clock, and it is left out once it is over.
+  The page stays on until you turn it off.
+- An open maintenance page looks every minute whether the site is back, and
+  then opens it.
+
+TS Pro sends the page itself, so it can't show while the container is stopped.
+Visitors who already have the page open keep it until the site answers again.
+
 ## The Marathon website
 
 TS Pro's public side is either the Fellowship website or the Marathon website. Turn one on under **Settings → Modules**; the other goes off and keeps its pages, its settings and whether it was live.

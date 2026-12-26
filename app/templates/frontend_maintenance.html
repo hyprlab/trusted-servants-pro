@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_help_chip.html" import chip %}
+{% from "_live_preview.html" import live_preview %}
+{% block heading %}Maintenance{% endblock %}
+{% block heading_help %}A page that covers the whole public website while you work on it. Signed-in admins and website editors still see the site, and TS Pro admin works as always.{% endblock %}
+{% block top_actions %}<a class="btn" href="/preview-maintenance" target="_blank" rel="noopener">View page ↗</a>{% endblock %}
+{% block content %}
+<div class="fe-admin-layout">
+  {% include "_frontend_subnav.html" %}
+  <div class="fe-admin-main">
+
+<section class="card fe-status-card" data-no-collapse aria-label="Maintenance status">
+  <div class="fe-status-strip">
+    <div class="fe-ss-item fe-ss-public">
+      <form method="post" action="{{ url_for('main.frontend_maintenance_toggle') }}" data-fe-auto-submit>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="mode-toggle" title="Cover the website with the maintenance page">
+          <input type="checkbox" name="maintenance_on" value="1" onchange="this.form.submit()"{% if now.on %} checked{% endif %}>
+          <span class="mode-track"><span class="mode-thumb"></span></span>
+        </label>
+        <noscript><button class="btn btn-sm btn-primary">Save</button></noscript>
+      </form>
+      <div>
+        <div class="fe-ss-label">Maintenance {% call chip('Maintenance') %}On: every public address shows the page below, and search engines are told to come back later. It stays on until you turn it off, also when the time you give is over. Visitors who keep the page open return to the site on their own.{% endcall %}</div>
+        <div class="fe-ss-value">{% if now.on %}<span class="fe-status-pill warn">● Visitors see the maintenance page</span>{% else %}<span class="fe-status-pill off">● Off</span>{% endif %}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<form class="form" method="post" action="{{ url_for('main.frontend_maintenance_save') }}" id="mt-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<section class="card st-studio" data-no-collapse>
+  <div class="card-head">
+    <h2>What it says {% call chip('What it says') %}Blank fields use the wording shown as their placeholder. The preview is the real page with your unsaved changes; save with the yellow bar.{% endcall %}</h2>
+  </div>
+  <div class="st-body st-body--split">
+    <div class="st-controls">
+      <div class="ds-group st-group-body">
+        <label class="st-field"><span>Heading</span>
+          <input type="text" name="heading" maxlength="{{ says.MOST.heading }}" value="{{ now.heading }}" placeholder="{{ says.HEADING }}">
+        </label>
+        <label class="st-field"><span>Message</span>
+          <textarea name="message" rows="4" maxlength="{{ says.MOST.message }}" placeholder="{{ says.MESSAGE }}">{{ now.message }}</textarea>
+        </label>
+        <label class="st-field"><span>Back at ({{ now.zone }}, optional)</span>
+          <input type="datetime-local" name="back_at" value="{{ now.typed }}">
+        </label>
+        <p class="muted smaller">Visitors see this time on their own clock. Once it's over, the page leaves it out.</p>
+      </div>
+    </div>
+    <div class="st-preview">
+      {{ live_preview('/preview-maintenance', '#mt-form', height=560, width=1280, title='Maintenance page') }}
+    </div>
+  </div>
+</section>
+</form>
+
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/fe_live_preview.js', v=app_build_id) }}"></script>
+{% endblock %}

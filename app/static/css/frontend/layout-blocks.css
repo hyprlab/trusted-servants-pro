@@ -82,6 +82,9 @@
   .fe-404 { padding: 2.5rem 0; }
   .fe-404-heading { font-size: 1.6rem; }
 }
+/* The maintenance page: the same words, alone in the window. */
+.fe-closed { min-height: 100vh; min-height: 100svh; display: grid; align-items: center; }
+.fe-closed .fe-brand { display: flex; width: fit-content; margin: 0 auto 1.75rem; }
 
 /* Dark-mode background: the admin's chosen split colour is for light
    mode only. In dark mode, force the section + columns transparent so

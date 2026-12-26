@@ -1,0 +1,18 @@
+{#- Says to admins and frontend editors what visitors see in place of the page. -#}
+{% if site and site.maintenance_on and current_user.is_authenticated and current_user.can_edit_frontend() %}
+<div class="fe-admin-preview-bar" role="status">
+  <div class="fe-container fe-admin-preview-inner">
+    <span class="fe-admin-preview-msg"><b>Maintenance is on.</b> Visitors see the maintenance page. Only signed-in admins and frontend editors can see this one.</span>
+    <a class="fe-admin-preview-cta" href="{{ url_for('main.frontend_maintenance') }}">Open Maintenance ↗</a>
+  </div>
+</div>
+{% elif site and not site.frontend_enabled and current_user.is_authenticated and current_user.can_edit_frontend() %}
+<div class="fe-admin-preview-bar" role="status">
+  <div class="fe-container fe-admin-preview-inner">
+    <span class="fe-admin-preview-msg">
+      <b>Preview mode —</b> the public website is turned off. Only signed-in admins and frontend editors can see this page.
+    </span>
+    <a class="fe-admin-preview-cta" href="{{ url_for(website_overview(site)) }}">Open admin ↗</a>
+  </div>
+</div>
+{% endif %}

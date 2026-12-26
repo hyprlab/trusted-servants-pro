@@ -161,6 +161,16 @@ def frontend_404_preview():
     return render_template("frontend/404.html", **_frontend_context(s))
 
 
+@public_bp.route("/preview-maintenance")
+def maintenance_preview():
+    """The maintenance page for the people who can turn it on."""
+    from .. import maintenance
+
+    if not (current_user.is_authenticated and current_user.can_edit_frontend()):
+        abort(404)
+    return maintenance.page(SiteSetting.query.first())
+
+
 @public_bp.route("/site-branding/frontend-logo")
 def site_frontend_logo():
     s = SiteSetting.query.first()

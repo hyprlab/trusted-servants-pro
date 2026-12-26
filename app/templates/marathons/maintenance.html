@@ -1,0 +1,11 @@
+{#- What visitors see during maintenance: the theme's hero with the admin's
+    words, under the logo (app/maintenance.py). -#}
+{% extends "marathons/base.html" %}
+{% from "marathons/_logo.html" import site_logo with context %}
+{% from "_maintenance.html" import waits %}
+{% block title %}{{ maintenance.heading }} · {{ mx.name }}{% endblock %}
+{% block body_class %} mx-closed{% endblock %}
+{% block header %}<header class="mx-header"><div class="mx-header-bar"><div class="mx-wrap mx-header-in">{{ site_logo() }}</div></div></header>{% endblock %}
+{% block content %}<div class="fe-pp-section">{% include "marathons/heroes/" ~ hero ~ ".html" %}</div>{% endblock %}
+{% block footer %}{% endblock %}
+{% block scripts %}{{ waits() }}{% endblock %}

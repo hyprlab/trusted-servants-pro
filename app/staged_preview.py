@@ -52,6 +52,7 @@ PREVIEWABLE = {
     "main.frontend_form_recovery_contacts",
     "main.frontend_custom_form_edit",
     "main.frontend_404_save",
+    "main.frontend_maintenance_save",
     "main.frontend_page_save",
     "main.frontend_popup_save",
     "main.frontend_cookie_compliance_save",

@@ -154,6 +154,8 @@ SITE_SETTING_COLUMNS = (
     ("marathon_settings_json", "TEXT"),
     ("marathon_parts_json", "TEXT"),
     ("marathon_homepage_page_id", "INTEGER"),
+    ("maintenance_on", "BOOLEAN NOT NULL DEFAULT 0"),
+    ("maintenance_json", "TEXT"),
     ("mcp_enabled", "BOOLEAN NOT NULL DEFAULT 0"),
     ("frontend_enabled", "BOOLEAN NOT NULL DEFAULT 0"),
     # Cookie & privacy compliance — see app/cookie_compliance.py

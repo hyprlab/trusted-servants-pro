@@ -350,6 +350,10 @@ class SiteSetting(db.Model):
     # What its Header and Footer screens hold (app/marathons/parts.py).
     marathon_parts_json = db.Column(db.Text)
     marathon_homepage_page_id = db.Column(db.Integer)
+    # The page that covers the public site during maintenance
+    # (app/maintenance.py). Not frontend_*, so frontend sync never copies it.
+    maintenance_on = db.Column(db.Boolean, nullable=False, default=False)
+    maintenance_json = db.Column(db.Text)
     # Built-in MCP server (Website → Agent access): off until an admin
     # turns it on. Not a frontend_* column, so frontend sync never copies it.
     mcp_enabled = db.Column(db.Boolean, nullable=False, default=False)

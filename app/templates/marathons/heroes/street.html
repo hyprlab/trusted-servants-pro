@@ -35,5 +35,5 @@
     <path d="M-80 884h1760v20H-80z" class="mx-pavement"/>
   </svg>
   <div class="mx-wrap"><div class="mx-hero-in">{{ title() }}{{ lead() }}{{ search() }}{{ type_links() }}{{ buttons("") }}
-    <div class="mx-street-line"><p class="mx-street-says">{% if ahead %}<b>{{ ahead }}</b> meeting{{ '' if ahead == 1 else 's' }} in the next 24 hours{% else %}No meetings in the next 24 hours{% endif %}</p>{{ zone("mx-btn--quiet") }}</div></div></div>
+    {% if not v.closed %}<div class="mx-street-line"><p class="mx-street-says">{% if ahead %}<b>{{ ahead }}</b> meeting{{ '' if ahead == 1 else 's' }} in the next 24 hours{% else %}No meetings in the next 24 hours{% endif %}</p>{{ zone("mx-btn--quiet") }}</div>{% endif %}</div></div>
 </section>

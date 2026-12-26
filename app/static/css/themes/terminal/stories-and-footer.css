@@ -272,7 +272,7 @@ html[data-theme] body[data-fe-theme="terminal"] .fe-404-heading {
   font-family: var(--fe-font-heading);
   font-weight: 700; letter-spacing: -0.04em; color: var(--tm-strong);
 }
-html[data-theme] body[data-fe-theme="terminal"] .fe-404-heading::before { content: "ERR "; content: "ERR " / ""; color: var(--tm-amber); }
+html[data-theme] body[data-fe-theme="terminal"] .fe-404 .fe-404-heading::before { content: "ERR "; content: "ERR " / ""; color: var(--tm-amber); }
 html[data-theme] body[data-fe-theme="terminal"] .fe-404-sub { color: var(--tm-muted); }
 
 /* Cookie notice: a status window docked to the bottom. */

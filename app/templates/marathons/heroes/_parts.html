@@ -1,5 +1,6 @@
 {#- What every theme's hero is made of: `v` (the element's values),
-    `heading_tag`, `types`. -#}
+    `heading_tag`, `types`. The maintenance page (marathons/maintenance.html)
+    sets `v.closed`, for a hero that leads nowhere, and `v.back`. -#}
 {#- The movement of the picture (static/marathons/js/heroes/), unless the
     element says to keep it still. -#}
 {% macro motion() %}{% if not v.still %} data-mx-motion="{{ url_for('static', filename='marathons/js/heroes/' ~ mx_theme.hero ~ '.js', v=app_build_id) }}"{% endif %}{% endmacro %}
@@ -8,7 +9,8 @@
 {% macro title() %}{% if v.eyebrow %}<p class="mx-eyebrow">{{ v.eyebrow }}</p>{% endif %}
 <{{ heading_tag }} class="mx-hero-title">{{ v.heading }}{% if v.faded %} <em>{{ v.faded }}</em>{% endif %}</{{ heading_tag }}>{% endmacro %}
 
-{% macro lead() %}{% if v.text %}<p class="mx-lead">{{ v.text }}</p>{% endif %}{% endmacro %}
+{% from "_maintenance.html" import back_at %}
+{% macro lead() %}{% if v.text %}<p class="mx-lead">{{ v.text }}</p>{% endif %}{% if v.back %}<p class="mx-lead mx-back">{{ back_at(v.back) }}</p>{% endif %}{% endmacro %}
 
 {% macro search() %}{% if v.search %}
 <form class="mx-search" action="{{ url_for('marathons.browse') }}" method="get" role="search">{{ icon('search') }}

@@ -115,16 +115,7 @@
 {% set _nb_hero_vars = neobrutal_hero_css_vars(site) %}
 {%- set _footer_bg = (site.frontend_footer_bg_mode if site else 'dark') or 'dark' -%}
 <body class="frontend-body{% if _footer_bg == 'dark' %} fe-footer-force-dark{% endif %}{% if builder_canvas %} hw-builder-canvas hw-canvas--{{ builder_kind }}{% endif %}" data-fe-theme="{{ _fe_theme }}"{% if builder_canvas and builder_kind == 'megamenu' %} data-fe-open-megamenu="{{ builder_doc_id }}"{% elif request.args.get('__mm', '')|int %} data-fe-open-megamenu="{{ request.args.get('__mm')|int }}"{% endif %} style="{{ _font_vars }} {{ _design_vars }} {{ _nb_hero_vars }}">
-{% if site and not site.frontend_enabled and current_user.is_authenticated and current_user.can_edit_frontend() %}
-<div class="fe-admin-preview-bar" role="status">
-  <div class="fe-container fe-admin-preview-inner">
-    <span class="fe-admin-preview-msg">
-      <b>Preview mode —</b> the public website is turned off. Only signed-in admins and frontend editors can see this page.
-    </span>
-    <a class="fe-admin-preview-cta" href="{{ url_for(website_overview(site)) }}">Open admin ↗</a>
-  </div>
-</div>
-{% endif %}
+{% if not bare_page %}{% include "frontend/_admin_bar.html" %}{% endif %}
 {% macro fe_alert_bar(s, prefix) %}
   {% if s and (s|attr(prefix ~ '_alert_enabled')) and ((s|attr(prefix ~ '_alert_message'))) %}
     {% set _bg = (s|attr(prefix ~ '_alert_bg_color')) or '#0b5cff' %}
@@ -146,6 +137,8 @@
   {% endif %}
 {% endmacro %}
 
+{# The maintenance page has no header and footer: nothing they lead to is open. #}
+{% if not bare_page %}
 {# The header: the builder's when it has one (app/builder/site_convert.py;
    in the header's builder, the place it draws it), else the theme's. #}
 {% if builder_canvas and builder_kind == 'header' %}
@@ -176,6 +169,7 @@
 {% endif %}
 
 {{ fe_alert_bar(site, 'header') }}
+{% endif %}
 
 <main class="fe-page" id="fe-page">
 {% block content %}{% endblock %}
@@ -183,7 +177,8 @@
 
 
 
-{% if builder_canvas and builder_kind == 'footer' %}
+{% if bare_page %}
+{% elif builder_canvas and builder_kind == 'footer' %}
 <div id="hw-canvas-root" class="hw-site-part-root"></div>
 {% elif site_part_on('footer') %}
 {{ render_site_part('footer') }}

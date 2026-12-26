@@ -41,7 +41,7 @@ function hours(svg, says) {
   svg.addEventListener("pointerleave", () => say());
   svg.addEventListener("focusin", say);
   svg.addEventListener("focusout", () => say());
-  oneStop(links);
+  if (links[0].matches("a")) oneStop(links);
   return {
     move(time, dt, angle, pull) {
       for (const m of marks) {

@@ -46,6 +46,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - Email styles (`app/email_styles.py`): a look for `email/branded.html` made from each theme of the website that is on, plus `standard`, today's look. The choice is `site_setting.frontend_email_style` or `email_style` in the Marathon website's settings, empty to follow the website's theme. The screen is `/tspro/frontend/email-style` (`app/routes/email_style.py`). With no website on, emails keep the standard look.
 - `app/marathons/theme_css.py` reads the colors, fonts and corners of a Marathon theme from its stylesheet, with `var()` and `color-mix()` worked out.
 - Bricolage Grotesque, Anton, Anybody, Bevan, Shrikhand and Young Serif fonts, self-hosted.
+- Maintenance page (`app/maintenance.py`, `SiteSetting.maintenance_on` and `maintenance_json`, Site > Maintenance): every public address of the website that is on answers 503 with `Retry-After` and a page in the look of its theme. Signed-in admins and website editors still see the site, and files, `/tspro` and the API stay open. The page asks every minute whether the site is back.
 
 ### Changed
 

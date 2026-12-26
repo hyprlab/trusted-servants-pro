@@ -31,7 +31,7 @@ function house(el) {
 
 function clock(hero, houses) {
   const says = hero.querySelector(".mx-street-says"), name = hero.querySelector(".mx-sun b");
-  const whole = says.innerHTML;
+  const whole = says?.innerHTML;
   let shown = -1, telling = false;
   function lights(hour) {
     for (const h of houses) h.panes.forEach(pane => pane.classList.toggle("is-hour", pane.dataset.hour === String(hour)));
@@ -46,7 +46,7 @@ function clock(hero, houses) {
     const hour = Math.floor(at) % 24;
     if (hour === shown && over === telling) return;
     if (hour !== shown) lights(hour);
-    if (over) tell(hour); else says.innerHTML = whole;
+    if (says && over) tell(hour); else if (says) says.innerHTML = whole;
     shown = hour;
     telling = over;
   };

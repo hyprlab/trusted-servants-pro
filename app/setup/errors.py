@@ -6,6 +6,7 @@ from flask import flash as _flash
 from flask import request as _request
 from flask_login import current_user as _current_user
 
+from .. import maintenance
 from ..models import SiteSetting as _SiteSetting
 
 
@@ -48,6 +49,9 @@ def _handle_404(_err):
         s = _SiteSetting.query.first()
     except Exception:  # noqa: BLE001 — DB might be unavailable mid-boot
         s = None
+    covered = maintenance.cover(s)
+    if covered is not None:
+        return covered
     if s and getattr(s, "frontend_module_enabled", False):
         # Log the miss so Watchtower's 404s tab can surface broken
         # inbound links / dead URLs. Defensive inside record_404 —

@@ -20,6 +20,7 @@ WORDS = {
     "footer": "footer editor bottom",
     "templates": "page templates layouts",
     "forms": "submission contact forms public",
+    "maintenance": "maintenance mode page down closed offline be right back cover 503",
     "redirects": "url redirects 301 moved",
     "homepage": "home front page builder",
     "pages": "page builder pages list",

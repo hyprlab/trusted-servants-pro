@@ -7,7 +7,7 @@ from datetime import datetime
 
 from flask import current_app, redirect, request
 
-from .. import imgcache
+from .. import imgcache, maintenance
 from ..models import UrlRedirect, db
 
 # Common attacker probe paths (env files, git internals, server config
@@ -314,11 +314,12 @@ def _security_headers(response):
 
 
 def register_request_gates(app):
-    """Run the banned-IP gate, the probe block and the URL redirects, in that
-    order, before each request."""
+    """Run the banned-IP gate, the probe block, the URL redirects and the
+    maintenance page, in that order, before each request."""
     app.before_request(_ip_block_gate)
     app.before_request(_block_known_probes)
     app.before_request(_url_redirect_handler)
+    app.before_request(maintenance.cover)
 
 
 def register_security_headers(app):

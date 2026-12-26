@@ -78,6 +78,13 @@ _SECTIONS = [
     (
         "Site",
         [
+            (
+                "maintenance",
+                "Maintenance",
+                "pause",
+                "main.frontend_maintenance",
+                ("main.frontend_maintenance",),
+            ),
             ("redirects", "Redirects", "link", "main.frontend_redirects", ("main.frontend_redirects",)),
             ("caching", "Caching", "zap", "main.frontend_caching", ("main.frontend_caching",)),
             (
@@ -104,7 +111,7 @@ _ROWS = {row[0]: row for _, items in _SECTIONS for row in items}
 _LOOK = ("emails",)
 _STRUCTURE = ("header", "footer")
 _CONTENT = ("homepage", "pages")
-_SITE = ("redirects", "caching", "cookies", "library", "metrics")
+_SITE = ("maintenance", "redirects", "caching", "cookies", "library", "metrics")
 _SHARED = {*_LOOK, *_STRUCTURE, *_CONTENT, *_SITE}
 
 # The Marathon website's menu: its own screens, and the ones both share.

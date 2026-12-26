@@ -3,7 +3,9 @@
 <aside class="fe-subnav" aria-label="Website sections"{% if site and site.is_marathon %} data-drawers{% endif %}>
   <div class="fe-subnav-head">
     <div class="fe-subnav-sub">
-      {% if site and site.frontend_enabled %}
+      {% if site and site.maintenance_on %}
+        <a class="fe-subnav-status warn" href="{{ url_for('main.frontend_maintenance') }}">● Maintenance</a>
+      {% elif site and site.frontend_enabled %}
         <span class="fe-subnav-status on">● Live</span>
       {% else %}
         <span class="fe-subnav-status off">● Off</span>

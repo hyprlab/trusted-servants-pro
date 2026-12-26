@@ -42,6 +42,7 @@ New features:
 - an About page for the Marathon website, with Points and Person elements in the page builder: what the site does, who makes it, their links and a donation button
 - Design panels for the marathon elements in the page builder
 - email styles that match every theme of the Fellowship and Marathon websites, under Email style
+- a maintenance page that covers the public website while you work on it, with your own words and the time you expect to be back
 
 Changes:
 

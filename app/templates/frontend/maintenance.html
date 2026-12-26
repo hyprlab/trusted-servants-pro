@@ -1,0 +1,17 @@
+{#- What visitors see during maintenance: the logo and the admin's words, in
+    the theme's colors and fonts (app/maintenance.py). -#}
+{% extends "frontend/base.html" %}
+{% from "frontend/headers/_parts.html" import header_logo with context %}
+{% from "_maintenance.html" import back_at, waits %}
+{% block title %}{{ maintenance.heading }} · {{ frontend_title }}{% endblock %}
+{% block content %}
+<section class="fe-section fe-closed">
+  <div class="fe-container fe-404-inner">
+    {{ header_logo('classic') }}
+    <h1 class="fe-404-heading">{{ maintenance.heading }}</h1>
+    <p class="fe-404-sub">{{ maintenance.message }}</p>
+    {% if maintenance.back %}<p class="fe-404-sub fe-closed-back">{{ back_at(maintenance.back) }}</p>{% endif %}
+  </div>
+</section>
+{{ waits() }}
+{% endblock %}

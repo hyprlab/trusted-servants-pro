@@ -42,7 +42,10 @@
 {% if builder_canvas %}{% include "builder/_canvas_head.html" %}{% endif %}<!--hw-head--></head>
 <body class="mx-body mx-t-{{ mx.theme }}{% if builder_canvas %} hw-builder-canvas hw-canvas--{{ builder_kind }}{% endif %}{% block body_class %}{% endblock %}" style="{{ font_css_vars(site) }} {{ design_css_vars(site) }}"{% if builder_canvas %} data-hw-canvas{% endif %}>
 <a class="mx-skip" href="#mx-main">Skip to content</a>
-{% if site and not site.frontend_enabled and current_user.is_authenticated and current_user.can_edit_frontend() %}
+{% if site and site.maintenance_on and not maintenance and current_user.is_authenticated and current_user.can_edit_frontend() %}
+<div class="mx-preview-bar" role="status"><b>Maintenance is on.</b> Visitors see the maintenance page; only admins see this one.
+  <a href="{{ url_for('main.frontend_maintenance') }}">Open Maintenance</a></div>
+{% elif site and not site.frontend_enabled and not maintenance and current_user.is_authenticated and current_user.can_edit_frontend() %}
 <div class="mx-preview-bar" role="status"><b>Preview.</b> Only admins can see this website until you turn it on.
   <a href="{{ url_for('main.marathon_dashboard') }}">Open the admin</a></div>
 {% endif %}
