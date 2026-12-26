@@ -1,30 +1,33 @@
 /* The schedule editor of a fellowship's marathon: every meeting in rows by
-   day, filled by the hour, pasted from a list or added one at a time.
-   Nothing is stored until Save. */
+   day, and between them the time slots still open. Typing in a slot makes it
+   a meeting; the ones left empty aren't sent. Nothing is stored until Save. */
 import { $, all, say } from "./dom.js";
+import { asTyped, clockOf, holds, minuteOf, show, slots, span, told, watch } from "./span.js";
 
 const box = $("[data-schedule]");
 let dirty = false;
 const FIELDS = ["date", "start", "minutes", "title", "kind", "speaker", "host", "language", "room", "notes", "zoom_url", "zoom_id", "zoom_passcode"];
-let rows = JSON.parse($("[data-rows]", box).textContent);
-let history = [];
+const SAID = FIELDS.slice(3); // what is typed in, as against when it is
 let nextKey = 1;
-rows.forEach(r => { r.key = nextKey++; });
+const keyed = list => list.map(r => ({ ...r, key: String(nextKey++) }));
+let rows = keyed(JSON.parse($("[data-rows]", box).textContent));
+let shown = [];
+let history = [];
 
-const minutesOf = r => { const [h, m] = (r.start || "0:0").split(":").map(Number); return Date.parse(r.date + "T00:00Z") / 60000 + h * 60 + m; };
+const minutesOf = r => minuteOf(r.date, r.start);
+const lastOf = r => minutesOf(r) + Number(r.minutes);
 const complete = r => r.date && r.start && Number(r.minutes) > 0;
-function endOf(row) {
-  const d = new Date((minutesOf(row) + Number(row.minutes)) * 60000).toISOString();
-  return { date: d.slice(0, 10), start: d.slice(11, 16) };
-}
-const sorted = () => rows.sort((a, b) => (complete(a) && complete(b) ? minutesOf(a) - minutesOf(b) : 0));
+const isFree = r => r.slot && !SAID.some(k => r[k]);
+const inOrder = list => list.sort((a, b) => (complete(a) && complete(b) ? minutesOf(a) - minutesOf(b) : 0));
+const sorted = () => inOrder(rows);
+const plural = n => `${n} meeting${n === 1 ? "" : "s"}`;
 
 function changed() {
   dirty = true;
   $("[data-dirty]", box).textContent = "Not saved yet";
 }
 function remember() {
-  history.push(JSON.stringify(rows));
+  history.push(JSON.stringify({ rows, span }));
   $("[data-undo]", box).hidden = false;
 }
 
@@ -32,20 +35,20 @@ function dayTitle(day) {
   if (!day) return "No day yet";
   return new Date(day + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
 }
-function gapText(before, row) {
+function overlapText(before, row) {
   if (!before || !complete(before) || !complete(row)) return "";
-  const gap = minutesOf(row) - minutesOf(before) - Number(before.minutes);
-  if (gap === 0) return "";
-  const size = Math.abs(gap) >= 60 ? `${+(Math.abs(gap) / 60).toFixed(1)} hr` : `${Math.abs(gap)} min`;
-  return gap > 0 ? `${size} with no meeting` : `Overlaps the one before by ${size}`;
+  const over = lastOf(before) - minutesOf(row);
+  if (over <= 0) return "";
+  return `Overlaps the one before by ${over >= 60 ? `${+(over / 60).toFixed(1)} hr` : `${over} min`}`;
 }
 
 function rowElement(row, before) {
   const el = $("template[data-row]", box).content.firstElementChild.cloneNode(true);
   el.dataset.key = row.key;
   all("[data-k]", el).forEach(input => { input.value = row[input.dataset.k] ?? ""; });
-  const gap = gapText(before, row);
+  const gap = overlapText(before, row);
   el.classList.toggle("is-gap", !!gap);
+  el.classList.toggle("is-free", !!isFree(row));
   if (gap) el.dataset.gap = gap;
   if (row.open) openMore(el, true);
   summarize(el, row);
@@ -69,34 +72,53 @@ function openMore(el, open) {
   $("[data-more]", el).setAttribute("aria-expanded", String(open));
 }
 
-function draw() {
-  sorted();
-  const days = $("[data-days]", box);
-  days.replaceChildren();
-  const groups = new Map();
-  rows.forEach(r => groups.set(r.date, [...(groups.get(r.date) || []), r]));
-  let before = null;
-  groups.forEach((list, day) => {
-    const section = document.createElement("section");
-    section.className = "ac-day";
-    const head = document.createElement("h3");
-    head.append(dayTitle(day), Object.assign(document.createElement("small"), { textContent: `${list.length} meeting${list.length === 1 ? "" : "s"}` }));
-    section.append(head);
-    list.forEach(r => { section.append(rowElement(r, before)); before = r; });
-    days.append(section);
-  });
-  $("[data-start]", box).hidden = rows.length > 0;
-  $(".ac-tools", box).hidden = rows.length === 0;
-  $(".ac-save", box).hidden = rows.length === 0 && !dirty;
-  $("[data-count]", box).textContent = rows.length ? `${rows.length} meeting${rows.length === 1 ? "" : "s"}` : "Schedule";
-  all("[data-replace]", box).forEach(x => { x.hidden = rows.length === 0; });
+// The marathon reaches as far as its meetings do.
+function reach() {
+  for (const r of rows) {
+    if (!complete(r) || !holds(minutesOf(r))) continue;
+    span.from = Math.min(span.from, minutesOf(r));
+    span.to = Math.max(span.to, lastOf(r));
+  }
+  show();
 }
-const find = el => rows.find(r => r.key === Number(el.closest(".ac-row").dataset.key));
+function count() {
+  const n = rows.filter(r => !isFree(r)).length;
+  $("[data-count]", box).textContent = n ? plural(n) : "Schedule";
+  all("[data-replace]", box).forEach(x => { x.hidden = n === 0; });
+  all(".ac-day", box).forEach(day => { $("h3 small", day).textContent = tally(shown.filter(r => r.date === day.dataset.day)); });
+}
+function tally(list) {
+  const open = list.filter(isFree).length, held = list.length - open;
+  return [held && plural(held), open && `${open} open`].filter(Boolean).join(", ");
+}
+function dayElement(day) {
+  const section = document.createElement("section"), head = document.createElement("h3");
+  section.className = "ac-day";
+  section.dataset.day = day;
+  head.append(dayTitle(day), document.createElement("small"));
+  section.append(head);
+  return section;
+}
+function draw() {
+  rows = rows.filter(r => !isFree(r));
+  reach();
+  shown = inOrder([...rows, ...slots(sorted().filter(complete).map(r => [minutesOf(r), lastOf(r)]))]);
+  const groups = new Map();
+  shown.forEach(r => groups.set(r.date, [...(groups.get(r.date) || []), r]));
+  let before = null;
+  $("[data-days]", box).replaceChildren(...Array.from(groups, ([day, list]) => {
+    const section = dayElement(day);
+    list.forEach(r => { section.append(rowElement(r, before)); before = r; });
+    return section;
+  }));
+  count();
+}
+const find = el => shown.find(r => r.key === el.closest(".ac-row").dataset.key);
 const elementOf = row => $(`.ac-row[data-key="${row.key}"]`, box);
 
 function add(row, focus = "title") {
   remember();
-  row.key = nextKey++;
+  row.key = String(nextKey++);
   rows.push(row);
   changed();
   draw();
@@ -104,18 +126,25 @@ function add(row, focus = "title") {
   el.scrollIntoView({ block: "center" });
   $(`[data-k=${focus}]`, el).focus();
 }
-function following(row) {
-  return row ? { ...endOf(row), minutes: row.minutes } : { date: box.dataset.first, start: box.dataset.time, minutes: 60 };
+// The first key typed in an open slot makes it a meeting of its own.
+function take(row, el) {
+  remember();
+  row.key = el.dataset.key = String(nextKey++);
+  rows.push(row);
 }
 
 box.addEventListener("input", e => {
   const key = e.target.dataset.k;
   if (!key) return;
-  const row = find(e.target);
+  const row = find(e.target), el = e.target.closest(".ac-row");
+  if (!rows.includes(row)) take(row, el);
   row[key] = key === "minutes" ? Number(e.target.value) : e.target.value;
+  if (!SAID.includes(key)) row.slot = false;
   delete row.problem;
-  elementOf(row).classList.remove("is-wrong");
-  $(".ac-problem", elementOf(row)).hidden = true;
+  el.classList.remove("is-wrong");
+  el.classList.toggle("is-free", !!isFree(row));
+  $(".ac-problem", el).hidden = true;
+  count();
   changed();
 });
 // A new time or day moves the row to its place once the field is left.
@@ -135,7 +164,7 @@ box.addEventListener("change", e => {
 });
 
 box.addEventListener("click", e => {
-  if (e.target.closest("[data-add]")) add(following(sorted().at(-1)));
+  if (e.target.closest("[data-add]")) add({ ...clockOf(span.to), minutes: span.slot });
   const more = e.target.closest("[data-more]");
   if (more) {
     const el = more.closest(".ac-row"), open = $(".ac-row-more", el).hidden;
@@ -153,9 +182,11 @@ box.addEventListener("click", e => {
     say("Removed. Undo brings it back.");
   }
   const twin = e.target.closest("[data-double]");
-  if (twin) { const row = find(twin); add({ ...row, ...endOf(row), id: undefined, open: true }); }
+  if (twin) { const row = find(twin); add({ ...row, ...clockOf(lastOf(row)), id: undefined, slot: false, open: true }); }
   if (e.target.closest("[data-undo]")) {
-    rows = JSON.parse(history.pop());
+    const past = JSON.parse(history.pop());
+    rows = past.rows;
+    Object.assign(span, past.span);
     $("[data-undo]", box).hidden = history.length === 0;
     changed();
     draw();
@@ -172,24 +203,24 @@ async function post(url, body) {
   return reply || { ok: false, error: "That didn't reach the site. Check your connection and try again. Your changes are still here." };
 }
 
-// Filling and pasting add rows; nothing is stored until Save.
-function rowsForm(form, url) {
+// A pasted list adds rows; nothing is stored until Save.
+function pasting(form) {
   form.addEventListener("submit", async e => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form));
     const problem = $("[data-problem]", form);
     problem.hidden = true;
-    const reply = await post(url, data);
+    const reply = await post(box.dataset.read, { ...data, first_day: clockOf(span.from).date });
     if (!reply.ok) { problem.textContent = reply.error; problem.hidden = false; return; }
     remember();
-    const made = reply.rows.map(r => ({ ...r, key: nextKey++ }));
+    const made = keyed(reply.rows);
     rows = data.replace ? made : rows.concat(made);
     changed();
     draw();
     form.closest("dialog").close();
     const lost = reply.skipped?.length || 0;
     showSkipped(reply.skipped || []);
-    say(`${made.length} meetings added${lost ? `, ${lost} line${lost === 1 ? "" : "s"} skipped` : ""}`);
+    say(`${plural(made.length)} added${lost ? `, ${lost} line${lost === 1 ? "" : "s"} skipped` : ""}`);
   });
 }
 function showSkipped(lines) {
@@ -201,39 +232,42 @@ function showSkipped(lines) {
   note.textContent = `These lines had no time we could read, so they were left out:\n${lines.join("\n")}`;
   $("[data-days]", box).before(note);
 }
-rowsForm($("[data-fill-form]", box), box.dataset.fill);
-rowsForm($("[data-read-form]", box), box.dataset.read);
+pasting($("[data-read-form]", box));
 
-$("#fill").addEventListener("toggle", () => {
-  const f = $("[data-fill-form]", box);
-  if (f.elements.from_date.value) return;
-  f.elements.from_date.value = box.dataset.first;
-  f.elements.from_time.value = box.dataset.time;
-  f.elements.to_date.value = box.dataset.last;
-  f.elements.to_time.value = box.dataset.until;
-});
+// Another start, end or slot length. A new day moves every meeting; a new
+// time adds or takes open slots, and stops at a meeting.
+function retime({ from, to, slot, days }) {
+  remember();
+  Object.assign(span, { from, to, slot });
+  if (days) rows.filter(r => r.date).forEach(r => { r.date = clockOf(minuteOf(r.date, "00:00") + days * 1440).date; });
+  changed();
+  draw();
+  if (span.from !== from || span.to !== to) say("There are meetings then. Move or remove them first.");
+}
+watch(retime, changed);
 
 async function save() {
   const button = $("[data-save-now]", box);
   button.disabled = true;
-  sorted();
+  rows = sorted().filter(r => !isFree(r));
   const sent = rows.map(r => ({ id: r.id, ...Object.fromEntries(FIELDS.map(k => [k, r[k] ?? ""])) }));
-  const reply = await post(box.dataset.save, { rows: sent });
+  const reply = await post(box.dataset.save, { when: asTyped(), rows: sent });
   button.disabled = false;
   if (reply.ok) {
-    const open = new Map(rows.map((r, i) => [i, r.open]));
-    rows = reply.rows.map((r, i) => ({ ...r, key: nextKey++, open: open.get(i) }));
+    const open = rows.map(r => r.open);
+    rows = keyed(reply.rows.map((r, i) => ({ ...r, open: open[i] })));
     dirty = false;
     $("[data-dirty]", box).textContent = "Saved";
     if (box.dataset.next && rows.length) { location.assign(box.dataset.next); return; }
     draw();
     return;
   }
+  if (reply.when) { told(reply.when); $("[data-dirty]", box).textContent = "Not saved. See the times above."; return; }
   rows.forEach((r, i) => { r.problem = reply.problems?.[i]; if (r.problem?.includes("Zoom")) r.open = true; });
   draw();
   const wrong = rows.find(r => r.problem);
   if (wrong) elementOf(wrong).scrollIntoView({ block: "center" });
-  $("[data-dirty]", box).textContent = reply.error || (wrong ? "Not saved. Fix the meetings marked in red." : reply.problems?.[0] || "Not saved.");
+  $("[data-dirty]", box).textContent = reply.error || (wrong ? "Not saved. Fix the meetings marked in red." : "Not saved.");
 }
 
 draw();

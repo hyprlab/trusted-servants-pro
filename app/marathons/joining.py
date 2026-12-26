@@ -7,7 +7,7 @@ group chooses one through a link it gets once an admin approves it."""
 from flask import abort, g, make_response, redirect, request, url_for
 
 from ..models import MarathonAccount, SiteSetting, db
-from . import accounts, mail, places, queries, settings, times
+from . import accounts, links, mail, places, queries, settings, times
 from .blueprint import bp
 from .context import account_page as page
 from .context import join_url
@@ -25,6 +25,7 @@ def form_vars():
         "problems": problems,
         "programs": queries.programs(),
         "countries": places.countries(),
+        "link_problem": links.problem,
         "zones": common,
         "more_zones": rest,
     }

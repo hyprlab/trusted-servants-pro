@@ -61,7 +61,7 @@ _POST_FAQ = [
     },
     {
         "title": "Do I have to type in every meeting?",
-        "text": "<p>No. Fill the hours with one button, or paste the schedule from an email or a spreadsheet.</p>",
+        "text": "<p>No. Every hour is laid out to fill in, or you can paste a list from an email or a spreadsheet.</p>",
     },
     {
         "title": "Can I reuse last year's marathon?",

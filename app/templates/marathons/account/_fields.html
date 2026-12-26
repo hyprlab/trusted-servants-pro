@@ -15,6 +15,12 @@
   <input id="f-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ values.get(name) or '' if type != 'password' else '' }}"{{ _described(name, help, problem) }} {{ attrs|safe }}>{{ _after(name, help, problem) }}</div>
 {%- endmacro %}
 
+{#- A web address. links.js completes and checks it on leaving the field. -#}
+{%- macro link(name, label, help='', cls='', attrs='') -%}
+{{ text(name, label, help, cls=cls, attrs='inputmode="url" autocapitalize="none" spellcheck="false" data-link="' ~ link_problem(name) ~ '" ' ~ attrs) }}
+<script src="{{ url_for('static', filename='marathons/js/links.js', v=app_build_id) }}" type="module"></script>
+{%- endmacro %}
+
 {%- macro area(name, label, help='', rows=4, attrs='') -%}
 {% set problem = problems.get(name) %}
 <div class="ac-field ac-wide{% if problem %} has-problem{% endif %}"><label for="f-{{ name }}">{{ label }}</label>

@@ -4,12 +4,10 @@ schedule, artwork, publish) that save one by one. Every view takes the desk it
 is open at (desk.py): a fellowship's account here, TS Pro admin in
 app/routes/marathon_editor.py."""
 
-from datetime import datetime
-
 from flask import abort, flash, jsonify, redirect, request, url_for
 
 from ..models import Marathon, SiteSetting, db
-from . import accounts, artwork, drafting, places, queries, schedule_edit, times
+from . import accounts, artwork, drafting, links, places, queries, schedule_edit, times
 from .account_views import approved, page
 from .blueprint import bp
 from .context import base_url, card
@@ -17,9 +15,9 @@ from .desk import Desk, attach
 from .vocab import FORMATS, MEETING_KINDS, OCCASIONS
 
 TABS = [
-    ("details", "Details", "Name, dates and contact"),
+    ("details", "Details", "Name, summary and contact"),
     ("where", "Where", "Zoom link or address"),
-    ("schedule", "Schedule", "Every meeting and speaker"),
+    ("schedule", "Schedule", "Dates, times and meetings"),
     ("artwork", "Artwork", "Flyer, color and logo"),
     ("publish", "Publish", "Its link and its state"),
 ]
@@ -68,6 +66,7 @@ def _choices(desk, current_zone):
         "occasions": OCCASIONS,
         "formats": FORMATS,
         "countries": places.countries(),
+        "link_problem": links.problem,
         "zones": common,
         "more_zones": rest,
         **desk.choices(),
@@ -111,6 +110,7 @@ def _values(marathon):
         "occasion",
         "program_id",
         "timezone",
+        "slot_minutes",
         "accent_color",
         "slug",
     ]
@@ -142,7 +142,6 @@ def _editor(desk, marathon, tab, problems=None, values=None):
         if tab == "schedule"
         else [],
         kinds=MEETING_KINDS,
-        zone_name=times.zone_label(marathon.timezone, marathon.starts_at),
         **_choices(desk, marathon.timezone),
     )
 
@@ -171,8 +170,14 @@ def _body():
 
 
 def save_schedule(desk, marathon_id):
-    marathon = desk.find(marathon_id)
-    problems = schedule_edit.save(marathon, _body().get("rows"))
+    """The times above the schedule and every meeting, all or nothing."""
+    marathon, data = desk.find(marathon_id), _body()
+    try:
+        drafting.set_times(marathon, data.get("when") if isinstance(data.get("when"), dict) else {})
+    except drafting.Problems as e:
+        db.session.rollback()
+        return jsonify(ok=False, when=e.fields), 400
+    problems = schedule_edit.save(marathon, data.get("rows"))
     if problems:
         db.session.rollback()
         return jsonify(ok=False, problems={str(k): v for k, v in problems.items()}), 400
@@ -181,26 +186,11 @@ def save_schedule(desk, marathon_id):
     return jsonify(ok=True, rows=[schedule_edit.as_row(m, marathon.timezone) for m in marathon.meetings])
 
 
-def fill_schedule(desk, marathon_id):
-    """Rows for the hours asked for. Nothing is saved until Save."""
-    desk.find(marathon_id)
-    data = _body()
-    try:
-        first = datetime.fromisoformat(f"{data.get('from_date')}T{data.get('from_time')}")
-        last = datetime.fromisoformat(f"{data.get('to_date')}T{data.get('to_time')}")
-        minutes, gap = int(data.get("minutes") or 60), int(data.get("gap") or 0)
-    except (ValueError, TypeError):
-        return jsonify(ok=False, error="Enter when the first meeting starts and the last one ends."), 400
-    rows = schedule_edit.fill(first, last, minutes, gap, str(data.get("title") or ""))
-    if not rows:
-        return jsonify(ok=False, error="No meeting fits between those times."), 400
-    return jsonify(ok=True, rows=rows)
-
-
 def read_schedule(desk, marathon_id):
     """Rows from a pasted list. Nothing is saved until Save."""
     marathon, data = desk.find(marathon_id), _body()
-    first = times.to_local(marathon.starts_at, marathon.timezone).date()
+    kept = times.to_local(marathon.starts_at, marathon.timezone).date()
+    first = queries.parse_date(str(data.get("first_day") or "")) or kept
     raw = str(data.get("minutes") or "")
     minutes = max(5, min(600, int(raw))) if raw.isdigit() else 60
     rows, skipped = schedule_edit.parse(str(data.get("text") or "")[:100_000], first, minutes)
@@ -299,7 +289,6 @@ ROUTES = [
         None,
     ),
     (save_schedule, f"{_ONE}/schedule/save", ["POST"], None),
-    (fill_schedule, f"{_ONE}/schedule/fill", ["POST"], None),
     (read_schedule, f"{_ONE}/schedule/read", ["POST"], None),
     (upload_artwork, f"{_ONE}/artwork/upload", ["POST"], None),
     (upload_logo, f"{_ONE}/artwork/logo", ["POST"], None),

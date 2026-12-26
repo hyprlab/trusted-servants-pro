@@ -1,12 +1,12 @@
 {% extends "marathons/account/group.html" %}
-{% from "marathons/account/_fields.html" import text, area, program_field, zone_field, meets_field, token with context %}
+{% from "marathons/account/_fields.html" import text, link, area, program_field, zone_field, meets_field, token with context %}
 {% block page_title %}Group profile{% endblock %}
 {% block about %}<p class="mx-event-who">What visitors see about your group, and how you sign in.</p>{% endblock %}
 {% block page %}
 <form class="ac-form" method="post" enctype="multipart/form-data" data-guard novalidate>{{ token() }}
   {% if problems %}<p class="mx-note ac-bad" role="alert">Nothing was saved yet. See the notes below.</p>{% endif %}
   <div class="ac-cols"><div class="ac-stack">
-      <div class="ac-panel"><h2>Your group</h2><div class="ac-grid">{{ text('group_name', 'Group or committee name', cls='ac-wide') }}{{ program_field() }}{{ text('website', 'Website', attrs='inputmode="url"') }}
+      <div class="ac-panel"><h2>Your group</h2><div class="ac-grid">{{ text('group_name', 'Group or committee name', cls='ac-wide') }}{{ program_field() }}{{ link('website', 'Website') }}
         {{ zone_field('Your time zone', 'New marathons start with this one.') }}{{ area('about', 'About your group', 'A few lines for your page on this site.') }}</div></div>
       <div class="ac-panel">{{ meets_field('How does your group meet?') }}</div></div>
     <div class="ac-stack">

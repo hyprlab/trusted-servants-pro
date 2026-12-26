@@ -71,6 +71,8 @@ class MarathonAccount(Placed, db.Model):
     session_version = db.Column(db.Integer, nullable=False, default=1)
     reset_token_hash = db.Column(db.String(128), index=True)
     reset_expires_at = db.Column(db.DateTime)
+    # Whether the group can ask for a new password itself (/account/forgot).
+    password_reset_allowed = db.Column(db.Boolean, nullable=False, default=True)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     reviewed_at = db.Column(db.DateTime)
     last_login_at = db.Column(db.DateTime)
@@ -112,6 +114,8 @@ class Marathon(Placed, db.Model):
     timezone = db.Column(db.String(64), nullable=False, default="America/New_York")
     starts_at = db.Column(db.DateTime, nullable=False, index=True)
     ends_at = db.Column(db.DateTime, nullable=False, index=True)
+    # How long the open time slots of the schedule editor are.
+    slot_minutes = db.Column(db.Integer, nullable=False, default=60)
     language = db.Column(db.String(60))
     artwork_filename = db.Column(db.String(500))
     artwork_alt = db.Column(db.String(300))

@@ -8,7 +8,7 @@ from functools import wraps
 from flask import flash, redirect, request, session, url_for
 
 from ..models import SiteSetting, db
-from . import accounts, artwork, drafting, mail, places, queries, times
+from . import accounts, artwork, drafting, links, mail, places, queries, times
 from .blueprint import bp
 from .context import account_page as page
 from .context import cards
@@ -91,7 +91,7 @@ def forgot_password():
         accounts.count_try(mx_reset=email)
         account = accounts.by_email(email)
         # One that has never had a password gets its first link on approval.
-        if account is not None and (account.password_hash or account.is_approved):
+        if account and account.password_reset_allowed and (account.password_hash or account.is_approved):
             mail.reset(site, account, accounts.new_reset_token(account))
     return page("forgot", sent=True, can_mail=site.mail_ready())
 
@@ -200,7 +200,7 @@ def account_profile():
         db.session.rollback()
         values.update({name: "" for name in MEETS} | request.form.to_dict())
     common, rest = times.zone_choices(account.timezone)
-    lists = {"programs": queries.programs(), "countries": places.countries()}
+    lists = {"programs": queries.programs(), "countries": places.countries(), "link_problem": links.problem}
     lists.update(zones=common, more_zones=rest)
     return page("profile", account=account, values=values, problems=problems, sign_in_problem="", **lists)
 

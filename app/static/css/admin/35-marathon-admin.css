@@ -7,11 +7,14 @@
 .mxa-fields textarea, .mxa-note textarea { font-family: inherit; }
 .mxa-color { display: flex; flex-wrap: wrap; align-items: center; }
 .mxa-tabs a { text-decoration: none; }
+@media (max-width: 640px) { .card-head:has(> .mxa-tabs) { flex-wrap: wrap; } .mxa-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; } }
 .mxa-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--gap-md) var(--gap-lg); margin: 0 0 var(--stack-gap); }
 .mxa-facts dt { color: var(--muted); font-size: var(--fs-sm); }
 .mxa-facts dd { margin: 0; overflow-wrap: anywhere; }
 .mxa-lines { white-space: pre-line; }
 .mxa-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-md); }
+.mxa-password { display: grid; gap: var(--gap-lg); margin: 0; padding: 0; border: 0; }
+.mxa-password[hidden] { display: none; }
 .mxa-grip { width: 34px; }
 .mxa-grip .drag-handle { display: block; line-height: 1; }
 .mxa-pic { max-width: 220px; max-height: 90px; padding: 8px; border-radius: var(--r-md); background: var(--brand); object-fit: contain; }
@@ -32,9 +35,11 @@ html body .mx-account.mxa-editor {
 .mxa-editor :is(.ac-help, .ac-problem, .ac-field > label, .ac-field > legend, .ac-label, .ac-tiles small) { font-size: var(--fs-sm); }
 .mxa-editor .ac-panel { margin: 0; border: 1px solid var(--border); }
 .mxa-editor :is(.ac-stack, .ac-form, .ac-parts) { gap: var(--stack-gap); }
-.mxa-editor :is(.ac-head, .ac-tabs) { margin: 0; }
-.mxa-editor :is(.ac-tiles span, .ac-drop, .ac-link, .ac-start button) { box-shadow: inset 0 0 0 1px var(--border); }
-.mxa-editor :is(h2, .ac-start b) { margin: 0; font-size: var(--fs-lg); }
+.mxa-editor .ac-head { margin: 0; }
+.mxa-editor .ds-seg-btns { align-self: start; width: fit-content; }
+.mxa-editor :is(.ac-tiles span, .ac-drop, .ac-link) { box-shadow: inset 0 0 0 1px var(--border); }
+.mxa-editor h2 { margin: 0; font-size: var(--fs-lg); }
+@media (min-width: 1300px) { .mxa-editor .ac-when { grid-template-columns: 1.3fr 1.3fr .6fr 1fr; } }
 .mxa-editor .ac-panel > fieldset:only-child > legend { font-size: var(--fs-lg); letter-spacing: 0; }
 .mxa-editor :is(p, ul) { margin: 0; }
 .mxa-editor ul { padding: 0; }

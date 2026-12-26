@@ -37,13 +37,13 @@
 
 /* ———— Before an account is open ———— */
 .mx-top.ac-door { display: grid; align-items: center; min-height: min(820px, 100svh - 40px); margin-bottom: 0; }
-.ac-door .mx-wrap { display: grid; gap: 34px clamp(30px, 7vw, 130px); }
-.ac-door.has-panel .mx-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 470px); align-items: center; }
-.ac-door-text { display: grid; justify-items: start; gap: 20px; max-width: 760px; }
+.ac-door .mx-wrap { display: grid; grid-template-columns: minmax(0, 760px); place-content: center; justify-items: center; gap: 20px; text-align: center; }
+.ac-door-text { display: contents; }
 .ac-door-text .mx-lead, .ac-door-text .mx-note { margin: 0; }
 .ac-door-text a:not(.mx-btn) { color: inherit; font-weight: 600; text-underline-offset: 4px; }
-.ac-door-more { max-width: 56ch; opacity: .85; }
-.ac-door .ac-panel { margin: 0; color: var(--mx-ink); }
+.ac-door-more { order: 1; max-width: 56ch; opacity: .85; }
+.ac-door-text > :is(.mx-btn, form) { order: 2; }
+.ac-door .ac-panel { width: min(470px, 100%); margin: 12px 0; color: var(--mx-ink); text-align: start; }
 .ac-door-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 6px; }
 
 /* ———— More fields ———— */
@@ -85,13 +85,8 @@ html[data-theme="dark"] .ac-delete { color: #2b0610; }
 .ac-dialog form { display: grid; gap: 16px; }
 
 /* ———— The editor ———— */
-.ac-tabs { display: flex; gap: 6px; margin-bottom: 20px; overflow-x: auto; scrollbar-width: none; }
-.ac-tabs > * { flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; padding: 11px 16px; border-radius: var(--mx-r-btn); background: var(--mx-sunk); color: var(--mx-soft); font-weight: 650; text-decoration: none; white-space: nowrap; transition: background var(--mx-hover), color var(--mx-hover); }
-.ac-tabs a:hover { color: var(--mx-ink); }
-.ac-tabs i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, currentcolor 16%, transparent); font-size: .85rem; font-style: normal; }
-.ac-tabs i .icon { width: 14px; height: 14px; }
-.ac-tabs [aria-current] { background: var(--mx-brand); color: var(--mx-on-brand); }
-/* On the site they stand beside the page, under the marathon's ring. */
+/* Its parts stand beside the page, under the marathon's ring. In TS Pro
+   admin they are a segmented control above it. */
 .ac-edit:has(> .ac-rail) { display: grid; grid-template-columns: 286px minmax(0, 1fr); align-items: start; gap: 18px; }
 .ac-rail { position: sticky; top: calc(var(--mx-head-min) + 18px); display: grid; gap: 14px; padding: 14px; border-radius: var(--mx-r); background: var(--mx-surface); box-shadow: var(--mx-lift); }
 .ac-rail-state { display: flex; align-items: center; gap: 16px; padding: 8px 10px 4px; }
@@ -101,15 +96,16 @@ html[data-theme="dark"] .ac-delete { color: #2b0610; }
 .ac-rail-state :is(.mx-ring, .ac-dial) { width: 58px; height: 58px; color: color-mix(in oklab, var(--c) 80%, var(--mx-ink)); --done: currentcolor; }
 .ac-rail-state .is-early .mx-ring-ticks { opacity: 1; }
 .ac-dial { flex: none; border-radius: 50%; background: conic-gradient(currentcolor calc(var(--of) * 1turn), color-mix(in srgb, currentcolor 28%, transparent) 0); mask: repeating-conic-gradient(from 2.7deg, #000 0 9.6deg, transparent 9.6deg 15deg) intersect, radial-gradient(closest-side, transparent 61%, #000 62%); }
-.ac-rail .ac-tabs { display: grid; gap: 2px; margin: 0; }
-.ac-rail .ac-tabs > * { justify-content: start; gap: 14px; padding: 10px; border-radius: var(--mx-r-s); background: none; }
-.ac-rail .ac-tabs > * > span { display: grid; line-height: 1.3; }
-.ac-rail .ac-tabs small { color: var(--mx-soft); font-size: .88rem; font-weight: 400; }
-.ac-rail .ac-tabs i { flex: none; width: 30px; height: 30px; color: var(--mx-soft); }
-.ac-rail .ac-tabs .is-done i { color: var(--mx-link); background: color-mix(in srgb, var(--mx-ink) 8%, transparent); }
-.ac-rail .ac-tabs a:hover { background: color-mix(in srgb, var(--mx-ink) 5%, transparent); }
-.ac-rail .ac-tabs [aria-current] { background: var(--ac-fill); color: var(--mx-ink); }
-.ac-rail .ac-tabs [aria-current] i { background: var(--mx-accent); color: var(--mx-on-accent); }
+.ac-tabs { display: grid; gap: 2px; }
+.ac-tabs > * { display: flex; align-items: center; gap: 14px; padding: 10px; border-radius: var(--mx-r-s); color: var(--mx-soft); font-weight: 650; text-decoration: none; white-space: nowrap; transition: background var(--mx-hover), color var(--mx-hover); }
+.ac-tabs > * > span { display: grid; line-height: 1.3; }
+.ac-tabs small { color: var(--mx-soft); font-size: .88rem; font-weight: 400; }
+.ac-tabs i { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: color-mix(in srgb, currentcolor 16%, transparent); color: var(--mx-soft); font-size: .85rem; font-style: normal; }
+.ac-tabs i .icon { width: 14px; height: 14px; }
+.ac-tabs .is-done i { color: var(--mx-link); background: color-mix(in srgb, var(--mx-ink) 8%, transparent); }
+.ac-tabs a:hover { background: color-mix(in srgb, var(--mx-ink) 5%, transparent); color: var(--mx-ink); }
+.ac-tabs [aria-current] { background: var(--ac-fill); color: var(--mx-ink); }
+.ac-tabs [aria-current] i { background: var(--mx-accent); color: var(--mx-on-accent); }
 .ac-drop { position: relative; display: grid; justify-items: center; gap: 12px !important; padding: 28px 20px; border-radius: var(--mx-r-s); background: var(--ac-fill); text-align: center; transition: box-shadow var(--mx-hover), background var(--mx-hover); }
 .ac-drop.is-over { background: color-mix(in srgb, var(--mx-link) 16%, var(--mx-sunk)); box-shadow: inset 0 0 0 2px var(--mx-link); }
 .ac-drop img { max-height: 380px; border-radius: var(--mx-r-s); }
@@ -138,13 +134,6 @@ html[data-theme="dark"] .ac-delete { color: #2b0610; }
 /* ———— The schedule editor ———— */
 .ac-sched-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .ac-sched-head p { color: var(--mx-soft); }
-.ac-start { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; }
-.ac-start[hidden] ~ [data-days]:empty { display: none; }
-.ac-start button { display: grid; align-content: start; justify-items: start; gap: 5px; padding: 24px; border: 0; border-radius: var(--mx-r-s); background: var(--ac-fill); color: inherit; text-align: left; cursor: pointer; transition: background var(--mx-hover); }
-.ac-start button:hover { background: color-mix(in oklab, var(--mx-ink) 7%, var(--mx-sunk)); }
-.ac-start .icon { width: 28px; height: 28px; margin-bottom: 6px; color: var(--mx-link); }
-.ac-start b { font: 700 1.18rem/1.2 var(--mx-body-font); }
-.ac-start span { color: var(--mx-soft); font-size: .97rem; line-height: 1.4; }
 .ac-day + .ac-day { margin-top: 26px; }
 .ac-day > h3 { position: sticky; top: var(--mx-head-min); z-index: 4; display: flex; align-items: baseline; gap: 10px; padding: 10px 0; background: var(--mx-surface); font-size: 1.16rem; }
 .ac-day > h3 small { color: var(--mx-soft); font: 600 .9rem/1 var(--mx-body-font); }
@@ -159,17 +148,20 @@ html[data-theme="dark"] .ac-delete { color: #2b0610; }
 .ac-row-more { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 4px 0 10px; padding: 16px; border-radius: var(--mx-r-s); background: var(--mx-sunk); --ac-fill: var(--mx-surface); }
 .ac-row-sum { grid-column: 1 / -1; margin-top: -2px !important; padding-left: 2px; color: var(--mx-soft); font-size: .92rem; overflow-wrap: anywhere; }
 .ac-row > .ac-problem { grid-column: 1 / -1; margin: 0 !important; }
+/* An open slot: quiet until something is typed in it. */
+.ac-row.is-free:not(:focus-within) input { color: var(--mx-soft); }
+.ac-row.is-free .ac-c-end { visibility: hidden; }
 .ac-row.is-wrong input:invalid, .ac-row.is-wrong > label input:placeholder-shown { border-color: var(--mx-live); }
 .ac-row.is-gap::before { content: attr(data-gap); grid-column: 1 / -1; color: var(--mx-soft); font-size: .9rem; }
 
 @media (max-width: 1080px) {
   .ac-edit:has(> .ac-rail) { grid-template-columns: minmax(0, 1fr); }
   .ac-rail { position: static; }
-  .ac-rail .ac-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-  .ac-rail .ac-tabs small { display: none; }
+  .ac-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .ac-tabs small { display: none; }
 }
 @media (max-width: 900px) {
-  .ac-cols, .ac-cols:has(.ac-panel--card), .ac-door.has-panel .mx-wrap { grid-template-columns: minmax(0, 1fr); }
+  .ac-cols, .ac-cols:has(.ac-panel--card) { grid-template-columns: minmax(0, 1fr); }
   .ac-mine { grid-template-columns: var(--box-w) var(--box-w) minmax(0, 1fr) 44px; }
   .ac-mine > .mx-menu { grid-area: 1 / 4; align-self: start; }
   .ac-mine > p { grid-column: 3 / -1; }
@@ -178,6 +170,8 @@ html[data-theme="dark"] .ac-delete { color: #2b0610; }
   .ac-c-end { grid-row: 1; grid-column: 4; justify-content: flex-end; }
   .ac-day .ac-row > label > span { position: static; width: auto; height: auto; clip-path: none; }
   .ac-row { padding-block: 12px; }
+  .ac-row.is-free { padding-block: 5px; }
+  .ac-row.is-free:not(:focus-within) :is(.ac-c-who, .ac-c-kind, label > span) { display: none; }
   .ac-row-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
@@ -185,10 +179,9 @@ html[data-theme="dark"] .ac-delete { color: #2b0610; }
   .ac-group :is(.mx-crest, .mx-event-code) { display: none; }
 }
 @media (max-width: 640px) {
-  .ac-tabs { gap: 4px; }
   .ac-rail { padding: 8px; }
-  .ac-rail .ac-tabs { gap: 0; }
-  .ac-tabs > *, .ac-rail .ac-tabs > * { flex-direction: column; align-items: center; justify-content: start; gap: 5px; padding: 9px 2px 8px; border-radius: var(--mx-r-s); font-size: .8rem; }
+  .ac-tabs { gap: 0; }
+  .ac-tabs > * { flex-direction: column; align-items: center; justify-content: start; gap: 5px; padding: 9px 2px 8px; font-size: .8rem; }
   .ac-grid { grid-template-columns: minmax(0, 1fr); }
   .ac-save { bottom: 10px; }
   .ac-save .mx-btn--big { min-height: 48px; padding: 10px 20px; font-size: 1rem; }

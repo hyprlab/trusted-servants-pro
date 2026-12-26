@@ -12,7 +12,7 @@ the fellowships themselves.
   paging.py         long lists that grow on scrolling
   schedule.py       a marathon's meetings grouped by day and part of day
   calendar.py       the month, week and day calendars
-  schedule_edit.py  filling, pasting and saving a schedule
+  schedule_edit.py  pasting and saving a schedule
   artwork.py        uploaded artwork and logos
   accounts.py       fellowship accounts: sessions, sign-in limits, passwords
   drafting.py       saving, copying and publishing a marathon
@@ -24,11 +24,12 @@ the fellowships themselves.
   views.py          the public pages
   account_views.py  the fellowships' own pages, under /account
   profile.py        what a group says about itself: checked and trimmed
+  links.py          the web addresses people type in
   joining.py        the sign-up form and the accounts it asks for
   editor.py         the marathon editor, open at a desk (desk.py): a
                     fellowship's account or TS Pro admin
 
-The admin's screens are in app/routes/marathon_admin.py, the page builder's
+The admin's screens are in app/routes/marathon_*.py, the page builder's
 elements in app/builder/elements/marathon_parts.py. ``SiteSetting.site_kind``
 says whether this website is on (app/site_kind.py).
 """

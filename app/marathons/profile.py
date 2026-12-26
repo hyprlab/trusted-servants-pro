@@ -2,7 +2,7 @@
 """What a group says about itself, when it signs up and on its profile."""
 
 from ..models import MarathonProgram, db
-from . import drafting, places, queries, times
+from . import links, places, queries, times
 
 TEXT = {
     "group_name": 160,
@@ -34,9 +34,9 @@ def profile_values(form):
         problems["group_name"] = "Enter your group's name."
     if not values.get("contact_name"):
         problems["contact_name"] = "Enter the name of someone we can reach."
-    website = drafting.web_address(values.get("website"))
+    website = links.tidy(values.get("website"))
     if website is None:
-        problems["website"] = "The website address should look like https://example.org."
+        problems["website"] = links.problem("website")
     else:
         values["website"] = website
     raw = form.get("program_id", "")

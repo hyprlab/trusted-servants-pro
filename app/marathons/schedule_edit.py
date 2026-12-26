@@ -12,7 +12,7 @@ import re
 from datetime import datetime, time, timedelta
 
 from ..models import MarathonMeeting, db
-from . import times
+from . import links, times
 
 MAX_ROWS = 600
 MAX_MINUTES = 24 * 60
@@ -40,28 +40,6 @@ def as_row(meeting, tz_name):
         minutes=int((meeting.ends_at - meeting.starts_at).total_seconds() // 60),
     )
     return row
-
-
-# ———— Filling ————
-
-
-def fill(first, last, minutes, gap, title):
-    """Back-to-back rows from ``first`` up to ``last`` (naive clock times).
-    ``{n}`` in the title becomes the row's number."""
-    minutes = max(5, min(MAX_MINUTES, minutes))
-    gap = max(0, min(MAX_MINUTES, gap))
-    out = []
-    while first + timedelta(minutes=minutes) <= last and len(out) < MAX_ROWS:
-        out.append(
-            {
-                "date": first.date().isoformat(),
-                "start": first.strftime("%H:%M"),
-                "minutes": minutes,
-                "title": title.replace("{n}", str(len(out) + 1))[: TEXT["title"]],
-            }
-        )
-        first += timedelta(minutes=minutes + gap)
-    return out
 
 
 # ———— Reading a pasted list ————
@@ -250,10 +228,6 @@ def _times_of(row, tz_name):
     return start, start + timedelta(minutes=minutes)
 
 
-def _web_address(value):
-    return value if re.match(r"^https?://\S+$", value, re.I) else ""
-
-
 def save(marathon, rows):
     """Make the marathon's meetings the given rows. Returns the problems by
     row number, and changes nothing when there are any."""
@@ -263,8 +237,10 @@ def save(marathon, rows):
     for i, row in enumerate(rows):
         row = row if isinstance(row, dict) else {}
         values = {k: str(row.get(k) or "").strip()[:size] for k, size in TEXT.items()}
-        if values["zoom_url"] and not _web_address(values["zoom_url"]):
-            problems[i] = "The meeting's own Zoom link must start with https://"
+        zoom = links.tidy(values["zoom_url"])
+        if zoom is None:
+            problems[i] = f"The meeting's own Zoom link should look like {links.EXAMPLES['zoom_url']}"
+        values["zoom_url"] = zoom or ""
         try:
             values["starts_at"], values["ends_at"] = _times_of(row, marathon.timezone)
         except (ValueError, TypeError, OverflowError):
@@ -287,10 +263,10 @@ def save(marathon, rows):
 
 
 def fit(marathon):
-    """A marathon with meetings runs from its first one to its last."""
+    """No meeting is outside its marathon."""
     if marathon.meetings:
-        marathon.starts_at = min(m.starts_at for m in marathon.meetings)
-        marathon.ends_at = max(m.ends_at for m in marathon.meetings)
+        marathon.starts_at = min(marathon.starts_at, *(m.starts_at for m in marathon.meetings))
+        marathon.ends_at = max(marathon.ends_at, *(m.ends_at for m in marathon.meetings))
 
 
 def move(marathon, new_start, old_zone, new_zone):

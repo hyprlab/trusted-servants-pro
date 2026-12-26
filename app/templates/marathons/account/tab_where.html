@@ -1,13 +1,13 @@
 {% extends "marathons/account/tab.html" %}
-{% from "marathons/account/_fields.html" import text, area, choose, program_field, zone_field, moment, format_field, place_fields, token with context %}
+{% from "marathons/account/_fields.html" import text, link, area, choose, program_field, zone_field, moment, format_field, place_fields, token with context %}
 {% block tab %}
 <form class="ac-form" method="post" data-guard novalidate>{{ token() }}
   <div class="ac-panel">{{ format_field() }}</div>
-  <div class="ac-parts"><div class="ac-panel" data-for="online hybrid"><h2>Online</h2><div class="ac-grid">{{ text('zoom_url', 'Zoom link', 'One tap to join. Paste the whole link.', cls='ac-wide', attrs='inputmode="url" placeholder="https://zoom.us/j/..."') }}
+  <div class="ac-parts"><div class="ac-panel" data-for="online hybrid"><h2>Online</h2><div class="ac-grid">{{ link('zoom_url', 'Zoom link', 'One tap to join. Paste the whole link.', cls='ac-wide', attrs='placeholder="https://zoom.us/j/..."') }}
     {{ text('zoom_id', 'Meeting ID') }}{{ text('zoom_passcode', 'Passcode') }}{{ text('zoom_phone', 'Phone numbers', 'For people who dial in.', cls='ac-wide') }}
     {{ area('online_notes', 'Notes for people joining online', rows=2) }}</div><p class="ac-help">A meeting with a Zoom room of its own gets its link on the Schedule tab, under More.</p></div>
   <div class="ac-panel" data-for="in_person hybrid"><h2>In person</h2>{{ place_fields() }}<div class="ac-grid">{{ text('venue_name', 'Name of the place', cls='ac-wide') }}
-    {{ area('address', 'Address', rows=2) }}{{ text('map_url', 'Map link', 'Not required. Without one we search for the address.', cls='ac-wide', attrs='inputmode="url"') }}
+    {{ area('address', 'Address', rows=2) }}{{ link('map_url', 'Map link', 'Not required. Without one we search for the address.', cls='ac-wide') }}
     {{ area('location_notes', 'Getting there', 'Parking, which door, stairs and ramps, food.', rows=3) }}</div></div></div>
   {% include "marathons/account/_save.html" %}</form>
 {% endblock %}

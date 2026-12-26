@@ -1,8 +1,8 @@
-{#- The pages before an account is open: what to do on one side of the band,
-    the form for it (`door`) on the other. -#}
+{#- The pages before an account is open: what to do in the middle of the band,
+    the form for it (`door`) under it. -#}
 {% extends "marathons/account/base.html" %}
 {% block top %}
-<section class="mx-top ac-door{% if self.door()|trim %} has-panel{% endif %}"><div class="mx-wrap">
+<section class="mx-top ac-door"><div class="mx-wrap">
   <div class="ac-door-text">{% block words %}{% endblock %}
     {% include "marathons/account/_said.html" %}</div>
   {% if self.door()|trim %}<div class="ac-panel">{% block door %}{% endblock %}</div>{% endif %}

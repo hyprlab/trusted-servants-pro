@@ -1,0 +1,72 @@
+/* The start, end and slot length above the schedule editor, as minutes on the
+   marathon's own clock, and the open slots they leave between its meetings. */
+import { $, all, complain, settle } from "./dom.js";
+
+const DAY = 1440, SHORTEST = 10, MOST_DAYS = 45, MOST_SLOTS = 1000;
+const box = $("[data-span]");
+const field = name => $(`[name=${name}]`, box);
+
+/** Minutes since 1970 of a day and a time of day, or NaN. */
+export const minuteOf = (date, time) => Date.parse(`${date}T${time}Z`) / 60000;
+export function clockOf(minute) {
+  const text = new Date(minute * 60000).toISOString();
+  return { date: text.slice(0, 10), start: text.slice(11, 16) };
+}
+const typed = name => minuteOf(field(`${name}_date`).value, field(`${name}_time`).value);
+
+export const span = { from: typed("start"), to: typed("end"), slot: Number(field("slot_minutes").value) || 60 };
+
+export function show() {
+  for (const [name, minute] of [["start", span.from], ["end", span.to]]) {
+    const { date, start } = clockOf(minute);
+    if (field(`${name}_date`).value !== date) field(`${name}_date`).value = date;
+    if (field(`${name}_time`).value !== start) field(`${name}_time`).value = start;
+  }
+  if (Number(field("slot_minutes").value) !== span.slot) field("slot_minutes").value = span.slot;
+}
+export const asTyped = () => Object.fromEntries(all("[name]", box).map(x => [x.name, x.value]));
+export const holds = minute => minute > span.from - MOST_DAYS * DAY && minute < span.from + MOST_DAYS * DAY;
+
+function wrongWith(now) {
+  if (now.to <= now.from) return "It has to end after it starts.";
+  return now.to - now.from > MOST_DAYS * DAY ? `A marathon can last up to ${MOST_DAYS} days.` : "";
+}
+/** What was typed since, once it is whole: `{from, to, slot, days}`, with
+    `days` the start moved by. A new day takes the end along. */
+function read() {
+  const now = { from: typed("start"), to: typed("end"), slot: Number(field("slot_minutes").value) };
+  // A year is typed digit by digit, so an early one isn't there yet.
+  if (!(now.from > 0 && now.to > 0 && now.slot >= SHORTEST)) return null;
+  if (now.from === span.from && now.to === span.to && now.slot === span.slot) { settle(field("end_date")); return null; }
+  now.days = Math.floor(now.from / DAY) - Math.floor(span.from / DAY);
+  if (now.to === span.to) now.to += now.days * DAY;
+  const wrong = wrongWith(now);
+  if (wrong) { complain(field("end_date"), wrong); return null; }
+  settle(field("end_date"));
+  return now;
+}
+let wait;
+export function watch(moved, touched) {
+  const go = () => { clearTimeout(wait); const now = read(); if (now) moved(now); };
+  box.addEventListener("input", e => { if (e.target.name !== "timezone" && e.target.name !== "end_date") settle(e.target); touched(); clearTimeout(wait); wait = setTimeout(go, 700); });
+  box.addEventListener("focusout", go);
+}
+export function told(problems) {
+  Object.entries(problems).forEach(([name, text]) => complain(field(name), text));
+  $(".has-problem", box)?.scrollIntoView({ block: "center" });
+}
+
+/** The open slots between meetings given as `[start, end]` in order. */
+export function slots(taken) {
+  const out = [], least = Math.min(SHORTEST, span.slot);
+  let from = span.from;
+  for (const [start, end] of [...taken, [span.to, span.to]]) {
+    while (start - from >= least && out.length < MOST_SLOTS) {
+      const minutes = Math.min(span.slot, start - from);
+      out.push({ ...clockOf(from), minutes, key: `slot-${from}`, slot: true });
+      from += minutes;
+    }
+    from = Math.max(from, end);
+  }
+  return out;
+}

@@ -471,6 +471,8 @@ def _marathon_columns(add):
         add(table, "place_terms", "TEXT")
     add("marathon_account", "meets_online", "BOOLEAN NOT NULL DEFAULT 1")
     add("marathon_account", "meets_in_person", "BOOLEAN NOT NULL DEFAULT 0")
+    add("marathon_account", "password_reset_allowed", "BOOLEAN NOT NULL DEFAULT 1")
+    add("marathon", "slot_minutes", "INTEGER NOT NULL DEFAULT 60")
 
 
 def _site_setting_backfills(conn, newly_added):
