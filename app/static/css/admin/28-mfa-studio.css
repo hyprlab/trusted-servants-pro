@@ -175,6 +175,8 @@
 .st-na { margin: 12px 18px 0; padding: 10px 12px; border-radius: var(--r-md); font-size: var(--fs-sm);
   background: color-mix(in srgb, #f59e0b 12%, transparent); color: var(--text);
   border: 1px solid color-mix(in srgb, #f59e0b 35%, transparent); }
+/* Under a preview it lines up with the preview: the column has its own padding. */
+.st-preview > .st-na { margin-inline: 0; }
 .st-na .icon { width: 15px; height: 15px; vertical-align: -3px; margin-right: 4px; color: #b45309; }
 .is-na { opacity: .5; }
 .st-field { display: flex; flex-direction: column; gap: var(--gap-xs); margin: 0; }
