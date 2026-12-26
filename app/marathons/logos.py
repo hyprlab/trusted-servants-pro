@@ -18,7 +18,7 @@ MADE_FOR = {"logo_dark": "dark", "logo": "light"}
 BOX = (1000, 256)  # four times the tallest a header shows it
 PARTS = 20
 WHITE_TEXT_UNTIL = 0.3  # as in js/header.js
-EMAIL_BOX = (660, 96)  # three times what the email gives it
+EMAIL_BOX = (1320, 192)  # six times what the email gives it: sharp on every screen
 
 
 def store(upload):
@@ -94,7 +94,7 @@ def _small_png(path):
 
     with Image.open(path) as im:
         im = im.convert("RGBA")
-    im.thumbnail(EMAIL_BOX)
+    im.thumbnail(EMAIL_BOX, Image.Resampling.LANCZOS)
     out = BytesIO()
     im.save(out, "PNG", optimize=True)
     return out.getvalue()

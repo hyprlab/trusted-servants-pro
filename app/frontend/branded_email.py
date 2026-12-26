@@ -222,7 +222,7 @@ def _email_marathon_logo(site, look):
     path = logos.path_of(found["stored"]) if found else ""
     if not os.path.isfile(path):
         return "", ""
-    v = found["stored"].removeprefix("marathon-")[:8]
+    v = f"{found['stored'].removeprefix('marathon-')[:8]}-{logos.EMAIL_BOX[1]}"
     return _email_asset_url(site, "marathons.email_logo", made_for=found["made_for"], v=v), path
 
 
