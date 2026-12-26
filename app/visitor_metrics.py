@@ -218,6 +218,24 @@ def _referrer_host(referrer):
     return ref_host[:255]
 
 
+def _is_no_visit():
+    """A page asked for without anyone coming to it."""
+    # Browser prefetch / prerender hints — Chrome/Edge ship these with a
+    # `Sec-Purpose: prefetch` header. We don't want to count link
+    # previews as visits.
+    sec_purpose = (request.headers.get("Sec-Purpose") or "").lower()
+    if "prefetch" in sec_purpose or "prerender" in sec_purpose:
+        return True
+    if (request.headers.get("Purpose") or "").lower() == "prefetch":
+        return True
+    # A first visit again, now in the visitor's time zone (marathons/js/head.js).
+    if "mx_again" in request.cookies:
+        return True
+    # More of a page that is open already: the next part of a long list, or
+    # what changed as a meeting started (marathons/js/now.js, grow.js).
+    return request.headers.get("X-Requested-With") == "part"
+
+
 def _should_skip(path, method, ua):
     """Filter that drops a request before it ever becomes a VisitorEvent.
 
@@ -239,18 +257,7 @@ def _should_skip(path, method, ua):
     # online-users tracker applies.
     if lower_path.startswith("/api/"):
         return True
-    # Browser prefetch / prerender hints — Chrome/Edge ship these with a
-    # `Sec-Purpose: prefetch` header. We don't want to count link
-    # previews as visits.
-    sec_purpose = (request.headers.get("Sec-Purpose") or "").lower()
-    if "prefetch" in sec_purpose or "prerender" in sec_purpose:
-        return True
-    purpose = (request.headers.get("Purpose") or "").lower()
-    if purpose == "prefetch":
-        return True
-    # More of a page that is open already: the next part of a long list, or
-    # what changed as a meeting started (marathons/js/now.js, grow.js).
-    if request.headers.get("X-Requested-With") == "part":
+    if _is_no_visit():
         return True
     if not ua:
         return True

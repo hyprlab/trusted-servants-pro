@@ -72,6 +72,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - Visits past 366 days or 500,000 rows become daily totals in the new table `visitor_day` (`app/visitor_history.py`), once a day by the backup scheduler's thread. `summary` and `daily_series` count both.
 - An open marathon page asks for what changed within 30 seconds of a meeting's start, not 4, and this and the next part of a long list no longer count as visits.
 - Inter comes in one file for each alphabet (`scripts/subset_inter.py`, rules in `css/admin/00-fonts.css`), and a browser loads only what a page uses: 107 KB for English instead of 352 KB. No character was dropped. The page builder uses the same rules.
+- The first visit to the Marathon website loads the page a second time only when the visitor's time zone differs from the one used, and counts as one visit.
 
 ### Fixed
 

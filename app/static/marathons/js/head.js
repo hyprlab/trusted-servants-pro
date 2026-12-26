@@ -1,6 +1,7 @@
 /* Runs before the page draws: light or dark, and the visitor's time zone.
    Times are written by the server from the mx_tz cookie; the first visit sets
-   it and loads the page once more when the zone differs from the one used. */
+   it and loads the page once more when the zone differs from the one used,
+   which counts as the same visit (mx_again, app/visitor_metrics.py). */
 {
   const root = document.documentElement;
   const cookie = name => decodeURIComponent(document.cookie.match("(?:^|; )" + name + "=([^;]*)")?.[1] || "");
@@ -21,11 +22,15 @@
     if (chosen) document.cookie = "mx_tz_own=1" + tail;
   };
   const useZone = () => {
+    if (cookie("mx_again")) document.cookie = "mx_again=; path=/; max-age=0";
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (!zone || window.HW_BUILDER || cookie("mx_tz_own") || cookie("mx_tz") === zone) return;
     window.mxSetZone(zone);
+    if (root.dataset.mxClock === zone) return;
     // Only when the cookie took, or a browser that refuses them would loop.
-    if (cookie("mx_tz") === zone && window === window.top) location.reload();
+    if (cookie("mx_tz") !== zone || window !== window.top) return;
+    document.cookie = "mx_again=1; path=/; max-age=10; samesite=lax";
+    location.reload();
   };
 
   root.classList.add("mx-has-js");
