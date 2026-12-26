@@ -28,8 +28,8 @@
         {% if upcoming %}{{ marathon_table(upcoming, 'upcoming') }}{% else %}<p class="muted">No marathons yet. <a href="{{ url_for('main.marathon_desk_new_marathon') }}">Add one yourself</a>, or send your groups the sign-up link so they post their own.</p>{% endif %}{% endcall %}
       {% elif key == 'invite' %}{% call dash_widget(key=key, title='Invite groups', head_icon='users', view_all_url=url_for('main.marathon_accounts'), view_all_label='Open Accounts') %}
         {% if mx.signup_open %}<p>{% if mx.signup_mode == 'open' %}Groups create an account here and post on their own.{% else %}Groups ask for an account here. You approve each one, and after that they post on their own.{% endif %}</p><div class="mxa-link"><code>{{ join_url }}</code><button type="button" class="btn btn-sm" data-copy-text="{{ join_url }}">{{ icon('copy') }} Copy</button></div>
-        {% else %}<p class="muted">Sign-up is off. Turn it on under <a href="{{ url_for('main.marathon_accounts') }}">Accounts</a>.</p>{% endif %}
-        {% if not mail_ready %}<p class="muted small">Email isn't set up, so new accounts need your approval and nobody is told by mail. They show here and in the sidebar, and approving one gives you a link to send so the group can choose its password.</p>{% endif %}{% endcall %}
+        {% else %}<p class="muted">Sign-up is off{% if mx.signup_no_mail %} until email is set up, because groups confirm their address with a code{% endif %}. {{ 'See' if mx.signup_no_mail else 'Turn it on under' }} <a href="{{ url_for('main.marathon_accounts') }}">Accounts</a>.</p>{% endif %}
+        {% if not mail_ready %}<p class="muted small">You can still add accounts yourself. Each one gives you a link to send, so the group can choose its password.</p>{% endif %}{% endcall %}
       {% endif %}
     {% endfor %}
     </div>

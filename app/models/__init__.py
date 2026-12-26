@@ -52,6 +52,7 @@ from .marathons import (
     MarathonAccount,
     MarathonMeeting,
     MarathonProgram,
+    MarathonSignup,
 )
 from .meetings import (
     DAYS_OF_WEEK,
@@ -161,6 +162,7 @@ __all__ = [
     "MarathonMeeting",
     "MarathonNavItem",
     "MarathonProgram",
+    "MarathonSignup",
     "McpToken",
     "MediaItem",
     "Meeting",

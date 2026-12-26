@@ -44,8 +44,8 @@ _POST_STEPS = [
         "text": "<p>One account per group. Tell us who you are and how to reach you.</p>",
     },
     {
-        "title": "Choose a password",
-        "text": "<p>We email you a link to choose one.</p>",
+        "title": "Confirm your email",
+        "text": "<p>We send you a code to type in. Then you choose a password.</p>",
     },
     {
         "title": "Post and update",

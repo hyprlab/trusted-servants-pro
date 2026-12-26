@@ -30,6 +30,7 @@ the fellowships themselves.
   profile.py        what a group says about itself: checked and trimmed
   links.py          the web addresses people type in
   joining.py        the sign-up form and the accounts it asks for
+  join_code.py      a sent form, kept until its email address is confirmed
   editor.py         the marathon editor, open at a desk (desk.py): a
                     fellowship's account or TS Pro admin
 

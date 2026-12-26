@@ -6,7 +6,7 @@
 {% macro settings_link(tab, text) %}<a href="#" data-open-modal="settings-modal" data-settings-tab="{{ tab }}" data-close-modal="signup-modal">{{ text }}</a>{% endmacro %}
 {% macro toggle(name, label) %}<label class="mode-toggle user-edit-toggle"><input type="checkbox" name="{{ name }}" value="1"{% if mx[name] %} checked{% endif %}><span class="mode-track"><span class="mode-thumb"></span></span><span class="user-edit-toggle-label"><b>{{ label }}</b></span></label>{% endmacro %}
 <section class="card fe-status-card" data-no-collapse aria-label="Sign-up"><div class="fe-status-strip">
-  {{ item('user-plus', 'Sign-up', {'open': 'Open to everyone', 'approval': 'With your approval', 'closed': 'Off'}[mx.signup_mode]) }}
+  {{ item('user-plus', 'Sign-up', {'open': 'Open to everyone', 'approval': 'With your approval', 'closed': 'Off until email is set up' if mx.signup_no_mail else 'Off'}[mx.signup_mode]) }}
   {{ item('shield', 'Security check', 'Turnstile' if mx.check_key else 'Off' if keys else 'No Turnstile keys yet') }}
   {{ item('mail', 'New accounts are emailed to', told or 'Nobody') }}
   <div class="fe-ss-item"><button type="button" class="btn" data-open-modal="signup-modal">{{ icon('settings') }} Sign-up settings</button></div></div></section>
@@ -17,14 +17,14 @@
     <div class="modal-body">
       <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('user-plus') }}<span>Who can sign up</span></div></div>
         <div class="dlg-section-fields mxa-signup"><div class="ds-seg-btns" role="group" aria-label="Who can sign up">{% for key, label in [('open', 'Everyone'), ('approval', 'With approval'), ('closed', 'Nobody')] %}<label><input type="radio" class="mx-sr" name="signup" value="{{ key }}"{% if mx.signup == key %} checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div>
-          {% if not site.mail_ready() %}<p class="mxa-problem small" data-for="open">Email isn't set up, so new accounts wait for your approval. Set it up under {{ settings_link('email', 'Settings, Domain / Email') }}.</p>{% endif %}</div></section>
+          {% if not site.mail_ready() %}<p class="mxa-problem small" data-for="mail">Groups confirm their email address with a code, and email isn't set up, so nobody can sign up yet. Set it up under {{ settings_link('email', 'Settings, Domain / Email') }}.</p>{% endif %}</div></section>
       <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('shield') }}<span>Security check</span></div><p>Cloudflare Turnstile keeps bots from signing up.</p></div>
         <div class="dlg-section-fields user-edit-toggles">{{ toggle('signup_check', 'Turnstile on the sign-up form') }}
           {% if not keys %}<p class="mxa-problem small">There are no Turnstile keys yet, so the form has no check. Add them under {{ settings_link('security', 'Settings, Security') }}.</p>{% endif %}</div></section>
       <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('key') }}<span>Two-factor sign-in</span></div></div>
         <div class="dlg-section-fields user-edit-toggles">{{ toggle('require_2fa', 'Require two-factor (2FA) for every account') }}</div></section>
       <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('mail') }}<span>Text and email</span></div></div>
-        <div class="dlg-section-fields"><label>Text over the form<textarea name="signup_intro" rows="3" maxlength="600" placeholder="{{ signup_texts[mx.signup_mode] }}">{{ mx.signup_intro }}</textarea></label>
+        <div class="dlg-section-fields"><label>Text over the form<textarea name="signup_intro" rows="3" maxlength="600" placeholder="{{ signup_texts[mx.signup] }}">{{ mx.signup_intro }}</textarea></label>
           <label>Email new accounts to<input type="email" name="notify" value="{{ mx.notify }}" maxlength="254" placeholder="{{ site.access_request_to or 'Nobody' }}"></label>
           <div class="user-edit-toggles">{{ toggle('signup_tell', 'An email each time a group opens its own account') }}</div></div></section></div>
     <div class="modal-foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Save changes</button></div></form></div></div>

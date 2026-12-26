@@ -25,7 +25,6 @@ from .marathon_admin import render
 
 ACCOUNT_TABS = [
     ("pending", "Waiting"),
-    ("unconfirmed", "Not confirmed"),
     ("approved", "Approved"),
     ("suspended", "On hold"),
     ("declined", "Declined"),
@@ -73,7 +72,7 @@ def marathon_accounts():
         counts=counts,
         show=show,
         q=text,
-        tab_items=[t for t in ACCOUNT_TABS if t[0] != "unconfirmed" or t[0] == show or counts.get(t[0])],
+        tab_items=ACCOUNT_TABS,
         signup_texts=marathon_settings.SIGNUPS,
         **_dialogs(),
     )

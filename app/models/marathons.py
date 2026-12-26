@@ -12,9 +12,8 @@ from datetime import datetime
 from .base import db
 from .second_factor import SecondFactor
 
-# "unconfirmed" has yet to follow the link in its email, "pending" waits for an
-# admin's answer.
-ACCOUNT_STATUSES = ("unconfirmed", "pending", "approved", "declined", "suspended")
+# "pending" waits for an admin's answer.
+ACCOUNT_STATUSES = ("pending", "approved", "declined", "suspended")
 MARATHON_FORMATS = ("online", "in_person", "hybrid")
 MARATHON_STATUSES = ("draft", "published", "canceled")
 
@@ -98,6 +97,22 @@ class MarathonAccount(Placed, SecondFactor, db.Model):
         """Its email address, or "" for a group only the admins post for:
         it has a stand-in (accounts.made_by_admin) that no mail goes to."""
         return "" if self.email.endswith(STAND_IN) else self.email
+
+
+class MarathonSignup(db.Model):
+    """A sign-up form whose email address nobody has confirmed yet, with the
+    code that was sent there (marathons/join_code.py). It becomes an account
+    once the code is typed, and is deleted after a day."""
+
+    __tablename__ = "marathon_signup"
+    id = db.Column(db.Integer, primary_key=True)
+    key_hash = db.Column(db.String(64), nullable=False, unique=True, index=True)
+    email = db.Column(db.String(254), nullable=False)
+    form_json = db.Column(db.Text, nullable=False)
+    code_hash = db.Column(db.String(64), nullable=False, default="")
+    code_expires_at = db.Column(db.DateTime)
+    tries = db.Column(db.Integer, nullable=False, default=0)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
 
 
 class Marathon(Placed, db.Model):

@@ -19,7 +19,7 @@
 #signup-modal textarea { font-family: inherit; }
 .mxa-signup { padding-bottom: 6px; }
 .mxa-signup > p { margin: 0; }
-.mxa-signup:not(:has([value="open"]:checked)) > [data-for="open"] { display: none; }
+.mxa-signup:has([value="closed"]:checked) > [data-for="mail"] { display: none; }
 .mxa-grip { width: 34px; }
 .mxa-grip .drag-handle { display: block; line-height: 1; }
 .mxa-sub { margin: var(--stack-gap) 0 6px; font-weight: 600; }

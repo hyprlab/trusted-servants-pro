@@ -546,7 +546,10 @@ ELEMENTS = [
                     "title": "Create an account",
                     "text": "<p>Tell us your group's name and how to reach you.</p>",
                 },
-                {"title": "Choose a password", "text": "<p>We email you a link to choose one.</p>"},
+                {
+                    "title": "Confirm your email",
+                    "text": "<p>We send you a code to type in. Then you choose a password.</p>",
+                },
                 {
                     "title": "Post your marathon",
                     "text": "<p>Add the schedule, the Zoom link and your artwork.</p>",

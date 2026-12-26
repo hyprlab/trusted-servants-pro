@@ -15,7 +15,7 @@
     <div><{{ part }}>You</{{ part }}>
       {{ text('contact_name', 'Your name', 'Only we see this. First name and last initial is fine.') }}
       {{ text('phone', 'Phone', 'Only we see this. Not required.', 'tel') }}
-      {{ text('email', 'Email', 'You sign in with this. We send a link here to choose your password.' if mx.signup_mode == 'open' else 'You sign in with this. Once your account is approved, we send a link here to choose your password.', 'email', attrs='autocomplete="email"') }}
+      {{ text('email', 'Email', 'You sign in with this. We send a code here to confirm it.', 'email', attrs='autocomplete="email"') }}
       {{ area('signup_note', 'Anything that helps us recognize your group', rows=3) }}</div>
   </div>
   <div class="ac-trap" aria-hidden="true"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></div>
@@ -29,6 +29,6 @@
       return true;
     }; })();</script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>{% endif %}
-  <div class="ac-join-end"><button class="mx-btn mx-btn--brand mx-btn--big">{{ 'Create the account' if mx.signup_mode == 'open' else 'Ask for an account' }}</button>
+  <div class="ac-join-end"><button class="mx-btn mx-btn--brand mx-btn--big">Continue</button>
     <p>Already have one? <a href="{{ url_for('marathons.sign_in') }}">Sign in</a></p></div>
 </form>

@@ -65,31 +65,15 @@ def joined(site, account):
     return _tell_admin(site, account, "New fellowship account", said, "See the account")
 
 
-def confirm(site, account, token):
-    """The link that opens a new account, for the group that signed up."""
+def signup_code(site, email, code):
+    """The code that shows a sign-up form's address is its sender's."""
     return _send(
         site,
-        account.reach,
-        "Confirm your email address",
-        f"One more step for {account.group_name}: choose a password. That confirms this address is yours, and "
-        "then you can post your marathons.",
-        link=_public_url_for("marathons.reset_password", token=token),
-        label="Choose a password",
-        note="The link works once, for seven days. If you didn't sign up, ignore this email and nothing happens.",
-    )
-
-
-def has_account(site, account):
-    """For someone who signed up with an address that has an account."""
-    return _send(
-        site,
-        account.reach,
-        "You already have an account",
-        f"Someone signed up with this address, but {account.group_name} already has an account here. Sign in to "
-        "post your marathons. If you don't know the password, choose Forgot your password.",
-        link=_public_url_for("marathons.sign_in"),
-        label="Sign in",
-        note="If it wasn't you, ignore this email. Your account is unchanged.",
+        email,
+        "Your sign-up code",
+        "Type this code on the sign-up page to confirm your email address.",
+        rows=[{"label": "Code", "value": code, "type": "digits"}],
+        note="It works for 15 minutes. If you didn't sign up, ignore this email and no account is made.",
     )
 
 

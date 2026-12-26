@@ -8,7 +8,7 @@ from functools import wraps
 from flask import flash, redirect, request, session, url_for
 
 from ..models import SiteSetting, db
-from . import accounts, artwork, drafting, joining, links, mail, places, queries, second_factor, times
+from . import accounts, artwork, drafting, links, mail, places, queries, second_factor, times
 from .blueprint import bp
 from .context import account_page as page
 from .context import cards
@@ -85,9 +85,7 @@ def forgot_password():
         accounts.count_try(mx_reset=email)
         account = accounts.by_email(email)
         # One that waits for approval gets its first link with the answer.
-        if account and account.status == "unconfirmed":
-            joining.send_link(site, account)
-        elif account and account.password_reset_allowed and (account.password_hash or account.is_approved):
+        if account and account.password_reset_allowed and (account.password_hash or account.is_approved):
             mail.reset(site, account, accounts.new_reset_token(account))
     return page("forgot", sent=True, can_mail=site.mail_ready())
 
@@ -103,7 +101,6 @@ def reset_password(token):
         if not error:
             accounts.set_password(account, request.form["password"])
             db.session.commit()
-            joining.confirm(account)
             accounts.clear_tries(account.email, "mx_user")
             return second_factor.carry_on(account)
     return page("reset", account=account, error=error)

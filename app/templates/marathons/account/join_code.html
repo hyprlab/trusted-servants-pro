@@ -1,0 +1,8 @@
+{#- The code from the email, before the account is made. -#}
+{% extends "marathons/account/door.html" %}
+{% block page_title %}Confirm your email{% endblock %}
+{% block words %}<h1>Check your email</h1><p class="mx-lead">We sent a six-digit code to <b>{{ email }}</b>.</p><p class="ac-door-more"><a href="{{ mx_join_url }}#sign-up">Change the address</a></p>{% endblock %}
+{% block door %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if error %}<p class="mx-note ac-bad" role="alert">{{ error }}</p>{% elif again %}<p class="mx-note" role="status">A new code is on its way. The one before it no longer works.</p>{% endif %}
+  <div class="ac-field"><label for="code">Code</label><input class="ac-code" id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="9" required autofocus><p class="ac-help">It works for 15 minutes. Nothing there? Look in your spam folder.</p></div>
+  <div class="ac-door-end"><button class="mx-btn mx-btn--brand mx-btn--big">Continue</button><button class="mx-link" name="action" value="again" formnovalidate>Send a new code</button></div></form>{% endblock %}

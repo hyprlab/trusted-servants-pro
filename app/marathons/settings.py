@@ -44,11 +44,11 @@ DEFAULTS = {
 PICTURES = ("logo", "logo_dark", "tab_icon", "home_icon", "share_image")
 MODES = ("system", "light", "dark")
 # Who gets an account, and the text over the sign-up form when it has none of
-# its own: anyone who confirms an email address, those an admin approves, or
-# nobody.
+# its own: anyone, those an admin approves, or nobody. The first two confirm
+# their email address first.
 SIGNUPS = {
-    "open": "Tell us who you are. We'll email you a link to choose a password, and then you can post and "
-    "update your marathons whenever you like.",
+    "open": "Tell us who you are. We'll email you a code to confirm your address, and then you can post "
+    "and update your marathons whenever you like.",
     "approval": "Tell us who you are. Once your account is approved, you can post and update your marathons "
     "whenever you like.",
     "closed": "",
@@ -61,15 +61,16 @@ def _theme_look(theme):
 
 
 def _signup(site, s):
-    """What the sign-up settings come to. Open sign-up needs email to confirm
-    an address with, so without it new accounts wait for an admin; the check
-    needs the Turnstile keys under Settings > Security."""
+    """What the sign-up settings come to. An address is confirmed by email, so
+    without email nobody can sign up; the check needs the Turnstile keys under
+    Settings > Security."""
     mode = s["signup"] if s["signup"] in SIGNUPS else "approval"
-    if mode == "open" and not (site and site.mail_ready()):
-        mode = "approval"
+    no_mail = mode != "closed" and not (site and site.mail_ready())
+    mode = "closed" if no_mail else mode
     keys = bool(site and site.turnstile_site_key and site.turnstile_secret_key_enc)
     return {
         "signup_mode": mode,
+        "signup_no_mail": no_mail,
         "signup_open": mode != "closed",
         "signup_text": s["signup_intro"] or SIGNUPS[mode],
         "check_key": site.turnstile_site_key if keys and s["signup_check"] else "",

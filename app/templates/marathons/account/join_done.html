@@ -1,9 +1,7 @@
+{#- An account that waits for an admin's answer. -#}
 {% extends "marathons/account/door.html" %}
-{% block page_title %}{{ 'Check your email' if mx.signup_mode == 'open' else 'Request sent' }}{% endblock %}
-{% block words %}{% if mx.signup_mode == 'open' %}<h1>Check your email</h1>
-<p class="mx-lead">We sent you a link to choose a password. After that you can post your marathons right away.</p>
-<p class="ac-door-more">The link works for seven days. Nothing there? Look in your spam folder, or <a href="{{ url_for('marathons.forgot_password') }}">get a new link</a>{% if mx.contact_email %}. You can also write to <a href="mailto:{{ mx.contact_email }}">{{ mx.contact_email }}</a>{% endif %}.</p>
-{% else %}<h1>Your request is in</h1>
-<p class="mx-lead">We look at each new account before it can post. {% if site.mail_ready() %}When yours is approved, you'll get an email with a link to choose your password.{% else %}When yours is approved, we'll send you a link to choose your password.{% endif %}</p>
-<p class="ac-door-more">If you already had an account with that email address, it still has the same password. <a href="{{ url_for('marathons.sign_in') }}">Sign in</a>{% if mx.contact_email %} or write to <a href="mailto:{{ mx.contact_email }}">{{ mx.contact_email }}</a>{% endif %}.</p>{% endif %}
+{% block page_title %}Request sent{% endblock %}
+{% block words %}<h1>Your request is in</h1>
+<p class="mx-lead">We look at each new account before it can post. When yours is approved, you'll get an email with a link to choose your password.</p>
+{% if mx.contact_email %}<p class="ac-door-more">Questions? Write to <a href="mailto:{{ mx.contact_email }}">{{ mx.contact_email }}</a>.</p>{% endif %}
 <a class="mx-btn mx-btn--accent mx-btn--big" href="/">Back to the site</a>{% endblock %}

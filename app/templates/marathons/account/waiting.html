@@ -1,8 +1,7 @@
 {% extends "marathons/account/door.html" %}
 {% block page_title %}Your account{% endblock %}
 {% block words %}
-{% if account.status == 'unconfirmed' %}<h1>Confirm your email address</h1><p class="mx-lead">Follow the link we sent to {{ account.email }}. After that {{ account.group_name }} can post marathons.</p>
-{% elif account.status == 'pending' %}<h1>We're looking at your request</h1><p class="mx-lead">{{ account.group_name }} can post marathons as soon as the account is approved.{% if site.mail_ready() %} We'll email {{ account.email }}.{% endif %}</p>
+{% if account.status == 'pending' %}<h1>We're looking at your request</h1><p class="mx-lead">{{ account.group_name }} can post marathons as soon as the account is approved.{% if site.mail_ready() %} We'll email {{ account.email }}.{% endif %}</p>
 {% else %}<h1>{{ 'Your account is on hold' if account.status == 'suspended' else "We couldn't approve this account" }}</h1><p class="mx-lead">{{ account.status_note or 'Contact us if you think this is a mistake.' }}</p>{% endif %}
 {% if mx.contact_email %}<p class="ac-door-more">Questions? Write to <a href="mailto:{{ mx.contact_email }}">{{ mx.contact_email }}</a>.</p>{% endif %}
 <form method="post" action="{{ url_for('marathons.sign_out') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="mx-btn mx-btn--glass">{{ 'Leave this account' if mx_by_admin else 'Sign out' }}</button></form>{% endblock %}

@@ -19,7 +19,8 @@
                     inbox preview text
      sections     — list of {heading (optional), rows: [...]}
                     each row is either {label, value, type} (plain) or
-                    {label, options:[{text}], multi} (checkbox/radio)
+                    {label, options:[{text}], multi} (checkbox/radio);
+                    the type "digits" shows its value large, for a code
      files        — optional list of {name, label}
      cta_url/cta_label — optional primary button
      buttons      — optional list of {url, label, style}
@@ -98,6 +99,9 @@
               {% endif %}
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid {{ look.line }};">
                 {% for f in section.rows %}
+                {% if f.type == 'digits' %}
+                <tr><td colspan="2" align="center" style="padding:20px 0; border-bottom:1px solid {{ look.line }}; font-size:34px; font-weight:700; line-height:1.2; letter-spacing:6px; color:{{ look.ink }};">{{ f.value }}</td></tr>
+                {% else %}
                 <tr>
                   <td valign="top" style="width:32%; padding:11px 12px 11px 0; border-bottom:1px solid {{ look.line }}; font-size:14px; line-height:1.5; color:{{ look.soft }};">{{ f.label }}</td>
                   <td valign="top" style="padding:11px 0; border-bottom:1px solid {{ look.line }}; font-size:14px; line-height:1.55; color:{{ look.ink }};">
@@ -120,6 +124,7 @@
                     {% endif %}
                   </td>
                 </tr>
+                {% endif %}
                 {% endfor %}
               </table>
             </td>

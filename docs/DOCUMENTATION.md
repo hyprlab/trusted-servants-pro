@@ -105,15 +105,16 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 1. Turn on **Marathon website**. TS Pro adds a homepage, the Post a marathon and About pages, and a list of fellowship types. The site stays off the air, and only admins see it, until you turn it on from its Overview.
 2. Under **Design & branding**, pick a theme and set the name, logo, colors and fonts. A theme changes the layout as well as the colors, and keeps your changes when you switch away and back. Upload one logo for light backgrounds and one for dark: the header and the footer each show the one that stands out on the color behind it. Under **Style** you choose whether the site is light, dark or the same as the visitor's device, and whether visitors can switch. The **Icons** tab has the browser tab icon and the iPhone and iPad home screen icon, and **Sharing** has the description, title and image for search results and link previews. What the header and the footer hold is under **Header** and **Footer**, the site's usual time zone with it (**Footer → Options → Time zone**).
 3. Under **Fellowship types**, keep the types you want to offer, add your own and drag them into order. The public site shows a type once a published marathon has it.
-4. Set up email under **Settings → Domain / Email** so that fellowships get the link to choose a password when they sign up, and can reset it later.
+4. Set up email under **Settings → Domain / Email**. Fellowships confirm their address with a code when they sign up, so nobody can sign up without it. They also need it to reset a password.
 5. Turn the site on from **Overview**.
 
 **Fellowship accounts**
 
-- A fellowship signs up on the **Post a marathon** page (`/post-a-marathon`). The form is the **Sign-up form** element of the page builder, so you can move it to another page: every sign-up link follows it. It asks for no password: the fellowship gets an email with a link to choose one, which works once, for seven days.
+- A fellowship signs up on the **Post a marathon** page (`/post-a-marathon`). The form is the **Sign-up form** element of the page builder, so you can move it to another page: every sign-up link follows it.
+- Sending the form emails a six-digit code to the address on it. There is no account until the fellowship types that code. It works for 15 minutes and for five tries, in the browser that sent the form, and a new one can be sent. A form that nobody confirms is deleted after a day.
 - Choose who can sign up under **Accounts → Sign-up settings**:
-  - **Everyone**: following the link confirms the email address, and the fellowship can post right away. Until then the account shows under **Not confirmed**; one that nobody confirms is deleted two weeks after its link runs out. This needs email: until it is set up, new accounts wait for your approval.
-  - **With approval**: new accounts show as a badge in the sidebar, in notifications and by email. Approve or decline them under **Accounts**. Approving one sends the link. If the message can't be sent, the link shows on the account's page for you to pass on.
+  - **Everyone**: after the code the fellowship chooses a password and can post right away. If it leaves before that, **Forgot your password** on the sign-in page sends a link.
+  - **With approval**: after the code the account waits for you. It shows as a badge in the sidebar, in notifications and by email. Approve or decline them under **Accounts**. Approving one emails a link to choose a password, which works once, for seven days. If the message can't be sent, the link shows on the account's page for you to pass on.
   - **Nobody**: the website has no sign-up form. You can still add accounts yourself.
 - **Turnstile on the sign-up form** in the same place adds Cloudflare Turnstile, which keeps bots out. It uses the keys under **Settings → Security**, whether or not the TS Pro admin sign-in does. Add the website's hostname to the widget in Cloudflare, or nobody can sign up.
 - The same panel has the text over the form, and the address that hears about new accounts.
