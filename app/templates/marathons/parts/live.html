@@ -1,12 +1,13 @@
 {#- What is on now and next: each with a ring of its time, live (now.js). -#}
 {% from "marathons/parts/_head.html" import section_head with context %}
-{% from "marathons/_macros.html" import dial, enter with context %}
+{% from "marathons/_macros.html" import dial, dial_art, enter with context %}
 {% if rows %}
 <section class="mx-sec mx-livesec"{{ look }}{% if v.heading %} aria-labelledby="{{ part_id }}"{% endif %}>
   {{ section_head(v, part_id) }}
   <div class="mx-nowline" data-mx-renew="{{ part_id }}">
     {% for r in rows %}{% set m = r.marathon %}{% set mt = r.meeting %}{% set name = mt.title or mt.kind or 'Meeting' %}{% set url = url_for('marathons.marathon_page', slug=m.slug) ~ '#m' ~ mt.id %}
     <article class="mx-nowcard{{ ' is-now' if r.live }}" style="--c: {{ r.color }}; --ci: {{ r.ink }}">
+      {% if mx_theme.card == 'dial' %}{{ dial_art(m, 'mx-now-art') }}{% endif %}
       <b>{{ m.program.code if m.program else '24' }}</b>
       <div class="mx-now-text">
         <p class="mx-now-time">{{ dial(mt) }}{% if r.live %}<span data-mx-left>Until {{ r.at }}</span>{% else %}<time datetime="{{ mt.starts_at.isoformat() }}Z" data-mx-until>{{ r.day ~ ', ' if r.day != 'Today' }}{{ r.at }}</time>{% endif %}</p>

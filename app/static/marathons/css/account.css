@@ -208,11 +208,13 @@ html[data-theme="dark"] .ac-delete { color: #2b0610; }
   .ac-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
   .ac-tabs small { display: none; }
 }
-@media (max-width: 900px) {
-  .ac-cols, .ac-cols:has(.ac-panel--card) { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1040px) {
   .ac-mine { grid-template-columns: var(--box-w) var(--box-w) minmax(0, 1fr) 44px; }
   .ac-mine > .mx-menu { grid-area: 1 / 4; align-self: start; }
   .ac-mine > p { grid-column: 3 / -1; }
+}
+@media (max-width: 900px) {
+  .ac-cols, .ac-cols:has(.ac-panel--card) { grid-template-columns: minmax(0, 1fr); }
   .ac-row { --cols: 136px 74px minmax(0, 1fr) 80px; }
   .ac-c-title, .ac-c-who, .ac-c-kind { grid-column: 1 / -1; }
   .ac-c-end { grid-row: 1; grid-column: 4; justify-content: flex-end; }

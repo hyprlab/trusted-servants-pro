@@ -43,6 +43,7 @@
    --box-h; space sets the lines apart. */
 .mx-rows { --box-w: 66px; --box-h: 62px; display: grid; gap: 4px; padding: 10px; border-radius: var(--mx-r); background: var(--mx-surface); box-shadow: var(--mx-lift); }
 .mx-row { position: relative; display: grid; grid-template-columns: var(--box-w) var(--box-w) minmax(0, 1.9fr) minmax(0, 1fr) minmax(0, .8fr); align-items: center; gap: 0 10px; padding: 10px; border-radius: var(--mx-r-s); transition: background var(--mx-hover); }
+.mx-row:has(> .mx-row-type) { grid-template-columns: var(--box-w) var(--box-w) minmax(0, 1.7fr) minmax(140px, .7fr) minmax(0, 1fr) minmax(0, .8fr); }
 .mx-row:hover { background: color-mix(in srgb, var(--c) 9%, var(--mx-surface)); }
 :where(html[data-theme="dark"]) .mx-row:hover { background: color-mix(in oklab, var(--c) 24%, var(--mx-surface)); }
 .mx-row-date, .mx-row-art { display: grid; place-items: center; align-content: center; overflow: hidden; width: var(--box-w); height: var(--box-h); border-radius: var(--mx-r-s); background: var(--c); color: var(--ci); }
@@ -51,7 +52,7 @@
 .mx-row-art { grid-template: 100% / 100%; }
 .mx-row-art img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .8s var(--mx-ease); }
 .mx-row:hover .mx-row-art img { scale: 1.07; }
-.mx-row-art b { font: 800 min(1.3rem, calc(var(--box-w) * 1.05 / var(--n)))/1 var(--mx-body-font); letter-spacing: -.04em; white-space: nowrap; }
+.mx-row-art b { font: 800 min(1.3rem, calc(var(--box-w) * 1.05 / var(--n)))/1 var(--mx-body-font); letter-spacing: -.04em; text-align: center; white-space: nowrap; }
 .mx-row-main { padding-inline: 12px 20px; }
 .mx-row-title { font-size: 1.16rem; line-height: 1.3; }
 .mx-row-title a { margin-right: 10px; color: inherit; text-decoration: none; }
@@ -64,24 +65,30 @@
 .mx-row > p, .mx-row-main p { color: var(--mx-soft); font-size: .96rem; line-height: 1.5; }
 .mx-row > p { display: grid; }
 .mx-row > p b { color: var(--mx-ink); font-weight: 550; }
-@media (max-width: 900px) {
+.mx-row-type a { position: relative; display: block; width: fit-content; text-decoration: none; transition: filter var(--mx-hover); }
+.mx-row-type a:hover { filter: brightness(.9); }
+.mx-row-type .mx-pill { display: block; }
+@media (max-width: 1040px) {
   .mx-rows { --box-w: 54px; --box-h: 51px; padding: 6px; }
-  .mx-row { grid-template-columns: var(--box-w) var(--box-w) minmax(0, 1fr); gap: 0 8px; padding: 12px 10px; }
+  .mx-row, .mx-row:has(> .mx-row-type) { grid-template-columns: var(--box-w) var(--box-w) minmax(0, 1fr) auto; gap: 0 8px; padding: 12px 10px; }
   .mx-row-date, .mx-row-art { grid-row: 1 / span 3; align-self: start; }
   .mx-row-date b { font-size: 1.3rem; }
   .mx-row-main { padding-inline: 6px 0; }
   .mx-row > p { display: block; grid-column: 3; padding-left: 6px; font-size: .92rem; }
+  .mx-row > .mx-row-type { grid-area: 1 / 4; align-self: start; padding-top: 2px; }
   .mx-row > p b { color: inherit; font-weight: inherit; }
   .mx-row > p b:not(:last-child)::after { content: ", "; }
 }
 /* On a phone the artwork stands under the date, all the text beside them. */
 @media (max-width: 560px) {
   .mx-rows { --box-w: 58px; --box-h: 54px; }
-  .mx-row { grid-template: auto auto 1fr / var(--box-w) minmax(0, 1fr); align-items: start; gap: 0 10px; }
-  .mx-row-date, .mx-row-art { grid-area: 1 / 1 / span 3; }
+  .mx-row, .mx-row:has(> .mx-row-type) { grid-template: auto auto auto 1fr / var(--box-w) minmax(0, 1fr); align-items: start; gap: 0 10px; }
+  .mx-row-date, .mx-row-art { grid-area: 1 / 1 / span 4; }
   .mx-row-art { margin-top: calc(var(--box-h) + 6px); }
   .mx-row-main, .mx-row > p { grid-column: 2; }
-  .mx-row-main + p { margin-top: 5px; }
+  .mx-row > .mx-row-type { grid-area: 1 / 2; margin: 0; padding: 0 0 5px 6px; }
+  .mx-row-main:has(+ .mx-row-type) { grid-row: 2; }
+  .mx-row-main + p, .mx-row-type + p { margin-top: 5px; }
 }
 
 /* The meetings of an hour, day by day. */
@@ -89,7 +96,8 @@
 .mx-hour-day h2 { margin: 0 2px 12px; font-size: 1.36rem; letter-spacing: -.02em; }
 .mx-row--meeting .mx-row-date b { font-size: 1.14rem; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .mx-row-join { position: relative; justify-self: start; min-height: 40px; padding: 7px 17px; }
-@media (max-width: 900px) { .mx-row-join { grid-column: -2; margin: 9px 0 2px 6px; } }
+@media (max-width: 1040px) { .mx-row-join { grid-column: 3; margin: 9px 0 2px 6px; } }
+@media (max-width: 560px) { .mx-row-join { grid-column: 2; } }
 
 /* --mid and --many are how many columns leave the fullest last row (_types.html). */
 .mx-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 14px; }

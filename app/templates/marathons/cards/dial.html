@@ -1,7 +1,7 @@
 {#- A card with a ring of the marathon's time, live while it is on (now.js),
     with the time under it, below its artwork or a dial in its color.
     `c`, `m`, `size`, `tag` (_macros.html). -#}
-{% from "marathons/_macros.html" import state_badge, card_name, card_rows, dial, enter with context %}
+{% from "marathons/_macros.html" import state_badge, card_name, card_rows, dial, dial_art, enter with context %}
 <article class="mx-card mx-card--dial{% if size %} mx-card--{{ size }}{% endif %}{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
   <div class="mx-card-face">{{ dial(m) }}<p>{% if c.live %}<b data-mx-left="about">{{ c.left }}</b> <small>left</small>{% else %}<b>{{ c.length }}</b>{% endif %}</p></div>
   <div class="mx-card-body">
@@ -12,5 +12,5 @@
     <div class="mx-card-on" data-mx-renew="on-{{ m.id }}">{{ enter(c.now, name, c.url ~ '#m' ~ c.now.id) }}
       <p><b>{{ name }}{% if c.now.speaker %}, {{ c.now.speaker }}{% endif %}</b><span data-mx-ends="{{ c.now.ends_at.isoformat() }}Z">On now</span></p></div>{% endif %}
   </div>
-  <div class="mx-card-art{% if not m.artwork_filename %} mx-card-art--dial{% endif %}">{% if m.artwork_filename %}<img src="{{ mx_art(m.artwork_filename, 720) }}" alt="" loading="lazy">{% else %}<b aria-hidden="true" style="--n: {{ [c.code|length, 2]|max }}">{{ c.code or '24' }}</b>{% endif %}</div>
+  {{ dial_art(m, 'mx-card-art') }}
 </article>

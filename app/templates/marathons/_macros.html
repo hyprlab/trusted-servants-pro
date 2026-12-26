@@ -19,6 +19,11 @@
 {% if p %}<span class="mx-pill" style="--c: {{ p.color }}; --ci: {{ mx_ink_on(p.color) }}">{{ p.code }}</span>{% endif %}
 {%- endmacro %}
 
+{#- The fellowship type's column in a list, the way to all of that type. -#}
+{%- macro row_type(p, over=false) -%}
+<p class="mx-row-type">{% if p %}<a href="{{ url_for('marathons.browse', type=p.slug, when='past' if over else none, view='list') }}" title="{{ p.name }}">{{ program_pill(p) }}</a>{% endif %}</p>
+{%- endmacro %}
+
 {#- A button that copies text, and says so. -#}
 {%- macro copy(text, label, cls='mx-btn mx-btn--quiet', show='') -%}
 <button type="button" class="{{ cls }}" data-mx-copy="{{ text }}" aria-label="{{ label }}">{{ icon('copy') }}<span>{{ show or label }}</span></button>
@@ -76,9 +81,20 @@
 {% set m = c.marathon %}{% include "marathons/cards/" ~ mx_theme.card ~ ".html" %}
 {%- endmacro %}
 
+{#- A fellowship type's letters to stand in for artwork, a line for each word. -#}
+{%- macro letters(p) -%}
+{%- set words = (p.code if p else '24').split() -%}
+<b aria-hidden="true" style="--n: {{ [words|map('length')|max, 2]|max }}; --l: {{ words|length }}">{% for w in words %}{{ w }}{% if not loop.last %}<br>{% endif %}{% endfor %}</b>
+{%- endmacro %}
+
+{#- A marathon's artwork, or without one a dial in its color, its fellowship
+    type inside. -#}
+{%- macro dial_art(m, cls) -%}
+<div class="{{ cls }}{% if not m.artwork_filename %} mx-card-art--dial{% endif %}">{% if m.artwork_filename %}<img src="{{ mx_art(m.artwork_filename, 720) }}" alt="" loading="lazy">{% else %}{{ letters(m.program) }}{% endif %}</div>
+{%- endmacro %}
+
 {%- macro row_art(m) -%}
-{%- set code = m.program.code if m.program else '24' -%}
-<div class="mx-row-art" aria-hidden="true">{% if m.artwork_filename %}<img src="{{ mx_art(m.artwork_filename, 400) }}" alt="" loading="lazy">{% else %}<b style="--n: {{ [code|length, 2]|max }}">{{ code }}</b>{% endif %}</div>
+<div class="mx-row-art" aria-hidden="true">{% if m.artwork_filename %}<img src="{{ mx_art(m.artwork_filename, 400) }}" alt="" loading="lazy">{% else %}{{ letters(m.program) }}{% endif %}</div>
 {%- endmacro %}
 
 {#- The same as a line in a list: its first day, its artwork at the same size
@@ -90,8 +106,9 @@
   {{ row_art(m) }}
   <div class="mx-row-main">
     <{{ tag }} class="mx-row-title"><a href="{{ c.url }}">{{ m.title }}</a> {{ state_badge(c) }}</{{ tag }}>
-    <p>{% if c.code %}<b>{{ c.code }}</b> {% endif %}{{ m.account.group_name }}</p>
+    <p>{{ m.account.group_name }}</p>
   </div>
+  {{ row_type(m.program, c.over) }}
   <p class="mx-row-when"><b>{{ c.dates }}</b><span>{{ c.hours }}</span></p>
   <p class="mx-row-side"><b>{{ c.format }}</b>{% if c.count %}<span>{{ c.count }} meeting{{ '' if c.count == 1 else 's' }}</span>{% endif %}</p>
 </article>
@@ -114,7 +131,8 @@
     <h3 class="mx-row-title"><a href="{{ url_for('marathons.marathon_page', slug=m.slug) }}#m{{ mt.id }}">{{ name }}</a>{% if r.live %} {{ on_now(mt) }}{% endif %}</h3>
     <p>{% if mt.speaker %}{{ mt.speaker }}{% elif mt.kind and mt.kind|lower != name|lower %}{{ mt.kind }}{% else %}Until {{ r.until }}{% endif %}</p>
   </div>
-  <p class="mx-row-when"><b>{{ m.title }}</b><span>{% if m.program %}{{ m.program.code }} {% endif %}{{ m.account.group_name }}</span></p>
+  {{ row_type(m.program, r.over) }}
+  <p class="mx-row-when"><b>{{ m.title }}</b><span>{{ m.account.group_name }}</span></p>
   {% if join %}<a class="mx-btn mx-btn--accent mx-row-join" href="{{ join|safe_url }}" target="_blank" rel="noopener" aria-label="Join {{ name }}{{ mt.held_on.on }}">{{ sign(mt.held_on) }}Join</a>
   {% else %}<p class="mx-row-side"><b>{{ {'online': 'Online', 'in_person': 'In person'}.get(m.format, 'Online and in person') }}</b>{% set where = [m.region if m.is_in_person, r.zone]|select|join(', ') %}{% if where %}<span>{{ where }}</span>{% endif %}</p>{% endif %}
 </article>
