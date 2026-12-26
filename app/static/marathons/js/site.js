@@ -2,10 +2,11 @@
    change the results in place, the calendar's guide and the schedule. Every
    page also works without it. */
 import { $, all, say } from "./dom.js";
+import { startBack } from "./back.js";
 import { startGrow } from "./grow.js";
 import { startHeader } from "./menu.js";
 import { morph } from "./morph.js";
-import { startNow } from "./now.js";
+import { changed, startNow } from "./now.js";
 import { startSegments } from "./segments.js";
 import { startZones } from "./zones.js";
 
@@ -193,4 +194,5 @@ function countdown() {
 countdown();
 setInterval(countdown, 30000);
 startNow();
-addEventListener("mx:renew", countdown);
+for (const type of ["mx:renew", "pageshow"]) addEventListener(type, countdown);
+startBack(changed);

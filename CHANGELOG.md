@@ -70,8 +70,9 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - Finished pages of the Marathon website are kept for up to 30 seconds in each worker (`app/page_cache.py`), for visitors who aren't signed in. A kept page ends at the next full minute and at any save of something a page shows.
 - `gunicorn.conf.py` holds the server's settings. It starts two workers for each processor, one for each 400 MB of memory at most, from 2 to 8, or what `TSP_WORKERS` says. It was always 2.
 - Visits past 366 days or 500,000 rows become daily totals in the new table `visitor_day` (`app/visitor_history.py`), once a day by the backup scheduler's thread. `summary` and `daily_series` count both.
-- An open marathon page asks for what changed within 30 seconds of a meeting's start, not 4, and this and the next part of a long list no longer count as visits.
+- An open marathon page asks for what changed within 3 seconds of a meeting's start or end. This and the next part of a long list no longer count as visits.
 - Inter comes in one file for each alphabet (`scripts/subset_inter.py`, rules in `css/admin/00-fonts.css`), and a browser loads only what a page uses: 107 KB for English instead of 352 KB. No character was dropped. The page builder uses the same rules.
+- Browsers may show a public marathon page again as it was left when the visitor goes back (`Cache-Control: private, no-cache` instead of `no-store`). `js/back.js` loads it again when a meeting on it started or ended, the calendar's present line moved, a setting of the visitor changed, or its `data-mx-sign` (`app/marathons/freshness.py`) is not the site's any more. Pages for people who are signed in, pages with forms and the Fellowship website stay `no-store`.
 - The first visit to the Marathon website loads the page a second time only when the visitor's time zone differs from the one used, and counts as one visit.
 
 ### Fixed

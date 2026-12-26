@@ -53,7 +53,8 @@ def _stamp_file():
     return os.path.join(current_app.config["DATA_DIR"], ".last-save")
 
 
-def _last_save():
+def last_save():
+    """When something a page shows was last saved."""
     try:
         return os.stat(_stamp_file()).st_mtime_ns
     except OSError:
@@ -117,12 +118,12 @@ def answer():
     g.page_key = key = _key()
     if key is None:
         return None
-    g.page_start, g.page_save = time.time(), _last_save()
+    g.page_start, g.page_save = time.time(), last_save()
     with _lock:
         until, save, body = _pages.get(key, (0, 0, b""))
     if save != g.page_save or g.page_start >= until:
         return None
-    g.page_key = None
+    g.page_key, g.page_is_kept = None, True
     visitor_metrics.record_visit(site_is_on=True)
     return Response(body, mimetype="text/html")
 
@@ -136,8 +137,19 @@ def _is_for_all(response):
     return site is not None and site.is_marathon
 
 
+def _may_come_back(response):
+    """Let the browser show this page again when the visitor goes back to it.
+    marathons/js/back.js checks then whether it is still right."""
+    response.headers["Cache-Control"] = "private, no-cache"
+    for name in ("Pragma", "Expires"):
+        response.headers.pop(name, None)
+    return response
+
+
 def keep(response):
     """After a request: keep the page when it is the same for everyone."""
+    if g.get("page_is_kept"):
+        return _may_come_back(response)
     key = g.get("page_key")
     if key is None or not _is_for_all(response):
         return response
@@ -149,4 +161,4 @@ def keep(response):
         size = sum(len(page[2]) for page in _pages.values())
         while size > MOST:
             size -= len(_pages.popitem(last=False)[1][2])
-    return response
+    return _may_come_back(response)

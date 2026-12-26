@@ -48,8 +48,8 @@ const isStale = (part, now) => {
   const [from, to] = spanOf($("[data-mx-ring]", part));
   return (part.matches(".is-now") ? to : from) <= now;
 };
-/** Whether the page still says what was true a little while ago. */
-function changed(now) {
+/** Whether a meeting on the page has started or ended by then. */
+export function changed(now) {
   return all(":is(.mx-mt, .mx-row--meeting):is(.is-now, .is-next)").some(row => isOld(row, now)) || all(".mx-nowcard").some(part => isStale(part, now))
     || all("[data-mx-ends]").some(el => new Date(el.dataset.mxEnds) <= now);
 }
@@ -80,8 +80,8 @@ function renew(page) {
   dispatchEvent(new Event("mx:renew"));
 }
 
-// Everyone's page turns at the same minute, so each asks some time later.
-const LATE = 500 + Math.random() * 29500;
+// Everyone's page turns at the same minute, so each asks a little later.
+const LATE = 300 + Math.random() * 2700;
 let rest = 0;
 async function keepUp(now) {
   if (now < rest || $(".hw-builder-canvas") || !changed(now - LATE)) return;
@@ -112,4 +112,5 @@ export function startNow() {
   run();
   for (const type of ["mx:swap", "mx:renew"]) addEventListener(type, tick);
   document.addEventListener("visibilitychange", tick);
+  addEventListener("pageshow", tick); // back again, before it is drawn
 }

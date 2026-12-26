@@ -6,7 +6,7 @@ from flask import render_template, request, url_for
 
 from ..login_bg import luminance
 from ..models import Page, SiteSetting
-from . import accounts, footer, logos, parts, queries, schedule, search, settings, themes, times
+from . import accounts, footer, freshness, logos, parts, queries, schedule, search, settings, themes, times
 from .vocab import FORMAT_NAMES, OCCASION_NAMES
 
 
@@ -101,18 +101,19 @@ def site_context(site=None):
 
     site = site or SiteSetting.query.first()
     s = settings.get(site)
-    visitor = times.visitor_zone(site)
+    visitor, account = times.visitor_zone(site), accounts.current()
     return {
         "site": site,
         "mx": s,
         "mx_theme": themes.find(s["theme"]),
         "mx_ink": ink_on(s["brand"]),
         "mx_accent_ink": ink_on(s["accent"]),
-        "mx_account": accounts.current(),
+        "mx_account": account,
         "mx_by_admin": accounts.opened_by_admin(),
         "mx_zone": visitor,
         "mx_zones": times.COMMON_ZONES,
         "mx_zone_label": times.zone_label(visitor),
+        "mx_sign": freshness.sign(account.id if account else ""),
         "mx_base_url": base_url(site),
         "mx_join_url": join_url(),
         "mx_logos": logos.versions(s),

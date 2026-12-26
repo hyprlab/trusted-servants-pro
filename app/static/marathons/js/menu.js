@@ -91,5 +91,6 @@ export function startHeader() {
   toggle = $("[data-mx-nav]", header);
   header.addEventListener("click", clicked);
   document.addEventListener("keydown", pressed);
+  addEventListener("pagehide", () => openNav(false)); // for when the visitor comes back
   if ($("[data-mx-mega]", header)) startMegas();
 }
