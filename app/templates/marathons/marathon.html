@@ -29,7 +29,6 @@
           {% if facts.count %}<a href="{{ url_for('marathons.marathon_ics', slug=m.slug, every=1) }}">All {{ facts.count }} meetings</a>{% endif %}</div></details>
         <button type="button" class="mx-btn mx-btn--glass" data-mx-share="{{ link }}" data-title="{{ m.title }}" hidden>{{ icon('share') }}Share</button>
       </div>
-      <p class="mx-event-link">{{ link|replace('https://', '')|replace('http://', '') }}</p>
     </div>
     {% if m.artwork_filename %}
     <a class="mx-event-art" data-lightbox href="{{ mx_art(m.artwork_filename) }}" target="_blank" rel="noopener" aria-label="See the artwork full size"><img src="{{ mx_art(m.artwork_filename, 1080) }}" alt="{{ m.artwork_alt or 'Artwork for ' ~ m.title }}"></a>

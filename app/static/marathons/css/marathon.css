@@ -13,7 +13,6 @@
 .mx-event-who { margin-top: 10px !important; max-width: 60ch; font-size: 1.08rem; }
 .mx-event-who a { color: inherit; font-weight: 700; }
 .mx-event-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 26px; }
-.mx-event-link { margin-top: 14px !important; font-size: .96rem; overflow-wrap: anywhere; opacity: .9; }
 .mx-event-art { display: block; justify-self: end; transition: transform .7s var(--mx-ease); transform: rotate(1.6deg); }
 .mx-event-art:hover { transform: none; }
 .mx-event-art[data-lightbox] { cursor: zoom-in; }
