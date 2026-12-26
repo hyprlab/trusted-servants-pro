@@ -448,6 +448,7 @@ ELEMENTS = [
             _c("text", "Text", multiline=True),
             _switch("search", "Search box"),
             _switch("types", "Fellowship types to choose"),
+            _switch("hide_zone", "Hide the time zone button"),
             _switch(
                 "tiles", "Fellowships in the picture", help="The tiles, lines or blocks around the words."
             ),
@@ -468,6 +469,7 @@ ELEMENTS = [
             "text": "Find a marathon meeting for the holidays, online or near you.",
             "search": True,
             "types": True,
+            "hide_zone": False,
             "tiles": True,
             "still": False,
             "button": "",

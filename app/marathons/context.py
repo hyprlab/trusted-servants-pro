@@ -111,6 +111,7 @@ def site_context(site=None):
         "mx_account": accounts.current(),
         "mx_by_admin": accounts.opened_by_admin(),
         "mx_zone": visitor,
+        "mx_zones": times.COMMON_ZONES,
         "mx_zone_label": times.zone_label(visitor),
         "mx_base_url": base_url(site),
         "mx_join_url": join_url(),

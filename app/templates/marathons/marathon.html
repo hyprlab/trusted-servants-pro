@@ -1,5 +1,5 @@
 {% extends "marathons/base.html" %}
-{% from "marathons/_macros.html" import marathon_card, copy, tags, zone_picker, crest, dial, on_now with context %}
+{% from "marathons/_macros.html" import marathon_card, copy, tags, zone_button, crest, dial, on_now with context %}
 {% from "marathons/_platform.html" import sign with context %}
 {% set m = marathon %}
 {% set page_og_title = m.title %}
@@ -73,7 +73,8 @@
           <label class="mx-search mx-search--s">{{ icon('search') }}<input type="search" data-mx-find placeholder="Find a meeting or speaker" aria-label="Find a meeting"></label>
           {% if kinds|length > 1 %}<label class="mx-select"><span class="mx-sr">Kind of meeting</span><select data-mx-kind><option value="">Every kind</option>{% for k in kinds %}<option>{{ k }}</option>{% endfor %}</select></label>{% endif %}
           {% endif %}
-          <span class="mx-sched-clock">{{ icon('clock') }}{% if m.format == 'in_person' %}Local time, {% endif %}{{ clock_label }}</span>
+          {% if m.format != 'in_person' and not event_clock %}{{ zone_button() }}
+          {% else %}<span class="mx-sched-clock">{{ icon('clock') }}{% if m.format == 'in_person' %}Local time, {% endif %}{{ clock_label }}</span>{% endif %}
         </div>
         {% if days|length > 1 %}
         <div class="mx-days" role="tablist" aria-label="Days">
@@ -150,7 +151,6 @@
           {% if m.website %}<li>{{ icon('globe') }}<a href="{{ m.website|safe_url }}" target="_blank" rel="noopener">{{ m.website|replace('https://', '')|replace('http://', '')|trim('/') }}</a></li>{% endif %}
           {% if m.language %}<li>{{ icon('message-circle') }}<a href="{{ url_for('marathons.browse', language=m.language, when='past' if c.over else none) }}">{{ m.language }}</a></li>{% endif %}
         </ul></section>
-      {% if m.format != 'in_person' %}{{ zone_picker(mx_zone, mx_zone_label) }}{% endif %}
     </aside>
   </div>
 

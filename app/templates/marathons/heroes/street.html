@@ -1,7 +1,7 @@
 {#- Lights On: a street at dusk. Each building is a marathon of the next 24
     hours and has 24 windows, one for each hour; those with a meeting are lit.
     The rest of the street is empty houses. -#}
-{% from "marathons/heroes/_parts.html" import motion, title, lead, search, type_links, buttons with context %}
+{% from "marathons/heroes/_parts.html" import motion, title, lead, search, type_links, buttons, zone with context %}
 {#- Left, width, height, windows across, roof. The busiest marathons get the
     tallest ones, which `order` lists. -#}
 {%- set plots = [(-14, 178, 176, 6, 'flat'), (164, 138, 222, 6, 'gable'), (302, 196, 190, 6, 'steps'), (498, 126, 236, 4, 'flat'), (624, 172, 222, 6, 'tank'), (796, 206, 262, 6, 'steeple'), (1002, 134, 456, 3, 'flat'), (1136, 178, 384, 4, 'gable'), (1314, 142, 540, 3, 'tank'), (1456, 176, 430, 4, 'steps')] -%}
@@ -34,6 +34,6 @@
     </g>{% endfor %}
     <path d="M-80 884h1760v20H-80z" class="mx-pavement"/>
   </svg>
-  <div class="mx-wrap"><div class="mx-hero-in">{{ title() }}{{ lead() }}{{ search() }}{{ type_links() }}{{ buttons() }}
-    <p class="mx-street-says">{% if ahead %}<b>{{ ahead }}</b> meeting{{ '' if ahead == 1 else 's' }} in the next 24 hours{% else %}No meetings in the next 24 hours{% endif %}</p></div></div>
+  <div class="mx-wrap"><div class="mx-hero-in">{{ title() }}{{ lead() }}{{ search() }}{{ type_links() }}{{ buttons("") }}
+    <div class="mx-street-line"><p class="mx-street-says">{% if ahead %}<b>{{ ahead }}</b> meeting{{ '' if ahead == 1 else 's' }} in the next 24 hours{% else %}No meetings in the next 24 hours{% endif %}</p>{{ zone("mx-btn--quiet") }}</div></div></div>
 </section>

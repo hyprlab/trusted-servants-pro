@@ -55,8 +55,9 @@ html[data-theme="dark"] {
 .mx-hero--dial em { font-style: normal; opacity: 1; color: var(--mx-accent); }
 .mx-dial-box .mx-lead { margin: 14px auto 0; font-size: clamp(.95rem, 1.7svh, 1.1rem); }
 .mx-dial-foot { position: relative; z-index: 2; width: min(640px, 100% - 32px); }
+.mx-dial-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; }
 .mx-dial-says { opacity: .82; }
-.mx-dial-foot .mx-search { margin-top: 12px; background: color-mix(in oklab, currentcolor 9%, var(--mx-top)); color: inherit; }
+.mx-dial-foot .mx-search { margin-top: 16px; background: color-mix(in oklab, currentcolor 9%, var(--mx-top)); color: inherit; }
 .mx-dial-foot .mx-search :is(input, .icon), .mx-dial-foot .mx-search input::placeholder { color: inherit; }
 .mx-dial-foot .mx-search .icon, .mx-dial-foot .mx-search input::placeholder { opacity: .7; }
 .mx-dial-foot :is(.mx-hero-types, .mx-hero-links) { justify-content: center; }

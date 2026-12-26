@@ -1,5 +1,5 @@
 {% extends "marathons/base.html" %}
-{% from "marathons/_macros.html" import marathon_card, marathon_row, meeting_row, empty, zone_picker, page_top, grow, meant_as with context %}
+{% from "marathons/_macros.html" import marathon_card, marathon_row, meeting_row, empty, zone_button, page_top, grow, meant_as with context %}
 {% block title %}Marathons · {{ mx.name }}{% endblock %}
 {% block content %}
 {{ page_top('Find a marathon', 'Search every listing, or narrow it down by fellowship, date and place.') }}
@@ -7,7 +7,7 @@
   {% include "marathons/_filters.html" %}
   <div class="mx-bar">
     <p class="mx-count" role="status" data-mx-renew="count"><b>{{ total }}</b> {{ 'meeting' if f.hour else 'marathon' }}{{ '' if total == 1 else 's' }}{% if f.hour %} at {{ f.hour_label }}{% endif %}{{ meant_as(search_meant()) }}</p>
-    {{ zone_picker(mx_zone, mx_zone_label) }}
+    {{ zone_button() }}
     {% if not f.hour %}<div class="mx-seg" role="group" aria-label="Layout">
       {% set q = f.params|urlencode %}
       <a href="?{{ q }}"{% if layout == 'cards' %} aria-current="true"{% endif %}>{{ icon('layout-grid') }}<span class="mx-hide-xs">Cards</span></a>

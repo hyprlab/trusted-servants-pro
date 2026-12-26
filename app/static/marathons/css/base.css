@@ -136,10 +136,36 @@ a.mx-tag:hover, a:hover > .mx-badge { filter: brightness(.9); }
 .mx-note--warn { background: color-mix(in srgb, var(--mx-accent) 26%, var(--mx-surface)); }
 .mx-toast { position: fixed; left: 50%; bottom: 26px; z-index: 90; padding: 12px 22px; border-radius: var(--mx-r-btn); background: var(--mx-ink); color: var(--mx-bg); font-weight: 600; opacity: 0; pointer-events: none; transform: translate(-50%, 16px); transition: opacity .2s, transform .35s var(--mx-ease); }
 .mx-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
-.mx-zone { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 7px 0; font-size: .95rem; font-weight: 600; cursor: pointer; }
-.mx-zone span { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentcolor 35%, transparent); text-underline-offset: 4px; }
-.mx-zone select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-.mx-zone:focus-within { outline: 3px solid var(--mx-accent); outline-offset: 3px; border-radius: 8px; }
+.mx-zone { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 7px 0; font-size: .95rem; font-weight: 600; }
+.mx-zone button { padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentcolor 35%, transparent); text-underline-offset: 4px; cursor: pointer; transition: text-decoration-color var(--mx-hover); }
+.mx-zone button:is(:hover, [aria-expanded="true"]) { text-decoration-color: currentcolor; }
+/* The same as a button, beside results and in the hero. */
+.mx-zone-btn .icon:last-child { width: .95em; height: .95em; margin-right: -4px; opacity: .6; transition: rotate .35s var(--mx-ease); }
+.mx-zone-btn[aria-expanded="true"] .icon:last-child { rotate: 180deg; }
+html:not(.mx-has-js) :is(.mx-zone button, .mx-zone-btn) { display: none; }
+
+/* ———— Popovers: a card with a triangle that points at what it is about ———— */
+.mx-pop { --paper: var(--mx-surface); position: absolute; border-radius: var(--mx-r-s); background: var(--paper); color: var(--mx-ink); filter: drop-shadow(0 1px 3px rgb(0 0 0 / 16%)) drop-shadow(0 12px 20px rgb(0 0 0 / 20%)); line-height: 1.4; }
+html[data-theme="dark"] .mx-pop { --paper: color-mix(in oklab, var(--mx-ink) 13%, var(--mx-surface)); }
+.mx-pop::after { content: ""; position: absolute; left: var(--tip, 50%); bottom: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 2px; background: var(--paper); rotate: 45deg; }
+.mx-pop.is-below::after { top: -6px; bottom: auto; }
+.mx-zones { inset: auto; width: min(340px, 100vw - 24px); margin: 0; padding: 8px; border: 0; overflow: visible; font-size: .97rem; opacity: 0; translate: 0 6px; transition: opacity .14s, translate .28s var(--mx-ease), display .14s allow-discrete, overlay .14s allow-discrete; }
+.mx-zones.is-below { translate: 0 -6px; }
+.mx-zones:popover-open { opacity: 1; translate: 0 0; }
+@starting-style { .mx-zones:popover-open { opacity: 0; translate: 0 6px; } .mx-zones.is-below:popover-open { translate: 0 -6px; } }
+.mx-zones:focus { outline: 0; }
+.mx-zones input { width: 100%; min-height: 42px; padding: 6px 13px; border: 0; border-radius: calc(var(--mx-r-s) * .7); background: color-mix(in srgb, var(--mx-ink) 7%, transparent); color: inherit; font: inherit; }
+.mx-zones input:focus { outline: 0; }
+.mx-zones input::placeholder { color: var(--mx-soft); opacity: 1; }
+.mx-zones-list { position: relative; max-height: min(296px, 44vh); margin-top: 6px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.mx-zones-list [role="option"] { display: flex; align-items: baseline; gap: 8px; padding: 8px 13px; border-radius: calc(var(--mx-r-s) * .7); cursor: pointer; transition: background-color var(--mx-hover); }
+.mx-zones-list [hidden] { display: none; }
+.mx-zones-list [role="option"]:is(:hover, .is-active) { background: color-mix(in srgb, var(--mx-ink) 7%, transparent); }
+.mx-zones-list b { font-weight: 550; }
+.mx-zones-list [aria-selected="true"] b { font-weight: 750; }
+.mx-zones-list small { min-width: 0; overflow: hidden; color: var(--mx-soft); font-size: .88rem; text-overflow: ellipsis; white-space: nowrap; }
+.mx-zones-list time { margin-left: auto; color: var(--mx-soft); font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mx-zones-none { margin: 0; padding: 10px 13px; color: var(--mx-soft); }
 
 @media (max-width: 640px) {
   :root { --mx-gutter: 16px; }

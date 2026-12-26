@@ -49,7 +49,8 @@ html[data-theme="dark"] .mx-hero--street em { color: var(--glow); }
 .mx-pavement { fill: color-mix(in oklab, var(--house) 80%, #000); }
 .mx-sun { position: absolute; left: 0; top: clamp(92px, 13svh, 150px); z-index: 0; display: grid; place-items: center; width: clamp(104px, 13vw, 210px); aspect-ratio: 1; margin-left: calc(clamp(104px, 13vw, 210px) / -2); border-radius: 50%; background: color-mix(in oklab, var(--glow) 55%, #fffaf0); color: #7d2b45; box-shadow: 0 0 0 26px color-mix(in srgb, var(--glow) 26%, transparent), 0 0 0 60px color-mix(in srgb, var(--glow) 15%, transparent); transform: translateX(76vw); }
 .mx-sun b { font: 400 clamp(1.3rem, 2.3vw, 2.3rem)/1 var(--mx-head-font); letter-spacing: -.03em; white-space: nowrap; }
-.mx-street-says { margin-top: 20px !important; font-size: 1.06rem; font-weight: 550; }
+.mx-street-line { display: grid; justify-items: start; gap: 14px; margin-top: 20px; }
+.mx-street-says { font-size: 1.06rem; font-weight: 550; }
 
 /* ———— The tops of pages: a line of roofs ———— */
 .mx-top, .mx-event-top { overflow: hidden; margin-bottom: 26px; padding-bottom: 132px; background-color: var(--mx-top); background-image: linear-gradient(transparent, color-mix(in oklab, var(--mx-top) 40%, #ffe9cf)); color: var(--mx-top-ink); }

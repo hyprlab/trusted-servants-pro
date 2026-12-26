@@ -124,11 +124,17 @@
 <div class="mx-empty">{{ icon('calendar-clock') }}<h3>{{ title }}</h3>{% if text %}<p>{{ text }}</p>{% endif %}{% if url %}<a class="mx-btn mx-btn--brand" href="{{ url }}">{{ label }}</a>{% endif %}</div>
 {%- endmacro %}
 
-{#- "Times shown in Eastern": a real select, so phones open their own list.
-    site.js fills in the zones and keeps the choice in a cookie. -#}
+{#- The time zone: a line with Change after it, and a button of its own
+    beside results and in the hero (`look`: the button's classes). zones.js
+    opens the list, from the common zones here and every other the browser
+    knows. -#}
+{%- macro _zone_list(current) %} type="button" data-mx-zone="{{ current }}" data-common="{{ mx_zones|tojson|forceescape }}" aria-haspopup="dialog" aria-expanded="false"{% endmacro -%}
 {%- macro zone_picker(current, label) -%}
-<label class="mx-zone">{{ icon('globe') }}<span>Times in {{ label }}</span>
-  <select data-mx-zone aria-label="Time zone"><option value="{{ current }}" selected>{{ label }}</option></select></label>
+<div class="mx-zone">{{ icon('globe') }}<span>Times in {{ label }}</span>
+  <button{{ _zone_list(current) }} aria-label="Change the time zone">Change</button></div>
+{%- endmacro %}
+{%- macro zone_button(look='mx-btn--quiet') -%}
+<button class="mx-btn mx-zone-btn {{ look }}"{{ _zone_list(mx_zone) }} title="Change the time zone">{{ icon('globe') }}<span>Times in {{ mx_zone_label }}</span>{{ icon('chevron-down') }}</button>
 {%- endmacro %}
 
 {#- The end of a long list with more to come (paging.py): `more` is None at

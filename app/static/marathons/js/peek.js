@@ -33,7 +33,7 @@ function place(card, link, strip) {
 }
 
 function peekOn(strip, box) {
-  const card = part("div", "mx-peek");
+  const card = part("div", "mx-pop mx-peek");
   strip.append(card);
   const hide = () => card.classList.remove("is-on");
   // The browser's own tooltip is for where there are no scripts.

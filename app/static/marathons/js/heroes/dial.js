@@ -32,6 +32,7 @@ function hours(svg, says) {
     const hour = links.indexOf(e?.target.closest("a"));
     if (!says) return;
     if (hour < 0) { says.innerHTML = whole; return; }
+    says.style.minWidth ||= `${says.offsetWidth}px`; // what stands beside it stays
     const n = Number(marks[hour].el.dataset.n);
     const count = Object.assign(document.createElement("b"), { textContent: n || "No" });
     says.replaceChildren(count, ` meeting${n === 1 ? "" : "s"} at ${hourName(hour)}`);

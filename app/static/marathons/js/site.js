@@ -1,4 +1,4 @@
-/* The Marathon website's pages: the header, copying, time zones, filters that
+/* The Marathon website's pages: the header, copying, filters that
    change the results in place, the calendar's guide and the schedule. Every
    page also works without it. */
 import { $, all, say } from "./dom.js";
@@ -7,6 +7,7 @@ import { startHeader } from "./menu.js";
 import { morph } from "./morph.js";
 import { startNow } from "./now.js";
 import { startSegments } from "./segments.js";
+import { startZones } from "./zones.js";
 
 // ———— Copying and the message that says so ————
 // Clipboard access needs https; an install on plain http copies the old way.
@@ -51,23 +52,7 @@ function offerShare(root) {
 offerShare(document);
 startSegments(document);
 startHeader();
-
-// ———— Time zone ————
-function fillZones(select) {
-  if (select.options.length > 1 || !Intl.supportedValuesOf) return;
-  const current = select.value;
-  Intl.supportedValuesOf("timeZone").forEach(z => {
-    if (z !== current) select.append(new Option(z.replaceAll("_", " "), z));
-  });
-}
-for (const type of ["pointerdown", "focusin"]) {
-  document.addEventListener(type, e => { if (e.target.matches?.("[data-mx-zone]")) fillZones(e.target); });
-}
-document.addEventListener("change", e => {
-  if (!e.target.matches("[data-mx-zone]")) return;
-  window.mxSetZone(e.target.value, true);
-  location.reload();
-});
+startZones();
 
 // ———— Filters: the results change without leaving the page ————
 let asked = 0;

@@ -1,10 +1,10 @@
 {#- Night Shift: the words inside a dial of the next 24 hours, a mark for
     each hour as long as it is busy. -#}
-{% from "marathons/heroes/_parts.html" import motion, title, lead, search, type_links, buttons with context %}
+{% from "marathons/heroes/_parts.html" import motion, title, lead, search, type_links, buttons, zone with context %}
 {% from "marathons/_dial.html" import day_dial %}
 <section class="mx-hero mx-hero--dial"{{ look }}{{ motion() }}>
   <div class="mx-dial-box">{{ day_dial(hours, hour_now) }}
     <div class="mx-hero-in">{{ title() }}{{ lead() }}</div></div>
-  <div class="mx-dial-foot"><p class="mx-dial-says">{% if ahead %}<b>{{ ahead }}</b> meeting{{ '' if ahead == 1 else 's' }} in the next 24 hours{% else %}No meetings in the next 24 hours{% endif %}</p>
-    {{ search() }}{{ type_links() }}{{ buttons() }}</div>
+  <div class="mx-dial-foot"><div class="mx-dial-line"><p class="mx-dial-says">{% if ahead %}<b>{{ ahead }}</b> meeting{{ '' if ahead == 1 else 's' }} in the next 24 hours{% else %}No meetings in the next 24 hours{% endif %}</p>{{ zone("mx-btn--glass") }}</div>
+    {{ search() }}{{ type_links() }}{{ buttons("") }}</div>
 </section>

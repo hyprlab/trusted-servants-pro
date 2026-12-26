@@ -33,7 +33,8 @@ html[data-theme="dark"] main :not(.mx-cta) > .mx-btn--accent { --mx-btn-hover: b
 .mx-hero--stretch .mx-hero-title { max-width: none; font-size: clamp(3.4rem, min(14.4vw, 26svh), 20rem); line-height: .82; letter-spacing: -.045em; text-wrap: balance; }
 .mx-hero--stretch em { padding: 0; font-style: normal; opacity: 1; color: var(--mx-accent); }
 .is-stretching .mx-hero-title { position: relative; flex: 1; min-height: 340px; }
-.mx-type-box { position: absolute; inset: 0; display: block; }
+/* The letters' boxes reach over the search and the buttons below. */
+.mx-type-box { position: absolute; inset: 0; display: block; pointer-events: none; }
 .mx-letter { position: absolute; left: 0; top: 0; transform-origin: 0 0; font-size: 200px; line-height: 1; font-weight: 900; font-stretch: normal; letter-spacing: 0; white-space: pre; user-select: none; will-change: transform; }
 .mx-letter.is-last { color: var(--mx-accent); }
 .mx-stretch-foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 20px clamp(24px, 6vw, 120px); }

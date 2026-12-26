@@ -128,12 +128,9 @@ html:not([data-theme="dark"]) .mx-ring-done { stroke: var(--done, oklch(from var
 .mx-strip a:hover { transform: scaleY(1.2); background: var(--c); }
 .mx-strip a.is-now { background: var(--mx-live); }
 /* What a meeting on the timeline is, at once under the mouse. */
-.mx-peek { --paper: var(--mx-surface); position: absolute; left: 0; bottom: calc(100% + 12px); z-index: 6; display: grid; gap: 3px; width: max-content; max-width: min(300px, 100%); padding: 12px 16px 13px; border-radius: var(--mx-r-s); background: var(--paper); color: var(--mx-ink); filter: drop-shadow(0 1px 3px rgb(0 0 0 / 16%)) drop-shadow(0 12px 20px rgb(0 0 0 / 20%)); font-size: .92rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden; translate: var(--x, 0) 0; transition: opacity .12s, visibility .12s; }
-html[data-theme="dark"] .mx-peek { --paper: color-mix(in oklab, var(--mx-ink) 13%, var(--mx-surface)); }
+.mx-peek { left: 0; bottom: calc(100% + 12px); z-index: 6; display: grid; gap: 3px; width: max-content; max-width: min(300px, 100%); padding: 12px 16px 13px; font-size: .92rem; pointer-events: none; opacity: 0; visibility: hidden; translate: var(--x, 0) 0; transition: opacity .12s, visibility .12s; }
 .mx-peek.is-below { top: 40px; bottom: auto; }
 .mx-peek.is-on { opacity: 1; visibility: visible; transition: opacity .12s, translate .25s var(--mx-ease); }
-.mx-peek::after { content: ""; position: absolute; left: var(--tip, 50%); bottom: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 2px; background: var(--paper); rotate: 45deg; }
-.mx-peek.is-below::after { top: -6px; bottom: auto; }
 .mx-peek > b { font-size: 1.04rem; font-weight: 650; line-height: 1.3; }
 .mx-peek p { color: var(--mx-soft); overflow-wrap: anywhere; }
 .mx-peek .mx-peek-time { display: flex; align-items: center; gap: 16px; font-variant-numeric: tabular-nums; }
@@ -201,7 +198,6 @@ html[data-theme="dark"] .mx-mt.is-now:hover { background: color-mix(in oklab, va
 @media (max-width: 980px) {
   .mx-event-cols { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .mx-event-side { position: static; order: -1; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
-  .mx-event-side > .mx-zone { display: none; }
 }
 @media (max-width: 760px) {
   .mx-event-head, .mx-event-head.has-art { grid-template-columns: minmax(0, 1fr); }

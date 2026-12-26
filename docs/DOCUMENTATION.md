@@ -129,6 +129,10 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 - A web address can be typed without `https://`, which is added. One that can't be right is refused.
 - Artwork can be JPG, PNG, WebP or GIF, up to 20 MB. It is saved again as WebP, which removes hidden data such as where a photo was taken.
 
+**Time zones**
+
+- Visitors see online marathons in their own time zone, taken from their device. The **Times in** button in the homepage hero, above the results and the calendar, and in a marathon's schedule opens a searchable list to pick another one, and so does **Change** in the footer. The choice is kept on their device. The hero element's **Hide the time zone button** switch removes the one in the hero.
+
 **Searching by place**
 
 - The search finds a marathon or a group by its city, county, state or province, postal code and country, in full or short ("MD"), in several languages ("Bayern", "東京"), and by areas such as "New England" or "Scandinavia".
