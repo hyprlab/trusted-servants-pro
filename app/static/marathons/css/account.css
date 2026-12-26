@@ -145,7 +145,7 @@ html[data-theme="dark"] .ac-delete { color: #2b0610; }
 .ac-day + .ac-day { margin-top: 26px; }
 .ac-day > h3 { position: sticky; top: var(--mx-head-min); z-index: 4; display: flex; align-items: baseline; gap: 10px; padding: 10px 0; background: var(--mx-surface); font-size: 1.16rem; }
 .ac-day > h3 small { color: var(--mx-soft); font: 600 .9rem/1 var(--mx-body-font); }
-.ac-row { --cols: 130px 84px minmax(0, 1.5fr) minmax(0, 1fr) 140px 92px; display: grid; grid-template-columns: var(--cols); gap: 6px; margin-inline: -8px; padding: 4px 8px; border-radius: var(--mx-r-s); transition: background var(--mx-hover); }
+.ac-row { --cols: 148px 84px minmax(0, 1.5fr) minmax(0, 1fr) 140px 92px; display: grid; grid-template-columns: var(--cols); gap: 6px; margin-inline: -8px; padding: 4px 8px; border-radius: var(--mx-r-s); transition: background var(--mx-hover); }
 .ac-row:is(:hover, :focus-within) { background: color-mix(in srgb, var(--mx-ink) 5%, transparent); }
 .ac-row label > span { display: block; margin-bottom: 3px; color: var(--mx-soft); font-size: .86rem; font-weight: 600; }
 .ac-day .ac-row > label > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

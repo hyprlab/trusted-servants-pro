@@ -119,7 +119,7 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 - **New marathon** on the Overview and Marathons screens adds one for any group. Choose a group that has an account, or choose **A group not listed here** and type its name.
 - A group added this way has no email address and can't sign in. To hand its marathons over, open it under **Accounts**, add its email address with **Edit account**, then send it a password or a link to choose one.
 - Click a marathon's name in the list to edit it: details, where it is held, schedule, artwork and publishing. **Posted by** on the Details tab moves it to another group.
-- The Schedule tab has the start, the end, the time zone and the length of a time slot, and lists every slot in between. Type in a slot to make it a meeting. Slots left open aren't saved, and visitors don't see them. A new start day moves every meeting with it. **Paste a list** reads a schedule from an email or a spreadsheet.
+- The Schedule tab has the start, the end, the time zone and the length of a time slot, and lists every slot in between. When a slot is shorter than an hour, **Meetings start** sets whether each one starts as the last one ends, or by the clock with a break after it: 50-minute meetings can start every hour, with a 10-minute break. Type in a slot to make it a meeting. Slots left open aren't saved, and visitors don't see them. A new start day moves every meeting with it. **Paste a list** reads a schedule from an email or a spreadsheet.
 
 **Addresses**
 

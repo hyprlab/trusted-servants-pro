@@ -111,6 +111,7 @@ def _values(marathon):
         "program_id",
         "timezone",
         "slot_minutes",
+        "slot_every",
         "accent_color",
         "slug",
     ]

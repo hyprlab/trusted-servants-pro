@@ -117,6 +117,9 @@ class Marathon(Placed, db.Model):
     ends_at = db.Column(db.DateTime, nullable=False, index=True)
     # How long the open time slots of the schedule editor are.
     slot_minutes = db.Column(db.Integer, nullable=False, default=60)
+    # From one slot's start to the next one's, which leaves a break between
+    # them; 0 when each starts as the last one ends.
+    slot_every = db.Column(db.Integer, nullable=False, default=0)
     language = db.Column(db.String(60))
     artwork_filename = db.Column(db.String(500))
     artwork_alt = db.Column(db.String(300))

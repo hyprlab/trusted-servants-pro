@@ -2,7 +2,7 @@
    day, and between them the time slots still open. Typing in a slot makes it
    a meeting; the ones left empty aren't sent. Nothing is stored until Save. */
 import { $, all, say } from "./dom.js";
-import { asTyped, clockOf, holds, minuteOf, show, slots, span, told, watch } from "./span.js";
+import { asTyped, clockOf, holds, minuteOf, nextStart, show, slots, span, told, watch } from "./span.js";
 
 const box = $("[data-schedule]");
 let dirty = false;
@@ -164,7 +164,7 @@ box.addEventListener("change", e => {
 });
 
 box.addEventListener("click", e => {
-  if (e.target.closest("[data-add]")) add({ ...clockOf(span.to), minutes: span.slot });
+  if (e.target.closest("[data-add]")) add({ ...clockOf(nextStart(span.to)), minutes: span.slot });
   const more = e.target.closest("[data-more]");
   if (more) {
     const el = more.closest(".ac-row"), open = $(".ac-row-more", el).hidden;
@@ -182,7 +182,7 @@ box.addEventListener("click", e => {
     say("Removed. Undo brings it back.");
   }
   const twin = e.target.closest("[data-double]");
-  if (twin) { const row = find(twin); add({ ...row, ...clockOf(lastOf(row)), id: undefined, slot: false, open: true }); }
+  if (twin) { const row = find(twin); add({ ...row, ...clockOf(nextStart(lastOf(row))), id: undefined, slot: false, open: true }); }
   if (e.target.closest("[data-undo]")) {
     const past = JSON.parse(history.pop());
     rows = past.rows;
@@ -234,11 +234,12 @@ function showSkipped(lines) {
 }
 pasting($("[data-read-form]", box));
 
-// Another start, end or slot length. A new day moves every meeting; a new
+// Another start, end, slot length or break. A new day moves every meeting; a new
 // time adds or takes open slots, and stops at a meeting.
-function retime({ from, to, slot, days }) {
+function retime({ from, to, slot, every, days }) {
   remember();
-  Object.assign(span, { from, to, slot });
+  Object.assign(span, { from, to, slot, every });
+  $("#pm").value = Math.min(slot, 600);
   if (days) rows.filter(r => r.date).forEach(r => { r.date = clockOf(minuteOf(r.date, "00:00") + days * 1440).date; });
   changed();
   draw();

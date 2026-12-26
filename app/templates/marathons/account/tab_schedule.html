@@ -5,7 +5,9 @@
      data-csrf="{{ csrf_token() }}"{% if marathon.status == 'draft' %} data-next="{{ desk.url('edit_marathon', marathon_id=marathon.id, tab='artwork') }}"{% endif %}>
   <script type="application/json" data-rows>{{ rows|tojson }}</script>
   <div class="ac-panel"><h2>When</h2><div class="ac-grid ac-when" data-span>{{ moment('start', 'First meeting starts', 'A new day moves every meeting with it.') }}{{ moment('end', 'Last meeting ends') }}
-    {{ text('slot_minutes', 'Slot length', 'In minutes, for the open slots.', 'number', attrs='min="10" max="1440" step="5" inputmode="numeric"') }}{{ zone_field(help='Visitors see the times in their own.') }}</div></div>
+    {{ text('slot_minutes', 'Slot length', 'In minutes, for the open slots.', 'number', attrs='min="10" max="1440" step="5" inputmode="numeric"') }}
+    <div class="ac-field mx-select" data-every hidden><label for="f-slot_every">Meetings start</label><select id="f-slot_every" name="slot_every" aria-describedby="h-slot_every"><option value="{{ marathon.slot_every }}"></option></select><p class="ac-help" id="h-slot_every">Counted from the first meeting.</p></div>
+    {{ zone_field(help='Visitors see the times in their own.') }}</div></div>
   <div class="ac-panel"><div class="ac-sched-head"><div><h2 data-count>Schedule</h2><p>Fill in the slots you have a meeting for. Visitors don't see the open ones.</p></div>
     <div class="ac-tools"><button type="button" class="{{ desk.look.quiet }}" data-open="paste">{{ icon('clipboard') }}Paste a list</button><button type="button" class="{{ desk.look.quiet }}" data-add>{{ icon('plus') }}Add a meeting</button></div></div>
   <div data-days></div></div>
@@ -25,7 +27,7 @@
   <datalist id="kinds">{% for k in kinds %}<option value="{{ k }}">{% endfor %}</datalist>
   <dialog id="paste" class="ac-dialog ac-dialog--wide"><form data-read-form><h2>Paste a list</h2><p>One meeting on a line, starting with its time. Put the day on a line of its own. A spreadsheet works too, with a first row such as Date, Start, End, Title, Speaker.</p>
     <div class="ac-field"><label for="pt" class="mx-sr">Your schedule</label><textarea id="pt" name="text" rows="11" placeholder="Thursday, December 24&#10;6:00 PM Opening meeting - Maria S.&#10;7:00 PM Gratitude&#10;8:00 PM - 9:30 PM Speaker meeting - John D." required></textarea></div>
-    <div class="ac-field"><label for="pm">Minutes for a meeting with no end time</label><input id="pm" type="number" name="minutes" value="60" min="5" max="600" step="5"></div>
+    <div class="ac-field"><label for="pm">Minutes for a meeting with no end time</label><input id="pm" type="number" name="minutes" value="{{ [marathon.slot_minutes, 600]|min }}" min="5" max="600"></div>
     <p class="ac-problem" data-problem hidden></p>
     <label class="ac-check" data-replace><input type="checkbox" name="replace" value="1"> Replace the meetings already here</label>
     <div class="ac-actions"><button type="button" class="{{ desk.look.quiet }}" data-close>Cancel</button><button class="{{ desk.look.main }}">Add to the schedule</button></div></form></dialog>

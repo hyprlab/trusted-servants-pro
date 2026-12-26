@@ -34,6 +34,7 @@ LINKS = ("zoom_url", "map_url", "website")
 COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 MAX_DAYS = 45
 SLOT_MIN = 10
+SLOT_EVERY = ("15", "30", "60")  # as RHYTHMS in static/marathons/js/span.js
 SLUG_KIND = "marathon"
 
 
@@ -158,6 +159,9 @@ def set_times(marathon, form):
     if not minutes.isdigit() or not SLOT_MIN <= int(minutes) <= schedule_edit.MAX_MINUTES:
         raise Problems({"slot_minutes": f"Enter {SLOT_MIN} minutes or more."})
     marathon.slot_minutes = int(minutes)
+    every = str(form.get("slot_every", ""))
+    fits = every in SLOT_EVERY and int(every) > marathon.slot_minutes
+    marathon.slot_every = int(every) if fits else 0
 
 
 def update(marathon, form, more=None):
@@ -211,6 +215,7 @@ _COPIED = [c for c in TEXT if c != "status_note"] + [
     "format",
     "timezone",
     "slot_minutes",
+    "slot_every",
     "accent_color",
     *places.KEPT,
 ]

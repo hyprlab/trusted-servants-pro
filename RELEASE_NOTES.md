@@ -22,6 +22,7 @@ New features:
 - password reset, unlock, editing and bulk delete of fellowship accounts by an admin, as for TS Pro users
 - two-factor sign-in for fellowship accounts, turned on by the group or required by an admin
 - a marathon schedule with every time slot laid out from the start to the end, ready to fill in
+- breaks between marathon meetings, such as 50-minute meetings that start every hour
 - artwork and group logo uploads for marathons
 - adding and editing any marathon in TS Pro admin, for groups with or without an account
 - ten themes for the Marathon website, each with a moving hero that follows the mouse

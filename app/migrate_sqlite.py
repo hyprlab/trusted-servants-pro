@@ -477,6 +477,7 @@ def _marathon_columns(add):
     add("marathon_account", "mfa_secret_enc", "BLOB")
     add("marathon_account", "mfa_recovery_codes_json", "TEXT")
     add("marathon", "slot_minutes", "INTEGER NOT NULL DEFAULT 60")
+    add("marathon", "slot_every", "INTEGER NOT NULL DEFAULT 0")
 
 
 def _site_setting_backfills(conn, newly_added):
