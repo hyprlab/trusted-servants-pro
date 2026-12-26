@@ -9,16 +9,23 @@
 <title>{% block title %}{{ mx.name }}{% endblock %}</title>
 {%- set _desc = page_og_description|default(None, true) or mx.tagline %}
 {%- set _share = page_og_image_url|default(None, true) or (mx_base_url ~ mx_art(mx.share_image) if mx.share_image else None) %}
+{%- set _home = request.path == '/' and not (page is defined and page and page.og_title) %}
+{%- set _title = (None if _home else page_og_title|default(None, true)) or mx.og_title or mx.name %}
 <meta name="description" content="{{ _desc }}">
-<meta property="og:type" content="website">
+{% if mx.og_enabled %}<meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ mx.name }}">
-<meta property="og:title" content="{{ page_og_title|default(None, true) or mx.name }}">
+<meta property="og:title" content="{{ _title }}">
 <meta property="og:description" content="{{ _desc }}">
 <meta property="og:url" content="{{ mx_base_url }}{{ request.path }}">
 {% if _share %}<meta property="og:image" content="{{ _share }}">{% endif %}
-<meta name="twitter:card" content="{{ 'summary_large_image' if _share else 'summary' }}">
+<meta name="twitter:card" content="{{ 'summary_large_image' if _share else 'summary' }}">{% endif %}
 <meta name="theme-color" content="{{ mx.brand }}">
-<link rel="icon" href="data:image/svg+xml,{{ ('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"9\" fill=\"' ~ mx.brand ~ '\"/><circle cx=\"16\" cy=\"16\" r=\"9\" fill=\"none\" stroke=\"' ~ mx_ink ~ '\" stroke-opacity=\".45\" stroke-width=\"3.4\" stroke-dasharray=\"1.5 .856\"/><path d=\"M16 7a9 9 0 0 1 7.8 13.5\" fill=\"none\" stroke=\"' ~ mx.accent ~ '\" stroke-width=\"3.4\" stroke-linecap=\"round\"/></svg>')|urlencode }}">
+{% if mx.tab_icon %}<link rel="icon" href="{{ mx_art(mx.tab_icon) }}">
+{% else %}<link rel="icon" href="{{ url_for('static', filename='marathons/img/favicon.ico', v=app_build_id) }}" sizes="48x48">
+{% for side in (32, 16) %}<link rel="icon" type="image/png" sizes="{{ side }}x{{ side }}" href="{{ url_for('static', filename='marathons/img/favicon-%d.png'|format(side), v=app_build_id) }}">
+{% endfor %}{% endif %}
+<link rel="apple-touch-icon" sizes="180x180" href="{{ mx_art(mx.home_icon) or url_for('static', filename='marathons/img/apple-touch-icon.png', v=app_build_id) }}">
+<meta name="apple-mobile-web-app-title" content="{{ mx.home_name or mx.name }}">
 {% if site_css|default(false) %}{% include "frontend/_styles.html" %}{% endif %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/00-fonts.css', v=app_build_id) }}">
 {% for f in custom_fonts() if f.key in (mx.heading_font, mx.body_font) %}

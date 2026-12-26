@@ -65,7 +65,12 @@
             <span>Open Graph / Link Previews {% call chip('Open Graph / Link Previews') %}Controls the title, description, and image other sites show when someone pastes a link to TS Pro admin (<code>/tspro</code>) into Slack, iMessage, Facebook, Twitter/X, or similar. Image is served publicly so crawlers can fetch it. The public website's link previews are set separately, in the website.{% endcall %}</span>
           </div>
           <p class="muted small data-card-lead">
-            For links to TS Pro admin only. The public website has its own link previews{% if site and site.frontend_module_enabled %}, under <a href="{{ url_for('main.frontend_branding') }}">Website &rarr; Branding</a>{% else %}, set in the Fellowship website module when it is turned on{% endif %}.
+            For links to TS Pro admin only. The public website has its own icons and link previews
+            {%- set _kind = site.site_kind if site and site.frontend_module_enabled else '' %}
+            {%- for kind, endpoint, screen in [('fellowship', 'main.frontend_branding', 'Branding'), ('marathon', 'main.marathon_design', 'Design &amp; branding'|safe)] -%}
+            <span data-for-website="{{ kind }}"{% if kind != _kind %} hidden{% endif %}>, under <a href="{{ url_for(endpoint) }}#sharing">Website &rarr; {{ screen }}</a></span>
+            {%- endfor -%}
+            <span data-for-website=""{% if _kind %} hidden{% endif %}>, set in the website's own admin once you turn one on under Modules</span>.
           </p>
           <form class="form appearance-og-form" method="post" action="{{ url_for('main.og_save') }}" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

@@ -5,14 +5,20 @@ who may sign up for an account (a dialog on the Accounts screen)."""
 from flask import flash, g, redirect, render_template, request, url_for
 
 from ..fonts import all_fonts
-from ..marathons import artwork, themes
+from ..marathons import artwork, icons, themes
 from ..marathons import settings as marathon_settings
 from ..marathons.context import art_url
 from ..marathons.times import is_zone, zone_choices
 from ..models import Page, db
 from .core import _get_site_setting, admin_required, bp
 
-TEXT = {"name": 120, "tagline": 300}
+TEXT = {"name": 120, "tagline": 300, "home_name": 100, "og_title": 200}
+STORES = {
+    "logo": lambda upload: artwork.store(upload, max_side=1000),
+    "tab_icon": icons.store_tab,
+    "home_icon": icons.store_home,
+    "share_image": lambda upload: artwork.store(upload, max_side=1600),
+}
 FOOTER_TEXT = {"footer_text": 400, "contact_email": 254}
 SIGNUP_TEXT = {"notify": 254, "signup_intro": 600}
 
@@ -21,40 +27,49 @@ SIGNUP_TEXT = {"notify": 254, "signup_intro": 600}
 @admin_required
 def marathon_design():
     s = _get_site_setting()
+    mx = marathon_settings.get(s)
     return render_template(
         "marathon_admin/design.html",
         site=s,
-        mx=marathon_settings.get(s),
+        mx=mx,
         fonts=all_fonts(),
         themes=themes.THEMES,
         mx_art=art_url,
     )
 
 
+def _preview_logo(now):
+    """A live preview gets no files and writes none. It is told whether a logo
+    was chosen or removed, and the page puts the chosen one in."""
+    said = request.form.get("preview_logo")
+    if said == "none":
+        return {"logo": ""}
+    return {"logo": now["logo"] or f"{artwork.PREFIX}preview"} if said == "new" else {}
+
+
 def _pictures(now):
-    """The logo and share picture from the form, and the files they replace.
-    A live preview writes no files, so it keeps the saved ones."""
-    changed, old = {}, []
-    if getattr(g, "staged_preview", False):
-        return changed, old
-    for name, side in (("logo", 1000), ("share_image", 1600)):
-        upload = request.files.get(name)
-        if upload and upload.filename:
-            changed[name] = artwork.store(upload, max_side=side)
-        elif request.form.get(f"remove_{name}") == "1":
-            changed[name] = ""
-        if name in changed and now[name]:
-            old.append(now[name])
-    return changed, old
+    """The pictures chosen and removed on the form."""
+    if g.get("staged_preview"):
+        return _preview_logo(now)
+    changed = {}
+    try:
+        for name, store in STORES.items():
+            upload = request.files.get(name)
+            if upload and upload.filename:
+                changed[name] = store(upload)
+            elif request.form.get(f"remove_{name}") == "1":
+                changed[name] = ""
+    except artwork.ArtworkError:
+        for stored in changed.values():
+            artwork.discard(stored)
+        raise
+    return changed
 
 
-@bp.route("/marathons/design/save", methods=["POST"])
-@admin_required
-def marathon_design_save():
-    s, form = _get_site_setting(), request.form
-    now = marathon_settings.get(s)
+def _design_values(form):
     values = {k: form.get(k, "").strip()[:size] for k, size in TEXT.items() if k in form}
     values["name"] = values.get("name") or marathon_settings.DEFAULTS["name"]
+    values["og_enabled"] = form.get("og_enabled") == "1"
     for key in ("brand", "accent"):
         if marathon_settings.HEX_RE.match(form.get(key, "")):
             values[key] = form[key].lower()
@@ -64,15 +79,24 @@ def marathon_design_save():
         values["mode"] = form["mode"]
     if form.get("logo_height", "").isdigit():
         values["logo_height"] = max(16, min(64, int(form["logo_height"])))
+    return values
+
+
+@bp.route("/marathons/design/save", methods=["POST"])
+@admin_required
+def marathon_design_save():
+    s = _get_site_setting()
+    now = marathon_settings.get(s)
     try:
-        pictures, old = _pictures(now)
+        pictures = _pictures(now)
     except artwork.ArtworkError as e:
         flash(str(e), "danger")
         return redirect(url_for("main.marathon_design"))
-    marathon_settings.save(s, {**values, **pictures})
+    marathon_settings.save(s, {**_design_values(request.form), **pictures})
     db.session.commit()
-    for stored in old:
-        artwork.discard(stored)
+    if not g.get("staged_preview"):
+        for name in pictures:
+            artwork.discard(now[name])
     flash("Design saved", "success")
     return redirect(url_for("main.marathon_design"))
 

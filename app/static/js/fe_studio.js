@@ -10,6 +10,7 @@
 // The open tab follows the URL hash (#menu) and is remembered per studio,
 // so the reload after a save returns to it. A tab button may carry
 // data-studio-path="/x": opening it points the page's live preview at /x.
+// A data-studio-pane="menu bar" elsewhere shows with those tabs.
 // While the save bar shows unsaved changes, leaving the page asks first.
 (function () {
   'use strict';
@@ -41,7 +42,7 @@
         }
       });
       panels.forEach(function (p) { p.hidden = p.getAttribute('data-studio-panel') !== name; });
-      root.querySelectorAll('[data-studio-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-studio-pane') !== name; });
+      root.querySelectorAll('[data-studio-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-studio-pane').split(' ').indexOf(name) < 0; });
       root.setAttribute('data-studio-open', name);
       store(key, name);
       if (fromUser && history.replaceState) history.replaceState(null, '', '#' + name);

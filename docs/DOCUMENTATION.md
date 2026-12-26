@@ -91,7 +91,7 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 **Setting it up**
 
 1. Turn on **Marathon website**. TS Pro adds a homepage, the Post a marathon and About pages, and a list of fellowship types. The site stays off the air, and only admins see it, until you turn it on from its Overview.
-2. Under **Design & branding**, pick a theme and set the name, logo, colors and fonts. A theme changes the layout as well as the colors, and keeps your changes when you switch away and back. The site's usual time zone is under **Menu & footer**.
+2. Under **Design & branding**, pick a theme and set the name, logo, colors and fonts. A theme changes the layout as well as the colors, and keeps your changes when you switch away and back. The **Icons** tab has the browser tab icon and the iPhone and iPad home screen icon, and **Sharing** has the description, title and image for search results and link previews. The site's usual time zone is under **Menu & footer**.
 3. Under **Fellowship types**, keep the types you want to offer, add your own and drag them into order. The public site shows a type once a published marathon has it.
 4. Set up email under **Settings → Domain / Email** so that fellowships get the link to choose a password when they sign up, and can reset it later.
 5. Turn the site on from **Overview**.

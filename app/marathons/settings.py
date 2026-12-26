@@ -14,6 +14,11 @@ DEFAULTS = {
     "tagline": "Around-the-clock recovery meetings, all in one place.",
     "logo": "",
     "logo_height": 34,
+    "tab_icon": "",
+    "home_icon": "",
+    "home_name": "",
+    "og_enabled": True,
+    "og_title": "",
     "share_image": "",
     "theme": themes.DEFAULT.key,
     "menu": [
@@ -32,6 +37,7 @@ DEFAULTS = {
     "notify": "",
     "timezone": "",
 }
+PICTURES = ("logo", "tab_icon", "home_icon", "share_image")
 MODES = ("system", "light", "dark")
 # Who gets an account, and the text over the sign-up form when it has none of
 # its own: anyone who confirms an email address, those an admin approves, or

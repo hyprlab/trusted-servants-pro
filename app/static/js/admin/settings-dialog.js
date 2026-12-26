@@ -220,6 +220,15 @@
       return !!other;
     }
 
+    // Text that names a screen of the website: the one for the website that
+    // is on, or the one for neither.
+    settingsModal.addEventListener("settings:saved", e => {
+      const mine = e.target.querySelector("[data-site-switch]");
+      if (!mine) return;
+      const kind = mine.checked ? e.target.elements.kind.value : "";
+      settingsModal.querySelectorAll("[data-for-website]").forEach(x => { x.hidden = x.dataset.forWebsite !== kind; });
+    });
+
     settingsModal.querySelectorAll("form").forEach(f => {
       if (f.closest(".settings-frame")) return;
       if (f.dataset.noAjax === "1") return;

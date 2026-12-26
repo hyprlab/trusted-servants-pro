@@ -32,6 +32,7 @@ New features:
 - the meetings that are on, with Join buttons and a live ring of the time left, on the homepage and on a marathon's page
 - marathon artwork that opens full screen, with zoom and pan
 - pages that use the full width of the window on the Marathon website
+- a favicon, home screen icon and link previews for the Marathon website, under Design & branding
 - Design panels for the marathon elements in the page builder
 
 Changes:

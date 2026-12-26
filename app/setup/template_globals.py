@@ -218,6 +218,7 @@ def _content_helpers(app):
     from .. import site_kind
 
     app.jinja_env.globals["website_label"] = site_kind.label
+    app.jinja_env.globals["website_face"] = site_kind.face
     app.jinja_env.globals["website_live"] = site_kind.is_live
     app.jinja_env.globals["website_overview"] = site_kind.overview_endpoint
 

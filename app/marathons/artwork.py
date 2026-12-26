@@ -25,12 +25,13 @@ class ArtworkError(ValueError):
     """A picture that can't be used; its text tells the person why."""
 
 
-def _opened(data):
+def opened(data, kinds=frozenset(KINDS)):
+    """The picture in a file, checked before it is read whole."""
     from PIL import Image, ImageOps
 
     try:
         im = Image.open(BytesIO(data))
-        if im.format not in KINDS:
+        if im.format not in kinds:
             raise ArtworkError("Use a JPG, PNG, WebP or GIF picture.")
         if im.width * im.height > MAX_PIXELS:
             raise ArtworkError("That picture is too large. Use one under 60 megapixels.")
@@ -42,17 +43,29 @@ def _opened(data):
         raise ArtworkError("That file couldn't be read as a picture. Use a JPG, PNG or WebP.") from None
 
 
-def store(upload, max_side=MAX_SIDE):
-    """Save an uploaded picture and return its stored name."""
+def read(upload):
     data = upload.stream.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise ArtworkError("That picture is over 20 MB. Save a smaller copy and try again.")
-    im = _opened(data)
+    return data
+
+
+def keep(data, ext):
+    """Save a finished picture and return its stored name."""
+    stored = f"{PREFIX}{uuid4().hex}.{ext}"
+    with open(os.path.join(current_app.config["UPLOAD_FOLDER"], stored), "wb") as f:
+        f.write(data)
+    return stored
+
+
+def store(upload, max_side=MAX_SIDE):
+    """Save an uploaded picture and return its stored name."""
+    im = opened(read(upload))
     im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
     im.thumbnail((max_side, max_side))
-    stored = f"{PREFIX}{uuid4().hex}.webp"
-    im.save(os.path.join(current_app.config["UPLOAD_FOLDER"], stored), "WEBP", quality=88, method=4)
-    return stored
+    data = BytesIO()
+    im.save(data, "WEBP", quality=88, method=4)
+    return keep(data.getvalue(), "webp")
 
 
 def is_ours(stored):
@@ -69,7 +82,7 @@ def discard(stored):
     used = (
         Marathon.query.filter_by(artwork_filename=stored).first()
         or MarathonAccount.query.filter_by(logo_filename=stored).first()
-        or stored in (s.get("logo"), s.get("share_image"))
+        or stored in [s[name] for name in settings.PICTURES]
     )
     if used:
         return

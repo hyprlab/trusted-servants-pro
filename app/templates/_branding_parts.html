@@ -1,0 +1,58 @@
+{# What the branding screens of the two websites share (frontend_branding.html,
+   marathon_admin/design.html): a file field, and the previews of where each
+   setting shows. js/fe_branding.js keeps the previews up to date. `shows` is
+   the preview a file goes in: logo, tab, home or card. #}
+{% from "_search_result.html" import search_result with context %}
+
+{% macro file_row(name, label, accept, has, clear_name, clear_label, hint='', shows='') %}
+<div class="br-file" data-br-file="{{ shows }}">
+  <label class="st-field"><span>{{ label }}</span>
+    <input type="file" name="{{ name }}" accept="{{ accept }}" data-br-input>
+  </label>
+  {% if hint %}<p class="muted smaller br-hint">{{ hint }}</p>{% endif %}
+  {% if has %}
+  <label class="check br-clear"><input type="checkbox" name="{{ clear_name }}" value="1" data-br-clear><span>{{ clear_label }}</span></label>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro og_switch(on) %}
+<label class="mode-toggle br-switch">
+  <input type="checkbox" name="og_enabled" value="1" {% if on %}checked{% endif %} data-br-og>
+  <span class="mode-track"><span class="mode-thumb"></span></span>
+  <span>Send link preview details</span>
+</label>
+<p class="muted smaller br-hint">Off: chat apps and social sites build their own preview from the page. The description above is still used by search engines.</p>
+{% endmacro %}
+
+{% macro tab_preview(name, icon, plain) %}
+<div class="lp-title">Browser tab</div>
+<div class="br-tab">
+  <img data-br-fav data-br-plain="{{ plain }}" src="{{ icon }}" alt="">
+  <span data-br-tabname>{{ name }}</span><span class="br-tab-x">×</span>
+</div>
+{% endmacro %}
+
+{% macro home_preview(name, icon, plain) %}
+<div class="lp-title">Home screen</div>
+<div class="br-phone">
+  <div class="br-app"><img data-br-ati data-br-plain="{{ plain }}" src="{{ icon }}" alt=""><span data-br-ati-label>{{ name }}</span></div>
+  <div class="br-app br-app--ghost"><i></i><span></span></div>
+  <div class="br-app br-app--ghost"><i></i><span></span></div>
+</div>
+{% endmacro %}
+
+{% macro sharing_preview(name, description, title, picture, on, plain) %}
+<div class="lp-title">Search result</div>
+{{ search_result(name, description or 'No description yet.', plain=plain) }}
+<div class="lp-title">Link preview in a chat</div>
+<div class="br-card" data-br-card>
+  <img data-br-og-img src="{{ picture }}" alt=""{% if not picture %} hidden{% endif %}>
+  <div class="br-card-body">
+    <span class="br-serp-host">{{ ((site.site_url if site else '') or request.host_url).split('//')[-1].rstrip('/') }}</span>
+    <b data-br-card-title>{{ title or name }}</b>
+    <span data-br-card-desc>{{ description }}</span>
+  </div>
+</div>
+<p class="muted smaller br-card-off" data-br-card-off{% if on %} hidden{% endif %}>Link preview details are off: apps build their own preview.</p>
+{% endmacro %}

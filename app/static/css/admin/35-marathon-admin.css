@@ -22,7 +22,6 @@
 .mxa-signup:not(:has([value="open"]:checked)) > [data-for="open"] { display: none; }
 .mxa-grip { width: 34px; }
 .mxa-grip .drag-handle { display: block; line-height: 1; }
-.mxa-pic { max-width: 220px; max-height: 90px; padding: 8px; border-radius: var(--r-md); background: var(--brand); object-fit: contain; }
 .mxa-sub { margin: var(--stack-gap) 0 6px; font-weight: 600; }
 .mxa-linkrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto auto; gap: var(--gap-sm); margin-bottom: var(--gap-sm); }
 

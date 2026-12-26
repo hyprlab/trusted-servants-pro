@@ -59,8 +59,8 @@
                   scope + ' [' + attr + '="' + v + '"][hidden]{display:block!important}';
         // Per-tab preview panes follow their tab (data-studio-pane).
         if (attr === 'data-studio-panel') {
-          css += scope + ':has([' + attr + '="' + v + '"]) [data-studio-pane]:not([data-studio-pane="' + v + '"]){display:none!important}' +
-                 scope + ' [data-studio-pane="' + v + '"][hidden]{display:flex!important}';
+          css += scope + ':has([' + attr + '="' + v + '"]) [data-studio-pane]:not([data-studio-pane~="' + v + '"]){display:none!important}' +
+                 scope + ' [data-studio-pane~="' + v + '"][hidden]{display:flex!important}';
         }
         return css;
       };
