@@ -36,6 +36,7 @@ Changes:
 - The Web Frontend module is now called Fellowship website
 - The page builder is labeled (alpha), and "Why alpha?" beside its button explains why
 - Only one website can be on at a time, Fellowship or Marathon
+- Emails name Trusted Servants Pro beside its icon in the footer
 
 Fixes:
 

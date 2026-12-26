@@ -33,6 +33,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Changed
 
+- The footer of `email/branded.html` says Trusted Servants Pro beside the icon, not only when there is no icon.
 - The page builder is called "page builder (alpha)" on every screen (`NAME` and `TITLE` in `app/builder/__init__.py`, `builder_name` and `builder_title` in templates). A popover (`_builder_alpha.html`), opened by "Why alpha?" on the edit screens and by the name in the builder's top bar, says why and how to work with it safely.
 - "Web Frontend" is "Fellowship website" on every screen. Addresses and setting names are the same as before.
 - The admin and the Marathon website share one stylesheet of `@font-face` rules, `css/admin/00-fonts.css`.

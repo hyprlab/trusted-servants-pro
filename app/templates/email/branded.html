@@ -160,11 +160,11 @@
             <td align="center" style="padding:18px 32px 22px; background:#f7f9fc; border-top:1px solid #e9eef5;">
               <table role="presentation" cellpadding="0" cellspacing="0"><tr>
                 <td valign="middle" style="font-size:12px; color:#94a3b8;"><a href="https://gettspro.com" target="_blank" style="color:#94a3b8; text-decoration:none;">Powered by</a></td>
+                {#- The name beside it is text, so the picture needs no alt. -#}
                 {% if tspro_logo_url %}
-                <td valign="middle" style="padding-left:7px;"><a href="https://gettspro.com" target="_blank" style="text-decoration:none;"><img src="{{ tspro_logo_url }}" alt="Trusted Servants Pro" height="18" style="height:18px; width:auto; display:block; border:0;"></a></td>
-                {% else %}
-                <td valign="middle" style="padding-left:4px; font-size:12px; font-weight:700;"><a href="https://gettspro.com" target="_blank" style="color:#0b5cff; text-decoration:none;">Trusted Servants&nbsp;Pro</a></td>
+                <td valign="middle" style="padding-left:7px;"><a href="https://gettspro.com" target="_blank" style="text-decoration:none;"><img src="{{ tspro_logo_url }}" alt="" width="18" height="18" style="width:18px; height:18px; display:block; border:0;"></a></td>
                 {% endif %}
+                <td valign="middle" style="padding-left:5px; font-size:12px; font-weight:600; white-space:nowrap;"><a href="https://gettspro.com" target="_blank" style="color:#64748b; text-decoration:none;">Trusted Servants Pro</a></td>
               </tr></table>
             </td>
           </tr>
