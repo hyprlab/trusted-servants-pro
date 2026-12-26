@@ -49,6 +49,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Changed
 
+- The Header and Footer screens no longer say beside **Open page builder** which layout the public site shows.
 - The Customize panels of the Dashboard (`#dashboard-customize-modal`) and of the Fellowship website's overview are drawers (`.modal--drawer`).
 - The footer of `email/branded.html` says Trusted Servants Pro beside the icon, not only when there is no icon.
 - `/static/fonts/` and `css/admin/00-fonts.css` are open to other origins, so that mail apps can load the fonts of an email.

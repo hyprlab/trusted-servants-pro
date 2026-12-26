@@ -45,6 +45,7 @@ New features:
 
 Changes:
 
+- The Header and Footer screens no longer say which layout the public site shows beside the page builder button
 - The Web Frontend module is now called Fellowship website
 - The page builder is labeled (alpha), and "Why alpha?" beside its button explains why
 - Only one website can be on at a time, Fellowship or Marathon

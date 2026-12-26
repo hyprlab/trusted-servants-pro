@@ -1,7 +1,7 @@
 {# The header's or footer's builder on the Header and Footer screens, laid
    out as on a page's edit screen: Open builder in the top actions
-   (open_button) and under the preview (launch, with which one the public
-   site shows and the buttons to switch and start over). `forms` holds the
+   (open_button) and under the preview (launch, with the buttons to switch
+   and start over). `forms` holds the
    switch and start-over forms and the builder's host element; it goes
    outside the screen's own form. The builder opens over the screen
    (static/js/page_builder_host.js) and saves straight to
@@ -25,7 +25,7 @@
         title="Edit the {{ 'mega menu' if part == 'megamenu' else part }} full screen">{{ icon('mouse-pointer-click') }} Open {{ builder_name }}</button>
 {%- endmacro %}
 
-{% macro launch(part, layout_name='') -%}
+{% macro launch(part) -%}
 {% set _on = site and site['frontend_' ~ part ~ '_builder'] %}
 {% set _kept = site and site['frontend_' ~ part ~ '_tree_json'] %}
 <div class="pb-launch">
@@ -34,15 +34,6 @@
   <button type="submit" class="btn" form="sp-use-{{ part }}">{{ ("Use the theme's header" if part == 'header' else 'Use a layout') if _on else ('Use the ' ~ builder_name ~ ' ' ~ part) }}</button>
   <button type="submit" class="btn" form="sp-reset-{{ part }}">{{ icon('rotate-ccw') }} Start over</button>
   {% endif %}
-  <span class="muted small">
-    {%- if _on -%}
-    The public site shows the {{ part }} made in the {{ builder_name }}.
-    {%- elif _kept -%}
-    The public site shows {{ _theirs(part, layout_name) }}. The {{ part }} made in the {{ builder_name }} is kept.
-    {%- else -%}
-    The public site shows {{ _theirs(part, layout_name) }}. The {{ builder_name }} starts from an exact copy of it.
-    {%- endif -%}
-  </span>
   {{ why_alpha(part) }}
 </div>
 {%- endmacro %}
