@@ -40,3 +40,11 @@ bind = "0.0.0.0:8000"
 workers = _workers()
 timeout = 120
 accesslog = "-"
+
+
+def post_worker_init(worker):
+    """Read the page builder's elements before the first visitor comes: it
+    takes a second or two."""
+    from app.builder import registry
+
+    registry.definitions()
