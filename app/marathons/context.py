@@ -6,7 +6,21 @@ from flask import render_template, request, url_for
 
 from ..login_bg import luminance
 from ..models import Page, SiteSetting
-from . import accounts, footer, freshness, logos, parts, queries, schedule, search, settings, themes, times
+from ..thumbnails import image_dimensions
+from . import (
+    accounts,
+    artwork,
+    footer,
+    freshness,
+    logos,
+    parts,
+    queries,
+    schedule,
+    search,
+    settings,
+    themes,
+    times,
+)
 from .vocab import FORMAT_NAMES, OCCASION_NAMES
 
 
@@ -75,6 +89,21 @@ def art_url(stored, thumb=None):
     return url_for("marathons.artwork_file", stored=stored, **({"thumb": thumb} if thumb else {}))
 
 
+def link_picture(stored, thumb=None):
+    """The picture of a link preview: its JPEG address and its size, which
+    lets a first preview show it at once. None without one."""
+    if not stored:
+        return None
+    width, height = image_dimensions(stored) or (0, 0)
+    shrink = min(1, thumb / max(width, height)) if thumb and width else 1
+    return {
+        "url": art_url(artwork.jpeg_name(stored) or stored, thumb),
+        "is_jpeg": bool(artwork.jpeg_name(stored)),
+        "width": round(width * shrink),
+        "height": round(height * shrink),
+    }
+
+
 def _header_and_footer(site):
     """What the header and footer are drawn with, and where from. The names
     are the Fellowship website's (frontend/context.py), whose parts and page
@@ -118,6 +147,7 @@ def site_context(site=None):
         "mx_join_url": join_url(),
         "mx_logos": logos.versions(s),
         "mx_art": art_url,
+        "mx_link_picture": link_picture,
         "mx_ink_on": ink_on,
         "search_meant": search.meant,
         "schedule_parts": schedule.PARTS,

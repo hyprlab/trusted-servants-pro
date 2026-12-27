@@ -20,7 +20,7 @@ from flask import (
 
 from ..colors import slugify
 from ..models import Marathon, MarathonAccount, MarathonMeeting, SiteSetting
-from ..thumbnails import ALLOWED_SIZES, ensure_thumb
+from ..thumbnails import ALLOWED_SIZES
 from . import (
     accounts,
     artwork,
@@ -36,7 +36,7 @@ from . import (
     times,
 )
 from .blueprint import bp
-from .context import base_url, card, cards, site_context
+from .context import art_url, base_url, card, cards, site_context
 from .vocab import OCCASIONS
 
 
@@ -261,16 +261,25 @@ def fellowship_page(slug):
 
 @bp.route("/pub/marathon-art/<stored>")
 def artwork_file(stored):
+    """A picture, or its JPEG version when ``stored`` ends in .jpg. What
+    doesn't say it can show WebP is sent on to the JPEG."""
     if not artwork.is_ours(stored):
         abort(404)
-    folder = current_app.config["UPLOAD_FOLDER"]
     size = request.args.get("thumb", "")
-    if size.isdigit() and int(size) in ALLOWED_SIZES:
-        stored = ensure_thumb(stored, int(size)) or stored
-    if not os.path.isfile(os.path.join(folder, stored)):
+    size = int(size) if size.isdigit() and int(size) in ALLOWED_SIZES else None
+    as_jpeg = artwork.jpeg_name(stored)
+    if as_jpeg and "image/webp" not in request.headers.get("Accept", ""):
+        resp = redirect(art_url(as_jpeg, size))
+        # Kept by a cache, it would send every browser to the JPEG.
+        resp.headers.update({"Cache-Control": "private, no-store", "Vary": "Accept"})
+        return resp
+    name, folder = artwork.sized(stored, size), current_app.config["UPLOAD_FOLDER"]
+    if not name or not os.path.isfile(os.path.join(folder, name)):
         abort(404)
-    resp = send_from_directory(folder, stored)
+    resp = send_from_directory(folder, name)
     resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    if as_jpeg:
+        resp.headers["Vary"] = "Accept"
     return resp
 
 

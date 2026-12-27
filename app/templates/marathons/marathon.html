@@ -4,7 +4,7 @@
 {% set m = marathon %}
 {% set page_og_title = m.title %}
 {% set page_og_description = m.summary or (c.dates ~ '. Hosted by ' ~ m.account.group_name ~ '.') %}
-{% set page_og_image_url = (mx_base_url ~ mx_art(m.artwork_filename, 1080)) if m.artwork_filename else None %}
+{% set page_link_picture = mx_link_picture(m.artwork_filename, 1080) %}
 {% block title %}{{ m.title }} · {{ mx.name }}{% endblock %}
 {% block content %}
 {% macro join(on, url, zid, code) %}

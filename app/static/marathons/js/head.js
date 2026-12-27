@@ -33,6 +33,13 @@
     location.reload();
   };
 
+  // Artwork a browser can't show as WebP: its JPEG version. The server
+  // sends that by itself, but not a cache between the two.
+  document.addEventListener("error", ({ target: img }) => {
+    if (img.tagName !== "IMG" || !/\/marathon-art\/[^?]+\.webp/.test(img.src)) return;
+    img.src = img.src.replace(".webp", ".jpg");
+  }, true);
+
   root.classList.add("mx-has-js");
   quietly(useTheme);
   quietly(useZone);

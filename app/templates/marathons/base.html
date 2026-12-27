@@ -8,7 +8,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block title %}{{ mx.name }}{% endblock %}</title>
 {%- set _desc = page_og_description|default(None, true) or mx.tagline %}
-{%- set _share = page_og_image_url|default(None, true) or (mx_base_url ~ mx_art(mx.share_image) if mx.share_image else None) %}
+{%- set _own = page_og_image_url|default(None, true) %}
+{%- set _picture = None if _own else page_link_picture|default(None, true) or mx_link_picture(mx.share_image) %}
+{%- set _share = _own or (mx_base_url ~ _picture.url if _picture else None) %}
 {%- set _home = request.path == '/' and not (page is defined and page and page.og_title) %}
 {%- set _title = (None if _home else page_og_title|default(None, true)) or mx.og_title or mx.name %}
 <meta name="description" content="{{ _desc }}">
@@ -17,7 +19,10 @@
 <meta property="og:title" content="{{ _title }}">
 <meta property="og:description" content="{{ _desc }}">
 <meta property="og:url" content="{{ mx_base_url }}{{ request.path }}">
-{% if _share %}<meta property="og:image" content="{{ _share }}">{% endif %}
+{% if _share %}<meta property="og:image" content="{{ _share }}">
+{% if _picture and _picture.is_jpeg %}<meta property="og:image:type" content="image/jpeg">{% endif %}
+{% if _picture and _picture.width %}<meta property="og:image:width" content="{{ _picture.width }}">
+<meta property="og:image:height" content="{{ _picture.height }}">{% endif %}{% endif %}
 <meta name="twitter:card" content="{{ 'summary_large_image' if _share else 'summary' }}">{% endif %}
 <meta name="theme-color" content="{{ mx.brand }}">
 {% if mx.tab_icon %}<link rel="icon" href="{{ mx_art(mx.tab_icon) }}">

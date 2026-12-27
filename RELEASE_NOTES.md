@@ -28,7 +28,7 @@ New features:
 - online marathons on Zoom, Google Meet, Microsoft Teams, Discord, Room or any other link
 - marathon schedules read from pasted text in any shape, or from a CSV file with a step to match its columns
 - breaks between marathon meetings, such as 50-minute meetings that start every hour
-- artwork and group logo uploads for marathons
+- artwork and group logo uploads for marathons, saved as WebP with a JPEG version for link previews and older browsers
 - adding and editing any marathon in TS Pro admin, for groups with or without an account
 - ten themes for the Marathon website, each with a moving hero that follows the mouse
 - the meetings that are on, with Join buttons and a live ring of the time left, on the homepage and on a marathon's page
