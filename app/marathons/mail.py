@@ -28,7 +28,7 @@ def _send(site, to, subject, intro, *, link="", label="", note="", rows=None):
     return bool(ok)
 
 
-def _tell_admin(site, account, subject, intro, label):
+def _tell_admin(site, account, subject, intro, label, *, link="", message=None):
     to = settings.get(site)["notify"] or site.access_request_to or ""
     rows = [
         {"label": "Fellowship", "value": account.group_name},
@@ -37,14 +37,14 @@ def _tell_admin(site, account, subject, intro, label):
         {"label": "Email", "value": account.reach, "type": "email"},
         {"label": "Phone", "value": account.phone, "type": "phone"},
         {"label": "Website", "value": account.website, "type": "url"},
-        {"label": "Message", "value": account.signup_note},
+        {"label": "Message", "value": account.signup_note if message is None else message},
     ]
     return _send(
         site,
         to,
         subject,
         intro,
-        link=_public_url_for("main.marathon_account_view", account_id=account.id),
+        link=link or _public_url_for("main.marathon_account_view", account_id=account.id),
         label=label,
         rows=[r for r in rows if r["value"]],
     )
@@ -63,6 +63,46 @@ def joined(site, account):
         "If it doesn't belong here, put the account on hold: that hides its marathons too."
     )
     return _tell_admin(site, account, "New fellowship account", said, "See the account")
+
+
+def claimed(site, claim):
+    """Tells the admin that a group says a marathon is its own."""
+    said = f"{claim.account.group_name} says that {claim.marathon.title} is its marathon."
+    link = _public_url_for("main.marathon_list")
+    return _tell_admin(
+        site,
+        claim.account,
+        "A marathon was claimed",
+        said,
+        "Answer the claim",
+        link=link,
+        message=claim.note or "",
+    )
+
+
+def claim_accepted(site, claim, moved):
+    names = ", ".join(m.title for m in moved)
+    return _send(
+        site,
+        claim.account.reach,
+        "Your marathon is yours to manage" if len(moved) == 1 else "Your marathons are yours to manage",
+        f"{names} {'is' if len(moved) == 1 else 'are'} now in the account of {claim.account.group_name}. "
+        "Sign in to change the details, the schedule or the artwork.",
+        link=_public_url_for("marathons.account_home"),
+        label="Open your marathons",
+        note=claim.answer or "",
+    )
+
+
+def claim_declined(site, claim):
+    contact = settings.get(site)["contact_email"]
+    return _send(
+        site,
+        claim.account.reach,
+        "About the marathon you claimed",
+        f"We couldn't hand {claim.marathon.title} over to {claim.account.group_name}. {claim.answer or ''}".strip(),
+        note=f"Questions? Write to {contact}." if contact else "",
+    )
 
 
 def signup_code(site, email, code):

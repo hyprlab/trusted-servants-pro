@@ -34,3 +34,14 @@
   {{ more(c) }}{{ dialogs(c) }}
 </article>
 {%- endmacro %}
+
+{#- A marathon the group asked for (claims.py). -#}
+{%- macro claimed(c, claim) -%}{% set m = c.marathon %}
+<article class="mx-row" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
+  <div class="mx-row-date" aria-hidden="true"><span>{{ c.start.strftime('%b') }}</span><b>{{ c.start.day }}</b></div>
+  {{ row_art(m) }}
+  <div class="mx-row-main"><h3 class="mx-row-title"><a href="{{ c.url }}">{{ m.title }}</a></h3>
+    <p>{% if claim.status == 'pending' %}Waiting for our answer{% else %}Declined{% if claim.answer %}: {{ claim.answer }}{% endif %}{% endif %}</p></div>
+  <p class="mx-row-when"><b>{{ c.dates }}</b><span>{{ c.hours }}</span></p>
+</article>
+{%- endmacro %}

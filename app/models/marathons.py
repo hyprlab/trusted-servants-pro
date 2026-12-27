@@ -81,6 +81,7 @@ class MarathonAccount(Placed, SecondFactor, db.Model):
 
     program = db.relationship("MarathonProgram")
     marathons = db.relationship("Marathon", back_populates="account", cascade="all, delete-orphan")
+    claims = db.relationship("MarathonClaim", back_populates="account", cascade="all, delete-orphan")
 
     @property
     def is_approved(self):
@@ -177,6 +178,7 @@ class Marathon(Placed, db.Model):
         cascade="all, delete-orphan",
         order_by="MarathonMeeting.starts_at, MarathonMeeting.id",
     )
+    claims = db.relationship("MarathonClaim", back_populates="marathon", cascade="all, delete-orphan")
 
     @property
     def is_online(self):
@@ -247,6 +249,28 @@ class MarathonMeeting(db.Model):
         from ..marathons import platforms
 
         return platforms.of_meeting(self)
+
+
+class MarathonClaim(db.Model):
+    """A group's word that a marathon the admins posted is its own
+    (marathons/claims.py). An admin answers it."""
+
+    __tablename__ = "marathon_claim"
+    id = db.Column(db.Integer, primary_key=True)
+    marathon_id = db.Column(
+        db.Integer, db.ForeignKey("marathon.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    account_id = db.Column(
+        db.Integer, db.ForeignKey("marathon_account.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    note = db.Column(db.Text)
+    status = db.Column(db.String(16), nullable=False, default="pending", index=True)
+    answer = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    answered_at = db.Column(db.DateTime)
+
+    marathon = db.relationship("Marathon", back_populates="claims")
+    account = db.relationship("MarathonAccount", back_populates="claims")
 
 
 def load_settings(raw):

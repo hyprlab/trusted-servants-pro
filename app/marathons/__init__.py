@@ -32,6 +32,8 @@ the fellowships themselves.
   links.py          the web addresses people type in
   joining.py        the sign-up form and the accounts it asks for
   join_code.py      a sent form, kept until its email address is confirmed
+  claims.py         a group's claim to a marathon the admins posted for it, and
+                    handing it over (claim_views.py asks for one)
   editor.py         the marathon editor, open at a desk (desk.py): a
                     fellowship's account or TS Pro admin
 

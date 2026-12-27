@@ -5,7 +5,7 @@ app/marathons/editor.py, open at a desk of its own."""
 from flask import request, url_for
 from sqlalchemy import func
 
-from ..marathons import accounts, editor
+from ..marathons import accounts, claims, editor
 from ..marathons import settings as marathon_settings
 from ..marathons.desk import ADMIN_LOOK, Desk, attach
 from ..models import Marathon, MarathonAccount, MarathonProgram, db
@@ -71,6 +71,7 @@ class AdminDesk(Desk):
         account = _numbered(MarathonAccount, form.get("account_id"))
         if account is not None:
             marathon.account = account
+            claims.moved(marathon)
 
 
 # Deleting from the list keeps its tab (marathon_admin.marathon_delete).

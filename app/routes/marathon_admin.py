@@ -8,7 +8,7 @@ from flask_login import current_user
 
 from .. import website_overview
 from ..marathons import accounts as fellowship_accounts
-from ..marathons import artwork, drafting, queries, search, times
+from ..marathons import artwork, claims, drafting, queries, search, times
 from ..marathons import settings as marathon_settings
 from ..marathons.context import art_url, base_url, cards, ink_on, join_url
 from ..models import Marathon, MarathonAccount, MarathonProgram, db
@@ -51,6 +51,7 @@ def marathon_dashboard():
         draft_count=Marathon.query.filter_by(status="draft").count(),
         account_count=MarathonAccount.query.filter_by(status="approved").count(),
         waiting=waiting.limit(6).all(),
+        claims=claims.waiting().all(),
         waiting_count=waiting.count(),
         join_url=f"{base_url(s)}{join_url()}",
         mail_ready=s.mail_ready(),
@@ -126,6 +127,7 @@ def _list_page(fellowship=None, group=None):
         tab_items=LIST_TABS,
         fellowship=fellowship,
         group=group,
+        claims=[] if fellowship or group else claims.waiting().all(),
     )
 
 

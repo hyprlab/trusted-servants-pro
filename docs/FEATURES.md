@@ -52,6 +52,8 @@ things up.
   posts and updates its own marathons on simple pages that have nothing to do
   with TS Pro admin. An admin can ask to approve new accounts first, or turn
   sign-up off. Cloudflare Turnstile keeps bots out.
+- An admin can post marathons for groups that have no account. Such a group can
+  sign up later and claim its marathons, and an admin hands them over.
 - The schedule editor fills a whole day in one step (a meeting every hour,
   for example), reads a schedule pasted in any shape or a CSV file, and copies
   a past marathon to new dates.

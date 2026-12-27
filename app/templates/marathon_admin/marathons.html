@@ -10,6 +10,7 @@
 <div class="fe-admin-layout">
   {% include "_frontend_subnav.html" %}
   <div class="fe-admin-main">
+    {% include "marathon_admin/_claims.html" %}
     <section class="card" data-no-collapse><div class="card-head">{{ tabs(tab_items, show, request.endpoint, args=request.view_args) }}
       {{ search_form(url_for(request.endpoint, **request.view_args), {'show': show}, q, 'Name' if group else 'Name or group', 'Find a marathon') }}</div>
       <div data-live="list">{% if cards %}{{ marathon_table(cards, show, group=not group, within=('group', group.slug) if group else ('fellowship', fellowship.slug) if fellowship) }}{% if total > cards|length %}<p class="muted small">Showing the first {{ cards|length }} of {{ total }}. Search to narrow it down.</p>{% endif %}

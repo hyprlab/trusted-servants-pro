@@ -8,8 +8,9 @@ from flask import abort, flash, jsonify, redirect, request, url_for
 
 from ..models import Marathon, SiteSetting, db
 from . import accounts, artwork, drafting, importing, links, places, platforms, queries, schedule_edit, times
-from .account_views import approved, page
+from .accounts import approved
 from .blueprint import bp
+from .context import account_page as page
 from .context import base_url, card
 from .desk import Desk, attach
 from .vocab import FORMATS, MEETING_KINDS, OCCASIONS

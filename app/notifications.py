@@ -33,6 +33,7 @@ from .models import (
     CustomForm,
     FormSubmission,
     MarathonAccount,
+    MarathonClaim,
     NotificationDismissal,
     Post,
     RecoveryContact,
@@ -193,6 +194,22 @@ def _marathon_accounts(user, site):
         )
 
 
+def _marathon_claims(user, site):
+    if not attention.may_review_marathons(user, site):
+        return
+    for c in MarathonClaim.query.filter_by(status="pending").order_by(MarathonClaim.created_at.desc()):
+        title, url = f"Marathon claimed: {c.marathon.title}", url_for("main.marathon_list")
+        yield _note(
+            f"marathon_claim:{c.id}",
+            "Marathon website",
+            "users",
+            title,
+            c.account.group_name,
+            url,
+            c.created_at,
+        )
+
+
 def _form_submissions(user, site):
     """What the custom forms received in the last two weeks, for the roles
     each form names. Archiving or opening one clears it."""
@@ -221,6 +238,7 @@ SOURCES = (
     _submissions,
     _recovery_contacts,
     _marathon_accounts,
+    _marathon_claims,
     _form_submissions,
 )
 

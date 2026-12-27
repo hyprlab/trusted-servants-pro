@@ -3,46 +3,23 @@
 its marathons and its profile. Signing up is in joining.py, the marathon
 editor in editor.py."""
 
-from functools import wraps
-
 from flask import flash, redirect, request, session, url_for
 
 from ..models import SiteSetting, db
-from . import accounts, artwork, drafting, links, mail, places, queries, second_factor, times
+from . import accounts, artwork, claims, drafting, links, mail, places, queries, second_factor, times
+from .accounts import approved, signed_in
 from .blueprint import bp
 from .context import account_page as page
 from .context import cards
 from .profile import MEETS, TEXT, profile_values
 
-
-def signed_in(view):
-    """Only for a signed-in account; others sign in and come back."""
-
-    @wraps(view)
-    def wrapped(*args, **kwargs):
-        if accounts.current() is None:
-            if request.method == "GET":
-                session["mx_next"] = request.path
-            return redirect(url_for("marathons.sign_in"))
-        return view(*args, **kwargs)
-
-    return wrapped
-
-
-def approved(view):
-    """Only for an approved account; one still waiting sees where it stands."""
-
-    @wraps(view)
-    @signed_in
-    def wrapped(*args, **kwargs):
-        if not accounts.current().is_approved:
-            return redirect(url_for("marathons.account_home"))
-        return view(*args, **kwargs)
-
-    return wrapped
-
-
 # ———— Signing in ————
+
+
+def _sign_in_page(email="", error=""):
+    # Someone here to claim a marathon (claim_views.py) is told so.
+    claiming = session.get("mx_next", "").startswith("/account/claim/")
+    return page("sign_in", email=email, error=error, claiming=claiming)
 
 
 @bp.route("/account/sign-in", methods=["GET", "POST"])
@@ -50,14 +27,14 @@ def sign_in():
     if request.method == "GET":
         if accounts.current() is not None:
             return redirect(url_for("marathons.account_home"))
-        return page("sign_in", email="", error="")
+        return _sign_in_page()
     email, ip = accounts.clean_email(request.form.get("email")), request.remote_addr or ""
     if accounts.limited("mx_user", email) or accounts.limited("mx_ip", ip):
-        return page("sign_in", email=email, error="Too many tries. Wait 15 minutes, then try again."), 429
+        return _sign_in_page(email, "Too many tries. Wait 15 minutes, then try again."), 429
     account = accounts.by_email(email)
     if not accounts.check_password(account, request.form.get("password")):
         accounts.count_try(mx_user=email, mx_ip=ip)
-        return page("sign_in", email=email, error="That email and password don't match. Try again."), 401
+        return _sign_in_page(email, "That email and password don't match. Try again."), 401
     accounts.clear_tries(email, "mx_user")  # wrong codes count until a right one
     return second_factor.carry_on(account)
 
@@ -153,7 +130,11 @@ def account_home():
         return page("waiting", account=account)
     mine = account.marathons
     steps = {m.id: drafting.parts(m) for m in mine if m.status == "draft"}
-    return page("home", account=account, groups=_grouped(mine), steps=steps, says=_in_words(mine))
+    asked = claims.shown_to(account)
+    asked = list(zip(cards([a.marathon for a in asked], account.timezone), asked, strict=True))
+    return page(
+        "home", account=account, groups=_grouped(mine), steps=steps, says=_in_words(mine), claims=asked
+    )
 
 
 def _save_logo(account):

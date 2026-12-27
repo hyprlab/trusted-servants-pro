@@ -6,8 +6,9 @@ is no TS Pro user, and signing in here opens nothing under /tspro."""
 import hashlib
 import secrets
 from datetime import timedelta
+from functools import wraps
 
-from flask import g, session
+from flask import g, redirect, request, session, url_for
 from sqlalchemy import func
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -79,6 +80,33 @@ def _admin_here():
 def opened_by_admin():
     data = session.get(SESSION_KEY)
     return bool(isinstance(data, dict) and data.get("admin"))
+
+
+def signed_in(view):
+    """Only for a signed-in account; others sign in and come back."""
+
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if current() is None:
+            if request.method == "GET":
+                session["mx_next"] = request.path
+            return redirect(url_for("marathons.sign_in"))
+        return view(*args, **kwargs)
+
+    return wrapped
+
+
+def approved(view):
+    """Only for an approved account; one still waiting sees where it stands."""
+
+    @wraps(view)
+    @signed_in
+    def wrapped(*args, **kwargs):
+        if not current().is_approved:
+            return redirect(url_for("marathons.account_home"))
+        return view(*args, **kwargs)
+
+    return wrapped
 
 
 # ———— Limits ————

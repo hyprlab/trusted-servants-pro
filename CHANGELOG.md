@@ -6,6 +6,14 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- Claims on marathons of groups without an email address (`app/marathons/claims.py`, table `marathon_claim`): asked for at `/account/claim/<slug>`, answered on the Overview and Marathons screens (`app/routes/marathon_claims.py`). Handing over moves the marathon, optionally the group's others, declines rival claims and removes an emptied stand-in group.
+
+### Fixed
+
+- The logo of a Marathon website's header no longer grows on phones, where it ran into the account button.
+
 ## [6.0.3] — 2026-12-26
 
 ### Fixed

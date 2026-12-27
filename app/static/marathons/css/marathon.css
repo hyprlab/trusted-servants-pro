@@ -98,6 +98,9 @@ img[data-group-tones] { background: var(--back, transparent); object-fit: contai
 .mx-contact { display: grid; gap: 7px; list-style: none; font-size: .98rem; }
 .mx-contact li { display: flex; gap: 10px; align-items: baseline; min-width: 0; overflow-wrap: anywhere; }
 .mx-contact .icon { color: var(--mx-soft); }
+.mx-contact:not(:has(li)) { display: none; }
+.mx-claim { color: var(--mx-soft); font-size: .92rem; }
+.mx-claim a { color: var(--mx-ink); font-weight: 600; white-space: nowrap; }
 .mx-about h2 { margin-bottom: 12px; font-size: 1.6rem; }
 .mx-prose { max-width: 68ch; overflow-wrap: anywhere; }
 .mx-prose > * + * { margin-top: .8em; }

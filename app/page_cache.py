@@ -33,6 +33,7 @@ UNSEEN = {
     "ip_block",
     "login_failure",
     "login_session",
+    "marathon_claim",
     "marathon_signup",
     "not_found_event",
     "notification_dismissal",

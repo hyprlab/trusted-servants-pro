@@ -1,7 +1,8 @@
 {% extends "marathons/account/door.html" %}
 {% block page_title %}Sign in{% endblock %}
-{% block words %}<h1>Sign in</h1><p class="mx-lead">To post and update your group's marathons.</p>
-{% if mx.signup_open %}<p class="ac-door-more">No account yet? <a href="{{ mx_join_url }}">Create one for your group</a></p>{% endif %}{% endblock %}
+{% block words %}<h1>Sign in</h1><p class="mx-lead">{{ "Then you can claim your group's marathon." if claiming else "To post and update your group's marathons." }}</p>
+{% if mx.signup_open %}<p class="ac-door-more">No account yet? <a href="{{ mx_join_url }}">Create one for your group</a>{% if claiming %}, then come back to the marathon and claim it{% endif %}</p>
+{% elif claiming and mx.contact_email %}<p class="ac-door-more">No account yet? Write to <a href="mailto:{{ mx.contact_email }}">{{ mx.contact_email }}</a>.</p>{% endif %}{% endblock %}
 {% block door %}<form method="post">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {% if error %}<p class="mx-note ac-bad" role="alert">{{ error }}</p>{% endif %}

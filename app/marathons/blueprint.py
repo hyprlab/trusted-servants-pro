@@ -41,4 +41,4 @@ def _gate():
 
 
 # The view modules register their routes on ``bp`` as they load.
-from . import account_views, editor, joining, views  # noqa: E402, F401
+from . import account_views, claim_views, editor, joining, views  # noqa: E402, F401

@@ -1,0 +1,25 @@
+{#- The claims groups made on marathons the admins posted (marathons/claims.py),
+    each with a drawer for its answer. -#}
+{% from "marathon_admin/_parts.html" import type_chip with context %}
+{% set _here = request.script_root ~ request.path %}
+{% if claims %}<section class="card" data-no-collapse><div class="card-head"><h2>Claims to answer</h2></div>
+  <div class="fe-tbl-scroll"><table class="tbl"><thead><tr><th>Marathon</th><th>Listed for</th><th>Claimed by</th><th class="hide-sm">Asked</th><th class="th-actions">Actions</th></tr></thead>
+    <tbody>{% for claim in claims %}{% set m = claim.marathon %}<tr><td>{{ type_chip(m.program) }} <a href="{{ url_for('main.marathon_desk_edit_marathon', marathon_id=m.id) }}"><b>{{ m.title }}</b></a></td>
+      <td><a href="{{ url_for('main.marathon_account_view', account_id=m.account_id) }}">{{ m.account.group_name }}</a></td>
+      <td><a href="{{ url_for('main.marathon_account_view', account_id=claim.account_id) }}">{{ claim.account.group_name }}</a><div class="muted small">{{ claim.account.contact_name }}</div></td>
+      <td class="hide-sm muted small">{{ claim.created_at.strftime('%b %-d, %Y') }}</td>
+      <td class="row-actions"><button type="button" class="btn btn-sm btn-primary" data-open-modal="claim-{{ claim.id }}">Answer</button></td></tr>{% endfor %}</tbody></table></div></section>
+{% for claim in claims %}{% set m, who = claim.marathon, claim.account %}{% set rest = m.account.marathons|length - 1 %}
+<div class="modal modal--drawer" id="claim-{{ claim.id }}" aria-hidden="true"><div class="modal-backdrop" data-close></div><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="claim-{{ claim.id }}-title">
+  <div class="modal-head"><h2 id="claim-{{ claim.id }}-title">{{ m.title }}</h2><button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button></div>
+  <form class="form" method="post" action="{{ url_for('main.marathon_claim_answer', claim_id=claim.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="return_url" value="{{ _here }}">
+    <div class="modal-body">
+      <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('users') }}<span>Claimed by</span></div><p>Check that this is the group that holds the marathon before you hand it over.</p></div>
+        <div class="dlg-section-fields"><dl class="mxa-facts">{% for label, value in [('Group', who.group_name), ('Contact', who.contact_name), ('Email', who.reach), ('Phone', who.phone), ('Fellowship', who.program.name if who.program else ''), ('Place', who.region), ('Website', who.website)] %}{% if value %}<div><dt>{{ label }}</dt><dd>{% if label == 'Email' %}<a href="mailto:{{ value }}">{{ value }}</a>{% elif label == 'Website' %}<a href="{{ value|safe_url }}" target="_blank" rel="noopener">{{ value }}</a>{% else %}{{ value }}{% endif %}</dd></div>{% endif %}{% endfor %}</dl>
+          {% if claim.note %}<dl class="mxa-facts"><div><dt>Message</dt><dd>{{ claim.note }}</dd></div></dl>{% endif %}</div></section>
+      <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('mail') }}<span>Your answer</span></div><p>Handed over, the marathon is the group's to change. Its page keeps its address.</p></div>
+        <div class="dlg-section-fields user-edit-toggles">{% if rest > 0 and not m.account.reach %}<label class="mode-toggle user-edit-toggle"><input type="checkbox" name="everything" value="1"><span class="mode-track"><span class="mode-thumb"></span></span>
+            <span class="user-edit-toggle-label"><b>Everything listed for {{ m.account.group_name }}</b><span class="muted smaller">Hands over {{ 'its other marathon' if rest == 1 else 'its ' ~ rest ~ ' other marathons' }} too.</span></span></label>{% endif %}
+          <label>Message to the group<textarea name="answer" rows="3" maxlength="1200" placeholder="(optional)"></textarea></label></div></section></div>
+    <div class="modal-foot"><button class="btn" name="status" value="declined">Decline</button><button class="btn btn-primary" name="status" value="approved">Hand it over</button></div></form></div></div>
+{% endfor %}{% endif %}

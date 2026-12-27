@@ -46,7 +46,7 @@
       {% for it in items %}
       <a href="{{ it.href }}" class="fe-subnav-link{% if it.active %} active{% endif %}"
          {% if it.active %}aria-current="page"{% endif %}>
-        {{ icon(it.icon) }}<span>{{ it.label }}</span>{% if it.key == 'accounts' %}<span class="fe-subnav-ext"><span class="nav-badge nav-badge-warn" data-live-chip="pending_marathon_accounts" title="Accounts to approve" {% if not pending_marathon_accounts_count %}hidden{% endif %}>{{ pending_marathon_accounts_count or 0 }}</span></span>{% endif %}{% if it.external %}<span class="fe-subnav-ext" title="Opens in Watchtower">{{ icon('external-link') }}</span>{% endif %}
+        {{ icon(it.icon) }}<span>{{ it.label }}</span>{% if it.key == 'accounts' %}<span class="fe-subnav-ext"><span class="nav-badge nav-badge-warn" data-live-chip="pending_marathon_accounts" title="Accounts to approve" {% if not pending_marathon_accounts_count %}hidden{% endif %}>{{ pending_marathon_accounts_count or 0 }}</span></span>{% endif %}{% if it.key == 'marathons' %}<span class="fe-subnav-ext"><span class="nav-badge nav-badge-warn" data-live-chip="pending_marathon_claims" title="Claims to answer" {% if not pending_marathon_claims_count %}hidden{% endif %}>{{ pending_marathon_claims_count or 0 }}</span></span>{% endif %}{% if it.external %}<span class="fe-subnav-ext" title="Opens in Watchtower">{{ icon('external-link') }}</span>{% endif %}
       </a>
       {% endfor %}
       {% if group %}</div>{% endif %}

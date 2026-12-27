@@ -21,6 +21,7 @@
     {% include "_staging_sync.html" %}
     </section>
     {% if waiting %}<section class="card" data-no-collapse><div class="card-head"><h2>Accounts to approve</h2>{% if waiting_count > waiting|length %}<a href="{{ url_for('main.marathon_accounts', show='pending') }}">All {{ waiting_count }}</a>{% endif %}</div>{{ account_table(waiting, menu=false) }}</section>{% endif %}
+    {% include "marathon_admin/_claims.html" %}
     <div class="dash-grid" data-dashboard-reorder data-order-url="{{ url_for('main.marathon_dashboard_order') }}">
     {% for key in widget_order %}
       {% if key == 'visitors' %}{{ visitors_widget(key) }}

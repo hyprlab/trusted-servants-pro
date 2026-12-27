@@ -1,0 +1,11 @@
+{#- Asking for a marathon the admins posted for a group (claims.py). -#}
+{% extends "marathons/account/door.html" %}
+{% block page_title %}Claim {{ marathon.title }}{% endblock %}
+{% block words %}<h1>{{ marathon.title }}</h1><p class="mx-lead">{{ c.dates }}, listed for {{ marathon.account.group_name }}</p>
+{% if asked %}<p class="ac-door-more">You asked for it on {{ asked.created_at.strftime('%B %-d') }}. We'll look at it and get back to you.</p>
+<a class="mx-btn mx-btn--glass" href="{{ url_for('marathons.account_home') }}">My marathons</a>{% endif %}{% endblock %}
+{% block door %}{% if not asked %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p>Once we've confirmed that it's yours, it moves to {{ account.group_name }}, and you can change its details, schedule and artwork.</p>
+  <div class="ac-field"><label for="note">How are you part of it?</label><textarea id="note" name="note" rows="4" maxlength="1200" required autofocus></textarea></div>
+  <div class="ac-door-end"><button class="mx-btn mx-btn--brand mx-btn--big">Claim it</button><a href="{{ c.url }}">Back to the marathon</a></div>
+</form>{% endif %}{% endblock %}

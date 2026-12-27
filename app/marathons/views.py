@@ -25,6 +25,7 @@ from . import (
     accounts,
     artwork,
     calendar,
+    claims,
     drafting,
     hours,
     ics,
@@ -195,6 +196,7 @@ def marathon_page(slug):
         link=f"{base_url(ctx['site'])}{url_for('marathons.marathon_page', slug=marathon.slug)}",
         more=cards([m for m in more if m.id != marathon.id][:3], ctx["mx_zone"]),
         kinds=sorted({m.kind for m in marathon.meetings if m.kind}),
+        can_be_claimed=claims.can_be_claimed(marathon),
         **ctx,
     )
 

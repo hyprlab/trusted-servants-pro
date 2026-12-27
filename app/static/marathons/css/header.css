@@ -62,6 +62,8 @@ html[data-theme="dark"] .mx-when-dark { display: block; }
   .mx-header.is-open .mx-when-shut { display: none; }
 }
 @media (max-width: 640px) {
+  .mx-header .mx-logo { transform: none; }
+  .mx-header-account .mx-btn { padding-inline: 12px; }
   :root { --mx-head: 74px; }
   .mx-header-in { gap: 6px; }
   .mx-top { padding-top: calc(var(--mx-head) + 20px); }

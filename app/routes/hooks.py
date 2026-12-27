@@ -113,6 +113,8 @@ def inject_globals():
         "pending_recovery_contacts_count": counts["pending_recovery_contacts"],
         "recovery_contacts_abuse_count": counts["recovery_contacts_abuse"],
         "pending_marathon_accounts_count": counts["pending_marathon_accounts"],
+        "pending_marathon_claims_count": counts["pending_marathon_claims"],
+        "marathon_reviews_count": counts["marathon_reviews"],
         "notifications_count": counts["notifications"],
         "otp": otp,
         "disk_warning": _or(None, _disk_warning),

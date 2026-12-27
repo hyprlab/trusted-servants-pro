@@ -1,6 +1,6 @@
 {% extends "marathons/account/group.html" %}
 {% from "marathons/_macros.html" import marathon_card, empty with context %}
-{% from "marathons/account/_mine.html" import line, more, dialogs with context %}
+{% from "marathons/account/_mine.html" import line, more, dialogs, claimed with context %}
 {% set first = groups.first %}
 {% block about %}{% if says %}<p class="mx-event-who">{{ says }}</p>{% endif %}{% endblock %}
 {% block page %}
@@ -15,4 +15,7 @@
 {% for key, title in [('upcoming', 'Coming up'), ('drafts', 'Drafts'), ('past', 'Past')] %}{% if groups[key] %}
 <section class="ac-section"><h2>{{ title }}</h2><div class="mx-rows">{% for c in groups[key] %}{{ line(c, steps.get(c.marathon.id)) }}{% endfor %}</div></section>
 {% endif %}{% endfor %}
+{% if claims %}
+<section class="ac-section"><h2>Claims</h2><div class="mx-rows">{% for c, claim in claims %}{{ claimed(c, claim) }}{% endfor %}</div></section>
+{% endif %}
 {% endblock %}

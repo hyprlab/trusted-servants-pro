@@ -16,6 +16,7 @@ from .models import (
     CustomForm,
     FormSubmission,
     MarathonAccount,
+    MarathonClaim,
     Post,
     RecoveryContact,
     SiteSetting,
@@ -32,6 +33,8 @@ KEYS = (
     "pending_recovery_contacts",
     "recovery_contacts_abuse",
     "pending_marathon_accounts",
+    "pending_marathon_claims",
+    "marathon_reviews",
     "notifications",
 )
 
@@ -94,6 +97,8 @@ def _review_counts(user, site):
         counts["pending_recovery_contacts"] = RecoveryContact.query.filter_by(approved=False).count()
     if may_review_marathons(user, site):
         counts["pending_marathon_accounts"] = MarathonAccount.query.filter_by(status="pending").count()
+        counts["pending_marathon_claims"] = MarathonClaim.query.filter_by(status="pending").count()
+        counts["marathon_reviews"] = counts["pending_marathon_accounts"] + counts["pending_marathon_claims"]
     return counts
 
 
