@@ -145,7 +145,7 @@ THEMES = (
     ),
 )
 BY_KEY = {t.key: t for t in THEMES}
-DEFAULT = THEMES[0]
+DEFAULT = BY_KEY["night-shift"]
 
 # What a theme sets and an admin can change in it (settings.py keeps one set
 # per theme).

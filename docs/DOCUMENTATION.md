@@ -156,7 +156,7 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 
 **Setting it up**
 
-1. Turn on **Marathon website**. TS Pro adds a homepage, the Post a marathon and About pages, and a list of fellowship types. The site stays off the air, and only admins see it, until you turn it on from its Overview.
+1. Turn on **Marathon website**. TS Pro adds a homepage, the Post a marathon and About pages, a list of fellowship types, and a design to start from: the Night Shift theme with a logo, an icon and a link preview image. Change any of it under **Design & branding**. The site stays off the air, and only admins see it, until you turn it on from its Overview.
 2. Under **Design & branding**, pick a theme and set the name, logo, colors and fonts. A theme changes the layout as well as the colors, and keeps your changes when you switch away and back. Upload one logo for light backgrounds and one for dark: the header and the footer each show the one that stands out on the color behind it. Under **Style** you choose whether the site is light, dark or the same as the visitor's device, and whether visitors can switch. The **Icons** tab has the browser tab icon and the iPhone and iPad home screen icon, and **Sharing** has the description, title and image for search results and link previews. What the header and the footer hold is under **Header** and **Footer**, the site's usual time zone with it (**Footer → Options → Time zone**).
 3. Under **Fellowship types**, keep the types you want to offer, add your own and drag them into order. The public site shows a type once a published marathon has it.
 4. Set up email under **Settings → Domain / Email**. Fellowships confirm their address with a code when they sign up, so nobody can sign up without it. They also need it to reset a password.
@@ -221,10 +221,10 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 
 **The About page**
 
-- The website starts with an **About** page at `/about`, linked in the menu. It says what a marathon is and what the site does. Edit it under **Pages**.
+- The website starts with an **About** page at `/about`, linked in the menu. It says what the site does and what a marathon is. Edit it under **Pages**.
 - To say who runs the site, add the **Person** element in the page builder: a few small lines and links, with a photo if you like. Its **Donation link** takes the link and wording from the Donations screen, and shows while donations are on.
 - **Large first paragraph** on the **Text section** element sets how the text opens.
-- The **Points** element is the cards under What we do. Add, change or reorder the points as you like, and pick an icon for each.
+- The **Points** element is the cards under Features. Add, change or reorder the points as you like, and pick an icon for each.
 
 **Addresses**
 

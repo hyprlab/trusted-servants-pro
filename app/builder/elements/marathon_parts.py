@@ -464,9 +464,9 @@ ELEMENTS = [
         ],
         {
             "eyebrow": "",
-            "heading": "Recovery, around the",
+            "heading": "Recovery around the",
             "faded": "clock",
-            "text": "Find a marathon meeting for the holidays, online or near you.",
+            "text": "Find a marathon meeting for the holidays, online or in-person",
             "search": True,
             "types": True,
             "hide_zone": False,
@@ -579,30 +579,32 @@ ELEMENTS = [
         "layout-list",
         [*_heading(), _repeater("Points", "Add point", "Point", "Text", _c("icon", "Icon", "icon"))],
         {
-            "heading": "What we do",
+            "heading": "Features",
             "text": "",
             "items": [
                 {
                     "icon": lucide("calendar-search"),
-                    "title": "One place to look",
-                    "text": "<p>Marathons from every fellowship that posts here, online and in person, in one "
-                    "list and one calendar.</p>",
+                    "title": "Centralized directory",
+                    "text": "<p>Marathons from almost every 12-step fellowship can be posted here. Each is "
+                    "searchable and filterable so users can find the one that's right for them.</p>",
                 },
                 {
                     "icon": lucide("link"),
-                    "title": "A page for each marathon",
-                    "text": "<p>The full schedule, how to join, and a short link to share. Times show in your "
-                    "own time zone.</p>",
+                    "title": "A dedicated page for each marathon",
+                    "text": "<p>Displaying the full schedule, how to join, and a short link that's easy to share. "
+                    "Times show in your own time zone.</p>",
                 },
                 {
                     "icon": lucide("users-round"),
-                    "title": "Kept by the groups",
-                    "text": "<p>Each group has an account and changes its own schedule, links and artwork.</p>",
+                    "title": "Self-serviced by your group",
+                    "text": "<p>Each group has an account and changes its own schedule, links and artwork. "
+                    "Changes are posted immediately.</p>",
                 },
                 {
                     "icon": lucide("hand-heart"),
-                    "title": "Free to use",
-                    "text": "<p>Finding a meeting costs nothing, and neither does posting a marathon.</p>",
+                    "title": "Free forever",
+                    "text": "<p>Marathon Meetings will forever be free to use for any 12-step group that needs "
+                    "it. We are donor supported. Please consider chipping in to help with our hosting costs.</p>",
                 },
             ],
         },

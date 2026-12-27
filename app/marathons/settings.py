@@ -11,20 +11,22 @@ from . import themes
 
 DEFAULTS = {
     "name": "Marathon Meetings",
-    "tagline": "Around-the-clock recovery meetings, all in one place.",
+    "tagline": "Marathon Meetings is a free service that helps recovery fellowships list their seasonal online and "
+    "in-person marathons for easy sharing.",
     "logo": "",
     "logo_dark": "",
     "logo_height": 34,
-    "logo_name": False,
-    "mode_switch": True,
+    "logo_name": True,
+    "mode_switch": False,
     "tab_icon": "",
     "home_icon": "",
-    "home_name": "",
+    "home_name": "Marathons",
     "og_enabled": True,
     "og_title": "",
     "share_image": "",
     "theme": themes.DEFAULT.key,
-    "footer_text": "Listings are posted by the fellowships that host them.",
+    "footer_text": "Marathon Meetings is a free service to help recovery fellowships list their marathons for easy "
+    "sharing and managing. Marathons are hosted and managed by individual groups and fellowships.",
     "footer_menu": True,
     "footer_menu_title": "Browse",
     "footer_account": True,

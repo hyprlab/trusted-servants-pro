@@ -20,7 +20,8 @@ the fellowships themselves.
   drafting.py       saving, copying and publishing a marathon
   mail.py           the emails accounts and the admin get
   ics.py            calendar downloads
-  seed.py           the fellowship types and pages a new site starts with
+  seed.py           the fellowship types, pages and pictures (starter/) a new
+                    site starts with
   context.py        what every page of the site renders with
   modules.py        the versions of the site's scripts, for the browser
   dispatch.py       which website answers a public address

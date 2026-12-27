@@ -41,7 +41,7 @@ SIGNS = {code: (sign, after) for code, _name, sign, after in CURRENCIES}
 MONTHS = [date(2000, m, 1).strftime("%B") for m in range(1, 13)]
 DEFAULTS = {
     "on": False,
-    "title": "Keep this site running",
+    "title": "Help keep this site running",
     "text": "This site is free to use for every fellowship. Donations cover what it costs to keep it online.",
     "url": "",
     "button": "Chip in",
@@ -53,7 +53,7 @@ DEFAULTS = {
         {"name": "Domain name", "amount": 0, "per": "year"},
     ],
     "received": [],
-    "extra_title": "If we raise more than we need",
+    "extra_title": "Proceeds donated over cost get sent to the following organizations:",
     "extra_text": "",
     "extra_to": [],
 }

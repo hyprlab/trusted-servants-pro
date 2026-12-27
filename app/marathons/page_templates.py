@@ -35,8 +35,10 @@ class PageTemplate:
 
 
 _ABOUT = (
-    "<p>A marathon is a run of recovery meetings back to back, often all day and all night over a holiday. "
-    "Groups host them so nobody has to spend a hard day alone.</p>"
+    "<p>Marathon Meetings is a free service that helps recovery fellowships list their seasonal online and "
+    "in-person marathons for easy sharing.</p><p><i>A marathon is a series of continuous recovery meetings back "
+    "to back, often all day and all night over a holiday. Groups host them so nobody has to spend a hard day "
+    "alone.</i></p>"
 )
 _POST_STEPS = {
     "heading": "Three easy steps",
@@ -136,8 +138,8 @@ TEMPLATES = [
         "What a marathon is, what the site does, and a closing call to action. Add the Person element to say "
         "who runs it.",
         (
-            ("mx_title", {"heading": "About this site", "text": ""}),
-            ("mx_text", {"heading": "What a marathon is", "html": _ABOUT, "lead": True}),
+            ("mx_title", {"heading": "About Marathon Meetings", "text": ""}),
+            ("mx_text", {"heading": "", "html": _ABOUT, "lead": True}),
             ("mx_points", {}),
             ("mx_cta", {}),
         ),
@@ -166,7 +168,7 @@ def tree_json(template, title=""):
     nodes = []
     for type_, values in template.parts:
         values = {**DEFAULTS[type_], **values}
-        if title and type_ == "mx_title" and template.key in ("mx-blank", "mx-about"):
+        if title and type_ == "mx_title" and template.key == "mx-blank":
             values["heading"] = title
         nodes.append({"id": R.new_id(), "type": type_, "props": {"content": {"mx": values}}, "children": []})
     return json.dumps({"id": "root", "type": "root", "props": {}, "children": nodes})

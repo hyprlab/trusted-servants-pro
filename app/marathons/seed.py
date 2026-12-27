@@ -1,16 +1,19 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """What the Marathon website starts with the first time it is turned on: the
-fellowship types and three pages. Anything the admin changed or deleted
+fellowship types, three pages, and the logos, icon and link preview image in
+``starter/``, each named for its setting. Its texts are the defaults in
+settings.py, donations.py and page_templates.py. Anything the admin changed or deleted
 afterwards is left alone."""
 
 import json
+from pathlib import Path
 
 from sqlalchemy import update
 
 from ..colors import slugify
 from ..models import MarathonNavItem, MarathonProgram, Page, SiteSetting, db
 from ..models.marathons import load_settings
-from . import page_templates, parts
+from . import artwork, page_templates, parts
 from .vocab import PROGRAMS
 
 # (template, title, address)
@@ -49,6 +52,7 @@ def _new_page(key, title, slug):
 
 
 MENU = [("Marathons", "/marathons"), ("Fellowships", "/fellowships")]
+STARTER = Path(__file__).parent / "starter"
 # What the settings of a website that has all this hold.
 DONE = {"menu_made": True, "seeded": True}
 
@@ -87,6 +91,14 @@ def _add_to_menu(page):
     db.session.add(MarathonNavItem(position=after, label=page.title, url=f"/{page.slug}"))
 
 
+def _seed_look(stored):
+    """The pictures, and light pages below Night Shift's dark hero."""
+    stored.setdefault("mode", "light")
+    for file in sorted(STARTER.iterdir()):
+        if file.stem not in stored:
+            stored[file.stem] = artwork.keep(file.read_bytes(), file.suffix[1:])
+
+
 def ensure_site(site):
     """Seed once, and always leave the site with a homepage. The caller
     commits."""
@@ -102,6 +114,7 @@ def ensure_site(site):
         if db.session.get(Page, site.marathon_homepage_page_id or 0) is None:
             site.marathon_homepage_page_id = made["mx-home"].id
         _add_to_menu(made["mx-about"])
+        _seed_look(stored)
         stored["seeded"] = True
         site.marathon_settings_json = json.dumps(stored)
     elif db.session.get(Page, site.marathon_homepage_page_id or 0) is None:

@@ -31,6 +31,7 @@ New features:
 - artwork and group logo uploads for marathons, saved as WebP with a JPEG version for link previews and older browsers
 - adding and editing any marathon in TS Pro admin, for groups with or without an account
 - ten themes for the Marathon website, each with a moving hero that follows the mouse
+- a Marathon website that starts complete: the Night Shift theme, a logo, an icon, a link preview image, and Home, Post a marathon and About pages with their texts
 - the meetings that are on, with Join buttons and a live ring of the time left, on the homepage and on a marathon's page
 - marathon artwork that opens full screen, with zoom and pan
 - pages that use the full width of the window on the Marathon website
@@ -56,6 +57,7 @@ Changes:
 - Emails take the colors and fonts of the website that is on, unless another style is picked
 - The logos in emails are inside the email, so they show in mail apps that block remote pictures; through TS Pro Relay this needs version 2.2.0
 - a staging sync updates pages in place, so they keep their history
+- a website bundle with only the Marathon website can't be imported by versions before 6.0.0
 - a staging sync moves only the website that is on, and leaves the other one alone
 - the link preview on the branding screen no longer has a thick gray edge
 - the database reads and saves at the same time, so busy sites answer faster
