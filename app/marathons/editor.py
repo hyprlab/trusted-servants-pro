@@ -226,14 +226,14 @@ def _offer(marathon, online):
 # ———— Artwork ————
 
 
-def _change_picture(holder, field, max_side):
+def _change_picture(holder, field, store):
     """Store or remove the picture a form sent, in ``holder.field``."""
     upload, old = request.files.get("picture"), getattr(holder, field)
     if request.form.get("remove") == "1":
         setattr(holder, field, None)
     elif upload and upload.filename:
         try:
-            setattr(holder, field, artwork.store(upload, max_side))
+            setattr(holder, field, store(upload))
         except artwork.ArtworkError as e:
             flash(str(e), "danger")
             return
@@ -246,14 +246,14 @@ def _change_picture(holder, field, max_side):
 
 def upload_artwork(desk, marathon_id):
     marathon = desk.find(marathon_id)
-    _change_picture(marathon, "artwork_filename", artwork.MAX_SIDE)
+    _change_picture(marathon, "artwork_filename", artwork.store)
     return _to_tab(desk, marathon, "artwork")
 
 
 def upload_logo(desk, marathon_id):
     """The group's logo, the same one as in its profile."""
     marathon = desk.find(marathon_id)
-    _change_picture(marathon.account, "logo_filename", artwork.LOGO_SIDE)
+    _change_picture(marathon.account, "logo_filename", artwork.store_logo)
     return _to_tab(desk, marathon, "artwork")
 
 

@@ -92,6 +92,9 @@ html:not([data-theme="dark"]) .mx-ring-done { stroke: var(--done, oklch(from var
 .mx-host { display: flex; align-items: center; gap: 12px; }
 .mx-host img { width: 46px; height: 46px; border-radius: var(--mx-r-s); object-fit: cover; }
 .mx-host a { color: inherit; }
+/* A see-through logo: js/header.js sets --back where it wouldn't show. */
+img[data-group-tones] { background: var(--back, transparent); object-fit: contain; }
+.mx-group-logo[data-group-tones] { padding: 8%; box-shadow: none; }
 .mx-contact { display: grid; gap: 7px; list-style: none; font-size: .98rem; }
 .mx-contact li { display: flex; gap: 10px; align-items: baseline; min-width: 0; overflow-wrap: anywhere; }
 .mx-contact .icon { color: var(--mx-soft); }

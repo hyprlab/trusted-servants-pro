@@ -7,6 +7,7 @@ import hashlib
 import os
 from datetime import timedelta
 
+from flask import request
 from flask.sessions import SecureCookieSessionInterface
 from flask_login import LoginManager
 from flask_wtf.csrf import CSRFProtect
@@ -120,6 +121,15 @@ def _session_lifetime_days():
     return _session_days
 
 
+def _limit_marathon_requests():
+    """Anyone may have an account there, and a large file would be taken in
+    whole before a view could refuse it."""
+    if request.blueprint == "marathons":
+        from ..marathons.artwork import MAX_REQUEST
+
+        request.max_content_length = MAX_REQUEST
+
+
 def configure(app):
     """Configure the app from the environment and set up its extensions."""
     data_dir, upload_dir = _data_dirs()
@@ -166,4 +176,5 @@ def configure(app):
     with app.app_context():
         database.set_up(app, db.engine)
     login_manager.init_app(app)
+    app.before_request(_limit_marathon_requests)  # before CSRF reads the form
     csrf.init_app(app)

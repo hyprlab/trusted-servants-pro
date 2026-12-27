@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Uploaded artwork and logos. Every picture is made smaller and written again
 as WebP: that drops hidden data (where a photo was taken), anything that isn't
-a picture, and most of the size. The file as it was sent is never kept.
+a picture, and most of the size. The file as it was sent is never kept. A logo
+with see-through parts becomes a PNG instead, which shows them everywhere.
 
 Link previews, and apps that can't show WebP, get a JPEG version of it from
 ``jpeg``: the same name ending in .jpg, made when it is first asked for."""
@@ -16,7 +17,9 @@ from ..models import Marathon, MarathonAccount, SiteSetting
 from ..thumbnails import cleanup_for, ensure_jpeg, ensure_thumb
 from . import settings
 
-MAX_BYTES = 20 * 1024 * 1024
+MAX_MB = 10
+MAX_BYTES = MAX_MB * 1024 * 1024
+MAX_REQUEST = MAX_BYTES + 1024 * 1024  # with the form around it
 MAX_PIXELS = 60_000_000
 MAX_SIDE = 2048
 LOGO_SIDE = 800
@@ -54,7 +57,7 @@ def opened(data, kinds=frozenset(KINDS)):
 def read(upload):
     data = upload.stream.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
-        raise ArtworkError("That picture is over 20 MB. Save a smaller copy and try again.")
+        raise ArtworkError(f"That picture is over {MAX_MB} MB. Save a smaller copy and try again.")
     return data
 
 
@@ -67,15 +70,33 @@ def keep(data, ext):
 
 
 def store(upload, max_side=MAX_SIDE):
-    """Save an uploaded picture and return its stored name."""
+    """Save an uploaded picture as WebP and return its stored name."""
+    return _keep_webp(_ready(upload, max_side))
+
+
+def store_logo(upload):
+    """Save a group's logo and return its stored name."""
+    im = _ready(upload, LOGO_SIDE)
+    if im.mode != "RGBA" or im.getchannel("A").getextrema()[0] == 255:
+        return _keep_webp(im)
+    data = BytesIO()
+    im.save(data, "PNG", optimize=True)
+    return keep(data.getvalue(), "png")
+
+
+def _ready(upload, max_side):
     im = opened(read(upload))
     if im.mode in ("LA", "P", "PA"):
         im = im.convert("RGBA")
     elif im.mode.startswith("I"):  # 16-bit gray, which would turn out white
         im = im.convert("I").point(lambda value: value / 256).convert("L")
     im.thumbnail((max_side, max_side))
+    return _in_web_colors(im)
+
+
+def _keep_webp(im):
     data = BytesIO()
-    _in_web_colors(im).save(data, "WEBP", quality=WEBP_QUALITY, method=4)
+    im.save(data, "WEBP", quality=WEBP_QUALITY, method=4)
     return keep(data.getvalue(), "webp")
 
 

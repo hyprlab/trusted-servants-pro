@@ -1,5 +1,5 @@
 {% extends "marathons/base.html" %}
-{% from "marathons/_macros.html" import marathon_card, copy, tags, zone_button, crest, dial, on_now with context %}
+{% from "marathons/_macros.html" import marathon_card, copy, tags, zone_button, crest, group_logo, dial, on_now with context %}
 {% from "marathons/_platform.html" import sign with context %}
 {% set m = marathon %}
 {% set page_og_title = m.title %}
@@ -142,7 +142,7 @@
         {% if m.location_notes %}<p><span class="mx-lines">{{ m.location_notes }}</span></p>{% endif %}</section>
       {% endif %}
       <section class="mx-panel"><h2>{{ icon('users') }}Host</h2>
-        <p class="mx-host">{% if m.account.logo_filename %}<img src="{{ mx_art(m.account.logo_filename, 240) }}" alt="">{% endif %}<a href="{{ url_for('marathons.fellowship_page', slug=m.account.slug) }}"><b>{{ m.account.group_name }}</b></a></p>
+        <p class="mx-host">{% if m.account.logo_filename %}{{ group_logo(m.account.logo_filename, 240) }}{% endif %}<a href="{{ url_for('marathons.fellowship_page', slug=m.account.slug) }}"><b>{{ m.account.group_name }}</b></a></p>
         <ul class="mx-contact">
           {% if m.contact_name %}<li>{{ icon('user') }}{{ m.contact_name }}</li>{% endif %}
           {% if m.contact_email %}<li>{{ icon('mail') }}<a href="mailto:{{ m.contact_email }}">{{ m.contact_email }}</a></li>{% endif %}

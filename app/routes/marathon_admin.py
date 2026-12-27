@@ -8,7 +8,7 @@ from flask_login import current_user
 
 from .. import website_overview
 from ..marathons import accounts as fellowship_accounts
-from ..marathons import drafting, queries, search, times
+from ..marathons import artwork, drafting, queries, search, times
 from ..marathons import settings as marathon_settings
 from ..marathons.context import art_url, base_url, cards, ink_on, join_url
 from ..models import Marathon, MarathonAccount, MarathonProgram, db
@@ -26,6 +26,7 @@ def render(name, folder="marathon_admin", **more):
         mx=marathon_settings.get(s),
         mx_art=art_url,
         mx_ink_on=ink_on,
+        mx_max_mb=artwork.MAX_MB,
         zone=marathon_settings.default_zone(s),
         **more,
     )

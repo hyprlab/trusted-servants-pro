@@ -2,7 +2,7 @@
    online and in-person parts of a form, and artwork. The editor brings its
    parts in one by one (tabs.js), so each is set up as it comes. */
 import { $, all } from "./dom.js";
-import { dropZone } from "./drop.js";
+import { dropZone, fits } from "./drop.js";
 import "./links.js";
 import { startPlaces } from "./places.js";
 import { startSegments } from "./segments.js";
@@ -52,7 +52,7 @@ function plusDays(day, n) {
 // ———— Artwork ————
 function pickLogo(input) {
   const file = input.files[0], box = input.closest("[data-logo]");
-  if (!file) return;
+  if (!file || !fits(input)) return;
   const picture = Object.assign(new Image(), { src: URL.createObjectURL(file), alt: "The logo you chose" });
   $(".ac-logo > :first-child", box).replaceWith(picture);
   $("[data-says]", box).textContent = `${file.name}. Save to keep it.`;

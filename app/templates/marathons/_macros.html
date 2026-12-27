@@ -114,9 +114,15 @@
 </article>
 {%- endmacro %}
 
+{#- A group's logo. One with see-through parts says how bright the rest is, for
+    js/header.js to put something behind it where it wouldn't show. -#}
+{%- macro group_logo(stored, size, cls='', lazy=false) -%}
+{% set tones = mx_logo_tones(stored) %}<img{% if cls %} class="{{ cls }}"{% endif %} src="{{ mx_art(stored, size) }}" alt=""{% if lazy %} loading="lazy"{% endif %}{% if tones %} data-group-tones="{{ tones }}"{% endif %}>
+{%- endmacro %}
+
 {#- Beside the title: the group's logo, or the fellowship's letters. -#}
 {%- macro crest(group, code) -%}
-{% if group.logo_filename %}<span class="mx-crest"><img class="mx-group-logo" src="{{ mx_art(group.logo_filename, 400) }}" alt=""></span>
+{% if group.logo_filename %}<span class="mx-crest">{{ group_logo(group.logo_filename, 400, 'mx-group-logo') }}</span>
 {%- else %}<span class="mx-event-code" aria-hidden="true">{{ code or '24' }}</span>{% endif %}
 {%- endmacro %}
 

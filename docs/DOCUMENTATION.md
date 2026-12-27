@@ -181,7 +181,7 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 - An online marathon can be held on Zoom, Google Meet, Microsoft Teams, Discord, [Room](https://roomapp.dev) or anything else with a link. Paste the link on the **Where** tab and the platform is picked from it; a Room server is known by how its links look, whatever its address. The tab asks only for what goes with that platform: a Discord invite has no Meeting ID, passcode or phone numbers. The Join buttons, the calendar files and the search name the platform.
 - A single meeting can have its own link, on the same platform or another, on the **Schedule** tab under **More**.
 - A web address can be typed without `https://`, which is added. One that can't be right is refused.
-- Artwork can be JPG, PNG, WebP or GIF, up to 20 MB. It is saved again as WebP, at most 2048 pixels on its long side, and the original file is not kept. This also removes hidden data such as where a photo was taken. Link previews, and browsers and apps that can't show WebP, get a JPEG version.
+- Artwork can be JPG, PNG, WebP or GIF, up to 10 MB. It is saved again as WebP, at most 2048 pixels on its long side, and the original file is not kept. This also removes hidden data such as where a photo was taken. Link previews, and browsers and apps that can't show WebP, get a JPEG version. A group logo with a transparent background is saved as PNG and keeps it.
 
 **Time zones**
 

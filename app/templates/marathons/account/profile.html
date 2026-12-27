@@ -10,9 +10,9 @@
         {{ zone_field('Your time zone', 'New marathons start with this one.') }}{{ area('about', 'About your group', 'A few lines for your page on this site.') }}</div></div>
       <div class="ac-panel">{{ meets_field('How does your group meet?') }}</div></div>
     <div class="ac-stack">
-      <div class="ac-panel{% if problems.logo %} has-problem{% endif %}" data-logo><h2>Logo</h2><p class="ac-lead">On your page and on every marathon you host. A square one fits best.</p>
+      <div class="ac-panel{% if problems.logo %} has-problem{% endif %}" data-logo><h2>Logo</h2><p class="ac-lead">On your page and on every marathon you host. A square one fits best, and a PNG keeps its transparent background. JPG, PNG, WebP or GIF, up to {{ mx_max_mb }} MB.</p>
         <div class="ac-logo">{% if account.logo_filename %}<img src="{{ mx_art(account.logo_filename, 400) }}" alt="Your logo">{% else %}<span class="mx-group-code" aria-hidden="true" style="--n: {{ [(account.program.code if account.program else '')|length, 2]|max }}">{{ account.program.code if account.program else account.group_name[:2] }}</span>{% endif %}
-          <div><input class="ac-file" id="logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><label class="mx-btn mx-btn--quiet" for="logo">{{ icon('upload') }}{{ 'Replace it' if account.logo_filename else 'Choose a picture' }}</label>
+          <div><input class="ac-file" id="logo" name="logo" type="file" data-max-mb="{{ mx_max_mb }}" accept="image/jpeg,image/png,image/webp,image/gif"><label class="mx-btn mx-btn--quiet" for="logo">{{ icon('upload') }}{{ 'Replace it' if account.logo_filename else 'Choose a picture' }}</label>
             {% if account.logo_filename %}<label class="ac-check"><input type="checkbox" name="remove_logo" value="1"> Remove the logo</label>{% endif %}<p class="ac-help" data-says role="status"></p></div></div>
         {% if problems.logo %}<p class="ac-problem">{{ problems.logo }}</p>{% endif %}</div>
       <div class="ac-panel"><h2>Who we can reach</h2><p class="ac-lead">Only we see this.</p>{{ text('contact_name', 'Contact name') }}{{ text('phone', 'Phone', type='tel') }}</div></div></div>

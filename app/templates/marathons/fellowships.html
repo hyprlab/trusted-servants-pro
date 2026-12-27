@@ -1,7 +1,7 @@
 {#- The groups that post here, found by name, place or fellowship. The bar is
     the marathon list's (_filters.html, site.js), its types always in view. -#}
 {% extends "marathons/base.html" %}
-{% from "marathons/_macros.html" import page_top, program_pill, dial, empty, grow, meant_as with context %}
+{% from "marathons/_macros.html" import page_top, program_pill, dial, empty, group_logo, grow, meant_as with context %}
 {% block title %}Fellowships · {{ mx.name }}{% endblock %}
 {% block content %}
 {{ page_top('Fellowships', 'Find a group, and see everything it hosts.') }}
@@ -25,7 +25,7 @@
   <div class="mx-group-grid" data-mx-list data-total="{{ total }}">
     {% for g in groups %}{% set p = g.program %}{% set color = p.color if p else mx.brand %}{% set here = ahead.get(g.id) %}
     <a class="mx-group" href="{{ url_for('marathons.fellowship_page', slug=g.slug) }}" style="--c: {{ color }}; --ci: {{ mx_ink_on(color) }}">
-      {% if g.logo_filename %}<img src="{{ mx_art(g.logo_filename, 240) }}" alt="" loading="lazy">{% else %}<span class="mx-group-code" style="--n: {{ [(p.code if p else '')|length, 2]|max }}">{{ p.code if p else g.group_name[:2] }}</span>{% endif %}
+      {% if g.logo_filename %}{{ group_logo(g.logo_filename, 240, lazy=true) }}{% else %}<span class="mx-group-code" style="--n: {{ [(p.code if p else '')|length, 2]|max }}">{{ p.code if p else g.group_name[:2] }}</span>{% endif %}
       <span class="mx-group-text">
         <b>{{ g.group_name }}</b>
         <small>{% if g.region %}{% if g.meets_in_person %}{{ p.code ~ ' in ' if p }}{{ g.region }}{% else %}{{ p.code ~ ', based in ' if p else 'Based in ' }}{{ g.region }}{% endif %}{% elif p %}{{ p.name }}{% endif %}</small>

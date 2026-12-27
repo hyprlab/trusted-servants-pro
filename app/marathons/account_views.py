@@ -159,7 +159,7 @@ def account_home():
 def _save_logo(account):
     upload = request.files.get("logo")
     if upload and upload.filename:
-        old, account.logo_filename = account.logo_filename, artwork.store(upload, max_side=artwork.LOGO_SIDE)
+        old, account.logo_filename = account.logo_filename, artwork.store_logo(upload)
     elif request.form.get("remove_logo") == "1":
         old, account.logo_filename = account.logo_filename, None
     else:

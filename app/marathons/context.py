@@ -148,6 +148,8 @@ def site_context(site=None):
         "mx_logos": logos.versions(s),
         "mx_art": art_url,
         "mx_link_picture": link_picture,
+        "mx_logo_tones": logos.tones,
+        "mx_max_mb": artwork.MAX_MB,
         "mx_ink_on": ink_on,
         "search_meant": search.meant,
         "schedule_parts": schedule.PARTS,

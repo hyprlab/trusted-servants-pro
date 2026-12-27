@@ -7,6 +7,7 @@ from flask import request as _request
 from flask_login import current_user as _current_user
 
 from .. import maintenance
+from ..marathons import artwork
 from ..models import SiteSetting as _SiteSetting
 
 
@@ -21,13 +22,18 @@ from ..models import SiteSetting as _SiteSetting
 # runs, so the bundle-restore form would otherwise navigate to a bare
 # error body the browser renders as a blank page. Flash a useful message
 # and bounce back to where the user came from so they see what went wrong.
-def _handle_413(_err):
+def _too_large():
+    if _request.blueprint == "marathons":
+        return f"That is too large to send. A picture can be up to {artwork.MAX_MB} MB."
     cap_mb = current_app.config.get("MAX_CONTENT_LENGTH", 0) // (1024 * 1024)
-    _flash(
+    return (
         f"Upload too large — exceeds the {cap_mb} MB limit. "
-        f"Raise TSP_MAX_UPLOAD_MB on the server and restart, then retry.",
-        "danger",
+        f"Raise TSP_MAX_UPLOAD_MB on the server and restart, then retry."
     )
+
+
+def _handle_413(_err):
+    _flash(_too_large(), "danger")
     # Prefer the Referer so the user lands back on the form that
     # triggered the upload; fall back to the admin index. Validate
     # the referrer points at this host to avoid open-redirect.

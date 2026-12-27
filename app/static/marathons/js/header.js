@@ -1,6 +1,7 @@
 /* The header takes the color of whatever it lies on at the top of the page,
    and shrinks over the first stretch of scrolling. The logo there and in the
-   footer is the version that reads best on its background. Loaded right after
+   footer is the version that reads best on its background, and a group's
+   see-through logo gets a backing where it wouldn't show. Loaded right after
    <main>, so all of it is right the first time the page is drawn. */
 "use strict";
 {
@@ -101,8 +102,8 @@
   const WHITE_TEXT_UNTIL = .3;
   /** How well the parts of a logo that are hardest to see stand out: 1 is not
       at all, and past 4.5 more makes no difference. */
-  function reads(img, ground) {
-    const ratios = img.dataset.tones.split(" ")
+  function reads(tones, ground) {
+    const ratios = tones.split(" ")
       .map(tone => (Math.max(tone, ground) + .05) / (Math.min(tone, ground) + .05)).sort((a, b) => a - b);
     return Math.min(4.5, (ratios[0] + ratios[1]) / 2);
   }
@@ -114,22 +115,42 @@
     const ground = light(color);
     const side = ground > WHITE_TEXT_UNTIL ? "light" : "dark";
     const made = both.find(img => img.dataset.madeFor === side), other = both.find(img => img !== made);
-    const swap = made.dataset.tones && other.dataset.tones && reads(other, ground) > 1.25 * reads(made, ground);
+    const [own, others] = [made.dataset.tones, other.dataset.tones];
+    const swap = own && others && reads(others, ground) > 1.25 * reads(own, ground);
     made.hidden = Boolean(swap);
     other.hidden = !swap;
   }
   const colorOf = spot => spot.color || layered(spot.style);
-  /** The logos outside the header, on the nearest background behind them. */
+  /** The nearest background behind an element. */
+  function behind(el) {
+    let spot = null;
+    for (let at = el.parentElement; at && !spot; at = at.parentElement) spot = ground(at);
+    return spot ? colorOf(spot) : [255, 255, 255];
+  }
+  /** The logos outside the header. */
   async function matchLogos() {
     for (const logo of document.querySelectorAll("[data-mx-logo]")) {
       if (header?.contains(logo)) continue;
-      let spot = null;
-      for (let el = logo.parentElement; el && !spot; el = el.parentElement) spot = ground(el);
-      const color = spot ? colorOf(spot) : [255, 255, 255];
+      const color = behind(logo);
       showLogo(logo, color instanceof Promise ? await color : color);
     }
   }
   window.mxMatchLogos = matchLogos;
+
+  // ———— A group's see-through logo ————
+
+  const BACKINGS = { "#fff": 1, "#17131a": .007 };
+  /** White or near black behind one that is hard to see where it lies. */
+  async function back(img) {
+    const { groupTones: tones } = img.dataset, here = reads(tones, light(await behind(img)));
+    const [best] = Object.keys(BACKINGS).sort((a, b) => reads(tones, BACKINGS[b]) - reads(tones, BACKINGS[a]));
+    const needs = here < 2 && reads(tones, BACKINGS[best]) > 1.25 * here;
+    img.style.setProperty("--back", needs ? best : "transparent");
+  }
+  const backAll = () => document.querySelectorAll("[data-group-tones]").forEach(back);
+  // Lists grow and are searched in place.
+  document.addEventListener("load", e => { if (e.target.dataset?.groupTones) back(e.target); }, true);
+  addEventListener("mx:swap", backAll);
 
   async function match() {
     if (!header) return;
@@ -146,14 +167,22 @@
     header.style.setProperty("--mx-head-ink", light(color) > WHITE_TEXT_UNTIL ? "#17131a" : "#fff");
     header.querySelectorAll("[data-mx-logo]").forEach(logo => showLogo(logo, color));
   }
-  const matchAll = () => { match(); matchLogos(); };
+  const matchAll = () => { match(); matchLogos(); backAll(); };
 
   const shrink = () => header?.style.setProperty("--p", Math.min(1, Math.max(0, scrollY / SHRUNK_AT)).toFixed(3));
   addEventListener("scroll", shrink, { passive: true });
   addEventListener("resize", match);
-  new MutationObserver(matchAll).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  /** Again once the backgrounds have eased to their new color. */
+  async function matchMode() {
+    matchAll();
+    const easing = document.getAnimations().filter(a => a.transitionProperty === "background-color");
+    await Promise.allSettled(easing.map(a => a.finished));
+    matchAll();
+  }
+  new MutationObserver(matchMode).observe(document.documentElement, { attributeFilter: ["data-theme"] });
   shrink();
   match();
+  backAll();
   // In the page builder the first element and the header can change at any
   // moment.
   if (document.body.hasAttribute("data-hw-canvas")) setInterval(() => { header = find(); matchAll(); }, 900);
