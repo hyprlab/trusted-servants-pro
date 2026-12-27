@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 6.1.0 — 2026-12-26 (latest)
+
 New features:
 
 - fellowships can claim marathons an admin posted for them, and an admin hands them over
@@ -17,7 +19,7 @@ Fixes:
 
 - a long site name running into the account button on phones on a Marathon website
 
-## 6.0.3 — 2026-12-26 (latest)
+## 6.0.3 — 2026-12-26
 
 Fixes:
 
