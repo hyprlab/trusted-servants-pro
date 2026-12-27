@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+Changes:
+
+- the Marathon website moved to its own edition, the image `hyprlab/tspro:marathon`; an install that has it on should switch to that image before updating
+
 Fixes:
 
 - the dashboard's gauges still loading after you leave the page
