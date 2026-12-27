@@ -1,24 +1,42 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Claiming a marathon. The admins post for groups that have no account, and
-the people of such a group can sign up later and ask for its marathons. An
-admin answers, and what is handed over is theirs to change from then on."""
+the people of such a group sign up with its marathon (joining.py) or ask for
+it from the account they have (claim_views.py). An admin answers, and what is
+handed over is theirs to change from then on. The answer is also the one for
+an account that was made with the claim."""
 
 from datetime import timedelta
 
 from sqlalchemy.orm import joinedload
 
 from ..models import Marathon, MarathonAccount, MarathonClaim, db
-from . import artwork, times
+from . import artwork, places, times
+from .profile import MEETS
 
 NOTE = 1200  # characters
 MOST = 10  # how many of one group's can wait at once
 # What a group's profile takes over from the one the admins kept for it.
+KNOWN = ("group_name", "program_id", "website", "timezone", "country", "city", "postal_code")
 PROFILE = ("logo_filename", "website", "about", "program_id")
 
 
 def can_be_claimed(marathon):
     """Whether it is of a group nobody signs in for."""
     return bool(marathon is not None and marathon.is_public and not marathon.account.reach)
+
+
+def find(slug):
+    """The marathon at an address, when it can be claimed."""
+    marathon = Marathon.query.filter_by(slug=slug).first() if slug else None
+    return marathon if can_be_claimed(marathon) else None
+
+
+def known_of(group):
+    """What the admins know of a group, to start its sign-up form with."""
+    known = {name: getattr(group, name) or "" for name in KNOWN}
+    known["country"] = known["country"] or places.country_of(group.timezone)
+    known.update({name: "1" if getattr(group, name) else "" for name in MEETS})
+    return {name: value for name, value in known.items() if value}
 
 
 def waiting():
@@ -80,17 +98,35 @@ def moved(marathon):
             _close(claim, "approved")
 
 
-def decline(claim, answer):
+def _turn_down(claim, answer):
+    """Say no, also to an account that was only asked for with this claim."""
     _close(claim, "declined", answer)
+    account = claim.account
+    if account.status == "pending" and not any(c.status == "pending" for c in account.claims):
+        account.status, account.reviewed_at = "declined", claim.answered_at
+        account.status_note = claim.answer
+
+
+def decline(claim, answer):
+    _turn_down(claim, answer)
     db.session.commit()
+
+
+def drop(account):
+    """Close what a group asked for when its account is declined."""
+    for claim in account.claims:
+        if claim.status == "pending":
+            _close(claim, "declined", account.status_note or "")
 
 
 def hand_over(claim, *, everything=False, answer=""):
     """Give the marathon to the group that asked, and with ``everything`` the
-    others of the group it was listed under. That group goes once it has none
-    left. Returns ``(marathons, claims that lost out)``."""
+    others of the group it was listed under. A new account is approved with it,
+    and the group the admins kept goes once it has none left. Returns ``(marathons, claims that lost out)``."""
     old, new = claim.marathon.account, claim.account
     given = [claim.marathon, *(others(claim) if everything else [])]
+    if new.status == "pending":
+        new.status, new.reviewed_at = "approved", times.utcnow()
     lost = []
     for marathon in given:
         marathon.account = new
@@ -98,7 +134,7 @@ def hand_over(claim, *, everything=False, answer=""):
             if other.status == "pending" and other.account_id == new.id:
                 _close(other, "approved", answer)
             elif other.status == "pending":
-                _close(other, "declined", "Another group's claim was accepted.")
+                _turn_down(other, "Another group's claim was accepted.")
                 lost.append(other)
     db.session.commit()
     if not old.reach and not Marathon.query.filter_by(account_id=old.id).first():

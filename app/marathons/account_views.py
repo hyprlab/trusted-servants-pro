@@ -16,10 +16,25 @@ from .profile import MEETS, TEXT, profile_values
 # ———— Signing in ————
 
 
+CLAIM_PATH = "/account/claim/"
+
+
+def _claiming():
+    """The address of the marathon someone signs in to claim, or ""."""
+    after = session.get("mx_next", "")
+    return after.removeprefix(CLAIM_PATH) if after.startswith(CLAIM_PATH) else ""
+
+
+def _come_back_for(slug):
+    """Sign in and go on to claim a marathon, or to the account without."""
+    if slug and claims.find(slug):
+        session["mx_next"] = CLAIM_PATH + slug
+    elif _claiming():
+        session.pop("mx_next")
+
+
 def _sign_in_page(email="", error=""):
-    # Someone here to claim a marathon (claim_views.py) is told so.
-    claiming = session.get("mx_next", "").startswith("/account/claim/")
-    return page("sign_in", email=email, error=error, claiming=claiming)
+    return page("sign_in", email=email, error=error, claiming=_claiming())
 
 
 @bp.route("/account/sign-in", methods=["GET", "POST"])
@@ -27,6 +42,7 @@ def sign_in():
     if request.method == "GET":
         if accounts.current() is not None:
             return redirect(url_for("marathons.account_home"))
+        _come_back_for(request.args.get("claim", ""))
         return _sign_in_page()
     email, ip = accounts.clean_email(request.form.get("email")), request.remote_addr or ""
     if accounts.limited("mx_user", email) or accounts.limited("mx_ip", ip):

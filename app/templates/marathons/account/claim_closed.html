@@ -1,0 +1,6 @@
+{#- Claiming a marathon while nobody can sign up. -#}
+{% extends "marathons/account/door.html" %}
+{% block page_title %}Claim {{ marathon.title }}{% endblock %}
+{% block words %}<h1>Claim {{ marathon.title }}</h1><p class="mx-lead">{% if mx.contact_email %}Write to <a href="mailto:{{ mx.contact_email }}">{{ mx.contact_email }}</a>, and we'll set up an account for your group.{% else %}Claims need an account, and we aren't taking new accounts right now.{% endif %}</p>
+<p class="ac-door-more">Already have one? <a href="{{ url_for('marathons.sign_in', claim=marathon.slug) }}">Sign in</a></p>
+<a class="mx-btn mx-btn--glass" href="{{ c.url }}">Back to the marathon</a>{% endblock %}

@@ -41,7 +41,7 @@ def marathon_dashboard():
     s = _get_site_setting()
     now, zone = times.utcnow(), marathon_settings.default_zone(s)
     ahead = queries.public().filter(Marathon.ends_at > now).order_by(Marathon.starts_at)
-    waiting = MarathonAccount.query.filter_by(status="pending").order_by(MarathonAccount.created_at)
+    waiting = MarathonAccount.to_approve().order_by(MarathonAccount.created_at)
     order, hidden = website_overview.marathon_layout(current_user)
     return render(
         "overview",

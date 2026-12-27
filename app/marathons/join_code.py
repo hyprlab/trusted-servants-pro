@@ -20,7 +20,8 @@ SESSION_KEY = "mx_signup"
 CODE_LIFE = timedelta(minutes=15)
 KEPT = timedelta(days=1)  # to go on with, or to correct the form
 TRIES = 5  # for one code
-NOT_KEPT = ("csrf_token", "cf-turnstile-response", "company")
+CLAIM = "claim"  # the field with the marathon it claims, by its address
+NOT_KEPT = ("csrf_token", "cf-turnstile-response", "company", CLAIM)
 
 
 def _hashed(*parts):
@@ -40,7 +41,7 @@ def form_of(row):
     return MultiDict((name, value) for name, value in json.loads(row.form_json))
 
 
-def keep(form, email):
+def keep(form, email, claim=None):
     """Keep a form in place of the one this browser sent before."""
     forget()
     MarathonSignup.query.filter(MarathonSignup.created_at < times.utcnow() - KEPT).delete(
@@ -48,6 +49,7 @@ def keep(form, email):
     )
     session[SESSION_KEY] = secrets.token_urlsafe(32)
     fields = [(k, v) for k, v in form.items(multi=True) if k not in NOT_KEPT]
+    fields += [(CLAIM, claim)] if claim else []
     row = MarathonSignup(
         key_hash=_hashed(session[SESSION_KEY]),
         email=email,

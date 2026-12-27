@@ -80,17 +80,20 @@ def claimed(site, claim):
     )
 
 
-def claim_accepted(site, claim, moved):
+def claim_accepted(site, claim, moved, token=""):
+    """With a ``token`` for a new account, which has yet to choose its password."""
     names = ", ".join(m.title for m in moved)
     return _send(
         site,
         claim.account.reach,
         "Your marathon is yours to manage" if len(moved) == 1 else "Your marathons are yours to manage",
         f"{names} {'is' if len(moved) == 1 else 'are'} now in the account of {claim.account.group_name}. "
-        "Sign in to change the details, the schedule or the artwork.",
-        link=_public_url_for("marathons.account_home"),
-        label="Open your marathons",
-        note=claim.answer or "",
+        f"{'Choose a password' if token else 'Sign in'} to change the details, the schedule or the artwork.",
+        link=_public_url_for("marathons.reset_password", token=token)
+        if token
+        else _public_url_for("marathons.account_home"),
+        label="Choose a password" if token else "Open your marathons",
+        note=" ".join(filter(None, [claim.answer, "The link works once, for seven days." if token else ""])),
     )
 
 
@@ -100,7 +103,7 @@ def claim_declined(site, claim):
         site,
         claim.account.reach,
         "About the marathon you claimed",
-        f"We couldn't hand {claim.marathon.title} over to {claim.account.group_name}. {claim.answer or ''}".strip(),
+        f"We couldn't hand {claim.marathon.title} over to you. {claim.answer or ''}".strip(),
         note=f"Questions? Write to {contact}." if contact else "",
     )
 

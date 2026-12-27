@@ -1,0 +1,8 @@
+{#- Claiming a marathon without an account: the sign-up form, with the marathon
+    above it (claims.py). -#}
+{% extends "marathons/account/base.html" %}
+{% from "marathons/_macros.html" import page_top, marathon_row with context %}
+{% block page_title %}Claim {{ claiming.title }}{% endblock %}
+{% block top %}{{ page_top('Claim your marathon', "Create an account for your group. Once we've confirmed the marathon is yours, you can change its details, schedule and artwork.") }}{% endblock %}
+{% block page %}<div class="ac-stack"><div class="mx-rows">{{ marathon_row(c, 'h2') }}</div>
+{% set part = 'h2' %}{% include "marathons/account/_join_form.html" %}</div>{% endblock %}

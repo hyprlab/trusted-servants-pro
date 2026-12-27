@@ -185,7 +185,7 @@ def _recovery_contacts(user, site):
 def _marathon_accounts(user, site):
     if not attention.may_review_marathons(user, site):
         return
-    waiting = MarathonAccount.query.filter_by(status="pending").order_by(MarathonAccount.created_at.desc())
+    waiting = MarathonAccount.to_approve().order_by(MarathonAccount.created_at.desc())
     for a in waiting:
         title, body = f"Account to approve: {a.group_name}", f"{a.contact_name} · {a.email}"
         url = url_for("main.marathon_account_view", account_id=a.id)

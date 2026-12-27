@@ -16,7 +16,7 @@ from ..auth.policy import (
     validate_password_policy,
 )
 from ..marathons import accounts as fellowship_accounts
-from ..marathons import artwork, drafting, mail, queries, search, times
+from ..marathons import artwork, claims, drafting, mail, queries, search, times
 from ..marathons import settings as marathon_settings
 from ..marathons.context import cards
 from ..models import MarathonAccount, MarathonProgram, db
@@ -33,7 +33,7 @@ ANSWERS = ("pending", "approved", "suspended", "declined")  # what an admin can 
 
 
 def pending_accounts():
-    return MarathonAccount.query.filter_by(status="pending").count()
+    return MarathonAccount.to_approve().count()
 
 
 def _dialogs():
@@ -126,6 +126,8 @@ def marathon_account_status(account_id):
     account.status, account.reviewed_at = status, times.utcnow()
     if "note" in request.form:
         account.status_note = request.form["note"].strip()[:1200] or None
+    if status == "declined":
+        claims.drop(account)
     db.session.commit()
     sent, token = _tell(account, first_answer)
     said = {"approved": "can post marathons", "declined": "is declined", "suspended": "is on hold"}

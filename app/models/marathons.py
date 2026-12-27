@@ -83,6 +83,13 @@ class MarathonAccount(Placed, SecondFactor, db.Model):
     marathons = db.relationship("Marathon", back_populates="account", cascade="all, delete-orphan")
     claims = db.relationship("MarathonClaim", back_populates="account", cascade="all, delete-orphan")
 
+    @classmethod
+    def to_approve(cls):
+        """The accounts an admin has to answer. One made with a claim gets
+        its answer with that."""
+        with_claim = cls.claims.any(MarathonClaim.status == "pending")
+        return cls.query.filter(cls.status == "pending", ~with_claim)
+
     @property
     def is_approved(self):
         return self.status == "approved"

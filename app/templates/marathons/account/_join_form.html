@@ -1,8 +1,8 @@
 {#- The sign-up form: on its own page (join.html) and in the builder's
     element (parts/join.html), each with joining.form_vars(). `part` is the
-    level of its headings. -#}
+    level of its headings, `claiming` the marathon it is for, if any. -#}
 {% from "marathons/account/_fields.html" import text, link, area, program_field, zone_field, meets_field, token with context %}
-<form class="ac-panel ac-join" id="sign-up" method="post" action="{{ mx_join_url }}#sign-up" novalidate>
+<form class="ac-panel ac-join" id="sign-up" method="post" action="{{ url_for('marathons.claim_marathon', slug=claiming.slug) if claiming else mx_join_url }}#sign-up" novalidate>
   {{ token() }}
   {% if problems.check %}<p class="mx-note ac-bad" role="alert">{{ problems.check }}</p>{% elif problems %}<p class="mx-note ac-bad" role="alert">Something needs another look. See the notes below.</p>{% endif %}
   <div class="ac-join-parts">
@@ -16,7 +16,7 @@
       {{ text('contact_name', 'Your name', 'Only we see this. First name and last initial is fine.') }}
       {{ text('phone', 'Phone', 'Only we see this. Not required.', 'tel') }}
       {{ text('email', 'Email', 'Required. A code will be sent here to verify the account.', 'email', attrs='autocomplete="email"') }}
-      {{ area('signup_note', 'Anything that helps us recognize your group', rows=3) }}</div>
+      {{ area('signup_note', 'How are you part of this marathon?' if claiming else 'Anything that helps us recognize your group', rows=3) }}</div>
   </div>
   <div class="ac-trap" aria-hidden="true"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></div>
   {% if mx.check_key %}<div class="cf-turnstile ac-check-box" data-sitekey="{{ mx.check_key }}" data-action="sign-up" data-error-callback="mxCheckFailed"></div><p class="ac-problem" role="alert" hidden></p><noscript><p class="ac-help">The security check needs JavaScript. Turn it on to send this form.</p></noscript>
@@ -30,5 +30,5 @@
     }; })();</script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>{% endif %}
   <div class="ac-join-end"><button class="mx-btn mx-btn--brand mx-btn--big">Continue</button>
-    <p>Already have one? <a href="{{ url_for('marathons.sign_in') }}">Sign in</a></p></div>
+    <p>Already have one? <a href="{{ url_for('marathons.sign_in', claim=claiming.slug if claiming) }}">Sign in</a></p></div>
 </form>

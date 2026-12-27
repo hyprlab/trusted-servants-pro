@@ -96,7 +96,7 @@ def _review_counts(user, site):
     if may_review_contacts(user, site):
         counts["pending_recovery_contacts"] = RecoveryContact.query.filter_by(approved=False).count()
     if may_review_marathons(user, site):
-        counts["pending_marathon_accounts"] = MarathonAccount.query.filter_by(status="pending").count()
+        counts["pending_marathon_accounts"] = MarathonAccount.to_approve().count()
         counts["pending_marathon_claims"] = MarathonClaim.query.filter_by(status="pending").count()
         counts["marathon_reviews"] = counts["pending_marathon_accounts"] + counts["pending_marathon_claims"]
     return counts
