@@ -1,7 +1,0 @@
-{#- Patchwork: a quilt from edge to edge, the words on a patch sewn onto it.
-    quilt.js cuts the triangles; the cloth under it is drawn by the theme. -#}
-{% from "marathons/heroes/_parts.html" import motion, title, lead, search, type_links, buttons with context %}
-<section class="mx-hero mx-hero--quilt{{ ' is-plain' if not tiles }}"{{ look }}{{ motion() }}>
-  <div class="mx-quilt" aria-hidden="true"></div>
-  <div class="mx-hero-in">{{ title() }}{{ lead() }}{{ search() }}{{ type_links() }}{{ buttons() }}</div>
-</section>

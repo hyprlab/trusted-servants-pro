@@ -1,7 +1,0 @@
-{% extends "marathons/account/door.html" %}
-{% block page_title %}Enter your code{% endblock %}
-{% block words %}<h1>Enter your code</h1><p class="mx-lead">Open your authenticator app and type the six digits it shows for {{ mx.name }}.</p>{% endblock %}
-{% block door %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  {% if error %}<p class="mx-note ac-bad" role="alert">{{ error }}</p>{% endif %}
-  <div class="ac-field"><label for="code">Code</label><input class="ac-code" id="code" name="code" type="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="20" required autofocus><p class="ac-help">Lost your phone? Type one of your recovery codes instead.</p></div>
-  <div class="ac-door-end"><button class="mx-btn mx-btn--brand mx-btn--big">Sign in</button><a href="{{ url_for('marathons.sign_in') }}">Start over</a></div></form>{% endblock %}

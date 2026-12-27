@@ -1,4 +1,0 @@
-{% from "marathons/_mark.html" import mark %}
-<section class="mx-sec mx-ctasec"{{ look }}><div class="mx-cta">{{ mark(400) }}
-  <h2>{{ v.heading }}</h2>{% if v.text %}<p>{{ v.text }}</p>{% endif %}
-  {% if v.button and v.url %}<a class="mx-btn mx-btn--accent mx-btn--big" href="{{ v.url|safe_url }}">{{ v.button }}</a>{% endif %}</div></section>

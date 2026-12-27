@@ -8,7 +8,6 @@ this directory is listed below; `tools/check-docs.py` fails if one is not.
 | [FEATURES.md](FEATURES.md) | The full feature list |
 | [INSTALL.md](INSTALL.md) | The one-command Ubuntu installer, upgrades, disk usage, uninstalling |
 | [DOCUMENTATION.md](DOCUMENTATION.md) | Configuration, security, local development, backups, project layout |
-| [MARATHONS.md](MARATHONS.md) | The Marathon website: features, setting it up, accounts, addresses |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Commits, prose style, code, credit, issue replies |
 | [RELEASING.md](RELEASING.md) | SemVer, when releases happen, and the ship procedure |
 | [SECURITY.md](SECURITY.md) | How to report a security problem privately |

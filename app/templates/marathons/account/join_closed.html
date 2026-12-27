@@ -1,4 +1,0 @@
-{% extends "marathons/account/door.html" %}
-{% block page_title %}Create an account{% endblock %}
-{% block words %}<h1>New accounts are closed</h1><p class="mx-lead">We aren't taking new accounts right now.{% if mx.contact_email %} Questions? Write to <a href="mailto:{{ mx.contact_email }}">{{ mx.contact_email }}</a>.{% endif %}</p>
-<p class="ac-door-more">Already have one? <a href="{{ url_for('marathons.sign_in') }}">Sign in</a></p>{% endblock %}

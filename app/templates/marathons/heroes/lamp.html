@@ -1,7 +1,0 @@
-{#- Lava Lamp: warm wax in the dark. The theme draws it still; lamp.js melts
-    it. -#}
-{% from "marathons/heroes/_parts.html" import motion, title, lead, search, type_links, buttons with context %}
-<section class="mx-hero mx-hero--lamp{{ ' is-plain' if not tiles }}"{{ look }}{{ motion() if tiles }}>
-  <div class="mx-lava" aria-hidden="true">{% for _ in range(5) %}<i></i>{% endfor %}</div>
-  <div class="mx-wrap"><div class="mx-hero-in">{{ title() }}{{ lead() }}{{ search() }}{{ type_links() }}{{ buttons() }}</div></div>
-</section>

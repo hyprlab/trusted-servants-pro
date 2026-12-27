@@ -1,3 +1,0 @@
-{% import "_marathon" as mx %}
-{{ mx.section(design, '%%SELECTOR%%') }}
-{{ mx.boxes(design.cards, '%%SELECTOR%%', '.mx-nowline', '.mx-nowcard', '.mx-nowcard strong') }}

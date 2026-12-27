@@ -1,7 +1,0 @@
-{% from "marathons/parts/_head.html" import section_head with context %}
-{% from "marathons/_macros.html" import zone_button with context %}
-<section class="mx-sec mx-calsec"{{ look }}{% if v.heading %} aria-labelledby="{{ part_id }}"{% endif %}>
-  {{ section_head(v, part_id) }}
-  <div class="mx-bar mx-bar--end">{{ zone_button() }}</div>
-  {% include "marathons/_calendar.html" %}
-</section>

@@ -1,8 +1,0 @@
-{#- The group's own switch for two-factor sign-in, on its profile. -#}
-{% set on = account.mfa_active() %}
-<form class="ac-panel ac-section" id="two-factor" method="post" action="{{ url_for('marathons.change_two_factor') }}">{{ token() }}
-  <h2>Two-factor sign-in</h2>
-  <p class="ac-lead">{% if on %}It's on. Signing in takes your password and a code from your authenticator app. You have {{ account.recovery_codes_left() or 'no' }} recovery codes left.{% elif account.mfa_required or mx.require_2fa %}The site's admin asks your group to use it. After your password, you type a code from an app on your phone.{% else %}After your password, you type a code from an app on your phone. Nobody gets in with the password alone.{% endif %}</p>
-  {% if mx_by_admin %}<p class="ac-help">Only the group can set it up. To require it or turn it off, choose Edit account in TS Pro admin.</p>
-  {% else %}<div class="ac-grid"><div class="ac-field"><label for="tf-current">Your current password</label><input id="tf-current" name="current" type="password" autocomplete="current-password" required></div></div>
-  <div class="ac-tools">{% if on %}<button class="mx-btn mx-btn--quiet" name="action" value="codes">Make new recovery codes</button>{% if not mx.require_2fa %}<button class="mx-btn mx-btn--quiet" name="action" value="off">Turn it off</button>{% endif %}{% else %}<button class="mx-btn mx-btn--quiet" name="action" value="on">Set it up</button>{% endif %}</div>{% endif %}</form>
