@@ -18,6 +18,14 @@ _OPEN = {"marathons.artwork_file", "marathons.email_logo"}
 
 
 @bp.before_request
+def _count_visit():
+    from .. import visitor_metrics
+
+    if not request.path.startswith("/account"):
+        visitor_metrics.record_visit()
+
+
+@bp.before_request
 def _this_website_only():
     if request.endpoint in _OPEN:
         return None
@@ -30,14 +38,6 @@ def _gate():
     if request.endpoint in _OPEN:
         return None
     return _frontend_gate(SiteSetting.query.first())
-
-
-@bp.before_request
-def _count_visit():
-    from .. import visitor_metrics
-
-    if not request.path.startswith("/account"):
-        visitor_metrics.record_visit()
 
 
 # The view modules register their routes on ``bp`` as they load.

@@ -6,6 +6,11 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Fixed
+
+- `/fellowships` on a Marathon website passes `_frontend_gate`: `before_fellowship` called the view directly, past its blueprint's own check, so the page answered while the site was off.
+- Both website blueprints count a visit before `dispatch.py` hands the request over, which had skipped it.
+
 ## [6.0.1] — 2026-12-26
 
 ### Fixed

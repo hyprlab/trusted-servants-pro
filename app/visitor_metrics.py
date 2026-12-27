@@ -314,6 +314,8 @@ def _site_is_on():
 def record_visit(site_is_on=None):
     """Count a page view on the public website, before the page is made.
     ``site_is_on`` spares a query where that is known (page_cache.py)."""
+    if request.environ.get("tspro.mcp_token_id"):
+        return  # an agent checking its work (app/mcp/), not a visitor
 
     def make():
         endpoint = request.endpoint or ""

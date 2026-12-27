@@ -4,6 +4,7 @@ the one that is off steps aside before a view runs."""
 
 from flask import abort, current_app, request
 
+from ..frontend.context import _frontend_gate
 from ..models import SiteSetting
 
 # The Fellowship website's routes that serve both: the homepage, builder pages
@@ -28,7 +29,8 @@ def before_fellowship():
     if site is None or not site.is_marathon or request.endpoint in SHARED:
         return None
     if request.path == "/fellowships":  # both websites have a page there
-        return current_app.view_functions["marathons.fellowships"]()
+        gate = _frontend_gate(site)  # called here, the view's own blueprint doesn't check
+        return gate if gate is not None else current_app.view_functions["marathons.fellowships"]()
     if request.method == "POST":  # the sign-up form is all a page here sends
         from .joining import sent_to_page
 
