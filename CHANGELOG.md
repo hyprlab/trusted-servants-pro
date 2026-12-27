@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.2.0] — 2026-12-27
+
 ### Changed
 
 - The Marathon website is a module that the shared code no longer names. `app/websites/` finds it by its `website.py`, and routes, templates, bundles, emails, the page builder and the startup migration ask `site.website` where they used to check `is_marathon`. An install without the module's files has the Fellowship website alone. One whose website is missing goes off the air and keeps its data.

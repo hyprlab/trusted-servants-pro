@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 6.2.0 — 2026-12-27 (latest)
+
 Changes:
 
 - the Marathon website moved to its own edition, the image `hyprlab/tspro:marathon`; an install that has it on should switch to that image before updating
@@ -17,7 +19,7 @@ Fixes:
 
 - the dashboard's gauges still loading after you leave the page
 
-## 6.1.3 — 2026-12-27 (latest)
+## 6.1.3 — 2026-12-27
 
 Fixes:
 
