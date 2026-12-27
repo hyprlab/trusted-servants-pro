@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.0.0] — 2026-12-26
+
 ### Added
 
 - Marathon website (`app/marathons/`, `app/routes/marathon_admin.py`, `marathon_settings.py`): a second public website beside the fellowship one, with its own templates, styles, page templates and builder elements (`app/builder/elements/marathon_parts.py`). Public addresses are `/marathons`, `/fellowships` and `/account`.

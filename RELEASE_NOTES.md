@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 6.0.0 — 2026-12-26 (latest)
+
 New features:
 
 - a Marathon website module: a public site that lists marathon meetings from many fellowships
@@ -82,7 +84,7 @@ Fixes:
 - the bar for selected rows on list pages stacking its buttons instead of showing them in a line
 - page builder sections, titles and column gaps keeping their desktop sizes on tablets and phones
 
-## 5.3.1 — 2026-12-23 (latest)
+## 5.3.1 — 2026-12-23
 
 Fixes:
 
