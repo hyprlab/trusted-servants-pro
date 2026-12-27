@@ -93,7 +93,7 @@ FONTS = [
     },
     {
         # Self-hosted variable grotesque with a hand-cut feel (@font-face in
-        # admin/00-fonts.css). The Marathon website's Daybreak headings.
+        # admin/00-fonts.css).
         "key": "bricolage",
         "name": "Bricolage Grotesque",
         "stack": "'Bricolage Grotesque', 'Inter', system-ui, sans-serif",
@@ -101,38 +101,35 @@ FONTS = [
     },
     {
         # Self-hosted grotesque that stretches from half to one and a half times
-        # its width. The Marathon website's Accordion headings.
+        # its width.
         "key": "anybody",
         "name": "Anybody",
         "stack": "'Anybody', 'Archivo Black', system-ui, sans-serif",
         "kind": "display",
     },
     {
-        # Self-hosted tall condensed poster face. The Marathon website's
-        # Noticeboard headings.
+        # Self-hosted tall condensed poster face.
         "key": "anton",
         "name": "Anton",
         "stack": "'Anton', Impact, 'Arial Narrow', sans-serif",
         "kind": "display",
     },
     {
-        # Self-hosted wood type slab. The Marathon website's Patchwork headings.
+        # Self-hosted wood type slab.
         "key": "bevan",
         "name": "Bevan",
         "stack": "'Bevan', Rockwell, Georgia, serif",
         "kind": "display",
     },
     {
-        # Self-hosted round slanted display. The Marathon website's Lava Lamp
-        # headings.
+        # Self-hosted round slanted display.
         "key": "shrikhand",
         "name": "Shrikhand",
         "stack": "'Shrikhand', 'Cooper Black', Georgia, serif",
         "kind": "display",
     },
     {
-        # Self-hosted heavy old-style serif. The Marathon website's Lights On
-        # headings.
+        # Self-hosted heavy old-style serif.
         "key": "young-serif",
         "name": "Young Serif",
         "stack": "'Young Serif', Georgia, serif",
@@ -256,10 +253,9 @@ def resolve_fonts(site):
 
     Unknown overrides (font deleted while still referenced) silently fall
     back to the theme default for that role rather than 500ing the page."""
-    if site and site.is_marathon:
-        from .marathons import settings as marathon_settings
-
-        return marathon_settings.fonts(site)
+    own = site.website.fonts(site) if site else None
+    if own is not None:
+        return own
     theme = (site.frontend_theme if site else None) or "classic"
     base = dict(THEME_DEFAULTS.get(theme) or THEME_DEFAULTS["classic"])
     raw = (site.frontend_fonts_json if site else None) or ""

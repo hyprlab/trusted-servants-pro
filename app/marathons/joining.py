@@ -15,7 +15,8 @@ waits: an admin's answer to the claim is the answer to the account as well."""
 from flask import abort, flash, g, make_response, redirect, request, url_for
 from sqlalchemy.exc import IntegrityError
 
-from ..models import MarathonAccount, SiteSetting, db
+from ..models import SiteSetting, db
+from ..models.marathons import MarathonAccount
 from . import accounts, claims, join_code, links, mail, places, queries, settings, times
 from .blueprint import bp
 from .context import account_page as page

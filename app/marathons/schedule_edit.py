@@ -8,7 +8,8 @@ host, language, room, notes, online_url, online_id, online_passcode}``."""
 
 from datetime import datetime, timedelta
 
-from ..models import MarathonMeeting, db
+from ..models import db
+from ..models.marathons import MarathonMeeting
 from . import links, times
 
 MAX_ROWS = 600

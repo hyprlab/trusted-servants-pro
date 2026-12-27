@@ -7,28 +7,36 @@ site. Any other picture keeps its address."""
 import os
 import re
 from email.utils import make_msgid
+from functools import lru_cache
 from html import unescape
+from io import BytesIO
 from urllib.parse import urlsplit
 
 from flask import current_app
 from werkzeug.exceptions import HTTPException
 from werkzeug.routing import RequestRedirect
 
+EMAIL_BOX = (1320, 192)  # six times what the email gives it: sharp on every screen
 _IMG = re.compile(r'<img\b[^>]*?\ssrc="(https?://[^"]+)"')
+
+
+@lru_cache(maxsize=8)
+def small_png(path):
+    from PIL import Image
+
+    with Image.open(path) as im:
+        im = im.convert("RGBA")
+    im.thumbnail(EMAIL_BOX, Image.Resampling.LANCZOS)
+    out = BytesIO()
+    im.save(out, "PNG", optimize=True)
+    return out.getvalue()
 
 
 def _uploaded(filename):
     from .frontend.branded_email import _email_logo_file
-    from .marathons.logos import small_png
 
     path = _email_logo_file(filename)
     return small_png(path) if path else None
-
-
-def _marathon_logo(site, made_for):
-    from .marathons import logos, settings
-
-    return logos.email_png(settings.get(site), made_for)
 
 
 def _bundled(site, filename):
@@ -40,18 +48,21 @@ def _bundled(site, filename):
 
 # The routes that serve a logo to emails, and how to read the same PNG here.
 _LOGOS = {
-    "marathons.email_logo": ("logo.png", _marathon_logo),
     "public.site_frontend_logo_png": ("logo.png", lambda site: _uploaded(site.frontend_logo_filename)),
     "public.site_footer_logo_png": ("logo.png", lambda site: _uploaded(site.footer_logo_filename)),
     "static": ("trusted-servants-pro.png", _bundled),
 }
 
 
+def _logos(site):
+    return {**_LOGOS, **(site.website.email_pictures if site else {})}
+
+
 def _read(site, src):
     """``(filename, bytes)`` of the logo at an address, or None."""
     try:
         endpoint, values = current_app.url_map.bind("").match(urlsplit(unescape(src)).path)
-        name, load = _LOGOS[endpoint]
+        name, load = _logos(site)[endpoint]
         data = load(site, **values)
     except (HTTPException, RequestRedirect, KeyError):  # not one of ours
         return None

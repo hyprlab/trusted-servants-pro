@@ -8,8 +8,8 @@ import json
 from ..marathons import parts, seed
 from ..marathons import settings as marathon_settings
 from ..marathons.themes import LOOK
-from ..models import MarathonNavItem, MarathonProgram, Page, db
-from ..models.marathons import load_settings
+from ..models import Page, db
+from ..models.marathons import MarathonNavItem, MarathonProgram, load_settings
 from . import library, pages, pick, refs, replace_all, whole
 
 KIND = "marathon"

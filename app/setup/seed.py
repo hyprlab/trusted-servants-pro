@@ -88,18 +88,20 @@ def _seed_homepage_page(app):
     app.logger.info("Seeded homepage Page id=%s slug='home' as SiteSetting.homepage_page_id", page.id)
 
 
-def _seed_marathon_site(app):
-    """While the Marathon website is on, make sure it has its homepage and
-    knows where its groups are."""
-    from ..marathons import places
-    from ..marathons.seed import ensure_site
+def _seed_website(app):
+    """Let the website that is on make what it can't do without."""
+    from .. import site_kind
     from ..models import SiteSetting
 
     s = SiteSetting.query.first()
-    if s is not None and s.is_marathon:
-        ensure_site(s)
+    if site_kind.leave_missing(s):
+        app.logger.warning(
+            "The website that was on isn't part of this version; the public site is off the air"
+        )
+    if s is not None:
+        s.website.prepare(s)
         db.session.commit()
-        places.fill()
+        s.website.after_start()
 
 
 def _seed_admin(app):

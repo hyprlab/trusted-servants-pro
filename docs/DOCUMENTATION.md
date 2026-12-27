@@ -390,7 +390,8 @@ app/
   models/          # SQLAlchemy models, one module per domain (users, meetings, libraries, ...)
   routes/          # main and public blueprints, one module per concern (core.py holds the blueprints)
   builder/         # the page builder's elements, renderer and CSS compiler
-  marathons/       # the Marathon website: public pages, fellowship accounts, schedules, artwork
+  websites/        # which public websites there are, and what the shared code asks of them
+  marathons/       # the Marathon website, a module: public pages, fellowship accounts, schedules, artwork
   builder_routes.py  # the builder screen, its canvas and what it asks the server for
   static/          # CSS, JS, images, login_fx engine
   templates/       # Jinja templates (base + per-feature)

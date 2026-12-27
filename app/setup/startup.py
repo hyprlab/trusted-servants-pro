@@ -15,8 +15,8 @@ from .seed import (
     _seed_custom_layouts,
     _seed_footer_layouts,
     _seed_homepage_page,
-    _seed_marathon_site,
     _seed_page_layouts,
+    _seed_website,
 )
 
 
@@ -77,7 +77,7 @@ def prepare_database(app):
         # we can default to the 'page-blank' preset key on the new
         # row without it dangling.
         _seed_homepage_page(app)
-        _seed_marathon_site(app)
+        _seed_website(app)
         _backfill_media(app)
         _migrate_unique_post_slugs(app)
         _migrate_trusted_servant_user_id_nullable(app)

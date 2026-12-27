@@ -22,8 +22,8 @@ import marathon_demo_data as data
 
 from app import create_app
 from app.marathons import accounts, artwork, places, times
-from app.models import Marathon, MarathonAccount, MarathonMeeting, MarathonProgram, db
-from app.models.marathons import STAND_IN
+from app.models import db
+from app.models.marathons import STAND_IN, Marathon, MarathonAccount, MarathonMeeting, MarathonProgram
 
 MARK = "demo-"
 

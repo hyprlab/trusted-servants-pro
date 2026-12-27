@@ -6,9 +6,12 @@ address."""
 import json
 import re
 
-# Uploads are stored as 32 hex digits and an extension; those of the Marathon
-# website have its name in front.
-_STORED = re.compile(r"(?:marathon-)?[0-9a-f]{32}(?:\.[A-Za-z0-9]{1,8})?", re.IGNORECASE)
+from .. import websites
+
+# Uploads are stored as 32 hex digits and an extension; those of a module's
+# website may have its name in front.
+_FRONT = "|".join(w.file_prefix for w in websites.added() if w.file_prefix)
+_STORED = re.compile(rf"(?:{_FRONT})?[0-9a-f]{{32}}(?:\.[A-Za-z0-9]{{1,8}})?", re.IGNORECASE)
 _CUSTOM = re.compile(r"custom:(\d+)")
 _ADDRESS = re.compile(r"/[\w-]+/?")  # a page of the site
 _SERVED = re.compile(r"/pub/(icon|font)/(\d+)")

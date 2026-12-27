@@ -22,10 +22,11 @@ def _record_visitor_event():
 
 @bp.before_request
 def _which_website():
-    """The Marathon website answers these addresses while it is on."""
-    from ..marathons.dispatch import before_fellowship
+    """The website of a module answers these addresses while it is on."""
+    from ..models import SiteSetting
 
-    return before_fellowship()
+    site = SiteSetting.query.first()
+    return site.website.answer(site) if site else None
 
 
 # ---------------------------------------------------------------------------

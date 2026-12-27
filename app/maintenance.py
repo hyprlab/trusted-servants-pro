@@ -8,32 +8,25 @@ install: the staging sync and the website bundle leave them alone."""
 
 import json
 from datetime import UTC, datetime
-from zoneinfo import ZoneInfo
 
 from flask import make_response, render_template, request
 from flask_login import current_user
 
+from . import websites
 from .models import SiteSetting
-from .models.marathons import load_settings
-from .timezone import site_timezone
+from .models.base import load_settings
 
 HEADING = "We'll be right back"
 MESSAGE = "We're working on the site. Everything will be here again soon."
 MOST = {"heading": 120, "message": 600}
-DECORATED = ("lamp", "quilt", "sky", "wall")  # heroes whose pictures are of no page
 RETRY = 600  # seconds, for search engines, when no time is given
-WEBSITES = ("frontend", "marathons")  # the blueprints with the public pages
 # Addresses that hold no page: files, pictures and what other programs call.
 _FILES = ("/static/", "/pub/", "/site-branding/", "/api/", "/tspro", "/robots.txt", "/favicon.ico")
 
 
 def _zone(site):
     """The clock the time is typed in and shown with."""
-    if site and site.is_marathon:
-        from .marathons.settings import default_zone
-
-        return ZoneInfo(default_zone(site))
-    return site_timezone(site)
+    return websites.of(site).zone(site)
 
 
 def get(site):
@@ -66,42 +59,14 @@ def save(site, form):
     return True
 
 
-def _hero(site, words):
-    """The theme's hero, with nothing in it that leads to another page."""
-    from .marathons.context import site_context
-    from .marathons.queries import listed_programs
-
-    context = site_context(site)
-    hero = context["mx_theme"].hero
-    here = datetime.now(_zone(site))
-    return {
-        **context,
-        "v": {
-            "heading": words["heading"],
-            "text": words["message"],
-            "back": words["back"],
-            "hide_zone": True,
-            "closed": True,
-        },
-        "heading_tag": "h1",
-        "look": "",
-        "hero": hero,
-        "types": [],
-        "tiles": listed_programs() if hero in DECORATED else [],
-        "flyers": [],
-        "buildings": [],
-        "hours": [0] * 24,
-        "hour_now": here.hour + here.minute / 60,
-    }
-
-
 def page(site):
     """The page, in the look of the website that is on."""
     now = get(site)
     words = {**now, "heading": now["heading"] or HEADING, "message": now["message"] or MESSAGE}
     alone = {"maintenance": words, "bare_page": True, "cookie_compliance": {"enabled": False}}
-    if site.is_marathon:
-        return render_template("marathons/maintenance.html", **{**_hero(site, words), **alone})
+    own = site.website.maintenance(site, words, alone)
+    if own is not None:
+        return own
     from .frontend import _frontend_context
 
     return render_template("frontend/maintenance.html", **{**_frontend_context(site), **alone})
@@ -111,7 +76,9 @@ def cover(site=None):
     """The maintenance page as the answer to a request, or None when the
     visitor gets what they asked for. The status tells search engines to keep
     the pages they know and come back."""
-    if request.path.startswith(_FILES) or (request.endpoint and request.blueprint not in WEBSITES):
+    if request.path.startswith(_FILES) or (
+        request.endpoint and request.blueprint not in websites.blueprints()
+    ):
         return None
     site = site or SiteSetting.query.first()
     if site is None or not site.maintenance_on or not site.frontend_module_enabled:

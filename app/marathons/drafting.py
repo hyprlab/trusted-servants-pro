@@ -4,7 +4,8 @@
 import re
 from datetime import datetime, timedelta
 
-from ..models import EntitySlugHistory, Marathon, MarathonMeeting, MarathonProgram, db
+from ..models import EntitySlugHistory, db
+from ..models.marathons import Marathon, MarathonMeeting, MarathonProgram
 from . import links, places, platforms, schedule_edit, times
 from .accounts import clean_email, unique_slug, valid_email
 from .vocab import FORMAT_NAMES, OCCASION_NAMES

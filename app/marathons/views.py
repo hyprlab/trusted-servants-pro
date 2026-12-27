@@ -19,7 +19,8 @@ from flask import (
 )
 
 from ..colors import slugify
-from ..models import Marathon, MarathonAccount, MarathonMeeting, SiteSetting
+from ..models import SiteSetting
+from ..models.marathons import Marathon, MarathonAccount, MarathonMeeting
 from ..thumbnails import ALLOWED_SIZES
 from . import (
     accounts,

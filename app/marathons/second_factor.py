@@ -6,7 +6,8 @@ group's own profile. The state is on the account (models/second_factor.py)."""
 from flask import flash, redirect, request, session, url_for
 
 from .. import totp
-from ..models import MarathonAccount, SiteSetting, db
+from ..models import SiteSetting, db
+from ..models.marathons import MarathonAccount
 from . import accounts, settings, times
 from .blueprint import bp
 from .context import account_page as page

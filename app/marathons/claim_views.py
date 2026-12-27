@@ -6,7 +6,8 @@ approval can claim too, and gets both answers at once."""
 
 from flask import abort, flash, redirect, request, url_for
 
-from ..models import Marathon, SiteSetting
+from ..models import SiteSetting
+from ..models.marathons import Marathon
 from . import accounts, claims, joining, mail, settings, times
 from .blueprint import bp
 from .context import account_page as page

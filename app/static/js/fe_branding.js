@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// The branding screens of both websites (frontend_branding.html,
-// marathon_admin/design.html): the previews beside the fields follow what is
+// The branding screens of the public websites (frontend_branding.html, and a
+// module's own): the previews beside the fields follow what is
 // typed and the pictures chosen, before anything is saved. The parts are in
 // _branding_parts.html.
 

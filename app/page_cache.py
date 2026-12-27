@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Finished pages of the Marathon website, kept for up to half a minute.
+"""Finished pages of a public website that lets them be kept
+(``Website.keeps_pages``), for up to half a minute.
 
 Most visitors ask for the same few pages, so a worker keeps each one it
 renders and sends it again. Only visitors who aren't signed in get a kept
@@ -17,12 +18,11 @@ from collections import OrderedDict
 from flask import Response, current_app, g, request, session
 from sqlalchemy import event
 
-from . import cookie_compliance, visitor_metrics
+from . import cookie_compliance, visitor_metrics, websites
 from .models import SiteSetting, db
 
 KEEP = 30  # seconds
 MOST = 16 * 1024 * 1024  # bytes a worker keeps
-WEBSITES = ("frontend", "marathons")  # the blueprints with the public pages
 NEVER = ("/account", "/api/")
 # Tables whose rows no page of the website shows; admins and visitors change
 # them all the time.
@@ -33,15 +33,13 @@ UNSEEN = {
     "ip_block",
     "login_failure",
     "login_session",
-    "marathon_claim",
-    "marathon_signup",
     "not_found_event",
     "notification_dismissal",
     "password_reset_token",
     "user",
     "visitor_day",
     "visitor_event",
-}
+}.union(*(website.unseen_tables for website in websites.added()))
 
 _pages = OrderedDict()  # key -> (over at, last save, body)
 _lock = threading.Lock()
@@ -103,7 +101,7 @@ def _key():
     """What a page depends on besides the data, or None for a request that
     always gets a page of its own."""
     here = request.path
-    if request.method != "GET" or request.blueprint not in WEBSITES or here.startswith(NEVER):
+    if request.method != "GET" or request.blueprint not in websites.blueprints() or here.startswith(NEVER):
         return None
     if "Authorization" in request.headers or request.environ.get("tspro.mcp_token_id"):
         return None
@@ -111,7 +109,7 @@ def _key():
     if signed_in or not {"csrf_token"}.issuperset(session):
         return None
     modes = cookie_compliance.modes_for(request.headers)
-    return request.url, request.cookies.get("mx_tz", ""), modes
+    return request.url, *websites.page_cookies(), modes
 
 
 def answer():
@@ -135,7 +133,7 @@ def _is_for_all(response):
     if session.modified or "csrf_token" in g or "Set-Cookie" in response.headers:
         return False
     site = SiteSetting.query.first()
-    return site is not None and site.is_marathon
+    return site is not None and site.website.keeps_pages
 
 
 def may_come_back(response):

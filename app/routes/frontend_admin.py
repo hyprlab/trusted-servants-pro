@@ -128,15 +128,15 @@ def frontend_autohide_sidebar_save():
 @bp.route("/frontend/module-toggle", methods=["POST"])
 @admin_required
 def frontend_module_toggle():
-    """Turn the Fellowship or the Marathon website (``kind``) on or off.
+    """Turn one of the public websites (``kind``) on or off.
     Only one can be on: turning one on turns the other off (app/site_kind.py).
     With both off the sidebar entry is hidden, the admin's routes are blocked
     and the public address leads to the sign-in page."""
-    from .. import site_kind
+    from .. import site_kind, websites
 
     s = _get_site_setting()
-    kind = request.form.get("kind") if request.form.get("kind") in site_kind.LABELS else s.site_kind
-    name = site_kind.LABELS[kind]
+    website = websites.by_kind(request.form.get("kind")) or s.website
+    kind, name = website.kind, website.label
     if request.form.get("frontend_module_enabled") != "1":
         if s.site_kind == kind:
             s.frontend_module_enabled = False
@@ -144,10 +144,7 @@ def frontend_module_toggle():
         flash(f"{name} turned off", "success")
         return redirect(_safe_referrer() or url_for("main.index"))
     site_kind.turn_on(s, kind)
-    if s.is_marathon:
-        from ..marathons.seed import ensure_site
-
-        ensure_site(s)
+    website.prepare(s)
     db.session.commit()
     flash(f"{name} turned on", "success")
     return redirect(url_for(site_kind.overview_endpoint(s)))

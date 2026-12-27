@@ -1,0 +1,7 @@
+/* The page builder's canvas on the Marathon website, over
+   static/builder/canvas-tspro.css. */
+.mx-body .hw-site-part-stage { display: grid; place-items: center; }
+/* The mega menus open inside the header. */
+.hw-builder-canvas header #hw-canvas-root { pointer-events: auto; }
+.hw-builder-canvas [data-mx-mega-panel] #hw-canvas-root.is-empty { min-height: 120px; outline: 1px dashed currentColor; outline-offset: -1px; }
+.hw-builder-canvas .mx-mega-col:empty { min-height: 64px; outline: 1px dashed currentColor; outline-offset: -1px; opacity: .6; }

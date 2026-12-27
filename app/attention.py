@@ -9,14 +9,13 @@ drift from the page. Each count is gated by role exactly like its chip."""
 from flask_login import current_user
 from sqlalchemy import func
 
+from . import websites
 from .models import (
     AccessRequest,
     BackupTarget,
     ContactSubmission,
     CustomForm,
     FormSubmission,
-    MarathonAccount,
-    MarathonClaim,
     Post,
     RecoveryContact,
     SiteSetting,
@@ -32,10 +31,8 @@ KEYS = (
     "pending_stories",
     "pending_recovery_contacts",
     "recovery_contacts_abuse",
-    "pending_marathon_accounts",
-    "pending_marathon_claims",
-    "marathon_reviews",
     "notifications",
+    *(key for website in websites.added() for key in website.counts),
 )
 
 
@@ -80,12 +77,6 @@ def may_review_contacts(user, site):
     return user_meets_role(user, site.recovery_contacts_required_role or "admin")
 
 
-def may_review_marathons(user, site):
-    """Whether fellowship accounts wait for this user's answer: the Marathon
-    website is on and the user edits it."""
-    return bool(site and site.frontend_module_enabled and site.is_marathon and user.can_edit_frontend())
-
-
 def _review_counts(user, site):
     """Submissions waiting for an answer, each behind its module's switch."""
     counts = {}
@@ -95,10 +86,8 @@ def _review_counts(user, site):
         counts["pending_stories"] = _waiting(Story)
     if may_review_contacts(user, site):
         counts["pending_recovery_contacts"] = RecoveryContact.query.filter_by(approved=False).count()
-    if may_review_marathons(user, site):
-        counts["pending_marathon_accounts"] = MarathonAccount.to_approve().count()
-        counts["pending_marathon_claims"] = MarathonClaim.query.filter_by(status="pending").count()
-        counts["marathon_reviews"] = counts["pending_marathon_accounts"] + counts["pending_marathon_claims"]
+    if site and site.frontend_module_enabled and user.can_edit_frontend():
+        counts.update(site.website.attention(user, site))
     return counts
 
 

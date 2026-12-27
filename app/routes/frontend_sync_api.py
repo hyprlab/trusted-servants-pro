@@ -11,8 +11,8 @@ from functools import wraps
 
 from flask import jsonify, request
 
-from .. import site_kind
-from ..bundle import FORMAT, archive, marathon, snapshots
+from .. import site_kind, websites
+from ..bundle import FORMAT, archive, snapshots
 from ..models import FrontendSyncPeer, LoginFailure, db
 from ..version import __version__
 from .core import _get_site_setting, frontend_sync_bp
@@ -71,7 +71,7 @@ def frontend_sync_ping(_peer):
         version=__version__,
         format_version=FORMAT,
         name=site_kind.face(site)["name"] or "Trusted Servants Pro",
-        site=site.site_kind,
+        site=site.website.kind,
     )
 
 
@@ -81,10 +81,11 @@ def frontend_sync_pull(peer):
     """Send one website, without stories: the Fellowship website, which is all
     an older version knows to ask for, or the one named."""
     kind = request.args.get("site", "fellowship")
-    if kind not in site_kind.LABELS:
+    website = websites.by_kind(kind)
+    if website is None:
         return _refuse("unknown website", 400)
-    if kind == "marathon" and not marathon.is_made(_get_site_setting()):
-        return _refuse("The Marathon website was never turned on there, so there is nothing to pull.", 409)
+    if not website.is_made(_get_site_setting()):
+        return _refuse(f"The {website.label} was never turned on there, so there is nothing to pull.", 409)
     _seen(peer)
     return archive.send((kind,), stories=False, name="tsp-frontend-sync")
 

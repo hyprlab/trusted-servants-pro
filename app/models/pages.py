@@ -80,13 +80,6 @@ class FrontendNavItem(NavItemFields, db.Model):
     )
 
 
-class MarathonNavItem(NavItemFields, db.Model):
-    """The Marathon website's menu."""
-
-    __tablename__ = "marathon_nav_item"
-    id = db.Column(db.Integer, primary_key=True)
-
-
 class FrontendNavColumn(db.Model):
     __tablename__ = "frontend_nav_column"
     id = db.Column(db.Integer, primary_key=True)
@@ -271,7 +264,7 @@ class Page(db.Model):
     @classmethod
     def for_site(cls, site):
         """The pages of the website that is on (SiteSetting.site_kind)."""
-        return cls.query.filter(cls.site_kind == (site.site_kind if site else "fellowship"))
+        return cls.query.filter(cls.site_kind == (site.website.kind if site else "fellowship"))
 
     blocks_json = db.Column(db.Text)
     template = db.Column(db.String(16), nullable=False, default="standard")  # standard | wiki

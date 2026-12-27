@@ -4,7 +4,7 @@ the one it is paired with. The side that answers is
 app/routes/frontend_sync_api.py.
 
 What moves is the website that is on here: its design, menu, pages and files
-(app/bundle/), never stories, users, meetings, libraries, marathons or the
+(app/bundle/), never stories, users, meetings, libraries, what groups post or the
 accounts of groups. The other website of the install it lands on stays as it
 is, and so does which of the two is on.
 
@@ -19,7 +19,7 @@ from datetime import datetime
 import requests
 from flask import current_app
 
-from . import site_kind
+from . import websites
 from .models import SiteSetting, db
 
 # Network timeouts: (connect, read). The read leg is generous because a
@@ -179,14 +179,14 @@ def ping(peer):
 def _ready(peer):
     """The website that is on here, and what the other install says about
     itself, once it is sure to know that website."""
-    kind = SiteSetting.query.first().site_kind
+    website = SiteSetting.query.first().website
     there = ping(peer)
-    if kind == "marathon" and (there.get("format_version") or 0) < 6:
+    if (there.get("format_version") or 0) < website.needs_format:
         raise FrontendSyncError(
-            f"The other install runs TS Pro {there.get('version')}, which can't sync the Marathon website. "
+            f"The other install runs TS Pro {there.get('version')}, which can't sync the {website.label}. "
             "Update it first."
         )
-    return kind, there
+    return website.kind, there
 
 
 def _result(applied, snapshot, kind, there):
@@ -253,14 +253,18 @@ _COUNTED = (
 )
 
 
+def _label(kind):
+    website = websites.by_kind(kind)
+    return website.label if website else "other website"
+
+
 def report(done, applied, peer):
     """A sentence or two about a sync that went well."""
     counts = [(applied.get(key), word) for key, word in _COUNTED]
     parts = ", ".join(f"{n} {word}{'' if n == 1 else 's'}" for n, word in counts if n) or "settings only"
-    text = f"{done} the {site_kind.LABELS[applied['site']]} ({parts})."
+    text = f"{done} the {_label(applied['site'])} ({parts})."
     if applied.get("snapshot"):
         text += f" Rollback snapshot: {applied['snapshot']}."
     if applied["shows"]:
-        other = site_kind.LABELS[applied["shows"]]
-        text += f" {peer.label or 'The other install'} still shows its {other}."
+        text += f" {peer.label or 'The other install'} still shows its {_label(applied['shows'])}."
     return text

@@ -3,7 +3,6 @@
 field helpers it is built from.
 """
 
-import os
 from datetime import UTC
 
 from flask import current_app, g, render_template, url_for
@@ -169,8 +168,7 @@ def _email_logo_file(filename):
 
 def _email_logo_ground(site, path, look):
     """The color to put behind the logo, or "". A logo made for a white page
-    can vanish on the dark top of a themed email. A Marathon website with a
-    logo for light and one for dark backgrounds has the right one there."""
+    can vanish on the dark top of a themed email."""
     from PIL import Image
 
     from .. import email_styles
@@ -188,42 +186,15 @@ def _email_logo_ground(site, path, look):
 
 
 def _email_may_lose_logo(site, look):
-    if not site.is_marathon:
-        return look["themed"]
-    from ..marathons import settings as marathon_settings
-
-    now = marathon_settings.get(site)
-    return not (now["logo"] and now["logo_dark"])
+    return site.website.email_may_lose_logo(site, look)
 
 
 def _email_site_name(site):
-    if site and site.is_marathon:
-        from ..marathons import settings as marathon_settings
-
-        return marathon_settings.get(site)["name"]
-    return (getattr(site, "frontend_title", None) if site else None) or "Notification"
+    return (site.website.email_name(site) if site else None) or "Notification"
 
 
 def _email_name_beside_logo(site):
-    if not (site and site.is_marathon):
-        return False
-    from ..marathons import settings as marathon_settings
-
-    return marathon_settings.get(site)["logo_name"]
-
-
-def _email_marathon_logo(site, look):
-    """The version of the Marathon website's logo that reads on the top of the
-    email. ``v`` changes with the picture, past what mail apps have kept."""
-    from ..marathons import logos
-    from ..marathons import settings as marathon_settings
-
-    found = logos.on_color(marathon_settings.get(site), look["head"] or look["card"])
-    path = logos.path_of(found["stored"]) if found else ""
-    if not os.path.isfile(path):
-        return "", ""
-    v = f"{found['stored'].removeprefix('marathon-')[:8]}-{logos.EMAIL_BOX[1]}"
-    return _email_asset_url(site, "marathons.email_logo", made_for=found["made_for"], v=v), path
+    return bool(site) and site.website.email_shows_name(site)
 
 
 def _email_site_logo(site, look):
@@ -236,8 +207,9 @@ def _email_site_logo(site, look):
     rasterized on demand by the ``*_logo.png`` routes if it's missing)."""
     if not site:
         return "", ""
-    if site.is_marathon:
-        return _email_marathon_logo(site, look)
+    own = site.website.email_logo(site, look)
+    if own is not None:
+        return own
     for filename, endpoint in (
         (site.frontend_logo_filename, "public.site_frontend_logo_png"),
         (site.footer_logo_filename, "public.site_footer_logo_png"),

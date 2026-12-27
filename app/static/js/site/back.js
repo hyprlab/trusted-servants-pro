@@ -1,12 +1,9 @@
 /* A page the browser shows again as it was left, when the visitor goes back,
-   on both websites. It is there at once, but the site may have moved on. It
+   on every website. It is there at once, but the site may have moved on. It
    stays only when nothing on it can have changed; anything else loads it
    again. The server says which pages are the same with data-page-sign: on
-   the Marathon website app/marathons/freshness.py, on the Fellowship website
-   app/page_sign.py. */
+   the Fellowship website app/page_sign.py. */
 
-// The line that marks the present on the calendar stands where it was drawn.
-const DRAWN = ".mx-now, .mx-daygrid-now";
 const MINUTE = 60000;
 const minute = () => Math.floor(Date.now() / MINUTE);
 const signOf = page => page.documentElement.dataset.pageSign;
@@ -30,14 +27,15 @@ async function isRight() {
   return signOf(new DOMParser().parseFromString(await answer.text(), "text/html")) === signOf(document);
 }
 
-/** `isOver(now)` says whether something on the page started or ended since. */
-export function startBack(isOver = () => false) {
+/** `isOver(now)` says whether something on the page started or ended since.
+    `drawnAt` selects what stands where the present was when it was drawn. */
+export function startBack(isOver = () => false, drawnAt = "") {
   // The answer to a form that was sent: loading it again would send it again.
   if (signOf(document) === undefined) return;
   const drawn = minute();
   let left = choices();
   // A page made again from the browser's copy doesn't know when it was drawn.
-  const hasMoved = again => document.querySelector(DRAWN) && (again || minute() !== drawn);
+  const hasMoved = again => drawnAt && document.querySelector(drawnAt) && (again || minute() !== drawn);
   // Browsers may keep a page without a sign all the same.
   const mayBeRight = again => signOf(document) && left === choices() && !isOver(Date.now()) && !hasMoved(again);
   addEventListener("pagehide", () => { left = choices(); });

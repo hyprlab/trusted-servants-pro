@@ -7,7 +7,8 @@ from flask import flash, redirect, request, url_for
 from .. import activity
 from ..auth.login import _is_safe_url
 from ..marathons import accounts, claims, mail
-from ..models import MarathonClaim, db
+from ..models import db
+from ..models.marathons import MarathonClaim
 from .core import _get_site_setting, admin_required, bp
 
 

@@ -6,7 +6,8 @@ app/routes/marathon_editor.py."""
 
 from flask import abort, flash, jsonify, redirect, request, url_for
 
-from ..models import Marathon, SiteSetting, db
+from ..models import SiteSetting, db
+from ..models.marathons import Marathon
 from . import accounts, artwork, drafting, importing, links, places, platforms, queries, schedule_edit, times
 from .accounts import approved
 from .blueprint import bp

@@ -3,6 +3,7 @@
 blank blocks for the page editor."""
 
 from ..models import CustomLayout
+from .core import _get_site_setting
 
 # Block catalog for the page-layout drag-and-drop builder. Lists every
 # content block type the admin can drop into a custom page layout. Maps
@@ -127,14 +128,14 @@ _PAGE_BLOCK_CATALOG = [
 
 def _page_layouts_for_picker():
     """Return all page layout rows ordered presets-first-then-custom,
-    matching the homepage / footer pickers' sort order. The Marathon
-    website has its own templates (app/marathons/page_templates.py)."""
-    from ..marathons.page_templates import TEMPLATES
+    matching the homepage / footer pickers' sort order. The website of
+    a module may have its own."""
     from ..models import SiteSetting
 
     site = SiteSetting.query.first()
-    if site is not None and site.is_marathon:
-        return TEMPLATES
+    own = site.website.page_templates() if site else None
+    if own is not None:
+        return own
     return (
         CustomLayout.query.filter_by(kind="page")
         .order_by(CustomLayout.is_prebuilt.desc(), CustomLayout.created_at)
@@ -200,9 +201,7 @@ def _page_is_customized(page, active_layout):
     if not active_layout:
         return False
     if not isinstance(active_layout, CustomLayout):
-        from ..marathons.page_templates import is_changed
-
-        return is_changed(page)
+        return _get_site_setting().website.is_page_changed(page)
     if not page or not page.layout_key or page.layout_key == "custom":
         return False
     import json as _json

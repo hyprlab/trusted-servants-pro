@@ -217,7 +217,9 @@ def frontend_page_save():
     title = (request.form.get("title") or "").strip()
     if not title:
         return _back("Title is required")
-    page = Page.query.get_or_404(int(page_id)) if page_id else Page(site_kind=_get_site_setting().site_kind)
+    page = (
+        Page.query.get_or_404(int(page_id)) if page_id else Page(site_kind=_get_site_setting().website.kind)
+    )
     is_published, is_private = _posted_status(page_id)
     try:
         values = {

@@ -208,7 +208,7 @@
       };
     })();
 
-    // The two websites (Fellowship, Marathon) turn each other off. Once one
+    // The public websites turn each other off. Once one
     // is saved as on, its row takes the access picker they share and the
     // other's switch goes off. Returns whether the other one was on.
     function websiteTurnedOn(f) {

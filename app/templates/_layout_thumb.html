@@ -11,25 +11,6 @@
   <span class="lt-p">{% for w in [100, 94, 70, 88][:n] %}<i style="width: {{ w }}%"></i>{% endfor %}</span>
 {%- endmacro %}
 
-{#- The Marathon website's elements (app/builder/elements/marathon_parts.py). -#}
-{% macro _marathon_block(t) -%}
-  {%- if t in ('mx_hero', 'mx_title') -%}
-    <span class="lt-mx-top{{ ' lt-mx-top--slim' if t == 'mx_title' }}"><span class="lt-h1"></span>{% if t == 'mx_hero' %}<span class="lt-mx-search"></span>{% endif %}</span>
-  {%- elif t in ('mx_live', 'mx_featured') -%}
-    <span class="lt-cards{{ ' lt-mx-solid' if t == 'mx_featured' }}">{% for _ in range(3) %}<i><b></b>{% if t == 'mx_live' %}{{ _lines(1) }}{% endif %}</i>{% endfor %}</span>
-  {%- elif t in ('mx_calendar', 'mx_fellowships') -%}
-    <span class="lt-mx-grid{{ ' lt-mx-grid--tiles' if t == 'mx_fellowships' }}">{% for _ in range(14 if t == 'mx_calendar' else 10) %}<i></i>{% endfor %}</span>
-  {%- elif t in ('mx_list', 'mx_faq', 'mx_join') -%}
-    <span class="lt-list">{% for w in [70, 60, 76] %}<i><b></b><s style="width: {{ w }}%"></s></i>{% endfor %}</span>
-  {%- elif t in ('mx_steps', 'mx_points') -%}
-    <span class="lt-cols lt-cols--top" style="grid-template-columns: repeat(3, minmax(0, 1fr))">{% for _ in range(3) %}<span class="lt-col"><span class="lt-h2"></span>{{ _lines(2) }}</span>{% endfor %}</span>
-  {%- elif t == 'mx_cta' -%}
-    <span class="lt-hero lt-hero--slim"><span class="lt-h2"></span><span class="lt-btn"></span></span>
-  {%- else -%}
-    {{ _lines(3) }}
-  {%- endif -%}
-{%- endmacro %}
-
 {% macro _block(b) -%}
   {%- set t = b.type if b is mapping else b -%}
   {%- set d = (b.data if b is mapping and b.data is mapping else {}) -%}
@@ -78,10 +59,10 @@
     {%- else -%}
     <span class="lt-box lt-box--empty" title="An empty section to fill"></span>
     {%- endif -%}
-  {%- elif t.startswith('mx_') -%}
-    {{ _marathon_block(t) }}
   {%- else -%}
-    <span class="lt-generic"></span>
+    {%- set own = namespace(html='') -%}
+    {%- for w in websites() if w.thumbs %}{% import w.thumbs as thumbs %}{% set own.html = own.html or thumbs.block(t) %}{% endfor -%}
+    {{ own.html or '<span class="lt-generic"></span>'|safe }}
   {%- endif -%}
 {%- endmacro %}
 

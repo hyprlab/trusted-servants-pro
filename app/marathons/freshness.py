@@ -10,7 +10,8 @@ from flask import g
 from sqlalchemy import func
 
 from .. import page_cache
-from ..models import Marathon, MarathonMeeting, db
+from ..models import db
+from ..models.marathons import Marathon, MarathonMeeting
 from . import times
 
 QUARTER = 900  # seconds: in every time zone, hours and days begin on one

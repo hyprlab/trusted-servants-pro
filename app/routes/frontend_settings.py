@@ -428,7 +428,7 @@ def frontend_cookie_compliance_generate_policy():
     page = Page(
         slug=slug,
         title=title,
-        site_kind=s.site_kind,
+        site_kind=s.website.kind,
         blocks_json=blocks_json,
         # A draft: the starter text has placeholders to fill in first.
         # The banner links it once it is published.

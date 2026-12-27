@@ -32,8 +32,6 @@ from .models import (
     ContactSubmission,
     CustomForm,
     FormSubmission,
-    MarathonAccount,
-    MarathonClaim,
     NotificationDismissal,
     Post,
     RecoveryContact,
@@ -71,7 +69,7 @@ def _submission_preview(fs):
     return " · ".join(parts)[:140]
 
 
-def _note(key, category, icon, title, body, url, ts=None):
+def note(key, category, icon, title, body, url, ts=None):
     return {
         "key": key,
         "category": category,
@@ -95,7 +93,7 @@ def _contact_messages(user, site):
     for c in unread.order_by(ContactSubmission.created_at.desc()):
         body = (c.subject or c.message or "").strip()[:140]
         url = url_for("main.contact_message", cid=c.id)
-        yield _note(
+        yield note(
             f"contact_msg:{c.id}",
             "Contact messages",
             "mail",
@@ -113,7 +111,7 @@ def _low_disk(user, site):
         return
     dw = disk_warning(current_app.config.get("DATA_DIR"))
     if dw:
-        yield _note(
+        yield note(
             "disk_space:low",
             "System",
             "hard-drive",
@@ -138,7 +136,7 @@ def _submissions(user, site):
         for p in _waiting(Post):
             title, body = f"Submission awaiting review: {p.title}", (p.summary or "").strip()[:140]
             url = url_for("main.posts", show="pending")
-            yield _note(
+            yield note(
                 f"pending_post:{p.id}",
                 "Submissions",
                 "send",
@@ -155,7 +153,7 @@ def _submissions(user, site):
             )
             url = url_for("main.stories", show="pending")
             asked = s.submitted_at or s.created_at
-            yield _note(f"pending_story:{s.id}", "Submissions", "book-open", title, body, url, asked)
+            yield note(f"pending_story:{s.id}", "Submissions", "book-open", title, body, url, asked)
 
 
 def _recovery_contacts(user, site):
@@ -171,7 +169,7 @@ def _recovery_contacts(user, site):
             verb, icon = "New listing awaiting review", "user-plus"
         body = " · ".join(p for p in (rc.email, rc.phone) if p)
         url = url_for("main.recovery_contacts")
-        yield _note(
+        yield note(
             f"recovery_contact:{rc.id}",
             "Recovery Contacts",
             icon,
@@ -182,32 +180,11 @@ def _recovery_contacts(user, site):
         )
 
 
-def _marathon_accounts(user, site):
-    if not attention.may_review_marathons(user, site):
-        return
-    waiting = MarathonAccount.to_approve().order_by(MarathonAccount.created_at.desc())
-    for a in waiting:
-        title, body = f"Account to approve: {a.group_name}", f"{a.contact_name} · {a.email}"
-        url = url_for("main.marathon_account_view", account_id=a.id)
-        yield _note(
-            f"marathon_account:{a.id}", "Marathon website", "user-plus", title, body, url, a.created_at
-        )
-
-
-def _marathon_claims(user, site):
-    if not attention.may_review_marathons(user, site):
-        return
-    for c in MarathonClaim.query.filter_by(status="pending").order_by(MarathonClaim.created_at.desc()):
-        title, url = f"Marathon claimed: {c.marathon.title}", url_for("main.marathon_list")
-        yield _note(
-            f"marathon_claim:{c.id}",
-            "Marathon website",
-            "users",
-            title,
-            c.account.group_name,
-            url,
-            c.created_at,
-        )
+def _website(user, site):
+    """What waits for an answer on the website that is on, for its editors."""
+    if not (site and site.frontend_module_enabled and user.can_edit_frontend()):
+        return ()
+    return site.website.notifications(user, site)
 
 
 def _form_submissions(user, site):
@@ -229,7 +206,7 @@ def _form_submissions(user, site):
     for fs in found.order_by(FormSubmission.created_at.desc()).limit(100):
         title, body = f"New submission to {titles.get(fs.form_id, 'a form')}", _submission_preview(fs)
         url = url_for("main.frontend_form_submission_detail", sub_id=fs.id)
-        yield _note(f"form_submission:{fs.id}", "Form submissions", "inbox", title, body, url, fs.created_at)
+        yield note(f"form_submission:{fs.id}", "Form submissions", "inbox", title, body, url, fs.created_at)
 
 
 SOURCES = (
@@ -237,8 +214,7 @@ SOURCES = (
     _low_disk,
     _submissions,
     _recovery_contacts,
-    _marathon_accounts,
-    _marathon_claims,
+    _website,
     _form_submissions,
 )
 

@@ -203,13 +203,11 @@ def _colors_and_version(app):
     app.jinja_env.filters["avg_lightness"] = _avg_lightness
     app.jinja_env.filters["slugify"] = _slugify
 
-    from ..marathons.modules import import_map as _mx_import_map
     from ..version import __build_id__ as _app_build_id
     from ..version import __version__ as _app_version
 
     app.jinja_env.globals["app_version"] = _app_version
     app.jinja_env.globals["app_build_id"] = _app_build_id
-    app.jinja_env.globals["mx_import_map"] = _mx_import_map
 
 
 def _content_helpers(app):
@@ -220,8 +218,11 @@ def _content_helpers(app):
     from ..frontend import THEMES as _THEMES
 
     app.jinja_env.globals["frontend_themes"] = _THEMES
-    from .. import site_kind
+    from .. import site_kind, websites
 
+    app.jinja_env.globals["websites"] = websites.every
+    app.jinja_env.globals["website_screens"] = websites.screens
+    app.jinja_env.globals["website_spares"] = websites.spared
     app.jinja_env.globals["website_label"] = site_kind.label
     app.jinja_env.globals["website_face"] = site_kind.face
     app.jinja_env.globals["website_live"] = site_kind.is_live
@@ -246,9 +247,9 @@ def _content_helpers(app):
 
 
 def _site_parts(app):
-    from ..marathons.parts import utility_bar as _utility_bar
+    from .. import websites
 
-    app.jinja_env.globals["utility_bar_admin"] = _utility_bar
+    app.jinja_env.globals["utility_bar_admin"] = lambda site: websites.of(site).utility_bar(site)
     app.jinja_env.globals["utility_bar_icon_choices"] = lambda: [
         ("", "No icon"),
         ("phone", "Phone"),

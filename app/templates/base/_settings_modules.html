@@ -161,18 +161,15 @@
               <noscript><button class="btn btn-sm btn-primary">Save</button></noscript>
             </form>
           </li>
-          {# The two websites share one switch in the database (SiteSetting.site_kind),
-             so turning one on always turns the other off. #}
-          {% for kind, name, about in [
-            ('fellowship', 'Fellowship website', 'The public website of one fellowship: its meetings, events, stories, library and pages.'),
-            ('marathon', 'Marathon website', 'A public website that lists marathon meetings from many fellowships, with search, a calendar and a page for each marathon. Fellowships sign up and post their own marathons without using TS Pro admin. You decide whether new accounts need your approval.'),
-          ] %}
-          {% set _on = site and site.frontend_module_enabled and site.site_kind == kind %}
+          {# The websites share one switch in the database (SiteSetting.site_kind),
+             so turning one on always turns the others off. #}
+          {% for w in websites() %}{% set kind, name, about = w.kind, w.label, w.about %}
+          {% set _on = site and site.frontend_module_enabled and website.kind == kind %}
           <li class="special-page-row">
             <div class="special-page-info">
               <div class="u-name">{{ name }} {% call chip(name) %}{{ about }} Only one website can be on at a time. The one you turn off keeps its pages and settings, and gets them back when you turn it on again.{% endcall %}</div>
             </div>
-            {% if site and site.site_kind == kind %}{{ module_role_picker('frontend_module', site.frontend_module_required_role) }}{% endif %}
+            {% if site and website.kind == kind %}{{ module_role_picker('frontend_module', site.frontend_module_required_role) }}{% endif %}
             <form method="post" action="{{ url_for('main.frontend_module_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <input type="hidden" name="kind" value="{{ kind }}">

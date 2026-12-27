@@ -13,7 +13,8 @@ from datetime import timedelta
 from flask import current_app, session
 from werkzeug.datastructures import MultiDict
 
-from ..models import MarathonSignup, db
+from ..models import db
+from ..models.marathons import MarathonSignup
 from . import times
 
 SESSION_KEY = "mx_signup"

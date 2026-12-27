@@ -31,7 +31,7 @@ from flask import current_app, request
 from flask_login import current_user
 from sqlalchemy import func
 
-from . import visitor_history
+from . import visitor_history, websites
 from .models import NotFoundEvent, VisitorDay, VisitorEvent, db
 from .visitor_history import NO_API
 
@@ -228,11 +228,11 @@ def _is_no_visit():
         return True
     if (request.headers.get("Purpose") or "").lower() == "prefetch":
         return True
-    # A first visit again, now in the visitor's time zone (marathons/js/head.js).
-    if "mx_again" in request.cookies:
+    # A first visit again, now in the visitor's time zone (a module's website).
+    if any(w.again_cookie in request.cookies for w in websites.added()):
         return True
     # More of a page that is open already: the next part of a long list, or
-    # what changed as a meeting started (marathons/js/now.js, grow.js).
+    # what changed as a meeting started.
     return request.headers.get("X-Requested-With") == "part"
 
 
@@ -319,7 +319,7 @@ def record_visit(site_is_on=None):
 
     def make():
         endpoint = request.endpoint or ""
-        if endpoint and not endpoint.startswith(("frontend.", "marathons.")):
+        if endpoint and endpoint.partition(".")[0] not in websites.blueprints():
             return None
         visitor = _visitor(request.path or "/")
         if visitor is None or not (site_is_on or _site_is_on()):

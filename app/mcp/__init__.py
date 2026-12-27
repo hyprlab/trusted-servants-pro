@@ -116,7 +116,7 @@ def _handle(msg, tok, user):
         args = params.get("arguments") or {}
         s = _site()
         try:
-            if s is not None and (not s.frontend_module_enabled or s.is_marathon):
+            if s is not None and (not s.frontend_module_enabled or not s.website.is_built_in):
                 raise ToolError("The Fellowship website is turned off (Settings → Modules).")
             sess = AdminSession(tok, user)
             result = tool["fn"](sess, args)

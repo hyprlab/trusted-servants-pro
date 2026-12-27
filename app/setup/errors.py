@@ -6,8 +6,7 @@ from flask import flash as _flash
 from flask import request as _request
 from flask_login import current_user as _current_user
 
-from .. import maintenance
-from ..marathons import artwork
+from .. import maintenance, websites
 from ..models import SiteSetting as _SiteSetting
 
 
@@ -23,8 +22,9 @@ from ..models import SiteSetting as _SiteSetting
 # error body the browser renders as a blank page. Flash a useful message
 # and bounce back to where the user came from so they see what went wrong.
 def _too_large():
-    if _request.blueprint == "marathons":
-        return f"That is too large to send. A picture can be up to {artwork.MAX_MB} MB."
+    for website in websites.added():
+        if website.blueprint == _request.blueprint:
+            return website.too_large()
     cap_mb = current_app.config.get("MAX_CONTENT_LENGTH", 0) // (1024 * 1024)
     return (
         f"Upload too large — exceeds the {cap_mb} MB limit. "
@@ -73,10 +73,9 @@ def _handle_404(_err):
         # template defaults to Classic when those keys aren't set).
         from ..frontend import _frontend_context
 
-        if s.is_marathon:
-            from ..marathons.context import site_context
-
-            return render_template("marathons/404.html", **site_context(s)), 404
+        own = s.website.not_found(s)
+        if own is not None:
+            return own, 404
         return render_template("frontend/404.html", **_frontend_context(s)), 404
     # Module off: redirect anonymous visitors to login, render the
     # admin 404 for anyone already authenticated.

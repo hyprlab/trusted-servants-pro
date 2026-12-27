@@ -66,9 +66,9 @@
           </div>
           <p class="muted small data-card-lead">
             For links to TS Pro admin only. The public website has its own icons and link previews
-            {%- set _kind = site.site_kind if site and site.frontend_module_enabled else '' %}
-            {%- for kind, endpoint, screen in [('fellowship', 'main.frontend_branding', 'Branding'), ('marathon', 'main.marathon_design', 'Design &amp; branding'|safe)] -%}
-            <span data-for-website="{{ kind }}"{% if kind != _kind %} hidden{% endif %}>, under <a href="{{ url_for(endpoint) }}#sharing">Website &rarr; {{ screen }}</a></span>
+            {%- set _kind = website.kind if site and site.frontend_module_enabled else '' %}
+            {%- for w in websites() -%}
+            <span data-for-website="{{ w.kind }}"{% if w.kind != _kind %} hidden{% endif %}>, under <a href="{{ url_for(w.branding[0]) }}#sharing">Website &rarr; {{ w.branding[1] }}</a></span>
             {%- endfor -%}
             <span data-for-website=""{% if _kind %} hidden{% endif %}>, set in the website's own admin once you turn one on under Modules</span>.
           </p>

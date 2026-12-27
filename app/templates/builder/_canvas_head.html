@@ -5,4 +5,5 @@
 <link rel="stylesheet" id="hw-fonts">
 <style id="hw-surroundings-css"></style>
 <link rel="stylesheet" href="{{ builder_canvas_css }}">
-<link rel="stylesheet" href="{{ builder_canvas_ts_css }}">
+{% for sheet in builder_canvas_sheets %}<link rel="stylesheet" href="{{ sheet }}">
+{% endfor %}

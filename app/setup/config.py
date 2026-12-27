@@ -13,6 +13,7 @@ from flask_login import LoginManager
 from flask_wtf.csrf import CSRFProtect
 from itsdangerous import Signer as _ItsdangerousSigner
 
+from .. import websites
 from ..models import User, db
 from . import database
 
@@ -121,13 +122,12 @@ def _session_lifetime_days():
     return _session_days
 
 
-def _limit_marathon_requests():
-    """Anyone may have an account there, and a large file would be taken in
-    whole before a view could refuse it."""
-    if request.blueprint == "marathons":
-        from ..marathons.artwork import MAX_REQUEST
-
-        request.max_content_length = MAX_REQUEST
+def _limit_requests():
+    """Anyone may have an account on the website of a module, and a large file
+    would be taken in whole before a view could refuse it."""
+    most = next((w.most_sent for w in websites.added() if w.blueprint == request.blueprint), 0)
+    if most:
+        request.max_content_length = most
 
 
 def configure(app):
@@ -176,5 +176,5 @@ def configure(app):
     with app.app_context():
         database.set_up(app, db.engine)
     login_manager.init_app(app)
-    app.before_request(_limit_marathon_requests)  # before CSRF reads the form
+    app.before_request(_limit_requests)  # before CSRF reads the form
     csrf.init_app(app)

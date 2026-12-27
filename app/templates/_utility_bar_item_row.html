@@ -28,7 +28,7 @@
   <div class="utility-bar-row-fields" data-ol-body hidden>
     <label class="utility-bar-kind">Shows as
       <select data-utility-field="kind">
-        {% for kk, kl in [('link', 'Link'), ('button', 'Button' if site.is_marathon else 'Pill button'), ('text', 'Text'), ('icon', 'Icon only')] %}
+        {% for kk, kl in [('link', 'Link'), ('button', 'Pill button' if website.is_built_in else 'Button'), ('text', 'Text'), ('icon', 'Icon only')] %}
           <option value="{{ kk }}" {% if it.kind == kk %}selected{% endif %}>{{ kl }}</option>
         {% endfor %}
       </select>

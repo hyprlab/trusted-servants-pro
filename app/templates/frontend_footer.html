@@ -2,15 +2,15 @@
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_live_preview.html" import live_preview, LP_HEADER, LP_FOOTER, LP_MAIN, LP_FORM %}
 {% from "_site_part_builder.html" import open_button, launch, forms with context %}
-{# The Marathon website has this screen too, with some parts of its own
-   (marathon_admin/_footer_parts.html). #}
-{% set _f = footer %}{% set _mx = site.is_marathon %}
-{% set _look = url_for('main.marathon_design') if _mx else url_for('main.frontend_design') ~ '#footer' %}
-{% set _look_name = 'Design & branding' if _mx else 'Design → Footer' %}
+{# The website of a module has this screen too, with some parts of its own
+   (Website.footer_parts). #}
+{% set _f = footer %}{% set _own = website.footer_parts %}
+{% set _look = url_for(website.branding[0]) if _own else url_for('main.frontend_design') ~ '#footer' %}
+{% set _look_name = website.branding[1] if _own else 'Design → Footer' %}
 {% block heading %}Footer{% endblock %}
-{% block heading_help %}What the public site's footer holds and how it is laid out. {% if _mx %}Its colors come from the theme, on Design &amp; branding.{% else %}How it looks (background, color scheme, width, text size) is on Design → Footer.{% endif %}{% endblock %}
+{% block heading_help %}What the public site's footer holds and how it is laid out. {% if _own %}{{ website.words.footer_look }}{% else %}How it looks (background, color scheme, width, text size) is on Design → Footer.{% endif %}{% endblock %}
 {% block top_actions %}
-{% if not _mx %}<a class="btn" href="{{ _look }}">{{ icon('sliders') }} Footer design</a>{% endif %}
+{% if not _own %}<a class="btn" href="{{ _look }}">{{ icon('sliders') }} Footer design</a>{% endif %}
 {{ open_button('footer') }}
 {% endblock %}
 {% block content %}
@@ -37,14 +37,7 @@
     ('contact_section', 'Contact', 'mail', 'Panes of contact details'),
     ('copyright', 'Copyright', 'type', 'The copyright line'),
   ] %}
-  {% set _fs_sections = _links + ([
-    ('mx_donations', 'Donations', 'hand-coins', 'What the website costs and what has come in'),
-    ('brand', 'Logo and text', 'star', 'What this website is'),
-    ('mx_site_menu', 'Menu links', 'menu', 'The links in the header'),
-    ('mx_site_account_links', 'Links for groups', 'users', 'Post a marathon, sign in and contact'),
-    ('mx_site_zone', 'Time zone', 'clock', 'Visitors can change theirs'),
-    ('powered_by', 'Powered by', 'zap', 'Trusted Servants Pro, at the bottom'),
-  ] if _mx else [
+  {% set _fs_sections = _links + (website.footer_sections or [
     ('brand', 'Brand', 'star', 'Logo and tagline'),
     ('meeting_locations', 'Meeting locations', 'map-pin', 'Addresses of in-person meetings'),
   ]) %}
@@ -81,7 +74,7 @@
   {%- endmacro %}
   <div class="st-body st-body--split">
     <div class="st-preview">
-      {{ live_preview(url_for('frontend.index'), '#footer-form', height=320, title='Footer preview', only=('footer.mx-footer' if _mx else LP_FOOTER), fit=True) }}
+      {{ live_preview(url_for('frontend.index'), '#footer-form', height=320, title='Footer preview', only=(website.footer_selector or LP_FOOTER), fit=True) }}
       {{ launch('footer') }}
     </div>
     <div class="st-controls">
@@ -119,15 +112,15 @@
       <p class="st-panel-intro">Pick a part of the footer to edit its content. How it looks is on <a href="{{ _look }}">{{ _look_name }}</a>.</p>
       <div class="ol-list fs-list">
 
-  {% include "marathon_admin/_footer_parts.html" if _mx else "frontend_footer/_brand_part.html" %}
+  {% include website.footer_parts or "frontend_footer/_brand_part.html" %}
 
   {% include "frontend_footer/_link_parts.html" %}
 
-  {% if not _mx %}{% include "frontend_footer/_location_part.html" %}{% endif %}
+  {% if not _own %}{% include "frontend_footer/_location_part.html" %}{% endif %}
 
   {% include "frontend_footer/_contact_part.html" %}
 
-  {% include "marathon_admin/_copyright_part.html" if _mx else "frontend_footer/_copyright_part.html" %}
+  {% include website.footer_copyright or "frontend_footer/_copyright_part.html" %}
       </div>
       </div>
 

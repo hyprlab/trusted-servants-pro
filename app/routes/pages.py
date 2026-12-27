@@ -6,7 +6,6 @@ from flask import flash, redirect, render_template, request, session, url_for
 from flask_login import current_user
 
 from .. import page_look
-from ..marathons import page_templates
 from ..models import db
 from .core import _get_site_setting, admin_required, bp
 from .form_studio import _picker_pages
@@ -109,18 +108,18 @@ def frontend_page_create():
         raw_status = "draft"
     is_published = raw_status in ("published", "private")
     is_private = raw_status == "private"
+    website = _get_site_setting().website
     page = Page(
         title=title,
         slug=slug,
-        site_kind=_get_site_setting().site_kind,
+        site_kind=website.kind,
         layout_key=raw_key,
         blocks_json=blocks_payload,
         template="standard",
         is_published=is_published,
         is_private=is_private,
     )
-    if page.site_kind == "marathon":
-        page_templates.fill(page, raw_key)
+    website.fill_page(page, raw_key)
     db.session.add(page)
     db.session.commit()
     # A new page opens in the builder, where its blocks are made.
@@ -186,8 +185,8 @@ def frontend_page_layout_save(page_id):
     if raw_key not in valid_keys:
         flash(f"Unknown page layout '{raw_key}'", "danger")
         return redirect(url_for("main.frontend_page_edit", page_id=page.id))
-    if _get_site_setting().is_marathon:
-        return _apply_marathon_template(page, raw_key)
+    if _get_site_setting().website.page_templates() is not None:
+        return _apply_own_template(page, raw_key)
     page.layout_key = raw_key
     if raw_key != "custom":
         # Apply preset, idempotently AND non-destructively:
@@ -300,22 +299,22 @@ def frontend_page_layout_save(page_id):
     return redirect(url_for("main.frontend_page_edit", page_id=page.id))
 
 
-def _apply_marathon_template(page, key):
-    """Replace a Marathon website page with a template. What it held goes
+def _apply_own_template(page, key):
+    """Replace a page of a module's website with one of its templates. What it held goes
     to its history first, from where it can be put back."""
     import json as _json
     from datetime import datetime as _dt
 
+    website = _get_site_setting().website
     if key != "custom":
         before = _page_snapshot_from_row(page)
         before.update(_json.loads(page.draft_json) if page.draft_json else {})
         _record_page_revision(page, "draft", before)
         if page.is_published:
-            draft = {**before, **page_templates.LOOK, "layout_key": key}
-            draft["blocks_json"] = page_templates.tree_json(page_templates.BY_KEY[key], page.title)
+            draft = {**before, **website.draft_from_template(page, key), "layout_key": key}
             page.draft_json, page.draft_saved_at = _json.dumps(draft), _dt.utcnow()
         else:
-            page_templates.fill(page, key)
+            website.fill_page(page, key)
     page.layout_key = key
     db.session.commit()
     staged = (
@@ -353,8 +352,6 @@ _RESERVED_PAGE_SLUGS = {
     "contact",
     "siteindex",
 }
-# Also taken on the Marathon website (app/marathons/views.py).
-_RESERVED_MARATHON_SLUGS = {"marathons", "calendar", "fellowships", "account"}
 
 
 def _unique_page_slug(slug, exclude_id=None):
@@ -368,9 +365,7 @@ def _unique_page_slug(slug, exclude_id=None):
     """
     from ..models import Page
 
-    reserved = _RESERVED_PAGE_SLUGS
-    if _get_site_setting().is_marathon:
-        reserved = reserved | _RESERVED_MARATHON_SLUGS
+    reserved = _RESERVED_PAGE_SLUGS | _get_site_setting().website.reserved_slugs
     base = slug
     n = 2
     with db.session.no_autoflush:

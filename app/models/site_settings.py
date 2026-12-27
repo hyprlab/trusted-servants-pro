@@ -154,21 +154,20 @@ class SiteSetting(db.Model):
     access_request_to = db.Column(db.String(500))  # comma-separated recipients
 
     @property
-    def is_marathon(self):
-        """Whether the public side is the Marathon website."""
-        return self.site_kind == "marathon"
+    def website(self):
+        """The public website that is on (app/websites/)."""
+        from ..websites import of
+
+        return of(self)
 
     @property
     def current_homepage_id(self):
         """The page id of the homepage of the website that is on."""
-        return self.marathon_homepage_page_id if self.is_marathon else self.homepage_page_id
+        return getattr(self, self.website.homepage_field)
 
     @current_homepage_id.setter
     def current_homepage_id(self, page_id):
-        if self.is_marathon:
-            self.marathon_homepage_page_id = page_id
-        else:
-            self.homepage_page_id = page_id
+        setattr(self, self.website.homepage_field, page_id)
 
     def mail_ready(self):
         """True when outgoing mail is configured for the active transport.
@@ -343,13 +342,9 @@ class SiteSetting(db.Model):
     # blocks the admin editor routes, and the public homepage won't serve.
     frontend_module_enabled = db.Column(db.Boolean, nullable=False, default=True)
     # Which website the public side is: "fellowship" (the Fellowship website)
-    # or "marathon" (the Marathon website, app/marathons/). One column, so only
-    # one of them can ever be on; frontend_module_enabled turns it on or off.
+    # or one that a module adds (app/websites/). One column, so only one of
+    # them can ever be on; frontend_module_enabled turns it on or off.
     site_kind = db.Column(db.String(16), nullable=False, default="fellowship")
-    marathon_settings_json = db.Column(db.Text)
-    # What its Header and Footer screens hold (app/marathons/parts.py).
-    marathon_parts_json = db.Column(db.Text)
-    marathon_homepage_page_id = db.Column(db.Integer)
     # The page that covers the public site during maintenance
     # (app/maintenance.py). Not frontend_*, so frontend sync never copies it.
     maintenance_on = db.Column(db.Boolean, nullable=False, default=False)

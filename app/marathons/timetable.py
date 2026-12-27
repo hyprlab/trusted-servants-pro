@@ -7,7 +7,8 @@ from collections import Counter
 from datetime import timedelta
 from functools import cached_property
 
-from ..models import Marathon, MarathonMeeting, db
+from ..models import db
+from ..models.marathons import Marathon, MarathonMeeting
 from . import times
 
 BREAK = timedelta(minutes=15)  # a marathon goes on through one this short

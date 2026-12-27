@@ -19,7 +19,8 @@ from ..marathons import accounts as fellowship_accounts
 from ..marathons import artwork, claims, drafting, mail, queries, search, times
 from ..marathons import settings as marathon_settings
 from ..marathons.context import cards
-from ..models import MarathonAccount, MarathonProgram, db
+from ..models import db
+from ..models.marathons import MarathonAccount, MarathonProgram
 from .core import _get_site_setting, admin_required, bp
 from .marathon_admin import render
 

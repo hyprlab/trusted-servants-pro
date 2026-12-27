@@ -7,6 +7,7 @@ and add a new column's migration at the end of the step for its table."""
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
+from . import websites
 from .migrate_sqlite_columns import (
     PAGE_PARTICLE_COLUMNS,
     SITE_SETTING_COLUMNS,
@@ -49,7 +50,8 @@ def _migrate_sqlite(app):
         _recovery_contact_and_nav_link_columns(add)
         _page_and_other_columns(add)
         _event_sync_and_blast_columns(add)
-        _marathon_columns(conn, add, newly_added)
+        for website in websites.every():
+            website.migrate(conn, add, newly_added)
         _site_setting_backfills(conn, newly_added)
         _seed_utility_bar(app, conn)
 
@@ -79,7 +81,7 @@ def _column_adder(conn, newly_added):
     return add
 
 
-def _rename_column(conn, table, old, new):
+def rename_column(conn, table, old, new):
     """Rename a column that still has its old name. When two workers boot at
     once, the second one finds it done."""
     cols = {r[1] for r in conn.execute(text(f"PRAGMA table_info({table})"))}
@@ -113,7 +115,7 @@ def _rename_phone_list_columns(conn):
         ("phone_list_max_width", "recovery_contacts_max_width"),
         ("phone_list_padding_pct", "recovery_contacts_padding_pct"),
     ):
-        _rename_column(conn, "site_setting", _old, _new)
+        rename_column(conn, "site_setting", _old, _new)
 
 
 def _meeting_and_library_columns(conn, add, newly_added):
@@ -463,39 +465,6 @@ def _event_sync_and_blast_columns(add):
     # audience and each recipient's result.
     for col in ("body_html", "audience_json", "recipients_json"):
         add("trusted_servant_blast", col, "TEXT")
-
-
-def _marathon_columns(conn, add, newly_added):
-    # Zoom was the only platform before Marathon.platform.
-    for table, names in (
-        ("marathon", ("url", "id", "passcode", "phone")),
-        ("marathon_meeting", ("url", "id", "passcode")),
-    ):
-        for name in names:
-            _rename_column(conn, table, f"zoom_{name}", f"online_{name}")
-    add("marathon", "platform", "VARCHAR(16)")
-    if ("marathon", "platform") in newly_added:
-        conn.execute(
-            text(
-                "UPDATE marathon SET platform = 'zoom' "
-                "WHERE coalesce(online_url, '') || coalesce(online_id, '') || coalesce(online_phone, '') <> ''"
-            )
-        )
-    # Where groups and marathons are, and how groups meet (models Placed).
-    for table in ("marathon_account", "marathon"):
-        add(table, "country", "VARCHAR(2)")
-        add(table, "city", "VARCHAR(120)")
-        add(table, "postal_code", "VARCHAR(20)")
-        add(table, "place_terms", "TEXT")
-    add("marathon_account", "meets_online", "BOOLEAN NOT NULL DEFAULT 1")
-    add("marathon_account", "meets_in_person", "BOOLEAN NOT NULL DEFAULT 0")
-    add("marathon_account", "password_reset_allowed", "BOOLEAN NOT NULL DEFAULT 1")
-    add("marathon_account", "mfa_required", "BOOLEAN NOT NULL DEFAULT 0")
-    add("marathon_account", "mfa_enabled", "BOOLEAN NOT NULL DEFAULT 0")
-    add("marathon_account", "mfa_secret_enc", "BLOB")
-    add("marathon_account", "mfa_recovery_codes_json", "TEXT")
-    add("marathon", "slot_minutes", "INTEGER NOT NULL DEFAULT 60")
-    add("marathon", "slot_every", "INTEGER NOT NULL DEFAULT 0")
 
 
 def _site_setting_backfills(conn, newly_added):

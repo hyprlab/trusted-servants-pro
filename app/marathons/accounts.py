@@ -14,8 +14,8 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from ..auth.policy import _WEAK_PASSWORDS, _timing_equalizer_hash, is_email_username
 from ..colors import slugify
-from ..models import LoginFailure, MarathonAccount, db
-from ..models.marathons import STAND_IN
+from ..models import LoginFailure, db
+from ..models.marathons import STAND_IN, MarathonAccount
 from . import times
 
 SESSION_KEY = "mx_account"

@@ -9,7 +9,8 @@ from datetime import timedelta
 
 from sqlalchemy.orm import joinedload
 
-from ..models import Marathon, MarathonAccount, MarathonClaim, db
+from ..models import db
+from ..models.marathons import Marathon, MarathonAccount, MarathonClaim
 from . import artwork, places, times
 from .profile import MEETS
 

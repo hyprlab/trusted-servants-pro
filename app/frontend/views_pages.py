@@ -329,9 +329,10 @@ def _module_form(site, slug):
     Looked at before the pages and custom forms, so a slug such as
     ``/submit-an-event`` opens the real form. The forms' own paths
     (``/submissionform``, ``/storyform``, ``/contact``) keep working through
-    their dedicated routes. The Marathon website has none of them."""
+    their dedicated routes. The website of a
+    module has none of them."""
     wanted = (slug or "").strip().lower()
-    if not wanted or not site or site.is_marathon:
+    if not wanted or not site or not site.website.is_built_in:
         return None
     for chosen, view in (
         (site.submission_form_slug, submission_form),
@@ -374,7 +375,7 @@ def page_detail(slug):
         # slugs (and the reserved-routes set), so this two-tier lookup
         # is unambiguous: either a Page owns the slug or a CustomForm
         # does, never both.
-        if site and site.is_marathon:
+        if site and not site.website.is_built_in:
             abort(404)
         from ..models import CustomForm as _CF
 

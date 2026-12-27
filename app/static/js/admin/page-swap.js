@@ -187,7 +187,7 @@
       .finally(() => document.documentElement.classList.remove("is-live-loading"));
   });
 
-  // The Marathon website's screens have drawers, not pop-up dialogs. The
+  // The screens of some websites have drawers, not pop-up dialogs. The
   // dialogs they share with other screens turn into drawers there.
   const SHARED = "main.content .modal, #tsp-confirm, #media-picker-modal, #fe-sync-snapshots-modal, #dynbg-picker-modal, #icon-picker-modal";
   function useDrawers() {

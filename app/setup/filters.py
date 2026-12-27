@@ -140,7 +140,7 @@ def markdown_filter(value):
 
 
 def markdown_plain_filter(value):
-    """Markdown written by people outside TS Pro (a fellowship's marathon):
+    """Markdown written by people outside TS Pro (on a module's website):
     text, lists and links only, with no picture, class or id."""
     html = md_lib.markdown(str(value or ""), extensions=["nl2br", "sane_lists"])
     return Markup(_clean_html(html, SAFE_RICH_TAGS - {"img"}, {"a": {"href", "title"}}))

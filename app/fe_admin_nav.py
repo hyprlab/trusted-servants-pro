@@ -108,70 +108,22 @@ _SECTIONS = [
 ]
 
 _ROWS = {row[0]: row for _, items in _SECTIONS for row in items}
-_LOOK = ("emails",)
-_STRUCTURE = ("header", "footer")
-_CONTENT = ("homepage", "pages")
-_SITE = ("maintenance", "redirects", "caching", "cookies", "library", "metrics")
-_SHARED = {*_LOOK, *_STRUCTURE, *_CONTENT, *_SITE}
+# The screens every website has.
+_SHARED = {
+    "emails",
+    "header",
+    "footer",
+    "homepage",
+    "pages",
+    "maintenance",
+    "redirects",
+    "caching",
+    "cookies",
+    "library",
+    "metrics",
+}
 
-# The Marathon website's menu: its own screens, and the ones both share.
-_MARATHON_SECTIONS = [
-    (
-        None,
-        [("overview", "Overview", "layout-grid", "main.marathon_dashboard", ("main.marathon_dashboard",))],
-    ),
-    (
-        "Marathons",
-        [
-            (
-                "marathons",
-                "Marathons",
-                "calendar",
-                "main.marathon_list",
-                ("main.marathon_list", "main.marathon_desk_new_marathon", "main.marathon_desk_edit_marathon"),
-            ),
-            (
-                "groups",
-                "Groups",
-                "heart",
-                "main.marathon_groups",
-                ("main.marathon_groups", "main.marathon_group", "main.marathon_fellowship"),
-            ),
-            (
-                "accounts",
-                "Accounts",
-                "users",
-                "main.marathon_accounts",
-                ("main.marathon_accounts", "main.marathon_account_view"),
-            ),
-            ("programs", "Fellowship types", "tag", "main.marathon_programs", ("main.marathon_programs",)),
-        ],
-    ),
-    (
-        "Look",
-        [
-            ("design", "Design & branding", "sliders", "main.marathon_design", ("main.marathon_design",)),
-            *(_ROWS[key] for key in _LOOK),
-        ],
-    ),
-    (
-        "Structure",
-        [
-            *(_ROWS[key] for key in _STRUCTURE),
-            (
-                "donations",
-                "Donations",
-                "hand-coins",
-                "main.marathon_donations",
-                ("main.marathon_donations",),
-            ),
-        ],
-    ),
-    ("Content", [_ROWS[key] for key in _CONTENT]),
-    ("Site", [_ROWS[key] for key in _SITE]),
-]
-
-# Screens that only shape the Fellowship website. While the Marathon website is
+# Screens that only shape the Fellowship website. While a website of a module is
 # on they lead to its overview (routes/hooks.py).
 FELLOWSHIP_ONLY = {name for key, row in _ROWS.items() if key not in _SHARED for name in row[4]}
 
@@ -186,8 +138,8 @@ def fe_subnav(site):
     view_args = request.view_args or {}
     hp_id = site.current_homepage_id if site else None
     on_hp = ep == "main.frontend_page_edit" and hp_id and view_args.get("page_id") == hp_id
-    out = []
-    for group, items in _MARATHON_SECTIONS if site and site.is_marathon else _SECTIONS:
+    out, chips = [], site.website.menu_chips if site else {}
+    for group, items in (site.website.menu(_ROWS) if site else None) or _SECTIONS:
         rows = []
         for key, label, ico, endpoint, active_eps in items:
             if key == "homepage":
@@ -210,6 +162,7 @@ def fe_subnav(site):
                     "href": href,
                     "active": active,
                     "external": key in _EXTERNAL,
+                    "chip": chips.get(key),
                 }
             )
         out.append((group, rows))

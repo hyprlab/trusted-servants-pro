@@ -8,7 +8,8 @@ import re
 
 from flask import g
 
-from ..models import Marathon, MarathonAccount, MarathonMeeting, MarathonProgram, db
+from ..models import db
+from ..models.marathons import Marathon, MarathonAccount, MarathonMeeting, MarathonProgram
 from . import platforms
 from .fold import fold
 from .places import is_known, is_wide

@@ -19,10 +19,9 @@ def _site():
 
 def _frontend_context(site):
     """Shared context values for every frontend page."""
-    if site is not None and site.is_marathon:
-        from ..marathons.page_templates import page_context
-
-        return page_context(site)
+    own = site.website.context(site) if site else None
+    if own is not None:
+        return own
     header_tpl = _template_meta(
         HEADER_TEMPLATES,
         (site.frontend_header_template if site else None) or "classic",
@@ -424,11 +423,8 @@ def _render_page(page, site, *, sections=None, preview=False, unsaved=False):
 
 
 def _page_context(site, tree):
-    if site is not None and site.is_marathon:
-        from ..marathons.page_templates import page_context
-
-        return page_context(site, tree)
-    return _frontend_context(site)
+    own = site.website.context(site, tree) if site else None
+    return _frontend_context(site) if own is None else own
 
 
 def _client_ip():

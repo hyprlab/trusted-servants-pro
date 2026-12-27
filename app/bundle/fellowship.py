@@ -4,6 +4,7 @@ fonts, icons, pages, officers and, unless left out, stories."""
 
 import json
 
+from .. import websites
 from ..models import (
     CustomLayout,
     FrontendHeroButton,
@@ -15,7 +16,7 @@ from ..models import (
     db,
 )
 from ..routes.icons_fonts import _NAV_LINK_SIZES, _sanitize_icon_color, _sanitize_icon_size
-from . import editorial, library, marathon, pages, pick, refs, replace_all, whole
+from . import editorial, library, pages, pick, refs, replace_all, whole
 
 KIND = "fellowship"
 # The columns of SiteSetting that make up the website, by how they begin. The
@@ -220,8 +221,8 @@ def _store_layouts(given):
 
 
 def _store_library(site, given, upload_dir):
-    """Replace the fonts and icons, but for those the Marathon website uses."""
-    elsewhere = refs.used(marathon.collect(site)) if marathon.is_made(site) else {}
+    """Replace the fonts and icons, but for those the other websites use."""
+    elsewhere = refs.used([w.collect(site) for w in websites.added() if w.is_made(site)])
     ids = {}
     for kind in library.KINDS:
         ids[kind] = library.store(kind, given.get(f"custom_{kind}s"), upload_dir)
@@ -230,9 +231,9 @@ def _store_library(site, given, upload_dir):
 
 
 def _store_settings(site, given):
-    """Whether the website is on isn't changed where the Marathon website is
-    the one that is on: the two share those switches."""
-    left_alone = SWITCHES if site.is_marathon else ()
+    """Whether the website is on isn't changed where another one is the one
+    that is on: they share those switches."""
+    left_alone = () if site.website.is_built_in else SWITCHES
     keys = [k for k in setting_keys() if k in given and k not in left_alone]
     for key in keys:
         setattr(site, key, given[key])

@@ -13,7 +13,8 @@ from collections import Counter
 from dataclasses import dataclass
 from functools import lru_cache
 
-from ..models import Marathon, MarathonAccount, db
+from ..models import db
+from ..models.marathons import Marathon, MarathonAccount
 from .fold import fold, postal
 
 FILE = os.path.join(os.path.dirname(__file__), "places.db")

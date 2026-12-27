@@ -26,10 +26,6 @@ WORDS = {
     "pages": "page builder pages list",
     "popups": "popups modals",
     "404": "404 not found missing page",
-    "marathons": "alkathon holiday schedule feature hide delete",
-    "accounts": "fellowship groups approve sign up requests waiting password",
-    "programs": "fellowship types aa na cma colors order",
-    "menu": "links navigation footer sign-up contact email time zone",
 }
 
 
@@ -39,7 +35,7 @@ def website_section(match, limit):
     if not current_user.can_edit_frontend():
         return None
     site = _get_site_setting()
-    name = label(site)
+    name, words = label(site), {**WORDS, **(site.website.search_words if site else {})}
     items = [
         {
             "label": f"{name} · {screen['label']}",
@@ -50,7 +46,7 @@ def website_section(match, limit):
         }
         for _, screens in fe_subnav(site)
         for screen in screens
-        if match("website", name, screen["label"], WORDS.get(screen["key"], ""))
+        if match("website", name, screen["label"], words.get(screen["key"], ""))
     ]
     if not items:
         return None

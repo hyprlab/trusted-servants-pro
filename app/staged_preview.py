@@ -18,6 +18,7 @@ from urllib.parse import urlsplit
 from flask import abort, current_app, g, request
 from werkzeug.datastructures import MultiDict
 
+from . import websites
 from .models import db
 
 # Save routes whose only effect is writing settings rows.
@@ -57,9 +58,7 @@ PREVIEWABLE = {
     "main.frontend_popup_save",
     "main.frontend_cookie_compliance_save",
     "main.frontend_nav_item_edit",
-    "main.marathon_design_save",
-    "main.marathon_donations_save",
-}
+}.union(*(website.preview_saves for website in websites.added()))
 
 # Fields that would delete a stored file if a save ran with them.
 _FILE_CLEAR_MARKERS = ("remove", "clear", "delete")

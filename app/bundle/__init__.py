@@ -3,12 +3,13 @@
 websites and every file they use. The website export and import, the staging
 sync and its rollback snapshots all use them.
 
-archive.py writes and reads the zip. fellowship.py and marathon.py say what
-each website puts in and how it is put back; pages.py, library.py (fonts,
+archive.py writes and reads the zip. fellowship.py says what the Fellowship
+website puts in and how it is put back, as the website of a module does for
+its own (app/websites/); pages.py, library.py (fonts,
 icons, files) and editorial.py (stories, officers) are what they share, and
 refs.py finds and corrects what refers to a file or a row."""
 
-# 5: the Fellowship website alone. 6: the Marathon website too, and the ids of
+# 5: the Fellowship website alone. 6: the ones of modules too, and the ids of
 # fonts and icons.
 FORMAT = 6
 

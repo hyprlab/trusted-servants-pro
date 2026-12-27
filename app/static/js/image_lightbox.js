@@ -5,7 +5,7 @@
 //    (other than one inside a link) opens full screen on click, with
 //    the scope's other photos a step away (Zoom Tech Training). A link
 //    marked [data-lightbox] opens the picture it leads to the same way
-//    (a marathon's artwork); without scripts it's still a link.
+//    (a flyer); without scripts it's still a link.
 // 2. In place: an image in a [data-zoom-stage] zooms where it is (a
 //    File Browser file's own view), with the stage's [data-zoom]
 //    buttons. The stage may come in with a page swapped in place

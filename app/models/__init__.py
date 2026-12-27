@@ -6,6 +6,7 @@ Every model, table, helper and constant is re-exported here, so
 also registers every class, which relationships declared by class name
 need."""
 
+from ..websites import load_all
 from .backups import (
     BACKUP_KINDS,
     BACKUP_STATUS,
@@ -45,17 +46,6 @@ from .logs import (
     VisitorDay,
     VisitorEvent,
 )
-from .marathons import (
-    ACCOUNT_STATUSES,
-    MARATHON_FORMATS,
-    MARATHON_STATUSES,
-    Marathon,
-    MarathonAccount,
-    MarathonClaim,
-    MarathonMeeting,
-    MarathonProgram,
-    MarathonSignup,
-)
 from .meetings import (
     DAYS_OF_WEEK,
     FILE_CATEGORIES,
@@ -77,7 +67,6 @@ from .pages import (
     FrontendNavColumn,
     FrontendNavItem,
     FrontendNavLink,
-    MarathonNavItem,
     Page,
     PageRevision,
     Popup,
@@ -120,7 +109,6 @@ from .zoom import (
 )
 
 __all__ = [
-    "ACCOUNT_STATUSES",
     "AccessRequest",
     "ActivityLog",
     "BACKUP_KINDS",
@@ -157,15 +145,6 @@ __all__ = [
     "Location",
     "LoginFailure",
     "LoginSession",
-    "MARATHON_FORMATS",
-    "MARATHON_STATUSES",
-    "Marathon",
-    "MarathonAccount",
-    "MarathonClaim",
-    "MarathonMeeting",
-    "MarathonNavItem",
-    "MarathonProgram",
-    "MarathonSignup",
     "McpToken",
     "MediaItem",
     "Meeting",
@@ -205,3 +184,6 @@ __all__ = [
     "reading_categories",
     "record_recovery_contact_abuse",
 ]
+
+# The models of modules (app/websites/).
+load_all(__name__, __path__)

@@ -6,11 +6,13 @@ accounts that post marathons, the marathons and their meetings.
 and has nothing to do with these. Every time is stored in UTC; a
 marathon's ``timezone`` says which clock its schedule was written in."""
 
-import json
 from datetime import datetime
 
-from .base import db
+from .base import db, load_settings  # noqa: F401
+from .pages import NavItemFields
 from .second_factor import SecondFactor
+from .site_settings import SiteSetting
+from .users import User
 
 # "pending" waits for an admin's answer.
 ACCOUNT_STATUSES = ("pending", "approved", "declined", "suspended")
@@ -280,10 +282,19 @@ class MarathonClaim(db.Model):
     account = db.relationship("MarathonAccount", back_populates="claims")
 
 
-def load_settings(raw):
-    """``SiteSetting.marathon_settings_json`` as a dict, {} when unreadable."""
-    try:
-        data = json.loads(raw) if raw else {}
-    except (ValueError, TypeError):
-        return {}
-    return data if isinstance(data, dict) else {}
+class MarathonNavItem(NavItemFields, db.Model):
+    """The Marathon website's menu."""
+
+    __tablename__ = "marathon_nav_item"
+    id = db.Column(db.Integer, primary_key=True)
+
+
+# ———— Columns of the shared tables ————
+
+# The settings (marathons/settings.py), what the Header and Footer screens
+# hold (marathons/parts.py), and the homepage.
+SiteSetting.marathon_settings_json = db.Column(db.Text)
+SiteSetting.marathon_parts_json = db.Column(db.Text)
+SiteSetting.marathon_homepage_page_id = db.Column(db.Integer)
+# The overview's widgets: {"order": [], "hidden": []} (marathons/overview.py).
+User.marathon_dash_json = db.Column(db.Text)

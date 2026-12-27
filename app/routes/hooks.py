@@ -6,7 +6,7 @@ closes frontend admin routes while the frontend is off."""
 from flask import current_app, flash, redirect, request, url_for
 from flask_login import current_user
 
-from .. import attention
+from .. import attention, websites
 from ..models import (
     DAYS_OF_WEEK,
     FILE_CATEGORIES,
@@ -103,6 +103,7 @@ def inject_globals():
         "FILE_CATEGORIES": FILE_CATEGORIES,
         "DAYS_OF_WEEK": DAYS_OF_WEEK,
         "site": site,
+        "website": websites.of(site),
         "nav_links": nav_links,
         "fe_sync_peer": fe_sync_peer,
         "pending_access_count": counts["pending_access"],
@@ -112,9 +113,7 @@ def inject_globals():
         "pending_stories_count": counts["pending_stories"],
         "pending_recovery_contacts_count": counts["pending_recovery_contacts"],
         "recovery_contacts_abuse_count": counts["recovery_contacts_abuse"],
-        "pending_marathon_accounts_count": counts["pending_marathon_accounts"],
-        "pending_marathon_claims_count": counts["pending_marathon_claims"],
-        "marathon_reviews_count": counts["marathon_reviews"],
+        "website_counts": {key: counts[key] for w in websites.added() for key in w.counts},
         "notifications_count": counts["notifications"],
         "otp": otp,
         "disk_warning": _or(None, _disk_warning),
@@ -127,14 +126,16 @@ def inject_globals():
 @bp.before_request
 def _guard_frontend_module():
     """Keep the website admin to the website that is on. With the website
-    off, /tspro/frontend/* and /tspro/marathons* lead to the dashboard; with
-    one of the two on, the other's own screens lead to its overview. The
+    off, its addresses (/tspro/frontend/* and a module's own) lead to the
+    dashboard; with one on, the others' screens lead to its overview. The
     switch itself stays reachable, to turn a website back on."""
     from ..fe_admin_nav import FELLOWSHIP_ONLY
     from ..site_kind import overview_endpoint
 
-    marathon_path = request.path.startswith("/tspro/marathons")
-    if not (marathon_path or request.path.startswith("/tspro/frontend")):
+    owner = next(
+        (w for w in websites.added() if w.admin_path and request.path.startswith(w.admin_path)), None
+    )
+    if not (owner or request.path.startswith("/tspro/frontend")):
         return None
     if request.endpoint == "main.frontend_module_toggle":
         return None
@@ -145,7 +146,8 @@ def _guard_frontend_module():
     if s is None:
         return None
     if s.frontend_module_enabled:
-        wrong = request.endpoint in FELLOWSHIP_ONLY if s.is_marathon else marathon_path
+        others = request.endpoint in FELLOWSHIP_ONLY and not s.website.is_built_in
+        wrong = owner not in (None, s.website) or others
         return redirect(url_for(overview_endpoint(s))) if wrong else None
     if getattr(current_user, "is_authenticated", False):
         flash("The website is turned off. Turn it on in Settings → Modules.", "warning")

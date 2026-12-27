@@ -9,7 +9,7 @@ import json
 from ..blocks.footer import _normalize_footer
 from ..models.marathons import load_settings
 from . import parts, settings
-from .times import is_zone
+from .times import is_zone, zone_choices
 
 # Nothing is filled in to begin with; the Fellowship website's start with
 # examples.
@@ -61,3 +61,28 @@ def _own(form):
     values.update({k: form.get(k) == "1" for k in SWITCHES})
     values["timezone"] = form.get("timezone") if is_zone(form.get("timezone", "")) else ""
     return values
+
+
+def screen(s):
+    """The Footer screen renders with: the built-in layouts, and this
+    website's own content and parts."""
+    from ..builder import marathon_convert, site_convert
+    from ..frontend import FOOTER_TEMPLATES
+    from . import donations
+
+    mx, key = settings.get(s), s.frontend_footer_template
+    tree = site_convert.stored(s, "footer") or marathon_convert.footer_tree(key)
+    common, rest = zone_choices(mx["timezone"])
+    return dict(
+        site=s,
+        mx=mx,
+        footer=content(s),
+        footer_layouts=[{**t, "is_prebuilt": True} for t in FOOTER_TEMPLATES],
+        active_key=key,
+        active_name=next(t["name"] for t in FOOTER_TEMPLATES if t["key"] == key),
+        used_types=site_convert.footer_block_types(tree),
+        off_types=off(s),
+        giving=donations.get(s),
+        zones=common,
+        more_zones=rest,
+    )

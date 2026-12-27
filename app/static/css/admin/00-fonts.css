@@ -1,5 +1,5 @@
-/* The fonts TS Pro carries (app/fonts.py). In a file of their own so the
-   Marathon website loads them without the admin's styles. */
+/* The fonts TS Pro carries (app/fonts.py). In a file of their own so a
+   public website can load them without the admin's styles. */
 /* Self-hosted Inter variable font. No external font calls. Split by alphabet,
    so that a page loads only the letters it shows; scripts/subset_inter.py
    makes the files and these rules. */
@@ -213,8 +213,7 @@
   src: url("../../fonts/space-grotesk/SpaceGrotesk-Variable-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-/* Self-hosted Bricolage Grotesque (variable, SIL OFL): headings of the
-   Marathon website's Daybreak theme. */
+/* Self-hosted Bricolage Grotesque (variable, SIL OFL). */
 @font-face {
   font-family: 'Bricolage Grotesque';
   font-weight: 200 800;
@@ -228,9 +227,8 @@
   font-display: swap;
   src: url("../../fonts/bricolage-grotesque/bricolage-grotesque-latin.woff2") format("woff2");
 }
-/* Self-hosted headings of the Marathon website's themes, all SIL OFL:
-   Anybody (variable in weight and width) for Accordion, Anton for Noticeboard,
-   Bevan for Patchwork, Shrikhand for Lava Lamp, Young Serif for Lights On. */
+/* Self-hosted headings, all SIL OFL: Anybody (variable in weight and width),
+   Anton, Bevan, Shrikhand and Young Serif. */
 @font-face { font-family: 'Anybody'; font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; src: url("../../fonts/anybody/anybody-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'Anybody'; font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; src: url("../../fonts/anybody/anybody-latin.woff2") format("woff2"); }
 @font-face { font-family: 'Anton'; font-weight: 400; font-display: swap; src: url("../../fonts/anton/anton-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+2C60-2C7F, U+A720-A7FF; }

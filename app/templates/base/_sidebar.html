@@ -80,11 +80,11 @@
       {% endif %}
       {% if _can_fe %}
       <span class="side-dock-pair">
-        {% set _fe_active = (_ep.startswith('main.frontend_') or _ep.startswith('main.marathon_')) and not _ep.startswith('main.frontend_form_submission') %}
+        {% set _fe_active = _ep.startswith(website_screens()) and not _ep.startswith('main.frontend_form_submission') %}
         <a class="icon-btn side-dock-btn{% if _fe_active %} is-active{% endif %}" href="{{ url_for(website_overview(site)) }}"
            {% if _fe_active %}aria-current="page"{% endif %} aria-label="{{ website_label(site) }} admin">
           {{ icon('layout-grid') }}
-          <span class="nav-badge nav-badge-warn side-dock-pip" data-live-chip="marathon_reviews" {% if not marathon_reviews_count %}hidden{% endif %}>{{ marathon_reviews_count or 0 }}</span>
+          <span class="nav-badge nav-badge-warn side-dock-pip" {% if website.total_count %}data-live-chip="{{ website.total_count }}" {% endif %}{% if not website_counts[website.total_count] %}hidden{% endif %}>{{ website_counts[website.total_count] or 0 }}</span>
           <span class="side-dock-tip" aria-hidden="true">{{ website_label(site) }} admin</span>
         </a>
         <a class="icon-btn side-dock-btn" href="{{ url_for('frontend.index') }}" target="_blank" rel="noopener"

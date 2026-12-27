@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """What a group says about itself, when it signs up and on its profile."""
 
-from ..models import MarathonProgram, db
+from ..models import db
+from ..models.marathons import MarathonProgram
 from . import links, places, queries, times
 
 TEXT = {

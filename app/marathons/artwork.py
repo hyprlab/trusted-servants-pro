@@ -13,7 +13,8 @@ from uuid import uuid4
 
 from flask import current_app
 
-from ..models import Marathon, MarathonAccount, SiteSetting
+from ..models import SiteSetting
+from ..models.marathons import Marathon, MarathonAccount
 from ..thumbnails import cleanup_for, ensure_jpeg, ensure_thumb
 from . import settings
 

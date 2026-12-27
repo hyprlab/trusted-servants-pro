@@ -2,7 +2,7 @@
     pull and push to the paired Live site, only on a Staging install with a
     token and an address. static/js/admin/fe-sync.js works it. -#}
 {% if fe_sync_peer and fe_sync_peer.self_role == 'staging' and fe_sync_peer.token_enc and fe_sync_peer.base_url %}
-{% set _website = 'Marathon website' if site.is_marathon else 'Fellowship website' %}
+{% set _website = website_label(site) %}
 <div class="fe-status-sync dash-sync" data-dash-sync
      data-ping-url="{{ url_for('main.frontend_sync_test') }}"
      data-pull-url="{{ url_for('main.frontend_sync_pull') }}"

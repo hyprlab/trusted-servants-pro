@@ -7,6 +7,7 @@ the rest of the app imports from ``app.routes``. Route modules import from
 ``core`` and from each other, never from this package.
 """
 
+from ..websites import load_all
 from . import (
     access_requests,
     backups,
@@ -38,12 +39,6 @@ from . import (
     layouts,
     libraries,
     locations,
-    marathon_accounts,
-    marathon_admin,
-    marathon_claims,
-    marathon_donations,
-    marathon_editor,
-    marathon_settings,
     media,
     meeting_schedule,
     meetings,
@@ -122,12 +117,6 @@ __all__ = [
     "layouts",
     "libraries",
     "locations",
-    "marathon_accounts",
-    "marathon_admin",
-    "marathon_claims",
-    "marathon_donations",
-    "marathon_editor",
-    "marathon_settings",
     "media",
     "media_upload",
     "meeting_schedule",
@@ -162,3 +151,6 @@ __all__ = [
     "wp_import",
     "zoom",
 ]
+
+# The admin screens of modules (app/websites/).
+load_all(__name__, __path__)

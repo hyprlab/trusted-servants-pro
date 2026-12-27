@@ -17,6 +17,7 @@ import pkgutil
 from functools import cache, lru_cache
 from pathlib import Path
 
+from .. import websites
 from . import controls as C
 from . import merged
 from . import tree as T
@@ -37,7 +38,7 @@ CATEGORIES = [
     {"id": "ts_layout", "label": "Layout"},
     {"id": "ts_content", "label": "Content"},
     {"id": "ts_site", "label": "From the site"},
-    {"id": "marathons", "label": "Marathons"},
+    *(w.builder_category for w in websites.added() if w.builder_category),
     {"id": "basic", "label": "Basic"},
     {"id": "blocks", "label": "Blocks"},
     {"id": "site", "label": "Site"},

@@ -8,7 +8,8 @@ from sqlalchemy import func
 from ..marathons import accounts, claims, editor
 from ..marathons import settings as marathon_settings
 from ..marathons.desk import ADMIN_LOOK, Desk, attach
-from ..models import Marathon, MarathonAccount, MarathonProgram, db
+from ..models import db
+from ..models.marathons import Marathon, MarathonAccount, MarathonProgram
 from .core import _get_site_setting, admin_required, bp
 from .marathon_admin import render
 

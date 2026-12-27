@@ -11,6 +11,7 @@ from io import BytesIO
 from flask import current_app
 
 from ..login_bg import luminance
+from ..mail_pictures import small_png
 from . import artwork, icons
 
 # Which backgrounds each setting's logo is made for.
@@ -18,7 +19,6 @@ MADE_FOR = {"logo_dark": "dark", "logo": "light"}
 BOX = (1000, 256)  # four times the tallest a header shows it
 PARTS = 20
 WHITE_TEXT_UNTIL = 0.3  # as in js/header.js
-EMAIL_BOX = (1320, 192)  # six times what the email gives it: sharp on every screen
 
 
 def store(upload):
@@ -86,18 +86,6 @@ def on_color(settings, color):
         if _reads(other, ground) > 1.25 * _reads(made, ground):
             return other
     return found[0] if found else None
-
-
-@lru_cache(maxsize=8)
-def small_png(path):
-    from PIL import Image
-
-    with Image.open(path) as im:
-        im = im.convert("RGBA")
-    im.thumbnail(EMAIL_BOX, Image.Resampling.LANCZOS)
-    out = BytesIO()
-    im.save(out, "PNG", optimize=True)
-    return out.getvalue()
 
 
 def email_png(settings, made_for):

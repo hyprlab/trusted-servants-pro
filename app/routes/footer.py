@@ -5,10 +5,6 @@ footer saves."""
 from flask import current_app, flash, redirect, render_template, request, url_for
 
 from .. import imgcache
-from ..marathons import donations, parts
-from ..marathons import footer as marathon_footer
-from ..marathons import settings as marathon_settings
-from ..marathons.times import zone_choices
 from ..models import CustomLayout, Location, db
 from .core import _get_site_setting, admin_required, bp
 from .frontend_helpers import _dynbg_config_from_form
@@ -40,7 +36,8 @@ def _footer_active_block_types(active_key, active_rows):
 @admin_required
 def frontend_footer():
     s = _get_site_setting()
-    return _marathon_footer(parts.of(s)) if s.is_marathon else _fellowship_footer(s)
+    own = s.website.footer_screen(s)
+    return _fellowship_footer(s) if own is None else render_template("frontend_footer.html", **own)
 
 
 def _fellowship_footer(s):
@@ -92,31 +89,6 @@ def _fellowship_footer(s):
         all_locations=all_locations,
         theme_name=next((t["name"] for t in THEMES if t["key"] == theme_key), theme_key),
         surface_follows=theme_key in FOOTER_SURFACE_THEMES,
-    )
-
-
-def _marathon_footer(s):
-    """The Footer screen while the Marathon website is on: the built-in
-    layouts, and that website's own content and parts."""
-    from ..builder import marathon_convert, site_convert
-    from ..frontend import FOOTER_TEMPLATES
-
-    mx, key = marathon_settings.get(s), s.frontend_footer_template
-    tree = site_convert.stored(s, "footer") or marathon_convert.footer_tree(key)
-    common, rest = zone_choices(mx["timezone"])
-    return render_template(
-        "frontend_footer.html",
-        site=s,
-        mx=mx,
-        footer=marathon_footer.content(s),
-        footer_layouts=[{**t, "is_prebuilt": True} for t in FOOTER_TEMPLATES],
-        active_key=key,
-        active_name=next(t["name"] for t in FOOTER_TEMPLATES if t["key"] == key),
-        used_types=site_convert.footer_block_types(tree),
-        off_types=marathon_footer.off(s),
-        giving=donations.get(s),
-        zones=common,
-        more_zones=rest,
     )
 
 
@@ -197,9 +169,7 @@ def frontend_footer_save():
     layout and, for a custom layout, its rows. How the footer looks
     (background, width, height, text size) is saved from Design → Footer."""
     s = _get_site_setting()
-    if s.is_marathon:
-        marathon_footer.save(s, request.form)
-    else:
+    if not s.website.save_footer(s, request.form):
         _apply_footer_form(s, request.form, request.files)
     db.session.commit()
     flash("Footer saved", "success")

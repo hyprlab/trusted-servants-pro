@@ -53,11 +53,6 @@ STANDARD_LOOK = {
     "font_faces": (),
 }
 
-UPPERCASE = {"playbill", "noticeboard", "accordion"}  # themes with headings in capitals
-# The buttons of the Marathon themes that don't take the accent color.
-BUTTONS = {("accordion", False): ("#07210f", "#fff6fb"), ("patchwork", False): ("#b5462c", "#fff6f0")}
-BUTTONS[("patchwork", True)] = BUTTONS[("patchwork", False)]
-
 
 # ———— Colors that read on each other ————
 
@@ -79,7 +74,7 @@ def plate(pixels, ground):
     return min("#ffffff", "#17131a", key=lambda color: faded(pixels, color))
 
 
-def _long(color):
+def long(color):
     """#rgb as #rrggbb, and without an alpha part, which few mail apps know."""
     digits = color.lstrip("#")
     return "#" + ("".join(c * 2 for c in digits) if len(digits) in (3, 4) else digits)[:6]
@@ -88,7 +83,7 @@ def _long(color):
 def legible(color, ground, least=4.5):
     """``color``, moved toward black or white until it reads on ``ground``:
     a site's own colors can come close to the color of the card."""
-    color, ground = _long(color), _long(ground)
+    color, ground = long(color), long(ground)
     toward = max(("#000000", "#ffffff"), key=lambda end: contrast(end, ground))
     for share in range(0, 100, 10):
         moved = mix(toward, share, color, "srgb") if share else color
@@ -136,10 +131,10 @@ def _heading(key, weight, track, capitals):
     )
 
 
-def _look(colors, *, fonts, weight, track, capitals, dark):
+def made(colors, *, fonts, weight, track, capitals, dark):
     """A whole look from a theme's own colors. What isn't given is taken from
     what is, and whatever is read is made to read."""
-    look = {k: _long(v) if str(v).startswith("#") else v for k, v in colors.items()}
+    look = {k: long(v) if str(v).startswith("#") else v for k, v in colors.items()}
     card, foot = look["card"], look["foot"]
     look["soft"] = legible(look["soft"], card)
     danger = legible(RED, card)
@@ -187,7 +182,7 @@ def _own_design(site, key):
 def _shades(d, dark):
     """The surfaces and text of a theme, light or dark."""
     if dark:
-        ground, ink = _long(d["color_surface_dark"]), _long(d["color_text_dark"])
+        ground, ink = long(d["color_surface_dark"]), long(d["color_text_dark"])
         line = d["color_card_primary_border_dark"]
         return {
             "page": ground,
@@ -198,7 +193,7 @@ def _shades(d, dark):
             "soft": mix(ink, 66, ground, "srgb"),
             "line": line,
         }, line
-    plain = _long(d["color_surface"]) == _long(d["color_card_primary_bg"])
+    plain = long(d["color_surface"]) == long(d["color_card_primary_bg"])
     return {
         "page": d["color_surface_alt"] if plain else d["color_surface"],
         "card": d["color_card_primary_bg"],
@@ -236,60 +231,7 @@ def _fellowship(site, key):
         colors["line"] = edge
     # A single-weight display face is said to be regular, so it stays itself.
     weight = 400 if fonts["heading"] == "archivo-black" else 600
-    return _look(colors, fonts=fonts, weight=weight, track="-.01em", capitals=False, dark=dark)
-
-
-# ———— Marathon website ————
-
-
-def _marathon(site, key):
-    from .marathons import settings, themes
-    from .marathons.context import ink_on
-    from .marathons.theme_css import reader
-
-    theme, now = themes.find(key), settings.get(site)
-    look = now if now["theme"] == key else {k: getattr(theme, k) for k in themes.LOOK}
-    dark, accent = look["mode"] == "dark", look["accent"]
-    read = reader(
-        key,
-        dark=dark,
-        brand=look["brand"],
-        accent=accent,
-        on_brand=ink_on(look["brand"]),
-        on_accent=ink_on(accent),
-    )
-    button, button_ink = BUTTONS.get((key, dark), (accent, ink_on(accent)))
-    page, card, line = read("--mx-bg"), read("--mx-surface"), read("--mx-line")
-    outline = read("--mx-lift").startswith("0 0 0 ")  # an outline in place of a shadow
-    width = read("--mx-lift").split()[3] if outline else ""
-    colors = {
-        "page": read("--mx-sunk") if _long(page) == _long(card) else page,
-        "card": card,
-        "bar": accent,
-        "head": read("--mx-top"),
-        "head_ink": read("--mx-top-ink"),
-        # A tint at the foot of a light card would run into the page around it.
-        "foot": read("--mx-sunk") if dark else card,
-        "ink": read("--mx-ink"),
-        "soft": read("--mx-soft"),
-        "line": line,
-        "link": read("--mx-link"),
-        "button": button,
-        "button_ink": button_ink,
-        "button_line": button,
-        "corner": read("--mx-r"),
-        "button_corner": read("--mx-r-btn"),
-        "border": f"{width} solid {_long(line)}" if outline else "",
-        "shadow": "none" if outline or dark else STANDARD_LOOK["shadow"],
-    }
-    return _look(
-        colors,
-        fonts={"heading": look["heading_font"], "body": look["body_font"]},
-        weight=int(read("--mx-head-weight")),
-        track=read("--mx-head-track"),
-        capitals=key in UPPERCASE,
-        dark=dark,
-    )
+    return made(colors, fonts=fonts, weight=weight, track="-.01em", capitals=False, dark=dark)
 
 
 # ———— Choosing ————
@@ -297,36 +239,19 @@ def _marathon(site, key):
 
 def _themes(site):
     """``(key, name)`` of the themes of the website that is on."""
-    if site.is_marathon:
-        from .marathons.themes import THEMES
-
-        return [(t.key, t.name) for t in THEMES]
-    from .frontend.themes import THEMES
-
-    return [(t["key"], t["name"]) for t in THEMES]
+    return site.website.email_themes()
 
 
 def current_theme(site):
     """``(key, name)`` of the theme the website uses."""
-    if site.is_marathon:
-        from .marathons.settings import get
-
-        key = get(site)["theme"]
-    else:
-        key = site.frontend_theme or "classic"
-    names = dict(_themes(site))
+    key, names = site.website.theme_key(site), dict(_themes(site))
     return (key, names[key]) if key in names else next(iter(names.items()))
 
 
 def chosen(site):
     """The style an admin picked: a theme, STANDARD, or "" to follow the
     website's theme."""
-    if site.is_marathon:
-        from .marathons.settings import get
-
-        key = get(site)["email_style"]
-    else:
-        key = site.frontend_email_style or ""
+    key = site.website.email_style(site)
     return key if key in styles(site) else ""
 
 
@@ -336,12 +261,7 @@ def styles(site):
 
 
 def choose(site, key):
-    if site.is_marathon:
-        from .marathons.settings import save
-
-        save(site, {"email_style": key})
-    else:
-        site.frontend_email_style = key
+    site.website.set_email_style(site, key)
 
 
 def look(site, key=None):
@@ -352,4 +272,4 @@ def look(site, key=None):
     if key == STANDARD:
         return STANDARD_LOOK
     key = key or current_theme(site)[0]
-    return (_marathon if site.is_marathon else _fellowship)(site, key)
+    return site.website.email_look(site, key) or _fellowship(site, key)

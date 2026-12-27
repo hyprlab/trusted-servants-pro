@@ -22,7 +22,7 @@
   </div>
 </div>
 
-{% if not site.is_marathon %}<div class="nav-item-field" data-nav-for="button">
+{% if website.is_built_in %}<div class="nav-item-field" data-nav-for="button">
   <span class="nav-item-field-label">Corners {% call chip('Corners') %}{% if _hdr == 'recovery-blue' %}The Recovery Blue header draws a pill fully rounded and a rounded button with slight corners.{% else %}Only the Recovery Blue header draws these differently; this site's header shows both as the same button.{% endif %}{% endcall %}</span>
   <div class="ds-seg-btns{% if _hdr != 'recovery-blue' %} is-na{% endif %}" role="radiogroup" aria-label="Corners">
     <label><input type="radio" name="_corners" value="button" data-nav-corners {% if _style != 'button-rounded' %}checked{% endif %}><span>Pill</span></label>
@@ -32,7 +32,7 @@
 
 <label data-nav-for="text button">Label
   <input type="text" name="label" maxlength="160"
-         value="{{ (_it.label if _it else '') or '' }}" placeholder="{{ 'Calendar' if site.is_marathon else 'Meetings' }}">
+         value="{{ (_it.label if _it else '') or '' }}" placeholder="{{ website.words.menu_label or 'Meetings' }}">
 </label>
 <div class="nav-item-twoline" data-nav-for="two-line">
   <label>Top line <span class="muted small">(small)</span>
@@ -47,7 +47,7 @@
 
 <label>{% call hrow('Link') %}Leave blank when the item only opens a mega menu.{% endcall %}
   <input type="text" name="url" maxlength="500"
-         value="{{ (_it.url if _it else '') or '' }}" placeholder="{{ '/marathons' if site.is_marathon else '/meetings' }} or https://…">
+         value="{{ (_it.url if _it else '') or '' }}" placeholder="{{ website.words.menu_link or '/meetings' }} or https://…">
 </label>
 
 <div class="nav-item-switches">

@@ -45,7 +45,8 @@ def _number(v, key, low, high, default):
 
 
 def _program(v):
-    from ...models import MarathonProgram, db
+    from ...models import db
+    from ...models.marathons import MarathonProgram
 
     raw = str(v.get("program_id") or "")
     return db.session.get(MarathonProgram, int(raw)) if raw.isdigit() else None
@@ -175,7 +176,7 @@ def _featured(v, mx):
     """The ones the admin featured, filled up with the soonest."""
     from ...marathons import queries
     from ...marathons.context import cards
-    from ...models import Marathon
+    from ...models.marathons import Marathon
 
     limit = _number(v, "limit", 1, 7, 5)
     f = _filters(v)

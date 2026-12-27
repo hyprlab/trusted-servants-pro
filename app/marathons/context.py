@@ -5,7 +5,8 @@ templates and builder elements share."""
 from flask import render_template, request, url_for
 
 from ..login_bg import luminance
-from ..models import MarathonMeeting, Page, SiteSetting
+from ..models import Page, SiteSetting
+from ..models.marathons import MarathonMeeting, MarathonNavItem
 from ..thumbnails import image_dimensions
 from . import (
     accounts,
@@ -142,7 +143,7 @@ def _header_and_footer(site):
     builder draw these too."""
     from .page_templates import parts_need_site_css
 
-    here, menu = parts.of(site), parts.nav_model(site).in_order()
+    here, menu = parts.of(site), MarathonNavItem.in_order()
     return {
         "mx_parts": here,
         "mx_parts_css": parts_need_site_css(site, menu),

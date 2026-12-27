@@ -2,9 +2,9 @@
 """The zip of a bundle: ``manifest.json``, a file for each website in it, and
 the files they use under ``assets/``.
 
-A bundle with only the Marathon website is of another kind. Versions before
-it don't know the kind and refuse it, instead of putting an empty Fellowship
-website in place of theirs."""
+A bundle with only the website of a module (app/websites/) is of another kind.
+An install that doesn't know the kind refuses it, instead of putting an empty
+Fellowship website in place of its own."""
 
 import json
 import os
@@ -17,17 +17,13 @@ from datetime import datetime
 
 from flask import current_app, send_file
 
-from .. import imgcache
+from .. import imgcache, websites
 from ..models import SiteSetting, db
-from . import FORMAT, fellowship, marathon
+from . import FORMAT
 
-FILES = {"fellowship": "frontend.json", "marathon": "marathon.json"}
-KINDS = {"fellowship": "frontend", "marathon": "marathon"}
-STORE = {"fellowship": fellowship.store, "marathon": marathon.store}
 NOTE = (
     "Website bundle of Trusted Servants Pro: the settings, menu, pages, fonts and icons of the public "
-    "website and every file they use. Import it under Settings > Data. It leaves users, meetings, "
-    "libraries, marathons and fellowship accounts alone."
+    f"website and every file they use. Import it under Settings > Data. It leaves {websites.spared('and')} alone."
 )
 
 
@@ -56,12 +52,12 @@ def remove(path):
         os.unlink(path)
 
 
-def send(websites=None, *, stories=True, name):
+def send(kinds=None, *, stories=True, name):
     """Answer a request with a bundle; the file goes when it is sent."""
     path = os.path.join(data_dir(), f"tsp-bundle-{uuid.uuid4().hex}.zip")
     stamp = datetime.utcnow().strftime("%Y%m%d-%H%M%S")
     try:
-        write(path, websites, stories=stories)
+        write(path, kinds, stories=stories)
         response = send_file(
             path, mimetype="application/zip", as_attachment=True, download_name=f"{name}-{stamp}.zip"
         )
@@ -72,32 +68,31 @@ def send(websites=None, *, stories=True, name):
     return response
 
 
-def write(path, websites=None, *, stories=True):
+def write(path, kinds=None, *, stories=True):
     """Write a bundle with these websites, or with all this install has."""
     site = SiteSetting.query.first()
-    websites = websites or ("fellowship", *(["marathon"] if marathon.is_made(site) else []))
-    content = {}
-    if "fellowship" in websites:
-        content["fellowship"] = fellowship.collect(site, stories=stories)
-    if "marathon" in websites:
-        content["marathon"] = marathon.collect(site)
+    content = {
+        w: w.collect(site, stories=stories)
+        for w in websites.every()
+        if (w.kind in kinds if kinds else w.is_made(site))
+    }
     first = next(iter(content))
     manifest = {
         "app": "trusted-servants-pro",
-        "kind": KINDS[first],
+        "kind": first.bundle_kind,
         "format_version": FORMAT,
         "sync_scope": "full" if stories else "presentation_pages",
         "exported_at": datetime.utcnow().isoformat() + "Z",
-        "content_filename": FILES[first],
+        "content_filename": first.bundle_file,
         "assets_dir": "assets/",
         "note": NOTE,
     }
     uploads = current_app.config["UPLOAD_FOLDER"]
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED, allowZip64=True) as z:
         z.writestr("manifest.json", json.dumps(manifest, indent=2))
-        for kind, data in content.items():
-            head = {"kind": KINDS[kind], "format_version": FORMAT}
-            z.writestr(FILES[kind], json.dumps({**head, **data}, indent=2))
+        for w, data in content.items():
+            head = {"kind": w.bundle_kind, "format_version": FORMAT}
+            z.writestr(w.bundle_file, json.dumps({**head, **data}, indent=2))
         for name in sorted({name for data in content.values() for name in data["assets"]}):
             if os.path.isfile(os.path.join(uploads, name)):
                 z.write(os.path.join(uploads, name), arcname=f"assets/{name}")
@@ -125,11 +120,11 @@ def _checked(z):
     manifest = _json(z, "manifest.json")
     if manifest.get("app") not in ("trusted-servants-pro", "trusted-servants-portal"):
         raise BundleError("This isn't a website bundle of Trusted Servants Pro.")
-    kind = next((k for k, name in KINDS.items() if name == manifest.get("kind")), None)
-    if kind is None:
-        raise BundleError("This looks like a full export, not a website bundle.")
-    held = [k for k, name in FILES.items() if k == kind or name in names]
-    return manifest, {k: _json(z, FILES[k]) for k in held}
+    main = next((w for w in websites.every() if w.bundle_kind == manifest.get("kind")), None)
+    if main is None:
+        raise BundleError("This is a full export, or the bundle of a website this install doesn't have.")
+    held = [w for w in websites.every() if w is main or w.bundle_file in names]
+    return manifest, {w: _json(z, w.bundle_file) for w in held}
 
 
 def _unpack_files(z, uploads):
@@ -152,14 +147,14 @@ def _apply(z):
         site = SiteSetting()
         db.session.add(site)
         db.session.flush()
-    counts = {kind: STORE[kind](site, data, uploads) for kind, data in content.items()}
+    counts = {w: w.store(site, data, uploads) for w, data in content.items()}
     imgcache.note_image_change()  # an icon or font may have another one's id
     db.session.commit()
     first = next(iter(counts))
     scope = "full" if "stories" in content[first] else "presentation_pages"
     return {
         **counts[first],
-        "websites": list(counts),
+        "websites": [w.kind for w in counts],
         "sync_scope": manifest.get("sync_scope") or scope,
         "assets": copied,
     }

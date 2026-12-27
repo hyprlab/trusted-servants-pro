@@ -34,13 +34,12 @@ from flask_login import current_user
 from markupsafe import Markup
 
 from . import builder as page_builder
-from . import page_look
+from . import page_look, websites
 from .builder import conditions, presets, registry, styles, ts_render
 from .builder import legacy as L
 from .builder import render as R
 from .builder.breakpoints import BREAKPOINTS
 from .imgcache import IMAGE_EXTENSIONS
-from .marathons import parts as marathon_parts
 from .models import MediaItem, Page, Popup, db
 
 bp = Blueprint("builder", __name__, url_prefix="/tspro/frontend/builder")
@@ -75,14 +74,15 @@ MENU_TYPES = ("menu", "menu_link", "menu_dropdown", "menu_custom_dropdown", "men
 
 def _other_site_types() -> list[str]:
     """The elements that show the other website's content."""
-    from .builder.elements import marathon_parts as mx_elements
-    from .builder.elements import marathon_site
     from .models import SiteSetting
 
-    site = SiteSetting.query.first()
-    if site is not None and site.is_marathon:
-        return [*mx_elements.FELLOWSHIP_BLOCKS, "site_footer_meeting_locations"]
-    return [*mx_elements.TYPES, *marathon_site.TYPES]
+    on = websites.of(SiteSetting.query.first())
+    others = (t for w in websites.added() if w is not on for t in w.element_types())
+    return [*on.hidden_elements(), *others]
+
+
+def _added_types(part: str) -> list[str]:
+    return [t for w in websites.added() for t in w.element_types(part)]
 
 
 def hidden_types(kind: str) -> list[str]:
@@ -92,16 +92,15 @@ def hidden_types(kind: str) -> list[str]:
     menu's columns and blocks outside its builder, and in those three the
     page's own blocks (the wiki sidebar reads a page's
     headings; Lottie plays through the page's player)."""
-    from .builder.elements import marathon_site
     from .builder.elements.megamenu_parts import TYPES as MEGAMENU_TYPES
     from .builder.elements.site_parts import FOOTER_TYPES, HEADER_TYPES
 
     out = popup_hidden() if kind == "popup" else []
     out += _other_site_types()
     if kind != "header":
-        out += [*HEADER_TYPES, *marathon_site.HEADER_TYPES, "header_builder"]
+        out += [*HEADER_TYPES, *_added_types("header"), "header_builder"]
     if kind != "footer":
-        out += [*FOOTER_TYPES, *marathon_site.FOOTER_TYPES]
+        out += [*FOOTER_TYPES, *_added_types("footer")]
     if kind not in SITE_PARTS:
         out += list(MENU_TYPES)
     if kind != MEGAMENU:
@@ -118,19 +117,24 @@ def _admins_only():
         abort(403)
 
 
+def _site_row():
+    from .frontend import _site
+
+    return _site() or abort(404)
+
+
 def _part_site():
     """The settings the header and footer of the website that is on are kept
     in."""
-    from .frontend import _site
-
-    return marathon_parts.of(_site()) or abort(404)
+    site = _site_row()
+    return site.website.parts(site)
 
 
 def _doc(kind: str, doc_id: int):
     if kind in SITE_PARTS:
         return _part_site()
     if kind == MEGAMENU:
-        return db.session.get(marathon_parts.nav_model(_part_site()), doc_id) or abort(404)
+        return db.session.get(_part_site().website.nav_model(), doc_id) or abort(404)
     model = KINDS.get(kind) or abort(404)
     return db.session.get(model, doc_id) or abort(404)
 
@@ -177,15 +181,6 @@ def _content(kind: str, obj) -> str:
 
 
 # ———— Lists the controls choose from ————
-
-
-def _marathon_programs() -> list[dict]:
-    from .marathons.queries import programs
-
-    rows = [
-        {"id": str(p.id), "name": f"{p.code}: {p.name}" if p.name != p.code else p.code} for p in programs()
-    ]
-    return [{"id": "", "name": "Every fellowship"}] + rows
 
 
 def _pick_lists() -> dict:
@@ -238,7 +233,7 @@ def _pick_lists() -> dict:
         "officers": officers,
         "libraries": libraries,
         "forms": forms,
-        "marathon_programs": _marathon_programs(),
+        **{name: rows for w in websites.added() for name, rows in w.pick_lists().items()},
         "blog_categories": [{"id": 0, "name": "Any category"}] + cats,
         "blog_tags": [{"id": 0, "name": "Any tag"}] + tags,
         "color_tokens": tokens,
@@ -249,7 +244,7 @@ def _megamenus() -> list[dict]:
     """The menu items with a mega menu, each with its builder's addresses,
     for the header's Site menu (controls-tspro.js TsMegamenusInput)."""
     out = []
-    for ni in marathon_parts.nav_model(_part_site()).in_order():
+    for ni in _part_site().website.nav_model().in_order():
         if not ni.has_megamenu:
             continue
         out.append(
@@ -485,7 +480,10 @@ def _canvas_vars(kind: str) -> dict:
         "builder_runtime_css": url_for("builder.runtime", ext="css", v=runtime_version()),
         "builder_runtime_js": url_for("builder.runtime", ext="js", v=runtime_version()),
         "builder_canvas_css": url_for("static", filename="builder/canvas.css"),
-        "builder_canvas_ts_css": url_for("static", filename="builder/canvas-tspro.css"),
+        "builder_canvas_sheets": [
+            url_for("static", filename=sheet)
+            for sheet in ("builder/canvas-tspro.css", *_site_row().website.canvas_styles)
+        ],
     }
 
 

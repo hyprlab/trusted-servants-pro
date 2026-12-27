@@ -15,9 +15,9 @@
 #}
 {% macro template_picker(templates, active, radio_name, action_url, modal_id, preview_kind, title, label='Template') -%}
   {#- A plain `set` inside the loop would not leave it; a namespace does. -#}
-  {#- A website's theme (Fellowship or Marathon) has a drawing of its own and
+  {#- A website's theme has a drawing of its own and
       a choice of how it comes back; a layout has neither. -#}
-  {%- set is_theme = radio_name in ('frontend_theme', 'marathon_theme') -%}
+  {%- set is_theme = radio_name.endswith('_theme') -%}
   {%- set _ns = namespace(active_name=active) -%}
   {%- for t in templates if t.key == active %}{% set _ns.active_name = t.name %}{% endfor -%}
   <div class="fe-template-picker">

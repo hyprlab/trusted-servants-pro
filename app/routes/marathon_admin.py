@@ -8,13 +8,13 @@ from flask_login import current_user
 
 from .. import website_overview
 from ..marathons import accounts as fellowship_accounts
-from ..marathons import artwork, claims, drafting, queries, search, times, timetable
+from ..marathons import artwork, claims, drafting, overview, queries, search, times, timetable
 from ..marathons import settings as marathon_settings
 from ..marathons.context import art_url, base_url, cards, ink_on, join_url
-from ..models import Marathon, MarathonAccount, MarathonProgram, db
+from ..models import db
+from ..models.marathons import Marathon, MarathonAccount, MarathonProgram
 from .core import _get_site_setting, admin_required, bp
 
-WIDGETS = website_overview.MARATHON_WIDGETS
 LIST_TABS = [("upcoming", "Coming up"), ("draft", "Drafts"), ("past", "Past"), ("all", "All")]
 
 
@@ -42,7 +42,7 @@ def marathon_dashboard():
     now, zone = times.utcnow(), marathon_settings.default_zone(s)
     ahead = queries.public().filter(Marathon.ends_at > now).order_by(*queries.soonest(now))
     waiting = MarathonAccount.to_approve().order_by(MarathonAccount.created_at)
-    order, hidden = website_overview.marathon_layout(current_user)
+    order, hidden = overview.layout(current_user)
     return render(
         "overview",
         upcoming=cards(ahead.limit(6).all(), zone),
@@ -56,7 +56,7 @@ def marathon_dashboard():
         join_url=f"{base_url(s)}{join_url()}",
         mail_ready=s.mail_ready(),
         widget_order=[key for key in order if key not in hidden],
-        widgets=[(f"show_{key}", name, about, key not in hidden) for key, name, about in WIDGETS],
+        widgets=[(f"show_{key}", name, about, key not in hidden) for key, name, about in overview.WIDGETS],
         **website_overview.visitors(),
         **website_overview.pages(s),
         **website_overview.redirects(),
@@ -67,8 +67,8 @@ def marathon_dashboard():
 @admin_required
 def marathon_dashboard_customize():
     """Which widgets this admin sees, from the overview's Customize drawer."""
-    hidden = [key for key, _, _ in WIDGETS if request.form.get(f"show_{key}") != "1"]
-    website_overview.save_marathon_layout(current_user, hidden=hidden)
+    hidden = [key for key, _, _ in overview.WIDGETS if request.form.get(f"show_{key}") != "1"]
+    overview.save_layout(current_user, hidden=hidden)
     current_user.fe_admin_autohide_sidebar = request.form.get("fe_admin_autohide_sidebar") == "1"
     db.session.commit()
     flash("Overview updated", "success")
@@ -83,7 +83,7 @@ def marathon_dashboard_order():
     order = data.get("order") if isinstance(data, dict) else None
     if not isinstance(order, list):
         return jsonify(ok=False), 400
-    website_overview.save_marathon_layout(current_user, order=order)
+    overview.save_layout(current_user, order=order)
     db.session.commit()
     return jsonify(ok=True)
 

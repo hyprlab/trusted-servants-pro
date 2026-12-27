@@ -84,9 +84,6 @@ class User(SecondFactor, UserMixin, db.Model):
     fe_dash_show_branding = db.Column(db.Boolean, nullable=False, default=True)
     fe_dash_show_header_footer = db.Column(db.Boolean, nullable=False, default=True)
     fe_dash_order_json = db.Column(db.Text)
-    # The same for the Marathon website's overview: {"order": [], "hidden": []}
-    # (app/website_overview.py).
-    marathon_dash_json = db.Column(db.Text)
 
     last_seen_at = db.Column(db.DateTime)
     # Current navigation location for the live "who's online" widget.

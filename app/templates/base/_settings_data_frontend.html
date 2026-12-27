@@ -4,7 +4,7 @@
         <section class="card data-card">
           <div class="data-card-head">
             {{ icon('layout-grid') }}
-            <span>Website bundle {% call chip('Website bundle') %}The public websites on their own: settings, design, menu, pages, fonts, icons and every file they use. The Marathon website is in it once you have used it. Use it to bring your website to another install without touching users, meetings, libraries, marathons or fellowship accounts.{% endcall %}</span>
+            <span>Website bundle {% call chip('Website bundle') %}The public websites on their own: settings, design, menu, pages, fonts, icons and every file they use.{% for w in websites() if w.bundle_note %} {{ w.bundle_note }}{% endfor %} Use it to bring your website to another install without touching {{ website_spares("or") }}.{% endcall %}</span>
           </div>
           <div class="data-card-grid">
             <div class="data-card-col">
@@ -35,7 +35,7 @@
                  data-has-url="{{ '1' if _fs_has_url else '0' }}">
           <div class="data-card-head">
             {{ icon('layout-grid') }}
-            <span>Staging sync {% call chip('Staging sync') %}Build your public website on a separate <strong>Staging</strong> copy, then move it to your <strong>Live</strong> site over the network. This wizard pairs the two installs. A sync moves the website that is on here, the Fellowship website or the Marathon website: its design, menu, pages and the files they use. Users, meetings, libraries, stories, marathons and fellowship accounts are never touched, and the receiving side saves a rollback snapshot first.{% endcall %}</span>
+            <span>Staging sync {% call chip('Staging sync') %}Build your public website on a separate <strong>Staging</strong> copy, then move it to your <strong>Live</strong> site over the network. This wizard pairs the two installs. A sync moves the website that is on here: its design, menu, pages and the files they use. {{ website_spares("and", "stories")|capitalize }} are never touched, and the receiving side saves a rollback snapshot first.{% endcall %}</span>
           </div>
           {% if _fs_has_token %}
           <div class="fe-sync-snap-row">
@@ -193,7 +193,7 @@
 
           {# ── Staging: sync ────────────────────────────────────── #}
           <div class="fe-sync-panel" data-fe-sync-panel="stg-sync">
-            <div class="u-name">Sync the {{ 'Marathon website' if site.is_marathon else 'Fellowship website' }}</div>
+            <div class="u-name">Sync the {{ website_label(site) }}</div>
             <p class="muted small">This is the website that is on here. Each direction overwrites it on one side, which
               saves a rollback snapshot first. Type <code>REPLACE</code> to confirm.</p>
             <div class="data-card-grid">

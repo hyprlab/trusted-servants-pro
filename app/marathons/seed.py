@@ -11,8 +11,8 @@ from pathlib import Path
 from sqlalchemy import update
 
 from ..colors import slugify
-from ..models import MarathonNavItem, MarathonProgram, Page, SiteSetting, db
-from ..models.marathons import load_settings
+from ..models import Page, SiteSetting, db
+from ..models.marathons import MarathonNavItem, MarathonProgram, load_settings
 from . import artwork, page_templates, parts
 from .vocab import PROGRAMS
 

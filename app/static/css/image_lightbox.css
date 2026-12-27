@@ -1,5 +1,5 @@
 /* ── Photo lightbox (image_lightbox.js): full screen, zoom and pan. In TS Pro
-   admin, and on the Marathon website for a marathon's artwork. ── */
+   admin, and on the website of a module that wants it. ── */
 .ilb-zoomable { cursor: zoom-in; }
 .ilb-zoomable:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
 html.ilb-open, html.ilb-open body { overflow: hidden; }

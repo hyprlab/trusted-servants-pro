@@ -9,7 +9,8 @@ from urllib.parse import urlencode
 from sqlalchemy import case, exists, func, select
 from sqlalchemy.orm import contains_eager, joinedload
 
-from ..models import Marathon, MarathonAccount, MarathonMeeting, MarathonProgram, db
+from ..models import db
+from ..models.marathons import Marathon, MarathonAccount, MarathonMeeting, MarathonProgram
 from . import search, times, timetable
 from .vocab import OCCASION_NAMES
 

@@ -6,6 +6,7 @@ from flask import abort, current_app, request
 
 from ..frontend.context import _frontend_gate
 from ..models import SiteSetting
+from .website import KIND
 
 # The Fellowship website's routes that serve both: the homepage, builder pages
 # and their previews.
@@ -22,11 +23,10 @@ def _page_at(path):
     return page_detail(slug)
 
 
-def before_fellowship():
-    """On the Fellowship website's blueprint: with the Marathon website on,
+def before_fellowship(site):
+    """On the Fellowship website's blueprint, with the Marathon website on:
     only the shared routes answer, and a page may use any other address."""
-    site = SiteSetting.query.first()
-    if site is None or not site.is_marathon or request.endpoint in SHARED:
+    if request.endpoint in SHARED:
         return None
     if request.path == "/fellowships":  # both websites have a page there
         gate = _frontend_gate(site)  # called here, the view's own blueprint doesn't check
@@ -42,6 +42,6 @@ def before_marathon():
     """On the Marathon website's blueprint: with the Fellowship website on,
     its pages keep addresses such as /calendar and /account."""
     site = SiteSetting.query.first()
-    if site is not None and site.is_marathon:
+    if site is not None and site.site_kind == KIND:
         return None
     return _page_at(request.path)

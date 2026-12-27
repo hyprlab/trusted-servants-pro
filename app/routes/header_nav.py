@@ -8,7 +8,6 @@ import re as _re
 
 from flask import abort, flash, g, jsonify, redirect, render_template, request, url_for
 
-from ..marathons import parts
 from ..models import db
 from .core import _get_site_setting, _safe_referrer, admin_required, bp
 from .frontend_helpers import _dynbg_config_from_form
@@ -61,6 +60,12 @@ def _mobile_default(typed, sides):
     return f"{side}:{int(index)}" if index else side
 
 
+def _parts():
+    """What the header of the website that is on is kept in."""
+    site = _get_site_setting()
+    return site.website.parts(site)
+
+
 @bp.route("/frontend/utility-bar-save", methods=["POST"])
 @admin_required
 def frontend_utility_bar_save():
@@ -70,7 +75,7 @@ def frontend_utility_bar_save():
     ``utility_<side>_*[]`` fields."""
     from ..utility_bar import parse_form_items, parse_form_payload, serialise_items
 
-    s, form = parts.of(_get_site_setting()), request.form
+    s, form = _parts(), request.form
     s.utility_bar_enabled = form.get("utility_bar_enabled") == "1"
     s.utility_bar_live_meetings = form.get("utility_bar_live_meetings") == "1"
     _apply_bar_colors(s, form, "utility_bar")
@@ -89,7 +94,7 @@ def frontend_utility_bar_save():
 @bp.route("/frontend/header-alert-save", methods=["POST"])
 @admin_required
 def frontend_header_alert_save():
-    s = parts.of(_get_site_setting())
+    s = _parts()
     _apply_alert_form(s, request.form, "header")
     db.session.commit()
     flash("Alert bar saved", "success")
@@ -286,7 +291,7 @@ def _apply_nav_item_form(item, form):
 
 def _nav_items():
     """The menu items of the website that is on."""
-    return parts.nav_model(_get_site_setting())
+    return _get_site_setting().website.nav_model()
 
 
 def _nav_item(nid):
@@ -441,13 +446,13 @@ def frontend_branding_save():
 def frontend_header():
     """The Header page: the menu (top-level items and their mega menus),
     the utility bar and the alert bar, above a live preview of the real
-    header. How they look is on Design → Header, or for the Marathon website
-    on Design & branding. ``?item=<id>`` opens that item's mega menu editor on
+    header. How they look is on Design → Header, or for the website of a
+    module where it says. ``?item=<id>`` opens that item's mega menu editor on
     the Menu tab."""
     from ..forms_registry import all_forms
 
-    s = parts.of(_get_site_setting())
-    nav_items = parts.nav_model(s).in_order()
+    s = _parts()
+    nav_items = s.website.nav_model().in_order()
     mm_item = None
     raw = (request.args.get("item") or "").strip()
     if raw.isdigit():
@@ -458,7 +463,7 @@ def frontend_header():
         nav_items=nav_items,
         mm_item=mm_item,
         # A menu item opens a form in place only on the Fellowship website.
-        form_registry_all=[] if s.is_marathon else all_forms(),
+        form_registry_all=all_forms() if s.website.is_built_in else [],
     )
 
 

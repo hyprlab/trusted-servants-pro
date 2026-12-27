@@ -10,8 +10,7 @@ row's."""
 import json
 from types import SimpleNamespace
 
-from ..models import FrontendNavItem, MarathonNavItem
-from ..models.marathons import load_settings
+from ..models.base import load_settings
 
 # Each field and what it is until the admin sets it.
 FIELDS = {
@@ -58,14 +57,8 @@ class Parts:
 
 
 def of(site):
-    """The settings to draw or change the header and footer of the website
-    that is on with."""
-    return Parts(site) if site is not None and site.is_marathon and not isinstance(site, Parts) else site
-
-
-def nav_model(site):
-    """The menu items of the website that is on."""
-    return MarathonNavItem if site is not None and site.is_marathon else FrontendNavItem
+    """The settings to draw or change this website's header and footer with."""
+    return site if isinstance(site, Parts) else Parts(site)
 
 
 def utility_bar(site):
@@ -73,8 +66,6 @@ def utility_bar(site):
     from ..utility_bar import utility_bar_context
 
     parts = of(site)
-    if not isinstance(parts, Parts):
-        return utility_bar_context(parts)
     fields = {k: getattr(parts, k) for k in FIELDS if k.startswith("utility_bar_")}
     bar = utility_bar_context(SimpleNamespace(**fields, posts_enabled=False))
     # It has something to show only once an admin put it there: the search

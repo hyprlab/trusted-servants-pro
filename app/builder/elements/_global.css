@@ -468,7 +468,7 @@ border-bottom-style: {{ st.divider.style }};
 {# ———— Containers ———— #}
 {% set ct = settings.containers %}
 {#- Left as they came, a section's width and side padding are the website's own
-    when it has some (the Marathon website does, in its base.css). -#}
+    when it has some. -#}
 {% set cw = unit(ct.sections.container_width) %}
 {% set cp = unit(ct.sections.horizontal_padding) %}
 :root {

@@ -13,8 +13,8 @@
 {% include "base/_head_meta.html" %}
 {% include "base/_first_paint.html" %}
 {% include '_admin_styles.html' %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/35-marathon-admin.css', v=app_build_id) }}">
-{# dynbg recipe library — shared with the frontend. Loaded here too so the
+{% for w in websites() %}{% for sheet in w.styles %}<link rel="stylesheet" href="{{ url_for('static', filename=sheet, v=app_build_id) }}">
+{% endfor %}{% endfor %}{# dynbg recipe library — shared with the frontend. Loaded here too so the
    dynamic-background picker modal's live preview + thumbnails render in the
    admin shell (which otherwise only loads the admin stylesheet, the picker chrome). #}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dynbg.css', v=app_build_id) }}">
@@ -36,7 +36,7 @@
 {%- set _ep = request.endpoint or '' -%}
 {%- set _is_forms_page = _ep.startswith('main.frontend_form_submission')
                          and _ep != 'main.frontend_form_submission' -%}
-{%- set _fe_admin = (_ep.startswith('main.frontend_') or _ep.startswith('main.marathon_'))
+{%- set _fe_admin = _ep.startswith(website_screens())
                     and not _is_forms_page
                     and current_user.is_authenticated
                     and current_user.fe_admin_autohide_sidebar -%}

@@ -195,4 +195,4 @@ countdown();
 setInterval(countdown, 30000);
 startNow();
 for (const type of ["mx:renew", "pageshow"]) addEventListener(type, countdown);
-startBack(changed);
+startBack(changed, ".mx-now, .mx-daygrid-now"); // the line at the present on the calendar

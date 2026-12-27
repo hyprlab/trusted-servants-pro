@@ -54,7 +54,7 @@
             {{ icon('shield') }}
             <span>Login Bot Protection {% call chip('Login Bot Protection') %}Require a Cloudflare Turnstile challenge on the login screen.
             Create a site at <a href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener">Cloudflare → Turnstile</a>
-            (widget mode: Managed), add your TS Pro hostname to its domain list, then paste the keys below. The website's forms use the same keys; the Marathon website's sign-up form has its own switch, under Accounts.{% endcall %}</span>
+            (widget mode: Managed), add your TS Pro hostname to its domain list, then paste the keys below. The website's forms use the same keys{% for w in websites() if w.turnstile_note %}; {{ w.turnstile_note }}{% endfor %}.{% endcall %}</span>
           </div>
           <form class="form turnstile-form" method="post" action="{{ url_for('main.turnstile_save') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
