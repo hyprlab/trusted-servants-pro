@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.1.2] — 2026-12-27
+
 ### Changed
 
 - Coming up, the marathon lists and TS Pro admin's lists are ordered by what is on now, then by the next meeting (`queries.soonest`).

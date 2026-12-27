@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 6.1.2 — 2026-12-27 (latest)
+
 Changes:
 
 - marathons that aren't on around the clock say their daily hours and when they are on next
@@ -20,7 +22,7 @@ Fixes:
 
 - marathons showing as live, and counting hours left, between meetings hours or days apart
 
-## 6.1.1 — 2026-12-26 (latest)
+## 6.1.1 — 2026-12-26
 
 Fixes:
 
