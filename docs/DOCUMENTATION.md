@@ -89,11 +89,11 @@ Tools: `list_screens`, `read_screen`, `submit_form`, `list_actions`, `call_actio
 
 The emails TS Pro sends take their colors, fonts and corners from the website that is on. Their layout is always the same.
 
-- **Email style**, under Look in the menu of the Fellowship website and of the Marathon website, has a style for each theme of that website, with a preview.
+- **Email style**, under Look in the website's menu, has a style for each of its themes, with a preview.
 - **Match the website** is the default: emails follow the theme and what you change under Design. A site that starts dark sends dark emails.
-- The website's logo is at the top, or its name without one. With a logo for light and one for dark backgrounds, the Marathon website's emails show the one that stands out.
+- The website's logo is at the top, or its name without one.
 - The logos are inside the email, so they show in mail apps that block remote pictures. When TS Pro sends through TS Pro Relay, this needs relay 2.2.0 or later; with an earlier one, mail apps load the logos from the site's address.
-- **Standard** is the plain white and blue style. It is also what every email uses while both websites are off.
+- **Standard** is the plain white and blue style. It is also what every email uses while the website is off.
 - Mail apps that load web fonts, such as Apple Mail, show the theme's own. Others, such as Gmail and Outlook, show a similar one.
 
 **Send test email** under **Settings → Domain / Email** sends a message in the style you saved.
@@ -101,8 +101,8 @@ The emails TS Pro sends take their colors, fonts and corners from the website th
 ## The maintenance page
 
 Maintenance, under Site in the website section of TS Pro admin, has a switch
-that covers the public website with one page while you work on it. It works for
-the Fellowship website and the Marathon website, in the look of their theme.
+that covers the public website with one page while you work on it, in the look
+of its theme.
 
 - Every public address shows the page, forms and account pages included. It is
   sent with status 503, which tells search engines to keep the pages they know
@@ -126,118 +126,23 @@ start on the live install, which creates a shared token, then enter the token
 and the live address on the staging install. After that, Pull from Live and
 Push to Live are on the website overview of the staging install.
 
-A sync moves the website that is on at the staging install, the Fellowship
-website or the Marathon website, and replaces it on the other side. The other
-website there stays as it is, and so does which of the two is on.
+A sync replaces the website on the other side:
 
-| Website | What moves | What stays with each install |
-| --- | --- | --- |
-| Fellowship | settings, design, menu, layouts, pages, officers, fonts, icons and files | stories, posts, who gets the forms' mail |
-| Marathon | design, settings, header, footer, menu, donation settings, fellowship types, pages, fonts, icons and files | marathons, accounts, sign-up settings, received donations |
+| What moves | What stays with each install |
+| --- | --- |
+| settings, design, menu, layouts, pages, officers, fonts, icons and files | stories, posts, who gets the forms' mail |
 
 - Pages are matched by address. A page the staging install doesn't have stays
-  on the live one, and so does a fellowship type.
-- If a page of the other website already has the address, the incoming one gets
-  its website's name at the end, such as `/about-marathon`, and the links to it
-  follow.
+  on the live one.
 - The maintenance page and its switch don't move.
-- The receiving side saves a rollback snapshot of both websites first and keeps
+- The receiving side saves a rollback snapshot of its website first and keeps
   the 10 newest. Rollback snapshots, next to the sync buttons, lists them; import
   one again under Settings > Data > Website bundle.
-- Both installs need a version with the Marathon website to sync it. The
-  Fellowship website also syncs with version 5.3.1 and earlier.
+- Installs of different versions sync with each other, 5.3.1 and earlier
+  included.
 
-A website bundle, on the same screen, is the same content as a file, for both
-websites and with the stories.
-
-## The Marathon website
-
-TS Pro's public side is either the Fellowship website or the Marathon website. Turn one on under **Settings → Modules**; the other goes off and keeps its pages, its settings and whether it was live.
-
-**Setting it up**
-
-1. Turn on **Marathon website**. TS Pro adds a homepage, the Post a marathon and About pages, a list of fellowship types, and a design to start from: the Night Shift theme with a logo, an icon and a link preview image. Change any of it under **Design & branding**. The site stays off the air, and only admins see it, until you turn it on from its Overview.
-2. Under **Design & branding**, pick a theme and set the name, logo, colors and fonts. A theme changes the layout as well as the colors, and keeps your changes when you switch away and back. Upload one logo for light backgrounds and one for dark: the header and the footer each show the one that stands out on the color behind it. Under **Style** you choose whether the site is light, dark or the same as the visitor's device, and whether visitors can switch. The **Icons** tab has the browser tab icon and the iPhone and iPad home screen icon, and **Sharing** has the description, title and image for search results and link previews. What the header and the footer hold is under **Header** and **Footer**, the site's usual time zone with it (**Footer → Options → Time zone**).
-3. Under **Fellowship types**, keep the types you want to offer, add your own and drag them into order. The public site shows a type once a published marathon has it.
-4. Set up email under **Settings → Domain / Email**. Fellowships confirm their address with a code when they sign up, so nobody can sign up without it. They also need it to reset a password.
-5. Turn the site on from **Overview**.
-
-**Fellowship accounts**
-
-- A fellowship signs up on the **Post a marathon** page (`/post-a-marathon`). The form is the **Sign-up form** element of the page builder, so you can move it to another page: every sign-up link follows it.
-- Sending the form emails a six-digit code to the address on it. There is no account until the fellowship types that code. It works for 15 minutes and for five tries, in the browser that sent the form, and a new one can be sent. A form that nobody confirms is deleted after a day.
-- Choose who can sign up under **Accounts → Sign-up settings**:
-  - **Everyone**: after the code the fellowship chooses a password and can post right away. If it leaves before that, **Forgot your password** on the sign-in page sends a link.
-  - **With approval**: after the code the account waits for you. It shows as a badge in the sidebar, in notifications and by email. Approve or decline them under **Accounts**. Approving one emails a link to choose a password, which works once, for seven days. If the message can't be sent, the link shows on the account's page for you to pass on.
-  - **Nobody**: the website has no sign-up form. You can still add accounts yourself.
-- **Turnstile on the sign-up form** in the same place adds Cloudflare Turnstile, which keeps bots out. It uses the keys under **Settings → Security**, whether or not the TS Pro admin sign-in does. Add the website's hostname to the widget in Cloudflare, or nobody can sign up.
-- The same panel has the text over the form, and the address that hears about new accounts.
-- On the form a fellowship checks how it meets: online, in person or both. In person asks for a country, a city and, where the country uses them, a postal code, which goes by its local name and format (ZIP code, Postcode, Eircode, PIN code). A fellowship that is online only may say where it's based, so people nearby find it: its page then says "Based in", and its marathons still say online. It can change these on its **Group profile**, and a new marathon starts with them.
-- A fellowship signs in at `/account/sign-in` and posts without further review. An admin can still hide or delete any marathon, put an account on hold, or work in an account on the fellowship's behalf.
-- Under **Accounts**, an admin can edit an account's name, contact and email address, reset its password, email it a one-use link to choose one, unlock it after too many wrong passwords, and turn off **Self-reset password** so that only an admin can reset it. **Add an account** can set the password too. A password set by an admin follows the same rules as a TS Pro user's, and is emailed unless you choose **Save without emailing**.
-- A fellowship can turn on two-factor sign-in on its **Group profile**: after the password, it types a code from an authenticator app or one of ten recovery codes. To ask for it, turn on **Require two-factor (2FA)** under **Edit account**: the fellowship sets it up at its next sign-in, and may skip that. To require it of everyone, turn on **Require two-factor (2FA) for every account** under **Accounts → Sign-up settings**: no fellowship can skip it or turn it off. Turning it off for one account clears what was set up, for a fellowship that lost its phone and its recovery codes.
-- To delete several accounts at once, check them in the list and choose **Delete**. Their marathons, schedules and artwork are deleted too.
-- These accounts are separate from TS Pro users. They have no role and can't open TS Pro admin. Passwords need at least 10 characters, and sign-in is limited to 8 wrong passwords and 8 wrong codes for an account, and 20 of either for an IP address, in 15 minutes.
-- An online marathon can be held on Zoom, Google Meet, Microsoft Teams, Discord, [Room](https://roomapp.dev) or anything else with a link. Paste the link on the **Where** tab and the platform is picked from it; a Room server is known by how its links look, whatever its address. The tab asks only for what goes with that platform: a Discord invite has no Meeting ID, passcode or phone numbers. The Join buttons, the calendar files and the search name the platform.
-- A single meeting can have its own link, on the same platform or another, on the **Schedule** tab under **More**.
-- A web address can be typed without `https://`, which is added. One that can't be right is refused.
-- Artwork can be JPG, PNG, WebP or GIF, up to 10 MB. It is saved again as WebP, at most 2048 pixels on its long side, and the original file is not kept. This also removes hidden data such as where a photo was taken. Link previews, and browsers and apps that can't show WebP, get a JPEG version. A group logo with a transparent background is saved as PNG and keeps it.
-
-**Time zones**
-
-- A marathon is live while one of its meetings is on, and through breaks of up to 15 minutes. Otherwise its card says when it is on next. The ring and the hours left count only the hours with meetings. A marathon without a schedule is live from its start to its end.
-- Visitors see online marathons in their own time zone, taken from their device. The **Times in** button in the homepage hero, above the results and the calendar, and in a marathon's schedule opens a searchable list to pick another one, and so does **Change** in the footer. The choice is kept on their device. The hero element's **Hide the time zone button** switch removes the one in the hero.
-
-**Searching by place**
-
-- The search finds a marathon or a group by its city, county, state or province, postal code and country, in full or short ("MD"), in several languages ("Bayern", "東京"), and by areas such as "New England" or "Scandinavia".
-- A misspelled word is taken for the closest one in use, and the results say so. A word that is a real place with nothing listed finds nothing.
-- The place names come with TS Pro (`app/marathons/places.db`), so no search or address leaves your server. `scripts/build_places.py` rebuilds the file from newer GeoNames data.
-
-**Adding and editing marathons yourself**
-
-- **Marathons** lists every marathon. **Groups** lists the groups that post them, each with its fellowship type: choose a group to see only its marathons, or a type to see those of all its groups.
-- The **Overview** has the visitor numbers, the marathons coming up, the sign-up link for groups, the pages and the redirects. **Customize** picks which of them you see, and you can drag them into another order. Both are yours alone.
-- **New marathon** on the Overview and Marathons screens adds one for any group. Choose a group that has an account, or choose **A group not listed here** and type its name.
-- A group added this way has no email address and can't sign in. To hand its marathons over, open it under **Accounts**, add its email address with **Edit account**, then send it a password or a link to choose one.
-- The page of a marathon whose group can't sign in has a **Claim it** link. It opens a sign-up form for that marathon, which shows it and starts with what you know of the group, and asks how the person is part of it. After the code from the email, the claim waits for you: you hear about it by email, in notifications and on a badge, and find it under **Claims to answer** on the Overview and Marathons screens. Someone who has an account signs in from the same form and claims the marathon with a note. One whose account is still waiting for approval can claim too, with the same form and the same email address.
-- **Hand it over** moves the marathon to the group that asked, at the same address, and can move everything listed for the same group with it. A new account is approved along with it, whatever the sign-up settings, and gets a link to choose a password. A group you added that has nothing left is removed; its logo, website and description fill in what the new group's profile doesn't have. **Decline** also turns down an account that is still waiting for approval; approve the account first to decline only the claim. Either answer is emailed, with your message. Claims need sign-ups to be open, so email has to be set up.
-- Click a marathon's name in the list to edit it: details, where it is held, schedule, artwork and publishing. **Posted by** on the Details tab moves it to another group.
-- The Schedule tab has the start, the end, the time zone and the length of a time slot, and lists every slot in between. When a slot is shorter than an hour, **Meetings start** sets whether each one starts as the last one ends, or by the clock with a break after it: 50-minute meetings can start every hour, with a 10-minute break. Type in a slot to make it a meeting. Slots left open aren't saved, and visitors don't see them. A new start day moves every meeting with it.
-- **Paste or import** on the same tab brings in a schedule you already have. Paste it the way it is, from an email, a web page or a flyer: every meeting needs a time, and the order of the rest doesn't matter. Or choose a CSV file of up to 100 KB, saved from Excel, Numbers or Google Sheets, and check what each of its columns holds. Times in another US time zone are changed to the marathon's. When the text above or below the list has a meeting link, or a meeting ID with its passcode, you can use it to join the whole marathon. You see every meeting that was found, and the lines left out, before you add them, and nothing is saved until you save the schedule.
-
-**The header and the footer**
-
-- **Header** has the menu with its mega menus, a utility bar for short text, links and buttons, and an alert bar for a one-line message at the top of every page. The two bars take the theme's colors, or their own.
-- **Footer** has four layouts, and under **Options** the content of each part: the logo's text, the links from the menu, the links for groups, your own link columns, social icons, small links, contact details, a copyright line and the "Powered by Trusted Servants Pro" link, which has a switch.
-- Both open in the page builder, where you can rearrange the parts and add others. **Use the theme's header**, **Use a layout** and **Start over** take you back.
-- They are the Marathon website's own. The Fellowship website keeps its header and footer.
-
-**Donations**
-
-- **Donations** adds a section to the footer that says what the website costs in a year, how much of it has been given, how much is still missing, and what happens with anything over that. It's off until you turn it on.
-- **Text** has the link to your page on Buy Me a Coffee or any other donation service, and the words around it.
-- **Costs** lists what you pay for, by the month or by the year. Together they are the goal for the year, which can start in any month.
-- **Given** is where you add what came in. TS Pro takes no payments and doesn't ask the service for numbers. The website shows the sum and the date of the latest donation, never your notes.
-- **Extra** says who gets the money that is left over, with links to those organizations.
-- In the page builder it is the **Donations** element, which a page can hold too. A footer made in the builder shows the section only if it has that element.
-
-**The About page**
-
-- The website starts with an **About** page at `/about`, linked in the menu. It says what the site does and what a marathon is. Edit it under **Pages**.
-- To say who runs the site, add the **Person** element in the page builder: a few small lines and links, with a photo if you like. Its **Donation link** takes the link and wording from the Donations screen, and shows while donations are on.
-- **Large first paragraph** on the **Text section** element sets how the text opens.
-- The **Points** element is the cards under Features. Add, change or reorder the points as you like, and pick an icon for each.
-
-**Addresses**
-
-| Address | What it shows |
-| --- | --- |
-| `/marathons` | Every upcoming marathon as cards, a list or a calendar by day, week or month, with search and filters |
-| `/marathons/<name>` | One marathon and its schedule |
-| `/marathons/<name>.ics` | The same as a calendar file |
-| `/fellowships`, `/fellowships/<name>` | All fellowships, and one with its marathons |
-| `/account` | A fellowship's own marathons |
+A website bundle, on the same screen, is the same content as a file, with the
+stories.
 
 ## The page builder (alpha)
 
@@ -372,7 +277,6 @@ Stop the container before you copy `data/` by hand. While TS Pro runs, the last 
 TS Pro keeps everything in one SQLite database, which suits a site that is read far more than it is changed.
 
 - **Reading and saving at once.** The database uses a write-ahead log, so visitors never wait for a save. Saves go one after the other and take a few thousandths of a second each. The data folder has to be on a disk of the server itself: on a network share SQLite can't do this, and TS Pro uses its slower, older way there.
-- **Kept pages.** The Marathon website sends visitors who aren't signed in a page it made up to 30 seconds ago, until the next full minute at most. Anything saved shows at once. Groups and admins who are signed in always get a new page.
 - **Going back.** Browsers can show a public page again at once when a visitor goes back to it. The page then checks whether anything on it changed since, such as a meeting that started or ended, and loads again if so. Pages with forms and pages for people who are signed in always load again.
 - **Workers.** TS Pro starts as many as the server has processors and memory for. `TSP_WORKERS` sets another number.
 - **Visits.** Watchtower keeps each visit for a year, and at most 500,000 of them. Older days keep their totals, so the charts and the count of all visits stay whole.
@@ -391,7 +295,6 @@ app/
   routes/          # main and public blueprints, one module per concern (core.py holds the blueprints)
   builder/         # the page builder's elements, renderer and CSS compiler
   websites/        # which public websites there are, and what the shared code asks of them
-  marathons/       # the Marathon website, a module: public pages, fellowship accounts, schedules, artwork
   builder_routes.py  # the builder screen, its canvas and what it asks the server for
   static/          # CSS, JS, images, login_fx engine
   templates/       # Jinja templates (base + per-feature)

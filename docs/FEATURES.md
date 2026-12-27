@@ -4,13 +4,6 @@ Everything Trusted Servants Pro does, by area. The [README](../README.md) has
 the short version, and [DOCUMENTATION.md](DOCUMENTATION.md) covers setting
 things up.
 
-## Public website
-
-- One of two websites at a time: the Fellowship website, for one fellowship,
-  or the Marathon website, for the marathons of many. Settings → Modules
-  switches between them, and each keeps its pages and settings while the
-  other is on.
-
 ## Fellowship website
 
 - A themeable public site with a page builder (alpha), header and footer studios, mega
@@ -34,52 +27,6 @@ things up.
 - Build the site on a Staging copy and push it to Live over the network.
 - An AI agent can edit the site over MCP when an admin turns it on, with every
   change logged and editable by hand ([Agent access](DOCUMENTATION.md#agent-access-mcp)).
-
-## Marathon website
-
-- A public listing of marathon meetings: dates, times, locations, Zoom links
-  and artwork, in the visitor's own time zone or any other.
-- Search, and filters for fellowship type (AA, NA, CMA and more), online, in
-  person or hybrid, one fellowship, and time. A filtered list has its own
-  address to share.
-- A calendar with day, week and month views.
-- A marathon shows as live only while a meeting is on. One with a meeting a day
-  for two weeks says its daily hours, the hours left and when it is on next.
-- A page for each marathon at a short address
-  (`/marathons/new-years-marathon`), with the join details, the full schedule
-  by day and part of day, a mark on the meeting happening now, a copy button
-  for the link and a calendar file.
-- A page for each fellowship with all of its marathons.
-- Fellowship accounts: a fellowship signs up, confirms its email address, and
-  posts and updates its own marathons on simple pages that have nothing to do
-  with TS Pro admin. An admin can ask to approve new accounts first, or turn
-  sign-up off. Cloudflare Turnstile keeps bots out.
-- An admin can post marathons for groups that have no account. Such a group
-  signs up from its marathon's page to claim it, and an admin hands it over.
-- The schedule editor fills a whole day in one step (a meeting every hour,
-  for example), reads a schedule pasted in any shape or a CSV file, and copies
-  a past marathon to new dates.
-- Artwork upload for each marathon. A marathon without any gets a drawn cover
-  in the color of its fellowship type.
-- Pages of its own made in the page builder (alpha), the homepage included, with
-  elements for the search, the calendar, fellowship types and marathons. Each
-  element has a Design panel for its background, colors, text, buttons and
-  spacing.
-- Ten themes (Daybreak, Transit, Playbill, Evergreen, Night Shift, Patchwork,
-  Noticeboard, Lava Lamp, Accordion and Lights On), each with its own hero,
-  marathon cards and section layouts. Every theme keeps the changes made to it.
-- Each hero moves and follows the mouse: a sun that rises where you point, train
-  lines you can pluck, a stage light, fir boughs in the wind, a dial that tells
-  how many meetings each hour has, a quilt whose pieces turn, flyers that swing
-  on their pins, wax that gathers under the mouse, letters that stretch, or a
-  street where each building is a marathon and its lit windows are the hours
-  with a meeting. A switch keeps it still, and it stays still for visitors whose
-  device asks for less motion.
-- A header that shrinks on scroll and takes the color of what is under it, on
-  every page.
-- Admins choose the name, logo, theme, colors, fonts, light or dark
-  appearance, menu and footer. They can add a marathon for any group, whether
-  or not it has an account, and edit, hide or remove any marathon.
 
 ## Meetings
 

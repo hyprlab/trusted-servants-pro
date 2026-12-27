@@ -34,9 +34,6 @@ persistent volume.
 
 - A themeable public website with a page builder (alpha), header and footer studios,
   menus, forms and popups, built on a Staging copy and pushed to Live.
-- Or a marathon website instead: marathon meetings from many fellowships with
-  search, a calendar and a page for each, posted by the fellowships themselves
-  from accounts an admin approves.
 - In-person, online and hybrid meetings with schedules, Zoom details,
   libraries and files, and a public schedule that marks meetings happening now.
 - Libraries of readings, scripts and service documents as files, links or
