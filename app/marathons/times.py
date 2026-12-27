@@ -145,8 +145,8 @@ def about(delta):
     return f"{minutes} min" if minutes < 90 else f"{int(minutes / 60 + 0.5)} hr"
 
 
-def duration(start, end):
-    minutes = max(0, int((end - start).total_seconds() // 60))
+def duration(delta):
+    minutes = max(0, int(delta.total_seconds() // 60))
     hours, rest = divmod(minutes, 60)
     if not hours:
         return f"{rest} min"

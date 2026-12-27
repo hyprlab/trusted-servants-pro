@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Calendar downloads: a whole marathon as one entry, every meeting as its
-own, or a single meeting."""
+"""Calendar downloads: a whole marathon as one entry (or one for each day of
+meetings, with the nights between them free), every meeting as its own, or a
+single meeting."""
 
 from datetime import UTC, datetime
 
 from ..calendar_export import _escape, _fmt_utc, _fold
+from . import timetable
 
 
 def _utc(value):
@@ -60,8 +62,9 @@ def calendar(marathon, url, *, meeting=None, every=False):
         events = [x for m in marathon.meetings for x in _meeting_event(marathon, m, f"{url}#m{m.id}")]
     else:
         about = "\n".join([*([marathon.summary] if marathon.summary else []), *_join_lines(marathon), url])
-        uid = f"marathon-{marathon.id}@tspro"
-        args = (uid, marathon.title, marathon.starts_at, marathon.ends_at, about, _place(marathon), url)
-        events = _event(*args)
+        events = []
+        for i, (start, end) in enumerate(timetable.of([marathon])[marathon.id].sittings):
+            uid = f"marathon-{marathon.id}{f'-{i + 1}' if i else ''}@tspro"
+            events += _event(uid, marathon.title, start, end, about, _place(marathon), url)
     head = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//tspro//Marathons//EN", "CALSCALE:GREGORIAN"]
     return "\r\n".join(_fold(x) for x in [*head, *events, "END:VCALENDAR"]) + "\r\n"

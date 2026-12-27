@@ -43,6 +43,8 @@ things up.
   person or hybrid, one fellowship, and time. A filtered list has its own
   address to share.
 - A calendar with day, week and month views.
+- A marathon shows as live only while a meeting is on. One with a meeting a day
+  for two weeks says its daily hours, the hours left and when it is on next.
 - A page for each marathon at a short address
   (`/marathons/new-years-marathon`), with the join details, the full schedule
   by day and part of day, a mark on the meeting happening now, a copy button

@@ -1,7 +1,7 @@
 {#- A poster in the marathon's own color: its artwork on top, or the
     fellowship's code large. `c`, `m`, `size`, `tag` (_macros.html). -#}
-{% from "marathons/_macros.html" import state_badge, card_name, card_now with context %}
-<article class="mx-card{% if size %} mx-card--{{ size }}{% endif %}{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
+{% from "marathons/_macros.html" import turns, state_badge, card_name, card_now with context %}
+<article class="mx-card{% if size %} mx-card--{{ size }}{% endif %}{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}"{{ turns(c) }}>
   {% if m.artwork_filename %}
   <div class="mx-card-art"><img src="{{ mx_art(m.artwork_filename, 720) }}" alt="" loading="lazy"></div>
   {% else %}

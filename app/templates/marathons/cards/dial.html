@@ -1,15 +1,15 @@
-{#- A card with a ring of the marathon's time, live while it is on (now.js),
-    with the time under it, below its artwork or a dial in its color.
+{#- A card with a ring of the marathon's hours, live while it is on (now.js),
+    with how many there are or are left under it, below its artwork or a dial in its color.
     `c`, `m`, `size`, `tag` (_macros.html). -#}
-{% from "marathons/_macros.html" import state_badge, card_name, card_rows, dial, dial_art, enter with context %}
-<article class="mx-card mx-card--dial{% if size %} mx-card--{{ size }}{% endif %}{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
-  <div class="mx-card-face">{{ dial(m) }}<p>{% if c.live %}<b data-mx-left="about">{{ c.left }}</b> <small>left</small>{% else %}<b>{{ c.length }}</b>{% endif %}</p></div>
+{% from "marathons/_macros.html" import turns, state_badge, card_name, card_rows, ring, dial_art, enter with context %}
+<article class="mx-card mx-card--dial{% if size %} mx-card--{{ size }}{% endif %}{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}"{{ turns(c) }}>
+  <div class="mx-card-face">{{ ring(c.table.runs) }}<p>{% if c.begun %}<b data-mx-left="about">{{ c.left }}</b> <small>left</small>{% else %}<b>{{ c.length }}</b>{% endif %}</p></div>
   <div class="mx-card-body">
     <p class="mx-card-top">{% if c.code %}<span class="mx-card-type">{{ c.code }}</span>{% endif %}{{ state_badge(c) }}</p>
     {{ card_name(c, tag) }}
     {{ card_rows(c) }}
     {% if c.now and c.live %}{% set name = c.now.title or c.now.kind or 'Meeting' %}
-    <div class="mx-card-on" data-mx-renew="on-{{ m.id }}">{{ enter(c.now, name, c.url ~ '#m' ~ c.now.id) }}
+    <div class="mx-card-on">{{ enter(c.now, name, c.url ~ '#m' ~ c.now.id) }}
       <p><b>{{ name }}{% if c.now.speaker %}, {{ c.now.speaker }}{% endif %}</b><span data-mx-ends="{{ c.now.ends_at.isoformat() }}Z">On now</span></p></div>{% endif %}
   </div>
   {{ dial_art(m, 'mx-card-art') }}

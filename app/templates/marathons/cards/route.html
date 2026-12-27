@@ -1,7 +1,7 @@
 {#- A route: the line's color and bullet, the name, and its two ends with the
     stops between them. `c`, `m`, `size`, `tag` (_macros.html). -#}
-{% from "marathons/_macros.html" import state_badge, card_name, card_now with context %}
-<article class="mx-card mx-card--route{% if size %} mx-card--{{ size }}{% endif %}{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
+{% from "marathons/_macros.html" import turns, state_badge, card_name, card_now with context %}
+<article class="mx-card mx-card--route{% if size %} mx-card--{{ size }}{% endif %}{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}"{{ turns(c) }}>
   {% if m.artwork_filename %}<div class="mx-card-art"><img src="{{ mx_art(m.artwork_filename, 720) }}" alt="" loading="lazy"></div>{% endif %}
   <div class="mx-card-body">
     <p class="mx-card-top"><span class="mx-bullet" style="--n: {{ [c.code|length, 2]|max }}">{{ c.code or '24' }}</span>{{ state_badge(c) }}</p>
@@ -10,6 +10,6 @@
     <div class="mx-route"><p><b>{{ c.start_clock }}</b><span>{{ c.start.strftime('%a, %b %-d') }}</span></p>
       <i aria-hidden="true">{% for _ in range([[c.count, 2]|max, 6]|min) %}<u></u>{% endfor %}</i><span class="mx-sr">to</span>
       <p><b>{{ c.end_clock }}</b><span>{{ c.end.strftime('%a, %b %-d') }}</span></p></div>
-    <p class="mx-card-line">{{ c.format }}{% if m.is_in_person and m.region %}, {{ m.region }}{% endif %}{% if c.count %}<span>{{ c.count }} meeting{{ '' if c.count == 1 else 's' }}</span>{% endif %}</p>
+    <p class="mx-card-line">{% if c.table.sittings|length > 1 %}{{ c.hours }}. {% endif %}{{ c.format }}{% if m.is_in_person and m.region %}, {{ m.region }}{% endif %}{% if c.count %}<span>{{ c.count }} meeting{{ '' if c.count == 1 else 's' }}</span>{% endif %}</p>
   </div>
 </article>

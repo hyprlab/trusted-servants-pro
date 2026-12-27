@@ -124,6 +124,8 @@ def calendar_data(f, view, day, visitor):
     if f.hour:
         meetings = hours.keep(meetings, marathons, f.hour, visitor)
         marathons = [m for m in marathons if meetings[m.id]]
+    shown = {c["marathon"].id: c for c in cards(marathons, visitor)}
+    tables = {mid: c["table"] for mid, c in shown.items()}
     data = {
         "view": view,
         "day": day,
@@ -132,13 +134,13 @@ def calendar_data(f, view, day, visitor):
         "previous": calendar.step(view, day, -1),
         "following": calendar.step(view, day, 1),
         "now_mark": calendar.now_mark(view, day, visitor),
-        "agenda": calendar.agenda(marathons, view, day, visitor, today) if view != "day" else [],
-        "cards": {m.id: card(m, visitor) for m in marathons},
+        "agenda": calendar.agenda(marathons, tables, view, day, visitor, today) if view != "day" else [],
+        "cards": shown,
     }
     if view == "month":
-        data["weeks"] = calendar.month(marathons, day, visitor, today)
+        data["weeks"] = calendar.month(marathons, tables, day, visitor, today)
         return data
-    data["lines"] = calendar.lines(marathons, meetings, view, day, visitor)
+    data["lines"] = calendar.lines(marathons, tables, meetings, view, day, visitor)
     first = calendar.span(view, day)[0]
     data["days"] = [first + timedelta(days=i) for i in range(7 if view == "week" else 1)]
     return data
@@ -180,13 +182,18 @@ def marathon_page(slug):
     return render_template(
         "marathons/marathon.html",
         marathon=marathon,
-        c=card(marathon, tz_name if event_clock else ctx["mx_zone"], {marathon.id: len(marathon.meetings)}),
+        c=card(marathon, tz_name if event_clock else ctx["mx_zone"]),
         days=days,
         open_day=schedule.current_day(days),
         facts=schedule.facts(marathon),
         usual=schedule.usual(marathon, days),
         now_meeting=now,
         next_meeting=upcoming,
+        next_day=times.day_name(
+            times.to_local(upcoming.starts_at, tz_name), times.to_local(times.utcnow(), tz_name).date()
+        )
+        if upcoming
+        else "",
         clock=lambda utc: times.clock(times.to_local(utc, tz_name)),
         same_clock=times.to_local(marathon.starts_at, marathon.timezone).utcoffset()
         == times.to_local(marathon.starts_at, ctx["mx_zone"]).utcoffset(),
@@ -223,15 +230,16 @@ def fellowships():
     groups, (after, count) = queries.groups(f), paging.part()
     shown, ahead = groups[after : after + count], {}
     coming = queries.public().filter(Marathon.ends_at > times.utcnow(), Marathon.status == "published")
-    for m in coming.order_by(Marathon.starts_at, Marathon.id):
+    for m in coming.order_by(*queries.soonest(times.utcnow())):
         ahead.setdefault(m.account_id, []).append(m)
+    firsts = {c["marathon"].account_id: c for c in cards([ms[0] for ms in ahead.values()], ctx["mx_zone"])}
     return render_template(
         "marathons/fellowships.html",
         f=f,
         groups=shown,
         total=len(groups),
         more=paging.following(after, len(shown), len(groups)),
-        ahead={gid: {"count": len(ms), "next": card(ms[0], ctx["mx_zone"])} for gid, ms in ahead.items()},
+        ahead={gid: {"count": len(ms), "next": firsts[gid]} for gid, ms in ahead.items()},
         programs=queries.group_programs(),
         program_counts=queries.upcoming_counts(),
         **ctx,

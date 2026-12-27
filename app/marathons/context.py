@@ -5,21 +5,22 @@ templates and builder elements share."""
 from flask import render_template, request, url_for
 
 from ..login_bg import luminance
-from ..models import Page, SiteSetting
+from ..models import MarathonMeeting, Page, SiteSetting
 from ..thumbnails import image_dimensions
 from . import (
     accounts,
     artwork,
     footer,
     freshness,
+    hours,
     logos,
     parts,
-    queries,
     schedule,
     search,
     settings,
     themes,
     times,
+    timetable,
 )
 from .vocab import FORMAT_NAMES, OCCASION_NAMES
 
@@ -43,15 +44,43 @@ def ink_on(color):
     return "#17131a" if luminance(color) > 0.26 else "#ffffff"
 
 
-def card(marathon, visitor, counts=None, live=None):
-    """A marathon as the cards and lists show it."""
+def _next_in_words(at, today):
+    """ "Next today at 3 PM"."""
+    day = times.day_name(at, today)
+    return f"Next {day.lower() if day in ('Today', 'Tomorrow') else day} at {times.short_clock(at)}"
+
+
+def _time_of(marathon, table, tz_name, now):
+    """What a card says about a marathon's time, on one clock."""
+    is_published, over = marathon.status == "published", marathon.ends_at <= now
+    live = is_published and table.is_on(now)
+    begun = is_published and marathon.starts_at <= now and bool(table.left(now))
+    again = table.following(now)
+    turn = None if over or not is_published else table.turn(now)
+    # The day a list has it under: today while it is on, else its next one.
+    on = now if live else again if begun and again else marathon.starts_at
+    return {
+        "live": live,
+        "begun": begun,
+        "over": over,
+        "on": times.to_local(on, tz_name),
+        "again": _next_in_words(times.to_local(again, tz_name), times.to_local(now, tz_name).date())
+        if begun and again and not live
+        else "",
+        "turn": f"{turn.isoformat()}Z" if turn else "",
+        "left": times.about(table.left(now)),
+        "length": times.duration(table.length),
+        "hours": table.hours(tz_name),
+    }
+
+
+def _card(marathon, visitor, table, current):
     now = times.utcnow()
     tz_name = times.display_zone(marathon, visitor)
     start, end = times.to_local(marathon.starts_at, tz_name), times.to_local(marathon.ends_at, tz_name)
-    today = times.to_local(now, tz_name).date()
-    current, following = (live or {}).get(marathon.id, (None, None))
     return {
         "marathon": marathon,
+        "table": table,
         "url": url_for("marathons.marathon_page", slug=marathon.slug),
         "color": marathon.color,
         "ink": ink_on(marathon.color),
@@ -61,26 +90,29 @@ def card(marathon, visitor, counts=None, live=None):
         "end": end,
         "start_clock": times.short_clock(start),
         "end_clock": times.short_clock(end),
-        "day": times.day_name(start, today),
-        "hours": f"{times.short_clock(start)} to {times.short_clock(end)}",
-        "left": times.about(marathon.ends_at - now),
-        "length": times.duration(start, end),
+        "lit": set().union(*(hours.of(*run, tz_name) for run in table.runs)),
         "zone": times.zone_label(tz_name, marathon.starts_at),
-        "count": (counts or {}).get(marathon.id, 0),
-        "live": marathon.starts_at <= now < marathon.ends_at and marathon.status == "published",
-        "over": marathon.ends_at <= now,
+        "count": len(table.meetings),
         "canceled": marathon.status == "canceled",
         "now": current,
-        "next": following,
-        "next_time": times.clock(times.to_local(following.starts_at, tz_name)) if following else "",
         "format": FORMAT_NAMES.get(marathon.format, ""),
         "occasion": OCCASION_NAMES.get(marathon.occasion, ""),
+        **_time_of(marathon, table, tz_name, now),
     }
 
 
 def cards(marathons, visitor):
-    counts, live = queries.meeting_counts(marathons), queries.now_and_next(marathons)
-    return [card(m, visitor, counts, live) for m in marathons]
+    """Marathons as the cards and lists show them."""
+    now, tables = times.utcnow(), timetable.of(marathons)
+    current = {mid: table.current(now) for mid, table in tables.items()}
+    wanted = [i for i in current.values() if i]
+    meetings = MarathonMeeting.query.filter(MarathonMeeting.id.in_(wanted)) if wanted else []
+    on = {meeting.id: meeting for meeting in meetings}
+    return [_card(m, visitor, tables[m.id], on.get(current[m.id])) for m in marathons]
+
+
+def card(marathon, visitor):
+    return cards([marathon], visitor)[0]
 
 
 def art_url(stored, thumb=None):

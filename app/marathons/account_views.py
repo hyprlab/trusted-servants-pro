@@ -6,7 +6,19 @@ editor in editor.py."""
 from flask import flash, redirect, request, session, url_for
 
 from ..models import SiteSetting, db
-from . import accounts, artwork, claims, drafting, links, mail, places, queries, second_factor, times
+from . import (
+    accounts,
+    artwork,
+    claims,
+    drafting,
+    links,
+    mail,
+    places,
+    queries,
+    second_factor,
+    times,
+    timetable,
+)
 from .accounts import approved, signed_in
 from .blueprint import bp
 from .context import account_page as page
@@ -112,6 +124,7 @@ def _grouped(marathons):
         out[key].append(m)
     out["past"].reverse()
     groups = {key: cards(rows, accounts.current().timezone) for key, rows in out.items()}
+    groups["upcoming"].sort(key=lambda c: c["on"])
     first = next((c for c in groups["upcoming"] if c["marathon"].is_public and not c["canceled"]), None)
     groups["upcoming"] = [c for c in groups["upcoming"] if c is not first]
     return {"first": first, **groups}
@@ -119,16 +132,15 @@ def _grouped(marathons):
 
 def _in_words(marathons):
     """How many marathons are on, coming up and so on, in a line."""
-    now, counts = times.utcnow(), {}
+    now, tables, counts = times.utcnow(), timetable.of(marathons), {}
     for m in marathons:
-        on = m.starts_at <= now < m.ends_at
         key = (
             "draft"
             if m.status == "draft"
             else "past"
             if m.ends_at <= now
             else "on now"
-            if on
+            if tables[m.id].is_on(now)
             else "coming up"
         )
         counts[key] = counts.get(key, 0) + 1

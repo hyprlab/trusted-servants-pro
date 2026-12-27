@@ -32,12 +32,22 @@
 {%- macro state_badge(c) -%}
 {% if c.canceled %}<span class="mx-badge mx-badge--off">Canceled</span>
 {% elif c.live %}<span class="mx-badge mx-badge--live"><i></i>Live now</span>
-{% elif c.over %}<span class="mx-badge mx-badge--off">Ended</span>{% endif %}
+{% elif c.over %}<span class="mx-badge mx-badge--off">Ended</span>
+{% elif c.again %}<span class="mx-badge mx-badge--off">{{ c.again }}</span>{% endif %}
 {%- endmacro %}
 
-{#- How far along a meeting is: now.js draws it and keeps it going. -#}
+{#- How far along something is, given the times it is on (timetable.py) or a
+    meeting: now.js draws it and keeps it going. -#}
+{%- macro ring(runs) -%}
+<span class="mx-ring" data-mx-ring="{% for start, end in runs %}{{ ',' if not loop.first }}{{ start.isoformat() }}Z/{{ end.isoformat() }}Z{% endfor %}"></span>
+{%- endmacro %}
 {%- macro dial(meeting) -%}
-<span class="mx-ring" data-mx-ring="{{ meeting.starts_at.isoformat() }}Z/{{ meeting.ends_at.isoformat() }}Z"></span>
+{{ ring([(meeting.starts_at, meeting.ends_at)]) }}
+{%- endmacro %}
+
+{#- On a card or a row: when what it says is next out of date, for now.js. -#}
+{%- macro turns(c) -%}
+{% if c.turn %} data-mx-turns="{{ c.turn }}" data-of="{{ c.marathon.id }}"{% endif %}
 {%- endmacro %}
 
 {#- Beside a meeting's name: its ring and the time left. -#}
@@ -97,12 +107,12 @@
 <div class="mx-row-art" aria-hidden="true">{% if m.artwork_filename %}<img src="{{ mx_art(m.artwork_filename, 400) }}" alt="" loading="lazy">{% else %}{{ letters(m.program) }}{% endif %}</div>
 {%- endmacro %}
 
-{#- The same as a line in a list: its first day, its artwork at the same size
+{#- The same as a line in a list: the day it is on next, its artwork at the same size
     (or the fellowship's letters), then columns of two lines each. -#}
 {%- macro marathon_row(c, tag='h3') -%}
 {% set m = c.marathon %}
-<article class="mx-row{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
-  <div class="mx-row-date" aria-hidden="true"><span>{{ c.start.strftime('%b') }}</span><b>{{ c.start.day }}</b></div>
+<article class="mx-row{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}"{{ turns(c) }}>
+  <div class="mx-row-date" aria-hidden="true"><span>{{ c.on.strftime('%b') }}</span><b>{{ c.on.day }}</b></div>
   {{ row_art(m) }}
   <div class="mx-row-main">
     <{{ tag }} class="mx-row-title"><a href="{{ c.url }}">{{ m.title }}</a> {{ state_badge(c) }}</{{ tag }}>

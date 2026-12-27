@@ -25,7 +25,7 @@
       <div class="mx-event-actions">
         {{ copy(link, 'Copy link', 'mx-btn mx-btn--solid') }}
         <details class="mx-menu"><summary class="mx-btn mx-btn--glass">{{ icon('calendar-check') }}Add to calendar</summary>
-          <div><a href="{{ url_for('marathons.marathon_ics', slug=m.slug) }}">As one entry</a>
+          <div><a href="{{ url_for('marathons.marathon_ics', slug=m.slug) }}">{{ "One entry a day" if c.table.sittings|length > 1 else "As one entry" }}</a>
           {% if facts.count %}<a href="{{ url_for('marathons.marathon_ics', slug=m.slug, every=1) }}">All {{ facts.count }} meetings</a>{% endif %}</div></details>
         <button type="button" class="mx-btn mx-btn--glass" data-mx-share="{{ link }}" data-title="{{ m.title }}" hidden>{{ icon('share') }}Share</button>
       </div>
@@ -48,7 +48,7 @@
       <h2><a href="#m{{ now_meeting.id }}">{{ now_meeting.title or 'Meeting' }}</a></h2>{% if now_meeting.speaker %}<p>{{ now_meeting.speaker }}</p>{% endif %}
       {% if now_meeting.join_url %}<a class="mx-btn mx-btn--accent" href="{{ now_meeting.join_url|safe_url }}" target="_blank" rel="noopener">{{ sign(now_meeting.held_on) }}Join now</a>{% endif %}</div>{% endif %}
     {% if next_meeting %}<div class="mx-live-next"><p>{{ 'Up next' if now_meeting or c.live else 'First meeting' if next_meeting.id == m.meetings[0].id else 'Next meeting' }}</p>
-      <h2><a href="#m{{ next_meeting.id }}">{{ next_meeting.title or 'Meeting' }}</a></h2><p><time datetime="{{ next_meeting.starts_at.isoformat() }}Z" data-mx-until>{{ clock(next_meeting.starts_at) }}</time>{% if next_meeting.speaker %}, {{ next_meeting.speaker }}{% endif %}</p></div>{% endif %}
+      <h2><a href="#m{{ next_meeting.id }}">{{ next_meeting.title or 'Meeting' }}</a></h2><p><time datetime="{{ next_meeting.starts_at.isoformat() }}Z" data-mx-until>{{ next_day ~ ', ' if next_day != 'Today' }}{{ clock(next_meeting.starts_at) }}</time>{% if next_meeting.speaker %}, {{ next_meeting.speaker }}{% endif %}</p></div>{% endif %}
   </section>
   {% endif %}
   </div>

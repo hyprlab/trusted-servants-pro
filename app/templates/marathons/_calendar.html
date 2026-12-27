@@ -48,9 +48,10 @@
       {% for line in cal.lines %}{% set c = cal.cards[line.marathon.id] %}
       <div class="mx-line{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
         <div class="mx-line-name"><a href="{{ c.url }}">{{ line.marathon.title }}</a>
-          <span>{% if c.code %}<b>{{ c.code }}</b> {% endif %}{{ line.marathon.account.group_name }}{% if line.tz != mx_zone %} · {{ c.zone }}{% endif %}</span>{{ state_badge(c) }}</div>
+          <span>{% if c.code %}<b>{{ c.code }}</b> {% endif %}{{ line.marathon.account.group_name }}{% if line.tz != mx_zone %} · {{ c.zone }}{% endif %}</span>{% if not c.again %}{{ state_badge(c) }}{% endif %}</div>
         <div class="mx-line-track">
-          <a class="mx-span{% if line.bar.starts %} is-start{% endif %}{% if line.bar.ends %} is-end{% endif %}" href="{{ c.url }}" style="left: {{ line.bar.left }}%; width: {{ line.bar.width }}%" title="{{ line.marathon.title }}: {{ c.dates }}, {{ c.hours }}"><span>{{ c.hours }}</span></a>
+          {% for bar in line.bars %}<a class="mx-span{% if bar.starts %} is-start{% endif %}{% if bar.ends %} is-end{% endif %}{% if bar.is_brief %} is-brief{% if bar.is_late %} is-late{% endif %}{% endif %}" href="{{ c.url }}" style="left: {{ bar.left }}%; width: {{ bar.width }}%" title="{{ line.marathon.title }}: {{ c.dates }}, {{ c.hours }}"><span>{{ bar.label }}</span></a>
+          {% endfor %}
         </div>
       </div>
       {% endfor %}
@@ -66,8 +67,8 @@
   <div class="mx-agenda">
     {% for d in cal.agenda %}
     <section><h3><a href="{{ go('day', d.date) }}">{{ d.label }}</a></h3>
-      {% for m in d.marathons %}{% set c = cal.cards[m.id] %}
-      <a class="mx-agenda-item" href="{{ c.url }}" style="--c: {{ c.color }}; --ci: {{ c.ink }}"><b>{{ m.title }}</b><span>{% if c.code %}{{ c.code }}, {% endif %}{{ c.hours }}</span></a>
+      {% for item in d.marathons %}{% set m = item.marathon %}{% set c = cal.cards[m.id] %}
+      <a class="mx-agenda-item" href="{{ c.url }}" style="--c: {{ c.color }}; --ci: {{ c.ink }}"><b>{{ m.title }}</b><span>{% if c.code %}{{ c.code }}, {% endif %}{{ item.hours }}</span></a>
       {% endfor %}</section>
     {% else %}
     <p class="mx-empty-line">No marathons in this {{ cal.view }}.</p>

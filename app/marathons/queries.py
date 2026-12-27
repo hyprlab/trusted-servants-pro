@@ -6,11 +6,11 @@ from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from urllib.parse import urlencode
 
-from sqlalchemy import case, func
+from sqlalchemy import case, exists, func, select
 from sqlalchemy.orm import contains_eager, joinedload
 
 from ..models import Marathon, MarathonAccount, MarathonMeeting, MarathonProgram, db
-from . import search, times
+from . import search, times, timetable
 from .vocab import OCCASION_NAMES
 
 WHEN = [
@@ -187,8 +187,21 @@ def scoped(query, f):
 
 
 def overlapping(query, start, end):
-    """Marathons on at any point between two naive UTC times."""
-    return query.filter(Marathon.starts_at < end, Marathon.ends_at > start)
+    """Marathons on at any point between two naive UTC times: those with a
+    meeting then, and those without a schedule."""
+    of_it = MarathonMeeting.marathon_id == Marathon.id
+    then = exists().where(of_it, MarathonMeeting.starts_at < end, MarathonMeeting.ends_at > start)
+    return query.filter(Marathon.starts_at < end, Marathon.ends_at > start, then | ~exists().where(of_it))
+
+
+def soonest(now):
+    """The order to list what is coming up in: what is on, then by the next
+    meeting. One without a schedule goes by its start."""
+    ahead = select(func.min(MarathonMeeting.starts_at)).where(
+        MarathonMeeting.marathon_id == Marathon.id, MarathonMeeting.ends_at > now
+    )
+    at = func.coalesce(ahead.correlate(Marathon).scalar_subquery(), Marathon.starts_at)
+    return case((at < now, now), else_=at), Marathon.starts_at, Marathon.id
 
 
 def window(f, visitor):
@@ -216,17 +229,20 @@ def dated(query, f, visitor):
     if f.is_past:
         return query.filter(Marathon.ends_at <= end)
     if f.when == "live":
-        return query.filter(Marathon.starts_at <= start, Marathon.ends_at > start)
-    return overlapping(query, start, end or LATEST)
+        return query.filter(Marathon.id.in_(timetable.on_now(start)))
+    return overlapping(query, start, end) if end else query.filter(Marathon.ends_at > start)
 
 
 def find(f, visitor, *, limit=None, offset=0):
     """``(marathons, how many there are in all)`` for the filters, soonest
-    first; past ones newest first."""
+    first; past ones newest first, and chosen dates by their start."""
     query = dated(scoped(public(), f), f, visitor)
     total = query.order_by(None).count()
-    order = Marathon.starts_at.desc() if f.is_past else Marathon.starts_at
-    query = query.order_by(order, Marathon.id)
+    if f.is_past or f.start or f.end:
+        order = (Marathon.starts_at.desc() if f.is_past else Marathon.starts_at, Marathon.id)
+    else:
+        order = soonest(times.utcnow())
+    query = query.order_by(*order)
     if limit:
         query = query.limit(limit).offset(offset)
     return query.all(), total
@@ -280,17 +296,6 @@ def distinct_values(column):
     for (value,) in rows:
         seen.setdefault(value.lower(), value)
     return list(seen.values())
-
-
-def meeting_counts(marathons):
-    """``{marathon id: how many meetings}`` in one query."""
-    ids = [m.id for m in marathons]
-    rows = (
-        db.session.query(MarathonMeeting.marathon_id, func.count(MarathonMeeting.id))
-        .filter(MarathonMeeting.marathon_id.in_(ids))
-        .group_by(MarathonMeeting.marathon_id)
-    )
-    return dict(rows.all()) if ids else {}
 
 
 def meetings_between(marathons, start, end):

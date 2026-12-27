@@ -6,6 +6,17 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Changed
+
+- Coming up, the marathon lists and TS Pro admin's lists are ordered by what is on now, then by the next meeting (`queries.soonest`).
+- A marathon's hours are worded by its schedule: "3 PM to 4 PM daily", "most days", "Times vary by day", or "7 AM to 8 AM the next day" for one of 24 hours or more.
+- The calendar's week and month draw a bar for each time a marathon is on, not one from its first start to its last end. The date filters leave out marathons without a meeting on those dates.
+- "Add to calendar" gives one entry for each day of a marathon with nights or days off.
+
+### Fixed
+
+- "Live now", the ring, the hours left and the "Happening now" filter follow a marathon's meetings (`app/marathons/timetable.py`). A break of 15 minutes or less doesn't interrupt it. Cards and list rows change by themselves when a meeting starts or ends.
+
 ## [6.1.1] — 2026-12-26
 
 ### Fixed

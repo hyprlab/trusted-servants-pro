@@ -133,7 +133,7 @@ def _editor(desk, marathon, tab, problems=None, values=None):
         f"tab_{tab}",
         desk=desk,
         marathon=marathon,
-        c=card(marathon, marathon.timezone, {marathon.id: len(marathon.meetings)}),
+        c=card(marathon, marathon.timezone),
         tab=tab,
         tabs=_tabs(marathon),
         next_tab=(TAB_KEYS + [""])[TAB_KEYS.index(tab) + 1],

@@ -179,10 +179,9 @@ def _featured(v, mx):
 
     limit = _number(v, "limit", 1, 7, 5)
     f = _filters(v)
-    ahead = queries.scoped(queries.public(), f).filter(
-        Marathon.ends_at > queries.times.utcnow(), Marathon.status == "published"
-    )
-    found = ahead.order_by(Marathon.is_featured.desc(), Marathon.starts_at, Marathon.id).limit(limit)
+    now = queries.times.utcnow()
+    ahead = queries.scoped(queries.public(), f).filter(Marathon.ends_at > now, Marathon.status == "published")
+    found = ahead.order_by(Marathon.is_featured.desc(), *queries.soonest(now)).limit(limit)
     return {"cards": cards(found.all(), mx["mx_zone"])}
 
 

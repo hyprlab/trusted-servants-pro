@@ -1,7 +1,7 @@
 {#- Pieces the Marathon website's admin screens share. -#}
 {% macro type_chip(p) %}{% if p %}<span class="chip mxa-type" style="background: {{ p.color }}; color: {{ mx_ink_on(p.color) }}">{{ p.code }}</span>{% endif %}{% endmacro %}
 
-{% macro state(m, c) %}{% if m.status == 'draft' %}<span class="chip">Draft</span>{% elif m.is_hidden %}<span class="chip">Hidden</span>{% elif c.canceled %}<span class="chip">Canceled</span>{% elif c.live %}<span class="fe-status-pill on">● Live now</span>{% elif c.over %}<span class="chip">Past</span>{% else %}<span class="chip">Published</span>{% endif %}{% if m.is_featured %} <span class="chip">Featured</span>{% endif %}{% endmacro %}
+{% macro state(m, c) %}{% if m.status == 'draft' %}<span class="chip">Draft</span>{% elif m.is_hidden %}<span class="chip">Hidden</span>{% elif c.canceled %}<span class="chip">Canceled</span>{% elif c.live %}<span class="fe-status-pill on">● Live now</span>{% elif c.over %}<span class="chip">Past</span>{% elif c.again %}<span class="chip">{{ c.again }}</span>{% else %}<span class="chip">Published</span>{% endif %}{% if m.is_featured %} <span class="chip">Featured</span>{% endif %}{% endmacro %}
 
 {% macro came_from(show, within) %}<input type="hidden" name="show" value="{{ show }}">{% if within %}<input type="hidden" name="{{ within[0] }}" value="{{ within[1] }}">{% endif %}{% endmacro %}
 

@@ -11,7 +11,7 @@
     <a class="mx-flyer{{ ' mx-flyer--art' if m.artwork_filename }}{{ ' is-over-sheet' if over }}" href="{{ c.url }}" draggable="false" style="--c: {{ c.color }}; --ci: {{ c.ink }}; --x: {{ x }}%; --y: {{ y }}%; --w: {{ w }}; --r: {{ r }}deg">
       {% if m.artwork_filename %}<img src="{{ mx_art(m.artwork_filename, 720) }}" alt="" draggable="false">{% else %}<small>{{ c.code or '24 hours' }}</small>{% endif %}
       <strong>{{ m.title }}</strong><span>{{ c.dates }}</span>
-      {% if not m.artwork_filename %}<i class="mx-tabs" aria-hidden="true">{% for n in range(8) %}<b{% if n == (m.id * 5) % 8 %} class="is-gone"{% endif %}>{{ c.start.strftime('%b %-d') }}</b>{% endfor %}</i>{% endif %}</a>
+      {% if not m.artwork_filename %}<i class="mx-tabs" aria-hidden="true">{% for n in range(8) %}<b{% if n == (m.id * 5) % 8 %} class="is-gone"{% endif %}>{{ c.on.strftime('%b %-d') }}</b>{% endfor %}</i>{% endif %}</a>
     {% endfor %}
     {% if tiles %}{% for text in old[:[5 - shown|length, 0]|max] %}{% set x, y, w, r, over = places[loop.index0 + shown|length] %}
     <span class="mx-flyer mx-flyer--old" aria-hidden="true" style="--c: {{ mx.accent }}; --x: {{ x }}%; --y: {{ y }}%; --w: {{ w }}; --r: {{ r }}deg"><strong>{{ text }}</strong></span>{% endfor %}{% endif %}

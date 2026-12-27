@@ -108,7 +108,6 @@ html[data-theme="dark"] main :not(.mx-cta) > .mx-btn--accent { --mx-btn-hover: b
   .mx-bento .mx-card-art img { object-position: 50% 20%; }
   .mx-bento .mx-card-body { flex: none; padding: 24px clamp(14px, 1.3vw, 28px) 28px; color: #fff; }
   .mx-bento .mx-card-body .mx-card-title { font-size: clamp(1.7rem, 2.5vw, 3.6rem); line-height: .94; font-stretch: 60%; font-weight: 750; letter-spacing: 0; transition: font-stretch var(--slow), font-weight var(--slow); }
-  .mx-bento .mx-card-top { flex-wrap: wrap; }
   .mx-bento:not(:hover, :focus-within) > :first-child .mx-card-title, .mx-bento > .mx-card:is(:hover, :focus-within) .mx-card-title { font-stretch: 104%; font-weight: 900; }
 }
 /* Closed, a slat has room for its date and name; the rest comes as it opens. */

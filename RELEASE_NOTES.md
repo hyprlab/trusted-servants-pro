@@ -9,6 +9,17 @@ widget.
 
 ## Unreleased
 
+Changes:
+
+- marathons that aren't on around the clock say their daily hours and when they are on next
+- marathon lists start with what is on now, then the next to start
+- marathons with days off show on the calendar only on the days they have meetings
+- the calendar file of a marathon over several days has an entry for each day
+
+Fixes:
+
+- marathons showing as live, and counting hours left, between meetings hours or days apart
+
 ## 6.1.1 — 2026-12-26 (latest)
 
 Fixes:

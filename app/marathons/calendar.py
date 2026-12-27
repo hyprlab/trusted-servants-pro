@@ -18,12 +18,10 @@ def week_start(day):
     return day - timedelta(days=(day.weekday() + 1) % 7)
 
 
-def local_days(marathon, visitor):
-    """The first and last calendar day it touches, on the clock it is shown on."""
-    tz_name = times.display_zone(marathon, visitor)
-    first = times.to_local(marathon.starts_at, tz_name).date()
-    last = times.to_local(marathon.ends_at - timedelta(minutes=1), tz_name).date()
-    return first, max(first, last)
+def _spans(marathons, tables, visitor):
+    """``[(marathon, first day, last day), ...]`` on the clock it is shown
+    on: once for each time it is on some days in a row."""
+    return [(m, *days) for m in marathons for days in tables[m.id].days(times.display_zone(m, visitor))]
 
 
 def span(view, day):
@@ -93,10 +91,10 @@ def _lay_ribbons(spans, first):
     return ribbons
 
 
-def month(marathons, day, visitor, today):
+def month(marathons, tables, day, visitor, today):
     """The weeks of a month: their days and the ribbons over them."""
     first, after = span("month", day)
-    spans = [(m, *local_days(m, visitor)) for m in marathons]
+    spans = _spans(marathons, tables, visitor)
     spans.sort(key=lambda s: (s[1], -(s[2] - s[1]).days, s[0].title.lower()))
     weeks = []
     while first < after:
@@ -121,17 +119,21 @@ def month(marathons, day, visitor, today):
     return weeks
 
 
-def agenda(marathons, view, day, visitor, today):
+def agenda(marathons, tables, view, day, visitor, today):
     """The days that have marathons, each with its list: the phone's month
     and week."""
     first, after = span(view, day)
     if view == "month":
         first = day.replace(day=1)
         after = step("month", day, 1)
-    spans = [(m, *local_days(m, visitor)) for m in marathons]
+    spans = _spans(marathons, tables, visitor)
     out = []
     while first < after:
-        here = [m for m, a, b in spans if a <= first <= b]
+        here = [
+            {"marathon": m, "hours": tables[m.id].hours_on(first, times.display_zone(m, visitor))}
+            for m, a, b in spans
+            if a <= first <= b
+        ]
         if here:
             out.append({"date": first, "label": times.day_name(first, today), "marathons": here})
         first += timedelta(days=1)
@@ -153,9 +155,35 @@ def _bar(start, end, first, minutes):
     }
 
 
-def lines(marathons, meetings, view, day, visitor):
-    """The week's or the day's lines: ``[{marathon, tz, bar, rows}, ...]``.
-    ``meetings`` is queries.meetings_between()'s answer."""
+def _bars(table, tz_name, origin, minutes):
+    """Its bars along the line, each with its hours or just when it starts."""
+    out, taken = [], 0
+    for start, end in table.sittings:
+        start = times.to_local(start, tz_name)
+        bar = _bar(start, times.to_local(end, tz_name), origin, minutes)
+        if bar:
+            has_room = len(table.sittings) == 1 and bar["width"] >= 16
+            bar["label"] = table.hours(tz_name) if has_room else times.short_clock(start)
+            taken = _place_label(bar, start.hour >= 10, taken)
+            out.append(bar)
+    return out
+
+
+def _place_label(bar, is_late, taken):
+    """Beside a bar too brief for its label: before it, or after one early in
+    the day. Without room there it has none. ``taken`` is how far along the
+    line is in use, and so is the answer. All in percent of a week's line."""
+    right, needs = bar["left"] + bar["width"], 1.9 + 0.7 * len(bar["label"])
+    bar["is_brief"], bar["is_late"] = bar["width"] < needs, is_late
+    if bar["is_brief"] and is_late and bar["left"] - needs < taken:
+        bar["label"] = ""
+    return right + needs if bar["is_brief"] and not is_late else right
+
+
+def lines(marathons, tables, meetings, view, day, visitor):
+    """The week's or the day's lines: ``[{marathon, tz, bars, rows}, ...]``,
+    a bar for each time it is on. ``meetings`` is queries.meetings_between()'s
+    answer."""
     first, after = span(view, day)
     origin = datetime.combine(first, datetime.min.time())
     minutes = (after - first).days * 24 * 60
@@ -163,8 +191,8 @@ def lines(marathons, meetings, view, day, visitor):
     out = []
     for m in marathons:
         tz_name = times.display_zone(m, visitor)
-        bar = _bar(times.to_local(m.starts_at, tz_name), times.to_local(m.ends_at, tz_name), origin, minutes)
-        if not bar:
+        bars = _bars(tables[m.id], tz_name, origin, minutes)
+        if not bars:
             continue
         rows = []
         for r in meetings.get(m.id, []):
@@ -173,7 +201,9 @@ def lines(marathons, meetings, view, day, visitor):
             if place:
                 state = "past" if r.ends_at <= now else "now" if r.starts_at <= now else "next"
                 rows.append({"meeting": r, "time": times.clock(start), "state": state, **place})
-        out.append({"marathon": m, "tz": tz_name, "bar": bar, "rows": rows, "lanes": _stack(rows)})
+        if view == "day" and tables[m.id].meetings and not rows:
+            continue
+        out.append({"marathon": m, "tz": tz_name, "bars": bars, "rows": rows, "lanes": _stack(rows)})
     if view == "day":  # what has ended stands after what is still to come
         out.sort(key=lambda line: line["marathon"].ends_at <= now)
     return out

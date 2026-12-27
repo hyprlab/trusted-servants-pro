@@ -185,6 +185,7 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 
 **Time zones**
 
+- A marathon is live while one of its meetings is on, and through breaks of up to 15 minutes. Otherwise its card says when it is on next. The ring and the hours left count only the hours with meetings. A marathon without a schedule is live from its start to its end.
 - Visitors see online marathons in their own time zone, taken from their device. The **Times in** button in the homepage hero, above the results and the calendar, and in a marathon's schedule opens a searchable list to pick another one, and so does **Change** in the footer. The choice is kept on their device. The hero element's **Hide the time zone button** switch removes the one in the hero.
 
 **Searching by place**

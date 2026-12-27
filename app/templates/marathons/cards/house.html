@@ -1,12 +1,11 @@
 {#- A house on the street: a window for each hour of the day, lit while the
     marathon is on, and its artwork in the shop window at street level.
     `c`, `m`, `size`, `tag` (_macros.html). -#}
-{% from "marathons/_macros.html" import state_badge, card_name, card_now, card_line with context %}
-{%- set long = [((c.end - c.start).total_seconds() / 3600)|round(0, 'ceil')|int, 24]|min -%}
-<article class="mx-card mx-card--house{% if size %} mx-card--{{ size }}{% endif %}{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
+{% from "marathons/_macros.html" import turns, state_badge, card_name, card_now, card_line with context %}
+<article class="mx-card mx-card--house{% if size %} mx-card--{{ size }}{% endif %}{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}"{{ turns(c) }}>
   <i class="mx-roof" aria-hidden="true"></i>
   <div class="mx-house">
-    <div class="mx-panes" aria-hidden="true">{% for hour in range(24) %}<i{% if (hour - c.start.hour) % 24 < long %} class="is-on"{% endif %}></i>{% endfor %}</div>
+    <div class="mx-panes" aria-hidden="true">{% for hour in range(24) %}<i{% if hour in c.lit %} class="is-on"{% endif %}></i>{% endfor %}</div>
     <div class="mx-card-body">
       <p class="mx-card-top"><span>{{ c.dates }}</span>{{ state_badge(c) }}</p>
       {{ card_name(c, tag) }}

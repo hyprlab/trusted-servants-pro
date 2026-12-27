@@ -8,7 +8,7 @@ from flask_login import current_user
 
 from .. import website_overview
 from ..marathons import accounts as fellowship_accounts
-from ..marathons import artwork, claims, drafting, queries, search, times
+from ..marathons import artwork, claims, drafting, queries, search, times, timetable
 from ..marathons import settings as marathon_settings
 from ..marathons.context import art_url, base_url, cards, ink_on, join_url
 from ..models import Marathon, MarathonAccount, MarathonProgram, db
@@ -40,14 +40,14 @@ def render(name, folder="marathon_admin", **more):
 def marathon_dashboard():
     s = _get_site_setting()
     now, zone = times.utcnow(), marathon_settings.default_zone(s)
-    ahead = queries.public().filter(Marathon.ends_at > now).order_by(Marathon.starts_at)
+    ahead = queries.public().filter(Marathon.ends_at > now).order_by(*queries.soonest(now))
     waiting = MarathonAccount.to_approve().order_by(MarathonAccount.created_at)
     order, hidden = website_overview.marathon_layout(current_user)
     return render(
         "overview",
         upcoming=cards(ahead.limit(6).all(), zone),
         upcoming_count=ahead.count(),
-        live_count=ahead.filter(Marathon.starts_at <= now).count(),
+        live_count=ahead.filter(Marathon.id.in_(timetable.on_now(now))).count(),
         draft_count=Marathon.query.filter_by(status="draft").count(),
         account_count=MarathonAccount.query.filter_by(status="approved").count(),
         waiting=waiting.limit(6).all(),
@@ -95,7 +95,8 @@ def _listed(show, text):
     now = times.utcnow()
     query = Marathon.query.join(MarathonAccount)
     if show == "upcoming":
-        query = query.filter(Marathon.status != "draft", Marathon.ends_at > now).order_by(Marathon.starts_at)
+        query = query.filter(Marathon.status != "draft", Marathon.ends_at > now)
+        query = query.order_by(*queries.soonest(now))
     elif show == "draft":
         query = query.filter(Marathon.status == "draft").order_by(Marathon.updated_at.desc())
     elif show == "past":

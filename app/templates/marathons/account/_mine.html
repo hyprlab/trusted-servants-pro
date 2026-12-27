@@ -23,10 +23,10 @@
 
 {%- macro line(c, steps=none) -%}{% set m = c.marathon %}
 <article class="mx-row ac-mine{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
-  <div class="mx-row-date" aria-hidden="true"><span>{{ c.start.strftime('%b') }}</span><b>{{ c.start.day }}</b></div>
+  <div class="mx-row-date" aria-hidden="true"><span>{{ c.on.strftime('%b') }}</span><b>{{ c.on.day }}</b></div>
   {{ row_art(m) }}
   <div class="mx-row-main">
-    <h3 class="mx-row-title"><a href="{{ url_for('marathons.edit_marathon', marathon_id=m.id) }}">{{ m.title }}</a> {% if c.live %}{{ state_badge(c) }}{% elif c.canceled %}{{ state_badge(c) }}{% endif %}</h3>
+    <h3 class="mx-row-title"><a href="{{ url_for('marathons.edit_marathon', marathon_id=m.id) }}">{{ m.title }}</a> {% if c.live or c.again or c.canceled %}{{ state_badge(c) }}{% endif %}</h3>
     <p>{% if m.is_hidden %}Hidden by the site's admin{% elif steps %}{% set done = steps|selectattr(1)|list|length %}{{ done }} of {{ steps|length }} parts done{% else %}{{ c.count or 'No' }} meeting{{ '' if c.count == 1 else 's' }}{% endif %}</p>
   </div>
   <p class="mx-row-when"><b>{{ c.dates }}</b><span>{{ c.hours }}</span></p>

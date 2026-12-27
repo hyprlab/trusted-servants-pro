@@ -29,7 +29,7 @@ def _row(meeting, tz_name, now):
         "end": end,
         "time": times.clock(start),
         "until": times.clock(end),
-        "duration": times.duration(start, end),
+        "duration": times.duration(meeting.ends_at - meeting.starts_at),
         "state": state,
         "left": round(minute / DAY_MINUTES * 100, 3),
         "width": round(min(length, DAY_MINUTES - minute) / DAY_MINUTES * 100, 3),

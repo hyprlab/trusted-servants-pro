@@ -45,6 +45,10 @@
 .mx-line-track { position: relative; min-height: 76px; background: linear-gradient(90deg, var(--mx-line) 1px, transparent 1px) 0 0 / calc(100% / 7) 100%; }
 .mx-span { position: absolute; top: 50%; display: flex; align-items: center; height: 40px; padding: 0 9px; overflow: hidden; background: var(--c); color: var(--ci); font-size: .85rem; font-weight: 650; text-decoration: none; white-space: nowrap; transform: translateY(-50%); }
 .mx-span span { overflow: hidden; text-overflow: ellipsis; }
+.mx-span.is-brief { min-width: 8px; padding: 0; overflow: visible; }
+.mx-span.is-brief span { flex: none; padding-left: calc(100% + 6px); overflow: visible; color: var(--mx-soft); }
+.mx-span.is-brief.is-late { justify-content: end; }
+.mx-span.is-brief.is-late span { padding: 0 calc(100% + 6px) 0 0; }
 .mx-span.is-start { border-top-left-radius: var(--mx-r-tag); border-bottom-left-radius: var(--mx-r-tag); }
 .mx-span.is-end { border-top-right-radius: var(--mx-r-tag); border-bottom-right-radius: var(--mx-r-tag); }
 .mx-now { position: absolute; inset: 40px 0 0 var(--name); z-index: 2; pointer-events: none; }

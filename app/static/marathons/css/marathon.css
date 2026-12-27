@@ -67,7 +67,7 @@ html:not([data-theme="dark"]) .mx-ring-done { stroke: var(--done, oklch(from var
 /* Not begun: only ticks, all the way around, at rest. */
 .mx-ring.is-early .mx-ring-done { display: none; }
 .mx-ring.is-early .mx-ring-ticks { mask: none; }
-.mx-ring.is-early svg { animation-play-state: paused; }
+.mx-ring:is(.is-early, .is-resting) svg { animation-play-state: paused; }
 .mx-live-left { display: none; position: absolute; right: clamp(18px, 5vw, 28px); top: 50%; width: var(--dial); justify-items: center; gap: 8px; font-size: 1rem; font-weight: 650; line-height: 1.2; translate: 0 -50%; }
 .mx-has-js .mx-live-left { display: grid; }
 .mx-live-left .mx-ring { width: 100%; height: auto; aspect-ratio: 1; }
