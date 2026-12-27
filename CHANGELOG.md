@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.0.3] — 2026-12-26
+
 ### Fixed
 
 - `_dial.html` lights every hour, at the lengths of `resting`, when the next 24 hours hold no meeting. On other days the hours without one take a tint of the accent: `currentcolor` was the link color there and hardly showed.
