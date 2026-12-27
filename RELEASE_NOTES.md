@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+Fixes:
+
+- the clock on the Night Shift homepage looking blank when no meetings are coming up
+
 ## 6.0.2 — 2026-12-26 (latest)
 
 Fixes:
