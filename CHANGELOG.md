@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.1.3] — 2026-12-27
+
 ### Fixed
 
 - A signed-in account that waits for approval can claim a marathon at `/account/claim/<slug>` instead of being sent to its waiting page without a word. The answer to the claim settles the account too. The sign-in page of a claim points those without a password yet to the claim form, which adds the claim to their waiting account.

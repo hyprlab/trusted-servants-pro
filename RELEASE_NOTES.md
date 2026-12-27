@@ -9,11 +9,13 @@ widget.
 
 ## Unreleased
 
+## 6.1.3 — 2026-12-27 (latest)
+
 Fixes:
 
 - people whose account waits for approval not being told how to claim a marathon
 
-## 6.1.2 — 2026-12-27 (latest)
+## 6.1.2 — 2026-12-27
 
 Changes:
 
