@@ -22,15 +22,16 @@ cd "$(dirname "$0")/.."
 
 VERSION="${1:?usage: tools/release-notes.sh X.Y.Z}"
 TAG="v$VERSION"
+. tools/edition.sh
 
 {
-python3 - "$VERSION" <<'PY'
+python3 - "$VERSION" "$NOTES" <<'PY'
 import re, sys, pathlib
-version = sys.argv[1]
-text = pathlib.Path("RELEASE_NOTES.md").read_text(encoding="utf-8")
+version, notes = sys.argv[1:]
+text = pathlib.Path(notes).read_text(encoding="utf-8")
 m = re.search(r"^##\s+" + re.escape(version) + r"\s[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
 if not m:
-    sys.exit(f"RELEASE_NOTES.md has no section for {version}.")
+    sys.exit(f"{notes} has no section for {version}.")
 out, buf = [], []
 def flush():
     if buf:
@@ -48,8 +49,11 @@ print(re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip())
 PY
 
 if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-    prev=$(git log "$TAG^" -1 --format=%h --abbrev=12 -E \
-           --grep='^chore\(release\): [0-9]+\.[0-9]+\.[0-9]+$' || true)
+    release='^chore\(release\): [0-9]+\.[0-9]+\.[0-9]+'
+    prev=""
+    [ -z "$EDITION" ] ||
+        prev=$(git log "$TAG^" -1 --format=%h --abbrev=12 -E --grep="$release-$EDITION\.[0-9]+$")
+    [ -n "$prev" ] || prev=$(git log "$TAG^" -1 --format=%h --abbrev=12 -E --grep="$release$" || true)
     repo=$(git remote get-url origin 2>/dev/null | sed -E 's#^(git@[^:]+:|https://github\.com/)##; s#\.git$##' || true)
     if [ -n "$prev" ] && [ -n "$repo" ]; then
         echo

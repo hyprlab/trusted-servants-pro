@@ -4,6 +4,16 @@ from pathlib import Path
 
 __version__ = "6.1.3"
 
+# An edition is a branch that ships TS Pro with a module main doesn't have.
+# This file holds its version, X.Y.Z-name.N, where X.Y.Z is the TS Pro release
+# it is built on (docs/RELEASING.md).
+EDITION_DIR = Path(__file__).with_name("edition")
+_edition = EDITION_DIR / "VERSION"
+if _edition.is_file():
+    __version__ = _edition.read_text(encoding="utf-8").strip()
+
+EDITION = __version__.partition("-")[2].partition(".")[0]
+
 
 def _compute_build_id() -> str:
     """Content hash of the app/ source tree, computed once at import time.

@@ -9,15 +9,19 @@ The parser caches by mtime so dev edits show up without a restart.
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
 
 import markdown as md_lib
 
+from .version import EDITION_DIR
+
 # Files live at the repo root, one level above the ``app/`` package.
 _ROOT = Path(__file__).resolve().parent.parent
 _RELEASE_NOTES_PATH = _ROOT / "RELEASE_NOTES.md"
+# An edition's own notes, listed among TS Pro's. Main has no such file.
+_EDITION_NOTES_PATH = EDITION_DIR / "RELEASE_NOTES.md"
 
 _MD_EXT = ["extra", "nl2br", "sane_lists"]
 
@@ -49,8 +53,8 @@ def _date_label(raw: str) -> str:
     return raw
 
 
-# (mtime_ns, parsed entries) — recomputed when the file changes on disk.
-_release_cache: tuple[int, list[_Entry]] | None = None
+# (mtimes, parsed entries) — recomputed when a file changes on disk.
+_release_cache: tuple[list[int], list[_Entry]] | None = None
 
 
 def _split_sections(text: str) -> list[str]:
@@ -87,7 +91,8 @@ _DASH = r"[—–\-]"
 # ranges ("1.8.6 – 1.8.8", "1.3.0 – 1.3.6") — without this an en-dash
 # inside the version range would terminate the match prematurely and
 # the second half of the range would be parsed as the date.
-_VERSION = r"\d+(?:\.\d+)*(?:\s*[–\-]\s*\d+(?:\.\d+)*)?"
+# An edition's version ends in its name and a number ("6.2.0-name.1").
+_VERSION = r"\d+(?:\.\d+)*(?:-[a-z]+\.\d+|\s*[–\-]\s*\d+(?:\.\d+)*)?"
 _RN_HEADER = re.compile(rf"^##\s+(?P<version>{_VERSION})\s+{_DASH}+\s+(?P<rest>.+)$")
 
 _LATEST_FLAG = re.compile(r"\s*\(latest\)\s*", re.IGNORECASE)
@@ -132,15 +137,28 @@ def _parse_release_notes(text: str) -> list[_Entry]:
     return out
 
 
+def _core(entry: _Entry) -> tuple[int, ...]:
+    return tuple(int(n) for n in re.findall(r"\d+", entry.version)[:3])
+
+
+def _with_edition(own: list[_Entry], entries: list[_Entry]) -> list[_Entry]:
+    """An edition's entries, each above the TS Pro release it is built on."""
+    out = []
+    for entry in entries:
+        while own and _core(own[0]) >= _core(entry):
+            out.append(own.pop(0))
+        out.append(entry)
+    return [replace(e, is_latest=not i) for i, e in enumerate(out + own)]
+
+
 def load_release_notes() -> list[_Entry]:
     """Parsed entries from ``RELEASE_NOTES.md``, newest first."""
     global _release_cache
-    try:
-        mtime = _RELEASE_NOTES_PATH.stat().st_mtime_ns
-    except FileNotFoundError:
-        return []
-    if _release_cache and _release_cache[0] == mtime:
+    paths = [p for p in (_RELEASE_NOTES_PATH, _EDITION_NOTES_PATH) if p.is_file()]
+    mtimes = [p.stat().st_mtime_ns for p in paths]
+    if _release_cache and _release_cache[0] == mtimes:
         return _release_cache[1]
-    entries = _parse_release_notes(_RELEASE_NOTES_PATH.read_text(encoding="utf-8"))
-    _release_cache = (mtime, entries)
+    found = [_parse_release_notes(p.read_text(encoding="utf-8")) for p in paths]
+    entries = _with_edition(found[1], found[0]) if len(found) == 2 else sum(found, [])
+    _release_cache = (mtimes, entries)
     return entries
