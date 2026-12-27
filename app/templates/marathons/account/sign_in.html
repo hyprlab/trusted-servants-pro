@@ -1,7 +1,7 @@
 {% extends "marathons/account/door.html" %}
 {% block page_title %}Sign in{% endblock %}
 {% block words %}<h1>Sign in</h1><p class="mx-lead">{{ "Then you can claim your group's marathon." if claiming else "To post and update your group's marathons." }}</p>
-{% if mx.signup_open %}<p class="ac-door-more">No account yet? <a href="{{ url_for('marathons.claim_marathon', slug=claiming) if claiming else mx_join_url }}">Create one for your group</a></p>{% endif %}{% endblock %}
+{% if mx.signup_open %}<p class="ac-door-more">{% if claiming %}No account yet, or still waiting for approval? <a href="{{ url_for('marathons.claim_marathon', slug=claiming) }}">Use the claim form</a>{% else %}No account yet? <a href="{{ mx_join_url }}">Create one for your group</a>{% endif %}</p>{% endif %}{% endblock %}
 {% block door %}<form method="post">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {% if error %}<p class="mx-note ac-bad" role="alert">{{ error }}</p>{% endif %}

@@ -3,7 +3,7 @@
 the people of such a group sign up with its marathon (joining.py) or ask for
 it from the account they have (claim_views.py). An admin answers, and what is
 handed over is theirs to change from then on. The answer is also the one for
-an account that was made with the claim."""
+an account that still waits for approval."""
 
 from datetime import timedelta
 
@@ -99,7 +99,8 @@ def moved(marathon):
 
 
 def _turn_down(claim, answer):
-    """Say no, also to an account that was only asked for with this claim."""
+    """Say no, also to an account that waits for approval, once none of its
+    claims is left to answer."""
     _close(claim, "declined", answer)
     account = claim.account
     if account.status == "pending" and not any(c.status == "pending" for c in account.claims):

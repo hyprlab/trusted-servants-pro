@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+Fixes:
+
+- people whose account waits for approval not being told how to claim a marathon
+
 ## 6.1.2 — 2026-12-27 (latest)
 
 Changes:

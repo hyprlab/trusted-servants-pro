@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Where a group asks for a marathon the admins posted for it (claims.py).
 Without an account that is a sign-up form with the marathon on it; joining.py
-takes the form and makes the claim with the account."""
+takes the form and makes the claim with the account. One that still waits for
+approval can claim too, and gets both answers at once."""
 
 from flask import abort, flash, redirect, request, url_for
 
@@ -31,7 +32,8 @@ def _from_account(account, marathon):
         flash(f"You have {claims.MOST} claims waiting. We'll answer those first.", "danger")
     else:
         mail.claimed(SiteSetting.query.first(), claim)
-        flash(f"We'll look at your claim for {marathon.title} and get back to you.", "success")
+        if account.is_approved:  # the page of one that waits says so itself
+            flash(f"We'll look at your claim for {marathon.title} and get back to you.", "success")
     return redirect(url_for("marathons.account_home"))
 
 
@@ -46,7 +48,7 @@ def claim_marathon(slug):
         return redirect(url_for("marathons.marathon_page", slug=slug))
     if account is None:
         return _by_signing_up(marathon)
-    if not account.is_approved:
+    if account.status not in ("pending", "approved"):
         return redirect(url_for("marathons.account_home"))
     return _from_account(account, marathon)
 

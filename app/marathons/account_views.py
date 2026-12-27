@@ -155,7 +155,8 @@ def _in_words(marathons):
 def account_home():
     account = accounts.current()
     if not account.is_approved:
-        return page("waiting", account=account)
+        waiting = [claim.marathon.title for claim in claims.shown_to(account) if claim.status == "pending"]
+        return page("waiting", account=account, claimed=waiting)
     mine = account.marathons
     steps = {m.id: drafting.parts(m) for m in mine if m.status == "draft"}
     asked = claims.shown_to(account)
