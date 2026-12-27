@@ -6,6 +6,12 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Fixed
+
+- `login.html` leaves out Request Access and its form until `SiteSetting.setup_complete` is set.
+- The sign-in page drops `#request-access` from its address once it has read it: the script compared addresses with it and took a refused sign-in for a successful one.
+- The TS Pro icon in the sign-in animation keeps its colors, at half the size (`.login-warp-logo--app`). A logo of the install's own is still white.
+
 ## [6.0.0] — 2026-12-26
 
 ### Added

@@ -1,10 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Sign in · Trusted Servants Pro{% endblock %}
 {% block auth_content %}
+{# Before an admin has finished the setup steps nobody can ask for access. #}
+{% set takes_requests = site and site.setup_complete %}
 <div class="login-split" data-transition="{{ '1' if (site.login_transition_enabled if site else True) else '0' }}">
   {% from "_login_hero.html" import login_hero with context %}
   {% call login_hero() %}
-    <button type="button" class="login-request-btn" data-open-modal="request-access-modal">Request Access</button>
+    {% if takes_requests %}<button type="button" class="login-request-btn" data-open-modal="request-access-modal">Request Access</button>{% endif %}
   {% endcall %}
 
   <section class="login-form-pane">
@@ -52,13 +54,14 @@
       {% if site and site.footer_logo_filename %}
       <img class="login-warp-logo" src="{{ url_for('public.site_footer_logo') }}" alt="">
       {% else %}
-      <img class="login-warp-logo" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
+      <img class="login-warp-logo login-warp-logo--app" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
       {% endif %}
     </div>
     <div class="login-warp-white"></div>
   </div>
 </div>
 
+{% if takes_requests %}
 <div class="modal" id="request-access-modal" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel request-access-panel" role="dialog" aria-modal="true">
@@ -112,10 +115,13 @@
     </form>
   </div>
 </div>
+{% endif %}
 <script>
 // Arriving from the public site's Request access link without its popup
 // (sign-in page #request-access): open the form straight away.
 if (location.hash === '#request-access') {
+  // Left there, signing in below would take a wrong password for a right one.
+  history.replaceState(null, '', location.pathname + location.search);
   window.addEventListener('load', function () {
     var b = document.querySelector('.login-request-btn');
     if (b) b.click();
