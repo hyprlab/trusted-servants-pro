@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.0.1] — 2026-12-26
+
 ### Fixed
 
 - `login.html` leaves out Request Access and its form until `SiteSetting.setup_complete` is set.

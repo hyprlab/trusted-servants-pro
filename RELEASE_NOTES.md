@@ -9,13 +9,15 @@ widget.
 
 ## Unreleased
 
+## 6.0.1 — 2026-12-26 (latest)
+
 Fixes:
 
 - the Request Access button showing on the sign-in page of a new install before setup is finished
 - no message after a wrong password on the sign-in page when it was opened from a Request access link
 - the TS Pro logo in the sign-in animation being all white and too large
 
-## 6.0.0 — 2026-12-26 (latest)
+## 6.0.0 — 2026-12-26
 
 New features:
 
