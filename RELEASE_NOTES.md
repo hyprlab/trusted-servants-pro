@@ -9,12 +9,14 @@ widget.
 
 ## Unreleased
 
+## 6.0.2 — 2026-12-26 (latest)
+
 Fixes:
 
 - the Fellowships page of a Marathon website being visible to everyone while the website was turned off
 - visits to pages at an address that both kinds of website use not being counted
 
-## 6.0.1 — 2026-12-26 (latest)
+## 6.0.1 — 2026-12-26
 
 Fixes:
 
