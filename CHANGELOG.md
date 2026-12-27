@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.1.1] — 2026-12-26
+
 ### Fixed
 
 - `/account/claim/<slug>` shows the sign-up form, with the marathon on it and the group's known details filled in, to someone without an account. The claim is kept with the form until the emailed code is typed. The account waits for the answer to its claim in every sign-up mode: handing over approves it and sends the password link, declining turns it down. Such accounts are left out of the count of accounts to approve.

@@ -9,11 +9,13 @@ widget.
 
 ## Unreleased
 
+## 6.1.1 — 2026-12-26 (latest)
+
 Fixes:
 
 - the Claim it link on a marathon asking people to sign in instead of signing them up
 
-## 6.1.0 — 2026-12-26 (latest)
+## 6.1.0 — 2026-12-26
 
 New features:
 
