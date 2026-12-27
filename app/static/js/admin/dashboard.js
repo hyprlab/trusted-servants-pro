@@ -366,7 +366,7 @@
       } catch (_) {}
     }
 
-    setInterval(tick, 5000);
+    const h = setInterval(tick, 5000);
     tick();
   });
 
@@ -396,7 +396,7 @@
       } catch (_) {}
     }
 
-    setInterval(tick, 30000);
+    const h = setInterval(tick, 30000);
   });
 })();
 

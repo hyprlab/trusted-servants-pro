@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+Fixes:
+
+- the dashboard's gauges still loading after you leave the page
+
 ## 6.1.3 — 2026-12-27 (latest)
 
 Fixes:
