@@ -9,11 +9,13 @@ widget.
 
 ## Unreleased
 
+## 6.3.0 — 2026-12-27 (latest)
+
 Changes:
 
 - Sign out asks first
 
-## 6.2.0 — 2026-12-27 (latest)
+## 6.2.0 — 2026-12-27
 
 Changes:
 

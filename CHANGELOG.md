@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.3.0] — 2026-12-27
+
 ### Changed
 
 - Sign out in the sidebar asks first, in a small box above the account card, as it sits next to the Settings button.
