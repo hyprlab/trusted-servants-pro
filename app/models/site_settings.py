@@ -275,7 +275,9 @@ class SiteSetting(db.Model):
     )  # 10..300 percent
     login_particle_size = db.Column(db.Integer, nullable=False, default=185)  # 25..400 percent
     login_transition_enabled = db.Column(db.Boolean, nullable=False, default=True)
-    login_transition = db.Column(db.String(16), nullable=False, default="spectrum")  # login_bg.TRANSITIONS
+    login_transition = db.Column(
+        db.String(16), nullable=False, default=_LOGIN_NEW["login_transition"]
+    )  # login_bg.TRANSITIONS
     # Login background type: wave | gradient | solid | dynbg. NULL on an
     # install that never saved the reworked panel; app/login_bg.py then
     # reads it from login_bg_colors / login_bg_color as before.
