@@ -5,6 +5,19 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+New features:
+
+- update to TS Pro 6.6.0, with the login transitions Strata, Lattice and Basalt in place of Prism
+
+Changes:
+
+- Stream is the login transition on new installs
+- After a login transition, the sidebar and the overview's cards slide into place one by one
+
+Fixes:
+
+- Settings stays on the same section after a page reload
+
 ## 6.5.0-marathon.1 — 2026-12-28 (latest)
 
 New features:
