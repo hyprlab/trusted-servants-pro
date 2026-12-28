@@ -56,10 +56,10 @@ vec4 sheet(vec3 at, vec3 ray, float t, float level) {
 
 void main() {
   vec2 c = (uv - 0.5) * vec2(F.aspect, 1.0) * 2.0;
-  float z0 = F.travel * 24.0;
+  float z0 = F.travel * 9.0;
   vec2 sway = vec2(sin(z0 * 0.21), cos(z0 * 0.17)) * 0.2;
-  mat2 roll = turn(F.travel * 1.3 + sin(F.time * 0.6) * 0.08);
-  vec3 ray = normalize(vec3(roll * (c + sway * 0.18), 1.3 - F.speed * 0.5));
+  mat2 roll = turn(F.travel * 0.49 + sin(F.time * 0.6) * 0.08);
+  vec3 ray = normalize(vec3(roll * (c + sway * 0.18), 1.3 - F.speed * 0.19));
   vec3 start = vec3(sway, z0);
 
   float t = 0.1, before = field(start + ray * t), clear = 1.0;

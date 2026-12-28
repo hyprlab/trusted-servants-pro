@@ -5,12 +5,12 @@
 const T = window.TSPTransitions = window.TSPTransitions || {};
 T.scenes = T.scenes || {};
 
-const RINGS = 46, BLADES = 14;
+const RINGS = 30, BLADES = 14;
 
 const BLADE = `
 const float BLADES = ${BLADES}.0;
 const float GAP = 1.0;       // between rings
-const float LENGTH = 27.0;   // of the flight
+const float LENGTH = 10.1;   // of the flight
 const vec3 SIZE = vec3(0.98, 0.40, 0.045);
 
 out vec3 at, face, across;   // place, the way it faces, the blade's width
@@ -59,7 +59,7 @@ void main() {
   face = m;
   across = w;
   id = vec2(ring, k);
-  vec2 seen = turn(F.travel * 1.1) * at.xy * (1.22 - F.speed * 0.42);
+  vec2 seen = turn(F.travel * 0.41) * at.xy * (1.22 - F.speed * 0.16);
   gl_Position = vec4(seen.x / F.aspect, seen.y, (at.z - 0.05) * 0.999, at.z);
 }
 `;

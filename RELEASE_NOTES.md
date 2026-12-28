@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+Changes:
+
+- Slower motion in Prism, Veil and Stream
+
 ## 6.5.0 — 2026-12-28 (latest)
 
 New features:

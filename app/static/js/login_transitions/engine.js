@@ -14,6 +14,7 @@
 const T = window.TSPTransitions = window.TSPTransitions || {};
 T.scenes = T.scenes || {};
 T.DURATION = 2800;  // ms
+T.CLOCK = 1.05;  // seconds of a scene's own motion in that: slowed down
 
 const MAX_PIXELS = 1920 * 1080;
 // Drawn by the processor, which is far too slow. The option against it is not
@@ -34,7 +35,7 @@ layout(std140) uniform Frame {
   vec2 size;      // of the picture, in pixels
   float aspect;
   float p;        // moment, 0 to 1
-  float time;     // seconds
+  float time;     // of the scene's own motion, 0 to T.CLOCK
   float travel;   // distance flown, 0 to 1
   float speed;    // of the flight, 0 to 1
   float open;     // radius of the way out, in half heights
@@ -49,7 +50,7 @@ const FRAME_FLOATS = 16;
 
 // ── The flight ─────────────────────────────────────────────────────
 // Slow at first, then ever faster. The way out opens during the last
-// third and has passed the corners of the screen by the end.
+// half and has passed the corners of the screen by the end.
 const A = 0.2, B = 0.8, N = 2.9;
 const smooth = (a, b, x) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -59,7 +60,7 @@ function flight(p) {
   return {
     travel: A * p + B * Math.pow(p, N),
     speed: (A + B * N * Math.pow(p, N - 1)) / (A + B * N),
-    open: 2.5 * Math.pow(smooth(0.64, 1.02, p), 2.6),
+    open: 2.5 * Math.pow(smooth(0.46, 1.02, p), 2.6),
     appear: smooth(0, 0.16, p),
   };
 }
@@ -241,7 +242,7 @@ class Player {
     gl.bindBuffer(gl.UNIFORM_BUFFER, this.frame);
     gl.bufferSubData(gl.UNIFORM_BUFFER, 0, new Float32Array([
       W, H, W / H, p,
-      p * T.DURATION / 1000, f.travel, f.speed, f.open,
+      p * T.CLOCK, f.travel, f.speed, f.open,
       ...this.ground, this.seed,
       f.appear, this.light, 0, 0,
     ]));
