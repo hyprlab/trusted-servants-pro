@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+Fixes:
+
+- first card came in late after a login transition on pages with dialogs
+
 ## 6.6.0 — 2026-12-28 (latest)
 
 New features:

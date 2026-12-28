@@ -6,6 +6,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Fixed
+
+- A closed dialog in the page no longer takes a turn when the page comes in part by part after a login transition (`js/admin/entrance.js`), which held up the first card.
+
 ## [6.6.0] — 2026-12-28
 
 ### Added
