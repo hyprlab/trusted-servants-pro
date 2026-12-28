@@ -6,6 +6,8 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+## [6.5.0-marathon.1] — 2026-12-28
+
 ### Added
 
 - A Claims screen in the sidebar: the claims to answer, with the badge that was on Marathons, and those handed over or declined, with the group the marathon was listed for and the one that has it now. The Overview still lists the ones to answer; the Marathons screen no longer does.

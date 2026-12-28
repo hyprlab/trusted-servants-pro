@@ -5,6 +5,8 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+## 6.5.0-marathon.1 — 2026-12-28 (latest)
+
 New features:
 
 - Claims screen with the claims to answer and those already answered
@@ -13,7 +15,7 @@ New features:
 - Change group on every marathon, to move it to another account
 - update to TS Pro 6.5.0, with three 3D login transitions and a live picker for them
 
-## 6.4.0-marathon.1 — 2026-12-27 (latest)
+## 6.4.0-marathon.1 — 2026-12-27
 
 New features:
 
