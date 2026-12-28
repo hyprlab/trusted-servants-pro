@@ -12,6 +12,7 @@ widget.
 Changes:
 
 - Slower motion in Prism, Veil and Stream
+- The preview in Settings > Login Screen scrolls with the settings
 
 ## 6.5.0 — 2026-12-28 (latest)
 

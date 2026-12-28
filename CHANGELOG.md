@@ -9,6 +9,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 ### Changed
 
 - The login transitions Prism, Veil and Stream move at about 40% of their earlier speed. They still take 2.8 seconds: the flight covers less distance, waves and pulses run slower, and the way out opens earlier and more slowly.
+- The preview in Settings > Login Screen (`.la-preview`) scrolls with the settings; it was sticky.
 
 ## [6.5.0] — 2026-12-28
 
