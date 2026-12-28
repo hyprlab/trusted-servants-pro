@@ -11,6 +11,7 @@ New features:
 - list of the marathons nobody has claimed yet
 - switch to accept claims automatically, off by default
 - Change group on every marathon, to move it to another account
+- update to TS Pro 6.5.0, with three 3D login transitions and a live picker for them
 
 ## 6.4.0-marathon.1 — 2026-12-27 (latest)
 

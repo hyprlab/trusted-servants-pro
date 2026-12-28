@@ -16,6 +16,7 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 ### Changed
 
 - The lists of groups in the marathon editor show the email address of each account, or "no account".
+- Updated to TS Pro 6.5.0.
 
 ## [6.4.0-marathon.1] — 2026-12-27
 
