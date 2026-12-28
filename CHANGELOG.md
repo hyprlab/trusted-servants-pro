@@ -6,6 +6,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Changed
+
+- The box that asks before signing out fades and slides in and out like the save bar. With reduced motion set, it does neither.
+
 ## [6.3.0] — 2026-12-27
 
 ### Changed

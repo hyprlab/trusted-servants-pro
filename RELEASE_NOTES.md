@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+Changes:
+
+- the Sign out question fades and slides in and out
+
 ## 6.3.0 — 2026-12-27 (latest)
 
 Changes:
