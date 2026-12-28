@@ -13,8 +13,9 @@
    first). Rename and Delete show for editors and grey out when this
    file isn't theirs to change; viewers see Copy and Download only.
    `back` is the list a delete returns to; `download=False` leaves
-   Download out where it's a button of its own. #}
-{% macro media_actions(m, pub, compact=False, back=None, download=True) %}
+   Download out where it's a button of its own. `uses` is where the website
+   shows the file: Delete then says so, and what happens there. #}
+{% macro media_actions(m, pub, compact=False, back=None, download=True, uses=()) %}
   {% call row_menu('Actions for ' ~ m.original_filename, compact=compact) %}
     <button type="button" class="row-menu-item btn-copy" data-copy-url="{{ pub }}">
       {{ icon('link') }}<span>Copy link</span></button>
@@ -34,8 +35,15 @@
       <div class="row-menu-sep" role="separator"></div>
       {% if current_user.is_admin() %}
       <form method="post" action="{{ url_for('main.media_delete', mid=m.id) }}"
+            {% if uses %}
+            data-confirm-title="This picture is in use"
+            data-confirm="“{{ m.original_filename }}” is the {% for what, whose, _url in uses %}{{ what|lower }} of {{ whose }}{{ '' if loop.last else (' and the ' if loop.revindex == 2 else ', the ') }}{% endfor %}. Deleting it takes it off there and off the public website. You can restore it for 30 days under Watchtower, Deletes."
+            data-confirm-label="Delete anyway"
+            {% else %}
             data-confirm-title="Delete this file?"
-            data-confirm="“{{ m.original_filename }}” will be deleted from the file browser. Pages and meetings that link to it will lose it.">
+            data-confirm="“{{ m.original_filename }}” will be deleted from the File Browser. Pages that show it will lose it. You can restore it for 30 days under Watchtower, Deletes."
+            {% endif %}>
+        {% if uses %}<input type="hidden" name="in_use" value="1">{% endif %}
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         {% if back %}<input type="hidden" name="back" value="{{ back }}">{% endif %}
         <button class="row-menu-item row-menu-item-danger">{{ icon('trash') }}<span>Delete</span></button>

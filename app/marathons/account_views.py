@@ -11,6 +11,7 @@ from . import (
     artwork,
     claims,
     drafting,
+    files,
     links,
     mail,
     places,
@@ -196,6 +197,7 @@ def account_profile():
         if not problems:
             for name, value in changed.items():
                 setattr(account, name, value)
+            files.add_missing()
             db.session.commit()
             artwork.discard(old_logo)
             flash("Your group's profile is saved.", "success")

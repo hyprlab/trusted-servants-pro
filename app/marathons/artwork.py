@@ -14,9 +14,8 @@ from uuid import uuid4
 from flask import current_app
 
 from ..models import SiteSetting
-from ..models.marathons import Marathon, MarathonAccount
 from ..thumbnails import cleanup_for, ensure_jpeg, ensure_thumb
-from . import settings
+from . import files, settings
 
 MAX_MB = 10
 MAX_BYTES = MAX_MB * 1024 * 1024
@@ -139,19 +138,16 @@ def is_ours(stored):
 
 def discard(stored):
     """Delete a picture nothing uses any more. A copied marathon shares its
-    artwork with the original, so it stays while either has it."""
+    artwork with the original, so it stays while either has it, and so does one
+    a page shows, picked in the File Browser."""
     if not is_ours(stored):
         return
     s = settings.get(SiteSetting.query.first())
-    used = (
-        Marathon.query.filter_by(artwork_filename=stored).first()
-        or MarathonAccount.query.filter_by(logo_filename=stored).first()
-        or stored in [s[name] for name in settings.PICTURES]
-    )
-    if used:
+    if files.shown_by(stored) or stored in [s[name] for name in settings.PICTURES] or files.is_kept(stored):
         return
     for name in filter(None, (stored, jpeg_name(stored))):
         cleanup_for(name)
         path = os.path.join(current_app.config["UPLOAD_FOLDER"], name)
         if os.path.isfile(path):
             os.remove(path)
+    files.forget(stored)

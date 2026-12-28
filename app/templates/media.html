@@ -25,13 +25,19 @@
   {% set _ic = {'pdf':'file-text','doc':'file-text','xls':'file-text','ppt':'file-text','vid':'video','aud':'music','file':'file'}.get(t, 'file') %}
   {% if t == 'img' %}
     <img class="media-thumb-img" loading="lazy" alt=""
-         src="{{ url_for('public.public_file', filename=m.original_filename) }}"
+         src="{{ thumb_url(m, 400 if view == 'grid' else 120) }}"
          onerror="this.parentNode.classList.add('is-broken')">
   {% endif %}
   <span class="media-thumb-fallback ftype-{{ t }}" aria-hidden="true">
     {{ icon('image' if t == 'img' else _ic) }}
     <span class="media-thumb-ext">{{ (m.original_filename.rsplit('.', 1)[-1] if m.original_filename and '.' in m.original_filename else t)|upper }}</span>
   </span>
+{% endmacro %}
+{# The marathons or groups that show it. #}
+{% macro _used(m) %}
+  {% for what, whose, url in uses.get(m.stored_filename, ()) %}
+  <div class="fb-sub">{{ what }}<span aria-hidden="true"> · </span>{{ whose }}</div>
+  {% endfor %}
 {% endmacro %}
 {% macro _when(m) -%}{{ m.created_at|fmt_site_local('%b %-d, %Y') if m.created_at else '' }}{%- endmacro %}
 {# Sorting: click a column (or, in the grid, a Sort by button) to sort by
@@ -151,8 +157,9 @@
         <div class="fb-card-text">
           <a class="media-name fb-name" href="{{ _file_url(m) }}" data-swap title="{{ m.original_filename }}">{{ m.original_filename }}</a>
           <div class="fb-sub">{{ media_size(m.size_bytes) }}<span aria-hidden="true"> · </span>{{ _when(m) }}</div>
+          {{ _used(m) }}
         </div>
-        {% if not picker %}{{ media_actions(m, _pub, compact=True) }}{% endif %}
+        {% if not picker %}{{ media_actions(m, _pub, compact=True, uses=uses.get(m.stored_filename, ())) }}{% endif %}
       </div>
       {% if picker %}<div class="fb-card-pick">{{ _picker_actions(m, _pub) }}</div>{% endif %}
     </article>
@@ -176,6 +183,7 @@
         </td>
         <td class="media-name-cell">
           <a class="media-name fb-name" href="{{ _file_url(m) }}" data-swap title="{{ m.original_filename }}">{{ m.original_filename }}</a>
+          {{ _used(m) }}
           {# On a phone the columns fold into this line. #}
           <div class="fb-sub fb-sub--narrow">{{ t|upper }} · {{ media_size(m.size_bytes) }} · {{ _when(m) }}</div>
         </td>
@@ -184,7 +192,7 @@
         <td class="fb-col muted">{{ _when(m) }}</td>
         <td class="fb-col fb-col-wide muted">{{ m.uploader.username if m.uploader else '—' }}</td>
         <td class="row-actions">
-          {% if picker %}{{ _picker_actions(m, _pub) }}{% else %}{{ media_actions(m, _pub, compact=True) }}{% endif %}
+          {% if picker %}{{ _picker_actions(m, _pub) }}{% else %}{{ media_actions(m, _pub, compact=True, uses=uses.get(m.stored_filename, ())) }}{% endif %}
         </td>
       </tr>
       {% endfor %}

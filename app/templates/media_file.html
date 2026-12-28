@@ -32,7 +32,7 @@
   {{ _pager() }}
   <a class="btn" href="{{ _pub }}" target="_blank" rel="noopener" title="Open in a new tab">{{ icon('external-link') }}<span class="hide-sm">Open</span></a>
   <a class="btn" href="{{ _dl }}" title="Download">{{ icon('download') }}<span class="hide-sm">Download</span></a>
-  {{ media_actions(m, _pub, compact=True, back=back_url, download=False) }}
+  {{ media_actions(m, _pub, compact=True, back=back_url, download=False, uses=uses.get(m.stored_filename, ())) }}
 {% endblock %}
 {% block content %}
 <div class="fb-file-view" data-fb-file data-media-id="{{ m.id }}" data-stored="{{ m.stored_filename }}"
@@ -113,7 +113,7 @@
             {% endfor %}
           </dl>
           {% else %}
-          <p class="muted small">Not found in any meeting, library, post, story or page.</p>
+          <p class="muted small">No marathon, group or page shows it.</p>
           {% endif %}
         </div>
 

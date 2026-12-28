@@ -5,10 +5,23 @@ is open at (desk.py): a fellowship's account here, TS Pro admin in
 app/routes/marathon_editor.py."""
 
 from flask import abort, flash, jsonify, redirect, request, url_for
+from flask_login import current_user
 
 from ..models import SiteSetting, db
 from ..models.marathons import Marathon
-from . import accounts, artwork, drafting, importing, links, places, platforms, queries, schedule_edit, times
+from . import (
+    accounts,
+    artwork,
+    drafting,
+    files,
+    importing,
+    links,
+    places,
+    platforms,
+    queries,
+    schedule_edit,
+    times,
+)
 from .accounts import approved
 from .blueprint import bp
 from .context import account_page as page
@@ -228,7 +241,7 @@ def _offer(marathon, online):
 # ———— Artwork ————
 
 
-def _change_picture(holder, field, store):
+def _change_picture(desk, holder, field, store):
     """Store or remove the picture a form sent, in ``holder.field``."""
     upload, old = request.files.get("picture"), getattr(holder, field)
     if request.form.get("remove") == "1":
@@ -242,20 +255,21 @@ def _change_picture(holder, field, store):
     else:
         flash("Choose a picture first.", "danger")
         return
+    files.add_missing(uploaded_by=current_user.id if desk.is_admin else None)
     db.session.commit()
     artwork.discard(old)
 
 
 def upload_artwork(desk, marathon_id):
     marathon = desk.find(marathon_id)
-    _change_picture(marathon, "artwork_filename", artwork.store)
+    _change_picture(desk, marathon, "artwork_filename", artwork.store)
     return _to_tab(desk, marathon, "artwork")
 
 
 def upload_logo(desk, marathon_id):
     """The group's logo, the same one as in its profile."""
     marathon = desk.find(marathon_id)
-    _change_picture(marathon.account, "logo_filename", artwork.store_logo)
+    _change_picture(desk, marathon.account, "logo_filename", artwork.store_logo)
     return _to_tab(desk, marathon, "artwork")
 
 

@@ -26,7 +26,8 @@ _SWITCHES = (
 def settle(site):
     """At each start, and after a restore: the Marathon website is on and every
     other module off, whatever install the database came from. Their data
-    stays. The caller commits."""
+    stays. Artwork uploaded before the File Browser listed it is added there.
+    The caller commits."""
     from ..marathons.website import KIND
     from ..site_kind import turn_on
 
@@ -35,3 +36,4 @@ def settle(site):
     for name in _SWITCHES:
         if getattr(site, name):
             setattr(site, name, False)
+    site.website.list_files()

@@ -12,7 +12,7 @@ from flask import abort, current_app, g, request
 from flask_login import current_user
 from werkzeug.utils import secure_filename
 
-from .. import imgcache
+from .. import imgcache, websites
 from ..models import (
     BlogPost,
     LibraryItem,
@@ -479,6 +479,11 @@ def _picked_image_filename(field):
     return m.stored_filename if ext in imgcache.IMAGE_EXTENSIONS else None
 
 
+def _file_uses(names):
+    """Where the website that is on shows these files (Website.file_uses)."""
+    return websites.of(SiteSetting.query.first()).file_uses(names)
+
+
 def _in_branding(stored):
     """Whether one of the site's logos, icons or preview images uses it."""
     s = SiteSetting.query.first()
@@ -543,7 +548,7 @@ def _cleanup_retired_asset(stored):
     deleted file would not come back."""
     if not stored or g.get("staged_preview"):
         return
-    if _in_branding(stored) or _in_column(stored) or _in_body(stored):
+    if _in_branding(stored) or _in_column(stored) or _in_body(stored) or _file_uses([stored]):
         return
     # Drop any cached thumbnails generated from this source so they
     # don't linger as orphans in the uploads dir.

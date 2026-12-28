@@ -20,6 +20,7 @@ from datetime import datetime, timedelta
 
 from flask import current_app
 
+from . import thumbnails, websites
 from .models import DeletedFile, Library, LibraryCategory, LibraryItem, MediaItem, Meeting, MeetingFile, db
 
 RETENTION_DAYS = 30
@@ -27,6 +28,12 @@ RETENTION_DAYS = 30
 
 def _now():
     return datetime.utcnow()
+
+
+def _website():
+    from .models import SiteSetting
+
+    return websites.of(SiteSetting.query.first())
 
 
 def _expiry():
@@ -121,9 +128,10 @@ def soft_delete_meeting_file(mf, deleted_by_id):
 def soft_delete_media(media, deleted_by_id):
     """Soft-delete a File-Browser-only MediaItem. The route gating this
     already blocks deletion when other rows reference the same
-    ``stored_filename``, so we don't have to chase relationships
-    here — capture the row's metadata + drop the live record."""
+    ``stored_filename``, except where the website shows the file: it is
+    taken off there, and the snapshot has what puts it back."""
     snapshot = {
+        "shown_on": _website().take_off_file(media.stored_filename),
         "stored_filename": media.stored_filename,
         "original_filename": media.original_filename,
         "content_hash": media.content_hash,
@@ -237,6 +245,7 @@ def restore(deleted_id):
             uploaded_by=snap.get("uploaded_by"),
         )
         db.session.add(m)
+        _website().put_back_file(m.stored_filename, snap.get("shown_on") or [])
         db.session.delete(row)
         db.session.commit()
         return True, "Restored to file browser"
@@ -263,6 +272,7 @@ def _live_references(stored):
         + Meeting.query.filter_by(logo_filename=stored).count()
         + Post.query.filter_by(featured_image_filename=stored).count()
         + MediaItem.query.filter_by(stored_filename=stored).count()
+        + len(_website().file_uses([stored]))
     )
     s = SiteSetting.query.first()
     if s and stored in (
@@ -297,12 +307,14 @@ def _delete_disk_file(stored):
     folder = current_app.config.get("UPLOAD_FOLDER")
     if not folder:
         return
-    path = os.path.join(folder, stored)
-    try:
-        if os.path.exists(path):
-            os.remove(path)
-    except OSError:
-        pass
+    for name in (stored, *_website().file_versions(stored)):
+        thumbnails.cleanup_for(name)
+        path = os.path.join(folder, name)
+        try:
+            if os.path.exists(path):
+                os.remove(path)
+        except OSError:
+            pass
 
 
 def purge(deleted_id):

@@ -21,11 +21,12 @@ from flask_login import current_user, login_required
 from werkzeug.utils import secure_filename
 
 from ..models import BlogPost, LibraryItem, MediaItem, Meeting, MeetingFile, Page, Post, Story, User, db
-from .core import admin_required, bp, editor_required
+from .core import _get_site_setting, admin_required, bp, editor_required
 from .uploads import (
     ADMIN_ONLY_UPLOAD_EXTENSIONS,
     BLOCKED_UPLOAD_EXTENSIONS,
     MEDIA_KINDS,
+    _file_uses,
     _interface_stored_filenames,
     _media_json,
     _media_type,
@@ -151,6 +152,12 @@ def _media_visible_query():
     return query
 
 
+def _thumb_url(m, size):
+    """A file's picture in the list: a small version where there is one."""
+    small = _get_site_setting().website.file_thumb(m.stored_filename, size)
+    return small or url_for("public.public_file", filename=m.original_filename)
+
+
 def _media_view_args():
     """The list settings a File Browser link carries: the view, sort,
     search, filters and picker mode."""
@@ -215,6 +222,8 @@ def media_list():
             sort=b["sort"],
             direction=b["direction"],
             media_type=_media_type,
+            thumb_url=_thumb_url,
+            uses=_file_uses([m.stored_filename for m in items]),
             pagination=pagination,
             kind=b["kind"],
             kind_counts=b["kind_counts"],
@@ -278,7 +287,7 @@ def _media_usages(m):
     it. Each is (kind, title, url or None); a link is given only where
     the signed-in user can open it."""
     stored, can_edit = m.stored_filename, current_user.can_edit()
-    out = []
+    out = list(_file_uses([stored]).get(stored, ()))
     for f in MeetingFile.query.filter_by(stored_filename=stored).all():
         if f.meeting:
             out.append(
@@ -386,6 +395,7 @@ def media_file(mid):
         on_disk=on_disk,
         facts=facts,
         usages=_media_usages(m),
+        uses=_file_uses([m.stored_filename]),
     )
 
 
@@ -471,6 +481,9 @@ def media_delete(mid):
     )
     if refs > 0:
         flash(f"Cannot delete — file is used by {refs} item(s)", "warning")
+    elif _file_uses([m.stored_filename]) and request.form.get("in_use") != "1":
+        # The delete was asked for without the warning that it is in use.
+        flash("That file is in use now, so it wasn't deleted. Delete it again to see where.", "warning")
     else:
         from .. import activity, trash
 

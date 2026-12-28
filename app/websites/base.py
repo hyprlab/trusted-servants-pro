@@ -101,6 +101,32 @@ class Website:
         work them out from its theme."""
         return None
 
+    # ———— Its files in the File Browser ————
+
+    def list_files(self):
+        """List the files it has that the File Browser doesn't know yet."""
+
+    def file_uses(self, names):
+        """Where it shows the files with these stored names, as
+        ``{name: [(what, whose, address)]}``. Deleting one of them warns first."""
+        return {}
+
+    def file_thumb(self, stored, size):
+        """The address of a small version of a file, "" for the file itself."""
+        return ""
+
+    def file_versions(self, stored):
+        """The stored names of what was made from a file, which go with it."""
+        return ()
+
+    def take_off_file(self, stored):
+        """Stop showing a file that is deleted. Returns what ``put_back_file``
+        needs to undo it, as JSON can hold it."""
+        return []
+
+    def put_back_file(self, stored, places):
+        """Show a restored file again where ``take_off_file`` took it off."""
+
     # ———— Public pages ————
 
     def answer(self, site):
@@ -253,7 +279,6 @@ class Website:
 
     bundle_kind = "frontend"
     bundle_file = "frontend.json"
-    bundle_note = ""
     own_data = ()  # what it has that never travels, in words
     turnstile_note = ""  # what Settings > Security says about it
     file_prefix = ""  # what the stored names of its uploads start with

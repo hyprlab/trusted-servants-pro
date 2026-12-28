@@ -76,6 +76,39 @@ class MarathonWebsite(Website):
 
         site.marathon_settings_json = json.dumps({**load_settings(site.marathon_settings_json), "live": live})
 
+    # ———— Its files in the File Browser ————
+
+    def list_files(self):
+        from .files import add_missing
+
+        add_missing()
+
+    def file_uses(self, names):
+        from .files import uses
+
+        return uses(names)
+
+    def file_thumb(self, stored, size):
+        from .artwork import is_ours
+        from .context import art_url
+
+        return art_url(stored, size) if is_ours(stored) else ""
+
+    def file_versions(self, stored):
+        from .artwork import is_ours, jpeg_name
+
+        return (jpeg_name(stored),) if is_ours(stored) and jpeg_name(stored) else ()
+
+    def take_off_file(self, stored):
+        from .files import take_off
+
+        return take_off(stored)
+
+    def put_back_file(self, stored, places):
+        from .files import put_back
+
+        put_back(stored, places)
+
     # ———— Settings ————
 
     def face(self, site):
@@ -291,7 +324,9 @@ class MarathonWebsite(Website):
     search_words = {
         "marathons": "alkathon holiday schedule feature hide delete",
         "accounts": "fellowship groups approve sign up requests waiting password",
+        "groups": "fellowships home groups who posts",
         "programs": "fellowship types aa na cma colors order",
+        "files": "file browser uploads pictures documents media",
         "menu": "links navigation footer sign-up contact email time zone",
     }
 
@@ -351,7 +386,6 @@ class MarathonWebsite(Website):
     file_prefix = "marathon-"
     own_data = ("marathons", "fellowship accounts")
     turnstile_note = "the Marathon website's sign-up form has its own switch, under Accounts"
-    bundle_note = "The Marathon website is in it once you have used it."
 
     def is_made(self, site):
         from ..bundle.marathon import is_made

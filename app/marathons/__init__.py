@@ -15,6 +15,7 @@ the fellowships themselves.
   schedule_edit.py  saving a schedule
   importing/        reading one from a pasted list or a CSV file
   artwork.py        uploaded artwork and logos of groups
+  files.py          those pictures in the File Browser
   logos.py          the website's own logo, for light and dark backgrounds
   accounts.py       fellowship accounts: sessions, sign-in limits, passwords
   drafting.py       saving, copying and publishing a marathon
