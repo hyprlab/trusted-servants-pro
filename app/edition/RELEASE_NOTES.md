@@ -5,6 +5,8 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+## 6.4.0-marathon.1 — 2026-12-27 (latest)
+
 New features:
 
 - admin made for the Marathon website alone, with all its screens in the main sidebar
@@ -29,7 +31,7 @@ Fixes:
 - a new or changed sidebar link shows right away
 - answering no to "Delete this link?" keeps the link
 
-## 6.2.0-marathon.1 — 2026-12-27 (latest)
+## 6.2.0-marathon.1 — 2026-12-27
 
 Changes:
 

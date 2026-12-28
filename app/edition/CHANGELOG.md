@@ -6,6 +6,8 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+## [6.4.0-marathon.1] — 2026-12-27
+
 ### Added
 
 - The admin search finds marathons and groups by the words of the public search, places included.
