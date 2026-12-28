@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.6.0] — 2026-12-28
+
 ### Added
 
 - Three login transitions: Strata (`scene_strata.js`), a flight through sheets of glass with lit openings; Lattice (`scene_lattice.js`), into an endless frame of thin beams; and Basalt (`scene_basalt.js`), between two fields of floating crystal cubes, with refraction traced apart for red, green and blue.

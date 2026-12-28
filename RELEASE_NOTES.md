@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 6.6.0 — 2026-12-28 (latest)
+
 New features:
 
 - three new login transitions, Strata, Lattice and Basalt, in place of Prism
@@ -24,7 +26,7 @@ Fixes:
 
 - Settings stays on the same section after a page reload
 
-## 6.5.0 — 2026-12-28 (latest)
+## 6.5.0 — 2026-12-28
 
 New features:
 
