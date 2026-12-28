@@ -11,6 +11,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - The login transitions Prism, Veil and Stream move at about 40% of their earlier speed. They still take 2.8 seconds: the flight covers less distance, waves and pulses run slower, and the way out opens earlier and more slowly.
 - The preview in Settings > Login Screen (`.la-preview`) scrolls with the settings; it was sticky.
 
+### Fixed
+
+- Reloading with Settings open brings back the section it was on, with the page opened from it (`initModalReopenMemory`); it always came back on Appearance. Its embedded pages no longer overwrite or clear that memory.
+
 ## [6.5.0] — 2026-12-28
 
 ### Added

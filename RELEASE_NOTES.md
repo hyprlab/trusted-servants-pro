@@ -14,6 +14,10 @@ Changes:
 - Slower motion in Prism, Veil and Stream
 - The preview in Settings > Login Screen scrolls with the settings
 
+Fixes:
+
+- Settings stays on the same section after a page reload
+
 ## 6.5.0 — 2026-12-28 (latest)
 
 New features:

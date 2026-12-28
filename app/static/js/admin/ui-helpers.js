@@ -411,9 +411,15 @@
 
    Cleared when the last open modal closes, so closing a modal and then
    reloading stays a plain reload. Nested pickers on top of a block
-   modal (dynbg, icon, media) aren't remembered — they're transient. */
+   modal (dynbg, icon, media) aren't remembered — they're transient.
+
+   Settings comes back on the section it was on, with the page opened
+   from that section if there was one. Its embedded pages run this script
+   too, and share the tab's sessionStorage: they keep a memory of their
+   own, dropped along with the page's. */
 (function initModalReopenMemory() {
-  var KEY = "tsp-reopen-modal";
+  var FRAME_KEY = "tsp-reopen-modal-frame";
+  var KEY = window.parent === window ? "tsp-reopen-modal" : FRAME_KEY;
   var MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
   function read() {
@@ -422,8 +428,14 @@
   function write(state) {
     try {
       if (state) sessionStorage.setItem(KEY, JSON.stringify(state));
-      else sessionStorage.removeItem(KEY);
+      else { sessionStorage.removeItem(KEY); sessionStorage.removeItem(FRAME_KEY); }
     } catch (e) {}
+  }
+
+  var settings = document.getElementById("settings-modal");
+  function isOpen(modal) { return !!modal && modal.classList.contains("open"); }
+  function settingsTab(name) {
+    return settings.querySelector(".settings-tab" + (name ? '[data-tab="' + CSS.escape(name) + '"]' : ".active"));
   }
 
   // Record the trigger that opened a modal. Capture phase so we see
@@ -441,8 +453,23 @@
     if (trig) {
       write({ path: location.pathname, modalId: trig.dataset.openModal,
               modalSrc: trig.dataset.modalSrc || "", ts: Date.now() });
+    } else if (t.closest(".settings-tab[data-tab]")) {
+      // Search and a few links open Settings without a [data-open-modal].
+      write({ path: location.pathname, modalId: "settings-modal", ts: Date.now() });
     }
   }, true);
+
+  // Leaving with Settings open: note its section, and whether a page
+  // opened from it is still there. On a phone the list of sections is a
+  // screen of its own, and stays the one shown.
+  window.addEventListener("pagehide", function () {
+    var state = read();
+    if (!state || !isOpen(settings)) return;
+    if (!isOpen(document.getElementById(state.modalId))) { state.modalId = "settings-modal"; state.modalSrc = ""; }
+    state.tab = settingsTab().dataset.tab;
+    state.onList = !settings.classList.contains("settings-show-pane");
+    write(state);
+  });
 
   // A modal's own form posting for real (not intercepted by a script)
   // finishes that modal: the page it lands on shouldn't open it again.
@@ -468,33 +495,48 @@
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"], subtree: true });
   }
 
+  function trigger(modalId, modalSrc) {
+    return Array.from(document.querySelectorAll('[data-open-modal="' + CSS.escape(modalId) + '"]'))
+      .find(function (t) { return !modalSrc || (t.dataset.modalSrc || "") === modalSrc; });
+  }
+  // Dispatch a click carrying the trigger's real on-screen position.
+  // A bare element.click() reports clientX/Y = 0, and handlers that
+  // reason about where a click landed (the collapsible card's
+  // "was that the header?" check) would misread it. The click
+  // re-records the same state, which is what we want — the modal is
+  // open again, so a further reload restores it again.
+  function press(target) {
+    var r = target.getBoundingClientRect();
+    target.dispatchEvent(new MouseEvent("click", {
+      bubbles: true, cancelable: true, view: window,
+      clientX: Math.round(r.left + r.width / 2), clientY: Math.round(r.top + r.height / 2),
+    }));
+  }
+  function replaySettings(state) {
+    var opener = trigger("settings-modal"), tab = settings && settingsTab(state.tab);
+    if (!opener) return;
+    press(opener);
+    if (!tab) return;
+    press(tab);
+    if (state.onList) settings.classList.remove("settings-show-pane");
+  }
+
   // Replay after everything that binds open handlers has run.
   function replay() {
     var state = read();
     if (!state || state.path !== location.pathname) return;
     if (!state.ts || Date.now() - state.ts > MAX_AGE_MS) { write(null); return; }
     if (document.querySelector(".modal.open")) return;  // something already open
+    if (state.tab) replaySettings(state);
+    if (state.tab && state.modalId === "settings-modal") return;
     var target = null;
     if (state.blockId) {
       target = document.querySelector('[data-page-block-id="' + CSS.escape(state.blockId) + '"]');
     } else if (state.modalId) {
-      var trigs = document.querySelectorAll('[data-open-modal="' + CSS.escape(state.modalId) + '"]');
-      for (var i = 0; i < trigs.length; i++) {
-        if (!state.modalSrc || (trigs[i].dataset.modalSrc || "") === state.modalSrc) { target = trigs[i]; break; }
-      }
+      target = trigger(state.modalId, state.modalSrc);
     }
-    if (!target) { write(null); return; }
-    // Dispatch a click carrying the trigger's real on-screen position.
-    // A bare element.click() reports clientX/Y = 0, and handlers that
-    // reason about where a click landed (the collapsible card's
-    // "was that the header?" check) would misread it. The click
-    // re-records the same state, which is what we want — the modal is
-    // open again, so a further reload restores it again.
-    var r = target.getBoundingClientRect();
-    target.dispatchEvent(new MouseEvent("click", {
-      bubbles: true, cancelable: true, view: window,
-      clientX: Math.round(r.left + r.width / 2), clientY: Math.round(r.top + r.height / 2),
-    }));
+    if (target) press(target);
+    else if (!state.tab) write(null);
   }
   window.addEventListener("load", function () {
     requestAnimationFrame(function () { requestAnimationFrame(replay); });
