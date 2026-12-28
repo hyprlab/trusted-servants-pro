@@ -3,10 +3,10 @@
 
 Notifications are *derived* from live state, not stored as event rows:
 each render walks the same attention sources the sidebar badges use
-(unread contact messages, submissions awaiting review, low disk space)
-and turns each item into a notification keyed by a stable string
-(``contact_msg:42``, ``pending_post:17`` …). Watchtower's own items
-are left to its sidebar chips. The only thing persisted is the user's
+(accounts to approve, claims to answer, low disk space) and turns each
+item into a notification keyed by a stable string
+(``marathon_account:42``, ``marathon_claim:17`` …). Watchtower's own
+items are left to its sidebar chip. The only thing persisted is the user's
 *dismissals* (``models.NotificationDismissal``).
 
 This keeps the feature self-maintaining — there's no place an event can
@@ -21,24 +21,12 @@ Each source is gated by role so a user only ever sees notifications for
 sections they can act on.
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from flask import current_app, url_for
-from sqlalchemy import func
 
-from . import attention
 from .diskcheck import disk_warning
-from .models import (
-    ContactSubmission,
-    CustomForm,
-    FormSubmission,
-    NotificationDismissal,
-    Post,
-    RecoveryContact,
-    SiteSetting,
-    Story,
-    db,
-)
+from .models import NotificationDismissal, SiteSetting, db
 
 
 def _site():
@@ -46,27 +34,6 @@ def _site():
         return SiteSetting.query.first()
     except Exception:  # noqa: BLE001
         return None
-
-
-def _submission_preview(fs):
-    """Short 'value · value' snippet from a FormSubmission payload for the
-    notification body — the first couple of non-empty answers."""
-    import json as _json
-
-    try:
-        fields = (_json.loads(fs.payload_json or "{}").get("fields")) or {}
-    except (ValueError, TypeError):
-        return ""
-    parts = []
-    for v in fields.values():
-        if isinstance(v, (list, tuple)):
-            v = ", ".join(str(x) for x in v)
-        v = str(v).strip()
-        if v:
-            parts.append(v)
-        if len(parts) >= 2:
-            break
-    return " · ".join(parts)[:140]
 
 
 def note(key, category, icon, title, body, url, ts=None):
@@ -82,26 +49,7 @@ def note(key, category, icon, title, body, url, ts=None):
 
 
 # ———— Sources: each yields what ``user`` can act on ————
-# Watchtower items (access requests, locked accounts) are left out: the
-# sidebar's Watchtower button already carries their chips.
-
-
-def _contact_messages(user, site):
-    if not user.is_admin():
-        return
-    unread = ContactSubmission.query.filter_by(is_read=False, is_archived=False)
-    for c in unread.order_by(ContactSubmission.created_at.desc()):
-        body = (c.subject or c.message or "").strip()[:140]
-        url = url_for("main.contact_message", cid=c.id)
-        yield note(
-            f"contact_msg:{c.id}",
-            "Contact messages",
-            "mail",
-            f"New message from {c.name}",
-            body,
-            url,
-            c.created_at,
-        )
+# Locked accounts are left out: the sidebar's Watchtower button carries them.
 
 
 def _low_disk(user, site):
@@ -121,65 +69,6 @@ def _low_disk(user, site):
         )
 
 
-def _waiting(model):
-    asked = func.coalesce(model.submitted_at, model.created_at)
-    return model.query.filter(model.is_pending_review.is_(True), model.is_archived.is_(False)).order_by(
-        asked.desc()
-    )
-
-
-def _submissions(user, site):
-    """Announcements, events and stories in the holding tank."""
-    if not user.can_edit() or not site:
-        return
-    if site.posts_enabled:
-        for p in _waiting(Post):
-            title, body = f"Submission awaiting review: {p.title}", (p.summary or "").strip()[:140]
-            url = url_for("main.posts", show="pending")
-            yield note(
-                f"pending_post:{p.id}",
-                "Submissions",
-                "send",
-                title,
-                body,
-                url,
-                p.submitted_at or p.created_at,
-            )
-    if site.stories_enabled:
-        for s in _waiting(Story):
-            title, body = (
-                f"Story awaiting review: {s.title}",
-                (s.author_name or s.summary or "").strip()[:140],
-            )
-            url = url_for("main.stories", show="pending")
-            asked = s.submitted_at or s.created_at
-            yield note(f"pending_story:{s.id}", "Submissions", "book-open", title, body, url, asked)
-
-
-def _recovery_contacts(user, site):
-    """New listings, and the updates and removals people ask for themselves."""
-    if not attention.may_review_contacts(user, site):
-        return
-    for rc in RecoveryContact.query.filter_by(approved=False).order_by(RecoveryContact.created_at.desc()):
-        if rc.wants_removal:
-            verb, icon = "Removal request", "trash"
-        elif rc.wants_update:
-            verb, icon = "Update request", "rotate-cw"
-        else:
-            verb, icon = "New listing awaiting review", "user-plus"
-        body = " · ".join(p for p in (rc.email, rc.phone) if p)
-        url = url_for("main.recovery_contacts")
-        yield note(
-            f"recovery_contact:{rc.id}",
-            "Recovery Contacts",
-            icon,
-            f"{verb}: {rc.name}",
-            body,
-            url,
-            rc.created_at,
-        )
-
-
 def _website(user, site):
     """What waits for an answer on the website that is on, for its editors."""
     if not (site and site.frontend_module_enabled and user.can_edit_frontend()):
@@ -187,36 +76,7 @@ def _website(user, site):
     return site.website.notifications(user, site)
 
 
-def _form_submissions(user, site):
-    """What the custom forms received in the last two weeks, for the roles
-    each form names. Archiving or opening one clears it."""
-    titles = {
-        f.id: f.title or f.slug
-        for f in CustomForm.query.all()
-        if user.is_admin() or user.role in f.submission_role_set()
-    }
-    if not titles:
-        return
-    found = FormSubmission.query.filter(
-        FormSubmission.form_id.in_(titles),
-        FormSubmission.is_archived.is_(False),
-        FormSubmission.is_seen.is_(False),
-        FormSubmission.created_at >= datetime.utcnow() - timedelta(days=14),
-    )
-    for fs in found.order_by(FormSubmission.created_at.desc()).limit(100):
-        title, body = f"New submission to {titles.get(fs.form_id, 'a form')}", _submission_preview(fs)
-        url = url_for("main.frontend_form_submission_detail", sub_id=fs.id)
-        yield note(f"form_submission:{fs.id}", "Form submissions", "inbox", title, body, url, fs.created_at)
-
-
-SOURCES = (
-    _contact_messages,
-    _low_disk,
-    _submissions,
-    _recovery_contacts,
-    _website,
-    _form_submissions,
-)
+SOURCES = (_low_disk, _website)
 
 
 def _items(user):

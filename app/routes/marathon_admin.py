@@ -6,7 +6,7 @@ in marathon_settings.py, the marathon editor in marathon_editor.py."""
 from flask import flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user
 
-from .. import website_overview
+from .. import backup_overview, website_overview
 from ..marathons import accounts as fellowship_accounts
 from ..marathons import artwork, claims, drafting, overview, queries, search, times, timetable
 from ..marathons import settings as marathon_settings
@@ -60,6 +60,7 @@ def marathon_dashboard():
         **website_overview.visitors(),
         **website_overview.pages(s),
         **website_overview.redirects(),
+        **backup_overview.summary(),
     )
 
 
@@ -69,7 +70,6 @@ def marathon_dashboard_customize():
     """Which widgets this admin sees, from the overview's Customize drawer."""
     hidden = [key for key, _, _ in overview.WIDGETS if request.form.get(f"show_{key}") != "1"]
     overview.save_layout(current_user, hidden=hidden)
-    current_user.fe_admin_autohide_sidebar = request.form.get("fe_admin_autohide_sidebar") == "1"
     db.session.commit()
     flash("Overview updated", "success")
     return redirect(url_for("main.marathon_dashboard"))

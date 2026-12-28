@@ -127,11 +127,14 @@ def users():
         flash("Admins only", "danger")
         return redirect(url_for("main.index"))
     user_list = User.query.order_by(User.username).all()
+    # Every screen is for admins, so that is the role to give. An account that
+    # came with another one keeps it until it is changed.
+    offered = [r for r in ROLES if r == "admin" or any(u.role == r for u in user_list)]
     lockouts = {u.id: user_lockout_expires_in(u.username) for u in user_list if user_is_locked(u.username)}
     return render_template(
         "users.html",
         users=user_list,
-        roles=ROLES,
+        roles=offered,
         role_labels=ROLE_LABELS,
         lockouts=lockouts,
         pw_min_length=PASSWORD_MIN_LENGTH,
@@ -233,9 +236,7 @@ def users_create():
     password = request.form["password"]
     name = (request.form.get("name") or "").strip()[:120] or None
     phone = (request.form.get("phone") or "").strip() or None
-    role = request.form.get("role", "viewer")
-    if role not in ROLES:
-        role = "viewer"
+    role = "admin"
     if not is_email_username(username):
         flash("The username must be an email address.", "danger")
         return _back_to_new_user(username, email, name, phone, role)

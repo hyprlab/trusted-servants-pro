@@ -1,13 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Sign in · Trusted Servants Pro{% endblock %}
 {% block auth_content %}
-{# Before an admin has finished the setup steps nobody can ask for access. #}
-{% set takes_requests = site and site.setup_complete %}
 <div class="login-split" data-transition="{{ '1' if (site.login_transition_enabled if site else True) else '0' }}">
   {% from "_login_hero.html" import login_hero with context %}
-  {% call login_hero() %}
-    {% if takes_requests %}<button type="button" class="login-request-btn" data-open-modal="request-access-modal">Request Access</button>{% endif %}
-  {% endcall %}
+  {{ login_hero() }}
 
   <section class="login-form-pane">
     <form method="post" class="login-form" id="login-form">
@@ -61,91 +57,6 @@
   </div>
 </div>
 
-{% if takes_requests %}
-<div class="modal" id="request-access-modal" aria-hidden="true">
-  <div class="modal-backdrop" data-close></div>
-  <div class="modal-panel request-access-panel" role="dialog" aria-modal="true">
-    <button type="button" class="request-access-close icon-btn" data-close aria-label="Close">{{ icon('x') }}</button>
-    <h2 class="request-access-title">Trusted Servants Pro<br>Access Request</h2>
-    <form method="post" action="{{ url_for('public.request_access_submit') }}" class="form request-access-form">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      {# Honeypot: hidden from people; a bot that fills it is turned away. #}
-      <div class="request-access-hp" aria-hidden="true">
-        <label>Leave this field empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-      </div>
-      <label>
-        <span>Name <span class="req">*</span></span>
-        <input name="name" type="text" required>
-      </label>
-      <label>
-        <span>Phone <span class="req">*</span></span>
-        <input name="phone" type="tel" required>
-      </label>
-      <label>
-        <span>Email <span class="req">*</span></span>
-        <input name="email" type="email" required>
-      </label>
-
-      <fieldset class="request-access-roles">
-        <legend>I am a (check all that apply) <span class="req">*</span></legend>
-        {% for role in ACCESS_ROLE_OPTIONS %}
-        <label class="check">
-          <input type="checkbox" name="roles" value="{{ role }}">
-          <span>{{ role }}</span>
-        </label>
-        {% endfor %}
-      </fieldset>
-
-      <label class="request-access-meeting">
-        <span class="muted center-label">If you need access for a specific meeting,<br>please provide the meeting name</span>
-        <input name="meeting_name" type="text">
-      </label>
-
-      <label class="request-access-message">
-        <span>Message <span class="muted smaller">(optional)</span></span>
-        <textarea name="message" rows="3" maxlength="2000" placeholder="Anything the admins should know, such as what you'll use it for."></textarea>
-      </label>
-
-      {% if site and site.turnstile_enabled and site.turnstile_site_key %}
-      <div class="cf-turnstile request-access-turnstile" data-sitekey="{{ site.turnstile_site_key }}" data-theme="auto"></div>
-      {% endif %}
-      <div class="request-access-actions">
-        <button class="btn btn-primary request-access-submit" type="submit">Request Access</button>
-      </div>
-    </form>
-  </div>
-</div>
-{% endif %}
-<script>
-// Arriving from the public site's Request access link without its popup
-// (sign-in page #request-access): open the form straight away.
-if (location.hash === '#request-access') {
-  // Left there, signing in below would take a wrong password for a right one.
-  history.replaceState(null, '', location.pathname + location.search);
-  window.addEventListener('load', function () {
-    var b = document.querySelector('.login-request-btn');
-    if (b) b.click();
-  });
-}
-// Send the request once, with a spinner on the button while it posts: a
-// second click would file it twice.
-(function () {
-  var form = document.querySelector('.request-access-form');
-  if (!form) return;
-  var btn = form.querySelector('.request-access-submit');
-  var sent = false;
-  form.addEventListener('submit', function (e) {
-    if (sent) { e.preventDefault(); return; }
-    sent = true;
-    if (btn) btn.classList.add('is-submitting');
-  });
-  // Back from the next page: the form can be sent again.
-  window.addEventListener('pageshow', function () {
-    sent = false;
-    if (btn) btn.classList.remove('is-submitting');
-  });
-})();
-</script>
 <script>
 (function surfaceStashedFlash(){
   // Pick up a flash stashed by a previous failed login so the user sees

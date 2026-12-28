@@ -132,6 +132,13 @@ the marathon meetings of many fellowships.
   `RELEASE_NOTES.md` and `CHANGELOG.md`. The files of the same names from `main`
   are never changed there, so merging `main` doesn't conflict in them. The
   release tools use the edition's files when the folder is there.
+- The edition closes TS Pro's other modules. Their code stays, so that merging
+  a release doesn't conflict in it, but `app/edition/closed.py` lists the route
+  files whose addresses answer "not found". When a merge brings a new module,
+  add its route files there and its switch to `app/edition/__init__.py`.
+- The edition has its own sidebar, landing page, search and Settings list. When
+  a merge conflicts in those, keep the edition's side and add only what the
+  Marathon website needs.
 - Work that isn't about the module lands on `main` and reaches the edition with
   the next merge. Work on the module lands on its branch, and never goes to
   `main`. If the module needs something new from the shared code, add the

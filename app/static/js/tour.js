@@ -1,81 +1,64 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// First-run guided tour for Trusted Servants Pro.
-// Auto-starts on the dashboard for non-admin users missing the
-// `tsp-tour-seen` cookie. Also exposes window.tspTour.start() so
-// anyone can replay it from the Help modal.
+// The guided tour of the marathon edition's admin, from the Need help? dialog
+// (window.tspTour.start()).
 
 (function () {
   "use strict";
 
-  const COOKIE_NAME = "tsp-tour-seen";
-
   const STEPS = [
     {
-      title: "Welcome to Trusted Servants Pro",
-      content: "This is your group's TS Pro admin, for meetings, readings, files, and Zoom hosting. Let's take a 60-second tour.",
+      title: "Welcome",
+      content: "This is where you run your marathon website: the marathons, the groups that post them, and how it all looks.",
       position: "center",
     },
     {
-      target: '.sidebar nav a[href="/tspro/"]',
-      title: "Dashboard",
-      content: "Your home view. Shows your role, what you can do, and recent activity across TS Pro.",
+      target: '.sidebar nav a[href="/tspro/marathons"]',
+      title: "Overview",
+      content: "What is coming up, who is waiting for an answer from you, and how many people visit.",
       position: "right",
     },
     {
-      target: '.sidebar nav a[href="/tspro/meetings"]',
-      title: "Meetings",
-      content: "Every meeting your group runs — schedules, Zoom info, and attached readings. Open any meeting for full details.",
+      target: '.sidebar nav a[href="/tspro/marathons/list"]',
+      title: "Marathons",
+      content: "Every marathon, by date. Add one yourself, or change one a group posted.",
       position: "right",
     },
     {
-      target: '.sidebar nav a[href="/tspro/libraries"]',
-      title: "Libraries",
-      content: "Curated reading collections that get attached to meetings. Browse files, body text, and thumbnails.",
+      target: '.sidebar nav a[href="/tspro/marathons/groups"]',
+      title: "Groups",
+      content: "The groups that post marathons. Open one to see its own.",
       position: "right",
     },
     {
-      target: '.sidebar nav a[href="/tspro/files"]',
-      title: "File Browser",
-      content: "The central library of every uploaded file. Click an image or PDF to preview it in place, or copy a shareable link.",
+      target: '.sidebar nav a[href="/tspro/marathons/accounts"]',
+      title: "Accounts",
+      content: "Groups ask for an account here. Approve them, and answer when one claims a marathon as its own.",
       position: "right",
     },
     {
-      target: '.sidebar nav a[href="/tspro/zoom-accounts"]',
-      title: "Zoom Accounts",
-      content: "Shared Zoom host credentials and a weekly calendar showing who's hosting when, color-coded by assignment.",
+      target: '.sidebar nav a[href="/tspro/marathons/design"]',
+      title: "Design & branding",
+      content: "The website's colors, fonts, name and logo.",
       position: "right",
     },
     {
-      target: '[data-open-modal="settings-modal"]',
-      title: "Your Settings",
-      content: "Click the gear icon to change your theme, view the About page, and manage your preferences.",
+      target: '.sidebar .side-dock a[target="_blank"]',
+      title: "The public website",
+      content: "Opens the website as visitors see it. The dot is green while it is live.",
       position: "right",
     },
     {
-      target: '[data-open-modal="pic-help-modal"]',
-      title: "Need help?",
-      content: "The Help button opens contact info for your group's Public Information Chair — and it's where you can replay this tour anytime.",
+      target: '.sidebar .user-card [data-open-modal="settings-modal"]',
+      title: "Settings",
+      content: "Users, email, backups and light or dark. Need help? is in its list, with this tour.",
       position: "right",
     },
     {
-      title: "You're all set",
-      content: "Explore TS Pro at your own pace. Replay this tour anytime from the Help (?) button in the sidebar.",
+      title: "That's all",
+      content: "Watch the tour again whenever you like: Settings, Need help?",
       position: "center",
     },
   ];
-
-  function getCookie(name) {
-    const re = new RegExp("(?:^|;\\s*)" + name + "=([^;]*)");
-    const m = document.cookie.match(re);
-    return m ? decodeURIComponent(m[1]) : null;
-  }
-
-  function setCookie(name, value) {
-    const expires = new Date();
-    expires.setFullYear(expires.getFullYear() + 5);
-    document.cookie = name + "=" + encodeURIComponent(value) +
-      "; expires=" + expires.toUTCString() + "; path=/; SameSite=Lax";
-  }
 
   function Tour(steps) {
     this.steps = steps;
@@ -242,7 +225,6 @@
   };
 
   Tour.prototype.finish = function () {
-    setCookie(COOKIE_NAME, "1");
     this.teardown();
   };
 
@@ -259,29 +241,8 @@
     this.overlay = null;
   };
 
-  function shouldAutoStart() {
-    if (getCookie(COOKIE_NAME)) return false;
-    // Only auto-start on the dashboard.
-    if (window.location.pathname !== "/") return false;
-    // Skip for admins (they have the setup wizard).
-    const role = (window.tspUser && window.tspUser.role) || "";
-    if (role === "admin") return false;
-    return true;
-  }
-
   const tour = new Tour(STEPS);
   window.tspTour = {
     start: function () { tour.i = 0; tour.mobileDrawerOpened = false; tour.start(); },
   };
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", maybeAutoStart);
-  } else {
-    maybeAutoStart();
-  }
-  function maybeAutoStart() {
-    if (!shouldAutoStart()) return;
-    // Small delay so the page has rendered and transitions are settled.
-    setTimeout(function () { window.tspTour.start(); }, 400);
-  }
 })();

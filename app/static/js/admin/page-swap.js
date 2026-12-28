@@ -72,10 +72,10 @@
       if (now && next) now.replaceWith(document.importNode(next, true));
     });
   }
-  // The sidebar's tool dock and Dashboard row follow the modules that
-  // are on and which page is open.
+  // The sidebar's tool dock and nav follow which page is open.
   function swapPinned(doc) {
-    swapParts(doc, [".sidebar > .side-dock", ".sidebar .side-top"]);
+    swapParts(doc, [".sidebar > .side-dock", "#sidebar-nav"]);
+    window.tspAdmin.applySidebarSectionState();
   }
   async function fetchPage(url) {
     const r = await fetch(url, { credentials: "same-origin" });
@@ -136,7 +136,6 @@
     kept.forEach(nav => revealCurrent(nav, true));
     swapPinned(doc);
     document.title = doc.title;
-    document.body.classList.toggle("fe-admin-autohide", doc.body.classList.contains("fe-admin-autohide"));
     document.querySelector(".sidebar")?.classList.remove("open");
     if ((!opts || opts.push !== false) && landed !== location.href) history.pushState(null, "", landed);
     swapped = true;
@@ -187,11 +186,12 @@
       .finally(() => document.documentElement.classList.remove("is-live-loading"));
   });
 
-  // The screens of some websites have drawers, not pop-up dialogs. The
-  // dialogs they share with other screens turn into drawers there.
-  const SHARED = "main.content .modal, #tsp-confirm, #media-picker-modal, #fe-sync-snapshots-modal, #dynbg-picker-modal, #icon-picker-modal";
+  // The website's screens have drawers, not pop-up dialogs. The dialogs
+  // they share with other screens turn into drawers there, except the
+  // yes or no question (_confirm_modal.html).
+  const SHARED = "main.content .modal, #media-picker-modal, #fe-sync-snapshots-modal, #dynbg-picker-modal, #icon-picker-modal";
   function useDrawers() {
-    if (document.querySelector(".fe-subnav[data-drawers]")) document.querySelectorAll(SHARED).forEach(m => m.classList.add("modal--drawer"));
+    if (document.querySelector(".fe-admin-main")) document.querySelectorAll(SHARED).forEach(m => m.classList.add("modal--drawer"));
   }
   onEachPage(useDrawers);
   document.addEventListener("DOMContentLoaded", useDrawers); // for those further down than this script

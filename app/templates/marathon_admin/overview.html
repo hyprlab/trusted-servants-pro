@@ -4,13 +4,15 @@
 {% from "marathon_admin/_parts.html" import type_chip, state, marathon_table, account_table, tabs with context %}
 {% from "_dash_widget.html" import dash_widget with context %}
 {% from "_website_widgets.html" import visitors_widget, pages_widget, redirects_widget, customize_drawer with context %}
-{% block heading %}Marathon website{% endblock %}
-{% block heading_help %}The public website that lists marathon meetings. Fellowships post their own from an account, and you can add and edit any of them here.{% endblock %}
+{% from "marathon_admin/_admin_widgets.html" import release_notes_widget, backups_widget with context %}
+{% block heading %}Overview{% endblock %}
+{% block heading_help %}What is coming up and what is waiting for you. Groups post their own marathons from an account, and you can add and edit any of them here.{% endblock %}
 {% block top_actions %}<a class="btn btn-primary" href="{{ url_for('main.marathon_desk_new_marathon') }}">{{ icon('plus') }} New marathon</a><button type="button" class="btn" data-open-modal="fe-overview-customize-modal">Customize</button><a class="btn" href="/" target="_blank" rel="noopener">View website ↗</a>{% endblock %}
 {% block content %}
 <div class="fe-admin-layout">
   {% include "_frontend_subnav.html" %}
   <div class="fe-admin-main">
+    {{ site_alert_bar('dashboard') }}
     <section class="card fe-status-card" data-no-collapse aria-label="Website status"><div class="fe-status-strip">
       <div class="fe-ss-item fe-ss-public"><form method="post" action="{{ url_for('main.frontend_toggle') }}" data-fe-auto-submit><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <label class="mode-toggle" title="Show or hide the website"><input type="checkbox" name="frontend_enabled" value="1" onchange="this.form.submit()"{% if site.frontend_enabled %} checked{% endif %}><span class="mode-track"><span class="mode-thumb"></span></span></label><noscript><button class="btn btn-sm btn-primary">Save</button></noscript></form>
@@ -27,6 +29,8 @@
       {% if key == 'visitors' %}{{ visitors_widget(key) }}
       {% elif key == 'pages' %}{{ pages_widget(key) }}
       {% elif key == 'redirects' %}{{ redirects_widget(key) }}
+      {% elif key == 'backups' %}{{ backups_widget(backup_summary, backup_recent_runs) }}
+      {% elif key == 'release-notes' %}{{ release_notes_widget() }}
       {% elif key == 'upcoming' %}{% call dash_widget(key=key, title='Coming up', head_icon='calendar', view_all_url=url_for('main.marathon_list'), view_all_label='All ' ~ upcoming_count if upcoming_count > upcoming|length else 'Open Marathons', wide=True) %}
         {% if upcoming %}{{ marathon_table(upcoming, 'upcoming') }}{% else %}<p class="muted">No marathons yet. <a href="{{ url_for('main.marathon_desk_new_marathon') }}">Add one yourself</a>, or send your groups the sign-up link so they post their own.</p>{% endif %}{% endcall %}
       {% elif key == 'invite' %}{% call dash_widget(key=key, title='Invite groups', head_icon='users', view_all_url=url_for('main.marathon_accounts'), view_all_label='Open Accounts') %}

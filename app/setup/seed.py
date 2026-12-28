@@ -90,18 +90,22 @@ def _seed_homepage_page(app):
 
 def _seed_website(app):
     """Let the website that is on make what it can't do without."""
-    from .. import site_kind
+    from .. import edition, site_kind
     from ..models import SiteSetting
 
     s = SiteSetting.query.first()
+    if s is None:  # a new install
+        s = SiteSetting()
+        db.session.add(s)
+        db.session.flush()
     if site_kind.leave_missing(s):
         app.logger.warning(
             "The website that was on isn't part of this version; the public site is off the air"
         )
-    if s is not None:
-        s.website.prepare(s)
-        db.session.commit()
-        s.website.after_start()
+    edition.settle(s)
+    s.website.prepare(s)
+    db.session.commit()
+    s.website.after_start()
 
 
 def _seed_admin(app):

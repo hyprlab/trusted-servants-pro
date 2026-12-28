@@ -1,5 +1,5 @@
-{#- Settings > Data pane (admins): off-site backups, the daily SQLite
-   snapshots and the WordPress importer. -#}
+{#- Settings > Data pane (admins): off-site backups and the daily SQLite
+   snapshots. -#}
         {# ── Off-site backups ──────────────────────────────────── #}
         <section class="card data-card">
           <div class="data-card-head">
@@ -70,19 +70,5 @@
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="btn">Snapshot now</button>
             </form>
-          </div>
-        </section>
-
-        {# ── WordPress importer wizard ─────────────────────────── #}
-        <section class="card data-card">
-          <div class="data-card-head">
-            {{ icon('globe') }}
-            <span>WordPress importer {% call chip('WordPress importer') %}Pull recovery stories, announcements, or events out of an existing WordPress site. Connect over the WP REST API or upload a posts CSV. The wizard previews exactly what will be created — including slug clashes and image downloads — before anything is saved. Maps each post (or every post in a category) onto <b>Stories</b>, <b>Announcements</b>, <b>Events</b>, or skip. Featured images are deduplicated by content hash on import.{% endcall %}</span>
-          </div>
-          <div class="data-card-actions">
-            <button type="button" class="btn btn-primary"
-                    data-open-modal="wp-import-modal">
-              Launch importer →
-            </button>
           </div>
         </section>

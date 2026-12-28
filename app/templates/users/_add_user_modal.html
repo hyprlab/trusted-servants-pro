@@ -45,27 +45,10 @@
         </section>
         <section class="card data-card dlg-section">
           <div class="dlg-section-intro">
-            <div class="data-card-head">{{ icon('award') }}<span>Role</span></div>
-            <p>Decides what they can see and change. New accounts start as Viewer, so one made in a hurry never begins with admin rights. A new admin sets up two-factor at first sign-in.</p>
-          </div>
-          <div class="dlg-section-fields">
-            {{ role_choices(_prefill_role if _prefill_role in roles else 'viewer') }}
-          </div>
-        </section>
-        <section class="card data-card dlg-section">
-          <div class="dlg-section-intro">
             <div class="data-card-head">{{ icon('mail') }}<span>Welcome</span></div>
-            <p>What happens once the account exists.</p>
+            <p>They become an admin, with every screen, and set up two-factor at their first sign-in. A group that wants to post its own marathons needs an account under Accounts instead.</p>
           </div>
           <div class="dlg-section-fields user-edit-toggles">
-            <label class="mode-toggle user-edit-toggle">
-              <input type="checkbox" name="add_to_email_list" value="1" checked>
-              <span class="mode-track"><span class="mode-thumb"></span></span>
-              <span class="user-edit-toggle-label">
-                <b>Add to the Email List</b>
-                <span class="muted smaller">Their name, email and phone join the Trusted Servants Email List, for updates sent to everyone on it.</span>
-              </span>
-            </label>
             <label class="mode-toggle user-edit-toggle">
               <input type="checkbox" name="send_welcome_email" value="1" checked>
               <span class="mode-track"><span class="mode-thumb"></span></span>

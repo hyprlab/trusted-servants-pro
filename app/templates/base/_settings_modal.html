@@ -12,15 +12,12 @@
       ('Account', [
         ('appearance', 'Appearance', 'sun', True),
         ('your-access', 'Your Access', 'key', True),
-        ('signature', 'Reply Signature', 'pencil', False),
       ]),
       ('Administration', [
         ('users', 'Users', 'users', False),
-        ('locations', 'Global', 'globe', False),
         ('branding', 'Branding', 'image', False),
         ('login-screen', 'Login Screen', 'sparkles', False),
-        ('sidebar', 'Sidebar', 'panel-left', False),
-        ('modules', 'Modules', 'puzzle', False),
+        ('sidebar', 'Sidebar links', 'panel-left', False),
         ('email', 'Domain / Email', 'mail', False),
         ('timezone', 'Timezone', 'clock', False),
         ('alert', 'Alert Bar', 'megaphone', False),
@@ -97,31 +94,8 @@
       <div class="settings-pane" data-pane="users">
         <iframe class="settings-frame" data-src="{{ url_for('auth.users') }}?embed=1"></iframe>
       </div>
-      <div class="settings-pane" data-pane="locations">
-        <iframe class="settings-frame" data-src="{{ url_for('main.locations') }}?embed=1"></iframe>
-      </div>
       {% include "base/_settings_sidebar.html" %}
-      {% include "base/_settings_modules.html" %}
       {% include "base/_settings_email.html" %}
-      {% if current_user.is_admin() %}
-      <div class="settings-pane" data-pane="signature">
-        <section class="card data-card">
-          <div class="data-card-head">
-            {{ icon('pencil') }}
-            <span>Reply Signature {% call chip('Reply Signature') %}Yours alone: it fills in under your replies to Contact Form messages, where you can still change it before sending.{% endcall %}</span>
-          </div>
-          <form class="form" method="post" action="{{ url_for('main.reply_signature_save') }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <label>Signature
-              <textarea name="reply_signature" rows="5" maxlength="2000"
-                        placeholder="{{ current_user.name or 'Your name' }}&#10;Public Information Chair">{{ current_user.reply_signature or '' }}</textarea>
-            </label>
-            <div class="data-card-actions"><button class="btn btn-primary">Save Signature</button></div>
-          </form>
-        </section>
-      </div>
-      {% endif %}
-
       {% include "base/_settings_timezone.html" %}
       {% include "base/_settings_alert.html" %}
       {% include "base/_settings_security.html" %}

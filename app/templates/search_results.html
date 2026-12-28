@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Search{% if q %} · {{ q }}{% endif %} — Trusted Servants Pro{% endblock %}
 {% block heading %}Search{% endblock %}
-{% block heading_help %}Search across meetings, libraries, files, posts, locations and more — filter by type and sort the results.{% endblock %}
+{% block heading_help %}Marathons, groups, pages, files, users and settings. Filter by type and sort the results.{% endblock %}
 {% block content %}
 {# Live: typing runs the search (see the script below); Enter runs it at once. #}
 <form class="search-page-form card" method="get" action="{{ url_for('main.search_page') }}" role="search" data-search-live>

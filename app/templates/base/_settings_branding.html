@@ -27,14 +27,13 @@
                     </span>
                     <span class="brand-app" id="branding-preview-app"{% if _has_logo %} hidden{% endif %}>
                       <img class="brand-logo" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
-                      <span class="brand-name">TS Pro</span>
+                      <span class="brand-name">TS Pro <span class="brand-edition">Marathon</span></span>
                     </span>
                   </div>
                   <nav>
-                    <a class="active"><span class="nav-icon">{{ nav_icon('dashboard') }}</span><span class="nav-label">Dashboard</span></a>
-                    <a><span class="nav-icon">{{ nav_icon('meetings') }}</span><span class="nav-label">Meetings</span></a>
-                    <a><span class="nav-icon">{{ nav_icon('libraries') }}</span><span class="nav-label">Libraries</span></a>
-                    <a><span class="nav-icon">{{ nav_icon('media') }}</span><span class="nav-label">File Browser</span></a>
+                    {% for label, ic in [('Overview', 'layout-grid'), ('Marathons', 'calendar'), ('Groups', 'users'), ('Accounts', 'key')] %}
+                    <a{% if loop.first %} class="active"{% endif %}><span class="nav-icon">{{ icon(ic) }}</span><span class="nav-label">{{ label }}</span></a>
+                    {% endfor %}
                   </nav>
                 </div>
                 <label class="width-slider-label">
@@ -65,12 +64,7 @@
             <span>Open Graph / Link Previews {% call chip('Open Graph / Link Previews') %}Controls the title, description, and image other sites show when someone pastes a link to TS Pro admin (<code>/tspro</code>) into Slack, iMessage, Facebook, Twitter/X, or similar. Image is served publicly so crawlers can fetch it. The public website's link previews are set separately, in the website.{% endcall %}</span>
           </div>
           <p class="muted small data-card-lead">
-            For links to TS Pro admin only. The public website has its own icons and link previews
-            {%- set _kind = website.kind if site and site.frontend_module_enabled else '' %}
-            {%- for w in websites() -%}
-            <span data-for-website="{{ w.kind }}"{% if w.kind != _kind %} hidden{% endif %}>, under <a href="{{ url_for(w.branding[0]) }}#sharing">Website &rarr; {{ w.branding[1] }}</a></span>
-            {%- endfor -%}
-            <span data-for-website=""{% if _kind %} hidden{% endif %}>, set in the website's own admin once you turn one on under Modules</span>.
+            For links to TS Pro admin only. The public website has its own icons and link previews, under <a href="{{ url_for(website.branding[0]) }}#sharing">{{ website.branding[1] }}</a>.
           </p>
           <form class="form appearance-og-form" method="post" action="{{ url_for('main.og_save') }}" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

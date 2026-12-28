@@ -47,9 +47,7 @@ def _admin_helpers(app):
 
     app.jinja_env.globals["event_when"] = _event_when
     app.jinja_env.globals["is_offsite"] = _is_offsite
-    from ..fe_admin_nav import fe_subnav as _fe_subnav
 
-    app.jinja_env.globals["fe_subnav"] = _fe_subnav
     from .. import builder as _builder
     from ..updates import SOURCE_URL as _SOURCE_URL
 
@@ -221,7 +219,6 @@ def _content_helpers(app):
     from .. import site_kind, websites
 
     app.jinja_env.globals["websites"] = websites.every
-    app.jinja_env.globals["website_screens"] = websites.screens
     app.jinja_env.globals["website_spares"] = websites.spared
     app.jinja_env.globals["website_label"] = site_kind.label
     app.jinja_env.globals["website_face"] = site_kind.face
@@ -362,20 +359,11 @@ def _css_and_design(app):
 
 
 def _sidebar_and_roles(app):
-    # Sidebar data layer — single source of truth for what shows up in
-    # the main sidebar, with sorting + manual ordering applied.
-    from flask import request as _req
-    from flask import url_for as _url_for
     from flask_login import current_user as _cu
 
-    from ..sidebar import admin_reorder_catalog as _sidebar_catalog
     from ..sidebar import build_sidebar as _build_sidebar
 
-    def _sidebar_for_template(site, nav_links):
-        return _build_sidebar(site, _cu, _req.endpoint, nav_links, _url_for)
-
-    app.jinja_env.globals["sidebar_data"] = _sidebar_for_template
-    app.jinja_env.globals["sidebar_reorder_catalog"] = _sidebar_catalog
+    app.jinja_env.globals["sidebar_data"] = lambda site, nav_links: _build_sidebar(site, _cu, nav_links)
 
     # Per-module role gating tiers.
     from ..permissions import ROLE_TIERS as _ROLE_TIERS

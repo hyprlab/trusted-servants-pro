@@ -57,7 +57,7 @@ def screens():
 
 def spared(word, *more):
     """What moving or restoring a website leaves alone, in words."""
-    names = ["users", "meetings", "libraries", *more, *(name for w in added() for name in w.own_data)]
+    names = ["users", *more, *(name for w in added() for name in w.own_data)]
     return f"{', '.join(names[:-1])} {word} {names[-1]}"
 
 

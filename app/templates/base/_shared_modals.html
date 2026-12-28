@@ -1,22 +1,5 @@
-{#- Modals any admin screen can open: the WordPress importer, the media
-   picker, off-site backups, the backup wizard and the frontend rollback
+{#- Modals any admin screen can open: the media picker, off-site backups, the backup wizard and the frontend rollback
    snapshots. -#}
-{# WordPress importer modal (shared). Iframe loads lazily — src is set
-   from data-src the first time the modal is opened (see admin/page-swap.js).
-   Closing the modal resets src so a fresh open starts at step 1. #}
-<div class="modal modal-lg" id="wp-import-modal" aria-hidden="true">
-  <div class="modal-backdrop" data-close></div>
-  <div class="modal-panel" role="dialog" aria-modal="true">
-    <div class="modal-head">
-      <h2>WordPress importer</h2>
-      <button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button>
-    </div>
-    <iframe class="settings-frame" id="wp-import-frame"
-            data-src="{{ url_for('main.wp_import_start', embed=1) }}"
-            src="about:blank"></iframe>
-  </div>
-</div>
-
 {# Media picker modal (shared). Two panes like Settings, with no title
    bar: the File Browser's sidebar (titled inside the frame) and its
    files fill the panel, and the close button floats over the corner. #}
@@ -81,7 +64,7 @@
       <section class="card data-card dlg-section">
         <div class="dlg-section-intro">
           <div class="data-card-head">{{ icon('history') }}<span>Snapshots</span></div>
-          <p>Before a sync overwrites a website here, a bundle of the public websites as they are, stories included, is saved. The 10 most recent are kept.</p>
+          <p>Before a sync overwrites the website here, a bundle of the public website as it is is saved. The 10 most recent are kept.</p>
         </div>
         <div class="dlg-section-fields">
           <ul class="fe-snap-list" data-fe-snap-list>
@@ -92,7 +75,7 @@
       <section class="card data-card dlg-section">
         <div class="dlg-section-intro">
           <div class="data-card-head">{{ icon('rotate-ccw') }}<span>Restoring one</span></div>
-          <p>A snapshot replaces the public websites only. {{ website_spares("and")|capitalize }} stay as they are.</p>
+          <p>A snapshot replaces the public website only. {{ website_spares("and")|capitalize }} stay as they are.</p>
         </div>
         <div class="dlg-section-fields">
         <ol class="fe-snap-howto-steps">

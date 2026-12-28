@@ -11,7 +11,7 @@
     <h2>Recently deleted files {% call chip('Recently deleted files') %}{{ items|length }} file{{ '' if items|length == 1 else 's' }} in the bin{% endcall %}</h2>
   </div>
   {% if not items %}
-  <p class="muted">No files in the recycle bin. Library files, meeting attachments, and File-Browser entries land here when deleted.</p>
+  <p class="muted">No files in the recycle bin. Files land here when they are deleted.</p>
   {% else %}
   <ul class="dlog-list">
     {% for it in items %}

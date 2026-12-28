@@ -3,6 +3,7 @@
 
 from flask import flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from ..crypto import encrypt
 from ..models import db
@@ -20,30 +21,24 @@ WIZARD_STEPS = [
     },
     {
         "n": 2,
-        "key": "pic",
-        "title": "Public Information Chair",
-        "desc": "Shown to members in the Need Help popup. Leave blank if your group doesn't have one yet.",
+        "key": "smtp",
+        "title": "Email (SMTP)",
+        "desc": "Sends the codes and links groups sign up with. Without it, sign-up stays closed and you add groups yourself.",
     },
     {
         "n": 3,
-        "key": "smtp",
-        "title": "Email (SMTP)",
-        "desc": "Used for sending access-request notifications and test emails.",
-    },
-    {
-        "n": 4,
         "key": "theme",
         "title": "Light or dark",
         "desc": "How TS Pro admin looks for your account. Follow system matches your device. You can change it later in Settings → Appearance.",
     },
     {
-        "n": 5,
+        "n": 4,
         "key": "branding",
         "title": "Branding",
-        "desc": "Optional sidebar footer logo shown throughout TS Pro admin.",
+        "desc": "Your logo at the top of the sidebar. The website has its own, under Design & branding.",
     },
     {
-        "n": 6,
+        "n": 5,
         "key": "turnstile",
         "title": "Login bot protection",
         "desc": "Optional Cloudflare Turnstile challenge on the login screen.",
@@ -53,8 +48,6 @@ WIZARD_TOTAL = len(WIZARD_STEPS)
 
 
 def _validate_password_strength(pw, user):
-    from werkzeug.security import check_password_hash
-
     if len(pw) < 12:
         return "Password must be at least 12 characters long."
     categories = sum(
@@ -74,6 +67,68 @@ def _validate_password_strength(pw, user):
     return None
 
 
+# ———— What each step saves. Each returns what is wrong, or None. ————
+
+
+def _posted(name):
+    return (request.form.get(name) or "").strip()
+
+
+def _save_password(_site):
+    password = request.form.get("password", "")
+    wrong = _validate_password_strength(password, current_user)
+    if not wrong and password != request.form.get("password_confirm", ""):
+        wrong = "Passwords do not match."
+    if not wrong:
+        current_user.password_hash = generate_password_hash(password)
+    return wrong
+
+
+def _save_smtp(site):
+    port = _posted("smtp_port")
+    if port and not port.isdecimal():
+        return "SMTP port must be a number."
+    site.smtp_port = int(port) if port else None
+    for name in ("smtp_host", "smtp_username", "smtp_from_email", "smtp_from_name"):
+        setattr(site, name, _posted(name) or None)
+    if _posted("smtp_password"):
+        site.smtp_password_enc = encrypt(_posted("smtp_password"))
+    security = _posted("smtp_security")
+    site.smtp_security = security if security in ("none", "starttls", "ssl") else "starttls"
+    return None
+
+
+def _save_branding(site):
+    uploaded = request.files.get("footer_logo")
+    if uploaded and uploaded.filename:
+        old = site.footer_logo_filename
+        site.footer_logo_filename, _ = _save_upload(uploaded)
+        if old and old != site.footer_logo_filename:
+            _delete_upload(old)
+    width = _posted("footer_logo_width")
+    if width.isdecimal() and 16 <= int(width) <= 200:
+        site.footer_logo_width = int(width)
+    site.footer_logo_url = _posted("footer_logo_url") or None
+
+
+def _save_turnstile(site):
+    site.turnstile_site_key = _posted("turnstile_site_key") or None
+    if _posted("turnstile_secret_key"):
+        site.turnstile_secret_key_enc = encrypt(_posted("turnstile_secret_key"))
+    has_keys = site.turnstile_site_key and site.turnstile_secret_key_enc
+    site.turnstile_enabled = bool(request.form.get("turnstile_enabled") == "1" and has_keys)
+
+
+_SAVE = {
+    "password": _save_password,
+    "smtp": _save_smtp,
+    # The browser saved the choice to the account as it was picked.
+    "theme": lambda site: None,
+    "branding": _save_branding,
+    "turnstile": _save_turnstile,
+}
+
+
 def _wizard_guard():
     """Return a redirect response if the caller cannot enter the wizard, else None."""
     if not current_user.is_authenticated:
@@ -88,7 +143,7 @@ def _wizard_advance(step):
         site = _get_site_setting()
         site.setup_complete = True
         db.session.commit()
-        flash("Setup complete — welcome to Trusted Servants Pro!", "success")
+        flash("Setup complete. This is your marathon website.", "success")
         return redirect(url_for("main.index"))
     return redirect(url_for("main.setup_step", step=step + 1))
 
@@ -117,82 +172,16 @@ def setup_step(step):
     if step < 1 or step > WIZARD_TOTAL:
         return redirect(url_for("main.setup_step", step=1))
 
-    error = None
+    meta, error = WIZARD_STEPS[step - 1], None
     if request.method == "POST":
-        skipped = request.form.get("skip") == "1"
-        if step == 1:
-            # Password is required; skip is not allowed.
-            pw = request.form.get("password", "")
-            confirm = request.form.get("password_confirm", "")
-            err = _validate_password_strength(pw, current_user)
-            if not err and pw != confirm:
-                err = "Passwords do not match."
-            if err:
-                error = err
-            else:
-                from werkzeug.security import generate_password_hash
-
-                current_user.password_hash = generate_password_hash(pw)
-                db.session.commit()
-                return _wizard_advance(step)
-        elif skipped:
+        # The password is required: skipping it is not allowed.
+        if step > 1 and request.form.get("skip") == "1":
             return _wizard_advance(step)
-        elif step == 2:
-            site.pic_name = (request.form.get("pic_name") or "").strip() or None
-            site.pic_email = (request.form.get("pic_email") or "").strip() or None
-            site.pic_phone = (request.form.get("pic_phone") or "").strip() or None
-            db.session.commit()
-            return _wizard_advance(step)
-        elif step == 3:
-            site.smtp_host = (request.form.get("smtp_host") or "").strip() or None
-            raw_port = (request.form.get("smtp_port") or "").strip()
-            try:
-                site.smtp_port = int(raw_port) if raw_port else None
-            except ValueError:
-                error = "SMTP port must be a number."
-            if not error:
-                site.smtp_username = (request.form.get("smtp_username") or "").strip() or None
-                new_pw = (request.form.get("smtp_password") or "").strip()
-                if new_pw:
-                    site.smtp_password_enc = encrypt(new_pw)
-                site.smtp_from_email = (request.form.get("smtp_from_email") or "").strip() or None
-                site.smtp_from_name = (request.form.get("smtp_from_name") or "").strip() or None
-                sec = (request.form.get("smtp_security") or "starttls").strip()
-                site.smtp_security = sec if sec in ("none", "starttls", "ssl") else "starttls"
-                db.session.commit()
-                return _wizard_advance(step)
-        elif step == 4:
-            # Theme lives in per-user localStorage; the step 4 client-side JS
-            # has already written it. Nothing to persist server-side.
-            return _wizard_advance(step)
-        elif step == 5:
-            uploaded = request.files.get("footer_logo")
-            if uploaded and uploaded.filename:
-                old = site.footer_logo_filename
-                stored, _ = _save_upload(uploaded)
-                site.footer_logo_filename = stored
-                if old and old != stored:
-                    _delete_upload(old)
-            w = (request.form.get("footer_logo_width") or "").strip()
-            if w.isdigit() and 16 <= int(w) <= 150:
-                site.footer_logo_width = int(w)
-            link = (request.form.get("footer_logo_url") or "").strip()
-            site.footer_logo_url = link or None
-            db.session.commit()
-            return _wizard_advance(step)
-        elif step == 6:
-            site.turnstile_site_key = (request.form.get("turnstile_site_key") or "").strip() or None
-            new_secret = (request.form.get("turnstile_secret_key") or "").strip()
-            if new_secret:
-                site.turnstile_secret_key_enc = encrypt(new_secret)
-            wants_enabled = request.form.get("turnstile_enabled") == "1"
-            site.turnstile_enabled = bool(
-                wants_enabled and site.turnstile_site_key and site.turnstile_secret_key_enc
-            )
+        error = _SAVE[meta["key"]](site)
+        if not error:
             db.session.commit()
             return _wizard_advance(step)
 
-    meta = WIZARD_STEPS[step - 1]
     return render_template(
         "setup.html",
         step=step,

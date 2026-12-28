@@ -5,7 +5,7 @@
         <section class="card data-card">
           <div class="data-card-head">
             {{ icon('clock') }}
-            <span>Server Timezone {% call chip('Server Timezone') %}Determines what TS Pro calls "today" and "now" — used by the public meetings block and any other time-dependent display. Set this to your fellowship's local timezone, regardless of where the server is hosted.{% endcall %}</span>
+            <span>Server Timezone {% call chip('Server Timezone') %}Determines what TS Pro calls "today" and "now" — used by the marathon schedules and any other time on the website. Set this to your own local timezone, regardless of where the server is hosted.{% endcall %}</span>
           </div>
           {% set _tz_current = site.timezone or 'UTC' %}
           {% set _tz_now = now_in_timezone(_tz_current) %}

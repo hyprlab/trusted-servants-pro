@@ -1,6 +1,6 @@
 {#- The admin shell's sidebar: the logo, the tool dock (Search,
-   Notifications, Watchtower, Website), the Dashboard row and the
-   nav, and the account card with the light or dark toggle. -#}
+   Notifications, Watchtower, the public site), the nav with every screen of
+   the Marathon website, and the account card with the light or dark toggle. -#}
   <aside class="sidebar">
     {# The logo stays put at the top. #}
     {# The fellowship's logo (Settings > Branding > Sidebar Logo), linked
@@ -15,22 +15,17 @@
       </a>
       <span class="brand-app" id="sidebar-brand-app"{% if _flogo %} hidden{% endif %}>
         <img class="brand-logo" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
-        <span class="brand-name">TS Pro</span>
+        <span class="brand-name">TS Pro <span class="brand-edition">Marathon</span></span>
       </span>
     </div>
     {# The tool dock, pinned under the logo in a card like the account
-       card at the foot: Search, Notifications and Watchtower as icon
-       buttons, then Website as a pair, its admin and the public
-       site. Each button names itself in a tooltip (.side-dock-tip) shown
-       at once on hover or keyboard focus. Each button's gate matches the
-       legacy link's visibility in app/sidebar.py, so there is exactly
-       one way in to each.
+       card at the foot: Search, Notifications, Watchtower and the public
+       site as icon buttons. Each button names itself in a tooltip
+       (.side-dock-tip) shown at once on hover or keyboard focus.
 
-       Website: only admins (can_edit_frontend) reach its admin, so
-       only they get the pair: the module's admin, and the public site
-       with the live dot (it serves them a preview while the site is
-       off). Everyone else gets just a link to the public site, and only
-       while it is live. Swapped whole by tspSwapPage in admin/page-swap.js. #}
+       The public site has the live dot: while it is off, admins see a
+       preview of it and everyone else gets no button. Swapped whole by
+       tspSwapPage in admin/page-swap.js. #}
     {% set _fe_on = site and site.frontend_module_enabled %}
     {% set _can_fe = _fe_on and current_user.can_edit_frontend() %}
     {% set _fe_live = _fe_on and site.frontend_enabled %}
@@ -52,66 +47,32 @@
       </button>
       {% endif %}
       {% if current_user.is_admin() %}
-      {#- The pip is the total, colored by the most urgent kind present;
-          the tooltip lists each kind. Every chip always renders (hidden
-          at 0) so the /_live/counts poller can reveal, update and hide
-          it without a reload. data-live-chip-sum lists the keys it sums,
-          most urgent first, each with its color. -#}
-      {%- set _wt_abuse = recovery_contacts_abuse_count or 0 -%}
-      {%- set _wt_pending = pending_access_count or 0 -%}
+      {#- The pip counts the locked accounts. It always renders (hidden at 0)
+          so the /_live/counts poller can reveal, update and hide it without
+          a reload. -#}
       {%- set _wt_locked = locked_accounts_count or 0 -%}
-      {%- set _watchtower_total = _wt_abuse + _wt_pending + _wt_locked -%}
-      {%- set _wt_tone = 'danger' if _wt_abuse else ('warn' if _wt_pending else 'muted') -%}
       <a class="icon-btn side-dock-btn{% if 'watchtower' in _ep %} is-active{% endif %}" href="{{ url_for('main.watchtower') }}"
          {% if 'watchtower' in _ep %}aria-current="page"{% endif %} aria-label="Watchtower">
         {{ icon('shield') }}
-        <span class="nav-badge nav-badge-{{ _wt_tone }} side-dock-pip"
-              data-live-chip-sum="recovery_contacts_abuse:danger pending_access:warn locked_accounts:muted"
-              {% if not _watchtower_total %}hidden{% endif %}>{{ _watchtower_total }}</span>
+        <span class="nav-badge nav-badge-muted side-dock-pip" data-live-chip="locked_accounts"
+              {% if not _wt_locked %}hidden{% endif %}>{{ _wt_locked }}</span>
         <span class="side-dock-tip" aria-hidden="true">Watchtower
-          <span class="side-item-chips" data-live-chip-group="recovery_contacts_abuse pending_access locked_accounts"
-                {% if not _watchtower_total %}hidden{% endif %}>
-            <span class="nav-badge nav-badge-danger" data-live-chip="recovery_contacts_abuse" {% if not _wt_abuse %}hidden{% endif %}>{{ _wt_abuse }}</span><span class="side-dock-tip-note" data-live-chip-label="recovery_contacts_abuse" {% if not _wt_abuse %}hidden{% endif %}>flagged</span>
-            <span class="nav-badge nav-badge-warn" data-live-chip="pending_access" {% if not _wt_pending %}hidden{% endif %}>{{ _wt_pending }}</span><span class="side-dock-tip-note" data-live-chip-label="pending_access" {% if not _wt_pending %}hidden{% endif %}>pending</span>
-            <span class="nav-badge nav-badge-muted" data-live-chip="locked_accounts" {% if not _wt_locked %}hidden{% endif %}>{{ _wt_locked }}</span><span class="side-dock-tip-note" data-live-chip-label="locked_accounts" {% if not _wt_locked %}hidden{% endif %}>locked</span>
-          </span>
+          <span class="side-dock-tip-note" data-live-chip-label="locked_accounts" {% if not _wt_locked %}hidden{% endif %}>(locked accounts)</span>
         </span>
       </a>
       {% endif %}
-      {% if _can_fe %}
-      <span class="side-dock-pair">
-        {% set _fe_active = _ep.startswith(website_screens()) and not _ep.startswith('main.frontend_form_submission') %}
-        <a class="icon-btn side-dock-btn{% if _fe_active %} is-active{% endif %}" href="{{ url_for(website_overview(site)) }}"
-           {% if _fe_active %}aria-current="page"{% endif %} aria-label="{{ website_label(site) }} admin">
-          {{ icon('layout-grid') }}
-          <span class="nav-badge nav-badge-warn side-dock-pip" {% if website.total_count %}data-live-chip="{{ website.total_count }}" {% endif %}{% if not website_counts[website.total_count] %}hidden{% endif %}>{{ website_counts[website.total_count] or 0 }}</span>
-          <span class="side-dock-tip" aria-hidden="true">{{ website_label(site) }} admin</span>
-        </a>
-        <a class="icon-btn side-dock-btn" href="{{ url_for('frontend.index') }}" target="_blank" rel="noopener"
-           aria-label="Open the public site in a new tab ({{ 'live' if _fe_live else 'off, visible only to admins' }})">
-          {{ icon('external-link') }}
-          <span class="side-live-dot side-dock-dot{% if _fe_live %} is-live{% endif %}"></span>
-          <span class="side-dock-tip" aria-hidden="true">{{ 'Public site, live' if _fe_live else 'Public site, off (only admins can see it)' }}</span>
-        </a>
-      </span>
-      {% elif _fe_live %}
+      {% if _can_fe or _fe_live %}
       <a class="icon-btn side-dock-btn" href="{{ url_for('frontend.index') }}" target="_blank" rel="noopener"
-         aria-label="Open the public site in a new tab">
-        {{ icon('globe') }}
-        <span class="side-dock-tip" aria-hidden="true">Public site</span>
+         aria-label="Open the public site in a new tab ({{ 'live' if _fe_live else 'off, visible only to admins' }})">
+        {{ icon('external-link') }}
+        <span class="side-live-dot side-dock-dot{% if _fe_live %} is-live{% endif %}"></span>
+        <span class="side-dock-tip" aria-hidden="true">{{ 'Public site, live' if _fe_live else 'Public site, off (only admins can see it)' }}</span>
       </a>
       {% endif %}
     </div>
-    {# Between the dock and the footer, everything scrolls together: the
-       Dashboard row and the nav (admin/ui-helpers.js remembers the offset per tab). #}
+    {# Between the dock and the footer, the nav scrolls
+       (admin/ui-helpers.js remembers the offset per tab). #}
     <div class="sidebar-scroll" id="sidebar-scroll">
-    <nav class="side-top" aria-label="Dashboard">
-      <a class="{% if _ep == 'main.index' %}active{% endif %}" href="{{ url_for('main.index') }}"
-         {% if _ep == 'main.index' %}aria-current="page"{% endif %}>
-        <span class="nav-icon" aria-hidden="true">{{ icon('home') }}</span>
-        <span class="nav-label">Dashboard</span>
-      </a>
-    </nav>
     <nav id="sidebar-nav" aria-label="TS Pro admin">
       {% include "_sidebar_nav.html" %}
     </nav>
@@ -134,7 +95,14 @@
           <span class="theme-icon-light">{{ icon('sun') }}</span><span class="theme-icon-dark">{{ icon('moon') }}</span>
         </button>
         <button type="button" class="icon-btn user-card-btn" data-open-modal="settings-modal" title="Settings" aria-label="Settings">{{ icon('settings') }}</button>
-        <a class="icon-btn user-card-btn" href="{{ url_for('auth.logout') }}" title="Sign out" aria-label="Sign out">{{ icon('log-out') }}</a>
+        <button type="button" class="icon-btn user-card-btn" popovertarget="signout-ask" title="Sign out" aria-label="Sign out">{{ icon('log-out') }}</button>
+      </div>
+      {# Sign out asks first, just above the card. The browser closes it on
+         Esc or a click elsewhere. #}
+      <div class="signout-ask" id="signout-ask" popover role="dialog" aria-labelledby="signout-ask-title">
+        <p id="signout-ask-title">Sign out of TS Pro?</p>
+        <button type="button" class="btn btn-sm" popovertarget="signout-ask" popovertargetaction="hide">Cancel</button>
+        <a class="btn btn-sm btn-primary" href="{{ url_for('auth.logout') }}">Sign out</a>
       </div>
     </div>
   </aside>

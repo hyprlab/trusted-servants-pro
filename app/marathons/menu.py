@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The Marathon website's menu in TS Pro admin (app/fe_admin_nav.py): its own
-screens, and the ones every website has."""
+"""The admin sidebar's screens (app/sidebar.py, through app/fe_admin_nav.py):
+the Marathon website's own, and the ones every website has."""
 
 _LOOK = ("emails",)
 _STRUCTURE = ("header", "footer")
 _CONTENT = ("homepage", "pages")
+_FILES = ("files", "File Browser", "folder", "main.media_list", ("main.media_list", "main.media_file"))
 _SITE = ("maintenance", "redirects", "caching", "cookies", "library", "metrics")
 
 # (key, name, icon, endpoint, the endpoints it is the current entry on)
@@ -56,7 +57,8 @@ def sections(rows):
                     "layout-grid",
                     "main.marathon_dashboard",
                     ("main.marathon_dashboard",),
-                )
+                ),
+                _FILES,
             ],
         ),
         (

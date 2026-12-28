@@ -1,9 +1,33 @@
 # Release notes of the marathon edition
 
-What's new in TS Pro with the Marathon website. The dashboard's What's new
-widget lists these among TS Pro's own.
+What's new in TS Pro with the Marathon website. The overview's What's new
+card lists these among TS Pro's own.
 
 ## Unreleased
+
+New features:
+
+- admin made for the Marathon website alone, with all its screens in the main sidebar
+- signing in opens the marathon overview
+- search in the admin finds marathons and groups
+- Backups and What's new on the overview
+- marathon artwork and group logos in the File Browser, with a warning before one in use is deleted
+
+Changes:
+
+- all other modules removed from the admin; their data stays in the database
+- Request access gone from the sign-in page; groups sign up on the website
+- new users are always admins
+- Sign out asks first
+- the question before a delete opens as a small pop-up instead of a drawer
+- "Marathon" after the name in the sidebar and on the sign-in page
+- shorter first-run setup, without the Public Information Chair step
+- external links under their own Settings section, Sidebar links
+
+Fixes:
+
+- a new or changed sidebar link shows right away
+- answering no to "Delete this link?" keeps the link
 
 ## 6.2.0-marathon.1 — 2026-12-27 (latest)
 

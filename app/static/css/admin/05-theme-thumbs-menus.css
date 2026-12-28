@@ -148,10 +148,8 @@
    fields. Each row collapses on narrow card widths so the layout stays
    adaptive regardless of viewport, sidebar, or surrounding chrome.
    Why container queries instead of @media: on the frontend admin page
-   this card lives inside the main app sidebar (248px) + .content
-   padding + a secondary fe-admin subnav (--fe-subnav-w + gap) + card
-   padding, so its actual width is ~viewport−550px. Viewport-keyed breakpoints
-   guess wrong and the 5-col row grid overflows by ~1100px viewport. */
+   this card lives beside the sidebar (248px) and inside .content and card
+   padding, so viewport-keyed breakpoints guess its width wrong. */
 .fe-header-grid-item-wide {
   grid-column: 1 / -1;
   container-type: inline-size;

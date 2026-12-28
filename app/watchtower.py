@@ -23,7 +23,6 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import func, or_
 
 from .models import (
-    AccessRequest,
     ActivityLog,
     DeletedFile,
     IPBlock,
@@ -39,7 +38,7 @@ from .models import (
 
 # ─── KPI tiles ───────────────────────────────────────────────────
 def overview_kpis():
-    """Return the six headline numbers shown across the top of the
+    """Return the headline numbers shown across the top of the
     Watchtower overview tab. Each is computed cheaply against an
     indexed column so the dashboard stays snappy even on a multi-year
     install."""
@@ -69,12 +68,6 @@ def overview_kpis():
         .scalar()
         or 0
     )
-    pending_requests = int(
-        db.session.query(func.count(AccessRequest.id))
-        .filter(AccessRequest.status == "pending", AccessRequest.is_archived.is_(False))
-        .scalar()
-        or 0
-    )
     trash_count = int(
         db.session.query(func.count(DeletedFile.id))
         .filter(or_(DeletedFile.expires_at.is_(None), DeletedFile.expires_at > now))
@@ -92,7 +85,6 @@ def overview_kpis():
         "uniques_today": uniques_today,
         "online_now": online_now,
         "failed_logins_24h": failed_logins_24h,
-        "pending_requests": pending_requests,
         "trash_count": trash_count,
         "blocked_ips": blocked_ips,
     }
@@ -462,20 +454,6 @@ def anomaly_signals():
                 "level": "critical",
                 "title": f"Concentrated attack from {top[0]}",
                 "detail": f"{int(top[1])} failed login attempts from a single IP in the last 24 hours.",
-            }
-        )
-
-    rc_abuse = recovery_contact_abuse_count()
-    if rc_abuse:
-        out.append(
-            {
-                "level": "warn",
-                "title": "Flagged Recovery Contacts requests",
-                "detail": (
-                    f"{rc_abuse} suspicious update/removal request"
-                    f"{'s' if rc_abuse != 1 else ''} flagged — review and block below."
-                ),
-                "anchor": "wt-rc-abuse",
             }
         )
 

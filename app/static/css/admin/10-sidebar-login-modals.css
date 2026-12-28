@@ -1,9 +1,7 @@
 /* ── Top of the sidebar (base.html). Under the logo, the tool dock: a card
-   like the account card at the foot, with Search, Notifications and
-   Watchtower as icon buttons, then Website as a pair (its admin, the
-   public site). Each button names itself in a tooltip. Below it, in the
-   scroll area, the Dashboard row, styled like the nav links (same size,
-   hover and current-page bar), with no rule between it and the nav. ── */
+   like the account card at the foot, with Search, Notifications, Watchtower
+   and the public site as icon buttons. Each button names itself in a
+   tooltip. ── */
 .side-dock { flex: 0 0 auto; position: relative; z-index: 2; display: flex; align-items: center; gap: var(--gap-xs);
   margin: 0 0 var(--gap-sm); }
 .icon-btn.side-dock-btn { position: relative; min-width: 0; padding: 0; border: 0; font-family: inherit; border-radius: var(--r-lg); transition: background 120ms ease, color 120ms ease; }
@@ -18,46 +16,26 @@
 .nav-badge.side-dock-pip.nav-badge-muted { background: var(--muted); color: #fff; }
 .side-live-dot.side-dock-dot { position: absolute; top: 3px; left: calc(50% + 7px); width: 7px; height: 7px;
   box-shadow: 0 0 0 2px var(--bg); }
-/* Every button is the same width: each takes one share of the row, the
-   pair two. A light divider stands between each two, in the gap. */
-.side-dock > * + *::before, .side-dock-pair > * + *::before { content: ""; position: absolute; top: 9px; bottom: 9px; width: 1px;
+/* Every button is the same width: each takes one share of the row. A light divider stands between each two, in the gap. */
+.side-dock > * + *::before { content: ""; position: absolute; top: 9px; bottom: 9px; width: 1px;
   background: var(--border); pointer-events: none; }
 .side-dock > * + *::before { left: calc(var(--gap-xs) / -2 - 0.5px); }
-.side-dock-pair > * + *::before { left: -0.5px; }
-/* Website: its admin and the public site, joined. */
-.side-dock-pair { position: relative; flex: 2 1 0; min-width: 0; display: flex; border-radius: var(--r-lg); background: var(--panel);
-  box-shadow: 0 0 0 1px var(--border); }
-.side-dock-pair > .icon-btn.side-dock-btn { border-radius: 0; }
-.side-dock-pair > .icon-btn.side-dock-btn:first-child { border-radius: var(--r-lg) 0 0 var(--r-lg); }
-.side-dock-pair > .icon-btn.side-dock-btn:last-child { border-radius: 0 var(--r-lg) var(--r-lg) 0; }
-.side-dock-pair > .icon-btn.side-dock-btn:hover { box-shadow: none; background: var(--hover); }
-.side-dock-pair > .icon-btn.side-dock-btn.is-active { background: var(--brand-soft); }
-.side-dock-pair .side-dock-pip, .side-dock-pair .side-dock-dot { box-shadow: 0 0 0 2px var(--panel); }
 /* The tooltip (the help tooltip's look), shown at once on hover or focus. */
 .side-dock-tip { display: inline-flex; align-items: center; gap: var(--gap-xs); left: 50%; transform: translateX(-50%);
   padding: 4px 8px; font-weight: 500; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 100ms ease; }
 /* The end buttons' tooltips line up with their outer edge, so the first
    doesn't run off the left of the viewport nor the last off the right. */
 .side-dock > .side-dock-btn:first-child .side-dock-tip { left: 0; transform: none; }
-.side-dock-pair > .side-dock-btn:last-child .side-dock-tip, .side-dock > .side-dock-btn:last-child .side-dock-tip { left: auto; right: 0; transform: none; }
+.side-dock > .side-dock-btn:last-child .side-dock-tip { left: auto; right: 0; transform: none; }
 .side-dock-btn:hover .side-dock-tip, .side-dock-btn:focus-visible .side-dock-tip { opacity: 1; }
-/* Watchtower's tooltip lists each kind on its own line under the name. */
-.side-dock-tip:has(.side-item-chips:not([hidden])) { flex-direction: column; align-items: flex-start; gap: var(--gap-2xs); padding: 6px 10px; }
-.side-dock-tip .side-item-chips { display: grid; grid-template-columns: auto auto; gap: var(--gap-2xs) var(--gap-xs); }
-.side-dock-tip .side-item-chips .nav-badge { justify-self: start; }
 .side-dock-tip-note { color: var(--muted); }
 .side-dock-tip-note[hidden] { display: none; }
 @media (hover: none) { .side-dock-btn:hover .side-dock-tip { opacity: 0; } }
-/* The Dashboard row: a nav link like the rest (01-base.css), set apart from the sections. */
-.sidebar .side-top { flex: 0 0 auto; margin: 2px 0 6px; padding-bottom: 10px; }
 .side-item-kbd { flex: 0 0 auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: var(--fs-2xs); color: var(--muted); background: var(--panel); border: 1px solid var(--border);
   border-radius: 5px; padding: 0 5px; line-height: 1.6; }
-.side-item-chips .nav-badge { flex: 0 0 auto; margin: 0; padding: 1px 7px;
-  font-size: var(--fs-2xs); line-height: 1.3; min-width: 18px; text-align: center; }
 .nav-badge.sidebar-notif-chip { background: #f59e0b; color: #fff; }
-.sidebar-notif-chip[hidden], .side-item-chips[hidden] { display: none; }
-.side-item-chips { display: inline-flex; align-items: center; gap: var(--gap-2xs); flex: 0 0 auto; }
+.sidebar-notif-chip[hidden] { display: none; }
 /* The public site's state: green and pulsing when live, grey when off. */
 .side-live-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%;
   background: color-mix(in srgb, var(--text) 28%, transparent); }
@@ -241,10 +219,8 @@ html[data-theme="dark"] :is(.login-hero, .la-preview).logo-adapt-dark .login-her
 .login-hero-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: var(--gap-5xl); text-align: center; }
 .login-hero-logo { width: 32px; height: auto; display: block; flex: none; }
 .login-hero-title { color: var(--hero-ink); font-weight: 700; font-size: var(--fs-lg); white-space: nowrap; }
-.login-request-btn { background: var(--hero-ink); color: var(--hero-ink-inv); border: 0; border-radius: var(--r-btn);
-  padding: 10px 22px; font-size: var(--fs-base); font-weight: 600; cursor: pointer;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.18); transition: transform 120ms ease, background 120ms ease; }
-.login-request-btn:hover { background: color-mix(in srgb, var(--hero-ink) 90%, var(--hero-ink-inv)); transform: translateY(-1px); }
+/* The panel's background is the admin's choice, so its gray is the panel's own ink, fainter. */
+:is(.login-hero, .la-preview) .brand-edition { color: inherit; opacity: 0.7; }
 .login-hero-footer { position: absolute; bottom: 32px; left: 0; right: 0; display: flex; align-items: center; justify-content: center; z-index: 1; }
 /* The app's icon and name are one link to gettspro.com, with no hover
    decoration. */
@@ -293,40 +269,6 @@ html[data-theme="dark"] :is(.login-hero, .la-preview).logo-adapt-dark .login-her
   .login-form-footer { position: absolute; bottom: 24px; left: 0; right: 0;
     flex-direction: column; align-items: center; margin-top: 0; }
 }
-
-/* Request-access modal */
-.modal-panel.request-access-panel { max-width: 400px; width: calc(100% - 32px); margin: 5vh auto; position: relative;
-  background: var(--panel); border-radius: 18px; padding: 32px 36px 36px; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
-  max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
-.request-access-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px;
-  color: var(--access); font-size: var(--fs-xl); background: transparent; border: 0; border-radius: 0;
-  display: grid; place-items: center; cursor: pointer; }
-.request-access-close:hover { background: transparent; color: var(--access-hover); }
-.request-access-title { text-align: center; font-size: var(--fs-xl); font-weight: 700; color: var(--text);
-  margin: 4px 0 24px; line-height: 1.25; }
-.request-access-form { display: flex; flex-direction: column; gap: var(--gap-2xl);
-  flex: 1 1 auto; min-height: 0; overflow-y: auto;
-  scrollbar-width: none; -ms-overflow-style: none; }
-.request-access-form::-webkit-scrollbar { display: none; }
-.request-access-form label { display: flex; flex-direction: column; gap: var(--gap-xs); font-size: var(--fs-base); color: var(--text); font-weight: 500; }
-.request-access-form .req { color: var(--danger, #e11d48); }
-.request-access-form input[type="text"],
-.request-access-form input[type="tel"],
-.request-access-form input[type="email"],
-.request-access-form textarea { padding: 12px 14px; border-radius: var(--r-md); border: 1px solid var(--border);
-  background: var(--panel); color: var(--text); font-size: var(--fs-base); }
-.request-access-form textarea { font-family: inherit; line-height: 1.45; resize: vertical; }
-.request-access-form input:focus, .request-access-form textarea:focus { outline: none; border-color: var(--access); box-shadow: 0 0 0 3px var(--brand-soft); }
-.request-access-roles { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--gap-md); }
-.request-access-roles legend { font-size: var(--fs-base); font-weight: 500; color: var(--text); padding: 0; margin-bottom: 8px; }
-.request-access-roles .check { display: flex; flex-direction: row; align-items: center; gap: var(--gap-md);
-  font-weight: 400; color: var(--text); font-size: var(--fs-base); }
-.request-access-roles .check input { width: 18px; height: 18px; accent-color: var(--access); }
-.request-access-meeting .center-label { text-align: center; display: block; color: var(--text); font-weight: 400; font-size: var(--fs-base); }
-.request-access-actions { margin-top: 4px; }
-.request-access-submit { background: var(--access); color: #fff; border: 0; border-radius: var(--r-btn); padding: 12px 28px;
-  font-size: var(--fs-base); font-weight: 600; cursor: pointer; }
-.request-access-submit:hover { background: var(--access-hover); }
 
 .btn-copy { font-size: var(--fs-2xs); padding: 3px 8px; }
 

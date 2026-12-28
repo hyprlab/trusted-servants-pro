@@ -142,6 +142,7 @@ def frontend_page_edit(page_id):
     active_layout = _page_active_layout(page, layouts)
     if row.id != s.current_homepage_id:
         session["fe_last_page"] = row.id
+    left_out = s.website.hidden_elements()
     # The content as a list of sections (app/builder/legacy.py): what the
     # MCP tools read and write; the builder writes its tree here instead.
     return render_template(
@@ -157,7 +158,7 @@ def frontend_page_edit(page_id):
         active_layout=active_layout,
         active_layout_key=(page.layout_key or "custom"),
         active_layout_customized=_page_is_customized(page, active_layout),
-        page_block_catalog=_PAGE_BLOCK_CATALOG,
+        page_block_catalog=[b for b in _PAGE_BLOCK_CATALOG if f"ts_{b['key']}" not in left_out],
         draft_active=draft_active,
         draft_saved_at=row.draft_saved_at if draft_active else None,
     )

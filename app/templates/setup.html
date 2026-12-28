@@ -70,20 +70,7 @@
       </ul>
       {% endif %}
 
-      {# ========== Step 2: Public Info Chair ========== #}
-      {% if step_key == 'pic' %}
-      <label>Name
-        <input type="text" name="pic_name" value="{{ site.pic_name or '' }}" autocomplete="name" autofocus>
-      </label>
-      <label>Email
-        <input type="email" name="pic_email" value="{{ site.pic_email or '' }}" autocomplete="email">
-      </label>
-      <label>Phone
-        <input type="tel" name="pic_phone" value="{{ site.pic_phone or '' }}" autocomplete="tel">
-      </label>
-      {% endif %}
-
-      {# ========== Step 3: SMTP ========== #}
+      {# ========== Step 2: SMTP ========== #}
       {% if step_key == 'smtp' %}
       <div class="row">
         <label>SMTP host
@@ -123,7 +110,7 @@
       </div>
       {% endif %}
 
-      {# ========== Step 4: Theme ========== #}
+      {# ========== Step 3: Theme ========== #}
       {% if step_key == 'theme' %}
       <div class="ds-seg-btns theme-mode" role="radiogroup" aria-label="Light or dark">
         <button type="button" role="radio" aria-checked="false" data-theme-pref-value="system">{{ icon('monitor') }}Follow system</button>
@@ -133,7 +120,7 @@
       <p class="muted small">Saved to your account as you pick. You can change it later in Settings → Appearance.</p>
       {% endif %}
 
-      {# ========== Step 5: Branding ========== #}
+      {# ========== Step 4: Branding ========== #}
       {% if step_key == 'branding' %}
       {% if site.footer_logo_filename %}
       <div class="setup-logo-preview">
@@ -158,7 +145,7 @@
       </div>
       {% endif %}
 
-      {# ========== Step 6: Turnstile ========== #}
+      {# ========== Step 5: Turnstile ========== #}
       {% if step_key == 'turnstile' %}
       <p class="muted small">
         Optional. Create a site at

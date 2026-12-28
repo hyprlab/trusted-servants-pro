@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // The admin shell: the CSRF header on fetches, light or dark, the phone
-// menu and the Hide main sidebar switch, sidebar sections, floating help
-// tooltips and the branding logo preview. It starts window.tspAdmin, the
+// menu, sidebar sections, floating help tooltips and the branding logo
+// preview. It starts window.tspAdmin, the
 // namespace the admin/ files share helpers through.
 // Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 (function installCsrfFetch() {
@@ -85,35 +85,6 @@ window.tspAdmin = {};
 
   const menu = document.getElementById("menu-toggle");
   const side = document.querySelector(".sidebar");
-
-  // Hide main sidebar switch in the website subnav: hides or shows the
-  // main app sidebar at once, then saves the per-user pref. A failed
-  // save puts the switch and the layout back.
-  document.addEventListener("change", e => {
-    const box = e.target.closest && e.target.closest("[data-fe-wide]");
-    if (!box) return;
-    const html = document.documentElement;
-    const apply = on => {
-      document.body.classList.toggle("fe-admin-autohide", on);
-      document.querySelectorAll("[data-fe-wide]").forEach(b => { b.checked = on; });
-      if (side) side.classList.remove("open");
-    };
-    const flip = on => {
-      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!document.startViewTransition || still) { apply(on); return; }
-      html.classList.add("fe-wide-flip");
-      const vt = document.startViewTransition(() => apply(on));
-      vt.finished.finally(() => html.classList.remove("fe-wide-flip"));
-    };
-    const on = box.checked;
-    flip(on);
-    const fd = new FormData();
-    if (on) fd.append("fe_admin_autohide_sidebar", "1");
-    fetch(box.dataset.feWide, { method: "POST", body: fd,
-                                headers: { "X-Requested-With": "fetch" } })
-      .then(r => { if (!r.ok) throw new Error(r.status); })
-      .catch(() => flip(!on));
-  });
   if (menu && side) {
     menu.addEventListener("click", e => {
       e.stopPropagation();
@@ -124,26 +95,14 @@ window.tspAdmin = {};
       if (side.contains(e.target) || (menu && menu.contains(e.target))) return;
       side.classList.remove("open");
     });
-    side.querySelectorAll("nav a").forEach(a =>
-      a.addEventListener("click", () => {
-        // Auto-hide context (body.fe-admin-autohide): when the click
-        // is leaving the website admin entirely (i.e. the link
-        // does not go to another /frontend/… page), keep the sidebar
-        // open through the navigation. The destination page won't
-        // carry the auto-hide body class so its own sidebar will be
-        // statically visible anyway — sliding the current one away
-        // before the reload only produces a distracting flash.
-        if (document.body.classList.contains("fe-admin-autohide")) {
-          const href = a.getAttribute("href") || "";
-          if (href && !href.includes("/frontend/")) return;
-        }
-        side.classList.remove("open");
-      }));
+    side.addEventListener("click", e => {
+      if (e.target.closest("nav a")) side.classList.remove("open");
+    });
   }
 
   // ── Sidebar section collapse/expand ───────────────────────────────
-  // The labelled sections in #sidebar-nav (Intergroup / External /
-  // Admin) render with a toggle button as their divider. Click flips
+  // The labelled sections in #sidebar-nav (Marathons, Look and
+  // so on) render with a toggle button as their divider. Click flips
   // aria-expanded + hides the items wrapper; per-section state is
   // persisted in localStorage so it survives reloads and the AJAX
   // nav refresh fired after Settings saves.

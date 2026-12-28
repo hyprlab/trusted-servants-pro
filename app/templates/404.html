@@ -35,19 +35,16 @@
   </p>
 
   <div class="admin-404-actions">
-    <a class="btn btn-primary" href="{{ url_for('main.index') }}">Dashboard</a>
-    <a class="btn" href="{{ url_for('main.meetings') }}">Meetings</a>
-    <a class="btn" href="{{ url_for('main.libraries') }}">Libraries</a>
-    {% if current_user.is_authenticated and current_user.is_admin() and site and site.posts_enabled %}
-      <a class="btn" href="{{ url_for('main.posts') }}">Announcements &amp; Events</a>
-    {% endif %}
+    <a class="btn btn-primary" href="{{ url_for('main.index') }}">Overview</a>
+    <a class="btn" href="{{ url_for('main.marathon_list') }}">Marathons</a>
+    <a class="btn" href="{{ url_for('main.marathon_groups') }}">Groups</a>
   </div>
 
   <p class="muted smaller admin-404-foot">
     Looking for something specific?
     <a href="{{ request.referrer or url_for('main.index') }}">Go back</a>
     or
-    <a href="{{ url_for('main.index') }}">start over from the dashboard</a>.
+    <a href="{{ url_for('main.index') }}">start over from the overview</a>.
   </p>
 </section>
 {% endblock %}

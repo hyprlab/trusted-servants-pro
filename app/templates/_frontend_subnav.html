@@ -1,80 +1,8 @@
-{# Secondary sidebar for the website admin area. Used inside every
-   /tspro/frontend/* page to give the GitHub-style grouped settings layout. #}
-<aside class="fe-subnav" aria-label="Website sections"{% if website.uses_drawers %} data-drawers{% endif %}>
-  <div class="fe-subnav-head">
-    <div class="fe-subnav-sub">
-      {% if site and site.maintenance_on %}
-        <a class="fe-subnav-status warn" href="{{ url_for('main.frontend_maintenance') }}">● Maintenance</a>
-      {% elif site and site.frontend_enabled %}
-        <span class="fe-subnav-status on">● Live</span>
-      {% else %}
-        <span class="fe-subnav-status off">● Off</span>
-      {% endif %}
-    </div>
-    {# Folds the main app sidebar away so these pages get the whole
-       window. The same per-user pref as the overview's Customize modal;
-       admin/shell.js flips it in place and saves it in the background. #}
-    <label class="mode-toggle fe-subnav-wide" title="Hide the main sidebar on these pages">
-      <input type="checkbox" data-fe-wide="{{ url_for('main.frontend_autohide_sidebar_save') }}"
-             {% if current_user.fe_admin_autohide_sidebar %}checked{% endif %}>
-      <span class="mode-track"><span class="mode-thumb"></span></span>
-      <span>Hide main sidebar</span>
-    </label>
-  </div>
-
-  {# One list (app/fe_admin_nav.py) drives both views: the desktop link
-     list, and below 900px a native <select> so a phone gets one tap
-     instead of rows of wrapped links. CSS shows one or the other. #}
-  {% set _fe_nav = fe_subnav(site) %}
-  <label class="fe-subnav-select-wrap">
-    <span class="muted smaller">Jump to:</span>
-    <select class="fe-subnav-select" data-fe-subnav-select>
-      {% for group, items in _fe_nav %}
-        {% if group %}<optgroup label="{{ group }}">{% endif %}
-        {% for it in items %}
-        <option value="{{ it.href }}" {% if it.active %}selected{% endif %}>{{ it.label }}{% if it.external %} ↗{% endif %}</option>
-        {% endfor %}
-        {% if group %}</optgroup>{% endif %}
-      {% endfor %}
-    </select>
-  </label>
-
-  <nav class="fe-subnav-nav">
-    {% for group, items in _fe_nav %}
-      {% if group %}<div class="fe-subnav-group">
-      <div class="fe-subnav-group-label">{{ group }}</div>{% endif %}
-      {% for it in items %}
-      <a href="{{ it.href }}" class="fe-subnav-link{% if it.active %} active{% endif %}"
-         {% if it.active %}aria-current="page"{% endif %}>
-        {{ icon(it.icon) }}<span>{{ it.label }}</span>{% if it.chip %}<span class="fe-subnav-ext"><span class="nav-badge nav-badge-warn" data-live-chip="{{ it.chip[0] }}" title="{{ it.chip[1] }}" {% if not website_counts[it.chip[0]] %}hidden{% endif %}>{{ website_counts[it.chip[0]] or 0 }}</span></span>{% endif %}{% if it.external %}<span class="fe-subnav-ext" title="Opens in Watchtower">{{ icon('external-link') }}</span>{% endif %}
-      </a>
-      {% endfor %}
-      {% if group %}</div>{% endif %}
-    {% endfor %}
-  </nav>
-</aside>
-
-{# Navigate-on-change for the mobile section picker. Native <select>
-   onChange is one tap on a phone vs. opening a hamburger + scanning
-   a list, which is exactly the UX the wrap-flex pill row was missing. #}
-<script>
-(function () {
-  var sel = document.querySelector('[data-fe-subnav-select]');
-  if (!sel) return;
-  sel.addEventListener('change', function () {
-    if (sel.value) window.location.assign(sel.value);
-  });
-})();
-</script>
-
-{# Sticky save bar — JS shows it (bouncing) whenever any tracked form
-   inside .fe-admin-main becomes dirty. Fixed at the bottom of the
-   sidebar column so it stays in reach while scrolling long pages.
-   Rendered as a sibling of the subnav (NOT inside it) so it lives at
-   the document root's stacking context — `.fe-subnav` is
-   `position: sticky` which creates a local stacking context that
-   would otherwise trap the bar's z-index below any open modal,
-   making the bar unreachable behind the modal's backdrop blur. #}
+{#- The yellow save bar of the website's screens (admin/save-bar.js): it shows
+   once a form in .fe-admin-main has unsaved edits. TS Pro has a second menu
+   here too; in the marathon edition those screens are in the sidebar. The bar
+   sits outside the page's columns so that no stacking context can put it
+   under an open dialog's backdrop. -#}
 <div class="fe-save-bar" id="fe-save-bar" hidden>
   <span class="fe-save-bar-msg">Unsaved changes</span>
   <button type="button" class="btn fe-save-bar-btn" id="fe-save-bar-btn">Save</button>

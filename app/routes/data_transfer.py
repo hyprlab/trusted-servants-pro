@@ -290,7 +290,7 @@ def _perform_data_import(zip_path):
                 else:
                     shutil.copy2(src, dst)
 
-        from .. import _backfill_media, _migrate_sqlite
+        from .. import _backfill_media, _migrate_sqlite, edition
         from ..crypto import init_fernet
 
         init_fernet(current_app)
@@ -314,6 +314,9 @@ def _perform_data_import(zip_path):
         dst_host = request.host if request else None
         host_changed = (not src_host) or (not dst_host) or (src_host != dst_host)
         ss = SiteSetting.query.first()
+        if ss:
+            edition.settle(ss)
+            db.session.commit()
         if ss and ss.turnstile_enabled and host_changed:
             ss.turnstile_enabled = False
             db.session.commit()

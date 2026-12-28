@@ -5,7 +5,7 @@ fellowships themselves. It is a module: its code is in `app/marathons/`, and in
 files named after it in `app/models/`, `app/routes/`, `app/builder/`,
 `app/bundle/`, `app/templates/` and `app/static/`.
 
-TS Pro's public side is either the Fellowship website or the Marathon website. Turn one on under **Settings → Modules**; the other goes off and keeps its pages, its settings and whether it was live.
+It is what the [marathon edition](RELEASING.md#editions) of TS Pro is for. That edition has no other modules: no meetings, libraries, Zoom accounts, posts, stories, blog, Intergroup, contacts or forms, and no Settings → Modules. Every screen of the website is in the sidebar, and signing in opens the **Overview**. An install that had other modules on keeps their data, but nothing shows it.
 
 ## Features
 
@@ -55,7 +55,7 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 
 ## Setting it up
 
-1. Turn on **Marathon website**. TS Pro adds a homepage, the Post a marathon and About pages, a list of fellowship types, and a design to start from: the Night Shift theme with a logo, an icon and a link preview image. Change any of it under **Design & branding**. The site stays off the air, and only admins see it, until you turn it on from its Overview.
+1. Go through the first-run setup. TS Pro has already added a homepage, the Post a marathon and About pages, a list of fellowship types, and a design to start from: the Night Shift theme with a logo, an icon and a link preview image. Change any of it under **Design & branding**. The site stays off the air, and only admins see it, until you turn it on from its Overview.
 2. Under **Design & branding**, pick a theme and set the name, logo, colors and fonts. A theme changes the layout as well as the colors, and keeps your changes when you switch away and back. Upload one logo for light backgrounds and one for dark: the header and the footer each show the one that stands out on the color behind it. Under **Style** you choose whether the site is light, dark or the same as the visitor's device, and whether visitors can switch. The **Icons** tab has the browser tab icon and the iPhone and iPad home screen icon, and **Sharing** has the description, title and image for search results and link previews. What the header and the footer hold is under **Header** and **Footer**, the site's usual time zone with it (**Footer → Options → Time zone**).
 3. Under **Fellowship types**, keep the types you want to offer, add your own and drag them into order. The public site shows a type once a published marathon has it.
 4. Set up email under **Settings → Domain / Email**. Fellowships confirm their address with a code when they sign up, so nobody can sign up without it. They also need it to reset a password.
@@ -96,7 +96,10 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 ## Adding and editing marathons yourself
 
 - **Marathons** lists every marathon. **Groups** lists the groups that post them, each with its fellowship type: choose a group to see only its marathons, or a type to see those of all its groups.
-- The **Overview** has the visitor numbers, the marathons coming up, the sign-up link for groups, the pages and the redirects. **Customize** picks which of them you see, and you can drag them into another order. Both are yours alone.
+- The **Overview** has the visitor numbers, the marathons coming up, the sign-up link for groups, the pages, the redirects, the backups and what's new in TS Pro. **Customize** picks which of them you see, and you can drag them into another order. Both are yours alone.
+- **File Browser**, second in the sidebar, lists the artwork of every marathon and the logo of every group with the files uploaded there. A picture is named after its marathon or group, and the list says where it is shown. Deleting one that is in use warns first, then takes it off the marathon or group. Restore it within 30 days under **Watchtower → Deletes** and it goes back, unless there is a new picture by then. A picture leaves the list when its marathon or group gets another one, unless a page shows it too. The pictures under **Design & branding** aren't listed.
+- The search in the sidebar, or Ctrl+K, finds marathons, groups, pages, files, users, settings and screens.
+- Every screen is for admins, so **Settings → Users** makes admins only. An account with another role, from a database that came from another edition, can sign in but sees no screens.
 - **New marathon** on the Overview and Marathons screens adds one for any group. Choose a group that has an account, or choose **A group not listed here** and type its name.
 - A group added this way has no email address and can't sign in. To hand its marathons over, open it under **Accounts**, add its email address with **Edit account**, then send it a password or a link to choose one.
 - The page of a marathon whose group can't sign in has a **Claim it** link. It opens a sign-up form for that marathon, which shows it and starts with what you know of the group, and asks how the person is part of it. After the code from the email, the claim waits for you: you hear about it by email, in notifications and on a badge, and find it under **Claims to answer** on the Overview and Marathons screens. Someone who has an account signs in from the same form and claims the marathon with a note. One whose account is still waiting for approval can claim too, with the same form and the same email address.
@@ -110,7 +113,6 @@ TS Pro's public side is either the Fellowship website or the Marathon website. T
 - **Header** has the menu with its mega menus, a utility bar for short text, links and buttons, and an alert bar for a one-line message at the top of every page. The two bars take the theme's colors, or their own.
 - **Footer** has four layouts, and under **Options** the content of each part: the logo's text, the links from the menu, the links for groups, your own link columns, social icons, small links, contact details, a copyright line and the "Powered by Trusted Servants Pro" link, which has a switch.
 - Both open in the page builder, where you can rearrange the parts and add others. **Use the theme's header**, **Use a layout** and **Start over** take you back.
-- They are the Marathon website's own. The Fellowship website keeps its header and footer.
 
 ## Donations
 

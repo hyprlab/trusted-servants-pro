@@ -1,15 +1,10 @@
-{# Watchtower tab strip. Renders the five primary surfaces so a click
-   moves between Overview / Visitors / Access / Deletes / Requests
+{# Watchtower tab strip. A click moves between
+   Overview / Visitors / 404s / Access / Deletes
    without forcing a sidebar trip. `active_tab` is passed in by every
    route under /watchtower so the chip lights up correctly.
 
-   Each attention source from the sidebar quicknav chip is pinned to the
-   tab that actually owns it, so the same count that drew an admin into
-   Watchtower now tells them which tab to open:
-     • recovery_contacts_abuse_count → Overview (the flagged-requests panel)
-     • locked_accounts_count         → Access   (login sessions + lockouts)
-     • pending_access_count          → Requests (access-request inbox)
-   Counts come from inject_globals() in routes/hooks.py — available everywhere.
+   The Access tab carries the count of locked accounts, the same number as
+   the sidebar's Watchtower button (inject_globals() in routes/hooks.py).
 
    The links are the shared accent segmented control (.st-seg); the current
    one carries aria-current. data-swap-nav: a section loads in place
@@ -21,7 +16,6 @@
        {% if active_tab == 'overview' %}aria-current="page"{% endif %}>
       {{ icon('activity') }}
       <span>Overview</span>
-      {% if recovery_contacts_abuse_count %}<span class="nav-badge nav-badge-danger" title="{{ recovery_contacts_abuse_count }} flagged Recovery Contacts request{{ 's' if recovery_contacts_abuse_count != 1 else '' }} need review">{{ recovery_contacts_abuse_count }}</span>{% endif %}
     </a>
     <a href="{{ url_for('main.watchtower_visitors') }}"
        {% if active_tab == 'visitors' %}aria-current="page"{% endif %}>
@@ -43,12 +37,6 @@
        {% if active_tab == 'deletes' %}aria-current="page"{% endif %}>
       {{ icon('trash-2') }}
       <span>Deletes</span>
-    </a>
-    <a href="{{ url_for('main.watchtower_requests') }}"
-       {% if active_tab == 'requests' %}aria-current="page"{% endif %}>
-      {{ icon('mail') }}
-      <span>Requests</span>
-      {% if pending_access_count %}<span class="nav-badge nav-badge-warn" title="{{ pending_access_count }} pending access request{{ 's' if pending_access_count != 1 else '' }}">{{ pending_access_count }}</span>{% endif %}
     </a>
   </div>
 </nav>

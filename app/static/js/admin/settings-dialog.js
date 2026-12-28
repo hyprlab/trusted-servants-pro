@@ -4,7 +4,7 @@
 // Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 (function () {
   const {
-    swapPage, closeModal, fetchPage, swapPinned, applySidebarSectionState,
+    closeModal, onEachPage, applySidebarSectionState,
   } = window.tspAdmin;
 
   // Settings modal tabs (lazy-load iframes)
@@ -95,13 +95,6 @@
         credentials: "same-origin",
         redirect: "follow",
       });
-      // The save went through and sent us back to this page, which the
-      // change has closed (a module turned off while on one of its
-      // pages): it saved, and the page to leave for is the dashboard.
-      if (!r.ok && r.redirected && r.status === 404) {
-        f.dispatchEvent(new CustomEvent("settings:saved", { bubbles: true, detail: null }));
-        return { pageGone: true };
-      }
       if (!r.ok) throw new Error("HTTP " + r.status);
       let data = null;
       const ct = r.headers.get("content-type") || "";
@@ -208,31 +201,13 @@
       };
     })();
 
-    // The public websites turn each other off. Once one
-    // is saved as on, its row takes the access picker they share and the
-    // other's switch goes off. Returns whether the other one was on.
-    function websiteTurnedOn(f) {
-      const mine = f.querySelector("[data-site-switch]:checked");
-      if (!mine) return false;
-      f.before(settingsModal.querySelector('.module-role-form [value="frontend_module"]').form);
-      const other = Array.from(settingsModal.querySelectorAll("[data-site-switch]:checked")).find(x => x !== mine);
-      if (other) other.checked = false;
-      return !!other;
-    }
-
-    // Text that names a screen of the website: the one for the website that
-    // is on, or the one for neither.
-    settingsModal.addEventListener("settings:saved", e => {
-      const mine = e.target.querySelector("[data-site-switch]");
-      if (!mine) return;
-      const kind = mine.checked ? e.target.elements.kind.value : "";
-      settingsModal.querySelectorAll("[data-for-website]").forEach(x => { x.hidden = x.dataset.forWebsite !== kind; });
-    });
-
-    settingsModal.querySelectorAll("form").forEach(f => {
-      if (f.closest(".settings-frame")) return;
+    // Again for the forms the list of sidebar links brings when it is replaced.
+    onEachPage(() => settingsModal.querySelectorAll("form").forEach(f => {
+      if (f.closest(".settings-frame") || f._tspSaves) return;
       if (f.dataset.noAjax === "1") return;
+      f._tspSaves = true;
       f.addEventListener("submit", async e => {
+        if (e.defaultPrevented) return; // "Delete this?" answered with no
         e.preventDefault();
         const btn = f.querySelector('button[type="submit"], button:not([type])');
         const orig = btn ? btn.textContent : null;
@@ -260,36 +235,21 @@
             }
           }
           const data = await submitSettingsForm(f);
-          // A module turned off (or one website switched for the other):
-          // its pages are gone, so the page behind
-          // Settings becomes the Dashboard, which is always on (fetched
-          // afresh if it is already there, so its widgets follow).
-          // Settings stays open.
-          // Otherwise, if the endpoint returned JSON with a `message`,
-          // surface it verbatim. ``ok: false`` is treated as a soft
-          // error and shown via the danger toast even though the HTTP
-          // status is 200 — matches the pattern used by email-test,
-          // where an SMTP failure isn't an HTTP failure.
-          const moduleOff = f.matches(".special-page-toggle-form") &&
-            (websiteTurnedOn(f) || !f.querySelector('input[type="checkbox"]:checked'));
-          if (moduleOff || (data && data.pageGone)) {
-            showSettingsToast("Saved");
-            swapPage("/tspro/").catch(() => { window.location.href = "/tspro/"; });
-          } else if (data && typeof data.message === "string") {
+          // If the endpoint returned JSON with a `message`, surface it
+          // verbatim. ``ok: false`` is treated as a soft error and shown
+          // via the danger toast even though the HTTP status is 200:
+          // matches the pattern used by email-test, where an SMTP failure
+          // isn't an HTTP failure.
+          if (data && typeof data.message === "string") {
             showSettingsToast(data.message, data.ok === false ? "danger" : "success");
           } else {
             showSettingsToast(isTestForm ? "Test sent" : "Saved");
           }
           // Saved from a dialog: back to the section it opened from.
           const dlg = f.closest(".modal");
-          if (dlg && dlg !== settingsModal && !(data && data.pageGone)) {
+          if (dlg && dlg !== settingsModal) {
             if (/-new-/.test(dlg.id)) f.reset();
             if (dlg.classList.contains("open")) closeModal(dlg);
-          }
-          // A module turned on: this page stays; the pinned buttons
-          // (Web, View) follow.
-          if (f.matches(".special-page-toggle-form") && !moduleOff && !(data && data.pageGone)) {
-            fetchPage(window.location.href).then(({ doc }) => swapPinned(doc)).catch(() => {});
           }
         } catch (err) {
           showSettingsToast(
@@ -300,7 +260,7 @@
           if (btn){ btn.disabled = false; btn.textContent = orig; }
         }
       });
-    });
+    }));
 
     // Rewire any element that does `this.form.submit()` on change — that
     // bypasses the submit event so our AJAX handler never sees it (the
@@ -317,22 +277,19 @@
     });
 
     // Live sidebar refresh — forms tagged with data-refresh-sidebar
-    // (module toggles, role pickers, and the sidebar-order form) trigger
-    // a fetch of the rendered nav fragment after a successful save and
-    // swap it into the live sidebar. The Sidebar tab's manual reorder
-    // list is also swapped so its Main/Admin partitioning mirrors the
-    // current role-based section placement. No reload, modal stays open.
+    // (the sidebar's external links) trigger a fetch of the rendered nav
+    // fragment after a successful save and swap it into the live sidebar,
+    // and the Sidebar links tab's own list with it. No reload, modal
+    // stays open.
     let _sidebarRefreshing = false;
     settingsModal.addEventListener("settings:saved", e => {
       const f = e.target;
-      if (!f || !(f instanceof HTMLFormElement)) return;
+      if (!(f instanceof HTMLElement)) return;
       if (f.dataset.refreshSidebar !== "1") return;
       if (_sidebarRefreshing) return;
       _sidebarRefreshing = true;
-      // Skip refreshing the manual section if THIS form IS the
-      // sidebar-order form — replacing the very form the admin just
-      // submitted would obliterate any in-flight UI state. The role-
-      // based section placement still applies on the next load.
+      // Not the tab's list when the change came from that list: it is
+      // already right, and replacing it would lose the grip's focus.
       const refreshManual = f.id !== "sidebar-order-form";
       Promise.all([
         fetch("/tspro/_sidebar/nav", {
@@ -346,7 +303,11 @@
             // scroll — keep the admin's place across the refresh (see
             // initSidebarScrollMemory).
             const keepScroll = scroller ? scroller.scrollTop : 0;
+            // The fragment doesn't know which page is open: mark it again.
+            const open = nav?.querySelector("a.active")?.getAttribute("href");
             if (nav) nav.innerHTML = html;
+            const row = open && nav.querySelector('a[href="' + CSS.escape(open) + '"]');
+            if (row) { row.classList.add("active"); row.setAttribute("aria-current", "page"); }
             applySidebarSectionState();
             if (scroller) {
               const max = scroller.scrollHeight - scroller.clientHeight;
@@ -360,7 +321,9 @@
           .then(html => {
             if (!html) return;
             const wrap = document.querySelector("[data-sidebar-manual]");
-            if (wrap) wrap.innerHTML = html;
+            if (!wrap) return;
+            wrap.innerHTML = html;
+            window.tspRunPageSetups(); // its buttons and forms
           }) : Promise.resolve(),
       ]).catch(() => {}).finally(() => { _sidebarRefreshing = false; });
     });

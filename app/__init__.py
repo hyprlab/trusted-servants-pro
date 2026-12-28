@@ -4,6 +4,7 @@ fixed order; keep it."""
 
 from flask import Flask
 
+from . import edition
 from .migrate_sqlite import _migrate_sqlite
 from .models import db
 from .setup.blueprints import register_blueprints
@@ -44,6 +45,7 @@ def create_app():
 
     login_manager.user_loader(load_user)
     register_blueprints(app)
+    edition.register(app)
     register_request_gates(app)
 
     # Cache-bust token (?v=) on image + static asset URLs. See app/imgcache.py.

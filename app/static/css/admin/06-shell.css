@@ -1,7 +1,4 @@
-/* ===== Website admin area — secondary sidebar layout ===== */
-.fe-admin-layout { display: grid;
-  grid-template-columns: var(--fe-subnav-w, 198px) minmax(0, 1fr);
-  gap: var(--gap-5xl); align-items: start; }
+/* ===== The website's screens ===== */
 /* Universal 1rem gap between every direct child of the admin main column
    (cards, forms, free sections, etc.) so we never have to remember to
    space stacked panels per-page. .form gets the same gap so cards inside
@@ -17,17 +14,8 @@
 .fe-tbl-scroll .tbl td.trunc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fe-tbl-scroll .tbl .row-actions { flex-wrap: nowrap; justify-content: flex-end; }
 .fe-tbl-scroll .tbl .row-actions .btn { white-space: nowrap; }
-/* Stick the subnav so it never moves a pixel as the main column
-   scrolls. Its natural flow position is exactly the sticky topbar's
-   height plus the topbar's bottom margin (``--content-px``) — so pinning
-   at that same offset means the sidebar is "stuck" from scroll 0 with
-   zero travel. (A smaller offset, e.g. the old 16px, let it slide up ~12px
-   before locking.) ``--topbar-h`` is measured live in base.html. */
-/* No box of its own: its edge is the content area's. */
-.fe-subnav { --side-gutter: var(--content-px, 20px); position: sticky; top: calc(var(--topbar-h, 56px) + var(--content-px, 20px)); }
-/* Save bar fixed to the viewport bottom-left, aligned with the frontend
-   admin sidebar column (main app sidebar width + .content padding-left).
-   Stays anchored to the viewport bottom regardless of scroll position. */
+/* Save bar fixed to the bottom left of the viewport, wherever the page is
+   scrolled to. */
 .fe-save-bar {
   position: fixed;
   left: calc(var(--sidebar-w, 248px) + var(--content-px, 20px));
@@ -47,28 +35,21 @@
   box-shadow: 0 8px 22px rgba(202, 138, 4, 0.28);
   animation: fe-save-appear 220ms ease-out both;
 }
-/* The website admin's own bars (#fe-save-bar from the subnav
-   partial, #footer-save-bar on the Footer page) sit in the frontend
-   subnav column, which is only --fe-subnav-w wide — the generic 248px
-   above is the *main* sidebar's width and spills 50px into the content.
-   That width can't fit "Unsaved changes" beside a Save button on one
+/* The website screens' own bars (#fe-save-bar from _frontend_subnav.html,
+   #footer-save-bar on the Footer page) sit in the sidebar, just above the
+   account card and as wide as it is. That can't fit "Unsaved changes" beside a Save button on one
    line, so these bars stack: message on top, button(s) sharing the row
-   beneath. `left` is the column's x: after the main sidebar when it's
-   shown, or straight after the content padding under the per-user
-   auto-hide shell, where that sidebar reserves no column at all. */
+   beneath. */
 #fe-save-bar, #footer-save-bar {
-  left: calc(var(--sidebar-w, 248px) + var(--content-px, 20px));
-  width: var(--fe-subnav-w, 198px);
+  left: 14px; bottom: 84px; width: calc(var(--sidebar-w, 248px) - 28px);
   flex-wrap: wrap; gap: var(--gap-sm); padding: 10px 12px;
 }
-body.fe-admin-autohide #fe-save-bar,
-body.fe-admin-autohide #footer-save-bar { left: var(--content-px, 20px); }
 #fe-save-bar .fe-save-bar-msg, #footer-save-bar .fe-save-bar-msg {
   flex: 1 1 100%; text-align: center;
 }
 #fe-save-bar .fe-save-bar-btn.btn, #footer-save-bar .fe-save-bar-btn.btn {
   flex: 1 1 0; min-width: 0; padding: 6px 8px;
-  /* Two buttons (Save Draft / Publish) share ~174px here, so the padding
+  /* Two buttons (Save Draft / Publish) share the sidebar's width here, so the padding
      stays tight even though the label runs at the standard button size. */
   font-size: var(--fs-sm);
 }
@@ -82,13 +63,11 @@ body.fe-admin-autohide #footer-save-bar { left: var(--content-px, 20px); }
   width: auto;
 }
 @media (max-width: 900px) {
-  /* On mobile the .fe-admin-layout collapses to one column and the main
-     sidebar usually doesn't reserve a column either; show the bar full-
-     width at the screen bottom — applies to both variants. */
+  /* The sidebar is off-canvas here: the bar takes the full width at the
+     bottom of the screen. */
   .fe-save-bar,
   .fe-save-bar-content,
-  #fe-save-bar, #footer-save-bar,
-  body.fe-admin-autohide #fe-save-bar, body.fe-admin-autohide #footer-save-bar {
+  #fe-save-bar, #footer-save-bar {
     left: 12px; right: 12px; bottom: 12px; width: auto;
   }
 }
@@ -96,9 +75,9 @@ body.fe-admin-autohide #footer-save-bar { left: var(--content-px, 20px); }
    pins the bar to that modal panel's lower-left corner by writing
    `left` / `bottom` inline from the panel's rect — the yellow bar then
    reads as part of the dialog being edited, not something floating
-   off in the sidebar column behind the backdrop. Inside a modal there's
+   off in the sidebar behind the backdrop. Inside a modal there's
    room for the single-row layout again, so the stacked column form
-   used in the narrow subnav column is undone here. `body` prefix so
+   used in the sidebar is undone here. `body` prefix so
    this outranks the mobile rule above, which would otherwise re-pin
    `right` and stretch the bar across the viewport. */
 /* Suppressed while a self-saving picker modal (dynbg) is on top — see
@@ -162,18 +141,7 @@ body #footer-save-bar.is-in-modal .fe-save-bar-btn.btn { flex: 0 0 auto; padding
    screen — the bar is the canonical way to commit. The inline form-actions
    are still in the DOM as a no-JS fallback. */
 body.has-fe-save-bar .fe-admin-main .form-actions { display: none; }
-.fe-subnav-head { padding: 2px 4px 16px; border-bottom: 1px solid var(--border);
-  margin-bottom: 12px; }
-.fe-subnav-sub { font-size: var(--fs-xs); color: var(--muted); }
-.fe-subnav-status { font-weight: 600; }
-.fe-subnav-status.on { color: #16a34a; }
-.fe-subnav-status.off { color: var(--muted); }
-.fe-subnav-status.warn, .fe-status-pill.warn { color: #d97706; }
-/* Hide main sidebar switch: hides the main app sidebar. Below 900px that
-   sidebar is always folded away, so the switch has nothing to do. */
-.fe-subnav-wide { margin-top: var(--gap-md); font-size: var(--fs-xs); color: var(--muted); }
-@media (max-width: 900px) { .fe-subnav-wide { display: none; } }
-
+.fe-status-pill.warn { color: #d97706; }
 /* The two toggle cards each draw their own box, so they need breathing
    room between them rather than the hairline spacing a divider list uses.
    Gap on the list keeps the last card flush with the divider below it. */
@@ -183,62 +151,6 @@ body.has-fe-save-bar .fe-admin-main .form-actions { display: none; }
   font-weight: 600; vertical-align: middle; }
 .fe-status-pill.on { color: #16a34a; }
 .fe-status-pill.off { color: var(--muted); }
-.fe-subnav-nav { display: flex; flex-direction: column; gap: 1px; }
-.fe-subnav-group { margin-top: 14px; }
-.fe-subnav-group-label { font-size: var(--fs-2xs); font-weight: 700;
-  letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--muted); padding: 0 10px 6px; margin-top: 6px; }
-.fe-subnav-link { display: flex; align-items: center; gap: var(--gap-md);
-  padding: 7px 10px; border-radius: var(--r-sm); color: var(--text);
-  font-size: var(--fs-base); font-weight: 500; text-decoration: none;
-  position: relative; transition: background 120ms ease, color 120ms ease; }
-.fe-subnav-link > .icon { width: 16px; height: 16px; flex: 0 0 auto;
-  color: var(--muted); transition: color 120ms ease; }
-.fe-subnav-link.active { background: var(--brand-soft, color-mix(in srgb, var(--brand) 14%, transparent));
-  color: var(--access, var(--brand)); font-weight: 650; }
-.fe-subnav-link.active:hover { background: var(--brand-soft, color-mix(in srgb, var(--brand) 18%, transparent)); }
-.fe-subnav-link.active > .icon { color: var(--access, var(--brand)); }
-.fe-subnav-ext { margin-left: auto; display: inline-flex; color: var(--muted); }
-.fe-subnav-link > .fe-subnav-ext > .icon { width: 12px; height: 12px; }
-
-/* Mobile section picker. The full link list still renders into the DOM
-   (so the desktop nav recipe stays untouched) — at ≤900px we swap it
-   for a native <select> grouped via <optgroup>. Native picker is one
-   tap on a phone vs. scanning a wrap-flex of 14 pills, and the group
-   labels stay meaningful (Setup / Structure / Content). */
-.fe-subnav-select-wrap { display: none; }
-/* Website admin shell. Collapses the --fe-subnav-w subnav column
-   (plus its 32px gap) into the stacked "Jump to:" select. Raised from 900px to
-   1000px: between those two the sidebar was still claiming 280px of a
-   viewport that didn't have it to spare, which squeezed the content
-   column hard enough that the list tables spilled past their cards.
-   Every website page gains that width in the band, not just Pages. */
-@media (max-width: 1000px) {
-  .fe-admin-layout { grid-template-columns: 1fr; gap: var(--gap-2xl); }
-  .fe-subnav { position: static; }
-  .fe-subnav-head { padding-bottom: 10px; margin-bottom: 8px; }
-  .fe-subnav-nav { display: none; }
-  .fe-subnav-select-wrap {
-    display: flex;
-    align-items: center;
-    gap: var(--gap-sm);
-    margin-top: 4px;
-  }
-  .fe-subnav-select-wrap > span { flex: 0 0 auto; }
-  .fe-subnav-select {
-    flex: 1 1 auto;
-    min-width: 0;
-    padding: 8px 12px;
-    border: 1px solid var(--border);
-    border-radius: var(--r-md);
-    background: var(--panel);
-    color: var(--text);
-    font-size: var(--fs-base);
-    font-weight: 500;
-    appearance: auto;
-  }
-  .fe-subnav-select:focus { outline: 2px solid var(--brand, #0B5CFF); outline-offset: 1px; }
-}
 .alert-banner {
   background: #fef3c7;
   color: #78350f;
@@ -290,7 +202,7 @@ button.sidebar-section-toggle:focus-visible { outline: 2px solid var(--brand); o
 button.sidebar-section-toggle[aria-expanded="false"] .sidebar-section-chevron {
   transform: rotate(-90deg);
 }
-/* The first section's heading sits right under the Dashboard row. */
+/* The first section's heading sits right under the tool dock. */
 #sidebar-nav > .sidebar-section-toggle:first-child { margin-top: 2px; padding-top: 2px; }
 .sidebar-section-items { display: flex; flex-direction: column; gap: var(--gap-3xs); }
 .sidebar-section-items[hidden] { display: none; }
@@ -326,6 +238,13 @@ button.sidebar-section-toggle[aria-expanded="false"] .sidebar-section-chevron {
 .user-card-name, .user-card-email { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .user-card-name { font-size: var(--fs-sm); font-weight: 600; }
 .user-card-email { font-size: var(--fs-xs); color: var(--muted); }
+/* "Sign out of TS Pro?", above the account card and as wide as it is. */
+.signout-ask { position: fixed; inset: auto auto 84px 14px; width: calc(var(--sidebar-w, 248px) - 29px); box-sizing: border-box; margin: 0;
+  padding: 12px; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-xl); box-shadow: 0 8px 22px rgba(17, 24, 39, 0.16); }
+.signout-ask:popover-open { display: flex; flex-wrap: wrap; gap: var(--gap-sm); }
+.signout-ask p { flex: 1 1 100%; margin: 0; font-size: var(--fs-sm); font-weight: 600; text-align: center; }
+.signout-ask .btn { flex: 1 1 0; justify-content: center; }
+@media (max-width: 900px) { .signout-ask { width: 231px; } } /* the sidebar is 260px wide here */
 .icon-btn.user-card-btn { flex: 0 0 auto; width: 28px; height: 30px; font-size: var(--fs-lg); }
 .icon-btn.user-card-btn, .icon-btn.side-dock-btn { border-color: transparent; background: transparent; box-shadow: none; color: var(--muted); }
 .icon-btn.user-card-btn:hover { background: var(--hover); color: var(--text); }
@@ -373,7 +292,7 @@ button.sidebar-section-toggle[aria-expanded="false"] .sidebar-section-chevron {
   /* The sidebar is position:fixed (out of grid flow), so anchor the
      content to the second column explicitly — otherwise grid
      auto-placement would slide it under the sidebar into column 1.
-     Reset to column 1 in the single-column mobile / autohide states. */
+     Reset to column 1 in the single-column mobile state. */
   grid-column: 2;
 }
 /* Page bodies use the whole content column, out to the right edge of
@@ -417,7 +336,7 @@ button.sidebar-section-toggle[aria-expanded="false"] .sidebar-section-chevron {
    Hover and the open state are signalled with colour instead. */
 /* Three classes deep on purpose: several containers restyle a bare
    `.icon` inside them (`.data-card-head .icon` paints it brand-blue at
-   22px, `.fe-subnav-link > .icon` sizes it to 16px). Those rules are two
+   22px). Those rules are two
    classes and would otherwise win on source order and blow the chip out
    of its button. */
 .heading-help .help-btn .icon {

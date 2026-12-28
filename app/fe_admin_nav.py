@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The website admin's section menu, one for each website.
 
-One list drives both the desktop subnav and the phone ``<select>`` in
-``_frontend_subnav.html``, so a new page is added here once. Each entry
+The admin sidebar shows it (``app/sidebar.py``), so a new page is added here
+once. Each entry
 names the endpoints that light it up; the Homepage entry is special, it
 opens whichever Page is the homepage and lights up only while that page
 is open in the editor.
@@ -102,7 +102,13 @@ _SECTIONS = [
                 ("main.frontend_fonts_icons",),
             ),
             ("agents", "Agent access", "plug", "main.frontend_mcp", ("main.frontend_mcp",)),
-            ("metrics", "Visitor metrics", "bar-chart", "main.watchtower_visitors", ()),
+            (
+                "metrics",
+                "Visitor metrics",
+                "bar-chart",
+                "main.watchtower_visitors",
+                ("main.watchtower_visitors",),
+            ),
         ],
     ),
 ]
@@ -127,13 +133,10 @@ _SHARED = {
 # on they lead to its overview (routes/hooks.py).
 FELLOWSHIP_ONLY = {name for key, row in _ROWS.items() if key not in _SHARED for name in row[4]}
 
-# Entries that leave the website area get an outward arrow.
-_EXTERNAL = {"metrics"}
-
 
 def fe_subnav(site):
     """Return ``[(group_label, [item, ...]), ...]`` for the current request.
-    Each item is a dict with key, label, icon, href, active and external."""
+    Each item is a dict with key, label, icon, href, active and chip."""
     ep = request.endpoint or ""
     view_args = request.view_args or {}
     hp_id = site.current_homepage_id if site else None
@@ -161,7 +164,6 @@ def fe_subnav(site):
                     "icon": ico,
                     "href": href,
                     "active": active,
-                    "external": key in _EXTERNAL,
                     "chip": chips.get(key),
                 }
             )

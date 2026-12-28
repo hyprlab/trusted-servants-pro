@@ -71,10 +71,6 @@
   --r-btn: 7px;  /* every button */
   --radius: var(--r-xl);
   --sidebar-w: 248px;
-  /* Website admin's secondary sidebar. Narrower than the main app
-     sidebar — its links are short section names, not a full nav — so the
-     content column beside it gets the difference back. */
-  --fe-subnav-w: 198px;
 }
 [data-theme="dark"] {
   --bg: #0f1117;
@@ -141,8 +137,8 @@ input[type="color"]::-moz-color-swatch { border: 0; border-radius: inherit; }
      stays welded to the left edge. The grid still reserves its column
      (``--sidebar-w`` is a fixed track), but a fixed element drops out of
      grid auto-placement, so ``.content`` is explicitly pinned to column
-     2 below (and reset to column 1 in the single-column mobile / autohide
-     states where the sidebar goes off-canvas). */
+     2 below (and reset to column 1 in the single-column mobile
+     state where the sidebar goes off-canvas). */
   position: fixed; top: 0; left: 0; width: var(--sidebar-w); height: 100vh; z-index: 25;
   /* Three zones: the brand pinned at the top, everything between it
      and the footer (the rows at the top, the nav) scrolling together in
@@ -192,13 +188,14 @@ input[type="color"]::-moz-color-swatch { border: 0; border-radius: inherit; }
     rgba(0, 0, 0, 0.15) calc(100% - var(--sidebar-fade) * 0.15), transparent 100%);
 }
 .brand { display: flex; align-items: center; gap: var(--gap-3xs); padding: 4px 6px 18px; }
-/* The default logo, sized and spaced as in TS Pro Backup's sidebar. */
-.brand-app { display: flex; align-items: center; gap: var(--gap-md); }
+/* The default logo, sized as in TS Pro Backup's sidebar, with the name closer. */
+.brand-app { display: flex; align-items: center; gap: 5px; }
 .brand-fellowship { display: block; min-width: 0; max-width: 100%; }
 .brand-fellowship img { max-width: 100%; height: auto; display: block; }
 .brand-app[hidden], .brand-fellowship[hidden] { display: none; }
 .brand-logo { width: 36px; height: 36px; display: block; flex: none; object-fit: contain; }
 .brand-name { font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.03em; color: var(--text); white-space: nowrap; position: relative; top: -1px; }
+.brand-edition { font-weight: 400; color: var(--muted); }
 :is(.sidebar, .sidebar-logo-mock) nav { display: flex; flex-direction: column; gap: var(--gap-3xs); margin-top: 8px; }
 :is(.sidebar, .sidebar-logo-mock) nav a {
   color: var(--text);
@@ -223,7 +220,7 @@ input[type="color"]::-moz-color-swatch { border: 0; border-radius: inherit; }
    row and the edge of the window, dialog or card it sits in. Each sidebar
    says how far that is (--side-gutter), and pads its rows by the same. */
 :is(.sidebar, .sidebar-logo-mock) nav a.active::before, .settings-tab.active::before,
-.fb-side-link[aria-current="true"]::before, .fe-subnav-link.active::before {
+.fb-side-link[aria-current="true"]::before {
   content: ""; position: absolute; left: calc((var(--side-gutter) + 4px) / -2); top: 8px; bottom: 8px;
   width: 4px; border-radius: 2px; background: var(--brand); }
 /* Action rows (e.g. "+ Add Library" under the Intergroup subsection)

@@ -29,9 +29,9 @@ CATEGORY_LABELS = {
 
 # The alert bar (Settings > Alert bar): where it can show, and its tones.
 ALERT_PLACES = (
-    ("dashboard", "Dashboard", "Above the dashboard's widgets."),
+    ("dashboard", "Overview", "Above the overview's widgets."),
     ("top", "Above the top bar", "Across the top of every page."),
-    ("sidebar", "Sidebar footer", "At the foot of the sidebar, above the logo."),
+    ("sidebar", "Sidebar footer", "At the foot of the sidebar, above your account."),
 )
 ALERT_TONES = (
     ("info", "Information", "info"),
@@ -106,13 +106,7 @@ def inject_globals():
         "website": websites.of(site),
         "nav_links": nav_links,
         "fe_sync_peer": fe_sync_peer,
-        "pending_access_count": counts["pending_access"],
-        "unread_contact_count": counts["unread_contact"],
         "locked_accounts_count": counts["locked_accounts"],
-        "pending_posts_count": counts["pending_posts"],
-        "pending_stories_count": counts["pending_stories"],
-        "pending_recovery_contacts_count": counts["pending_recovery_contacts"],
-        "recovery_contacts_abuse_count": counts["recovery_contacts_abuse"],
         "website_counts": {key: counts[key] for w in websites.added() for key in w.counts},
         "notifications_count": counts["notifications"],
         "otp": otp,
@@ -150,5 +144,5 @@ def _guard_frontend_module():
         wrong = owner not in (None, s.website) or others
         return redirect(url_for(overview_endpoint(s))) if wrong else None
     if getattr(current_user, "is_authenticated", False):
-        flash("The website is turned off. Turn it on in Settings → Modules.", "warning")
+        flash("The website is turned off.", "warning")
     return redirect(url_for("main.index"))

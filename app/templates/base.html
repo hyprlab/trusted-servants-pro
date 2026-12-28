@@ -1,7 +1,6 @@
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_site_alert.html" import site_alert_bar, site_alert_modal with context %}
 {% from "_md_toolbar.html" import md_toolbar %}
-{% from "_sidebar_icons.html" import nav_icon %}
 <!doctype html>
 <html lang="en" data-theme="light"{% if current_user.is_authenticated and current_user.theme_pref %} data-theme-pref="{{ current_user.theme_pref }}"{% endif %}>
 <head>
@@ -26,21 +25,8 @@
    chromeless instead of leaking the sidebar + header back in. #}
 {% set embed = request.args.get('embed') == '1'
                or (request.method == 'POST' and request.form.get('embed') == '1') %}
-{# The form inbox pages (``main.frontend_form_submissions`` and the
-   per-submission routes) share the ``main.frontend_`` endpoint prefix
-   but are NOT part of the website editor: non-admins who were
-   granted a form reach them without any web-frontend access. Excluding
-   them keeps the normal app sidebar in place there. The form settings
-   pages (``main.frontend_form_submission`` is the Announcements/Events
-   form's) are editor pages and auto-hide like the rest. #}
 {%- set _ep = request.endpoint or '' -%}
-{%- set _is_forms_page = _ep.startswith('main.frontend_form_submission')
-                         and _ep != 'main.frontend_form_submission' -%}
-{%- set _fe_admin = _ep.startswith(website_screens())
-                    and not _is_forms_page
-                    and current_user.is_authenticated
-                    and current_user.fe_admin_autohide_sidebar -%}
-<body class="{% if embed %}embed{% endif %}{% if _fe_admin %} fe-admin-autohide{% endif %}">
+<body{% if embed %} class="embed"{% endif %}>
 {% if embed %}
 {# A page shown in a Settings section, or in a page slid in over one,
    marks itself .in-settings, for the Settings rules in the admin stylesheet. #}

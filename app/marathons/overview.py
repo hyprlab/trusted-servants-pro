@@ -15,6 +15,8 @@ WIDGETS = [
         "Redirects and missing pages",
         "The missing pages visitors hit most, and the latest redirects.",
     ),
+    ("backups", "Backups", "How the off-site backups are doing."),
+    ("release-notes", "What's new", "The latest release notes of this app."),
 ]
 KEYS = [key for key, _, _ in WIDGETS]
 

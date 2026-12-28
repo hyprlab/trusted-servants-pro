@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block heading %}Your account{% endblock %}
+{% block content %}
+{#- Where a signed-in account that isn't an admin lands: every screen of the
+    Marathon website is for admins. -#}
+{{ site_alert_bar('dashboard') }}
+<section class="card" data-no-collapse>
+  <div class="card-head"><h2>This account can't manage the website</h2></div>
+  <p>The screens for marathons and groups are for admins. Ask one to give your account the Admin role under Settings, Users.</p>
+  <p class="muted">Do you want to post your group's marathon? That is a different account, made on the public website.</p>
+  <p><a class="btn" href="{{ url_for('frontend.index') }}">Open the website</a> <a class="btn" href="{{ url_for('auth.logout') }}">Sign out</a></p>
+</section>
+{% endblock %}

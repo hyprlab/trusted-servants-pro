@@ -8,65 +8,27 @@
 {% from "watchtower/_chart.html" import line_chart, bar_chart %}
 {% include "watchtower/_tabs.html" %}
 
-{# ───────── Attention widget ─────────
-   Surfaces the exact items behind the sidebar Watchtower chip and links
-   each one straight to the tab/panel that owns it, so an admin who clicked
-   in because of a number knows immediately where to act. Mirrors the three
-   counts in inject_globals(); renders nothing when all are zero. #}
-{% set _wt_attention_total = (recovery_contacts_abuse_count or 0) + (pending_access_count or 0) + (locked_accounts_count or 0) %}
-{% set _wt_attention_areas = (1 if recovery_contacts_abuse_count else 0) + (1 if pending_access_count else 0) + (1 if locked_accounts_count else 0) %}
-<section class="card wt-attention-card{% if not _wt_attention_total %} wt-attention-card--clear{% endif %}">
+{# ───────── Locked accounts: what the sidebar's Watchtower chip counts ───────── #}
+<section class="card wt-attention-card{% if not locked_accounts_count %} wt-attention-card--clear{% endif %}">
   <div class="card-head">
     <h2>Needs attention</h2>
-    {% if _wt_attention_total %}
-    <span class="muted smaller">{{ _wt_attention_total }} item{{ '' if _wt_attention_total == 1 else 's' }} across {{ _wt_attention_areas }} area{{ '' if _wt_attention_areas == 1 else 's' }}</span>
-    {% else %}
-    <span class="muted smaller">All clear</span>
-    {% endif %}
+    {% if not locked_accounts_count %}<span class="muted smaller">All clear</span>{% endif %}
   </div>
-  {% if not _wt_attention_total %}
-  <p class="muted wt-attention-empty">{{ icon('check-circle') }} Nothing needs your attention right now — no flagged Recovery Contacts requests, pending access requests, or locked accounts.</p>
+  {% if not locked_accounts_count %}
+  <p class="muted wt-attention-empty">{{ icon('check-circle') }} No locked accounts.</p>
   {% else %}
   <ul class="wt-attention-list">
-    {% if recovery_contacts_abuse_count %}
-    <li class="wt-attention-item">
-      <a class="wt-attention-link" href="{{ url_for('main.watchtower') }}#wt-rc-abuse">
-        <span class="wt-attention-icon wt-attention-icon--danger">{{ icon('alert-triangle') }}</span>
-        <span class="wt-attention-text">
-          <span class="wt-attention-title">{{ recovery_contacts_abuse_count }} flagged Recovery Contacts request{{ 's' if recovery_contacts_abuse_count != 1 else '' }}</span>
-          <span class="wt-attention-sub muted small">Likely-malicious self-service update/removal attempts — review &amp; block on Overview.</span>
-        </span>
-        <span class="nav-badge nav-badge-danger">{{ recovery_contacts_abuse_count }}</span>
-        <span class="wt-attention-go" aria-hidden="true">{{ icon('chevron-right') }}</span>
-      </a>
-    </li>
-    {% endif %}
-    {% if pending_access_count %}
-    <li class="wt-attention-item">
-      <a class="wt-attention-link" href="{{ url_for('main.watchtower_requests') }}">
-        <span class="wt-attention-icon wt-attention-icon--warn">{{ icon('mail') }}</span>
-        <span class="wt-attention-text">
-          <span class="wt-attention-title">{{ pending_access_count }} pending access request{{ 's' if pending_access_count != 1 else '' }}</span>
-          <span class="wt-attention-sub muted small">Awaiting a decision in the Requests inbox.</span>
-        </span>
-        <span class="nav-badge nav-badge-warn">{{ pending_access_count }}</span>
-        <span class="wt-attention-go" aria-hidden="true">{{ icon('chevron-right') }}</span>
-      </a>
-    </li>
-    {% endif %}
-    {% if locked_accounts_count %}
     <li class="wt-attention-item">
       <a class="wt-attention-link" href="{{ url_for('main.watchtower_access') }}">
         <span class="wt-attention-icon">{{ icon('key') }}</span>
         <span class="wt-attention-text">
           <span class="wt-attention-title">{{ locked_accounts_count }} locked account{{ 's' if locked_accounts_count != 1 else '' }}</span>
-          <span class="wt-attention-sub muted small">Locked out by repeated failed logins — review on the Access tab.</span>
+          <span class="wt-attention-sub muted small">Locked out by repeated failed logins. Review on the Access tab.</span>
         </span>
         <span class="nav-badge">{{ locked_accounts_count }}</span>
         <span class="wt-attention-go" aria-hidden="true">{{ icon('chevron-right') }}</span>
       </a>
     </li>
-    {% endif %}
   </ul>
   {% endif %}
 </section>
@@ -81,80 +43,9 @@
       <strong>{{ a.title }}</strong>
       <span class="muted small"> · {{ a.detail }}</span>
     </div>
-    <a class="wt-anomaly-action" href="{% if a.anchor %}{{ url_for('main.watchtower') }}#{{ a.anchor }}{% else %}{{ url_for('main.watchtower_access') }}{% endif %}">Review →</a>
+    <a class="wt-anomaly-action" href="{{ url_for('main.watchtower_access') }}">Review →</a>
   </div>
   {% endfor %}
-</section>
-{% endif %}
-
-{# ───────── Recovery Contacts · flagged update/removal requests ───────── #}
-{% if rc_abuse %}
-<section class="card wt-rc-abuse-card" id="wt-rc-abuse">
-  <div class="card-head">
-    <h2>Recovery Contacts · flagged requests {% call chip() %}{{ rc_abuse|length }} need{{ '' if rc_abuse|length == 1 else 's' }} review{% endcall %}</h2>
-  </div>
-  <p class="muted small wt-rc-abuse-lead">
-    Likely-malicious self-service requests: a second update within 24&nbsp;hours
-    (discarded, not applied) or a request the listing owner reported as
-    <em>“I didn't submit this”</em> (discarded; that listing is locked for 7&nbsp;days).
-    Block the requestor's IP to stop further attempts.
-  </p>
-  <div class="wt-ip-table-scroll">
-  <table class="tbl wt-rc-abuse-table">
-    <thead><tr>
-      <th>Listing</th><th>Type</th><th>Requestor IP</th><th>Attempts</th>
-      <th>Last seen</th><th>Listing lock</th><th class="wt-rc-abuse-actcol"></th>
-    </tr></thead>
-    <tbody>
-      {% for r in rc_abuse %}
-      <tr>
-        <td>
-          <div class="wt-rc-abuse-name">{{ r.entry_name or '—' }}</div>
-          {% if r.entry_email %}<div class="muted small mono">{{ r.entry_email }}</div>{% endif %}
-        </td>
-        <td>
-          {% if r.kind == 'disavowed' %}
-          <span class="badge badge-danger">Disavowed</span>
-          {% else %}
-          <span class="badge badge-warning">Rate-limited</span>
-          {% endif %}
-        </td>
-        <td>{% if r.ip %}{{ ip_cell(r.ip) }}{% else %}<span class="mono">—</span>{% endif %}{% if r.blocked %} <span class="badge badge-danger">blocked</span>{% endif %}</td>
-        <td>{{ r.attempts }}</td>
-        <td class="muted small">{{ r.last_attempt|fmt_site_local('%b %d, %H:%M') if r.last_attempt else '—' }}</td>
-        <td class="muted small">
-          {% if r.locked %}Locked until {{ r.locked_until|fmt_site_local('%b %d') }}{% else %}—{% endif %}
-        </td>
-        <td class="wt-rc-abuse-actions">
-          {% if r.ip %}
-            {% if r.blocked %}
-            <form method="post" action="{{ url_for('main.watchtower_unban_ip', bid=r.block_id) }}" style="display:inline">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <input type="hidden" name="return_url" value="{{ url_for('main.watchtower') }}#wt-rc-abuse">
-              <button class="btn btn-sm btn-secondary">Unblock IP</button>
-            </form>
-            {% else %}
-            <form method="post" action="{{ url_for('main.watchtower_ban_ip') }}" style="display:inline">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <input type="hidden" name="ip" value="{{ r.ip }}">
-              <input type="hidden" name="reason" value="Malicious Recovery Contacts {{ r.kind }} request ({{ r.entry_name }})">
-              <input type="hidden" name="ttl_hours" value="0">
-              <input type="hidden" name="return_url" value="{{ url_for('main.watchtower') }}#wt-rc-abuse">
-              <button class="btn btn-sm btn-danger">Block IP</button>
-            </form>
-            {% endif %}
-          {% endif %}
-          <form method="post" action="{{ url_for('main.watchtower_rc_abuse_resolve', aid=r.id) }}" style="display:inline">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <input type="hidden" name="return_url" value="{{ url_for('main.watchtower') }}#wt-rc-abuse">
-            <button class="btn btn-sm btn-secondary">Resolve</button>
-          </form>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  </div>
 </section>
 {% endif %}
 
@@ -179,11 +70,6 @@
     <div class="wt-kpi-label">Blocked IPs</div>
     <div class="wt-kpi-value">{{ kpis.blocked_ips }}</div>
     <div class="wt-kpi-sub muted small">currently active</div>
-  </div>
-  <div class="wt-kpi">
-    <div class="wt-kpi-label">Pending requests</div>
-    <div class="wt-kpi-value">{{ kpis.pending_requests }}</div>
-    <div class="wt-kpi-sub muted small"><a href="{{ url_for('main.watchtower_requests') }}">View inbox →</a></div>
   </div>
   <div class="wt-kpi">
     <div class="wt-kpi-label">Files in trash</div>

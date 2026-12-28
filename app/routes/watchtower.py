@@ -117,7 +117,6 @@ def watchtower():
         active_sess=wt.active_sessions(minutes=60),
         system=wt.system_snapshot(),
         blocked=wt.blocked_ips(active_only=True),
-        rc_abuse=wt.recovery_contact_abuse(active_only=True, limit=50),
     )
 
 

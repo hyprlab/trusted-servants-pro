@@ -483,37 +483,6 @@
   .form .row { grid-template-columns: 1fr; }
 }
 
-/* Website admin auto-hide. Applies the same sidebar treatment the
-   <900px breakpoint already uses (hamburger toggle + slide-in sidebar)
-   at every viewport width when the user is inside /frontend/… AND has
-   the User.fe_admin_autohide_sidebar pref on. The website has its
-   own .fe-admin-subnav so the outer sidebar otherwise competes for
-   width with the editing canvas on laptops. Mirrors the @media block
-   above; the existing menu-toggle JS handler already drives .sidebar
-   .open and works unchanged when this class is on at desktop widths. */
-body.fe-admin-autohide .layout { grid-template-columns: 1fr; }
-body.fe-admin-autohide .content { grid-column: 1; }
-body.fe-admin-autohide .sidebar {
-  position: fixed; left: 0; top: 0; width: 260px;
-  height: 100dvh;
-  transform: translateX(-100%); transition: transform .2s ease; z-index: 30;
-  overflow: hidden;
-}
-body.fe-admin-autohide .sidebar.open { transform: translateX(0); }
-body.fe-admin-autohide .menu-btn { display: grid; place-items: center; }
-/* The Hide main sidebar switch runs its flip as a view transition: the sidebar
-   slides out or in while the content crossfades, pinned top left so its
-   text never stretches as its box widens or narrows. */
-html.fe-wide-flip .sidebar { view-transition-name: tsp-sidebar; }
-html.fe-wide-flip main.content { view-transition-name: tsp-content; }
-::view-transition-group(tsp-sidebar),
-::view-transition-group(tsp-content) { animation-duration: .24s;
-  animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
-::view-transition-old(tsp-content),
-::view-transition-new(tsp-content) { width: 100%; height: 100%;
-  object-fit: none; object-position: left top; animation-duration: .24s; }
-::view-transition-group(tsp-content) { overflow: hidden; }
-
 @media (max-width: 720px) {
   .hide-sm { display: none !important; }
   .tbl .mtype-chip { margin-left: 0; padding: 2px 8px; font-size: var(--fs-2xs); }
