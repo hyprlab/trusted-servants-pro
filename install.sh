@@ -69,8 +69,7 @@ fi
 PROMPT_FD=""
 if [[ -t 0 ]]; then
   PROMPT_FD=0
-elif [[ -r /dev/tty ]]; then
-  exec 3</dev/tty
+elif { exec 3</dev/tty; } 2>/dev/null; then  # opening it fails without a terminal
   PROMPT_FD=3
 fi
 

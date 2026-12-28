@@ -191,10 +191,30 @@
 
             <fieldset class="dynbg-modal-fieldset">
               <legend>After signing in</legend>
-              <label class="check la-check">
-                <input type="checkbox" name="login_transition_enabled" value="1"{% if lb.transition %} checked{% endif %}>
-                <span><b>Login transition</b>{% call chip('Login transition') %}Plays a door-opening animation with a rainbow warp after a successful sign-in.{% endcall %}</span>
-              </label>
+              <span class="dynbg-modal-tone-label"><b>Login transition</b>{% call chip('Login transition') %}Plays between a successful sign-in and the app: the screen swings open like doors on what you choose here. Prism, Veil and Stream are drawn in 3D by the graphics card, in any current browser; on a computer that can't, Spectrum plays instead. It is skipped for people whose device asks for less motion.{% endcall %}</span>
+              {% from "_login_transition.html" import login_warp, transition_card, transition_files with context %}
+              <div class="fe-dynbg-picker lt-grid" role="radiogroup" aria-label="Login transition" data-lt-picker="{{ transition_files(LOGIN_FLIGHTS) }}">
+                {% for v, name, desc in [
+                  ('off', 'None', 'Straight into the app'),
+                  ('spectrum', 'Spectrum', 'Onto moving bands of color'),
+                  ('prism', 'Prism', 'Through rings of glass blades'),
+                  ('veil', 'Veil', 'Between folded sheets of light'),
+                  ('stream', 'Stream', 'Down a current of particles'),
+                ] %}
+                {{ transition_card(v, name, desc, lb.transition == v) }}
+                {% endfor %}
+              </div>
+              <p class="muted small lt-note" data-lt-note hidden>This browser is running without a graphics card, or has WebGL turned off, so Spectrum plays here in place of Prism, Veil and Stream.</p>
+              <div class="la-color-actions">
+                <button type="button" class="btn btn-sm" data-lt-full{% if lb.transition == 'off' %} disabled{% endif %}>{{ icon('maximize') }} Play full screen</button>
+              </div>
+              <template data-lt-screen>
+                <div class="login-split lt-full" title="Click to close">
+                  <aside class="login-hero"></aside>
+                  <section class="login-form-pane"><div class="lt-form"><i></i><i></i><b></b></div></section>
+                  {{ login_warp() }}
+                </div>
+              </template>
             </fieldset>
 
             <div class="data-card-actions"><button class="btn btn-primary">Save Login Appearance</button></div>
@@ -202,5 +222,6 @@
         </section>
 
         <script src="{{ url_for('static', filename='js/login_fx.js', v=app_build_id) }}"></script>
+        <script type="module" src="{{ url_for('static', filename='js/login_transitions/picker.js', v=app_build_id) }}"></script>
         <script src="{{ url_for('static', filename='js/login_appearance.js', v=app_build_id) }}"></script>
       </div>

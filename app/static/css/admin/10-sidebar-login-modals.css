@@ -185,6 +185,15 @@ a.dlog-tree-label:hover { text-decoration: underline; }
   transition: opacity 400ms ease-in; z-index: 3; }
 .login-split.fading-white .login-warp-white { opacity: 1; }
 
+/* A 3D transition flies on, and has a way out: the logo is gone by the
+   time that opens behind it. */
+.login-split.flying .login-warp-logo-wrap { animation: login-logo-leave 400ms ease-in 1550ms both; }
+@keyframes login-logo-leave {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+.login-still, .login-still * { transition: none !important; animation: none !important; }
+
 html.login-fade-in body { animation: login-page-fade-in 650ms ease-out both; }
 @keyframes login-page-fade-in {
   from { opacity: 0; }

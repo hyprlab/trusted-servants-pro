@@ -55,7 +55,10 @@ def login_appearance_save():
     s.login_particle_size = lb.clamp_int(f.get("login_particle_size"), 25, 400, 185)
     adapt = f.get("login_logo_adapt")
     s.login_logo_adapt = adapt if adapt in lb.LOGO_ADAPT else "off"
-    s.login_transition_enabled = f.get("login_transition_enabled") == "1"
+    transition = f.get("login_transition")
+    if transition in lb.TRANSITIONS:
+        s.login_transition_enabled = transition != "off"
+        s.login_transition = transition if transition != "off" else s.login_transition
     db.session.commit()
     flash("Login appearance updated", "success")
     return redirect(_safe_referrer() or url_for("main.index"))

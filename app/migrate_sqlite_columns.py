@@ -119,6 +119,7 @@ SITE_SETTING_COLUMNS = (
     ("login_particle_speed", "INTEGER NOT NULL DEFAULT 85"),
     ("login_particle_size", "INTEGER NOT NULL DEFAULT 185"),
     ("login_transition_enabled", "BOOLEAN NOT NULL DEFAULT 1"),
+    ("login_transition", "VARCHAR(16) NOT NULL DEFAULT 'spectrum'"),
     ("login_bg_mode", "VARCHAR(16)"),
     ("login_bg_gradient_json", "TEXT"),
     ("login_bg_dynamic_key", "VARCHAR(64)"),

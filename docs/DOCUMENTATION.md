@@ -296,7 +296,7 @@ app/
   builder/         # the page builder's elements, renderer and CSS compiler
   websites/        # which public websites there are, and what the shared code asks of them
   builder_routes.py  # the builder screen, its canvas and what it asks the server for
-  static/          # CSS, JS, images, login_fx engine
+  static/          # CSS, JS, images, login_fx engine, login_transitions/ (WebGL)
   templates/       # Jinja templates (base + per-feature)
 scripts/           # one-off WP / Zoom import utilities
 docker-compose.yml

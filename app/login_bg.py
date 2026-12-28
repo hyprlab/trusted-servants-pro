@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The sign-in screen's left panel: its background and particle layer.
+"""The sign-in screen's left panel, its background and particle layer, and
+the transition that follows signing in.
 
 One resolver feeds the three screens that show the panel (sign in, MFA
 challenge, MFA setup) and the Settings > Login Screen
@@ -50,6 +51,11 @@ DEFAULT_GRADIENT = {
 
 # Theme modes in which the fellowship logo is recolored with the text.
 LOGO_ADAPT = ("off", "light", "dark", "both")
+
+# What plays between signing in and the app (static/js/login_transitions/).
+# The flights need WebGL 2; a browser without it gets the spectrum.
+FLIGHTS = ("prism", "veil", "stream")
+TRANSITIONS = ("off", "spectrum", *FLIGHTS)
 
 EFFECTS = ("off", "network", "stars", "fireflies", "bubbles", "snow", "waves", "orbits", "rain")
 
@@ -108,6 +114,14 @@ def clamp_int(v, lo, hi, default):
     except (TypeError, ValueError):
         return default
     return max(lo, min(hi, n))
+
+
+def transition(site):
+    """The key of the transition after signing in, or "off"."""
+    if not getattr(site, "login_transition_enabled", True):
+        return "off"
+    key = getattr(site, "login_transition", None)
+    return key if key in TRANSITIONS else "spectrum"
 
 
 def normalize_gradient(raw):
@@ -276,5 +290,5 @@ def resolve(site):
         "particle_color": hex_or_none(getattr(site, "login_particle_color", None)) or "#ffffff",
         "particle_opacity": clamp_int(getattr(site, "login_particle_opacity", None), 0, 100, 100),
         "logo_adapt": logo_adapt if logo_adapt in LOGO_ADAPT else "off",
-        "transition": bool(getattr(site, "login_transition_enabled", True)) if site else True,
+        "transition": transition(site),
     }

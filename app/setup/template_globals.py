@@ -130,6 +130,8 @@ def _dynbg_catalog(app):
     from .. import login_bg as _login_bg
 
     app.jinja_env.globals["login_bg"] = _login_bg.resolve
+    app.jinja_env.globals["login_transition"] = _login_bg.transition
+    app.jinja_env.globals["LOGIN_FLIGHTS"] = _login_bg.FLIGHTS
 
 
 def _dynbg_options(app):
