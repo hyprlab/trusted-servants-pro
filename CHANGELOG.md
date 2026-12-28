@@ -6,6 +6,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Fixed
+
+- `install.sh` and `uninstall.sh` no longer stop at `/dev/tty: No such device or address` when run without a terminal, as over plain SSH or from cron. They checked that the device was readable, which it is even when it can't be opened. The installer then uses its environment variables, and the uninstaller says to use `--yes`.
+
 ## [6.4.0] — 2026-12-27
 
 ### Changed

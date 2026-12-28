@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+Fixes:
+
+- the installer runs without a terminal, for example over SSH
+
 ## 6.4.0 — 2026-12-27 (latest)
 
 Changes:
