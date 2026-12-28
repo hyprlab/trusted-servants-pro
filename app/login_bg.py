@@ -54,8 +54,10 @@ LOGO_ADAPT = ("off", "light", "dark", "both")
 
 # What plays between signing in and the app (static/js/login_transitions/).
 # The flights need WebGL 2; a browser without it gets the spectrum.
-FLIGHTS = ("prism", "veil", "stream")
+FLIGHTS = ("strata", "lattice", "basalt", "veil", "stream")
 TRANSITIONS = ("off", "spectrum", *FLIGHTS)
+# Saved under the name of one that is gone: what took its place.
+REPLACED = {"prism": "strata"}
 
 EFFECTS = ("off", "network", "stars", "fireflies", "bubbles", "snow", "waves", "orbits", "rain")
 
@@ -121,6 +123,7 @@ def transition(site):
     if not getattr(site, "login_transition_enabled", True):
         return "off"
     key = getattr(site, "login_transition", None)
+    key = REPLACED.get(key, key)
     return key if key in TRANSITIONS else "spectrum"
 
 

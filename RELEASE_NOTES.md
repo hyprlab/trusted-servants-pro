@@ -9,9 +9,13 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- three new login transitions, Strata, Lattice and Basalt, in place of Prism
+
 Changes:
 
-- Slower motion in Prism, Veil and Stream
+- Slower motion in Veil and Stream
 - The preview in Settings > Login Screen scrolls with the settings
 
 Fixes:

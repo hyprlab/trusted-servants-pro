@@ -5,7 +5,7 @@
 // only on its moment, 0 to 1, so the same code plays the transition, loops
 // it in Settings and draws a still.
 //
-//   TSPTransitions.create(canvas, 'prism', { background: '#fff' })
+//   TSPTransitions.create(canvas, 'strata', { background: '#fff' })
 //     .then(player => player.play({ onEnd }))
 //
 // create() rejects where the graphics can't do it: the caller has the
@@ -169,13 +169,12 @@ class Player {
     (this.kept || []).forEach(drop => drop());
     this.kept = [];
     const scale = this.scene.scale || 1;
-    this.picture = this.target(W * scale, H * scale, this.scene.samples);
+    this.picture = this.target(W * scale, H * scale);
     this.sizes = T.lens.sizes(this, W, H);
   }
 
-  /** An HDR picture to draw on and to read. With samples, it is drawn on
-      apart, with a depth buffer, and resolve() brings it over. */
-  target(width, height, samples) {
+  /** An HDR picture to draw on and to read. */
+  target(width, height) {
     const { gl } = this;
     const w = Math.max(1, Math.round(width)), h = Math.max(1, Math.round(height));
     const texture = gl.createTexture(), fbo = gl.createFramebuffer();
@@ -187,36 +186,13 @@ class Player {
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
     this.kept.push(() => { gl.deleteTexture(texture); gl.deleteFramebuffer(fbo); });
-    return { texture, fbo, width: w, height: h, fine: samples ? this.fine(w, h, samples) : null };
-  }
-
-  fine(w, h, samples) {
-    const { gl } = this;
-    const fbo = gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-    [[gl.RGBA16F, gl.COLOR_ATTACHMENT0], [gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]].forEach(([format, place]) => {
-      const buffer = gl.createRenderbuffer();
-      const most = gl.getInternalformatParameter(gl.RENDERBUFFER, format, gl.SAMPLES);
-      gl.bindRenderbuffer(gl.RENDERBUFFER, buffer);
-      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, Math.min(samples, most.length ? most[0] : 0), format, w, h);
-      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, place, gl.RENDERBUFFER, buffer);
-      this.kept.push(() => gl.deleteRenderbuffer(buffer));
-    });
-    this.kept.push(() => gl.deleteFramebuffer(fbo));
-    return fbo;
-  }
-
-  resolve({ fine, fbo, width, height }) {
-    const { gl } = this;
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fine);
-    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fbo);
-    gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    return { texture, fbo, width: w, height: h };
   }
 
   /** Draw on a target from here on; null is the canvas. */
   onto(target) {
     const { gl, canvas } = this;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.fine || target.fbo : null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.fbo : null);
     gl.viewport(0, 0, target ? target.width : canvas.width, target ? target.height : canvas.height);
   }
 
