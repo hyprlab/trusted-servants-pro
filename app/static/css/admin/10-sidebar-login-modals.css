@@ -187,7 +187,7 @@ a.dlog-tree-label:hover { text-decoration: underline; }
 
 /* A 3D transition flies on, and has a way out: the logo is gone by the
    time that opens behind it. */
-.login-split.flying .login-warp-logo-wrap { animation: login-logo-leave 400ms ease-in 1550ms both; }
+.login-split.flying .login-warp-logo-wrap { animation: login-logo-leave 400ms ease-in 1400ms both; }
 @keyframes login-logo-leave {
   from { opacity: 1; }
   to   { opacity: 0; }
@@ -195,6 +195,9 @@ a.dlog-tree-label:hover { text-decoration: underline; }
 .login-still, .login-still * { transition: none !important; animation: none !important; }
 
 html.login-fade-in body { animation: login-page-fade-in 650ms ease-out both; }
+/* The first page after a login transition waits for admin/entrance.js, which
+   brings its parts in one by one. Should that not run, the page shows itself. */
+html.login-enter .layout { opacity: 0; animation: login-page-fade-in 400ms ease-out 2.5s forwards; }
 @keyframes login-page-fade-in {
   from { opacity: 0; }
   to   { opacity: 1; }

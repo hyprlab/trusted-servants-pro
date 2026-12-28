@@ -9,7 +9,24 @@ widget.
 
 ## Unreleased
 
-## 6.5.0 — 2026-12-28 (latest)
+## 6.6.0 — 2026-12-28 (latest)
+
+New features:
+
+- three new login transitions, Strata, Lattice and Basalt, in place of Prism
+
+Changes:
+
+- Stream is the login transition on new installs
+- After a login transition, the sidebar and the page's cards slide into place one by one
+- Slower motion in Veil and Stream
+- The preview in Settings > Login Screen scrolls with the settings
+
+Fixes:
+
+- Settings stays on the same section after a page reload
+
+## 6.5.0 — 2026-12-28
 
 New features:
 

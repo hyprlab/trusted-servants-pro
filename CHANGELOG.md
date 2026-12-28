@@ -6,6 +6,27 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.6.0] — 2026-12-28
+
+### Added
+
+- Three login transitions: Strata (`scene_strata.js`), a flight through sheets of glass with lit openings; Lattice (`scene_lattice.js`), into an endless frame of thin beams; and Basalt (`scene_basalt.js`), between two fields of floating crystal cubes, with refraction traced apart for red, green and blue.
+
+### Changed
+
+- A new install starts with the login transition Stream (`login_bg.NEW_INSTALL`); it was Spectrum. An existing install keeps its choice.
+- After a login transition, the first page comes in part by part instead of fading in whole: the sidebar's rows from the top down and, at the same time, the heading and the cards, each fading in and rising into place (`js/admin/entrance.js`, `html.login-enter`). It takes about 1.3 seconds and starts once the page has loaded. With two-factor sign-in it plays after the code. With the transition off, or with reduced motion, the page opens as before.
+- The login transitions Veil and Stream move at about 40% of their earlier speed. They still take 2.8 seconds: the flight covers less distance, waves and pulses run slower, and the way out opens earlier and more slowly.
+- The preview in Settings > Login Screen (`.la-preview`) scrolls with the settings; it was sticky.
+
+### Fixed
+
+- Reloading with Settings open brings back the section it was on, with the page opened from it (`initModalReopenMemory`); it always came back on Appearance. Its embedded pages no longer overwrite or clear that memory.
+
+### Removed
+
+- The login transition Prism. A site that has it chosen gets Strata (`login_bg.REPLACED`). `engine.js` no longer has the multisampled target only Prism drew on.
+
 ## [6.5.0] — 2026-12-28
 
 ### Added

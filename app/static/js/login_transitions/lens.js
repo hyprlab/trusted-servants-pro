@@ -96,7 +96,7 @@ void main() {
   shown += rim * mix(0.75, 0.35, F.light) * (1.0 - smoothstep(1.6, 2.4, F.open));
   vec3 through = 1.0 - smoothstep(edge - wide, edge + wide * 0.35, vec3(r));
   shown = mix(shown, F.ground, through * smoothstep(0.0, 0.05, F.open));
-  shown = mix(shown, F.ground, smoothstep(0.93, 0.995, F.p));
+  shown = mix(shown, F.ground, smoothstep(0.90, 0.995, F.p));
 
   shown += (grain - 0.5) / 255.0 * 1.5 * (1.0 - step(0.995, F.p));
   color = vec4(shown, 1.0);

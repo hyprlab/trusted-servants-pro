@@ -6,7 +6,7 @@
 const T = window.TSPTransitions = window.TSPTransitions || {};
 T.scenes = T.scenes || {};
 
-const COUNT = 140800;
+const COUNT = 92000;
 const KEPT = [['now', 4], ['was', 2], ['tone', 3]];  // floats of a particle
 
 const PLACE = `
@@ -14,7 +14,7 @@ out vec4 now;    // xy on screen, depth, size
 out vec2 was;
 out vec3 tone;
 
-const float LENGTH = 34.0;   // of the flight
+const float LENGTH = 12.75;  // of the flight
 const float DEPTH = 27.0;    // how far ahead there are particles
 ` + T.TRAVEL + `
 vec4 random(uint n) {
@@ -56,7 +56,7 @@ vec4 place(vec4 r, float time) {
 vec3 seen(vec3 at, float p) {
   float eye = travel(p) * LENGTH, z = at.z - eye;
   vec2 bend = (way(eye + 2.0) - way(eye)) * 0.175 * z;
-  return vec3(turn(p) * (at.xy - way(eye) - bend) * (1.15 - F.speed * 0.4) / max(z, 0.02), z);
+  return vec3(turn(p * 0.375) * (at.xy - way(eye) - bend) * (1.15 - F.speed * 0.15) / max(z, 0.02), z);
 }
 
 void main() {
@@ -65,7 +65,7 @@ void main() {
   float p0 = max(F.p - 0.006 - 0.010 * F.speed, 0.0);
   vec4 a = place(r, F.time);
   vec3 here = seen(a.xyz, F.p);
-  was = seen(place(r, F.time - (F.p - p0) * ${T.DURATION / 1000}).xyz, p0).xy;
+  was = seen(place(r, F.time - (F.p - p0) * ${T.CLOCK}).xyz, p0).xy;
   now = vec4(here, (0.0030 + 0.0050 * r.z * r.z) * (1.0 + a.w * 0.7));
 
   float x = fract(a.z * 0.055 + a.w * 0.30 + r.w * 0.10 + F.seed);

@@ -5,7 +5,7 @@
 // only on its moment, 0 to 1, so the same code plays the transition, loops
 // it in Settings and draws a still.
 //
-//   TSPTransitions.create(canvas, 'prism', { background: '#fff' })
+//   TSPTransitions.create(canvas, 'strata', { background: '#fff' })
 //     .then(player => player.play({ onEnd }))
 //
 // create() rejects where the graphics can't do it: the caller has the
@@ -14,6 +14,7 @@
 const T = window.TSPTransitions = window.TSPTransitions || {};
 T.scenes = T.scenes || {};
 T.DURATION = 2800;  // ms
+T.CLOCK = 1.05;  // seconds of a scene's own motion in that: slowed down
 
 const MAX_PIXELS = 1920 * 1080;
 // Drawn by the processor, which is far too slow. The option against it is not
@@ -34,7 +35,7 @@ layout(std140) uniform Frame {
   vec2 size;      // of the picture, in pixels
   float aspect;
   float p;        // moment, 0 to 1
-  float time;     // seconds
+  float time;     // of the scene's own motion, 0 to T.CLOCK
   float travel;   // distance flown, 0 to 1
   float speed;    // of the flight, 0 to 1
   float open;     // radius of the way out, in half heights
@@ -49,7 +50,7 @@ const FRAME_FLOATS = 16;
 
 // ── The flight ─────────────────────────────────────────────────────
 // Slow at first, then ever faster. The way out opens during the last
-// third and has passed the corners of the screen by the end.
+// half and has passed the corners of the screen by the end.
 const A = 0.2, B = 0.8, N = 2.9;
 const smooth = (a, b, x) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -59,7 +60,7 @@ function flight(p) {
   return {
     travel: A * p + B * Math.pow(p, N),
     speed: (A + B * N * Math.pow(p, N - 1)) / (A + B * N),
-    open: 2.5 * Math.pow(smooth(0.64, 1.02, p), 2.6),
+    open: 2.5 * Math.pow(smooth(0.46, 1.02, p), 2.6),
     appear: smooth(0, 0.16, p),
   };
 }
@@ -168,13 +169,12 @@ class Player {
     (this.kept || []).forEach(drop => drop());
     this.kept = [];
     const scale = this.scene.scale || 1;
-    this.picture = this.target(W * scale, H * scale, this.scene.samples);
+    this.picture = this.target(W * scale, H * scale);
     this.sizes = T.lens.sizes(this, W, H);
   }
 
-  /** An HDR picture to draw on and to read. With samples, it is drawn on
-      apart, with a depth buffer, and resolve() brings it over. */
-  target(width, height, samples) {
+  /** An HDR picture to draw on and to read. */
+  target(width, height) {
     const { gl } = this;
     const w = Math.max(1, Math.round(width)), h = Math.max(1, Math.round(height));
     const texture = gl.createTexture(), fbo = gl.createFramebuffer();
@@ -186,36 +186,13 @@ class Player {
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
     this.kept.push(() => { gl.deleteTexture(texture); gl.deleteFramebuffer(fbo); });
-    return { texture, fbo, width: w, height: h, fine: samples ? this.fine(w, h, samples) : null };
-  }
-
-  fine(w, h, samples) {
-    const { gl } = this;
-    const fbo = gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-    [[gl.RGBA16F, gl.COLOR_ATTACHMENT0], [gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]].forEach(([format, place]) => {
-      const buffer = gl.createRenderbuffer();
-      const most = gl.getInternalformatParameter(gl.RENDERBUFFER, format, gl.SAMPLES);
-      gl.bindRenderbuffer(gl.RENDERBUFFER, buffer);
-      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, Math.min(samples, most.length ? most[0] : 0), format, w, h);
-      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, place, gl.RENDERBUFFER, buffer);
-      this.kept.push(() => gl.deleteRenderbuffer(buffer));
-    });
-    this.kept.push(() => gl.deleteFramebuffer(fbo));
-    return fbo;
-  }
-
-  resolve({ fine, fbo, width, height }) {
-    const { gl } = this;
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fine);
-    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fbo);
-    gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    return { texture, fbo, width: w, height: h };
   }
 
   /** Draw on a target from here on; null is the canvas. */
   onto(target) {
     const { gl, canvas } = this;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.fine || target.fbo : null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.fbo : null);
     gl.viewport(0, 0, target ? target.width : canvas.width, target ? target.height : canvas.height);
   }
 
@@ -241,7 +218,7 @@ class Player {
     gl.bindBuffer(gl.UNIFORM_BUFFER, this.frame);
     gl.bufferSubData(gl.UNIFORM_BUFFER, 0, new Float32Array([
       W, H, W / H, p,
-      p * T.DURATION / 1000, f.travel, f.speed, f.open,
+      p * T.CLOCK, f.travel, f.speed, f.open,
       ...this.ground, this.seed,
       f.appear, this.light, 0, 0,
     ]));

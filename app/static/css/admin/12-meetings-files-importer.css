@@ -472,7 +472,7 @@
    fieldset, tone sliders, colour rows); these rules only lay them out. */
 .settings-pane[data-pane="login-screen"] .data-card > .login-appearance-form { gap: var(--stack-gap); }
 .login-appearance-form .dynbg-modal-fieldset { margin: 0; gap: var(--gap-lg); }
-.la-preview { position: sticky; top: 0; z-index: 3; height: 200px; border-radius: var(--r-lg); overflow: hidden;
+.la-preview { position: relative; z-index: 0; height: 200px; border-radius: var(--r-lg); overflow: hidden;
   border: 1px solid var(--border); background: var(--panel-2); display: grid; place-items: center; }
 .la-preview-bg, .la-preview-dyn, .la-preview-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .la-preview-dyn { z-index: 0; }
