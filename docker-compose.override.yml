@@ -1,0 +1,8 @@
+# The dev copy of the marathon edition, on :8116. Compose reads this file with
+# docker-compose.yml, so tools/redeploy.sh here rebuilds this copy and leaves
+# the `tspro` container on :8090 alone. Its data is in ./data.
+services:
+  tsp:
+    container_name: tspro-marathon-dev
+    ports: !override
+      - "8116:8000"
