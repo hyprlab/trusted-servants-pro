@@ -6,6 +6,18 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.4.0] — 2026-12-27
+
+### Changed
+
+- The box that asks before signing out fades and slides in and out like the save bar. With reduced motion set, it does neither.
+
+## [6.3.0] — 2026-12-27
+
+### Changed
+
+- Sign out in the sidebar asks first, in a small box above the account card, as it sits next to the Settings button.
+
 ## [6.2.0] — 2026-12-27
 
 ### Changed

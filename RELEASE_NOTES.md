@@ -9,7 +9,19 @@ widget.
 
 ## Unreleased
 
-## 6.2.0 — 2026-12-27 (latest)
+## 6.4.0 — 2026-12-27 (latest)
+
+Changes:
+
+- the Sign out question fades and slides in and out
+
+## 6.3.0 — 2026-12-27
+
+Changes:
+
+- Sign out asks first
+
+## 6.2.0 — 2026-12-27
 
 Changes:
 
