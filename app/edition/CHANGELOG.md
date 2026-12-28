@@ -17,10 +17,10 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 - The admin is made for the Marathon website alone. Its screens are in the main sidebar, with File Browser and external links, and the second menu beside the page is gone. The yellow save bar sits in the sidebar, above the account card.
 - `/tspro/` opens the marathon overview. An account that isn't an admin gets a page that says who to ask.
 - Watchtower, the sign-in page, the guided tour, Need help?, the first-run setup and the list of Settings are cut to what this edition has.
-- Sign out in the sidebar asks first, in a small box above the account card, as it sits next to the Settings button.
 - The question before a delete is a small pop-up on every screen. On the website's screens it was a drawer.
 - Settings → Users makes admins only. Accounts with another role keep it until it is changed.
 - "Send access requests to" is now "Send notices to": it is where new accounts and claims are emailed when no other address is set.
+- Updated to TS Pro 6.4.0.
 
 ### Removed
 

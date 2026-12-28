@@ -18,11 +18,11 @@ Changes:
 - all other modules removed from the admin; their data stays in the database
 - Request access gone from the sign-in page; groups sign up on the website
 - new users are always admins
-- Sign out asks first
 - the question before a delete opens as a small pop-up instead of a drawer
 - "Marathon" after the name in the sidebar and on the sign-in page
 - shorter first-run setup, without the Public Information Chair step
 - external links under their own Settings section, Sidebar links
+- update to TS Pro 6.4.0
 
 Fixes:
 
