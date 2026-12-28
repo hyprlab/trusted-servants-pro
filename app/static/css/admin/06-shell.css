@@ -241,7 +241,14 @@ button.sidebar-section-toggle[aria-expanded="false"] .sidebar-section-chevron {
 /* "Sign out of TS Pro?", above the account card and as wide as it is. */
 .signout-ask { position: fixed; inset: auto auto 84px 14px; width: calc(var(--sidebar-w, 248px) - 29px); box-sizing: border-box; margin: 0;
   padding: 12px; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-xl); box-shadow: 0 8px 22px rgba(17, 24, 39, 0.16); }
-.signout-ask:popover-open { display: flex; flex-wrap: wrap; gap: var(--gap-sm); }
+/* It comes and goes as the save bar does (fe-save-appear, fe-save-leave).
+   Closed, it is hidden with visibility: Firefox can't fade out what turns
+   to display: none. */
+.signout-ask { display: flex; flex-wrap: wrap; gap: var(--gap-sm); }
+.signout-ask:popover-open { animation: fe-save-appear 220ms ease-out backwards; }
+.signout-ask:not(:popover-open) { opacity: 0; visibility: hidden; transform: translateY(28px); pointer-events: none;
+  transition: opacity 280ms cubic-bezier(0.55, 0, 0.85, 0.4), transform 280ms cubic-bezier(0.55, 0, 0.85, 0.4), visibility 280ms; }
+@media (prefers-reduced-motion: reduce) { .signout-ask:is(:popover-open, :not(:popover-open)) { animation: none; transition: none; } }
 .signout-ask p { flex: 1 1 100%; margin: 0; font-size: var(--fs-sm); font-weight: 600; text-align: center; }
 .signout-ask .btn { flex: 1 1 0; justify-content: center; }
 @media (max-width: 900px) { .signout-ask { width: 231px; } } /* the sidebar is 260px wide here */
