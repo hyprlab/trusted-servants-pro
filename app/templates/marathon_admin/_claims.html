@@ -1,15 +1,14 @@
-{#- The claims groups made on marathons the admins posted (marathons/claims.py),
-    each with a drawer for its answer. -#}
+{#- The claims to answer that groups made on marathons the admins posted
+    (marathons/claims.py): the table, and a drawer for each answer. -#}
 {% from "marathon_admin/_parts.html" import type_chip with context %}
-{% set _here = request.script_root ~ request.path %}
-{% if claims %}<section class="card" data-no-collapse><div class="card-head"><h2>Claims to answer</h2></div>
-  <div class="fe-tbl-scroll"><table class="tbl"><thead><tr><th>Marathon</th><th>Listed for</th><th>Claimed by</th><th class="hide-sm">Asked</th><th class="th-actions">Actions</th></tr></thead>
+{% macro claims_table(claims) %}<div class="fe-tbl-scroll"><table class="tbl"><thead><tr><th>Marathon</th><th>Listed for</th><th>Claimed by</th><th class="hide-sm">Asked</th><th class="th-actions">Actions</th></tr></thead>
     <tbody>{% for claim in claims %}{% set m = claim.marathon %}<tr><td>{{ type_chip(m.program) }} <a href="{{ url_for('main.marathon_desk_edit_marathon', marathon_id=m.id) }}"><b>{{ m.title }}</b></a></td>
       <td><a href="{{ url_for('main.marathon_account_view', account_id=m.account_id) }}">{{ m.account.group_name }}</a></td>
       <td><a href="{{ url_for('main.marathon_account_view', account_id=claim.account_id) }}">{{ claim.account.group_name }}</a><div class="muted small">{{ claim.account.contact_name }}</div></td>
       <td class="hide-sm muted small">{{ claim.created_at.strftime('%b %-d, %Y') }}</td>
-      <td class="row-actions"><button type="button" class="btn btn-sm btn-primary" data-open-modal="claim-{{ claim.id }}">Answer</button></td></tr>{% endfor %}</tbody></table></div></section>
-{% for claim in claims %}{% set m, who = claim.marathon, claim.account %}{% set rest = m.account.marathons|length - 1 %}
+      <td class="row-actions"><button type="button" class="btn btn-sm btn-primary" data-open-modal="claim-{{ claim.id }}">Answer</button></td></tr>{% endfor %}</tbody></table></div>{% endmacro %}
+
+{% macro claim_drawers(claims) %}{% set _here = request.script_root ~ request.path %}{% for claim in claims %}{% set m, who = claim.marathon, claim.account %}{% set rest = m.account.marathons|length - 1 %}
 <div class="modal modal--drawer" id="claim-{{ claim.id }}" aria-hidden="true"><div class="modal-backdrop" data-close></div><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="claim-{{ claim.id }}-title">
   <div class="modal-head"><h2 id="claim-{{ claim.id }}-title">{{ m.title }}</h2><button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button></div>
   <form class="form" method="post" action="{{ url_for('main.marathon_claim_answer', claim_id=claim.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="return_url" value="{{ _here }}">
@@ -22,4 +21,4 @@
             <span class="user-edit-toggle-label"><b>Everything listed for {{ m.account.group_name }}</b><span class="muted smaller">Hands over {{ 'its other marathon' if rest == 1 else 'its ' ~ rest ~ ' other marathons' }} too.</span></span></label>{% endif %}
           <label>Message to the group<textarea name="answer" rows="3" maxlength="1200" placeholder="(optional)"></textarea></label></div></section></div>
     <div class="modal-foot"><button class="btn" name="status" value="declined">Decline</button><button class="btn btn-primary" name="status" value="approved">Hand it over</button></div></form></div></div>
-{% endfor %}{% endif %}
+{% endfor %}{% endmacro %}

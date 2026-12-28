@@ -1,7 +1,7 @@
 {% extends "marathons/account/tab.html" %}
 {% from "marathons/account/_fields.html" import text, link, area, choose, program_field, token with context %}
 {% block tab %}
-{% set group_choices = groups if desk.is_admin and (marathon.account_id, marathon.account.group_name) in groups else [(marathon.account_id, marathon.account.group_name)] + (groups or []) %}
+{% set group_choices = groups if desk.is_admin and marathon.account_id in groups|map('first')|list else [(marathon.account_id, marathon.account.group_name)] + (groups or []) %}
 <form class="ac-form" method="post" data-guard novalidate>{{ token() }}<div class="ac-parts">
   <div class="ac-panel"><h2>The basics</h2><div class="ac-grid">{% if desk.is_admin %}{{ choose('account_id', 'Posted by', group_choices, help='The group shown on its page. It can edit the marathon from its account.', cls='ac-wide') }}{% endif %}{{ text('title', 'Name of the marathon', cls='ac-wide', attrs='maxlength="200"') }}
     {{ program_field() }}{{ choose('occasion', 'Occasion', occasions, 'None') }}{{ text('language', 'Language', 'Leave empty for English.') }}</div></div>

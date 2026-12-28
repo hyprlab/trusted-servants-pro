@@ -8,7 +8,7 @@ from flask import abort, flash, redirect, request, url_for
 
 from ..models import SiteSetting
 from ..models.marathons import Marathon
-from . import accounts, claims, joining, mail, settings, times
+from . import accounts, claims, joining, settings, times
 from .blueprint import bp
 from .context import account_page as page
 from .context import card
@@ -28,13 +28,11 @@ def _from_account(account, marathon):
     if request.method == "GET" or asked is not None:
         c = card(marathon, account.timezone)
         return page("claim", account=account, marathon=marathon, c=c, asked=asked)
-    claim = claims.make(account, marathon, request.form.get("note", ""))
+    claim = claims.ask(SiteSetting.query.first(), account, marathon, request.form.get("note", ""))
     if claim is None:
         flash(f"You have {claims.MOST} claims waiting. We'll answer those first.", "danger")
-    else:
-        mail.claimed(SiteSetting.query.first(), claim)
-        if account.is_approved:  # the page of one that waits says so itself
-            flash(f"We'll look at your claim for {marathon.title} and get back to you.", "success")
+    elif account.is_approved:  # the page of one that waits says so itself
+        flash(claims.said(claim), "success")
     return redirect(url_for("marathons.account_home"))
 
 

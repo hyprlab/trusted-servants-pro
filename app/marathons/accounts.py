@@ -216,6 +216,17 @@ def valid_email(value):
     return is_email_username(value) and not value.endswith(STAND_IN)
 
 
+def pick_list(*, kept=False):
+    """The groups a marathon can be posted by, as ``(id, label)``. With ``kept``
+    also those on hold that nobody signs in for (claims._set_aside)."""
+    can = MarathonAccount.status == "approved"
+    if kept:
+        aside = MarathonAccount.status == "suspended", MarathonAccount.email.endswith(STAND_IN)
+        can = db.or_(can, db.and_(*aside, ~MarathonAccount.marathons.any()))
+    rows = MarathonAccount.query.filter(can).order_by(func.lower(MarathonAccount.group_name))
+    return [(a.id, f"{a.group_name} ({a.reach or 'no account'})") for a in rows]
+
+
 def made_by_admin(name, *, email="", **values):
     """A new account, approved from the start. With no ``email`` the group
     can't sign in: the admins post for it until they add one."""

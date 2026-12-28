@@ -39,6 +39,7 @@ DEFAULTS = {
     "signup_check": True,
     "signup_tell": True,
     "signup_intro": "",
+    "claim_auto": False,  # claims need no answer (claims.ask)
     "require_2fa": False,
     "notify": "",
     "timezone": "",
@@ -75,6 +76,8 @@ def _signup(site, s):
         "signup_mode": mode,
         "signup_no_mail": no_mail,
         "signup_open": mode != "closed",
+        # Whether someone without an account has the marathon right after the code.
+        "claim_at_once": s["claim_auto"] and mode == "open",
         "signup_text": s["signup_intro"] or SIGNUPS[mode],
         "check_key": site.turnstile_site_key if keys and s["signup_check"] else "",
     }

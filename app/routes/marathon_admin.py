@@ -28,6 +28,7 @@ def render(name, folder="marathon_admin", **more):
         mx_ink_on=ink_on,
         mx_max_mb=artwork.MAX_MB,
         zone=marathon_settings.default_zone(s),
+        pick_group=fellowship_accounts.pick_list,
         **more,
     )
 
@@ -128,7 +129,6 @@ def _list_page(fellowship=None, group=None):
         tab_items=LIST_TABS,
         fellowship=fellowship,
         group=group,
-        claims=[] if fellowship or group else claims.waiting().all(),
     )
 
 
@@ -175,6 +175,8 @@ def marathon_fellowship(slug):
 
 def _back_to_list():
     show = request.form.get("show") or None
+    if show == "unclaimed":
+        return redirect(url_for("main.marathon_claims", show=show))
     for kind in ("group", "fellowship"):
         if request.form.get(kind):
             return redirect(url_for(f"main.marathon_{kind}", slug=request.form[kind], show=show))

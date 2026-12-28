@@ -6,6 +6,17 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+### Added
+
+- A Claims screen in the sidebar: the claims to answer, with the badge that was on Marathons, and those handed over or declined, with the group the marathon was listed for and the one that has it now. The Overview still lists the ones to answer; the Marathons screen no longer does.
+- An Unclaimed tab on the Claims screen: every marathon of a group that has no account, with a search and the same Actions menu as the Marathons screen. The screen opens on it when there is no claim to answer.
+- An Approval switch on the Claims screen. Off, a claim is accepted automatically: at once for a group that is signed in, and right after the emailed code for a new one while sign-up is open. The admins still get an email, and a notification for two weeks. A group they posted for that has no marathon left is put on hold, not deleted. The switch is on by default and doesn't travel with a staging sync.
+- Change group in the Actions menu of every marathon, and next to an answered claim. It moves the marathon to another account, to a group without one, or to a new group, and can email the group that gets it.
+
+### Changed
+
+- The lists of groups in the marathon editor show the email address of each account, or "no account".
+
 ## [6.4.0-marathon.1] — 2026-12-27
 
 ### Added

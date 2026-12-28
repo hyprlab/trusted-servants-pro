@@ -2,6 +2,7 @@
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_row_menu.html" import row_menu %}
 {% from "marathon_admin/_parts.html" import type_chip, state, marathon_table, account_table, tabs with context %}
+{% from "marathon_admin/_claims.html" import claims_table, claim_drawers with context %}
 {% from "_dash_widget.html" import dash_widget with context %}
 {% from "_website_widgets.html" import visitors_widget, pages_widget, redirects_widget, customize_drawer with context %}
 {% from "marathon_admin/_admin_widgets.html" import release_notes_widget, backups_widget with context %}
@@ -23,7 +24,7 @@
     {% include "_staging_sync.html" %}
     </section>
     {% if waiting %}<section class="card" data-no-collapse><div class="card-head"><h2>Accounts to approve</h2>{% if waiting_count > waiting|length %}<a href="{{ url_for('main.marathon_accounts', show='pending') }}">All {{ waiting_count }}</a>{% endif %}</div>{{ account_table(waiting, menu=false) }}</section>{% endif %}
-    {% include "marathon_admin/_claims.html" %}
+    {% if claims %}<section class="card" data-no-collapse><div class="card-head"><h2>Claims to answer</h2><a href="{{ url_for('main.marathon_claims') }}">All claims</a></div>{{ claims_table(claims) }}</section>{% endif %}
     <div class="dash-grid" data-dashboard-reorder data-order-url="{{ url_for('main.marathon_dashboard_order') }}">
     {% for key in widget_order %}
       {% if key == 'visitors' %}{{ visitors_widget(key) }}
@@ -41,5 +42,7 @@
     {% endfor %}
     </div>
   </div></div>
+{{ claim_drawers(claims) }}
+{% include "marathon_admin/_move.html" %}
 {{ customize_drawer(url_for('main.marathon_dashboard_customize'), widgets) }}
 {% endblock %}

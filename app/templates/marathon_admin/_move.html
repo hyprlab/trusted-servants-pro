@@ -1,0 +1,39 @@
+{#- The drawer that moves a marathon to another group, filled from the button that
+    opened it (_parts.html, move_data). -#}
+<div class="modal modal--drawer" id="move-modal" aria-hidden="true"><div class="modal-backdrop" data-close></div><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="move-title">
+  <div class="modal-head"><h2 id="move-title">Change group</h2><button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button></div>
+  <form class="form" method="post" action="" data-move-form><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="return_url" value="{{ request.script_root ~ (request.full_path if request.query_string else request.path) }}">
+    <div class="modal-body">
+      <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('users') }}<span data-move-title></span></div><p>It is with <b data-move-from></b> now, which can't change it any more once it moves. The page keeps its address and shows the new group.</p></div>
+        <div class="dlg-section-fields user-edit-toggles"><label>New group<select name="account_id" required><option value="">Choose one</option><option value="new">A group not listed here</option>{% for key, label in pick_group(kept=true) %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label>
+          <div data-move-new hidden><label>Name of the new group<input name="group_name" maxlength="160"></label><p class="muted small">It has no account, so you post for it, and its people can claim the marathon.</p></div>
+          <div data-move-mail hidden><label class="mode-toggle user-edit-toggle"><input type="checkbox" name="send_email" value="1" checked><span class="mode-track"><span class="mode-thumb"></span></span>
+            <span class="user-edit-toggle-label"><b>Email the new group</b><span class="muted smaller">Says that the marathon is in its account. The group that had it isn't told.</span></span></label></div></div></section></div>
+    <div class="modal-foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Change group</button></div></form></div></div>
+<button type="button" hidden data-open-modal="move-modal" data-move-opener></button>
+<script>
+(function () {
+  const form = document.querySelector('[data-move-form]'), pick = form.elements.account_id;
+  const ACTION = "{{ url_for('main.marathon_change_group', marathon_id=0) }}";
+  const show = () => {
+    const isNew = pick.value === 'new';
+    form.querySelector('[data-move-new]').hidden = !isNew;
+    form.elements.group_name.required = isNew;
+    form.querySelector('[data-move-mail]').hidden = !pick.selectedOptions[0].text.includes('@');
+  };
+  pick.addEventListener('change', show);
+  document.addEventListener('click', (e) => {
+    const button = e.target.closest('[data-move]');
+    if (!button || !form.isConnected) return;
+    const marathon = JSON.parse(button.dataset.move);
+    form.action = ACTION.replace(/\/0\/group$/, '/' + marathon.id + '/group');
+    form.querySelector('[data-move-title]').textContent = marathon.title;
+    form.querySelector('[data-move-from]').textContent = marathon.group;
+    form.elements.group_name.value = marathon.was;
+    for (const option of pick.options) option.hidden = option.disabled = option.value === String(marathon.account_id);
+    pick.value = '';
+    show();
+    document.querySelector('[data-move-opener]').click();
+  });
+})();
+</script>

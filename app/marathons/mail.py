@@ -66,34 +66,42 @@ def joined(site, account):
 
 
 def claimed(site, claim):
-    """Tells the admin that a group says a marathon is its own."""
-    said = f"{claim.account.group_name} says that {claim.marathon.title} is its marathon."
-    link = _public_url_for("main.marathon_list")
+    """Tells the admin that a group says a marathon is its own, or that it has
+    it already where claims are automatic."""
+    group, title, label = claim.account.group_name, claim.marathon.title, "Answer the claim"
+    said, link = f"{group} says that {title} is its marathon.", _public_url_for("main.marathon_claims")
+    if claim.is_automatic:
+        said = (
+            f"{group} claimed {title} and can edit it now. There is nothing to answer. If it isn't theirs, "
+            "choose Change group next to it."
+        )
+        label, link = "See the claim", _public_url_for("main.marathon_claims", show="approved")
     return _tell_admin(
         site,
         claim.account,
         "A marathon was claimed",
         said,
-        "Answer the claim",
+        label,
         link=link,
         message=claim.note or "",
     )
 
 
-def claim_accepted(site, claim, moved, token=""):
-    """With a ``token`` for a new account, which has yet to choose its password."""
+def handed(site, account, moved, answer="", token=""):
+    """Tells a group which marathons are its own now. With a ``token`` for one
+    that has yet to choose its password."""
     names = ", ".join(m.title for m in moved)
     return _send(
         site,
-        claim.account.reach,
+        account.reach,
         "Your marathon is yours to manage" if len(moved) == 1 else "Your marathons are yours to manage",
-        f"{names} {'is' if len(moved) == 1 else 'are'} now in the account of {claim.account.group_name}. "
+        f"{names} {'is' if len(moved) == 1 else 'are'} now in the account of {account.group_name}. "
         f"{'Choose a password' if token else 'Sign in'} to change the details, the schedule or the artwork.",
         link=_public_url_for("marathons.reset_password", token=token)
         if token
         else _public_url_for("marathons.account_home"),
         label="Choose a password" if token else "Open your marathons",
-        note=" ".join(filter(None, [claim.answer, "The link works once, for seven days." if token else ""])),
+        note=" ".join(filter(None, [answer, "The link works once, for seven days." if token else ""])),
     )
 
 

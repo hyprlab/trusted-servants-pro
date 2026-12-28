@@ -38,6 +38,8 @@ def columns(conn, add, newly_added):
     add("marathon_account", "mfa_recovery_codes_json", "TEXT")
     add("marathon", "slot_minutes", "INTEGER NOT NULL DEFAULT 60")
     add("marathon", "slot_every", "INTEGER NOT NULL DEFAULT 0")
+    add("marathon_claim", "listed_for", "VARCHAR(160)")
+    add("marathon_claim", "is_automatic", "BOOLEAN NOT NULL DEFAULT 0")
     for name, ddl in (
         ("marathon_settings_json", "TEXT"),
         ("marathon_parts_json", "TEXT"),

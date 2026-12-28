@@ -5,6 +5,13 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+New features:
+
+- Claims screen with the claims to answer and those already answered
+- list of the marathons nobody has claimed yet
+- switch to accept claims automatically, off by default
+- Change group on every marathon, to move it to another account
+
 ## 6.4.0-marathon.1 — 2026-12-27 (latest)
 
 New features:

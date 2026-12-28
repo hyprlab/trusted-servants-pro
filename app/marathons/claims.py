@@ -3,15 +3,17 @@
 the people of such a group sign up with its marathon (joining.py) or ask for
 it from the account they have (claim_views.py). An admin answers, and what is
 handed over is theirs to change from then on. The answer is also the one for
-an account that still waits for approval."""
+an account that still waits for approval. With ``claim_auto`` in the settings,
+an approved account has the marathon at once."""
 
 from datetime import timedelta
 
 from sqlalchemy.orm import joinedload
 
+from .. import activity
 from ..models import db
-from ..models.marathons import Marathon, MarathonAccount, MarathonClaim
-from . import artwork, places, times
+from ..models.marathons import STAND_IN, Marathon, MarathonAccount, MarathonClaim
+from . import artwork, mail, places, queries, settings, times
 from .profile import MEETS
 
 NOTE = 1200  # characters
@@ -49,6 +51,24 @@ def waiting():
     )
 
 
+def unclaimed():
+    """The marathons of groups nobody signs in for that no claim waits for,
+    drafts and hidden ones too: what is coming up first, then the latest."""
+    now, asked = times.utcnow(), Marathon.claims.any(MarathonClaim.status == "pending")
+    over = Marathon.ends_at <= now
+    rows = Marathon.query.join(MarathonAccount).filter(MarathonAccount.email.endswith(STAND_IN), ~asked)
+    latest = db.case((over, Marathon.starts_at)).desc()
+    return rows.order_by(over, latest, *queries.soonest(now))
+
+
+def answered(status):
+    """The claims that were accepted or declined, latest first."""
+    rows = MarathonClaim.query.filter_by(status=status).options(
+        joinedload(MarathonClaim.marathon).joinedload(Marathon.account), joinedload(MarathonClaim.account)
+    )
+    return rows.order_by(MarathonClaim.answered_at.desc(), MarathonClaim.id.desc())
+
+
 def of(account, marathon):
     """The claim a group has waiting for a marathon, or None."""
     return MarathonClaim.query.filter_by(
@@ -73,10 +93,36 @@ def make(account, marathon, note):
     """A new claim, or None when the group has too many waiting."""
     if MarathonClaim.query.filter_by(account_id=account.id, status="pending").count() >= MOST:
         return None
-    claim = MarathonClaim(account=account, marathon=marathon, note=note.strip()[:NOTE] or None)
+    group, note = marathon.account.group_name, note.strip()[:NOTE] or None
+    claim = MarathonClaim(account=account, marathon=marathon, note=note, listed_for=group)
     db.session.add(claim)
     db.session.commit()
     return claim
+
+
+def ask(site, account, marathon, note):
+    """Take a group's claim and tell the admins: they answer it, or it is
+    accepted here. None when the group has too many waiting."""
+    claim = make(account, marathon, note)
+    if claim is None:
+        return None
+    if not (settings.get(site)["claim_auto"] and account.is_approved):
+        mail.claimed(site, claim)
+        return claim
+    _marathons, lost = hand_over(claim, automatic=True)
+    said = f"{marathon.title} went to {account.group_name}, which claimed it"
+    activity.log("marathon_claim.automatic", entity_type="marathon", entity_id=marathon.id, summary=said)
+    mail.claimed(site, claim)
+    for other in lost:
+        mail.claim_declined(site, other)
+    return claim
+
+
+def said(claim):
+    """What the group that made it reads right after."""
+    if claim.status == "approved":
+        return f"{claim.marathon.title} is yours now."
+    return f"We'll look at your claim for {claim.marathon.title} and get back to you."
 
 
 # ———— Answering ————
@@ -121,11 +167,13 @@ def drop(account):
             _close(claim, "declined", account.status_note or "")
 
 
-def hand_over(claim, *, everything=False, answer=""):
+def hand_over(claim, *, everything=False, answer="", automatic=False):
     """Give the marathon to the group that asked, and with ``everything`` the
     others of the group it was listed under. A new account is approved with it,
-    and the group the admins kept goes once it has none left. Returns ``(marathons, claims that lost out)``."""
+    and the group the admins kept goes once it has none left: for good, or on
+    hold when nobody checked the claim. Returns ``(marathons, claims that lost out)``."""
     old, new = claim.marathon.account, claim.account
+    claim.is_automatic = automatic
     given = [claim.marathon, *(others(claim) if everything else [])]
     if new.status == "pending":
         new.status, new.reviewed_at = "approved", times.utcnow()
@@ -140,18 +188,30 @@ def hand_over(claim, *, everything=False, answer=""):
                 lost.append(other)
     db.session.commit()
     if not old.reach and not Marathon.query.filter_by(account_id=old.id).first():
-        _take_the_place(old, new)
+        (_set_aside if automatic else _take_the_place)(old, new)
     return given, lost
 
 
-def _take_the_place(old, new):
-    """Remove the group the admins kept. The new one gets what its own profile
-    has nothing for, and the address of a group with the same name."""
-    db.session.refresh(old)
-    logo, slug = old.logo_filename, old.slug
+def _fill_in(old, new):
+    """Give the new group what its own profile has nothing for."""
     for name in PROFILE:
         if not getattr(new, name):
             setattr(new, name, getattr(old, name))
+
+
+def _set_aside(old, new):
+    """Keep the admins' group out of sight, so the marathon can go back."""
+    _fill_in(old, new)
+    old.status, old.reviewed_at = "suspended", times.utcnow()
+    db.session.commit()
+
+
+def _take_the_place(old, new):
+    """Remove the group the admins kept. The new one fills in its profile, and
+    takes the address of a group with the same name."""
+    db.session.refresh(old)
+    logo, slug = old.logo_filename, old.slug
+    _fill_in(old, new)
     same = old.group_name.strip().lower() == new.group_name.strip().lower()
     db.session.delete(old)
     db.session.flush()

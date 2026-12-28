@@ -32,7 +32,13 @@
     {
       target: '.sidebar nav a[href="/tspro/marathons/accounts"]',
       title: "Accounts",
-      content: "Groups ask for an account here. Approve them, and answer when one claims a marathon as its own.",
+      content: "Groups ask for an account here. Approve them, or let them open one on their own.",
+      position: "right",
+    },
+    {
+      target: '.sidebar nav a[href="/tspro/marathons/claims"]',
+      title: "Claims",
+      content: "When a group says a marathon you posted is its own, you answer here. You can also accept claims automatically.",
       position: "right",
     },
     {

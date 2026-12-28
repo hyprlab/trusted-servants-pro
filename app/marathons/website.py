@@ -314,7 +314,7 @@ class MarathonWebsite(Website):
     total_count = "marathon_reviews"
     menu_chips = {
         "accounts": ("pending_marathon_accounts", "Accounts to approve"),
-        "marathons": ("pending_marathon_claims", "Claims to answer"),
+        "claims": ("pending_marathon_claims", "Claims to answer"),
     }
     preview_saves = frozenset({"main.marathon_design_save", "main.marathon_donations_save"})
     styles = ("css/admin/35-marathon-admin.css",)
@@ -324,6 +324,7 @@ class MarathonWebsite(Website):
     search_words = {
         "marathons": "alkathon holiday schedule feature hide delete",
         "accounts": "fellowship groups approve sign up requests waiting password",
+        "claims": "claimed approve automatic hand over reassign change group owner",
         "groups": "fellowships home groups who posts",
         "programs": "fellowship types aa na cma colors order",
         "files": "file browser uploads pictures documents media",

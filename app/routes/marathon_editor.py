@@ -43,7 +43,7 @@ class AdminDesk(Desk):
         return render(name, "marathons/account", **more)
 
     def choices(self):
-        return {"groups": [(a.id, a.group_name) for a in _approved()]}
+        return {"groups": accounts.pick_list()}
 
     def start_values(self):
         asked = _numbered(MarathonAccount, request.args.get("group"))

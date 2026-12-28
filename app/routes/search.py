@@ -19,6 +19,7 @@ _ENDPOINT_LABELS = {
     "main.marathon_fellowship": "A fellowship's marathons",
     "main.marathon_accounts": "Accounts",
     "main.marathon_account_view": "An account",
+    "main.marathon_claims": "Claims",
     "main.marathon_programs": "Fellowship types",
     "main.marathon_desk_new_marathon": "Adding a marathon",
     "main.marathon_desk_edit_marathon": "Editing a marathon",

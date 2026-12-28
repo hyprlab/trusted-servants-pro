@@ -5,7 +5,10 @@
 
 {% macro came_from(show, within) %}<input type="hidden" name="show" value="{{ show }}">{% if within %}<input type="hidden" name="{{ within[0] }}" value="{{ within[1] }}">{% endif %}{% endmacro %}
 
-{#- A table of marathons; `show` and `within`, a pair such as
+{#- What the Change group drawer (_move.html) is filled with; `was` is a name to start a new group with. -#}
+{% macro move_data(m, was='') %}data-move="{{ {'id': m.id, 'title': m.title, 'account_id': m.account_id, 'group': m.account.group_name, 'was': was}|tojson|forceescape }}"{% endmacro %}
+
+{#- A table of marathons, on a page with _move.html; `show` and `within`, a pair such as
     ('group', slug), return to the same list after an action. -#}
 {% macro marathon_table(cards, show='', group=true, within=none) %}
 <div class="fe-tbl-scroll"><table class="tbl">
@@ -17,6 +20,7 @@
     <td class="row-actions">{% call row_menu() %}
       <a class="row-menu-item" href="{{ c.url }}" target="_blank" rel="noopener">{{ icon('external-link') }}<span>See the page</span></a>
       <a class="row-menu-item" href="{{ url_for('main.marathon_desk_edit_marathon', marathon_id=m.id) }}">{{ icon('pencil') }}<span>Edit</span></a>
+      <button type="button" class="row-menu-item" {{ move_data(m) }}>{{ icon('users') }}<span>Change group</span></button>
       {% for flag, on, text, ico in [('featured', m.is_featured, ('Stop featuring' if m.is_featured else 'Feature'), 'star'), ('hidden', m.is_hidden, ('Show again' if m.is_hidden else 'Hide from visitors'), 'eye' if m.is_hidden else 'eye-off')] %}
       <form method="post" action="{{ url_for('main.marathon_flag', marathon_id=m.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{{ came_from(show, within) }}<input type="hidden" name="flag" value="{{ flag }}"><button class="row-menu-item" name="on" value="{{ '0' if on else '1' }}">{{ icon(ico) }}<span>{{ text }}</span></button></form>{% endfor %}
       <div class="row-menu-sep" role="separator"></div>

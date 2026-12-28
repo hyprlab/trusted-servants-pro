@@ -35,6 +35,7 @@ _MARATHONS = [
         "main.marathon_accounts",
         ("main.marathon_accounts", "main.marathon_account_view"),
     ),
+    ("claims", "Claims", "check-circle", "main.marathon_claims", ("main.marathon_claims",)),
     (
         "programs",
         "Fellowship types",

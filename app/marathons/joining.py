@@ -9,8 +9,9 @@ password, at once or when an admin has approved the account (``signup_mode``
 in settings.py).
 
 Someone without an account claims a marathon (claims.py) with the same form,
-at an address of the marathon's own (claim_views.py). Such an account always
-waits: an admin's answer to the claim is the answer to the account as well."""
+at an address of the marathon's own (claim_views.py). Such an account waits,
+and an admin's answer to the claim is the answer to the account as well. Where
+sign-up is open and claims are automatic, it has both at once."""
 
 from flask import abort, flash, g, make_response, redirect, request, url_for
 from sqlalchemy.exc import IntegrityError
@@ -93,13 +94,14 @@ def _send_code(site, sent):
 
 def _has_account(site, account, marathon, note):
     """Where someone goes who confirmed an address that has an account."""
+    claim = None
     if marathon and account.status in ("pending", "approved"):
-        _claim(site, account, marathon, note)
+        claim = _claim(site, account, marathon, note)
     if account.status == "pending":
         return redirect(_waiting(marathon))
     if account.is_approved and not account.password_hash and account.password_reset_allowed:
         return _choose_password(account)
-    got = f"We'll look at your claim for {marathon.title}. " if marathon and account.is_approved else ""
+    got = f"{claims.said(claim)} " if claim and account.is_approved else ""
     flash(f"{got}You already have an account with that email address. Sign in here.", "success")
     return redirect(url_for("marathons.sign_in"))
 
@@ -109,10 +111,7 @@ def _choose_password(account):
 
 
 def _claim(site, account, marathon, note):
-    if claims.of(account, marathon) is None:
-        claim = claims.make(account, marathon, note)
-        if claim is not None:
-            mail.claimed(site, claim)
+    return claims.of(account, marathon) or claims.ask(site, account, marathon, note)
 
 
 def _waiting(marathon):
@@ -124,7 +123,7 @@ def _waiting(marathon):
 def _make(site, sent, marathon, note):
     """The account a confirmed form asked for."""
     s = settings.get(site)
-    is_open = s["signup_mode"] == "open" and marathon is None
+    is_open = s["claim_at_once"] if marathon else s["signup_mode"] == "open"
     # Checked when the form came in, so there is nothing to say about it now.
     values, _problems_now = profile_values(join_code.form_of(sent))
     account = MarathonAccount(email=sent.email, **values)
@@ -135,7 +134,7 @@ def _make(site, sent, marathon, note):
     db.session.commit()
     if marathon is not None:
         _claim(site, account, marathon, note)
-        return redirect(_waiting(marathon))
+        return _choose_password(account) if is_open else redirect(_waiting(marathon))
     if not is_open:
         mail.new_account(site, account)
         return redirect(url_for("marathons.join_done"))

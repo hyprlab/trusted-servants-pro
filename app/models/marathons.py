@@ -262,7 +262,7 @@ class MarathonMeeting(db.Model):
 
 class MarathonClaim(db.Model):
     """A group's word that a marathon the admins posted is its own
-    (marathons/claims.py). An admin answers it."""
+    (marathons/claims.py). An admin answers it, unless claims are automatic."""
 
     __tablename__ = "marathon_claim"
     id = db.Column(db.Integer, primary_key=True)
@@ -275,6 +275,9 @@ class MarathonClaim(db.Model):
     note = db.Column(db.Text)
     status = db.Column(db.String(16), nullable=False, default="pending", index=True)
     answer = db.Column(db.Text)
+    # The group it was listed for then, which may be gone since.
+    listed_for = db.Column(db.String(160))
+    is_automatic = db.Column(db.Boolean, nullable=False, default=False)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     answered_at = db.Column(db.DateTime)
 
