@@ -134,7 +134,14 @@
           <span class="theme-icon-light">{{ icon('sun') }}</span><span class="theme-icon-dark">{{ icon('moon') }}</span>
         </button>
         <button type="button" class="icon-btn user-card-btn" data-open-modal="settings-modal" title="Settings" aria-label="Settings">{{ icon('settings') }}</button>
-        <a class="icon-btn user-card-btn" href="{{ url_for('auth.logout') }}" title="Sign out" aria-label="Sign out">{{ icon('log-out') }}</a>
+        <button type="button" class="icon-btn user-card-btn" popovertarget="signout-ask" title="Sign out" aria-label="Sign out">{{ icon('log-out') }}</button>
+      </div>
+      {# Sign out asks first, just above the card. The browser closes it on
+         Esc or a click elsewhere. #}
+      <div class="signout-ask" id="signout-ask" popover role="dialog" aria-labelledby="signout-ask-title">
+        <p id="signout-ask-title">Sign out of TS Pro?</p>
+        <button type="button" class="btn btn-sm" popovertarget="signout-ask" popovertargetaction="hide">Cancel</button>
+        <a class="btn btn-sm btn-primary" href="{{ url_for('auth.logout') }}">Sign out</a>
       </div>
     </div>
   </aside>

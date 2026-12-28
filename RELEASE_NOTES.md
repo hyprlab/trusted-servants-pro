@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+Changes:
+
+- Sign out asks first
+
 ## 6.2.0 — 2026-12-27 (latest)
 
 Changes:

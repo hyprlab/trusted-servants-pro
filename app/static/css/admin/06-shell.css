@@ -326,6 +326,13 @@ button.sidebar-section-toggle[aria-expanded="false"] .sidebar-section-chevron {
 .user-card-name, .user-card-email { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .user-card-name { font-size: var(--fs-sm); font-weight: 600; }
 .user-card-email { font-size: var(--fs-xs); color: var(--muted); }
+/* "Sign out of TS Pro?", above the account card and as wide as it is. */
+.signout-ask { position: fixed; inset: auto auto 84px 14px; width: calc(var(--sidebar-w, 248px) - 29px); box-sizing: border-box; margin: 0;
+  padding: 12px; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-xl); box-shadow: 0 8px 22px rgba(17, 24, 39, 0.16); }
+.signout-ask:popover-open { display: flex; flex-wrap: wrap; gap: var(--gap-sm); }
+.signout-ask p { flex: 1 1 100%; margin: 0; font-size: var(--fs-sm); font-weight: 600; text-align: center; }
+.signout-ask .btn { flex: 1 1 0; justify-content: center; }
+@media (max-width: 900px) { .signout-ask { width: 231px; } } /* the sidebar is 260px wide here */
 .icon-btn.user-card-btn { flex: 0 0 auto; width: 28px; height: 30px; font-size: var(--fs-lg); }
 .icon-btn.user-card-btn, .icon-btn.side-dock-btn { border-color: transparent; background: transparent; box-shadow: none; color: var(--muted); }
 .icon-btn.user-card-btn:hover { background: var(--hover); color: var(--text); }
