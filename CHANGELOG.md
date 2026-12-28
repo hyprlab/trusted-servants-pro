@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.5.0] — 2026-12-28
+
 ### Added
 
 - Settings > Login Screen has a choice of login transitions in place of the on/off switch: None, Spectrum (the one there was) and three new flights into the app, Prism, Veil and Stream. The screen swings open like doors in all of them. The cards play them live, and Play full screen shows the chosen one with the background as it is set, saved or not. An install keeps what it had.

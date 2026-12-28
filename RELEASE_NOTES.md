@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 6.5.0 — 2026-12-28 (latest)
+
 New features:
 
 - three 3D login transitions: Prism, Veil and Stream
@@ -18,7 +20,7 @@ Fixes:
 
 - the installer runs without a terminal, for example over SSH
 
-## 6.4.0 — 2026-12-27 (latest)
+## 6.4.0 — 2026-12-27
 
 Changes:
 
