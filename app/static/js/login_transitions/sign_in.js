@@ -40,7 +40,7 @@ async function enter(url) {
     stage = await T.stage(split, 'spectrum');
   }
   await stage.play();
-  keep('tsp-login-fade', '1');
+  keep('tsp-login-enter', '1');   // the page's parts come in one by one (admin/entrance.js)
   window.location.assign(url);
 }
 
@@ -56,7 +56,7 @@ function refused(html, loginUrl) {
     if (flash && flash.textContent.trim()) msg = flash.textContent.trim();
   } catch (_) {}
   keep('tsp-login-flash', msg);
-  // Reuse the successful-login fade so the reloaded page fades in instead of
+  // The reloaded page fades in (base/_first_paint.html) instead of
   // painting unstyled for a frame while CSS is still applying, and hide this
   // one so it doesn't flash while navigating.
   keep('tsp-login-fade', '1');
@@ -78,6 +78,8 @@ async function signIn() {
   return enter(finalUrl).catch(() => window.location.assign(finalUrl));
 }
 
+// Left by a sign-in that stopped at its two-factor code.
+try { sessionStorage.removeItem('tsp-login-enter'); } catch (_) {}
 surfaceStashedFlash();
 if (form) form.addEventListener('submit', e => {
   const button = form.querySelector('.login-submit');

@@ -15,6 +15,7 @@ New features:
 
 Changes:
 
+- After a login transition, the sidebar and the page's cards slide into place one by one
 - Slower motion in Veil and Stream
 - The preview in Settings > Login Screen scrolls with the settings
 

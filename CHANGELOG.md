@@ -12,6 +12,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Changed
 
+- After a login transition, the first page comes in part by part instead of fading in whole: the sidebar's rows from the top down and, at the same time, the heading and the cards, each fading in and rising into place (`js/admin/entrance.js`, `html.login-enter`). It takes about 1.3 seconds and starts once the page has loaded. With two-factor sign-in it plays after the code. With the transition off, or with reduced motion, the page opens as before.
 - The login transitions Veil and Stream move at about 40% of their earlier speed. They still take 2.8 seconds: the flight covers less distance, waves and pulses run slower, and the way out opens earlier and more slowly.
 - The preview in Settings > Login Screen (`.la-preview`) scrolls with the settings; it was sticky.
 
