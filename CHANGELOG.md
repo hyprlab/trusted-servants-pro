@@ -6,6 +6,11 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- Settings > Login Screen has a choice of login transitions in place of the on/off switch: None, Spectrum (the one there was) and three new flights into the app, Prism, Veil and Stream. The screen swings open like doors in all of them. The cards play them live, and Play full screen shows the chosen one with the background as it is set, saved or not. An install keeps what it had.
+- The new transitions are drawn in 3D with WebGL 2 (`static/js/login_transitions/`), with the colors parted by speed, and end on the color of the page that follows. They run in any browser with WebGL 2, Firefox and Chrome among them, with or without HTTPS; without a graphics card Spectrum plays. A slow computer gets a smaller picture, and reduced motion still skips the transition.
+
 ### Fixed
 
 - `install.sh` and `uninstall.sh` no longer stop at `/dev/tty: No such device or address` when run without a terminal, as over plain SSH or from cron. They checked that the device was readable, which it is even when it can't be opened. The installer then uses its environment variables, and the uninstaller says to use `--yes`.

@@ -276,7 +276,9 @@
     return modal.classList.contains('open') && (!pane || pane.classList.contains('active'));
   }
   function syncFx() {
-    const want = seen() && effect() !== 'off';
+    const isSeen = seen();
+    form.toggleAttribute('data-la-seen', isSeen);  // for login_transitions/picker.js
+    const want = isSeen && effect() !== 'off';
     if (want && !fx) startFx();
     else if (!want && fx) stopFx();
   }

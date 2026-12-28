@@ -1,0 +1,50 @@
+{# The sign-in transitions. The scripts are in js/login_transitions/; the
+   keys and which of them need WebGL are in app/login_bg.py. #}
+
+{# What playing these transitions takes, in order. #}
+{% macro transition_files(keys) -%}
+{%- set flights = keys | select('in', LOGIN_FLIGHTS) | list -%}
+{%- set names = ['stage'] + (['engine', 'lens'] if flights else []) -%}
+{%- for name in names %}{{ url_for('static', filename='js/login_transitions/' ~ name ~ '.js', v=app_build_id) }} {% endfor -%}
+{%- for key in flights %}{{ url_for('static', filename='js/login_transitions/scene_' ~ key ~ '.js', v=app_build_id) }} {% endfor -%}
+{%- endmacro %}
+
+{% macro transition_scripts(keys) -%}
+{% for src in transition_files(keys).split() %}<script type="module" src="{{ src }}"></script>
+{% endfor %}
+{%- endmacro %}
+
+{# What the transition is drawn on, behind the sign-in screen's two panes. #}
+{% macro login_warp() -%}
+<div class="login-warp" aria-hidden="true">
+  <canvas class="login-warp-canvas"></canvas>
+  <div class="login-warp-logo-wrap">
+    {% if site and site.footer_logo_filename %}
+    <img class="login-warp-logo" src="{{ url_for('public.site_footer_logo') }}" alt="">
+    {% else %}
+    <img class="login-warp-logo login-warp-logo--app" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
+    {% endif %}
+  </div>
+  <div class="login-warp-white"></div>
+</div>
+{%- endmacro %}
+
+{# A small copy of the sign-in screen for a card in Settings to play on. #}
+{% macro transition_card(key, name, desc, chosen) -%}
+<label class="fe-dynbg-picker-card{% if chosen %} active{% endif %}" data-lt-card="{{ key }}">
+  <input type="radio" name="login_transition" value="{{ key }}"{% if chosen %} checked{% endif %}>
+  <span class="fe-dynbg-picker-thumb lt-thumb" aria-hidden="true">
+    <span class="login-split lt-mini"{% if key in LOGIN_FLIGHTS %} style="--lt-still: url('{{ url_for('static', filename='img/login_transitions/' ~ key ~ '.webp', v=app_build_id) }}')"{% endif %}>
+      <span class="login-hero"></span>
+      <span class="login-form-pane"><i></i><i></i><b></b></span>
+      {%- if key != 'off' %}
+      <span class="login-warp"><canvas class="login-warp-canvas"></canvas><span class="login-warp-white"></span></span>
+      {%- endif %}
+    </span>
+  </span>
+  <span class="fe-dynbg-picker-info">
+    <span class="fe-dynbg-picker-name-row"><span class="fe-dynbg-picker-name">{{ name }}</span></span>
+    <span class="fe-dynbg-picker-desc muted small">{{ desc }}</span>
+  </span>
+</label>
+{%- endmacro %}

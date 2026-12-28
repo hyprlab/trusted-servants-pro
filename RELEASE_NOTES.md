@@ -9,6 +9,11 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- three 3D login transitions: Prism, Veil and Stream
+- the transitions play live in Settings > Login Screen, and full screen with a button
+
 Fixes:
 
 - the installer runs without a terminal, for example over SSH
