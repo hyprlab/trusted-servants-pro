@@ -201,7 +201,7 @@
     el.addEventListener("click", (e) => {
       // Allow data-settings-tab="<key>" alongside data-open-modal to
       // deep-link a specific tab inside the settings modal — e.g. the
-      // dashboard role widget links to its full Your Access view.
+      // dashboard Server widget links to Your Access.
       const targetId = el.dataset.openModal;
       const tab = el.dataset.settingsTab;
       if (tab && targetId === "settings-modal" && el.tagName === "A") {

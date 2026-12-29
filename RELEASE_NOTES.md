@@ -12,6 +12,7 @@ widget.
 Changes:
 
 - Settings > Your Access lists only what your own role can do
+- the Your role widget is gone from the dashboard
 
 Fixes:
 

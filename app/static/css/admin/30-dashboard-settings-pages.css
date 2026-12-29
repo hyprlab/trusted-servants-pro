@@ -245,13 +245,6 @@ a.dash-stat--link .dash-stat-value { color: var(--access, var(--brand)); }
 .dash-grid .dash-backups-stat-bad { border-color: #dc2626; }
 .dash-grid .dash-backups-stat-bad .dash-backups-stat-value { color: #dc2626; }
 
-/* Your role (not admins) */
-.dash-role-caps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gap-sm) var(--gap-4xl);
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); font-size: var(--fs-sm); }
-.dash-role-caps li { position: relative; padding-left: 22px; line-height: 1.45; }
-.dash-role-caps li::before { content: ""; position: absolute; left: 2px; top: .45em; width: 10px; height: 5px;
-  border: solid var(--access, var(--brand)); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
-
 /* What's new: the latest release, then the earlier ones as rows. */
 .dash-grid .dash-relnotes { gap: var(--gap-xl); padding-top: 0; }
 .dash-grid .dash-relnotes-latest { border: 0; padding: 0; background: none; border-radius: 0; }
