@@ -544,7 +544,12 @@ def _search_sections(tokens, per_section):
         ),
         ("sidebar", "Sidebar", "sidebar layout order navigation modules", False),
         ("modules", "Modules", "enable disable modules features toggles", False),
-        ("email", "Domain / Email", "smtp email domain notifications relay sending", False),
+        (
+            "email",
+            "Domain / Email",
+            "smtp email domain notifications relay sending storage disk full alert",
+            False,
+        ),
         ("timezone", "Timezone", "server timezone clock", False),
         ("security", "Security", "login security sessions turnstile captcha lockout", False),
         ("data", "Data", "export import backup restore website bundle staging sync snapshots", False),

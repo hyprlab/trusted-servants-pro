@@ -394,6 +394,7 @@ def _tidy_visits(app):
 
 def _scheduler_loop(app, lock_handle):
     """Tick loop. Hold the lock for the life of the loop."""
+    from . import storage_alert
     from .models import BackupTarget
 
     logger.info("backup scheduler started (pid=%d)", os.getpid())
@@ -416,6 +417,9 @@ def _scheduler_loop(app, lock_handle):
         except Exception:
             logger.exception("scheduler tick errored — continuing")
         time.sleep(TICK_SECONDS)
+        # After the wait: at the first tick the app is still being set up, and
+        # the email needs its template globals.
+        storage_alert.check(app)
 
 
 def start_scheduler(app):

@@ -488,6 +488,9 @@ SITE_SETTING_LATER_COLUMNS = (
     ("media_cache_autobump", "BOOLEAN NOT NULL DEFAULT 1"),
     ("media_cache_version", "INTEGER NOT NULL DEFAULT 1"),
     ("media_cache_cleared_at", "DATETIME"),
+    # The email when storage is nearly full (Settings > Domain / Email).
+    ("storage_alert_enabled", "BOOLEAN NOT NULL DEFAULT 1"),
+    ("storage_alert_sent", "VARCHAR(64)"),
 )
 
 # A page's particles (app/page_look.py).

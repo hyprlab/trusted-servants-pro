@@ -6,6 +6,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- Storage alert (`app/storage_alert.py`): an email to every active admin when the data volume or the host root reaches 85% (`diskcheck.WARN_THRESHOLD`, as for the banner), checked every 15 minutes from the backup scheduler's thread. Each disk is reported once, and again only after it has been below 80%. The switch is in Settings > Domain / Email (`POST /tspro/settings/storage-alert`). New columns `site_setting.storage_alert_enabled` (on by default, for existing installs too) and `storage_alert_sent`.
+
 ## [6.6.2] — 2026-12-28
 
 ### Changed

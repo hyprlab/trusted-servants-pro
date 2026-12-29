@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- email to admins when storage reaches 85%, on by default, with a switch in Settings > Domain / Email
+
 ## 6.6.2 — 2026-12-28 (latest)
 
 Changes:

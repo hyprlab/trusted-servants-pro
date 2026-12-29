@@ -29,51 +29,48 @@ _cache = {"at": 0.0, "result": None}
 _last_log_at = 0.0
 
 
-def _probe(data_dir, threshold):
-    """Return the worst at/over-threshold filesystem as a dict, or None.
-
-    Checks the data volume and the host root, de-duplicated by device id
-    (on most installs they're the same physical disk), and reports the
-    fullest one.
-    """
-    worst = None
+def filesystems(data_dir):
+    """The data volume and the host root as ``{label, used, percent, free_gb,
+    total_gb}``, ``used`` a fraction. De-duplicated by device id: on most
+    installs they're the same physical disk."""
+    found = []
     seen_devs = set()
     for label, path in (("data volume", data_dir), ("server disk", "/")):
         if not path:
             continue
         try:
             dev = os.stat(path).st_dev
-        except OSError:
-            continue
-        if dev in seen_devs:
-            continue
-        seen_devs.add(dev)
-        try:
             usage = shutil.disk_usage(path)
         except OSError:
             continue
-        if not usage.total:
+        if dev in seen_devs or not usage.total:
             continue
-        frac = usage.used / usage.total
-        if frac >= threshold:
-            cand = {
+        seen_devs.add(dev)
+        used = usage.used / usage.total
+        found.append(
+            {
                 "label": label,
-                "percent": int(round(frac * 100)),
+                "used": used,
+                "percent": int(round(used * 100)),
                 "free_gb": round(usage.free / _GIB, 1),
                 "total_gb": round(usage.total / _GIB, 1),
             }
-            if worst is None or cand["percent"] > worst["percent"]:
-                worst = cand
-    return worst
+        )
+    return found
+
+
+def _probe(data_dir, threshold):
+    """The fullest filesystem at or over ``threshold``, or None."""
+    full = [d for d in filesystems(data_dir) if d["used"] >= threshold]
+    return max(full, key=lambda d: d["used"], default=None)
 
 
 def disk_warning(data_dir, threshold=WARN_THRESHOLD, _now=None):
     """Cached, log-throttled disk check for the request context processor.
 
-    Returns ``{label, percent, free_gb, total_gb}`` when a monitored
-    filesystem is at/over ``threshold``, else ``None``. Safe to call on
-    every request: the underlying probe runs at most once per
-    ``_CACHE_TTL`` seconds.
+    Returns the fullest of ``filesystems`` at/over ``threshold``, else
+    ``None``. Safe to call on every request: the underlying probe runs at
+    most once per ``_CACHE_TTL`` seconds.
     """
     global _last_log_at
     now = _now if _now is not None else time.time()

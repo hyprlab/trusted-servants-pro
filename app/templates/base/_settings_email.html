@@ -99,6 +99,28 @@
           </form>
         </section>
 
+        {# ── Storage alert ───────────────────────────────────────── #}
+        <section class="card data-card">
+          <div class="data-card-head">
+            {{ icon('hard-drive') }}
+            <span>Storage Alert {% call chip('Storage Alert') %}Sent once when the data volume or the server's disk reaches 85%, and again only after it has dropped below 80%. It uses the email settings above.{% endcall %}</span>
+          </div>
+          <form class="form" method="post" action="{{ url_for('main.storage_alert_save') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="special-page-row">
+              <div class="special-page-info">
+                <div class="u-name">Email admins when storage is 85% full</div>
+                <div class="muted small">{% if site.mail_ready() %}Goes to every admin's email address.{% else %}Needs the email settings above before it can send.{% endif %}</div>
+              </div>
+              <label class="mode-toggle" title="Email admins when storage is 85% full">
+                <input type="checkbox" name="storage_alert_enabled" value="1" {% if site.storage_alert_enabled %}checked{% endif %}>
+                <span class="mode-track"><span class="mode-thumb"></span></span>
+              </label>
+            </div>
+            <div class="data-card-actions"><button class="btn btn-primary">Save Storage Alert</button></div>
+          </form>
+        </section>
+
         {# ── Send test email ─────────────────────────────────────── #}
         <section class="card data-card">
           <div class="data-card-head">
