@@ -24,7 +24,12 @@ SETTINGS_TABS = [
     ("branding", "Branding", "logo open graph link preview home screen icon", False),
     ("login-screen", "Login Screen", "sign in background gradient particles logo", False),
     ("sidebar", "Sidebar links", "external links navigation order", False),
-    ("email", "Domain / Email", "smtp email domain notifications relay sending", False),
+    (
+        "email",
+        "Domain / Email",
+        "smtp email domain notifications relay sending storage disk full alert",
+        False,
+    ),
     ("timezone", "Timezone", "server timezone clock", False),
     ("alert", "Alert Bar", "announcement banner notice", False),
     ("security", "Security", "login security turnstile captcha", False),

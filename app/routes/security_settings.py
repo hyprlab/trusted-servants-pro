@@ -245,6 +245,19 @@ def email_save():
     return redirect(_safe_referrer() or url_for("main.index"))
 
 
+@bp.route("/settings/storage-alert", methods=["POST"])
+@admin_required
+def storage_alert_save():
+    """The email to admins when storage is nearly full (app/storage_alert.py)."""
+    s = _get_site_setting()
+    s.storage_alert_enabled = request.form.get("storage_alert_enabled") == "1"
+    if not s.storage_alert_enabled:
+        s.storage_alert_sent = None  # turned on again, it reports a disk that is still full
+    db.session.commit()
+    flash("Storage alert saved", "success")
+    return redirect(_safe_referrer() or url_for("main.index"))
+
+
 @bp.route("/settings/reply-signature", methods=["POST"])
 @admin_required
 def reply_signature_save():

@@ -152,6 +152,9 @@ class SiteSetting(db.Model):
     relay_status_detail = db.Column(db.String(500))
     relay_checked_at = db.Column(db.DateTime)
     access_request_to = db.Column(db.String(500))  # comma-separated recipients
+    # The email to admins when storage is nearly full (app/storage_alert.py).
+    storage_alert_enabled = db.Column(db.Boolean, nullable=False, default=True)
+    storage_alert_sent = db.Column(db.String(64))  # disks already reported, comma-separated
 
     @property
     def website(self):

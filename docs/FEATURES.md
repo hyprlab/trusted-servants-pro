@@ -117,3 +117,4 @@ things up.
 
 - Users, locations and officers, modules, email, timezone, security and data
   in one window with one save bar.
+- An email to admins when storage reaches 85%, with a switch to turn it off.
