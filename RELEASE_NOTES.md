@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+Changes:
+
+- new default home screen icon for TS Pro admin
+
 ## 6.6.1 — 2026-12-28 (latest)
 
 Changes:
