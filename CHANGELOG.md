@@ -6,9 +6,14 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Changed
+
+- The table in Settings > Your Access shows only the signed-in role and only what it allows (`_settings_your_access.html`); it compared every role. The footnotes are now a line under the item they apply to.
+
 ### Fixed
 
 - A closed dialog in the page no longer takes a turn when the page comes in part by part after a login transition (`js/admin/entrance.js`), which held up the first card.
+- The headings in Settings > Your Access keep their height; the pane squeezed them to nothing once it scrolled.
 
 ## [6.6.0] — 2026-12-28
 

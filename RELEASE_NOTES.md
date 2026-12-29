@@ -9,9 +9,14 @@ widget.
 
 ## Unreleased
 
+Changes:
+
+- Settings > Your Access lists only what your own role can do
+
 Fixes:
 
 - first card came in late after a login transition on pages with dialogs
+- heading above the table in Settings > Your Access was hidden
 
 ## 6.6.0 — 2026-12-28 (latest)
 
