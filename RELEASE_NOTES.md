@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- Phone and Computer switch for the preview in Website > Email style
+
 ## 6.7.1 — 2026-12-29 (latest)
 
 Changes:

@@ -6,6 +6,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- Phone and Computer in the preview of Website > Email style (`fe_email_style.js`): the example email at 390px, as in the other previews, or at its full width.
+
 ## [6.7.1] — 2026-12-29
 
 ### Changed
