@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.6.2] — 2026-12-28
+
 ### Changed
 
 - `static/img/apple-touch-icon_tspro.png`, TS Pro admin's default home screen icon, is redrawn for the current iOS corner shape: no lettering, more room around the cards and a pale iridescent sweep (180x180 as before).
