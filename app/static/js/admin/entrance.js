@@ -21,11 +21,12 @@
   };
 
   // The cards of a page however deep they sit, and whatever is beside them.
+  // A closed dialog, which lies over the page, takes no turn.
   function parts(box) {
     return [...box.children].flatMap(el => {
+      if (getComputedStyle(el).position === "fixed") return [];
       if (el.matches(BLOCKS)) return [el];
-      if (el.querySelector(BLOCKS)) return parts(el);
-      return getComputedStyle(el).position === "fixed" ? [] : [el];
+      return el.querySelector(BLOCKS) ? parts(el) : [el];
     });
   }
 

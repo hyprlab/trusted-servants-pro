@@ -558,6 +558,6 @@ html.in-settings .flashes { top: 72px; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-xl); margin-bottom: 16px; }
 .stat { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--card-pad); box-shadow: var(--shadow); }
 
-/* Combined role + server-metrics widget layout */
+/* Dashboard Server widget */
 .server-metrics-column { min-width: 0; }
 

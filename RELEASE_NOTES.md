@@ -9,7 +9,19 @@ widget.
 
 ## Unreleased
 
-## 6.6.0 — 2026-12-28 (latest)
+## 6.6.1 — 2026-12-28 (latest)
+
+Changes:
+
+- Settings > Your Access lists only what your own role can do
+- the Your role widget is gone from the dashboard
+
+Fixes:
+
+- first card came in late after a login transition on pages with dialogs
+- heading above the table in Settings > Your Access was hidden
+
+## 6.6.0 — 2026-12-28
 
 New features:
 
