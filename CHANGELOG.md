@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.6.1] — 2026-12-28
+
 ### Changed
 
 - The table in Settings > Your Access shows only the signed-in role and only what it allows (`_settings_your_access.html`); it compared every role. The footnotes are now a line under the item they apply to.
