@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.7.1] — 2026-12-29
+
 ### Changed
 
 - Notification emails (`templates/email/branded.html`) fit the screen up to 600px instead of a fixed 600px width. On phones the field labels sit above their values, the buttons take the full width and the text is larger. Long links, addresses and file names wrap. Mail apps that drop `<style>` still get the fitted width.

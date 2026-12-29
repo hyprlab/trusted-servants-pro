@@ -9,11 +9,13 @@ widget.
 
 ## Unreleased
 
+## 6.7.1 — 2026-12-29 (latest)
+
 Changes:
 
 - notification emails fit phone screens, with larger text and full-width buttons
 
-## 6.7.0 — 2026-12-29 (latest)
+## 6.7.0 — 2026-12-29
 
 New features:
 
