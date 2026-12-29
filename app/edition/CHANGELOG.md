@@ -6,6 +6,14 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+### Added
+
+- Phone and Computer in the preview of Website > Email style, from TS Pro 6.8.0.
+
+### Changed
+
+- Updated to TS Pro 6.8.0.
+
 ## [6.7.1-marathon.1] — 2026-12-29
 
 ### Changed
