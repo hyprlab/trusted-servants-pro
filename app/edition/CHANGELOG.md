@@ -6,6 +6,8 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+## [6.7.0-marathon.3] — 2026-12-29
+
 ### Added
 
 - A marathon's page shows its group's website, and its own as well when that is another one (`Marathon.web_addresses`).

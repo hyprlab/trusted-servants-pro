@@ -5,6 +5,8 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+## 6.7.0-marathon.3 — 2026-12-29 (latest)
+
 New features:
 
 - a group's website shows on every marathon it hosts, next to the marathon's own if it has one
@@ -16,7 +18,7 @@ Changes:
 - a changed group website shows on all its marathons at once
 - old address of a group's page leads to the new one
 
-## 6.7.0-marathon.2 — 2026-12-29 (latest)
+## 6.7.0-marathon.2 — 2026-12-29
 
 New features:
 
