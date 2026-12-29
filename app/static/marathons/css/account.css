@@ -58,6 +58,7 @@
 
 /* ———— More fields ———— */
 .ac-moment { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; }
+.ac-moment--day { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
 .ac-check { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; cursor: pointer; }
 .ac-check input { width: 20px; height: 20px; accent-color: var(--mx-link); }
 .ac-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; }

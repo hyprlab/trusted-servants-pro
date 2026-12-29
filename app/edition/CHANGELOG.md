@@ -6,6 +6,17 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+### Added
+
+- "Every day" under "How often is it held?" on the form for a new marathon and on the Schedule tab, with "24 hours a day" or a start and an end (`marathon.daily_minutes`). Such a marathon has no meetings and no end date.
+- `mx_daily`, the "Every day" builder element. The update adds it after Coming up on an existing homepage and in its unpublished draft.
+- "Every day" (`when=daily`) in the filters of the list and of the marathon elements.
+- The calendar file of a marathon held every day at set hours repeats daily, in the marathon's time zone.
+
+### Changed
+
+- Coming up (`mx_featured`) leaves out marathons held every day unless they are featured. Lists show them after all the others, and the calendar links to them below the days.
+
 ## [6.7.0-marathon.1] — 2026-12-29
 
 ### Added

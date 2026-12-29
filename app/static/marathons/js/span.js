@@ -43,7 +43,7 @@ export function show() {
   if (Number(field("slot_minutes").value) !== span.slot) field("slot_minutes").value = span.slot;
   offerRhythms();
 }
-export const asTyped = () => Object.fromEntries(all("[name]", box).map(x => [x.name, x.value]));
+export const asTyped = () => Object.fromEntries(all("[name]:not([type=radio], [type=checkbox]), :checked[name]", box).map(x => [x.name, x.value]));
 export const holds = minute => minute > span.from - MOST_DAYS * DAY && minute < span.from + MOST_DAYS * DAY;
 
 function wrongWith(now) {

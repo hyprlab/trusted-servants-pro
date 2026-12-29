@@ -2,11 +2,11 @@
 """Saving, copying and publishing a marathon, for the marathon editor."""
 
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 
 from ..models import EntitySlugHistory, db
 from ..models.marathons import Marathon, MarathonMeeting, MarathonProgram
-from . import links, places, platforms, schedule_edit, times
+from . import links, places, platforms, schedule_edit, times, timetable
 from .accounts import clean_email, unique_slug, valid_email
 from .vocab import FORMAT_NAMES, OCCASION_NAMES
 
@@ -115,12 +115,10 @@ def _moment(form, name):
         return None
 
 
-def read_times(form):
-    """``(start, end, zone)`` as clock times, or Problems."""
+def _days_of_its_own(form, tz_name):
+    """The times of one held once, from its first start to its last end."""
     problems = {}
-    start, end, tz_name = _moment(form, "start"), _moment(form, "end"), form.get("timezone", "")
-    if not times.is_zone(tz_name):
-        problems["timezone"] = "Choose a time zone."
+    start, end = _moment(form, "start"), _moment(form, "end")
     if start is None:
         problems["start_date"] = "Enter the day and time it starts."
     if end is None:
@@ -131,7 +129,47 @@ def read_times(form):
         problems["end_date"] = f"A marathon can last up to {MAX_DAYS} days."
     if problems:
         raise Problems(problems)
-    return start, end, tz_name
+    return {
+        "starts_at": times.to_utc(start, tz_name),
+        "ends_at": times.to_utc(end, tz_name),
+        "daily_minutes": 0,
+    }
+
+
+def _every_day(form, tz_name):
+    """The times of one held every day of the year. It has been on since
+    yesterday, so that a night that is under way counts."""
+    if form.get("around_the_clock") == "1":
+        opens = closes = time()
+    else:
+        try:
+            opens, closes = (time.fromisoformat(form.get(name) or "") for name in ("daily_from", "daily_to"))
+        except ValueError:
+            raise Problems({"daily_from": "Enter when it starts and ends each day."}) from None
+    minutes = (closes.hour - opens.hour) * 60 + closes.minute - opens.minute
+    first = times.to_local(times.utcnow(), tz_name).date() - timedelta(days=1)
+    return {
+        "starts_at": times.to_utc(datetime.combine(first, opens), tz_name),
+        "ends_at": times.FOREVER,
+        "daily_minutes": minutes % timetable.DAY or timetable.DAY,
+    }
+
+
+def read_times(form):
+    """When it is on, by the marathon's columns, or Problems."""
+    tz_name = form.get("timezone", "")
+    known = times.is_zone(tz_name)
+    read = _every_day if form.get("every_day") == "1" else _days_of_its_own
+    try:
+        values = read(form, tz_name)
+        problems = {}
+    except Problems as e:
+        values, problems = {}, e.fields
+    if not known:
+        problems = {"timezone": "Choose a time zone.", **problems}
+    if problems:
+        raise Problems(problems)
+    return {"timezone": tz_name, **values}
 
 
 def create(account, form, problems=None):
@@ -143,7 +181,7 @@ def create(account, form, problems=None):
     if not values["title"]:
         problems["title"] = "Give the marathon a name."
     try:
-        start, end, tz_name = read_times(form)
+        when = read_times(form)
     except Problems as e:
         problems.update(e.fields)
     if problems:
@@ -151,9 +189,7 @@ def create(account, form, problems=None):
     marathon = Marathon(
         account=account,
         program_id=account.program_id,
-        timezone=tz_name,
-        starts_at=times.to_utc(start, tz_name),
-        ends_at=times.to_utc(end, tz_name),
+        **when,
         **{name: getattr(account, name) for name in places.KEPT},
         website=account.website,
         contact_name=account.contact_name,
@@ -162,23 +198,26 @@ def create(account, form, problems=None):
     chosen = {name: value for name, value in _choices(form).items() if value is not None}
     for name, value in {**values, **chosen}.items():
         setattr(marathon, name, value)
-    marathon.slug = unique_slug(Marathon, _slug_text(marathon.title, start))
+    marathon.slug = unique_slug(Marathon, _slug_text(marathon))
     db.session.add(marathon)
     db.session.commit()
     return marathon
 
 
-def _slug_text(title, start):
-    """The title, with the year when it doesn't say one."""
-    return title if re.search(r"\b20\d\d\b", title) else f"{title} {start.year}"
+def _slug_text(marathon):
+    """The title, with the year when it has one and doesn't say it."""
+    if marathon.is_daily or re.search(r"\b20\d\d\b", marathon.title):
+        return marathon.title
+    return f"{marathon.title} {times.to_local(marathon.starts_at, marathon.timezone).year}"
 
 
 def set_times(marathon, form):
     """The start, end, clock and slot length above a schedule, for its editor
     to save with the meetings. Problems when they can't be right."""
-    start, end, marathon.timezone = read_times(form)
-    marathon.starts_at = times.to_utc(start, marathon.timezone)
-    marathon.ends_at = times.to_utc(end, marathon.timezone)
+    for name, value in read_times(form).items():
+        setattr(marathon, name, value)
+    if marathon.is_daily:
+        return
     minutes = str(form.get("slot_minutes", ""))
     if not minutes.isdigit() or not SLOT_MIN <= int(minutes) <= schedule_edit.MAX_MINUTES:
         raise Problems({"slot_minutes": f"Enter {SLOT_MIN} minutes or more."})
@@ -239,6 +278,7 @@ _COPIED = [c for c in TEXT if c != "status_note"] + [
     "format",
     "platform",
     "timezone",
+    "daily_minutes",
     "slot_minutes",
     "slot_every",
     "accent_color",
@@ -249,7 +289,7 @@ _COPIED += ["artwork_filename"]
 
 def copy(marathon, first_day):
     """The same marathon as a new draft starting on another day, its
-    meetings at the same times of day."""
+    meetings at the same times of day. One held every day has no other day."""
     new = Marathon(account_id=marathon.account_id, starts_at=marathon.starts_at, ends_at=marathon.ends_at)
     for name in _COPIED:
         setattr(new, name, getattr(marathon, name))
@@ -258,8 +298,9 @@ def copy(marathon, first_day):
     fields = [*schedule_edit.TEXT, "starts_at", "ends_at"]
     new.meetings = [MarathonMeeting(**{f: getattr(m, f) for f in fields}) for m in marathon.meetings]
     start = datetime.combine(first_day, old_start.time())
-    schedule_edit.move(new, start, marathon.timezone, marathon.timezone)
-    new.slug = unique_slug(Marathon, _slug_text(new.title, start))
+    if not new.is_daily:
+        schedule_edit.move(new, start, marathon.timezone, marathon.timezone)
+    new.slug = unique_slug(Marathon, _slug_text(new))
     db.session.add(new)
     db.session.commit()
     return new
@@ -283,7 +324,8 @@ def checklist(marathon):
                 True,
             )
         )
-    out.append(("schedule", "The meeting schedule", bool(marathon.meetings), False))
+    scheduled = marathon.is_daily or bool(marathon.meetings)
+    out.append(("schedule", "Its hours" if marathon.is_daily else "The meeting schedule", scheduled, False))
     out.append(("artwork", "Artwork", bool(marathon.artwork_filename), False))
     out.append(("details", "A short summary", bool(marathon.summary), False))
     return [{"tab": t, "label": label, "done": done, "needed": needed} for t, label, done, needed in out]

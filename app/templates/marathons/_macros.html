@@ -45,6 +45,12 @@
 {{ ring([(meeting.starts_at, meeting.ends_at)]) }}
 {%- endmacro %}
 
+{#- Of one held every day: the hours of the day that is on or next. They come
+    again tomorrow, so now.js doesn't count them down. -#}
+{%- macro day_ring(c) -%}
+<span class="mx-ring" data-mx-day data-mx-ring="{% for start, end in c.table.runs %}{{ start.isoformat() }}Z/{{ end.isoformat() }}Z{% endfor %}"></span>
+{%- endmacro %}
+
 {#- On a card or a row: when what it says is next out of date, for now.js. -#}
 {%- macro turns(c) -%}
 {% if c.turn %} data-mx-turns="{{ c.turn }}" data-of="{{ c.marathon.id }}"{% endif %}
@@ -61,6 +67,13 @@
 {%- set join = meeting.join_url if live -%}
 {% if join %}<a class="mx-btn mx-btn--accent mx-enter" href="{{ join|safe_url }}" target="_blank" rel="noopener" aria-label="Join {{ name }}{{ meeting.held_on.on }}">{{ sign(meeting.held_on) }}Join</a>
 {% else %}<a class="mx-btn mx-btn--quiet mx-enter" href="{{ url }}" aria-label="Details of {{ name }}">Details</a>{% endif %}
+{%- endmacro %}
+
+{#- The same for a marathon held every day: into it while it is on. -#}
+{%- macro enter_marathon(c) -%}
+{%- set m = c.marathon -%}
+{% if c.live and m.is_online and m.online_url %}<a class="mx-btn mx-btn--accent mx-enter" href="{{ m.online_url|safe_url }}" target="_blank" rel="noopener" aria-label="Join {{ m.title }}{{ m.held_on.on }}">{{ sign(m.held_on) }}Join</a>
+{% else %}<a class="mx-btn mx-btn--quiet mx-enter" href="{{ c.url }}" aria-label="Details of {{ m.title }}">Details</a>{% endif %}
 {%- endmacro %}
 
 {#- What the cards have in common: the name and its group, the meeting that is
@@ -107,12 +120,17 @@
 <div class="mx-row-art" aria-hidden="true">{% if m.artwork_filename %}<img src="{{ mx_art(m.artwork_filename, 400) }}" alt="" loading="lazy">{% else %}{{ letters(m.program) }}{% endif %}</div>
 {%- endmacro %}
 
+{#- The day at the start of a line. One held every day has none. -#}
+{%- macro row_date(c, at) -%}
+<div class="mx-row-date" aria-hidden="true">{% if c.daily %}<span>Every</span><span>day</span>{% else %}<span>{{ at.strftime('%b') }}</span><b>{{ at.day }}</b>{% endif %}</div>
+{%- endmacro %}
+
 {#- The same as a line in a list: the day it is on next, its artwork at the same size
     (or the fellowship's letters), then columns of two lines each. -#}
 {%- macro marathon_row(c, tag='h3') -%}
 {% set m = c.marathon %}
 <article class="mx-row{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}"{{ turns(c) }}>
-  <div class="mx-row-date" aria-hidden="true"><span>{{ c.on.strftime('%b') }}</span><b>{{ c.on.day }}</b></div>
+  {{ row_date(c, c.on) }}
   {{ row_art(m) }}
   <div class="mx-row-main">
     <{{ tag }} class="mx-row-title"><a href="{{ c.url }}">{{ m.title }}</a> {{ state_badge(c) }}</{{ tag }}>

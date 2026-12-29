@@ -5,6 +5,16 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+New features:
+
+- "Every day" option for marathons held all year, 24 hours a day or at set hours
+- "Every day of the year" section on the homepage, after Coming up, also as a page builder element
+- "Every day" filter in the list of marathons
+
+Changes:
+
+- Coming up on the homepage shows marathons with dates, and one held every day only if it is featured
+
 ## 6.7.0-marathon.1 — 2026-12-29 (latest)
 
 New features:

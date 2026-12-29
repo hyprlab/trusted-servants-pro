@@ -1,9 +1,9 @@
 {#- A card with a ring of the marathon's hours, live while it is on (now.js),
     with how many there are or are left under it, below its artwork or a dial in its color.
     `c`, `m`, `size`, `tag` (_macros.html). -#}
-{% from "marathons/_macros.html" import turns, state_badge, card_name, card_rows, ring, dial_art, enter with context %}
+{% from "marathons/_macros.html" import turns, state_badge, card_name, card_rows, ring, dial_art, day_ring, enter with context %}
 <article class="mx-card mx-card--dial{% if size %} mx-card--{{ size }}{% endif %}{% if c.over or c.canceled %} is-over{% endif %}" style="--c: {{ c.color }}; --ci: {{ c.ink }}"{{ turns(c) }}>
-  <div class="mx-card-face">{{ ring(c.table.runs) }}<p>{% if c.begun %}<b data-mx-left="about">{{ c.left }}</b> <small>left</small>{% else %}<b>{{ c.length }}</b>{% endif %}</p></div>
+  <div class="mx-card-face">{% if c.daily %}{{ day_ring(c) }}<p><b>{{ c.length }}</b> <small>a day</small>{% else %}{{ ring(c.table.runs) }}<p>{% if c.begun %}<b data-mx-left="about">{{ c.left }}</b> <small>left</small>{% else %}<b>{{ c.length }}</b>{% endif %}{% endif %}</p></div>
   <div class="mx-card-body">
     <p class="mx-card-top">{% if c.code %}<span class="mx-card-type">{{ c.code }}</span>{% endif %}{{ state_badge(c) }}</p>
     {{ card_name(c, tag) }}

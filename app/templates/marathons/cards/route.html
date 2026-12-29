@@ -7,9 +7,9 @@
     <p class="mx-card-top"><span class="mx-bullet" style="--n: {{ [c.code|length, 2]|max }}">{{ c.code or '24' }}</span>{{ state_badge(c) }}</p>
     {{ card_name(c, tag) }}
     {{ card_now(c) }}
-    <div class="mx-route"><p><b>{{ c.start_clock }}</b><span>{{ c.start.strftime('%a, %b %-d') }}</span></p>
+    {% if not c.daily %}<div class="mx-route"><p><b>{{ c.start_clock }}</b><span>{{ c.start.strftime('%a, %b %-d') }}</span></p>
       <i aria-hidden="true">{% for _ in range([[c.count, 2]|max, 6]|min) %}<u></u>{% endfor %}</i><span class="mx-sr">to</span>
-      <p><b>{{ c.end_clock }}</b><span>{{ c.end.strftime('%a, %b %-d') }}</span></p></div>
-    <p class="mx-card-line">{% if c.table.sittings|length > 1 %}{{ c.hours }}. {% endif %}{{ c.format }}{% if m.is_in_person and m.region %}, {{ m.region }}{% endif %}{% if c.count %}<span>{{ c.count }} meeting{{ '' if c.count == 1 else 's' }}</span>{% endif %}</p>
+      <p><b>{{ c.end_clock }}</b><span>{{ c.end.strftime('%a, %b %-d') }}</span></p></div>{% endif %}
+    <p class="mx-card-line">{% if c.daily %}{{ c.dates }}, {{ c.hours }}. {% elif c.table.sittings|length > 1 %}{{ c.hours }}. {% endif %}{{ c.format }}{% if m.is_in_person and m.region %}, {{ m.region }}{% endif %}{% if c.count %}<span>{{ c.count }} meeting{{ '' if c.count == 1 else 's' }}</span>{% endif %}</p>
   </div>
 </article>

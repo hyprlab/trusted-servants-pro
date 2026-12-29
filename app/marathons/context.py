@@ -75,6 +75,12 @@ def _time_of(marathon, table, tz_name, now):
     }
 
 
+def clock_at(marathon):
+    """The moment a marathon's clock is named for: one held every day is on in
+    summer time as well."""
+    return times.utcnow() if marathon.is_daily else marathon.starts_at
+
+
 def _card(marathon, visitor, table, current):
     now = times.utcnow()
     tz_name = times.display_zone(marathon, visitor)
@@ -86,13 +92,15 @@ def _card(marathon, visitor, table, current):
         "color": marathon.color,
         "ink": ink_on(marathon.color),
         "code": marathon.program.code if marathon.program else "",
-        "dates": times.date_range(start, end),
+        "daily": marathon.is_daily,
+        "nonstop": table.nonstop,
+        "dates": "Every day" if marathon.is_daily else times.date_range(start, end),
         "start": start,
         "end": end,
         "start_clock": times.short_clock(start),
         "end_clock": times.short_clock(end),
         "lit": set().union(*(hours.of(*run, tz_name) for run in table.runs)),
-        "zone": times.zone_label(tz_name, marathon.starts_at),
+        "zone": times.zone_label(tz_name, clock_at(marathon)),
         "count": len(table.meetings),
         "canceled": marathon.status == "canceled",
         "now": current,

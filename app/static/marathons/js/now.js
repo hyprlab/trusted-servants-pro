@@ -26,7 +26,7 @@ const sum = (spans, length) => spans.reduce((all, [from, to]) => all + Math.max(
 function turn(ring, now) {
   if (!ring.firstChild) {
     ring.innerHTML = FACE;
-    ring.setAttribute("role", "img");
+    if ("mxDay" in ring.dataset) ring.ariaHidden = "true"; else ring.setAttribute("role", "img");
     void ring.offsetWidth; // drawn empty first, so that it fills up
   }
   const spans = spansOf(ring), early = now < spans[0][0];
@@ -36,6 +36,7 @@ function turn(ring, now) {
   const whole = sum(spans, (from, to) => to - from), ahead = sum(spans, (from, to) => to - Math.max(from, now));
   const left = Math.round(ahead / 1000), gone = 1 - ahead / whole, says = $("[data-mx-left]", ring.parentElement);
   ring.style.setProperty("--at", Math.max(DOT, Math.floor(gone * RING + .001)));
+  if ("mxDay" in ring.dataset) return;
   const minutes = Math.ceil(left / 60);
   if (says?.dataset.mxLeft === "about") says.textContent = about(minutes);
   else {

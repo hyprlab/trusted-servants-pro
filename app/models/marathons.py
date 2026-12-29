@@ -142,6 +142,10 @@ class Marathon(Placed, db.Model):
     timezone = db.Column(db.String(64), nullable=False, default="America/New_York")
     starts_at = db.Column(db.DateTime, nullable=False, index=True)
     ends_at = db.Column(db.DateTime, nullable=False, index=True)
+    # How long it is on each day, for one held every day of the year; 0 for one
+    # with days of its own. It starts at the time of day ``starts_at`` has on
+    # its clock, ends at times.FOREVER and has no meetings (timetable.Daily).
+    daily_minutes = db.Column(db.Integer, nullable=False, default=0)
     # How long the open time slots of the schedule editor are.
     slot_minutes = db.Column(db.Integer, nullable=False, default=60)
     # From one slot's start to the next one's, which leaves a break between
@@ -188,6 +192,10 @@ class Marathon(Placed, db.Model):
         order_by="MarathonMeeting.starts_at, MarathonMeeting.id",
     )
     claims = db.relationship("MarathonClaim", back_populates="marathon", cascade="all, delete-orphan")
+
+    @property
+    def is_daily(self):
+        return bool(self.daily_minutes)
 
     @property
     def is_online(self):

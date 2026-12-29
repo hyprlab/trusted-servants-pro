@@ -97,7 +97,7 @@ html[data-theme="dark"] {
 .mx-nowcard:hover .mx-now-art::before { rotate: 30deg; }
 .mx-now-art.mx-card-art--dial b { font-size: min(30cqmin, calc(78cqmin / var(--n))); }
 .mx-now-text { display: contents; }
-.mx-now-time, .is-now .mx-now-time { display: grid; grid-area: 1 / 2 / -1; justify-items: center; align-self: center; gap: 9px; color: var(--mx-ink); font-size: .92rem; font-weight: 600; line-height: 1.25; text-align: center; }
+.mx-now-time, .is-now .mx-now-time { display: grid; grid-area: 1 / 2 / -1; justify-items: center; align-self: center; gap: 9px; color: var(--mx-ink); font-size: .92rem; font-weight: 600; line-height: 1.25; text-align: center; text-wrap: balance; }
 .mx-now-time .mx-ring { width: 72px; height: 72px; }
 .mx-nowcard > b { grid-area: 1 / 3; place-self: end start; min-width: 0; height: auto; padding: 5px 10px; border-radius: var(--mx-r-tag); background: color-mix(in oklab, var(--c) 88%, #fff); font-size: .86rem; font-weight: 700; }
 .mx-nowcard strong { grid-area: 2 / 3; margin-top: 9px; font-size: 1.2rem; font-weight: 650; letter-spacing: -.018em; }
@@ -106,6 +106,8 @@ html[data-theme="dark"] {
 @media (max-width: 560px) {
   .mx-nowcard { --art: 200px; grid-template: var(--art) auto auto auto auto / 94px minmax(0, 1fr); padding: 0 20px 20px 14px; }
   .mx-nowcard .mx-now-art { inset: 0 0 auto; width: auto; height: var(--art); border-radius: var(--mx-r) var(--mx-r) 0 0; }
+  .mx-dailysec .mx-nowcard { --art: 0px; }
+  .mx-dailysec .mx-now-art { display: none; }
   .mx-now-time, .is-now .mx-now-time { grid-area: 2 / 1 / -1; padding-top: 20px; }
   .mx-nowcard > b { grid-area: 2 / 2; margin-top: 20px; }
   .mx-nowcard strong { grid-area: 3 / 2; }

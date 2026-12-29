@@ -21,6 +21,7 @@ WHEN = [
     ("day", "Next 24 hours"),
     ("week", "Next 7 days"),
     ("month", "Next 30 days"),
+    ("daily", "Every day"),
     ("past", "Past"),
     ("dates", "Choose dates"),
 ]
@@ -29,7 +30,11 @@ FORMATS = ("online", "in_person", "hybrid")
 # the place its group is based.
 PLACE = case((Marathon.format == "online", MarathonAccount.region), else_=Marathon.region)
 HOURS = [(str(h), f"{h % 12 or 12} {'AM' if h < 12 else 'PM'}") for h in range(24)]
-EARLIEST, LATEST = datetime(2000, 1, 1), datetime(2100, 1, 1)
+EARLIEST, LATEST = datetime(2000, 1, 1), times.FOREVER
+# Held every day of the year (Marathon.daily_minutes).
+IS_DAILY = Marathon.daily_minutes > 0
+# Those come after all the others, by name.
+DAILY_LAST = (IS_DAILY, case((IS_DAILY, func.lower(Marathon.title)), else_=""))
 
 
 @dataclass(frozen=True)
@@ -197,12 +202,13 @@ def overlapping(query, start, end):
 
 def soonest(now):
     """The order to list what is coming up in: what is on, then by the next
-    meeting. One without a schedule goes by its start."""
+    meeting. One without a schedule goes by its start, and the ones held every
+    day come last."""
     ahead = select(func.min(MarathonMeeting.starts_at)).where(
         MarathonMeeting.marathon_id == Marathon.id, MarathonMeeting.ends_at > now
     )
     at = func.coalesce(ahead.correlate(Marathon).scalar_subquery(), Marathon.starts_at)
-    return case((at < now, now), else_=at), Marathon.starts_at, Marathon.id
+    return *DAILY_LAST, case((at < now, now), else_=at), Marathon.starts_at, Marathon.id
 
 
 def window(f, visitor):
@@ -229,6 +235,8 @@ def dated(query, f, visitor):
     start, end = window(f, visitor)
     if f.is_past:
         return query.filter(Marathon.ends_at <= end)
+    if f.when == "daily":
+        return query.filter(IS_DAILY)
     if f.when == "live":
         return query.filter(Marathon.id.in_(timetable.on_now(start)))
     return overlapping(query, start, end) if end else query.filter(Marathon.ends_at > start)
@@ -240,7 +248,7 @@ def find(f, visitor, *, limit=None, offset=0):
     query = dated(scoped(public(), f), f, visitor)
     total = query.order_by(None).count()
     if f.is_past or f.start or f.end:
-        order = (Marathon.starts_at.desc() if f.is_past else Marathon.starts_at, Marathon.id)
+        order = (*DAILY_LAST, Marathon.starts_at.desc() if f.is_past else Marathon.starts_at, Marathon.id)
     else:
         order = soonest(times.utcnow())
     query = query.order_by(*order)

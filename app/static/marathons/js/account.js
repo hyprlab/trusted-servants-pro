@@ -31,11 +31,14 @@ function showParts() {
 }
 document.addEventListener("change", e => { if (e.target.closest("[data-format]")) showParts(); });
 
+/** The field that says what was chosen: of a switch or tiles, the one that is on. */
+const picked = fields => fields.find(x => !/^(radio|checkbox)$/.test(x.type) || x.checked);
+
 // ———— A field that goes with one choice of another: data-when="name=value" ————
 function showWhen(part) {
-  const [name, value] = part.dataset.when.split("="), field = $(`[name="${name}"]`);
-  const show = () => { part.hidden = field.value !== value; };
-  field.addEventListener("change", show);
+  const [name, value] = part.dataset.when.split("="), fields = all(`[name="${name}"]`);
+  const show = () => { part.hidden = (picked(fields)?.value ?? "") !== value; };
+  fields.forEach(field => field.addEventListener("change", show));
   show();
 }
 

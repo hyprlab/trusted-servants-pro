@@ -101,7 +101,7 @@ img[data-group-tones] { background: var(--back, transparent); object-fit: contai
 .mx-contact:not(:has(li)) { display: none; }
 .mx-claim { color: var(--mx-soft); font-size: .92rem; }
 .mx-claim a { color: var(--mx-ink); font-weight: 600; white-space: nowrap; }
-.mx-about h2 { margin-bottom: 12px; font-size: 1.6rem; }
+.mx-about h2, #hours { margin-bottom: 12px; font-size: 1.6rem; }
 .mx-prose { max-width: 68ch; overflow-wrap: anywhere; }
 .mx-prose > * + * { margin-top: .8em; }
 .mx-prose ul, .mx-prose ol { padding-left: 1.3em; }

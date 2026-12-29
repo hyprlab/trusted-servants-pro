@@ -62,7 +62,7 @@ def _filters(v):
         types=(program.slug,) if program else (),
         occasion=occasion if occasion in OCCASION_NAMES else "",
         format=fmt if fmt in ("online", "in_person") else "",
-        when=v.get("when") if v.get("when") in ("live", "week", "month", "past") else "upcoming",
+        when=v.get("when") if v.get("when") in ("live", "week", "month", "daily", "past") else "upcoming",
     )
 
 
@@ -173,7 +173,8 @@ def _live(v, mx):
 
 
 def _featured(v, mx):
-    """The ones the admin featured, filled up with the soonest."""
+    """The ones the admin featured, filled up with the soonest. The ones held
+    every day have a section of their own (mx_daily)."""
     from ...marathons import queries
     from ...marathons.context import cards
     from ...models.marathons import Marathon
@@ -182,8 +183,24 @@ def _featured(v, mx):
     f = _filters(v)
     now = queries.times.utcnow()
     ahead = queries.scoped(queries.public(), f).filter(Marathon.ends_at > now, Marathon.status == "published")
+    ahead = ahead.filter(Marathon.is_featured | ~queries.IS_DAILY)
     found = ahead.order_by(Marathon.is_featured.desc(), *queries.soonest(now)).limit(limit)
     return {"cards": cards(found.all(), mx["mx_zone"])}
+
+
+def _daily(v, mx):
+    """The ones held every day of the year: those that are on first, then by
+    when they start."""
+    from dataclasses import replace
+
+    from ...marathons import queries
+    from ...marathons.context import cards
+
+    f = replace(_filters(v), when="daily")
+    found = cards(queries.find(f, mx["mx_zone"])[0], mx["mx_zone"])
+    found = [c for c in found if not c["canceled"]]
+    found.sort(key=lambda c: (not c["live"], c["on"], c["marathon"].title.lower()))
+    return {"cards": found[: _number(v, "limit", 1, MAX_CARDS, 12)], "total": len(found), "f": f}
 
 
 def _list(v, mx):
@@ -326,6 +343,7 @@ PARTS = {
     "mx_title": ("title", None),
     "mx_live": ("live", _live),
     "mx_featured": ("featured", _featured),
+    "mx_daily": ("daily", _daily),
     "mx_list": ("list", _list),
     "mx_calendar": ("calendar", _calendar),
     "mx_fellowships": ("fellowships", _fellowships),
@@ -394,6 +412,7 @@ def _scope(*, when=False):
         ("live", "Happening now"),
         ("week", "Next 7 days"),
         ("month", "Next 30 days"),
+        ("daily", "Every day"),
     ]
     if when:
         out.append(_c("when", "When", "select", options=_pairs([*choices, ("past", "Past")])))
@@ -499,7 +518,16 @@ ELEMENTS = [
         "star",
         [*_heading(), *_scope(), _c("limit", "How many", "number", min=1, max=7), *_buttons()],
         {"heading": "Coming up", "text": "", "limit": 5, "button": "See all marathons", "url": "/marathons"},
-        "The marathons you feature on the Marathons screen come first, then the soonest ones.",
+        "The marathons you feature on the Marathons screen come first, then the soonest ones. "
+        "Those held every day show here only when you feature them.",
+    ),
+    _el(
+        "mx_daily",
+        "Every day",
+        "repeat",
+        [*_heading(), *_scope(), _c("limit", "How many", "number", min=1, max=MAX_CARDS)],
+        {"heading": "Every day of the year", "text": "", "limit": 12},
+        "The marathons held every day, the ones that are on first. With none, visitors see nothing here.",
     ),
     _el(
         "mx_list",

@@ -20,13 +20,13 @@
     <div>
       <p class="mx-event-tags" data-mx-renew="tags">{{ tags(c) }}</p>
       <h1>{{ m.title }}</h1>
-      <p class="mx-event-when">{{ c.dates }}<span>{{ c.hours }}, {{ clock_label }}</span></p>
+      <p class="mx-event-when">{{ c.dates }}<span>{{ c.hours }}{% if not c.nonstop %}, {{ clock_label }}{% endif %}</span></p>
       <p class="mx-event-who">Hosted by <a href="{{ url_for('marathons.fellowship_page', slug=m.account.slug) }}">{{ m.account.group_name }}</a></p>
       <div class="mx-event-actions">
         {{ copy(link, 'Copy link', 'mx-btn mx-btn--solid') }}
-        <details class="mx-menu"><summary class="mx-btn mx-btn--glass">{{ icon('calendar-check') }}Add to calendar</summary>
-          <div><a href="{{ url_for('marathons.marathon_ics', slug=m.slug) }}">{{ "One entry a day" if c.table.sittings|length > 1 else "As one entry" }}</a>
-          {% if facts.count %}<a href="{{ url_for('marathons.marathon_ics', slug=m.slug, every=1) }}">All {{ facts.count }} meetings</a>{% endif %}</div></details>
+        {% if not c.nonstop %}<details class="mx-menu"><summary class="mx-btn mx-btn--glass">{{ icon('calendar-check') }}Add to calendar</summary>
+          <div><a href="{{ url_for('marathons.marathon_ics', slug=m.slug) }}">{{ "Every day" if c.daily else "One entry a day" if c.table.sittings|length > 1 else "As one entry" }}</a>
+          {% if facts.count %}<a href="{{ url_for('marathons.marathon_ics', slug=m.slug, every=1) }}">All {{ facts.count }} meetings</a>{% endif %}</div></details>{% endif %}
         <button type="button" class="mx-btn mx-btn--glass" data-mx-share="{{ link }}" data-title="{{ m.title }}" hidden>{{ icon('share') }}Share</button>
       </div>
     </div>
@@ -55,6 +55,12 @@
 
   <div class="mx-event-cols">
     <div class="mx-event-main">
+      {% if c.daily %}
+      <section aria-labelledby="hours"><h2 id="hours">Hours</h2>
+        <p class="mx-daily" data-mx-renew="hours">{% if c.nonstop %}On around the clock, every day of the year.{% else %}Every day of the year, {{ c.hours }}.{% if c.again %} {{ c.again }}.{% endif %}{% endif %}</p>
+        {% if not c.nonstop %}<div class="mx-sched-tools">{% if m.format != 'in_person' %}{{ zone_button() }}{% else %}<span class="mx-sched-clock">{{ icon('clock') }}Local time, {{ clock_label }}</span>{% endif %}</div>{% endif %}
+      </section>
+      {% else %}
       <section aria-labelledby="schedule" data-mx-schedule>
         <div class="mx-sched-head">
           <h2 id="schedule">Schedule</h2>
@@ -123,6 +129,7 @@
         <p class="mx-empty-line">The meeting schedule isn't posted yet. Check back closer to the day.</p>
         {% endif %}
       </section>
+      {% endif %}
       {% if m.description %}<section class="mx-about"><h2>About this marathon</h2><div class="mx-prose">{{ m.description|markdown_plain }}</div></section>{% endif %}
     </div>
 
@@ -160,4 +167,4 @@
 {% endblock %}
 {% block styles %}{% if marathon.artwork_filename %}<link rel="stylesheet" href="{{ url_for('static', filename='css/image_lightbox.css', v=app_build_id) }}">{% endif %}{% endblock %}
 {% block scripts %}{% if marathon.artwork_filename %}<script src="{{ url_for('static', filename='js/image_lightbox.js', v=app_build_id) }}"></script>{% endif %}
-<script src="{{ url_for('static', filename='marathons/js/schedule.js', v=app_build_id) }}" type="module"></script>{% endblock %}
+{% if not c.daily %}<script src="{{ url_for('static', filename='marathons/js/schedule.js', v=app_build_id) }}" type="module"></script>{% endif %}{% endblock %}

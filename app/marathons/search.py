@@ -185,6 +185,7 @@ def _marathon_entries(query):
         group.place_terms,
         m.online_url,
         m.platform,
+        m.daily_minutes,
         *said,
         group.group_name,
     )
@@ -193,13 +194,14 @@ def _marathon_entries(query):
     kinds = dict(
         db.session.query(m.id, program.code + " " + program.name).join(program, m.program_id == program.id)
     )
-    for number, kind, occasion, own, of_group, link, chosen, *words in rows:
+    for number, kind, occasion, own, of_group, link, chosen, daily, *words in rows:
         # A room in another state than the group's own counts as there only.
         places = [own] if kind == "in_person" and own else [own if kind == "hybrid" else "", of_group]
         words += [
             FORMAT_NAMES[kind],
             platforms.of(link, chosen).name if kind != "in_person" else "",
             OCCASION_NAMES.get(occasion),
+            "every day daily" if daily else "",
         ]
         yield Entry(number, [*words, kinds.get(number), *meetings.get(number, ())], places)
 

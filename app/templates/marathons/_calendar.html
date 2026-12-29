@@ -63,6 +63,7 @@
   {% endif %}
   {% endif %}
 
+  {% if cal.every_day %}<p class="mx-cal-note">{{ cal.every_day }} marathon{{ ' is' if cal.every_day == 1 else 's are' }} held every day of the year. <a class="mx-link" href="{{ url_for('marathons.browse') }}?{{ f.query(when='daily', start=none, end=none, extra={}) }}">See {{ 'it' if cal.every_day == 1 else 'them' }}</a></p>{% endif %}
   {% if cal.view != 'day' %}
   <div class="mx-agenda">
     {% for d in cal.agenda %}

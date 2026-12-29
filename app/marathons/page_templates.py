@@ -77,11 +77,13 @@ TEMPLATES = [
     PageTemplate(
         "mx-home",
         "Home",
-        "A bright hero with search, what is on now, featured marathons, the fellowship types and how to post.",
+        "A bright hero with search, what is on now, featured marathons, the ones held every day, the "
+        "fellowship types and how to post.",
         (
             ("mx_hero", {}),
             ("mx_live", {}),
             ("mx_featured", {}),
+            ("mx_daily", {}),
             ("mx_fellowships", {}),
             ("mx_cta", {}),
             ("mx_steps", _POST_STEPS),

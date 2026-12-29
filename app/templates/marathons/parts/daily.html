@@ -1,0 +1,24 @@
+{#- The marathons held every day of the year, in cards like those of what is
+    on now (live.html): its hours beside a ring of the day, live (now.js). -#}
+{% from "marathons/parts/_head.html" import section_head with context %}
+{% from "marathons/_macros.html" import day_ring, dial_art, enter_marathon with context %}
+{% if cards %}
+<section class="mx-sec mx-livesec mx-dailysec"{{ look }}{% if v.heading %} aria-labelledby="{{ part_id }}"{% endif %}>
+  {{ section_head(v, part_id) }}
+  <div class="mx-nowline" data-mx-renew="{{ part_id }}">
+    {% for c in cards %}{% set m = c.marathon %}
+    <article class="mx-nowcard{{ ' is-now' if c.live }}" style="--c: {{ c.color }}; --ci: {{ c.ink }}">
+      {% if mx_theme.card == 'dial' %}{{ dial_art(m, 'mx-now-art') }}{% endif %}
+      <b>{{ c.code or '24' }}</b>
+      <div class="mx-now-text">
+        <p class="mx-now-time">{{ day_ring(c) }}<span>{{ c.hours }}</span></p>
+        <strong><a href="{{ c.url }}">{{ m.title }}</a></strong>
+        <p class="mx-now-of">{% if c.again %}{{ c.again }}{% elif m.account.group_name != m.title %}{{ m.account.group_name }}{% else %}{{ c.format }}{% endif %}</p>
+      </div>
+      {{ enter_marathon(c) }}
+    </article>
+    {% endfor %}
+  </div>
+  {% if total > cards|length %}<p class="mx-pager"><a class="mx-btn mx-btn--brand" href="{{ url_for('marathons.browse') }}?{{ f.query() }}">See all {{ total }}</a></p>{% endif %}
+</section>
+{% endif %}

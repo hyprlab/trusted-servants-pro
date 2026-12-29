@@ -4,6 +4,8 @@ schedule, artwork, publish) that save one by one. Every view takes the desk it
 is open at (desk.py): a fellowship's account here, TS Pro admin in
 app/routes/marathon_editor.py."""
 
+from datetime import datetime, timedelta
+
 from flask import abort, flash, jsonify, redirect, request, url_for
 from flask_login import current_user
 
@@ -21,6 +23,7 @@ from . import (
     queries,
     schedule_edit,
     times,
+    timetable,
 )
 from .accounts import approved
 from .blueprint import bp
@@ -99,7 +102,7 @@ def _tabs(marathon=None):
 
 
 def new_marathon(desk):
-    problems, values = {}, desk.start_values()
+    problems, values = {}, {"around_the_clock": "1", **desk.start_values()}
     zone = values["timezone"]
     if request.method == "POST":
         account, wrong = desk.account_for(request.form)
@@ -114,6 +117,23 @@ def new_marathon(desk):
 
 
 # ———— The tabs ————
+
+
+def _when(marathon):
+    """The start and end as the forms have them. One held every day gets a
+    start and end around today as well, for whoever turns that off."""
+    start, end = (times.to_local(t, marathon.timezone) for t in (marathon.starts_at, marathon.ends_at))
+    values = {"every_day": "", "around_the_clock": "1", "daily_from": "", "daily_to": ""}
+    if marathon.is_daily:
+        today = times.to_local(times.utcnow(), marathon.timezone).date()
+        start = datetime.combine(today, start.time())
+        end = start + timedelta(minutes=marathon.daily_minutes)
+        values["every_day"] = "1"
+        if marathon.daily_minutes < timetable.DAY:
+            values.update(around_the_clock="", daily_from=f"{start:%H:%M}", daily_to=f"{end:%H:%M}")
+    for name, moment in (("start", start), ("end", end)):
+        values[f"{name}_date"], values[f"{name}_time"] = f"{moment:%Y-%m-%d}", f"{moment:%H:%M}"
+    return values
 
 
 def _values(marathon):
@@ -135,10 +155,7 @@ def _values(marathon):
     values["country"] = values["country"] or places.country_of(marathon.timezone)
     values["platform"] = marathon.platform or (marathon.held_on.key if marathon.online_url else "")
     values["own_color"] = "1" if marathon.accent_color else ""
-    for name, moment in (("start", marathon.starts_at), ("end", marathon.ends_at)):
-        local = times.to_local(moment, marathon.timezone)
-        values[f"{name}_date"], values[f"{name}_time"] = local.strftime("%Y-%m-%d"), local.strftime("%H:%M")
-    return values
+    return {**values, **_when(marathon)}
 
 
 def _editor(desk, marathon, tab, problems=None, values=None):
@@ -196,7 +213,7 @@ def save_schedule(desk, marathon_id):
     except drafting.Problems as e:
         db.session.rollback()
         return jsonify(ok=False, when=e.fields), 400
-    problems = schedule_edit.save(marathon, data.get("rows"))
+    problems = schedule_edit.save(marathon, [] if marathon.is_daily else data.get("rows"))
     if problems:
         db.session.rollback()
         return jsonify(ok=False, problems={str(k): v for k, v in problems.items()}), 400

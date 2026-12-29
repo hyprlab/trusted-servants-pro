@@ -38,7 +38,7 @@ from . import (
     times,
 )
 from .blueprint import bp
-from .context import art_url, base_url, card, cards, site_context
+from .context import art_url, base_url, card, cards, clock_at, site_context
 from .vocab import OCCASIONS
 
 
@@ -119,7 +119,9 @@ def calendar_data(f, view, day, visitor):
     now = times.utcnow()
     today = times.to_local(now, visitor).date()
     start, end = calendar.window(view, day)
-    found = queries.overlapping(queries.scoped(queries.public(), f), start, end)
+    asked = queries.scoped(queries.public(), f)
+    # The ones held every day would fill every day of it.
+    found = queries.overlapping(asked, start, end).filter(~queries.IS_DAILY)
     marathons = found.order_by(Marathon.starts_at, Marathon.id).all()
     meetings = queries.meetings_between(marathons, start, end) if f.hour or view != "month" else {}
     if f.hour:
@@ -137,6 +139,7 @@ def calendar_data(f, view, day, visitor):
         "now_mark": calendar.now_mark(view, day, visitor),
         "agenda": calendar.agenda(marathons, tables, view, day, visitor, today) if view != "day" else [],
         "cards": shown,
+        "every_day": asked.filter(queries.IS_DAILY).count(),
     }
     if view == "month":
         data["weeks"] = calendar.month(marathons, tables, day, visitor, today)
@@ -180,6 +183,7 @@ def marathon_page(slug):
     days = schedule.days(marathon, tz_name)
     more, _total = queries.find(queries.Filters(group=marathon.account.slug), ctx["mx_zone"], limit=4)
     now, upcoming = queries.now_and_next([marathon])[marathon.id]
+    at = clock_at(marathon)
     return render_template(
         "marathons/marathon.html",
         marathon=marathon,
@@ -196,11 +200,11 @@ def marathon_page(slug):
         if upcoming
         else "",
         clock=lambda utc: times.clock(times.to_local(utc, tz_name)),
-        same_clock=times.to_local(marathon.starts_at, marathon.timezone).utcoffset()
-        == times.to_local(marathon.starts_at, ctx["mx_zone"]).utcoffset(),
+        same_clock=times.to_local(at, marathon.timezone).utcoffset()
+        == times.to_local(at, ctx["mx_zone"]).utcoffset(),
         event_clock=event_clock,
-        clock_label=times.zone_label(tz_name, marathon.starts_at),
-        event_label=times.zone_label(marathon.timezone, marathon.starts_at),
+        clock_label=times.zone_label(tz_name, at),
+        event_label=times.zone_label(marathon.timezone, at),
         link=f"{base_url(ctx['site'])}{url_for('marathons.marathon_page', slug=marathon.slug)}",
         more=cards([m for m in more if m.id != marathon.id][:3], ctx["mx_zone"]),
         kinds=sorted({m.kind for m in marathon.meetings if m.kind}),

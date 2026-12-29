@@ -30,7 +30,7 @@
         <b>{{ g.group_name }}</b>
         <small>{% if g.region %}{% if g.meets_in_person %}{{ p.code ~ ' in ' if p }}{{ g.region }}{% else %}{{ p.code ~ ', based in ' if p else 'Based in ' }}{{ g.region }}{% endif %}{% elif p %}{{ p.name }}{% endif %}</small>
         {% if here %}{% set c = here.next %}
-        <span class="mx-group-next">{% if c.live %}<em>{{ ring(c.table.runs) }}<i></i><span><span data-mx-left="about">{{ c.left }}</span> left</span></em>{% else %}<em>{{ c.on.strftime('%b %-d') }}</em>{% endif %}<span>{{ c.marathon.title }}</span></span>
+        <span class="mx-group-next">{% if c.daily %}<em>{{ c.dates }}</em>{% elif c.live %}<em>{{ ring(c.table.runs) }}<i></i><span><span data-mx-left="about">{{ c.left }}</span> left</span></em>{% else %}<em>{{ c.on.strftime('%b %-d') }}</em>{% endif %}<span>{{ c.marathon.title }}</span></span>
         {% else %}<span class="mx-group-next"><span>Nothing coming up right now</span></span>{% endif %}
       </span></a>
     {% endfor %}

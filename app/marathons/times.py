@@ -15,6 +15,7 @@ from flask import has_request_context, request
 from . import settings
 
 TZ_COOKIE = "mx_tz"
+FOREVER = datetime(2100, 1, 1)  # when a marathon that is held every day ends
 
 # Offered first in the time zone lists.
 COMMON_ZONES = [

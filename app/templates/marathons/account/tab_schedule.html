@@ -1,16 +1,17 @@
 {% extends "marathons/account/tab.html" %}
-{% from "marathons/account/_fields.html" import text, zone_field, moment with context %}
+{% from "marathons/account/_fields.html" import text, zone_field, moment, often_field, daily_fields with context %}
 {% block tab %}
 <div class="ac-form ac-sched" data-schedule data-save="{{ desk.url('save_schedule', marathon_id=marathon.id) }}"
      data-csrf="{{ csrf_token() }}"{% if marathon.status == 'draft' %} data-next="{{ desk.url('edit_marathon', marathon_id=marathon.id, tab='artwork') }}"{% endif %}>
   <script type="application/json" data-rows>{{ rows|tojson }}</script>
-  <div class="ac-panel"><h2>When</h2><div class="ac-grid ac-when" data-span>{{ moment('start', 'First meeting starts', 'A new day moves every meeting with it.') }}{{ moment('end', 'Last meeting ends') }}
+  <div class="ac-panel"><h2>When</h2><div class="ac-grid ac-when" data-span>{{ often_field() }}<div data-when="every_day=1">{{ daily_fields() }}</div><div data-when="every_day=">{{ moment('start', 'First meeting starts', 'A new day moves every meeting with it.') }}{{ moment('end', 'Last meeting ends') }}
     {{ text('slot_minutes', 'Slot length', 'In minutes, for the open slots.', 'number', attrs='min="10" max="1440" step="5" inputmode="numeric"') }}
-    <div class="ac-field mx-select" data-every hidden><label for="f-slot_every">Meetings start</label><select id="f-slot_every" name="slot_every" aria-describedby="h-slot_every"><option value="{{ marathon.slot_every }}"></option></select><p class="ac-help" id="h-slot_every">Counted from the first meeting.</p></div>
-    {{ zone_field(help='Visitors see the times in their own.') }}</div></div>
-  <div class="ac-panel"><div class="ac-sched-head"><div><h2 data-count>Schedule</h2><p>Fill in the slots you have a meeting for. Visitors don't see the open ones.</p></div>
+    <div class="ac-field mx-select" data-every hidden><label for="f-slot_every">Meetings start</label><select id="f-slot_every" name="slot_every" aria-describedby="h-slot_every"><option value="{{ marathon.slot_every }}"></option></select><p class="ac-help" id="h-slot_every">Counted from the first meeting.</p></div></div>
+    {{ zone_field(help='Visitors see the times in their own.') }}</div>
+    {% if rows %}<div data-when="every_day=1"><p class="ac-help">One held every day has hours and no list of meetings. Saving removes the {{ rows|length }} on this schedule.</p></div>{% endif %}</div>
+  <div data-when="every_day="><div class="ac-panel"><div class="ac-sched-head"><div><h2 data-count>Schedule</h2><p>Fill in the slots you have a meeting for. Visitors don't see the open ones.</p></div>
     <div class="ac-tools"><button type="button" class="{{ desk.look.quiet }}" data-open="paste">{{ icon('upload') }}Paste or import</button><button type="button" class="{{ desk.look.quiet }}" data-add>{{ icon('plus') }}Add a meeting</button></div></div>
-  <div data-days></div></div>
+  <div data-days></div></div></div>
   <div class="ac-save"><span class="ac-dirty" data-dirty role="status"></span><button type="button" class="{{ desk.look.quiet }}" data-undo hidden>{{ icon('undo') }}Undo</button>{% if marathon.status == 'draft' %}<button type="button" class="{{ desk.look.quiet }}" data-save-now>Save</button><button type="button" class="{{ desk.look.big }}" data-save-on>Save and continue{{ icon('arrow-right') }}</button>{% else %}<button type="button" class="{{ desk.look.big }}" data-save-now>Save</button>{% endif %}</div>
   <template data-row><div class="ac-row">
       <label class="ac-c-time"><span>Starts</span><input type="time" data-k="start" required></label>

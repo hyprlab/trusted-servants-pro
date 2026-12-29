@@ -152,6 +152,7 @@ DESIGN = {
     "mx_title": [BACKGROUND, COLORS, HEADING, TEXT, WIDTH, SPACING],
     "mx_live": [*_SECTION, _boxes("Meetings"), SPACING],
     "mx_featured": [*_SECTION, _boxes("Cards", columns=True), SPACING],
+    "mx_daily": [*_SECTION, _boxes("Marathons"), SPACING],
     "mx_list": [*_SECTION, _boxes("Marathons", columns=True), SPACING],
     "mx_calendar": [*_SECTION, _boxes("Calendar"), SPACING],
     "mx_fellowships": [*_SECTION, _boxes("Types", columns=True), SPACING],

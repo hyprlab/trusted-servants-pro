@@ -56,6 +56,22 @@
     <input type="time" name="{{ name }}_time" value="{{ values.get(name ~ '_time') or '' }}" aria-label="{{ label }}, time"></div>{{ _after(name ~ '_date', help, problem) }}</div>
 {%- endmacro %}
 
+{#- When it is on: from one day to another, or every day of the year at the same
+    hours. A form shows the part of the choice made (account.js). -#}
+{%- macro often_field() -%}
+<fieldset class="ac-field ac-wide"><legend>How often is it held?</legend><div class="ac-tiles">
+  {% for v, text, about, name in [('', 'Once', 'For a day or more', 'calendar'), ('1', 'Every day', 'All year, at the same hours', 'infinity')] %}
+  <label><input type="radio" name="every_day" value="{{ v }}"{% if (values.get('every_day') or '') == v %} checked{% endif %}><span>{{ icon(name) }}<b>{{ text }}</b><small>{{ about }}</small></span></label>
+  {% endfor %}</div></fieldset>
+{%- endmacro %}
+
+{%- macro daily_fields() -%}
+{% set problem = problems.get('daily_from') %}
+<div class="ac-field"><label class="ac-check"><input type="checkbox" name="around_the_clock" value="1"{% if values.get('around_the_clock') %} checked{% endif %}><span>24 hours a day</span></label></div>
+<div data-when="around_the_clock="><div class="ac-field{% if problem %} has-problem{% endif %}"><label for="f-daily_from">On from</label>
+  <div class="ac-moment ac-moment--day"><input id="f-daily_from" type="time" name="daily_from" value="{{ values.get('daily_from') or '' }}"{{ _described('daily_from', '', problem) }}><span>to</span><input type="time" name="daily_to" value="{{ values.get('daily_to') or '' }}" aria-label="On until"></div>{{ _after('daily_from', '', problem) }}</div></div>
+{%- endmacro %}
+
 {%- macro format_field(label='How will people take part?') -%}
 <fieldset class="ac-field ac-wide" data-format><legend>{{ label }}</legend><div class="ac-tiles">
   {% for v, text, about, name in [('online', 'Online', 'By video or phone', 'video'), ('in_person', 'In person', 'At a place people come to', 'map-pin'), ('hybrid', 'Both', 'In a room and online', 'users')] %}

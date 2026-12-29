@@ -20,7 +20,7 @@
 <form class="ac-panel" method="post" data-guard>{{ token() }}<h2>A note at the top of the page</h2>{{ text('status_note', 'Tell visitors about a change', 'For example: the passcode changed at noon. Empty it to take the note down.', attrs='maxlength="300"') }}<button class="{{ desk.look.quiet }}">Save the note</button></form>
 <div class="ac-panel"><h2>{{ 'Bring it back' if marathon.status == 'canceled' else 'Take it down' }}</h2><p class="ac-lead">{% if marathon.status == 'canceled' %}Or make it a draft, so only you see it.{% else %}If it isn't happening, mark it as canceled so people who have the link find out.{% endif %}</p><div class="ac-actions ac-left">{% if marathon.status == 'canceled' %}{{ status('published', 'It is on again', desk.look.main) }}{% else %}{{ status('canceled', 'Mark as canceled', desk.look.quiet) }}{% endif %}{{ status('draft', 'Make it a draft', desk.look.quiet) }}</div></div>
 {% endif %}
-{% if desk.is_admin %}
+{% if desk.is_admin and not marathon.is_daily %}
 <form class="ac-panel" method="post" data-leaves action="{{ desk.url('copy_marathon', marathon_id=marathon.id) }}">{{ token() }}<h2>Copy to new dates</h2><p class="ac-lead">Makes a draft with the same schedule, details and artwork.</p><div class="ac-actions ac-left"><div class="ac-field"><input type="date" name="first_day" aria-label="First day" required></div><button class="{{ desk.look.quiet }}">Make a copy</button></div></form>
 {% endif %}
 </div>

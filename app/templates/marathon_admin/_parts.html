@@ -16,7 +16,7 @@
   <tbody>{% for c in cards %}{% set m = c.marathon %}
   <tr><td>{{ type_chip(m.program) }} <a href="{{ url_for('main.marathon_desk_edit_marathon', marathon_id=m.id) }}"><b>{{ m.title }}</b></a></td>
     {% if group %}<td><a href="{{ url_for('main.marathon_account_view', account_id=m.account_id) }}">{{ m.account.group_name }}</a></td>{% endif %}
-    <td>{{ c.dates }}<div class="muted small">{{ c.hours }}, {{ c.zone }}</div></td><td class="hide-sm">{{ c.count or 'None yet' }}</td><td>{{ state(m, c) }}</td>
+    <td>{{ c.dates }}<div class="muted small">{{ c.hours }}{% if not c.nonstop %}, {{ c.zone }}{% endif %}</div></td><td class="hide-sm">{{ c.count or ('Not listed' if c.daily else 'None yet') }}</td><td>{{ state(m, c) }}</td>
     <td class="row-actions">{% call row_menu() %}
       <a class="row-menu-item" href="{{ c.url }}" target="_blank" rel="noopener">{{ icon('external-link') }}<span>See the page</span></a>
       <a class="row-menu-item" href="{{ url_for('main.marathon_desk_edit_marathon', marathon_id=m.id) }}">{{ icon('pencil') }}<span>Edit</span></a>

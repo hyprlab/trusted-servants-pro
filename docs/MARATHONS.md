@@ -17,6 +17,8 @@ It is what the [marathon edition](RELEASING.md#editions) of TS Pro is for. That 
 - A calendar with day, week and month views.
 - A marathon shows as live only while a meeting is on. One with a meeting a day
   for two weeks says its daily hours, the hours left and when it is on next.
+- Marathons held every day of the year, for 24 hours or at set hours, with a
+  homepage section of their own.
 - A page for each marathon at a short address
   (`/marathons/new-years-marathon`), with the join details, the full schedule
   by day and part of day, a mark on the meeting happening now, a copy button
@@ -88,6 +90,15 @@ It is what the [marathon edition](RELEASING.md#editions) of TS Pro is for. That 
 - A marathon is live while one of its meetings is on, and through breaks of up to 15 minutes. Otherwise its card says when it is on next. The ring and the hours left count only the hours with meetings. A marathon without a schedule is live from its start to its end.
 - Visitors see online marathons in their own time zone, taken from their device. The **Times in** button in the homepage hero, above the results and the calendar, and in a marathon's schedule opens a searchable list to pick another one, and so does **Change** in the footer. The choice is kept on their device. The hero element's **Hide the time zone button** switch removes the one in the hero.
 
+## Marathons held every day
+
+- Under **How often is it held?**, on the form for a new marathon and on its **Schedule** tab, choose **Every day**. Leave **24 hours a day** on, or turn it off and enter the hours. When the second time is earlier than the first, it ends the next day.
+- It has no list of meetings and no end date, so it stays listed until you hide, cancel or delete it. Changing a marathon that has a schedule to **Every day** removes its meetings when you save.
+- The homepage shows these under **Every day of the year**, the ones that are on first. **Coming up** is for marathons with dates, and has one held every day only if you feature it. Homepages made before this option get the section after **Coming up** with the update.
+- The section is the **Every day** element in the page builder, where you can move it, change its heading and choose which marathons it shows. With none to show, visitors don't see it.
+- The list of marathons has them after all the others, and the **Every day** filter shows only them. The calendar leaves them out and links to them below the days.
+- The calendar file of one with set hours repeats every day. One that is on 24 hours a day has no calendar button.
+
 ## Searching by place
 
 - The search finds a marathon or a group by its city, county, state or province, postal code and country, in full or short ("MD"), in several languages ("Bayern", "東京"), and by areas such as "New England" or "Scandinavia".
@@ -139,6 +150,7 @@ It is what the [marathon edition](RELEASING.md#editions) of TS Pro is for. That 
 | Address | What it shows |
 | --- | --- |
 | `/marathons` | Every upcoming marathon as cards, a list or a calendar by day, week or month, with search and filters |
+| `/marathons?when=daily` | The marathons held every day |
 | `/marathons/<name>` | One marathon and its schedule |
 | `/marathons/<name>.ics` | The same as a calendar file |
 | `/fellowships`, `/fellowships/<name>` | All fellowships, and one with its marathons |
