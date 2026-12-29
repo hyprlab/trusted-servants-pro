@@ -1,10 +1,12 @@
 {#- Branded notification email: the shared HTML style every app email
    renders through (contact form, custom forms, story / event /
    announcement submissions, recovery-contact requests, account and
-   access emails). Email-safe: table layout + inline styles only (no
-   flexbox or grid; the only <style> and <link> load the theme's fonts). Images are hosted URLs so they work across
-   the SMTP and relay transports; the layout reads fine even when a client
-   blocks images.
+   access emails). Email-safe: table layout and inline styles, no flexbox or
+   grid. The card is as wide as the screen up to 600px by its inline styles
+   alone, for mail apps that drop <style>; the phone layout there (em-*
+   classes) stacks the rows and buttons in the others. Images are hosted URLs
+   so they work across the SMTP and relay transports; the layout reads fine
+   even when a client blocks images.
 
    Context:
      look         — its colors, fonts and corners (app/email_styles.py)
@@ -49,20 +51,36 @@
   {%- endfor %}
   <!--<![endif]-->
   {%- endif %}
+  {#- On its own: a mail app that refuses one <style> keeps the others. -#}
+  <style>
+    @media only screen and (max-width: 600px) {
+      .em-page { padding: 12px 10px !important; }
+      .em-side { padding-left: 20px !important; padding-right: 20px !important; }
+      .em-title { font-size: 22px !important; }
+      .em-text { font-size: 16px !important; }
+      .em-rows, .em-rows tbody, .em-rows tr, .em-rows td { display: block !important; width: 100% !important; box-sizing: border-box !important; }
+      .em-rows .em-label { padding: 12px 0 0 !important; border-bottom: 0 !important; font-size: 13px !important; }
+      .em-rows .em-value { padding: 2px 0 12px !important; font-size: 16px !important; }
+      .em-btn { display: block !important; margin: 0 0 10px !important; padding: 15px 16px !important; font-size: 16px !important; text-align: center !important; }
+      .em-note { font-size: 13px !important; }
+    }
+  </style>
 </head>
 <body style="margin:0; padding:0; background:{{ look.page }}; -webkit-text-size-adjust:100%;">
   <div style="display:none; max-height:0; overflow:hidden; opacity:0;">{{ intro or title }}</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{{ look.page }};">
     <tr>
-      <td align="center" style="padding:28px 14px;">
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px; max-width:600px; background:{{ look.card }}; {% if look.border %}border:{{ look.border }}; {% endif %}border-radius:{{ look.corner }}; overflow:hidden; box-shadow:{{ look.shadow }}; font-family:{{ look.font }};">
+      <td align="center" class="em-page" style="padding:28px 14px;">
+        {#- Outlook on Windows knows no max-width: a table of its own holds the card. -#}
+        <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; max-width:600px; background:{{ look.card }}; {% if look.border %}border:{{ look.border }}; {% endif %}border-radius:{{ look.corner }}; overflow:hidden; box-shadow:{{ look.shadow }}; font-family:{{ look.font }};">
 
           {#- Accent bar -#}
           <tr><td style="height:4px; line-height:4px; font-size:0; background:{{ look.bar }};">&nbsp;</td></tr>
 
           {#- Header: site logo (or name) centered, submitted time under it -#}
           <tr>
-            <td align="center" style="padding:28px 32px; {% if look.head %}background:{{ look.head }}; {% endif %}border-bottom:1px solid {{ look.line }}; text-align:center;">
+            <td align="center" class="em-side" style="padding:28px 32px; {% if look.head %}background:{{ look.head }}; {% endif %}border-bottom:1px solid {{ look.line }}; text-align:center;">
               {% if site_home_url %}<a href="{{ site_home_url }}" target="_blank" style="color:{{ look.head_ink }}; text-decoration:none;">{% endif %}
               {% if site_logo_url and name_beside_logo %}
               <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr>
@@ -83,9 +101,9 @@
 
           {#- Title + intro -#}
           <tr>
-            <td style="padding:26px 32px 6px;">
-              <div style="font-size:20px; font-weight:700; {{ look.heading }}color:{{ look.ink }}; line-height:1.3;">{{ title }}</div>
-              {% if intro %}<div style="font-size:15px; line-height:1.6; color:{{ look.text }}; margin-top:8px; white-space:pre-line;">{{ intro }}</div>{% endif %}
+            <td class="em-side" style="padding:26px 32px 6px;">
+              <div class="em-title" style="font-size:20px; font-weight:700; {{ look.heading }}color:{{ look.ink }}; line-height:1.3; overflow-wrap:anywhere; word-break:break-word;">{{ title }}</div>
+              {% if intro %}<div class="em-text" style="font-size:15px; line-height:1.6; color:{{ look.text }}; margin-top:8px; white-space:pre-line; overflow-wrap:anywhere; word-break:break-word;">{{ intro }}</div>{% endif %}
             </td>
           </tr>
 
@@ -93,18 +111,18 @@
           {% for section in sections %}
           {% if section.rows %}
           <tr>
-            <td style="padding:14px 32px 0;">
+            <td class="em-side" style="padding:14px 32px 0;">
               {% if section.heading %}
               <div style="font-size:15px; font-weight:600; {{ look.heading }}color:{{ look.ink }}; padding:6px 0 8px;">{{ section.heading }}</div>
               {% endif %}
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid {{ look.line }};">
+              <table role="presentation" class="em-rows" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid {{ look.line }};">
                 {% for f in section.rows %}
                 {% if f.type == 'digits' %}
                 <tr><td colspan="2" align="center" style="padding:20px 0; border-bottom:1px solid {{ look.line }}; font-size:34px; font-weight:700; line-height:1.2; letter-spacing:6px; color:{{ look.ink }};">{{ f.value }}</td></tr>
                 {% else %}
                 <tr>
-                  <td valign="top" style="width:32%; padding:11px 12px 11px 0; border-bottom:1px solid {{ look.line }}; font-size:14px; line-height:1.5; color:{{ look.soft }};">{{ f.label }}</td>
-                  <td valign="top" style="padding:11px 0; border-bottom:1px solid {{ look.line }}; font-size:14px; line-height:1.55; color:{{ look.ink }};">
+                  <td valign="top" class="em-label" style="width:32%; padding:11px 12px 11px 0; border-bottom:1px solid {{ look.line }}; font-size:14px; line-height:1.5; color:{{ look.soft }};">{{ f.label }}</td>
+                  <td valign="top" class="em-value" style="padding:11px 0; border-bottom:1px solid {{ look.line }}; font-size:14px; line-height:1.55; color:{{ look.ink }}; overflow-wrap:anywhere; word-break:break-word;">
                     {% if f.options is defined %}
                       {% for opt in f.options %}
                       <div{% if not loop.first %} style="margin-top:3px;"{% endif %}><span style="color:{{ look.link }}; font-weight:700;">&#10003;</span>&nbsp; {{ opt.text }}</div>
@@ -134,13 +152,13 @@
 
           {% if files %}
           <tr>
-            <td style="padding:14px 32px 0;">
+            <td class="em-side" style="padding:14px 32px 0;">
               <div style="font-size:15px; font-weight:600; {{ look.heading }}color:{{ look.ink }}; padding:6px 0 8px;">Attachments</div>
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid {{ look.line }};">
+              <table role="presentation" class="em-rows" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid {{ look.line }};">
                 {% for file in files %}
                 <tr>
-                  <td valign="top" style="width:32%; padding:11px 12px 11px 0; border-bottom:1px solid {{ look.line }}; font-size:14px; line-height:1.5; color:{{ look.soft }};">{{ file.label or 'File' }}</td>
-                  <td valign="top" style="padding:11px 0; border-bottom:1px solid {{ look.line }}; font-size:14px; line-height:1.55; color:{{ look.ink }}; word-break:break-all;">{{ file.name }}</td>
+                  <td valign="top" class="em-label" style="width:32%; padding:11px 12px 11px 0; border-bottom:1px solid {{ look.line }}; font-size:14px; line-height:1.5; color:{{ look.soft }};">{{ file.label or 'File' }}</td>
+                  <td valign="top" class="em-value" style="padding:11px 0; border-bottom:1px solid {{ look.line }}; font-size:14px; line-height:1.55; color:{{ look.ink }}; word-break:break-all;">{{ file.name }}</td>
                 </tr>
                 {% endfor %}
               </table>
@@ -154,17 +172,17 @@
              (outline) or 'danger' (outline red). -#}
           {% if cta_url or buttons %}
           <tr>
-            <td style="padding:22px 32px 4px;">
+            <td class="em-side" style="padding:22px 32px 4px;">
               {% if cta_url %}
-              <a href="{{ cta_url }}" style="display:inline-block; margin:0 8px 8px 0; background:{{ look.button }}; color:{{ look.button_ink }}; border:1px solid {{ look.button_line }}; text-decoration:none; font-size:14px; {{ look.button_type }} line-height:1; padding:11px 20px; border-radius:{{ look.button_corner }};">{{ cta_label or 'Open in app' }}</a>
+              <a href="{{ cta_url }}" class="em-btn" style="display:inline-block; margin:0 8px 8px 0; background:{{ look.button }}; color:{{ look.button_ink }}; border:1px solid {{ look.button_line }}; text-decoration:none; font-size:14px; {{ look.button_type }} line-height:1.2; padding:11px 20px; border-radius:{{ look.button_corner }};">{{ cta_label or 'Open in app' }}</a>
               {% endif %}
               {% for b in buttons %}
               {% if b.style == 'secondary' %}
-              <a href="{{ b.url }}" style="display:inline-block; margin:0 8px 8px 0; background:{{ look.card }}; color:{{ look.link }}; border:1px solid {{ look.other_line }}; text-decoration:none; font-size:14px; {{ look.button_type }} line-height:1; padding:11px 20px; border-radius:{{ look.button_corner }};">{{ b.label }}</a>
+              <a href="{{ b.url }}" class="em-btn" style="display:inline-block; margin:0 8px 8px 0; background:{{ look.card }}; color:{{ look.link }}; border:1px solid {{ look.other_line }}; text-decoration:none; font-size:14px; {{ look.button_type }} line-height:1.2; padding:11px 20px; border-radius:{{ look.button_corner }};">{{ b.label }}</a>
               {% elif b.style == 'danger' %}
-              <a href="{{ b.url }}" style="display:inline-block; margin:0 8px 8px 0; background:{{ look.card }}; color:{{ look.danger }}; border:1px solid {{ look.danger_line }}; text-decoration:none; font-size:14px; {{ look.button_type }} line-height:1; padding:11px 20px; border-radius:{{ look.button_corner }};">{{ b.label }}</a>
+              <a href="{{ b.url }}" class="em-btn" style="display:inline-block; margin:0 8px 8px 0; background:{{ look.card }}; color:{{ look.danger }}; border:1px solid {{ look.danger_line }}; text-decoration:none; font-size:14px; {{ look.button_type }} line-height:1.2; padding:11px 20px; border-radius:{{ look.button_corner }};">{{ b.label }}</a>
               {% else %}
-              <a href="{{ b.url }}" style="display:inline-block; margin:0 8px 8px 0; background:{{ look.button }}; color:{{ look.button_ink }}; border:1px solid {{ look.button_line }}; text-decoration:none; font-size:14px; {{ look.button_type }} line-height:1; padding:11px 20px; border-radius:{{ look.button_corner }};">{{ b.label }}</a>
+              <a href="{{ b.url }}" class="em-btn" style="display:inline-block; margin:0 8px 8px 0; background:{{ look.button }}; color:{{ look.button_ink }}; border:1px solid {{ look.button_line }}; text-decoration:none; font-size:14px; {{ look.button_type }} line-height:1.2; padding:11px 20px; border-radius:{{ look.button_corner }};">{{ b.label }}</a>
               {% endif %}
               {% endfor %}
             </td>
@@ -174,8 +192,8 @@
           {#- Meta line (IP / link / note) -#}
           {% if meta_text or meta_url %}
           <tr>
-            <td style="padding:14px 32px 0;">
-              <div style="font-size:12px; color:{{ look.faint }}; line-height:1.6;">
+            <td class="em-side" style="padding:14px 32px 0;">
+              <div class="em-note" style="font-size:12px; color:{{ look.faint }}; line-height:1.6; overflow-wrap:anywhere; word-break:break-word;">
                 {% if meta_url %}<a href="{{ meta_url }}" style="color:{{ look.soft }}; text-decoration:none;">{{ meta_url_label or meta_url }}</a>{% if meta_text %} &nbsp;·&nbsp; {% endif %}{% endif %}{{ meta_text or '' }}
               </div>
             </td>
@@ -186,7 +204,7 @@
 
           {#- Powered-by footer -#}
           <tr>
-            <td align="center" style="padding:18px 32px 22px; background:{{ look.foot }}; border-top:1px solid {{ look.line }};">
+            <td align="center" class="em-side" style="padding:18px 32px 22px; background:{{ look.foot }}; border-top:1px solid {{ look.line }};">
               <table role="presentation" cellpadding="0" cellspacing="0"><tr>
                 <td valign="middle" style="font-size:12px; color:{{ look.foot_faint }};"><a href="https://gettspro.com" target="_blank" style="color:{{ look.foot_faint }}; text-decoration:none;">Powered by</a></td>
                 {#- The name beside it is text, so the picture needs no alt. -#}
@@ -199,6 +217,7 @@
           </tr>
 
         </table>
+        <!--[if mso]></td></tr></table><![endif]-->
       </td>
     </tr>
   </table>
