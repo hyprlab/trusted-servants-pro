@@ -5,12 +5,14 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+## 6.6.2-marathon.1 — 2026-12-28 (latest)
+
 Changes:
 
 - update to TS Pro 6.6.2
 - new default home screen icon for TS Pro admin
 
-## 6.6.1-marathon.1 — 2026-12-28 (latest)
+## 6.6.1-marathon.1 — 2026-12-28
 
 Changes:
 
