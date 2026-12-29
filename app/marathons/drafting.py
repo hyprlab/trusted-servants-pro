@@ -4,9 +4,9 @@
 import re
 from datetime import datetime, time, timedelta
 
-from ..models import EntitySlugHistory, db
+from ..models import db
 from ..models.marathons import Marathon, MarathonMeeting, MarathonProgram
-from . import links, places, platforms, schedule_edit, times, timetable
+from . import addresses, links, places, platforms, schedule_edit, times, timetable
 from .accounts import clean_email, unique_slug, valid_email
 from .vocab import FORMAT_NAMES, OCCASION_NAMES
 
@@ -36,7 +36,6 @@ COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 MAX_DAYS = 45
 SLOT_MIN = 10
 SLOT_EVERY = ("15", "30", "60")  # as RHYTHMS in static/marathons/js/span.js
-SLUG_KIND = "marathon"
 
 
 class Problems(ValueError):
@@ -191,17 +190,24 @@ def create(account, form, problems=None):
         program_id=account.program_id,
         **when,
         **{name: getattr(account, name) for name in places.KEPT},
-        website=account.website,
         contact_name=account.contact_name,
         contact_email="",
     )
     chosen = {name: value for name, value in _choices(form).items() if value is not None}
     for name, value in {**values, **chosen}.items():
         setattr(marathon, name, value)
+    _own_website_only(marathon)
     marathon.slug = unique_slug(Marathon, _slug_text(marathon))
     db.session.add(marathon)
     db.session.commit()
     return marathon
+
+
+def _own_website_only(marathon):
+    """Its page shows its group's web address as well, so one that is the same
+    isn't kept: a change to the group's then shows on all its marathons."""
+    if links.short(marathon.website) == links.short(marathon.account.website):
+        marathon.website = ""
 
 
 def _slug_text(marathon):
@@ -245,31 +251,10 @@ def update(marathon, form, more=None):
         raise Problems(problems)
     for name, value in {**values, **_choices(form)}.items():
         setattr(marathon, name, value)
+    _own_website_only(marathon)
     if form.get("slug", "").strip():
-        _change_slug(marathon, form["slug"])
+        addresses.change(marathon, form["slug"])
     db.session.commit()
-
-
-def _change_slug(marathon, text):
-    """A new address; the old one keeps leading here."""
-    new = unique_slug(Marathon, text, own_id=marathon.id)
-    if new == marathon.slug:
-        return
-    EntitySlugHistory.query.filter_by(entity_type=SLUG_KIND, old_slug=new).delete(synchronize_session=False)
-    db.session.add(
-        EntitySlugHistory(entity_type=SLUG_KIND, entity_id=marathon.id, old_slug=marathon.slug, new_slug=new)
-    )
-    marathon.slug = new
-
-
-def moved_from(slug):
-    """The marathon that used to have this address, or None."""
-    row = (
-        EntitySlugHistory.query.filter_by(entity_type=SLUG_KIND, old_slug=slug)
-        .order_by(EntitySlugHistory.changed_at.desc())
-        .first()
-    )
-    return db.session.get(Marathon, row.entity_id) if row else None
 
 
 _COPIED = [c for c in TEXT if c != "status_note"] + [
@@ -355,9 +340,7 @@ def delete(marathon):
     from . import artwork
 
     stored = marathon.artwork_filename
-    EntitySlugHistory.query.filter_by(entity_type=SLUG_KIND, entity_id=marathon.id).delete(
-        synchronize_session=False
-    )
+    addresses.forget(marathon)
     db.session.delete(marathon)
     db.session.commit()
     artwork.discard(stored)

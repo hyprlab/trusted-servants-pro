@@ -25,7 +25,8 @@
       <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('users') }}<span>Group</span></div><p>It is approved right away. The group signs in with the email address.</p></div>
         <div class="dlg-section-fields"><div class="dlg-fields-2"><label>Group name<input name="group_name" required maxlength="160"></label><label>Email<input name="email" type="email" required maxlength="254" autocomplete="off"></label>
           <label>Fellowship type<select name="program_id"><option value="">Choose one</option>{% for p in programs %}<option value="{{ p.id }}">{{ p.code }}{% if p.name != p.code %}: {{ p.name }}{% endif %}</option>{% endfor %}</select></label>
-          <label>Contact name<input name="contact_name" maxlength="120" placeholder="(optional)"></label></div></div></section>
+          <label>Contact name<input name="contact_name" maxlength="120" placeholder="(optional)"></label>
+          <label>Website<input name="website" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="(optional)"></label></div></div></section>
       <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('key') }}<span>Password</span></div><p>The group gets a link to choose its own, unless you set one here.</p></div>
         <div class="dlg-section-fields user-edit-toggles"><label class="mode-toggle user-edit-toggle"><input type="checkbox" data-own-password><span class="mode-track"><span class="mode-thumb"></span></span><span class="user-edit-toggle-label"><b>Set a password now</b></span></label>
           <fieldset class="mxa-password" data-password-box disabled hidden><div class="dlg-section-fields pwgen" data-pwgen>{% include "users/_pwgen_fields.html" %}</div>

@@ -5,7 +5,7 @@ app/marathons/editor.py, open at a desk of its own."""
 from flask import request, url_for
 from sqlalchemy import func
 
-from ..marathons import accounts, claims, editor
+from ..marathons import accounts, claims, editor, links
 from ..marathons import settings as marathon_settings
 from ..marathons.desk import ADMIN_LOOK, Desk, attach
 from ..models import db
@@ -61,11 +61,17 @@ class AdminDesk(Desk):
         name = form.get("group_name", "").strip()[:160]
         if not name:
             return None, {"group_name": "Enter the group's name."}
+        website = links.tidy(form.get("group_website"))
+        if website is None:
+            return None, {"group_website": links.problem()}
         known = _approved().filter(func.lower(MarathonAccount.group_name) == name.lower()).first()
         program = _numbered(MarathonProgram, form.get("program_id"))
         zone = marathon_settings.default_zone(_get_site_setting())
-        return known or accounts.made_by_admin(
-            name, program_id=program.id if program else None, timezone=zone
+        if known:
+            known.website = known.website or website
+            return known, {}
+        return accounts.made_by_admin(
+            name, program_id=program.id if program else None, timezone=zone, website=website
         ), {}
 
     def before_save(self, marathon, form):

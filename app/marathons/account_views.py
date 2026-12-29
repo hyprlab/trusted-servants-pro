@@ -8,14 +8,10 @@ from flask import flash, redirect, request, session, url_for
 from ..models import SiteSetting, db
 from . import (
     accounts,
-    artwork,
     claims,
     drafting,
-    files,
-    links,
     mail,
-    places,
-    queries,
+    profile,
     second_factor,
     times,
     timetable,
@@ -24,7 +20,7 @@ from .accounts import approved, signed_in
 from .blueprint import bp
 from .context import account_page as page
 from .context import cards
-from .profile import MEETS, TEXT, profile_values
+from .desk import SITE_LOOK
 
 # ———— Signing in ————
 
@@ -167,47 +163,19 @@ def account_home():
     )
 
 
-def _save_logo(account):
-    upload = request.files.get("logo")
-    if upload and upload.filename:
-        old, account.logo_filename = account.logo_filename, artwork.store_logo(upload)
-    elif request.form.get("remove_logo") == "1":
-        old, account.logo_filename = account.logo_filename, None
-    else:
-        return ""
-    return old or ""
-
-
 @bp.route("/account/profile", methods=["GET", "POST"])
 @approved
 def account_profile():
     account, problems = accounts.current(), {}
-    values = {
-        k: getattr(account, k) or ""
-        for k in (*TEXT, *MEETS, *places.TYPED, "program_id", "timezone", "email")
-    }
-    values["country"] = values["country"] or places.country_of(account.timezone)
+    values = {**profile.form_values(account), "email": account.email}
     if request.method == "POST":
-        changed, problems = profile_values(request.form)
-        old_logo = ""
-        try:
-            old_logo = _save_logo(account) if not problems else ""
-        except artwork.ArtworkError as e:
-            problems["logo"] = str(e)
+        problems = profile.save(account, request.form, request.files.get("logo"))
         if not problems:
-            for name, value in changed.items():
-                setattr(account, name, value)
-            files.add_missing()
-            db.session.commit()
-            artwork.discard(old_logo)
             flash("Your group's profile is saved.", "success")
             return redirect(url_for("marathons.account_profile"))
-        db.session.rollback()
-        values.update({name: "" for name in MEETS} | request.form.to_dict())
-    common, rest = times.zone_choices(account.timezone)
-    lists = {"programs": queries.programs(), "countries": places.countries(), "link_problem": links.problem}
-    lists.update(zones=common, more_zones=rest)
-    return page("profile", account=account, values=values, problems=problems, sign_in_problem="", **lists)
+        values = profile.typed_values(values, request.form)
+    lists = profile.choices(account)
+    return page("profile", account=account, values=values, problems=problems, look=SITE_LOOK, **lists)
 
 
 def _sign_in_change(account, form):

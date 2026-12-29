@@ -33,7 +33,7 @@ _MARATHONS = [
         "Accounts",
         "users",
         "main.marathon_accounts",
-        ("main.marathon_accounts", "main.marathon_account_view"),
+        ("main.marathon_accounts", "main.marathon_account_view", "main.marathon_account_profile"),
     ),
     ("claims", "Claims", "check-circle", "main.marathon_claims", ("main.marathon_claims",)),
     (

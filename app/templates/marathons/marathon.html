@@ -154,7 +154,7 @@
           {% if m.contact_name %}<li>{{ icon('user') }}{{ m.contact_name }}</li>{% endif %}
           {% if m.contact_email %}<li>{{ icon('mail') }}<a href="mailto:{{ m.contact_email }}">{{ m.contact_email }}</a></li>{% endif %}
           {% if m.contact_phone %}<li>{{ icon('phone') }}<a href="tel:{{ m.contact_phone|replace(' ', '') }}">{{ m.contact_phone }}</a></li>{% endif %}
-          {% if m.website %}<li>{{ icon('globe') }}<a href="{{ m.website|safe_url }}" target="_blank" rel="noopener">{{ m.website|replace('https://', '')|replace('http://', '')|trim('/') }}</a></li>{% endif %}
+          {% for address in m.web_addresses %}<li>{{ icon('globe') }}<a href="{{ address|safe_url }}" target="_blank" rel="noopener">{{ address|replace('https://', '')|replace('http://', '')|trim('/') }}</a></li>{% endfor %}
           {% if m.language %}<li>{{ icon('message-circle') }}<a href="{{ url_for('marathons.browse', language=m.language, when='past' if c.over else none) }}">{{ m.language }}</a></li>{% endif %}
         </ul>
         {% if can_be_claimed %}<p class="mx-claim">Is this your group's marathon? <a href="{{ url_for('marathons.claim_marathon', slug=m.slug) }}" rel="nofollow">Claim it</a></p>{% endif %}</section>

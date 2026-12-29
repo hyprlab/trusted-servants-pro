@@ -52,6 +52,7 @@ html body .mx-account.mxa-editor {
 .mxa-editor :is(p, ul) { margin: 0; }
 .mxa-editor ul { padding: 0; }
 .mxa-editor .chip { cursor: default; }
+.mxa-editor .mx-group-code { display: grid; place-items: center; background: var(--mx-sunk); color: var(--muted); font-weight: 700; }
 .mxa-problem { padding: 10px 14px; border-radius: var(--r-md); background: color-mix(in srgb, var(--danger) 12%, var(--panel)); }
 .mx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 

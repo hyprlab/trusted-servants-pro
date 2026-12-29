@@ -95,5 +95,12 @@ def columns(conn, add, newly_added):
     ):
         add("site_setting", name, ddl)
     add("user", "marathon_dash_json", "TEXT")
+    # A marathon used to start with a copy of its group's web address.
+    conn.execute(
+        text(
+            "UPDATE marathon SET website = '' WHERE website <> '' "
+            "AND website = (SELECT a.website FROM marathon_account a WHERE a.id = marathon.account_id)"
+        )
+    )
     if ("marathon", "daily_minutes") in newly_added:
         _homepage(conn)

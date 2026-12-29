@@ -6,6 +6,18 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+### Added
+
+- A marathon's page shows its group's website, and its own as well when that is another one (`Marathon.web_addresses`).
+- Website in the Add and Edit account drawers, and "Its website" for a new group on the new marathon form.
+- "Edit profile" on an account, in the list of accounts and in the list of groups: a group's whole profile in TS Pro admin, with the form of its own account, plus the address of its page. Admins can leave out the contact name, the type and the place.
+- The old address of a group's page redirects to the new one (`app/marathons/addresses.py`, which does the same for marathons).
+
+### Changed
+
+- A new marathon no longer starts with a copy of its group's website. Copies that are the same as the group's are cleared by the update and on saving.
+- "Website" on a marathon's Details tab is now "Website of this marathon".
+
 ## [6.7.0-marathon.2] — 2026-12-29
 
 ### Added

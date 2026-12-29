@@ -5,6 +5,17 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+New features:
+
+- a group's website shows on every marathon it hosts, next to the marathon's own if it has one
+- website field when an admin adds or edits a group, and on the new marathon form for a group not listed
+- "Edit profile" for groups in TS Pro admin: logo, place, time zone, text, how it meets and page address
+
+Changes:
+
+- a changed group website shows on all its marathons at once
+- old address of a group's page leads to the new one
+
 ## 6.7.0-marathon.2 — 2026-12-29 (latest)
 
 New features:

@@ -24,10 +24,10 @@ from ..models.marathons import Marathon, MarathonAccount, MarathonMeeting
 from ..thumbnails import ALLOWED_SIZES
 from . import (
     accounts,
+    addresses,
     artwork,
     calendar,
     claims,
-    drafting,
     hours,
     ics,
     logos,
@@ -173,7 +173,7 @@ def _marathon_or_404(slug):
 @bp.route("/marathons/<slug>")
 def marathon_page(slug):
     if Marathon.query.filter_by(slug=slug).first() is None:
-        moved = drafting.moved_from(slug)
+        moved = addresses.moved_from(Marathon, slug)
         if moved is not None and _visible(moved):
             return redirect(url_for("marathons.marathon_page", slug=moved.slug), code=301)
     marathon = _marathon_or_404(slug)
@@ -253,7 +253,12 @@ def fellowships():
 
 @bp.route("/fellowships/<slug>")
 def fellowship_page(slug):
-    group = MarathonAccount.query.filter_by(slug=slug, status="approved").first_or_404()
+    group = MarathonAccount.query.filter_by(slug=slug, status="approved").first()
+    if group is None:
+        moved = addresses.moved_from(MarathonAccount, slug)
+        if moved is None or not moved.is_approved:
+            abort(404)
+        return redirect(url_for("marathons.fellowship_page", slug=moved.slug), code=301)
     ctx = site_context()
     f = queries.Filters(group=slug)
     ahead, _n = queries.find(f, ctx["mx_zone"])

@@ -13,7 +13,7 @@ from sqlalchemy.orm import joinedload
 from .. import activity
 from ..models import db
 from ..models.marathons import STAND_IN, Marathon, MarathonAccount, MarathonClaim
-from . import artwork, mail, places, queries, settings, times
+from . import addresses, artwork, mail, places, queries, settings, times
 from .profile import MEETS
 
 NOTE = 1200  # characters
@@ -213,6 +213,7 @@ def _take_the_place(old, new):
     logo, slug = old.logo_filename, old.slug
     _fill_in(old, new)
     same = old.group_name.strip().lower() == new.group_name.strip().lower()
+    addresses.forget(old)
     db.session.delete(old)
     db.session.flush()
     if same and not MarathonAccount.query.filter_by(slug=slug).first():

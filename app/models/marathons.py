@@ -213,6 +213,15 @@ class Marathon(Placed, db.Model):
         return platforms.of(self.online_url, self.platform)
 
     @property
+    def web_addresses(self):
+        """What its page links to: its group's web address, then its own when
+        that is another one."""
+        from ..marathons import links
+
+        both = {links.short(url): url for url in (self.website, self.account.website) if url}
+        return list(both.values())[::-1]
+
+    @property
     def is_public(self):
         """Whether visitors can open it: published or canceled, not hidden,
         from an account in good standing."""

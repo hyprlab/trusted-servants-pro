@@ -16,9 +16,10 @@ from ..auth.policy import (
     validate_password_policy,
 )
 from ..marathons import accounts as fellowship_accounts
-from ..marathons import artwork, claims, drafting, mail, queries, search, times
+from ..marathons import addresses, artwork, claims, drafting, links, mail, profile, queries, search, times
 from ..marathons import settings as marathon_settings
 from ..marathons.context import cards
+from ..marathons.desk import ADMIN_LOOK
 from ..models import db
 from ..models.marathons import MarathonAccount, MarathonProgram
 from .core import _get_site_setting, admin_required, bp
@@ -147,17 +148,20 @@ def marathon_account_status(account_id):
 
 def _read_account(form, own=None):
     """The fields of the Add and Edit forms as ``(values, email, problem)``."""
-    raw = form.get("program_id", "")
+    raw, website = form.get("program_id", ""), links.tidy(form.get("website"))
     values = {
         "group_name": form.get("group_name", "").strip()[:160],
         "contact_name": form.get("contact_name", "").strip()[:120],
         "phone": form.get("phone", "").strip()[:60] or None,
+        "website": website,
         "program_id": int(raw) if raw.isdigit() and db.session.get(MarathonProgram, int(raw)) else None,
     }
     email = fellowship_accounts.clean_email(form.get("email"))
     other = fellowship_accounts.by_email(email) if email else None
     if not values["group_name"]:
         return values, email, "Enter the group's name"
+    if website is None:
+        return values, email, links.problem()
     if not email and own is not None and not own.reach:
         return values, email, ""  # the admins go on posting for it
     if not fellowship_accounts.valid_email(email):
@@ -238,6 +242,24 @@ def marathon_account_edit(account_id):
         _log("marathon_account.mfa", account, f"{turned} two-factor sign-in for {account.group_name}")
     flash(f"{account.group_name} saved", "success")
     return _back(account)
+
+
+@bp.route("/marathons/accounts/<int:account_id>/profile", methods=["GET", "POST"])
+@admin_required
+def marathon_account_profile(account_id):
+    """All that a group can change on its own profile, and its address."""
+    account, problems = db.get_or_404(MarathonAccount, account_id), {}
+    values = profile.form_values(account)
+    if request.method == "POST":
+        problems = profile.save(account, request.form, request.files.get("logo"), by_admin=True)
+        if not problems:
+            _log("marathon_account.update", account, f"Edited the profile of {account.group_name}")
+            flash(f"{account.group_name} saved", "success")
+            return _to_account(account)
+        values = profile.typed_values(values, request.form)
+    lists = profile.choices(account, by_admin=True)
+    page = render("profile", account=account, values=values, problems=problems, look=ADMIN_LOOK, **lists)
+    return page, 400 if problems else 200
 
 
 # ———— Its password ————
@@ -326,6 +348,7 @@ def _delete(account):
     name, logo, account_id = account.group_name, account.logo_filename, account.id
     for marathon in list(account.marathons):
         drafting.delete(marathon)
+    addresses.forget(account)
     db.session.delete(account)
     db.session.commit()
     artwork.discard(logo)

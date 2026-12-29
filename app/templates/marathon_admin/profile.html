@@ -1,0 +1,5 @@
+{#- A group's profile in TS Pro admin: the form of its own account. -#}
+{% extends "marathon_admin/editor.html" %}
+{% block page_title %}{{ account.group_name }}{% endblock %}
+{% block top_actions %}{% if account.is_approved %}<a class="btn" href="{{ url_for('marathons.fellowship_page', slug=account.slug) }}" target="_blank" rel="noopener">{{ icon('external-link') }} See its page</a>{% endif %}<a class="btn" href="{{ url_for('main.marathon_account_view', account_id=account.id) }}">Account</a>{% endblock %}
+{% block page %}{% with by_admin = true %}{% include "marathons/account/_profile_form.html" %}{% endwith %}{% endblock %}

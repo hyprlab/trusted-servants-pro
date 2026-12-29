@@ -25,6 +25,11 @@ def tidy(value):
     return f"{found[1].lower()}://{found[2].lower()}{found[3]}" if found else None
 
 
+def short(address):
+    """An address as visitors read it, and as two of them are compared."""
+    return re.sub(r"^https?://(?:www\.)?", "", address or "", flags=re.I).rstrip("/")
+
+
 def problem(example=EXAMPLE):
     """What to say about a field whose address can't be one."""
     return f"That isn't a complete web address. It should look like {example}"

@@ -113,14 +113,14 @@
   <label><input type="checkbox" name="{{ name }}" value="1"{% if values.get(name) %} checked{% endif %}><span><i>{{ icon('check') }}</i><b>{{ text }}</b></span></label>
   {% endfor %}</div>{{ _after('meets', '', problem) }}
   <div class="ac-reveal"><div>
-    <div class="ac-based"><div><p class="ac-label">Is your group based somewhere?</p><p class="ac-help">Helps people nearby find you. Leave this empty if you're not tied to a place.</p></div></div>
+    <div class="ac-based"><div><p class="ac-label">{{ 'Is it based somewhere?' if by_admin else 'Is your group based somewhere?' }}</p><p class="ac-help">{{ "Helps people nearby find it. Leave this empty if it isn't tied to a place." if by_admin else "Helps people nearby find you. Leave this empty if you're not tied to a place." }}</p></div></div>
     {{ place_fields(values.get('meets_in_person')) }}</div></div></fieldset>
 {%- endmacro %}
 
 {#- Whose marathon it is, for an admin: a group on file or a new one. -#}
 {%- macro group_field() -%}
 {{ choose('account_id', 'Group', groups + [('new', 'A group not listed here')], 'Choose one', 'The group that holds it. Its name shows on the page.') }}
-<div class="ac-new-group" data-when="account_id=new">{{ text('group_name', 'Name of the new group', 'You can add an email address later, so it can sign in and take over.', attrs='maxlength="160"') }}</div>
+<div class="ac-new-group" data-when="account_id=new">{{ text('group_name', 'Name of the new group', 'You can add an email address later, so it can sign in and take over.', attrs='maxlength="160"') }}{{ link('group_website', 'Its website', 'If it has one. It shows on every marathon it hosts.') }}</div>
 {{ program_field('Fellowship type') }}
 {%- endmacro %}
 
