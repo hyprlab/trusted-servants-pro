@@ -6,6 +6,8 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+## [6.7.0-marathon.2] — 2026-12-29
+
 ### Added
 
 - "Every day" under "How often is it held?" on the form for a new marathon and on the Schedule tab, with "24 hours a day" or a start and an end (`marathon.daily_minutes`). Such a marathon has no meetings and no end date.
