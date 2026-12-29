@@ -89,7 +89,7 @@ Tools: `list_screens`, `read_screen`, `submit_form`, `list_actions`, `call_actio
 
 The emails TS Pro sends take their colors, fonts and corners from the website that is on. Their layout is always the same.
 
-- **Email style**, under Look in the website's menu, has a style for each of its themes, with a preview.
+- **Email style**, under Look in the website's menu, has a style for each of its themes, with a preview at the width of a phone or a computer.
 - **Match the website** is the default: emails follow the theme and what you change under Design. A site that starts dark sends dark emails.
 - The website's logo is at the top, or its name without one.
 - The logos are inside the email, so they show in mail apps that block remote pictures. When TS Pro sends through TS Pro Relay, this needs relay 2.2.0 or later; with an earlier one, mail apps load the logos from the site's address.

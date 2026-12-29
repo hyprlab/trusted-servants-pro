@@ -28,11 +28,14 @@
       {% endfor %}
     </div></div>
     <div class="st-preview">
-      <div class="lp">
+      <div class="lp" data-lp-device="desktop">
         <div class="lp-bar"><span class="lp-title">Preview</span>
           <div class="lp-tools"><div class="ds-seg-btns" role="radiogroup" aria-label="Example">
             <button type="button" role="radio" data-sample="message" aria-checked="true">Message</button>
-            <button type="button" role="radio" data-sample="entry" aria-checked="false">Form entry</button></div></div></div>
+            <button type="button" role="radio" data-sample="entry" aria-checked="false">Form entry</button></div>
+          <div class="ds-seg-btns" role="radiogroup" aria-label="Preview width">
+            <button type="button" role="radio" data-device="phone" aria-checked="false" title="Phone, 390px">{{ icon('smartphone') }}<span class="lp-hide-sm">Phone</span></button>
+            <button type="button" role="radio" data-device="desktop" aria-checked="true" title="Computer">{{ icon('monitor') }}<span class="lp-hide-sm">Computer</span></button></div></div></div>
         <div class="lp-stage es-stage" data-stage><iframe title="Example email" sandbox="allow-same-origin" srcdoc="" data-src="{{ url_for('main.frontend_email_style_preview') }}"></iframe></div>
       </div>
     </div>
