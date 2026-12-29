@@ -6,6 +6,8 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+## [6.8.0-marathon.1] — 2026-12-29
+
 ### Added
 
 - Phone and Computer in the preview of Website > Email style, from TS Pro 6.8.0.

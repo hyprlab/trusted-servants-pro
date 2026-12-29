@@ -5,6 +5,8 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+## 6.8.0-marathon.1 — 2026-12-29 (latest)
+
 New features:
 
 - Phone and Computer switch for the preview in Website > Email style
@@ -13,7 +15,7 @@ Changes:
 
 - update to TS Pro 6.8.0
 
-## 6.7.1-marathon.1 — 2026-12-29 (latest)
+## 6.7.1-marathon.1 — 2026-12-29
 
 Changes:
 
