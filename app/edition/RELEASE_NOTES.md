@@ -5,12 +5,14 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+## 6.7.1-marathon.1 — 2026-12-29 (latest)
+
 Changes:
 
 - update to TS Pro 6.7.1
 - emails to groups and admins fit phone screens, with larger text and full-width buttons
 
-## 6.7.0-marathon.3 — 2026-12-29 (latest)
+## 6.7.0-marathon.3 — 2026-12-29
 
 New features:
 
