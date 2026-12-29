@@ -8,6 +8,7 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ### Changed
 
+- Updated to TS Pro 6.7.1.
 - The emails of the Marathon website fit phone screens in all its themes, from the shared template of TS Pro.
 
 ## [6.7.0-marathon.3] — 2026-12-29
