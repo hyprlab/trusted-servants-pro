@@ -6,6 +6,14 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+### Added
+
+- Storage alert, from TS Pro 6.7.0: an email to every active admin when the data volume or the host root reaches 85%, with a switch in Settings > Domain / Email.
+
+### Changed
+
+- Updated to TS Pro 6.7.0.
+
 ## [6.6.2-marathon.1] — 2026-12-28
 
 ### Changed

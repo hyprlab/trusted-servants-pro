@@ -5,6 +5,11 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+New features:
+
+- update to TS Pro 6.7.0
+- email to admins when storage reaches 85%, on by default, with a switch in Settings > Domain / Email
+
 ## 6.6.2-marathon.1 — 2026-12-28 (latest)
 
 Changes:
