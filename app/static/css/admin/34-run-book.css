@@ -52,7 +52,7 @@
 .rb-changes > .rb-holder:not(:has(input:checked)), .rb-pick [data-pick][hidden], .rb-pick:not(:has(.row-menu-item:not([hidden]))),
 .rb-changes:has(> .rb-holder):not(:has(input:checked)) { display: none; }
 .rb-add { display: flex; flex-wrap: wrap; gap: var(--gap-sm); }
-.rb-pick[hidden] { display: none; }
+.rb-pick[hidden], .rb-linked [data-linked][hidden] { display: none; }
 .rb-linked:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm); min-width: 0; }
 /* Everyone TS Pro knows. The list scrolls, not the panel, and is in
    front of the arrow the panel has. */
