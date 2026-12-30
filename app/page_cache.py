@@ -39,6 +39,7 @@ UNSEEN = {
     "notification_dismissal",
     "password_reset_token",
     "runbook_account",
+    "runbook_account_contact",
     "runbook_contact",
     "runbook_page",
     "runbook_person",

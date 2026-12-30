@@ -1,7 +1,7 @@
 {% extends "runbook/_layout.html" %}
-{% from "runbook/_parts.html" import opens, part as box with context %}
+{% from "runbook/_parts.html" import opens, choices, goes_with, part as box with context %}
 {% macro holder(h) %}<span{% if h.has_left %} class="rb-gone" title="Has left, and still knows the password"{% elif h.reach %} title="{{ h.reach }}"{% endif %}>{{ h.name }}</span>{% endmacro %}
-{% macro data(a) %}{{ opens('accounts', a, {'name': a.name, 'purpose': a.purpose, 'url': a.url, 'login': a.login, 'kept_in': a.kept_in, 'kept_url': a.kept_url, 'second_factor': a.second_factor, 'changed_on': a.changed_on|string if a.changed_on else '', 'notes': a.notes, 'people': a.people|map(attribute='fields')|list}) }}{% endmacro %}
+{% macro data(a) %}{{ opens('accounts', a, {'name': a.name, 'purpose': a.purpose, 'url': a.url, 'login': a.login, 'kept_in': a.kept_in, 'kept_url': a.kept_url, 'second_factor': a.second_factor, 'changed_on': a.changed_on|string if a.changed_on else '', 'notes': a.notes, 'contact': a.contacts|map(attribute='id')|list, 'people': a.people|map(attribute='fields')|list}) }}{% endmacro %}
 {% block side_top %}{{ search_form(url_for('main.runbook_accounts'), {'show': show}, q, 'Search accounts', 'Search accounts by name, use or notes') }}
   <button type="button" class="btn btn-primary fb-side-upload" {{ opens('accounts') }}>{{ icon('plus') }} Add an account</button>{% endblock %}
 {% block side %}<nav class="fb-side-group" aria-label="Show"><h3 class="fb-side-title">Show</h3>
@@ -13,7 +13,7 @@
   <thead><tr><th>Account</th><th class="fb-col">Password kept in</th><th class="fb-col">Who can sign in</th><th class="fb-col fb-col-wide">Password changed</th><th class="th-actions">Actions</th></tr></thead>
   <tbody>{% for a in rows %}<tr>
     <td class="media-name-cell"><button type="button" class="fb-name rb-name" {{ data(a) }}>{{ a.name }}</button>
-      {% if a.purpose %}<div class="fb-sub">{{ a.purpose }}</div>{% endif %}{% if a.login %}<div class="fb-sub">{{ icon('user') }} {{ a.login }}</div>{% endif %}
+      {% if a.purpose %}<div class="fb-sub">{{ a.purpose }}</div>{% endif %}{% if a.login %}<div class="fb-sub">{{ icon('user') }} {{ a.login }}</div>{% endif %}{{ goes_with('phone', a.contacts, 'main.runbook_contacts') }}
       <div class="fb-sub fb-sub--narrow">{{ a.kept_in or 'Password not found' }}</div>
       <div class="fb-sub fb-sub--narrow">{% for h in a.people %}{{ holder(h) }}{{ ', ' if not loop.last }}{% else %}Nobody{% endfor %}</div></td>
     <td class="fb-col rb-wrap">{% if a.kept_url %}<a href="{{ a.kept_url|safe_url }}" target="_blank" rel="noopener">{{ a.kept_in or 'Open' }}</a>{% elif a.kept_in %}{{ a.kept_in }}{% else %}<span class="post-chip post-chip-warning">Not said</span>{% endif %}</td>
@@ -45,5 +45,6 @@
       <label>Email<input type="email" name="person_email" maxlength="255" autocomplete="off"></label>
       <label>Phone<input type="tel" name="person_phone" maxlength="64" autocomplete="off"></label>
       <p class="muted small" data-has-left hidden>Has left. They stay here until the password is changed.</p></div></template>{% endcall %}
+  {% call box('phone', 'Contacts', 'Who to call when something is wrong with it.') %}{{ choices('contact', contacts, 'Add them under Contacts first, then choose them here.') }}{% endcall %}
   {% call box('file-text', 'Notes') %}<textarea name="notes" rows="4" aria-label="Notes" placeholder="Customer number, support phone, who pays for it"></textarea>{% endcall %}
 {% endcall %}{% endblock %}

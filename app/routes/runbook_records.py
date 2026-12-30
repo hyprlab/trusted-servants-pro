@@ -22,6 +22,10 @@ FILTERS = (
 # ———— The lists ————
 
 
+def _by_name(model):
+    return model.query.order_by(db.func.lower(model.name)).all()
+
+
 @bp.route("/runbook/accounts")
 @runbook_required
 def runbook_accounts():
@@ -30,7 +34,7 @@ def runbook_accounts():
         request.args.get("show", ""),
         due.today(_get_site_setting()),
     )
-    every = RunbookAccount.query.order_by(db.func.lower(RunbookAccount.name)).all()
+    every = _by_name(RunbookAccount)
     tests = {key: test for key, _icon, _label, test in FILTERS}
     rows = matching(every, q, "name", "purpose", "login", "kept_in", "notes", "who")
     return render(
@@ -41,6 +45,7 @@ def runbook_accounts():
         show=show if show in tests else "",
         q=q,
         known=people.everyone().values(),
+        contacts=_by_name(RunbookContact),
     )
 
 
@@ -49,9 +54,12 @@ def runbook_accounts():
 def runbook_renewals():
     q = request.args.get("q", "").strip()
     rows = RunbookRenewal.query.order_by(RunbookRenewal.is_done, RunbookRenewal.due_on).all()
-    accounts = RunbookAccount.query.order_by(db.func.lower(RunbookAccount.name)).all()
     return render(
-        "renewals", "renewals", rows=matching(rows, q, "name", "cost", "notes"), q=q, accounts=accounts
+        "renewals",
+        "renewals",
+        rows=matching(rows, q, "name", "cost", "notes"),
+        q=q,
+        accounts=_by_name(RunbookAccount),
     )
 
 
@@ -59,10 +67,8 @@ def runbook_renewals():
 @runbook_required
 def runbook_contacts():
     q = request.args.get("q", "").strip()
-    rows = RunbookContact.query.order_by(db.func.lower(RunbookContact.name)).all()
-    return render(
-        "contacts", "contacts", rows=matching(rows, q, "name", "role", "phone", "email", "notes"), q=q
-    )
+    rows = matching(_by_name(RunbookContact), q, "name", "role", "phone", "email", "notes")
+    return render("contacts", "contacts", rows=rows, q=q, accounts=_by_name(RunbookAccount))
 
 
 # ———— Saving an entry ————

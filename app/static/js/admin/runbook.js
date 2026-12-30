@@ -5,6 +5,10 @@
 
 // ———— The side panes ————
 
+/** Tick the boxes of the records with these ids. */
+function tick(form, name, ids) {
+  for (const box of form.querySelectorAll(`[type=checkbox][name="${name}"]`)) box.checked = ids.includes(Number(box.value));
+}
 function open(button) {
   const pane = document.getElementById(button.dataset.recordOpen), form = pane.querySelector("form");
   const title = pane.querySelector("[data-new]");
@@ -14,7 +18,10 @@ function open(button) {
   form.elements.not_secret.value = "";
   title.textContent = button.dataset.heading || title.dataset.new;
   const { people = [], ...fields } = JSON.parse(button.dataset.record);
-  for (const [name, value] of Object.entries(fields)) form.elements[name].value = value;
+  for (const [name, value] of Object.entries(fields)) {
+    if (Array.isArray(value)) tick(form, name, value);
+    else form.elements[name].value = value;
+  }
   showPeople(form, people);
   window.tspAdmin.openModal(pane.id);
 }

@@ -20,4 +20,10 @@
     <div class="modal-body">{{ caller() }}</div>
     <div class="modal-foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Save</button></div></form></div></div>{% endmacro %}
 
+{#- Boxes to tick for the records of another kind. -#}
+{% macro choices(name, rows, none_yet) %}{% if rows %}<div class="alert-people">{% for r in rows %}<label class="check"><input type="checkbox" name="{{ name }}" value="{{ r.id }}"><span>{{ r.name }}</span></label>{% endfor %}</div>{% else %}<p class="muted small">{{ none_yet }}</p>{% endif %}{% endmacro %}
+
+{#- Links to the records of another kind that a row goes with. -#}
+{% macro goes_with(ico, rows, endpoint) %}{% if rows %}<div class="fb-sub">{{ icon(ico) }} {% for r in rows %}<a href="{{ url_for(endpoint, q=r.name) }}">{{ r.name }}</a>{{ ', ' if not loop.last }}{% endfor %}</div>{% endif %}{% endmacro %}
+
 {% macro part(ico, title, about='') %}<section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon(ico) }}<span>{{ title }}</span></div>{% if about %}<p>{{ about }}</p>{% endif %}</div><div class="dlg-section-fields">{{ caller() }}</div></section>{% endmacro %}

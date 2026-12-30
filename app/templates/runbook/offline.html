@@ -38,12 +38,12 @@
 <p class="note">Keep this where only the admins can get to it. It has no passwords, but it says where they are. Make a new copy when something changes, and destroy this one.</p>
 {% if contacts %}<h2>Who to call</h2>
 <table><thead><tr><th>Who</th><th>Phone and email</th><th>Notes</th></tr></thead><tbody>{% for c in contacts %}
-<tr><td><b>{{ c.name }}</b>{% if c.role %}<br>{{ c.role }}{% endif %}</td><td>{% for line in [c.phone, c.email, c.url] if line %}{{ line }}<br>{% endfor %}</td><td class="lines">{{ c.notes }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+<tr><td><b>{{ c.name }}</b>{% if c.role %}<br>{{ c.role }}{% endif %}{% if c.accounts %}<br><span class="small">For {{ c.accounts|map(attribute='name')|join(', ') }}</span>{% endif %}</td><td>{% for line in [c.phone, c.email, c.url] if line %}{{ line }}<br>{% endfor %}</td><td class="lines">{{ c.notes }}</td></tr>{% endfor %}</tbody></table>{% endif %}
 {% if pages %}<h2>Procedures</h2>{% for p in pages %}
 <section><h3>{{ p.title }}</h3><p class="small">{{ [p.section, 'Last checked ' ~ day(p.checked_on) if p.checked_on]|select|join('. ') }}</p><div class="text">{{ p.body|markdown_block }}</div></section>{% endfor %}{% endif %}
 {% if accounts %}<h2>Accounts</h2>
 <table><thead><tr><th>Account</th><th>Password kept in</th><th>Who can sign in</th></tr></thead><tbody>{% for a in accounts %}
-<tr><td><b>{{ a.name }}</b>{% for line in [a.purpose, a.url, 'Username: ' ~ a.login if a.login, a.notes] if line %}<br>{{ line }}{% endfor %}</td>
+<tr><td><b>{{ a.name }}</b>{% for line in [a.purpose, a.url, 'Username: ' ~ a.login if a.login, a.notes] if line %}<br>{{ line }}{% endfor %}{% for c in a.contacts %}<br>Call {{ [c.name, c.phone or c.email]|select|join(', ') }}{% endfor %}</td>
 <td>{{ a.kept_in or a.kept_url or 'Not said' }}{% if a.second_factor %}<br>Two-factor codes: {{ a.second_factor }}{% endif %}{% if a.changed_on %}<br><span class="small">Changed {{ day(a.changed_on) }}</span>{% endif %}</td>
 <td>{% for h in a.people if not h.has_left %}<b>{{ h.name }}</b>{% for line in [h.email, h.phone] if line and line != h.name %}<br>{{ line }}{% endfor %}{{ '<br>'|safe if not loop.last }}{% else %}Nobody{% endfor %}</td></tr>{% endfor %}</tbody></table>{% endif %}
 {% if renewals %}<h2>Renewals</h2>

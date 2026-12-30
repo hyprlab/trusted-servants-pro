@@ -1,6 +1,6 @@
 {% extends "runbook/_layout.html" %}
-{% from "runbook/_parts.html" import opens, part as box with context %}
-{% macro data(c) %}{{ opens('contacts', c, {'name': c.name, 'role': c.role, 'phone': c.phone, 'email': c.email, 'url': c.url, 'notes': c.notes}) }}{% endmacro %}
+{% from "runbook/_parts.html" import opens, choices, goes_with, part as box with context %}
+{% macro data(c) %}{{ opens('contacts', c, {'name': c.name, 'role': c.role, 'phone': c.phone, 'email': c.email, 'url': c.url, 'notes': c.notes, 'account': c.accounts|map(attribute='id')|list}) }}{% endmacro %}
 {% macro reach(c) %}{% if c.phone %}<a href="tel:{{ c.phone|replace(' ', '') }}">{{ c.phone }}</a>{% endif %}{% endmacro %}
 {% block side_top %}{{ search_form(url_for('main.runbook_contacts'), {}, q, 'Search contacts', 'Search contacts') }}
   <button type="button" class="btn btn-primary fb-side-upload" {{ opens('contacts') }}>{{ icon('plus') }} Add a contact</button>{% endblock %}
@@ -10,7 +10,7 @@
   <thead><tr><th>Contact</th><th class="fb-col">Phone</th><th class="fb-col">Email</th><th class="th-actions">Actions</th></tr></thead>
   <tbody>{% for c in rows %}<tr>
     <td class="media-name-cell"><button type="button" class="fb-name rb-name" {{ data(c) }}>{{ c.name }}</button>
-      {% if c.role %}<div class="fb-sub">{{ c.role }}</div>{% endif %}{% if c.notes %}<div class="fb-sub">{{ c.notes }}</div>{% endif %}
+      {% if c.role %}<div class="fb-sub">{{ c.role }}</div>{% endif %}{% if c.notes %}<div class="fb-sub">{{ c.notes }}</div>{% endif %}{{ goes_with('key', c.accounts, 'main.runbook_accounts') }}
       <div class="fb-sub fb-sub--narrow">{{ reach(c) }}{% if c.phone and c.email %} · {% endif %}{% if c.email %}<a href="mailto:{{ c.email }}">{{ c.email }}</a>{% endif %}</div></td>
     <td class="fb-col">{{ reach(c) or '—' }}</td>
     <td class="fb-col">{% if c.email %}<a class="lst-email" href="mailto:{{ c.email }}">{{ c.email }}</a>{% else %}<span class="muted">—</span>{% endif %}</td>
@@ -28,4 +28,5 @@
     <label>Email<input type="email" name="email" maxlength="255"></label>
     <label>Website<input name="url" maxlength="500" inputmode="url" placeholder="https://"></label>
     <label>Notes<textarea name="notes" rows="4" placeholder="Hours, customer number, what they ask for"></textarea></label>{% endcall %}
+  {% call box('key', 'Accounts', 'What to call them about.') %}{{ choices('account', accounts, 'Add them under Accounts first, then choose them here.') }}{% endcall %}
 {% endcall %}{% endblock %}

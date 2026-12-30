@@ -15,6 +15,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - Run Book module (`app/runbook/`, `routes/runbook.py`, `routes/runbook_records.py`, `models/runbook.py`), off by default and always admins only: anyone else, and everyone while it is off, gets a 404. Procedures keep up to 50 versions, one per sitting. Accounts hold where a password is kept, never the password.
 - `runbook/secrets.py` finds text that looks like a password or a key. The browser asks before saving it, and the server refuses it unless someone said it isn't one. A line that was already stored isn't asked about again.
 - `runbook/due.py`: what needs attention, for the list, the sidebar badge and the notifications. `runbook/reminders.py` emails about renewals from the backup scheduler's thread, after 8:00 site time, with the `renewals` alert (`SiteSetting.runbook_alert_to`).
+- A contact goes with any number of accounts (`runbook_account_contact`), chosen on either.
 - The people who can sign in to an account (`RunbookPerson`) have a name, an email address and a phone number, and nothing to do with TS Pro users. `runbook/people.py` puts together the entries of one person under several accounts, by address or name. Marked as left in Handover, they stay under an account until its password is changed.
 - The offline copy is one page, and one HTML file with its pictures inside when downloaded (`runbook/offline.py`).
 

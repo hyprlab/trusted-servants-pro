@@ -47,6 +47,17 @@ class RunbookVersion(db.Model):
     page = db.relationship("RunbookPage", back_populates="versions")
 
 
+runbook_account_contacts = db.Table(
+    "runbook_account_contact",
+    db.Column(
+        "account_id", db.Integer, db.ForeignKey("runbook_account.id", ondelete="CASCADE"), primary_key=True
+    ),
+    db.Column(
+        "contact_id", db.Integer, db.ForeignKey("runbook_contact.id", ondelete="CASCADE"), primary_key=True
+    ),
+)
+
+
 class RunbookAccount(db.Model):
     """An account the group depends on, without its password."""
 
@@ -67,6 +78,12 @@ class RunbookAccount(db.Model):
         "RunbookPerson", back_populates="account", cascade="all, delete-orphan", order_by="RunbookPerson.id"
     )
     renewals = db.relationship("RunbookRenewal", back_populates="account")
+    contacts = db.relationship(
+        "RunbookContact",
+        secondary=runbook_account_contacts,
+        back_populates="accounts",
+        order_by="RunbookContact.name",
+    )
 
     @property
     def who(self):
@@ -127,7 +144,7 @@ class RunbookRenewal(db.Model):
 
 
 class RunbookContact(db.Model):
-    """Someone to call when something is wrong."""
+    """Someone to call when something is wrong, and the accounts it is about."""
 
     __tablename__ = "runbook_contact"
 
@@ -139,3 +156,9 @@ class RunbookContact(db.Model):
     url = db.Column(db.String(500), nullable=False, default="")
     notes = db.Column(db.Text, nullable=False, default="")
     updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    accounts = db.relationship(
+        "RunbookAccount",
+        secondary=runbook_account_contacts,
+        back_populates="contacts",
+        order_by="RunbookAccount.name",
+    )

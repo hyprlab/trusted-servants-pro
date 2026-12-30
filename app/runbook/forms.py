@@ -76,6 +76,12 @@ def _people(row, form):
     row.people = people
 
 
+def _ticked(model, form, name):
+    """The records of ``model`` whose boxes are ticked."""
+    ids = {int(i) for i in form.getlist(name) if i.isdigit()}
+    return model.query.filter(model.id.in_(ids)).all() if ids else []
+
+
 def _account(row, form):
     _named(row, form)
     for name, size in (("purpose", 300), ("login", 200), ("kept_in", 300), ("second_factor", 300)):
@@ -83,6 +89,7 @@ def _account(row, form):
     row.url, row.kept_url = link(form, "url"), link(form, "kept_url")
     before, row.changed_on = row.changed_on, day(form, "changed_on", "Password last changed")
     row.notes = long_text(form, "notes")
+    row.contacts = _ticked(RunbookContact, form, "contact")
     _people(row, form)
     if before and row.changed_on and row.changed_on > before:
         forget_left(row)
@@ -104,6 +111,7 @@ def _contact(row, form):
     for name, size in (("role", 200), ("phone", 64), ("email", 255)):
         setattr(row, name, text(form, name, size))
     row.url, row.notes = link(form, "url"), long_text(form, "notes")
+    row.accounts = _ticked(RunbookAccount, form, "account")
 
 
 KINDS = {
