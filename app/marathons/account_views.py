@@ -69,7 +69,7 @@ def sign_out():
     account, by_admin = accounts.current(), accounts.opened_by_admin()
     accounts.sign_out()
     if account is not None and by_admin:
-        return redirect(url_for("main.marathon_account_view", account_id=account.id))
+        return redirect(url_for("main.marathon_group", slug=account.slug))
     return redirect("/")
 
 

@@ -26,13 +26,7 @@
     {
       target: '.sidebar nav a[href="/tspro/marathons/groups"]',
       title: "Groups",
-      content: "The groups that post marathons. Open one to see its own.",
-      position: "right",
-    },
-    {
-      target: '.sidebar nav a[href="/tspro/marathons/accounts"]',
-      title: "Accounts",
-      content: "Groups ask for an account here. Approve them, or let them open one on their own.",
+      content: "The groups that post marathons. Approve new ones, and open one for its details, its sign-in and its marathons.",
       position: "right",
     },
     {

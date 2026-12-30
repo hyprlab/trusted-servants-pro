@@ -31,7 +31,7 @@
                     </span>
                   </div>
                   <nav>
-                    {% for label, ic in [('Overview', 'layout-grid'), ('Marathons', 'calendar'), ('Groups', 'users'), ('Accounts', 'key')] %}
+                    {% for label, ic in [('Overview', 'layout-grid'), ('Marathons', 'calendar'), ('Groups', 'users'), ('Claims', 'check-circle')] %}
                     <a{% if loop.first %} class="active"{% endif %}><span class="nav-icon">{{ icon(ic) }}</span><span class="nav-label">{{ label }}</span></a>
                     {% endfor %}
                   </nav>

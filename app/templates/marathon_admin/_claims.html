@@ -3,8 +3,8 @@
 {% from "marathon_admin/_parts.html" import type_chip with context %}
 {% macro claims_table(claims) %}<div class="fe-tbl-scroll"><table class="tbl"><thead><tr><th>Marathon</th><th>Listed for</th><th>Claimed by</th><th class="hide-sm">Asked</th><th class="th-actions">Actions</th></tr></thead>
     <tbody>{% for claim in claims %}{% set m = claim.marathon %}<tr><td>{{ type_chip(m.program) }} <a href="{{ url_for('main.marathon_desk_edit_marathon', marathon_id=m.id) }}"><b>{{ m.title }}</b></a></td>
-      <td><a href="{{ url_for('main.marathon_account_view', account_id=m.account_id) }}">{{ m.account.group_name }}</a></td>
-      <td><a href="{{ url_for('main.marathon_account_view', account_id=claim.account_id) }}">{{ claim.account.group_name }}</a><div class="muted small">{{ claim.account.contact_name }}</div></td>
+      <td><a href="{{ url_for('main.marathon_group', slug=m.account.slug) }}">{{ m.account.group_name }}</a></td>
+      <td><a href="{{ url_for('main.marathon_group', slug=claim.account.slug) }}">{{ claim.account.group_name }}</a><div class="muted small">{{ claim.account.contact_name }}</div></td>
       <td class="hide-sm muted small">{{ claim.created_at.strftime('%b %-d, %Y') }}</td>
       <td class="row-actions"><button type="button" class="btn btn-sm btn-primary" data-open-modal="claim-{{ claim.id }}">Answer</button></td></tr>{% endfor %}</tbody></table></div>{% endmacro %}
 

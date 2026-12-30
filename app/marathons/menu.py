@@ -24,16 +24,9 @@ _MARATHONS = [
     (
         "groups",
         "Groups",
-        "heart",
-        "main.marathon_groups",
-        ("main.marathon_groups", "main.marathon_group", "main.marathon_fellowship"),
-    ),
-    (
-        "accounts",
-        "Accounts",
         "users",
-        "main.marathon_accounts",
-        ("main.marathon_accounts", "main.marathon_account_view", "main.marathon_account_profile"),
+        "main.marathon_groups",
+        ("main.marathon_groups", "main.marathon_group"),
     ),
     ("claims", "Claims", "check-circle", "main.marathon_claims", ("main.marathon_claims",)),
     (
@@ -41,7 +34,7 @@ _MARATHONS = [
         "Fellowship types",
         "tag",
         "main.marathon_programs",
-        ("main.marathon_programs",),
+        ("main.marathon_programs", "main.marathon_fellowship"),
     ),
 ]
 

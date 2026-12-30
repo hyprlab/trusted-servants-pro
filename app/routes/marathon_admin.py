@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The Marathon website in TS Pro admin: its overview, the marathons, the
-groups and the fellowship types. The accounts are in marathon_accounts.py, its look and menu
+"""The Marathon website in TS Pro admin: its overview, the marathons and
+the fellowship types. The groups are in marathon_groups.py, its look and menu
 in marathon_settings.py, the marathon editor in marathon_editor.py."""
 
 from flask import flash, jsonify, redirect, render_template, request, url_for
@@ -109,16 +109,14 @@ def _listed(show, text):
     return search.marathons(query, text) if text else query
 
 
-def _list_page(fellowship=None, group=None):
+def _list_page(fellowship=None):
     """The marathons in tabs with a search: all of them, or those of one
-    fellowship or group."""
+    fellowship."""
     show = request.args.get("show") if request.args.get("show") in dict(LIST_TABS) else "upcoming"
     text = request.args.get("q", "").strip()[:120]
     found = _listed(show, text)
     if fellowship:
         found = found.filter(Marathon.program_id == fellowship.id)
-    if group:
-        found = found.filter(Marathon.account_id == group.id)
     zone = marathon_settings.default_zone(_get_site_setting())
     return render(
         "marathons",
@@ -128,7 +126,6 @@ def _list_page(fellowship=None, group=None):
         q=text,
         tab_items=LIST_TABS,
         fellowship=fellowship,
-        group=group,
     )
 
 
@@ -138,33 +135,10 @@ def marathon_list():
     return _list_page()
 
 
-def _counts(column, *where):
+def counts(column, *where):
     """How many marathons each fellowship type or group (``column``) has."""
     rows = db.session.query(column, db.func.count(Marathon.id)).filter(*where)
     return dict(rows.group_by(column))
-
-
-@bp.route("/marathons/groups")
-@admin_required
-def marathon_groups():
-    """The approved groups by name, each with its fellowship type."""
-    text = request.args.get("q", "").strip()[:120]
-    groups = MarathonAccount.query.filter_by(status="approved")
-    if text:
-        groups = search.groups(groups, text)
-    return render(
-        "groups",
-        groups=groups.order_by(db.func.lower(MarathonAccount.group_name)).all(),
-        total=_counts(Marathon.account_id),
-        ahead=_counts(Marathon.account_id, Marathon.status != "draft", Marathon.ends_at > times.utcnow()),
-        q=text,
-    )
-
-
-@bp.route("/marathons/groups/<slug>")
-@admin_required
-def marathon_group(slug):
-    return _list_page(group=MarathonAccount.query.filter_by(slug=slug).first_or_404())
 
 
 @bp.route("/marathons/fellowships/<slug>")
@@ -177,9 +151,10 @@ def _back_to_list():
     show = request.form.get("show") or None
     if show == "unclaimed":
         return redirect(url_for("main.marathon_claims", show=show))
-    for kind in ("group", "fellowship"):
-        if request.form.get(kind):
-            return redirect(url_for(f"main.marathon_{kind}", slug=request.form[kind], show=show))
+    if request.form.get("group"):
+        return redirect(url_for("main.marathon_group", slug=request.form["group"], _anchor="marathons"))
+    if request.form.get("fellowship"):
+        return redirect(url_for("main.marathon_fellowship", slug=request.form["fellowship"], show=show))
     return redirect(url_for("main.marathon_list", show=show))
 
 
@@ -215,7 +190,7 @@ def marathon_delete(marathon_id):
 @bp.route("/marathons/types")
 @admin_required
 def marathon_programs():
-    return render("programs", programs=queries.programs(active_only=False), used=_counts(Marathon.program_id))
+    return render("programs", programs=queries.programs(active_only=False), used=counts(Marathon.program_id))
 
 
 @bp.route("/marathons/types/save", methods=["POST"])

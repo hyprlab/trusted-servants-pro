@@ -83,7 +83,7 @@ def _report(account, said, sent, token):
     flash(f"{said}. An email went to {account.email}" if sent else said, "success")
     if token and not sent:
         flash("No email went out. Copy the link below and send it to the group", "warning")
-        return redirect(url_for("main.marathon_account_view", account_id=account.id, link=token))
+        return redirect(url_for("main.marathon_group", slug=account.slug, link=token))
     if not sent:
         flash("No email went out. Let the group know yourself", "warning")
     return _back()

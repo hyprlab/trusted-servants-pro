@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_row_menu.html" import row_menu %}
-{% from "marathon_admin/_parts.html" import type_chip, state, marathon_table, account_table, tabs with context %}
+{% from "marathon_admin/_parts.html" import type_chip, state, marathon_table, group_table, tabs with context %}
 {% block heading %}Fellowship types{% endblock %}
 {% block heading_help %}The fellowships visitors can filter by, in this order. Drag a row to move it. A type shows on the website once a published marathon uses it. Each marathon takes its fellowship's color unless its group picked one.{% endblock %}
 {% block top_actions %}<button type="button" class="btn btn-primary" data-open-modal="type-new">{{ icon('plus') }} Add a type</button>{% endblock %}
@@ -15,7 +15,7 @@
   {% include "_frontend_subnav.html" %}
   <div class="fe-admin-main">
     <section class="card" data-no-collapse><div class="fe-tbl-scroll"><table class="tbl"><thead><tr><th class="mxa-grip"><span class="sr-only">Order</span></th><th>Type</th><th>Full name</th><th class="hide-sm">Marathons</th><th class="th-actions">Actions</th></tr></thead><tbody class="file-list-sortable" data-reorder-url="{{ url_for('main.marathon_program_reorder') }}">
-      {% for p in programs %}<tr data-item-id="{{ p.id }}" draggable="true"><td class="mxa-grip"><span class="drag-handle" aria-hidden="true">{{ icon('grip-vertical') }}</span></td><td>{{ type_chip(p) }}{% if not p.is_active %} <span class="chip">Hidden</span>{% endif %}</td><td>{{ p.name }}</td><td class="hide-sm">{{ used.get(p.id, 0) }}</td>
+      {% for p in programs %}<tr data-item-id="{{ p.id }}" draggable="true"><td class="mxa-grip"><span class="drag-handle" aria-hidden="true">{{ icon('grip-vertical') }}</span></td><td>{{ type_chip(p) }}{% if not p.is_active %} <span class="chip">Hidden</span>{% endif %}</td><td>{{ p.name }}</td><td class="hide-sm">{% if used.get(p.id) %}<a href="{{ url_for('main.marathon_fellowship', slug=p.slug) }}">{{ used[p.id] }}</a>{% else %}0{% endif %}</td>
         <td class="row-actions">{% call row_menu() %}<button type="button" class="row-menu-item" data-open-modal="type-{{ p.id }}">{{ icon('pencil') }}<span>Edit</span></button><div class="row-menu-sep" role="separator"></div><form method="post" action="{{ url_for('main.marathon_program_delete', program_id=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="row-menu-item row-menu-item-danger">{{ icon('trash') }}<span>Delete</span></button></form>{% endcall %}</td></tr>{% endfor %}</tbody></table></div></section>
   </div></div>
 {{ type_modal('type-new', none) }}{% for p in programs %}{{ type_modal('type-' ~ p.id, p) }}{% endfor %}

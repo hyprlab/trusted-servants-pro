@@ -313,7 +313,7 @@ class MarathonWebsite(Website):
     counts = ("pending_marathon_accounts", "pending_marathon_claims", "marathon_reviews")
     total_count = "marathon_reviews"
     menu_chips = {
-        "accounts": ("pending_marathon_accounts", "Accounts to approve"),
+        "groups": ("pending_marathon_accounts", "Groups to approve"),
         "claims": ("pending_marathon_claims", "Claims to answer"),
     }
     preview_saves = frozenset({"main.marathon_design_save", "main.marathon_donations_save"})
@@ -323,9 +323,8 @@ class MarathonWebsite(Website):
     thumbs = "marathon_admin/_thumbs.html"
     search_words = {
         "marathons": "alkathon holiday schedule feature hide delete",
-        "accounts": "fellowship groups approve sign up requests waiting password",
         "claims": "claimed approve automatic hand over reassign change group owner",
-        "groups": "fellowships home groups who posts",
+        "groups": "accounts fellowships home groups who posts approve sign up requests waiting password",
         "programs": "fellowship types aa na cma colors order",
         "files": "file browser uploads pictures documents media",
         "menu": "links navigation footer sign-up contact email time zone",
@@ -386,7 +385,7 @@ class MarathonWebsite(Website):
     bundle_file = "marathon.json"
     file_prefix = "marathon-"
     own_data = ("marathons", "fellowship accounts")
-    turnstile_note = "the Marathon website's sign-up form has its own switch, under Accounts"
+    turnstile_note = "the Marathon website's sign-up form has its own switch, under Groups"
 
     def is_made(self, site):
         from ..bundle.marathon import is_made

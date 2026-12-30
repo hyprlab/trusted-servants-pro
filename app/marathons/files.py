@@ -100,7 +100,7 @@ def uses(names):
         url = url_for("main.marathon_desk_edit_marathon", marathon_id=row.id, tab="artwork")
         out.setdefault(row.artwork_filename, []).append(("Marathon artwork", row.title, url))
     for row in MarathonAccount.query.filter(MarathonAccount.logo_filename.in_(names)):
-        url = url_for("main.marathon_account_view", account_id=row.id)
+        url = url_for("main.marathon_group", slug=row.slug)
         out.setdefault(row.logo_filename, []).append(("Group logo", row.group_name, url))
     return out
 

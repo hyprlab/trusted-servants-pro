@@ -38,7 +38,7 @@ document.addEventListener("click", e => {
     menu?.removeAttribute("open");
     open($("#" + from.dataset.open), menu?.querySelector("summary") ?? from);
   }
-  if (e.target.closest("[data-close]") || e.target.matches("dialog:modal")) e.target.closest("dialog").close();
+  if (e.target.closest("[data-close]") || e.target.matches("dialog:modal")) e.target.closest("dialog")?.close();
 });
 // The browser closes what is modal itself.
 document.addEventListener("keydown", e => {

@@ -12,8 +12,10 @@ New features:
 
 Changes:
 
+- Accounts is now part of Groups: each group has one page with its details, its sign-in and all its marathons
+- a group can be added without an email address
 - edit windows open as a side pane that moves the page over instead of covering it, on the admin's screens and in Import a schedule and Copy to new dates
-- Reset password opens inside the Edit account pane, with a back arrow
+- Reset password opens inside the Edit sign-in pane, with a back arrow
 - the question before a group deletes a marathon is a small pop-up
 
 ## 6.8.0-marathon.2 — 2026-12-29 (latest)

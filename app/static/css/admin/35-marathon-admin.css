@@ -13,6 +13,7 @@
 .mxa-facts dd { margin: 0; overflow-wrap: anywhere; }
 .mxa-lines { white-space: pre-line; }
 .mxa-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-md); }
+:is(p, form) + .mxa-actions { margin-top: var(--stack-gap); }
 .mxa-password { display: grid; gap: var(--gap-lg); margin: 0; padding: 0; border: 0; }
 .mxa-password[hidden] { display: none; }
 .mxa-signup > .ds-seg-btns { align-self: start; width: fit-content; }

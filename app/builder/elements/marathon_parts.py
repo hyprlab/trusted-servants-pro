@@ -703,7 +703,7 @@ ELEMENTS = [
         _heading(),
         {"heading": "Create an account", "text": ""},
         "Groups create their account here, and every link to sign up leads to the page that holds it. Who can "
-        "sign up, and the text it shows without one of its own, are under Accounts.",
+        "sign up, and the text it shows without one of its own, are under Groups.",
     ),
 ]
 DEFAULTS = {el["type"]: el["defaults"]["content"][GROUP] for el in ELEMENTS}

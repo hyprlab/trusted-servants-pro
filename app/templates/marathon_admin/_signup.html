@@ -1,4 +1,4 @@
-{#- Who may sign up for a fellowship account: where it stands, and the side pane
+{#- Which groups may sign up: where it stands, and the side pane
     that changes it (marathon_settings.marathon_signup_save). -#}
 {% set keys = site.turnstile_site_key and site.turnstile_secret_key_enc %}
 {% set told = mx.notify or site.access_request_to %}
@@ -8,7 +8,7 @@
 <section class="card fe-status-card" data-no-collapse aria-label="Sign-up"><div class="fe-status-strip">
   {{ item('user-plus', 'Sign-up', {'open': 'Open to everyone', 'approval': 'With your approval', 'closed': 'Off until email is set up' if mx.signup_no_mail else 'Off'}[mx.signup_mode]) }}
   {{ item('shield', 'Security check', 'Turnstile' if mx.check_key else 'Off' if keys else 'No Turnstile keys yet') }}
-  {{ item('mail', 'New accounts are emailed to', told or 'Nobody') }}
+  {{ item('mail', 'New groups are emailed to', told or 'Nobody') }}
   <div class="fe-ss-item"><button type="button" class="btn" data-open-modal="signup-modal">{{ icon('settings') }} Sign-up settings</button></div></div></section>
 
 <div class="modal modal--drawer" id="signup-modal" aria-hidden="true"><div class="modal-backdrop" data-close></div><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="signup-title">
@@ -22,9 +22,9 @@
         <div class="dlg-section-fields user-edit-toggles">{{ toggle('signup_check', 'Turnstile on the sign-up form') }}
           {% if not keys %}<p class="mxa-problem small">There are no Turnstile keys yet, so the form has no check. Add them under {{ settings_link('security', 'Settings, Security') }}.</p>{% endif %}</div></section>
       <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('key') }}<span>Two-factor sign-in</span></div></div>
-        <div class="dlg-section-fields user-edit-toggles">{{ toggle('require_2fa', 'Require two-factor (2FA) for every account') }}</div></section>
+        <div class="dlg-section-fields user-edit-toggles">{{ toggle('require_2fa', 'Require two-factor (2FA) for every group') }}</div></section>
       <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('mail') }}<span>Text and email</span></div></div>
         <div class="dlg-section-fields"><label>Text over the form<textarea name="signup_intro" rows="3" maxlength="600" placeholder="{{ signup_texts[mx.signup] }}">{{ mx.signup_intro }}</textarea></label>
-          <label>Email new accounts to<input type="email" name="notify" value="{{ mx.notify }}" maxlength="254" placeholder="{{ site.access_request_to or 'Nobody' }}"></label>
+          <label>Email new groups to<input type="email" name="notify" value="{{ mx.notify }}" maxlength="254" placeholder="{{ site.access_request_to or 'Nobody' }}"></label>
           <div class="user-edit-toggles">{{ toggle('signup_tell', 'An email each time a group opens its own account') }}</div></div></section></div>
     <div class="modal-foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Save changes</button></div></form></div></div>

@@ -13,7 +13,10 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ### Changed
 
-- Drawers are side panes, from TS Pro (its next release): a column at the right that the page makes room for, with no backdrop. Reset password slides in over Edit account in the same pane, with a Back button. The pickers and galleries on the website's screens are wider panes, and pop-ups in the page builder.
+- Groups and Accounts are one place. **Groups** has the tabs, the search, the sign-up settings and the bulk delete of Accounts, and a group's page (`/tspro/marathons/groups/<address>`) has the form of its profile, its sign-in, the answer to a group that waits, and its marathons at the bottom. Old `/tspro/marathons/accounts` links redirect. The pane Edit account is Edit sign-in, with the email address, the password and two-factor.
+- Add a group works without an email address, for a group that only admins post for.
+- The marathons of one fellowship type open from its number under Fellowship types.
+- Drawers are side panes, from TS Pro (its next release): a column at the right that the page makes room for, with no backdrop. Reset password slides in over Edit sign-in in the same pane, with a Back button. The pickers and galleries on the website's screens are wider panes, and pop-ups in the page builder.
 - Import a schedule and Copy to new dates are the same kind of pane (`static/marathons/js/pane.js`), on a group's pages and in TS Pro admin. The editor's rail makes way for it. Up to 1080px wide it covers the page.
 - The question before a group deletes a marathon is a small pop-up (`.ac-ask`).
 

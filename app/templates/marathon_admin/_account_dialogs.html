@@ -1,14 +1,11 @@
-{#- The side panes for fellowship accounts: Edit, filled from the button that
+{#- The side panes for how a group signs in: Edit sign-in, filled from the button that
     opened it, and the Reset password one of TS Pro's own users. -#}
 {% set _here = request.script_root ~ request.path ~ ('?show=' ~ show if show is defined else '') %}
 <div class="modal modal--drawer" id="account-edit-modal" aria-hidden="true"><div class="modal-backdrop" data-close></div><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="account-edit-title">
-  <div class="modal-head"><h2 id="account-edit-title">Edit account</h2><button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button></div>
+  <div class="modal-head"><h2 id="account-edit-title">Edit sign-in</h2><button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button></div>
   <form class="form" method="post" action="" data-account-form><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="return_url" value="{{ _here }}">
     <div class="modal-body">
-      <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('users') }}<span>Group</span></div><p>The name visitors see, and who to reach. The website shows on its page and on every marathon it hosts. <a href="" data-account-profile>Its profile</a> has the rest: logo, place, time zone, text and address.</p></div>
-        <div class="dlg-section-fields"><div class="dlg-fields-2"><label>Group name<input name="group_name" required maxlength="160"></label><label>Fellowship type<select name="program_id"><option value="">Choose one</option>{% for p in programs %}<option value="{{ p.id }}">{{ p.code }}{% if p.name != p.code %}: {{ p.name }}{% endif %}</option>{% endfor %}</select></label>
-          <label>Contact name<input name="contact_name" maxlength="120"></label><label>Phone<input name="phone" type="tel" maxlength="60" placeholder="(optional)"></label><label>Website<input name="website" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="(optional)"></label></div></div></section>
-      <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('shield') }}<span>Sign-in</span></div><p>How the group gets into its account, and what happens when it forgets the password.</p></div>
+      <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('shield') }}<span data-account-name></span></div><p>How the group gets into its account, and what happens when it forgets the password.</p></div>
         <div class="dlg-section-fields user-edit-toggles"><label>Email<input name="email" type="email" maxlength="254" placeholder="Without one, only admins post for the group"></label>
           <label class="mode-toggle user-edit-toggle"><input type="checkbox" name="password_reset_allowed" value="1"><span class="mode-track"><span class="mode-thumb"></span></span>
             <span class="user-edit-toggle-label"><b>Self-reset password</b><span class="muted smaller">The group may use Forgot your password on the website.</span></span></label>
@@ -28,8 +25,8 @@
     if (!button || !form.isConnected) return;
     const account = JSON.parse(button.dataset.accountEdit);
     form.action = ACTION.replace(/\/0\/edit$/, '/' + account.id + '/edit');
-    for (const name of ['group_name', 'contact_name', 'phone', 'website', 'email', 'program_id']) form.elements[name].value = account[name] ?? '';
-    form.querySelector('[data-account-profile]').href = ACTION.replace(/\/0\/edit$/, '/' + account.id + '/profile');
+    form.querySelector('[data-account-name]').textContent = account.group_name;
+    form.elements.email.value = account.email;
     form.elements.email.required = !!account.email;
     for (const name of ['password_reset_allowed', 'mfa_required']) form.elements[name].checked = account[name];
     const row = form.querySelector('[data-account-password]'), reset = row.querySelector('button');

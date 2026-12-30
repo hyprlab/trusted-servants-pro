@@ -92,7 +92,7 @@ def _groups(tokens, limit):
         {
             "label": account.group_name,
             "snippet": f"{account.email or 'No email address'} · {account.status}",
-            "url": url_for("main.marathon_account_view", account_id=account.id),
+            "url": url_for("main.marathon_group", slug=account.slug),
             "_ts": _touched(account),
         }
         for account in found.order_by(MarathonAccount.group_name).limit(limit)

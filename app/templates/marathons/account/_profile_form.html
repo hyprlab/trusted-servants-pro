@@ -16,4 +16,4 @@
             {% if account.logo_filename %}<label class="ac-check"><input type="checkbox" name="remove_logo" value="1"> Remove the logo</label>{% endif %}<p class="ac-help" data-says role="status"></p></div></div>
         {% if problems.logo %}<p class="ac-problem">{{ problems.logo }}</p>{% endif %}</div>
       <div class="ac-panel"><h2>{{ 'Who to reach' if by_admin else 'Who we can reach' }}</h2><p class="ac-lead">{{ 'Only admins and the group see this' if by_admin else 'Only we see this' }}.</p>{{ text('contact_name', 'Contact name') }}{{ text('phone', 'Phone', type='tel') }}</div></div></div>
-  <div class="ac-save"><span class="ac-dirty" data-dirty role="status"></span>{% if by_admin %}<a class="{{ look.quiet }}" href="{{ url_for('main.marathon_account_view', account_id=account.id) }}">Cancel</a>{% endif %}<button class="{{ look.big }}">Save</button></div></form>
+  <div class="ac-save"><span class="ac-dirty" data-dirty role="status"></span>{% if by_admin %}<a class="{{ look.quiet }}" href="{{ url_for('main.marathon_groups') }}">Cancel</a>{% endif %}<button class="{{ look.big }}">Save</button></div></form>

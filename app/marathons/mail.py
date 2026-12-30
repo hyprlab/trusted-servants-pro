@@ -44,7 +44,7 @@ def _tell_admin(site, account, subject, intro, label, *, link="", message=None):
         to,
         subject,
         intro,
-        link=link or _public_url_for("main.marathon_account_view", account_id=account.id),
+        link=link or _public_url_for("main.marathon_group", slug=account.slug),
         label=label,
         rows=[r for r in rows if r["value"]],
     )

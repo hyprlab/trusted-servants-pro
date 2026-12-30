@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The fellowship accounts of the Marathon website in TS Pro admin: who may
-post, and what an admin can do for one that the Users screen does for a TS Pro
-user. The accounts' own pages are in app/marathons/account_views.py."""
+"""The groups that post on the Marathon website, in TS Pro admin: the list,
+the page of one, and what an admin can do for its account that the Users
+screen does for a TS Pro user. The groups' own pages are in
+app/marathons/account_views.py."""
 
-from flask import flash, redirect, request, url_for
+from flask import abort, flash, redirect, request, url_for
 
 from .. import activity
 from ..auth.login import _is_safe_url
@@ -21,11 +22,11 @@ from ..marathons import settings as marathon_settings
 from ..marathons.context import cards
 from ..marathons.desk import ADMIN_LOOK
 from ..models import db
-from ..models.marathons import MarathonAccount, MarathonProgram
+from ..models.marathons import Marathon, MarathonAccount, MarathonProgram
 from .core import _get_site_setting, admin_required, bp
-from .marathon_admin import render
+from .marathon_admin import counts, render
 
-ACCOUNT_TABS = [
+TABS = [
     ("pending", "Waiting"),
     ("approved", "Approved"),
     ("suspended", "On hold"),
@@ -52,58 +53,100 @@ def _dialogs():
     }
 
 
-@bp.route("/marathons/accounts")
+@bp.route("/marathons/groups")
 @admin_required
-def marathon_accounts():
-    counts = dict(
-        db.session.query(MarathonAccount.status, db.func.count(MarathonAccount.id)).group_by(
-            MarathonAccount.status
-        )
-    )
+def marathon_groups():
+    """The groups, by what an admin answered them, with who may sign up."""
+    by_status = db.session.query(MarathonAccount.status, db.func.count(MarathonAccount.id))
+    by_status = dict(by_status.group_by(MarathonAccount.status))
     show = request.args.get("show", "")
-    if show not in dict(ACCOUNT_TABS):
-        show = "pending" if counts.get("pending") else "approved"
+    if show not in dict(TABS):
+        show = "pending" if by_status.get("pending") else "approved"
     text = request.args.get("q", "").strip()[:120]
     rows = MarathonAccount.query.filter_by(status=show)
     if text:
         rows = search.groups(rows, text, MarathonAccount.email, MarathonAccount.contact_name)
-    order = MarathonAccount.created_at if show == "pending" else MarathonAccount.group_name
+    order = MarathonAccount.created_at if show == "pending" else db.func.lower(MarathonAccount.group_name)
     return render(
-        "accounts",
+        "groups",
         rows=rows.order_by(order).all(),
-        counts=counts,
+        total=counts(Marathon.account_id),
+        ahead=counts(Marathon.account_id, Marathon.status != "draft", Marathon.ends_at > times.utcnow()),
+        counts=by_status,
         show=show,
         q=text,
-        tab_items=ACCOUNT_TABS,
+        tab_items=TABS,
         signup_texts=marathon_settings.SIGNUPS,
         **_dialogs(),
     )
 
 
-@bp.route("/marathons/accounts/<int:account_id>")
-@admin_required
-def marathon_account_view(account_id):
-    account = db.get_or_404(MarathonAccount, account_id)
-    zone = marathon_settings.default_zone(_get_site_setting())
-    listed = sorted(account.marathons, key=lambda m: m.starts_at, reverse=True)
+# ———— One group ————
+
+
+def _its_marathons(group):
+    """What it holds: those still ahead by date, then the past ones."""
+    now = times.utcnow()
+    ahead = sorted((m for m in group.marathons if m.ends_at > now), key=lambda m: m.starts_at)
+    past = sorted((m for m in group.marathons if m.ends_at <= now), key=lambda m: m.starts_at, reverse=True)
+    return cards(ahead + past, marathon_settings.default_zone(_get_site_setting()))
+
+
+def _group_page(group, values, problems):
+    lists = {**_dialogs(), **profile.choices(group, by_admin=True)}
     return render(
-        "account",
-        account=account,
-        cards=cards(listed, zone),
-        statuses=dict(ACCOUNT_TABS),
+        "group",
+        account=group,
+        values=values,
+        problems=problems,
+        look=ADMIN_LOOK,
+        cards=_its_marathons(group),
         password_link=request.args.get("link", ""),
-        **_dialogs(),
+        **lists,
     )
 
 
-def _to_account(account, **more):
-    return redirect(url_for("main.marathon_account_view", account_id=account.id, **more))
+@bp.route("/marathons/groups/<slug>", methods=["GET", "POST"])
+@admin_required
+def marathon_group(slug):
+    """All there is about a group: what visitors see, which it can change on
+    its own profile too, how it signs in, and its marathons."""
+    group = MarathonAccount.query.filter_by(slug=slug).first()
+    if group is None:
+        moved = addresses.moved_from(MarathonAccount, slug)
+        if moved is None:
+            abort(404)
+        return _to_group(moved)
+    values = profile.form_values(group)
+    if request.method == "GET":
+        return _group_page(group, values, {})
+    problems = profile.save(group, request.form, request.files.get("logo"), by_admin=True)
+    if problems:
+        return _group_page(group, profile.typed_values(values, request.form), problems), 400
+    _log("marathon_account.update", group, f"Edited the profile of {group.group_name}")
+    flash(f"{group.group_name} saved", "success")
+    return _to_group(group)
+
+
+@bp.route("/marathons/accounts")
+@bp.route("/marathons/accounts/<int:account_id>")
+@bp.route("/marathons/accounts/<int:account_id>/profile")
+@admin_required
+def marathon_accounts_before(account_id=None):
+    """The accounts had screens of their own. Emails still link to them."""
+    if account_id is None:
+        return redirect(url_for("main.marathon_groups", **request.args.to_dict()))
+    return _to_group(db.get_or_404(MarathonAccount, account_id))
+
+
+def _to_group(account, **more):
+    return redirect(url_for("main.marathon_group", slug=account.slug, **more))
 
 
 def _back(account):
     """To the screen a dialog or a menu was opened on."""
     asked = request.form.get("return_url", "")
-    return redirect(asked) if asked and _is_safe_url(asked) else _to_account(account)
+    return redirect(asked) if asked and _is_safe_url(asked) else _to_group(account)
 
 
 def _tell(account, first_answer):
@@ -123,7 +166,7 @@ def _tell(account, first_answer):
 def marathon_account_status(account_id):
     account, status = db.get_or_404(MarathonAccount, account_id), request.form.get("status")
     if status not in ANSWERS:
-        return _to_account(account)
+        return _to_group(account)
     first_answer = account.status == "pending"
     account.status, account.reviewed_at = status, times.utcnow()
     if "note" in request.form:
@@ -137,38 +180,46 @@ def marathon_account_status(account_id):
     flash(f"{account.group_name} {said.get(status, 'is waiting again')}{news}", "success")
     if token and not sent:
         flash("No email went out. Copy the link below and send it to the group", "warning")
-        return _to_account(account, link=token)
+        return _to_group(account, link=token)
     if first_answer and pending_accounts():
-        return redirect(url_for("main.marathon_accounts", show="pending"))
-    return _to_account(account)
+        return redirect(url_for("main.marathon_groups", show="pending"))
+    return _to_group(account)
 
 
-# ———— Adding and editing one ————
+# ———— Adding one, and its sign-in ————
 
 
-def _read_account(form, own=None):
-    """The fields of the Add and Edit forms as ``(values, email, problem)``."""
+def _read_email(form, own=None):
+    """The address a group signs in with, as ``(email, problem)``. A new
+    group, or one that has none, can go without: the admins post for it."""
+    email = fellowship_accounts.clean_email(form.get("email"))
+    if not email and (own is None or not own.reach):
+        return "", ""
+    if not fellowship_accounts.valid_email(email):
+        return email, "Enter the group's email address"
+    other = fellowship_accounts.by_email(email)
+    if other is not None and other is not own:
+        return email, f"{other.group_name} uses that email address already"
+    return email, ""
+
+
+def _read_new(form):
+    """The fields of the Add form as ``(values, email, problem)``."""
     raw, website = form.get("program_id", ""), links.tidy(form.get("website"))
     values = {
         "group_name": form.get("group_name", "").strip()[:160],
         "contact_name": form.get("contact_name", "").strip()[:120],
-        "phone": form.get("phone", "").strip()[:60] or None,
         "website": website,
         "program_id": int(raw) if raw.isdigit() and db.session.get(MarathonProgram, int(raw)) else None,
     }
-    email = fellowship_accounts.clean_email(form.get("email"))
-    other = fellowship_accounts.by_email(email) if email else None
+    email, problem = _read_email(form)
     if not values["group_name"]:
-        return values, email, "Enter the group's name"
-    if website is None:
-        return values, email, links.problem()
-    if not email and own is not None and not own.reach:
-        return values, email, ""  # the admins go on posting for it
-    if not fellowship_accounts.valid_email(email):
-        return values, email, "Enter the group's email address"
-    if other is not None and other is not own:
-        return values, email, f"{other.group_name} uses that email address already"
-    return values, email, ""
+        problem = "Enter the group's name"
+    elif website is None:
+        problem = links.problem()
+    elif form.get("password") and not email:
+        problem = "Enter the email address the group signs in with, or leave the password out"
+    return values, email, problem
 
 
 def _log(action, account, summary):
@@ -178,16 +229,16 @@ def _log(action, account, summary):
 @bp.route("/marathons/accounts/add", methods=["POST"])
 @admin_required
 def marathon_account_add():
-    """An account made by the admin: approved at once, its password set here
+    """A group made by the admin: approved at once, its password set here
     or chosen by the group through a link."""
     s = _get_site_setting()
-    values, email, problem = _read_account(request.form)
+    values, email, problem = _read_new(request.form)
     password = request.form.get("password", "")
     if not problem and password:
         problem = _refused(password, email)
     if problem:
         flash(problem, "danger")
-        return redirect(url_for("main.marathon_accounts"))
+        return redirect(url_for("main.marathon_groups"))
     account = fellowship_accounts.made_by_admin(
         values.pop("group_name"), email=email, timezone=marathon_settings.default_zone(s), **values
     )
@@ -196,7 +247,7 @@ def marathon_account_add():
     db.session.add(account)
     db.session.commit()
     _log("marathon_account.create", account, f"Added the fellowship account {account.group_name}")
-    if not password:
+    if email and not password:
         return _password_link(s, account)
     flash(f"{account.group_name} added", "success")
     if request.form.get("send_email") == "1":
@@ -204,7 +255,7 @@ def marathon_account_add():
             flash(f"Sign-in details sent to {account.email}", "success")
         else:
             flash("No email went out. Send the group its password yourself", "warning")
-    return _to_account(account)
+    return _to_group(account)
 
 
 def _set_two_factor(account, required):
@@ -219,13 +270,12 @@ def _set_two_factor(account, required):
 @bp.route("/marathons/accounts/<int:account_id>/edit", methods=["POST"])
 @admin_required
 def marathon_account_edit(account_id):
+    """How a group signs in. The rest is on its page."""
     account = db.get_or_404(MarathonAccount, account_id)
-    values, email, problem = _read_account(request.form, own=account)
+    email, problem = _read_email(request.form, own=account)
     if problem:
         flash(problem, "danger")
         return _back(account)
-    for name, value in values.items():
-        setattr(account, name, value)
     account.password_reset_allowed = request.form.get("password_reset_allowed") == "1"
     was_required = account.mfa_required
     _set_two_factor(account, request.form.get("mfa_required") == "1")
@@ -236,30 +286,12 @@ def marathon_account_edit(account_id):
     if moved or (account.password_hash and not account.password_reset_allowed):
         account.reset_token_hash = account.reset_expires_at = None
     db.session.commit()
-    _log("marathon_account.update", account, f"Edited the fellowship account {account.group_name}")
+    _log("marathon_account.update", account, f"Edited the sign-in of {account.group_name}")
     if account.mfa_required != was_required:
         turned = "Required" if account.mfa_required else "Turned off"
         _log("marathon_account.mfa", account, f"{turned} two-factor sign-in for {account.group_name}")
     flash(f"{account.group_name} saved", "success")
     return _back(account)
-
-
-@bp.route("/marathons/accounts/<int:account_id>/profile", methods=["GET", "POST"])
-@admin_required
-def marathon_account_profile(account_id):
-    """All that a group can change on its own profile, and its address."""
-    account, problems = db.get_or_404(MarathonAccount, account_id), {}
-    values = profile.form_values(account)
-    if request.method == "POST":
-        problems = profile.save(account, request.form, request.files.get("logo"), by_admin=True)
-        if not problems:
-            _log("marathon_account.update", account, f"Edited the profile of {account.group_name}")
-            flash(f"{account.group_name} saved", "success")
-            return _to_account(account)
-        values = profile.typed_values(values, request.form)
-    lists = profile.choices(account, by_admin=True)
-    page = render("profile", account=account, values=values, problems=problems, look=ADMIN_LOOK, **lists)
-    return page, 400 if problems else 200
 
 
 # ———— Its password ————
@@ -316,9 +348,9 @@ def _password_link(s, account):
     token = fellowship_accounts.new_reset_token(account, hours=fellowship_accounts.INVITE_HOURS)
     if mail.invited(s, account, token):
         flash(f"A link to choose a password went to {account.email}", "success")
-        return _to_account(account)
+        return _to_group(account)
     flash("Copy the link below and send it to the group. It works for seven days", "success")
-    return _to_account(account, link=token)
+    return _to_group(account, link=token)
 
 
 @bp.route("/marathons/accounts/<int:account_id>/password-link", methods=["POST"])
@@ -327,7 +359,7 @@ def marathon_account_password(account_id):
     account = db.get_or_404(MarathonAccount, account_id)
     if not account.reach:
         flash("Add an email address first", "danger")
-        return _to_account(account)
+        return _to_group(account)
     return _password_link(_get_site_setting(), account)
 
 
@@ -366,21 +398,21 @@ def _delete(account):
 def marathon_account_delete(account_id):
     name = _delete(db.get_or_404(MarathonAccount, account_id))
     flash(f"{name} and its marathons deleted", "success")
-    return redirect(url_for("main.marathon_accounts"))
+    return redirect(url_for("main.marathon_groups"))
 
 
 @bp.route("/marathons/accounts/bulk", methods=["POST"])
 @admin_required
 def marathon_accounts_bulk():
-    """Delete the accounts ticked in the list, and stay on its tab."""
+    """Delete the groups ticked in the list, and stay on its tab."""
     ids = {int(raw) for raw in request.form.getlist("ids") if raw.isdigit()}
     rows = MarathonAccount.query.filter(MarathonAccount.id.in_(ids)).all() if ids else []
     names = [_delete(account) for account in rows] if request.form.get("action") == "delete" else []
     if len(names) == 1:
         flash(f"{names[0]} and its marathons deleted", "success")
     elif names:
-        flash(f"{len(names)} accounts and their marathons deleted", "success")
+        flash(f"{len(names)} groups and their marathons deleted", "success")
     else:
-        flash("No accounts were selected", "info")
+        flash("No groups were selected", "info")
     show = request.form.get("show", "")
-    return redirect(url_for("main.marathon_accounts", show=show if show in dict(ACCOUNT_TABS) else None))
+    return redirect(url_for("main.marathon_groups", show=show if show in dict(TABS) else None))

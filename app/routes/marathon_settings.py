@@ -136,4 +136,4 @@ def marathon_signup_save():
     marathon_settings.save(s, values)
     db.session.commit()
     flash("Sign-up settings saved", "success")
-    return redirect(url_for("main.marathon_accounts"))
+    return redirect(url_for("main.marathon_groups"))

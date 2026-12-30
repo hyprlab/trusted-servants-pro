@@ -25,8 +25,8 @@ def counts(user, site):
 def _accounts(user, site):
     waiting = MarathonAccount.to_approve().order_by(MarathonAccount.created_at.desc())
     for a in waiting:
-        title, body = f"Account to approve: {a.group_name}", f"{a.contact_name} · {a.email}"
-        url = url_for("main.marathon_account_view", account_id=a.id)
+        title, body = f"Group to approve: {a.group_name}", f"{a.contact_name} · {a.email}"
+        url = url_for("main.marathon_group", slug=a.slug)
         yield note(
             f"marathon_account:{a.id}", "Marathon website", "user-plus", title, body, url, a.created_at
         )
