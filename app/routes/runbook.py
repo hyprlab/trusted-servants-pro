@@ -57,6 +57,12 @@ def render(name, part, /, **more):
     )
 
 
+def saved_json():
+    """The answer the yellow save bar expects (content_editor.js)."""
+    said = [{"category": c, "message": m} for c, m in get_flashed_messages(with_categories=True)]
+    return jsonify({"ok": True, "flashes": said})
+
+
 def matching(rows, query, *names):
     """The rows with every word of the search in one of these fields."""
     words = query.lower().split()
@@ -154,8 +160,7 @@ def runbook_page_save(page_id=None):
     db.session.commit()
     flash("Procedure saved", "success")
     if _post_save_wants_json():
-        said = [{"category": c, "message": m} for c, m in get_flashed_messages(with_categories=True)]
-        return jsonify({"ok": True, "flashes": said})
+        return saved_json()
     return redirect(url_for("main.runbook_page", page_id=page.id))
 
 

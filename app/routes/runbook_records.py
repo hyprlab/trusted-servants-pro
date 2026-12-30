@@ -8,7 +8,8 @@ from .. import activity
 from ..models import RunbookAccount, RunbookPasswordChange, RunbookPerson, RunbookRenewal, User, db
 from ..runbook import due, forms, handover
 from .core import _get_site_setting, bp
-from .runbook import NOT_HERE, matching, render, runbook_required
+from .editor_save import _post_save_wants_json
+from .runbook import NOT_HERE, matching, render, runbook_required, saved_json
 
 # How the Accounts list can be narrowed down: key, icon, label, test.
 FILTERS = (
@@ -158,6 +159,7 @@ def runbook_handover(person_id):
         person=person,
         items=[(a, c, c is not None and handover.can_undo(c)) for a, c in handover.items(person)],
         others=others,
+        successor=handover.successor,
         user=_user_of(person),
     )
 
@@ -168,6 +170,7 @@ def runbook_left(person_id):
     """Someone has left, or hasn't after all. Until each password they know is
     changed, it needs attention."""
     person = db.session.get(RunbookPerson, person_id) or abort(404)
+    handover.choose(person, request.form)
     person.has_left = request.form.get("has_left") == "1"
     said = "marked as left" if person.has_left else "no longer marked as left"
     activity.log("runbook.handover", summary=f"{person.name} {said}", commit=False)
@@ -176,17 +179,27 @@ def runbook_left(person_id):
     return _back_to(person)
 
 
+@bp.route("/runbook/people/<int:person_id>/takeovers", methods=["POST"])
+@runbook_required
+def runbook_takeovers(person_id):
+    """Who takes over each account, to be there when its password is changed."""
+    person = db.session.get(RunbookPerson, person_id) or abort(404)
+    handover.choose(person, request.form)
+    db.session.commit()
+    flash("Who takes over is saved", "success")
+    return saved_json() if _post_save_wants_json() else _back_to(person)
+
+
 @bp.route("/runbook/people/<int:person_id>/changed/<int:account_id>", methods=["POST"])
 @runbook_required
 def runbook_handed_over(person_id, account_id):
-    """The password was changed. Someone else may take this person's place."""
+    """The password was changed: whoever was chosen takes this person's place."""
     person = db.session.get(RunbookPerson, person_id) or abort(404)
     account = db.session.get(RunbookAccount, account_id) or abort(404)
     if person not in account.people:
         abort(404)
-    new = request.form.get("to", "")
-    new = db.session.get(RunbookPerson, int(new)) if new.isdigit() else None
-    handover.change(account, person, new, due.today(_get_site_setting()))
+    handover.choose(person, request.form)
+    handover.change(account, person, due.today(_get_site_setting()))
     activity.log("runbook.handover", summary=f"Password of {account.name} changed", commit=False)
     db.session.commit()
     flash(f"{account.name}: password changed today", "success")
@@ -204,6 +217,7 @@ def runbook_handover_undo(person_id, change_id):
         flash("This can't be undone any more.", "danger")
         return _back_to(person)
     name = change.account.name
+    handover.choose(person, request.form)
     handover.undo(change)
     activity.log("runbook.handover", summary=f"Password of {name} not changed after all", commit=False)
     db.session.commit()

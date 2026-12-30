@@ -28,7 +28,7 @@
     </div></div>
   </div></section>
 </form>
-{% if page %}<div id="rb-save-bar" class="fe-save-bar fe-save-bar-content" hidden data-editor-save-bar><span class="fe-save-bar-msg">Unsaved changes</span><button type="button" class="btn fe-save-bar-btn">Save</button></div>{% endif %}
+{% if page %}<div id="rb-save-bar" class="fe-save-bar fe-save-bar-side" hidden data-editor-save-bar><span class="fe-save-bar-msg">Unsaved changes</span><button type="button" class="btn fe-save-bar-btn">Save</button></div>{% endif %}
 <script type="module" src="{{ url_for('static', filename='js/admin/runbook.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/content_editor.js', v=app_build_id) }}"></script>
 {% endblock %}

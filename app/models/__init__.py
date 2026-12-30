@@ -96,6 +96,7 @@ from .runbook import (
     RunbookPasswordChange,
     RunbookPerson,
     RunbookRenewal,
+    RunbookTakeover,
     RunbookVersion,
 )
 from .site_settings import (
@@ -179,6 +180,7 @@ __all__ = [
     "RunbookPasswordChange",
     "RunbookPerson",
     "RunbookRenewal",
+    "RunbookTakeover",
     "RunbookVersion",
     "SiteSetting",
     "Story",

@@ -2,7 +2,7 @@
 """Handing over: each password someone knows is changed, and kept on their
 list as changed so that it can be undone."""
 
-from ..models import RunbookPasswordChange
+from ..models import RunbookPasswordChange, RunbookPerson, RunbookTakeover, db
 
 
 def latest(account):
@@ -25,9 +25,32 @@ def items(person):
     return sorted(rows, key=lambda row: (row[0].name.lower(), row[0].id))
 
 
-def change(account, person, new, today):
+def successor(account, person):
+    """Who was chosen to take over, if anyone."""
+    return next((t.to for t in account.takeovers if t.person is person), None)
+
+
+def choose(person, form):
+    """Keep who takes over each account, from the fields ``to_<account id>``."""
+    for account in person.accounts:
+        to = form.get(f"to_{account.id}")
+        if to is None:
+            continue
+        new = db.session.get(RunbookPerson, int(to)) if to.isdigit() else None
+        row = next((t for t in account.takeovers if t.person is person), None)
+        if new is None or new is person:
+            if row:
+                account.takeovers.remove(row)
+        elif row:
+            row.to = new
+        else:
+            account.takeovers.append(RunbookTakeover(person=person, to=new))
+
+
+def change(account, person, today):
     """The password is a new one: this person doesn't know it, nor does anyone
-    else who left. ``new`` is who takes over, or None."""
+    else who left. Whoever was chosen takes over."""
+    new = successor(account, person)
     gone = [p for p in account.people if p is person or p.has_left]
     account.people = [p for p in account.people if p not in gone]
     added = new if new and new not in account.people else None
