@@ -25,7 +25,7 @@
     {% endif %}
   </div>
   {% if not _wt_attention_total %}
-  <p class="muted wt-attention-empty">{{ icon('check-circle') }} Nothing needs your attention right now — no flagged Recovery Contacts requests, pending access requests, or locked accounts.</p>
+  <p class="muted wt-attention-empty">{{ icon('check-circle') }} Nothing needs your attention right now.</p>
   {% else %}
   <ul class="wt-attention-list">
     {% if recovery_contacts_abuse_count %}
