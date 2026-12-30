@@ -16,7 +16,8 @@ New features:
 - a switch for each email
 - Run Book module for admins: procedures, accounts, renewals and people
 - email reminders before a renewal is due
-- handover list of the passwords someone who leaves knows
+- list of the passwords to change when someone leaves
+- who still needs a shared password after it changes
 - offline copy of the run book to print or download
 
 Changes:
