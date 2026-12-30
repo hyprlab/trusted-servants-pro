@@ -9,8 +9,6 @@
 .rb-reach a { color: inherit; }
 .rb-gone { color: var(--muted); text-decoration: line-through; }
 .fb-pick-main > .card.fb.lst > :is(.glist, .data-card-head):first-child { margin-top: 16px; }
-.rb-handover { display: flex; flex-flow: row wrap; align-items: center; gap: var(--gap-sm); }
-.rb-handover select { width: auto; max-width: 190px; padding-block: 5px; font-size: var(--fs-sm); }
 .rb-main .glist-actions { gap: var(--gap-sm); }
 /* Four long buttons wrap, so their label has a line of its own. */
 .rb-outlines > span { flex: 0 0 100%; }
@@ -20,8 +18,19 @@
   padding: var(--gap-lg); border: 1px solid var(--border); border-radius: var(--r-lg); }
 .rb-person > label:first-of-type { grid-area: 1 / 1 / 2 / -1; padding-right: 44px; }
 .rb-person > .icon-btn { grid-area: 1 / 2; justify-self: end; width: 36px; height: 36px; padding: 0; }
-.rb-up { margin: 16px 0 var(--gap-lg); }
-.rb-next { margin-top: var(--gap-3xl); }
+/* Handover: one account under another, a line between them. */
+.rb-title { margin: 0 0 var(--gap-2xs); font-size: var(--fs-lg); }
+.rb-title + p { margin: 0; }
+.rb-changes { list-style: none; margin: 0; padding: 0; }
+.rb-changes > li { display: grid; gap: var(--gap-xl); padding: var(--gap-3xl) 0; border-top: 1px solid var(--border); }
+.rb-changes > li:last-child { padding-bottom: 0; }
+.rb-changes dl { margin: 0; }
+.rb-change-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gap-lg); }
+.rb-change-head h3 { margin: 0; font-size: var(--fs-md); }
+.rb-change-head a { flex: 0 0 auto; font-size: var(--fs-sm); }
+.rb-change-form { flex-flow: row wrap; align-items: end; gap: var(--gap-lg); }
+.rb-change-form > label { flex: 0 1 260px; }
+.rb-side-actions { display: flex; flex-wrap: wrap; gap: var(--gap-sm); margin-top: var(--gap-lg); }
 .rb-old { margin: 0 0 var(--stack-gap); }
 .rb-read .rich-content > :first-child { margin-top: 0; }
 .rb-read .rich-content :is(h1, h2, h3) { line-height: 1.3; }
@@ -35,8 +44,4 @@
   .fb-side-group.rb-parts { display: flex; flex-flow: row wrap; gap: 2px; }
   .rb-parts .fb-side-title, .rb-parts .fb-side-link::before { display: none; }
   .rb-parts .fb-side-link { width: auto; padding: 6px 8px; gap: var(--gap-xs); }
-}
-@media (max-width: 700px) {
-  .glist-row:has(.rb-handover) { grid-template-columns: 36px minmax(0, 1fr); }
-  .rb-handover { grid-column: 1 / -1; justify-content: flex-start; }
 }
