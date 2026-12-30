@@ -47,12 +47,12 @@ def runbook_person(person_id=None):
     person = db.session.get(RunbookPerson, person_id) or abort(404) if person_id else None
     rows = handover.items(person) if person else []
     listed = {account for account, _change in rows}
+    rows += [(account, None) for account in by_name(RunbookAccount) if account not in listed]
     return render(
         "person",
         "people",
         person=person,
         items=[(a, c, c is not None and handover.can_undo(c)) for a, c in rows],
-        more=[a for a in by_name(RunbookAccount) if a not in listed],
         others=[p for p in by_name(RunbookPerson) if p is not person and not p.has_left],
         successor=handover.successor,
         user=_user_of(person) if person else None,
@@ -143,12 +143,10 @@ def runbook_handed_over(person_id, account_id):
     """The password was changed: whoever was chosen takes this person's place."""
     person = db.session.get(RunbookPerson, person_id) or abort(404)
     account = db.session.get(RunbookAccount, account_id) or abort(404)
-    if person not in account.people:
-        abort(404)
     if not _read(person):
         return _back_to(person)
     if person not in account.people:
-        account.people.append(person)  # their box was cleared as well
+        abort(404)
     handover.change(account, person, due.today(_get_site_setting()))
     activity.log("runbook.handover", summary=f"Password of {account.name} changed", commit=False)
     db.session.commit()

@@ -28,12 +28,18 @@
 .form .rb-change-head .check { padding: 0; border: 0; background: none; font-size: var(--fs-md); font-weight: 600; }
 .rb-change-head > a { font-size: var(--fs-sm); }
 /* About the password as a whole: beside the name, away from the choice. */
-.rb-changed { display: flex; align-items: center; gap: var(--gap-lg); margin-left: auto; color: var(--muted); font-size: var(--fs-sm); }
+:is(.rb-changed, .rb-mark) { display: flex; align-items: center; gap: var(--gap-lg); margin-left: auto; }
+.rb-changed { color: var(--muted); font-size: var(--fs-sm); }
 .rb-changed > span { display: inline-flex; align-items: center; gap: var(--gap-xs); }
-.rb-next { max-width: 260px; }
-/* Changed already: gray, apart from the way back. */
-.form .rb-changes .is-changed :is(.check, dd, a) { color: var(--muted); font-weight: 400; }
-.rb-changes .is-changed :is(.check, dl, .rb-change-head > a) { opacity: .65; }
+.rb-next { max-width: 320px; }
+/* What shows follows the box: all of it when ticked, the name alone when
+   not, and in gray, with the way back, once the password was changed. */
+.rb-changes > li:has(.check input:checked) .rb-changed,
+.rb-changes > li:not(:has(.check input:checked)) :is(.rb-mark, .rb-next),
+.rb-changes > li:not(.is-changed, :has(.check input:checked)) :is(a, dl) { display: none; }
+.rb-changes > li:not(.is-changed, :has(.check input:checked)) { padding: var(--gap-lg) 0; }
+.form .is-changed:not(:has(.check input:checked)) :is(.check, dd, a) { color: var(--muted); font-weight: 400; }
+.is-changed:not(:has(.check input:checked)) :is(.check, dl, .rb-change-head > a) { opacity: .65; }
 .rb-undo { padding: 0; border: 0; background: none; color: var(--access); font: inherit; font-weight: 500; cursor: pointer; }
 .rb-undo:hover { text-decoration: underline; }
 .rb-side-actions { display: flex; flex-wrap: wrap; gap: var(--gap-sm); margin-top: var(--gap-lg); }
@@ -47,7 +53,7 @@
 .rb-versions a { display: grid; min-width: 0; font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .rb-versions .is-current a { color: var(--text); font-weight: 600; }
 @media (max-width: 760px) {
-  .rb-changed { margin-left: 0; flex: 1 0 100%; }
+  :is(.rb-changed, .rb-mark) { margin-left: 0; flex: 1 0 100%; }
   .fb-side-group.rb-parts { display: flex; flex-flow: row wrap; gap: 2px; }
   .rb-parts .fb-side-title, .rb-parts .fb-side-link::before { display: none; }
   .rb-parts .fb-side-link { width: auto; padding: 6px 8px; gap: var(--gap-xs); }
