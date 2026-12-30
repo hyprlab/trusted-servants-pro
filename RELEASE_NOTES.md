@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- Run Book: choose a TS Pro user when adding a person
+
 ## 6.11.1 — 2026-12-30 (latest)
 
 Fixes:

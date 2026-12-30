@@ -39,6 +39,21 @@ document.addEventListener("click", e => {
   document.querySelector(pick ? `[data-unpick="${id}"]` : ".rb-pick [data-row-menu-btn]").focus();
 });
 
+/** Add a person: fill in what TS Pro knows about the user who was chosen. A
+    field they have nothing for keeps what was typed there. */
+function fillIn({ form }, known) {
+  for (const [name, value] of Object.entries(known)) {
+    const field = form.elements[name];
+    if (!value && field.value !== field.dataset.filled) continue;
+    field.value = field.dataset.filled = value;
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+}
+document.addEventListener("click", e => {
+  const user = e.target.closest("[data-fill]");
+  if (user) fillIn(user, JSON.parse(user.dataset.fill));
+});
+
 // ———— Passwords ————
 
 async function looksSecret(form) {

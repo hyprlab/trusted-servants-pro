@@ -49,7 +49,7 @@
 .rb-holder .btn + .btn { margin-left: calc(var(--gap-sm) - var(--gap-lg)); }
 .rb-holder strong { font-size: var(--fs-md); font-weight: 600; }
 /* The people of an account: who isn't on it is in the menu instead. */
-.rb-changes > .rb-holder:not(:has(input:checked)), .rb-pick [data-pick][hidden], .rb-pick:not(:has([data-pick]:not([hidden]))),
+.rb-changes > .rb-holder:not(:has(input:checked)), .rb-pick [data-pick][hidden], .rb-pick:not(:has(.row-menu-item:not([hidden]))),
 .rb-changes:has(> .rb-holder):not(:has(input:checked)) { display: none; }
 .rb-add { display: flex; flex-wrap: wrap; gap: var(--gap-sm); }
 .rb-pick .row-menu-panel { max-height: min(360px, 60vh); overflow-y: auto; }

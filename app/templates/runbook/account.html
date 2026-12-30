@@ -2,7 +2,7 @@
     and how to reach whoever runs it. Laid out like a person (person.html). -#}
 {% extends "base.html" %}
 {% from "_row_menu.html" import row_menu %}
-{% from "runbook/_parts.html" import hidden, when, renewal_fields %}
+{% from "runbook/_parts.html" import hidden, when, renewal_fields, choice %}
 {% block heading %}{{ 'Edit ' ~ account.name if account else 'Add an account' }}{% endblock %}
 {% block top_actions %}<a class="btn" href="{{ url_for('main.runbook_accounts') }}">← Accounts</a>
   {% if not account %}<button form="rb-account-form" class="btn btn-primary">{{ icon('plus') }} Add the account</button>
@@ -24,7 +24,7 @@
           {% if p.phone %}<dt>Phone</dt><dd><a href="tel:{{ p.phone|replace(' ', '') }}">{{ p.phone }}</a></dd>{% endif %}
           {% if p.email %}<dt>Email</dt><dd><a href="mailto:{{ p.email }}">{{ p.email }}</a></dd>{% endif %}</dl>{% endif %}</li>{% endfor %}</ul>{% endif %}
       <div class="rb-people" data-rows="rb-person"></div>
-      <div class="rb-add">{% if people %}{% call row_menu('Choose someone', cls='row-menu--start rb-pick') %}{% for field, p in people %}<button type="button" class="row-menu-item" role="menuitem" data-pick="rb-{{ field }}-{{ p.id }}"{% if p in holders %} hidden{% endif %}><span>{{ p.name }}{% if p.email and p.email != p.name %}<span class="muted small">{{ p.email }}</span>{% endif %}</span></button>{% endfor %}{% endcall %}{% endif %}
+      <div class="rb-add">{% if people %}{% call row_menu('Choose someone', cls='row-menu--start rb-pick') %}{% for field, p in people %}<button type="button" class="row-menu-item" role="menuitem" data-pick="rb-{{ field }}-{{ p.id }}"{% if p in holders %} hidden{% endif %}>{{ choice(p) }}</button>{% endfor %}{% endcall %}{% endif %}
         <button type="button" class="btn btn-sm" data-row-add="rb-person">{{ icon('user-plus') }} Someone new</button></div>
       <template id="rb-person"><div class="rb-person" role="group" aria-label="Someone new">
         <label>Name<input name="new_name" maxlength="160" autocomplete="off"></label>

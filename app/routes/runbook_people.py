@@ -52,6 +52,7 @@ def runbook_person(person_id=None):
         items=[(a, c, c is not None and handover.can_undo(c)) for a, c in rows],
         news=[a for a in person.accounts if person in handover.waiting(a)] if person else [],
         user=_user_of(person) if person else None,
+        users=[] if person else sorted(forms.other_users(), key=lambda u: u.name.lower()),
     )
 
 

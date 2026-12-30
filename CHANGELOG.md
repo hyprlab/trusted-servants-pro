@@ -6,6 +6,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- Run Book: "Choose a TS Pro user" on the Add a person page, a menu of the users who aren't in the run book yet (`forms.other_users`). It fills in the name, email address and phone number (`data-fill` in `runbook.js`).
+
 ## [6.11.1] — 2026-12-30
 
 ### Fixed
