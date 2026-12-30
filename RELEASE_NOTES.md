@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+Changes:
+
+- the screen fades and slides in after every sign-in, also without a login transition
+
 ## 6.12.1 — 2026-12-30 (latest)
 
 Changes:

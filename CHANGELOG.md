@@ -6,6 +6,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Changed
+
+- The sidebar, heading and cards come in one by one after every sign-in, also with the login transition off (`login_transitions/sign_in.js`). Devices that ask for less motion still skip it.
+
 ## [6.12.1] — 2026-12-30
 
 ### Changed
