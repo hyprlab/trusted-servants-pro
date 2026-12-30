@@ -39,7 +39,7 @@
 {% macro renewal_fields(r=none) %}<input type="hidden" name="renewal_id" value="{{ r.id if r }}">
   <label>Name<input name="renewal_name" required maxlength="160" value="{{ r.name if r }}" placeholder="Service name" autocomplete="off"></label>{{ caller() if caller }}
   <label>Due on<input type="date" name="renewal_due_on" required value="{{ r.due_on if r }}"></label>
-  <label>Cost<input name="renewal_cost" maxlength="80" value="{{ r.cost if r }}" placeholder="$18 a year"></label>
+  <label>Cost<input name="renewal_cost" maxlength="80" value="{{ r.cost if r }}"></label>
   <label>Repeats<select name="renewal_every_months">{{ options(EVERY, r.every_months if r else 12) }}</select></label>
   <label>Remind<select name="renewal_remind_days">{{ options(AHEAD, r.remind_days if r else 30) }}</select></label>
   <label class="rb-wide">Notes<textarea name="renewal_notes" rows="2" placeholder="How it is paid, and by whom">{{ r.notes if r }}</textarea></label>{% endmacro %}

@@ -12,7 +12,7 @@
   <input type="hidden" name="row" value="{{ 'accounts:' ~ account.id if account }}"><input type="hidden" name="not_secret">{% if account %}<button hidden></button>{% endif %}
   <section class="card st-studio post-studio" data-no-collapse><div class="st-body st-body--split">
     <div class="post-studio-main">
-      <label class="post-title-field">Name<input name="name" required maxlength="160" class="post-title-input" value="{{ account.name if account }}" placeholder="Domain registrar"{% if not account %} autofocus{% endif %}></label>
+      <label class="post-title-field">Name<input name="name" required maxlength="160" class="post-title-input" value="{{ account.name if account }}"{% if not account %} autofocus{% endif %}></label>
       <h2 class="rb-title">Who can sign in</h2>
       {# Everyone is in the list and in the menu below it: a ticked box, out of sight, is what puts someone in one or the other. #}
       {% if people %}<ul class="rb-changes">{% for p in people %}{% set field = p.field or 'person' %}<li class="rb-holder">
@@ -40,16 +40,16 @@
     </div>
     <div class="st-controls"><div class="st-panel">
       <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('key') }}Account</h3>
-        <label>What it is for<input name="purpose" maxlength="300" value="{{ account.purpose if account }}" placeholder="Our website's address and its email"></label>
+        <label>What it is for<input name="purpose" maxlength="300" value="{{ account.purpose if account }}"></label>
         <label>Sign-in page<input name="url" maxlength="500" inputmode="url" value="{{ account.url if account }}" placeholder="https://"></label>
         <label>Username or email address<input name="login" maxlength="200" value="{{ account.login if account }}" autocomplete="off"></label>
         <label>Where to get help<input name="support" maxlength="300" value="{{ account.support if account }}" placeholder="Support phone, email or page"></label>
         {% if account and account.url %}<div class="rb-side-actions"><a class="btn btn-sm" href="{{ account.url|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }} Open the sign-in page</a></div>{% endif %}</div>
       <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('lock') }}Password</h3>
         <p class="muted small">DO NOT store passwords here. Keep passwords securely in a password manager or offline.</p>
-        <label>Where it is kept<input name="kept_in" maxlength="300" value="{{ account.kept_in if account }}" placeholder="Bitwarden, in the Web folder"></label>
+        <label>Where it is kept<input name="kept_in" maxlength="300" value="{{ account.kept_in if account }}"></label>
         <label>Last changed<input type="date" name="changed_on" value="{{ account.changed_on if account and account.changed_on }}"></label>
-        <label>Where its two-factor codes go<input name="second_factor" maxlength="300" value="{{ account.second_factor if account }}" placeholder="The authenticator on the office phone"></label>
+        <label>Where its two-factor codes go<input name="second_factor" maxlength="300" value="{{ account.second_factor if account }}"></label>
         {% if account %}<div class="rb-side-actions">{% if change %}<div class="rb-changed"><span>{{ icon('check') }} Password changed today</span><button class="rb-undo" formaction="{{ url_for('main.runbook_account_undo', account_id=account.id, change_id=change.id) }}" aria-label="Undo: the password wasn't changed">Undo</button></div>
           {% else %}<button class="btn btn-sm" formaction="{{ url_for('main.runbook_account_changed', account_id=account.id) }}">{{ icon('check') }} Mark password changed</button>{% endif %}</div>{% endif %}</div>
     </div></div>
