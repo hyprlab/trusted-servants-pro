@@ -32,7 +32,7 @@
 .rb-changes dl { margin: 0; }
 .rb-change-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm) var(--gap-lg); }
 .form .rb-change-head .check { padding: 0; border: 0; background: none; font-size: var(--fs-md); font-weight: 600; }
-.rb-change-head > a { font-size: var(--fs-sm); }
+.rb-change-head > a:not(.btn) { font-size: var(--fs-sm); }
 /* About the password as a whole: beside the name, away from the choice. */
 :is(.rb-changed, .rb-mark) { display: flex; align-items: center; gap: var(--gap-lg); margin-left: auto; font-size: var(--fs-sm); }
 .rb-changed { color: var(--muted); }
@@ -45,10 +45,10 @@
 .rb-changes > li:not(.is-changed, :has(input:checked)) { padding: var(--gap-lg) 0; }
 .form .is-changed:not(:has(input:checked)) :is(.check, dd, a) { color: var(--muted); font-weight: 400; }
 .is-changed:not(:has(input:checked)) :is(.check, dl, .rb-change-head > a) { opacity: .65; }
-/* The people of an account: who isn't on it is in the menu instead. */
+/* Edit and Remove belong together, away from the password. */
+.rb-holder .btn + .btn { margin-left: calc(var(--gap-sm) - var(--gap-lg)); }
 .rb-holder strong { font-size: var(--fs-md); font-weight: 600; }
-.rb-change-head > .btn { margin-left: auto; }
-.rb-mark + .btn { margin-left: 0; }
+/* The people of an account: who isn't on it is in the menu instead. */
 .rb-changes > .rb-holder:not(:has(input:checked)), .rb-pick [data-pick][hidden], .rb-pick:not(:has([data-pick]:not([hidden]))),
 .rb-changes:has(> .rb-holder):not(:has(input:checked)) { display: none; }
 .rb-add { display: flex; flex-wrap: wrap; gap: var(--gap-sm); }
@@ -69,8 +69,7 @@
 .rb-versions a { display: grid; min-width: 0; font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .rb-versions .is-current a { color: var(--text); font-weight: 600; }
 @media (max-width: 760px) {
-  :is(.rb-changed, .rb-mark) { order: 1; margin-left: 0; flex: 1 0 100%; }
-  .rb-mark + .btn { margin-left: auto; }
+  :is(.rb-changed, .rb-mark) { margin-left: 0; flex: 1 0 100%; }
   .fb-side-group.rb-parts { display: flex; flex-flow: row wrap; gap: 2px; }
   .rb-parts .fb-side-title, .rb-parts .fb-side-link::before { display: none; }
   .rb-parts .fb-side-link { width: auto; padding: 6px 8px; gap: var(--gap-xs); }
