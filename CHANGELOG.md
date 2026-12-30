@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.11.0] — 2026-12-30
+
 ### Added
 
 - Run Book: "Choose someone" on an account's page, a menu of the TS Pro users and of the people in the run book who aren't on the account. A user who is chosen becomes a `RunbookPerson` with the same name, email address and phone number when the account is saved (`forms.other_users`, `forms._new_people`).
