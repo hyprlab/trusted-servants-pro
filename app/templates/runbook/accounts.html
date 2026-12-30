@@ -32,7 +32,7 @@
     <label>What it is for<input name="purpose" maxlength="300" placeholder="Our website's address and its email"></label>
     <label>Sign-in page<input name="url" maxlength="500" inputmode="url" placeholder="https://"></label>
     <label>Username or email address<input name="login" maxlength="200" autocomplete="off"></label>{% endcall %}
-  {% call box('lock', 'Password', 'Not the password itself. Keep that in a password manager.') %}<label>Where it is kept<input name="kept_in" maxlength="300" placeholder="Bitwarden, in the Web folder"></label>
+  {% call box('lock', 'Password', 'DO NOT store passwords here. Keep passwords securely in a password manager or offline.') %}<label>Where it is kept<input name="kept_in" maxlength="300" placeholder="Bitwarden, in the Web folder"></label>
     <label>Link to it<input name="kept_url" maxlength="500" inputmode="url" placeholder="https://"></label>
     <label>Last changed<input type="date" name="changed_on"></label>
     <label>Where its two-factor codes go<input name="second_factor" maxlength="300" placeholder="The authenticator on the office phone"></label>{% endcall %}
