@@ -9,7 +9,7 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 ### Added
 
 - A search in the header, before the menu. Its button opens a field toward the left, and `/pub/marathon-search` gives the marathons and groups under it as a visitor types. These requests aren't counted as visits or kept in the page cache. In the page builder it is the "Search button" element; a header already made in the builder doesn't have it until it is added.
-- Search in Settings, from TS Pro (its next release). Its related words leave out the parts this edition doesn't have, and it lists the screens of the Marathon website.
+- Search in Settings, from TS Pro 6.9.0. Its related words leave out the parts this edition doesn't have, and it lists the screens of the Marathon website.
 
 ### Changed
 
@@ -18,7 +18,7 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 - The marathon editor in TS Pro admin is one page (`marathon_admin/marathon.html`), a studio like a group's page: the schedule at the left, and Details, About, Where, When, Artwork and Publish at the right, which stay in view beside a long schedule. Save stores the schedule and every changed form (`static/marathons/js/studio.js`), and opens the tab with the first problem. Links to the old tabs redirect. A meeting's kind is under its ⋯ button there. The editor in a group's account keeps its tabs, and both share their fields (`marathons/account/_editor_fields.html`).
 - Add a group works without an email address, for a group that only admins post for.
 - The marathons of one fellowship type open from its number under Fellowship types.
-- Drawers are side panes, from TS Pro (its next release): a column at the right that the page makes room for, with no backdrop. Reset password slides in over Edit sign-in in the same pane, with a Back button. The pickers and galleries on the website's screens are wider panes, and pop-ups in the page builder.
+- Drawers are side panes, from TS Pro 6.9.0: a column at the right that the page makes room for, with no backdrop. Reset password slides in over Edit sign-in in the same pane, with a Back button. The pickers and galleries on the website's screens are wider panes, and pop-ups in the page builder.
 - Import a schedule and Copy to new dates are the same kind of pane (`static/marathons/js/pane.js`), on a group's pages and in TS Pro admin. The editor's rail makes way for it. Up to 1080px wide it covers the page.
 - The question before a group deletes a marathon is a small pop-up (`.ac-ask`).
 

@@ -12,6 +12,7 @@ New features:
 
 Changes:
 
+- update to TS Pro 6.9.0
 - Accounts is now part of Groups: each group has one page, with its marathons at the left and its details, sign-in and status in tabs at the right
 - a marathon is edited on one page, with its meetings at the left and the rest in tabs at the right, saved all at once
 - a group can be added without an email address
