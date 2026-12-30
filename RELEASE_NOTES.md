@@ -27,6 +27,7 @@ Fixes:
 
 - reset link that skipped two-factor sign-in
 - no reset emails with the email relay
+- Recovery contacts form that did not open for editing
 
 ## 6.12.1 — 2026-12-30 (latest)
 

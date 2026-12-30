@@ -30,6 +30,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 ### Fixed
 
 - Password links are sent by installs that use the email relay.
+- The page that edits the Recovery contacts form failed to open since the email alerts were added.
 
 ## [6.12.1] — 2026-12-30
 
