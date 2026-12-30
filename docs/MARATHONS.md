@@ -68,7 +68,7 @@ It is what the [marathon edition](RELEASING.md#editions) of TS Pro is for. That 
 
 ## Groups and their accounts
 
-- **Groups** in the sidebar lists the groups that post marathons, by those waiting for your answer, approved, on hold and declined. Choose one to open its page. It has everything about the group: what visitors see, how it signs in, putting it on hold or deleting it, and at the bottom all its marathons. A group with an email address has an account on the website. For one without, only admins post.
+- **Groups** in the sidebar lists the groups that post marathons, by those waiting for your answer, approved, on hold and declined. Choose one to open its page. At the left are all its marathons, and at the right, in five parts, everything else: **Group** has its name, fellowship type, website, time zone and contact, **Page** its logo, text and address, **Place** how and where it meets, **Sign-in** its email address and password, and **Status** puts it on hold or deletes it. For a group that waits, **Status** comes first and has **Approve** and **Decline**. A group with an email address has an account on the website. For one without, only admins post.
 - A fellowship signs up on the **Post a marathon** page (`/post-a-marathon`). The form is the **Sign-up form** element of the page builder, so you can move it to another page: every sign-up link follows it.
 - Sending the form emails a six-digit code to the address on it. There is no account until the fellowship types that code. It works for 15 minutes and for five tries, in the browser that sent the form, and a new one can be sent. A form that nobody confirms is deleted after a day.
 - Choose who can sign up under **Groups → Sign-up settings**:
@@ -110,7 +110,7 @@ It is what the [marathon edition](RELEASING.md#editions) of TS Pro is for. That 
 
 ## Adding and editing marathons yourself
 
-- **Marathons** lists every marathon. A group's own are at the bottom of its page under **Groups**, and the number next to a type under **Fellowship types** opens those of all its groups.
+- **Marathons** lists every marathon. A group's own are on its page under **Groups**, and the number next to a type under **Fellowship types** opens those of all its groups.
 - The **Overview** has the visitor numbers, the marathons coming up, the sign-up link for groups, the pages, the redirects, the backups and what's new in TS Pro. **Customize** picks which of them you see, and you can drag them into another order. Both are yours alone.
 - **File Browser**, second in the sidebar, lists the artwork of every marathon and the logo of every group with the files uploaded there. A picture is named after its marathon or group, and the list says where it is shown. Deleting one that is in use warns first, then takes it off the marathon or group. Restore it within 30 days under **Watchtower → Deletes** and it goes back, unless there is a new picture by then. A picture leaves the list when its marathon or group gets another one, unless a page shows it too. The pictures under **Design & branding** aren't listed.
 - The search in the sidebar, or Ctrl+K, finds marathons, groups, pages, files, users, settings and screens.

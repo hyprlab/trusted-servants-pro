@@ -152,7 +152,7 @@ def _back_to_list():
     if show == "unclaimed":
         return redirect(url_for("main.marathon_claims", show=show))
     if request.form.get("group"):
-        return redirect(url_for("main.marathon_group", slug=request.form["group"], _anchor="marathons"))
+        return redirect(url_for("main.marathon_group", slug=request.form["group"]))
     if request.form.get("fellowship"):
         return redirect(url_for("main.marathon_fellowship", slug=request.form["fellowship"], show=show))
     return redirect(url_for("main.marathon_list", show=show))

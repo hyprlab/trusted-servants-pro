@@ -11,9 +11,11 @@
 .mxa-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--gap-md) var(--gap-lg); margin: 0 0 var(--stack-gap); }
 .mxa-facts dt { color: var(--muted); font-size: var(--fs-sm); }
 .mxa-facts dd { margin: 0; overflow-wrap: anywhere; }
+.st-controls .mxa-facts { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; }
+.st-controls .mxa-facts > div { display: flex; justify-content: space-between; gap: var(--gap-lg); padding: 9px 0; border-bottom: 1px solid var(--border); }
+.st-controls .mxa-facts dd { text-align: right; font-size: var(--fs-sm); font-weight: 600; }
 .mxa-lines { white-space: pre-line; }
 .mxa-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-md); }
-:is(p, form) + .mxa-actions { margin-top: var(--stack-gap); }
 .mxa-password { display: grid; gap: var(--gap-lg); margin: 0; padding: 0; border: 0; }
 .mxa-password[hidden] { display: none; }
 .mxa-signup > .ds-seg-btns { align-self: start; width: fit-content; }
@@ -60,6 +62,22 @@ html body .mx-account.mxa-editor {
 body.has-fe-save-bar .mxa-editor .ac-save:has([data-dirty]) { display: none; }
 #fe-save-bar.mxa-bar .fe-save-bar-msg { white-space: normal; }
 #fe-save-bar.mxa-bar .fe-save-bar-btn.btn { flex-basis: auto; }
+/* A group's page (marathon_admin/group.html): its marathons, and the rest in
+   the settings column of a studio. No card head, so the column takes the corner. */
+.mxa-group :is(p, .ds-group-title) { margin: 0; }
+.mxa-group :is(.ac-lead, textarea[name="note"]) { font-size: var(--fs-sm); }
+.mxa-group textarea { font-family: inherit; }
+.mxa-group form.st-group-body { gap: var(--gap-lg); }
+.mxa-group .st-preview { container-type: inline-size; }
+.mxa-group .st-preview .st-na { margin-block: 0 14px; }
+.mxa-group .st-controls { border-top-right-radius: var(--radius); }
+.mxa-group .st-controls .mxa-problem { margin: 12px 18px 0; }
+.mxa-group .st-controls .ac-grid { gap: var(--gap-lg); }
+/* About as tall as its longest part, so the card keeps its size. */
+@container (min-width: 901px) { .mxa-group > .st-body { min-height: 610px; } }
+@container (min-width: 480px) { .mxa-group .fe-tbl-scroll .tbl { min-width: 0; } }
+@container (max-width: 760px) { .mxa-group .tbl :is(th, td):nth-child(3) { display: none; } }
+@container (max-width: 900px) { .mxa-group .st-controls { border-top-right-radius: 0; } }
 .mxa-problem { padding: 10px 14px; border-radius: var(--r-md); background: color-mix(in srgb, var(--danger) 12%, var(--panel)); }
 .mx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 

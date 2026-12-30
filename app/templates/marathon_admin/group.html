@@ -1,17 +1,23 @@
 {#- A group: what visitors see of it (the form of its own profile), how it signs
-    in, and its marathons. The answer to one that waits comes first. -#}
+    in, and its marathons. A studio like the website's others: the marathons at
+    the left, and all the rest at the right in the parts of a segmented control.
+    For one that waits, the part with the answer comes first. -#}
 {% extends "base.html" %}
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_row_menu.html" import row_menu %}
 {% from "marathon_admin/_parts.html" import type_chip, marathon_table, edit_data, reset_data, account_post, DELETE_ASK with context %}
+{% from "marathons/account/_fields.html" import meets_field, token with context %}
+{% from "marathons/account/_profile_fields.html" import basics, story, reach, logo with context %}
+{% set parts = [('group', 'Group'), ('page', 'Page'), ('place', 'Place'), ('sign-in', 'Sign-in')] %}
 {% set approved, locked = account.status == 'approved', is_locked(account) %}
 {% block heading %}{{ account.group_name }}{% endblock %}
-{% block top_actions %}{% if account.status == 'approved' %}<a class="btn btn-primary" href="{{ url_for('main.marathon_desk_new_marathon', group=account.id) }}">{{ icon('plus') }} New marathon</a><a class="btn" href="{{ url_for('marathons.fellowship_page', slug=account.slug) }}" target="_blank" rel="noopener">{{ icon('external-link') }} See its page</a>{% endif %}<a class="btn" href="{{ url_for('main.marathon_groups', show=account.status) }}">All groups</a>{% endblock %}
+{% block top_actions %}{% if account.status == 'approved' %}<a class="btn" href="{{ url_for('marathons.fellowship_page', slug=account.slug) }}" target="_blank" rel="noopener">{{ icon('external-link') }} See its page</a>{% endif %}<a class="btn" href="{{ url_for('main.marathon_groups', show=account.status) }}">All groups</a>{% endblock %}
 {% macro facts(items) %}<dl class="mxa-facts">{% for label, value in items if value %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>{% endmacro %}
+{% macro title(sign, label) %}<h3 class="ds-group-title">{{ icon(sign) }}{{ label }}</h3>{% endmacro %}
 {% macro answer(status, label, cls='') %}<button class="btn {{ cls }}" name="status" value="{{ status }}">{{ label }}</button>{% endmacro %}
-{% macro answers() %}<form method="post" class="form" action="{{ url_for('main.marathon_account_status', account_id=account.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <label class="st-field mxa-note"><span>Note to the group</span><textarea name="note" rows="2" maxlength="1200" placeholder="Shown to them if you decline the group or put it on hold">{{ account.status_note or '' }}</textarea></label>
-        <div class="mxa-actions">{{ caller() }}</div></form>{% endmacro %}
+{% macro answers() %}<form method="post" class="form st-group-body" action="{{ url_for('main.marathon_account_status', account_id=account.id) }}">{{ token() }}
+          <label class="st-field"><span>Note to the group</span><textarea name="note" rows="3" maxlength="1200" placeholder="Shown to them if you decline the group or put it on hold">{{ account.status_note or '' }}</textarea></label>
+          <div class="mxa-actions">{{ caller() }}</div></form>{% endmacro %}
 {% block content %}
 {% include "marathon_admin/_form_head.html" %}
 <div class="fe-admin-layout">
@@ -19,24 +25,52 @@
   <div class="fe-admin-main" data-fe-skip-save-bar>
     {% if password_link %}{% set _link = url_for('marathons.reset_password', token=password_link, _external=True) %}
     <section class="card" data-no-collapse><div class="card-head"><h2>Link to choose a password</h2></div><p>Send this to {{ account.contact_name or 'the group' }}. It works once, for seven days, and isn't shown again.</p><div class="mxa-link"><code>{{ _link }}</code><button type="button" class="btn btn-sm" data-copy-text="{{ _link }}">{{ icon('copy') }} Copy</button></div></section>{% endif %}
-    {% if not approved %}<section class="card" data-no-collapse><div class="card-head"><h2>{{ {'pending': 'Waiting for your answer', 'suspended': 'On hold', 'declined': 'Declined'}[account.status] }}</h2></div>
-      {{ facts([('Asked' if account.status == 'pending' else 'Added', account.created_at.strftime('%B %-d, %Y')), ('Email', account.reach)]) }}
-      {% if account.signup_note %}<p><b>Their message</b></p><p class="mxa-lines">{{ account.signup_note }}</p>{% endif %}
-      {% set asked = account.claims|selectattr('status', 'equalto', 'pending')|list %}{% if asked %}<p>Claims {% for claim in asked %}<b>{{ claim.marathon.title }}</b>{{ ', ' if not loop.last }}{% endfor %}. <a href="{{ url_for('main.marathon_claims') }}">Answer under Claims</a>, which also answers this group.</p>{% endif %}
-      {% call answers() %}{{ answer('approved', 'Approve', 'btn-primary') }}{% if account.status == 'pending' %}{{ answer('declined', 'Decline') }}{% if account.reach and not account.password_hash %}<span class="muted small">Approving {{ 'emails' if mail_ready else 'makes' }} a link to choose a password.</span>{% endif %}{% endif %}{% endcall %}</section>{% endif %}
-    <div class="mx-account mxa-editor">{% with by_admin = true %}{% include "marathons/account/_profile_form.html" %}{% endwith %}</div>
-    <section class="card" id="sign-in" data-no-collapse><div class="card-head"><h2>Sign-in</h2>{% if locked %}<span class="badge badge-warning">Locked</span>{% endif %}</div>
-      {% if not account.reach %}<p>This group has no email address, so only admins post for it. Add one with Edit sign-in, and it can sign in and take over.</p>
-      {% else %}{{ facts([('Email', account.reach), ('Password', 'Set' if account.password_hash else 'Not chosen yet'), ('Forgot password', 'The group can reset it itself' if account.password_reset_allowed else 'Only an admin can reset it'), ('Two-factor', 'On' if account.mfa_active() else 'Required. The group sets it up at its next sign-in' if account.mfa_required or mx.require_2fa else 'Off'), ('Last signed in', account.last_login_at.strftime('%B %-d, %Y') if account.last_login_at else 'Never'), ('Locked', 'Too many wrong passwords or codes. Unlocks by itself within 15 minutes' if locked else '')]) }}{% endif %}
-      <div class="mxa-actions"><button type="button" class="btn" {{ edit_data(account) }}>{{ icon('shield') }} Edit sign-in</button>{% if account.reach %}<button type="button" class="btn js-pwreset-open" {{ reset_data(account) }}>{{ icon('key') }} {{ 'Reset password' if account.password_hash else 'Set a password' }}</button>
-        {% if account.status in ('approved', 'suspended') %}{{ account_post(account, 'main.marathon_account_password', 'mail', 'Email a link to choose one' if mail_ready else 'Make a link to choose one', cls='btn') }}{% endif %}
-        {% if locked %}{{ account_post(account, 'main.marathon_account_unlock', 'unlock', 'Unlock', cls='btn') }}{% endif %}{% endif %}{% if approved %}{{ account_post(account, 'main.marathon_account_open', 'user', 'Work in its account', cls='btn') }}{% endif %}</div></section>
-    <section class="card" data-no-collapse><div class="card-head"><h2>{{ 'Put on hold or delete' if approved else 'Delete' }}</h2></div>
-      {% if approved %}{% call answers() %}{{ answer('suspended', 'Put on hold') }}<span class="muted small">Hides its marathons and stops it from posting until you approve it again.</span>{% endcall %}{% endif %}
-      <div class="mxa-actions">{{ account_post(account, 'main.marathon_account_delete', 'trash', 'Delete the group', cls='btn btn-danger', ask=DELETE_ASK) }}<span class="muted small">Its marathons, schedules and artwork are deleted too.</span></div></section>
-    <section class="card" id="marathons" data-no-collapse><div class="card-head"><h2>Marathons</h2><span class="muted small">{{ cards|length }}</span></div>{% if cards %}{{ marathon_table(cards, group=false, within=('group', account.slug)) }}{% else %}<p class="muted">None yet.{% if approved %} <a href="{{ url_for('main.marathon_desk_new_marathon', group=account.id) }}">Add one</a>.{% endif %}</p>{% endif %}</section>
+<section class="card st-studio mxa-group" data-studio="{{ 'group' if approved else 'group-' ~ account.id }}" data-no-collapse><div class="st-body st-body--split">
+    <div class="st-preview"><div class="card-head"><h2>Marathons{% if cards %} <span class="muted">{{ cards|length }}</span>{% endif %}</h2>{% if approved %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.marathon_desk_new_marathon', group=account.id) }}">{{ icon('plus') }} New marathon</a>{% endif %}</div>
+      {% if not approved %}<p class="st-na">{{ icon('alert-triangle') }}<span>{{ {'pending': 'This group is waiting for your answer.', 'suspended': 'This group is on hold, so visitors don\'t see its marathons.', 'declined': 'This group was declined.'}[account.status] }} <a href="#status">Open Status</a></span></p>{% endif %}
+      {% if cards %}{{ marathon_table(cards, group=false, within=('group', account.slug)) }}{% else %}<p class="muted">None yet.</p>{% endif %}</div>
+    <div class="st-controls">
+      <div class="st-seg-scroll" data-seg-scroll><nav class="st-seg" role="tablist" aria-label="The group">{% for key, label in (parts + [('status', 'Status')] if approved else [('status', 'Status')] + parts) %}
+        <button type="button" role="tab" data-studio-tab="{{ key }}">{{ label }}</button>{% endfor %}</nav></div>
+
+      <div class="mx-account mxa-editor"><form method="post" enctype="multipart/form-data" data-guard novalidate>{{ token() }}
+        {% if problems %}<p class="{{ look.note }} ac-bad" role="alert">Nothing was saved yet. See the notes below.</p>{% endif %}
+        <div class="st-panel" data-studio-panel="group"><div class="ds-group st-group-body">{{ basics() }}</div>
+          <div class="ds-group st-group-body">{{ title('mail', 'Who to reach') }}<p class="ac-lead">Only admins and the group see this.</p><div class="ac-grid">{{ reach() }}</div></div></div>
+        <div class="st-panel" data-studio-panel="page" hidden><div class="ds-group st-group-body{% if problems.logo %} has-problem{% endif %}" data-logo>{{ title('image', 'Logo') }}{{ logo() }}</div>
+          <div class="ds-group st-group-body">{{ story() }}</div></div>
+        <div class="st-panel" data-studio-panel="place" hidden><div class="ds-group st-group-body">{{ meets_field('How does it meet?') }}</div></div>
+        <div class="ac-save"><span data-dirty></span><button class="{{ look.big }}">Save</button></div></form></div>
+
+      <div class="st-panel" data-studio-panel="sign-in" hidden><div class="ds-group st-group-body">
+        {% if not account.reach %}<p class="muted small">This group has no email address, so only admins post for it. Add one with Edit sign-in, and it can sign in and take over.</p>
+        {% else %}{{ facts([('Email', account.reach), ('Password', 'Set' if account.password_hash else 'Not chosen yet'), ('Forgot password', 'The group can reset it' if account.password_reset_allowed else 'Only an admin can reset it'), ('Two-factor', 'On' if account.mfa_active() else 'Set up at its next sign-in' if account.mfa_required or mx.require_2fa else 'Off'), ('Last signed in', account.last_login_at.strftime('%B %-d, %Y') if account.last_login_at else 'Never'), ('Locked', 'Too many wrong tries. Unlocks within 15 minutes' if locked else '')]) }}{% endif %}
+        <div class="mxa-actions"><button type="button" class="btn" {{ edit_data(account) }}>{{ icon('shield') }} Edit sign-in</button>{% if account.reach %}<button type="button" class="btn js-pwreset-open" {{ reset_data(account) }}>{{ icon('key') }} {{ 'Reset password' if account.password_hash else 'Set a password' }}</button>
+          {% if account.status in ('approved', 'suspended') %}{{ account_post(account, 'main.marathon_account_password', 'mail', 'Email a link to choose one' if mail_ready else 'Make a link to choose one', cls='btn') }}{% endif %}
+          {% if locked %}{{ account_post(account, 'main.marathon_account_unlock', 'unlock', 'Unlock', cls='btn') }}{% endif %}{% endif %}</div></div>
+        {% if approved %}<div class="ds-group st-group-body">{{ title('user', 'Its account') }}<p class="muted small">Opens the website signed in as this group, to see and do what it can.</p><div class="mxa-actions">{{ account_post(account, 'main.marathon_account_open', 'user', 'Work in its account', cls='btn') }}</div></div>{% endif %}</div>
+
+      <div class="st-panel" data-studio-panel="status" hidden><div class="ds-group st-group-body">
+        {% if approved %}{{ title('lock', 'Put on hold') }}<p class="muted small">Hides its marathons and stops it from posting until you approve it again.</p>
+        {% call answers() %}{{ answer('suspended', 'Put on hold') }}{% endcall %}
+        {% else %}{{ title('check', {'pending': 'Waiting for your answer', 'suspended': 'On hold', 'declined': 'Declined'}[account.status]) }}
+        {{ facts([('Asked' if account.status == 'pending' else 'Added', account.created_at.strftime('%B %-d, %Y')), ('Email', account.reach)]) }}
+        {% if account.signup_note %}<div class="st-field"><span>Their message</span><p class="mxa-lines">{{ account.signup_note }}</p></div>{% endif %}
+        {% set asked = account.claims|selectattr('status', 'equalto', 'pending')|list %}{% if asked %}<p>Claims {% for claim in asked %}<b>{{ claim.marathon.title }}</b>{{ ', ' if not loop.last }}{% endfor %}. <a href="{{ url_for('main.marathon_claims') }}">Answer under Claims</a>, which also answers this group.</p>{% endif %}
+        {% call answers() %}{{ answer('approved', 'Approve', 'btn-primary') }}{% if account.status == 'pending' %}{{ answer('declined', 'Decline') }}{% endif %}{% endcall %}
+        {% if account.status == 'pending' and account.reach and not account.password_hash %}<p class="muted small">Approving {{ 'emails' if mail_ready else 'makes' }} a link to choose a password.</p>{% endif %}{% endif %}</div>
+        <div class="ds-group st-group-body">{{ title('trash', 'Delete') }}<p class="muted small">Its marathons, schedules and artwork are deleted too.</p><div class="mxa-actions">{{ account_post(account, 'main.marathon_account_delete', 'trash', 'Delete the group', cls='btn btn-danger', ask=DELETE_ASK) }}</div></div></div>
+    </div></div></section>
   </div></div>
 {% include "marathon_admin/_account_dialogs.html" %}
 {% include "marathon_admin/_move.html" %}
+<script src="{{ url_for('static', filename='js/fe_studio.js', v=app_build_id) }}"></script>
+{% if problems %}<script>
+// Open the part with the first note on what to change.
+document.addEventListener('DOMContentLoaded', () => {
+  const part = document.querySelector('.mxa-group .has-problem')?.closest('[data-studio-panel]');
+  if (part) part.closest('[data-studio]')._studioShow(part.dataset.studioPanel);
+});
+</script>{% endif %}
 {% block scripts %}<script src="{{ url_for('static', filename='marathons/js/account.js', v=app_build_id) }}" type="module"></script>{% endblock %}
 {% endblock %}

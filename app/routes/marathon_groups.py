@@ -100,6 +100,7 @@ def _group_page(group, values, problems):
         values=values,
         problems=problems,
         look=ADMIN_LOOK,
+        by_admin=True,
         cards=_its_marathons(group),
         password_link=request.args.get("link", ""),
         **lists,

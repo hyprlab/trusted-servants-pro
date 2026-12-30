@@ -13,7 +13,7 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ### Changed
 
-- Groups and Accounts are one place. **Groups** has the tabs, the search, the sign-up settings and the bulk delete of Accounts, and a group's page (`/tspro/marathons/groups/<address>`) has the form of its profile, its sign-in, the answer to a group that waits, and its marathons at the bottom. Old `/tspro/marathons/accounts` links redirect. The pane Edit account is Edit sign-in, with the email address, the password and two-factor.
+- Groups and Accounts are one place. **Groups** has the tabs, the search, the sign-up settings and the bulk delete of Accounts, and a group's page (`/tspro/marathons/groups/<address>`) is a studio like the website's others: its marathons at the left, and Group, Page, Place, Sign-in and Status at the right. Status comes first for a group that waits. The form's fields are shared with the group's own profile (`marathons/account/_profile_fields.html`). Old `/tspro/marathons/accounts` links redirect. The pane Edit account is Edit sign-in, with the email address, the password and two-factor.
 - In TS Pro admin, a group's page and the marathon editor use the yellow save bar above the account card (`static/marathons/js/savebar.js`). It shows once something changed, with the buttons of the form: Save, Continue on a draft, and Undo in the schedule. The floating Save button is gone there, and stays on the groups' own pages.
 - Add a group works without an email address, for a group that only admins post for.
 - The marathons of one fellowship type open from its number under Fellowship types.
