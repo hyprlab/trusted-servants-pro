@@ -139,11 +139,14 @@ def _back_to(who):
 @runbook_required
 def runbook_handover():
     known, who = people.everyone(), request.args.get("who", "").strip()
+    q = request.args.get("q", "").strip()
     person = people.find(known, who)
     return render(
         "handover",
         "handover",
         known=known.values(),
+        rows=matching(known.values(), q, "name", "email", "phone"),
+        q=q,
         who=who,
         person=person,
         held=sorted(person.entries, key=lambda e: e.account.name.lower()) if person else [],

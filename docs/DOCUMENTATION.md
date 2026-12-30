@@ -106,7 +106,7 @@ The run book is where the admins write down what keeps things running. Only admi
 - **Renewals** are dates that can't be missed, such as the domain name or insurance. **Settings → Email Alerts** says who is emailed, ahead of the date and again on the day.
 - **Contacts** are who to call, and what for. Connect them to the accounts they can help with, on the contact or on the account.
 - **Needs attention** has the renewals that are near, the procedures to check again, and the passwords known to someone who has left.
-- **Handover** is for when someone leaves a service position. Choose them to see every password they know, then mark each one as you change it. **Mark as left** keeps the ones still to change in Needs attention.
+- **Handover** is for when someone leaves a service position. It lists everyone who can sign in to an account. Open the one who leaves to see every password they know, then mark each one as you change it. **Mark as left** keeps the ones still to change in Needs attention.
 - **Offline copy** is the whole run book on one page, to print or download. Make one: you need the run book most when the server is down.
 
 ### It isn't a password manager

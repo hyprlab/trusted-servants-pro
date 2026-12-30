@@ -19,6 +19,7 @@
 .rb-person > label:first-of-type { grid-area: 1 / 1 / 2 / -1; padding-right: 44px; }
 .rb-person > .icon-btn { grid-area: 1 / 2; justify-self: end; margin-bottom: 2px; }
 .rb-person > p { grid-column: 1 / -1; margin: 0; }
+.rb-up { margin: 16px 0 var(--gap-lg); }
 .rb-next { margin-top: var(--gap-3xl); }
 .rb-old { margin: 0 0 var(--stack-gap); }
 .rb-read .rich-content > :first-child { margin-top: 0; }

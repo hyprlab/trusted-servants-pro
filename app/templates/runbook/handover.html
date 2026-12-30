@@ -1,10 +1,17 @@
 {% extends "runbook/_layout.html" %}
 {% set name = person.name if person else who %}
-{% block side_top %}<form method="get" action="{{ url_for('main.runbook_handover') }}" class="form"><label>Who is leaving<select name="who" onchange="this.form.submit()"><option value="">Choose someone</option>
-  {% for p in known %}<option value="{{ p.key }}"{% if p is sameas person %} selected{% endif %}>{{ p.name }} ({{ p.entries|length }})</option>{% endfor %}{% if who and not person %}<option value="{{ who }}" selected>{{ who }} (0)</option>{% endif %}</select></label><noscript><button class="btn btn-sm">Show</button></noscript></form>{% endblock %}
+{% block side_top %}{{ search_form(url_for('main.runbook_handover'), {}, q, 'Search people', 'Search people by name, email or phone') }}{% endblock %}
 {% block list %}
-{% if not who %}{% call empty('log-out', 'Someone leaves a service position? Choose them to see every password they know.' if known else 'Handover lists the passwords someone knows. Say who can sign in to each account first.') %}{% if not known %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.runbook_accounts') }}">Open Accounts</a>{% endif %}{% endcall %}
+{% if not who %}
+{% if rows %}<div class="data-card-head">{{ icon('users') }}<span>Who can sign in {% call chip('Handover') %}Everyone listed under an account. When one of them leaves, open them to see each password to change.{% endcall %}</span></div>
+<ul class="glist">{% for p in rows %}<li class="glist-row"><span class="glist-icon" aria-hidden="true">{{ icon('user') }}</span>
+  <div class="glist-main"><div class="glist-title"><a href="{{ url_for('main.runbook_handover', who=p.key) }}"><b>{{ p.name }}</b></a>{% if p.has_left %} <span class="badge badge-warning">Has left</span>{% endif %}</div>
+    <div class="glist-meta">{% for line in [p.email, p.phone] if line and line != p.name %}<span>{{ line }}</span>{% endfor %}<span>{{ icon('key') }} {{ p.entries|map(attribute='account.name')|sort|join(', ') }}</span></div></div>
+  <div class="glist-actions"><a class="btn btn-sm" href="{{ url_for('main.runbook_handover', who=p.key) }}">{{ 'Continue' if p.has_left else 'Hand over' }}</a></div></li>{% endfor %}</ul>
+{% elif q %}{% call empty('search', 'Nobody matches “' ~ q ~ '”.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_handover') }}">Show all</a>{% endcall %}
+{% else %}{% call empty('log-out', 'Handover lists the passwords to change when someone leaves. Say who can sign in to each account first.') %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.runbook_accounts') }}">Open Accounts</a>{% endcall %}{% endif %}
 {% else %}
+<p class="rb-up"><a class="btn btn-sm" href="{{ url_for('main.runbook_handover') }}">{{ icon('chevron-left') }} Everyone</a></p>
 {% if person %}<ul class="glist"><li class="glist-row"><span class="glist-icon" aria-hidden="true">{{ icon('user') }}</span>
   <div class="glist-main"><div class="glist-title"><b>{{ name }}</b>{% if person.has_left %} <span class="badge badge-warning">Has left</span>{% endif %}</div>
     <div class="glist-meta">{% if person.email %}<a href="mailto:{{ person.email }}">{{ person.email }}</a>{% endif %}{% if person.phone %}<a href="tel:{{ person.phone|replace(' ', '') }}">{{ person.phone }}</a>{% endif %}
