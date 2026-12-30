@@ -81,7 +81,7 @@
     layer.hidden = true;
     isOpen = false;
     // The screen shows what was saved (the header or footer now in use).
-    if (saveUrl && direct.saved) { location.reload(); return; }
+    if (saveUrl && direct.saved) { window.tspLeaving = true; location.reload(); return; }
     document.body.classList.remove('pb-on', 'tsp-builder-open');
     var btn = document.querySelector('[data-pb-open]');
     if (btn) btn.focus();

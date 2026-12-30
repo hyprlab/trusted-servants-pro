@@ -28,7 +28,7 @@
     <div class="st-controls"><div class="st-panel">
       <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('user') }}User</h3>
         {% if person and person.has_left %}<p><span class="post-chip post-chip-warning">Has left</span></p>{% endif %}
-        <label>What they do<input name="role" maxlength="200" value="{{ person.role if person }}" placeholder="Treasurer, or: call about the heating"></label>
+        <label>What they do<input name="role" maxlength="200" value="{{ person.role if person }}" placeholder="Treasurer"></label>
         <label>Phone<input type="tel" name="phone" maxlength="64" value="{{ person.phone if person }}"></label>
         <label>Email<input type="email" name="email" maxlength="255" value="{{ person.email if person }}"></label>
         <label>Website<input name="url" maxlength="500" inputmode="url" value="{{ person.url if person }}" placeholder="https://"></label>

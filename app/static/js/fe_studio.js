@@ -11,7 +11,6 @@
 // so the reload after a save returns to it. A tab button may carry
 // data-studio-path="/x": opening it points the page's live preview at /x.
 // A data-studio-pane="menu bar" elsewhere shows with those tabs.
-// While the save bar shows unsaved changes, leaving the page asks first.
 (function () {
   'use strict';
 
@@ -91,16 +90,6 @@
       if (ctl && ctl !== g && g.contains(ctl)) return;
       var root = document.querySelector('[data-studio]');
       if (root && root._studioShow) { e.preventDefault(); root._studioShow(g.getAttribute('data-studio-goto'), true); }
-    });
-    // A form posting normally is the save itself, not leaving.
-    var submitting = false;
-    document.addEventListener('submit', function () { submitting = true; }, true);
-    window.addEventListener('beforeunload', function (e) {
-      var bar = document.getElementById('fe-save-bar');
-      if (!submitting && !window.tspLeaving && bar && !bar.hidden && !bar.classList.contains('is-leaving')) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

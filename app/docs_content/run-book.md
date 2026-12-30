@@ -46,6 +46,14 @@ the phone line, the bank. For each one, note:
 - where to get help
 - who can sign in
 
+### Who can sign in
+
+- **Choose someone** lists your TS Pro users and the people already in the run
+  book.
+- **Someone new** is for anyone else: type their name, email address and phone
+  number.
+- **Remove** takes someone off the account. They stay in the run book.
+
 ### When a password changes
 
 Choose **Mark password changed** on the account's page. Anyone who has left is
@@ -66,6 +74,9 @@ only in TS Pro admin.
 
 People are the ones who can sign in to those accounts, and anyone else worth
 calling, such as the landlord. They don't need a TS Pro account.
+
+Add them from an account's page, or choose **Add a person** under **People** to
+list someone before they go with an account.
 
 ### When someone leaves
 

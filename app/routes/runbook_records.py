@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The run book's renewals, a list of those of every account, and what the
+"""The run book's renewals, a list of those of every account (they are added
+and edited on its page), and what the
 accounts and people share (runbook_accounts.py, runbook_people.py)."""
 
 import re
@@ -8,7 +9,7 @@ from flask import abort, flash, jsonify, redirect, request, url_for
 from flask_login import current_user
 
 from .. import activity
-from ..models import RunbookAccount, RunbookRenewal, db
+from ..models import RunbookRenewal, db
 from ..runbook import due, forms, handover
 from .core import _get_site_setting, bp
 from .editor_save import _editor_save_failed, _post_save_wants_json
@@ -43,7 +44,7 @@ def runbook_renewals():
         RunbookRenewal.query.order_by(RunbookRenewal.due_on).all(), q, "name", "cost", "notes", "under"
     )
     rows, sort = in_order(rows, COLUMNS, "due")
-    return render("renewals", "renewals", rows=rows, q=q, sort=sort, accounts=by_name(RunbookAccount))
+    return render("renewals", "renewals", rows=rows, q=q, sort=sort)
 
 
 # ———— Saving an entry ————
@@ -130,20 +131,6 @@ def mark_renewed(row):
     db.session.commit()
     day = row.due_on
     flash(f"{row.name} is done" if row.is_done else f"Next due {day:%B} {day.day}, {day.year}", "success")
-
-
-@bp.route("/runbook/renewals/add", methods=["POST"])
-@runbook_required
-def runbook_renewal_add():
-    """From the list, for the account that was chosen. They are edited on the
-    account's page."""
-    account = db.session.get(RunbookAccount, request.form.get("account_id", 0, type=int))
-    if not account:
-        flash("Choose the account it is for.", "danger")
-    elif read_form(account, forms.renewals):
-        db.session.commit()
-        flash("Renewal added", "success")
-    return _back("renewals")
 
 
 @bp.route("/runbook/<any(accounts, renewals, people):kind>/<int:row_id>/delete", methods=["POST"])

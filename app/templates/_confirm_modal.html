@@ -4,7 +4,8 @@
    button (default "Delete"). Scripts call window.tspConfirm({title,
    message, confirmLabel, tone}), which resolves true or false; tone
    "neutral" asks about something that isn't a deletion (an info icon
-   and the primary button). #}
+   and the primary button). With otherLabel there is a third button, which
+   resolves "other". #}
 <div class="modal confirm-modal" id="tsp-confirm" aria-hidden="true">
   <div class="modal-backdrop" data-confirm-cancel></div>
   <div class="modal-panel" role="alertdialog" aria-modal="true"
@@ -18,6 +19,7 @@
     </div>
     <div class="modal-foot">
       <button type="button" class="btn" data-confirm-cancel>Cancel</button>
+      <button type="button" class="btn" data-confirm-other hidden></button>
       <button type="button" class="btn btn-danger" data-confirm-ok>Delete</button>
     </div>
   </div>

@@ -19,11 +19,13 @@
     if (field.type === "select-multiple") return [...field.selectedOptions].map(o => o.value);
     return field.value;
   }
+  const tracked = new WeakSet();
   const stateOf = form => JSON.stringify([...form.elements].filter(posted).map(f => [f.name, valueOf(f)]));
 
   /** Follows one form. Its fields as they are now, or when someone first
       touches it (scripts may still fill it in until then), count as saved. */
   function trackForm(form) {
+    tracked.add(form);
     let saved = stateOf(form), last = saved, unseen = false, seenIn = null;
     const settle = () => { saved = last = stateOf(form); unseen = false; };
     const TOUCH = ["pointerdown", "keydown", "focusin"];
@@ -60,5 +62,5 @@
       force() { unseen = true; },
     };
   }
-  window.tspAdmin.trackForm = trackForm;
+  Object.assign(window.tspAdmin, { trackForm, isTracked: form => tracked.has(form) });
 }

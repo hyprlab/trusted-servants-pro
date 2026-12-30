@@ -131,7 +131,7 @@
       return;
     }
     saving = false;
-    if (!dirty.size) { leave(staysOpen(forms) ? hide : reload); return; }
+    if (!dirty.size) { leave(window.tspLeaving || staysOpen(forms) ? hide : reload); return; }
     // Edited meanwhile: the page stays, without the files that are now sent.
     files.forEach(([input, file]) => { if (file && input.files[0] === file) input.value = ""; });
     rest();

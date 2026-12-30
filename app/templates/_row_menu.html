@@ -30,9 +30,10 @@
    `initRowMenus` IIFE) so it can't be clipped by the table's or card's
    overflow — the same approach the design-token popover uses. #}
 {#- compact=True: an icon-only "…" trigger (label becomes its name), for
-    tight spots such as a file card. -#}
-{% macro row_menu(label='Actions', compact=False) -%}
-<div class="row-menu{% if compact %} row-menu--compact{% endif %}" data-row-menu>
+    tight spots such as a file card. cls='row-menu--start': the panel starts
+    at the left edge of the trigger. -#}
+{% macro row_menu(label='Actions', compact=False, cls='') -%}
+<div class="row-menu{% if compact %} row-menu--compact{% endif %}{{ " " ~ cls if cls }}" data-row-menu>
   <button type="button" class="btn btn-sm row-menu-btn" data-row-menu-btn
           aria-haspopup="menu" aria-expanded="false" title="{{ label }}"{% if compact %} aria-label="{{ label }}"{% endif %}>
     {% if compact %}{{ icon('more-horizontal') }}{% else %}<span>{{ label }}</span>{{ icon('chevron-down', 'row-menu-caret') }}{% endif %}
