@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.12.1] — 2026-12-30
+
 ### Changed
 
 - Run Book: fields no longer show made-up examples, such as "Domain registrar" for an account's name. Hints that say what to enter stay.
