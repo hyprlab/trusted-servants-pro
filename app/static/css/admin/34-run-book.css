@@ -39,15 +39,18 @@
 .rb-changed > span { display: inline-flex; align-items: center; gap: var(--gap-xs); }
 /* What shows follows the box: all of it when ticked, the name alone when
    not, and in gray, with the way back, once the password was changed. */
-.rb-changes > li:has(.check input:checked) .rb-changed,
-.rb-changes > li:not(:has(.check input:checked)) .rb-mark,
-.rb-changes > li:not(.is-changed, :has(.check input:checked)) :is(a, dl) { display: none; }
-.rb-changes > li:not(.is-changed, :has(.check input:checked)) { padding: var(--gap-lg) 0; }
-.form .is-changed:not(:has(.check input:checked)) :is(.check, dd, a) { color: var(--muted); font-weight: 400; }
-.is-changed:not(:has(.check input:checked)) :is(.check, dl, .rb-change-head > a) { opacity: .65; }
-/* Chosen from the menu, someone joins the list; until then they are only there. */
-.rb-changes > .rb-other:not(:has(.check input:checked)), .rb-pick [data-pick][hidden] { display: none; }
-.rb-changes:not(:has(> li:not(.rb-other), .check input:checked)) { display: none; }
+.rb-changes > li:has(input:checked) .rb-changed,
+.rb-changes > li:not(:has(input:checked)) .rb-mark,
+.rb-changes > li:not(.is-changed, :has(input:checked)) :is(a, dl) { display: none; }
+.rb-changes > li:not(.is-changed, :has(input:checked)) { padding: var(--gap-lg) 0; }
+.form .is-changed:not(:has(input:checked)) :is(.check, dd, a) { color: var(--muted); font-weight: 400; }
+.is-changed:not(:has(input:checked)) :is(.check, dl, .rb-change-head > a) { opacity: .65; }
+/* The people of an account: who isn't on it is in the menu instead. */
+.rb-holder strong { font-size: var(--fs-md); font-weight: 600; }
+.rb-holder .icon-btn { flex: 0 0 36px; height: 36px; margin-left: auto; padding: 0; }
+.rb-mark + .icon-btn { margin-left: 0; }
+.rb-changes > .rb-holder:not(:has(input:checked)), .rb-pick [data-pick][hidden], .rb-pick:not(:has([data-pick]:not([hidden]))),
+.rb-changes:has(> .rb-holder):not(:has(input:checked)) { display: none; }
 .rb-add { display: flex; flex-wrap: wrap; gap: var(--gap-sm); }
 .rb-pick .row-menu-panel { max-height: min(360px, 60vh); overflow-y: auto; }
 .rb-pick .row-menu-item { flex: 0 0 auto; }
@@ -66,7 +69,8 @@
 .rb-versions a { display: grid; min-width: 0; font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .rb-versions .is-current a { color: var(--text); font-weight: 600; }
 @media (max-width: 760px) {
-  :is(.rb-changed, .rb-mark) { margin-left: 0; flex: 1 0 100%; }
+  :is(.rb-changed, .rb-mark) { order: 1; margin-left: 0; flex: 1 0 100%; }
+  .rb-mark + .icon-btn { margin-left: auto; }
   .fb-side-group.rb-parts { display: flex; flex-flow: row wrap; gap: 2px; }
   .rb-parts .fb-side-title, .rb-parts .fb-side-link::before { display: none; }
   .rb-parts .fb-side-link { width: auto; padding: 6px 8px; gap: var(--gap-xs); }

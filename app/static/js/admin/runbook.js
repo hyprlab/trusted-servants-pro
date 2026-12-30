@@ -28,15 +28,15 @@ document.addEventListener("click", e => {
 
 // ———— Choosing who can sign in from those who are known ————
 
+// A hidden box says who can sign in: ticked, their row shows (34-run-book.css),
+// and otherwise they are in the menu.
 document.addEventListener("click", e => {
-  const pick = e.target.closest("[data-pick]");
-  if (pick) {
-    const box = document.getElementById(pick.dataset.pick);
-    box.click(); // the box says who can sign in; its row shows while it is ticked
-    box.focus();
-  } else if (e.target.closest(".rb-pick [data-row-menu-btn]")) {
-    for (const item of document.querySelectorAll("[data-pick]")) item.hidden = document.getElementById(item.dataset.pick).checked;
-  }
+  const pick = e.target.closest("[data-pick]"), unpick = e.target.closest("[data-unpick]");
+  const id = pick?.dataset.pick || unpick?.dataset.unpick;
+  if (!id) return;
+  document.getElementById(id).click();
+  document.querySelector(`[data-pick="${id}"]`).hidden = Boolean(pick);
+  document.querySelector(pick ? `[data-unpick="${id}"]` : ".rb-pick [data-row-menu-btn]").focus();
 });
 
 // ———— Passwords ————
