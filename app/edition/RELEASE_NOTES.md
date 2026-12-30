@@ -5,6 +5,8 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+## 6.9.0-marathon.1 — 2026-12-30 (latest)
+
 New features:
 
 - search button in the header, with marathons and groups as you type
@@ -21,7 +23,7 @@ Changes:
 - Reset password opens inside the Edit sign-in pane, with a back arrow
 - the question before a group deletes a marathon is a small pop-up
 
-## 6.8.0-marathon.2 — 2026-12-29 (latest)
+## 6.8.0-marathon.2 — 2026-12-29
 
 New features:
 
