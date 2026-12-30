@@ -18,6 +18,6 @@
       {% call row_menu('Actions for ' ~ p.name, compact=true) %}
       {% if p.url %}<a class="row-menu-item" href="{{ p.url|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }}<span>Open the website</span></a>{% endif %}
       {{ confirm_delete(url_for('main.runbook_delete', kind='people', row_id=p.id), p.name, about_deleting(p)) }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
-{% elif q or show %}{% call empty('search', 'Nobody matches.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_people') }}">Show everyone</a>{% endcall %}
-{% else %}{% call empty('users', 'Add the people the group counts on: who can sign in to its accounts, and anyone else to call, such as the landlord.') %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.runbook_person') }}">{{ icon('plus') }} Add a person</a>{% endcall %}{% endif %}
+{% elif q or show %}{% call empty('search', 'Nobody matches.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_people') }}" data-swap>Show all</a>{% endcall %}
+{% else %}{% call empty('users', 'No people yet') %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.runbook_person') }}">{{ icon('plus') }} Add a person</a>{% endcall %}{% endif %}
 {% endblock %}
