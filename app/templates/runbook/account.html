@@ -37,10 +37,8 @@
       <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('lock') }}Password</h3>
         <p class="muted small">DO NOT store passwords here. Keep passwords securely in a password manager or offline.</p>
         <label>Where it is kept<input name="kept_in" maxlength="300" value="{{ account.kept_in if account }}" placeholder="Bitwarden, in the Web folder"></label>
-        <label>Link to it<input name="kept_url" maxlength="500" inputmode="url" value="{{ account.kept_url if account }}" placeholder="https://"></label>
         <label>Last changed<input type="date" name="changed_on" value="{{ account.changed_on if account and account.changed_on }}"></label>
-        <label>Where its two-factor codes go<input name="second_factor" maxlength="300" value="{{ account.second_factor if account }}" placeholder="The authenticator on the office phone"></label>
-        {% if account and account.kept_url %}<div class="rb-side-actions"><a class="btn btn-sm" href="{{ account.kept_url|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }} Open where it is kept</a></div>{% endif %}</div>
+        <label>Where its two-factor codes go<input name="second_factor" maxlength="300" value="{{ account.second_factor if account }}" placeholder="The authenticator on the office phone"></label></div>
       {% if renewals %}<div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('calendar-clock') }}Renewals</h3>
         <dl class="pe-facts">{% for r in renewals %}<dt>{{ r.name }}</dt><dd><a href="{{ url_for('main.runbook_renewals', q=r.name) }}">{{ 'Done ' ~ day(r.renewed_on) if r.is_done else day(r.due_on) }}</a></dd>{% endfor %}</dl></div>{% endif %}
     </div></div>

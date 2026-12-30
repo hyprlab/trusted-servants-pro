@@ -15,7 +15,7 @@ FILTERS = (
     ("nobody", "Nobody can sign in", lambda a, now: not due.reach(a)),
     ("left", "Someone left", lambda a, now: bool(due.left(a))),
     ("old", "Old password", due.is_old),
-    ("nowhere", "Password not found", lambda a, now: not a.kept_in and not a.kept_url),
+    ("nowhere", "Password not found", lambda a, now: not a.kept_in),
 )
 
 

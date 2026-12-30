@@ -84,7 +84,6 @@ class RunbookAccount(db.Model):
     url = db.Column(db.String(500), nullable=False, default="")
     login = db.Column(db.String(200), nullable=False, default="")
     kept_in = db.Column(db.String(300), nullable=False, default="")  # where the password is
-    kept_url = db.Column(db.String(500), nullable=False, default="")
     second_factor = db.Column(db.String(300), nullable=False, default="")
     support = db.Column(db.String(300), nullable=False, default="")  # how to reach the provider
     changed_on = db.Column(db.Date)  # when the password was last changed

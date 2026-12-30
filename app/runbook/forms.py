@@ -96,7 +96,7 @@ def account(row, form):
     sizes = {"purpose": 300, "login": 200, "kept_in": 300, "second_factor": 300, "support": 300}
     for name, size in sizes.items():
         setattr(row, name, text(form, name, size))
-    row.url, row.kept_url = link(form, "url"), link(form, "kept_url")
+    row.url = link(form, "url")
     before, row.changed_on = row.changed_on, day(form, "changed_on", "Password last changed")
     row.notes = long_text(form, "notes")
     row.people = list(dict.fromkeys([*_ticked(RunbookPerson, form, "person"), *_new_people(form)]))
