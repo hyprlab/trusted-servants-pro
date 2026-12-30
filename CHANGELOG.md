@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.10.0] — 2026-12-30
+
 ### Added
 
 - Settings > Email Alerts (`routes/email_alerts.py`, `app/alerts.py`): every email TS Pro sends to the people who run it, with its recipients and a switch. Recipients are groups, addresses or both, stored as text in the columns that held addresses (`admins`, `group:<id>`, an address), so what was set before still counts. `admins` is every admin whose account isn't disabled.

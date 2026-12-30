@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 6.10.0 — 2026-12-30 (latest)
+
 New features:
 
 - Email Alerts in Settings: choose who gets each email about forms, access requests, backups and storage
@@ -33,7 +35,7 @@ Fixes:
 - "Update available" and other messages beside a side pane instead of over it
 - "Reload now" asks first when a side pane has unsaved changes
 
-## 6.9.0 — 2026-12-30 (latest)
+## 6.9.0 — 2026-12-30
 
 New features:
 
