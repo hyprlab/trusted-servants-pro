@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """What in the run book needs attention: renewals that are due soon,
 procedures nobody has checked for a while, and passwords known to someone who
-no longer has a TS Pro account."""
+has left."""
 
 import calendar
 from datetime import timedelta
@@ -69,13 +69,13 @@ def is_stale(page, now):
 
 
 def left(account):
-    """Who still knows the password after losing their TS Pro account."""
-    return [h for h in account.holders if h.is_gone]
+    """Who has left and still knows the password."""
+    return [p for p in account.people if p.has_left]
 
 
 def reach(account):
     """How many people the group can still ask for it."""
-    return sum(not h.is_gone for h in account.holders)
+    return sum(not p.has_left for p in account.people)
 
 
 def is_old(account, now):
@@ -107,11 +107,10 @@ def _renewal(r, now):
 
 def _account(account):
     gone = left(account)
-    names = ", ".join(h.label for h in gone)
-    who = "still knows it and no longer has" if len(gone) == 1 else "still know it and no longer have"
+    names = ", ".join(p.name for p in gone)
     said = f"Change the password of {account.name}"
-    detail = f"{names} {who} a TS Pro account."
-    url = url_for("main.runbook_handover", who=gone[0].person)
+    detail = f"{names} {'has left and still knows' if len(gone) == 1 else 'have left and still know'} it."
+    url = url_for("main.runbook_handover", who=gone[0].email or gone[0].name)
     return _item("account", account, "key", said, detail, url, names[:60])
 
 

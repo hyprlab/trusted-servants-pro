@@ -1,7 +1,7 @@
 {% extends "runbook/_layout.html" %}
 {% from "runbook/_parts.html" import opens, part as box with context %}
-{% macro holder(h) %}<span{% if h.is_gone %} class="rb-gone" title="No longer has a TS Pro account"{% endif %}>{{ h.label }}</span>{% endmacro %}
-{% macro data(a) %}{{ opens('accounts', a, {'name': a.name, 'purpose': a.purpose, 'url': a.url, 'login': a.login, 'kept_in': a.kept_in, 'kept_url': a.kept_url, 'second_factor': a.second_factor, 'changed_on': a.changed_on|string if a.changed_on else '', 'notes': a.notes, 'user': a.holders|selectattr('user_id')|map(attribute='user_id')|list, 'others': a.holders|rejectattr('was_user')|map(attribute='name')|join('\n')}) }}{% endmacro %}
+{% macro holder(h) %}<span{% if h.has_left %} class="rb-gone" title="Has left, and still knows the password"{% elif h.reach %} title="{{ h.reach }}"{% endif %}>{{ h.name }}</span>{% endmacro %}
+{% macro data(a) %}{{ opens('accounts', a, {'name': a.name, 'purpose': a.purpose, 'url': a.url, 'login': a.login, 'kept_in': a.kept_in, 'kept_url': a.kept_url, 'second_factor': a.second_factor, 'changed_on': a.changed_on|string if a.changed_on else '', 'notes': a.notes, 'people': a.people|map(attribute='fields')|list}) }}{% endmacro %}
 {% block side_top %}{{ search_form(url_for('main.runbook_accounts'), {'show': show}, q, 'Search accounts', 'Search accounts by name, use or notes') }}
   <button type="button" class="btn btn-primary fb-side-upload" {{ opens('accounts') }}>{{ icon('plus') }} Add an account</button>{% endblock %}
 {% block side %}<nav class="fb-side-group" aria-label="Show"><h3 class="fb-side-title">Show</h3>
@@ -15,9 +15,9 @@
     <td class="media-name-cell"><button type="button" class="fb-name rb-name" {{ data(a) }}>{{ a.name }}</button>
       {% if a.purpose %}<div class="fb-sub">{{ a.purpose }}</div>{% endif %}{% if a.login %}<div class="fb-sub">{{ icon('user') }} {{ a.login }}</div>{% endif %}
       <div class="fb-sub fb-sub--narrow">{{ a.kept_in or 'Password not found' }}</div>
-      <div class="fb-sub fb-sub--narrow">{% for h in a.holders %}{{ holder(h) }}{{ ', ' if not loop.last }}{% else %}Nobody{% endfor %}</div></td>
+      <div class="fb-sub fb-sub--narrow">{% for h in a.people %}{{ holder(h) }}{{ ', ' if not loop.last }}{% else %}Nobody{% endfor %}</div></td>
     <td class="fb-col rb-wrap">{% if a.kept_url %}<a href="{{ a.kept_url|safe_url }}" target="_blank" rel="noopener">{{ a.kept_in or 'Open' }}</a>{% elif a.kept_in %}{{ a.kept_in }}{% else %}<span class="post-chip post-chip-warning">Not said</span>{% endif %}</td>
-    <td class="fb-col rb-wrap">{% for h in a.holders %}{{ holder(h) }}{{ ', ' if not loop.last }}{% endfor %}{% if due.reach(a) < 2 %}<div><span class="post-chip post-chip-warning">{{ 'Only one person' if due.reach(a) else 'Nobody' }}</span></div>{% endif %}</td>
+    <td class="fb-col rb-wrap">{% for h in a.people %}{{ holder(h) }}{{ ', ' if not loop.last }}{% endfor %}{% if due.reach(a) < 2 %}<div><span class="post-chip post-chip-warning">{{ 'Only one person' if due.reach(a) else 'Nobody' }}</span></div>{% endif %}</td>
     <td class="fb-col fb-col-wide">{% if due.is_old(a, now) %}<span class="post-chip post-chip-warning">{{ day(a.changed_on) }}</span>{% else %}<span class="muted">{{ day(a.changed_on) or '—' }}</span>{% endif %}</td>
     <td class="row-actions">{% call row_menu('Actions for ' ~ a.name, compact=true) %}
       <button type="button" class="row-menu-item" {{ data(a) }}>{{ icon('pencil') }}<span>Edit</span></button>
@@ -36,7 +36,14 @@
     <label>Link to it<input name="kept_url" maxlength="500" inputmode="url" placeholder="https://"></label>
     <label>Last changed<input type="date" name="changed_on"></label>
     <label>Where its two-factor codes go<input name="second_factor" maxlength="300" placeholder="The authenticator on the office phone"></label>{% endcall %}
-  {% call box('users', 'Who can sign in', 'Two people at least, so nobody is locked out when one of them is away.') %}<div class="alert-people">{% for u in people %}<label class="check"><input type="checkbox" name="user" value="{{ u.id }}"><span>{{ u.name or u.username }}</span></label>{% endfor %}</div>
-    <label>Other people<textarea name="others" rows="3" placeholder="One name on each line"></textarea></label>{% endcall %}
+  {% call box('users', 'Who can sign in', 'Two people at least, so nobody is locked out when one of them is away. When someone leaves, go to Handover before you take them off here.') %}<div class="rb-people" data-people></div>
+    <div><button type="button" class="btn btn-sm" data-person-add>{{ icon('plus') }} Add a person</button></div>
+    <datalist id="rb-known">{% for p in known %}<option value="{{ p.name }}" data-email="{{ p.email }}" data-phone="{{ p.phone }}">{% endfor %}</datalist>
+    <template id="rb-person"><div class="rb-person" role="group" aria-label="Person"><input type="hidden" name="person_id">
+      <label>Name<input name="person_name" maxlength="160" autocomplete="off" list="rb-known"></label>
+      <button type="button" class="icon-btn" data-person-remove aria-label="Remove this person" title="Remove">{{ icon('x') }}</button>
+      <label>Email<input type="email" name="person_email" maxlength="255" autocomplete="off"></label>
+      <label>Phone<input type="tel" name="person_phone" maxlength="64" autocomplete="off"></label>
+      <p class="muted small" data-has-left hidden>Has left. They stay here until the password is changed.</p></div></template>{% endcall %}
   {% call box('file-text', 'Notes') %}<textarea name="notes" rows="4" aria-label="Notes" placeholder="Customer number, support phone, who pays for it"></textarea>{% endcall %}
 {% endcall %}{% endblock %}

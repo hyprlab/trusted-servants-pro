@@ -45,7 +45,7 @@
 <table><thead><tr><th>Account</th><th>Password kept in</th><th>Who can sign in</th></tr></thead><tbody>{% for a in accounts %}
 <tr><td><b>{{ a.name }}</b>{% for line in [a.purpose, a.url, 'Username: ' ~ a.login if a.login, a.notes] if line %}<br>{{ line }}{% endfor %}</td>
 <td>{{ a.kept_in or a.kept_url or 'Not said' }}{% if a.second_factor %}<br>Two-factor codes: {{ a.second_factor }}{% endif %}{% if a.changed_on %}<br><span class="small">Changed {{ day(a.changed_on) }}</span>{% endif %}</td>
-<td>{% for h in a.holders if not h.is_gone %}{{ h.label }}{{ '<br>'|safe if not loop.last }}{% else %}Nobody{% endfor %}</td></tr>{% endfor %}</tbody></table>{% endif %}
+<td>{% for h in a.people if not h.has_left %}<b>{{ h.name }}</b>{% for line in [h.email, h.phone] if line and line != h.name %}<br>{{ line }}{% endfor %}{{ '<br>'|safe if not loop.last }}{% else %}Nobody{% endfor %}</td></tr>{% endfor %}</tbody></table>{% endif %}
 {% if renewals %}<h2>Renewals</h2>
 <table><thead><tr><th>Due</th><th>What</th><th>Notes</th></tr></thead><tbody>{% for r in renewals %}
 <tr><td>{{ day(r.due_on) }}</td><td><b>{{ r.name }}</b>{% if r.cost %}<br>{{ r.cost }}{% endif %}{% if r.account %}<br>{{ r.account.name }}{% endif %}</td><td class="lines">{{ r.notes }}</td></tr>{% endfor %}</tbody></table>{% endif %}

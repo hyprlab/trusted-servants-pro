@@ -63,41 +63,47 @@ class RunbookAccount(db.Model):
     changed_on = db.Column(db.Date)  # when the password was last changed
     notes = db.Column(db.Text, nullable=False, default="")
     updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
-    holders = db.relationship(
-        "RunbookHolder", back_populates="account", cascade="all, delete-orphan", order_by="RunbookHolder.id"
+    people = db.relationship(
+        "RunbookPerson", back_populates="account", cascade="all, delete-orphan", order_by="RunbookPerson.id"
     )
     renewals = db.relationship("RunbookRenewal", back_populates="account")
 
+    @property
+    def who(self):
+        """Who can sign in, as text to search."""
+        return " ".join(f"{p.name} {p.email} {p.phone}" for p in self.people)
 
-class RunbookHolder(db.Model):
-    """Someone who can sign in to an account. The name stays when their TS Pro
-    account is deleted: they still know the password."""
 
-    __tablename__ = "runbook_holder"
+class RunbookPerson(db.Model):
+    """Someone who can sign in to an account. They needn't be a user of TS Pro.
+    Who has left stays until the password is changed: they still know it."""
+
+    __tablename__ = "runbook_person"
 
     id = db.Column(db.Integer, primary_key=True)
     account_id = db.Column(
         db.Integer, db.ForeignKey("runbook_account.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"), index=True)
     name = db.Column(db.String(160), nullable=False)
-    was_user = db.Column(db.Boolean, nullable=False, default=False)
-    account = db.relationship("RunbookAccount", back_populates="holders")
-    user = db.relationship("User", backref="runbook_holds")
+    email = db.Column(db.String(255), nullable=False, default="")
+    phone = db.Column(db.String(64), nullable=False, default="")
+    has_left = db.Column(db.Boolean, nullable=False, default=False)
+    account = db.relationship("RunbookAccount", back_populates="people")
 
     @property
-    def label(self):
-        return (self.user.name or self.user.username) if self.user else self.name
+    def reach(self):
+        return " · ".join(filter(None, [self.email, self.phone]))
 
     @property
-    def is_gone(self):
-        """They had a TS Pro account and lost it, but not the password."""
-        return self.was_user and (self.user is None or self.user.disabled)
-
-    @property
-    def person(self):
-        """What the handover calls them in its address."""
-        return f"u{self.user_id}" if self.user_id else f"n{self.name}"
+    def fields(self):
+        """What the form is filled in with (js/admin/runbook.js)."""
+        return {
+            "id": self.id,
+            "name": self.name,
+            "email": self.email,
+            "phone": self.phone,
+            "has_left": self.has_left,
+        }
 
 
 class RunbookRenewal(db.Model):

@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Reads the run book's forms: what each field may hold, and the holders of
-an account."""
+"""Reads the run book's forms: what each field may hold, and who can sign
+in to an account."""
 
 from datetime import date
 
-from ..models import RunbookAccount, RunbookContact, RunbookHolder, RunbookRenewal, User
+from ..models import RunbookAccount, RunbookContact, RunbookPerson, RunbookRenewal
 from . import secrets
 
 
@@ -55,33 +55,25 @@ def _named(row, form):
         raise Refused("Give it a name.")
 
 
-def forget_gone(account):
+def forget_left(account):
     """The password is a new one: who left doesn't know it any more."""
-    account.holders = [h for h in account.holders if not h.is_gone]
+    account.people = [p for p in account.people if not p.has_left]
 
 
-def _holders(row, form):
-    """Who can sign in: the users ticked, and the names typed one to a line.
-    Someone who lost their TS Pro account stays until the password is changed."""
-    ids = {int(i) for i in form.getlist("user") if i.isdigit()}
-    names = {}
-    for name in form.get("others", "").split("\n"):
-        if name := " ".join(name.split())[:160]:
-            names.setdefault(name.lower(), name)
-    kept = [
-        h
-        for h in row.holders
-        if h.is_gone or (h.user_id in ids if h.user_id else h.name.lower() in names and not h.was_user)
-    ]
-    ids -= {h.user_id for h in kept}
-    for h in kept:
-        names.pop(h.name.lower() if not h.was_user else None, None)
-    users = User.query.filter(User.id.in_(ids)).order_by(User.id) if ids else ()
-    row.holders = [
-        *kept,
-        *(RunbookHolder(user=u, name=u.name or u.username, was_user=True) for u in users),
-        *(RunbookHolder(name=name) for name in names.values()),
-    ]
+def _people(row, form):
+    """Who can sign in, a row of fields for each. Rows left empty are dropped."""
+    had = {str(p.id): p for p in row.people if p.id}
+    columns = (form.getlist(f"person_{name}") for name in ("id", "name", "email", "phone"))
+    people = []
+    for row_id, *typed_in in zip(*columns, strict=False):
+        name, email, phone = (" ".join(value.split()) for value in typed_in)
+        if not (name or email or phone):
+            continue
+        person = had.pop(row_id, None) or RunbookPerson()
+        person.name = (name or email or phone)[:160]
+        person.email, person.phone = email[:255], phone[:64]
+        people.append(person)
+    row.people = people
 
 
 def _account(row, form):
@@ -91,9 +83,9 @@ def _account(row, form):
     row.url, row.kept_url = link(form, "url"), link(form, "kept_url")
     before, row.changed_on = row.changed_on, day(form, "changed_on", "Password last changed")
     row.notes = long_text(form, "notes")
+    _people(row, form)
     if before and row.changed_on and row.changed_on > before:
-        forget_gone(row)
-    _holders(row, form)
+        forget_left(row)
 
 
 def _renewal(row, form):
@@ -134,12 +126,12 @@ _FREE_TEXT = (
     "notes",
     "role",
     "cost",
-    "others",
+    "person_name",
 )
 
 
 def typed(form):
-    return "\n".join(form.get(name, "") for name in _FREE_TEXT)
+    return "\n".join(value for name in _FREE_TEXT for value in form.getlist(name))
 
 
 def slips(form, row=None):
@@ -147,4 +139,5 @@ def slips(form, row=None):
     if form.get("not_secret") == "1":
         return []
     before = "\n".join(str(getattr(row, name, "") or "") for name in _FREE_TEXT) if row else ""
+    before += "".join(f"\n{p.name}" for p in getattr(row, "people", ()))
     return secrets.find(typed(form), before)
