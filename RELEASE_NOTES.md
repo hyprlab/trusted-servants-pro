@@ -9,11 +9,13 @@ widget.
 
 ## Unreleased
 
+## 6.11.1 — 2026-12-30 (latest)
+
 Fixes:
 
 - no way to add someone to the Run Book without an account to sign in to
 
-## 6.11.0 — 2026-12-30 (latest)
+## 6.11.0 — 2026-12-30
 
 New features:
 
