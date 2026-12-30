@@ -67,7 +67,7 @@
     setTimeout(() => { window.tspLeaving = false; }, LEFT_MS); // it was a download, or the page was swapped
     return true;
   }
-  async function settle(bars) {
+  async function settle(bars, sending) {
     const answer = bars.length ? await askToSave(bars) : true;
     if (!answer) return false;
     if (answer === "other") return leaving();
@@ -78,22 +78,23 @@
       return false;
     }
     window.tspLeaving = false;
-    return !dialogEdited() || await askToDrop() ? leaving() : false;
+    return !dialogEdited(sending) || await askToDrop() ? leaving() : false;
   }
   /** Whether the page may be left: nothing is unsaved, or someone has answered.
-      `swap`: only its content is replaced, and Settings stays. */
-  async function mayLeave({ swap = false } = {}) {
+      `swap`: only its content is replaced, and Settings stays.
+      `sending`: the form that leaves it, whose own edits are being saved. */
+  async function mayLeave({ swap = false, sending = null } = {}) {
     if (asking) return false;
     const bars = savebars().filter(bar => !swap || !inSettings(bar));
-    if (!bars.length && !dialogEdited()) return true;
+    if (!bars.length && !dialogEdited(sending)) return true;
     asking = true;
     document.querySelector(":popover-open")?.hidePopover(); // it would cover the question
-    try { return await settle(bars); } finally { asking = false; }
+    try { return await settle(bars, sending); } finally { asking = false; }
   }
 
   // ———— Ways out ————
 
-  const unsaved = () => savebars().length > 0 || dialogEdited();
+  const unsaved = sending => savebars().length > 0 || dialogEdited(sending);
   const isPlain = e => e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
   /** Another page, in this tab. */
   function leads(link) {
@@ -116,9 +117,9 @@
   window.addEventListener("submit", async e => {
     const form = e.target, button = e.submitter;
     if (e.defaultPrevented || opensElsewhere(form, button)) return;
-    if (window.tspLeaving || isSettled(form) || !unsaved()) { leaving(); return; }
+    if (window.tspLeaving || isSettled(form) || !unsaved(form)) { leaving(); return; }
     e.preventDefault();
-    if (await mayLeave()) form.requestSubmit(button?.form === form ? button : undefined);
+    if (await mayLeave({ sending: form })) form.requestSubmit(button?.form === form ? button : undefined);
   });
 
   const inBuilder = () => document.body.classList.contains("tsp-builder-open") && Boolean(window.tspBuilderHost?.unsaved);

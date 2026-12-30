@@ -13,6 +13,10 @@ Changes:
 
 - Run Book: no made-up examples in empty fields
 
+Fixes:
+
+- "Leave without saving?" when saving a user, menu item, redirect or other edit panel
+
 ## 6.12.0 — 2026-12-30 (latest)
 
 New features:
