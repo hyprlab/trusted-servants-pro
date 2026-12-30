@@ -1,5 +1,6 @@
 {#- Pieces the run book's screens share. -#}
 {% from "_list_page.html" import sort_link %}
+{% from "_row_menu.html" import row_menu %}
 {% macro hidden() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
 
 {% macro day(d) %}{{ d.strftime('%b %-d, %Y') if d else '' }}{% endmacro %}
@@ -9,6 +10,18 @@
 
 {#- What to know before deleting someone; `user` is their TS Pro account, if any. -#}
 {% macro about_deleting(p, user=none) %}{% if p.accounts %}They are taken off {{ p.accounts|map(attribute='name')|join(', ') }}. If they know a password there, change it first. {% endif %}{% if p.has_left and user and not user.disabled and not p.keeps_user %}Their TS Pro account still works, and nothing will remind you of it. {% endif %}This can't be undone.{% endmacro %}
+
+{#- Beside the name of someone who is a TS Pro user; `marks` says whose
+    address is one's (known.marks). -#}
+{% macro linked(p, marks) %}{% if p.email and p.email|lower in marks.users %} <span class="badge rb-user">TS Pro user</span>{% endif %}{% endmacro %}
+
+{#- The people TS Pro knows (runbook/known.py). On an account's page, one that
+    is chosen ticks their box, and `holders` have theirs ticked. Without
+    `holders` it fills in the form of a new person. -#}
+{% macro choose(people, marks, holders=none) %}{% call row_menu('Link existing user', cls='row-menu--start rb-pick row-menu--arrow') %}
+  <div class="fb-search rb-find" data-row-menu-stay data-editor-ignore>{{ icon('search') }}<input type="search" placeholder="Search people" aria-label="Search people" autocomplete="off" data-find-person></div>
+  <div class="rb-choose">{% for p in people %}{% set member = 'Intergroup Member' if p.intergroup or p.email and p.email|lower in marks.intergroup else '' %}
+  <button type="button" class="row-menu-item" role="menuitem" data-find="{{ [p.name, p.role, p.email, member]|join(' ')|lower }}"{% if holders is none %}{% if p.username %} data-user="{{ p.username }}"{% endif %} data-fill="{{ {'name': p.name, 'role': p.role, 'email': p.email, 'phone': p.phone}|tojson|forceescape }}"{% else %} data-pick="rb-{{ p.field or 'person' }}-{{ p.id }}"{% if p in holders %} hidden{% endif %}{% endif %}><span>{{ p.name }}{% if member %} <span class="badge rb-user">{{ member }}</span>{% endif %}{{ linked(p, marks) }}{% for more in (p.role, p.email) if more and more != p.name %}<small class="muted">{{ more }}</small>{% endfor %}</span></button>{% endfor %}<p class="muted small rb-nobody" role="status"></p></div>{% endcall %}{% endmacro %}
 
 {#- An empty list; the caller supplies the button. -#}
 {% macro empty(ico, text) %}<div class="fb-empty"><span class="fb-empty-icon" aria-hidden="true">{{ icon(ico) }}</span><p>{{ text }}</p>{{ caller() }}</div>{% endmacro %}

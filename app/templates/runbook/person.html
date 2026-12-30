@@ -1,7 +1,7 @@
 {#- Someone in the run book: who they are, the accounts they can sign in to,
     and what is left to do with each when they leave. -#}
 {% extends "base.html" %}
-{% from "runbook/_parts.html" import hidden, day, about_deleting %}
+{% from "runbook/_parts.html" import hidden, day, about_deleting, choose %}
 {% block heading %}{{ 'Edit ' ~ person.name if person else 'Add a person' }}{% endblock %}
 {% block top_actions %}<a class="btn" href="{{ url_for('main.runbook_people') }}">← People</a>
   {% if not person %}<button form="rb-person-form" class="btn btn-primary">{{ icon('plus') }} Add the person</button>
@@ -14,6 +14,8 @@
   <section class="card st-studio post-studio" data-no-collapse><div class="st-body st-body--split">
     <div class="post-studio-main">
       <label class="post-title-field">Name<input name="name" required maxlength="160" class="post-title-input" value="{{ person.name if person }}"{% if not person %} autofocus{% endif %}></label>
+      {% if people %}<div class="rb-add">{{ choose(people, marks) }}
+        <div class="rb-linked" hidden><span id="rb-linked"><span class="badge badge-success" data-linked="user">{{ icon('link') }} Linked to TS Pro user <span></span></span><span class="badge" data-linked="member">Intergroup Member: <span></span></span></span><button type="button" class="btn btn-sm" data-unfill aria-describedby="rb-linked">Remove</button></div></div>{% endif %}
       <h2 class="rb-title">Can sign in to</h2>
       {# Every account has all of its parts; which of them show follows its box (34-run-book.css). #}
       {% if items %}<ul class="rb-changes">{% for a, change, can_undo in items %}<li{% if change %} class="is-changed"{% endif %}>
@@ -34,7 +36,7 @@
         <label>Website<input name="url" maxlength="500" inputmode="url" value="{{ person.url if person }}" placeholder="https://"></label>
         <label>Notes<textarea name="notes" rows="3" placeholder="When to call, who to ask for">{{ person.notes if person }}</textarea></label>
         {% if person %}<div class="rb-side-actions"><button class="btn btn-sm" formaction="{{ url_for('main.runbook_left', person_id=person.id) }}" name="has_left" value="{{ 0 if person.has_left else 1 }}">{% if person.has_left %}{{ icon('rotate-ccw') }} They haven't left{% else %}{{ icon('log-out') }} Mark as left{% endif %}</button></div>{% endif %}</div>
-      {% if user %}<div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('log-in') }}Connected TS Pro account</h3>
+      {% if user %}<div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('log-in') }}Linked TS Pro account</h3>
         <dl class="pe-facts"><dt>Username</dt><dd>{{ user.username }}</dd>
           <dt>Sign-in</dt><dd>{{ 'Disabled' if user.disabled else 'Still works' ~ (', as an admin' if user.is_admin()) }}</dd>
           {% if user.alert_groups %}<dt>Email alerts</dt><dd>{{ user.alert_groups|map(attribute='name')|join(', ') }}</dd>{% endif %}</dl>

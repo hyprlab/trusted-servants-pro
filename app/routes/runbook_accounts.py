@@ -5,7 +5,7 @@ password is kept and who can sign in."""
 from flask import abort, flash, redirect, request, url_for
 
 from ..models import RunbookAccount, RunbookPasswordChange, RunbookPerson, RunbookRenewal, db
-from ..runbook import due, forms, handover
+from ..runbook import due, forms, handover, known
 from .core import _get_site_setting, bp
 from .runbook import in_order, matching, render, runbook_required
 from .runbook_records import (
@@ -43,11 +43,9 @@ def runbook_accounts():
 
 def _choices(holders):
     """Whom to choose from: ``holders``, in case they are taken off, the people
-    in the run book who haven't left, and the TS Pro users who aren't in it.
-    Each with the name of their box in the form, by name."""
+    in the run book who haven't left, and the others TS Pro knows, by name."""
     people = [p for p in RunbookPerson.query if p in holders or not p.has_left]
-    rows = [*(("person", p) for p in people), *(("user", u) for u in forms.other_users())]
-    return sorted(rows, key=lambda row: row[1].name.lower())
+    return known.by_name([*people, *known.others()])
 
 
 @bp.route("/runbook/accounts/new")
@@ -64,6 +62,7 @@ def runbook_account(account_id=None):
         "accounts",
         account=account,
         people=_choices(holders),
+        marks=known.marks(),
         holders=holders,
         news=handover.waiting(account) if account else [],
         change=change if change and change.changed_on == today and handover.can_undo(change) else None,
