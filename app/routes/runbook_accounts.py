@@ -13,8 +13,8 @@ from .runbook_records import add_page, by_name, save_page
 # How the Accounts list can be narrowed down: key, label, test.
 FILTERS = (
     ("nobody", "Nobody can sign in", lambda a, now: not due.reach(a)),
-    ("left", "Known to someone who left", lambda a, now: bool(due.left(a))),
-    ("old", "Password over a year old", due.is_old),
+    ("left", "Someone left", lambda a, now: bool(due.left(a))),
+    ("old", "Old password", due.is_old),
     ("nowhere", "Password not found", lambda a, now: not a.kept_in and not a.kept_url),
 )
 
