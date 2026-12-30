@@ -491,6 +491,10 @@ SITE_SETTING_LATER_COLUMNS = (
     # The email when storage is nearly full (Settings > Domain / Email).
     ("storage_alert_enabled", "BOOLEAN NOT NULL DEFAULT 1"),
     ("storage_alert_sent", "VARCHAR(64)"),
+    # Who gets the email alerts (Settings > Email Alerts).
+    ("backup_alert_to", "VARCHAR(500)"),
+    ("storage_alert_to", "VARCHAR(500)"),
+    ("alerts_off", "TEXT"),
 )
 
 # A page's particles (app/page_look.py).

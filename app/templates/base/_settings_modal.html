@@ -19,6 +19,7 @@
         ('login-screen', 'Login Screen', 'sparkles', False),
         ('sidebar', 'Sidebar links', 'panel-left', False),
         ('email', 'Domain / Email', 'mail', False),
+        ('email-alerts', 'Email Alerts', 'bell', False),
         ('timezone', 'Timezone', 'clock', False),
         ('alert', 'Alert Bar', 'megaphone', False),
         ('security', 'Security', 'shield', False),
@@ -39,7 +40,8 @@
       'branding': 'logo, icon, favicon, identity, link preview',
       'login-screen': 'sign in page, welcome screen, background, particles',
       'sidebar': 'menu, navigation, external links, webmail, bookmarks',
-      'email': 'smtp, mail server, notifications, relay, web address, site url',
+      'email': 'smtp, mail server, relay, web address, site url',
+      'email-alerts': 'notifications, recipients, who gets notified, alert emails, groups, technical contact',
       'timezone': 'clock, local time, date',
       'alert': 'banner, announcement, message to everyone, notice',
       'security': 'captcha, bot protection, turnstile',
@@ -132,6 +134,15 @@
       </div>
       {% include "base/_settings_sidebar.html" %}
       {% include "base/_settings_email.html" %}
+      <div class="settings-pane" data-pane="email-alerts">
+        <iframe class="settings-frame" data-src="{{ url_for('main.email_alerts') }}?embed=1"></iframe>
+        {# What the search finds in the page above. #}
+        <span hidden data-find-title="Who gets which email" data-find-at=".alerts-form"
+              data-find="recipients, notification emails, new accounts, sign-ups, groups to approve, claims, backup failed, storage alert, disk space, disk full, turn off emails"></span>
+        <span hidden data-find-title="Alert groups" data-find-at=".alert-groups"
+              data-find="technical contact, public information chair, PIC, admins, add a group, mailing group, roles"></span>
+      </div>
+
       {% include "base/_settings_timezone.html" %}
       {% include "base/_settings_alert.html" %}
       {% include "base/_settings_security.html" %}

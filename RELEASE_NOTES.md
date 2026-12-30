@@ -9,6 +9,21 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- Email Alerts in Settings: choose who gets each email about forms, access requests, backups and storage
+- groups of people who get the same emails, such as Public information or Technical
+- a switch for each email
+
+Changes:
+
+- "Send access requests to" and Storage Alert moved from Domain / Email to Email Alerts
+- a form's Delivery tab has the same groups to choose from
+
+Fixes:
+
+- no email about a recovery contact request reported as not theirs when sending through TS Pro Relay
+
 ## 6.9.0 — 2026-12-30 (latest)
 
 New features:

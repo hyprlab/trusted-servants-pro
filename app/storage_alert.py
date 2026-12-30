@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The email to admins when storage is nearly full.
+"""The email when storage is nearly full.
 
 The backup scheduler's thread calls ``check`` once a minute, so one worker
 does it. A disk is reported once, when it reaches ALERT_AT, and again only
@@ -11,8 +11,8 @@ import time
 
 from flask import render_template, url_for
 
-from . import diskcheck
-from .models import SiteSetting, User, db
+from . import alerts, diskcheck
+from .models import SiteSetting, db
 
 logger = logging.getLogger(__name__)
 
@@ -33,12 +33,12 @@ def _remember(site, labels):
 
 
 def _send(site, disks):
-    """Email every active admin about ``disks``; True once it is sent."""
+    """Email whoever gets this alert about ``disks``; True once it is sent."""
     from .frontend import _render_branded_email
     from .mail import send_mail
 
-    admins = [u.email for u in User.query.filter_by(role="admin", disabled=False) if u.email]
-    if not admins:
+    recipients = alerts.recipients(site, "storage")
+    if not recipients:
         return False
     # Without a site URL there is no address to link to: nobody asked for a page.
     base = (site.site_url or "").strip().rstrip("/")
@@ -58,9 +58,9 @@ def _send(site, disks):
         ],
         cta_url=link,
         cta_label="Open Backups",
-        meta_text="Admins can turn this email off in Settings > Domain / Email.",
+        meta_text="Admins choose who gets this email in Settings > Email Alerts.",
     )
-    ok, error = send_mail(site, admins, subject, text, body_html=html)
+    ok, error = send_mail(site, recipients, subject, text, body_html=html)
     if not ok:
         logger.warning("storage alert not sent: %s", error)
     return ok

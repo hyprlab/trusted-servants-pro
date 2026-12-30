@@ -232,6 +232,14 @@ class Website:
         """Whether the logo may not read on the top of a themed email."""
         return look["themed"]
 
+    # ———— Email alerts ————
+
+    def alerts(self):
+        """The emails it sends the people who run it (alerts.py)."""
+        from ..alerts import of_website
+
+        return of_website()
+
     # ———— TS Pro admin ————
 
     counts = ()  # its "needs attention" counts (attention.py)

@@ -107,7 +107,7 @@ The installer's `docker-compose.yml` is configured with three independent safegu
 - **Watchtower removes the old image after each auto-update** (`WATCHTOWER_CLEANUP=true`). This only covers updates Watchtower itself performs. Anything pulled or re-tagged another way is left behind, which is why the janitor above exists. Without *either*, a long-running box can pile up *hundreds* of stale images.
 - **Container logs are capped** (`max-size: 10m`, `max-file: 3` per service), so the default unbounded `json-file` driver can't grow without limit.
 
-On top of these, TS Pro shows admins a **low-disk-space warning** (a banner on every admin page and an entry in the Notification Center) when the data volume or host disk crosses 85%, so you get runway to act before anything fails. Every admin also gets an email at the same point, once outgoing email is set up. **Storage Alert** under **Settings → Domain / Email** turns that off.
+On top of these, TS Pro shows admins a **low-disk-space warning** (a banner on every admin page and an entry in the Notification Center) when the data volume or host disk crosses 85%, so you get runway to act before anything fails. Every admin also gets an email at the same point, once outgoing email is set up. **Settings → Email Alerts** sends it to other people or turns it off.
 
 If you installed an **older release** (before these settings shipped) and your disk is filling up, you can reclaim space and adopt the new settings without a reinstall:
 

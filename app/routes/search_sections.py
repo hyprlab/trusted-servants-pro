@@ -27,7 +27,13 @@ SETTINGS_TABS = [
     (
         "email",
         "Domain / Email",
-        "smtp email domain notifications relay sending storage disk full alert",
+        "smtp email domain relay sending",
+        False,
+    ),
+    (
+        "email-alerts",
+        "Email Alerts",
+        "email alerts notifications recipients groups technical contact claims storage disk full backup failed",
         False,
     ),
     ("timezone", "Timezone", "server timezone clock", False),

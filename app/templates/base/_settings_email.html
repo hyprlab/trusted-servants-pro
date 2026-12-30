@@ -22,11 +22,11 @@
         <section class="card data-card" data-find="email settings, outgoing mail, mail server, send email, gmail, notifications, relay, mailgun, sendgrid">
           <div class="data-card-head">
             {{ icon('mail') }}
-            <span>SMTP Server {% call chip('SMTP Server') %}Sends the codes and links groups sign up with, and the messages to admins.{% endcall %}</span>
+            <span>SMTP Server {% call chip('SMTP Server') %}Sends the codes and links groups sign up with, and the alerts to admins. Who gets those is under Email Alerts.{% endcall %}</span>
           </div>
           <form class="form" method="post" action="{{ url_for('main.email_save') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <label data-find="mail transport, api relay, direct smtp, blocked ports, digitalocean">{% call hrow('Sending method') %}Use <b>API relay</b> when your host blocks outbound SMTP ports (e.g. DigitalOcean). The app sends each message over HTTPS to a relay container that does the SMTP delivery. <b>From email / From name</b> and access-request recipients apply to both modes.{% endcall %}
+            <label data-find="mail transport, api relay, direct smtp, blocked ports, digitalocean">{% call hrow('Sending method') %}Use <b>API relay</b> when your host blocks outbound SMTP ports (e.g. DigitalOcean). The app sends each message over HTTPS to a relay container that does the SMTP delivery. <b>From email / From name</b> apply to both modes.{% endcall %}
               <select name="mail_transport" id="mailTransportSelect">
                 <option value="smtp" {% if (site.mail_transport or 'smtp') != 'relay' %}selected{% endif %}>Direct SMTP</option>
                 <option value="relay" {% if (site.mail_transport or 'smtp') == 'relay' %}selected{% endif %}>API relay (HTTPS)</option>
@@ -92,32 +92,7 @@
               <label data-find="sender address, noreply, reply address">From email<input name="smtp_from_email" type="email" value="{{ site.smtp_from_email or '' }}" placeholder="noreply@example.com"></label>
               <label data-find="sender name">From name<input name="smtp_from_name" type="text" value="{{ site.smtp_from_name or '' }}" placeholder="Trusted Servants Pro"></label>
             </div>
-            <label data-find="new accounts, sign-ups, claims, notification recipients, who gets notified">{% call hrow('Send notices to') %}New accounts and claimed marathons are emailed here, unless another address is set under Marathons &rarr; Accounts. Separate multiple recipients with commas.{% endcall %}
-              <input name="access_request_to" type="text" value="{{ site.access_request_to or '' }}" placeholder="admin@example.com">
-            </label>
             <div class="data-card-actions"><button class="btn btn-primary">Save Email Settings</button></div>
-          </form>
-        </section>
-
-        {# ── Storage alert ───────────────────────────────────────── #}
-        <section class="card data-card" data-find="disk space, disk full, running out of space, notification, warning, volume">
-          <div class="data-card-head">
-            {{ icon('hard-drive') }}
-            <span>Storage Alert {% call chip('Storage Alert') %}Sent once when the data volume or the server's disk reaches 85%, and again only after it has dropped below 80%. It uses the email settings above.{% endcall %}</span>
-          </div>
-          <form class="form" method="post" action="{{ url_for('main.storage_alert_save') }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <div class="special-page-row">
-              <div class="special-page-info">
-                <div class="u-name">Email admins when storage is 85% full</div>
-                <div class="muted small">{% if site.mail_ready() %}Goes to every admin's email address.{% else %}Needs the email settings above before it can send.{% endif %}</div>
-              </div>
-              <label class="mode-toggle" title="Email admins when storage is 85% full">
-                <input type="checkbox" name="storage_alert_enabled" value="1" {% if site.storage_alert_enabled %}checked{% endif %}>
-                <span class="mode-track"><span class="mode-thumb"></span></span>
-              </label>
-            </div>
-            <div class="data-card-actions"><button class="btn btn-primary">Save Storage Alert</button></div>
           </form>
         </section>
 
@@ -130,7 +105,7 @@
           <form class="form" method="post" action="{{ url_for('main.email_test') }}"
                 data-savebar-skip="1" data-email-test-form>
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <label>Recipient<input name="to" type="email" placeholder="{{ site.access_request_to or site.smtp_from_email or 'you@example.com' }}"></label>
+            <label>Recipient<input name="to" type="email" placeholder="{{ site.smtp_from_email or 'you@example.com' }}"></label>
             <div class="data-card-actions"><button class="btn">Send Test</button></div>
           </form>
         </section>

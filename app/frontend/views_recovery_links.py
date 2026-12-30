@@ -5,6 +5,7 @@ throttled contact relay.
 
 from flask import abort, redirect, render_template, request, url_for
 
+from .. import alerts
 from .blueprint import bp
 from .branded_email import _branded_field, _render_branded_email
 from .context import _frontend_context, _frontend_gate, _site
@@ -57,10 +58,8 @@ def recovery_contacts_confirm(token):
             actor="Visitor",
         )
         # Optional admin FYI that the removal went through.
-        recipients = (
-            getattr(site, "recovery_contacts_to", None) or getattr(site, "access_request_to", None) or ""
-        ).strip()
-        if getattr(site, "recovery_contacts_removal_alerts", False) and site.mail_ready() and recipients:
+        recipients = alerts.recipients(site, "recovery_removal")
+        if site.mail_ready() and recipients:
             site_label = site.frontend_title or "Trusted Servants"
             body_html = _render_branded_email(
                 site,
@@ -191,10 +190,8 @@ def recovery_contacts_disavow(token):
     )
 
     # Optional admin alert (reuses the removal-alerts toggle).
-    recipients = (
-        getattr(site, "recovery_contacts_to", None) or getattr(site, "access_request_to", None) or ""
-    ).strip()
-    if getattr(site, "recovery_contacts_removal_alerts", False) and site.smtp_host and recipients:
+    recipients = alerts.recipients(site, "recovery_removal")
+    if site.mail_ready() and recipients:
         site_label = site.frontend_title or "Trusted Servants"
         try:
             _wt_url = url_for("main.watchtower", _external=True)

@@ -7,6 +7,7 @@ also registers every class, which relationships declared by class name
 need."""
 
 from ..websites import load_all
+from .alerts import AlertGroup, alert_group_users
 from .backups import (
     BACKUP_KINDS,
     BACKUP_STATUS,
@@ -111,6 +112,7 @@ from .zoom import (
 __all__ = [
     "AccessRequest",
     "ActivityLog",
+    "AlertGroup",
     "BACKUP_KINDS",
     "BACKUP_STATUS",
     "BackupRun",
@@ -175,6 +177,7 @@ __all__ = [
     "WpFieldMapping",
     "ZoomAccount",
     "ZoomOtpEmail",
+    "alert_group_users",
     "blog_post_categories",
     "blog_post_tags",
     "db",
