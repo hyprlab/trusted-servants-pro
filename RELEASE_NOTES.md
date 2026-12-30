@@ -17,6 +17,8 @@ New features:
 
 Changes:
 
+- sign in with your email: no more usernames, but old ones still work
+- password emails greet people by name
 - new accounts get their first password from a link
 - a new password signs the account out on every other device
 - email of a new account: no list of what the role can do

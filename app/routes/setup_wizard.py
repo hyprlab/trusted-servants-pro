@@ -66,7 +66,7 @@ def _set_own_password(pw):
 def _validate_password_strength(pw, user):
     from ..auth.policy import validate_password_policy
 
-    ok, errors = validate_password_policy(pw, username=user.username, email=user.email)
+    ok, errors = validate_password_policy(pw, email=user.email)
     if not ok:
         return " ".join(errors)
     if user.check_password(pw):

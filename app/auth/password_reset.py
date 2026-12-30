@@ -11,7 +11,6 @@ from datetime import datetime
 
 from flask import current_app, flash, make_response, redirect, render_template, request, url_for
 from flask_login import current_user, logout_user
-from sqlalchemy import func
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .. import activity
@@ -57,7 +56,7 @@ def _record_reset_request(ip, identifier):
 
 def send_existing_account_help(user, ip):
     """Email an access requester whose address already has an account:
-    their username, a sign-in link and, when self-service reset is allowed
+    a sign-in link and, when self-service reset is allowed
     on the account, a link for a new password. The public form shows every
     requester the same reply, so only the inbox owner learns the account
     exists. Shares the forgot-password rate limit (keyed on the email) so
@@ -113,7 +112,7 @@ def forgot_password():
         return render_template("forgot_password.html")
     identifier = (request.form.get("identifier") or "").strip()
     if not identifier:
-        flash("Enter the email or username on the account.", "danger")
+        flash("Enter the email on your account.", "danger")
         return render_template("forgot_password.html")
     # Counted whether or not it matches an account.
     ip = request.remote_addr or "unknown"
@@ -121,9 +120,7 @@ def forgot_password():
         flash("Too many password-reset requests. Please wait a few minutes and try again.", "danger")
         return render_template("forgot_password.html"), 429
     _record_reset_request(ip, identifier)
-    user = User.query.filter(
-        (func.lower(User.email) == identifier.lower()) | (func.lower(User.username) == identifier.lower())
-    ).first()
+    user = User.by_sign_in(identifier)
     if user:
         _send_forgotten(user, identifier)
     return render_template(
@@ -144,7 +141,7 @@ def _page(status=200, **values):
 
 
 def _show_new(link):
-    password = generate_password(username=link.user.username, email=link.user.email)
+    password = generate_password(email=link.user.email)
     link.pending_hash = generate_password_hash(password)
     db.session.commit()
     return _page(user=link.user, password=password)

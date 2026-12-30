@@ -20,28 +20,7 @@
       <input type="hidden" name="reset_allowed_present" value="1">
       <input type="hidden" name="mfa_present" value="1">
       <div class="modal-body">
-        <section class="card data-card dlg-section">
-          <div class="dlg-section-intro">
-            <div class="data-card-head">{{ icon('user') }}<span>Profile</span></div>
-            <p>Who this is and how to reach them. They sign in with the username.</p>
-          </div>
-          <div class="dlg-section-fields">
-            <div class="form dlg-fields-2">
-              <label>Username
-                <input name="username" id="user-edit-username" required maxlength="255">
-              </label>
-              <label>Name
-                <input name="name" id="user-edit-name" maxlength="120" placeholder="(optional)">
-              </label>
-              <label>Email
-                <input name="email" id="user-edit-email" type="email" required>
-              </label>
-              <label>Phone
-                <input name="phone" id="user-edit-phone" type="tel" placeholder="(optional)">
-              </label>
-            </div>
-          </div>
-        </section>
+        {{ profile_card(ids='user-edit') }}
         <section class="card data-card dlg-section">
           <div class="dlg-section-intro">
             <div class="data-card-head">{{ icon('award') }}<span>Role</span></div>
@@ -57,6 +36,18 @@
             <p>How they get into their account, and what happens when they forget the password.</p>
           </div>
           <div class="dlg-section-fields user-edit-toggles">
+            {# Only for an account from before people signed in with their email. #}
+            <div id="user-edit-old-username">
+              <input type="hidden" name="old_username_present" value="1">
+              <label class="mode-toggle user-edit-toggle">
+                <input type="checkbox" name="old_username" value="1">
+                <span class="mode-track"><span class="mode-thumb"></span></span>
+                <span class="user-edit-toggle-label">
+                  <b>Old username still works</b>
+                  <span class="muted smaller">They can sign in with “<span data-old-username></span>” too. Once off, it can't be turned on again.</span>
+                </span>
+              </label>
+            </div>
             <label class="mode-toggle user-edit-toggle"
                    title="Allow this user to use the public Forgot Password flow. Admins can always reset the password regardless of this switch.">
               <input type="checkbox" id="user-edit-reset-allowed">

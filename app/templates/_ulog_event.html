@@ -11,7 +11,7 @@
   <span class="ulog-event-icon">{{ icon(ev.icon) }}</span>
   <div class="ulog-event-body">
     <div class="ulog-event-title">
-      {% if show_all %}{% if ev.user_id %}<a class="ulog-event-user" href="{{ url_for('main.watchtower_access') }}?user_id={{ ev.user_id }}">{{ ev.username or 'user #' ~ ev.user_id }}</a>{% else %}<span class="muted">deleted user</span>{% endif %} · {% endif %}
+      {% if show_all %}{% if ev.user_id %}<a class="ulog-event-user" href="{{ url_for('main.watchtower_access') }}?user_id={{ ev.user_id }}">{{ ev.who or 'user #' ~ ev.user_id }}</a>{% else %}<span class="muted">deleted user</span>{% endif %} · {% endif %}
       {{ ev.label }}
     </div>
     {% if ev.summary %}<div class="ulog-event-summary muted small">{{ ev.summary }}</div>{% endif %}

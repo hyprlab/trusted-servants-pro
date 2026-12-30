@@ -25,7 +25,7 @@
 {% macro _avatar(s) %}<span class="lst-thumb lst-thumb--person" aria-hidden="true">{{ s.name|initials if s.name else '?' }}</span>{% endmacro %}
 {# Only someone with a portal account is marked: most were added by hand. #}
 {% macro _account(s) %}
-  {% if s.user %}<span class="lst-acct" title="Joined from their dashboard">{{ icon('user') }}<span>{{ s.user.username }}</span></span>{% endif %}
+  {% if s.user %}<span class="lst-acct" title="Joined from their dashboard">{{ icon('user') }}<span>{{ s.user.display_name }}</span></span>{% endif %}
 {% endmacro %}
 {% macro _actions(s, compact=False) %}
   {% call row_menu('Actions' if not compact else 'Actions for ' ~ s.name, compact=compact) %}
@@ -101,7 +101,7 @@
           <h2 class="ts-upd-title">{{ u.subject }}</h2>
           <div class="ts-upd-facts muted small">
             <span>{{ icon('clock') }}{{ u.started_at|fmt_site_local('%b %-d, %Y · %-I:%M %p %Z') if u.started_at }}</span>
-            <span>{{ icon('user') }}{{ u.sent_by.username if u.sent_by else 'a deleted user' }}</span>
+            <span>{{ icon('user') }}{{ u.sent_by.display_name if u.sent_by else 'a deleted user' }}</span>
             {% if _aud %}<span>{{ icon('users') }}{% if _aud.mode == 'all' %}Everyone{% else %}{% for g in _aud.groups %}{{ GROUPS.get(g, g)|capitalize if loop.first else GROUPS.get(g, g) }}{{ ', ' if not loop.last }}{% endfor %}{% if _aud.picked %} ({{ _aud.picked }} picked){% endif %}{% endif %}</span>{% endif %}
           </div>
         </div>

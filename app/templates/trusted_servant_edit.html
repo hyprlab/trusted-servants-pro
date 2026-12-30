@@ -58,7 +58,7 @@
             {% endif %}
             {% if _new %}
             {% elif sub.user %}
-            <p class="pe-fact"><span class="lst-acct">{{ icon('user') }}<span>{{ sub.user.username }}</span></span></p>
+            <p class="pe-fact"><span class="lst-acct">{{ icon('user') }}<span>{{ sub.user.display_name }}</span></span></p>
             <p class="muted small">They joined from their dashboard and can change these details there. Edits here replace what they entered.</p>
             {% else %}
             <p class="muted small">None: an admin added them, so only admins can change or remove this entry.</p>

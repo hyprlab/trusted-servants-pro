@@ -178,7 +178,7 @@ def recovery_contacts_bulk():
     action = request.form.get("action")
     ids = [int(i) for i in request.form.getlist("ids") if str(i).isdigit()]
     rows = RecoveryContact.query.filter(RecoveryContact.id.in_(ids)).all() if ids else []
-    actor = f"admin: {current_user.username}"
+    actor = f"admin: {current_user.display_name}"
     done = 0
     for e in rows:
         if action == "approve" and not e.approved and not (e.wants_update or e.wants_removal):
@@ -256,7 +256,7 @@ def recovery_contacts_manual_add():
     db.session.add(e)
     db.session.commit()
     log_recovery_contact(
-        "manual_add", "Added manually by admin", entry_name=name, actor=f"admin: {current_user.username}"
+        "manual_add", "Added manually by admin", entry_name=name, actor=f"admin: {current_user.display_name}"
     )
     flash(f"Added {name} to Recovery Contacts.", "success")
     return redirect(url_for("main.recovery_contacts_editor", eid=e.id))
@@ -274,7 +274,7 @@ def recovery_contacts_approve(eid):
         "approved",
         "Approved and published by admin",
         entry_name=e.name,
-        actor=f"admin: {current_user.username}",
+        actor=f"admin: {current_user.display_name}",
     )
     flash(f"Approved {e.name} — now visible on the public Recovery Contacts page.", "success")
     return _rc_back()
@@ -311,7 +311,7 @@ def recovery_contacts_apply_update(eid):
         "update_applied",
         "Update applied to the listing by admin",
         entry_name=target.name,
-        actor=f"admin: {current_user.username}",
+        actor=f"admin: {current_user.display_name}",
     )
     flash(f"Updated {target.name} from the submission.", "success")
     if re.search(r"/recovery-contacts/%d(?:[/?#]|$)" % eid, _safe_referrer() or ""):
@@ -340,7 +340,7 @@ def recovery_contacts_apply_removal(eid):
             "removal_applied",
             "Removed from the list by admin (removal request)",
             entry_name=name,
-            actor=f"admin: {current_user.username}",
+            actor=f"admin: {current_user.display_name}",
         )
         flash(f"Removed {name} from the list per their request.", "success")
     else:
@@ -349,7 +349,7 @@ def recovery_contacts_apply_removal(eid):
             "dismissed",
             "Removal request dismissed by admin (no matching entry)",
             entry_name=sub_name,
-            actor=f"admin: {current_user.username}",
+            actor=f"admin: {current_user.display_name}",
         )
         flash("Dismissed the removal request — no matching entry was found.", "info")
     return _rc_back(eid)
@@ -367,7 +367,7 @@ def recovery_contacts_unapprove(eid):
         "unapproved",
         "Moved back to pending by admin",
         entry_name=e.name,
-        actor=f"admin: {current_user.username}",
+        actor=f"admin: {current_user.display_name}",
     )
     flash(f"Moved {e.name} back to pending review.", "info")
     return _rc_back()
@@ -393,7 +393,7 @@ def recovery_contacts_visibility(eid):
             "visibility",
             f"Set {field} {'shown' if on else 'hidden'} by admin",
             entry_name=e.name,
-            actor=f"admin: {current_user.username}",
+            actor=f"admin: {current_user.display_name}",
         )
     return _rc_back()
 
@@ -415,7 +415,7 @@ def recovery_contacts_update(eid):
     e.note = (request.form.get("note") or "").strip() or None
     db.session.commit()
     log_recovery_contact(
-        "edited", "Edited by admin", entry_name=e.name, actor=f"admin: {current_user.username}"
+        "edited", "Edited by admin", entry_name=e.name, actor=f"admin: {current_user.display_name}"
     )
     # The review card's buttons save the edits first, then act.
     then = request.form.get("then")
@@ -441,7 +441,7 @@ def recovery_contacts_delete(eid):
     db.session.delete(e)
     db.session.commit()
     log_recovery_contact(
-        "deleted", "Deleted by admin", entry_name=name, actor=f"admin: {current_user.username}"
+        "deleted", "Deleted by admin", entry_name=name, actor=f"admin: {current_user.display_name}"
     )
     flash(f"Removed {name} from Recovery Contacts.", "info")
     return _rc_back(eid)

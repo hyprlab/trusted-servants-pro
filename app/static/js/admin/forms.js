@@ -232,7 +232,7 @@
 
   // Access Requests → Create User: open Settings → Users with the iframe
   // reloaded against query params so the Create User form arrives
-  // pre-populated. Email seeds username + email; name and phone are
+  // pre-populated. Email, name and phone are
   // forwarded so the admin doesn't have to retype anything from the
   // request row they just clicked.
   onEachPage(() => document.querySelectorAll("[data-create-user-from-request]").forEach(btn => {

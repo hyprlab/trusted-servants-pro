@@ -60,8 +60,8 @@ things up.
 - Visitors ask for an account from the sign-in page or a popup on the public
   site.
 - New accounts start as Viewer and join the trusted servants email list.
-- An email that already has an account is sent its username and sign-in and
-  reset links instead.
+- An email that already has an account is sent sign-in and reset
+  links instead.
 
 ## Roles and security
 

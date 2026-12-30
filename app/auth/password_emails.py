@@ -38,6 +38,10 @@ def _send(user, subject, intro, *, buttons, note, fields=()):
     return send_mail(site, user.email, subject, "\n".join([*lines, "", note]), body_html=html)
 
 
+def _hello(user):
+    return f"Hello {user.name}," if user.name else "Hello,"
+
+
 def _once(kind):
     return f"The link works once, for {valid_for(kind)}."
 
@@ -51,7 +55,7 @@ def _send_forgot(user, url):
     return _send(
         user,
         "Reset your {site} password",
-        f"Hello {user.username}, someone requested a password reset for your {{site}} account. If that was "
+        f"{_hello(user)} someone requested a password reset for your {{site}} account. If that was "
         f"you, use the button below to get a new password. {_once('forgot')}",
         buttons=[{"url": url, "label": "Get a new password"}],
         note="If you didn't request this, you can safely ignore this email. Your password stays the same.",
@@ -62,7 +66,7 @@ def _send_from_admin(user, url):
     return _send(
         user,
         "Get a new {site} password",
-        f"Hello {user.username}, an administrator sent you this link to get a new password for {{site}}. "
+        f"{_hello(user)} an administrator sent you this link to get a new password for {{site}}. "
         f"{_once('admin')}",
         buttons=[{"url": url, "label": "Get a new password"}],
         note=IGNORE,
@@ -74,9 +78,9 @@ def _send_invite(user, url):
     return _send(
         user,
         "Your {site} account",
-        f"Hello {user.name or user.username}, an account has been created for you on {{site}}. Use the button "
+        f"{_hello(user)} an account has been created for you on {{site}}. Use the button "
         f"below to get your password and sign in. {_once('invite')}",
-        fields=[("Username", user.username), ("Role", role)],
+        fields=[("Sign in with", user.email), ("Role", role)],
         buttons=[{"url": url, "label": "Get your password"}],
         note=f'If the link no longer works, choose "Forgot password?" on the sign-in page. {IGNORE}',
     )
@@ -89,9 +93,9 @@ def send_existing_account(user, url):
     from ..routes import _public_url_for
 
     how = (
-        f"Sign in below, or get a new password if you've forgotten it. {_once('forgot')}"
+        f"Sign in with it below, or get a new password if you've forgotten it. {_once('forgot')}"
         if url
-        else "Sign in below. If you've forgotten your password, ask an administrator to reset it."
+        else "Sign in with it below. If you've forgotten your password, ask an administrator to reset it."
     )
     buttons = [{"url": _public_url_for("auth.login"), "label": "Sign in", "style": "primary"}]
     if url:
@@ -99,8 +103,8 @@ def send_existing_account(user, url):
     return _send(
         user,
         "You already have a {site} account",
-        f"Hello {user.name or user.username}, someone asked for access to {{site}} with this email address, "
-        f"which already has an account. Your username is {user.username}. {how}",
+        f"{_hello(user)} someone asked for access to {{site}} with this email address, "
+        f"which already has an account. {how}",
         buttons=buttons,
         note="If you need different access, an administrator has your request. If you didn't ask for access, "
         "you can ignore this email; nothing on your account has changed.",

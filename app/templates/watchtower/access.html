@@ -98,7 +98,7 @@
       <tr>
         <td data-label="IP">{{ ip_cell(b.ip) }}</td>
         <td class="muted small" data-label="Reason">{{ b.reason or '—' }}</td>
-        <td class="muted small" data-label="Blocked by">{{ b.blocked_by_user.username if b.blocked_by_user else '—' }}</td>
+        <td class="muted small" data-label="Blocked by">{{ b.blocked_by_user.display_name if b.blocked_by_user else '—' }}</td>
         <td class="muted small" data-label="Blocked at">{{ b.blocked_at|fmt_site_local('%b %d, %H:%M') }}</td>
         <td class="muted small" data-label="Expires">{% if b.expires_at %}{{ b.expires_at|fmt_site_local('%b %d, %H:%M') }}{% else %}Permanent{% endif %}</td>
         <td data-label="Hits">{{ b.hit_count or 0 }}</td>
@@ -123,7 +123,7 @@
       <select name="user_id" onchange="this.form.submit()">
         <option value="all" {% if show_all %}selected{% endif %}>All users</option>
         {% for u in users %}
-        <option value="{{ u.id }}" {% if not show_all and selected and u.id == selected.id %}selected{% endif %}>{{ u.username }} ({{ u.role.replace('_', ' ') }})</option>
+        <option value="{{ u.id }}" {% if not show_all and selected and u.id == selected.id %}selected{% endif %}>{{ u.display_name }} ({{ u.role.replace('_', ' ') }})</option>
         {% endfor %}
       </select>
     </label>
@@ -161,7 +161,7 @@
       {% for s in sessions %}
       <tr class="{% if s.is_active %}wt-session-active{% endif %}">
         <td data-label="Status">{% if s.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-muted">{{ s.end_reason or 'ended' }}</span>{% endif %}</td>
-        {% if show_all %}<td data-label="User"><a href="{{ url_for('main.watchtower_access') }}?user_id={{ s.user_id }}">{{ s.user.username if s.user else '—' }}</a></td>{% endif %}
+        {% if show_all %}<td data-label="User"><a href="{{ url_for('main.watchtower_access') }}?user_id={{ s.user_id }}">{{ s.user.display_name if s.user else '—' }}</a></td>{% endif %}
         <td class="muted small" data-label="Started">{{ s.started_at|fmt_site_local('%Y-%m-%d %H:%M') }}</td>
         <td class="muted small" data-label="Last activity">{{ s.last_activity_at|fmt_site_local('%Y-%m-%d %H:%M') }}</td>
         <td class="muted small" data-label="Ended">{% if s.ended_at %}{{ s.ended_at|fmt_site_local('%Y-%m-%d %H:%M') }}{% else %}—{% endif %}</td>
@@ -209,7 +209,7 @@
     </form>
   </div>
   {% if not events %}
-  <p class="muted">No activity recorded for {{ 'any user' if show_all else selected.username }} in this window.</p>
+  <p class="muted">No activity recorded for {{ 'any user' if show_all else selected.display_name }} in this window.</p>
   {% else %}
   <ol class="ulog-feed {% if _has_more_loaded %}ulog-feed--truncated{% endif %}" id="ulog-feed"
       data-endpoint="{{ url_for('main.api_user_log_events') }}"

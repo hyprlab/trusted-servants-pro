@@ -44,6 +44,7 @@ def _migrate_sqlite(app):
         _meeting_detail_columns(add)
         _site_setting_columns(add)
         _reading_and_user_columns(conn, add, newly_added)
+        _names_from_usernames(conn)
         _nav_backup_font_and_officer_columns(add)
         _post_story_and_blog_columns(add)
         _request_and_form_columns(add)
@@ -258,6 +259,18 @@ def _reading_and_user_columns(conn, add, newly_added):
     # stop challenging. Run only on the boot that first adds the column.
     if ("user", "mfa_required") in newly_added:
         conn.execute(text("UPDATE user SET mfa_required = 1 WHERE mfa_enabled = 1"))
+
+
+def _names_from_usernames(conn):
+    """People were shown by their username when they had no name, and for
+    many it is their name: keep it as that. Only for a name never filled in
+    (NULL): one that an admin cleared is "" (auth/users.py)."""
+    conn.execute(
+        text(
+            "UPDATE user SET name = substr(username, 1, 120) WHERE name IS NULL "
+            "AND lower(username) != lower(email) AND instr(username, '@') = 0"
+        )
+    )
 
 
 def _nav_backup_font_and_officer_columns(add):

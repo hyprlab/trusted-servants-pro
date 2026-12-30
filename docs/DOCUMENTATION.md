@@ -27,9 +27,8 @@ Other environment variables (all with sensible defaults):
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `TSP_SECRET_KEY` | _none_ | Flask session signing key. Required: the app refuses to start without it unless `TSP_DEBUG=1`. |
-| `TSP_ADMIN_USERNAME` | `TSP_ADMIN_EMAIL` | Seeded on first boot only. Usernames are email addresses; one that isn't is replaced by `TSP_ADMIN_EMAIL`. |
 | `TSP_ADMIN_PASSWORD` | _none_ | Seeded on first boot only, and required then: on an empty database the app refuses to start without it unless `TSP_DEBUG=1`. The seeded admin sets up two-factor authentication at first sign-in. |
-| `TSP_ADMIN_EMAIL` | `admin@example.com` | Seeded on first boot only. |
+| `TSP_ADMIN_EMAIL` | `admin@example.com` | What the first admin signs in with. Seeded on first boot only. |
 | `TSP_DATA_DIR` | `/data` | Inside-container data directory. Mounted to `./data` on the host by default. |
 | `TSP_UPLOAD_DIR` | `$TSP_DATA_DIR/uploads` | Location of uploaded files. |
 | `TSP_FERNET_KEY` | _auto-generated_ | If set, used directly; otherwise a key is generated and stored in `data/zoom.key`. |
@@ -72,6 +71,17 @@ Three things happen once, at the first start of 4.0, with nothing to do by hand:
 A 3.x version cannot read the re-encrypted credentials. To go back to 3.x, stop the container, delete `data/tsp.db-wal` and `data/tsp.db-shm` if they are there, replace `data/tsp.db` with `data/backups/tsp-before-4.0.db`, and start the older image; anything changed since the upgrade is lost. Delete that copy once you are settled on 4.0.
 
 To move off-site backups to post-quantum keys, see **Post-quantum encryption** above: update TS Pro Backup to 2.0, rotate each site's keypair there, then press **Test connection** on the target here.
+
+## Signing in
+
+People sign in with their email address. There are no usernames: TS Pro shows
+people by their name, or by their email when they have none. Someone who had a
+username but no name got the username as their name.
+
+Accounts from before 6.13.0 may still have a username. It keeps working on the
+sign-in page and under **Forgot password?**, next to the email. An admin can end
+that in **Settings → Users → Edit** with **Old username still works**; it can't
+be turned on again.
 
 ## Passwords
 
@@ -311,7 +321,7 @@ Serves on http://localhost:8000 with `debug=True`.
 To run the container from a clone instead, `docker compose up -d --build`
 serves on http://localhost:8090. Set `TSP_DEBUG=1` in `.env` for local
 development: that serves over plain HTTP (no Secure cookie flag) and falls
-back to seeding an admin with the username `admin@example.com` (or your
+back to seeding an admin with the email `admin@example.com` (or your
 `TSP_ADMIN_EMAIL`) and the password `admin`. Never run production with
 `TSP_DEBUG=1`.
 

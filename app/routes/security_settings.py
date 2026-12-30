@@ -117,7 +117,7 @@ def mfa_begin():
 
     secret = totp.generate_secret()
     session["mfa_setup_secret"] = secret
-    uri = totp.provisioning_uri(secret, current_user.username, _mfa_issuer())
+    uri = totp.provisioning_uri(secret, current_user.email, _mfa_issuer())
     return jsonify(ok=True, secret=secret, otpauth_uri=uri, qr=totp.qr_data_uri(uri))
 
 

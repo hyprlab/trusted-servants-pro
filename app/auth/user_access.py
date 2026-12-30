@@ -29,9 +29,9 @@ def users_unlock(uid):
             "user.unlock",
             entity_type="user",
             entity_id=u.id,
-            summary=f"Cleared login lockout for {u.username}",
+            summary=f"Cleared login lockout for {u.email}",
         )
-        flash(f"Login lockout cleared for {u.username}", "success")
+        flash(f"Login lockout cleared for {u.display_name}", "success")
     return redirect(
         url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users")
     )
@@ -57,9 +57,7 @@ def _stop_password(user):
 def _log_link(user, *, emailed, stopped):
     from .. import activity
 
-    how = (
-        f"Emailed {user.username} a password link" if emailed else f"Made a password link for {user.username}"
-    )
+    how = f"Emailed {user.email} a password link" if emailed else f"Made a password link for {user.email}"
     said = f"{how}{' and stopped the old password' if stopped else ''}"
     activity.log("password.link", entity_type="user", entity_id=user.id, summary=said)
 
@@ -85,7 +83,7 @@ def users_reset_password(uid):
     if user is None:
         return refuse("User not found.", 404)
     if user.disabled:
-        return refuse(f"{user.username} is disabled, so a link wouldn't work. Turn the account on first.")
+        return refuse(f"{user.display_name} is disabled, so a link wouldn't work. Turn the account on first.")
     kind = "admin" if user.has_password else "invite"
     link, url = password_links.issue(user, kind, by=current_user)
     if by_email:
@@ -129,7 +127,7 @@ def users_set_reset_allowed(uid):
         "user.reset_gate",
         entity_type="user",
         entity_id=u.id,
-        summary=(f"{'Enabled' if allowed else 'Disabled'} self-service password reset for {u.username}"),
+        summary=(f"{'Enabled' if allowed else 'Disabled'} self-service password reset for {u.email}"),
     )
     if request.headers.get("X-Requested-With") == "fetch":
         return jsonify(ok=True, allowed=allowed)
@@ -168,7 +166,7 @@ def users_set_mfa(uid):
         "user.mfa_gate",
         entity_type="user",
         entity_id=u.id,
-        summary=(f"{'Enabled' if want else 'Disabled'} two-factor authentication for {u.username}"),
+        summary=(f"{'Enabled' if want else 'Disabled'} two-factor authentication for {u.email}"),
     )
     if request.headers.get("X-Requested-With") == "fetch":
         return jsonify(ok=True, required=want)

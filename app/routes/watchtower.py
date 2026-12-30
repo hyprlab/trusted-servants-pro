@@ -27,7 +27,7 @@ def _user_log_event_dict(ev, label_for):
         "entity_id": ev.entity_id,
         "created_at": ev.created_at,
         "user_id": ev.user_id,
-        "username": (ev.user.username if ev.user else None),
+        "who": (ev.user.display_name if ev.user else None),
     }
 
 
@@ -368,7 +368,7 @@ def watchtower_not_found():
             .all()
         }
         # IPs a real user signed in from within the last 30 days, mapped
-        # to the username — the table greys out their Block button.
+        # to the name — the table greys out their Block button.
         trusted_ips = wt.recent_login_user_ips(recent_ips)
 
     # Chart geometry is built server-side (app/charts.py) so the template
@@ -481,7 +481,7 @@ def watchtower_access():
     from .. import activity
     from .. import watchtower as wt
 
-    users = User.query.order_by(User.username).all()
+    users = User.query.order_by(db.func.lower(User.display_name)).all()
     raw_uid = request.args.get("user_id")
     show_all = raw_uid is None or (raw_uid or "").lower() == "all"
     selected = None
@@ -576,7 +576,7 @@ def watchtower_deletes():
                 "original_filename": row.original_filename,
                 "title": row.title,
                 "deleted_at": row.deleted_at,
-                "deleter": deleter.username if deleter else "(unknown)",
+                "deleter": deleter.display_name if deleter else "(unknown)",
                 "expires_at": row.expires_at,
                 "days_left": days_left,
                 "crumbs": crumbs,

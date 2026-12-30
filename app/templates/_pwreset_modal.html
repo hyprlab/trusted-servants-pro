@@ -1,6 +1,6 @@
 {#- The Reset password pane, on Settings > Users and the access requests: it
    sends an account a link for a new password, or shows the link for the admin
-   to pass on. Buttons with .js-pwreset-open open it (data-uid, data-username,
+   to pass on. Buttons with .js-pwreset-open open it (data-uid, data-name,
    data-email, and data-no-password for an account that has none yet).
 
    `pwreset_action` points it at other accounts than TS Pro users: a URL with 0
@@ -28,7 +28,7 @@
           <div class="dlg-section-fields">
             <div class="pwreset-target">
               <span class="avatar" data-pwreset="initial" aria-hidden="true"></span>
-              <span class="pwreset-target-text"><b data-pwreset="username"></b><span class="muted smaller" data-pwreset="email"></span></span>
+              <span class="pwreset-target-text"><b data-pwreset="name"></b><span class="muted smaller" data-pwreset="email"></span></span>
             </div>
             <div data-pwreset="stop">
               <label class="mode-toggle user-edit-toggle">
@@ -98,9 +98,9 @@
 
   function open(who) {
     form.action = ACTION.replace(/\/0\/reset_password$/, '/' + who.uid + '/reset_password');
-    part('username').textContent = who.username || '';
-    part('initial').textContent = (who.username || '?').charAt(0).toUpperCase();
-    part('email').textContent = who.email || 'No email';
+    part('name').textContent = who.name || '';
+    part('initial').textContent = (who.name || '?').charAt(0).toUpperCase();
+    part('email').textContent = who.email === who.name ? '' : who.email || 'No email';
     const isNew = 'noPassword' in who;
     document.getElementById('pwreset-title').textContent = isNew ? 'First password' : 'Reset password';
     part('stop').hidden = isNew || who.uid === OWN;

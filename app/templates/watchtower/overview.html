@@ -334,7 +334,7 @@
         <span class="wt-activity-dot"></span>
         <div class="wt-activity-body">
           <div class="wt-activity-line">
-            <strong>{{ ev.user.username if ev.user else 'deleted user' }}</strong>
+            <strong>{{ ev.user.display_name if ev.user else 'deleted user' }}</strong>
             <span class="muted">· {{ ev.action.replace('.', ' › ') }}</span>
           </div>
           {% if ev.summary %}<div class="muted small wt-activity-sum">{{ ev.summary }}</div>{% endif %}
@@ -361,12 +361,12 @@
       <tbody>
         {% for s in active_sess %}
         <tr>
-          <td>{{ s.user.username if s.user else '—' }}</td>
+          <td>{{ s.user.display_name if s.user else '—' }}</td>
           <td class="small">{% if s.ip %}{{ ip_cell(s.ip) }}{% else %}<span class="mono">—</span>{% endif %}</td>
           <td class="muted small">{{ s.last_activity_at|fmt_site_local('%H:%M') }}</td>
           <td>
             <form method="post" action="{{ url_for('main.watchtower_end_session', sid=s.id) }}" style="display:inline"
-                  onsubmit="return confirm('Force-end {{ (s.user.username if s.user else 'this session')|escape }}?');">
+                  onsubmit="return confirm('Force-end {{ (s.user.display_name if s.user else 'this session')|escape }}?');">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <input type="hidden" name="return_url" value="{{ url_for('main.watchtower') }}">
               <button class="btn btn-sm btn-secondary">End</button>

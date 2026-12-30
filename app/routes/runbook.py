@@ -35,7 +35,7 @@ def runbook_required(view):
 
 
 def me():
-    return (current_user.name or current_user.username)[:120]
+    return (current_user.display_name)[:120]
 
 
 def render(name, part, /, **more):

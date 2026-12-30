@@ -7,7 +7,6 @@ from urllib.parse import urljoin, urlparse
 
 from flask import current_app, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required, login_user, logout_user
-from sqlalchemy import func
 from werkzeug.security import check_password_hash
 
 from ..crypto import decrypt
@@ -99,7 +98,7 @@ def begin_sign_in(user, ip, next_url):
         _await_second_step("mfa_pending", user, next_url, "login.mfa.challenge", said)
         return redirect(url_for("auth.mfa_challenge"))
     if user.mfa_setup_pending():
-        said = f"Password accepted; 2FA setup wizard shown to {user.username}"
+        said = f"Password accepted; 2FA setup wizard shown to {user.email}"
         _await_second_step("mfa_setup", user, next_url, "login.mfa.setup", said)
         return redirect(url_for("auth.mfa_setup"))
     return _finalize_login(user, ip, next_url)
@@ -110,12 +109,12 @@ def _refuse(message, status=200):
     return render_template("login.html"), status
 
 
-def _refuse_credentials(user, ip, username, summary):
+def _refuse_credentials(user, ip, bucket, summary):
     """The same answer whatever was wrong. The activity log says what it
     was, against the account when there is one."""
     from .. import activity
 
-    _record_login_failure(ip, username)
+    _record_login_failure(ip, bucket)
     activity.log("login.failed", user=user, summary=summary)
     return _refuse("Invalid credentials")
 
@@ -130,24 +129,26 @@ def _password_ok(user, password):
 
 
 def _sign_in(ip):
-    username = request.form.get("username", "").strip()
-    user = User.query.filter(func.lower(User.username) == username.lower()).first()
-    # Both limits apply to every account, admins included.
-    blocked, retry = _login_rate_limit_hit(ip, username)
+    typed = request.form.get("username", "").strip()
+    user = User.by_sign_in(typed)
+    # Both limits apply to every account, admins included. An account has one
+    # count, whichever of its names was typed.
+    bucket = user.username if user else typed
+    blocked, retry = _login_rate_limit_hit(ip, bucket)
     if blocked:
         return _refuse(f"Too many failed attempts. Try again in {max(retry, 1) // 60 + 1} minutes.", 429)
     site = SiteSetting.query.first()
     if site and site.turnstile_enabled:
         ok, err = _verify_turnstile(site, request.form.get("cf-turnstile-response", ""), request.remote_addr)
         if not ok:
-            _record_login_failure(ip, username)
+            _record_login_failure(ip, bucket)
             return _refuse(err)
     if not _password_ok(user, request.form.get("password", "")):
-        who = f" attempt for '{username}'" if username else ""
-        return _refuse_credentials(user, ip, username, f"Failed sign-in{who} from {ip}")
+        who = f" attempt for '{typed}'" if typed else ""
+        return _refuse_credentials(user, ip, bucket, f"Failed sign-in{who} from {ip}")
     if user.disabled:
-        said = f"Disabled account sign-in blocked for '{user.username}' from {ip}"
-        return _refuse_credentials(user, ip, username, said)
+        said = f"Disabled account sign-in blocked for '{user.email}' from {ip}"
+        return _refuse_credentials(user, ip, bucket, said)
     return begin_sign_in(user, ip, request.args.get("next") or request.form.get("next"))
 
 

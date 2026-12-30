@@ -5,6 +5,8 @@ sign-in sessions, password reset tokens and MCP tokens."""
 from datetime import datetime
 
 from flask_login import UserMixin
+from sqlalchemy import func
+from sqlalchemy.ext.hybrid import hybrid_property
 from werkzeug.security import check_password_hash
 
 from .base import db
@@ -15,8 +17,9 @@ ROLES = ("admin", "editor", "intergroup_member", "viewer")
 
 class User(SecondFactor, UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    # An email address for every account created since usernames became
-    # emails; older accounts may keep a plain name (see auth.is_email_username).
+    # People sign in with their email, and this is the same address. An account
+    # from before that may still have its old username here, which works for
+    # signing in too (old_username). No new ones are given out.
     username = db.Column(db.String(255), unique=True, nullable=False, index=True)
     email = db.Column(db.String(255), unique=True, nullable=False)
     # Empty until the account has a password: they get one from a link
@@ -26,9 +29,7 @@ class User(SecondFactor, UserMixin, db.Model):
     password_set_at = db.Column(db.DateTime)
     role = db.Column(db.String(32), nullable=False, default="viewer")
     # Optional display name (first + last, or however the admin
-    # chooses to address them). Distinct from ``username`` — username
-    # is the login handle and stays in the form it was registered
-    # with; ``name`` is the friendly form ("Jane D.") used wherever
+    # chooses to address them), such as "Jane D.", used wherever
     # the portal shows a person rather than an account, including
     # welcome emails, the Trusted Servants list pre-fill, and the
     # admin Users table.
@@ -112,6 +113,41 @@ class User(SecondFactor, UserMixin, db.Model):
     # preserved so re-enabling restores access without re-creating the
     # account or losing its history.
     disabled = db.Column(db.Boolean, nullable=False, default=False)
+
+    @hybrid_property
+    def display_name(self):
+        """What to call them: their name, or else their email."""
+        return self.name or self.email or self.username
+
+    @display_name.inplace.expression
+    @classmethod
+    def _display_name_in_sql(cls):
+        return func.coalesce(func.nullif(cls.name, ""), func.nullif(cls.email, ""), cls.username)
+
+    @property
+    def old_username(self):
+        """The username they can still sign in with, or ""."""
+        return "" if self.username.lower() == self.email.lower() else self.username
+
+    @classmethod
+    def by_sign_in(cls, typed, but=None):
+        """The account ``typed`` signs in to: the one with that email, or
+        else that old username. ``but`` leaves one account out."""
+        typed = (typed or "").strip().lower()
+        others = cls.query.filter(cls.id != (but.id if but else 0))
+        if not typed:
+            return None
+        return (
+            others.filter(func.lower(cls.email) == typed).first()
+            or others.filter(func.lower(cls.username) == typed).first()
+        )
+
+    def set_email(self, email):
+        """Another address, which they sign in with from now on. An old
+        username stays."""
+        if not self.old_username:
+            self.username = email
+        self.email = email
 
     @property
     def has_password(self):

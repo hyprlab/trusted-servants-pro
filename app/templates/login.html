@@ -20,12 +20,13 @@
       {% endwith %}
       </div>
       <label>
-        <span>Username <span class="req">*</span></span>
-        <input name="username" type="text" autofocus required>
+        <span>Email <span class="req">*</span></span>
+        {# Not type="email": an old username still signs in. #}
+        <input name="username" type="text" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" autofocus required>
       </label>
       <label>
         <span>Password <span class="req">*</span></span>
-        <input name="password" type="password" required>
+        <input name="password" type="password" autocomplete="current-password" required>
       </label>
       <div class="login-remember-row">
         <label class="check login-remember">

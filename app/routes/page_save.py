@@ -252,7 +252,7 @@ def frontend_page_revisions(page_id):
     """Return the page's revision history as JSON for the editor's
     History modal. Newest-first, capped at `_PAGE_REVISION_LIMIT`.
     Each entry carries the id, action, ISO timestamp, and author
-    username so the modal can render a scannable list without doing
+    name so the modal can render a scannable list without doing
     extra round-trips."""
     page = Page.query.get_or_404(page_id)
     revs = (
@@ -268,7 +268,7 @@ def frontend_page_revisions(page_id):
                 "id": r.id,
                 "action": r.action,
                 "created_at": r.created_at.isoformat() if r.created_at else None,
-                "created_by": (r.user.username if r.user else None),
+                "created_by": (r.user.display_name if r.user else None),
             }
         )
     return jsonify({"revisions": out, "current_draft_active": bool(page.draft_json)})

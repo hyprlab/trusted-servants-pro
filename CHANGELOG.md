@@ -14,6 +14,9 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Changed
 
+- Everyone signs in with their email; there are no usernames any more. Accounts that have one can still sign in with it (`User.by_sign_in`), until an admin turns it off in Edit user. New accounts have none, and a changed email is what they sign in with next (`User.set_email`).
+- People are shown by name, or by email when they have none (`User.display_name`), where TS Pro showed usernames. Accounts without a name get their old username as their name, once. Emails about passwords greet them by name.
+- `TSP_ADMIN_USERNAME` isn't needed any more: the first admin signs in with `TSP_ADMIN_EMAIL`. An address in it still counts when no email is set.
 - No password is emailed any more, neither for a new account nor after an admin's reset, and admins neither see nor choose one. The password fields and generator in Add user and Reset password are gone, with `/users/generate-password`.
 - The email of a new account names its role, without the list of what the role can do (`ROLE_PERMISSIONS` is gone).
 - Run Book: **Link existing user** on an account lists the people in the run book first, in a section of their own.
@@ -24,6 +27,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 ### Security
 
 - A reset link no longer gets around two-factor sign-in: accounts with it still need their code.
+- Changing an account's email ends the password links sent to the old one.
+- Failed sign-ins with an old username and with the email count together.
 - A new password signs the account out everywhere else, remembered browsers included (`User.get_id`).
 - Links don't work for disabled accounts, and the page they open stays out of caches and referrers.
 

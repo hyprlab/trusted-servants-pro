@@ -12,7 +12,7 @@ from ..models import ROLES, User, db
 from . import password_emails, password_links
 from .blueprint import bp
 from .lockout import user_is_locked, user_lockout_expires_in
-from .policy import ROLE_LABELS, is_email_username
+from .policy import ROLE_LABELS, is_email_address
 
 
 @bp.route("/users")
@@ -21,7 +21,7 @@ def users():
     if not current_user.is_admin():
         flash("Admins only", "danger")
         return redirect(url_for("main.index"))
-    user_list = User.query.order_by(User.username).all()
+    user_list = User.query.order_by(func.lower(User.display_name)).all()
     lockouts = {u.id: user_lockout_expires_in(u.username) for u in user_list if user_is_locked(u.username)}
     return render_template(
         "users.html",
@@ -59,14 +59,14 @@ def _close_access_request(raw_rid, user):
         "access_request.archive",
         entity_type="access_request",
         entity_id=r.id,
-        summary=f"Archived request from {r.name} <{r.email}> (created user {user.username})",
+        summary=f"Archived request from {r.name} <{r.email}> (created user {user.email})",
     )
     return r.id
 
 
 def add_user_to_email_list(u):
     """Put a portal user on the Trusted Servants Email List: a new entry
-    with their name (or username), email and phone, or, when an entry
+    with their name (or email), email and phone, or, when an entry
     without an account already has their email, that entry linked to
     them. Does nothing if they're already on it. The caller commits.
     Returns "added", "linked" or None."""
@@ -81,7 +81,7 @@ def add_user_to_email_list(u):
         db.session.add(
             TrustedServantSubscriber(
                 user_id=u.id,
-                name=(u.name or u.username)[:120],
+                name=u.display_name[:120],
                 email=u.email[:255],
                 phone=(u.phone or "")[:64] or None,
             )
@@ -93,12 +93,11 @@ def add_user_to_email_list(u):
     return None
 
 
-def _back_to_new_user(username, email, name, phone, role):
+def _back_to_new_user(email, name, phone, role):
     """Back to Users with the Add user page open again and filled in as it
     was posted, after a create that failed."""
     args = {
         "new": 1,
-        "prefill_username": username,
         "prefill_email": email,
         "prefill_name": name or "",
         "prefill_phone": phone or "",
@@ -112,14 +111,23 @@ def _back_to_new_user(username, email, name, phone, role):
     return redirect(url_for("auth.users", **args))
 
 
+def _email_problem(email, but=None):
+    """Why an account can't have ``email`` to sign in with, or None. ``but``
+    is that account, when it exists."""
+    if not is_email_address(email):
+        return "Enter an email address."
+    if User.by_sign_in(email, but=but):
+        return f"{email} already belongs to another account."
+    return None
+
+
 def _new_user_from_form():
     """The account the Add user form describes, as ``(user, problem)``. It
     has no password yet: it gets one from a link."""
     email = request.form["email"].strip()
     role = request.form.get("role", "viewer")
     user = User(
-        # The username is an email address; left blank, it's the account's email.
-        username=request.form.get("username", "").strip() or email,
+        username=email,
         email=email,
         name=(request.form.get("name") or "").strip()[:120] or None,
         phone=(request.form.get("phone") or "").strip() or None,
@@ -129,12 +137,7 @@ def _new_user_from_form():
     # Admins must use 2FA and set it up at their first sign-in. Others only
     # when an admin turns it on for them.
     user.mfa_required = user.is_admin()
-    if not is_email_username(user.username):
-        return user, "The username must be an email address."
-    taken = (func.lower(User.username) == user.username.lower()) | (func.lower(User.email) == email.lower())
-    if User.query.filter(taken).first():
-        return user, "Username or email already exists"
-    return user, None
+    return user, _email_problem(email)
 
 
 def _invite(user):
@@ -163,12 +166,12 @@ def users_create():
     u, problem = _new_user_from_form()
     if problem:
         flash(problem, "danger")
-        return _back_to_new_user(u.username, u.email, u.name, u.phone, u.role)
+        return _back_to_new_user(u.email, u.name, u.phone, u.role)
     db.session.add(u)
     db.session.commit()
-    said = f"Created user {u.username} ({u.role})"
+    said = f"Created user {u.email} ({u.role})"
     activity.log("user.create", entity_type="user", entity_id=u.id, summary=said)
-    flash(f"User {u.username} created", "success")
+    flash(f"User {u.display_name} created", "success")
     # Made for an access request: that one is dealt with, and its page
     # (around the Settings iframe) drops the row (users.html).
     archived_rid = _close_access_request(request.form.get("access_request_id"), u)
@@ -192,27 +195,23 @@ def _users_page():
     return redirect(url_for("auth.users", embed=1 if request.form.get("embed") == "1" else None))
 
 
-def _rename(u):
-    """Take over a changed username and email. Returns what is wrong, or ""."""
-
-    def taken(column, value):
-        # Without regard to case, as sign-in looks them up.
-        return User.query.filter(func.lower(column) == value.lower(), User.id != u.id).first()
-
-    username = request.form.get("username", "").strip()
-    if username and username != u.username:
-        # An existing username may stay as it is; a new one is an email.
-        if not is_email_username(username):
-            return "A new username must be an email address."
-        if taken(User.username, username):
-            return f"Username {username} is already in use"
-        u.username = username
+def _change_email(u):
+    """Take over another email, and drop the old username if it was turned
+    off. Returns what is wrong, or None. The caller commits."""
     email = request.form.get("email", "").strip()
-    if email and email.lower() != (u.email or "").lower():
-        if taken(User.email, email):
-            return f"Email {email} is already in use"
-        u.email = email
-    return ""
+    if email and email != u.email:
+        problem = _email_problem(email, but=u)
+        if problem:
+            return problem
+        moved = email.lower() != u.email.lower()
+        u.set_email(email)
+        if moved:  # links went to the old address
+            password_links.cancel(u)
+    if u.old_username and "old_username_present" in request.form and "old_username" not in request.form:
+        if User.by_sign_in(u.email, but=u):  # someone else's old username
+            return f"{u.email} is another account's old username. Turn that off first."
+        u.username = u.email
+    return None
 
 
 def _set_disabled(u, disabled):
@@ -222,7 +221,7 @@ def _set_disabled(u, disabled):
         return
     u.disabled = disabled
     verb = "disable" if disabled else "enable"
-    said = f"{'Disabled' if disabled else 'Re-enabled'} {u.username}"
+    said = f"{'Disabled' if disabled else 'Re-enabled'} {u.email}"
     activity.log(f"user.{verb}", entity_type="user", entity_id=u.id, summary=said)
     if disabled:
         activity.close_session(u, reason="admin_reset")
@@ -263,7 +262,7 @@ def users_update(uid):
     if not u:
         flash("User not found", "danger")
         return _users_page()
-    problem = _rename(u)
+    problem = _change_email(u)
     if not problem and request.form.get("disabled") == "1" and u.id == current_user.id:
         problem = "You can't disable your own account"
     if problem:
@@ -278,14 +277,14 @@ def users_update(uid):
         u.role = role
     # A field that isn't in the form stays as it is; an empty one is cleared.
     if "name" in request.form:
-        u.name = (request.form.get("name") or "").strip()[:120] or None
+        u.name = (request.form.get("name") or "").strip()[:120]
     if "phone" in request.form:
         u.phone = (request.form.get("phone") or "").strip() or None
     _set_switches(u)
     db.session.commit()
     from .. import activity
 
-    said = f"Updated user {u.username} (role={u.role})"
+    said = f"Updated user {u.email} (role={u.role})"
     activity.log("user.update", entity_type="user", entity_id=u.id, summary=said)
     flash("User updated", "success")
     return _users_page()
@@ -307,9 +306,9 @@ def users_delete(uid):
 
         # Log BEFORE the cascade nukes the row — entity_id stays valid
         # but the FK on activity_log uses ON DELETE SET NULL so rows
-        # describing this user remain intact (and the username is in
+        # describing this user remain intact (and the email is in
         # the summary string for posterity).
-        activity.log("user.delete", entity_type="user", entity_id=u.id, summary=f"Deleted user {u.username}")
+        activity.log("user.delete", entity_type="user", entity_id=u.id, summary=f"Deleted user {u.email}")
         db.session.delete(u)
         db.session.commit()
         flash("User deleted", "success")
@@ -342,7 +341,7 @@ def users_bulk_delete():
 
     deleted = 0
     for u in User.query.filter(User.id.in_(ids)).all():
-        activity.log("user.delete", entity_type="user", entity_id=u.id, summary=f"Deleted user {u.username}")
+        activity.log("user.delete", entity_type="user", entity_id=u.id, summary=f"Deleted user {u.email}")
         db.session.delete(u)
         deleted += 1
     db.session.commit()

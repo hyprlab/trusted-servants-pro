@@ -26,7 +26,7 @@
       <code class="slug-history-old">/{{ _slug_path }}/{{ h.old_slug }}</code>
       <span class="slug-history-arrow muted" aria-hidden="true">→</span>
       <code class="slug-history-new">/{{ _slug_path }}/{{ _slug_current }}</code>
-      {% if h.user %}<span class="slug-history-by muted smaller">by {{ h.user.username }}</span>{% endif %}
+      {% if h.user %}<span class="slug-history-by muted smaller">by {{ h.user.display_name }}</span>{% endif %}
     </li>
     {% endfor %}
   </ul>

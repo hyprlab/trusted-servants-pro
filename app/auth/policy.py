@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Roles, usernames and the password policy: the role labels and
-permission lists, the email-username rule, password validation and the
-password generator."""
+"""The names of the roles, what counts as an email address, and the
+password policy with its generator."""
 
 import re
 
@@ -18,18 +17,15 @@ ROLE_LABELS = {
 }
 
 
-# Usernames of new accounts are email addresses. Existing accounts keep
-# whatever username they have until someone changes it; a change must be
-# to an email address too. The length matches the email column.
-USERNAME_MAX_LENGTH = 255
-_EMAIL_USERNAME_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s.]+$")
+EMAIL_MAX_LENGTH = 255  # of the column
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s.]+$")
 
 
-def is_email_username(value):
+def is_email_address(value):
     """True when ``value`` reads as an email address (one @, a dot in the
-    domain, no spaces) and fits the username column."""
+    domain, no spaces) and fits its column."""
     value = (value or "").strip()
-    return len(value) <= USERNAME_MAX_LENGTH and bool(_EMAIL_USERNAME_RE.match(value))
+    return len(value) <= EMAIL_MAX_LENGTH and bool(_EMAIL_RE.match(value))
 
 
 PASSWORD_MIN_LENGTH = 12
@@ -58,9 +54,9 @@ _TIMING_EQ_HASH = None
 
 def _timing_equalizer_hash():
     """A throwaway password hash to verify against when the submitted
-    username matches no account. Without it, unknown-username attempts
+    email matches no account. Without it, attempts for an unknown one
     skip the scrypt check and return measurably faster than known-user
-    wrong-password attempts — a username-enumeration timing oracle.
+    wrong-password attempts, which tells who has an account.
     Generated once per process, lazily (scrypt is deliberately slow)."""
     global _TIMING_EQ_HASH
     if _TIMING_EQ_HASH is None:
@@ -79,7 +75,7 @@ def _missing_kinds(pw):
     return [advice for advice, is_kind in kinds.items() if not any(map(is_kind, pw))]
 
 
-def validate_password_policy(pw, *, username=None, email=None):
+def validate_password_policy(pw, *, email=None):
     """``(ok, errors)`` for a password someone typed: the first admin's, in
     the setup wizard. Everyone else gets a generated one."""
     if not pw:
@@ -89,8 +85,6 @@ def validate_password_policy(pw, *, username=None, email=None):
     low = pw.lower()
     if low in _WEAK_PASSWORDS:
         errors.append("This password is too common. Pick something else.")
-    if username and username.lower() in low:
-        errors.append("Password must not contain your username.")
     local = (email or "").split("@", 1)[0].lower()
     if len(local) >= 4 and local in low:
         errors.append("Password must not contain your email address.")
@@ -103,7 +97,7 @@ _GENERATED_FROM = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 _GROUPS, _GROUP_LENGTH = 4, 4
 
 
-def generate_password(*, username=None, email=None):
+def generate_password(*, email=None):
     """A random password such as ``k7mQ-Tf3w-9hXe-Rv2n``: 16 characters from
     57, about 93 bits. The hyphens make it easier to copy by hand.
 
@@ -117,5 +111,5 @@ def generate_password(*, username=None, email=None):
             "".join(secrets.choice(_GENERATED_FROM) for _ in range(_GROUP_LENGTH)) for _ in range(_GROUPS)
         )
         pw = "-".join(groups)
-        if validate_password_policy(pw, username=username, email=email)[0]:
+        if validate_password_policy(pw, email=email)[0]:
             return pw
