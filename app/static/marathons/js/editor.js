@@ -5,8 +5,9 @@
 import { $, all, ask, say } from "./dom.js";
 import { importing } from "./importer.js";
 import { asTyped, clockOf, holds, minuteOf, nextStart, show, slots, span, startSpan, told, watch } from "./span.js";
+import { saving } from "./savebar.js";
 import { visit } from "./tabs.js";
-import { touch, unsaved } from "./unsaved.js";
+import { refused, stored, touch } from "./unsaved.js";
 
 let box;
 const FIELDS = ["date", "start", "minutes", "title", "kind", "speaker", "host", "language", "room", "notes", "online_url", "online_id", "online_passcode"];
@@ -221,6 +222,7 @@ function retime({ from, to, slot, every, days }) {
 async function save(button) {
   const here = box, buttons = all("[data-save-now], [data-save-on]", box);
   buttons.forEach(b => { b.disabled = true; });
+  saving();
   rows = sorted().filter(r => !isFree(r));
   const sent = rows.map(r => ({ id: r.id, ...Object.fromEntries(FIELDS.map(k => [k, r[k] ?? ""])) }));
   const reply = await ask(box.dataset.save, box.dataset.csrf, { when: asTyped(), rows: sent, online });
@@ -229,18 +231,18 @@ async function save(button) {
   if (reply.ok) {
     const open = rows.map(r => r.open);
     rows = keyed(reply.rows.map((r, i) => ({ ...r, open: open[i] })));
-    unsaved.in = online = null;
-    $("[data-dirty]", box).textContent = "Saved";
+    online = null;
+    stored(box);
     if ("saveOn" in button.dataset) { visit(new URL(box.dataset.next, location.href).href); return; }
     draw();
     return;
   }
-  if (reply.when) { told(reply.when); $("[data-dirty]", box).textContent = "Not saved. See the times above."; return; }
+  if (reply.when) { told(reply.when); refused(box, "Not saved. See the times above."); return; }
   rows.forEach((r, i) => { r.problem = reply.problems?.[i]; if (r.problem?.includes("link")) r.open = true; });
   draw();
   const wrong = rows.find(r => r.problem);
   if (wrong) elementOf(wrong).scrollIntoView({ block: "center" });
-  $("[data-dirty]", box).textContent = reply.error || (wrong ? "Not saved. Fix the meetings marked in red." : "Not saved.");
+  refused(box, reply.error || (wrong ? "Not saved. Fix the meetings marked in red." : "Not saved."));
 }
 
 export function startSchedule() {

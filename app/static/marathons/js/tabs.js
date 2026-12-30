@@ -2,6 +2,7 @@
    a tab, and saving. The server sends its whole page, as it does without this;
    what is marked data-part is taken from it (templates/marathons/account/tab.html). */
 import { $, all, say } from "./dom.js";
+import { offer, saving } from "./savebar.js";
 import { mayLeave, unsaved } from "./unsaved.js";
 
 const LOST = "That didn't reach the site. Check your connection and try again. Your changes are still here.";
@@ -65,7 +66,8 @@ function toTop() {
 /** Where the keyboard was is gone with the old part. */
 function refocus(stay) {
   if (document.activeElement !== document.body) return;
-  ((stay && $(".ac-save button:last-child")) || current()).focus({ preventScroll: true });
+  const save = stay && $(".ac-save button:last-child");
+  (save?.offsetParent ? save : current()).focus({ preventScroll: true });
 }
 function show({ page, url, ok }, how) {
   const stay = ok && new URL(url).pathname === new URL(shown).pathname;
@@ -116,11 +118,19 @@ function sent(form, button) {
   const data = new FormData(form, button);
   return { method: "POST", body: form.enctype === "multipart/form-data" ? data : new URLSearchParams(data) };
 }
+/** Nothing was stored, and the page is as it was. */
+function lost(form, problem) {
+  busy(false);
+  if (unsaved.in) offer(unsaved.in);
+  if ($("[data-says]", form)) form.reset();
+  say(problem, true);
+}
 async function send(form, button) {
   const says = $("[data-says]", form), said = says?.textContent, options = sent(form, button);
   sending = true;
   asked += 1;
   busy(true);
+  if (unsaved.in === form) saving();
   if (says && !button) says.textContent = "Uploading";
   let problem = LOST;
   try {
@@ -131,9 +141,8 @@ async function send(form, button) {
   } catch { /* said below */ }
   sending = false;
   if (!problem) return;
-  busy(false);
-  if (says) { says.textContent = said; form.reset(); }
-  say(problem, true);
+  if (says) says.textContent = said;
+  lost(form, problem);
 }
 document.addEventListener("submit", async e => {
   const form = e.target;

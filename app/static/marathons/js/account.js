@@ -7,6 +7,7 @@ import "./links.js";
 import "./pane.js";
 import { startPlaces } from "./places.js";
 import { startSegments } from "./segments.js";
+import { saving } from "./savebar.js";
 import { onPart } from "./tabs.js";
 import { touch, unsaved } from "./unsaved.js";
 
@@ -16,7 +17,11 @@ document.addEventListener("input", e => {
   if (form?.matches("form[data-guard]")) touch(form);
 });
 // One the editor sends itself (tabs.js) isn't saved until the site says so.
-addEventListener("submit", e => { if (!e.defaultPrevented && unsaved.in === e.target) unsaved.in = null; });
+addEventListener("submit", e => {
+  if (e.defaultPrevented || unsaved.in !== e.target) return;
+  unsaved.in = null;
+  saving();
+});
 
 // ———— Online, in person or both ————
 function showParts() {
@@ -69,4 +74,6 @@ function startPart(root) {
   if ($("[data-schedule]", root)) import("./editor.js").then(editor => editor.startSchedule());
 }
 startPart(document);
+// Sent back with a note on what to change: it still isn't saved.
+unsaved.in = $("form[data-guard]:has(> .ac-bad)");
 onPart(root => { startSegments(root); startPart(root); });

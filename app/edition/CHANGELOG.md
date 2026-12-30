@@ -14,6 +14,7 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 ### Changed
 
 - Groups and Accounts are one place. **Groups** has the tabs, the search, the sign-up settings and the bulk delete of Accounts, and a group's page (`/tspro/marathons/groups/<address>`) has the form of its profile, its sign-in, the answer to a group that waits, and its marathons at the bottom. Old `/tspro/marathons/accounts` links redirect. The pane Edit account is Edit sign-in, with the email address, the password and two-factor.
+- In TS Pro admin, a group's page and the marathon editor use the yellow save bar above the account card (`static/marathons/js/savebar.js`). It shows once something changed, with the buttons of the form: Save, Continue on a draft, and Undo in the schedule. The floating Save button is gone there, and stays on the groups' own pages.
 - Add a group works without an email address, for a group that only admins post for.
 - The marathons of one fellowship type open from its number under Fellowship types.
 - Drawers are side panes, from TS Pro (its next release): a column at the right that the page makes room for, with no backdrop. Reset password slides in over Edit sign-in in the same pane, with a Back button. The pickers and galleries on the website's screens are wider panes, and pop-ups in the page builder.
