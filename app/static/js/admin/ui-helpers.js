@@ -258,14 +258,14 @@
   var VIEWPORT_PAD = 8; // keep the panel this far from the viewport edge
   var open = null;      // { menu, btn, panel }
 
-  function place() {
+  // `stay`: the panel changed its size, so leave it on the side it is on.
+  function place(stay) {
     if (!open) return;
     var r = open.btn.getBoundingClientRect();
     var p = open.panel;
     var gap = open.menu.classList.contains("row-menu--arrow") ? ARROW_GAP : GAP;
-    // How high a list that scrolls in the panel can be without covering
-    // the trigger; two pixels are the panel's border.
-    var room = Math.max(window.innerHeight - r.bottom, r.top) - gap - VIEWPORT_PAD - 2;
+    // How high a panel that scrolls can be without covering the trigger.
+    var room = Math.max(window.innerHeight - r.bottom, r.top) - gap - VIEWPORT_PAD;
     p.style.setProperty("--room", Math.floor(room) + "px");
     // Measure with the panel laid out but before committing a position.
     var pw = p.offsetWidth, ph = p.offsetHeight;
@@ -277,7 +277,8 @@
                     Math.min(left, document.documentElement.clientWidth - pw - VIEWPORT_PAD));
     // Below the trigger, flipping above when there isn't room.
     var top = r.bottom + gap;
-    if (top + ph > window.innerHeight - VIEWPORT_PAD && r.top - gap - ph >= VIEWPORT_PAD) {
+    var under = stay && p.dataset.side ? p.dataset.side === "below" : top + ph <= window.innerHeight - VIEWPORT_PAD;
+    if (!under && r.top - gap - ph >= VIEWPORT_PAD) {
       top = Math.floor(r.top - gap - ph);
     }
     top = Math.max(VIEWPORT_PAD, Math.min(top, window.innerHeight - ph - VIEWPORT_PAD));
@@ -289,10 +290,13 @@
     p.style.setProperty("--arrow-at", Math.round(r.left + r.width / 2 - left) + "px");
   }
 
+  var resized = new ResizeObserver(function () { place(true); });
+
   function close(restoreFocus) {
     if (!open) return;
     var o = open;
     open = null;
+    resized.disconnect();
     o.panel.hidden = true;
     o.menu.classList.remove("is-open");
     o.btn.setAttribute("aria-expanded", "false");
@@ -309,6 +313,8 @@
     btn.setAttribute("aria-expanded", "true");
     open = { menu: menu, btn: btn, panel: panel };
     place();
+    resized.observe(panel);
+    menu.dispatchEvent(new CustomEvent("row-menu:open", { bubbles: true }));
   }
 
   document.addEventListener("click", function (ev) {
@@ -320,6 +326,7 @@
       else openFor(menu);
       return;
     }
+    if (ev.target.closest && ev.target.closest("[data-row-menu-stay]")) return;
     // A click inside the open panel is an action (a link, a form submit,
     // or the Rename button's `data-open-modal` handler). Never
     // preventDefault it — just dismiss the menu so it isn't left hanging
@@ -336,8 +343,12 @@
   // Any scroll (page or a scrollable ancestor) moves the trigger out
   // from under a fixed panel, so follow it. Capture phase catches
   // scrolls on inner containers, which don't bubble.
-  window.addEventListener("scroll", function () { if (open) place(); }, true);
-  window.addEventListener("resize", function () { if (open) close(false); });
+  window.addEventListener("scroll", function () { place(); }, true);
+  // Typing in the panel brings up the keyboard of a phone, which resizes too.
+  window.addEventListener("resize", function () {
+    if (open && open.panel.contains(document.activeElement)) place();
+    else close(false);
+  });
 })();
 
 /* ── Sidebar scroll memory ──────────────────────────────────────────
