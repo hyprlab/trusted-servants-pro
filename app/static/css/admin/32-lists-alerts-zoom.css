@@ -545,7 +545,8 @@ html[data-theme="dark"] .ts-upd-failed { color: #fca5a5; }
 .alert-row .rcp { margin: 10px 0 0 calc(34px + var(--gap-2xl)); }
 .alert-row:not(:has(.mode-toggle :checked)) .rcp { opacity: .5; }
 .st-na:has(+ .alert-groups) { margin: 0 0 var(--stack-gap); }
-.alert-starters { margin: 12px 0 0; }
+.alert-starters { margin: var(--gap-2xl) 0 0; }
+.alert-starters:has(> .btn) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm); }
 .alert-people { max-height: 320px; overflow-y: auto; }
 @media (max-width: 560px) { .alert-row .rcp { margin-left: 0; } }
 

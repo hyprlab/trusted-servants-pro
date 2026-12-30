@@ -10,6 +10,8 @@
 .rb-handover { display: flex; flex-flow: row wrap; align-items: center; gap: var(--gap-sm); }
 .rb-handover select { width: auto; max-width: 190px; padding-block: 5px; font-size: var(--fs-sm); }
 .rb-main .glist-actions { gap: var(--gap-sm); }
+/* Four long buttons wrap, so their label has a line of its own. */
+.rb-outlines > span { flex: 0 0 100%; }
 .rb-next { margin-top: var(--gap-3xl); }
 .rb-old { margin: 0 0 var(--stack-gap); }
 .rb-read .rich-content > :first-child { margin-top: 0; }
