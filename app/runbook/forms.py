@@ -115,7 +115,7 @@ def _renewal(row, form):
     row.is_done = False
 
 
-def _person(row, form):
+def person(row, form):
     _named(row, form)
     if text(form, "email", 255) != row.email:
         row.keeps_user = False  # that was about another TS Pro account
@@ -128,7 +128,7 @@ def _person(row, form):
 KINDS = {
     "accounts": (RunbookAccount, _account, "account"),
     "renewals": (RunbookRenewal, _renewal, "renewal"),
-    "people": (RunbookPerson, _person, "person"),
+    "people": (RunbookPerson, person, "person"),
 }
 
 # ———— Passwords typed in by mistake ————

@@ -1,6 +1,6 @@
 {% extends "runbook/_layout.html" %}
 {% from "runbook/_parts.html" import opens, choices, part as box with context %}
-{% macro holder(h) %}<a{% if h.has_left %} class="rb-gone" title="Has left, and still knows the password"{% endif %} href="{{ url_for('main.runbook_people', q=h.name) }}">{{ h.name }}</a>{% endmacro %}
+{% macro holder(h) %}<a{% if h.has_left %} class="rb-gone" title="Has left, and still knows the password"{% endif %} href="{{ url_for('main.runbook_person', person_id=h.id) }}">{{ h.name }}</a>{% endmacro %}
 {% macro data(a) %}{{ opens('accounts', a, {'name': a.name, 'purpose': a.purpose, 'url': a.url, 'login': a.login, 'kept_in': a.kept_in, 'kept_url': a.kept_url, 'second_factor': a.second_factor, 'changed_on': a.changed_on|string if a.changed_on else '', 'notes': a.notes, 'support': a.support, 'person': a.people|map(attribute='id')|list}) }}{% endmacro %}
 {% block side_top %}{{ search_form(url_for('main.runbook_accounts'), {'show': show}, q, 'Search accounts', 'Search accounts by name, use or notes') }}
   <button type="button" class="btn btn-primary fb-side-upload" {{ opens('accounts') }}>{{ icon('plus') }} Add an account</button>{% endblock %}

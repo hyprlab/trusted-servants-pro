@@ -97,7 +97,7 @@ STARTERS = (
         "Service positions",
         """## Before the old one leaves
 
-1. Open the old admin under **People** in the run book, choose **Hand over** and go through the list together.
+1. Open the old admin under **People** in the run book, choose **Mark as left** and go through their accounts together.
 2. Sit together once for each account, and sign in with the new person's details.
 
 ## For the new admin
@@ -109,7 +109,7 @@ STARTERS = (
 
 ## Afterwards
 
-- Change the passwords the old admin knew. **Hand over** lists them.
+- Change the passwords the old admin knew. They are listed with the old admin under **People**.
 - Disable the old admin's TS Pro account.
 """,
     ),

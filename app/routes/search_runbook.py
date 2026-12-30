@@ -29,7 +29,7 @@ def runbook_section(match, most):
             _entry(r, r.name, f"Due {r.due_on}", url_for("main.runbook_renewals", q=r.name), "calendar-clock")
             for r in renewals
         ),
-        *(_entry(p, p.name, p.role, url_for("main.runbook_people", q=p.name), "user") for p in people),
+        *(_entry(p, p.name, p.role, url_for("main.runbook_person", person_id=p.id), "user") for p in people),
     ]
     return (
         {"type": "runbook", "label": "Run book", "icon": "clipboard", "items": items[:most]}

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// The run book (templates/runbook/): one side pane for each kind of entry,
+// The run book (templates/runbook/): a side pane for accounts and for renewals,
 // filled in from the button that opens it, and a question before anything
 // that looks like a password is saved. The server asks too (routes/runbook.py).
 
@@ -25,7 +25,7 @@ function open(button) {
   form.elements.row.value = button.dataset.row || "";
   form.elements.not_secret.value = "";
   title.textContent = button.dataset.heading || title.dataset.new;
-  for (const name of ["person", "account"]) tick(form, name, []);
+  tick(form, "person", []);
   for (const [name, value] of Object.entries(JSON.parse(button.dataset.record))) {
     if (Array.isArray(value)) tick(form, name, value);
     else form.elements[name].value = value;

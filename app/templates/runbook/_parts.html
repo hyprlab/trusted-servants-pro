@@ -6,6 +6,9 @@
 {% macro confirm_delete(action, name, about) %}<div class="row-menu-sep" role="separator"></div>
 <form method="post" action="{{ action }}" data-confirm-title="Delete {{ name }}?" data-confirm="{{ about }}">{{ hidden() }}<button class="row-menu-item row-menu-item-danger">{{ icon('trash') }}<span>Delete</span></button></form>{% endmacro %}
 
+{#- What to know before deleting someone; `user` is their TS Pro account, if any. -#}
+{% macro about_deleting(p, user=none) %}{% if p.accounts %}They are taken off {{ p.accounts|map(attribute='name')|join(', ') }}. If they know a password there, change it first. {% endif %}{% if p.has_left and user and not user.disabled and not p.keeps_user %}Their TS Pro account still works, and nothing will remind you of it. {% endif %}This can't be undone.{% endmacro %}
+
 {#- An empty list; the caller supplies the button. -#}
 {% macro empty(ico, text) %}<div class="fb-empty"><span class="fb-empty-icon" aria-hidden="true">{{ icon(ico) }}</span><p>{{ text }}</p>{{ caller() }}</div>{% endmacro %}
 

@@ -120,14 +120,14 @@ def _account(account):
     names = ", ".join(p.name for p in gone)
     said = f"Change the password of {account.name}"
     detail = f"{names} {'has left and still knows' if len(gone) == 1 else 'have left and still know'} it."
-    url = url_for("main.runbook_handover", person_id=gone[0].id)
+    url = url_for("main.runbook_person", person_id=gone[0].id)
     return _item("account", account, "key", said, detail, url, names[:60])
 
 
 def _user(person, user):
     said = f"Disable the TS Pro account of {person.name}"
     detail = f"They have left and can still sign in{', as an admin' if user.is_admin() else ''}."
-    url = url_for("main.runbook_handover", person_id=person.id)
+    url = url_for("main.runbook_person", person_id=person.id)
     return _item("user", person, "user", said, detail, url, user.id)
 
 

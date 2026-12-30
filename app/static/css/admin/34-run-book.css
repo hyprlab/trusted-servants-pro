@@ -18,22 +18,22 @@
   padding: var(--gap-lg); border: 1px solid var(--border); border-radius: var(--r-lg); }
 .rb-person > label:first-of-type { grid-area: 1 / 1 / 2 / -1; padding-right: 44px; }
 .rb-person > .icon-btn { grid-area: 1 / 2; justify-self: end; width: 36px; height: 36px; padding: 0; }
-/* Handover: one account under another, a line between them. */
+/* The accounts of a person, one under another with a line between them. */
 .rb-title { margin: 0; font-size: var(--fs-lg); }
 .rb-changes { list-style: none; margin: 0; padding: 0; }
 .rb-changes > li { display: grid; gap: var(--gap-xl); padding: var(--gap-3xl) 0; border-top: 1px solid var(--border); }
 .rb-changes > li:last-child { padding-bottom: 0; }
 .rb-changes dl { margin: 0; }
 .rb-change-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm) var(--gap-lg); }
-.rb-change-head h3 { margin: 0; font-size: var(--fs-md); }
+.form .rb-change-head .check { padding: 0; border: 0; background: none; font-size: var(--fs-md); font-weight: 600; }
 .rb-change-head > a { font-size: var(--fs-sm); }
 /* About the password as a whole: beside the name, away from the choice. */
 .rb-changed { display: flex; align-items: center; gap: var(--gap-lg); margin-left: auto; color: var(--muted); font-size: var(--fs-sm); }
 .rb-changed > span { display: inline-flex; align-items: center; gap: var(--gap-xs); }
 .rb-next { max-width: 260px; }
 /* Changed already: gray, apart from the way back. */
-.rb-changes .is-changed :is(h3, dd, a) { color: var(--muted); font-weight: 400; }
-.rb-changes .is-changed :is(h3, dl, .rb-change-head > a) { opacity: .65; }
+.form .rb-changes .is-changed :is(.check, dd, a) { color: var(--muted); font-weight: 400; }
+.rb-changes .is-changed :is(.check, dl, .rb-change-head > a) { opacity: .65; }
 .rb-undo { padding: 0; border: 0; background: none; color: var(--access); font: inherit; font-weight: 500; cursor: pointer; }
 .rb-undo:hover { text-decoration: underline; }
 .rb-side-actions { display: flex; flex-wrap: wrap; gap: var(--gap-sm); margin-top: var(--gap-lg); }
