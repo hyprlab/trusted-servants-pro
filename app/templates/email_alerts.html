@@ -15,7 +15,7 @@
 {% block content %}
 {% if not site.mail_ready() %}<p class="st-na">{{ icon('info') }}Email isn't set up yet, so none of these are sent. Set it up in Settings, Domain / Email.</p>{% endif %}
 <section class="card data-card alert-groups">
-  <div class="data-card-head">{{ icon('users') }}<span>Groups {% call chip('Groups') %}People who get the same emails, such as everyone who looks after the server. A group can have people with and without a TS Pro account, and someone can be in several groups. Each address gets an email once.{% endcall %}</span>
+  <div class="data-card-head">{{ icon('users') }}<span>Recipient groups {% call chip('Recipient groups') %}People who get the same emails, such as everyone who looks after the server. A group can have people with and without a TS Pro account, and someone can be in several groups. Each address gets an email once.{% endcall %}</span>
     <div class="data-card-head-actions"><button type="button" class="btn btn-primary" data-open-modal="alert-group-new" data-group-name="">{{ icon('plus') }} Add a group</button></div></div>
   <ul class="glist">
     {% call row('shield', 'Admins', admins, gets['admins']) %}<span class="badge badge-muted">Every admin</span>{% endcall %}
