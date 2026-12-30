@@ -14,7 +14,7 @@
       <div class="rb-change-head"><h3>{{ a.name }}</h3>{% if a.url %}<a href="{{ a.url|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }} Sign-in page</a>{% endif %}</div>
       <dl class="pe-facts"><dt>Kept in</dt><dd>{% if a.kept_url %}<a href="{{ a.kept_url|safe_url }}" target="_blank" rel="noopener">{{ a.kept_in or 'Open' }}</a>{% else %}{{ a.kept_in or 'Not said' }}{% endif %}</dd>
         {% if a.second_factor %}<dt>Two-factor codes</dt><dd>{{ a.second_factor }}</dd>{% endif %}
-        <dt>Tell the new one to</dt><dd>{% if staying %}{{ staying|map(attribute='name')|join(', ') }}{% else %}<span class="post-chip post-chip-warning">Nobody else can sign in</span>{% endif %}</dd></dl>
+        <dt>Tell the new one to</dt><dd>{% if staying %}{{ staying|map(attribute='name')|join(', ') }}{% else %}Nobody else can sign in{% endif %}</dd></dl>
       <form class="form rb-change-form" method="post" action="{{ url_for('main.runbook_handed_over', person_id=person.id, account_id=a.id) }}">{{ hidden() }}
         {% if new %}<label>Who takes over<select name="to"><option value="">Nobody new</option>{% for p in new %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>{% endif %}
         <button class="btn btn-primary">{{ icon('check') }} Password changed</button></form></li>{% endfor %}</ul>

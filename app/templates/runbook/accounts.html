@@ -17,7 +17,7 @@
       <div class="fb-sub fb-sub--narrow">{{ a.kept_in or 'Password not found' }}</div>
       <div class="fb-sub fb-sub--narrow">{% for h in a.people %}{{ holder(h) }}{{ ', ' if not loop.last }}{% else %}Nobody{% endfor %}</div></td>
     <td class="fb-col rb-wrap">{% if a.kept_url %}<a href="{{ a.kept_url|safe_url }}" target="_blank" rel="noopener">{{ a.kept_in or 'Open' }}</a>{% elif a.kept_in %}{{ a.kept_in }}{% else %}<span class="post-chip post-chip-warning">Not said</span>{% endif %}</td>
-    <td class="fb-col rb-wrap">{% for h in a.people %}<div>{{ holder(h) }}{% if not h.has_left %}<span class="muted small rb-reach">{% if h.phone %}<a href="tel:{{ h.phone|replace(' ', '') }}">{{ h.phone }}</a>{% elif h.email %}<a href="mailto:{{ h.email }}">{{ h.email }}</a>{% endif %}</span>{% endif %}</div>{% endfor %}{% if due.reach(a) < 2 %}<div><span class="post-chip post-chip-warning">{{ 'Only one person' if due.reach(a) else 'Nobody' }}</span></div>{% endif %}</td>
+    <td class="fb-col rb-wrap">{% for h in a.people %}<div>{{ holder(h) }}{% if not h.has_left %}<span class="muted small rb-reach">{% if h.phone %}<a href="tel:{{ h.phone|replace(' ', '') }}">{{ h.phone }}</a>{% elif h.email %}<a href="mailto:{{ h.email }}">{{ h.email }}</a>{% endif %}</span>{% endif %}</div>{% endfor %}{% if not due.reach(a) %}<div><span class="post-chip post-chip-warning">Nobody</span></div>{% endif %}</td>
     <td class="fb-col fb-col-wide">{% if due.is_old(a, now) %}<span class="post-chip post-chip-warning">{{ day(a.changed_on) }}</span>{% else %}<span class="muted">{{ day(a.changed_on) or '—' }}</span>{% endif %}</td>
     <td class="row-actions">{% call row_menu('Actions for ' ~ a.name, compact=true) %}
       <button type="button" class="row-menu-item" {{ data(a) }}>{{ icon('pencil') }}<span>Edit</span></button>
@@ -37,7 +37,7 @@
     <label>Link to it<input name="kept_url" maxlength="500" inputmode="url" placeholder="https://"></label>
     <label>Last changed<input type="date" name="changed_on"></label>
     <label>Where its two-factor codes go<input name="second_factor" maxlength="300" placeholder="The authenticator on the office phone"></label>{% endcall %}
-  {% call box('users', 'Who can sign in', 'Two people at least, so nobody is locked out when one of them is away. Everyone here is under People too.') %}{{ choices('person', people, 'Nobody is in the run book yet. Add the first person here.') }}
+  {% call box('users', 'Who can sign in') %}{{ choices('person', people, 'Nobody is in the run book yet. Add the first person here.') }}
     <div class="rb-people" data-people></div>
     <div><button type="button" class="btn btn-sm" data-person-add>{{ icon('user-plus') }} Someone new</button></div>
     <template id="rb-person"><div class="rb-person" role="group" aria-label="Someone new">

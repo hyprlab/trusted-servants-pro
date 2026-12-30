@@ -12,7 +12,7 @@ from .runbook import NOT_HERE, matching, render, runbook_required
 
 # How the Accounts list can be narrowed down: key, icon, label, test.
 FILTERS = (
-    ("alone", "user", "One person or none", lambda a, now: due.reach(a) < 2),
+    ("nobody", "user", "Nobody can sign in", lambda a, now: not due.reach(a)),
     ("left", "log-out", "Known to someone who left", lambda a, now: bool(due.left(a))),
     ("old", "clock", "Password over a year old", due.is_old),
     ("nowhere", "help-circle", "Password not found", lambda a, now: not a.kept_in and not a.kept_url),
