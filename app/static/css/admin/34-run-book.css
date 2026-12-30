@@ -19,7 +19,7 @@
 .rb-person { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-lg); align-items: end;
   padding: var(--gap-lg); border: 1px solid var(--border); border-radius: var(--r-lg); }
 .rb-person > label:first-of-type { grid-area: 1 / 1 / 2 / -1; padding-right: 44px; }
-.rb-person > .icon-btn { grid-area: 1 / 2; justify-self: end; margin-bottom: 2px; }
+.rb-person > .icon-btn { grid-area: 1 / 2; justify-self: end; width: 36px; height: 36px; padding: 0; }
 .rb-up { margin: 16px 0 var(--gap-lg); }
 .rb-next { margin-top: var(--gap-3xl); }
 .rb-old { margin: 0 0 var(--stack-gap); }
