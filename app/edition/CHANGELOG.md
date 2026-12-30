@@ -6,6 +6,8 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+## [6.8.0-marathon.2] — 2026-12-29
+
 ### Added
 
 - Pull from Live also replaces the marathons, meetings, artwork and groups of a staging install with those of the live site (`app/bundle/marathon_listings.py`). Groups arrive without contact, email address, phone, password and two-factor sign-in. Only an install set up as the staging copy takes them: a push, or a bundle imported on the live site, never changes listings there. The rollback snapshot of a pull holds them too. Both installs need this version.
