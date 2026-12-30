@@ -523,7 +523,6 @@ form[data-savebar-row].is-dirty {
   .has-pane .layout { padding-right: var(--pane-now); }
   /* Its head is as tall as the top bar, so their lower edges are one line. */
   .modal--drawer .modal-head { min-height: var(--topbar-h, 61px); }
-  .has-pane :is(.flashes, .tsp-toast-host, .version-update-banner) { right: calc(var(--pane-now) + 20px); }
 }
 @media (min-width: 901px) and (max-width: 1499px) {
   .has-pane .layout { grid-template-columns: 0 1fr; }
@@ -540,6 +539,8 @@ form[data-savebar-row].is-dirty {
   .modal.modal--drawer > .modal-panel { border-left: 0; }
   .has-pane .fe-save-bar { display: none; }
 }
+/* Messages in the bottom corner are over the pane, clear of its buttons. */
+.has-pane :is(.tsp-toast-host, .version-update-banner) { bottom: 92px; }
 .modal--drawer.pane-still, .modal.modal--drawer.pane-still > .modal-panel { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .modal--drawer, .modal.modal--drawer > .modal-panel, .layout, .sidebar { transition: none !important; }

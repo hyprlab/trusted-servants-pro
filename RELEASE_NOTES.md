@@ -28,6 +28,7 @@ Changes:
 Fixes:
 
 - no email about a recovery contact request reported as not theirs when sending through TS Pro Relay
+- "Update available" and other messages beside a side pane instead of over it
 
 ## 6.9.0 — 2026-12-30 (latest)
 
