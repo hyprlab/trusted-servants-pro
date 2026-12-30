@@ -90,6 +90,14 @@ from .recovery_contacts import (
     log_recovery_contact,
     record_recovery_contact_abuse,
 )
+from .runbook import (
+    RunbookAccount,
+    RunbookContact,
+    RunbookHolder,
+    RunbookPage,
+    RunbookRenewal,
+    RunbookVersion,
+)
 from .site_settings import (
     NavLink,
     SiteSetting,
@@ -166,6 +174,12 @@ __all__ = [
     "RecoveryContact",
     "RecoveryContactAbuse",
     "RecoveryContactLog",
+    "RunbookAccount",
+    "RunbookContact",
+    "RunbookHolder",
+    "RunbookPage",
+    "RunbookRenewal",
+    "RunbookVersion",
     "SiteSetting",
     "Story",
     "TrustedServantBlast",

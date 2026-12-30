@@ -12,11 +12,17 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - `AlertGroup` (`alert_group`, `alert_group_user`): users and other addresses. Deleting a group takes it out of every alert.
 - `SiteSetting.backup_alert_to`, `storage_alert_to` and `alerts_off`. Backup and storage alerts still go to every admin until someone is chosen.
 - `Website.alerts()`: a website adds or replaces the alerts of its own forms.
+- Run Book module (`app/runbook/`, `routes/runbook.py`, `routes/runbook_records.py`, `models/runbook.py`), off by default and always admins only: anyone else, and everyone while it is off, gets a 404. Procedures keep up to 50 versions, one per sitting. Accounts hold where a password is kept, never the password.
+- `runbook/secrets.py` finds text that looks like a password or a key. The browser asks before saving it, and the server refuses it unless someone said it isn't one. A line that was already stored isn't asked about again.
+- `runbook/due.py`: what needs attention, for the list, the sidebar badge and the notifications. `runbook/reminders.py` emails about renewals from the backup scheduler's thread, after 8:00 site time, with the `renewals` alert (`SiteSetting.runbook_alert_to`).
+- People who can sign in to an account stay on its list by name after their TS Pro account is deleted or disabled, until its password is changed.
+- The offline copy is one page, and one HTML file with its pictures inside when downloaded (`runbook/offline.py`).
 
 ### Changed
 
 - Every sender asks `alerts.recipients()`, so the addresses an alert falls back on are declared in one place. An address that gets an alert twice is sent it once.
 - The Delivery tab in the form studio uses the same picker (`_recipients.html`).
+- `.fb-side-keep` groups in a list's sidebar no longer count as filters on a phone.
 - "Send access requests to" and the Storage Alert card left Domain / Email. A test email goes to the sending address unless another is typed.
 
 ### Fixed

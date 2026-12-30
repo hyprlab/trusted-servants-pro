@@ -112,6 +112,7 @@ def inject_globals():
         "pending_posts_count": counts["pending_posts"],
         "pending_stories_count": counts["pending_stories"],
         "pending_recovery_contacts_count": counts["pending_recovery_contacts"],
+        "runbook_due_count": counts["runbook_due"],
         "recovery_contacts_abuse_count": counts["recovery_contacts_abuse"],
         "website_counts": {key: counts[key] for w in websites.added() for key in w.counts},
         "notifications_count": counts["notifications"],

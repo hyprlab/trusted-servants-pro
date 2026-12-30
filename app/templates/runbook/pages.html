@@ -1,0 +1,22 @@
+{% extends "runbook/_layout.html" %}
+{% block side_top %}{{ search_form(url_for('main.runbook'), {}, q, 'Search procedures', 'Search procedures by title or text') }}
+  <a class="btn btn-primary fb-side-upload" href="{{ url_for('main.runbook_page_new') }}">{{ icon('plus') }} New procedure</a>{% endblock %}
+{% block list %}
+{% if pages %}
+<table class="tbl fb-tbl lst-tbl">
+  <thead><tr><th>Procedure</th><th class="fb-col">Section</th><th class="fb-col">Last checked</th><th class="th-actions">Actions</th></tr></thead>
+  <tbody>{% for p in pages %}<tr>
+    <td class="media-name-cell"><a class="fb-name" href="{{ url_for('main.runbook_page', page_id=p.id) }}">{{ p.title }}</a>
+      {% if p.is_pinned %}<div class="fb-sub">{{ icon('bookmark') }} Kept at the top</div>{% endif %}
+      <div class="fb-sub fb-sub--narrow">{{ [p.section, 'checked ' ~ day(p.checked_on) if p.checked_on]|select|join(' · ') }}</div></td>
+    <td class="fb-col muted">{{ p.section or '—' }}</td>
+    <td class="fb-col">{% if due.is_stale(p, now) %}<span class="post-chip post-chip-warning">Check it again</span>{% else %}<span class="muted">{{ day(p.checked_on) or '—' }}</span>{% endif %}</td>
+    <td class="row-actions">{% call row_menu('Actions for ' ~ p.title, compact=true) %}
+      <a class="row-menu-item" href="{{ url_for('main.runbook_page_edit', page_id=p.id) }}">{{ icon('pencil') }}<span>Edit</span></a>
+      <form method="post" action="{{ url_for('main.runbook_page_checked', page_id=p.id) }}">{{ hidden() }}<button class="row-menu-item">{{ icon('check') }}<span>Mark as checked</span></button></form>
+      {{ confirm_delete(url_for('main.runbook_page_delete', page_id=p.id), p.title, "Its earlier versions are deleted too. This can't be undone.") }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
+{% elif q %}{% call empty('search', 'No procedure matches “' ~ q ~ '”.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook') }}">Show all</a>{% endcall %}
+{% else %}{% call empty('clipboard', 'Write down what to do before someone needs it.') %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.runbook_page_new') }}">{{ icon('plus') }} New procedure</a>{% endcall %}{% endif %}
+{% set used = pages|map(attribute='title')|list %}
+{% if not q and starters|rejectattr('title', 'in', used)|list %}<p class="muted small alert-starters">Start from an outline: {% for s in starters if s.title not in used %}<a class="btn btn-sm" href="{{ url_for('main.runbook_page_new', start=s.key) }}">{{ icon('plus') }} {{ s.title }}</a> {% endfor %}</p>{% endif %}
+{% endblock %}

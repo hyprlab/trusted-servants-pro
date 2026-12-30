@@ -1,0 +1,30 @@
+{#- The run book's lists: the parts at the left, the list of one beside them
+    (the File Browser layout, _list_page.html). `part` is the one shown. -#}
+{% extends "base.html" %}
+{% from "_help_chip.html" import chip, hrow %}
+{% from "_row_menu.html" import row_menu %}
+{% from "_list_page.html" import search_form, side_link %}
+{% from "runbook/_parts.html" import hidden, day, confirm_delete, empty, pane %}
+{% block heading %}Run Book{% endblock %}
+{% block heading_help %}What the admins need to keep things running, for admins only. It says where each password is kept, never the password itself.{% endblock %}
+{% block content %}
+<div class="fb-pick fb-pick--page lst-page">
+<aside class="fb-side" aria-label="Run book">
+  {% block side_top %}{% endblock %}
+  <nav class="fb-side-group fb-side-keep rb-parts" aria-label="Parts of the run book">
+    <h3 class="fb-side-title">Run book</h3>
+    {% if to_do or part == 'attention' %}{{ side_link(url_for('main.runbook_attention'), 'bell', 'Needs attention', to_do|length, part == 'attention') }}{% endif %}
+    {{ side_link(url_for('main.runbook'), 'clipboard', 'Procedures', totals.pages, part == 'pages') }}
+    {{ side_link(url_for('main.runbook_accounts'), 'key', 'Accounts', totals.accounts, part == 'accounts') }}
+    {{ side_link(url_for('main.runbook_renewals'), 'calendar-clock', 'Renewals', totals.renewals, part == 'renewals') }}
+    {{ side_link(url_for('main.runbook_contacts'), 'phone', 'Contacts', totals.contacts, part == 'contacts') }}
+    {{ side_link(url_for('main.runbook_handover'), 'log-out', 'Handover', None, part == 'handover') }}
+    <a class="fb-side-link" href="{{ url_for('main.runbook_offline') }}" target="_blank" title="Opens in a new tab">{{ icon('printer') }}<span>Offline copy</span></a>
+  </nav>
+  {% block side %}{% endblock %}
+</aside>
+<div class="fb-pick-main rb-main" data-live="main"><section class="card fb lst">{% block list %}{% endblock %}</section></div>
+</div>
+{% block panes %}{% endblock %}
+<script type="module" src="{{ url_for('static', filename='js/admin/runbook.js', v=app_build_id) }}"></script>
+{% endblock %}

@@ -495,6 +495,9 @@ SITE_SETTING_LATER_COLUMNS = (
     ("backup_alert_to", "VARCHAR(500)"),
     ("storage_alert_to", "VARCHAR(500)"),
     ("alerts_off", "TEXT"),
+    # The run book (app/runbook/).
+    ("runbook_enabled", "BOOLEAN NOT NULL DEFAULT 0"),
+    ("runbook_alert_to", "VARCHAR(500)"),
 )
 
 # A page's particles (app/page_look.py).

@@ -67,6 +67,7 @@ _MAIN_CATALOG = [
         "endpoint": "main.recovery_contacts",
         "active_kind": "prefix:main.recovery_contacts",
     },
+    {"key": "runbook", "label": "Run Book", "endpoint": "main.runbook", "active_kind": "prefix:main.runbook"},
     {
         "key": "web_frontend",
         "label": "Website",
@@ -150,6 +151,8 @@ def _is_visible(key, site, user):
             and getattr(site, "trusted_servants_enabled", False)
             and user_meets_role(user, getattr(site, "trusted_servants_required_role", "admin"))
         )
+    if key == "runbook":
+        return bool(site and site.runbook_enabled and user.is_admin())
     if key == "recovery_contacts":
         return bool(
             site

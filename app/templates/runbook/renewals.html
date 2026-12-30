@@ -1,0 +1,35 @@
+{% extends "runbook/_layout.html" %}
+{% from "runbook/_parts.html" import opens, part as box with context %}
+{% set EVERY = {0: 'Once', 1: 'Every month', 3: 'Every 3 months', 6: 'Every 6 months', 12: 'Every year', 24: 'Every 2 years', 36: 'Every 3 years', 60: 'Every 5 years'} %}
+{% macro data(r) %}{{ opens('renewals', r, {'name': r.name, 'due_on': r.due_on|string, 'every_months': r.every_months, 'remind_days': r.remind_days, 'cost': r.cost, 'account_id': r.account_id or '', 'notes': r.notes}) }}{% endmacro %}
+{% macro when(r) %}{% if r.is_done %}<span class="muted">Done {{ day(r.renewed_on) }}</span>{% elif due.is_due(r, now) %}<span class="post-chip {{ 'post-chip-danger' if r.due_on < now else 'post-chip-warning' }}">{{ day(r.due_on) }}, {{ due.in_days(r.due_on, now) }}</span>{% else %}{{ day(r.due_on) }}{% endif %}{% endmacro %}
+{% block side_top %}{{ search_form(url_for('main.runbook_renewals'), {}, q, 'Search renewals', 'Search renewals') }}
+  <button type="button" class="btn btn-primary fb-side-upload" {{ opens('renewals') }}>{{ icon('plus') }} Add a renewal</button>{% endblock %}
+{% block list %}
+{% if rows %}
+<table class="tbl fb-tbl lst-tbl">
+  <thead><tr><th>Renewal</th><th class="fb-col">Due</th><th class="fb-col fb-col-wide">Repeats</th><th class="fb-col fb-col-wide">Cost</th><th class="th-actions">Actions</th></tr></thead>
+  <tbody>{% for r in rows %}<tr>
+    <td class="media-name-cell"><button type="button" class="fb-name rb-name" {{ data(r) }}>{{ r.name }}</button>
+      {% if r.account %}<div class="fb-sub">{{ icon('key') }} {{ r.account.name }}</div>{% endif %}{% if r.notes %}<div class="fb-sub">{{ r.notes }}</div>{% endif %}
+      <div class="fb-sub fb-sub--narrow">{{ when(r) }}</div></td>
+    <td class="fb-col">{{ when(r) }}</td>
+    <td class="fb-col fb-col-wide muted">{{ EVERY.get(r.every_months, 'Every ' ~ r.every_months ~ ' months') }}</td>
+    <td class="fb-col fb-col-wide muted">{{ r.cost or '—' }}</td>
+    <td class="row-actions">{% call row_menu('Actions for ' ~ r.name, compact=true) %}
+      {% if not r.is_done %}<form method="post" action="{{ url_for('main.runbook_renewed', row_id=r.id) }}">{{ hidden() }}<button class="row-menu-item">{{ icon('check') }}<span>{{ 'Mark as renewed' if r.every_months else 'Mark as done' }}</span></button></form>{% endif %}
+      <button type="button" class="row-menu-item" {{ data(r) }}>{{ icon('pencil') }}<span>Edit</span></button>
+      {{ confirm_delete(url_for('main.runbook_delete', kind='renewals', row_id=r.id), r.name, "Nobody is reminded of it any more.") }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
+{% elif q %}{% call empty('search', 'No renewal matches “' ~ q ~ '”.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_renewals') }}">Show all</a>{% endcall %}
+{% else %}{% call empty('calendar-clock', 'Add what stops working when nobody pays or renews it: the domain, hosting, insurance, the phone line.') %}<button type="button" class="btn btn-sm btn-primary" {{ opens('renewals') }}>{{ icon('plus') }} Add a renewal</button>{% endcall %}{% endif %}
+<p class="muted small alert-starters">{% if site.mail_ready() %}An email goes out ahead of the date and again on the day. Choose who gets it in <a href="#" data-open-modal="settings-modal" data-settings-tab="email-alerts">Settings, Email Alerts</a>.{% else %}Email isn't set up, so reminders only show here and in notifications.{% endif %}</p>
+{% endblock %}
+{% block panes %}{% call pane('renewals', 'Add a renewal') %}
+  {% call box('calendar-clock', 'Renewal') %}<label>Name<input name="name" required maxlength="160" placeholder="Domain name"></label>
+    <label>Due on<input type="date" name="due_on" required></label>
+    <label>Repeats<select name="every_months">{% for n, label in EVERY.items() %}<option value="{{ n }}"{% if n == 12 %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label>Remind<select name="remind_days">{% for n, label in [(7, 'A week ahead'), (14, 'Two weeks ahead'), (30, 'A month ahead'), (60, 'Two months ahead'), (90, 'Three months ahead')] %}<option value="{{ n }}"{% if n == 30 %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endcall %}
+  {% call box('file-text', 'Details') %}<label>Cost<input name="cost" maxlength="80" placeholder="$18 a year"></label>
+    <label>Account it is under<select name="account_id"><option value="">None</option>{% for a in accounts %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}</select></label>
+    <label>Notes<textarea name="notes" rows="4" placeholder="How it is paid, and by whom"></textarea></label>{% endcall %}
+{% endcall %}{% endblock %}

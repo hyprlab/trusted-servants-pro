@@ -187,6 +187,12 @@ def _website(user, site):
     return site.website.notifications(user, site)
 
 
+def _runbook(user, site):
+    """Renewals, stale procedures and passwords someone took along."""
+    for it in attention.runbook_items(user, site):
+        yield note(it["key"], "Run book", it["icon"], it["title"], it["body"], it["url"])
+
+
 def _form_submissions(user, site):
     """What the custom forms received in the last two weeks, for the roles
     each form names. Archiving or opening one clears it."""
@@ -215,6 +221,7 @@ SOURCES = (
     _submissions,
     _recovery_contacts,
     _website,
+    _runbook,
     _form_submissions,
 )
 

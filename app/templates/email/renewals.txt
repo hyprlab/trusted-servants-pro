@@ -1,0 +1,10 @@
+{%- for r in rows -%}
+{{ r.label }}: {{ r.value }}
+{% endfor %}
+Mark each one as renewed in the run book once it is done.
+{%- if link %}
+
+Run book: {{ link }}
+{%- endif %}
+
+{{ note }}

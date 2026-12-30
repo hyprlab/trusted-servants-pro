@@ -19,6 +19,7 @@ from ..models import (
     User,
 )
 from .core import _get_site_setting, bp
+from .search_runbook import runbook_section
 from .search_website import website_section
 
 # Friendly labels for the most common navigation endpoints so the
@@ -357,6 +358,10 @@ def _search_sections(tokens, per_section):
                     ],
                 }
             )
+
+    if s and s.runbook_enabled and current_user.is_admin():
+        runbook = runbook_section(_match, PER_SECTION)
+        sections.extend([runbook] if runbook else [])
 
     # --- Blog posts (editors+, module enabled) — all states ----------------
     if s and getattr(s, "blog_enabled", False) and current_user.can_edit():

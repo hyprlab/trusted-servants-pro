@@ -1,0 +1,24 @@
+{% extends "runbook/_layout.html" %}
+{% block side_top %}<form method="get" action="{{ url_for('main.runbook_handover') }}" class="form"><label>Who is leaving<select name="who" onchange="this.form.submit()"><option value="">Choose someone</option>
+  {% for person, (label, held_by) in holders.items() %}<option value="{{ person }}"{% if person == who %} selected{% endif %}>{{ label }} ({{ held_by|length }})</option>{% endfor %}{% if who and who not in holders %}<option value="{{ who }}" selected>{{ name }} (0)</option>{% endif %}</select></label><noscript><button class="btn btn-sm">Show</button></noscript></form>{% endblock %}
+{% block list %}
+{% if not who %}{% call empty('log-out', 'Someone leaves a service position? Choose them to see every password they know.' if holders else 'Handover lists the passwords someone knows. Say who can sign in to each account first.') %}{% if not holders %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.runbook_accounts') }}">Open Accounts</a>{% endif %}{% endcall %}
+{% else %}
+<div class="data-card-head">{{ icon('key') }}<span>Passwords {{ name }} knows {% call chip('Passwords to change') %}Change each one where the account is, save it in your password manager, then mark it here. The others who use it need the new one.{% endcall %}</span></div>
+{% if held %}<ul class="glist">{% for h in held %}{% set a = h.account %}<li class="glist-row"><span class="glist-icon" aria-hidden="true">{{ icon('key') }}</span>
+  <div class="glist-main"><div class="glist-title"><b>{{ a.name }}</b>{% if due.reach(a) - (0 if h.is_gone else 1) < 1 %} <span class="badge badge-warning">Nobody else can sign in</span>{% endif %}</div>
+    <div class="glist-meta"><span>{% if a.kept_in %}Kept in {{ a.kept_in }}{% else %}Where the password is kept isn't said{% endif %}</span>{% if a.second_factor %}<span>Two-factor codes: {{ a.second_factor }}</span>{% endif %}</div></div>
+  <form class="form glist-actions rb-handover" method="post" action="{{ url_for('main.runbook_handed_over', holder_id=h.id) }}">{{ hidden() }}
+    {% if a.url %}<a class="btn btn-sm" href="{{ a.url|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }} Sign-in page</a>{% endif %}
+    <select name="to" aria-label="Who takes over {{ a.name }}"><option value="">Nobody new</option>{% for u in people if u.id != h.user_id and u.id not in a.holders|map(attribute='user_id')|list %}<option value="{{ u.id }}">Now {{ u.name or u.username }}</option>{% endfor %}</select>
+    <button class="btn btn-sm btn-primary">{{ icon('check') }} Password changed</button></form></li>{% endfor %}</ul>
+{% else %}<p class="muted">{{ icon('check-circle') }} None that the run book knows of.</p>{% endif %}
+{% if user %}<div class="data-card-head rb-next">{{ icon('user') }}<span>Their TS Pro account</span></div>
+<ul class="glist"><li class="glist-row"><span class="glist-icon" aria-hidden="true">{{ icon('log-in') }}</span><div class="glist-main"><div class="glist-title"><b>{{ user.username }}</b></div>
+    <div class="glist-meta"><span>{{ 'Disabled: they can no longer sign in' if user.disabled else 'They can still sign in' ~ (' as an admin' if user.is_admin()) }}</span></div></div>
+    <div class="glist-actions"><button type="button" class="btn btn-sm" data-open-modal="settings-modal" data-settings-tab="users">Open Users</button></div></li>
+  {% if user.alert_groups %}<li class="glist-row"><span class="glist-icon" aria-hidden="true">{{ icon('bell') }}</span><div class="glist-main"><div class="glist-title"><b>Email alerts</b></div>
+    <div class="glist-meta"><span>In {{ user.alert_groups|map(attribute='name')|join(', ') }}</span></div></div>
+    <div class="glist-actions"><button type="button" class="btn btn-sm" data-open-modal="settings-modal" data-settings-tab="email-alerts">Open Email Alerts</button></div></li>{% endif %}</ul>{% endif %}
+{% endif %}
+{% endblock %}

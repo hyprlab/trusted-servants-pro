@@ -161,6 +161,22 @@
               <noscript><button class="btn btn-sm btn-primary">Save</button></noscript>
             </form>
           </li>
+          <li class="special-page-row">
+            <div class="special-page-info">
+              <div class="u-name" data-find="runbook, procedures, how to, manual, documentation, passwords, accounts, renewals, domain renewal, emergency contacts, handover, service rotation">Run Book {% call chip('Run Book') %}What the admins need to keep things running: procedures, the accounts the group depends on and who can sign in to them, renewals with a reminder by email, and who to call. It holds no passwords, only where each one is kept. Always for admins only. When off, what is in it is kept.{% endcall %}</div>
+            </div>
+            <span class="muted small">Admins only</span>
+            <form method="post" action="{{ url_for('main.runbook_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <label class="mode-toggle" title="Enable Run Book">
+                <input type="checkbox" name="runbook_enabled" value="1"
+                       onchange="this.form.submit()"
+                       {% if site and site.runbook_enabled %}checked{% endif %}>
+                <span class="mode-track"><span class="mode-thumb"></span></span>
+              </label>
+              <noscript><button class="btn btn-sm btn-primary">Save</button></noscript>
+            </form>
+          </li>
           {# The websites share one switch in the database (SiteSetting.site_kind),
              so turning one on always turns the others off. #}
           {% for w in websites() %}{% set kind, name, about = w.kind, w.label, w.about %}

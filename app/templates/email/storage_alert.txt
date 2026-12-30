@@ -7,4 +7,4 @@ Free up space before uploads, backups or updates fail.
 Backups: {{ link }}
 {%- endif %}
 
-Admins can turn this email off in Settings > Domain / Email.
+Admins choose who gets this email in Settings > Email Alerts.

@@ -181,6 +181,16 @@ def recovery_contacts_toggle():
     return redirect(_safe_referrer() or url_for("main.index"))
 
 
+@bp.route("/settings/runbook-toggle", methods=["POST"])
+@admin_required
+def runbook_toggle():
+    s = _get_site_setting()
+    s.runbook_enabled = request.form.get("runbook_enabled") == "1"
+    db.session.commit()
+    flash("Run Book " + ("enabled" if s.runbook_enabled else "disabled"), "success")
+    return redirect(_safe_referrer() or url_for("main.index"))
+
+
 @bp.route("/settings/blog-toggle", methods=["POST"])
 @admin_required
 def blog_toggle():

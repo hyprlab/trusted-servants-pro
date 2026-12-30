@@ -31,6 +31,7 @@ KEYS = (
     "pending_stories",
     "pending_recovery_contacts",
     "recovery_contacts_abuse",
+    "runbook_due",
     "notifications",
     *(key for website in websites.added() for key in website.counts),
 )
@@ -63,6 +64,15 @@ def _admin_counts():
         "locked_accounts": _or(0, _locked_accounts),
         "recovery_contacts_abuse": _or(0, _contact_abuse),
     }
+
+
+def runbook_items(user, site):
+    """What the run book asks an admin to look at (app/runbook/due.py)."""
+    if not (site and site.runbook_enabled and user.is_admin()):
+        return []
+    from .runbook.due import to_do
+
+    return to_do(site)
 
 
 def _waiting(model):
@@ -148,6 +158,7 @@ def counts(*, include_dashboard=False):
     if user.is_admin():
         out.update(_or({}, _admin_counts))
     out.update(_or({}, _review_counts, user, site))
+    out["runbook_due"] = _or(0, lambda: len(runbook_items(user, site)))
     out["notifications"] = _or(0, _notifications, user)
     out.update(_or({}, _form_counts, user))
     if include_dashboard:

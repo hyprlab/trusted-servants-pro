@@ -97,6 +97,24 @@ Tools: `list_screens`, `read_screen`, `submit_form`, `list_actions`, `call_actio
 
 Nothing is sent until outgoing email is set up under **Settings → Domain / Email**. Emails to visitors, and to people about their own account, aren't in the list.
 
+## Run book
+
+The run book is where the admins write down what keeps things running. Only admins see it, and it is off until you turn on **Run Book** under **Settings → Modules**.
+
+- **Procedures** are steps to follow, written like any other text in TS Pro, with pictures. Four outlines get you started: the website is down, restoring a backup, a Zoom meeting that won't start and a new admin. A procedure can remind admins to check that it is still right.
+- **Accounts** are the accounts the group depends on: what each is for, where its password is kept, when it was last changed, where its two-factor codes go and who can sign in. The list points out accounts only one person can get into.
+- **Renewals** are dates that can't be missed, such as the domain name or insurance. **Settings → Email Alerts** says who is emailed, ahead of the date and again on the day.
+- **Contacts** are who to call, and what for.
+- **Needs attention** has the renewals that are near, the procedures to check again, and the passwords known to someone who no longer has a TS Pro account.
+- **Handover** is for when someone leaves a service position. Choose them to see every password they know, then mark each one as you change it.
+- **Offline copy** is the whole run book on one page, to print or download. Make one: you need the run book most when the server is down.
+
+### It isn't a password manager
+
+Keep passwords in a password manager such as Bitwarden or KeePassXC, and write in the run book where they are. The run book isn't encrypted by itself: every admin can read it, and so can anyone with the server or an unencrypted backup.
+
+TS Pro asks before it saves something that looks like a password. It can miss one. If a password was saved in a procedure, take it out, delete the earlier versions that have it (**Versions**, beside the procedure), and change the password. Backups made in the meantime still have it.
+
 ## Email style
 
 The emails TS Pro sends take their colors, fonts and corners from the website that is on. Their layout is always the same.

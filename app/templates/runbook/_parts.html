@@ -1,0 +1,23 @@
+{#- Pieces the run book's screens share. -#}
+{% macro hidden() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro day(d) %}{{ d.strftime('%b %-d, %Y') if d else '' }}{% endmacro %}
+
+{% macro confirm_delete(action, name, about) %}<div class="row-menu-sep" role="separator"></div>
+<form method="post" action="{{ action }}" data-confirm-title="Delete {{ name }}?" data-confirm="{{ about }}">{{ hidden() }}<button class="row-menu-item row-menu-item-danger">{{ icon('trash') }}<span>Delete</span></button></form>{% endmacro %}
+
+{#- An empty list; the caller supplies the button. -#}
+{% macro empty(ico, text) %}<div class="fb-empty"><span class="fb-empty-icon" aria-hidden="true">{{ icon(ico) }}</span><p>{{ text }}</p>{{ caller() }}</div>{% endmacro %}
+
+{#- What a button that opens a side pane carries (runbook.js): the entry it
+    is about, or nothing for a new one. -#}
+{% macro opens(kind, row=none, data={}) %}data-record-open="rb-{{ kind }}" data-action="{{ url_for('main.runbook_save', kind=kind, row_id=row.id if row else none) }}" data-record="{{ data|tojson|forceescape }}"{% if row %} data-row="{{ kind }}:{{ row.id }}" data-heading="{{ row.name }}"{% endif %}{% endmacro %}
+
+{#- The side pane that adds and edits one kind of entry; the caller supplies its sections. -#}
+{% macro pane(kind, heading) %}<div class="modal modal--drawer" id="rb-{{ kind }}" aria-hidden="true"><div class="modal-backdrop" data-close></div><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="rb-{{ kind }}-title">
+  <form method="post" action="{{ url_for('main.runbook_save', kind=kind) }}" class="form" data-secret-check="{{ url_for('main.runbook_check_text') }}">{{ hidden() }}<input type="hidden" name="row"><input type="hidden" name="not_secret">
+    <div class="modal-head"><h2 id="rb-{{ kind }}-title" data-new="{{ heading }}">{{ heading }}</h2><button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button></div>
+    <div class="modal-body">{{ caller() }}</div>
+    <div class="modal-foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Save</button></div></form></div></div>{% endmacro %}
+
+{% macro part(ico, title, about='') %}<section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon(ico) }}<span>{{ title }}</span></div>{% if about %}<p>{{ about }}</p>{% endif %}</div><div class="dlg-section-fields">{{ caller() }}</div></section>{% endmacro %}
