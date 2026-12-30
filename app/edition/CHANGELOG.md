@@ -6,6 +6,8 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+## [6.11.0-marathon.1] — 2026-12-30
+
 ### Added
 
 - Settings > Email Alerts, from TS Pro: who gets each email, by recipient group and address. The website's own alerts are Groups to approve, New groups and Claimed marathons (`app/marathons/alerts.py`), stored in its settings (`notify`, `signup_tell`, `claims_to`). Claims go to the people for groups to approve until someone is chosen. A bundle or sync carries none of them.
