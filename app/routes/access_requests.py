@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 
 from flask import current_app, flash, redirect, request, url_for
 
+from .. import alerts
 from ..models import AccessRequest, User, db
 from .core import _get_site_setting, public_bp
 
@@ -135,7 +136,8 @@ def request_access_submit():
             )
 
     mail_error = None
-    if s.mail_ready() and s.access_request_to:
+    recipients = alerts.recipients(s, "access")
+    if s.mail_ready() and recipients:
         lines = [
             "A new access request has been submitted to Trusted Servants Pro.",
             "",
@@ -189,9 +191,7 @@ def request_access_submit():
             cta_url=review_url,
             cta_label="Review this request",
         )
-        ok, err = send_mail(
-            s, s.access_request_to, f"Access request: {name}", "\n".join(lines), body_html=body_html
-        )
+        ok, err = send_mail(s, recipients, f"Access request: {name}", "\n".join(lines), body_html=body_html)
         if not ok:
             mail_error = err
 

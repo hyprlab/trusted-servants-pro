@@ -7,3 +7,7 @@ for the public site (Jinja2 and builder/css.py), and in the builder's canvas
 tests/test_builder_parity.py keeps the two in step. docs/BUILDER.md
 describes how an element is made.
 """
+
+# What screens call it. templates/_builder_alpha.html explains the "(alpha)".
+NAME = "page builder (alpha)"
+TITLE = "Page builder (alpha)"

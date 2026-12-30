@@ -77,6 +77,9 @@ def resolve_design(site):
     """Layer site overrides on top of the active theme's defaults."""
     theme = (site.frontend_theme if site else None) or "classic"
     base = dict(THEME_DEFAULTS.get(theme) or THEME_DEFAULTS["classic"])
+    own = site.website.design(site) if site else None
+    if own is not None:
+        return {**THEME_DEFAULTS["classic"], **own}
     raw = (site.frontend_design_json if site else None) or ""
     try:
         overrides = json.loads(raw) if raw else {}

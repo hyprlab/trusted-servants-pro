@@ -6,6 +6,7 @@
 //   1. Title → URL: the slug field follows the title until someone
 //      types a URL of their own (or the item already has one).
 //   2. The save bar: shows once the form has unsaved edits and saves
+//      (it leaves once they are undone, admin/form-state.js) and saves
 //      it through fetch (X-Requested-With: fetch, answered with JSON),
 //      so the page keeps its scroll position, then reconciles the few
 //      fields the server can rewrite: the slug, the featured image and
@@ -48,10 +49,16 @@
     slugInput.addEventListener('input', function () {
       slugEdited = slugInput.value.trim() !== '';
     });
+    // The saved title keeps the URL it was saved with, so putting it back
+    // leaves nothing to save.
+    var savedTitle, savedSlug;
+    function remember() { savedTitle = titleInput.value; savedSlug = slugInput.value; }
+    remember();
+    form.addEventListener('editor:saved', remember);
     var highlightTimer = null;
     titleInput.addEventListener('input', function () {
       if (slugEdited) return;
-      var next = slugify(titleInput.value);
+      var next = titleInput.value === savedTitle ? savedSlug : slugify(titleInput.value);
       if (slugInput.value === next) return;
       slugInput.value = next;
       // Restart the highlight on every keystroke: the forced reflow
@@ -78,6 +85,21 @@
   var dirty = false;
   var toast = function (m, kind) { (window.tspShowToast || function () {})(m, kind); };
 
+  // What form-state.js knows of the form. The admin's scripts load after
+  // this one, so it is there once the page has been read.
+  var state = null;
+  document.addEventListener('DOMContentLoaded', function () { state = window.tspAdmin.trackForm(form); });
+  var saving = false;
+
+  /** After an edit; `e` is its event, or null for fields added or removed. */
+  function update(e) {
+    var edited = !state || state.edited(e);
+    if (saving) return;
+    if (edited) { show(); return; }
+    dirty = false;
+    // One that is leaving after a save hides by itself.
+    if (!bar.classList.contains('is-leaving')) bar.hidden = true;
+  }
   function show() {
     if (dirty) return;
     dirty = true;
@@ -94,7 +116,7 @@
   function onEdit(e) {
     if (e.target && e.target.form && e.target.form !== form) return;
     if (e.target && e.target.closest && e.target.closest('[data-editor-ignore]')) return;
-    show();
+    update(e);
   }
   form.addEventListener('input', onEdit);
   form.addEventListener('change', onEdit);
@@ -116,7 +138,7 @@
           if (n.nodeType === 1 && (
               (n.matches && n.matches('input, select, textarea')) ||
               (n.querySelector && n.querySelector('input, select, textarea')))) {
-            show();
+            update(null);
             return;
           }
         }
@@ -125,7 +147,7 @@
   }
   // The blog's block editor sets its hidden field's value by script,
   // which fires nothing, so it announces its edits with this event.
-  form.addEventListener('editor:changed', show);
+  form.addEventListener('editor:changed', update);
 
   form.addEventListener('submit', function () {
     if (msg) msg.textContent = 'Saving…';
@@ -229,17 +251,23 @@
   }
 
   function fail(message) {
+    saving = false;
+    if (takeBack) takeBack();
+    takeBack = null;
     if (msg) msg.textContent = 'Save failed, try again';
     if (btn) { btn.disabled = false; btn.textContent = idleLabel; }
     toast(message || 'Save failed, try again', 'error');
   }
 
+  var takeBack = null; // what to call when a save failed
   if (btn) btn.addEventListener('click', function () {
     if (btn.disabled) return;
     btn.disabled = true;
+    saving = true;
     btn.textContent = 'Saving…';
     if (msg) msg.textContent = 'Saving…';
     var fd = new FormData(form);
+    takeBack = state && state.sending();
     // A plain button adds nothing to FormData; the bar's own action
     // (keep it a draft) goes in by hand.
     if (btn.dataset.saveAction) fd.append('action', btn.dataset.saveAction);
@@ -276,11 +304,16 @@
       if (data.page_url && history.replaceState && data.page_url !== location.pathname) {
         history.replaceState(null, '', data.page_url + location.hash);
       }
+      var editedSince = state && state.differs();
       syncSlug(data);
       syncFeatured(data);
       syncGallery(data);
       form.dispatchEvent(new CustomEvent('editor:saved', { detail: data }));
+      saving = false;
+      takeBack = null;
+      if (state && !editedSince) state.settle();
       settle();
+      if (editedSince) show();
     }).catch(function () { fail(); });
   });
 })();

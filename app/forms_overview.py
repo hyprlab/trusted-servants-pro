@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """One row per public form, built-in and custom, with its inbox and the
-count of submissions waiting there. Shared by the Web Frontend Overview
+count of submissions waiting there. Shared by the website Overview
 and the Forms index so the two agree."""
 
 from flask import url_for

@@ -3,6 +3,7 @@
 ``<body>`` carries.
 """
 
+from ..chance import chance
 from .scales import (
     BORDER_WIDTH_SCALE,
     RADIUS_SCALE,
@@ -203,7 +204,7 @@ def neobrutal_hero_css_vars(site):
     """
     if not site or (getattr(site, "frontend_theme", "") or "") != "neobrutal":
         return ""
-    import random
+    random = chance()
 
     def p(lo, hi):
         return f"{random.randint(lo, hi)}%"

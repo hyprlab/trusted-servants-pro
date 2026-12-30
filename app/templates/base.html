@@ -13,7 +13,8 @@
 {% include "base/_head_meta.html" %}
 {% include "base/_first_paint.html" %}
 {% include '_admin_styles.html' %}
-{# dynbg recipe library — shared with the frontend. Loaded here too so the
+{% for w in websites() %}{% for sheet in w.styles %}<link rel="stylesheet" href="{{ url_for('static', filename=sheet, v=app_build_id) }}">
+{% endfor %}{% endfor %}{# dynbg recipe library — shared with the frontend. Loaded here too so the
    dynamic-background picker modal's live preview + thumbnails render in the
    admin shell (which otherwise only loads the admin stylesheet, the picker chrome). #}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dynbg.css', v=app_build_id) }}">
@@ -27,7 +28,7 @@
                or (request.method == 'POST' and request.form.get('embed') == '1') %}
 {# The form inbox pages (``main.frontend_form_submissions`` and the
    per-submission routes) share the ``main.frontend_`` endpoint prefix
-   but are NOT part of the Web Frontend editor: non-admins who were
+   but are NOT part of the website editor: non-admins who were
    granted a form reach them without any web-frontend access. Excluding
    them keeps the normal app sidebar in place there. The form settings
    pages (``main.frontend_form_submission`` is the Announcements/Events
@@ -35,7 +36,7 @@
 {%- set _ep = request.endpoint or '' -%}
 {%- set _is_forms_page = _ep.startswith('main.frontend_form_submission')
                          and _ep != 'main.frontend_form_submission' -%}
-{%- set _fe_admin = _ep.startswith('main.frontend_')
+{%- set _fe_admin = _ep.startswith(website_screens())
                     and not _is_forms_page
                     and current_user.is_authenticated
                     and current_user.fe_admin_autohide_sidebar -%}

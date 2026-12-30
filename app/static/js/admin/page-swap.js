@@ -85,10 +85,12 @@
   let swapped = false;
   // A [data-swap-nav] that the new page has too (matched by aria-label)
   // stays the same element: its links and current mark take the new
-  // page's, so its sliding highlight moves rather than being redrawn.
+  // page's, so its sliding highlight moves rather than being redrawn. A
+  // data-swap-nav="fresh", whose links differ from page to page (the run
+  // book's), is replaced instead.
   function keepNavs(doc) {
     const kept = [];
-    document.querySelectorAll("[data-swap-nav][aria-label]").forEach(nav => {
+    document.querySelectorAll('[data-swap-nav=""][aria-label]').forEach(nav => {
       const twin = doc.querySelector('[data-swap-nav][aria-label="' + CSS.escape(nav.getAttribute("aria-label")) + '"]');
       if (!twin) return;
       const mine = nav.querySelectorAll("a[href]"), theirs = twin.querySelectorAll("a[href]");
@@ -164,6 +166,13 @@
     if (swapped) swapPage(location.href, { push: false }).catch(() => window.location.reload());
   });
   window.tspSwapPage = swapPage;
+  // The link that was used is a new one after the swap: focus stays on it.
+  function refocus(a) {
+    if (a.isConnected || document.activeElement !== document.body) return;
+    const links = [...document.querySelectorAll("[data-swap-nav] a[href]")], same = read => links.find(x => read(x) === read(a));
+    // By its words when it leads elsewhere now: a heading that turns the order around.
+    (same(x => x.getAttribute("href")) || same(x => x.textContent))?.focus({ preventScroll: true });
+  }
   // Links in a [data-swap-nav], and links marked data-swap, load in
   // place: a plain click swaps the page (a nav's clicked part turns
   // current at once); anything else, or a failed fetch, is an ordinary
@@ -178,22 +187,31 @@
     if (url.href === location.href) return;
     const nav = a.closest("[data-swap-nav]");
     if (nav) {
-      nav.querySelectorAll('[aria-current="page"]').forEach(x => x.removeAttribute("aria-current"));
-      a.setAttribute("aria-current", "page");
+      const on = nav.querySelectorAll("[aria-current]"), mark = on.length ? on[0].getAttribute("aria-current") : "page";
+      on.forEach(x => x.removeAttribute("aria-current"));
+      a.setAttribute("aria-current", mark);
       revealCurrent(nav, true);
     }
     document.documentElement.classList.add("is-live-loading");
-    swapPage(url.href).catch(() => location.assign(url.href))
+    swapPage(url.href).then(() => refocus(a), () => location.assign(url.href))
       .finally(() => document.documentElement.classList.remove("is-live-loading"));
   });
 
+  // The screens of some websites have side panes (side-pane.js), not pop-up
+  // dialogs. The dialogs they share with other screens are panes there.
+  const SHARED = "main.content .modal, #tsp-confirm, #media-picker-modal, #fe-sync-snapshots-modal, #dynbg-picker-modal, #icon-picker-modal";
+  function useDrawers() {
+    if (document.querySelector(".fe-subnav[data-drawers]")) document.querySelectorAll(SHARED).forEach(m => m.classList.add("modal--drawer"));
+  }
+  onEachPage(useDrawers);
+  document.addEventListener("DOMContentLoaded", useDrawers); // for those further down than this script
   onEachPage(() => document.querySelectorAll("[data-open-modal]").forEach(el => {
     if (el._tspOpener) return;
     el._tspOpener = true;
     el.addEventListener("click", (e) => {
       // Allow data-settings-tab="<key>" alongside data-open-modal to
       // deep-link a specific tab inside the settings modal — e.g. the
-      // dashboard role widget links to its full Your Access view.
+      // dashboard Server widget links to Your Access.
       const targetId = el.dataset.openModal;
       const tab = el.dataset.settingsTab;
       if (tab && targetId === "settings-modal" && el.tagName === "A") {

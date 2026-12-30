@@ -217,7 +217,7 @@
   if (!tpl) return;
   function inUse(side) {
     var out = [];
-    side.querySelectorAll(".fb-side-group").forEach(function (g) {
+    side.querySelectorAll(".fb-side-group:not(.fb-side-keep)").forEach(function (g) {
       var links = g.querySelectorAll(".fb-side-link");
       var cur = g.querySelector('.fb-side-link[aria-current="true"]');
       if (links.length < 2 || !cur || cur === links[0]) return;

@@ -46,6 +46,17 @@
         sessionStorage.removeItem('tsp-login-fade');
         document.documentElement.classList.add('login-fade-in');
       }
+      // After a login transition, the first page inside comes in part by
+      // part (admin/entrance.js). A two-factor screen on the way fades in
+      // and leaves the mark for the page after it.
+      if (sessionStorage.getItem('tsp-login-enter')) {
+        {% if current_user.is_authenticated %}
+        sessionStorage.removeItem('tsp-login-enter');
+        document.documentElement.classList.add('login-enter');
+        {% else %}
+        document.documentElement.classList.add('login-fade-in');
+        {% endif %}
+      }
     } catch(e){}
     // Studio tabs (fe_studio.js, design_studio.js) remember the open tab.
     // Show that tab from the first paint rather than flashing the first
@@ -59,8 +70,8 @@
                   scope + ' [' + attr + '="' + v + '"][hidden]{display:block!important}';
         // Per-tab preview panes follow their tab (data-studio-pane).
         if (attr === 'data-studio-panel') {
-          css += scope + ':has([' + attr + '="' + v + '"]) [data-studio-pane]:not([data-studio-pane="' + v + '"]){display:none!important}' +
-                 scope + ' [data-studio-pane="' + v + '"][hidden]{display:flex!important}';
+          css += scope + ':has([' + attr + '="' + v + '"]) [data-studio-pane]:not([data-studio-pane~="' + v + '"]){display:none!important}' +
+                 scope + ' [data-studio-pane~="' + v + '"][hidden]{display:flex!important}';
         }
         return css;
       };

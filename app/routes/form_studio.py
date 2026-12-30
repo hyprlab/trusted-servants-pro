@@ -4,6 +4,7 @@ forms, with their page, popup and form pickers."""
 
 from flask import abort, flash, redirect, render_template, request, session, url_for
 
+from .. import alerts
 from ..models import CustomForm, FrontendNavItem, Page, db
 from ..widths import WIDTH_MODES as _WIDTH_MODES
 from .core import _get_site_setting, _safe_referrer, admin_required, bp
@@ -67,7 +68,7 @@ def frontend_custom_form_edit(form_id):
             else:
                 cf.slug = new_slug
         cf.description = (request.form.get("description") or "").strip() or None
-        cf.recipients_csv = (request.form.get("recipients_csv") or "").strip() or None
+        cf.recipients_csv = alerts.read(request.form, "recipients_csv") or None
         cf.redirect_url = (request.form.get("redirect_url") or "").strip() or None
         cf.thank_you_message = (request.form.get("thank_you_message") or "").strip() or None
         cf.enabled = request.form.get("enabled") == "1"
@@ -212,7 +213,7 @@ def _picker_pages(current_id):
     """Every page for the page editor's selector: the homepage, then
     published, private and draft pages (_item_picker.html)."""
     s = _get_site_setting()
-    hp = s.homepage_page_id
+    hp = s.current_homepage_id
 
     def item(p):
         return {
@@ -223,7 +224,7 @@ def _picker_pages(current_id):
             "off": False,
         }
 
-    pages = Page.query.order_by(Page.title.asc()).all()
+    pages = Page.for_site(s).order_by(Page.title.asc()).all()
     rest = [p for p in pages if p.id != hp]
     return [
         ("Homepage", [item(p) for p in pages if p.id == hp]),
@@ -278,8 +279,6 @@ def _picker_forms(current_key):
 
 
 def _form_studio_ctx(key, cf=None):
-    from markupsafe import escape
-
     from ..form_specs import SPECS, resolve_fields
     from ..forms_overview import form_rows
 
@@ -297,8 +296,7 @@ def _form_studio_ctx(key, cf=None):
             enabled_field="enabled",
             enabled=cf.enabled,
             to_field="recipients_csv",
-            to_fallback="",
-            to_note="Leave blank to only keep submissions in the inbox, with no email.",
+            alert=alerts.preview(alerts.for_form(cf), s),
             fields=_load_form_fields(cf),
             field_types=list(_CUSTOM_FORM_FIELD_TYPE_ORDER),
             fb_mode="custom",
@@ -332,27 +330,7 @@ def _form_studio_ctx(key, cf=None):
         count=row.get("count", 0),
         count_label=row.get("count_label", "new"),
     )
-    fallback = {
-        "submission": ("access_request_to", "Blank sends to the access-request address in Settings"),
-        "story": (
-            "submission_to",
-            "Blank sends to the Announcements/Events form's addresses, then the access-request address in Settings",
-        ),
-        "contact": (
-            "pic_email",
-            "Blank sends to the public information chair's email in Settings, then the access-request address",
-        ),
-        "recovery_contacts": ("access_request_to", "Blank sends to the access-request address in Settings"),
-    }[key]
-    fb_value = (getattr(s, fallback[0], None) or "").strip()
-    if key == "story" and not fb_value:
-        fb_value = (s.access_request_to or "").strip()
-    if key == "contact" and not fb_value:
-        fb_value = (s.access_request_to or "").strip()
-    fs["to_fallback"] = fb_value
-    fs["to_note"] = fallback[1] + (
-        f" (now <b>{escape(fb_value)}</b>)." if fb_value else ", which is empty: set one in Settings or here."
-    )
+    fs["alert"] = alerts.preview(alerts.find(s, key), s)
     labels = {
         "submission": "Open Announcements & Events",
         "story": "Open Stories",
@@ -415,7 +393,7 @@ def frontend_form_submission():
     s = _get_site_setting()
     if request.method == "POST":
         s.submission_form_enabled = request.form.get("submission_form_enabled") == "1"
-        s.submission_to = (request.form.get("submission_to") or "").strip()[:500] or None
+        s.submission_to = alerts.read(request.form, "submission_to") or None
         s.submission_form_heading = (request.form.get("submission_form_heading") or "").strip()[:200] or None
         s.submission_form_subheading = (request.form.get("submission_form_subheading") or "").strip()[
             :500
@@ -463,7 +441,7 @@ def frontend_form_story():
     s = _get_site_setting()
     if request.method == "POST":
         s.story_form_enabled = request.form.get("story_form_enabled") == "1"
-        s.story_form_to = (request.form.get("story_form_to") or "").strip()[:500] or None
+        s.story_form_to = alerts.read(request.form, "story_form_to") or None
         s.story_form_heading = (request.form.get("story_form_heading") or "").strip()[:200] or None
         s.story_form_subheading = (request.form.get("story_form_subheading") or "").strip()[:500] or None
         s.story_form_intro = (request.form.get("story_form_intro") or "").strip() or None
@@ -505,7 +483,7 @@ def frontend_form_contact():
     s = _get_site_setting()
     if request.method == "POST":
         s.contact_form_enabled = request.form.get("contact_form_enabled") == "1"
-        s.contact_form_to = (request.form.get("contact_form_to") or "").strip()[:500] or None
+        s.contact_form_to = alerts.read(request.form, "contact_form_to") or None
         s.contact_form_success_message = (request.form.get("contact_form_success_message") or "").strip()[
             :500
         ] or None
@@ -557,7 +535,7 @@ def frontend_form_recovery_contacts():
         s.recovery_contacts_enabled = request.form.get("recovery_contacts_enabled") == "1"
         s.recovery_contacts_email_alerts = request.form.get("recovery_contacts_email_alerts") == "1"
         s.recovery_contacts_removal_alerts = request.form.get("recovery_contacts_removal_alerts") == "1"
-        s.recovery_contacts_to = (request.form.get("recovery_contacts_to") or "").strip()[:500] or None
+        s.recovery_contacts_to = alerts.read(request.form, "recovery_contacts_to") or None
         s.recovery_contacts_submit_label = (request.form.get("recovery_contacts_submit_label") or "").strip()[
             :100
         ] or None

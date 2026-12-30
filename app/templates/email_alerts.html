@@ -1,0 +1,54 @@
+{#- Settings > Email Alerts (routes/email_alerts.py): the emails TS Pro sends
+    the people who run it, who gets each, and the groups to choose from. In
+    Settings the sidebar's yellow bar saves it. -#}
+{% extends "base.html" %}
+{% from "_help_chip.html" import chip %}
+{% from "_row_menu.html" import row_menu %}
+{% from "_recipients.html" import recipients with context %}
+{% block heading %}Email Alerts{% endblock %}
+{% macro hidden() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% if embed %}<input type="hidden" name="embed" value="1">{% endif %}{% endmacro %}
+{% macro row(ico, name, emails, gets) %}<li class="glist-row"><span class="glist-icon" aria-hidden="true">{{ icon(ico) }}</span>
+      <div class="glist-main"><div class="glist-title"><b>{{ name }}</b>{% if not emails %} <span class="badge badge-warning">Nobody in it</span>{% endif %}</div>
+        {% if emails %}<div class="glist-meta"><span>{{ emails|join(', ') }}</span></div>{% endif %}
+        <div class="glist-meta"><span>{{ 'Gets: ' ~ gets|join(', ') if gets else 'Gets no emails yet. Choose it below.' }}</span></div></div>
+      <div class="glist-actions">{{ caller() }}</div></li>{% endmacro %}
+{% block content %}
+{% if not site.mail_ready() %}<p class="st-na">{{ icon('info') }}Email isn't set up yet, so none of these are sent. Set it up in Settings, Domain / Email.</p>{% endif %}
+<section class="card data-card alert-groups">
+  <div class="data-card-head">{{ icon('users') }}<span>Recipient groups {% call chip('Recipient groups') %}People who get the same emails, such as everyone who looks after the server. A group can have people with and without a TS Pro account, and someone can be in several groups. Each address gets an email once.{% endcall %}</span>
+    <div class="data-card-head-actions"><button type="button" class="btn btn-primary" data-open-modal="alert-group-new" data-group-name="">{{ icon('plus') }} Add a group</button></div></div>
+  <ul class="glist">
+    {% call row('shield', 'Admins', admins, gets['admins']) %}<span class="badge badge-muted">Every admin</span>{% endcall %}
+    {% for g in groups %}{% call row('users', g.name, g.emails(), gets[group_token(g)]) %}{% call row_menu() %}
+      <button type="button" class="row-menu-item" data-open-modal="alert-group-{{ g.id }}">{{ icon('pencil') }}<span>Edit</span></button><div class="row-menu-sep" role="separator"></div>
+      <form method="post" action="{{ url_for('main.alert_group_delete', group_id=g.id) }}" data-confirm-title="Delete this group?" data-confirm="“{{ g.name }}” is taken out of every email it gets. The people in it keep their accounts.">{{ hidden() }}<button class="row-menu-item row-menu-item-danger">{{ icon('trash') }}<span>Delete</span></button></form>{% endcall %}{% endcall %}
+    {% endfor %}</ul>
+  {% if starters %}<p class="muted small alert-starters">Common ones: {% for name in starters %}<button type="button" class="btn btn-sm" data-open-modal="alert-group-new" data-group-name="{{ name }}">{{ icon('plus') }} {{ name }}</button> {% endfor %}</p>{% endif %}
+</section>
+
+<form class="form alerts-form" method="post" action="{{ url_for('main.email_alerts_save') }}">{{ hidden() }}
+  <section class="card data-card">
+    <div class="data-card-head">{{ icon('bell') }}<span>Who gets which email {% call chip('Who gets which email') %}Choose groups, type addresses, or both. An email that is switched off is sent to nobody. Emails to visitors, and to people about their own account, are not in this list.{% endcall %}</span></div>
+    {% for s in shown %}{% set a = s.alert %}<div class="alert-row"><input type="hidden" name="alert" value="{{ a.key }}">
+      <div class="special-page-row"><div class="special-page-info"><div class="u-name">{{ icon(a.icon) }} {{ a.label }}</div><div class="muted small">{{ a.about }}</div></div>
+        <label class="mode-toggle" title="Send this email"><input type="checkbox" name="on-{{ a.key }}" value="1" aria-label="Send this email: {{ a.label }}"{% if s.is_on %} checked{% endif %}><span class="mode-track"><span class="mode-thumb"></span></span></label></div>
+      {% if a.field %}{{ recipients('to-' ~ a.key, s) }}{% else %}<p class="rcp muted small">Goes to the same people as {{ (shown|selectattr('alert.key', 'equalto', a.same_as)|first).alert.label }}.</p>{% endif %}</div>
+    {% endfor %}
+    <div class="data-card-actions"><button type="submit" class="btn btn-primary">Save Email Alerts</button></div>
+  </section></form>
+
+{% macro dialog(id, action, heading, g=None) %}<div class="modal modal--drawer" id="{{ id }}" aria-hidden="true"><div class="modal-backdrop" data-close></div><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="{{ id }}-title">
+  <form method="post" action="{{ action }}" class="form">{{ hidden() }}
+    <div class="modal-head"><h2 id="{{ id }}-title">{{ heading }}</h2><button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button></div>
+    <div class="modal-body">
+      <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('users') }}<span>Group</span></div><p>What it is called when you choose who gets an email.</p></div>
+        <div class="dlg-section-fields"><label>Name<input name="name" required maxlength="60" value="{{ g.name if g }}" placeholder="Technical"></label></div></section>
+      <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('user') }}<span>People with an account</span></div><p>Emails follow the address on their account.</p></div>
+        <div class="dlg-section-fields alert-people">{% for u in people if u.email %}<label class="check"><input type="checkbox" name="user" value="{{ u.id }}"{% if g and u in g.users %} checked{% endif %}><span><b>{{ u.name or u.username }}</b>{% if u.email != (u.name or u.username) %} <span class="muted small">{{ u.email }}</span>{% endif %}</span></label>{% endfor %}</div></section>
+      <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('mail') }}<span>Other people</span></div><p>Anyone without an account, or a shared mailbox.</p></div>
+        <div class="dlg-section-fields"><label>Email addresses<textarea name="addresses" rows="4" placeholder="One on each line">{{ (g.addresses or '').split(',')|join('\n') if g }}</textarea></label></div></section></div>
+    <div class="modal-foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">{{ 'Save changes' if g else 'Add the group' }}</button></div></form></div></div>{% endmacro %}
+{{ dialog('alert-group-new', url_for('main.alert_group_save'), 'Add a group') }}
+{% for g in groups %}{{ dialog('alert-group-' ~ g.id, url_for('main.alert_group_save', group_id=g.id), 'Edit ' ~ g.name, g) }}{% endfor %}
+<script type="module" src="{{ url_for('static', filename='js/admin/email-alerts.js', v=app_build_id) }}"></script>
+{% endblock %}

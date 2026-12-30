@@ -36,6 +36,7 @@ Other environment variables (all with sensible defaults):
 | `TSP_SESSION_DAYS` | `180` | Login session + remember-me cookie lifetime in days. Lower it (e.g. `7`) for a tighter idle-timeout posture. |
 | `TSP_TRUSTED_PROXIES` | `1` | Number of trusted reverse-proxy hops for `X-Forwarded-For`. Set to `0` for a direct-bind deploy with no proxy in front (so spoofable headers are never trusted). |
 | `TSP_TRUST_CF_HEADER` | `1` (on) | Honor Cloudflare's `CF-Connecting-IP` to recover the real visitor IP. Only accepted when the request peer is a verified Cloudflare edge IP, so it's safe to leave on even without Cloudflare. Set to `0` to disable. |
+| `TSP_WORKERS` | _fits the server_ | How many requests the app works on at once. By default two for each processor, as many as the memory has room for (one for each 400 MB), from 2 to 8. |
 | `TSP_MAX_UPLOAD_MB` | `4096` | Largest upload in MB, high so backup bundles restore whole. |
 | `TSP_DEBUG` | `0` | Local development only: plain HTTP cookies, a fallback secret key, and a seeded admin (`TSP_ADMIN_EMAIL`, password `admin`) without two-factor. Never in production. |
 | `TSP_IMPORTER_ALLOW_PRIVATE` | _unset_ | Set to `1` to let the WordPress importer fetch from private/LAN addresses (SSRF guard bypass for local dev imports). |
@@ -68,25 +69,120 @@ Three things happen once, at the first start of 4.0, with nothing to do by hand:
 - Session cookies are signed a new way, so each browser signs in once more. A browser with "remember me" does it without asking.
 - New passphrase-encrypted archives are written in the new format. Archives, exports and database snapshots made by 3.x all still restore.
 
-A 3.x version cannot read the re-encrypted credentials. To go back to 3.x, stop the container, replace `data/tsp.db` with `data/backups/tsp-before-4.0.db`, and start the older image; anything changed since the upgrade is lost. Delete that copy once you are settled on 4.0.
+A 3.x version cannot read the re-encrypted credentials. To go back to 3.x, stop the container, delete `data/tsp.db-wal` and `data/tsp.db-shm` if they are there, replace `data/tsp.db` with `data/backups/tsp-before-4.0.db`, and start the older image; anything changed since the upgrade is lost. Delete that copy once you are settled on 4.0.
 
 To move off-site backups to post-quantum keys, see **Post-quantum encryption** above: update TS Pro Backup to 2.0, rotate each site's keypair there, then press **Test connection** on the target here.
 
 ## Agent access (MCP)
 
-TS Pro has a built-in [MCP](https://modelcontextprotocol.io) server, so an AI agent such as Claude Code can change the public website. It is off until an admin turns it on under **Web Frontend → Agent access**, which also makes and revokes tokens and lists every change agents made.
+TS Pro has a built-in [MCP](https://modelcontextprotocol.io) server, so an AI agent such as Claude Code can change the public website. It is off until an admin turns it on under **Fellowship website → Agent access**, which also makes and revokes tokens and lists every change agents made.
 
 - **Address:** `https://<your site>/tspro/mcp`, Streamable HTTP. The agent sends its token as `Authorization: Bearer <token>`. The Agent access screen shows the `claude mcp add` command and a JSON block for other agents when a token is made.
 - **Tokens** belong to the admin who makes them and act as that admin. Access is read only, read and change, or read, change and delete. Only a hash is stored; the token is shown once. A token stops working when it is revoked, when the server is turned off, or when its admin is no longer an admin.
-- **How changes are made.** An agent reads a Web Frontend screen's forms and saves one with some fields changed. The save is posted to the admin's own route inside the app, so it is validated, stored and redirected exactly as a click would be, and shows on that screen at once. Drag-and-drop and toggle requests (menu order, mega menus, themes, layouts, page status and revisions, popups, form switches, icons) go through the same routes. New page and popup blocks are checked against the block editor's types and given the editor's default fields.
+- **How changes are made.** An agent reads a website screen's forms and saves one with some fields changed. The save is posted to the admin's own route inside the app, so it is validated, stored and redirected exactly as a click would be, and shows on that screen at once. Drag-and-drop and toggle requests (menu order, mega menus, themes, layouts, page status and revisions, popups, form switches, icons) go through the same routes. New page and popup blocks are checked against the block editor's types and given the editor's default fields.
 - **Review.** Each change is in the activity log under the admin's name with the token's label, on the Agent access screen and in Watchtower's user log. Page saves are kept in the page's History; an agent can save a published page as a draft for someone to publish.
 - **Limits.** Agents reach only `/tspro/frontend`. They cannot read form submissions, make tokens, turn the module off, or change one admin's own preferences.
 
 Tools: `list_screens`, `read_screen`, `submit_form`, `list_actions`, `call_action`, `block_reference`, `view_public_page`, `recent_changes`.
 
-## The page builder
+## Email alerts
 
-Pages and popups are made in the builder (**Open builder** on their edit
+**Settings → Email Alerts** says who gets each email TS Pro sends to the people who run it: access requests, contact messages, submitted announcements, events and stories, recovery contacts, your own forms, a backup that failed and storage that is nearly full.
+
+- **Recipient groups** are people who get the same emails, such as Public information or Technical. A group can have TS Pro users and other email addresses in it, and someone can be in several groups. **Admins** is always there and is every admin whose account isn't disabled.
+- Each email goes to the groups you choose, to addresses you type, or both. Someone who is in two of them gets one email.
+- With nobody chosen, the line under an email says who gets it instead. Access requests and your own forms go to nobody then.
+- The switch in front of an email stops it for everyone. What was sent in is still in TS Pro.
+- The Delivery tab of each form has the same choice for that form.
+
+Nothing is sent until outgoing email is set up under **Settings → Domain / Email**. Emails to visitors, and to people about their own account, aren't in the list.
+
+## Run book
+
+The run book is where the admins write down what keeps things running. Only admins see it, and it is off until you turn on **Run Book** under **Settings → Modules**.
+
+- **Procedures** are steps to follow, written like any other text in TS Pro, with pictures. Four outlines get you started: the website is down, restoring a backup, a Zoom meeting that won't start and a new admin. A procedure can remind admins to check that it is still right.
+- **Accounts** are the accounts the group depends on: what each is for, where its password is kept, when it was last changed, where its two-factor codes go, where to get help and who can sign in. Click one to open its page, where you also add and edit its renewals. When its password is changed, choose **Mark password changed** there: anyone who has left is taken off, and everyone else shows as needing the new password until you choose **Mark as given**. If you have the same email address in the run book as in TS Pro, you are left out.
+- **Renewals** are dates that can't be missed, such as the domain name, hosting, insurance or the phone line. Each one belongs to an account and is edited on that account's page. This list has those of every account, the next one first. Deleting an account deletes its renewals. **Settings → Email Alerts** says who is emailed, ahead of the date and again on the day. Until email is set up, reminders only show in Needs attention and in notifications.
+- **People** are the ones who can sign in to those accounts, and anyone else worth calling, such as the landlord. Add someone once, here or on an account, and tick them on every account they can sign in to. They needn't have a TS Pro account.
+- **Needs attention** has the renewals that are near, the procedures to check again, the passwords known to someone who has left, and their TS Pro account while they can still sign in. **Keep it** is for someone who goes on using TS Pro.
+- When someone leaves a service position, open them under **People** and choose **Mark as left**. Their page lists every account they can sign in to: mark each password as you change it. That is for the whole account, so with a shared one it is done for everyone. A changed one stays on the list in gray, with **Undo** until that password is changed again. The ones still to change are in Needs attention.
+- **Print offline copy** opens the whole run book on one page in a new tab, to print or download. Make one: you need the run book most when the server is down.
+
+### It isn't a password manager
+
+Keep passwords in a password manager such as Bitwarden or KeePassXC, and write in the run book where they are. The run book isn't encrypted by itself: every admin can read it, and so can anyone with the server or an unencrypted backup.
+
+TS Pro asks before it saves something that looks like a password. It can miss one. If a password was saved in a procedure, take it out, delete the earlier versions that have it (**Versions**, beside the procedure), and change the password. Backups made in the meantime still have it.
+
+## Email style
+
+The emails TS Pro sends take their colors, fonts and corners from the website that is on. Their layout is always the same.
+
+- **Email style**, under Look in the website's menu, has a style for each of its themes, with a preview at the width of a phone or a computer.
+- **Match the website** is the default: emails follow the theme and what you change under Design. A site that starts dark sends dark emails.
+- The website's logo is at the top, or its name without one.
+- The logos are inside the email, so they show in mail apps that block remote pictures. When TS Pro sends through TS Pro Relay, this needs relay 2.2.0 or later; with an earlier one, mail apps load the logos from the site's address.
+- **Standard** is the plain white and blue style. It is also what every email uses while the website is off.
+- Mail apps that load web fonts, such as Apple Mail, show the theme's own. Others, such as Gmail and Outlook, show a similar one.
+
+**Send test email** under **Settings → Domain / Email** sends a message in the style you saved.
+
+## The maintenance page
+
+Maintenance, under Site in the website section of TS Pro admin, has a switch
+that covers the public website with one page while you work on it, in the look
+of its theme.
+
+- Every public address shows the page, forms and account pages included. It is
+  sent with status 503, which tells search engines to keep the pages they know
+  and come back later.
+- Signed-in admins and website editors still see the site, with a bar that says
+  maintenance is on. TS Pro admin, uploaded files and the API work as always.
+- You can set the heading, a message and the time you expect to be back.
+  Visitors see the time on their own clock, and it is left out once it is over.
+  The page stays on until you turn it off.
+- An open maintenance page looks every minute whether the site is back, and
+  then opens it.
+
+TS Pro sends the page itself, so it can't show while the container is stopped.
+Visitors who already have the page open keep it until the site answers again.
+
+## Staging sync
+
+Build the public website on a separate staging install of TS Pro and move it
+to the live one over the network. Settings > Data > Staging sync pairs the two:
+start on the live install, which creates a shared token, then enter the token
+and the live address on the staging install. After that, Pull from Live and
+Push to Live are on the website overview of the staging install.
+
+A sync replaces the website on the other side:
+
+| What moves | What stays with each install |
+| --- | --- |
+| settings, design, menu, layouts, pages, officers, fonts, icons and files | stories, posts, who gets the forms' mail |
+
+- Pages are matched by address. A page the staging install doesn't have stays
+  on the live one.
+- The maintenance page and its switch don't move.
+- The receiving side saves a rollback snapshot of its website first and keeps
+  the 10 newest. Rollback snapshots, next to the sync buttons, lists them; import
+  one again under Settings > Data > Website bundle.
+- Installs of different versions sync with each other, 5.3.1 and earlier
+  included.
+
+A website bundle, on the same screen, is the same content as a file, with the
+stories.
+
+## The page builder (alpha)
+
+The builder is in heavy development, so screens call it "page builder
+(alpha)". Settings and elements may move, change their name or work
+differently after an update. **Why alpha?** beside the button that
+opens it explains this and how to work with it safely. The name is set once, in
+`app/builder/__init__.py`.
+
+Pages and popups are made in the builder (**Open page builder (alpha)** on their edit
 screens), and so, optionally, are the site's header and footer. It opens full screen over the edit screen and saves through it,
 so drafts, publishing and History work as before.
 
@@ -125,7 +221,7 @@ so drafts, publishing and History work as before.
   narrower), as before. A TS Pro block's per-device values are stored as
   they always were (`data.responsive`, the phone-only fields).
 - **The site's header and footer** open in the builder from **Open
-  builder** on the Header and Footer screens, as a page does. The builder starts from an exact copy of the theme's header or the
+  page builder (alpha)** on the Header and Footer screens, as a page does. The builder starts from an exact copy of the theme's header or the
   chosen footer layout, built from elements for their parts
   (`app/builder/elements/site_parts.py`: site header, header row, logo,
   menu, menu button, utility bar; the footer's groups and its twelve parts).
@@ -145,7 +241,7 @@ so drafts, publishing and History work as before.
   when the theme changes: Classic draws the utility bar above the header,
   the other themes inside it.
 - **A menu item's mega menu** is made in the builder too: on the Header
-  screen, **Edit the mega menu** on an item, then **Open builder**, or
+  screen, **Edit the mega menu** on an item, then **Open page builder (alpha)**, or
   from the header's builder: select the Site menu and click **Edit** beside
   a mega menu; **Exit** returns to the header. The preview and the builder
   keep the panel open, after it opens with the site's animation. The builder
@@ -199,9 +295,21 @@ If you prefer the command line:
 ```bash
 docker compose down
 cp -r ./data ./data.bak
+rm -f ./data/tsp.db-wal ./data/tsp.db-shm
 # copy the export zip contents (tsp.db, uploads/, zoom.key) into ./data/
 docker compose up -d
 ```
+
+Stop the container before you copy `data/` by hand. While TS Pro runs, the last changes are in `tsp.db-wal` and not yet in `tsp.db`, so a copy of `tsp.db` alone can be damaged. Exports, daily snapshots and off-site backups take care of this themselves.
+
+## Busy sites
+
+TS Pro keeps everything in one SQLite database, which suits a site that is read far more than it is changed.
+
+- **Reading and saving at once.** The database uses a write-ahead log, so visitors never wait for a save. Saves go one after the other and take a few thousandths of a second each. The data folder has to be on a disk of the server itself: on a network share SQLite can't do this, and TS Pro uses its slower, older way there.
+- **Going back.** Browsers can show a public page again at once when a visitor goes back to it. The page then checks whether anything on it changed since, such as a meeting that started or ended, and loads again if so. Pages with forms and pages for people who are signed in always load again.
+- **Workers.** TS Pro starts as many as the server has processors and memory for. `TSP_WORKERS` sets another number.
+- **Visits.** Watchtower keeps each visit for a year, and at most 500,000 of them. Older days keep their totals, so the charts and the count of all visits stay whole.
 
 ## Project layout
 
@@ -216,8 +324,9 @@ app/
   models/          # SQLAlchemy models, one module per domain (users, meetings, libraries, ...)
   routes/          # main and public blueprints, one module per concern (core.py holds the blueprints)
   builder/         # the page builder's elements, renderer and CSS compiler
+  websites/        # which public websites there are, and what the shared code asks of them
   builder_routes.py  # the builder screen, its canvas and what it asks the server for
-  static/          # CSS, JS, images, login_fx engine
+  static/          # CSS, JS, images, login_fx engine, login_transitions/ (WebGL)
   templates/       # Jinja templates (base + per-feature)
 scripts/           # one-off WP / Zoom import utilities
 docker-compose.yml

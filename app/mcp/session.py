@@ -92,7 +92,7 @@ class AdminSession:
         for _ in range(_MAX_REDIRECTS):
             if not allowed_path(path):
                 raise ToolError(
-                    f"{path} is outside what agents may open (the Web Frontend admin under {ADMIN_PREFIX})."
+                    f"{path} is outside what agents may open (the website admin under {ADMIN_PREFIX})."
                 )
             resp = self.client.get(path, base_url=self.base)
             if resp.status_code in (301, 302, 303, 307, 308):

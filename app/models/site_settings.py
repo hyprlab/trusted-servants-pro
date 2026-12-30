@@ -112,7 +112,7 @@ class SiteSetting(db.Model):
     # user), editor (admin + editor), intergroup_member (admin +
     # intergroup_member), admin (admin only). Defaults preserve the
     # historical behavior — Posts admin-only, Intergroup/Zoom-Tech open
-    # to all, Web Frontend reserved for admins.
+    # to all, Website reserved for admins.
     intergroup_required_role = db.Column(db.String(32), nullable=False, default="viewer")
     zoom_tech_required_role = db.Column(db.String(32), nullable=False, default="viewer")
     posts_required_role = db.Column(db.String(32), nullable=False, default="admin")
@@ -151,7 +151,32 @@ class SiteSetting(db.Model):
     relay_status = db.Column(db.String(16))  # ok|fail|None
     relay_status_detail = db.Column(db.String(500))
     relay_checked_at = db.Column(db.DateTime)
-    access_request_to = db.Column(db.String(500))  # comma-separated recipients
+    # Who gets the email alerts (app/alerts.py): these, submission_to,
+    # story_form_to, contact_form_to and recovery_contacts_to.
+    access_request_to = db.Column(db.String(500))
+    backup_alert_to = db.Column(db.String(500))
+    storage_alert_to = db.Column(db.String(500))
+    runbook_alert_to = db.Column(db.String(500))
+    alerts_off = db.Column(db.Text)  # keys of the ones turned off, comma-separated
+    # The email when storage is nearly full (app/storage_alert.py).
+    storage_alert_enabled = db.Column(db.Boolean, nullable=False, default=True)
+    storage_alert_sent = db.Column(db.String(64))  # disks already reported, comma-separated
+
+    @property
+    def website(self):
+        """The public website that is on (app/websites/)."""
+        from ..websites import of
+
+        return of(self)
+
+    @property
+    def current_homepage_id(self):
+        """The page id of the homepage of the website that is on."""
+        return getattr(self, self.website.homepage_field)
+
+    @current_homepage_id.setter
+    def current_homepage_id(self, page_id):
+        setattr(self, self.website.homepage_field, page_id)
 
     def mail_ready(self):
         """True when outgoing mail is configured for the active transport.
@@ -259,6 +284,9 @@ class SiteSetting(db.Model):
     )  # 10..300 percent
     login_particle_size = db.Column(db.Integer, nullable=False, default=185)  # 25..400 percent
     login_transition_enabled = db.Column(db.Boolean, nullable=False, default=True)
+    login_transition = db.Column(
+        db.String(16), nullable=False, default=_LOGIN_NEW["login_transition"]
+    )  # login_bg.TRANSITIONS
     # Login background type: wave | gradient | solid | dynbg. NULL on an
     # install that never saved the reworked panel; app/login_bg.py then
     # reads it from login_bg_colors / login_bg_color as before.
@@ -302,7 +330,7 @@ class SiteSetting(db.Model):
     apple_touch_icon_filename = db.Column(db.String(500))
     apple_touch_icon_name = db.Column(db.String(100))
     # iOS / iPadOS "Add to Home Screen" icon + display name for the
-    # public web frontend. Independent of the admin equivalents above.
+    # public website. Independent of the admin equivalents above.
     frontend_apple_touch_icon_filename = db.Column(db.String(500))
     frontend_apple_touch_icon_name = db.Column(db.String(100))
     # Site-wide design overrides — JSON map of token_key → override
@@ -317,15 +345,23 @@ class SiteSetting(db.Model):
     frontend_404_cta_label = db.Column(db.String(120))
     frontend_404_cta_url = db.Column(db.String(500))
     frontend_404_image_filename = db.Column(db.String(500))
-    # What the 404 page shows beyond its text (Web Frontend → 404 page).
+    # What the 404 page shows beyond its text (Website → 404 page).
     frontend_404_show_sub = db.Column(db.Boolean, nullable=False, default=True)
     frontend_404_show_art = db.Column(db.Boolean, nullable=False, default=True)
     frontend_404_show_home = db.Column(db.Boolean, nullable=False, default=True)
-    # Public-facing web frontend
-    # Module gate: when False, hides Web Frontend from the sidebar entirely,
+    # Public-facing website
+    # Module gate: when False, hides the website admin from the sidebar entirely,
     # blocks the admin editor routes, and the public homepage won't serve.
     frontend_module_enabled = db.Column(db.Boolean, nullable=False, default=True)
-    # Built-in MCP server (Web Frontend → Agent access): off until an admin
+    # Which website the public side is: "fellowship" (the Fellowship website)
+    # or one that a module adds (app/websites/). One column, so only one of
+    # them can ever be on; frontend_module_enabled turns it on or off.
+    site_kind = db.Column(db.String(16), nullable=False, default="fellowship")
+    # The page that covers the public site during maintenance
+    # (app/maintenance.py). Not frontend_*, so frontend sync never copies it.
+    maintenance_on = db.Column(db.Boolean, nullable=False, default=False)
+    maintenance_json = db.Column(db.Text)
+    # Built-in MCP server (Website → Agent access): off until an admin
     # turns it on. Not a frontend_* column, so frontend sync never copies it.
     mcp_enabled = db.Column(db.Boolean, nullable=False, default=False)
     # Which Page renders at the public `/` root. Nullable for the brief
@@ -339,7 +375,7 @@ class SiteSetting(db.Model):
     # Public visibility: when False (but module is enabled), signed-in editors
     # and admins can still preview while the public root redirects to login.
     frontend_enabled = db.Column(db.Boolean, nullable=False, default=False)
-    # ── Cookie & privacy compliance (managed from Web Frontend → Privacy & cookies) ──
+    # ── Cookie & privacy compliance (managed from Website → Privacy & cookies) ──
     # Module gate. When False, no banner is rendered and the public site
     # behaves as it did before the feature existed.
     cookie_compliance_enabled = db.Column(db.Boolean, nullable=False, default=False)
@@ -378,7 +414,7 @@ class SiteSetting(db.Model):
     # respect their answer without violating common practice (most
     # jurisdictions recommend re-prompting at least once a year).
     cookie_compliance_remember_days = db.Column(db.Integer, nullable=False, default=365)
-    # ── Frontend asset caching (managed from Web Frontend → Caching) ──
+    # ── Frontend asset caching (managed from Website → Caching) ──
     # Master switch. When on, image/static responses get long-lived
     # public Cache-Control so returning visitors serve them straight from
     # the browser/Cloudflare cache instead of re-downloading every visit.
@@ -583,6 +619,7 @@ class SiteSetting(db.Model):
     # table can serve many distinct frontend "blogs" (one per group
     # or committee).
     blog_enabled = db.Column(db.Boolean, nullable=False, default=False)
+    runbook_enabled = db.Column(db.Boolean, nullable=False, default=False)  # admins only, always
     blog_required_role = db.Column(db.String(32), nullable=False, default="admin")
     frontend_blog_list_template = db.Column(db.String(64), nullable=False, default="magazine")
     frontend_blog_list_width_mode = db.Column(db.String(16), nullable=False, default="site")
@@ -699,6 +736,9 @@ class SiteSetting(db.Model):
     # or 'system' (follows the visitor's OS preference). A returning
     # visitor's localStorage choice always wins over this default.
     frontend_default_theme = db.Column(db.String(16), nullable=False, default="system")
+    # The look of the emails while the Fellowship website is on: a theme key,
+    # "standard", or empty to follow the theme (app/email_styles.py).
+    frontend_email_style = db.Column(db.String(64))
     # Footer container dimensions — mirrors header_width_mode pattern.
     frontend_footer_width_mode = db.Column(
         db.String(16), nullable=False, default="site"

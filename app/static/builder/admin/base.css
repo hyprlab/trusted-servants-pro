@@ -11,26 +11,11 @@
    Light uses a slate accent, which reads on white where yellow
    doesn't; dark keeps the yellow.
 
-   This file holds the fonts, tokens, base elements, icons and brand.
+   This file holds the tokens, base elements, icons and brand.
    The admin's stylesheets load in this order, each one's rules after
    the last one's (templates/partials/admin_styles.html): base,
    controls, shell, dialogs, settings, auth, responsive, pages, site.
    ———————————————————————————————————————————— */
-
-@font-face {
-  font-family: "Inter";
-  src: url("../../fonts/inter/InterVariable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Inter";
-  src: url("../../fonts/inter/InterVariable-Italic.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: italic;
-  font-display: swap;
-}
 
 :root {
   /* Light's accent; dark sets its own. */

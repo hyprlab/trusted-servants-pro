@@ -21,7 +21,7 @@ meeting_reading_selections = db.Table(
 )
 
 
-# Per-meeting per-reading visibility on the public web frontend. A reading
+# Per-meeting per-reading visibility on the public website. A reading
 # present in this table is shown on the meeting's public detail page in the
 # same place files-marked-public are listed. Independent from the granular-
 # mode selection table above (which controls *which readings the meeting

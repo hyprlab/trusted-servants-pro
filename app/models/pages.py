@@ -15,11 +15,13 @@ class UrlRedirect(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
-class FrontendNavItem(db.Model):
-    """Top-level navigation item on the public header."""
+class NavItemFields:
+    """An item of a website's header menu, with or without a mega menu."""
 
-    __tablename__ = "frontend_nav_item"
-    id = db.Column(db.Integer, primary_key=True)
+    # The columns the first mega menu editor made; only the Fellowship
+    # website has any.
+    columns = ()
+
     position = db.Column(db.Integer, nullable=False, default=0)
     style = db.Column(db.String(16), nullable=False, default="text")  # text | button | two-line
     label = db.Column(db.String(160))
@@ -37,12 +39,10 @@ class FrontendNavItem(db.Model):
     # whose top holds its columns. While unset the panel draws ``columns``.
     megamenu_tree_json = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    columns = db.relationship(
-        "FrontendNavColumn",
-        cascade="all, delete-orphan",
-        order_by="FrontendNavColumn.position, FrontendNavColumn.id",
-        backref="nav_item",
-    )
+
+    @classmethod
+    def in_order(cls):
+        return cls.query.order_by(cls.position, cls.id).all()
 
     @property
     def megamenu_tree(self):
@@ -65,6 +65,19 @@ class FrontendNavItem(db.Model):
         if tree is not None:
             return sum(1 for c in tree["children"] if isinstance(c, dict) and c.get("type") == "mm_column")
         return min(len(self.columns), 3)
+
+
+class FrontendNavItem(NavItemFields, db.Model):
+    """The Fellowship website's menu."""
+
+    __tablename__ = "frontend_nav_item"
+    id = db.Column(db.Integer, primary_key=True)
+    columns = db.relationship(
+        "FrontendNavColumn",
+        cascade="all, delete-orphan",
+        order_by="FrontendNavColumn.position, FrontendNavColumn.id",
+        backref="nav_item",
+    )
 
 
 class FrontendNavColumn(db.Model):
@@ -177,7 +190,7 @@ class CustomIcon(db.Model):
 
 class CustomFont(db.Model):
     """Admin-added font available alongside the vendored Inter/Fraunces in the
-    Web Frontend font pickers. Source is either an uploaded font file
+    Website font pickers. Source is either an uploaded font file
     (TTF/OTF/WOFF/WOFF2 served from /pub/font/<id>) or a Google Fonts CSS
     URL — in the Google case we fetch the CSS, download every referenced
     woff2 file locally, rewrite the URLs, and store the rewritten CSS so
@@ -244,6 +257,15 @@ class Page(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     slug = db.Column(db.String(120), unique=True, nullable=False, index=True)
     title = db.Column(db.String(200), nullable=False)
+    # Which website it belongs to (SiteSetting.site_kind). Slugs stay unique
+    # across both, so switching websites never makes two pages share one.
+    site_kind = db.Column(db.String(16), nullable=False, default="fellowship")
+
+    @classmethod
+    def for_site(cls, site):
+        """The pages of the website that is on (SiteSetting.site_kind)."""
+        return cls.query.filter(cls.site_kind == (site.website.kind if site else "fellowship"))
+
     blocks_json = db.Column(db.Text)
     template = db.Column(db.String(16), nullable=False, default="standard")  # standard | wiki
     is_published = db.Column(db.Boolean, nullable=False, default=True)

@@ -3,6 +3,7 @@
 {% from "_live_preview.html" import live_preview, LP_HEADER, LP_FOOTER, LP_MAIN, LP_FORM %}
 {% from "_dynbg_picker.html" import dynbg_trigger with context %}
 {% from "_item_picker.html" import item_picker %}
+{% from "_recipients.html" import recipients with context %}
 {# One settings page for every public form, built-in or custom, in the
    same tabs: Fields, Page, Delivery, Look, Spam, Sharing, Inbox. A tab
    that doesn't apply to this form says why instead of disappearing.
@@ -155,11 +156,10 @@
             {{ switch('recovery_contacts_removal_alerts', 'Email about removal requests', s.recovery_contacts_removal_alerts,
                       'Sent once the person confirms from the link we email them.') }}
           {% endif %}
-          <label class="st-field"><span>Send to</span>
-            <input type="text" name="{{ fs.to_field }}" value="{{ (cf.recipients_csv if fs.key == 'custom' else s[fs.to_field]) or '' }}" maxlength="{{ 2000 if fs.key == 'custom' else 500 }}"
-                   placeholder="{{ fs.to_fallback or 'name@example.org' }}">
-          </label>
-          <p class="muted smaller">Addresses separated by commas. {{ fs.to_note|safe }}</p>
+          <h3 class="ds-group-title">{{ icon('mail') }}Send to</h3>
+          {{ recipients(fs.to_field, fs.alert) }}
+          {% if fs.key != 'recovery_contacts' and not fs.alert.is_on %}<p class="muted smaller"><b>These emails are turned off</b> in Settings.</p>{% endif %}
+          <p class="muted smaller">Groups, and who gets the other emails, are in <a href="#" data-open-modal="settings-modal" data-settings-tab="email-alerts">Settings, Email Alerts</a>.</p>
           <p class="muted smaller">Replies to the email go to the visitor{% if fs.key in ('submission', 'story', 'recovery_contacts') %} when they gave an email address{% endif %}.{% if not s.mail_ready() %} <b>Email isn't set up yet</b>: <a href="{{ url_for('main.index') }}">Settings → Email</a>.{% endif %}</p>
         </div>
       </div>

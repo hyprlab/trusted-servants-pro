@@ -1,9 +1,7 @@
-/* ── Block drawer (page and popup editors) ─────────────────────────
-   One width whether it shows one block or the whole layout, so it
-   never resizes. In focus the editor renders the clicked block
-   alone (BlockEditor focus()); its head (drag, type, remove) is
-   redundant there, and its settings start at the drawer's top. */
-.fe-block-drawer { --drawer-w: 540px; }
+/* ── One block's settings (page and popup editors) ─────────────────
+   In focus the editor renders the clicked block alone (BlockEditor
+   focus()); its head (drag, type, remove) is redundant there, and its
+   settings start at the top. */
 .be-root--focus > .be-add-section { display: none; }
 .be-root--focus .be-block-focused { border: 0; padding: 0; background: transparent; }
 .be-root--focus .be-block-focused > .be-block-head { display: none; }

@@ -25,8 +25,8 @@ How it works
   uploads dir (symlink-farmed from golden so seeded images resolve), and stamps
   the thread-local. A throttled janitor reclaims idle sessions.
 
-This module is inert unless :func:`configure` + :func:`install` are called, which
-``app/setup/config.py`` and ``app/__init__.py`` only do when ``TSP_DEMO_MODE`` is truthy.
+Outside demo mode nothing here runs: :func:`configure` returns at once, and
+``app/__init__.py`` calls :func:`install` only when ``TSP_DEMO_MODE`` is truthy.
 """
 
 import contextlib
@@ -39,6 +39,8 @@ import uuid
 
 from flask import Config, has_request_context, request, session
 from sqlalchemy.pool import NullPool
+
+from .setup import database
 
 # ── Module state (set by configure()) ──────────────────────────────────────
 GOLDEN_DB_PATH = None  # the seeded, read-at-runtime canonical DB
@@ -75,7 +77,7 @@ def _demo_connect():
     ``NullPool`` each request gets its own short-lived connection so there's no
     cross-thread/cross-session sharing.
     """
-    return sqlite3.connect(_current_db_path(), check_same_thread=False)
+    return sqlite3.connect(_current_db_path(), timeout=database.WAIT, check_same_thread=False)
 
 
 # ── Context-aware config ───────────────────────────────────────────────────
@@ -135,11 +137,22 @@ def _provision(sid):
     os.makedirs(SESSIONS_DIR, exist_ok=True)
     os.makedirs(up_dir, exist_ok=True)
     if not os.path.exists(db_path) and GOLDEN_DB_PATH and os.path.exists(GOLDEN_DB_PATH):
-        tmp = db_path + ".tmp-" + uuid.uuid4().hex[:8]
-        shutil.copyfile(GOLDEN_DB_PATH, tmp)
-        os.replace(tmp, db_path)  # atomic publish
+        _copy_golden(db_path)
     _farm_uploads(up_dir)
     return db_path, up_dir
+
+
+def _copy_golden(db_path):
+    """Copy the golden database, with what is still in its write-ahead log,
+    which copying the file would miss. When two requests of a new session
+    arrive together the first copy stays: the other may be open already."""
+    tmp = db_path + ".tmp-" + uuid.uuid4().hex[:8]
+    golden, copy = sqlite3.connect(GOLDEN_DB_PATH, timeout=database.WAIT), sqlite3.connect(tmp)
+    with contextlib.closing(golden), contextlib.closing(copy):
+        golden.backup(copy)
+    with contextlib.suppress(FileExistsError):
+        os.link(tmp, db_path)
+    os.remove(tmp)
 
 
 def _farm_uploads(up_dir):
@@ -305,17 +318,20 @@ def seed(app):
 
 
 # ── Wiring ─────────────────────────────────────────────────────────────────
-def configure(app, *, data_dir, upload_dir, db_path):
+def configure(app):
     """Pre-``db.init_app`` setup: record golden paths and install the
     per-session engine creator + context-aware config. Must run BEFORE
-    Flask-SQLAlchemy creates the engine so the creator/poolclass take effect."""
+    Flask-SQLAlchemy creates the engine so the creator/poolclass take effect.
+    Does nothing outside demo mode."""
+    if not enabled():
+        return
     global GOLDEN_DB_PATH, GOLDEN_UPLOAD_DIR, SESSIONS_DIR, SESSION_UPLOADS_DIR
     global DATA_DIR, SESSION_TTL
-    GOLDEN_DB_PATH = db_path
-    GOLDEN_UPLOAD_DIR = upload_dir
-    DATA_DIR = data_dir
-    SESSIONS_DIR = os.path.join(data_dir, "demo_sessions")
-    SESSION_UPLOADS_DIR = os.path.join(data_dir, "demo_uploads")
+    GOLDEN_DB_PATH = app.config["DB_PATH"]
+    GOLDEN_UPLOAD_DIR = app.config["UPLOAD_FOLDER"]
+    DATA_DIR = app.config["DATA_DIR"]
+    SESSIONS_DIR = os.path.join(DATA_DIR, "demo_sessions")
+    SESSION_UPLOADS_DIR = os.path.join(DATA_DIR, "demo_uploads")
     # Drop stale per-session state from a previous boot so a rebuilt image
     # (possibly with a new schema) always serves sessions cloned from the
     # current, migrated golden DB rather than an out-of-date copy.

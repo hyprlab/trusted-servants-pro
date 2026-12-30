@@ -1,7 +1,8 @@
 # Releasing
 
 How versions are numbered, when releases happen, and the exact steps.
-tspro has one channel: stable releases from `main`, plus urgent patches.
+tspro has one channel: stable releases from `main`, plus urgent patches. One
+[edition](#editions) ships from its own branch.
 
 ## Versions: strict SemVer
 
@@ -43,6 +44,7 @@ the tools only read commits since the last tag, so that doesn't matter.
 | Development | `main` | the last release, plus the Unreleased sections | none | none |
 | Stable | `main` | `X.Y.Z` | `:X.Y.Z`, `:X.Y`, `:latest` | release |
 | Urgent patch | `stable-X.Y` | `X.Y.Z+1` | as stable | release |
+| Edition | `marathon` | `X.Y.Z-marathon.N` | `:X.Y.Z-marathon.N`, `:marathon` | release, never the latest |
 
 The `demo` branch carries the public demo instance. It is not a release
 branch and nothing here touches it.
@@ -117,6 +119,41 @@ can't sign anyone in, while `main` holds work that can't ship yet.
 4. Publish as above, pushing `stable-X.Y` instead of `main`.
 5. Merge `stable-X.Y` back into `main`, so the notes survive.
 6. Never delete a `stable-X.Y` branch: patch commits may exist only there.
+
+## Editions
+
+An edition is TS Pro with a module that `main` doesn't have, on a branch that
+stays. There is one: `marathon`, with the Marathon website, a public listing of
+the marathon meetings of many fellowships.
+
+- Its version is the TS Pro release it holds, its name, and a number that
+  starts over at 1 with each such release: `6.2.0-marathon.1`.
+- `app/edition/` exists only on its branch and holds `VERSION`,
+  `RELEASE_NOTES.md` and `CHANGELOG.md`. The files of the same names from `main`
+  are never changed there, so merging `main` doesn't conflict in them. The
+  release tools use the edition's files when the folder is there.
+- Work that isn't about the module lands on `main` and reaches the edition with
+  the next merge. Work on the module lands on its branch, and never goes to
+  `main`. If the module needs something new from the shared code, add the
+  question to `app/websites/base.py` on `main` first.
+- An install follows it with the image `hyprlab/tspro:marathon`. An install
+  that moves from there to `:latest` keeps the module's data, but its website
+  goes off the air.
+
+To release it, on its branch and after the TS Pro release is tagged:
+
+```sh
+git merge vX.Y.Z
+# write the entries under both Unreleased sections in app/edition/
+tools/prepare-release.sh
+git push origin marathon vX.Y.Z-marathon.N
+tools/release-notes.sh X.Y.Z-marathon.N > /tmp/notes-X.Y.Z-marathon.N.md
+gh release create vX.Y.Z-marathon.N --latest=false --title "vX.Y.Z-marathon.N" --notes-file /tmp/notes-X.Y.Z-marathon.N.md
+tools/publish-image.sh X.Y.Z-marathon.N
+```
+
+`--latest=false` keeps `releases/latest` on TS Pro itself. The Releases page
+keeps the edition's newest release only.
 
 ## The Releases page
 

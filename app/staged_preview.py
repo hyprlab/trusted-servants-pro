@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Live previews of unsaved Web Frontend settings.
+"""Live previews of unsaved website settings.
 
 An admin page posts its unsaved forms and the public path to preview.
 Each form runs through its own save route inside one database
@@ -18,6 +18,7 @@ from urllib.parse import urlsplit
 from flask import abort, current_app, g, request
 from werkzeug.datastructures import MultiDict
 
+from . import websites
 from .models import db
 
 # Save routes whose only effect is writing settings rows.
@@ -52,11 +53,12 @@ PREVIEWABLE = {
     "main.frontend_form_recovery_contacts",
     "main.frontend_custom_form_edit",
     "main.frontend_404_save",
+    "main.frontend_maintenance_save",
     "main.frontend_page_save",
     "main.frontend_popup_save",
     "main.frontend_cookie_compliance_save",
     "main.frontend_nav_item_edit",
-}
+}.union(*(website.preview_saves for website in websites.added()))
 
 # Fields that would delete a stored file if a save ran with them.
 _FILE_CLEAR_MARKERS = ("remove", "clear", "delete")

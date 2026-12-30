@@ -126,21 +126,21 @@ def compute_next_run(cron_expr, base=None):
 
 
 def _send_failure_email(app, target, error):
-    """Notify the admin via SMTP if configured.
+    """Email whoever gets the backup alert, if email is set up.
 
     Fires on ok→failed transition only (caller checks). Best-effort —
     swallow exceptions so a broken SMTP doesn't compound the backup
     failure into an outage.
     """
     try:
-        from . import mail
-        from .models import SiteSetting, User
+        from . import alerts, mail
+        from .models import SiteSetting
 
         ss = SiteSetting.query.first()
         if not ss or not (ss.mail_ready() if hasattr(ss, "mail_ready") else getattr(ss, "smtp_host", None)):
             return
-        admin_emails = [u.email for u in User.query.filter_by(role="admin").all() if u.email]
-        if not admin_emails:
+        recipients = alerts.recipients(ss, "backups")
+        if not recipients:
             return
         subject = f"[TSP] Backup failed: {target.name}"
         body = (
@@ -149,7 +149,7 @@ def _send_failure_email(app, target, error):
             f"Error: {error}\n\n"
             f"Open Settings → Data → Backups in the app for details."
         )
-        ok, err = mail.send_mail(ss, admin_emails, subject, body)
+        ok, err = mail.send_mail(ss, recipients, subject, body)
         if not ok:
             logger.warning("failure email not sent: %s", err)
     except Exception:
@@ -377,12 +377,30 @@ def _reconcile_orphaned_runs(app):
             )
 
 
+def _tidy_visits(app):
+    """Once a day, and at the first tick: old visits become daily totals."""
+    from . import visitor_history
+
+    today = datetime.utcnow().date()
+    if app.config.get("_VISITS_TIDIED") == today:
+        return
+    app.config["_VISITS_TIDIED"] = today
+    try:
+        with app.app_context():
+            visitor_history.tidy()
+    except Exception:
+        logger.exception("scheduler: could not tidy the visits")
+
+
 def _scheduler_loop(app, lock_handle):
     """Tick loop. Hold the lock for the life of the loop."""
+    from . import storage_alert
     from .models import BackupTarget
+    from .runbook import reminders
 
     logger.info("backup scheduler started (pid=%d)", os.getpid())
     while True:
+        _tidy_visits(app)
         try:
             with app.app_context():
                 now = datetime.utcnow()
@@ -400,6 +418,10 @@ def _scheduler_loop(app, lock_handle):
         except Exception:
             logger.exception("scheduler tick errored — continuing")
         time.sleep(TICK_SECONDS)
+        # After the wait: at the first tick the app is still being set up, and
+        # the email needs its template globals.
+        storage_alert.check(app)
+        reminders.check(app)
 
 
 def start_scheduler(app):

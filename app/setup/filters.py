@@ -139,6 +139,13 @@ def markdown_filter(value):
     return Markup(_clean_html(html, SAFE_RICH_TAGS, SAFE_RICH_ATTRS))
 
 
+def markdown_plain_filter(value):
+    """Markdown written by people outside TS Pro (on a module's website):
+    text, lists and links only, with no picture, class or id."""
+    html = md_lib.markdown(str(value or ""), extensions=["nl2br", "sane_lists"])
+    return Markup(_clean_html(html, SAFE_RICH_TAGS - {"img"}, {"a": {"href", "title"}}))
+
+
 def markdown_inline_filter(value):
     """Inline-friendly markdown — same processing + bleach allowlist
     as `markdown`, but strips the single outer `<p>` wrapper that
@@ -408,6 +415,7 @@ def register_filters(app):
     app.template_filter("safe_html")(safe_html)
     app.template_filter("safe_rich_html")(safe_rich_html)
     app.template_filter("markdown")(markdown_filter)
+    app.template_filter("markdown_plain")(markdown_plain_filter)
     app.template_filter("markdown_inline")(markdown_inline_filter)
     app.template_filter("markdown_block")(markdown_block_filter)
     app.template_filter("truncate_html")(truncate_html_filter)

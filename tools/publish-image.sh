@@ -2,6 +2,7 @@
 # Build the Docker image for a tagged version and push it to Docker Hub.
 #
 #   tools/publish-image.sh 2.20.0          # pushes :2.20.0, :2.20 and :latest
+#   tools/publish-image.sh 2.20.0-name.1   # an edition: :2.20.0-name.1 and :name
 #
 # Builds from the tag, not the working tree, so what is pushed is exactly what
 # was released. linux/amd64 only, built on this machine. arm64 is never built
@@ -19,12 +20,19 @@ IMAGE="${IMAGE:-hyprlab/tspro}"
 PLATFORMS="${PLATFORMS:-linux/amd64}"
 
 git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || { echo "no tag $TAG" >&2; exit 1; }
-tagged=$(git show "$TAG:app/version.py" | sed -n 's/^__version__ = "\(.*\)"/\1/p')
-[ "$tagged" = "$VERSION" ] || { echo "$TAG carries __version__ $tagged, not $VERSION" >&2; exit 1; }
-[[ "$VERSION" != *-* ]] || { echo "tspro has no prerelease channel; $VERSION is not a release version." >&2; exit 1; }
+. tools/edition.sh
+tagged=$(version_of "$TAG")
+[ "$tagged" = "$VERSION" ] || { echo "$TAG carries version $tagged, not $VERSION" >&2; exit 1; }
 
-minor="${VERSION%.*}"
-tags=(-t "$IMAGE:$VERSION" -t "$IMAGE:$minor" -t "$IMAGE:latest")
+# An edition never touches :latest or :X.Y, which other installs follow.
+if [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    tags=(-t "$IMAGE:$VERSION" -t "$IMAGE:${VERSION%.*}" -t "$IMAGE:latest")
+elif [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-([a-z]+)\.[0-9]+$ ]]; then
+    tags=(-t "$IMAGE:$VERSION" -t "$IMAGE:${BASH_REMATCH[1]}")
+else
+    echo "$VERSION is not a release version." >&2
+    exit 1
+fi
 
 src=$(mktemp -d)
 trap 'rm -rf "$src"' EXIT

@@ -67,9 +67,10 @@ _MAIN_CATALOG = [
         "endpoint": "main.recovery_contacts",
         "active_kind": "prefix:main.recovery_contacts",
     },
+    {"key": "runbook", "label": "Run Book", "endpoint": "main.runbook", "active_kind": "prefix:main.runbook"},
     {
         "key": "web_frontend",
-        "label": "Web Frontend",
+        "label": "Website",
         "endpoint": "main.frontend_dashboard",
         "active_kind": "prefix:main.frontend_",
     },
@@ -105,7 +106,7 @@ def _is_visible(key, site, user):
     # Dashboard renders as a pinned button at the top of the sidebar (see
     # base.html, styled like the Notifications / Watchtower buttons), so it's
     # hidden from the regular nav list to avoid two entry points — same
-    # treatment as Watchtower and Web Frontend below.
+    # treatment as Watchtower and Website below.
     if key == "dashboard":
         return False
     if key == "meetings":
@@ -150,13 +151,15 @@ def _is_visible(key, site, user):
             and getattr(site, "trusted_servants_enabled", False)
             and user_meets_role(user, getattr(site, "trusted_servants_required_role", "admin"))
         )
+    if key == "runbook":
+        return bool(site and site.runbook_enabled and user.is_admin())
     if key == "recovery_contacts":
         return bool(
             site
             and getattr(site, "recovery_contacts_enabled", False)
             and user_meets_role(user, getattr(site, "recovery_contacts_required_role", "admin"))
         )
-    # Watchtower and Web Frontend both render as pinned sidebar-quicknav
+    # Watchtower and Website both render as pinned sidebar-quicknav
     # buttons above the search bar (see base.html). Hiding them from
     # the regular catalog avoids two entry points for the same
     # destination — admins get exactly one button for each, with the

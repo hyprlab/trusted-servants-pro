@@ -104,7 +104,7 @@ body.embed .fb-file-view { --fb-h: calc(100vh - 2 * var(--content-px)); }
 
 /* ── Announcement / event editor (post_edit.html): the writing on the
    left (60%) and the post's settings on the right, switched with a
-   segmented control, as on the Web Frontend studio pages. ── */
+   segmented control, as on the website studio pages. ── */
 .card.post-studio { padding: 0; container-type: inline-size; }
 .st-group-body[hidden], .st-seg button[hidden] { display: none; }
 .post-studio-main { min-width: 0; padding: var(--card-pad); display: flex; flex-direction: column; gap: var(--gap-2xl);
@@ -252,7 +252,7 @@ body.embed .fb-side { position: sticky; top: 0; height: 100vh; overflow-y: auto;
    of the header row. */
 body.embed .fb-pick-main { padding: 20px; }
 body.embed .fb-pick-main > .card.fb { height: calc(100vh - 40px); box-sizing: border-box; border: 1px solid var(--border); border-radius: var(--r-2xl); box-shadow: var(--shadow); padding: 0 18px 16px; }
-#media-picker-modal .modal-panel { height: 90vh; max-width: 1280px; }
+#media-picker-modal:not(.modal--drawer) .modal-panel { height: 90vh; max-width: 1280px; }
 #media-picker-modal .modal-panel > .settings-frame { flex: 1 1 auto; height: auto; min-height: 0; }
 /* The close button where the Settings dialog has its own. */
 /* Inside the files card's top-right corner (the card starts 20px in),
@@ -276,7 +276,7 @@ body.embed .fb-side .fb-search input { background: var(--panel); }
   color: var(--text); text-decoration: none; font-size: var(--fs-sm); font-weight: 500; line-height: 1.3;
   transition: background 120ms ease, color 120ms ease; }
 .fb-side-link > .icon { width: 18px; height: 18px; flex: 0 0 auto; color: var(--muted); transition: color 120ms ease; }
-/* Also the Web Frontend subnav: it sits on the page background, which --hover matches in light mode. */
+/* Also the website subnav: it sits on the page background, which --hover matches in light mode. */
 .fb-side-link:hover, .fe-subnav-link:hover { background: color-mix(in srgb, var(--text) 6%, transparent); text-decoration: none; }
 .fb-side-link:hover > .icon { color: var(--text); }
 .fb-side-link[aria-current="true"] { background: var(--brand-soft); color: var(--access, var(--brand)); font-weight: 650; }

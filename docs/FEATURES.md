@@ -4,11 +4,11 @@ Everything Trusted Servants Pro does, by area. The [README](../README.md) has
 the short version, and [DOCUMENTATION.md](DOCUMENTATION.md) covers setting
 things up.
 
-## Public website
+## Fellowship website
 
-- A themeable public site with a page builder, header and footer studios, mega
+- A themeable public site with a page builder (alpha), header and footer studios, mega
   menus, forms and popups, each edited beside a live preview.
-- The page builder (pages and popups) edits on the page itself: drag
+- The page builder (alpha), for pages and popups, edits on the page itself: drag
   elements from Add, arrange them in Structure, and set each one's content,
   design and settings, per device where it can differ. Beside TS Pro's own
   blocks (meetings, events, hero, library, officers and the rest) it offers
@@ -90,6 +90,16 @@ things up.
 - Send Markdown updates to trusted servants by group, with a delivery record
   for every copy.
 
+## Run book
+
+- For admins only: procedures with outlines to start from and earlier versions,
+  the accounts the group depends on, renewals and people.
+- Says where each password is kept and who can sign in, never the password.
+- Emails ahead of a renewal, and reminders to check a procedure again.
+- Lists the passwords to change when someone leaves, and who still needs a
+  shared one after it changes.
+- An offline copy to print or download.
+
 ## Alert bar
 
 - Admins post a message to everyone signed in, on the dashboard, above the top
@@ -110,9 +120,14 @@ things up.
 
 - Light, dark or follow-system for each user.
 - A branded sign-in screen: wave, gradient, solid or dynamic background, with
-  particle effects.
+  particle effects, and a choice of transitions into the app, five of them
+  in 3D (WebGL, with a fallback).
 
 ## Settings
 
 - Users, locations and officers, modules, email, timezone, security and data
   in one window with one save bar.
+- Email alerts by group: choose who gets each email about forms, access
+  requests, backups and storage, with groups such as Public information and
+  Technical, and a switch for each.
+- An email when storage reaches 85%.

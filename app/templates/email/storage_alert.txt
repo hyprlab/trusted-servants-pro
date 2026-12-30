@@ -1,0 +1,10 @@
+{%- for d in disks -%}
+The {{ d.label }} is {{ d.percent }}% full: {{ d.free_gb }} GB free of {{ d.total_gb }} GB.
+{% endfor %}
+Free up space before uploads, backups or updates fail.
+{%- if link %}
+
+Backups: {{ link }}
+{%- endif %}
+
+Admins choose who gets this email in Settings > Email Alerts.

@@ -5,7 +5,7 @@
 {% block heading_help %}{% include "watchtower/_heading_help.html" %}{% endblock %}
 {% block top_actions %}
 <a class="btn" href="{{ url_for('main.frontend_redirects') }}"
-   title="Open the full Redirects admin page (Web Frontend → Redirects)">
+   title="Open the full Redirects admin page (Website → Redirects)">
   {{ icon('arrow-right') }} Manage redirects
 </a>
 <form method="get" action="{{ url_for('main.watchtower_not_found') }}" class="wt-window-form">
@@ -359,7 +359,7 @@
    /watchtower/not-found/redirect creates the UrlRedirect and the
    modal stays open until success so the admin can keep going
    without losing their place on the 404s page. #}
-<div class="modal wt-redirect-modal" id="wt-redirect-modal" aria-hidden="true">
+<div class="modal modal--drawer wt-redirect-modal" id="wt-redirect-modal" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="wt-redirect-title">
     <div class="modal-head">
@@ -371,7 +371,7 @@
         <p class="muted small">
           Visitors hitting the source path will be sent to the target
           with a permanent (301) redirect. Manage all redirects on the
-          <a href="{{ url_for('main.frontend_redirects') }}">Web Frontend → Redirects</a> page.
+          <a href="{{ url_for('main.frontend_redirects') }}">Website → Redirects</a> page.
         </p>
         <label class="wt-redirect-field">
           <span>Source path</span>
@@ -738,9 +738,6 @@
   });
   modal.querySelectorAll('[data-close]').forEach(el =>
     el.addEventListener('click', close));
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.classList.contains('open')) close();
-  });
 
   function showFlash(msg) {
     const el = document.createElement('div');

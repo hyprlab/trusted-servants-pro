@@ -6,6 +6,8 @@ Every model, table, helper and constant is re-exported here, so
 also registers every class, which relationships declared by class name
 need."""
 
+from ..websites import load_all
+from .alerts import AlertGroup, alert_group_users
 from .backups import (
     BACKUP_KINDS,
     BACKUP_STATUS,
@@ -42,6 +44,7 @@ from .logs import (
     ActivityLog,
     NotFoundEvent,
     NotificationDismissal,
+    VisitorDay,
     VisitorEvent,
 )
 from .meetings import (
@@ -87,6 +90,14 @@ from .recovery_contacts import (
     log_recovery_contact,
     record_recovery_contact_abuse,
 )
+from .runbook import (
+    RunbookAccount,
+    RunbookPage,
+    RunbookPasswordChange,
+    RunbookPerson,
+    RunbookRenewal,
+    RunbookVersion,
+)
 from .site_settings import (
     NavLink,
     SiteSetting,
@@ -109,6 +120,7 @@ from .zoom import (
 __all__ = [
     "AccessRequest",
     "ActivityLog",
+    "AlertGroup",
     "BACKUP_KINDS",
     "BACKUP_STATUS",
     "BackupRun",
@@ -162,16 +174,24 @@ __all__ = [
     "RecoveryContact",
     "RecoveryContactAbuse",
     "RecoveryContactLog",
+    "RunbookAccount",
+    "RunbookPage",
+    "RunbookPasswordChange",
+    "RunbookPerson",
+    "RunbookRenewal",
+    "RunbookVersion",
     "SiteSetting",
     "Story",
     "TrustedServantBlast",
     "TrustedServantSubscriber",
     "UrlRedirect",
     "User",
+    "VisitorDay",
     "VisitorEvent",
     "WpFieldMapping",
     "ZoomAccount",
     "ZoomOtpEmail",
+    "alert_group_users",
     "blog_post_categories",
     "blog_post_tags",
     "db",
@@ -181,3 +201,6 @@ __all__ = [
     "reading_categories",
     "record_recovery_contact_abuse",
 ]
+
+# The models of modules (app/websites/).
+load_all(__name__, __path__)

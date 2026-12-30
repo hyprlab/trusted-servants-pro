@@ -368,7 +368,6 @@
 
     const h = setInterval(tick, 5000);
     tick();
-    window.addEventListener("beforeunload", () => clearInterval(h));
   });
 
   onEachPage(function initOnlineUsers(){
@@ -398,7 +397,6 @@
     }
 
     const h = setInterval(tick, 30000);
-    window.addEventListener("beforeunload", () => clearInterval(h));
   });
 })();
 
@@ -475,70 +473,8 @@
     } catch (_) {}
   }
 
-  const h = setInterval(tick, POLL_MS);
-  window.addEventListener("beforeunload", () => clearInterval(h));
+  setInterval(tick, POLL_MS);
   // Reconcile the moment a backgrounded tab regains focus, so the operator
   // doesn't wait up to POLL_MS to see counts that changed while they were away.
   document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
-})();
-
-// ── VERSION WATCHER ─────────────────────────────────────────────────────────
-// Polls /api/version once a minute. If the deployed APP_VERSION has moved
-// past the version this page was served with, a non-blocking banner appears
-// offering a reload. We never auto-reload — the user clicks Reload when
-// they're at a safe stopping point.
-(function () {
-  const meta = document.querySelector('meta[name="app-version"]');
-  const bootVersion = meta ? (meta.content || "").trim() : "";
-  const bootBuildId = meta ? (meta.getAttribute("data-build-id") || "").trim() : "";
-  const checkUrl = meta ? (meta.getAttribute("data-check-url") || "/api/version") : "/api/version";
-  if (!bootVersion) return;
-
-  const CHECK_INTERVAL_MS = 60 * 1000;
-  const REPROMPT_AFTER_MS = 10 * 60 * 1000;
-  let bannerShown = false;
-
-  async function check() {
-    if (bannerShown) return;
-    try {
-      const r = await fetch(checkUrl, { cache: "no-store", credentials: "same-origin" });
-      if (!r.ok) return;
-      const data = await r.json();
-      const serverVersion = (data && data.version) || "";
-      const serverBuildId = (data && data.build_id) || "";
-      const versionChanged = serverVersion && serverVersion !== bootVersion;
-      const buildChanged = serverBuildId && bootBuildId && serverBuildId !== bootBuildId;
-      if (versionChanged || buildChanged) showBanner(serverVersion);
-    } catch (_) { /* silent — try again next tick */ }
-  }
-
-  function showBanner(newVersion) {
-    if (bannerShown) return;
-    bannerShown = true;
-    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => (
-      {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]
-    ));
-    const el = document.createElement("div");
-    el.id = "tsp-version-banner";
-    el.className = "version-update-banner";
-    el.setAttribute("role", "status");
-    el.setAttribute("aria-live", "polite");
-    el.innerHTML =
-      '<div class="version-update-banner-title">Update available <span class="version-update-banner-ver">v' + esc(newVersion) + '</span></div>' +
-      '<div class="version-update-banner-actions">' +
-        '<button type="button" class="btn btn-sm" data-version-dismiss>Later</button>' +
-        '<button type="button" class="btn btn-sm btn-primary" data-version-reload>Reload now</button>' +
-      '</div>';
-    document.body.appendChild(el);
-    el.querySelector("[data-version-dismiss]").addEventListener("click", () => {
-      el.remove();
-      setTimeout(() => { bannerShown = false; check(); }, REPROMPT_AFTER_MS);
-    });
-    el.querySelector("[data-version-reload]").addEventListener("click", () => {
-      window.location.reload();
-    });
-  }
-
-  setTimeout(check, 10000);
-  setInterval(check, CHECK_INTERVAL_MS);
 })();

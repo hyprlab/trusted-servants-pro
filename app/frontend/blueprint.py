@@ -3,7 +3,7 @@
 of top-level public sections that /siteindex lists.
 """
 
-from flask import Blueprint, request
+from flask import Blueprint
 
 bp = Blueprint("frontend", __name__)
 
@@ -17,9 +17,16 @@ def _record_visitor_event():
     can't break the public site."""
     from .. import visitor_metrics
 
-    if request.environ.get("tspro.mcp_token_id"):
-        return  # an agent checking its work (app/mcp/), not a visitor
     visitor_metrics.record_visit()
+
+
+@bp.before_request
+def _which_website():
+    """The website of a module answers these addresses while it is on."""
+    from ..models import SiteSetting
+
+    site = SiteSetting.query.first()
+    return site.website.answer(site) if site else None
 
 
 # ---------------------------------------------------------------------------

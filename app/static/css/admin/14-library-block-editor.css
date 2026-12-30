@@ -483,10 +483,10 @@
   .form .row { grid-template-columns: 1fr; }
 }
 
-/* Web Frontend admin auto-hide. Applies the same sidebar treatment the
+/* Website admin auto-hide. Applies the same sidebar treatment the
    <900px breakpoint already uses (hamburger toggle + slide-in sidebar)
    at every viewport width when the user is inside /frontend/… AND has
-   the User.fe_admin_autohide_sidebar pref on. The Web Frontend has its
+   the User.fe_admin_autohide_sidebar pref on. The website has its
    own .fe-admin-subnav so the outer sidebar otherwise competes for
    width with the editing canvas on laptops. Mirrors the @media block
    above; the existing menu-toggle JS handler already drives .sidebar
@@ -538,6 +538,11 @@ html.fe-wide-flip main.content { view-transition-name: tsp-content; }
   .settings-nav-close { display: inline-grid; place-items: center; flex: 0 0 auto; width: 32px; height: 32px; }
   .settings-tabs { padding: 8px 12px calc(16px + env(safe-area-inset-bottom)); gap: var(--gap-3xs); }
   .settings-nav-group:first-child { padding-top: 10px; }
+  /* 16px, or iOS zooms in on the box. */
+  .settings-search { margin: 12px var(--content-px) 4px; }
+  .settings-search input { padding-block: 10px; font-size: 16px; }
+  .settings-results { padding: 8px 12px calc(16px + env(safe-area-inset-bottom)); }
+  .settings-hit, .settings-results-all { padding-block: 12px; }
   .settings-tab,
   .settings-tab.active { padding: 13px 12px; font-size: var(--fs-md); color: var(--text); background: none; }
   .settings-tab.active { font-weight: 600; }

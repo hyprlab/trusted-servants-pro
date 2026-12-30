@@ -27,7 +27,7 @@ from flask import url_for
 def page_groups(site):
     from .models import Page
 
-    hp = site.homepage_page_id if site else None
+    hp = site.current_homepage_id if site else None
 
     def item(p):
         is_hp = p.id == hp
@@ -56,7 +56,7 @@ def page_groups(site):
             "note": "No preview yet",
         }
 
-    pages = Page.query.order_by(Page.title.asc()).all()
+    pages = Page.for_site(site).order_by(Page.title.asc()).all()
     rest = [p for p in pages if p.id != hp]
     return [
         ("Homepage", [item(p) for p in pages if p.id == hp]),

@@ -8,6 +8,7 @@ from datetime import datetime
 from flask import abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
+from .. import alerts
 from ..models import ContactReply, ContactSubmission, db
 from .core import _get_site_setting, _safe_referrer, admin_required, bp
 
@@ -149,17 +150,8 @@ def _contact_reply_to(s):
     """Where the visitor's answer to a reply goes: the Contact form's
     recipient (the same fallbacks as the message email), else the
     signed-in admin."""
-    from ..mail import _recipients
-
-    for raw in (
-        getattr(s, "contact_form_to", None),
-        getattr(s, "pic_email", None),
-        getattr(s, "access_request_to", None),
-    ):
-        rcpts = _recipients(raw)
-        if rcpts:
-            return rcpts[0]
-    return current_user.email
+    recipients = alerts.recipients(s, "contact")
+    return recipients[0] if recipients else current_user.email
 
 
 def _contact_reply_subject(s, sub):

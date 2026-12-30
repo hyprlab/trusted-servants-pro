@@ -44,80 +44,100 @@ def thumb_filename_for(filename, size):
         return None
     base, ext = os.path.splitext(filename)
     ext_lower = ext.lower()
-    if ext_lower in (".jpg", ".jpeg", ".png", ".webp"):
-        out_ext = ext_lower
-    else:
-        out_ext = ".jpg"
+    out_ext = ext_lower if ext_lower in (".jpg", ".jpeg", ".png", ".webp") else ".jpg"
     return f"{base}_thumb_{size}{out_ext}"
+
+
+def _flat(im):
+    """The picture without its alpha channel, over white: JPEG has none."""
+    from PIL import Image
+
+    if im.mode == "P":
+        im = im.convert("RGBA")
+    if im.mode not in ("RGBA", "LA"):
+        return im.convert("RGB")
+    ground = Image.new("RGB", im.size, (255, 255, 255))
+    ground.paste(im, mask=im.split()[-1])
+    return ground
+
+
+def _save_thumb(src_path, thumb_path, size, jpeg_quality=82):
+    """Write the thumbnail under a passing name, then move it into place:
+    another request must never be sent a half-written file. Without a
+    ``size`` it is as large as the source."""
+    from PIL import Image, ImageOps
+
+    base, ext = os.path.splitext(thumb_path)
+    ext = ext.lower()
+    how = {
+        ".png": {"compress_level": 6},
+        ".webp": {"quality": 82},
+        ".jpg": {"quality": jpeg_quality, "progressive": True},
+    }
+    passing = f"{base}.{os.getpid()}.part{ext}"
+    try:
+        with Image.open(src_path) as im:
+            # Honor EXIF rotation so portrait photos don't render sideways.
+            im = ImageOps.exif_transpose(im)
+            if size:
+                im.thumbnail((size, size), Image.LANCZOS)
+            if ext in (".jpg", ".jpeg"):
+                im = _flat(im)
+            im.save(passing, optimize=True, **how.get(ext, how[".jpg"]))
+        os.replace(passing, thumb_path)
+    finally:
+        if os.path.isfile(passing):
+            os.unlink(passing)
 
 
 def ensure_thumb(filename, size, *, upload_dir=None):
     """Lazy-generate (if missing) and return the thumb filename. On
     failure (Pillow can't open, file missing, etc.) returns None so
     the caller can fall back to the source image."""
-    if not filename or size not in ALLOWED_SIZES:
-        return None
-    upload_dir = upload_dir or current_app.config["UPLOAD_FOLDER"]
     thumb_name = thumb_filename_for(filename, size)
     if not thumb_name:
         return None
-    thumb_path = os.path.join(upload_dir, thumb_name)
-    if os.path.isfile(thumb_path):
-        return thumb_name
-    src_path = os.path.join(upload_dir, filename)
+    upload_dir = upload_dir or current_app.config["UPLOAD_FOLDER"]
+    # SVGs and GIFs: let the caller fall back to the source.
+    if filename.lower().endswith((".svg", ".gif")):
+        return None
+    return _ensure(upload_dir, filename, thumb_name, size)
+
+
+def _ensure(upload_dir, filename, made_name, size, **how):
+    """``made_name``, made from the source ``filename`` unless it is there.
+    None when it can't be."""
+    made_path, src_path = (os.path.join(upload_dir, name) for name in (made_name, filename))
+    if os.path.isfile(made_path):
+        return made_name
     if not os.path.isfile(src_path):
         return None
-    # SVGs / GIFs / unknown formats: skip — let the caller fall back
-    # to the source.
-    ext = os.path.splitext(filename)[1].lower()
-    if ext in (".svg", ".gif"):
-        return None
-    try:
-        from PIL import Image, ImageOps
-    except ImportError:
-        return None
     with _LOCK:
-        # Another worker may have just generated it.
-        if os.path.isfile(thumb_path):
-            return thumb_name
+        # Another request may have just made it.
+        if os.path.isfile(made_path):
+            return made_name
         try:
-            with Image.open(src_path) as im:
-                # Honor EXIF rotation so portrait photos don't render
-                # sideways in the resized version.
-                im = ImageOps.exif_transpose(im)
-                im.thumbnail((size, size), Image.LANCZOS)
-                # JPEG can't carry an alpha channel; flatten over white
-                # rather than crash.
-                save_kwargs = {"optimize": True}
-                out_ext = os.path.splitext(thumb_name)[1].lower()
-                if out_ext in (".jpg", ".jpeg"):
-                    if im.mode in ("RGBA", "LA", "P"):
-                        from PIL import Image as _Image
-
-                        bg = _Image.new("RGB", im.size, (255, 255, 255))
-                        if im.mode == "P":
-                            im = im.convert("RGBA")
-                        bg.paste(im, mask=im.split()[-1] if im.mode in ("RGBA", "LA") else None)
-                        im = bg
-                    elif im.mode != "RGB":
-                        im = im.convert("RGB")
-                    save_kwargs["quality"] = 82
-                    save_kwargs["progressive"] = True
-                elif out_ext == ".png":
-                    save_kwargs["compress_level"] = 6
-                elif out_ext == ".webp":
-                    save_kwargs["quality"] = 82
-                im.save(thumb_path, **save_kwargs)
-            return thumb_name
-        except Exception:  # noqa: BLE001 — thumb is best-effort
-            # Half-written thumb files would defeat the cache check on
-            # the next request, so clean up.
-            try:
-                if os.path.isfile(thumb_path):
-                    os.unlink(thumb_path)
-            except OSError:
-                pass
+            _save_thumb(src_path, made_path, size, **how)
+        except Exception:  # noqa: BLE001 - a thumbnail is best-effort
             return None
+    return made_name
+
+
+# The "8" of a 0 to 10 scale.
+JPEG_QUALITY = 80
+
+
+def ensure_jpeg(filename, size=None):
+    """The JPEG version of an uploaded picture, made if it is missing: whole,
+    or as its thumbnail of ``size``. None when it can't be made. It goes by
+    the source's name ending in .jpg, so ``cleanup_for`` that name clears the
+    thumbnails."""
+    whole = f"{os.path.splitext(filename)[0]}.jpg"
+    name = thumb_filename_for(whole, size) if size else whole
+    if not name:
+        return None
+    folder = current_app.config["UPLOAD_FOLDER"]
+    return _ensure(folder, filename, name, size, jpeg_quality=JPEG_QUALITY)
 
 
 # Pixel dimensions keyed by (filename, mtime, byte-size) so a replaced

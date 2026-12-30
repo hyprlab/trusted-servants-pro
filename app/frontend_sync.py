@@ -1,30 +1,26 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Frontend staging sync — outbound client.
+"""The staging sync, calling side: moves a website between this install and
+the one it is paired with. The side that answers is
+app/routes/frontend_sync_api.py.
 
-The inbound side (the API a peer calls) lives in ``app/routes/frontend_sync_api.py`` on the
-``frontend_sync_bp`` blueprint. This module is the *driving* half: when an
-admin clicks **Pull from peer** or **Push to peer**, these helpers reach
-across to the configured sibling install's API and move the scoped
-frontend bundle (presentation + page-builder Pages + assets — never
-Stories, users, meetings, or libraries).
+What moves is the website that is on here: its design, menu, pages and files
+(app/bundle/), never stories, users, meetings, libraries, what groups post or the
+accounts of groups. The other website of the install it lands on stays as it
+is, and so does which of the two is on.
 
-Pairing is a single shared secret stored on ``FrontendSyncPeer`` (see
-``app/models/backups.py``); the same token lives on both installs and authenticates
-traffic in both directions. We send it in the ``X-Frontend-Sync-Token``
-header, mirroring the remote-restore client style in
-``backup_backends/tspro_backup.py``.
+Two installs are paired by one secret kept on ``FrontendSyncPeer``
+(app/models/backups.py), sent in the ``X-Frontend-Sync-Token`` header. Every
+failure is a :class:`FrontendSyncError` whose message an admin can read."""
 
-All functions run inside an app context (they read config, hit the DB, and
-write files) and raise :class:`FrontendSyncError` with a friendly message
-on any failure so the admin routes can flash it directly.
-"""
-
-import os
-import tempfile
+import contextlib
 import time
+from datetime import datetime
 
 import requests
 from flask import current_app
+
+from . import websites
+from .models import SiteSetting, db
 
 # Network timeouts: (connect, read). The read leg is generous because a
 # bundle with fonts / hero images can take a moment to build and stream.
@@ -108,10 +104,7 @@ def _request(method, url, **kw):
             attempt += 1
             if attempt > _RETRIES or not _never_delivered(exc):
                 raise
-            try:
-                current_app.logger.info("frontend-sync: retrying %s %s after %r", method, url, exc)
-            except Exception:  # noqa: BLE001
-                pass
+            current_app.logger.info("frontend-sync: retrying %s %s after %r", method, url, exc)
             # A retried upload must re-read its body from the start.
             for value in (kw.get("files") or {}).values():
                 stream = value[1] if isinstance(value, tuple) else value
@@ -124,10 +117,7 @@ def _friendly_request_error(exc):
     # Log the raw exception: the admin-facing strings below are deliberately
     # vague, and a transient network fault is impossible to diagnose without
     # the underlying urllib3 detail.
-    try:
-        current_app.logger.warning("frontend-sync request failed: %r", exc)
-    except Exception:  # noqa: BLE001 - logging must never mask the real error
-        pass
+    current_app.logger.warning("frontend-sync request failed: %r", exc)
     if isinstance(exc, requests.exceptions.SSLError):
         return "TLS/SSL error reaching the peer (check the certificate or use http:// for a trusted LAN)."
     if isinstance(exc, requests.exceptions.ConnectTimeout):
@@ -142,130 +132,139 @@ def _friendly_request_error(exc):
 
 
 def _error_from_response(resp):
-    """Pull the server's JSON ``error`` out of a non-2xx response, with a
-    sensible fallback per status code."""
+    """The error the other install gave, or what its status means."""
     detail = ""
-    try:
+    with contextlib.suppress(ValueError):
         body = resp.json()
-        if isinstance(body, dict):
-            detail = body.get("error") or ""
-    except ValueError:
-        pass
-    if resp.status_code == 401:
-        return (
-            detail
-            or "Peer rejected the token (check it matches, and that the peer has inbound sync enabled)."
-        )
+        detail = (body.get("error") or "") if isinstance(body, dict) else ""
     if resp.status_code == 429:
-        # Ignore the peer's terse "too many attempts" — out of context it
-        # reads like a lockout on this side rather than the peer's limiter.
+        # Its own words read as if this side were locked out.
         return "Peer is rate-limiting sync attempts; try again in a few minutes."
-    if resp.status_code == 404:
-        return "Peer does not expose the frontend-sync API (is it running this version?)."
-    return detail or f"Peer returned HTTP {resp.status_code}."
+    usual = {
+        401: "Peer rejected the token (check it matches, and that the peer has inbound sync enabled).",
+        404: "Peer does not expose the frontend-sync API (is it running this version?).",
+    }
+    return detail or usual.get(resp.status_code) or f"Peer returned HTTP {resp.status_code}."
+
+
+def _call(method, peer, path, **kw):
+    """The answer to a request that went well."""
+    url, headers = _endpoint(peer, path), _headers(peer)
+    try:
+        resp = _request(method, url, headers=headers, timeout=_TIMEOUT, **kw)
+    except requests.exceptions.RequestException as exc:
+        raise FrontendSyncError(_friendly_request_error(exc)) from exc
+    if resp.status_code != 200:
+        raise FrontendSyncError(_error_from_response(resp))
+    return resp
+
+
+def _data(resp, otherwise):
+    try:
+        return resp.json()
+    except ValueError as exc:
+        raise FrontendSyncError(otherwise) from exc
 
 
 def ping(peer):
-    """Probe the peer for reachability + identity. Returns the parsed JSON
-    (``{ok, app, version, format_version, name}``) or raises."""
-    try:
-        resp = _request("GET", _endpoint(peer, "ping"), headers=_headers(peer), timeout=_TIMEOUT)
-    except requests.exceptions.RequestException as exc:
-        raise FrontendSyncError(_friendly_request_error(exc))
-    if resp.status_code != 200:
-        raise FrontendSyncError(_error_from_response(resp))
-    try:
-        data = resp.json()
-    except ValueError:
-        raise FrontendSyncError("Peer responded but not with JSON — is the URL the site root?")
+    """Who answers there: ``{ok, app, version, format_version, name, site}``."""
+    data = _data(
+        _call("GET", peer, "ping"), "Peer responded but not with JSON. Is the URL the site's own address?"
+    )
     if data.get("app") != "trusted-servants-pro":
         raise FrontendSyncError("That URL does not look like a Trusted Servants Pro install.")
     return data
 
 
+def _ready(peer):
+    """The website that is on here, and what the other install says about
+    itself, once it is sure to know that website."""
+    website = SiteSetting.query.first().website
+    there = ping(peer)
+    if (there.get("format_version") or 0) < website.needs_format:
+        raise FrontendSyncError(
+            f"The other install runs TS Pro {there.get('version')}, which can't sync the {website.label}. "
+            "Update it first."
+        )
+    return website.kind, there
+
+
+def _result(applied, snapshot, kind, there):
+    """What was applied, with the website that shows there if it isn't the
+    one that moved."""
+    shows = there.get("site") or "fellowship"
+    return {**applied, "site": kind, "snapshot": snapshot, "shows": "" if shows == kind else shows}
+
+
 def pull_from_peer(peer):
-    """Download the peer's scoped frontend bundle and apply it locally.
-    Snapshots our current frontend first (rollback point). Returns
-    ``(summary, snapshot_name)``."""
-    from datetime import datetime
+    """Put the other install's website in place of this one, after keeping a
+    snapshot of it."""
+    from .bundle import archive, snapshots
 
-    from .models import db
-    from .routes import _frontend_sync_snapshot, _import_frontend_bundle_zip
+    kind, there = _ready(peer)
+    with archive.spare_file() as path:
+        with _call("GET", peer, "pull", params={"site": kind}, stream=True) as resp, open(path, "wb") as out:
+            _save(resp, out)
+        snapshot = snapshots.take()
+        ok, applied = archive.apply(path)
+    if not ok:
+        raise FrontendSyncError(applied)
+    peer.last_pulled_at = datetime.utcnow()
+    db.session.commit()
+    return _result(applied, snapshot, kind, there)
 
-    upload_dir = current_app.config["UPLOAD_FOLDER"]
-    data_dir = os.path.dirname(upload_dir.rstrip("/"))
-    fd, zip_path = tempfile.mkstemp(prefix="tsp-fe-pull-", suffix=".zip", dir=data_dir)
-    os.close(fd)
+
+def _save(resp, out):
     try:
-        try:
-            with _request(
-                "GET", _endpoint(peer, "pull"), headers=_headers(peer), timeout=_TIMEOUT, stream=True
-            ) as resp:
-                if resp.status_code != 200:
-                    raise FrontendSyncError(_error_from_response(resp))
-                with open(zip_path, "wb") as out:
-                    for block in resp.iter_content(chunk_size=1024 * 1024):
-                        if block:
-                            out.write(block)
-        except requests.exceptions.RequestException as exc:
-            raise FrontendSyncError(_friendly_request_error(exc))
-
-        # Rollback point before we overwrite our own frontend.
-        snapshot = _frontend_sync_snapshot()
-        ok, result = _import_frontend_bundle_zip(zip_path)
-        if not ok:
-            raise FrontendSyncError(result)
-        peer.last_pulled_at = datetime.utcnow()
-        db.session.commit()
-        return result, snapshot
-    finally:
-        try:
-            os.unlink(zip_path)
-        except OSError:
-            pass
+        for block in resp.iter_content(chunk_size=1024 * 1024):
+            out.write(block)
+    except requests.exceptions.RequestException as exc:
+        raise FrontendSyncError(_friendly_request_error(exc)) from exc
 
 
 def push_to_peer(peer):
-    """Build our scoped frontend bundle and push it to the peer, which
-    snapshots + applies it. Returns the peer's applied-summary dict (with a
-    ``snapshot`` key naming the rollback bundle it saved)."""
-    from datetime import datetime
+    """Put this website in place of the other install's, which keeps a
+    snapshot of its own first."""
+    from .bundle import archive
 
-    from .models import db
-    from .routes import _write_frontend_bundle_zip
+    kind, there = _ready(peer)
+    with archive.spare_file() as path:
+        archive.write(path, (kind,), stories=False)
+        with open(path, "rb") as fh:
+            sent = {"archive": ("frontend-sync.zip", fh, "application/zip")}
+            resp = _call("POST", peer, "push", files=sent)
+    data = _data(resp, "Peer applied the bundle but returned an unreadable response.")
+    if not data.get("ok"):
+        raise FrontendSyncError(data.get("error") or "Peer rejected the bundle.")
+    peer.last_pushed_at = datetime.utcnow()
+    db.session.commit()
+    return _result(data.get("applied") or {}, data.get("snapshot"), kind, there)
 
-    upload_dir = current_app.config["UPLOAD_FOLDER"]
-    data_dir = os.path.dirname(upload_dir.rstrip("/"))
-    fd, zip_path = tempfile.mkstemp(prefix="tsp-fe-push-", suffix=".zip", dir=data_dir)
-    os.close(fd)
-    try:
-        _write_frontend_bundle_zip(zip_path, include_stories=False)
-        try:
-            with open(zip_path, "rb") as fh:
-                resp = _request(
-                    "POST",
-                    _endpoint(peer, "push"),
-                    headers=_headers(peer),
-                    files={"archive": ("frontend-sync.zip", fh, "application/zip")},
-                    timeout=_TIMEOUT,
-                )
-        except requests.exceptions.RequestException as exc:
-            raise FrontendSyncError(_friendly_request_error(exc))
-        if resp.status_code != 200:
-            raise FrontendSyncError(_error_from_response(resp))
-        try:
-            data = resp.json()
-        except ValueError:
-            raise FrontendSyncError("Peer applied the bundle but returned an unreadable response.")
-        if not data.get("ok"):
-            raise FrontendSyncError(data.get("error") or "Peer rejected the bundle.")
-        peer.last_pushed_at = datetime.utcnow()
-        db.session.commit()
-        result = data.get("applied") or {}
-        result["snapshot"] = data.get("snapshot")
-        return result
-    finally:
-        try:
-            os.unlink(zip_path)
-        except OSError:
-            pass
+
+# What an admin reads after a sync, in this order.
+_COUNTED = (
+    ("pages", "page"),
+    ("nav_items", "menu item"),
+    ("programs", "fellowship type"),
+    ("custom_layouts", "layout"),
+    ("custom_fonts", "font"),
+    ("custom_icons", "icon"),
+    ("assets", "file"),
+)
+
+
+def _label(kind):
+    website = websites.by_kind(kind)
+    return website.label if website else "other website"
+
+
+def report(done, applied, peer):
+    """A sentence or two about a sync that went well."""
+    counts = [(applied.get(key), word) for key, word in _COUNTED]
+    parts = ", ".join(f"{n} {word}{'' if n == 1 else 's'}" for n, word in counts if n) or "settings only"
+    text = f"{done} the {_label(applied['site'])} ({parts})."
+    if applied.get("snapshot"):
+        text += f" Rollback snapshot: {applied['snapshot']}."
+    if applied["shows"]:
+        text += f" {peer.label or 'The other install'} still shows its {_label(applied['shows'])}."
+    return text

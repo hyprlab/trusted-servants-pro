@@ -7,7 +7,6 @@ from datetime import datetime
 from flask import flash, redirect, render_template, request, session, url_for
 from flask_login import current_user
 
-from ..crypto import decrypt
 from ..models import SiteSetting, User, db
 from .blueprint import bp
 from .lockout import _login_rate_limit_hit, _record_login_failure
@@ -17,30 +16,6 @@ from .login import _finalize_login
 # enough to fish a phone out of a pocket and read a code, short enough that a
 # walked-away-from session can't be completed by someone else much later.
 _MFA_PENDING_TTL = 600  # seconds
-
-
-def _consume_recovery_code(user, code):
-    """If ``code`` matches one of ``user``'s unused recovery codes, remove
-    it (single-use) and return True. The change is staged on the session;
-    the caller's commit (via _finalize_login) persists it. Returns False on
-    no match or no codes."""
-    import json
-
-    from .. import totp
-
-    raw = user.mfa_recovery_codes_json
-    if not raw:
-        return False
-    try:
-        hashes = json.loads(raw)
-    except (ValueError, TypeError):
-        return False
-    h = totp.hash_recovery_code(code)
-    if h not in hashes:
-        return False
-    hashes.remove(h)
-    user.mfa_recovery_codes_json = json.dumps(hashes)
-    return True
 
 
 @bp.route("/mfa", methods=["GET", "POST"])
@@ -75,18 +50,15 @@ def mfa_challenge():
             flash(f"Too many attempts. Try again in {max(retry, 1) // 60 + 1} minutes.", "danger")
             return render_template("mfa_challenge.html"), 429
         code = (request.form.get("code") or "").strip()
-        from .. import totp
-
-        ok_totp = totp.verify(decrypt(user.mfa_secret_enc), code)
-        ok_recovery = _consume_recovery_code(user, code) if not ok_totp else False
-        if ok_totp or ok_recovery:
+        found = user.check_second_factor(code)
+        if found:
             session.pop("mfa_pending", None)
             from .. import activity
 
             activity.log(
-                "login.mfa.recovery" if ok_recovery else "login.mfa.ok",
+                "login.mfa.recovery" if found == "recovery" else "login.mfa.ok",
                 user=user,
-                summary=("Signed in with a recovery code" if ok_recovery else "MFA code verified")
+                summary=("Signed in with a recovery code" if found == "recovery" else "MFA code verified")
                 + f" from {ip}",
             )
             return _finalize_login(user, ip, pending.get("next"))

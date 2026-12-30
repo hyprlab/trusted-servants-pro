@@ -44,7 +44,7 @@ FONTS = [
         "kind": "mono",
     },
     {
-        # Self-hosted geometric sci-fi display (@font-face in admin/01-base.css).
+        # Self-hosted geometric sci-fi display (@font-face in admin/00-fonts.css).
         # The Cyberpunk theme's big-headline face.
         "key": "orbitron",
         "name": "Orbitron",
@@ -52,7 +52,7 @@ FONTS = [
         "kind": "display",
     },
     {
-        # Self-hosted squared techno UI face (@font-face in admin/01-base.css).
+        # Self-hosted squared techno UI face (@font-face in admin/00-fonts.css).
         # The Cyberpunk theme's heading / nav / mega-menu face.
         "key": "chakra-petch",
         "name": "Chakra Petch",
@@ -60,7 +60,7 @@ FONTS = [
         "kind": "display",
     },
     {
-        # Self-hosted warm humanist serif (@font-face in admin/01-base.css).
+        # Self-hosted warm humanist serif (@font-face in admin/00-fonts.css).
         # The Sanctuary theme's heading face.
         "key": "lora",
         "name": "Lora",
@@ -68,7 +68,7 @@ FONTS = [
         "kind": "serif",
     },
     {
-        # Self-hosted heavy grotesque display (@font-face in admin/01-base.css).
+        # Self-hosted heavy grotesque display (@font-face in admin/00-fonts.css).
         # The Neobrutal theme's chunky heading / nav / button face.
         "key": "archivo-black",
         "name": "Archivo Black",
@@ -76,7 +76,7 @@ FONTS = [
         "kind": "display",
     },
     {
-        # Self-hosted variable monospace (@font-face in admin/01-base.css).
+        # Self-hosted variable monospace (@font-face in admin/00-fonts.css).
         # The Terminal theme's face, the same on every OS.
         "key": "jetbrains-mono",
         "name": "JetBrains Mono",
@@ -85,11 +85,55 @@ FONTS = [
     },
     {
         # Self-hosted grotesque with quirky details (see @font-face in
-        # admin/01-base.css). The Neobrutal theme's body and UI face.
+        # admin/00-fonts.css). The Neobrutal theme's body and UI face.
         "key": "space-grotesk",
         "name": "Space Grotesk",
         "stack": "'Space Grotesk', 'Inter', system-ui, sans-serif",
         "kind": "sans",
+    },
+    {
+        # Self-hosted variable grotesque with a hand-cut feel (@font-face in
+        # admin/00-fonts.css).
+        "key": "bricolage",
+        "name": "Bricolage Grotesque",
+        "stack": "'Bricolage Grotesque', 'Inter', system-ui, sans-serif",
+        "kind": "display",
+    },
+    {
+        # Self-hosted grotesque that stretches from half to one and a half times
+        # its width.
+        "key": "anybody",
+        "name": "Anybody",
+        "stack": "'Anybody', 'Archivo Black', system-ui, sans-serif",
+        "kind": "display",
+    },
+    {
+        # Self-hosted tall condensed poster face.
+        "key": "anton",
+        "name": "Anton",
+        "stack": "'Anton', Impact, 'Arial Narrow', sans-serif",
+        "kind": "display",
+    },
+    {
+        # Self-hosted wood type slab.
+        "key": "bevan",
+        "name": "Bevan",
+        "stack": "'Bevan', Rockwell, Georgia, serif",
+        "kind": "display",
+    },
+    {
+        # Self-hosted round slanted display.
+        "key": "shrikhand",
+        "name": "Shrikhand",
+        "stack": "'Shrikhand', 'Cooper Black', Georgia, serif",
+        "kind": "display",
+    },
+    {
+        # Self-hosted heavy old-style serif.
+        "key": "young-serif",
+        "name": "Young Serif",
+        "stack": "'Young Serif', Georgia, serif",
+        "kind": "serif",
     },
 ]
 FONTS_BY_KEY = {f["key"]: f for f in FONTS}
@@ -209,6 +253,9 @@ def resolve_fonts(site):
 
     Unknown overrides (font deleted while still referenced) silently fall
     back to the theme default for that role rather than 500ing the page."""
+    own = site.website.fonts(site) if site else None
+    if own is not None:
+        return own
     theme = (site.frontend_theme if site else None) or "classic"
     base = dict(THEME_DEFAULTS.get(theme) or THEME_DEFAULTS["classic"])
     raw = (site.frontend_fonts_json if site else None) or ""

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The app's blueprints, and which of them are exempt from form CSRF."""
 
+from .. import websites
 from .config import csrf
 
 
@@ -29,6 +30,10 @@ def register_blueprints(app):
 
     app.register_blueprint(builder_bp)
     app.register_blueprint(builder_runtime_bp)
+    # The websites of modules, which take the public side's place while they
+    # are on.
+    for website in websites.added():
+        website.register(app)
     from ..mcp import bp as mcp_bp
 
     app.register_blueprint(mcp_bp)

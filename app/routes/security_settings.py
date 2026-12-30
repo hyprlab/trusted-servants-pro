@@ -2,7 +2,6 @@
 """Sign-in and mail settings: the login page, Turnstile, two-factor
 sign-in, email, reply signature, time zone, alerts and the mail tests."""
 
-import json
 from datetime import datetime
 
 from flask import flash, jsonify, redirect, request, session, url_for
@@ -56,7 +55,10 @@ def login_appearance_save():
     s.login_particle_size = lb.clamp_int(f.get("login_particle_size"), 25, 400, 185)
     adapt = f.get("login_logo_adapt")
     s.login_logo_adapt = adapt if adapt in lb.LOGO_ADAPT else "off"
-    s.login_transition_enabled = f.get("login_transition_enabled") == "1"
+    transition = f.get("login_transition")
+    if transition in lb.TRANSITIONS:
+        s.login_transition_enabled = transition != "off"
+        s.login_transition = transition if transition != "off" else s.login_transition
     db.session.commit()
     flash("Login appearance updated", "success")
     return redirect(_safe_referrer() or url_for("main.index"))
@@ -179,16 +181,13 @@ def mfa_regenerate_recovery():
     Password-gated, mirroring disable."""
     from werkzeug.security import check_password_hash
 
-    from .. import totp
-
     user = db.session.get(User, current_user.id)
     if not user.mfa_enabled:
         return jsonify(ok=False, error="Two-factor authentication isn't enabled."), 400
     password = request.form.get("password") or ""
     if not check_password_hash(user.password_hash, password):
         return jsonify(ok=False, error="Password incorrect."), 400
-    recovery = totp.generate_recovery_codes()
-    user.mfa_recovery_codes_json = json.dumps(totp.hash_recovery_codes(recovery))
+    recovery = user.new_recovery_codes()
     db.session.commit()
     from .. import activity
 
@@ -240,7 +239,6 @@ def email_save():
         s.relay_status = None
         s.relay_status_detail = None
         s.relay_checked_at = None
-    s.access_request_to = (request.form.get("access_request_to") or "").strip() or None
     db.session.commit()
     flash("Email settings saved", "success")
     return redirect(_safe_referrer() or url_for("main.index"))
@@ -350,11 +348,12 @@ def email_test():
     Falls back to the legacy flash + redirect flow for non-XHR
     callers (e.g. a no-JS submit) so the page always communicates
     the outcome somehow."""
+    from ..frontend import _render_branded_email
     from ..mail import _recipients, send_mail
 
     s = _get_site_setting()
     wants_json = request.headers.get("X-Requested-With", "").lower() in ("fetch", "xmlhttprequest")
-    to_raw = (request.form.get("to") or "").strip() or s.access_request_to or s.smtp_from_email
+    to_raw = (request.form.get("to") or "").strip() or s.smtp_from_email
     recipients = _recipients(to_raw)
     if not recipients:
         if wants_json:
@@ -378,12 +377,13 @@ def email_test():
         flash(msg, "danger")
         return redirect(_safe_referrer() or url_for("main.index"))
     transport_label = "the API relay" if relay_mode else "SMTP"
-    ok, err = send_mail(
-        s,
-        recipients,
-        "Trusted Servants Pro test email",
+    subject = "Trusted Servants Pro test email"
+    text = (
         f"This is a test message from Trusted Servants Pro. "
-        f"Outgoing email via {transport_label} is configured correctly.",
+        f"Outgoing email via {transport_label} is configured correctly."
+    )
+    ok, err = send_mail(
+        s, recipients, subject, text, body_html=_render_branded_email(s, title=subject, intro=text)
     )
     if ok:
         msg = f"Test email sent to {', '.join(recipients)}"

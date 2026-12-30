@@ -1,7 +1,7 @@
 {# The header's or footer's builder on the Header and Footer screens, laid
    out as on a page's edit screen: Open builder in the top actions
-   (open_button) and under the preview (launch, with which one the public
-   site shows and the buttons to switch and start over). `forms` holds the
+   (open_button) and under the preview (launch, with the buttons to switch
+   and start over). `forms` holds the
    switch and start-over forms and the builder's host element; it goes
    outside the screen's own form. The builder opens over the screen
    (static/js/page_builder_host.js) and saves straight to
@@ -13,29 +13,28 @@
 {{ "the theme's header" if part == 'header' else ('the ' ~ layout_name ~ ' layout') }}
 {%- endmacro %}
 
-{% macro open_button(part) -%}
-<button type="button" class="btn btn-primary" data-pb-open
-        title="Edit the {{ 'mega menu' if part == 'megamenu' else part }} full screen">{{ icon('mouse-pointer-click') }} Open builder</button>
+{# Opens what "(alpha)" means (_builder_alpha.html) in a popover. `part`
+   keeps two on one screen apart. -#}
+{% macro why_alpha(part) -%}
+<button type="button" class="pb-why" popovertarget="why-alpha-{{ part }}">Why alpha?</button>
+<div class="pb-why-pop" id="why-alpha-{{ part }}" popover><div class="pb-why-text">{% include "_builder_alpha.html" %}</div></div>
 {%- endmacro %}
 
-{% macro launch(part, layout_name='') -%}
+{% macro open_button(part) -%}
+<button type="button" class="btn btn-primary" data-pb-open
+        title="Edit the {{ 'mega menu' if part == 'megamenu' else part }} full screen">{{ icon('mouse-pointer-click') }} Open {{ builder_name }}</button>
+{%- endmacro %}
+
+{% macro launch(part) -%}
 {% set _on = site and site['frontend_' ~ part ~ '_builder'] %}
 {% set _kept = site and site['frontend_' ~ part ~ '_tree_json'] %}
 <div class="pb-launch">
   {{ open_button(part) }}
   {% if _kept %}
-  <button type="submit" class="btn" form="sp-use-{{ part }}">{{ ("Use the theme's header" if part == 'header' else 'Use a layout') if _on else ('Use the builder’s ' ~ part) }}</button>
+  <button type="submit" class="btn" form="sp-use-{{ part }}">{{ ("Use the theme's header" if part == 'header' else 'Use a layout') if _on else ('Use the ' ~ builder_name ~ ' ' ~ part) }}</button>
   <button type="submit" class="btn" form="sp-reset-{{ part }}">{{ icon('rotate-ccw') }} Start over</button>
   {% endif %}
-  <span class="muted small">
-    {%- if _on -%}
-    The public site shows the {{ part }} made in the builder.
-    {%- elif _kept -%}
-    The public site shows {{ _theirs(part, layout_name) }}. The {{ part }} made in the builder is kept.
-    {%- else -%}
-    The public site shows {{ _theirs(part, layout_name) }}. The builder starts from an exact copy of it.
-    {%- endif -%}
-  </span>
+  {{ why_alpha(part) }}
 </div>
 {%- endmacro %}
 
@@ -46,7 +45,7 @@
   <input type="hidden" name="on" value="{{ '0' if _on else '1' }}">
 </form>
 <form id="sp-reset-{{ part }}" method="post" action="{{ url_for('builder.reset_site_part', kind=part) }}" hidden
-      data-confirm="The {{ part }} made in the builder is deleted, and the public site shows {{ _theirs(part, layout_name) }}."
+      data-confirm="The {{ part }} made in the {{ builder_name }} is deleted, and the public site shows {{ _theirs(part, layout_name) }}."
       data-confirm-title="Start over?" data-confirm-label="Start over">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 </form>
@@ -65,12 +64,13 @@
   {% if _kept %}
   <button type="submit" class="btn" form="mm-reset">{{ icon('rotate-ccw') }} Start over</button>
   {% endif %}
+  {{ why_alpha('megamenu') }}
 </div>
 {%- endmacro %}
 
 {% macro mm_forms(item) -%}
 <form id="mm-reset" method="post" action="{{ url_for('builder.reset_megamenu', doc_id=item.id) }}" hidden
-      data-confirm="The mega menu made in the builder is deleted{{ ', and the public site shows the one it was made from' if item.columns else '' }}."
+      data-confirm="The mega menu made in the {{ builder_name }} is deleted{{ ', and the public site shows the one it was made from' if item.columns else '' }}."
       data-confirm-title="Start over?" data-confirm-label="Start over">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 </form>

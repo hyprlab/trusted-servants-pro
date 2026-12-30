@@ -5,6 +5,7 @@ inline style they render as.
 
 import re as _re
 
+from ..chance import chance
 from .catalog import VALID_KEYS
 
 
@@ -25,7 +26,7 @@ def random_positions(dynbg_key):
     able positions (dotted-grid, diagonal-lines) so the consumer can
     safely call this for any key.
     """
-    import random as _random
+    _random = chance()
 
     out = {}
     # A classic recipe is the same shape as the preset it mirrors, so it

@@ -1,10 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Sign in · Trusted Servants Pro{% endblock %}
 {% block auth_content %}
-<div class="login-split" data-transition="{{ '1' if (site.login_transition_enabled if site else True) else '0' }}">
+{# Before an admin has finished the setup steps nobody can ask for access. #}
+{% set takes_requests = site and site.setup_complete %}
+{% from "_login_transition.html" import login_warp, transition_scripts with context %}
+{% set transition = login_transition(site) %}
+<div class="login-split" data-transition="{{ transition }}">
   {% from "_login_hero.html" import login_hero with context %}
   {% call login_hero() %}
-    <button type="button" class="login-request-btn" data-open-modal="request-access-modal">Request Access</button>
+    {% if takes_requests %}<button type="button" class="login-request-btn" data-open-modal="request-access-modal">Request Access</button>{% endif %}
   {% endcall %}
 
   <section class="login-form-pane">
@@ -46,19 +50,10 @@
     </div>
   </section>
 
-  <div class="login-warp" aria-hidden="true">
-    <canvas class="login-warp-canvas"></canvas>
-    <div class="login-warp-logo-wrap">
-      {% if site and site.footer_logo_filename %}
-      <img class="login-warp-logo" src="{{ url_for('public.site_footer_logo') }}" alt="">
-      {% else %}
-      <img class="login-warp-logo" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
-      {% endif %}
-    </div>
-    <div class="login-warp-white"></div>
-  </div>
+  {{ login_warp() }}
 </div>
 
+{% if takes_requests %}
 <div class="modal" id="request-access-modal" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel request-access-panel" role="dialog" aria-modal="true">
@@ -112,10 +107,13 @@
     </form>
   </div>
 </div>
+{% endif %}
 <script>
 // Arriving from the public site's Request access link without its popup
 // (sign-in page #request-access): open the form straight away.
 if (location.hash === '#request-access') {
+  // Left there, signing in below would take a wrong password for a right one.
+  history.replaceState(null, '', location.pathname + location.search);
   window.addEventListener('load', function () {
     var b = document.querySelector('.login-request-btn');
     if (b) b.click();
@@ -140,169 +138,6 @@ if (location.hash === '#request-access') {
   });
 })();
 </script>
-<script>
-(function surfaceStashedFlash(){
-  // Pick up a flash stashed by a previous failed login so the user sees
-  // the error even though we did a full reload to refresh Turnstile/CSRF.
-  let msg = null;
-  try { msg = sessionStorage.getItem('tsp-login-flash'); } catch (_) {}
-  if (!msg) return;
-  try { sessionStorage.removeItem('tsp-login-flash'); } catch (_) {}
-  const flashes = document.querySelector('.login-form .flashes');
-  if (!flashes) return;
-  // Only add our own if the server hasn't already rendered a matching flash.
-  const existing = flashes.querySelector('.flash-danger, .flash-warning');
-  if (existing && existing.textContent.trim() === msg) return;
-  const el = document.createElement('div');
-  el.className = 'flash flash-danger';
-  el.textContent = msg;
-  flashes.appendChild(el);
-})();
-
-(function(){
-  const form = document.getElementById('login-form');
-  const split = document.querySelector('.login-split');
-  if (!form || !split) return;
-  const submitBtn = form.querySelector('.login-submit');
-
-  function animateSineWarp(canvas, durationMs){
-    const ctx = canvas.getContext('2d');
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const W = Math.max(1, Math.round(rect.width * 0.5));
-    const H = Math.max(1, Math.round(rect.height * 0.5));
-    canvas.width = W; canvas.height = H;
-    canvas.style.width = rect.width + 'px';
-    canvas.style.height = rect.height + 'px';
-    // Full-saturation rainbow palette, skewed away from red endpoints
-    const hues = [45, 60, 90, 130, 175, 210, 250, 290, 325];
-    const hslToRgb = (h, s, l) => {
-      h /= 360;
-      const a = s * Math.min(l, 1 - l);
-      const f = n => {
-        const k = (n + h * 12) % 12;
-        const v = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
-        return Math.round(v * 255);
-      };
-      return [f(0), f(8), f(4)];
-    };
-    const rgb = hues.map(h => hslToRgb(h, 1, 0.5));
-    const n = rgb.length;
-    const rotRad = Math.random() * Math.PI * 2;
-    const cosR = Math.cos(rotRad), sinR = Math.sin(rotRad);
-    const img = ctx.createImageData(W, H);
-    const d = img.data;
-    const freq1 = (Math.random() * 6 + 3) / 2;
-    const freq2 = (Math.random() * 10 + 5) / 2;
-    const amp1 = 0.25 + Math.random() * 0.15;
-    const amp2 = 0.10 + Math.random() * 0.10;
-    const phaseSpeed1 = (0.8 + Math.random() * 0.8) / 2;
-    const phaseSpeed2 = -(1.2 + Math.random() * 0.7) / 2;
-    const start = performance.now();
-    let running = true;
-    function frame(now){
-      if (!running) return;
-      const t = (now - start) / 1000;
-      const p1 = t * phaseSpeed1;
-      const p2 = t * phaseSpeed2;
-      for (let y = 0; y < H; y++){
-        for (let x = 0; x < W; x++){
-          // Rotate coordinates around center for random gradient orientation
-          const cx = x - W/2, cy = y - H/2;
-          const rx = cx * cosR - cy * sinR;
-          const ry = cx * sinR + cy * cosR;
-          const maxDim = Math.max(W, H);
-          const nx = (rx + maxDim/2) / maxDim;
-          // 2x zoom: only render the central half of the gradient band
-          const ny = (ry + maxDim/2) / maxDim * 0.5 + 0.25;
-          const wave = Math.sin(nx * freq1 + p1) * amp1
-                     + Math.sin(nx * freq2 + p2 + 1.3) * amp2;
-          let tt = ny + wave;
-          if (tt < 0) tt = 0; else if (tt > 1) tt = 1;
-          const p = tt * (n - 1);
-          const i = Math.floor(p);
-          const f = p - i;
-          const uu = f * f * (3 - 2 * f);
-          const a = rgb[i], b = rgb[Math.min(n - 1, i + 1)];
-          const idx = (y * W + x) * 4;
-          d[idx]   = a[0] + (b[0] - a[0]) * uu;
-          d[idx+1] = a[1] + (b[1] - a[1]) * uu;
-          d[idx+2] = a[2] + (b[2] - a[2]) * uu;
-          d[idx+3] = 255;
-        }
-      }
-      ctx.putImageData(img, 0, 0);
-      if ((now - start) < durationMs) requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-    return { stop(){ running = false; } };
-  }
-
-  function playWarpAndNavigate(thenFn){
-    document.body.classList.add('logging-in');
-    split.classList.add('logging-in');
-    const canvas = split.querySelector('.login-warp-canvas');
-    const anim = animateSineWarp(canvas, 2000);
-    setTimeout(() => split.classList.add('fading-white'), 1500);
-    setTimeout(() => {
-      anim.stop();
-      try { sessionStorage.setItem('tsp-login-fade', '1'); } catch(e){}
-      thenFn();
-    }, 1950);
-  }
-
-  form.addEventListener('submit', e => {
-    if (submitBtn) submitBtn.classList.add('is-loading');
-    if (split.dataset.transition !== '1') return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    e.preventDefault();
-
-    // Pre-flight via fetch: the fetch IS the real login, so credentials — and
-    // the Turnstile token, when present — are only sent once. Animate only on
-    // confirmed success (Flask redirecting away from the login URL). On
-    // failure, render the server's response in place so the user sees the
-    // flash error and (with Turnstile) a fresh single-use challenge token.
-    const formData = new FormData(form);
-    const loginUrl = new URL(form.action || window.location.href, window.location.origin).href;
-    fetch(loginUrl, {
-      method: 'POST',
-      body: formData,
-      credentials: 'same-origin',
-      redirect: 'follow',
-    }).then(resp => {
-      const finalUrl = new URL(resp.url, window.location.origin).href;
-      const succeeded = resp.ok && finalUrl !== loginUrl;
-      if (succeeded) {
-        setTimeout(() => playWarpAndNavigate(() => window.location.assign(finalUrl)), 500);
-      } else {
-        // Stash the server's flash message so a full reload can surface it
-        // on the next page load, where Turnstile and the CSRF form render
-        // fresh. Trying to re-use the in-place DOM via document.write left
-        // the old single-use Turnstile token visible and the widget stuck.
-        return resp.text().then(html => {
-          let msg = 'Sign in failed';
-          try {
-            const parser = new DOMParser();
-            const doc = parser.parseFromString(html, 'text/html');
-            const flash = doc.querySelector('.flash-danger, .flash-warning');
-            if (flash && flash.textContent.trim()) msg = flash.textContent.trim();
-          } catch (_) {}
-          try {
-            sessionStorage.setItem('tsp-login-flash', msg);
-            // Reuse the successful-login fade so the reloaded page fades in
-            // instead of painting unstyled for a frame while CSS is still
-            // applying.
-            sessionStorage.setItem('tsp-login-fade', '1');
-          } catch (_) {}
-          // Hide the current document body immediately so the outgoing page
-          // doesn't briefly flash while navigating.
-          document.body.style.opacity = '0';
-          document.body.style.transition = 'opacity 120ms ease-out';
-          setTimeout(() => window.location.assign(loginUrl), 80);
-        });
-      }
-    }).catch(() => { form.submit(); });
-  });
-})();
-</script>
+{{ transition_scripts([transition]) }}
+<script type="module" src="{{ url_for('static', filename='js/login_transitions/sign_in.js', v=app_build_id) }}"></script>
 {% endblock %}

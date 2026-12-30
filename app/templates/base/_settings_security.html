@@ -3,7 +3,7 @@
       <div class="settings-pane" data-pane="security">
 
         {# ── Zoom One-Time-Passcodes (OTP) ───────────────────────── #}
-        <section class="card data-card">
+        <section class="card data-card" data-find="zoom code, zoom login, verification code, shared inbox, imap, mailbox, zoom password">
           <div class="data-card-head">
             {{ icon('key') }}
             <span>Zoom One-Time-Passcodes (OTP) {% call chip('Zoom One-Time-Passcodes (OTP)') %}Shared inbox where Zoom sends one-time-password codes. These credentials are shown to users on Online/Hybrid meeting pages so they can retrieve OTP codes when logging into Zoom.{% endcall %}</span>
@@ -49,12 +49,12 @@
         </section>
 
         {# ── Login Bot Protection (Cloudflare Turnstile) ─────────── #}
-        <section class="card data-card">
+        <section class="card data-card" data-find="captcha, recaptcha, turnstile, cloudflare, spam, robots, hackers, brute force">
           <div class="data-card-head">
             {{ icon('shield') }}
             <span>Login Bot Protection {% call chip('Login Bot Protection') %}Require a Cloudflare Turnstile challenge on the login screen.
             Create a site at <a href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener">Cloudflare → Turnstile</a>
-            (widget mode: Managed), add your TS Pro hostname to its domain list, then paste the keys below.{% endcall %}</span>
+            (widget mode: Managed), add your TS Pro hostname to its domain list, then paste the keys below. The website's forms use the same keys{% for w in websites() if w.turnstile_note %}; {{ w.turnstile_note }}{% endfor %}.{% endcall %}</span>
           </div>
           <form class="form turnstile-form" method="post" action="{{ url_for('main.turnstile_save') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

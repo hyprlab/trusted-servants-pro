@@ -2,11 +2,15 @@
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_live_preview.html" import live_preview, LP_HEADER, LP_FOOTER, LP_MAIN, LP_FORM %}
 {% from "_site_part_builder.html" import open_button, launch, forms with context %}
-{% set _f = footer_content(site) %}
+{# The website of a module has this screen too, with some parts of its own
+   (Website.footer_parts). #}
+{% set _f = footer %}{% set _own = website.footer_parts %}
+{% set _look = url_for(website.branding[0]) if _own else url_for('main.frontend_design') ~ '#footer' %}
+{% set _look_name = website.branding[1] if _own else 'Design → Footer' %}
 {% block heading %}Footer{% endblock %}
-{% block heading_help %}What the public site's footer holds and how it is laid out. How it looks (background, color scheme, width, text size) is on Design → Footer.{% endblock %}
+{% block heading_help %}What the public site's footer holds and how it is laid out. {% if _own %}{{ website.words.footer_look }}{% else %}How it looks (background, color scheme, width, text size) is on Design → Footer.{% endif %}{% endblock %}
 {% block top_actions %}
-<a class="btn" href="{{ url_for('main.frontend_design') }}#footer">{{ icon('sliders') }} Footer design</a>
+{% if not _own %}<a class="btn" href="{{ _look }}">{{ icon('sliders') }} Footer design</a>{% endif %}
 {{ open_button('footer') }}
 {% endblock %}
 {% block content %}
@@ -25,28 +29,31 @@
   <div class="card-head">
     <h2>Footer {% call chip('Footer') %}Edits show in the preview straight away and are saved with the yellow Save button. A part marked Not shown isn't in the current layout; what you enter in it is kept.{% endcall %}</h2>
   </div>
-  {% set _fs_sections = [
-    ('brand', 'Brand', 'star', 'Logo and tagline'),
-    ('link_columns', 'Link columns', 'columns', (_f.columns|length) ~ ' column' ~ ('' if _f.columns|length == 1 else 's') ~ ' of links'),
+  {% macro count(n, name) -%}{{ n }} {{ name }}{{ '' if n == 1 else 's' }}{%- endmacro %}
+  {% set _links = [
+    ('link_columns', 'Link columns', 'columns', count(_f.columns|length, 'column') ~ ' of links'),
     ('secondary_nav', 'Secondary links', 'list', 'Small links such as privacy and terms'),
-    ('social_row', 'Social icons', 'share', (_f.social|length ~ ' icon' ~ ('' if _f.social|length == 1 else 's')) if _f.social else 'Round icon links'),
-    ('meeting_locations', 'Meeting locations', 'map-pin', 'Addresses of in-person meetings'),
+    ('social_row', 'Social icons', 'share', count(_f.social|length, 'icon') if _f.social else 'Round icon links'),
     ('contact_section', 'Contact', 'mail', 'Panes of contact details'),
     ('copyright', 'Copyright', 'type', 'The copyright line'),
   ] %}
+  {% set _fs_sections = _links + (website.footer_sections or [
+    ('brand', 'Brand', 'star', 'Logo and tagline'),
+    ('meeting_locations', 'Meeting locations', 'map-pin', 'Addresses of in-person meetings'),
+  ]) %}
   {% set _fs_names = {} %}{% for k, n, i2, d in _fs_sections %}{% set _ = _fs_names.update({k: n}) %}{% endfor %}
   {% set _fs_meta = {} %}{% for k, n, i2, d in _fs_sections %}{% set _ = _fs_meta.update({k: (n, i2, d)}) %}{% endfor %}
   {# One part of the footer: a row that opens in place to its editor
      (static/js/fe_rows.js), like the Header page's rows. #}
   {% macro fs_part(key) -%}
     {% set _m = _fs_meta[key] %}
-    {% set _shown = key in used_types %}
+    {% set _off = key in off_types %}{% set _shown = key in used_types and not _off %}
     <div class="ol-row fs-part" data-ol-row data-ol-key="ft-{{ key }}" id="ft-part-{{ key }}">
       <div class="ol-head">
         <button type="button" class="ol-toggle" data-ol-toggle aria-expanded="false">
           <span class="ol-glyph">{{ icon(_m[1]) }}</span>
           <span class="ol-text"><b>{{ _m[0] }}</b><small>{{ _m[2] }}</small></span>
-          <span class="fs-state{% if _shown %} is-on{% endif %}" data-fs-status="{{ key }}">{{ 'Shown' if _shown else 'Not shown' }}</span>
+          <span class="fs-state{% if _shown %} is-on{% endif %}" data-fs-status="{{ key }}">{{ 'Shown' if _shown else ('Off' if _off else 'Not shown') }}</span>
           <span class="ol-chev">{{ icon('chevron-down') }}</span>
         </button>
       </div>
@@ -60,15 +67,15 @@
   {% macro fs_missing(key) -%}
     {% if key not in used_types %}
     <div class="st-na fs-missing" data-fs-missing="{{ key }}">
-      {{ icon('alert-triangle') }}<span>{{ ('The footer made in the builder' if site and site.frontend_footer_builder else 'The layout “' ~ active_name ~ '”') }} doesn't show {{ _fs_names[key]|lower }} yet. What you enter here is kept.</span>
-      <button type="button" class="btn btn-sm" data-pb-open>{{ icon('mouse-pointer-click') }} Add it in the builder</button>
+      {{ icon('alert-triangle') }}<span>{{ ('The footer made in the ' ~ builder_name if site and site.frontend_footer_builder else 'The layout “' ~ active_name ~ '”') }} doesn't show {{ _fs_names[key]|lower }} yet. What you enter here is kept.</span>
+      <button type="button" class="btn btn-sm" data-pb-open>{{ icon('mouse-pointer-click') }} Add it in the {{ builder_name }}</button>
     </div>
     {% endif %}
   {%- endmacro %}
   <div class="st-body st-body--split">
     <div class="st-preview">
-      {{ live_preview(url_for('frontend.index'), '#footer-form', height=320, title='Footer preview', only=LP_FOOTER, fit=True) }}
-      {{ launch('footer', active_name) }}
+      {{ live_preview(url_for('frontend.index'), '#footer-form', height=320, title='Footer preview', only=(website.footer_selector or LP_FOOTER), fit=True) }}
+      {{ launch('footer') }}
     </div>
     <div class="st-controls">
       <div class="st-seg-scroll" data-seg-scroll>
@@ -94,7 +101,7 @@
           </div>
           <p class="muted smaller fe-flayout-note" data-flayout-note hidden>Save to switch layouts; the preview already shows the new one.</p>
           {% if site and site.frontend_footer_builder %}
-          <p class="muted smaller">The public site shows the footer made in the builder. The layout chosen here shows instead when you use a layout again.</p>
+          <p class="muted smaller">The public site shows the footer made in the {{ builder_name }}. The layout chosen here shows instead when you use a layout again.</p>
           {% endif %}
         </div>
 
@@ -102,66 +109,18 @@
 
       {# ── Options: each part of the footer's content. ── #}
       <div class="st-panel" data-studio-panel="options" hidden>
-      <p class="st-panel-intro">Pick a part of the footer to edit its content. How it looks is on <a href="{{ url_for('main.frontend_design') }}#footer">Design → Footer</a>.</p>
+      <p class="st-panel-intro">Pick a part of the footer to edit its content. How it looks is on <a href="{{ _look }}">{{ _look_name }}</a>.</p>
       <div class="ol-list fs-list">
+
+  {% include website.footer_parts or "frontend_footer/_brand_part.html" %}
 
   {% include "frontend_footer/_link_parts.html" %}
 
-  {% include "frontend_footer/_block_parts.html" %}
+  {% if not _own %}{% include "frontend_footer/_location_part.html" %}{% endif %}
 
-  {# ── Copyright ── #}
-  {% call fs_part('copyright') %}
-    {{ fs_missing('copyright') }}
-    {% set _site_name = (site.frontend_title if site else '') or 'Trusted Servants' %}
-    <div class="ds-group st-group-body fe-footer-editor cr-builder" data-cr-builder
-         data-site-name="{{ _site_name }}" data-year="{{ now_year() if now_year is defined else 2026 }}">
-      <input type="hidden" name="footer_copyright_present" value="1">
-      <div class="cr-preview" aria-live="polite"><span class="muted smaller">Shows as</span><p data-cr-preview></p></div>
+  {% include "frontend_footer/_contact_part.html" %}
 
-      <div class="cr-parts" data-cr-parts>
-        <label class="mode-toggle pop-switch"><input type="checkbox" data-cr-symbol checked><span class="mode-track"><span class="mode-thumb"></span></span><span>Start with the © sign</span></label>
-
-        <div class="st-field"><span>Year</span>
-          <div class="ds-seg-btns cr-seg" role="radiogroup" aria-label="Year">
-            <label><input type="radio" name="_cr_year" value="now" data-cr-year checked><span>This year</span></label>
-            <label><input type="radio" name="_cr_year" value="range" data-cr-year><span>From a year to now</span></label>
-            <label><input type="radio" name="_cr_year" value="none" data-cr-year><span>No year</span></label>
-          </div>
-          <label class="cr-inline" data-cr-range hidden>Starting in
-            <input type="number" min="1900" max="2100" step="1" data-cr-start placeholder="2019">
-          </label>
-          <small class="muted">This year updates by itself every January.</small>
-        </div>
-
-        <div class="st-field"><span>Name</span>
-          <div class="ds-seg-btns cr-seg" role="radiogroup" aria-label="Name">
-            <label><input type="radio" name="_cr_name" value="site" data-cr-namemode checked><span>The site name</span></label>
-            <label><input type="radio" name="_cr_name" value="custom" data-cr-namemode><span>Another name</span></label>
-          </div>
-          <small class="muted" data-cr-sitename-note>{{ _site_name }}, from <a href="{{ url_for('main.frontend_branding') }}">Branding</a>.</small>
-          <input type="text" data-cr-name placeholder="Our intergroup's full name" hidden>
-        </div>
-
-        <label class="st-field"><span>After the name</span>
-          <input type="text" data-cr-ending list="cr-endings" placeholder="All rights reserved.">
-          <datalist id="cr-endings">
-            <option value="All rights reserved."></option>
-            <option value="Some rights reserved."></option>
-          </datalist>
-          <small class="muted">Optional. Leave it empty to end with the name.</small>
-        </label>
-      </div>
-
-      <details class="cr-own" data-cr-own>
-        <summary>Write the whole line myself</summary>
-        <label class="st-field"><span>Copyright line</span>
-          <input type="text" name="footer_copyright" value="{{ _f.copyright or '' }}" data-cr-raw
-                 placeholder="© {year} {site_name}. All rights reserved.">
-          <small class="muted"><code>{year}</code> becomes this year and <code>{site_name}</code> the site name. Left empty, the footer uses © {year} {site_name}. All rights reserved. Bold, italic and links are allowed as HTML.</small>
-        </label>
-      </details>
-    </div>
-  {% endcall %}{# /fs_part #}
+  {% include website.footer_copyright or "frontend_footer/_copyright_part.html" %}
       </div>
       </div>
 

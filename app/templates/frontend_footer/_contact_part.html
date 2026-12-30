@@ -1,0 +1,37 @@
+{#- Footer screen: the contact panes. -#}
+  {# ── Contact section panes (Recovery Blue block content) ── #}
+  {% set _cs = _f.contact_section %}
+  {% call fs_part('contact_section') %}
+    {{ fs_missing('contact_section') }}
+    <div class="ds-group st-group-body fe-footer-editor fe-footer-contact-editor"
+         data-footer-contact-editor data-contact-max="4">
+      <input type="hidden" name="footer_contact_section_present" value="1">
+      <div class="fe-footer-editor-body">
+        <p class="muted smaller">One to four panes side by side. The body accepts Markdown: **bold**, *italic*, [links](https://example.org) and lists.</p>
+        <div class="fe-footer-contact-list" data-footer-contact-list>
+      {% for p in _cs.panes %}
+      {% set _ci = loop.index0 %}
+      <div class="fe-footer-contact-row" data-footer-contact-row data-contact-index="{{ _ci }}">
+        <input type="hidden" name="footer_contact_present" value="{{ _ci }}">
+        <input type="text" name="footer_contact_{{ _ci }}_heading" value="{{ p.heading or '' }}" placeholder="Heading (e.g. Contact Us)">
+        <textarea rows="3" name="footer_contact_{{ _ci }}_body" placeholder="Markdown supported.">{{ p.body or '' }}</textarea>
+        <button type="button" class="fe-footer-contact-remove" data-footer-contact-remove
+                title="Remove" aria-label="Remove pane">{{ icon('x') }}</button>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn btn-sm" data-footer-contact-add>
+      {{ icon('plus') }} <span>Add pane</span>
+    </button>
+    <template data-footer-contact-template>
+      <div class="fe-footer-contact-row" data-footer-contact-row data-contact-index="__CTIDX__">
+        <input type="hidden" name="footer_contact_present" value="__CTIDX__">
+        <input type="text" name="footer_contact___CTIDX___heading" value="" placeholder="Heading">
+        <textarea rows="3" name="footer_contact___CTIDX___body" placeholder="Markdown supported."></textarea>
+        <button type="button" class="fe-footer-contact-remove" data-footer-contact-remove
+                title="Remove" aria-label="Remove pane">{{ icon('x') }}</button>
+      </div>
+    </template>
+      </div>
+    </div>
+  {% endcall %}{# /fs_part #}

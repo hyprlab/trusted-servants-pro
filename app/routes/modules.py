@@ -6,9 +6,9 @@ contacts and the blog."""
 from flask import flash, jsonify, redirect, render_template, request, url_for
 from flask_login import login_required
 
+from .. import attention
 from ..models import AccessRequest, NavLink, db
 from .core import _get_site_setting, _safe_referrer, admin_required, bp
-from .hooks import _attention_counts
 
 
 @bp.route("/settings/sidebar-save", methods=["POST"])
@@ -74,7 +74,7 @@ def live_counts():
     poller sets it only while the dashboard grid is on screen so other
     pages don't pay for those extra queries."""
     include_dash = request.args.get("dash") == "1"
-    return jsonify(_attention_counts(include_dashboard=include_dash))
+    return jsonify(attention.counts(include_dashboard=include_dash))
 
 
 @bp.route("/_sidebar/nav")
@@ -178,6 +178,16 @@ def recovery_contacts_toggle():
     s.recovery_contacts_enabled = request.form.get("recovery_contacts_enabled") == "1"
     db.session.commit()
     flash("Recovery Contacts " + ("enabled" if s.recovery_contacts_enabled else "disabled"), "success")
+    return redirect(_safe_referrer() or url_for("main.index"))
+
+
+@bp.route("/settings/runbook-toggle", methods=["POST"])
+@admin_required
+def runbook_toggle():
+    s = _get_site_setting()
+    s.runbook_enabled = request.form.get("runbook_enabled") == "1"
+    db.session.commit()
+    flash("Run Book " + ("enabled" if s.runbook_enabled else "disabled"), "success")
     return redirect(_safe_referrer() or url_for("main.index"))
 
 

@@ -16,6 +16,7 @@ does not go out while it fails (docs/RELEASING.md).
      as you read down. Headings before 2.19.10 are older than these rules
      (ranges, "1.2", one repeat) and are only checked for order.
   7. The newest version in both files equals __version__ in app/version.py.
+  8. On an edition's branch, 5 to 7 hold for the files in app/edition/ too.
 
 Markdown that git ignores or excludes (CLAUDE.md is local only) is skipped.
 """
@@ -40,6 +41,7 @@ FENCE = re.compile(r"^```.*?^```", re.M | re.S)
 INLINE_CODE = re.compile(r"(`+)[^`\n].*?\1")
 SKIP_DIRS = {".git", ".venv", "venv", "node_modules", ".claude", ".pytest_cache", "data", "temp"}
 VERSION_FILE = ROOT / "app" / "version.py"
+EDITION = ROOT / "app" / "edition"  # only on an edition's branch
 
 problems: list[str] = []
 
@@ -145,26 +147,27 @@ def sort_key(version: str):
     return core + (0,) + ids
 
 
-def check_changelog() -> str | None:
-    path = ROOT / "CHANGELOG.md"
+def check_changelog(folder: Path = ROOT) -> str | None:
+    path = folder / "CHANGELOG.md"
+    name = path.relative_to(ROOT)
     if not path.exists():
-        fail("CHANGELOG.md is missing")
+        fail(f"{name} is missing")
         return None
     text = path.read_text(encoding="utf-8")
     if not re.search(r"^## \[Unreleased\]\s*$", text, re.M):
-        fail("CHANGELOG.md has no '## [Unreleased]' section")
+        fail(f"{name} has no '## [Unreleased]' section")
     versions = []
     for heading in re.findall(r"^##\s+\[?([^\]\s]+)\]?", text, re.M):
         if heading == "Unreleased":
             continue
         if not SEMVER.match(heading):
-            fail(f"CHANGELOG.md: '{heading}' is not a SemVer version")
+            fail(f"{name}: '{heading}' is not a SemVer version")
         else:
             versions.append(heading)
     if len(set(versions)) != len(versions):
-        fail("CHANGELOG.md has a version heading more than once")
+        fail(f"{name} has a version heading more than once")
     if versions != sorted(versions, key=sort_key, reverse=True):
-        fail("CHANGELOG.md versions are not newest first")
+        fail(f"{name} versions are not newest first")
     return versions[0] if versions else None
 
 
@@ -172,21 +175,22 @@ RN_HEADING = re.compile(r"^##\s+(\S+)(.*)$", re.M)
 STRICT_FROM = (2, 19, 10)
 
 
-def check_release_notes() -> str | None:
-    path = ROOT / "RELEASE_NOTES.md"
+def check_release_notes(folder: Path = ROOT) -> str | None:
+    path = folder / "RELEASE_NOTES.md"
+    name = path.relative_to(ROOT)
     if not path.exists():
-        fail("RELEASE_NOTES.md is missing")
+        fail(f"{name} is missing")
         return None
     text = path.read_text(encoding="utf-8")
     if not re.search(r"^## Unreleased\s*$", text, re.M):
-        fail("RELEASE_NOTES.md has no '## Unreleased' section")
+        fail(f"{name} has no '## Unreleased' section")
     headings = [(v, rest) for v, rest in RN_HEADING.findall(text) if v != "Unreleased"]
     if not headings:
         return None
     latest = [v for v, rest in headings if "(latest)" in rest]
     if latest != [headings[0][0]]:
         fail(
-            f"RELEASE_NOTES.md: only the newest heading ({headings[0][0]}) may say (latest); found it on {latest or 'none'}"
+            f"{name}: only the newest heading ({headings[0][0]}) may say (latest); found it on {latest or 'none'}"
         )
     loose = lambda v: tuple(int(x) for x in re.findall(r"\d+", v)[:3])
     strict = []
@@ -194,12 +198,12 @@ def check_release_notes() -> str | None:
         if SEMVER.match(v) and sort_key(v)[:3] >= STRICT_FROM:
             strict.append(v)
         elif SEMVER.match(v) is None and loose(v) >= STRICT_FROM:
-            fail(f"RELEASE_NOTES.md: '{v}' is not a SemVer version")
+            fail(f"{name}: '{v}' is not a SemVer version")
     if len(set(strict)) != len(strict):
-        fail("RELEASE_NOTES.md has a version heading more than once")
+        fail(f"{name} has a version heading more than once")
     order = [loose(v) for v, _ in headings]
     if order != sorted(order, reverse=True):
-        fail("RELEASE_NOTES.md versions are not newest first")
+        fail(f"{name} versions are not newest first")
     return headings[0][0]
 
 
@@ -213,12 +217,27 @@ def check_version(newest_changelog: str | None, newest_notes: str | None) -> Non
             fail(f"__version__ is {m.group(1)} but {name}'s newest section is {newest}")
 
 
+def check_edition() -> None:
+    if not EDITION.is_dir():
+        return
+    version = (EDITION / "VERSION").read_text(encoding="utf-8").strip()
+    if not re.fullmatch(r"\d+\.\d+\.\d+-[a-z]+\.\d+", version):
+        fail(f"app/edition/VERSION is '{version}', not X.Y.Z-name.N")
+    for name, newest in (
+        ("CHANGELOG.md", check_changelog(EDITION)),
+        ("RELEASE_NOTES.md", check_release_notes(EDITION)),
+    ):
+        if newest and newest != version:
+            fail(f"app/edition/VERSION is {version} but {name}'s newest section there is {newest}")
+
+
 def main() -> int:
     files = markdown_files()
     check_links(files)
     check_docs_dir(files)
     check_readme()
     check_version(check_changelog(), check_release_notes())
+    check_edition()
     if problems:
         for problem in problems:
             print(f"check-docs: {problem}", file=sys.stderr)

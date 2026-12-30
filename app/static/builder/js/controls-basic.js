@@ -1,10 +1,10 @@
-/* The plain inputs: text, textarea, code and rich text; number, unit
+/* The plain inputs: text, textarea and code; number, unit
    and slider; select, checklist, buttonbar and toggle; date, time, URL and
    secret. */
 import { boot } from "./store.js";
 import { HbIcon, emit, unitParts } from "./controls-base.js";
 
-const { defineComponent, computed, ref, watch, onMounted } = window.Vue;
+const { defineComponent, computed, ref, watch } = window.Vue;
 
 const KEYWORDS = ["auto", "none", "inherit", "initial", "fit-content", "max-content", "min-content"];
 
@@ -254,45 +254,6 @@ export const ToggleInput = defineComponent({
 export const DateInput = defineComponent({
   props: ["ctl", "modelValue"], emits: ["update:modelValue"],
   template: `<input class="hb-input" type="datetime-local" :value="modelValue ?? ''" @input="$emit('update:modelValue', $event.target.value)">`,
-});
-
-/* ———— Rich text ———— */
-export const RichInput = defineComponent({
-  props: ["ctl", "modelValue"], emits: ["update:modelValue"],
-  setup(props, ctx) {
-    const el = ref(null);
-    const source = ref(false);
-    const sync = () => { if (el.value && el.value.innerHTML !== (props.modelValue || "")) el.value.innerHTML = props.modelValue || ""; };
-    onMounted(sync);
-    watch(() => props.modelValue, () => { if (document.activeElement !== el.value) sync(); });
-    const input = () => emit(ctx, el.value.innerHTML);
-    const cmd = (c, v) => {
-      el.value.focus();
-      if (c === "createLink") {
-        v = prompt("Link address", "https://");
-        if (!v) return;
-      }
-      document.execCommand(c, false, v || null);
-      input();
-    };
-    return { el, source, input, cmd, sync };
-  },
-  template: `<div class="hb-rich">
-    <div class="hb-rich__bar">
-      <select class="hb-rich__block" @change="cmd('formatBlock', $event.target.value); $event.target.value = ''">
-        <option value="">Style</option><option value="p">Paragraph</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="h4">Heading 4</option><option value="blockquote">Quote</option><option value="pre">Code</option></select>
-      <button type="button" @mousedown.prevent="cmd('bold')" title="Bold"><b>B</b></button>
-      <button type="button" @mousedown.prevent="cmd('italic')" title="Italic"><i>I</i></button>
-      <button type="button" @mousedown.prevent="cmd('underline')" title="Underline"><u>U</u></button>
-      <button type="button" @mousedown.prevent="cmd('createLink')" title="Link">🔗</button>
-      <button type="button" @mousedown.prevent="cmd('insertUnorderedList')" title="Bulleted list">•</button>
-      <button type="button" @mousedown.prevent="cmd('insertOrderedList')" title="Numbered list">1.</button>
-      <button type="button" @mousedown.prevent="cmd('removeFormat')" title="Clear formatting">⌫</button>
-      <button type="button" :class="{ 'is-on': source }" @click="source = !source; $nextTick(sync)" title="HTML">&lt;/&gt;</button>
-    </div>
-    <textarea v-if="source" class="hb-input hb-code" rows="8" :value="modelValue || ''" @input="$emit('update:modelValue', $event.target.value)"></textarea>
-    <div v-else ref="el" class="hb-rich__area" contenteditable="true" @input="input"></div>
-  </div>`,
 });
 
 export const SliderInput = defineComponent({

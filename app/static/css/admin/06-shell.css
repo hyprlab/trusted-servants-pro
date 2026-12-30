@@ -1,4 +1,4 @@
-/* ===== Web Frontend admin area — secondary sidebar layout ===== */
+/* ===== Website admin area — secondary sidebar layout ===== */
 .fe-admin-layout { display: grid;
   grid-template-columns: var(--fe-subnav-w, 198px) minmax(0, 1fr);
   gap: var(--gap-5xl); align-items: start; }
@@ -47,7 +47,7 @@
   box-shadow: 0 8px 22px rgba(202, 138, 4, 0.28);
   animation: fe-save-appear 220ms ease-out both;
 }
-/* The Web Frontend admin's own bars (#fe-save-bar from the subnav
+/* The website admin's own bars (#fe-save-bar from the subnav
    partial, #footer-save-bar on the Footer page) sit in the frontend
    subnav column, which is only --fe-subnav-w wide — the generic 248px
    above is the *main* sidebar's width and spills 50px into the content.
@@ -81,12 +81,21 @@ body.fe-admin-autohide #footer-save-bar { left: var(--content-px, 20px); }
   /* Sized to its message and button, so "Unsaved changes" isn't cut off. */
   width: auto;
 }
+/* In the sidebar, just above the account card and as wide as it is, so it
+   covers nothing on the page. The message goes over the button. */
+.fe-save-bar-side {
+  left: 14px; bottom: 84px; width: calc(var(--sidebar-w, 248px) - 28px);
+  flex-wrap: wrap; gap: var(--gap-sm); padding: 10px 12px;
+}
+.fe-save-bar-side .fe-save-bar-msg { flex: 1 1 100%; text-align: center; }
+.fe-save-bar-side .fe-save-bar-btn.btn { flex: 1 1 0; }
 @media (max-width: 900px) {
   /* On mobile the .fe-admin-layout collapses to one column and the main
      sidebar usually doesn't reserve a column either; show the bar full-
      width at the screen bottom — applies to both variants. */
   .fe-save-bar,
   .fe-save-bar-content,
+  .fe-save-bar-side,
   #fe-save-bar, #footer-save-bar,
   body.fe-admin-autohide #fe-save-bar, body.fe-admin-autohide #footer-save-bar {
     left: 12px; right: 12px; bottom: 12px; width: auto;
@@ -168,6 +177,7 @@ body.has-fe-save-bar .fe-admin-main .form-actions { display: none; }
 .fe-subnav-status { font-weight: 600; }
 .fe-subnav-status.on { color: #16a34a; }
 .fe-subnav-status.off { color: var(--muted); }
+.fe-subnav-status.warn, .fe-status-pill.warn { color: #d97706; }
 /* Hide main sidebar switch: hides the main app sidebar. Below 900px that
    sidebar is always folded away, so the switch has nothing to do. */
 .fe-subnav-wide { margin-top: var(--gap-md); font-size: var(--fs-xs); color: var(--muted); }
@@ -198,7 +208,7 @@ body.has-fe-save-bar .fe-admin-main .form-actions { display: none; }
 .fe-subnav-link.active:hover { background: var(--brand-soft, color-mix(in srgb, var(--brand) 18%, transparent)); }
 .fe-subnav-link.active > .icon { color: var(--access, var(--brand)); }
 .fe-subnav-ext { margin-left: auto; display: inline-flex; color: var(--muted); }
-.fe-subnav-link > .fe-subnav-ext > .icon { width: 12px; height: 12px; }
+:is(.fe-subnav-link, .fb-side-link) > .fe-subnav-ext > .icon { width: 14px; height: 14px; }
 
 /* Mobile section picker. The full link list still renders into the DOM
    (so the desktop nav recipe stays untouched) — at ≤900px we swap it
@@ -206,12 +216,12 @@ body.has-fe-save-bar .fe-admin-main .form-actions { display: none; }
    tap on a phone vs. scanning a wrap-flex of 14 pills, and the group
    labels stay meaningful (Setup / Structure / Content). */
 .fe-subnav-select-wrap { display: none; }
-/* Web Frontend admin shell. Collapses the --fe-subnav-w subnav column
+/* Website admin shell. Collapses the --fe-subnav-w subnav column
    (plus its 32px gap) into the stacked "Jump to:" select. Raised from 900px to
    1000px: between those two the sidebar was still claiming 280px of a
    viewport that didn't have it to spare, which squeezed the content
    column hard enough that the list tables spilled past their cards.
-   Every Web Frontend page gains that width in the band, not just Pages. */
+   Every website page gains that width in the band, not just Pages. */
 @media (max-width: 1000px) {
   .fe-admin-layout { grid-template-columns: 1fr; gap: var(--gap-2xl); }
   .fe-subnav { position: static; }
@@ -325,6 +335,20 @@ button.sidebar-section-toggle[aria-expanded="false"] .sidebar-section-chevron {
 .user-card-name, .user-card-email { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .user-card-name { font-size: var(--fs-sm); font-weight: 600; }
 .user-card-email { font-size: var(--fs-xs); color: var(--muted); }
+/* "Sign out of TS Pro?", above the account card and as wide as it is. */
+.signout-ask { position: fixed; inset: auto auto 84px 14px; width: calc(var(--sidebar-w, 248px) - 29px); box-sizing: border-box; margin: 0;
+  padding: 12px; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-xl); box-shadow: 0 8px 22px rgba(17, 24, 39, 0.16); }
+/* It comes and goes as the save bar does (fe-save-appear, fe-save-leave).
+   Closed, it is hidden with visibility: Firefox can't fade out what turns
+   to display: none. */
+.signout-ask { display: flex; flex-wrap: wrap; gap: var(--gap-sm); }
+.signout-ask:popover-open { animation: fe-save-appear 220ms ease-out backwards; }
+.signout-ask:not(:popover-open) { opacity: 0; visibility: hidden; transform: translateY(28px); pointer-events: none;
+  transition: opacity 280ms cubic-bezier(0.55, 0, 0.85, 0.4), transform 280ms cubic-bezier(0.55, 0, 0.85, 0.4), visibility 280ms; }
+@media (prefers-reduced-motion: reduce) { .signout-ask:is(:popover-open, :not(:popover-open)) { animation: none; transition: none; } }
+.signout-ask p { flex: 1 1 100%; margin: 0; font-size: var(--fs-sm); font-weight: 600; text-align: center; }
+.signout-ask .btn { flex: 1 1 0; justify-content: center; }
+@media (max-width: 900px) { .signout-ask { width: 231px; } } /* the sidebar is 260px wide here */
 .icon-btn.user-card-btn { flex: 0 0 auto; width: 28px; height: 30px; font-size: var(--fs-lg); }
 .icon-btn.user-card-btn, .icon-btn.side-dock-btn { border-color: transparent; background: transparent; box-shadow: none; color: var(--muted); }
 .icon-btn.user-card-btn:hover { background: var(--hover); color: var(--text); }
@@ -542,7 +566,7 @@ html.in-settings .flashes { top: 72px; }
 .card-head h2 { font-size: var(--fs-base); font-weight: 700; }
 .card-head-actions { display: flex; align-items: center; gap: var(--gap-sm); }
 
-/* Collapsible cards (Web Frontend admin only). The JS adds a chevron
+/* Collapsible cards (Website admin only). The JS adds a chevron
    button to each .card-head, makes the head clickable, and toggles
    .is-collapsed on the parent .card. CSS hides everything below the head
    and shrinks padding so the collapsed cards stack tightly. */
@@ -631,6 +655,6 @@ html.in-settings .flashes { top: 72px; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-xl); margin-bottom: 16px; }
 .stat { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--card-pad); box-shadow: var(--shadow); }
 
-/* Combined role + server-metrics widget layout */
+/* Dashboard Server widget */
 .server-metrics-column { min-width: 0; }
 

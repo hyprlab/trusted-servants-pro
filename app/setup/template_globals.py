@@ -50,6 +50,14 @@ def _admin_helpers(app):
     from ..fe_admin_nav import fe_subnav as _fe_subnav
 
     app.jinja_env.globals["fe_subnav"] = _fe_subnav
+    from .. import builder as _builder
+    from ..updates import SOURCE_URL as _SOURCE_URL
+
+    app.jinja_env.globals.update(
+        builder_name=_builder.NAME,
+        builder_title=_builder.TITLE,
+        builder_issues_url=f"{_SOURCE_URL}/issues",
+    )
 
 
 def _render_helpers(app):
@@ -63,6 +71,11 @@ def _render_helpers(app):
     from ..widths import width_px as _width_px
 
     app.jinja_env.globals["width_px"] = _width_px
+    from ..chance import seed as _page_seed
+    from ..utility_bar import live_turn as _live_turn
+
+    app.jinja_env.globals["live_turn"] = _live_turn
+    app.jinja_env.globals["page_seed"] = _page_seed
     from ..page_look import bg_image_url as _page_bg_url
     from ..page_look import particle_inks as _particle_inks
 
@@ -119,6 +132,8 @@ def _dynbg_catalog(app):
     from .. import login_bg as _login_bg
 
     app.jinja_env.globals["login_bg"] = _login_bg.resolve
+    app.jinja_env.globals["login_transition"] = _login_bg.transition
+    app.jinja_env.globals["LOGIN_FLIGHTS"] = _login_bg.FLIGHTS
 
 
 def _dynbg_options(app):
@@ -200,11 +215,23 @@ def _colors_and_version(app):
 def _content_helpers(app):
     app.jinja_env.globals["slug_history_rows"] = _slug_history_rows
     # Make THEMES available to every template so the global theme picker
-    # in the Web Frontend admin top bar always has its option list without
+    # in the website admin top bar always has its option list without
     # threading it through every render_template call.
     from ..frontend import THEMES as _THEMES
 
     app.jinja_env.globals["frontend_themes"] = _THEMES
+    from .. import site_kind, websites
+
+    app.jinja_env.globals["websites"] = websites.every
+    app.jinja_env.globals["website_screens"] = websites.screens
+    app.jinja_env.globals["website_spares"] = websites.spared
+    app.jinja_env.globals["website_label"] = site_kind.label
+    app.jinja_env.globals["website_face"] = site_kind.face
+    app.jinja_env.globals["website_live"] = site_kind.is_live
+    app.jinja_env.globals["website_overview"] = site_kind.overview_endpoint
+    from ..routes.search_website import website_find
+
+    app.jinja_env.globals["website_find"] = website_find
 
     # Canonical post URL — picks /archive/<slug> for archived posts and
     # the live /event/<slug> or /announcement/<slug> URL otherwise. Cards
@@ -225,9 +252,9 @@ def _content_helpers(app):
 
 
 def _site_parts(app):
-    from ..utility_bar import utility_bar_context as _utility_bar_context
+    from .. import websites
 
-    app.jinja_env.globals["utility_bar_admin"] = _utility_bar_context
+    app.jinja_env.globals["utility_bar_admin"] = lambda site: websites.of(site).utility_bar(site)
     app.jinja_env.globals["utility_bar_icon_choices"] = lambda: [
         ("", "No icon"),
         ("phone", "Phone"),

@@ -15,12 +15,15 @@
    On submit the password is reset and the welcome email goes
    out (primary submit) or is skipped ("Save without emailing").
 
+   `pwreset_action` points it at other accounts than TS Pro users: a
+   URL with 0 for the id, ending in /0/reset_password (the accounts
+   of a module's website).
    Caller can pass a `return_url` (must be same-host; validated
    server-side) so the post-submit redirect lands on the page
    that opened the modal — Users falls back to its own panel,
    Access Requests sends the admin back to the requests list.
    ============================================================ #}
-<div class="modal pwreset-modal" id="pwreset-modal" aria-hidden="true">
+<div class="modal modal--drawer pwreset-modal" id="pwreset-modal" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="pwreset-title">
     <div class="modal-head">
@@ -64,7 +67,7 @@
                 <button type="button" class="btn btn-sm" id="pwreset-copy" title="Copy to clipboard">Copy</button>
                 <button type="button" class="btn btn-sm" id="pwreset-reroll" title="Generate a new one">Re-roll</button>
               </div>
-              <p class="muted smaller pwreset-hint">20 random characters · uppercase, lowercase, digits, and symbols, without look-alikes such as 0 and O. The value shown here is what gets saved when you submit.</p>
+              <p class="muted smaller pwreset-hint">16 random characters: uppercase, lowercase, digits, and symbols, without look-alikes such as 0 and O. The value shown here is what gets saved when you submit.</p>
             </div>
 
             <div class="pwreset-pane" data-pwpane="custom" hidden>
@@ -140,7 +143,7 @@
   // modal opens, so a single dialog drives N table rows. Use a
   // placeholder UID and substitute at click time — letting Flask
   // build the URL keeps blueprint prefix + URL_PREFIX honored.
-  const ACTION_TEMPLATE = "{{ url_for('auth.users_reset_password', uid=0) }}";
+  const ACTION_TEMPLATE = "{{ pwreset_action or url_for('auth.users_reset_password', uid=0) }}";
   const csrf = "{{ csrf_token() }}";
   async function fetchGenerated(){
     try {
@@ -234,8 +237,10 @@
   }
   customIn.addEventListener('input', evaluateCustom);
 
-  document.querySelectorAll('.js-pwreset-open').forEach(btn => {
-    btn.addEventListener('click', () => {
+  // On the document, so that rows brought in by a list's search work too.
+  document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.js-pwreset-open');
+      if (!btn || !modal.isConnected) return;
       const uid = btn.dataset.uid;
       form.action = ACTION_TEMPLATE.replace(/\/0\/reset_password$/, '/' + uid + '/reset_password');
       usernameEl.textContent = btn.dataset.username || '';
@@ -250,7 +255,6 @@
       modal.classList.add('open');
       modal.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
-    });
   });
   modal.querySelectorAll('[data-close]').forEach(el =>
     el.addEventListener('click', () => {

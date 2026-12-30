@@ -9,6 +9,7 @@ from .models import db
 from .setup.blueprints import register_blueprints
 from .setup.config import configure, csrf, load_user, login_manager
 from .setup.data_migrations import _backfill_media
+from .setup.database import one_at_a_time
 from .setup.errors import register_error_handlers
 from .setup.filters import register_filters
 from .setup.proxy import trust_proxies
@@ -63,8 +64,9 @@ def create_app():
     imgcache.register(app)
 
     register_security_headers(app)
-    prepare_database(app)
-    start_background_jobs(app)
+    with one_at_a_time(app):
+        prepare_database(app)
+        start_background_jobs(app)
     register_template_globals(app)
     register_error_handlers(app)
 

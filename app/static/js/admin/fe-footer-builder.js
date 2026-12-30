@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// The Web Frontend footer layout builder (rows and columns).
+// The website footer layout builder (rows and columns).
 // Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 // ── FOOTER LAYOUT BUILDER (rows + columns) ─────────────────────────────────
 // Footer custom layouts have a richer shape than homepage layouts: each

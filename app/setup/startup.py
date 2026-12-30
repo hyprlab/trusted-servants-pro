@@ -17,6 +17,7 @@ from .seed import (
     _seed_footer_layouts,
     _seed_homepage_page,
     _seed_page_layouts,
+    _seed_website,
 )
 
 
@@ -81,6 +82,7 @@ def prepare_database(app):
         if demo.enabled():
             demo.seed(app)
         # <<< TSP demo overlay <<<
+        _seed_website(app)
         _backfill_media(app)
         _migrate_unique_post_slugs(app)
         _migrate_trusted_servant_user_id_nullable(app)

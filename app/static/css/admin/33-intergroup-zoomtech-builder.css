@@ -231,58 +231,6 @@ html[data-theme="dark"] .lst-kind-text { color: #fbbf24; }
 .zt-design-panel .zt-font-row select { width: 100%; }
 .zt-design-note { margin: 12px 18px 0; }
 
-/* ── Photo lightbox (image_lightbox.js): full screen, zoom and pan. ── */
-.ilb-zoomable { cursor: zoom-in; }
-.ilb-zoomable:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
-html.ilb-open, html.ilb-open body { overflow: hidden; }
-.ilb { position: fixed; inset: 0; z-index: 400; background: rgba(8, 10, 16, .96); color: #fff;
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  opacity: 0; transition: opacity 160ms ease; touch-action: none; }
-.ilb.is-open { opacity: 1; }
-.ilb[hidden] { display: none; }
-.ilb-stage { position: absolute; inset: 0; overflow: hidden; }
-/* The same zoom in place: an image in a [data-zoom-stage] (a File
-   Browser file's view) once image_lightbox.js has set it up. At fit
-   size a touch can still scroll the page. */
-.ilb-stage, [data-zoom-stage].is-zoomable { cursor: zoom-in; }
-[data-zoom-stage].is-zoomable { touch-action: pan-y; }
-.ilb.is-zoomed .ilb-stage, [data-zoom-stage].is-zoomed { cursor: grab; touch-action: none; }
-.ilb.is-zoomed .ilb-stage:active, [data-zoom-stage].is-zoomed:active { cursor: grabbing; }
-.ilb-img, [data-zoom-stage].is-zoomable > img { position: absolute; left: 50%; top: 50%; max-width: none; max-height: none; margin: 0;
-  transform-origin: center; user-select: none; -webkit-user-drag: none; }
-.ilb-img { opacity: 0; border-radius: var(--r-xs); box-shadow: 0 10px 40px rgba(0, 0, 0, .5); transition: opacity 140ms ease; }
-.ilb-img.is-ready { opacity: 1; }
-.ilb-bar { position: absolute; top: 0; left: 0; right: 0; height: 60px; pointer-events: none; display: flex; align-items: center;
-  justify-content: space-between; gap: var(--gap-lg); padding: 0 12px 0 20px; }
-.ilb-count { font-size: var(--fs-sm); font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .75); padding: 4px 10px; border-radius: var(--r-md); background: rgba(8, 10, 16, .55); }
-.ilb-tools { display: flex; align-items: center; gap: var(--gap-2xs); pointer-events: auto; }
-/* In place, the zoom buttons float at the foot of the image. */
-[data-zoom-tools] { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 1; cursor: default; }
-[data-zoom-tools][hidden] { display: none; }
-.ilb-count:empty { display: none; }
-.ilb-btn, .ilb-zoom, .ilb-nav { display: inline-flex; align-items: center; justify-content: center; border: 0;
-  background: rgba(40, 44, 56, .72); color: #fff; cursor: pointer; text-decoration: none; }
-.ilb-btn { width: 40px; height: 40px; border-radius: var(--r-lg); }
-.ilb-zoom { min-width: 64px; height: 40px; padding: 0 10px; border-radius: var(--r-lg); font: inherit;
-  font-size: var(--fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
-.ilb-btn:hover, .ilb-zoom:hover, .ilb-nav:hover { background: rgba(70, 76, 94, .9); text-decoration: none; color: #fff; }
-.ilb-btn:focus-visible, .ilb-zoom:focus-visible, .ilb-nav:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.ilb-nav { position: absolute; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; }
-.ilb-nav[hidden] { display: none; }
-.ilb-prev { left: 12px; }
-.ilb-next { right: 12px; }
-.ilb-caption { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); max-width: min(760px, calc(100% - 32px));
-  margin: 0 0 14px; padding: 6px 12px; border-radius: var(--r-md); background: rgba(8, 10, 16, .6); text-align: center;
-  font-size: var(--fs-sm); line-height: 1.4; color: rgba(255, 255, 255, .9); pointer-events: none; }
-.ilb-caption[hidden] { display: none; }
-@media (max-width: 640px) {
-  .ilb-bar { height: 56px; padding: 0 8px 0 14px; }
-  .ilb-btn { width: 36px; height: 36px; }
-  .ilb-zoom { height: 36px; min-width: 56px; }
-  .ilb-nav { top: auto; bottom: 6px; margin: 0; width: 38px; height: 38px; }
-  .ilb [data-ilb="open"] { display: none; }
-}
-
 /* Last rule: the stylesheet has applied, show the page (base.html hides
    <html> until now). */
 html { visibility: visible; background: var(--bg); }
@@ -294,6 +242,23 @@ body.pb-on .fe-admin-layout { display: none; }
 body.pb-on #fe-save-bar { display: none !important; }
 /* The "Open builder" row on the page and popup edit screens. */
 .pb-launch { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm) var(--gap-md); margin-top: var(--gap-md); }
+/* What "(alpha)" means (_builder_alpha.html), with a triangle pointing at
+   its link. js/admin/why-alpha.js places both: --at is where along the edge
+   the triangle sits. */
+.pb-why { padding: 0; border: 0; background: none; color: var(--access); font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.pb-why:hover { text-decoration: underline; }
+.pb-why-pop { width: min(460px, calc(100vw - 24px)); overflow: visible; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--panel); color: var(--text); box-shadow: 0 4px 16px rgba(0,0,0,.18); font-size: var(--fs-sm); line-height: 1.5; }
+.pb-why-pop:not([data-side]) { visibility: hidden; }
+.pb-why-pop::before { content: ""; position: absolute; width: 14px; height: 14px; border: solid var(--border); border-width: 1px 0 0 1px; border-top-left-radius: 2px; background: var(--panel); transform: translate(-50%, -50%) rotate(var(--turn)); }
+.pb-why-pop[data-side="right"]::before { --turn: -45deg; left: -1px; top: var(--at); }
+.pb-why-pop[data-side="left"]::before { --turn: 135deg; left: calc(100% + 1px); top: var(--at); }
+.pb-why-pop[data-side="below"]::before { --turn: 45deg; left: var(--at); top: -1px; }
+.pb-why-pop[data-side="above"]::before { --turn: 225deg; left: var(--at); top: calc(100% + 1px); }
+.pb-why-text { max-height: var(--room, 80dvh); overflow-y: auto; padding: var(--card-pad); }
+.pb-why-text h3 { margin: var(--gap-lg) 0 4px; font-size: var(--fs-md); }
+.pb-why-text h3:first-child { margin-top: 0; }
+.pb-why-text p { margin: 0 0 var(--gap-xs); }
+.pb-why-text ul { display: grid; gap: 4px; margin: 0; padding-left: 1.2em; }
 
 /* Per-device settings (static/js/responsive.js). In the page builder
    the device switch sets which device a settings form edits, so the

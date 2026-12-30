@@ -1,0 +1,33 @@
+{% extends "runbook/_layout.html" %}
+{% from "runbook/_parts.html" import sort_th with context %}
+{% from "runbook/_parts.html" import when, renewal_fields, EVERY %}
+{#- Adding asks which account it is for; editing is on the account's page. -#}
+{% macro add(classes) %}{% if accounts %}<button type="button" class="btn btn-primary {{ classes }}" data-pane-open="rb-renewals">{{ icon('plus') }} Add a renewal</button>
+  {%- else %}<a class="btn btn-primary {{ classes }}" href="{{ url_for('main.runbook_account') }}">{{ icon('plus') }} Add an account</a>{% endif %}{% endmacro %}
+{% block side_top %}{{ search_form(url_for('main.runbook_renewals'), {'sort': sort}, q, 'Search renewals', 'Search renewals') }}
+  {{ add('fb-side-upload') }}{% endblock %}
+{% block list %}
+{% if rows %}
+<table class="tbl fb-tbl lst-tbl">
+  <thead><tr data-swap-nav="fresh">{{ sort_th('name', 'Renewal') }}{{ sort_th('due', 'Due', 'fb-col') }}{{ sort_th('repeats', 'Repeats', 'fb-col fb-col-wide') }}{{ sort_th('cost', 'Cost', 'fb-col fb-col-wide') }}<th class="th-actions">Actions</th></tr></thead>
+  <tbody>{% for r in rows %}<tr>
+    <td class="media-name-cell"><a class="fb-name" href="{{ due.renewal_url(r) }}">{{ r.name }}</a>
+      <div class="fb-sub">{{ icon('key') }} {{ r.account.name }}</div>{% if r.notes %}<div class="fb-sub">{{ r.notes }}</div>{% endif %}
+      <div class="fb-sub fb-sub--narrow">{{ when(r, due, now) }}</div></td>
+    <td class="fb-col">{{ when(r, due, now) }}</td>
+    <td class="fb-col fb-col-wide muted">{{ EVERY.get(r.every_months, 'Every ' ~ r.every_months ~ ' months') }}</td>
+    <td class="fb-col fb-col-wide muted">{{ r.cost or '—' }}</td>
+    <td class="row-actions"><a class="btn btn-sm" href="{{ due.renewal_url(r) }}" aria-label="Edit {{ r.name }}">Edit</a>
+      {% call row_menu('Actions for ' ~ r.name, compact=true) %}
+      {% if not r.is_done %}<form method="post" action="{{ url_for('main.runbook_renewed', row_id=r.id) }}">{{ hidden() }}<button class="row-menu-item">{{ icon('check') }}<span>{{ 'Mark as renewed' if r.every_months else 'Mark as done' }}</span></button></form>{% endif %}
+      {{ confirm_delete(url_for('main.runbook_delete', kind='renewals', row_id=r.id), r.name, "Nobody is reminded of it any more.") }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
+{% elif q %}{% call empty('search', 'No renewal matches “' ~ q ~ '”.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_renewals') }}" data-swap>Show all</a>{% endcall %}
+{% else %}{% call empty('calendar-clock', 'No renewals yet') %}{{ add('btn-sm') }}{% endcall %}{% endif %}
+{% endblock %}
+{% block panes %}{% if accounts %}<div class="modal modal--drawer" id="rb-renewals" aria-hidden="true"><div class="modal-backdrop" data-close></div><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="rb-renewals-title">
+  <form method="post" action="{{ url_for('main.runbook_renewal_add') }}" class="form" data-secret-check="{{ url_for('main.runbook_check_text') }}">{{ hidden() }}<input type="hidden" name="row"><input type="hidden" name="not_secret">
+    <div class="modal-head"><h2 id="rb-renewals-title">Add a renewal</h2><button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button></div>
+    <div class="modal-body"><section class="card data-card dlg-section"><div class="dlg-section-fields">
+      <label>Account<select name="account_id" required><option value="">Select…</option>{% for a in accounts %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}</select></label>
+      {{ renewal_fields() }}</div></section></div>
+    <div class="modal-foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Save</button></div></form></div></div>{% endif %}{% endblock %}

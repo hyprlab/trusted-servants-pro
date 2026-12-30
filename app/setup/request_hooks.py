@@ -6,8 +6,9 @@ every response."""
 from datetime import datetime
 
 from flask import current_app, redirect, request
+from werkzeug.wsgi import ClosingIterator
 
-from .. import imgcache
+from .. import imgcache, maintenance, page_cache, page_sign
 from ..models import UrlRedirect, db
 
 # Common attacker probe paths (env files, git internals, server config
@@ -181,7 +182,7 @@ def _block_known_probes():
 def _url_redirect_handler():
     """Look up the incoming path in the `UrlRedirect` table and 301
     to the target if a row matches. Lets admins manage arbitrary
-    path → URL mappings centrally from Web Frontend → Structure →
+    path → URL mappings centrally from Website → Structure →
     Redirects (covers legacy WordPress URLs, renamed pages,
     external short-links, etc.).
 
@@ -221,29 +222,74 @@ def _url_redirect_handler():
     best = None
     for r in wild:
         prefix = r.source_path[:-1]  # strip the trailing "*", keep the "/"
-        if p == prefix[:-1] or p.startswith(prefix):
-            if best is None or len(r.source_path) > len(best.source_path):
-                best = r
+        longer = best is None or len(r.source_path) > len(best.source_path)
+        if longer and (p == prefix[:-1] or p.startswith(prefix)):
+            best = r
     if best:
         return redirect(best.target_path, code=301)
     return None
 
 
+# On every response that doesn't say otherwise itself.
+_COMMON_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "geolocation=(), microphone=(), camera=(), payment=()",
+    # Cross-origin isolation. COOP=same-origin keeps any window we
+    # open (or that opens us) in a separate browsing-context group so
+    # window.opener attacks can't reach across; CORP=same-origin
+    # blocks other origins from embedding our responses as resources
+    # (image hot-linking, <link rel=stylesheet href=us> from external
+    # sites, etc.). Both are scoped to our own origin — Caddy /
+    # Cloudflare / our own /pub/ assets stay on the same host so
+    # nothing legitimate breaks.
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    # Loose CSP: allow inline scripts/styles (app relies on them) and the Turnstile
+    # origin; block framing from other origins and block object/embed/base hijacks.
+    #
+    # NOT YET TIGHTENED — `script-src-attr 'none'` and nonce-based
+    # script-src are the real prize (they'd make an XSS with our
+    # 'unsafe-inline' policy far harder to exploit), but both require
+    # first removing the ~90 inline `onclick/onchange/onsubmit`
+    # handlers still in the templates. Tracked as follow-up; adopting
+    # either now would silently break confirm dialogs and inline
+    # form-submit selects. What IS locked down here: workers (unused),
+    # web-app manifests, and everything object/base/frame-related.
+    "Content-Security-Policy": (
+        "default-src 'self'; "
+        "img-src 'self' data: blob:; "
+        "media-src 'self' blob:; "
+        "font-src 'self' https://fonts.gstatic.com data:; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; "
+        "worker-src 'none'; "
+        "manifest-src 'self'; "
+        "frame-src 'self' https://challenges.cloudflare.com; "
+        "connect-src 'self'; "
+        "object-src 'none'; "
+        "base-uri 'self'; "
+        "form-action 'self'; "
+        "frame-ancestors 'self'"
+    ),
+}
+
+
 def _security_headers(response):
     # Asset caching is centralized in imgcache: it stamps image/static
-    # responses with the admin-configured Cache-Control (Web Frontend →
+    # responses with the admin-configured Cache-Control (Website →
     # Caching) and returns True when it owns the header. Anything it
     # doesn't own falls through to the no-store rule below.
     path = request.path or ""
-    if not imgcache.apply_cache_headers(response):
+    if not imgcache.apply_cache_headers(response) and not path.startswith(("/static/", "/pub/")):
         # Cache-control: stops Cloudflare/browsers from caching per-user
         # pages and stale form responses. /static/ and /pub/ are
         # deterministic (and asset caching above already handled their
         # image/static responses).
-        if not (path.startswith("/static/") or path.startswith("/pub/")):
-            response.headers["Cache-Control"] = "no-store, max-age=0"
-            response.headers.setdefault("Pragma", "no-cache")
-            response.headers.setdefault("Expires", "0")
+        response.headers["Cache-Control"] = "no-store, max-age=0"
+        response.headers.setdefault("Pragma", "no-cache")
+        response.headers.setdefault("Expires", "0")
 
     # SVGs are XML documents: navigated to directly, a same-origin SVG
     # executes inline <script> with full DOM access. The upload-time
@@ -258,62 +304,42 @@ def _security_headers(response):
             "default-src 'none'; style-src 'unsafe-inline'; img-src data:"
         )
 
-    # Common security headers, applied to every response.
-    response.headers.setdefault("X-Content-Type-Options", "nosniff")
-    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
-    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
-    response.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(), camera=(), payment=()")
-    # Cross-origin isolation. COOP=same-origin keeps any window we
-    # open (or that opens us) in a separate browsing-context group so
-    # window.opener attacks can't reach across; CORP=same-origin
-    # blocks other origins from embedding our responses as resources
-    # (image hot-linking, <link rel=stylesheet href=us> from external
-    # sites, etc.). Both are scoped to our own origin — Caddy /
-    # Cloudflare / our own /pub/ assets stay on the same host so
-    # nothing legitimate breaks.
-    response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
-    response.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
+    # The fonts are free and public, and mail apps load them for the themed
+    # emails (app/email_styles.py) from another origin.
+    if path.startswith("/static/fonts/") or path == "/static/css/admin/00-fonts.css":
+        response.headers["Access-Control-Allow-Origin"] = "*"
+        response.headers["Cross-Origin-Resource-Policy"] = "cross-origin"
+
+    for name, value in _COMMON_HEADERS.items():
+        response.headers.setdefault(name, value)
     # HSTS only makes sense when served over TLS; Caddy also adds it in prod.
     if request.is_secure:
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
-    # Loose CSP: allow inline scripts/styles (app relies on them) and the Turnstile
-    # origin; block framing from other origins and block object/embed/base hijacks.
-    #
-    # NOT YET TIGHTENED — `script-src-attr 'none'` and nonce-based
-    # script-src are the real prize (they'd make an XSS with our
-    # 'unsafe-inline' policy far harder to exploit), but both require
-    # first removing the ~90 inline `onclick/onchange/onsubmit`
-    # handlers still in the templates. Tracked as follow-up; adopting
-    # either now would silently break confirm dialogs and inline
-    # form-submit selects. What IS locked down here: workers (unused),
-    # web-app manifests, and everything object/base/frame-related.
-    response.headers.setdefault(
-        "Content-Security-Policy",
-        "default-src 'self'; "
-        "img-src 'self' data: blob:; "
-        "media-src 'self' blob:; "
-        "font-src 'self' https://fonts.gstatic.com data:; "
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-        "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; "
-        "worker-src 'none'; "
-        "manifest-src 'self'; "
-        "frame-src 'self' https://challenges.cloudflare.com; "
-        "connect-src 'self'; "
-        "object-src 'none'; "
-        "base-uri 'self'; "
-        "form-action 'self'; "
-        "frame-ancestors 'self'",
-    )
+    return response
+
+
+def _finish_downloads(response):
+    """Werkzeug hands a file to the server as it is, and then the functions a
+    view left with ``call_on_close`` never run: a temporary export stayed on
+    the disk. Closing the file runs them."""
+    if response.direct_passthrough and response._on_close:
+        response.response = ClosingIterator(response.response, list(response._on_close))
     return response
 
 
 def register_request_gates(app):
-    """Run the banned-IP gate, the probe block and the URL redirects, in that
-    order, before each request."""
+    """Run the banned-IP gate, the probe block, the kept pages, the URL
+    redirects and the maintenance page, in that order, before each request."""
+    # The last two to see a response, once it is as the visitor gets it.
+    app.after_request(page_cache.keep)
+    app.after_request(page_sign.put)
     app.before_request(_ip_block_gate)
     app.before_request(_block_known_probes)
+    app.before_request(page_cache.answer)
     app.before_request(_url_redirect_handler)
+    app.before_request(maintenance.cover)
 
 
 def register_security_headers(app):
     app.after_request(_security_headers)
+    app.after_request(_finish_downloads)

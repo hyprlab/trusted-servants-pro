@@ -467,10 +467,14 @@ border-bottom-style: {{ st.divider.style }};
 {% endif %}
 {# ———— Containers ———— #}
 {% set ct = settings.containers %}
+{#- Left as they came, a section's width and side padding are the website's own
+    when it has some. -#}
+{% set cw = unit(ct.sections.container_width) %}
+{% set cp = unit(ct.sections.horizontal_padding) %}
 :root {
---hw-section-width: {{ unit(ct.sections.container_width) }};
+--hw-section-width: {{ 'var(--site-section-width, 1200px)' if cw == '1200px' else cw }};
 --hw-section-vertical-padding: {{ unit(ct.sections.vertical_padding) }};
---hw-section-horizontal-padding: {{ unit(ct.sections.horizontal_padding) }};
+--hw-section-horizontal-padding: {{ 'var(--site-section-gutter, ' ~ cp ~ ')' if cp in ('32px', '20px') else cp }};
 --hw-column-gap: {{ unit(ct.column_gap) }};
 }
 {% if isBaseBreakpoint %}

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Web Frontend admin screens: collapsible cards, the template picker's
-// highlight, and the save bar with its place beside an open dialog.
+// Website admin screens: collapsible cards, the template picker's
+// highlight, and the save bar's place beside an open dialog (save-bar.js).
 // Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
-// ── COLLAPSIBLE CARDS (Web Frontend admin) ─────────────────────────────────
+// ── COLLAPSIBLE CARDS (Website admin) ─────────────────────────────────
 // Adds a chevron toggle to every .card inside .fe-admin-main. Clicking the
 // chevron OR anywhere on the .card-head (excluding nested buttons / links /
 // inputs) toggles the .is-collapsed class. State is remembered per-page in
@@ -135,178 +135,13 @@
   });
 })();
 
-// ── FRONTEND-ADMIN SAVE BAR ────────────────────────────────────────────────
-// One yellow bar pinned to the sidebar that batches saves across every
-// tracked form on the page. Show + bounce when anything becomes dirty;
-// click to POST every dirty form sequentially, then reload so the freshly
-// rendered admin sees its own values.
-(function feSaveBar(){
-  const bar = document.getElementById('fe-save-bar');
-  const main = document.querySelector('.fe-admin-main');
-  if (!bar || !main) return;
-  const btn = document.getElementById('fe-save-bar-btn');
-  const msg = bar.querySelector('.fe-save-bar-msg');
-  const dirty = new Set();
-
-  document.body.classList.add('has-fe-save-bar');
-
-  function show() {
-    bar.hidden = false;
-    msg.textContent = dirty.size > 1
-      ? 'Unsaved changes (' + dirty.size + ' sections)'
-      : 'Unsaved changes';
-  }
-  function hide() {
-    bar.hidden = true;
-    dirty.clear();
-  }
-
-  function trackable(form) {
-    if (!form.method || form.method.toLowerCase() !== 'post') return false;
-    if (form.matches('[data-fe-skip-save-bar]')) return false;
-    // Modal forms opt-in via [data-fe-savebar]. Most modals carry
-    // their own Save/Cancel chrome and shouldn't fight the global
-    // yellow bar — but a few (e.g. the homepage hero modal) are tall,
-    // setting-dense, and rely on the global bar so the visitor isn't
-    // forced to scroll to the bottom for the Save button.
-    if (form.closest('.modal') && !form.matches('[data-fe-savebar]')) return false;
-    // Skip the dashboard's auto-submitting toggle (clicking it navigates the
-    // page itself; nothing for us to track).
-    if (form.matches('[data-fe-auto-submit]')) return false;
-    return true;
-  }
-
-  function instrument(form) {
-    if (form.__feSaveBound) return;
-    form.__feSaveBound = true;
-    const onChange = () => { dirty.add(form); show(); };
-    form.addEventListener('input', onChange);
-    form.addEventListener('change', onChange);
-    // Adding or removing form fields inside the form (clicking × on a
-    // row, "+ Add column", "+ Add link", etc.) is a meaningful "unsaved
-    // change" too — but those interactions only fire `click` events,
-    // which the form's input/change listeners never see. A MutationObserver
-    // on the form's subtree catches childList changes that add or remove
-    // anything containing `input`/`select`/`textarea` and treats them as
-    // a dirty event. Filtered to field-bearing mutations so style/class
-    // toggles + transient JS chrome don't flap the bar.
-    if (window.MutationObserver) {
-      const mo = new MutationObserver(records => {
-        for (const r of records) {
-          for (const n of r.addedNodes) {
-            if (n.nodeType === 1 &&
-                (n.matches && n.matches('input, select, textarea') ||
-                 n.querySelector && n.querySelector('input, select, textarea'))) {
-              onChange(); return;
-            }
-          }
-          for (const n of r.removedNodes) {
-            if (n.nodeType === 1 &&
-                (n.matches && n.matches('input, select, textarea') ||
-                 n.querySelector && n.querySelector('input, select, textarea'))) {
-              onChange(); return;
-            }
-          }
-        }
-      });
-      mo.observe(form, { childList: true, subtree: true });
-    }
-  }
-  main.querySelectorAll('form').forEach(f => { if (trackable(f)) instrument(f); });
-
-  // Opt-in: a form marked [data-fe-savebar-force] surfaces the save bar on
-  // load, before any edit — e.g. a freshly-created form stub the operator
-  // should be able to save straight away. We seed it into the dirty set so
-  // the Save click actually POSTs it (an empty dirty set would just hide).
-  main.querySelectorAll('form[data-fe-savebar-force]').forEach(f => {
-    if (trackable(f)) { dirty.add(f); show(); }
-  });
-
-  // Some forms are spliced in later (e.g. mega menu blocks via fetch); pick
-  // them up via a MutationObserver so they participate too.
-  const mo = new MutationObserver(records => {
-    for (const r of records) {
-      r.addedNodes.forEach(n => {
-        if (n.nodeType !== 1) return;
-        if (n.tagName === 'FORM' && trackable(n)) instrument(n);
-        n.querySelectorAll && n.querySelectorAll('form').forEach(f => {
-          if (trackable(f)) instrument(f);
-        });
-      });
-    }
-  });
-  mo.observe(main, { childList: true, subtree: true });
-
-  btn && btn.addEventListener('click', async () => {
-    if (!dirty.size) { hide(); return; }
-    btn.disabled = true;
-    const origLabel = btn.textContent;
-    btn.textContent = 'Saving…';
-    const forms = [...dirty];
-    // When every dirty form lives inside a modal we skip the post-save
-    // reload — the visitor opened the modal to edit one block and would
-    // be jarred by it disappearing on save. Bar just animates out and
-    // the modal stays in front, so they can keep tweaking and re-save.
-    // Also stay open when ANY modal is currently visible — the page
-    // builder's Edit-layout modal re-dispatches its block-editor inputs
-    // onto the outer page form (so the form itself looks "non-modal"
-    // even though the visitor is actively working inside a modal panel).
-    // The page builder stays open too: it is a layer over the screen.
-    const stayOpen = forms.every(f => f.closest('.modal')) ||
-                     !!document.querySelector('.modal.open') ||
-                     document.body.classList.contains('pb-on');
-    try {
-      for (const f of forms) {
-        const fd = new FormData(f);
-        const r = await fetch(f.action || window.location.href, {
-          method: 'POST',
-          credentials: 'same-origin',
-          body: fd,
-        });
-        if (!r.ok) throw new Error('save failed: ' + r.status);
-      }
-      msg.textContent = 'Saved';
-      if (stayOpen) {
-        // Drop the dirty set + reset the bar's chrome BEFORE the
-        // animation runs so the next field change immediately re-arms
-        // the bar (rather than the user finding themselves stuck on
-        // "Saved" with the button disabled).
-        dirty.clear();
-        const finish = () => {
-          bar.hidden = true;
-          bar.classList.remove('is-leaving');
-          msg.textContent = 'Unsaved changes';
-          btn.disabled = false;
-          btn.textContent = origLabel;
-        };
-        bar.addEventListener('animationend', finish, { once: true });
-        bar.classList.add('is-leaving');
-        // Safety net for reduced-motion / hidden-tab cases where
-        // animationend never fires.
-        setTimeout(finish, 360);
-      } else {
-        // Non-modal forms reload so server-normalised values (clamps,
-        // sanitisation, redirects) flow back into the rendered fields.
-        const reload = () => window.location.reload();
-        bar.addEventListener('animationend', reload, { once: true });
-        bar.classList.add('is-leaving');
-        setTimeout(reload, 360);
-      }
-    } catch (_) {
-      btn.disabled = false;
-      btn.textContent = origLabel;
-      msg.textContent = 'Save failed — try again';
-    }
-  });
-})();
-
 // ── SAVE BAR ⇄ OPEN MODAL DOCKING ──────────────────────────────────────────
 // The frontend admin's yellow bar is fixed to the subnav column, which is
 // exactly where you're NOT looking while a block-editor modal is open —
 // and it sits behind the backdrop blur besides. While a modal is open
 // and the bar is showing, pin it to the modal panel's lower-left corner
 // instead. Coordinates are written inline from the panel's rect (rather
-// than reparenting the bar into the modal) so the feSaveBar handler,
+// than reparenting the bar into the modal) so save-bar.js,
 // the is-leaving animation, and the `hidden` toggling all keep working
 // on the same element. Re-placed on: modal open/close, bar show/hide,
 // window resize, and the panel changing size as its content loads.
@@ -324,7 +159,8 @@
   // the bar is suppressed for as long as one is on top.
   const SUPPRESS_IN = '#dynbg-picker-modal';
   function topModal(){
-    const open = document.querySelectorAll('.modal.open');
+    // A side pane leaves the page, and its bar, where they are.
+    const open = document.querySelectorAll('.modal.open:not(.modal--drawer)');
     // Last opened wins — pickers (icon / media) open on top of block modals.
     return open[open.length - 1] || null;
   }

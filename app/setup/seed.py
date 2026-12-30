@@ -45,7 +45,7 @@ def _seed_homepage_page(app):
         s.homepage_page_id = None
     # Prefer an existing slug='home' page if the admin happened to
     # create one before this auto-seed ran.
-    page = Page.query.filter_by(slug="home").first()
+    page = Page.query.filter_by(slug="home", site_kind="fellowship").first()
     if page is None:
         # Single-section blank shell with one hero block so the admin
         # immediately sees the page-builder rather than a blank
@@ -86,6 +86,22 @@ def _seed_homepage_page(app):
     s.homepage_page_id = page.id
     db.session.commit()
     app.logger.info("Seeded homepage Page id=%s slug='home' as SiteSetting.homepage_page_id", page.id)
+
+
+def _seed_website(app):
+    """Let the website that is on make what it can't do without."""
+    from .. import site_kind
+    from ..models import SiteSetting
+
+    s = SiteSetting.query.first()
+    if site_kind.leave_missing(s):
+        app.logger.warning(
+            "The website that was on isn't part of this version; the public site is off the air"
+        )
+    if s is not None:
+        s.website.prepare(s)
+        db.session.commit()
+        s.website.after_start()
 
 
 def _seed_admin(app):

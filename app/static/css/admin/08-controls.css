@@ -62,7 +62,7 @@ input[type="file"]::-webkit-file-upload-button {
 /* …except rows that draw their own card box. `.special-page-row` borders
    all four sides, and the rule above (higher specificity than the row's
    own `border`) was erasing the bottom edge of the last card — visible on
-   the Web Frontend Status widget, whose auto-hide toggle sits last. */
+   the website Status widget, whose auto-hide toggle sits last. */
 .list li.special-page-row:last-child { border-bottom: 1px solid var(--border); }
 .list li a { display: flex; justify-content: space-between; align-items: center; padding: 10px 2px; color: var(--text); font-weight: 500; }
 .list li a:hover { color: var(--brand); text-decoration: none; }

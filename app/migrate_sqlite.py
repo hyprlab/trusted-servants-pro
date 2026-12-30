@@ -7,6 +7,7 @@ and add a new column's migration at the end of the step for its table."""
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
+from . import websites
 from .migrate_sqlite_columns import (
     PAGE_PARTICLE_COLUMNS,
     SITE_SETTING_COLUMNS,
@@ -48,6 +49,9 @@ def _migrate_sqlite(app):
         _later_site_setting_columns(add)
         _recovery_contact_and_nav_link_columns(add)
         _page_and_other_columns(add)
+        _event_sync_and_blast_columns(add)
+        for website in websites.every():
+            website.migrate(conn, add, newly_added)
         _site_setting_backfills(conn, newly_added)
         _seed_utility_bar(app, conn)
 
@@ -77,6 +81,17 @@ def _column_adder(conn, newly_added):
     return add
 
 
+def rename_column(conn, table, old, new):
+    """Rename a column that still has its old name. When two workers boot at
+    once, the second one finds it done."""
+    cols = {r[1] for r in conn.execute(text(f"PRAGMA table_info({table})"))}
+    if old in cols and new not in cols:
+        try:
+            conn.execute(text(f"ALTER TABLE {table} RENAME COLUMN {old} TO {new}"))
+        except OperationalError:
+            pass
+
+
 def _rename_phone_list_columns(conn):
     # ── Recovery Contacts rename (dev-era) ───────────────────────
     # The module shipped as "Phone List": ``site_setting.phone_list_*``
@@ -87,14 +102,6 @@ def _rename_phone_list_columns(conn):
     # "duplicate" after the winner committed — caught and treated as
     # already-done (RENAME COLUMN never loses data). No-op once
     # migrated and on fresh installs.
-    def rename_col(table, old, new):
-        cols = {r[1] for r in conn.execute(text(f"PRAGMA table_info({table})"))}
-        if old in cols and new not in cols:
-            try:
-                conn.execute(text(f"ALTER TABLE {table} RENAME COLUMN {old} TO {new}"))
-            except OperationalError:
-                pass
-
     for _old, _new in (
         ("phone_list_enabled", "recovery_contacts_enabled"),
         ("phone_list_required_role", "recovery_contacts_required_role"),
@@ -108,7 +115,7 @@ def _rename_phone_list_columns(conn):
         ("phone_list_max_width", "recovery_contacts_max_width"),
         ("phone_list_padding_pct", "recovery_contacts_padding_pct"),
     ):
-        rename_col("site_setting", _old, _new)
+        rename_column(conn, "site_setting", _old, _new)
 
 
 def _meeting_and_library_columns(conn, add, newly_added):
@@ -162,9 +169,9 @@ def _meeting_and_library_columns(conn, add, newly_added):
 
 def _rename_retired_roles(conn):
     # The frontend_editor role was retired in favor of admin-only
-    # Web Frontend access. Demote any pre-existing frontend_editor
+    # Website access. Demote any pre-existing frontend_editor
     # user to editor (they keep their broad editor authority — the
-    # only thing they lose is the Web Frontend module, which is now
+    # only thing they lose is the website module, which is now
     # admin-only). Run on every boot rather than guarded on a column
     # add: there's no schema flag indicating "FE users have been
     # migrated", so we let the UPDATE be a cheap no-op when the
@@ -406,6 +413,7 @@ def _recovery_contact_and_nav_link_columns(add):
 
 
 def _page_and_other_columns(add):
+    add("runbook_people", "keeps_user", "BOOLEAN NOT NULL DEFAULT 0")
     for col, ddl in (
         ("bg_image_filename", "VARCHAR(500)"),
         ("bg_mode", "VARCHAR(16) NOT NULL DEFAULT 'cover'"),
@@ -436,9 +444,13 @@ def _page_and_other_columns(add):
         ("og_image_filename", "VARCHAR(500)"),
         ("draft_json", "TEXT"),
         ("draft_saved_at", "DATETIME"),
+        # Which website the page belongs to (SiteSetting.site_kind).
+        ("site_kind", "VARCHAR(16) NOT NULL DEFAULT 'fellowship'"),
     ):
         add("page", col, ddl)
 
+
+def _event_sync_and_blast_columns(add):
     # NotFoundEvent — added in 2.8.1. Captures the source IP on
     # public 404s so the Watchtower 404s tab can show "who's hitting
     # this URL" and offer a one-click block. Existing rows get NULL

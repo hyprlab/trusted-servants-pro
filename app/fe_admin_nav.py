@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The Web Frontend admin's section menu.
+"""The website admin's section menu, one for each website.
 
 One list drives both the desktop subnav and the phone ``<select>`` in
 ``_frontend_subnav.html``, so a new page is added here once. Each entry
@@ -23,6 +23,7 @@ _SECTIONS = [
         [
             ("design", "Design", "sliders", "main.frontend_design", ("main.frontend_design",)),
             ("branding", "Branding", "star", "main.frontend_branding", ("main.frontend_branding",)),
+            ("emails", "Email style", "mail", "main.frontend_email_style", ("main.frontend_email_style",)),
         ],
     ),
     (
@@ -77,6 +78,13 @@ _SECTIONS = [
     (
         "Site",
         [
+            (
+                "maintenance",
+                "Maintenance",
+                "pause",
+                "main.frontend_maintenance",
+                ("main.frontend_maintenance",),
+            ),
             ("redirects", "Redirects", "link", "main.frontend_redirects", ("main.frontend_redirects",)),
             ("caching", "Caching", "zap", "main.frontend_caching", ("main.frontend_caching",)),
             (
@@ -99,7 +107,27 @@ _SECTIONS = [
     ),
 ]
 
-# Entries that leave the Web Frontend area get an outward arrow.
+_ROWS = {row[0]: row for _, items in _SECTIONS for row in items}
+# The screens every website has.
+_SHARED = {
+    "emails",
+    "header",
+    "footer",
+    "homepage",
+    "pages",
+    "maintenance",
+    "redirects",
+    "caching",
+    "cookies",
+    "library",
+    "metrics",
+}
+
+# Screens that only shape the Fellowship website. While a website of a module is
+# on they lead to its overview (routes/hooks.py).
+FELLOWSHIP_ONLY = {name for key, row in _ROWS.items() if key not in _SHARED for name in row[4]}
+
+# Entries that leave the website area get an outward arrow.
 _EXTERNAL = {"metrics"}
 
 
@@ -108,10 +136,10 @@ def fe_subnav(site):
     Each item is a dict with key, label, icon, href, active and external."""
     ep = request.endpoint or ""
     view_args = request.view_args or {}
-    hp_id = getattr(site, "homepage_page_id", None) if site else None
+    hp_id = site.current_homepage_id if site else None
     on_hp = ep == "main.frontend_page_edit" and hp_id and view_args.get("page_id") == hp_id
-    out = []
-    for group, items in _SECTIONS:
+    out, chips = [], site.website.menu_chips if site else {}
+    for group, items in (site.website.menu(_ROWS) if site else None) or _SECTIONS:
         rows = []
         for key, label, ico, endpoint, active_eps in items:
             if key == "homepage":
@@ -134,6 +162,7 @@ def fe_subnav(site):
                     "href": href,
                     "active": active,
                     "external": key in _EXTERNAL,
+                    "chip": chips.get(key),
                 }
             )
         out.append((group, rows))

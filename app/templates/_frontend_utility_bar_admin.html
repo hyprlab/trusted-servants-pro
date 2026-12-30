@@ -61,7 +61,7 @@
           title="Drag to reorder">{{ icon('grip-vertical') }}</button>
   <div class="utility-bar-row-fields utility-bar-theme-toggle-fields">
     <span class="utility-bar-theme-toggle-glyph" aria-hidden="true">{{ icon('search') }}</span>
-    <span class="utility-bar-theme-toggle-label">Site search {% call chip('Site search') %}Drag to move; this control can't be removed. Opens the search modal (also reachable via Ctrl/Cmd+K).{% endcall %}</span>
+    <span class="utility-bar-theme-toggle-label">Site search {% call chip('Site search') %}Drag to move; this control can't be removed. {{ website.words.search or 'Opens the search modal (also reachable via Ctrl/Cmd+K).' }}{% endcall %}</span>
   </div>
 </div>
 {% endmacro %}
@@ -112,7 +112,7 @@
         <input type="text" data-utility-field="label" value="{{ it.label or '' }}" maxlength="100"
                placeholder="Helpline" class="utility-bar-container-label-input">
       </label>
-      <div class="utility-bar-icon-field{% if it.collapsed_icon %} has-icon{% endif %}" data-icon-field>
+      <div{% if not website.is_built_in %} hidden{% endif %} class="utility-bar-icon-field{% if it.collapsed_icon %} has-icon{% endif %}" data-icon-field>
         <span class="utility-bar-icon-field-lbl">While a meeting is live, fold into this icon</span>
         <div class="icon-picker-trigger-wrap">
           <button type="button" class="icon-picker-trigger" data-open-icon-picker>
@@ -157,13 +157,15 @@
         <span class="mode-track"><span class="mode-thumb"></span></span>
         <span>Show the utility bar</span>
       </label>
-      {% call chip('Show the utility bar') %}A slim row in the header for short text, secondary links and buttons. Off hides it everywhere and keeps its items.{% endcall %}
+      {% call chip('Show the utility bar') %}A slim row {{ 'in' if website.is_built_in else 'above' }} the header for short text, secondary links and buttons. Off hides it everywhere and keeps its items.{% endcall %}
+      {% if website.is_built_in %}
       <label class="mode-toggle">
         <input type="checkbox" name="utility_bar_live_meetings" value="1" {% if _ub.show_live %}checked{% endif %}>
         <span class="mode-track"><span class="mode-thumb"></span></span>
         <span>Live meetings bar</span>
       </label>
       {% call chip('Live meetings bar') %}While an online or hybrid meeting is in session, the bar turns yellow and shows the meeting's name and a Join button, until the meeting ends or the next one starts.{% endcall %}
+      {% endif %}
     </div>
 
     {% for side, side_label, items in [('left', 'Left side', _ub_left), ('right', 'Right side', _ub_right)] %}
@@ -186,11 +188,12 @@
     {% endfor %}
 
     <div class="ds-group utility-bar-mobile-default">
-      <label class="st-field"><span>On phones, start with {% call chip('On phones, start with') %}On a phone the bar becomes a strip visitors swipe sideways. Pick the item, group or side it opens on. The live meetings bar, when showing, sits above the strip.{% endcall %}</span>
+      <label class="st-field"><span>On phones, start with {% call chip('On phones, start with') %}On a phone the bar becomes a strip visitors swipe sideways. Pick the item, group or side it opens on.{% if website.is_built_in %} The live meetings bar, when showing, sits above the strip.{% endif %}{% endcall %}</span>
         <select name="utility_bar_mobile_default" data-utility-mobile-default-list></select>
       </label>
     </div>
 
+    {% if website.bar_colors %}<div class="ds-group">{% from website.bar_colors import bar_colors with context %}{{ bar_colors('utility_bar') }}</div>{% endif %}
   </form>
 
   {# Templates cloned by JS for new rows. Both inherit the rendered

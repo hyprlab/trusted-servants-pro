@@ -6,6 +6,296 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.10.0] — 2026-12-30
+
+### Added
+
+- Settings > Email Alerts (`routes/email_alerts.py`, `app/alerts.py`): every email TS Pro sends to the people who run it, with its recipients and a switch. Recipients are groups, addresses or both, stored as text in the columns that held addresses (`admins`, `group:<id>`, an address), so what was set before still counts. `admins` is every admin whose account isn't disabled.
+- `AlertGroup` (`alert_group`, `alert_group_user`): users and other addresses. Deleting a group takes it out of every alert.
+- `SiteSetting.backup_alert_to`, `storage_alert_to` and `alerts_off`. Backup and storage alerts still go to every admin until someone is chosen.
+- `Website.alerts()`: a website adds or replaces the alerts of its own forms.
+- Run Book module (`app/runbook/`, `routes/runbook.py`, `routes/runbook_accounts.py`, `routes/runbook_people.py`, `routes/runbook_records.py`, `models/runbook.py`), off by default and always admins only: anyone else, and everyone while it is off, gets a 404. Procedures keep up to 50 versions, one per sitting. Accounts hold where a password is kept, never the password.
+- `runbook/secrets.py` finds text that looks like a password or a key. The browser asks before saving it, and the server refuses it unless someone said it isn't one. A line that was already stored isn't asked about again.
+- `runbook/due.py`: what needs attention, for the list, the sidebar badge and the notifications. It includes the enabled TS Pro account of someone who has left, found by email address, unless `RunbookPerson.keeps_user`. `runbook/reminders.py` emails about renewals from the backup scheduler's thread, after 8:00 site time, with the `renewals` alert (`SiteSetting.runbook_alert_to`).
+- `RunbookPerson`: someone is in the run book once, with a phone number, an email address and what they do, and goes with any number of accounts (`runbook_account_people`), chosen on either. They have nothing to do with TS Pro users. Someone new can be typed in on an account; a name or address that is known already is that person. Marked as left, they stay on an account until its password is changed. `RunbookPasswordChange` keeps what a changed password did (`runbook/handover.py`): who no longer knows it, so it stays listed and can be undone, and who still needs the new one (`runbook_change_news`).
+- `RunbookRenewal` belongs to an account and is deleted with it. Renewals are rows of `renewal_` fields on the page of their account (`forms.renewals`); the list of all of them adds one to the account that is chosen.
+- The offline copy is one page, and one HTML file with its pictures inside when downloaded (`runbook/offline.py`).
+
+### Changed
+
+- The yellow save bars leave when the last edit is undone. `admin/form-state.js` compares the fields a form would post with what was saved; an edit that shows in none of them (blocks, queued schedule changes) keeps the bar until a save.
+- Every sender asks `alerts.recipients()`, so the addresses an alert falls back on are declared in one place. An address that gets an alert twice is sent it once.
+- The Delivery tab in the form studio uses the same picker (`_recipients.html`).
+- `.fb-side-keep` groups in a list's sidebar no longer count as filters on a phone.
+- While a side pane has moved the sidebar out (901 to 1499px), the top bar has the menu button of a phone, which shows the sidebar over the page. Escape closes the Sign out question, a pop-up, the sidebar and the pane, one at a time.
+- "Send access requests to" and the Storage Alert card left Domain / Email. A test email goes to the sending address unless another is typed.
+
+### Fixed
+
+- The email about a recovery contact request reported as not theirs was only sent with an SMTP server set, not through TS Pro Relay.
+- The update banner and toasts moved to the left of an open side pane. They stay in their corner over the pane now.
+- Reload now in the update banner lost what was typed in a side pane or dialog without asking (`js/admin/unsaved.js`).
+
+## [6.9.0] — 2026-12-30
+
+### Added
+
+- Search in Settings (`js/admin/settings_search/`): results as you type in place of the section list, best match first. A result opens its section, scrolls to the setting and outlines it. The index is read from the dialog, so a new card or field is found by its name and help text. `data-find` in a template adds related words, `words.js` holds the words that mean the same everywhere, and misspellings are corrected. The website's screens are listed too, and Search all of TS Pro passes the words on to the main search.
+
+### Changed
+
+- The main search finds Agent access and Visitor metrics by related words (`search_website.py`).
+- Dialogs that edit or add something are side panes (`.modal--drawer`, `js/admin/side-pane.js`): a column at the right that the page makes room for, with no backdrop, so the page stays usable. Between 901 and 1499px the sidebar moves out to give the page its room; up to 900px the pane covers the page. A pane opened from a pane slides in over it with a Back button, one opened from the page replaces it. In Settings they are still Settings pages. Confirmations, pickers and wizards are still pop-ups.
+- Escape closes open pop-ups first, then the pane in view, not all of them at once.
+
+### Removed
+
+- The unused `.fe-block-drawer` rules and `--drawer-w`.
+
+## [6.8.0] — 2026-12-29
+
+### Added
+
+- Phone and Computer in the preview of Website > Email style (`fe_email_style.js`): the example email at 390px, as in the other previews, or at its full width.
+
+## [6.7.1] — 2026-12-29
+
+### Changed
+
+- Notification emails (`templates/email/branded.html`) fit the screen up to 600px instead of a fixed 600px width. On phones the field labels sit above their values, the buttons take the full width and the text is larger. Long links, addresses and file names wrap. Mail apps that drop `<style>` still get the fitted width.
+
+## [6.7.0] — 2026-12-29
+
+### Added
+
+- Storage alert (`app/storage_alert.py`): an email to every active admin when the data volume or the host root reaches 85% (`diskcheck.WARN_THRESHOLD`, as for the banner), checked every 15 minutes from the backup scheduler's thread. Each disk is reported once, and again only after it has been below 80%. The switch is in Settings > Domain / Email (`POST /tspro/settings/storage-alert`). New columns `site_setting.storage_alert_enabled` (on by default, for existing installs too) and `storage_alert_sent`.
+
+## [6.6.2] — 2026-12-28
+
+### Changed
+
+- `static/img/apple-touch-icon_tspro.png`, TS Pro admin's default home screen icon, is redrawn for the current iOS corner shape: no lettering, more room around the cards and a pale iridescent sweep (180x180 as before).
+
+## [6.6.1] — 2026-12-28
+
+### Changed
+
+- The table in Settings > Your Access shows only the signed-in role and only what it allows (`_settings_your_access.html`); it compared every role. The footnotes are now a line under the item they apply to.
+
+### Removed
+
+- The dashboard's Your role widget, shown to everyone but admins, and its Customize toggle. What a role can do is in Settings > Your Access. Admins keep the Server widget, and its setting now saves for admins only.
+
+### Fixed
+
+- A closed dialog in the page no longer takes a turn when the page comes in part by part after a login transition (`js/admin/entrance.js`), which held up the first card.
+- The headings in Settings > Your Access keep their height; the pane squeezed them to nothing once it scrolled.
+
+## [6.6.0] — 2026-12-28
+
+### Added
+
+- Three login transitions: Strata (`scene_strata.js`), a flight through sheets of glass with lit openings; Lattice (`scene_lattice.js`), into an endless frame of thin beams; and Basalt (`scene_basalt.js`), between two fields of floating crystal cubes, with refraction traced apart for red, green and blue.
+
+### Changed
+
+- A new install starts with the login transition Stream (`login_bg.NEW_INSTALL`); it was Spectrum. An existing install keeps its choice.
+- After a login transition, the first page comes in part by part instead of fading in whole: the sidebar's rows from the top down and, at the same time, the heading and the cards, each fading in and rising into place (`js/admin/entrance.js`, `html.login-enter`). It takes about 1.3 seconds and starts once the page has loaded. With two-factor sign-in it plays after the code. With the transition off, or with reduced motion, the page opens as before.
+- The login transitions Veil and Stream move at about 40% of their earlier speed. They still take 2.8 seconds: the flight covers less distance, waves and pulses run slower, and the way out opens earlier and more slowly.
+- The preview in Settings > Login Screen (`.la-preview`) scrolls with the settings; it was sticky.
+
+### Fixed
+
+- Reloading with Settings open brings back the section it was on, with the page opened from it (`initModalReopenMemory`); it always came back on Appearance. Its embedded pages no longer overwrite or clear that memory.
+
+### Removed
+
+- The login transition Prism. A site that has it chosen gets Strata (`login_bg.REPLACED`). `engine.js` no longer has the multisampled target only Prism drew on.
+
+## [6.5.0] — 2026-12-28
+
+### Added
+
+- Settings > Login Screen has a choice of login transitions in place of the on/off switch: None, Spectrum (the one there was) and three new flights into the app, Prism, Veil and Stream. The screen swings open like doors in all of them. The cards play them live, and Play full screen shows the chosen one with the background as it is set, saved or not. An install keeps what it had.
+- The new transitions are drawn in 3D with WebGL 2 (`static/js/login_transitions/`), with the colors parted by speed, and end on the color of the page that follows. They run in any browser with WebGL 2, Firefox and Chrome among them, with or without HTTPS; without a graphics card Spectrum plays. A slow computer gets a smaller picture, and reduced motion still skips the transition.
+
+### Fixed
+
+- `install.sh` and `uninstall.sh` no longer stop at `/dev/tty: No such device or address` when run without a terminal, as over plain SSH or from cron. They checked that the device was readable, which it is even when it can't be opened. The installer then uses its environment variables, and the uninstaller says to use `--yes`.
+
+## [6.4.0] — 2026-12-27
+
+### Changed
+
+- The box that asks before signing out fades and slides in and out like the save bar. With reduced motion set, it does neither.
+
+## [6.3.0] — 2026-12-27
+
+### Changed
+
+- Sign out in the sidebar asks first, in a small box above the account card, as it sits next to the Settings button.
+
+## [6.2.0] — 2026-12-27
+
+### Changed
+
+- The Marathon website is a module that the shared code no longer names. `app/websites/` finds it by its `website.py`, and routes, templates, bundles, emails, the page builder and the startup migration ask `site.website` where they used to check `is_marathon`. An install without the module's files has the Fellowship website alone. One whose website is missing goes off the air and keeps its data.
+- A branch can ship an edition of TS Pro: `app/edition/` holds its version (`X.Y.Z-name.N`), release notes and changelog. The version, What's new, Check for updates and the release tools use them when the folder is there.
+
+### Removed
+
+- The Marathon website, with its accounts, themes, page builder elements and scripts. It lives on the `marathon` branch, released as `X.Y.Z-marathon.N` with the image `hyprlab/tspro:marathon`. An install that had it on starts with the Fellowship website, off the air. The Marathon website's data stays in the database and is used again with that image.
+
+### Fixed
+
+- The dashboard's server gauges and online users stop asking the server for numbers once another page takes the dashboard's place.
+
+## [6.1.3] — 2026-12-27
+
+### Fixed
+
+- A signed-in account that waits for approval can claim a marathon at `/account/claim/<slug>` instead of being sent to its waiting page without a word. The answer to the claim settles the account too. The sign-in page of a claim points those without a password yet to the claim form, which adds the claim to their waiting account.
+
+## [6.1.2] — 2026-12-27
+
+### Changed
+
+- Coming up, the marathon lists and TS Pro admin's lists are ordered by what is on now, then by the next meeting (`queries.soonest`).
+- A marathon's hours are worded by its schedule: "3 PM to 4 PM daily", "most days", "Times vary by day", or "7 AM to 8 AM the next day" for one of 24 hours or more.
+- The calendar's week and month draw a bar for each time a marathon is on, not one from its first start to its last end. The date filters leave out marathons without a meeting on those dates.
+- "Add to calendar" gives one entry for each day of a marathon with nights or days off.
+
+### Fixed
+
+- "Live now", the ring, the hours left and the "Happening now" filter follow a marathon's meetings (`app/marathons/timetable.py`). A break of 15 minutes or less doesn't interrupt it. Cards and list rows change by themselves when a meeting starts or ends.
+
+## [6.1.1] — 2026-12-26
+
+### Fixed
+
+- `/account/claim/<slug>` shows the sign-up form, with the marathon on it and the group's known details filled in, to someone without an account. The claim is kept with the form until the emailed code is typed. The account waits for the answer to its claim in every sign-up mode: handing over approves it and sends the password link, declining turns it down. Such accounts are left out of the count of accounts to approve.
+
+## [6.1.0] — 2026-12-26
+
+### Added
+
+- Claims on marathons of groups without an email address (`app/marathons/claims.py`, table `marathon_claim`): asked for at `/account/claim/<slug>`, answered on the Overview and Marathons screens (`app/routes/marathon_claims.py`). Handing over moves the marathon, optionally the group's others, declines rival claims and removes an emptied stand-in group.
+
+### Fixed
+
+- The logo of a Marathon website's header no longer grows on phones, where it ran into the account button.
+
+## [6.0.3] — 2026-12-26
+
+### Fixed
+
+- `_dial.html` lights every hour, at the lengths of `resting`, when the next 24 hours hold no meeting. On other days the hours without one take a tint of the accent: `currentcolor` was the link color there and hardly showed.
+
+## [6.0.2] — 2026-12-26
+
+### Fixed
+
+- `/fellowships` on a Marathon website passes `_frontend_gate`: `before_fellowship` called the view directly, past its blueprint's own check, so the page answered while the site was off.
+- Both website blueprints count a visit before `dispatch.py` hands the request over, which had skipped it.
+
+## [6.0.1] — 2026-12-26
+
+### Fixed
+
+- `login.html` leaves out Request Access and its form until `SiteSetting.setup_complete` is set.
+- The sign-in page drops `#request-access` from its address once it has read it: the script compared addresses with it and took a refused sign-in for a successful one.
+- The TS Pro icon in the sign-in animation keeps its colors, at half the size (`.login-warp-logo--app`). A logo of the install's own is still white.
+
+## [6.0.0] — 2026-12-26
+
+### Added
+
+- Marathon website (`app/marathons/`, `app/routes/marathon_admin.py`, `marathon_settings.py`): a second public website beside the fellowship one, with its own templates, styles, page templates and builder elements (`app/builder/elements/marathon_parts.py`). Public addresses are `/marathons`, `/fellowships` and `/account`.
+- Tables for fellowship types, fellowship accounts, marathons and their meetings (`app/models/marathons.py`). Accounts are separate from `User` and have their own session, sign-in limits and one-use password links.
+- `SiteSetting.site_kind` holds which website is on, and `app/site_kind.py` switches it. `Page.site_kind` keeps the pages of the two apart; existing pages belong to the fellowship website.
+- Themes for the Marathon website (`app/marathons/themes.py`, `static/marathons/css/themes/`, templates `heroes/` and `cards/`): Daybreak, Transit, Playbill, Evergreen, Night Shift, Patchwork, Noticeboard, Lava Lamp, Accordion and Lights On. `marathon_settings_json` stores only what differs from the theme, and the changes to each theme under `looks`.
+- A new Marathon website starts with Night Shift (`themes.DEFAULT`), light pages, and the logos, icon and link preview image in `app/marathons/starter/`, which `seed.py` copies to the uploads under the setting each is named for.
+- Design panels for the `mx_*` builder elements (`app/builder/elements/_marathon_design.py`, `_marathon.css`).
+- The marathon editor (`app/marathons/editor.py`) is open at two desks (`desk.py`): a fellowship's account, and TS Pro admin (`app/routes/marathon_editor.py`). An account made for a group with no email address gets a stand-in address ending in `@no-email.invalid`, which no mail goes to. Its Artwork tab takes the marathon's artwork and the group's logo; a marathon without artwork shows the logo at the top, or the fellowship's letters.
+- Marathon artwork (`app/marathons/artwork.py`) is stored only as WebP, at most 2048 px on its long side, in sRGB. `/pub/marathon-art/<name>.jpg` is its JPEG version (`thumbnails.ensure_jpeg`, quality 80), made when first asked for and deleted with the artwork. `og:image` points to it, and a request whose `Accept` doesn't name WebP is redirected to it. A picture can be 10 MB (`MAX_MB`), checked in the browser (`drop.js`), by the views, and as the most a request to the Marathon website may hold (`MAX_REQUEST`, set before CSRF reads the form).
+- A group logo with see-through parts is stored as PNG (`artwork.store_logo`). `static/marathons/js/header.js` puts white or near black behind it only where it would be hard to see.
+- Segmented controls and day tabs on marathon pages have one shape that slides to the chosen part (`static/marathons/js/segments.js`). The clock choice on a marathon's page changes the times in place.
+- A marathon's schedule states the usual length and language once (`schedule.usual`), and a meeting only what differs from them.
+- The marathon filter bar shows the search, the format and a Filters button. What is chosen stays visible as labels that remove it (`Filters.applied`). Results follow while typing, and `static/marathons/js/morph.js` updates the bar without replacing it.
+- Marathon lists grow on scrolling (`static/marathons/js/grow.js`, `app/marathons/paging.py`): the results, the Fellowships page and a group's past marathons. `?show=` is how far down a list goes, so Back finds the place again. Without JavaScript a Show more link does the same.
+- Marathon search by place (`app/marathons/search.py`, `places.py`, `fold.py`): names of regions, counties and countries from `places.db`, built from GeoNames files by `scripts/build_places.py`. Groups and marathons store `country`, `city`, `postal_code` and `place_terms` (`models/marathons.py`, `Placed`), and `region` is the label made from them. Places typed before are worked out at boot (`places.fill`).
+- The marathon schedule editor saves the start, end, time zone and slot length (`marathon.slot_minutes`) with the meetings, and lists the open slots between them (`static/marathons/js/span.js`). Open slots aren't stored.
+- Platforms for online marathons (`app/marathons/platforms.py`): Zoom, Google Meet, Microsoft Teams, Discord, Room and others, told from the link, else by the group's choice (`marathon.platform`). `zoom_url`, `zoom_id`, `zoom_passcode` and `zoom_phone` of `marathon` and `marathon_meeting` are now `online_*`; `_marathon_columns()` renames them.
+- The marathon editor's tabs and saves load in place (`static/marathons/js/tabs.js`): the page is fetched as before and its `data-part` elements take the place of the old ones. Back and Forward work, unsaved changes are asked about, and without JavaScript the links and forms still do the same.
+- Schedule import for marathons (`app/marathons/importing/`, `static/marathons/js/importer.js`): free text or CSV up to 100 KB, column matching, and a look at the meetings before they join the editor. The site keeps nothing between the steps.
+- Self-service sign-up for fellowship accounts: `signup` (`open`, `approval`, `closed`), `signup_check` and `signup_tell` in the Marathon website's settings. A sent form waits in the table `marathon_signup` until the six-digit code from the email is typed (`app/marathons/join_code.py`, `/account/join/code`), and only then becomes an account. Sign-up needs email; without it the form is closed.
+- `marathon.slot_every`: the minutes from one slot's start to the next one's, for a break between them; 0 for none. Offered for slots shorter than an hour.
+- Admin tools for fellowship accounts (`app/routes/marathon_accounts.py`): edit, reset password, unlock and `marathon_account.password_reset_allowed`. They share the Reset password dialog (`_pwreset_modal.html`, `pwreset_action`) and the password generator (`users/_pwgen_fields.html`) with the Users screen, and are in the activity log.
+- Two-factor sign-in for fellowship accounts (`app/marathons/second_factor.py`). The columns and methods are a mixin shared with `User` (`app/models/second_factor.py`), and wrong codes have their own limit (`mx_code`).
+- `require_2fa` in the Marathon website's settings asks every fellowship account for two-factor sign-in. While it is on, setup can't be skipped and a group can't turn it off.
+- Favicon, home screen icon and link preview settings for the Marathon website (`app/marathons/icons.py`; `tab_icon`, `home_icon`, `home_name`, `og_enabled` and `og_title` in its settings), with built-in icons in `static/marathons/img/`. The screen shares its previews with the Fellowship website's Branding (`_branding_parts.html`, `js/fe_branding.js`). `website_face()` names the website that is on for the page editor's search result.
+- `logo` and `logo_dark` in the Marathon website's settings (`app/marathons/logos.py`): SVG or a picture, kept as PNG. A page carries both with the brightness of their parts, and `static/marathons/js/header.js` shows the one made for the background, or the other when its faintest parts have clearly more contrast there. `logo_name` shows the name beside them. Emails get theirs from `/pub/marathon-logo/<light|dark>.png`, a PNG of at most 1320 by 192 pixels, six times the size it shows at, chosen by the color at the top of the email.
+- `mode_switch` in the Marathon website's settings: off takes away the visitors' light and dark button and ignores what they chose before.
+- The Marathon website's header and footer have the Fellowship website's Header and Footer screens and page builder. `app/marathons/parts.py` gives those screens the fields of the website that is on: the Marathon website's are in `site_setting.marathon_parts_json`, and its menu in the table `marathon_nav_item`. Its header and footer are always drawn from builder trees, the default ones in `app/builder/marathon_convert.py`.
+- Donations for the Marathon website (`app/marathons/donations.py`, `/tspro/marathons/donations`, builder element `mx_donations`): costs, amounts received and who gets the rest, kept in cents in the website's settings.
+- Builder elements `mx_points` (titled points) and `mx_person` (photo, text, links and the button of the Donations screen) for the Marathon website. The About page template uses the first, and the page is seeded at `/about` and in the menu.
+- `/tspro/marathons/groups` lists the approved groups with their fellowship types, `/tspro/marathons/groups/<slug>` the marathons of one group and `/tspro/marathons/fellowships/<slug>` those of one type.
+- The Marathon website's overview is a widget grid with a Customize drawer. `user.marathon_dash_json` holds the order and the hidden widgets. Both overviews take their numbers from `app/website_overview.py` and their shared widgets and drawer from `_website_widgets.html`.
+- Dialogs on the Marathon website's admin screens are drawers (`.modal--drawer`). Those it shares with other screens become drawers there (`admin/page-swap.js`, `data-drawers` on the section menu).
+- `POST /tspro/marathons/accounts/bulk` deletes the accounts checked in the list, through the shared bulk selection of `admin/controls.js`.
+- Web addresses in marathon forms are completed and checked in the browser and on the server (`app/marathons/links.py`, `static/marathons/js/links.js`).
+- `marathon_account.meets_online` and `meets_in_person`, set by the sign-up form and the group's profile.
+- Each theme's hero moves and follows the pointer (`static/marathons/js/heroes/`, one module per hero, loaded by `site.js` only where there is a hero). It runs only while the hero is in view, never for visitors who ask for less motion, and the hero's "Keep the picture still" switch turns it off.
+- Marathon pages fill the window up to 2400px (`--mx-page` in `static/marathons/css/base.css`), with more columns as there is room. Builder sections take that width through `--site-section-width` and `--site-section-gutter`, unless Global styles set their own.
+- `scripts/marathon_demo.py` fills a development install with made-up groups and marathons, and takes them out again.
+- Email styles (`app/email_styles.py`): a look for `email/branded.html` made from each theme of the website that is on, plus `standard`, today's look. The choice is `site_setting.frontend_email_style` or `email_style` in the Marathon website's settings, empty to follow the website's theme. The screen is `/tspro/frontend/email-style` (`app/routes/email_style.py`). With no website on, emails keep the standard look.
+- `app/marathons/theme_css.py` reads the colors, fonts and corners of a Marathon theme from its stylesheet, with `var()` and `color-mix()` worked out.
+- Bricolage Grotesque, Anton, Anybody, Bevan, Shrikhand and Young Serif fonts, self-hosted.
+- Maintenance page (`app/maintenance.py`, `SiteSetting.maintenance_on` and `maintenance_json`, Site > Maintenance): every public address of the website that is on answers 503 with `Retry-After` and a page in the look of its theme. Signed-in admins and website editors still see the site, and files, `/tspro` and the API stay open. The page asks every minute whether the site is back.
+- Staging sync for the Marathon website: `app/bundle/marathon.py` carries its settings, header, footer, menu, fellowship types and pages with the fonts, icons and files they use. Marathons, accounts, sign-up settings and received donations stay with each install. `ping` answers with the website that is on, `pull` takes `?site=marathon`, and a sync to a version that doesn't know the Marathon website is refused before anything is sent.
+
+### Changed
+
+- The Header and Footer screens no longer say beside **Open page builder** which layout the public site shows.
+- The Customize panels of the Dashboard (`#dashboard-customize-modal`) and of the Fellowship website's overview are drawers (`.modal--drawer`).
+- The footer of `email/branded.html` says Trusted Servants Pro beside the icon, not only when there is no icon.
+- `/static/fonts/` and `css/admin/00-fonts.css` are open to other origins, so that mail apps can load the fonts of an email.
+- The test email in Settings has an HTML part in the site's email style.
+- `send_mail` puts the logos of a branded email inside it (`app/mail_pictures.py`): as related parts with a content ID over SMTP, and as `inline_images` in the relay's payload, which TS Pro Relay reads from 2.2.0. An earlier relay ignores the field and the logos stay links to the site.
+- The page builder is called "page builder (alpha)" on every screen (`NAME` and `TITLE` in `app/builder/__init__.py`, `builder_name` and `builder_title` in templates). A popover (`_builder_alpha.html`), opened by "Why alpha?" on the edit screens and by the name in the builder's top bar, says why and how to work with it safely.
+- "Web Frontend" is "Fellowship website" on every screen. Addresses and setting names are the same as before.
+- The admin and the Marathon website share one stylesheet of `@font-face` rules, `css/admin/00-fonts.css`.
+- `image_lightbox.js` also opens the picture behind a link marked `[data-lightbox]`, and its styles are in `css/image_lightbox.css`, for both TS Pro admin and the Marathon website. Its buttons stay on the right when there's one photo.
+- The counts behind the sidebar badges moved to `app/attention.py`, and the website part of the admin search to `app/routes/search_website.py`.
+- The website export, import and staging sync moved from `app/routes/frontend_export.py` and `frontend_import.py` to the package `app/bundle/` (format 6). Bundles of older versions still import, and older versions can still sync the Fellowship website with this one.
+- An import updates pages with the same address in place, updates fonts and icons by their file, and keeps those the other website uses. A Fellowship bundle leaves `frontend_enabled` and `frontend_module_enabled` alone while the Marathon website is on.
+- `.br-card`, the link preview on the branding screens, has the same thin border on every side.
+- SQLite runs with a write-ahead log and `synchronous=NORMAL` (`app/setup/database.py`), except where the data folder is on a network or shared file system. A save waits up to 15 seconds for the one before it.
+- Workers do their start-up work on the database one after the other (`one_at_a_time`).
+- Finished pages of the Marathon website are kept for up to 30 seconds in each worker (`app/page_cache.py`), for visitors who aren't signed in. A kept page ends at the next full minute and at any save of something a page shows.
+- `gunicorn.conf.py` holds the server's settings. It starts two workers for each processor, one for each 400 MB of memory at most, from 2 to 8, or what `TSP_WORKERS` says. It was always 2.
+- Visits past 366 days or 500,000 rows become daily totals in the new table `visitor_day` (`app/visitor_history.py`), once a day by the backup scheduler's thread. `summary` and `daily_series` count both.
+- An open marathon page asks for what changed within 3 seconds of a meeting's start or end. This and the next part of a long list no longer count as visits.
+- Inter comes in one file for each alphabet (`scripts/subset_inter.py`, rules in `css/admin/00-fonts.css`), and a browser loads only what a page uses: 107 KB for English instead of 352 KB. No character was dropped. The page builder uses the same rules.
+- Browsers may show a public page of either website again as it was left when the visitor goes back (`Cache-Control: private, no-cache` instead of `no-store`). `js/site/back.js` loads it again when a setting of the visitor changed or its `data-page-sign` is not the site's any more, and on the Marathon website also when a meeting on it started or ended or the calendar's present line moved. The Marathon website's sign (`app/marathons/freshness.py`) follows saves and meeting times. The Fellowship website's (`app/page_sign.py`) is a hash of the finished page. Pages for people who are signed in, pages with forms and lists of members stay `no-store`.
+- The random choices of a page's dynamic background follow from one seed (`app/chance.py`), which the page carries.
+- The live meeting bar's script is `js/site/live-bar.js`. It gets the seconds until a meeting opens or ends (`live_turn` in `app/utility_bar.py`, `turn` in `/api/live-meeting`) and asks again within 2 seconds of that. It used to notice within 30 seconds.
+- The first visit to the Marathon website loads the page a second time only when the visitor's time zone differs from the one used, and counts as one visit.
+
+### Fixed
+
+- References to custom fonts and icons (`custom:<id>`) are corrected on import when the ids differ between two installs.
+- `call_on_close` functions run for files Werkzeug passes through (`_finish_downloads` in `app/setup/request_hooks.py`), so temporary exports, decrypted backups and sync bundles are deleted after the download.
+- Page builder: the rich text input (now `controls-rich.js`) styles links and shows the one at the caret in a bar with its address, a page chooser, Open in new tab and Remove. The link button opened a prompt that ignored a link already there. Typed domains get `https://`, email addresses `mailto:`.
+- Page builder: an element the server draws stays as it was until the new HTML arrives, and then only what differs changes (`ssr.js`, `patch.js`). It used to be a placeholder until typing paused, which also moved everything below it.
+- Thumbnails are written under a passing name and moved into place (`_save_thumb` in `app/thumbnails.py`). A second request could be sent a half-written file, which browsers then kept for a month.
+- The website admin's save bar (`static/js/admin/save-bar.js`, out of `fe-admin.js`) comes back for an edit made after a save whose reload was called off; it stayed faded out with its button disabled. An edit made while a save runs keeps the page from reloading over it, and the browser no longer puts unsaved text back into the fields on Back.
+- **Reload now** on the update notice (`static/js/admin/update-banner.js`, out of `dashboard.js`) is a link to a fresh address instead of a call to `location.reload()`, which could do nothing. Over unsaved edits, the page builder's included, the notice itself asks first, and an open builder opens again after the reload. The dashboard's polls no longer stop when a page is about to unload but stays.
+- The live meeting bar and the hyperlist keep a meeting that runs past midnight until its end, and show one that starts after midnight once it opens the evening before (`_spans` in `app/utility_bar.py`).
+- Zoom account overlaps count across midnight and from Sunday into Monday (`app/schedule_times.py`, also used by the live meeting bar): in the marks on the Zoom Accounts screens and in the check when a meeting is saved. The weekly calendar shows a meeting that runs past midnight on both days.
+- `.lst-bulkbar` is a flex row again: its `display` was missing.
+- Global styles' tablet and phone values apply again (`resolve` in `app/builder/styles.py`). Its defaults, and styles saved from them, used Hyprweb's breakpoint ids, which wrote no media query. Where nothing else is set, section padding goes from 96px to 72px on tablets and 56px on phones, and on phones the sides from 32px to 20px, the gap between columns from 32px to 24px, and Icon Box and Image Box titles from 28px to 23px. The `hw-h1` to `hw-h4` and `hw-text-lead` sizes follow too.
+
 ## [5.3.1] — 2026-12-23
 
 ### Fixed

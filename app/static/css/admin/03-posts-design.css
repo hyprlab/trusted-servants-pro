@@ -314,7 +314,7 @@ html[data-theme="dark"] .post-chip-public       { background: rgba(22, 163, 74, 
   font: inherit;
 }
 
-/* ── Design page (Web Frontend → Design) ───────────────────────────────
+/* ── Design page (Website → Design) ───────────────────────────────
    Preview stage on the left, inspector-style controls on the right,
    one tab per element family. Controls and preview are driven by
    static/js/design_studio.js; the preview's own styles live in

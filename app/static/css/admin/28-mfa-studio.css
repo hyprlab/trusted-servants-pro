@@ -175,6 +175,8 @@
 .st-na { margin: 12px 18px 0; padding: 10px 12px; border-radius: var(--r-md); font-size: var(--fs-sm);
   background: color-mix(in srgb, #f59e0b 12%, transparent); color: var(--text);
   border: 1px solid color-mix(in srgb, #f59e0b 35%, transparent); }
+/* Under a preview it lines up with the preview: the column has its own padding. */
+.st-preview > .st-na { margin-inline: 0; }
 .st-na .icon { width: 15px; height: 15px; vertical-align: -3px; margin-right: 4px; color: #b45309; }
 .is-na { opacity: .5; }
 .st-field { display: flex; flex-direction: column; gap: var(--gap-xs); margin: 0; }
@@ -184,7 +186,7 @@
 .st-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--gap-lg); }
 .st-group-body { display: flex; flex-direction: column; gap: var(--gap-lg); }
 
-/* ── Web Frontend overview: site status strip and widget details ──── */
+/* ── Website overview: site status strip and widget details ──── */
 .fe-admin-main .fe-status-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 0; padding: 0; overflow: hidden; }
 .fe-ss-item { display: flex; align-items: center; gap: var(--gap-lg); padding: 16px 18px; min-width: 0;
@@ -197,7 +199,8 @@ a.fe-ss-item:hover { background: var(--hover); text-decoration: none; }
 .fe-ss-icon .icon { width: 17px; height: 17px; }
 .fe-ss-label { font-size: var(--fs-2xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
   display: flex; align-items: center; gap: var(--gap-2xs); }
-.fe-ss-value { font-size: var(--fs-sm); font-weight: 600; margin-top: 2px; }
+.fe-ss-item > div { min-width: 0; }
+.fe-ss-value { font-size: var(--fs-sm); font-weight: 600; margin-top: 2px; overflow-wrap: anywhere; }
 .fe-admin-main .fe-status-sync { padding: 16px 18px; margin-top: 0; border-top: 0; }
 .fe-status-sync .dash-sync-actions { display: flex; flex-wrap: wrap; gap: var(--gap-sm); align-items: center; }
 .fe-dw-counts { margin: 0 0 8px; }
@@ -281,7 +284,7 @@ a.fe-ss-item:hover { background: var(--hover); text-decoration: none; }
 .serp p { -webkit-line-clamp: 3; margin: 0; color: #4d5156; font-size: 14px; line-height: 22px; }
 .br-serp-host { font-size: 12px; color: #4d5156; }
 .br-card { display: flex; flex-direction: column; max-width: 420px; overflow: hidden; background: #fff; color: #0f172a;
-  border: 1px solid var(--border); border-left: 4px solid #cbd5e1; border-radius: var(--r-md); }
+  border: 1px solid var(--border); border-radius: var(--r-md); }
 .br-card img { width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; }
 .br-card-body { display: flex; flex-direction: column; gap: var(--gap-3xs); padding: 10px 12px; font-size: 13px; }
 .br-card-body b { font-size: 14px; }

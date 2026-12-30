@@ -60,7 +60,9 @@
     <span class="lt-box lt-box--empty" title="An empty section to fill"></span>
     {%- endif -%}
   {%- else -%}
-    <span class="lt-generic"></span>
+    {%- set own = namespace(html='') -%}
+    {%- for w in websites() if w.thumbs %}{% import w.thumbs as thumbs %}{% set own.html = own.html or thumbs.block(t) %}{% endfor -%}
+    {{ own.html or '<span class="lt-generic"></span>'|safe }}
   {%- endif -%}
 {%- endmacro %}
 

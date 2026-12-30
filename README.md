@@ -32,7 +32,7 @@ persistent volume.
 
 ## Features
 
-- A themeable public website with a page builder, header and footer studios,
+- A themeable public website with a page builder (alpha), header and footer studios,
   menus, forms and popups, built on a Staging copy and pushed to Live.
 - In-person, online and hybrid meetings with schedules, Zoom details,
   libraries and files, and a public schedule that marks meetings happening now.
@@ -101,7 +101,7 @@ to see. GitHub is asked for a newer release only when an admin presses Check
 for updates, and other outside services (an email relay or SMTP server,
 off-site backups, Cloudflare Turnstile) are reached only once an admin sets
 them up. An admin can let an outside AI agent edit the public website over
-MCP; that is off unless turned on, and reaches only the Web Frontend admin.
+MCP; that is off unless turned on, and reaches only the website admin.
 
 ## AI notice
 

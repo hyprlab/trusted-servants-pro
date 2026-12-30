@@ -86,7 +86,7 @@ window.tspAdmin = {};
   const menu = document.getElementById("menu-toggle");
   const side = document.querySelector(".sidebar");
 
-  // Hide main sidebar switch in the Web Frontend subnav: hides or shows the
+  // Hide main sidebar switch in the website subnav: hides or shows the
   // main app sidebar at once, then saves the per-user pref. A failed
   // save puts the switch and the layout back.
   document.addEventListener("change", e => {
@@ -124,10 +124,20 @@ window.tspAdmin = {};
       if (side.contains(e.target) || (menu && menu.contains(e.target))) return;
       side.classList.remove("open");
     });
+    // Escape closes what is on top only: the Sign out question (the browser
+    // does that), a pop-up, then the sidebar, and a side pane last.
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      if (document.querySelector("#signout-ask:popover-open")) { e.stopPropagation(); return; }
+      if (!side.classList.contains("open") || document.querySelector(".modal.open:not(.modal--drawer)")) return;
+      e.stopPropagation();
+      side.classList.remove("open");
+      menu.focus();
+    }, true);
     side.querySelectorAll("nav a").forEach(a =>
       a.addEventListener("click", () => {
         // Auto-hide context (body.fe-admin-autohide): when the click
-        // is leaving the Web Frontend admin entirely (i.e. the link
+        // is leaving the website admin entirely (i.e. the link
         // does not go to another /frontend/… page), keep the sidebar
         // open through the navigation. The destination page won't
         // carry the auto-hide body class so its own sidebar will be

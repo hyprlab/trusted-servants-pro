@@ -119,6 +119,7 @@ SITE_SETTING_COLUMNS = (
     ("login_particle_speed", "INTEGER NOT NULL DEFAULT 85"),
     ("login_particle_size", "INTEGER NOT NULL DEFAULT 185"),
     ("login_transition_enabled", "BOOLEAN NOT NULL DEFAULT 1"),
+    ("login_transition", "VARCHAR(16) NOT NULL DEFAULT 'spectrum'"),
     ("login_bg_mode", "VARCHAR(16)"),
     ("login_bg_gradient_json", "TEXT"),
     ("login_bg_dynamic_key", "VARCHAR(64)"),
@@ -150,6 +151,9 @@ SITE_SETTING_COLUMNS = (
     ("frontend_404_cta_url", "VARCHAR(500)"),
     ("frontend_404_image_filename", "VARCHAR(500)"),
     ("frontend_module_enabled", "BOOLEAN NOT NULL DEFAULT 1"),
+    ("site_kind", "VARCHAR(16) NOT NULL DEFAULT 'fellowship'"),
+    ("maintenance_on", "BOOLEAN NOT NULL DEFAULT 0"),
+    ("maintenance_json", "TEXT"),
     ("mcp_enabled", "BOOLEAN NOT NULL DEFAULT 0"),
     ("frontend_enabled", "BOOLEAN NOT NULL DEFAULT 0"),
     # Cookie & privacy compliance — see app/cookie_compliance.py
@@ -262,6 +266,7 @@ SITE_SETTING_COLUMNS = (
     ("frontend_theme", "VARCHAR(64) NOT NULL DEFAULT 'classic'"),
     ("frontend_theme_states_json", "TEXT"),
     ("frontend_default_theme", "VARCHAR(16) NOT NULL DEFAULT 'system'"),
+    ("frontend_email_style", "VARCHAR(64)"),
     ("frontend_footer_width_mode", "VARCHAR(16) NOT NULL DEFAULT 'boxed'"),
     ("frontend_footer_max_width", "INTEGER NOT NULL DEFAULT 1160"),
     ("frontend_footer_padding_pct", "INTEGER NOT NULL DEFAULT 5"),
@@ -386,7 +391,7 @@ USER_COLUMNS = (
     ("dash_show_release_notes", "BOOLEAN NOT NULL DEFAULT 1"),
     ("fe_admin_autohide_sidebar", "BOOLEAN NOT NULL DEFAULT 1"),
     ("dash_order_json", "TEXT"),
-    # Web Frontend overview widget toggles + order.
+    # Website overview widget toggles + order.
     ("fe_dash_show_status", "BOOLEAN NOT NULL DEFAULT 1"),
     ("fe_dash_show_visitor_metrics", "BOOLEAN NOT NULL DEFAULT 1"),
     ("fe_dash_show_pages", "BOOLEAN NOT NULL DEFAULT 1"),
@@ -474,7 +479,7 @@ SITE_SETTING_LATER_COLUMNS = (
     ("frontend_site_index_show_library", "BOOLEAN NOT NULL DEFAULT 1"),
     ("frontend_site_index_bg_dynamic_key", "VARCHAR(64)"),
     ("frontend_site_index_bg_dynbg_config_json", "TEXT"),
-    # Frontend asset caching (Web Frontend → Caching).
+    # Frontend asset caching (Website → Caching).
     ("media_cache_enabled", "BOOLEAN NOT NULL DEFAULT 1"),
     ("media_cache_max_age", "INTEGER NOT NULL DEFAULT 604800"),
     ("media_cache_immutable", "BOOLEAN NOT NULL DEFAULT 1"),
@@ -483,6 +488,16 @@ SITE_SETTING_LATER_COLUMNS = (
     ("media_cache_autobump", "BOOLEAN NOT NULL DEFAULT 1"),
     ("media_cache_version", "INTEGER NOT NULL DEFAULT 1"),
     ("media_cache_cleared_at", "DATETIME"),
+    # The email when storage is nearly full (Settings > Domain / Email).
+    ("storage_alert_enabled", "BOOLEAN NOT NULL DEFAULT 1"),
+    ("storage_alert_sent", "VARCHAR(64)"),
+    # Who gets the email alerts (Settings > Email Alerts).
+    ("backup_alert_to", "VARCHAR(500)"),
+    ("storage_alert_to", "VARCHAR(500)"),
+    ("alerts_off", "TEXT"),
+    # The run book (app/runbook/).
+    ("runbook_enabled", "BOOLEAN NOT NULL DEFAULT 0"),
+    ("runbook_alert_to", "VARCHAR(500)"),
 )
 
 # A page's particles (app/page_look.py).

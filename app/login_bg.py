@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The sign-in screen's left panel: its background and particle layer.
+"""The sign-in screen's left panel, its background and particle layer, and
+the transition that follows signing in.
 
 One resolver feeds the three screens that show the panel (sign in, MFA
 challenge, MFA setup) and the Settings > Login Screen
@@ -51,12 +52,19 @@ DEFAULT_GRADIENT = {
 # Theme modes in which the fellowship logo is recolored with the text.
 LOGO_ADAPT = ("off", "light", "dark", "both")
 
+# What plays between signing in and the app (static/js/login_transitions/).
+# The flights need WebGL 2; a browser without it gets the spectrum.
+FLIGHTS = ("strata", "lattice", "basalt", "veil", "stream")
+TRANSITIONS = ("off", "spectrum", *FLIGHTS)
+# Saved under the name of one that is gone: what took its place.
+REPLACED = {"prism": "strata"}
+
 EFFECTS = ("off", "network", "stars", "fireflies", "bubbles", "snow", "waves", "orbits", "rain")
 
 # The sign-in screen of a new install, until an admin changes it: the
 # mesh-gradient dynamic background with a random pastel palette in light
-# mode and a muted one in dark, no particle layer, and the fellowship logo
-# recolored with the text in dark mode. The settings row's column defaults
+# mode and a muted one in dark, no particle layer, the fellowship logo
+# recolored with the text in dark mode, and Stream on the way in. The settings row's column defaults
 # read these (app/models/site_settings.py), so they apply to a row created from now on;
 # an install that already has one keeps what it shows today, including the
 # wave that a row with no saved type falls back to in resolve().
@@ -86,6 +94,7 @@ NEW_INSTALL = {
     "login_particle_effect": "off",
     "login_particle_speed": 30,
     "login_logo_adapt": "dark",
+    "login_transition": "stream",
 }
 
 _HEX = re.compile(r"#[0-9a-fA-F]{6}")
@@ -108,6 +117,16 @@ def clamp_int(v, lo, hi, default):
     except (TypeError, ValueError):
         return default
     return max(lo, min(hi, n))
+
+
+def transition(site):
+    """The key of the transition after signing in, or "off"."""
+    if not getattr(site, "login_transition_enabled", True):
+        return "off"
+    # No settings row yet: what the row will hold once it is created.
+    key = site.login_transition if site else NEW_INSTALL["login_transition"]
+    key = REPLACED.get(key, key)
+    return key if key in TRANSITIONS else "spectrum"
 
 
 def normalize_gradient(raw):
@@ -276,5 +295,5 @@ def resolve(site):
         "particle_color": hex_or_none(getattr(site, "login_particle_color", None)) or "#ffffff",
         "particle_opacity": clamp_int(getattr(site, "login_particle_opacity", None), 0, 100, 100),
         "logo_adapt": logo_adapt if logo_adapt in LOGO_ADAPT else "off",
-        "transition": bool(getattr(site, "login_transition_enabled", True)) if site else True,
+        "transition": transition(site),
     }

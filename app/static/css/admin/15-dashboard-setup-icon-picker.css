@@ -439,6 +439,7 @@ body.setup-body { margin: 0; min-height: 100vh; background: var(--bg);
   from { opacity: 0; transform: translateY(12px) scale(.98); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
+.version-update-banner[hidden] { display: none; }
 .version-update-banner-title { font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; }
 .version-update-banner-ver { color: var(--muted); font-weight: 500; margin-left: 4px; font-variant-numeric: tabular-nums; }
 .version-update-banner-actions { display: flex; gap: var(--gap-xs); flex: 0 0 auto; }

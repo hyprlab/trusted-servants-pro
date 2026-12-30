@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Small colour utilities. Currently: derive a dark-mode variant of a hex colour.
+"""Small colour utilities: the dark-mode variant of a hex colour, and ``mix()``,
+which gives in plain hex what color-mix() does in CSS.
 
-The transform inverts HSL lightness around 50% while preserving hue and
+The dark variant inverts HSL lightness around 50% while preserving hue and
 saturation, then clamps to a 15–85% band so extreme colours stay visible on
 the opposite background. Exposed as a Jinja filter ``| dark_variant``.
 """
@@ -118,3 +119,62 @@ def dark_variant(hex_color, target_l=0.70, sat_cap=0.75):
     new_s = min(sat_cap, s)
     nr, ng, nb = _hsl_to_rgb(h, new_s, new_l)
     return _rgb_to_hex(nr, ng, nb)
+
+
+# ———— Mixing, as CSS color-mix() does ————
+
+
+def _channels(color):
+    digits = color.lstrip("#")
+    digits = "".join(c * 2 for c in digits) if len(digits) == 3 else digits
+    return [int(digits[i : i + 2], 16) / 255 for i in (0, 2, 4)]
+
+
+def _joined(rgb):
+    return "#" + "".join(f"{round(min(1, max(0, c)) * 255):02x}" for c in rgb)
+
+
+def _times(rows, values):
+    return [sum(a * b for a, b in zip(row, values, strict=True)) for row in rows]
+
+
+# sRGB to OKLab and back (https://bottosson.github.io/posts/oklab/).
+_TO_LMS = (
+    (0.4122214708, 0.5363325363, 0.0514459929),
+    (0.2119034982, 0.6806995451, 0.1073969566),
+    (0.0883024619, 0.2817188376, 0.6299787005),
+)
+_TO_LAB = (
+    (0.2104542553, 0.7936177850, -0.0040720468),
+    (1.9779984951, -2.4285922050, 0.4505937099),
+    (0.0259040371, 0.7827717662, -0.8086757660),
+)
+_FROM_LAB = (
+    (1, 0.3963377774, 0.2158037573),
+    (1, -0.1055613458, -0.0638541728),
+    (1, -0.0894841775, -1.2914855480),
+)
+_FROM_LMS = (
+    (4.0767416621, -3.3077115913, 0.2309699292),
+    (-1.2684380046, 2.6097574011, -0.3413193965),
+    (-0.0041960863, -0.7034186147, 1.7076147010),
+)
+
+
+def _oklab(rgb):
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+    return _times(_TO_LAB, [c ** (1 / 3) for c in _times(_TO_LMS, linear)])
+
+
+def _from_oklab(lab):
+    linear = _times(_FROM_LMS, [c**3 for c in _times(_FROM_LAB, lab)])
+    return [12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055 for c in linear]
+
+
+def mix(first, share, second, space="oklab"):
+    """``share`` percent of one hex color in another, as CSS color-mix()."""
+    a, b = _channels(first), _channels(second)
+    if space == "oklab":
+        a, b = _oklab(a), _oklab(b)
+    mixed = [x * share / 100 + y * (1 - share / 100) for x, y in zip(a, b, strict=True)]
+    return _joined(_from_oklab(mixed) if space == "oklab" else mixed)

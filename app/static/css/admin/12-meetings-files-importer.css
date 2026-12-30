@@ -472,7 +472,7 @@
    fieldset, tone sliders, colour rows); these rules only lay them out. */
 .settings-pane[data-pane="login-screen"] .data-card > .login-appearance-form { gap: var(--stack-gap); }
 .login-appearance-form .dynbg-modal-fieldset { margin: 0; gap: var(--gap-lg); }
-.la-preview { position: sticky; top: 0; z-index: 3; height: 200px; border-radius: var(--r-lg); overflow: hidden;
+.la-preview { position: relative; z-index: 0; height: 200px; border-radius: var(--r-lg); overflow: hidden;
   border: 1px solid var(--border); background: var(--panel-2); display: grid; place-items: center; }
 .la-preview-bg, .la-preview-dyn, .la-preview-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .la-preview-dyn { z-index: 0; }
@@ -492,6 +492,24 @@
 .fe-dynbg-picker-thumb.la-type-thumb--wave { background: linear-gradient(170deg, #16c2ba 0%, #1883d5 50%, #5a1ce5 100%); }
 .fe-dynbg-picker-thumb.la-type-thumb--gradient { background: conic-gradient(from 200deg at 30% 70%, #0a3eb5, #2e6bff, #7bb8ff, #0a3eb5); }
 .fe-dynbg-picker-thumb.la-type-thumb--solid { background: var(--access); }
+/* Login transition: each card holds a small sign-in screen that its
+   transition plays on; .lt-full is the same over the whole window. */
+.fe-dynbg-picker.lt-grid { margin: 0; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.lt-grid .lt-thumb { height: auto; aspect-ratio: 16 / 9; }
+.login-split.lt-mini { position: absolute; inset: 0; min-height: 0; grid-template-columns: 1fr 1fr; }
+.lt-mini .login-hero, .lt-mini .login-form-pane { min-height: 0; padding: 0; }
+.lt-mini .login-form-pane, .lt-form { display: flex; flex-direction: column; gap: 5px; align-items: stretch; justify-content: center; }
+.lt-mini .login-form-pane { padding: 0 20%; }
+.lt-mini i, .lt-mini b, .lt-form i, .lt-form b { display: block; height: 7px; border-radius: 2px; border: 1px solid var(--border); }
+.lt-mini b, .lt-form b { background: var(--access); border-color: var(--access); }
+.lt-form { width: 100%; max-width: 300px; gap: 18px; }
+.lt-form i, .lt-form b { height: 40px; border-radius: var(--r-sm); }
+/* Standing in where a transition can't play, or shouldn't by itself. */
+.lt-poster .login-hero, .lt-poster .login-form-pane, .lt-poster .login-warp-canvas { visibility: hidden; }
+.lt-poster .login-warp { opacity: 1; background: var(--lt-still, linear-gradient(200deg, #ffd400, #2ee6a0, #2b7bff, #e63cd0)) center / cover; }
+.lt-note { margin: 0; }
+.login-split.lt-full { position: fixed; inset: 0; z-index: 9000; min-height: 0; cursor: pointer; animation: login-page-fade-in 260ms ease-out both; }
+.login-split.lt-full.lt-leaving { opacity: 0; transition: opacity 400ms ease; animation: none; }
 .la-panel, .la-particle-opts { display: flex; flex-direction: column; gap: var(--gap-lg); }
 .la-panel[hidden], .la-particle-opts[hidden], .login-appearance-form [data-la-show][hidden] { display: none !important; }
 .la-field { display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap-xs); }
@@ -517,7 +535,7 @@
 .login-appearance .dynbg-modal-color-controls .dynbg-modal-color-clear { grid-column: 5; justify-self: start; }
 @media (max-width: 600px) {
   .la-direction { grid-template-columns: 1fr; }
-  .fe-dynbg-picker.la-type-grid, .fe-dynbg-picker.la-effect-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fe-dynbg-picker.la-type-grid, .fe-dynbg-picker.la-effect-grid, .fe-dynbg-picker.lt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .login-appearance .dynbg-modal-color-row { grid-template-columns: minmax(0, 1fr); gap: var(--gap-xs); }
 }
 

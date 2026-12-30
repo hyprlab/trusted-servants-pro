@@ -159,6 +159,15 @@ version of both release records.
   installs break.
   `db.create_all()` only covers fresh installs. A change an older version
   can't read back is a MAJOR release.
+- **Websites from modules:** a public website besides the Fellowship website is
+  a package in `app/` with a `website.py`, found by that file
+  (`app/websites/`). Shared code never names a module. It asks the website
+  that is on, `site.website` (`website` in templates), and
+  `app/websites/base.py` lists what can be asked, with the Fellowship
+  website's answers. A module's models, admin routes and builder elements are
+  files of its own in those packages, which load every file they hold. A
+  module that few installs need lives on an edition's branch instead of `main`
+  ([RELEASING.md](RELEASING.md#editions)).
 - Edit routes gate on `current_user.can_edit()`; user management on
   `is_admin()`. Roles are `admin`, `editor`, `viewer`.
 - User HTML goes through the `safe_html` filter (bleach allowlist), never

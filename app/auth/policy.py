@@ -45,8 +45,8 @@ ROLE_PERMISSIONS = {
         "Create, edit, reorder, and delete meetings, locations, schedules, and Zoom accounts.",
         "Create, edit, reorder, and delete libraries and the readings inside them — any uploader, any library.",
         "Upload media and manage file attachments on meetings.",
-        "Edit the Web Frontend module: header, footer, homepage builder, navigation, mega menus, alert bars, theme/design tokens.",
-        "Toggle public visibility of the Web Frontend.",
+        "Edit the website module: header, footer, page builder (alpha), navigation, mega menus, alert bars, theme/design tokens.",
+        "Toggle public visibility of the website.",
         "Edit the Intergroup Documents and Intergroup Minutes libraries.",
         "Read and edit the Intergroup Email Accounts page.",
         "Manage users, access requests, modules, site settings, and security.",
@@ -57,14 +57,14 @@ ROLE_PERMISSIONS = {
     "editor": _EDITOR_BASE
     + [
         "Library files: may rename, edit, or delete only those whose uploader was another Editor. Admin-uploaded, Intergroup-Member-uploaded, and legacy library files are protected; this restriction does not apply to files attached to meetings.",
-        "Cannot reach Settings, Users, the Web Frontend module, or the Intergroup Email Accounts page.",
+        "Cannot reach Settings, Users, the website module, or the Intergroup Email Accounts page.",
         "Cannot edit Intergroup-flagged libraries (admin / Intergroup-Member only).",
     ],
     "intergroup_member": _EDITOR_BASE
     + [
         "Edit access to Intergroup-flagged libraries — regular Editors cannot edit those.",
         "May delete any library file regardless of who uploaded it.",
-        "Cannot edit the Web Frontend module.",
+        "Cannot edit the website module.",
         "Cannot reach Settings, Users, or the Intergroup Email Accounts page (admin-only).",
     ],
     "viewer": _VIEWER_BASE

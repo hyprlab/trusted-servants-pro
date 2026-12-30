@@ -1,5 +1,5 @@
 {#- The admin shell's sidebar: the logo, the tool dock (Search,
-   Notifications, Watchtower, Web Frontend), the Dashboard row and the
+   Notifications, Watchtower, Website), the Dashboard row and the
    nav, and the account card with the light or dark toggle. -#}
   <aside class="sidebar">
     {# The logo stays put at the top. #}
@@ -20,13 +20,13 @@
     </div>
     {# The tool dock, pinned under the logo in a card like the account
        card at the foot: Search, Notifications and Watchtower as icon
-       buttons, then Web Frontend as a pair, its admin and the public
+       buttons, then Website as a pair, its admin and the public
        site. Each button names itself in a tooltip (.side-dock-tip) shown
        at once on hover or keyboard focus. Each button's gate matches the
        legacy link's visibility in app/sidebar.py, so there is exactly
        one way in to each.
 
-       Web Frontend: only admins (can_edit_frontend) reach its admin, so
+       Website: only admins (can_edit_frontend) reach its admin, so
        only they get the pair: the module's admin, and the public site
        with the live dot (it serves them a preview while the site is
        off). Everyone else gets just a link to the public site, and only
@@ -80,11 +80,12 @@
       {% endif %}
       {% if _can_fe %}
       <span class="side-dock-pair">
-        {% set _fe_active = _ep.startswith('main.frontend_') and not _ep.startswith('main.frontend_form_submission') %}
-        <a class="icon-btn side-dock-btn{% if _fe_active %} is-active{% endif %}" href="{{ url_for('main.frontend_dashboard') }}"
-           {% if _fe_active %}aria-current="page"{% endif %} aria-label="Web Frontend Admin">
+        {% set _fe_active = _ep.startswith(website_screens()) and not _ep.startswith('main.frontend_form_submission') %}
+        <a class="icon-btn side-dock-btn{% if _fe_active %} is-active{% endif %}" href="{{ url_for(website_overview(site)) }}"
+           {% if _fe_active %}aria-current="page"{% endif %} aria-label="{{ website_label(site) }} admin">
           {{ icon('layout-grid') }}
-          <span class="side-dock-tip" aria-hidden="true">Web Frontend Admin</span>
+          <span class="nav-badge nav-badge-warn side-dock-pip" {% if website.total_count %}data-live-chip="{{ website.total_count }}" {% endif %}{% if not website_counts[website.total_count] %}hidden{% endif %}>{{ website_counts[website.total_count] or 0 }}</span>
+          <span class="side-dock-tip" aria-hidden="true">{{ website_label(site) }} admin</span>
         </a>
         <a class="icon-btn side-dock-btn" href="{{ url_for('frontend.index') }}" target="_blank" rel="noopener"
            aria-label="Open the public site in a new tab ({{ 'live' if _fe_live else 'off, visible only to admins' }})">
@@ -133,7 +134,14 @@
           <span class="theme-icon-light">{{ icon('sun') }}</span><span class="theme-icon-dark">{{ icon('moon') }}</span>
         </button>
         <button type="button" class="icon-btn user-card-btn" data-open-modal="settings-modal" title="Settings" aria-label="Settings">{{ icon('settings') }}</button>
-        <a class="icon-btn user-card-btn" href="{{ url_for('auth.logout') }}" title="Sign out" aria-label="Sign out">{{ icon('log-out') }}</a>
+        <button type="button" class="icon-btn user-card-btn" popovertarget="signout-ask" title="Sign out" aria-label="Sign out">{{ icon('log-out') }}</button>
+      </div>
+      {# Sign out asks first, just above the card. The browser closes it on
+         Esc or a click elsewhere. #}
+      <div class="signout-ask" id="signout-ask" popover role="dialog" aria-labelledby="signout-ask-title">
+        <p id="signout-ask-title">Sign out of TS Pro?</p>
+        <button type="button" class="btn btn-sm" popovertarget="signout-ask" popovertargetaction="hide">Cancel</button>
+        <a class="btn btn-sm btn-primary" href="{{ url_for('auth.logout') }}">Sign out</a>
       </div>
     </div>
   </aside>

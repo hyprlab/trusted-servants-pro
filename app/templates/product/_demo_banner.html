@@ -19,6 +19,10 @@
    out of the views that fill the window (the File Browser's list and a
    file's view). */
 @media(min-width:901px){body:has(> .layout) .tsp-demobar{margin-left:var(--sidebar-w,248px)}}
+/* Make room for an open side pane, as the page does; without room for the
+   sidebar too, that moves out (css/admin/10-sidebar-login-modals.css). */
+@media(min-width:901px){.tsp-demobar{transition:margin var(--sub-ms,0s) var(--sub-ease,ease)}.has-pane .tsp-demobar{margin-right:var(--pane-now)}.has-pane .tsp-demobar .txt{display:none}}
+@media(min-width:901px) and (max-width:1499px){.has-pane body:has(> .layout) .tsp-demobar{margin-left:0}}
 body:has(> .tsp-demobar) > .layout{min-height:calc(100vh - var(--demobar-h,0px))}
 /* Not again inside a window embedded in a page (the file picker, Settings
    panes): the page around it has the banner. */

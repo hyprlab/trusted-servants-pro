@@ -49,7 +49,7 @@ DASHBOARD_WIDGET_KEYS = (
 # Forms widget that surfaces every form on the site.)
 _DASHBOARD_WIDGET_ALIASES = {"contact-form": "forms"}
 
-# Web Frontend overview tab widget keys. Same shape as the main
+# Website overview tab widget keys. Same shape as the main
 # dashboard — kebab-case slugs that map to ``fe_dash_show_<snake>``
 # columns on User and feed the per-user draggable widget grid on
 # /tspro/frontend/. Default order is the order an operator would
@@ -261,7 +261,7 @@ def _forms_widget_data():
 
 
 def _fe_dashboard_order(user):
-    """Per-user order of widgets on the Web Frontend overview tab.
+    """Per-user order of widgets on the website overview tab.
     Same shape as ``_dashboard_order`` — saved keys (from
     ``fe_dash_order_json``) first, then any widgets the user hasn't
     explicitly placed yet (newly-added widgets, or first-visit users)
@@ -448,9 +448,9 @@ def dashboard_customize():
     current_user.dash_show_meetings = request.form.get("dash_show_meetings") == "1"
     current_user.dash_show_libraries = request.form.get("dash_show_libraries") == "1"
     current_user.dash_show_files = request.form.get("dash_show_files") == "1"
-    current_user.dash_show_server_metrics = request.form.get("dash_show_server_metrics") == "1"
     current_user.dash_show_release_notes = request.form.get("dash_show_release_notes") == "1"
     if current_user.is_admin():
+        current_user.dash_show_server_metrics = request.form.get("dash_show_server_metrics") == "1"
         current_user.dash_show_access_requests = request.form.get("dash_show_access_requests") == "1"
         current_user.dash_show_forms = request.form.get("dash_show_forms") == "1"
         current_user.dash_show_deletions = request.form.get("dash_show_deletions") == "1"

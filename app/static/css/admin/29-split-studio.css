@@ -257,7 +257,7 @@
 .st-studio textarea { font-family: inherit; }
 .lp-stage iframe:not([srcdoc]) { visibility: hidden; }
 
-/* Web Frontend: section card headings one step larger. */
+/* Website: section card headings one step larger. */
 .fe-admin-main .card-head h2 { font-size: var(--fs-lg); }
 
 /* Footer parts open in place: the editor fills the row. */
@@ -636,3 +636,18 @@
   .users-sort select { width: 100%; }
 }
 
+
+/* ── Website > Email style (frontend_email_style.html): a small drawing of an
+   email in each style's colors, and the example at its real size. ── */
+.es-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--gap-lg); margin: 0; padding: 16px var(--card-pad-x) 0; }
+.es-mail { height: 112px; padding: 12px 14px 0; }
+.es-mail > span { display: flex; flex-direction: column; gap: 6px; flex: 1; width: 100%; max-width: 170px; margin: 0 auto; overflow: hidden;
+  border-bottom: 0 !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+.es-mail :is(i, b, u, em) { display: block; flex: none; }
+.es-mail i { height: 3px; }
+.es-mail b { display: grid; place-items: center; height: 20px; margin-top: -6px; border-bottom: 1px solid; }
+.es-mail u { width: 70%; height: 4px; margin-left: 10px; border-radius: 2px; }
+.es-mail b u { width: 34%; margin: 0; }
+.es-mail u + u { width: 82%; height: 3px; opacity: .6; }
+.es-mail em { width: 38%; height: 11px; margin: 3px 0 0 10px; }
+.es-stage { height: 520px; }

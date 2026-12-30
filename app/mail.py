@@ -1,14 +1,41 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import base64
+import os
 import smtplib
 import ssl
 from email.message import EmailMessage
 from email.utils import formataddr
+
+from . import mail_pictures
 
 
 def _recipients(raw):
     if not raw:
         return []
     return [r.strip() for r in str(raw).replace(";", ",").split(",") if r.strip()]
+
+
+def _files(attachments):
+    """The attachments that can be read, as ``(filename, mime type, bytes)``."""
+    files = []
+    for att in attachments or []:
+        path = att.get("path")
+        if not path or not os.path.isfile(path):
+            continue
+        try:
+            with open(path, "rb") as fh:
+                data = fh.read()
+        except OSError:
+            continue
+        mime = att.get("mime_type") or ""
+        files.append(
+            (
+                att.get("filename") or os.path.basename(path),
+                mime if "/" in mime else "application/octet-stream",
+                data,
+            )
+        )
+    return files
 
 
 def send_mail(
@@ -37,34 +64,34 @@ def send_mail(
     Files that don't exist on disk are silently skipped — the email
     still goes out, the admin just doesn't get the attachment.
 
+    The logos of a branded email go inside it (app/mail_pictures.py).
+
     Returns (ok: bool, error: str|None).
     """
-    import os as _os
-
     if not site or not site.smtp_from_email:
         return False, "Outgoing email is not configured (no From address)"
-
     recipients = to if isinstance(to, list) else _recipients(to)
     if not recipients:
         return False, "No recipients"
+    send = _send_via_relay if (site.mail_transport or "smtp") == "relay" else _send_via_smtp
+    return send(
+        site,
+        recipients,
+        subject,
+        body_text,
+        body_html=body_html,
+        files=_files(attachments),
+        pictures=mail_pictures.found(site, body_html),
+        reply_to=reply_to,
+        reply_to_name=reply_to_name,
+    )
 
-    # --- API relay transport -------------------------------------------------
-    if (getattr(site, "mail_transport", "smtp") or "smtp") == "relay":
-        return _send_via_relay(
-            site,
-            recipients,
-            subject,
-            body_text,
-            body_html=body_html,
-            attachments=attachments,
-            reply_to=reply_to,
-            reply_to_name=reply_to_name,
-        )
 
-    # --- Direct SMTP transport ----------------------------------------------
+def _send_via_smtp(
+    site, recipients, subject, body_text, *, body_html, files, pictures, reply_to, reply_to_name
+):
     if not site.smtp_host:
         return False, "SMTP is not configured"
-
     msg = EmailMessage()
     msg["Subject"] = subject
     msg["From"] = formataddr((site.smtp_from_name or "", site.smtp_from_email))
@@ -73,70 +100,52 @@ def send_mail(
         msg["Reply-To"] = formataddr((reply_to_name or "", reply_to))
     msg.set_content(body_text or "")
     if body_html:
-        msg.add_alternative(body_html, subtype="html")
-
-    for att in attachments or []:
-        path = att.get("path")
-        if not path or not _os.path.isfile(path):
-            continue
-        try:
-            with open(path, "rb") as fh:
-                data = fh.read()
-        except OSError:
-            continue
-        mime = att.get("mime_type") or "application/octet-stream"
-        if "/" not in mime:
-            mime = "application/octet-stream"
+        mail_pictures.add_html(msg, body_html, pictures)
+    for filename, mime, data in files:
         maintype, _, subtype = mime.partition("/")
-        msg.add_attachment(
-            data,
-            maintype=maintype,
-            subtype=subtype or "octet-stream",
-            filename=(att.get("filename") or _os.path.basename(path)),
-        )
-
-    from .crypto import decrypt
-
-    password = decrypt(site.smtp_password_enc) if site.smtp_password_enc else ""
-    port = int(site.smtp_port or (465 if site.smtp_security == "ssl" else 587))
-    host = site.smtp_host
+        msg.add_attachment(data, maintype=maintype, subtype=subtype or "octet-stream", filename=filename)
     try:
-        if site.smtp_security == "ssl":
-            context = ssl.create_default_context()
-            with smtplib.SMTP_SSL(host, port, timeout=20, context=context) as s:
-                if site.smtp_username:
-                    s.login(site.smtp_username, password)
-                s.send_message(msg)
-        else:
-            with smtplib.SMTP(host, port, timeout=20) as s:
-                s.ehlo()
-                if site.smtp_security == "starttls":
-                    s.starttls(context=ssl.create_default_context())
-                    s.ehlo()
-                if site.smtp_username:
-                    s.login(site.smtp_username, password)
-                s.send_message(msg)
+        _hand_over(site, msg)
         return True, None
     except Exception as e:
         return False, str(e)
 
 
+def _hand_over(site, msg):
+    """Give a message to the SMTP server in the settings."""
+    from .crypto import decrypt
+
+    password = decrypt(site.smtp_password_enc) if site.smtp_password_enc else ""
+    port = int(site.smtp_port or (465 if site.smtp_security == "ssl" else 587))
+    if site.smtp_security == "ssl":
+        server = smtplib.SMTP_SSL(site.smtp_host, port, timeout=20, context=ssl.create_default_context())
+    else:
+        server = smtplib.SMTP(site.smtp_host, port, timeout=20)
+    with server as s:
+        s.ehlo()
+        if site.smtp_security == "starttls":
+            s.starttls(context=ssl.create_default_context())
+            s.ehlo()
+        if site.smtp_username:
+            s.login(site.smtp_username, password)
+        s.send_message(msg)
+
+
+def _b64(data):
+    return base64.b64encode(data).decode("ascii")
+
+
 def _send_via_relay(
-    site, recipients, subject, body_text, body_html=None, attachments=None, reply_to=None, reply_to_name=None
+    site, recipients, subject, body_text, *, body_html, files, pictures, reply_to, reply_to_name
 ):
     """POST the message to the configured TSP email-relay over HTTPS.
 
     Mirrors the SMTP path's signature/return contract so callers don't
-    branch on transport. Attachments are read from disk and base64-
-    encoded into the JSON payload (missing files are skipped, same as
-    the SMTP path). Authenticates with the shared API key as a Bearer
-    token. Returns (ok, error)."""
-    import base64
-    import os as _os
-
-    import requests
-    from flask import current_app
-
+    branch on transport. Attachments are base64-encoded into the JSON
+    payload. ``inline_images`` names each logo by its address in ``html``:
+    a relay from 2.2 puts it inside the email, and an older one ignores the
+    field, which leaves the address. Authenticates with the shared API key as
+    a Bearer token. Returns (ok, error)."""
     from .crypto import decrypt
 
     base = (site.relay_url or "").strip().rstrip("/")
@@ -145,25 +154,6 @@ def _send_via_relay(
     api_key = decrypt(site.relay_api_key_enc) if site.relay_api_key_enc else ""
     if not api_key:
         return False, "Relay API key is not configured"
-
-    payload_attachments = []
-    for att in attachments or []:
-        path = att.get("path")
-        if not path or not _os.path.isfile(path):
-            continue
-        try:
-            with open(path, "rb") as fh:
-                data = fh.read()
-        except OSError:
-            continue
-        payload_attachments.append(
-            {
-                "filename": att.get("filename") or _os.path.basename(path),
-                "mime_type": att.get("mime_type") or "application/octet-stream",
-                "content_b64": base64.b64encode(data).decode("ascii"),
-            }
-        )
-
     payload = {
         "from_email": site.smtp_from_email,
         "from_name": site.smtp_from_name or "",
@@ -173,42 +163,44 @@ def _send_via_relay(
         "html": body_html or None,
         "reply_to": reply_to or None,
         "reply_to_name": reply_to_name or None,
-        "attachments": payload_attachments,
+        "attachments": [
+            {"filename": filename, "mime_type": mime, "content_b64": _b64(data)}
+            for filename, mime, data in files
+        ],
+        "inline_images": [
+            {
+                "src": p["src"],
+                "filename": p["filename"],
+                "mime_type": "image/png",
+                "content_b64": _b64(p["data"]),
+            }
+            for p in pictures
+        ],
     }
+    return _post_to_relay(base + "/api/send", api_key, payload)
 
-    url = base + "/api/send"
+
+def _post_to_relay(url, api_key, payload):
+    import requests
+    from flask import current_app
+
     try:
-        resp = requests.post(
-            url,
-            json=payload,
-            timeout=30,
-            headers={"Authorization": f"Bearer {api_key}"},
-        )
+        resp = requests.post(url, json=payload, timeout=30, headers={"Authorization": f"Bearer {api_key}"})
     except requests.exceptions.SSLError as e:
         return False, f"Relay TLS error: {e}"
     except requests.exceptions.RequestException as e:
         return False, f"Relay connection failed: {e}"
 
     # Try to surface the relay's own error message when it returns JSON.
-    detail = None
     try:
         body = resp.json()
-        if isinstance(body, dict):
-            if body.get("ok"):
-                return True, None
-            detail = body.get("error")
     except ValueError:
         body = None
-
-    if resp.status_code == 200 and detail is None:
+    body = body if isinstance(body, dict) else {}
+    detail = None if body.get("ok") else body.get("error")
+    if body.get("ok") or (resp.status_code == 200 and detail is None):
         return True, None
-
-    try:
-        current_app.logger.warning(
-            "email relay send failed: %s %s", resp.status_code, detail or resp.text[:200]
-        )
-    except Exception:
-        pass
+    current_app.logger.warning("email relay send failed: %s %s", resp.status_code, detail or resp.text[:200])
     return False, (detail or f"Relay returned HTTP {resp.status_code}")
 
 
@@ -231,8 +223,6 @@ def relay_health(url, api_key, timeout=15):
     ``configured`` is the relay's own SMTP-setup state (None when the
     relay is too old to report it).
     """
-    import requests
-
     if not (url or "").strip():
         return False, "Relay URL is not set.", None
     if not api_key:
@@ -240,31 +230,39 @@ def relay_health(url, api_key, timeout=15):
 
     base = url.strip().rstrip("/")
     headers = {"Authorization": f"Bearer {api_key}"}
-
-    try:
-        resp = requests.get(base + "/api/health", headers=headers, timeout=timeout)
-    except requests.exceptions.SSLError as e:
-        return False, f"TLS error reaching the relay: {e}", None
-    except requests.exceptions.RequestException as e:
-        return False, f"Could not reach the relay: {e}", None
-
-    if resp.status_code in (401, 403):
-        return (
-            False,
-            "The relay rejected the API key (HTTP 401). Check that the key matches the one on the relay's Settings page.",
-            None,
-        )
+    resp, error = _probe("GET", base + "/api/health", headers, timeout)
+    if error:
+        return False, error, None
     if resp.status_code == 404:
         return _relay_health_legacy(base, headers, timeout)
     if resp.status_code != 200:
         return False, f"The relay returned HTTP {resp.status_code}.", None
-
     try:
         body = resp.json()
     except ValueError:
         body = {}
-    if not isinstance(body, dict):
-        body = {}
+    return _health_report(body if isinstance(body, dict) else {})
+
+
+def _probe(method, url, headers, timeout):
+    """The relay's answer and None, or None and why there is no use in it."""
+    import requests
+
+    try:
+        resp = requests.request(method, url, headers=headers, timeout=timeout)
+    except requests.exceptions.SSLError as e:
+        return None, f"TLS error reaching the relay: {e}"
+    except requests.exceptions.RequestException as e:
+        return None, f"Could not reach the relay: {e}"
+    if resp.status_code in (401, 403):
+        return None, (
+            "The relay rejected the API key (HTTP 401). "
+            "Check that the key matches the one on the relay's Settings page."
+        )
+    return resp, None
+
+
+def _health_report(body):
     configured = body.get("configured")
     configured = bool(configured) if configured is not None else None
     if body.get("ok") is False:
@@ -284,20 +282,9 @@ def _relay_health_legacy(base, headers, timeout):
     empty body to /api/send. Auth is checked before the body is parsed,
     so a bad key → 401 and a good key → 400, and no mail is delivered
     either way. See :func:`relay_health`."""
-    import requests
-
-    try:
-        resp = requests.post(base + "/api/send", headers=headers, timeout=timeout)
-    except requests.exceptions.SSLError as e:
-        return False, f"TLS error reaching the relay: {e}", None
-    except requests.exceptions.RequestException as e:
-        return False, f"Could not reach the relay: {e}", None
-    if resp.status_code in (401, 403):
-        return (
-            False,
-            "The relay rejected the API key (HTTP 401). Check that the key matches the one on the relay's Settings page.",
-            None,
-        )
+    resp, error = _probe("POST", base + "/api/send", headers, timeout)
+    if error:
+        return False, error, None
     # 400 ("Expected a JSON object body") means auth passed — the key is
     # valid. Any non-401 reply also proves the URL is reachable.
     if resp.status_code in (200, 400, 413, 500, 502):

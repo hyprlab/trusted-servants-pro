@@ -69,8 +69,7 @@ fi
 PROMPT_FD=""
 if [[ -t 0 ]]; then
   PROMPT_FD=0
-elif [[ -r /dev/tty ]]; then
-  exec 3</dev/tty
+elif { exec 3</dev/tty; } 2>/dev/null; then  # opening it fails without a terminal
   PROMPT_FD=3
 fi
 
@@ -276,6 +275,7 @@ services:
       - TSP_ADMIN_USERNAME=\${TSP_ADMIN_USERNAME:-}
       - TSP_ADMIN_PASSWORD=\${TSP_ADMIN_PASSWORD:?TSP_ADMIN_PASSWORD must be set in .env (used only on first boot to seed the admin account)}
       - TSP_ADMIN_EMAIL=\${TSP_ADMIN_EMAIL:-admin@example.com}
+      - TSP_WORKERS=\${TSP_WORKERS:-}
       - TSP_HOST_PROC=/host/proc
       - TSP_HOST_ETC=/host/etc
     restart: unless-stopped

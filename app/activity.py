@@ -196,7 +196,10 @@ ACTION_LABELS = {
     "access_request.delete": ("Deleted access request", "trash"),
     "contact_submission.reply": ("Replied to a contact message", "send"),
     "contact_submission.delete": ("Deleted contact message", "trash"),
-    "mcp.change": ("Changed the web frontend through MCP", "plug"),
+    "runbook.delete": ("Deleted from the run book", "trash"),
+    "runbook.export": ("Downloaded the run book", "download"),
+    "runbook.handover": ("Handed over in the run book", "key"),
+    "mcp.change": ("Changed the website through MCP", "plug"),
     "mcp.failed": ("MCP change not saved", "alert-triangle"),
     "mcp.access": ("Changed agent access", "key"),
 }

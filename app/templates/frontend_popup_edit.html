@@ -1,12 +1,13 @@
 {% extends "base.html" %}
 {% from "_live_preview.html" import live_preview %}
 {% from "_help_chip.html" import chip, hrow %}
+{% from "_site_part_builder.html" import why_alpha with context %}
 {% from "_item_picker.html" import item_picker %}
 {% block heading %}Edit popup{% endblock %}
 {% block heading_help %}Triggered from <code>#{{ popup.name }}</code>.{% endblock %}
 
 {% block top_actions %}
-<button type="button" class="btn" data-pb-open title="Edit the popup's content full screen">{{ icon('mouse-pointer-click') }} Open builder</button>
+<button type="button" class="btn" data-pb-open title="Edit the popup's content full screen">{{ icon('mouse-pointer-click') }} Open {{ builder_name }}</button>
 <a class="btn btn-primary" href="{{ url_for('frontend.popup_preview', popup_id=popup.id) }}"
    target="_blank" rel="noopener"
    title="Open a preview of the saved popup (works while disabled)">Preview ↗</a>
@@ -175,10 +176,11 @@
        (static/js/page_builder_host.js). #}
     <section class="card fe-page-structure">
       <div class="card-head">
-        <h2>Content {% call chip('Content') %}The popup’s content is made in the builder: add elements, drag them into place and set their look. Changes save with the yellow bar.{% endcall %}</h2>
+        <h2>Content {% call chip('Content') %}The popup’s content is made in the {{ builder_name }}: add elements, drag them into place and set their look. Changes save with the yellow bar.{% endcall %}</h2>
       </div>
       <div class="pb-launch">
-        <button type="button" class="btn btn-primary" data-pb-open>{{ icon('mouse-pointer-click') }} Open builder</button>
+        <button type="button" class="btn btn-primary" data-pb-open>{{ icon('mouse-pointer-click') }} Open {{ builder_name }}</button>
+        {{ why_alpha('popup') }}
       </div>
     </section>
 

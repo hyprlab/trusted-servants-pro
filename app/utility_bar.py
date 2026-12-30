@@ -22,6 +22,11 @@ resolved values via ``utility_bar`` / ``live_meeting``.
 
 import json
 
+from . import schedule_times
+from .timezone import now_in
+
+DAY = 24 * 3600  # seconds
+
 _LEAF_KINDS = {"link", "button", "text", "icon"}
 _CONTAINER_KIND = "container"
 _THEME_TOGGLE_KIND = "theme_toggle"
@@ -343,14 +348,40 @@ def _resolve_mobile_default(raw, left, right):
 
 
 # ── Live meeting resolver ──────────────────────────────────────────────
-def _hhmm_to_min(s):
-    if not s or ":" not in s:
-        return None
-    try:
-        h, m = s.split(":", 1)
-        return int(h) * 60 + int(m)
-    except (ValueError, TypeError):
-        return None
+def _seconds_today(site):
+    now = now_in(site)
+    return now.hour * 3600 + now.minute * 60 + now.second + now.microsecond / 1e6
+
+
+def _spans(site):
+    """The online and hybrid meetings around now as (schedule, opens, ends),
+    in minutes since midnight today: today's, yesterday's that may run past
+    midnight and tomorrow's that may open before it."""
+    from .models import Meeting, MeetingSchedule
+
+    today = now_in(site).weekday()
+    offsets = {(today + days) % 7: days * schedule_times.DAY for days in (-1, 0, 1)}
+    rows = (
+        MeetingSchedule.query.join(Meeting, Meeting.id == MeetingSchedule.meeting_id)
+        .filter(Meeting.archived_at.is_(None))
+        .filter(Meeting.meeting_type.in_(("online", "hybrid")))
+        .filter(MeetingSchedule.day_of_week.in_(offsets))
+        .all()
+    )
+    for sch in rows:
+        span = schedule_times.opens_and_ends(sch)
+        if span is not None:
+            offset = offsets[sch.day_of_week]
+            yield sch, span[0] + offset, span[1] + offset
+
+
+def live_turn(site):
+    """Seconds until :func:`current_live_meeting` may say something else: a
+    meeting opens or ends, or the day does. The browser asks again then
+    (static/js/site/live-bar.js)."""
+    now = _seconds_today(site)
+    turns = [minute * 60 for _, *span in _spans(site) for minute in span]
+    return round(min(t for t in (*turns, DAY) if t > now) - now, 1)
 
 
 def current_live_meeting(site):
@@ -361,7 +392,9 @@ def current_live_meeting(site):
 
     * The meeting must be online or hybrid.
     * Its schedule must be on today's day-of-week (resolved via the
-      site's configured timezone — see ``app/timezone.py``).
+      site's configured timezone — see ``app/timezone.py``), or on
+      yesterday's and run past midnight, or on tomorrow's and open
+      before it.
     * The schedule's *opens time* (or, missing that, its start time)
       has been reached.
     * The schedule's end time (start + duration) has not been reached.
@@ -370,29 +403,10 @@ def current_live_meeting(site):
     so the bar switches to the next meeting the moment its opens time
     arrives, even if the previous meeting hasn't ended.
     """
-    from .models import Meeting, MeetingSchedule
-    from .timezone import now_in
-
-    now = now_in(site)
-    today_dow = now.weekday()
-    now_min = now.hour * 60 + now.minute
-
-    rows = (
-        MeetingSchedule.query.join(Meeting, Meeting.id == MeetingSchedule.meeting_id)
-        .filter(Meeting.archived_at.is_(None))
-        .filter(Meeting.meeting_type.in_(("online", "hybrid")))
-        .filter(MeetingSchedule.day_of_week == today_dow)
-        .all()
-    )
-
+    now_min = int(_seconds_today(site) // 60)
     best = None
-    best_opens = -1
-    for sch in rows:
-        start = _hhmm_to_min(sch.start_time)
-        if start is None:
-            continue
-        opens = _hhmm_to_min(sch.opens_time) if sch.opens_time else start
-        end = start + int(sch.duration_minutes or 60)
+    best_opens = -schedule_times.DAY
+    for sch, opens, end in _spans(site):
         if opens <= now_min < end and opens > best_opens:
             best = sch
             best_opens = opens

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Site-wide design tokens for the public web frontend.
+"""Site-wide design tokens for the public website.
 
 Theme defaults flow as CSS custom properties on the public ``<body>``;
 the admin can override any subset via the Site → Design admin page.

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_search_result.html" import search_result with context %}
 {% from "_help_chip.html" import chip, hrow %}
+{% from "_site_part_builder.html" import why_alpha with context %}
 {% from "_item_picker.html" import item_picker %}
 {% from "_frontend_template_picker.html" import template_picker %}
 {% from "_frontend_layout_picker.html" import layout_picker %}
@@ -32,7 +33,7 @@
 {% endif %}
 <a class="btn" href="{{ url_for('frontend.page_detail', slug=page.slug) }}" target="_blank" rel="noopener" title="Open the live published page">View ↗</a>
 <button type="button" class="btn btn-primary" data-pb-open
-        title="Edit the page's blocks full screen">{{ icon('mouse-pointer-click') }} Open builder</button>
+        title="Edit the page's blocks full screen">{{ icon('mouse-pointer-click') }} Open {{ builder_name }}</button>
 {% endif %}
 {% endblock %}
 
@@ -53,7 +54,7 @@
   <div class="fe-admin-main">
 
     {%- set _page_status = ('draft' if not page.is_published else ('private' if page.is_private else 'published')) if page else 'draft' -%}
-    {%- set _is_homepage = page and site and site.homepage_page_id == page.id -%}
+    {%- set _is_homepage = page and site and site.current_homepage_id == page.id -%}
 
     {# ── Pending-draft banner ───────────────────────────────────────
        Surfaces when the page has a stashed `draft_json` and the edit
@@ -151,7 +152,8 @@
             {# The blocks are edited only in the builder; this preview is
                for looking. #}
             <div class="pb-launch">
-              <button type="button" class="btn btn-primary" data-pb-open>{{ icon('mouse-pointer-click') }} Open builder</button>
+              <button type="button" class="btn btn-primary" data-pb-open>{{ icon('mouse-pointer-click') }} Open {{ builder_name }}</button>
+              {{ why_alpha('page') }}
             </div>
             {% else %}
             <p class="muted small">The preview appears once the page is saved.</p>

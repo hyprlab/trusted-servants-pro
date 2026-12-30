@@ -33,7 +33,8 @@ from flask import (
 from flask_login import current_user
 from markupsafe import Markup
 
-from . import page_look
+from . import builder as page_builder
+from . import page_look, websites
 from .builder import conditions, presets, registry, styles, ts_render
 from .builder import legacy as L
 from .builder import render as R
@@ -71,6 +72,19 @@ def popup_hidden() -> list[str]:
 MENU_TYPES = ("menu", "menu_link", "menu_dropdown", "menu_custom_dropdown", "menu_custom_area", "menu_button")
 
 
+def _other_site_types() -> list[str]:
+    """The elements that show the other website's content."""
+    from .models import SiteSetting
+
+    on = websites.of(SiteSetting.query.first())
+    others = (t for w in websites.added() if w is not on for t in w.element_types())
+    return [*on.hidden_elements(), *others]
+
+
+def _added_types(part: str) -> list[str]:
+    return [t for w in websites.added() for t in w.element_types(part)]
+
+
 def hidden_types(kind: str) -> list[str]:
     """Elements the Add panel leaves out for a kind of document: the site
     header's parts (and the Header Builder) outside the header, the
@@ -82,10 +96,11 @@ def hidden_types(kind: str) -> list[str]:
     from .builder.elements.site_parts import FOOTER_TYPES, HEADER_TYPES
 
     out = popup_hidden() if kind == "popup" else []
+    out += _other_site_types()
     if kind != "header":
-        out += list(HEADER_TYPES) + ["header_builder"]
+        out += [*HEADER_TYPES, *_added_types("header"), "header_builder"]
     if kind != "footer":
-        out += list(FOOTER_TYPES)
+        out += [*FOOTER_TYPES, *_added_types("footer")]
     if kind not in SITE_PARTS:
         out += list(MENU_TYPES)
     if kind != MEGAMENU:
@@ -102,15 +117,24 @@ def _admins_only():
         abort(403)
 
 
+def _site_row():
+    from .frontend import _site
+
+    return _site() or abort(404)
+
+
+def _part_site():
+    """The settings the header and footer of the website that is on are kept
+    in."""
+    site = _site_row()
+    return site.website.parts(site)
+
+
 def _doc(kind: str, doc_id: int):
     if kind in SITE_PARTS:
-        from .frontend import _site
-
-        return _site() or abort(404)
+        return _part_site()
     if kind == MEGAMENU:
-        from .models import FrontendNavItem
-
-        return db.session.get(FrontendNavItem, doc_id) or abort(404)
+        return db.session.get(_part_site().website.nav_model(), doc_id) or abort(404)
     model = KINDS.get(kind) or abort(404)
     return db.session.get(model, doc_id) or abort(404)
 
@@ -209,6 +233,7 @@ def _pick_lists() -> dict:
         "officers": officers,
         "libraries": libraries,
         "forms": forms,
+        **{name: rows for w in websites.added() for name, rows in w.pick_lists().items()},
         "blog_categories": [{"id": 0, "name": "Any category"}] + cats,
         "blog_tags": [{"id": 0, "name": "Any tag"}] + tags,
         "color_tokens": tokens,
@@ -218,10 +243,10 @@ def _pick_lists() -> dict:
 def _megamenus() -> list[dict]:
     """The menu items with a mega menu, each with its builder's addresses,
     for the header's Site menu (controls-tspro.js TsMegamenusInput)."""
-    from .models import FrontendNavItem
-
     out = []
-    for ni in FrontendNavItem.query.filter_by(has_megamenu=True).order_by(FrontendNavItem.position):
+    for ni in _part_site().website.nav_model().in_order():
+        if not ni.has_megamenu:
+            continue
         out.append(
             {
                 "id": ni.id,
@@ -236,8 +261,10 @@ def _megamenus() -> list[dict]:
 
 def _pages() -> list[dict]:
     from .builder.host import page_url
+    from .models import SiteSetting
 
-    return [{"id": p.id, "title": p.title, "url": page_url(p.id)} for p in Page.query.order_by(Page.title)]
+    pages = Page.for_site(SiteSetting.query.first()).order_by(Page.title)
+    return [{"id": p.id, "title": p.title, "url": page_url(p.id)} for p in pages]
 
 
 def _popups() -> list[dict]:
@@ -364,6 +391,8 @@ def _boot(kind: str, doc_id: int, document: dict) -> dict:
         },
         "library": library_index(),
         "tspro": {
+            "title": page_builder.TITLE,
+            "about": render_template("_builder_alpha.html"),
             "urls": _builder_urls(kind, doc_id),
             "flavor": kind,
             "hiddenTypes": hidden_types(kind),
@@ -451,7 +480,10 @@ def _canvas_vars(kind: str) -> dict:
         "builder_runtime_css": url_for("builder.runtime", ext="css", v=runtime_version()),
         "builder_runtime_js": url_for("builder.runtime", ext="js", v=runtime_version()),
         "builder_canvas_css": url_for("static", filename="builder/canvas.css"),
-        "builder_canvas_ts_css": url_for("static", filename="builder/canvas-tspro.css"),
+        "builder_canvas_sheets": [
+            url_for("static", filename=sheet)
+            for sheet in ("builder/canvas-tspro.css", *_site_row().website.canvas_styles)
+        ],
     }
 
 
@@ -598,7 +630,7 @@ def reset_megamenu(doc_id):
     obj = _doc(MEGAMENU, doc_id)
     obj.megamenu_tree_json = None
     db.session.commit()
-    flash("Started over: the mega menu made in the builder is deleted.", "success")
+    flash(f"Started over: the mega menu made in the {page_builder.NAME} is deleted.", "success")
     return redirect(url_for("main.frontend_header", item=obj.id) + "#menu")
 
 
@@ -608,9 +640,7 @@ def save_site_part(kind):
     switched to it."""
     if kind not in SITE_PARTS:
         abort(404)
-    from .frontend import _site
-
-    site = _site() or abort(404)
+    site = _part_site()
     data = request.get_json(silent=True) or {}
     tree = data.get("tree")
     if not isinstance(tree, dict) or tree.get("type") != "root":
@@ -632,16 +662,14 @@ def use_site_part(kind):
     the theme's (the chosen layout's). The builder's is kept either way."""
     if kind not in SITE_PARTS:
         abort(404)
-    from .frontend import _site
-
-    site = _site() or abort(404)
+    site = _part_site()
     on = request.form.get("on") == "1"
     if on and not getattr(site, f"frontend_{kind}_tree_json", None):
         on = False
     setattr(site, f"frontend_{kind}_builder", on)
     db.session.commit()
     flash(
-        f"The public site shows the {kind} made in the builder."
+        f"The public site shows the {kind} made in the {page_builder.NAME}."
         if on
         else f"The public site shows the {'theme' if kind == 'header' else 'layout'}'s {kind}.",
         "success",
@@ -655,13 +683,11 @@ def reset_site_part(kind):
     theme's (the chosen layout's), and the builder starts from it again."""
     if kind not in SITE_PARTS:
         abort(404)
-    from .frontend import _site
-
-    site = _site() or abort(404)
+    site = _part_site()
     setattr(site, f"frontend_{kind}_tree_json", None)
     setattr(site, f"frontend_{kind}_builder", False)
     db.session.commit()
-    flash(f"Started over: the {kind} made in the builder is deleted.", "success")
+    flash(f"Started over: the {kind} made in the {page_builder.NAME} is deleted.", "success")
     return _site_part_screen(kind)
 
 

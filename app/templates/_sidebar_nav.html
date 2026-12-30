@@ -43,6 +43,7 @@
       {%- if it.key == 'posts' %}<span class="nav-badge" data-live-chip="pending_posts" title="Submissions awaiting review" {% if not pending_posts_count %}hidden{% endif %}>{{ pending_posts_count or 0 }}</span>{% endif -%}
       {%- if it.key == 'stories' %}<span class="nav-badge" data-live-chip="pending_stories" title="Story submissions awaiting review" {% if not pending_stories_count %}hidden{% endif %}>{{ pending_stories_count or 0 }}</span>{% endif -%}
       {%- if it.key == 'recovery_contacts' %}<span class="nav-badge" data-live-chip="pending_recovery_contacts" title="Recovery Contacts entries awaiting review" {% if not pending_recovery_contacts_count %}hidden{% endif %}>{{ pending_recovery_contacts_count or 0 }}</span>{% endif -%}
+      {%- if it.key == 'runbook' %}<span class="nav-badge" data-live-chip="runbook_due" title="Run book entries that need attention" {% if not runbook_due_count %}hidden{% endif %}>{{ runbook_due_count or 0 }}</span>{% endif -%}
       {#- Generic per-item attention badge (Forms-section inboxes: custom
           forms + the module-form copies). The item carries its own live
           key + server-seeded count so the /_live/counts poller keeps it

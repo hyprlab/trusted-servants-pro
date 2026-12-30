@@ -9,34 +9,24 @@
 {% endblock %}
 {% block content %}
 {% set can_reorder = true %}
-{# Admins see the Server Stats column on the role widget; every other
-   role (intergroup members included) sees only the role panel — they
-   don't operate the server, so the live CPU / memory / disk metrics
-   aren't relevant. Centralised here so the widget gate, the role-only
-   styling class, and the dashboard customize toggle's label all read
-   from one source. #}
-{% set _has_server = current_user.is_admin() %}
 {{ site_alert_bar('dashboard') }}
 <div class="dash-grid"
      {% if can_reorder %}data-dashboard-reorder data-order-url="{{ url_for('main.dashboard_order_save') }}"{% endif %}>
 {% for widget_key in dashboard_order %}
 
-  {% if widget_key == 'server-metrics' and current_user.dash_show_server_metrics %}
-  {#- Admins: the server at a glance, one strip of equal tiles, with a
-      line saying who's signed in. Everyone else: their role and what it
-      lets them do (they don't operate the server). The full breakdown is
-      Settings → Your Access. -#}
+  {% if widget_key == 'server-metrics' and current_user.is_admin() and current_user.dash_show_server_metrics %}
+  {#- The server at a glance, one strip of equal tiles, with a line saying
+      who's signed in. Admins only: nobody else operates the server. -#}
   {% set _role_name = current_user.role.replace('_', ' ')|capitalize %}
   <div class="dash-widget dash-widget-wide" data-widget-key="server-metrics">
-    <section class="card data-card server-metrics{% if not _has_server %} server-metrics-role-only{% endif %}" id="server-metrics-widget" data-endpoint="{{ url_for('main.api_server_metrics') }}">
+    <section class="card data-card server-metrics" id="server-metrics-widget" data-endpoint="{{ url_for('main.api_server_metrics') }}">
       <div class="data-card-head dash-widget-head">
         {% if can_reorder %}<button type="button" class="dash-drag-handle" aria-label="Move this widget (arrow keys)" title="Drag to move, or use the arrow keys">{{ icon('grip-vertical') }}</button>{% endif %}
-        <span class="data-card-head-icon" aria-hidden="true">{{ icon('server' if _has_server else 'user') }}</span>
-        <span class="dash-widget-title">{% if _has_server %}Server{% else %}Your role: {{ _role_name }}{% endif %}</span>
-        {% if _has_server %}<span class="dash-glance-os" data-field="os">—</span>{% endif %}
-        <a href="#" class="link dash-widget-viewall" data-open-modal="settings-modal" data-settings-tab="your-access">{% if _has_server %}Signed in as {{ _role_name }}{% else %}What you can do{% endif %} {{ icon('chevron-right') }}</a>
+        <span class="data-card-head-icon" aria-hidden="true">{{ icon('server') }}</span>
+        <span class="dash-widget-title">Server</span>
+        <span class="dash-glance-os" data-field="os">—</span>
+        <a href="#" class="link dash-widget-viewall" data-open-modal="settings-modal" data-settings-tab="your-access">Signed in as {{ _role_name }} {{ icon('chevron-right') }}</a>
       </div>
-      {% if _has_server %}
       <div class="server-metrics-column dash-stats dash-stats--6">
         <div class="dash-stat">
           <div class="dash-stat-label">CPU</div>
@@ -74,25 +64,6 @@
           <div class="dash-stat-sub" data-field="online_label">{% if online_count == 1 %}user · last 5 min{% else %}users · last 5 min{% endif %}</div>
         </a>
       </div>
-      {% else %}
-      <ul class="dash-role-caps">
-        {% if current_user.role == 'intergroup_member' %}
-        <li>Everything an Editor can do</li>
-        <li>Edit Intergroup libraries, and any library file whoever uploaded it</li>
-        <li>Create and edit meetings, libraries, readings and files</li>
-        <li>Upload and manage media; view Zoom accounts</li>
-        {% elif current_user.role == 'editor' %}
-        <li>Edit meetings, locations, schedules and Zoom accounts</li>
-        <li>Add files to libraries and reorder their readings</li>
-        <li>Edit or delete library files other Editors uploaded</li>
-        <li>Upload, edit and delete files attached to meetings</li>
-        {% else %}
-        <li>View meetings, libraries, readings and files</li>
-        <li>View Zoom accounts and the calendar</li>
-        <li>Arrange your own dashboard</li>
-        {% endif %}
-      </ul>
-      {% endif %}
     </section>
   </div>
   {% endif %}
@@ -429,13 +400,13 @@
 {% endfor %}
 </div>
 
-<div class="modal" id="dashboard-customize-modal" aria-hidden="true">
+<div class="modal modal--drawer" id="dashboard-customize-modal" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
-  <div class="modal-panel" role="dialog" aria-modal="true">
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="dashboard-customize-title">
     <form method="post" action="{{ url_for('main.dashboard_customize') }}" class="form">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="modal-head">
-        <h2>Customize Dashboard</h2>
+        <h2 id="dashboard-customize-title">Customize Dashboard</h2>
         <button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button>
       </div>
       <div class="modal-body">
@@ -445,8 +416,10 @@
             ('dash_show_meetings', 'Meetings', 'List of the most recent meetings.'),
             ('dash_show_libraries', 'Libraries', 'List of libraries with file counts.'),
             ('dash_show_files', 'Recent files', 'Most recently uploaded files from the file browser.'),
-            ('dash_show_server_metrics', ('Server' if _has_server else 'Your role'),
-              ('CPU, memory, disk, load, uptime and how many people are signed in.' if _has_server else 'Your account role and what it lets you do.')),
+          ] + ([
+            ('dash_show_server_metrics', 'Server',
+              'CPU, memory, disk, load, uptime and how many people are signed in.'),
+          ] if current_user.is_admin() else []) + [
             ('dash_show_release_notes', "What's new",
               'The latest release note plus a link to the full release notes on GitHub.'),
           ] %}

@@ -21,6 +21,7 @@ the hash isn't a stable identifier across days. See
 ``models.VisitorEvent`` for the column-level commentary.
 """
 
+import contextlib
 import hashlib
 import re
 from datetime import datetime, timedelta
@@ -30,7 +31,9 @@ from flask import current_app, request
 from flask_login import current_user
 from sqlalchemy import func
 
-from .models import NotFoundEvent, VisitorEvent, db
+from . import visitor_history, websites
+from .models import NotFoundEvent, VisitorDay, VisitorEvent, db
+from .visitor_history import NO_API
 
 # Patterns matched against the lowercased UA string. The first hit wins,
 # so order matters — Edge identifies itself with "edg/" but also includes
@@ -133,15 +136,6 @@ _ASSET_EXTS = (
 )
 _ASSET_PREFIXES = ("/static/", "/pub/", "/site-branding/", "/favicon")
 
-# Reusable SQL clause: exclude background data/poll rows under /api/ (e.g.
-# the utility bar's /api/live-meeting poller) from EVERY metric. New hits
-# are dropped at record time (see _should_skip), but rows logged before
-# that skip existed are still in the table — applying this clause to every
-# aggregation keeps them from skewing totals, daily series, uniques, and
-# the device/browser/OS/referrer/path/hour breakdowns. (`notlike` treats a
-# NULL path as non-matching, but record_visit always stores at least "/".)
-_NO_API = VisitorEvent.path.notlike("/api/%")
-
 
 def _parse_ua(ua):
     """Return (device, browser, os) for a UA string. Each field falls
@@ -224,6 +218,24 @@ def _referrer_host(referrer):
     return ref_host[:255]
 
 
+def _is_no_visit():
+    """A page asked for without anyone coming to it."""
+    # Browser prefetch / prerender hints — Chrome/Edge ship these with a
+    # `Sec-Purpose: prefetch` header. We don't want to count link
+    # previews as visits.
+    sec_purpose = (request.headers.get("Sec-Purpose") or "").lower()
+    if "prefetch" in sec_purpose or "prerender" in sec_purpose:
+        return True
+    if (request.headers.get("Purpose") or "").lower() == "prefetch":
+        return True
+    # A first visit again, now in the visitor's time zone (a module's website).
+    if any(w.again_cookie in request.cookies for w in websites.added()):
+        return True
+    # More of a page that is open already: the next part of a long list, or
+    # what changed as a meeting started.
+    return request.headers.get("X-Requested-With") == "part"
+
+
 def _should_skip(path, method, ua):
     """Filter that drops a request before it ever becomes a VisitorEvent.
 
@@ -245,14 +257,7 @@ def _should_skip(path, method, ua):
     # online-users tracker applies.
     if lower_path.startswith("/api/"):
         return True
-    # Browser prefetch / prerender hints — Chrome/Edge ship these with a
-    # `Sec-Purpose: prefetch` header. We don't want to count link
-    # previews as visits.
-    sec_purpose = (request.headers.get("Sec-Purpose") or "").lower()
-    if "prefetch" in sec_purpose or "prerender" in sec_purpose:
-        return True
-    purpose = (request.headers.get("Purpose") or "").lower()
-    if purpose == "prefetch":
+    if _is_no_visit():
         return True
     if not ua:
         return True
@@ -262,117 +267,85 @@ def _should_skip(path, method, ua):
     return False
 
 
-def record_visit():
-    """Flask before_request hook. Inserts a VisitorEvent row when the
-    request represents a real human page view on the public frontend.
+def _visitor(path):
+    """What both logs say of a visitor, or None for one who isn't counted:
+    someone signed in, a bot, or a request that isn't for a page."""
+    if getattr(current_user, "is_authenticated", False):
+        return None
+    ua = request.headers.get("User-Agent") or ""
+    if _should_skip(path, request.method, ua):
+        return None
+    device, browser, os_name = _parse_ua(ua)
+    now = datetime.utcnow()
+    return {
+        "created_at": now,
+        "day": now.strftime("%Y-%m-%d"),
+        "path": path[:500],
+        "referrer_host": _referrer_host(request.headers.get("Referer")),
+        "device": device,
+        "browser": browser,
+        "os": os_name,
+        "visitor_hash": _visitor_hash(_client_ip(), ua),
+    }
 
-    Defensive at every step: any exception is swallowed (visitor
-    tracking must never break the page render). DB writes are committed
-    in their own transaction so the recording hook can't pollute a
-    request's own session work.
-    """
+
+def _log(make):
+    """Save the row ``make()`` returns, if any. Counting visitors must never
+    break a page, so whatever goes wrong is dropped."""
     try:
-        if getattr(current_user, "is_authenticated", False):
-            return
-        # Respect the frontend gate. When the public site is disabled
-        # (`frontend_module_enabled` off, or `frontend_enabled` off for
-        # everyone but admin/editor previews), the route handlers
-        # redirect every request to /tspro/auth/login. But this hook
-        # runs as a blueprint `before_request`, which fires BEFORE the
-        # route handler — so without this check we'd record one
-        # VisitorEvent per scanner/crawler hit even though the visitor
-        # never actually saw a page. Mirrors the precondition in
-        # `app/frontend/context.py::_frontend_gate`.
-        from .models import SiteSetting
-
-        site = SiteSetting.query.first()
-        if not site or not site.frontend_module_enabled or not site.frontend_enabled:
-            return
-        path = request.path or "/"
-        ua = request.headers.get("User-Agent") or ""
-        if _should_skip(path, request.method, ua):
-            return
-        endpoint = request.endpoint or ""
-        # Belt-and-suspenders: the hook is mounted on the frontend
-        # blueprint only, but guard anyway so a future cross-blueprint
-        # wire-up can't accidentally start recording admin traffic.
-        if endpoint and not endpoint.startswith("frontend."):
-            return
-        device, browser, os_name = _parse_ua(ua)
-        if device == "bot":
-            return
-        now = datetime.utcnow()
-        ev = VisitorEvent(
-            created_at=now,
-            day=now.strftime("%Y-%m-%d"),
-            path=path[:500],
-            endpoint=(endpoint or None) and endpoint[:128],
-            referrer_host=_referrer_host(request.headers.get("Referer")),
-            device=device,
-            browser=browser,
-            os=os_name,
-            visitor_hash=_visitor_hash(_client_ip(), ua),
-        )
-        db.session.add(ev)
-        db.session.commit()
+        row = make()
+        if row is not None:
+            db.session.add(row)
+            db.session.commit()
     except Exception:  # noqa: BLE001
-        try:
+        with contextlib.suppress(Exception):
             db.session.rollback()
-        except Exception:  # noqa: BLE001
-            pass
+
+
+def _site_is_on():
+    """Off the air, a visitor is sent to the sign-in page and saw nothing.
+    The hook runs before the view that does this (_frontend_gate)."""
+    from .models import SiteSetting
+
+    site = SiteSetting.query.first()
+    return bool(site and site.frontend_module_enabled and site.frontend_enabled)
+
+
+def record_visit(site_is_on=None):
+    """Count a page view on the public website, before the page is made.
+    ``site_is_on`` spares a query where that is known (page_cache.py)."""
+    if request.environ.get("tspro.mcp_token_id"):
+        return  # an agent checking its work (app/mcp/), not a visitor
+
+    def make():
+        endpoint = request.endpoint or ""
+        if endpoint and endpoint.partition(".")[0] not in websites.blueprints():
+            return None
+        visitor = _visitor(request.path or "/")
+        if visitor is None or not (site_is_on or _site_is_on()):
+            return None
+        return VisitorEvent(endpoint=endpoint[:128] or None, **visitor)
+
+    _log(make)
 
 
 def record_404(path=None):
     """Log one ``NotFoundEvent`` for a public-site 404.
 
-    Called from the global 404 errorhandler once it has decided the
-    request is a public-frontend 404 (not an admin ``/tspro`` path, and
-    the public frontend is enabled). We still apply the same
-    asset/bot/non-GET filter as ``record_visit`` so the table tracks real
-    visitor navigations, and we keep the *full* referrer (the page that
-    linked to the dead URL) which is the whole point of the tab.
+    Called from the global 404 errorhandler once it has decided the request
+    is a public-frontend 404. Unlike a visit it keeps the *full* referrer (the
+    page that linked to the dead URL), which is the whole point of the tab,
+    and the IP, so that Watchtower can show who hits a dead URL and offer a
+    one-click block."""
 
-    Fully defensive: any failure is swallowed so a logging hiccup can
-    never turn a visitor's 404 page into a 500.
-    """
-    try:
-        # Visitor 404s only — a signed-in admin/editor clicking a dead
-        # link (including from the Watchtower 404s tab itself) shouldn't
-        # pollute the log. Mirrors record_visit's authenticated skip.
-        if getattr(current_user, "is_authenticated", False):
-            return
-        path = path or request.path or "/"
-        ua = request.headers.get("User-Agent") or ""
-        if _should_skip(path, request.method, ua):
-            return
-        device, browser, os_name = _parse_ua(ua)
-        if device == "bot":
-            return
-        referrer = request.headers.get("Referer") or None
-        now = datetime.utcnow()
-        ev = NotFoundEvent(
-            created_at=now,
-            day=now.strftime("%Y-%m-%d"),
-            path=path[:500],
-            referrer=referrer[:500] if referrer else None,
-            referrer_host=_referrer_host(referrer),
-            device=device,
-            browser=browser,
-            os=os_name,
-            visitor_hash=_visitor_hash(_client_ip(), ua),
-            # 404 events DO persist the IP (unlike regular visit events)
-            # so Watchtower can show "who's hitting this dead URL" and
-            # offer a one-click block. Same abuse-investigation use case
-            # as LoginFailure.ip / ActivityLog.ip.
-            ip=_client_ip()[:45] or None,
-        )
-        db.session.add(ev)
-        db.session.commit()
-    except Exception:  # noqa: BLE001
-        try:
-            db.session.rollback()
-        except Exception:  # noqa: BLE001
-            pass
+    def make():
+        visitor = _visitor(path or request.path or "/")
+        if visitor is None:
+            return None
+        referrer = request.headers.get("Referer") or ""
+        return NotFoundEvent(referrer=referrer[:500] or None, ip=_client_ip()[:45] or None, **visitor)
+
+    _log(make)
 
 
 # ---------------------------------------------------------------------------
@@ -388,60 +361,36 @@ def _date_range(days):
     return [(today - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(days - 1, -1, -1)]
 
 
+def _first_seen():
+    """When the first visit was, as far as anything still says."""
+    folded = db.session.query(func.min(VisitorDay.day)).scalar()
+    if folded:
+        return datetime.strptime(folded, "%Y-%m-%d")
+    return db.session.query(func.min(VisitorEvent.created_at)).filter(NO_API).scalar()
+
+
 def summary(days=30):
-    """Top-line numbers for the metrics page header + dashboard widget.
+    """Top-line numbers for the metrics page header + dashboard widget:
+    views and unique visitors of today, yesterday, 7 days, 30 days and the
+    window, the views of all time and when the first one was."""
+    totals = visitor_history.by_day()
 
-    Returns a dict with:
-      - views_today / views_yesterday / views_7d / views_30d
-      - uniques_today / uniques_7d / uniques_30d (distinct visitor_hashes)
-      - total_views (lifetime row count)
-      - first_seen_at (timestamp of oldest row, None if empty)
-    """
-    today = datetime.utcnow().date()
-    today_s = today.strftime("%Y-%m-%d")
-    yesterday_s = (today - timedelta(days=1)).strftime("%Y-%m-%d")
-    cutoff_7d = (today - timedelta(days=6)).strftime("%Y-%m-%d")
-    cutoff_30d = (today - timedelta(days=29)).strftime("%Y-%m-%d")
-    cutoff_window = (today - timedelta(days=days - 1)).strftime("%Y-%m-%d")
-
-    def _views_in(day_from, day_to=None):
-        q = db.session.query(func.count(VisitorEvent.id)).filter(_NO_API)
-        if day_to is None:
-            q = q.filter(VisitorEvent.day == day_from)
-        else:
-            q = q.filter(VisitorEvent.day >= day_from, VisitorEvent.day <= day_to)
-        return int(q.scalar() or 0)
-
-    def _uniques_in(day_from, day_to=None):
-        q = db.session.query(func.count(func.distinct(VisitorEvent.visitor_hash))).filter(_NO_API)
-        if day_to is None:
-            q = q.filter(VisitorEvent.day == day_from)
-        else:
-            q = q.filter(VisitorEvent.day >= day_from, VisitorEvent.day <= day_to)
-        q = q.filter(VisitorEvent.visitor_hash.isnot(None))
-        return int(q.scalar() or 0)
-
-    total_views = int(db.session.query(func.count(VisitorEvent.id)).filter(_NO_API).scalar() or 0)
-    first_row = (
-        db.session.query(VisitorEvent.created_at)
-        .filter(_NO_API)
-        .order_by(VisitorEvent.created_at.asc())
-        .first()
-    )
-    first_seen_at = first_row[0] if first_row else None
+    def over(which, span, back=0):
+        dates = _date_range(span + back)[:span]
+        return sum(totals.get(day, (0, 0))[which] for day in dates)
 
     return {
-        "views_today": _views_in(today_s),
-        "views_yesterday": _views_in(yesterday_s),
-        "views_7d": _views_in(cutoff_7d, today_s),
-        "views_30d": _views_in(cutoff_30d, today_s),
-        "views_window": _views_in(cutoff_window, today_s),
-        "uniques_today": _uniques_in(today_s),
-        "uniques_7d": _uniques_in(cutoff_7d, today_s),
-        "uniques_30d": _uniques_in(cutoff_30d, today_s),
-        "uniques_window": _uniques_in(cutoff_window, today_s),
-        "total_views": total_views,
-        "first_seen_at": first_seen_at,
+        "views_today": over(0, 1),
+        "views_yesterday": over(0, 1, back=1),
+        "views_7d": over(0, 7),
+        "views_30d": over(0, 30),
+        "views_window": over(0, days),
+        "uniques_today": over(1, 1),
+        "uniques_7d": over(1, 7),
+        "uniques_30d": over(1, 30),
+        "uniques_window": over(1, days),
+        "total_views": sum(views for views, _uniques in totals.values()),
+        "first_seen_at": _first_seen(),
     }
 
 
@@ -452,33 +401,11 @@ def daily_series(days=30):
     last ``days`` days, oldest first. Days with no traffic are emitted
     with zero counts so the chart line stays continuous.
     """
-    today = datetime.utcnow().date()
-    cutoff = (today - timedelta(days=days - 1)).strftime("%Y-%m-%d")
-    views_by_day = dict(
-        db.session.query(VisitorEvent.day, func.count(VisitorEvent.id))
-        .filter(VisitorEvent.day >= cutoff)
-        .filter(_NO_API)
-        .group_by(VisitorEvent.day)
-        .all()
-    )
-    uniques_by_day = dict(
-        db.session.query(VisitorEvent.day, func.count(func.distinct(VisitorEvent.visitor_hash)))
-        .filter(VisitorEvent.day >= cutoff)
-        .filter(_NO_API)
-        .filter(VisitorEvent.visitor_hash.isnot(None))
-        .group_by(VisitorEvent.day)
-        .all()
-    )
-    out = []
-    for d in _date_range(days):
-        out.append(
-            {
-                "day": d,
-                "views": int(views_by_day.get(d, 0)),
-                "uniques": int(uniques_by_day.get(d, 0)),
-            }
-        )
-    return out
+    dates = _date_range(days)
+    totals = visitor_history.by_day(since=dates[0])
+    return [
+        dict(zip(("day", "views", "uniques"), (day, *totals.get(day, (0, 0))), strict=True)) for day in dates
+    ]
 
 
 def _count_expr(metric):
@@ -522,7 +449,7 @@ def hourly_distribution(days=14, metric="views", site=None):
             func.strftime("%H", VisitorEvent.created_at, shift).label("hour"), _count_expr(metric)
         )
         .filter(VisitorEvent.day >= cutoff)
-        .filter(_NO_API)
+        .filter(NO_API)
     )
     if metric == "uniques":
         q = q.filter(VisitorEvent.visitor_hash.isnot(None))
@@ -543,7 +470,7 @@ def _top_n(column, days, limit, metric="views", label_for_none="(unknown)"):
     today = datetime.utcnow().date()
     cutoff = (today - timedelta(days=days - 1)).strftime("%Y-%m-%d")
     cnt = _count_expr(metric)
-    q = db.session.query(column, cnt).filter(VisitorEvent.day >= cutoff).filter(_NO_API)
+    q = db.session.query(column, cnt).filter(VisitorEvent.day >= cutoff).filter(NO_API)
     if metric == "uniques":
         q = q.filter(VisitorEvent.visitor_hash.isnot(None))
     rows = q.group_by(column).order_by(cnt.desc()).limit(limit).all()
@@ -566,7 +493,7 @@ def top_paths(days=30, limit=10, metric="views"):
     today = datetime.utcnow().date()
     cutoff = (today - timedelta(days=days - 1)).strftime("%Y-%m-%d")
     cnt = _count_expr(metric)
-    q = db.session.query(VisitorEvent.path, cnt).filter(VisitorEvent.day >= cutoff).filter(_NO_API)
+    q = db.session.query(VisitorEvent.path, cnt).filter(VisitorEvent.day >= cutoff).filter(NO_API)
     if metric == "uniques":
         q = q.filter(VisitorEvent.visitor_hash.isnot(None))
     rows = q.group_by(VisitorEvent.path).order_by(cnt.desc()).limit(limit).all()
@@ -579,7 +506,7 @@ def top_referrers(days=30, limit=10, metric="views"):
     today = datetime.utcnow().date()
     cutoff = (today - timedelta(days=days - 1)).strftime("%Y-%m-%d")
     cnt = _count_expr(metric)
-    q = db.session.query(VisitorEvent.referrer_host, cnt).filter(VisitorEvent.day >= cutoff).filter(_NO_API)
+    q = db.session.query(VisitorEvent.referrer_host, cnt).filter(VisitorEvent.day >= cutoff).filter(NO_API)
     if metric == "uniques":
         q = q.filter(VisitorEvent.visitor_hash.isnot(None))
     rows = q.group_by(VisitorEvent.referrer_host).order_by(cnt.desc()).limit(limit).all()

@@ -7,13 +7,15 @@ import hashlib
 import os
 from datetime import timedelta
 
+from flask import request
 from flask.sessions import SecureCookieSessionInterface
 from flask_login import LoginManager
 from flask_wtf.csrf import CSRFProtect
 from itsdangerous import Signer as _ItsdangerousSigner
 
-from .. import demo
+from .. import demo, websites
 from ..models import User, db
+from . import database
 
 login_manager = LoginManager()
 
@@ -120,6 +122,14 @@ def _session_lifetime_days():
     return _session_days
 
 
+def _limit_requests():
+    """Anyone may have an account on the website of a module, and a large file
+    would be taken in whole before a view could refuse it."""
+    most = next((w.most_sent for w in websites.added() if w.blueprint == request.blueprint), 0)
+    if most:
+        request.max_content_length = most
+
+
 def configure(app):
     """Configure the app from the environment and set up its extensions."""
     data_dir, upload_dir = _data_dirs()
@@ -136,6 +146,7 @@ def configure(app):
         SECRET_KEY=secret_key,
         SQLALCHEMY_DATABASE_URI=f"sqlite:///{db_path}",
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
+        SQLALCHEMY_ENGINE_OPTIONS={"connect_args": {"timeout": database.WAIT}},
         DATA_DIR=data_dir,
         DB_PATH=db_path,
         UPLOAD_FOLDER=upload_dir,
@@ -153,10 +164,7 @@ def configure(app):
         WTF_CSRF_TIME_LIMIT=None,  # tie to session lifetime, not a 1-hour window
     )
 
-    # >>> TSP demo overlay: before db.init_app, for the per-session engine >>>
-    if demo.enabled():
-        demo.configure(app, data_dir=data_dir, upload_dir=upload_dir, db_path=db_path)
-    # <<< TSP demo overlay <<<
+    demo.configure(app)  # TSP demo overlay: before db.init_app, for the per-session engine
 
     # Sign the session cookie, and everything else itsdangerous signs here
     # (Flask-WTF's CSRF tokens), with HMAC-SHA512 in place of the libraries'
@@ -167,5 +175,8 @@ def configure(app):
     _ItsdangerousSigner.default_digest_method = staticmethod(hashlib.sha512)
 
     db.init_app(app)
+    with app.app_context():
+        database.set_up(app, db.engine)
     login_manager.init_app(app)
+    app.before_request(_limit_requests)  # before CSRF reads the form
     csrf.init_app(app)

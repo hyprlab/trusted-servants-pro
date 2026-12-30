@@ -88,6 +88,19 @@
     // the form was committed via Enter, the per-form submit handler, or
     // the batched save bar.
     async function submitSettingsForm(f) {
+      const state = sbStates.get(f), takeBack = state?.sending();
+      let editedSince = false;
+      try {
+        const data = await postSettingsForm(f, () => { editedSince = Boolean(state?.differs()); });
+        // The save may have changed fields itself, such as emptied a password.
+        if (!editedSince) state?.settle();
+        return data;
+      } catch (problem) {
+        takeBack?.();
+        throw problem;
+      }
+    }
+    async function postSettingsForm(f, answered) {
       const r = await fetch(f.action, {
         method: (f.method || "POST").toUpperCase(),
         body: new FormData(f),
@@ -95,6 +108,7 @@
         credentials: "same-origin",
         redirect: "follow",
       });
+      answered();
       // The save went through and sent us back to this page, which the
       // change has closed (a module turned off while on one of its
       // pages): it saved, and the page to leave for is the dashboard.
@@ -208,6 +222,27 @@
       };
     })();
 
+    // The public websites turn each other off. Once one
+    // is saved as on, its row takes the access picker they share and the
+    // other's switch goes off. Returns whether the other one was on.
+    function websiteTurnedOn(f) {
+      const mine = f.querySelector("[data-site-switch]:checked");
+      if (!mine) return false;
+      f.before(settingsModal.querySelector('.module-role-form [value="frontend_module"]').form);
+      const other = Array.from(settingsModal.querySelectorAll("[data-site-switch]:checked")).find(x => x !== mine);
+      if (other) other.checked = false;
+      return !!other;
+    }
+
+    // Text that names a screen of the website: the one for the website that
+    // is on, or the one for neither.
+    settingsModal.addEventListener("settings:saved", e => {
+      const mine = e.target.querySelector("[data-site-switch]");
+      if (!mine) return;
+      const kind = mine.checked ? e.target.elements.kind.value : "";
+      settingsModal.querySelectorAll("[data-for-website]").forEach(x => { x.hidden = x.dataset.forWebsite !== kind; });
+    });
+
     settingsModal.querySelectorAll("form").forEach(f => {
       if (f.closest(".settings-frame")) return;
       if (f.dataset.noAjax === "1") return;
@@ -239,7 +274,8 @@
             }
           }
           const data = await submitSettingsForm(f);
-          // A module turned off: its pages are gone, so the page behind
+          // A module turned off (or one website switched for the other):
+          // its pages are gone, so the page behind
           // Settings becomes the Dashboard, which is always on (fetched
           // afresh if it is already there, so its widgets follow).
           // Settings stays open.
@@ -249,7 +285,7 @@
           // status is 200 — matches the pattern used by email-test,
           // where an SMTP failure isn't an HTTP failure.
           const moduleOff = f.matches(".special-page-toggle-form") &&
-            !f.querySelector('input[type="checkbox"]:checked');
+            (websiteTurnedOn(f) || !f.querySelector('input[type="checkbox"]:checked'));
           if (moduleOff || (data && data.pageGone)) {
             showSettingsToast("Saved");
             swapPage("/tspro/").catch(() => { window.location.href = "/tspro/"; });
@@ -288,7 +324,10 @@
     settingsModal.querySelectorAll(
       'input[onchange*="this.form.submit()"], select[onchange*="this.form.submit()"]'
     ).forEach(el => {
-      el.setAttribute("onchange", "this.form.requestSubmit()");
+      el.setAttribute(
+        "onchange",
+        el.getAttribute("onchange").replace("this.form.submit()", "this.form.requestSubmit()")
+      );
     });
 
     // Live sidebar refresh — forms tagged with data-refresh-sidebar
@@ -357,6 +396,8 @@
     const sbBtn = document.getElementById("settings-save-bar-btn");
     const sbMsg = sbBar && sbBar.querySelector(".fe-save-bar-msg");
     const sbDirty = new Set();
+    const sbStates = new Map(); // form -> what form-state.js knows of it
+    let sbSaving = false;
     // Panes that are pages of their own (Users, Global, in iframes)
     // report unsaved changes here through window.tspSettingsHost, with
     // the function that saves them: "<pane>:<key>" → save().
@@ -414,7 +455,8 @@
         sbBar.classList.add("is-leaving");
         setTimeout(() => {
           sbBar.style.width = "";  // release the locked width set on click
-          sbDirty.clear();
+          // One edited again while it was being saved stays.
+          for (const f of [...sbDirty]) if (!sbStates.get(f).differs()) sbDirty.delete(f);
           if (!sbCount()) sbHide(); else sbShow();
         }, 320);
       }
@@ -429,7 +471,15 @@
           const wrap = b.closest(".form-actions, .branding-save-row");
           (wrap || b).classList.add("savebar-hidden");
         });
-        const onChange = () => { sbDirty.add(f); sbShow(); };
+        const state = window.tspAdmin.trackForm(f);
+        sbStates.set(f, state);
+        const onChange = event => {
+          const edited = state.edited(event);
+          if (edited) sbDirty.add(f);
+          if (sbSaving) return;
+          if (!edited) sbDirty.delete(f);
+          sbShow();
+        };
         f.addEventListener("input", onChange);
         f.addEventListener("change", onChange);
       });
@@ -441,7 +491,7 @@
         // (N sections)" → "Saving…" → "Saved". Width is released in
         // sbHideAfterSave so the next dirty cycle re-measures.
         sbBar.style.width = sbBar.offsetWidth + "px";
-        sbBtn.disabled = true;
+        sbSaving = sbBtn.disabled = true;
         sbBtn.textContent = "Saving…";
         sbMsg.textContent = "Saving…";
         const forms = [...sbDirty];
@@ -457,6 +507,7 @@
           try { await save(); sbPanes.delete(id); }
           catch (err) { failures.push(err); }
         }
+        sbSaving = false;
         if (!failures.length) {
           sbHideAfterSave();
         } else {

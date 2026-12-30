@@ -176,7 +176,7 @@
        role="region" aria-label="Site utility bar"
        data-fe-utility-bar
        data-mobile-default="{{ _mobile_default }}"
-       data-ub-show-live="{{ '1' if utility_bar.show_live else '0' }}"
+       {% if utility_bar.show_live %}data-ub-live="{{ url_for('frontend.api_live_meeting') }}" data-ub-turn="{{ live_turn(site) }}"{% endif %}
        data-ub-static="{{ '1' if _static_content else '0' }}"
        data-ub-bg="{{ _bg }}" data-ub-fg="{{ _fg }}"{% if _ub_dark %} data-ub-dark{% endif %}
        {% if not _has_content %}hidden{% endif %}
@@ -253,9 +253,9 @@
   </div>
 
   <script>
-  (function(){
-    var bar = document.querySelector('[data-fe-utility-bar]');
-    if (!bar) return;
+  "use strict";
+  {
+    const bar = document.querySelector('[data-fe-utility-bar]');
     var strip = bar.querySelector('.fe-utility-bar-inner');
     var center = bar.querySelector('.fe-utility-bar-center');
 
@@ -267,7 +267,6 @@
     // without needing to swipe first. Live mode wins: visitors land on
     // the LIVE: <meeting> snap point first.
     function scrollToDefault(){
-      if (!strip) return;
       if (window.matchMedia('(min-width: 721px)').matches) return;
       var isLive = bar.classList.contains('is-live');
       var target = null;
@@ -299,45 +298,47 @@
     // strip doesn't overflow on desktop, so `scrollable` stays false
     // and both classes drop). The deferred re-check runs after
     // scrollToDefault's 80ms snap so the initial state is accurate.
-    if (strip) {
-      var updateHints = function(){
-        var max = strip.scrollWidth - strip.clientWidth;
-        var scrollable = max > 8;
-        bar.classList.toggle('has-right', scrollable && strip.scrollLeft < max - 8);
-        bar.classList.toggle('has-left', scrollable && strip.scrollLeft > 8);
-      };
-      strip.addEventListener('scroll', updateHints, {passive: true});
-      window.addEventListener('resize', updateHints);
-      updateHints();
-      setTimeout(updateHints, 140);
-
-      // A chevron click steps to the neighbouring snap point (an item,
-      // a side or the live message, whichever the mobile mode snaps
-      // to), centred the way a swipe would leave it.
-      var step = function(dir){
-        var box = strip.getBoundingClientRect();
-        var mid = strip.scrollLeft + strip.clientWidth / 2;
-        var best = null;
-        strip.querySelectorAll('.fe-utility-bar-center, .fe-utility-bar-side, .fe-utility-mobile-item').forEach(function(el){
-          if (!el.offsetWidth) return;
-          if ((getComputedStyle(el).scrollSnapAlign || '').indexOf('center') === -1) return;
-          var r = el.getBoundingClientRect();
-          var c = r.left - box.left + strip.scrollLeft + r.width / 2;
-          if (dir > 0 ? c > mid + 4 : c < mid - 4) {
-            if (best === null || Math.abs(c - mid) < Math.abs(best - mid)) best = c;
-          }
-        });
-        var max = strip.scrollWidth - strip.clientWidth;
-        var left = best === null ? strip.scrollLeft + dir * strip.clientWidth
-                                 : best - strip.clientWidth / 2;
-        strip.scrollTo({left: Math.max(0, Math.min(max, left)), behavior: 'smooth'});
-      };
-      bar.querySelectorAll('[data-fe-utility-step]').forEach(function(btn){
-        btn.addEventListener('click', function(){
-          step(parseInt(btn.getAttribute('data-fe-utility-step'), 10) || 1);
-        });
-      });
+    function updateHints(){
+      var max = strip.scrollWidth - strip.clientWidth;
+      var scrollable = max > 8;
+      bar.classList.toggle('has-right', scrollable && strip.scrollLeft < max - 8);
+      bar.classList.toggle('has-left', scrollable && strip.scrollLeft > 8);
     }
+    strip.addEventListener('scroll', updateHints, {passive: true});
+    window.addEventListener('resize', updateHints);
+    updateHints();
+    setTimeout(updateHints, 140);
+
+    // A chevron click steps to the neighbouring snap point (an item,
+    // a side or the live message, whichever the mobile mode snaps
+    // to), centred the way a swipe would leave it.
+    function nextStop(dir){
+      var box = strip.getBoundingClientRect();
+      var mid = strip.scrollLeft + strip.clientWidth / 2;
+      var best = null;
+      strip.querySelectorAll('.fe-utility-bar-center, .fe-utility-bar-side, .fe-utility-mobile-item').forEach(function(el){
+        if (!el.offsetWidth) return;
+        if ((getComputedStyle(el).scrollSnapAlign || '').indexOf('center') === -1) return;
+        var r = el.getBoundingClientRect();
+        var c = r.left - box.left + strip.scrollLeft + r.width / 2;
+        if (dir > 0 ? c > mid + 4 : c < mid - 4) {
+          if (best === null || Math.abs(c - mid) < Math.abs(best - mid)) best = c;
+        }
+      });
+      return best;
+    }
+    function step(dir){
+      var stop = nextStop(dir);
+      var max = strip.scrollWidth - strip.clientWidth;
+      var left = stop === null ? strip.scrollLeft + dir * strip.clientWidth
+                               : stop - strip.clientWidth / 2;
+      strip.scrollTo({left: Math.max(0, Math.min(max, left)), behavior: 'smooth'});
+    }
+    bar.querySelectorAll('[data-fe-utility-step]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        step(parseInt(btn.getAttribute('data-fe-utility-step'), 10) || 1);
+      });
+    });
 
     // ── Desktop collision guard (overflow popover) ──
     // On desktop the bar is a 3-column grid: left items | live message |
@@ -455,9 +456,40 @@
       return {l: l, c: c, r: r, need: Math.max(l, r) * 2 + c + GRID_GAP * 2};
     }
 
+    // Each side's fold order: innermost item (nearest the live
+    // message) first, so the outermost chrome survives longest.
+    function foldOrder(){
+      var pending = {left: [], right: []};
+      sides.forEach(function(s){
+        var items = s.key === 'left' ? s.items.slice().reverse() : s.items;
+        pending[s.key] = items.filter(foldable)     // not the zero-gain ones
+                              .map(function(it){ return [s, it]; });
+      });
+      return pending;
+    }
+    // Fold from whichever side is currently WIDER — that's the side
+    // setting `need` (see measure()), so folding the other one would
+    // hide an item and buy nothing. Ties go to the left, which is
+    // where the labelled links usually live.
+    function foldUntilFits(m, avail){
+      var pending = foldOrder();
+      while (m.need > avail){
+        var first = m.r > m.l ? 'right' : 'left', other = m.r > m.l ? 'left' : 'right';
+        var pick = pending[first].shift() || pending[other].shift();
+        if (!pick) break;
+        foldItem(pick[0], pick[1]);
+        m = measure();
+      }
+      sides.forEach(orderPanel);
+      // Nothing left to fold and it still doesn't fit (a very long name
+      // on a narrow desktop window): let the name ellipsise as the last
+      // resort so the row degrades gracefully instead of overlapping.
+      if (m.need > avail) bar.classList.add('is-cramped');
+    }
+
     var fitting = false;
     function fit(){
-      if (fitting || !strip || !sides.length) return;
+      if (fitting || !sides.length) return;
       fitting = true;
       try {
         // Every pass starts from the fully-expanded row, so this is a
@@ -467,43 +499,8 @@
         // Mobile is a swipe strip — nothing can collide there.
         if (!window.matchMedia(DESKTOP).matches) return;
         var avail = availWidth();
-        if (avail <= 0) return;
         var m = measure();
-        if (m.need <= avail) return;
-
-        // Each side's fold order: innermost item (nearest the live
-        // message) first, so the outermost chrome survives longest.
-        var pending = {};
-        sides.forEach(function(s){
-          pending[s.key] = s.key === 'left' ? s.items.slice().reverse()
-                                            : s.items.slice();
-        });
-        function nextFrom(key){
-          var s = null;
-          for (var i = 0; i < sides.length; i++) if (sides[i].key === key) s = sides[i];
-          var q = pending[key];
-          if (!s || !q) return null;
-          while (q.length && !foldable(q[0])) q.shift();   // zero-gain items
-          return q.length ? [s, q.shift()] : null;
-        }
-
-        // Fold from whichever side is currently WIDER — that's the side
-        // setting `need` (see measure()), so folding the other one would
-        // hide an item and buy nothing. Ties go to the left, which is
-        // where the labelled links usually live.
-        var guard = 0;
-        while (m.need > avail && guard++ < 24){
-          var pick = (m.r > m.l) ? (nextFrom('right') || nextFrom('left'))
-                                 : (nextFrom('left')  || nextFrom('right'));
-          if (!pick) break;
-          foldItem(pick[0], pick[1]);
-          m = measure();
-        }
-        sides.forEach(orderPanel);
-        // Nothing left to fold and it still doesn't fit (a very long name
-        // on a narrow desktop window): let the name ellipsise as the last
-        // resort so the row degrades gracefully instead of overlapping.
-        if (m.need > avail) bar.classList.add('is-cramped');
+        if (avail > 0 && m.need > avail) foldUntilFits(m, avail);
       } finally { fitting = false; }
     }
 
@@ -556,68 +553,13 @@
     }
     scheduleFit();
     setTimeout(scheduleFit, 140);
-
-    // ── Live-meeting auto-refresh ──
-    // Poll a tiny JSON endpoint so the LIVE: <meeting> badge appears,
-    // updates, and clears on its own as online/hybrid meetings open and
-    // close — no page reload needed. Only runs when the admin enabled the
-    // live badge (data-ub-show-live).
-    if (bar.getAttribute('data-ub-show-live') !== '1' || !center) return;
-    var hasStatic = bar.getAttribute('data-ub-static') === '1';
-    var idleBg = bar.getAttribute('data-ub-bg') || '';
-    var idleFg = bar.getAttribute('data-ub-fg') || '';
-    var POLL_URL = {{ url_for('frontend.api_live_meeting') | tojson }};
-
-    function buildLive(name, joinUrl){
-      var w = document.createElement('div'); w.className = 'fe-utility-live';
-      var p = document.createElement('span'); p.className = 'fe-utility-live-pulse'; p.setAttribute('aria-hidden', 'true');
-      var l = document.createElement('span'); l.className = 'fe-utility-live-label'; l.textContent = 'LIVE:';
-      var n = document.createElement('span'); n.className = 'fe-utility-live-name'; n.textContent = name;
-      w.appendChild(p); w.appendChild(l); w.appendChild(n);
-      if (joinUrl){
-        var a = document.createElement('a'); a.className = 'fe-utility-live-cta';
-        a.href = joinUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Join Zoom Meeting';
-        w.appendChild(a);
-      }
-      return w;
-    }
-    function curName(){ var n = center.querySelector('.fe-utility-live-name'); return n ? n.textContent : ''; }
-    function curJoin(){ var c = center.querySelector('.fe-utility-live-cta'); return c ? c.getAttribute('href') : null; }
-
-    function apply(d){
-      var wasLive = bar.classList.contains('is-live');
-      if (d && d.live){
-        var join = d.join_url || null;
-        if (!wasLive || curName() !== d.name || curJoin() !== join){
-          center.textContent = '';
-          center.appendChild(buildLive(d.name, join));
-        }
-        bar.classList.add('is-live');
-        // The .is-live yellow background isn't !important, so the idle
-        // inline colours have to be cleared for it to take effect.
-        bar.style.removeProperty('background');
-        bar.style.removeProperty('color');
-        bar.removeAttribute('hidden');
-        if (!wasLive) scrollToDefault();
-      } else if (wasLive || center.firstChild || !hasStatic){
-        bar.classList.remove('is-live');
-        center.textContent = '';
-        if (idleBg) bar.style.background = idleBg;
-        if (idleFg) bar.style.color = idleFg;
-        // A bar that exists only for the live badge collapses when idle.
-        if (!hasStatic) bar.setAttribute('hidden', '');
-      }
-      // Centre content just changed — re-run the desktop collision guard.
+    // The live message changed (js/site/live-bar.js).
+    bar.addEventListener('fe:live', function(e){
+      if (e.detail.isNew) scrollToDefault();
       scheduleFit();
-    }
-    function poll(){
-      fetch(POLL_URL, {headers: {'Accept': 'application/json'}, credentials: 'same-origin'})
-        .then(function(r){ return r.ok ? r.json() : null; })
-        .then(function(d){ if (d) apply(d); })
-        .catch(function(){});
-    }
-    setInterval(poll, 30000);
-    document.addEventListener('visibilitychange', function(){ if (!document.hidden) poll(); });
-  })();
+    });
+  }
   </script>
+  {# Keeps the badge right while the page is open, and when it is shown again. #}
+  {% if utility_bar.show_live %}<script type="module" src="{{ url_for('static', filename='js/site/live-bar.js', v=app_build_id) }}"></script>{% endif %}
 {% endif %}

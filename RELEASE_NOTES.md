@@ -9,7 +9,261 @@ widget.
 
 ## Unreleased
 
-## 5.3.1 — 2026-12-23 (latest)
+## 6.10.0 — 2026-12-30 (latest)
+
+New features:
+
+- Email Alerts in Settings: choose who gets each email about forms, access requests, backups and storage
+- groups of people who get the same emails, such as Public information or Technical
+- a switch for each email
+- Run Book module for admins: procedures, accounts, renewals and people
+- email reminders before a renewal is due
+- list of the passwords to change when someone leaves
+- who still needs a shared password after it changes
+- offline copy of the run book to print or download
+
+Changes:
+
+- the yellow save bar goes away when the last change is undone
+- "Send access requests to" and Storage Alert moved from Domain / Email to Email Alerts
+- a form's Delivery tab has the same groups to choose from
+- menu button that shows the sidebar while a side pane has taken its place
+
+Fixes:
+
+- no email about a recovery contact request reported as not theirs when sending through TS Pro Relay
+- "Update available" and other messages beside a side pane instead of over it
+- "Reload now" asks first when a side pane has unsaved changes
+
+## 6.9.0 — 2026-12-30
+
+New features:
+
+- search in Settings that finds a setting as you type, by its name or a related word, and opens it
+
+Changes:
+
+- edit windows open as a side pane that moves the page over instead of covering it: users, passwords, locations, libraries, menu items, redirects, popups and the Customize lists
+- Reset password opens inside the Edit user pane, with a back arrow
+
+## 6.8.0 — 2026-12-29
+
+New features:
+
+- Phone and Computer switch for the preview in Website > Email style
+
+## 6.7.1 — 2026-12-29
+
+Changes:
+
+- notification emails fit phone screens, with larger text and full-width buttons
+
+## 6.7.0 — 2026-12-29
+
+New features:
+
+- email to admins when storage reaches 85%, on by default, with a switch in Settings > Domain / Email
+
+## 6.6.2 — 2026-12-28
+
+Changes:
+
+- new default home screen icon for TS Pro admin
+
+## 6.6.1 — 2026-12-28
+
+Changes:
+
+- Settings > Your Access lists only what your own role can do
+- the Your role widget is gone from the dashboard
+
+Fixes:
+
+- first card came in late after a login transition on pages with dialogs
+- heading above the table in Settings > Your Access was hidden
+
+## 6.6.0 — 2026-12-28
+
+New features:
+
+- three new login transitions, Strata, Lattice and Basalt, in place of Prism
+
+Changes:
+
+- Stream is the login transition on new installs
+- After a login transition, the sidebar and the page's cards slide into place one by one
+- Slower motion in Veil and Stream
+- The preview in Settings > Login Screen scrolls with the settings
+
+Fixes:
+
+- Settings stays on the same section after a page reload
+
+## 6.5.0 — 2026-12-28
+
+New features:
+
+- three 3D login transitions: Prism, Veil and Stream
+- the transitions play live in Settings > Login Screen, and full screen with a button
+
+Fixes:
+
+- the installer runs without a terminal, for example over SSH
+
+## 6.4.0 — 2026-12-27
+
+Changes:
+
+- the Sign out question fades and slides in and out
+
+## 6.3.0 — 2026-12-27
+
+Changes:
+
+- Sign out asks first
+
+## 6.2.0 — 2026-12-27
+
+Changes:
+
+- the Marathon website moved to its own edition, the image `hyprlab/tspro:marathon`; an install that has it on should switch to that image before updating
+
+Fixes:
+
+- the dashboard's gauges still loading after you leave the page
+
+## 6.1.3 — 2026-12-27
+
+Fixes:
+
+- people whose account waits for approval not being told how to claim a marathon
+
+## 6.1.2 — 2026-12-27
+
+Changes:
+
+- marathons that aren't on around the clock say their daily hours and when they are on next
+- marathon lists start with what is on now, then the next to start
+- marathons with days off show on the calendar only on the days they have meetings
+- the calendar file of a marathon over several days has an entry for each day
+
+Fixes:
+
+- marathons showing as live, and counting hours left, between meetings hours or days apart
+
+## 6.1.1 — 2026-12-26
+
+Fixes:
+
+- the Claim it link on a marathon asking people to sign in instead of signing them up
+
+## 6.1.0 — 2026-12-26
+
+New features:
+
+- fellowships can claim marathons an admin posted for them, and an admin hands them over
+
+Fixes:
+
+- a long site name running into the account button on phones on a Marathon website
+
+## 6.0.3 — 2026-12-26
+
+Fixes:
+
+- the clock on the Night Shift homepage looking blank when no meetings are coming up
+
+## 6.0.2 — 2026-12-26
+
+Fixes:
+
+- the Fellowships page of a Marathon website being visible to everyone while the website was turned off
+- visits to pages at an address that both kinds of website use not being counted
+
+## 6.0.1 — 2026-12-26
+
+Fixes:
+
+- the Request Access button showing on the sign-in page of a new install before setup is finished
+- no message after a wrong password on the sign-in page when it was opened from a Request access link
+- the TS Pro logo in the sign-in animation being all white and too large
+
+## 6.0.0 — 2026-12-26
+
+New features:
+
+- a Marathon website module: a public site that lists marathon meetings from many fellowships
+- search, filters and a day, week and month calendar for marathons
+- marathon lists that keep loading as you scroll
+- a marathon search that knows places worldwide: city, region, postal code or country, with misspellings forgiven
+- online and in-person checkboxes on the marathon sign-up form, with city, postal code and country for groups that meet in person, and a home area for those that don't
+- marathon meetings by the hour: pick one in the filters, or click it on the Night Shift clock
+- a page with its own short address for each marathon, with the full schedule
+- fellowship accounts: sign up, type the code sent by email, then post and update marathons without an admin
+- sign-up settings for fellowship accounts: open to everyone, with approval or off, with a Cloudflare Turnstile check of its own
+- password reset, unlock, editing and bulk delete of fellowship accounts by an admin, as for TS Pro users
+- two-factor sign-in for fellowship accounts, turned on by the group or required by an admin for one account or all
+- a Groups screen in TS Pro admin with the marathons of one group or fellowship at a time
+- a Marathon website overview with visitor numbers and widgets you can pick and reorder
+- a marathon schedule with every time slot laid out from the start to the end, ready to fill in
+- online marathons on Zoom, Google Meet, Microsoft Teams, Discord, Room or any other link
+- marathon schedules read from pasted text in any shape, or from a CSV file with a step to match its columns
+- breaks between marathon meetings, such as 50-minute meetings that start every hour
+- artwork and group logo uploads for marathons, saved as WebP with a JPEG version for link previews and older browsers
+- adding and editing any marathon in TS Pro admin, for groups with or without an account
+- ten themes for the Marathon website, each with a moving hero that follows the mouse
+- a Marathon website that starts complete: the Night Shift theme, a logo, an icon, a link preview image, and Home, Post a marathon and About pages with their texts
+- the meetings that are on, with Join buttons and a live ring of the time left, on the homepage and on a marathon's page
+- marathon artwork that opens full screen, with zoom and pan
+- pages that use the full width of the window on the Marathon website
+- a favicon, home screen icon and link previews for the Marathon website, under Design & branding
+- Marathon website logos for light and for dark backgrounds, the one that stands out picked on its own, in emails too
+- a switch that keeps the Marathon website light or dark for every visitor
+- Header and Footer screens for the Marathon website, with a Powered by link, mega menus, a utility bar, an alert bar, footer layouts and the page builder
+- a donations section for the Marathon website: yearly costs, what has been given, what is still missing and who gets anything extra
+- an About page for the Marathon website, with Points and Person elements in the page builder: what the site does, who makes it, their links and a donation button
+- Design panels for the marathon elements in the page builder
+- email styles that match every theme of the Fellowship and Marathon websites, under Email style
+- a maintenance page that covers the public website while you work on it, with your own words and the time you expect to be back
+- staging sync, website bundles and rollback snapshots for the Marathon website
+
+Changes:
+
+- The Header and Footer screens no longer say which layout the public site shows beside the page builder button
+- The Web Frontend module is now called Fellowship website
+- The page builder is labeled (alpha), and "Why alpha?" beside its button explains why
+- Only one website can be on at a time, Fellowship or Marathon
+- Customize on the Dashboard and the Fellowship website's overview opens as a drawer
+- Emails name Trusted Servants Pro beside its icon in the footer
+- Emails take the colors and fonts of the website that is on, unless another style is picked
+- The logos in emails are inside the email, so they show in mail apps that block remote pictures; through TS Pro Relay this needs version 2.2.0
+- a staging sync updates pages in place, so they keep their history
+- a website bundle with only the Marathon website can't be imported by versions before 6.0.0
+- a staging sync moves only the website that is on, and leaves the other one alone
+- the link preview on the branding screen no longer has a thick gray edge
+- the database reads and saves at the same time, so busy sites answer faster
+- marathon pages many visitors ask for at once are sent from memory, and still change the moment something is saved
+- TS Pro starts as many workers as the server has room for; `TSP_WORKERS` sets the number by hand
+- going back to a page of the public website shows it at once; it loads again if anything on it changed
+- the live meeting bar changes within 2 seconds of a meeting opening or ending, not 30
+- pages load faster the first time: the Inter font is less than a third of its size, with every alphabet still there when a page needs it
+- visits older than a year, or beyond the newest 500,000, are kept as daily totals
+
+Fixes:
+
+- custom icons and fonts could show another one, or nothing, after a staging sync or a website import
+- temporary files of exports, decrypted backups and staging syncs stayed on the disk after the download
+- Links in the page builder's text editor now look like links; click one to change its address, open it in a new tab or remove it
+- The page builder no longer flashes a placeholder while you type or change a setting; the page updates as you go
+- a new picture sometimes showing as broken to the first visitors
+- the yellow save bar of the website screens staying away after a save, and text typed during a save getting lost
+- Reload now on the update notice doing nothing; it now also asks first when there are unsaved changes, in the page builder too
+- the live meeting bar dropping a meeting at midnight that was still going
+- two meetings booked on one Zoom account at the same time going unnoticed when the first ran past midnight
+- the bar for selected rows on list pages stacking its buttons instead of showing them in a line
+- page builder sections, titles and column gaps keeping their desktop sizes on tablets and phones
+
+## 5.3.1 — 2026-12-23
 
 Fixes:
 

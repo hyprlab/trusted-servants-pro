@@ -108,15 +108,18 @@ def frontend_page_create():
         raw_status = "draft"
     is_published = raw_status in ("published", "private")
     is_private = raw_status == "private"
+    website = _get_site_setting().website
     page = Page(
         title=title,
         slug=slug,
+        site_kind=website.kind,
         layout_key=raw_key,
         blocks_json=blocks_payload,
         template="standard",
         is_published=is_published,
         is_private=is_private,
     )
+    website.fill_page(page, raw_key)
     db.session.add(page)
     db.session.commit()
     # A new page opens in the builder, where its blocks are made.
@@ -137,7 +140,7 @@ def frontend_page_edit(page_id):
     page = page_look.draft_view(row)
     draft_active = bool(page_look.draft_values(row))
     active_layout = _page_active_layout(page, layouts)
-    if row.id != s.homepage_page_id:
+    if row.id != s.current_homepage_id:
         session["fe_last_page"] = row.id
     # The content as a list of sections (app/builder/legacy.py): what the
     # MCP tools read and write; the builder writes its tree here instead.
@@ -182,6 +185,8 @@ def frontend_page_layout_save(page_id):
     if raw_key not in valid_keys:
         flash(f"Unknown page layout '{raw_key}'", "danger")
         return redirect(url_for("main.frontend_page_edit", page_id=page.id))
+    if _get_site_setting().website.page_templates() is not None:
+        return _apply_own_template(page, raw_key)
     page.layout_key = raw_key
     if raw_key != "custom":
         # Apply preset, idempotently AND non-destructively:
@@ -294,6 +299,33 @@ def frontend_page_layout_save(page_id):
     return redirect(url_for("main.frontend_page_edit", page_id=page.id))
 
 
+def _apply_own_template(page, key):
+    """Replace a page of a module's website with one of its templates. What it held goes
+    to its history first, from where it can be put back."""
+    import json as _json
+    from datetime import datetime as _dt
+
+    website = _get_site_setting().website
+    if key != "custom":
+        before = _page_snapshot_from_row(page)
+        before.update(_json.loads(page.draft_json) if page.draft_json else {})
+        _record_page_revision(page, "draft", before)
+        if page.is_published:
+            draft = {**before, **website.draft_from_template(page, key), "layout_key": key}
+            page.draft_json, page.draft_saved_at = _json.dumps(draft), _dt.utcnow()
+        else:
+            website.fill_page(page, key)
+    page.layout_key = key
+    db.session.commit()
+    staged = (
+        " to the draft. The live page changes when you publish"
+        if page.is_published and key != "custom"
+        else ""
+    )
+    flash(f"Layout applied{staged}. The earlier content is in the page's history.", "success")
+    return redirect(url_for("main.frontend_page_edit", page_id=page.id))
+
+
 # Slugs that would collide with existing public frontend routes. The
 # catch-all `/<slug>` page route must never shadow these, so every path
 # that mints or changes a Page.slug resolves through
@@ -333,12 +365,13 @@ def _unique_page_slug(slug, exclude_id=None):
     """
     from ..models import Page
 
+    reserved = _RESERVED_PAGE_SLUGS | _get_site_setting().website.reserved_slugs
     base = slug
     n = 2
     with db.session.no_autoflush:
         while True:
             clash = Page.query.filter(Page.slug == slug, Page.id != (exclude_id or -1)).first()
-            if not clash and slug not in _RESERVED_PAGE_SLUGS:
+            if not clash and slug not in reserved:
                 return slug
             slug = f"{base}-{n}"
             n += 1

@@ -1,0 +1,28 @@
+{#- One procedure to read, or an earlier `version` of it. -#}
+{% extends "base.html" %}
+{% from "_row_menu.html" import row_menu %}
+{% from "runbook/_parts.html" import hidden, day %}
+{% set shown = version or page %}
+{% block heading %}{{ shown.title }}{% endblock %}
+{% block top_actions %}<a class="btn" href="{{ url_for('main.runbook') }}">← Run Book</a>
+  {% if not version %}<form method="post" action="{{ url_for('main.runbook_page_checked', page_id=page.id) }}" style="display:inline">{{ hidden() }}<button class="btn" title="It is still right as it is">{{ icon('check') }} Mark as checked</button></form>
+  <a class="btn btn-primary" href="{{ url_for('main.runbook_page_edit', page_id=page.id) }}">{{ icon('pencil') }} Edit</a>{% endif %}{% endblock %}
+{% block content %}
+{% if version %}<p class="st-na rb-old">{{ icon('history') }}This is how it was on {{ version.saved_at|fmt_site_local('%b %-d, %Y at %-I:%M %p') }}. <a href="{{ url_for('main.runbook_page', page_id=page.id) }}">Show the current one</a></p>{% endif %}
+<section class="card st-studio post-studio rb-read" data-no-collapse><div class="st-body st-body--split">
+  <article class="post-studio-main rich-content">{% if shown.body %}{{ shown.body|markdown_block }}{% else %}<p class="muted">Nothing written yet.</p>{% endif %}</article>
+  <div class="st-controls"><div class="st-panel">
+    <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('clipboard') }}About it</h3>
+      {% if due.is_stale(page, now) %}<p><span class="post-chip post-chip-warning">Check it again</span></p>{% endif %}
+      <dl class="pe-facts">{% if page.section %}<dt>Section</dt><dd>{{ page.section }}</dd>{% endif %}
+        <dt>Last checked</dt><dd>{{ day(page.checked_on) or 'Never' }}{% if page.checked_by %}<br><span class="muted small">by {{ page.checked_by }}</span>{% endif %}</dd>
+        <dt>Last changed</dt><dd>{{ page.updated_at|fmt_site_local('%b %-d, %Y') }}</dd></dl></div>
+    <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('history') }}Versions</h3>
+      <ul class="rb-versions">{% for v in page.versions %}<li{% if v.id == shown.id and version or (loop.first and not version) %} class="is-current"{% endif %}>
+        <a href="{{ url_for('main.runbook_page', page_id=page.id, version=none if loop.first else v.id) }}">{{ 'Now' if loop.first else v.saved_at|fmt_site_local('%b %-d, %Y, %-I:%M %p') }}<span class="muted small">{{ v.saved_by }}</span></a>
+        {% if not loop.first %}{% call row_menu('Actions for this version', compact=true) %}
+          <form method="post" action="{{ url_for('main.runbook_version', page_id=page.id, version_id=v.id, what='restore') }}">{{ hidden() }}<button class="row-menu-item">{{ icon('rotate-ccw') }}<span>Put it back</span></button></form>
+          <form method="post" action="{{ url_for('main.runbook_version', page_id=page.id, version_id=v.id, what='delete') }}" data-confirm-title="Delete this version?" data-confirm="It is gone for good. The other versions stay.">{{ hidden() }}<button class="row-menu-item row-menu-item-danger">{{ icon('trash') }}<span>Delete</span></button></form>{% endcall %}{% endif %}</li>{% endfor %}</ul></div>
+  </div></div>
+</div></section>
+{% endblock %}

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// The Web Frontend layout builder (drag-and-drop block composer).
+// The website layout builder (drag-and-drop block composer).
 // Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 // ── LAYOUT BUILDER (drag-and-drop block composer) ─────────────────────────
 // Library blocks are drag-sources; the canvas is the drop-zone. Canvas

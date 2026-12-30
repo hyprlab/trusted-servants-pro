@@ -19,6 +19,7 @@ from flask import g
 from jinja2 import pass_context
 from markupsafe import Markup
 
+from ..websites import added
 from . import render as R
 from .elements.site_parts import BLOCK_ELEMENT
 
@@ -138,6 +139,7 @@ def footer_tree(vars_: dict) -> dict:
 def stored(site, kind: str) -> dict | None:
     """The builder's tree for the header or footer when it is switched on,
     else None (the theme's or the layout's is drawn)."""
+    site = site.website.parts(site) if site else None
     if not site or not getattr(site, f"frontend_{kind}_builder", False):
         return None
     raw = getattr(site, f"frontend_{kind}_tree_json", None)
@@ -152,16 +154,21 @@ def stored(site, kind: str) -> dict | None:
 
 def footer_block_types(tree: dict) -> set:
     """The footer's parts a builder tree shows, as the Footer screen names
-    them (brand, link_columns, ...)."""
+    them (brand, link_columns, ...). Those of a module's website go by their
+    element."""
     from .elements.site_parts import FOOTER_BLOCKS
+
+    names = {t: t for w in added() for t in w.element_types()} | {
+        t: block[0] for t, block in FOOTER_BLOCKS.items()
+    }
 
     out = set()
 
     def walk(node):
         if not isinstance(node, dict):
             return
-        if node.get("type") in FOOTER_BLOCKS:
-            out.add(FOOTER_BLOCKS[node["type"]][0])
+        if node.get("type") in names:
+            out.add(names[node["type"]])
         for child in node.get("children") or []:
             walk(child)
 
@@ -169,7 +176,21 @@ def footer_block_types(tree: dict) -> set:
     return out
 
 
+def _own_tree(kind: str, vars_: dict) -> dict | None:
+    """The header or footer of a module's website, which is a tree too."""
+    site = vars_.get("site")
+    if site is None:
+        return None
+    website = site.website
+    if website.is_built_in:
+        return None
+    return website.header_tree() if kind == "header" else website.footer_tree(vars_["footer_template_key"])
+
+
 def convert(kind: str, vars_: dict) -> dict:
+    own = _own_tree(kind, vars_)
+    if own is not None:
+        return own
     return header_tree(vars_) if kind == "header" else footer_tree(vars_)
 
 
@@ -201,9 +222,12 @@ def render_tree(kind: str, tree: dict, vars_: dict, builder: bool = False, keep_
 @pass_context
 def render_site_part(context, kind: str):
     """The builder's header or footer on a public page (frontend/base.html),
-    or "" when the theme's or the layout's is drawn."""
+    or "" when the theme's or the layout's is drawn. The website of a
+    module has trees of its own (_own_tree)."""
     site = context.get("site")
     tree = stored(site, kind)
+    if tree is None:
+        tree = _own_tree(kind, context.get_all())
     if tree is None:
         return Markup("")
     cache = getattr(g, "_site_parts", None)

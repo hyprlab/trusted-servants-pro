@@ -1,4 +1,4 @@
-/* The site's design colors (Web Frontend > Design) as a popover: every
+/* The site's design colors (Website > Design) as a popover: every
    color with its swatch, name and hex, under the groups the Design screen
    has. TsSwatch (controls-tspro.js) and the dark-mode color of ColorInput
    (controls-color.js) open it. */
