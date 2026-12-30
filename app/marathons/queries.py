@@ -281,6 +281,32 @@ def groups(f):
     return query.order_by(func.lower(MarathonAccount.group_name)).all()
 
 
+QUICK = {"marathons": 6, "groups": 3}  # how many of each quick() gives
+
+
+def quick(f, visitor):
+    """The first marathons and groups for the header's search, how many there
+    are in all, and the search as it was understood. What matches as it was
+    typed goes before what only matches a corrected word."""
+    found, total = find(f, visitor, limit=QUICK["marathons"])
+    meant = search.meant(done=True)
+    listed = groups(f)
+    of_groups = search.meant(done=True)
+    if total and of_groups and not meant:
+        listed = []
+    elif listed and meant and not of_groups:
+        found, total, meant = [], 0, ""
+    nothing = not total and not listed
+    return {
+        "marathons": found,
+        "total": total,
+        "groups": listed[: QUICK["groups"]],
+        "group_total": len(listed),
+        "meant": meant or of_groups,
+        "past": find(replace(f, when="past"), visitor, limit=1)[1] if nothing else 0,
+    }
+
+
 def group_programs():
     """The types that approved groups are of."""
     used = db.session.query(MarathonAccount.program_id).filter_by(status="approved")

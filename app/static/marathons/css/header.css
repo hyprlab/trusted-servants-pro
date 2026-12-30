@@ -3,10 +3,10 @@
    The header is as tall as --mx-head and lies over the first part of the page.
    As the page scrolls, --p goes from 0 to 1 (js/header.js): the bar shrinks to
    --mx-head-min and takes the color of what was under it. Its own box keeps
-   its height, so nothing below it moves. */
-.mx-header { --p: 0; position: sticky; top: 0; z-index: 40; height: var(--mx-head); color: var(--mx-head-ink, var(--mx-top-ink)); pointer-events: none; }
+   its height, so nothing below it moves. --now is how tall the bar is. */
+.mx-header { --p: 0; --now: calc(var(--mx-head) - (var(--mx-head) - var(--mx-head-min)) * var(--p)); position: sticky; top: 0; z-index: 40; height: var(--mx-head); color: var(--mx-head-ink, var(--mx-top-ink)); pointer-events: none; }
 .mx-header-bar {
-  height: calc(var(--mx-head) - (var(--mx-head) - var(--mx-head-min)) * var(--p));
+  height: var(--now);
   background: color-mix(in srgb, var(--mx-head-bg, var(--mx-top)) calc(var(--p) * 240%), transparent);
   box-shadow: 0 calc(var(--p) * 14px) calc(var(--p) * 34px) calc(var(--p) * -20px) rgb(0 0 0 / 38%);
   pointer-events: auto;
@@ -25,6 +25,45 @@ main:has(.fe-pp-section:first-of-type :is(.mx-hero, .mx-top)) { margin-top: calc
 .mx-header-side { display: flex; align-items: center; gap: 8px; }
 .mx-icon-btn.mx-nav-toggle, .mx-when-open, .mx-when-dark, html[data-theme="dark"] .mx-when-light { display: none; }
 html[data-theme="dark"] .mx-when-dark { display: block; }
+
+/* ———— The search (js/finder.js) ————
+   It has the room between the logo and the menu. The button stays where it is,
+   and the bar grows from it toward the left, over the logo in a tight header. */
+.mx-finder { --wide: min(480px, var(--room, 480px)); position: relative; flex: 1; display: flex; justify-content: flex-end; align-items: center; align-self: stretch; min-width: 44px; }
+.mx-finder ~ .mx-nav { margin-left: -10px; }
+.mx-finder-bar { display: flex; flex: none; justify-content: flex-end; width: var(--wide); max-width: 44px; overflow: hidden; border-radius: var(--mx-r-btn); transition: max-width .42s var(--mx-ease), background var(--mx-hover); }
+.mx-finder-field { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s; }
+.mx-finder-field > .icon { margin-left: 14px; opacity: .7; }
+.mx-finder-field input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; background: none; color: inherit; font-size: 1.05rem; text-overflow: ellipsis; appearance: none; }
+.mx-finder-field input:focus { outline: 0; }
+.mx-finder-field input::placeholder { color: inherit; opacity: .7; }
+.mx-finder-field input::-webkit-search-cancel-button { display: none; }
+.mx-finder .mx-icon-btn { flex: none; }
+.mx-finder .mx-icon-btn:focus-visible { outline-offset: -3px; }
+.mx-finder .mx-icon-btn > span { display: grid; grid-area: 1 / 1; transition: opacity .2s, rotate .42s var(--mx-ease); }
+.mx-finder:not(.is-open) .mx-finder-open, .mx-finder.is-open .mx-finder-shut { opacity: 0; rotate: -90deg; }
+.mx-finder.is-open .mx-finder-bar { max-width: var(--wide); background: color-mix(in oklab, currentcolor 15%, var(--mx-head-bg, var(--mx-top))); box-shadow: inset 0 0 0 2px color-mix(in srgb, currentcolor 26%, transparent); }
+.mx-header .mx-logo { transition: opacity .2s; }
+.mx-header.is-finding.is-tight .mx-logo { opacity: 0; pointer-events: none; }
+.mx-finder.is-open .mx-finder-field { visibility: visible; opacity: 1; transition: opacity .3s .08s; }
+.mx-finder-found { position: absolute; top: calc(50% + 32px); right: 0; width: var(--wide); max-height: min(600px, 100dvh - var(--now) - 24px); padding: 8px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; animation: mx-found .28s var(--mx-ease); }
+@keyframes mx-found { from { opacity: 0; transform: translateY(-6px); } }
+.mx-found { --box-w: 48px; --box-h: 46px; display: flex; align-items: center; gap: 12px; padding: 7px 10px 7px 7px; border-radius: var(--mx-r-s); color: var(--mx-ink); text-decoration: none; transition: background var(--mx-hover); }
+.mx-found:is(:hover, [aria-selected="true"]) { background: var(--mx-sunk); }
+.mx-found .mx-row-art { flex: none; align-self: center; margin: 0; }
+.mx-found .mx-row-art b { font-size: min(1rem, calc(var(--box-w) * 1.05 / var(--n))); }
+.mx-found-logo { background: none; }
+.mx-body .mx-found-logo img { object-fit: contain; }
+.mx-found-text { flex: 1; display: grid; min-width: 0; line-height: 1.35; }
+.mx-found-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-found-text b { font-weight: 600; }
+.mx-found-text small { color: var(--mx-soft); font-size: .9rem; }
+.mx-found .mx-badge { padding: 0; background: none; }
+.mx-found .mx-badge--live { color: var(--mx-live); }
+.mx-found .mx-badge--off { color: var(--mx-soft); }
+.mx-found--all { gap: 7px; min-height: 44px; padding-left: 10px; color: var(--mx-link); font-weight: 600; }
+.mx-found-head { padding: 8px 10px 4px; color: var(--mx-soft); font-size: .88rem; font-weight: 600; }
+.mx-found-none, .mx-found-meant { padding: 10px; color: var(--mx-soft); overflow-wrap: anywhere; }
 .mx-preview-bar { padding: 9px 20px; background: var(--mx-ink); color: var(--mx-bg); text-align: center; font-size: .92rem; }
 .mx-preview-bar a { color: inherit; }
 
@@ -55,7 +94,7 @@ html[data-theme="dark"] .mx-when-dark { display: block; }
   :root { --mx-head: 84px; --mx-head-min: 60px; }
   .mx-icon-btn.mx-nav-toggle { display: inline-grid; }
   .mx-header-side { margin-left: auto; }
-  .mx-header .mx-nav { position: absolute; inset: calc(var(--mx-head) - (var(--mx-head) - var(--mx-head-min)) * var(--p)) 0 auto; display: grid; gap: 0; margin: 0; padding: 8px 20px 22px; background: var(--mx-head-bg, var(--mx-top)); box-shadow: 0 30px 40px -24px rgb(0 0 0 / 45%); pointer-events: auto; visibility: hidden; opacity: 0; transform: translateY(-8px); transition: opacity .2s, transform .3s var(--mx-ease), visibility .2s; }
+  .mx-header .mx-nav { position: absolute; inset: var(--now) 0 auto; display: grid; gap: 0; margin: 0; padding: 8px 20px 22px; background: var(--mx-head-bg, var(--mx-top)); box-shadow: 0 30px 40px -24px rgb(0 0 0 / 45%); pointer-events: auto; visibility: hidden; opacity: 0; transform: translateY(-8px); transition: opacity .2s, transform .3s var(--mx-ease), visibility .2s; }
   .mx-header .mx-nav a { padding: 14px 12px; font-size: 1.15rem; }
   .mx-header.is-open .mx-nav { visibility: visible; opacity: 1; transform: none; }
   .mx-header.is-open .mx-when-open { display: block; }
@@ -63,6 +102,13 @@ html[data-theme="dark"] .mx-when-dark { display: block; }
 }
 @media (max-width: 640px) {
   .mx-header .mx-logo { transform: none; }
+  /* The search takes the whole bar. */
+  .mx-finder { position: static; }
+  .mx-header-in > * { transition: opacity .2s; }
+  .mx-header.is-finding .mx-header-in > :not(.mx-finder) { opacity: 0; pointer-events: none; }
+  .mx-finder.is-open .mx-finder-bar { position: absolute; top: calc(var(--now) / 2 - 24px); inset-inline: var(--mx-gutter); width: auto; max-width: none; padding: 2px; animation: mx-finder .36s var(--mx-ease); }
+  .mx-finder-found { top: var(--now); inset-inline: var(--mx-gutter); width: auto; }
+  @keyframes mx-finder { from { clip-path: inset(0 0 0 80%); opacity: 0; } to { clip-path: inset(0); } }
   .mx-header-account .mx-btn { padding-inline: 12px; }
   :root { --mx-head: 74px; }
   .mx-header-in { gap: 6px; }

@@ -31,6 +31,20 @@
 </nav>
 {%- endmacro %}
 
+{#- The search, just before the menu: its button opens a field toward the left
+    (js/finder.js), and what it finds shows under it as you type. Without
+    scripts the button leads to the list of marathons. -#}
+{% macro header_search() -%}
+<form class="mx-finder" action="{{ url_for('marathons.browse') }}" method="get" role="search" data-mx-finder="{{ url_for('marathons.quick_search') }}">
+  <div class="mx-finder-bar">
+    <div class="mx-finder-field">{{ icon('search') }}<input type="search" name="q" maxlength="120" placeholder="Marathon, group, place or speaker" aria-label="Search marathons and groups" autocomplete="off" spellcheck="false" enterkeyhint="search"></div>
+    <button class="mx-icon-btn" aria-label="Search"><span class="mx-finder-shut">{{ icon('search') }}</span><span class="mx-finder-open">{{ icon('x') }}</span></button>
+  </div>
+  <div class="mx-finder-found" hidden></div>
+  <p class="mx-sr" role="status"></p>
+</form>
+{%- endmacro %}
+
 {#- The buttons at the right end. -#}
 {% macro header_side(inner) -%}<div class="mx-header-side">{{ inner }}</div>{%- endmacro %}
 

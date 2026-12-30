@@ -1,0 +1,32 @@
+{#- What the header's search shows as a visitor types (views.quick_search,
+    js/finder.js). The rows are the options of its field. -#}
+{% from "marathons/_macros.html" import row_art, state_badge, group_logo, meant_as with context %}
+{% macro option(url, color) -%}
+<a class="mx-found" role="option" aria-selected="false" tabindex="-1" href="{{ url }}" style="--c: {{ color }}; --ci: {{ mx_ink_on(color) }}">{{ caller() }}</a>
+{%- endmacro %}
+{% macro all_of(url, label) -%}
+<a class="mx-found mx-found--all" role="option" aria-selected="false" tabindex="-1" href="{{ url }}">{{ label }}{{ icon('arrow-right') }}</a>
+{%- endmacro %}
+<div data-mx-found>
+{% if f.q %}
+{% if not cards and not found.groups %}<p class="mx-found-none">Nothing coming up matches “{{ f.q }}”.</p>{% endif %}
+{% if found.meant %}<p class="mx-found-meant">{{ meant_as(found.meant) }}</p>{% endif %}
+<div role="listbox" id="mx-found" aria-label="Results">
+  {% if cards %}<div role="group" aria-label="Marathons">
+    <p class="mx-found-head" aria-hidden="true">Marathons</p>
+    {% for c in cards %}{% call option(c.url, c.color) %}{{ row_art(c.marathon) }}
+    <span class="mx-found-text"><b>{{ c.marathon.title }}</b><small>{{ c.dates if c.daily or c.over else c.on.strftime('%b %-d') }}, {{ c.marathon.account.group_name }}</small></span>
+    {% if c.live or c.canceled %}{{ state_badge(c) }}{% endif %}{% endcall %}{% endfor %}
+    {% if found.total > cards|length %}{{ all_of(url_for('marathons.browse', q=f.q), 'See all ' ~ found.total ~ ' marathons') }}{% endif %}
+  </div>{% endif %}
+  {% if found.groups %}<div role="group" aria-label="Groups">
+    <p class="mx-found-head" aria-hidden="true">Groups</p>
+    {% for g in found.groups %}{% set p = g.program %}{% call option(url_for('marathons.fellowship_page', slug=g.slug), p.color if p else mx.brand) %}
+    {% if g.logo_filename %}<span class="mx-row-art mx-found-logo">{{ group_logo(g.logo_filename, 240) }}</span>{% else %}<span class="mx-row-art" aria-hidden="true"><b style="--n: {{ [(p.code if p else '')|length, 2]|max }}">{{ p.code if p else g.group_name[:2] }}</b></span>{% endif %}
+    <span class="mx-found-text"><b>{{ g.group_name }}</b><small>{{ [p.name if p, g.region]|select|join(', ') }}</small></span>{% endcall %}{% endfor %}
+    {% if found.group_total > found.groups|length %}{{ all_of(url_for('marathons.fellowships', q=f.q), 'See all ' ~ found.group_total ~ ' groups') }}{% endif %}
+  </div>{% endif %}
+  {% if found.past %}{{ all_of(url_for('marathons.browse', q=f.q, when='past'), 'See ' ~ found.past ~ ' past marathon' ~ ('' if found.past == 1 else 's')) }}{% endif %}
+</div>
+{% endif %}
+</div>

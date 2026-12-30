@@ -11,7 +11,7 @@ from .site_convert import _group, _node, _root
 
 def header_tree() -> dict:
     side = _node("mx_site_side", [_node("mx_site_mode"), _node("mx_site_account"), _node("site_menu_button")])
-    row = _node("site_header_row", [_node("site_logo"), _node("site_menu"), side])
+    row = _node("site_header_row", [_node("site_logo"), _node("mx_site_search"), _node("site_menu"), side])
     return _root([_node("site_utility_bar"), _node("site_header", [row])])
 
 

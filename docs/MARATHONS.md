@@ -14,6 +14,8 @@ It is what the [marathon edition](RELEASING.md#editions) of TS Pro is for. That 
 - Search, and filters for fellowship type (AA, NA, CMA and more), online, in
   person or hybrid, one fellowship, and time. A filtered list has its own
   address to share.
+- A search in the header of every page that shows marathons and groups as you
+  type.
 - A calendar with day, week and month views.
 - A marathon shows as live only while a meeting is on. One with a meeting a day
   for two weeks says its daily hours, the hours left and when it is on next.
@@ -127,6 +129,7 @@ It is what the [marathon edition](RELEASING.md#editions) of TS Pro is for. That 
 
 ## The header and the footer
 
+- The search button before the menu opens a field and shows up to six marathons and three groups as a visitor types, with links to all of them. The arrow keys choose a result, Enter opens it, or the list of marathons when none is chosen, and Escape closes the field. It searches as described under [Searching by place](#searching-by-place). In the page builder it is the **Search button** element: a header made there before this option gets it when you add the element.
 - **Header** has the menu with its mega menus, a utility bar for short text, links and buttons, and an alert bar for a one-line message at the top of every page. The two bars take the theme's colors, or their own.
 - **Footer** has four layouts, and under **Options** the content of each part: the logo's text, the links from the menu, the links for groups, your own link columns, social icons, small links, contact details, a copyright line and the "Powered by Trusted Servants Pro" link, which has a switch.
 - Both open in the page builder, where you can rearrange the parts and add others. **Use the theme's header**, **Use a layout** and **Start over** take you back.

@@ -21,7 +21,7 @@ _OPEN = {"marathons.artwork_file", "marathons.email_logo"}
 def _count_visit():
     from .. import visitor_metrics
 
-    if not request.path.startswith("/account"):
+    if not request.path.startswith("/account") and request.endpoint != "marathons.quick_search":
         visitor_metrics.record_visit()
 
 

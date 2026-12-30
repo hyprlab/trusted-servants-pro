@@ -156,9 +156,10 @@ def _ids(entries, text):
     return [e.id for e in found]
 
 
-def meant():
-    """The search as it was understood when a word of it was corrected."""
-    return g.get("mx_meant", "")
+def meant(done=False):
+    """The search as it was understood when a word of it was corrected.
+    ``done`` forgets it, before another search in the same request."""
+    return g.pop("mx_meant", "") if done else g.get("mx_meant", "")
 
 
 # ———— What there is to search ————

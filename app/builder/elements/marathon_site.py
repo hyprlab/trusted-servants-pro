@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The parts of the Marathon website's header and footer that the Fellowship
-website has none of: the buttons for its accounts, the light and dark button,
+website has none of: the search, the buttons for its accounts, the light and dark button,
 the time zone, the links that follow the menu and whoever is signed in, and
 the donations section, which also goes on a page.
 
@@ -17,6 +17,13 @@ from .site_parts import _el, _finish, _inner, _macros, _notice
 
 # type: (the folder of its macro, the macro, label, icon, what it says)
 PARTS = {
+    "mx_site_search": (
+        "headers",
+        "header_search",
+        "Search button",
+        "search",
+        "Opens a search field toward the left, with results as you type. Put it before the menu.",
+    ),
     "mx_site_side": (
         "headers",
         "header_side",

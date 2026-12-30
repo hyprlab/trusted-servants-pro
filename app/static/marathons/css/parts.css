@@ -29,9 +29,9 @@
 .mx-nav .mx-nav-btn:not(#mx-nav-0):hover { filter: brightness(.9); }
 .mx-nav .mx-nav-two { display: inline-grid; line-height: 1.15; }
 .mx-nav-two small { font-size: .78em; font-weight: 500; opacity: .8; }
+.mx-mega, .mx-finder-found { border-radius: var(--mx-r); background: var(--mx-surface); color: var(--mx-ink); box-shadow: 0 30px 70px -24px rgb(0 0 0 / 46%), 0 4px 18px -6px rgb(0 0 0 / 18%); }
 .mx-mega {
-  position: absolute; inset: calc(var(--mx-head) - (var(--mx-head) - var(--mx-head-min)) * var(--p)) 0 auto var(--mega-at, 0); width: fit-content; max-width: min(1180px, 100% - 2 * var(--mx-gutter)); margin-inline: auto;
-  border-radius: var(--mx-r); background: var(--mx-surface); color: var(--mx-ink); box-shadow: 0 30px 70px -24px rgb(0 0 0 / 46%), 0 4px 18px -6px rgb(0 0 0 / 18%);
+  position: absolute; inset: var(--now) 0 auto var(--mega-at, 0); width: fit-content; max-width: min(1180px, 100% - 2 * var(--mx-gutter)); margin-inline: auto;
   visibility: hidden; opacity: 0; transform: translateY(-6px); pointer-events: auto; transition: opacity .18s, transform .28s var(--mx-ease), visibility .18s;
 }
 .mx-mega[style] { margin-inline: 0; }

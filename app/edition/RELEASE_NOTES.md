@@ -5,6 +5,10 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+New features:
+
+- search button in the header, with marathons and groups as you type
+
 ## 6.8.0-marathon.2 — 2026-12-29 (latest)
 
 New features:

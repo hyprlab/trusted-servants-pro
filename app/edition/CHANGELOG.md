@@ -6,6 +6,10 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+### Added
+
+- A search in the header, before the menu. Its button opens a field toward the left, and `/pub/marathon-search` gives the marathons and groups under it as a visitor types. These requests aren't counted as visits or kept in the page cache. In the page builder it is the "Search button" element; a header already made in the builder doesn't have it until it is added.
+
 ## [6.8.0-marathon.2] — 2026-12-29
 
 ### Added

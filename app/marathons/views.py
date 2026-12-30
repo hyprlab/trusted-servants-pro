@@ -18,6 +18,7 @@ from flask import (
     url_for,
 )
 
+from .. import page_cache
 from ..colors import slugify
 from ..models import SiteSetting
 from ..models.marathons import Marathon, MarathonAccount, MarathonMeeting
@@ -104,6 +105,17 @@ def _on_calendar(ctx):
     day = max(today.replace(year=2000, month=1, day=1), min(today.replace(year=2100, month=1, day=1), day))
     f = queries.from_args(request.args, {"view": "calendar", "span": span, "date": day.isoformat()})
     return {"f": f, "cal": calendar_data(f, span, day, ctx["mx_zone"]), "hide_when": True}
+
+
+@bp.route("/pub/marathon-search")
+def quick_search():
+    """What the header's search shows under its field as a visitor types."""
+    page_cache.personal()  # one for every letter typed would push out the pages
+    ctx, f = site_context(), queries.from_args(request.args)
+    found = queries.quick(f, ctx["mx_zone"]) if f.q else {"marathons": []}
+    return render_template(
+        "marathons/_found.html", f=f, found=found, cards=cards(found["marathons"], ctx["mx_zone"]), **ctx
+    )
 
 
 @bp.route("/calendar")

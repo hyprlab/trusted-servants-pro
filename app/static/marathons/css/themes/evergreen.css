@@ -31,6 +31,13 @@ html[data-theme="dark"] {
   .mx-header .mx-nav { order: -1; margin-left: -13px; }
   .mx-header .mx-header-side { margin-left: auto; }
   .mx-header .mx-logo { transform-origin: center; }
+  /* The links are at the left edge here, so the search opens over them. */
+  .mx-header .mx-finder { grid-area: 1 / 1; order: -1; flex-direction: row-reverse; margin-left: -13px; }
+  .mx-header .mx-finder ~ .mx-nav { grid-area: 1 / 1; margin-left: 34px; transition: opacity .2s; }
+  .mx-header .mx-finder ~ .mx-header-side { grid-column: 3; }
+  .mx-header.is-finding .mx-nav { opacity: 0; pointer-events: none; }
+  .mx-finder-bar { flex-direction: row-reverse; }
+  .mx-finder-found { inset-inline: 0 auto; }
 }
 .mx-logo { font: 500 1.4rem/1.1 var(--mx-head-font); }
 .mx-nav a:hover, .mx-nav a[aria-current] { background: none; text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 1.5px; }
