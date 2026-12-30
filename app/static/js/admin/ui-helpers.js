@@ -284,9 +284,9 @@
     p.style.left = Math.round(left) + "px";
     p.style.top = Math.round(top) + "px";
     // For the arrow of a .row-menu--arrow: which side of the trigger the
-    // panel is on (neither when it had to cover it), and how far along.
+    // panel is on (neither when it had to cover it), and where its middle is.
     p.dataset.side = top >= r.bottom ? "below" : top + ph <= r.top ? "above" : "";
-    p.style.setProperty("--arrow-at", Math.round(r.left + Math.min(r.width / 2, 24) - left) + "px");
+    p.style.setProperty("--arrow-at", Math.round(r.left + r.width / 2 - left) + "px");
   }
 
   function close(restoreFocus) {
