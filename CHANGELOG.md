@@ -16,6 +16,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 - No password is emailed any more, neither for a new account nor after an admin's reset, and admins neither see nor choose one. The password fields and generator in Add user and Reset password are gone, with `/users/generate-password`.
 - The email of a new account names its role, without the list of what the role can do (`ROLE_PERMISSIONS` is gone).
+- Run Book: **Link existing user** on an account lists the people in the run book first, in a section of their own.
 - Generated passwords are four groups of four letters and digits, without look-alikes (about 93 bits).
 - The setup wizard asks for all four kinds of characters in the first admin's password, as elsewhere.
 - The sidebar, heading and cards come in one by one after every sign-in, also with the login transition off (`login_transitions/sign_in.js`). Devices that ask for less motion still skip it.

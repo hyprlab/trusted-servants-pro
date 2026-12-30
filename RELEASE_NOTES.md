@@ -20,6 +20,7 @@ Changes:
 - new accounts get their first password from a link
 - a new password signs the account out on every other device
 - email of a new account: no list of what the role can do
+- Run Book: people already in it come first under Link existing user
 - the screen fades and slides in after every sign-in, also without a login transition
 
 Fixes:

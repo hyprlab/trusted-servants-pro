@@ -61,6 +61,10 @@
 .rb-find { flex: none; padding: var(--gap-lg) var(--gap-lg) 0; }
 .rb-find > .icon { left: calc(var(--gap-lg) + 11px); top: calc(50% + var(--gap-lg) / 2); }
 .rb-pick .row-menu-item.is-out, .rb-nobody:empty { display: none; }
+/* Whoever is in the run book comes first. A group with nobody left to show
+   goes, and "Everyone else" needs no title on its own. */
+.rb-group { display: grid; gap: 1px; }
+.rb-group:not(:has(.row-menu-item:not([hidden], .is-out))), .rb-group:not(:has(.row-menu-item:not([hidden], .is-out))) + .rb-group > .rb-group-title { display: none; }
 .rb-nobody { margin: 0; padding: 4px 10px; }
 .rb-pick .row-menu-item { align-items: flex-start; white-space: normal; overflow-wrap: anywhere; }
 .rb-pick .row-menu-item small { display: block; font-size: var(--fs-xs); }
