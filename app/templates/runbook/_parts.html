@@ -20,7 +20,7 @@
 {% set AHEAD = {7: 'A week ahead', 14: 'Two weeks ahead', 30: 'A month ahead', 60: 'Two months ahead', 90: 'Three months ahead'} %}
 {% macro options(all, chosen) %}{% for n, label in all.items() %}<option value="{{ n }}"{% if n == chosen %} selected{% endif %}>{{ label }}</option>{% endfor %}{% endmacro %}
 {% macro renewal_fields(r=none) %}<input type="hidden" name="renewal_id" value="{{ r.id if r }}">
-  <label>Name<input name="renewal_name" required maxlength="160" value="{{ r.name if r }}" placeholder="Domain name" autocomplete="off"></label>{{ caller() if caller }}
+  <label>Name<input name="renewal_name" required maxlength="160" value="{{ r.name if r }}" placeholder="Service name" autocomplete="off"></label>{{ caller() if caller }}
   <label>Due on<input type="date" name="renewal_due_on" required value="{{ r.due_on if r }}"></label>
   <label>Cost<input name="renewal_cost" maxlength="80" value="{{ r.cost if r }}" placeholder="$18 a year"></label>
   <label>Repeats<select name="renewal_every_months">{{ options(EVERY, r.every_months if r else 12) }}</select></label>
