@@ -408,6 +408,7 @@ without leaking any secrets.
 
 ## Next steps
 
+- [Email Alerts](email-alerts.md) — choose who gets which email.
 - [Configuration &amp; Security](configuration.md) — environment variables and how TS Pro encrypts its own stored credentials.
 - [Backup &amp; Restore](backup-restore.md) — protect your TS Pro data.
 - [Installation](installation.md) — the full TS Pro deployment guide.

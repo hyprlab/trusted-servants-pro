@@ -127,7 +127,10 @@ backups live) or the host root crosses **85%** used, admins see:
 - A matching **Low disk space** entry in the **Notification Center**, with the
   live figures.
 
-Both are **admin-only** — editors, viewers, and anonymous visitors never see
+An **email** goes out as well, and again only after usage has dropped below 80%. Choose who gets
+it, or turn it off, under [Email Alerts](email-alerts.md).
+
+The banner and the entry are **admin-only** — editors, viewers, and anonymous visitors never see
 them. The check is cached (so it costs nothing per page) and the warning clears
 on its own once you free space back below the threshold.
 

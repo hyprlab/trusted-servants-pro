@@ -20,6 +20,10 @@
   'activity': '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
   'save': '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
   'video': '<path d="m23 7-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>',
+  'clipboard': '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+  'bell': '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+  'mail': '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  'cone': '<path d="M9.3 6.2 4.6 21M14.7 6.2 19.4 21M7.5 12h9M5.9 17h12.2M2 21h20M10.3 3h3.4l1 3.2H9.3z"/>',
   'globe': '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/>'
 } -%}
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">{{ p.get(name, p['globe']) | safe }}</svg>
@@ -146,13 +150,15 @@
     <div class="pp-wrap">
       <div class="pp-section-head pp-center pp-reveal">
         <h2>What it <span class="pp-grad">looks like</span>.</h2>
-        <p>The page and design editors, meeting management, and the public pages they produce.</p>
+        <p>The page and design editors, meetings, the public pages they produce, and the tools for the people behind them.</p>
       </div>
       <div class="pp-showcase pp-stagger pp-reveal">
-        <figure><div class="pp-shot-panel">{{ shot('be-frontend.png', '/tspro/frontend', 'Web Frontend admin') }}</div><figcaption><b>Web Frontend</b>Pages, branding, design settings, menus, footer and forms for the public site.</figcaption></figure>
+        <figure><div class="pp-shot-panel">{{ shot('be-frontend.png', '/tspro/frontend', 'Fellowship website admin') }}</div><figcaption><b>Fellowship website</b>Pages, branding, design settings, menus, footer and forms for the public site.</figcaption></figure>
         <figure><div class="pp-shot-panel">{{ shot('be-meetings.png', '/tspro/meetings', 'Meetings admin') }}</div><figcaption><b>Meetings</b>Meeting days and times, Zoom details, linked libraries, and whether each meeting is listed publicly.</figcaption></figure>
         <figure><div class="pp-shot-panel">{{ shot('fe-meetings.png', 'meridianrecovery.example/meetings', 'Public meeting schedule') }}</div><figcaption><b>Public meeting schedule</b>Meetings by day and time, marked in person, online or hybrid, with a Zoom join link.</figcaption></figure>
         <figure><div class="pp-shot-panel">{{ shot('fe-library.png', 'meridianrecovery.example/library', 'Public literature library') }}</div><figcaption><b>Literature library</b>Readings, scripts and service documents, published on the site and managed in the admin.</figcaption></figure>
+        <figure><div class="pp-shot-panel">{{ shot('be-runbook.png', '/tspro/runbook/accounts', 'Run Book accounts') }}</div><figcaption><b>Run Book</b>The accounts your fellowship depends on, who can sign in, and what needs attention. It says where a password is kept, never what it is.</figcaption></figure>
+        <figure><div class="pp-shot-panel">{{ shot('be-email-alerts.png', '/tspro · settings', 'Email Alerts settings') }}</div><figcaption><b>Email Alerts</b>Groups of people, and which emails each group gets.</figcaption></figure>
       </div>
     </div>
   </section>
@@ -176,6 +182,10 @@
         ('activity', 'Watchtower analytics', 'Visitor counts without third-party tracking, missing-page reports, access requests and IP blocking.', '#7c83ff', '#5457e6'),
         ('save', 'Backups & restore', 'Daily snapshots and scheduled off-site backups to TS Pro Backup (encrypted end to end), SFTP, FTP or Dropbox. Restore from one screen.', '#f8e45c', '#e5a50a'),
         ('video', 'Zoom & tech hub', 'Zoom host accounts on a weekly calendar, and a training page of hosting checklists with screenshots.', '#4fc3f7', '#0288d1'),
+        ('clipboard', 'Run Book', "Procedures, the accounts you depend on, renewals with email reminders, and which passwords to change when someone leaves. For admins only.", '#ff9f6b', '#c64600'),
+        ('bell', 'Email alerts', 'Choose who hears about contact messages, access requests, failed backups and full storage, with groups such as Public information.', '#e8b04a', '#ad7a0c'),
+        ('mail', 'Email style', "Every email takes the website's colors, fonts and logo, with a preview at the width of a phone or a computer.", '#6aa9ff', '#2f6fd0'),
+        ('cone', 'Maintenance page', 'Cover the public site with one page while you work on it, with your own message and the time you expect to be back.', '#9aa5b8', '#5b677d'),
         ('globe', 'Files, forms & more', "A file browser that shows where each file is used, custom forms, contact routing, an email list for trusted servants, and an alert bar.", '#8ff0a4', '#2ec27e')
       ] %}
       <div class="pp-features pp-stagger pp-reveal">
@@ -319,7 +329,7 @@ services:
 
       <div class="pp-section-head pp-center pp-ai-notice pp-reveal" id="ai-notice">
         <h3>Built with AI, shipped by a human</h3>
-        <p>Trusted Servants Pro is built by a human maintainer who uses generative AI as a development tool. The maintainer decides what gets built, reviews the results, tests every release and signs off on everything that ships. The app itself contains no AI and makes no requests to AI services. An admin can let an outside AI agent edit the public website over MCP; that is off unless turned on, and reaches only the Web Frontend admin.</p>
+        <p>Trusted Servants Pro is built by a human maintainer who uses generative AI as a development tool. The maintainer decides what gets built, reviews the results, tests every release and signs off on everything that ships. The app itself contains no AI and makes no requests to AI services. An admin can let an outside AI agent edit the public website over MCP; that is off unless turned on, and reaches only the Fellowship website section of the admin.</p>
         <p>Bug reports and pull requests are welcome whether or not AI tools were involved, and everything merged is reviewed by a person. <a href="https://github.com/hyprlab/trusted-servants-pro/issues" target="_blank" rel="noopener">Report an issue or feature&nbsp;request&nbsp;→</a></p>
       </div>
     </div>

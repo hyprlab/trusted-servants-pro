@@ -261,9 +261,11 @@ A few things worth doing right away:
 
 - **Change the admin password** (Settings → Users) if you haven't already.
 - **Set up email** (Settings → Domain / Email) so access-request notifications can be
-  delivered, and send yourself a test message.
-- **Brand it** under **Web Frontend**: your logo and site name in Branding,
+  delivered, and send yourself a test message. Then choose who gets which email under
+  [Email Alerts](email-alerts.md).
+- **Brand it** under **Fellowship website**: your logo and site name in Branding,
   and the theme, fonts and colors in Design.
+- **Start a [Run Book](run-book.md)** with your accounts and renewals, for whoever comes after you.
 - **Take your first backup** once you've added content — see
   [Backup &amp; Restore](backup-restore.md).
 

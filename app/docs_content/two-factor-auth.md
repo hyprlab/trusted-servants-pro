@@ -1,6 +1,6 @@
 Title: Two-Factor Authentication
 Category: Configuration
-Order: 3
+Order: 4
 Slug: two-factor-auth
 Icon: lock
 Summary: Add a second factor (a 6-digit code from an authenticator app) to sign-in, with one-time recovery codes so nobody gets locked out.

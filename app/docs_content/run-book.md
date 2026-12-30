@@ -1,0 +1,89 @@
+Title: Run Book
+Category: Operations
+Order: 7
+Slug: run-book
+Icon: clipboard
+Summary: Write down what keeps your fellowship's website and services running: procedures, the accounts you depend on, renewals, and who can sign in to what.
+
+Volunteers rotate. The run book is where admins write down what the next person
+needs to know, so it isn't only in someone's head. Only admins see it.
+
+The [demo](site:/demo/login-admin) has one filled in, under **Run Book** in the
+sidebar.
+
+!!! danger "It isn't a password manager"
+    Never write a password in the run book. It isn't encrypted by itself: every
+    admin can read it, and so can anyone with the server or an unencrypted
+    backup. Keep passwords in a password manager such as Bitwarden or KeePassXC,
+    and write in the run book where they are.
+
+## Turn it on
+
+Go to **Settings → Modules** and turn on **Run Book**. It then shows in the
+sidebar for every admin.
+
+## Procedures
+
+A procedure is a set of steps to follow, written like any other text in TS Pro,
+with pictures. Four outlines get you started:
+
+- The website is down
+- Restore from a backup
+- A Zoom meeting won't start
+- A new admin takes over
+
+Earlier versions are kept. A procedure can also remind admins to check that it
+is still right: choose **Mark as checked** once you have.
+
+## Accounts
+
+List every account your fellowship depends on: the domain name, hosting, Zoom,
+the phone line, the bank. For each one, note:
+
+- what it is for, and where to sign in
+- where its password is kept, and when it was last changed
+- where its two-factor codes go
+- where to get help
+- who can sign in
+
+### When a password changes
+
+Choose **Mark password changed** on the account's page. Anyone who has left is
+taken off. Everyone else shows as needing the new password until you choose
+**Mark as given**.
+
+## Renewals
+
+Renewals are dates that can't be missed, such as the domain name, hosting or
+insurance. Each one belongs to an account, and you add it on that account's page.
+**Renewals** in the run book lists them all, the next one first.
+
+TS Pro emails a reminder ahead of the date and again on the day. Choose who gets
+it under [Email Alerts](email-alerts.md). Until email is set up, reminders show
+only in TS Pro admin.
+
+## People
+
+People are the ones who can sign in to those accounts, and anyone else worth
+calling, such as the landlord. They don't need a TS Pro account.
+
+### When someone leaves
+
+1. Open them under **People** and choose **Mark as left**.
+2. Their page lists every account they can sign in to. Change each password, and
+   mark it as you go.
+3. If they have a TS Pro account, disable it.
+
+What is still to do stays under **Needs attention** until it is done, together
+with renewals that are near and procedures to check again.
+
+## Keep an offline copy
+
+You need the run book most when the server is down. **Print offline copy** opens
+all of it on one page, to print or download. Make a new one when something
+important changes.
+
+## Next steps
+
+- [Email Alerts](email-alerts.md): choose who is reminded of renewals.
+- [Backup &amp; Restore](backup-restore.md): what the restore procedure should cover.

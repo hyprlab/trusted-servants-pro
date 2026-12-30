@@ -46,6 +46,7 @@ All variables have defaults except `TSP_SECRET_KEY` and, on the first boot,
 | `TSP_DATA_DIR` | `/data` | In-container data directory. Mounted to `./data` by default. |
 | `TSP_UPLOAD_DIR` | `$TSP_DATA_DIR/uploads` | Where uploaded files are stored. |
 | `TSP_TMP_DIR` | _the data volume_ | Scratch location for building backup archives. Defaults to the data volume (guaranteed headroom); point it at a dedicated scratch disk to override. Falls back to the system temp dir if unwritable. |
+| `TSP_WORKERS` | _fits the server_ | How many requests TS Pro works on at once. By default two for each processor, as many as the memory has room for (one for each 400 MB), from 2 to 8. |
 | `TSP_MAX_UPLOAD_MB` | `4096` | Maximum upload size in MiB (default 4 GiB). |
 | `TSP_SESSION_DAYS` | `180` | How long a sign-in lasts, in days. Lower it (for example `7`) to sign people out sooner. |
 | `TSP_TRUSTED_PROXIES` | `1` | Number of reverse proxies in front of TS Pro whose `X-Forwarded-For` header is trusted. Set to `0` when nothing sits in front, so a forged header is never believed. |
@@ -102,7 +103,7 @@ secrets differ from public files.
 
 TS Pro has a built-in [MCP](https://modelcontextprotocol.io) server, so an
 AI agent such as Claude Code can make changes to the public website. It is off
-until an admin turns it on under **Web Frontend → Agent access**, which is also
+until an admin turns it on under **Fellowship website → Agent access**, which is also
 where tokens are made and revoked and where every change an agent made is
 listed.
 
@@ -115,7 +116,7 @@ listed.
   stored, and the token is shown once. A token stops working when it is
   revoked, when the server is turned off, or when its admin is no longer an
   admin.
-- **How changes are made.** An agent reads a Web Frontend screen's forms and
+- **How changes are made.** An agent reads a Fellowship website screen's forms and
   saves one with some fields changed. The save goes through the same route as
   the admin's own Save button, so it is checked and stored exactly as a click
   would be, and shows on that screen at once.
@@ -123,13 +124,14 @@ listed.
   token's label, on the Agent access screen, and in Watchtower's user log. Page
   saves are kept in the page's History, and an agent can save a published page
   as a draft for someone to publish.
-- **Limits.** Agents reach only the Web Frontend section of the admin. They
+- **Limits.** Agents reach only the Fellowship website section of the admin. They
   cannot read form submissions, make tokens, turn the server off, or change an
   admin's own preferences.
 
 ## Next steps
 
 - [Email Relay](email-relay.md) — send mail even when your host blocks outbound SMTP ports.
+- [Email Alerts](email-alerts.md) — choose who gets each email.
 - [Backup &amp; Restore](backup-restore.md) — export, import, and migrate.
 - [Disk Space &amp; Housekeeping](disk-space.md) — keep an unattended server from filling its disk.
 - [Upgrading &amp; Uninstalling](upgrading.md) — keep TS Pro current.

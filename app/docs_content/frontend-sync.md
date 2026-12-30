@@ -99,7 +99,7 @@ its own.
 ## Pull and push
 
 Once the connection test passes, you can move the frontend in either direction
-from the staging copy. The fastest place to do it is the **Web Frontend →
+from the staging copy. The fastest place to do it is the **Fellowship website →
 Overview** Status card, which gains one-click **Pull from Live** and **Push to
 Live** buttons plus a live connection indicator — no need to reopen Settings.
 
