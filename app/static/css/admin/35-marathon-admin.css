@@ -62,7 +62,9 @@ html body .mx-account.mxa-editor {
 .mxa-editor .ac-save { position: static; padding: 0; background: none; box-shadow: none; }
 body.has-fe-save-bar .mxa-editor .ac-save:has([data-dirty]) { display: none; }
 #fe-save-bar.mxa-bar .fe-save-bar-msg { white-space: normal; }
-#fe-save-bar.mxa-bar .fe-save-bar-btn.btn { flex-basis: auto; }
+#fe-save-bar.mxa-bar .btn { flex-basis: auto; }
+#fe-save-bar .mxa-undo { background: transparent; color: #422006; border-color: #422006; padding: 6px 14px; box-shadow: none; }
+#fe-save-bar .mxa-undo:hover { background: rgba(66, 32, 6, 0.12); }
 /* The pages of a group and a marathon (marathon_admin/group.html, marathon.html):
    its marathons or meetings, and the rest in the settings column of a studio. No
    card head, so the column takes the corner. */

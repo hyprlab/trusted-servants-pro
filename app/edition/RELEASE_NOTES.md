@@ -10,10 +10,19 @@ New features:
 - Email Alerts in Settings: choose who gets each email about new groups, claims, backups and storage
 - groups of people who get the same emails, such as Public information or Technical
 - a switch for each email
+- leaving a page with unsaved changes asks whether to save them
 
 Changes:
 
+- update to TS Pro 6.11.0
+- the yellow save bar goes away when the last change is undone
+- menu button that shows the sidebar while a side pane has taken its place
 - "Send notices to", "Email new groups to" and Storage Alert moved to Email Alerts, with the addresses you had
+
+Fixes:
+
+- "Update available" and other messages beside a side pane instead of over it
+- "Reload now" asks first when a side pane has unsaved changes
 
 ## 6.9.0-marathon.1 — 2026-12-30 (latest)
 

@@ -9,9 +9,12 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 ### Added
 
 - Settings > Email Alerts, from TS Pro: who gets each email, by recipient group and address. The website's own alerts are Groups to approve, New groups and Claimed marathons (`app/marathons/alerts.py`), stored in its settings (`notify`, `signup_tell`, `claims_to`). Claims go to the people for groups to approve until someone is chosen. A bundle or sync carries none of them.
+- The question before leaving unsaved changes, from TS Pro 6.11.0, in the marathon editor and on a group's page. Save there stores a group's form in the background and then goes on; with something to correct, the page stays with the site's notes.
 
 ### Changed
 
+- Merge TS Pro 6.11.0. The Run Book is closed in this edition: its addresses answer "not found" and its switch is off (`app/edition/`).
+- A group's and a marathon's form follow `admin/form-state.js`, so the yellow save bar leaves once their changes are undone. The schedule's bar stays until it is saved.
 - "Send notices to" in Domain / Email, and the address and switch for new groups in the sign-up settings, are gone. An install that only had the first gets its address in `notify` once, at the update.
 - The status strips on Groups and Claims name the recipients and open Email Alerts.
 

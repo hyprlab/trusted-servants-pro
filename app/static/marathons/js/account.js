@@ -9,16 +9,38 @@ import { startPlaces } from "./places.js";
 import { startSegments } from "./segments.js";
 import { saving } from "./savebar.js";
 import { onPart } from "./tabs.js";
-import { touch, unsaved } from "./unsaved.js";
+import { refused, touch, unsaved, untouched } from "./unsaved.js";
 
 // ———— Leaving with changes that aren't saved ————
+// In TS Pro admin the bar leaves again once the changes are undone
+// (js/admin/form-state.js). What came back with notes isn't what is stored.
+const states = new WeakMap(), GUARDED = "form[data-guard]", NOTES = ".ac-bad, .has-problem";
+function follow(form) {
+  if (!window.tspAdmin || states.has(form)) return;
+  const state = window.tspAdmin.trackForm(form);
+  if ($(NOTES, form)) state.force();
+  states.set(form, state);
+}
 document.addEventListener("input", e => {
   const form = e.target.form;
-  if (form?.matches("form[data-guard]")) touch(form);
+  if (!form?.matches(GUARDED)) return;
+  const state = states.get(form);
+  if (!state || state.edited(e)) touch(form); else untouched(form);
 });
+/** Saved on the way to another page (js/admin/leaving.js): this one stays only
+    if there is something to change, with the site's notes. */
+async function saveAndGo(form) {
+  const reply = await fetch(form.action, { method: "POST", body: new FormData(form) }).catch(() => null);
+  if (!reply) { refused(form, "Not saved. Try again."); return; }
+  const page = new DOMParser().parseFromString(await reply.text(), "text/html");
+  if (reply.ok && !$(NOTES, page)) { unsaved.in = null; return; }
+  window.tspLeaving = true;
+  form.submit();
+}
 // One the editor sends itself (tabs.js) isn't saved until the site says so.
 addEventListener("submit", e => {
   if (e.defaultPrevented || unsaved.in !== e.target) return;
+  if (window.tspLeaving) { e.preventDefault(); saving(); saveAndGo(e.target); return; }
   unsaved.in = null;
   saving();
 });
@@ -67,6 +89,7 @@ document.addEventListener("input", e => {
 });
 
 function startPart(root) {
+  [root, ...all(GUARDED, root)].filter(x => x.matches?.(GUARDED)).forEach(follow);
   showParts();
   startPlaces();
   all("[data-when]", root).forEach(showWhen);

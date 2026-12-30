@@ -17,7 +17,8 @@ export const unsaved = {
     if (done && !unsaved.in) settled();
   },
 };
-addEventListener("beforeunload", e => { if (unsaved.in) e.preventDefault(); });
+// In TS Pro admin js/admin/leaving.js asks before that, and says so.
+addEventListener("beforeunload", e => { if (unsaved.in && !window.tspLeaving) e.preventDefault(); });
 
 const note = (box, text) => {
   const says = $("[data-dirty]", box) ?? $(`[data-dirty="${box.id}"]`);
@@ -31,6 +32,11 @@ export function touch(box) {
 export function stored(box) {
   unsaved.drop(box);
   note(box, "Saved");
+}
+/** `box` is as it was: its changes were undone. */
+export function untouched(box) {
+  unsaved.drop(box);
+  note(box, "");
 }
 export function refused(box, why) {
   offer(box, why);

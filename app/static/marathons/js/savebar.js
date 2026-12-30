@@ -13,11 +13,19 @@ let sending = false, fading;
 const rowOf = box => $(".ac-save", box) ?? $("[data-save-all]")?.closest(".ac-save");
 const twins = () => all("button", bar);
 
+/** The last one saves. The others look like Save Draft but mustn't be taken for
+    it: the question before leaving presses that (js/admin/leaving.js). */
 function twin(button, i, list) {
-  const made = Object.assign(document.createElement("button"), { type: "button", className: "btn fe-save-bar-btn", textContent: button.textContent.trim() });
-  if (i < list.length - 1) made.classList.add("fe-save-bar-btn-draft");
-  made.addEventListener("click", () => button.click());
+  const className = `btn ${i < list.length - 1 ? "mxa-undo" : "fe-save-bar-btn"}`;
+  const made = Object.assign(document.createElement("button"), { type: "button", className, textContent: button.textContent.trim(), original: button });
+  made.addEventListener("click", () => made.original.click());
   return made;
+}
+/** The same buttons stay, as someone may wait for one to work again. */
+function fill(buttons) {
+  const now = twins(), same = now.length === buttons.length && now.every((x, i) => x.original && x.textContent === buttons[i].textContent.trim());
+  if (!same) { bar.replaceChildren(says, ...buttons.map(twin)); return; }
+  now.forEach((x, i) => { x.original = buttons[i]; x.disabled = false; });
 }
 function appear() {
   clearTimeout(fading);
@@ -32,7 +40,7 @@ export function offer(box, text = "Unsaved changes") {
   sending = false;
   bar.classList.add("mxa-bar");
   const focused = twins().indexOf(document.activeElement);
-  bar.replaceChildren(says, ...all("button:not([hidden])", row).map(twin));
+  fill(all("button:not([hidden])", row));
   twins()[focused]?.focus();
   says.textContent = text;
   appear();
