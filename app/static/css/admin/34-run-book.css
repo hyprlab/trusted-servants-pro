@@ -29,6 +29,7 @@
 .rb-change-head a { flex: 0 0 auto; font-size: var(--fs-sm); }
 .rb-change-form { flex-flow: row wrap; align-items: end; gap: var(--gap-lg); }
 .rb-change-form > label { flex: 0 1 260px; }
+.rb-change-form > .btn { min-height: 39px; } /* as tall as the select */
 /* Changed already: gray, apart from the way back. */
 .rb-changes .is-changed :is(h3, dd, a) { color: var(--muted); font-weight: 400; }
 .rb-changes .is-changed :is(.rb-change-head, dl) { opacity: .65; }
