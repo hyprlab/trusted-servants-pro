@@ -18,7 +18,7 @@
 {#- The people TS Pro knows (runbook/known.py). On an account's page, one that
     is chosen ticks their box, and `holders` have theirs ticked. Without
     `holders` it fills in the form of a new person. -#}
-{% macro choose(people, marks, holders=none) %}{% call row_menu('Choose someone', cls='row-menu--start rb-pick row-menu--arrow') %}
+{% macro choose(people, marks, holders=none) %}{% call row_menu('Link existing user', cls='row-menu--start rb-pick row-menu--arrow') %}
   <div class="fb-search rb-find" data-row-menu-stay data-editor-ignore>{{ icon('search') }}<input type="search" placeholder="Search people" aria-label="Search people" autocomplete="off" data-find-person></div>
   <div class="rb-choose">{% for p in people %}{% set member = 'Intergroup Member' if p.intergroup or p.email and p.email|lower in marks.intergroup else '' %}
   <button type="button" class="row-menu-item" role="menuitem" data-find="{{ [p.name, p.role, p.email, member]|join(' ')|lower }}"{% if holders is none %}{% if p.username %} data-user="{{ p.username }}"{% endif %} data-fill="{{ {'name': p.name, 'role': p.role, 'email': p.email, 'phone': p.phone}|tojson|forceescape }}"{% else %} data-pick="rb-{{ p.field or 'person' }}-{{ p.id }}"{% if p in holders %} hidden{% endif %}{% endif %}><span>{{ p.name }}{% if member %} <span class="badge rb-user">{{ member }}</span>{% endif %}{{ linked(p, marks) }}{% for more in (p.role, p.email) if more and more != p.name %}<small class="muted">{{ more }}</small>{% endfor %}</span></button>{% endfor %}<p class="muted small rb-nobody" role="status"></p></div>{% endcall %}{% endmacro %}
