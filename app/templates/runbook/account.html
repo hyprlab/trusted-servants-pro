@@ -19,7 +19,7 @@
       {% if people %}<ul class="rb-changes">{% for field, p in people %}<li class="rb-holder">
         <div class="rb-change-head"><input type="checkbox" hidden name="{{ field }}" value="{{ p.id }}" id="rb-{{ field }}-{{ p.id }}"{% if p in holders %} checked{% endif %}><strong>{{ p.name }}</strong>{% if p.has_left %}<span class="badge badge-warning">Has left</span>{% endif %}{% if field == 'person' %}<a href="{{ url_for('main.runbook_person', person_id=p.id) }}">Edit</a>{% endif %}
           {% if p in news %}<div class="rb-mark"><span class="badge badge-warning">Needs the new password</span><button class="rb-undo" formaction="{{ url_for('main.runbook_account_given', account_id=account.id, person_id=p.id) }}" aria-label="{{ p.name }} has the new password">Mark as given</button></div>{% endif %}
-          <button type="button" class="icon-btn" data-unpick="rb-{{ field }}-{{ p.id }}" aria-label="Remove {{ p.name }}" title="Remove">{{ icon('x') }}</button></div>
+          <button type="button" class="btn btn-sm" data-unpick="rb-{{ field }}-{{ p.id }}" aria-label="Remove {{ p.name }}">Remove</button></div>
         {% if p.role or p.phone or p.email %}<dl class="pe-facts">{% if p.role %}<dt>What they do</dt><dd>{{ p.role }}</dd>{% endif %}
           {% if p.phone %}<dt>Phone</dt><dd><a href="tel:{{ p.phone|replace(' ', '') }}">{{ p.phone }}</a></dd>{% endif %}
           {% if p.email %}<dt>Email</dt><dd><a href="mailto:{{ p.email }}">{{ p.email }}</a></dd>{% endif %}</dl>{% endif %}</li>{% endfor %}</ul>{% endif %}
