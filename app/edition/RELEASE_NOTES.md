@@ -5,6 +5,10 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+Changes:
+
+- update to TS Pro 6.12.0
+
 ## 6.11.0-marathon.1 — 2026-12-30 (latest)
 
 New features:

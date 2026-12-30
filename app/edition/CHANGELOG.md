@@ -6,6 +6,10 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+### Changed
+
+- Merge TS Pro 6.12.0. Its new parts are in the Run Book, which is closed in this edition. The Actions menus share the new code that places them (`admin/ui-helpers.js`) and look the same.
+
 ## [6.11.0-marathon.1] — 2026-12-30
 
 ### Added
