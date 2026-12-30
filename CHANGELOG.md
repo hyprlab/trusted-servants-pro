@@ -23,6 +23,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - Every sender asks `alerts.recipients()`, so the addresses an alert falls back on are declared in one place. An address that gets an alert twice is sent it once.
 - The Delivery tab in the form studio uses the same picker (`_recipients.html`).
 - `.fb-side-keep` groups in a list's sidebar no longer count as filters on a phone.
+- While a side pane has moved the sidebar out (901 to 1499px), the top bar has the menu button of a phone, which shows the sidebar over the page. Escape closes the Sign out question, a pop-up, the sidebar and the pane, one at a time.
 - "Send access requests to" and the Storage Alert card left Domain / Email. A test email goes to the sending address unless another is typed.
 
 ### Fixed
