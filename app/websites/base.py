@@ -296,3 +296,15 @@ class Website:
         from ..bundle import fellowship
 
         return fellowship.store(site, given, uploads)
+
+    def after_store(self, applied):
+        """Once what ``store`` put in place is saved; ``applied`` is its answer."""
+
+    # What others post on it, in words. A pull brings it to a staging copy;
+    # nothing else moves it.
+    listings = ""
+
+    def add_listings(self, data):
+        """Put that in the data of a bundle too."""
+
+    sync_counts = ()  # what of it a sync counts: (key in ``applied``, word)

@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The Marathon website in a bundle: its design and settings, header, footer,
-menu, fellowship types and pages. The marathons themselves, the accounts of
-the groups and who may sign up belong to each install and never travel."""
+menu, fellowship types and pages. Who may sign up belongs to each install, and
+so do the accounts of the groups. The marathons go to a staging copy only
+(marathon_listings.py)."""
 
 import json
 
@@ -10,7 +11,7 @@ from ..marathons import settings as marathon_settings
 from ..marathons.themes import LOOK
 from ..models import Page, db
 from ..models.marathons import MarathonNavItem, MarathonProgram, load_settings
-from . import library, pages, pick, refs, replace_all, whole
+from . import library, marathon_listings, pages, pick, refs, replace_all, whole
 
 KIND = "marathon"
 # Each install's own: who is told about new accounts, and how one is made.
@@ -120,6 +121,7 @@ def store(site, given, upload_dir):
 
     ids = {kind: library.store(kind, given.get(f"custom_{kind}s"), upload_dir) for kind in library.KINDS}
     ids["program"] = _store_types(given.get("programs"))
+    listings = given.pop("listings", None)
     given = refs.moved(given, {**ids, "address": pages.moved(given.get("pages"), KIND)})
     applied = _store_settings(site, given.get("settings") or {})
     own = {k: v for k, v in (given.get("parts") or {}).items() if k in parts.FIELDS}
@@ -131,4 +133,9 @@ def store(site, given, upload_dir):
     if home is not None:
         site.marathon_homepage_page_id = home.id
     counted = ("nav_items", "programs", "custom_fonts", "custom_icons", "pages")
-    return {"settings": applied, **{k: len(given.get(k) or []) for k in counted}}
+    taken = listings and marathon_listings.may_store()
+    return {
+        "settings": applied,
+        **{k: len(given.get(k) or []) for k in counted},
+        **(marathon_listings.store(listings, ids["program"]) if taken else {}),
+    }

@@ -34,12 +34,13 @@ def taken(name):
         return None
 
 
-def take():
-    """Keep both websites as they are now, stories included. Returns the
-    snapshot's name; only the newest few stay."""
+def take(listings=False):
+    """Keep both websites as they are now, stories included, and before a pull
+    that replaces them the listings too. Returns the snapshot's name; only the
+    newest few stay."""
     os.makedirs(folder(), exist_ok=True)
     name = f"{_START}{datetime.utcnow():{_STAMP}}{_END}"
-    archive.write(os.path.join(folder(), name))
+    archive.write(os.path.join(folder(), name), listings=listings)
     for old in names()[KEPT:]:
         archive.remove(os.path.join(folder(), old))
     return name

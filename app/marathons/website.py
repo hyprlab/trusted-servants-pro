@@ -403,5 +403,18 @@ class MarathonWebsite(Website):
 
         return store(site, given, uploads)
 
+    def after_store(self, applied):
+        from ..bundle.marathon_listings import tidy
+
+        tidy(applied.pop("old_pictures", ()))
+
+    listings = "marathons and groups"
+    sync_counts = (("marathons", "marathon"), ("groups", "group"))
+
+    def add_listings(self, data):
+        from ..bundle.marathon_listings import add_to
+
+        add_to(data)
+
 
 WEBSITE = MarathonWebsite()

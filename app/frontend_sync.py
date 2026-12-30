@@ -4,9 +4,10 @@ the one it is paired with. The side that answers is
 app/routes/frontend_sync_api.py.
 
 What moves is the website that is on here: its design, menu, pages and files
-(app/bundle/), never stories, users, meetings, libraries, what groups post or the
-accounts of groups. The other website of the install it lands on stays as it
-is, and so does which of the two is on.
+(app/bundle/), never stories, users, meetings, libraries or the accounts of
+groups. What groups post comes along with a pull, never with a push. The other
+website of the install it lands on stays as it is, and so does which of the
+two is on.
 
 Two installs are paired by one secret kept on ``FrontendSyncPeer``
 (app/models/backups.py), sent in the ``X-Frontend-Sync-Token`` header. Every
@@ -203,9 +204,10 @@ def pull_from_peer(peer):
 
     kind, there = _ready(peer)
     with archive.spare_file() as path:
-        with _call("GET", peer, "pull", params={"site": kind}, stream=True) as resp, open(path, "wb") as out:
+        asked = {"site": kind, "listings": "1"}
+        with _call("GET", peer, "pull", params=asked, stream=True) as resp, open(path, "wb") as out:
             _save(resp, out)
-        snapshot = snapshots.take()
+        snapshot = snapshots.take(listings=True)
         ok, applied = archive.apply(path)
     if not ok:
         raise FrontendSyncError(applied)
@@ -258,11 +260,24 @@ def _label(kind):
     return website.label if website else "other website"
 
 
+def _left(done, applied, website):
+    """What to say of the listings a sync didn't move."""
+    if website is None or not website.listings or any(key in applied for key, _ in website.sync_counts):
+        return ""
+    if done == "Pushed":
+        return f" The {website.listings} on the live site stay as they are."
+    return (
+        f" The {website.listings} here stay as they are. To pull those too, update TS Pro on the live site."
+    )
+
+
 def report(done, applied, peer):
     """A sentence or two about a sync that went well."""
-    counts = [(applied.get(key), word) for key, word in _COUNTED]
+    website = websites.by_kind(applied["site"])
+    counted = (*(website.sync_counts if website else ()), *_COUNTED)
+    counts = [(applied.get(key), word) for key, word in counted]
     parts = ", ".join(f"{n} {word}{'' if n == 1 else 's'}" for n, word in counts if n) or "settings only"
-    text = f"{done} the {_label(applied['site'])} ({parts})."
+    text = f"{done} the {_label(applied['site'])} ({parts})." + _left(done, applied, website)
     if applied.get("snapshot"):
         text += f" Rollback snapshot: {applied['snapshot']}."
     if applied["shows"]:

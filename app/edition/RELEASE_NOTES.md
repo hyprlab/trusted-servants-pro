@@ -8,6 +8,11 @@ card lists these among TS Pro's own.
 New features:
 
 - Join button in the schedule for every meeting that has its own link
+- Pull from Live brings the marathons, schedules, artwork and groups to a staging install
+
+Changes:
+
+- the message after a sync says how many marathons and groups came along
 
 ## 6.8.0-marathon.1 — 2026-12-29 (latest)
 

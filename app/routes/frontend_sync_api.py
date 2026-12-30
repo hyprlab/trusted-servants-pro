@@ -79,7 +79,8 @@ def frontend_sync_ping(_peer):
 @paired
 def frontend_sync_pull(peer):
     """Send one website, without stories: the Fellowship website, which is all
-    an older version knows to ask for, or the one named."""
+    an older version knows to ask for, or the one named. A newer one asks for
+    what others post on it as well."""
     kind = request.args.get("site", "fellowship")
     website = websites.by_kind(kind)
     if website is None:
@@ -87,7 +88,8 @@ def frontend_sync_pull(peer):
     if not website.is_made(_get_site_setting()):
         return _refuse(f"The {website.label} was never turned on there, so there is nothing to pull.", 409)
     _seen(peer)
-    return archive.send((kind,), stories=False, name="tsp-frontend-sync")
+    listings = request.args.get("listings") == "1"
+    return archive.send((kind,), stories=False, listings=listings, name="tsp-frontend-sync")
 
 
 @frontend_sync_bp.route("/api/v1/frontend-sync/push", methods=["POST"])

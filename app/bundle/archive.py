@@ -52,12 +52,12 @@ def remove(path):
         os.unlink(path)
 
 
-def send(kinds=None, *, stories=True, name):
+def send(kinds=None, *, stories=True, listings=False, name):
     """Answer a request with a bundle; the file goes when it is sent."""
     path = os.path.join(data_dir(), f"tsp-bundle-{uuid.uuid4().hex}.zip")
     stamp = datetime.utcnow().strftime("%Y%m%d-%H%M%S")
     try:
-        write(path, kinds, stories=stories)
+        write(path, kinds, stories=stories, listings=listings)
         response = send_file(
             path, mimetype="application/zip", as_attachment=True, download_name=f"{name}-{stamp}.zip"
         )
@@ -68,14 +68,18 @@ def send(kinds=None, *, stories=True, name):
     return response
 
 
-def write(path, kinds=None, *, stories=True):
-    """Write a bundle with these websites, or with all this install has."""
+def write(path, kinds=None, *, stories=True, listings=False):
+    """Write a bundle with these websites, or with all this install has.
+    ``listings`` is for a staging copy: with what others post on them."""
     site = SiteSetting.query.first()
     content = {
         w: w.collect(site, stories=stories)
         for w in websites.every()
         if (w.kind in kinds if kinds else w.is_made(site))
     }
+    if listings:
+        for w, data in content.items():
+            w.add_listings(data)
     first = next(iter(content))
     manifest = {
         "app": "trusted-servants-pro",
@@ -150,6 +154,8 @@ def _apply(z):
     counts = {w: w.store(site, data, uploads) for w, data in content.items()}
     imgcache.note_image_change()  # an icon or font may have another one's id
     db.session.commit()
+    for w, applied in counts.items():
+        w.after_store(applied)
     first = next(iter(counts))
     scope = "full" if "stories" in content[first] else "presentation_pages"
     return {

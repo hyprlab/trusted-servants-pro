@@ -35,7 +35,7 @@
                  data-has-url="{{ '1' if _fs_has_url else '0' }}">
           <div class="data-card-head">
             {{ icon('layout-grid') }}
-            <span>Staging sync {% call chip('Staging sync') %}Build your public website on a separate <strong>Staging</strong> copy, then move it to your <strong>Live</strong> site over the network. This wizard pairs the two installs. A sync moves the website that is on here: its design, menu, pages and the files they use. {{ website_spares("and")|capitalize }} are never touched, and the receiving side saves a rollback snapshot first.{% endcall %}</span>
+            <span>Staging sync {% call chip('Staging sync') %}Build your public website on a separate <strong>Staging</strong> copy, then move it to your <strong>Live</strong> site over the network. This wizard pairs the two installs. A sync moves the website that is on here: its design, menu, pages and the files they use. {% if site.website.listings %}A pull also brings its {{ site.website.listings }}, without what the groups sign in with. A push never touches those on the Live site. {% else %}{{ website_spares("and")|capitalize }} are never touched. {% endif %}The receiving side saves a rollback snapshot first.{% endcall %}</span>
           </div>
           {% if _fs_has_token %}
           <div class="fe-sync-snap-row">
@@ -199,7 +199,7 @@
             <div class="data-card-grid">
               <div class="data-card-col">
                 <div class="fe-sync-subhead">Pull&nbsp;&nbsp;Live&nbsp;→&nbsp;here</div>
-                <p class="muted small">Overwrites <strong>this Staging copy</strong> with your Live site's website.</p>
+                <p class="muted small">Overwrites <strong>this Staging copy</strong> with your Live site's website{% if site.website.listings %}, its {{ site.website.listings }} included{% endif %}.</p>
                 <form class="form" method="post" action="{{ url_for('main.frontend_sync_pull') }}"
                       data-no-ajax="1" data-fe-sync-action="pull">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -209,7 +209,7 @@
               </div>
               <div class="data-card-col">
                 <div class="fe-sync-subhead">Push&nbsp;&nbsp;here&nbsp;→&nbsp;Live</div>
-                <p class="muted small">Overwrites <strong>your Live site</strong> with this Staging copy's website.</p>
+                <p class="muted small">Overwrites <strong>your Live site</strong> with this Staging copy's website.{% if site.website.listings %} The {{ site.website.listings }} there stay as they are.{% endif %}</p>
                 <form class="form" method="post" action="{{ url_for('main.frontend_sync_push') }}"
                       data-no-ajax="1" data-fe-sync-action="push">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

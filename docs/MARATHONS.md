@@ -163,7 +163,9 @@ It is what the [marathon edition](RELEASING.md#editions) of TS Pro is for. That 
 These work as [the documentation](DOCUMENTATION.md) says, with this added:
 
 - **Email style** has a style for each of the website's themes. With a logo for light and one for dark backgrounds, emails show the one that stands out.
-- A staging sync moves the design, settings, header, footer, menu, donation settings, fellowship types, pages, fonts, icons and files. The marathons, accounts, sign-up settings and received donations stay with each install. A fellowship type the staging install doesn't have stays on the live one.
+- A staging sync moves the design, settings, header, footer, menu, donation settings, fellowship types, pages, fonts, icons and files. The accounts, sign-up settings and received donations stay with each install. A fellowship type the staging install doesn't have stays on the live one.
+- **Pull from Live** also brings the marathons, their schedules and artwork, and the groups, in place of the ones on the staging install. The groups come without their contact, email address, phone, password and two-factor sign-in, so nobody can sign in for them there and no email reaches them. Sign-ups that wait for approval and claims stay on the live one. A group that has an account on the staging install keeps it, and one the live site doesn't have stays with its marathons. The rollback snapshot has the marathons and groups as they were, without those details, and puts them back when you import it on the staging install.
+- **Push to Live** never changes the marathons or groups on the live site. Neither does a website bundle imported there.
 - The Fellowship website on the other side stays as it is, and so does which of the two is on. If one of its pages already has the address of an incoming one, the incoming page gets its website's name at the end, such as `/about-marathon`, and the links to it follow.
 - Both installs need the module to sync this website.
 

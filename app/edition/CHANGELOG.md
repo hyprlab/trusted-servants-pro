@@ -6,7 +6,13 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+### Added
+
+- Pull from Live also replaces the marathons, meetings, artwork and groups of a staging install with those of the live site (`app/bundle/marathon_listings.py`). Groups arrive without contact, email address, phone, password and two-factor sign-in. Only an install set up as the staging copy takes them: a push, or a bundle imported on the live site, never changes listings there. The rollback snapshot of a pull holds them too. Both installs need this version.
+
 ### Changed
+
+- The message after a sync counts the marathons and groups, or says that they stayed.
 
 - In a marathon's schedule, an upcoming meeting with its own link has a Join button in its row, in the accent color once it is on. It replaces the small link in the text below the name, which keeps the meeting ID and passcode. Meetings that use the marathon's link still get the button only while they are on.
 

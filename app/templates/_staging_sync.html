@@ -21,7 +21,7 @@
   <div class="dash-sync-actions">
     <button type="button" class="btn dash-sync-btn" data-dash-sync-action="pull"
             data-idle-label="Pull from Live" data-arm-label="Confirm: overwrite this site"
-            data-busy-label="Pulling…" title="Replace this {{ _website }} with the Live site's">
+            data-busy-label="Pulling…" title="Replace this {{ _website }}{% if site.website.listings %} and its {{ site.website.listings }}{% endif %} with the Live site's">
       {{ icon('download') }} <span class="dash-sync-label">Pull from Live</span>
     </button>
     <button type="button" class="btn dash-sync-btn" data-dash-sync-action="push"
