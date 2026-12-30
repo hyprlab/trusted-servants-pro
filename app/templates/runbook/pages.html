@@ -15,7 +15,7 @@
       <a class="row-menu-item" href="{{ url_for('main.runbook_page_edit', page_id=p.id) }}">{{ icon('pencil') }}<span>Edit</span></a>
       <form method="post" action="{{ url_for('main.runbook_page_checked', page_id=p.id) }}">{{ hidden() }}<button class="row-menu-item">{{ icon('check') }}<span>Mark as checked</span></button></form>
       {{ confirm_delete(url_for('main.runbook_page_delete', page_id=p.id), p.title, "Its earlier versions are deleted too. This can't be undone.") }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
-{% elif q %}{% call empty('search', 'No procedure matches “' ~ q ~ '”.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook') }}">Show all</a>{% endcall %}
+{% elif q %}{% call empty('search', 'No procedure matches “' ~ q ~ '”.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook') }}" data-swap>Show all</a>{% endcall %}
 {% else %}{% call empty('clipboard', 'Write down what to do before someone needs it.') %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.runbook_page_new') }}">{{ icon('plus') }} New procedure</a>{% endcall %}{% endif %}
 {% set used = pages|map(attribute='title')|list %}
 {% if not q and starters|rejectattr('title', 'in', used)|list %}<p class="muted small alert-starters rb-outlines"><span>Start from an outline</span>{% for s in starters if s.title not in used %}<a class="btn btn-sm" href="{{ url_for('main.runbook_page_new', start=s.key) }}">{{ icon('plus') }} {{ s.title }}</a> {% endfor %}</p>{% endif %}

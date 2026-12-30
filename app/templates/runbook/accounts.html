@@ -19,6 +19,6 @@
       {% if a.url %}<a class="row-menu-item" href="{{ a.url|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }}<span>Open the sign-in page</span></a>{% endif %}
       {% if a.kept_url %}<a class="row-menu-item" href="{{ a.kept_url|safe_url }}" target="_blank" rel="noopener">{{ icon('key') }}<span>Open where the password is</span></a>{% endif %}
       {{ confirm_delete(url_for('main.runbook_delete', kind='accounts', row_id=a.id), a.name, "Only the entry here is deleted, not the account. Its renewals stay.") }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
-{% elif q or show %}{% call empty('search', 'No account matches.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_accounts') }}">Show all</a>{% endcall %}
+{% elif q or show %}{% call empty('search', 'No account matches.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_accounts') }}" data-swap>Show all</a>{% endcall %}
 {% else %}{% call empty('key', 'List the accounts the group depends on: the domain, the web host, the bank, Zoom, social media.') %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.runbook_account') }}">{{ icon('plus') }} Add an account</a>{% endcall %}{% endif %}
 {% endblock %}

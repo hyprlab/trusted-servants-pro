@@ -85,10 +85,12 @@
   let swapped = false;
   // A [data-swap-nav] that the new page has too (matched by aria-label)
   // stays the same element: its links and current mark take the new
-  // page's, so its sliding highlight moves rather than being redrawn.
+  // page's, so its sliding highlight moves rather than being redrawn. A
+  // data-swap-nav="fresh", whose links differ from page to page (the run
+  // book's), is replaced instead.
   function keepNavs(doc) {
     const kept = [];
-    document.querySelectorAll("[data-swap-nav][aria-label]").forEach(nav => {
+    document.querySelectorAll('[data-swap-nav=""][aria-label]').forEach(nav => {
       const twin = doc.querySelector('[data-swap-nav][aria-label="' + CSS.escape(nav.getAttribute("aria-label")) + '"]');
       if (!twin) return;
       const mine = nav.querySelectorAll("a[href]"), theirs = twin.querySelectorAll("a[href]");
@@ -164,6 +166,12 @@
     if (swapped) swapPage(location.href, { push: false }).catch(() => window.location.reload());
   });
   window.tspSwapPage = swapPage;
+  // The link that was used is a new one after the swap: focus stays on it.
+  function refocus(a) {
+    if (a.isConnected || document.activeElement !== document.body) return;
+    const twin = document.querySelector('[data-swap-nav] a[href="' + CSS.escape(a.getAttribute("href")) + '"]');
+    if (twin) twin.focus({ preventScroll: true });
+  }
   // Links in a [data-swap-nav], and links marked data-swap, load in
   // place: a plain click swaps the page (a nav's clicked part turns
   // current at once); anything else, or a failed fetch, is an ordinary
@@ -178,12 +186,13 @@
     if (url.href === location.href) return;
     const nav = a.closest("[data-swap-nav]");
     if (nav) {
-      nav.querySelectorAll('[aria-current="page"]').forEach(x => x.removeAttribute("aria-current"));
-      a.setAttribute("aria-current", "page");
+      const on = nav.querySelectorAll("[aria-current]"), mark = on.length ? on[0].getAttribute("aria-current") : "page";
+      on.forEach(x => x.removeAttribute("aria-current"));
+      a.setAttribute("aria-current", mark);
       revealCurrent(nav, true);
     }
     document.documentElement.classList.add("is-live-loading");
-    swapPage(url.href).catch(() => location.assign(url.href))
+    swapPage(url.href).then(() => refocus(a), () => location.assign(url.href))
       .finally(() => document.documentElement.classList.remove("is-live-loading"));
   });
 

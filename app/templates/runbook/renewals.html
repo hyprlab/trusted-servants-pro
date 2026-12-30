@@ -20,7 +20,7 @@
       {% if not r.is_done %}<form method="post" action="{{ url_for('main.runbook_renewed', row_id=r.id) }}">{{ hidden() }}<button class="row-menu-item">{{ icon('check') }}<span>{{ 'Mark as renewed' if r.every_months else 'Mark as done' }}</span></button></form>{% endif %}
       <button type="button" class="row-menu-item" {{ data(r) }}>{{ icon('pencil') }}<span>Edit</span></button>
       {{ confirm_delete(url_for('main.runbook_delete', kind='renewals', row_id=r.id), r.name, "Nobody is reminded of it any more.") }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
-{% elif q %}{% call empty('search', 'No renewal matches “' ~ q ~ '”.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_renewals') }}">Show all</a>{% endcall %}
+{% elif q %}{% call empty('search', 'No renewal matches “' ~ q ~ '”.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_renewals') }}" data-swap>Show all</a>{% endcall %}
 {% else %}{% call empty('calendar-clock', 'Add what stops working when nobody pays or renews it: the domain, hosting, insurance, the phone line.') %}<button type="button" class="btn btn-sm btn-primary" {{ opens('renewals') }}>{{ icon('plus') }} Add a renewal</button>{% endcall %}{% endif %}
 <p class="muted small alert-starters">{% if site.mail_ready() %}An email goes out ahead of the date and again on the day. Choose who gets it in <a href="#" data-open-modal="settings-modal" data-settings-tab="email-alerts">Settings, Email Alerts</a>.{% else %}Email isn't set up, so reminders only show here and in notifications.{% endif %}</p>
 {% endblock %}

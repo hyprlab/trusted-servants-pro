@@ -228,7 +228,7 @@
       // empty swatch), not the count.
       var span = Array.prototype.find.call(cur.querySelectorAll("span:not(.fb-side-count)"),
         function (el) { return el.textContent.trim(); });
-      out.push({ label: (span || cur).textContent.trim(), href: clear,
+      out.push({ label: (span || cur).textContent.trim(), href: clear, swap: !!g.closest("[data-swap-nav]"),
                  group: g.getAttribute("aria-label") || "" });
     });
     return out;
@@ -245,6 +245,7 @@
       var a = document.createElement("a");
       a.className = "fb-side-chip";
       a.href = u.href;
+      if (u.swap) a.setAttribute("data-swap", "");
       a.title = "Clear " + (u.group ? u.group + ": " : "") + u.label;
       var t = document.createElement("span");
       t.textContent = u.label;

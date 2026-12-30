@@ -12,7 +12,7 @@
 <div class="fb-pick fb-pick--page lst-page">
 <aside class="fb-side" aria-label="Run book">
   {% block side_top %}{% endblock %}
-  <nav class="fb-side-group fb-side-keep rb-parts" aria-label="Parts of the run book">
+  <nav class="fb-side-group fb-side-keep rb-parts" aria-label="Parts of the run book" data-swap-nav="fresh" data-live="side">
     <h3 class="fb-side-title">Run book</h3>
     {% if to_do or part == 'attention' %}{{ side_link(url_for('main.runbook_attention'), 'bell', 'Needs attention', to_do|length, part == 'attention') }}{% endif %}
     {% for key, endpoint, ico, label, count in [('pages', 'main.runbook', 'clipboard', 'Procedures', totals.pages), ('accounts', 'main.runbook_accounts', 'key', 'Accounts', totals.accounts),
