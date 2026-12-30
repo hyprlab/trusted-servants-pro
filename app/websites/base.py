@@ -213,7 +213,7 @@ class Website:
     preview_saves = frozenset()  # its saves a preview may stage (staged_preview.py)
     search_words = {}  # menu key -> words the search finds its screen by
     styles = ()  # stylesheets of its admin screens
-    uses_drawers = False  # its screens have drawers, not pop-up dialogs
+    uses_drawers = False  # its screens have side panes for the shared pickers too
     words = {}  # sentences on the shared screens that differ (templates)
     thumbs = ""  # template with the drawings of its elements
 

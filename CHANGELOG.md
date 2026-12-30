@@ -13,6 +13,12 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 ### Changed
 
 - The main search finds Agent access and Visitor metrics by related words (`search_website.py`).
+- Dialogs that edit or add something are side panes (`.modal--drawer`, `js/admin/side-pane.js`): a column at the right that the page makes room for, with no backdrop, so the page stays usable. Between 901 and 1499px the sidebar moves out to give the page its room; up to 900px the pane covers the page. A pane opened from a pane slides in over it with a Back button, one opened from the page replaces it. In Settings they are still Settings pages. Confirmations, pickers and wizards are still pop-ups.
+- Escape closes open pop-ups first, then the pane in view, not all of them at once.
+
+### Removed
+
+- The unused `.fe-block-drawer` rules and `--drawer-w`.
 
 ## [6.8.0] — 2026-12-29
 

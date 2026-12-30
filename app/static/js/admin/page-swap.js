@@ -187,8 +187,8 @@
       .finally(() => document.documentElement.classList.remove("is-live-loading"));
   });
 
-  // The screens of some websites have drawers, not pop-up dialogs. The
-  // dialogs they share with other screens turn into drawers there.
+  // The screens of some websites have side panes (side-pane.js), not pop-up
+  // dialogs. The dialogs they share with other screens are panes there.
   const SHARED = "main.content .modal, #tsp-confirm, #media-picker-modal, #fe-sync-snapshots-modal, #dynbg-picker-modal, #icon-picker-modal";
   function useDrawers() {
     if (document.querySelector(".fe-subnav[data-drawers]")) document.querySelectorAll(SHARED).forEach(m => m.classList.add("modal--drawer"));

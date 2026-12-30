@@ -380,7 +380,6 @@ html[data-theme="dark"] :is(.login-hero, .la-preview).logo-adapt-dark .login-her
    labeled and drawn like every .form's; the sign-in switches as full-width rows with the password row lined up
    under their labels. */
 .user-edit-modal .modal-panel { max-width: 560px; }
-.user-edit-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-lg) var(--gap-2xl); }
 .user-edit-toggles { display: flex; flex-direction: column; gap: var(--gap-md); }
 .user-edit-toggle { display: flex; align-items: center; gap: var(--gap-lg);
   cursor: pointer; padding: 6px 0; }
@@ -393,12 +392,6 @@ html[data-theme="dark"] :is(.login-hero, .la-preview).logo-adapt-dark .login-her
 .user-edit-pw-row[hidden] { display: none; }
 .user-edit-pw-row .btn { flex: 0 0 auto; }
 .user-edit-self-warn { margin: 0; }
-@media (max-width: 560px) {
-  .user-edit-form-grid { grid-template-columns: 1fr; }
-}
-@container subpage (max-width: 520px) {
-  .user-edit-form-grid { grid-template-columns: 1fr; }
-}
 
 /* Row dirty highlight for the per-row save bar — applies to the
    user-table <tr> and to the PIC <form> (it sets ``data-user-row``
@@ -497,30 +490,58 @@ form[data-savebar-row].is-dirty {
 .modal-foot { flex-shrink: 0; padding: 20px var(--content-px); border-top: 1px solid var(--border);
   display: flex; justify-content: flex-end; gap: var(--gap-md); }
 
-/* Drawer: a dialog that slides in from the right edge and fills the
-   viewport's height, leaving the page beside it in view. Width comes
-   from --drawer-w; phones get the full-screen rule further down. */
-.modal--drawer > .modal-backdrop { background: rgba(17, 24, 39, 0.28);
-  backdrop-filter: none; -webkit-backdrop-filter: none; }
-.modal.modal--drawer > .modal-panel { position: absolute; top: 0; right: 0; bottom: 0; margin: 0;
-  width: min(var(--drawer-w, 560px), 100vw); max-width: none; height: 100dvh; max-height: none;
-  border: 0; border-left: 1px solid var(--border); border-radius: 0;
-  box-shadow: -20px 0 50px rgba(15, 23, 42, 0.16);
-  transform: translateX(100%); transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1); }
-.modal.modal--drawer.open > .modal-panel { transform: none; }
-.modal.modal--drawer > .modal-panel > form { flex: 1 1 auto; gap: 0; max-height: none; }
-.modal--drawer > .modal-panel > form > .modal-body { flex: 1 1 auto; }
-/* The page builder's drawer cuts the live preview out of its backdrop
-   (page_navigator.js) so another block can be picked there; only the
-   backdrop and panel take the pointer, not the dialog box around them. */
-.modal.fe-block-drawer.open { pointer-events: none; }
-.modal.fe-block-drawer.open > * { pointer-events: auto; }
-.modal--drawer > .modal-panel > .modal-body { flex: 1 1 auto; }
+/* Side pane (.modal--drawer, js/admin/side-pane.js): a dialog that is a
+   column at the right of the page. While one is open (html.has-pane) the
+   page makes room for it: --pane-now, the width of the pane in view. In a
+   window without room for the sidebar too, the sidebar moves out at the
+   left. Up to 900px wide the pane covers the page instead. */
+:root { --pane-w: clamp(420px, 36vw, 560px); --pane-wide-w: clamp(480px, 50vw, 820px); }
+.modal--drawer { --pane-own: var(--pane-w); inset: 0 0 0 auto; width: var(--pane-now, var(--pane-own));
+  overflow: clip; opacity: 1;
+  transition: width var(--sub-ms) var(--sub-ease), visibility 0s linear var(--sub-ms); }
+.modal--drawer.open { transition: width var(--sub-ms) var(--sub-ease), visibility 0s linear 0s; }
 /* Galleries and editors that have more to lay out. */
-.modal--drawer:is(.fe-template-picker-modal, .icon-picker-modal) { --drawer-w: 820px; }
-.modal--drawer:is(.modal-lg, .fe-layout-builder-modal) { --drawer-w: 1100px; }
-.modal--drawer .modal-head { min-height: 61px; box-sizing: border-box; }
-@media (prefers-reduced-motion: reduce) { .modal.modal--drawer > .modal-panel { transition: none; } }
+.modal--drawer:is(.modal-lg, .fe-template-picker-modal, .fe-layout-builder-modal, .icon-picker-modal) { --pane-own: var(--pane-wide-w); }
+.modal--drawer > .modal-backdrop { display: none; }
+.modal.modal--drawer > .modal-panel { margin: 0; width: 100%; max-width: none; height: 100%; max-height: none;
+  border: 0; border-left: 1px solid var(--border); border-radius: 0; box-shadow: none; outline: none;
+  container: subpage / inline-size; /* as a Settings page: its fields stack when narrow */
+  transform: translateX(100%); transition: transform var(--sub-ms) var(--sub-ease); }
+.modal.modal--drawer.open > .modal-panel { transform: none; }
+.modal.modal--drawer.pane-under > .modal-panel { transform: translateX(-100%); }
+.modal.modal--drawer > .modal-panel > form { flex: 1 1 auto; gap: 0; max-height: none; }
+.modal--drawer > .modal-panel > form > .modal-body,
+.modal--drawer > .modal-panel > .modal-body { flex: 1 1 auto; }
+.modal--drawer .modal-head { min-height: 61px; box-sizing: border-box; gap: var(--gap-sm); }
+.modal--drawer .modal-head h2 { flex: 1; min-width: 0; }
+.modal:not(.modal--drawer) .pane-back, .pane-back[hidden] { display: none; }
+@media (min-width: 901px) {
+  .has-pane { --pane-now: var(--pane-w); }
+  .has-pane:has(.modal--drawer:is(.modal-lg, .fe-template-picker-modal, .fe-layout-builder-modal, .icon-picker-modal).open) { --pane-now: var(--pane-wide-w); }
+  .layout { transition: padding-right var(--sub-ms) var(--sub-ease), grid-template-columns var(--sub-ms) var(--sub-ease); }
+  .sidebar { transition: transform var(--sub-ms) var(--sub-ease), visibility 0s linear 0s; }
+  .has-pane .layout { padding-right: var(--pane-now); }
+  /* Its head is as tall as the top bar, so their lower edges are one line. */
+  .modal--drawer .modal-head { min-height: var(--topbar-h, 61px); }
+  .has-pane :is(.flashes, .tsp-toast-host, .version-update-banner) { right: calc(var(--pane-now) + 20px); }
+  .tsp-builder-layer { transition: right var(--sub-ms) var(--sub-ease); }
+  .has-pane .tsp-builder-layer { right: var(--pane-now); }
+}
+@media (min-width: 901px) and (max-width: 1499px) {
+  .has-pane .layout { grid-template-columns: 0 1fr; }
+  .has-pane .sidebar { transform: translateX(-100%); visibility: hidden;
+    transition: transform var(--sub-ms) var(--sub-ease), visibility 0s linear var(--sub-ms); }
+  .has-pane .fe-save-bar { left: var(--content-px); }
+}
+@media (max-width: 900px) {
+  .modal--drawer { width: 100%; }
+  .modal.modal--drawer > .modal-panel { border-left: 0; }
+  .has-pane .fe-save-bar { display: none; }
+}
+.modal--drawer.pane-still, .modal.modal--drawer.pane-still > .modal-panel { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .modal--drawer, .modal.modal--drawer > .modal-panel, .layout, .sidebar, .tsp-builder-layer { transition: none !important; }
+}
 /* A closed dialog is only visibility-hidden, so animations inside it
    (the dynamic-background picker's blurred live thumbnails) kept
    running on every admin page. They pause until it opens. */

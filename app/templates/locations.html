@@ -462,7 +462,7 @@ document.addEventListener('DOMContentLoaded', () => {
    online location (admin/files.js, [data-location-form]). #}
 {% macro location_dialog(id, action, heading, submit, l=None) %}
 {% set online = l and l.location_type == 'online' %}
-<div class="modal" id="{{ id }}" aria-hidden="true">
+<div class="modal modal--drawer" id="{{ id }}" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="{{ id }}-title">
     <form method="post" action="{{ action }}" class="form" data-location-form>

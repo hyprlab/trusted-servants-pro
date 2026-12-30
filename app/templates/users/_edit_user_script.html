@@ -78,8 +78,5 @@
   });
   modal.querySelectorAll('[data-close]').forEach(el =>
     el.addEventListener('click', close));
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.classList.contains('open')) close();
-  });
 })();
 </script>
