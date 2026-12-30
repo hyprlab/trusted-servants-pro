@@ -17,6 +17,7 @@
   const roomy = window.matchMedia("(min-width: 901px)"); // below it a pane covers the page
   const stack = []; // the open panes, the one in view last
   let clicked = null; // what the visitor clicked last
+  let guest = null; // closes a page's own pane that is open (makeRoom)
 
   const isOpen = m => m.classList.contains("open");
   const fromPane = () => stack.some(p => p.contains(clicked));
@@ -64,10 +65,23 @@
       m.classList.toggle("pane-under", i < stack.length - 1);
       m.querySelector(".modal-panel").setAttribute("aria-modal", String(covered));
     });
-    root.classList.toggle("has-pane", stack.length > 0);
+    root.classList.toggle("has-pane", stack.length > 0 || guest !== null);
     if (!popupsBelow(null)) document.body.style.overflow = covered ? "hidden" : "";
   }
+  /** Room for a pane that a page draws itself. `close` is called when another
+      opens. Gives the function to call once it is closed. */
+  function makeRoom(close) {
+    closeStill(stack.splice(0));
+    guest = close;
+    arrange();
+    return () => {
+      if (guest !== close) return;
+      guest = null;
+      arrange();
+    };
+  }
   function show(m) {
+    guest?.();
     const under = fromPane() ? stack.at(-1) : null;
     if (!under && stack.length) {
       still(m);
@@ -147,5 +161,6 @@
       const m = e.target.closest(".modal-head [data-close]")?.closest(".modal");
       if (m && m === stack.at(-1)) closeStill(stack.splice(0, stack.length - 1));
     }, true);
+    window.tspAdmin.makeRoom = makeRoom;
   }
 }
