@@ -138,8 +138,7 @@ def _make(site, sent, marathon, note):
     if not is_open:
         mail.new_account(site, account)
         return redirect(url_for("marathons.join_done"))
-    if s["signup_tell"]:
-        mail.joined(site, account)
+    mail.joined(site, account)
     return _choose_password(account)
 
 

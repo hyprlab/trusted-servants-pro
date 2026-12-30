@@ -15,7 +15,7 @@ from . import library, marathon_listings, pages, pick, refs, replace_all, whole
 
 KIND = "marathon"
 # Each install's own: who is told about new accounts, and how one is made.
-OWN = {"notify", "signup", "signup_check", "signup_tell", "claim_auto", "require_2fa"}
+OWN = {"notify", "claims_to", "signup", "signup_check", "signup_tell", "claim_auto", "require_2fa"}
 CARRIED = ({*marathon_settings.DEFAULTS, *LOOK, "looks"}) - OWN
 TYPE = ("code", "name", "color", "position", "is_active")
 

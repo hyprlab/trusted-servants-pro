@@ -5,6 +5,9 @@
 
 {% macro came_from(show, within) %}<input type="hidden" name="show" value="{{ show }}">{% if within %}<input type="hidden" name="{{ within[0] }}" value="{{ within[1] }}">{% endif %}{% endmacro %}
 
+{#- In a status strip: who an email goes to, with the way to change it. -#}
+{% macro told_item(label, who) %}<a class="fe-ss-item" href="#" data-open-modal="settings-modal" data-settings-tab="email-alerts"><span class="fe-ss-icon">{{ icon('mail') }}</span><div><div class="fe-ss-label">{{ label }}</div><div class="fe-ss-value">{{ who or 'Nobody' }}</div></div></a>{% endmacro %}
+
 {#- What the Change group pane (_move.html) is filled with; `was` is a name to start a new group with. -#}
 {% macro move_data(m, was='') %}data-move="{{ {'id': m.id, 'title': m.title, 'account_id': m.account_id, 'group': m.account.group_name, 'was': was}|tojson|forceescape }}"{% endmacro %}
 

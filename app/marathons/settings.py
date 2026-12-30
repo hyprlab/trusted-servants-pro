@@ -41,7 +41,9 @@ DEFAULTS = {
     "signup_intro": "",
     "claim_auto": False,  # claims need no answer (claims.ask)
     "require_2fa": False,
+    # Who is emailed about groups and about claims (alerts.py).
     "notify": "",
+    "claims_to": "",
     "timezone": "",
     "email_style": "",
 }

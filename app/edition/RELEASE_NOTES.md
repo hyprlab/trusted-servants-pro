@@ -5,6 +5,16 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+New features:
+
+- Email Alerts in Settings: choose who gets each email about new groups, claims, backups and storage
+- groups of people who get the same emails, such as Public information or Technical
+- a switch for each email
+
+Changes:
+
+- "Send notices to", "Email new groups to" and Storage Alert moved to Email Alerts, with the addresses you had
+
 ## 6.9.0-marathon.1 — 2026-12-30 (latest)
 
 New features:

@@ -10,6 +10,7 @@ from .. import backup_overview, website_overview
 from ..marathons import accounts as fellowship_accounts
 from ..marathons import artwork, claims, drafting, overview, queries, search, times, timetable
 from ..marathons import settings as marathon_settings
+from ..marathons.alerts import told
 from ..marathons.context import art_url, base_url, cards, ink_on, join_url
 from ..models import db
 from ..models.marathons import Marathon, MarathonAccount, MarathonProgram
@@ -29,6 +30,7 @@ def render(name, folder="marathon_admin", **more):
         mx_max_mb=artwork.MAX_MB,
         zone=marathon_settings.default_zone(s),
         pick_group=fellowship_accounts.pick_list,
+        told=lambda key: told(s, key),
         **more,
     )
 

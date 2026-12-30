@@ -1,14 +1,14 @@
 {#- Which groups may sign up: where it stands, and the side pane
     that changes it (marathon_settings.marathon_signup_save). -#}
 {% set keys = site.turnstile_site_key and site.turnstile_secret_key_enc %}
-{% set told = mx.notify or site.access_request_to %}
+{% from "marathon_admin/_parts.html" import told_item with context %}
 {% macro item(ico, label, value) %}<a class="fe-ss-item" href="#" data-open-modal="signup-modal"><span class="fe-ss-icon">{{ icon(ico) }}</span><div><div class="fe-ss-label">{{ label }}</div><div class="fe-ss-value">{{ value }}</div></div></a>{% endmacro %}
 {% macro settings_link(tab, text) %}<a href="#" data-open-modal="settings-modal" data-settings-tab="{{ tab }}" data-close-modal="signup-modal">{{ text }}</a>{% endmacro %}
 {% macro toggle(name, label) %}<label class="mode-toggle user-edit-toggle"><input type="checkbox" name="{{ name }}" value="1"{% if mx[name] %} checked{% endif %}><span class="mode-track"><span class="mode-thumb"></span></span><span class="user-edit-toggle-label"><b>{{ label }}</b></span></label>{% endmacro %}
 <section class="card fe-status-card" data-no-collapse aria-label="Sign-up"><div class="fe-status-strip">
   {{ item('user-plus', 'Sign-up', {'open': 'Open to everyone', 'approval': 'With your approval', 'closed': 'Off until email is set up' if mx.signup_no_mail else 'Off'}[mx.signup_mode]) }}
   {{ item('shield', 'Security check', 'Turnstile' if mx.check_key else 'Off' if keys else 'No Turnstile keys yet') }}
-  {{ item('mail', 'New groups are emailed to', told or 'Nobody') }}
+  {{ told_item('New groups are emailed to', told('groups' if mx.signup_mode == 'approval' else 'joined')) }}
   <div class="fe-ss-item"><button type="button" class="btn" data-open-modal="signup-modal">{{ icon('settings') }} Sign-up settings</button></div></div></section>
 
 <div class="modal modal--drawer" id="signup-modal" aria-hidden="true"><div class="modal-backdrop" data-close></div><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="signup-title">
@@ -25,6 +25,5 @@
         <div class="dlg-section-fields user-edit-toggles">{{ toggle('require_2fa', 'Require two-factor (2FA) for every group') }}</div></section>
       <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('mail') }}<span>Text and email</span></div></div>
         <div class="dlg-section-fields"><label>Text over the form<textarea name="signup_intro" rows="3" maxlength="600" placeholder="{{ signup_texts[mx.signup] }}">{{ mx.signup_intro }}</textarea></label>
-          <label>Email new groups to<input type="email" name="notify" value="{{ mx.notify }}" maxlength="254" placeholder="{{ site.access_request_to or 'Nobody' }}"></label>
-          <div class="user-edit-toggles">{{ toggle('signup_tell', 'An email each time a group opens its own account') }}</div></div></section></div>
+          <p class="muted small">Who is emailed about new groups is under {{ settings_link('email-alerts', 'Settings, Email Alerts') }}.</p></div></section></div>
     <div class="modal-foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Save changes</button></div></form></div></div>

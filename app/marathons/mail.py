@@ -2,6 +2,7 @@
 """The emails of the Marathon website. Each returns whether it was sent; a
 site with no mail set up sends none, and the admin passes the news on."""
 
+from .. import alerts
 from ..frontend.branded_email import _render_branded_email
 from ..mail import send_mail
 from ..routes.site_settings import _public_url_for
@@ -28,8 +29,8 @@ def _send(site, to, subject, intro, *, link="", label="", note="", rows=None):
     return bool(ok)
 
 
-def _tell_admin(site, account, subject, intro, label, *, link="", message=None):
-    to = settings.get(site)["notify"] or site.access_request_to or ""
+def _tell_admin(site, alert, account, subject, intro, label, *, link="", message=None):
+    """Email whoever gets this ``alert`` (alerts.py) about a group."""
     rows = [
         {"label": "Fellowship", "value": account.group_name},
         {"label": "Type", "value": account.program.name if account.program else ""},
@@ -41,7 +42,7 @@ def _tell_admin(site, account, subject, intro, label, *, link="", message=None):
     ]
     return _send(
         site,
-        to,
+        alerts.recipients(site, alert),
         subject,
         intro,
         link=link or _public_url_for("main.marathon_group", slug=account.slug),
@@ -53,7 +54,9 @@ def _tell_admin(site, account, subject, intro, label, *, link="", message=None):
 def new_account(site, account):
     """Tells the admin there is an account to approve."""
     said = f"{account.group_name} asked for an account to post marathons."
-    return _tell_admin(site, account, "New fellowship account to approve", said, "Review the account")
+    return _tell_admin(
+        site, "groups", account, "New fellowship account to approve", said, "Review the account"
+    )
 
 
 def joined(site, account):
@@ -62,7 +65,7 @@ def joined(site, account):
         f"{account.group_name} confirmed its email address and can post marathons. There is nothing to approve. "
         "If it doesn't belong here, put the account on hold: that hides its marathons too."
     )
-    return _tell_admin(site, account, "New fellowship account", said, "See the account")
+    return _tell_admin(site, "joined", account, "New fellowship account", said, "See the account")
 
 
 def claimed(site, claim):
@@ -78,6 +81,7 @@ def claimed(site, claim):
         label, link = "See the claim", _public_url_for("main.marathon_claims", show="approved")
     return _tell_admin(
         site,
+        "claims",
         claim.account,
         "A marathon was claimed",
         said,

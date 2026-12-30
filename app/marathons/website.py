@@ -109,6 +109,13 @@ class MarathonWebsite(Website):
 
         put_back(stored, places)
 
+    # ———— Email alerts ————
+
+    def alerts(self):
+        from .alerts import ALERTS
+
+        return ALERTS
+
     # ———— Settings ————
 
     def face(self, site):

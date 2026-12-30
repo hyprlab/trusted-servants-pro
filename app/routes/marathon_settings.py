@@ -19,7 +19,7 @@ STORES = {
     "home_icon": icons.store_home,
     "share_image": lambda upload: artwork.store(upload, max_side=1600),
 }
-SIGNUP_TEXT = {"notify": 254, "signup_intro": 600}
+SIGNUP_TEXT = {"signup_intro": 600}
 
 
 @bp.route("/marathons/design")
@@ -132,7 +132,7 @@ def marathon_signup_save():
     values = {k: form.get(k, "").replace("\r\n", "\n").strip()[:size] for k, size in SIGNUP_TEXT.items()}
     if form.get("signup") in marathon_settings.SIGNUPS:
         values["signup"] = form["signup"]
-    values.update({k: form.get(k) == "1" for k in ("signup_check", "signup_tell", "require_2fa")})
+    values.update({k: form.get(k) == "1" for k in ("signup_check", "require_2fa")})
     marathon_settings.save(s, values)
     db.session.commit()
     flash("Sign-up settings saved", "success")

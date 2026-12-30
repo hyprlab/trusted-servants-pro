@@ -30,6 +30,7 @@ It is what the [marathon edition](RELEASING.md#editions) of TS Pro is for. That 
   posts and updates its own marathons on simple pages that have nothing to do
   with TS Pro admin. An admin can ask to approve new accounts first, or turn
   sign-up off. Cloudflare Turnstile keeps bots out.
+- Emails about new groups and claims go to the people you choose for each.
 - An admin can post marathons for groups that have no account. Such a group
   signs up from its marathon's page to claim it, and an admin hands it over, or
   the claim is accepted automatically.
@@ -76,7 +77,8 @@ It is what the [marathon edition](RELEASING.md#editions) of TS Pro is for. That 
   - **With approval**: after the code the account waits for you. It shows as a badge in the sidebar, in notifications and by email. Approve or decline them under **Groups**. Approving one emails a link to choose a password, which works once, for seven days. If the message can't be sent, the link shows on the group's page for you to pass on.
   - **Nobody**: the website has no sign-up form. You can still add groups yourself.
 - **Turnstile on the sign-up form** in the same place adds Cloudflare Turnstile, which keeps bots out. It uses the keys under **Settings → Security**, whether or not the TS Pro admin sign-in does. Add the website's hostname to the widget in Cloudflare, or nobody can sign up.
-- The same panel has the text over the form, and the address that hears about new groups.
+- The same panel has the text over the form.
+- Who is emailed about new groups and about claims is under **Settings → Email Alerts**, with a switch for each email. Choose groups of recipients, such as Public information and Technical, or type addresses ([Email alerts](DOCUMENTATION.md#email-alerts)). With nobody chosen, claims go to the people who get groups to approve.
 - On the form a fellowship checks how it meets: online, in person or both. In person asks for a country, a city and, where the country uses them, a postal code, which goes by its local name and format (ZIP code, Postcode, Eircode, PIN code). A fellowship that is online only may say where it's based, so people nearby find it: its page then says "Based in", and its marathons still say online. It can change these on its **Group profile**, and a new marathon starts with them.
 - A fellowship signs in at `/account/sign-in` and posts without further review. An admin can still hide or delete any marathon, put an account on hold, or work in an account on the fellowship's behalf.
 - On a group's page, **Edit sign-in** changes its email address and has the settings for its password. An admin can also reset the password there, email a one-use link to choose one, unlock the account after too many wrong passwords, and turn off **Self-reset password** so that only an admin can reset it. **Add a group** can set the password too, and needs no email address when only admins post for the group. A password set by an admin follows the same rules as a TS Pro user's, and is emailed unless you choose **Save without emailing**.

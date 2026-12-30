@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_row_menu.html" import row_menu %}
-{% from "marathon_admin/_parts.html" import type_chip, tabs, move_data, marathon_table with context %}
+{% from "marathon_admin/_parts.html" import type_chip, tabs, move_data, marathon_table, told_item with context %}
 {% from "_list_page.html" import search_form with context %}
 {% from "marathon_admin/_claims.html" import claims_table, claim_drawers with context %}
 {% block heading %}Claims{% endblock %}
 {% block heading_help %}When you post a marathon for a group that has no account, its page has a Claim it link. The people of that group use it to take the marathon over. A claim that is wrong can be put right with Change group.{% endblock %}
 {% block content %}
-{% set auto, told = mx.claim_auto, mx.notify or site.access_request_to %}
+{% set auto = mx.claim_auto %}
 <div class="fe-admin-layout">
   {% include "_frontend_subnav.html" %}
   <div class="fe-admin-main">
@@ -15,8 +15,8 @@
       <div class="fe-ss-item fe-ss-public"><form method="post" action="{{ url_for('main.marathon_claims_approval') }}" data-fe-auto-submit><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <label class="mode-toggle" title="Approve claims yourself"><input type="checkbox" name="approval" value="1" onchange="this.form.submit()"{% if not auto %} checked{% endif %}><span class="mode-track"><span class="mode-thumb"></span></span></label><noscript><button class="btn btn-sm btn-primary">Save</button></noscript></form>
         <div><div class="fe-ss-label">Approval {% call chip('Approval') %}On: a claim waits until you hand the marathon over. Off: whoever claims a marathon has it right after confirming their email address, and nobody checks that it is theirs. You still get the email about it, and can move it back.{% endcall %}</div><div class="fe-ss-value">{% if auto %}<span class="fe-status-pill warn">● Off, claims are automatic</span>{% else %}<span class="fe-status-pill on">● You answer each claim</span>{% endif %}</div></div></div>
-      {% for ico, label, value in [('user-plus', 'Sign-up', {'open': 'Open to everyone', 'approval': 'With your approval', 'closed': 'Off until email is set up' if mx.signup_no_mail else 'Off'}[mx.signup_mode]), ('mail', 'Claims are emailed to', told or 'Nobody')] %}
-      <a class="fe-ss-item" href="{{ url_for('main.marathon_groups') }}"><span class="fe-ss-icon">{{ icon(ico) }}</span><div><div class="fe-ss-label">{{ label }}</div><div class="fe-ss-value">{{ value }}</div></div></a>{% endfor %}</div></section>
+      <a class="fe-ss-item" href="{{ url_for('main.marathon_groups') }}"><span class="fe-ss-icon">{{ icon('user-plus') }}</span><div><div class="fe-ss-label">Sign-up</div><div class="fe-ss-value">{{ {'open': 'Open to everyone', 'approval': 'With your approval', 'closed': 'Off until email is set up' if mx.signup_no_mail else 'Off'}[mx.signup_mode] }}</div></div></a>
+      {{ told_item('Claims are emailed to', told('claims')) }}</div></section>
     {% if auto and mx.signup_mode == 'approval' %}<p class="muted small">Sign-up is with your approval, so a claim from a new group still waits for you here.</p>{% elif auto and mx.signup_mode == 'closed' %}<p class="muted small">Nobody can sign up now, so only groups that have an account can claim a marathon.</p>{% endif %}
     <section class="card" data-no-collapse><div class="card-head">{{ tabs(tab_items, show, 'main.marathon_claims', counts) }}{% if show == 'unclaimed' %}
       {{ search_form(url_for('main.marathon_claims'), {'show': show}, q, 'Name or group', 'Find an unclaimed marathon') }}{% endif %}</div>

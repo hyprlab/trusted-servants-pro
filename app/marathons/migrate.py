@@ -7,6 +7,7 @@ import json
 from sqlalchemy import text
 
 from ..migrate_sqlite import rename_column
+from ..models.marathons import load_settings
 
 
 def _add_every_day(tree_json):
@@ -54,6 +55,36 @@ def _homepage(conn):
         conn.execute(text("UPDATE page SET draft_json = :c WHERE id = :i"), {"c": draft, "i": page_id})
 
 
+def _notices(conn):
+    """New groups and claims were emailed to the address for access requests
+    when they had none of their own. That address had a field in Settings."""
+    found = conn.execute(text("SELECT id, access_request_to, marathon_settings_json FROM site_setting")).all()
+    for site_id, address, stored in found:
+        values = load_settings(stored)
+        if address and not values.get("notify"):
+            stored = json.dumps({**values, "notify": address})
+            conn.execute(
+                text("UPDATE site_setting SET marathon_settings_json = :s WHERE id = :i"),
+                {"s": stored, "i": site_id},
+            )
+
+
+def _groups(add):
+    # Where groups and marathons are, and how groups meet (models Placed).
+    for table in ("marathon_account", "marathon"):
+        add(table, "country", "VARCHAR(2)")
+        add(table, "city", "VARCHAR(120)")
+        add(table, "postal_code", "VARCHAR(20)")
+        add(table, "place_terms", "TEXT")
+    add("marathon_account", "meets_online", "BOOLEAN NOT NULL DEFAULT 1")
+    add("marathon_account", "meets_in_person", "BOOLEAN NOT NULL DEFAULT 0")
+    add("marathon_account", "password_reset_allowed", "BOOLEAN NOT NULL DEFAULT 1")
+    add("marathon_account", "mfa_required", "BOOLEAN NOT NULL DEFAULT 0")
+    add("marathon_account", "mfa_enabled", "BOOLEAN NOT NULL DEFAULT 0")
+    add("marathon_account", "mfa_secret_enc", "BLOB")
+    add("marathon_account", "mfa_recovery_codes_json", "TEXT")
+
+
 def columns(conn, add, newly_added):
     # Zoom was the only platform before Marathon.platform.
     for table, names in (
@@ -70,19 +101,7 @@ def columns(conn, add, newly_added):
                 "WHERE coalesce(online_url, '') || coalesce(online_id, '') || coalesce(online_phone, '') <> ''"
             )
         )
-    # Where groups and marathons are, and how groups meet (models Placed).
-    for table in ("marathon_account", "marathon"):
-        add(table, "country", "VARCHAR(2)")
-        add(table, "city", "VARCHAR(120)")
-        add(table, "postal_code", "VARCHAR(20)")
-        add(table, "place_terms", "TEXT")
-    add("marathon_account", "meets_online", "BOOLEAN NOT NULL DEFAULT 1")
-    add("marathon_account", "meets_in_person", "BOOLEAN NOT NULL DEFAULT 0")
-    add("marathon_account", "password_reset_allowed", "BOOLEAN NOT NULL DEFAULT 1")
-    add("marathon_account", "mfa_required", "BOOLEAN NOT NULL DEFAULT 0")
-    add("marathon_account", "mfa_enabled", "BOOLEAN NOT NULL DEFAULT 0")
-    add("marathon_account", "mfa_secret_enc", "BLOB")
-    add("marathon_account", "mfa_recovery_codes_json", "TEXT")
+    _groups(add)
     add("marathon", "slot_minutes", "INTEGER NOT NULL DEFAULT 60")
     add("marathon", "slot_every", "INTEGER NOT NULL DEFAULT 0")
     add("marathon", "daily_minutes", "INTEGER NOT NULL DEFAULT 0")
@@ -104,3 +123,5 @@ def columns(conn, add, newly_added):
     )
     if ("marathon", "daily_minutes") in newly_added:
         _homepage(conn)
+    if ("site_setting", "alerts_off") in newly_added:
+        _notices(conn)
