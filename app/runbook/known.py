@@ -83,8 +83,3 @@ def grouped(rows, first=IN_BOOK):
     for row in rows:
         groups[getattr(row, "group", first)].append(row)
     return {title: found for title, found in groups.items() if found}
-
-
-def user_emails():
-    """The addresses that link someone in the run book to a TS Pro user."""
-    return {email.lower() for (email,) in User.query.with_entities(User.email) if email}

@@ -63,7 +63,6 @@ def runbook_account(account_id=None):
         "accounts",
         account=account,
         people=_choices(holders),
-        users=known.user_emails(),
         holders=holders,
         news=handover.waiting(account) if account else [],
         change=change if change and change.changed_on == today and handover.can_undo(change) else None,

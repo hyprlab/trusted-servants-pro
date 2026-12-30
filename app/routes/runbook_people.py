@@ -24,7 +24,7 @@ def runbook_people():
     q = request.args.get("q", "").strip()
     rows = matching(by_name(RunbookPerson), q, "name", "role", "phone", "email", "notes")
     rows, sort = in_order(rows, COLUMNS, "name")
-    return render("people", "people", rows=rows, q=q, sort=sort, users=known.user_emails())
+    return render("people", "people", rows=rows, q=q, sort=sort)
 
 
 # ———— One person ————
@@ -52,7 +52,6 @@ def runbook_person(person_id=None):
         items=[(a, c, c is not None and handover.can_undo(c)) for a, c in rows],
         news=[a for a in person.accounts if person in handover.waiting(a)] if person else [],
         user=_user_of(person) if person else None,
-        users=known.user_emails(),
         people={} if person else known.grouped(known.others()),
     )
 

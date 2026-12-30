@@ -14,7 +14,7 @@
   <section class="card st-studio post-studio" data-no-collapse><div class="st-body st-body--split">
     <div class="post-studio-main">
       <label class="post-title-field">Name<input name="name" required maxlength="160" class="post-title-input" value="{{ person.name if person }}"{% if not person %} autofocus{% endif %}></label>
-      {% if people %}<div class="rb-add">{{ choose(people, users) }}
+      {% if people %}<div class="rb-add">{{ choose(people) }}
         <div class="rb-linked" hidden><span class="badge badge-success" id="rb-linked">{{ icon('link') }} Linked to TS Pro user <span data-linked></span></span><button type="button" class="btn btn-sm" data-unfill aria-describedby="rb-linked">Remove</button></div></div>{% endif %}
       <h2 class="rb-title">Can sign in to</h2>
       {# Every account has all of its parts; which of them show follows its box (34-run-book.css). #}

@@ -10,7 +10,6 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 - Run Book: "Choose someone" on the Add a person page fills in the name, position, email address and phone number of someone who isn't in the run book yet (`data-fill` in `runbook.js`), then shows "Linked to TS Pro user" with a Remove button. The link is the email address, so typing a user's address shows it too, and changing it takes it away.
 - Run Book: both "Choose someone" menus list the Intergroup officers and the Public Information Chair besides the TS Pro users, each group in a column of its own (`runbook/known.py`). The menu has an arrow that points to its button (`row_menu(cls="row-menu--arrow")`). Whoever is both is listed once, with the officer's name. Positions without a name, or marked vacant, are left out.
-- Run Book: "TS Pro user" beside the names of those who are, in the list of people, on an account's page and in the menu.
 
 ## [6.11.1] — 2026-12-30
 

@@ -65,7 +65,6 @@
 .rb-group > .ds-group-title { grid-column: 1 / -1; margin: 0; padding: 4px 10px; }
 .rb-pick .row-menu-item { align-items: flex-start; white-space: normal; overflow-wrap: anywhere; }
 .rb-pick .row-menu-item small { display: block; font-size: var(--fs-xs); }
-.rb-user { margin-left: 4px; vertical-align: 2px; white-space: nowrap; font-weight: 500; }
 .rb-undo { padding: 0; border: 0; background: none; color: var(--access); font: inherit; font-weight: 500; cursor: pointer; }
 .rb-undo:hover { text-decoration: underline; }
 .rb-side-actions > .rb-changed { margin-left: 0; }
