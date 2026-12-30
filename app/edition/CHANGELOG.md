@@ -6,6 +6,14 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+### Changed
+
+- Merge TS Pro 6.12.1.
+
+### Fixed
+
+- Saving a side pane that posts its form asked "Leave without saving?" since 6.11.0-marathon.1, and Cancel there saved nothing (`admin/unsaved.js`, from TS Pro).
+
 ## [6.12.0-marathon.1] — 2026-12-30
 
 ### Changed
