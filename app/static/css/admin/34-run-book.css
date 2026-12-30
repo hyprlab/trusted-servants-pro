@@ -45,6 +45,13 @@
 .rb-changes > li:not(.is-changed, :has(.check input:checked)) { padding: var(--gap-lg) 0; }
 .form .is-changed:not(:has(.check input:checked)) :is(.check, dd, a) { color: var(--muted); font-weight: 400; }
 .is-changed:not(:has(.check input:checked)) :is(.check, dl, .rb-change-head > a) { opacity: .65; }
+/* Chosen from the menu, someone joins the list; until then they are only there. */
+.rb-changes > .rb-other:not(:has(.check input:checked)), .rb-pick [data-pick][hidden] { display: none; }
+.rb-changes:not(:has(> li:not(.rb-other), .check input:checked)) { display: none; }
+.rb-add { display: flex; flex-wrap: wrap; gap: var(--gap-sm); }
+.rb-pick .row-menu-panel { max-height: min(360px, 60vh); overflow-y: auto; }
+.rb-pick .row-menu-item { flex: 0 0 auto; }
+.rb-pick .row-menu-item span span { display: block; }
 .rb-undo { padding: 0; border: 0; background: none; color: var(--access); font: inherit; font-weight: 500; cursor: pointer; }
 .rb-undo:hover { text-decoration: underline; }
 .rb-side-actions > .rb-changed { margin-left: 0; }

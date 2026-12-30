@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The run book's people: the list, and a page for each to edit them and to
-hand over what they can sign in to when they leave."""
+hand over what they can sign in to when they leave. They are added on the
+page of an account (runbook_accounts.py)."""
 
 from flask import abort, flash, redirect, request, url_for
 
@@ -9,7 +10,7 @@ from ..models import RunbookAccount, RunbookPasswordChange, RunbookPerson, User,
 from ..runbook import forms, handover
 from .core import bp
 from .runbook import in_order, matching, render, runbook_required
-from .runbook_records import add_page, by_name, mark_changed, mark_given, mark_undone, read_form, save_page
+from .runbook_records import by_name, mark_changed, mark_given, mark_undone, read_form, save_page
 
 COLUMNS = {
     "name": lambda p: p.name.lower(),
@@ -37,12 +38,11 @@ def _user_of(person):
     return User.query.filter(db.func.lower(User.email) == person.email.lower()).first()
 
 
-@bp.route("/runbook/people/new")
 @bp.route("/runbook/people/<int:person_id>")
 @runbook_required
-def runbook_person(person_id=None):
-    person = db.session.get(RunbookPerson, person_id) or abort(404) if person_id else None
-    rows = handover.items(person) if person else []
+def runbook_person(person_id):
+    person = db.session.get(RunbookPerson, person_id) or abort(404)
+    rows = handover.items(person)
     listed = {account for account, _change in rows}
     rows += [(account, None) for account in by_name(RunbookAccount) if account not in listed]
     return render(
@@ -50,8 +50,8 @@ def runbook_person(person_id=None):
         "people",
         person=person,
         items=[(a, c, c is not None and handover.can_undo(c)) for a, c in rows],
-        news=[a for a in person.accounts if person in handover.waiting(a)] if person else [],
-        user=_user_of(person) if person else None,
+        news=[a for a in person.accounts if person in handover.waiting(a)],
+        user=_user_of(person),
     )
 
 
@@ -63,13 +63,6 @@ def _read(person):
     """Keep what is on the page. Every button on it sends all of it, so
     nothing typed is lost."""
     return read_form(person, forms.person)
-
-
-@bp.route("/runbook/people/new", methods=["POST"])
-@runbook_required
-def runbook_person_add():
-    back = url_for("main.runbook_person")
-    return add_page(RunbookPerson(), "people", back, forms.person)
 
 
 @bp.route("/runbook/people/<int:person_id>", methods=["POST"])

@@ -9,6 +9,14 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- pick who can sign in to a Run Book account from a list of TS Pro users
+
+Changes:
+
+- people and renewals in the Run Book are added on an account's page only
+
 ## 6.10.0 — 2026-12-30 (latest)
 
 New features:

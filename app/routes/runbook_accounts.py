@@ -41,14 +41,22 @@ def runbook_accounts():
 # ———— One account ————
 
 
+def _others(holders):
+    """Whom to choose from besides ``holders``: the people in the run book who
+    haven't left, and the TS Pro users who aren't in it. Each with the name of
+    their box in the form, by name."""
+    people = [p for p in RunbookPerson.query if p not in holders and not p.has_left]
+    rows = [*(("person", p) for p in people), *(("user", u) for u in forms.other_users())]
+    return sorted(rows, key=lambda row: row[1].name.lower())
+
+
 @bp.route("/runbook/accounts/new")
 @bp.route("/runbook/accounts/<int:account_id>")
 @runbook_required
 def runbook_account(account_id=None):
     account = db.session.get(RunbookAccount, account_id) or abort(404) if account_id else None
     holders = account.people if account else []
-    # Who left can only be taken off, not added.
-    more = [p for p in by_name(RunbookPerson) if p not in holders and not p.has_left]
+    others = _others(holders)
     renewals = sorted(account.renewals, key=lambda r: (r.is_done, r.due_on)) if account else []
     change = handover.latest(account) if account else None
     today = due.today(_get_site_setting())
@@ -56,8 +64,9 @@ def runbook_account(account_id=None):
         "account",
         "accounts",
         account=account,
-        people=[*holders, *more],
+        people=[*(("person", p) for p in holders), *others],
         holders=holders,
+        others=others,
         news=handover.waiting(account) if account else [],
         change=change if change and change.changed_on == today and handover.can_undo(change) else None,
         renewals=renewals,

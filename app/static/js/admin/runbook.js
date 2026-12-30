@@ -1,15 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// The run book (templates/runbook/): the side pane that adds a renewal, the
-// rows of an account's page, and a question before anything that looks like
-// a password is saved. The server asks too (routes/runbook.py).
-
-document.addEventListener("click", e => {
-  const button = e.target.closest("[data-pane-open]");
-  if (!button) return;
-  const pane = document.getElementById(button.dataset.paneOpen);
-  pane.querySelector("form").reset();
-  window.tspAdmin.openModal(pane.id);
-});
+// The run book (templates/runbook/): the rows of an account's page, and a
+// question before anything that looks like a password is saved. The server
+// asks too (routes/runbook.py).
 
 // ———— Rows of fields: someone new who can sign in, a renewal ————
 
@@ -32,6 +24,19 @@ document.addEventListener("click", e => {
   const add = e.target.closest("[data-row-add]"), remove = e.target.closest("[data-row-remove]");
   if (add) addRow(add);
   if (remove) removeRow(remove);
+});
+
+// ———— Choosing who can sign in from those who are known ————
+
+document.addEventListener("click", e => {
+  const pick = e.target.closest("[data-pick]");
+  if (pick) {
+    const box = document.getElementById(pick.dataset.pick);
+    box.click(); // the box says who can sign in; its row shows while it is ticked
+    box.focus();
+  } else if (e.target.closest(".rb-pick [data-row-menu-btn]")) {
+    for (const item of document.querySelectorAll("[data-pick]")) item.hidden = document.getElementById(item.dataset.pick).checked;
+  }
 });
 
 // ———— Passwords ————

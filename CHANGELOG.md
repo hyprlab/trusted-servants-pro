@@ -6,6 +6,15 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- Run Book: "Choose someone" on an account's page, a menu of the TS Pro users and of the people in the run book who aren't on the account. A user who is chosen becomes a `RunbookPerson` with the same name, email address and phone number when the account is saved (`forms.other_users`, `forms._new_people`).
+- `row_menu(cls=...)`; `row-menu--start` opens the menu from the left edge of its button.
+
+### Changed
+
+- Run Book: people and renewals are added on an account's page only. `/runbook/people/new` and `/runbook/renewals/add` are gone, with their buttons on the lists.
+
 ## [6.10.0] — 2026-12-30
 
 ### Added

@@ -1,6 +1,7 @@
 {#- An account in the run book: who can sign in, where its password is kept
     and how to reach whoever runs it. Laid out like a person (person.html). -#}
 {% extends "base.html" %}
+{% from "_row_menu.html" import row_menu %}
 {% from "runbook/_parts.html" import hidden, when, renewal_fields %}
 {% block heading %}{{ 'Edit ' ~ account.name if account else 'Add an account' }}{% endblock %}
 {% block top_actions %}<a class="btn" href="{{ url_for('main.runbook_accounts') }}">← Accounts</a>
@@ -14,14 +15,16 @@
     <div class="post-studio-main">
       <label class="post-title-field">Name<input name="name" required maxlength="160" class="post-title-input" value="{{ account.name if account }}" placeholder="Domain registrar"{% if not account %} autofocus{% endif %}></label>
       <h2 class="rb-title">Who can sign in</h2>
-      {% if people %}<ul class="rb-changes">{% for p in people %}<li>
-        <div class="rb-change-head"><label class="check"><input type="checkbox" name="person" value="{{ p.id }}"{% if p in holders %} checked{% endif %}><span>{{ p.name }}</span></label>{% if p.has_left %}<span class="badge badge-warning">Has left</span>{% endif %}<a href="{{ url_for('main.runbook_person', person_id=p.id) }}">Edit</a>
+      {# Who isn't on the account is in the list too, out of sight until chosen from the menu below. #}
+      {% if people %}<ul class="rb-changes">{% for field, p in people %}{% set on = p in holders %}<li{% if not on %} class="rb-other"{% endif %}>
+        <div class="rb-change-head"><label class="check"><input type="checkbox" name="{{ field }}" value="{{ p.id }}"{% if not on %} id="rb-{{ field }}-{{ p.id }}"{% else %} checked{% endif %}><span>{{ p.name }}</span></label>{% if p.has_left %}<span class="badge badge-warning">Has left</span>{% endif %}{% if field == 'person' %}<a href="{{ url_for('main.runbook_person', person_id=p.id) }}">Edit</a>{% endif %}
           {% if p in news %}<div class="rb-mark"><span class="badge badge-warning">Needs the new password</span><button class="rb-undo" formaction="{{ url_for('main.runbook_account_given', account_id=account.id, person_id=p.id) }}" aria-label="{{ p.name }} has the new password">Mark as given</button></div>{% endif %}</div>
         {% if p.role or p.phone or p.email %}<dl class="pe-facts">{% if p.role %}<dt>What they do</dt><dd>{{ p.role }}</dd>{% endif %}
           {% if p.phone %}<dt>Phone</dt><dd><a href="tel:{{ p.phone|replace(' ', '') }}">{{ p.phone }}</a></dd>{% endif %}
           {% if p.email %}<dt>Email</dt><dd><a href="mailto:{{ p.email }}">{{ p.email }}</a></dd>{% endif %}</dl>{% endif %}</li>{% endfor %}</ul>{% endif %}
       <div class="rb-people" data-rows="rb-person"></div>
-      <div><button type="button" class="btn btn-sm" data-row-add="rb-person">{{ icon('user-plus') }} Someone new</button></div>
+      <div class="rb-add">{% if others %}{% call row_menu('Choose someone', cls='row-menu--start rb-pick') %}{% for field, p in others %}<button type="button" class="row-menu-item" role="menuitem" data-pick="rb-{{ field }}-{{ p.id }}"><span>{{ p.name }}{% if p.email and p.email != p.name %}<span class="muted small">{{ p.email }}</span>{% endif %}</span></button>{% endfor %}{% endcall %}{% endif %}
+        <button type="button" class="btn btn-sm" data-row-add="rb-person">{{ icon('user-plus') }} Someone new</button></div>
       <template id="rb-person"><div class="rb-person" role="group" aria-label="Someone new">
         <label>Name<input name="new_name" maxlength="160" autocomplete="off"></label>
         <button type="button" class="icon-btn" data-row-remove aria-label="Remove this person" title="Remove">{{ icon('x') }}</button>
