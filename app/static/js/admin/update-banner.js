@@ -11,9 +11,9 @@
   const served = { version: meta?.content.trim(), build: meta?.dataset.buildId?.trim() };
   let shown = false;
 
-  /** A save bar on the page or in a dialog, or the page builder, says there
-      are unsaved edits. */
-  const unsaved = () => Boolean(window.tspBuilderHost?.unsaved) ||
+  /** A save bar on the page or in a dialog, the page builder, or an open side
+      pane says there are unsaved edits. */
+  const unsaved = () => Boolean(window.tspBuilderHost?.unsaved) || window.tspAdmin.dialogEdited() ||
     [...document.querySelectorAll(".fe-save-bar")].some(bar =>
       !bar.classList.contains("is-leaving") && bar.checkVisibility({ visibilityProperty: true }));
 
