@@ -48,8 +48,9 @@ the phone line, the bank. For each one, note:
 
 ### Who can sign in
 
-- **Choose someone** lists your TS Pro users and the people already in the run
-  book.
+- **Link existing user** lists the people already in the run book, your
+  Intergroup members and your TS Pro users. Search by name, position or email
+  address.
 - **Someone new** is for anyone else: type their name, email address and phone
   number.
 - **Remove** takes someone off the account. They stay in the run book.
@@ -76,7 +77,8 @@ People are the ones who can sign in to those accounts, and anyone else worth
 calling, such as the landlord. They don't need a TS Pro account.
 
 Add them from an account's page, or choose **Add a person** under **People** to
-list someone before they go with an account.
+list someone before they go with an account. **Link existing user**
+there fills in what TS Pro knows about an Intergroup member or a TS Pro user.
 
 ### When someone leaves
 
