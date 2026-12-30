@@ -39,6 +39,92 @@ document.addEventListener("click", e => {
   document.querySelector(pick ? `[data-unpick="${id}"]` : ".rb-pick [data-row-menu-btn]").focus();
 });
 
+/** Leave in the menu whoever has every word that was typed. */
+function findPerson(field) {
+  const words = field.value.toLowerCase().split(/\s+/), menu = field.closest(".rb-pick");
+  const items = [...menu.querySelectorAll(".row-menu-item:not([hidden])")];
+  for (const item of items) {
+    item.classList.toggle("is-out", !words.every(word => item.dataset.find.includes(word)));
+  }
+  const found = items.filter(item => !item.classList.contains("is-out"));
+  menu.querySelector(".rb-nobody").textContent = found.length ? "" : "Nobody matches.";
+  return found;
+}
+document.addEventListener("row-menu:open", e => {
+  const field = e.target.querySelector("[data-find-person]");
+  if (!field) return;
+  field.value = "";
+  findPerson(field);
+  // Not on a touch screen, where the keyboard would cover the list.
+  if (matchMedia("(hover: hover)").matches) field.focus({ preventScroll: true });
+});
+document.addEventListener("input", e => {
+  if (e.target.matches("[data-find-person]")) findPerson(e.target);
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || !e.target.matches("[data-find-person]")) return;
+  e.preventDefault(); // it would send the form
+  if (e.target.value.trim()) findPerson(e.target)[0]?.click();
+});
+
+// ———— Adding a person TS Pro knows already ————
+
+/** Fill in what TS Pro knows about whoever was chosen. A field they have
+    nothing for keeps what was typed there. */
+function fillIn({ form }, known) {
+  for (const [name, value] of Object.entries(known)) {
+    const field = form.elements[name];
+    if (!value && field.value !== field.dataset.filled) continue;
+    field.value = field.dataset.filled = value;
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+}
+let member = ""; // the Intergroup member who was chosen and is no TS Pro user
+
+/** Someone is linked to the user with their email address, chosen or typed.
+    Say so where the menu was, or else which Intergroup member was chosen. */
+function showLinked(form) {
+  const linked = form.querySelector(".rb-linked");
+  if (!linked) return;
+  const email = form.elements.email.value.trim().toLowerCase();
+  const user = email && [...form.querySelectorAll("[data-user]")].find(item => JSON.parse(item.dataset.fill).email.toLowerCase() === email);
+  const names = { user: user ? user.dataset.user : "", member: user ? "" : member };
+  linked.hidden = !(names.user || names.member);
+  form.querySelector(".rb-pick").hidden = !linked.hidden;
+  for (const label of linked.querySelectorAll("[data-linked]")) {
+    label.hidden = !names[label.dataset.linked];
+    label.querySelector("span").textContent = names[label.dataset.linked];
+  }
+}
+function link(item) {
+  const known = JSON.parse(item.dataset.fill);
+  member = item.dataset.user ? "" : known.name;
+  fillIn(item, known);
+  showLinked(item.form);
+  item.form.querySelector("[data-unfill]").focus();
+}
+function unlink(button) {
+  const { email } = button.form.elements;
+  // The address of a user is the link, even when it was typed.
+  if (!button.form.querySelector("[data-linked=user]").hidden) email.dataset.filled = email.value;
+  member = "";
+  fillIn(button, { name: "", role: "", email: "", phone: "" });
+  showLinked(button.form);
+  button.form.querySelector(".rb-pick [data-row-menu-btn]").focus();
+}
+document.addEventListener("click", e => {
+  const item = e.target.closest("[data-fill]"), remove = e.target.closest("[data-unfill]");
+  if (item) link(item);
+  if (remove) unlink(remove);
+});
+document.addEventListener("input", e => {
+  if (e.target.name === "email" && e.target.form) showLinked(e.target.form);
+});
+window.tspOnEachPage(() => {
+  member = "";
+  document.querySelectorAll("#rb-person-form").forEach(showLinked);
+});
+
 // ———— Passwords ————
 
 async function looksSecret(form) {

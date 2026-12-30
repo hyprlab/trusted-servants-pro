@@ -49,12 +49,22 @@
 .rb-holder .btn + .btn { margin-left: calc(var(--gap-sm) - var(--gap-lg)); }
 .rb-holder strong { font-size: var(--fs-md); font-weight: 600; }
 /* The people of an account: who isn't on it is in the menu instead. */
-.rb-changes > .rb-holder:not(:has(input:checked)), .rb-pick [data-pick][hidden], .rb-pick:not(:has([data-pick]:not([hidden]))),
+.rb-changes > .rb-holder:not(:has(input:checked)), .rb-pick [data-pick][hidden], .rb-pick:not(:has(.row-menu-item:not([hidden]))),
 .rb-changes:has(> .rb-holder):not(:has(input:checked)) { display: none; }
 .rb-add { display: flex; flex-wrap: wrap; gap: var(--gap-sm); }
-.rb-pick .row-menu-panel { max-height: min(360px, 60vh); overflow-y: auto; }
-.rb-pick .row-menu-item { flex: 0 0 auto; }
-.rb-pick .row-menu-item span span { display: block; }
+.rb-pick[hidden], .rb-linked [data-linked][hidden] { display: none; }
+.rb-linked:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm); min-width: 0; }
+/* Everyone TS Pro knows. The list scrolls, not the panel, and is in
+   front of the arrow the panel has. */
+.rb-pick .row-menu-panel { width: min(440px, 100vw - 16px); max-height: min(580px, var(--room, 70vh)); padding: 0; }
+.rb-choose { position: relative; display: grid; gap: 1px; min-height: 0; overflow-y: auto; padding: var(--gap-lg); border-radius: inherit; }
+.rb-find { flex: none; padding: var(--gap-lg) var(--gap-lg) 0; }
+.rb-find > .icon { left: calc(var(--gap-lg) + 11px); top: calc(50% + var(--gap-lg) / 2); }
+.rb-pick .row-menu-item.is-out, .rb-nobody:empty { display: none; }
+.rb-nobody { margin: 0; padding: 4px 10px; }
+.rb-pick .row-menu-item { align-items: flex-start; white-space: normal; overflow-wrap: anywhere; }
+.rb-pick .row-menu-item small { display: block; font-size: var(--fs-xs); }
+.rb-user { margin-left: 4px; vertical-align: 2px; white-space: nowrap; font-weight: 500; }
 .rb-undo { padding: 0; border: 0; background: none; color: var(--access); font: inherit; font-weight: 500; cursor: pointer; }
 .rb-undo:hover { text-decoration: underline; }
 .rb-side-actions > .rb-changed { margin-left: 0; }

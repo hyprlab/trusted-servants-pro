@@ -1,39 +1,42 @@
 {#- Someone in the run book: who they are, the accounts they can sign in to,
     and what is left to do with each when they leave. -#}
 {% extends "base.html" %}
-{% from "runbook/_parts.html" import hidden, day, about_deleting %}
-{% block heading %}Edit {{ person.name }}{% endblock %}
+{% from "runbook/_parts.html" import hidden, day, about_deleting, choose %}
+{% block heading %}{{ 'Edit ' ~ person.name if person else 'Add a person' }}{% endblock %}
 {% block top_actions %}<a class="btn" href="{{ url_for('main.runbook_people') }}">← People</a>
-  <form method="post" action="{{ url_for('main.runbook_delete', kind='people', row_id=person.id) }}" style="display:inline" data-confirm-title="Delete {{ person.name }}?" data-confirm="{{ about_deleting(person, user) }}">{{ hidden() }}<button class="btn btn-danger">Delete</button></form>{% endblock %}
+  {% if not person %}<button form="rb-person-form" class="btn btn-primary">{{ icon('plus') }} Add the person</button>
+  {% else %}<form method="post" action="{{ url_for('main.runbook_delete', kind='people', row_id=person.id) }}" style="display:inline" data-confirm-title="Delete {{ person.name }}?" data-confirm="{{ about_deleting(person, user) }}">{{ hidden() }}<button class="btn btn-danger">Delete</button></form>{% endif %}{% endblock %}
 {% block content %}
-<form id="rb-person-form" class="form post-form" method="post" data-content-editor data-secret-check="{{ url_for('main.runbook_check_text') }}" action="{{ url_for('main.runbook_person', person_id=person.id) }}">{{ hidden() }}
-  <input type="hidden" name="row" value="people:{{ person.id }}"><input type="hidden" name="not_secret">
+<form id="rb-person-form" class="form post-form" method="post" data-content-editor data-secret-check="{{ url_for('main.runbook_check_text') }}" action="{{ url_for('main.runbook_person', person_id=person.id if person else none) }}">{{ hidden() }}
+  <input type="hidden" name="row" value="{{ 'people:' ~ person.id if person }}"><input type="hidden" name="not_secret">
   {# Enter presses the first button of a form: this one, which only saves. #}
   <button hidden></button>
   <section class="card st-studio post-studio" data-no-collapse><div class="st-body st-body--split">
     <div class="post-studio-main">
-      <label class="post-title-field">Name<input name="name" required maxlength="160" class="post-title-input" value="{{ person.name }}"></label>
+      <label class="post-title-field">Name<input name="name" required maxlength="160" class="post-title-input" value="{{ person.name if person }}"{% if not person %} autofocus{% endif %}></label>
+      {% if people %}<div class="rb-add">{{ choose(people, marks) }}
+        <div class="rb-linked" hidden><span id="rb-linked"><span class="badge badge-success" data-linked="user">{{ icon('link') }} Linked to TS Pro user <span></span></span><span class="badge" data-linked="member">Intergroup Member: <span></span></span></span><button type="button" class="btn btn-sm" data-unfill aria-describedby="rb-linked">Remove</button></div></div>{% endif %}
       <h2 class="rb-title">Can sign in to</h2>
       {# Every account has all of its parts; which of them show follows its box (34-run-book.css). #}
       {% if items %}<ul class="rb-changes">{% for a, change, can_undo in items %}<li{% if change %} class="is-changed"{% endif %}>
-        <div class="rb-change-head"><label class="check"><input type="checkbox" name="account" value="{{ a.id }}"{% if a in person.accounts %} checked{% endif %}><span>{{ a.name }}</span></label>{% if a.url %}<a href="{{ a.url|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }} Sign-in page</a>{% endif %}
+        <div class="rb-change-head"><label class="check"><input type="checkbox" name="account" value="{{ a.id }}"{% if person and a in person.accounts %} checked{% endif %}><span>{{ a.name }}</span></label>{% if a.url %}<a href="{{ a.url|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }} Sign-in page</a>{% endif %}
           {% if change %}<div class="rb-changed"><span>{{ icon('check') }} Password changed {{ day(change.changed_on) }}</span>{% if can_undo %}<button class="rb-undo" formaction="{{ url_for('main.runbook_handover_undo', person_id=person.id, change_id=change.id) }}" aria-label="Undo: the password of {{ a.name }} wasn't changed">Undo</button>{% endif %}</div>{% endif %}
           {% if a in news %}<div class="rb-mark"><span class="badge badge-warning">Needs the new password</span><button class="rb-undo" formaction="{{ url_for('main.runbook_person_given', person_id=person.id, account_id=a.id) }}" aria-label="{{ person.name }} has the new password of {{ a.name }}">Mark as given</button></div>
-          {% elif person.has_left %}<div class="rb-mark"><button class="btn btn-sm" formaction="{{ url_for('main.runbook_handed_over', person_id=person.id, account_id=a.id) }}">{{ icon('check') }} Mark password changed</button></div>{% endif %}</div>
+          {% elif person and person.has_left %}<div class="rb-mark"><button class="btn btn-sm" formaction="{{ url_for('main.runbook_handed_over', person_id=person.id, account_id=a.id) }}">{{ icon('check') }} Mark password changed</button></div>{% endif %}</div>
         <dl class="pe-facts"><dt>Kept in</dt><dd>{{ a.kept_in or 'Not said' }}</dd>
           {% if a.second_factor %}<dt>Two-factor codes</dt><dd>{{ a.second_factor }}</dd>{% endif %}</dl></li>{% endfor %}</ul>
       {% else %}<p class="muted small">Add an account first, then choose it here.</p>{% endif %}
     </div>
     <div class="st-controls"><div class="st-panel">
       <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('user') }}User</h3>
-        {% if person.has_left %}<p><span class="post-chip post-chip-warning">Has left</span></p>{% endif %}
-        <label>What they do<input name="role" maxlength="200" value="{{ person.role }}" placeholder="Treasurer"></label>
-        <label>Phone<input type="tel" name="phone" maxlength="64" value="{{ person.phone }}"></label>
-        <label>Email<input type="email" name="email" maxlength="255" value="{{ person.email }}"></label>
-        <label>Website<input name="url" maxlength="500" inputmode="url" value="{{ person.url }}" placeholder="https://"></label>
-        <label>Notes<textarea name="notes" rows="3" placeholder="When to call, who to ask for">{{ person.notes }}</textarea></label>
-        <div class="rb-side-actions"><button class="btn btn-sm" formaction="{{ url_for('main.runbook_left', person_id=person.id) }}" name="has_left" value="{{ 0 if person.has_left else 1 }}">{% if person.has_left %}{{ icon('rotate-ccw') }} They haven't left{% else %}{{ icon('log-out') }} Mark as left{% endif %}</button></div></div>
-      {% if user %}<div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('log-in') }}Connected TS Pro account</h3>
+        {% if person and person.has_left %}<p><span class="post-chip post-chip-warning">Has left</span></p>{% endif %}
+        <label>What they do<input name="role" maxlength="200" value="{{ person.role if person }}" placeholder="Treasurer"></label>
+        <label>Phone<input type="tel" name="phone" maxlength="64" value="{{ person.phone if person }}"></label>
+        <label>Email<input type="email" name="email" maxlength="255" value="{{ person.email if person }}"></label>
+        <label>Website<input name="url" maxlength="500" inputmode="url" value="{{ person.url if person }}" placeholder="https://"></label>
+        <label>Notes<textarea name="notes" rows="3" placeholder="When to call, who to ask for">{{ person.notes if person }}</textarea></label>
+        {% if person %}<div class="rb-side-actions"><button class="btn btn-sm" formaction="{{ url_for('main.runbook_left', person_id=person.id) }}" name="has_left" value="{{ 0 if person.has_left else 1 }}">{% if person.has_left %}{{ icon('rotate-ccw') }} They haven't left{% else %}{{ icon('log-out') }} Mark as left{% endif %}</button></div>{% endif %}</div>
+      {% if user %}<div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('log-in') }}Linked TS Pro account</h3>
         <dl class="pe-facts"><dt>Username</dt><dd>{{ user.username }}</dd>
           <dt>Sign-in</dt><dd>{{ 'Disabled' if user.disabled else 'Still works' ~ (', as an admin' if user.is_admin()) }}</dd>
           {% if user.alert_groups %}<dt>Email alerts</dt><dd>{{ user.alert_groups|map(attribute='name')|join(', ') }}</dd>{% endif %}</dl>
@@ -42,7 +45,7 @@
     </div></div>
   </div></section>
 </form>
-<div class="fe-save-bar fe-save-bar-side" hidden data-editor-save-bar><span class="fe-save-bar-msg">Unsaved changes</span><button type="button" class="btn fe-save-bar-btn">Save</button></div>
+{% if person %}<div class="fe-save-bar fe-save-bar-side" hidden data-editor-save-bar><span class="fe-save-bar-msg">Unsaved changes</span><button type="button" class="btn fe-save-bar-btn">Save</button></div>{% endif %}
 <script type="module" src="{{ url_for('static', filename='js/admin/runbook.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/content_editor.js', v=app_build_id) }}"></script>
 {% endblock %}

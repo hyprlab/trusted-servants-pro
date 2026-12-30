@@ -254,13 +254,28 @@
 
 (function initRowMenus() {
   var GAP = 6;          // px between trigger and panel
+  var ARROW_GAP = 12;   // the same, with room for an arrow
   var VIEWPORT_PAD = 8; // keep the panel this far from the viewport edge
   var open = null;      // { menu, btn, panel }
 
-  function place() {
+  // For the arrow of a .row-menu--arrow: which side of the trigger the
+  // panel is on (neither when it had to cover it), and where its middle is.
+  function point(r, left, top) {
+    var p = open.panel;
+    p.dataset.side = top >= r.bottom ? "below" : top + p.offsetHeight <= r.top ? "above" : "";
+    p.style.setProperty("--arrow-at", Math.round(r.left + r.width / 2 - left) + "px");
+  }
+
+  // `stay`: the panel changed its size, so leave it on the side it is on.
+  function place(stay) {
     if (!open) return;
     var r = open.btn.getBoundingClientRect();
     var p = open.panel;
+    var gap = open.menu.classList.contains("row-menu--arrow") ? ARROW_GAP : GAP;
+    // How high a panel that scrolls can be without covering the trigger.
+    var below = window.innerHeight - r.bottom - gap - VIEWPORT_PAD, above = r.top - gap - VIEWPORT_PAD;
+    p.style.setProperty("--room", Math.floor(Math.max(below, above)) + "px");
+    if (!stay) p.style.minHeight = "";
     // Measure with the panel laid out but before committing a position.
     var pw = p.offsetWidth, ph = p.offsetHeight;
     // Right-align to the trigger (actions live at the row's right edge),
@@ -270,19 +285,27 @@
     left = Math.max(VIEWPORT_PAD,
                     Math.min(left, document.documentElement.clientWidth - pw - VIEWPORT_PAD));
     // Below the trigger, flipping above when there isn't room.
-    var top = r.bottom + GAP;
-    if (top + ph > window.innerHeight - VIEWPORT_PAD && r.top - GAP - ph > VIEWPORT_PAD) {
-      top = r.top - GAP - ph;
+    var top = r.bottom + gap;
+    var under = stay && p.dataset.side ? p.dataset.side === "below" : ph <= below;
+    if (!under && ph <= above) {
+      top = Math.floor(r.top - gap - ph);
+      // As high as it is now while its list gets shorter, or what is at its
+      // top, such as a search field, would move while someone types.
+      p.style.minHeight = ph + "px";
     }
     top = Math.max(VIEWPORT_PAD, Math.min(top, window.innerHeight - ph - VIEWPORT_PAD));
     p.style.left = Math.round(left) + "px";
     p.style.top = Math.round(top) + "px";
+    point(r, left, top);
   }
+
+  var resized = new ResizeObserver(function () { place(true); });
 
   function close(restoreFocus) {
     if (!open) return;
     var o = open;
     open = null;
+    resized.disconnect();
     o.panel.hidden = true;
     o.menu.classList.remove("is-open");
     o.btn.setAttribute("aria-expanded", "false");
@@ -299,6 +322,8 @@
     btn.setAttribute("aria-expanded", "true");
     open = { menu: menu, btn: btn, panel: panel };
     place();
+    resized.observe(panel);
+    menu.dispatchEvent(new CustomEvent("row-menu:open", { bubbles: true }));
   }
 
   document.addEventListener("click", function (ev) {
@@ -310,6 +335,7 @@
       else openFor(menu);
       return;
     }
+    if (ev.target.closest && ev.target.closest("[data-row-menu-stay]")) return;
     // A click inside the open panel is an action (a link, a form submit,
     // or the Rename button's `data-open-modal` handler). Never
     // preventDefault it — just dismiss the menu so it isn't left hanging
@@ -326,8 +352,14 @@
   // Any scroll (page or a scrollable ancestor) moves the trigger out
   // from under a fixed panel, so follow it. Capture phase catches
   // scrolls on inner containers, which don't bubble.
-  window.addEventListener("scroll", function () { if (open) place(); }, true);
-  window.addEventListener("resize", function () { if (open) close(false); });
+  window.addEventListener("scroll", function (ev) {
+    if (open && !open.panel.contains(ev.target)) place();
+  }, true);
+  // Typing in the panel brings up the keyboard of a phone, which resizes too.
+  window.addEventListener("resize", function () {
+    if (open && open.panel.contains(document.activeElement)) place();
+    else close(false);
+  });
 })();
 
 /* ── Sidebar scroll memory ──────────────────────────────────────────
