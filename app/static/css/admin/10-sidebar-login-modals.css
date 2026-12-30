@@ -529,7 +529,7 @@ form[data-savebar-row].is-dirty {
   .has-pane .layout { grid-template-columns: 0 1fr; }
   .has-pane .sidebar { transform: translateX(-100%); visibility: hidden;
     transition: transform var(--sub-ms) var(--sub-ease), visibility 0s linear var(--sub-ms); }
-  .has-pane .fe-save-bar { left: var(--content-px); }
+  .has-pane .fe-save-bar { display: none; }
 }
 @media (max-width: 900px) {
   .modal--drawer { width: 100%; }
