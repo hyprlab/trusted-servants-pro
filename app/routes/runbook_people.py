@@ -17,13 +17,14 @@ from .runbook_records import add_page, by_name, read_form, save_page
 def runbook_people():
     q, show = request.args.get("q", "").strip(), request.args.get("show", "")
     tests = {"holders": lambda p: p.accounts, "left": lambda p: p.has_left}
+    names = {"holders": "Can sign in", "left": "Has left"}
     every = by_name(RunbookPerson)
     rows = matching(every, q, "name", "role", "phone", "email", "notes")
     return render(
         "people",
         "people",
         rows=[p for p in rows if show not in tests or tests[show](p)],
-        counts={key: sum(bool(test(p)) for p in every) for key, test in tests.items()},
+        filters=[(key, names[key], sum(bool(test(p)) for p in every)) for key, test in tests.items()],
         show=show if show in tests else "",
         q=q,
     )

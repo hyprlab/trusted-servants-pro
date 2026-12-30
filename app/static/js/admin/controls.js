@@ -209,7 +209,8 @@
 // search, so the list comes first. The button counts the filters in
 // use, and each shows as a chip that clears it. A filter in use is a
 // group whose current link isn't its first (the group's "All" or
-// default). Picking a filter loads the page folded again, showing the
+// default), or any link in a group that names its default elsewhere
+// (data-clear). Picking a filter loads the page folded again, showing the
 // result. Desktop is unchanged: the bar is display: contents there and
 // the button and chips are hidden.
 (function initSideFold() {
@@ -220,12 +221,14 @@
     side.querySelectorAll(".fb-side-group:not(.fb-side-keep)").forEach(function (g) {
       var links = g.querySelectorAll(".fb-side-link");
       var cur = g.querySelector('.fb-side-link[aria-current="true"]');
-      if (links.length < 2 || !cur || cur === links[0]) return;
+      if (!cur) return;
+      var clear = g.dataset.clear || (links[0] !== cur && links[0].getAttribute("href"));
+      if (!clear) return;
       // The link's label: its first span with text (some lead with an
       // empty swatch), not the count.
       var span = Array.prototype.find.call(cur.querySelectorAll("span:not(.fb-side-count)"),
         function (el) { return el.textContent.trim(); });
-      out.push({ label: (span || cur).textContent.trim(), href: links[0].getAttribute("href"),
+      out.push({ label: (span || cur).textContent.trim(), href: clear,
                  group: g.getAttribute("aria-label") || "" });
     });
     return out;

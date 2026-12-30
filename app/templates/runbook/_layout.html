@@ -1,5 +1,6 @@
 {#- The run book's lists: the parts at the left, the list of one beside them
-    (the File Browser layout, _list_page.html). `part` is the one shown. -#}
+    (the File Browser layout, _list_page.html). `part` is the one shown, and
+    `filters` narrow it down from right under it: only one row is lit. -#}
 {% extends "base.html" %}
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_row_menu.html" import row_menu %}
@@ -14,13 +15,15 @@
   <nav class="fb-side-group fb-side-keep rb-parts" aria-label="Parts of the run book">
     <h3 class="fb-side-title">Run book</h3>
     {% if to_do or part == 'attention' %}{{ side_link(url_for('main.runbook_attention'), 'bell', 'Needs attention', to_do|length, part == 'attention') }}{% endif %}
-    {{ side_link(url_for('main.runbook'), 'clipboard', 'Procedures', totals.pages, part == 'pages') }}
-    {{ side_link(url_for('main.runbook_accounts'), 'key', 'Accounts', totals.accounts, part == 'accounts') }}
-    {{ side_link(url_for('main.runbook_renewals'), 'calendar-clock', 'Renewals', totals.renewals, part == 'renewals') }}
-    {{ side_link(url_for('main.runbook_people'), 'users', 'People', totals.people, part == 'people') }}
+    {% for key, endpoint, ico, label, count in [('pages', 'main.runbook', 'clipboard', 'Procedures', totals.pages), ('accounts', 'main.runbook_accounts', 'key', 'Accounts', totals.accounts),
+        ('renewals', 'main.runbook_renewals', 'calendar-clock', 'Renewals', totals.renewals), ('people', 'main.runbook_people', 'users', 'People', totals.people)] %}
+    {% set all = url_for(endpoint, q=(q or none) if part == key else none) %}
+    {{ side_link(all, ico, label, count, part == key and not show, 'is-within' if part == key and show) }}
+    {% if part == key and filters %}<div class="fb-side-group rb-filters" role="group" aria-label="{{ label }}" data-clear="{{ all }}">{% for f, name, n in filters %}
+      <a class="fb-side-link{{ ' is-empty' if not n and show != f }}" href="{{ url_for(endpoint, show=f, q=q or none) }}"{% if show == f %} aria-current="true"{% endif %}><span>{{ name }}</span><span class="fb-side-count">{{ n }}</span></a>{% endfor %}</div>{% endif %}
+    {% endfor %}
     <a class="fb-side-link" href="{{ url_for('main.runbook_offline') }}" target="_blank" title="Opens in a new tab">{{ icon('printer') }}<span>Offline copy</span></a>
   </nav>
-  {% block side %}{% endblock %}
 </aside>
 <div class="fb-pick-main rb-main" data-live="main"><section class="card fb lst">{% block list %}{% endblock %}</section></div>
 </div>

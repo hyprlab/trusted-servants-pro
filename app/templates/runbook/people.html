@@ -4,10 +4,6 @@
 {% macro email(p) %}{% if p.email %}<a class="lst-email" href="mailto:{{ p.email }}">{{ p.email }}</a>{% endif %}{% endmacro %}
 {% block side_top %}{{ search_form(url_for('main.runbook_people'), {'show': show}, q, 'Search people', 'Search people by name, role, email or phone') }}
   <a class="btn btn-primary fb-side-upload" href="{{ url_for('main.runbook_person') }}">{{ icon('plus') }} Add a person</a>{% endblock %}
-{% block side %}<nav class="fb-side-group" aria-label="Show"><h3 class="fb-side-title">Show</h3>
-  {{ side_link(url_for('main.runbook_people', q=q or none), 'users', 'Everyone', totals.people, not show) }}
-  {{ side_link(url_for('main.runbook_people', show='holders', q=q or none), 'key', 'Can sign in', counts.holders, show == 'holders') }}
-  {{ side_link(url_for('main.runbook_people', show='left', q=q or none), 'log-out', 'Has left', counts.left, show == 'left') }}</nav>{% endblock %}
 {% block list %}
 {% if rows %}
 <table class="tbl fb-tbl lst-tbl">

@@ -2,9 +2,6 @@
 {% macro holder(h) %}<a{% if h.has_left %} class="rb-gone" title="Has left, and still knows the password"{% endif %} href="{{ url_for('main.runbook_person', person_id=h.id) }}">{{ h.name }}</a>{% endmacro %}
 {% block side_top %}{{ search_form(url_for('main.runbook_accounts'), {'show': show}, q, 'Search accounts', 'Search accounts by name, use or notes') }}
   <a class="btn btn-primary fb-side-upload" href="{{ url_for('main.runbook_account') }}">{{ icon('plus') }} Add an account</a>{% endblock %}
-{% block side %}<nav class="fb-side-group" aria-label="Show"><h3 class="fb-side-title">Show</h3>
-  {{ side_link(url_for('main.runbook_accounts', q=q or none), 'list', 'All accounts', totals.accounts, not show) }}
-  {% for key, ico, label, count in filters %}{{ side_link(url_for('main.runbook_accounts', show=key, q=q or none), ico, label, count, show == key) }}{% endfor %}</nav>{% endblock %}
 {% block list %}
 {% if rows %}
 <table class="tbl fb-tbl lst-tbl">

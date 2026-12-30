@@ -53,9 +53,16 @@
 .rb-versions li + li { border-top: 1px solid var(--border); }
 .rb-versions a { display: grid; min-width: 0; font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .rb-versions .is-current a { color: var(--text); font-weight: 600; }
+/* The filters of the part shown, under it and in line with its name. The part
+   gives up its highlight to the filter in use. */
+.rb-filters > .fb-side-link { padding: 6px 10px 6px calc(28px + var(--gap-md)); }
+.rb-parts > .is-within, .rb-parts > .is-within > :is(.icon, .fb-side-count) { color: var(--access, var(--brand)); }
+.rb-parts > .is-within { font-weight: 650; }
 @media (max-width: 760px) {
   :is(.rb-changed, .rb-mark) { margin-left: 0; flex: 1 0 100%; }
   .fb-side-group.rb-parts { display: flex; flex-flow: row wrap; gap: 2px; }
   .rb-parts .fb-side-title, .rb-parts .fb-side-link::before { display: none; }
   .rb-parts .fb-side-link { width: auto; padding: 6px 8px; gap: var(--gap-xs); }
+  .rb-filters { order: 1; flex: 1 0 100%; padding-top: var(--gap-xs); border-top: 1px solid var(--border); }
+  .fb-side:not(.is-open) .rb-parts > .is-within { background: var(--brand-soft); }
 }

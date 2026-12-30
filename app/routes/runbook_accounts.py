@@ -10,12 +10,12 @@ from .core import _get_site_setting, bp
 from .runbook import matching, render, runbook_required
 from .runbook_records import add_page, by_name, save_page
 
-# How the Accounts list can be narrowed down: key, icon, label, test.
+# How the Accounts list can be narrowed down: key, label, test.
 FILTERS = (
-    ("nobody", "user", "Nobody can sign in", lambda a, now: not due.reach(a)),
-    ("left", "log-out", "Known to someone who left", lambda a, now: bool(due.left(a))),
-    ("old", "clock", "Password over a year old", due.is_old),
-    ("nowhere", "help-circle", "Password not found", lambda a, now: not a.kept_in and not a.kept_url),
+    ("nobody", "Nobody can sign in", lambda a, now: not due.reach(a)),
+    ("left", "Known to someone who left", lambda a, now: bool(due.left(a))),
+    ("old", "Password over a year old", due.is_old),
+    ("nowhere", "Password not found", lambda a, now: not a.kept_in and not a.kept_url),
 )
 
 
@@ -28,13 +28,13 @@ def runbook_accounts():
         due.today(_get_site_setting()),
     )
     every = by_name(RunbookAccount)
-    tests = {key: test for key, _icon, _label, test in FILTERS}
+    tests = {key: test for key, _label, test in FILTERS}
     rows = matching(every, q, "name", "purpose", "login", "kept_in", "support", "notes", "who")
     return render(
         "accounts",
         "accounts",
         rows=[a for a in rows if show not in tests or tests[show](a, now)],
-        filters=[(key, icon, label, sum(test(a, now) for a in every)) for key, icon, label, test in FILTERS],
+        filters=[(key, label, sum(test(a, now) for a in every)) for key, label, test in FILTERS],
         show=show if show in tests else "",
         q=q,
     )
