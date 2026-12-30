@@ -35,5 +35,5 @@
     <label>Email<input type="email" name="email" maxlength="255"></label>
     <label>Website<input name="url" maxlength="500" inputmode="url" placeholder="https://"></label>
     <label>Notes<textarea name="notes" rows="3" placeholder="When to call, who to ask for"></textarea></label>{% endcall %}
-  {% call box('key', 'Can sign in to', 'When they leave, use Hand over before you take them off an account.') %}{{ choices('account', accounts, 'Add an account first, then choose it here.') }}{% endcall %}
+  {% call box('key', 'Can sign in to') %}{{ choices('account', accounts, 'Add an account first, then choose it here.') }}{% endcall %}
 {% endcall %}{% endblock %}
