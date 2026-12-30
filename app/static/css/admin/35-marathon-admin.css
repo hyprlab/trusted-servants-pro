@@ -39,7 +39,7 @@ html body .mx-account.mxa-editor {
   --mx-surface: var(--panel); --mx-bg: var(--panel); --mx-sunk: var(--bg); --mx-ink: var(--text); --mx-soft: var(--muted); --mx-line: var(--border);
   --mx-brand: var(--access); --mx-on-brand: #fff; --mx-accent: var(--access); --mx-link: var(--access); --mx-live: var(--danger);
   --mx-r: var(--radius); --mx-r-s: var(--r-md); --mx-r-btn: var(--r-btn); --mx-lift: var(--shadow); --mx-body-font: inherit; --mx-ease: ease; --mx-head-min: 0px;
-  --ac-pad: var(--card-pad-x); --ac-field-h: 38px; --ac-fill: var(--panel); --ac-edge: var(--border); --ac-pick: 16%; --ac-sheet: var(--bg);
+  --ac-pad: var(--card-pad-x); --ac-field-h: 38px; --ac-fill: var(--panel); --ac-edge: var(--border); --ac-sheet: var(--bg);
 }
 .mxa-editor [hidden] { display: none !important; }
 .mxa-editor :is(input, select, textarea) { font: inherit; }
@@ -49,6 +49,7 @@ html body .mx-account.mxa-editor {
 .mxa-editor .ac-head { margin: 0; }
 .mxa-editor .ds-seg-btns { align-self: start; width: fit-content; }
 .mxa-editor :is(.ac-tiles span, .ac-drop, .ac-link) { box-shadow: inset 0 0 0 1px var(--border); }
+.mxa-editor .ac-tiles input:checked + span { background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--access); }
 .mxa-editor h2 { margin: 0; font-size: var(--fs-lg); }
 @media (min-width: 1300px) { .mxa-editor .ac-when { grid-template-columns: 1.3fr 1.3fr .6fr 1fr; } }
 .mxa-editor .ac-panel > fieldset:only-child > legend { font-size: var(--fs-lg); letter-spacing: 0; }
@@ -62,22 +63,52 @@ html body .mx-account.mxa-editor {
 body.has-fe-save-bar .mxa-editor .ac-save:has([data-dirty]) { display: none; }
 #fe-save-bar.mxa-bar .fe-save-bar-msg { white-space: normal; }
 #fe-save-bar.mxa-bar .fe-save-bar-btn.btn { flex-basis: auto; }
-/* A group's page (marathon_admin/group.html): its marathons, and the rest in
-   the settings column of a studio. No card head, so the column takes the corner. */
-.mxa-group :is(p, .ds-group-title) { margin: 0; }
-.mxa-group :is(.ac-lead, textarea[name="note"]) { font-size: var(--fs-sm); }
-.mxa-group textarea { font-family: inherit; }
-.mxa-group form.st-group-body { gap: var(--gap-lg); }
-.mxa-group .st-preview { container-type: inline-size; }
-.mxa-group .st-preview .st-na { margin-block: 0 14px; }
-.mxa-group .st-controls { border-top-right-radius: var(--radius); }
-.mxa-group .st-controls .mxa-problem { margin: 12px 18px 0; }
-.mxa-group .st-controls .ac-grid { gap: var(--gap-lg); }
+/* The pages of a group and a marathon (marathon_admin/group.html, marathon.html):
+   its marathons or meetings, and the rest in the settings column of a studio. No
+   card head, so the column takes the corner. */
+.mxa-studio :is(p, .ds-group-title) { margin: 0; }
+.mxa-studio :is(.ac-lead, textarea[name="note"]) { font-size: var(--fs-sm); }
+.mxa-studio textarea { font-family: inherit; }
+.mxa-studio form.st-group-body { gap: var(--gap-lg); }
+.mxa-studio .st-preview { container-type: inline-size; }
+.mxa-studio .st-preview .st-na { margin-block: 0 14px; }
+.mxa-studio .st-controls { border-top-right-radius: var(--radius); }
+.mxa-studio .st-controls .mxa-problem { margin: 12px 18px 0; }
+.mxa-studio .st-controls .ac-grid { gap: var(--gap-lg); }
 /* About as tall as its longest part, so the card keeps its size. */
-@container (min-width: 901px) { .mxa-group > .st-body { min-height: 610px; } }
-@container (min-width: 480px) { .mxa-group .fe-tbl-scroll .tbl { min-width: 0; } }
-@container (max-width: 760px) { .mxa-group .tbl :is(th, td):nth-child(3) { display: none; } }
-@container (max-width: 900px) { .mxa-group .st-controls { border-top-right-radius: 0; } }
+@container (min-width: 901px) { .mxa-studio > .st-body { min-height: 610px; } }
+@container (min-width: 480px) { .mxa-studio .fe-tbl-scroll .tbl { min-width: 0; } }
+@container (max-width: 760px) { .mxa-studio .tbl :is(th, td):nth-child(3) { display: none; } }
+@container (max-width: 900px) {
+  .mxa-studio .st-controls { border-top-right-radius: 0; }
+  /* In one column the settings go before a schedule, which can be very long. */
+  .mxa-studio .st-controls:has(> .mxa-side) { order: -1; border-bottom: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; }
+}
+/* A long schedule scrolls past the settings, which stay where they are. */
+@container (min-width: 901px) { .mxa-side { position: sticky; top: var(--topbar-h, 61px); max-height: calc(100vh - var(--topbar-h, 61px)); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 18px; } }
+.mxa-side .st-seg > button { padding-inline: 5px; }
+.mxa-studio .ac-state { margin-bottom: 14px; font-size: var(--fs-sm); }
+.mxa-studio .st-controls .ac-when { grid-template-columns: minmax(0, 1fr); }
+.mxa-studio .ac-tiles { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: var(--gap-sm); }
+.mxa-studio .ac-tiles span { padding: 10px 12px; font-size: var(--fs-sm); }
+.mxa-studio .ac-tiles .icon { width: 18px; height: 18px; }
+.mxa-studio .ac-drop { grid-template-columns: 116px minmax(0, 1fr); justify-items: start; align-items: center; gap: 4px 16px !important; padding: 14px; text-align: start; }
+.mxa-studio .ac-drop > :first-of-type:is(img, .icon) { grid-row: span 2; justify-self: center; max-height: 116px; }
+.mxa-studio .ac-drop > label { align-self: end; }
+.mxa-studio .ac-drop > p { align-self: start; }
+.mxa-studio .ac-checks li { padding-block: 7px; }
+.mxa-studio .ac-checks .icon { width: 18px; height: 18px; }
+/* A meeting's row in the wide column; its kind is under More. */
+.mxa-studio .ac-row { --cols: 122px 58px minmax(0, 1.25fr) minmax(0, 1fr) 72px; }
+.mxa-studio .ac-row label > span { white-space: nowrap; }
+.mxa-studio .ac-tools { justify-content: flex-end; }
+.mxa-studio .ac-day > h3 { top: var(--topbar-h, 61px); font-size: var(--fs-base); }
+@container (max-width: 480px) {
+  .mxa-studio .ac-row { --cols: 124px 70px minmax(0, 1fr) 72px; padding-block: 10px; }
+  .mxa-studio .ac-row > :is(.ac-c-title, .ac-c-who) { grid-column: 1 / -1; }
+  .mxa-studio .ac-row > .ac-c-end { grid-row: 1; grid-column: 4; }
+  .mxa-studio .ac-row-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .mxa-problem { padding: 10px 14px; border-radius: var(--r-md); background: color-mix(in srgb, var(--danger) 12%, var(--panel)); }
 .mx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 

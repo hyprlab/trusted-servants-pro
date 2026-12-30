@@ -32,6 +32,7 @@ class AdminDesk(Desk):
     layout = "marathon_admin/editor.html"
     look = ADMIN_LOOK
     is_admin = True
+    one_page = True
 
     def home(self):
         return url_for("main.marathon_list")
@@ -40,7 +41,7 @@ class AdminDesk(Desk):
         return db.get_or_404(Marathon, marathon_id)
 
     def render(self, name, **more):
-        return render(name, "marathons/account", **more)
+        return render(name, "marathon_admin" if name == "marathon" else "marathons/account", **more)
 
     def choices(self):
         return {"groups": accounts.pick_list()}

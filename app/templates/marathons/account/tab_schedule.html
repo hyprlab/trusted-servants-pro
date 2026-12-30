@@ -1,31 +1,15 @@
 {% extends "marathons/account/tab.html" %}
-{% from "marathons/account/_fields.html" import text, zone_field, moment, often_field, daily_fields with context %}
+{% from "marathons/account/_editor_fields.html" import span, meeting_row with context %}
 {% block tab %}
 <div class="ac-form ac-sched" data-schedule data-save="{{ desk.url('save_schedule', marathon_id=marathon.id) }}"
      data-csrf="{{ csrf_token() }}"{% if marathon.status == 'draft' %} data-next="{{ desk.url('edit_marathon', marathon_id=marathon.id, tab='artwork') }}"{% endif %}>
   <script type="application/json" data-rows>{{ rows|tojson }}</script>
-  <div class="ac-panel"><h2>When</h2><div class="ac-grid ac-when" data-span>{{ often_field() }}<div data-when="every_day=1">{{ daily_fields() }}</div><div data-when="every_day=">{{ moment('start', 'First meeting starts', 'A new day moves every meeting with it.') }}{{ moment('end', 'Last meeting ends') }}
-    {{ text('slot_minutes', 'Slot length', 'In minutes, for the open slots.', 'number', attrs='min="10" max="1440" step="5" inputmode="numeric"') }}
-    <div class="ac-field mx-select" data-every hidden><label for="f-slot_every">Meetings start</label><select id="f-slot_every" name="slot_every" aria-describedby="h-slot_every"><option value="{{ marathon.slot_every }}"></option></select><p class="ac-help" id="h-slot_every">Counted from the first meeting.</p></div></div>
-    {{ zone_field(help='Visitors see the times in their own.') }}</div>
-    {% if rows %}<div data-when="every_day=1"><p class="ac-help">One held every day has hours and no list of meetings. Saving removes the {{ rows|length }} on this schedule.</p></div>{% endif %}</div>
+  <div class="ac-panel"><h2>When</h2>{{ span() }}</div>
   <div data-when="every_day="><div class="ac-panel"><div class="ac-sched-head"><div><h2 data-count>Schedule</h2><p>Fill in the slots you have a meeting for. Visitors don't see the open ones.</p></div>
     <div class="ac-tools"><button type="button" class="{{ desk.look.quiet }}" data-open="paste">{{ icon('upload') }}Paste or import</button><button type="button" class="{{ desk.look.quiet }}" data-add>{{ icon('plus') }}Add a meeting</button></div></div>
   <div data-days></div></div></div>
   <div class="ac-save"><span class="ac-dirty" data-dirty role="status"></span><button type="button" class="{{ desk.look.quiet }}" data-undo hidden>{{ icon('undo') }}Undo</button>{% if marathon.status == 'draft' %}<button type="button" class="{{ desk.look.quiet }}" data-save-now>Save</button><button type="button" class="{{ desk.look.big }}" data-save-on>Save and continue{{ icon('arrow-right') }}</button>{% else %}<button type="button" class="{{ desk.look.big }}" data-save-now>Save</button>{% endif %}</div>
-  <template data-row><div class="ac-row">
-      <label class="ac-c-time"><span>Starts</span><input type="time" data-k="start" required></label>
-      <label class="ac-c-len"><span>Minutes</span><input type="number" data-k="minutes" min="1" max="1440" inputmode="numeric" required></label>
-      <label class="ac-c-title"><span>Meeting</span><input data-k="title" maxlength="200" placeholder="Name or topic"></label>
-      <label class="ac-c-who"><span>Speaker or chair</span><input data-k="speaker" maxlength="200"></label>
-      <label class="ac-c-kind"><span>Kind</span><input data-k="kind" maxlength="40" list="kinds"></label>
-      <div class="ac-c-end"><button type="button" class="{{ desk.look.icon }}" data-more aria-expanded="false" aria-label="More about this meeting">{{ icon('more-horizontal') }}</button><button type="button" class="{{ desk.look.icon }}" data-remove aria-label="Remove this meeting">{{ icon('x') }}</button></div>
-      <p class="ac-row-sum" hidden></p>
-      <div class="ac-row-more" hidden><label><span>Day</span><input type="date" data-k="date" required></label><label><span>Hosted by</span><input data-k="host" maxlength="200" placeholder="Home group"></label><label><span>Language</span><input data-k="language" maxlength="60"></label><label><span>Room</span><input data-k="room" maxlength="120"></label>
-        <label class="ac-wide"><span>Notes</span><input data-k="notes" maxlength="500"></label><label class="ac-wide"><span>Its own link, if it isn't the marathon's</span><input data-k="online_url" inputmode="url" maxlength="1000"></label><label><span>Its Meeting ID</span><input data-k="online_id" maxlength="60"></label><label><span>Its passcode</span><input data-k="online_passcode" maxlength="120"></label>
-        <div class="ac-wide"><button type="button" class="{{ desk.look.link }}" data-double>Add one like it after this</button></div></div>
-      <p class="ac-problem" hidden></p></div></template>
-  <datalist id="kinds">{% for k in kinds %}<option value="{{ k }}">{% endfor %}</datalist>
+  {{ meeting_row() }}
   {% include "marathons/account/_import.html" %}
 </div>
 {% endblock %}

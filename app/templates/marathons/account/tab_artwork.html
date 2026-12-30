@@ -1,22 +1,15 @@
 {% extends "marathons/account/tab.html" %}
-{% from "marathons/account/_fields.html" import text, area, choose, program_field, zone_field, moment, format_field, token with context %}
+{% from "marathons/account/_fields.html" import token with context %}
+{% from "marathons/account/_editor_fields.html" import picture, look with context %}
 {% from "marathons/_macros.html" import marathon_card with context %}
-{% macro picture(view, stored, name, size) %}
-  <form method="post" enctype="multipart/form-data" action="{{ desk.url(view, marathon_id=marathon.id) }}" class="ac-drop" data-drop>{{ token() }}
-    {% if stored %}<img src="{{ mx_art(stored, size) }}" alt="The {{ name }}">{% else %}{{ icon('image', 'ac-big') }}{% endif %}
-    <label class="{{ desk.look.main }}" for="{{ view }}">{{ icon('upload') }}<span data-says>{{ 'Replace it' if stored else 'Choose a picture' }}</span></label><p class="ac-help">or drop it here</p>
-    <input id="{{ view }}" type="file" name="picture" data-max-mb="{{ mx_max_mb }}" accept="image/jpeg,image/png,image/webp,image/gif"><noscript><button class="{{ desk.look.quiet }}">Upload</button></noscript></form>
-  {% if stored %}<form method="post" action="{{ desk.url(view, marathon_id=marathon.id) }}">{{ token() }}<button class="{{ desk.look.link }}" name="remove" value="1">Remove the {{ name }}</button></form>{% endif %}
-{% endmacro %}
 {% block tab %}
-<div class="{{ 'ac-cols' if not desk.is_admin }}"><div class="ac-stack"><div class="ac-panel">
+<div class="ac-cols"><div class="ac-stack"><div class="ac-panel">
   <h2>Artwork</h2><p class="ac-lead">A flyer or banner. Any shape works; a wide one fills its card best. JPG, PNG, WebP or GIF, up to {{ mx_max_mb }} MB.</p>
   {{ picture('upload_artwork', marathon.artwork_filename, 'artwork', 720) }}
   </div>
   <form class="ac-form" id="look" method="post" data-guard novalidate>{{ token() }}
-    <div class="ac-panel"><h2>{{ 'Its words and color' if marathon.artwork_filename else 'Color' }}</h2><div class="ac-grid">{% if marathon.artwork_filename %}{{ text('artwork_alt', 'Describe the artwork', 'For people who can\'t see it: what it shows and says.', cls='ac-wide') }}{% endif %}
-      <div class="ac-field ac-wide"><div class="ac-color"><label class="ac-check"><input type="checkbox" name="own_color" value="1"{% if values.own_color %} checked{% endif %} data-own-color> Use its own color</label><input type="color" name="accent_color" value="{{ values.accent_color or c.color }}" aria-label="Color" data-color></div><p class="ac-help">Otherwise it takes the fellowship's color.</p></div></div></div></form></div>
-  <div class="ac-stack">{% if not desk.is_admin %}<div class="ac-panel ac-panel--card"><h2>How it looks in the list</h2><div inert data-card>{{ marathon_card(c) }}</div></div>{% endif %}
+    <div class="ac-panel"><h2>{{ 'Its words and color' if marathon.artwork_filename else 'Color' }}</h2><div class="ac-grid">{{ look() }}</div></div></form></div>
+  <div class="ac-stack"><div class="ac-panel ac-panel--card"><h2>How it looks in the list</h2><div inert data-card>{{ marathon_card(c) }}</div></div>
   <div class="ac-panel ac-panel--logo"><h2>Group logo</h2>
     <p class="ac-lead">Shown on {{ marathon.account.group_name }}'s page and on every marathon it hosts. A marathon without artwork has it at the top. A square one fits best, and a PNG keeps its transparent background.</p>
     {{ picture('upload_logo', marathon.account.logo_filename, 'logo', 400) }}</div></div>

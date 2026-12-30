@@ -13,6 +13,7 @@ New features:
 Changes:
 
 - Accounts is now part of Groups: each group has one page, with its marathons at the left and its details, sign-in and status in tabs at the right
+- a marathon is edited on one page, with its meetings at the left and the rest in tabs at the right, saved all at once
 - a group can be added without an email address
 - the yellow save bar above your account card saves groups and marathons, in place of the floating Save button
 - edit windows open as a side pane that moves the page over instead of covering it, on the admin's screens and in Import a schedule and Copy to new dates

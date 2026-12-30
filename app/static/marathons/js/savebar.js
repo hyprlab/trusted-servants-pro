@@ -9,13 +9,12 @@ const says = bar && $(".fe-save-bar-msg", bar);
 const FADE_MS = 280; // as long as fe-save-leave
 let sending = false, fading;
 
-const rowOf = box => $(".ac-save", box) ?? $(`[data-dirty="${box.id}"]`)?.closest(".ac-save");
+/** The buttons that save `box`: its own, or the ones of the whole page. */
+const rowOf = box => $(".ac-save", box) ?? $("[data-save-all]")?.closest(".ac-save");
 const twins = () => all("button", bar);
 
 function twin(button, i, list) {
-  const label = button.textContent.trim(), on = label === "Save and continue";
-  const made = Object.assign(document.createElement("button"), { type: "button", className: "btn fe-save-bar-btn", textContent: on ? "Continue" : label });
-  if (on) made.title = label;
+  const made = Object.assign(document.createElement("button"), { type: "button", className: "btn fe-save-bar-btn", textContent: button.textContent.trim() });
   if (i < list.length - 1) made.classList.add("fe-save-bar-btn-draft");
   made.addEventListener("click", () => button.click());
   return made;

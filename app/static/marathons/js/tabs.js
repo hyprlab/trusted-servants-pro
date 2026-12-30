@@ -1,11 +1,9 @@
-/* The parts of the marathon editor, without loading the page again: following
+/* The parts of the marathon editor in a group's account, without loading the page again: following
    a tab, and saving. The server sends its whole page, as it does without this;
    what is marked data-part is taken from it (templates/marathons/account/tab.html). */
-import { $, all, say } from "./dom.js";
-import { offer, saving } from "./savebar.js";
+import { $, all, LOST, say } from "./dom.js";
 import { mayLeave, unsaved } from "./unsaved.js";
 
-const LOST = "That didn't reach the site. Check your connection and try again. Your changes are still here.";
 const part = (name, page = document) => $(`[data-part="${name}"]`, page);
 const current = () => $("[aria-current]", part("tabs"));
 
@@ -42,8 +40,8 @@ function mark(link, how) {
 }
 const sameAs = (a, b) => (a.dataset.same ? a.dataset.same === b.dataset.same : a.outerHTML === b.outerHTML);
 function renew(page) {
-  for (const find of [...["top", "head", "state", "body"].map(name => root => part(name, root)), root => $(".topbar > h1", root)]) {
-    const [now, next] = [find(document), find(page)];
+  for (const name of ["top", "state", "body"]) {
+    const [now, next] = [part(name), part(name, page)];
     if (now && next && (now === part("body") || !sameAs(now, next))) now.replaceWith(document.importNode(next, true));
   }
   renewTabs(page);
@@ -51,23 +49,20 @@ function renew(page) {
   document.title = page.title;
 }
 
-/** What the site has to say: in TS Pro admin and after a save, for a moment. */
+/** What the site has to say: after a save, for a moment. */
 function tell(page, stay) {
   const notes = all("[data-part=said] > *", page), bad = notes.some(note => note.matches(".ac-bad"));
-  all(".flashes .flash:not([role])", page).forEach(note => say(note.textContent, note.matches(".flash-danger")));
-  if (!part("said")) return;
   if (stay && !bad) { part("said").replaceChildren(); notes.forEach(note => say(note.textContent)); } else part("said").replaceChildren(...notes);
   if (bad) toTop();
 }
 function toTop() {
-  const first = part("head") ?? $("[data-editor]");
-  if (first.getBoundingClientRect().top < 0 || part("said")?.childElementCount) (part("said")?.firstElementChild ?? first).scrollIntoView({ block: "start", behavior: "instant" });
+  const first = $("[data-editor]");
+  if (first.getBoundingClientRect().top < 0 || part("said").childElementCount) (part("said").firstElementChild ?? first).scrollIntoView({ block: "start", behavior: "instant" });
 }
 /** Where the keyboard was is gone with the old part. */
 function refocus(stay) {
   if (document.activeElement !== document.body) return;
-  const save = stay && $(".ac-save button:last-child");
-  (save?.offsetParent ? save : current()).focus({ preventScroll: true });
+  ((stay && $(".ac-save button:last-child")) || current()).focus({ preventScroll: true });
 }
 function show({ page, url, ok }, how) {
   const stay = ok && new URL(url).pathname === new URL(shown).pathname;
@@ -76,7 +71,6 @@ function show({ page, url, ok }, how) {
   if (how && url !== location.href) history.pushState(null, "", url);
   shown = location.href;
   started(part("body"));
-  window.tspRunPageSetups?.();
   dispatchEvent(new Event("mx:swap"));
   if (!stay) toTop();
   tell(page, stay);
@@ -102,15 +96,15 @@ export async function visit(url, how = "push") {
   }
 }
 const opensHere = e => !(e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
-document.addEventListener("click", async e => {
+document.addEventListener("click", e => {
   const link = e.target.closest("[data-part=tabs] a, [data-part=body] a[data-tab]");
   if (!link || !opensHere(e)) return;
   e.preventDefault();
-  if (!sending && link.href !== current().href && await mayLeave()) visit(link.href);
+  if (!sending && link.href !== current().href && mayLeave()) visit(link.href);
 });
-addEventListener("popstate", async () => {
+addEventListener("popstate", () => {
   if (!part("body") || location.pathname === new URL(shown).pathname) return;
-  if (await mayLeave()) visit(location.href, ""); else history.pushState(null, "", shown);
+  if (mayLeave()) visit(location.href, ""); else history.pushState(null, "", shown);
 });
 
 // ———— Saving ————
@@ -121,7 +115,6 @@ function sent(form, button) {
 /** Nothing was stored, and the page is as it was. */
 function lost(form, problem) {
   busy(false);
-  if (unsaved.in) offer(unsaved.in);
   if ($("[data-says]", form)) form.reset();
   say(problem, true);
 }
@@ -130,7 +123,6 @@ async function send(form, button) {
   sending = true;
   asked += 1;
   busy(true);
-  if (unsaved.in === form) saving();
   if (says && !button) says.textContent = "Uploading";
   let problem = LOST;
   try {
@@ -144,11 +136,11 @@ async function send(form, button) {
   if (says) says.textContent = said;
   lost(form, problem);
 }
-document.addEventListener("submit", async e => {
+document.addEventListener("submit", e => {
   const form = e.target;
   if (e.defaultPrevented || !form.closest("[data-part=body]") || form.method !== "post" || "leaves" in form.dataset) return;
   e.preventDefault();
   const button = e.submitter;
   if (sending) return;
-  if (await mayLeave(form)) send(form, button); else if ("drop" in form.dataset) form.reset();
+  if (mayLeave(form)) send(form, button); else if ("drop" in form.dataset) form.reset();
 });

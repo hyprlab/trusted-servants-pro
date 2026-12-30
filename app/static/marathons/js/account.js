@@ -77,3 +77,4 @@ startPart(document);
 // Sent back with a note on what to change: it still isn't saved.
 unsaved.in = $("form[data-guard]:has(> .ac-bad)");
 onPart(root => { startSegments(root); startPart(root); });
+if ($("[data-save-all]")) import("./studio.js").then(studio => studio.startStudio(startPart));

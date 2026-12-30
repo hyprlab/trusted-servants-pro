@@ -25,7 +25,7 @@
   <div class="fe-admin-main" data-fe-skip-save-bar>
     {% if password_link %}{% set _link = url_for('marathons.reset_password', token=password_link, _external=True) %}
     <section class="card" data-no-collapse><div class="card-head"><h2>Link to choose a password</h2></div><p>Send this to {{ account.contact_name or 'the group' }}. It works once, for seven days, and isn't shown again.</p><div class="mxa-link"><code>{{ _link }}</code><button type="button" class="btn btn-sm" data-copy-text="{{ _link }}">{{ icon('copy') }} Copy</button></div></section>{% endif %}
-<section class="card st-studio mxa-group" data-studio="{{ 'group' if approved else 'group-' ~ account.id }}" data-no-collapse><div class="st-body st-body--split">
+<section class="card st-studio mxa-studio" data-studio="{{ 'group' if approved else 'group-' ~ account.id }}" data-no-collapse><div class="st-body st-body--split">
     <div class="st-preview"><div class="card-head"><h2>Marathons{% if cards %} <span class="muted">{{ cards|length }}</span>{% endif %}</h2>{% if approved %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.marathon_desk_new_marathon', group=account.id) }}">{{ icon('plus') }} New marathon</a>{% endif %}</div>
       {% if not approved %}<p class="st-na">{{ icon('alert-triangle') }}<span>{{ {'pending': 'This group is waiting for your answer.', 'suspended': 'This group is on hold, so visitors don\'t see its marathons.', 'declined': 'This group was declined.'}[account.status] }} <a href="#status">Open Status</a></span></p>{% endif %}
       {% if cards %}{{ marathon_table(cards, group=false, within=('group', account.slug)) }}{% else %}<p class="muted">None yet.</p>{% endif %}</div>
@@ -68,7 +68,7 @@
 {% if problems %}<script>
 // Open the part with the first note on what to change.
 document.addEventListener('DOMContentLoaded', () => {
-  const part = document.querySelector('.mxa-group .has-problem')?.closest('[data-studio-panel]');
+  const part = document.querySelector('.mxa-studio .has-problem')?.closest('[data-studio-panel]');
   if (part) part.closest('[data-studio]')._studioShow(part.dataset.studioPanel);
 });
 </script>{% endif %}

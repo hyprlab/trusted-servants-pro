@@ -1,27 +1,24 @@
 {% extends "marathons/account/tab.html" %}
-{% from "marathons/account/_fields.html" import text, area, choose, program_field, zone_field, moment, format_field, token with context %}
+{% from "marathons/account/_fields.html" import token with context %}
+{% from "marathons/account/_editor_fields.html" import checklist, status, note with context %}
 {% block tab %}
-{% macro status(value, label, cls) %}<form method="post" action="{{ desk.url('marathon_status', marathon_id=marathon.id) }}">{{ token() }}<button class="{{ cls }}" name="status" value="{{ value }}"{% if value == 'published' and not can_publish %} disabled{% endif %}>{{ label }}</button></form>{% endmacro %}
 <div class="ac-parts">
 <div class="ac-panel">
   {% if marathon.status == 'draft' %}
   <h2>{{ 'Ready to publish' if can_publish else 'Almost there' }}</h2>
-  <ul class="ac-checks">{% for i in checks %}<li class="{{ 'is-done' if i.done else 'is-needed' if i.needed }}">{{ icon('check-circle' if i.done else 'circle') }}<a href="{{ desk.url('edit_marathon', marathon_id=marathon.id, tab=i.tab) }}" data-tab>{{ i.label }}</a>{% if not i.done %}<small>{{ 'Needed' if i.needed else 'You can add it later' }}</small>{% endif %}</li>{% endfor %}</ul>
+  {{ checklist() }}
   {{ status('published', 'Publish', desk.look.publish) }}
   {% else %}
   <h2>{{ 'This marathon is canceled' if marathon.status == 'canceled' else 'This marathon is published' }}</h2>
   <p class="ac-lead">{% if marathon.status == 'canceled' %}Its page stays up and says so.{% else %}What you save on the other tabs shows right away.{% endif %}</p>
   {% endif %}
   <h3>Its link</h3>
-  <div class="ac-link"><code>{{ link }}</code>{% if desk.is_admin %}<button type="button" class="btn btn-primary" data-copy-text="{{ link }}">{{ icon('copy') }} Copy link</button>{% else %}{{ copy(link, 'Copy link', desk.look.main) }}{% endif %}</div>
+  <div class="ac-link"><code>{{ link }}</code>{{ copy(link, 'Copy link', desk.look.main) }}</div>
   <details class="ac-more"><summary>Change the link</summary><form method="post">{{ token() }}<div class="ac-field"><label for="slug">The last part of the address</label><input id="slug" name="slug" value="{{ marathon.slug }}" maxlength="100"><p class="ac-help">Letters, numbers and dashes. The old link keeps working.</p></div><button class="{{ desk.look.quiet }}">Change it</button></form></details>
 </div>
 {% if marathon.status != 'draft' %}
-<form class="ac-panel" method="post" data-guard>{{ token() }}<h2>A note at the top of the page</h2>{{ text('status_note', 'Tell visitors about a change', 'For example: the passcode changed at noon. Empty it to take the note down.', attrs='maxlength="300"') }}<button class="{{ desk.look.quiet }}">Save the note</button></form>
+<form class="ac-panel" method="post" data-guard>{{ token() }}<h2>A note at the top of the page</h2>{{ note() }}<button class="{{ desk.look.quiet }}">Save the note</button></form>
 <div class="ac-panel"><h2>{{ 'Bring it back' if marathon.status == 'canceled' else 'Take it down' }}</h2><p class="ac-lead">{% if marathon.status == 'canceled' %}Or make it a draft, so only you see it.{% else %}If it isn't happening, mark it as canceled so people who have the link find out.{% endif %}</p><div class="ac-actions ac-left">{% if marathon.status == 'canceled' %}{{ status('published', 'It is on again', desk.look.main) }}{% else %}{{ status('canceled', 'Mark as canceled', desk.look.quiet) }}{% endif %}{{ status('draft', 'Make it a draft', desk.look.quiet) }}</div></div>
-{% endif %}
-{% if desk.is_admin and not marathon.is_daily %}
-<form class="ac-panel" method="post" data-leaves action="{{ desk.url('copy_marathon', marathon_id=marathon.id) }}">{{ token() }}<h2>Copy to new dates</h2><p class="ac-lead">Makes a draft with the same schedule, details and artwork.</p><div class="ac-actions ac-left"><div class="ac-field"><input type="date" name="first_day" aria-label="First day" required></div><button class="{{ desk.look.quiet }}">Make a copy</button></div></form>
 {% endif %}
 </div>
 {% endblock %}

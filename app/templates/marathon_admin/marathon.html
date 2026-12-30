@@ -1,0 +1,63 @@
+{#- A marathon in TS Pro admin, as a studio like a group's page: its meetings at
+    the left, and the rest at the right in the parts of a segmented control. One
+    Save stores it all. What the site may answer differently is marked data-piece,
+    and studio.js puts the new ones in the place of these after each change. -#}
+{% extends "base.html" %}
+{% from "_help_chip.html" import chip, hrow %}
+{% from "marathons/account/_fields.html" import text, area, choose, program_field, format_field, online_fields, place_fields, token with context %}
+{% from "marathons/account/_editor_fields.html" import about, contact, venue, span, meeting_row, picture, look, checklist, status, note with context %}
+{% set draft, canceled = marathon.status == 'draft', marathon.status == 'canceled' %}
+{% block heading %}{{ marathon.title }}{% endblock %}
+{% block top_actions %}<a class="btn" data-piece="see" href="{{ c.url }}" target="_blank" rel="noopener">{{ icon('external-link') }} {{ 'Preview' if draft else 'See its page' }}</a><a class="btn" href="{{ desk.home() }}">All marathons</a>{% endblock %}
+{% macro title(sign, label) %}<h3 class="ds-group-title">{{ icon(sign) }}{{ label }}</h3>{% endmacro %}
+{% macro form(name) %}<form method="post" action="{{ desk.url('edit_marathon', marathon_id=marathon.id) }}" data-piece="{{ name }}" data-guard novalidate>{{ token() }}{{ caller() }}<button hidden>Save</button></form>{% endmacro %}
+{% block content %}
+{% include "marathon_admin/_form_head.html" %}
+<div class="fe-admin-layout">
+  {% include "_frontend_subnav.html" %}
+  <div class="fe-admin-main mx-account mxa-editor" data-fe-skip-save-bar>
+  <section class="card st-studio mxa-studio" data-studio="marathon" data-no-collapse><div class="st-body st-body--split">
+    <div class="st-preview" data-schedule data-save="{{ desk.url('save_schedule', marathon_id=marathon.id) }}" data-csrf="{{ csrf_token() }}">
+      <script type="application/json" data-rows>{{ rows|tojson }}</script>
+      <div class="card-head"><h2 data-count>Schedule</h2><div data-when="every_day="><div class="ac-tools"><button type="button" class="btn btn-sm" data-open="paste">{{ icon('upload') }} Paste or import</button><button type="button" class="btn btn-sm btn-primary" data-add>{{ icon('plus') }} Add a meeting</button></div></div></div>
+      <p class="ac-state" data-piece="state"><span class="chip{{ ' ac-on' if not draft and not canceled and not marathon.is_hidden }}">{{ 'Draft' if draft else 'Hidden from visitors' if marathon.is_hidden else 'Canceled' if canceled else 'Published' }}</span><span>{{ c.dates }}, {{ c.hours }}</span></p>
+      <div data-when="every_day="><div data-days></div></div>
+      <p class="muted" data-when="every_day=1">It is held every day, so there is no list of meetings. Its hours are under When.</p>
+      <div class="ac-save"><span data-dirty></span><button type="button" data-undo hidden>Undo</button><button type="button" data-save-all>Save</button></div>
+      {{ meeting_row(slim=true) }}</div>
+    <div class="st-controls"><div class="mxa-side" data-side>
+      <div class="st-seg-scroll" data-seg-scroll><nav class="st-seg" role="tablist" aria-label="Parts of the marathon">{% for key, label in [('details', 'Details'), ('about', 'About'), ('where', 'Where'), ('schedule', 'When'), ('artwork', 'Artwork'), ('publish', 'Publish')] %}
+        <button type="button" role="tab" data-studio-tab="{{ key }}">{{ label }}</button>{% endfor %}</nav></div>
+
+      <div class="st-panel" data-studio-panel="details">{% call form('details') %}<div class="ds-group st-group-body">
+        {{ choose('account_id', 'Posted by', groups if marathon.account_id in groups|map('first')|list else [(marathon.account_id, marathon.account.group_name)] + groups, help='The group shown on its page. It can edit the marathon from its account.') }}
+        {{ text('title', 'Name of the marathon', attrs='maxlength="200"') }}{{ program_field() }}{{ choose('occasion', 'Occasion', occasions, 'None') }}{{ text('language', 'Language', 'Leave empty for English.') }}</div>{% endcall %}</div>
+
+      <div class="st-panel" data-studio-panel="about" hidden>{% call form('about') %}<div class="ds-group st-group-body">{{ about() }}</div>
+        <div class="ds-group st-group-body">{{ title('mail', 'Contact for visitors') }}<p class="ac-lead">Shown on the marathon's page. Leave out what you don't want public.</p><div class="ac-grid">{{ contact() }}</div></div>{% endcall %}</div>
+
+      <div class="st-panel" data-studio-panel="where" hidden>{% call form('where') %}<div class="ds-group st-group-body">{{ format_field() }}</div>
+        <div class="ds-group st-group-body" data-for="online hybrid">{{ title('video', 'Online') }}<div class="ac-grid">{{ online_fields() }}{{ area('online_notes', 'Notes for people joining online', rows=2) }}</div><p class="ac-help">A meeting with a link of its own gets it in the schedule, under its ⋯ button.</p></div>
+        <div class="ds-group st-group-body" data-for="in_person hybrid">{{ title('map-pin', 'In person') }}{{ place_fields() }}<div class="ac-grid">{{ venue() }}</div></div>{% endcall %}</div>
+
+      <div class="st-panel" data-studio-panel="schedule" hidden><div class="ds-group st-group-body">{{ span() }}</div></div>
+
+      <div class="st-panel" data-studio-panel="artwork" hidden>
+        <div class="ds-group st-group-body" data-piece="artwork">{{ title('image', 'Artwork') }}<p class="ac-lead">A flyer or banner. Any shape works; a wide one fills its card best. JPG, PNG, WebP or GIF, up to {{ mx_max_mb }} MB.</p>{{ picture('upload_artwork', marathon.artwork_filename, 'artwork', 400) }}</div>
+        {% call form('look') %}<div class="ds-group st-group-body">{{ look() }}</div>{% endcall %}
+        <div class="ds-group st-group-body" data-piece="logo">{{ title('users', 'Group logo') }}<p class="ac-lead">Shown on {{ marathon.account.group_name }}'s page and on every marathon it hosts. A marathon without artwork has it at the top.</p>{{ picture('upload_logo', marathon.account.logo_filename, 'logo', 400) }}</div></div>
+
+      <div class="st-panel" data-studio-panel="publish" hidden>
+        <div class="ds-group st-group-body" data-piece="ready">{% if draft %}{{ title('check-circle', 'Ready to publish' if can_publish else 'Almost there') }}{{ checklist() }}{{ status('published', 'Publish', desk.look.publish) }}
+          {% else %}{{ title('check-circle', 'Canceled' if canceled else 'Published') }}<p class="ac-lead">{{ 'Its page stays up and says so.' if canceled else "What you save shows right away. If it isn't happening, mark it as canceled so people who have the link find out." }}</p>
+          <div class="mxa-actions">{% if canceled %}{{ status('published', 'It is on again', desk.look.main) }}{% else %}{{ status('canceled', 'Mark as canceled', desk.look.quiet) }}{% endif %}{{ status('draft', 'Make it a draft', desk.look.quiet) }}</div>{% endif %}</div>
+        {% call form('note') %}<div class="ds-group st-group-body"{% if draft %} hidden{% endif %}>{{ title('message-square', 'A note at the top of its page') }}{{ note() }}</div>{% endcall %}
+        {% call form('link') %}<div class="ds-group st-group-body">{{ title('link', 'Its link') }}<div class="mxa-link"><code>{{ link }}</code><button type="button" class="btn btn-sm" data-copy-text="{{ link }}">{{ icon('copy') }} Copy</button></div>
+          {{ text('slug', 'The last part of the address', 'Letters, numbers and dashes. The old link keeps working.', attrs='maxlength="100" autocapitalize="none" spellcheck="false"') }}</div>{% endcall %}
+        <div data-piece="copy">{% if not marathon.is_daily %}<form class="ds-group st-group-body" method="post" data-leaves action="{{ desk.url('copy_marathon', marathon_id=marathon.id) }}">{{ token() }}{{ title('copy', 'Copy to new dates') }}<p class="ac-lead">Makes a draft with the same schedule, details and artwork.</p><div class="ac-field"><label for="f-first_day">First day</label><input id="f-first_day" type="date" name="first_day" required></div><div class="mxa-actions"><button class="btn">Make a copy</button></div></form>{% endif %}</div></div>
+    </div></div></div></section>
+  {% include "marathons/account/_import.html" %}
+  </div></div>
+<script src="{{ url_for('static', filename='js/fe_studio.js', v=app_build_id) }}"></script>
+{% block scripts %}<script src="{{ url_for('static', filename='marathons/js/account.js', v=app_build_id) }}" type="module"></script>{% endblock %}
+{% endblock %}

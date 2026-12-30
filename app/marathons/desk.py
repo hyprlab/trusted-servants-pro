@@ -38,9 +38,16 @@ class Desk:
     layout = ""
     look = SITE_LOOK
     is_admin = False
+    one_page = False  # whether the editor has all its parts on one page, not in tabs
 
     def url(self, view, **values):
         return url_for(f"{self.blueprint}.{self.names}{view}", **values)
+
+    def tab_url(self, marathon, tab):
+        """Where a part of the editor is: a page of its own, or the place on
+        the one page that opens it."""
+        place = {"_anchor": tab} if self.one_page else {"tab": tab}
+        return self.url("edit_marathon", marathon_id=marathon.id, **place)
 
     def home(self):
         """The address of the list this desk came from."""

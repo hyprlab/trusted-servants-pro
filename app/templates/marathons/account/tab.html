@@ -1,7 +1,7 @@
 {#- The editor's frame: the marathon's name and state, its tabs, and one tab's
-    page. A tab saves on its own; a draft moves on to the next one. The admin's
-    frame has the name already, so there it starts with the state. tabs.js puts
-    another tab's data-part elements in the place of these. -#}
+    page. A tab saves on its own; a draft moves on to the next one. tabs.js puts
+    another tab's data-part elements in the place of these. TS Pro admin has the
+    same parts on one page (marathon_admin/marathon.html). -#}
 {% extends desk.layout %}
 {% from "marathons/_macros.html" import copy with context %}
 {% block page_title %}{{ marathon.title }}{% endblock %}
@@ -11,12 +11,7 @@
   <div class="ac-tools"><a class="mx-btn mx-btn--glass" href="{{ c.url }}" target="_blank">{{ icon('external-link') }}{{ 'Preview' if marathon.status == 'draft' else 'See the page' }}</a>
     {% if marathon.status != 'draft' %}{{ copy(link, 'Copy link', 'mx-btn mx-btn--glass') }}{% endif %}</div></div></section>{% endblock %}
 {% block page %}
-{% if desk.is_admin %}
-<div class="ac-head" data-part="head"><p class="ac-state">{% if marathon.status == 'draft' %}<span class="{{ desk.look.tag }}">Draft</span>{% elif marathon.is_hidden %}<span class="{{ desk.look.tag }}">Hidden by the site's admin</span>{% elif marathon.status == 'canceled' %}<span class="{{ desk.look.tag }}">Canceled</span>{% else %}<span class="{{ desk.look.tag }} ac-on">Published</span>{% endif %}<span>{{ c.dates }}, {{ c.hours }}</span></p>
-  <a class="{{ desk.look.quiet }}" href="{{ c.url }}" target="_blank">{{ icon('external-link') }}{{ 'Preview' if marathon.status == 'draft' else 'See the page' }}</a></div>
-<nav class="ds-seg-btns" data-part="tabs" aria-label="Parts of the marathon">{% for t in tabs %}<a href="{{ desk.url('edit_marathon', marathon_id=marathon.id, tab=t.key) }}"{% if t.key == tab %} aria-current="page"{% endif %}>{{ t.label }}</a>{% endfor %}</nav>
-{% endif %}
-<div class="ac-edit" data-editor style="--c: {{ c.color }}">{% if not desk.is_admin %}{% include "marathons/account/_rail.html" %}{% endif %}
+<div class="ac-edit" data-editor style="--c: {{ c.color }}">{% include "marathons/account/_rail.html" %}
 <div class="ac-stack" data-part="body">{% if problems %}<p class="{{ desk.look.note }} ac-bad" role="alert">Nothing was saved yet. See the notes below.</p>{% endif %}
 {% block tab %}{% endblock %}</div></div>
 {% endblock %}

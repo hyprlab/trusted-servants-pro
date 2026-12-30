@@ -2,7 +2,7 @@
 """The marathon editor: a short form to start, then five tabs (details, where,
 schedule, artwork, publish) that save one by one. Every view takes the desk it
 is open at (desk.py): a fellowship's account here, TS Pro admin in
-app/routes/marathon_editor.py."""
+app/routes/marathon_editor.py, where all of them are on one page."""
 
 from datetime import datetime, timedelta
 
@@ -74,7 +74,7 @@ class AccountDesk(Desk):
 
 
 def _to_tab(desk, marathon, tab):
-    return redirect(desk.url("edit_marathon", marathon_id=marathon.id, tab=tab))
+    return redirect(desk.tab_url(marathon, tab))
 
 
 def _choices(desk, current_zone):
@@ -161,7 +161,7 @@ def _values(marathon):
 def _editor(desk, marathon, tab, problems=None, values=None):
     checks = drafting.checklist(marathon)
     return desk.render(
-        f"tab_{tab}",
+        "marathon" if desk.one_page else f"tab_{tab}",
         desk=desk,
         marathon=marathon,
         c=card(marathon, marathon.timezone),
@@ -174,7 +174,7 @@ def _editor(desk, marathon, tab, problems=None, values=None):
         values={**_values(marathon), **(values or {})},
         problems=problems or {},
         rows=[schedule_edit.as_row(m, marathon.timezone) for m in marathon.meetings]
-        if tab == "schedule"
+        if tab == "schedule" or desk.one_page
         else [],
         kinds=MEETING_KINDS,
         import_fields=importing.table.FIELDS,
@@ -185,7 +185,8 @@ def _editor(desk, marathon, tab, problems=None, values=None):
 def edit_marathon(desk, marathon_id, tab):
     marathon = desk.find(marathon_id)
     if request.method == "GET":
-        return _editor(desk, marathon, tab)
+        own = desk.one_page and tab != TAB_KEYS[0]  # a link to one of the tabs
+        return _to_tab(desk, marathon, tab) if own else _editor(desk, marathon, tab)
     try:
         drafting.update(marathon, request.form, desk.before_save)
     except drafting.Problems as e:

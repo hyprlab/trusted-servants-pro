@@ -1,13 +1,20 @@
-/* What on the page has changes that aren't saved: a form, or the schedule. */
+/* What on the page has changes that aren't saved: forms, and the schedule. */
 import { $ } from "./dom.js";
 import { offer, settled } from "./savebar.js";
 
-let holder = null;
+const boxes = new Set();
 export const unsaved = {
-  get in() { return holder; },
+  /** What has changes, the latest last: one form, or in TS Pro admin several. */
+  all() { return [...boxes].filter(box => box.isConnected); },
+  get in() { return unsaved.all().at(-1) ?? null; },
+  /** `box` has changes, or with null nothing has. */
   set in(box) {
-    holder = box;
-    if (box) offer(box); else settled();
+    if (box) { boxes.add(box); offer(box); } else { boxes.clear(); settled(); }
+  },
+  /** One of them hasn't any more. */
+  drop(box, done = true) {
+    boxes.delete(box);
+    if (done && !unsaved.in) settled();
   },
 };
 addEventListener("beforeunload", e => { if (unsaved.in) e.preventDefault(); });
@@ -22,7 +29,7 @@ export function touch(box) {
 }
 /** What came of saving `box`: it is stored, or why it isn't. */
 export function stored(box) {
-  unsaved.in = null;
+  unsaved.drop(box);
   note(box, "Saved");
 }
 export function refused(box, why) {
@@ -31,9 +38,6 @@ export function refused(box, why) {
 }
 
 /** Whether what isn't saved may go. `but`: a form that is being sent. */
-export async function mayLeave(but) {
-  if (!unsaved.in?.isConnected || unsaved.in === but) return true;
-  const message = "You have changes here that aren't saved.";
-  if (window.tspConfirm) return window.tspConfirm({ title: "Leave without saving?", message, confirmLabel: "Leave" });
-  return window.confirm(`${message} Leave without saving them?`);
+export function mayLeave(but) {
+  return unsaved.all().every(box => box === but) || window.confirm("You have changes here that aren't saved. Leave without saving them?");
 }

@@ -220,29 +220,35 @@ function retime({ from, to, slot, every, days }) {
 }
 
 async function save(button) {
-  const here = box, buttons = all("[data-save-now], [data-save-on]", box);
+  const buttons = all("[data-save-now], [data-save-on]", box);
   buttons.forEach(b => { b.disabled = true; });
   saving();
+  const next = await store() && "saveOn" in button.dataset && box.dataset.next;
+  buttons.forEach(b => { b.disabled = false; });
+  if (next) visit(new URL(next, location.href).href);
+}
+/** Send the schedule. Returns whether the site stored it. */
+export async function store() {
+  const here = box;
   rows = sorted().filter(r => !isFree(r));
   const sent = rows.map(r => ({ id: r.id, ...Object.fromEntries(FIELDS.map(k => [k, r[k] ?? ""])) }));
   const reply = await ask(box.dataset.save, box.dataset.csrf, { when: asTyped(), rows: sent, online });
-  if (box !== here || !box.isConnected) return; // another tab by now
-  buttons.forEach(b => { b.disabled = false; });
+  if (box !== here || !box.isConnected) return false; // another tab by now
   if (reply.ok) {
     const open = rows.map(r => r.open);
     rows = keyed(reply.rows.map((r, i) => ({ ...r, open: open[i] })));
     online = null;
     stored(box);
-    if ("saveOn" in button.dataset) { visit(new URL(box.dataset.next, location.href).href); return; }
     draw();
-    return;
+    return true;
   }
-  if (reply.when) { told(reply.when); refused(box, "Not saved. See the times above."); return; }
+  if (reply.when) { told(reply.when); refused(box, "Not saved. See the notes at the times."); return false; }
   rows.forEach((r, i) => { r.problem = reply.problems?.[i]; if (r.problem?.includes("link")) r.open = true; });
   draw();
   const wrong = rows.find(r => r.problem);
   if (wrong) elementOf(wrong).scrollIntoView({ block: "center" });
   refused(box, reply.error || (wrong ? "Not saved. Fix the meetings marked in red." : "Not saved."));
+  return false;
 }
 
 export function startSchedule() {
