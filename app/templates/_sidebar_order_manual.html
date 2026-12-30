@@ -67,7 +67,7 @@
   {% endfor %}
 </ul>
 {% endif %}
-<button type="button" class="sidebar-order-add" data-open-modal="navlink-new-modal">{{ icon('plus') }}<span>Add a link</span></button>
+<button type="button" class="sidebar-order-add" data-find="external link, custom link, webmail, add to menu, bookmark, url" data-open-modal="navlink-new-modal">{{ icon('plus') }}<span>Add a link</span></button>
 <div class="sr-only" aria-live="polite" data-so-status></div>
 {{ _navlink_dialog('navlink-new-modal', url_for('main.nav_link_new'), 'New external link', 'Create') }}
 {% for n in nav_links %}

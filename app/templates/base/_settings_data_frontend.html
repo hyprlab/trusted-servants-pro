@@ -1,14 +1,14 @@
 {#- Settings > Data pane (admins): the website bundle and the staging sync
    wizard. -#}
         {# ── Website bundle: the public websites and their files ── #}
-        <section class="card data-card">
+        <section class="card data-card" data-find="website backup, copy website, move website, zip">
           <div class="data-card-head">
             {{ icon('layout-grid') }}
             <span>Website bundle {% call chip('Website bundle') %}The public website on its own: settings, design, menu, pages, fonts, icons and every file they use. Use it to bring your website to another install without touching {{ website_spares("or") }}.{% endcall %}</span>
           </div>
           <div class="data-card-grid">
             <div class="data-card-col">
-              <div class="u-name">Import {% call chip('Import') %}Replaces the websites the bundle holds. The other data stays. Type <code>REPLACE</code> to confirm.{% endcall %}</div>
+              <div class="u-name" data-find="restore website, upload website">Import {% call chip('Import') %}Replaces the websites the bundle holds. The other data stays. Type <code>REPLACE</code> to confirm.{% endcall %}</div>
               <form class="form" method="post" action="{{ url_for('main.data_frontend_import') }}" enctype="multipart/form-data" data-no-ajax="1">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <label>Website bundle (.zip)<input type="file" name="archive" accept=".zip,application/zip" required></label>
@@ -17,7 +17,7 @@
               </form>
             </div>
             <div class="data-card-col">
-              <div class="u-name">Export {% call chip('Export') %}Downloads a <code>.zip</code> with the content of the websites and an <code>assets/</code> folder with the files they use.{% endcall %}</div>
+              <div class="u-name" data-find="download website, back up website">Export {% call chip('Export') %}Downloads a <code>.zip</code> with the content of the websites and an <code>assets/</code> folder with the files they use.{% endcall %}</div>
               <div class="form-actions">
                 <a class="btn btn-primary" href="{{ url_for('main.data_frontend_export') }}">Export website bundle (.zip)</a>
               </div>
@@ -29,7 +29,7 @@
         {% set _fs_role = fe_sync_peer.self_role if fe_sync_peer else '' %}
         {% set _fs_has_token = fe_sync_peer and fe_sync_peer.token_enc %}
         {% set _fs_has_url = fe_sync_peer and fe_sync_peer.base_url %}
-        <section class="card data-card fe-sync-wizard" data-fe-sync-wizard
+        <section class="card data-card fe-sync-wizard" data-find="staging site, live site, push to live, pull from live, publish website, test site, rollback, shared token" data-find-whole data-fe-sync-wizard
                  data-self-role="{{ _fs_role }}"
                  data-has-token="{{ '1' if _fs_has_token else '0' }}"
                  data-has-url="{{ '1' if _fs_has_url else '0' }}">

@@ -29,10 +29,41 @@
         ('help', 'Need help?', 'help-circle', True),
       ]),
     ] %}
+    {# Words the search (js/admin/settings_search/) finds each section by,
+       besides its name and what is in it. A card or field takes its own
+       from a data-find in its template. #}
+    {% set _settings_find = {
+      'appearance': 'theme, dark mode, light mode, look, display',
+      'your-access': 'my account, profile, my role, two-factor',
+      'users': 'accounts, people, admins, passwords',
+      'branding': 'logo, icon, favicon, identity, link preview',
+      'login-screen': 'sign in page, welcome screen, background, particles',
+      'sidebar': 'menu, navigation, external links, webmail, bookmarks',
+      'email': 'smtp, mail server, notifications, relay, web address, site url',
+      'timezone': 'clock, local time, date',
+      'alert': 'banner, announcement, message to everyone, notice',
+      'security': 'captcha, bot protection, turnstile',
+      'data': 'backup, restore, export, import, migrate, move server, staging',
+      'about': 'version, update, upgrade, license, release notes',
+      'help': 'tour, guide, how to, support, question',
+    } %}
     <nav class="settings-nav" aria-label="Settings sections">
       <div class="settings-nav-head">
         <h2 id="settings-modal-title">Settings</h2>
         <button type="button" class="icon-btn settings-nav-close" data-close aria-label="Close">{{ icon('x') }}</button>
+      </div>
+      <div class="settings-search">
+        {{ icon('search') }}
+        <input type="search" data-settings-search placeholder="Search settings" aria-label="Search settings"
+               autocomplete="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-autocomplete="list"
+               aria-expanded="false" aria-controls="settings-search-results">
+        <button type="button" class="settings-search-clear" data-settings-search-clear aria-label="Clear search" hidden>{{ icon('x') }}</button>
+        <span class="sr-only" role="status" data-settings-search-status></span>
+      </div>
+      <div class="settings-results" data-settings-results hidden>
+        <div role="listbox" id="settings-search-results" aria-label="Matching settings"></div>
+        <p class="settings-results-none" data-settings-none hidden></p>
+        <button type="button" class="settings-results-all" data-open-search>{{ icon('search') }}<span>Search all of TS Pro</span></button>
       </div>
       <div class="settings-tabs" role="tablist" aria-orientation="vertical">
         {% for group, items in _settings_nav %}
@@ -42,9 +73,9 @@
         {% for key, label, ic, _everyone in _visible %}
         {% if key == 'help' %}
         {# Not a pane: opens the Need help? dialog over Settings. #}
-        <button type="button" class="settings-tab" data-open-modal="pic-help-modal">
+        <button type="button" class="settings-tab" data-open-modal="pic-help-modal" data-find="{{ _settings_find[key] }}">
         {% else %}
-        <button type="button" class="settings-tab{% if key == 'appearance' %} active{% endif %}" data-tab="{{ key }}" role="tab" aria-selected="{{ 'true' if key == 'appearance' else 'false' }}">
+        <button type="button" class="settings-tab{% if key == 'appearance' %} active{% endif %}" data-tab="{{ key }}" data-find="{{ _settings_find[key] }}" role="tab" aria-selected="{{ 'true' if key == 'appearance' else 'false' }}">
         {% endif %}
           <span class="settings-tab-icon" aria-hidden="true">{{ icon(ic) }}</span>
           <span class="settings-tab-label">{{ label }}</span>
@@ -73,7 +104,7 @@
       <div class="settings-pane active" data-pane="appearance">
 
         {# ── Light or dark (everyone, saved to their account) ─────── #}
-        <section class="card data-card">
+        <section class="card data-card" data-find="theme, dark mode, light mode, night mode, color scheme, black, white, contrast">
           <div class="data-card-head">
             {{ icon('sun') }}
             <span>Appearance {% call chip('Appearance') %}How TS Pro admin looks for your account, on any device you sign in from. Follow system matches your device's light or dark setting and switches with it. The sun and moon button in the sidebar's account card switches between light and dark.{% endcall %}</span>
@@ -93,6 +124,11 @@
       {% if current_user.is_admin() %}
       <div class="settings-pane" data-pane="users">
         <iframe class="settings-frame" data-src="{{ url_for('auth.users') }}?embed=1"></iframe>
+        {# What the search finds in the page above. #}
+        <span hidden data-find-title="Add user" data-find-at="[data-user-new-open]"
+              data-find="new user, new admin, create account, invite, welcome email"></span>
+        <span hidden data-find-title="All users" data-find-at=".data-card"
+              data-find="edit user, delete user, disable account, reset password, forgot password, require two-factor, locked out, unlock"></span>
       </div>
       {% include "base/_settings_sidebar.html" %}
       {% include "base/_settings_email.html" %}
@@ -119,19 +155,31 @@
             Built by <a href="https://hyprlab.co" target="_blank" rel="noopener">Hyprlab</a>.</p>
           {% if current_user.is_admin() %}
           <div class="about-row">
-            <button type="button" class="btn" id="update-check" data-url="{{ url_for('main.api_updates') }}">Check for updates</button>
+            <button type="button" class="btn" data-find="update, upgrade, new version, latest version" id="update-check" data-url="{{ url_for('main.api_updates') }}">Check for updates</button>
             <p id="update-status" role="status"></p>
           </div>
           <p id="update-how" hidden>Installs made with install.sh update themselves within a day. To update now, run <code>docker compose pull &amp;&amp; docker compose up -d</code> on the server.</p>
           {% endif %}
           <div class="about-row">
-            <a class="btn" href="{{ app_links.RELEASES_URL }}" target="_blank" rel="noopener">What's new in {{ app_version }}</a>
-            <a class="btn" href="{{ app_links.SOURCE_URL }}" target="_blank" rel="noopener">Source code</a>
-            <a class="btn" href="{{ app_links.ISSUES_URL }}" target="_blank" rel="noopener">Report an issue</a>
+            <a class="btn" data-find="release notes, changelog, new features, history" href="{{ app_links.RELEASES_URL }}" target="_blank" rel="noopener">What's new in {{ app_version }}</a>
+            <a class="btn" data-find="github, open source, license, agpl" href="{{ app_links.SOURCE_URL }}" target="_blank" rel="noopener">Source code</a>
+            <a class="btn" data-find="bug, problem, feedback, feature request, support" href="{{ app_links.ISSUES_URL }}" target="_blank" rel="noopener">Report an issue</a>
           </div>
         </div>
       </div>
     </div>
     </div>
+    {# The website's own screens, so the search can say where a setting that
+       isn't here lives. #}
+    {% if site and site.frontend_module_enabled and current_user.can_edit_frontend() %}
+    <div hidden data-find-elsewhere="{{ website_label(site) }}" data-kind="{{ website.kind }}">
+      {% for s in website_find(site) %}<a href="{{ s.href }}" data-find="{{ s.words }}">{{ icon(s.icon) }}{{ s.label }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
   </div>
 </div>
+{# In this order: each builds on the one before (window.tspAdmin.settingsSearch). #}
+{% for part in ('words', 'match', 'index', 'box') %}
+<script type="module" src="{{ url_for('static', filename='js/admin/settings_search/' ~ part ~ '.js', v=app_build_id) }}"></script>
+{% endfor %}

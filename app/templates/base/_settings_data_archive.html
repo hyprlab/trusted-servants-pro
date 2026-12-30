@@ -1,14 +1,14 @@
 {#- Settings > Data pane, first card (admins): export and import the
    full archive (database, uploads and zoom.key). -#}
         {# ── All data — full archive (database + uploads + zoom.key) #}
-        <section class="card data-card">
+        <section class="card data-card" data-find="full backup, entire site, database, uploads, move to a new server, migrate, clone">
           <div class="data-card-head">
             {{ icon('database') }}
             <span>All data {% call chip('All data') %}The complete install — SQLite database, every uploaded file, and the encryption key (<code>zoom.key</code>) that unlocks the saved passwords. Use this to migrate the whole install or roll back to a known-good archive.{% endcall %}</span>
           </div>
           <div class="data-card-grid">
             <div class="data-card-col">
-              <div class="u-name">Import {% call chip('Import') %}Replaces this install's database and uploads with the contents of an export archive. The current database and uploads are moved to a timestamped <code>backup-YYYYMMDD-HHMMSS/</code> folder inside the data directory before the import is applied. You will be signed out when the import completes. Type <code>REPLACE</code> to confirm. Large bundles are sliced into ~90 MB chunks in the browser, so this works behind proxies that cap request bodies at 100 MB (e.g. Cloudflare Free).{% endcall %}</div>
+              <div class="u-name" data-find="restore, upload backup, replace all data, load archive">Import {% call chip('Import') %}Replaces this install's database and uploads with the contents of an export archive. The current database and uploads are moved to a timestamped <code>backup-YYYYMMDD-HHMMSS/</code> folder inside the data directory before the import is applied. You will be signed out when the import completes. Type <code>REPLACE</code> to confirm. Large bundles are sliced into ~90 MB chunks in the browser, so this works behind proxies that cap request bodies at 100 MB (e.g. Cloudflare Free).{% endcall %}</div>
               <form class="form" method="post"
                     action="{{ url_for('main.data_import') }}"
                     enctype="multipart/form-data"
@@ -200,7 +200,7 @@
               </script>
             </div>
             <div class="data-card-col">
-              <div class="u-name">Export {% call chip('Export') %}Download a complete archive of this install — database, uploads, and the encryption key. Use the Import side on a fresh instance to restore. Optional: encrypt the bundle with a passphrase (AES-256-GCM, PBKDF2-derived key). The downloaded file becomes <code>.zip.enc</code>. The destination needs the same passphrase to import it. Recommended when transmitting through Cloudflare or any other TLS-terminating proxy — the edge only sees ciphertext.{% endcall %}</div>
+              <div class="u-name" data-find="download backup, save a copy, download everything, zip">Export {% call chip('Export') %}Download a complete archive of this install — database, uploads, and the encryption key. Use the Import side on a fresh instance to restore. Optional: encrypt the bundle with a passphrase (AES-256-GCM, PBKDF2-derived key). The downloaded file becomes <code>.zip.enc</code>. The destination needs the same passphrase to import it. Recommended when transmitting through Cloudflare or any other TLS-terminating proxy — the edge only sees ciphertext.{% endcall %}</div>
               <form method="post" action="{{ url_for('main.data_export') }}" class="form" data-no-ajax="1" data-export-bundle-form>
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <label><span class="field-label-row">Encryption passphrase <span class="muted small">Leave blank for plain .zip</span></span>

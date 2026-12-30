@@ -3,7 +3,7 @@
       <div class="settings-pane" data-pane="security">
 
         {# ── Login Bot Protection (Cloudflare Turnstile) ─────────── #}
-        <section class="card data-card">
+        <section class="card data-card" data-find="captcha, recaptcha, turnstile, cloudflare, spam, robots, hackers, brute force">
           <div class="data-card-head">
             {{ icon('shield') }}
             <span>Login Bot Protection {% call chip('Login Bot Protection') %}Require a Cloudflare Turnstile challenge on the login screen.

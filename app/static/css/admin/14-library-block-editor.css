@@ -507,6 +507,11 @@
   .settings-nav-close { display: inline-grid; place-items: center; flex: 0 0 auto; width: 32px; height: 32px; }
   .settings-tabs { padding: 8px 12px calc(16px + env(safe-area-inset-bottom)); gap: var(--gap-3xs); }
   .settings-nav-group:first-child { padding-top: 10px; }
+  /* 16px, or iOS zooms in on the box. */
+  .settings-search { margin: 12px var(--content-px) 4px; }
+  .settings-search input { padding-block: 10px; font-size: 16px; }
+  .settings-results { padding: 8px 12px calc(16px + env(safe-area-inset-bottom)); }
+  .settings-hit, .settings-results-all { padding-block: 12px; }
   .settings-tab,
   .settings-tab.active { padding: 13px 12px; font-size: var(--fs-md); color: var(--text); background: none; }
   .settings-tab.active { font-weight: 600; }

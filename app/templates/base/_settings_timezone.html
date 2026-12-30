@@ -2,7 +2,7 @@
       <div class="settings-pane" data-pane="timezone">
 
         {# ── Server Timezone ─────────────────────────────────────── #}
-        <section class="card data-card">
+        <section class="card data-card" data-find="time zone, clock, local time, wrong time, utc, gmt, daylight saving, eastern, central, mountain, pacific">
           <div class="data-card-head">
             {{ icon('clock') }}
             <span>Server Timezone {% call chip('Server Timezone') %}Determines what TS Pro calls "today" and "now" — used by the marathon schedules and any other time on the website. Set this to your own local timezone, regardless of where the server is hosted.{% endcall %}</span>

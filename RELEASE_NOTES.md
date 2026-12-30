@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- search in Settings that finds a setting as you type, by its name or a related word, and opens it
+
 ## 6.8.0 — 2026-12-29 (latest)
 
 New features:

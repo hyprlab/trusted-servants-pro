@@ -1,7 +1,7 @@
 {#- Settings > Data pane (admins): off-site backups and the daily SQLite
    snapshots. -#}
         {# ── Off-site backups ──────────────────────────────────── #}
-        <section class="card data-card">
+        <section class="card data-card" data-find="automatic backup, scheduled backup, remote backup, cloud, dropbox, sftp, ftp, nas, ts pro backup, disaster recovery">
           <div class="data-card-head">
             {{ icon('cloud-upload') }}
             <span>Off-site backups {% call chip('Off-site backups') %}Push the full app (database + uploads + encryption key) to a remote destination on a schedule you control. Local snapshots below protect against accidents — off-site backups protect against disasters that take the whole machine with them.{% endcall %}</span>
@@ -46,7 +46,7 @@
         </section>
 
         {# ── Daily SQLite snapshots ────────────────────────────── #}
-        <section class="card data-card">
+        <section class="card data-card" data-find="daily backup, sqlite, restore point, undo, roll back, tsp.db, snapshot now">
           <div class="data-card-head">
             {{ icon('save') }}
             <span>Database snapshots {% call chip('Database snapshots') %}One snapshot of <code>tsp.db</code> is taken automatically each day at app start. The most recent 14 are kept; older ones are pruned. Use these to roll back from an accidental delete or a broken migration.{% endcall %}</span>

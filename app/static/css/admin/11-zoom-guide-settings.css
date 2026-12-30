@@ -233,6 +233,39 @@ form.hide-zoom .zoom-only, form.hide-zoom .zoom-only-field { display: none; }
 .settings-nav-close { display: none; }
 .settings-tabs { display: flex; flex-direction: column; gap: var(--gap-3xs); flex: 1 1 auto;
   min-height: 0; padding: 0 var(--side-gutter) 16px; overflow-y: auto; overflow-x: hidden; }
+/* The search over the section list, and its results in the list's place
+   (js/admin/settings_search/box.js). */
+.settings-search { position: relative; flex: 0 0 auto; margin: 0 var(--side-gutter) 12px; }
+.settings-search > .icon { position: absolute; left: 11px; top: 50%; width: 16px; height: 16px; margin-top: -8px;
+  color: var(--muted); pointer-events: none; }
+.settings-search input { width: 100%; box-sizing: border-box; padding: 8px 32px 8px 34px; border: 1px solid var(--border);
+  border-radius: var(--r-md); background: var(--panel); color: var(--text); font: inherit; font-size: var(--fs-base); }
+.settings-search input:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--brand-soft); }
+.settings-search input::-webkit-search-cancel-button { display: none; }
+.settings-search-clear { position: absolute; right: 4px; top: 50%; width: 28px; height: 28px; margin-top: -14px; padding: 0;
+  display: grid; place-items: center; border: 0; border-radius: var(--r-md); background: none; color: var(--muted); cursor: pointer; }
+.settings-search-clear .icon { width: 15px; height: 15px; }
+.settings-search-clear[hidden], .settings-tabs[hidden], .settings-results[hidden] { display: none; }
+.settings-results { position: relative; flex: 1 1 auto; min-height: 0; padding: 0 var(--side-gutter) 16px; overflow-y: auto; }
+.settings-hit, .settings-results-all { display: flex; align-items: flex-start; gap: var(--gap-md); width: 100%; box-sizing: border-box;
+  padding: 9px 12px; border-radius: var(--r-md); color: var(--muted); line-height: 1.3; cursor: pointer; }
+.settings-hit-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.settings-hit-title { display: block; font-size: var(--fs-base); font-weight: 600; color: var(--text); }
+.settings-hit-title mark { color: var(--access, var(--brand)); background: none; }
+.settings-hit-path { display: block; margin-top: 2px; font-size: var(--fs-xs); }
+.settings-hit.is-current { background: var(--brand-soft); }
+.settings-results-none { margin: 4px 12px 12px; color: var(--muted); font-size: var(--fs-base); }
+.settings-results-all { align-items: center; margin-top: 8px; border: 1px solid var(--border); background: none;
+  font: inherit; font-size: var(--fs-sm); font-weight: 600; text-align: left; }
+.settings-results-all .icon { flex: 0 0 auto; width: 16px; height: 16px; }
+@media (hover: hover) {
+  .settings-hit:not(.is-current):hover, .settings-results-all:hover, .settings-search-clear:hover { color: var(--text);
+    background: color-mix(in srgb, var(--text) 6%, transparent); }
+}
+/* The setting a result led to, outlined for a moment. */
+.settings-found { outline: 2px solid var(--brand); animation: settings-found 2.4s ease both; }
+.settings-found:not(.data-card) { outline-offset: 5px; border-radius: var(--r-md); }
+@keyframes settings-found { 0%, 65% { outline-color: var(--brand); } 100% { outline-color: transparent; } }
 .settings-nav-group { padding: 14px 12px 6px; font-size: var(--fs-2xs); font-weight: 700;
   letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .settings-nav-group:first-child { padding-top: 4px; }

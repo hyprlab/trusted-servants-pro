@@ -2,7 +2,7 @@
    sidebar's own rows. -#}
       <div class="settings-pane" data-pane="sidebar">
         {% if current_user.is_admin() %}
-        <section class="card data-card">
+        <section class="card data-card" data-find="external links, menu, navigation, link order, drag">
           <div class="data-card-head">
             {{ icon('link') }}
             <span>Sidebar links {% call chip('Sidebar links') %}Links to other places you use, such as webmail. They show under the sidebar's own rows and open in a new tab. Drag one by its grip, or focus the grip and use the arrow keys. The order saves as soon as you drop it.{% endcall %}</span>
