@@ -4,7 +4,7 @@ password. Each returns ``(ok, error)`` like ``mail.send_mail``."""
 
 from ..models import SiteSetting
 from .password_links import valid_for
-from .policy import ROLE_LABELS, ROLE_PERMISSIONS
+from .policy import ROLE_LABELS
 
 IGNORE = "If you did not expect this email, please ignore it or let an administrator know."
 
@@ -71,13 +71,12 @@ def _send_from_admin(user, url):
 
 def _send_invite(user, url):
     role = ROLE_LABELS.get(user.role, user.role)
-    can = "\n".join(f"• {p}" for p in ROLE_PERMISSIONS.get(user.role, []))
     return _send(
         user,
         "Your {site} account",
         f"Hello {user.name or user.username}, an account has been created for you on {{site}}. Use the button "
         f"below to get your password and sign in. {_once('invite')}",
-        fields=[("Username", user.username), ("Role", role), (f"What your {role} role can do", can)],
+        fields=[("Username", user.username), ("Role", role)],
         buttons=[{"url": url, "label": "Get your password"}],
         note=f'If the link no longer works, choose "Forgot password?" on the sign-in page. {IGNORE}',
     )

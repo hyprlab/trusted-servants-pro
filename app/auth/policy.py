@@ -17,63 +17,6 @@ ROLE_LABELS = {
     "viewer": "Viewer",
 }
 
-# Plain-text bullet list of capabilities included in the welcome email
-# sent to a freshly-created user. Each role's list is fully expanded —
-# inherited capabilities are repeated rather than abbreviated as
-# "Inherits every Editor capability above" — so the recipient can see
-# the complete picture of what their role unlocks without having to
-# cross-reference another role's bullets. Order follows: positives
-# (what you can do) first, then restrictions (what you can't).
-_VIEWER_BASE = [
-    "View meetings, libraries, readings, and uploaded files.",
-    "View Zoom accounts and the calendar.",
-    "Customize your own dashboard widgets and order.",
-    "Manage submissions for any form an admin grants your role access to — the form appears in the sidebar's Forms section with its own inbox and archive, where you can view, archive, delete, and export entries (you cannot edit the form itself).",
-]
-
-_EDITOR_BASE = _VIEWER_BASE + [
-    "Edit existing meetings, locations, schedules, and Zoom accounts (cannot create new meetings or delete existing ones — admin / Intergroup Member only).",
-    "Add, edit, reorder, and delete files inside existing libraries (subject to per-row restrictions on library files).",
-    "Cannot create new libraries or edit library settings (name, description, alert message) — admin / Intergroup Member only.",
-    "Upload media and manage file attachments on meetings.",
-]
-
-ROLE_PERMISSIONS = {
-    "admin": [
-        "Full access to every feature in TS Pro.",
-        "View meetings, libraries, readings, uploaded files, Zoom accounts, and the calendar.",
-        "Create, edit, reorder, and delete meetings, locations, schedules, and Zoom accounts.",
-        "Create, edit, reorder, and delete libraries and the readings inside them — any uploader, any library.",
-        "Upload media and manage file attachments on meetings.",
-        "Edit the website module: header, footer, page builder (alpha), navigation, mega menus, alert bars, theme/design tokens.",
-        "Toggle public visibility of the website.",
-        "Edit the Intergroup Documents and Intergroup Minutes libraries.",
-        "Read and edit the Intergroup Email Accounts page.",
-        "Manage users, access requests, modules, site settings, and security.",
-        "Manage submissions for every form, and grant other roles per-form access to specific form inboxes.",
-        "Import and export the full data archive (database + uploads).",
-        "Customize your own dashboard widgets and order.",
-    ],
-    "editor": _EDITOR_BASE
-    + [
-        "Library files: may rename, edit, or delete only those whose uploader was another Editor. Admin-uploaded, Intergroup-Member-uploaded, and legacy library files are protected; this restriction does not apply to files attached to meetings.",
-        "Cannot reach Settings, Users, the website module, or the Intergroup Email Accounts page.",
-        "Cannot edit Intergroup-flagged libraries (admin / Intergroup-Member only).",
-    ],
-    "intergroup_member": _EDITOR_BASE
-    + [
-        "Edit access to Intergroup-flagged libraries — regular Editors cannot edit those.",
-        "May delete any library file regardless of who uploaded it.",
-        "Cannot edit the website module.",
-        "Cannot reach Settings, Users, or the Intergroup Email Accounts page (admin-only).",
-    ],
-    "viewer": _VIEWER_BASE
-    + [
-        "Read-only access across TS Pro.",
-        "Cannot edit, upload, or reach admin areas.",
-    ],
-}
-
 
 # Usernames of new accounts are email addresses. Existing accounts keep
 # whatever username they have until someone changes it; a change must be
