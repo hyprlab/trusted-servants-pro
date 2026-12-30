@@ -9,22 +9,45 @@ widget.
 
 ## Unreleased
 
+## 6.11.0 — 2026-12-30 (latest)
+
+New features:
+
+- pick who can sign in to a Run Book account from a list of TS Pro users
+- leaving a page with unsaved changes asks whether to save them
+
+Changes:
+
+- people and renewals in the Run Book are added on an account's page only
+- Remove button instead of a checkbox for who can sign in to a Run Book account
+
+## 6.10.0 — 2026-12-30
+
 New features:
 
 - Email Alerts in Settings: choose who gets each email about forms, access requests, backups and storage
 - groups of people who get the same emails, such as Public information or Technical
 - a switch for each email
+- Run Book module for admins: procedures, accounts, renewals and people
+- email reminders before a renewal is due
+- list of the passwords to change when someone leaves
+- who still needs a shared password after it changes
+- offline copy of the run book to print or download
 
 Changes:
 
+- the yellow save bar goes away when the last change is undone
 - "Send access requests to" and Storage Alert moved from Domain / Email to Email Alerts
 - a form's Delivery tab has the same groups to choose from
+- menu button that shows the sidebar while a side pane has taken its place
 
 Fixes:
 
 - no email about a recovery contact request reported as not theirs when sending through TS Pro Relay
+- "Update available" and other messages beside a side pane instead of over it
+- "Reload now" asks first when a side pane has unsaved changes
 
-## 6.9.0 — 2026-12-30 (latest)
+## 6.9.0 — 2026-12-30
 
 New features:
 

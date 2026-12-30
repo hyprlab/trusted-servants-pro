@@ -1,0 +1,22 @@
+{% extends "runbook/_layout.html" %}
+{% from "runbook/_parts.html" import sort_th with context %}
+{% from "runbook/_parts.html" import when, to_accounts, EVERY %}
+{% block side_top %}{{ search_form(url_for('main.runbook_renewals'), {'sort': sort}, q, 'Search renewals', 'Search renewals') }}{% endblock %}
+{% block list %}
+{% if rows %}
+<table class="tbl fb-tbl lst-tbl">
+  <thead><tr data-swap-nav="fresh">{{ sort_th('name', 'Renewal') }}{{ sort_th('due', 'Due', 'fb-col') }}{{ sort_th('repeats', 'Repeats', 'fb-col fb-col-wide') }}{{ sort_th('cost', 'Cost', 'fb-col fb-col-wide') }}<th class="th-actions">Actions</th></tr></thead>
+  <tbody>{% for r in rows %}<tr>
+    <td class="media-name-cell"><a class="fb-name" href="{{ due.renewal_url(r) }}">{{ r.name }}</a>
+      <div class="fb-sub">{{ icon('key') }} {{ r.account.name }}</div>{% if r.notes %}<div class="fb-sub">{{ r.notes }}</div>{% endif %}
+      <div class="fb-sub fb-sub--narrow">{{ when(r, due, now) }}</div></td>
+    <td class="fb-col">{{ when(r, due, now) }}</td>
+    <td class="fb-col fb-col-wide muted">{{ EVERY.get(r.every_months, 'Every ' ~ r.every_months ~ ' months') }}</td>
+    <td class="fb-col fb-col-wide muted">{{ r.cost or '—' }}</td>
+    <td class="row-actions"><a class="btn btn-sm" href="{{ due.renewal_url(r) }}" aria-label="Edit {{ r.name }}">Edit</a>
+      {% call row_menu('Actions for ' ~ r.name, compact=true) %}
+      {% if not r.is_done %}<form method="post" action="{{ url_for('main.runbook_renewed', row_id=r.id) }}">{{ hidden() }}<button class="row-menu-item">{{ icon('check') }}<span>{{ 'Mark as renewed' if r.every_months else 'Mark as done' }}</span></button></form>{% endif %}
+      {{ confirm_delete(url_for('main.runbook_delete', kind='renewals', row_id=r.id), r.name, "Nobody is reminded of it any more.") }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
+{% elif q %}{% call empty('search', 'No renewal matches “' ~ q ~ '”.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_renewals') }}" data-swap>Show all</a>{% endcall %}
+{% else %}{% call empty('calendar-clock', 'No renewals yet') %}{{ to_accounts() }}{% endcall %}{% endif %}
+{% endblock %}

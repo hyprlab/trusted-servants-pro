@@ -1,0 +1,76 @@
+/* The run book (templates/runbook/). Its lists are the shared list page
+   (31, 32), a procedure is the shared editor card (29). */
+/* A side pane narrows the list: drop the columns that matter least. */
+.rb-main { container-type: inline-size; }
+@container (max-width: 640px) { .rb-main .fb-col-wide { display: none; } }
+.fb-tbl .rb-wrap { white-space: normal; min-width: 150px; max-width: 260px; overflow-wrap: anywhere; }
+.rb-reach { display: block; }
+.rb-reach a { color: inherit; }
+.rb-gone { color: var(--muted); text-decoration: line-through; }
+.fb-pick-main > .card.fb.lst > :is(.glist, .data-card-head):first-child { margin-top: 16px; }
+.rb-main .glist-actions { gap: var(--gap-sm); }
+/* Four long buttons wrap, so their label has a line of its own. */
+.rb-outlines > span { flex: 0 0 100%; }
+.rb-people { display: grid; gap: var(--gap-sm); }
+.rb-people:empty { display: none; }
+.rb-person { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-lg); align-items: end;
+  padding: var(--gap-lg); border: 1px solid var(--border); border-radius: var(--r-lg); }
+.rb-person > label:first-of-type { grid-area: 1 / 1 / 2 / -1; padding-right: 80px; }
+/* Beside the first field, and as high. */
+.rb-person > [data-row-remove] { grid-area: 1 / 2; place-self: end; height: 36px; }
+.rb-wide { grid-column: 1 / -1; }
+/* The renewals of an account, with a line between them. */
+.rb-renewals > .rb-person { align-items: start; padding: var(--gap-3xl) 0 var(--gap-xl); border: 0; border-top: 1px solid var(--border); border-radius: 0;
+  scroll-margin-top: calc(var(--topbar-h, 56px) + var(--gap-xl)); }
+.rb-renewal-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm) var(--gap-lg); font-size: var(--fs-sm); }
+/* The accounts of a person, or the people of an account: one under another
+   with a line between them. */
+.rb-title { margin: 0; font-size: var(--fs-lg); }
+.rb-changes { list-style: none; margin: 0; padding: 0; }
+.rb-changes > li { display: grid; gap: var(--gap-xl); padding: var(--gap-3xl) 0; border-top: 1px solid var(--border); }
+.rb-changes > li:last-child { padding-bottom: 0; }
+.rb-changes dl { margin: 0; }
+.rb-change-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm) var(--gap-lg); }
+.form .rb-change-head .check { padding: 0; border: 0; background: none; font-size: var(--fs-md); font-weight: 600; }
+.rb-change-head > a:not(.btn) { font-size: var(--fs-sm); }
+/* About the password as a whole: beside the name, away from the choice. */
+:is(.rb-changed, .rb-mark) { display: flex; align-items: center; gap: var(--gap-lg); margin-left: auto; font-size: var(--fs-sm); }
+.rb-changed { color: var(--muted); }
+.rb-changed > span { display: inline-flex; align-items: center; gap: var(--gap-xs); }
+/* What shows follows the box: all of it when ticked, the name alone when
+   not, and in gray, with the way back, once the password was changed. */
+.rb-changes > li:has(input:checked) .rb-changed,
+.rb-changes > li:not(:has(input:checked)) .rb-mark,
+.rb-changes > li:not(.is-changed, :has(input:checked)) :is(a, dl) { display: none; }
+.rb-changes > li:not(.is-changed, :has(input:checked)) { padding: var(--gap-lg) 0; }
+.form .is-changed:not(:has(input:checked)) :is(.check, dd, a) { color: var(--muted); font-weight: 400; }
+.is-changed:not(:has(input:checked)) :is(.check, dl, .rb-change-head > a) { opacity: .65; }
+/* Edit and Remove belong together, away from the password. */
+.rb-holder .btn + .btn { margin-left: calc(var(--gap-sm) - var(--gap-lg)); }
+.rb-holder strong { font-size: var(--fs-md); font-weight: 600; }
+/* The people of an account: who isn't on it is in the menu instead. */
+.rb-changes > .rb-holder:not(:has(input:checked)), .rb-pick [data-pick][hidden], .rb-pick:not(:has([data-pick]:not([hidden]))),
+.rb-changes:has(> .rb-holder):not(:has(input:checked)) { display: none; }
+.rb-add { display: flex; flex-wrap: wrap; gap: var(--gap-sm); }
+.rb-pick .row-menu-panel { max-height: min(360px, 60vh); overflow-y: auto; }
+.rb-pick .row-menu-item { flex: 0 0 auto; }
+.rb-pick .row-menu-item span span { display: block; }
+.rb-undo { padding: 0; border: 0; background: none; color: var(--access); font: inherit; font-weight: 500; cursor: pointer; }
+.rb-undo:hover { text-decoration: underline; }
+.rb-side-actions > .rb-changed { margin-left: 0; }
+.rb-side-actions { display: flex; flex-wrap: wrap; gap: var(--gap-sm); margin-top: var(--gap-lg); }
+.rb-old { margin: 0 0 var(--stack-gap); }
+.rb-read .rich-content > :first-child { margin-top: 0; }
+.rb-read .rich-content :is(h1, h2, h3) { line-height: 1.3; }
+.rb-read .rich-content li + li { margin-top: 4px; }
+.rb-versions { list-style: none; margin: 0; padding: 0; }
+.rb-versions li { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-sm); padding: 6px 0; }
+.rb-versions li + li { border-top: 1px solid var(--border); }
+.rb-versions a { display: grid; min-width: 0; font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.rb-versions .is-current a { color: var(--text); font-weight: 600; }
+@media (max-width: 760px) {
+  :is(.rb-changed, .rb-mark) { margin-left: 0; flex: 1 0 100%; }
+  .fb-side-group.rb-parts { display: flex; flex-flow: row wrap; gap: 2px; }
+  .rb-parts .fb-side-title, .rb-parts .fb-side-link::before { display: none; }
+  .rb-parts .fb-side-link { width: auto; padding: 6px 8px; gap: var(--gap-xs); }
+}

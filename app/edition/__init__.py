@@ -17,6 +17,7 @@ _SWITCHES = (
     "intergroup_module_enabled",
     "posts_enabled",
     "recovery_contacts_enabled",
+    "runbook_enabled",
     "stories_enabled",
     "trusted_servants_enabled",
     "zoom_tech_enabled",

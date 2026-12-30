@@ -40,14 +40,14 @@
    account card and as wide as it is. That can't fit "Unsaved changes" beside a Save button on one
    line, so these bars stack: message on top, button(s) sharing the row
    beneath. */
-#fe-save-bar, #footer-save-bar {
+.fe-save-bar-side, #fe-save-bar, #footer-save-bar {
   left: 14px; bottom: 84px; width: calc(var(--sidebar-w, 248px) - 28px);
   flex-wrap: wrap; gap: var(--gap-sm); padding: 10px 12px;
 }
-#fe-save-bar .fe-save-bar-msg, #footer-save-bar .fe-save-bar-msg {
+.fe-save-bar-side .fe-save-bar-msg, #fe-save-bar .fe-save-bar-msg, #footer-save-bar .fe-save-bar-msg {
   flex: 1 1 100%; text-align: center;
 }
-#fe-save-bar .fe-save-bar-btn.btn, #footer-save-bar .fe-save-bar-btn.btn {
+.fe-save-bar-side .fe-save-bar-btn.btn, #fe-save-bar .fe-save-bar-btn.btn, #footer-save-bar .fe-save-bar-btn.btn {
   flex: 1 1 0; min-width: 0; padding: 6px 8px;
   /* Two buttons (Save Draft / Publish) share the sidebar's width here, so the padding
      stays tight even though the label runs at the standard button size. */
@@ -67,6 +67,7 @@
      bottom of the screen. */
   .fe-save-bar,
   .fe-save-bar-content,
+  .fe-save-bar-side,
   #fe-save-bar, #footer-save-bar {
     left: 12px; right: 12px; bottom: 12px; width: auto;
   }

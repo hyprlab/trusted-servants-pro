@@ -396,6 +396,7 @@ def _scheduler_loop(app, lock_handle):
     """Tick loop. Hold the lock for the life of the loop."""
     from . import storage_alert
     from .models import BackupTarget
+    from .runbook import reminders
 
     logger.info("backup scheduler started (pid=%d)", os.getpid())
     while True:
@@ -420,6 +421,7 @@ def _scheduler_loop(app, lock_handle):
         # After the wait: at the first tick the app is still being set up, and
         # the email needs its template globals.
         storage_alert.check(app)
+        reminders.check(app)
 
 
 def start_scheduler(app):

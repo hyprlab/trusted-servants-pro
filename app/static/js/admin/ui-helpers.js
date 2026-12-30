@@ -264,8 +264,9 @@
     // Measure with the panel laid out but before committing a position.
     var pw = p.offsetWidth, ph = p.offsetHeight;
     // Right-align to the trigger (actions live at the row's right edge),
-    // then clamp so a narrow viewport can't push it off-screen.
-    var left = r.right - pw;
+    // or left-align a .row-menu--start, then clamp so a narrow viewport
+    // can't push it off-screen.
+    var left = open.menu.classList.contains("row-menu--start") ? r.left : r.right - pw;
     left = Math.max(VIEWPORT_PAD,
                     Math.min(left, document.documentElement.clientWidth - pw - VIEWPORT_PAD));
     // Below the trigger, flipping above when there isn't room.

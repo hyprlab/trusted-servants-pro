@@ -156,6 +156,7 @@ class SiteSetting(db.Model):
     access_request_to = db.Column(db.String(500))
     backup_alert_to = db.Column(db.String(500))
     storage_alert_to = db.Column(db.String(500))
+    runbook_alert_to = db.Column(db.String(500))
     alerts_off = db.Column(db.Text)  # keys of the ones turned off, comma-separated
     # The email when storage is nearly full (app/storage_alert.py).
     storage_alert_enabled = db.Column(db.Boolean, nullable=False, default=True)
@@ -618,6 +619,7 @@ class SiteSetting(db.Model):
     # table can serve many distinct frontend "blogs" (one per group
     # or committee).
     blog_enabled = db.Column(db.Boolean, nullable=False, default=False)
+    runbook_enabled = db.Column(db.Boolean, nullable=False, default=False)  # admins only, always
     blog_required_role = db.Column(db.String(32), nullable=False, default="admin")
     frontend_blog_list_template = db.Column(db.String(64), nullable=False, default="magazine")
     frontend_blog_list_width_mode = db.Column(db.String(16), nullable=False, default="site")

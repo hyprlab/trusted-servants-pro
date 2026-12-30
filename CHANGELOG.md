@@ -6,22 +6,49 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.11.0] — 2026-12-30
+
+### Added
+
+- Run Book: "Choose someone" on an account's page, a menu of the TS Pro users and of the people in the run book who aren't on the account. A user who is chosen becomes a `RunbookPerson` with the same name, email address and phone number when the account is saved (`forms.other_users`, `forms._new_people`).
+- `row_menu(cls=...)`; `row-menu--start` opens the menu from the left edge of its button.
+- `admin/leaving.js`: while a yellow save bar shows or a side pane has edits, a link, a swapped page (`tspSwapPage` links and Back) or a form other than the one being edited asks first: Cancel, Don't save, or the bar's own Save. It saves with the bar's button and stays when that fails. Closing the tab, Reload and Back to another document get the browser's question; `fe_studio.js` no longer has its own.
+- `tspConfirm({otherLabel})`: a third button, which resolves `"other"`.
+
+### Changed
+
+- Run Book: people and renewals are added on an account's page only. `/runbook/people/new` and `/runbook/renewals/add` are gone, with their buttons on the lists.
+- Run Book: someone is taken off an account with a Remove button, and is in "Choose someone" from then on. The checkbox that is posted is hidden.
+
+## [6.10.0] — 2026-12-30
+
 ### Added
 
 - Settings > Email Alerts (`routes/email_alerts.py`, `app/alerts.py`): every email TS Pro sends to the people who run it, with its recipients and a switch. Recipients are groups, addresses or both, stored as text in the columns that held addresses (`admins`, `group:<id>`, an address), so what was set before still counts. `admins` is every admin whose account isn't disabled.
 - `AlertGroup` (`alert_group`, `alert_group_user`): users and other addresses. Deleting a group takes it out of every alert.
 - `SiteSetting.backup_alert_to`, `storage_alert_to` and `alerts_off`. Backup and storage alerts still go to every admin until someone is chosen.
 - `Website.alerts()`: a website adds or replaces the alerts of its own forms.
+- Run Book module (`app/runbook/`, `routes/runbook.py`, `routes/runbook_accounts.py`, `routes/runbook_people.py`, `routes/runbook_records.py`, `models/runbook.py`), off by default and always admins only: anyone else, and everyone while it is off, gets a 404. Procedures keep up to 50 versions, one per sitting. Accounts hold where a password is kept, never the password.
+- `runbook/secrets.py` finds text that looks like a password or a key. The browser asks before saving it, and the server refuses it unless someone said it isn't one. A line that was already stored isn't asked about again.
+- `runbook/due.py`: what needs attention, for the list, the sidebar badge and the notifications. It includes the enabled TS Pro account of someone who has left, found by email address, unless `RunbookPerson.keeps_user`. `runbook/reminders.py` emails about renewals from the backup scheduler's thread, after 8:00 site time, with the `renewals` alert (`SiteSetting.runbook_alert_to`).
+- `RunbookPerson`: someone is in the run book once, with a phone number, an email address and what they do, and goes with any number of accounts (`runbook_account_people`), chosen on either. They have nothing to do with TS Pro users. Someone new can be typed in on an account; a name or address that is known already is that person. Marked as left, they stay on an account until its password is changed. `RunbookPasswordChange` keeps what a changed password did (`runbook/handover.py`): who no longer knows it, so it stays listed and can be undone, and who still needs the new one (`runbook_change_news`).
+- `RunbookRenewal` belongs to an account and is deleted with it. Renewals are rows of `renewal_` fields on the page of their account (`forms.renewals`); the list of all of them adds one to the account that is chosen.
+- The offline copy is one page, and one HTML file with its pictures inside when downloaded (`runbook/offline.py`).
 
 ### Changed
 
+- The yellow save bars leave when the last edit is undone. `admin/form-state.js` compares the fields a form would post with what was saved; an edit that shows in none of them (blocks, queued schedule changes) keeps the bar until a save.
 - Every sender asks `alerts.recipients()`, so the addresses an alert falls back on are declared in one place. An address that gets an alert twice is sent it once.
 - The Delivery tab in the form studio uses the same picker (`_recipients.html`).
+- `.fb-side-keep` groups in a list's sidebar no longer count as filters on a phone.
+- While a side pane has moved the sidebar out (901 to 1499px), the top bar has the menu button of a phone, which shows the sidebar over the page. Escape closes the Sign out question, a pop-up, the sidebar and the pane, one at a time.
 - "Send access requests to" and the Storage Alert card left Domain / Email. A test email goes to the sending address unless another is typed.
 
 ### Fixed
 
 - The email about a recovery contact request reported as not theirs was only sent with an SMTP server set, not through TS Pro Relay.
+- The update banner and toasts moved to the left of an open side pane. They stay in their corner over the pane now.
+- Reload now in the update banner lost what was typed in a side pane or dialog without asking (`js/admin/unsaved.js`).
 
 ## [6.9.0] — 2026-12-30
 

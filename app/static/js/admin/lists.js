@@ -230,6 +230,16 @@
     });
   });
 
+  const orderOf = list => [...list.querySelectorAll(':scope > [data-item-id]')].map(x => x.dataset.itemId);
+  // The order each list had when someone first took hold of it.
+  const savedOrder = new WeakMap();
+  for (const kind of ['pointerdown', 'dragstart', 'keydown']) {
+    document.addEventListener(kind, e => {
+      const list = e.target.closest?.('[data-reorder-savebar="1"]');
+      if (list && !savedOrder.has(list)) savedOrder.set(list, orderOf(list).join());
+    }, true);
+  }
+
   // Yellow save-bar wireup for any data-reorder-manual + data-reorder-savebar
   // sortable list. Matches the website admin's save-bar pattern: drag a
   // row, the bar fades in at the bottom-left of the viewport, click Save to
@@ -248,8 +258,8 @@
     document.addEventListener('reorder-changed', (e) => {
       const list = e.target.closest && e.target.closest('[data-reorder-savebar="1"]');
       if (!list) return;
-      dirtyList = list;
-      bar.hidden = false;
+      dirtyList = savedOrder.get(list) === orderOf(list).join() ? null : list;
+      bar.hidden = !dirtyList;
       bar.classList.remove('is-leaving');
       if (msg) msg.textContent = 'Unsaved changes';
       btn.disabled = false;
@@ -262,8 +272,7 @@
       if (!url) return;
       btn.disabled = true;
       btn.textContent = 'Saving…';
-      const order = Array.from(dirtyList.querySelectorAll(':scope > [data-item-id]'))
-        .map(x => x.dataset.itemId);
+      const order = orderOf(dirtyList);
       const category = dirtyList.dataset.reorderCategory || null;
       const payload = category ? { order, category } : { order };
       try {
@@ -275,7 +284,7 @@
         });
         if (!r.ok) throw new Error('save failed: ' + r.status);
         if (msg) msg.textContent = 'Saved';
-        const reload = () => window.location.reload();
+        const reload = () => { if (!window.tspLeaving) window.location.reload(); };
         bar.addEventListener('animationend', reload, { once: true });
         bar.classList.add('is-leaving');
         setTimeout(reload, 360);

@@ -11,11 +11,8 @@
   const served = { version: meta?.content.trim(), build: meta?.dataset.buildId?.trim() };
   let shown = false;
 
-  /** A save bar on the page or in a dialog, or the page builder, says there
-      are unsaved edits. */
-  const unsaved = () => Boolean(window.tspBuilderHost?.unsaved) ||
-    [...document.querySelectorAll(".fe-save-bar")].some(bar =>
-      !bar.classList.contains("is-leaving") && bar.checkVisibility({ visibilityProperty: true }));
+  /** A save bar, an open side pane (leaving.js) or the page builder says so. */
+  const unsaved = () => Boolean(window.tspBuilderHost?.unsaved) || window.tspAdmin.unsaved();
 
   /** This page's address, with a mark so the browser loads it anew even
       when it ends in a #tab. */
@@ -45,7 +42,7 @@
     }
     e.currentTarget.href = freshAddress();
     window.tspBuilderHost?.reopenNext();
-    window.tspLeaving = true; // the page's own guard (fe_studio.js) needn't ask again
+    window.tspLeaving = true; // leaving.js needn't ask again
   }
   function show(version) {
     shown = true;

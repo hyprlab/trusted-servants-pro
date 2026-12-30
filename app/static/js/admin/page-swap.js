@@ -85,10 +85,12 @@
   let swapped = false;
   // A [data-swap-nav] that the new page has too (matched by aria-label)
   // stays the same element: its links and current mark take the new
-  // page's, so its sliding highlight moves rather than being redrawn.
+  // page's, so its sliding highlight moves rather than being redrawn. A
+  // data-swap-nav="fresh", whose links differ from page to page (the run
+  // book's), is replaced instead.
   function keepNavs(doc) {
     const kept = [];
-    document.querySelectorAll("[data-swap-nav][aria-label]").forEach(nav => {
+    document.querySelectorAll('[data-swap-nav=""][aria-label]').forEach(nav => {
       const twin = doc.querySelector('[data-swap-nav][aria-label="' + CSS.escape(nav.getAttribute("aria-label")) + '"]');
       if (!twin) return;
       const mine = nav.querySelectorAll("a[href]"), theirs = twin.querySelectorAll("a[href]");
@@ -159,30 +161,46 @@
   }
   // Back or Forward after a swap: the address changed without its page,
   // so bring in the page it names the same way.
-  window.addEventListener("popstate", () => {
-    if (swapped) swapPage(location.href, { push: false }).catch(() => window.location.reload());
+  // Over unsaved edits the address goes back too until that is answered.
+  window.addEventListener("popstate", async () => {
+    if (!swapped) return;
+    const to = location.href, { unsaved, mayLeave, editedAt } = window.tspAdmin;
+    const held = unsaved();
+    if (held) {
+      history.pushState(null, "", editedAt());
+      if (!(await mayLeave({ swap: true }))) return;
+    }
+    swapPage(to, { push: held }).catch(() => window.location.assign(to));
   });
   window.tspSwapPage = swapPage;
+  // The link that was used is a new one after the swap: focus stays on it.
+  function refocus(a) {
+    if (a.isConnected || document.activeElement !== document.body) return;
+    const links = [...document.querySelectorAll("[data-swap-nav] a[href]")], same = read => links.find(x => read(x) === read(a));
+    // By its words when it leads elsewhere now: a heading that turns the order around.
+    (same(x => x.getAttribute("href")) || same(x => x.textContent))?.focus({ preventScroll: true });
+  }
   // Links in a [data-swap-nav], and links marked data-swap, load in
   // place: a plain click swaps the page (a nav's clicked part turns
   // current at once); anything else, or a failed fetch, is an ordinary
   // navigation.
-  document.addEventListener("click", e => {
+  document.addEventListener("click", async e => {
     const a = e.target.closest("[data-swap-nav] a[href], a[data-swap][href]");
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (a.target && a.target !== "_self") return;
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin) return;
     e.preventDefault();
-    if (url.href === location.href) return;
+    if (url.href === location.href || !(await window.tspAdmin.mayLeave({ swap: true }))) return;
     const nav = a.closest("[data-swap-nav]");
     if (nav) {
-      nav.querySelectorAll('[aria-current="page"]').forEach(x => x.removeAttribute("aria-current"));
-      a.setAttribute("aria-current", "page");
+      const on = nav.querySelectorAll("[aria-current]"), mark = on.length ? on[0].getAttribute("aria-current") : "page";
+      on.forEach(x => x.removeAttribute("aria-current"));
+      a.setAttribute("aria-current", mark);
       revealCurrent(nav, true);
     }
     document.documentElement.classList.add("is-live-loading");
-    swapPage(url.href).catch(() => location.assign(url.href))
+    swapPage(url.href).then(() => refocus(a), () => location.assign(url.href))
       .finally(() => document.documentElement.classList.remove("is-live-loading"));
   });
 

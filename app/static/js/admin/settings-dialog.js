@@ -88,6 +88,19 @@
     // the form was committed via Enter, the per-form submit handler, or
     // the batched save bar.
     async function submitSettingsForm(f) {
+      const state = sbStates.get(f), takeBack = state?.sending();
+      let editedSince = false;
+      try {
+        const data = await postSettingsForm(f, () => { editedSince = Boolean(state?.differs()); });
+        // The save may have changed fields itself, such as emptied a password.
+        if (!editedSince) state?.settle();
+        return data;
+      } catch (problem) {
+        takeBack?.();
+        throw problem;
+      }
+    }
+    async function postSettingsForm(f, answered) {
       const r = await fetch(f.action, {
         method: (f.method || "POST").toUpperCase(),
         body: new FormData(f),
@@ -95,6 +108,7 @@
         credentials: "same-origin",
         redirect: "follow",
       });
+      answered();
       if (!r.ok) throw new Error("HTTP " + r.status);
       let data = null;
       const ct = r.headers.get("content-type") || "";
@@ -345,6 +359,8 @@
     const sbBtn = document.getElementById("settings-save-bar-btn");
     const sbMsg = sbBar && sbBar.querySelector(".fe-save-bar-msg");
     const sbDirty = new Set();
+    const sbStates = new Map(); // form -> what form-state.js knows of it
+    let sbSaving = false;
     // Panes that are pages of their own (Users, Global, in iframes)
     // report unsaved changes here through window.tspSettingsHost, with
     // the function that saves them: "<pane>:<key>" → save().
@@ -402,7 +418,8 @@
         sbBar.classList.add("is-leaving");
         setTimeout(() => {
           sbBar.style.width = "";  // release the locked width set on click
-          sbDirty.clear();
+          // One edited again while it was being saved stays.
+          for (const f of [...sbDirty]) if (!sbStates.get(f).differs()) sbDirty.delete(f);
           if (!sbCount()) sbHide(); else sbShow();
         }, 320);
       }
@@ -417,7 +434,15 @@
           const wrap = b.closest(".form-actions, .branding-save-row");
           (wrap || b).classList.add("savebar-hidden");
         });
-        const onChange = () => { sbDirty.add(f); sbShow(); };
+        const state = window.tspAdmin.trackForm(f);
+        sbStates.set(f, state);
+        const onChange = event => {
+          const edited = state.edited(event);
+          if (edited) sbDirty.add(f);
+          if (sbSaving) return;
+          if (!edited) sbDirty.delete(f);
+          sbShow();
+        };
         f.addEventListener("input", onChange);
         f.addEventListener("change", onChange);
       });
@@ -429,7 +454,7 @@
         // (N sections)" → "Saving…" → "Saved". Width is released in
         // sbHideAfterSave so the next dirty cycle re-measures.
         sbBar.style.width = sbBar.offsetWidth + "px";
-        sbBtn.disabled = true;
+        sbSaving = sbBtn.disabled = true;
         sbBtn.textContent = "Saving…";
         sbMsg.textContent = "Saving…";
         const forms = [...sbDirty];
@@ -445,6 +470,7 @@
           try { await save(); sbPanes.delete(id); }
           catch (err) { failures.push(err); }
         }
+        sbSaving = false;
         if (!failures.length) {
           sbHideAfterSave();
         } else {

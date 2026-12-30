@@ -465,12 +465,15 @@ form[data-savebar-row].is-dirty {
   .has-pane .layout { padding-right: var(--pane-now); }
   /* Its head is as tall as the top bar, so their lower edges are one line. */
   .modal--drawer .modal-head { min-height: var(--topbar-h, 61px); }
-  .has-pane :is(.flashes, .tsp-toast-host, .version-update-banner) { right: calc(var(--pane-now) + 20px); }
 }
 @media (min-width: 901px) and (max-width: 1499px) {
   .has-pane .layout { grid-template-columns: 0 1fr; }
   .has-pane .sidebar { transform: translateX(-100%); visibility: hidden;
     transition: transform var(--sub-ms) var(--sub-ease), visibility 0s linear var(--sub-ms); }
+  /* The menu button brings it back over the page, as on a phone. */
+  .has-pane .menu-btn { display: grid; place-items: center; }
+  .has-pane .sidebar.open { transform: none; visibility: visible; z-index: 30; box-shadow: var(--shadow-hover);
+    transition: transform var(--sub-ms) var(--sub-ease), visibility 0s linear 0s; }
   .has-pane .fe-save-bar { display: none; }
 }
 @media (max-width: 900px) {

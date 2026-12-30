@@ -91,6 +91,7 @@
     if (!toggle || !field) return;
     function sync() {
       field.hidden = !toggle.checked;
+      if (input) input.disabled = !toggle.checked; // not part of the form while off
       if (toggle.checked && input && !input.value) {
         var d = new Date();
         d.setDate(d.getDate() + 7);

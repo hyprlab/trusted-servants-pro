@@ -97,6 +97,24 @@ Tools: `list_screens`, `read_screen`, `submit_form`, `list_actions`, `call_actio
 
 Nothing is sent until outgoing email is set up under **Settings → Domain / Email**. Emails to visitors, and to people about their own account, aren't in the list.
 
+## Run book
+
+The run book is where the admins write down what keeps things running. Only admins see it, and it is off until you turn on **Run Book** under **Settings → Modules**.
+
+- **Procedures** are steps to follow, written like any other text in TS Pro, with pictures. Four outlines get you started: the website is down, restoring a backup, a Zoom meeting that won't start and a new admin. A procedure can remind admins to check that it is still right.
+- **Accounts** are the accounts the group depends on: what each is for, where its password is kept, when it was last changed, where its two-factor codes go, where to get help and who can sign in. Click one to open its page, where you also add its people and renewals. **Choose someone** lists the TS Pro users and the people already in the run book, and **Someone new** is for anyone else. **Remove** beside a name takes that person off the account; they stay in the run book. When its password is changed, choose **Mark password changed** there: anyone who has left is taken off, and everyone else shows as needing the new password until you choose **Mark as given**. If you have the same email address in the run book as in TS Pro, you are left out.
+- **Renewals** are dates that can't be missed, such as the domain name, hosting, insurance or the phone line. Each one belongs to an account, and is added and edited on that account's page. This list has those of every account, the next one first. Deleting an account deletes its renewals. **Settings → Email Alerts** says who is emailed, ahead of the date and again on the day. Until email is set up, reminders only show in Needs attention and in notifications.
+- **People** are the ones who can sign in to those accounts. Add someone on an account's page. They are in the run book once, for every account they can sign in to, and needn't have a TS Pro account.
+- **Needs attention** has the renewals that are near, the procedures to check again, the passwords known to someone who has left, and their TS Pro account while they can still sign in. **Keep it** is for someone who goes on using TS Pro.
+- When someone leaves a service position, open them under **People** and choose **Mark as left**. Their page lists every account they can sign in to: mark each password as you change it. That is for the whole account, so with a shared one it is done for everyone. A changed one stays on the list in gray, with **Undo** until that password is changed again. The ones still to change are in Needs attention.
+- **Print offline copy** opens the whole run book on one page in a new tab, to print or download. Make one: you need the run book most when the server is down.
+
+### It isn't a password manager
+
+Keep passwords in a password manager such as Bitwarden or KeePassXC, and write in the run book where they are. The run book isn't encrypted by itself: every admin can read it, and so can anyone with the server or an unencrypted backup.
+
+TS Pro asks before it saves something that looks like a password. It can miss one. If a password was saved in a procedure, take it out, delete the earlier versions that have it (**Versions**, beside the procedure), and change the password. Backups made in the meantime still have it.
+
 ## Email style
 
 The emails TS Pro sends take their colors, fonts and corners from the website that is on. Their layout is always the same.

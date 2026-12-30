@@ -1,0 +1,27 @@
+{#- The run book's lists: the parts at the left, the list of one beside them
+    (the File Browser layout, _list_page.html). `part` is the one shown. -#}
+{% extends "base.html" %}
+{% from "_help_chip.html" import chip, hrow %}
+{% from "_row_menu.html" import row_menu %}
+{% from "_list_page.html" import search_form, side_link %}
+{% from "runbook/_parts.html" import hidden, day, confirm_delete, empty %}
+{% block heading %}Run Book{% endblock %}
+{% block heading_help %}The Run Book contains all the information needed to maintain various accounts and services for this fellowship. NEVER store passwords here as the contents of the Run Book are not encrypted.{% endblock %}
+{% block content %}
+<div class="fb-pick fb-pick--page lst-page">
+<aside class="fb-side" aria-label="Run book">
+  {% block side_top %}{% endblock %}
+  <nav class="fb-side-group fb-side-keep rb-parts" aria-label="Parts of the run book" data-swap-nav="fresh">
+    <h3 class="fb-side-title">Run book</h3>
+    {% if to_do or part == 'attention' %}{{ side_link(url_for('main.runbook_attention'), 'bell', 'Needs attention', to_do|length, part == 'attention') }}{% endif %}
+    {{ side_link(url_for('main.runbook'), 'clipboard', 'Procedures', totals.pages, part == 'pages') }}
+    {{ side_link(url_for('main.runbook_accounts'), 'key', 'Accounts', totals.accounts, part == 'accounts') }}
+    {{ side_link(url_for('main.runbook_renewals'), 'calendar-clock', 'Renewals', totals.renewals, part == 'renewals') }}
+    {{ side_link(url_for('main.runbook_people'), 'users', 'People', totals.people, part == 'people') }}
+    <a class="fb-side-link" href="{{ url_for('main.runbook_offline') }}" target="_blank" title="Opens in a new tab">{{ icon('printer') }}<span>Print offline copy</span><span class="fe-subnav-ext">{{ icon('external-link') }}</span></a>
+  </nav>
+</aside>
+<div class="fb-pick-main rb-main" data-live="main"><section class="card fb lst">{% block list %}{% endblock %}</section></div>
+</div>
+<script type="module" src="{{ url_for('static', filename='js/admin/runbook.js', v=app_build_id) }}"></script>
+{% endblock %}

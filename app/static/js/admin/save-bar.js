@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // The website admin's yellow save bar (_frontend_subnav.html): it shows once
-// any form on the page has unsaved edits, and Save posts each of those forms
+// any form on the page has unsaved edits, leaves once they are undone
+// (form-state.js), and Save posts each of those forms
 // and reloads, so the fields show what the server made of them.
 // Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 "use strict";
@@ -12,6 +13,7 @@
   const btn = document.getElementById("fe-save-bar-btn");
   const msg = bar?.querySelector(".fe-save-bar-msg");
   const dirty = new Set();
+  const states = new Map(); // form -> what form-state.js knows of it
   let saving = false, reloading = false, label = "Save", turn = 0;
 
   // ———— Showing and hiding ————
@@ -68,12 +70,20 @@
     form.__feSaveBound = true;
     // Back and Reload would bring unsaved text into the fields with no bar.
     form.setAttribute("autocomplete", "off");
-    const edited = () => { dirty.add(form); show(); };
+    const state = window.tspAdmin.trackForm(form);
+    states.set(form, state);
+    const edited = event => {
+      if (state.edited(event)) { dirty.add(form); show(); return; }
+      dirty.delete(form);
+      // While it saves, or leaves after a save, the bar is not ours to hide.
+      if (saving || bar.classList.contains("is-leaving")) return;
+      if (dirty.size) show(); else hide();
+    };
     form.addEventListener("input", edited);
     form.addEventListener("change", edited);
-    new MutationObserver(records => { if (fieldsMoved(records)) edited(); }).observe(form, { childList: true, subtree: true });
+    new MutationObserver(records => { if (fieldsMoved(records)) edited(null); }).observe(form, { childList: true, subtree: true });
     // A form just made can be saved as it is.
-    if (form.matches("[data-fe-savebar-force]")) edited();
+    if (form.matches("[data-fe-savebar-force]")) { state.force(); edited(null); }
   }
   /** Forms put in later, such as a mega menu's blocks. */
   function trackNew(records) {
@@ -108,18 +118,20 @@
   async function save() {
     if (!dirty.size) { bar.hidden = true; return; }
     const forms = [...dirty], files = filesOf(forms);
+    const takeBack = forms.map(f => states.get(f).sending());
     begin();
     try {
       for (const form of forms) await post(form);
     } catch {
       saving = false;
+      takeBack.forEach(back => back());
       forms.forEach(f => dirty.add(f));
       rest();
       msg.textContent = "Save failed — try again";
       return;
     }
     saving = false;
-    if (!dirty.size) { leave(staysOpen(forms) ? hide : reload); return; }
+    if (!dirty.size) { leave(window.tspLeaving || staysOpen(forms) ? hide : reload); return; }
     // Edited meanwhile: the page stays, without the files that are now sent.
     files.forEach(([input, file]) => { if (file && input.files[0] === file) input.value = ""; });
     rest();

@@ -1,0 +1,40 @@
+{#- Pieces the run book's screens share. -#}
+{% from "_list_page.html" import sort_link %}
+{% macro hidden() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro day(d) %}{{ d.strftime('%b %-d, %Y') if d else '' }}{% endmacro %}
+
+{% macro confirm_delete(action, name, about) %}<div class="row-menu-sep" role="separator"></div>
+<form method="post" action="{{ action }}" data-confirm-title="Delete {{ name }}?" data-confirm="{{ about }}">{{ hidden() }}<button class="row-menu-item row-menu-item-danger">{{ icon('trash') }}<span>Delete</span></button></form>{% endmacro %}
+
+{#- What to know before deleting someone; `user` is their TS Pro account, if any. -#}
+{% macro about_deleting(p, user=none) %}{% if p.accounts %}They are taken off {{ p.accounts|map(attribute='name')|join(', ') }}. If they know a password there, change it first. {% endif %}{% if p.has_left and user and not user.disabled and not p.keeps_user %}Their TS Pro account still works, and nothing will remind you of it. {% endif %}This can't be undone.{% endmacro %}
+
+{#- An empty list; the caller supplies the button. -#}
+{% macro empty(ico, text) %}<div class="fb-empty"><span class="fb-empty-icon" aria-hidden="true">{{ icon(ico) }}</span><p>{{ text }}</p>{{ caller() }}</div>{% endmacro %}
+
+{#- People and renewals are added on the page of an account. -#}
+{% macro to_accounts() %}<a class="btn btn-sm" href="{{ url_for('main.runbook_accounts') }}">{{ icon('key') }} Open Accounts</a>{% endmacro %}
+
+{#- When a renewal is due, standing out once it is time. -#}
+{% macro when(r, due, now) %}{% if r.is_done %}<span class="muted">Done {{ day(r.renewed_on) }}</span>{% elif due.is_due(r, now) %}<span class="post-chip {{ 'post-chip-danger' if r.due_on < now else 'post-chip-warning' }}">{{ day(r.due_on) }}, {{ due.in_days(r.due_on, now) }}</span>{% else %}{{ day(r.due_on) }}{% endif %}{% endmacro %}
+
+{#- The fields of a renewal, or of a new one (forms.renewals). -#}
+{% set EVERY = {0: 'Once', 1: 'Every month', 3: 'Every 3 months', 6: 'Every 6 months', 12: 'Every year', 24: 'Every 2 years', 36: 'Every 3 years', 60: 'Every 5 years'} %}
+{% set AHEAD = {7: 'A week ahead', 14: 'Two weeks ahead', 30: 'A month ahead', 60: 'Two months ahead', 90: 'Three months ahead'} %}
+{% macro options(all, chosen) %}{% for n, label in all.items() %}<option value="{{ n }}"{% if n == chosen %} selected{% endif %}>{{ label }}</option>{% endfor %}{% endmacro %}
+{% macro renewal_fields(r=none) %}<input type="hidden" name="renewal_id" value="{{ r.id if r }}">
+  <label>Name<input name="renewal_name" required maxlength="160" value="{{ r.name if r }}" placeholder="Service name" autocomplete="off"></label>{{ caller() if caller }}
+  <label>Due on<input type="date" name="renewal_due_on" required value="{{ r.due_on if r }}"></label>
+  <label>Cost<input name="renewal_cost" maxlength="80" value="{{ r.cost if r }}" placeholder="$18 a year"></label>
+  <label>Repeats<select name="renewal_every_months">{{ options(EVERY, r.every_months if r else 12) }}</select></label>
+  <label>Remind<select name="renewal_remind_days">{{ options(AHEAD, r.remind_days if r else 30) }}</select></label>
+  <label class="rb-wide">Notes<textarea name="renewal_notes" rows="2" placeholder="How it is paid, and by whom">{{ r.notes if r }}</textarea></label>{% endmacro %}
+
+{#- A column heading that sorts the list, and turns it around when it does
+    already (in_order in routes/runbook.py). Import it with context. -#}
+{% macro sort_th(key, label, cls='') %}{% set on = sort.lstrip('-') == key %}{% set down = sort.startswith('-') %}<th{% if cls %} class="{{ cls }}"{% endif %}{% if on %} aria-sort="{{ 'descending' if down else 'ascending' }}"{% endif %}>
+  {{- sort_link(url_for(request.endpoint, sort='-' ~ key if on and not down else key, q=q or none), label, on, 'desc' if down else 'asc') }}</th>{% endmacro %}
+
+{#- Links to the accounts someone can sign in to. -#}
+{% macro their_accounts(rows) %}{% if rows %}<div class="fb-sub">{{ icon('key') }} {% for a in rows %}<a href="{{ url_for('main.runbook_account', account_id=a.id) }}">{{ a.name }}</a>{{ ', ' if not loop.last }}{% endfor %}</div>{% endif %}{% endmacro %}

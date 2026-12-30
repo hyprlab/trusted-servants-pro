@@ -67,7 +67,11 @@
       m.classList.toggle("pane-under", i < stack.length - 1);
       m.querySelector(".modal-panel").setAttribute("aria-modal", String(covered));
     });
-    root.classList.toggle("has-pane", stack.length > 0 || guest !== null);
+    const some = stack.length > 0 || guest !== null;
+    if (some !== root.classList.contains("has-pane")) {
+      root.classList.toggle("has-pane", some);
+      document.querySelector(".sidebar")?.classList.remove("open"); // what the menu button showed
+    }
     if (!popupsBelow(null)) document.body.style.overflow = covered ? "hidden" : "";
   }
   /** Room for a pane that a page draws itself. `close` is called when another

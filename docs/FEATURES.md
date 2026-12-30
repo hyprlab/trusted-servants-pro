@@ -90,6 +90,16 @@ things up.
 - Send Markdown updates to trusted servants by group, with a delivery record
   for every copy.
 
+## Run book
+
+- For admins only: procedures with outlines to start from and earlier versions,
+  the accounts the group depends on, renewals and people.
+- Says where each password is kept and who can sign in, never the password.
+- Emails ahead of a renewal, and reminders to check a procedure again.
+- Lists the passwords to change when someone leaves, and who still needs a
+  shared one after it changes.
+- An offline copy to print or download.
+
 ## Alert bar
 
 - Admins post a message to everyone signed in, on the dashboard, above the top

@@ -95,6 +95,16 @@ window.tspAdmin = {};
       if (side.contains(e.target) || (menu && menu.contains(e.target))) return;
       side.classList.remove("open");
     });
+    // Escape closes what is on top only: the Sign out question (the browser
+    // does that), a pop-up, then the sidebar, and a side pane last.
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      if (document.querySelector("#signout-ask:popover-open")) { e.stopPropagation(); return; }
+      if (!side.classList.contains("open") || document.querySelector(".modal.open:not(.modal--drawer)")) return;
+      e.stopPropagation();
+      side.classList.remove("open");
+      menu.focus();
+    }, true);
     side.addEventListener("click", e => {
       if (e.target.closest("nav a")) side.classList.remove("open");
     });

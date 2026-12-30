@@ -83,6 +83,14 @@ SYSTEM = (
         switch="storage_alert_enabled",
     ),
 )
+RENEWALS = Alert(
+    "renewals",
+    "Renewals coming up",
+    "When a renewal in the run book is due soon, and again on the day.",
+    "calendar-clock",
+    field="runbook_alert_to",
+    last=ADMINS,
+)
 WEBSITE = (
     Alert(
         "access",
@@ -148,7 +156,7 @@ def every(site):
     """The alerts of this install: its website's, then the system's."""
     from . import websites
 
-    return [*websites.of(site).alerts(), *SYSTEM]
+    return [*websites.of(site).alerts(), *SYSTEM, *([RENEWALS] if site.runbook_enabled else [])]
 
 
 def find(site, key):
