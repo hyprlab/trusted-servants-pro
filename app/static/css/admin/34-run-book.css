@@ -32,11 +32,10 @@
 :is(.rb-changed, .rb-mark) { display: flex; align-items: center; gap: var(--gap-lg); margin-left: auto; }
 .rb-changed { color: var(--muted); font-size: var(--fs-sm); }
 .rb-changed > span { display: inline-flex; align-items: center; gap: var(--gap-xs); }
-.rb-next { max-width: 320px; }
 /* What shows follows the box: all of it when ticked, the name alone when
    not, and in gray, with the way back, once the password was changed. */
 .rb-changes > li:has(.check input:checked) .rb-changed,
-.rb-changes > li:not(:has(.check input:checked)) :is(.rb-mark, .rb-next),
+.rb-changes > li:not(:has(.check input:checked)) .rb-mark,
 .rb-changes > li:not(.is-changed, :has(.check input:checked)) :is(a, dl) { display: none; }
 .rb-changes > li:not(.is-changed, :has(.check input:checked)) { padding: var(--gap-lg) 0; }
 .form .is-changed:not(:has(.check input:checked)) :is(.check, dd, a) { color: var(--muted); font-weight: 400; }

@@ -53,8 +53,6 @@ def runbook_person(person_id=None):
         "people",
         person=person,
         items=[(a, c, c is not None and handover.can_undo(c)) for a, c in rows],
-        others=[p for p in by_name(RunbookPerson) if p is not person and not p.has_left],
-        successor=handover.successor,
         user=_user_of(person) if person else None,
     )
 
@@ -64,16 +62,16 @@ def _back_to(person):
 
 
 def _read(person):
-    """Take over what is on the page. Every button on it sends all of it, so
+    """Keep what is on the page. Every button on it sends all of it, so
     nothing typed is lost."""
-    return read_form(person, forms.person, handover.choose)
+    return read_form(person, forms.person)
 
 
 @bp.route("/runbook/people/new", methods=["POST"])
 @runbook_required
 def runbook_person_add():
     back = url_for("main.runbook_person")
-    return add_page(RunbookPerson(), "people", back, forms.person, handover.choose)
+    return add_page(RunbookPerson(), "people", back, forms.person)
 
 
 @bp.route("/runbook/people/<int:person_id>", methods=["POST"])
@@ -81,7 +79,7 @@ def runbook_person_add():
 def runbook_person_save(person_id):
     person = db.session.get(RunbookPerson, person_id) or abort(404)
     back = url_for("main.runbook_person", person_id=person.id)
-    return save_page(person, back, forms.person, handover.choose)
+    return save_page(person, back, forms.person)
 
 
 # ———— Handing over ————
@@ -119,7 +117,7 @@ def runbook_keeps_user(person_id):
 @bp.route("/runbook/people/<int:person_id>/changed/<int:account_id>", methods=["POST"])
 @runbook_required
 def runbook_handed_over(person_id, account_id):
-    """The password was changed: whoever was chosen takes this person's place."""
+    """The password was changed: this person no longer knows it."""
     person = db.session.get(RunbookPerson, person_id) or abort(404)
     account = db.session.get(RunbookAccount, account_id) or abort(404)
     if not _read(person):

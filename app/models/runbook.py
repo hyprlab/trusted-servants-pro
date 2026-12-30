@@ -102,7 +102,6 @@ class RunbookAccount(db.Model):
         cascade="all, delete-orphan",
         order_by="RunbookPasswordChange.id",
     )
-    takeovers = db.relationship("RunbookTakeover", back_populates="account", cascade="all, delete-orphan")
 
     @property
     def who(self):
@@ -139,19 +138,6 @@ class RunbookPerson(db.Model):
         back_populates="people",
         order_by="RunbookPasswordChange.id",
     )
-    took_over = db.relationship("RunbookPasswordChange", back_populates="added")
-    takeovers = db.relationship(  # who is to take over from them
-        "RunbookTakeover",
-        foreign_keys="RunbookTakeover.person_id",
-        back_populates="person",
-        cascade="all, delete-orphan",
-    )
-    chosen_for = db.relationship(  # from whom they are to take over
-        "RunbookTakeover",
-        foreign_keys="RunbookTakeover.to_id",
-        back_populates="to",
-        cascade="all, delete-orphan",
-    )
 
     @property
     def reach(self):
@@ -170,28 +156,8 @@ class RunbookPasswordChange(db.Model):
     )
     changed_on = db.Column(db.Date, nullable=False)
     before = db.Column(db.Date)  # the account's date until then
-    added_id = db.Column(db.Integer, db.ForeignKey("runbook_people.id", ondelete="SET NULL"))
     account = db.relationship("RunbookAccount", back_populates="changes")
     people = db.relationship("RunbookPerson", secondary=runbook_change_people, back_populates="changes")
-    added = db.relationship("RunbookPerson", back_populates="took_over")  # who took over, if anyone
-
-
-class RunbookTakeover(db.Model):
-    """Who is to take over an account from someone, chosen before the
-    password is changed."""
-
-    __tablename__ = "runbook_takeover"
-
-    account_id = db.Column(
-        db.Integer, db.ForeignKey("runbook_account.id", ondelete="CASCADE"), primary_key=True
-    )
-    person_id = db.Column(
-        db.Integer, db.ForeignKey("runbook_people.id", ondelete="CASCADE"), primary_key=True
-    )
-    to_id = db.Column(db.Integer, db.ForeignKey("runbook_people.id", ondelete="CASCADE"), nullable=False)
-    account = db.relationship("RunbookAccount", back_populates="takeovers")
-    person = db.relationship("RunbookPerson", foreign_keys=[person_id], back_populates="takeovers")
-    to = db.relationship("RunbookPerson", foreign_keys=[to_id], back_populates="chosen_for")
 
 
 class RunbookRenewal(db.Model):
