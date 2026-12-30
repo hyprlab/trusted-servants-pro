@@ -11,7 +11,8 @@ widget.
 
 New features:
 
-- Run Book: choose a TS Pro user when adding a person
+- Run Book: choose a TS Pro user or Intergroup member when adding a person
+- Run Book: a mark beside people who are TS Pro users
 
 ## 6.11.1 — 2026-12-30 (latest)
 

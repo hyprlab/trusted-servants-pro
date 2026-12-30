@@ -3,10 +3,9 @@
 in to an account."""
 
 from datetime import date
-from types import SimpleNamespace
 
-from ..models import RunbookAccount, RunbookPerson, RunbookRenewal, User, db
-from . import secrets
+from ..models import RunbookAccount, RunbookPerson, RunbookRenewal, db
+from . import known, secrets
 
 
 class Refused(ValueError):
@@ -72,35 +71,14 @@ def _same_person(name, email):
     return (namesakes.filter_by(email="") if email else namesakes).first()
 
 
-def _of_user(user):
-    """What the run book takes over from a TS Pro user."""
-    return SimpleNamespace(
-        id=user.id,
-        username=user.username,
-        name=user.name or user.username,
-        email=user.email,
-        phone=user.phone or "",
-    )
-
-
-def other_users():
-    """The TS Pro users who aren't in the run book, by the rule of
-    ``_same_person``."""
-    people = RunbookPerson.query.all()
-    emails = {p.email.lower() for p in people if p.email}
-    names = {p.name.lower() for p in people if not p.email}
-    users = map(_of_user, User.query.filter_by(disabled=False))
-    return [u for u in users if u.email.lower() not in emails and u.name.lower() not in names]
-
-
 def _new_people(form):
-    """Who can sign in from now on and may not be in the run book yet: the TS
-    Pro users that were chosen, and the people typed in, each a row of fields.
-    Rows left empty are dropped."""
-    chosen = [(u.name, u.email, u.phone) for u in map(_of_user, _ticked(User, form, "user"))]
+    """Who can sign in from now on and may not be in the run book yet: the
+    ones TS Pro knows that were chosen, and the people typed in, each a row of
+    fields. Rows left empty are dropped."""
+    chosen = [(k.name, k.email, k.phone, k.role) for k in known.everyone() if k.is_ticked(form)]
     columns = (form.getlist(f"new_{name}") for name in ("name", "email", "phone"))
     added = {}
-    for typed_in in (*chosen, *zip(*columns, strict=False)):
+    for *typed_in, role in (*chosen, *((*row, "") for row in zip(*columns, strict=False))):
         name, email, phone = (" ".join(value.split()) for value in typed_in)
         if not (name or email or phone):
             continue
@@ -108,6 +86,7 @@ def _new_people(form):
         key = (email or name).lower()  # the same one twice, before they are saved
         person = _same_person(name, email) or added.get(key) or RunbookPerson(name=name, email=email)
         person.email, person.phone = person.email or email, person.phone or phone
+        person.role = person.role or role[:200]
         added[key] = person
         yield person
 

@@ -1,8 +1,7 @@
 {#- Someone in the run book: who they are, the accounts they can sign in to,
     and what is left to do with each when they leave. -#}
 {% extends "base.html" %}
-{% from "_row_menu.html" import row_menu %}
-{% from "runbook/_parts.html" import hidden, day, about_deleting, choice %}
+{% from "runbook/_parts.html" import hidden, day, about_deleting, choose %}
 {% block heading %}{{ 'Edit ' ~ person.name if person else 'Add a person' }}{% endblock %}
 {% block top_actions %}<a class="btn" href="{{ url_for('main.runbook_people') }}">← People</a>
   {% if not person %}<button form="rb-person-form" class="btn btn-primary">{{ icon('plus') }} Add the person</button>
@@ -15,7 +14,7 @@
   <section class="card st-studio post-studio" data-no-collapse><div class="st-body st-body--split">
     <div class="post-studio-main">
       <label class="post-title-field">Name<input name="name" required maxlength="160" class="post-title-input" value="{{ person.name if person }}"{% if not person %} autofocus{% endif %}></label>
-      {% if users %}<div class="rb-add">{% call row_menu('Choose a TS Pro user', cls='row-menu--start rb-pick') %}{% for p in users %}<button type="button" class="row-menu-item" role="menuitem" data-user="{{ p.username }}" data-fill="{{ {'name': p.name, 'email': p.email, 'phone': p.phone}|tojson|forceescape }}">{{ choice(p) }}</button>{% endfor %}{% endcall %}
+      {% if people %}<div class="rb-add">{{ choose(people, users) }}
         <div class="rb-linked" hidden><span class="badge badge-success" id="rb-linked">{{ icon('link') }} Linked to TS Pro user <span data-linked></span></span><button type="button" class="btn btn-sm" data-unfill aria-describedby="rb-linked">Remove</button></div></div>{% endif %}
       <h2 class="rb-title">Can sign in to</h2>
       {# Every account has all of its parts; which of them show follows its box (34-run-book.css). #}

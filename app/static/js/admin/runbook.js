@@ -39,9 +39,9 @@ document.addEventListener("click", e => {
   document.querySelector(pick ? `[data-unpick="${id}"]` : ".rb-pick [data-row-menu-btn]").focus();
 });
 
-// ———— Adding a person who is a TS Pro user ————
+// ———— Adding a person TS Pro knows already ————
 
-/** Fill in what TS Pro knows about the user who was chosen. A field they have
+/** Fill in what TS Pro knows about whoever was chosen. A field they have
     nothing for keeps what was typed there. */
 function fillIn({ form }, known) {
   for (const [name, value] of Object.entries(known)) {
@@ -57,20 +57,20 @@ function showLinked(form) {
   const linked = form.querySelector(".rb-linked");
   if (!linked) return;
   const email = form.elements.email.value.trim().toLowerCase();
-  const user = email && [...form.querySelectorAll("[data-fill]")].find(item => JSON.parse(item.dataset.fill).email.toLowerCase() === email);
+  const user = email && [...form.querySelectorAll("[data-user]")].find(item => JSON.parse(item.dataset.fill).email.toLowerCase() === email);
   linked.hidden = !user;
   form.querySelector(".rb-pick").hidden = Boolean(user);
   linked.querySelector("[data-linked]").textContent = user ? user.dataset.user : "";
 }
 document.addEventListener("click", e => {
-  const user = e.target.closest("[data-fill]"), unlink = e.target.closest("[data-unfill]");
-  if (user) {
-    fillIn(user, JSON.parse(user.dataset.fill));
-    user.form.querySelector("[data-unfill]").focus();
+  const known = e.target.closest("[data-fill]"), unlink = e.target.closest("[data-unfill]");
+  if (known) {
+    fillIn(known, JSON.parse(known.dataset.fill));
+    known.form.querySelector(".rb-linked:not([hidden]) [data-unfill], .rb-pick:not([hidden]) [data-row-menu-btn]").focus();
   }
   if (unlink) {
     unlink.form.elements.email.dataset.filled = unlink.form.elements.email.value;
-    fillIn(unlink, { name: "", email: "", phone: "" });
+    fillIn(unlink, { name: "", role: "", email: "", phone: "" });
     unlink.form.querySelector(".rb-pick [data-row-menu-btn]").focus();
   }
 });

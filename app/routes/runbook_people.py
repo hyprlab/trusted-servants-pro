@@ -6,7 +6,7 @@ from flask import abort, flash, redirect, request, url_for
 
 from .. import activity
 from ..models import RunbookAccount, RunbookPasswordChange, RunbookPerson, User, db
-from ..runbook import forms, handover
+from ..runbook import forms, handover, known
 from .core import bp
 from .runbook import in_order, matching, render, runbook_required
 from .runbook_records import add_page, by_name, mark_changed, mark_given, mark_undone, read_form, save_page
@@ -24,7 +24,7 @@ def runbook_people():
     q = request.args.get("q", "").strip()
     rows = matching(by_name(RunbookPerson), q, "name", "role", "phone", "email", "notes")
     rows, sort = in_order(rows, COLUMNS, "name")
-    return render("people", "people", rows=rows, q=q, sort=sort)
+    return render("people", "people", rows=rows, q=q, sort=sort, users=known.user_emails())
 
 
 # ———— One person ————
@@ -52,7 +52,8 @@ def runbook_person(person_id=None):
         items=[(a, c, c is not None and handover.can_undo(c)) for a, c in rows],
         news=[a for a in person.accounts if person in handover.waiting(a)] if person else [],
         user=_user_of(person) if person else None,
-        users=[] if person else sorted(forms.other_users(), key=lambda u: u.name.lower()),
+        users=known.user_emails(),
+        people={} if person else known.grouped(known.others()),
     )
 
 
