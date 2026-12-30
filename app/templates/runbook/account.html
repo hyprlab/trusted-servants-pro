@@ -14,7 +14,8 @@
       <label class="post-title-field">Name<input name="name" required maxlength="160" class="post-title-input" value="{{ account.name if account }}" placeholder="Domain registrar"{% if not account %} autofocus{% endif %}></label>
       <h2 class="rb-title">Who can sign in</h2>
       {% if people %}<ul class="rb-changes">{% for p in people %}<li>
-        <div class="rb-change-head"><label class="check"><input type="checkbox" name="person" value="{{ p.id }}"{% if p in holders %} checked{% endif %}><span>{{ p.name }}</span></label>{% if p.has_left %}<span class="badge badge-warning">Has left</span>{% endif %}<a href="{{ url_for('main.runbook_person', person_id=p.id) }}">Edit</a></div>
+        <div class="rb-change-head"><label class="check"><input type="checkbox" name="person" value="{{ p.id }}"{% if p in holders %} checked{% endif %}><span>{{ p.name }}</span></label>{% if p.has_left %}<span class="badge badge-warning">Has left</span>{% endif %}<a href="{{ url_for('main.runbook_person', person_id=p.id) }}">Edit</a>
+          {% if p in news %}<div class="rb-mark"><span class="badge badge-warning">Needs the new password</span><button class="rb-undo" formaction="{{ url_for('main.runbook_account_given', account_id=account.id, person_id=p.id) }}" aria-label="{{ p.name }} has the new password">Mark as given</button></div>{% endif %}</div>
         {% if p.role or p.phone or p.email %}<dl class="pe-facts">{% if p.role %}<dt>What they do</dt><dd>{{ p.role }}</dd>{% endif %}
           {% if p.phone %}<dt>Phone</dt><dd><a href="tel:{{ p.phone|replace(' ', '') }}">{{ p.phone }}</a></dd>{% endif %}
           {% if p.email %}<dt>Email</dt><dd><a href="mailto:{{ p.email }}">{{ p.email }}</a></dd>{% endif %}</dl>{% endif %}</li>{% endfor %}</ul>{% endif %}
@@ -38,7 +39,9 @@
         <p class="muted small">DO NOT store passwords here. Keep passwords securely in a password manager or offline.</p>
         <label>Where it is kept<input name="kept_in" maxlength="300" value="{{ account.kept_in if account }}" placeholder="Bitwarden, in the Web folder"></label>
         <label>Last changed<input type="date" name="changed_on" value="{{ account.changed_on if account and account.changed_on }}"></label>
-        <label>Where its two-factor codes go<input name="second_factor" maxlength="300" value="{{ account.second_factor if account }}" placeholder="The authenticator on the office phone"></label></div>
+        <label>Where its two-factor codes go<input name="second_factor" maxlength="300" value="{{ account.second_factor if account }}" placeholder="The authenticator on the office phone"></label>
+        {% if account %}<div class="rb-side-actions">{% if change %}<div class="rb-changed"><span>{{ icon('check') }} Password changed today</span><button class="rb-undo" formaction="{{ url_for('main.runbook_account_undo', account_id=account.id, change_id=change.id) }}" aria-label="Undo: the password wasn't changed">Undo</button></div>
+          {% else %}<button class="btn btn-sm" formaction="{{ url_for('main.runbook_account_changed', account_id=account.id) }}">{{ icon('check') }} Mark password changed</button>{% endif %}</div>{% endif %}</div>
       {% if renewals %}<div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('calendar-clock') }}Renewals</h3>
         <dl class="pe-facts">{% for r in renewals %}<dt>{{ r.name }}</dt><dd><a href="{{ url_for('main.runbook_renewals', q=r.name) }}">{{ 'Done ' ~ day(r.renewed_on) if r.is_done else day(r.due_on) }}</a></dd>{% endfor %}</dl></div>{% endif %}
     </div></div>

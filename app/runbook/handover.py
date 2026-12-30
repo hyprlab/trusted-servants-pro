@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Handing over: each password someone knows is changed, and kept on their
-list as changed so that it can be undone."""
+"""A password is changed: who left no longer knows it, and keeps it on their
+list as changed so that it can be undone. Who stays is given the new one."""
 
 from ..models import RunbookPasswordChange
 
@@ -25,13 +25,29 @@ def items(person):
     return sorted(rows, key=lambda row: (row[0].name.lower(), row[0].id))
 
 
-def change(account, person, today):
-    """The password is a new one: this person doesn't know it, nor does anyone
-    else who left."""
-    gone = [p for p in account.people if p is person or p.has_left]
+def change(account, today, by=""):
+    """The password is a new one, for everyone who signs in with it. Who left
+    doesn't know it. The others are to be given it, but for whoever changed it
+    (``by``, an email address)."""
+    gone = [p for p in account.people if p.has_left]
     account.people = [p for p in account.people if p not in gone]
-    account.changes.append(RunbookPasswordChange(changed_on=today, before=account.changed_on, people=gone))
+    news = [p for p in account.people if not by or p.email.lower() != by.lower()]
+    account.changes.append(
+        RunbookPasswordChange(changed_on=today, before=account.changed_on, people=gone, waiting=news)
+    )
     account.changed_on = today
+
+
+def waiting(account):
+    """Who can sign in and still needs the new password."""
+    change = latest(account)
+    return [p for p in account.people if p in change.waiting and not p.has_left] if change else []
+
+
+def given(account, person):
+    """They have the new password now."""
+    if person in waiting(account):
+        latest(account).waiting.remove(person)
 
 
 def undo(change):

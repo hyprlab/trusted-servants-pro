@@ -29,8 +29,8 @@
 .form .rb-change-head .check { padding: 0; border: 0; background: none; font-size: var(--fs-md); font-weight: 600; }
 .rb-change-head > a { font-size: var(--fs-sm); }
 /* About the password as a whole: beside the name, away from the choice. */
-:is(.rb-changed, .rb-mark) { display: flex; align-items: center; gap: var(--gap-lg); margin-left: auto; }
-.rb-changed { color: var(--muted); font-size: var(--fs-sm); }
+:is(.rb-changed, .rb-mark) { display: flex; align-items: center; gap: var(--gap-lg); margin-left: auto; font-size: var(--fs-sm); }
+.rb-changed { color: var(--muted); }
 .rb-changed > span { display: inline-flex; align-items: center; gap: var(--gap-xs); }
 /* What shows follows the box: all of it when ticked, the name alone when
    not, and in gray, with the way back, once the password was changed. */
@@ -42,6 +42,7 @@
 .is-changed:not(:has(.check input:checked)) :is(.check, dl, .rb-change-head > a) { opacity: .65; }
 .rb-undo { padding: 0; border: 0; background: none; color: var(--access); font: inherit; font-weight: 500; cursor: pointer; }
 .rb-undo:hover { text-decoration: underline; }
+.rb-side-actions > .rb-changed { margin-left: 0; }
 .rb-side-actions { display: flex; flex-wrap: wrap; gap: var(--gap-sm); margin-top: var(--gap-lg); }
 .rb-old { margin: 0 0 var(--stack-gap); }
 .rb-read .rich-content > :first-child { margin-top: 0; }

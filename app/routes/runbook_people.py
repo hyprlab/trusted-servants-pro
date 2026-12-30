@@ -6,10 +6,10 @@ from flask import abort, flash, redirect, request, url_for
 
 from .. import activity
 from ..models import RunbookAccount, RunbookPasswordChange, RunbookPerson, User, db
-from ..runbook import due, forms, handover
-from .core import _get_site_setting, bp
+from ..runbook import forms, handover
+from .core import bp
 from .runbook import matching, render, runbook_required
-from .runbook_records import add_page, by_name, read_form, save_page
+from .runbook_records import add_page, by_name, mark_changed, mark_given, mark_undone, read_form, save_page
 
 
 @bp.route("/runbook/people")
@@ -53,6 +53,7 @@ def runbook_person(person_id=None):
         "people",
         person=person,
         items=[(a, c, c is not None and handover.can_undo(c)) for a, c in rows],
+        news=[a for a in person.accounts if person in handover.waiting(a)] if person else [],
         user=_user_of(person) if person else None,
     )
 
@@ -114,38 +115,41 @@ def runbook_keeps_user(person_id):
     return redirect(url_for("main.runbook_attention"))
 
 
+def _person_and_account(person_id, account_id):
+    person = db.session.get(RunbookPerson, person_id) or abort(404)
+    return person, db.session.get(RunbookAccount, account_id) or abort(404)
+
+
 @bp.route("/runbook/people/<int:person_id>/changed/<int:account_id>", methods=["POST"])
 @runbook_required
 def runbook_handed_over(person_id, account_id):
-    """The password was changed: this person no longer knows it."""
-    person = db.session.get(RunbookPerson, person_id) or abort(404)
-    account = db.session.get(RunbookAccount, account_id) or abort(404)
+    """The password was changed: this person, who has left, no longer knows it."""
+    person, account = _person_and_account(person_id, account_id)
     if not _read(person):
         return _back_to(person)
-    if person not in account.people:
+    if person not in account.people or not person.has_left:
         abort(404)
-    handover.change(account, person, due.today(_get_site_setting()))
-    activity.log("runbook.handover", summary=f"Password of {account.name} changed", commit=False)
-    db.session.commit()
-    flash(f"{account.name}: password changed today", "success")
+    mark_changed(account)
+    return _back_to(person)
+
+
+@bp.route("/runbook/people/<int:person_id>/given/<int:account_id>", methods=["POST"])
+@runbook_required
+def runbook_person_given(person_id, account_id):
+    person, account = _person_and_account(person_id, account_id)
+    if _read(person):
+        mark_given(account, person)
     return _back_to(person)
 
 
 @bp.route("/runbook/people/<int:person_id>/undo/<int:change_id>", methods=["POST"])
 @runbook_required
 def runbook_handover_undo(person_id, change_id):
-    """The password wasn't changed after all."""
     person = db.session.get(RunbookPerson, person_id) or abort(404)
     change = db.session.get(RunbookPasswordChange, change_id)
     # Undone in another tab, or the password was changed again since.
     if not change or person not in change.people or not handover.can_undo(change):
         flash("This can't be undone any more.", "danger")
-        return _back_to(person)
-    if not _read(person):
-        return _back_to(person)
-    name = change.account.name
-    handover.undo(change)
-    activity.log("runbook.handover", summary=f"Password of {name} not changed after all", commit=False)
-    db.session.commit()
-    flash(f"{name}: password still to change", "success")
+    elif _read(person):
+        mark_undone(change)
     return _back_to(person)

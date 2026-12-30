@@ -40,6 +40,7 @@ UNSEEN = {
     "password_reset_token",
     "runbook_account",
     "runbook_account_people",
+    "runbook_change_news",
     "runbook_change_people",
     "runbook_page",
     "runbook_password_change",

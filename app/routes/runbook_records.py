@@ -3,10 +3,11 @@
 accounts and people share with them (runbook_accounts.py, runbook_people.py)."""
 
 from flask import abort, flash, jsonify, redirect, request, url_for
+from flask_login import current_user
 
 from .. import activity
 from ..models import RunbookAccount, RunbookRenewal, db
-from ..runbook import due, forms
+from ..runbook import due, forms, handover
 from .core import _get_site_setting, bp
 from .editor_save import _editor_save_failed, _post_save_wants_json
 from .runbook import NOT_HERE, matching, render, runbook_required
@@ -74,6 +75,41 @@ def add_page(row, kind, back, *readers):
     db.session.commit()
     flash(f"{row.name} added", "success")
     return _back(kind)
+
+
+# ———— A password that was changed ————
+
+
+def _names(people):
+    *most, last = [p.name for p in people]
+    return f"{', '.join(most)} and {last}" if most else last
+
+
+def mark_changed(account):
+    handover.change(account, due.today(_get_site_setting()), current_user.email or "")
+    activity.log("runbook.handover", summary=f"Password of {account.name} changed", commit=False)
+    db.session.commit()
+    news = handover.waiting(account)
+    give = f". Give the new one to {_names(news)}." if news else ""
+    flash(f"{account.name}: password changed today{give}", "success")
+
+
+def mark_given(account, person):
+    handover.given(account, person)
+    db.session.commit()
+    flash(f"{person.name} has the new password of {account.name}", "success")
+
+
+def mark_undone(change):
+    """The password wasn't changed after all."""
+    name = change.account.name
+    handover.undo(change)
+    activity.log("runbook.handover", summary=f"Password of {name} not changed after all", commit=False)
+    db.session.commit()
+    flash(f"{name}: password still to change", "success")
+
+
+# ———— Renewals ————
 
 
 @bp.route("/runbook/renewals/save", methods=["POST"])

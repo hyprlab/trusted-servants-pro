@@ -58,19 +58,20 @@ runbook_account_people = db.Table(
 )
 
 
-# Who no longer knows a password since it was changed.
-runbook_change_people = db.Table(
-    "runbook_change_people",
-    db.Column(
-        "change_id",
-        db.Integer,
-        db.ForeignKey("runbook_password_change.id", ondelete="CASCADE"),
-        primary_key=True,
-    ),
-    db.Column(
-        "person_id", db.Integer, db.ForeignKey("runbook_people.id", ondelete="CASCADE"), primary_key=True
-    ),
-)
+def _people_of_a_change(table):
+    person = db.ForeignKey("runbook_people.id", ondelete="CASCADE")
+    change = db.ForeignKey("runbook_password_change.id", ondelete="CASCADE")
+    return db.Table(
+        table,
+        db.Column("change_id", db.Integer, change, primary_key=True),
+        db.Column("person_id", db.Integer, person, primary_key=True),
+    )
+
+
+# Who no longer knows a password since it was changed, and who can sign in
+# and hasn't been given the new one yet.
+runbook_change_people = _people_of_a_change("runbook_change_people")
+runbook_change_news = _people_of_a_change("runbook_change_news")
 
 
 class RunbookAccount(db.Model):
@@ -138,6 +139,9 @@ class RunbookPerson(db.Model):
         back_populates="people",
         order_by="RunbookPasswordChange.id",
     )
+    news = db.relationship(  # new passwords they haven't been given yet
+        "RunbookPasswordChange", secondary=runbook_change_news, back_populates="waiting"
+    )
 
     @property
     def reach(self):
@@ -145,7 +149,7 @@ class RunbookPerson(db.Model):
 
 
 class RunbookPasswordChange(db.Model):
-    """A password changed at a handover, with what it takes to undo that
+    """A password that was changed, with what it takes to undo that
     (runbook/handover.py). Never the password."""
 
     __tablename__ = "runbook_password_change"
@@ -158,6 +162,7 @@ class RunbookPasswordChange(db.Model):
     before = db.Column(db.Date)  # the account's date until then
     account = db.relationship("RunbookAccount", back_populates="changes")
     people = db.relationship("RunbookPerson", secondary=runbook_change_people, back_populates="changes")
+    waiting = db.relationship("RunbookPerson", secondary=runbook_change_news, back_populates="news")
 
 
 class RunbookRenewal(db.Model):
