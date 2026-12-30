@@ -6,6 +6,14 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- Search in Settings (`js/admin/settings_search/`): results as you type in place of the section list, best match first. A result opens its section, scrolls to the setting and outlines it. The index is read from the dialog, so a new card or field is found by its name and help text. `data-find` in a template adds related words, `words.js` holds the words that mean the same everywhere, and misspellings are corrected. The website's screens are listed too, and Search all of TS Pro passes the words on to the main search.
+
+### Changed
+
+- The main search finds Agent access and Visitor metrics by related words (`search_website.py`).
+
 ## [6.8.0] — 2026-12-29
 
 ### Added

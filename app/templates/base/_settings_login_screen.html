@@ -38,7 +38,7 @@
           </span>
         </label>
         {%- endmacro %}
-        <section class="card data-card login-appearance">
+        <section class="card data-card login-appearance" data-find="sign in page, login page, welcome screen, look">
           <div class="data-card-head">
             {{ icon('sparkles') }}
             <span>Login Screen {% call chip('Login Screen') %}The left half of the sign-in screen: its background, the particles drawn over it, and the transition after signing in. The two-step verification screens show the same panel.{% endcall %}</span>
@@ -64,7 +64,7 @@
             </div>
 
             <fieldset class="dynbg-modal-fieldset">
-              <legend>Background</legend>
+              <legend data-find="wallpaper, backdrop, gradient, wave, colors, dynamic background">Background</legend>
               <div class="fe-dynbg-picker la-type-grid" role="radiogroup" aria-label="Background type">
                 {% for v, name, desc in [
                   ('wave', 'Wave', 'Soft bands of color'),
@@ -144,7 +144,7 @@
             </fieldset>
 
             <fieldset class="dynbg-modal-fieldset">
-              <legend>Particles</legend>
+              <legend data-find="animation, moving dots, effect">Particles</legend>
               <div class="fe-dynbg-picker la-effect-grid" role="radiogroup" aria-label="Particle effect">
                 {% for v, name, desc in [
                   ('off', 'Off', 'Background only'),
@@ -177,7 +177,7 @@
             </fieldset>
 
             <fieldset class="dynbg-modal-fieldset">
-              <legend>Fellowship logo</legend>
+              <legend data-find="logo color, white logo, black logo, dark logo">Fellowship logo</legend>
               <div class="la-field">
                 <span class="dynbg-modal-tone-label"><b>Match the text color</b>{% call chip('Match the text color') %}Turns the logo white on a dark background and black on a light one, like the text, so it stays readable. Choose the theme modes it applies in; Never keeps the logo's own colors. The logo is the Sidebar Logo under Branding.{% endcall %}</span>
                 <div class="ds-seg-btns la-seg" role="radiogroup" aria-label="Match the text color">
@@ -190,7 +190,7 @@
             </fieldset>
 
             <fieldset class="dynbg-modal-fieldset">
-              <legend>After signing in</legend>
+              <legend data-find="login transition, animation, doors, 3d, effect">After signing in</legend>
               <span class="dynbg-modal-tone-label"><b>Login transition</b>{% call chip('Login transition') %}Plays between a successful sign-in and the app: the screen swings open like doors on what you choose here. All but Spectrum are drawn in 3D by the graphics card, in any current browser; on a computer that can't, Spectrum plays instead. It is skipped for people whose device asks for less motion.{% endcall %}</span>
               {% from "_login_transition.html" import login_warp, transition_card, transition_files with context %}
               <div class="fe-dynbg-picker lt-grid" role="radiogroup" aria-label="Login transition" data-lt-picker="{{ transition_files(LOGIN_FLIGHTS) }}">

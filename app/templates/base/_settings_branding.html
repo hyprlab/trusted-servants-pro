@@ -5,7 +5,7 @@
       <div class="settings-pane" data-pane="branding">
 
         {# ── Sidebar Logo (the fellowship's) ─────────────────────── #}
-        <section class="card data-card">
+        <section class="card data-card" data-find="fellowship logo, upload logo, replace logo, organization name, header">
           <div class="data-card-head">
             {{ icon('image') }}
             <span>Sidebar Logo {% call chip('Sidebar Logo') %}Your fellowship's logo. It takes the place of the Trusted Servants Pro name at the top of the sidebar, opens the Link URL when clicked, and also appears on the sign-in screen.{% endcall %}</span>
@@ -59,7 +59,7 @@
 
         {# ── Open Graph / Link Previews ──────────────────────────── #}
         {% set _og_has_image = site and site.og_image_filename %}
-        <section class="card data-card">
+        <section class="card data-card" data-find="social media, sharing, facebook, slack, twitter, imessage, card, meta tags, title, description, image">
           <div class="data-card-head">
             {{ icon('external-link') }}
             <span>Open Graph / Link Previews {% call chip('Open Graph / Link Previews') %}Controls the title, description, and image other sites show when someone pastes a link to TS Pro admin (<code>/tspro</code>) into Slack, iMessage, Facebook, Twitter/X, or similar. Image is served publicly so crawlers can fetch it. The public website's link previews are set separately, in the website.{% endcall %}</span>
@@ -109,7 +109,7 @@
         {# ── Favicon ─────────────────────────────────────────────── #}
         {% set _fav_has_icon = site and site.favicon_filename %}
         {% set _fav_src = url_for('public.site_favicon') if _fav_has_icon else url_for('static', filename='img/favicon.png') %}
-        <section class="card data-card">
+        <section class="card data-card" data-find="browser tab icon, bookmark icon, site icon, small icon">
           <div class="data-card-head">
             {{ icon('bookmark') }}
             <span>Favicon {% call chip('Favicon') %}The small icon browsers show in the tab, bookmarks and history for TS Pro admin (<code>/tspro</code>) and the sign-in screen. Independent from the public site's favicon.{% endcall %}</span>
@@ -138,7 +138,7 @@
         {# ── Home Screen Icon (iOS / iPadOS) ─────────────────────── #}
         {% set _ati_has_icon = site and site.apple_touch_icon_filename %}
         {% set _ati_src = (url_for('public.site_apple_touch_icon') ~ '?v=' ~ app_build_id) if _ati_has_icon else url_for('static', filename='img/apple-touch-icon_tspro.png', v=app_build_id) %}
-        <section class="card data-card">
+        <section class="card data-card" data-find="app icon, apple touch icon, iphone, ipad, android, add to home screen, pwa, shortcut">
           <div class="data-card-head">
             {{ icon('smartphone') }}
             <span>Home Screen Icon (iOS / iPadOS) {% call chip('Home Screen Icon (iOS / iPadOS)') %}Icon and label used when TS Pro admin (<code>/tspro</code>) is pinned to an iPhone or iPad home screen via Safari's "Add to Home Screen." Independent from the public site's home-screen icon.{% endcall %}</span>

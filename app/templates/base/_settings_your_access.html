@@ -19,7 +19,7 @@
           'intergroup_member': 'perm-badge-ig',
           'viewer': 'perm-badge-viewer',
         }.get(_role, 'perm-badge-viewer') %}
-        <div class="your-access-head">
+        <div class="your-access-head" data-find-skip>
           <div>
             <div class="u-name">Signed in as <b>{{ current_user.username }}</b></div>
             <p class="muted small">{{ current_user.email or '' }}</p>
@@ -29,7 +29,7 @@
 
         {# ── Two-Factor Authentication (TOTP) — personal, any role ── #}
         {% set _mfa_pending = current_user.mfa_required and not current_user.mfa_enabled %}
-        <section class="card data-card mfa-card"
+        <section class="card data-card mfa-card" data-find="2fa, mfa, authenticator app, google authenticator, recovery codes, qr code, totp, security, protect my account" data-find-whole
                  data-mfa-enabled="{{ '1' if current_user.mfa_enabled else '0' }}"
                  data-mfa-required="{{ '1' if current_user.mfa_required else '0' }}"
                  data-begin-url="{{ url_for('main.mfa_begin') }}"
@@ -157,7 +157,7 @@
             ('Manage users, modules, email, security, data', _admins, {}),
         ] %}
 
-        <div class="u-name">What you can do {% call chip() %}Everything your role allows. A line under an item says when it applies.{% endcall %}</div>
+        <div class="u-name" data-find="permissions, my role, capabilities, admin, editor, viewer, intergroup member">What you can do {% call chip() %}Everything your role allows. A line under an item says when it applies.{% endcall %}</div>
         <div class="access-matrix-wrap">
           <table class="access-matrix">
             <thead>
@@ -179,6 +179,6 @@
         </div>
 
         <hr class="settings-sep">
-        <div class="u-name">Need a different role? {% call chip() %}Role assignments are managed by an admin. If your access needs to change, contact an admin via the
+        <div class="u-name" data-find="change my role, more access, permissions, become admin">Need a different role? {% call chip() %}Role assignments are managed by an admin. If your access needs to change, contact an admin via the
           <a href="#" data-open-modal="pic-help-modal">Need Help?</a> popup.{% endcall %}</div>
       </div>

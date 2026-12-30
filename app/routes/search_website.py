@@ -26,7 +26,20 @@ WORDS = {
     "pages": "page builder pages list",
     "popups": "popups modals",
     "404": "404 not found missing page",
+    "agents": "mcp ai assistant agent token api",
+    "metrics": "analytics visitors traffic statistics page views",
 }
+
+
+def website_find(site):
+    """The website's screens, each with the words it is found by. The search
+    in Settings lists them too (base/_settings_modal.html)."""
+    words = {**WORDS, **(site.website.search_words if site else {})}
+    return [
+        {**screen, "words": words.get(screen["key"], "")}
+        for _, screens in fe_subnav(site)
+        for screen in screens
+    ]
 
 
 def website_section(match, limit):
@@ -35,7 +48,7 @@ def website_section(match, limit):
     if not current_user.can_edit_frontend():
         return None
     site = _get_site_setting()
-    name, words = label(site), {**WORDS, **(site.website.search_words if site else {})}
+    name = label(site)
     items = [
         {
             "label": f"{name} · {screen['label']}",
@@ -44,9 +57,8 @@ def website_section(match, limit):
             "icon": "layout-grid",
             "_ts": 0.0,
         }
-        for _, screens in fe_subnav(site)
-        for screen in screens
-        if match("website", name, screen["label"], words.get(screen["key"], ""))
+        for screen in website_find(site)
+        if match("website", name, screen["label"], screen["words"])
     ]
     if not items:
         return None

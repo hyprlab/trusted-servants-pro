@@ -3,7 +3,7 @@
       <div class="settings-pane" data-pane="security">
 
         {# ── Zoom One-Time-Passcodes (OTP) ───────────────────────── #}
-        <section class="card data-card">
+        <section class="card data-card" data-find="zoom code, zoom login, verification code, shared inbox, imap, mailbox, zoom password">
           <div class="data-card-head">
             {{ icon('key') }}
             <span>Zoom One-Time-Passcodes (OTP) {% call chip('Zoom One-Time-Passcodes (OTP)') %}Shared inbox where Zoom sends one-time-password codes. These credentials are shown to users on Online/Hybrid meeting pages so they can retrieve OTP codes when logging into Zoom.{% endcall %}</span>
@@ -49,7 +49,7 @@
         </section>
 
         {# ── Login Bot Protection (Cloudflare Turnstile) ─────────── #}
-        <section class="card data-card">
+        <section class="card data-card" data-find="captcha, recaptcha, turnstile, cloudflare, spam, robots, hackers, brute force">
           <div class="data-card-head">
             {{ icon('shield') }}
             <span>Login Bot Protection {% call chip('Login Bot Protection') %}Require a Cloudflare Turnstile challenge on the login screen.

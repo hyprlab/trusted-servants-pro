@@ -7,7 +7,7 @@
         {% set _side_order = (site.sidebar_order_json or '{}') | from_json %}
 
         {# ── Sidebar layout — reorder + external links ───────────── #}
-        <section class="card data-card">
+        <section class="card data-card" data-find="menu order, rearrange, sort menu, drag, alphabetical, a to z, navigation">
           <form class="form sidebar-order-form" method="post" action="{{ url_for('main.sidebar_save') }}" id="sidebar-order-form" data-refresh-sidebar="1">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="data-card-head">

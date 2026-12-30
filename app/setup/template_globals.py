@@ -229,6 +229,9 @@ def _content_helpers(app):
     app.jinja_env.globals["website_face"] = site_kind.face
     app.jinja_env.globals["website_live"] = site_kind.is_live
     app.jinja_env.globals["website_overview"] = site_kind.overview_endpoint
+    from ..routes.search_website import website_find
+
+    app.jinja_env.globals["website_find"] = website_find
 
     # Canonical post URL — picks /archive/<slug> for archived posts and
     # the live /event/<slug> or /announcement/<slug> URL otherwise. Cards
