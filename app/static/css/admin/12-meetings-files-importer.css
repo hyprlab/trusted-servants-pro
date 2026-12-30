@@ -358,6 +358,13 @@
               0 4px 12px rgba(15, 23, 42, 0.10);
 }
 .row-menu-panel[hidden] { display: none !important; }
+/* A corner that points to the trigger; the panel mustn't clip it. */
+.row-menu--arrow .row-menu-panel:is([data-side="below"], [data-side="above"])::before {
+  content: ""; position: absolute; left: clamp(18px, var(--arrow-at), 100% - 18px); top: -9px; width: 16px; height: 16px;
+  transform: translateX(-50%) rotate(45deg); background: inherit;
+  border: solid var(--border); border-width: 1px 0 0 1px; border-top-left-radius: 3px;
+}
+.row-menu--arrow .row-menu-panel[data-side="above"]::before { top: auto; bottom: -9px; border-width: 0 1px 1px 0; border-radius: 0 0 3px; }
 .row-menu-panel form { margin: 0; display: block; }
 /* Items are a mix of <a> and <button type=submit> (POST actions keep
    their own form + confirm), so the shared look is defined on the

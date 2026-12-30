@@ -54,9 +54,13 @@
 .rb-add { display: flex; flex-wrap: wrap; gap: var(--gap-sm); }
 .rb-pick[hidden] { display: none; }
 .rb-linked:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm); min-width: 0; }
-/* Everyone TS Pro knows, in three columns, or as many as fit. */
-.rb-pick .row-menu-panel { width: min(740px, 100vw - 16px); max-height: min(520px, 70vh); overflow-y: auto; gap: var(--gap-lg); padding: var(--gap-lg); }
-.rb-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1px; }
+/* Everyone TS Pro knows: a column for each group, with whoever is in the run
+   book above them. The list scrolls, not the panel, which has an arrow. */
+.rb-pick .row-menu-panel { width: min(560px, 100vw - 16px); padding: 0; }
+.rb-choose { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--gap-lg); align-items: start;
+  max-height: min(560px, var(--room, 70vh)); overflow-y: auto; padding: var(--gap-lg); border-radius: inherit; }
+.rb-group { display: grid; gap: 1px; }
+.rb-group.is-wide { grid-column: 1 / -1; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
 .rb-group:not(:has(.row-menu-item:not([hidden]))) { display: none; }
 .rb-group > .ds-group-title { grid-column: 1 / -1; margin: 0; padding: 4px 10px; }
 .rb-pick .row-menu-item { align-items: flex-start; white-space: normal; overflow-wrap: anywhere; }

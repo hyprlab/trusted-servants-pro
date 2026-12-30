@@ -254,6 +254,7 @@
 
 (function initRowMenus() {
   var GAP = 6;          // px between trigger and panel
+  var ARROW_GAP = 12;   // the same, with room for an arrow
   var VIEWPORT_PAD = 8; // keep the panel this far from the viewport edge
   var open = null;      // { menu, btn, panel }
 
@@ -261,6 +262,11 @@
     if (!open) return;
     var r = open.btn.getBoundingClientRect();
     var p = open.panel;
+    var gap = open.menu.classList.contains("row-menu--arrow") ? ARROW_GAP : GAP;
+    // How high a list that scrolls in the panel can be without covering
+    // the trigger; two pixels are the panel's border.
+    var room = Math.max(window.innerHeight - r.bottom, r.top) - gap - VIEWPORT_PAD - 2;
+    p.style.setProperty("--room", Math.floor(room) + "px");
     // Measure with the panel laid out but before committing a position.
     var pw = p.offsetWidth, ph = p.offsetHeight;
     // Right-align to the trigger (actions live at the row's right edge),
@@ -270,13 +276,17 @@
     left = Math.max(VIEWPORT_PAD,
                     Math.min(left, document.documentElement.clientWidth - pw - VIEWPORT_PAD));
     // Below the trigger, flipping above when there isn't room.
-    var top = r.bottom + GAP;
-    if (top + ph > window.innerHeight - VIEWPORT_PAD && r.top - GAP - ph > VIEWPORT_PAD) {
-      top = r.top - GAP - ph;
+    var top = r.bottom + gap;
+    if (top + ph > window.innerHeight - VIEWPORT_PAD && r.top - gap - ph >= VIEWPORT_PAD) {
+      top = Math.floor(r.top - gap - ph);
     }
     top = Math.max(VIEWPORT_PAD, Math.min(top, window.innerHeight - ph - VIEWPORT_PAD));
     p.style.left = Math.round(left) + "px";
     p.style.top = Math.round(top) + "px";
+    // For the arrow of a .row-menu--arrow: which side of the trigger the
+    // panel is on (neither when it had to cover it), and how far along.
+    p.dataset.side = top >= r.bottom ? "below" : top + ph <= r.top ? "above" : "";
+    p.style.setProperty("--arrow-at", Math.round(r.left + Math.min(r.width / 2, 24) - left) + "px");
   }
 
   function close(restoreFocus) {
