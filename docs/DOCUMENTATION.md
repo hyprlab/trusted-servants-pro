@@ -73,6 +73,35 @@ A 3.x version cannot read the re-encrypted credentials. To go back to 3.x, stop 
 
 To move off-site backups to post-quantum keys, see **Post-quantum encryption** above: update TS Pro Backup to 2.0, rotate each site's keypair there, then press **Test connection** on the target here.
 
+## Passwords
+
+Nobody chooses a password for TS Pro, and none is ever emailed. People get a
+link, and the page it opens makes a strong password for them: 16 random letters
+and digits in four groups, such as `k7mQ-Tf3w-9hXe-Rv2n`. They save it, type it
+back once, and are signed in. Admins never see it.
+
+| Link | Works for |
+| --- | --- |
+| **Forgot password?** on the sign-in page | 1 hour |
+| **Reset password** on a user, sent by an admin | 24 hours |
+| A new account's first password | 7 days |
+
+- Each link works once. Until the new password has been typed back, the link
+  and the old password keep working, so closing the page too early loses
+  nothing.
+- A new password signs the account out on every other device. Accounts with
+  two-factor sign-in still need their code.
+- To send one, open **Settings → Users** and choose **Reset password** in the
+  user's menu, then **Email the link**. **Get a link** shows it instead, to pass
+  on yourself: for someone without email, or when TS Pro can't send any. Whoever
+  opens it gets the password, so send it only to them.
+- **Stop the old password now** is for an account someone else may be using: it
+  signs the account out at once, and only the link gets it back.
+- Watchtower lists the links of the last 30 days under **Access requests**.
+
+The exception is the first admin, whose password comes from the installation and
+is replaced in the setup wizard.
+
 ## Agent access (MCP)
 
 TS Pro has a built-in [MCP](https://modelcontextprotocol.io) server, so an AI agent such as Claude Code can change the public website. It is off until an admin turns it on under **Fellowship website → Agent access**, which also makes and revokes tokens and lists every change agents made.

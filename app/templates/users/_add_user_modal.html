@@ -32,19 +32,6 @@
         </section>
         <section class="card data-card dlg-section">
           <div class="dlg-section-intro">
-            <div class="data-card-head">{{ icon('key') }}<span>Password</span></div>
-            <p>Generate one, or type your own. It has to meet every rule in the list.</p>
-          </div>
-          {# Password generator. "Generate" asks the server for a random
-             password (auth._generate_password: CSPRNG, no look-alike
-             characters, redrawn until it passes the policy for the
-             username and email typed above) and reveals it so it can be
-             copied. Typing your own works too; the checklist mirrors
-             validate_password_policy and blocks submit until it passes. #}
-          <div class="dlg-section-fields pwgen" data-pwgen>{% include "users/_pwgen_fields.html" %}</div>
-        </section>
-        <section class="card data-card dlg-section">
-          <div class="dlg-section-intro">
             <div class="data-card-head">{{ icon('award') }}<span>Role</span></div>
             <p>Decides what they can see and change. New accounts start as Viewer, so one made in a hurry never begins with admin rights. A new admin sets up two-factor at first sign-in.</p>
           </div>
@@ -70,8 +57,8 @@
               <input type="checkbox" name="send_welcome_email" value="1" checked>
               <span class="mode-track"><span class="mode-thumb"></span></span>
               <span class="user-edit-toggle-label">
-                <b>Email login details to them</b>
-                <span class="muted smaller">Sends the username, password, and a summary of what their role can do. Needs email set up in Settings, Domain / Email.</span>
+                <b>Email them a link for their password</b>
+                <span class="muted smaller">With their username and what their role can do. Turn it off to get the link and pass it on yourself.</span>
               </span>
             </label>
           </div>
@@ -121,7 +108,7 @@
     btn.click();
     setTimeout(function () {
       var form = document.getElementById('user-new-form');
-      var f = form && (form.querySelector('.dlg-fields-2 input:invalid') || form.elements.password);
+      var f = form && form.querySelector('.dlg-fields-2 input:invalid');
       if (f) f.focus({ preventScroll: true });
     }, 450);
   });

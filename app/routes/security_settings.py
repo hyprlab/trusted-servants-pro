@@ -153,8 +153,6 @@ def mfa_disable():
     """Turn MFA off. Re-authenticates with the account password first so a
     walked-up-to, already-unlocked session can't silently strip the second
     factor — and so it works even if the authenticator device is lost."""
-    from werkzeug.security import check_password_hash
-
     user = db.session.get(User, current_user.id)
     if user.is_admin():
         return jsonify(
@@ -164,7 +162,7 @@ def mfa_disable():
     if not (user.mfa_required or user.mfa_enabled):
         return jsonify(ok=False, error="Two-factor authentication isn't enabled."), 400
     password = request.form.get("password") or ""
-    if not check_password_hash(user.password_hash, password):
+    if not user.check_password(password):
         return jsonify(ok=False, error="Password incorrect."), 400
     user.clear_mfa()
     db.session.commit()
@@ -179,13 +177,11 @@ def mfa_disable():
 def mfa_regenerate_recovery():
     """Issue a fresh set of recovery codes (invalidating the old set).
     Password-gated, mirroring disable."""
-    from werkzeug.security import check_password_hash
-
     user = db.session.get(User, current_user.id)
     if not user.mfa_enabled:
         return jsonify(ok=False, error="Two-factor authentication isn't enabled."), 400
     password = request.form.get("password") or ""
-    if not check_password_hash(user.password_hash, password):
+    if not user.check_password(password):
         return jsonify(ok=False, error="Password incorrect."), 400
     recovery = user.new_recovery_codes()
     db.session.commit()

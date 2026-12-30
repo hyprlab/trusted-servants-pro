@@ -20,7 +20,6 @@
   const mfaVal = document.getElementById('user-edit-mfa-val');
   const selfWarn = document.getElementById('user-edit-self-warn');
   const titleEl = document.getElementById('user-edit-title');
-  const pwRow = document.getElementById('user-edit-pw-row');
   const pwBtn = document.getElementById('user-edit-pwreset');
   const ACTION_TEMPLATE = "{{ url_for('auth.users_update', uid=0) }}";
   const CURRENT_UID = "{{ current_user.id }}";
@@ -55,11 +54,10 @@
     disabledIn.disabled = isSelf;
     selfWarn.hidden = !isSelf;
     titleEl.textContent = 'Edit ' + (row.dataset.username || 'user');
-    // Reset password needs an email to send to, as in the row's menu.
-    pwRow.hidden = !row.dataset.email;
     pwBtn.dataset.uid = uid;
     pwBtn.dataset.username = row.dataset.username || '';
     pwBtn.dataset.email = row.dataset.email || '';
+    pwBtn.toggleAttribute('data-no-password', row.querySelector('.js-pwreset-open').hasAttribute('data-no-password'));
     syncHidden();
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');

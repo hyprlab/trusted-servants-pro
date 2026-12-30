@@ -6,9 +6,28 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- An account's password comes from a single-use link (`auth/password_links.py`): the page it opens shows a generated password once, and the account gets it when it has been typed back. New accounts have no password until then, and are labeled "No password" in Users.
+- "Get a link" in the Reset password pane, for people without email and installs that can't send any. "Stop the old password now" ends an account's password and sessions at once.
+- Watchtower > Access requests lists every password link of the last 30 days: why it was sent, by whom, and whether it was used.
+
 ### Changed
 
+- No password is emailed any more, neither for a new account nor after an admin's reset, and admins neither see nor choose one. The password fields and generator in Add user and Reset password are gone, with `/users/generate-password`.
+- Generated passwords are four groups of four letters and digits, without look-alikes (about 93 bits).
+- The setup wizard asks for all four kinds of characters in the first admin's password, as elsewhere.
 - The sidebar, heading and cards come in one by one after every sign-in, also with the login transition off (`login_transitions/sign_in.js`). Devices that ask for less motion still skip it.
+
+### Security
+
+- A reset link no longer gets around two-factor sign-in: accounts with it still need their code.
+- A new password signs the account out everywhere else, remembered browsers included (`User.get_id`).
+- Links don't work for disabled accounts, and the page they open stays out of caches and referrers.
+
+### Fixed
+
+- Password links are sent by installs that use the email relay.
 
 ## [6.12.1] — 2026-12-30
 

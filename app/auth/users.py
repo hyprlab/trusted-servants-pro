@@ -1,123 +1,18 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """User management for admins: the Users panel, creating, editing and
-deleting accounts, and the welcome email a new account gets."""
+deleting accounts."""
 
 from datetime import datetime
 
 from flask import flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from sqlalchemy import func
-from werkzeug.security import generate_password_hash
 
-from ..models import ROLES, PasswordResetToken, SiteSetting, User, db
+from ..models import ROLES, User, db
+from . import password_emails, password_links
 from .blueprint import bp
 from .lockout import user_is_locked, user_lockout_expires_in
-from .policy import (
-    PASSWORD_GEN_ALPHABET,
-    PASSWORD_GEN_DEFAULT_LENGTH,
-    PASSWORD_GEN_LENGTHS,
-    PASSWORD_MIN_LENGTH,
-    PASSWORD_SYMBOLS,
-    ROLE_LABELS,
-    ROLE_PERMISSIONS,
-    is_email_username,
-    validate_password_policy,
-)
-
-
-def _send_welcome_email(user, plaintext_password, *, reason="created"):
-    """Send a user their login credentials + a plain-English breakdown of
-    what their role can do. ``reason`` frames *why* they're getting the
-    email — ``"created"`` (new account) or ``"reset"`` (an admin reset
-    their password). The credential/role content is identical either way;
-    only the subject, header, and intro line change so a password reset
-    doesn't read as a brand-new welcome. Returns ``(ok, err)`` matching
-    the ``mail.send_mail`` contract; silently no-ops (with an informative
-    reason) when SMTP isn't configured or the user has no email on file."""
-    from ..mail import send_mail
-
-    site = SiteSetting.query.first()
-    if not site or not site.smtp_host or not site.smtp_from_email:
-        return False, "SMTP is not configured"
-    if not user.email:
-        return False, "User has no email address"
-
-    role_label = ROLE_LABELS.get(user.role, user.role)
-    perms = ROLE_PERMISSIONS.get(user.role, [])
-    portal_name = (site.smtp_from_name or "Trusted Servants Pro").strip() or "Trusted Servants Pro"
-    is_reset = reason == "reset"
-    # Subject + framing differ by reason; the credential block below is
-    # shared so the recipient sees the same details regardless.
-    if is_reset:
-        subject = f"Your {portal_name} password has been reset"
-        text_intro = (
-            f"An administrator has reset your password on {portal_name}. "
-            f"Use the updated sign-in details below."
-        )
-        html_title = f"Your {portal_name} password was reset"
-        html_intro = (
-            f"Hello {user.username}, an administrator has reset your password "
-            f"on {portal_name}. Use the updated details below to sign in."
-        )
-    else:
-        subject = f"Your {portal_name} account"
-        text_intro = f"An account has been created for you on {portal_name}."
-        html_title = f"Your {portal_name} account"
-        html_intro = (
-            f"Hello {user.username}, an account has been created for you on "
-            f"{portal_name}. Use the details below to sign in."
-        )
-    # Prefer the admin-configured canonical URL so the email body never
-    # surfaces a Docker bridge IP / internal hostname. Falls back to the
-    # request-context URL builder when no override is set.
-    from ..routes import _public_url_for
-
-    login_url = _public_url_for("auth.login")
-
-    lines = [
-        f"Hello {user.username},",
-        "",
-        text_intro,
-        "",
-        "Your sign-in details:",
-        f"  Username: {user.username}",
-        f"  Email:    {user.email}",
-        f"  Password: {plaintext_password}",
-        f"  Role:     {role_label}",
-        "",
-        f"Sign in at: {login_url}",
-        "",
-        f"What your {role_label} role can do:",
-    ]
-    for p in perms:
-        lines.append(f"  • {p}")
-    lines += [
-        "",
-        "If you did not expect this email, please ignore it or let an administrator know.",
-        "",
-        "— Trusted Servants Pro",
-    ]
-    body = "\n".join(lines)
-    from ..frontend import _branded_field, _render_branded_email
-
-    body_html = _render_branded_email(
-        site,
-        title=html_title,
-        intro=html_intro,
-        fields=[
-            _branded_field("Username", user.username),
-            _branded_field("Email", user.email, "email"),
-            _branded_field("Password", plaintext_password),
-            _branded_field("Role", role_label),
-            _branded_field(
-                f"What your {role_label} role can do", "\n".join(f"• {p}" for p in perms) if perms else None
-            ),
-        ],
-        cta_url=login_url,
-        cta_label="Sign in",
-        meta_text="If you did not expect this email, please ignore it or let an administrator know.",
-    )
-    return send_mail(site, user.email, subject, body, body_html=body_html)
+from .policy import ROLE_LABELS, is_email_username
 
 
 @bp.route("/users")
@@ -134,11 +29,6 @@ def users():
         roles=ROLES,
         role_labels=ROLE_LABELS,
         lockouts=lockouts,
-        pw_min_length=PASSWORD_MIN_LENGTH,
-        pw_symbols=PASSWORD_SYMBOLS,
-        pw_gen_lengths=PASSWORD_GEN_LENGTHS,
-        pw_gen_default=PASSWORD_GEN_DEFAULT_LENGTH,
-        pw_gen_alphabet_size=len(PASSWORD_GEN_ALPHABET),
     )
 
 
@@ -205,7 +95,7 @@ def add_user_to_email_list(u):
 
 def _back_to_new_user(username, email, name, phone, role):
     """Back to Users with the Add user page open again and filled in as it
-    was posted (all but the password), after a create that failed."""
+    was posted, after a create that failed."""
     args = {
         "new": 1,
         "prefill_username": username,
@@ -222,90 +112,146 @@ def _back_to_new_user(username, email, name, phone, role):
     return redirect(url_for("auth.users", **args))
 
 
+def _new_user_from_form():
+    """The account the Add user form describes, as ``(user, problem)``. It
+    has no password yet: it gets one from a link."""
+    email = request.form["email"].strip()
+    role = request.form.get("role", "viewer")
+    user = User(
+        # The username is an email address; left blank, it's the account's email.
+        username=request.form.get("username", "").strip() or email,
+        email=email,
+        name=(request.form.get("name") or "").strip()[:120] or None,
+        phone=(request.form.get("phone") or "").strip() or None,
+        role=role if role in ROLES else "viewer",
+        password_hash="",
+    )
+    # Admins must use 2FA and set it up at their first sign-in. Others only
+    # when an admin turns it on for them.
+    user.mfa_required = user.is_admin()
+    if not is_email_username(user.username):
+        return user, "The username must be an email address."
+    taken = (func.lower(User.username) == user.username.lower()) | (func.lower(User.email) == email.lower())
+    if User.query.filter(taken).first():
+        return user, "Username or email already exists"
+    return user, None
+
+
+def _invite(user):
+    """Email a new account the link for its first password. False when that
+    wasn't asked for or didn't work: the admin then gets the link itself."""
+    if request.form.get("send_welcome_email") != "1":
+        return False
+    link, url = password_links.issue(user, "invite", by=current_user)
+    ok, err = password_emails.send_link(user, "invite", url)
+    if ok:
+        flash(f"Link sent to {user.email}. It works for {password_links.valid_for('invite')}.", "success")
+        return True
+    link.cancelled_at = datetime.utcnow()
+    db.session.commit()
+    flash(f"The link wasn't sent: {err}. Get one here and pass it on.", "warning")
+    return False
+
+
 @bp.route("/users/create", methods=["POST"])
 @login_required
 def users_create():
     if not current_user.is_admin():
         return redirect(url_for("main.index"))
-    email = request.form["email"].strip()
-    # The username is an email address; left blank, it's the account's email.
-    username = request.form.get("username", "").strip() or email
-    password = request.form["password"]
-    name = (request.form.get("name") or "").strip()[:120] or None
-    phone = (request.form.get("phone") or "").strip() or None
-    role = request.form.get("role", "viewer")
-    if role not in ROLES:
-        role = "viewer"
-    if not is_email_username(username):
-        flash("The username must be an email address.", "danger")
-        return _back_to_new_user(username, email, name, phone, role)
-    if User.query.filter(
-        (func.lower(User.username) == username.lower()) | (func.lower(User.email) == email.lower())
-    ).first():
-        flash("Username or email already exists", "danger")
-        return _back_to_new_user(username, email, name, phone, role)
-    # Same policy the reset flows enforce — an admin typing a throwaway
-    # "abc123" here would otherwise mint the one weak account in the DB.
-    ok, errors = validate_password_policy(password, username=username, email=email)
-    if not ok:
-        flash("Password doesn't meet the policy: " + " ".join(errors), "danger")
-        return _back_to_new_user(username, email, name, phone, role)
-    u = User(
-        username=username,
-        email=email,
-        name=name,
-        phone=phone,
-        password_hash=generate_password_hash(password),
-        role=role,
-    )
-    # Admin accounts require 2FA — enrolment happens via the one-time
-    # wizard at first login, which admins cannot skip. Other roles default
-    # off; an admin can flip the per-row switch in the Users tab for them.
-    u.mfa_required = role == "admin"
-    db.session.add(u)
-    db.session.commit()
     from .. import activity
 
-    activity.log(
-        "user.create", entity_type="user", entity_id=u.id, summary=f"Created user {username} ({role})"
-    )
-    flash(f"User {username} created", "success")
-
-    # When this account was created straight from an Access Request (the
-    # Create User button forwards the row id as ``access_request_id``),
-    # close that request out automatically: mark it handled and archive
-    # it so it drops off the active list — the admin shouldn't have to
-    # tidy up the request they just acted on.
+    u, problem = _new_user_from_form()
+    if problem:
+        flash(problem, "danger")
+        return _back_to_new_user(u.username, u.email, u.name, u.phone, u.role)
+    db.session.add(u)
+    db.session.commit()
+    said = f"Created user {u.username} ({u.role})"
+    activity.log("user.create", entity_type="user", entity_id=u.id, summary=said)
+    flash(f"User {u.username} created", "success")
+    # Made for an access request: that one is dealt with, and its page
+    # (around the Settings iframe) drops the row (users.html).
     archived_rid = _close_access_request(request.form.get("access_request_id"), u)
-
-    # New users join the Trusted Servants Email List unless the form's box
-    # is cleared. Someone already on it by this email (added by hand
-    # before they had an account) has that entry linked to the account
-    # instead of a second one made.
+    # Someone already on the list by this email is linked to the account.
     if request.form.get("add_to_email_list") == "1":
         add_user_to_email_list(u)
         db.session.commit()
+    embed = request.form.get("embed") == "1"
+    return redirect(
+        url_for(
+            "auth.users",
+            embed=1 if embed else None,
+            archived_request=archived_rid if embed else None,
+            # Opens the dialog that makes a link.
+            link_for=None if _invite(u) else u.id,
+        )
+    )
 
-    # Optional welcome email. Defaults to opt-in via the form checkbox;
-    # falls back to the success path silently when SMTP isn't configured
-    # or sending fails — the admin keeps the credentials they typed in
-    # the form either way, so a missed email doesn't block account use.
-    if request.form.get("send_welcome_email") == "1":
-        ok, err = _send_welcome_email(u, password)
-        if ok:
-            flash(f"Welcome email sent to {u.email}", "success")
-        else:
-            flash(f"User created but welcome email failed: {err}", "warning")
 
-    if request.form.get("embed") == "1":
-        # Carry the archived request id back to the reloaded iframe so it
-        # can ping the parent Access Requests page to drop that row live
-        # (see the postMessage in users.html).
-        kwargs = {"embed": 1}
-        if archived_rid:
-            kwargs["archived_request"] = archived_rid
-        return redirect(url_for("auth.users", **kwargs))
-    return redirect(url_for("auth.users"))
+def _users_page():
+    return redirect(url_for("auth.users", embed=1 if request.form.get("embed") == "1" else None))
+
+
+def _rename(u):
+    """Take over a changed username and email. Returns what is wrong, or ""."""
+
+    def taken(column, value):
+        # Without regard to case, as sign-in looks them up.
+        return User.query.filter(func.lower(column) == value.lower(), User.id != u.id).first()
+
+    username = request.form.get("username", "").strip()
+    if username and username != u.username:
+        # An existing username may stay as it is; a new one is an email.
+        if not is_email_username(username):
+            return "A new username must be an email address."
+        if taken(User.username, username):
+            return f"Username {username} is already in use"
+        u.username = username
+    email = request.form.get("email", "").strip()
+    if email and email.lower() != (u.email or "").lower():
+        if taken(User.email, email):
+            return f"Email {email} is already in use"
+        u.email = email
+    return ""
+
+
+def _set_disabled(u, disabled):
+    from .. import activity
+
+    if disabled == u.disabled:
+        return
+    u.disabled = disabled
+    verb = "disable" if disabled else "enable"
+    said = f"{'Disabled' if disabled else 'Re-enabled'} {u.username}"
+    activity.log(f"user.{verb}", entity_type="user", entity_id=u.id, summary=said)
+    if disabled:
+        activity.close_session(u, reason="admin_reset")
+
+
+def _set_two_factor(u, wanted):
+    if wanted:
+        u.mfa_required = True
+    elif u.is_admin():
+        flash("Two-factor authentication can't be turned off for admin accounts.", "danger")
+    else:
+        u.clear_mfa()
+
+
+def _set_switches(u):
+    """The switches of the Edit dialog. Each comes with a ``*_present``
+    field, since the role form in the list has none of them."""
+    form = request.form
+    if "disabled_present" in form:
+        _set_disabled(u, form.get("disabled") == "1")
+    if "mfa_present" in form:
+        wanted = form.get("mfa_required") == "1"
+        if wanted != bool(u.mfa_required or u.mfa_enabled):
+            _set_two_factor(u, wanted)
+    if "reset_allowed_present" in form:
+        allowed = form.get("password_reset_allowed") == "1"
+        if u.password_reset_allowed and not allowed:
+            password_links.cancel(u, kinds=("forgot",))
+        u.password_reset_allowed = allowed
 
 
 @bp.route("/users/<int:uid>/update", methods=["POST"])
@@ -316,130 +262,33 @@ def users_update(uid):
     u = db.session.get(User, uid)
     if not u:
         flash("User not found", "danger")
-        return redirect(
-            url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users")
-        )
-    new_role = request.form.get("role")
-    if new_role in ROLES:
-        # Promotion to admin brings the 2FA requirement with it — same
-        # policy as admin account creation. (Demotion doesn't clear it;
-        # an admin can turn it off for non-admin roles afterwards.)
-        if new_role == "admin" and u.role != "admin":
+        return _users_page()
+    problem = _rename(u)
+    if not problem and request.form.get("disabled") == "1" and u.id == current_user.id:
+        problem = "You can't disable your own account"
+    if problem:
+        db.session.rollback()
+        flash(problem, "danger")
+        return _users_page()
+    role = request.form.get("role")
+    if role in ROLES:
+        # A new admin has to use 2FA, as one created as admin does.
+        if role == "admin" and u.role != "admin":
             u.mfa_required = True
-        u.role = new_role
-    new_username = request.form.get("username", "").strip()
-    if new_username and new_username != u.username:
-        # An existing username may stay as it is; a new one is an email.
-        if not is_email_username(new_username):
-            flash("A new username must be an email address.", "danger")
-            return redirect(
-                url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users")
-            )
-        # Case-insensitive collision check — login lookup is also
-        # case-insensitive, so two usernames that differ only in case
-        # would collide at sign-in time even if SQLite considers them
-        # distinct strings.
-        clash = User.query.filter(
-            func.lower(User.username) == new_username.lower(),
-            User.id != u.id,
-        ).first()
-        if clash:
-            flash(f"Username {new_username} is already in use", "danger")
-            return redirect(
-                url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users")
-            )
-        u.username = new_username
-    new_email = request.form.get("email", "").strip()
-    if new_email and new_email.lower() != (u.email or "").lower():
-        clash = User.query.filter(
-            func.lower(User.email) == new_email.lower(),
-            User.id != u.id,
-        ).first()
-        if clash:
-            flash(f"Email {new_email} is already in use", "danger")
-            return redirect(
-                url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users")
-            )
-        u.email = new_email
-    # Name + phone are optional and editable on every user-row save.
-    # The form always submits the field (possibly blank), so a missing
-    # key here is treated as "no change" rather than "clear" — an admin
-    # can clear by submitting the field empty since "" → None below.
+        u.role = role
+    # A field that isn't in the form stays as it is; an empty one is cleared.
     if "name" in request.form:
         u.name = (request.form.get("name") or "").strip()[:120] or None
     if "phone" in request.form:
         u.phone = (request.form.get("phone") or "").strip() or None
-    # Disabled / self-reset toggles only ride along with the Edit modal
-    # (the inline role form omits them). The marker key keeps the inline
-    # path's behaviour unchanged — a checkbox that the admin un-ticked
-    # would otherwise be missing from the post body and indistinguishable
-    # from "didn't touch it."
-    if "disabled_present" in request.form:
-        new_disabled = request.form.get("disabled") == "1"
-        if new_disabled and u.id == current_user.id:
-            flash("You can't disable your own account", "danger")
-            return redirect(
-                url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users")
-            )
-        if new_disabled != u.disabled:
-            u.disabled = new_disabled
-            from .. import activity
-
-            activity.log(
-                "user.disable" if new_disabled else "user.enable",
-                entity_type="user",
-                entity_id=u.id,
-                summary=f"{'Disabled' if new_disabled else 'Re-enabled'} {u.username}",
-            )
-            if new_disabled:
-                # Killing all live sessions reinforces the disable —
-                # without this the user_loader still evicts on the next
-                # request, but session-touching activity until then could
-                # write last_seen / last_path one more time.
-                from ..models import LoginSession
-
-                (
-                    LoginSession.query.filter(
-                        LoginSession.user_id == u.id, LoginSession.ended_at.is_(None)
-                    ).update(
-                        {"ended_at": datetime.utcnow(), "end_reason": "admin_reset"},
-                        synchronize_session=False,
-                    )
-                )
-    # 2FA toggle from the edit modal (marker key distinguishes "untouched"
-    # from "unticked", same pattern as the disabled / self-reset toggles).
-    if "mfa_present" in request.form:
-        want_mfa = request.form.get("mfa_required") == "1"
-        if want_mfa and not u.mfa_required:
-            u.mfa_required = True
-        elif not want_mfa and (u.mfa_required or u.mfa_enabled):
-            if u.is_admin():
-                flash("Two-factor authentication can't be turned off for admin accounts.", "danger")
-            else:
-                u.clear_mfa()
-    if "reset_allowed_present" in request.form:
-        new_allowed = request.form.get("password_reset_allowed") == "1"
-        if new_allowed != u.password_reset_allowed:
-            u.password_reset_allowed = new_allowed
-            if not new_allowed:
-                (
-                    PasswordResetToken.query.filter(
-                        PasswordResetToken.user_id == u.id, PasswordResetToken.used_at.is_(None)
-                    ).update({"used_at": datetime.utcnow()}, synchronize_session=False)
-                )
+    _set_switches(u)
     db.session.commit()
     from .. import activity
 
-    activity.log(
-        "user.update",
-        entity_type="user",
-        entity_id=u.id,
-        summary=f"Updated user {u.username} (role={u.role})",
-    )
+    said = f"Updated user {u.username} (role={u.role})"
+    activity.log("user.update", entity_type="user", entity_id=u.id, summary=said)
     flash("User updated", "success")
-    return redirect(
-        url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users")
-    )
+    return _users_page()
 
 
 @bp.route("/users/<int:uid>/delete", methods=["POST"])

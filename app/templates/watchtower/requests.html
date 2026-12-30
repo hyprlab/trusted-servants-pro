@@ -136,57 +136,26 @@
   {% endif %}
 </section>
 
-{% if pending_resets %}
-<section class="card pending-resets-card">
-  <div class="card-head">
-    <h2>Pending password resets {% call chip('Pending password resets') %}Accounts with a live reset link in their inbox. Resetting here invalidates the pending email link.{% endcall %}</h2>
-  </div>
-  <div class="wt-tbl-scroll">
-  <table class="tbl wt-reset-table">
-    <thead><tr><th>User</th><th>Requested</th><th>Link expires</th><th></th></tr></thead>
-    <tbody>
-      {% for u, tok, mins in pending_resets %}
-      <tr>
-        <td class="wt-reset-user"><b>{{ u.username }}</b>{% if u.email and u.email|lower != u.username|lower %}<div class="muted small">{{ u.email }}</div>{% endif %}</td>
-        <td class="muted small nowrap" data-label="Requested">{{ tok.created_at|fmt_site_local('%Y-%m-%d %H:%M') }}</td>
-        <td class="muted small nowrap" data-label="Link expires">{{ tok.expires_at|fmt_site_local('%H:%M') }}{% if mins > 0 %}<span class="muted smaller"> · in ~{{ mins }} min</span>{% endif %}</td>
-        <td class="nowrap wt-reset-actions">
-          <button type="button" class="btn btn-sm btn-primary js-pwreset-open"
-                  data-uid="{{ u.id }}" data-username="{{ u.username }}" data-email="{{ u.email or '' }}"
-                  title="Open the reset-password modal for {{ u.username }}">Reset password</button>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  </div>
-</section>
-{% endif %}
-
-{% if recent_resets %}
+{% if password_links %}
+{% set _kinds = {'forgot': 'Asked for it', 'admin': 'Sent by an admin', 'invite': 'New account'} %}
+{% set _states = {'used': ('Used', 'badge-success'), 'live': ('Not used yet', 'badge-warning'), 'expired': ('Expired', 'badge-muted'), 'cancelled': ('Replaced', 'badge-muted')} %}
 <section class="card recent-resets-card">
   <div class="card-head">
-    <h2>Recent password resets {% call chip('Recent password resets') %}Last 30 days · {{ recent_resets|length }} event{{ '' if recent_resets|length == 1 else 's' }}{% if recent_resets|length == 100 %} · capped{% endif %}{% endcall %}</h2>
+    <h2>Password links {% call chip('Password links') %}The links that give an account a new password, from the last 30 days. Each works once.{% endcall %}</h2>
   </div>
   <div class="wt-tbl-scroll">
   <table class="tbl wt-reset-table ar-recent-resets-tbl">
-    <thead><tr><th>User</th><th>Type</th><th>Status</th><th>When</th><th>Actor</th></tr></thead>
+    <thead><tr><th>User</th><th>Why</th><th>Status</th><th>When</th><th></th></tr></thead>
     <tbody>
-      {% for r in recent_resets %}
+      {% for link in password_links %}
+      {% set u, state = link.user, link.status %}
       <tr>
-        <td class="wt-reset-user"><b>{{ r.username }}</b>{% if r.email and r.email|lower != r.username|lower %}<div class="muted small">{{ r.email }}</div>{% endif %}</td>
-        <td data-label="Type">{% if r.kind == 'admin' %}<span class="badge badge-muted">Admin reset</span>{% else %}<span class="badge badge-muted">Self-service</span>{% endif %}</td>
-        <td data-label="Status">
-          {% if r.status == 'admin_reset' or r.status == 'used' %}
-            <span class="badge badge-success">Reset</span>
-          {% elif r.status == 'expired' %}
-            <span class="badge badge-muted">Expired</span>
-          {% elif r.status == 'pending' %}
-            <span class="badge badge-warning">Link live</span>
-          {% endif %}
-        </td>
-        <td class="muted small nowrap" data-label="When">{{ r.effective_at|fmt_site_local('%Y-%m-%d %H:%M') }}</td>
-        <td class="muted small" data-label="Actor">{% if r.kind != 'admin' and r.actor == r.username %}Self{% else %}{{ r.actor }}{% endif %}</td>
+        <td class="wt-reset-user"><b>{{ u.username }}</b>{% if u.email and u.email|lower != u.username|lower %}<div class="muted small">{{ u.email }}</div>{% endif %}</td>
+        <td data-label="Why">{{ _kinds.get(link.kind, link.kind) }}{% if link.issued_by %}<div class="muted small">{{ link.issued_by.name or link.issued_by.username }}</div>{% endif %}</td>
+        <td data-label="Status"><span class="badge {{ _states[state][1] }}">{{ _states[state][0] }}</span>{% if state == 'live' %}<div class="muted small nowrap">until {{ link.expires_at|fmt_site_local('%Y-%m-%d %H:%M') }}</div>{% endif %}</td>
+        <td class="muted small nowrap" data-label="When">{{ (link.used_at or link.created_at)|fmt_site_local('%Y-%m-%d %H:%M') }}</td>
+        <td class="nowrap wt-reset-actions">{% if state == 'live' %}<button type="button" class="btn btn-sm js-pwreset-open"
+              data-uid="{{ u.id }}" data-username="{{ u.username }}" data-email="{{ u.email or '' }}"{% if not u.has_password %} data-no-password{% endif %}>Send another</button>{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>

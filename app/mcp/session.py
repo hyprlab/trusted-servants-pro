@@ -75,7 +75,7 @@ class AdminSession:
 
         raw = hashlib.sha1(os.urandom(64)).hexdigest()
         with self.client.session_transaction(base_url=self.base) as sess:
-            sess["_user_id"] = str(user.id)
+            sess["_user_id"] = user.get_id()
             sess["_fresh"] = False
             sess["csrf_token"] = raw
         secret = current_app.config.get("WTF_CSRF_SECRET_KEY") or current_app.secret_key

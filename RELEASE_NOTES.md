@@ -9,9 +9,23 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- passwords are no longer emailed: people get a link that makes a strong one for them
+- Reset password: get a link to pass on yourself, or stop the old password at once
+- Watchtower: list of the password links sent
+
 Changes:
 
+- new accounts get their first password from a link
+- a new password signs the account out on every other device
+
 - the screen fades and slides in after every sign-in, also without a login transition
+
+Fixes:
+
+- reset link that skipped two-factor sign-in
+- no reset emails with the email relay
 
 ## 6.12.1 — 2026-12-30 (latest)
 

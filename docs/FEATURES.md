@@ -67,6 +67,8 @@ things up.
 
 - Admin, editor and viewer roles with per-module access and two-factor
   sign-in.
+- Strong passwords made by TS Pro and shown only to their owner, from a
+  single-use link. No password is ever emailed.
 - Zoom, email and backup credentials are encrypted
   ([Security](DOCUMENTATION.md#security)).
 

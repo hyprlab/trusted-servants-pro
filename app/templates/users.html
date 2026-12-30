@@ -118,6 +118,7 @@
           {% if u.id == current_user.id %}<span class="badge badge-muted">You</span>{% endif %}
           {% if _lock_seconds %}<span class="badge badge-warning user-locked-badge" title="Auto-unlocks in about {{ (_lock_seconds // 60) + 1 }} min">Locked</span>{% endif %}
           {% if u.disabled %}<span class="badge badge-muted user-disabled-badge" title="Sign-ins for this account are blocked">Disabled</span>{% endif %}
+          {% if not u.has_password %}<span class="badge badge-warning" title="They get one from the link you send them">No password</span>{% endif %}
           {% if u.mfa_enabled %}<span class="badge badge-success" title="Two-factor authentication is set up">2FA</span>
           {% elif u.mfa_required %}<span class="badge badge-warning" title="Two-factor is required; they set it up at their next sign-in">2FA pending</span>{% endif %}
         </div>
@@ -145,12 +146,10 @@
           <button type="button" class="row-menu-item js-user-edit-open"
                   data-uid="{{ u.id }}" title="Edit {{ u.username }}'s details, role and security">
             {{ icon('pencil') }}<span>Edit</span></button>
-          {% if u.email %}
           <button type="button" class="row-menu-item js-pwreset-open"
-                  data-uid="{{ u.id }}" data-username="{{ u.username }}" data-email="{{ u.email }}"
-                  title="Reset {{ u.username }}'s password and email them a fresh welcome message">
-            {{ icon('key') }}<span>Reset password</span></button>
-          {% endif %}
+                  data-uid="{{ u.id }}" data-username="{{ u.username }}" data-email="{{ u.email or '' }}"{% if not u.has_password %} data-no-password{% endif %}
+                  title="Send {{ u.username }} a link for a new password">
+            {{ icon('key') }}<span>{{ 'Reset password' if u.has_password else 'Send password link' }}</span></button>
           {% if _lock_seconds %}
           <form method="post" action="{{ url_for('auth.users_unlock', uid=u.id) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -217,6 +216,15 @@
 </script>
 {% endif %}
 
-{% include "users/_pwgen_script.html" %}
+{# Just created without an email: the pane that makes the link opens. #}
+{% set _link_for = request.args.get('link_for', '')|int %}
+{% if _link_for %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var btn = document.querySelector('.js-pwreset-open[data-uid="{{ _link_for }}"]');
+    if (btn) btn.click();
+  });
+</script>
+{% endif %}
 
 {% endblock %}

@@ -62,7 +62,7 @@ The installer prints the TS Pro URL when it's done (either `https://<your-domain
 - Username: the admin email address, `admin@example.com` unless you passed `TSP_ADMIN_EMAIL` (or an email address in `TSP_ADMIN_USERNAME`)
 - Password: the one the installer printed. It generated a random one unless you passed `TSP_ADMIN_PASSWORD`, and it is also in `/opt/tspro/.env`.
 
-The first sign-in walks the admin through setting up two-factor authentication. Then change the password from Settings → Users.
+The first sign-in walks the admin through setting up two-factor authentication. Then get a new password: in Settings → Users, choose Reset password in your own row.
 
 ## 5. Optional: non-interactive installs
 

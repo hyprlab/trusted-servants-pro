@@ -5,7 +5,7 @@ from flask import flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from ..crypto import encrypt
-from ..models import db
+from ..models import User, db
 from .core import _get_site_setting, bp
 from .uploads import _delete_upload, _save_upload
 
@@ -52,24 +52,24 @@ WIZARD_STEPS = [
 WIZARD_TOTAL = len(WIZARD_STEPS)
 
 
-def _validate_password_strength(pw, user):
-    from werkzeug.security import check_password_hash
+def _set_own_password(pw):
+    """Change the password without signing this browser out (User.get_id)."""
+    from flask_login import login_user
+    from werkzeug.security import generate_password_hash
 
-    if len(pw) < 12:
-        return "Password must be at least 12 characters long."
-    categories = sum(
-        [
-            any(c.islower() for c in pw),
-            any(c.isupper() for c in pw),
-            any(c.isdigit() for c in pw),
-            any((not c.isalnum()) and (not c.isspace()) for c in pw),
-        ]
-    )
-    if categories < 3:
-        return "Include at least 3 of: lowercase letters, uppercase letters, numbers, symbols."
-    if pw.lower() in {"admin", "password", "administrator", "changeme", "welcome", "trustedservants"}:
-        return "That password is too common — please choose something harder to guess."
-    if user and user.password_hash and check_password_hash(user.password_hash, pw):
+    user = db.session.get(User, current_user.id)
+    user.set_password_hash(generate_password_hash(pw))
+    db.session.commit()
+    login_user(user, remember=True)
+
+
+def _validate_password_strength(pw, user):
+    from ..auth.policy import validate_password_policy
+
+    ok, errors = validate_password_policy(pw, username=user.username, email=user.email)
+    if not ok:
+        return " ".join(errors)
+    if user.check_password(pw):
         return "Please choose a password different from your current one."
     return None
 
@@ -130,10 +130,7 @@ def setup_step(step):
             if err:
                 error = err
             else:
-                from werkzeug.security import generate_password_hash
-
-                current_user.password_hash = generate_password_hash(pw)
-                db.session.commit()
+                _set_own_password(pw)
                 return _wizard_advance(step)
         elif skipped:
             return _wizard_advance(step)

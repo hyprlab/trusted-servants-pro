@@ -90,7 +90,6 @@ def is_email_username(value):
 
 
 PASSWORD_MIN_LENGTH = 12
-PASSWORD_SYMBOLS = "!@#$%^&*?-_=+"
 # Bedrock list of obvious-weak passwords that pass the character-class
 # rules but should still be rejected. Keep the list short — the policy
 # isn't a dictionary attack defender, just a "did you actually pick
@@ -126,72 +125,54 @@ def _timing_equalizer_hash():
     return _TIMING_EQ_HASH
 
 
-def validate_password_policy(pw, *, username=None, email=None):
-    """Return ``(ok, errors)``. ``errors`` is a list of human-readable
-    failures — empty when ``ok`` is True. Used by both the admin reset
-    modal and the user-facing reset form so a single source of truth
-    drives both server- and template-side hint rendering."""
-    import string
+def _missing_kinds(pw):
+    """What a password has none of, as advice."""
+    kinds = {
+        "Add a lowercase letter.": str.islower,
+        "Add an uppercase letter.": str.isupper,
+        "Add a number.": str.isdigit,
+        "Add a symbol.": lambda c: not c.isalnum() and not c.isspace(),
+    }
+    return [advice for advice, is_kind in kinds.items() if not any(map(is_kind, pw))]
 
-    errors = []
+
+def validate_password_policy(pw, *, username=None, email=None):
+    """``(ok, errors)`` for a password someone typed: the first admin's, in
+    the setup wizard. Everyone else gets a generated one."""
     if not pw:
         return False, ["Password is required."]
-    if len(pw) < PASSWORD_MIN_LENGTH:
-        errors.append(f"Use at least {PASSWORD_MIN_LENGTH} characters.")
-    if not any(c in string.ascii_lowercase for c in pw):
-        errors.append("Add a lowercase letter.")
-    if not any(c in string.ascii_uppercase for c in pw):
-        errors.append("Add an uppercase letter.")
-    if not any(c in string.digits for c in pw):
-        errors.append("Add a digit.")
-    if not any(c in PASSWORD_SYMBOLS for c in pw):
-        errors.append(f"Add a symbol ({PASSWORD_SYMBOLS}).")
+    errors = [] if len(pw) >= PASSWORD_MIN_LENGTH else [f"Use at least {PASSWORD_MIN_LENGTH} characters."]
+    errors += _missing_kinds(pw)
     low = pw.lower()
     if low in _WEAK_PASSWORDS:
-        errors.append("This password is on the common-weak list — pick something else.")
-    if username and username.lower() and username.lower() in low:
+        errors.append("This password is too common. Pick something else.")
+    if username and username.lower() in low:
         errors.append("Password must not contain your username.")
-    if email:
-        local = email.split("@", 1)[0].lower()
-        if local and len(local) >= 4 and local in low:
-            errors.append("Password must not contain your email address.")
+    local = (email or "").split("@", 1)[0].lower()
+    if len(local) >= 4 and local in low:
+        errors.append("Password must not contain your email address.")
     return (not errors), errors
 
 
-# Generator alphabet: every character class the policy requires, minus
-# the look-alikes (0/O, 1/l/I) that get misread when a password is
-# copied off a welcome email by hand. 70 symbols, ~6.13 bits each.
-PASSWORD_GEN_ALPHABET = (
-    "abcdefghijkmnopqrstuvwxyz"  # no l
-    "ABCDEFGHJKLMNPQRSTUVWXYZ"  # no I, O
-    "23456789" + PASSWORD_SYMBOLS  # no 0, 1
-)
-PASSWORD_GEN_LENGTHS = (16, 20, 24, 32)
-PASSWORD_GEN_DEFAULT_LENGTH = 16
+# Letters and digits without the look-alikes (0/O, 1/l/I), because people
+# write these passwords down and type them on phones.
+_GENERATED_FROM = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+_GROUPS, _GROUP_LENGTH = 4, 4
 
 
-def _generate_password(length=PASSWORD_GEN_DEFAULT_LENGTH, *, username=None, email=None):
-    """Generate a random password that passes ``validate_password_policy``
-    for the given account.
+def generate_password(*, username=None, email=None):
+    """A random password such as ``k7mQ-Tf3w-9hXe-Rv2n``: 16 characters from
+    57, about 93 bits. The hyphens make it easier to copy by hand.
 
-    Each character is an independent ``secrets.choice`` (a CSPRNG with no
-    modulo bias) over ``PASSWORD_GEN_ALPHABET``. Class coverage and the
-    no-username / no-email rules are met by rejection: a draw that fails
-    the policy is thrown away and redrawn whole, so every accepted
-    password is uniform over the valid ones. Forcing one character per
-    class into fixed slots and shuffling would skew that distribution.
-    At 16 characters about one draw in five fails.
-
-    ``length`` is clamped to ``PASSWORD_GEN_LENGTHS``' range; the
-    default 16 characters is ~98 bits, 20 is ~122."""
+    Each character is an independent ``secrets.choice``. One that doesn't
+    pass the policy is thrown away whole and drawn again, which keeps every
+    accepted password equally likely."""
     import secrets
 
-    try:
-        length = int(length)
-    except (TypeError, ValueError):
-        length = PASSWORD_GEN_DEFAULT_LENGTH
-    length = max(PASSWORD_GEN_LENGTHS[0], min(length, PASSWORD_GEN_LENGTHS[-1]))
     while True:
-        pw = "".join(secrets.choice(PASSWORD_GEN_ALPHABET) for _ in range(length))
+        groups = (
+            "".join(secrets.choice(_GENERATED_FROM) for _ in range(_GROUP_LENGTH)) for _ in range(_GROUPS)
+        )
+        pw = "-".join(groups)
         if validate_password_policy(pw, username=username, email=email)[0]:
             return pw
