@@ -12,7 +12,14 @@
   const asFilled = new WeakMap();
 
   const stateOf = field => (field.type === "file" ? field.files.length : [field.value, field.checked]);
-  const fieldsOf = dialog => JSON.stringify([...dialog.querySelectorAll(FIELDS)].map(stateOf));
+  /** What a dialog's fields hold, by the form they belong to (null: none). */
+  function fieldsOf(dialog) {
+    const states = new Map();
+    for (const field of dialog.querySelectorAll(FIELDS)) {
+      states.set(field.form, (states.get(field.form) || "") + JSON.stringify(stateOf(field)));
+    }
+    return states;
+  }
 
   /** Once it closes there is nothing left to lose. */
   const closing = new MutationObserver(records => {
@@ -27,9 +34,16 @@
   // beforeinput is for dictation, which has neither of the others.
   for (const kind of ["pointerdown", "keydown", "beforeinput"]) document.addEventListener(kind, touch, true);
 
-  /** Also asks the pages in frames: a section of Settings can be one. */
-  function dialogEdited() {
-    const edited = dialog => asFilled.has(dialog) && asFilled.get(dialog) !== fieldsOf(dialog);
+  /** Also asks the pages in frames: a section of Settings can be one.
+      `sending`: a form that is being sent, so what is in it isn't lost. */
+  function dialogEdited(sending = null) {
+    function edited(dialog) {
+      const before = asFilled.get(dialog);
+      if (!before) return false;
+      const now = fieldsOf(dialog), sent = sending && dialog.contains(sending);
+      return [...new Set([...before.keys(), ...now.keys()])].some(form =>
+        !(sent && (form === sending || form === null)) && before.get(form) !== now.get(form));
+    }
     if ([...document.querySelectorAll(DIALOG)].some(edited)) return true;
     return [...document.querySelectorAll(".modal.open iframe")].some(frame => {
       try {

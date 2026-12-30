@@ -6,6 +6,16 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.12.1] — 2026-12-30
+
+### Changed
+
+- Run Book: fields no longer show made-up examples, such as "Domain registrar" for an account's name. Hints that say what to enter stay.
+
+### Fixed
+
+- Saving an edit dialog or side pane that posts its form, such as Edit user, asked "Leave without saving?" since 6.11.0, and Cancel there saved nothing. The form being sent no longer counts as unsaved (`dialogEdited(sending)` in `admin/unsaved.js`); a save bar or another open dialog still asks.
+
 ## [6.12.0] — 2026-12-30
 
 ### Added
