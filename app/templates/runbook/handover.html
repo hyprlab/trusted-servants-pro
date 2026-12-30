@@ -2,9 +2,7 @@
 {% extends "base.html" %}
 {% from "runbook/_parts.html" import hidden %}
 {% block heading %}Hand over from {{ person.name }}{% endblock %}
-{% block top_actions %}<a class="btn" href="{{ url_for('main.runbook_people') }}">← People</a>
-  <form method="post" action="{{ url_for('main.runbook_left', person_id=person.id) }}" style="display:inline">{{ hidden() }}<input type="hidden" name="has_left" value="{{ 0 if person.has_left else 1 }}">
-    <button class="btn">{% if person.has_left %}{{ icon('rotate-ccw') }} They haven't left{% else %}{{ icon('log-out') }} Mark as left{% endif %}</button></form>{% endblock %}
+{% block top_actions %}<a class="btn" href="{{ url_for('main.runbook_people') }}">← People</a>{% endblock %}
 {% block content %}
 <section class="card st-studio post-studio" data-no-collapse><div class="st-body st-body--split">
   <div class="post-studio-main">
@@ -21,12 +19,14 @@
       {% if person.has_left %}<form method="post" action="{{ url_for('main.runbook_delete', kind='people', row_id=person.id) }}" data-confirm-title="Delete {{ person.name }}?" data-confirm="This can't be undone.">{{ hidden() }}<button class="btn btn-sm">Delete them from the run book</button></form>{% endif %}</div>{% endif %}
   </div>
   <div class="st-controls"><div class="st-panel">
-    <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('user') }}About them</h3>
+    <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('user') }}User</h3>
       {% if person.has_left %}<p><span class="post-chip post-chip-warning">Has left</span></p>{% endif %}
       <dl class="pe-facts">{% if person.role %}<dt>What they do</dt><dd>{{ person.role }}</dd>{% endif %}
         <dt>Phone</dt><dd>{% if person.phone %}<a href="tel:{{ person.phone|replace(' ', '') }}">{{ person.phone }}</a>{% else %}Not said{% endif %}</dd>
-        <dt>Email</dt><dd>{% if person.email %}<a href="mailto:{{ person.email }}">{{ person.email }}</a>{% else %}Not said{% endif %}</dd></dl></div>
-    {% if user %}<div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('log-in') }}Their TS Pro account</h3>
+        <dt>Email</dt><dd>{% if person.email %}<a href="mailto:{{ person.email }}">{{ person.email }}</a>{% else %}Not said{% endif %}</dd></dl>
+      <form class="rb-side-actions" method="post" action="{{ url_for('main.runbook_left', person_id=person.id) }}">{{ hidden() }}<input type="hidden" name="has_left" value="{{ 0 if person.has_left else 1 }}">
+        <button class="btn btn-sm">{% if person.has_left %}{{ icon('rotate-ccw') }} They haven't left{% else %}{{ icon('log-out') }} Mark as left{% endif %}</button></form></div>
+    {% if user %}<div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('log-in') }}Connected TS Pro account</h3>
       <dl class="pe-facts"><dt>Username</dt><dd>{{ user.username }}</dd>
         <dt>Sign-in</dt><dd>{{ 'Disabled' if user.disabled else 'Still works' ~ (', as an admin' if user.is_admin()) }}</dd>
         {% if user.alert_groups %}<dt>Email alerts</dt><dd>{{ user.alert_groups|map(attribute='name')|join(', ') }}</dd>{% endif %}</dl>
