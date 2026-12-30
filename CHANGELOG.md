@@ -20,6 +20,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Changed
 
+- The yellow save bars leave when the last edit is undone. `admin/form-state.js` compares the fields a form would post with what was saved; an edit that shows in none of them (blocks, queued schedule changes) keeps the bar until a save.
 - Every sender asks `alerts.recipients()`, so the addresses an alert falls back on are declared in one place. An address that gets an alert twice is sent it once.
 - The Delivery tab in the form studio uses the same picker (`_recipients.html`).
 - `.fb-side-keep` groups in a list's sidebar no longer count as filters on a phone.

@@ -77,19 +77,36 @@
     }, 320);
   }
 
-  function markFormDirty(form){
-    dirtyForms.add(form);
+  // Shows the bar while anything is left to save.
+  function refresh(){
+    if (dirtyCount()) { show(); return; }
+    bar.hidden = true;
+    bar.classList.remove('is-leaving');
+    pane.dirty('users', false);
+  }
+
+  function rowIsDirty(row){
+    const uid = row.dataset.userRow;
+    return dirtyToggles.has(uid) || dirtyMfaToggles.has(uid) || [...dirtyForms].some(fm => rowEl(fm) === row);
+  }
+
+  function markForm(form, edited){
+    if (edited) dirtyForms.add(form); else dirtyForms.delete(form);
     const r = rowEl(form);
-    r.classList.add('is-dirty');
-    if (form !== r) form.classList.add('is-dirty');
-    show();
+    if (form !== r) form.classList.toggle('is-dirty', edited);
+    r.classList.toggle('is-dirty', rowIsDirty(r));
+    refresh();
   }
 
   // Field changes inside row + PIC forms.
-  document.querySelectorAll('form[data-savebar-row]').forEach(f => {
-    const onChange = () => markFormDirty(f);
-    f.addEventListener('input', onChange);
-    f.addEventListener('change', onChange);
+  // (admin/form-state.js says when an edit is undone; it loads after this.)
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('form[data-savebar-row]').forEach(f => {
+      const state = window.tspAdmin.trackForm(f);
+      const onChange = event => markForm(f, state.edited(event));
+      f.addEventListener('input', onChange);
+      f.addEventListener('change', onChange);
+    });
   });
 
   // Self-reset toggle changes — queued, NOT auto-posted.
@@ -104,16 +121,8 @@
         dirtyToggles.set(uid, input.checked);
       }
       const r = rowByUid(uid);
-      if (r) {
-        if (dirtyToggles.has(uid)) r.classList.add('is-dirty');
-        // Don't strip is-dirty just because the toggle reset — the
-        // form might still be dirty. Re-evaluate.
-        else if (![...dirtyForms].some(fm => rowEl(fm) === r)) {
-          r.classList.remove('is-dirty');
-        }
-      }
-      if (dirtyCount()) show();
-      else { bar.hidden = true; bar.classList.remove('is-leaving'); pane.dirty('users', false); }
+      if (r) r.classList.toggle('is-dirty', rowIsDirty(r));
+      refresh();
     });
   });
 
@@ -126,14 +135,8 @@
       if (input.checked === initial) dirtyMfaToggles.delete(uid);
       else dirtyMfaToggles.set(uid, input.checked);
       const r = rowByUid(uid);
-      if (r) {
-        if (dirtyMfaToggles.has(uid)) r.classList.add('is-dirty');
-        else if (!dirtyToggles.has(uid) && ![...dirtyForms].some(fm => rowEl(fm) === r)) {
-          r.classList.remove('is-dirty');
-        }
-      }
-      if (dirtyCount()) show();
-      else { bar.hidden = true; bar.classList.remove('is-leaving'); pane.dirty('users', false); }
+      if (r) r.classList.toggle('is-dirty', rowIsDirty(r));
+      refresh();
     });
   });
 

@@ -21,6 +21,7 @@ New features:
 
 Changes:
 
+- the yellow save bar goes away when the last change is undone
 - "Send access requests to" and Storage Alert moved from Domain / Email to Email Alerts
 - a form's Delivery tab has the same groups to choose from
 - menu button that shows the sidebar while a side pane has taken its place
