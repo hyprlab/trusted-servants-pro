@@ -117,4 +117,7 @@ things up.
 
 - Users, locations and officers, modules, email, timezone, security and data
   in one window with one save bar.
-- An email to admins when storage reaches 85%, with a switch to turn it off.
+- Email alerts by group: choose who gets each email about forms, access
+  requests, backups and storage, with groups such as Public information and
+  Technical, and a switch for each.
+- An email when storage reaches 85%.

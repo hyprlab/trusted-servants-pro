@@ -1,0 +1,10 @@
+{#- Who gets an alert: a pill for every group and a field for other addresses,
+    all named `name`. `shown` is what alerts.preview() gives, and alerts.read()
+    puts the fields back together. -#}
+{% macro recipients(name, shown) %}{% set label = shown.alert.label %}<div class="rcp">
+  <div class="rcp-groups" role="group" aria-label="Groups that get this email: {{ label }}">
+    {% for g in shown.groups %}<label class="rcp-group"><input type="checkbox" name="{{ name }}" value="{{ g.token }}"{% if g.picked %} checked{% endif %}><span>{{ icon('check') }}{{ g.name }}</span></label>
+    {% endfor %}</div>
+  <input type="text" name="{{ name }}" value="{{ shown.others }}" placeholder="Other addresses, separated by commas" aria-label="Other addresses that get this email: {{ label }}" autocomplete="off" spellcheck="false">
+  <p class="rcp-else">{% if shown.fallback %}Nobody is chosen, so it goes to {{ shown.who }}: {{ shown.fallback|join(', ') }}{% else %}<b>Nobody is chosen, so nobody gets this email.</b>{% endif %}</p>
+</div>{% endmacro %}

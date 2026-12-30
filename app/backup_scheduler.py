@@ -126,21 +126,21 @@ def compute_next_run(cron_expr, base=None):
 
 
 def _send_failure_email(app, target, error):
-    """Notify the admin via SMTP if configured.
+    """Email whoever gets the backup alert, if email is set up.
 
     Fires on ok→failed transition only (caller checks). Best-effort —
     swallow exceptions so a broken SMTP doesn't compound the backup
     failure into an outage.
     """
     try:
-        from . import mail
-        from .models import SiteSetting, User
+        from . import alerts, mail
+        from .models import SiteSetting
 
         ss = SiteSetting.query.first()
         if not ss or not (ss.mail_ready() if hasattr(ss, "mail_ready") else getattr(ss, "smtp_host", None)):
             return
-        admin_emails = [u.email for u in User.query.filter_by(role="admin").all() if u.email]
-        if not admin_emails:
+        recipients = alerts.recipients(ss, "backups")
+        if not recipients:
             return
         subject = f"[TSP] Backup failed: {target.name}"
         body = (
@@ -149,7 +149,7 @@ def _send_failure_email(app, target, error):
             f"Error: {error}\n\n"
             f"Open Settings → Data → Backups in the app for details."
         )
-        ok, err = mail.send_mail(ss, admin_emails, subject, body)
+        ok, err = mail.send_mail(ss, recipients, subject, body)
         if not ok:
             logger.warning("failure email not sent: %s", err)
     except Exception:

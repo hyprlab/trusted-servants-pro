@@ -547,7 +547,13 @@ def _search_sections(tokens, per_section):
         (
             "email",
             "Domain / Email",
-            "smtp email domain notifications relay sending storage disk full alert",
+            "smtp email domain relay sending",
+            False,
+        ),
+        (
+            "email-alerts",
+            "Email Alerts",
+            "email alerts notifications recipients groups technical contact storage disk full backup failed",
             False,
         ),
         ("timezone", "Timezone", "server timezone clock", False),

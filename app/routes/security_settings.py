@@ -239,22 +239,8 @@ def email_save():
         s.relay_status = None
         s.relay_status_detail = None
         s.relay_checked_at = None
-    s.access_request_to = (request.form.get("access_request_to") or "").strip() or None
     db.session.commit()
     flash("Email settings saved", "success")
-    return redirect(_safe_referrer() or url_for("main.index"))
-
-
-@bp.route("/settings/storage-alert", methods=["POST"])
-@admin_required
-def storage_alert_save():
-    """The email to admins when storage is nearly full (app/storage_alert.py)."""
-    s = _get_site_setting()
-    s.storage_alert_enabled = request.form.get("storage_alert_enabled") == "1"
-    if not s.storage_alert_enabled:
-        s.storage_alert_sent = None  # turned on again, it reports a disk that is still full
-    db.session.commit()
-    flash("Storage alert saved", "success")
     return redirect(_safe_referrer() or url_for("main.index"))
 
 
@@ -367,7 +353,7 @@ def email_test():
 
     s = _get_site_setting()
     wants_json = request.headers.get("X-Requested-With", "").lower() in ("fetch", "xmlhttprequest")
-    to_raw = (request.form.get("to") or "").strip() or s.access_request_to or s.smtp_from_email
+    to_raw = (request.form.get("to") or "").strip() or s.smtp_from_email
     recipients = _recipients(to_raw)
     if not recipients:
         if wants_json:

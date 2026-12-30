@@ -522,3 +522,29 @@ html[data-theme="dark"] .ts-upd-failed { color: #fca5a5; }
   .ts-rcpt-email, .ts-rcpt-group { display: none; }
 }
 
+/* ── Who gets which email: Settings > Email Alerts (email_alerts.html), and
+   the recipients of one email there and on a form's Delivery tab
+   (_recipients.html). ── */
+.rcp { display: grid; gap: var(--gap-sm); }
+.rcp-groups { display: flex; flex-wrap: wrap; gap: var(--gap-xs); }
+.form label.rcp-group, .rcp-group { position: relative; display: inline-flex; flex-direction: row; margin: 0; cursor: pointer; }
+.rcp-group input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.rcp-group span { display: inline-flex; align-items: center; gap: var(--gap-2xs); padding: 5px 12px; border: 1px solid var(--border); border-radius: var(--r-pill); background: var(--panel); color: var(--muted); font-size: var(--fs-sm); font-weight: 600; }
+.rcp-group .icon { width: 14px; height: 14px; display: none; }
+.rcp-group:hover span { border-color: var(--brand); color: var(--text); }
+.rcp-group :checked + span { border-color: var(--brand); background: var(--brand-soft); color: var(--text); }
+.rcp-group :checked + span .icon { display: block; color: var(--brand); }
+.rcp-group :focus-visible + span { outline: 2px solid var(--access); outline-offset: 1px; }
+.rcp-else { margin: 0; font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
+.rcp:is(:has(:checked), :has(input[type="text"]:not(:placeholder-shown))) .rcp-else { display: none; }
+.alert-row + .alert-row { border-top: 1px solid var(--border); }
+.alert-row { padding: 14px 0; }
+.alert-row .special-page-row { padding: 0; border: 0; background: none; flex-wrap: nowrap; align-items: flex-start; }
+.alert-row .u-name { display: flex; align-items: center; gap: var(--gap-xs); }
+.alert-row .u-name .icon { width: 15px; height: 15px; color: var(--muted); }
+.alert-row .rcp { margin: 10px 0 0 calc(34px + var(--gap-2xl)); }
+.alert-row:not(:has(.mode-toggle :checked)) .rcp { opacity: .5; }
+.alert-starters { margin: 12px 0 0; }
+.alert-people { max-height: 320px; overflow-y: auto; }
+@media (max-width: 560px) { .alert-row .rcp { margin-left: 0; } }
+

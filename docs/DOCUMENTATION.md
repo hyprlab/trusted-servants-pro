@@ -85,6 +85,18 @@ TS Pro has a built-in [MCP](https://modelcontextprotocol.io) server, so an AI ag
 
 Tools: `list_screens`, `read_screen`, `submit_form`, `list_actions`, `call_action`, `block_reference`, `view_public_page`, `recent_changes`.
 
+## Email alerts
+
+**Settings → Email Alerts** says who gets each email TS Pro sends to the people who run it: access requests, contact messages, submitted announcements, events and stories, recovery contacts, your own forms, a backup that failed and storage that is nearly full.
+
+- **Groups** are people who get the same emails, such as Public information or Technical. A group can have TS Pro users and other email addresses in it, and someone can be in several groups. **Admins** is always there and is every admin whose account isn't disabled.
+- Each email goes to the groups you choose, to addresses you type, or both. Someone who is in two of them gets one email.
+- With nobody chosen, the line under an email says who gets it instead. Access requests and your own forms go to nobody then.
+- The switch in front of an email stops it for everyone. What was sent in is still in TS Pro.
+- The Delivery tab of each form has the same choice for that form.
+
+Nothing is sent until outgoing email is set up under **Settings → Domain / Email**. Emails to visitors, and to people about their own account, aren't in the list.
+
 ## Email style
 
 The emails TS Pro sends take their colors, fonts and corners from the website that is on. Their layout is always the same.

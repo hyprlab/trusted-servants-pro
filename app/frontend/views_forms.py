@@ -7,6 +7,7 @@ import os
 
 from flask import abort, current_app, redirect, render_template, request, url_for
 
+from .. import alerts
 from ..widths import normalize_width_mode, resolve_width
 from .blueprint import bp, public_section
 from .branded_email import (
@@ -205,17 +206,7 @@ def contact_submit():
     _db.session.add(sub)
     _db.session.commit()
 
-    # Recipients fall back through the most specific to the most
-    # generic admin contact: explicit contact_form_to → PIC email →
-    # access-request notifications. That way an install that has
-    # already configured PIC details but never touched the Contact
-    # Form section still routes mail somewhere sensible.
-    recipients = (
-        getattr(site, "contact_form_to", None)
-        or getattr(site, "pic_email", None)
-        or getattr(site, "access_request_to", None)
-        or ""
-    ).strip()
+    recipients = alerts.recipients(site, "contact")
     if site.mail_ready() and recipients:
         # Build a structured plain-text email. Visitor's email is
         # echoed in the body too (in addition to the Reply-To
@@ -535,69 +526,62 @@ def custom_form_submit(slug):
     _db.session.commit()
 
     # Email recipients (best-effort — a failed send doesn't lose the row).
-    if cf.recipients_csv:
-        rcpts = []
-        seen = set()
-        for r in cf.recipients_csv.split(","):
-            r = r.strip().lower()
-            if r and r not in seen:
-                seen.add(r)
-                rcpts.append(r)
-        if rcpts:
-            body_lines = [f"New submission to '{cf.title}' at {request.host}/{cf.slug}", ""]
-            for block in blocks:
-                if not isinstance(block, dict):
-                    continue
-                name = block.get("name")
-                if not name or name not in payload:
-                    continue
-                label = block.get("label") or name
-                val = payload[name]
-                if isinstance(val, list):
-                    val = ", ".join(val)
-                body_lines.append(f"{label}: {val}")
-            if file_attachments:
-                body_lines.append("")
-                body_lines.append("Attachments:")
-                for n, info in file_attachments.items():
-                    body_lines.append(f"  {n}: {info['original']} (stored as {info['stored']})")
+    rcpts = alerts.to(site, alerts.for_form(cf))
+    if rcpts:
+        body_lines = [f"New submission to '{cf.title}' at {request.host}/{cf.slug}", ""]
+        for block in blocks:
+            if not isinstance(block, dict):
+                continue
+            name = block.get("name")
+            if not name or name not in payload:
+                continue
+            label = block.get("label") or name
+            val = payload[name]
+            if isinstance(val, list):
+                val = ", ".join(val)
+            body_lines.append(f"{label}: {val}")
+        if file_attachments:
             body_lines.append("")
-            body_lines.append(f"IP: {sub.ip}  ·  Submitted at: {sub.created_at:%Y-%m-%d %H:%M} UTC")
-            subject = f"[{(site.frontend_title if site else None) or 'Site'}] {cf.title} submission"
-            # Use the submission's email field (if any) as Reply-To so
-            # the operator can reply directly from their mail client.
-            reply_to = None
-            for block in blocks:
-                if isinstance(block, dict) and block.get("type") == "email":
-                    nm = block.get("name")
-                    if nm and payload.get(nm):
-                        reply_to = payload[nm]
-                        break
-            # Branded HTML body (multipart/alternative — clients that can't
-            # render it fall back to the plain text above). A render failure
-            # must never block the notification, so guard it.
-            _labels = {
-                b.get("name"): (b.get("label") or b.get("name"))
-                for b in blocks
-                if isinstance(b, dict) and b.get("name")
-            }
-            _fields = _email_submission_fields(blocks, payload)
-            body_html = _render_branded_email(
-                site,
-                title=cf.title,
-                submitted=_email_submission_local(site, sub.created_at),
-                intro=(None if _fields else "No field values were submitted."),
-                fields=_fields,
-                files=[
-                    {"name": info.get("original"), "label": _labels.get(n)}
-                    for n, info in file_attachments.items()
-                ],
-                cta_url=url_for("main.frontend_form_submission_detail", sub_id=sub.id, _external=True),
-                cta_label="View submission in the admin",
-                meta_url=url_for("frontend.page_detail", slug=cf.slug, _external=True),
-                meta_text=f"IP {sub.ip or 'unknown'}",
-            )
-            send_mail(site, rcpts, subject, "\n".join(body_lines), body_html=body_html, reply_to=reply_to)
+            body_lines.append("Attachments:")
+            for n, info in file_attachments.items():
+                body_lines.append(f"  {n}: {info['original']} (stored as {info['stored']})")
+        body_lines.append("")
+        body_lines.append(f"IP: {sub.ip}  ·  Submitted at: {sub.created_at:%Y-%m-%d %H:%M} UTC")
+        subject = f"[{(site.frontend_title if site else None) or 'Site'}] {cf.title} submission"
+        # Use the submission's email field (if any) as Reply-To so
+        # the operator can reply directly from their mail client.
+        reply_to = None
+        for block in blocks:
+            if isinstance(block, dict) and block.get("type") == "email":
+                nm = block.get("name")
+                if nm and payload.get(nm):
+                    reply_to = payload[nm]
+                    break
+        # Branded HTML body (multipart/alternative — clients that can't
+        # render it fall back to the plain text above). A render failure
+        # must never block the notification, so guard it.
+        _labels = {
+            b.get("name"): (b.get("label") or b.get("name"))
+            for b in blocks
+            if isinstance(b, dict) and b.get("name")
+        }
+        _fields = _email_submission_fields(blocks, payload)
+        body_html = _render_branded_email(
+            site,
+            title=cf.title,
+            submitted=_email_submission_local(site, sub.created_at),
+            intro=(None if _fields else "No field values were submitted."),
+            fields=_fields,
+            files=[
+                {"name": info.get("original"), "label": _labels.get(n)}
+                for n, info in file_attachments.items()
+            ],
+            cta_url=url_for("main.frontend_form_submission_detail", sub_id=sub.id, _external=True),
+            cta_label="View submission in the admin",
+            meta_url=url_for("frontend.page_detail", slug=cf.slug, _external=True),
+            meta_text=f"IP {sub.ip or 'unknown'}",
+        )
+        send_mail(site, rcpts, subject, "\n".join(body_lines), body_html=body_html, reply_to=reply_to)
 
     # Success handoff: redirect if configured, otherwise render the form
     # template again with a success message inline.

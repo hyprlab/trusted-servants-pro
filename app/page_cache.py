@@ -28,6 +28,8 @@ NEVER = ("/account", "/api/")
 # them all the time.
 UNSEEN = {
     "activity_log",
+    "alert_group",
+    "alert_group_user",
     "backup_run",
     "backup_target",
     "ip_block",

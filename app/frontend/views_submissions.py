@@ -3,6 +3,7 @@
 
 from flask import abort, redirect, render_template, request, url_for
 
+from .. import alerts
 from ..widths import normalize_width_mode, resolve_width
 from .blueprint import bp, public_section
 from .branded_email import _branded_field, _email_submission_local, _render_branded_email
@@ -283,17 +284,8 @@ def story_submission_submit():
     _db.session.add(s)
     _db.session.commit()
 
-    # Email the admins. Falls back to access_request_to / submission_to
-    # if the dedicated ``story_form_to`` recipient list is blank, so
-    # installs that haven't configured stories-specific recipients
-    # still see incoming submissions. Reply-to is the submitter's
-    # email so admins can respond directly.
-    recipients = (
-        getattr(site, "story_form_to", None)
-        or getattr(site, "submission_to", None)
-        or getattr(site, "access_request_to", None)
-        or ""
-    ).strip()
+    # Reply-to is the submitter's email so admins can respond directly.
+    recipients = alerts.recipients(site, "story")
     if site.mail_ready() and recipients:
         submitter_line = f"{submitter_name}"
         if submitter_email:
@@ -332,7 +324,7 @@ def story_submission_submit():
         try:
             send_mail(
                 site,
-                [r.strip() for r in recipients.split(",") if r.strip()],
+                recipients,
                 f"[{site.frontend_title or 'Trusted Servants'}] New story submission — {title}",
                 email_body,
                 body_html=body_html,
@@ -586,14 +578,10 @@ def submission_submit():
     _db.session.add(p)
     _db.session.commit()
 
-    # Email notification to the configured recipients. Falls back to
-    # access_request_to when submission_to is blank so installs that
-    # already configured admin notifications get submissions routed
-    # without separate setup. Body includes every populated field
-    # from the submission so admins can review without first opening
+    # The body includes every populated field from the submission so admins can review without first opening
     # the holding tank; the featured image (when one was uploaded)
     # rides along as an attachment.
-    recipients = (site.submission_to or site.access_request_to or "").strip()
+    recipients = alerts.recipients(site, "submission")
     if site.mail_ready() and recipients:
         kind_label = " + ".join([k for k, v in (("Announcement", is_announcement), ("Event", is_event)) if v])
         section_break = ["", "─" * 60, ""]

@@ -22,6 +22,7 @@
         ('sidebar', 'Sidebar', 'panel-left', False),
         ('modules', 'Modules', 'puzzle', False),
         ('email', 'Domain / Email', 'mail', False),
+        ('email-alerts', 'Email Alerts', 'bell', False),
         ('timezone', 'Timezone', 'clock', False),
         ('alert', 'Alert Bar', 'megaphone', False),
         ('security', 'Security', 'shield', False),
@@ -45,7 +46,8 @@
       'login-screen': 'sign in page, welcome screen, background, particles',
       'sidebar': 'menu, navigation, order, external links',
       'modules': 'features, turn on, turn off, enable, disable, who can access, access level',
-      'email': 'smtp, mail server, notifications, relay, web address, site url',
+      'email': 'smtp, mail server, relay, web address, site url',
+      'email-alerts': 'notifications, recipients, who gets notified, alert emails, groups, technical contact',
       'timezone': 'clock, local time, date',
       'alert': 'banner, announcement, message to everyone, notice',
       'security': 'captcha, bot protection, zoom codes, otp',
@@ -151,6 +153,14 @@
       {% include "base/_settings_sidebar.html" %}
       {% include "base/_settings_modules.html" %}
       {% include "base/_settings_email.html" %}
+      <div class="settings-pane" data-pane="email-alerts">
+        <iframe class="settings-frame" data-src="{{ url_for('main.email_alerts') }}?embed=1"></iframe>
+        {# What the search finds in the page above. #}
+        <span hidden data-find-title="Who gets which email" data-find-at=".alerts-form"
+              data-find="recipients, notification emails, access requests, new user requests, contact form, stories, submissions, backup failed, storage alert, disk space, disk full, turn off emails"></span>
+        <span hidden data-find-title="Alert groups" data-find-at=".alert-groups"
+              data-find="technical contact, public information chair, PIC, admins, add a group, mailing group, roles"></span>
+      </div>
       {% if current_user.is_admin() %}
       <div class="settings-pane" data-pane="signature">
         <section class="card data-card" data-find="sign off, email footer, contact form replies">

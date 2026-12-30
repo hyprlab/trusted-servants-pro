@@ -3,6 +3,7 @@
 
 from flask import abort, redirect, render_template, request, url_for
 
+from .. import alerts
 from .blueprint import bp, public_section
 from .branded_email import _branded_field, _render_branded_email
 from .context import _frontend_context, _frontend_gate, _site
@@ -397,10 +398,8 @@ def recovery_contacts_submit():
     else:
         # Brand-new entry. Surfaces as a chip in the admin panel; only
         # send an admin email when the new-submission alert is on.
-        recipients = (
-            getattr(site, "recovery_contacts_to", None) or getattr(site, "access_request_to", None) or ""
-        ).strip()
-        if getattr(site, "recovery_contacts_email_alerts", False) and site.mail_ready() and recipients:
+        recipients = alerts.recipients(site, "recovery")
+        if site.mail_ready() and recipients:
             subject_line = f"New Recovery Contacts entry from {name}"
             lines = [
                 f"A new Recovery Contacts entry has been submitted on the public {site_label} site.",

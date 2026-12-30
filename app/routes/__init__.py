@@ -97,6 +97,7 @@ __all__ = [
     "dashboard",
     "data_transfer",
     "editor_save",
+    "email_alerts",
     "email_list",
     "email_list_import",
     "email_style",

@@ -6,6 +6,23 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- Settings > Email Alerts (`routes/email_alerts.py`, `app/alerts.py`): every email TS Pro sends to the people who run it, with its recipients and a switch. Recipients are groups, addresses or both, stored as text in the columns that held addresses (`admins`, `group:<id>`, an address), so what was set before still counts. `admins` is every admin whose account isn't disabled.
+- `AlertGroup` (`alert_group`, `alert_group_user`): users and other addresses. Deleting a group takes it out of every alert.
+- `SiteSetting.backup_alert_to`, `storage_alert_to` and `alerts_off`. Backup and storage alerts still go to every admin until someone is chosen.
+- `Website.alerts()`: a website adds or replaces the alerts of its own forms.
+
+### Changed
+
+- Every sender asks `alerts.recipients()`, so the addresses an alert falls back on are declared in one place. An address that gets an alert twice is sent it once.
+- The Delivery tab in the form studio uses the same picker (`_recipients.html`).
+- "Send access requests to" and the Storage Alert card left Domain / Email. A test email goes to the sending address unless another is typed.
+
+### Fixed
+
+- The email about a recovery contact request reported as not theirs was only sent with an SMTP server set, not through TS Pro Relay.
+
 ## [6.9.0] — 2026-12-30
 
 ### Added

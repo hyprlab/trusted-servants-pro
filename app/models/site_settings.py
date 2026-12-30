@@ -151,8 +151,13 @@ class SiteSetting(db.Model):
     relay_status = db.Column(db.String(16))  # ok|fail|None
     relay_status_detail = db.Column(db.String(500))
     relay_checked_at = db.Column(db.DateTime)
-    access_request_to = db.Column(db.String(500))  # comma-separated recipients
-    # The email to admins when storage is nearly full (app/storage_alert.py).
+    # Who gets the email alerts (app/alerts.py): these, submission_to,
+    # story_form_to, contact_form_to and recovery_contacts_to.
+    access_request_to = db.Column(db.String(500))
+    backup_alert_to = db.Column(db.String(500))
+    storage_alert_to = db.Column(db.String(500))
+    alerts_off = db.Column(db.Text)  # keys of the ones turned off, comma-separated
+    # The email when storage is nearly full (app/storage_alert.py).
     storage_alert_enabled = db.Column(db.Boolean, nullable=False, default=True)
     storage_alert_sent = db.Column(db.String(64))  # disks already reported, comma-separated
 
