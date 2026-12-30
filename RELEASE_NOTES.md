@@ -11,7 +11,7 @@ widget.
 
 Changes:
 
-- Run Book: no example text in the account's Name field
+- Run Book: no made-up examples in empty fields
 
 ## 6.12.0 — 2026-12-30 (latest)
 

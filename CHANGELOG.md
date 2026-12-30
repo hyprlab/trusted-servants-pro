@@ -8,7 +8,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Changed
 
-- Run Book: the Name field of an account has no example text.
+- Run Book: fields no longer show made-up examples, such as "Domain registrar" for an account's name. Hints that say what to enter stay.
 
 ## [6.12.0] — 2026-12-30
 
