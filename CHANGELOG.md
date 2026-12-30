@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.12.0] — 2026-12-30
+
 ### Added
 
 - Run Book: "Link existing user" on the Add a person page fills in the name, position, email address and phone number of someone who isn't in the run book yet (`data-fill` in `runbook.js`), then shows "Linked to TS Pro user" with a Remove button, or "Intergroup Member" and their name for an officer who isn't a user. The link is the email address, so typing a user's address shows it too, and changing it takes it away.

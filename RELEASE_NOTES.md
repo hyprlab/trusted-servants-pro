@@ -9,12 +9,14 @@ widget.
 
 ## Unreleased
 
+## 6.12.0 — 2026-12-30 (latest)
+
 New features:
 
 - Run Book: choose a TS Pro user or Intergroup member when adding a person
 - Run Book: people who are TS Pro users are labeled
 
-## 6.11.1 — 2026-12-30 (latest)
+## 6.11.1 — 2026-12-30
 
 Fixes:
 
