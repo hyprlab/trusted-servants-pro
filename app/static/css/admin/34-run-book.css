@@ -19,8 +19,7 @@
 .rb-person > label:first-of-type { grid-area: 1 / 1 / 2 / -1; padding-right: 44px; }
 .rb-person > .icon-btn { grid-area: 1 / 2; justify-self: end; width: 36px; height: 36px; padding: 0; }
 /* Handover: one account under another, a line between them. */
-.rb-title { margin: 0 0 var(--gap-2xs); font-size: var(--fs-lg); }
-.rb-title + p { margin: 0; }
+.rb-title { margin: 0; font-size: var(--fs-lg); }
 .rb-changes { list-style: none; margin: 0; padding: 0; }
 .rb-changes > li { display: grid; gap: var(--gap-xl); padding: var(--gap-3xl) 0; border-top: 1px solid var(--border); }
 .rb-changes > li:last-child { padding-bottom: 0; }

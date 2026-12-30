@@ -8,8 +8,7 @@
 {% block content %}
 <section class="card st-studio post-studio" data-no-collapse><div class="st-body st-body--split">
   <div class="post-studio-main">
-    {% if person.accounts %}<div><h2 class="rb-title">Passwords to change</h2>
-      <p class="muted">Change each one where the account is and save it in your password manager. Then mark it here.</p></div>
+    {% if person.accounts %}<h2 class="rb-title">Passwords to change</h2>
     <ul class="rb-changes">{% for a in person.accounts %}{% set staying = a.people|rejectattr('has_left')|reject('sameas', person)|list %}{% set new = others|reject('in', a.people)|list %}<li>
       <div class="rb-change-head"><h3>{{ a.name }}</h3>{% if a.url %}<a href="{{ a.url|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }} Sign-in page</a>{% endif %}</div>
       <dl class="pe-facts"><dt>Kept in</dt><dd>{% if a.kept_url %}<a href="{{ a.kept_url|safe_url }}" target="_blank" rel="noopener">{{ a.kept_in or 'Open' }}</a>{% else %}{{ a.kept_in or 'Not said' }}{% endif %}</dd>
