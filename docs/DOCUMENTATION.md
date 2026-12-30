@@ -107,7 +107,7 @@ The run book is where the admins write down what keeps things running. Only admi
 - **People** are the ones who can sign in to those accounts, and anyone else worth calling, such as the landlord. Add someone once, here or on an account, and tick them on every account they can sign in to. They needn't have a TS Pro account.
 - **Needs attention** has the renewals that are near, the procedures to check again, the passwords known to someone who has left, and their TS Pro account while they can still sign in. **Keep it** is for someone who goes on using TS Pro.
 - When someone leaves a service position, open them under **People** and choose **Mark as left**. Their page lists every account they can sign in to: say who takes over, and mark each password as you change it. You can choose and save who takes over first; they are added to the account once its password is changed. A changed one stays on the list in gray, with **Undo** until that password is changed again. The ones still to change are in Needs attention.
-- **Offline copy** is the whole run book on one page, to print or download. Make one: you need the run book most when the server is down.
+- **Print offline copy** opens the whole run book on one page in a new tab, to print or download. Make one: you need the run book most when the server is down.
 
 ### It isn't a password manager
 
