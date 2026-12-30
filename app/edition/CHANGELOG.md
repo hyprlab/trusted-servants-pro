@@ -6,6 +6,10 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+### Changed
+
+- In a marathon's schedule, an upcoming meeting with its own link has a Join button in its row, in the accent color once it is on. It replaces the small link in the text below the name, which keeps the meeting ID and passcode. Meetings that use the marathon's link still get the button only while they are on.
+
 ## [6.8.0-marathon.1] — 2026-12-29
 
 ### Added

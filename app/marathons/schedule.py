@@ -17,6 +17,14 @@ PARTS = [
 DAY_MINUTES = 24 * 60
 
 
+def _join(meeting, state):
+    """The link of a meeting's own Join button. One with its own link has the
+    button all along; the marathon's link, the same for every meeting, is only
+    in the row of the one that is on."""
+    soon = state == "next" and meeting.online_url
+    return meeting.join_url if state == "now" or soon else None
+
+
 def _row(meeting, tz_name, now):
     start, end = times.to_local(meeting.starts_at, tz_name), times.to_local(meeting.ends_at, tz_name)
     minute = start.hour * 60 + start.minute
@@ -31,6 +39,7 @@ def _row(meeting, tz_name, now):
         "until": times.clock(end),
         "duration": times.duration(meeting.ends_at - meeting.starts_at),
         "state": state,
+        "join": _join(meeting, state),
         "left": round(minute / DAY_MINUTES * 100, 3),
         "width": round(min(length, DAY_MINUTES - minute) / DAY_MINUTES * 100, 3),
     }

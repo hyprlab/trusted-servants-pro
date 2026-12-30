@@ -5,6 +5,10 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+New features:
+
+- Join button in the schedule for every meeting that has its own link
+
 ## 6.8.0-marathon.1 — 2026-12-29 (latest)
 
 New features:

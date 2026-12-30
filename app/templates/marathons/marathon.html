@@ -98,7 +98,7 @@
           {% for part in d.parts %}
           <section class="mx-part"><h3>{{ icon(part.icon) }}{{ part.label }}</h3>
             <ol>
-              {% for r in part.rows %}{% set mt = r.meeting %}{% set kind = mt.kind if mt.title and mt.title|lower != mt.kind|default('', true)|lower else '' %}{% set join = mt.join_url if r.state == 'now' and not c.canceled else none %}
+              {% for r in part.rows %}{% set mt = r.meeting %}{% set kind = mt.kind if mt.title and mt.title|lower != mt.kind|default('', true)|lower else '' %}{% set join = r.join if not c.canceled else none %}
               <li class="mx-mt is-{{ r.state }}{{ ' has-join' if join }}" id="m{{ r.id }}" data-ends="{{ mt.ends_at.isoformat() }}Z" data-kind="{{ mt.kind }}" data-find="{{ [r.time, mt.title, mt.kind, mt.speaker or '', mt.host or '', mt.language or '', mt.room or '', mt.notes or '']|join(' ')|lower }}">
                 <time datetime="{{ mt.starts_at.isoformat() }}Z">{{ r.time }}</time>
                 <div class="mx-mt-main">
@@ -112,9 +112,9 @@
                     {%- if r.duration != usual.duration %}<span>{{ r.duration }}</span>{% endif -%}
                   </p>
                   {% if mt.notes %}<p class="mx-mt-note">{{ mt.notes }}</p>{% endif %}
-                  {% if mt.online_url or mt.online_id %}<p>{{ ('Its own ' ~ mt.held_on.link) if mt.online_url else 'Its own meeting' }}{% if mt.online_url and not join %}: <a href="{{ mt.online_url|safe_url }}" target="_blank" rel="noopener">join</a>{% endif %}{% if mt.online_id %}, ID {{ mt.online_id }}{% endif %}{% if mt.online_passcode %}, passcode {{ mt.online_passcode }}{% endif %}</p>{% endif %}
+                  {% if mt.online_id or mt.online_passcode %}<p>{% if mt.online_id %}Meeting ID {{ mt.online_id }}{% endif %}{% if mt.online_passcode %}{{ ', passcode' if mt.online_id else 'Passcode' }} {{ mt.online_passcode }}{% endif %}</p>{% endif %}
                 </div>
-                {% if join %}<a class="mx-btn mx-btn--accent mx-mt-join" href="{{ join|safe_url }}" target="_blank" rel="noopener" aria-label="Join {{ mt.title or mt.kind or 'the meeting' }}{{ mt.held_on.on }}">{{ sign(mt.held_on) }}Join</a>
+                {% if join %}<a class="mx-btn mx-btn--{{ 'accent' if r.state == 'now' else 'quiet' }} mx-mt-join" href="{{ join|safe_url }}" target="_blank" rel="noopener" aria-label="Join {{ mt.title or mt.kind or 'the meeting' }}{{ mt.held_on.on }}">{{ sign(mt.held_on) }}Join</a>
                 {% else %}<span class="mx-mt-side">{{ kind }}</span>{% endif %}
                 <details class="mx-menu mx-mt-more"><summary class="mx-icon-btn" aria-label="More for {{ r.time }}">{{ icon('more-horizontal') }}</summary>
                   <div>{{ copy(link ~ '#m' ~ r.id, 'Copy link', '') }}<a href="{{ url_for('marathons.marathon_ics', slug=m.slug, meeting=r.id) }}">{{ icon('calendar') }}Add to calendar</a></div></details>

@@ -81,7 +81,7 @@ It is what the [marathon edition](RELEASING.md#editions) of TS Pro is for. That 
 - To delete several accounts at once, check them in the list and choose **Delete**. Their marathons, schedules and artwork are deleted too.
 - These accounts are separate from TS Pro users. They have no role and can't open TS Pro admin. Passwords need at least 10 characters, and sign-in is limited to 8 wrong passwords and 8 wrong codes for an account, and 20 of either for an IP address, in 15 minutes.
 - An online marathon can be held on Zoom, Google Meet, Microsoft Teams, Discord, [Room](https://roomapp.dev) or anything else with a link. Paste the link on the **Where** tab and the platform is picked from it; a Room server is known by how its links look, whatever its address. The tab asks only for what goes with that platform: a Discord invite has no Meeting ID, passcode or phone numbers. The Join buttons, the calendar files and the search name the platform.
-- A single meeting can have its own link, on the same platform or another, on the **Schedule** tab under **More**.
+- A single meeting can have its own link, on the same platform or another, on the **Schedule** tab under **More**. Its row in the schedule then has a Join button from the start, not only while it is on.
 - A web address can be typed without `https://`, which is added. One that can't be right is refused.
 - Artwork can be JPG, PNG, WebP or GIF, up to 10 MB. It is saved again as WebP, at most 2048 pixels on its long side, and the original file is not kept. This also removes hidden data such as where a photo was taken. Link previews, and browsers and apps that can't show WebP, get a JPEG version. A group logo with a transparent background is saved as PNG and keeps it.
 

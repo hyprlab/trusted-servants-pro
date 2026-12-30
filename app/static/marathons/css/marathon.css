@@ -179,7 +179,8 @@ html[data-theme="dark"] .mx-mt.is-now { background: color-mix(in oklab, var(--c)
 html[data-theme="dark"] .mx-mt.is-now:hover { background: color-mix(in oklab, var(--c) 42%, var(--mx-surface)); }
 .mx-mt:target { animation: mx-found 3s var(--mx-ease); }
 @keyframes mx-found { 0%, 45% { background: color-mix(in srgb, var(--mx-accent) 30%, var(--mx-surface)); opacity: 1; } }
-/* The meeting that is on: the way in stands where the others name their kind. */
+/* The way in, of the meeting that is on and of those with a link of their own,
+   stands where the others name their kind. */
 .mx-mt .mx-mt-join { justify-self: start; align-self: start; min-height: 36px; margin-block: -5px -6px; padding: 6px 14px; font-size: .96rem; }
 .has-join .mx-mt-meta .mx-mt-kind { display: inline; }
 
