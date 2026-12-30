@@ -2,15 +2,14 @@
 """The run book's people: the list, and a page for each to edit them and to
 hand over what they can sign in to when they leave."""
 
-from flask import abort, flash, jsonify, redirect, request, url_for
+from flask import abort, flash, redirect, request, url_for
 
 from .. import activity
 from ..models import RunbookAccount, RunbookPasswordChange, RunbookPerson, User, db
 from ..runbook import due, forms, handover
 from .core import _get_site_setting, bp
-from .editor_save import _editor_save_failed, _post_save_wants_json
-from .runbook import NOT_HERE, matching, render, runbook_required
-from .runbook_records import by_name
+from .runbook import matching, render, runbook_required
+from .runbook_records import add_page, by_name, read_form, save_page
 
 
 @bp.route("/runbook/people")
@@ -65,44 +64,23 @@ def _back_to(person):
 
 def _read(person):
     """Take over what is on the page. Every button on it sends all of it, so
-    nothing typed is lost. False, with nothing kept, when it can't be saved."""
-    try:
-        if forms.slips(request.form, person):
-            raise forms.Refused(NOT_HERE)
-        with db.session.no_autoflush:
-            forms.person(person, request.form)
-            handover.choose(person, request.form)
-    except forms.Refused as refused:
-        db.session.rollback()
-        flash(str(refused), "danger")
-        return False
-    return True
+    nothing typed is lost."""
+    return read_form(person, forms.person, handover.choose)
 
 
 @bp.route("/runbook/people/new", methods=["POST"])
 @runbook_required
 def runbook_person_add():
-    person = RunbookPerson()
-    if not _read(person):
-        return redirect(url_for("main.runbook_person"))
-    db.session.add(person)
-    db.session.commit()
-    flash(f"{person.name} added", "success")
-    return redirect(url_for("main.runbook_people"))
+    back = url_for("main.runbook_person")
+    return add_page(RunbookPerson(), "people", back, forms.person, handover.choose)
 
 
 @bp.route("/runbook/people/<int:person_id>", methods=["POST"])
 @runbook_required
 def runbook_person_save(person_id):
     person = db.session.get(RunbookPerson, person_id) or abort(404)
-    if not _read(person):
-        return _editor_save_failed() if _post_save_wants_json() else _back_to(person)
-    db.session.commit()
-    flash(f"{person.name} saved", "success")
-    if _post_save_wants_json():
-        # Loaded again: an account just ticked has more to it now.
-        return jsonify({"ok": True, "redirect": url_for("main.runbook_person", person_id=person.id)})
-    return _back_to(person)
+    back = url_for("main.runbook_person", person_id=person.id)
+    return save_page(person, back, forms.person, handover.choose)
 
 
 # ———— Handing over ————

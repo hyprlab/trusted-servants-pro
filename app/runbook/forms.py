@@ -91,7 +91,7 @@ def _ticked(model, form, name):
     return model.query.filter(model.id.in_(ids)).all() if ids else []
 
 
-def _account(row, form):
+def account(row, form):
     _named(row, form)
     sizes = {"purpose": 300, "login": 200, "kept_in": 300, "second_factor": 300, "support": 300}
     for name, size in sizes.items():
@@ -104,14 +104,14 @@ def _account(row, form):
         forget_left(row)
 
 
-def _renewal(row, form):
+def renewal(row, form):
     _named(row, form)
     row.due_on = day(form, "due_on", "Due on", required=True)
     row.every_months = number(form, "every_months", 12, 120)
     row.remind_days = number(form, "remind_days", 30, 365)
     row.cost, row.notes = text(form, "cost", 80), long_text(form, "notes")
-    account = form.get("account_id", "")
-    row.account_id = int(account) if account.isdigit() and RunbookAccount.query.get(int(account)) else None
+    under = form.get("account_id", "")
+    row.account_id = int(under) if under.isdigit() and RunbookAccount.query.get(int(under)) else None
     row.is_done = False
 
 
@@ -126,8 +126,8 @@ def person(row, form):
 
 
 KINDS = {
-    "accounts": (RunbookAccount, _account, "account"),
-    "renewals": (RunbookRenewal, _renewal, "renewal"),
+    "accounts": (RunbookAccount, account, "account"),
+    "renewals": (RunbookRenewal, renewal, "renewal"),
     "people": (RunbookPerson, person, "person"),
 }
 

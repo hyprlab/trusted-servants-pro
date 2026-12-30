@@ -1,5 +1,5 @@
 {% extends "runbook/_layout.html" %}
-{% from "runbook/_parts.html" import goes_with, about_deleting with context %}
+{% from "runbook/_parts.html" import their_accounts, about_deleting with context %}
 {% macro phone(p) %}{% if p.phone %}<a href="tel:{{ p.phone|replace(' ', '') }}">{{ p.phone }}</a>{% endif %}{% endmacro %}
 {% macro email(p) %}{% if p.email %}<a class="lst-email" href="mailto:{{ p.email }}">{{ p.email }}</a>{% endif %}{% endmacro %}
 {% block side_top %}{{ search_form(url_for('main.runbook_people'), {'show': show}, q, 'Search people', 'Search people by name, role, email or phone') }}
@@ -14,7 +14,7 @@
   <thead><tr><th>Person</th><th class="fb-col">Phone</th><th class="fb-col fb-col-wide">Email</th><th class="th-actions">Actions</th></tr></thead>
   <tbody>{% for p in rows %}<tr>
     <td class="media-name-cell"><a class="fb-name" href="{{ url_for('main.runbook_person', person_id=p.id) }}">{{ p.name }}</a>{% if p.has_left %} <span class="badge badge-warning">Has left</span>{% endif %}
-      {% if p.role %}<div class="fb-sub">{{ p.role }}</div>{% endif %}{{ goes_with('key', p.accounts, 'main.runbook_accounts') }}
+      {% if p.role %}<div class="fb-sub">{{ p.role }}</div>{% endif %}{{ their_accounts(p.accounts) }}
       <div class="fb-sub fb-sub--narrow">{{ phone(p) }}{% if p.phone and p.email %} · {% endif %}{{ email(p) }}</div></td>
     <td class="fb-col">{{ phone(p) or '—' }}</td>
     <td class="fb-col fb-col-wide">{{ email(p) or '—' }}</td>

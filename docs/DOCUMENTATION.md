@@ -102,7 +102,7 @@ Nothing is sent until outgoing email is set up under **Settings → Domain / Ema
 The run book is where the admins write down what keeps things running. Only admins see it, and it is off until you turn on **Run Book** under **Settings → Modules**.
 
 - **Procedures** are steps to follow, written like any other text in TS Pro, with pictures. Four outlines get you started: the website is down, restoring a backup, a Zoom meeting that won't start and a new admin. A procedure can remind admins to check that it is still right.
-- **Accounts** are the accounts the group depends on: what each is for, where its password is kept, when it was last changed, where its two-factor codes go, where to get help and who can sign in.
+- **Accounts** are the accounts the group depends on: what each is for, where its password is kept, when it was last changed, where its two-factor codes go, where to get help and who can sign in. Click one to open its page, which also lists its renewals.
 - **Renewals** are dates that can't be missed, such as the domain name or insurance. **Settings → Email Alerts** says who is emailed, ahead of the date and again on the day.
 - **People** are the ones who can sign in to those accounts, and anyone else worth calling, such as the landlord. Add someone once, here or on an account, and tick them on every account they can sign in to. They needn't have a TS Pro account.
 - **Needs attention** has the renewals that are near, the procedures to check again, the passwords known to someone who has left, and their TS Pro account while they can still sign in. **Keep it** is for someone who goes on using TS Pro.

@@ -1,51 +1,21 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The run book's accounts and renewals, each a list with a side pane to
-edit an entry. People have a page of their own (runbook_people.py)."""
+"""The run book's renewals, a list with a side pane to edit one, and what its
+accounts and people share with them (runbook_accounts.py, runbook_people.py)."""
 
-from flask import abort, flash, redirect, request, url_for
+from flask import abort, flash, jsonify, redirect, request, url_for
 
 from .. import activity
-from ..models import RunbookAccount, RunbookPerson, RunbookRenewal, db
+from ..models import RunbookAccount, RunbookRenewal, db
 from ..runbook import due, forms
 from .core import _get_site_setting, bp
+from .editor_save import _editor_save_failed, _post_save_wants_json
 from .runbook import NOT_HERE, matching, render, runbook_required
 
-# How the Accounts list can be narrowed down: key, icon, label, test.
-FILTERS = (
-    ("nobody", "user", "Nobody can sign in", lambda a, now: not due.reach(a)),
-    ("left", "log-out", "Known to someone who left", lambda a, now: bool(due.left(a))),
-    ("old", "clock", "Password over a year old", due.is_old),
-    ("nowhere", "help-circle", "Password not found", lambda a, now: not a.kept_in and not a.kept_url),
-)
-
-
-# ———— The lists ————
+# ———— The list ————
 
 
 def by_name(model):
     return model.query.order_by(db.func.lower(model.name)).all()
-
-
-@bp.route("/runbook/accounts")
-@runbook_required
-def runbook_accounts():
-    q, show, now = (
-        request.args.get("q", "").strip(),
-        request.args.get("show", ""),
-        due.today(_get_site_setting()),
-    )
-    every = by_name(RunbookAccount)
-    tests = {key: test for key, _icon, _label, test in FILTERS}
-    rows = matching(every, q, "name", "purpose", "login", "kept_in", "support", "notes", "who")
-    return render(
-        "accounts",
-        "accounts",
-        rows=[a for a in rows if show not in tests or tests[show](a, now)],
-        filters=[(key, icon, label, sum(test(a, now) for a in every)) for key, icon, label, test in FILTERS],
-        show=show if show in tests else "",
-        q=q,
-        people=by_name(RunbookPerson),
-    )
 
 
 @bp.route("/runbook/renewals")
@@ -69,25 +39,53 @@ def _back(kind):
     return redirect(url_for(f"main.runbook_{kind}"))
 
 
-@bp.route("/runbook/<any(accounts, renewals):kind>/save", methods=["POST"])
-@bp.route("/runbook/<any(accounts, renewals):kind>/<int:row_id>/save", methods=["POST"])
-@runbook_required
-def runbook_save(kind, row_id=None):
-    model, read, _noun = forms.KINDS[kind]
-    row = db.session.get(model, row_id) or abort(404) if row_id else model()
+def read_form(row, *readers):
+    """Fill an entry in from the form that was sent. False, with nothing kept
+    and the reason flashed, when it can't be saved."""
     try:
         if forms.slips(request.form, row):
             raise forms.Refused(NOT_HERE)
         with db.session.no_autoflush:
-            read(row, request.form)
+            for read in readers:
+                read(row, request.form)
     except forms.Refused as refused:
         db.session.rollback()
         flash(str(refused), "danger")
-        return _back(kind)
-    db.session.add(row)
+        return False
+    return True
+
+
+def save_page(row, back, *readers):
+    """Save an entry that has a page of its own, at the address ``back``. The
+    save bar loads that again: what was ticked or added has more to it now."""
+    wants_json = _post_save_wants_json()
+    if not read_form(row, *readers):
+        return _editor_save_failed() if wants_json else redirect(back)
     db.session.commit()
     flash(f"{row.name} saved", "success")
+    return jsonify({"ok": True, "redirect": back}) if wants_json else redirect(back)
+
+
+def add_page(row, kind, back, *readers):
+    """Add an entry from its empty page, and go to the list."""
+    if not read_form(row, *readers):
+        return redirect(back)
+    db.session.add(row)
+    db.session.commit()
+    flash(f"{row.name} added", "success")
     return _back(kind)
+
+
+@bp.route("/runbook/renewals/save", methods=["POST"])
+@bp.route("/runbook/renewals/<int:row_id>/save", methods=["POST"])
+@runbook_required
+def runbook_renewal_save(row_id=None):
+    row = db.session.get(RunbookRenewal, row_id) or abort(404) if row_id else RunbookRenewal()
+    if read_form(row, forms.renewal):
+        db.session.add(row)
+        db.session.commit()
+        flash(f"{row.name} saved", "success")
+    return _back("renewals")
 
 
 @bp.route("/runbook/<any(accounts, renewals, people):kind>/<int:row_id>/delete", methods=["POST"])

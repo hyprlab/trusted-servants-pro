@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The run book's procedures: the list, one to read, its editor and its
-earlier versions. Accounts and renewals are in runbook_records.py, people
-in runbook_people.py."""
+earlier versions. Accounts are in runbook_accounts.py, people in
+runbook_people.py and renewals in runbook_records.py."""
 
 from datetime import datetime, timedelta
 from functools import wraps

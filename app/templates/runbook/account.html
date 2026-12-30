@@ -1,0 +1,52 @@
+{#- An account in the run book: who can sign in, where its password is kept
+    and how to reach whoever runs it. Laid out like a person (person.html). -#}
+{% extends "base.html" %}
+{% from "runbook/_parts.html" import hidden, day %}
+{% block heading %}{{ 'Edit ' ~ account.name if account else 'Add an account' }}{% endblock %}
+{% block top_actions %}<a class="btn" href="{{ url_for('main.runbook_accounts') }}">← Accounts</a>
+  {% if not account %}<button form="rb-account-form" class="btn btn-primary">{{ icon('plus') }} Add the account</button>
+  {% else %}<form method="post" action="{{ url_for('main.runbook_delete', kind='accounts', row_id=account.id) }}" style="display:inline" data-confirm-title="Delete {{ account.name }}?" data-confirm="Only the entry here is deleted, not the account. Its renewals stay.">{{ hidden() }}<button class="btn btn-danger">Delete</button></form>{% endif %}{% endblock %}
+{% block content %}
+<form id="rb-account-form" class="form post-form" method="post" data-content-editor data-secret-check="{{ url_for('main.runbook_check_text') }}" action="{{ url_for('main.runbook_account', account_id=account.id if account else none) }}">{{ hidden() }}
+  <input type="hidden" name="row" value="{{ 'accounts:' ~ account.id if account }}"><input type="hidden" name="not_secret">{% if account %}<button hidden></button>{% endif %}
+  <section class="card st-studio post-studio" data-no-collapse><div class="st-body st-body--split">
+    <div class="post-studio-main">
+      <label class="post-title-field">Name<input name="name" required maxlength="160" class="post-title-input" value="{{ account.name if account }}" placeholder="Domain registrar"{% if not account %} autofocus{% endif %}></label>
+      <h2 class="rb-title">Who can sign in</h2>
+      {% if people %}<ul class="rb-changes">{% for p in people %}<li>
+        <div class="rb-change-head"><label class="check"><input type="checkbox" name="person" value="{{ p.id }}"{% if p in holders %} checked{% endif %}><span>{{ p.name }}</span></label>{% if p.has_left %}<span class="badge badge-warning">Has left</span>{% endif %}<a href="{{ url_for('main.runbook_person', person_id=p.id) }}">Edit</a></div>
+        {% if p.role or p.phone or p.email %}<dl class="pe-facts">{% if p.role %}<dt>What they do</dt><dd>{{ p.role }}</dd>{% endif %}
+          {% if p.phone %}<dt>Phone</dt><dd><a href="tel:{{ p.phone|replace(' ', '') }}">{{ p.phone }}</a></dd>{% endif %}
+          {% if p.email %}<dt>Email</dt><dd><a href="mailto:{{ p.email }}">{{ p.email }}</a></dd>{% endif %}</dl>{% endif %}</li>{% endfor %}</ul>{% endif %}
+      <div class="rb-people" data-people></div>
+      <div><button type="button" class="btn btn-sm" data-person-add>{{ icon('user-plus') }} Someone new</button></div>
+      <template id="rb-person"><div class="rb-person" role="group" aria-label="Someone new">
+        <label>Name<input name="new_name" maxlength="160" autocomplete="off"></label>
+        <button type="button" class="icon-btn" data-person-remove aria-label="Remove this person" title="Remove">{{ icon('x') }}</button>
+        <label>Email<input type="email" name="new_email" maxlength="255" autocomplete="off"></label>
+        <label>Phone<input type="tel" name="new_phone" maxlength="64" autocomplete="off"></label></div></template>
+      <label>Notes<textarea name="notes" rows="4" placeholder="Customer number, support phone, who pays for it">{{ account.notes if account }}</textarea></label>
+    </div>
+    <div class="st-controls"><div class="st-panel">
+      <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('key') }}Account</h3>
+        <label>What it is for<input name="purpose" maxlength="300" value="{{ account.purpose if account }}" placeholder="Our website's address and its email"></label>
+        <label>Sign-in page<input name="url" maxlength="500" inputmode="url" value="{{ account.url if account }}" placeholder="https://"></label>
+        <label>Username or email address<input name="login" maxlength="200" value="{{ account.login if account }}" autocomplete="off"></label>
+        <label>Where to get help<input name="support" maxlength="300" value="{{ account.support if account }}" placeholder="Support phone, email or page"></label>
+        {% if account and account.url %}<div class="rb-side-actions"><a class="btn btn-sm" href="{{ account.url|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }} Open the sign-in page</a></div>{% endif %}</div>
+      <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('lock') }}Password</h3>
+        <p class="muted small">DO NOT store passwords here. Keep passwords securely in a password manager or offline.</p>
+        <label>Where it is kept<input name="kept_in" maxlength="300" value="{{ account.kept_in if account }}" placeholder="Bitwarden, in the Web folder"></label>
+        <label>Link to it<input name="kept_url" maxlength="500" inputmode="url" value="{{ account.kept_url if account }}" placeholder="https://"></label>
+        <label>Last changed<input type="date" name="changed_on" value="{{ account.changed_on if account and account.changed_on }}"></label>
+        <label>Where its two-factor codes go<input name="second_factor" maxlength="300" value="{{ account.second_factor if account }}" placeholder="The authenticator on the office phone"></label>
+        {% if account and account.kept_url %}<div class="rb-side-actions"><a class="btn btn-sm" href="{{ account.kept_url|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }} Open where it is kept</a></div>{% endif %}</div>
+      {% if renewals %}<div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('calendar-clock') }}Renewals</h3>
+        <dl class="pe-facts">{% for r in renewals %}<dt>{{ r.name }}</dt><dd><a href="{{ url_for('main.runbook_renewals', q=r.name) }}">{{ 'Done ' ~ day(r.renewed_on) if r.is_done else day(r.due_on) }}</a></dd>{% endfor %}</dl></div>{% endif %}
+    </div></div>
+  </div></section>
+</form>
+{% if account %}<div class="fe-save-bar fe-save-bar-side" hidden data-editor-save-bar><span class="fe-save-bar-msg">Unsaved changes</span><button type="button" class="btn fe-save-bar-btn">Save</button></div>{% endif %}
+<script type="module" src="{{ url_for('static', filename='js/admin/runbook.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/content_editor.js', v=app_build_id) }}"></script>
+{% endblock %}

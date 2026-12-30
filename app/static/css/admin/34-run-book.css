@@ -13,12 +13,13 @@
 /* Four long buttons wrap, so their label has a line of its own. */
 .rb-outlines > span { flex: 0 0 100%; }
 .rb-people { display: grid; gap: var(--gap-sm); }
-.rb-people:empty, .alert-people > [hidden] { display: none; }
+.rb-people:empty { display: none; }
 .rb-person { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-lg); align-items: end;
   padding: var(--gap-lg); border: 1px solid var(--border); border-radius: var(--r-lg); }
 .rb-person > label:first-of-type { grid-area: 1 / 1 / 2 / -1; padding-right: 44px; }
 .rb-person > .icon-btn { grid-area: 1 / 2; justify-self: end; width: 36px; height: 36px; padding: 0; }
-/* The accounts of a person, one under another with a line between them. */
+/* The accounts of a person, or the people of an account: one under another
+   with a line between them. */
 .rb-title { margin: 0; font-size: var(--fs-lg); }
 .rb-changes { list-style: none; margin: 0; padding: 0; }
 .rb-changes > li { display: grid; gap: var(--gap-xl); padding: var(--gap-3xl) 0; border-top: 1px solid var(--border); }

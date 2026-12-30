@@ -1,22 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// The run book (templates/runbook/): a side pane for accounts and for renewals,
-// filled in from the button that opens it, and a question before anything
+// The run book (templates/runbook/): the side pane for renewals, filled
+// in from the button that opens it, and a question before anything
 // that looks like a password is saved. The server asks too (routes/runbook.py).
 
-// ———— The side panes ————
+// ———— The side pane ————
 
-/** Tick the boxes of the records with these ids, and show those first.
-    Someone who left is shown only where they are ticked. */
-function tick(form, name, ids) {
-  const boxes = [...form.querySelectorAll(`[type=checkbox][name="${name}"]`)];
-  const byName = (a, b) => b.checked - a.checked || a.dataset.at - b.dataset.at;
-  boxes.forEach((box, i) => {
-    box.dataset.at ??= i;
-    box.checked = ids.includes(Number(box.value));
-    box.closest("label").hidden = !box.checked && "hasLeft" in box.closest("label").dataset;
-  });
-  for (const box of boxes.sort(byName)) box.closest("label").parentElement.append(box.closest("label"));
-}
 function open(button) {
   const pane = document.getElementById(button.dataset.recordOpen), form = pane.querySelector("form");
   const title = pane.querySelector("[data-new]");
@@ -25,12 +13,9 @@ function open(button) {
   form.elements.row.value = button.dataset.row || "";
   form.elements.not_secret.value = "";
   title.textContent = button.dataset.heading || title.dataset.new;
-  tick(form, "person", []);
   for (const [name, value] of Object.entries(JSON.parse(button.dataset.record))) {
-    if (Array.isArray(value)) tick(form, name, value);
-    else form.elements[name].value = value;
+    form.elements[name].value = value;
   }
-  form.querySelector("[data-people]")?.replaceChildren();
   window.tspAdmin.openModal(pane.id);
 }
 document.addEventListener("click", e => {

@@ -24,7 +24,10 @@ def runbook_section(match, most):
     people = found(RunbookPerson, "name", "role", "phone", "email", "notes")
     items = [
         *(_entry(p, p.title, p.body, url_for("main.runbook_page", page_id=p.id), "clipboard") for p in pages),
-        *(_entry(a, a.name, a.purpose, url_for("main.runbook_accounts", q=a.name), "key") for a in accounts),
+        *(
+            _entry(a, a.name, a.purpose, url_for("main.runbook_account", account_id=a.id), "key")
+            for a in accounts
+        ),
         *(
             _entry(r, r.name, f"Due {r.due_on}", url_for("main.runbook_renewals", q=r.name), "calendar-clock")
             for r in renewals

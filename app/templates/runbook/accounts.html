@@ -1,9 +1,7 @@
 {% extends "runbook/_layout.html" %}
-{% from "runbook/_parts.html" import opens, choices, part as box with context %}
 {% macro holder(h) %}<a{% if h.has_left %} class="rb-gone" title="Has left, and still knows the password"{% endif %} href="{{ url_for('main.runbook_person', person_id=h.id) }}">{{ h.name }}</a>{% endmacro %}
-{% macro data(a) %}{{ opens('accounts', a, {'name': a.name, 'purpose': a.purpose, 'url': a.url, 'login': a.login, 'kept_in': a.kept_in, 'kept_url': a.kept_url, 'second_factor': a.second_factor, 'changed_on': a.changed_on|string if a.changed_on else '', 'notes': a.notes, 'support': a.support, 'person': a.people|map(attribute='id')|list}) }}{% endmacro %}
 {% block side_top %}{{ search_form(url_for('main.runbook_accounts'), {'show': show}, q, 'Search accounts', 'Search accounts by name, use or notes') }}
-  <button type="button" class="btn btn-primary fb-side-upload" {{ opens('accounts') }}>{{ icon('plus') }} Add an account</button>{% endblock %}
+  <a class="btn btn-primary fb-side-upload" href="{{ url_for('main.runbook_account') }}">{{ icon('plus') }} Add an account</a>{% endblock %}
 {% block side %}<nav class="fb-side-group" aria-label="Show"><h3 class="fb-side-title">Show</h3>
   {{ side_link(url_for('main.runbook_accounts', q=q or none), 'list', 'All accounts', totals.accounts, not show) }}
   {% for key, ico, label, count in filters %}{{ side_link(url_for('main.runbook_accounts', show=key, q=q or none), ico, label, count, show == key) }}{% endfor %}</nav>{% endblock %}
@@ -12,38 +10,18 @@
 <table class="tbl fb-tbl lst-tbl">
   <thead><tr><th>Account</th><th class="fb-col">Password kept in</th><th class="fb-col">Who can sign in</th><th class="fb-col fb-col-wide">Password changed</th><th class="th-actions">Actions</th></tr></thead>
   <tbody>{% for a in rows %}<tr>
-    <td class="media-name-cell"><button type="button" class="fb-name rb-name" {{ data(a) }}>{{ a.name }}</button>
+    <td class="media-name-cell"><a class="fb-name" href="{{ url_for('main.runbook_account', account_id=a.id) }}">{{ a.name }}</a>
       {% if a.purpose %}<div class="fb-sub">{{ a.purpose }}</div>{% endif %}{% if a.login %}<div class="fb-sub">{{ icon('user') }} {{ a.login }}</div>{% endif %}{% if a.support %}<div class="fb-sub">{{ icon('headphones') }} {{ a.support }}</div>{% endif %}
       <div class="fb-sub fb-sub--narrow">{{ a.kept_in or 'Password not found' }}</div>
       <div class="fb-sub fb-sub--narrow">{% for h in a.people %}{{ holder(h) }}{{ ', ' if not loop.last }}{% else %}Nobody{% endfor %}</div></td>
     <td class="fb-col rb-wrap">{% if a.kept_url %}<a href="{{ a.kept_url|safe_url }}" target="_blank" rel="noopener">{{ a.kept_in or 'Open' }}</a>{% elif a.kept_in %}{{ a.kept_in }}{% else %}<span class="post-chip post-chip-warning">Not said</span>{% endif %}</td>
     <td class="fb-col rb-wrap">{% for h in a.people %}<div>{{ holder(h) }}{% if not h.has_left %}<span class="muted small rb-reach">{% if h.phone %}<a href="tel:{{ h.phone|replace(' ', '') }}">{{ h.phone }}</a>{% elif h.email %}<a href="mailto:{{ h.email }}">{{ h.email }}</a>{% endif %}</span>{% endif %}</div>{% endfor %}{% if not due.reach(a) %}<div><span class="post-chip post-chip-warning">Nobody</span></div>{% endif %}</td>
     <td class="fb-col fb-col-wide">{% if due.is_old(a, now) %}<span class="post-chip post-chip-warning">{{ day(a.changed_on) }}</span>{% else %}<span class="muted">{{ day(a.changed_on) or '—' }}</span>{% endif %}</td>
-    <td class="row-actions">{% call row_menu('Actions for ' ~ a.name, compact=true) %}
-      <button type="button" class="row-menu-item" {{ data(a) }}>{{ icon('pencil') }}<span>Edit</span></button>
+    <td class="row-actions"><a class="btn btn-sm" href="{{ url_for('main.runbook_account', account_id=a.id) }}" aria-label="Edit {{ a.name }}">Edit</a>
+      {% call row_menu('Actions for ' ~ a.name, compact=true) %}
       {% if a.url %}<a class="row-menu-item" href="{{ a.url|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }}<span>Open the sign-in page</span></a>{% endif %}
       {% if a.kept_url %}<a class="row-menu-item" href="{{ a.kept_url|safe_url }}" target="_blank" rel="noopener">{{ icon('key') }}<span>Open where the password is</span></a>{% endif %}
       {{ confirm_delete(url_for('main.runbook_delete', kind='accounts', row_id=a.id), a.name, "Only the entry here is deleted, not the account. Its renewals stay.") }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
 {% elif q or show %}{% call empty('search', 'No account matches.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_accounts') }}">Show all</a>{% endcall %}
-{% else %}{% call empty('key', 'List the accounts the group depends on: the domain, the web host, the bank, Zoom, social media.') %}<button type="button" class="btn btn-sm btn-primary" {{ opens('accounts') }}>{{ icon('plus') }} Add an account</button>{% endcall %}{% endif %}
+{% else %}{% call empty('key', 'List the accounts the group depends on: the domain, the web host, the bank, Zoom, social media.') %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.runbook_account') }}">{{ icon('plus') }} Add an account</a>{% endcall %}{% endif %}
 {% endblock %}
-{% block panes %}{% call pane('accounts', 'Add an account') %}
-  {% call box('key', 'Account') %}<label>Name<input name="name" required maxlength="160" placeholder="Domain registrar"></label>
-    <label>What it is for<input name="purpose" maxlength="300" placeholder="Our website's address and its email"></label>
-    <label>Sign-in page<input name="url" maxlength="500" inputmode="url" placeholder="https://"></label>
-    <label>Username or email address<input name="login" maxlength="200" autocomplete="off"></label>
-    <label>Where to get help<input name="support" maxlength="300" placeholder="Support phone, email or page"></label>{% endcall %}
-  {% call box('lock', 'Password', 'DO NOT store passwords here. Keep passwords securely in a password manager or offline.') %}<label>Where it is kept<input name="kept_in" maxlength="300" placeholder="Bitwarden, in the Web folder"></label>
-    <label>Link to it<input name="kept_url" maxlength="500" inputmode="url" placeholder="https://"></label>
-    <label>Last changed<input type="date" name="changed_on"></label>
-    <label>Where its two-factor codes go<input name="second_factor" maxlength="300" placeholder="The authenticator on the office phone"></label>{% endcall %}
-  {% call box('users', 'Who can sign in') %}{{ choices('person', people, 'Nobody is in the run book yet. Add the first person here.') }}
-    <div class="rb-people" data-people></div>
-    <div><button type="button" class="btn btn-sm" data-person-add>{{ icon('user-plus') }} Someone new</button></div>
-    <template id="rb-person"><div class="rb-person" role="group" aria-label="Someone new">
-      <label>Name<input name="new_name" maxlength="160" autocomplete="off"></label>
-      <button type="button" class="icon-btn" data-person-remove aria-label="Remove this person" title="Remove">{{ icon('x') }}</button>
-      <label>Email<input type="email" name="new_email" maxlength="255" autocomplete="off"></label>
-      <label>Phone<input type="tel" name="new_phone" maxlength="64" autocomplete="off"></label></div></template>{% endcall %}
-  {% call box('file-text', 'Notes') %}<textarea name="notes" rows="4" aria-label="Notes" placeholder="Customer number, support phone, who pays for it"></textarea>{% endcall %}
-{% endcall %}{% endblock %}
