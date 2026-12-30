@@ -8,7 +8,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Added
 
-- Run Book: "Choose a TS Pro user" on the Add a person page, a menu of the users who aren't in the run book yet (`forms.other_users`). It fills in the name, email address and phone number (`data-fill` in `runbook.js`).
+- Run Book: "Choose a TS Pro user" on the Add a person page, a menu of the users who aren't in the run book yet (`forms.other_users`). It fills in the name, email address and phone number (`data-fill` in `runbook.js`), then shows "Linked to TS Pro user" with a Remove button. The link is the email address, so typing a user's address shows it too, and changing it takes it away.
 
 ## [6.11.1] — 2026-12-30
 

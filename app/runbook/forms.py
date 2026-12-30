@@ -75,7 +75,11 @@ def _same_person(name, email):
 def _of_user(user):
     """What the run book takes over from a TS Pro user."""
     return SimpleNamespace(
-        id=user.id, name=user.name or user.username, email=user.email, phone=user.phone or ""
+        id=user.id,
+        username=user.username,
+        name=user.name or user.username,
+        email=user.email,
+        phone=user.phone or "",
     )
 
 
