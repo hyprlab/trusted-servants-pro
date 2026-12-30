@@ -29,6 +29,13 @@
 .rb-change-head a { flex: 0 0 auto; font-size: var(--fs-sm); }
 .rb-change-form { flex-flow: row wrap; align-items: end; gap: var(--gap-lg); }
 .rb-change-form > label { flex: 0 1 260px; }
+/* Changed already: gray, apart from the way back. */
+.rb-changes .is-changed :is(h3, dd, a) { color: var(--muted); font-weight: 400; }
+.rb-changes .is-changed :is(.rb-change-head, dl) { opacity: .65; }
+.rb-changed { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-lg); color: var(--muted); font-size: var(--fs-sm); }
+.rb-changed > span { display: inline-flex; align-items: center; gap: var(--gap-xs); }
+.rb-undo { padding: 0; border: 0; background: none; color: var(--access); font: inherit; font-weight: 500; cursor: pointer; }
+.rb-undo:hover { text-decoration: underline; }
 .rb-side-actions { display: flex; flex-wrap: wrap; gap: var(--gap-sm); margin-top: var(--gap-lg); }
 .rb-old { margin: 0 0 var(--stack-gap); }
 .rb-read .rich-content > :first-child { margin-top: 0; }

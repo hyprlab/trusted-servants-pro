@@ -58,6 +58,21 @@ runbook_account_people = db.Table(
 )
 
 
+# Who no longer knows a password since it was changed.
+runbook_change_people = db.Table(
+    "runbook_change_people",
+    db.Column(
+        "change_id",
+        db.Integer,
+        db.ForeignKey("runbook_password_change.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    db.Column(
+        "person_id", db.Integer, db.ForeignKey("runbook_people.id", ondelete="CASCADE"), primary_key=True
+    ),
+)
+
+
 class RunbookAccount(db.Model):
     """An account the group depends on, without its password."""
 
@@ -82,6 +97,12 @@ class RunbookAccount(db.Model):
         order_by="RunbookPerson.name",
     )
     renewals = db.relationship("RunbookRenewal", back_populates="account")
+    changes = db.relationship(
+        "RunbookPasswordChange",
+        back_populates="account",
+        cascade="all, delete-orphan",
+        order_by="RunbookPasswordChange.id",
+    )
 
     @property
     def who(self):
@@ -111,10 +132,35 @@ class RunbookPerson(db.Model):
         back_populates="people",
         order_by="RunbookAccount.name",
     )
+    changes = db.relationship(  # passwords changed because they left
+        "RunbookPasswordChange",
+        secondary=runbook_change_people,
+        back_populates="people",
+        order_by="RunbookPasswordChange.id",
+    )
+    took_over = db.relationship("RunbookPasswordChange", back_populates="added")
 
     @property
     def reach(self):
         return " · ".join(filter(None, [self.phone, self.email]))
+
+
+class RunbookPasswordChange(db.Model):
+    """A password changed at a handover, with what it takes to undo that
+    (runbook/handover.py). Never the password."""
+
+    __tablename__ = "runbook_password_change"
+
+    id = db.Column(db.Integer, primary_key=True)
+    account_id = db.Column(
+        db.Integer, db.ForeignKey("runbook_account.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    changed_on = db.Column(db.Date, nullable=False)
+    before = db.Column(db.Date)  # the account's date until then
+    added_id = db.Column(db.Integer, db.ForeignKey("runbook_people.id", ondelete="SET NULL"))
+    account = db.relationship("RunbookAccount", back_populates="changes")
+    people = db.relationship("RunbookPerson", secondary=runbook_change_people, back_populates="changes")
+    added = db.relationship("RunbookPerson", back_populates="took_over")  # who took over, if anyone
 
 
 class RunbookRenewal(db.Model):

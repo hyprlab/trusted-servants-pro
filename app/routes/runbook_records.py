@@ -5,8 +5,8 @@ pane to edit an entry, and the handover of someone who leaves."""
 from flask import abort, flash, redirect, request, url_for
 
 from .. import activity
-from ..models import RunbookAccount, RunbookPerson, RunbookRenewal, User, db
-from ..runbook import due, forms
+from ..models import RunbookAccount, RunbookPasswordChange, RunbookPerson, RunbookRenewal, User, db
+from ..runbook import due, forms, handover
 from .core import _get_site_setting, bp
 from .runbook import NOT_HERE, matching, render, runbook_required
 
@@ -152,7 +152,14 @@ def runbook_handover(person_id):
     """Someone leaves: each password they know, to change."""
     person = db.session.get(RunbookPerson, person_id) or abort(404)
     others = [p for p in _by_name(RunbookPerson) if p is not person and not p.has_left]
-    return render("handover", "people", person=person, others=others, user=_user_of(person))
+    return render(
+        "handover",
+        "people",
+        person=person,
+        items=[(a, c, c is not None and handover.can_undo(c)) for a, c in handover.items(person)],
+        others=others,
+        user=_user_of(person),
+    )
 
 
 @bp.route("/runbook/people/<int:person_id>/left", methods=["POST"])
@@ -172,20 +179,33 @@ def runbook_left(person_id):
 @bp.route("/runbook/people/<int:person_id>/changed/<int:account_id>", methods=["POST"])
 @runbook_required
 def runbook_handed_over(person_id, account_id):
-    """The password was changed: this person doesn't know it, nor does anyone
-    else who left. Someone else may take their place."""
+    """The password was changed. Someone else may take this person's place."""
     person = db.session.get(RunbookPerson, person_id) or abort(404)
     account = db.session.get(RunbookAccount, account_id) or abort(404)
     if person not in account.people:
         abort(404)
-    account.people.remove(person)
-    forms.forget_left(account)
     new = request.form.get("to", "")
     new = db.session.get(RunbookPerson, int(new)) if new.isdigit() else None
-    if new and new not in account.people:
-        account.people.append(new)
-    account.changed_on = due.today(_get_site_setting())
+    handover.change(account, person, new, due.today(_get_site_setting()))
     activity.log("runbook.handover", summary=f"Password of {account.name} changed", commit=False)
     db.session.commit()
     flash(f"{account.name}: password changed today", "success")
+    return _back_to(person)
+
+
+@bp.route("/runbook/people/<int:person_id>/undo/<int:change_id>", methods=["POST"])
+@runbook_required
+def runbook_handover_undo(person_id, change_id):
+    """The password wasn't changed after all."""
+    person = db.session.get(RunbookPerson, person_id) or abort(404)
+    change = db.session.get(RunbookPasswordChange, change_id)
+    # Undone in another tab, or the password was changed again since.
+    if not change or person not in change.people or not handover.can_undo(change):
+        flash("This can't be undone any more.", "danger")
+        return _back_to(person)
+    name = change.account.name
+    handover.undo(change)
+    activity.log("runbook.handover", summary=f"Password of {name} not changed after all", commit=False)
+    db.session.commit()
+    flash(f"{name}: password still to change", "success")
     return _back_to(person)
