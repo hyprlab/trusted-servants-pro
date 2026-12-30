@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.11.1] — 2026-12-30
+
 ### Fixed
 
 - Run Book: 6.11.0 took "Add a person" off the list of people. It is back, with `/runbook/people/new`, so someone can be in the run book before they go with an account. Renewals are still added on an account's page.
