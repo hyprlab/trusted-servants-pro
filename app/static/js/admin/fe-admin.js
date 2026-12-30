@@ -159,7 +159,8 @@
   // the bar is suppressed for as long as one is on top.
   const SUPPRESS_IN = '#dynbg-picker-modal';
   function topModal(){
-    const open = document.querySelectorAll('.modal.open');
+    // A side pane leaves the page, and its bar, where they are.
+    const open = document.querySelectorAll('.modal.open:not(.modal--drawer)');
     // Last opened wins — pickers (icon / media) open on top of block modals.
     return open[open.length - 1] || null;
   }

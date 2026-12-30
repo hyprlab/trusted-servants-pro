@@ -6,7 +6,7 @@
    with all fields plus the *_present discriminators so the route
    knows the disabled / self-reset toggles came from the modal (the
    inline role form on the list omits them). #}
-<div class="modal user-edit-modal" id="user-edit-modal" aria-hidden="true">
+<div class="modal modal--drawer user-edit-modal" id="user-edit-modal" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="user-edit-title">
     <div class="modal-head">
@@ -26,7 +26,7 @@
             <p>Who this is and how to reach them. They sign in with the username.</p>
           </div>
           <div class="dlg-section-fields">
-            <div class="form user-edit-form-grid">
+            <div class="form dlg-fields-2">
               <label>Username
                 <input name="username" id="user-edit-username" required maxlength="255">
               </label>

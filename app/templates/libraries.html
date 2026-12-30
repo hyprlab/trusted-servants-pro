@@ -181,7 +181,7 @@
 </div>
 
 {% if current_user.can_manage_libraries() %}
-<div class="modal" id="library-new-modal" aria-hidden="true">
+<div class="modal modal--drawer" id="library-new-modal" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" role="dialog" aria-modal="true">
     <form method="post" action="{{ url_for('main.library_new') }}" class="form">

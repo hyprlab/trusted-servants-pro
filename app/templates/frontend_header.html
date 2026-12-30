@@ -157,7 +157,7 @@
 </div>
 
 {# ---- Add and edit menu item modals ---- #}
-<div class="modal" id="nav-item-new-modal" aria-hidden="true">
+<div class="modal modal--drawer" id="nav-item-new-modal" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" role="dialog" aria-modal="true">
     <form class="form" method="post" action="{{ url_for('main.frontend_nav_item_new') }}" data-nav-item-form>
@@ -173,7 +173,7 @@
   </div>
 </div>
 {% for ni in nav_items %}
-<div class="modal" id="nav-item-edit-{{ ni.id }}" aria-hidden="true">
+<div class="modal modal--drawer" id="nav-item-edit-{{ ni.id }}" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" role="dialog" aria-modal="true">
     <form class="form" method="post" action="{{ url_for('main.frontend_nav_item_edit', nid=ni.id) }}" data-nav-item-form>

@@ -359,7 +359,7 @@
    /watchtower/not-found/redirect creates the UrlRedirect and the
    modal stays open until success so the admin can keep going
    without losing their place on the 404s page. #}
-<div class="modal wt-redirect-modal" id="wt-redirect-modal" aria-hidden="true">
+<div class="modal modal--drawer wt-redirect-modal" id="wt-redirect-modal" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="wt-redirect-title">
     <div class="modal-head">
@@ -738,9 +738,6 @@
   });
   modal.querySelectorAll('[data-close]').forEach(el =>
     el.addEventListener('click', close));
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.classList.contains('open')) close();
-  });
 
   function showFlash(msg) {
     const el = document.createElement('div');

@@ -186,9 +186,9 @@
       .finally(() => document.documentElement.classList.remove("is-live-loading"));
   });
 
-  // The website's screens have drawers, not pop-up dialogs. The dialogs
-  // they share with other screens turn into drawers there, except the
-  // yes or no question (_confirm_modal.html).
+  // The website's screens have side panes (side-pane.js), not pop-up
+  // dialogs. The dialogs they share with other screens are panes there,
+  // except the yes or no question (_confirm_modal.html).
   const SHARED = "main.content .modal, #media-picker-modal, #fe-sync-snapshots-modal, #dynbg-picker-modal, #icon-picker-modal";
   function useDrawers() {
     if (document.querySelector(".fe-admin-main")) document.querySelectorAll(SHARED).forEach(m => m.classList.add("modal--drawer"));

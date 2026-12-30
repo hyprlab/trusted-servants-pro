@@ -275,9 +275,10 @@
     });
   }));
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") {
-      document.querySelectorAll(".modal.open").forEach(closeModal);
-    }
+    if (e.key !== "Escape") return;
+    // The pop-ups first; with none open, the side pane in view.
+    const popups = document.querySelectorAll(".modal.open:not(.modal--drawer)");
+    (popups.length ? popups : document.querySelectorAll(".modal.open:not(.pane-under)")).forEach(closeModal);
   });
 
   // Day-of-week checkbox toggles enable/disable of the row's fields

@@ -41,7 +41,7 @@
   {% endif %}
 </section>
 
-<div class="modal" id="navlink-new-modal" aria-hidden="true">
+<div class="modal modal--drawer" id="navlink-new-modal" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" role="dialog" aria-modal="true">
     <form method="post" action="{{ url_for('main.nav_link_new') }}" class="form">
@@ -64,7 +64,7 @@
 </div>
 
 {% for n in nav_links %}
-<div class="modal" id="navlink-edit-{{ n.id }}" aria-hidden="true">
+<div class="modal modal--drawer" id="navlink-edit-{{ n.id }}" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" role="dialog" aria-modal="true">
     <form method="post" action="{{ url_for('main.nav_link_edit', nid=n.id) }}" class="form">

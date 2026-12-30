@@ -17,13 +17,13 @@
 
    `pwreset_action` points it at other accounts than TS Pro users: a
    URL with 0 for the id, ending in /0/reset_password (the accounts
-   of a module's website). `drawer` slides it in from the edge.
+   of a module's website).
    Caller can pass a `return_url` (must be same-host; validated
    server-side) so the post-submit redirect lands on the page
    that opened the modal — Users falls back to its own panel,
    Access Requests sends the admin back to the requests list.
    ============================================================ #}
-<div class="modal pwreset-modal{% if drawer %} modal--drawer{% endif %}" id="pwreset-modal" aria-hidden="true">
+<div class="modal modal--drawer pwreset-modal" id="pwreset-modal" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="pwreset-title">
     <div class="modal-head">
