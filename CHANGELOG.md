@@ -6,6 +6,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Changed
+
+- Run Book: the Name field of an account has no example text.
+
 ## [6.12.0] — 2026-12-30
 
 ### Added

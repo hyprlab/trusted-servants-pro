@@ -12,7 +12,7 @@
   <input type="hidden" name="row" value="{{ 'accounts:' ~ account.id if account }}"><input type="hidden" name="not_secret">{% if account %}<button hidden></button>{% endif %}
   <section class="card st-studio post-studio" data-no-collapse><div class="st-body st-body--split">
     <div class="post-studio-main">
-      <label class="post-title-field">Name<input name="name" required maxlength="160" class="post-title-input" value="{{ account.name if account }}" placeholder="Domain registrar"{% if not account %} autofocus{% endif %}></label>
+      <label class="post-title-field">Name<input name="name" required maxlength="160" class="post-title-input" value="{{ account.name if account }}"{% if not account %} autofocus{% endif %}></label>
       <h2 class="rb-title">Who can sign in</h2>
       {# Everyone is in the list and in the menu below it: a ticked box, out of sight, is what puts someone in one or the other. #}
       {% if people %}<ul class="rb-changes">{% for p in people %}{% set field = p.field or 'person' %}<li class="rb-holder">

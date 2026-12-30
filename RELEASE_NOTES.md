@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+Changes:
+
+- Run Book: no example text in the account's Name field
+
 ## 6.12.0 — 2026-12-30 (latest)
 
 New features:
