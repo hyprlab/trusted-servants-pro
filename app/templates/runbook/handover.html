@@ -23,10 +23,9 @@
   <div class="st-controls"><div class="st-panel">
     <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('user') }}About them</h3>
       {% if person.has_left %}<p><span class="post-chip post-chip-warning">Has left</span></p>{% endif %}
-      {% if person.role or person.phone or person.email %}<dl class="pe-facts">{% if person.role %}<dt>What they do</dt><dd>{{ person.role }}</dd>{% endif %}
-        {% if person.phone %}<dt>Phone</dt><dd><a href="tel:{{ person.phone|replace(' ', '') }}">{{ person.phone }}</a></dd>{% endif %}
-        {% if person.email %}<dt>Email</dt><dd><a href="mailto:{{ person.email }}">{{ person.email }}</a></dd>{% endif %}</dl>{% endif %}
-      {% if person.accounts %}<p class="muted small">{{ 'Needs attention lists these passwords until each one is changed.' if person.has_left else 'Not doing it all today? Mark them as left, and Needs attention lists what is still to change.' }}</p>{% endif %}</div>
+      <dl class="pe-facts">{% if person.role %}<dt>What they do</dt><dd>{{ person.role }}</dd>{% endif %}
+        <dt>Phone</dt><dd>{% if person.phone %}<a href="tel:{{ person.phone|replace(' ', '') }}">{{ person.phone }}</a>{% else %}Not said{% endif %}</dd>
+        <dt>Email</dt><dd>{% if person.email %}<a href="mailto:{{ person.email }}">{{ person.email }}</a>{% else %}Not said{% endif %}</dd></dl></div>
     {% if user %}<div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('log-in') }}Their TS Pro account</h3>
       <dl class="pe-facts"><dt>Username</dt><dd>{{ user.username }}</dd>
         <dt>Sign-in</dt><dd>{{ 'Disabled' if user.disabled else 'Still works' ~ (', as an admin' if user.is_admin()) }}</dd>
