@@ -24,17 +24,16 @@
 .rb-changes > li { display: grid; gap: var(--gap-xl); padding: var(--gap-3xl) 0; border-top: 1px solid var(--border); }
 .rb-changes > li:last-child { padding-bottom: 0; }
 .rb-changes dl { margin: 0; }
-.rb-change-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gap-lg); }
+.rb-change-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm) var(--gap-lg); }
 .rb-change-head h3 { margin: 0; font-size: var(--fs-md); }
-.rb-change-head a { flex: 0 0 auto; font-size: var(--fs-sm); }
-.rb-change-form { flex-flow: row wrap; align-items: end; gap: var(--gap-lg); }
-.rb-change-form > label { flex: 0 1 260px; }
-.rb-change-form > .btn { min-height: 39px; } /* as tall as the select */
+.rb-change-head > a { font-size: var(--fs-sm); }
+/* About the password as a whole: beside the name, away from the choice. */
+.rb-changed { display: flex; align-items: center; gap: var(--gap-lg); margin-left: auto; color: var(--muted); font-size: var(--fs-sm); }
+.rb-changed > span { display: inline-flex; align-items: center; gap: var(--gap-xs); }
+.rb-next { max-width: 260px; }
 /* Changed already: gray, apart from the way back. */
 .rb-changes .is-changed :is(h3, dd, a) { color: var(--muted); font-weight: 400; }
-.rb-changes .is-changed :is(.rb-change-head, dl) { opacity: .65; }
-.rb-changed { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-lg); color: var(--muted); font-size: var(--fs-sm); }
-.rb-changed > span { display: inline-flex; align-items: center; gap: var(--gap-xs); }
+.rb-changes .is-changed :is(h3, dl, .rb-change-head > a) { opacity: .65; }
 .rb-undo { padding: 0; border: 0; background: none; color: var(--access); font: inherit; font-weight: 500; cursor: pointer; }
 .rb-undo:hover { text-decoration: underline; }
 .rb-side-actions { display: flex; flex-wrap: wrap; gap: var(--gap-sm); margin-top: var(--gap-lg); }
@@ -48,6 +47,7 @@
 .rb-versions a { display: grid; min-width: 0; font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .rb-versions .is-current a { color: var(--text); font-weight: 600; }
 @media (max-width: 760px) {
+  .rb-changed { margin-left: 0; flex: 1 0 100%; }
   .fb-side-group.rb-parts { display: flex; flex-flow: row wrap; gap: 2px; }
   .rb-parts .fb-side-title, .rb-parts .fb-side-link::before { display: none; }
   .rb-parts .fb-side-link { width: auto; padding: 6px 8px; gap: var(--gap-xs); }
