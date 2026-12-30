@@ -16,7 +16,7 @@
   <header><h2>Copy to new dates</h2><button type="button" class="mx-icon-btn" data-close aria-label="Close">{{ icon('x') }}</button></header><p>Makes a draft with the same schedule, details and artwork.</p>
   <div class="ac-field"><label for="d-{{ m.id }}">First day</label><input id="d-{{ m.id }}" type="date" name="first_day" required autofocus></div>
   <div class="ac-actions"><button type="button" class="mx-btn mx-btn--quiet" data-close>Cancel</button><button class="mx-btn mx-btn--brand">Make a copy</button></div></form></dialog>
-<dialog id="delete-{{ m.id }}" class="ac-dialog"><form method="post" action="{{ url_for('marathons.delete_marathon', marathon_id=m.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<dialog id="delete-{{ m.id }}" class="ac-dialog ac-ask"><form method="post" action="{{ url_for('marathons.delete_marathon', marathon_id=m.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <header><h2>Delete {{ m.title }}?</h2><button type="button" class="mx-icon-btn" data-close aria-label="Close">{{ icon('x') }}</button></header><p>This removes its page, its schedule and its artwork for good.{% if m.status == 'published' and not c.over %} If it isn't happening, mark it as canceled on the Publish tab instead, so people find out.{% endif %}</p>
   <div class="ac-actions"><button type="button" class="mx-btn mx-btn--quiet" data-close autofocus>Keep it</button><button class="mx-btn ac-delete">Delete</button></div></form></dialog>
 {%- endmacro %}

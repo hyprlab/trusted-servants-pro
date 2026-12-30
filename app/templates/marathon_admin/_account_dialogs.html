@@ -1,4 +1,4 @@
-{#- The drawers for fellowship accounts: Edit, filled from the button that
+{#- The side panes for fellowship accounts: Edit, filled from the button that
     opened it, and the Reset password one of TS Pro's own users. -#}
 {% set _here = request.script_root ~ request.path ~ ('?show=' ~ show if show is defined else '') %}
 <div class="modal modal--drawer" id="account-edit-modal" aria-hidden="true"><div class="modal-backdrop" data-close></div><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="account-edit-title">
@@ -18,7 +18,7 @@
             <button type="button" class="btn btn-sm js-pwreset-open">{{ icon('key') }} Reset password</button></div></div></section></div>
     <div class="modal-foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Save changes</button></div></form></div></div>
 <button type="button" hidden data-open-modal="account-edit-modal" data-account-opener></button>
-{% with drawer = true, return_url = _here, pwreset_action = url_for('main.marathon_account_reset', account_id=0) %}{% include "_pwreset_modal.html" %}{% endwith %}
+{% with return_url = _here, pwreset_action = url_for('main.marathon_account_reset', account_id=0) %}{% include "_pwreset_modal.html" %}{% endwith %}
 <script>
 (function () {
   const form = document.querySelector('[data-account-form]');

@@ -90,16 +90,26 @@ html[data-theme="dark"] .ac-delete { color: #2b0610; }
 .ac-mine .mx-row-title .mx-badge { vertical-align: .1em; }
 .ac-state { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--mx-soft); font-size: .97rem; }
 .ac-on { background: color-mix(in srgb, #11a36a 20%, var(--mx-surface)); color: color-mix(in srgb, #11a36a 60%, var(--mx-ink)); }
-/* A drawer: a dialog that slides in from the right edge, as tall as the window. */
-.ac-dialog { position: fixed; inset: 0 0 0 auto; width: min(560px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; overflow: auto; overscroll-behavior: contain; border: 0; background: var(--mx-surface); color: var(--mx-ink); box-shadow: -20px 0 60px rgb(0 0 0 / 30%); translate: 100% 0; transition: translate .28s cubic-bezier(.32, .72, 0, 1), overlay .28s allow-discrete, display .28s allow-discrete; }
+/* A side pane (js/pane.js): a dialog as tall as the window that stands beside
+   the page. The page moves over for it, or in a narrow window is covered. In
+   TS Pro admin the measures are the admin's own. */
+.ac-dialog { --w: var(--pane-w, clamp(420px, 36vw, 560px)); position: fixed; inset: 0 0 0 auto; z-index: 100; width: var(--w); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; overflow: auto; overscroll-behavior: contain; border: 0; border-left: 1px solid var(--mx-line, var(--border)); background: var(--mx-surface); color: var(--mx-ink); translate: 100% 0; transition: translate var(--pane-ms) var(--pane-ease), overlay var(--pane-ms) allow-discrete, display var(--pane-ms) allow-discrete; }
+:root { --pane-ms: .38s; --pane-ease: cubic-bezier(.32, .72, 0, 1); }
 .ac-dialog[open] { translate: 0 0; }
-.ac-dialog::backdrop { background: rgb(4 12 14 / 55%); opacity: 0; transition: opacity .28s ease, overlay .28s allow-discrete, display .28s allow-discrete; }
-.ac-dialog[open]::backdrop { opacity: 1; }
+.mx-body { transition: padding-right var(--pane-ms) var(--pane-ease); }
+.has-pane .mx-body { padding-right: clamp(420px, 36vw, 560px); }
+@media (max-width: 1080px) { .ac-dialog { width: 100vw; border: 0; } }
+/* A question is a small pop-up. */
+.ac-dialog.ac-ask { inset: 0; width: min(440px, calc(100vw - 32px)); height: fit-content; margin: auto; border: 0; border-radius: var(--mx-r); box-shadow: 0 20px 60px rgb(0 0 0 / 30%); opacity: 0; translate: 0 20px; transition-property: translate, opacity, overlay, display; }
+.ac-dialog.ac-ask[open] { opacity: 1; translate: 0 0; }
+.ac-ask::backdrop { background: rgb(4 12 14 / 55%); opacity: 0; transition: opacity .28s ease, overlay .28s allow-discrete, display .28s allow-discrete; }
+.ac-ask[open]::backdrop { opacity: 1; }
 @starting-style {
   .ac-dialog[open] { translate: 100% 0; }
-  .ac-dialog[open]::backdrop { opacity: 0; }
+  .ac-dialog.ac-ask[open] { opacity: 0; translate: 0 20px; }
+  .ac-ask[open]::backdrop { opacity: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .ac-dialog, .ac-dialog::backdrop { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ac-dialog, .ac-dialog.ac-ask, .ac-ask::backdrop, .mx-body, .ac-edit, .ac-rail { transition: none !important; } }
 .ac-dialog form { display: flex; flex-direction: column; gap: 16px; min-height: 100%; padding: 0 26px; }
 .ac-dialog form > header { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 -26px 6px; padding: 14px 14px 14px 26px; background: var(--mx-surface); }
 .ac-dialog form > header > button { flex: none; width: auto; min-width: 0; }
@@ -210,6 +220,13 @@ html[data-theme="dark"] .ac-delete { color: #2b0610; }
   .ac-match { grid-template-columns: minmax(0, 1fr); padding-block: 10px; }
 }
 
+/* Beside a side pane the rail makes way, as TS Pro admin's sidebar does. */
+@media (min-width: 1081px) and (max-width: 1540px) {
+  .ac-edit:has(> .ac-rail) { transition: grid-template-columns var(--pane-ms) var(--pane-ease), column-gap var(--pane-ms) var(--pane-ease); }
+  .ac-rail { transition: opacity var(--pane-ms), visibility 0s; }
+  .has-pane .ac-edit:has(> .ac-rail) { grid-template-columns: 0 minmax(0, 1fr); column-gap: 0; }
+  .has-pane .ac-rail { overflow: clip; padding-inline: 0; opacity: 0; visibility: hidden; transition-delay: 0s, var(--pane-ms); }
+}
 @media (max-width: 1080px) {
   .ac-edit:has(> .ac-rail) { grid-template-columns: minmax(0, 1fr); }
   .ac-rail { position: static; }
