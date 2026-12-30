@@ -172,11 +172,24 @@ def runbook_left(person_id):
     person = db.session.get(RunbookPerson, person_id) or abort(404)
     handover.choose(person, request.form)
     person.has_left = request.form.get("has_left") == "1"
+    person.keeps_user = False
     said = "marked as left" if person.has_left else "no longer marked as left"
     activity.log("runbook.handover", summary=f"{person.name} {said}", commit=False)
     db.session.commit()
     flash(f"{person.name} is {said}", "success")
     return _back_to(person)
+
+
+@bp.route("/runbook/people/<int:person_id>/keeps-user", methods=["POST"])
+@runbook_required
+def runbook_keeps_user(person_id):
+    """Who has left goes on using TS Pro: no need to be reminded of it."""
+    person = db.session.get(RunbookPerson, person_id) or abort(404)
+    person.keeps_user = True
+    activity.log("runbook.handover", summary=f"{person.name} keeps their TS Pro account", commit=False)
+    db.session.commit()
+    flash(f"{person.name} keeps their TS Pro account", "success")
+    return redirect(url_for("main.runbook_attention"))
 
 
 @bp.route("/runbook/people/<int:person_id>/takeovers", methods=["POST"])

@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """What in the run book needs attention: renewals that are due soon,
-procedures nobody has checked for a while, and passwords known to someone who
-has left."""
+procedures nobody has checked for a while, and what someone who has left still
+has: passwords and a TS Pro account."""
 
 import calendar
 from datetime import timedelta
 
 from flask import url_for
 
-from ..models import RunbookAccount, RunbookPage, RunbookRenewal
+from ..models import RunbookAccount, RunbookPage, RunbookPerson, RunbookRenewal, User, db
 from ..timezone import now_in
 
 OLD_PASSWORD_DAYS = 365
@@ -78,6 +78,16 @@ def reach(account):
     return sum(not p.has_left for p in account.people)
 
 
+def still_users():
+    """Who has left and can still sign in to TS Pro, each with that account.
+    It is theirs when it has their email address."""
+    same = db.func.lower(User.email) == db.func.lower(RunbookPerson.email)
+    pairs = db.session.query(RunbookPerson, User).join(User, same).order_by(RunbookPerson.name)
+    return pairs.filter(
+        RunbookPerson.has_left.is_(True), RunbookPerson.keeps_user.is_(False), User.disabled.is_(False)
+    ).all()
+
+
 def is_old(account, now):
     return account.changed_on is not None and (now - account.changed_on).days > OLD_PASSWORD_DAYS
 
@@ -114,6 +124,13 @@ def _account(account):
     return _item("account", account, "key", said, detail, url, names[:60])
 
 
+def _user(person, user):
+    said = f"Disable the TS Pro account of {person.name}"
+    detail = f"They have left and can still sign in{', as an admin' if user.is_admin() else ''}."
+    url = url_for("main.runbook_handover", person_id=person.id)
+    return _item("user", person, "user", said, detail, url, user.id)
+
+
 def _page(page):
     said = f"Check that “{page.title}” is still right"
     when = page.checked_on
@@ -127,5 +144,6 @@ def to_do(site):
     return [
         *(_renewal(r, now) for r in due_renewals(now)),
         *(_account(a) for a in RunbookAccount.query.order_by(RunbookAccount.name) if left(a)),
+        *(_user(*pair) for pair in still_users()),
         *(_page(p) for p in RunbookPage.query.order_by(RunbookPage.title) if is_stale(p, now)),
     ]

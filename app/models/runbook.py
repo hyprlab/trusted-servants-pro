@@ -126,6 +126,7 @@ class RunbookPerson(db.Model):
     url = db.Column(db.String(500), nullable=False, default="")
     notes = db.Column(db.Text, nullable=False, default="")
     has_left = db.Column(db.Boolean, nullable=False, default=False)
+    keeps_user = db.Column(db.Boolean, nullable=False, default=False)  # left, but still uses TS Pro
     updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
     accounts = db.relationship(
         "RunbookAccount",

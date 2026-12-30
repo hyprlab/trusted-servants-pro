@@ -413,6 +413,7 @@ def _recovery_contact_and_nav_link_columns(add):
 
 
 def _page_and_other_columns(add):
+    add("runbook_people", "keeps_user", "BOOLEAN NOT NULL DEFAULT 0")
     for col, ddl in (
         ("bg_image_filename", "VARCHAR(500)"),
         ("bg_mode", "VARCHAR(16) NOT NULL DEFAULT 'cover'"),

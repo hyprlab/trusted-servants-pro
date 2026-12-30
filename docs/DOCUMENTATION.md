@@ -105,7 +105,7 @@ The run book is where the admins write down what keeps things running. Only admi
 - **Accounts** are the accounts the group depends on: what each is for, where its password is kept, when it was last changed, where its two-factor codes go, where to get help and who can sign in.
 - **Renewals** are dates that can't be missed, such as the domain name or insurance. **Settings → Email Alerts** says who is emailed, ahead of the date and again on the day.
 - **People** are the ones who can sign in to those accounts, and anyone else worth calling, such as the landlord. Add someone once, here or on an account, and tick them on every account they can sign in to. They needn't have a TS Pro account.
-- **Needs attention** has the renewals that are near, the procedures to check again, and the passwords known to someone who has left.
+- **Needs attention** has the renewals that are near, the procedures to check again, the passwords known to someone who has left, and their TS Pro account while they can still sign in. **Keep it** is for someone who goes on using TS Pro.
 - **Hand over**, beside a person, is for when they leave a service position. It lists every password they know: say who takes over, and mark each one as you change it. You can choose and save who takes over first; they are added to the account once its password is changed. A changed one stays on the list in gray, with **Undo** until that password is changed again. **Mark as left** keeps the ones still to change in Needs attention.
 - **Offline copy** is the whole run book on one page, to print or download. Make one: you need the run book most when the server is down.
 

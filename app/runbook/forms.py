@@ -117,6 +117,8 @@ def _renewal(row, form):
 
 def _person(row, form):
     _named(row, form)
+    if text(form, "email", 255) != row.email:
+        row.keeps_user = False  # that was about another TS Pro account
     for name, size in (("role", 200), ("phone", 64), ("email", 255)):
         setattr(row, name, text(form, name, size))
     row.url, row.notes = link(form, "url"), long_text(form, "notes")

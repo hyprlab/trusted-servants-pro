@@ -2,6 +2,6 @@
 {% block list %}
 {% if to_do %}<ul class="glist">{% for it in to_do %}<li class="glist-row"><span class="glist-icon" aria-hidden="true">{{ icon(it.icon) }}</span>
   <div class="glist-main"><div class="glist-title"><a href="{{ it.url }}"><b>{{ it.title }}</b></a></div><div class="glist-meta"><span>{{ it.body }}</span></div></div>
-  <div class="glist-actions">{% if it.kind == 'renewal' %}<form method="post" action="{{ url_for('main.runbook_renewed', row_id=it.id) }}">{{ hidden() }}<button class="btn btn-sm">{{ icon('check') }} Done</button></form>{% endif %}<a class="btn btn-sm" href="{{ it.url }}">Open</a></div></li>{% endfor %}</ul>
+  <div class="glist-actions">{% if it.kind == 'renewal' %}<form method="post" action="{{ url_for('main.runbook_renewed', row_id=it.id) }}">{{ hidden() }}<button class="btn btn-sm">{{ icon('check') }} Done</button></form>{% elif it.kind == 'user' %}<form method="post" action="{{ url_for('main.runbook_keeps_user', person_id=it.id) }}">{{ hidden() }}<button class="btn btn-sm">Keep it</button></form>{% endif %}<a class="btn btn-sm" href="{{ it.url }}">Open</a></div></li>{% endfor %}</ul>
 {% else %}{% call empty('check-circle', 'Nothing needs attention now.') %}{% endcall %}{% endif %}
 {% endblock %}
