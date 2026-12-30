@@ -19,6 +19,7 @@ those exact lines.
 ```
 app/demo.py                              per-session DB + uploads isolation engine
 app/demo_seed.py                         seeds the demo fellowship (Meridian Recovery Collective)
+app/demo_runbook.py                      seeds its run book and email alert groups
 app/product.py                           product marketing blueprint + demo entry routes
 app/docs.py                              the docs site at /docs (renders app/docs_content/)
 app/docs_content/*.md                    the docs site's guides
@@ -85,6 +86,9 @@ with camera details, a PDF guide and a CSV, drawn with Pillow) and moves the
 seeded events and announcements forward, so the events stay upcoming however
 long ago the golden database was made. Visitor analytics are regenerated on
 every boot as well (`refresh_demo_metrics`).
+
+`demo_runbook.seed()` makes the run book again on every boot, with dates counted
+from that day, and adds the two groups in Email Alerts once.
 
 ## The docs site's links
 

@@ -306,10 +306,12 @@ def enabled():
 def seed(app):
     """Fill the golden database, and regenerate its analytics at each boot
     so Watchtower and the visitor metrics read as a live site."""
+    from . import demo_runbook
     from .demo_seed import refresh_demo_metrics, seed_demo_data
     from .models import db
 
     seed_demo_data(app)
+    demo_runbook.seed()
     try:
         refresh_demo_metrics(app)
     except Exception:
