@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Says whether an open side pane or dialog has edits that aren't saved, for
-// the question before a reload (update-banner.js). Its fields are noted when
+// the questions before a reload (update-banner.js) and before leaving
+// (leaving.js). Its fields are noted when
 // someone first touches it, after it was filled in, and compared when asked.
 // Settings itself has a save bar for that; the dialogs in it count.
 // Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).

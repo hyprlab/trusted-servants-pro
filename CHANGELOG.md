@@ -10,10 +10,13 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 - Run Book: "Choose someone" on an account's page, a menu of the TS Pro users and of the people in the run book who aren't on the account. A user who is chosen becomes a `RunbookPerson` with the same name, email address and phone number when the account is saved (`forms.other_users`, `forms._new_people`).
 - `row_menu(cls=...)`; `row-menu--start` opens the menu from the left edge of its button.
+- `admin/leaving.js`: while a yellow save bar shows or a side pane has edits, a link, a swapped page (`tspSwapPage` links and Back) or a form other than the one being edited asks first: Cancel, Don't save, or the bar's own Save. It saves with the bar's button and stays when that fails. Closing the tab, Reload and Back to another document get the browser's question; `fe_studio.js` no longer has its own.
+- `tspConfirm({otherLabel})`: a third button, which resolves `"other"`.
 
 ### Changed
 
 - Run Book: people and renewals are added on an account's page only. `/runbook/people/new` and `/runbook/renewals/add` are gone, with their buttons on the lists.
+- Run Book: someone is taken off an account with a Remove button, and is in "Choose someone" from then on. The checkbox that is posted is hidden.
 
 ## [6.10.0] — 2026-12-30
 

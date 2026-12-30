@@ -299,7 +299,8 @@
         fail(data && data.flashes && data.flashes.length ? null : 'Save failed, try again');
         return;
       }
-      if (data.redirect) { window.location.assign(data.redirect); return; }
+      // On the way out already (admin/leaving.js), that is where to go.
+      if (data.redirect && !window.tspLeaving) { window.tspLeaving = true; window.location.assign(data.redirect); return; }
       if (data.form_action) form.setAttribute('action', data.form_action);
       if (data.page_url && history.replaceState && data.page_url !== location.pathname) {
         history.replaceState(null, '', data.page_url + location.hash);

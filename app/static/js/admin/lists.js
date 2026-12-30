@@ -284,7 +284,7 @@
         });
         if (!r.ok) throw new Error('save failed: ' + r.status);
         if (msg) msg.textContent = 'Saved';
-        const reload = () => window.location.reload();
+        const reload = () => { if (!window.tspLeaving) window.location.reload(); };
         bar.addEventListener('animationend', reload, { once: true });
         bar.classList.add('is-leaving');
         setTimeout(reload, 360);

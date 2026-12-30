@@ -205,10 +205,12 @@
     }
     return failed;
   }
+  // Not when the page is being left (admin/leaving.js).
+  const reload = () => { if (!window.tspLeaving) window.location.reload(); };
   async function saveAll(){
     const failed = await saveEach();
     if (failed) throw new Error(failed + ' change(s) not saved');
-    setTimeout(() => window.location.reload(), 400);
+    setTimeout(reload, 400);
   }
 
   btn.addEventListener('click', async () => {
@@ -225,7 +227,7 @@
       // (role label, phone trim, etc.) re-render. The reload also
       // refreshes the toggles' "initial" state to the new persisted
       // values.
-      setTimeout(() => window.location.reload(), 250);
+      setTimeout(reload, 250);
     } else {
       btn.disabled = false;
       btn.textContent = 'Save';

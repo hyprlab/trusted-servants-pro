@@ -12,10 +12,12 @@ widget.
 New features:
 
 - pick who can sign in to a Run Book account from a list of TS Pro users
+- leaving a page with unsaved changes asks whether to save them
 
 Changes:
 
 - people and renewals in the Run Book are added on an account's page only
+- Remove button instead of a checkbox for who can sign in to a Run Book account
 
 ## 6.10.0 — 2026-12-30 (latest)
 

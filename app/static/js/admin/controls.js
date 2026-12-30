@@ -97,7 +97,8 @@
 
 // ── Delete confirmation (_confirm_modal.html) ──────────────────────
 // window.tspConfirm({title, message, confirmLabel, tone}) shows the
-// dialog and resolves true (confirmed) or false; tone "neutral" is for
+// dialog and resolves true (confirmed), false, or "other" for the extra
+// button that otherLabel names; tone "neutral" is for
 // a question that isn't a deletion. A form carrying
 // data-confirm="<message>" asks first and submits only once confirmed
 // (data-confirm-title / data-confirm-label set the heading and button).
@@ -107,6 +108,7 @@
   const title = modal.querySelector("#tsp-confirm-title");
   const msg = modal.querySelector("#tsp-confirm-msg");
   const ok = modal.querySelector("[data-confirm-ok]");
+  const other = modal.querySelector("[data-confirm-other]");
   let settle = null, lastFocus = null;
 
   function close(result) {
@@ -123,6 +125,8 @@
     title.textContent = opts.title || "Delete this?";
     msg.textContent = opts.message || "This can't be undone.";
     ok.textContent = opts.confirmLabel || "Delete";
+    other.hidden = !opts.otherLabel;
+    other.textContent = opts.otherLabel || "";
     const neutral = opts.tone === "neutral";
     modal.classList.toggle("is-neutral", neutral);
     ok.classList.toggle("btn-danger", !neutral);
@@ -135,6 +139,7 @@
     return new Promise(resolve => { settle = resolve; });
   };
   ok.addEventListener("click", () => close(true));
+  other.addEventListener("click", () => close("other"));
   modal.querySelectorAll("[data-confirm-cancel]").forEach(el => el.addEventListener("click", () => close(false)));
   // Escape cancels this dialog only, not a modal open beneath it.
   document.addEventListener("keydown", e => {

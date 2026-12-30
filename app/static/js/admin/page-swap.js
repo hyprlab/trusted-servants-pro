@@ -162,8 +162,16 @@
   }
   // Back or Forward after a swap: the address changed without its page,
   // so bring in the page it names the same way.
-  window.addEventListener("popstate", () => {
-    if (swapped) swapPage(location.href, { push: false }).catch(() => window.location.reload());
+  // Over unsaved edits the address goes back too until that is answered.
+  window.addEventListener("popstate", async () => {
+    if (!swapped) return;
+    const to = location.href, { unsaved, mayLeave, editedAt } = window.tspAdmin;
+    const held = unsaved();
+    if (held) {
+      history.pushState(null, "", editedAt());
+      if (!(await mayLeave({ swap: true }))) return;
+    }
+    swapPage(to, { push: held }).catch(() => window.location.assign(to));
   });
   window.tspSwapPage = swapPage;
   // The link that was used is a new one after the swap: focus stays on it.
@@ -177,14 +185,14 @@
   // place: a plain click swaps the page (a nav's clicked part turns
   // current at once); anything else, or a failed fetch, is an ordinary
   // navigation.
-  document.addEventListener("click", e => {
+  document.addEventListener("click", async e => {
     const a = e.target.closest("[data-swap-nav] a[href], a[data-swap][href]");
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (a.target && a.target !== "_self") return;
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin) return;
     e.preventDefault();
-    if (url.href === location.href) return;
+    if (url.href === location.href || !(await window.tspAdmin.mayLeave({ swap: true }))) return;
     const nav = a.closest("[data-swap-nav]");
     if (nav) {
       const on = nav.querySelectorAll("[aria-current]"), mark = on.length ? on[0].getAttribute("aria-current") : "page";
