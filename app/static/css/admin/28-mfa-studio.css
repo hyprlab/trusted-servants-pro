@@ -199,7 +199,8 @@ a.fe-ss-item:hover { background: var(--hover); text-decoration: none; }
 .fe-ss-icon .icon { width: 17px; height: 17px; }
 .fe-ss-label { font-size: var(--fs-2xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
   display: flex; align-items: center; gap: var(--gap-2xs); }
-.fe-ss-value { font-size: var(--fs-sm); font-weight: 600; margin-top: 2px; }
+.fe-ss-item > div { min-width: 0; }
+.fe-ss-value { font-size: var(--fs-sm); font-weight: 600; margin-top: 2px; overflow-wrap: anywhere; }
 .fe-admin-main .fe-status-sync { padding: 16px 18px; margin-top: 0; border-top: 0; }
 .fe-status-sync .dash-sync-actions { display: flex; flex-wrap: wrap; gap: var(--gap-sm); align-items: center; }
 .fe-dw-counts { margin: 0 0 8px; }
