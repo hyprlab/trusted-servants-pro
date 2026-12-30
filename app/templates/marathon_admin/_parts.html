@@ -5,7 +5,7 @@
 
 {% macro came_from(show, within) %}<input type="hidden" name="show" value="{{ show }}">{% if within %}<input type="hidden" name="{{ within[0] }}" value="{{ within[1] }}">{% endif %}{% endmacro %}
 
-{#- What the Change group drawer (_move.html) is filled with; `was` is a name to start a new group with. -#}
+{#- What the Change group pane (_move.html) is filled with; `was` is a name to start a new group with. -#}
 {% macro move_data(m, was='') %}data-move="{{ {'id': m.id, 'title': m.title, 'account_id': m.account_id, 'group': m.account.group_name, 'was': was}|tojson|forceescape }}"{% endmacro %}
 
 {#- A table of marathons, on a page with _move.html; `show` and `within`, a pair such as

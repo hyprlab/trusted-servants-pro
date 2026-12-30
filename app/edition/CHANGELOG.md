@@ -11,6 +11,12 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 - A search in the header, before the menu. Its button opens a field toward the left, and `/pub/marathon-search` gives the marathons and groups under it as a visitor types. These requests aren't counted as visits or kept in the page cache. In the page builder it is the "Search button" element; a header already made in the builder doesn't have it until it is added.
 - Search in Settings, from TS Pro (its next release). Its related words leave out the parts this edition doesn't have, and it lists the screens of the Marathon website.
 
+### Changed
+
+- Drawers are side panes, from TS Pro (its next release): a column at the right that the page makes room for, with no backdrop. Reset password slides in over Edit account in the same pane, with a Back button. The pickers and galleries on the website's screens are wider panes.
+- Import a schedule and Copy to new dates are the same kind of pane (`static/marathons/js/pane.js`), on a group's pages and in TS Pro admin. The editor's rail makes way for it. Up to 1080px wide it covers the page.
+- The question before a group deletes a marathon is a small pop-up (`.ac-ask`).
+
 ## [6.8.0-marathon.2] — 2026-12-29
 
 ### Added

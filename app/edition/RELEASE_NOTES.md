@@ -10,6 +10,12 @@ New features:
 - search button in the header, with marathons and groups as you type
 - search in Settings that opens the setting you pick
 
+Changes:
+
+- edit windows open as a side pane that moves the page over instead of covering it, on the admin's screens and in Import a schedule and Copy to new dates
+- Reset password opens inside the Edit account pane, with a back arrow
+- the question before a group deletes a marathon is a small pop-up
+
 ## 6.8.0-marathon.2 — 2026-12-29 (latest)
 
 New features:
