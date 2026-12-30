@@ -92,7 +92,6 @@ from .recovery_contacts import (
 )
 from .runbook import (
     RunbookAccount,
-    RunbookContact,
     RunbookPage,
     RunbookPerson,
     RunbookRenewal,
@@ -175,7 +174,6 @@ __all__ = [
     "RecoveryContactAbuse",
     "RecoveryContactLog",
     "RunbookAccount",
-    "RunbookContact",
     "RunbookPage",
     "RunbookPerson",
     "RunbookRenewal",

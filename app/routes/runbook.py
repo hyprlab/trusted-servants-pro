@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The run book's procedures: the list, one to read, its editor and its
-earlier versions. Accounts, renewals, contacts and the handover are in
+earlier versions. Accounts, renewals, people and the handover are in
 runbook_records.py."""
 
 from datetime import datetime, timedelta
@@ -10,7 +10,7 @@ from flask import abort, flash, get_flashed_messages, jsonify, redirect, render_
 from flask_login import current_user, login_required
 
 from .. import activity
-from ..models import RunbookAccount, RunbookContact, RunbookPage, RunbookRenewal, RunbookVersion, db
+from ..models import RunbookAccount, RunbookPage, RunbookPerson, RunbookRenewal, RunbookVersion, db
 from ..runbook import due, forms, offline
 from ..runbook.starters import BY_KEY, STARTERS
 from .core import _get_site_setting, bp
@@ -51,7 +51,7 @@ def render(name, part, /, **more):
             "pages": RunbookPage.query.count(),
             "accounts": RunbookAccount.query.count(),
             "renewals": RunbookRenewal.query.filter_by(is_done=False).count(),
-            "contacts": RunbookContact.query.count(),
+            "people": RunbookPerson.query.count(),
         },
         **more,
     )

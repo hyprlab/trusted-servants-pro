@@ -1,0 +1,39 @@
+{% extends "runbook/_layout.html" %}
+{% from "runbook/_parts.html" import opens, choices, goes_with, part as box with context %}
+{% macro data(p) %}{{ opens('people', p, {'name': p.name, 'role': p.role, 'phone': p.phone, 'email': p.email, 'url': p.url, 'notes': p.notes, 'account': p.accounts|map(attribute='id')|list}) }}{% endmacro %}
+{% macro phone(p) %}{% if p.phone %}<a href="tel:{{ p.phone|replace(' ', '') }}">{{ p.phone }}</a>{% endif %}{% endmacro %}
+{% macro email(p) %}{% if p.email %}<a class="lst-email" href="mailto:{{ p.email }}">{{ p.email }}</a>{% endif %}{% endmacro %}
+{% block side_top %}{{ search_form(url_for('main.runbook_people'), {'show': show}, q, 'Search people', 'Search people by name, role, email or phone') }}
+  <button type="button" class="btn btn-primary fb-side-upload" {{ opens('people') }}>{{ icon('plus') }} Add a person</button>{% endblock %}
+{% block side %}<nav class="fb-side-group" aria-label="Show"><h3 class="fb-side-title">Show</h3>
+  {{ side_link(url_for('main.runbook_people', q=q or none), 'users', 'Everyone', totals.people, not show) }}
+  {{ side_link(url_for('main.runbook_people', show='holders', q=q or none), 'key', 'Can sign in', counts.holders, show == 'holders') }}
+  {{ side_link(url_for('main.runbook_people', show='left', q=q or none), 'log-out', 'Has left', counts.left, show == 'left') }}</nav>{% endblock %}
+{% block list %}
+{% if rows %}
+<table class="tbl fb-tbl lst-tbl">
+  <thead><tr><th>Person</th><th class="fb-col">Phone</th><th class="fb-col fb-col-wide">Email</th><th class="th-actions">Actions</th></tr></thead>
+  <tbody>{% for p in rows %}<tr>
+    <td class="media-name-cell"><button type="button" class="fb-name rb-name" {{ data(p) }}>{{ p.name }}</button>{% if p.has_left %} <span class="badge badge-warning">Has left</span>{% endif %}
+      {% if p.role %}<div class="fb-sub">{{ p.role }}</div>{% endif %}{{ goes_with('key', p.accounts, 'main.runbook_accounts') }}
+      <div class="fb-sub fb-sub--narrow">{{ phone(p) }}{% if p.phone and p.email %} · {% endif %}{{ email(p) }}</div></td>
+    <td class="fb-col">{{ phone(p) or '—' }}</td>
+    <td class="fb-col fb-col-wide">{{ email(p) or '—' }}</td>
+    <td class="row-actions">{% if p.accounts %}<a class="btn btn-sm rb-hand" href="{{ url_for('main.runbook_handover', person_id=p.id) }}" title="They are leaving: see each password to change">Hand over</a>{% endif %}
+      {% call row_menu('Actions for ' ~ p.name, compact=true) %}
+      <button type="button" class="row-menu-item" {{ data(p) }}>{{ icon('pencil') }}<span>Edit</span></button>
+      <a class="row-menu-item" href="{{ url_for('main.runbook_handover', person_id=p.id) }}">{{ icon('log-out') }}<span>Hand over</span></a>
+      {% if p.url %}<a class="row-menu-item" href="{{ p.url|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }}<span>Open the website</span></a>{% endif %}
+      {{ confirm_delete(url_for('main.runbook_delete', kind='people', row_id=p.id), p.name, "They are taken off " ~ p.accounts|map(attribute='name')|join(', ') ~ ". If they know a password there, hand over first." if p.accounts else "This can't be undone.") }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
+{% elif q or show %}{% call empty('search', 'Nobody matches.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_people') }}">Show everyone</a>{% endcall %}
+{% else %}{% call empty('users', 'Add the people the group counts on: who can sign in to its accounts, and anyone else to call, such as the landlord.') %}<button type="button" class="btn btn-sm btn-primary" {{ opens('people') }}>{{ icon('plus') }} Add a person</button>{% endcall %}{% endif %}
+{% endblock %}
+{% block panes %}{% call pane('people', 'Add a person') %}
+  {% call box('user', 'Person') %}<label>Name<input name="name" required maxlength="160"></label>
+    <label>What they do<input name="role" maxlength="200" placeholder="Treasurer, or: call about the heating"></label>
+    <label>Phone<input type="tel" name="phone" maxlength="64"></label>
+    <label>Email<input type="email" name="email" maxlength="255"></label>
+    <label>Website<input name="url" maxlength="500" inputmode="url" placeholder="https://"></label>
+    <label>Notes<textarea name="notes" rows="3" placeholder="When to call, who to ask for"></textarea></label>{% endcall %}
+  {% call box('key', 'Can sign in to', 'When they leave, use Hand over before you take them off an account.') %}{{ choices('account', accounts, 'Add an account first, then choose it here.') }}{% endcall %}
+{% endcall %}{% endblock %}

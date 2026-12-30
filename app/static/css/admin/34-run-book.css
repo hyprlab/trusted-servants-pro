@@ -5,6 +5,8 @@
 @container (max-width: 640px) { .rb-main .fb-col-wide { display: none; } }
 .rb-name { padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
 .fb-tbl .rb-wrap { white-space: normal; min-width: 150px; max-width: 260px; overflow-wrap: anywhere; }
+.rb-reach { display: block; }
+.rb-reach a { color: inherit; }
 .rb-gone { color: var(--muted); text-decoration: line-through; }
 .fb-pick-main > .card.fb.lst > :is(.glist, .data-card-head):first-child { margin-top: 16px; }
 .rb-handover { display: flex; flex-flow: row wrap; align-items: center; gap: var(--gap-sm); }
@@ -13,12 +15,11 @@
 /* Four long buttons wrap, so their label has a line of its own. */
 .rb-outlines > span { flex: 0 0 100%; }
 .rb-people { display: grid; gap: var(--gap-sm); }
-.rb-people:empty { display: none; }
+.rb-people:empty, .alert-people > [hidden] { display: none; }
 .rb-person { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-lg); align-items: end;
   padding: var(--gap-lg); border: 1px solid var(--border); border-radius: var(--r-lg); }
 .rb-person > label:first-of-type { grid-area: 1 / 1 / 2 / -1; padding-right: 44px; }
 .rb-person > .icon-btn { grid-area: 1 / 2; justify-self: end; margin-bottom: 2px; }
-.rb-person > p { grid-column: 1 / -1; margin: 0; }
 .rb-up { margin: 16px 0 var(--gap-lg); }
 .rb-next { margin-top: var(--gap-3xl); }
 .rb-old { margin: 0 0 var(--stack-gap); }

@@ -4,7 +4,7 @@ in to an account."""
 
 from datetime import date
 
-from ..models import RunbookAccount, RunbookContact, RunbookPerson, RunbookRenewal
+from ..models import RunbookAccount, RunbookPerson, RunbookRenewal, db
 from . import secrets
 
 
@@ -60,20 +60,29 @@ def forget_left(account):
     account.people = [p for p in account.people if not p.has_left]
 
 
-def _people(row, form):
-    """Who can sign in, a row of fields for each. Rows left empty are dropped."""
-    had = {str(p.id): p for p in row.people if p.id}
-    columns = (form.getlist(f"person_{name}") for name in ("id", "name", "email", "phone"))
-    people = []
-    for row_id, *typed_in in zip(*columns, strict=False):
+def _same_person(name, email):
+    """Someone in the run book already, so nobody is in it twice: by address,
+    or by name when one of the two has no address."""
+    if email:
+        found = RunbookPerson.query.filter(db.func.lower(RunbookPerson.email) == email.lower()).first()
+        if found:
+            return found
+    namesakes = RunbookPerson.query.filter(db.func.lower(RunbookPerson.name) == name.lower())
+    return (namesakes.filter_by(email="") if email else namesakes).first()
+
+
+def _new_people(form):
+    """The people typed in on an account, each a row of fields. Rows left
+    empty are dropped."""
+    columns = (form.getlist(f"new_{name}") for name in ("name", "email", "phone"))
+    for typed_in in zip(*columns, strict=False):
         name, email, phone = (" ".join(value.split()) for value in typed_in)
         if not (name or email or phone):
             continue
-        person = had.pop(row_id, None) or RunbookPerson()
-        person.name = (name or email or phone)[:160]
-        person.email, person.phone = email[:255], phone[:64]
-        people.append(person)
-    row.people = people
+        name, email, phone = (name or email or phone)[:160], email[:255], phone[:64]
+        person = _same_person(name, email) or RunbookPerson(name=name, email=email)
+        person.email, person.phone = person.email or email, person.phone or phone
+        yield person
 
 
 def _ticked(model, form, name):
@@ -84,13 +93,13 @@ def _ticked(model, form, name):
 
 def _account(row, form):
     _named(row, form)
-    for name, size in (("purpose", 300), ("login", 200), ("kept_in", 300), ("second_factor", 300)):
+    sizes = {"purpose": 300, "login": 200, "kept_in": 300, "second_factor": 300, "support": 300}
+    for name, size in sizes.items():
         setattr(row, name, text(form, name, size))
     row.url, row.kept_url = link(form, "url"), link(form, "kept_url")
     before, row.changed_on = row.changed_on, day(form, "changed_on", "Password last changed")
     row.notes = long_text(form, "notes")
-    row.contacts = _ticked(RunbookContact, form, "contact")
-    _people(row, form)
+    row.people = list(dict.fromkeys([*_ticked(RunbookPerson, form, "person"), *_new_people(form)]))
     if before and row.changed_on and row.changed_on > before:
         forget_left(row)
 
@@ -106,7 +115,7 @@ def _renewal(row, form):
     row.is_done = False
 
 
-def _contact(row, form):
+def _person(row, form):
     _named(row, form)
     for name, size in (("role", 200), ("phone", 64), ("email", 255)):
         setattr(row, name, text(form, name, size))
@@ -117,7 +126,7 @@ def _contact(row, form):
 KINDS = {
     "accounts": (RunbookAccount, _account, "account"),
     "renewals": (RunbookRenewal, _renewal, "renewal"),
-    "contacts": (RunbookContact, _contact, "contact"),
+    "people": (RunbookPerson, _person, "person"),
 }
 
 # ———— Passwords typed in by mistake ————
@@ -134,7 +143,8 @@ _FREE_TEXT = (
     "notes",
     "role",
     "cost",
-    "person_name",
+    "support",
+    "new_name",
 )
 
 
@@ -147,5 +157,4 @@ def slips(form, row=None):
     if form.get("not_secret") == "1":
         return []
     before = "\n".join(str(getattr(row, name, "") or "") for name in _FREE_TEXT) if row else ""
-    before += "".join(f"\n{p.name}" for p in getattr(row, "people", ()))
     return secrets.find(typed(form), before)

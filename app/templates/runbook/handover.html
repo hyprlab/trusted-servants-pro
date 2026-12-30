@@ -1,30 +1,20 @@
 {% extends "runbook/_layout.html" %}
-{% set name = person.name if person else who %}
-{% block side_top %}{{ search_form(url_for('main.runbook_handover'), {}, q, 'Search people', 'Search people by name, email or phone') }}{% endblock %}
+{% set name = person.name %}
 {% block list %}
-{% if not who %}
-{% if rows %}<div class="data-card-head">{{ icon('users') }}<span>Who can sign in {% call chip('Handover') %}Everyone listed under an account. When one of them leaves, open them to see each password to change.{% endcall %}</span></div>
-<ul class="glist">{% for p in rows %}<li class="glist-row"><span class="glist-icon" aria-hidden="true">{{ icon('user') }}</span>
-  <div class="glist-main"><div class="glist-title"><a href="{{ url_for('main.runbook_handover', who=p.key) }}"><b>{{ p.name }}</b></a>{% if p.has_left %} <span class="badge badge-warning">Has left</span>{% endif %}</div>
-    <div class="glist-meta">{% for line in [p.email, p.phone] if line and line != p.name %}<span>{{ line }}</span>{% endfor %}<span>{{ icon('key') }} {{ p.entries|map(attribute='account.name')|sort|join(', ') }}</span></div></div>
-  <div class="glist-actions"><a class="btn btn-sm" href="{{ url_for('main.runbook_handover', who=p.key) }}">{{ 'Continue' if p.has_left else 'Hand over' }}</a></div></li>{% endfor %}</ul>
-{% elif q %}{% call empty('search', 'Nobody matches “' ~ q ~ '”.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_handover') }}">Show all</a>{% endcall %}
-{% else %}{% call empty('log-out', 'Handover lists the passwords to change when someone leaves. Say who can sign in to each account first.') %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.runbook_accounts') }}">Open Accounts</a>{% endcall %}{% endif %}
-{% else %}
-<p class="rb-up"><a class="btn btn-sm" href="{{ url_for('main.runbook_handover') }}">{{ icon('chevron-left') }} Everyone</a></p>
-{% if person %}<ul class="glist"><li class="glist-row"><span class="glist-icon" aria-hidden="true">{{ icon('user') }}</span>
+<p class="rb-up"><a class="btn btn-sm" href="{{ url_for('main.runbook_people') }}">{{ icon('chevron-left') }} People</a></p>
+<ul class="glist"><li class="glist-row"><span class="glist-icon" aria-hidden="true">{{ icon('user') }}</span>
   <div class="glist-main"><div class="glist-title"><b>{{ name }}</b>{% if person.has_left %} <span class="badge badge-warning">Has left</span>{% endif %}</div>
     <div class="glist-meta">{% if person.email %}<a href="mailto:{{ person.email }}">{{ person.email }}</a>{% endif %}{% if person.phone %}<a href="tel:{{ person.phone|replace(' ', '') }}">{{ person.phone }}</a>{% endif %}
-      <span>{{ 'The passwords below stay in Needs attention until each one is changed' if person.has_left else 'Mark them as left to be reminded of the passwords below' }}</span></div></div>
-  <form class="glist-actions" method="post" action="{{ url_for('main.runbook_left') }}">{{ hidden() }}<input type="hidden" name="who" value="{{ person.key }}"><input type="hidden" name="has_left" value="{{ 0 if person.has_left else 1 }}">
-    <button class="btn btn-sm">{{ "They haven't left" if person.has_left else 'Mark as left' }}</button></form></li></ul>{% endif %}
-<div class="data-card-head{{ ' rb-next' if person }}">{{ icon('key') }}<span>Passwords {{ name }} knows {% call chip('Passwords to change') %}Change each one where the account is, save it in your password manager, then mark it here. The others who use it need the new one.{% endcall %}</span></div>
-{% if held %}<ul class="glist">{% for h in held %}{% set a = h.account %}<li class="glist-row"><span class="glist-icon" aria-hidden="true">{{ icon('key') }}</span>
-  <div class="glist-main"><div class="glist-title"><b>{{ a.name }}</b>{% if due.reach(a) - (0 if h.has_left else 1) < 1 %} <span class="badge badge-warning">Nobody else can sign in</span>{% endif %}</div>
+      <span>{% if person.accounts %}{{ 'The passwords below stay in Needs attention until each one is changed' if person.has_left else 'Mark them as left to be reminded of the passwords below' }}{% elif person.has_left %}Nothing is left to change. You can delete them under People{% else %}{{ person.role }}{% endif %}</span></div></div>
+  <form class="glist-actions" method="post" action="{{ url_for('main.runbook_left', person_id=person.id) }}">{{ hidden() }}<input type="hidden" name="has_left" value="{{ 0 if person.has_left else 1 }}">
+    <button class="btn btn-sm">{{ "They haven't left" if person.has_left else 'Mark as left' }}</button></form></li></ul>
+<div class="data-card-head rb-next">{{ icon('key') }}<span>Passwords {{ name }} knows {% call chip('Passwords to change') %}Change each one where the account is, save it in your password manager, then mark it here. The others who use it need the new one.{% endcall %}</span></div>
+{% if person.accounts %}<ul class="glist">{% for a in person.accounts %}<li class="glist-row"><span class="glist-icon" aria-hidden="true">{{ icon('key') }}</span>
+  <div class="glist-main"><div class="glist-title"><b>{{ a.name }}</b>{% if due.reach(a) - (0 if person.has_left else 1) < 1 %} <span class="badge badge-warning">Nobody else can sign in</span>{% endif %}</div>
     <div class="glist-meta"><span>{% if a.kept_in %}Kept in {{ a.kept_in }}{% else %}Where the password is kept isn't said{% endif %}</span>{% if a.second_factor %}<span>Two-factor codes: {{ a.second_factor }}</span>{% endif %}</div></div>
-  <form class="form glist-actions rb-handover" method="post" action="{{ url_for('main.runbook_handed_over', entry_id=h.id) }}">{{ hidden() }}
+  <form class="form glist-actions rb-handover" method="post" action="{{ url_for('main.runbook_handed_over', person_id=person.id, account_id=a.id) }}">{{ hidden() }}
     {% if a.url %}<a class="btn btn-sm" href="{{ a.url|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }} Sign-in page</a>{% endif %}
-    <select name="to" aria-label="Who takes over {{ a.name }}"><option value="">Nobody new</option>{% for p in known if not p.has_left and a.id not in p.entries|map(attribute='account_id') %}<option value="{{ p.key }}">Now {{ p.name }}</option>{% endfor %}</select>
+    <select name="to" aria-label="Who takes over {{ a.name }}"><option value="">Nobody new</option>{% for p in others if p not in a.people %}<option value="{{ p.id }}">Now {{ p.name }}</option>{% endfor %}</select>
     <button class="btn btn-sm btn-primary">{{ icon('check') }} Password changed</button></form></li>{% endfor %}</ul>
 {% else %}<p class="muted">{{ icon('check-circle') }} None that the run book knows of.</p>{% endif %}
 {% if user %}<div class="data-card-head rb-next">{{ icon('log-in') }}<span>Their TS Pro account</span></div>
@@ -34,5 +24,4 @@
   {% if user.alert_groups %}<li class="glist-row"><span class="glist-icon" aria-hidden="true">{{ icon('bell') }}</span><div class="glist-main"><div class="glist-title"><b>Email alerts</b></div>
     <div class="glist-meta"><span>In {{ user.alert_groups|map(attribute='name')|join(', ') }}</span></div></div>
     <div class="glist-actions"><button type="button" class="btn btn-sm" data-open-modal="settings-modal" data-settings-tab="email-alerts">Open Email Alerts</button></div></li>{% endif %}</ul>{% endif %}
-{% endif %}
 {% endblock %}

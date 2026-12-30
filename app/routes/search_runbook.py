@@ -3,7 +3,7 @@
 
 from flask import url_for
 
-from ..models import RunbookAccount, RunbookContact, RunbookPage, RunbookRenewal
+from ..models import RunbookAccount, RunbookPage, RunbookPerson, RunbookRenewal
 
 
 def _entry(row, label, snippet, url, icon):
@@ -12,7 +12,7 @@ def _entry(row, label, snippet, url, icon):
 
 
 def runbook_section(match, most):
-    """Procedures, accounts, renewals and contacts that ``match(columns)``
+    """Procedures, accounts, renewals and people that ``match(columns)``
     lets through, or None."""
 
     def found(model, *names):
@@ -21,7 +21,7 @@ def runbook_section(match, most):
     pages = found(RunbookPage, "title", "section", "body")
     accounts = found(RunbookAccount, "name", "purpose", "login", "kept_in", "notes")
     renewals = found(RunbookRenewal, "name", "notes")
-    contacts = found(RunbookContact, "name", "role", "phone", "email", "notes")
+    people = found(RunbookPerson, "name", "role", "phone", "email", "notes")
     items = [
         *(_entry(p, p.title, p.body, url_for("main.runbook_page", page_id=p.id), "clipboard") for p in pages),
         *(_entry(a, a.name, a.purpose, url_for("main.runbook_accounts", q=a.name), "key") for a in accounts),
@@ -29,7 +29,7 @@ def runbook_section(match, most):
             _entry(r, r.name, f"Due {r.due_on}", url_for("main.runbook_renewals", q=r.name), "calendar-clock")
             for r in renewals
         ),
-        *(_entry(c, c.name, c.role, url_for("main.runbook_contacts", q=c.name), "phone") for c in contacts),
+        *(_entry(p, p.name, p.role, url_for("main.runbook_people", q=p.name), "user") for p in people),
     ]
     return (
         {"type": "runbook", "label": "Run book", "icon": "clipboard", "items": items[:most]}

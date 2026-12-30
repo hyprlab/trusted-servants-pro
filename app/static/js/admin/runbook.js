@@ -5,9 +5,17 @@
 
 // ———— The side panes ————
 
-/** Tick the boxes of the records with these ids. */
+/** Tick the boxes of the records with these ids, and show those first.
+    Someone who left is shown only where they are ticked. */
 function tick(form, name, ids) {
-  for (const box of form.querySelectorAll(`[type=checkbox][name="${name}"]`)) box.checked = ids.includes(Number(box.value));
+  const boxes = [...form.querySelectorAll(`[type=checkbox][name="${name}"]`)];
+  const byName = (a, b) => b.checked - a.checked || a.dataset.at - b.dataset.at;
+  boxes.forEach((box, i) => {
+    box.dataset.at ??= i;
+    box.checked = ids.includes(Number(box.value));
+    box.closest("label").hidden = !box.checked && "hasLeft" in box.closest("label").dataset;
+  });
+  for (const box of boxes.sort(byName)) box.closest("label").parentElement.append(box.closest("label"));
 }
 function open(button) {
   const pane = document.getElementById(button.dataset.recordOpen), form = pane.querySelector("form");
@@ -17,12 +25,12 @@ function open(button) {
   form.elements.row.value = button.dataset.row || "";
   form.elements.not_secret.value = "";
   title.textContent = button.dataset.heading || title.dataset.new;
-  const { people = [], ...fields } = JSON.parse(button.dataset.record);
-  for (const [name, value] of Object.entries(fields)) {
+  for (const name of ["person", "account"]) tick(form, name, []);
+  for (const [name, value] of Object.entries(JSON.parse(button.dataset.record))) {
     if (Array.isArray(value)) tick(form, name, value);
     else form.elements[name].value = value;
   }
-  showPeople(form, people);
+  form.querySelector("[data-people]")?.replaceChildren();
   window.tspAdmin.openModal(pane.id);
 }
 document.addEventListener("click", e => {
@@ -30,39 +38,19 @@ document.addEventListener("click", e => {
   if (button) open(button);
 });
 
-// ———— Who can sign in: a row of fields for each person ————
+// ———— Who can sign in: a row of fields for someone new ————
 
-function addPerson(list, person = {}) {
-  const row = document.getElementById("rb-person").content.firstElementChild.cloneNode(true);
-  for (const name of ["id", "name", "email", "phone"]) row.querySelector(`[name=person_${name}]`).value = person[name] ?? "";
-  row.querySelector("[data-has-left]").hidden = !person.has_left;
-  list.append(row);
-  return row;
-}
-/** The people of an entry, or an empty row to start with. */
-function showPeople(form, people) {
-  const list = form.querySelector("[data-people]");
-  if (!list) return;
-  list.replaceChildren();
-  for (const person of people.length ? people : [{}]) addPerson(list, person);
-}
 document.addEventListener("click", e => {
   const add = e.target.closest("[data-person-add]"), remove = e.target.closest("[data-person-remove]");
-  if (add) addPerson(add.form.querySelector("[data-people]")).querySelector("[name=person_name]").focus();
+  if (add) {
+    const row = document.getElementById("rb-person").content.firstElementChild.cloneNode(true);
+    add.form.querySelector("[data-people]").append(row);
+    row.querySelector("input").focus();
+  }
   if (remove) {
     const form = remove.form;
     remove.closest(".rb-person").remove();
     form.querySelector("[data-person-add]").focus();
-  }
-});
-// Someone who is under another account already: the rest is known too.
-document.addEventListener("input", e => {
-  if (e.target.name !== "person_name") return;
-  const known = [...e.target.list.options].find(o => o.value === e.target.value);
-  if (!known) return;
-  for (const name of ["email", "phone"]) {
-    const field = e.target.closest(".rb-person").querySelector(`[name=person_${name}]`);
-    field.value ||= known.dataset[name];
   }
 });
 

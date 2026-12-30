@@ -93,7 +93,7 @@ things up.
 ## Run book
 
 - For admins only: procedures with outlines to start from and earlier versions,
-  the accounts the group depends on, renewals and contacts.
+  the accounts the group depends on, renewals and people.
 - Says where each password is kept and who can sign in, never the password.
 - Emails ahead of a renewal, and reminders to check a procedure again.
 - A handover list of the passwords someone who leaves knows.

@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The run book's accounts, renewals and contacts, each a list with a side
+"""The run book's accounts, renewals and people, each a list with a side
 pane to edit an entry, and the handover of someone who leaves."""
 
 from flask import abort, flash, redirect, request, url_for
 
 from .. import activity
-from ..models import RunbookAccount, RunbookContact, RunbookPerson, RunbookRenewal, User, db
-from ..runbook import due, forms, people
+from ..models import RunbookAccount, RunbookPerson, RunbookRenewal, User, db
+from ..runbook import due, forms
 from .core import _get_site_setting, bp
 from .runbook import NOT_HERE, matching, render, runbook_required
 
@@ -36,7 +36,7 @@ def runbook_accounts():
     )
     every = _by_name(RunbookAccount)
     tests = {key: test for key, _icon, _label, test in FILTERS}
-    rows = matching(every, q, "name", "purpose", "login", "kept_in", "notes", "who")
+    rows = matching(every, q, "name", "purpose", "login", "kept_in", "support", "notes", "who")
     return render(
         "accounts",
         "accounts",
@@ -44,8 +44,7 @@ def runbook_accounts():
         filters=[(key, icon, label, sum(test(a, now) for a in every)) for key, icon, label, test in FILTERS],
         show=show if show in tests else "",
         q=q,
-        known=people.everyone().values(),
-        contacts=_by_name(RunbookContact),
+        people=_by_name(RunbookPerson),
     )
 
 
@@ -63,12 +62,22 @@ def runbook_renewals():
     )
 
 
-@bp.route("/runbook/contacts")
+@bp.route("/runbook/people")
 @runbook_required
-def runbook_contacts():
-    q = request.args.get("q", "").strip()
-    rows = matching(_by_name(RunbookContact), q, "name", "role", "phone", "email", "notes")
-    return render("contacts", "contacts", rows=rows, q=q, accounts=_by_name(RunbookAccount))
+def runbook_people():
+    q, show = request.args.get("q", "").strip(), request.args.get("show", "")
+    tests = {"holders": lambda p: p.accounts, "left": lambda p: p.has_left}
+    every = _by_name(RunbookPerson)
+    rows = matching(every, q, "name", "role", "phone", "email", "notes")
+    return render(
+        "people",
+        "people",
+        rows=[p for p in rows if show not in tests or tests[show](p)],
+        counts={key: sum(bool(test(p)) for p in every) for key, test in tests.items()},
+        show=show if show in tests else "",
+        q=q,
+        accounts=_by_name(RunbookAccount),
+    )
 
 
 # ———— Saving an entry ————
@@ -78,8 +87,8 @@ def _back(kind):
     return redirect(url_for(f"main.runbook_{kind}"))
 
 
-@bp.route("/runbook/<any(accounts, renewals, contacts):kind>/save", methods=["POST"])
-@bp.route("/runbook/<any(accounts, renewals, contacts):kind>/<int:row_id>/save", methods=["POST"])
+@bp.route("/runbook/<any(accounts, renewals, people):kind>/save", methods=["POST"])
+@bp.route("/runbook/<any(accounts, renewals, people):kind>/<int:row_id>/save", methods=["POST"])
 @runbook_required
 def runbook_save(kind, row_id=None):
     model, read, _noun = forms.KINDS[kind]
@@ -99,7 +108,7 @@ def runbook_save(kind, row_id=None):
     return _back(kind)
 
 
-@bp.route("/runbook/<any(accounts, renewals, contacts):kind>/<int:row_id>/delete", methods=["POST"])
+@bp.route("/runbook/<any(accounts, renewals, people):kind>/<int:row_id>/delete", methods=["POST"])
 @runbook_required
 def runbook_delete(kind, row_id):
     model, _read, noun = forms.KINDS[kind]
@@ -126,65 +135,57 @@ def runbook_renewed(row_id):
 # ———— Handover ————
 
 
-def _user_of(email):
-    """The TS Pro account with this email address, if there is one."""
-    return User.query.filter(db.func.lower(User.email) == email.lower()).first() if "@" in email else None
+def _user_of(person):
+    """The TS Pro account with their email address, if they have one."""
+    if not person.email:
+        return None
+    return User.query.filter(db.func.lower(User.email) == person.email.lower()).first()
 
 
-def _back_to(who):
-    return redirect(url_for("main.runbook_handover", who=who))
+def _back_to(person):
+    return redirect(url_for("main.runbook_handover", person_id=person.id))
 
 
-@bp.route("/runbook/handover")
+@bp.route("/runbook/people/<int:person_id>/handover")
 @runbook_required
-def runbook_handover():
-    known, who = people.everyone(), request.args.get("who", "").strip()
-    q = request.args.get("q", "").strip()
-    person = people.find(known, who)
-    return render(
-        "handover",
-        "handover",
-        known=known.values(),
-        rows=matching(known.values(), q, "name", "email", "phone"),
-        q=q,
-        who=who,
-        person=person,
-        held=sorted(person.entries, key=lambda e: e.account.name.lower()) if person else [],
-        user=_user_of(person.email if person else who),
-    )
+def runbook_handover(person_id):
+    """Someone leaves: each password they know, to change."""
+    person = db.session.get(RunbookPerson, person_id) or abort(404)
+    others = [p for p in _by_name(RunbookPerson) if p is not person and not p.has_left]
+    return render("handover", "people", person=person, others=others, user=_user_of(person))
 
 
-@bp.route("/runbook/handover/left", methods=["POST"])
+@bp.route("/runbook/people/<int:person_id>/left", methods=["POST"])
 @runbook_required
-def runbook_left():
+def runbook_left(person_id):
     """Someone has left, or hasn't after all. Until each password they know is
     changed, it needs attention."""
-    who, has_left = request.form.get("who", ""), request.form.get("has_left") == "1"
-    person = people.find(people.everyone(), who) or abort(404)
-    for entry in person.entries:
-        entry.has_left = has_left
-    said = "marked as left" if has_left else "no longer marked as left"
+    person = db.session.get(RunbookPerson, person_id) or abort(404)
+    person.has_left = request.form.get("has_left") == "1"
+    said = "marked as left" if person.has_left else "no longer marked as left"
     activity.log("runbook.handover", summary=f"{person.name} {said}", commit=False)
     db.session.commit()
     flash(f"{person.name} is {said}", "success")
-    return _back_to(person.key)
+    return _back_to(person)
 
 
-@bp.route("/runbook/handover/<int:entry_id>/changed", methods=["POST"])
+@bp.route("/runbook/people/<int:person_id>/changed/<int:account_id>", methods=["POST"])
 @runbook_required
-def runbook_handed_over(entry_id):
+def runbook_handed_over(person_id, account_id):
     """The password was changed: this person doesn't know it, nor does anyone
     else who left. Someone else may take their place."""
-    entry = db.session.get(RunbookPerson, entry_id) or abort(404)
-    account, known = entry.account, people.everyone()
-    who = next(p.key for p in known.values() if entry in p.entries)
-    new = people.find(known, request.form.get("to", ""))
-    account.people.remove(entry)
+    person = db.session.get(RunbookPerson, person_id) or abort(404)
+    account = db.session.get(RunbookAccount, account_id) or abort(404)
+    if person not in account.people:
+        abort(404)
+    account.people.remove(person)
     forms.forget_left(account)
-    if new and not any(p in new.entries for p in account.people):
-        account.people.append(RunbookPerson(name=new.name, email=new.email, phone=new.phone))
+    new = request.form.get("to", "")
+    new = db.session.get(RunbookPerson, int(new)) if new.isdigit() else None
+    if new and new not in account.people:
+        account.people.append(new)
     account.changed_on = due.today(_get_site_setting())
     activity.log("runbook.handover", summary=f"Password of {account.name} changed", commit=False)
     db.session.commit()
     flash(f"{account.name}: password changed today", "success")
-    return _back_to(who)
+    return _back_to(person)

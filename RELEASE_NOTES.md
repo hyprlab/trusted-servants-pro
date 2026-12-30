@@ -14,7 +14,7 @@ New features:
 - Email Alerts in Settings: choose who gets each email about forms, access requests, backups and storage
 - groups of people who get the same emails, such as Public information or Technical
 - a switch for each email
-- Run Book module for admins: procedures, accounts, renewals and contacts
+- Run Book module for admins: procedures, accounts, renewals and people
 - email reminders before a renewal is due
 - handover list of the passwords someone who leaves knows
 - offline copy of the run book to print or download

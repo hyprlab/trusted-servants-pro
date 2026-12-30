@@ -110,7 +110,7 @@ def _account(account):
     names = ", ".join(p.name for p in gone)
     said = f"Change the password of {account.name}"
     detail = f"{names} {'has left and still knows' if len(gone) == 1 else 'have left and still know'} it."
-    url = url_for("main.runbook_handover", who=gone[0].email or gone[0].name)
+    url = url_for("main.runbook_handover", person_id=gone[0].id)
     return _item("account", account, "key", said, detail, url, names[:60])
 
 

@@ -198,7 +198,7 @@ ACTION_LABELS = {
     "contact_submission.delete": ("Deleted contact message", "trash"),
     "runbook.delete": ("Deleted from the run book", "trash"),
     "runbook.export": ("Downloaded the run book", "download"),
-    "runbook.handover": ("Changed a password in a handover", "key"),
+    "runbook.handover": ("Handed over in the run book", "key"),
     "mcp.change": ("Changed the website through MCP", "plug"),
     "mcp.failed": ("MCP change not saved", "alert-triangle"),
     "mcp.access": ("Changed agent access", "key"),
