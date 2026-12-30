@@ -466,8 +466,6 @@ form[data-savebar-row].is-dirty {
   /* Its head is as tall as the top bar, so their lower edges are one line. */
   .modal--drawer .modal-head { min-height: var(--topbar-h, 61px); }
   .has-pane :is(.flashes, .tsp-toast-host, .version-update-banner) { right: calc(var(--pane-now) + 20px); }
-  .tsp-builder-layer { transition: right var(--sub-ms) var(--sub-ease); }
-  .has-pane .tsp-builder-layer { right: var(--pane-now); }
 }
 @media (min-width: 901px) and (max-width: 1499px) {
   .has-pane .layout { grid-template-columns: 0 1fr; }
@@ -482,7 +480,7 @@ form[data-savebar-row].is-dirty {
 }
 .modal--drawer.pane-still, .modal.modal--drawer.pane-still > .modal-panel { transition: none; }
 @media (prefers-reduced-motion: reduce) {
-  .modal--drawer, .modal.modal--drawer > .modal-panel, .layout, .sidebar, .tsp-builder-layer { transition: none !important; }
+  .modal--drawer, .modal.modal--drawer > .modal-panel, .layout, .sidebar { transition: none !important; }
 }
 /* A closed dialog is only visibility-hidden, so animations inside it
    (the dynamic-background picker's blurred live thumbnails) kept

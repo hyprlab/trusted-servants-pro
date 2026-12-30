@@ -5,8 +5,8 @@
 // a pane slides in over it, with a Back button. One opened from the page takes
 // the place of what is there.
 // Each dialog keeps its own open and close code: this watches its .open class,
-// as the Settings pages do (controls.js). In Settings, or over a pop-up, a pane
-// is what those are: a Settings page or a pop-up.
+// as the Settings pages do (controls.js). In Settings a pane is a
+// Settings page, and over a pop-up or the page builder it is a pop-up.
 // Part of the admin script; base.html loads the admin/ files in order (_admin_scripts.html).
 "use strict";
 {
@@ -22,6 +22,8 @@
   const isOpen = m => m.classList.contains("open");
   const fromPane = () => stack.some(p => p.contains(clicked));
   const popupsBelow = m => [...document.querySelectorAll(`.modal.open:not(.${PANE})`)].some(p => p !== m);
+  /** No page beside it to make room: over a pop-up, or in the page builder. */
+  const crowded = m => document.body.classList.contains("pb-on") || popupsBelow(m);
   const titleOf = m => m.querySelector(".modal-head h2")?.textContent.trim() || "";
 
   // ———— One pane ————
@@ -126,7 +128,7 @@
       // Filled anew from the page while another pane was over it.
       if (!fromPane()) closeStill(stack.splice(at + 1));
     } else if (m.classList.contains(PANE)) {
-      if (popupsBelow(m)) asDialog(m);
+      if (crowded(m)) asDialog(m);
       else show(m);
     }
   }
