@@ -54,21 +54,17 @@
 .rb-add { display: flex; flex-wrap: wrap; gap: var(--gap-sm); }
 .rb-pick[hidden] { display: none; }
 .rb-linked:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm); min-width: 0; }
-/* Everyone TS Pro knows: a column for each group, with whoever is in the run
-   book above them. The list scrolls, not the panel, which has an arrow. */
-.rb-pick .row-menu-panel { width: min(560px, 100vw - 16px); max-height: min(580px, var(--room, 70vh)); padding: 0; }
-.rb-choose { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--gap-lg); align-items: start;
-  min-height: 0; overflow-y: auto; padding: var(--gap-lg); border-radius: inherit; }
+/* Everyone TS Pro knows. The list scrolls, not the panel, and is in
+   front of the arrow the panel has. */
+.rb-pick .row-menu-panel { width: min(440px, 100vw - 16px); max-height: min(580px, var(--room, 70vh)); padding: 0; }
+.rb-choose { position: relative; display: grid; gap: 1px; min-height: 0; overflow-y: auto; padding: var(--gap-lg); border-radius: inherit; }
 .rb-find { flex: none; padding: var(--gap-lg) var(--gap-lg) 0; }
 .rb-find > .icon { left: calc(var(--gap-lg) + 11px); top: calc(50% + var(--gap-lg) / 2); }
-.rb-group { display: grid; gap: 1px; }
 .rb-pick .row-menu-item.is-out, .rb-nobody:empty { display: none; }
 .rb-nobody { margin: 0; padding: 4px 10px; }
-.rb-group.is-wide { grid-column: 1 / -1; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
-.rb-group:not(:has(.row-menu-item:not([hidden], .is-out))) { display: none; }
-.rb-group > .ds-group-title { grid-column: 1 / -1; margin: 0; padding: 4px 10px; }
 .rb-pick .row-menu-item { align-items: flex-start; white-space: normal; overflow-wrap: anywhere; }
 .rb-pick .row-menu-item small { display: block; font-size: var(--fs-xs); }
+.rb-user { margin-left: 4px; vertical-align: 2px; white-space: nowrap; font-weight: 500; }
 .rb-undo { padding: 0; border: 0; background: none; color: var(--access); font: inherit; font-weight: 500; cursor: pointer; }
 .rb-undo:hover { text-decoration: underline; }
 .rb-side-actions > .rb-changed { margin-left: 0; }

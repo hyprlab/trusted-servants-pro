@@ -258,6 +258,14 @@
   var VIEWPORT_PAD = 8; // keep the panel this far from the viewport edge
   var open = null;      // { menu, btn, panel }
 
+  // For the arrow of a .row-menu--arrow: which side of the trigger the
+  // panel is on (neither when it had to cover it), and where its middle is.
+  function point(r, left, top) {
+    var p = open.panel;
+    p.dataset.side = top >= r.bottom ? "below" : top + p.offsetHeight <= r.top ? "above" : "";
+    p.style.setProperty("--arrow-at", Math.round(r.left + r.width / 2 - left) + "px");
+  }
+
   // `stay`: the panel changed its size, so leave it on the side it is on.
   function place(stay) {
     if (!open) return;
@@ -265,8 +273,9 @@
     var p = open.panel;
     var gap = open.menu.classList.contains("row-menu--arrow") ? ARROW_GAP : GAP;
     // How high a panel that scrolls can be without covering the trigger.
-    var room = Math.max(window.innerHeight - r.bottom, r.top) - gap - VIEWPORT_PAD;
-    p.style.setProperty("--room", Math.floor(room) + "px");
+    var below = window.innerHeight - r.bottom - gap - VIEWPORT_PAD, above = r.top - gap - VIEWPORT_PAD;
+    p.style.setProperty("--room", Math.floor(Math.max(below, above)) + "px");
+    if (!stay) p.style.minHeight = "";
     // Measure with the panel laid out but before committing a position.
     var pw = p.offsetWidth, ph = p.offsetHeight;
     // Right-align to the trigger (actions live at the row's right edge),
@@ -277,17 +286,17 @@
                     Math.min(left, document.documentElement.clientWidth - pw - VIEWPORT_PAD));
     // Below the trigger, flipping above when there isn't room.
     var top = r.bottom + gap;
-    var under = stay && p.dataset.side ? p.dataset.side === "below" : top + ph <= window.innerHeight - VIEWPORT_PAD;
-    if (!under && r.top - gap - ph >= VIEWPORT_PAD) {
+    var under = stay && p.dataset.side ? p.dataset.side === "below" : ph <= below;
+    if (!under && ph <= above) {
       top = Math.floor(r.top - gap - ph);
+      // As high as it is now while its list gets shorter, or what is at its
+      // top, such as a search field, would move while someone types.
+      p.style.minHeight = ph + "px";
     }
     top = Math.max(VIEWPORT_PAD, Math.min(top, window.innerHeight - ph - VIEWPORT_PAD));
     p.style.left = Math.round(left) + "px";
     p.style.top = Math.round(top) + "px";
-    // For the arrow of a .row-menu--arrow: which side of the trigger the
-    // panel is on (neither when it had to cover it), and where its middle is.
-    p.dataset.side = top >= r.bottom ? "below" : top + ph <= r.top ? "above" : "";
-    p.style.setProperty("--arrow-at", Math.round(r.left + r.width / 2 - left) + "px");
+    point(r, left, top);
   }
 
   var resized = new ResizeObserver(function () { place(true); });
@@ -343,7 +352,9 @@
   // Any scroll (page or a scrollable ancestor) moves the trigger out
   // from under a fixed panel, so follow it. Capture phase catches
   // scrolls on inner containers, which don't bubble.
-  window.addEventListener("scroll", function () { place(); }, true);
+  window.addEventListener("scroll", function (ev) {
+    if (open && !open.panel.contains(ev.target)) place();
+  }, true);
   // Typing in the panel brings up the keyboard of a phone, which resizes too.
   window.addEventListener("resize", function () {
     if (open && open.panel.contains(document.activeElement)) place();

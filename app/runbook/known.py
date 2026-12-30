@@ -7,8 +7,6 @@ from dataclasses import dataclass
 
 from ..models import IntergroupOfficer, RunbookPerson, SiteSetting, User
 
-IN_BOOK, INTERGROUP, USERS = "In the run book", "Intergroup members", "TS Pro users"
-
 
 @dataclass(eq=False)
 class Known:
@@ -18,7 +16,7 @@ class Known:
     role: str = ""
     email: str = ""
     phone: str = ""
-    group: str = INTERGROUP
+    intergroup: bool = False
     username: str = ""  # of their TS Pro account, if they have one
     user_id: int = 0
 
@@ -37,7 +35,7 @@ def _officers():
     for id, *values in found:
         name, role, email, phone = (" ".join((value or "").split()) for value in values)
         if name and "vacant" not in name.lower():
-            yield Known("officer", id, name[:160], role, email, phone)
+            yield Known("officer", id, name[:160], role, email, phone, True)
 
 
 def everyone():
@@ -50,14 +48,14 @@ def everyone():
             same.phone = same.phone or officer.phone
     users = User.query.filter_by(disabled=False)
     for user in sorted(users, key=lambda u: (u.name or u.username).lower()):
-        group = INTERGROUP if user.role == "intergroup_member" else USERS
         name, email = user.name or user.username, user.email.lower()
         same = [k for k in known.values() if k.email.lower() == email]
         if not same:
-            same = [Known("user", user.id, name, email=user.email, group=group)]
+            same = [Known("user", user.id, name, email=user.email)]
             known[email, name.lower()] = same[0]
         for person in same:
             person.username, person.user_id = user.username, user.id
+            person.intergroup |= user.role == "intergroup_member"
             person.phone = person.phone or user.phone or ""
     return list(known.values())
 
@@ -76,10 +74,12 @@ def others():
     ]
 
 
-def grouped(rows, first=IN_BOOK):
-    """The rows under the headings of the menu; those that have none of their
-    own are under ``first``. Empty ones are left out."""
-    groups = {first: [], INTERGROUP: [], USERS: []}
-    for row in rows:
-        groups[getattr(row, "group", first)].append(row)
-    return {title: found for title, found in groups.items() if found}
+def by_name(rows):
+    return sorted(rows, key=lambda row: row.name.lower())
+
+
+def marks():
+    """Whose address belongs to a TS Pro user, and whose to an Intergroup
+    member: the labels beside a name."""
+    users = {email.lower() for (email,) in User.query.with_entities(User.email) if email}
+    return {"users": users, "intergroup": {k.email.lower() for k in everyone() if k.email and k.intergroup}}

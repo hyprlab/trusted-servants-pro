@@ -43,10 +43,9 @@ def runbook_accounts():
 
 def _choices(holders):
     """Whom to choose from: ``holders``, in case they are taken off, the people
-    in the run book who haven't left, and the others TS Pro knows. In groups,
-    each with a heading."""
-    people = [p for p in by_name(RunbookPerson) if p in holders or not p.has_left]
-    return known.grouped([*people, *known.others()])
+    in the run book who haven't left, and the others TS Pro knows, by name."""
+    people = [p for p in RunbookPerson.query if p in holders or not p.has_left]
+    return known.by_name([*people, *known.others()])
 
 
 @bp.route("/runbook/accounts/new")
@@ -63,6 +62,7 @@ def runbook_account(account_id=None):
         "accounts",
         account=account,
         people=_choices(holders),
+        marks=known.marks(),
         holders=holders,
         news=handover.waiting(account) if account else [],
         change=change if change and change.changed_on == today and handover.can_undo(change) else None,

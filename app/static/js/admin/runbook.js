@@ -44,8 +44,7 @@ function findPerson(field) {
   const words = field.value.toLowerCase().split(/\s+/), menu = field.closest(".rb-pick");
   const items = [...menu.querySelectorAll(".row-menu-item:not([hidden])")];
   for (const item of items) {
-    const text = item.textContent.toLowerCase();
-    item.classList.toggle("is-out", !words.every(word => text.includes(word)));
+    item.classList.toggle("is-out", !words.every(word => item.dataset.find.includes(word)));
   }
   const found = items.filter(item => !item.classList.contains("is-out"));
   menu.querySelector(".rb-nobody").textContent = found.length ? "" : "Nobody matches.";
