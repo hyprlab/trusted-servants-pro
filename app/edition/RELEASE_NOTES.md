@@ -5,6 +5,8 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+## 6.12.1-marathon.1 — 2026-12-30 (latest)
+
 Changes:
 
 - update to TS Pro 6.12.1
@@ -13,7 +15,7 @@ Fixes:
 
 - "Leave without saving?" when saving a side pane, such as Edit sign-in or Add a group
 
-## 6.12.0-marathon.1 — 2026-12-30 (latest)
+## 6.12.0-marathon.1 — 2026-12-30
 
 Changes:
 

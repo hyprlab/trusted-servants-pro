@@ -6,6 +6,8 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+## [6.12.1-marathon.1] — 2026-12-30
+
 ### Changed
 
 - Merge TS Pro 6.12.1.
