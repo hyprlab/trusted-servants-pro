@@ -208,7 +208,7 @@ body.has-fe-save-bar .fe-admin-main .form-actions { display: none; }
 .fe-subnav-link.active:hover { background: var(--brand-soft, color-mix(in srgb, var(--brand) 18%, transparent)); }
 .fe-subnav-link.active > .icon { color: var(--access, var(--brand)); }
 .fe-subnav-ext { margin-left: auto; display: inline-flex; color: var(--muted); }
-.fe-subnav-link > .fe-subnav-ext > .icon { width: 12px; height: 12px; }
+:is(.fe-subnav-link, .fb-side-link) > .fe-subnav-ext > .icon { width: 14px; height: 14px; }
 
 /* Mobile section picker. The full link list still renders into the DOM
    (so the desktop nav recipe stays untouched) — at ≤900px we swap it

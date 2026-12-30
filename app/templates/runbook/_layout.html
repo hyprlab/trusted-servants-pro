@@ -19,7 +19,7 @@
     {{ side_link(url_for('main.runbook_accounts'), 'key', 'Accounts', totals.accounts, part == 'accounts') }}
     {{ side_link(url_for('main.runbook_renewals'), 'calendar-clock', 'Renewals', totals.renewals, part == 'renewals') }}
     {{ side_link(url_for('main.runbook_people'), 'users', 'People', totals.people, part == 'people') }}
-    <a class="fb-side-link" href="{{ url_for('main.runbook_offline') }}" target="_blank" title="Opens in a new tab">{{ icon('printer') }}<span>Offline copy</span></a>
+    <a class="fb-side-link" href="{{ url_for('main.runbook_offline') }}" target="_blank" title="Opens in a new tab">{{ icon('printer') }}<span>Offline copy</span><span class="fe-subnav-ext">{{ icon('external-link') }}</span></a>
   </nav>
 </aside>
 <div class="fb-pick-main rb-main" data-live="main"><section class="card fb lst">
