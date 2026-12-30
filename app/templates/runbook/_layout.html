@@ -1,6 +1,5 @@
 {#- The run book's lists: the parts at the left, the list of one beside them
-    (the File Browser layout, _list_page.html). `part` is the one shown,
-    and `filters` (key, label, count) narrow it down from above the list. -#}
+    (the File Browser layout, _list_page.html). `part` is the one shown. -#}
 {% extends "base.html" %}
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_row_menu.html" import row_menu %}
@@ -22,10 +21,7 @@
     <a class="fb-side-link" href="{{ url_for('main.runbook_offline') }}" target="_blank" title="Opens in a new tab">{{ icon('printer') }}<span>Print offline copy</span><span class="fe-subnav-ext">{{ icon('external-link') }}</span></a>
   </nav>
 </aside>
-<div class="fb-pick-main rb-main" data-live="main"><section class="card fb lst">
-  {% if filters and totals[part] %}<nav class="search-page-filters rb-filters" aria-label="Filter the list" data-swap-nav="fresh">{% for key, label, n in [('', 'All', totals[part])] + filters %}
-    <a class="chip" href="{{ url_for(request.endpoint, show=key or none, q=q or none) }}"{% if show == key %} aria-current="true"{% endif %}>{{ label }} <span class="search-page-count">{{ n }}</span></a>{% endfor %}</nav>{% endif %}
-  {% block list %}{% endblock %}</section></div>
+<div class="fb-pick-main rb-main" data-live="main"><section class="card fb lst">{% block list %}{% endblock %}</section></div>
 </div>
 {% block panes %}{% endblock %}
 <script type="module" src="{{ url_for('static', filename='js/admin/runbook.js', v=app_build_id) }}"></script>

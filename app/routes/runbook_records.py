@@ -2,6 +2,8 @@
 """The run book's renewals, a list of those of every account, and what the
 accounts and people share (runbook_accounts.py, runbook_people.py)."""
 
+import re
+
 from flask import abort, flash, jsonify, redirect, request, url_for
 from flask_login import current_user
 
@@ -10,7 +12,7 @@ from ..models import RunbookAccount, RunbookRenewal, db
 from ..runbook import due, forms, handover
 from .core import _get_site_setting, bp
 from .editor_save import _editor_save_failed, _post_save_wants_json
-from .runbook import NOT_HERE, matching, render, runbook_required
+from .runbook import NOT_HERE, in_order, matching, render, runbook_required
 
 # ———— The list ————
 
@@ -19,18 +21,29 @@ def by_name(model):
     return model.query.order_by(db.func.lower(model.name)).all()
 
 
+def _amount(cost):
+    """The number in what something costs, such as "$1,200 a year"."""
+    found = re.search(r"\d+(\.\d+)?", cost.replace(",", ""))
+    return float(found[0]) if found else None
+
+
+COLUMNS = {
+    "name": lambda r: r.name.lower(),
+    "due": lambda r: None if r.is_done else r.due_on,
+    "repeats": lambda r: r.every_months or None,
+    "cost": lambda r: _amount(r.cost),
+}
+
+
 @bp.route("/runbook/renewals")
 @runbook_required
 def runbook_renewals():
     q = request.args.get("q", "").strip()
-    rows = RunbookRenewal.query.order_by(RunbookRenewal.is_done, RunbookRenewal.due_on).all()
-    return render(
-        "renewals",
-        "renewals",
-        rows=matching(rows, q, "name", "cost", "notes", "under"),
-        q=q,
-        accounts=by_name(RunbookAccount),
+    rows = matching(
+        RunbookRenewal.query.order_by(RunbookRenewal.due_on).all(), q, "name", "cost", "notes", "under"
     )
+    rows, sort = in_order(rows, COLUMNS, "due")
+    return render("renewals", "renewals", rows=rows, q=q, sort=sort, accounts=by_name(RunbookAccount))
 
 
 # ———— Saving an entry ————

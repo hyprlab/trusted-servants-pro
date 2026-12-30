@@ -8,26 +8,23 @@ from .. import activity
 from ..models import RunbookAccount, RunbookPasswordChange, RunbookPerson, User, db
 from ..runbook import forms, handover
 from .core import bp
-from .runbook import matching, render, runbook_required
+from .runbook import in_order, matching, render, runbook_required
 from .runbook_records import add_page, by_name, mark_changed, mark_given, mark_undone, read_form, save_page
+
+COLUMNS = {
+    "name": lambda p: p.name.lower(),
+    "phone": lambda p: p.phone,
+    "email": lambda p: p.email.lower(),
+}
 
 
 @bp.route("/runbook/people")
 @runbook_required
 def runbook_people():
-    q, show = request.args.get("q", "").strip(), request.args.get("show", "")
-    tests = {"holders": lambda p: p.accounts, "left": lambda p: p.has_left}
-    names = {"holders": "Can sign in", "left": "Has left"}
-    every = by_name(RunbookPerson)
-    rows = matching(every, q, "name", "role", "phone", "email", "notes")
-    return render(
-        "people",
-        "people",
-        rows=[p for p in rows if show not in tests or tests[show](p)],
-        filters=[(key, names[key], sum(bool(test(p)) for p in every)) for key, test in tests.items()],
-        show=show if show in tests else "",
-        q=q,
-    )
+    q = request.args.get("q", "").strip()
+    rows = matching(by_name(RunbookPerson), q, "name", "role", "phone", "email", "notes")
+    rows, sort = in_order(rows, COLUMNS, "name")
+    return render("people", "people", rows=rows, q=q, sort=sort)
 
 
 # ———— One person ————

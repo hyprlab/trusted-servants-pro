@@ -7,7 +7,7 @@ from flask import abort, flash, redirect, request, url_for
 from ..models import RunbookAccount, RunbookPasswordChange, RunbookPerson, RunbookRenewal, db
 from ..runbook import due, forms, handover
 from .core import _get_site_setting, bp
-from .runbook import matching, render, runbook_required
+from .runbook import in_order, matching, render, runbook_required
 from .runbook_records import (
     add_page,
     by_name,
@@ -19,34 +19,23 @@ from .runbook_records import (
     save_page,
 )
 
-# How the Accounts list can be narrowed down: key, label, test.
-FILTERS = (
-    ("nobody", "Nobody can sign in", lambda a, now: not due.reach(a)),
-    ("left", "Someone left", lambda a, now: bool(due.left(a))),
-    ("old", "Old password", due.is_old),
-    ("nowhere", "Password not found", lambda a, now: not a.kept_in),
-)
+COLUMNS = {
+    "name": lambda a: a.name.lower(),
+    "kept": lambda a: a.kept_in.lower(),
+    "who": lambda a: a.who.lower(),
+    "changed": lambda a: a.changed_on,
+}
 
 
 @bp.route("/runbook/accounts")
 @runbook_required
 def runbook_accounts():
-    q, show, now = (
-        request.args.get("q", "").strip(),
-        request.args.get("show", ""),
-        due.today(_get_site_setting()),
+    q = request.args.get("q", "").strip()
+    rows = matching(
+        by_name(RunbookAccount), q, "name", "purpose", "login", "kept_in", "support", "notes", "who"
     )
-    every = by_name(RunbookAccount)
-    tests = {key: test for key, _label, test in FILTERS}
-    rows = matching(every, q, "name", "purpose", "login", "kept_in", "support", "notes", "who")
-    return render(
-        "accounts",
-        "accounts",
-        rows=[a for a in rows if show not in tests or tests[show](a, now)],
-        filters=[(key, label, sum(test(a, now) for a in every)) for key, label, test in FILTERS],
-        show=show if show in tests else "",
-        q=q,
-    )
+    rows, sort = in_order(rows, COLUMNS, "name")
+    return render("accounts", "accounts", rows=rows, q=q, sort=sort)
 
 
 # ———— One account ————

@@ -1,13 +1,14 @@
 {% extends "runbook/_layout.html" %}
+{% from "runbook/_parts.html" import sort_th with context %}
 {% from "runbook/_parts.html" import their_accounts, about_deleting with context %}
 {% macro phone(p) %}{% if p.phone %}<a href="tel:{{ p.phone|replace(' ', '') }}">{{ p.phone }}</a>{% endif %}{% endmacro %}
 {% macro email(p) %}{% if p.email %}<a class="lst-email" href="mailto:{{ p.email }}">{{ p.email }}</a>{% endif %}{% endmacro %}
-{% block side_top %}{{ search_form(url_for('main.runbook_people'), {'show': show}, q, 'Search people', 'Search people by name, role, email or phone') }}
+{% block side_top %}{{ search_form(url_for('main.runbook_people'), {'sort': sort}, q, 'Search people', 'Search people by name, role, email or phone') }}
   <a class="btn btn-primary fb-side-upload" href="{{ url_for('main.runbook_person') }}">{{ icon('plus') }} Add a person</a>{% endblock %}
 {% block list %}
 {% if rows %}
 <table class="tbl fb-tbl lst-tbl">
-  <thead><tr><th>Person</th><th class="fb-col">Phone</th><th class="fb-col fb-col-wide">Email</th><th class="th-actions">Actions</th></tr></thead>
+  <thead><tr data-swap-nav="fresh">{{ sort_th('name', 'Person') }}{{ sort_th('phone', 'Phone', 'fb-col') }}{{ sort_th('email', 'Email', 'fb-col fb-col-wide') }}<th class="th-actions">Actions</th></tr></thead>
   <tbody>{% for p in rows %}<tr>
     <td class="media-name-cell"><a class="fb-name" href="{{ url_for('main.runbook_person', person_id=p.id) }}">{{ p.name }}</a>{% if p.has_left %} <span class="badge badge-warning">Has left</span>{% endif %}
       {% if p.role %}<div class="fb-sub">{{ p.role }}</div>{% endif %}{{ their_accounts(p.accounts) }}
@@ -18,6 +19,6 @@
       {% call row_menu('Actions for ' ~ p.name, compact=true) %}
       {% if p.url %}<a class="row-menu-item" href="{{ p.url|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }}<span>Open the website</span></a>{% endif %}
       {{ confirm_delete(url_for('main.runbook_delete', kind='people', row_id=p.id), p.name, about_deleting(p)) }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
-{% elif q or show %}{% call empty('search', 'Nobody matches.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_people') }}" data-swap>Show all</a>{% endcall %}
+{% elif q %}{% call empty('search', 'Nobody matches.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_people') }}" data-swap>Show all</a>{% endcall %}
 {% else %}{% call empty('users', 'No people yet') %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.runbook_person') }}">{{ icon('plus') }} Add a person</a>{% endcall %}{% endif %}
 {% endblock %}

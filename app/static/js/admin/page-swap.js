@@ -169,8 +169,9 @@
   // The link that was used is a new one after the swap: focus stays on it.
   function refocus(a) {
     if (a.isConnected || document.activeElement !== document.body) return;
-    const twin = document.querySelector('[data-swap-nav] a[href="' + CSS.escape(a.getAttribute("href")) + '"]');
-    if (twin) twin.focus({ preventScroll: true });
+    const links = [...document.querySelectorAll("[data-swap-nav] a[href]")], same = read => links.find(x => read(x) === read(a));
+    // By its words when it leads elsewhere now: a heading that turns the order around.
+    (same(x => x.getAttribute("href")) || same(x => x.textContent))?.focus({ preventScroll: true });
   }
   // Links in a [data-swap-nav], and links marked data-swap, load in
   // place: a plain click swaps the page (a nav's clicked part turns

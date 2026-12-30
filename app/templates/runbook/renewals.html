@@ -1,14 +1,15 @@
 {% extends "runbook/_layout.html" %}
+{% from "runbook/_parts.html" import sort_th with context %}
 {% from "runbook/_parts.html" import when, renewal_fields, EVERY %}
 {#- Adding asks which account it is for; editing is on the account's page. -#}
 {% macro add(classes) %}{% if accounts %}<button type="button" class="btn btn-primary {{ classes }}" data-pane-open="rb-renewals">{{ icon('plus') }} Add a renewal</button>
   {%- else %}<a class="btn btn-primary {{ classes }}" href="{{ url_for('main.runbook_account') }}">{{ icon('plus') }} Add an account</a>{% endif %}{% endmacro %}
-{% block side_top %}{{ search_form(url_for('main.runbook_renewals'), {}, q, 'Search renewals', 'Search renewals') }}
+{% block side_top %}{{ search_form(url_for('main.runbook_renewals'), {'sort': sort}, q, 'Search renewals', 'Search renewals') }}
   {{ add('fb-side-upload') }}{% endblock %}
 {% block list %}
 {% if rows %}
 <table class="tbl fb-tbl lst-tbl">
-  <thead><tr><th>Renewal</th><th class="fb-col">Due</th><th class="fb-col fb-col-wide">Repeats</th><th class="fb-col fb-col-wide">Cost</th><th class="th-actions">Actions</th></tr></thead>
+  <thead><tr data-swap-nav="fresh">{{ sort_th('name', 'Renewal') }}{{ sort_th('due', 'Due', 'fb-col') }}{{ sort_th('repeats', 'Repeats', 'fb-col fb-col-wide') }}{{ sort_th('cost', 'Cost', 'fb-col fb-col-wide') }}<th class="th-actions">Actions</th></tr></thead>
   <tbody>{% for r in rows %}<tr>
     <td class="media-name-cell"><a class="fb-name" href="{{ due.renewal_url(r) }}">{{ r.name }}</a>
       <div class="fb-sub">{{ icon('key') }} {{ r.account.name }}</div>{% if r.notes %}<div class="fb-sub">{{ r.notes }}</div>{% endif %}

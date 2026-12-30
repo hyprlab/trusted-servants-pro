@@ -58,8 +58,6 @@
 .rb-versions li + li { border-top: 1px solid var(--border); }
 .rb-versions a { display: grid; min-width: 0; font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .rb-versions .is-current a { color: var(--text); font-weight: 600; }
-.rb-filters { padding-top: 16px; }
-.rb-filters + .tbl { margin-top: var(--gap-sm); }
 @media (max-width: 760px) {
   :is(.rb-changed, .rb-mark) { margin-left: 0; flex: 1 0 100%; }
   .fb-side-group.rb-parts { display: flex; flex-flow: row wrap; gap: 2px; }

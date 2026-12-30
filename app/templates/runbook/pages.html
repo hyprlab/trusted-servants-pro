@@ -1,10 +1,11 @@
 {% extends "runbook/_layout.html" %}
-{% block side_top %}{{ search_form(url_for('main.runbook'), {}, q, 'Search procedures', 'Search procedures by title or text') }}
+{% from "runbook/_parts.html" import sort_th with context %}
+{% block side_top %}{{ search_form(url_for('main.runbook'), {'sort': sort}, q, 'Search procedures', 'Search procedures by title or text') }}
   <a class="btn btn-primary fb-side-upload" href="{{ url_for('main.runbook_page_new') }}">{{ icon('plus') }} New procedure</a>{% endblock %}
 {% block list %}
 {% if pages %}
 <table class="tbl fb-tbl lst-tbl">
-  <thead><tr><th>Procedure</th><th class="fb-col">Section</th><th class="fb-col">Last checked</th><th class="th-actions">Actions</th></tr></thead>
+  <thead><tr data-swap-nav="fresh">{{ sort_th('name', 'Procedure') }}{{ sort_th('section', 'Section', 'fb-col') }}{{ sort_th('checked', 'Last checked', 'fb-col') }}<th class="th-actions">Actions</th></tr></thead>
   <tbody>{% for p in pages %}<tr>
     <td class="media-name-cell"><a class="fb-name" href="{{ url_for('main.runbook_page', page_id=p.id) }}">{{ p.title }}</a>
       {% if p.is_pinned %}<div class="fb-sub">{{ icon('bookmark') }} Kept at the top</div>{% endif %}

@@ -63,6 +63,21 @@ def saved_json():
     return jsonify({"ok": True, "flashes": said})
 
 
+def in_order(rows, columns, first=""):
+    """The rows by the column whose heading was clicked, and that column:
+    ``name``, or ``-name`` the other way around. ``columns`` has what to go by
+    for each; a row that has nothing there comes last either way."""
+    sort = request.args.get("sort", "")
+    if sort.removeprefix("-") not in columns:
+        sort = first
+    value = columns.get(sort.removeprefix("-"))
+    if not value:
+        return rows, ""
+    blank = [r for r in rows if value(r) in (None, "")]
+    filled = [r for r in rows if value(r) not in (None, "")]
+    return [*sorted(filled, key=value, reverse=sort.startswith("-")), *blank], sort
+
+
 def matching(rows, query, *names):
     """The rows with every word of the search in one of these fields."""
     words = query.lower().split()
@@ -73,13 +88,21 @@ def matching(rows, query, *names):
 # ———— Reading ————
 
 
+COLUMNS = {
+    "name": lambda p: p.title.lower(),
+    "section": lambda p: (p.section or "").lower(),
+    "checked": lambda p: p.checked_on,
+}
+
+
 @bp.route("/runbook")
 @runbook_required
 def runbook():
     q = request.args.get("q", "").strip()
     pages = offline.in_order(RunbookPage.query.all())
-    shown = matching(pages, q, "title", "section", "body")
-    return render("pages", "pages", pages=shown, q=q, starters=STARTERS)
+    shown, sort = in_order(matching(pages, q, "title", "section", "body"), COLUMNS)
+    shown.sort(key=lambda p: not p.is_pinned)  # those stay at the top
+    return render("pages", "pages", pages=shown, q=q, sort=sort, starters=STARTERS)
 
 
 @bp.route("/runbook/attention")
