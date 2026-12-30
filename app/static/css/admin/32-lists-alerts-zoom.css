@@ -547,6 +547,6 @@ html[data-theme="dark"] .ts-upd-failed { color: #fca5a5; }
 .st-na:has(+ .alert-groups) { margin: 0 0 var(--stack-gap); }
 .alert-starters { margin: var(--gap-2xl) 0 0; }
 .alert-starters:has(> .btn) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm); }
-.alert-people { max-height: 320px; overflow-y: auto; }
+.alert-people { display: grid; gap: var(--gap-sm); max-height: 320px; overflow-y: auto; }
 @media (max-width: 560px) { .alert-row .rcp { margin-left: 0; } }
 
