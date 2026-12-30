@@ -13,7 +13,7 @@
 {#- An empty list; the caller supplies the button. -#}
 {% macro empty(ico, text) %}<div class="fb-empty"><span class="fb-empty-icon" aria-hidden="true">{{ icon(ico) }}</span><p>{{ text }}</p>{{ caller() }}</div>{% endmacro %}
 
-{#- People and renewals are added on the page of an account. -#}
+{#- Renewals are added on the page of an account. -#}
 {% macro to_accounts() %}<a class="btn btn-sm" href="{{ url_for('main.runbook_accounts') }}">{{ icon('key') }} Open Accounts</a>{% endmacro %}
 
 {#- When a renewal is due, standing out once it is time. -#}
