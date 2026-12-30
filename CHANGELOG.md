@@ -29,7 +29,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 ### Fixed
 
 - The email about a recovery contact request reported as not theirs was only sent with an SMTP server set, not through TS Pro Relay.
-- The update banner and toasts moved to the left of an open side pane. They stay in their corner over the pane now, above its buttons.
+- The update banner and toasts moved to the left of an open side pane. They stay in their corner over the pane now.
 - Reload now in the update banner lost what was typed in a side pane or dialog without asking (`js/admin/unsaved.js`).
 
 ## [6.9.0] — 2026-12-30

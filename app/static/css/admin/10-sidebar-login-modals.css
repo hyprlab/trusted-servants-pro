@@ -539,8 +539,6 @@ form[data-savebar-row].is-dirty {
   .modal.modal--drawer > .modal-panel { border-left: 0; }
   .has-pane .fe-save-bar { display: none; }
 }
-/* Messages in the bottom corner are over the pane, clear of its buttons. */
-.has-pane :is(.tsp-toast-host, .version-update-banner) { bottom: 92px; }
 .modal--drawer.pane-still, .modal.modal--drawer.pane-still > .modal-panel { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .modal--drawer, .modal.modal--drawer > .modal-panel, .layout, .sidebar { transition: none !important; }
