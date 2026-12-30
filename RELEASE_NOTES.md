@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 6.9.0 — 2026-12-30 (latest)
+
 New features:
 
 - search in Settings that finds a setting as you type, by its name or a related word, and opens it
@@ -18,7 +20,7 @@ Changes:
 - edit windows open as a side pane that moves the page over instead of covering it: users, passwords, locations, libraries, menu items, redirects, popups and the Customize lists
 - Reset password opens inside the Edit user pane, with a back arrow
 
-## 6.8.0 — 2026-12-29 (latest)
+## 6.8.0 — 2026-12-29
 
 New features:
 
