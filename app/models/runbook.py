@@ -96,7 +96,12 @@ class RunbookAccount(db.Model):
         back_populates="accounts",
         order_by="RunbookPerson.name",
     )
-    renewals = db.relationship("RunbookRenewal", back_populates="account")
+    renewals = db.relationship(
+        "RunbookRenewal",
+        back_populates="account",
+        cascade="all, delete-orphan",
+        order_by="RunbookRenewal.due_on",
+    )
     changes = db.relationship(
         "RunbookPasswordChange",
         back_populates="account",
@@ -166,7 +171,7 @@ class RunbookPasswordChange(db.Model):
 
 
 class RunbookRenewal(db.Model):
-    """Something that ends on a day unless someone renews it."""
+    """Something of an account that ends on a day unless someone renews it."""
 
     __tablename__ = "runbook_renewal"
 
@@ -180,6 +185,13 @@ class RunbookRenewal(db.Model):
     is_done = db.Column(db.Boolean, nullable=False, default=False)  # one that doesn't come back
     renewed_on = db.Column(db.Date)
     reminded_on = db.Column(db.Date)  # the last email about it (runbook/reminders.py)
-    account_id = db.Column(db.Integer, db.ForeignKey("runbook_account.id", ondelete="SET NULL"), index=True)
+    account_id = db.Column(
+        db.Integer, db.ForeignKey("runbook_account.id", ondelete="CASCADE"), nullable=False, index=True
+    )
     updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
     account = db.relationship("RunbookAccount", back_populates="renewals")
+
+    @property
+    def under(self):
+        """Its account, as text to search."""
+        return self.account.name

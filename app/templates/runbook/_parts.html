@@ -12,18 +12,20 @@
 {#- An empty list; the caller supplies the button. -#}
 {% macro empty(ico, text) %}<div class="fb-empty"><span class="fb-empty-icon" aria-hidden="true">{{ icon(ico) }}</span><p>{{ text }}</p>{{ caller() }}</div>{% endmacro %}
 
-{#- What a button that opens a side pane carries (runbook.js): the entry it
-    is about, or nothing for a new one. -#}
-{% macro opens(kind, row=none, data={}) %}data-record-open="rb-{{ kind }}" data-action="{{ url_for('main.runbook_renewal_save', row_id=row.id if row else none) }}" data-record="{{ data|tojson|forceescape }}"{% if row %} data-row="{{ kind }}:{{ row.id }}" data-heading="{{ row.name }}"{% endif %}{% endmacro %}
+{#- When a renewal is due, standing out once it is time. -#}
+{% macro when(r, due, now) %}{% if r.is_done %}<span class="muted">Done {{ day(r.renewed_on) }}</span>{% elif due.is_due(r, now) %}<span class="post-chip {{ 'post-chip-danger' if r.due_on < now else 'post-chip-warning' }}">{{ day(r.due_on) }}, {{ due.in_days(r.due_on, now) }}</span>{% else %}{{ day(r.due_on) }}{% endif %}{% endmacro %}
 
-{#- The side pane that adds and edits one kind of entry; the caller supplies its sections. -#}
-{% macro pane(kind, heading) %}<div class="modal modal--drawer" id="rb-{{ kind }}" aria-hidden="true"><div class="modal-backdrop" data-close></div><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="rb-{{ kind }}-title">
-  <form method="post" action="{{ url_for('main.runbook_renewal_save') }}" class="form" data-secret-check="{{ url_for('main.runbook_check_text') }}">{{ hidden() }}<input type="hidden" name="row"><input type="hidden" name="not_secret">
-    <div class="modal-head"><h2 id="rb-{{ kind }}-title" data-new="{{ heading }}">{{ heading }}</h2><button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button></div>
-    <div class="modal-body">{{ caller() }}</div>
-    <div class="modal-foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Save</button></div></form></div></div>{% endmacro %}
+{#- The fields of a renewal, or of a new one (forms.renewals). -#}
+{% set EVERY = {0: 'Once', 1: 'Every month', 3: 'Every 3 months', 6: 'Every 6 months', 12: 'Every year', 24: 'Every 2 years', 36: 'Every 3 years', 60: 'Every 5 years'} %}
+{% set AHEAD = {7: 'A week ahead', 14: 'Two weeks ahead', 30: 'A month ahead', 60: 'Two months ahead', 90: 'Three months ahead'} %}
+{% macro options(all, chosen) %}{% for n, label in all.items() %}<option value="{{ n }}"{% if n == chosen %} selected{% endif %}>{{ label }}</option>{% endfor %}{% endmacro %}
+{% macro renewal_fields(r=none) %}<input type="hidden" name="renewal_id" value="{{ r.id if r }}">
+  <label>Name<input name="renewal_name" required maxlength="160" value="{{ r.name if r }}" placeholder="Domain name" autocomplete="off"></label>{{ caller() if caller }}
+  <label>Due on<input type="date" name="renewal_due_on" required value="{{ r.due_on if r }}"></label>
+  <label>Cost<input name="renewal_cost" maxlength="80" value="{{ r.cost if r }}" placeholder="$18 a year"></label>
+  <label>Repeats<select name="renewal_every_months">{{ options(EVERY, r.every_months if r else 12) }}</select></label>
+  <label>Remind<select name="renewal_remind_days">{{ options(AHEAD, r.remind_days if r else 30) }}</select></label>
+  <label class="rb-wide">Notes<textarea name="renewal_notes" rows="2" placeholder="How it is paid, and by whom">{{ r.notes if r }}</textarea></label>{% endmacro %}
 
 {#- Links to the accounts someone can sign in to. -#}
 {% macro their_accounts(rows) %}{% if rows %}<div class="fb-sub">{{ icon('key') }} {% for a in rows %}<a href="{{ url_for('main.runbook_account', account_id=a.id) }}">{{ a.name }}</a>{{ ', ' if not loop.last }}{% endfor %}</div>{% endif %}{% endmacro %}
-
-{% macro part(ico, title, about='') %}<section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon(ico) }}<span>{{ title }}</span></div>{% if about %}<p>{{ about }}</p>{% endif %}</div><div class="dlg-section-fields">{{ caller() }}</div></section>{% endmacro %}

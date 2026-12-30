@@ -4,11 +4,20 @@ password is kept and who can sign in."""
 
 from flask import abort, flash, redirect, request, url_for
 
-from ..models import RunbookAccount, RunbookPasswordChange, RunbookPerson, db
+from ..models import RunbookAccount, RunbookPasswordChange, RunbookPerson, RunbookRenewal, db
 from ..runbook import due, forms, handover
 from .core import _get_site_setting, bp
 from .runbook import matching, render, runbook_required
-from .runbook_records import add_page, by_name, mark_changed, mark_given, mark_undone, read_form, save_page
+from .runbook_records import (
+    add_page,
+    by_name,
+    mark_changed,
+    mark_given,
+    mark_renewed,
+    mark_undone,
+    read_form,
+    save_page,
+)
 
 # How the Accounts list can be narrowed down: key, label, test.
 FILTERS = (
@@ -79,7 +88,7 @@ def runbook_account_save(account_id):
     return save_page(account, url_for("main.runbook_account", account_id=account.id), forms.account)
 
 
-# ———— Its password was changed ————
+# ———— Its password was changed, or something renewed ————
 
 
 def _back_to(account):
@@ -114,4 +123,16 @@ def runbook_account_undo(account_id, change_id):
         flash("This can't be undone any more.", "danger")
     elif read_form(account, forms.account):
         mark_undone(change)
+    return _back_to(account)
+
+
+@bp.route("/runbook/accounts/<int:account_id>/renewed/<int:row_id>", methods=["POST"])
+@runbook_required
+def runbook_account_renewed(account_id, row_id):
+    account = db.session.get(RunbookAccount, account_id) or abort(404)
+    row = db.session.get(RunbookRenewal, row_id)
+    if not row or row.account is not account:
+        abort(404)
+    if read_form(account, forms.account):
+        mark_renewed(row)
     return _back_to(account)

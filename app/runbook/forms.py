@@ -102,17 +102,40 @@ def account(row, form):
     row.people = list(dict.fromkeys([*_ticked(RunbookPerson, form, "person"), *_new_people(form)]))
     if before and row.changed_on and row.changed_on > before:
         forget_left(row)
+    renewals(row, form)
 
 
-def renewal(row, form):
-    _named(row, form)
-    row.due_on = day(form, "due_on", "Due on", required=True)
-    row.every_months = number(form, "every_months", 12, 120)
-    row.remind_days = number(form, "remind_days", 30, 365)
-    row.cost, row.notes = text(form, "cost", 80), long_text(form, "notes")
-    under = form.get("account_id", "")
-    row.account_id = int(under) if under.isdigit() and RunbookAccount.query.get(int(under)) else None
-    row.is_done = False
+_RENEWAL = ("id", "name", "due_on", "every_months", "remind_days", "cost", "notes")
+
+
+def _renewal(row, typed):
+    row.name = text(typed, "name", 160)
+    if not row.name:
+        raise Refused("Give the renewal a name.")
+    before = row.due_on, row.every_months
+    row.due_on = day(typed, "due_on", row.name, required=True)
+    row.every_months = number(typed, "every_months", 12, 120)
+    row.remind_days = number(typed, "remind_days", 30, 365)
+    row.cost, row.notes = text(typed, "cost", 80), long_text(typed, "notes")
+    if before != (row.due_on, row.every_months):
+        row.is_done = False  # one that was done has a new date
+
+
+def renewals(account, form):
+    """The renewals of an account, each a row of ``renewal_`` fields. Only one
+    in ``renewal_gone`` is deleted: another tab may have added more."""
+    gone = form.getlist("renewal_gone")
+    account.renewals = [r for r in account.renewals if str(r.id) not in gone]
+    known = {str(r.id): r for r in account.renewals}
+    for values in zip(*(form.getlist(f"renewal_{name}") for name in _RENEWAL), strict=False):
+        typed = dict(zip(_RENEWAL, values, strict=True))
+        row = known.get(typed["id"])
+        if row is None:
+            if typed["id"] or not any(typed[name].strip() for name in ("name", "due_on", "cost", "notes")):
+                continue  # deleted in another tab, or left empty
+            row = RunbookRenewal()
+            account.renewals.append(row)
+        _renewal(row, typed)
 
 
 def person(row, form):
@@ -127,7 +150,7 @@ def person(row, form):
 
 KINDS = {
     "accounts": (RunbookAccount, account, "account"),
-    "renewals": (RunbookRenewal, renewal, "renewal"),
+    "renewals": (RunbookRenewal, renewals, "renewal"),
     "people": (RunbookPerson, person, "person"),
 }
 
@@ -147,6 +170,9 @@ _FREE_TEXT = (
     "cost",
     "support",
     "new_name",
+    "renewal_name",
+    "renewal_cost",
+    "renewal_notes",
 )
 
 
@@ -158,5 +184,6 @@ def slips(form, row=None):
     """The lines that look like a password and weren't in ``row`` already."""
     if form.get("not_secret") == "1":
         return []
-    before = "\n".join(str(getattr(row, name, "") or "") for name in _FREE_TEXT) if row else ""
+    rows = [row, *getattr(row, "renewals", [])]
+    before = "\n".join(str(getattr(r, name, "") or "") for r in rows for name in _FREE_TEXT)
     return secrets.find(typed(form), before)

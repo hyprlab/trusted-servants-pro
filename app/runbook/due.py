@@ -108,11 +108,16 @@ def _item(kind, row, icon, title, body, url, when):
     }
 
 
+def renewal_url(r):
+    """Where it is edited: its account's page."""
+    return url_for("main.runbook_account", account_id=r.account_id, _anchor=f"renewal-{r.id}")
+
+
 def _renewal(r, now):
     verb = "was due" if r.due_on < now else "is due"
     said = f"{r.name} {verb} {in_days(r.due_on, now)}"
     detail = " · ".join(filter(None, [f"{r.due_on:%b} {r.due_on.day}, {r.due_on.year}", r.cost]))
-    return _item("renewal", r, "calendar-clock", said, detail, url_for("main.runbook_renewals"), r.due_on)
+    return _item("renewal", r, "calendar-clock", said, detail, renewal_url(r), r.due_on)
 
 
 def _account(account):

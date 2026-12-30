@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The run book's renewals, a list with a side pane to edit one, and what its
-accounts and people share with them (runbook_accounts.py, runbook_people.py)."""
+"""The run book's renewals, a list of those of every account, and what the
+accounts and people share (runbook_accounts.py, runbook_people.py)."""
 
 from flask import abort, flash, jsonify, redirect, request, url_for
 from flask_login import current_user
@@ -27,7 +27,7 @@ def runbook_renewals():
     return render(
         "renewals",
         "renewals",
-        rows=matching(rows, q, "name", "cost", "notes"),
+        rows=matching(rows, q, "name", "cost", "notes", "under"),
         q=q,
         accounts=by_name(RunbookAccount),
     )
@@ -112,15 +112,24 @@ def mark_undone(change):
 # ———— Renewals ————
 
 
-@bp.route("/runbook/renewals/save", methods=["POST"])
-@bp.route("/runbook/renewals/<int:row_id>/save", methods=["POST"])
+def mark_renewed(row):
+    due.renew(row, due.today(_get_site_setting()))
+    db.session.commit()
+    day = row.due_on
+    flash(f"{row.name} is done" if row.is_done else f"Next due {day:%B} {day.day}, {day.year}", "success")
+
+
+@bp.route("/runbook/renewals/add", methods=["POST"])
 @runbook_required
-def runbook_renewal_save(row_id=None):
-    row = db.session.get(RunbookRenewal, row_id) or abort(404) if row_id else RunbookRenewal()
-    if read_form(row, forms.renewal):
-        db.session.add(row)
+def runbook_renewal_add():
+    """From the list, for the account that was chosen. They are edited on the
+    account's page."""
+    account = db.session.get(RunbookAccount, request.form.get("account_id", 0, type=int))
+    if not account:
+        flash("Choose the account it is for.", "danger")
+    elif read_form(account, forms.renewals):
         db.session.commit()
-        flash(f"{row.name} saved", "success")
+        flash("Renewal added", "success")
     return _back("renewals")
 
 
@@ -140,9 +149,5 @@ def runbook_delete(kind, row_id):
 @bp.route("/runbook/renewals/<int:row_id>/renewed", methods=["POST"])
 @runbook_required
 def runbook_renewed(row_id):
-    row = db.session.get(RunbookRenewal, row_id) or abort(404)
-    due.renew(row, due.today(_get_site_setting()))
-    db.session.commit()
-    day = row.due_on
-    flash(f"{row.name} is done" if row.is_done else f"Next due {day:%B} {day.day}, {day.year}", "success")
+    mark_renewed(db.session.get(RunbookRenewal, row_id) or abort(404))
     return _back("renewals")

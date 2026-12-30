@@ -4,6 +4,7 @@
 from flask import url_for
 
 from ..models import RunbookAccount, RunbookPage, RunbookPerson, RunbookRenewal
+from ..runbook.due import renewal_url
 
 
 def _entry(row, label, snippet, url, icon):
@@ -28,10 +29,7 @@ def runbook_section(match, most):
             _entry(a, a.name, a.purpose, url_for("main.runbook_account", account_id=a.id), "key")
             for a in accounts
         ),
-        *(
-            _entry(r, r.name, f"Due {r.due_on}", url_for("main.runbook_renewals", q=r.name), "calendar-clock")
-            for r in renewals
-        ),
+        *(_entry(r, r.name, f"Due {r.due_on}", renewal_url(r), "calendar-clock") for r in renewals),
         *(_entry(p, p.name, p.role, url_for("main.runbook_person", person_id=p.id), "user") for p in people),
     ]
     return (

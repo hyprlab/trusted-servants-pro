@@ -1,42 +1,37 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// The run book (templates/runbook/): the side pane for renewals, filled
-// in from the button that opens it, and a question before anything
-// that looks like a password is saved. The server asks too (routes/runbook.py).
+// The run book (templates/runbook/): the side pane that adds a renewal, the
+// rows of an account's page, and a question before anything that looks like
+// a password is saved. The server asks too (routes/runbook.py).
 
-// ———— The side pane ————
-
-function open(button) {
-  const pane = document.getElementById(button.dataset.recordOpen), form = pane.querySelector("form");
-  const title = pane.querySelector("[data-new]");
-  form.reset();
-  form.action = button.dataset.action;
-  form.elements.row.value = button.dataset.row || "";
-  form.elements.not_secret.value = "";
-  title.textContent = button.dataset.heading || title.dataset.new;
-  for (const [name, value] of Object.entries(JSON.parse(button.dataset.record))) {
-    form.elements[name].value = value;
-  }
-  window.tspAdmin.openModal(pane.id);
-}
 document.addEventListener("click", e => {
-  const button = e.target.closest("[data-record-open]");
-  if (button) open(button);
+  const button = e.target.closest("[data-pane-open]");
+  if (!button) return;
+  const pane = document.getElementById(button.dataset.paneOpen);
+  pane.querySelector("form").reset();
+  window.tspAdmin.openModal(pane.id);
 });
 
-// ———— Who can sign in: a row of fields for someone new ————
+// ———— Rows of fields: someone new who can sign in, a renewal ————
 
+/** Add a row from the template a button names, to the list of that name. */
+function addRow(button) {
+  const kind = button.dataset.rowAdd;
+  const row = document.getElementById(kind).content.firstElementChild.cloneNode(true);
+  button.form.querySelector(`[data-rows="${kind}"]`).append(row);
+  row.querySelector("input:not([type=hidden])").focus();
+}
+/** Take a row off. A renewal that exists is deleted when the page is saved. */
+function removeRow(button) {
+  const { form } = button, rows = button.closest("[data-rows]"), row = button.closest(".rb-person");
+  const id = row.querySelector("[name=renewal_id]")?.value;
+  if (id) form.append(Object.assign(document.createElement("input"), { type: "hidden", name: "renewal_gone", value: id }));
+  row.remove();
+  form.querySelector(`[data-row-add="${rows.dataset.rows}"]`).focus();
+}
 document.addEventListener("click", e => {
-  const add = e.target.closest("[data-person-add]"), remove = e.target.closest("[data-person-remove]");
-  if (add) {
-    const row = document.getElementById("rb-person").content.firstElementChild.cloneNode(true);
-    add.form.querySelector("[data-people]").append(row);
-    row.querySelector("input").focus();
-  }
-  if (remove) {
-    const form = remove.form;
-    remove.closest(".rb-person").remove();
-    form.querySelector("[data-person-add]").focus();
-  }
+  const add = e.target.closest("[data-row-add]"), remove = e.target.closest("[data-row-remove]");
+  if (add) addRow(add);
+  if (remove) removeRow(remove);
 });
 
 // ———— Passwords ————
@@ -60,7 +55,9 @@ async function maySave(form) {
   if (sure) form.elements.not_secret.value = "1";
   return sure;
 }
-for (const form of document.querySelectorAll("form[data-secret-check]")) {
+function guard(form) {
+  if (form.__guarded) return;
+  form.__guarded = true;
   // The yellow bar saves a procedure that exists (content_editor.js).
   form.__editorBeforeSave = async () => {
     if (!await maySave(form)) throw new Error("Not saved. Take the password out first.");
@@ -80,3 +77,5 @@ for (const form of document.querySelectorAll("form[data-secret-check]")) {
     form.requestSubmit(e.submitter?.form === form ? e.submitter : undefined);
   }, true);
 }
+// Again on a page the side list brings in (page-swap.js).
+window.tspOnEachPage(() => document.querySelectorAll("form[data-secret-check]").forEach(guard));

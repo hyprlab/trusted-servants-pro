@@ -17,7 +17,7 @@
     <td class="row-actions"><a class="btn btn-sm" href="{{ url_for('main.runbook_account', account_id=a.id) }}" aria-label="Edit {{ a.name }}">Edit</a>
       {% call row_menu('Actions for ' ~ a.name, compact=true) %}
       {% if a.url %}<a class="row-menu-item" href="{{ a.url|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }}<span>Open the sign-in page</span></a>{% endif %}
-      {{ confirm_delete(url_for('main.runbook_delete', kind='accounts', row_id=a.id), a.name, "Only the entry here is deleted, not the account. Its renewals stay.") }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
+      {{ confirm_delete(url_for('main.runbook_delete', kind='accounts', row_id=a.id), a.name, "The entry here is deleted" ~ (' with its renewals' if a.renewals else '') ~ ", not the account itself.") }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
 {% elif q or show %}{% call empty('search', 'No account matches.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_accounts') }}" data-swap>Show all</a>{% endcall %}
 {% else %}{% call empty('key', 'No accounts yet') %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.runbook_account') }}">{{ icon('plus') }} Add an account</a>{% endcall %}{% endif %}
 {% endblock %}
