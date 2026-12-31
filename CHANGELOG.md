@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.18.0] — 2026-12-31
+
 ### Added
 
 - Six Run Book outlines in the section TS Pro: update, auto-updates, containers, backups, relay and tspro-backup.

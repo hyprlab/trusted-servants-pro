@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 6.18.0 — 2026-12-31 (latest)
+
 New features:
 
 - Run Book: every run book now has procedures for updating TS Pro from the terminal, automatic updates, managing the Docker containers, backups, restoring, TS Pro Relay and TS Pro Backup
@@ -23,7 +25,7 @@ Fixes:
 - Run Book: the outline for restoring a backup named a screen that doesn't restore
 - Run Book: lines to fill in looked like the rest in the PDF
 
-## 6.17.0 — 2026-12-31 (latest)
+## 6.17.0 — 2026-12-31
 
 New features:
 
