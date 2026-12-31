@@ -6,6 +6,18 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+### Added
+
+- "Generate and assign" in a group's Reset password, from TS Pro: a generated password the group has at once, shown to the admin for a group that can't open a link (`accounts.assign_password`). It ends the old password, its link and its sessions, and clears a lockout.
+
+### Changed
+
+- Merge TS Pro 6.14.0: an image behind the login screen, the Warp transition, and no transition where the graphics are too slow. The Run Book's payment methods and search are closed with the rest of it.
+
+### Fixed
+
+- On phones the yellow save bar covered the end of a page and, with the menu open, the account card (from TS Pro).
+
 ## [6.13.0-marathon.1] — 2026-12-30
 
 ### Added

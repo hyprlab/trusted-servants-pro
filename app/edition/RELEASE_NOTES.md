@@ -5,6 +5,18 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+New features:
+
+- generate and assign a password for a group that can't open a link
+
+Changes:
+
+- update to TS Pro 6.14.0: an image as the login screen's background, the Warp login transition
+
+Fixes:
+
+- the yellow save bar covered the end of a page, and the account card in the menu on phones
+
 ## 6.13.0-marathon.1 — 2026-12-30 (latest)
 
 New features:

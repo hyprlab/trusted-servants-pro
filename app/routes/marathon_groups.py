@@ -296,11 +296,21 @@ def _log_link(account, *, emailed, stopped):
 @admin_required
 def marathon_account_reset(account_id):
     """Email a group a link for a new password. With ``send_email=0`` the
-    answer is the link itself, as JSON, for the admin to pass on, as for TS
-    Pro users (auth.users_reset_password)."""
+    answer is the link itself, as JSON, for the admin to pass on, and with
+    ``assign=1`` a password the group has from then on, as for TS Pro users
+    (auth.users_reset_password)."""
     account = db.get_or_404(MarathonAccount, account_id)
-    by_mail, kind = request.form.get("send_email", "1") == "1", "admin" if account.password_hash else "invite"
     problem = "" if account.reach else "Add an email address first"
+    if request.form.get("assign") == "1" and not problem:
+        password = fellowship_accounts.assign_password(account)
+        _log("marathon_account.password", account, f"Assigned {account.group_name} a new password")
+        return jsonify(password=password)
+    return _send_link(account, problem)
+
+
+def _send_link(account, problem):
+    by_mail = request.form.get("send_email", "1") == "1" and request.form.get("assign") != "1"
+    kind = "admin" if account.password_hash else "invite"
     token = "" if problem else fellowship_accounts.new_link(account, kind)
     if token and by_mail and not mail.password_link(_get_site_setting(), account, kind, token):
         problem = "The link wasn't sent. Get a link instead and pass it on"

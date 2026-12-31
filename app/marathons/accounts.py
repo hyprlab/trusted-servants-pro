@@ -150,7 +150,8 @@ def clear_tries(email, *kinds):
 
 # ———— Passwords ————
 # As for TS Pro users (auth/password_links.py), nobody chooses a password and
-# none is ever emailed: a single-use link shows a generated one.
+# none is ever emailed: a single-use link shows a generated one, or an admin
+# assigns one to a group that can't open a link.
 
 
 def _signs_out(account):
@@ -169,6 +170,18 @@ def stop_password(account):
     """The group has none until its link is used. The caller commits."""
     account.password_hash = None
     _signs_out(account)
+
+
+def assign_password(account):
+    """Give the group a generated password at once and return it, for an
+    admin to pass on. Its link and its sessions stop working."""
+    password = generate_password(email=account.email)
+    account.password_hash = generate_password_hash(password)
+    _signs_out(account)
+    cancel_link(account)
+    db.session.commit()
+    clear_tries(account.email, "mx_user")
+    return password
 
 
 def _hashed(token):
