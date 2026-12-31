@@ -1,3 +1,5 @@
+*Fill in the text in italics. It is a placeholder for what only your group knows. Delete this line when you are done.*
+
 ## Is it down for everyone?
 
 1. Open the site on a phone with Wi-Fi turned off.

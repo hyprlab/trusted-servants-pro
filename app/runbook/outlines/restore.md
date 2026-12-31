@@ -1,3 +1,5 @@
+*Fill in the text in italics. It is a placeholder for what only your group knows. Delete this line when you are done.*
+
 ## Where the backups are
 
 - Off-site backups: **Settings, Data, Off-site backups, Manage backups** in TS Pro admin lists where they go.

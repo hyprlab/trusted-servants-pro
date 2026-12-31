@@ -1,3 +1,5 @@
+*Fill in the text in italics. It is a placeholder for what only your group knows. Delete this line when you are done.*
+
 TS Pro Relay sends the email of TS Pro. Many hosting companies, such as DigitalOcean, block the ports email is sent through. TS Pro hands its messages to the relay over HTTPS instead, and the relay, on a server that may send email, passes them to the mail server.
 
 - The relay is at: *https://relay.example.org*

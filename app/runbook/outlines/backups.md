@@ -1,3 +1,5 @@
+*Fill in the text in italics. It is a placeholder for what only your group knows. Delete this line when you are done.*
+
 ## What is backed up
 
 | Kind | What is in it | Where it is kept |

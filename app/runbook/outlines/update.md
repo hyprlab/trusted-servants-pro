@@ -1,3 +1,5 @@
+*Fill in the text in italics. It is a placeholder for what only your group knows. Delete this line when you are done.*
+
 TS Pro updates itself within a day of a release. Use this to update right away, or when automatic updates are off.
 
 ## Before you start

@@ -1,3 +1,5 @@
+*Fill in the text in italics. It is a placeholder for what only your group knows. Delete this line when you are done.*
+
 TS Pro runs in Docker, as four containers that are described in one file, `/opt/tspro/docker-compose.yml`.
 
 | Service | Container | What it does |

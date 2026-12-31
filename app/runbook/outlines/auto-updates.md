@@ -1,3 +1,5 @@
+*Fill in the text in italics. It is a placeholder for what only your group knows. Delete this line when you are done.*
+
 A small program named Watchtower runs beside TS Pro on the server and updates it. `install.sh` sets it up.
 
 It has nothing to do with the **Watchtower** page in TS Pro admin, which shows visitors and failed sign-ins.

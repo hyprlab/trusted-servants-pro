@@ -1,3 +1,5 @@
+*Fill in the text in italics. It is a placeholder for what only your group knows. Delete this line when you are done.*
+
 TS Pro Backup is a server of its own that keeps the backups of one or more TS Pro installs. Each backup is encrypted before it leaves TS Pro, and the backup server can't read it. Only the private key opens it.
 
 - The console is at: *https://backup.example.org*

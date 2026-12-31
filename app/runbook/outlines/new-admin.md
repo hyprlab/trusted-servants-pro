@@ -1,3 +1,5 @@
+*Fill in the text in italics. It is a placeholder for what only your group knows. Delete this line when you are done.*
+
 ## Before the old one leaves
 
 1. Open the old admin under **People** in the run book, choose **Mark as left** and go through their accounts together.
