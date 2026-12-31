@@ -5,6 +5,8 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+## 6.19.1-marathon.1 — 2026-12-31 (latest)
+
 Changes:
 
 - update to TS Pro 6.19.1: numbered lists in the Markdown editor keep the right numbers
@@ -13,7 +15,7 @@ Fixes:
 
 - a marathon's page crept up and down in Firefox while a meeting was on
 
-## 6.19.0-marathon.1 — 2026-12-31 (latest)
+## 6.19.0-marathon.1 — 2026-12-31
 
 Changes:
 
