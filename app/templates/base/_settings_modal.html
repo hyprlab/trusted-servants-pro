@@ -53,7 +53,7 @@
       'security': 'captcha, bot protection, zoom codes, otp',
       'data': 'backup, restore, export, import, migrate, move server, wordpress, staging',
       'about': 'version, update, upgrade, license, release notes',
-      'help': 'support, contact, public information chair, question',
+      'help': 'support, contact, help contact, question',
     } %}
     <nav class="settings-nav" aria-label="Settings sections">
       <div class="settings-nav-head">
@@ -138,7 +138,9 @@
         <span hidden data-find-title="Intergroup Officers" data-find-at=".officers-card"
               data-find="chair, secretary, treasurer, contact list, board, committee, position, roster"></span>
         <span hidden data-find-title="Public Information Chair" data-find-at=".data-card:has(.pic-form)"
-              data-find="PIC, help contact, need help, contact person, who to contact, phone, email"></span>
+              data-find="PIC, public contact, contact page, contact person, phone, email"></span>
+        <span hidden data-find-title="Help contact" data-find-at=".data-card:has(.help-contact-form)"
+              data-find="need help, who to ask, who to contact, support, webmaster, tech committee, admin, contact person"></span>
         <span hidden data-find-title="Fellowships Index" data-find-at=".fellowships-card"
               data-find="other fellowships, sister fellowships, twelve step, 12 step, AA, NA, links, regional, virtual"></span>
       </div>
@@ -164,7 +166,7 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <label>Signature
               <textarea name="reply_signature" rows="5" maxlength="2000"
-                        placeholder="{{ current_user.name or 'Your name' }}&#10;Public Information Chair">{{ current_user.reply_signature or '' }}</textarea>
+                        placeholder="{{ current_user.name or 'Your name' }}&#10;Your position">{{ current_user.reply_signature or '' }}</textarea>
             </label>
             <div class="data-card-actions"><button class="btn btn-primary">Save Signature</button></div>
           </form>

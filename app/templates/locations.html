@@ -230,14 +230,15 @@ function wireRowSort(rows, templateSel) {
 </script>
 
 {# ── Public Information Chair ─────────────────────────────────────
-   The contact shown on the dashboard for members who need help.
+   The fellowship's contact with the public, and an officer. A
+   fellowship without one leaves the card empty.
    Admin-only (its save route is), though the rest of Global is open to
    frontend editors. #}
 {% if current_user.is_admin() %}
 <section class="card data-card">
   <div class="data-card-head">
     {{ icon('phone') }}
-    <span>Public Information Chair {% call chip('Public Information Chair') %}Contact information shown on the dashboard for members who need help, and in the Intergroup Officers list above. The title is what your fellowship calls the position.{% endcall %}</span>
+    <span>Public Information Chair {% call chip('Public Information Chair') %}Shown beside the website's contact form and in the Intergroup Officers list above. The title is what your fellowship calls the position. If you have nobody in it, leave everything empty.{% endcall %}</span>
   </div>
   <form class="form pic-form" method="post" action="{{ url_for('main.pic_save') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -268,6 +269,59 @@ function wireRowSort(rows, templateSel) {
       f.value = e.target.value.trim() || f.dataset.picDefault || e.target.value;
     });
   });
+})();
+</script>
+
+{# ── Help contact ────────────────────────────────────────────────
+   Whom people ask about TS Pro (help_contact.py). #}
+{% set _ask = help_contact.of(site) %}
+{% macro who(c, label) %}<option value="{{ c.token }}" data-shown="{{ [c.name, c.email, c.phone]|select|join(' · ') }}"{% if c.token == _ask.token %} selected{% endif %}>{{ label }}</option>{% endmacro %}
+<section class="card data-card">
+  <div class="data-card-head">
+    {{ icon('help-circle') }}
+    <span>Help contact {% call chip('Help contact') %}Shown under Need help? to everyone who signs in: whom to ask about TS Pro.{% endcall %}</span>
+  </div>
+  <form class="form help-contact-form" method="post" action="{{ url_for('main.help_contact_save') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if embed %}<input type="hidden" name="embed" value="1">{% endif %}
+    <label class="pic-title-field">Who to ask
+      <select name="help_contact">
+        {{ who(help_contact.chair(site), site.pic_role_label) }}
+        {% for group, people in [('Intergroup officers', help_contact.officers()), ('TS Pro admins', help_contact.admins())] if people %}
+        <optgroup label="{{ group }}">
+          {% for c in people %}{{ who(c, [c.title, c.name]|select|join(': ') if group == 'Intergroup officers' else c.name) }}{% endfor %}
+        </optgroup>
+        {% endfor %}
+        <option value="other"{% if _ask.token == 'other' %} selected{% endif %}>Someone else</option>
+      </select>
+      <small class="muted" data-help-shown></small>
+    </label>
+    <div class="help-contact-fields" data-help-other hidden>
+      <label class="pic-title-field">Position or committee
+        <input type="text" name="help_title" maxlength="200" value="{{ site.help_title or '' }}" placeholder="e.g. Website Committee"></label>
+      <div class="pic-form-row">
+        <label>Name<input type="text" name="help_name" maxlength="200" value="{{ site.help_name or '' }}"></label>
+        <label>Email<input type="email" name="help_email" maxlength="200" value="{{ site.help_email or '' }}"></label>
+        <label>Phone<input type="tel" name="help_phone" maxlength="60" value="{{ site.help_phone or '' }}"></label>
+      </div>
+    </div>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Save</button></div>
+  </form>
+</section>
+<script>
+// Someone else has fields to fill in; anyone else, the details TS Pro has.
+(function () {
+  const form = document.querySelector('.help-contact-form');
+  const select = form.elements.help_contact;
+  const shown = form.querySelector('[data-help-shown]');
+  function show() {
+    const other = select.value === 'other';
+    form.querySelector('[data-help-other]').hidden = !other;
+    shown.hidden = other;
+    shown.textContent = select.selectedOptions[0].dataset.shown || 'No details yet, so nobody is shown.';
+  }
+  select.addEventListener('change', show);
+  show();
 })();
 </script>
 {% endif %}
@@ -420,7 +474,7 @@ function wireRowSort(rows, templateSel) {
 </script>
 
 <script>
-// Inside Settings, the officers, Public Information Chair and
+// Inside Settings, the officers, Public Information Chair, help contact and
 // fellowships forms are saved by the sidebar's yellow bar: their own Save buttons go, and any edit (typing,
 // a switch, adding, removing or sorting rows) is reported to the bar,
 // which saves each changed list in the background. On its own the page
@@ -428,7 +482,7 @@ function wireRowSort(rows, templateSel) {
 document.addEventListener('DOMContentLoaded', () => {
   const pane = window.tspSettingsPane;
   if (!pane || !pane.attached) return;
-  const forms = Array.from(document.querySelectorAll('.officers-form, .fellowships-form, .pic-form'));
+  const forms = Array.from(document.querySelectorAll('.officers-form, .fellowships-form, .pic-form, .help-contact-form'));
   const dirty = new Set();
   async function save() {
     for (const f of Array.from(dirty)) {

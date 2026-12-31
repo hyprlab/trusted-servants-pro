@@ -1,5 +1,5 @@
-{#- The Need help? dialog: replay the tour, and how to reach the Public
-   Information Chair. -#}
+{#- The Need help? dialog: replay the tour, and whom to
+   ask about TS Pro (help_contact.py). -#}
 <div class="modal" id="pic-help-modal" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" role="dialog" aria-modal="true">
@@ -17,21 +17,22 @@
           <button type="button" class="btn btn-primary" id="help-tour-btn" data-close>{{ icon('play') }} Take the tour</button>
         </div>
       </section>
-      {% if site and (site.pic_name or site.pic_email or site.pic_phone) %}
+      {% set _ask = help_contact.of(site) %}
+      {% if _ask %}
       <section class="card data-card dlg-section">
         <div class="dlg-section-intro">
-          <div class="data-card-head">{{ icon('help-circle') }}<span>{{ site.pic_role_label }}</span></div>
-          <p>Reach out to our {{ site.pic_role_label }} for questions, concerns, or guidance.</p>
+          <div class="data-card-head">{{ icon('help-circle') }}<span>{{ _ask.title or 'Who to ask' }}</span></div>
+          <p>Reach out for questions, concerns, or guidance.</p>
         </div>
         <div class="dlg-section-fields pic-contact">
-          {% if site.pic_name %}
-          <div class="pic-row"><span class="pic-icon">{{ icon('user') }}</span>{{ site.pic_name }}</div>
+          {% if _ask.name %}
+          <div class="pic-row"><span class="pic-icon">{{ icon('user') }}</span>{{ _ask.name }}</div>
           {% endif %}
-          {% if site.pic_email %}
-          <div class="pic-row"><span class="pic-icon">{{ icon('mail') }}</span><a href="mailto:{{ site.pic_email }}">{{ site.pic_email }}</a></div>
+          {% if _ask.email %}
+          <div class="pic-row"><span class="pic-icon">{{ icon('mail') }}</span><a href="mailto:{{ _ask.email }}">{{ _ask.email }}</a></div>
           {% endif %}
-          {% if site.pic_phone %}
-          <div class="pic-row"><span class="pic-icon">{{ icon('phone') }}</span><a href="tel:{{ site.pic_phone }}">{{ site.pic_phone }}</a></div>
+          {% if _ask.phone %}
+          <div class="pic-row"><span class="pic-icon">{{ icon('phone') }}</span><a href="tel:{{ _ask.phone }}">{{ _ask.phone }}</a></div>
           {% endif %}
         </div>
       </section>

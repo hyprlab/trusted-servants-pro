@@ -19,7 +19,7 @@ ADDRESS = re.compile(r"[^\s@,;<>\"]+@[^\s@,;<>\"]+")
 # Recipients an alert can fall back on: the column, and what the screens call them.
 ACCESS = ("access_request_to", "the people who get access requests")
 SUBMISSIONS = ("submission_to", "the people who get announcements and events")
-CHAIR = ("pic_email", "the Public Information Chair")
+BESIDE_FORM = ("contact_page_email", "the contact shown beside the form")
 
 
 @dataclass(frozen=True)
@@ -104,7 +104,7 @@ WEBSITE = (
         "Contact form",
         "Messages from the website's contact form.",
         field="contact_form_to",
-        then=(CHAIR, ACCESS),
+        then=(BESIDE_FORM, ACCESS),
     ),
     Alert(
         "submission",

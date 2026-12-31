@@ -13,6 +13,14 @@ New features:
 
 - Reset two-factor in Your Access, to move to a new phone or authenticator
 - Admins can reset two-factor for someone who lost their authenticator, other admins included
+- Help contact in Settings > Global: an officer, an admin or a committee can be the one in Need help?, apart from the Public Information Chair
+- Contact page can show the help contact instead of the Public Information Chair
+
+Changes:
+
+- Public Information Chair is optional: with an empty card, the officers list has no locked row for it
+- First-run setup asks who helps with TS Pro
+- Contact page without its own subheading no longer mentions a public information committee
 
 ## 6.19.1 — 2026-12-31 (latest)
 

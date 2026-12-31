@@ -54,8 +54,8 @@ def locations():
     from ..models import Fellowship, IntergroupOfficer
 
     items = Location.query.order_by(Location.name).all()
-    # The Public Information Chair is always on the officers list, as its
-    # card says (a no-op write when it already matches).
+    # The Public Information Chair is on the officers list as its card says
+    # (a no-op write when it already matches).
     _sync_pic_officer()
     db.session.commit()
     officers = IntergroupOfficer.query.order_by(IntergroupOfficer.sort_order, IntergroupOfficer.id).all()
@@ -71,16 +71,33 @@ def locations():
 
 
 # The officer that mirrors Settings → Global's Public Information Chair
-# card: always on the officers list, under the card's title and with its
-# name, phone and email, and never deleted from there. Marked is_pic;
-# before that flag existed it was the row titled Public Information Chair,
-# which is adopted the first time it's looked for.
+# card: on the officers list under the card's title and with its name, phone
+# and email, and not deleted from there, for as long as the card has any
+# details. Marked is_pic; before that flag existed it was the row titled
+# Public Information Chair, which is adopted the first time it's looked for.
+# Not every fellowship has the position: with an empty card there is no such
+# row, and one that was there is an officer like any other.
 PIC_OFFICER_ROLE = "Public Information Chair"
+
+
+def _has_chair(s):
+    return bool(s and (s.pic_title or s.pic_name or s.pic_email or s.pic_phone))
+
+
+def _release_pic_officer():
+    """The card was emptied: its row is left vacant, to edit or remove."""
+    from ..models import IntergroupOfficer
+
+    for o in IntergroupOfficer.query.filter_by(is_pic=True):
+        o.is_pic = False
+        o.name = o.phone = o.email = None
 
 
 def _pic_officer(create=False):
     from ..models import IntergroupOfficer
 
+    if not _has_chair(_get_site_setting()):
+        return None
     o = (
         IntergroupOfficer.query.filter_by(is_pic=True)
         .order_by(IntergroupOfficer.sort_order, IntergroupOfficer.id)
@@ -88,7 +105,7 @@ def _pic_officer(create=False):
     )
     if o is None:
         s = _get_site_setting()
-        titles = {PIC_OFFICER_ROLE.lower(), (s.pic_role_label if s else PIC_OFFICER_ROLE).lower()}
+        titles = {PIC_OFFICER_ROLE.lower(), s.pic_role_label.lower()}
         o = next(
             (
                 x
@@ -109,11 +126,13 @@ def _sync_pic_officer():
     """Copy the Public Information Chair card onto its officer row,
     adding the row if it's missing. The caller commits."""
     s = _get_site_setting()
+    if not _has_chair(s):
+        return _release_pic_officer()
     o = _pic_officer(create=True)
-    o.role = s.pic_role_label if s else PIC_OFFICER_ROLE
-    o.name = (s.pic_name if s else None) or None
-    o.phone = (s.pic_phone if s else None) or None
-    o.email = (s.pic_email if s else None) or None
+    o.role = s.pic_role_label
+    o.name = s.pic_name or None
+    o.phone = s.pic_phone or None
+    o.email = s.pic_email or None
     return o
 
 

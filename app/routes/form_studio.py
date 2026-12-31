@@ -178,12 +178,12 @@ _BUILTIN_FORM_STUDIO = {
         success_field="contact_form_success_message",
         success_default="Thanks: your message has been sent. We'll be in touch shortly.",
         heading_default="Get in touch",
-        subheading_default="Send the public information committee a note. Replies come straight to your email.",
+        subheading_default="Send us a note. Replies come straight to your email.",
         template_anchor="contact",
         template_label="Contact",
         template_name="Contact",
         template_shared="",
-        about="Visitors send the public information committee a message by email; each is also kept in the Contact Form inbox.",
+        about="Visitors send you a message by email; each is also kept in the Contact Form inbox.",
     ),
     "recovery_contacts": dict(
         name="Recovery Contacts form",
@@ -509,6 +509,7 @@ def frontend_form_contact():
                 :500
             ] or None
             s.contact_form_intro = (request.form.get("contact_form_intro") or "").strip() or None
+            s.contact_form_person = "help" if request.form.get("contact_form_person") == "help" else None
             s.contact_form_show_pic_name = request.form.get("contact_form_show_pic_name") == "1"
             s.contact_form_show_pic_email = request.form.get("contact_form_show_pic_email") == "1"
             s.contact_form_show_pic_phone = request.form.get("contact_form_show_pic_phone") == "1"
@@ -563,9 +564,9 @@ def frontend_form_recovery_contacts():
 def frontend_contact_template_save():
     """Persist the page-level configuration for the public /contact
     page: heading / subheading / Markdown intro plus the per-channel
-    PIC visibility toggles. The Forms admin handles form-mechanic
+    visibility toggles of the contact beside it. The Forms admin handles form-mechanic
     settings (recipient, fields, success message, bot protection);
-    this surface is purely about how the page looks and which PIC
+    this surface is purely about how the page looks and which contact
     channels appear in the side panel."""
     s = _get_site_setting()
     # The page copy and side panel are edited with the form now (Forms →

@@ -95,8 +95,7 @@ def contact_submit():
     """Process a contact-form submission.
 
     Verifies Turnstile when enabled, persists a ContactSubmission
-    row, and emails the public information chair (or whichever
-    address the admin configured in ``contact_form_to``) with the
+    row, and emails its recipients (alerts.py) with the
     visitor's email set as the ``Reply-To`` header so the admin
     can reply directly from their inbox. Mail failures don't block
     the submission — the row is still saved and the admin can chase

@@ -152,6 +152,23 @@ TS Pro has a built-in [MCP](https://modelcontextprotocol.io) server, so an AI ag
 
 Tools: `list_screens`, `read_screen`, `submit_form`, `list_actions`, `call_action`, `block_reference`, `view_public_page`, `recent_changes`.
 
+## Help contact
+
+**Need help?** in the sidebar shows everyone who signs in whom to ask about
+TS Pro. Choose them in **Settings → Global**, on the **Help contact** card: the
+Public Information Chair, another officer, a TS Pro admin, or **Someone else**,
+such as a website committee, with a position, name, email and phone. An
+officer's or admin's details follow what TS Pro has for them. If they are
+removed, the Public Information Chair is shown again.
+
+The **Public Information Chair** card is for the fellowship's contact with the
+public, who is also on the Intergroup Officers list. Leave the card empty if you
+have none; the list then has no locked row for them.
+
+The website's Contact page can show either one: **Website → Forms → Contact
+Form → Page**, under **Beside the form**. Messages go to that person when no
+recipients are chosen.
+
 ## Email alerts
 
 **Settings → Email Alerts** says who gets each email TS Pro sends to the people who run it: access requests, contact messages, submitted announcements, events and stories, recovery contacts, your own forms, a backup that failed and storage that is nearly full.

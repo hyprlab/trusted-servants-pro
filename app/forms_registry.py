@@ -85,7 +85,7 @@ def all_forms():
             "name": "Contact Form",
             "description": (
                 "Public contact-us page at /contact. Visitor messages "
-                "email the public information chair (with reply-to set "
+                "email whoever you choose (with reply-to set "
                 "to the visitor) and persist in the Contact Form admin "
                 "section so nothing is lost when the email lands in spam."
             ),

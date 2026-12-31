@@ -11,6 +11,14 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - **Reset two-factor** in Settings > Your Access, for every role: after the password, `mfa_begin` holds a replacement secret under its own session key (`setup_secret.REPLACEMENT`), and the old authenticator and recovery codes work until `mfa_enable` has confirmed the new one. Admins had no way to change theirs.
 - **Reset two-factor** in a user's menu (`auth.users_reset_mfa`), which drops the authenticator and recovery codes but keeps two-factor required, so the setup page comes at their next sign-in. It works for other admins; for yourself, use Your Access.
 - `DOCUMENTATION.md` has a section on two-factor sign-in, with what the only admin can do when locked out.
+- **Help contact** (`app/help_contact.py`, `site_setting.help_contact` and `help_*`): whom Need help? shows, chosen in Settings > Global from the Public Information Chair (the default, so nothing changes on its own), the officers, the admins, or typed in. Officers and admins are looked up each time.
+- `contact_form_person` says whether the website's Contact page and contact block show the chair or the help contact. The contact form's fallback recipient follows it.
+
+### Changed
+
+- The Public Information Chair's officer row is locked only while the card has details; emptying the card leaves an ordinary vacant row, and a new install has none.
+- The setup wizard's second step sets the help contact, with a box for when they are the chair too.
+- The contact form's default subheading, the tour and the reply signature's placeholder no longer assume a public information committee or chair.
 
 ## [6.19.1] — 2026-12-31
 
