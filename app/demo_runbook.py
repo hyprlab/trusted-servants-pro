@@ -9,8 +9,9 @@ from .models import (
     AlertGroup,
     RunbookAccount,
     RunbookPage,
+    RunbookPayment,
     RunbookPerson,
-    RunbookRenewal,
+    RunbookService,
     RunbookVersion,
     SiteSetting,
     User,
@@ -121,16 +122,33 @@ ACCOUNTS = (
     ),
 )
 
-# account: name, due in days, every so many months, remind days before, cost, notes
-RENEWALS = {
+# key: type, last four digits, account with an app, name on it, expires in days, notes
+PAYMENTS = {
+    "card": ("visa", "0142", "", "Morgan S.", 24, "The treasurer has it. Used for everything online."),
+    "backup": ("mastercard", "0375", "", "Jordan P.", 640, "Only if the other card is refused."),
+    "paypal": ("paypal", "", "", "Meridian Recovery", None, ""),
+}
+BILLING = {
+    "billing_address": "PO Box 1935",
+    "billing_city": "Meridian",
+    "billing_state": "CA",
+    "billing_zip": "90000",
+}
+
+# account: name, due in days, every so many months, remind days before (0: off), cost, paid with, notes
+SERVICES = {
     "Domain name": [
-        (MAIL, 19, 12, 30, "$18 a year", "Renews by itself while the card on file is valid."),
-        ("Card on file expires", 78, 0, 45, "", "Ask the treasurer for the new card."),
+        (MAIL, 19, 12, 30, "$18 a year", "card", "Renews by itself while the card is valid."),
     ],
-    "Web hosting": [("Server plan", 143, 12, 30, "$96 a year", "")],
-    "Zoom": [("Zoom plan, 3 licenses", 204, 12, 45, "$480 a year", "Check first how many we still use.")],
-    "Phone line": [("Helpline number", 61, 12, 30, "$60 a year", "")],
-    "Bank": [("Liability insurance", 112, 12, 60, "$310 a year", "The community center asks for a copy.")],
+    "Web hosting": [("Server plan", 143, 12, 30, "$96 a year", "card", "")],
+    "Zoom": [
+        ("Zoom plan, 3 licenses", 204, 12, 45, "$480 a year", "card", "Check first how many we still use.")
+    ],
+    "Email sending": [("Email plan", 11, 1, 0, "$5 a month", "paypal", "")],
+    "Phone line": [("Helpline number", 61, 12, 30, "$60 a year", "paypal", "")],
+    "Bank": [
+        ("Liability insurance", 112, 12, 60, "$310 a year", "", "The community center asks for a copy.")
+    ],
 }
 
 # title, section, pinned, last checked (days ago), body
@@ -244,7 +262,7 @@ GOES_TO = {
 
 def _clear():
     """What an earlier boot made. Row by row, so what hangs on it goes too."""
-    for model in (RunbookPage, RunbookAccount, RunbookPerson):
+    for model in (RunbookPage, RunbookAccount, RunbookPayment, RunbookPerson):
         for row in model.query:
             db.session.delete(row)
     db.session.flush()
@@ -261,19 +279,34 @@ def _seed_people():
     return rows
 
 
-def _seed_accounts(people, today):
+def _seed_payments(today):
+    rows = {}
+    for key, (kind, last4, handle, holder, days, notes) in PAYMENTS.items():
+        row = rows[key] = RunbookPayment(kind=kind, last4=last4, handle=handle, holder=holder, notes=notes)
+        if row.is_card:
+            ends = today + timedelta(days=days)
+            row.due_on, row.remind_days = due.month_end(ends.year, ends.month), 60
+            for field, text in BILLING.items():
+                setattr(row, field, text)
+    db.session.add_all(rows.values())
+    return rows
+
+
+def _seed_accounts(people, payments, today):
     fields = ("name", "purpose", "url", "login", "kept_in", "second_factor", "support")
     for *texts, changed, who in ACCOUNTS:
         account = RunbookAccount(**dict(zip(fields, texts, strict=True)))
+        account.has_two_factor = bool(account.second_factor)
         account.people = [people[key] for key in who]
-        for name, days, every, remind, cost, notes in RENEWALS.get(account.name, ()):
-            account.renewals.append(
-                RunbookRenewal(
+        for name, days, every, remind, cost, paid, notes in SERVICES.get(account.name, ()):
+            account.services.append(
+                RunbookService(
                     name=name,
                     due_on=today + timedelta(days=days),
                     every_months=every,
                     remind_days=remind,
                     cost=cost,
+                    payment=payments.get(paid),
                     notes=notes,
                 )
             )
@@ -312,7 +345,7 @@ def seed():
     today = due.today(site)
     site.runbook_enabled = True
     _clear()
-    _seed_accounts(_seed_people(), today)
+    _seed_accounts(_seed_people(), _seed_payments(today), today)
     _seed_pages(today)
     _seed_groups(site)
     db.session.commit()
