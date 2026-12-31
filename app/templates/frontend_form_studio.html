@@ -140,7 +140,7 @@
             {% set _ask = help_contact.of(s) %}
             <select name="contact_form_contact">
               <option value="">Nobody</option>
-              <option value="help"{% if s.contact_form_contact == 'help' %} selected{% endif %}>Help contact ({{ _ask.name or _ask.title or 'nobody yet' }})</option>
+              <option value="help"{% if s.contact_form_contact == 'help' %} selected{% endif %}>Help contacts ({% for c in _ask %}{{ c.name or c.title or c.email or c.phone }}{{ ', ' if not loop.last }}{% else %}nobody yet{% endfor %})</option>
               <optgroup label="Intergroup officers">
                 {% for c in help_contact.officers() %}<option value="{{ c.token }}"{% if s.contact_form_contact == c.token %} selected{% endif %}>{{ c.label }}</option>{% endfor %}
               </optgroup>

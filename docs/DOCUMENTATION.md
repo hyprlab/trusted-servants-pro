@@ -152,16 +152,16 @@ TS Pro has a built-in [MCP](https://modelcontextprotocol.io) server, so an AI ag
 
 Tools: `list_screens`, `read_screen`, `submit_form`, `list_actions`, `call_action`, `block_reference`, `view_public_page`, `recent_changes`.
 
-## Help contact
+## Help contacts
 
 **Need help?** in the sidebar shows everyone who signs in whom to ask about
-TS Pro. Choose them in **Settings → Global**, on the **Help contact** card: one
-of the Intergroup officers, a TS Pro admin, or **Someone else**, such as a
+TS Pro. Choose one or two in **Settings → Global**, on the **Help contacts**
+card: an Intergroup officer, a TS Pro admin, or **Someone else**, such as a
 website committee, with a position, name, email and phone. An officer's or
-admin's details follow what TS Pro has for them. If they are removed, nobody is
-shown until you choose again.
+admin's details follow what TS Pro has for them. Someone who is removed is no
+longer shown.
 
-The website's Contact page can show the same person, an officer or nobody:
+The website's Contact page can show the same people, an officer or nobody:
 **Website → Forms → Contact form → Page**, under **Beside the form**. Messages
 go to them when no recipients are chosen.
 

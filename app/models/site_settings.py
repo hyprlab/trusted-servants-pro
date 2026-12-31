@@ -63,6 +63,11 @@ class SiteSetting(db.Model):
     help_name = db.Column(db.String(200))
     help_email = db.Column(db.String(255))
     help_phone = db.Column(db.String(64))
+    help_contact_2 = db.Column(db.String(40))
+    help_title_2 = db.Column(db.String(200))
+    help_name_2 = db.Column(db.String(200))
+    help_email_2 = db.Column(db.String(255))
+    help_phone_2 = db.Column(db.String(64))
 
     zoom_tech_enabled = db.Column(db.Boolean, nullable=False, default=False)
     zoom_tech_title = db.Column(db.String(120))
@@ -914,7 +919,7 @@ class SiteSetting(db.Model):
     def contact_page_email(self):
         from ..help_contact import on_website
 
-        return on_website(self).email
+        return ",".join(contact.email for contact in on_website(self) if contact.email)
 
     # Per-channel toggles for the contact panel rendered on the
     # /contact page aside. Each channel is shown only when (a) the

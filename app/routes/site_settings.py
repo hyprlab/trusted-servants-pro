@@ -193,7 +193,7 @@ def account_theme_save():
 def help_contact_save():
     help_contact.choose(_get_site_setting(), request.form)
     db.session.commit()
-    flash("Help contact updated", "success")
+    flash("Help contacts updated", "success")
     return redirect(_safe_referrer() or url_for("main.index"))
 
 

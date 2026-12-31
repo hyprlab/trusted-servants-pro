@@ -17,12 +17,10 @@
           <button type="button" class="btn btn-primary" id="help-tour-btn" data-close>{{ icon('play') }} Take the tour</button>
         </div>
       </section>
-      {% set _ask = help_contact.of(site) %}
-      {% if _ask %}
+      {% for _ask in help_contact.of(site) %}
       <section class="card data-card dlg-section">
         <div class="dlg-section-intro">
           <div class="data-card-head">{{ icon('help-circle') }}<span>{{ _ask.title or 'Who to ask' }}</span></div>
-          <p>Reach out for questions, concerns, or guidance.</p>
         </div>
         <div class="dlg-section-fields pic-contact">
           {% if _ask.name %}
@@ -36,7 +34,7 @@
           {% endif %}
         </div>
       </section>
-      {% endif %}
+      {% endfor %}
     </div>
     <div class="modal-foot">
       <button type="button" class="btn" data-close>Close</button>

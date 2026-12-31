@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Whom people ask about TS Pro, shown in Need help?, and who is shown beside
-the website's contact form. Each fellowship decides who that is: an officer,
-an admin, or a person or committee typed in.
+the website's contact form. Each fellowship decides who that is: up to two of
+the officers, the admins, or people or committees typed in.
 
-``SiteSetting.help_contact`` keeps the first choice: nothing for nobody,
-``officer:3``, ``user:5``, or ``other`` for the ``help_*`` columns.
-``contact_form_contact`` keeps the second: ``help`` for the same one, an
-officer, or nobody. Officers and admins are looked up each time, so their
+``SiteSetting.help_contact`` keeps the choice: nothing for nobody,
+``officer:3``, ``user:5``, or ``other`` for the ``help_*`` columns. The second
+contact is in the same columns ending in ``_2``. ``contact_form_contact`` is
+``help`` for the same people, an officer, or nobody. Officers and admins are looked up each time, so their
 details are never out of date."""
 
 from dataclasses import dataclass
@@ -15,6 +15,7 @@ from .models import IntergroupOfficer, User, db
 
 NOBODY, OTHER = "", "other"
 FIELDS = ("title", "name", "email", "phone")
+SLOTS = ("", "_2")  # how the columns of each contact end
 
 
 @dataclass(frozen=True)
@@ -37,8 +38,8 @@ def _text(row, *columns):
     return [(getattr(row, column, None) or "").strip() for column in columns]
 
 
-def typed_in(site):
-    return Contact(OTHER, *_text(site, *(f"help_{field}" for field in FIELDS)))
+def _typed_in(site, slot):
+    return Contact(OTHER, *_text(site, *(f"help_{field}{slot}" for field in FIELDS)))
 
 
 def _officer(row):
@@ -60,10 +61,8 @@ def admins():
     return [_admin(user) for user in rows.order_by(db.func.lower(User.display_name))]
 
 
-def _find(site, token):
+def _find(token):
     kind, _, id = token.partition(":")
-    if token == OTHER:
-        return typed_in(site)
     if kind == "officer" and id.isdigit():
         row = db.session.get(IntergroupOfficer, int(id))
         return _officer(row) if row else None
@@ -73,29 +72,38 @@ def _find(site, token):
     return None
 
 
-def of(site):
-    """The contact in Need help?: empty while nobody is chosen, and once
+def chosen(site):
+    """The contact in each slot: empty while nobody is chosen, and once
     whoever was is gone from the officers or the admins."""
-    return _find(site, getattr(site, "help_contact", None) or NOBODY) or Contact()
+    tokens = [(slot, getattr(site, f"help_contact{slot}", None) or NOBODY) for slot in SLOTS]
+    return [_typed_in(site, slot) if t == OTHER else _find(t) or Contact() for slot, t in tokens]
+
+
+def of(site):
+    """The contacts in Need help?, each once."""
+    return list(dict.fromkeys(filter(None, chosen(site))))
 
 
 def on_website(site):
-    """The contact beside the website's contact form."""
+    """The contacts beside the website's contact form."""
     token = getattr(site, "contact_form_contact", None) or NOBODY
-    return of(site) if token == "help" else _find(site, token) or Contact()
+    return of(site) if token == "help" else list(filter(None, [_find(token)]))
 
 
 def choose_on_website(site, token):
     """Take that choice. The caller commits."""
-    known = token == "help" or (token.startswith("officer:") and _find(site, token) is not None)
+    known = token == "help" or (token.startswith("officer:") and _find(token) is not None)
     site.contact_form_contact = token if known else None
 
 
 def choose(site, form):
-    """Take the choice from a form. Typed-in details are kept while someone
+    """Take the choices a form has. Typed-in details are kept while someone
     else is chosen. The caller commits."""
-    token = form.get("help_contact", NOBODY)
-    site.help_contact = token if _find(site, token) is not None else None
-    for field in FIELDS:
-        if f"help_{field}" in form:
-            setattr(site, f"help_{field}", form[f"help_{field}"].strip()[:200] or None)
+    for slot in SLOTS:
+        token = form.get(f"help_contact{slot}")
+        if token is not None:
+            known = token == OTHER or _find(token) is not None
+            setattr(site, f"help_contact{slot}", token if known else None)
+        for column in (f"help_{field}{slot}" for field in FIELDS):
+            if column in form:
+                setattr(site, column, form[column].strip()[:200] or None)

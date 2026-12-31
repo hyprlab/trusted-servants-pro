@@ -223,55 +223,58 @@ function wireRowSort(rows, templateSel) {
    Whom people ask about TS Pro (help_contact.py). Admin-only (its save
    route is), though the rest of Global is open to frontend editors. #}
 {% if current_user.is_admin() %}
-{% set _ask = help_contact.of(site) %}
-{% macro who(c, label) %}<option value="{{ c.token }}" data-shown="{{ [c.name, c.email, c.phone]|select|join(' · ') }}"{% if c.token == _ask.token %} selected{% endif %}>{{ label }}</option>{% endmacro %}
+{% macro who(c, label, token) %}<option value="{{ c.token }}" data-shown="{{ [c.name, c.email, c.phone]|select|join(' · ') }}"{% if c.token == token %} selected{% endif %}>{{ label }}</option>{% endmacro %}
 <section class="card data-card">
   <div class="data-card-head">
     {{ icon('help-circle') }}
-    <span>Help contact {% call chip('Help contact') %}Shown under Need help? to everyone who signs in: whom to ask about TS Pro.{% endcall %}</span>
+    <span>Help contacts {% call chip('Help contacts') %}Shown under Need help? to everyone who signs in: whom to ask about TS Pro.{% endcall %}</span>
   </div>
   <form class="form help-contact-form" method="post" action="{{ url_for('main.help_contact_save') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {% if embed %}<input type="hidden" name="embed" value="1">{% endif %}
-    <label class="help-contact-wide">Who to ask
-      <select name="help_contact">
-        <option value="" data-shown="Need help? names nobody.">Nobody</option>
-        {% for group, people in [('Intergroup officers', help_contact.officers()), ('TS Pro admins', help_contact.admins())] if people %}
-        <optgroup label="{{ group }}">
-          {% for c in people %}{{ who(c, c.label if group == 'Intergroup officers' else c.name) }}{% endfor %}
-        </optgroup>
-        {% endfor %}
-        <option value="other"{% if _ask.token == 'other' %} selected{% endif %}>Someone else</option>
-      </select>
-      <small class="muted" data-help-shown></small>
-    </label>
-    <div class="help-contact-fields" data-help-other hidden>
-      <label class="help-contact-wide">Position or committee
-        <input type="text" name="help_title" maxlength="200" value="{{ site.help_title or '' }}" placeholder="e.g. Website Committee"></label>
-      <div class="help-contact-row">
-        <label>Name<input type="text" name="help_name" maxlength="200" value="{{ site.help_name or '' }}"></label>
-        <label>Email<input type="email" name="help_email" maxlength="200" value="{{ site.help_email or '' }}"></label>
-        <label>Phone<input type="tel" name="help_phone" maxlength="60" value="{{ site.help_phone or '' }}"></label>
+    {% for slot in help_contact.SLOTS %}
+    {% set _ask = help_contact.chosen(site)[loop.index0] %}
+    <div class="help-contact-fields" data-help-slot>
+      <label class="help-contact-wide">{{ 'Second contact' if slot else 'First contact' }}
+        <select name="help_contact{{ slot }}">
+          <option value="">Nobody</option>
+          {% for group, people in [('Intergroup officers', help_contact.officers()), ('TS Pro admins', help_contact.admins())] if people %}
+          <optgroup label="{{ group }}">
+            {% for c in people %}{{ who(c, c.label if group == 'Intergroup officers' else c.name, _ask.token) }}{% endfor %}
+          </optgroup>
+          {% endfor %}
+          <option value="other"{% if _ask.token == 'other' %} selected{% endif %}>Someone else</option>
+        </select>
+        <small class="muted" data-help-shown></small>
+      </label>
+      <div class="help-contact-fields" data-help-other hidden>
+        <label class="help-contact-wide">Position or committee
+          <input type="text" name="help_title{{ slot }}" maxlength="200" value="{{ site['help_title' ~ slot] or '' }}" placeholder="e.g. Website Committee"></label>
+        <div class="help-contact-row">
+          <label>Name<input type="text" name="help_name{{ slot }}" maxlength="200" value="{{ site['help_name' ~ slot] or '' }}"></label>
+          <label>Email<input type="email" name="help_email{{ slot }}" maxlength="200" value="{{ site['help_email' ~ slot] or '' }}"></label>
+          <label>Phone<input type="tel" name="help_phone{{ slot }}" maxlength="60" value="{{ site['help_phone' ~ slot] or '' }}"></label>
+        </div>
       </div>
     </div>
+    {% endfor %}
     <div class="form-actions"><button type="submit" class="btn btn-primary">Save</button></div>
   </form>
 </section>
 <script>
 // Someone else has fields to fill in; anyone else, the details TS Pro has.
-(function () {
-  const form = document.querySelector('.help-contact-form');
-  const select = form.elements.help_contact;
-  const shown = form.querySelector('[data-help-shown]');
+document.querySelectorAll('.help-contact-form [data-help-slot]').forEach(slot => {
+  const select = slot.querySelector('select');
+  const shown = slot.querySelector('[data-help-shown]');
   function show() {
     const other = select.value === 'other';
-    form.querySelector('[data-help-other]').hidden = !other;
-    shown.hidden = other;
+    slot.querySelector('[data-help-other]').hidden = !other;
     shown.textContent = select.selectedOptions[0].dataset.shown || '';
+    shown.hidden = !shown.textContent;
   }
   select.addEventListener('change', show);
   show();
-})();
+});
 </script>
 {% endif %}
 

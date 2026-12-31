@@ -11,13 +11,13 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - **Reset two-factor** in Settings > Your Access, for every role: after the password, `mfa_begin` holds a replacement secret under its own session key (`setup_secret.REPLACEMENT`), and the old authenticator and recovery codes work until `mfa_enable` has confirmed the new one. Admins had no way to change theirs.
 - **Reset two-factor** in a user's menu (`auth.users_reset_mfa`), which drops the authenticator and recovery codes but keeps two-factor required, so the setup page comes at their next sign-in. It works for other admins; for yourself, use Your Access.
 - `DOCUMENTATION.md` has a section on two-factor sign-in, with what the only admin can do when locked out.
-- **Help contact** (`app/help_contact.py`, `site_setting.help_contact` and `help_*`): whom Need help? shows, chosen in Settings > Global from the officers and the admins, or typed in. Officers and admins are looked up each time.
-- `contact_form_contact` says whom the website's Contact page and contact block show: the help contact, an officer or nobody. The contact form's fallback recipient follows it.
+- **Help contacts** (`app/help_contact.py`, `site_setting.help_contact` and `help_*`, and the same ending in `_2`): the one or two people Need help? shows, chosen in Settings > Global from the officers and the admins, or typed in. Officers and admins are looked up each time.
+- `contact_form_contact` says whom the website's Contact page and contact block show: the help contacts, an officer or nobody. Without recipients, the contact form's messages go to them.
 
 ### Changed
 
 - The Public Information Chair's card in Settings > Global is gone, with `main.pic_save` and the `pic_*` settings. On the first start, `_chair_to_officers` moves its details to the chair's row among the officers, which is no longer locked, and chooses that officer for Need help? and the Contact page, so both stay as they were.
-- The setup wizard's second step sets the help contact.
+- The setup wizard's second step sets the first help contact.
 - The contact form's default subheading, the tour and the reply signature's placeholder no longer assume a public information committee or chair.
 
 ## [6.19.1] — 2026-12-31

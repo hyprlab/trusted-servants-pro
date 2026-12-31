@@ -1,12 +1,11 @@
 {# Contact / help section with a card of whoever the Contact page shows. #}
-{% set _who = help_contact.on_website(site) %}
 <section class="fe-section fe-contact" id="contact">
   <div class="fe-container fe-contact-inner">
     <h2>{{ frontend_contact_heading }}</h2>
     {% if frontend_contact_body %}
     <div class="fe-contact-body">{{ frontend_contact_body|markdown }}</div>
     {% endif %}
-    {% if _who.name %}
+    {% for _who in help_contact.on_website(site) if _who.name %}
     <div class="fe-contact-card">
       <div class="fe-contact-role">{{ _who.title }}</div>
       <div class="fe-contact-name">{{ _who.name }}</div>
@@ -16,6 +15,6 @@
         {% if _who.email %}<a href="mailto:{{ _who.email }}">{{ _who.email }}</a>{% endif %}
       </div>
     </div>
-    {% endif %}
+    {% endfor %}
   </div>
 </section>

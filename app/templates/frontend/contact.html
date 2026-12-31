@@ -61,10 +61,10 @@
            Templates admin is on. The two gates are independent so an
            admin can keep a phone number for TS Pro admin
            while hiding it from this page. #}
-        {% set _who = help_contact.on_website(site) -%}
         {% set _show_name  = (site.contact_form_show_pic_name  if site else True) -%}
         {% set _show_email = (site.contact_form_show_pic_email if site else True) -%}
         {% set _show_phone_ch = (site.contact_form_show_pic_phone if site else True) -%}
+        {% for _who in help_contact.on_website(site) %}
         {% set _who_name  = (_who.name  if _show_name  else '') -%}
         {% set _who_email = (_who.email if _show_email else '') -%}
         {% set _who_phone = (_who.phone if _show_phone_ch else '') -%}
@@ -101,6 +101,7 @@
           {% endif %}
         </ul>
         {% endif %}
+        {% endfor %}
       </aside>
 
       <div class="fe-contact-form-wrap">

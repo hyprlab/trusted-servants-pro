@@ -72,7 +72,7 @@
 
       {# ========== Step 2: Help contact ========== #}
       {% if step_key == 'help' %}
-      {% set _ask = help_contact.of(site) %}
+      {% set _ask = help_contact.chosen(site)[0] %}
       <label>Position or committee
         <input type="text" name="help_title" value="{{ _ask.title }}" maxlength="200" placeholder="e.g. Website Committee" autofocus>
       </label>

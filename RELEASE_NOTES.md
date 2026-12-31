@@ -13,8 +13,8 @@ New features:
 
 - Reset two-factor in Your Access, to move to a new phone or authenticator
 - Admins can reset two-factor for someone who lost their authenticator, other admins included
-- Help contact in Settings > Global: an officer, an admin or a committee can be the one in Need help?
-- Contact page can show the help contact or any officer
+- Help contacts in Settings > Global: one or two officers, admins or committees to show in Need help?
+- Contact page can show the help contacts or any officer
 
 Changes:
 
