@@ -27,6 +27,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - New installs start with the Warp login transition instead of Stream.
 - Login screens saved with Wave show a gradient in the same colors.
 - `login_appearance.js` is split: text contrast is in `login_ink.js`, the picture in `login_image.js`.
+- The Run Book's accounts, people, payment methods and procedures open beside its sidebar (`runbook/_layout.html`, block `main`).
 
 ### Removed
 

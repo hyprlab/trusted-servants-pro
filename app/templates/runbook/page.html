@@ -1,5 +1,6 @@
 {#- One procedure to read, or an earlier `version` of it. -#}
-{% extends "base.html" %}
+{% extends "runbook/_layout.html" %}
+{% set entry = true %}
 {% from "_row_menu.html" import row_menu %}
 {% from "runbook/_parts.html" import hidden, day %}
 {% set shown = version or page %}
@@ -7,7 +8,7 @@
 {% block top_actions %}<a class="btn" href="{{ url_for('main.runbook') }}">← Run Book</a>
   {% if not version %}<form method="post" action="{{ url_for('main.runbook_page_checked', page_id=page.id) }}" style="display:inline">{{ hidden() }}<button class="btn" title="It is still right as it is">{{ icon('check') }} Mark as checked</button></form>
   <a class="btn btn-primary" href="{{ url_for('main.runbook_page_edit', page_id=page.id) }}">{{ icon('pencil') }} Edit</a>{% endif %}{% endblock %}
-{% block content %}
+{% block main %}
 {% if version %}<p class="st-na rb-old">{{ icon('history') }}This is how it was on {{ version.saved_at|fmt_site_local('%b %-d, %Y at %-I:%M %p') }}. <a href="{{ url_for('main.runbook_page', page_id=page.id) }}">Show the current one</a></p>{% endif %}
 <section class="card st-studio post-studio rb-read" data-no-collapse><div class="st-body st-body--split">
   <article class="post-studio-main rich-content">{% if shown.body %}{{ shown.body|markdown_block }}{% else %}<p class="muted">Nothing written yet.</p>{% endif %}</article>

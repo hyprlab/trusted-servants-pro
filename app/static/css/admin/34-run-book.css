@@ -3,6 +3,12 @@
 /* A side pane narrows the list: drop the columns that matter least. */
 .rb-main { container-type: inline-size; }
 @container (max-width: 640px) { .rb-main .fb-col-wide { display: none; } }
+/* An entry keeps its two columns beside the parts of the run book, where the
+   shared rule (29) has them one under the other. */
+@container (min-width: 680px) and (max-width: 900px) {
+  .rb-main .st-body--split { grid-template-columns: minmax(0, 1fr) minmax(270px, 38%); }
+  .rb-main .st-body--split > .st-controls { border-left: 1px solid var(--border); border-radius: 0 var(--radius) var(--radius) 0; }
+}
 .fb-tbl .rb-wrap { white-space: normal; min-width: 150px; max-width: 260px; overflow-wrap: anywhere; }
 .rb-reach { display: block; }
 .rb-reach a { color: inherit; }

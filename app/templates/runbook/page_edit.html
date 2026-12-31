@@ -1,4 +1,5 @@
-{% extends "base.html" %}
+{% extends "runbook/_layout.html" %}
+{% set entry = true %}
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_md_toolbar.html" import md_toolbar %}
 {% from "runbook/_parts.html" import hidden %}
@@ -7,7 +8,7 @@
 {% block top_actions %}<a class="btn" href="{{ url_for('main.runbook_page', page_id=page.id) if page else url_for('main.runbook') }}">{{ '← Done' if page else '← Run Book' }}</a>
   {% if not page %}<button type="submit" form="rb-page-form" class="btn btn-primary">{{ icon('plus') }} Add the procedure</button>
   {% else %}<form method="post" action="{{ url_for('main.runbook_page_delete', page_id=page.id) }}" style="display:inline" data-confirm-title="Delete {{ page.title }}?" data-confirm="Its earlier versions are deleted too. This can't be undone.">{{ hidden() }}<button class="btn btn-danger">Delete</button></form>{% endif %}{% endblock %}
-{% block content %}
+{% block main %}
 {% set it = page or starter %}
 <form id="rb-page-form" class="form post-form" method="post" data-content-editor data-secret-check="{{ url_for('main.runbook_check_text') }}" action="{{ url_for('main.runbook_page_save', page_id=page.id if page else none) }}">{{ hidden() }}
   <input type="hidden" name="row" value="{{ 'pages:' ~ page.id if page }}"><input type="hidden" name="not_secret">
@@ -29,6 +30,5 @@
   </div></section>
 </form>
 {% if page %}<div id="rb-save-bar" class="fe-save-bar fe-save-bar-side" hidden data-editor-save-bar><span class="fe-save-bar-msg">Unsaved changes</span><button type="button" class="btn fe-save-bar-btn">Save</button></div>{% endif %}
-<script type="module" src="{{ url_for('static', filename='js/admin/runbook.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/content_editor.js', v=app_build_id) }}"></script>
 {% endblock %}

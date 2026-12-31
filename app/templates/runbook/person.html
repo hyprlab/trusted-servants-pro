@@ -1,12 +1,13 @@
 {#- Someone in the run book: who they are, the accounts they can sign in to,
     and what is left to do with each when they leave. -#}
-{% extends "base.html" %}
+{% extends "runbook/_layout.html" %}
+{% set entry = true %}
 {% from "runbook/_parts.html" import hidden, day, about_deleting, choose %}
 {% block heading %}{{ 'Edit ' ~ person.name if person else 'Add a person' }}{% endblock %}
 {% block top_actions %}<a class="btn" href="{{ url_for('main.runbook_people') }}">← People</a>
   {% if not person %}<button form="rb-person-form" class="btn btn-primary">{{ icon('plus') }} Add the person</button>
   {% else %}<form method="post" action="{{ url_for('main.runbook_delete', kind='people', row_id=person.id) }}" style="display:inline" data-confirm-title="Delete {{ person.name }}?" data-confirm="{{ about_deleting(person, user) }}">{{ hidden() }}<button class="btn btn-danger">Delete</button></form>{% endif %}{% endblock %}
-{% block content %}
+{% block main %}
 <form id="rb-person-form" class="form post-form" method="post" data-content-editor data-secret-check="{{ url_for('main.runbook_check_text') }}" action="{{ url_for('main.runbook_person', person_id=person.id if person else none) }}">{{ hidden() }}
   <input type="hidden" name="row" value="{{ 'people:' ~ person.id if person }}"><input type="hidden" name="not_secret">
   {# Enter presses the first button of a form: this one, which only saves. #}
@@ -46,6 +47,5 @@
   </div></section>
 </form>
 {% if person %}<div class="fe-save-bar fe-save-bar-side" hidden data-editor-save-bar><span class="fe-save-bar-msg">Unsaved changes</span><button type="button" class="btn fe-save-bar-btn">Save</button></div>{% endif %}
-<script type="module" src="{{ url_for('static', filename='js/admin/runbook.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/content_editor.js', v=app_build_id) }}"></script>
 {% endblock %}

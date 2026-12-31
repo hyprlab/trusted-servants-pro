@@ -1,12 +1,13 @@
 {#- A card or an account with a payment app, and the services billed to it.
     Laid out like a person (person.html). -#}
-{% extends "base.html" %}
+{% extends "runbook/_layout.html" %}
+{% set entry = true %}
 {% from "runbook/_parts.html" import hidden, when, about_payment, options, AHEAD %}
 {% block heading %}{{ 'Edit ' ~ payment.name if payment else 'Add a payment method' }}{% endblock %}
 {% block top_actions %}<a class="btn" href="{{ url_for('main.runbook_payments') }}">← Payment methods</a>
   {% if not payment %}<button form="rb-payment-form" class="btn btn-primary">{{ icon('plus') }} Add the payment method</button>
   {% else %}<form method="post" action="{{ url_for('main.runbook_delete', kind='payments', row_id=payment.id) }}" style="display:inline" data-confirm-title="Delete {{ payment.name }}?" data-confirm="{{ about_payment(payment) }}">{{ hidden() }}<button class="btn btn-danger">Delete</button></form>{% endif %}{% endblock %}
-{% block content %}
+{% block main %}
 {% macro kind_options(all) %}{% for key, label in all.items() %}<option value="{{ key }}"{% if payment and payment.kind == key %} selected{% endif %}>{{ label }}</option>{% endfor %}{% endmacro %}
 <form id="rb-payment-form" class="form post-form" method="post" data-content-editor data-secret-check="{{ url_for('main.runbook_check_text') }}" action="{{ url_for('main.runbook_payment', payment_id=payment.id if payment else none) }}">{{ hidden() }}
   <input type="hidden" name="row" value="{{ 'payments:' ~ payment.id if payment }}"><input type="hidden" name="not_secret">
@@ -38,6 +39,5 @@
   </div></section>
 </form>
 {% if payment %}<div class="fe-save-bar fe-save-bar-side" hidden data-editor-save-bar><span class="fe-save-bar-msg">Unsaved changes</span><button type="button" class="btn fe-save-bar-btn">Save</button></div>{% endif %}
-<script type="module" src="{{ url_for('static', filename='js/admin/runbook.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/content_editor.js', v=app_build_id) }}"></script>
 {% endblock %}
