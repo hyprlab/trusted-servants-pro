@@ -100,7 +100,7 @@
             {% if facts.taken %}<dt>Taken</dt><dd>{{ facts.taken.strftime('%b %-d, %Y · %-I:%M %p') }}</dd>{% endif %}
             {% if facts.camera %}<dt>Camera</dt><dd>{{ facts.camera }}</dd>{% endif %}
             <dt>Uploaded</dt><dd>{{ m.created_at|fmt_site_local('%b %-d, %Y · %-I:%M %p %Z') if m.created_at else '—' }}</dd>
-            <dt>Uploaded by</dt><dd>{{ m.uploader.username if m.uploader else 'Unknown' }}</dd>
+            <dt>Uploaded by</dt><dd>{{ m.uploader.display_name if m.uploader else 'Unknown' }}</dd>
           </dl>
         </div>
 

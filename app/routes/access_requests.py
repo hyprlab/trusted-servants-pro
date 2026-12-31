@@ -86,7 +86,7 @@ def request_access_submit():
     ip = (_client_ip() or "")[:64] or None
     # An email that already has an account: the request is still saved (they
     # may want more access) and tagged with the account, and the account's
-    # inbox gets its username, a sign-in link and a reset link. The visitor
+    # inbox gets a sign-in link and a reset link. The visitor
     # sees the same reply either way.
     # A second post of the same request (a double click, a resend after a
     # slow reply) saves and emails nothing more.
@@ -108,7 +108,7 @@ def request_access_submit():
     if existing:
         from ..auth import ROLE_LABELS
 
-        existing_desc = f"{existing.username} ({ROLE_LABELS.get(existing.role, existing.role)})"
+        existing_desc = f"{existing.display_name} ({ROLE_LABELS.get(existing.role, existing.role)})"
     req = AccessRequest(
         name=name,
         phone=phone,
@@ -154,7 +154,7 @@ def request_access_submit():
             lines += [
                 "",
                 f"This email already belongs to the account {existing_desc}. "
-                "They've been emailed their username and a sign-in link.",
+                "They've been emailed a sign-in link.",
             ]
         # Branded HTML twin — same style as every other form email.
         from ..frontend import _branded_field, _render_branded_email
@@ -174,7 +174,7 @@ def request_access_submit():
             title=f"Access request from {name}",
             intro=(
                 f"This email already belongs to the account {existing_desc}. They've "
-                "been emailed their username and a sign-in link, so you only need to "
+                "been emailed a sign-in link, so you only need to "
                 "act if they're asking for different access."
                 if existing
                 else "It's awaiting your review and isn't active yet."

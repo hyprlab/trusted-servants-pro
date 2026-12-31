@@ -13,8 +13,8 @@ SAMPLES = {
     "message": {
         "title": "Reset your password",
         "intro": "Hello Alex, someone requested a password reset for your account. If that was you, use the "
-        "button below to choose a new password.",
-        "buttons": [{"url": "#", "label": "Choose a new password"}],
+        "button below to get a new password.",
+        "buttons": [{"url": "#", "label": "Get a new password"}],
         "meta_text": "If you didn't request this, you can safely ignore this email.",
     },
     "entry": {

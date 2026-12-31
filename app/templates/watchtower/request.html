@@ -12,7 +12,7 @@
   {% if not r.is_archived %}
   {% if xu %}
   <button type="button" class="btn js-pwreset-open"
-          data-uid="{{ xu.id }}" data-username="{{ xu.username }}" data-email="{{ xu.email or '' }}">{{ icon('key') }} Reset password</button>
+          data-uid="{{ xu.id }}" data-name="{{ xu.display_name }}" data-email="{{ xu.email or '' }}">{{ icon('key') }} Reset password</button>
   {% else %}
   <button type="button" class="btn" data-create-user-from-request data-email="{{ r.email }}"
           data-name="{{ r.name }}" data-phone="{{ r.phone or '' }}" data-rid="{{ r.id }}">{{ icon('user-plus') }} Create user</button>
@@ -105,9 +105,9 @@
       </div>
       {% if xu %}
       <div class="ds-group st-group-body">
-        <h3 class="ds-group-title">{{ icon('user') }}Existing account {% call chip('Existing account') %}This email already had an account when the request came in. They were emailed their username and a sign-in link.{% endcall %}</h3>
+        <h3 class="ds-group-title">{{ icon('user') }}Existing account {% call chip('Existing account') %}This email already had an account when the request came in. They were emailed a sign-in link.{% endcall %}</h3>
         <dl class="pe-facts">
-          <dt>Username</dt><dd>{{ xu.username }}</dd>
+          <dt>Name</dt><dd>{{ xu.display_name }}</dd>
           <dt>Role</dt><dd>{{ role_labels.get(xu.role, xu.role) }}</dd>
         </dl>
       </div>

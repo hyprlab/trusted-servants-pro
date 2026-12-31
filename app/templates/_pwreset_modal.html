@@ -1,28 +1,13 @@
-{# ============================================================
-   Reset-password modal — shared between Settings → Users and the
-   Access Requests page. A "Set custom password" switch toggles
-   between two modes:
-     • Off (default) — readonly readout filled by the server's
-       password generator. Re-roll fetches a new value; Copy
-       drops it on the clipboard. Whatever sits in the readout
-       at submit is what gets saved (the field carries
-       name="password").
-     • On — the New Password field reveals (the readout hides)
-       so the admin can type a value. Live policy meter
-       enforces the same rules the server validates against.
-   Both inputs share name="password"; the inactive one is
-   ``disabled`` so the form posts a single value either way.
-   On submit the password is reset and the welcome email goes
-   out (primary submit) or is skipped ("Save without emailing").
+{#- The Reset password pane, on Settings > Users and the access requests: it
+   sends an account a link for a new password, or shows the link for the admin
+   to pass on. Buttons with .js-pwreset-open open it (data-uid, data-name,
+   data-email, and data-no-password for an account that has none yet).
 
-   `pwreset_action` points it at other accounts than TS Pro users: a
-   URL with 0 for the id, ending in /0/reset_password (the accounts
-   of a module's website).
-   Caller can pass a `return_url` (must be same-host; validated
-   server-side) so the post-submit redirect lands on the page
-   that opened the modal — Users falls back to its own panel,
-   Access Requests sends the admin back to the requests list.
-   ============================================================ #}
+   `pwreset_action` points it at other accounts than TS Pro users: a URL with 0
+   for the id, ending in /0/reset_password (the accounts of a module's
+   website). `return_url` is where it goes after sending, when that isn't the
+   Users panel; the server takes only this host's. -#}
+{% set _can_email = site and site.mail_ready() %}
 <div class="modal modal--drawer pwreset-modal" id="pwreset-modal" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="pwreset-title">
@@ -34,233 +19,107 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       {% if embed %}<input type="hidden" name="embed" value="1">{% endif %}
       {% if return_url %}<input type="hidden" name="return_url" value="{{ return_url }}">{% endif %}
-      <input type="hidden" name="mode" id="pwreset-mode" value="generate">
       <div class="modal-body">
         <section class="card data-card dlg-section">
           <div class="dlg-section-intro">
-            <div class="data-card-head">{{ icon('user') }}<span>Account</span></div>
-            <p>Their current password stops working as soon as you save.</p>
+            <div class="data-card-head">{{ icon('key') }}<span>Password link</span></div>
+            <p>They open the link, get a strong password and save it. Nobody else sees it, not even admins.</p>
           </div>
           <div class="dlg-section-fields">
             <div class="pwreset-target">
-              <span class="avatar" id="pwreset-initial" aria-hidden="true"></span>
-              <span class="pwreset-target-text"><b id="pwreset-username"></b><span class="muted smaller" id="pwreset-email"></span></span>
+              <span class="avatar" data-pwreset="initial" aria-hidden="true"></span>
+              <span class="pwreset-target-text"><b data-pwreset="name"></b><span class="muted smaller" data-pwreset="email"></span></span>
             </div>
-          </div>
-        </section>
-        <section class="card data-card dlg-section">
-          <div class="dlg-section-intro">
-            <div class="data-card-head">{{ icon('key') }}<span>New password</span></div>
-            <p>Save the generated one, or type your own. Reset and send email mails it to the address above.</p>
-          </div>
-          <div class="dlg-section-fields">
-            <label class="mode-toggle pwreset-mode-toggle"
-                   title="Off: save the generated password shown below. On: type your own.">
-              <input type="checkbox" id="pwreset-custom-toggle">
-              <span class="mode-track"><span class="mode-thumb"></span></span>
-              <span class="pwreset-mode-label">Set custom password</span>
-            </label>
-            <div class="pwreset-pane" data-pwpane="generate">
-              <label class="pwreset-readout-label">Generated password</label>
-              <div class="pwreset-readout">
-                <input type="text" name="password" id="pwreset-generated" readonly aria-label="Generated password" autocomplete="off" spellcheck="false">
-                <button type="button" class="btn btn-sm" id="pwreset-copy" title="Copy to clipboard">Copy</button>
-                <button type="button" class="btn btn-sm" id="pwreset-reroll" title="Generate a new one">Re-roll</button>
-              </div>
-              <p class="muted smaller pwreset-hint">16 random characters: uppercase, lowercase, digits, and symbols, without look-alikes such as 0 and O. The value shown here is what gets saved when you submit.</p>
-            </div>
-
-            <div class="pwreset-pane" data-pwpane="custom" hidden>
-              <label class="pwreset-custom-label">New password
-                <div class="pwreset-custom-input">
-                  <input type="password" name="password" id="pwreset-custom" autocomplete="new-password" minlength="12" disabled>
-                  <button type="button" class="btn btn-sm" id="pwreset-show" aria-pressed="false">Show</button>
-                </div>
+            <div data-pwreset="stop">
+              <label class="mode-toggle user-edit-toggle">
+                <input type="checkbox" name="stop_password" value="1">
+                <span class="mode-track"><span class="mode-thumb"></span></span>
+                <span class="user-edit-toggle-label">
+                  <b>Stop the old password now</b>
+                  <span class="muted smaller">Signs them out. Otherwise it works until they have the new one.</span>
+                </span>
               </label>
-              <div class="pwreset-strength" aria-live="polite">
-                <div class="pwreset-strength-bar"><span data-strength-fill></span></div>
-                <div class="pwreset-strength-label" data-strength-label>Enter a password</div>
-              </div>
-              <ul class="pwreset-policy" aria-label="Password requirements">
-                <li data-rule="length">At least 12 characters</li>
-                <li data-rule="lower">A lowercase letter</li>
-                <li data-rule="upper">An uppercase letter</li>
-                <li data-rule="digit">A digit</li>
-                <li data-rule="symbol">A symbol (! @ # $ % ^ &amp; * ? - _ = +)</li>
-              </ul>
             </div>
+            {% if not _can_email %}<p class="muted smaller">Email isn't set up, so get a link and pass it on yourself.</p>{% endif %}
+            <div class="pwreset-link" data-pwreset="link" hidden>
+              <div class="pwreset-readout"><code data-pwreset="url"></code><button type="button" class="btn btn-sm" data-copy-text="">{{ icon('copy') }}<span>Copy</span></button></div>
+              <p class="muted smaller">Send it only to them: whoever opens it gets the password. It works once, for <span data-pwreset="valid"></span>.</p>
+            </div>
+            <p class="flash flash-danger" data-pwreset="error" role="alert" hidden></p>
           </div>
         </section>
       </div>
-      <input type="hidden" name="send_email" id="pwreset-send-email" value="1">
       <div class="modal-foot">
-        <button type="button" class="btn" data-close>Cancel</button>
-        <button type="submit" class="btn" id="pwreset-save-only"
-                title="Save the password silently without sending an email — useful when SMTP isn't configured or you'll share the password out-of-band">Save without emailing</button>
-        <button type="submit" class="btn btn-primary" id="pwreset-submit">Reset &amp; send email</button>
+        <button type="button" class="btn" data-close data-pwreset="close">Cancel</button>
+        <button type="button" class="btn" data-pwreset="get">Get a link</button>
+        <button type="submit" class="btn btn-primary" data-pwreset="send">Email the link</button>
       </div>
     </form>
   </div>
 </div>
 
 <script>
-(function(){
+(function () {
   const modal = document.getElementById('pwreset-modal');
   if (!modal) return;
   const form = document.getElementById('pwreset-form');
-  const modeIn = document.getElementById('pwreset-mode');
-  const customToggle = document.getElementById('pwreset-custom-toggle');
-  const usernameEl = document.getElementById('pwreset-username');
-  const emailEl = document.getElementById('pwreset-email');
-  const initialEl = document.getElementById('pwreset-initial');
-  const generatePane = modal.querySelector('[data-pwpane="generate"]');
-  const customPane = modal.querySelector('[data-pwpane="custom"]');
-  const generated = document.getElementById('pwreset-generated');
-  const copyBtn = document.getElementById('pwreset-copy');
-  const reroll = document.getElementById('pwreset-reroll');
-  const customIn = document.getElementById('pwreset-custom');
-  const showBtn = document.getElementById('pwreset-show');
-  const fillEl = modal.querySelector('[data-strength-fill]');
-  const labelEl = modal.querySelector('[data-strength-label]');
-  const ruleEls = {
-    length: modal.querySelector('[data-rule="length"]'),
-    lower:  modal.querySelector('[data-rule="lower"]'),
-    upper:  modal.querySelector('[data-rule="upper"]'),
-    digit:  modal.querySelector('[data-rule="digit"]'),
-    symbol: modal.querySelector('[data-rule="symbol"]'),
-  };
-  const submitBtn = document.getElementById('pwreset-submit');
-  const saveOnlyBtn = document.getElementById('pwreset-save-only');
-  const sendEmailIn = document.getElementById('pwreset-send-email');
+  const part = name => modal.querySelector('[data-pwreset="' + name + '"]');
+  const CAN_EMAIL = {{ 'true' if _can_email else 'false' }};
+  // A single pane for every row: the 0 becomes the account's id.
+  const ACTION = {{ (pwreset_action or url_for('auth.users_reset_password', uid=0))|tojson }};
+  // Nobody signs themselves out with it.
+  const OWN = {{ ('' if pwreset_action else current_user.id|string)|tojson }};
 
-  // The two submit buttons share the same form. Track which one was
-  // clicked so the form post carries the right send_email flag — a
-  // bare submit (Enter key) defaults to the primary "Reset & send".
-  saveOnlyBtn.addEventListener('click', () => { sendEmailIn.value = '0'; });
-  submitBtn.addEventListener('click',  () => { sendEmailIn.value = '1'; });
+  function showLink(data) {
+    part('link').hidden = !data.url;
+    part('url').textContent = data.url || '';
+    part('valid').textContent = data.valid_for || '';
+    modal.querySelector('.pwreset-readout [data-copy-text]').dataset.copyText = data.url || '';
+    part('close').textContent = data.url ? 'Done' : 'Cancel';
+    part('error').hidden = !data.error;
+    part('error').textContent = data.error || '';
+  }
 
-  // CSRF + path: the action attribute is rewritten per-user when the
-  // modal opens, so a single dialog drives N table rows. Use a
-  // placeholder UID and substitute at click time — letting Flask
-  // build the URL keeps blueprint prefix + URL_PREFIX honored.
-  const ACTION_TEMPLATE = "{{ pwreset_action or url_for('auth.users_reset_password', uid=0) }}";
-  const csrf = "{{ csrf_token() }}";
-  async function fetchGenerated(){
+  part('get').addEventListener('click', async () => {
+    const body = new FormData(form);
+    body.append('send_email', '0');
+    part('get').disabled = true;
+    let data;
     try {
-      const fd = new FormData();
-      fd.append('csrf_token', csrf);
-      fd.append('username', usernameEl.textContent || '');
-      fd.append('email', emailEl.textContent || '');
-      const r = await fetch("{{ url_for('auth.users_generate_password') }}", {
-        method: 'POST', body: fd, credentials: 'same-origin', cache: 'no-store'
-      });
-      if (!r.ok) return;
-      const data = await r.json();
-      generated.value = data.password || '';
-    } catch(_) {}
-  }
-
-  // Mode = which input is the source of truth for the posted
-  // ``password`` value. Both fields share name="password"; whichever
-  // is inactive is ``disabled`` so the form only ever submits one
-  // value (browsers skip disabled controls on submit).
-  function setMode(m){
-    modeIn.value = m;
-    const isCustom = (m === 'custom');
-    customToggle.checked = isCustom;
-    generatePane.hidden = isCustom;
-    customPane.hidden = !isCustom;
-    generated.disabled = isCustom;
-    customIn.disabled = !isCustom;
-    if (isCustom) {
-      setTimeout(() => customIn.focus(), 50);
-      evaluateCustom();
-    } else {
-      submitBtn.disabled = false;
-      saveOnlyBtn.disabled = false;
+      const r = await fetch(form.action, { method: 'POST', body, credentials: 'same-origin', cache: 'no-store' });
+      data = await r.json();
+    } catch (_) {
+      data = { error: "Couldn't get a link. Try again." };
     }
-  }
-  customToggle.addEventListener('change', () => {
-    setMode(customToggle.checked ? 'custom' : 'generate');
+    part('get').disabled = false;
+    if (data.url) form.elements.stop_password.checked = false; // done
+    showLink(data);
   });
 
-  copyBtn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(generated.value);
-      const old = copyBtn.textContent;
-      copyBtn.textContent = 'Copied';
-      setTimeout(() => copyBtn.textContent = old, 1200);
-    } catch(_) {
-      generated.select();
-      document.execCommand && document.execCommand('copy');
-    }
-  });
-  reroll.addEventListener('click', fetchGenerated);
-
-  showBtn.addEventListener('click', () => {
-    const showing = customIn.type === 'text';
-    customIn.type = showing ? 'password' : 'text';
-    showBtn.textContent = showing ? 'Show' : 'Hide';
-    showBtn.setAttribute('aria-pressed', showing ? 'false' : 'true');
-  });
-
-  const SYMBOLS = "!@#$%^&*?-_=+";
-  function evaluateCustom(){
-    const v = customIn.value || '';
-    const checks = {
-      length: v.length >= 12,
-      lower:  /[a-z]/.test(v),
-      upper:  /[A-Z]/.test(v),
-      digit:  /[0-9]/.test(v),
-      symbol: [...v].some(c => SYMBOLS.includes(c)),
-    };
-    Object.keys(checks).forEach(k => {
-      ruleEls[k].classList.toggle('is-met', checks[k]);
-    });
-    const passed = Object.values(checks).filter(Boolean).length;
-    const pct = Math.min(100, Math.round((passed / 5) * 100));
-    fillEl.style.width = pct + '%';
-    let tier = 'weak';
-    if (pct === 100) tier = (v.length >= 16) ? 'strong' : 'good';
-    else if (pct >= 80) tier = 'fair';
-    fillEl.dataset.tier = tier;
-    if (!v) {
-      labelEl.textContent = 'Enter a password';
-    } else if (pct < 100) {
-      labelEl.textContent = 'Doesn’t meet policy yet';
-    } else {
-      labelEl.textContent = tier === 'strong' ? 'Strong' : 'Meets policy';
-    }
-    const blocked = (modeIn.value === 'custom' && pct < 100);
-    submitBtn.disabled = blocked;
-    saveOnlyBtn.disabled = blocked;
+  function open(who) {
+    form.action = ACTION.replace(/\/0\/reset_password$/, '/' + who.uid + '/reset_password');
+    part('name').textContent = who.name || '';
+    part('initial').textContent = (who.name || '?').charAt(0).toUpperCase();
+    part('email').textContent = who.email === who.name ? '' : who.email || 'No email';
+    const isNew = 'noPassword' in who;
+    document.getElementById('pwreset-title').textContent = isNew ? 'First password' : 'Reset password';
+    part('stop').hidden = isNew || who.uid === OWN;
+    part('send').disabled = !CAN_EMAIL || !who.email;
+    form.elements.stop_password.checked = false;
+    showLink({});
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
   }
-  customIn.addEventListener('input', evaluateCustom);
-
   // On the document, so that rows brought in by a list's search work too.
-  document.addEventListener('click', (e) => {
-      const btn = e.target.closest('.js-pwreset-open');
-      if (!btn || !modal.isConnected) return;
-      const uid = btn.dataset.uid;
-      form.action = ACTION_TEMPLATE.replace(/\/0\/reset_password$/, '/' + uid + '/reset_password');
-      usernameEl.textContent = btn.dataset.username || '';
-      if (initialEl) initialEl.textContent = (btn.dataset.username || '?').charAt(0).toUpperCase();
-      emailEl.textContent = btn.dataset.email || '';
-      customIn.value = '';
-      customIn.type = 'password';
-      showBtn.textContent = 'Show';
-      showBtn.setAttribute('aria-pressed', 'false');
-      setMode('generate');
-      fetchGenerated();
-      modal.classList.add('open');
-      modal.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.js-pwreset-open');
+    if (btn && modal.isConnected) open(btn.dataset);
   });
-  modal.querySelectorAll('[data-close]').forEach(el =>
-    el.addEventListener('click', () => {
-      modal.classList.remove('open');
-      modal.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-    }));
+  modal.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', () => {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }));
 })();
 </script>

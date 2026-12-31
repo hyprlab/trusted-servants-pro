@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-/* The first page after a login transition. Its parts fade in and rise into
+/* The first page after signing in. Its parts fade in and rise into
    place one by one: the sidebar's rows from the top down and, at the same
    time, the page's heading and cards. The sign-in script leaves a mark
    (login_transitions/sign_in.js), base/_first_paint.html turns it into
-   html.login-enter, which hides the page until this runs. Without a
-   transition there is no mark, and the page opens as usual. */
+   html.login-enter, which hides the page until this runs. There is no mark
+   where the device asks for less motion, and the page opens as usual. */
 "use strict";
 {
   const root = document.documentElement;

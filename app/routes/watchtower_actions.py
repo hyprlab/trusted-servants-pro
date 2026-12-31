@@ -146,7 +146,7 @@ def watchtower_end_session(sid):
     from ..models import LoginSession
 
     s = db.session.get(LoginSession, sid)
-    label = s.user.username if s and s.user else f"session #{sid}"
+    label = s.user.display_name if s and s.user else f"session #{sid}"
     ok = wt.end_session(sid, reason="forced")
     if ok:
         activity.log(

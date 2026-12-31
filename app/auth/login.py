@@ -7,7 +7,6 @@ from urllib.parse import urljoin, urlparse
 
 from flask import current_app, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required, login_user, logout_user
-from sqlalchemy import func
 from werkzeug.security import check_password_hash
 
 from ..crypto import decrypt
@@ -77,106 +76,88 @@ def _finalize_login(user, ip, next_url):
     return redirect(url_for("main.index"))
 
 
+def _await_second_step(marker, user, next_url, action, summary):
+    """Remember, for a few minutes, who has given the right password and
+    still has a step to go (mfa.py). The failure counts stay until then, so
+    a stolen password can't clear the lockout by itself."""
+    from .. import activity
+
+    session[marker] = {
+        "uid": user.id,
+        "ts": datetime.utcnow().timestamp(),
+        "next": next_url if next_url and _is_safe_url(next_url) else None,
+    }
+    activity.log(action, user=user, summary=summary)
+
+
+def begin_sign_in(user, ip, next_url):
+    """Where someone goes who has shown they have the password: into TS Pro,
+    or to their second factor or its setup first."""
+    if user.mfa_active():
+        said = f"Password accepted; awaiting MFA code from {ip}"
+        _await_second_step("mfa_pending", user, next_url, "login.mfa.challenge", said)
+        return redirect(url_for("auth.mfa_challenge"))
+    if user.mfa_setup_pending():
+        said = f"Password accepted; 2FA setup wizard shown to {user.email}"
+        _await_second_step("mfa_setup", user, next_url, "login.mfa.setup", said)
+        return redirect(url_for("auth.mfa_setup"))
+    return _finalize_login(user, ip, next_url)
+
+
+def _refuse(message, status=200):
+    flash(message, "danger")
+    return render_template("login.html"), status
+
+
+def _refuse_credentials(user, ip, bucket, summary):
+    """The same answer whatever was wrong. The activity log says what it
+    was, against the account when there is one."""
+    from .. import activity
+
+    _record_login_failure(ip, bucket)
+    activity.log("login.failed", user=user, summary=summary)
+    return _refuse("Invalid credentials")
+
+
+def _password_ok(user, password):
+    """An unknown name, or an account without a password, takes as long to
+    refuse as a wrong password."""
+    if user is None or not user.has_password:
+        check_password_hash(_timing_equalizer_hash(), password)
+        return False
+    return user.check_password(password)
+
+
+def _sign_in(ip):
+    typed = request.form.get("username", "").strip()
+    user = User.by_sign_in(typed)
+    # Both limits apply to every account, admins included. An account has one
+    # count, whichever of its names was typed.
+    bucket = user.username if user else typed
+    blocked, retry = _login_rate_limit_hit(ip, bucket)
+    if blocked:
+        return _refuse(f"Too many failed attempts. Try again in {max(retry, 1) // 60 + 1} minutes.", 429)
+    site = SiteSetting.query.first()
+    if site and site.turnstile_enabled:
+        ok, err = _verify_turnstile(site, request.form.get("cf-turnstile-response", ""), request.remote_addr)
+        if not ok:
+            _record_login_failure(ip, bucket)
+            return _refuse(err)
+    if not _password_ok(user, request.form.get("password", "")):
+        who = f" attempt for '{typed}'" if typed else ""
+        return _refuse_credentials(user, ip, bucket, f"Failed sign-in{who} from {ip}")
+    if user.disabled:
+        said = f"Disabled account sign-in blocked for '{user.email}' from {ip}"
+        return _refuse_credentials(user, ip, bucket, said)
+    return begin_sign_in(user, ip, request.args.get("next") or request.form.get("next"))
+
+
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
         return redirect(url_for("main.index"))
-    site = SiteSetting.query.first()
-    ip = request.remote_addr or "unknown"
     if request.method == "POST":
-        username = request.form.get("username", "").strip()
-        password = request.form.get("password", "")
-        # Look up the user early for the generic-error/activity-log paths
-        # below. IP-based and per-username lockout apply uniformly to every
-        # account, admins included (the old full exemption left admin
-        # password-spraying with no ceiling once IPs could be rotated).
-        user = User.query.filter(func.lower(User.username) == username.lower()).first()
-        blocked, retry = _login_rate_limit_hit(ip, username)
-        if blocked:
-            flash(f"Too many failed attempts. Try again in {max(retry, 1) // 60 + 1} minutes.", "danger")
-            return render_template("login.html"), 429
-        if site and site.turnstile_enabled:
-            token = request.form.get("cf-turnstile-response", "")
-            ok, err = _verify_turnstile(site, token, request.remote_addr)
-            if not ok:
-                _record_login_failure(ip, username)
-                flash(err, "danger")
-                return render_template("login.html")
-        # Verify against a dummy hash when the username is unknown so both
-        # paths pay the same scrypt cost (no timing-based enumeration).
-        password_ok = check_password_hash(user.password_hash if user else _timing_equalizer_hash(), password)
-        if user and password_ok:
-            if user.disabled:
-                # Don't enumerate: same generic invalid-credentials
-                # response an unknown username produces. The activity
-                # log captures the attempt for admin visibility.
-                _record_login_failure(ip, username)
-                from .. import activity
-
-                activity.log(
-                    "login.failed",
-                    user=user,
-                    summary=(f"Disabled account sign-in blocked for '{user.username}' from {ip}"),
-                )
-                flash("Invalid credentials", "danger")
-                return render_template("login.html")
-            next_url = request.args.get("next") or request.form.get("next")
-            # Second factor. If this (admin) account has TOTP enabled, the
-            # password alone isn't enough: stash a short-lived "password
-            # OK, awaiting code" marker and bounce to the MFA challenge.
-            # Crucially we do NOT clear the failure buckets yet — that only
-            # happens once the code verifies (see _finalize_login), so a
-            # stolen password can't reset the lockout budget by itself.
-            safe_next = next_url if (next_url and _is_safe_url(next_url)) else None
-            if user.mfa_active():
-                session["mfa_pending"] = {
-                    "uid": user.id,
-                    "ts": datetime.utcnow().timestamp(),
-                    "next": safe_next,
-                }
-                from .. import activity
-
-                activity.log(
-                    "login.mfa.challenge",
-                    user=user,
-                    summary=f"Password accepted; awaiting MFA code from {ip}",
-                )
-                return redirect(url_for("auth.mfa_challenge"))
-            # 2FA required but not yet enrolled → the one-time setup wizard.
-            # Still half-authenticated until they finish or skip it.
-            if user.mfa_setup_pending():
-                session["mfa_setup"] = {
-                    "uid": user.id,
-                    "ts": datetime.utcnow().timestamp(),
-                    "next": safe_next,
-                }
-                from .. import activity
-
-                activity.log(
-                    "login.mfa.setup",
-                    user=user,
-                    summary=f"Password accepted; 2FA setup wizard shown to {user.username}",
-                )
-                return redirect(url_for("auth.mfa_setup"))
-            return _finalize_login(user, ip, next_url)
-        _record_login_failure(ip, username)
-        from .. import activity
-
-        # Log the failed attempt against the matched user when one
-        # exists (so the User Log shows attempts even on accounts
-        # that aren't currently signed in); fall back to a None
-        # user_id when the username is unknown so we don't drop the
-        # signal entirely.
-        activity.log(
-            "login.failed",
-            user=user,
-            summary=(
-                f"Failed sign-in attempt for '{username}' from {ip}"
-                if username
-                else f"Failed sign-in from {ip}"
-            ),
-        )
-        flash("Invalid credentials", "danger")
+        return _sign_in(request.remote_addr or "unknown")
     return render_template("login.html")
 
 

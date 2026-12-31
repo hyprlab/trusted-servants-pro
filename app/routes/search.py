@@ -462,8 +462,8 @@ def _search_sections(tokens, per_section):
     # --- Users (admin-only) -------------------------------------------------
     if current_user.is_admin():
         users = (
-            User.query.filter(_match([User.username, User.email]))
-            .order_by(User.username)
+            User.query.filter(_match([User.name, User.email, User.username]))
+            .order_by(_sa_func.lower(User.display_name))
             .limit(PER_SECTION)
             .all()
         )
@@ -475,7 +475,7 @@ def _search_sections(tokens, per_section):
                     "icon": "user",
                     "items": [
                         {
-                            "label": u.username,
+                            "label": u.display_name,
                             "snippet": (u.email or "") + " · " + u.role.replace("_", " "),
                             "url": url_for("main.watchtower_access") + "?user_id=" + str(u.id),
                             "icon": "user",

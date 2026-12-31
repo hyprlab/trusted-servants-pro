@@ -13,36 +13,7 @@
       {% if embed %}<input type="hidden" name="embed" value="1">{% endif %}
       {% if _prefill_rid %}<input type="hidden" name="access_request_id" value="{{ _prefill_rid }}">{% endif %}
       <div class="modal-body">
-        <section class="card data-card dlg-section">
-          <div class="dlg-section-intro">
-            <div class="data-card-head">{{ icon('user') }}<span>Profile</span></div>
-            <p>Who this is and how to reach them. They sign in with the username, which is their email unless you change it.</p>
-          </div>
-          <div class="dlg-section-fields">
-            <div class="dlg-fields-2">
-              <label>Email<input name="email" type="email" value="{{ _prefill_email }}" required maxlength="255" autocomplete="off"></label>
-              {# Usernames are email addresses: this one follows Email until
-                 it's typed into (script below). #}
-              <label>Username<input name="username" type="email" value="{{ _prefill_username }}" required maxlength="255"
-                                    placeholder="Their email address" autocomplete="off" data-username-follows-email></label>
-              <label>Name<input name="name" value="{{ _prefill_name }}" placeholder="(optional)"></label>
-              <label>Phone<input name="phone" type="tel" value="{{ _prefill_phone }}" placeholder="(optional)"></label>
-            </div>
-          </div>
-        </section>
-        <section class="card data-card dlg-section">
-          <div class="dlg-section-intro">
-            <div class="data-card-head">{{ icon('key') }}<span>Password</span></div>
-            <p>Generate one, or type your own. It has to meet every rule in the list.</p>
-          </div>
-          {# Password generator. "Generate" asks the server for a random
-             password (auth._generate_password: CSPRNG, no look-alike
-             characters, redrawn until it passes the policy for the
-             username and email typed above) and reveals it so it can be
-             copied. Typing your own works too; the checklist mirrors
-             validate_password_policy and blocks submit until it passes. #}
-          <div class="dlg-section-fields pwgen" data-pwgen>{% include "users/_pwgen_fields.html" %}</div>
-        </section>
+        {{ profile_card(_prefill_email, _prefill_name, _prefill_phone) }}
         <section class="card data-card dlg-section">
           <div class="dlg-section-intro">
             <div class="data-card-head">{{ icon('award') }}<span>Role</span></div>
@@ -70,8 +41,8 @@
               <input type="checkbox" name="send_welcome_email" value="1" checked>
               <span class="mode-track"><span class="mode-thumb"></span></span>
               <span class="user-edit-toggle-label">
-                <b>Email login details to them</b>
-                <span class="muted smaller">Sends the username, password, and a summary of what their role can do. Needs email set up in Settings, Domain / Email.</span>
+                <b>Email them a link for their password</b>
+                <span class="muted smaller">With their role. Turn it off to get the link and pass it on yourself.</span>
               </span>
             </label>
           </div>
@@ -99,15 +70,6 @@
       create.removeAttribute('aria-busy');
     });
   }
-  // The username follows the email until the admin types a different one.
-  var user = document.querySelector('[data-username-follows-email]');
-  var email = user && user.form.elements.email;
-  if (!email) return;
-  var follows = !user.value || user.value === email.value;
-  user.addEventListener('input', function () { follows = !user.value || user.value === email.value; });
-  email.addEventListener('input', function () {
-    if (follows) { user.value = email.value; user.dispatchEvent(new Event('input')); follows = true; }
-  });
 })();
 </script>
 {% if _open_new %}
@@ -121,7 +83,7 @@
     btn.click();
     setTimeout(function () {
       var form = document.getElementById('user-new-form');
-      var f = form && (form.querySelector('.dlg-fields-2 input:invalid') || form.elements.password);
+      var f = form && form.querySelector('.dlg-fields-2 input:invalid');
       if (f) f.focus({ preventScroll: true });
     }, 450);
   });

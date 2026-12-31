@@ -363,10 +363,10 @@ def top_404_ips(days=30, limit=100):
 
 
 def recent_login_user_ips(ips, days=30):
-    """Map ``ip -> username`` for any IP in ``ips`` from which a user
+    """Map ``ip -> name`` for any IP in ``ips`` from which a user
     successfully logged in (or stayed active) within the last ``days``
     days. Used to protect real users' IPs from being blocked off the
-    Watchtower 404s tab. The username is the most-recently-active user
+    Watchtower 404s tab. The name is the most-recently-active user
     seen on that IP. Returns ``{}`` for an empty/falsy input.
 
     A login is "recent" if either the session started or was last active
@@ -378,7 +378,7 @@ def recent_login_user_ips(ips, days=30):
         return {}
     cutoff = datetime.utcnow() - timedelta(days=days)
     rows = (
-        db.session.query(LoginSession.ip, User.username)
+        db.session.query(LoginSession.ip, User.display_name)
         .join(User, User.id == LoginSession.user_id)
         .filter(LoginSession.ip.in_(ips))
         .filter(or_(LoginSession.started_at >= cutoff, LoginSession.last_activity_at >= cutoff))
@@ -386,14 +386,14 @@ def recent_login_user_ips(ips, days=30):
         .all()
     )
     out = {}
-    for ip, username in rows:
+    for ip, name in rows:
         if ip and ip not in out:
-            out[ip] = username
+            out[ip] = name
     return out
 
 
 def recent_login_user_for_ip(ip, days=30):
-    """Username of the most-recently-active user who logged in from ``ip``
+    """Name of the most-recently-active user who logged in from ``ip``
     within the last ``days`` days, or ``None``. Single-IP convenience
     wrapper over :func:`recent_login_user_ips` for the ban-IP guard."""
     ip = (ip or "").strip()

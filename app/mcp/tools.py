@@ -356,7 +356,7 @@ def tool_recent_changes(sess, args):
         "changes": [
             {
                 "at": r.created_at.isoformat() + "Z",
-                "by": r.user.username if r.user else None,
+                "by": r.user.display_name if r.user else None,
                 "summary": r.summary,
             }
             for r in rows

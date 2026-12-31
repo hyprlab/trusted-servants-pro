@@ -612,9 +612,8 @@
 .user-disabled-row .ulist-avatar { background: var(--panel-2); color: var(--muted); }
 .ulist-main { grid-area: main; min-width: 0; }
 .ulist-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-2xs) var(--gap-sm); line-height: 1.35; }
-.ulist-name b, .ulist-handle, .ulist-meta > span { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ulist-name b, .ulist-meta > span { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ulist-name b { font-weight: 650; }
-.ulist-handle { color: var(--muted); font-size: var(--fs-sm); }
 .ulist-name .badge { margin: 0; }
 .ulist-meta { display: flex; flex-wrap: wrap; gap: var(--gap-3xs) var(--gap-xl); margin-top: 2px; font-size: var(--fs-sm); color: var(--muted); }
 .ulist-role { grid-area: role; margin: 0; min-width: 0; }

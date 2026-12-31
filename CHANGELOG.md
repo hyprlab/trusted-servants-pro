@@ -6,6 +6,39 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.13.0] — 2026-12-30
+
+### Added
+
+- An account's password comes from a single-use link (`auth/password_links.py`): the page it opens shows a generated password once, and the account gets it when it has been typed back. New accounts have no password until then, and are labeled "No password" in Users.
+- "Get a link" in the Reset password pane, for people without email and installs that can't send any. "Stop the old password now" ends an account's password and sessions at once.
+- Watchtower > Access requests lists every password link of the last 30 days: why it was sent, by whom, and whether it was used.
+
+### Changed
+
+- Everyone signs in with their email; there are no usernames any more. Accounts that have one can still sign in with it (`User.by_sign_in`), until an admin turns it off in Edit user. New accounts have none, and a changed email is what they sign in with next (`User.set_email`).
+- People are shown by name, or by email when they have none (`User.display_name`), where TS Pro showed usernames. Accounts without a name get their old username as their name, once. Emails about passwords greet them by name.
+- `TSP_ADMIN_USERNAME` isn't needed any more: the first admin signs in with `TSP_ADMIN_EMAIL`. An address in it still counts when no email is set.
+- No password is emailed any more, neither for a new account nor after an admin's reset, and admins neither see nor choose one. The password fields and generator in Add user and Reset password are gone, with `/users/generate-password`.
+- The email of a new account names its role, without the list of what the role can do (`ROLE_PERMISSIONS` is gone).
+- Run Book: **Link existing user** on an account lists the people in the run book first, in a section of their own.
+- Generated passwords are four groups of four letters and digits, without look-alikes (about 93 bits).
+- The setup wizard asks for all four kinds of characters in the first admin's password, as elsewhere.
+- The sidebar, heading and cards come in one by one after every sign-in, also with the login transition off (`login_transitions/sign_in.js`). Devices that ask for less motion still skip it.
+
+### Security
+
+- A reset link no longer gets around two-factor sign-in: accounts with it still need their code.
+- Changing an account's email ends the password links sent to the old one.
+- Failed sign-ins with an old username and with the email count together.
+- A new password signs the account out everywhere else, remembered browsers included (`User.get_id`).
+- Links don't work for disabled accounts, and the page they open stays out of caches and referrers.
+
+### Fixed
+
+- Password links are sent by installs that use the email relay.
+- The page that edits the Recovery contacts form failed to open since the email alerts were added.
+
 ## [6.12.1] — 2026-12-30
 
 ### Changed

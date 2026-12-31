@@ -70,7 +70,7 @@
         <tr{% if not t.active %} class="muted"{% endif %}>
           <td><b>{{ t.name }}</b> <span class="muted small">…{{ t.token_hint }}</span>{% if not t.active %} <span class="muted small">revoked {{ t.revoked_at|fmt_site_local('%b %-d, %Y') }}</span>{% endif %}</td>
           <td>{{ dict(access_levels)[t.access] }}</td>
-          <td class="hide-sm">{{ t.user.username if t.user else '' }}</td>
+          <td class="hide-sm">{{ t.user.display_name if t.user else '' }}</td>
           <td class="hide-sm muted small">{{ t.created_at|fmt_site_local('%b %-d, %Y') }}</td>
           <td class="muted small">{% if t.last_used_at %}{{ t.last_used_at|fmt_site_local('%b %-d, %Y %-I:%M %p') }}{% if t.last_used_ip %} · {{ t.last_used_ip }}{% endif %}{% else %}Never{% endif %}</td>
           <td class="row-actions">
@@ -126,7 +126,7 @@
         {% for c in changes %}
         <tr>
           <td class="muted small">{{ c.created_at|fmt_site_local('%b %-d, %Y %-I:%M %p') }}</td>
-          <td class="hide-sm">{{ c.user.username if c.user else '' }}</td>
+          <td class="hide-sm">{{ c.user.display_name if c.user else '' }}</td>
           <td>{% if c.action == 'mcp.failed' %}<b>Not saved:</b> {% elif c.action == 'mcp.access' %}<b>Access:</b> {% endif %}{{ c.summary }}</td>
         </tr>
         {% endfor %}

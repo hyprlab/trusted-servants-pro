@@ -132,7 +132,7 @@ def mfa_setup():
                 return _expired()
             code = (request.form.get("code") or "").strip()
             if not totp.verify(secret, code):
-                uri = totp.provisioning_uri(secret, user.username, _mfa_issuer())
+                uri = totp.provisioning_uri(secret, user.email, _mfa_issuer())
                 return render_template(
                     "mfa_setup.html",
                     qr=totp.qr_data_uri(uri),
@@ -163,7 +163,7 @@ def mfa_setup():
     if not secret:
         secret = totp.generate_secret()
         session["mfa_setup_wizard_secret"] = secret
-    uri = totp.provisioning_uri(secret, user.username, _mfa_issuer())
+    uri = totp.provisioning_uri(secret, user.email, _mfa_issuer())
     return render_template(
         "mfa_setup.html", qr=totp.qr_data_uri(uri), secret=secret, must_enroll=user.is_admin()
     )

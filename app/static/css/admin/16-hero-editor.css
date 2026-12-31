@@ -396,7 +396,7 @@
   max-height: 52vh;
 }
 .icon-picker-group + .icon-picker-group { margin-top: 12px; }
-.icon-picker-group-title {
+.icon-picker-group-title, .rb-group-title {
   font-size: var(--fs-2xs); font-weight: 600; text-transform: uppercase;
   letter-spacing: .06em; color: var(--muted); padding: 10px 10px 6px;
 }

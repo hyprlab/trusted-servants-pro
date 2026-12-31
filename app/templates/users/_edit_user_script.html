@@ -8,7 +8,7 @@
   const modal = document.getElementById('user-edit-modal');
   if (!modal) return;
   const form = document.getElementById('user-edit-form');
-  const usernameIn = document.getElementById('user-edit-username');
+  const oldUsername = document.getElementById('user-edit-old-username');
   const nameIn = document.getElementById('user-edit-name');
   const emailIn = document.getElementById('user-edit-email');
   const phoneIn = document.getElementById('user-edit-phone');
@@ -20,7 +20,6 @@
   const mfaVal = document.getElementById('user-edit-mfa-val');
   const selfWarn = document.getElementById('user-edit-self-warn');
   const titleEl = document.getElementById('user-edit-title');
-  const pwRow = document.getElementById('user-edit-pw-row');
   const pwBtn = document.getElementById('user-edit-pwreset');
   const ACTION_TEMPLATE = "{{ url_for('auth.users_update', uid=0) }}";
   const CURRENT_UID = "{{ current_user.id }}";
@@ -41,7 +40,9 @@
     const row = document.querySelector('[data-user-row="' + uid + '"]');
     if (!row) return;
     form.action = ACTION_TEMPLATE.replace(/\/0\/update$/, '/' + uid + '/update');
-    usernameIn.value = row.dataset.username || '';
+    oldUsername.hidden = !row.dataset.oldUsername;
+    oldUsername.querySelector('[data-old-username]').textContent = row.dataset.oldUsername;
+    form.elements.old_username.checked = Boolean(row.dataset.oldUsername);
     nameIn.value = row.dataset.name || '';
     emailIn.value = row.dataset.email || '';
     phoneIn.value = row.dataset.phone || '';
@@ -54,17 +55,16 @@
     disabledIn.checked = row.dataset.disabled === '1';
     disabledIn.disabled = isSelf;
     selfWarn.hidden = !isSelf;
-    titleEl.textContent = 'Edit ' + (row.dataset.username || 'user');
-    // Reset password needs an email to send to, as in the row's menu.
-    pwRow.hidden = !row.dataset.email;
+    titleEl.textContent = 'Edit ' + (row.dataset.who);
     pwBtn.dataset.uid = uid;
-    pwBtn.dataset.username = row.dataset.username || '';
+    pwBtn.dataset.name = row.dataset.who;
     pwBtn.dataset.email = row.dataset.email || '';
+    pwBtn.toggleAttribute('data-no-password', row.querySelector('.js-pwreset-open').hasAttribute('data-no-password'));
     syncHidden();
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
-    setTimeout(() => usernameIn.focus(), 50);
+    setTimeout(() => emailIn.focus(), 50);
   }
 
   function close(){

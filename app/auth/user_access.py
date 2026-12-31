@@ -1,20 +1,18 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""An admin's controls over one account's access: unlocking it, resetting
-or generating its password, allowing self-service reset and requiring
+"""An admin's controls over one account's access: unlocking it, sending it a
+link for a new password, allowing self-service reset and requiring
 two-factor sign-in."""
 
 from datetime import datetime
 
-from flask import flash, redirect, request, url_for
+from flask import flash, jsonify, redirect, request, url_for
 from flask_login import current_user, login_required
-from werkzeug.security import generate_password_hash
 
-from ..models import PasswordResetToken, User, db
+from ..models import User, db
+from . import password_emails, password_links
 from .blueprint import bp
 from .lockout import clear_user_lockout
 from .login import _is_safe_url
-from .policy import PASSWORD_GEN_DEFAULT_LENGTH, _generate_password, validate_password_policy
-from .users import _send_welcome_email
 
 
 @bp.route("/users/<int:uid>/unlock", methods=["POST"])
@@ -31,131 +29,79 @@ def users_unlock(uid):
             "user.unlock",
             entity_type="user",
             entity_id=u.id,
-            summary=f"Cleared login lockout for {u.username}",
+            summary=f"Cleared login lockout for {u.email}",
         )
-        flash(f"Login lockout cleared for {u.username}", "success")
+        flash(f"Login lockout cleared for {u.display_name}", "success")
     return redirect(
         url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users")
     )
 
 
+def _back():
+    """To the page the dialog was opened on, or the Users panel."""
+    to = (request.form.get("return_url") or "").strip()
+    if to and _is_safe_url(to):
+        return redirect(to)
+    return redirect(url_for("auth.users", embed=1 if request.form.get("embed") == "1" else None))
+
+
+def _stop_password(user):
+    """The account has no password until its link is used."""
+    from .. import activity
+
+    user.set_password_hash("")
+    db.session.commit()
+    activity.close_session(user, reason="admin_reset")
+
+
+def _log_link(user, *, emailed, stopped):
+    from .. import activity
+
+    how = f"Emailed {user.email} a password link" if emailed else f"Made a password link for {user.email}"
+    said = f"{how}{' and stopped the old password' if stopped else ''}"
+    activity.log("password.link", entity_type="user", entity_id=user.id, summary=said)
+
+
 @bp.route("/users/<int:uid>/reset_password", methods=["POST"])
 @login_required
 def users_reset_password(uid):
-    """Admin action: set a user's password to either a freshly-generated
-    random string or an admin-supplied custom value, then resend the
-    welcome email so the recipient knows what changed. Replaces the
-    earlier "resend welcome" route."""
+    """Send an account a link for a new password. With ``send_email=0`` the
+    answer is the link itself, as JSON, for the admin to pass on: for
+    someone without email, or an install that can't send any. The admin
+    never learns the password."""
     if not current_user.is_admin():
         return redirect(url_for("main.index"))
+    by_email = request.form.get("send_email", "1") == "1"
 
-    # Honor a same-host return_url so the modal can be invoked from
-    # pages other than the Users panel (e.g. Access Requests). Falls
-    # back to the Users panel — preserving the embed=1 hint when the
-    # request came from inside the Settings iframe.
-    def _bounce():
-        ru = (request.form.get("return_url") or "").strip()
-        if ru and _is_safe_url(ru):
-            return redirect(ru)
-        if request.form.get("embed") == "1":
-            return redirect(url_for("auth.users", embed=1))
-        return redirect(url_for("auth.users"))
+    def refuse(message, status=400):
+        if not by_email:
+            return jsonify(error=message), status
+        flash(message, "danger")
+        return _back()
 
-    u = db.session.get(User, uid)
-    if not u:
-        flash("User not found", "danger")
-        return _bounce()
-    send_email = request.form.get("send_email", "1") == "1"
-    if send_email and not u.email:
-        flash(f"{u.username} has no email address on file — set one or use Save without emailing.", "warning")
-        return _bounce()
-
-    # The modal posts the actual password value in both modes — the
-    # previewed "generated" value is now the one that gets saved (was:
-    # server re-rolled at submit, throwing away whatever the admin
-    # had on screen). ``mode`` survives only so the activity-log entry
-    # can still record which path the admin chose.
-    mode = request.form.get("mode", "generate")
-    new_pw = request.form.get("password", "")
-    ok_pol, errs = validate_password_policy(new_pw, username=u.username, email=u.email)
-    if not ok_pol:
-        flash("Password rejected: " + " ".join(errs), "danger")
-        return _bounce()
-
-    if send_email:
-        # Send first; only persist on success so an SMTP failure doesn't
-        # silently invalidate the user's existing password and lock them
-        # out of an account they were otherwise still using.
-        ok, err = _send_welcome_email(u, new_pw, reason="reset")
+    user = db.session.get(User, uid)
+    if user is None:
+        return refuse("User not found.", 404)
+    if user.disabled:
+        return refuse(f"{user.display_name} is disabled, so a link wouldn't work. Turn the account on first.")
+    kind = "admin" if user.has_password else "invite"
+    link, url = password_links.issue(user, kind, by=current_user)
+    if by_email:
+        ok, err = password_emails.send_link(user, kind, url)
         if not ok:
-            flash(f"Could not send password reset email: {err} — password was not changed.", "danger")
-            return _bounce()
-
-    u.password_hash = generate_password_hash(new_pw)
-    # Invalidate every live forgot-password token on this account — an
-    # admin-driven reset supersedes any pending email link the user
-    # may still have in their inbox, and the Access Requests page reads
-    # exactly this signal to decide whether to surface a "pending reset"
-    # row, so consuming the token here clears that row in one motion.
-    (
-        PasswordResetToken.query.filter(
-            PasswordResetToken.user_id == u.id, PasswordResetToken.used_at.is_(None)
-        ).update({"used_at": datetime.utcnow()}, synchronize_session=False)
-    )
+            link.cancelled_at = datetime.utcnow()
+            db.session.commit()
+            return refuse(f"The link wasn't sent: {err}. Nothing has changed.")
+    password_links.cancel(user, but=link)
     db.session.commit()
-    # Clear any active lockout — the user is getting a fresh start.
-    clear_user_lockout(u.username)
-    from .. import activity
-
-    activity.log(
-        "password.reset.admin",
-        entity_type="user",
-        entity_id=u.id,
-        summary=(
-            f"Admin reset password for {u.username} (mode={mode}, email_sent={'yes' if send_email else 'no'})"
-        ),
-    )
-    if send_email:
-        # Two separate flashes → two separate toasts (rather than one
-        # combined notice) so the outcome and the email confirmation read
-        # as distinct messages.
-        flash(f"Password reset for {u.username}.", "success")
-        flash(f"Password reset email sent to {u.email}.", "success")
-    elif mode == "custom":
-        flash(
-            f"Password reset for {u.username}. No email was sent — share the new password with them through another channel.",
-            "success",
-        )
-    else:
-        # Generated password without email is a footgun: the admin needs
-        # to be told the value, since neither the user nor the database
-        # holds it in plaintext anywhere else.
-        flash(
-            f"Password reset for {u.username}. No email was sent — the new password is: {new_pw}", "success"
-        )
-    return _bounce()
-
-
-@bp.route("/users/generate-password", methods=["POST"])
-@login_required
-def users_generate_password():
-    """JSON endpoint behind the Reset Password modal's readout and the
-    Create User form's Generate button. Optional ``length``, and the
-    account's ``username`` / ``email`` so the result never contains
-    them (the policy would reject it on submit). Admin-only."""
-    from flask import jsonify
-
-    if not current_user.is_admin():
-        return jsonify({"error": "forbidden"}), 403
-    pw = _generate_password(
-        request.form.get("length", PASSWORD_GEN_DEFAULT_LENGTH),
-        username=(request.form.get("username") or "").strip() or None,
-        email=(request.form.get("email") or "").strip() or None,
-    )
-    resp = jsonify({"password": pw})
-    # A credential in the body: keep it out of every cache.
-    resp.headers["Cache-Control"] = "no-store"
-    return resp
+    stopped = request.form.get("stop_password") == "1" and user.id != current_user.id
+    if stopped:
+        _stop_password(user)
+    _log_link(user, emailed=by_email, stopped=stopped)
+    if not by_email:
+        return jsonify(url=url, valid_for=password_links.valid_for(kind))
+    flash(f"Link sent to {user.email}. It works once, for {password_links.valid_for(kind)}.", "success")
+    return _back()
 
 
 @bp.route("/users/<int:uid>/reset-allowed", methods=["POST"])
@@ -164,8 +110,6 @@ def users_set_reset_allowed(uid):
     """Toggle the per-user ``password_reset_allowed`` flag. Posted by
     the small switch on each row of Settings → Users. Returns JSON for
     the AJAX caller; falls back to a redirect for noscript form posts."""
-    from flask import jsonify
-
     if not current_user.is_admin():
         return jsonify({"error": "forbidden"}), 403
     u = db.session.get(User, uid)
@@ -173,14 +117,9 @@ def users_set_reset_allowed(uid):
         return jsonify({"error": "not found"}), 404
     allowed = request.form.get("allowed") == "1"
     u.password_reset_allowed = allowed
-    # When toggling reset OFF, invalidate any live tokens already in
-    # the user's inbox — keeping them around would defeat the gate.
+    # Off also stops the links they asked for, not those an admin sent.
     if not allowed:
-        (
-            PasswordResetToken.query.filter(
-                PasswordResetToken.user_id == u.id, PasswordResetToken.used_at.is_(None)
-            ).update({"used_at": datetime.utcnow()}, synchronize_session=False)
-        )
+        password_links.cancel(u, kinds=("forgot",))
     db.session.commit()
     from .. import activity
 
@@ -188,7 +127,7 @@ def users_set_reset_allowed(uid):
         "user.reset_gate",
         entity_type="user",
         entity_id=u.id,
-        summary=(f"{'Enabled' if allowed else 'Disabled'} self-service password reset for {u.username}"),
+        summary=(f"{'Enabled' if allowed else 'Disabled'} self-service password reset for {u.email}"),
     )
     if request.headers.get("X-Requested-With") == "fetch":
         return jsonify(ok=True, allowed=allowed)
@@ -205,8 +144,6 @@ def users_set_mfa(uid):
     wizard at their next login. Turning it OFF fully clears 2FA (requirement,
     enrolment, secret, recovery codes). Posted by the per-row switch in
     Settings → Users; returns JSON for the AJAX caller."""
-    from flask import jsonify
-
     if not current_user.is_admin():
         return jsonify({"error": "forbidden"}), 403
     u = db.session.get(User, uid)
@@ -229,7 +166,7 @@ def users_set_mfa(uid):
         "user.mfa_gate",
         entity_type="user",
         entity_id=u.id,
-        summary=(f"{'Enabled' if want else 'Disabled'} two-factor authentication for {u.username}"),
+        summary=(f"{'Enabled' if want else 'Disabled'} two-factor authentication for {u.email}"),
     )
     if request.headers.get("X-Requested-With") == "fetch":
         return jsonify(ok=True, required=want)

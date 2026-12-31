@@ -5,8 +5,11 @@ const T = window.TSPTransitions;
 const form = document.getElementById('login-form');
 const split = document.querySelector('.login-split');
 const chosen = split ? split.dataset.transition : 'off';
-const plays = chosen !== 'off' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const moves = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const plays = chosen !== 'off' && moves;
 const keep = (key, value) => { try { sessionStorage.setItem(key, value); } catch (_) {} };
+// Whatever plays here, the first page's parts come in one by one (admin/entrance.js).
+const markEntrance = () => { if (moves) keep('tsp-login-enter', '1'); };
 
 // Pick up a flash stashed by a previous failed login so the user sees
 // the error even though we did a full reload to refresh Turnstile/CSRF.
@@ -40,7 +43,7 @@ async function enter(url) {
     stage = await T.stage(split, 'spectrum');
   }
   await stage.play();
-  keep('tsp-login-enter', '1');   // the page's parts come in one by one (admin/entrance.js)
+  markEntrance();
   window.location.assign(url);
 }
 
@@ -78,13 +81,13 @@ async function signIn() {
   return enter(finalUrl).catch(() => window.location.assign(finalUrl));
 }
 
-// Left by a sign-in that stopped at its two-factor code.
+// Left by a sign-in that was refused, or stopped at its two-factor code.
 try { sessionStorage.removeItem('tsp-login-enter'); } catch (_) {}
 surfaceStashedFlash();
 if (form) form.addEventListener('submit', e => {
   const button = form.querySelector('.login-submit');
   if (button) button.classList.add('is-loading');
-  if (!plays) return;
+  if (!plays) { markEntrance(); return; }
   e.preventDefault();
   signIn().catch(() => { form.submit(); });
 });

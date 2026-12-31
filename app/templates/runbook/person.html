@@ -37,7 +37,7 @@
         <label>Notes<textarea name="notes" rows="3" placeholder="When to call, who to ask for">{{ person.notes if person }}</textarea></label>
         {% if person %}<div class="rb-side-actions"><button class="btn btn-sm" formaction="{{ url_for('main.runbook_left', person_id=person.id) }}" name="has_left" value="{{ 0 if person.has_left else 1 }}">{% if person.has_left %}{{ icon('rotate-ccw') }} They haven't left{% else %}{{ icon('log-out') }} Mark as left{% endif %}</button></div>{% endif %}</div>
       {% if user %}<div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('log-in') }}Linked TS Pro account</h3>
-        <dl class="pe-facts"><dt>Username</dt><dd>{{ user.username }}</dd>
+        <dl class="pe-facts"><dt>Signs in with</dt><dd>{{ user.email }}</dd>
           <dt>Sign-in</dt><dd>{{ 'Disabled' if user.disabled else 'Still works' ~ (', as an admin' if user.is_admin()) }}</dd>
           {% if user.alert_groups %}<dt>Email alerts</dt><dd>{{ user.alert_groups|map(attribute='name')|join(', ') }}</dd>{% endif %}</dl>
         <div class="rb-side-actions"><button type="button" class="btn btn-sm" data-open-modal="settings-modal" data-settings-tab="users">Open Users</button>

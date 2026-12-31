@@ -5,6 +5,9 @@ sign-in sessions, password reset tokens and MCP tokens."""
 from datetime import datetime
 
 from flask_login import UserMixin
+from sqlalchemy import func
+from sqlalchemy.ext.hybrid import hybrid_property
+from werkzeug.security import check_password_hash
 
 from .base import db
 from .second_factor import SecondFactor
@@ -14,16 +17,19 @@ ROLES = ("admin", "editor", "intergroup_member", "viewer")
 
 class User(SecondFactor, UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    # An email address for every account created since usernames became
-    # emails; older accounts may keep a plain name (see auth.is_email_username).
+    # People sign in with their email, and this is the same address. An account
+    # from before that may still have its old username here, which works for
+    # signing in too (old_username). No new ones are given out.
     username = db.Column(db.String(255), unique=True, nullable=False, index=True)
     email = db.Column(db.String(255), unique=True, nullable=False)
-    password_hash = db.Column(db.String(255), nullable=False)
+    # Empty until the account has a password: they get one from a link
+    # (auth/password_links.py).
+    password_hash = db.Column(db.String(255), nullable=False, default="")
+    # When it last changed; empty for one from before this was kept.
+    password_set_at = db.Column(db.DateTime)
     role = db.Column(db.String(32), nullable=False, default="viewer")
     # Optional display name (first + last, or however the admin
-    # chooses to address them). Distinct from ``username`` — username
-    # is the login handle and stays in the form it was registered
-    # with; ``name`` is the friendly form ("Jane D.") used wherever
+    # chooses to address them), such as "Jane D.", used wherever
     # the portal shows a person rather than an account, including
     # welcome emails, the Trusted Servants list pre-fill, and the
     # admin Users table.
@@ -107,6 +113,61 @@ class User(SecondFactor, UserMixin, db.Model):
     # preserved so re-enabling restores access without re-creating the
     # account or losing its history.
     disabled = db.Column(db.Boolean, nullable=False, default=False)
+
+    @hybrid_property
+    def display_name(self):
+        """What to call them: their name, or else their email."""
+        return self.name or self.email or self.username
+
+    @display_name.inplace.expression
+    @classmethod
+    def _display_name_in_sql(cls):
+        return func.coalesce(func.nullif(cls.name, ""), func.nullif(cls.email, ""), cls.username)
+
+    @property
+    def old_username(self):
+        """The username they can still sign in with, or ""."""
+        return "" if self.username.lower() == self.email.lower() else self.username
+
+    @classmethod
+    def by_sign_in(cls, typed, but=None):
+        """The account ``typed`` signs in to: the one with that email, or
+        else that old username. ``but`` leaves one account out."""
+        typed = (typed or "").strip().lower()
+        others = cls.query.filter(cls.id != (but.id if but else 0))
+        if not typed:
+            return None
+        return (
+            others.filter(func.lower(cls.email) == typed).first()
+            or others.filter(func.lower(cls.username) == typed).first()
+        )
+
+    def set_email(self, email):
+        """Another address, which they sign in with from now on. An old
+        username stays."""
+        if not self.old_username:
+            self.username = email
+        self.email = email
+
+    @property
+    def has_password(self):
+        return bool(self.password_hash)
+
+    def check_password(self, password):
+        return self.has_password and check_password_hash(self.password_hash, password or "")
+
+    def set_password_hash(self, password_hash):
+        """Give the account another password, or none (""). Every session
+        and remembered browser it was signed in with ends (get_id)."""
+        self.password_hash = password_hash
+        self.password_set_at = datetime.utcnow()
+
+    def get_id(self):
+        """Flask-Login hook: what sessions and remember-me cookies hold.
+        It changes with the password, which signs out every other device."""
+        if self.password_set_at is None:
+            return str(self.id)
+        return f"{self.id}-{self.password_set_at:%Y%m%d%H%M%S%f}"
 
     @property
     def is_active(self):
@@ -371,29 +432,41 @@ class LoginSession(db.Model):
 
 
 class PasswordResetToken(db.Model):
-    """Single-use, time-limited token for the public forgot-password flow.
-
-    Only the SHA-256 hash of the token is stored — the plaintext is
-    sent to the user's inbox once and never re-derivable from the row.
-    A row is consumed by setting ``used_at`` so the same link can't be
-    replayed even within its expiry window. Cleanup of expired/used
-    rows happens lazily when new tokens are issued."""
+    """A single-use link that gives an account a password
+    (auth/password_links.py). Only the SHA-256 of its token is stored.
+    ``kind`` is why it was sent: ``forgot`` (they asked), ``admin`` (an
+    admin sent it) or ``invite`` (the account's first password)."""
 
     __tablename__ = "password_reset_token"
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True)
     token_hash = db.Column(db.String(64), nullable=False, unique=True, index=True)
+    kind = db.Column(db.String(16), nullable=False, default="forgot")
+    # The admin who sent it.
+    issued_by_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"))
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     expires_at = db.Column(db.DateTime, nullable=False)
     used_at = db.Column(db.DateTime)
+    # Replaced by a newer link, or the account got its password another way.
+    cancelled_at = db.Column(db.DateTime)
+    # The password the page last showed, hashed. It becomes the account's
+    # once they have typed it back.
+    pending_hash = db.Column(db.String(255))
     requested_ip = db.Column(db.String(64))
 
     user = db.relationship("User", foreign_keys=[user_id])
+    issued_by = db.relationship("User", foreign_keys=[issued_by_id])
+
+    @property
+    def status(self):
+        if self.used_at is not None:
+            return "used"
+        if self.cancelled_at is not None:
+            return "cancelled"
+        return "live" if self.expires_at > datetime.utcnow() else "expired"
 
     def is_valid(self):
-        if self.used_at is not None:
-            return False
-        return self.expires_at > datetime.utcnow()
+        return self.status == "live"
 
 
 class McpToken(db.Model):

@@ -2,11 +2,11 @@
 """Watchtower pages: overview, visitors, 404s, access, deletes and
 requests."""
 
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from flask import flash, jsonify, redirect, render_template, request, url_for
 
-from ..models import AccessRequest, Library, Meeting, PasswordResetToken, SiteSetting, UrlRedirect, User, db
+from ..models import AccessRequest, Library, Meeting, SiteSetting, UrlRedirect, User, db
 from .core import admin_required, bp
 from .form_submissions import _csv_cell
 from .redirects import _normalize_redirect_pair
@@ -27,7 +27,7 @@ def _user_log_event_dict(ev, label_for):
         "entity_id": ev.entity_id,
         "created_at": ev.created_at,
         "user_id": ev.user_id,
-        "username": (ev.user.username if ev.user else None),
+        "who": (ev.user.display_name if ev.user else None),
     }
 
 
@@ -368,7 +368,7 @@ def watchtower_not_found():
             .all()
         }
         # IPs a real user signed in from within the last 30 days, mapped
-        # to the username — the table greys out their Block button.
+        # to the name — the table greys out their Block button.
         trusted_ips = wt.recent_login_user_ips(recent_ips)
 
     # Chart geometry is built server-side (app/charts.py) so the template
@@ -481,7 +481,7 @@ def watchtower_access():
     from .. import activity
     from .. import watchtower as wt
 
-    users = User.query.order_by(User.username).all()
+    users = User.query.order_by(db.func.lower(User.display_name)).all()
     raw_uid = request.args.get("user_id")
     show_all = raw_uid is None or (raw_uid or "").lower() == "all"
     selected = None
@@ -576,7 +576,7 @@ def watchtower_deletes():
                 "original_filename": row.original_filename,
                 "title": row.title,
                 "deleted_at": row.deleted_at,
-                "deleter": deleter.username if deleter else "(unknown)",
+                "deleter": deleter.display_name if deleter else "(unknown)",
                 "expires_at": row.expires_at,
                 "days_left": days_left,
                 "crumbs": crumbs,
@@ -587,10 +587,19 @@ def watchtower_deletes():
     )
 
 
+def _blocked_ips(requests):
+    """The blocks on the addresses these requests came from, by address."""
+    from ..models import IPBlock
+
+    ips = {r.ip_address for r in requests if r.ip_address}
+    lasts = IPBlock.expires_at.is_(None) | (IPBlock.expires_at > datetime.utcnow())
+    return {b.ip: b for b in IPBlock.query.filter(IPBlock.ip.in_(ips), lasts)} if ips else {}
+
+
 @bp.route("/watchtower/requests")
 @admin_required
 def watchtower_requests():
-    """Access-request inbox + active password resets. Action URLs
+    """Access-request inbox and the password links. Action URLs
     (mark handled, archive, delete) still post to the legacy
     /access-requests/<id>/* endpoints so back-compat is automatic."""
     view = (request.args.get("view") or "active").strip().lower()
@@ -607,99 +616,8 @@ def watchtower_requests():
         items = q.order_by(AccessRequest.status.asc(), AccessRequest.created_at.desc()).all()
     archived_count = AccessRequest.query.filter_by(is_archived=True).count()
     active_count = AccessRequest.query.filter_by(is_archived=False).count()
-    pending_resets = []
-    recent_resets = []
-    if view == "active":
-        now = datetime.utcnow()
-        live_tokens = (
-            PasswordResetToken.query.filter(
-                PasswordResetToken.used_at.is_(None), PasswordResetToken.expires_at > now
-            )
-            .order_by(PasswordResetToken.created_at.desc())
-            .all()
-        )
-        seen = {}
-        for tok in live_tokens:
-            if tok.user_id not in seen:
-                seen[tok.user_id] = tok
-        for tok in seen.values():
-            u = db.session.get(User, tok.user_id)
-            if u:
-                mins = max(0, int((tok.expires_at - now).total_seconds() // 60))
-                pending_resets.append((u, tok, mins))
-        cutoff = now - timedelta(days=30)
-        all_tokens = (
-            PasswordResetToken.query.filter(PasswordResetToken.created_at >= cutoff)
-            .order_by(PasswordResetToken.created_at.desc())
-            .all()
-        )
-        for tok in all_tokens:
-            u = db.session.get(User, tok.user_id)
-            if not u:
-                continue
-            if tok.used_at is not None:
-                status = "used"
-                effective_at = tok.used_at
-            elif tok.expires_at <= now:
-                status = "expired"
-                effective_at = tok.expires_at
-            else:
-                status = "pending"
-                effective_at = tok.created_at
-            recent_resets.append(
-                {
-                    "kind": "self_service",
-                    "username": u.username,
-                    "email": u.email or "",
-                    "status": status,
-                    "requested_at": tok.created_at,
-                    "effective_at": effective_at,
-                    "actor": u.username,
-                }
-            )
-        from ..models import ActivityLog
-
-        admin_resets = (
-            ActivityLog.query.filter(
-                ActivityLog.action == "password.reset.admin", ActivityLog.created_at >= cutoff
-            )
-            .order_by(ActivityLog.created_at.desc())
-            .limit(200)
-            .all()
-        )
-        for ev in admin_resets:
-            target = db.session.get(User, ev.entity_id) if ev.entity_id else None
-            actor = db.session.get(User, ev.user_id) if ev.user_id else None
-            recent_resets.append(
-                {
-                    "kind": "admin",
-                    "username": target.username if target else f"user #{ev.entity_id}",
-                    "email": (target.email if target else "") or "",
-                    "status": "admin_reset",
-                    "requested_at": ev.created_at,
-                    "effective_at": ev.created_at,
-                    "actor": actor.username if actor else "(deleted user)",
-                    "summary": ev.summary or "",
-                }
-            )
-        recent_resets.sort(key=lambda r: r["requested_at"], reverse=True)
-        recent_resets = recent_resets[:100]
-    # Which of the displayed requests' IPs are currently blocked? Map
-    # ip -> IPBlock row so each row can render Block vs Unblock.
-    from ..models import IPBlock
-
-    req_ips = {r.ip_address for r in items if r.ip_address}
-    blocked_ips = {}
-    if req_ips:
-        now2 = datetime.utcnow()
-        for b in (
-            IPBlock.query.filter(IPBlock.ip.in_(req_ips))
-            .filter(IPBlock.expires_at.is_(None) | (IPBlock.expires_at > now2))
-            .all()
-        ):
-            blocked_ips[b.ip] = b
     # Accounts whose email matched a request's when it came in.
-    from ..auth import ROLE_LABELS
+    from ..auth import ROLE_LABELS, password_links
 
     _uids = {r.existing_user_id for r in items if r.existing_user_id}
     existing_users = {u.id: u for u in User.query.filter(User.id.in_(_uids)).all()} if _uids else {}
@@ -712,9 +630,8 @@ def watchtower_requests():
         role_labels=ROLE_LABELS,
         archived_count=archived_count,
         active_count=active_count,
-        pending_resets=pending_resets,
-        recent_resets=recent_resets,
-        blocked_ips=blocked_ips,
+        password_links=password_links.recent() if view == "active" else [],
+        blocked_ips=_blocked_ips(items),
     )
 
 

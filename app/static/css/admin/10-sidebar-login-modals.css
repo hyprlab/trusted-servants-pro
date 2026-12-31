@@ -217,7 +217,7 @@ a.dlog-tree-label:hover { text-decoration: underline; }
 .login-still, .login-still * { transition: none !important; animation: none !important; }
 
 html.login-fade-in body { animation: login-page-fade-in 650ms ease-out both; }
-/* The first page after a login transition waits for admin/entrance.js, which
+/* The first page after signing in waits for admin/entrance.js, which
    brings its parts in one by one. Should that not run, the page shows itself. */
 html.login-enter .layout { opacity: 0; animation: login-page-fade-in 400ms ease-out 2.5s forwards; }
 @keyframes login-page-fade-in {

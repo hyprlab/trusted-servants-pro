@@ -8,7 +8,7 @@ from .blueprint import bp
 from .lockout import currently_locked_usernames, user_lockout_expires_in
 from .login import _verify_turnstile
 from .password_reset import send_existing_account_help
-from .policy import ROLE_LABELS, is_email_username
+from .policy import ROLE_LABELS, is_email_address
 
 # Kept importable from ``app.auth``: the names other modules import from it.
 __all__ = [
@@ -16,7 +16,7 @@ __all__ = [
     "_verify_turnstile",
     "bp",
     "currently_locked_usernames",
-    "is_email_username",
+    "is_email_address",
     "send_existing_account_help",
     "user_lockout_expires_in",
 ]

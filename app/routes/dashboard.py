@@ -353,7 +353,7 @@ def index():
                 locked_accounts.append(
                     {
                         "id": u.id,
-                        "username": u.username,
+                        "name": u.display_name,
                         "expires_in_minutes": (user_lockout_expires_in(u.username) // 60) + 1,
                     }
                 )
@@ -516,8 +516,7 @@ def api_online_users():
         users=[
             {
                 "id": u.id,
-                "username": u.username,
-                "name": (u.name or "").strip(),
+                "name": u.display_name,
                 "email": u.email or "",
                 "role": u.role,
                 "last_seen_at": u.last_seen_at.isoformat() + "Z" if u.last_seen_at else None,
