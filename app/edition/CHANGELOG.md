@@ -6,6 +6,8 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+## [6.20.0-marathon.1] — 2026-12-31
+
 ### Added
 
 - Reset two-factor, from TS Pro, in Settings > Your Access and in a user's menu.

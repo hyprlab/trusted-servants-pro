@@ -5,6 +5,8 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+## 6.20.0-marathon.1 — 2026-12-31 (latest)
+
 New features:
 
 - Reset two-factor in Your Access, to move to a new phone or authenticator
@@ -14,7 +16,7 @@ Changes:
 
 - update to TS Pro 6.20.0
 
-## 6.19.1-marathon.1 — 2026-12-31 (latest)
+## 6.19.1-marathon.1 — 2026-12-31
 
 Changes:
 
