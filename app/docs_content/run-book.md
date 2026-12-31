@@ -24,8 +24,8 @@ sidebar for every admin.
 
 ## Procedures
 
-A procedure is a set of steps to follow, written like any other text in TS Pro,
-with pictures. Every run book starts with seven about TS Pro itself:
+A procedure is a set of steps to follow, with pictures. Every run book starts
+with seven about TS Pro itself:
 
 - Update TS Pro from the terminal
 - How automatic updates work
@@ -40,6 +40,10 @@ and delete the procedures you don't need; they don't come back.
 
 Under the list are outlines for three more: the website is down, a Zoom meeting
 won't start, and a new admin takes over.
+
+The text looks finished while you write it. Use the toolbar, or type Markdown,
+which shows only where the caret is: `## ` starts a heading and `1. ` a numbered
+list. Click a cell of a table to change it.
 
 Earlier versions are kept. A procedure can also remind admins to check that it
 is still right: choose **Mark as checked** once you have.
