@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_help_chip.html" import chip, hrow %}
-{% from "_md_toolbar.html" import md_toolbar %}
+{% from "_md_live.html" import md_live %}
 {% from "_featured_image_field.html" import featured_image_field %}
 {% set _is_new = post is none %}
 {% set _p = post %}
@@ -176,26 +176,13 @@
           <textarea name="summary" rows="3" data-event-tag-target
                     placeholder="One or two sentences — what is this and why does it matter?">{{ (_p.summary_raw if _p else '') or '' }}</textarea>
         </label>
-        {# Side-by-side Write | Preview (the shared live md-editor, same
-           layout as the meeting description). Preview renders through the
-           ``markdown_block`` filter the public post page uses (Markdown and
-           inline HTML, bleach-allowlisted), with any {event_*} tags
-           resolved against the Starts / Ends fields as currently typed —
-           see ``data-md-event-tokens`` in admin/forms.js's initMdEditor. A <div>,
-           not a <label>: clicks on the preview pane would otherwise be
-           forwarded to the first button inside it. #}
-        <div class="form-field-block">{% call hrow('Body') %}The full text of the post. <strong>Markdown and HTML are supported</strong> — headings, <code>**bold**</code>, lists, and links all render on the public page. The preview pane shows it as visitors will see it.{% endcall %}
-          <div class="md-editor md-editor-live post-body-md" data-md-editor data-md-live="1"
-               data-md-mode="block" data-md-event-tokens>
-            {{ md_toolbar() }}
-            <div class="md-editor-pane md-editor-pane-write active">
-              <textarea name="body" rows="16" data-event-tag-target
-                        placeholder="The full body of the post. Markdown and HTML supported.">{{ (_p.body_raw if _p else '') or '' }}</textarea>
-            </div>
-            <div class="md-editor-pane md-editor-pane-preview active">
-              <div class="md-editor-preview"><p class="muted smaller">Nothing to preview yet.</p></div>
-            </div>
-          </div>
+        {# The public page shows it through ``markdown_block``. The
+           {event_*} tags show the date they stand for, from the Starts /
+           Ends fields as they are (post_edit/_event_scripts.html). A <div>,
+           not a <label>: clicks on the text would otherwise go to the first
+           button inside it. #}
+        <div class="form-field-block">{% call hrow('Body') %}The full text of the post. Use the toolbar, or type Markdown: headings, <code>**bold**</code>, lists and links. HTML works too. It looks as visitors will see it.{% endcall %}
+          {{ md_live('body', _p.body_raw if _p else '', 'Body', 'The full body of the post.', mode='block', tags='\\{event_[a-z_]+\\}', attrs={'data-event-tag-target': true}) }}
         </div>
         {% include "_event_tag_palette.html" %}
       </div>

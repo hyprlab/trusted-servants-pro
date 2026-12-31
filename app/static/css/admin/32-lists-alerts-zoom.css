@@ -332,7 +332,6 @@ html[data-theme="dark"] .post-chip-danger { background: rgba(220, 38, 38, 0.22);
 .alert-posted-row { display: flex; flex-wrap: wrap; gap: var(--gap-md) var(--gap-xl); align-items: stretch; }
 .alert-posted-row input[type="datetime-local"] { flex: 0 1 260px; }
 .form .alert-posted-row label.check { flex: 0 1 auto; align-items: center; font-weight: 600; }
-.alert-message-md .md-editor-pane-write textarea { min-height: 110px; }
 .alert-form .check > span > span { display: block; font-weight: 400; }
 .alert-preview-label { display: block; margin-bottom: 6px; font-weight: 600; }
 

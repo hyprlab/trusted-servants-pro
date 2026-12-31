@@ -9,7 +9,26 @@ widget.
 
 ## Unreleased
 
-## 6.18.0 — 2026-12-31 (latest)
+## 6.19.0 — 2026-12-31 (latest)
+
+New features:
+
+- One editor for everything written in Markdown: the text looks finished while you write it, with the Markdown shown only where you type
+- Tables, changed right in their cells
+- Posts saved as HTML open as formatted text
+- Announcements and events: date tags show the event's date while you write
+
+Changes:
+
+- No more separate preview beside announcements, events, stories, blog posts, readings, meeting descriptions, Zoom Tech Training, Email List updates and the Alert Bar
+
+Fixes:
+
+- Two-factor sign-in: someone with only an admin's password could skip the required setup
+- Two-factor sign-in: a sign-in left open on the setup page could get in without a code
+- Two-factor sign-in: the key being set up was readable in the browser's cookie
+
+## 6.18.0 — 2026-12-31
 
 New features:
 

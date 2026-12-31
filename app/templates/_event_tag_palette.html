@@ -31,7 +31,7 @@
       <div class="event-tags-group-label">{{ _g.label }}</div>
       <div class="event-tags-chips">
         {% for _t in _g.tags %}
-        <button type="button" class="event-tag" data-event-tag="{{ _t.tag }}"
+        <button type="button" class="event-tag" data-md-insert data-event-tag="{{ _t.tag }}"
                 title="{{ _t.desc }} — click to insert {{ _t.tag }}">
           <code class="event-tag-name">{{ _t.tag }}</code>
           <span class="event-tag-ex" data-tag-example>{{ _t.example }}</span>

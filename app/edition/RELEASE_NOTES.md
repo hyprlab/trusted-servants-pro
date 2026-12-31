@@ -5,8 +5,13 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+Changes:
+
+- update to TS Pro 6.19.0: the Alert Bar's message and details look finished while you write them
+
 Fixes:
 
+- two-factor sign-in: someone with only an admin's password could skip the required setup
 - the two-factor key a group was setting up was readable in the browser's cookie
 
 ## 6.18.0-marathon.1 — 2026-12-31 (latest)

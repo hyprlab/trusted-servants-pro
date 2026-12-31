@@ -29,6 +29,8 @@
 <script src="{{ url_for('static', filename='js/admin/watchtower.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/admin/fe-sync.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/admin/ui-helpers.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/admin/markdown-live.js', v=app_build_id) }}"
+  data-parts="{{ url_for('static', filename='vendor/codemirror-6.44.5/codemirror.js', v=app_build_id) }}{% for part in ['inline', 'preview', 'html', 'tags', 'table-text', 'tables', 'editor'] %} {{ url_for('static', filename='js/md_live/' ~ part ~ '.js', v=app_build_id) }}{% endfor %}"></script>
 <script src="{{ url_for('static', filename='js/admin/watchtower-charts.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/admin/controls.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/admin/entrance.js', v=app_build_id) }}"></script>

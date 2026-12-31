@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_help_chip.html" import chip, hrow %}
-{% from "_md_toolbar.html" import md_toolbar %}
+{% from "_md_live.html" import md_live %}
 {% set _new = reading is none %}
 {% set _lib_url = url_for('main.intergroup_library_detail', slug=library.public_slug) if library.is_intergroup else url_for('main.library_detail', slug=library.public_slug) %}
 {% block heading %}{{ 'Add a file' if _new else reading.title }}{% endblock %}
@@ -79,15 +79,7 @@
           </div>
 
           <div class="reading-panel" data-content-panel="paste"{% if _mode != 'paste' %} hidden{% endif %}>
-            <div class="md-editor md-editor-live post-body-md" data-md-editor data-md-live="1">
-              {{ md_toolbar() }}
-              <div class="md-editor-pane md-editor-pane-write active">
-                <textarea name="body" rows="14" placeholder="Type or paste the text. It opens as a document.">{{ (reading.body if reading else '') or '' }}</textarea>
-              </div>
-              <div class="md-editor-pane md-editor-pane-preview active">
-                <div class="md-editor-preview"><p class="muted smaller">Nothing to preview yet.</p></div>
-              </div>
-            </div>
+            {{ md_live('body', reading.body if reading else '', 'Text', 'Type or paste the text. It opens as a document.', rows=14) }}
           </div>
 
           <div class="reading-panel" data-content-panel="link"{% if _mode != 'link' %} hidden{% endif %}>

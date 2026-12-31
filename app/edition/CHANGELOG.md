@@ -6,6 +6,10 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+### Changed
+
+- TS Pro 6.19.0.
+
 ### Security
 
 - The two-factor secret a group is setting up is encrypted in the session cookie, which is signed but readable, at sign-in and from its profile (`marathons/second_factor.py`).

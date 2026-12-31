@@ -13,6 +13,7 @@ from markupsafe import Markup
 # Shared with the blog conversion (blog_convert), which has to read
 # the same as this filter.
 from ..blog_convert import block_breaks as _markdown_block_breaks
+from ..html_as_markdown import as_markdown
 
 
 def file_type(src):
@@ -185,6 +186,15 @@ def markdown_block_filter(value):
     prepped = _markdown_block_breaks(str(value))
     html = md_lib.markdown(prepped, extensions=["extra", "nl2br", "sane_lists"])
     return Markup(_clean_html(html, SAFE_RICH_TAGS, SAFE_RICH_ATTRS))
+
+
+def as_markdown_filter(value, mode=""):
+    """What the Markdown editor (_md_live.html) opens a field of HTML as, or
+    None when the text is the same. ``mode`` is how the page shows it."""
+    render = markdown_block_filter if mode in ("block", "doc") else markdown_filter
+    text = str(value or "").replace("\r\n", "\n")
+    opened = as_markdown(text, render)
+    return opened if opened != text else None
 
 
 def truncate_html_filter(value, length=200, end="…", leeway=5):
@@ -418,6 +428,7 @@ def register_filters(app):
     app.template_filter("markdown_plain")(markdown_plain_filter)
     app.template_filter("markdown_inline")(markdown_inline_filter)
     app.template_filter("markdown_block")(markdown_block_filter)
+    app.template_filter("as_markdown")(as_markdown_filter)
     app.template_filter("truncate_html")(truncate_html_filter)
     app.template_filter("initials")(initials_filter)
     app.template_filter("from_json")(from_json_filter)

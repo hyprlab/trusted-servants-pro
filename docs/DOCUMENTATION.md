@@ -141,11 +141,25 @@ Tools: `list_screens`, `read_screen`, `submit_form`, `list_actions`, `call_actio
 
 Nothing is sent until outgoing email is set up under **Settings → Domain / Email**. Emails to visitors, and to people about their own account, aren't in the list.
 
+## Writing in Markdown
+
+Announcements, events, stories, blog posts, meeting descriptions, readings, Zoom Tech Training, Email List updates, the Alert Bar and the Run Book's procedures have the same editor. The text looks finished while you write it.
+
+- **Formatting:** use the toolbar, or type Markdown: `## ` starts a heading, `1. ` a numbered list and `- ` a bulleted one, and `**bold**` is bold. The signs show only where the caret is.
+- **Lists:** Tab moves an item in and Shift+Tab out.
+- **Tables:** click a cell to change it. The buttons to add and delete rows and columns are under the table.
+- **Links:** a click opens a link in a new tab, so go into its text with the arrow keys to change it.
+- **Find and replace:** Ctrl+F, or Cmd+F on a Mac.
+- **Markdown** shows the text as it is saved.
+- **HTML:** a text saved as HTML, such as a post from WordPress, opens as formatted text and is saved as Markdown once you change it. What Markdown can't say stays HTML: it shows as it looks, and a click shows its code.
+- **Tags:** `{event_date}` and the others show the event's date, once it has one.
+
 ## Run book
 
 The run book is where the admins write down what keeps things running. Only admins see it, and it is off until you turn on **Run Book** under **Settings → Modules**.
 
 - **Procedures** are steps to follow, written like any other text in TS Pro, with pictures. Every run book starts with seven about TS Pro itself: updating it from the terminal, how automatic updates work, managing the Docker containers, backing it up, restoring a backup, and using TS Pro Relay and TS Pro Backup. Fill in the text in italics, which only your group knows, and delete the ones you don't need. They are your own copies: later versions of TS Pro don't change them or bring a deleted one back. Under the list are outlines for more: the website is down, a Zoom meeting that won't start and a new admin. A procedure can remind admins to check that it is still right.
+- **Writing a procedure:** see [Writing in Markdown](#writing-in-markdown).
 - **Accounts** are the accounts the group depends on: what each is for, where its password is kept, when it was last changed, whether it has two-factor authentication and each way to get a code, where to get help and who can sign in. **Website** opens its sign-in page in a new tab. Click one to open its page, where you also add its people and services. **Link existing user** lists the people already in the run book first, then the Intergroup members, the Public Information Chair and the TS Pro users, and **Someone new** is for anyone else. **Remove** beside a name takes that person off the account; they stay in the run book. When its password is changed, choose **Mark password changed** there: anyone who has left is taken off, and everyone else shows as needing the new password until you choose **Mark as given**. If you have the same email address in the run book as in TS Pro, you are left out.
 - **Two-factor methods:** with **Two-factor authentication** on, add a row for each way to get into the account: an authenticator app, email, text message, phone call, passkey, security key, backup codes or something else. Say where the code comes from, such as the email address or whose phone it is. Never write the codes themselves.
 - **Icons:** an account gets the logo that goes with its name or its sign-in page, such as DigitalOcean's for digitalocean.com. A service gets one by its name, or else that of its account. Click the icon beside the name to choose another: app logos, Material, Font Awesome, everything on Iconify, or your own PNG or SVG. **Pick automatically** goes back to the logo, and **No icon** leaves it plain. Your server downloads the icons and keeps them in its data folder. The names of your accounts aren't sent anywhere; what you type in the icon search goes to Iconify.

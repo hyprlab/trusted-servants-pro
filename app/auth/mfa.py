@@ -8,9 +8,10 @@ from flask import flash, redirect, render_template, request, session, url_for
 from flask_login import current_user
 
 from ..models import SiteSetting, User, db
+from . import setup_secret
 from .blueprint import bp
 from .lockout import _login_rate_limit_hit, _record_login_failure
-from .login import _finalize_login
+from .login import _finalize_login, begin_sign_in
 
 # How long a "password OK, awaiting second factor" state stays valid. Long
 # enough to fish a phone out of a pocket and read a code, short enough that a
@@ -77,93 +78,96 @@ def _mfa_issuer():
     return name or "Trusted Servants Pro"
 
 
+def _setup_expired():
+    session.pop("mfa_setup", None)
+    setup_secret.drop(setup_secret.WIZARD)
+    flash("Your sign-in attempt timed out. Please sign in again.", "danger")
+    return redirect(url_for("auth.login"))
+
+
+def _setup_user(pending):
+    """Whose password was right a moment ago, or None."""
+    if not pending or (datetime.utcnow().timestamp() - pending.get("ts", 0)) > _MFA_PENDING_TTL:
+        return None
+    user = db.session.get(User, pending.get("uid"))
+    return user if user and not user.disabled else None
+
+
+def _leave_setup(user, ip, pending):
+    """On from the wizard, once the account has nothing left to set up. Only
+    the session that enrolled goes straight in. Any other that was waiting
+    here has shown no more than the password, and the account may have a
+    second factor by now."""
+    session.pop("mfa_setup", None)
+    setup_secret.drop(setup_secret.WIZARD)
+    if pending.get("enrolled"):
+        return _finalize_login(user, ip, pending.get("next"))
+    return begin_sign_in(user, ip, pending.get("next"))
+
+
+def _skip_setup(user, ip, pending):
+    """Sign in without 2FA; the wizard is back at the next sign-in. Admins
+    can't: for them the wizard is a wall, not a suggestion."""
+    if user.is_admin():
+        flash("Two-factor authentication is required for admin accounts. Finish setup to continue.", "danger")
+        return redirect(url_for("auth.mfa_setup"))
+    from .. import activity
+
+    session.pop("mfa_setup", None)
+    setup_secret.drop(setup_secret.WIZARD)
+    activity.log("login.mfa.setup.skip", user=user, summary=f"Skipped the 2FA setup wizard from {ip}")
+    return _finalize_login(user, ip, pending.get("next"))
+
+
+def _setup_page(user, error=None):
+    """The QR code to scan. Its secret stays the same for this session, so a
+    reload doesn't change the code."""
+    from .. import totp
+
+    secret = setup_secret.held(setup_secret.WIZARD)
+    if not secret:
+        secret = totp.generate_secret()
+        setup_secret.hold(setup_secret.WIZARD, secret)
+    qr = totp.qr_data_uri(totp.provisioning_uri(secret, user.email, _mfa_issuer()))
+    return render_template("mfa_setup.html", qr=qr, secret=secret, must_enroll=user.is_admin(), error=error)
+
+
+def _enroll(user, pending):
+    """Turn 2FA on if the app shows the right code, and show the recovery
+    codes. Their Continue button posts ``finish``, which signs in."""
+    from .. import activity, totp
+
+    secret = setup_secret.held(setup_secret.WIZARD)
+    if not secret:
+        return _setup_expired()
+    if not totp.verify(secret, (request.form.get("code") or "").strip()):
+        return _setup_page(user, error="That code didn't match. Check the app and try again.")
+    codes = user.enroll_mfa(secret)
+    db.session.commit()
+    setup_secret.drop(setup_secret.WIZARD)
+    session["mfa_setup"] = {**pending, "enrolled": True}
+    activity.log("login.mfa.setup.enrolled", user=user, summary="Enrolled in 2FA via the login setup wizard")
+    return render_template("mfa_setup.html", recovery_codes=codes)
+
+
 @bp.route("/mfa-setup", methods=["GET", "POST"])
 def mfa_setup():
     """One-time 2FA enrolment wizard shown at login when an account is
-    flagged ``mfa_required`` but hasn't enrolled yet. Runs on the same
-    half-authenticated ``mfa_setup`` session marker as the challenge.
-    The user can enrol or skip; skipping signs them in without 2FA (the
-    wizard reappears next login until they enrol or turn 2FA off in
-    Settings)."""
+    flagged ``mfa_required`` but hasn't enrolled yet, on the
+    half-authenticated ``mfa_setup`` session marker."""
     if current_user.is_authenticated:
         return redirect(url_for("main.index"))
     ip = request.remote_addr or "unknown"
     pending = session.get("mfa_setup")
-
-    def _expired():
-        session.pop("mfa_setup", None)
-        session.pop("mfa_setup_wizard_secret", None)
-        flash("Your sign-in attempt timed out. Please sign in again.", "danger")
-        return redirect(url_for("auth.login"))
-
-    if not pending or (datetime.utcnow().timestamp() - pending.get("ts", 0)) > _MFA_PENDING_TTL:
-        return _expired()
-    user = db.session.get(User, pending.get("uid"))
-    if not user or user.disabled:
-        return _expired()
-
-    from .. import activity, totp
-
-    if request.method == "POST":
-        action = request.form.get("action")
-        # ``skip`` (decline) and ``finish`` (Continue after the recovery-codes
-        # step) just complete the half-authenticated session — they must work
-        # regardless of whether enrolment has happened, so they're handled
-        # before the setup-pending check below.
-        if action in ("skip", "finish"):
-            # Admins can't decline — 2FA is mandatory for the admin role,
-            # so the wizard is a wall for them, not a suggestion.
-            if action == "skip" and user.is_admin():
-                flash(
-                    "Two-factor authentication is required for admin accounts — finish setup to continue.",
-                    "danger",
-                )
-                return redirect(url_for("auth.mfa_setup"))
-            session.pop("mfa_setup", None)
-            session.pop("mfa_setup_wizard_secret", None)
-            if action == "skip":
-                activity.log(
-                    "login.mfa.setup.skip", user=user, summary=f"Skipped the 2FA setup wizard from {ip}"
-                )
-            return _finalize_login(user, ip, pending.get("next"))
-        if action == "enroll":
-            secret = session.get("mfa_setup_wizard_secret")
-            if not secret:
-                return _expired()
-            code = (request.form.get("code") or "").strip()
-            if not totp.verify(secret, code):
-                uri = totp.provisioning_uri(secret, user.email, _mfa_issuer())
-                return render_template(
-                    "mfa_setup.html",
-                    qr=totp.qr_data_uri(uri),
-                    secret=secret,
-                    must_enroll=user.is_admin(),
-                    error="That code didn't match. Check the app and try again.",
-                )
-            codes = user.enroll_mfa(secret)
-            db.session.commit()
-            session.pop("mfa_setup_wizard_secret", None)
-            activity.log(
-                "login.mfa.setup.enrolled", user=user, summary="Enrolled in 2FA via the login setup wizard"
-            )
-            return render_template("mfa_setup.html", recovery_codes=codes)
-        # Unknown action — fall through and re-render the enrol step.
-
-    # If 2FA is no longer pending for this account (enrolment finished in
-    # another tab, or an admin cleared the requirement), there's nothing to
-    # set up — just complete the sign-in.
+    user = _setup_user(pending)
+    if user is None:
+        return _setup_expired()
     if not user.mfa_setup_pending():
-        session.pop("mfa_setup", None)
-        session.pop("mfa_setup_wizard_secret", None)
-        return _finalize_login(user, ip, pending.get("next"))
-
-    # GET (or fall-through): keep a stable provisional secret for this
-    # wizard session so a reload doesn't churn the QR.
-    secret = session.get("mfa_setup_wizard_secret")
-    if not secret:
-        secret = totp.generate_secret()
-        session["mfa_setup_wizard_secret"] = secret
-    uri = totp.provisioning_uri(secret, user.email, _mfa_issuer())
-    return render_template(
-        "mfa_setup.html", qr=totp.qr_data_uri(uri), secret=secret, must_enroll=user.is_admin()
-    )
+        return _leave_setup(user, ip, pending)
+    action = request.form.get("action")
+    if action == "skip":
+        return _skip_setup(user, ip, pending)
+    if action == "enroll":
+        return _enroll(user, pending)
+    # Including a ``finish`` from an account that hasn't enrolled.
+    return _setup_page(user)

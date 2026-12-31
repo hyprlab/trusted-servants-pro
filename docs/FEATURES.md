@@ -47,7 +47,8 @@ things up.
 
 ## Announcements, events, stories and blog
 
-- Written in Markdown with a formatting toolbar and live preview.
+- Look finished while you write them, with a toolbar or in Markdown, which shows
+  only where you type.
 - Visitors can submit events and stories for review.
 
 ## Watchtower
@@ -98,6 +99,8 @@ things up.
   depends on, their services and people.
 - Starts with procedures for updating, backing up and restoring TS Pro, and
   has outlines for more.
+- Procedures look finished while you write them: Markdown shows only where you
+  type, and tables are edited in place.
 - Says where each password is kept and who can sign in, never the password.
 - Finds the logo of each account and service by itself, with a chooser for
   another icon or your own.

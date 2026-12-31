@@ -1,7 +1,7 @@
 {% extends "runbook/_layout.html" %}
 {% set entry = true %}
 {% from "_help_chip.html" import chip, hrow %}
-{% from "_md_toolbar.html" import md_toolbar %}
+{% from "_md_live.html" import md_live %}
 {% from "runbook/_parts.html" import hidden %}
 {% block heading %}{{ page.title if page else 'New procedure' }}{% endblock %}
 {% block heading_help %}Write it for someone who has never done it. Say where a password is kept, never the password itself.{% endblock %}
@@ -15,10 +15,8 @@
   <section class="card st-studio post-studio" data-no-collapse><div class="st-body st-body--split">
     <div class="post-studio-main">
       <label class="post-title-field">Title<input type="text" name="title" required maxlength="200" class="post-title-input" value="{{ it.title if it }}"{% if not it %} autofocus{% endif %}></label>
-      <div class="form-field-block">{% call hrow('What to do') %}Use the toolbar, or type Markdown: headings, <code>**bold**</code>, numbered lists and links.{% endcall %}
-        <div class="md-editor md-editor-live post-body-md" data-md-editor data-md-live="1" data-md-mode="block">{{ md_toolbar() }}
-          <div class="md-editor-pane md-editor-pane-write active"><textarea name="body" rows="22" placeholder="1. First, …">{{ it.body if it }}</textarea></div>
-          <div class="md-editor-pane md-editor-pane-preview active"><div class="md-editor-preview"><p class="muted smaller">Nothing to preview yet.</p></div></div></div></div>
+      <div class="form-field-block">{% call hrow('What to do') %}Use the toolbar, or type Markdown: <code>## </code> starts a heading, <code>1. </code> a numbered list, and <code>**bold**</code> is bold. It turns into what it makes as you type.{% endcall %}
+        {{ md_live('body', it.body if it, 'What to do', '1. First, …', mode='block') }}</div>
     </div>
     <div class="st-controls"><div class="st-panel">
       <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('folder') }}Where it goes</h3>

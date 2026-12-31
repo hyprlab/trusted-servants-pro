@@ -4,7 +4,6 @@ thumbnails, edit, reorder, bulk actions and delete."""
 
 import os
 import re
-from datetime import datetime
 
 from flask import (
     abort,
@@ -321,11 +320,9 @@ th, td {{ border: 1px solid #bbb; padding: .3em .6em; }}
 @bp.route("/markdown-preview", methods=["POST"])
 @login_required
 def markdown_preview():
-    """Render a markdown snippet to bleached HTML for the editor preview.
-    `mode=block` opts into the no-`nl2br` filter so lists render under a
-    bare paragraph (matches what `markdown_block` does on the public site).
-    Default mode keeps the legacy `markdown` filter behaviour so the
-    library reading editor renders identically to its persisted output."""
+    """Render a Markdown snippet to sanitized HTML: what an editor shows of
+    the HTML in a text, and the Alert Bar's preview. `mode` picks the
+    filter of the page it goes on; "doc" is the Zoom Tech page."""
     if not current_user.can_use_editor_tools():
         return jsonify(error="forbidden"), 403
     from flask import render_template_string
@@ -338,22 +335,6 @@ def markdown_preview():
             body = payload.get("body", "")
             mode = mode or (payload.get("mode") or "").strip().lower()
     body = body or ""
-    # Announcement / event bodies carry {event_*} tags; resolve them
-    # against the editor's current Starts / Ends so the preview reads
-    # like the public page rather than showing raw tags.
-    if request.form.get("event_tokens") == "1":
-        from ..event_tokens import expand
-
-        def _dt(raw):
-            raw = (raw or "").strip()
-            for fmt in ("%Y-%m-%dT%H:%M", "%Y-%m-%dT%H:%M:%S"):
-                try:
-                    return datetime.strptime(raw, fmt)
-                except ValueError:
-                    continue
-            return None
-
-        body = expand(body, _dt(request.form.get("event_start")), _dt(request.form.get("event_end")))
     if mode == "doc":
         # The Zoom Tech page: block Markdown plus video players.
         from ..zoom_tech_doc import render as _render_doc
