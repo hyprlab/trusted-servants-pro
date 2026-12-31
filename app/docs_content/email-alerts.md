@@ -39,7 +39,7 @@ whose account isn't disabled.
 | Your own forms | Someone fills in the form |
 | Backup failed | A scheduled backup stops working |
 | Storage is nearly full | The data volume or the server's disk reaches 85% |
-| Renewals coming up | A renewal in the [Run Book](run-book.md) is due soon, and again on the day |
+| Renewals coming up | A service in the [Run Book](run-book.md) renews or a card expires soon, and again on the day |
 
 Each email goes to the groups you choose, to addresses you type, or both. Someone
 who is in two of them gets one email. With nobody chosen, the line under an email

@@ -3,7 +3,7 @@ Category: Operations
 Order: 7
 Slug: run-book
 Icon: clipboard
-Summary: Write down what keeps your fellowship's website and services running: procedures, the accounts you depend on, renewals, and who can sign in to what.
+Summary: Write down what keeps your fellowship's website and services running: procedures, the accounts you depend on, what they cost, and who can sign in to what.
 
 Volunteers rotate. The run book is where admins write down what the next person
 needs to know, so it isn't only in someone's head. Only admins see it.
@@ -42,7 +42,7 @@ the phone line, the bank. For each one, note:
 
 - what it is for, and where to sign in
 - where its password is kept, and when it was last changed
-- where its two-factor codes go
+- whether it has two-factor authentication, and where the codes go
 - where to get help
 - who can sign in
 
@@ -61,15 +61,29 @@ Choose **Mark password changed** on the account's page. Anyone who has left is
 taken off. Everyone else shows as needing the new password until you choose
 **Mark as given**.
 
-## Renewals
+## Services
 
-Renewals are dates that can't be missed, such as the domain name, hosting or
-insurance. Each one belongs to an account, and you add it on that account's page.
-**Renewals** in the run book lists them all, the next one first.
+Services are what you pay for and have to renew, such as the domain name, hosting
+or insurance. Each one belongs to an account, and you add it on that account's
+page with its date, its cost and what it is paid with. **Services** in the run
+book lists them all, the next one first.
 
-TS Pro emails a reminder ahead of the date and again on the day. Choose who gets
-it under [Email Alerts](email-alerts.md). Until email is set up, reminders show
+TS Pro emails a reminder ahead of the date and again on the day. Set **Remind** to
+**Off** for one that renews by itself. Choose who gets the reminders under [Email Alerts](email-alerts.md). Until email is set up, reminders show
 only in TS Pro admin.
+
+## Payment methods
+
+List the cards and the PayPal, Venmo, Cash App or Zelle accounts that pay for your
+services, then choose one for each service under **Paid with**. When a card is
+replaced, its page shows every service to update.
+
+For a card, note its type, last four digits, expiration date, name and billing
+address. TS Pro reminds you before it expires.
+
+!!! warning "Only the last four digits"
+    Never write a whole card number or its security code in the run book. TS Pro
+    asks before it saves something that looks like one.
 
 ## People
 
@@ -88,7 +102,12 @@ there fills in what TS Pro knows about an Intergroup member or a TS Pro user.
 3. If they have a TS Pro account, disable it.
 
 What is still to do stays under **Needs attention** until it is done, together
-with renewals that are near and procedures to check again.
+with services that renew soon, cards that expire and procedures to check again.
+
+## Find something
+
+The search at the top of the run book's sidebar looks in all of its parts at
+once, notes and the text of procedures included.
 
 ## Keep an offline copy
 
@@ -98,5 +117,5 @@ important changes.
 
 ## Next steps
 
-- [Email Alerts](email-alerts.md): choose who is reminded of renewals.
+- [Email Alerts](email-alerts.md): choose who gets the reminders.
 - [Backup &amp; Restore](backup-restore.md): what the restore procedure should cover.

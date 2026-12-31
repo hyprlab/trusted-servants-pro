@@ -261,7 +261,7 @@ A few things worth doing right away:
   [Email Alerts](email-alerts.md).
 - **Brand it** under **Fellowship website**: your logo and site name in Branding,
   and the theme, fonts and colors in Design.
-- **Start a [Run Book](run-book.md)** with your accounts and renewals, for whoever comes after you.
+- **Start a [Run Book](run-book.md)** with your accounts and services, for whoever comes after you.
 - **Take your first backup** once you've added content — see
   [Backup &amp; Restore](backup-restore.md).
 

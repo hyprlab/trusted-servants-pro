@@ -64,9 +64,9 @@ People sign in with their email address. Someone who has a username from before
 6.13.0 can still use it, until an admin turns that off under **Settings → Users
 → Edit**.
 
-Nobody chooses a password, and none is ever emailed or shown to an admin. A new
-user, and anyone who needs a new password, gets a link. It shows a strong
-password made for them, which they save and type back once to finish.
+Nobody chooses a password, and none is ever emailed. A new user, and
+anyone who needs a new password, gets a link. It shows a strong password made for
+them, which they save and type back once to finish.
 
 | Link | Works for |
 | --- | --- |
@@ -77,6 +77,9 @@ password made for them, which they save and type back once to finish.
 Each link works once. If email isn't set up, choose **Get a link** in the same
 place and pass it on yourself. **Stop the old password now** signs the account
 out at once, for when someone else may be using it.
+
+For someone who can't open a link, **Generate and assign** gives the account a new
+password right away and shows it to you, once, to pass on.
 
 ## Upload size
 
