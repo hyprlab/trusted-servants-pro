@@ -15,7 +15,7 @@
     <td class="fb-col">{% if p.due_on %}{{ expires(p, due, now) }}{% else %}<span class="muted">—</span>{% endif %}</td>
     <td class="fb-col rb-wrap">{% if p.services %}{{ pays(p) }}{% else %}<span class="muted">Nothing</span>{% endif %}</td>
     <td class="fb-col fb-col-wide rb-wrap rb-lines muted">{{ p.address or '—' }}</td>
-    <td class="row-actions"><a class="btn btn-sm" href="{{ page }}" aria-label="Edit {{ p.name }}">Edit</a>
-      {% call row_menu('Actions for ' ~ p.name, compact=true) %}{{ confirm_delete(url_for('main.runbook_delete', kind='payments', row_id=p.id), p.name, about_payment(p)) }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
+    <td class="row-actions">{% call row_menu('Actions for ' ~ p.name, compact=true) %}
+      <a class="row-menu-item" href="{{ page }}">{{ icon('pencil') }}<span>Edit</span></a>{{ confirm_delete(url_for('main.runbook_delete', kind='payments', row_id=p.id), p.name, about_payment(p)) }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
 {% else %}{% call empty('credit-card', 'No payment methods yet') %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.runbook_payment') }}">{{ icon('plus') }} Add a payment method</a>{% endcall %}{% endif %}
 {% endblock %}

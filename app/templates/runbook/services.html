@@ -13,8 +13,8 @@
     <td class="fb-col fb-col-wide muted">{{ EVERY.get(r.every_months, 'Every ' ~ r.every_months ~ ' months') }}</td>
     <td class="fb-col fb-col-wide muted">{{ r.cost or '—' }}</td>
     <td class="fb-col rb-wrap">{% if r.payment %}<a href="{{ url_for('main.runbook_payment', payment_id=r.payment_id) }}">{{ r.payment.name }}</a>{% else %}<span class="muted">—</span>{% endif %}</td>
-    <td class="row-actions"><a class="btn btn-sm" href="{{ due.service_url(r) }}" aria-label="Edit {{ r.name }}">Edit</a>
-      {% call row_menu('Actions for ' ~ r.name, compact=true) %}
+    <td class="row-actions">{% call row_menu('Actions for ' ~ r.name, compact=true) %}
+      <a class="row-menu-item" href="{{ due.service_url(r) }}">{{ icon('pencil') }}<span>Edit</span></a>
       {% if can_renew(r) %}<form method="post" action="{{ url_for('main.runbook_renewed', row_id=r.id) }}">{{ hidden() }}<button class="row-menu-item">{{ icon('check') }}<span>{{ 'Mark as renewed' if r.every_months else 'Mark as done' }}</span></button></form>{% endif %}
       {{ confirm_delete(url_for('main.runbook_delete', kind='services', row_id=r.id), r.name, "Nobody is reminded of it any more.") }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
 {% else %}{% call empty('calendar-clock', 'No services yet') %}{{ to_accounts() }}{% endcall %}{% endif %}

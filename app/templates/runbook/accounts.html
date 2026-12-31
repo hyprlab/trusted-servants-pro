@@ -13,8 +13,8 @@
     <td class="fb-col rb-wrap">{% if a.kept_in %}{{ a.kept_in }}{% else %}<span class="post-chip post-chip-warning">Not said</span>{% endif %}</td>
     <td class="fb-col rb-wrap">{% for h in a.people %}<div>{{ holder(h) }}{% if not h.has_left %}<span class="muted small rb-reach">{% if h.phone %}<a href="tel:{{ h.phone|replace(' ', '') }}">{{ h.phone }}</a>{% elif h.email %}<a href="mailto:{{ h.email }}">{{ h.email }}</a>{% endif %}</span>{% endif %}</div>{% endfor %}{% if not due.reach(a) %}<div><span class="post-chip post-chip-warning">Nobody</span></div>{% endif %}</td>
     <td class="fb-col fb-col-wide">{% if due.is_old(a, now) %}<span class="post-chip post-chip-warning">{{ day(a.changed_on) }}</span>{% else %}<span class="muted">{{ day(a.changed_on) or '—' }}</span>{% endif %}</td>
-    <td class="row-actions"><a class="btn btn-sm" href="{{ url_for('main.runbook_account', account_id=a.id) }}" aria-label="Edit {{ a.name }}">Edit</a>
-      {% call row_menu('Actions for ' ~ a.name, compact=true) %}
+    <td class="row-actions">{% call row_menu('Actions for ' ~ a.name, compact=true) %}
+      <a class="row-menu-item" href="{{ url_for('main.runbook_account', account_id=a.id) }}">{{ icon('pencil') }}<span>Edit</span></a>
       {% if a.url %}<a class="row-menu-item" href="{{ a.url|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }}<span>Open the sign-in page</span></a>{% endif %}
       {{ confirm_delete(url_for('main.runbook_delete', kind='accounts', row_id=a.id), a.name, "The entry here is deleted" ~ (' with its services' if a.services else '') ~ ", not the account itself.") }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
 {% else %}{% call empty('key', 'No accounts yet') %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.runbook_account') }}">{{ icon('plus') }} Add an account</a>{% endcall %}{% endif %}

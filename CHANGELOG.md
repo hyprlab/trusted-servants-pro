@@ -6,6 +6,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Changed
+
+- Edit is the first choice of a row's … menu in the Run Book's accounts, services, payment methods and people, as in its procedures, in place of a button beside it.
+
 ## [6.15.0] — 2026-12-31
 
 ### Added

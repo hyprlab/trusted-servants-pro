@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+Changes:
+
+- Run Book: Edit in the … menu of each row
+
 ## 6.15.0 — 2026-12-31 (latest)
 
 New features:
