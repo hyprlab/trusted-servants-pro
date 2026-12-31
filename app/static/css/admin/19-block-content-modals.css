@@ -43,8 +43,6 @@
      eats the card's `padding-bottom` so sticky pins to the panel's
      true bottom edge (no empty strip below). */
   margin: 24px -2rem -2rem;
-  /* 22px vertical (was 14) — the docked yellow save bar sits in this
-     strip's left half, and at 14px it pressed against the panel edge. */
   padding: 22px 2rem;
   background: color-mix(in srgb, var(--panel) 94%, transparent);
   backdrop-filter: blur(10px);

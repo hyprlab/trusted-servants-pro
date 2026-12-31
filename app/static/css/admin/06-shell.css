@@ -25,105 +25,38 @@
    before locking.) ``--topbar-h`` is measured live in base.html. */
 /* No box of its own: its edge is the content area's. */
 .fe-subnav { --side-gutter: var(--content-px, 20px); position: sticky; top: calc(var(--topbar-h, 56px) + var(--content-px, 20px)); }
-/* Save bar fixed to the viewport bottom-left, aligned with the frontend
-   admin sidebar column (main app sidebar width + .content padding-left).
-   Stays anchored to the viewport bottom regardless of scroll position. */
+/* The yellow save bar: a flat bar in the bottom right corner of the window,
+   the size of the update banner (15-dashboard-setup-icon-picker.css), which
+   moves up while both show. It stays under the dialogs (100). Settings has
+   its own, in that corner of its window. */
+:root { --save-bar-room: 84px; } /* the bar, and the space around it */
 .fe-save-bar {
-  position: fixed;
-  left: calc(var(--sidebar-w, 248px) + var(--content-px, 20px));
-  bottom: var(--content-px, 20px);
-  width: var(--sidebar-w, 248px);
-  /* Stack above any open modal (z-index 100) so the bar — and its
-     Save button — stays visible AND clickable while a content-edit
-     modal is on focus. Without this the modal backdrop's
-     `backdrop-filter: blur(6px)` blurred the bar and intercepted
-     clicks intended for the Save button, which made saving the hero
-     modal feel broken because the bar was visually muted and dead. */
-  z-index: 110;
-  display: flex; align-items: center; justify-content: space-between;
-  gap: var(--gap-lg); padding: 12px 14px; border-radius: var(--r-xl);
+  position: fixed; right: 20px; bottom: 20px; z-index: 90;
+  max-width: calc(100vw - 40px); padding: 8px 8px 8px 14px;
+  display: flex; align-items: center; gap: var(--gap-lg);
   background: #facc15; color: #422006;
-  border: 1px solid #ca8a04;
-  box-shadow: 0 8px 22px rgba(202, 138, 4, 0.28);
+  border: 1px solid #ca8a04; border-radius: var(--r-lg);
+  box-shadow: 0 12px 32px -8px rgba(17,24,39,.28), 0 4px 10px -2px rgba(17,24,39,.12);
   animation: fe-save-appear 220ms ease-out both;
 }
-/* The website admin's own bars (#fe-save-bar from the subnav
-   partial, #footer-save-bar on the Footer page) sit in the frontend
-   subnav column, which is only --fe-subnav-w wide — the generic 248px
-   above is the *main* sidebar's width and spills 50px into the content.
-   That width can't fit "Unsaved changes" beside a Save button on one
-   line, so these bars stack: message on top, button(s) sharing the row
-   beneath. `left` is the column's x: after the main sidebar when it's
-   shown, or straight after the content padding under the per-user
-   auto-hide shell, where that sidebar reserves no column at all. */
-#fe-save-bar, #footer-save-bar {
-  left: calc(var(--sidebar-w, 248px) + var(--content-px, 20px));
-  width: var(--fe-subnav-w, 198px);
-  flex-wrap: wrap; gap: var(--gap-sm); padding: 10px 12px;
+/* Room under the page to scroll its end out from behind the bar. */
+:is(.content, .embed-content):has(.fe-save-bar:not([hidden])) { padding-bottom: var(--save-bar-room); }
+/* What else shows in that corner goes above it. */
+html:not(.has-pane) body:has(.fe-save-bar:not([hidden], .settings-save-bar)) :is(.version-update-banner, .tsp-toast-host),
+body:has(#settings-modal.open .settings-save-bar:not([hidden])) :is(.version-update-banner, .tsp-toast-host) { bottom: calc(var(--save-bar-room) - 10px); }
+@media (min-width: 901px) {
+  /* The page's corner, beside an open side pane. */
+  .fe-save-bar { transition: right var(--sub-ms) var(--sub-ease); }
+  .has-pane .fe-save-bar:not(.settings-save-bar) { right: calc(var(--pane-now) + 20px); }
 }
-body.fe-admin-autohide #fe-save-bar,
-body.fe-admin-autohide #footer-save-bar { left: var(--content-px, 20px); }
-#fe-save-bar .fe-save-bar-msg, #footer-save-bar .fe-save-bar-msg {
-  flex: 1 1 100%; text-align: center;
+@media (min-width: 721px) {
+  /* The Settings window ends 5vh above the window's edge. */
+  body:has(#settings-modal.open .settings-save-bar:not([hidden])) :is(.version-update-banner, .tsp-toast-host) { bottom: calc(5vh + var(--save-bar-room)); }
 }
-#fe-save-bar .fe-save-bar-btn.btn, #footer-save-bar .fe-save-bar-btn.btn {
-  flex: 1 1 0; min-width: 0; padding: 6px 8px;
-  /* Two buttons (Save Draft / Publish) share ~174px here, so the padding
-     stays tight even though the label runs at the standard button size. */
-  font-size: var(--fs-sm);
+@media (max-width: 640px) {
+  .fe-save-bar { right: 12px; bottom: 12px; left: 12px; max-width: none; justify-content: space-between; }
+  .layout:has(> .sidebar.open) .fe-save-bar { display: none; } /* the menu's account card is there */
 }
-/* Room under the page to scroll its end, and that of the website's menu, out
-   from behind the bar. One in the sidebar covers neither. */
-:is(.content, .embed-content):has(.fe-save-bar:not([hidden], .fe-save-bar-side)) { padding-bottom: 116px; }
-/* In the sidebar, just above the account card and as wide as it is, so it
-   covers nothing on the page. The message goes over the button. */
-.fe-save-bar-side {
-  left: 14px; bottom: 84px; width: calc(var(--sidebar-w, 248px) - 28px);
-  flex-wrap: wrap; gap: var(--gap-sm); padding: 10px 12px;
-}
-.fe-save-bar-side .fe-save-bar-msg { flex: 1 1 100%; text-align: center; }
-.fe-save-bar-side .fe-save-bar-btn.btn { flex: 1 1 0; }
-@media (max-width: 900px) {
-  /* On mobile the .fe-admin-layout collapses to one column and the main
-     sidebar usually doesn't reserve a column either; show the bar full-
-     width at the screen bottom — applies to both variants. */
-  .fe-save-bar,
-  .fe-save-bar-side,
-  #fe-save-bar, #footer-save-bar,
-  body.fe-admin-autohide #fe-save-bar, body.fe-admin-autohide #footer-save-bar {
-    left: 12px; right: 12px; bottom: 12px; width: auto;
-  }
-  :is(.content, .embed-content):has(.fe-save-bar:not([hidden])) { padding-bottom: 116px; }
-}
-/* While the menu lies over the page (a phone, or Hide main sidebar), a bar
-   sits in it as .fe-save-bar-side does in the sidebar, clear of the account card. */
-.sidebar.open ~ .content :is(.fe-save-bar, #fe-save-bar):not(.is-in-modal) {
-  left: 14px; right: auto; bottom: 84px; width: 232px;
-}
-/* What is last in the menu can be scrolled out from behind it. */
-.layout:has(.fe-save-bar-side:not([hidden])) > .sidebar > .sidebar-scroll,
-.layout:has(.content .fe-save-bar:not([hidden])) > .sidebar.open > .sidebar-scroll { padding-bottom: 108px; }
-/* Docked-to-modal state. While a block-editor modal is open, js/admin/fe-admin.js
-   pins the bar to that modal panel's lower-left corner by writing
-   `left` / `bottom` inline from the panel's rect — the yellow bar then
-   reads as part of the dialog being edited, not something floating
-   off in the sidebar column behind the backdrop. Inside a modal there's
-   room for the single-row layout again, so the stacked column form
-   used in the narrow subnav column is undone here. `body` prefix so
-   this outranks the mobile rule above, which would otherwise re-pin
-   `right` and stretch the bar across the viewport. */
-/* Suppressed while a self-saving picker modal (dynbg) is on top — see
-   feSaveBarModalDock. Visual only: the dirty set is untouched, so the
-   bar returns as-is when the picker closes. */
-body #fe-save-bar.is-suppressed, body #footer-save-bar.is-suppressed { display: none !important; }
-body #fe-save-bar.is-in-modal, body #footer-save-bar.is-in-modal {
-  right: auto; width: auto; max-width: min(380px, calc(100vw - 32px));
-  flex-wrap: nowrap; gap: var(--gap-lg); padding: 10px 14px;
-}
-body #fe-save-bar.is-in-modal .fe-save-bar-msg,
-body #footer-save-bar.is-in-modal .fe-save-bar-msg { flex: 0 1 auto; text-align: left; }
-body #fe-save-bar.is-in-modal .fe-save-bar-btn.btn,
-body #footer-save-bar.is-in-modal .fe-save-bar-btn.btn { flex: 0 0 auto; padding: 6px 14px; }
 @keyframes fe-save-appear {
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -138,22 +71,15 @@ body #footer-save-bar.is-in-modal .fe-save-bar-btn.btn { flex: 0 0 auto; padding
 .fe-save-bar[hidden] { display: none !important; }
 .fe-save-bar-msg {
   font-weight: 700; font-size: var(--fs-sm);
-  /* Single line, ellipsised if it'd wrap — prevents a 1→2 line flash
-     when the message changes ("Unsaved changes" → "Saving…" → "Saved")
-     since "Saving…" makes the button slightly wider. */
   flex: 1 1 auto; min-width: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .fe-save-bar-btn.btn { background: #422006; color: #facc15; box-shadow: none;
-  border-color: #422006; padding: 6px 14px;
+  border-color: #422006; padding: 5px 10px; font-size: var(--fs-2xs);
   flex: 0 0 auto; white-space: nowrap;
-  /* Reserve enough width for the widest label this button cycles through
-     ("Save" → "Saving…" → "Saved"), centred. Several callers pin the bar's
-     width the instant Save is clicked, then swap the text to the wider
-     "Saving…" — without a floor the button grew past the pinned width and
-     spilled out of the rounded bar. Sizing for "Saving…" up front means the
-     bar is already wide enough, so the swap neither overflows nor jiggles. */
-  min-width: 5.75rem; text-align: center; }
+  /* Wide enough for "Saving…", so the bar doesn't change size on Save. */
+  min-width: 4.75rem; text-align: center; }
+.fe-save-bar-btn + .fe-save-bar-btn { margin-left: calc(var(--gap-xs) - var(--gap-lg)); }
 .fe-save-bar-btn.btn:hover { background: #1c0f02; color: #fde047; }
 /* Save-Draft secondary button — page-edit screen only. Outlined
    variant tinted with the Publish button's fill colour (#422006) for

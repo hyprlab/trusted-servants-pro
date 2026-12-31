@@ -444,7 +444,7 @@ body.setup-body { margin: 0; min-height: 100vh; background: var(--bg);
 .version-update-banner-ver { color: var(--muted); font-weight: 500; margin-left: 4px; font-variant-numeric: tabular-nums; }
 .version-update-banner-actions { display: flex; gap: var(--gap-xs); flex: 0 0 auto; }
 @media (max-width: 640px) {
-  .version-update-banner { right: 12px; bottom: 12px; left: 12px; justify-content: space-between; }
+  .version-update-banner { right: 12px; bottom: 12px; left: 12px; max-width: none; justify-content: space-between; }
 }
 
 /* ── ICON PICKER (mega-menu link fields) ─────────────────────────────── */

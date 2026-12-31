@@ -8,6 +8,7 @@ from datetime import datetime, time, timedelta
 from .models import (
     AlertGroup,
     RunbookAccount,
+    RunbookFactor,
     RunbookPage,
     RunbookPayment,
     RunbookPerson,
@@ -18,6 +19,7 @@ from .models import (
     db,
 )
 from .runbook import due, handover
+from .runbook.starters import add_included
 
 MAIL = "meridianrecovery.example"
 VAULT = "Password manager, folder "
@@ -49,7 +51,7 @@ ACCOUNTS = (
         "https://registrar.example/login",
         f"webservant@{MAIL}",
         VAULT + "Website",
-        "Authenticator app of the webservant and the chair",
+        (("app", "The webservant and the chair"), ("codes", "Sealed envelope in the office")),
         "Chat on their site, around the clock. Customer number 40218.",
         412,
         ("alex", "jordan", "robin"),
@@ -60,7 +62,7 @@ ACCOUNTS = (
         "https://hosting.example/console",
         f"webservant@{MAIL}",
         VAULT + "Website",
-        "Authenticator app of the webservant",
+        (("app", "The webservant"),),
         "support@hosting.example, answers within a day",
         95,
         ("alex", "robin"),
@@ -68,10 +70,10 @@ ACCOUNTS = (
     (
         "Off-site backups",
         "TS Pro Backup, on a second server",
-        "https://backup.meridianrecovery.example",
+        "https://backup.example",
         "meridian",
         VAULT + "Website",
-        "",
+        (),
         "",
         95,
         ("alex", "jordan"),
@@ -82,7 +84,7 @@ ACCOUNTS = (
         "https://zoom.us/signin",
         f"zoom@{MAIL}",
         VAULT + "Meetings",
-        "Email, shown under Zoom Accounts",
+        (("email", "Shown under Zoom Accounts in TS Pro admin"),),
         "https://support.zoom.com",
         6,
         ("alex", "casey", "priya"),
@@ -93,7 +95,7 @@ ACCOUNTS = (
         "https://mail.example",
         f"webservant@{MAIL}",
         VAULT + "Website",
-        "Authenticator app of the webservant",
+        (("app", "The webservant"),),
         "",
         230,
         ("alex",),
@@ -104,7 +106,7 @@ ACCOUNTS = (
         "https://phone.example",
         f"secretary@{MAIL}",
         VAULT + "Office",
-        "Text message to the secretary",
+        (("text", "The secretary's phone"), ("call", "The office phone")),
         "+1 (555) 016-9000",
         160,
         ("casey", "jordan"),
@@ -115,7 +117,7 @@ ACCOUNTS = (
         "https://bank.example",
         "Each signer has a login of their own",
         "Each signer keeps their own",
-        "Bank app on each signer's phone",
+        (("app", "The bank's app on each signer's phone"),),
         "The branch on Lighthouse Ave",
         None,
         ("morgan", "jordan"),
@@ -194,8 +196,8 @@ Casey sends a message to the email list, and changes the greeting on the helplin
 ## Restore
 
 1. Start TS Pro on a new server.
-2. Sign in as an admin.
-3. Choose the newest backup under **Backups** and restore it.
+2. Go to **Settings, Data, Off-site backups, Manage backups**, choose **Restore** and download the newest backup.
+3. Go to **Settings, Data, Import** and put it back.
 4. Check the meetings, the website and that people can sign in.
 
 Try this once a year on another server, then choose **Mark as checked**.
@@ -293,10 +295,11 @@ def _seed_payments(today):
 
 
 def _seed_accounts(people, payments, today):
-    fields = ("name", "purpose", "url", "login", "kept_in", "second_factor", "support")
-    for *texts, changed, who in ACCOUNTS:
-        account = RunbookAccount(**dict(zip(fields, texts, strict=True)))
-        account.has_two_factor = bool(account.second_factor)
+    fields = ("name", "purpose", "url", "login", "kept_in")
+    for *texts, factors, support, changed, who in ACCOUNTS:
+        account = RunbookAccount(**dict(zip(fields, texts, strict=True)), support=support)
+        account.has_two_factor = bool(factors)
+        account.factors = [RunbookFactor(kind=kind, detail=detail) for kind, detail in factors]
         account.people = [people[key] for key in who]
         for name, days, every, remind, cost, paid, notes in SERVICES.get(account.name, ()):
             account.services.append(
@@ -343,9 +346,10 @@ def _seed_groups(site):
 def seed():
     site = SiteSetting.query.first()
     today = due.today(site)
-    site.runbook_enabled = True
+    site.runbook_enabled, site.runbook_seeded = True, False
     _clear()
     _seed_accounts(_seed_people(), _seed_payments(today), today)
     _seed_pages(today)
     _seed_groups(site)
     db.session.commit()
+    add_included()  # the procedures every run book starts with

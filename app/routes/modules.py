@@ -8,6 +8,7 @@ from flask_login import login_required
 
 from .. import attention
 from ..models import AccessRequest, NavLink, db
+from ..runbook.starters import add_included
 from .core import _get_site_setting, _safe_referrer, admin_required, bp
 
 
@@ -187,6 +188,7 @@ def runbook_toggle():
     s = _get_site_setting()
     s.runbook_enabled = request.form.get("runbook_enabled") == "1"
     db.session.commit()
+    add_included()
     flash("Run Book " + ("enabled" if s.runbook_enabled else "disabled"), "success")
     return redirect(_safe_referrer() or url_for("main.index"))
 

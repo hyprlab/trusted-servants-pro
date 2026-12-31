@@ -5,6 +5,7 @@ with. It says where a password is kept, never what it is, and has only the
 last four digits of a card (app/runbook/)."""
 
 from datetime import datetime
+from urllib.parse import urlsplit
 
 from .base import db
 
@@ -87,10 +88,13 @@ class RunbookAccount(db.Model):
     login = db.Column(db.String(200), nullable=False, default="")
     kept_in = db.Column(db.String(300), nullable=False, default="")  # where the password is
     has_two_factor = db.Column(db.Boolean, nullable=False, default=False)
-    second_factor = db.Column(db.String(300), nullable=False, default="")  # where its codes go
+    second_factor = db.Column(
+        db.String(300), nullable=False, default=""
+    )  # not used since 6.15 (RunbookFactor)
     support = db.Column(db.String(300), nullable=False, default="")  # how to reach the provider
     changed_on = db.Column(db.Date)  # when the password was last changed
     notes = db.Column(db.Text, nullable=False, default="")
+    icon = db.Column(db.String(200), nullable=False, default="")  # "": by its name (runbook/icons.py)
     updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
     people = db.relationship(  # who can sign in
         "RunbookPerson",
@@ -111,10 +115,63 @@ class RunbookAccount(db.Model):
         order_by="RunbookPasswordChange.id",
     )
 
+    factors = db.relationship(  # the ways to get its two-factor codes
+        "RunbookFactor", back_populates="account", cascade="all, delete-orphan", order_by="RunbookFactor.id"
+    )
+
+    @property
+    def site(self):
+        """Its sign-in page, as short as a list needs: digitalocean.com."""
+        return (urlsplit(self.url).hostname or "").removeprefix("www.")
+
+    @property
+    def two_factor(self):
+        """The ways to get its codes, as text to search."""
+        return ", ".join(f.name for f in self.factors)
+
     @property
     def who(self):
         """Who can sign in, as text to search."""
         return " ".join(f"{p.name} {p.email} {p.phone}" for p in self.people)
+
+
+class RunbookFactor(db.Model):
+    """A way to pass an account's two-factor authentication, and where the
+    code for it is found. Never the code."""
+
+    __tablename__ = "runbook_factor"
+
+    # What each is called, its icon, and what to say about it.
+    KINDS = {
+        "app": ("Authenticator app", "smartphone", "Which app, on whose phone"),
+        "email": ("Email", "mail", "Email address"),
+        "text": ("Text message", "message-square", "Phone number"),
+        "call": ("Phone call", "phone", "Phone number"),
+        "passkey": ("Passkey", "fingerprint", "Where it is saved"),
+        "key": ("Security key", "usb", "Who has it"),
+        "codes": ("Backup codes", "list", "Where they are kept, not the codes"),
+        "other": ("Something else", "shield", "Where the code comes from"),
+    }
+
+    id = db.Column(db.Integer, primary_key=True)
+    account_id = db.Column(
+        db.Integer, db.ForeignKey("runbook_account.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    kind = db.Column(db.String(20), nullable=False)
+    detail = db.Column(db.String(300), nullable=False, default="")
+    account = db.relationship("RunbookAccount", back_populates="factors")
+
+    @property
+    def label(self):
+        return self.KINDS.get(self.kind, self.KINDS["other"])[0]
+
+    @property
+    def icon(self):
+        return self.KINDS.get(self.kind, self.KINDS["other"])[1]
+
+    @property
+    def name(self):
+        return f"{self.label}: {self.detail}" if self.detail else self.label
 
 
 class RunbookPerson(db.Model):
@@ -184,6 +241,7 @@ class RunbookService(db.Model):
     remind_days = db.Column(db.Integer, nullable=False, default=30)  # 0: off
     cost = db.Column(db.String(80), nullable=False, default="")
     notes = db.Column(db.Text, nullable=False, default="")
+    icon = db.Column(db.String(200), nullable=False, default="")  # "": by its name, else its account's
     is_done = db.Column(db.Boolean, nullable=False, default=False)  # one that doesn't come back
     renewed_on = db.Column(db.Date)
     reminded_on = db.Column(db.Date)  # the last email about it (runbook/reminders.py)

@@ -37,5 +37,8 @@
 </aside>
 <div class="fb-pick-main rb-main" data-live="main">{% block main %}<section class="card fb lst">{% block list %}{% endblock %}</section>{% endblock %}</div>
 </div>
+{#- For dialogs and the save bar: inside the page's column they would be placed by it, not by the window. -#}
+{% block after %}{% endblock %}
 <script type="module" src="{{ url_for('static', filename='js/admin/runbook.js', v=app_build_id) }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/admin/runbook-icons.js', v=app_build_id) }}"></script>
 {% endblock %}

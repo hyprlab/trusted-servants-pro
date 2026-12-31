@@ -9,7 +9,55 @@ widget.
 
 ## Unreleased
 
-## 6.14.0 — 2026-12-30 (latest)
+## 6.18.0 — 2026-12-31 (latest)
+
+New features:
+
+- Run Book: every run book now has procedures for updating TS Pro from the terminal, automatic updates, managing the Docker containers, backups, restoring, TS Pro Relay and TS Pro Backup
+
+Changes:
+
+- Run Book: the outlines are listed by section
+- Run Book: tables in procedures have lines, and less empty space around lists
+
+Fixes:
+
+- Run Book: the outline for restoring a backup named a screen that doesn't restore
+- Run Book: lines to fill in looked like the rest in the PDF
+
+## 6.17.0 — 2026-12-31
+
+New features:
+
+- Run Book: download the offline copy as a PDF
+
+Fixes:
+
+- Run Book: narrow columns in the offline copy beside a long note
+
+## 6.16.0 — 2026-12-31
+
+New features:
+
+- Run Book: column with the website of each account and service
+
+Changes:
+
+- Run Book: Edit in the … menu of each row
+
+## 6.15.0 — 2026-12-31
+
+New features:
+
+- Run Book: logos for accounts and services, found by name and sign-in page
+- Run Book: icon chooser with app logos, Iconify and your own uploads
+- Run Book: several two-factor methods for an account, each with its kind and icon
+
+Changes:
+
+- Yellow save bar in the bottom right corner of the window, and of Settings
+
+## 6.14.0 — 2026-12-30
 
 New features:
 

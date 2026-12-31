@@ -25,12 +25,21 @@ sidebar for every admin.
 ## Procedures
 
 A procedure is a set of steps to follow, written like any other text in TS Pro,
-with pictures. Four outlines get you started:
+with pictures. Every run book starts with seven about TS Pro itself:
 
-- The website is down
+- Update TS Pro from the terminal
+- How automatic updates work
+- Manage the Docker containers
+- Back up TS Pro
 - Restore from a backup
-- A Zoom meeting won't start
-- A new admin takes over
+- Use TS Pro Relay
+- Use TS Pro Backup
+
+The text in italics is a placeholder for what only your group knows. Fill it in,
+and delete the procedures you don't need; they don't come back.
+
+Under the list are outlines for three more: the website is down, a Zoom meeting
+won't start, and a new admin takes over.
 
 Earlier versions are kept. A procedure can also remind admins to check that it
 is still right: choose **Mark as checked** once you have.
@@ -42,9 +51,14 @@ the phone line, the bank. For each one, note:
 
 - what it is for, and where to sign in
 - where its password is kept, and when it was last changed
-- whether it has two-factor authentication, and where the codes go
+- whether it has two-factor authentication, with a row for each way to get a
+  code, such as an authenticator app, a text message or backup codes
 - where to get help
 - who can sign in
+
+An account gets the logo that goes with its name or its address by itself. Click
+the icon beside the name to choose another. **Website** in the list opens its
+sign-in page in a new tab.
 
 ### Who can sign in
 
@@ -112,8 +126,8 @@ once, notes and the text of procedures included.
 ## Keep an offline copy
 
 You need the run book most when the server is down. **Print offline copy** opens
-all of it on one page, to print or download. Make a new one when something
-important changes.
+all of it on one page, to print or to keep with **Download PDF**. Make a new one
+when something important changes.
 
 ## Next steps
 

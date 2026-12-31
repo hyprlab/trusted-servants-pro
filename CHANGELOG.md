@@ -6,6 +6,57 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.18.0] — 2026-12-31
+
+### Added
+
+- Six Run Book outlines in the section TS Pro: update, auto-updates, containers, backups, relay and tspro-backup.
+- Those and Restore from a backup are added to every Run Book as procedures, once: when it is turned on, or at the first start where it already is (`starters.add_included`, `SiteSetting.runbook_seeded`). A procedure with the same title is left alone, and a deleted one stays deleted.
+
+### Changed
+
+- The text of each Run Book outline is a Markdown file in `app/runbook/outlines/`, named after its key; `starters.py` has the titles and sections. The Procedures list shows them grouped by section.
+- A procedure's text is a block instead of a grid, so its margins collapse, and its tables have ruled rows.
+
+### Fixed
+
+- The Run Book outline Restore from a backup follows the real steps: Restore on a backup target only downloads the archive, and Settings > Data > Import puts it back.
+- The offline copy underlines emphasized text, as the embedded Inter has no italics, and keeps a procedure's title with its text.
+
+## [6.17.0] — 2026-12-31
+
+### Added
+
+- The Run Book's offline copy has Download PDF (`/runbook/offline.pdf`, `runbook/offline.py`) in place of the download as an HTML file: Letter paper, page numbers, and the pictures and the Inter typeface inside it.
+
+### Fixed
+
+- The tables of the Run Book's offline copy have set column widths. A long note under an account took the room of Who can sign in, whose email addresses broke every few letters.
+
+## [6.16.0] — 2026-12-31
+
+### Added
+
+- The Run Book's accounts and services have a Website column (`RunbookAccount.site`, `site_link` in `runbook/_parts.html`): the address of the sign-in page, opened in a new tab. A service has that of its account. In a narrow list it is under the name.
+
+### Changed
+
+- Edit is the first choice of a row's … menu in the Run Book's accounts, services, payment methods and people, as in its procedures, in place of a button beside it.
+- The Run Book's lists fold their columns under the name by the width of the list, so they no longer run out of the card on a small window or beside a side pane.
+
+## [6.15.0] — 2026-12-31
+
+### Added
+
+- An account or a service of the Run Book has an icon (`icon` on `runbook_account` and `runbook_renewal`). Left empty, it follows the name and the sign-in page (`runbook/icons.py`), and a service without a match has that of its account. It shows in the lists, the search and beside the name while editing, where it changes as the name is typed.
+- `app/icon_library/`, from Tiles: the names of Dashboard Icons and of Iconify's logo sets are kept in the data folder for a week and matched there, and drawings are downloaded by the server, cleaned and kept (`icon-library/`). The browser asks no other site.
+- The icon chooser (`runbook/_icon_chooser.html`, `js/admin/icon-chooser.js`): search app logos, Material, Font Awesome, Iconify and uploads, with a color for icons of one color.
+- An account has a row for each two-factor method (`runbook_factor`): its kind, with an icon, and where the code comes from. What was written under "Where its two-factor codes go" becomes rows (`runbook/factors.py`), and the Run Book's search finds them.
+
+### Changed
+
+- The yellow save bar is one flat bar in the bottom right corner of the window on every edit page, the size of the update banner, which moves up while both show, as toasts do. It replaces the ones in the sidebar and the website's menu (`.fe-save-bar-side` is gone), and stays beside an open side pane. Settings has its own in that corner of its window. A dialog covers the bar instead of holding it.
+
 ## [6.14.0] — 2026-12-30
 
 ### Added

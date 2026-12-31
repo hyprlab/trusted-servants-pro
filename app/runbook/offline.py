@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The run book as one page to print or to keep as a file: it is needed most
-when the server it lives on is down."""
+"""The run book as one page to print or to keep as a PDF: it is needed most when
+the server it lives on is down."""
 
 import base64
 import mimetypes
@@ -16,7 +16,7 @@ from ..models import MediaItem, RunbookAccount, RunbookPage, RunbookPayment, Run
 from . import due
 
 PICTURE = re.compile(r'(<img\b[^>]*?\bsrc=")([^"]+)(")')
-MAX_PICTURE = 8 * 1024 * 1024
+MAX_PICTURE = 25 * 1024 * 1024
 
 
 def _stored_name(address):
@@ -55,6 +55,31 @@ def _inside(match):
 def with_pictures(html):
     """HTML whose pictures no longer need the server."""
     return Markup(PICTURE.sub(_inside, str(html)))
+
+
+def fonts():
+    """The admin's typeface, for a PDF: the server has only DejaVu, which is
+    much wider and stays for the scripts these two files don't have."""
+    folder = os.path.join(current_app.static_folder, "fonts", "inter")
+    faces = []
+    for part in ("latin", "latin-ext"):
+        with open(os.path.join(folder, f"InterVariable-{part}.woff2"), "rb") as f:
+            data = base64.b64encode(f.read()).decode("ascii")
+        faces.append(
+            f'@font-face {{ font-family: "Inter {part}"; font-weight: 100 900;'
+            f' src: url("data:font/woff2;base64,{data}") format("woff2"); }}'
+        )
+    return Markup("\n".join(faces))
+
+
+def pdf(html):
+    """The page as a PDF, with its pictures in it, small enough to email."""
+    from weasyprint import HTML
+
+    from ..pdf_fetch import PdfUrlFetcher
+
+    page = HTML(string=str(with_pictures(html)), url_fetcher=PdfUrlFetcher())
+    return page.write_pdf(optimize_images=True, jpeg_quality=85, dpi=200)
 
 
 def everything(now):
