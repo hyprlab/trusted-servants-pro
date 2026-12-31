@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The run book's renewals, a list of those of every account (they are added
-and edited on its page), and what the
-accounts and people share (runbook_accounts.py, runbook_people.py)."""
+"""The run book's services, a list of those of every account (they are added
+and edited on its page), and what the accounts, payment methods and people
+share (runbook_accounts.py, runbook_payments.py, runbook_people.py)."""
 
 import re
 
@@ -9,17 +9,22 @@ from flask import abort, flash, jsonify, redirect, request, url_for
 from flask_login import current_user
 
 from .. import activity
-from ..models import RunbookRenewal, db
+from ..models import RunbookPayment, RunbookService, db
 from ..runbook import due, forms, handover
 from .core import _get_site_setting, bp
 from .editor_save import _editor_save_failed, _post_save_wants_json
-from .runbook import NOT_HERE, in_order, matching, render, runbook_required
+from .runbook import NOT_HERE, in_order, render, runbook_required
 
 # ———— The list ————
 
 
 def by_name(model):
     return model.query.order_by(db.func.lower(model.name)).all()
+
+
+def payments():
+    """The payment methods, by what they are called."""
+    return sorted(RunbookPayment.query, key=lambda p: (p.name.lower(), p.id))
 
 
 def _amount(cost):
@@ -30,21 +35,25 @@ def _amount(cost):
 
 COLUMNS = {
     "name": lambda r: r.name.lower(),
-    "due": lambda r: None if r.is_done else r.due_on,
+    "due": lambda r: None if r.is_done else due.renews_on(r, due.today(_get_site_setting())),
     "repeats": lambda r: r.every_months or None,
     "cost": lambda r: _amount(r.cost),
+    "paid": lambda r: r.payment and r.payment.name.lower(),
 }
 
 
 @bp.route("/runbook/renewals")
 @runbook_required
 def runbook_renewals():
-    q = request.args.get("q", "").strip()
-    rows = matching(
-        RunbookRenewal.query.order_by(RunbookRenewal.due_on).all(), q, "name", "cost", "notes", "under"
-    )
-    rows, sort = in_order(rows, COLUMNS, "due")
-    return render("renewals", "renewals", rows=rows, q=q, sort=sort)
+    """Where emails sent before 6.14 link to."""
+    return redirect(url_for("main.runbook_services"))
+
+
+@bp.route("/runbook/services")
+@runbook_required
+def runbook_services():
+    rows, sort = in_order(RunbookService.query.order_by(RunbookService.due_on).all(), COLUMNS, "due")
+    return render("services", "services", rows=rows, sort=sort)
 
 
 # ———— Saving an entry ————
@@ -123,7 +132,7 @@ def mark_undone(change):
     flash(f"{name}: password still to change", "success")
 
 
-# ———— Renewals ————
+# ———— Services ————
 
 
 def mark_renewed(row):
@@ -133,7 +142,7 @@ def mark_renewed(row):
     flash(f"{row.name} is done" if row.is_done else f"Next due {day:%B} {day.day}, {day.year}", "success")
 
 
-@bp.route("/runbook/<any(accounts, renewals, people):kind>/<int:row_id>/delete", methods=["POST"])
+@bp.route("/runbook/<any(accounts, services, payments, people):kind>/<int:row_id>/delete", methods=["POST"])
 @runbook_required
 def runbook_delete(kind, row_id):
     model, _read, noun = forms.KINDS[kind]
@@ -146,8 +155,8 @@ def runbook_delete(kind, row_id):
     return _back(kind)
 
 
-@bp.route("/runbook/renewals/<int:row_id>/renewed", methods=["POST"])
+@bp.route("/runbook/services/<int:row_id>/renewed", methods=["POST"])
 @runbook_required
 def runbook_renewed(row_id):
-    mark_renewed(db.session.get(RunbookRenewal, row_id) or abort(404))
-    return _back("renewals")
+    mark_renewed(db.session.get(RunbookService, row_id) or abort(404))
+    return _back("services")

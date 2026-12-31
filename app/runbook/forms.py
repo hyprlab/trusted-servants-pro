@@ -2,10 +2,11 @@
 """Reads the run book's forms: what each field may hold, and who can sign
 in to an account."""
 
+import re
 from datetime import date
 
-from ..models import RunbookAccount, RunbookPerson, RunbookRenewal, db
-from . import known, secrets
+from ..models import RunbookAccount, RunbookPayment, RunbookPerson, RunbookService, db
+from . import due, known, secrets
 
 
 class Refused(ValueError):
@@ -102,46 +103,51 @@ def account(row, form):
     sizes = {"purpose": 300, "login": 200, "kept_in": 300, "second_factor": 300, "support": 300}
     for name, size in sizes.items():
         setattr(row, name, text(form, name, size))
+    row.has_two_factor = form.get("has_two_factor") == "1"
+    if not row.has_two_factor:
+        row.second_factor = ""
     row.url = link(form, "url")
     before, row.changed_on = row.changed_on, day(form, "changed_on", "Password last changed")
     row.notes = long_text(form, "notes")
     row.people = list(dict.fromkeys([*_ticked(RunbookPerson, form, "person"), *_new_people(form)]))
     if before and row.changed_on and row.changed_on > before:
         forget_left(row)
-    renewals(row, form)
+    services(row, form)
 
 
-_RENEWAL = ("id", "name", "due_on", "every_months", "remind_days", "cost", "notes")
+_SERVICE = ("id", "name", "due_on", "every_months", "remind_days", "cost", "payment_id", "notes")
 
 
-def _renewal(row, typed):
+def _service(row, typed):
     row.name = text(typed, "name", 160)
     if not row.name:
-        raise Refused("Give the renewal a name.")
+        raise Refused("Give the service a name.")
     before = row.due_on, row.every_months
     row.due_on = day(typed, "due_on", row.name, required=True)
     row.every_months = number(typed, "every_months", 12, 120)
     row.remind_days = number(typed, "remind_days", 30, 365)
     row.cost, row.notes = text(typed, "cost", 80), long_text(typed, "notes")
+    paid_with = typed["payment_id"]
+    row.payment = db.session.get(RunbookPayment, int(paid_with)) if paid_with.isdigit() else None
     if before != (row.due_on, row.every_months):
         row.is_done = False  # one that was done has a new date
 
 
-def renewals(account, form):
-    """The renewals of an account, each a row of ``renewal_`` fields. Only one
-    in ``renewal_gone`` is deleted: another tab may have added more."""
-    gone = form.getlist("renewal_gone")
-    account.renewals = [r for r in account.renewals if str(r.id) not in gone]
-    known = {str(r.id): r for r in account.renewals}
-    for values in zip(*(form.getlist(f"renewal_{name}") for name in _RENEWAL), strict=False):
-        typed = dict(zip(_RENEWAL, values, strict=True))
+def services(account, form):
+    """The services of an account, each a row of ``service_`` fields. Only one
+    in ``service_gone`` is deleted: another tab may have added more."""
+    gone = form.getlist("service_gone")
+    account.services = [r for r in account.services if str(r.id) not in gone]
+    known = {str(r.id): r for r in account.services}
+    for values in zip(*(form.getlist(f"service_{name}") for name in _SERVICE), strict=False):
+        typed = dict(zip(_SERVICE, values, strict=True))
         row = known.get(typed["id"])
         if row is None:
             if typed["id"] or not any(typed[name].strip() for name in ("name", "due_on", "cost", "notes")):
                 continue  # deleted in another tab, or left empty
-            row = RunbookRenewal()
-            account.renewals.append(row)
-        _renewal(row, typed)
+            row = RunbookService()
+            account.services.append(row)
+        _service(row, typed)
 
 
 def person(row, form):
@@ -154,9 +160,37 @@ def person(row, form):
     row.accounts = _ticked(RunbookAccount, form, "account")
 
 
+def _expires(form):
+    """The month on a card, such as 09/28, as its last day."""
+    raw = text(form, "expires", 10)
+    found = re.fullmatch(r"(0?[1-9]|1[0-2]) ?[/-]? ?(?:20)?([0-9]{2})", raw)
+    if raw and not found:
+        raise Refused("Enter the expiration date as it is on the card, such as 09/28.")
+    return due.month_end(2000 + int(found[2]), int(found[1])) if found else None
+
+
+def payment(row, form):
+    """What services are paid with. A card has its last four digits and a
+    billing address, a payment app who to look for there."""
+    row.kind = form.get("kind", "")
+    if row.kind not in {**RunbookPayment.CARDS, **RunbookPayment.APPS}:
+        raise Refused("Choose the type of payment method.")
+    row.holder, row.notes = text(form, "holder", 160), long_text(form, "notes")
+    row.last4 = text(form, "last4", 20) if row.is_card else ""
+    if row.last4 and not re.fullmatch(r"[0-9]{4}", row.last4):
+        raise Refused("Enter only the last four digits of the card.")
+    for name, size in (("address", 500), ("city", 120), ("state", 80), ("zip", 20)):
+        setattr(row, f"billing_{name}", text(form, f"billing_{name}", size) if row.is_card else "")
+    row.due_on = _expires(form) if row.is_card else None
+    row.remind_days = number(form, "remind_days", 30, 365)
+    row.handle = "" if row.is_card else text(form, "handle", 255)
+    row.services = _ticked(RunbookService, form, "service")
+
+
 KINDS = {
     "accounts": (RunbookAccount, account, "account"),
-    "renewals": (RunbookRenewal, renewals, "renewal"),
+    "services": (RunbookService, services, "service"),
+    "payments": (RunbookPayment, payment, "payment method"),
     "people": (RunbookPerson, person, "person"),
 }
 
@@ -175,10 +209,12 @@ _FREE_TEXT = (
     "role",
     "cost",
     "support",
+    "holder",
+    "billing_address",
     "new_name",
-    "renewal_name",
-    "renewal_cost",
-    "renewal_notes",
+    "service_name",
+    "service_cost",
+    "service_notes",
 )
 
 
@@ -190,6 +226,6 @@ def slips(form, row=None):
     """The lines that look like a password and weren't in ``row`` already."""
     if form.get("not_secret") == "1":
         return []
-    rows = [row, *getattr(row, "renewals", [])]
+    rows = [row, *getattr(row, "services", [])]
     before = "\n".join(str(getattr(r, name, "") or "") for r in rows for name in _FREE_TEXT)
     return secrets.find(typed(form), before)

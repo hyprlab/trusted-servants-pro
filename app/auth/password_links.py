@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The single-use links that give an account a password. No password is ever
-emailed or shown to an admin: whoever opens the link gets a generated one
-(password_reset.py)."""
+emailed: whoever opens the link gets a generated one (password_reset.py). For
+someone who can't open a link, an admin assigns one (user_access.py)."""
 
 import hashlib
 import secrets

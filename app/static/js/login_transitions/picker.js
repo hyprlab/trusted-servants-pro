@@ -24,7 +24,7 @@ function load() {
   return loaded || (loaded = files.reduce((before, src) => before.then(() => addScript(src)), Promise.resolve()));
 }
 
-// Why the chosen transition is not the one that plays.
+// Why nothing plays on this computer.
 function explain() {
   form.querySelector('[data-lt-note]').hidden = false;
 }
@@ -42,7 +42,7 @@ class Card {
 
   async ready() {
     await load();
-    if (!this.stage) this.stage = await T.stage(this.split, this.key, { quality: 2, maxPixels: 400 * 225 });
+    if (!this.stage) this.stage = await T.stage(this.split, this.key, { quality: 2, maxPixels: 400 * 225, anyway: true });
     return this.stage;
   }
 
@@ -59,7 +59,7 @@ class Card {
         await wait(900);
       }
     } catch (e) {
-      if (this.key !== 'spectrum') explain();
+      explain();
       this.still();
     }
   }
@@ -93,7 +93,8 @@ async function playFull(key) {
   let stage = null, over = false;
   const show = async () => {
     await load();
-    stage = await T.stage(el, key).catch(() => { explain(); return T.stage(el, 'spectrum'); });
+    stage = await T.stage(el, key).catch(() => null);
+    if (!stage) return explain();
     if (over) stage.destroy();  // closed before it was there
     else await wait(700);
     if (!over) await stage.play();

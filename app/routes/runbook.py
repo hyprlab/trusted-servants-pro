@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The run book's procedures: the list, one to read, its editor and its
 earlier versions. Accounts are in runbook_accounts.py, people in
-runbook_people.py and renewals in runbook_records.py."""
+runbook_people.py, payment methods in runbook_payments.py and services in
+runbook_records.py."""
 
 from datetime import datetime, timedelta
 from functools import wraps
@@ -10,7 +11,15 @@ from flask import abort, flash, get_flashed_messages, jsonify, redirect, render_
 from flask_login import current_user, login_required
 
 from .. import activity
-from ..models import RunbookAccount, RunbookPage, RunbookPerson, RunbookRenewal, RunbookVersion, db
+from ..models import (
+    RunbookAccount,
+    RunbookPage,
+    RunbookPayment,
+    RunbookPerson,
+    RunbookService,
+    RunbookVersion,
+    db,
+)
 from ..runbook import due, forms, offline
 from ..runbook.starters import BY_KEY, STARTERS
 from .core import _get_site_setting, bp
@@ -18,7 +27,7 @@ from .editor_save import _editor_save_failed, _post_save_wants_json
 
 VERSIONS_KEPT = 50
 SAME_SITTING = timedelta(minutes=10)  # saves this close together are one version
-NOT_HERE = "That looks like a password. Keep it in your password manager and write here where it is."
+NOT_HERE = "That looks like a password or a card number. Keep it in your password manager and write here where it is."
 
 
 def runbook_required(view):
@@ -50,7 +59,8 @@ def render(name, part, /, **more):
         totals={
             "pages": RunbookPage.query.count(),
             "accounts": RunbookAccount.query.count(),
-            "renewals": RunbookRenewal.query.filter_by(is_done=False).count(),
+            "services": RunbookService.query.filter_by(is_done=False).count(),
+            "payments": RunbookPayment.query.count(),
             "people": RunbookPerson.query.count(),
         },
         **more,
@@ -78,13 +88,6 @@ def in_order(rows, columns, first=""):
     return [*sorted(filled, key=value, reverse=sort.startswith("-")), *blank], sort
 
 
-def matching(rows, query, *names):
-    """The rows with every word of the search in one of these fields."""
-    words = query.lower().split()
-    texts = ((row, " ".join(str(getattr(row, name) or "") for name in names).lower()) for row in rows)
-    return [row for row, text in texts if all(word in text for word in words)]
-
-
 # ———— Reading ————
 
 
@@ -98,11 +101,10 @@ COLUMNS = {
 @bp.route("/runbook")
 @runbook_required
 def runbook():
-    q = request.args.get("q", "").strip()
     pages = offline.in_order(RunbookPage.query.all())
-    shown, sort = in_order(matching(pages, q, "title", "section", "body"), COLUMNS)
+    shown, sort = in_order(pages, COLUMNS)
     shown.sort(key=lambda p: not p.is_pinned)  # those stay at the top
-    return render("pages", "pages", pages=shown, q=q, sort=sort, starters=STARTERS)
+    return render("pages", "pages", pages=shown, sort=sort, starters=STARTERS)
 
 
 @bp.route("/runbook/attention")
@@ -241,7 +243,13 @@ def runbook_offline():
     as_file = request.args.get("download") == "1"
     site, now = _get_site_setting(), due.today(_get_site_setting())
     body = render_template(
-        "runbook/offline.html", as_file=as_file, now=now, due=due, by=me(), site=site, **offline.everything()
+        "runbook/offline.html",
+        as_file=as_file,
+        now=now,
+        due=due,
+        by=me(),
+        site=site,
+        **offline.everything(now),
     )
     if not as_file:
         return body

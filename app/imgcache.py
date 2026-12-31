@@ -48,6 +48,7 @@ IMAGE_ENDPOINTS = frozenset(
         "public.public_page_bg",
         "public.public_page_og_image",
         "public.site_footer_logo",
+        "public.site_login_image",
         "public.public_custom_icon",
         "public.frontend_404_image",
         "public.site_frontend_logo",

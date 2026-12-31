@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Finds text that looks like a password or a key, so it doesn't end up in the
-run book, its history and every backup. It can miss one: this catches a slip,
-nothing more."""
+"""Finds text that looks like a password, a key or the number of a card, so it
+doesn't end up in the run book, its history and every backup. It can miss one:
+this catches a slip, nothing more."""
 
 import re
 
 # "Password: Hunter2", "the PIN is 4821". What follows is judged by _is_value.
 LABELED = re.compile(
     r"\b(?:pass(?:word|code|phrase|wd)?|pwd|pin|secret|token|(?:api|access|private|secret|recovery|backup)"
-    r"[ _-]?(?:key|code)s?|(?:door|gate|alarm|entry|lock|safe)[ _-]?codes?)\b[*_`]*"
+    r"[ _-]?(?:key|code)s?|(?:door|gate|alarm|entry|lock|safe|security)[ _-]?codes?|cv[vc]2?)\b[*_`]*"
     r"\s*(?P<says>is|are|=|:|->|→)\s*(?P<value>\S[^\n]*)",
     re.IGNORECASE,
 )
@@ -18,6 +18,7 @@ KNOWN = re.compile(
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:gh[pousr]_|github_pat_|xox[abprs]-|AKIA|[rs]k_(?:live|test)_|sk-)"
     r"[A-Za-z0-9_-]{8,}|otpauth://\S+|://[^\s/:@]+:[^\s/@]+@"
 )
+CARD = re.compile(r"(?<![0-9])[2-6](?:[ -]?[0-9]){12,18}(?![0-9])")
 ADDRESS = re.compile(r"://|^www\.|^/|[^@]+@[^@]+\.[a-z]{2,}", re.IGNORECASE)
 SYMBOL = re.compile(r"[!#$%^&*?~+=@]")
 # How a sentence about a password goes on, rather than the password.
@@ -96,8 +97,18 @@ def _is_random(token):
     )
 
 
+def _is_card(number):
+    """Whether the digits add up the way they do on a card (Luhn)."""
+    digits = [int(c) for c in reversed(number) if c.isdigit()]
+    return sum(d if i % 2 == 0 else d * 2 - 9 * (d > 4) for i, d in enumerate(digits)) % 10 == 0
+
+
 def _looks_secret(line):
-    if KNOWN.search(line) or any(_is_value(m) for m in LABELED.finditer(line)):
+    if (
+        KNOWN.search(line)
+        or any(_is_card(m[0]) for m in CARD.finditer(line))
+        or any(_is_value(m) for m in LABELED.finditer(line))
+    ):
         return True
     return any(_is_random(word.strip("*_`\"'.,;:|()[]<>")) for word in line.split())
 

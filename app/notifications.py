@@ -188,7 +188,7 @@ def _website(user, site):
 
 
 def _runbook(user, site):
-    """Renewals, stale procedures and passwords someone took along."""
+    """Renewals, cards that expire, stale procedures and passwords someone took along."""
     for it in attention.runbook_items(user, site):
         yield note(it["key"], "Run book", it["icon"], it["title"], it["body"], it["url"])
 

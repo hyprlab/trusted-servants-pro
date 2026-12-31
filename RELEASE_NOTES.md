@@ -9,7 +9,35 @@ widget.
 
 ## Unreleased
 
-## 6.13.0 — 2026-12-30 (latest)
+## 6.14.0 — 2026-12-30 (latest)
+
+New features:
+
+- Reset password: generate and assign a password for someone who can't open a link
+- Run Book: Payment methods, assigned to the services they pay for
+- Run Book: reminder before a card expires
+- Run Book: switch for whether an account has two-factor authentication
+- Run Book: Off option for the reminder of a service
+- Login Screen: use an image as the background, uploaded or from the File Browser
+- Login Screen: Warp, a transition that jumps through the stars
+
+Changes:
+
+- Run Book: Renewals are called Services, with what each is paid with
+- Login Screen: Spectrum transition redone, with a different flow of colors each time
+- Login Screen: Strata, Basalt and Stream transitions with other shapes and colors each time
+- Login Screen: no transition on computers too slow for it, straight to the dashboard
+- Login Screen: Warp is the transition of new installs
+- Login Screen: Wave, Particles and the Lattice and Veil transitions are gone
+- Run Book sidebar stays on its edit pages
+- One search for the whole Run Book
+- The yellow save bar of every edit page is above the account card
+
+Fixes:
+
+- the yellow save bar covered the end of a page, and the account card in the menu on phones
+
+## 6.13.0 — 2026-12-30
 
 New features:
 

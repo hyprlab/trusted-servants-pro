@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The run book: procedures and their history, the accounts the group depends
-on, the people who can sign in to them and renewals. It says where a password
-is kept, never what it is (app/runbook/)."""
+on, the people who can sign in to them, their services and what those are paid
+with. It says where a password is kept, never what it is, and has only the
+last four digits of a card (app/runbook/)."""
 
 from datetime import datetime
 
@@ -85,7 +86,8 @@ class RunbookAccount(db.Model):
     url = db.Column(db.String(500), nullable=False, default="")
     login = db.Column(db.String(200), nullable=False, default="")
     kept_in = db.Column(db.String(300), nullable=False, default="")  # where the password is
-    second_factor = db.Column(db.String(300), nullable=False, default="")
+    has_two_factor = db.Column(db.Boolean, nullable=False, default=False)
+    second_factor = db.Column(db.String(300), nullable=False, default="")  # where its codes go
     support = db.Column(db.String(300), nullable=False, default="")  # how to reach the provider
     changed_on = db.Column(db.Date)  # when the password was last changed
     notes = db.Column(db.Text, nullable=False, default="")
@@ -96,11 +98,11 @@ class RunbookAccount(db.Model):
         back_populates="accounts",
         order_by="RunbookPerson.name",
     )
-    renewals = db.relationship(
-        "RunbookRenewal",
+    services = db.relationship(
+        "RunbookService",
         back_populates="account",
         cascade="all, delete-orphan",
-        order_by="RunbookRenewal.due_on",
+        order_by="RunbookService.due_on",
     )
     changes = db.relationship(
         "RunbookPasswordChange",
@@ -170,16 +172,16 @@ class RunbookPasswordChange(db.Model):
     waiting = db.relationship("RunbookPerson", secondary=runbook_change_news, back_populates="news")
 
 
-class RunbookRenewal(db.Model):
+class RunbookService(db.Model):
     """Something of an account that ends on a day unless someone renews it."""
 
-    __tablename__ = "runbook_renewal"
+    __tablename__ = "runbook_renewal"  # what they were called in 6.10 to 6.13
 
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(160), nullable=False)
     due_on = db.Column(db.Date, nullable=False)
     every_months = db.Column(db.Integer, nullable=False, default=12)  # 0: once
-    remind_days = db.Column(db.Integer, nullable=False, default=30)
+    remind_days = db.Column(db.Integer, nullable=False, default=30)  # 0: off
     cost = db.Column(db.String(80), nullable=False, default="")
     notes = db.Column(db.Text, nullable=False, default="")
     is_done = db.Column(db.Boolean, nullable=False, default=False)  # one that doesn't come back
@@ -188,10 +190,78 @@ class RunbookRenewal(db.Model):
     account_id = db.Column(
         db.Integer, db.ForeignKey("runbook_account.id", ondelete="CASCADE"), nullable=False, index=True
     )
+    payment_id = db.Column(db.Integer, db.ForeignKey("runbook_payment.id", ondelete="SET NULL"), index=True)
     updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
-    account = db.relationship("RunbookAccount", back_populates="renewals")
+    account = db.relationship("RunbookAccount", back_populates="services")
+    payment = db.relationship("RunbookPayment", back_populates="services")
 
     @property
     def under(self):
-        """Its account, as text to search."""
-        return self.account.name
+        """Its account and what pays for it, as text to search."""
+        return f"{self.account.name} {self.payment.name if self.payment else ''}"
+
+
+class RunbookPayment(db.Model):
+    """What services are paid with: a card, of which only the last four digits
+    are kept, or an account with a payment app."""
+
+    __tablename__ = "runbook_payment"
+
+    CARDS = {
+        "visa": "Visa",
+        "mastercard": "Mastercard",
+        "amex": "American Express",
+        "discover": "Discover",
+        "card": "Other card",
+    }
+    APPS = {"paypal": "PayPal", "venmo": "Venmo", "cashapp": "Cash App", "zelle": "Zelle"}
+
+    id = db.Column(db.Integer, primary_key=True)
+    kind = db.Column(db.String(20), nullable=False)
+    last4 = db.Column(db.String(4), nullable=False, default="")
+    holder = db.Column(db.String(160), nullable=False, default="")  # the name on it
+    handle = db.Column(db.String(255), nullable=False, default="")  # an app's email, phone or username
+    billing_address = db.Column(db.String(500), nullable=False, default="")  # the street
+    billing_city = db.Column(db.String(120), nullable=False, default="")
+    billing_state = db.Column(db.String(80), nullable=False, default="")
+    billing_zip = db.Column(db.String(20), nullable=False, default="")
+    due_on = db.Column("expires_on", db.Date)  # the last day of the month on the card
+    remind_days = db.Column(db.Integer, nullable=False, default=30)  # 0: off
+    reminded_on = db.Column(db.Date)  # the last email about it (runbook/reminders.py)
+    notes = db.Column(db.Text, nullable=False, default="")
+    updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    services = db.relationship("RunbookService", back_populates="payment", order_by="RunbookService.due_on")
+
+    @property
+    def is_card(self):
+        return self.kind in self.CARDS
+
+    @property
+    def label(self):
+        return {**self.CARDS, **self.APPS}.get(self.kind, "Payment method")
+
+    @property
+    def name(self):
+        """What it is called in lists: "Visa ending in 4242"."""
+        if self.last4:
+            return f"{'Card' if self.kind == 'card' else self.label} ending in {self.last4}"
+        whose = self.handle or self.holder
+        return f"{self.label}, {whose}" if whose else self.label
+
+    @property
+    def expires(self):
+        """The date as it is on the card."""
+        return f"{self.due_on:%m/%y}" if self.due_on else ""
+
+    @property
+    def address(self):
+        """The billing address, the way it is written on an envelope."""
+        town = " ".join(filter(None, [self.billing_state, self.billing_zip]))
+        return "\n".join(
+            filter(None, [self.billing_address, ", ".join(filter(None, [self.billing_city, town]))])
+        )
+
+    @property
+    def pays_for(self):
+        """Its services, as text to search."""
+        return " ".join(s.name for s in self.services)

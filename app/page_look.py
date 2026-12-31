@@ -18,7 +18,6 @@ from flask import g, url_for
 
 from . import dynbg
 from .design import DESIGN_FIELDS_BY_KEY, resolve_design
-from .login_bg import EFFECTS
 from .models import MediaItem, db
 from .widths import normalize_width_mode
 
@@ -36,9 +35,9 @@ RANGES = {
     "particle_size": (10, 300, 100),
     "particle_opacity": (0, 100, 100),
 }
-# The sign-in screen's particle effects (static/js/login_fx.js); a page
-# with none has a blank ``particle_effect``.
-PARTICLE_EFFECTS = tuple(e for e in EFFECTS if e != "off")
+# Drawn by static/js/login_fx.js; a page with none has a blank
+# ``particle_effect``.
+PARTICLE_EFFECTS = ("network", "stars", "fireflies", "bubbles", "snow", "waves", "orbits", "rain")
 PARTICLE_FIELDS = (
     "particle_effect",
     "particle_speed",

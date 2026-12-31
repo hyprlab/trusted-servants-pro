@@ -273,6 +273,7 @@ def _live_references(stored):
         s.favicon_filename,
         s.frontend_favicon_filename,
         s.frontend_404_image_filename,
+        s.login_bg_image_filename,
     ):
         n += 1
     # Also: another DeletedFile may still want this file (the same

@@ -44,6 +44,7 @@ UNSEEN = {
     "runbook_change_people",
     "runbook_page",
     "runbook_password_change",
+    "runbook_payment",
     "runbook_people",
     "runbook_renewal",
     "runbook_version",

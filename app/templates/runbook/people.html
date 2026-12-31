@@ -3,8 +3,6 @@
 {% from "runbook/_parts.html" import their_accounts, about_deleting, linked with context %}
 {% macro phone(p) %}{% if p.phone %}<a href="tel:{{ p.phone|replace(' ', '') }}">{{ p.phone }}</a>{% endif %}{% endmacro %}
 {% macro email(p) %}{% if p.email %}<a class="lst-email" href="mailto:{{ p.email }}">{{ p.email }}</a>{% endif %}{% endmacro %}
-{% block side_top %}{{ search_form(url_for('main.runbook_people'), {'sort': sort}, q, 'Search people', 'Search people by name, role, email or phone') }}
-  <a class="btn btn-primary fb-side-upload" href="{{ url_for('main.runbook_person') }}">{{ icon('plus') }} Add a person</a>{% endblock %}
 {% block list %}
 {% if rows %}
 <table class="tbl fb-tbl lst-tbl">
@@ -19,6 +17,5 @@
       {% call row_menu('Actions for ' ~ p.name, compact=true) %}
       {% if p.url %}<a class="row-menu-item" href="{{ p.url|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }}<span>Open the website</span></a>{% endif %}
       {{ confirm_delete(url_for('main.runbook_delete', kind='people', row_id=p.id), p.name, about_deleting(p)) }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
-{% elif q %}{% call empty('search', 'Nobody matches.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_people') }}" data-swap>Show all</a>{% endcall %}
 {% else %}{% call empty('users', 'No people yet') %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.runbook_person') }}">{{ icon('plus') }} Add a person</a>{% endcall %}{% endif %}
 {% endblock %}

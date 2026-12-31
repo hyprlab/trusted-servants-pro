@@ -203,13 +203,10 @@ a.dlog-tree-label:hover { text-decoration: underline; }
   transition: opacity 260ms ease-in; z-index: 0; background: #000; }
 .login-split.logging-in .login-warp { opacity: 1; }
 .login-warp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.login-warp-white { position: absolute; inset: 0; background: var(--bg); opacity: 0;
-  transition: opacity 400ms ease-in; z-index: 3; }
-.login-split.fading-white .login-warp-white { opacity: 1; }
 
 /* A 3D transition flies on, and has a way out: the logo is gone by the
    time that opens behind it. */
-.login-split.flying .login-warp-logo-wrap { animation: login-logo-leave 400ms ease-in 1400ms both; }
+.login-split.flying .login-warp-logo-wrap { animation: login-logo-leave 400ms ease-in calc(1400ms + var(--lt-hold, 0ms)) both; }
 @keyframes login-logo-leave {
   from { opacity: 1; }
   to   { opacity: 0; }
@@ -247,9 +244,11 @@ html:not([data-theme="dark"]) :is(.login-hero, .la-preview).logo-adapt-light .lo
 html[data-theme="dark"] :is(.login-hero, .la-preview).logo-adapt-dark .login-hero-brand { filter: var(--hero-logo-filter); }
 .login-hero { position: relative; background: linear-gradient(135deg, #0a3eb5 0%, #1153e7 55%, #2e6bff 100%);
   color: var(--hero-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 32px; overflow: hidden; }
-.login-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-/* dynbg.css makes a host's children position: relative; these two stay absolute. */
-.login-hero > .login-hero-bg, .login-hero > .login-hero-footer { position: absolute; }
+/* dynbg.css makes a host's children position: relative; this one stays absolute. */
+.login-hero > .login-hero-footer { position: absolute; }
+/* Over a picture, what stands on it gets a soft halo in the other shade. */
+.login-hero.on-image .login-hero-title, .la-preview.on-image .la-preview-foot {
+  text-shadow: 0 0 14px color-mix(in srgb, var(--hero-ink-inv) 70%, transparent), 0 0 3px color-mix(in srgb, var(--hero-ink-inv) 45%, transparent); }
 .login-hero-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: var(--gap-5xl); text-align: center; }
 .login-hero-logo { width: 32px; height: auto; display: block; flex: none; }
 .login-hero-title { color: var(--hero-ink); font-weight: 700; font-size: var(--fs-lg); white-space: nowrap; }

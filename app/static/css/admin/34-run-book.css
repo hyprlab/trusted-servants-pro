@@ -3,6 +3,12 @@
 /* A side pane narrows the list: drop the columns that matter least. */
 .rb-main { container-type: inline-size; }
 @container (max-width: 640px) { .rb-main .fb-col-wide { display: none; } }
+/* An entry keeps its two columns beside the parts of the run book, where the
+   shared rule (29) has them one under the other. */
+@container (min-width: 680px) and (max-width: 900px) {
+  .rb-main .st-body--split { grid-template-columns: minmax(0, 1fr) minmax(270px, 38%); }
+  .rb-main .st-body--split > .st-controls { border-left: 1px solid var(--border); border-radius: 0 var(--radius) var(--radius) 0; }
+}
 .fb-tbl .rb-wrap { white-space: normal; min-width: 150px; max-width: 260px; overflow-wrap: anywhere; }
 .rb-reach { display: block; }
 .rb-reach a { color: inherit; }
@@ -19,10 +25,17 @@
 /* Beside the first field, and as high. */
 .rb-person > [data-row-remove] { grid-area: 1 / 2; place-self: end; height: 36px; }
 .rb-wide { grid-column: 1 / -1; }
-/* The renewals of an account, with a line between them. */
-.rb-renewals > .rb-person { align-items: start; padding: var(--gap-3xl) 0 var(--gap-xl); border: 0; border-top: 1px solid var(--border); border-radius: 0;
+/* The services of an account, with a line between them. */
+.rb-services > .rb-person { align-items: start; padding: var(--gap-3xl) 0 var(--gap-xl); border: 0; border-top: 1px solid var(--border); border-radius: 0;
   scroll-margin-top: calc(var(--topbar-h, 56px) + var(--gap-xl)); }
-.rb-renewal-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm) var(--gap-lg); font-size: var(--fs-sm); }
+.rb-service-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm) var(--gap-lg); font-size: var(--fs-sm); }
+/* Where the codes go is asked once there are any. */
+.rb-2fa:not(:has(input:checked)) + label { display: none; }
+/* The fields of a card, or of a payment app. */
+.rb-pay:not([hidden]) { display: grid; gap: inherit; min-width: 0; margin: 0; padding: 0; border: 0; }
+.rb-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-lg); align-items: end; }
+.fb-tbl .rb-lines { white-space: pre-line; }
+.rb-changes.rb-pays > li { padding: var(--gap-lg) 0; }
 /* The accounts of a person, or the people of an account: one under another
    with a line between them. */
 .rb-title { margin: 0; font-size: var(--fs-lg); }

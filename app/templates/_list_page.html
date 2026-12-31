@@ -8,8 +8,8 @@
 
 {# The search box. `params` are the page's other settings, kept as
    hidden fields so a search doesn't reset them. #}
-{% macro search_form(action, params, q, placeholder, label) -%}
-<form method="get" action="{{ action }}" class="fb-search" role="search" data-live-search>
+{% macro search_form(action, params, q, placeholder, label, live=True) -%}
+<form method="get" action="{{ action }}" class="fb-search" role="search"{% if live %} data-live-search{% endif %}>
   {% for k, v in params.items() if k not in ('q', 'page') and v is not none and v != '' %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
   {{ icon('search') }}
   <input type="search" name="q" value="{{ q or '' }}" placeholder="{{ placeholder }}" aria-label="{{ label or placeholder }}" autocomplete="off">

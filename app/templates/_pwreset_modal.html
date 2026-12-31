@@ -1,6 +1,6 @@
 {#- The Reset password pane, on Settings > Users and the access requests: it
-   sends an account a link for a new password, or shows the link for the admin
-   to pass on. Buttons with .js-pwreset-open open it (data-uid, data-name,
+   sends an account a link for a new password, shows the link for the admin to
+   pass on, or assigns a generated password (`assign=1`) and shows that. Buttons with .js-pwreset-open open it (data-uid, data-name,
    data-email, and data-no-password for an account that has none yet).
 
    `pwreset_action` points it at other accounts than TS Pro users: a URL with 0
@@ -23,7 +23,7 @@
         <section class="card data-card dlg-section">
           <div class="dlg-section-intro">
             <div class="data-card-head">{{ icon('key') }}<span>Password link</span></div>
-            <p>They open the link, get a strong password and save it. Nobody else sees it, not even admins.</p>
+            <p>They open the link, get a strong password and save it. Nobody else sees it.</p>
           </div>
           <div class="dlg-section-fields">
             <div class="pwreset-target">
@@ -45,9 +45,22 @@
               <div class="pwreset-readout"><code data-pwreset="url"></code><button type="button" class="btn btn-sm" data-copy-text="">{{ icon('copy') }}<span>Copy</span></button></div>
               <p class="muted smaller">Send it only to them: whoever opens it gets the password. It works once, for <span data-pwreset="valid"></span>.</p>
             </div>
-            <p class="flash flash-danger" data-pwreset="error" role="alert" hidden></p>
           </div>
         </section>
+        <section class="card data-card dlg-section" data-pwreset="assign-part">
+          <div class="dlg-section-intro">
+            <div class="data-card-head">{{ icon('user') }}<span>They can't open a link</span></div>
+            <p>Assign a password and tell it to them.</p>
+          </div>
+          <div class="dlg-section-fields">
+            <button type="button" class="btn" data-pwreset="assign">Generate and assign</button>
+            <div class="pwreset-link" data-pwreset="assigned" hidden>
+              <div class="pwreset-readout"><code data-pwreset="password"></code><button type="button" class="btn btn-sm" data-copy-text="">{{ icon('copy') }}<span>Copy</span></button></div>
+              <p class="muted smaller">It works now. Capital letters and hyphens count. It isn't shown again.</p>
+            </div>
+          </div>
+        </section>
+        <p class="flash flash-danger" data-pwreset="error" role="alert" hidden></p>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn" data-close data-pwreset="close">Cancel</button>
@@ -70,30 +83,48 @@
   // Nobody signs themselves out with it.
   const OWN = {{ ('' if pwreset_action else current_user.id|string)|tojson }};
 
-  function showLink(data) {
-    part('link').hidden = !data.url;
-    part('url').textContent = data.url || '';
+  let hasPassword = true;
+
+  // What the server answered: a link, a password or what is wrong.
+  function show(data) {
+    for (const [box, text] of [['link', 'url'], ['assigned', 'password']]) {
+      part(box).hidden = !data[text];
+      part(text).textContent = data[text] || '';
+      part(box).querySelector('[data-copy-text]').dataset.copyText = data[text] || '';
+    }
     part('valid').textContent = data.valid_for || '';
-    modal.querySelector('.pwreset-readout [data-copy-text]').dataset.copyText = data.url || '';
-    part('close').textContent = data.url ? 'Done' : 'Cancel';
+    part('close').textContent = data.url || data.password ? 'Done' : 'Cancel';
     part('error').hidden = !data.error;
     part('error').textContent = data.error || '';
   }
 
-  part('get').addEventListener('click', async () => {
+  async function ask(button, name, value, failed) {
     const body = new FormData(form);
-    body.append('send_email', '0');
-    part('get').disabled = true;
+    body.append(name, value);
+    button.disabled = true;
     let data;
     try {
       const r = await fetch(form.action, { method: 'POST', body, credentials: 'same-origin', cache: 'no-store' });
       data = await r.json();
     } catch (_) {
-      data = { error: "Couldn't get a link. Try again." };
+      data = { error: failed };
     }
-    part('get').disabled = false;
-    if (data.url) form.elements.stop_password.checked = false; // done
-    showLink(data);
+    button.disabled = false;
+    if (!data.error) form.elements.stop_password.checked = false; // done
+    show(data);
+  }
+  part('get').addEventListener('click', e => ask(e.currentTarget, 'send_email', '0', "Couldn't get a link. Try again."));
+  part('assign').addEventListener('click', async e => {
+    const button = e.currentTarget;
+    const sure = !hasPassword || await window.tspConfirm({
+      title: 'Assign a new password?',
+      message: 'The old one stops working and they are signed out everywhere.',
+      confirmLabel: 'Assign',
+      tone: 'neutral',
+    });
+    if (!sure) return;
+    await ask(button, 'assign', '1', "Couldn't assign a password. Try again.");
+    if (part('password').textContent) hasPassword = true;
   });
 
   function open(who) {
@@ -103,10 +134,12 @@
     part('email').textContent = who.email === who.name ? '' : who.email || 'No email';
     const isNew = 'noPassword' in who;
     document.getElementById('pwreset-title').textContent = isNew ? 'First password' : 'Reset password';
+    hasPassword = !isNew;
     part('stop').hidden = isNew || who.uid === OWN;
+    part('assign-part').hidden = who.uid === OWN;
     part('send').disabled = !CAN_EMAIL || !who.email;
     form.elements.stop_password.checked = false;
-    showLink({});
+    show({});
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';

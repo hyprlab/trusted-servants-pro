@@ -2,18 +2,37 @@
 """Sign-in and mail settings: the login page, Turnstile, two-factor
 sign-in, email, reply signature, time zone, alerts and the mail tests."""
 
+import os
 from datetime import datetime
 
-from flask import flash, jsonify, redirect, request, session, url_for
+from flask import abort, flash, jsonify, redirect, request, session, url_for
 from flask_login import current_user, login_required
 
+from .. import imgcache
 from ..crypto import encrypt
 from ..models import SiteSetting, User, db
 from .core import _get_site_setting, _safe_referrer, admin_required, bp
 from .frontend_helpers import _dynbg_config_from_form
 from .hooks import ALERT_PLACES, ALERT_TONES
+from .uploads import _picked_image_filename, _save_upload
 
 # --- Login appearance ---
+
+
+def _save_login_image(site):
+    """Keep the posted background picture: an upload, one chosen from the File
+    Browser, or none any more. The one before stays in the File Browser."""
+    upload = request.files.get("login_bg_image")
+    if upload and upload.filename:
+        if os.path.splitext(upload.filename)[1].lower() not in imgcache.IMAGE_EXTENSIONS:
+            abort(400, description="Choose an image file.")
+        site.login_bg_image_filename = _save_upload(upload)[0]
+    elif request.form.get("login_bg_image_clear") == "1":
+        site.login_bg_image_filename = None
+    else:
+        site.login_bg_image_filename = (
+            _picked_image_filename("login_bg_image_id") or site.login_bg_image_filename
+        )
 
 
 @bp.route("/settings/login-appearance-save", methods=["POST"])
@@ -29,8 +48,9 @@ def login_appearance_save():
     s = _get_site_setting()
     f = request.form
     mode = f.get("login_bg_mode")
-    s.login_bg_mode = mode if mode in lb.MODES else "wave"
-    s.login_bg_colors = _json.dumps(lb.clean_colors(f.getlist("login_wave_color"), lb.DEFAULT_WAVE))
+    if mode in lb.MODES:
+        s.login_bg_mode = mode
+    _save_login_image(s)
     s.login_bg_color = lb.hex_or_none(f.get("login_bg_color")) or s.login_bg_color
     s.login_bg_gradient_json = _json.dumps(
         lb.normalize_gradient(
@@ -47,12 +67,6 @@ def login_appearance_save():
     )
     s.login_bg_dynamic_key = _dynbg.normalize(f.get("login_bg_dynamic_key")) or None
     s.login_bg_dynbg_config_json = _dynbg_config_from_form(f, "login_bg_dynbg_config_json")
-    eff = f.get("login_particle_effect")
-    s.login_particle_effect = eff if eff in lb.EFFECTS else "stars"
-    s.login_particle_color = lb.hex_or_none(f.get("login_particle_color"))
-    s.login_particle_opacity = lb.clamp_int(f.get("login_particle_opacity"), 0, 100, 100)
-    s.login_particle_speed = lb.clamp_int(f.get("login_particle_speed"), 10, 300, 85)
-    s.login_particle_size = lb.clamp_int(f.get("login_particle_size"), 25, 400, 185)
     adapt = f.get("login_logo_adapt")
     s.login_logo_adapt = adapt if adapt in lb.LOGO_ADAPT else "off"
     transition = f.get("login_transition")
@@ -60,6 +74,8 @@ def login_appearance_save():
         s.login_transition_enabled = transition != "off"
         s.login_transition = transition if transition != "off" else s.login_transition
     db.session.commit()
+    if request.headers.get("X-Requested-With") == "fetch":
+        return jsonify(ok=True, image=lb.image_url(lb.image_file(s)))
     flash("Login appearance updated", "success")
     return redirect(_safe_referrer() or url_for("main.index"))
 
