@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.14.0] — 2026-12-30
+
 ### Added
 
 - Run Book > Payment methods (`runbook_payment`, `routes/runbook_payments.py`): a card with its type, last four digits, expiration date, name and billing address, or a PayPal, Venmo, Cash App or Zelle account. A service has one under Paid with, and the page of a payment method ticks the services it pays for. They are in the search and in the offline copy too.

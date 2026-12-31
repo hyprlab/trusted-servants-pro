@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 6.14.0 — 2026-12-30 (latest)
+
 New features:
 
 - Reset password: generate and assign a password for someone who can't open a link
@@ -35,7 +37,7 @@ Fixes:
 
 - the yellow save bar covered the end of a page, and the account card in the menu on phones
 
-## 6.13.0 — 2026-12-30 (latest)
+## 6.13.0 — 2026-12-30
 
 New features:
 
