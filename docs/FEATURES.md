@@ -47,7 +47,8 @@ things up.
 
 ## Announcements, events, stories and blog
 
-- Written in Markdown with a formatting toolbar and live preview.
+- Look finished while you write them, with a toolbar or in Markdown, which shows
+  only where you type.
 - Visitors can submit events and stories for review.
 
 ## Watchtower

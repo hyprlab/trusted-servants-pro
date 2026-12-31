@@ -151,7 +151,7 @@ html[data-theme="dark"] .lst-kind-text { color: #fbbf24; }
   .zt-toc details[open] summary::after { transform: rotate(225deg); }
 }
 
-/* The text, here and in the editor's preview. The --zt-* properties
+/* The text, here and in the editor. The --zt-* properties
    come from the page's design (zoom_tech_doc.design_css); unset, each
    falls back to the admin theme. */
 .content:has(.zt-page) { min-height: 100vh; }
@@ -178,23 +178,16 @@ html[data-theme="dark"] .lst-kind-text { color: #fbbf24; }
 .zt-doc blockquote > :last-child { margin-bottom: 0; }
 .zt-doc code { font-size: .9em; }
 
-/* The editor (zoom_tech_edit.html): a slimmer settings column, and the
-   Markdown and its preview at the window's height, each scrolling, so a
-   long page doesn't stretch the editor. */
-.zt-editor .zt-md { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: max(480px, calc(100vh - var(--topbar-h, 56px) - 250px)); grid-template-rows: auto minmax(0, 1fr); }
-.zt-editor .zt-md .md-editor-pane { min-height: 0; overflow: hidden; }
-.form .zt-editor .zt-md .md-editor-pane-write textarea { height: 100%; min-height: 0; resize: none; overflow-y: auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--fs-sm); line-height: 1.6; }
-.zt-editor .zt-md .md-editor-preview { position: relative; height: 100%; max-height: none; overflow-y: auto;
-  font-size: var(--zt-text-size, var(--fs-base)); line-height: 1.65; }
-.zt-editor .zt-md .md-editor-preview.zt-design { background: var(--zt-bg, transparent); }
-.zt-editor .zt-md .md-editor-preview > :first-child { margin-top: 0; }
-.zt-editor .zt-md .md-editor-preview hr { margin: 1.6em 0; }
-@container (max-width: 760px) {
-  .zt-editor .zt-md { height: auto; grid-template-rows: none; grid-template-columns: minmax(0, 1fr); }
-  .form .zt-editor .zt-md .md-editor-pane-write textarea { height: 60vh; }
-  .zt-editor .zt-md .md-editor-preview { height: 60vh; }
-}
+/* The editor (zoom_tech_edit.html), in the page's design. Three classes
+   where the Markdown editor's own rules have two (36-markdown-live.css). */
+.zt-md { background: var(--zt-bg, var(--panel)); color: var(--zt-text, var(--text)); }
+.zt-md .cm-editor .cm-scroller { font-family: var(--zt-body-font, inherit); font-size: var(--zt-text-size, 1.0625rem); line-height: var(--zt-line-height, 1.7); }
+.zt-md.md-live .cm-line:is(.md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6) { color: var(--zt-heading, inherit); font-family: var(--zt-heading-font, inherit); }
+.zt-md.md-live .cm-editor .cm-line.md-h2 { padding-top: 1.2em; font-size: 1.45em; }
+.zt-md.md-live .cm-editor .cm-line.md-h3 { padding-top: .8em; font-size: 1.12em; }
+.zt-md.md-live .md-link, .zt-md .md-html a { color: var(--zt-link, var(--access)); }
+.zt-md.md-live .cm-editor .cm-line.md-quote { margin-right: 20px; border-left-color: var(--zt-accent, var(--brand)); background: var(--zt-quote-bg, var(--panel-2)); color: inherit; }
+.zt-md.md-live :is(.md-img, .md-html img, .md-html video) { border: var(--zt-img-border, 1px solid var(--border)); border-radius: var(--zt-img-radius, 10px); box-shadow: var(--zt-img-shadow, none); }
 .zt-outline { list-style: none; margin: 0; padding: 0; counter-reset: zt; display: flex; flex-direction: column; gap: var(--gap-3xs); }
 .zt-outline li { counter-increment: zt; }
 .zt-outline-link { display: flex; gap: var(--gap-md); width: 100%; padding: 7px 10px; border: 0; border-radius: var(--r-md);
@@ -208,9 +201,9 @@ html[data-theme="dark"] .lst-kind-text { color: #fbbf24; }
 .zt-format-actions .btn .icon, .zt-design-panel [data-zt-design-reset] .icon { width: 15px; height: 15px; }
 /* The block version's editor, in the page: sections scroll with it. */
 .zt-blocks .be-section { scroll-margin-top: calc(var(--topbar-h, 56px) + 16px); }
-.zt-editor--blocks .zt-controls { position: sticky; top: calc(var(--topbar-h, 56px) + 12px);
+.zt-editor .zt-controls { position: sticky; top: calc(var(--topbar-h, 56px) + 12px);
   max-height: calc(100vh - var(--topbar-h, 56px) - 24px); overflow-y: auto; }
-@container (max-width: 900px) { .zt-editor--blocks .zt-controls { position: static; max-height: none; } }
+@container (max-width: 900px) { .zt-editor .zt-controls { position: static; max-height: none; } }
 .zt-layouts { display: flex; flex-direction: column; gap: var(--gap-md); }
 .post-form label.zt-layout { align-items: center; gap: var(--gap-lg); cursor: pointer; }
 .zt-layout .post-type-pill-body { flex: 1 1 auto; min-width: 0; }

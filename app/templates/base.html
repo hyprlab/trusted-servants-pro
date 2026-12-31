@@ -1,6 +1,6 @@
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_site_alert.html" import site_alert_bar, site_alert_modal with context %}
-{% from "_md_toolbar.html" import md_toolbar %}
+{% from "_md_live.html" import md_live %}
 {% from "_sidebar_icons.html" import nav_icon %}
 <!doctype html>
 <html lang="en" data-theme="light"{% if current_user.is_authenticated and current_user.theme_pref %} data-theme-pref="{{ current_user.theme_pref }}"{% endif %}>

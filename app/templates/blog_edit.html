@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_help_chip.html" import chip, hrow %}
 {% from "_featured_image_field.html" import featured_image_field %}
-{% from "_md_toolbar.html" import md_toolbar %}
+{% from "_md_live.html" import md_live %}
 {% set _is_new = post is none %}
 {% set _p = post %}
 {# Posts written in the old block builder keep it until they're
@@ -107,17 +107,8 @@
         </div>
         {% else %}
         {# Body, Markdown: the same editor as stories and announcements. #}
-        <div class="form-field-block">{% call hrow('Body') %}The full post. Use the toolbar, or type Markdown: headings, <code>**bold**</code>, lists and links. The preview shows it as visitors will see it.{% endcall %}
-          <div class="md-editor md-editor-live post-body-md" data-md-editor data-md-live="1">
-            {{ md_toolbar() }}
-            <div class="md-editor-pane md-editor-pane-write active">
-              <textarea name="body" rows="16"
-                        placeholder="The full post.">{{ (_p.body if _p else '') or '' }}</textarea>
-            </div>
-            <div class="md-editor-pane md-editor-pane-preview active">
-              <div class="md-editor-preview"><p class="muted smaller">Nothing to preview yet.</p></div>
-            </div>
-          </div>
+        <div class="form-field-block">{% call hrow('Body') %}The full post. Use the toolbar, or type Markdown: headings, <code>**bold**</code>, lists and links. It looks as visitors will see it.{% endcall %}
+          {{ md_live('body', _p.body if _p else '', 'Body', 'The full post.') }}
         </div>
         {% endif %}
       </div>

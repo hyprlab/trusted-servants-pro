@@ -1,7 +1,7 @@
 {% extends "runbook/_layout.html" %}
 {% set entry = true %}
 {% from "_help_chip.html" import chip, hrow %}
-{% from "_md_live.html" import md_live, md_live_scripts %}
+{% from "_md_live.html" import md_live %}
 {% from "runbook/_parts.html" import hidden %}
 {% block heading %}{{ page.title if page else 'New procedure' }}{% endblock %}
 {% block heading_help %}Write it for someone who has never done it. Say where a password is kept, never the password itself.{% endblock %}
@@ -16,7 +16,7 @@
     <div class="post-studio-main">
       <label class="post-title-field">Title<input type="text" name="title" required maxlength="200" class="post-title-input" value="{{ it.title if it }}"{% if not it %} autofocus{% endif %}></label>
       <div class="form-field-block">{% call hrow('What to do') %}Use the toolbar, or type Markdown: <code>## </code> starts a heading, <code>1. </code> a numbered list, and <code>**bold**</code> is bold. It turns into what it makes as you type.{% endcall %}
-        {{ md_live('body', it.body if it, 'What to do', '1. First, …') }}</div>
+        {{ md_live('body', it.body if it, 'What to do', '1. First, …', mode='block') }}</div>
     </div>
     <div class="st-controls"><div class="st-panel">
       <div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('folder') }}Where it goes</h3>
@@ -30,5 +30,5 @@
 {% endblock %}
 {% block after %}
 {% if page %}<div id="rb-save-bar" class="fe-save-bar" hidden data-editor-save-bar><span class="fe-save-bar-msg">Unsaved changes</span><button type="button" class="btn fe-save-bar-btn">Save</button></div>{% endif %}
-{{ md_live_scripts() }}<script src="{{ url_for('static', filename='js/content_editor.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/content_editor.js', v=app_build_id) }}"></script>
 {% endblock %}

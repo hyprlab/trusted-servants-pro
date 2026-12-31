@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_help_chip.html" import chip, hrow %}
-{% from "_md_toolbar.html" import md_toolbar %}
+{% from "_md_live.html" import md_live %}
 {% set pf = prefill or {} %}
 {% set _mode = pf.get('audience_mode', 'all') %}
 {% set _sub_mode = pf.get('subscribers_mode', 'all') %}
@@ -32,19 +32,10 @@
         </label>
         <div class="form-field-block">
           <div class="ts-msg-head">
-            {% call hrow('Message') %}Use the toolbar, or type Markdown: headings, <code>**bold**</code>, lists and links. The preview shows it as it will look in the email.{% endcall %}
-            <button type="button" class="btn btn-sm ts-insert-name" data-ts-insert-name title="Put each person's name here">{{ icon('user') }} Insert their name</button>
+            {% call hrow('Message') %}Use the toolbar, or type Markdown: headings, <code>**bold**</code>, lists and links. It looks as it will in the email.{% endcall %}
+            <button type="button" class="btn btn-sm ts-insert-name" data-ts-insert-name data-md-insert title="Put each person's name here">{{ icon('user') }} Insert their name</button>
           </div>
-          <div class="md-editor md-editor-live post-body-md" data-md-editor data-md-live="1">
-            {{ md_toolbar() }}
-            <div class="md-editor-pane md-editor-pane-write active">
-              <textarea name="body" rows="16" required data-ts-body
-                        placeholder="Hi {name},&#10;&#10;This Thursday's business meeting moves to 7:30pm.">{{ pf.get('body', '') }}</textarea>
-            </div>
-            <div class="md-editor-pane md-editor-pane-preview active">
-              <div class="md-editor-preview"><p class="muted smaller">Nothing to preview yet.</p></div>
-            </div>
-          </div>
+          {{ md_live('body', pf.get('body', ''), 'Message', "Hi {name},\n\nThis Thursday's business meeting moves to 7:30pm.", tags='\\{name\\}', attrs={'required': true, 'data-ts-body': true}) }}
           <p class="muted small ts-name-tip"><code>{name}</code> becomes each person's name, in the subject or the message.</p>
         </div>
       </div>
@@ -206,15 +197,8 @@
     });
   });
 
-  // Insert their name at the cursor in the message (undoable).
-  $('[data-ts-insert-name]').addEventListener('click', function () {
-    body.focus();
-    if (!document.execCommand('insertText', false, '{name}')) {
-      var a = body.selectionStart, z = body.selectionEnd;
-      body.setRangeText('{name}', a, z, 'end');
-    }
-    body.dispatchEvent(new Event('input', { bubbles: true }));
-  });
+  // Insert their name at the cursor in the message.
+  $('[data-ts-insert-name]').addEventListener('click', function () { window.tspInsertText(body, '{name}'); });
 
   // Start from an earlier update.
   all('[data-ts-reuse]').forEach(function (b) {

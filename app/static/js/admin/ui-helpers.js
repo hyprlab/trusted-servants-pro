@@ -88,14 +88,15 @@
    or around the selection; pressing it again on already-formatted text
    takes the formatting off. Edits go through execCommand("insertText")
    where the browser has it, so Ctrl+Z undoes them like typing, and they
-   fire "input", so the live preview and the save bar follow.
+   fire "input", so the save bar follows.
    Ctrl/Cmd+B, I and K are bold, italic and link.
-   An editor without a textarea to write in (js/md_live/) gives an "area" with
-   the same value and selection, a put() of its own and more commands. */
+   The editor (js/md_live/) gives an "area" with a textarea's value and
+   selection, a put() of its own and more commands. A textarea is written in
+   itself where the editor can't load, or is none (tspInsertText). */
 (function initMdToolbars() {
   function areaFor(el) {
     var ed = el.closest("[data-md-editor]");
-    return ed && (ed.mdArea || ed.querySelector(".md-editor-pane-write textarea, textarea"));
+    return ed && (ed.mdArea || ed.querySelector("textarea"));
   }
 
   // Replace [start, end) with text, then select [selStart, selEnd).
@@ -230,17 +231,26 @@
     image: image,
   };
   function run(cmd, ta) {
-    if (ta.before && ta.before(cmd)) return;
+    if (ta.unmark && ta.unmark(cmd)) return;
     var command = (ta.commands && ta.commands[cmd]) || COMMANDS[cmd];
     if (command) command(ta);
     else if (LINE[cmd]) prefixLines(ta, cmd);
   }
   window.tspMdRun = run;
+  /** Puts text at the caret of a field: a textarea, or the one of an editor.
+      With `apart`, a space keeps it from the words beside it. */
+  window.tspInsertText = function (field, text, apart) {
+    var ta = field.mdArea || field, start = ta.selectionStart, end = ta.selectionEnd;
+    var before = apart && /[\w.,;:!?)]$/.test(ta.value.slice(0, start)) ? " " : "";
+    var after = apart && /^\w/.test(ta.value.slice(end)) ? " " : "";
+    var caret = start + before.length + text.length;
+    put(ta, start, end, before + text + after, caret, caret);
+  };
 
-  // mousedown keeps the textarea's selection from being lost to the
-  // button before the click runs.
+  // mousedown keeps the selection from being lost to the button before
+  // the click runs.
   document.addEventListener("mousedown", function (e) {
-    if (e.target.closest && e.target.closest("[data-md-toolbar] [data-md-cmd]")) e.preventDefault();
+    if (e.target.closest && e.target.closest("[data-md-toolbar] [data-md-cmd], [data-md-insert]")) e.preventDefault();
   });
   document.addEventListener("click", function (e) {
     var btn = e.target.closest && e.target.closest("[data-md-toolbar] [data-md-cmd]");

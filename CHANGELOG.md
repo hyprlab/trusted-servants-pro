@@ -8,11 +8,19 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Added
 
-- An editor that shows Markdown as it will look, in place of the two panes on the Run Book's procedure page (`app/static/js/md_live/`, macro `md_live` in `_md_live.html`, CodeMirror 6 in `app/static/vendor/codemirror-6.44.5/`). The marks show only where the caret is, tables are edited in their cells, Tab moves a list item in or out and numbers follow, Ctrl+F finds and replaces, and the Markdown button shows the plain text. The textarea stays the form's field, so saving, the save bar and the password check are as before.
+- An editor that shows Markdown as it will look, in place of the two panes everywhere: procedures, announcements and events, stories, blog posts, readings, meetings, Zoom Tech Training, Email List updates and the Alert Bar (`app/static/js/md_live/`, macro `md_live` in `_md_live.html`, CodeMirror 6 in `app/static/vendor/codemirror-6.44.5/`). The marks show only where the caret is, tables are edited in their cells, Tab moves a list item in or out and numbers follow, Ctrl+F finds and replaces, and the Markdown button shows the plain text. The textarea stays the form's field, so saving, the save bar and the password check are as before.
+
+- `admin/markdown-live.js` loads the editor once one is on screen, so pages without one don't fetch CodeMirror.
+- `app/html_as_markdown.py` opens a field of HTML as Markdown, a block at a time and only where the rendered page stays the same. The field keeps its HTML until the text is edited. The rest shows as it looks, through `/tspro/markdown-preview`, and as code while the caret is in it.
+- `{event_*}` tags show the date they stand for.
 
 ### Changed
 
-- The Markdown toolbar writes in a textarea or in an "area" an editor provides (`tspMdRun` in `admin/ui-helpers.js`).
+- The Markdown toolbar writes in a textarea or in an "area" an editor provides (`tspMdRun` and `tspInsertText` in `admin/ui-helpers.js`).
+
+### Removed
+
+- The two-pane editor (`_md_toolbar.html`, `tspInitMdEditors`, `.md-editor-live`) and the event dates of `/tspro/markdown-preview`.
 
 ### Security
 

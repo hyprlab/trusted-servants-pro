@@ -18,6 +18,9 @@
     if (/^[^\s@/:]+@[^\s@/:]+$/.test(url)) return `mailto:${url}`;
     return /^(https?:\/\/[^/\s]|mailto:.|tel:.|\/(?!\/))/i.test(url) ? url : "";
   }
+  /** Whether a list may start right under a line of text on the page that
+      shows this: with the markdown_block filter it may. */
+  const tight = el => ["block", "doc"].includes(el.closest("[data-md-mode]")?.dataset.mdMode);
   const open = url => window.open(url, "_blank", "noopener");
 
   function element(tag, attributes, ...children) {
@@ -26,8 +29,11 @@
     el.append(...children);
     return el;
   }
-  function picture(source, alt) {
+  const VIDEO = /\.(mp4|webm|m4v|mov|ogv)(\?|$)/i; // as in zoom_tech_doc.py
+  /** An image. With `videos`, one of a video file is a player, as on the page. */
+  function picture(source, alt, videos) {
     const url = safeUrl(source);
+    if (videos && VIDEO.test(url)) return element("video", { src: url, controls: "controls", preload: "metadata", class: "md-img" });
     const img = element("img", { src: url, alt, title: alt, class: "md-img" });
     const missing = element("span", { class: "md-img-missing" }, alt || source || "Image");
     if (!url) return missing;
@@ -81,5 +87,5 @@
     return inside(text, paragraph, 2);
   }
 
-  window.tspMdLive = { element, inline, language, open, picture, safeUrl };
+  window.tspMdLive = { element, inline, language, open, picture, safeUrl, tight };
 }

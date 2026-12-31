@@ -1,14 +1,19 @@
 /* The Markdown editor that shows the text as it will look (js/md_live/,
    templates/_md_live.html). Three classes where CodeMirror's own rules have two. */
-.md-editor.md-live { display: block; overflow: visible; }
-.md-live > textarea[hidden] { display: none; }
+.md-live { margin-top: 4px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--panel); }
+/* The form's field: out of sight, but there until the editor has loaded. */
+.form .md-live > textarea { display: block; width: 100%; min-height: calc(var(--md-rows) * 1.6em + 56px); margin: 0; padding: 16px 20px; border: 0; background: none; visibility: hidden; }
+.form .md-live.is-plain > textarea { visibility: visible; }
+.form .md-live > textarea[hidden] { display: none; }
 .md-live > .md-toolbar { position: sticky; top: var(--topbar-own-h, 56px); z-index: 3; border-radius: var(--r-md) var(--r-md) 0 0; }
+/* In Settings the pane scrolls below a head of its own, and the text is short. */
+.settings-pane .md-live :is(.md-toolbar, .cm-panels) { position: static; }
 .md-live .md-toolbar-tools { gap: 0; }
 .form .md-toolbar button.md-toolbar-text { width: auto; margin-left: auto; padding: 0 8px; font-family: inherit; font-size: var(--fs-sm); }
 .form .md-toolbar button.md-toolbar-text[aria-pressed="true"] { background: var(--brand-soft); color: var(--access); }
 .md-live .cm-editor.cm-focused { outline: none; }
 .md-live .cm-editor .cm-scroller { font-family: inherit; line-height: 1.6; overflow-x: visible; }
-.md-live .cm-editor .cm-content { min-height: 420px; padding: 16px 0 40px; caret-color: var(--text); }
+.md-live .cm-editor .cm-content { min-width: 0; min-height: calc(var(--md-rows) * 1.6em + 56px); padding: 16px 0 40px; caret-color: var(--text); }
 .md-live .cm-editor .cm-line { padding: 0 20px; }
 .md-live .cm-editor .cm-placeholder { color: var(--muted); }
 .md-live.is-source .cm-editor .cm-content { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--fs-sm); }
@@ -22,6 +27,15 @@
 .md-live .md-link.is-open { cursor: text; }
 .md-live .md-img { display: inline-block; max-width: 100%; margin: 4px 0; border-radius: var(--r-sm); vertical-align: bottom; }
 .md-live .md-img-missing { padding: 2px 8px; border: 1px dashed var(--border); border-radius: var(--r-sm); color: var(--muted); }
+
+.md-live .md-tag { padding: 1px 5px; border-radius: var(--r-sm); background: var(--brand-soft); color: var(--access); }
+/* HTML, as it looks. */
+.md-live .md-html { padding: 4px 20px; cursor: text; }
+.md-live .md-html.md-raw { font-family: ui-monospace, monospace; font-size: var(--fs-sm); white-space: pre-wrap; }
+.md-live .md-html :is(img, video) { max-width: 100%; height: auto; }
+.md-live .md-html > :first-child { margin-top: 0; }
+.md-live .md-html > :last-child { margin-bottom: 0; }
+.md-live video.md-img { width: 100%; background: #000; }
 
 /* Lines, as large as the page that shows the text has them. */
 .md-live .cm-line:is(.md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6) { font-weight: 700; line-height: 1.3; }

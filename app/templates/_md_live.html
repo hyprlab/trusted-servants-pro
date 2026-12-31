@@ -1,15 +1,33 @@
-{# A Markdown editor that shows the text as it will look while it is typed, like
-   Obsidian: the characters that make a heading or a link show only where the
-   caret is (js/md_live/, on CodeMirror). `field` is the textarea of the form.
-   md_live_scripts() goes once at the end of the page. #}
-{% from "_md_toolbar.html" import md_toolbar %}
-{% macro md_live(name, value='', label='', placeholder='') -%}
-<div class="md-editor md-live post-body-md" data-md-editor data-md-wysiwyg>{{ md_toolbar(live=true) }}
-  <textarea name="{{ name }}" rows="22" autocomplete="off" aria-label="{{ label }}" placeholder="{{ placeholder }}">
-{{ value }}</textarea></div>
+{# The Markdown editor: it shows the text as it will look while it is typed,
+   like Obsidian. The characters that make a heading or a link show only where
+   the caret is (js/md_live/, on CodeMirror, loaded by admin/markdown-live.js).
+   The textarea stays the form's field, and other scripts read and write it.
+
+   `mode` is how the page shows the text: '' for the markdown filter, or
+   'block', 'inline' and 'doc' (the Zoom Tech page) for theirs. `tags` is a
+   pattern for words such as {name} that become something else. `cls` is a
+   class for the editor, and `attrs` more attributes for its textarea. #}
+{% macro md_live(name, value='', label='', placeholder='', rows=16, mode='', tags='', cls='', attrs={}) -%}
+{% set opened = value|as_markdown(mode) %}
+<div class="md-editor md-live{{ ' ' ~ cls if cls }}" data-md-editor data-md-live style="--md-rows: {{ rows }}"{{ {'data-md-mode': mode or none, 'data-md-tags': tags or none, 'data-md-text': opened}|xmlattr }}>{{ _toolbar(mode) }}
+  <textarea name="{{ name }}" rows="{{ rows }}" autocomplete="off" aria-label="{{ label }}" placeholder="{{ placeholder }}"{{ attrs|xmlattr }}>
+{{ value or '' }}</textarea></div>
 {%- endmacro %}
-{% macro md_live_scripts() -%}
-<script src="{{ url_for('static', filename='vendor/codemirror-6.44.5/codemirror.js') }}"></script>
-{% for part in ['inline', 'preview', 'table-text', 'tables', 'editor'] %}<script type="module" src="{{ url_for('static', filename='js/md_live/' ~ part ~ '.js', v=app_build_id) }}"></script>
-{% endfor %}
+
+{# The buttons are wired by admin/ui-helpers.js initMdToolbars. #}
+{% macro _toolbar(mode) -%}
+{% set groups = [
+  [('heading', 'Heading', 'heading'), ('bold', 'Bold (Ctrl+B)', 'bold'), ('italic', 'Italic (Ctrl+I)', 'italic')],
+  [('link', 'Link (Ctrl+K)', 'link'), ('image', 'Image from the File Browser', 'image')],
+  [('ul', 'Bulleted list', 'list'), ('ol', 'Numbered list', 'list-ordered'), ('quote', 'Quote', 'quote')],
+  [('code', 'Code', 'code'), ('hr', 'Divider line', 'minus')] + ([('table', 'Table', 'table')] if mode != 'inline' else []),
+] %}
+<div class="md-toolbar" data-md-toolbar>
+  <div class="md-toolbar-tools" role="toolbar" aria-label="Formatting">
+    {% for group in groups %}{% if not loop.first %}<span class="md-toolbar-sep" aria-hidden="true"></span>{% endif %}
+    {% for command, title, ico in group %}<button type="button" data-md-cmd="{{ command }}" title="{{ title }}" aria-label="{{ title.split(' (')[0] }}">{{ icon(ico) }}</button>
+    {% endfor %}{% endfor %}
+    <button type="button" class="md-toolbar-text" data-md-cmd="source" aria-pressed="false" title="Show the text as it is saved">Markdown</button>
+  </div>
+</div>
 {%- endmacro %}
