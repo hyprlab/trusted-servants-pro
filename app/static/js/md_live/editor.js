@@ -10,48 +10,6 @@
   const { Compartment, EditorSelection, EditorState, EditorView, Prec, keymap, syntaxTree } = CM;
   const live = window.tspMdLive;
 
-  // ———— Lists ————
-
-  const ITEM = /^(\s*)(?:(\d+)\.|[-*+])(\s|$)/;
-  const depthOf = item => Math.floor(item[1].replaceAll("\t", "    ").length / 4);
-  /** The list the caret is in, all levels of it. */
-  function listAt(state) {
-    let list = null;
-    for (let node = syntaxTree(state).resolveInner(state.selection.main.head, -1); node; node = node.parent) {
-      if (/List$/.test(node.name)) list = node;
-    }
-    return list && { first: state.doc.lineAt(list.from).number, last: state.doc.lineAt(list.to).number };
-  }
-  /** Numbers each level of a list from where it starts. */
-  function numbered(state, { first, last }) {
-    const counts = [], changes = [];
-    for (let n = first; n <= last; n++) {
-      const line = state.doc.line(n), item = ITEM.exec(line.text);
-      if (!item) continue;
-      const depth = depthOf(item);
-      counts.length = Math.min(counts.length, depth + 1);
-      if (!item[2]) { counts[depth] = undefined; continue; }
-      counts[depth] = counts[depth] ? counts[depth] + 1 : depth ? 1 : Number(item[2]);
-      const from = line.from + item[1].length;
-      if (String(counts[depth]) !== item[2]) changes.push({ from, to: from + item[2].length, insert: String(counts[depth]) });
-    }
-    return changes;
-  }
-  /** Tab in a list: a level in or out, never more than one below the item before. */
-  const level = move => view => {
-    const { state } = view, list = listAt(state);
-    if (!list) return false; // on to the next field
-    const line = state.doc.lineAt(state.selection.main.from), item = ITEM.exec(line.text);
-    const above = line.number > list.first && ITEM.exec(state.doc.line(line.number - 1).text);
-    if (move === CM.indentMore && (line.number === list.first || (item && above && depthOf(item) > depthOf(above)))) return true;
-    move({ state, dispatch(moved) {
-      // One step to undo, with the numbers that follow from it.
-      const numbers = moved.state.changes(numbered(moved.state, list));
-      view.dispatch({ changes: moved.changes.compose(numbers), selection: moved.newSelection.map(numbers), userEvent: "input.indent" });
-    } });
-    return true;
-  };
-
   // ———— What the buttons write in ————
 
   const NODES = { bold: "StrongEmphasis", italic: "Emphasis", code: "InlineCode" };
@@ -123,24 +81,20 @@
   const button = command => ({ run: view => { window.tspMdRun(command, view.mdArea); return true; }, preventDefault: true });
   const KEYS = keymap.of([
     { key: "Mod-b", ...button("bold") }, { key: "Mod-i", ...button("italic") }, { key: "Mod-k", ...button("link") },
-    { key: "Tab", run: level(CM.indentMore), shift: level(CM.indentLess) },
+    { key: "Tab", run: live.lists.level(CM.indentMore), shift: live.lists.level(CM.indentLess) },
     { key: "Enter", run: CM.insertNewlineContinueMarkupCommand({ nonTightLists: false }) },
     { key: "Backspace", run: CM.deleteMarkupBackward },
   ]);
 
-  /** Where the page wants an empty line above a list, the space
-      that makes a line one puts it there. */
-  const startList = EditorView.inputHandler.of((view, from, to, text) => {
-    const { doc } = view.state, line = doc.lineAt(from);
-    if (text !== " " || from !== to || line.number === 1 || !/^([-*+]|\d+\.)$/.test(doc.sliceString(line.from, from))) return false;
-    const above = doc.line(line.number - 1);
-    let block = syntaxTree(view.state).resolveInner(above.from, 1);
-    while (block.parent?.parent) block = block.parent;
-    // A dash under a line makes it a heading until there is more.
-    if (above.text.trim() === "" || !/^(Paragraph|Blockquote|SetextHeading2)$/.test(block.name)) return false;
-    view.dispatch({ changes: [{ from: line.from, insert: "\n" }, { from, insert: " " }], selection: { anchor: from + 2 }, userEvent: "input.type" });
+  /** Typing over several lines. Firefox itself would take the line break after
+      them too. */
+  const typeOver = EditorView.domEventHandlers({ beforeinput(e, view) {
+    const { doc, selection: { main } } = view.state;
+    if (e.inputType !== "insertText" || !e.data || doc.lineAt(main.from).number === doc.lineAt(main.to).number) return false;
+    e.preventDefault();
+    view.dispatch(view.state.replaceSelection(e.data), { userEvent: "input.type", scrollIntoView: true });
     return true;
-  });
+  } });
   /** No more than the field takes. */
   function atMost(max) {
     if (!(max > 0)) return [];
@@ -158,8 +112,8 @@
 
   function extensions(textarea, looks) {
     return [
-      looks, atMost(textarea.maxLength), covered,
-      live.language, CM.pasteURLAsLink, CM.indentUnit.of("    "), EditorState.tabSize.of(4),
+      looks, atMost(textarea.maxLength), covered, typeOver,
+      live.language, CM.pasteURLAsLink, EditorState.tabSize.of(4),
       Prec.high(KEYS), CM.history(), CM.search({ top: true }),
       keymap.of([...CM.searchKeymap, ...CM.historyKeymap, ...CM.defaultKeymap]),
       EditorState.phrases.of({ next: "Next", previous: "Previous", all: "Select all", replace: "Replace", "replace all": "Replace all", close: "Close" }),
@@ -196,7 +150,6 @@
     const asText = box.querySelector("[data-md-cmd=source]"), opened = box.dataset.mdText ?? textarea.value;
     const { written, follow } = linked(textarea, opened);
     const rendered = [live.preview, live.tables.extension, live.html, live.tags(textarea, box.dataset.mdTags)];
-    const plain = live.tight(box) ? [] : startList;
     // The form's own field is the textarea: nothing in here counts as an edit to it.
     const host = live.element("div", { class: "md-live-text", "data-editor-ignore": "true" });
     for (const kind of ["input", "change"]) host.addEventListener(kind, e => e.stopPropagation());
@@ -205,7 +158,7 @@
     textarea.after(host);
     const view = new EditorView({ parent: host, state: EditorState.create({
       doc: opened, selection: EditorSelection.cursor(0),
-      extensions: [extensions(textarea, looks.of(rendered)), plain, written],
+      extensions: [extensions(textarea, looks.of(rendered)), live.lists.extension(live.tight(box)), written],
     }) });
     const source = () => {
       const on = box.classList.toggle("is-source");

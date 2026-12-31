@@ -9,6 +9,11 @@ widget.
 
 ## Unreleased
 
+Fixes:
+
+- Markdown editor: numbered lists kept their old numbers when an item was removed, moved or pasted in
+- Markdown editor: typing over whole lines in Firefox joined the next line to them
+
 ## 6.19.0 — 2026-12-31 (latest)
 
 New features:
