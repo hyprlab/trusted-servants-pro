@@ -4,5 +4,5 @@ admins only.
 
 It holds no passwords. ``secrets.py`` looks for ones that are typed in by
 mistake, ``due.py`` says what needs attention, ``reminders.py`` emails about
-renewals, ``offline.py`` makes the copy for when the server is down and
+services, ``offline.py`` makes the copy for when the server is down and
 ``starters.py`` has the outlines a new procedure can start from."""

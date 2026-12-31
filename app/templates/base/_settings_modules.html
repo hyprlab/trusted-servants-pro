@@ -163,7 +163,7 @@
           </li>
           <li class="special-page-row">
             <div class="special-page-info">
-              <div class="u-name" data-find="runbook, procedures, how to, manual, documentation, passwords, accounts, renewals, domain renewal, emergency contacts, handover, service rotation">Run Book {% call chip('Run Book') %}What the admins need to keep things running: procedures, the accounts the group depends on and who can sign in to them, the people who look after them, and renewals with a reminder by email. It holds no passwords, only where each one is kept. Always for admins only. When off, what is in it is kept.{% endcall %}</div>
+              <div class="u-name" data-find="runbook, procedures, how to, manual, documentation, passwords, accounts, services, renewals, domain renewal, payment methods, credit card, emergency contacts, handover, service rotation">Run Book {% call chip('Run Book') %}What the admins need to keep things running: procedures, the accounts the group depends on and who can sign in to them, the people who look after them, their services with a reminder by email before they renew, and what those are paid with. It holds no passwords, only where each one is kept, and only the last four digits of a card. Always for admins only. When off, what is in it is kept.{% endcall %}</div>
             </div>
             <span class="muted small">Admins only</span>
             <form method="post" action="{{ url_for('main.runbook_toggle') }}" class="special-page-toggle-form" data-refresh-sidebar="1">

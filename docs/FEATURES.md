@@ -95,9 +95,11 @@ things up.
 ## Run book
 
 - For admins only: procedures with outlines to start from and earlier versions,
-  the accounts the group depends on, renewals and people.
+  the accounts the group depends on, their services and people.
 - Says where each password is kept and who can sign in, never the password.
-- Emails ahead of a renewal, and reminders to check a procedure again.
+- Payment methods, and which services are billed to each: cards by their last
+  four digits, PayPal, Venmo, Cash App and Zelle.
+- Emails before a service renews, and reminders to check a procedure again.
 - Lists the passwords to change when someone leaves, and who still needs a
   shared one after it changes.
 - An offline copy to print or download.

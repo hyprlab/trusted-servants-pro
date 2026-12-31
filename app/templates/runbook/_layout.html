@@ -16,7 +16,8 @@
     {% if to_do or part == 'attention' %}{{ side_link(url_for('main.runbook_attention'), 'bell', 'Needs attention', to_do|length, part == 'attention') }}{% endif %}
     {{ side_link(url_for('main.runbook'), 'clipboard', 'Procedures', totals.pages, part == 'pages') }}
     {{ side_link(url_for('main.runbook_accounts'), 'key', 'Accounts', totals.accounts, part == 'accounts') }}
-    {{ side_link(url_for('main.runbook_renewals'), 'calendar-clock', 'Renewals', totals.renewals, part == 'renewals') }}
+    {{ side_link(url_for('main.runbook_services'), 'calendar-clock', 'Services', totals.services, part == 'services') }}
+    {{ side_link(url_for('main.runbook_payments'), 'credit-card', 'Payment methods', totals.payments, part == 'payments') }}
     {{ side_link(url_for('main.runbook_people'), 'users', 'People', totals.people, part == 'people') }}
     <a class="fb-side-link" href="{{ url_for('main.runbook_offline') }}" target="_blank" title="Opens in a new tab">{{ icon('printer') }}<span>Print offline copy</span><span class="fe-subnav-ext">{{ icon('external-link') }}</span></a>
   </nav>

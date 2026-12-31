@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""What in the run book needs attention: renewals that are due soon,
+"""What in the run book needs attention: services that are due soon,
 procedures nobody has checked for a while, and what someone who has left still
 has: passwords and a TS Pro account."""
 
@@ -8,7 +8,7 @@ from datetime import timedelta
 
 from flask import url_for
 
-from ..models import RunbookAccount, RunbookPage, RunbookPerson, RunbookRenewal, User, db
+from ..models import RunbookAccount, RunbookPage, RunbookPerson, RunbookService, User, db
 from ..timezone import now_in
 
 OLD_PASSWORD_DAYS = 365
@@ -32,31 +32,48 @@ def in_days(day, now):
     return f"in {days} days" if days > 0 else f"{-days} days ago"
 
 
-# ———— Renewals ————
+# ———— Services ————
 
 
-def is_due(renewal, now):
-    """Whether it is time to think of it: from ``remind_days`` before."""
-    return not renewal.is_done and now >= renewal.due_on - timedelta(days=renewal.remind_days)
+def is_due(service, now):
+    """Whether it is time to think of it: from ``remind_days`` before. Never
+    with reminders off."""
+    return (
+        bool(service.remind_days)
+        and not service.is_done
+        and now >= service.due_on - timedelta(days=service.remind_days)
+    )
 
 
-def due_renewals(now):
-    waiting = RunbookRenewal.query.filter_by(is_done=False).order_by(RunbookRenewal.due_on)
+def due_services(now):
+    waiting = RunbookService.query.filter_by(is_done=False).order_by(RunbookService.due_on)
     return [r for r in waiting if is_due(r, now)]
 
 
-def renew(renewal, now):
-    """It was renewed: on to the next date, or done when there is none."""
-    renewal.renewed_on = now
-    if not renewal.every_months:
-        renewal.is_done = True
-        return
-    first, times = renewal.due_on, 1
-    # At least one step on, and past today when some were missed. Counted
-    # from the first date, so the 31st isn't lost to a short month.
-    while (due := add_months(first, renewal.every_months * times)) <= now:
+def renews_on(service, now):
+    """The day it renews. With reminders off nobody marks it as renewed, so
+    one that repeats goes on to its next date by itself."""
+    if service.remind_days or not service.every_months or service.due_on >= now:
+        return service.due_on
+    return _next(service, now - timedelta(days=1))
+
+
+def _next(service, now):
+    """The first of its dates after ``now``, at least one step on. Counted
+    from the date it has, so the 31st isn't lost to a short month."""
+    times = 1
+    while (day := add_months(service.due_on, service.every_months * times)) <= now:
         times += 1
-    renewal.due_on = due
+    return day
+
+
+def renew(service, now):
+    """It was renewed: on to the next date, or done when there is none."""
+    service.renewed_on = now
+    if not service.every_months:
+        service.is_done = True
+    else:
+        service.due_on = _next(service, now)
 
 
 # ———— Procedures and accounts ————
@@ -108,16 +125,18 @@ def _item(kind, row, icon, title, body, url, when):
     }
 
 
-def renewal_url(r):
+def service_url(r):
     """Where it is edited: its account's page."""
-    return url_for("main.runbook_account", account_id=r.account_id, _anchor=f"renewal-{r.id}")
+    return url_for("main.runbook_account", account_id=r.account_id, _anchor=f"service-{r.id}")
 
 
-def _renewal(r, now):
-    verb = "was due" if r.due_on < now else "is due"
+def _service(r, now):
+    verb = "was due" if r.due_on < now else "renews" if r.every_months else "is due"
     said = f"{r.name} {verb} {in_days(r.due_on, now)}"
-    detail = " · ".join(filter(None, [f"{r.due_on:%b} {r.due_on.day}, {r.due_on.year}", r.cost]))
-    return _item("renewal", r, "calendar-clock", said, detail, renewal_url(r), r.due_on)
+    detail = " · ".join(
+        filter(None, [f"{r.due_on:%b} {r.due_on.day}, {r.due_on.year}", r.cost, r.payment and r.payment.name])
+    )
+    return _item("renewal", r, "calendar-clock", said, detail, service_url(r), r.due_on)
 
 
 def _account(account):
@@ -147,7 +166,7 @@ def to_do(site):
     """Everything that needs attention, the most pressing first."""
     now = today(site)
     return [
-        *(_renewal(r, now) for r in due_renewals(now)),
+        *(_service(r, now) for r in due_services(now)),
         *(_account(a) for a in RunbookAccount.query.order_by(RunbookAccount.name) if left(a)),
         *(_user(*pair) for pair in still_users()),
         *(_page(p) for p in RunbookPage.query.order_by(RunbookPage.title) if is_stale(p, now)),

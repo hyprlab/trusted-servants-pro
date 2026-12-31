@@ -12,11 +12,15 @@ widget.
 New features:
 
 - Reset password: generate and assign a password for someone who can't open a link
+- Run Book: Payment methods, assigned to the services they pay for
+- Run Book: switch for whether an account has two-factor authentication
+- Run Book: Off option for the reminder of a service
 - Login Screen: use an image as the background, uploaded or from the File Browser
 - Login Screen: Warp, a transition that jumps through the stars
 
 Changes:
 
+- Run Book: Renewals are called Services, with what each is paid with
 - Login Screen: Spectrum transition redone, with a different flow of colors each time
 - Login Screen: Strata, Basalt and Stream transitions with other shapes and colors each time
 - Login Screen: no transition on computers too slow for it, straight to the dashboard

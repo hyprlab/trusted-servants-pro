@@ -1,0 +1,23 @@
+{% extends "runbook/_layout.html" %}
+{% from "runbook/_parts.html" import sort_th with context %}
+{% from "runbook/_parts.html" import about_payment %}
+{% macro pays(p) %}{% for s in p.services %}<a href="{{ due.service_url(s) }}">{{ s.name }}</a>{{ ', ' if not loop.last }}{% endfor %}{% endmacro %}
+{% block side_top %}{{ search_form(url_for('main.runbook_payments'), {'sort': sort}, q, 'Search payment methods', 'Search payment methods') }}
+  <a class="btn btn-primary fb-side-upload" href="{{ url_for('main.runbook_payment') }}">{{ icon('plus') }} Add a payment method</a>{% endblock %}
+{% block list %}
+{% if rows %}
+<table class="tbl fb-tbl lst-tbl">
+  <thead><tr data-swap-nav="fresh">{{ sort_th('name', 'Payment method') }}{{ sort_th('holder', 'Name on it', 'fb-col') }}{{ sort_th('services', 'Pays for', 'fb-col') }}<th class="fb-col fb-col-wide">Billing address</th><th class="th-actions">Actions</th></tr></thead>
+  <tbody>{% for p in rows %}{% set page = url_for('main.runbook_payment', payment_id=p.id) %}<tr>
+    <td class="media-name-cell"><a class="fb-name" href="{{ page }}">{{ p.name }}</a>
+      {% if p.notes %}<div class="fb-sub">{{ p.notes }}</div>{% endif %}
+      <div class="fb-sub fb-sub--narrow">{{ p.holder }}</div>
+      {% if p.services %}<div class="fb-sub fb-sub--narrow">{{ icon('calendar-clock') }} {{ pays(p) }}</div>{% endif %}</td>
+    <td class="fb-col rb-wrap">{{ p.holder or '—' }}</td>
+    <td class="fb-col rb-wrap">{% if p.services %}{{ pays(p) }}{% else %}<span class="muted">Nothing</span>{% endif %}</td>
+    <td class="fb-col fb-col-wide rb-wrap rb-lines muted">{{ p.billing_address or '—' }}</td>
+    <td class="row-actions"><a class="btn btn-sm" href="{{ page }}" aria-label="Edit {{ p.name }}">Edit</a>
+      {% call row_menu('Actions for ' ~ p.name, compact=true) %}{{ confirm_delete(url_for('main.runbook_delete', kind='payments', row_id=p.id), p.name, about_payment(p)) }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
+{% elif q %}{% call empty('search', 'No payment method matches.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_payments') }}" data-swap>Show all</a>{% endcall %}
+{% else %}{% call empty('credit-card', 'No payment methods yet') %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.runbook_payment') }}">{{ icon('plus') }} Add a payment method</a>{% endcall %}{% endif %}
+{% endblock %}

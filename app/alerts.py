@@ -86,7 +86,7 @@ SYSTEM = (
 RENEWALS = Alert(
     "renewals",
     "Renewals coming up",
-    "When a renewal in the run book is due soon, and again on the day.",
+    "When a service in the run book renews soon, and again on the day.",
     "calendar-clock",
     field="runbook_alert_to",
     last=ADMINS,

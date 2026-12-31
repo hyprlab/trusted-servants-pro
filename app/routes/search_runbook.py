@@ -3,8 +3,8 @@
 
 from flask import url_for
 
-from ..models import RunbookAccount, RunbookPage, RunbookPerson, RunbookRenewal
-from ..runbook.due import renewal_url
+from ..models import RunbookAccount, RunbookPage, RunbookPayment, RunbookPerson, RunbookService
+from ..runbook.due import service_url
 
 
 def _entry(row, label, snippet, url, icon):
@@ -13,15 +13,16 @@ def _entry(row, label, snippet, url, icon):
 
 
 def runbook_section(match, most):
-    """Procedures, accounts, renewals and people that ``match(columns)``
-    lets through, or None."""
+    """Procedures, accounts, services, payment methods and people that
+    ``match(columns)`` lets through, or None."""
 
     def found(model, *names):
         return model.query.filter(match([getattr(model, n) for n in names])).order_by(model.id).limit(most)
 
     pages = found(RunbookPage, "title", "section", "body")
     accounts = found(RunbookAccount, "name", "purpose", "login", "kept_in", "notes")
-    renewals = found(RunbookRenewal, "name", "notes")
+    services = found(RunbookService, "name", "notes")
+    payments = found(RunbookPayment, "kind", "last4", "holder", "handle", "notes")
     people = found(RunbookPerson, "name", "role", "phone", "email", "notes")
     items = [
         *(_entry(p, p.title, p.body, url_for("main.runbook_page", page_id=p.id), "clipboard") for p in pages),
@@ -29,7 +30,11 @@ def runbook_section(match, most):
             _entry(a, a.name, a.purpose, url_for("main.runbook_account", account_id=a.id), "key")
             for a in accounts
         ),
-        *(_entry(r, r.name, f"Due {r.due_on}", renewal_url(r), "calendar-clock") for r in renewals),
+        *(_entry(r, r.name, r.account.name, service_url(r), "calendar-clock") for r in services),
+        *(
+            _entry(p, p.name, p.holder, url_for("main.runbook_payment", payment_id=p.id), "credit-card")
+            for p in payments
+        ),
         *(_entry(p, p.name, p.role, url_for("main.runbook_person", person_id=p.id), "user") for p in people),
     ]
     return (

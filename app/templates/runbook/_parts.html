@@ -11,6 +11,9 @@
 {#- What to know before deleting someone; `user` is their TS Pro account, if any. -#}
 {% macro about_deleting(p, user=none) %}{% if p.accounts %}They are taken off {{ p.accounts|map(attribute='name')|join(', ') }}. If they know a password there, change it first. {% endif %}{% if p.has_left and user and not user.disabled and not p.keeps_user %}Their TS Pro account still works, and nothing will remind you of it. {% endif %}This can't be undone.{% endmacro %}
 
+{#- What to know before deleting a payment method. -#}
+{% macro about_payment(p) %}{% if p.services %}{{ p.services|map(attribute='name')|join(', ') }} will have no payment method. {% endif %}This can't be undone.{% endmacro %}
+
 {#- Beside the name of someone who is a TS Pro user; `marks` says whose
     address is one's (known.marks). -#}
 {% macro linked(p, marks) %}{% if p.email and p.email|lower in marks.users %} <span class="badge rb-user">TS Pro user</span>{% endif %}{% endmacro %}
@@ -29,23 +32,29 @@
 {#- An empty list; the caller supplies the button. -#}
 {% macro empty(ico, text) %}<div class="fb-empty"><span class="fb-empty-icon" aria-hidden="true">{{ icon(ico) }}</span><p>{{ text }}</p>{{ caller() }}</div>{% endmacro %}
 
-{#- Renewals are added on the page of an account. -#}
+{#- Services are added on the page of an account. -#}
 {% macro to_accounts() %}<a class="btn btn-sm" href="{{ url_for('main.runbook_accounts') }}">{{ icon('key') }} Open Accounts</a>{% endmacro %}
 
-{#- When a renewal is due, standing out once it is time. -#}
-{% macro when(r, due, now) %}{% if r.is_done %}<span class="muted">Done {{ day(r.renewed_on) }}</span>{% elif due.is_due(r, now) %}<span class="post-chip {{ 'post-chip-danger' if r.due_on < now else 'post-chip-warning' }}">{{ day(r.due_on) }}, {{ due.in_days(r.due_on, now) }}</span>{% else %}{{ day(r.due_on) }}{% endif %}{% endmacro %}
+{#- When a service renews, standing out once it is time. -#}
+{% macro when(r, due, now) %}{% if r.is_done %}<span class="muted">Done {{ day(r.renewed_on) }}</span>{% elif due.is_due(r, now) %}<span class="post-chip {{ 'post-chip-danger' if r.due_on < now else 'post-chip-warning' }}">{{ day(r.due_on) }}, {{ due.in_days(r.due_on, now) }}</span>{% else %}{{ day(due.renews_on(r, now)) }}{% endif %}{% endmacro %}
 
-{#- The fields of a renewal, or of a new one (forms.renewals). -#}
+{#- Whether there is anything to mark: with reminders off, one that repeats
+    goes on to its next date by itself (due.renews_on). -#}
+{% macro can_renew(r) %}{% if not r.is_done and (r.remind_days or not r.every_months) %}1{% endif %}{% endmacro %}
+
+{#- The fields of a service, or of a new one (forms.services). -#}
 {% set EVERY = {0: 'Once', 1: 'Every month', 3: 'Every 3 months', 6: 'Every 6 months', 12: 'Every year', 24: 'Every 2 years', 36: 'Every 3 years', 60: 'Every 5 years'} %}
-{% set AHEAD = {7: 'A week ahead', 14: 'Two weeks ahead', 30: 'A month ahead', 60: 'Two months ahead', 90: 'Three months ahead'} %}
+{% set AHEAD = {0: 'Off', 7: 'A week ahead', 14: 'Two weeks ahead', 30: 'A month ahead', 60: 'Two months ahead', 90: 'Three months ahead'} %}
 {% macro options(all, chosen) %}{% for n, label in all.items() %}<option value="{{ n }}"{% if n == chosen %} selected{% endif %}>{{ label }}</option>{% endfor %}{% endmacro %}
-{% macro renewal_fields(r=none) %}<input type="hidden" name="renewal_id" value="{{ r.id if r }}">
-  <label>Name<input name="renewal_name" required maxlength="160" value="{{ r.name if r }}" placeholder="Service name" autocomplete="off"></label>{{ caller() if caller }}
-  <label>Due on<input type="date" name="renewal_due_on" required value="{{ r.due_on if r }}"></label>
-  <label>Cost<input name="renewal_cost" maxlength="80" value="{{ r.cost if r }}"></label>
-  <label>Repeats<select name="renewal_every_months">{{ options(EVERY, r.every_months if r else 12) }}</select></label>
-  <label>Remind<select name="renewal_remind_days">{{ options(AHEAD, r.remind_days if r else 30) }}</select></label>
-  <label class="rb-wide">Notes<textarea name="renewal_notes" rows="2" placeholder="How it is paid, and by whom">{{ r.notes if r }}</textarea></label>{% endmacro %}
+{% macro service_fields(payments, due, now, r=none) %}<input type="hidden" name="service_id" value="{{ r.id if r }}">
+  <label>Name<input name="service_name" required maxlength="160" value="{{ r.name if r }}" placeholder="Service name" autocomplete="off"></label>{{ caller() if caller }}
+  <label>Renews on<input type="date" name="service_due_on" required value="{{ due.renews_on(r, now) if r }}"></label>
+  <label>Cost<input name="service_cost" maxlength="80" value="{{ r.cost if r }}"></label>
+  <label>Repeats<select name="service_every_months">{{ options(EVERY, r.every_months if r else 12) }}</select></label>
+  <label>Remind<select name="service_remind_days">{{ options(AHEAD, r.remind_days if r else 30) }}</select></label>
+  {% if payments %}<label class="rb-wide">Paid with<select name="service_payment_id"><option value="">Not set</option>{% for p in payments %}<option value="{{ p.id }}"{% if r and r.payment_id == p.id %} selected{% endif %}>{{ p.name }}{% if p.holder and p.holder not in p.name %} ({{ p.holder }}){% endif %}</option>{% endfor %}</select></label>
+  {% else %}<div class="rb-wide"><input type="hidden" name="service_payment_id"><a class="btn btn-sm" href="{{ url_for('main.runbook_payment') }}">{{ icon('credit-card') }} Add a payment method</a></div>{% endif %}
+  <label class="rb-wide">Notes<textarea name="service_notes" rows="2">{{ r.notes if r }}</textarea></label>{% endmacro %}
 
 {#- A column heading that sorts the list, and turns it around when it does
     already (in_order in routes/runbook.py). Import it with context. -#}

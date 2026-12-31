@@ -1,0 +1,38 @@
+{#- A card or an account with a payment app, and the services billed to it.
+    Laid out like a person (person.html). -#}
+{% extends "base.html" %}
+{% from "runbook/_parts.html" import hidden, when, about_payment %}
+{% block heading %}{{ 'Edit ' ~ payment.name if payment else 'Add a payment method' }}{% endblock %}
+{% block top_actions %}<a class="btn" href="{{ url_for('main.runbook_payments') }}">← Payment methods</a>
+  {% if not payment %}<button form="rb-payment-form" class="btn btn-primary">{{ icon('plus') }} Add the payment method</button>
+  {% else %}<form method="post" action="{{ url_for('main.runbook_delete', kind='payments', row_id=payment.id) }}" style="display:inline" data-confirm-title="Delete {{ payment.name }}?" data-confirm="{{ about_payment(payment) }}">{{ hidden() }}<button class="btn btn-danger">Delete</button></form>{% endif %}{% endblock %}
+{% block content %}
+{% macro kind_options(all) %}{% for key, label in all.items() %}<option value="{{ key }}"{% if payment and payment.kind == key %} selected{% endif %}>{{ label }}</option>{% endfor %}{% endmacro %}
+<form id="rb-payment-form" class="form post-form" method="post" data-content-editor data-secret-check="{{ url_for('main.runbook_check_text') }}" action="{{ url_for('main.runbook_payment', payment_id=payment.id if payment else none) }}">{{ hidden() }}
+  <input type="hidden" name="row" value="{{ 'payments:' ~ payment.id if payment }}"><input type="hidden" name="not_secret">
+  <section class="card st-studio post-studio" data-no-collapse><div class="st-body st-body--split">
+    <div class="post-studio-main">
+      <h2 class="rb-title">Pays for</h2>
+      {% if services %}<ul class="rb-changes rb-pays">{% for s in services %}<li><div class="rb-change-head">
+        <label class="check"><input type="checkbox" name="service" value="{{ s.id }}"{% if payment and s.payment_id == payment.id %} checked{% endif %}><span>{{ s.name }}</span></label>
+        <span class="muted small">{{ s.account.name }}{% if s.cost %} · {{ s.cost }}{% endif %} · {{ 'Renews' if s.every_months and not s.is_done }} {{ when(s, due, now) }}{% if s.payment and s.payment != payment %} · Now paid with {{ s.payment.name }}{% endif %}</span></div></li>{% endfor %}</ul>
+      {% else %}<p class="muted small">No services yet</p>{% endif %}
+    </div>
+    <div class="st-controls"><div class="st-panel"><div class="ds-group st-group-body"><h3 class="ds-group-title">{{ icon('credit-card') }}Payment method</h3>
+      <label>Type<select name="kind" data-pay-kind><optgroup label="Cards">{{ kind_options(kinds.CARDS) }}</optgroup><optgroup label="Payment apps">{{ kind_options(kinds.APPS) }}</optgroup></select></label>
+      {# One of the two shows, by the type; the other isn't sent (runbook.js). #}
+      {% set app = payment and not payment.is_card %}
+      <fieldset class="rb-pay" data-pay="Cards"{% if app %} hidden disabled{% endif %}>
+        <label>Last four digits<input name="last4" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" title="Four digits" value="{{ payment.last4 if payment }}" autocomplete="off"></label>
+        <label>Name on card<input name="holder" maxlength="160" value="{{ payment.holder if payment }}" autocomplete="off"></label>
+        <label>Billing address<textarea name="billing_address" rows="3" maxlength="500">{{ payment.billing_address if payment }}</textarea></label></fieldset>
+      <fieldset class="rb-pay" data-pay="Payment apps"{% if not app %} hidden disabled{% endif %}>
+        <label>Email, phone or username<input name="handle" maxlength="255" value="{{ payment.handle if payment }}" autocomplete="off"></label>
+        <label>Name on account<input name="holder" maxlength="160" value="{{ payment.holder if payment }}" autocomplete="off"></label></fieldset>
+      <label>Notes<textarea name="notes" rows="3">{{ payment.notes if payment }}</textarea></label></div></div></div>
+  </div></section>
+</form>
+{% if payment %}<div class="fe-save-bar fe-save-bar-side" hidden data-editor-save-bar><span class="fe-save-bar-msg">Unsaved changes</span><button type="button" class="btn fe-save-bar-btn">Save</button></div>{% endif %}
+<script type="module" src="{{ url_for('static', filename='js/admin/runbook.js', v=app_build_id) }}"></script>
+<script src="{{ url_for('static', filename='js/content_editor.js', v=app_build_id) }}"></script>
+{% endblock %}

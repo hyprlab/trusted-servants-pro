@@ -8,6 +8,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Added
 
+- Run Book > Payment methods (`runbook_payment`, `routes/runbook_payments.py`): a card with its type, last four digits, name and billing address, or a PayPal, Venmo, Cash App or Zelle account. A service has one under Paid with, and the page of a payment method ticks the services it pays for. They are in the search and in the offline copy too.
+- A Run Book account has a switch for two-factor authentication (`runbook_account.has_two_factor`), and asks where the codes go when it is on. It starts on where that was filled in. Turning it off clears the answer.
+- Remind has an Off choice for a service of the Run Book: no email, notification or Needs attention. One that repeats goes on to its next date by itself (`due.renews_on`).
+- The Run Book asks before it saves the whole number of a card or its security code, as it does for a password.
 - "Generate and assign" in the Reset password pane gives an account a generated password at once and shows it to the admin, for people who can't open a link. It ends the old password, every link and every session, clears a lockout, and is logged as `password.assign`. It is not offered on the admin's own account.
 
 - Settings > Login Screen has an Image background in Wave's place: an upload or a pick from the File Browser, shown in the preview before it is saved (`site_setting.login_bg_image_filename`, `/site-branding/login-image`). The sign-in page gets it fitted into 1920 px, and the panel's text turns white or near-black by how light the picture is where the text stands.
@@ -15,6 +19,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Changed
 
+- The Run Book's Renewals are called Services, and their list says what each is paid with. `/runbook/renewals` goes to `/runbook/services`; the table is still `runbook_renewal`.
 - The Spectrum login transition is a WebGL scene (`scene_spectrum.js`): the same soft bands of color, now along straight lines, arcs, rings or saddles, with random bends, turns, widths and colors. A scene gets a new seed each time it plays.
 - Strata, Basalt and Stream are drawn from the seed too: the shape, twist and spacing of Strata's openings; the stones, size, layout and turning of Basalt's cubes and the lean of its fields; Stream's passage (round, flat walls, ribbons or rings), waves and threads; and the colors of all three. The random numbers and the color wheel are shared by the scenes (`T.RANDOM` in `engine.js`).
 - A login transition plays only where the graphics keep up: a few frames are timed while the password is typed (`Player.pace`), and without WebGL, or below 0.6 of the full size, signing in goes straight to the dashboard. It used to play a simpler one there.

@@ -50,6 +50,7 @@ def _migrate_sqlite(app):
         _request_and_form_columns(add)
         _later_site_setting_columns(add)
         _recovery_contact_and_nav_link_columns(add)
+        _runbook_columns(conn, add, newly_added)
         _page_and_other_columns(add)
         _event_sync_and_blast_columns(add)
         _password_link_columns(add)
@@ -427,8 +428,15 @@ def _recovery_contact_and_nav_link_columns(add):
         add("frontend_nav_link", col, ddl)
 
 
-def _page_and_other_columns(add):
+def _runbook_columns(conn, add, newly_added):
     add("runbook_people", "keeps_user", "BOOLEAN NOT NULL DEFAULT 0")
+    add("runbook_renewal", "payment_id", "INTEGER REFERENCES runbook_payment(id) ON DELETE SET NULL")
+    add("runbook_account", "has_two_factor", "BOOLEAN NOT NULL DEFAULT 0")
+    if ("runbook_account", "has_two_factor") in newly_added:
+        conn.execute(text("UPDATE runbook_account SET has_two_factor = 1 WHERE second_factor != ''"))
+
+
+def _page_and_other_columns(add):
     for col, ddl in (
         ("bg_image_filename", "VARCHAR(500)"),
         ("bg_mode", "VARCHAR(16) NOT NULL DEFAULT 'cover'"),

@@ -24,7 +24,7 @@
           {% if a in news %}<div class="rb-mark"><span class="badge badge-warning">Needs the new password</span><button class="rb-undo" formaction="{{ url_for('main.runbook_person_given', person_id=person.id, account_id=a.id) }}" aria-label="{{ person.name }} has the new password of {{ a.name }}">Mark as given</button></div>
           {% elif person and person.has_left %}<div class="rb-mark"><button class="btn btn-sm" formaction="{{ url_for('main.runbook_handed_over', person_id=person.id, account_id=a.id) }}">{{ icon('check') }} Mark password changed</button></div>{% endif %}</div>
         <dl class="pe-facts"><dt>Kept in</dt><dd>{{ a.kept_in or 'Not said' }}</dd>
-          {% if a.second_factor %}<dt>Two-factor codes</dt><dd>{{ a.second_factor }}</dd>{% endif %}</dl></li>{% endfor %}</ul>
+          {% if a.has_two_factor %}<dt>Two-factor codes</dt><dd>{{ a.second_factor or 'Not said' }}</dd>{% endif %}</dl></li>{% endfor %}</ul>
       {% else %}<p class="muted small">Add an account first, then choose it here.</p>{% endif %}
     </div>
     <div class="st-controls"><div class="st-panel">
