@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_help_chip.html" import chip, hrow %}
-{% from "_md_toolbar.html" import md_toolbar %}
+{% from "_md_live.html" import md_live %}
 {% set _name = site.zoom_tech_title or 'Zoom Tech Training' %}
 {% set _tmpl = site.zoom_tech_template or 'standard' %}
 {% set _md = fmt == 'markdown' %}
@@ -69,16 +69,8 @@
         </label>
         {% if _md %}
         <div class="form-field-block">{% call hrow('Page text') %}Use the toolbar, or type Markdown. Each <code>## Heading</code> starts a section, listed on the Sections tab and beside the page in the Wiki layout. An image line pointing at a video file, such as <code>![Video](/uploads/clip.mp4)</code>, shows a player.{% endcall %}
-          <div class="md-editor md-editor-live post-body-md zt-md" data-md-editor data-md-live="1" data-md-mode="doc">
-            {{ md_toolbar() }}
-            <div class="md-editor-pane md-editor-pane-write active">
-              <textarea name="zoom_tech_body" rows="24" spellcheck="true" data-zt-body
-                        placeholder="## Introduction&#10;&#10;What a Zoom Tech does, and who to ask for help.">{{ body }}</textarea>
-            </div>
-            <div class="md-editor-pane md-editor-pane-preview active">
-              <div class="md-editor-preview rich-content zt-doc zt-design" data-zt-preview><p class="muted smaller">Nothing to preview yet.</p></div>
-            </div>
-          </div>
+          {# In the page's own design, which the Design tab changes. #}
+          {{ md_live('zoom_tech_body', body, 'Page text', "## Introduction\n\nWhat a Zoom Tech does, and who to ask for help.", rows=24, mode='doc', cls='zt-md zt-design', attrs={'data-zt-body': true}) }}
         </div>
         {% else %}
         {# The block editor, in the page rather than a popup. Its own
@@ -93,7 +85,7 @@
 
       {# ── Settings ────────────────────────────────────────────── #}
       <div class="st-controls">
-       {# Stays in view beside a long block page. #}
+       {# Stays in view beside a long page. #}
        <div class="zt-controls">
         <div class="st-seg-scroll" data-seg-scroll>
           <nav class="st-seg" role="tablist" aria-label="Page settings">
@@ -104,7 +96,7 @@
         </div>
 
         {# ── Sections: the ## headings, kept in step with the text.
-           A click puts the editor and the preview at that section. #}
+           A click puts the editor at that section. #}
         <div class="st-panel" data-studio-panel="sections">
           {# ── Format: Markdown or blocks. Both buttons save first. ── #}
           {% set _other = 'block' if _md else 'Markdown' %}
@@ -141,7 +133,7 @@
 
         {# ── Design: the page's colors, fonts, text and photos. Blank
            or default follows the admin theme (zoom_tech_doc.DESIGN_*);
-           the Markdown preview shows changes as they're made. ── #}
+           the Markdown editor shows changes as they're made. ── #}
         <div class="st-panel ds-studio zt-design-panel" data-studio-panel="design" data-zt-design hidden>
           <input type="hidden" name="ztd_present" value="1">
           {% if not _md %}<p class="muted small zt-design-note">Save to see changes on the page: the block editor has no preview.</p>{% endif %}
@@ -225,19 +217,18 @@
 <script src="{{ url_for('static', filename='js/fe_studio.js', v=app_build_id) }}"></script>
 
 {% if _md %}
-{# Sections list, jumping, and the preview following the editor. #}
+{# Sections list, and going to one. #}
 <script>
 (function () {
   var ta = document.querySelector('[data-zt-body]');
-  var preview = document.querySelector('[data-zt-preview]');
   var outline = document.querySelector('[data-zt-outline]');
   var empty = document.querySelector('[data-zt-outline-empty]');
-  if (!ta || !preview || !outline) return;
+  if (!ta || !outline) return;
 
   // The ## headings outside fenced code: [{title, offset}].
-  function headings() {
+  function headings(text) {
     var out = [], pos = 0, fence = false;
-    ta.value.split('\n').forEach(function (line) {
+    text.split('\n').forEach(function (line) {
       if (/^\s*(```|~~~)/.test(line)) fence = !fence;
       var m = !fence && /^##\s+(.+?)\s*#*\s*$/.exec(line);
       if (m) out.push({ title: m[1], offset: pos });
@@ -246,86 +237,15 @@
     return out;
   }
 
-  // Where each heading sits in the textarea, in pixels from its top:
-  // measured on a copy of the textarea with a marker at each heading.
-  // The copy sits in a fixed box of no size, so its height adds no
-  // scrolling to the page.
-  var box = document.createElement('div');
-  box.setAttribute('aria-hidden', 'true');
-  box.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none;';
-  var mirror = document.createElement('div');
-  mirror.style.cssText = 'position:absolute;top:0;left:0;white-space:pre-wrap;overflow-wrap:break-word;';
-  box.appendChild(mirror);
-  document.body.appendChild(box);
-  var tops = null;
-  function measure() {
-    if (tops) return tops;
-    var cs = getComputedStyle(ta);
-    ['boxSizing', 'width', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
-     'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth',
-     'fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'tabSize']
-      .forEach(function (k) { mirror.style[k] = cs[k]; });
-    mirror.style.width = ta.clientWidth + 'px';
-    mirror.style.borderWidth = '0';
-    mirror.textContent = '';
-    var last = 0, marks = [];
-    headings().forEach(function (h) {
-      mirror.appendChild(document.createTextNode(ta.value.slice(last, h.offset)));
-      var mark = document.createElement('span');
-      mirror.appendChild(mark);
-      marks.push(mark);
-      last = h.offset;
-    });
-    mirror.appendChild(document.createTextNode(ta.value.slice(last) + ' '));
-    tops = marks.map(function (m) { return m.offsetTop; });
-    return tops;
-  }
-
-  function previewTops() {
-    return Array.prototype.map.call(preview.querySelectorAll('h2'), function (h) {
-      return h.offsetTop;
-    });
-  }
-
-  // The preview follows the editor section by section: the same
-  // fraction of the way through the same section.
-  var following = true;
-  function follow() {
-    if (!following) return;
-    var a = measure(), b = previewTops();
-    var n = Math.min(a.length, b.length);
-    var src = [0].concat(a.slice(0, n), [Math.max(ta.scrollHeight - ta.clientHeight, 1)]);
-    var dst = [0].concat(b.slice(0, n), [Math.max(preview.scrollHeight - preview.clientHeight, 0)]);
-    var y = ta.scrollTop, i = 0;
-    while (i < src.length - 2 && y >= src[i + 1]) i++;
-    var span = src[i + 1] - src[i];
-    var f = span > 0 ? Math.min(Math.max((y - src[i]) / span, 0), 1) : 0;
-    preview.scrollTop = dst[i] + f * (dst[i + 1] - dst[i]);
-  }
-  var queued = false;
-  ta.addEventListener('scroll', function () {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(function () { queued = false; follow(); });
-  });
-
+  // The editor's text can differ from the field's (HTML opens as Markdown).
   function go(i) {
-    var h = headings()[i];
-    if (!h) return;
-    ta.focus({ preventScroll: true });
-    ta.setSelectionRange(h.offset, h.offset);
-    ta.scrollTop = Math.max(measure()[i] - 8, 0);
-    var b = preview.querySelectorAll('h2')[i];
-    if (b) {
-      following = false;
-      preview.scrollTop = Math.max(b.offsetTop - 8, 0);
-      setTimeout(function () { following = true; }, 120);
-    }
+    var editor = ta.mdArea, h = editor && headings(editor.value)[i];
+    if (h) editor.show(h.offset);
   }
 
   var drawn = '';
   function draw() {
-    var hs = headings();
+    var hs = headings(ta.value);
     var key = hs.map(function (h) { return h.title; }).join('\n');
     if (key === drawn && outline.children.length === hs.length) return;
     drawn = key;
@@ -345,13 +265,9 @@
 
   var timer = null;
   ta.addEventListener('input', function () {
-    tops = null;
     clearTimeout(timer);
     timer = setTimeout(draw, 200);
   });
-  window.addEventListener('resize', function () { tops = null; });
-  // The preview re-renders after typing: keep its place.
-  new MutationObserver(function () { follow(); }).observe(preview, { childList: true });
   draw();
 })();
 </script>
@@ -440,13 +356,13 @@
 {% endif %}
 
 {# Design tab: the color controls, Back to the theme's design, and the
-   Markdown preview following every change. A blank setting is written
+   Markdown editor following every change. A blank setting is written
    as `initial`, so the CSS falls back to the theme. #}
 <script>
 (function () {
   var panel = document.querySelector('[data-zt-design]');
   if (!panel) return;
-  var preview = document.querySelector('[data-zt-preview]');
+  var text = document.querySelector('.zt-md');
   var COLORS = {{ design_colors | map(attribute=0) | list | tojson }};
   var CHOICES = {
     {%- for key, (label, help, default, opts) in design_choices.items() %}
@@ -483,8 +399,8 @@
 
   function apply() {
     panel.setAttribute('data-mode', isDark() ? 'dark' : 'light');
-    if (!preview) return;
-    var st = preview.style;
+    if (!text) return;
+    var st = text.style;
     COLORS.forEach(function (k) {
       var f = field(isDark() ? k + '_dark' : k);
       st.setProperty('--zt-' + k.replace(/_/g, '-'), (f && f.value) || 'initial');

@@ -16,13 +16,15 @@
   // its action buttons. The bar wraps taller on narrow viewports, so track
   // it with a ResizeObserver rather than hard-coding a height.
   // An alert bar above the topbar pushes it down until the page scrolls,
-  // so its height counts too.
+  // so its height counts too. --topbar-own-h is without it, for what sticks
+  // under the topbar once the page has scrolled.
   (function(){
     var bar = document.querySelector('.content > .topbar');
     if (!bar) return;
     var root = document.documentElement;
     function sync(){
       var top = document.querySelector('.content > .site-alert--top');
+      root.style.setProperty('--topbar-own-h', bar.offsetHeight + 'px');
       root.style.setProperty('--topbar-h', (bar.offsetHeight + (top ? top.offsetHeight : 0)) + 'px');
     }
     sync();

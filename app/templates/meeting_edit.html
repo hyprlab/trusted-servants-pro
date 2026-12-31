@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_help_chip.html" import chip, hrow %}
-{% from "_md_toolbar.html" import md_toolbar %}
+{% from "_md_live.html" import md_live %}
 {% set _is_new = meeting is none %}
 {% set _m = meeting %}
 {% block heading %}{{ 'New meeting' if _is_new else 'Edit meeting' }}{% endblock %}
@@ -59,16 +59,7 @@
         </label>
 
         <div class="form-field-block">{% call hrow('Description') %}Shown on the public meeting page. Use the toolbar, or type Markdown: headings, <code>**bold**</code>, lists and links.{% endcall %}
-          <div class="md-editor md-editor-live post-body-md" data-md-editor data-md-live="1" data-md-mode="block">
-            {{ md_toolbar() }}
-            <div class="md-editor-pane md-editor-pane-write active">
-              <textarea name="description" rows="12"
-                        placeholder="What the meeting is about, its format, who it's for.">{{ (_m.description if _m else '') or '' }}</textarea>
-            </div>
-            <div class="md-editor-pane md-editor-pane-preview active">
-              <div class="md-editor-preview"><p class="muted smaller">Nothing to preview yet.</p></div>
-            </div>
-          </div>
+          {{ md_live('description', _m.description if _m else '', 'Description', "What the meeting is about, its format, who it's for.", rows=12, mode='block') }}
         </div>
 
         {# Extended content: Markdown blocks shown on the public meeting

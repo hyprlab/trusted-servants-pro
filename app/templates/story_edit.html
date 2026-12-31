@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_help_chip.html" import chip, hrow %}
-{% from "_md_toolbar.html" import md_toolbar %}
+{% from "_md_live.html" import md_live %}
 {% from "_featured_image_field.html" import featured_image_field %}
 {% set _is_new = story is none %}
 {% set _s = story %}
@@ -100,19 +100,10 @@
           <textarea name="summary" rows="3"
                     placeholder="One or two sentences: the hook for this story.">{{ (_s.summary if _s else '') or '' }}</textarea>
         </label>
-        {# A <div>, not a <label>: clicks on the preview would otherwise
-           go to the first button inside it. #}
-        <div class="form-field-block">{% call hrow('Body') %}The full story. Use the toolbar, or type Markdown: headings, <code>**bold**</code>, lists and links. The preview shows it as visitors will see it.{% endcall %}
-          <div class="md-editor md-editor-live post-body-md" data-md-editor data-md-live="1">
-            {{ md_toolbar() }}
-            <div class="md-editor-pane md-editor-pane-write active">
-              <textarea name="body" rows="16"
-                        placeholder="The full story.">{{ (_s.body if _s else '') or '' }}</textarea>
-            </div>
-            <div class="md-editor-pane md-editor-pane-preview active">
-              <div class="md-editor-preview"><p class="muted smaller">Nothing to preview yet.</p></div>
-            </div>
-          </div>
+        {# A <div>, not a <label>: clicks on the text would otherwise go to
+           the first button inside it. #}
+        <div class="form-field-block">{% call hrow('Body') %}The full story. Use the toolbar, or type Markdown: headings, <code>**bold**</code>, lists and links. It looks as visitors will see it.{% endcall %}
+          {{ md_live('body', _s.body if _s else '', 'Body', 'The full story.') }}
         </div>
       </div>
 

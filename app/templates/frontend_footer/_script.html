@@ -324,9 +324,6 @@
     const holder = document.createElement('div'); holder.innerHTML = html.trim();
     const node = holder.firstElementChild; if (!node) return;
     list.appendChild(node);
-    // Wire up the markdown editor that ships inside the cloned card
-    // so its preview pane comes alive on the first keystroke.
-    if (window.tspInitMdEditors) window.tspInitMdEditors(node);
     const inp = node.querySelector('input.fe-footer-loc-name');
     if (inp) inp.focus();
   }

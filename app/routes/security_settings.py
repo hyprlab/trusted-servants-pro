@@ -5,10 +5,11 @@ sign-in, email, reply signature, time zone, alerts and the mail tests."""
 import os
 from datetime import datetime
 
-from flask import abort, flash, jsonify, redirect, request, session, url_for
+from flask import abort, flash, jsonify, redirect, request, url_for
 from flask_login import current_user, login_required
 
 from .. import imgcache
+from ..auth import setup_secret
 from ..crypto import encrypt
 from ..models import SiteSetting, User, db
 from .core import _get_site_setting, _safe_referrer, admin_required, bp
@@ -132,7 +133,7 @@ def mfa_begin():
     from .. import totp
 
     secret = totp.generate_secret()
-    session["mfa_setup_secret"] = secret
+    setup_secret.hold(setup_secret.SETTINGS, secret)
     uri = totp.provisioning_uri(secret, current_user.email, _mfa_issuer())
     return jsonify(ok=True, secret=secret, otpauth_uri=uri, qr=totp.qr_data_uri(uri))
 
@@ -147,7 +148,7 @@ def mfa_enable():
 
     if current_user.mfa_enabled:
         return jsonify(ok=False, error="Two-factor authentication is already enabled."), 400
-    secret = session.get("mfa_setup_secret")
+    secret = setup_secret.held(setup_secret.SETTINGS)
     if not secret:
         return jsonify(ok=False, error="Setup expired — start again."), 400
     code = (request.form.get("code") or "").strip()
@@ -156,7 +157,7 @@ def mfa_enable():
     user = db.session.get(User, current_user.id)
     recovery = user.enroll_mfa(secret)
     db.session.commit()
-    session.pop("mfa_setup_secret", None)
+    setup_secret.drop(setup_secret.SETTINGS)
     from .. import activity
 
     activity.log("mfa.enable", user=user, summary="Enabled two-factor authentication")

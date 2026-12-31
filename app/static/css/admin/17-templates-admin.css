@@ -170,27 +170,6 @@
   font-weight: 600; font-size: var(--fs-md);
 }
 .fe-feat-card-body { resize: vertical; min-height: 56px; }
-/* Compact in-card markdown editor — features cards run side-by-side
-   Write/Preview (matches the Inclusion block design) but with a tighter
-   min-height than the standalone Inclusion editor since the card row
-   itself is already dense. The shared `.md-editor-live` flex layout
-   keeps the two panes the same height; we only need to override the
-   textarea's min-height (the preview tracks via flex: 1) and the inner
-   paddings. Stacks earlier (≤900px) since the field column is narrow
-   inside a card. */
-.fe-feat-card-md { background: var(--panel); }
-.fe-feat-card-md textarea { padding: 8px 10px; font-size: var(--fs-sm); }
-.fe-feat-card-md.md-editor-live .md-editor-pane-write textarea { min-height: 80px; }
-.fe-feat-card-md.md-editor-live .md-editor-preview {
-  padding: 8px 10px; font-size: var(--fs-sm);
-}
-@media (max-width: 900px) {
-  .fe-feat-card-md.md-editor-live { grid-template-columns: 1fr; }
-  .fe-feat-card-md.md-editor-live .md-editor-pane-write {
-    border-right: 0; border-bottom: 1px solid var(--border);
-  }
-}
-
 .fe-feat-card-link-row {
   display: flex; align-items: center; gap: var(--gap-sm); flex-wrap: wrap;
   padding: 6px 8px; background: var(--panel-2);
@@ -391,21 +370,6 @@
 }
 .fe-faq-card-question {
   font-weight: 600; font-size: var(--fs-md);
-}
-/* Compact in-card markdown editor — same pattern as the features card.
-   Live side-by-side Write/Preview, but tighter min-height since the FAQ
-   row is dense. Stacks earlier (≤ 900 px) like features. */
-.fe-faq-card-md { background: var(--panel); }
-.fe-faq-card-md textarea { padding: 8px 10px; font-size: var(--fs-sm); }
-.fe-faq-card-md.md-editor-live .md-editor-pane-write textarea { min-height: 90px; }
-.fe-faq-card-md.md-editor-live .md-editor-preview {
-  padding: 8px 10px; font-size: var(--fs-sm);
-}
-@media (max-width: 900px) {
-  .fe-faq-card-md.md-editor-live { grid-template-columns: 1fr; }
-  .fe-faq-card-md.md-editor-live .md-editor-pane-write {
-    border-right: 0; border-bottom: 1px solid var(--border);
-  }
 }
 .fe-faq-card-remove {
   align-self: start;

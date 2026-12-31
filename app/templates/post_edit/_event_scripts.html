@@ -157,26 +157,8 @@
   let active = targets[targets.length - 1];
   targets.forEach(el => el.addEventListener('focus', () => { active = el; }));
 
-  // Insert at the caret, keeping surrounding text spaced sensibly and
-  // leaving the cursor just after the tag.
-  function insert(tag) {
-    const el = active;
-    const start = el.selectionStart === null ? el.value.length : el.selectionStart;
-    const end = el.selectionEnd === null ? start : el.selectionEnd;
-    const before = el.value.slice(0, start);
-    const after = el.value.slice(end);
-    const lead = (before && !/\s$/.test(before)) ? ' ' : '';
-    const trail = (after && !/^[\s.,;:!?)]/.test(after)) ? ' ' : '';
-    const text = lead + tag + trail;
-    el.value = before + text + after;
-    const caret = start + lead.length + tag.length;
-    el.focus();
-    el.setSelectionRange(caret, caret);
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-
   panel.querySelectorAll('[data-event-tag]').forEach(btn => {
-    btn.addEventListener('click', () => insert(btn.dataset.eventTag));
+    btn.addEventListener('click', () => window.tspInsertText(active, btn.dataset.eventTag, true));
   });
 
   // ── Live examples ────────────────────────────────────────────────
@@ -185,6 +167,14 @@
   const basis = panel.querySelector('[data-event-tags-basis]');
   const url = {{ url_for('main.post_event_tag_preview')|tojson }};
   let timer = null;
+
+  // What a tag in the body shows as (js/md_live/tags.js): the event's own
+  // date, once it has one.
+  const body = form.querySelector('textarea[name="body"]');
+  body.mdTagText = tag => {
+    const chip = startEl && startEl.value && panel.querySelector('[data-event-tag="' + tag.toLowerCase() + '"] [data-tag-example]');
+    return chip && chip.textContent !== '—' ? chip.textContent : '';
+  };
 
   function refresh() {
     const qs = new URLSearchParams({
@@ -202,6 +192,7 @@
         if (basis) {
           basis.textContent = data.sample ? 'a sample date' : "this event's dates";
         }
+        body.dispatchEvent(new Event('md:tags'));
       })
       .catch(() => { /* keep the server-rendered examples */ });
   }
