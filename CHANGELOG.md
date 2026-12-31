@@ -11,6 +11,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - "Generate and assign" in the Reset password pane gives an account a generated password at once and shows it to the admin, for people who can't open a link. It ends the old password, every link and every session, clears a lockout, and is logged as `password.assign`. It is not offered on the admin's own account.
 
 - Settings > Login Screen has an Image background in Wave's place: an upload or a pick from the File Browser, shown in the preview before it is saved (`site_setting.login_bg_image_filename`, `/site-branding/login-image`). The sign-in page gets it fitted into 1920 px, and the panel's text turns white or near-black by how light the picture is where the text stands.
+- The Warp login transition (`scene_warp.js`): stars that stretch into streaks and dust that turns into a tunnel, in other colors and places each time.
 
 ### Changed
 

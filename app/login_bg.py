@@ -59,7 +59,7 @@ LOGO_ADAPT = ("off", "light", "dark", "both")
 
 # What plays between signing in and the app (static/js/login_transitions/).
 # All need WebGL 2; without it the screen just opens.
-FLIGHTS = ("spectrum", "strata", "basalt", "stream")
+FLIGHTS = ("spectrum", "strata", "basalt", "stream", "warp")
 TRANSITIONS = ("off", *FLIGHTS)
 # Saved under the name of one that is gone: what took its place.
 REPLACED = {"prism": "strata", "lattice": "strata", "veil": "spectrum"}

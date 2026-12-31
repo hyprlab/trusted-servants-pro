@@ -13,6 +13,7 @@ New features:
 
 - Reset password: generate and assign a password for someone who can't open a link
 - Login Screen: use an image as the background, uploaded or from the File Browser
+- Login Screen: Warp, a transition that jumps through the stars
 
 Changes:
 

@@ -163,7 +163,7 @@
             </fieldset>
 
             <fieldset class="dynbg-modal-fieldset">
-              <legend data-find="login transition, animation, doors, 3d, effect">After signing in</legend>
+              <legend data-find="login transition, animation, doors, 3d, effect, space, stars, hyperspace">After signing in</legend>
               <span class="dynbg-modal-tone-label"><b>Login transition</b>{% call chip('Login transition') %}Plays between a successful sign-in and the app: the screen swings open like doors on what you choose here. They are drawn by the graphics card, in any current browser; on a computer that can't, the doors open on plain colors. Spectrum is a different one each time. It is skipped for people whose device asks for less motion.{% endcall %}</span>
               {% from "_login_transition.html" import login_warp, transition_card, transition_files with context %}
               <div class="fe-dynbg-picker lt-grid" role="radiogroup" aria-label="Login transition" data-lt-picker="{{ transition_files(LOGIN_FLIGHTS) }}">
@@ -173,6 +173,7 @@
                   ('strata', 'Strata', 'Through sheets of lit glass'),
                   ('basalt', 'Basalt', 'Among floating crystal cubes'),
                   ('stream', 'Stream', 'Down a current of particles'),
+                  ('warp', 'Warp', 'A jump through the stars'),
                 ] %}
                 {{ transition_card(v, name, desc, lb.transition == v) }}
                 {% endfor %}

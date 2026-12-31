@@ -502,7 +502,7 @@
 .fe-dynbg-picker-thumb.la-type-thumb--solid { background: var(--access); }
 /* Login transition: each card holds a small sign-in screen that its
    transition plays on; .lt-full is the same over the whole window. */
-.fe-dynbg-picker.lt-grid { margin: 0; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.fe-dynbg-picker.lt-grid { margin: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .lt-grid .lt-thumb { height: auto; aspect-ratio: 16 / 9; }
 .login-split.lt-mini { position: absolute; inset: 0; min-height: 0; grid-template-columns: 1fr 1fr; }
 .lt-mini .login-hero, .lt-mini .login-form-pane { min-height: 0; padding: 0; }
