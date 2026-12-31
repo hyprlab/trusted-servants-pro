@@ -36,7 +36,7 @@ layout(std140) uniform Frame {
   vec2 size;      // of the picture, in pixels
   float aspect;
   float p;        // moment, 0 to 1
-  float time;     // of the scene's own motion, 0 to T.CLOCK
+  float time;     // of the scene's own motion, 0 to T.CLOCK, and on while held
   float travel;   // distance flown, 0 to 1
   float speed;    // of the flight, 0 to 1
   float open;     // radius of the way out, in half heights
@@ -44,10 +44,13 @@ layout(std140) uniform Frame {
   float seed;
   float appear;   // the scene comes up out of black
   float light;    // 1 when that page is light
+  float held;     // how long the flight has been held, counted like p
 } F;
 mat2 turn(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 `;
 const FRAME_FLOATS = 16;
+// Where a scene that asks for a `hold` (ms) stays that long before going on.
+const HOLD_AT = 0.25;
 
 // ── The flight ─────────────────────────────────────────────────────
 // Slow at first, then ever faster. The way out opens during the last
@@ -134,6 +137,7 @@ class Player {
     this.gl = gl;
     this.canvas = canvas;
     this.scene = T.scenes[key];
+    this.hold = this.scene.hold || 0;
     this.programs = Object.assign(T.lens.programs(gl), this.scene.programs(gl));
     this.quality = opts.quality || 1;
     this.maxPixels = opts.maxPixels || MAX_PIXELS;
@@ -211,8 +215,8 @@ class Player {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  /** Draw one moment of the flight. */
-  draw(p) {
+  /** Draw one moment of the flight, or of its hold. */
+  draw(p, held = 0) {
     const { gl } = this;
     if (this.gone || gl.isContextLost()) return;
     this.fit();
@@ -220,9 +224,9 @@ class Player {
     gl.bindBuffer(gl.UNIFORM_BUFFER, this.frame);
     gl.bufferSubData(gl.UNIFORM_BUFFER, 0, new Float32Array([
       W, H, W / H, p,
-      p * T.CLOCK, f.travel, f.speed, this.scene.fades ? 0 : f.open,
+      (p + held) * T.CLOCK, f.travel, f.speed, this.scene.fades ? 0 : f.open,
       ...this.ground, this.seed,
-      f.appear, this.light, 0, 0,
+      f.appear, this.light, held, 0,
     ]));
     this.scene.draw(this, this.picture);
     T.lens.draw(this);
@@ -241,8 +245,10 @@ class Player {
         slow = 0;
       }
       last = now;
-      const p = Math.min(1, (now - start) / T.DURATION);
-      this.draw(p);
+      const past = (now - start) / T.DURATION;
+      const held = Math.max(0, Math.min(this.hold / T.DURATION, past - HOLD_AT));
+      const p = Math.min(1, past - held);
+      this.draw(p, held);
       this.raf = p < 1 ? requestAnimationFrame(step) : 0;
       if (p === 1 && onEnd) onEnd();
     };

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// "Warp": a jump through space. The stars stand almost still at first, then
+// "Warp": a jump through space. The stars stand almost still for a while, then
 // stretch into streaks, and clouds of dust rush past as a tunnel.
 const T = window.TSPTransitions = window.TSPTransitions || {};
 T.scenes = T.scenes || {};
@@ -30,8 +30,8 @@ float clouds(vec3 p) {
 }
 
 // How far the ship is, and how fast: it drifts, then jumps.
-float far(float p) { return 1.2 * p + 26.0 * pow(p, 4.0); }
-float fast(float p) { return 1.2 + 104.0 * p * p * p; }
+float far(float p, float held) { return 1.2 * (p + held) + 26.0 * pow(max(p - 0.25, 0.0) / 0.75, 3.4); }
+float fast(float p) { return 1.2 + 118.0 * pow(max(p - 0.25, 0.0) / 0.75, 2.4); }
 
 // One layer of stars. Each has a direction around the middle and a distance
 // from the line of flight, so what is seen at r is as far ahead as wide / r.
@@ -60,9 +60,9 @@ vec3 stars(float around, float r, float layer, float eye, float streak) {
 
 void main() {
   vec2 c = (uv - 0.5) * vec2(F.aspect, 1.0) * 2.0;
-  c = turn((F.seed - 0.5) * (0.3 + 1.4 * F.travel)) * c;
+  c = turn((F.seed - 0.5) * (0.3 + 1.4 * (F.travel + 0.2 * F.held))) * c;
   float r = max(length(c), 0.004), around = atan(c.y, c.x) + TAU * 0.5;
-  float eye = far(F.p), speed = fast(F.p), jump = smoothstep(0.34, 0.72, F.p);
+  float eye = far(F.p, F.held), speed = fast(F.p), jump = smoothstep(0.34, 0.72, F.p);
   float streak = 0.004 * r + speed * 0.034 * jump;
 
   vec3 seen = vec3(0.0);
@@ -98,6 +98,7 @@ void main() {
 `;
 
 T.scenes.warp = {
+  hold: 1000,
   programs: gl => ({ warp: T.program(gl, T.COVER, WARP) }),
   draw: (player, picture) => player.cover(player.programs.warp, picture),
 };

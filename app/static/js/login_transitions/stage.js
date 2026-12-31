@@ -51,9 +51,10 @@ class Flight extends Stage {
 
   async play() {
     this.player.setBackground(getComputedStyle(this.split).backgroundColor);
+    this.split.style.setProperty('--lt-hold', this.player.hold + 'ms');
     this.classes(true, 'logging-in', 'flying');
     // Whatever becomes of the graphics, the way in is not held up.
-    await Promise.race([new Promise(onEnd => this.player.play({ onEnd })), wait(T.DURATION + 700)]);
+    await Promise.race([new Promise(onEnd => this.player.play({ onEnd })), wait(T.DURATION + this.player.hold + 700)]);
   }
 
   destroy() { this.player.destroy(); }

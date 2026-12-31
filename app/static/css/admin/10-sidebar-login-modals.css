@@ -215,7 +215,7 @@ a.dlog-tree-label:hover { text-decoration: underline; }
 
 /* A 3D transition flies on, and has a way out: the logo is gone by the
    time that opens behind it. */
-.login-split.flying .login-warp-logo-wrap { animation: login-logo-leave 400ms ease-in 1400ms both; }
+.login-split.flying .login-warp-logo-wrap { animation: login-logo-leave 400ms ease-in calc(1400ms + var(--lt-hold, 0ms)) both; }
 @keyframes login-logo-leave {
   from { opacity: 1; }
   to   { opacity: 0; }
