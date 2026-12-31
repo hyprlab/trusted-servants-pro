@@ -72,15 +72,6 @@ body.fe-admin-autohide #footer-save-bar { left: var(--content-px, 20px); }
      stays tight even though the label runs at the standard button size. */
   font-size: var(--fs-sm);
 }
-/* Non-frontend admin pages (library detail, etc.) shift the bar 2rem
-   further right of where the frontend admin save bar sits, so it visually
-   aligns with the start of the page's content column instead of sitting
-   flush against the sidebar gutter. */
-.fe-save-bar-content {
-  left: calc(var(--sidebar-w, 248px) + 28px + 2rem);
-  /* Sized to its message and button, so "Unsaved changes" isn't cut off. */
-  width: auto;
-}
 /* Room under the page to scroll its end, and that of the website's menu, out
    from behind the bar. One in the sidebar covers neither. */
 :is(.content, .embed-content):has(.fe-save-bar:not([hidden], .fe-save-bar-side)) { padding-bottom: 116px; }
@@ -97,7 +88,6 @@ body.fe-admin-autohide #footer-save-bar { left: var(--content-px, 20px); }
      sidebar usually doesn't reserve a column either; show the bar full-
      width at the screen bottom — applies to both variants. */
   .fe-save-bar,
-  .fe-save-bar-content,
   .fe-save-bar-side,
   #fe-save-bar, #footer-save-bar,
   body.fe-admin-autohide #fe-save-bar, body.fe-admin-autohide #footer-save-bar {

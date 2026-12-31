@@ -29,6 +29,7 @@ Changes:
 - Login Screen: Wave, Particles and the Lattice and Veil transitions are gone
 - Run Book sidebar stays on its edit pages
 - One search for the whole Run Book
+- The yellow save bar of every edit page is above the account card
 
 Fixes:
 
