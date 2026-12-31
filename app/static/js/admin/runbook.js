@@ -3,7 +3,7 @@
 // question before anything that looks like a password is saved. The server
 // asks too (routes/runbook.py).
 
-// ———— Rows of fields: someone new who can sign in, a renewal ————
+// ———— Rows of fields: someone new who can sign in, a service ————
 
 /** Add a row from the template a button names, to the list of that name. */
 function addRow(button) {
@@ -12,11 +12,11 @@ function addRow(button) {
   button.form.querySelector(`[data-rows="${kind}"]`).append(row);
   row.querySelector("input:not([type=hidden])").focus();
 }
-/** Take a row off. A renewal that exists is deleted when the page is saved. */
+/** Take a row off. A service that exists is deleted when the page is saved. */
 function removeRow(button) {
   const { form } = button, rows = button.closest("[data-rows]"), row = button.closest(".rb-person");
-  const id = row.querySelector("[name=renewal_id]")?.value;
-  if (id) form.append(Object.assign(document.createElement("input"), { type: "hidden", name: "renewal_gone", value: id }));
+  const id = row.querySelector("[name=service_id]")?.value;
+  if (id) form.append(Object.assign(document.createElement("input"), { type: "hidden", name: "service_gone", value: id }));
   row.remove();
   form.querySelector(`[data-row-add="${rows.dataset.rows}"]`).focus();
 }
@@ -125,6 +125,32 @@ window.tspOnEachPage(() => {
   document.querySelectorAll("#rb-person-form").forEach(showLinked);
 });
 
+// ———— What a card has, and what a payment app has ————
+
+document.addEventListener("change", e => {
+  if (!e.target.matches("[data-pay-kind]")) return;
+  const kind = e.target.selectedOptions[0].parentElement.label, sets = [...e.target.form.querySelectorAll("[data-pay]")];
+  const shown = sets.find(set => set.dataset.pay === kind), hidden = sets.find(set => set !== shown);
+  if (!shown.disabled) return;
+  shown.querySelector("[name=holder]").value = hidden.querySelector("[name=holder]").value;
+  for (const set of sets) set.hidden = set.disabled = set !== shown;
+});
+
+/** The date on a card as MM/YY while it is typed: the slash goes in after the
+    month, and a month of one digit gets its zero. */
+function asOnCard(typed) {
+  const [, month, slash, year] = typed.match(/^(\d{0,2})\s*([/-]?)\D*(\d{0,4})/);
+  if (month > 12) return `0${month[0]}/${month[1]}${year}`; // 13 to 19: January, then the year
+  if (month.length === 2) return `${month}/${year}`;
+  return month > 1 || (month > 0 && slash) ? `0${month}/${year}` : month;
+}
+document.addEventListener("input", e => {
+  const field = e.target;
+  // Not while something is taken out or changed in the middle.
+  if (!field.matches("[data-card-date]") || e.inputType?.startsWith("delete") || field.selectionEnd < field.value.length) return;
+  field.value = asOnCard(field.value);
+});
+
 // ———— Passwords ————
 
 async function looksSecret(form) {
@@ -138,8 +164,8 @@ async function maySave(form) {
   const found = await looksSecret(form);
   if (!found.length) return true;
   const sure = await window.tspConfirm({
-    title: "Is this a password?",
-    message: `“${found[0].slice(0, 80)}”${found.length > 1 ? ` and ${found.length - 1} more` : ""}. Every admin can read the run book, and so can anyone with a backup of it. Keep passwords in your password manager, and write here where they are.`,
+    title: "Is this a password or a card number?",
+    message: `“${found[0].slice(0, 80)}”${found.length > 1 ? ` and ${found.length - 1} more` : ""}. Every admin can read the run book, and so can anyone with a backup of it. Keep those in your password manager, and write here where they are. Of a card, the last four digits are enough.`,
     confirmLabel: "No, save it",
     tone: "neutral",
   });
@@ -151,7 +177,7 @@ function guard(form) {
   form.__guarded = true;
   // The yellow bar saves a procedure that exists (content_editor.js).
   form.__editorBeforeSave = async () => {
-    if (!await maySave(form)) throw new Error("Not saved. Take the password out first.");
+    if (!await maySave(form)) throw new Error("Not saved. Take the password or card number out first.");
   };
   form.addEventListener("editor:saved", () => { form.elements.not_secret.value = ""; });
   form.addEventListener("submit", async e => {

@@ -274,28 +274,25 @@ class SiteSetting(db.Model):
     # Sign-in screen. The defaults are what a new install shows, from
     # login_bg.NEW_INSTALL; _migrate_sqlite keeps its own for a column added
     # to an existing install, so those keep their look.
-    login_particle_effect = db.Column(
-        db.String(32), nullable=False, default=_LOGIN_NEW["login_particle_effect"]
-    )
-    login_bg_color = db.Column(db.String(32))  # legacy single color
-    login_bg_colors = db.Column(db.Text)  # JSON array of hex codes, 1..4, overrides login_bg_color
-    login_particle_speed = db.Column(
-        db.Integer, nullable=False, default=_LOGIN_NEW["login_particle_speed"]
-    )  # 10..300 percent
-    login_particle_size = db.Column(db.Integer, nullable=False, default=185)  # 25..400 percent
+    # The login_particle_* columns are no longer used: the particles are gone.
+    login_particle_effect = db.Column(db.String(32), nullable=False, default="off")
+    login_particle_speed = db.Column(db.Integer, nullable=False, default=30)
+    login_particle_size = db.Column(db.Integer, nullable=False, default=185)
+    login_particle_color = db.Column(db.String(16))
+    login_particle_opacity = db.Column(db.Integer, nullable=False, default=100)
+    login_bg_color = db.Column(db.String(32))  # the solid color
+    login_bg_colors = db.Column(db.Text)  # JSON array of hex codes: the old wave's, now only read
     login_transition_enabled = db.Column(db.Boolean, nullable=False, default=True)
     login_transition = db.Column(
         db.String(16), nullable=False, default=_LOGIN_NEW["login_transition"]
     )  # login_bg.TRANSITIONS
-    # Login background type: wave | gradient | solid | dynbg. NULL on an
-    # install that never saved the reworked panel; app/login_bg.py then
-    # reads it from login_bg_colors / login_bg_color as before.
+    # Login background type: login_bg.MODES. NULL or "wave" on an install
+    # that hasn't saved the panel since; login_bg._saved_mode() reads those.
     login_bg_mode = db.Column(db.String(16), default=_LOGIN_NEW["login_bg_mode"])
     login_bg_gradient_json = db.Column(db.Text)  # CSS gradient: type, angle, position, colors
     login_bg_dynamic_key = db.Column(db.String(64), default=_LOGIN_NEW["login_bg_dynamic_key"])
     login_bg_dynbg_config_json = db.Column(db.Text, default=_LOGIN_NEW["login_bg_dynbg_config_json"])
-    login_particle_color = db.Column(db.String(16))  # hex; NULL = white
-    login_particle_opacity = db.Column(db.Integer, nullable=False, default=100)  # 0..100
+    login_bg_image_filename = db.Column(db.String(500))  # an upload; also in the File Browser
     # Recolor the fellowship logo white or black with the panel's text:
     # off | light | dark | both (the theme modes it applies in).
     login_logo_adapt = db.Column(db.String(8), nullable=False, default=_LOGIN_NEW["login_logo_adapt"])

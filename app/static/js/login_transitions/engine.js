@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Draws the 3D sign-in transitions, with WebGL 2. A scene (scene_*.js) adds
 // itself to TSPTransitions.scenes and draws one moment of its flight into a
-// linear HDR picture; lens.js turns that into what is seen. A frame depends
+// linear HDR picture; lens.js turns that into what is seen, and opens the way
+// out unless the scene says it `fades` into the next page by itself. A frame depends
 // only on its moment, 0 to 1, so the same code plays the transition, loops
 // it in Settings and draws a still.
 //
 //   TSPTransitions.create(canvas, 'strata', { background: '#fff' })
 //     .then(player => player.play({ onEnd }))
 //
-// create() rejects where the graphics can't do it: the caller has the
-// fallback. WebGL and not WebGPU: browsers offer that one on HTTPS only, and
+// create() rejects where the graphics can't do it, and player.pace() where
+// they are too slow for it: nothing plays then. WebGL and not WebGPU: browsers offer that one on HTTPS only, and
 // Firefox not everywhere.
 const T = window.TSPTransitions = window.TSPTransitions || {};
 T.scenes = T.scenes || {};
@@ -17,6 +18,8 @@ T.DURATION = 2800;  // ms
 T.CLOCK = 1.05;  // seconds of a scene's own motion in that: slowed down
 
 const MAX_PIXELS = 1920 * 1080;
+// How long a frame may take (ms), and how small its picture may get for that.
+const PACE = 12, LEAST = 0.6;
 // Drawn by the processor, which is far too slow. The option against it is not
 // always followed, so the name has to tell. Firefox gives that right away; the
 // others say "WebKit WebGL" and have it in an extension.
@@ -35,7 +38,7 @@ layout(std140) uniform Frame {
   vec2 size;      // of the picture, in pixels
   float aspect;
   float p;        // moment, 0 to 1
-  float time;     // of the scene's own motion, 0 to T.CLOCK
+  float time;     // of the scene's own motion, 0 to T.CLOCK, and on while held
   float travel;   // distance flown, 0 to 1
   float speed;    // of the flight, 0 to 1
   float open;     // radius of the way out, in half heights
@@ -43,10 +46,13 @@ layout(std140) uniform Frame {
   float seed;
   float appear;   // the scene comes up out of black
   float light;    // 1 when that page is light
+  float held;     // how long the flight has been held, counted like p
 } F;
 mat2 turn(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 `;
 const FRAME_FLOATS = 16;
+// Where a scene that asks for a `hold` (ms) stays that long before going on.
+const HOLD_AT = 0.25;
 
 // ── The flight ─────────────────────────────────────────────────────
 // Slow at first, then ever faster. The way out opens during the last
@@ -83,6 +89,42 @@ T.BEHIND = `
 in vec2 uv;
 out vec4 color;
 float outward() { return length((uv - 0.5) * vec2(F.aspect, 1.0) * 2.0); }
+`;
+
+/** What a shader draws from the seed of a flight, so that no two are alike:
+    random numbers by their place in a row, and a wheel of colors. */
+T.RANDOM = `
+const float PI = 3.14159265, TAU = 6.28318531;
+
+// The nth random number of this flight.
+float pick(float n) {
+  vec3 q = fract(vec3(F.seed * 71.31 + n * 0.731, F.seed * 37.17 + n * 0.293, F.seed * 13.7 + n * 0.519));
+  q += dot(q, q.yzx + 19.19);
+  return fract((q.x + q.y) * q.z * 7.3);
+}
+float between(float n, float a, float b) { return mix(a, b, pick(n)); }
+float either(float n) { return pick(n) < 0.5 ? -1.0 : 1.0; }
+
+// The colors as displayed, around and around: gold, yellow, green, mint, cyan,
+// azure, blue, violet, magenta, rose, coral. Clear of red.
+const float MANY = 11.0;
+const vec3 HUES[11] = vec3[11](
+  vec3(1.00, 0.68, 0.00), vec3(0.92, 0.95, 0.00), vec3(0.25, 0.95, 0.10), vec3(0.00, 0.95, 0.60), vec3(0.00, 0.90, 1.00), vec3(0.00, 0.50, 1.00),
+  vec3(0.14, 0.10, 1.00), vec3(0.50, 0.00, 1.00), vec3(0.90, 0.00, 1.00), vec3(1.00, 0.00, 0.58), vec3(1.00, 0.36, 0.20));
+vec3 hue(float x) {
+  x = mod(x, MANY);
+  int i = int(x);
+  float f = fract(x);
+  return mix(HUES[i % 11], HUES[(i + 1) % 11], f * f * (3.0 - 2.0 * f));
+}
+// The same as light, about as strong from color to color: blue is a dark one.
+vec3 glow(float x) {
+  vec3 c = pow(hue(x), vec3(2.2));
+  return c * 0.6 / (0.3 + dot(c, vec3(0.2126, 0.7152, 0.0722)));
+}
+// Where on the wheel a flight begins, n says which random number: from mint
+// to rose. The others turn to mud in the dark; they come in farther on.
+float start(float n) { return between(n, 3.2, 9.8); }
 `;
 
 /** A program under way; T.create waits for all of them. feedback: outputs
@@ -127,16 +169,37 @@ function rgb(color) {
   return Array.from(ctx.getImageData(0, 0, 1, 1).data).slice(0, 3).map(v => v / 255);
 }
 
+// Resolves when the graphics card is done with everything asked so far; false
+// when it takes longer than any that can keep up.
+async function done(gl) {
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), start = performance.now();
+  gl.flush();
+  while (!gl.isContextLost() && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) {
+    if (performance.now() - start > 700) return false;
+    await pause(1);
+  }
+  gl.deleteSync(fence);
+  return !gl.isContextLost();
+}
+
+// A page in the background gets no time to measure anything.
+const seen = () => new Promise(go => {
+  if (!document.hidden) return go();
+  document.addEventListener('visibilitychange', () => go(), { once: true });
+});
+
 // ── A player: one canvas, one scene ────────────────────────────────
 class Player {
   constructor(gl, canvas, key, opts) {
     this.gl = gl;
     this.canvas = canvas;
     this.scene = T.scenes[key];
+    this.hold = this.scene.hold || 0;
     this.programs = Object.assign(T.lens.programs(gl), this.scene.programs(gl));
     this.quality = opts.quality || 1;
     this.maxPixels = opts.maxPixels || MAX_PIXELS;
-    this.seed = opts.seed == null ? Math.random() : opts.seed;
+    this.reseed = () => { this.seed = opts.seed ?? Math.random(); };
+    this.reseed();
     this.raf = 0;
     this.setBackground(opts.background);
     this.frame = gl.createBuffer();
@@ -209,8 +272,8 @@ class Player {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  /** Draw one moment of the flight. */
-  draw(p) {
+  /** Draw one moment of the flight, or of its hold. */
+  draw(p, held = 0) {
     const { gl } = this;
     if (this.gone || gl.isContextLost()) return;
     this.fit();
@@ -218,17 +281,35 @@ class Player {
     gl.bindBuffer(gl.UNIFORM_BUFFER, this.frame);
     gl.bufferSubData(gl.UNIFORM_BUFFER, 0, new Float32Array([
       W, H, W / H, p,
-      p * T.CLOCK, f.travel, f.speed, f.open,
+      (p + held) * T.CLOCK, f.travel, f.speed, this.scene.fades ? 0 : f.open,
       ...this.ground, this.seed,
-      f.appear, this.light, 0, 0,
+      f.appear, this.light, held, 0,
     ]));
     this.scene.draw(this, this.picture);
     T.lens.draw(this);
   }
 
-  /** Play from the start. */
+  /** Settle on a size this computer can draw in time, by drawing a few frames
+      nobody sees. Rejects where that would be too small. */
+  async pace() {
+    const FRAMES = 4;
+    let best = Infinity;
+    for (let round = 0; round < 3; round++) {
+      await seen();
+      const start = performance.now();
+      for (let i = 0; i < FRAMES; i++) this.draw(0.3 + 0.15 * i);
+      if (!await done(this.gl)) break;
+      best = Math.min(best, (performance.now() - start) / FRAMES);
+    }
+    const quality = Math.sqrt(PACE / best);
+    if (!(quality >= LEAST)) throw new Error('Too slow for the transition: ' + best.toFixed(1) + ' ms a frame');
+    this.quality = Math.min(this.quality, quality);
+  }
+
+  /** Play from the start, each time another one. */
   play({ onEnd } = {}) {
     this.stop();
+    this.reseed();
     let start = 0, last = 0, slow = 0;
     const step = now => {
       start = start || now;
@@ -238,8 +319,10 @@ class Player {
         slow = 0;
       }
       last = now;
-      const p = Math.min(1, (now - start) / T.DURATION);
-      this.draw(p);
+      const past = (now - start) / T.DURATION;
+      const held = Math.max(0, Math.min(this.hold / T.DURATION, past - HOLD_AT));
+      const p = Math.min(1, past - held);
+      this.draw(p, held);
       this.raf = p < 1 ? requestAnimationFrame(step) : 0;
       if (p === 1 && onEnd) onEnd();
     };

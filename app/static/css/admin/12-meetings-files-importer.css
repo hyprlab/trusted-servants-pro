@@ -481,10 +481,9 @@
 .login-appearance-form .dynbg-modal-fieldset { margin: 0; gap: var(--gap-lg); }
 .la-preview { position: relative; z-index: 0; height: 200px; border-radius: var(--r-lg); overflow: hidden;
   border: 1px solid var(--border); background: var(--panel-2); display: grid; place-items: center; }
-.la-preview-bg, .la-preview-dyn, .la-preview-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.la-preview-bg, .la-preview-dyn { position: absolute; inset: 0; width: 100%; height: 100%; }
 .la-preview-dyn { z-index: 0; }
 .la-preview-dyn[hidden] { display: none; }
-.la-preview-canvas { z-index: 1; }
 .la-preview-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; width: 100%;
   gap: var(--gap-sm); color: var(--hero-ink); font-weight: 700; font-size: var(--fs-sm); pointer-events: none; }
 .la-preview-inner .login-hero-brand { max-width: min(112px, 50%); max-height: 45px; }
@@ -493,15 +492,17 @@
 .la-preview-foot img { width: 18px; height: auto; display: block; }
 .la-preview-label { position: absolute; top: 8px; left: 10px; z-index: 2; color: var(--hero-ink); opacity: 0.85;
   font-size: var(--fs-2xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
-.fe-dynbg-picker.la-type-grid, .fe-dynbg-picker.la-effect-grid { margin: 0; }
+.fe-dynbg-picker.la-type-grid { margin: 0; }
 .fe-dynbg-picker.la-type-grid { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
-.fe-dynbg-picker.la-effect-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-.fe-dynbg-picker-thumb.la-type-thumb--wave { background: linear-gradient(170deg, #16c2ba 0%, #1883d5 50%, #5a1ce5 100%); }
+/* Hills under a sun, until there is a picture to show. */
+.fe-dynbg-picker-thumb.la-type-thumb--image { background: var(--la-image, radial-gradient(circle at 72% 30%, #fff3c4 0 9%, transparent 10%),
+  radial-gradient(ellipse 70% 60% at 22% 108%, #1f6f6b 0 99%, transparent), radial-gradient(ellipse 80% 48% at 85% 112%, #2b9a83 0 99%, transparent),
+  linear-gradient(180deg, #5aa9e6, #cfe8f7)) center / cover; }
 .fe-dynbg-picker-thumb.la-type-thumb--gradient { background: conic-gradient(from 200deg at 30% 70%, #0a3eb5, #2e6bff, #7bb8ff, #0a3eb5); }
 .fe-dynbg-picker-thumb.la-type-thumb--solid { background: var(--access); }
 /* Login transition: each card holds a small sign-in screen that its
    transition plays on; .lt-full is the same over the whole window. */
-.fe-dynbg-picker.lt-grid { margin: 0; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.fe-dynbg-picker.lt-grid { margin: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .lt-grid .lt-thumb { height: auto; aspect-ratio: 16 / 9; }
 .login-split.lt-mini { position: absolute; inset: 0; min-height: 0; grid-template-columns: 1fr 1fr; }
 .lt-mini .login-hero, .lt-mini .login-form-pane { min-height: 0; padding: 0; }
@@ -517,8 +518,8 @@
 .lt-note { margin: 0; }
 .login-split.lt-full { position: fixed; inset: 0; z-index: 9000; min-height: 0; cursor: pointer; animation: login-page-fade-in 260ms ease-out both; }
 .login-split.lt-full.lt-leaving { opacity: 0; transition: opacity 400ms ease; animation: none; }
-.la-panel, .la-particle-opts { display: flex; flex-direction: column; gap: var(--gap-lg); }
-.la-panel[hidden], .la-particle-opts[hidden], .login-appearance-form [data-la-show][hidden] { display: none !important; }
+.la-panel { display: flex; flex-direction: column; gap: var(--gap-lg); }
+.la-panel[hidden], .login-appearance-form [data-la-show][hidden] { display: none !important; }
 .la-field { display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap-xs); }
 .la-direction { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--gap-xl); align-items: start; }
 .la-direction-sliders { display: flex; flex-direction: column; gap: var(--gap-lg); min-width: 0; }
@@ -542,7 +543,7 @@
 .login-appearance .dynbg-modal-color-controls .dynbg-modal-color-clear { grid-column: 5; justify-self: start; }
 @media (max-width: 600px) {
   .la-direction { grid-template-columns: 1fr; }
-  .fe-dynbg-picker.la-type-grid, .fe-dynbg-picker.la-effect-grid, .fe-dynbg-picker.lt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fe-dynbg-picker.la-type-grid, .fe-dynbg-picker.lt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .login-appearance .dynbg-modal-color-row { grid-template-columns: minmax(0, 1fr); gap: var(--gap-xs); }
 }
 

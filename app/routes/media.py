@@ -20,7 +20,19 @@ from flask import (
 from flask_login import current_user, login_required
 from werkzeug.utils import secure_filename
 
-from ..models import BlogPost, LibraryItem, MediaItem, Meeting, MeetingFile, Page, Post, Story, User, db
+from ..models import (
+    BlogPost,
+    LibraryItem,
+    MediaItem,
+    Meeting,
+    MeetingFile,
+    Page,
+    Post,
+    SiteSetting,
+    Story,
+    User,
+    db,
+)
 from .core import _get_site_setting, admin_required, bp, editor_required
 from .uploads import (
     ADMIN_ONLY_UPLOAD_EXTENSIONS,
@@ -282,12 +294,14 @@ def _media_image_facts(path):
 
 
 def _media_usages(m):
-    """Where a file is used: meeting files and logos, library items and
-    their covers, and the posts, stories, blog posts and pages that show
+    """Where a file is used: the login screen, meeting files and logos, library
+    items and their covers, and the posts, stories, blog posts and pages that show
     it. Each is (kind, title, url or None); a link is given only where
     the signed-in user can open it."""
     stored, can_edit = m.stored_filename, current_user.can_edit()
     out = list(_file_uses([stored]).get(stored, ()))
+    if SiteSetting.query.filter_by(login_bg_image_filename=stored).first():
+        out.append(("Login screen", "Background image", None))
     for f in MeetingFile.query.filter_by(stored_filename=stored).all():
         if f.meeting:
             out.append(

@@ -2,12 +2,12 @@
 """The run book's accounts: the list, and a page for each with where its
 password is kept and who can sign in."""
 
-from flask import abort, flash, redirect, request, url_for
+from flask import abort, flash, redirect, url_for
 
-from ..models import RunbookAccount, RunbookPasswordChange, RunbookPerson, RunbookRenewal, db
+from ..models import RunbookAccount, RunbookPasswordChange, RunbookPerson, RunbookService, db
 from ..runbook import due, forms, handover, known
 from .core import _get_site_setting, bp
-from .runbook import in_order, matching, render, runbook_required
+from .runbook import in_order, render, runbook_required
 from .runbook_records import (
     add_page,
     by_name,
@@ -15,6 +15,7 @@ from .runbook_records import (
     mark_given,
     mark_renewed,
     mark_undone,
+    payments,
     read_form,
     save_page,
 )
@@ -30,12 +31,8 @@ COLUMNS = {
 @bp.route("/runbook/accounts")
 @runbook_required
 def runbook_accounts():
-    q = request.args.get("q", "").strip()
-    rows = matching(
-        by_name(RunbookAccount), q, "name", "purpose", "login", "kept_in", "support", "notes", "who"
-    )
-    rows, sort = in_order(rows, COLUMNS, "name")
-    return render("accounts", "accounts", rows=rows, q=q, sort=sort)
+    rows, sort = in_order(by_name(RunbookAccount), COLUMNS, "name")
+    return render("accounts", "accounts", rows=rows, sort=sort)
 
 
 # ———— One account ————
@@ -54,9 +51,9 @@ def _choices(holders):
 def runbook_account(account_id=None):
     account = db.session.get(RunbookAccount, account_id) or abort(404) if account_id else None
     holders = account.people if account else []
-    renewals = sorted(account.renewals, key=lambda r: (r.is_done, r.due_on)) if account else []
     change = handover.latest(account) if account else None
     today = due.today(_get_site_setting())
+    services = account.services if account else []
     return render(
         "account",
         "accounts",
@@ -66,7 +63,8 @@ def runbook_account(account_id=None):
         holders=holders,
         news=handover.waiting(account) if account else [],
         change=change if change and change.changed_on == today and handover.can_undo(change) else None,
-        renewals=renewals,
+        services=sorted(services, key=lambda s: (s.is_done, due.renews_on(s, today))),
+        payments=payments(),
     )
 
 
@@ -125,7 +123,7 @@ def runbook_account_undo(account_id, change_id):
 @runbook_required
 def runbook_account_renewed(account_id, row_id):
     account = db.session.get(RunbookAccount, account_id) or abort(404)
-    row = db.session.get(RunbookRenewal, row_id)
+    row = db.session.get(RunbookService, row_id)
     if not row or row.account is not account:
         abort(404)
     if read_form(account, forms.account):

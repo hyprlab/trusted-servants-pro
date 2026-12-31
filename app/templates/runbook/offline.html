@@ -44,12 +44,15 @@
 {% if accounts %}<h2>Accounts</h2>
 <table><thead><tr><th>Account</th><th>Password kept in</th><th>Who can sign in</th></tr></thead><tbody>{% for a in accounts %}
 <tr><td><b>{{ a.name }}</b>{% for line in [a.purpose, a.url, 'Username: ' ~ a.login if a.login, 'Help: ' ~ a.support if a.support, a.notes] if line %}<br>{{ line }}{% endfor %}</td>
-<td>{{ a.kept_in or 'Not said' }}{% if a.second_factor %}<br>Two-factor codes: {{ a.second_factor }}{% endif %}{% if a.changed_on %}<br><span class="small">Changed {{ day(a.changed_on) }}</span>{% endif %}</td>
+<td>{{ a.kept_in or 'Not said' }}{% if a.has_two_factor %}<br>Two-factor codes: {{ a.second_factor or 'not said' }}{% endif %}{% if a.changed_on %}<br><span class="small">Changed {{ day(a.changed_on) }}</span>{% endif %}</td>
 <td>{% for h in a.people if not h.has_left %}<b>{{ h.name }}</b>{% for line in [h.email, h.phone] if line and line != h.name %}<br>{{ line }}{% endfor %}{{ '<br>'|safe if not loop.last }}{% else %}Nobody{% endfor %}</td></tr>{% endfor %}</tbody></table>{% endif %}
-{% if renewals %}<h2>Renewals</h2>
-<table><thead><tr><th>Due</th><th>What</th><th>Notes</th></tr></thead><tbody>{% for r in renewals %}
-<tr><td>{{ day(r.due_on) }}</td><td><b>{{ r.name }}</b>{% if r.cost %}<br>{{ r.cost }}{% endif %}{% if r.account %}<br>{{ r.account.name }}{% endif %}</td><td class="lines">{{ r.notes }}</td></tr>{% endfor %}</tbody></table>{% endif %}
-{% if not (people or pages or accounts or renewals) %}<p>There is nothing in the run book yet.</p>{% endif %}
+{% if services %}<h2>Services</h2>
+<table><thead><tr><th>Renews</th><th>What</th><th>Notes</th></tr></thead><tbody>{% for r in services %}
+<tr><td>{{ day(due.renews_on(r, now)) }}</td><td><b>{{ r.name }}</b>{% if r.cost %}<br>{{ r.cost }}{% endif %}<br>{{ r.account.name }}{% if r.payment %}<br>Paid with {{ r.payment.name }}{% endif %}</td><td class="lines">{{ r.notes }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% if payments %}<h2>Payment methods</h2>
+<table><thead><tr><th>What</th><th>Billing address</th><th>Notes</th></tr></thead><tbody>{% for p in payments %}
+<tr><td><b>{{ p.name }}</b>{% if p.holder and p.holder not in p.name %}<br>{{ p.holder }}{% endif %}{% if p.due_on %}<br>Expires {{ p.expires }}{% endif %}{% if p.services %}<br><span class="small">Pays for {{ p.services|map(attribute='name')|join(', ') }}</span>{% endif %}</td><td class="lines">{{ p.address }}</td><td class="lines">{{ p.notes }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% if not (people or pages or accounts or services or payments) %}<p>There is nothing in the run book yet.</p>{% endif %}
 {% if not as_file %}<script src="{{ url_for('static', filename='js/runbook_offline.js', v=app_build_id) }}"></script>{% endif %}
 </body>
 </html>

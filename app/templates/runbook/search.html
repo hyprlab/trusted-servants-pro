@@ -1,0 +1,8 @@
+{#- What a search of the run book found, in all of its parts. -#}
+{% extends "runbook/_layout.html" %}
+{% block list %}
+{% if found %}<ul class="glist">{% for it in found %}<li class="glist-row"><span class="glist-icon" aria-hidden="true">{{ icon(it.icon) }}</span>
+  <div class="glist-main"><div class="glist-title"><a href="{{ it.url }}"><b>{{ it.title }}</b></a></div><div class="glist-meta">{% for text in it.under %}<span>{{ text }}</span>{% endfor %}</div></div>
+  <span class="post-chip">{{ it.kind }}</span></li>{% endfor %}</ul>
+{% else %}{% call empty('search', 'Nothing in the run book matches “' ~ q ~ '”.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_search', part=back) }}" data-swap>Clear the search</a>{% endcall %}{% endif %}
+{% endblock %}

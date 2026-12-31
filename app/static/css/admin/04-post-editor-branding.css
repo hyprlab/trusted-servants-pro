@@ -220,7 +220,7 @@
 /* The whole post editor reads in the body face (Inter) — no
    monospace anywhere on this page. Overrides the global
    `.form textarea` and slug-input / slug-history monospace rules. */
-:is(.form.post-form, #rb-renewals .form) textarea { font-family: inherit; }
+.form.post-form textarea { font-family: inherit; }
 .post-form .slug-input-prefix,
 .post-form .slug-input-row > .slug-input-field,
 .post-form .slug-history-old,

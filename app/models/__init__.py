@@ -94,8 +94,9 @@ from .runbook import (
     RunbookAccount,
     RunbookPage,
     RunbookPasswordChange,
+    RunbookPayment,
     RunbookPerson,
-    RunbookRenewal,
+    RunbookService,
     RunbookVersion,
 )
 from .site_settings import (
@@ -177,8 +178,9 @@ __all__ = [
     "RunbookAccount",
     "RunbookPage",
     "RunbookPasswordChange",
+    "RunbookPayment",
     "RunbookPerson",
-    "RunbookRenewal",
+    "RunbookService",
     "RunbookVersion",
     "SiteSetting",
     "Story",

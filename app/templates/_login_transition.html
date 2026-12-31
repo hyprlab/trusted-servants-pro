@@ -25,7 +25,6 @@
     <img class="login-warp-logo login-warp-logo--app" src="{{ url_for('static', filename='img/logo_tspro.svg') }}" alt="">
     {% endif %}
   </div>
-  <div class="login-warp-white"></div>
 </div>
 {%- endmacro %}
 
@@ -38,7 +37,7 @@
       <span class="login-hero"></span>
       <span class="login-form-pane"><i></i><i></i><b></b></span>
       {%- if key != 'off' %}
-      <span class="login-warp"><canvas class="login-warp-canvas"></canvas><span class="login-warp-white"></span></span>
+      <span class="login-warp"><canvas class="login-warp-canvas"></canvas></span>
       {%- endif %}
     </span>
   </span>

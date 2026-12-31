@@ -8,7 +8,7 @@ from .. import activity
 from ..models import RunbookAccount, RunbookPasswordChange, RunbookPerson, User, db
 from ..runbook import forms, handover, known
 from .core import bp
-from .runbook import in_order, matching, render, runbook_required
+from .runbook import in_order, render, runbook_required
 from .runbook_records import add_page, by_name, mark_changed, mark_given, mark_undone, read_form, save_page
 
 COLUMNS = {
@@ -21,10 +21,8 @@ COLUMNS = {
 @bp.route("/runbook/people")
 @runbook_required
 def runbook_people():
-    q = request.args.get("q", "").strip()
-    rows = matching(by_name(RunbookPerson), q, "name", "role", "phone", "email", "notes")
-    rows, sort = in_order(rows, COLUMNS, "name")
-    return render("people", "people", rows=rows, q=q, sort=sort, marks=known.marks())
+    rows, sort = in_order(by_name(RunbookPerson), COLUMNS, "name")
+    return render("people", "people", rows=rows, sort=sort, marks=known.marks())
 
 
 # ———— One person ————

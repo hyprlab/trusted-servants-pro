@@ -28,7 +28,7 @@ from flask import current_app
 # allowlist falls back to the source image — keeps the on-disk cache
 # from ballooning when a malicious / sloppy template requests
 # arbitrary sizes.
-ALLOWED_SIZES = (120, 240, 400, 720, 1080)
+ALLOWED_SIZES = (120, 240, 400, 720, 1080, 1920)
 
 # Pillow's `thumbnail()` is not thread-safe across the same source
 # file. A boot-wide lock is plenty since thumbnail generation is rare

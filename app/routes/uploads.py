@@ -485,7 +485,8 @@ def _file_uses(names):
 
 
 def _in_branding(stored):
-    """Whether one of the site's logos, icons or preview images uses it."""
+    """Whether one of the site's logos, icons or preview images uses it, or
+    the sign-in screen."""
     s = SiteSetting.query.first()
     return bool(s) and stored in (
         s.footer_logo_filename,
@@ -495,6 +496,7 @@ def _in_branding(stored):
         s.favicon_filename,
         s.frontend_favicon_filename,
         s.frontend_404_image_filename,
+        s.login_bg_image_filename,
     )
 
 

@@ -12,7 +12,8 @@ from urllib.parse import unquote, urlsplit
 from flask import current_app
 from markupsafe import Markup
 
-from ..models import MediaItem, RunbookAccount, RunbookPage, RunbookPerson, RunbookRenewal
+from ..models import MediaItem, RunbookAccount, RunbookPage, RunbookPayment, RunbookPerson, RunbookService
+from . import due
 
 PICTURE = re.compile(r'(<img\b[^>]*?\bsrc=")([^"]+)(")')
 MAX_PICTURE = 8 * 1024 * 1024
@@ -56,13 +57,15 @@ def with_pictures(html):
     return Markup(PICTURE.sub(_inside, str(html)))
 
 
-def everything():
+def everything(now):
     """All of the run book, in the order it is printed."""
+    services = RunbookService.query.filter_by(is_done=False)
     return {
         "people": RunbookPerson.query.filter_by(has_left=False).order_by(RunbookPerson.name).all(),
         "pages": in_order(RunbookPage.query.all()),
         "accounts": RunbookAccount.query.order_by(RunbookAccount.name).all(),
-        "renewals": RunbookRenewal.query.filter_by(is_done=False).order_by(RunbookRenewal.due_on).all(),
+        "services": sorted(services, key=lambda s: due.renews_on(s, now)),
+        "payments": sorted(RunbookPayment.query, key=lambda p: p.name.lower()),
     }
 
 

@@ -1,12 +1,13 @@
 {#- Someone in the run book: who they are, the accounts they can sign in to,
     and what is left to do with each when they leave. -#}
-{% extends "base.html" %}
+{% extends "runbook/_layout.html" %}
+{% set entry = true %}
 {% from "runbook/_parts.html" import hidden, day, about_deleting, choose %}
 {% block heading %}{{ 'Edit ' ~ person.name if person else 'Add a person' }}{% endblock %}
 {% block top_actions %}<a class="btn" href="{{ url_for('main.runbook_people') }}">← People</a>
   {% if not person %}<button form="rb-person-form" class="btn btn-primary">{{ icon('plus') }} Add the person</button>
   {% else %}<form method="post" action="{{ url_for('main.runbook_delete', kind='people', row_id=person.id) }}" style="display:inline" data-confirm-title="Delete {{ person.name }}?" data-confirm="{{ about_deleting(person, user) }}">{{ hidden() }}<button class="btn btn-danger">Delete</button></form>{% endif %}{% endblock %}
-{% block content %}
+{% block main %}
 <form id="rb-person-form" class="form post-form" method="post" data-content-editor data-secret-check="{{ url_for('main.runbook_check_text') }}" action="{{ url_for('main.runbook_person', person_id=person.id if person else none) }}">{{ hidden() }}
   <input type="hidden" name="row" value="{{ 'people:' ~ person.id if person }}"><input type="hidden" name="not_secret">
   {# Enter presses the first button of a form: this one, which only saves. #}
@@ -24,7 +25,7 @@
           {% if a in news %}<div class="rb-mark"><span class="badge badge-warning">Needs the new password</span><button class="rb-undo" formaction="{{ url_for('main.runbook_person_given', person_id=person.id, account_id=a.id) }}" aria-label="{{ person.name }} has the new password of {{ a.name }}">Mark as given</button></div>
           {% elif person and person.has_left %}<div class="rb-mark"><button class="btn btn-sm" formaction="{{ url_for('main.runbook_handed_over', person_id=person.id, account_id=a.id) }}">{{ icon('check') }} Mark password changed</button></div>{% endif %}</div>
         <dl class="pe-facts"><dt>Kept in</dt><dd>{{ a.kept_in or 'Not said' }}</dd>
-          {% if a.second_factor %}<dt>Two-factor codes</dt><dd>{{ a.second_factor }}</dd>{% endif %}</dl></li>{% endfor %}</ul>
+          {% if a.has_two_factor %}<dt>Two-factor codes</dt><dd>{{ a.second_factor or 'Not said' }}</dd>{% endif %}</dl></li>{% endfor %}</ul>
       {% else %}<p class="muted small">Add an account first, then choose it here.</p>{% endif %}
     </div>
     <div class="st-controls"><div class="st-panel">
@@ -46,6 +47,5 @@
   </div></section>
 </form>
 {% if person %}<div class="fe-save-bar fe-save-bar-side" hidden data-editor-save-bar><span class="fe-save-bar-msg">Unsaved changes</span><button type="button" class="btn fe-save-bar-btn">Save</button></div>{% endif %}
-<script type="module" src="{{ url_for('static', filename='js/admin/runbook.js', v=app_build_id) }}"></script>
 <script src="{{ url_for('static', filename='js/content_editor.js', v=app_build_id) }}"></script>
 {% endblock %}

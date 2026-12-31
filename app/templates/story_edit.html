@@ -233,7 +233,7 @@
 {# The yellow save bar, for routine saves of an existing story. A
    submission still in review has none: approving it is what saves it. #}
 {% if not _is_new and not _s.is_pending_review %}
-<div id="story-edit-save-bar" class="fe-save-bar fe-save-bar-content" hidden data-editor-save-bar>
+<div id="story-edit-save-bar" class="fe-save-bar fe-save-bar-side" hidden data-editor-save-bar>
   <span class="fe-save-bar-msg">Unsaved changes</span>
   <button type="button" class="btn fe-save-bar-btn"
           {% if _s.is_draft %}data-save-action="draft"{% endif %}>

@@ -22,7 +22,7 @@ SETTINGS_TABS = [
     ("your-access", "Your Access", "role permissions access two-factor", True),
     ("users", "Users", "manage user accounts roles passwords disable", False),
     ("branding", "Branding", "logo open graph link preview home screen icon", False),
-    ("login-screen", "Login Screen", "sign in background gradient particles logo", False),
+    ("login-screen", "Login Screen", "sign in background image photo gradient transition logo", False),
     ("sidebar", "Sidebar links", "external links navigation order", False),
     (
         "email",

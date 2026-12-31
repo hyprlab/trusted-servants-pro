@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // "Stream": a flight down a current of light. Particles lie on the walls of
-// a winding passage that waves run along; some drift free of it. A first
-// pass places each one now and a moment ago and keeps the result, and it is
-// drawn as the streak between the two.
+// a winding passage that waves run along; some drift free of it. The passage
+// is round, has flat walls, or is made of ribbons or rings: that, its waves
+// and its colors are drawn anew each time it plays. A first pass places each
+// particle now and a moment ago and keeps the result, and it is drawn as the
+// streak between the two.
 const T = window.TSPTransitions = window.TSPTransitions || {};
 T.scenes = T.scenes || {};
 
@@ -16,7 +18,14 @@ out vec3 tone;
 
 const float LENGTH = 12.75;  // of the flight
 const float DEPTH = 27.0;    // how far ahead there are particles
-` + T.TRAVEL + `
+const float APART = 0.7;     // from ring to ring
+` + T.RANDOM + T.TRAVEL + `
+// Of this flight, set at the start of main().
+bool flats, ribbons, rings;               // what the passage is, else round
+float sides, strands, rows, calm;
+float waves, lobes, twist, crests, free;  // what runs along it
+float first, sweep;                       // its colors
+
 vec4 random(uint n) {
   uvec4 v = uvec4(n, n * 1664525u + 1013904223u, n ^ 0x9e3779b9u, n * 747796405u + 2891336453u);
   v = v * 1664525u + 1013904223u;
@@ -27,7 +36,7 @@ vec4 random(uint n) {
 }
 
 vec2 way(float z) {
-  return vec2(sin(z * 0.17 + F.seed * 6.0) + 0.4 * sin(z * 0.41), cos(z * 0.14) + 0.4 * cos(z * 0.37)) * 0.62;
+  return vec2(sin(z * 0.17 + pick(1.0) * TAU) + 0.4 * sin(z * 0.41), cos(z * 0.14 + pick(2.0) * TAU) + 0.4 * cos(z * 0.37)) * 0.62;
 }
 
 // Swirls with no sinks, so the drift never bunches up.
@@ -37,29 +46,56 @@ vec3 drift(vec3 p) {
   return cross(a, b);
 }
 
+// How far out a wall with even sides is, against a round one.
+float wall(float around) {
+  float part = PI / sides;
+  return 0.92 / cos(mod(around, 2.0 * part) - part);
+}
+
 // A particle's place in the passage; w is the wave that passes it.
 vec4 place(vec4 r, float time) {
   // Rows along the passage, evenly spaced around it: order that shows as
-  // threads of light. One in six floats free.
-  float loose = step(0.84, r.w);
-  float z = r.y * (LENGTH + DEPTH);
-  float around = (mix(floor(r.x * 176.0) / 176.0, r.x, loose) + z * 0.012) * 6.283185 + sin(z * 0.23) * 0.7;
-  float w1 = sin(z * 1.15 - time * 6.5 + around * 3.0);
-  float w2 = sin(z * 0.47 + time * 2.6 - around * 2.0 + F.seed * 5.0);
-  float crest = pow(0.5 + 0.5 * w1, 3.0);
-  float radius = mix(1.45 + 0.34 * w2 - 0.44 * crest, 0.45 + 2.3 * sqrt(r.z), loose);
+  // threads of light. Some float free.
+  float loose = step(1.0 - free, r.w);
+  float z = r.y * (LENGTH + DEPTH), turning = z * twist + sin(z * 0.23) * 0.7;
+  float around = mix(floor(r.x * rows) / rows, r.x, loose) * TAU, reach = 1.0;
+  // A round passage, one with flat walls, ribbons that wind, or rings.
+  if (flats) reach = wall(around);
+  if (ribbons) for (int i = 0; i < 3; i++) around -= sin(around * strands) / strands * 0.8 * (1.0 - loose);
+  if (rings) z = mix((floor(z / APART) + 0.12 * r.z) * APART, z, loose);
+  around += turning;
+  float w1 = sin(z * 1.15 - time * 6.5 + around * waves);
+  float w2 = sin(z * 0.47 + time * 2.6 - around * lobes + pick(3.0) * TAU);
+  float crest = pow(0.5 + 0.5 * w1, crests);
+  float radius = mix((1.45 + (0.34 * w2 - 0.44 * crest) * calm) * reach, 0.45 + 2.3 * sqrt(r.z), loose);
   vec3 p = vec3(cos(around) * radius, sin(around) * radius * 0.86, z);
-  p += drift(p * 0.55 + vec3(0.0, 0.0, time * 0.25)) * mix(0.10 + 0.13 * crest, 0.42, loose);
+  p += drift(p * 0.55 + vec3(0.0, 0.0, time * 0.25)) * mix((0.10 + 0.13 * crest) * calm, 0.42, loose);
   return vec4(p.xy + way(z), p.z, mix(crest, 0.25, loose));
 }
 
 vec3 seen(vec3 at, float p) {
   float eye = travel(p) * LENGTH, z = at.z - eye;
   vec2 bend = (way(eye + 2.0) - way(eye)) * 0.175 * z;
-  return vec3(turn(p * 0.375) * (at.xy - way(eye) - bend) * (1.15 - F.speed * 0.15) / max(z, 0.02), z);
+  return vec3(turn(p * either(4.0) * between(5.0, 0.1, 0.9)) * (at.xy - way(eye) - bend) * (1.15 - F.speed * 0.15) / max(z, 0.02), z);
 }
 
 void main() {
+  float kind = pick(10.0);
+  flats = kind > 0.22 && kind < 0.48;
+  ribbons = kind > 0.48 && kind < 0.72;
+  rings = kind > 0.72;
+  calm = flats ? 0.16 : ribbons ? 0.55 : rings ? between(13.0, 0.2, 1.0) : 1.0;
+  sides = floor(between(11.0, 3.0, 6.99));
+  strands = floor(between(11.0, 5.0, 8.99));
+  rows = floor(between(12.0, 70.0, 230.0));
+  waves = ribbons ? 0.0 : either(14.0) * floor(between(15.0, 1.0, 5.99));
+  lobes = either(16.0) * floor(between(17.0, 1.0, 4.99));
+  twist = either(18.0) * between(19.0, 0.02, 0.22);
+  crests = between(20.0, 1.6, 4.5);
+  free = between(21.0, 0.06, 0.30);
+  first = start(22.0);
+  sweep = either(23.0) * between(24.0, 2.0, 6.0);
+
   vec4 r = random(uint(gl_VertexID) + 1u);
   // The shutter stays open longer as the flight speeds up.
   float p0 = max(F.p - 0.006 - 0.010 * F.speed, 0.0);
@@ -68,11 +104,9 @@ void main() {
   was = seen(place(r, F.time - (F.p - p0) * ${T.CLOCK}).xyz, p0).xy;
   now = vec4(here, (0.0030 + 0.0050 * r.z * r.z) * (1.0 + a.w * 0.7));
 
-  float x = fract(a.z * 0.055 + a.w * 0.30 + r.w * 0.10 + F.seed);
-  tone = mix(vec3(0.05, 0.20, 1.0), vec3(0.05, 0.75, 1.0), smoothstep(0.0, 0.35, x));
-  tone = mix(tone, vec3(0.62, 0.18, 1.0), smoothstep(0.35, 0.65, x));
-  tone = mix(tone, vec3(1.0, 0.36, 0.30), smoothstep(0.65, 0.85, x));
-  tone = mix(tone, vec3(0.05, 0.20, 1.0), smoothstep(0.85, 1.0, x));
+  // There and back along a part of the wheel.
+  float x = a.z * between(25.0, 0.03, 0.09) + a.w * 0.30 + r.w * 0.10;
+  tone = glow(first + sweep * (0.5 - 0.5 * cos(x * TAU)));
   tone = mix(tone, vec3(1.0), pow(a.w, 5.0) * 0.35);
   tone *= (0.12 + 0.95 * a.w) * smoothstep(0.10, 0.9, here.z) * (1.0 - smoothstep(DEPTH * 0.55, DEPTH, here.z));
 }
@@ -121,12 +155,13 @@ void main() {
 }
 `;
 
-const BEHIND = T.BEHIND + `
+const BEHIND = T.RANDOM + T.BEHIND + `
 void main() {
   float r = outward();
+  vec3 dim = glow(start(22.0));
   float core = exp(-r * (8.0 - 4.5 * F.travel));
-  color = vec4(vec3(0.003, 0.006, 0.022) + vec3(0.05, 0.13, 0.55) * exp(-r * 2.6) * (0.25 + 0.8 * F.travel)
-    + vec3(1.0, 0.86, 0.84) * core * 2.4 * F.travel, 1.0);
+  color = vec4(vec3(0.003, 0.004, 0.010) + dim * 0.012 + dim * 0.32 * exp(-r * 2.6) * (0.25 + 0.8 * F.travel)
+    + mix(dim, vec3(1.0), 0.8) * core * 2.4 * F.travel, 1.0);
 }
 `;
 
