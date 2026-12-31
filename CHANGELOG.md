@@ -16,6 +16,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 ### Changed
 
 - The Spectrum login transition is a WebGL scene (`scene_spectrum.js`): the same soft bands of color, now along straight lines, arcs, rings or saddles, with random bends, turns, widths and colors. A scene gets a new seed each time it plays.
+- Strata, Basalt and Stream are drawn from the seed too: the shape, twist and spacing of Strata's openings; the stones, size, layout and turning of Basalt's cubes and the lean of its fields; Stream's passage (round, flat walls, ribbons or rings), waves and threads; and the colors of all three. The random numbers and the color wheel are shared by the scenes (`T.RANDOM` in `engine.js`).
 - A login transition plays only where the graphics keep up: a few frames are timed while the password is typed (`Player.pace`), and without WebGL, or below 0.6 of the full size, signing in goes straight to the dashboard. It used to play a simpler one there.
 - New installs start with the Warp login transition instead of Stream.
 - Login screens saved with Wave show a gradient in the same colors.

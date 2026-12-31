@@ -9,30 +9,6 @@ const SPECTRUM = `
 in vec2 uv;
 out vec4 color;
 
-const float TAU = 6.28318;
-
-// The nth random number of this flight.
-float pick(float n) {
-  vec3 q = fract(vec3(F.seed * 71.31 + n * 0.731, F.seed * 37.17 + n * 0.293, F.seed * 13.7 + n * 0.519));
-  q += dot(q, q.yzx + 19.19);
-  return fract((q.x + q.y) * q.z * 7.3);
-}
-float between(float n, float a, float b) { return mix(a, b, pick(n)); }
-float either(float n) { return pick(n) < 0.5 ? -1.0 : 1.0; }
-
-// The colors as displayed, around and around: gold, yellow, green, mint, cyan,
-// azure, blue, violet, magenta, rose, coral. Clear of red.
-const float MANY = 11.0;
-const vec3 HUES[11] = vec3[11](
-  vec3(1.00, 0.68, 0.00), vec3(0.92, 0.95, 0.00), vec3(0.25, 0.95, 0.10), vec3(0.00, 0.95, 0.60), vec3(0.00, 0.90, 1.00), vec3(0.00, 0.50, 1.00),
-  vec3(0.14, 0.10, 1.00), vec3(0.50, 0.00, 1.00), vec3(0.90, 0.00, 1.00), vec3(1.00, 0.00, 0.58), vec3(1.00, 0.36, 0.20));
-vec3 hue(float x) {
-  x = mod(x, MANY);
-  int i = int(x);
-  float f = fract(x);
-  return mix(HUES[i % 11], HUES[(i + 1) % 11], f * f * (3.0 - 2.0 * f));
-}
-
 // What the lens has to be given to show a color as it is: its film undone.
 vec3 lit(vec3 shown) {
   vec3 y = pow(min(shown, vec3(0.96)), vec3(2.2));
@@ -96,6 +72,6 @@ void main() {
 
 T.scenes.spectrum = {
   fades: true,
-  programs: gl => ({ spectrum: T.program(gl, T.COVER, SPECTRUM) }),
+  programs: gl => ({ spectrum: T.program(gl, T.COVER, T.RANDOM + SPECTRUM) }),
   draw: (player, picture) => player.cover(player.programs.spectrum, picture),
 };
