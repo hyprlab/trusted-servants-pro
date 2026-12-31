@@ -1,0 +1,15 @@
+{# A Markdown editor that shows the text as it will look while it is typed, like
+   Obsidian: the characters that make a heading or a link show only where the
+   caret is (js/md_live/, on CodeMirror). `field` is the textarea of the form.
+   md_live_scripts() goes once at the end of the page. #}
+{% from "_md_toolbar.html" import md_toolbar %}
+{% macro md_live(name, value='', label='', placeholder='') -%}
+<div class="md-editor md-live post-body-md" data-md-editor data-md-wysiwyg>{{ md_toolbar(live=true) }}
+  <textarea name="{{ name }}" rows="22" autocomplete="off" aria-label="{{ label }}" placeholder="{{ placeholder }}">
+{{ value }}</textarea></div>
+{%- endmacro %}
+{% macro md_live_scripts() -%}
+<script src="{{ url_for('static', filename='vendor/codemirror-6.44.5/codemirror.js') }}"></script>
+{% for part in ['inline', 'preview', 'table-text', 'tables', 'editor'] %}<script type="module" src="{{ url_for('static', filename='js/md_live/' ~ part ~ '.js', v=app_build_id) }}"></script>
+{% endfor %}
+{%- endmacro %}

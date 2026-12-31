@@ -6,6 +6,14 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- An editor that shows Markdown as it will look, in place of the two panes on the Run Book's procedure page (`app/static/js/md_live/`, macro `md_live` in `_md_live.html`, CodeMirror 6 in `app/static/vendor/codemirror-6.44.5/`). The marks show only where the caret is, tables are edited in their cells, Tab moves a list item in or out and numbers follow, Ctrl+F finds and replaces, and the Markdown button shows the plain text. The textarea stays the form's field, so saving, the save bar and the password check are as before.
+
+### Changed
+
+- The Markdown toolbar writes in a textarea or in an "area" an editor provides (`tspMdRun` in `admin/ui-helpers.js`).
+
 ### Security
 
 - `/mfa-setup` no longer signs an account in on `action=finish` unless that session enrolled. An admin's password alone got past the required two-factor setup.

@@ -26,5 +26,8 @@ No outside contributions yet.
   [Iconify](https://iconify.design), and downloaded by each install when they
   are used. The logos belong to their owners. The icon chooser comes from
   [Tiles](https://github.com/hyprlab/tiles), also by Hyprlab.
+- The Markdown editor of the Run Book runs on
+  [CodeMirror](https://codemirror.net), MIT licensed
+  (`app/static/vendor/codemirror-6.44.5/`).
 - [Lucide](https://lucide.dev) icons (`app/static/vendor/lucide/`) and
   [lottie-web](https://github.com/airbnb/lottie-web) (`app/static/vendor/lottie/`).

@@ -89,15 +89,18 @@
    takes the formatting off. Edits go through execCommand("insertText")
    where the browser has it, so Ctrl+Z undoes them like typing, and they
    fire "input", so the live preview and the save bar follow.
-   Ctrl/Cmd+B, I and K are bold, italic and link. */
+   Ctrl/Cmd+B, I and K are bold, italic and link.
+   An editor without a textarea to write in (js/md_live/) gives an "area" with
+   the same value and selection, a put() of its own and more commands. */
 (function initMdToolbars() {
   function areaFor(el) {
     var ed = el.closest("[data-md-editor]");
-    return ed && ed.querySelector(".md-editor-pane-write textarea, textarea");
+    return ed && (ed.mdArea || ed.querySelector(".md-editor-pane-write textarea, textarea"));
   }
 
   // Replace [start, end) with text, then select [selStart, selEnd).
   function put(ta, start, end, text, selStart, selEnd) {
+    if (ta.put) { ta.put(start, end, text, selStart, selEnd); return; }
     ta.focus();
     ta.setSelectionRange(start, end);
     var done = false;
@@ -214,18 +217,25 @@
     block(ta, "![" + alt + "](/pub/" + encodeURIComponent(filename) + ")");
   };
 
-  function run(cmd, ta, btn) {
-    if (cmd === "bold") wrap(ta, "**", "bold text");
-    else if (cmd === "italic") wrap(ta, "_", "italic text");
-    else if (cmd === "code") code(ta);
-    else if (cmd === "link") link(ta);
-    else if (cmd === "hr") block(ta, "---");
-    else if (cmd === "image") {
-      if (window.tspMdPickImage) window.tspMdPickImage(ta);
-      else block(ta, "![description](https://)");
-    }
+  function image(ta) {
+    if (window.tspMdPickImage) window.tspMdPickImage(ta);
+    else block(ta, "![description](https://)");
+  }
+  var COMMANDS = {
+    bold: function (ta) { wrap(ta, "**", "bold text"); },
+    italic: function (ta) { wrap(ta, "_", "italic text"); },
+    code: code,
+    link: link,
+    hr: function (ta) { block(ta, "---"); },
+    image: image,
+  };
+  function run(cmd, ta) {
+    if (ta.before && ta.before(cmd)) return;
+    var command = (ta.commands && ta.commands[cmd]) || COMMANDS[cmd];
+    if (command) command(ta);
     else if (LINE[cmd]) prefixLines(ta, cmd);
   }
+  window.tspMdRun = run;
 
   // mousedown keeps the textarea's selection from being lost to the
   // button before the click runs.
@@ -236,7 +246,7 @@
     var btn = e.target.closest && e.target.closest("[data-md-toolbar] [data-md-cmd]");
     if (!btn) return;
     var ta = areaFor(btn);
-    if (ta) run(btn.getAttribute("data-md-cmd"), ta, btn);
+    if (ta) run(btn.getAttribute("data-md-cmd"), ta);
   });
   document.addEventListener("keydown", function (e) {
     if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;

@@ -2,8 +2,9 @@
    (.md-editor.md-editor-live). Goes first inside the editor; the
    buttons are wired by admin/ui-helpers.js initMdToolbars, which writes the
    Markdown at the caret or around the selection. In a side-by-side
-   editor the toolbar row also heads the preview column. #}
-{% macro md_toolbar() -%}
+   editor the toolbar row also heads the preview column. `live` is for the
+   editor without a preview (_md_live.html), which has tables too. #}
+{% macro md_toolbar(live=false) -%}
 <div class="md-toolbar" data-md-toolbar>
   <div class="md-toolbar-tools" role="toolbar" aria-label="Formatting">
     <button type="button" data-md-cmd="heading" title="Heading" aria-label="Heading">{{ icon('heading') }}</button>
@@ -19,8 +20,10 @@
     <span class="md-toolbar-sep" aria-hidden="true"></span>
     <button type="button" data-md-cmd="code" title="Code" aria-label="Code">{{ icon('code') }}</button>
     <button type="button" data-md-cmd="hr" title="Divider line" aria-label="Divider line">{{ icon('minus') }}</button>
+    {% if live %}<button type="button" data-md-cmd="table" title="Table" aria-label="Table">{{ icon('table') }}</button>
+    <button type="button" class="md-toolbar-text" data-md-cmd="source" aria-pressed="false" title="Show the text as it is saved">Markdown</button>{% endif %}
   </div>
   {# Heads the preview column when the panes sit side by side. #}
-  <span class="md-toolbar-label" aria-hidden="true">Preview</span>
+  {% if not live %}<span class="md-toolbar-label" aria-hidden="true">Preview</span>{% endif %}
 </div>
 {%- endmacro %}

@@ -9,6 +9,11 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- Run Book: procedures look finished while you write them, with the Markdown shown only where you type
+- Run Book: tables in a procedure, changed right in their cells
+
 Fixes:
 
 - Two-factor sign-in: someone with only an admin's password could skip the required setup
