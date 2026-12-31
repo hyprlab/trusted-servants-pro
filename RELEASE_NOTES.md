@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 6.17.0 — 2026-12-31 (latest)
+
 New features:
 
 - Run Book: download the offline copy as a PDF
@@ -17,7 +19,7 @@ Fixes:
 
 - Run Book: narrow columns in the offline copy beside a long note
 
-## 6.16.0 — 2026-12-31 (latest)
+## 6.16.0 — 2026-12-31
 
 New features:
 

@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.17.0] — 2026-12-31
+
 ### Added
 
 - The Run Book's offline copy has Download PDF (`/runbook/offline.pdf`, `runbook/offline.py`) in place of the download as an HTML file: Letter paper, page numbers, and the pictures and the Inter typeface inside it.
