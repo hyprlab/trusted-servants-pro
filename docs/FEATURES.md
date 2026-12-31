@@ -105,7 +105,7 @@ things up.
 - Emails before a service renews, and reminders to check a procedure again.
 - Lists the passwords to change when someone leaves, and who still needs a
   shared one after it changes.
-- An offline copy to print or download.
+- An offline copy to print or download as a PDF.
 
 ## Alert bar
 

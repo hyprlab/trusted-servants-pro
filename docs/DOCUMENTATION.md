@@ -155,7 +155,7 @@ The run book is where the admins write down what keeps things running. Only admi
 - **Needs attention** has the services that renew soon, the cards about to expire, the procedures to check again, the passwords known to someone who has left, and their TS Pro account while they can still sign in. **Keep it** is for someone who goes on using TS Pro.
 - When someone leaves a service position, open them under **People** and choose **Mark as left**. Their page lists every account they can sign in to: mark each password as you change it. That is for the whole account, so with a shared one it is done for everyone. A changed one stays on the list in gray, with **Undo** until that password is changed again. The ones still to change are in Needs attention.
 - The **search** at the top of the sidebar looks in all of these at once, notes and the text of procedures included. On the page of one entry, press Enter to search.
-- **Print offline copy** opens the whole run book on one page in a new tab, to print or download. Make one: you need the run book most when the server is down.
+- **Print offline copy** opens the whole run book on one page in a new tab, to print or to keep with **Download PDF**. Make one: you need the run book most when the server is down.
 
 ### It isn't a password manager
 

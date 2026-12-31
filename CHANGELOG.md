@@ -6,6 +6,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- The Run Book's offline copy has Download PDF (`/runbook/offline.pdf`, `runbook/offline.py`) in place of the download as an HTML file: Letter paper, page numbers, and the pictures and the Inter typeface inside it.
+
 ### Fixed
 
 - The tables of the Run Book's offline copy have set column widths. A long note under an account took the room of Who can sign in, whose email addresses broke every few letters.

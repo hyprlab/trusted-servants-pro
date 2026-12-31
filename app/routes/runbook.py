@@ -237,23 +237,33 @@ def runbook_check_text():
     return jsonify({"found": forms.slips(request.form, saved_row(request.form))[:5]})
 
 
-@bp.route("/runbook/offline")
-@runbook_required
-def runbook_offline():
-    """The whole run book on one page, to print or to download as a file."""
-    as_file = request.args.get("download") == "1"
-    site, now = _get_site_setting(), due.today(_get_site_setting())
-    body = render_template(
+def _all_of_it(now, **more):
+    return render_template(
         "runbook/offline.html",
-        as_file=as_file,
         now=now,
         due=due,
         by=me(),
-        site=site,
+        site=_get_site_setting(),
         **offline.everything(now),
+        **more,
     )
-    if not as_file:
-        return body
+
+
+@bp.route("/runbook/offline")
+@runbook_required
+def runbook_offline():
+    """The whole run book on one page, to print."""
+    return _all_of_it(due.today(_get_site_setting()))
+
+
+@bp.route("/runbook/offline.pdf")
+@runbook_required
+def runbook_pdf():
+    now = due.today(_get_site_setting())
+    file = offline.pdf(_all_of_it(now, as_pdf=True, fonts=offline.fonts()))
     activity.log("runbook.export", summary="Downloaded the run book")
-    headers = {"Content-Disposition": f'attachment; filename="run-book-{now.isoformat()}.html"'}
-    return offline.with_pictures(body), 200, headers
+    headers = {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": f'attachment; filename="run-book-{now.isoformat()}.pdf"',
+    }
+    return file, 200, headers

@@ -1,5 +1,5 @@
-{#- The whole run book on one page, for paper or as a file (`as_file`). It
-    stands alone: no stylesheet, script or picture from the server. -#}
+{#- The whole run book on one page, for paper or as a PDF (`as_pdf`,
+    runbook/offline.py), which has its `fonts` in it. -#}
 {% from "runbook/_parts.html" import day %}
 <!doctype html>
 <html lang="en">
@@ -9,9 +9,10 @@
 <meta name="robots" content="noindex">
 <title>Run book, {{ day(now) }}</title>
 <style>
+  {{ fonts }}
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
-  body { max-width: 820px; margin: 0 auto; padding: 32px 24px; background: #fff; color: #111; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-wrap: anywhere; }
+  body { max-width: 820px; margin: 0 auto; padding: 32px 24px; background: #fff; color: #111; font: 15px/1.55 "Inter latin", "Inter latin-ext", system-ui, -apple-system, "Segoe UI", sans-serif; overflow-wrap: anywhere; }
   h1 { margin: 0 0 4px; font-size: 28px; }
   h2 { margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid #111; font-size: 21px; break-after: avoid; }
   h3 { margin: 28px 0 6px; font-size: 18px; break-after: avoid; }
@@ -31,12 +32,12 @@
   thead { display: table-header-group; }
   img { max-width: 100%; height: auto; }
   pre, code { font-family: ui-monospace, monospace; font-size: 13px; white-space: pre-wrap; }
-  @page { margin: 16mm; }
+  @page { {% if as_pdf %}size: letter; {% endif %}margin: 16mm; @bottom-right { content: counter(page) " / " counter(pages); color: #555; font: 9pt "Inter latin", system-ui, sans-serif; } }
   @media print { body { max-width: none; padding: 0; font-size: 11pt; } .bar { display: none; } a { color: inherit; } }
 </style>
 </head>
 <body>
-{% if not as_file %}<div class="bar"><button type="button" data-print>Print</button><a href="{{ url_for('main.runbook_offline', download=1) }}">Download as a file</a><a href="{{ url_for('main.runbook') }}">Back to the run book</a></div>{% endif %}
+{% if not as_pdf %}<div class="bar"><button type="button" data-print>Print</button><a href="{{ url_for('main.runbook_pdf') }}">Download PDF</a><a href="{{ url_for('main.runbook') }}">Back to the run book</a></div>{% endif %}
 <h1>Run book</h1>
 <p class="small">{{ site.frontend_title or 'TS Pro' }}. Made on {{ day(now) }} by {{ by }}.</p>
 <p class="note">Keep this where only the admins can get to it. It has no passwords, but it says where they are. Make a new copy when something changes, and destroy this one.</p>
@@ -57,6 +58,6 @@
 <table><thead><tr><th>What</th><th>Billing address</th><th>Notes</th></tr></thead><tbody>{% for p in payments %}
 <tr><td><b>{{ p.name }}</b>{% if p.holder and p.holder not in p.name %}<br>{{ p.holder }}{% endif %}{% if p.due_on %}<br>Expires {{ p.expires }}{% endif %}{% if p.services %}<br><span class="small">Pays for {{ p.services|map(attribute='name')|join(', ') }}</span>{% endif %}</td><td class="lines">{{ p.address }}</td><td class="lines">{{ p.notes }}</td></tr>{% endfor %}</tbody></table>{% endif %}
 {% if not (people or pages or accounts or services or payments) %}<p>There is nothing in the run book yet.</p>{% endif %}
-{% if not as_file %}<script src="{{ url_for('static', filename='js/runbook_offline.js', v=app_build_id) }}"></script>{% endif %}
+{% if not as_pdf %}<script src="{{ url_for('static', filename='js/runbook_offline.js', v=app_build_id) }}"></script>{% endif %}
 </body>
 </html>

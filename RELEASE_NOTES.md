@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- Run Book: download the offline copy as a PDF
+
 Fixes:
 
 - Run Book: narrow columns in the offline copy beside a long note
