@@ -290,7 +290,7 @@ body.pb-on [data-rs-legacy] { display: none !important; }
 
 /* ── The page builder over a page's or popup's edit screen ───────────
    static/js/page_builder_host.js. Above the screen and its modals, below
-   the icon and background pickers it opens (105) and the save bar (110). */
+   the icon and background pickers it opens (105). */
 .tsp-builder-layer { position: fixed; inset: 0; z-index: 104; background: var(--bg, #fff); }
 .tsp-builder-layer[hidden] { display: none; }
 .tsp-builder-frame { display: block; width: 100%; height: 100%; border: 0; }

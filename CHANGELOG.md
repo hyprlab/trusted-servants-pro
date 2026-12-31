@@ -13,6 +13,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - The icon chooser (`runbook/_icon_chooser.html`, `js/admin/icon-chooser.js`): search app logos, Material, Font Awesome, Iconify and uploads, with a color for icons of one color.
 - An account has a row for each two-factor method (`runbook_factor`): its kind, with an icon, and where the code comes from. What was written under "Where its two-factor codes go" becomes rows (`runbook/factors.py`), and the Run Book's search finds them.
 
+### Changed
+
+- The yellow save bar is one flat bar in the bottom right corner of the window on every edit page, the size of the update banner, which moves up while both show, as toasts do. It replaces the ones in the sidebar and the website's menu (`.fe-save-bar-side` is gone), and stays beside an open side pane. Settings has its own in that corner of its window. A dialog covers the bar instead of holding it.
+
 ## [6.14.0] — 2026-12-30
 
 ### Added

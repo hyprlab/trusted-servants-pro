@@ -547,22 +547,19 @@
   .login-appearance .dynbg-modal-color-row { grid-template-columns: minmax(0, 1fr); gap: var(--gap-xs); }
 }
 
-/* Save bar variant pinned to the bottom-left of the settings modal panel.
-   Reuses the .fe-save-bar yellow styling/animation but anchors to the
-   modal-panel (which is `position: relative; overflow: hidden`) instead of
-   the viewport. Width fits content so the bar doesn't span the full modal. */
-/* On a desktop the bar is the foot of the sidebar (the section list),
-   under the sections: the message above a full-width Save. On a phone
-   js/admin/settings-dialog.js moves it into the open pane, along its bottom edge. */
-.settings-nav > .settings-save-bar, .settings-main > .settings-save-bar {
-  position: static; flex: 0 0 auto; width: auto; max-width: none; margin: 0 12px 12px; z-index: 11;
+/* The save bar in the bottom right corner of the Settings window. It makes
+   way for a page that has slid in over the section, whose own buttons are there. */
+#settings-modal .settings-save-bar { position: absolute; z-index: 11; }
+#settings-modal .settings-pushed ~ .settings-save-bar,
+#settings-modal.settings-frame-sub .settings-save-bar { display: none; }
+#settings-modal:has(.settings-save-bar:not([hidden])) .settings-toast { bottom: var(--save-bar-room); }
+/* Room to scroll a section's end out from behind it. A section that is a page
+   of its own can't see the bar, so it always has the room. */
+#settings-modal .settings-main:has(~ .settings-save-bar:not([hidden])) .settings-pane.active:not(:has(> iframe.settings-frame)),
+html.in-settings .embed-content { padding-bottom: var(--save-bar-room); }
+@media (max-width: 720px) {
+  #settings-modal .settings-nav:has(~ .settings-save-bar:not([hidden])) .settings-tabs { padding-bottom: var(--save-bar-room); }
 }
-.settings-nav > .settings-save-bar { flex-direction: column; align-items: stretch; gap: var(--gap-sm); padding: 12px; }
-.settings-save-bar .fe-save-bar-msg { text-align: left; white-space: normal; }
-.settings-nav > .settings-save-bar .fe-save-bar-btn { width: 100%; justify-content: center; }
-.settings-nav > .settings-save-bar[hidden], .settings-main > .settings-save-bar[hidden] { display: none; }
-.settings-main > .settings-save-bar { position: absolute; left: 12px; right: 12px; bottom: 12px; margin: 0;
-  flex-direction: row; align-items: center; padding: 10px 12px; }
 /* JS marks the per-form save buttons (and their wrappers) with this class
    once the bar is wired so the bar becomes the only commit path. */
 #settings-modal .savebar-hidden { display: none !important; }

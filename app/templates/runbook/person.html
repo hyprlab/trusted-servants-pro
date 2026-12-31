@@ -46,6 +46,8 @@
     </div></div>
   </div></section>
 </form>
-{% if person %}<div class="fe-save-bar fe-save-bar-side" hidden data-editor-save-bar><span class="fe-save-bar-msg">Unsaved changes</span><button type="button" class="btn fe-save-bar-btn">Save</button></div>{% endif %}
+{% endblock %}
+{% block after %}
+{% if person %}<div class="fe-save-bar" hidden data-editor-save-bar><span class="fe-save-bar-msg">Unsaved changes</span><button type="button" class="btn fe-save-bar-btn">Save</button></div>{% endif %}
 <script src="{{ url_for('static', filename='js/content_editor.js', v=app_build_id) }}"></script>
 {% endblock %}

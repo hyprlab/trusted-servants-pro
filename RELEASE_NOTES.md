@@ -15,6 +15,10 @@ New features:
 - Run Book: icon chooser with app logos, Iconify and your own uploads
 - Run Book: several two-factor methods for an account, each with its kind and icon
 
+Changes:
+
+- Yellow save bar in the bottom right corner of the window, and of Settings
+
 ## 6.14.0 — 2026-12-30 (latest)
 
 New features:
