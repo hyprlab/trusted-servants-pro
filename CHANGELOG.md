@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.15.0] — 2026-12-31
+
 ### Added
 
 - An account or a service of the Run Book has an icon (`icon` on `runbook_account` and `runbook_renewal`). Left empty, it follows the name and the sign-in page (`runbook/icons.py`), and a service without a match has that of its account. It shows in the lists, the search and beside the name while editing, where it changes as the name is typed.

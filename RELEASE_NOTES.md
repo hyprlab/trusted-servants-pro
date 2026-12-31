@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 6.15.0 — 2026-12-31 (latest)
+
 New features:
 
 - Run Book: logos for accounts and services, found by name and sign-in page
@@ -19,7 +21,7 @@ Changes:
 
 - Yellow save bar in the bottom right corner of the window, and of Settings
 
-## 6.14.0 — 2026-12-30 (latest)
+## 6.14.0 — 2026-12-30
 
 New features:
 
