@@ -81,6 +81,9 @@ body.fe-admin-autohide #footer-save-bar { left: var(--content-px, 20px); }
   /* Sized to its message and button, so "Unsaved changes" isn't cut off. */
   width: auto;
 }
+/* Room under the page to scroll its end, and that of the website's menu, out
+   from behind the bar. One in the sidebar covers neither. */
+:is(.content, .embed-content):has(.fe-save-bar:not([hidden], .fe-save-bar-side)) { padding-bottom: 116px; }
 /* In the sidebar, just above the account card and as wide as it is, so it
    covers nothing on the page. The message goes over the button. */
 .fe-save-bar-side {
@@ -100,7 +103,16 @@ body.fe-admin-autohide #footer-save-bar { left: var(--content-px, 20px); }
   body.fe-admin-autohide #fe-save-bar, body.fe-admin-autohide #footer-save-bar {
     left: 12px; right: 12px; bottom: 12px; width: auto;
   }
+  :is(.content, .embed-content):has(.fe-save-bar:not([hidden])) { padding-bottom: 116px; }
 }
+/* While the menu lies over the page (a phone, or Hide main sidebar), a bar
+   sits in it as .fe-save-bar-side does in the sidebar, clear of the account card. */
+.sidebar.open ~ .content :is(.fe-save-bar, #fe-save-bar):not(.is-in-modal) {
+  left: 14px; right: auto; bottom: 84px; width: 232px;
+}
+/* What is last in the menu can be scrolled out from behind it. */
+.layout:has(.fe-save-bar-side:not([hidden])) > .sidebar > .sidebar-scroll,
+.layout:has(.content .fe-save-bar:not([hidden])) > .sidebar.open > .sidebar-scroll { padding-bottom: 108px; }
 /* Docked-to-modal state. While a block-editor modal is open, js/admin/fe-admin.js
    pins the bar to that modal panel's lower-left corner by writing
    `left` / `bottom` inline from the panel's rect — the yellow bar then

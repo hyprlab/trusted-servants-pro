@@ -35,6 +35,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - The particle layer of the login screen, with `login_hero.js`. The `login_particle_*` columns stay, unused.
 - The Lattice and Veil login transitions. Saved ones play Strata and Spectrum.
 
+### Fixed
+
+- A page has room at its end while a save bar lies over it, so nothing stays behind the bar. While the menu lies over the page (a phone, or Hide main sidebar), the bar moves above the account card, and the menu's last links scroll clear of it.
+
 ## [6.13.0] — 2026-12-30
 
 ### Added

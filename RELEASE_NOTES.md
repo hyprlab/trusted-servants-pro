@@ -30,6 +30,10 @@ Changes:
 - Run Book sidebar stays on its edit pages
 - One search for the whole Run Book
 
+Fixes:
+
+- the yellow save bar covered the end of a page, and the account card in the menu on phones
+
 ## 6.13.0 — 2026-12-30 (latest)
 
 New features:
