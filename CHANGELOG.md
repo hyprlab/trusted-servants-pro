@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.19.1] — 2026-12-31
+
 ### Fixed
 
 - The Markdown editor numbers a list again after an item is added, removed, moved or pasted, as one step to undo (`md_live/lists.js`, split from `editor.js`). A list keeps the number it began with, lists in code are left alone, and so is a number while it is typed.
