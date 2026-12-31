@@ -155,19 +155,15 @@ Tools: `list_screens`, `read_screen`, `submit_form`, `list_actions`, `call_actio
 ## Help contact
 
 **Need help?** in the sidebar shows everyone who signs in whom to ask about
-TS Pro. Choose them in **Settings → Global**, on the **Help contact** card: the
-Public Information Chair, another officer, a TS Pro admin, or **Someone else**,
-such as a website committee, with a position, name, email and phone. An
-officer's or admin's details follow what TS Pro has for them. If they are
-removed, the Public Information Chair is shown again.
+TS Pro. Choose them in **Settings → Global**, on the **Help contact** card: one
+of the Intergroup officers, a TS Pro admin, or **Someone else**, such as a
+website committee, with a position, name, email and phone. An officer's or
+admin's details follow what TS Pro has for them. If they are removed, nobody is
+shown until you choose again.
 
-The **Public Information Chair** card is for the fellowship's contact with the
-public, who is also on the Intergroup Officers list. Leave the card empty if you
-have none; the list then has no locked row for them.
-
-The website's Contact page can show either one: **Website → Forms → Contact
-Form → Page**, under **Beside the form**. Messages go to that person when no
-recipients are chosen.
+The website's Contact page can show the same person, an officer or nobody:
+**Website → Forms → Contact form → Page**, under **Beside the form**. Messages
+go to them when no recipients are chosen.
 
 ## Email alerts
 

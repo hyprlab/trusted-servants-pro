@@ -137,12 +137,6 @@ def setup_step(step):
             return _wizard_advance(step)
         elif step == 2:
             help_contact.choose(site, {**request.form, "help_contact": help_contact.OTHER})
-            if request.form.get("is_chair") == "1":
-                # One person for both: kept on the chair's card.
-                for field in help_contact.FIELDS:
-                    setattr(site, f"pic_{field}", getattr(site, f"help_{field}"))
-                    setattr(site, f"help_{field}", None)
-                site.help_contact = None
             db.session.commit()
             return _wizard_advance(step)
         elif step == 3:

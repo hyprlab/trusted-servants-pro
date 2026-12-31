@@ -27,6 +27,8 @@ SITE_SETTING_COLUMNS = (
     ("dash_show_pic", "BOOLEAN NOT NULL DEFAULT 1"),
     ("dash_show_server_metrics", "BOOLEAN NOT NULL DEFAULT 1"),
     ("dash_order_json", "TEXT"),
+    # The Public Information Chair's card, until 6.20: an officer since
+    # (migrate_sqlite._chair_to_officers reads it once).
     ("pic_name", "VARCHAR(200)"),
     ("pic_email", "VARCHAR(255)"),
     ("pic_phone", "VARCHAR(64)"),
@@ -446,7 +448,7 @@ SITE_SETTING_LATER_COLUMNS = (
     ("contact_form_submit_label", "VARCHAR(100)"),
     ("contact_form_subject_required", "BOOLEAN NOT NULL DEFAULT 0"),
     ("contact_form_show_phone", "BOOLEAN NOT NULL DEFAULT 1"),
-    ("contact_form_person", "VARCHAR(8)"),
+    ("contact_form_contact", "VARCHAR(40)"),
     ("contact_form_show_pic_name", "BOOLEAN NOT NULL DEFAULT 1"),
     ("contact_form_show_pic_email", "BOOLEAN NOT NULL DEFAULT 1"),
     ("contact_form_show_pic_phone", "BOOLEAN NOT NULL DEFAULT 1"),

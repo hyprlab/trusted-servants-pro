@@ -57,19 +57,7 @@ class SiteSetting(db.Model):
     dash_show_pic = db.Column(db.Boolean, nullable=False, default=True)
     dash_show_server_metrics = db.Column(db.Boolean, nullable=False, default=True)
     dash_order_json = db.Column(db.Text)  # JSON array of widget keys in display order
-    pic_name = db.Column(db.String(200))
-    pic_email = db.Column(db.String(255))
-    pic_phone = db.Column(db.String(64))
-    # What the fellowship calls this position ("Public Information and
-    # Communications Chair"); empty means Public Information Chair.
-    pic_title = db.Column(db.String(200))
-
-    @property
-    def pic_role_label(self):
-        """The Public Information Chair's title as this fellowship uses it."""
-        return (self.pic_title or "").strip() or "Public Information Chair"
-
-    # Whom people ask about TS Pro, which may be someone else (help_contact.py).
+    # Whom people ask about TS Pro (help_contact.py).
     help_contact = db.Column(db.String(40))
     help_title = db.Column(db.String(200))
     help_name = db.Column(db.String(200))
@@ -919,8 +907,8 @@ class SiteSetting(db.Model):
     contact_form_blocks_json = db.Column(db.Text)
     contact_form_slug = db.Column(db.String(120))
     # Who is shown beside the form: "help" for the contact in Need help?,
-    # else the Public Information Chair (help_contact.on_website).
-    contact_form_person = db.Column(db.String(8))
+    # "officer:3", or nobody (help_contact.on_website).
+    contact_form_contact = db.Column(db.String(40))
 
     @property
     def contact_page_email(self):

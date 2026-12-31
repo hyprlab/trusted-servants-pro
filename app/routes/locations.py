@@ -6,7 +6,7 @@ from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from ..models import Location, db
-from .core import _get_site_setting, bp
+from .core import bp
 
 # --- Locations ---
 
@@ -54,86 +54,14 @@ def locations():
     from ..models import Fellowship, IntergroupOfficer
 
     items = Location.query.order_by(Location.name).all()
-    # The Public Information Chair is on the officers list as its card says
-    # (a no-op write when it already matches).
-    _sync_pic_officer()
-    db.session.commit()
     officers = IntergroupOfficer.query.order_by(IntergroupOfficer.sort_order, IntergroupOfficer.id).all()
     fellowships = Fellowship.query.order_by(Fellowship.sort_order, Fellowship.id).all()
-    pic = _pic_officer()
     return render_template(
         "locations.html",
         locations=items,
         officers=officers,
         fellowships=fellowships,
-        pic_officer_id=pic.id if pic else None,
     )
-
-
-# The officer that mirrors Settings → Global's Public Information Chair
-# card: on the officers list under the card's title and with its name, phone
-# and email, and not deleted from there, for as long as the card has any
-# details. Marked is_pic; before that flag existed it was the row titled
-# Public Information Chair, which is adopted the first time it's looked for.
-# Not every fellowship has the position: with an empty card there is no such
-# row, and one that was there is an officer like any other.
-PIC_OFFICER_ROLE = "Public Information Chair"
-
-
-def _has_chair(s):
-    return bool(s and (s.pic_title or s.pic_name or s.pic_email or s.pic_phone))
-
-
-def _release_pic_officer():
-    """The card was emptied: its row is left vacant, to edit or remove."""
-    from ..models import IntergroupOfficer
-
-    for o in IntergroupOfficer.query.filter_by(is_pic=True):
-        o.is_pic = False
-        o.name = o.phone = o.email = None
-
-
-def _pic_officer(create=False):
-    from ..models import IntergroupOfficer
-
-    if not _has_chair(_get_site_setting()):
-        return None
-    o = (
-        IntergroupOfficer.query.filter_by(is_pic=True)
-        .order_by(IntergroupOfficer.sort_order, IntergroupOfficer.id)
-        .first()
-    )
-    if o is None:
-        s = _get_site_setting()
-        titles = {PIC_OFFICER_ROLE.lower(), s.pic_role_label.lower()}
-        o = next(
-            (
-                x
-                for x in IntergroupOfficer.query.order_by(IntergroupOfficer.sort_order, IntergroupOfficer.id)
-                if (x.role or "").strip().lower() in titles
-            ),
-            None,
-        )
-        if o is not None:
-            o.is_pic = True
-    if o is None and create:
-        o = IntergroupOfficer(role=PIC_OFFICER_ROLE, sort_order=0, is_pic=True)
-        db.session.add(o)
-    return o
-
-
-def _sync_pic_officer():
-    """Copy the Public Information Chair card onto its officer row,
-    adding the row if it's missing. The caller commits."""
-    s = _get_site_setting()
-    if not _has_chair(s):
-        return _release_pic_officer()
-    o = _pic_officer(create=True)
-    o.role = s.pic_role_label
-    o.name = s.pic_name or None
-    o.phone = s.pic_phone or None
-    o.email = s.pic_email or None
-    return o
 
 
 @bp.route("/officers/save", methods=["POST"])
@@ -156,8 +84,7 @@ def officers_save():
     phones = request.form.getlist("officer_phone")
     emails = request.form.getlist("officer_email")
     existing = {o.id: o for o in IntergroupOfficer.query.all()}
-    pic = _pic_officer()
-    seen = {pic.id} if pic else set()
+    seen = set()
     for pos, (oid, role, name, phone, email) in enumerate(zip(ids, roles, names, phones, emails)):
         role = (role or "").strip()
         name = (name or "").strip()
@@ -166,11 +93,6 @@ def officers_save():
         # Drop rows where every cell is blank — they're empty placeholder
         # rows the admin opened with "+ Add officer" but never filled in.
         if not role and not name and not phone and not email:
-            continue
-        if pic and oid == str(pic.id):
-            # Its details come from the Public Information Chair card;
-            # only its place in the list is taken from here.
-            pic.sort_order = pos
             continue
         if oid and oid.isdigit() and int(oid) in existing:
             o = existing[int(oid)]
@@ -193,7 +115,6 @@ def officers_save():
     for oid, o in existing.items():
         if oid not in seen:
             db.session.delete(o)
-    _sync_pic_officer()
     db.session.commit()
     flash("Intergroup officers updated", "success")
     return redirect(

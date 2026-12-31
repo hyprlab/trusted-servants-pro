@@ -1,27 +1,33 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Whom people ask about TS Pro: the contact in Need help?. Each fellowship
-decides who that is, so it is chosen apart from the Public Information Chair:
-an officer, an admin, or a person or committee typed in.
+"""Whom people ask about TS Pro, shown in Need help?, and who is shown beside
+the website's contact form. Each fellowship decides who that is: an officer,
+an admin, or a person or committee typed in.
 
-``SiteSetting.help_contact`` keeps the choice: nothing for the chair,
-``officer:3``, ``user:5``, or ``other`` for the ``help_*`` columns. An officer
-or an admin is looked up each time, so their details are never out of date."""
+``SiteSetting.help_contact`` keeps the first choice: nothing for nobody,
+``officer:3``, ``user:5``, or ``other`` for the ``help_*`` columns.
+``contact_form_contact`` keeps the second: ``help`` for the same one, an
+officer, or nobody. Officers and admins are looked up each time, so their
+details are never out of date."""
 
 from dataclasses import dataclass
 
 from .models import IntergroupOfficer, User, db
 
-CHAIR, OTHER = "", "other"
+NOBODY, OTHER = "", "other"
 FIELDS = ("title", "name", "email", "phone")
 
 
 @dataclass(frozen=True)
 class Contact:
-    token: str = CHAIR
+    token: str = NOBODY
     title: str = ""
     name: str = ""
     email: str = ""
     phone: str = ""
+
+    @property
+    def label(self):
+        return ": ".join(filter(None, (self.title, self.name)))
 
     def __bool__(self):
         return bool(self.name or self.email or self.phone)
@@ -29,10 +35,6 @@ class Contact:
 
 def _text(row, *columns):
     return [(getattr(row, column, None) or "").strip() for column in columns]
-
-
-def chair(site):
-    return Contact(CHAIR, *_text(site, "pic_role_label", "pic_name", "pic_email", "pic_phone"))
 
 
 def typed_in(site):
@@ -48,10 +50,9 @@ def _admin(user):
 
 
 def officers():
-    """The officers someone can be chosen from; the chair is their own choice."""
-    rows = IntergroupOfficer.query.filter_by(is_pic=False)
-    found = map(_officer, rows.order_by(IntergroupOfficer.sort_order, IntergroupOfficer.id))
-    return [contact for contact in found if contact]
+    """Every officer there is a name, an email or a phone number for."""
+    rows = IntergroupOfficer.query.order_by(IntergroupOfficer.sort_order, IntergroupOfficer.id)
+    return [contact for contact in map(_officer, rows) if contact]
 
 
 def admins():
@@ -73,20 +74,27 @@ def _find(site, token):
 
 
 def of(site):
-    """The contact in Need help?: the chair again once whoever was chosen is
-    gone from the officers or the admins."""
-    return _find(site, getattr(site, "help_contact", None) or CHAIR) or chair(site)
+    """The contact in Need help?: empty while nobody is chosen, and once
+    whoever was is gone from the officers or the admins."""
+    return _find(site, getattr(site, "help_contact", None) or NOBODY) or Contact()
 
 
 def on_website(site):
     """The contact beside the website's contact form."""
-    return of(site) if getattr(site, "contact_form_person", None) == "help" else chair(site)
+    token = getattr(site, "contact_form_contact", None) or NOBODY
+    return of(site) if token == "help" else _find(site, token) or Contact()
+
+
+def choose_on_website(site, token):
+    """Take that choice. The caller commits."""
+    known = token == "help" or (token.startswith("officer:") and _find(site, token) is not None)
+    site.contact_form_contact = token if known else None
 
 
 def choose(site, form):
     """Take the choice from a form. Typed-in details are kept while someone
     else is chosen. The caller commits."""
-    token = form.get("help_contact", CHAIR)
+    token = form.get("help_contact", NOBODY)
     site.help_contact = token if _find(site, token) is not None else None
     for field in FIELDS:
         if f"help_{field}" in form:

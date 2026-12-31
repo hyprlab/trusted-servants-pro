@@ -74,7 +74,7 @@
       {% if step_key == 'help' %}
       {% set _ask = help_contact.of(site) %}
       <label>Position or committee
-        <input type="text" name="help_title" value="{{ _ask.title if _ask else '' }}" maxlength="200" placeholder="e.g. Website Committee" autofocus>
+        <input type="text" name="help_title" value="{{ _ask.title }}" maxlength="200" placeholder="e.g. Website Committee" autofocus>
       </label>
       <label>Name
         <input type="text" name="help_name" value="{{ _ask.name }}" maxlength="200" autocomplete="name">
@@ -84,10 +84,6 @@
       </label>
       <label>Phone
         <input type="tel" name="help_phone" value="{{ _ask.phone }}" maxlength="60" autocomplete="tel">
-      </label>
-      <label class="check">
-        <input type="checkbox" name="is_chair" value="1"{% if _ask and not _ask.token %} checked{% endif %}>
-        <span>They are our Public Information Chair too</span>
       </label>
       {% endif %}
 

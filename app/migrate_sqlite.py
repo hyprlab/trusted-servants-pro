@@ -4,6 +4,8 @@ add the columns that are missing, rename retired ones, and fill in what new
 columns need. The steps run in the order they were added; keep that order,
 and add a new column's migration at the end of the step for its table."""
 
+from datetime import datetime
+
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
@@ -312,9 +314,7 @@ def _nav_backup_font_and_officer_columns(add):
         add("backup_target", col, ddl)
     for col, ddl in (("asset_files_json", "TEXT"),):
         add("custom_font", col, ddl)
-    # The officer that mirrors the Public Information Chair card. Set on
-    # the existing "Public Information Chair" row the first time the
-    # Global page or a save looks for it (routes._pic_officer).
+    # The officer that mirrored the Public Information Chair card.
     add("intergroup_officer", "is_pic", "BOOLEAN NOT NULL DEFAULT 0")
 
 
@@ -526,7 +526,42 @@ def _event_sync_and_blast_columns(add):
         add("trusted_servant_blast", col, "TEXT")
 
 
+def _chair_to_officers(conn):
+    """The Public Information Chair had a card of their own, which Need help?
+    and the Contact page showed. They are an officer like any other now: move
+    the details to their row, and choose them for both."""
+    card = conn.execute(text("SELECT pic_title, pic_name, pic_phone, pic_email FROM site_setting")).first()
+    title, *details = [(value or "").strip() or None for value in card or [None] * 4]
+    if not any(details):
+        return
+    role = title or "Public Information Chair"
+    officer = conn.execute(
+        text(
+            "SELECT id FROM intergroup_officer WHERE is_pic = 1 "
+            "OR lower(trim(role)) IN (lower(:role), 'public information chair') "
+            "ORDER BY is_pic DESC, sort_order, id"
+        ),
+        {"role": role},
+    ).scalar()
+    values = dict(zip(("name", "phone", "email"), details, strict=True), role=role, now=datetime.utcnow())
+    if officer:
+        sql = "UPDATE intergroup_officer SET role = :role, name = :name, phone = :phone, email = :email, is_pic = 0 WHERE id = :id"
+        conn.execute(text(sql), {**values, "id": officer})
+    else:
+        sql = (
+            "INSERT INTO intergroup_officer (role, name, phone, email, sort_order, is_pic, created_at, updated_at) "
+            "VALUES (:role, :name, :phone, :email, 0, 0, :now, :now)"
+        )
+        officer = conn.execute(text(sql), values).lastrowid
+    conn.execute(
+        text("UPDATE site_setting SET help_contact = :who, contact_form_contact = :who"),
+        {"who": f"officer:{officer}"},
+    )
+
+
 def _site_setting_backfills(conn, newly_added):
+    if ("site_setting", "contact_form_contact") in newly_added:
+        _chair_to_officers(conn)
     # One-shot data migration: when the new frontend_og_* columns are
     # added on an existing deployment, seed them from the legacy og_*
     # columns. The frontend Branding admin page used to write to og_*,

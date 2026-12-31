@@ -441,12 +441,12 @@
 .wt-tbl-scroll { max-width: 100%; overflow-x: auto; }
 .pw-reveal { margin-left: 6px; }
 
-.pic-form-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--gap-lg); align-items: end; }
-.pic-form-row label { min-width: 0; }
-.pic-title-field { max-width: 480px; }
+.help-contact-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--gap-lg); align-items: end; }
+.help-contact-row label { min-width: 0; }
+.help-contact-wide { max-width: 480px; }
 .help-contact-fields:not([hidden]) { display: grid; gap: var(--gap-xl); }
-.pic-title-field small { font-weight: 400; }
-@media (max-width: 720px) { .pic-form-row { grid-template-columns: 1fr; } }
+.help-contact-wide small { font-weight: 400; }
+@media (max-width: 720px) { .help-contact-row { grid-template-columns: 1fr; } }
 @media (max-width: 700px) {
   .day-row { grid-template-columns: 1fr 1fr; }
 }

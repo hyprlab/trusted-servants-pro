@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Site-wide admin settings: branding, the public URL, the admin nav
-links, the icon and sharing images, the Public Information Chair, the
-help contact and each user's theme."""
+links, the icon and sharing images, the help contact and each user's theme."""
 
 import time
 
@@ -11,7 +10,6 @@ from flask_login import current_user, login_required
 from .. import help_contact
 from ..models import NavLink, db
 from .core import _get_site_setting, _safe_referrer, admin_required, bp
-from .locations import _sync_pic_officer
 from .uploads import _cleanup_retired_asset, _save_upload
 
 # --- Custom Nav Links ---
@@ -188,21 +186,6 @@ def account_theme_save():
     current_user.theme_pref = pref
     db.session.commit()
     return jsonify(ok=True, pref=pref)
-
-
-@bp.route("/settings/pic-save", methods=["POST"])
-@admin_required
-def pic_save():
-    s = _get_site_setting()
-    s.pic_name = request.form.get("pic_name", "").strip() or None
-    s.pic_email = request.form.get("pic_email", "").strip() or None
-    s.pic_phone = request.form.get("pic_phone", "").strip() or None
-    if "pic_title" in request.form:
-        s.pic_title = request.form.get("pic_title", "").strip()[:200] or None
-    _sync_pic_officer()
-    db.session.commit()
-    flash("Public Information Chair updated", "success")
-    return redirect(_safe_referrer() or url_for("main.index"))
 
 
 @bp.route("/settings/help-contact-save", methods=["POST"])

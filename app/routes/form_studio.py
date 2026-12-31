@@ -4,7 +4,7 @@ forms, with their page, popup and form pickers."""
 
 from flask import abort, flash, redirect, render_template, request, session, url_for
 
-from .. import alerts
+from .. import alerts, help_contact
 from ..models import CustomForm, FrontendNavItem, Page, db
 from ..widths import WIDTH_MODES as _WIDTH_MODES
 from .core import _get_site_setting, _safe_referrer, admin_required, bp
@@ -509,7 +509,7 @@ def frontend_form_contact():
                 :500
             ] or None
             s.contact_form_intro = (request.form.get("contact_form_intro") or "").strip() or None
-            s.contact_form_person = "help" if request.form.get("contact_form_person") == "help" else None
+            help_contact.choose_on_website(s, request.form.get("contact_form_contact", ""))
             s.contact_form_show_pic_name = request.form.get("contact_form_show_pic_name") == "1"
             s.contact_form_show_pic_email = request.form.get("contact_form_show_pic_email") == "1"
             s.contact_form_show_pic_phone = request.form.get("contact_form_show_pic_phone") == "1"
