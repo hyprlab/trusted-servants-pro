@@ -16,5 +16,7 @@
       {{ confirm_delete(url_for('main.runbook_page_delete', page_id=p.id), p.title, "Its earlier versions are deleted too. This can't be undone.") }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
 {% else %}{% call empty('clipboard', 'No procedures yet') %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.runbook_page_new') }}">{{ icon('plus') }} New procedure</a>{% endcall %}{% endif %}
 {% set used = pages|map(attribute='title')|list %}
-{% if not q and starters|rejectattr('title', 'in', used)|list %}<p class="muted small alert-starters rb-outlines"><span>Start from an outline</span>{% for s in starters if s.title not in used %}<a class="btn btn-sm" href="{{ url_for('main.runbook_page_new', start=s.key) }}">{{ icon('plus') }} {{ s.title }}</a> {% endfor %}</p>{% endif %}
+{% set outlines = starters|rejectattr('title', 'in', used)|list %}
+{% if not q and outlines %}<section class="rb-outlines"><h3>Start from an outline</h3>
+  {% for section, some in outlines|groupby('section') %}<div class="muted small alert-starters"><span>{{ section }}</span>{% for s in some %}<a class="btn btn-sm" href="{{ url_for('main.runbook_page_new', start=s.key) }}">{{ icon('plus') }} {{ s.title }}</a>{% endfor %}</div>{% endfor %}</section>{% endif %}
 {% endblock %}

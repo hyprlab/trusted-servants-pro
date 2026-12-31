@@ -23,8 +23,11 @@
 .rb-gone { color: var(--muted); text-decoration: line-through; }
 .fb-pick-main > .card.fb.lst > :is(.glist, .data-card-head):first-child { margin-top: 16px; }
 .rb-main .glist-actions { gap: var(--gap-sm); }
-/* Four long buttons wrap, so their label has a line of its own. */
-.rb-outlines > span { flex: 0 0 100%; }
+.rb-outlines { margin-top: var(--gap-2xl); }
+.rb-outlines > h3 { margin: 0; font-size: var(--fs-md); }
+.rb-outlines > .alert-starters { margin-top: var(--gap-lg); }
+/* The buttons wrap, so the name of their section has a line of its own. */
+.rb-outlines > .alert-starters > span { flex: 0 0 100%; }
 .rb-people { display: grid; gap: var(--gap-sm); }
 .rb-people:empty { display: none; }
 .rb-person { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-lg); align-items: end;
@@ -114,9 +117,13 @@
 .rb-side-actions > .rb-changed { margin-left: 0; }
 .rb-side-actions { display: flex; flex-wrap: wrap; gap: var(--gap-sm); margin-top: var(--gap-lg); }
 .rb-old { margin: 0 0 var(--stack-gap); }
+/* Text to read, not a column of fields: its margins fall together. */
+.rb-read > .st-body > .rich-content { display: block; }
 .rb-read .rich-content > :first-child { margin-top: 0; }
 .rb-read .rich-content :is(h1, h2, h3) { line-height: 1.3; }
 .rb-read .rich-content li + li { margin-top: 4px; }
+.rb-read .rich-content table { width: 100%; margin: var(--gap-lg) 0; border-collapse: collapse; }
+.rb-read .rich-content :is(th, td) { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 .rb-versions { list-style: none; margin: 0; padding: 0; }
 .rb-versions li { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-sm); padding: 6px 0; }
 .rb-versions li + li { border-top: 1px solid var(--border); }

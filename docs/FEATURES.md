@@ -94,8 +94,10 @@ things up.
 
 ## Run book
 
-- For admins only: procedures with outlines to start from and earlier versions,
-  the accounts the group depends on, their services and people.
+- For admins only: procedures with earlier versions, the accounts the group
+  depends on, their services and people.
+- Outlines to start from, including how to update, back up and look after TS
+  Pro itself.
 - Says where each password is kept and who can sign in, never the password.
 - Finds the logo of each account and service by itself, with a chooser for
   another icon or your own.

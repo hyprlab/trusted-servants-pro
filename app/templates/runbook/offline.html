@@ -17,6 +17,9 @@
   h2 { margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid #111; font-size: 21px; break-after: avoid; }
   h3 { margin: 28px 0 6px; font-size: 18px; break-after: avoid; }
   .text :is(h1, h2, h3, h4) { margin: 16px 0 6px; padding: 0; border: 0; font-size: 15px; break-after: avoid; }
+  /* The lines to fill in; the PDF has no italics. */
+  .text em { text-decoration: underline dotted; text-underline-offset: 3px; }
+  section > .small { break-after: avoid; }
   .small { color: #555; font-size: 13px; }
   .note { margin: 16px 0; padding: 10px 14px; border: 1px solid #999; border-radius: 6px; }
   .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }

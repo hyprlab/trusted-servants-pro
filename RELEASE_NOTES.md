@@ -9,6 +9,20 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- Run Book: outlines for updating TS Pro from the terminal, automatic updates, managing the Docker containers, backups, TS Pro Relay and TS Pro Backup
+
+Changes:
+
+- Run Book: the outlines are listed by section
+- Run Book: tables in procedures have lines, and less empty space around lists
+
+Fixes:
+
+- Run Book: the outline for restoring a backup named a screen that doesn't restore
+- Run Book: lines to fill in looked like the rest in the PDF
+
 ## 6.17.0 — 2026-12-31 (latest)
 
 New features:

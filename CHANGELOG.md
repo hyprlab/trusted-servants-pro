@@ -6,6 +6,20 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- Six Run Book outlines in the section TS Pro: update, auto-updates, containers, backups, relay and tspro-backup.
+
+### Changed
+
+- The text of each Run Book outline is a Markdown file in `app/runbook/outlines/`, named after its key; `starters.py` has the titles and sections. The Procedures list shows them grouped by section.
+- A procedure's text is a block instead of a grid, so its margins collapse, and its tables have ruled rows.
+
+### Fixed
+
+- The Run Book outline Restore from a backup follows the real steps: Restore on a backup target only downloads the archive, and Settings > Data > Import puts it back.
+- The offline copy underlines emphasized text, as the embedded Inter has no italics, and keeps a procedure's title with its text.
+
 ## [6.17.0] — 2026-12-31
 
 ### Added
