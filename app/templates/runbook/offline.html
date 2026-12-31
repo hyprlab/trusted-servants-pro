@@ -44,7 +44,7 @@
 {% if accounts %}<h2>Accounts</h2>
 <table><thead><tr><th>Account</th><th>Password kept in</th><th>Who can sign in</th></tr></thead><tbody>{% for a in accounts %}
 <tr><td><b>{{ a.name }}</b>{% for line in [a.purpose, a.url, 'Username: ' ~ a.login if a.login, 'Help: ' ~ a.support if a.support, a.notes] if line %}<br>{{ line }}{% endfor %}</td>
-<td>{{ a.kept_in or 'Not said' }}{% if a.has_two_factor %}<br>Two-factor codes: {{ a.second_factor or 'not said' }}{% endif %}{% if a.changed_on %}<br><span class="small">Changed {{ day(a.changed_on) }}</span>{% endif %}</td>
+<td>{{ a.kept_in or 'Not said' }}{% if a.has_two_factor %}{% for f in a.factors %}<br>{{ 'Two-factor: ' if loop.first }}{{ f.name }}{% else %}<br>Two-factor codes: not said{% endfor %}{% endif %}{% if a.changed_on %}<br><span class="small">Changed {{ day(a.changed_on) }}</span>{% endif %}</td>
 <td>{% for h in a.people if not h.has_left %}<b>{{ h.name }}</b>{% for line in [h.email, h.phone] if line and line != h.name %}<br>{{ line }}{% endfor %}{{ '<br>'|safe if not loop.last }}{% else %}Nobody{% endfor %}</td></tr>{% endfor %}</tbody></table>{% endif %}
 {% if services %}<h2>Services</h2>
 <table><thead><tr><th>Renews</th><th>What</th><th>Notes</th></tr></thead><tbody>{% for r in services %}

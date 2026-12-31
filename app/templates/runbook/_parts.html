@@ -45,12 +45,26 @@
     goes on to its next date by itself (due.renews_on). -#}
 {% macro can_renew(r) %}{% if not r.is_done and (r.remind_days or not r.every_months) %}1{% endif %}{% endmacro %}
 
+{#- The icon of an account or a service, a button that opens the chooser
+    (js/admin/runbook-icons.js). `data-inherits` marks a service that shows
+    the icon of its account. -#}
+{% macro icon_field(icons, kind, name, r=none, account=none) %}{% set ref = icons.of(r) if r else icons.of(account) %}<div class="rb-icon" data-icon-field="{{ kind }}" data-ref="{{ ref }}"{% if kind == 'service' and not icons.found(r) and (r is none or r.icon != icons.NONE) %} data-inherits{% endif %}>
+  <button type="button" class="rb-icon-btn" aria-label="Change the icon" data-tooltip="Change the icon">{{ icons.plate(ref, kind) }}</button>
+  <input type="hidden" name="{{ name }}" value="{{ r.icon if r }}"><template>{{ icon(icons.BLANK[kind]) }}</template></div>{% endmacro %}
+
+{#- A way to get an account's two-factor codes, or a new one. -#}
+{% macro factor_fields(kinds, f=none) %}{% set kind = f.kind if f else '' %}<div class="rb-factor" role="group" aria-label="Two-factor method" data-kind="{{ kind }}">
+  <span class="rb-factor-icon" aria-hidden="true">{% for key, (label, ico, hint) in kinds.items() %}<span data-for="{{ key }}">{{ icon(ico) }}</span>{% endfor %}<span data-for="">{{ icon('shield') }}</span></span>
+  <select name="factor_kind" aria-label="Kind of method"><option value="" data-hint="Where the code comes from">Choose one</option>{% for key, (label, ico, hint) in kinds.items() %}<option value="{{ key }}" data-hint="{{ hint }}"{% if key == kind %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <button type="button" class="btn btn-sm" data-row-remove aria-label="Remove this method">Remove</button>
+  {% set hint = kinds[kind][2] if kind in kinds else 'Where the code comes from' %}<input name="factor_detail" maxlength="300" value="{{ f.detail if f }}" placeholder="{{ hint }}" aria-label="{{ hint }}" autocomplete="off"></div>{% endmacro %}
+
 {#- The fields of a service, or of a new one (forms.services). -#}
 {% set EVERY = {0: 'Once', 1: 'Every month', 3: 'Every 3 months', 6: 'Every 6 months', 12: 'Every year', 24: 'Every 2 years', 36: 'Every 3 years', 60: 'Every 5 years'} %}
 {% set AHEAD = {0: 'Off', 7: 'A week ahead', 14: 'Two weeks ahead', 30: 'A month ahead', 60: 'Two months ahead', 90: 'Three months ahead'} %}
 {% macro options(all, chosen) %}{% for n, label in all.items() %}<option value="{{ n }}"{% if n == chosen %} selected{% endif %}>{{ label }}</option>{% endfor %}{% endmacro %}
-{% macro service_fields(payments, due, now, r=none) %}<input type="hidden" name="service_id" value="{{ r.id if r }}">
-  <label>Name<input name="service_name" required maxlength="160" value="{{ r.name if r }}" placeholder="Service name" autocomplete="off"></label>{{ caller() if caller }}
+{% macro service_fields(payments, due, now, icons, account, r=none) %}<input type="hidden" name="service_id" value="{{ r.id if r }}">
+  <div class="rb-wide rb-head">{{ icon_field(icons, 'service', 'service_icon', r, account) }}<label>Name<input name="service_name" required maxlength="160" value="{{ r.name if r }}" placeholder="Service name" autocomplete="off"></label>{{ caller() if caller }}</div>
   <label>Renews on<input type="date" name="service_due_on" required value="{{ due.renews_on(r, now) if r }}"></label>
   <label>Cost<input name="service_cost" maxlength="80" value="{{ r.cost if r }}"></label>
   <label>Repeats<select name="service_every_months">{{ options(EVERY, r.every_months if r else 12) }}</select></label>

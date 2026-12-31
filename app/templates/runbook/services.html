@@ -6,9 +6,9 @@
 <table class="tbl fb-tbl lst-tbl">
   <thead><tr data-swap-nav="fresh">{{ sort_th('name', 'Service') }}{{ sort_th('due', 'Renews', 'fb-col') }}{{ sort_th('repeats', 'Repeats', 'fb-col fb-col-wide') }}{{ sort_th('cost', 'Cost', 'fb-col fb-col-wide') }}{{ sort_th('paid', 'Paid with', 'fb-col') }}<th class="th-actions">Actions</th></tr></thead>
   <tbody>{% for r in rows %}<tr>
-    <td class="media-name-cell"><a class="fb-name" href="{{ due.service_url(r) }}">{{ r.name }}</a>
+    <td class="media-name-cell"><div class="rb-named">{{ icons.plate(icons.of(r), 'service') }}<div><a class="fb-name" href="{{ due.service_url(r) }}">{{ r.name }}</a>
       <div class="fb-sub">{{ icon('key') }} {{ r.account.name }}</div>{% if r.notes %}<div class="fb-sub">{{ r.notes }}</div>{% endif %}
-      <div class="fb-sub fb-sub--narrow">{{ when(r, due, now) }}{% if r.payment %} · {{ r.payment.name }}{% endif %}</div></td>
+      <div class="fb-sub fb-sub--narrow">{{ when(r, due, now) }}{% if r.payment %} · {{ r.payment.name }}{% endif %}</div></div></div></td>
     <td class="fb-col">{{ when(r, due, now) }}</td>
     <td class="fb-col fb-col-wide muted">{{ EVERY.get(r.every_months, 'Every ' ~ r.every_months ~ ' months') }}</td>
     <td class="fb-col fb-col-wide muted">{{ r.cost or '—' }}</td>

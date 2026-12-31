@@ -9,6 +9,12 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- Run Book: logos for accounts and services, found by name and sign-in page
+- Run Book: icon chooser with app logos, Iconify and your own uploads
+- Run Book: several two-factor methods for an account, each with its kind and icon
+
 ## 6.14.0 — 2026-12-30 (latest)
 
 New features:

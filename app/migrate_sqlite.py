@@ -16,6 +16,7 @@ from .migrate_sqlite_columns import (
     USER_COLUMNS,
 )
 from .models import db
+from .runbook.factors import read_text
 
 
 def _migrate_sqlite(app):
@@ -443,6 +444,26 @@ def _runbook_columns(conn, add, newly_added):
     add("runbook_account", "has_two_factor", "BOOLEAN NOT NULL DEFAULT 0")
     if ("runbook_account", "has_two_factor") in newly_added:
         conn.execute(text("UPDATE runbook_account SET has_two_factor = 1 WHERE second_factor != ''"))
+    for table in ("runbook_account", "runbook_renewal"):
+        add(table, "icon", "VARCHAR(200) NOT NULL DEFAULT ''")
+    _split_second_factors(conn)
+
+
+def _split_second_factors(conn):
+    """Where the codes go was one text until 6.14, and is a row for each way
+    to get one since."""
+    if not conn.execute(text("PRAGMA table_info(runbook_factor)")).first():
+        return
+    written = text("SELECT id, second_factor FROM runbook_account WHERE second_factor != ''")
+    for account_id, said in conn.execute(written).all():
+        for kind, detail in read_text(said):
+            conn.execute(
+                text(
+                    "INSERT INTO runbook_factor (account_id, kind, detail) VALUES (:account, :kind, :detail)"
+                ),
+                {"account": account_id, "kind": kind, "detail": detail},
+            )
+        conn.execute(text("UPDATE runbook_account SET second_factor = '' WHERE id = :id"), {"id": account_id})
 
 
 def _page_and_other_columns(add):

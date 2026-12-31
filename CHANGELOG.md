@@ -6,6 +6,13 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- An account or a service of the Run Book has an icon (`icon` on `runbook_account` and `runbook_renewal`). Left empty, it follows the name and the sign-in page (`runbook/icons.py`), and a service without a match has that of its account. It shows in the lists, the search and beside the name while editing, where it changes as the name is typed.
+- `app/icon_library/`, from Tiles: the names of Dashboard Icons and of Iconify's logo sets are kept in the data folder for a week and matched there, and drawings are downloaded by the server, cleaned and kept (`icon-library/`). The browser asks no other site.
+- The icon chooser (`runbook/_icon_chooser.html`, `js/admin/icon-chooser.js`): search app logos, Material, Font Awesome, Iconify and uploads, with a color for icons of one color.
+- An account has a row for each two-factor method (`runbook_factor`): its kind, with an icon, and where the code comes from. What was written under "Where its two-factor codes go" becomes rows (`runbook/factors.py`), and the Run Book's search finds them.
+
 ## [6.14.0] — 2026-12-30
 
 ### Added

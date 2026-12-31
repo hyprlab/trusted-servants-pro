@@ -20,7 +20,7 @@ from ..models import (
     RunbookVersion,
     db,
 )
-from ..runbook import due, forms, offline
+from ..runbook import due, forms, icons, offline
 from ..runbook.starters import BY_KEY, STARTERS
 from .core import _get_site_setting, bp
 from .editor_save import _editor_save_failed, _post_save_wants_json
@@ -55,6 +55,7 @@ def render(name, part, /, **more):
         part=part,
         now=due.today(site),
         due=due,
+        icons=icons,
         to_do=due.to_do(site),
         totals={
             "pages": RunbookPage.query.count(),

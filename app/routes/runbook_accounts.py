@@ -4,7 +4,7 @@ password is kept and who can sign in."""
 
 from flask import abort, flash, redirect, url_for
 
-from ..models import RunbookAccount, RunbookPasswordChange, RunbookPerson, RunbookService, db
+from ..models import RunbookAccount, RunbookFactor, RunbookPasswordChange, RunbookPerson, RunbookService, db
 from ..runbook import due, forms, handover, known
 from .core import _get_site_setting, bp
 from .runbook import in_order, render, runbook_required
@@ -60,6 +60,7 @@ def runbook_account(account_id=None):
         account=account,
         people=_choices(holders),
         marks=known.marks(),
+        kinds=RunbookFactor.KINDS,
         holders=holders,
         news=handover.waiting(account) if account else [],
         change=change if change and change.changed_on == today and handover.can_undo(change) else None,

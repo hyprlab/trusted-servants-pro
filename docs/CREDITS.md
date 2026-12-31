@@ -21,5 +21,10 @@ No outside contributions yet.
   (`app/dynbg_patterns.LICENSE.md`,
   [source](https://github.com/catchspider2002/svelte-svg-patterns)). Refresh
   them with `python scripts/import_pattern_monster.py`.
+- The Run Book's icons are looked up in
+  [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) and
+  [Iconify](https://iconify.design), and downloaded by each install when they
+  are used. The logos belong to their owners. The icon chooser comes from
+  [Tiles](https://github.com/hyprlab/tiles), also by Hyprlab.
 - [Lucide](https://lucide.dev) icons (`app/static/vendor/lucide/`) and
   [lottie-web](https://github.com/airbnb/lottie-web) (`app/static/vendor/lottie/`).

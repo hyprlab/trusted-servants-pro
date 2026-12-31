@@ -5,6 +5,7 @@ main search."""
 from flask import redirect, request, url_for
 
 from ..models import RunbookAccount, RunbookPage, RunbookPayment, RunbookPerson, RunbookService, db
+from ..runbook import icons
 from ..runbook.due import service_url
 from .core import bp
 from .runbook import render, runbook_required
@@ -31,7 +32,7 @@ SEARCHED = (
     (
         ("Account", "key", lambda: by_name(RunbookAccount)),
         ("purpose", "login"),
-        ("kept_in", "support", "notes", "who"),
+        ("kept_in", "support", "notes", "who", "two_factor"),
     ),
     (("Service", "calendar-clock", lambda: by_name(RunbookService)), ("under", "cost"), ("notes",)),
     (
@@ -86,12 +87,19 @@ def _found(row, words, shown, others):
     return {"title": title, "under": under}
 
 
+def _plate(row):
+    """The icon of its own that an account or a service has, if any."""
+    kind = {RunbookAccount: "account", RunbookService: "service"}.get(type(row))
+    ref = icons.of(row) if kind else ""
+    return icons.plate(ref, kind) if ref else ""
+
+
 def _search(query):
     words = query.lower().split()
     for (kind, icon, rows), shown, others in SEARCHED:
         for row in rows():
             if found := _found(row, words, shown, others):
-                yield {**found, "kind": kind, "icon": icon, "url": _address(row)}
+                yield {**found, "kind": kind, "icon": icon, "url": _address(row), "plate": _plate(row)}
 
 
 @bp.route("/runbook/search")

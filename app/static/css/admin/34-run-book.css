@@ -21,7 +21,7 @@
 .rb-people:empty { display: none; }
 .rb-person { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-lg); align-items: end;
   padding: var(--gap-lg); border: 1px solid var(--border); border-radius: var(--r-lg); }
-.rb-person > label:first-of-type { grid-area: 1 / 1 / 2 / -1; padding-right: 80px; }
+.rb-person > label:first-child { grid-area: 1 / 1 / 2 / -1; padding-right: 80px; }
 /* Beside the first field, and as high. */
 .rb-person > [data-row-remove] { grid-area: 1 / 2; place-self: end; height: 36px; }
 .rb-wide { grid-column: 1 / -1; }
@@ -29,8 +29,27 @@
 .rb-services > .rb-person { align-items: start; padding: var(--gap-3xl) 0 var(--gap-xl); border: 0; border-top: 1px solid var(--border); border-radius: 0;
   scroll-margin-top: calc(var(--topbar-h, 56px) + var(--gap-xl)); }
 .rb-service-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm) var(--gap-lg); font-size: var(--fs-sm); }
-/* Where the codes go is asked once there are any. */
-.rb-2fa:not(:has(input:checked)) + label { display: none; }
+/* An icon before a name: in the lists, and beside the field with the name. */
+.rb-named { display: flex; align-items: flex-start; gap: var(--gap-lg); min-width: 0; }
+.rb-named > :last-child { flex: 1; min-width: 0; }
+.rb-head { display: flex; align-items: flex-end; gap: var(--gap-lg); }
+.rb-head > label { flex: 1; min-width: 0; margin: 0; }
+.rb-head > .btn { height: 36px; }
+.rb-head .icon-plate { --size: 38px; }
+.rb-head--title .icon-plate { --size: 46px; }
+.rb-icon-btn { display: block; padding: 0; border: 0; border-radius: 26%; background: none; cursor: pointer; }
+.rb-icon-btn:hover { box-shadow: 0 0 0 2px var(--brand); }
+/* How to get the codes is asked once there are any. */
+.rb-2fa:not(:has(input:checked)) + .rb-factors { display: none; }
+.rb-factors { display: grid; gap: var(--gap-lg); justify-items: start; }
+.rb-factors > .rb-people { width: 100%; gap: var(--gap-xl); }
+.rb-factor { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: var(--gap-sm); }
+.rb-factor > input { grid-column: 2 / -1; }
+.rb-factor-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-lg); background: var(--brand-soft); color: var(--access); }
+.rb-factor-icon > span { display: none; }
+.rb-factor-icon .icon { display: block; width: 18px; height: 18px; }
+.rb-factor[data-kind=""] [data-for=""], .rb-factor[data-kind="app"] [data-for="app"], .rb-factor[data-kind="email"] [data-for="email"], .rb-factor[data-kind="text"] [data-for="text"], .rb-factor[data-kind="call"] [data-for="call"], .rb-factor[data-kind="passkey"] [data-for="passkey"], .rb-factor[data-kind="key"] [data-for="key"], .rb-factor[data-kind="codes"] [data-for="codes"], .rb-factor[data-kind="other"] [data-for="other"] { display: block; }
+.rb-factor-line { display: flex; align-items: center; gap: var(--gap-xs); }
 /* The fields of a card, or of a payment app. */
 .rb-pay:not([hidden]) { display: grid; gap: inherit; min-width: 0; margin: 0; padding: 0; border: 0; }
 .rb-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-lg); align-items: end; }
