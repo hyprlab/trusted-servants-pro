@@ -136,6 +136,21 @@ document.addEventListener("change", e => {
   for (const set of sets) set.hidden = set.disabled = set !== shown;
 });
 
+/** The date on a card as MM/YY while it is typed: the slash goes in after the
+    month, and a month of one digit gets its zero. */
+function asOnCard(typed) {
+  const [, month, slash, year] = typed.match(/^(\d{0,2})\s*([/-]?)\D*(\d{0,4})/);
+  if (month > 12) return `0${month[0]}/${month[1]}${year}`; // 13 to 19: January, then the year
+  if (month.length === 2) return `${month}/${year}`;
+  return month > 1 || (month > 0 && slash) ? `0${month}/${year}` : month;
+}
+document.addEventListener("input", e => {
+  const field = e.target;
+  // Not while something is taken out or changed in the middle.
+  if (!field.matches("[data-card-date]") || e.inputType?.startsWith("delete") || field.selectionEnd < field.value.length) return;
+  field.value = asOnCard(field.value);
+});
+
 // ———— Passwords ————
 
 async function looksSecret(form) {
