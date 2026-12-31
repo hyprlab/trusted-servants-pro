@@ -6,6 +6,12 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Security
+
+- `/mfa-setup` no longer signs an account in on `action=finish` unless that session enrolled. An admin's password alone got past the required two-factor setup.
+- A session waiting at `/mfa-setup` goes on to the code (`begin_sign_in`) when the account was enrolled meanwhile from elsewhere. It was signed in without one for up to ten minutes.
+- The secret being set up is encrypted in the session cookie, which is signed but readable (`app/auth/setup_secret.py`), at sign-in and in Settings > Your Access.
+
 ## [6.18.0] — 2026-12-31
 
 ### Added

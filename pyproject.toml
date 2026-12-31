@@ -192,7 +192,6 @@ sh = 1000
 # 2026-12-17. This list only shrinks: when a change touches one of these,
 # bring it within budget and drop its line.
 "app/auth/mfa.py:mfa_challenge" = "predates the checks; split by concern when next changed"
-"app/auth/mfa.py:mfa_setup" = "predates the checks; split by concern when next changed"
 "app/backup.py:build_export_archive" = "predates the checks; split by concern when next changed"
 "app/backup.py:daily_snapshot" = "predates the checks; split by concern when next changed"
 "app/backup.py:decrypt_archive_file" = "predates the checks; split by concern when next changed"

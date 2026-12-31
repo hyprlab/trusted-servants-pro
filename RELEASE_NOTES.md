@@ -9,6 +9,12 @@ widget.
 
 ## Unreleased
 
+Fixes:
+
+- Two-factor sign-in: someone with only an admin's password could skip the required setup
+- Two-factor sign-in: a sign-in left open on the setup page could get in without a code
+- Two-factor sign-in: the key being set up was readable in the browser's cookie
+
 ## 6.18.0 — 2026-12-31 (latest)
 
 New features:
