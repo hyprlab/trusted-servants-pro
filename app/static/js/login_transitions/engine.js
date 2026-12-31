@@ -9,8 +9,8 @@
 //   TSPTransitions.create(canvas, 'strata', { background: '#fff' })
 //     .then(player => player.play({ onEnd }))
 //
-// create() rejects where the graphics can't do it: the caller has the
-// fallback. WebGL and not WebGPU: browsers offer that one on HTTPS only, and
+// create() rejects where the graphics can't do it, and player.pace() where
+// they are too slow for it: nothing plays then. WebGL and not WebGPU: browsers offer that one on HTTPS only, and
 // Firefox not everywhere.
 const T = window.TSPTransitions = window.TSPTransitions || {};
 T.scenes = T.scenes || {};
@@ -18,6 +18,8 @@ T.DURATION = 2800;  // ms
 T.CLOCK = 1.05;  // seconds of a scene's own motion in that: slowed down
 
 const MAX_PIXELS = 1920 * 1080;
+// How long a frame may take (ms), and how small its picture may get for that.
+const PACE = 12, LEAST = 0.6;
 // Drawn by the processor, which is far too slow. The option against it is not
 // always followed, so the name has to tell. Firefox gives that right away; the
 // others say "WebKit WebGL" and have it in an extension.
@@ -131,6 +133,25 @@ function rgb(color) {
   return Array.from(ctx.getImageData(0, 0, 1, 1).data).slice(0, 3).map(v => v / 255);
 }
 
+// Resolves when the graphics card is done with everything asked so far; false
+// when it takes longer than any that can keep up.
+async function done(gl) {
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), start = performance.now();
+  gl.flush();
+  while (!gl.isContextLost() && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) {
+    if (performance.now() - start > 700) return false;
+    await pause(1);
+  }
+  gl.deleteSync(fence);
+  return !gl.isContextLost();
+}
+
+// A page in the background gets no time to measure anything.
+const seen = () => new Promise(go => {
+  if (!document.hidden) return go();
+  document.addEventListener('visibilitychange', () => go(), { once: true });
+});
+
 // ── A player: one canvas, one scene ────────────────────────────────
 class Player {
   constructor(gl, canvas, key, opts) {
@@ -230,6 +251,23 @@ class Player {
     ]));
     this.scene.draw(this, this.picture);
     T.lens.draw(this);
+  }
+
+  /** Settle on a size this computer can draw in time, by drawing a few frames
+      nobody sees. Rejects where that would be too small. */
+  async pace() {
+    const FRAMES = 4;
+    let best = Infinity;
+    for (let round = 0; round < 3; round++) {
+      await seen();
+      const start = performance.now();
+      for (let i = 0; i < FRAMES; i++) this.draw(0.3 + 0.15 * i);
+      if (!await done(this.gl)) break;
+      best = Math.min(best, (performance.now() - start) / FRAMES);
+    }
+    const quality = Math.sqrt(PACE / best);
+    if (!(quality >= LEAST)) throw new Error('Too slow for the transition: ' + best.toFixed(1) + ' ms a frame');
+    this.quality = Math.min(this.quality, quality);
   }
 
   /** Play from the start, each time another one. */

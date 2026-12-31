@@ -6,8 +6,7 @@
 //   TSPTransitions.stage(split, 'strata').then(stage => stage.play()).then(...)
 //
 // The panes swing open like doors, each time, and a flight goes on from there
-// (engine.js). stage() rejects where that can't run: 'doors' always does, and
-// is what plays then.
+// (engine.js). stage() rejects where the graphics are missing or too slow.
 const T = window.TSPTransitions = window.TSPTransitions || {};
 const wait = ms => new Promise(done => setTimeout(done, ms));
 
@@ -20,24 +19,12 @@ class Stage {
   reset() {
     this.halt();
     this.classes(true, 'login-still');
-    this.classes(false, 'logging-in', 'flying', 'plain', 'fading-white');
+    this.classes(false, 'logging-in', 'flying');
     void this.split.offsetWidth;  // settle before transitions are back
     this.classes(false, 'login-still');
   }
 
   destroy() { this.halt(); }
-}
-
-// Only the doors, onto plain colors that css keeps moving.
-class Doors extends Stage {
-  halt() {}
-
-  async play() {
-    this.classes(true, 'logging-in', 'plain');
-    await wait(1500);
-    this.classes(true, 'fading-white');
-    await wait(450);
-  }
 }
 
 class Flight extends Stage {
@@ -60,10 +47,16 @@ class Flight extends Stage {
   destroy() { this.player.destroy(); }
 }
 
-/** A transition ready to play on a sign-in screen. */
+/** A transition ready to play on a sign-in screen. opts.anyway: however slow
+    the graphics are. */
 T.stage = async function (split, key, opts) {
-  if (key === 'doors') return new Doors(split);
   if (!T.create) throw new Error('The transition is not loaded');
-  const canvas = split.querySelector('.login-warp-canvas');
-  return new Flight(split, await T.create(canvas, key, opts));
+  const player = await T.create(split.querySelector('.login-warp-canvas'), key, opts);
+  try {
+    if (!opts || !opts.anyway) await player.pace();
+  } catch (e) {
+    player.destroy();
+    throw e;
+  }
+  return new Flight(split, player);
 };

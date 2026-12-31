@@ -18,6 +18,8 @@ New features:
 Changes:
 
 - Login Screen: Spectrum transition redone, with a different flow of colors each time
+- Login Screen: no transition on computers too slow for it, straight to the dashboard
+- Login Screen: Warp is the transition of new installs
 - Login Screen: Wave, Particles and the Lattice and Veil transitions are gone
 
 ## 6.13.0 — 2026-12-30 (latest)

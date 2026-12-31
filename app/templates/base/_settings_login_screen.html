@@ -164,21 +164,21 @@
 
             <fieldset class="dynbg-modal-fieldset">
               <legend data-find="login transition, animation, doors, 3d, effect, space, stars, hyperspace">After signing in</legend>
-              <span class="dynbg-modal-tone-label"><b>Login transition</b>{% call chip('Login transition') %}Plays between a successful sign-in and the app: the screen swings open like doors on what you choose here. They are drawn by the graphics card, in any current browser; on a computer that can't, the doors open on plain colors. Spectrum is a different one each time. It is skipped for people whose device asks for less motion.{% endcall %}</span>
+              <span class="dynbg-modal-tone-label"><b>Login transition</b>{% call chip('Login transition') %}Plays between a successful sign-in and the app: the screen swings open like doors on what you choose here. They are drawn by the graphics card, in any current browser; on a computer that is too slow for them, signing in goes straight to the dashboard. Spectrum is a different one each time. It is skipped for people whose device asks for less motion.{% endcall %}</span>
               {% from "_login_transition.html" import login_warp, transition_card, transition_files with context %}
               <div class="fe-dynbg-picker lt-grid" role="radiogroup" aria-label="Login transition" data-lt-picker="{{ transition_files(LOGIN_FLIGHTS) }}">
                 {% for v, name, desc in [
                   ('off', 'None', 'Straight into the app'),
+                  ('warp', 'Warp', 'A jump through the stars'),
                   ('spectrum', 'Spectrum', 'Soft bands of color, never the same twice'),
                   ('strata', 'Strata', 'Through sheets of lit glass'),
                   ('basalt', 'Basalt', 'Among floating crystal cubes'),
                   ('stream', 'Stream', 'Down a current of particles'),
-                  ('warp', 'Warp', 'A jump through the stars'),
                 ] %}
                 {{ transition_card(v, name, desc, lb.transition == v) }}
                 {% endfor %}
               </div>
-              <p class="muted small lt-note" data-lt-note hidden>This browser is running without a graphics card, or has WebGL turned off, so the doors open on plain colors here.</p>
+              <p class="muted small lt-note" data-lt-note hidden>This computer's graphics are too slow for these, or WebGL is turned off, so signing in here goes straight to the dashboard.</p>
               <div class="la-color-actions">
                 <button type="button" class="btn btn-sm" data-lt-full{% if lb.transition == 'off' %} disabled{% endif %}>{{ icon('maximize') }} Play full screen</button>
               </div>

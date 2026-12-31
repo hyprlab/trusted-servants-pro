@@ -58,8 +58,8 @@ DEFAULT_GRADIENT = {
 LOGO_ADAPT = ("off", "light", "dark", "both")
 
 # What plays between signing in and the app (static/js/login_transitions/).
-# All need WebGL 2; without it the screen just opens.
-FLIGHTS = ("spectrum", "strata", "basalt", "stream", "warp")
+# All need WebGL 2 and a card that keeps up; nothing plays without.
+FLIGHTS = ("warp", "spectrum", "strata", "basalt", "stream")
 TRANSITIONS = ("off", *FLIGHTS)
 # Saved under the name of one that is gone: what took its place.
 REPLACED = {"prism": "strata", "lattice": "strata", "veil": "spectrum"}
@@ -67,7 +67,7 @@ REPLACED = {"prism": "strata", "lattice": "strata", "veil": "spectrum"}
 # The sign-in screen of a new install, until an admin changes it: the
 # mesh-gradient dynamic background with a random pastel palette in light
 # mode and a muted one in dark, the fellowship logo recolored with the text
-# in dark mode, and Stream on the way in. The settings row's column defaults
+# in dark mode, and Warp on the way in. The settings row's column defaults
 # read these (app/models/site_settings.py), so they apply to a row created
 # from now on; an install that already has one keeps what it shows today.
 NEW_INSTALL = {
@@ -94,7 +94,7 @@ NEW_INSTALL = {
         }
     ),
     "login_logo_adapt": "dark",
-    "login_transition": "stream",
+    "login_transition": "warp",
 }
 
 _HEX = re.compile(r"#[0-9a-fA-F]{6}")
@@ -126,7 +126,7 @@ def transition(site):
     # No settings row yet: what the row will hold once it is created.
     key = site.login_transition if site else NEW_INSTALL["login_transition"]
     key = REPLACED.get(key, key)
-    return key if key in TRANSITIONS else "spectrum"
+    return key if key in TRANSITIONS else NEW_INSTALL["login_transition"]
 
 
 def normalize_gradient(raw):

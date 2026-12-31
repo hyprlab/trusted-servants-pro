@@ -15,7 +15,9 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Changed
 
-- The Spectrum login transition is a WebGL scene (`scene_spectrum.js`): the same soft bands of color, now along straight lines, arcs, rings or saddles, with random bends, turns, widths and colors. A scene gets a new seed each time it plays. Where WebGL can't run, the doors open on plain moving colors.
+- The Spectrum login transition is a WebGL scene (`scene_spectrum.js`): the same soft bands of color, now along straight lines, arcs, rings or saddles, with random bends, turns, widths and colors. A scene gets a new seed each time it plays.
+- A login transition plays only where the graphics keep up: a few frames are timed while the password is typed (`Player.pace`), and without WebGL, or below 0.6 of the full size, signing in goes straight to the dashboard. It used to play a simpler one there.
+- New installs start with the Warp login transition instead of Stream.
 - Login screens saved with Wave show a gradient in the same colors.
 - `login_appearance.js` is split: text contrast is in `login_ink.js`, the picture in `login_image.js`.
 

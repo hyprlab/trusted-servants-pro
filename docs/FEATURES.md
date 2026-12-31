@@ -122,7 +122,7 @@ things up.
 
 - Light, dark or follow-system for each user.
 - A branded sign-in screen: an image, gradient, solid or dynamic background,
-  and a choice of transitions into the app in 3D (WebGL, with a fallback).
+  and a choice of transitions into the app in 3D (WebGL), skipped on computers too slow for them.
 
 ## Settings
 

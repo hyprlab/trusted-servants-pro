@@ -203,15 +203,6 @@ a.dlog-tree-label:hover { text-decoration: underline; }
   transition: opacity 260ms ease-in; z-index: 0; background: #000; }
 .login-split.logging-in .login-warp { opacity: 1; }
 .login-warp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.login-warp-white { position: absolute; inset: 0; background: var(--bg); opacity: 0;
-  transition: opacity 400ms ease-in; z-index: 3; }
-.login-split.fading-white .login-warp-white { opacity: 1; }
-
-/* Without WebGL: only the doors, onto these. */
-.login-split.plain .login-warp { background: linear-gradient(115deg, #ffd400, #2ee6a0, #2b7bff, #8a4dff, #e63cd0) 0 0 / 260% 100%;
-  animation: login-plain 2.6s linear both; }
-.login-split.plain .login-warp-canvas { visibility: hidden; }
-@keyframes login-plain { to { background-position: 100% 0; } }
 
 /* A 3D transition flies on, and has a way out: the logo is gone by the
    time that opens behind it. */

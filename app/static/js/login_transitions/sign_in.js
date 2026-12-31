@@ -30,14 +30,13 @@ function surfaceStashedFlash() {
   flashes.appendChild(el);
 }
 
-// Prepared while the password is typed. Where the chosen one can't run or
-// isn't ready in time, the doors open all the same.
+// Prepared while the password is typed. Where the graphics are missing or too
+// slow for it, or it isn't ready in time, the way in is direct.
 const ready = form && plays ? T.stage(split, chosen).catch(() => null) : null;
 
 async function enter(url) {
-  const stage = await Promise.race([ready, new Promise(done => setTimeout(done, 600, null))])
-    || await T.stage(split, 'doors');
-  await stage.play();
+  const stage = await Promise.race([ready, new Promise(done => setTimeout(done, 600, null))]);
+  if (stage) await stage.play();
   markEntrance();
   window.location.assign(url);
 }
