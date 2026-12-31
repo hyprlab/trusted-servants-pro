@@ -6,6 +6,10 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+### Security
+
+- The two-factor secret a group is setting up is encrypted in the session cookie, which is signed but readable, at sign-in and from its profile (`marathons/second_factor.py`).
+
 ## [6.18.0-marathon.1] — 2026-12-31
 
 ### Changed

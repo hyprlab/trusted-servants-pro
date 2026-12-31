@@ -6,6 +6,7 @@ group's own profile. The state is on the account (models/second_factor.py)."""
 from flask import flash, redirect, request, session, url_for
 
 from .. import totp
+from ..crypto import decrypt, encrypt
 from ..models import SiteSetting, db
 from ..models.marathons import MarathonAccount
 from . import accounts, settings, times
@@ -104,10 +105,22 @@ def _to_profile():
     return redirect(url_for("marathons.account_profile") + "#two-factor")
 
 
+def _new_secret():
+    """A secret to set up. It waits in the session, encrypted: Flask signs its
+    session cookie but doesn't hide what is in it."""
+    secret = totp.generate_secret()
+    session[SECRET_KEY] = encrypt(secret).decode("ascii")
+    return secret
+
+
+def _held_secret():
+    """The one being set up, or an empty string."""
+    return decrypt(session.get(SECRET_KEY))
+
+
 def _setup_page(account, error="", signed_in=False):
     """The picture to scan. Its secret stays the same until it's used."""
-    secret = session.get(SECRET_KEY) or totp.generate_secret()
-    session[SECRET_KEY] = secret
+    secret = _held_secret() or _new_secret()
     issuer = settings.get(SiteSetting.query.first())["name"]
     qr = totp.qr_data_uri(totp.provisioning_uri(secret, account.email, issuer))
     return page("two_factor", qr=qr, secret=secret, error=error, signed_in=signed_in)
@@ -126,7 +139,7 @@ def two_factor():
     skips = request.form.get("action") == "skip" and not required_of_all()
     if half and (skips or not _to_set_up(account)):
         return _let_in(account)
-    code, secret = request.form.get("code", "").strip(), session.get(SECRET_KEY, "")
+    code, secret = request.form.get("code", "").strip(), _held_secret()
     if request.method == "GET" or not secret:
         return _setup_page(account, signed_in=not half)
     if not totp.verify(secret, code):
@@ -167,7 +180,7 @@ def change_two_factor():
         return _to_profile()
     if action == "on" and not account.mfa_active():
         session.pop(HALF_KEY, None)
-        session[SECRET_KEY] = totp.generate_secret()
+        _new_secret()
         return redirect(url_for("marathons.two_factor"))
     if action == "codes" and account.mfa_active():
         codes = account.new_recovery_codes()

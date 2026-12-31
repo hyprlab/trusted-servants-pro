@@ -5,6 +5,10 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+Fixes:
+
+- the two-factor key a group was setting up was readable in the browser's cookie
+
 ## 6.18.0-marathon.1 — 2026-12-31 (latest)
 
 Changes:
