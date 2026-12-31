@@ -6,6 +6,10 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+### Fixed
+
+- A scrolled page no longer creeps up and down in Firefox while a meeting is on. Firefox held the scroll position to the turning ticks of the time ring, and corrected it at each second of the countdown; `.mx-ring` is now left out of scroll anchoring.
+
 ## [6.19.0-marathon.1] — 2026-12-31
 
 ### Changed

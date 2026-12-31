@@ -5,6 +5,10 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+Fixes:
+
+- a marathon's page crept up and down in Firefox while a meeting was on
+
 ## 6.19.0-marathon.1 — 2026-12-31 (latest)
 
 Changes:
