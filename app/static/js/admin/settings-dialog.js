@@ -380,16 +380,6 @@
       sbBtn.disabled = false;
       sbBtn.textContent = "Save";
     }
-    // The bar is the foot of the section list; on a phone, where the
-    // list and the open pane are separate screens, it moves to the pane.
-    if (sbBar && window.matchMedia) {
-      const phone = window.matchMedia("(max-width: 720px)");
-      const nav = settingsModal.querySelector(".settings-nav");
-      const main = settingsModal.querySelector(".settings-main");
-      const place = () => { const to = phone.matches ? main : nav; if (to && sbBar.parentElement !== to) to.appendChild(sbBar); };
-      place();
-      if (phone.addEventListener) phone.addEventListener("change", place);
-    }
     window.tspSettingsHost = {
       dirty(pane, key, on, save) {
         const id = pane + ":" + key;

@@ -87,14 +87,6 @@
         {% endif %}
         {% endfor %}
       </div>
-      {# Yellow save bar, at the foot of the section list: shown while any
-         pane has unsaved changes (the panes in iframes report theirs);
-         Save commits them all in the background. On a phone admin/settings-dialog.js moves
-         it to the foot of the open pane. #}
-      <div class="fe-save-bar settings-save-bar" id="settings-save-bar" hidden>
-        <span class="fe-save-bar-msg">Unsaved changes</span>
-        <button type="button" class="btn fe-save-bar-btn" id="settings-save-bar-btn">Save</button>
-      </div>
     </nav>
     <div class="settings-main">
     <div class="modal-head settings-main-head">
@@ -179,6 +171,13 @@
         </div>
       </div>
     </div>
+    </div>
+    {# Yellow save bar, in the window's bottom right corner: shown while any
+       section has unsaved changes (the ones in iframes report theirs); Save
+       commits them all in the background. #}
+    <div class="fe-save-bar settings-save-bar" id="settings-save-bar" hidden>
+      <span class="fe-save-bar-msg">Unsaved changes</span>
+      <button type="button" class="btn fe-save-bar-btn" id="settings-save-bar-btn">Save</button>
     </div>
     {# The website's own screens, so the search can say where a setting that
        isn't here lives. #}

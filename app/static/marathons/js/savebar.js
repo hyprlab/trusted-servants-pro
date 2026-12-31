@@ -1,4 +1,4 @@
-/* In TS Pro admin the yellow save bar over the sidebar's account card stands in
+/* In TS Pro admin the yellow save bar in the corner of the window stands in
    for the buttons under a form (.ac-save), which are hidden there
    (35-marathon-admin.css): pressing one of its buttons presses the original.
    On the groups' own pages there is no such bar, and all of this does nothing. */

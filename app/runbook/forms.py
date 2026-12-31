@@ -5,8 +5,9 @@ in to an account."""
 import re
 from datetime import date
 
-from ..models import RunbookAccount, RunbookPayment, RunbookPerson, RunbookService, db
-from . import due, known, secrets
+from ..models import RunbookAccount, RunbookFactor, RunbookPayment, RunbookPerson, RunbookService, db
+from . import due, icons, known, secrets
+from .factors import kind_of
 
 
 class Refused(ValueError):
@@ -98,15 +99,27 @@ def _ticked(model, form, name):
     return model.query.filter(model.id.in_(ids)).all() if ids else []
 
 
+def _factors(account, form):
+    """The ways to get an account's two-factor codes, each a row with its kind
+    and where the code is found. The rows it has are used again."""
+    rows = zip(form.getlist("factor_kind"), form.getlist("factor_detail"), strict=False)
+    typed_in = [(kind, " ".join(detail.split())[:300]) for kind, detail in rows if kind or detail.strip()]
+    before = [*account.factors, *(RunbookFactor() for _ in typed_in)]
+    kept = before[: len(typed_in)]
+    for factor, (kind, detail) in zip(kept, typed_in, strict=True):
+        factor.kind = kind if kind in RunbookFactor.KINDS else kind_of(detail)
+        factor.detail = detail
+    return kept
+
+
 def account(row, form):
     _named(row, form)
-    sizes = {"purpose": 300, "login": 200, "kept_in": 300, "second_factor": 300, "support": 300}
+    sizes = {"purpose": 300, "login": 200, "kept_in": 300, "support": 300}
     for name, size in sizes.items():
         setattr(row, name, text(form, name, size))
     row.has_two_factor = form.get("has_two_factor") == "1"
-    if not row.has_two_factor:
-        row.second_factor = ""
-    row.url = link(form, "url")
+    row.factors = _factors(row, form) if row.has_two_factor else []
+    row.url, row.icon = link(form, "url"), icons.chosen(form.get("icon", ""))
     before, row.changed_on = row.changed_on, day(form, "changed_on", "Password last changed")
     row.notes = long_text(form, "notes")
     row.people = list(dict.fromkeys([*_ticked(RunbookPerson, form, "person"), *_new_people(form)]))
@@ -115,13 +128,14 @@ def account(row, form):
     services(row, form)
 
 
-_SERVICE = ("id", "name", "due_on", "every_months", "remind_days", "cost", "payment_id", "notes")
+_SERVICE = ("id", "icon", "name", "due_on", "every_months", "remind_days", "cost", "payment_id", "notes")
 
 
 def _service(row, typed):
     row.name = text(typed, "name", 160)
     if not row.name:
         raise Refused("Give the service a name.")
+    row.icon = icons.chosen(typed["icon"])
     before = row.due_on, row.every_months
     row.due_on = day(typed, "due_on", row.name, required=True)
     row.every_months = number(typed, "every_months", 12, 120)
@@ -204,7 +218,7 @@ _FREE_TEXT = (
     "purpose",
     "login",
     "kept_in",
-    "second_factor",
+    "factor_detail",
     "notes",
     "role",
     "cost",
@@ -227,5 +241,6 @@ def slips(form, row=None):
     if form.get("not_secret") == "1":
         return []
     rows = [row, *getattr(row, "services", [])]
-    before = "\n".join(str(getattr(r, name, "") or "") for r in rows for name in _FREE_TEXT)
+    before = [str(getattr(r, name, "") or "") for r in rows for name in _FREE_TEXT]
+    before = "\n".join([*before, *(f.detail for f in getattr(row, "factors", []))])
     return secrets.find(typed(form), before)

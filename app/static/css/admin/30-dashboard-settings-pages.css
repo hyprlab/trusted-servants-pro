@@ -307,14 +307,11 @@ html.in-settings .modal:not(.settings-sub) > .modal-backdrop { background: trans
    so Tab doesn't wander into it. */
 #settings-modal .settings-main { overflow: clip; }
 #settings-modal .settings-main > .settings-body,
-#settings-modal .settings-main > .settings-save-bar,
 html.in-settings .embed-content {
   transition: transform var(--sub-ms) var(--sub-ease), visibility 0s linear 0s; }
 #settings-modal .settings-main.settings-pushed > .settings-body,
-#settings-modal .settings-main.settings-pushed > .settings-save-bar,
 html.in-settings.settings-pushed .embed-content { transform: translateX(-100%); visibility: hidden;
   transition: transform var(--sub-ms) var(--sub-ease), visibility 0s linear var(--sub-ms); }
-#settings-modal .settings-main.settings-pushed > .settings-save-bar { transform: translateX(calc(-100% - 24px)); }
 html.in-settings body.embed { overflow-x: clip; }
 .settings-sub-instant > *, html.settings-sub-instant .embed-content { transition: none !important; }
 .modal.settings-sub:not(#settings-modal) .modal-panel > form { flex: 1 0 auto; display: flex; flex-direction: column;

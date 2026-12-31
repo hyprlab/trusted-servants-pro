@@ -60,8 +60,8 @@ html body .mx-account.mxa-editor {
 .mxa-editor .ac-save { position: static; padding: 0; background: none; box-shadow: none; }
 body.has-fe-save-bar .mxa-editor .ac-save:has([data-dirty]) { display: none; }
 #fe-save-bar.mxa-bar .fe-save-bar-msg { white-space: normal; }
-#fe-save-bar.mxa-bar .btn { flex-basis: auto; }
-#fe-save-bar .mxa-undo { background: transparent; color: #422006; border-color: #422006; padding: 6px 14px; box-shadow: none; }
+#fe-save-bar .mxa-undo { flex: none; padding: 5px 10px; background: transparent; color: #422006; border-color: #422006; font-size: var(--fs-2xs); box-shadow: none; }
+#fe-save-bar .mxa-undo + .btn { margin-left: calc(var(--gap-xs) - var(--gap-lg)); }
 #fe-save-bar .mxa-undo:hover { background: rgba(66, 32, 6, 0.12); }
 /* The pages of a group and a marathon (marathon_admin/group.html, marathon.html):
    its marathons or meetings, and the rest in the settings column of a studio. No

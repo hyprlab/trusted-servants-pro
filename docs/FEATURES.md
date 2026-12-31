@@ -94,15 +94,20 @@ things up.
 
 ## Run book
 
-- For admins only: procedures with outlines to start from and earlier versions,
-  the accounts the group depends on, their services and people.
+- For admins only: procedures with earlier versions, the accounts the group
+  depends on, their services and people.
+- Starts with procedures for updating, backing up and restoring TS Pro, and
+  has outlines for more.
 - Says where each password is kept and who can sign in, never the password.
+- Finds the logo of each account and service by itself, with a chooser for
+  another icon or your own.
+- Lists every two-factor method of an account, by kind.
 - Payment methods, and which services are billed to each: cards by their last
   four digits, PayPal, Venmo, Cash App and Zelle.
 - Emails before a service renews, and reminders to check a procedure again.
 - Lists the passwords to change when someone leaves, and who still needs a
   shared one after it changes.
-- An offline copy to print or download.
+- An offline copy to print or download as a PDF.
 
 ## Alert bar
 

@@ -617,6 +617,7 @@ class SiteSetting(db.Model):
     # or committee).
     blog_enabled = db.Column(db.Boolean, nullable=False, default=False)
     runbook_enabled = db.Column(db.Boolean, nullable=False, default=False)  # admins only, always
+    runbook_seeded = db.Column(db.Boolean, nullable=False, default=False)  # has had its first procedures
     blog_required_role = db.Column(db.String(32), nullable=False, default="admin")
     frontend_blog_list_template = db.Column(db.String(64), nullable=False, default="magazine")
     frontend_blog_list_width_mode = db.Column(db.String(16), nullable=False, default="site")

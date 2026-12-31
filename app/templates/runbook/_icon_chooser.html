@@ -1,0 +1,28 @@
+{#- The icon chooser (js/admin/icon-chooser.js), from Tiles: one search over
+    app logos, Iconify and the uploads. runbook-icons.js opens it. -#}
+<div class="modal icon-chooser" id="icon-chooser" aria-hidden="true"
+     data-search-url="{{ url_for('main.runbook_icon_search') }}" data-upload-url="{{ url_for('main.frontend_custom_icon_upload') }}"
+     data-delete-url="{{ url_for('main.frontend_custom_icon_delete', cid=0) }}">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="icon-chooser-title">
+    <div class="modal-head"><h2 id="icon-chooser-title">Choose an icon</h2><button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button></div>
+    <div class="ic-cols">
+      <div class="ic-side">
+        <div class="fb-search">{{ icon('search') }}<input type="search" aria-label="Search icons" autocomplete="off" spellcheck="false" data-ic-query></div>
+        <div class="ic-rail" role="tablist" aria-orientation="vertical" aria-label="Where to look">
+          {% for key, ico, label in (('all', 'search', 'Everywhere'), ('logos', 'layout-grid', 'App logos'), ('mdi', 'star', 'Material'), ('fa', 'heart', 'Font Awesome'), ('iconify', 'globe', 'Iconify'), ('uploads', 'upload', 'Your uploads')) %}<button type="button" class="fb-side-link" role="tab" data-ic-in="{{ key }}">{{ icon(ico) }}<span>{{ label }}</span></button>
+          {% endfor %}</div>
+        <div class="ic-color"><label class="mode-toggle user-edit-toggle"><input type="checkbox" data-ic-tint><span class="mode-track"><span class="mode-thumb"></span></span><span class="user-edit-toggle-label"><b>Color</b></span></label><input type="color" value="#0b5cff" aria-label="Color of the icon" data-ic-color data-no-token-picker disabled></div>
+      </div>
+      <div class="ic-main">
+        <div class="ic-bar"><span class="muted small" role="status" data-ic-status></span>
+          <label class="btn btn-sm">{{ icon('upload') }} Upload<input type="file" accept=".svg,.png,image/svg+xml,image/png" multiple hidden data-ic-upload></label></div>
+        <div class="ic-results" data-ic-results></div>
+        <div class="fb-empty" data-ic-blank hidden></div>
+        <div class="ic-drop" data-ic-drop hidden>Drop PNG or SVG files to upload them</div>
+      </div>
+    </div>
+    <div class="modal-foot"><button type="button" class="btn" data-ic-pick="none">No icon</button><button type="button" class="btn" data-ic-pick="">{{ icon('sparkles') }} Pick automatically</button></div>
+  </div>
+</div>
+<script type="module" src="{{ url_for('static', filename='js/admin/icon-chooser.js', v=app_build_id) }}"></script>

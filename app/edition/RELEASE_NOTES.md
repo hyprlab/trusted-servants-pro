@@ -5,6 +5,11 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+Changes:
+
+- update to TS Pro 6.18.0
+- the yellow save bar is in the bottom right corner of the window, and of the Settings window
+
 ## 6.14.0-marathon.1 — 2026-12-30 (latest)
 
 New features:

@@ -1,0 +1,46 @@
+/* Icons with a logo (app/icon_library/) and the dialog to choose one
+   (runbook/_icon_chooser.html), from Tiles. */
+.icon-plate { --size: 36px; flex: none; display: grid; place-items: center; width: var(--size); height: var(--size);
+  border-radius: calc(var(--size) * .26); overflow: hidden; background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); }
+.icon-plate > :is(img, svg) { display: block; width: 66%; height: 66%; object-fit: contain; }
+.icon-plate > .icon { width: 50%; height: 50%; color: var(--muted); }
+/* A logo that is all light or all dark gets a plate it can be seen on. */
+[data-theme="light"] .icon-plate[data-shade="pale"] { background: #2b3040; }
+[data-theme="dark"] .icon-plate[data-shade="dark"] { background: #dfe2ea; }
+
+.icon-chooser .modal-panel { max-width: 980px; height: min(740px, 90vh); }
+.ic-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 236px minmax(0, 1fr); }
+.ic-side { display: flex; flex-direction: column; gap: var(--gap-xl); padding: var(--gap-xl); overflow-y: auto; border-right: 1px solid var(--border); background: var(--panel-2); }
+.ic-rail { display: grid; gap: 2px; }
+.ic-rail .fb-side-link { width: 100%; border: 0; background: none; font: inherit; font-size: var(--fs-sm); text-align: left; color: var(--text); cursor: pointer; }
+.ic-rail .fb-side-link[aria-current="true"] { background: var(--brand-soft); color: var(--access); }
+.ic-rail .fb-side-link::before { display: none; }
+.ic-color { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-sm); margin-top: auto; }
+.ic-color input[type="color"] { flex: none; width: 36px; height: 30px; padding: 0; }
+.ic-color input[type="color"]:disabled { opacity: .35; }
+.ic-main { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.ic-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-lg); padding: var(--gap-lg) var(--gap-xl); }
+.ic-results { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 4px; align-content: start; padding: 4px var(--gap-xl) var(--gap-xl); }
+.ic-results[hidden] { display: none; }
+.ic-cell { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; padding: 12px 6px 9px; border-radius: var(--r-lg); cursor: pointer; }
+.ic-cell:hover { background: var(--hover); }
+.ic-cell:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.ic-cell.is-current { box-shadow: inset 0 0 0 2px var(--brand); }
+.ic-cell .icon-plate { --size: 52px; }
+.ic-cell.is-waiting .icon-plate { opacity: .5; }
+.ic-name { width: 100%; font-size: var(--fs-xs); text-align: center; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ic-from { margin-top: -6px; font-size: var(--fs-2xs); color: var(--muted); opacity: .8; }
+.ic-delete { position: absolute; top: 2px; right: 2px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--r-sm); background: none; color: var(--danger); font-size: var(--fs-lg); line-height: 1; cursor: pointer; opacity: 0; }
+.ic-cell:is(:hover, :focus-within) .ic-delete { opacity: 1; }
+@media (hover: none) { .ic-delete { opacity: 1; } }
+.ic-main > .fb-empty { margin: auto; max-width: 46ch; }
+.ic-main > .fb-empty[hidden], .ic-drop[hidden] { display: none; }
+.ic-ideas { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap-xs); }
+.ic-drop { position: absolute; inset: 10px; display: grid; place-items: center; border: 2px dashed var(--brand); border-radius: var(--r-lg); font-weight: 600; background: color-mix(in srgb, var(--panel) 92%, transparent); }
+@media (max-width: 760px) {
+  .ic-cols { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+  .ic-side { gap: var(--gap-sm); overflow: visible; border-right: 0; border-bottom: 1px solid var(--border); }
+  .ic-rail { display: flex; overflow-x: auto; }
+  .ic-rail .fb-side-link { width: auto; white-space: nowrap; }
+  .ic-rail .icon, .ic-color { display: none; }
+}

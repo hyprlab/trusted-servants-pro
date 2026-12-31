@@ -26,11 +26,6 @@ _ROUTES = {
     "posts",
     "readings",
     "recovery_contacts",
-    "runbook",
-    "runbook_accounts",
-    "runbook_payments",
-    "runbook_people",
-    "runbook_records",
     "search_runbook",
     "stories",
     "template_saves",
@@ -39,6 +34,7 @@ _ROUTES = {
     "zoom",
 }
 _MODULES = {"app.mcp", *(f"app.routes.{name}" for name in _ROUTES)}
+_RUN_BOOK = "app.routes.runbook"  # its files all start with this
 
 # Single addresses in files the edition uses: the website switch, the
 # Fellowship website's overview and what only the modules above need.
@@ -66,7 +62,8 @@ def is_closed(endpoint):
     view = current_app.view_functions.get(endpoint or "")
     if view is None or endpoint in _OPEN:
         return False
-    return endpoint in _ENDPOINTS or view.__module__ in _MODULES
+    module = view.__module__
+    return endpoint in _ENDPOINTS or module in _MODULES or module.startswith(_RUN_BOOK)
 
 
 def _refuse():

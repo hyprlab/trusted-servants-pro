@@ -351,25 +351,6 @@ form[data-savebar-row].is-dirty {
   background: color-mix(in srgb, #422006 35%, transparent);
 }
 
-/* Iframe-local save bar lives inside users.html which renders inside
-   the settings-frame iframe. Pin to bottom-left of the iframe
-   viewport so it stays anchored even as the user scrolls the long
-   users list. Use a compound selector that beats ``.settings-save-bar``
-   (which sets position: absolute later in this file) on specificity
-   without resorting to !important. */
-.fe-save-bar.users-save-bar {
-  position: fixed;
-  left: 16px;
-  right: auto;
-  bottom: 16px;
-  width: auto;
-  max-width: calc(100vw - 32px);
-  z-index: 60;
-}
-@media (max-width: 700px) {
-  .fe-save-bar.users-save-bar { left: 12px; right: 12px; bottom: 12px; max-width: none; }
-}
-
 .nav-badge { display: inline-block; background: var(--brand, #0b5cff); color: #fff; border-radius: var(--r-pill);
   font-size: var(--fs-2xs); font-weight: 700; padding: 1px 7px; margin-left: 6px; vertical-align: middle; }
 /* Live attention chips render in the DOM at all times (hidden at 0) so the
@@ -395,8 +376,7 @@ form[data-savebar-row].is-dirty {
    dynamically-appended trigger modal (the template-settings modal
    is built and appended at runtime), which would otherwise leave
    the picker rendered BEHIND the modal that opened it. Bumping
-   z-index here keeps them safely above content modals (100) and
-   below the sticky save bar (110). */
+   z-index here keeps them safely above content modals (100). */
 .modal#dynbg-picker-modal,
 .modal#media-picker-modal,
 .modal#icon-picker-modal { z-index: 105; }
@@ -426,8 +406,6 @@ form[data-savebar-row].is-dirty {
 .modal-body { padding: var(--content-px); overflow-y: auto; overflow-x: hidden; display: flex;
   flex-direction: column; gap: var(--gap-lg); flex: 1 1 auto; min-height: 0; }
 .modal-body > form.form { flex: 0 0 auto; }
-/* 20px vertical: the yellow save bar docks into this strip's left half
-   while a dialog is open, and less looked cramped against the edge. */
 .modal-foot { flex-shrink: 0; padding: 20px var(--content-px); border-top: 1px solid var(--border);
   display: flex; justify-content: flex-end; gap: var(--gap-md); }
 
@@ -473,12 +451,10 @@ form[data-savebar-row].is-dirty {
   .has-pane .menu-btn { display: grid; place-items: center; }
   .has-pane .sidebar.open { transform: none; visibility: visible; z-index: 30; box-shadow: var(--shadow-hover);
     transition: transform var(--sub-ms) var(--sub-ease), visibility 0s linear 0s; }
-  .has-pane .fe-save-bar { display: none; }
 }
 @media (max-width: 900px) {
   .modal--drawer { width: 100%; }
   .modal.modal--drawer > .modal-panel { border-left: 0; }
-  .has-pane .fe-save-bar { display: none; }
 }
 .modal--drawer.pane-still, .modal.modal--drawer.pane-still > .modal-panel { transition: none; }
 @media (prefers-reduced-motion: reduce) {

@@ -35,6 +35,7 @@ def _amount(cost):
 
 COLUMNS = {
     "name": lambda r: r.name.lower(),
+    "site": lambda r: r.account.site,
     "due": lambda r: None if r.is_done else due.renews_on(r, due.today(_get_site_setting())),
     "repeats": lambda r: r.every_months or None,
     "cost": lambda r: _amount(r.cost),

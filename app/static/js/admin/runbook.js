@@ -10,11 +10,11 @@ function addRow(button) {
   const kind = button.dataset.rowAdd;
   const row = document.getElementById(kind).content.firstElementChild.cloneNode(true);
   button.form.querySelector(`[data-rows="${kind}"]`).append(row);
-  row.querySelector("input:not([type=hidden])").focus();
+  row.querySelector("select, input:not([type=hidden])").focus();
 }
 /** Take a row off. A service that exists is deleted when the page is saved. */
 function removeRow(button) {
-  const { form } = button, rows = button.closest("[data-rows]"), row = button.closest(".rb-person");
+  const { form } = button, rows = button.closest("[data-rows]"), row = button.closest(".rb-person, .rb-factor");
   const id = row.querySelector("[name=service_id]")?.value;
   if (id) form.append(Object.assign(document.createElement("input"), { type: "hidden", name: "service_gone", value: id }));
   row.remove();
@@ -24,6 +24,15 @@ document.addEventListener("click", e => {
   const add = e.target.closest("[data-row-add]"), remove = e.target.closest("[data-row-remove]");
   if (add) addRow(add);
   if (remove) removeRow(remove);
+});
+
+// A two-factor method shows the icon of its kind, and asks for what goes with it.
+document.addEventListener("change", e => {
+  if (!e.target.matches("[name=factor_kind]")) return;
+  const row = e.target.closest(".rb-factor"), detail = row.querySelector("[name=factor_detail]");
+  row.dataset.kind = e.target.value;
+  detail.placeholder = e.target.selectedOptions[0].dataset.hint;
+  detail.setAttribute("aria-label", detail.placeholder);
 });
 
 // ———— Choosing who can sign in from those who are known ————

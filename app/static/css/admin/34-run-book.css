@@ -3,6 +3,11 @@
 /* A side pane narrows the list: drop the columns that matter least. */
 .rb-main { container-type: inline-size; }
 @container (max-width: 640px) { .rb-main .fb-col-wide { display: none; } }
+@container (max-width: 560px) { .rb-main .fb-col { display: none; } .rb-main .fb-sub--narrow { display: block; } }
+/* The websites are a column where there is room for it, else under the name. */
+.rb-site-line { display: none; }
+@container (max-width: 900px) { .rb-sites .fb-col-wide { display: none; } }
+@container (max-width: 720px) { .rb-sites .rb-link { display: none; } .rb-site-line { display: block; } }
 /* An entry keeps its two columns beside the parts of the run book, where the
    shared rule (29) has them one under the other. */
 @container (min-width: 680px) and (max-width: 900px) {
@@ -10,18 +15,24 @@
   .rb-main .st-body--split > .st-controls { border-left: 1px solid var(--border); border-radius: 0 var(--radius) var(--radius) 0; }
 }
 .fb-tbl .rb-wrap { white-space: normal; min-width: 150px; max-width: 260px; overflow-wrap: anywhere; }
+.rb-site { display: inline-flex; align-items: center; gap: var(--gap-2xs); max-width: 100%; }
+.rb-site > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-site > .icon { flex: none; width: 13px; height: 13px; }
 .rb-reach { display: block; }
 .rb-reach a { color: inherit; }
 .rb-gone { color: var(--muted); text-decoration: line-through; }
 .fb-pick-main > .card.fb.lst > :is(.glist, .data-card-head):first-child { margin-top: 16px; }
 .rb-main .glist-actions { gap: var(--gap-sm); }
-/* Four long buttons wrap, so their label has a line of its own. */
-.rb-outlines > span { flex: 0 0 100%; }
+.rb-outlines { margin-top: var(--gap-2xl); }
+.rb-outlines > h3 { margin: 0; font-size: var(--fs-md); }
+.rb-outlines > .alert-starters { margin-top: var(--gap-lg); }
+/* The buttons wrap, so the name of their section has a line of its own. */
+.rb-outlines > .alert-starters > span { flex: 0 0 100%; }
 .rb-people { display: grid; gap: var(--gap-sm); }
 .rb-people:empty { display: none; }
 .rb-person { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-lg); align-items: end;
   padding: var(--gap-lg); border: 1px solid var(--border); border-radius: var(--r-lg); }
-.rb-person > label:first-of-type { grid-area: 1 / 1 / 2 / -1; padding-right: 80px; }
+.rb-person > label:first-child { grid-area: 1 / 1 / 2 / -1; padding-right: 80px; }
 /* Beside the first field, and as high. */
 .rb-person > [data-row-remove] { grid-area: 1 / 2; place-self: end; height: 36px; }
 .rb-wide { grid-column: 1 / -1; }
@@ -29,8 +40,27 @@
 .rb-services > .rb-person { align-items: start; padding: var(--gap-3xl) 0 var(--gap-xl); border: 0; border-top: 1px solid var(--border); border-radius: 0;
   scroll-margin-top: calc(var(--topbar-h, 56px) + var(--gap-xl)); }
 .rb-service-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm) var(--gap-lg); font-size: var(--fs-sm); }
-/* Where the codes go is asked once there are any. */
-.rb-2fa:not(:has(input:checked)) + label { display: none; }
+/* An icon before a name: in the lists, and beside the field with the name. */
+.rb-named { display: flex; align-items: flex-start; gap: var(--gap-lg); min-width: 0; }
+.rb-named > :last-child { flex: 1; min-width: 0; }
+.rb-head { display: flex; align-items: flex-end; gap: var(--gap-lg); }
+.rb-head > label { flex: 1; min-width: 0; margin: 0; }
+.rb-head > .btn { height: 36px; }
+.rb-head .icon-plate { --size: 38px; }
+.rb-head--title .icon-plate { --size: 46px; }
+.rb-icon-btn { display: block; padding: 0; border: 0; border-radius: 26%; background: none; cursor: pointer; }
+.rb-icon-btn:hover { box-shadow: 0 0 0 2px var(--brand); }
+/* How to get the codes is asked once there are any. */
+.rb-2fa:not(:has(input:checked)) + .rb-factors { display: none; }
+.rb-factors { display: grid; gap: var(--gap-lg); justify-items: start; }
+.rb-factors > .rb-people { width: 100%; gap: var(--gap-xl); }
+.rb-factor { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: var(--gap-sm); }
+.rb-factor > input { grid-column: 2 / -1; }
+.rb-factor-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-lg); background: var(--brand-soft); color: var(--access); }
+.rb-factor-icon > span { display: none; }
+.rb-factor-icon .icon { display: block; width: 18px; height: 18px; }
+.rb-factor[data-kind=""] [data-for=""], .rb-factor[data-kind="app"] [data-for="app"], .rb-factor[data-kind="email"] [data-for="email"], .rb-factor[data-kind="text"] [data-for="text"], .rb-factor[data-kind="call"] [data-for="call"], .rb-factor[data-kind="passkey"] [data-for="passkey"], .rb-factor[data-kind="key"] [data-for="key"], .rb-factor[data-kind="codes"] [data-for="codes"], .rb-factor[data-kind="other"] [data-for="other"] { display: block; }
+.rb-factor-line { display: flex; align-items: center; gap: var(--gap-xs); }
 /* The fields of a card, or of a payment app. */
 .rb-pay:not([hidden]) { display: grid; gap: inherit; min-width: 0; margin: 0; padding: 0; border: 0; }
 .rb-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-lg); align-items: end; }
@@ -87,9 +117,13 @@
 .rb-side-actions > .rb-changed { margin-left: 0; }
 .rb-side-actions { display: flex; flex-wrap: wrap; gap: var(--gap-sm); margin-top: var(--gap-lg); }
 .rb-old { margin: 0 0 var(--stack-gap); }
+/* Text to read, not a column of fields: its margins fall together. */
+.rb-read > .st-body > .rich-content { display: block; }
 .rb-read .rich-content > :first-child { margin-top: 0; }
 .rb-read .rich-content :is(h1, h2, h3) { line-height: 1.3; }
 .rb-read .rich-content li + li { margin-top: 4px; }
+.rb-read .rich-content table { width: 100%; margin: var(--gap-lg) 0; border-collapse: collapse; }
+.rb-read .rich-content :is(th, td) { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 .rb-versions { list-style: none; margin: 0; padding: 0; }
 .rb-versions li { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-sm); padding: 6px 0; }
 .rb-versions li + li { border-top: 1px solid var(--border); }
