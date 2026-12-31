@@ -6,6 +6,8 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+## [6.18.0-marathon.1] — 2026-12-31
+
 ### Changed
 
 - Merge TS Pro 6.18.0. Every route file of the Run Book is closed by its name, new ones like `runbook_icons` too, and its procedures aren't added here.
