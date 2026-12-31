@@ -1,18 +1,20 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """An admin's controls over one account's access: unlocking it, sending it a
-link for a new password, allowing self-service reset and requiring
+link for a new password or assigning one, allowing self-service reset and requiring
 two-factor sign-in."""
 
 from datetime import datetime
 
 from flask import flash, jsonify, redirect, request, url_for
 from flask_login import current_user, login_required
+from werkzeug.security import generate_password_hash
 
 from ..models import User, db
 from . import password_emails, password_links
 from .blueprint import bp
 from .lockout import clear_user_lockout
 from .login import _is_safe_url
+from .policy import generate_password
 
 
 @bp.route("/users/<int:uid>/unlock", methods=["POST"])
@@ -62,28 +64,23 @@ def _log_link(user, *, emailed, stopped):
     activity.log("password.link", entity_type="user", entity_id=user.id, summary=said)
 
 
-@bp.route("/users/<int:uid>/reset_password", methods=["POST"])
-@login_required
-def users_reset_password(uid):
-    """Send an account a link for a new password. With ``send_email=0`` the
-    answer is the link itself, as JSON, for the admin to pass on: for
-    someone without email, or an install that can't send any. The admin
-    never learns the password."""
-    if not current_user.is_admin():
-        return redirect(url_for("main.index"))
-    by_email = request.form.get("send_email", "1") == "1"
+def _assign_password(user):
+    """Give the account a generated password at once and return it, for the
+    admin to pass on. Every link it has stops working."""
+    from .. import activity
 
-    def refuse(message, status=400):
-        if not by_email:
-            return jsonify(error=message), status
-        flash(message, "danger")
-        return _back()
+    password = generate_password(email=user.email)
+    user.set_password_hash(generate_password_hash(password))
+    password_links.cancel(user)
+    db.session.commit()
+    clear_user_lockout(user.username)
+    activity.close_session(user, reason="admin_reset")
+    said = f"Assigned {user.email} a new password"
+    activity.log("password.assign", entity_type="user", entity_id=user.id, summary=said)
+    return password
 
-    user = db.session.get(User, uid)
-    if user is None:
-        return refuse("User not found.", 404)
-    if user.disabled:
-        return refuse(f"{user.display_name} is disabled, so a link wouldn't work. Turn the account on first.")
+
+def _send_link(user, by_email, refuse):
     kind = "admin" if user.has_password else "invite"
     link, url = password_links.issue(user, kind, by=current_user)
     if by_email:
@@ -102,6 +99,37 @@ def users_reset_password(uid):
         return jsonify(url=url, valid_for=password_links.valid_for(kind))
     flash(f"Link sent to {user.email}. It works once, for {password_links.valid_for(kind)}.", "success")
     return _back()
+
+
+@bp.route("/users/<int:uid>/reset_password", methods=["POST"])
+@login_required
+def users_reset_password(uid):
+    """Send an account a link for a new password. With ``send_email=0`` the
+    answer is the link itself, as JSON, for the admin to pass on: for
+    someone without email, or an install that can't send any. With
+    ``assign=1`` it is a password the account has from then on, for someone
+    who can't open a link either."""
+    if not current_user.is_admin():
+        return redirect(url_for("main.index"))
+    assign = request.form.get("assign") == "1"
+    by_email = not assign and request.form.get("send_email", "1") == "1"
+
+    def refuse(message, status=400):
+        if not by_email:
+            return jsonify(error=message), status
+        flash(message, "danger")
+        return _back()
+
+    user = db.session.get(User, uid)
+    if user is None:
+        return refuse("User not found.", 404)
+    if user.disabled:
+        return refuse(f"{user.display_name} is disabled, so it can't sign in. Turn the account on first.")
+    if assign:
+        if user.id == current_user.id:
+            return refuse("Get a link for your own password.")
+        return jsonify(password=_assign_password(user))
+    return _send_link(user, by_email, refuse)
 
 
 @bp.route("/users/<int:uid>/reset-allowed", methods=["POST"])

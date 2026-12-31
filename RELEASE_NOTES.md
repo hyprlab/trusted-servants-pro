@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- Reset password: generate and assign a password for someone who can't open a link
+
 ## 6.13.0 — 2026-12-30 (latest)
 
 New features:

@@ -85,10 +85,10 @@ be turned on again.
 
 ## Passwords
 
-Nobody chooses a password for TS Pro, and none is ever emailed. People get a
+Nobody makes up a password for TS Pro, and none is ever emailed. People get a
 link, and the page it opens makes a strong password for them: 16 random letters
 and digits in four groups, such as `k7mQ-Tf3w-9hXe-Rv2n`. They save it, type it
-back once, and are signed in. Admins never see it.
+back once, and are signed in. Nobody else sees it.
 
 | Link | Works for |
 | --- | --- |
@@ -105,6 +105,11 @@ back once, and are signed in. Admins never see it.
   user's menu, then **Email the link**. **Get a link** shows it instead, to pass
   on yourself: for someone without email, or when TS Pro can't send any. Whoever
   opens it gets the password, so send it only to them.
+- For someone who can't open a link, choose **Generate and assign** in the same
+  place. It gives the account a strong password at once, shows it to you to
+  pass on, ends the old one and signs the account out. Two-factor sign-in stays
+  on. They can replace it with one that only they know with **Forgot
+  password?**.
 - **Stop the old password now** is for an account someone else may be using: it
   signs the account out at once, and only the link gets it back.
 - Watchtower lists the links of the last 30 days under **Access requests**.

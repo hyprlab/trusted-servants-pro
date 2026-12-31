@@ -6,6 +6,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- "Generate and assign" in the Reset password pane gives an account a generated password at once and shows it to the admin, for people who can't open a link. It ends the old password, every link and every session, clears a lockout, and is logged as `password.assign`. It is not offered on the admin's own account.
+
 ## [6.13.0] — 2026-12-30
 
 ### Added
