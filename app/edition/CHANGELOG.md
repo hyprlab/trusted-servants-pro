@@ -6,6 +6,8 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+## [6.19.0-marathon.1] — 2026-12-31
+
 ### Changed
 
 - TS Pro 6.19.0.
