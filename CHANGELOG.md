@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.16.0] — 2026-12-31
+
 ### Added
 
 - The Run Book's accounts and services have a Website column (`RunbookAccount.site`, `site_link` in `runbook/_parts.html`): the address of the sign-in page, opened in a new tab. A service has that of its account. In a narrow list it is under the name.

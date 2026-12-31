@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 6.16.0 — 2026-12-31 (latest)
+
 New features:
 
 - Run Book: column with the website of each account and service
@@ -17,7 +19,7 @@ Changes:
 
 - Run Book: Edit in the … menu of each row
 
-## 6.15.0 — 2026-12-31 (latest)
+## 6.15.0 — 2026-12-31
 
 New features:
 
