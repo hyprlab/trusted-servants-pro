@@ -6,9 +6,14 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- The Run Book's accounts and services have a Website column (`RunbookAccount.site`, `site_link` in `runbook/_parts.html`): the address of the sign-in page, opened in a new tab. A service has that of its account. In a narrow list it is under the name.
+
 ### Changed
 
 - Edit is the first choice of a row's … menu in the Run Book's accounts, services, payment methods and people, as in its procedures, in place of a button beside it.
+- The Run Book's lists fold their columns under the name by the width of the list, so they no longer run out of the card on a small window or beside a side pane.
 
 ## [6.15.0] — 2026-12-31
 

@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- Run Book: column with the website of each account and service
+
 Changes:
 
 - Run Book: Edit in the … menu of each row

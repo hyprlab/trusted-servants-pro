@@ -22,6 +22,7 @@ from .runbook_records import (
 
 COLUMNS = {
     "name": lambda a: a.name.lower(),
+    "site": lambda a: a.site,
     "kept": lambda a: a.kept_in.lower(),
     "who": lambda a: a.who.lower(),
     "changed": lambda a: a.changed_on,

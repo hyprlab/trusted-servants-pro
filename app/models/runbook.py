@@ -5,6 +5,7 @@ with. It says where a password is kept, never what it is, and has only the
 last four digits of a card (app/runbook/)."""
 
 from datetime import datetime
+from urllib.parse import urlsplit
 
 from .base import db
 
@@ -117,6 +118,11 @@ class RunbookAccount(db.Model):
     factors = db.relationship(  # the ways to get its two-factor codes
         "RunbookFactor", back_populates="account", cascade="all, delete-orphan", order_by="RunbookFactor.id"
     )
+
+    @property
+    def site(self):
+        """Its sign-in page, as short as a list needs: digitalocean.com."""
+        return (urlsplit(self.url).hostname or "").removeprefix("www.")
 
     @property
     def two_factor(self):
